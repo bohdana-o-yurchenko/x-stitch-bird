@@ -37,12 +37,17 @@ DONE 13) add 'similar' colors of the same brand AND translations to other brands
 
 DONE 1) little bug. when i already have an entry of a solid color and i switch to blend : the one color must stay seelcted
 
-
-12) user guides and probably an AI assistant that exaplains how to do one or another
-11) FIX preview deploy on the vercel 
-
+7) speciality stitches!! rework the smyrna. they are their own types. not inside the backstitch!!!!
+8) their own stitches can be rotated. but cannot be resized. this will need an extention of 'control' of the stitch. the size contol might be disablen with a speciality stitch is seelcted???? 
+9) speciality stihc is basically a preset of backstithes. in the add edit symbol menu it must have the same settings as backstitch. the types of stthes live next to corss/ backstitch/ bead etc.
 8) write to yulia after the speciality stitches are done!!!!
+9) review what types of stithes can be swapped in between?? can we swap a cross for a bead in the cell? or cross for a bead + floss bland??? 
 
+DONE 12) user guides and probably an AI assistant that exaplains how to do one or another
+
+10) redesign 'new empty' window to add option 'speciality stitches'. maybe also add partial stitches? and hide the toolbar if not used??????? also simplify the create form . right now i need to manually uncheck all the seelcted floss brands 
+
+DONE 11) FIX preview deploy on the vercel. also can our migrations roll out automatically????
 
 13) finish a proper local app installation. this will introduce a whole lot of problems later tho.
 
