@@ -1,6 +1,7 @@
 import { brandCode } from "../../catalog/catalog";
 import { computeUsage, entryCount, partialCount } from "../../calculator/usage";
 import type { ShoppingList } from "../../calculator/types";
+import { shownMetres } from "../../calculator/skeins";
 import { formatLabel, keyLabelData, type Translate } from "../../labels/keyLabel";
 import { META_FIELDS } from "../../pattern/meta";
 import type { Pattern } from "../../pattern/types";
@@ -18,9 +19,13 @@ export function exportCsv(p: Pattern, shopping: ShoppingList, t: Translate): str
     const { title, sub } = formatLabel(keyLabelData(p, e), t);
     lines.push([symbolText(e.sym), title, sub, n].map(q).join(","));
   });
+  // what to buy (SPEC §15.67): threads, then beads, and the settings it was worked out with
   lines.push("", q(t("csv.toBuy")));
-  for (const l of shopping.lines)
-    lines.push([q(""), q(brandCode(l.item)), q(l.item.name), q(t(`csv.unit.${l.unit}`, { n: l.quantity }))].join(","));
+  for (const l of shopping.threads)
+    lines.push([q(""), q(brandCode(l.item)), q(l.item.name), q(t("csv.unit.skein", { n: l.skeins })), q(t("csv.unit.meter", { n: shownMetres(l.metres) })), q(t("csv.unit.stitch", { n: l.stitches }))].join(","));
+  for (const l of shopping.beads)
+    lines.push([q(""), q(brandCode(l.item)), q(l.item.name), q(t("csv.unit.bead", { n: l.beads })), ...(l.packs ? [q(t("csv.unit.pack", { n: l.packs }))] : [])].join(","));
+  lines.push(q(t("chartPdf.shoppingNote", { tails: shopping.settings.tails, ease: shopping.settings.ease })));
   const info = META_FIELDS.filter((f) => p.meta[f.id]);
   if (info.length) {
     lines.push("", q(t("csv.patternInfo")));

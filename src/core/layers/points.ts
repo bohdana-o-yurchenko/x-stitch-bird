@@ -111,8 +111,9 @@ export const knotsLayer: LayerHandler<Knot[]> = {
     const keep = v.map((s) => ({ ...s, k: map(s.k) })).filter((s) => s.k);
     v.splice(0, v.length, ...keep);
   },
-  usage(v, sink) {
-    for (const s of v) sink(s.k, "knot", 1);
+  usage(v, sink, p) {
+    // a point between cells counts as in the cell below and to the right of it (the last row and column: inside)
+    for (const s of v) sink(s.k, "knot", 1, Math.min(Math.floor(s.y), p.h - 1) * p.w + Math.min(Math.floor(s.x), p.w - 1));
   },
   bounds: (v) => boundsOfPoints(v.map((s) => [s.x, s.y] as [number, number])),
   serialize: (v, map) => v.filter((s) => map(s.k)).map((s) => [s.x, s.y, map(s.k)]),

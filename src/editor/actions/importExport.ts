@@ -1,4 +1,3 @@
-import { calculator } from "@/core/calculator/registry";
 import { computeUsage, entryCount, partialCount } from "@/core/calculator/usage";
 import { exportCsv } from "@/core/formats/csv/exportCsv";
 import { NewerFileError, parsePattern } from "@/core/formats/json/parse";
@@ -70,8 +69,6 @@ function printInks(p: Pattern, palette: Palette): Map<PaletteSlot, string> {
   return inks;
 }
 
-export const shoppingList = (p: Pattern) => calculator().calculate({ pattern: p, usage: computeUsage(p), settings: {} });
-
 export async function exportAs(ed: Editor, format: ExportFormat) {
   const p = ed.doc, base = safeName(p);
   if (format === "pattern") {
@@ -82,7 +79,7 @@ export async function exportAs(ed: Editor, format: ExportFormat) {
     // the first time: a tip on checking what your app reads of it (SPEC §15.51)
     return void ed.store.setState({ pendingTip: "oxsCheck" });
   }
-  if (format === "csv") return offer(ed, `${base}-shopping-list.csv`, exportCsv(p, shoppingList(p), ed.t), "csv");
+  if (format === "csv") return offer(ed, `${base}-shopping-list.csv`, exportCsv(p, await ed.jobs.run("shopping", p), ed.t), "csv");
   const view: ImageView = format === "png-color" ? "color" : format === "png-stitched" ? "stitched" : format === "png-symbols" || format === "png-symbols-ink" ? "symbols" : "both";
   const byline = [p.meta.designer, p.meta.copyright && `© ${p.meta.copyright}`].filter(Boolean).join(" · ") || undefined;
   // the same line as at the end of the PDFs and the CSV, in the interface's language

@@ -156,7 +156,7 @@ bohdana-stitch/
 │  │  │                              Keeper, How to stitch), pdfChart/ (reading other apps' PDF charts)
 │  │  ├─ catalog/                    DMC, Anchor, Madeira, Dimensions, Avrora, beads; data/; colourInfo
 │  │  ├─ symbols/                    symbols, shapes, shapeLibrary, line styles and inks, custom symbols
-│  │  ├─ calculator/                 usage and the shopping list (classicSkeins)
+│  │  ├─ calculator/                 usage, bases and the shopping list (shopping, stitchPaths, islands)
 │  │  ├─ labels/keyLabel.ts          structured label parts, not text
 │  │  ├─ stitches/, transform/, geometry/, grid/, checks/, matching/, imageToPattern/, underlay/, snapshots/,
 │  │  │                              readerCheck/, tips/, usage/, release/, time/, color/
@@ -503,7 +503,6 @@ export interface StitchType {
   id: StitchTypeId;                // 'full' | 'half' | 'halfb' | …
   labelKey: MessageKey;            // "full cross", "half cross ╱"
   glyph: string;                   // shown on the type picker button: ✕ ╱ ╲
-  threadFactor: number;            // used by calculators: full 1, half 0.5
   countsAs: 'full' | 'partial';    // totals row
   oxs: { export: OxsStitchExport; importMatch?: OxsImportMatcher };
 }
@@ -521,35 +520,27 @@ They get their own layers (`partials`, `knots`) through the layer contract (§7.
 
 ## 10. Shopping calculator — `core/calculator`
 
-Two separate steps:
+Facts and sums are separate; the module has no UI and no editor in it (SPEC §15.67).
 
 ```ts
-// 1. Facts — never changes when the shopping rules change
-export function computeUsage(p: Pattern): UsageReport;
-// built by asking every counting layer (§7.1) to report units per key entry:
-//   'cell' (by stitch type), 'quarter' | 'threeQuarter' | 'petite', 'segmentLength', 'segment', 'knot'
-// + totals by unit. New layers add units here without touching calculators that ignore them.
-
-// 2. Strategy — swap or add freely
-export interface ShoppingCalculator {
-  id: string;                      // 'classic-skeins'
-  labelKey: MessageKey;
-  defaults: Record<string, number>;          // e.g. { stitchesPerSkein: 3600, backstitchFactor: .42 }
-  calculate(input: { pattern: Pattern; usage: UsageReport; settings: Record<string, number> }): ShoppingList;
-}
-export interface ShoppingList {
-  lines: Array<{ item: ColorRef; kind: 'thread' | 'bead' | 'other';
-                 quantity: number; unit: 'skein' | 'meter' | 'bead' | 'pack'; detail?: LabelData }>;
-  notes: MessageKey[];
-}
+// 1. Facts — what the layers report (§7.1): per key entry, units — 'cell', 'quarter' | 'threeQuarter' | 'petite',
+//    'segment', 'segmentLength', 'knot', 'special' — and, for stitches on or in cells, the cell (`at`).
+export function computeUsage(p: Pattern): UsageReport;          // usage.ts — counts, totals, the key
+// 2. What to buy
+export function shoppingList(p: Pattern): ShoppingList;          // shopping.ts
+//    { threads: { item, stitches, metres, skeins }[]; beads: { item, beads, packs? }[]; settings }
 ```
-- `classicSkeins.ts` is today's logic (SPEC §7.2) with its constants turned into `defaults`.
-- Panel, CSV and PNG key all render a `ShoppingList`, so a new calculator needs no UI or export changes.
-- Stitch factors come from the registries (`threadFactor`: full 1, half 0.5, quarter 0.25, three-quarter 0.75,
-  petite 0.5), not hard-coded `0.5`. Knots use a `knotAllowance` setting × strands (SPEC §15.14).
-- The totals panel shows partial and knot counts only when they exist, e.g. `120 + 14¾` (SPEC §15.13 Q7).
-- Room for: thread length in metres, waste %, cost per item, packs of beads, per-brand skein sizes, user-adjustable
-  settings stored on the pattern (`pattern.calculator = { id, settings }`).
+- `fabric.ts` — the bases (thickness, their counts, cut or used as it is), the settings with their defaults and
+  ranges (`calcSettings`, `cleanSetting`, `SETTING_IDS`), the design / cut / blank sizes.
+- `stitchPaths.ts` — one strand through one stitch: front + back in cells, holes, extra mm. The one place the
+  geometry lives (the stitch registries have no thread factors any more).
+- `islands.ts` — confetti: a union–find sweep over one entry's cells, carry distance 2; typed arrays, one scratch
+  array per chart.
+- `skeins.ts` — skein length per brand, six strands, whole skeins, metres as shown.
+- Runs off the main thread in the editor: the `shopping` job (`workers/jobs.ts`), asked for by `useShopping` only
+  while Totals is shown and on the settled revision. Exports (PDF Materials, CSV) call it once each.
+- Panel, PDF and CSV all render a `ShoppingList`. A new rule (stitching in rows, a stash) changes `shopping.ts` or
+  adds a step; the layers and UI stay.
 
 ---
 
@@ -866,7 +857,7 @@ SPEC §15.13 still has open questions. The architecture keeps the stored data in
   'petite', corner: 0..3 (TL, TR, BR, BL), key: number }`. JSON v4 `part: [[i, kind, c, k], …]`. This is the SPEC's
   recommended model: stitches, not areas, and 1:1 with OXS `<partstitch>`.
 - **Kinds:** `core/stitches/partialKinds.ts` registry. Each kind has its corner geometry (for drawing and
-  hit-testing), `threadFactor` (0.25 / 0.75 / 0.5), allowed combinations within one cell, and an optional OXS
+  hit-testing), allowed combinations within one cell, and an optional OXS
   mapping (petite may have none, so export skips it and reports it).
 - **How the open questions map to code:**
 
@@ -893,7 +884,7 @@ SPEC §15.13 still has open questions. The architecture keeps the stored data in
   §7.1). Transforms and mirror move knots like backstitch points.
 - **Rendering:** `render/primitives/knots.ts`, drawn above backstitch. In symbol view it draws a black dot, or the
   symbol if the entry has one (SPEC Q1 is just whether the dialog shows the `symbol` field).
-- **Totals / calculator:** `knot` usage unit; the classic calculator uses the `knotAllowance` setting.
+- **Totals / calculator:** `knot` usage unit; floss per knot from its wraps (`stitchPaths.knotPath`).
 - **OXS:** `<object objecttype="knot">` export and import, replacing today's "simplified" path.
 - **Open questions** Q3 (point-placed beads) and Q4 (long stitches, lazy daisies) fit the same model. Point beads
   = a `point` placement option for the bead kind plus a points layer. Long stitches / lazy daisies = new entry kinds
@@ -937,7 +928,7 @@ Until phase 4 is finished, `index.html` stays the working product.
 | Buttons, panels, colours of the UI | `ui/**` component + its `.module.css`, tokens in `app/globals.css` |
 | Panel placement | `ui/layout/EditorLayout.tsx` |
 | A new stitch type (full, half…) | `core/stitches/registry.ts` + `render/primitives/cells.ts` + messages |
-| Shopping list rules | `core/calculator/` (new strategy or edit `classicSkeins.ts`) |
+| Shopping list rules | `core/calculator/` (`shopping.ts`, `stitchPaths.ts`, `fabric.ts`) |
 | A text / translation | `messages/<locale>.json` |
 | OXS import/export | `core/formats/oxs/` |
 | Where patterns are saved | `persistence/index.ts` (+ a new adapter) |
@@ -972,8 +963,8 @@ Decisions taken while implementing this plan. Each one lives in the single place
   (Q4) use an 8-slot cell model — `core/stitches/partialKinds.ts`, `core/pattern/occupancy.ts`.
 - OXS: three-quarters ↔ `<partstitch>` (direction 2 = split along ╱, 1 = along ╲); quarters, petites and knots are
   `<object>`s with Stitchwork-specific types. **Unverified against real files** — `core/formats/oxs/`.
-- Knots: half-grid points, optional symbol, wraps 1–3; thread = `knotAllowance` (1.5 stitch-strand units) ×
-  strands — `core/calculator/classicSkeins.ts`.
+- Knots: half-grid points, optional symbol, wraps 1–3; thread = a knot's path × strands —
+  `core/calculator/stitchPaths.ts` (SPEC §15.67).
 
 **Small departures from the single-file app**
 - Key-entry edits and deletions, resize and transforms are undoable.

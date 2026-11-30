@@ -5,15 +5,17 @@ import { useTranslations } from "next-intl";
 import { BUILT_IN_BEAD_BRANDS, BUILT_IN_THREAD_BRANDS, ORGANIZER, materialsOf, usedBeadBrands, usedThreadBrands, usesBeads, type Materials } from "@/core/pattern/brands";
 import type { PatternUses } from "@/core/presets/presets";
 import { hasSpecials, usedSpecials } from "@/core/specials/specials";
-import type { CustomColor, Pattern } from "@/core/pattern/types";
+import type { BaseId, CustomColor, Pattern } from "@/core/pattern/types";
+import { BASES } from "@/core/calculator/fabric";
 import { cx, ui } from "../common/widgets";
 import { useBrandLabel } from "./brandLabel";
+import { BaseSwitch, CountSelect } from "./FabricPick";
 import side from "../side/side.module.css";
 import s from "./threads.module.css";
 
 /*
- * What a pattern uses (SPEC §15.63): its kinds of stitches and its materials — one model for the New dialog and the
- * side panel. Cross stitch and backstitch are always there; French knots, partial stitches, beads and special stitches
+ * What a pattern uses (SPEC §15.63): its kinds of stitches and its materials — the base and count it's stitched on
+ * among them (SPEC §15.67) — one model for the New dialog and the side panel. Cross stitch and backstitch are always there; French knots, partial stitches, beads and special stitches
  * each switch on what they add (a key tab, the toolbar's partial tool). Floss and beads are one brand each, picked from
  * a list — or several brands, or a numbered organizer. Nothing else turns a feature on or off.
  */
@@ -32,7 +34,10 @@ export interface UsesLocks {
 export const NO_LOCKS: UsesLocks = { back: false, knots: false, partials: false, beads: false, specials: false, threads: new Set(), beadBrands: new Set() };
 
 /** What a pattern uses now. */
-export const usesOf = (p: Pattern): PatternUses => ({ back: !p.noBack, knots: !p.noKnots, partials: !p.noPartials, specials: hasSpecials(p), materials: materialsOf(p) });
+export const usesOf = (p: Pattern): PatternUses => ({
+  back: !p.noBack, knots: !p.noKnots, partials: !p.noPartials, specials: hasSpecials(p), materials: materialsOf(p),
+  fabric: { base: p.base ?? "fabric", count: p.count, colour: p.fabric },
+});
 
 /** What a pattern has, so can't turn off: knots, partial stitches, beads, special stitches, brands its key uses. */
 export const locksOf = (p: Pattern): UsesLocks => ({
@@ -75,18 +80,30 @@ export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoic
   const set = (patch: Partial<PatternUses>) => onChange({ ...value, ...patch });
   const setM = (patch: Partial<Materials>) => onChange({ ...value, materials: { ...m, ...patch } });
   const kind = (id: "back" | "knots" | "partials" | "specials", on: boolean, locked: boolean, toggle: (on: boolean) => void) => (
-    <li className={cx(s.useRow, on && s.useOn)} data-testid={`uses-${id}`}>
-      <span className={s.useText}>
+    <li className={cx(s.useTile, on && s.useOn)} data-testid={`uses-${id}`}>
+      <label className={s.useTileTop} title={locked && on ? t(`${id}Used`) : undefined}>
         <b>{t(`${id}`)}</b>
-        <small>{t(`${id}Adds`)}</small>
-      </span>
-      <label className={s.switch} title={locked ? t(`${id}Used`) : undefined}>
-        <input type="checkbox" role="switch" checked={on} disabled={locked && on} aria-label={t(id)} onChange={(e) => toggle(e.target.checked)} />
+        <span className={s.switch}>
+          <input type="checkbox" role="switch" checked={on} disabled={locked && on} aria-label={t(id)} onChange={(e) => toggle(e.target.checked)} />
+        </span>
       </label>
+      <small>{t(`${id}Short`)}</small>
     </li>
   );
+  const f = value.fabric;
+  const setF = (patch: Partial<PatternUses["fabric"]>) => onChange({ ...value, fabric: { ...f, ...patch } });
   const materials = (
     <>
+      <div className={cx(s.pick, compact && s.pickCompact)} data-testid="uses-fabric">
+        <div className={cx(s.pickRow, s.fabricRow)}>
+          <span className={s.pickLabel}>{t("base")}</span>
+          <BaseSwitch className={s.modes} value={f.base} onChange={(base) => setF({ base, count: f.base === base ? f.count : countsForBase(base, f.count) })} />
+          <span className={s.fabricCount}>
+            <CountSelect base={f.base} value={f.count} onChange={(count) => setF({ count })} />
+            <input type="color" className={s.fabricColour} aria-label={t("fabricColour")} title={t("fabricColour")} value={f.colour} onChange={(e) => setF({ colour: e.target.value })} />
+          </span>
+        </div>
+      </div>
       <MaterialPick kind="threads" compact={compact} brands={m.brands} choices={threadChoices} defaults={BUILT_IN_THREAD_BRANDS} locked={locks.threads}
         onChange={(brands, only) => setM({ brands, onlyBrand: only })} />
       <MaterialPick kind="beads" compact={compact} brands={m.beadBrands} choices={beadChoices} defaults={BUILT_IN_BEAD_BRANDS} locked={locks.beadBrands}
@@ -127,12 +144,8 @@ export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoic
         {materials}
       </section>
       <section className={s.useGroup}>
-        <h4 className={s.matTitle}>{t("stitches")}</h4>
-        <ul className={s.useList}>
-          <li className={cx(s.useRow, s.useOn, s.useFixed)}>
-            <span className={s.useText}><b>{t("cross")}</b><small>{t("crossAdds")}</small></span>
-            <span className={s.always}>{t("always")}</span>
-          </li>
+        <h4 className={s.matTitle}>{t("stitches")} <span className={s.always}>· {t("crossAlways")}</span></h4>
+        <ul className={s.useGrid}>
           {kind("back", value.back, locks.back, (back) => set({ back }))}
           {kind("knots", value.knots, locks.knots, (knots) => set({ knots }))}
           {kind("partials", value.partials, locks.partials, (partials) => set({ partials }))}
@@ -142,6 +155,9 @@ export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoic
     </div>
   );
 }
+
+/** Another base: the count stays when the base offers it among its own (any count on fabric), else 14. */
+const countsForBase = (base: BaseId, count: number): number => (base === "fabric" || BASES[base].counts.includes(count) ? count : 14);
 
 type Mode = "none" | "one" | "several" | "organizer";
 

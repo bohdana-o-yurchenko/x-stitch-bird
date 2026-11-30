@@ -3,7 +3,8 @@ import type { ChartGroup } from "../pattern/groups";
 import type { KeyIndex, LayerId, Layers, PartialKindId, Pattern, Point, Rect, Segment, Size } from "../pattern/types";
 
 export type UsageUnit = "cell" | "segment" | "segmentLength" | "knot" | "special" | PartialKindId;
-export type UsageSink = (k: KeyIndex, unit: UsageUnit, amount: number) => void;
+/** `at`: the cell (y · w + x) a stitch sits in, for stitches in or on cells — the floss calculator's islands use it. */
+export type UsageSink = (k: KeyIndex, unit: UsageUnit, amount: number, at?: number) => void;
 /** Old key index → new one; 0 removes the item. */
 export type KeyMap = (k: KeyIndex) => KeyIndex;
 

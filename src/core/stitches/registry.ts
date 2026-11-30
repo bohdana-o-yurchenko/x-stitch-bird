@@ -4,8 +4,6 @@ import type { StitchTypeId } from "../pattern/types";
 export interface StitchType {
   id: StitchTypeId;
   glyph: string;
-  /** Thread used relative to a full cross. */
-  threadFactor: number;
   countsAs: "full" | "partial";
   /** Diagonal direction; `null` for symmetric stitches. Transforms swap "/" and "\". */
   direction: "/" | "\\" | null;
@@ -14,9 +12,9 @@ export interface StitchType {
 }
 
 export const STITCH_TYPES: readonly StitchType[] = [
-  { id: "full", glyph: "✕", threadFactor: 1, countsAs: "full", direction: null },
-  { id: "half", glyph: "╱", threadFactor: 0.5, countsAs: "partial", direction: "/", oxsTentDirection: 2 },
-  { id: "halfb", glyph: "╲", threadFactor: 0.5, countsAs: "partial", direction: "\\", oxsTentDirection: 1 },
+  { id: "full", glyph: "✕", countsAs: "full", direction: null },
+  { id: "half", glyph: "╱", countsAs: "partial", direction: "/", oxsTentDirection: 2 },
+  { id: "halfb", glyph: "╲", countsAs: "partial", direction: "\\", oxsTentDirection: 1 },
 ];
 
 const BY_ID = new Map(STITCH_TYPES.map((s) => [s.id, s]));

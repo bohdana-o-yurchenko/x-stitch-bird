@@ -16,7 +16,7 @@ import type { PrintOptions } from "@/core/formats/pdf/printOptions";
 import { exportAs, exportChartPdf, exportPatternKeeper, handleDrop, loadFile, loadPdfPattern, openFromLibrary, openImageDialog, saveToLibrary, type ExportFormat } from "../actions/importExport";
 import { deleteEntry, usageCount } from "../actions/keyEntries";
 import { setSpecialOn, setSpecialsEnabled, turnSpecial } from "../actions/specials";
-import { newPattern, resize, setBack, setKnots, setPartials, setPatternSettings } from "../actions/pattern";
+import { newPattern, resize, setBack, setKnots, setPartials, setPatternSettings, type CalcPatch } from "../actions/pattern";
 import { cropChart, extendChart, mirrorChart, transformChart } from "../actions/transforms";
 import type { Editor } from "../createEditor";
 import type { ToolId } from "../store/editorStore";
@@ -119,7 +119,9 @@ export const COMMANDS: readonly Command[] = [
   { id: "pattern.rename", run: (ed, name) => setPatternSettings(ed, { name: name as string }) },
   { id: "pattern.setBrands", run: (ed, brands) => setPatternSettings(ed, { brands: brands as string[] }) },
   { id: "pattern.setMaterials", run: (ed, m) => setPatternSettings(ed, { materials: m as Materials }) },
-  { id: "pattern.setFabric", run: (ed, o) => setPatternSettings(ed, o as { count?: number; fabric?: string }) },
+  { id: "pattern.setFabric", run: (ed, o) => setPatternSettings(ed, o as { count?: number; fabric?: string } & CalcPatch) },
+  // the shopping list's ease and tails (SPEC §15.67)
+  { id: "pattern.setAllowances", run: (ed, o) => setPatternSettings(ed, o as Pick<CalcPatch, "ease" | "tails">) },
   { id: "pattern.requestResize", run: (ed) => ed.openDialog({ type: "resize" }) },
   { id: "pattern.resize", run: (ed, a) => { const { w, h, anchor } = a as { w: number; h: number; anchor: "centre" | "topLeft" }; resize(ed, w, h, anchor); }, destructive: "resize" },
   // whole-chart transforms
@@ -188,7 +190,7 @@ const PICTURES = "image/*,application/pdf,.pdf";
 
 const EDITS = new Set([
   "history.undo", "history.redo", "key.add", "key.edit", "key.duplicate", "key.requestDelete", "key.delete",
-  "pattern.setInfo", "pattern.setGrid", "pattern.rename", "pattern.setBrands", "pattern.setMaterials", "pattern.setFabric", "pattern.setPartials", "pattern.setKnots", "pattern.setBack", "specials.setOn", "specials.setEnabled", "pattern.requestResize", "pattern.resize",
+  "pattern.setInfo", "pattern.setGrid", "pattern.rename", "pattern.setBrands", "pattern.setMaterials", "pattern.setFabric", "pattern.setAllowances", "pattern.setPartials", "pattern.setKnots", "pattern.setBack", "specials.setOn", "specials.setEnabled", "pattern.requestResize", "pattern.resize",
   "transform.apply", "transform.requestMirror", "transform.mirror", "transform.crop", "transform.requestExtend", "transform.extend",
   "ambiguous.toggleAtHover", "ambiguous.clearAll",
   "selection.clear", "selection.nudge", "selection.flipH", "selection.flipV", "selection.rotate", "selection.requestReplaceKey", "selection.replaceKey", "selection.crop",

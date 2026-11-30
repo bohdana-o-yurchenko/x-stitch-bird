@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { computeUsage, entryCount } from "@/core/calculator/usage";
-import { calculator } from "@/core/calculator/registry";
+import { shoppingList } from "@/core/calculator/shopping";
 import { ENTRY_KINDS, entryLayerOf, entryPlacement, PLACEMENT_RULES } from "@/core/entryKinds/registry";
 import { parsePattern } from "@/core/formats/json/parse";
 import { serializePattern } from "@/core/formats/json/serialize";
@@ -84,7 +84,8 @@ describe("every kind of key entry, every way of placing one", () => {
       const { p, k } = chartWith(name);
       const usage = computeUsage(p), u = usage.perEntry.get(k);
       expect(entryCount(u)).toBeGreaterThan(0);
-      expect(calculator().calculate({ pattern: p, usage, settings: {} }).lines.length).toBeGreaterThan(0);
+      const list = shoppingList(p);
+      expect(list.threads.length + list.beads.length).toBeGreaterThan(0);
     });
 
     it("has a label", () => {

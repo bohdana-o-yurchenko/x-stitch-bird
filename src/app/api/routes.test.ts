@@ -327,7 +327,7 @@ describe("pictures and live routes refuse what is not theirs", () => {
   it("presets: only clean ones of one's own, under the path's id, are stored — as cleaned", async () => {
     const m = (await import("./presets/[id]/route")) as unknown as Record<string, Handler>;
     const { putPreset } = await import("@/server/presets");
-    const uses = { back: true, knots: true, partials: false, specials: false, materials: { brands: ["DMC"], onlyBrand: true, beadBrands: ["Mill Hill"], onlyBeadBrand: true, noBeads: false } };
+    const uses = { back: true, knots: true, partials: false, specials: false, materials: { brands: ["DMC"], onlyBrand: true, beadBrands: ["Mill Hill"], onlyBeadBrand: true, noBeads: false }, fabric: { base: "wood", count: 16, colour: "#C8A27A" } };
     const ok = { id: "own:a", name: "Beaded", uses };
     for (const [bad, id] of [[{ ...ok, id: "own:b" }, "own:a"], [{ ...ok, id: "simple" }, "simple"], [{ ...ok, name: "" }, "own:a"], [{ ...ok, uses: { ...uses, knots: 1 } }, "own:a"], ["not json", "own:a"]] as const)
       expect((await m.PUT!(req("PUT", bad), ctx({ id }))).status).toBe(400);

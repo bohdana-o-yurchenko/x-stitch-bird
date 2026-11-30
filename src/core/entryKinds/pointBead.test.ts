@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classicSkeins } from "../calculator/classicSkeins";
+import { shoppingList } from "../calculator/shopping";
 import { chartTotals, computeUsage } from "../calculator/usage";
 import { parsePattern } from "../formats/json/parse";
 import { serializePattern } from "../formats/json/serialize";
@@ -36,9 +36,10 @@ describe("floss + bead on a grid point (like a French knot)", () => {
     const { p } = sample();
     const usage = computeUsage(p), totals = chartTotals(p, usage);
     expect([totals.beads, totals.knots, totals.half]).toEqual([4, 0, 1]);
-    const lines = classicSkeins.calculate({ pattern: p, usage, settings: {} }).lines;
-    expect(lines.find((l) => l.item.id === "bead:00557")?.quantity).toBe(4);
-    expect(lines.some((l) => l.item.id === "dmc:310")).toBe(true);
+    p.ease = 0;
+    const list = shoppingList(p);
+    expect(list.beads.find((l) => l.item.id === "bead:00557")?.beads).toBe(4);
+    expect(list.threads.some((l) => l.item.id === "dmc:310")).toBe(true);
     // Pattern Keeper: a combo, not a knot
     expect(checkPatternKeeper(p).issues).toEqual([{ kind: "combo", count: 4 }]);
   });
@@ -53,7 +54,8 @@ describe("floss + bead on a grid point (like a French knot)", () => {
     p.layers.knots.push({ x: 2, y: 2, k: between }, { x: 3, y: 2, k: between });
     const usage = computeUsage(p);
     expect([chartTotals(p, usage).beads, chartTotals(p, usage).knots]).toEqual([3, 0]);
-    expect(classicSkeins.calculate({ pattern: p, usage, settings: {} }).lines.map((l) => [l.item.id, l.quantity])).toEqual([["bead:00557", 1], ["bead:02011", 2]]);
+    p.ease = 0;
+    expect(shoppingList(p).beads.map((l) => [l.item.id, l.beads])).toEqual([["bead:00557", 1], ["bead:02011", 2]]);
     expect(checkPatternKeeper(p).issues).toEqual([{ kind: "bead", count: 3 }]);
     expect(parsePattern(serializePattern(p), ALL_SYMBOLS).pattern.key[between]!.st).toBe("point");
   });

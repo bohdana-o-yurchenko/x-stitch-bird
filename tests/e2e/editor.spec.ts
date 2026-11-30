@@ -281,7 +281,9 @@ test("tooltips appear quickly and the native one is suppressed", async ({ page }
 
 test("on a short screen the open tool scrolls on its own, below the key", async ({ page }) => {
   await page.setViewportSize({ width: 1300, height: 640 });
-  const note = page.locator("[data-section=totals]").getByText("toward each thread");
+  // what to buy comes from the worker a moment later, above the note
+  await expect(page.getByTestId("buy-threads")).toBeVisible();
+  const note = page.locator("[data-section=totals]").getByText("tails and ease included");
   await note.scrollIntoViewIfNeeded();
   await expect(note).toBeInViewport();
   // the key stays where it was
@@ -1667,6 +1669,48 @@ test("backstitch can be off: crosses only — the key form has no kind selector 
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   await expect(form.getByTestId("entry-type").getByRole("radio")).toHaveText(["Cross"]);
   await expect(form.locator("[data-kind='special']")).toBeVisible();
+});
+
+test("New pattern: the whole dialog fits a 1280 × 720 window with any built-in preset; the base and count chosen on the right make the pattern (SPEC §15.67)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await fileAction(page, "New", "Blank pattern…");
+  const dialog = page.getByRole("dialog"), form = dialog.getByTestId("new-uses");
+  const scrolls = () => dialog.evaluate((d) => [d, ...d.querySelectorAll("*")].some((el) => el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)));
+  for (const preset of ["simple", "everything", "like"]) {
+    await dialog.getByTestId("presets").locator(`[data-preset='${preset}']`).click();
+    const box = (await dialog.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(720);
+    expect(await scrolls()).toBe(false);
+  }
+  await dialog.getByTestId("presets").locator("[data-preset='simple']").click();
+  await form.getByTestId("base").locator("[data-base='wood']").click();
+  // wood offers its own counts first
+  await expect(form.getByTestId("fabric-count").locator("option").first()).toHaveText("14 ct");
+  await form.getByTestId("fabric-count").selectOption("16");
+  await expect(dialog).toContainText("on 16 ct");
+  await dialog.getByRole("button", { name: "Create", exact: true }).click();
+  expect(await editorState<[string, number]>(page, "(ed) => [ed.doc.base, ed.doc.count]")).toEqual(["wood", 16]);
+  // Fabric & size: a blank is used as it is — its holes, no margins
+  await page.getByTestId("rail-fabric").click();
+  await expect(page.getByTestId("fabric-sizes")).toContainText("A blank of at least 81 × 81 holes");
+  await expect(page.getByTestId("margin")).toHaveCount(0);
+});
+
+test("Totals: each thread's stitches, metres and skeins, worked out off the main thread; the ease and a wooden base change them (SPEC §15.67)", async ({ page }) => {
+  const threads = page.getByTestId("buy-threads");
+  const row = threads.locator("tbody tr").filter({ hasText: "DMC 798" });
+  await expect(row.locator("td").nth(1)).toHaveText("210");
+  const metres = async () => Number((await row.locator("td").nth(2).textContent())!.replace(",", "."));
+  const before = await metres();
+  await page.getByTestId("ease").fill("50");
+  await expect.poll(metres).toBeCloseTo(before * 1.5 / 1.1, 0);
+  await page.getByTestId("rail-fabric").click();
+  await page.getByTestId("base").locator("[data-base='wood']").click();
+  await page.getByTestId("rail-totals").click();
+  await expect.poll(metres).toBeGreaterThan(before * 1.5);
+  // beads: their count and packs
+  await expect(page.getByTestId("buy-beads").locator("tbody tr").first().locator("td")).toHaveCount(3);
 });
 
 test("side panel ▸ This pattern uses ▸ Save as preset: kept for new patterns (SPEC §15.64)", async ({ page }) => {

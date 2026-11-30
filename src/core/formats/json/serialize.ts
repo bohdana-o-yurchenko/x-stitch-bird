@@ -2,6 +2,7 @@ import { LAYERS, layerHandler } from "../../layers/registry";
 import type { KeyMap } from "../../layers/types";
 import { DEFAULT_GRID } from "../../pattern/createPattern";
 import type { CustomColor, KeyEntry, LayerId, Pattern, SpecialDef } from "../../pattern/types";
+import { SETTING_IDS } from "../../calculator/fabric";
 
 /** Stitchwork JSON document. v4 only adds optional fields to v3 (SPEC §9.3, §15). */
 export interface PatternFile {
@@ -17,6 +18,12 @@ export interface PatternFile {
   count: number;
   strands: number;
   fabric: string;
+  /** What it is stitched on, its thickness, the fabric's margins, the calculator's ease and tails (SPEC §15.67). */
+  base?: Pattern["base"];
+  thickness?: number;
+  margin?: number;
+  ease?: number;
+  tails?: number;
   pal: KeyEntry[];
   blends: Pattern["blends"];
   combos: Pattern["combos"];
@@ -113,6 +120,8 @@ export function serializePattern(p: Pattern): PatternFile {
     back: layer("segments") as number[][],
   };
   if (Object.keys(p.meta).length) doc.meta = p.meta;
+  if (p.base && p.base !== "fabric") doc.base = p.base;
+  for (const f of SETTING_IDS) if (p[f] !== undefined) doc[f] = p[f];
   if (p.brands?.length && !(p.brands.length === 1 && p.brands[0] === "DMC")) doc.brands = [...p.brands];
   if (p.onlyBrand) doc.onlyBrand = true;
   if (p.beadBrands?.length) doc.beadBrands = [...p.beadBrands];

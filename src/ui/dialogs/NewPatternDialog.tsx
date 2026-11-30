@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { clampSize, FABRIC_COUNTS, MAX_SIZE, MIN_SIZE } from "@/core/pattern/createPattern";
+import { clampSize, MAX_SIZE, MIN_SIZE } from "@/core/pattern/createPattern";
 import type { CustomColor, Pattern } from "@/core/pattern/types";
 import type { NewPatternOptions } from "@/editor/actions/pattern";
 import { BUILT_IN_PRESETS, isBuiltInPreset, type PatternUses, type UsesPreset } from "@/core/presets/presets";
@@ -15,9 +15,10 @@ import { PresetList, SavePreset, presetOf } from "../threads/Presets";
 import s from "./newPattern.module.css";
 
 /**
- * New pattern (SPEC §9.3, §15.63, §15.64): wide, two columns. On the left the name, size and fabric (with the finished
- * size), then the presets — Simple, Everything, Like this pattern (its key and settings), your own — and Save as
- * preset. On the right, always there and always editable, what the pattern uses (PatternUsesForm), all of it in view;
+ * New pattern (SPEC §9.3, §15.63, §15.64, §15.67): wide, two columns. On the left the name and size (with the finished
+ * size on the fabric chosen on the right), then the presets — Simple, Everything, Like this pattern (its key and settings), your own — and Save as
+ * preset. On the right, always there and always editable, what the pattern uses (PatternUsesForm) — its fabric too, so
+ * a preset keeps it — all of it in view;
  * what sits under each row of modes keeps one height, so changing it never moves the dialog. It opens on the preset
  * last used.
  */
@@ -39,8 +40,7 @@ export function NewPatternForm({ doc, inventory, signedIn, onCreate, onClose }: 
 }) {
   const t = useTranslations("dialogs");
   const tu = useTranslations("patternUses");
-  const tf = useTranslations("fabric");
-  const [o, set] = useState({ name: "Untitled pattern", w: 80, h: 80, count: 14, keepKey: false });
+  const [o, set] = useState({ name: "Untitled pattern", w: 80, h: 80, keepKey: false });
   const [mine, setMine] = useState<UsesPreset[]>(savedPresets);
   const [uses, setUses] = useState<PatternUses>(() => {
     const id = lastPreset();
@@ -54,19 +54,22 @@ export function NewPatternForm({ doc, inventory, signedIn, onCreate, onClose }: 
   const picked = presetOf(uses, mine, o.keepKey);
   const pick = (id: string) => {
     if (id === "like" && doc && like) {
-      set({ ...o, keepKey: true, count: doc.count });
+      set({ ...o, keepKey: true });
       return setUses(like);
     }
     set({ ...o, keepKey: false });
     setUses(isBuiltInPreset(id) ? BUILT_IN_PRESETS[id] : mine.find((p) => p.id === id)?.uses ?? uses);
   };
   const choices = brandChoices(doc ?? { customs: {} }, inventory);
-  const ct = Math.floor(o.count) || 14, cm = (n: number) => ((n / ct) * 2.54).toFixed(1);
+  const ct = Math.floor(uses.fabric.count) || 14, cm = (n: number) => ((n / ct) * 2.54).toFixed(1);
   const create = () => {
     // the next new pattern opens on it (not on Like this pattern: that's this one's)
     if (picked && picked !== "like") rememberPreset(picked);
     onCreate({
       ...o,
+      count: uses.fabric.count,
+      base: uses.fabric.base,
+      fabric: uses.fabric.colour,
       materials: uses.materials,
       partials: uses.partials,
       knots: uses.knots,
@@ -94,15 +97,7 @@ export function NewPatternForm({ doc, inventory, signedIn, onCreate, onClose }: 
               <span className={s.unit}>{t("stitches")}</span>
             </div>
           </div>
-          <label className={s.field}>
-            <span className={s.label}>{t("fabric")}</span>
-            <select className={ui.input} aria-label={t("fabric")} value={o.count} onChange={(e) => set({ ...o, count: Number(e.target.value) })}>
-              {FABRIC_COUNTS.map((c) => <option key={c} value={c}>{tf(`ct${c}`)}</option>)}
-              {/* the open pattern's fabric, when it's one no longer offered (28 / 32 ct over 2) */}
-              {!FABRIC_COUNTS.includes(o.count) && <option value={o.count}>{tf(o.count === 14.01 ? "ct28o2" : o.count === 16.01 ? "ct32o2" : `ct${Math.floor(o.count)}`)}</option>}
-            </select>
-          </label>
-          <p className={cx(ui.hint, s.finished)}>{t("finishedSize", { w: cm(clampSize(o.w)), h: cm(clampSize(o.h)) })} · {t("sizeRange", { min: MIN_SIZE, max: MAX_SIZE })}</p>
+          <p className={cx(ui.hint, s.finished)}>{t("finishedOn", { w: cm(clampSize(o.w)), h: cm(clampSize(o.h)), count: ct })} · {t("sizeRange", { min: MIN_SIZE, max: MAX_SIZE })}</p>
 
           <div className={s.field}>
             <span className={s.label}>{tu("presets")}</span>

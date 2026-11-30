@@ -19,7 +19,6 @@ const centroid = (pts: Vec[]): Vec => [pts.reduce((a, p) => a + p[0], 0) / pts.l
 export interface PartialKind {
   id: PartialKindId;
   glyph: string;
-  threadFactor: number;
   /** Bit mask of the slots this stitch covers. */
   slots(c: Corner): number;
   /** Outline in unit-cell coordinates (0..1). */
@@ -32,7 +31,6 @@ export const PARTIAL_KINDS: readonly PartialKind[] = [
   {
     id: "quarter",
     glyph: "◸",
-    threadFactor: 0.25,
     slots: (c) => slot(c, 0) | slot(c, 1),
     polygon: (c) => [CORNER_PT[c]!, hMid(c), vMid(c)],
     allowedWithHalf: true,
@@ -40,7 +38,6 @@ export const PARTIAL_KINDS: readonly PartialKind[] = [
   {
     id: "threeQuarter",
     glyph: "◩",
-    threadFactor: 0.75,
     slots: (c) => slot(c, 0) | slot(hNeighbour(c), 0) | slot(c, 1) | slot(vNeighbour(c), 1),
     polygon: (c) => [CORNER_PT[c]!, CORNER_PT[hNeighbour(c)]!, CORNER_PT[vNeighbour(c)]!],
     allowedWithHalf: false,
@@ -48,7 +45,6 @@ export const PARTIAL_KINDS: readonly PartialKind[] = [
   {
     id: "petite",
     glyph: "▫",
-    threadFactor: 0.5,
     slots: (c) => slot(c, 0) | slot(c, 1),
     polygon: (c) => [CORNER_PT[c]!, hMid(c), [0.5, 0.5], vMid(c)],
     allowedWithHalf: false,

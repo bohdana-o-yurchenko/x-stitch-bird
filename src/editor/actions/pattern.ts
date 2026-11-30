@@ -2,7 +2,8 @@ import { applyMaterials, NEW_MATERIALS, type Materials } from "@/core/pattern/br
 import { clampSize, createPattern } from "@/core/pattern/createPattern";
 import { cleanMeta } from "@/core/pattern/meta";
 import { invalidateColors } from "@/core/pattern/resolve";
-import type { GridNumbering, Pattern, PatternMeta, Point, Size } from "@/core/pattern/types";
+import type { BaseId, GridNumbering, Pattern, PatternMeta, Point, Size } from "@/core/pattern/types";
+import { cleanSetting, SETTING_IDS, type SettingId } from "@/core/calculator/fabric";
 import { reframe as reframeCore, resizePattern } from "@/core/transform/wholeChart";
 import type { RefWindowData } from "@/persistence/ports";
 import type { UnderlayData } from "@/core/underlay/underlay";
@@ -47,6 +48,10 @@ export type NewPatternOptions = {
   w: number;
   h: number;
   count: number;
+  /** What it is stitched on (SPEC §15.67); absent: fabric. */
+  base?: BaseId;
+  /** The fabric's colour; absent: the usual. */
+  fabric?: string;
   keepKey: boolean;
   materials?: Materials;
   /** Partial stitches in the toolbar (SPEC §15.63); absent: yes. */
@@ -64,6 +69,8 @@ export function newPattern(ed: Editor, o: NewPatternOptions) {
   const p = createPattern(clampSize(o.w), clampSize(o.h), o.name.trim() || "Untitled pattern");
   p.count = o.count;
   p.strands = old.strands;
+  if (o.fabric) p.fabric = o.fabric;
+  if (o.base && o.base !== "fabric") p.base = o.base;
 
   if (o.keepKey) {
     p.key = old.key.map((e) => (e ? { ...e } : null));
@@ -72,6 +79,8 @@ export function newPattern(ed: Editor, o: NewPatternOptions) {
     p.customs = { ...old.customs };
     if (old.specialDefs) p.specialDefs = { ...old.specialDefs };
     if (old.specialsOn) p.specialsOn = [...old.specialsOn];
+    // its settings too: the base's thickness, the margins, the calculator's
+    for (const f of SETTING_IDS) if (old[f] !== undefined) p[f] = old[f];
   }
   if (o.materials) applyMaterials(p, o.materials);
   // the dialog's choices (from this pattern's, when starting like it)
@@ -97,17 +106,35 @@ export function resize(ed: Editor, w: number, h: number, anchor: "centre" | "top
   ed.viewport.fit();
 }
 
-export function setPatternSettings(ed: Editor, s: Partial<Pick<Pattern, "name" | "count" | "fabric" | "brands">> & { meta?: PatternMeta; grid?: GridNumbering; materials?: Materials }) {
+/** The base, its thickness, the margins, the calculator's ease and tails (SPEC §15.67): null puts back the default. */
+export type CalcPatch = { base?: BaseId } & { [K in SettingId]?: number | null };
+
+export function setPatternSettings(ed: Editor, s: Partial<Pick<Pattern, "name" | "count" | "fabric" | "brands">> & CalcPatch & { meta?: PatternMeta; grid?: GridNumbering; materials?: Materials }) {
   const p = ed.doc;
   if (s.name !== undefined) p.name = s.name.trim() || "Untitled pattern";
   if (s.count !== undefined) p.count = s.count;
   if (s.fabric !== undefined) p.fabric = s.fabric;
+  applyCalc(p, s);
   if (s.meta) p.meta = cleanMeta(s.meta);
   if (s.grid) p.grid = s.grid;
   if (s.brands) p.brands = [...new Set(s.brands)];
   if (s.materials) applyMaterials(p, s.materials);
   // brands and materials belong with the key (the forms that offer threads follow `keyRevision`)
   ed.changed({ keys: !!(s.brands || s.materials) });
+}
+
+/** Sets what's given: a number out of range, or null, puts back the default; fabric is the default base. */
+export function applyCalc(p: Pattern, s: CalcPatch) {
+  if (s.base !== undefined) {
+    if (s.base === "fabric") delete p.base;
+    else p.base = s.base;
+  }
+  for (const f of SETTING_IDS) {
+    if (s[f] === undefined) continue;
+    const v = cleanSetting(f, s[f]);
+    if (v === undefined) delete p[f];
+    else p[f] = v;
+  }
 }
 
 /** Partial stitches in the toolbar or not (SPEC §15.58); they stay while the chart has some. */

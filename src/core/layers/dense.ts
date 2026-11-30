@@ -86,7 +86,7 @@ function denseLayer(id: "stitches" | "beads", pickPriority: number): LayerHandle
       for (let i = 0; i < v.length; i++) if (v[i]) v[i] = map(v[i]!);
     },
     usage(v, sink) {
-      for (let i = 0; i < v.length; i++) if (v[i]) sink(v[i]!, "cell", 1);
+      for (let i = 0; i < v.length; i++) if (v[i]) sink(v[i]!, "cell", 1, i);
     },
     bounds(v, { w }) {
       let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;

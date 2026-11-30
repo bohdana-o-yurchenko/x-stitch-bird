@@ -2,6 +2,7 @@ import { runChecks, type CheckOptions } from "@/core/checks/checks";
 import { serializePattern } from "@/core/formats/json/serialize";
 import type { PdfContent } from "@/core/formats/pdfChart/content";
 import { readChart } from "@/core/formats/pdfChart/read";
+import { shoppingList } from "@/core/calculator/shopping";
 import type { Pattern } from "@/core/pattern/types";
 
 /**
@@ -15,6 +16,8 @@ export const JOBS = {
   readChart: (i: { content: PdfContent; use?: readonly boolean[] }) => readChart(i.content, { use: i.use }),
   /** Chart checks (SPEC §15.4). */
   checks: (i: { pattern: Pattern; options: CheckOptions }) => runChecks(i.pattern, i.options),
+  /** What to buy: floss, beads (SPEC §15.67) — a sweep of the whole chart, so never on the main thread while editing. */
+  shopping: (p: Pattern) => shoppingList(p),
 };
 
 export type JobKind = keyof typeof JOBS;

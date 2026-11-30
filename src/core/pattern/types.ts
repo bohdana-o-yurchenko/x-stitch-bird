@@ -5,6 +5,8 @@ export type KeyIndex = number;
 export type StitchTypeId = "full" | "half" | "halfb" | "point";
 /** `special`: a special stitch (Smyrna cross, Rhodes…) — a fixed block of straight stitches placed as one (core/specials). */
 export type EntryKindId = "thread" | "combo" | "bead" | "back" | "knot" | "special";
+/** What a pattern is stitched on (SPEC §15.67): fabric (Aida, evenweave, linen), a plastic canvas, a wooden blank. */
+export type BaseId = "fabric" | "plastic" | "wood";
 export type PartialKindId = "quarter" | "threeQuarter" | "petite";
 /** Cell corner: 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left. */
 export type Corner = 0 | 1 | 2 | 3;
@@ -138,6 +140,16 @@ export interface Pattern {
   count: number;
   strands: number;
   fabric: string;
+  /** What it is stitched on (SPEC §15.67): absent = fabric. */
+  base?: BaseId;
+  /** The base's thickness in mm (core/calculator/fabric); absent = the base's own. */
+  thickness?: number;
+  /** Fabric spare on each side, cm; absent = 5. Fabric only: a plastic or wooden blank is used as it is. */
+  margin?: number;
+  /** Spare floss and beads on top of what the chart needs, %; absent = 10. */
+  ease?: number;
+  /** Floss lost at the start and end of every length cut, %; absent = 15. */
+  tails?: number;
   meta: PatternMeta;
   grid: GridNumbering;
   key: (KeyEntry | null)[];

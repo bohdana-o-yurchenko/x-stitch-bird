@@ -55,7 +55,7 @@ DONE (on dev, not released) 10) redesign 'new empty' window to add option 'speci
 DONE 12) user guides and probably an AI assistant that exaplains how to do one or another
 DONE 11) FIX preview deploy on the vercel. also can our migrations roll out automatically????
 
-10) rework the totals. and floss and fabric usage as well as the 10% to make it a proper calculator 
+DONE (on dev, not released) 10) rework the totals. and floss and fabric usage as well as the 10% to make it a proper calculator — SPEC §15.67, design: docs/backlog/totals-calculator.md
 11) intoduce more icons. match with pattern maker. fix the export oxs so it displays the icons???
 14) fabricks!!! each fabric has a dmc code associated with it. so it's totally real
 13) 'my stash'. then introduce my projects. where i can add my kits and it would help me specify if i got all the necesary supplyes or if i can use smth from my stash 

@@ -6,7 +6,7 @@ import { createPattern } from "../../pattern/createPattern";
 import { addEntry } from "../../pattern/keyEntries";
 import { ALL_SYMBOLS } from "../../symbols/symbols";
 import { parsePattern } from "../json/parse";
-import { chartLayout, chartPdf, hasLines, instructionBlocks, patternPicture, planChartPdf, sharedStrips } from "./chartPdf";
+import { buyPages, chartLayout, chartPdf, hasLines, instructionBlocks, patternPicture, planChartPdf, sharedStrips } from "./chartPdf";
 import { buildPalette } from "../../pattern/palette";
 import { applyPreset, chart, DEFAULT_PRINT, normalizePrint, pageBox, PLAIN_PRINT, presetOf, PRESETS, stitchesAcross, type ChartSpec, type PrintOptions } from "./printOptions";
 import { SYMBOL_INKS } from "./symbolColours";
@@ -251,7 +251,15 @@ describe("PDF chart to print: settings (Print dialog)", () => {
     const [page] = pageTexts(pdf);
     expect(page).toContain("Materials");
     expect(page).toContain("cut at least");
-    expect(page).toMatch(/\d+ skeins?/);
+    // floss and beads apart, each under its own heading and columns
+    expect(page).toMatch(/Floss[\s\S]*Skeins[\s\S]*Metres[\s\S]*Stitches[\s\S]*threads?[\s\S]*Beads[\s\S]*Packs[\s\S]*Count/);
+  });
+
+  it("the materials' rows over pages: a heading never ends a page, a page never starts with the gap", () => {
+    const rows = [{ head: "Floss" }, { item: 1 }, { item: 2 }, { total: "2" }, { gap: true }, { head: "Beads" }, { item: 3 }];
+    expect(buyPages(rows, 6)).toEqual([rows.slice(0, 4), rows.slice(5)]);
+    expect(buyPages(rows, 4)).toEqual([rows.slice(0, 4), rows.slice(5)]);
+    expect(buyPages(rows, 3)).toEqual([rows.slice(0, 3), [rows[3]], [rows[5], rows[6]]]);
   });
 
   it("adds under each chart page the entries it uses", async () => {

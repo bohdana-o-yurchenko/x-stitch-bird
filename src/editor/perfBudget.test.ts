@@ -4,6 +4,7 @@ import { serializePattern } from "@/core/formats/json/serialize";
 import { parsePattern } from "@/core/formats/json/parse";
 import type { Pattern } from "@/core/pattern/types";
 import { History } from "./history/history";
+import { shoppingList } from "@/core/calculator/shopping";
 import { ContentTracker } from "@/render/contentTracker";
 
 /**
@@ -61,6 +62,11 @@ describe(`time budgets on a ${BIG}×${BIG} chart`, () => {
 
   it("saving: the pattern as its document (done off the main thread in the app)", () => {
     expect(median(() => serializePattern(p), 3)).toBeLessThan(400 * SLACK);
+  });
+
+  it("what to buy: every stitch measured, 60 colours scattered — the confetti sweep (in the worker in the app)", () => {
+    // about 60–90 ms on a laptop; generous, like the others, so a busy machine passes
+    expect(median(() => shoppingList(p), 3)).toBeLessThan(600 * SLACK);
   });
 
   it("opening it", () => {

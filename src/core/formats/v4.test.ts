@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { translateEn } from "../../../tests/support/fixtures";
 import { chartTotals, computeUsage } from "../calculator/usage";
-import { classicSkeins } from "../calculator/classicSkeins";
+import { shoppingList } from "../calculator/shopping";
 import { formatLabel, keyLabelData } from "../labels/keyLabel";
 import { createPattern } from "../pattern/createPattern";
 import { addEntry } from "../pattern/keyEntries";
@@ -139,8 +139,7 @@ describe("totals and labels with the new stitch kinds", () => {
     const { p } = richPattern();
     const usage = computeUsage(p);
     expect(chartTotals(p, usage)).toMatchObject({ full: 1, half: 1, quarter: 1, threeQuarter: 2, petite: 1, knots: 1 });
-    const lines = classicSkeins.calculate({ pattern: p, usage, settings: {} }).lines;
-    expect(lines.map((l) => l.item.code)).toEqual(["310", "321", "403"]);
+    expect(shoppingList(p).threads.map((l) => l.item.code)).toEqual(["310", "321", "403"]);
   });
 
   it("labels knots with their wraps", () => {

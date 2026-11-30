@@ -93,7 +93,7 @@ export const partialsLayer: LayerHandler<Partials> = {
     }
   },
   usage(v, sink) {
-    for (const list of v.values()) for (const s of list) sink(s.k, s.kind, 1);
+    for (const [i, list] of v) for (const s of list) sink(s.k, s.kind, 1, i);
   },
   bounds: (v, size) => boundsOfCells(v.keys(), size.w),
   serialize: (v, map) =>

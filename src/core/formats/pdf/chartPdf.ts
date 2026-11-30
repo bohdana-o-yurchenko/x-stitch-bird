@@ -1,9 +1,12 @@
-import { calculator } from "../../calculator/registry";
+import { shoppingList } from "../../calculator/shopping";
+import { fabricSizes } from "../../calculator/fabric";
+import { shownMetres } from "../../calculator/skeins";
 import { chartLines } from "../../layers/registry";
 import { usesLineStyles } from "../../entryKinds/registry";
 import { computeUsage, entryCount, partialCount } from "../../calculator/usage";
 import { brandCode } from "../../catalog/catalog";
 import { shade } from "../../color/colorMath";
+import type { ColorEntry } from "../../color/colorEntry";
 import type { EntryKindId, KeyIndex } from "../../pattern/types";
 import { formatLabel, keyLabelData, type Translate } from "../../labels/keyLabel";
 import { buildPalette, type Palette, type PaletteSlot } from "../../pattern/palette";
@@ -364,6 +367,27 @@ interface KeyRow {
 }
 
 const KEY_ROW = 22, KEY_TOP = 92;
+/** A row of the Materials page: a heading with its columns, a colour, a total, or a gap before the next heading. */
+type BuyRow = { head: string; cols: string[] } | { item: ColorEntry; cols: string[] } | { total: string; cols: string[] } | { gap: true };
+
+/** Rows to pages, `per` a page: a heading (and the gap before it) never ends a page; a page never starts with a gap. */
+export function buyPages<T extends object>(rows: readonly T[], per: number): T[][] {
+  const out: T[][] = [];
+  let page: T[] = [];
+  for (const r of rows) {
+    if ("gap" in r && !page.length) continue;
+    page.push(r);
+    if (page.length < per) continue;
+    // carry a trailing heading (with its gap) over to the next page
+    const carry: T[] = [];
+    while (page.length && ("head" in page[page.length - 1]! || "gap" in page[page.length - 1]!)) carry.unshift(page.pop()!);
+    out.push(page);
+    page = carry.filter((c) => !("gap" in c));
+  }
+  if (page.length || !out.length) out.push(page);
+  return out;
+}
+
 const perPage = (box: PageBox, top = KEY_TOP) => Math.floor((box.h - top - box.bottom) / KEY_ROW);
 const pagesFor = (rows: number, box: PageBox, top = KEY_TOP) => Math.max(1, Math.ceil(rows / perPage(box, top)));
 
@@ -654,27 +678,51 @@ export function planChartPdf(p: Pattern, o: Pick<ChartPdfOptions, "t" | "print" 
     });
   }
 
-  // materials: the fabric, then what to buy (the shopping list)
+  // materials: the fabric, then what to buy (the shopping list, SPEC §15.67) — floss and beads each under a heading
+  // with its own columns
   if (print.materials) {
-    const shop = calculator().calculate({ pattern: p, usage: computeUsage(p), settings: {} });
-    const top = BODY_TOP + 46, per = perPage(box, top), n = pagesFor(shop.lines.length, box, top);
+    const shop = shoppingList(p), set = shop.settings, size = fabricSizes(p), one = (n: number) => Math.round(n * 10) / 10;
+    const rows: BuyRow[] = [];
+    if (shop.threads.length) {
+      rows.push({ head: tr("totals.floss"), cols: [tr("totals.skeins"), tr("totals.metres"), tr("totals.stitches")] });
+      for (const l of shop.threads) rows.push({ item: l.item, cols: [String(l.skeins), String(shownMetres(l.metres)), String(l.stitches)] });
+      rows.push({ total: tr("totals.threadCount", { n: shop.threads.length }), cols: [String(shop.threads.reduce((a, l) => a + l.skeins, 0)), String(shownMetres(shop.threads.reduce((a, l) => a + l.metres, 0))), ""] });
+    }
+    if (shop.beads.length) {
+      if (rows.length) rows.push({ gap: true });
+      rows.push({ head: tr("totals.beadsHead"), cols: [tr("totals.packs"), tr("totals.beadCount")] });
+      for (const l of shop.beads) rows.push({ item: l.item, cols: [l.packs ? String(l.packs) : "—", String(l.beads)] });
+    }
+    const fabric = set.base === "fabric"
+      ? tr("chartPdf.fabric", { count, cmW: one(size.design.w), cmH: one(size.design.h), cutW: Math.ceil(size.cut.w), cutH: Math.ceil(size.cut.h), margin: set.margin })
+      : tr("chartPdf.blank", { base: tr(`fabric.base_${set.base}`), count, thickness: set.thickness, cmW: one(size.design.w), cmH: one(size.design.h), holesW: size.holes.w, holesH: size.holes.h });
+    const top = BODY_TOP + 46, sheets = buyPages(rows, perPage(box, top)), n = sheets.length;
     for (let i = 0; i < n; i++) pages.push({
       section: tr("chartPdf.materials"),
       draw: (page) => {
         const L = box.left, R = box.w - box.right;
         head(page, `${tr("chartPdf.materials")}${n > 1 ? ` · ${tr("chartPdf.pageOf", { n: i + 1, total: n })}` : ""}`);
         page.text("bold", 16, L, 76, tr("chartPdf.materials"));
-        const margin = 5, cut = (stitches: number) => Math.round(cm(stitches) + 2 * margin);
-        page.text("regular", 10, L, BODY_TOP, tr("chartPdf.fabric", { count, cmW: cm(p.w), cmH: cm(p.h), cutW: cut(p.w), cutH: cut(p.h), margin }));
-        for (const [j, note] of shop.notes.entries()) for (const [m, line] of wrap(tr(note), 8.5, R - L).slice(0, 2).entries()) page.text("regular", 8.5, L, BODY_TOP + 16 + j * 22 + m * 11, line, "left", 0.35);
-        page.lines([[L, top - 10, R, top - 10]], 0.6);
-        shop.lines.slice(i * per, (i + 1) * per).forEach((l, r) => {
-          const y = top + r * KEY_ROW, base = y + 11.5;
-          page.rect(L, y, 16, 16, { fill: l.item.hex, stroke: 0.45, width: 0.4 });
-          page.text("bold", 9.5, L + 26, base, fit(brandCode(l.item), 9.5, 150, "bold"));
-          page.text("regular", 9, L + 182, base, fit(l.item.name, 9, R - L - 182 - 80), "left", 0.2);
-          page.text("regular", 9, R, base, tr(`csv.unit.${l.unit}`, { n: l.quantity }), "right");
-          page.lines([[L, y + KEY_ROW - 3, R, y + KEY_ROW - 3]], 0.3, 0.8);
+        page.text("regular", 10, L, BODY_TOP, fit(fabric, 10, R - L));
+        for (const [m, line] of wrap(tr("chartPdf.shoppingNote", { tails: set.tails, ease: set.ease }), 8.5, R - L).slice(0, 2).entries()) page.text("regular", 8.5, L, BODY_TOP + 16 + m * 11, line, "left", 0.35);
+        // columns right to left: skeins (packs), metres (beads), stitches
+        sheets[i]!.forEach((r, k) => {
+          const y = top - 10 + k * KEY_ROW, base = y + 15;
+          if ("gap" in r) return;
+          if ("head" in r) {
+            page.text("bold", 11, L, base, r.head);
+            r.cols.forEach((v, j) => page.text("regular", 8.5, R - j * 75, base, v, "right", 0.35));
+            return page.lines([[L, y + KEY_ROW - 2, R, y + KEY_ROW - 2]], 0.6);
+          }
+          if ("total" in r) {
+            page.text("regular", 9, L + 26, base, r.total, "left", 0.35);
+            return r.cols.forEach((v, j) => v && page.text("bold", 9, R - j * 75, base, v, "right"));
+          }
+          page.rect(L, y + 3.5, 16, 16, { fill: r.item.hex, stroke: 0.45, width: 0.4 });
+          page.text("bold", 9.5, L + 26, base, fit(brandCode(r.item), 9.5, 150, "bold"));
+          page.text("regular", 9, L + 182, base, fit(r.item.name, 9, R - L - 182 - 230), "left", 0.2);
+          r.cols.forEach((v, j) => v && page.text(j ? "regular" : "bold", 9, R - j * 75, base, v, "right", j ? 0.2 : 0));
+          page.lines([[L, y + KEY_ROW + 0.5, R, y + KEY_ROW + 0.5]], 0.3, 0.8);
         });
       },
     });

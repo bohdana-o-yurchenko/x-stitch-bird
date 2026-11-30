@@ -24,8 +24,8 @@ export const HELP_EN: HelpTexts = {
               q: "How do I start a new pattern?",
               a: [
                 "**Pattern ▾ ▸ New ▸ Blank pattern…**",
-                "Give it a name, the size in stitches (width × height) and the fabric. The finished size in cm is shown as you type.",
-                "Pick a **preset** — **Simple** (cross & backstitch, DMC), **Everything**, **Like this pattern**, or one of yours — or set it up on the right. The **Materials**: how the floss comes (**One brand**, **Several brands**, **Numbered organizer**) and which brand; beads the same, or **No beads**. Then switch the other stitches on or off: backstitch, French knots, partial stitches, special stitches.",
+                "Give it a name and the size in stitches (width × height). The finished size in cm is shown as you type.",
+                "Pick a **preset** — **Simple** (cross & backstitch, DMC), **Everything**, **Like this pattern**, or one of yours — or set it up on the right. The **Materials**: the **Base** — fabric, plastic canvas or a wooden blank — with its count and colour; how the floss comes (**One brand**, **Several brands**, **Numbered organizer**) and which brand; beads the same, or **No beads**. Then switch the other stitches on or off: backstitch, French knots, partial stitches, special stitches.",
                 "Set up something you'll use again? **＋ Save as preset…** and give it a name; signed in, it's kept in your account. Point at one of yours: ✕ deletes it, a double-click renames it. A new pattern opens on the preset you used last.",
                 "Everything can change later in the side panel ▸ **This pattern uses** — which can save it as a preset too.",
               ],
@@ -716,7 +716,11 @@ export const HELP_EN: HelpTexts = {
             {
               id: "totals",
               q: "How many stitches, and how much floss to buy?",
-              a: ["Side panel ▸ **Totals & shopping list**: counts by kind of stitch, and the skeins and beads to buy."],
+              a: [
+                "Side panel ▸ **Totals & shopping list**: counts by kind of stitch, then each thread with its stitches, metres and skeins, and each bead with its packs.",
+                "Every stitch is measured as worked on its own, through the base at every hole — a wooden blank takes far more floss than Aida. Each length you cut loses its start and end (**Tails**, under **More**), and a lone stitch costs at least 8 cm a strand. **Ease** adds your own spare.",
+                "**Fabric & size**: the base's thickness, the margins you leave on each side and the fabric to cut — or, on a blank, how many holes it needs.",
+              ],
             },
           ],
         },

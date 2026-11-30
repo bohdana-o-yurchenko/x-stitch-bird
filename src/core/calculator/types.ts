@@ -1,23 +1,25 @@
 import type { ColorEntry } from "../color/colorEntry";
-import type { Pattern } from "../pattern/types";
-import type { UsageReport } from "./usage";
+import type { CalcSettings } from "./fabric";
 
-export interface ShoppingLine {
+/** One thread to buy: every stitch made with it, the floss that takes and the skeins to buy (tails and ease in). */
+export interface ThreadLine {
   item: ColorEntry;
-  kind: "thread" | "bead" | "other";
-  quantity: number;
-  unit: "skein" | "meter" | "bead" | "pack";
+  stitches: number;
+  /** Six-strand floss as it comes off the skein. */
+  metres: number;
+  skeins: number;
 }
 
+/** One bead to buy (ease in), and in how many packs when the brand sells them by count. */
+export interface BeadLine {
+  item: ColorEntry;
+  beads: number;
+  packs?: number;
+}
+
+/** What to buy (SPEC §15.67), worked out with these settings. */
 export interface ShoppingList {
-  lines: ShoppingLine[];
-  /** Message keys explaining the rules. */
-  notes: string[];
-}
-
-/** A strategy that turns usage facts into what to buy (ARCHITECTURE §10). */
-export interface ShoppingCalculator {
-  id: string;
-  defaults: Readonly<Record<string, number>>;
-  calculate(input: { pattern: Pattern; usage: UsageReport; settings: Record<string, number> }): ShoppingList;
+  threads: ThreadLine[];
+  beads: BeadLine[];
+  settings: CalcSettings;
 }

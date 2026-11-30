@@ -16,8 +16,9 @@ import { Section } from "./Section";
 export function MaterialsPanel() {
   const t = useTranslations("materials");
   const run = useCommand();
-  // what it uses lives with the key: drawn again when the key changes, not on every stroke
+  // what it uses lives with the key: drawn again when the key changes, not on every stroke (the fabric: as it's set)
   useEditorState((st) => st.keyRevision);
+  useEditorState((st) => `${st.doc.base}|${st.doc.count}|${st.doc.fabric}`);
   const p = useEditorState((st) => st.doc);
   const inventory = useEditorState((st) => st.inventory);
   const choices = brandChoices(p, inventory);
@@ -31,6 +32,7 @@ export function MaterialsPanel() {
     if (v.partials !== now.partials) run("pattern.setPartials", v.partials);
     if (v.specials !== now.specials) run("specials.setEnabled", v.specials);
     if (v.materials !== now.materials) run("pattern.setMaterials", v.materials);
+    if (v.fabric !== now.fabric) run("pattern.setFabric", { base: v.fabric.base, count: v.fabric.count, fabric: v.fabric.colour });
   };
   return (
     <Section id="materials" title={t("heading")}>

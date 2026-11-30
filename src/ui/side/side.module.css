@@ -623,6 +623,11 @@
 .prow input[type="number"] {
   max-width: 96px;
 }
+.prowUnit {
+  flex: none;
+  color: var(--muted);
+  font-size: 12.5px;
+}
 .prowNote {
   color: var(--muted);
   font-size: 12.5px;
@@ -700,7 +705,7 @@
   background: var(--surface);
 }
 
-/* Totals: the counts as small tags, then what to buy, one line each */
+/* Totals: the counts as small tags */
 .stats {
   display: flex;
   flex-wrap: wrap;
@@ -717,25 +722,57 @@
 .stats b {
   color: var(--ink);
 }
-.buyList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 13.5px;
+/* what to buy (SPEC §15.67): a table — the thread, its stitches, metres and skeins; beads and packs */
+.buyTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
-.buyList li {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 4px 0;
-  border-bottom: 1px dashed var(--line);
-}
-.buyList li:last-child {
-  border-bottom: 0;
-}
-.buyQty {
-  flex: none;
+.buyTable th {
+  padding: 0 0 4px;
   color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: right;
+}
+.buyTable th:first-child,
+.buyTable td:first-child {
+  text-align: left;
+}
+.buyTable td {
+  padding: 4px 0;
+  border-top: 1px dashed var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+.buyTable td + td,
+.buyTable th + th {
+  padding-left: 10px;
+}
+.buyTable tfoot td {
+  border-top: 1px solid var(--line2);
+  color: var(--muted);
+}
+.buyTable b {
+  font-weight: 600;
+}
+.buyItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.buySwatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--line2);
+  border-radius: 3px;
+}
+.buyStale {
+  opacity: 0.5;
+  transition: opacity 0.2s;
 }
 
 .railSep {

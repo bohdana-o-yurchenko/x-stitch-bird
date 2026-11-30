@@ -582,11 +582,13 @@ this."). A version is saved first, and the deletion is one undo step — the his
   their base thread) and sorted by library order.
 - Display: `To buy · N threads, ≈S skeins`, list `DMC 310 × 2 · …`, bead list `MH 00557 Gold: 12 · …`,
   and the note "Half crosses count as half the thread of a full cross; blend parts count toward each thread."
+- *New app:* the counts stay; what to buy is worked out anew — metres, skeins, ease, tails, bases, packs (§15.67).
 
 ### 7.3 Fabric & size
 - Fabric count change → `P.count`, re-render key, autosave. Fabric colour → `P.fabric`, re-render chart & key.
 - Size info: `Grid W × H` · `Finished a″ × b″ (c × d cm)` with `a = w / floor(count)` (1 decimal) ·
-  `Cut fabric ≈ (a+6)″ × (b+6)″` (rounded).
+  `Cut fabric ≈ (a+6)″ × (b+6)″` (rounded). *New app:* the base, thickness, the design's size, margins and what to cut
+  (§15.67).
 - **Resize…** modal: width, height (5..1000; a number outside is put back in range when the field is left), anchor "Keep design centred" (offset `floor((new-old)/2)`) or
   "Keep top-left". Cells outside are cropped; backstitch is shifted and segments with any endpoint outside
   are dropped. *Old app:* clears undo history. *New app:* one undo step (a version is saved first); then fits view.
@@ -1791,12 +1793,10 @@ like highlighting: not saved, not in exports or undo; works together with highli
   — fabric colour, floss and bead colours, symbols, grid — stays exactly the same, so what you see is what you stitch.
 - Exported PNGs don't depend on the theme.
 
-### 15.19 Intended fabric: name, type, count — backlog (BACKLOG B4)
-### 15.20 Floss usage rework, and plastic and wooden bases — backlog (BACKLOG B24)
+### 15.19 Intended fabric: name, type, count — the base and count are built (§15.67); real fabrics: BACKLOG
+### 15.20 Floss usage rework, and plastic and wooden bases — built: §15.67
 ### 15.21 Finished size for several counts in the print PDF — backlog (BACKLOG B2)
-### 15.22 Skeins and bead packs in the shopping list — in part
-The CSV writes the unit with each line ("2 skeins", `csv.unit.*`). Bead packs and the unit on the Totals panel's
-lines: BACKLOG B3.
+### 15.22 Skeins and bead packs in the shopping list — built: §15.67
 
 ### 15.23 Accounts and cloud storage with Neon; sign-in; pattern gallery (built 2026-11-16 – 2026-11-18)
 **Built (step 1):** Neon project `still-rain-82314870` (eu-central-1), branch `production`; `neon.ts` declares Auth and
@@ -2794,7 +2794,8 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
 - ☰ ▸ Toolbar no longer hides partial stitches (§15.25). The key form shows only the kinds the pattern uses (§15.65).
 
 ### 15.64 Presets for a new pattern (2026-11-30)
-- A preset is a name and what a pattern uses (§15.63) — not its size or fabric (`core/presets/presets.ts`).
+- A preset is a name and what a pattern uses (§15.63) — its fabric too (base, count, colour: §15.67), not its size
+  (`core/presets/presets.ts`). Presets saved before the fabric was part of them read as 14 ct white Aida.
 - **Built in**, few: **Simple** (cross & backstitch, DMC, no beads; the default) and **Everything** (every kind,
   every brand). **Like this pattern** (its key and settings) is offered when a pattern is open; it isn't a preset.
 - **Yours**: in the New dialog's list under *Yours*, a radio row each; ✕ (on hover) deletes, a double-click renames.
@@ -2837,6 +2838,51 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   bead shows in the last step. The legend says *in colour: this step*.
 - Laid out in rows of five columns, in order: a stitch takes a column per step, beside the others while they fit; a
   row is as tall as its longest note; as many rows to a page as fit.
+
+### 15.67 The floss, bead and fabric calculator; plastic and wooden bases (2026-11-30)
+Design and its reasoning: `docs/backlog/totals-calculator.md`. Code: `core/calculator` (its own module, no UI).
+- **Base** (`Pattern.base`, absent = fabric): **Fabric** (Aida, evenweave, linen), **Plastic** canvas, **Wood**en
+  blank. Each has a thickness (0.6 / 1.2 / 3 mm; `thickness` overrides, 0.1–10) and its counts first: fabric today's
+  list; plastic 7, 10, 14; wood 14, 16 — then the fabric list (an unusual count is allowed). 7 and 10 are new count
+  values (`CANVAS_COUNTS`); imports keep them. Labels: fabric counts keep their names ("14 ct Aida"), others "N ct".
+- The base and count are part of **This pattern uses** (§15.63) with the fabric's colour — one row: *Base* (Fabric ·
+  Plastic · Wood), the count, a colour swatch — so presets keep them (§15.64). Another base keeps the count when it
+  offers it among its own (any count on fabric), else 14. The New dialog's left column no longer has the fabric; its
+  finished size says "on N ct".
+- **Fabric & size** ▸ *Fabric*: Base, Count, **Thickness** (mm), Colour. ▸ *Size*: the **design** in cm (and inches);
+  on fabric **Margins** (cm each side, `margin`, default 5, 0–30) and **Cut** = design + 2 × margins; on a blank
+  instead "A blank of at least (w + 1) × (h + 1) holes" (no margins). A number field left empty puts back the default.
+- **Floss**, per key entry, one strand (`stitchPaths.ts`): every stitch worked on its own — front + back in cells ×
+  one cell (25.4 / count mm) + holes × thickness: full cross 2√2 + 2 cells, 4 holes; half √2 + 1, 2; three-quarter
+  1.5 (√2 + 1), 3; quarter and petite (√2 + 1) / 2, 2; a line (backstitch, each line of a special stitch) 2 × its
+  length, 2; French knot 1 cell + 3 mm a wrap (2 unless set), 2; floss + bead: its stitch + 2 mm (on a grid point: a
+  half cross + 2 mm); beads alone: none.
+- **Tails** (`tails`, default 15 %, 0–60): every length loses its start and end — floss ÷ (1 − tails). **Confetti**:
+  stitches of one entry on or in cells within **2 cells** of each other (any direction) are one island
+  (`islands.ts`); each island costs at least its stitches + **8 cm** a strand (`START_END_MM`). Lines and special
+  stitches: the tails % only.
+- Per thread: × the entry's strands (a blend's parts with their own; floss + bead: its thread), summed over entries,
+  × (1 + **ease**) (`ease`, default 10 %, 0–100). **Metres** = six-strand floss (÷ 6), shown with one decimal, never
+  0 when used. **Skeins** = whole skeins of the brand's length: DMC, Anchor, Dimensions, Avrora 8 m, Madeira 10 m,
+  any other 8 m. **Stitches** = every stitch made with the thread (crosses, halves, partials, lines, knots, specials;
+  each part of a blend counts them).
+- **Beads**: the count × (1 + ease), rounded up; **packs** by the catalogue's beads per pack (Mill Hill), none for a
+  brand sold by weight (Preciosa: "—").
+- On 14 ct Aida with 2 strands a skein covers about 1,660 crosses (the usual 1,600–1,800); a 3 mm wooden blank of the
+  same count about 890.
+- **Totals & shopping list**: the counts as before; *To buy*: **Ease** [10] %, ▸ More: **Tails** [15] % with a line on
+  what it is; a table *Floss · Stitches · Metres · Skeins* with a swatch and code per thread and a footer (threads,
+  metres, skeins); a table *Beads · Count · Packs*; one note (each stitch on its own, through the base; six-strand
+  metres; tails and ease included).
+- **Not on the main thread**: the list is the `shopping` job of the worker (`workers/jobs.ts`), asked for only while
+  the Totals section is shown and each time editing pauses (the settled revision); until the answer for the chart as
+  it is arrives, the last one stays, dimmed. About 60–90 ms for a 1000 × 1000 chart (in the worker).
+- **PDF** ▸ Materials: the fabric line (fabric: count, design, cut with the margin; blank: base, count, thickness,
+  design, holes), the note, then **Floss** and **Beads** apart, each under its heading with its own column titles —
+  *Stitches · Metres · Skeins*, a total line (threads, metres, skeins); *Count · Packs* ("—" sold by weight) — and per
+  row the colour, code, name. A heading never ends a page (`buyPages`). **CSV** ▸ To buy: code, name, skeins, metres, stitches; beads, packs; then the note.
+- `.xbird`: `base` (when not fabric), `thickness`, `margin`, `ease`, `tails` — optional; nonsense is dropped on
+  reading. OXS keeps only the count.
 
 ## 16. Future phase — Stash management — moved to `docs/BACKLOG.md` (B27)
 The plan (inventory of floss, beads and fabric; "what do I still need to buy?"; kitting; open questions) is in

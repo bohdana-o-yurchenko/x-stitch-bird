@@ -9,6 +9,7 @@ import { upgradeSymbol } from "../../symbols/symbols";
 import { cleanUnderlay, type UnderlayData } from "../../underlay/underlay";
 import { cleanSpecialDef, cleanSpecialsOn } from "../../specials/specials";
 import { XBIRD_VERSION, type FileVersion, type PatternFile } from "./serialize";
+import { cleanSetting, isBaseId, SETTING_IDS } from "../../calculator/fabric";
 
 export class PatternFormatError extends Error {}
 
@@ -91,6 +92,11 @@ export function parsePattern(raw: unknown, symbols: readonly string[]): { patter
   p.count = d.count || 14;
   p.strands = d.strands || 2;
   p.fabric = d.fabric || DEFAULT_FABRIC;
+  if (isBaseId(d.base) && d.base !== "fabric") p.base = d.base;
+  for (const f of SETTING_IDS) {
+    const v = cleanSetting(f, d[f]);
+    if (v !== undefined) p[f] = v;
+  }
   p.blends = d.blends ?? {};
   p.combos = d.combos ?? {};
   p.customs = Object.fromEntries(Object.values(d.customs ?? {}).map((c: CustomColor) => [c.id, { ...c }]));

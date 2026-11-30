@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUILT_IN_PRESETS, cleanPreset, cleanUses, sameUses } from "./presets";
+import { BUILT_IN_PRESETS, cleanPreset, cleanUses, sameUses, USUAL_FABRIC } from "./presets";
 
 const mine = { id: "own:a", name: "Beaded", uses: { ...BUILT_IN_PRESETS.simple, materials: { ...BUILT_IN_PRESETS.simple.materials, noBeads: false, beadBrands: ["Mill Hill"], onlyBeadBrand: true } } };
 
@@ -22,6 +22,17 @@ describe("presets (SPEC §15.64)", () => {
     const old: Record<string, unknown> = { ...mine.uses };
     delete old.back;
     expect(cleanPreset({ ...mine, uses: old })?.uses.back).toBe(true);
+  });
+
+  it("the fabric is part of a preset: one saved before it reads as 14 ct white Aida; a broken one is refused", () => {
+    const old: Record<string, unknown> = { ...mine.uses };
+    delete old.fabric;
+    expect(cleanPreset({ ...mine, uses: old })?.uses.fabric).toEqual(USUAL_FABRIC);
+    const wood = { ...mine.uses, fabric: { base: "wood", count: 16, colour: "#C8A27A" } };
+    expect(cleanUses(wood)?.fabric).toEqual(wood.fabric);
+    for (const fabric of [{ ...wood.fabric, base: "glass" }, { ...wood.fabric, count: 400 }, { ...wood.fabric, colour: "red" }, null])
+      expect(cleanUses({ ...wood, fabric })).toBeNull();
+    expect(sameUses({ ...BUILT_IN_PRESETS.simple, fabric: { ...USUAL_FABRIC, count: 18 } }, BUILT_IN_PRESETS.simple)).toBe(false);
   });
 
   it("the same settings: beads' brands don't count with no beads", () => {
