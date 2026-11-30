@@ -2508,7 +2508,9 @@ lost, and it may be minutes out of date.
   one map update. The counts go up **10 minutes after the first one**, and **when the page is hidden or closed**
   (`Editor.flush`), in one `navigator.sendBeacon` to `POST /api/stats`; then they start again from zero. A failed send
   just loses them: nothing is retried, kept or shown.
-- **On the server** (`app/api/stats`, `server/usage.ts`): no sign-in check, nothing about the sender read or kept.
+- **On the server** (`app/api/stats`, `server/usage.ts`): no sign-in needed, nothing about the sender kept. Signed in
+  as an **admin** (§15.55), the batch is dropped (204, nothing written): the author's own heavy use would tilt the
+  numbers (2026-11-30). Signed out, an admin's use is counted like anyone's.
   The batch is checked (feature names by pattern, ≤ 400 rows, each count ≤ 5000) and added in **one upsert** to table
   `feature_usage` (migration 007): one row per **UTC day × feature × signed in**, with `clicks` and `keys`.
 - **Reading it**: the **Stats** page, for admins (§15.55).
@@ -2713,6 +2715,9 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   a couple of seconds after on/off, and when the page goes.
 - **Privacy policy**: says the account keeps tips seen and feature use for the tip of the day, never added to the
   shared counts.
+- Added for 2.5.0: **R** turns a special stitch (turned with ↺ ↻, never with R), Totals' **Ease** and **Tails** (never
+  set), a plastic or wooden **Base** (fabric never changed), **Save as preset**; the ☰ ▸ Toolbar tip names the tools
+  it hides.
 - Texts: messages `tips.items.<tip id>` (`<b>`, `<k>` keys, `{mod}` `{shift}` `{shiftKey}` `{alt}` `{undo}` `{redo}` as
   this computer names them). Tests: every tip has both texts, a help question, and watches commands the app has.
 

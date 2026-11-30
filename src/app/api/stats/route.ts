@@ -7,19 +7,31 @@ import { addUsage, DAY, parseUsage, usageTotals } from "@/server/usage";
 const MAX_BODY = 32_000;
 
 /**
- * A browser's feature usage counts (SPEC §15.54), added to everyone's. No sign-in check and nothing about the
- * sender is read or kept; the browser never looks at the answer.
+ * A browser's feature usage counts (SPEC §15.54), added to everyone's. No sign-in needed and nothing about the sender
+ * is kept; the browser never looks at the answer. An admin's own use (the app's author, its heaviest user) would tilt
+ * the numbers: signed in as an admin, the counts are dropped.
  */
 export async function POST(request: Request) {
   const text = await request.text();
   const rows = text.length <= MAX_BODY ? parseUsage(text) : null;
   if (!rows) return new Response(null, { status: 400 });
   try {
+    if (await fromAdmin()) return new Response(null, { status: 204 });
     await addUsage(rows);
   } catch {
     // statistics may be lost
   }
   return new Response(null, { status: 204 });
+}
+
+/** The sender is signed in as an admin; when that can't be told, no (the counts are kept). */
+async function fromAdmin(): Promise<boolean> {
+  try {
+    const user = await currentUserId();
+    return !!user && (await isAdmin(user));
+  } catch {
+    return false;
+  }
 }
 
 /** The totals per feature for `?from=YYYY-MM-DD&to=YYYY-MM-DD` (either left out: open) — admins only (SPEC §15.55). */

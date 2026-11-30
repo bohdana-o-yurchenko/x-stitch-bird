@@ -911,7 +911,7 @@
       "points": {
         "1": "Open <hl>Pattern ▾ ▸ New ▸ Blank pattern</hl>.",
         "2": "Enter the size in stitches — as on the paper chart.",
-        "3": "Pick the fabric."
+        "3": "On the right: the fabric and its count, the floss brand — or a preset."
       },
       "tip": "Have the chart as a PDF made by a cross-stitch app, or as an .oxs file? <hl>New ▸ From a PDF chart</hl> or <hl>From an .oxs file</hl> — the pattern is read for you, key and all."
     },
@@ -1933,11 +1933,15 @@
       "png": "<b>Pattern ▾ ▸ Preview images ▸ stitched</b> looks like real embroidery — nice to show off.",
       "print-presets": "In the print window, <b>Large print</b> or <b>Black & white</b> sets everything in one click.",
       "equivalents": "On the <b>Floss</b> page, click a colour: it shows its match in Anchor, Madeira and other brands.",
-      "toolbar": "☰ ▸ <b>Toolbar</b> hides the tools you don't use.",
+      "toolbar": "☰ ▸ <b>Toolbar</b> hides the line, rectangle and fill tools if you never use them.",
       "panel": "<k>K</k> hides and shows the side panel.",
       "navigate": "Hold <k>Space</k> and drag to move around the chart, whatever tool is picked.",
       "saving": "Your work saves itself, but <k>{mod}S</k> saves right now.",
-      "reader-check": "☰ ▸ <b>Does your app read it?</b> checks how your app reads .oxs files."
+      "reader-check": "☰ ▸ <b>Does your app read it?</b> checks how your app reads .oxs files.",
+      "turn-special": "<k>R</k> turns the next special stitch a quarter, <k>{shift}R</k> the other way.",
+      "totals": "Side panel ▸ <b>Totals</b>: <b>Ease</b> adds spare floss; under <b>More</b>, <b>Tails</b> — what each length loses at its start and end.",
+      "base": "Stitching on plastic canvas or a wooden blank? Side panel ▸ <b>Fabric & size</b> ▸ <b>Base</b> — the floss is counted through its thickness.",
+      "presets": "Making the same kind of pattern again? Side panel ▸ <b>This pattern uses</b> ▸ <b>Save as preset</b> — a new pattern can start from it."
     }
   },
   "specials": {

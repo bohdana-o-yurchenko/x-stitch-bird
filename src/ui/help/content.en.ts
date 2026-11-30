@@ -69,6 +69,15 @@ export const HELP_EN: HelpTexts = {
               shot: true,
             },
             {
+              id: "base",
+              q: "Plastic canvas or a wooden blank?",
+              a: [
+                "Pick the **Base** — **Fabric**, **Plastic** or **Wood** — and its count in the **New** dialog or the side panel ▸ **This pattern uses**. Presets keep it.",
+                "Side panel ▸ **Fabric & size** ▸ **Thickness** (wood 3 mm, plastic 1.2 mm to start with): the floss goes through it at every hole, so the shopping list counts more.",
+                "On fabric: the **Margins** you leave on each side, and how much fabric to **cut**. A blank is used as it is: it says how many holes it needs.",
+              ],
+            },
+            {
               id: "numbering",
               q: "My paper chart numbers its rows and columns differently",
               a: [
@@ -924,7 +933,7 @@ export const HELP_EN: HelpTexts = {
             {
               id: "shopping-list",
               q: "A shopping list",
-              a: ["**Pattern ▾ ▸ Shopping list (CSV)** — opens in Excel or Google Sheets."],
+              a: ["**Pattern ▾ ▸ Shopping list (CSV)** — each thread with its skeins, metres and stitches, each bead with its packs; opens in Excel or Google Sheets. The same list is in the side panel ▸ **Totals** and on the PDF's **Materials** page."],
             },
             {
               id: "xbird",

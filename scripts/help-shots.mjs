@@ -120,8 +120,12 @@ const SHOTS = {
     await sleep(300);
     return [dialog];
   },
-  async size(page) {
-    return section(page, "fabric");
+  async size(page, lang) {
+    const shot = await section(page, "fabric");
+    // the question is about Grid size: below the fabric and its sizes, scrolled into view
+    await page.locator("[data-section=fabric]").getByRole("button", { name: msg(lang, "fabric.crop") }).scrollIntoViewIfNeeded();
+    await sleep(200);
+    return shot;
   },
   async brands(page) {
     return section(page, "materials");

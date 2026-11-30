@@ -48,7 +48,7 @@ DONE (on dev, not released) 10) redesign 'new empty' window to add option 'speci
    DONE: key form — only the kinds the pattern uses; Special › slides in a picker of tiles, SPEC §15.65
    DONE: PDF How to stitch in steps (2–5 pictures, earlier stitches dark), SPEC §15.66
    DONE: help texts and screenshots brought up to date (2026-11-30)
-   OPEN: migrations 008 + 009 + 010 to apply to prod at release (dev: done 2026-11-30)
+   DONE: migrations 009 + 010 applied to prod 2026-11-30 (008 was already there since v2.4.0)
 
 8) write to yulia after the speciality stitches are done!!!!
 

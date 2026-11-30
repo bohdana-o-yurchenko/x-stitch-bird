@@ -12,6 +12,30 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: "2.5.0",
+    date: "2026-12-01",
+    uk: [
+      "Особливі стібки: смирнський і прямий хрестик, Родос, сердечко Родос, алжирське вічко — або намалюйте свій. R повертає. Ваші — на сторінці «Особливі стібки» і в акаунті.",
+      "Нова схема: оберіть, що в ній є, — основу, нитки й бісер, види стібків — або почніть із набору: «Просто», «Усе» чи збережений вами.",
+      "Ключ показує лише ті види, що є в схемі; лише хрестики — і вибирати нічого.",
+      "Список покупок: метри й моточки кожної нитки, пораховані стібок за стібком, з кінчиками й вашим запасом; бісер в упаковках.",
+      "Пластикова канва й дерев'яні заготовки: їхня товщина враховується в нитках. «Тканина і розмір»: поля й скільки тканини відрізати.",
+      "PDF для друку: «Як вишивати» крок за кроком; нитки й бісер окремо на сторінці «Матеріали».",
+      "Елемент на схемі може змінити вид: хрестик — на бісер чи нитку з бісером, вузлик — на бісер між клітинками.",
+      "Вбудовано муліне Аврора; каунти 25, 28, 32 і 36 через 1.",
+    ],
+    en: [
+      "Special stitches: Smyrna and upright crosses, Rhodes, Rhodes hearts, Algerian eyes — or draw your own. R turns them. Yours are on the Special stitches page and in your account.",
+      "New pattern: choose what it uses — the base, floss and beads, the kinds of stitches — or start from a preset: Simple, Everything or one you saved.",
+      "The key shows only the kinds the pattern uses; crosses only — nothing to choose at all.",
+      "Shopping list: metres and skeins for each thread, counted stitch by stitch, with tails and your own ease; beads in packs.",
+      "Plastic canvas and wooden blanks: their thickness counts in the floss. Fabric & size: margins and how much fabric to cut.",
+      "PDF to print: How to stitch, step by step; floss and beads apart on the Materials page.",
+      "An entry on the chart can change its kind: a cross into a bead or floss + bead, a knot into a bead between cells.",
+      "Avrora floss built in; fabric counts 25, 28, 32 and 36 over 1.",
+    ],
+  },
+  {
     version: "2.4.0",
     date: "2026-11-24",
     uk: [

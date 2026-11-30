@@ -124,7 +124,7 @@ describe("signed out, every route says 401 and touches nothing", () => {
   });
 });
 
-describe("POST /api/stats: feature usage counts from anyone, nothing about who (SPEC §15.54)", () => {
+describe("POST /api/stats: feature usage counts from anyone, nothing about who — but not an admin's (SPEC §15.54)", () => {
   const post = async (body: string) => {
     const { POST } = await import("./stats/route");
     const { sql } = await import("@/server/db");
@@ -136,6 +136,16 @@ describe("POST /api/stats: feature usage counts from anyone, nothing about who (
   it("adds a batch in one write, signed out too", async () => {
     session.user = null;
     expect(await post(JSON.stringify({ r: [["history.undo", 0, 1, 2], ["view.fit", 1, 0, 1]] }))).toEqual({ status: 204, writes: 1 });
+  });
+
+  it("an admin's own use isn't counted; anyone else's signed in is", async () => {
+    const batch = JSON.stringify({ r: [["history.undo", 1, 1, 0]] });
+    session.user = { id: "u1", email: "me@example.com" };
+    roles.admin = true;
+    expect(await post(batch)).toEqual({ status: 204, writes: 0 });
+    roles.admin = false;
+    expect(await post(batch)).toEqual({ status: 204, writes: 1 });
+    session.user = null;
   });
 
   it("refuses what isn't a batch, and writes nothing", async () => {
