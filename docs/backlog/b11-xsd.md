@@ -35,7 +35,8 @@
 | blends, bead colours | `blends`, Mill Hill / own colours, matched as `resolveCode` does for OXS |
 | brand id (0 = DMC, 1 = Anchor, …) | our DMC, Anchor or Madeira catalogue; other brands become own brands under Pattern Maker's brand name |
 | title, author, company, copyright, notes, count, fabric colour | name, designer, publisher, copyright, instructions, `count`, `fabric` |
-| curves, special stitches, symbol font glyphs | skipped and counted in `toasts.loadedReport`; our own symbols assigned, as for other apps' OXS |
+| special stitches | *since 2026-11-29:* special stitches — a built-in one when the drawing matches (the Smyrna crosses of real files), else one of the pattern's own named as in the file; one not on whole cells comes in as its lines (SPEC §15.58) |
+| curves, symbol font glyphs | skipped and counted in `toasts.loadedReport`; our own symbols assigned, as for other apps' OXS |
 | larger than 500 × 500 | refused, as with OXS |
 
 ## Plan

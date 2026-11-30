@@ -19,6 +19,8 @@ for people who used an older version; brand-new users get the quick-start guide 
 ## Steps
 
 1. On `dev`, finish and check: `pnpm check` (types, lint, unit tests) and `pnpm test:e2e`.
+   If the places the help pictures show have changed, retake them against a running app:
+   `HELP_BASE=http://localhost:3000 node scripts/help-shots.mjs` (or only some: `… help-shots.mjs new types`).
 2. Bump `version` in `package.json`.
 3. Add the release notes at the **top** of `src/core/release/changelog.ts`: the same version, today's date
    (YYYY-MM-DD), and short user-facing lines in **both** `uk` and `en` (same number of lines). Write for stitchers —

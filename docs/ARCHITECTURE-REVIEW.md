@@ -35,6 +35,9 @@ frame that shows it (median):
   names.
 - §3 stamps: Smyrna over 1 and 4 cells, your own drawn in the key form (SPEC §15.58) — a backstitch entry with a
   `stamp`; new files plus one line in each table. File format: optional fields only, old files open as before.
+  *Rebuilt 2026-11-29 as an entry kind of its own* — `special`, layer `specials`, `core/specials/` — with more
+  built-in stitches, your own in the account, a Stitches page and a picker in the key form (SPEC §15.58, §15.62,
+  §15.65); development files with `stamp` are upgraded on reading. See the note under §3.
 - §4 contract suites for every layer and every entry kind / placement; time budgets; tests for the photo window, the
   PNG export, the cached renderer, the change tracker, the job runner. 946 → 1078 unit tests; e2e 97 → 98 (stamps).
 
@@ -107,6 +110,12 @@ verified with a small test : on x4 cpu slowdown throttling mode drawing on 500*6
 ---
 
 ## 3. Extension point: Smyrna and custom stitches
+
+> **Outcome (2026-11-29):** built, but not as backstitch: a **special stitch** is an entry kind of its own (`t:
+> "special"`, placement `block`), on a layer `specials` (`core/layers/specials.ts`), its definitions in
+> `core/specials/` (`SpecialDef` with `w`, `h` and `lines`, as sketched below; turns as 2×2 matrices). The file-format
+> question was settled as proposed: optional fields only (`specialStitches`, `specialsOn`, `specialDefs`), since the
+> app is web-only and only new versions need to read old files. The plan below is kept as it was written.
 
 The idea: each special stitch is a **fixed-size stamp of backstitch lines** placed on an n×m block of cells.
 

@@ -3,6 +3,7 @@
 > Drafted 2026-11-24 from `docs/SPEC.md`. **Help pages built the same day** (SPEC §15.59): `/[locale]/help`, the
 > texts in `src/ui/help/content.{en,uk}.ts` (those are the source now — this list was the draft), screenshots, "?"
 > links. **Tip of the day built the same day** (SPEC §15.60) — the list below was its draft; `core/tips/tips.ts` is the source now.
+> Paths and ids below brought up to date 2026-11-30 (This pattern uses, presets, special stitches, Export unwrapped).
 
 ## How the help is built
 
@@ -10,7 +11,7 @@
   app itself (10). URL: `/[locale]/help/<page>#<question>`, e.g. `/uk/help/draw#replace-in-selection`.
 - **Questions, not buttons.** Each one asks the way a stitcher would ("I used the wrong colour in one corner"),
   not the way the menu is named. They're grouped under a few headings on each page.
-- **Each answer**: 2–4 short bullets · **Where**: the path to it (Pattern ▾ ▸ Export ▸ …) · **Keys** · a picture
+- **Each answer**: 2–4 short bullets · **Where**: the path to it (Pattern ▾ ▸ PDF chart to print …) · **Keys** · a picture
   when the place is hard to describe.
 - **Anchors never change** once released (like the reader check's sample ids): tips, the guide and the app's
   dialogs link to them.
@@ -25,19 +26,19 @@
 ## 1. Start a pattern — `/help/start`
 
 **Starting**
-- How do I start a new pattern? `#new`: Pattern ▾ ▸ New ▸ Blank pattern…; size, fabric, brands. 📍
+- How do I start a new pattern? `#new`: Pattern ▾ ▸ New ▸ Blank pattern…; size, fabric, a preset (Simple,
+  Everything, Like this pattern, your own) and what the pattern uses. 📍
 - I'm copying a paper chart. Where do I begin? `#paper-chart`: the Quick start guide (☰), then chapters 2–4. 📍
-- Can I reuse the key of the pattern I have open? `#same-key`: New dialog ▸ Start from ▸ *This pattern's key &
-  settings*. ★📍
+- Can I reuse the key of the pattern I have open? `#same-key`: New dialog ▸ Presets ▸ *Like this pattern*. ★📍
 - How do I turn a photo or drawing into a pattern? `#from-photo`: New ▸ From a photo…; width, colours,
   background, keep the photo as a reference.
 - What size and fabric should I pick? Can I change them later? `#size`: Fabric & size ▸ Resize… · Extend
   canvas… · Crop to content; finished size in cm / in.
 - My paper chart numbers its rows differently (from 0, from the centre, every 5) `#numbering`: Fabric & size ▸
   Numbering. ★📍
-- Which thread and bead brands can this pattern use? `#brands`: New dialog ▸ Threads & beads ▸ Change ▾; later the
-  side panel's Threads & beads.
-- My kit's floss is just numbers 1, 2, 3, no brand `#organizer`: Threads & beads ▸ Numbered organizer. ★📍
+- Which thread and bead brands can this pattern use? `#brands`: New dialog or side panel ▸ This pattern uses ▸ Floss
+  and Beads: One brand · Several brands · Numbered organizer, then the brands.
+- My kit's floss is just numbers 1, 2, 3, no brand `#organizer`: This pattern uses ▸ Floss ▸ Numbered organizer. ★📍
 - Where do I write the designer, source and copyright? `#pattern-info`: side panel ▸ Pattern info; what goes into
   the .oxs and what stays only in the .xbird.
 
@@ -90,13 +91,15 @@
 
 **Adding entries**
 - How do I add a thread? `#add`: + Add to key; type the number, Enter.
-- What kinds of entries are there? `#types`: Cross · Back · Knot · Floss+bead · Bead; full or half cross.
+- What kinds of entries are there? `#types`: Cross · Back · Knot · Floss+bead · Bead · Special ›; full or half
+  cross; only the kinds the pattern uses.
 - How do I make a blend? `#blend`: 2–3 lines, strands each.
 - Floss + bead in one cell `#floss-bead`
 - A bead sitting on a grid line, not in a cell `#bead-between`: Bead ▸ Placement ▸ Between cells. ★
 - French knots, and how many wraps `#knot`
 - Backstitch style and colour on the printed chart `#line-style`
-- *(next release, hidden in v2.4.0)* Special stitches `#stamps`: Backstitch ▸ Placed as / Draw your own…. ★📍
+- Special stitches `#specials`: switched on in This pattern uses; the key form's Special › opens their tiles; draw
+  your own; placed with a click, turned with ↺ ↻ or R. ★📍
 - Choosing symbols that match my paper chart `#symbols`: the symbol row, All…, draw your own. ★
 - My thread isn't in the list `#own-thread`: "+" on the search row; ⧉ duplicates any colour into one of your
   own. ★
@@ -127,7 +130,6 @@
 - Backstitch `#backstitch`: click, click; it snaps to half cells; Esc, double-click or right-click ends the line. ⌨ ★
 - French knots and beads between cells `#points`
 - Beads in a cell `#beads`: a bead takes the whole cell.
-- *(next release)* Placing special stitches `#place-stamp`
 
 **Faster**
 - Symmetric design: draw one side, get the others `#mirror`: Mirror (M): left–right, top–bottom, 4-way. ⌨ ★
@@ -171,7 +173,7 @@
 - Something else is wrong `#support`: ☰ ▸ Something went wrong?
 
 ## 7. Export, print, share — `/help/export`
-- Print the chart `#print`: Pattern ▾ ▸ Export ▸ PDF chart to print; preview, paper, cell size.
+- Print the chart `#print`: Pattern ▾ ▸ PDF chart to print; preview, paper, cell size; How to stitch, in steps.
 - Big cells / black & white / just for me `#print-presets`: Full pattern · For me · Black & white · Large print.
   📍
 - Several charts in one PDF; key on every page `#print-charts`: + Add chart; Key on every page. ★
@@ -266,11 +268,10 @@ first-visit guide, or on the first day.
 | `own-pdf` | 📍 | Lost the work file? New ▸ **From a PDF chart** reads it back from this app's PDF |
 | `numbering` | 📍 | Fabric & size ▸ **Numbering**: count from 0 or from the centre, like your paper |
 | `paste-other-pattern` | 📍 | Copy in one pattern, paste in another: the key entries come along |
-| `stamps` | 📍 | *(next release)* Backstitch ▸ **Placed as**: special stitches in one click |
 | `shade-stitched` | 📍 | A photo window's **Shade stitched** shows what you've already copied |
 | `marker` | 📍 | Tick off lines of the paper key with a photo window's **Marker** |
 | `key-search` | 📍 | Long key? Search it by number or name, or group it by type |
-| `png` | 📍 | Export ▸ Preview images ▸ **Stitched** looks like real embroidery |
+| `png` | 📍 | Pattern ▾ ▸ Preview images ▸ **Stitched** looks like real embroidery |
 | `print-presets` | 📍 | Print ▸ **Large print** or **Black & white** in one click |
 | `equivalents` | 📍 | A colour's panel shows its match in Anchor, Madeira and other brands |
 | `toolbar` | 📍 | ☰ ▸ **Toolbar** hides tools you don't use |

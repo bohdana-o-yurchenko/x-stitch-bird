@@ -173,6 +173,8 @@ const SHOTS = {
     return [add.locator("xpath=.."), page.locator("[data-entry]").nth(2)];
   },
   async types(page) {
+    // with special stitches on, so the selector shows all it can: … · Special ›
+    await run(page, "specials.setEnabled", true);
     await page.locator("[data-guide=add-key]").click();
     const form = page.getByTestId("key-form");
     await form.waitFor();
@@ -180,15 +182,15 @@ const SHOTS = {
     return [[form], { maxHeight: 300 }];
   },
   async specials(page) {
+    // special stitches on; the key form's Special › slides in the tiles to pick from (SPEC §15.65)
+    await run(page, "specials.setEnabled", true);
     await page.locator("[data-guide=add-key]").click();
     const form = page.getByTestId("key-form");
     await form.waitFor();
-    // the Special tab of a pattern without special stitches opens their list
     await form.locator("[data-kind=special]").click();
-    const list = page.getByTestId("specials-dialog");
-    await list.waitFor();
-    await sleep(300);
-    return [[list.locator("xpath=..")], { pad: 0 }];
+    await form.getByTestId("special-picker").waitFor();
+    await sleep(500);
+    return [[form], { maxHeight: 560 }];
   },
   async "key-search"(page, lang) {
     return [page.getByPlaceholder(msg(lang, "key.search")), page.locator("[data-entry]").nth(3)];
@@ -255,14 +257,14 @@ const SHOTS = {
     return section(page, "versions");
   },
   async print(page, lang) {
-    await menu(page, msg(lang, "fileMenu.label"), msg(lang, "fileMenu.export"), msg(lang, "fileMenu.pdfChart"));
+    await menu(page, msg(lang, "fileMenu.label"), msg(lang, "fileMenu.pdfChart"));
     await page.getByRole("menuitem", { name: new RegExp(`^${esc(msg(lang, "fileMenu.pdfChart"))}`) }).click();
     await page.getByTestId("print-preview").waitFor({ timeout: 30000 });
     await sleep(800);
     return [page.getByRole("dialog")];
   },
   async png(page, lang) {
-    await menu(page, msg(lang, "fileMenu.label"), msg(lang, "fileMenu.export"), msg(lang, "fileMenu.pngPreviews"), msg(lang, "fileMenu.pngStitched"));
+    await menu(page, msg(lang, "fileMenu.label"), msg(lang, "fileMenu.pngPreviews"), msg(lang, "fileMenu.pngStitched"));
     return [[page.getByRole("menu"), page.getByRole("button", { name: new RegExp(`^${esc(msg(lang, "fileMenu.label"))}$`) })], { keepMouse: true }];
   },
   async shortcuts(page) {

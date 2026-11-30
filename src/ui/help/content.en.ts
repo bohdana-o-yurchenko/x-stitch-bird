@@ -25,7 +25,7 @@ export const HELP_EN: HelpTexts = {
               a: [
                 "**Pattern ▾ ▸ New ▸ Blank pattern…**",
                 "Give it a name, the size in stitches (width × height) and the fabric. The finished size in cm is shown as you type.",
-                "Pick a **preset** — **Simple** (cross & backstitch, DMC), **Everything**, **Like this pattern**, or one of yours — or set it up on the right. The **Materials**: how the floss comes (**One brand**, **Several brands**, **Numbered organizer**) and which brand; beads the same, or **No beads**. Then switch the extra stitches on or off: French knots, partial stitches, special stitches.",
+                "Pick a **preset** — **Simple** (cross & backstitch, DMC), **Everything**, **Like this pattern**, or one of yours — or set it up on the right. The **Materials**: how the floss comes (**One brand**, **Several brands**, **Numbered organizer**) and which brand; beads the same, or **No beads**. Then switch the other stitches on or off: backstitch, French knots, partial stitches, special stitches.",
                 "Set up something you'll use again? **＋ Save as preset…** and give it a name; signed in, it's kept in your account. Point at one of yours: ✕ deletes it, a double-click renames it. A new pattern opens on the preset you used last.",
                 "Everything can change later in the side panel ▸ **This pattern uses** — which can save it as a preset too.",
               ],
@@ -43,7 +43,7 @@ export const HELP_EN: HelpTexts = {
               id: "same-key",
               q: "Can I start a new pattern with the key of the one I have open?",
               a: [
-                "In the New dialog, **Start from ▸ This pattern’s key & settings**.",
+                "In the New dialog, the preset **Like this pattern**.",
                 "You get the same entries, symbols, brands and fabric, on an empty chart.",
               ],
             },
@@ -366,7 +366,7 @@ export const HELP_EN: HelpTexts = {
               q: "What kinds of entries are there?",
               a: [
                 "**Cross** (full or half ╱ ╲) · **Back** (backstitch) · **Knot** (French knot) · **Floss+bead** · **Bead** · **Special ›** ([special stitches](key#specials)).",
-                "Only the kinds the pattern uses are there — knots, beads and special stitches are switched on in the side panel ▸ **This pattern uses**.",
+                "Only the kinds the pattern uses are there — backstitch, knots, beads and special stitches are switched on in the side panel ▸ **This pattern uses**. With cross stitch alone there's no choice to make, so no tabs at all.",
                 "Quarter, three-quarter and petite stitches use a cross entry — see [partial stitches](draw#partial).",
               ],
               shot: true,
@@ -381,6 +381,7 @@ export const HELP_EN: HelpTexts = {
                 "**↺ ↻** in the toolbar (or **R**) turn the next one a quarter. Its size never changes.",
                 "The PDF to print gets a **How to stitch** page: each one numbered, in steps — what's sewn already in dark, each step's stitches in colour.",
               ],
+              shot: true,
             },
             {
               id: "blend",
@@ -561,6 +562,7 @@ export const HELP_EN: HelpTexts = {
                 "The **Partial** tool; the kind is beside it, or press `Q` to switch.",
                 "The corner nearest the pointer gets it; several can share a cell.",
                 "They use your cross entries — no separate entries needed.",
+                "No Partial tool? Switch **Partial stitches** on in the side panel ▸ **This pattern uses**.",
               ],
               shot: true,
             },
@@ -642,7 +644,8 @@ export const HELP_EN: HelpTexts = {
               id: "toolbar",
               q: "Too many buttons",
               a: [
-                "**☰ ▸ Toolbar** hides the line, rectangle and fill tools and the fractional stitches.",
+                "**☰ ▸ Toolbar** hides the line, rectangle and fill tools.",
+                "Partial stitches are only there when the pattern uses them — side panel ▸ **This pattern uses**.",
                 "Their keys still work.",
               ],
             },

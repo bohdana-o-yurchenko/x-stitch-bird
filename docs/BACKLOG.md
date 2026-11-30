@@ -2,7 +2,8 @@
 
 > What is **not built yet**. What *is* built is in `SPEC.md`; where it lives in the code, in `ARCHITECTURE.md`.
 > When an item is built: describe it in SPEC (its own §15.x), then remove it here.
-> Reviewed against the code 2026-11-24 (`dev` after v2.3.1; B21 is built on the `offline-app` branch). Section numbers (§15.x) are SPEC's.
+> Reviewed against the code 2026-11-24 (`dev` after v2.3.1; B21 is built on the `offline-app` branch); B26 and the
+> special-stitch items brought up to date 2026-11-30. Section numbers (§15.x) are SPEC's.
 
 **Effort** (one person with the assistant, tests included): **XS** a few hours · **S** about a day · **M** 2–4 days ·
 **L** 1–2 weeks · **XL** several weeks. **Files** says whether `.xbird` files or stored data change — anything there
@@ -46,7 +47,8 @@ DONE (on dev, not released) 10) redesign 'new empty' window to add option 'speci
    DONE: presets — Simple, Everything, your own (saved in the account), SPEC §15.64
    DONE: key form — only the kinds the pattern uses; Special › slides in a picker of tiles, SPEC §15.65
    DONE: PDF How to stitch in steps (2–5 pictures, earlier stitches dark), SPEC §15.66
-   OPEN: help screenshots `types`, `new` to retake; migrations 008 + 009 + 010 to apply to prod at release (dev: done 2026-11-30)
+   DONE: help texts and screenshots brought up to date (2026-11-30)
+   OPEN: migrations 008 + 009 + 010 to apply to prod at release (dev: done 2026-11-30)
 
 8) write to yulia after the speciality stitches are done!!!!
 
@@ -110,7 +112,7 @@ DONE 4) when i have a bead key on and move the mouse OFF the canvas and click - 
 | B23 | Other apps' PDFs: part stitches, knots, beads; more apps | M–L | none |
 | B24 | Floss usage rework; plastic canvas and wooden bases | L | optional settings |
 | B25 | More thread brands (data; Dimensions done) | L | new brand ids |
-| B26 | Specialty stitches: long stitch, lazy daisy, … | L | new optional layer |
+| B26 | Specialty stitches beyond fixed blocks: long stitch, lazy daisy, … (fixed blocks: done, §15.58) | L | new optional layer |
 | B27 | Stash management | XL | new server tables |
 | B28 | `.saga` import (Cross Stitch Saga) | ? | none |
 
@@ -309,9 +311,13 @@ paper charts (J&P Coats).
   Filament, Very Fine #4 Braid and Fine #8 Braid. Metallic: a flat colour approximates (perhaps a sheen in the key).
 - Ids `brand:code`, resolved like `dmc:`; old files unaffected; blends may mix brands. OXS: brand prefixes as §15.42.
 
-### B26. Specialty stitches — L
-Long stitches, lazy daisies and others. Each is a new kind of mark: the layer (optional field in `.xbird`),
-drawing, the tool, OXS (where it has them), the PDFs, the calculator. Discussed: not yet.
+### B26. Specialty stitches beyond fixed blocks — L
+**Built (2026-11-29 – 30, not released yet):** special stitches that are a fixed block of straight stitches — Smyrna
+crosses, upright cross, Rhodes, Rhodes hearts, Algerian eye, and your own drawn in the app (SPEC §15.58, §15.62,
+§15.65, How to stitch §15.66). **Still open:** stitches that aren't a fixed block of straight lines — a long stitch of
+any length, lazy daisies (a loop), bullion knots, couching… Each is a new kind of mark: the layer (optional field in
+`.xbird`), drawing, the tool, OXS (where it has them), the PDFs, the calculator. Also an idea from §15.61: breaking a
+placed special stitch into plain backstitch. Discussed: not yet.
 
 ---
 

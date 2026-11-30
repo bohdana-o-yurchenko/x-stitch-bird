@@ -79,169 +79,106 @@ So the domain is testable in plain Node, the editor works without React, and the
 
 ## 3. Folder structure
 
+As it is (redrawn from the code 2026-11-30; the first draft of this tree was a plan, and many of its names never
+existed). Folders and their main files; tests sit next to the files they test.
+
 ```
-stitchwork/
-├─ messages/                         translations (one JSON per locale)
-│  ├─ en.json
-│  └─ uk.json
-├─ public/
+bohdana-stitch/
+├─ messages/                         en.json, uk.json — every interface text (next-intl)
+├─ public/                           fonts (symbol and text fonts), help/<locale>/<id>.png (help screenshots), icons
+├─ db/migrations/                    001_patterns … 010_presets.sql — Neon Postgres, applied by scripts/db
+├─ scripts/                          db/ (migrate), catalog/, help-shots.mjs, symbol font and sheet tools, app icons
 ├─ src/
-│  ├─ app/                           ── L4 ─────────────────────────────────────────
-│  │  ├─ [locale]/
-│  │  │  ├─ layout.tsx               <html lang>, fonts (next/font), NextIntlClientProvider, metadata
-│  │  │  ├─ page.tsx                 server component → renders <EditorEntry/> (client, no SSR)
-│  │  │  └─ not-found.tsx
-│  │  ├─ globals.css                 UI design tokens (CSS variables)
-│  │  └─ api/…                       Route Handlers: patterns, pictures, threads, account (server level)
+│  ├─ app/                           ── L4: routes only ─────────────────────────────
+│  │  ├─ [locale]/                   landing (page.tsx), editor/, patterns/, threads/ (Floss), beads/, stitches/,
+│  │  │                              help/, check/ (Does your app read it?), account/, stats/, support/, privacy/
+│  │  └─ api/                        Route Handlers: account, auth, patterns, pictures, threads, specials, presets,
+│  │                                 tips, checks, stats, usage — each calls src/server
+│  ├─ i18n/                          next-intl: routing.ts, request.ts, navigation.ts
 │  │
-│  ├─ i18n/                          next-intl config: routing.ts, request.ts, navigation.ts
+│  ├─ ui/                            ── L3: React ────────────────────────────────────
+│  │  ├─ EditorEntry.tsx, EditorApp.tsx   the editor, client-only; creates the Editor and mounts the layout
+│  │  ├─ layout/EditorLayout.tsx     header | stage | side panel | status bar
+│  │  ├─ header/                     Header (Pattern ▾, ☰, 👤), ToolBar, toolbarPrefs, PagesMenu, ShortcutsInfo
+│  │  ├─ stage/                      Stage, ChartCanvas, LiveBar
+│  │  ├─ side/                       SidePanel (sections + rail), CurrentTool, KeyPanel, Section, panels: References,
+│  │  │                              Underlay, Checks, Totals, Fabric, Materials ("This pattern uses"), PatternInfo,
+│  │  │                              Versions
+│  │  ├─ status/StatusBar.tsx
+│  │  ├─ dialogs/                    DialogHost and every dialog: NewPattern, Print, ImageImport, PdfChart, PdfPage,
+│  │  │  │                           Straighten, ReplaceKey, KeepPattern, LiveConflict, Changelog, SpecialDraw,
+│  │  │  │                           simpleDialogs (resize, extend, go to cell, mirror…)
+│  │  │  └─ key-entry/               KeyEntryForm (docked in the side panel), ColourPicker, BlendFinder, SymbolDrawer,
+│  │  │                              SpecialPicker (tiles), SpecialEditor (draw your own)
+│  │  ├─ threads/                    Floss and Beads pages (ThreadsApp, ThreadList, ColourPanel, ThreadDialog…);
+│  │  │                              PatternUsesForm and Presets (New dialog and side panel)
+│  │  ├─ stitches/                   the Stitches page (special stitches)
+│  │  ├─ home/                       My patterns         landing/   the landing page
+│  │  ├─ account/                    account page, sign-in dialog, AccountButton
+│  │  ├─ help/                       help pages; content.en.ts / content.uk.ts are the texts
+│  │  ├─ guide/, tips/               the quick start guide; the tip of the day
+│  │  ├─ references/                 photo windows        readerCheck/   the reader check page
+│  │  ├─ stats/, support/, privacy/, install/, theme/
+│  │  ├─ common/                     widgets (Modal, Dropdown menus, KeyIcon, Swatch…), Icon, HelpLink, SymbolGlyph,
+│  │  │                              SpecialDiagram, specialName, Tooltips, TimeSpent
+│  │  ├─ i18n/                       labels.ts — label data → translated text
+│  │  └─ hooks/editor.ts             useEditor, useEditorState(selector), useCommand
 │  │
-│  ├─ ui/                            ── L3 ─────────────────────────────────────────
-│  │  ├─ EditorEntry.tsx             'use client'; dynamic(() => import('./EditorApp'), { ssr:false })
-│  │  ├─ EditorApp.tsx               creates the editor instance, providers, mounts the layout
-│  │  ├─ layout/
-│  │  │  ├─ EditorLayout.tsx         slot-based shell: header | stage | side | status
-│  │  │  └─ layout.module.css
-│  │  ├─ header/                     PatternName, PatternInfoButton, FileMenu, TransformMenu, ViewSwitch, ExportMenu
-│  │  ├─ stage/                      ChartCanvas, ZoomControls (+ view switch, underlay edit toggle), SelectionActions
-│  │  ├─ side/                       ToolBar, KeyPanel, KeyRow, FabricPanel (+ grid numbering), TotalsPanel, UnderlayPanel
-│  │  ├─ status/                     StatusBar, AmbiguousStatus (only rendered when N > 0)
-│  │  ├─ dialogs/
-│  │  │  ├─ key-entry/               KeyEntryDialog, ThreadPicker, BeadPicker, BlendEditor, SymbolGrid
-│  │  │  ├─ NewPatternDialog.tsx, OpenPatternDialog.tsx (+ SnapshotHistory), ResizeDialog.tsx
-│  │  │  ├─ ImageImportDialog.tsx, SaveToFileDialog.tsx, ConfirmDialog.tsx
-│  │  │  ├─ PatternInfoDialog.tsx    metadata form (§14.1)
-│  │  │  ├─ GoToCellDialog.tsx       Ctrl/⌘+G (§14.2)
-│  │  │  ├─ MirrorFromCentreDialog.tsx, ExtendCanvasDialog.tsx, ReplaceKeyDialog.tsx
-│  │  ├─ references/                 ReferenceLayer, ReferenceWindow, ReferenceToolbar
-│  │  ├─ common/                     Modal, Toast, Menu, Swatch, KeyIcon, IconButton, Icon
-│  │  ├─ i18n/                       formatKeyLabel(), formatShoppingLine() — data → translated text
-│  │  └─ hooks/                      useEditor(selector), useCommand(id), useToast()
+│  ├─ editor/                        ── L2: application, no React ─────────────────────
+│  │  ├─ createEditor.ts             one Editor: store + services + registries
+│  │  ├─ store/editorStore.ts        Zustand vanilla store (§5)
+│  │  ├─ actions/                    every change goes through here: paint, keyEntries, pattern, transforms,
+│  │  │                              ambiguous, specials, importExport, pdfChart
+│  │  ├─ commands/registry.ts        every command (ids the UI, shortcuts and tips use)
+│  │  ├─ tools/                      ToolManager + one file per tool: pencil, shapes, fill, eraser, picker, pan,
+│  │  │                              select, partial, backstitch, knot, special, autofill
+│  │  ├─ history/, selection/, shortcuts/, viewport/, snapshots/, references/, underlay/, images/, live/,
+│  │  │                              matching/, checks/, threads/, timer/
+│  │  ├─ autosave.ts, library.ts, keepPattern.ts, arrival.ts, serialized.ts, derived.ts, jobs.ts, heavy.ts
+│  │  ├─ specialsLibrary.ts          your own special stitches (this browser + account)
+│  │  ├─ presetsLibrary.ts           your presets (this browser + account), the last one used
+│  │  └─ panelSections.ts, printOptions.ts, tips.ts, usage.ts, readerChecks.ts, startRequest.ts
 │  │
-│  ├─ editor/                        ── L2 application ─────────────────────────────
-│  │  ├─ createEditor.ts             builds one Editor instance: store + services + registries
-│  │  ├─ store/
-│  │  │  ├─ editorStore.ts           Zustand vanilla store (see §5)
-│  │  │  └─ selectors.ts
-│  │  ├─ actions/                    every state change goes through here
-│  │  │  ├─ paint.ts                 paintCells, eraseAt, fill, addSegment, placePartial, placeKnot
-│  │  │  ├─ keyEntries.ts            addEntry, updateEntry, deleteEntry, setActive
-│  │  │  ├─ pattern.ts               newPattern, resize, setFabric, rename, setMeta, setGridNumbering, loadDocument
-│  │  │  ├─ transforms.ts            flip, rotate, mirrorFromCentre, cropToContent, extendCanvas (§14.3)
-│  │  │  ├─ ambiguous.ts             toggleAt, next, clearAll (§14.5)
-│  │  │  └─ importExport.ts          exportAs(format), importFile(file)
-│  │  ├─ history/history.ts          patch-based undo/redo, including structural patches (see §5.3)
-│  │  ├─ selection/                  §14.6
-│  │  │  ├─ selection.ts             cell mask + bounds, add/replace, select all, select by key
-│  │  │  ├─ floating.ts              floating fragment: move, nudge, flip/rotate, commit, cancel
-│  │  │  └─ clipboard.ts             in-memory clipboard (survives project switch) + optional system clipboard
-│  │  ├─ snapshots/SnapshotService.ts  5-min timer + "before destructive command" hook (§14.7)
-│  │  ├─ commands/
-│  │  │  ├─ types.ts                 Command { id, labelKey, run, isEnabled? }
-│  │  │  └─ registry.ts              all commands (tool.select, history.undo, view.zoomIn, file.save…)
-│  │  ├─ shortcuts/
-│  │  │  ├─ keymap.ts                declarative bindings → command ids
-│  │  │  └─ ShortcutManager.ts       key matching, "hold" bindings, ignore-in-inputs rules
-│  │  ├─ tools/
-│  │  │  ├─ types.ts                 Tool interface
-│  │  │  ├─ registry.ts              ordered list → toolbar is generated from it
-│  │  │  ├─ ToolManager.ts           routes pointer events to the active tool, momentary tools
-│  │  │  ├─ pencil.ts  line.ts  rect.ts  filledRect.ts  fill.ts
-│  │  │  ├─ eraser.ts  picker.ts  pan.ts
-│  │  │  ├─ select.ts  magicWand.ts  (§14.6)
-│  │  │  ├─ partial.ts               fractional stitches: nearest corner, kind cycling, live preview (§14.8)
-│  │  │  ├─ backstitch.ts            used automatically when the active entry is a backstitch
-│  │  │  └─ knot.ts                  used automatically when the active entry is a French knot (§14.9)
-│  │  ├─ viewport/viewport.ts        zoom, pan, fit, screen ↔ grid conversion, centreOn(cell) + flash
-│  │  ├─ references/references.ts    reference windows state + persistence
-│  │  └─ autosave.ts                 debounced draft save + flush on pagehide
+│  ├─ render/                        ── L2: drawing, no React ──────────────────────────
+│  │  ├─ ChartRenderer.ts, chart.ts, cellBitmap.ts, contentTracker.ts   the chart on screen (cached, tile redraws)
+│  │  ├─ exportChart.ts              PNG charts and previews        keyIcon.ts   key-entry icons
+│  │  ├─ referenceRenderer.ts, theme.ts
+│  │  └─ primitives/                 cells, lineStyles, symbolArt
 │  │
-│  ├─ render/                        ── L2 drawing (no React) ──────────────────────
-│  │  ├─ theme.ts                    CanvasTheme: every colour / width / ratio (see §8)
-│  │  ├─ ChartRenderer.ts            screen: culling, rAF batching, overlays from active tool
-│  │  ├─ exportChart.ts              PNG chart & preview (uses the same primitives)
-│  │  ├─ keyIcon.ts                  small key-entry icons (list, status bar, PNG key)
-│  │  ├─ referenceRenderer.ts
-│  │  └─ primitives/
-│  │     ├─ stitches.ts              one draw function per stitch type id (see §9)
-│  │     ├─ partials.ts  knots.ts    fractional triangles/squares, knot dots
-│  │     ├─ beads.ts  backstitch.ts  symbols.ts  grid.ts  rulers.ts (use core/grid numbering)
-│  │     └─ overlays.ts              ambiguous corners, selection marching ants, check rings, go-to flash, mirror guides
+│  ├─ core/                          ── L1: domain, pure TS ────────────────────────────
+│  │  ├─ pattern/                    types, createPattern, keyEntries, palette, resolve, brands, occupancy, swap,
+│  │  │                              fragment, groups, keyView, meta, stats, demo
+│  │  ├─ entryKinds/registry.ts      key-entry kinds: thread, combo, bead, back, knot, special — placement and traits
+│  │  ├─ layers/                     one handler per layer (registry, dense, partials, points, ambiguous, specials)
+│  │  ├─ specials/                   built-in special stitches (builtIn.ts) and their rules (specials.ts)
+│  │  ├─ presets/presets.ts          what a pattern uses; built-in presets; cleaning
+│  │  ├─ formats/                    json/ (.xbird), oxs/, csv/, xsd/ (Pattern Maker), pdf/ (chart to print, Pattern
+│  │  │                              Keeper, How to stitch), pdfChart/ (reading other apps' PDF charts)
+│  │  ├─ catalog/                    DMC, Anchor, Madeira, Dimensions, beads; data/; colourInfo
+│  │  ├─ symbols/                    symbols, shapes, shapeLibrary, line styles and inks, custom symbols
+│  │  ├─ calculator/                 usage and the shopping list (classicSkeins)
+│  │  ├─ labels/keyLabel.ts          structured label parts, not text
+│  │  ├─ stitches/, transform/, geometry/, grid/, checks/, matching/, imageToPattern/, underlay/, snapshots/,
+│  │  │                              readerCheck/, tips/, usage/, release/, time/, color/
+│  │  └─ flag.ts
 │  │
-│  ├─ core/                          ── L1 domain (pure TS) ────────────────────────
-│  │  ├─ color/                      colorMath.ts (sRGB, linear, Lab, ΔE), colorEntry.ts (mkColor)
-│  │  ├─ catalog/
-│  │  │  ├─ data/dmc.json            488 threads (extracted from DMC_RAW, order preserved)
-│  │  │  ├─ data/millhill.json       527 beads with series
-│  │  │  ├─ catalog.ts               lookup by id, search(query), sort(by number | colour)
-│  │  │  └─ beadShapes.ts
-│  │  ├─ symbols/symbols.ts          ordered symbol list, firstFreeSymbol, upgradeSymbol (old characters)
-│  │  ├─ symbols/shapes.ts           vector symbol shapes (24×24 SVG paths), text characters
-│  │  ├─ symbols/shapeLibrary.ts     generated shapes (100×100) from scripts/symbol-sheet.txt
-│  │  ├─ pattern/
-│  │  │  ├─ types.ts                 Pattern, KeyEntry, Segment, Knot, Partial, Blend, Combo, CustomColor
-│  │  │  ├─ meta.ts                  PatternMeta fields + defaults (§14.1)
-│  │  │  ├─ createPattern.ts
-│  │  │  ├─ resolve.ts               getEntry(id) for dmc/bead/custom/blend/combo
-│  │  │  ├─ keyEntries.ts            sameKey, findSameKey, findOrCreateTwin (opposite half-cross direction)
-│  │  │  ├─ occupancy.ts             override rules across layers (SPEC §6.2, §15.13 Q4)
-│  │  │  ├─ fragment.ts              extract / insert a multi-layer piece + its key entries (selection, paste)
-│  │  │  └─ blends.ts  combos.ts
-│  │  ├─ entryKinds/                 key-entry kinds: thread, combo, bead, back, knot (§7.2)
-│  │  │  ├─ types.ts  registry.ts
-│  │  ├─ layers/                     one handler per layer, same contract (§7.1)
-│  │  │  ├─ types.ts                 LayerHandler
-│  │  │  ├─ registry.ts              stitches, beads, partials, segments, knots, ambiguous
-│  │  │  └─ stitches.ts beads.ts partials.ts segments.ts knots.ts ambiguous.ts
-│  │  ├─ transform/                  shared by transforms, mirror drawing, selection, near-symmetry
-│  │  │  ├─ cellTransform.ts         flipH/flipV/rot90/rot180/translate as index + point mappers
-│  │  │  └─ direction.ts             ╱↔╲ and corner remapping rules
-│  │  ├─ grid/numbering.ts           column/row labels, centre numbering, major-line offset, parse "col, row" (§14.2)
-│  │  ├─ stitches/
-│  │  │  ├─ types.ts                 StitchType interface
-│  │  │  ├─ registry.ts              full, half, halfb
-│  │  │  └─ partialKinds.ts          quarter, three-quarter, petite: geometry, thread factor, OXS mapping (§14.8)
-│  │  ├─ checks/checks.ts            chart checks: holes, lone stitches, near symmetry (§14.4)
-│  │  ├─ matching/match.ts           symbol matching in a 10 × 10 block: patches, correlation, learned samples (§14.4b)
-│  │  │  ├─ types.ts  registry.ts
-│  │  │  └─ isolated.ts  nearSymmetry.ts  unusedEntries.ts  rareEntries.ts  duplicateEntries.ts
-│  │  ├─ snapshots/retention.ts      which snapshots to keep (pure function, §14.7)
-│  │  ├─ geometry/                   bresenham, floodFill, shapes, brush, mirrorPoints, segmentDistance, snap, nearestCorner
-│  │  ├─ calculator/
-│  │  │  ├─ usage.ts                 counts per entry, backstitch lengths (pure facts)
-│  │  │  ├─ types.ts                 ShoppingCalculator, ShoppingList
-│  │  │  ├─ registry.ts
-│  │  │  └─ classicSkeins.ts         today's algorithm (SPEC §7.2)
-│  │  ├─ labels/keyLabel.ts          returns structured label parts, NOT text
-│  │  ├─ formats/
-│  │  │  ├─ json/  serialize.ts (writes v4)  parse.ts (reads v1–v4)  rle.ts  migrations.ts
-│  │  │  ├─ oxs/   exportOxs.ts  importOxs.ts  resolveCodes.ts
-│  │  │  └─ csv/   exportCsv.ts
-│  │  └─ imageToPattern/             quantize.ts (works on pixel arrays), findBlends.ts
-│  │
-│  ├─ persistence/                   ── ports + adapters ─────────────────────────
-│  │  ├─ ports.ts                    PatternRepository, ReferenceRepository, DraftStore, SnapshotRepository
-│  │  ├─ local/
-│  │  │  ├─ localPatternRepository.ts    "stitchwork.library" (compatible keys)
-│  │  │  ├─ indexedDb.ts                 opens "stitchwork" DB; v1 → v2 upgrade adds "snaps"
-│  │  │  ├─ indexedDbReferenceRepository.ts  "refs" store (compatible)
-│  │  │  ├─ indexedDbSnapshotRepository.ts   "snaps" store, key [projectId, time] (§14.7)
-│  │  │  └─ localDraftStore.ts           "stitchwork.current"
-│  │  └─ index.ts                    the ONE place that picks implementations
-│  │
-│  ├─ platform/                      download.ts, pickFile.ts, decodeImage.ts, fontProbe.ts, clipboard.ts
-│  └─ workers/                       imageToPattern.worker.ts, findBlends.worker.ts
+│  ├─ persistence/                   ── ports + adapters ──────────────────────────────
+│  │  ├─ ports.ts, index.ts          the one place that picks implementations
+│  │  ├─ local/                      IndexedDB (patterns, drafts, images), browserLibrary, localChecks
+│  │  └─ cloud/                      the account through /api: patterns, pictures, threads, specials, presets, tips,
+│  │                                 checks, live patterns, usage
+│  ├─ server/                        server-only (API routes): db, auth, roles, limits, storage, live, and one file per
+│  │                                 table — patterns, pictures, threads, specials, presets, tips, readerChecks, usage
+│  ├─ platform/                      files, images, pdf, fontProbe, themeColours
+│  └─ workers/                       jobs.worker (heavy core jobs), imageToPattern, findBlends, straighten
 │
-├─ tests/
-│  ├─ fixtures/                      1.json, 1.oxs (+ more real patterns)
-│  └─ e2e/                           Playwright specs
-├─ eslint.config.mjs                 includes level boundary rules
-├─ next.config.ts
-└─ vitest.config.ts
+├─ tests/                            e2e/ (Playwright), perf/, fixtures/, support/
+├─ eslint.config.mjs                 includes the level boundary rules
+├─ next.config.ts, playwright.config.ts, playwright.perf.config.ts
+└─ vitest.config.mts
 ```
 
-Unit tests sit next to their files (`floodFill.test.ts`). Each folder has a short `README.md` only where the
-folder's role isn't obvious from its name (`editor/tools`, `core/stitches`, `persistence`).
+Unit tests sit next to their files (`specials.test.ts`).
 
 ---
 
@@ -249,7 +186,7 @@ folder's role isn't obvious from its name (`editor/tools`, `core/stitches`, `per
 
 | Concern | Decision | Why |
 |---|---|---|
-| Router | App Router, single route `/[locale]` for the editor | One-screen app; locale prefix enables i18n now and `/[locale]/patterns`, `/[locale]/p/[id]` later |
+| Router | App Router: `/[locale]` the landing page, `/[locale]/editor`, and the pages `patterns`, `threads` (Floss), `beads`, `stitches`, `help`, `check`, `account`, `stats`, `support`, `privacy`; `app/api/**` for the account | The locale prefix carries i18n; the editor is one screen, the rest are plain pages (planned as one route at first) |
 | Rendering | `layout.tsx` + `page.tsx` are **Server Components**; editor loaded through `EditorEntry` with `dynamic(..., { ssr: false })` | Canvas, pointer, IndexedDB and font probing are browser-only; avoids hydration mismatches; the shell, metadata and messages still come from the server |
 | Fonts | `next/font/google` for Fraunces and DM Sans | Self-hosted and no layout shift. The canvas waits for `document.fonts.ready` before probing symbols |
 | i18n | `next-intl` (App Router integration, middleware locale detection) | Standard for App Router; messages loaded on the server, client gets only what it needs |
@@ -415,6 +352,10 @@ See §8: one `CanvasTheme` object. The UI chrome uses CSS variables in `globals.
 
 ### 6.5 Adding new kinds of stitches ("added crosses")
 See §9 for the stitch-type registry, §7.2 for key-entry kinds, and §14.8–14.9 for fractional stitches and knots.
+Special stitches (SPEC §15.58) are the worked example of a whole new kind: one entry kind (`special`, placement
+`block`), one layer (`core/layers/specials.ts`), one tool (`editor/tools/special.ts`), the key form's picker — and
+the "Speed and extension points" notes at the end list what still names kinds. Whether a pattern offers a kind at
+all is `core/presets` + `PatternUsesForm` (SPEC §15.63).
 
 ### 6.6 Changing how the shopping list is calculated
 See §10: usage facts are separate from calculator strategies.
@@ -453,9 +394,11 @@ See §13.
 Every layer has a handler in `core/layers/`. Code that must touch "everything on the chart" loops over
 `layerRegistry` and never names a layer:
 
+(The plan's interface below; as built, `core/layers/types.ts` also has `fileField`, `group` and `lines()` — §17 and
+"Speed and extension points" at the end.)
 ```ts
 export interface LayerHandler<T = unknown> {
-  id: LayerId;                               // 'stitches' | 'beads' | 'partials' | 'segments' | 'knots' | 'ambiguous'
+  id: LayerId;                               // 'stitches' | 'beads' | 'partials' | 'segments' | 'knots' | 'ambiguous' | 'specials'
   geometry: 'cell' | 'point';                // cells (by index) or half-grid points (x, y)
   exported: boolean;                         // false for 'ambiguous' — never in PNG/PDF/OXS/CSV
   countsUsage: boolean;                      // false for 'ambiguous'
@@ -488,21 +431,25 @@ Benefits:
 
 ### 7.2 Key-entry kinds — `core/entryKinds`
 
-Today's kinds (`thread`, `combo`, `bead`, `back`) and the new `knot` are registry entries:
+The kinds (`thread`, `combo`, `bead`, `back`, `knot`, `special`) are registry entries — as built
+(`core/entryKinds/registry.ts`; the plan had labels and OXS hooks here too, which live in `core/labels` and
+`core/formats/oxs` instead):
 ```ts
 export interface EntryKind {
-  id: 'thread' | 'combo' | 'bead' | 'back' | 'knot';
-  labelKey: MessageKey;            // dialog Type button
-  layer: LayerId;                  // where pencil-style tools put it
-  placement: 'cell' | 'point' | 'segment';   // chooses the tool behaviour: brush, knot.ts, backstitch.ts
-  fields: Array<'colour' | 'blend' | 'bead' | 'stitchType' | 'strands' | 'wraps' | 'symbol'>;  // dialog sections shown
-  label(entry, resolved): LabelData;          // title/subtitle parts (SPEC §3.4)
-  oxs: { exportItem; importMatch };
+  id: EntryKindId;
+  layer: LayerId;                  // where its stitches go
+  placement: 'cell' | 'segment' | 'point' | 'block';   // the tool behaviour: brush, backstitch, knot, special
+  fields: readonly EntryField[];   // the key form's sections ('colour', 'blend', 'stitchType', 'strands', 'wraps', 'special')
+  defaultStrands: number | null;
+  group: LayerId;                  // kinds in one group swap on the chart (SPEC §15.61, core/pattern/swap.ts)
+  marks: 'symbol' | 'lineStyle';   // a chart symbol, or a line style in a line colour
+  leans: boolean;                  // half crosses: a mirrored copy uses a twin entry
+  beads: 'none' | 'only' | 'withFloss';
 }
 ```
-The key-entry dialog builds its form from `fields`. The ToolManager uses `placement` to pick the tool behaviour,
-the same way backstitch entries switch pencil/line/rect today. So knots are "one kind + one layer + one painter +
-one tool behaviour".
+The key form builds its sections from `fields`, and offers only the kinds the pattern uses (SPEC §15.65). The
+ToolManager uses `placement` to pick the tool behaviour. So knots — and special stitches — are "one kind + one layer
++ one painter + one tool behaviour".
 
 ### 7.3 Other domain notes
 - **Key labels are data**:
@@ -772,7 +719,7 @@ so users moving from the single-file app keep their work. Snapshots add the `sna
 
 Choices made now so that later step is easy:
 - Pattern ids are opaque strings, and new ones use `crypto.randomUUID()`. Old `p…` ids stay valid.
-- The JSON document has a `v` field and `formats/json/migrations.ts`, so server and client share one migration path.
+- The JSON document has a `v` field and one reader (`formats/json/parse.ts`), so server and client share one upgrade path.
 - `SaveResult` already has room for `conflict` (a newer version on the server).
 - The Claude-runtime `window.claude` cloud/downloads hooks are **not** carried over.
 
@@ -780,8 +727,10 @@ Choices made now so that later step is easy:
 
 ## 14. Features beyond the original app (SPEC §15) — where each one lives
 
-Each feature below lists its stored data, its modules by level, and its commands/shortcuts. Shared groundwork
-used by several of them:
+Each feature below lists its stored data, its modules by level, and its commands/shortcuts. These are the first
+ones (§14.1–14.9); later features — the underlay, accounts, PDFs, special stitches, what a pattern uses and its
+presets — have their notes in §17, "Server level" and "Speed and extension points" at the end, and §16's map. Shared
+groundwork used by several of them:
 
 | Groundwork | Module | Used by |
 |---|---|---|
@@ -792,8 +741,8 @@ used by several of them:
 | Context-aware shortcuts | `editor/shortcuts` `when` (§6.2) | 14.6 Esc/Enter/arrows, 14.5 `A` |
 | Destructive-command hook | `editor/commands` `destructive` flag | 14.7 snapshots before risky operations |
 
-**JSON v4** (`formats/json`): `serialize` always writes `v: 4`. `parse` accepts v1–v4, and `migrations.ts`
-upgrades older documents step by step (v1 → v2 → v3 → v4), with missing fields getting defaults. New fields:
+**JSON v4** (`formats/json`): `serialize` always writes `v: 4`. `parse.ts` accepts v1–v4 and upgrades older
+documents as it reads them (missing fields get defaults; development files with special stitches as `stamp` too). New fields:
 `meta`, `grid`, `amb` (sorted cell indices), `part` (`[[i, kind, c, k], …]`), `knots` (`[[x, y, k], …]`). The
 single-file app ignores unknown fields when opening v4. But if you re-save from the old app, those fields are lost.
 The Save to file dialog should mention this during the transition.
@@ -801,7 +750,7 @@ The Save to file dialog should mention this during the transition.
 ### 14.1 Pattern metadata — priority one (SPEC §15.1)
 - **Data:** `pattern.meta: PatternMeta` (`core/pattern/meta.ts`). All optional strings: designer, publisher, source,
   sourceYear, sourceRef, copyright, notes, instructions, mappedBy, mappedDate. JSON v4 `meta`.
-- **UI:** `PatternInfoButton` next to the name opens `dialogs/PatternInfoDialog`. Labels for every field come from messages.
+- **UI:** the side panel's Pattern info section (`ui/side/PatternInfoPanel.tsx`; first planned as a dialog by the name). Labels for every field come from messages.
 - **Exports:** `formats/oxs` writes and reads `author`/`copyright`/`instructions`. `formats/csv` appends a "Pattern
   info" block at the end. `render/exportChart` adds the `Designer · ©` line under the key heading. The PDF cover
   (SPEC #10) will read the same object.
@@ -906,7 +855,7 @@ The Save to file dialog should mention this during the transition.
     image → pattern, later brand conversion). New destructive commands are covered by setting that one field.
   - Thumbnail: `render/exportChart` in preview mode at a small cell size.
   - Quota errors: drop the oldest and retry once.
-- **UI:** a **History…** section in `OpenPatternDialog` (`time · reason · W×H` + thumbnail). **Restore** snapshots
+- **UI:** the side panel's **Versions** section (`ui/side/VersionsPanel.tsx`; first planned in an Open dialog) (`time · reason · W×H` + thumbnail). **Restore** snapshots
   the current state first, then loads the chosen one with the same project id. Reasons are message keys, so the
   list is translated.
 
@@ -986,7 +935,7 @@ Until phase 4 is finished, `index.html` stays the working product.
 | Grid/symbol/bead look on canvas | `render/theme.ts` |
 | Buttons, panels, colours of the UI | `ui/**` component + its `.module.css`, tokens in `app/globals.css` |
 | Panel placement | `ui/layout/EditorLayout.tsx` |
-| A new stitch type | `core/stitches/registry.ts` + `render/primitives/stitches.ts` + messages |
+| A new stitch type (full, half…) | `core/stitches/registry.ts` + `render/primitives/cells.ts` + messages |
 | Shopping list rules | `core/calculator/` (new strategy or edit `classicSkeins.ts`) |
 | A text / translation | `messages/<locale>.json` |
 | OXS import/export | `core/formats/oxs/` |
@@ -994,14 +943,21 @@ Until phase 4 is finished, `index.html` stays the working product.
 | DMC / bead data | `core/catalog/data/*.json` |
 | A new layer (something new on the chart) | `core/layers/<layer>.ts` + `layers/registry.ts` + painter in `render/primitives` |
 | A new key-entry kind | `core/entryKinds/registry.ts` (+ layer and tool behaviour if it places differently) |
-| A chart check | `core/checks/<check>.ts` + `checks/registry.ts` + messages |
-| Pattern info fields | `core/pattern/meta.ts` + `PatternInfoDialog` + messages |
+| A chart check | `core/checks/checks.ts` (+ `editor/checks/checks.ts` to run it) + `ui/side/ChecksPanel.tsx` + messages |
+| Pattern info fields | `core/pattern/meta.ts` + `ui/side/PatternInfoPanel.tsx` + messages |
 | Column/row numbering | `core/grid/numbering.ts` |
 | Flip / rotate / mirror rules | `core/transform/` |
 | Which operations create a snapshot | `destructive` flag on the command in `editor/commands/registry.ts` |
 | Snapshot retention | `core/snapshots/retention.ts` |
-| Fractional stitch kinds | `core/stitches/partialKinds.ts` + `render/primitives/partials.ts` |
+| Fractional stitch kinds | `core/stitches/partialKinds.ts` + `render/primitives/cells.ts` |
 | What may share a cell | `core/pattern/occupancy.ts` |
+| What kinds may swap on the chart | `core/pattern/swap.ts` (groups in `core/entryKinds/registry.ts`) |
+| A built-in special stitch | `core/specials/builtIn.ts` (+ its names in messages `specials.<id>`) |
+| What a pattern uses; the New dialog's presets | `core/presets/presets.ts`, `ui/threads/PatternUsesForm.tsx`, `ui/threads/Presets.tsx` |
+| Which kinds the key form offers | `ui/dialogs/key-entry/KeyEntryForm.tsx` (from the pattern's `no…` flags) |
+| The PDF's How to stitch page | `core/formats/pdf/howTo.ts` |
+| Something kept in the account | migration in `db/migrations/` + `server/<thing>.ts` + `app/api/<thing>/` + `persistence/cloud/account<Thing>.ts` + a library in `editor/` (see `specialsLibrary.ts`, `presetsLibrary.ts`) |
+| A help answer or its picture | `ui/help/content.{en,uk}.ts`; pictures `scripts/help-shots.mjs` |
 
 ---
 
@@ -1189,6 +1145,14 @@ to `.env.local`. Browser side: `ui/account` (auth client, account button), `pers
 (`withAccount(local)`: local-first, also to the account while signed in; `account.signedIn` set by
 `Editor.setAccount`). Schema changes: `db/migrations/*.sql`, applied by `node scripts/db/migrate.mjs --target <host>` (it refuses without the host
 it would change). Locally `.env.local` points at the Neon `dev` branch — `.env.example` lists what goes there.
+
+Migrations: 001 `patterns`, 002 `threads` (your own floss and beads), 003 `pictures`, 004 `pattern_windows` and
+`pattern_versions` (live editing), 005 `patterns.stats` (a column), 006 `reader_checks`, 007 `feature_usage`, 008 `user_tips`, 009
+`user_specials`, 010 `user_presets`. The
+account's own lists follow one shape — `server/<thing>.ts` (list / put with a per-account cap / delete, every query
+scoped by user), `app/api/<thing>` + `[id]` (GET; PUT / DELETE), `persistence/cloud/account<Thing>.ts` (calls them
+only while signed in), and a library in `editor/` that keeps a copy in this browser, uploads what was made signed
+out at the next sign-in and forgets the account's at sign-out (`editor/specialsLibrary.ts`, `presetsLibrary.ts`).
 
 Feature usage counts (SPEC §15.54): `core/usage/featureUsage.ts` (feature names, the batch format and its
 check, shared), `editor/usage.ts` (`UsageCounter`, `Editor.usage`; counted in `useCommand` and `ShortcutManager`),
