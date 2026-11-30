@@ -134,9 +134,7 @@ Strands · Stitches table, its number cell "DMC 310 + DMC 321", name "Black + Ch
 **A layout Pattern Keeper reads correctly** (another designer's PDF, 2026-11-19): blends in a **separate table** after
 the threads, with a heading line "Blend Stitches. Use one strand of each of DMC1 and DMC2 for these stitches." and
 the columns **Symbol · DMC1 · Name1 · DMC2 · Name2** — one thread per column, numbers without the brand word,
-right-aligned:
-
-![Blend table that Pattern Keeper reads](backlog/b1-pk-blend-table.png)
+right-aligned.
 
 **Fix**
 1. Take blends out of the thread table; after it, a blend table laid out as above (ruled like the thread table, the
