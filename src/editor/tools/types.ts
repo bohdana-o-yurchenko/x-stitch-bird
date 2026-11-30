@@ -16,7 +16,7 @@ export interface ToolPointer {
 
 /** A chart tool (ARCHITECTURE §6.1). Tools change the document through `editor/actions` only. */
 export interface Tool {
-  id: ToolId | "backstitch" | "knot" | "stamp";
+  id: ToolId | "backstitch" | "knot" | "special";
   icon: string;
   /** Message key for the tooltip. */
   labelKey: string;

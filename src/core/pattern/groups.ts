@@ -3,10 +3,10 @@ import { hasBeads } from "../entryKinds/registry";
 
 /**
  * What can be shown or hidden on the chart, a whole kind at a time (SPEC §15.16): crosses (whole and half), fractional
- * stitches, backstitch, French knots, beads — a bead alone or floss + bead, in a cell or between cells.
+ * stitches, backstitch, special stitches, French knots, beads — a bead alone or floss + bead, in a cell or between cells.
  */
-export type ChartGroup = "crosses" | "partials" | "backstitch" | "knots" | "beads";
-export const CHART_GROUPS: readonly ChartGroup[] = ["crosses", "partials", "backstitch", "knots", "beads"];
+export type ChartGroup = "crosses" | "partials" | "backstitch" | "specials" | "knots" | "beads";
+export const CHART_GROUPS: readonly ChartGroup[] = ["crosses", "partials", "backstitch", "specials", "knots", "beads"];
 
 // a layer whose contents are all of one kind names its group itself (LayerHandler.group); the stitches and knots
 // layers hold two, told apart per item below
@@ -23,7 +23,8 @@ export function groupsIn(p: Pattern): ChartGroup[] {
   for (let i = 0; i < stitches.length && has.size < 2; i++) if (stitches[i] && p.key[stitches[i]!]) has.add(stitchGroup(p.key[stitches[i]!]));
   if ([...partials.values()].some((l) => l.some((s) => p.key[s.k]))) has.add("partials");
   if (!has.has("beads") && beads.some((k) => k && p.key[k])) has.add("beads");
-  if (segments.some((s) => p.key[s.k]) || p.layers.stamps.some((s) => p.key[s.k])) has.add("backstitch");
+  if (segments.some((s) => p.key[s.k])) has.add("backstitch");
+  if (p.layers.specials.some((s) => p.key[s.k])) has.add("specials");
   for (const o of knots) if (p.key[o.k]) has.add(pointGroup(p.key[o.k]));
   return CHART_GROUPS.filter((g) => has.has(g));
 }

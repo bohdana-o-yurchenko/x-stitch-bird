@@ -550,45 +550,394 @@
   opacity: 0.35;
   cursor: not-allowed;
 }
-/* drawing a stamp of one's own */
-.stampHints {
-  margin: 0 0 10px;
-  padding-left: 18px;
+/* special stitches (SPEC §15.65): the last tab, an arrow — it slides the picker in over the form */
+.pillTabs .tabSpecial {
+  margin-left: auto;
 }
-.stampSize {
+.pillTabs .tabSpecial span {
+  margin-left: 2px;
+  font-size: 15px;
+  line-height: 1;
+}
+/* a special stitch entry: the one chosen, a card of its own under the kinds */
+.specialNow {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-bottom: 12px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
 }
-.stampGrid {
-  stroke: #e6dfd2;
-  stroke-width: 1;
-  stroke-dasharray: 2 3;
+.specialNow canvas {
+  border-radius: 6px;
 }
-.stampGrid.stampGridCell {
-  stroke: #c9bda9;
-  stroke-dasharray: none;
+.specialNowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
-.stampLine line {
-  stroke: #1d1a16;
-  stroke-width: 3;
-  stroke-linecap: round;
+.specialNowText b {
+  font-size: 13.5px;
 }
-.stampLine .stampHit {
-  stroke: transparent;
-  stroke-width: 14;
+.specialNowText small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+/* the picker, slid in from the right; the form slides back from the left */
+.picker {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pickerHead {
+  flex: none;
+  padding: 12px 14px 10px;
+}
+/* the two-way selector (a special stitch entry, the picker): two halves, each its arrow */
+.pillTabs.twoWay {
+  flex-wrap: nowrap;
+}
+.pillTabs.twoWay button {
+  flex: 1 1 0;
+}
+.pillTabs.twoWay button span {
+  font-size: 15px;
+  line-height: 1;
+}
+.pillTabs.twoWay button[aria-current] {
+  cursor: default;
+}
+.pickerBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 14px 14px;
+}
+.pickerBody .specialGrid {
+  margin-top: 0;
+}
+.slideIn {
+  animation: slideIn 0.2s ease-out;
+}
+.slideBack {
+  animation: slideBack 0.2s ease-out;
+}
+@keyframes slideIn {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+@keyframes slideBack {
+  from {
+    transform: translateX(-40px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slideIn,
+  .slideBack {
+    animation: none;
+  }
+}
+.specialTile.tileOff {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.specialGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.specialTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
 }
-.stampLine:hover line:first-child {
-  stroke: var(--accent);
+.specialTile canvas {
+  border-radius: 6px;
 }
-.stampPending {
-  stroke: var(--accent);
-  stroke-width: 3;
+.specialTile.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  font-weight: 600;
+}
+.specialDims {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.specialMore {
+  justify-content: center;
+  color: var(--muted);
+  border-style: dashed;
+}
+.specialPlus {
+  font-size: 22px;
+  line-height: 34px;
+}
+
+/* drawing a special stitch of one's own */
+/* where the stitch being made comes up, and the hole under the pointer: in the gradient's deep colour (its variables
+   are the chart's, common/specialDiagram.module.css), clear on the paper in every theme */
+.specialChainEnd {
+  fill: var(--diagram-first);
+  pointer-events: none;
+}
+.specialHover {
+  fill: none;
+  stroke: var(--diagram-first);
+  stroke-width: 2;
+  pointer-events: none;
+}
+.drawArea svg {
+  cursor: crosshair;
+}
+.specialPending {
+  color: var(--diagram-first);
+  opacity: 0.75;
+  pointer-events: none;
+}
+.specialPending line {
+  stroke: currentColor;
   stroke-linecap: round;
-  opacity: 0.7;
 }
-.stampDraw {
-  align-self: flex-start;
+.specialPending polygon {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.specialSideHead,
+.specialSideFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.specialSideFoot {
+  justify-content: flex-start;
+}
+.specialList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 260px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.specialList li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.specialList li:hover {
+  background: var(--panel);
+}
+.specialList li.on {
+  background: var(--sel);
+}
+.specialListNum {
+  flex: none;
+  width: 22px;
+  font-weight: 700;
+  text-align: center;
+}
+.specialListText {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.specialList .iconbtn,
+.specialList button {
+  width: 24px;
+  height: 24px;
+  font-size: 13px;
+}
+@media (max-width: 640px) {
+  .drawRow {
+    flex-wrap: wrap;
+  }
+}
+
+/* the stitch editor (SPEC §15.58): the large dialogs' frame — settings left, the stitch on a stage, one size always */
+.specialEditor {
+  width: min(900px, 100%);
+}
+.edLayout {
+  display: grid;
+  grid-template-columns: minmax(260px, 300px) 1fr;
+  gap: 20px;
+  height: min(520px, calc(90vh - 150px));
+}
+.edSettings {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+}
+.edGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.edGroup h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.edGroupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.edField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.edField > .input,
+.edField > select,
+.edField > input {
+  width: 100%;
+}
+.edSize {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+/* the size as in the New dialog: "W [ 2 ] × H [ 2 ] cells" */
+.edAxis {
+  color: var(--muted);
+  font-size: 12px;
+}
+.edAxis + .edNum {
+  margin-left: -2px;
+}
+.edNum.edNum {
+  width: 64px;
+}
+.edTimes {
+  margin: 0 2px;
+  color: var(--muted);
+}
+.edNote {
+  margin: 0;
+}
+.edStitches {
+  flex: 1;
+  min-height: 0;
+}
+.edStitches .specialList {
+  flex: 1;
+  max-height: none;
+  min-height: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.edEmpty {
+  padding: 8px 6px !important;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: default !important;
+}
+.edStage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+.edSheet {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  background: var(--stage);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.edSheet svg {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(40, 25, 10, 0.18);
+  cursor: crosshair;
+}
+.edHints {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .edLayout {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .edSheet {
+    min-height: 360px;
+  }
+  .edStitches .specialList {
+    max-height: 200px;
+  }
+}
+
+/* the stitches list: rows dragged to change the order */
+.specialList li[draggable] {
+  cursor: grab;
+}
+.specialList li.dragging {
+  opacity: 0.4;
+}
+.specialList li.dropBefore {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.specialList li.dropAfter {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.grip {
+  flex: none;
+  width: 14px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: -2px;
+  text-align: center;
+  opacity: 0.6;
+}
+.specialList li:hover .grip {
+  opacity: 1;
 }

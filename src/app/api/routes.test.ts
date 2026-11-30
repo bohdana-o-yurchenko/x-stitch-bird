@@ -30,6 +30,18 @@ vi.mock("@/server/threads", async (orig) => ({
   putThread: vi.fn(async () => {}),
   deleteThread: vi.fn(async () => {}),
 }));
+vi.mock("@/server/specials", async (orig) => ({
+  ...(await orig<typeof import("@/server/specials")>()),
+  listSpecials: vi.fn(async () => []),
+  putSpecial: vi.fn(async () => true),
+  deleteSpecial: vi.fn(async () => {}),
+}));
+vi.mock("@/server/presets", async (orig) => ({
+  ...(await orig<typeof import("@/server/presets")>()),
+  listPresets: vi.fn(async () => []),
+  putPreset: vi.fn(async () => true),
+  deletePreset: vi.fn(async () => {}),
+}));
 vi.mock("@/server/readerChecks", async (orig) => ({
   ...(await orig<typeof import("@/server/readerChecks")>()),
   listChecks: vi.fn(async () => []),
@@ -71,6 +83,10 @@ const routes: [string, () => Promise<Record<string, Handler>>, string[]][] = [
   ["/api/pictures/[id]", () => import("./pictures/[id]/route") as never, ["GET", "POST", "PUT"]],
   ["/api/threads", () => import("./threads/route") as never, ["GET"]],
   ["/api/threads/[id]", () => import("./threads/[id]/route") as never, ["PUT", "DELETE"]],
+  ["/api/specials", () => import("./specials/route") as never, ["GET"]],
+  ["/api/specials/[id]", () => import("./specials/[id]/route") as never, ["PUT", "DELETE"]],
+  ["/api/presets", () => import("./presets/route") as never, ["GET"]],
+  ["/api/presets/[id]", () => import("./presets/[id]/route") as never, ["PUT", "DELETE"]],
   ["/api/checks", () => import("./checks/route") as never, ["GET"]],
   ["/api/checks/[id]", () => import("./checks/[id]/route") as never, ["PUT", "DELETE"]],
   ["/api/tips", () => import("./tips/route") as never, ["GET", "PUT", "POST"]],
@@ -295,6 +311,29 @@ describe("pictures and live routes refuse what is not theirs", () => {
     const res = await m.PUT!(req("PUT", ok), ctx());
     expect(res.status).toBe(200);
     expect(putTips).toHaveBeenCalledWith("u1", ok);
+  });
+
+  it("special stitches: only clean ones of one's own, under the path's id, are stored", async () => {
+    const m = (await import("./specials/[id]/route")) as unknown as Record<string, Handler>;
+    const { putSpecial } = await import("@/server/specials");
+    const ok = { id: "own:a", name: "Tick", w: 1, h: 1, lines: [{ x1: 0, y1: 0.5, x2: 0.5, y2: 1 }] };
+    for (const bad of [{ ...ok, id: "own:b" }, { ...ok, id: "smyrna1" }, { ...ok, lines: [] }, { ...ok, w: 99 }, { ...ok, lines: [{ x1: 0, y1: 0, x2: 3, y2: 0 }] }, "not json"])
+      expect((await m.PUT!(req("PUT", bad), ctx({ id: (bad as { id?: string }).id === "smyrna1" ? "smyrna1" : "own:a" }))).status).toBe(400);
+    expect(putSpecial).not.toHaveBeenCalled();
+    expect((await m.PUT!(req("PUT", ok), ctx({ id: "own:a" }))).status).toBe(204);
+    expect(putSpecial).toHaveBeenCalledWith("u1", ok);
+  });
+
+  it("presets: only clean ones of one's own, under the path's id, are stored — as cleaned", async () => {
+    const m = (await import("./presets/[id]/route")) as unknown as Record<string, Handler>;
+    const { putPreset } = await import("@/server/presets");
+    const uses = { back: true, knots: true, partials: false, specials: false, materials: { brands: ["DMC"], onlyBrand: true, beadBrands: ["Mill Hill"], onlyBeadBrand: true, noBeads: false } };
+    const ok = { id: "own:a", name: "Beaded", uses };
+    for (const [bad, id] of [[{ ...ok, id: "own:b" }, "own:a"], [{ ...ok, id: "simple" }, "simple"], [{ ...ok, name: "" }, "own:a"], [{ ...ok, uses: { ...uses, knots: 1 } }, "own:a"], ["not json", "own:a"]] as const)
+      expect((await m.PUT!(req("PUT", bad), ctx({ id }))).status).toBe(400);
+    expect(putPreset).not.toHaveBeenCalled();
+    expect((await m.PUT!(req("PUT", { ...ok, name: " Beaded ", extra: 1 }), ctx({ id: "own:a" }))).status).toBe(204);
+    expect(putPreset).toHaveBeenCalledWith("u1", ok);
   });
 
   it("threads: only well-formed own threads are stored", async () => {

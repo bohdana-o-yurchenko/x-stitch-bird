@@ -13,7 +13,7 @@ import { useUsage } from "./useUsage";
 import { isPointBead } from "@/core/entryKinds/registry";
 import { HelpLink } from "../common/HelpLink";
 
-const UNIT = { thread: "cell", combo: "cell", bead: "bead", back: "segment", knot: "knot" } as const;
+const UNIT = { thread: "cell", combo: "cell", bead: "bead", back: "segment", knot: "knot", special: "special" } as const;
 
 const VIEW_KEY = "stitchwork.keyView";
 /** From this many entries on, the key gets its search box, sorting and groups. */

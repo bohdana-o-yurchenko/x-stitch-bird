@@ -22,9 +22,9 @@ export function computeUsage(p: Pattern): UsageReport {
   return { perEntry };
 }
 
-/** The number shown next to a key entry: cells, lines, knots or stamps. */
+/** The number shown next to a key entry: cells, lines, knots or special stitches. */
 export const entryCount = (u: EntryUsage | undefined): number =>
-  (u?.cell ?? 0) + (u?.segment ?? 0) + (u?.knot ?? 0) + (u?.stamp ?? 0);
+  (u?.cell ?? 0) + (u?.segment ?? 0) + (u?.knot ?? 0) + (u?.special ?? 0);
 
 export const partialCount = (u: EntryUsage | undefined): number =>
   (u?.quarter ?? 0) + (u?.threeQuarter ?? 0) + (u?.petite ?? 0);
@@ -38,12 +38,12 @@ export interface ChartTotals {
   backstitch: number;
   beads: number;
   knots: number;
-  /** Smyrna crosses and one's own stamps. */
-  stamps: number;
+  /** Special stitches (Smyrna crosses, Rhodes…, one's own). */
+  specials: number;
 }
 
 export function chartTotals(p: Pattern, usage: UsageReport): ChartTotals {
-  const t: ChartTotals = { full: 0, half: 0, quarter: 0, threeQuarter: 0, petite: 0, backstitch: 0, beads: 0, knots: 0, stamps: 0 };
+  const t: ChartTotals = { full: 0, half: 0, quarter: 0, threeQuarter: 0, petite: 0, backstitch: 0, beads: 0, knots: 0, specials: 0 };
   for (const [k, u] of usage.perEntry) {
     const e = p.key[k];
     if (!e) continue;
@@ -60,7 +60,7 @@ export function chartTotals(p: Pattern, usage: UsageReport): ChartTotals {
     t.threeQuarter += u.threeQuarter ?? 0;
     t.petite += u.petite ?? 0;
     t.backstitch += u.segment ?? 0;
-    t.stamps += u.stamp ?? 0;
+    t.specials += u.special ?? 0;
   }
   return t;
 }

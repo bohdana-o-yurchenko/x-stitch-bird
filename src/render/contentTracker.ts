@@ -54,7 +54,7 @@ export class ContentTracker {
     for (const i of this.partials.keys()) if (!partials.has(i)) cell(i % p.w, (i / p.w) | 0);
     this.partials = copyPartials(partials);
 
-    // a line (backstitch, a stamp's) or a knot reaches a little past its points: the cells around them too
+    // a line (backstitch, a special stitch's) or a knot reaches a little past its points: the cells around them too
     const segments = flatSegments(chartLines(p));
     for (const s of changedItems(this.segments, segments, 5)) area(Math.min(s[0]!, s[2]!) - 1, Math.min(s[1]!, s[3]!) - 1, Math.max(s[0]!, s[2]!), Math.max(s[1]!, s[3]!));
     this.segments = segments;

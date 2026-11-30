@@ -21,6 +21,7 @@ export function PagesMenu() {
   const h = useTranslations("help");
   const items: MenuItem[] = [
     { id: "help", label: h("menu"), hint: h("menuHint"), onClick: () => router.push("/help") },
+    { id: "stitches", label: t("stitches"), hint: t("stitchesHint"), onClick: () => router.push("/stitches") },
     "-",
     { id: "language", node: <LanguageSwitch /> },
     { id: "theme", node: <ThemeSwitcher /> },

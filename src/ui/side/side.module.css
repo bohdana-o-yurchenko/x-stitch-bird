@@ -66,28 +66,44 @@
   font-size: 13px;
   min-width: 44px;
 }
+/* the row's buttons: over its whole right end — the full height, to the edge — in the row's own colour, so nothing
+   of the text under them shows; a short fade on their left lets the text slip under rather than stop at a line */
 .actions {
+  --row-bg: var(--surface2);
   display: flex;
+  align-items: center;
   position: absolute;
-  top: 50%;
-  right: 8px;
+  top: 0;
+  right: 0;
+  bottom: 0;
   z-index: 1;
-  transform: translateY(-50%);
-  padding: 1px;
-  border-radius: 7px;
-  background: var(--surface2);
+  padding: 0 8px 0 2px;
+  background: var(--row-bg);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
+.actions::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: 14px;
+  background: linear-gradient(to right, transparent, var(--row-bg));
+  pointer-events: none;
+}
+/* shown on hover, or when the keyboard reaches the row or its buttons — not because a click left focus on the row:
+   a picked row looks like any other until pointed at */
 .row:hover .actions,
-.row:focus-within .actions {
+.row:focus-visible .actions,
+.row:has(:focus-visible) .actions {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
 }
 .row.on .actions {
-  background: var(--sel);
+  --row-bg: var(--sel);
 }
 .shortcut {
   display: inline-block;
@@ -367,7 +383,10 @@
 }
 
 /* the side panel as tool windows (SPEC §15.32): content above, a thin bar of icons along the bottom */
-.tools {
+/* doubled: the editor layout's ".side > * { flex-shrink: 0 }" weighs the same, and which of the two wins would depend on
+   which stylesheet loads last (the dev server and the production build load them in different orders). The tools
+   must give way, so the open section scrolls inside and the bar along the bottom stays in view */
+.tools.tools {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -734,3 +753,4 @@
 .refPart {
   border-top: 1px solid var(--line);
 }
+

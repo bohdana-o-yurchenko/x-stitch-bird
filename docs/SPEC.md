@@ -291,16 +291,17 @@ view segmented control **Colour / Both / Symbols** (default Both) · **Export �
   first.
 - **Pattern ▾** (the pattern as a file, §15.45): **New ▸** Blank pattern… · From a photo… · From an .oxs or .xsd
   file… · From a PDF chart… — **Open…** (signed in only: goes to My patterns) — **Download work file (.xbird)…** (asks
-  "Work file or .oxs?") · **Open .xbird work file…** — **Export ▸** PDF chart to print · PDF for Pattern Keeper ·
-  Chart images (PNG) ▸ · Preview images (PNG) ▸ · Shopping list (CSV) · Open Cross Stitch file (.oxs). Items carry a
+  "Work file or .oxs?") · **Open .xbird work file…** — then, under a small **EXPORT** heading in the list itself (no
+  submenu since 2026-11-30): PDF chart to print · PDF for Pattern Keeper · Chart images (PNG) ▸ · Preview images (PNG) ▸
+  · Shopping list (CSV) · Open Cross Stitch file (.oxs). Items carry a
   muted second line saying what they do; `▸` opens a submenu on hover or click. Versions, Pattern info and the
   reference pictures are not here: they live in the side panel (§15.32).
 - **Pattern name** (`clamp(140px, 13vw, 260px)` wide): Enter or leaving the field renames.
 - **Toolbar**, in groups: undo · redo | override · mirror | **Autofill** | draw · eraser · brush size 1–5 | line ·
   rectangle · filled rectangle · fill | partial · ¼ ¾ petite | picker · move | select · magic wand. Brush sizes and
   partial kinds always stay in place; they are dimmed while the active tool doesn't use them, and clicking one
-  switches to Draw (sizes) or Partial (kinds). ☰ ▸ Toolbar can hide the line/rectangle/fill group and the partial
-  group (§15.25). While the image behind the chart is being edited, the toolbar is greyed out (§15.15).
+  switches to Draw (sizes) or Partial (kinds). ☰ ▸ Toolbar can hide the line/rectangle/fill group (§15.25); the
+  partial group is there when the pattern uses partial stitches (§15.63). While the image behind the chart is being edited, the toolbar is greyed out (§15.15).
 - **Transform ▾** — flips, rotations, Mirror from centre… (§15.3).
 - **⌨** — every keyboard shortcut, grouped, generated from the keymap (§15.49).
 - **☰** — Quick start guide · What's new · Does your app read it? — language · theme · Toolbar · Install the app…
@@ -654,8 +655,8 @@ click arms confirmation, second click commits.
 Defaults for a new entry: Cross stitch, single DMC 310, blend slots DMC 310 + DMC 413 (1 strand each),
 bead MH 00557, strands = `P.strands` (2), full cross.
 
-*New app:* the types are **Cross · Back · Knot · Floss+bead · Bead**; a backstitch entry also has **Placed as**
-(§15.58), a bead entry **Placement** (in a cell / between cells, §15.14), a knot **wraps**. **Find a blend for a
+*New app:* the types are **Cross · Back · Special · Knot · Floss+bead · Bead**; a special stitch entry also has
+**Which** (§15.58), a bead entry **Placement** (in a cell / between cells, §15.14), a knot **wraps**. **Find a blend for a
 colour** is still there (`key-entry/BlendFinder.tsx`, worked out off the main thread).
 
 ### 8.1 Pick list (`pickList`, `index.html:1774`)
@@ -1836,8 +1837,9 @@ panel (§15.32), Export into Pattern ▾ (§15.45), shortcuts to ⌨ (§15.49)):
   Pattern ▾ › Export; the 🖨 button is gone.*
 - **☰** — Quick start guide, Keyboard shortcuts (the list that used to sit under the ⓘ button), What's new,
   Language (Українська · English), Theme, Privacy policy, Glory to Ukraine 🇺🇦.
-  **Toolbar** (2026-11-17): *Hide line, rectangle and fill tools*, *Hide fractional stitches* — off by default, remembered
-  in this browser (`stitchwork.toolbar`); only the buttons go, the tools and their shortcuts still work.
+  **Toolbar** (2026-11-17): *Hide line, rectangle and fill tools* — off by default, remembered in this browser
+  (`stitchwork.toolbar`); only the buttons go, the tools and their shortcuts still work. (*Hide fractional stitches*
+  was here till 2026-11-30: partial stitches are the pattern's now, §15.63; a stored value is ignored.)
 - The guide holds the menu its step talks about open (`menuReveal: { menu, path }`).
 
 **Saving** (built 2026-11-17): the draft in this browser 0.6 s after every change; the saved patterns — and the
@@ -2524,7 +2526,7 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   | full cross; petite, quarter | `full`; petite / quarter partials |
   | half (either way) | `half` / `halfb`; with a quarter of its colour on a free corner: a ¾ |
   | backstitch, straight stitch | backstitch lines, each with its own strands (two entries when they differ) |
-  | special stitch (Smyrna cross…) | its drawing's lines, as backstitch, with the special strands |
+  | special stitch (Smyrna cross…) | a special stitch (§15.58): built-in when the drawing matches, else the pattern's own; off whole cells, its lines |
   | French knot | knot |
   | bead in a cell's middle / on a grid point | the cell's bead / a bead between cells (its own key entry) |
   | brand: DMC, Anchor, Madeira, Dimensions, Mill Hill, Preciosa | the catalogue's colour (`resolveCode`, as for OXS) |
@@ -2568,32 +2570,76 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   (*rough*) · **In your patterns**: the saved patterns that use it (picture, name, size — opens it) (blends' parts and floss + bead count), read
   once when a panel first opens (`library.colourUses`). Every colour named there opens in the panel.
 
-### 15.58 Special stitches: Smyrna crosses and your own (2026-11-24)
-- **A backstitch can be placed as a stamp**: a block of a fixed number of cells and the straight stitches in it,
-  placed with one click. The key form's **Placed as** (backstitch only): *A line at a time* (as before), **Smyrna cross
-  over 1 cell**, **Smyrna cross over 4 cells**, the pattern's own, and **Draw your own…**.
-- **Not released yet — hidden in v2.4.0** (reworked for the next release, BACKLOG item 7): the key form has no
-  **Placed as** and no **Draw your own…** (`OFFER_STAMPS` in `ui/dialogs/key-entry/KeyEntryForm.tsx`; an entry that
-  already is a stamp still shows its choice); no help questions (`stamps`, `place-stamp`) and no tip (`stamps`).
-  Files that have stamps still open, draw and export as described below.
-- Everything else about the entry is backstitch: colour or blend, strands, line style and line colour, the thread it
-  takes (its lines' length), how it prints on the PDF chart and goes into an `.oxs` (as plain backstitch lines — reader
-  apps show them as drawn). Its key icon and label show the stamp ("… · Smyrna cross over 4 cells").
-- **Placing**: the draw tools place the active stamp entry with the block's middle under the pointer, kept inside the
-  chart; the lines follow the pointer faintly before a click. A drag places the next one wherever the last no longer
-  covers. Mirror modes place the mirror images. A block already holding a stamp keeps it unless overriding. One click
-  is one undo step.
-- **On the chart a stamp is one thing**: the eraser takes a whole stamp (pointer on its block, or the brush over one of
-  its cells), the picker picks its entry, a selection moves, copies, flips and turns it; flipping or turning the
-  chart turns stamps with it. Hiding backstitch hides stamps too. Totals count them as **Special stitches**.
-- **Your own** (*Draw your own…*): width and height 1–8 cells, a name; drag from a point of the half grid to another to
-  add a stitch, click a stitch to take it away. Kept in the pattern (and its `.xbird`), offered in its key form; the
-  same drawing again is the same stamp. Copied to another pattern, it goes along.
-- **Size stays fixed**: an entry with stamps on the chart can't change its stamp, nor become plain lines (said with
-  the same message as moving an entry between layers).
-- Files: the `.xbird` gains optional fields — `stamps` (the placed ones) and `stampDefs` (your own); a key entry's
-  `stamp`. Older files open as before (ARCHITECTURE-REVIEW §3; the app isn't installed anywhere, so no older app has
-  to read the new fields).
+### 15.58 Special stitches: their own kind of entry (2026-11-29; first built as backstitch "stamps" 2026-11-24)
+- **A key entry kind of its own**: **Special** (`t: "special"`), next to Cross, Back, Knot, Floss+bead, Bead — not a
+  kind of backstitch any more. A special stitch is a fixed block of cells and the straight stitches in it, **in sewing
+  order** (each from where the needle comes up to where it goes down), placed with one click. Configured like
+  backstitch: floss or blend, strands, line style and line colour (line styles shared with backstitch). Key label
+  "… · 2 strands · Smyrna cross over 4 cells"; the key icon, the PDF key and the "Drawing with" card show its drawing.
+- **Built in** (`core/specials/builtIn.ts`, ids never change), drawn for **evenweave or linen over 2**: a chart cell
+  is two threads each way, so the fabric's holes are the half grid (cells' corners, middles of sides, middles). The
+  fabric count model is unchanged (a cell is a stitch). Smyrna cross over 1 cell (`smyrna1`, over 2 threads) and over
+  4 cells (`smyrna2`, over 4), upright cross (1×1, over 2), Rhodes stitch (2×2, over 4), **small Rhodes heart** (3×3
+  cells, 8 stitches; from a needlepoint chart, a hole every thread read as half a cell, numbered as there: worked round
+  from the bottom left, the upright one down the middle last, from top to bottom), **Rhodes heart** (5×5 cells, 13
+  stitches; drawn by the user in the app, order and directions as drawn) — and Algerian eye (2×2, over 4). (A rice stitch was
+  built in for a while and taken out: its order wasn't sure.) Uk names other than the Smyrna crosses ("Прямий хрестик", "Рисовий
+  стібок", "Стібок Родос", "Маленьке серце Родос", "Серце Родос", "Алжирське вічко") not confirmed by the user yet.
+- **Turned on per pattern** (`Pattern.specialsOn`, ids in order; absent = special stitches off): the key form offers
+  only the ones on. Ones the key uses always count as on and can't be turned off. Turned on in
+  - the **New** dialog (§9.3): *Special stitches · In this pattern*, then chips to tick (built-in and your own); it
+    starts with the ones turned on last time (`stitchwork.lastSpecials`; at first both Smyrna crosses);
+  - the side panel's **Threads & beads** section, below the brands (same switch and chips, plus *Draw your own or
+    change them…*);
+  - the key form: the **Special** tab of a pattern without special stitches is pale; a click opens the list. With
+    some on, the form shows them as tiles (*Which*: the drawing, the name, its size "6 × 6 cells") and **More…** opens
+    the list. A new entry takes the first one on.
+- **The list** (*Special stitches* dialog, `ui/dialogs/SpecialsDialog.tsx`): built-in and your own, each a row with a
+  tick (on in this pattern), its drawing, size and number of stitches; from the key form each has **Use** (on, chosen,
+  closed). Your own also have **Change**, and **Remove from your stitches** (patterns keep their copies); a pattern's
+  own that isn't in your library (from a file) has **Keep**.
+- **Your own** (*Draw a new one*, `SpecialEditor.tsx`): name, size 1–12 × 1–12 cells, *Start from* a built-in one.
+  Drawn **one stitch at a time, as it's sewn**, on the half grid: a click where the needle comes up, a click where it
+  goes down (or a drag from one to the other) — that stitch is done and the next starts afresh wherever (not from
+  where the last one went down, unlike backstitch on the chart); Esc or a right-click lets go of a stitch begun.
+  Drawn stitches never catch the pointer, so a stitch may start or end on any point. Each stitch is drawn as a thread
+  (`common/SpecialDiagram.tsx`, everywhere a stitch is shown): thick with the cell, round-ended, a light sheen along
+  it, coloured by sewing order in a gradient of the interface's accent — the first deep, each next lighter, the last
+  always the same light tint that still reads on the paper — with a dot where the needle comes up, an arrowhead in its
+  colour and to its thickness where it goes down, and its number. A stitch picked or pointed at in the list turns ink
+  while the others step back. In the list beside it rows are **dragged** to change the order (pointing at a
+  row lights its stitch up); each row also turns its stitch the other way round (⇄) or takes it away (✕, or Delete
+  for the picked one). **Play** shows it being sewn. Esc with no stitch begun closes. The size is typed as in the
+  New dialog — "W [ ] × H [ ] cells", held to 1–12 on leaving the box; stitches that no longer fit go only then. Kept in the pattern (`Pattern.specialDefs`, copies travel with the `.xbird`) **and in this
+  browser's library** (`stitchwork.mySpecials`, editor/specialsLibrary.ts) for every pattern; the same drawing again is
+  the same stitch. Changing one the chart has keeps its size (the size fields are disabled, said so).
+- **Placing**: the draw tools place the active special stitch entry with the block's middle under the pointer, kept
+  inside the chart; its lines follow the pointer before a click. A drag places the next one wherever the last no
+  longer covers. Mirror modes place mirror images. A block already holding one keeps it unless overriding. One click is
+  one undo step. **Turning**: while a special stitch is the active entry, the toolbar's brush sizes become **↺ 90° ↻**
+  (quarter turns, `specialTurn`); **R** / **Shift+R** turn too (R is the rectangle otherwise). **Never resized.**
+- **On the chart a special stitch is one thing**: the eraser pointed at one of its lines lights up all of its lines
+  (as it lights up a backstitch line) and a press takes it whole; the brush over one of its cells takes it too. The
+  picker picks its entry, a
+  selection moves, copies, flips and turns it; flipping or turning the chart turns them with it. They're a chart group
+  of their own (**Special stitches** in show / hide). Totals count them.
+- **Swapping**: on the chart, an entry may become another special stitch of the same size (the placed ones follow);
+  not one of another size, nor another kind.
+- **Exports**: drawn and exported as their lines — `.oxs` backstitch (palette name "… (Smyrna cross over 4 cells)"),
+  PDF chart lines, Pattern Keeper as lines. Thread used: their lines' length, like backstitch.
+- **How to stitch** page in the PDF to print (Print ▸ *Also* ▸ *How to stitch*, on by default; `core/formats/pdf/
+  howTo.ts`): after the instructions, a card per kind of stitch the chart has — cross, half cross, ¾, ¼, petite,
+  backstitch, French knot, bead, floss + bead, bead between cells, each special stitch — a small numbered drawing (odd
+  numbers: needle up, even: down; a shared hole "1, 4"; many in one hole "2 … 16") and one short line.
+- **Partial stitches per pattern** (`Pattern.noPartials`): off in the New dialog or the side panel hides ¾ ¼ petite
+  from the toolbar for that pattern; can't be turned off while the chart has some.
+- **Pattern Maker (.xsd)**: special stitches come in as special stitches — a built-in one when the drawing is the same
+  (any order or direction; the Smyrna crosses of real files), else one of the pattern's own named as in the file
+  (plain text, e.g. "Smyrma stitch"); one not on whole cells comes in as its lines (counted as simplified).
+- **Files**: the `.xbird` gains optional fields — `specialStitches` (placed: `[x, y, w, h, key, id, …turn]`),
+  `specialsOn`, `specialDefs`, `noPartials`; a key entry's `t: "special"` and `special`. Old files open as before.
+  Files from 2.4.0 development builds (backstitch with `stamp`, fields `stamps` / `stampDefs`) are upgraded on reading
+  (`upgradeStamps` in parse.ts); released versions never wrote them (they were hidden).
 
 ### 15.59 Help pages; "?" by titles (2026-11-24)
 - **`/[locale]/help`** (`src/app/[locale]/help`, `src/ui/help`): one page per step of making a pattern, in that order —
@@ -2650,6 +2696,127 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   shared counts.
 - Texts: messages `tips.items.<tip id>` (`<b>`, `<k>` keys, `{mod}` `{shift}` `{shiftKey}` `{alt}` `{undo}` `{redo}` as
   this computer names them). Tests: every tip has both texts, a help question, and watches commands the app has.
+
+### 15.66 How to stitch, step by step (2026-11-30)
+- The PDF's **How to stitch** page (§15.58) draws each stitch in **steps**, side by side: one picture when there's no
+  more to it (half cross, quarter, French knot, bead, bead between cells), a step per stitch up to five (cross: two
+  legs; three-quarter; petite; floss + bead; backstitch: three), and a special stitch of more than five in five even
+  stages (`stepsOf`).
+- In each step what earlier steps sewed is dark (`#2B2723`), the step's own stitches in colour (`#C2452D`, a mid grey
+  printed black and white) with their numbers — numbered as in the whole stitch; *Step 1*, *Step 2*… under each. The
+  bead shows in the last step. The legend says *in colour: this step*.
+- Laid out in rows of five columns, in order: a stitch takes a column per step, beside the others while they fit; a
+  row is as tall as its longest note; as many rows to a page as fit.
+
+### 15.65 The key form: only what the pattern uses; special stitches picked from tiles (2026-11-30)
+- **Kinds**: the key form's tabs are only the kinds the pattern uses (§15.63): **Cross**, then **Back**, **Knot**,
+  **Floss+bead** and **Bead** when on — and with cross stitch the only kind, no selector at all (with special stitches
+  on there is one: Cross · Special ›) — nothing greyed or pale for being off (greyed now means only "a stitch on the
+  chart can't become that", its hint saying why). An entry's own kind is always there.
+- **One selector** at the top of the form, the same pill row, in three states:
+  1. choosing a kind: **Cross · Back · Knot · Floss+bead · Bead · Special ›** — Special ›, the last when special
+     stitches are on, slides the **picker** in over the form (0.2 s; none with reduced motion);
+  2. a special stitch picked: **‹ Other kinds · Special stitches ›** — the right half picked (that's where the entry
+     is); › slides the picker in; ‹ Other kinds goes back to the kind it was (greyed once the stitch is on the chart,
+     its hint saying why). Under it the stitch as a card of its own — its drawing, name and size; nothing to click;
+  3. the picker: **‹ Back · Special stitches** — the right half picked, no arrow (that's where you are); Back goes
+     where it came from, the entry as it was. Under it every special stitch as a tile — its drawing in the chosen
+     colour, its name, its size — built in, then *Your own* (the pattern's and your library's), then **＋ Draw your
+     own** (the stitch editor; the one drawn is picked). A stitch on the chart: tiles of another size greyed.
+- One from your library comes into the pattern when picked.
+- No per-pattern list to turn single special stitches on (the old dialog is gone): on is all of them. `specialsOn`
+  stays in files as it was. `specials.open` opens the stitch editor.
+
+### 15.64 Presets for a new pattern (2026-11-30)
+- A preset is a name and what a pattern uses (§15.63) — not its size or fabric (`core/presets/presets.ts`).
+- **Built in**, few: **Simple** (cross & backstitch, DMC, no beads; the default) and **Everything** (every kind,
+  every brand). **Like this pattern** (its key and settings) is offered when a pattern is open; it isn't a preset.
+- **Yours**: in the New dialog's list under *Yours*, a radio row each; ✕ (on hover) deletes, a double-click renames.
+  **＋ Save as preset…** (New dialog, under the list; side panel ▸ This pattern uses, under the form) names the
+  settings in place — Enter keeps, Escape drops; greyed while the settings already are a preset (built in or yours),
+  or with 30 already. Picking a preset sets the form; changing the form unpicks it.
+- **Kept** like your own special stitches (§15.62): signed out in this browser (`stitchwork.myPresets`); signed in in
+  the account too (`user_presets`, migration 010; `/api/presets`, `/api/presets/[id]` PUT/DELETE — stored as
+  cleaned), synced at sign-in and when the New dialog opens; ones saved signed out go up at the next sign-in; signing
+  out leaves only those never in the account.
+- The New dialog opens on **the preset last used** to create a pattern (`stitchwork.lastPreset`, this browser), else
+  Simple.
+
+### 15.63 What a pattern uses: one model, the New dialog and the side panel (2026-11-30)
+- **One model** (`ui/threads/PatternUsesForm.tsx`): a pattern says which **materials** and which **kinds of stitches**
+  it uses; the key form and the toolbar show only those. Nothing else turns a feature on or off.
+  - *Materials* — first, framed (the heart of a pattern). **Floss**: how it comes, as one row of buttons — **One
+    brand** (the usual; the key form then has no brand tabs), **Several brands**, **Numbered organizer** (§15.52) —
+    then, for a brand or brands, the brands as chips: one picked, or several ticked, and **＋ Your own** to name one.
+    **Beads** the same with **No beads** first (`noBeads`: no Bead or Floss + bead tab).
+  - *Stitches*: **Cross stitch** (whole and half) — always; **Backstitch** (on in both presets; off: no Back tab,
+    `Pattern.noBack`, 2026-11-30), **French knots** (adds the key's Knot
+    tab; `Pattern.noKnots`), **Partial stitches** (adds ¾ ¼ petite to the toolbar; `noPartials`), **Special stitches**
+    (adds Special — all of them, built in and your own, no choosing; `specialsOn`). Each a row with one line saying
+    what it adds.
+  - What the pattern has stays (knots on the chart, partial stitches, beads, special stitches and brands the key
+    uses; a mode the key's colours rule out is greyed), its hint saying why.
+- **New dialog** (§9.3): wide, two columns. Left: name, size (W × H), fabric, the finished size, then **Presets**
+  (§15.64) and *"Not sure? Start small — you can add or remove any of this later in the side panel, under “This
+  pattern uses”."* Right: the form — always there, always editable, all of it in view; what sits under each row of
+  modes (brand chips or a hint) keeps one height, so changing it never moves the dialog. The patterns page's New uses
+  it too.
+- **Side panel ▸ This pattern uses** (was *Threads & beads*): the same form, applied at once (`pattern.setBack`,
+  `pattern.setKnots`, `pattern.setPartials`, `specials.setEnabled`, `pattern.setMaterials`), and **＋ Save as preset…**
+  under it — in the panel's own density (`compact`), as flat as its other sections (Fabric): MATERIALS and STITCHES
+  as headings with dividers, the modes and chips a little smaller, each kind a plain switch with its name (what it adds,
+  or why it stays, in its hint), no "Cross stitch · Always" row; Save as preset a small button in a group of its own.
+- **Files**: one new optional field, `noKnots`; older files read as before (everything they had stays on).
+- ☰ ▸ Toolbar no longer hides partial stitches (§15.25). The key form is unchanged for now (to be redesigned).
+
+### 15.62 Stitches page; your own special stitches in the account (2026-11-30)
+- **`/[locale]/stitches`** (`ui/stitches/StitchesApp.tsx`), for everyone, signed in or not: a **Stitches** tab beside
+  Floss and Beads (signed in) and ☰ ▸ **Special stitches** (everywhere). Signed out its bar is the Check page's.
+- **Laid out as Floss and Beads** (their styles reused): on the left the groups — **Your own**, **Built in**, **All
+  stitches**, each with its count — and above them **In my patterns** (only the stitches saved patterns use: the
+  list and the groups' counts alike, a group with none of them hidden unless it's the one shown), under
+  them where your own are kept and that they're drawn over 2. In the middle the stitches as tiles (chart, name,
+  "3 × 3 cells · 8 stitches", *yours*), a search by name and **＋ Draw a new one**. On the right the picked stitch in a
+  panel like a colour's (a sheet on a narrow screen): its chart large and numbered on the stage colour, **Play**, its
+  facts, **Make my own from it** (built in) or **Change**, **Make a copy**, **Delete** (asks first; patterns that use
+  it keep their copy), its **Sewing order**, and **In patterns** — each saved pattern that uses it, with its picture,
+  opening in the editor (`library.specialUses`, like `colourUses`).
+- **Kept** like one's own floss and beads: signed in, in the account (table `user_specials`, migration
+  `009_specials.sql`; `/api/specials`, `/api/specials/[id]` PUT / DELETE; at most 200; `server/specials.ts`), with a
+  copy in this browser the editor reads at once (`editor/specialsLibrary.ts`). At sign-in (editor or page) the
+  account's come down, ones drawn here signed out go up, one deleted on another device goes here too; signing out
+  takes the account's out of this browser. Signed out: this browser only. A pattern keeps its own copy of each one it
+  has on, so changing one here never changes a pattern.
+- **The stitch editor** (`SpecialEditor.tsx`) has the large dialogs' frame (Print's): settings on the left — *The
+  stitch* (name, size, start from) and the stitches list (fills the height; Play, Undo, Clear) — and the stitch on a
+  stage on the right, drawn as large as the stage allows, so the dialog is one size for every stitch; the three hints
+  under the stage. The editor's Special stitches list has no link to the page (no dialog links out).
+- The PDF's How to stitch drawings show the half-grid holes too when a stitch uses them.
+
+### 15.61 Swapping the kind of an entry on the chart (2026-11-29)
+- **Rule** (`core/pattern/swap.ts`): an entry already on the chart may become another kind **placed the same way**,
+  so every stitch drawn has somewhere to go:
+
+  | placed | kinds that swap |
+  |---|---|
+  | in a cell | cross (whole or half) · floss + bead · bead in a cell |
+  | on a grid point | French knot · bead between cells · floss + bead between cells |
+  | lines | backstitch (alone) |
+  | a block | a special stitch — another of the same size only (§15.58) |
+
+  Never across placings: a bead in a cell has no one corner to go to, a knot no cell, a line neither.
+- **Partial stitches need floss**: a cross also used for ¾, ¼ or petites can't become floss + bead or a bead (said so).
+- **Cells change layer** (cross ↔ bead): the stitches move between the stitches and beads layers in place. Whatever
+  can no longer share a cell with the new kind goes, by the same rules as drawing with override (occupancy.ts: a
+  bead takes the whole cell, floss + bead needs an empty one, a whole cross no partials); the toast says how many
+  went; one Undo brings everything back. A half becoming whole follows the same rule.
+- **Key form**: while editing an entry on the chart, the kinds it can't become are greyed, their hint says why; a
+  knot switched to Bead or Floss + bead stays between cells.
+- **Replace in selection** (§15.6) offers the same targets (a special stitch: the same size) and does the same moves,
+  only inside the selection; ¾, ¼ and petites keep their cross there (said so); special stitches take the new
+  entry's drawing.
+- Not offered: backstitch ↔ special stitch (a special stitch could be broken into its lines — an idea, not built),
+  bead in a cell ↔ between cells.
 
 ## 16. Future phase — Stash management — moved to `docs/BACKLOG.md` (B27)
 The plan (inventory of floss, beads and fabric; "what do I still need to buy?"; kitting; open questions) is in

@@ -1223,15 +1223,21 @@ shows only the bar, dialogs and toasts. `loadPattern` ends it; when no dialog is
   `group` (what hides it), `lines()` (content as straight lines: drawn above the grid, exported as backstitch —
   `chartLines(p)` in `core/layers/registry.ts`), `usage(v, sink, p)`.
 - **Placement rules** (`core/entryKinds/registry.ts` `PLACEMENT_RULES`): entries placed unlike the rest of their
-  kind (a bead between cells, a stamp) → their placement and layer; `editor/tools/registry.ts` `PLACEMENT_TOOLS` maps
+  kind (a bead between cells) → their placement and layer; `editor/tools/registry.ts` `PLACEMENT_TOOLS` maps
   each placement to its tool. Tools without a hover square say `hoverSquare: false`.
 - **Entry-kind traits** (same file): `marks` (chart symbol or line style), `leans` (half crosses: mirrored twins),
   `beads` (none, only, with floss) — read through `usesLineStyles`, `hasBeads`, `entryKind(t).leans` instead of naming
   kinds.
-- **Stamps** (SPEC §15.58): `core/stamps/stamps.ts` (built-in Smyrna crosses, own stamps' cleaning, `stampLines`),
-  `core/layers/stamps.ts` (the layer: block + 2×2 turn matrix per stamp), `editor/actions/stamps.ts` (`placeStamp`,
-  `stampPreview`, `addOwnStamp`), `editor/tools/stamp.ts`, `ui/dialogs/key-entry/StampDrawer.tsx`; the key form's
-  `StampChoice` shows for kinds with the `stamp` field.
+- **Special stitches** (SPEC §15.58): an entry kind of its own (`special`, placement `block`, layer `specials`).
+  `core/specials/builtIn.ts` (the built-in ones, in sewing order) and `specials.ts` (lookup, on in a pattern,
+  quarter turns, cleaning, `sameShape`), `core/layers/specials.ts` (the layer: block + 2×2 turn matrix per stitch),
+  `editor/actions/specials.ts` (`placeSpecial`, `specialPreview`, `turnSpecial`, `saveOwnSpecial`, `setSpecialOn`),
+  `editor/specialsLibrary.ts` (your own: this browser, and the account via `/api/specials`), `editor/tools/special.ts`,
+  `ui/dialogs/key-entry/SpecialPicker.tsx` (the key form's tiles, SPEC §15.65), `ui/dialogs/key-entry/SpecialEditor.tsx`,
+  `ui/stitches/` (the Stitches page), `core/formats/pdf/howTo.ts` (the PDF's How to stitch page, in steps).
+- **What a pattern uses** (SPEC §15.63–64): `core/presets/presets.ts` (the model, built-in presets, cleaning),
+  `ui/threads/PatternUsesForm.tsx` (one form, two densities: New dialog and side panel), `ui/threads/Presets.tsx`,
+  `editor/presetsLibrary.ts` (your presets: this browser, and the account via `/api/presets`).
 - **Contract suites**: `core/layers/layerContract.test.ts` (every layer) and `render/entryKindContract.test.ts`
   (every kind of entry and every placement rule: drawn, key icon, counted, bought, labelled, `.xbird` and `.oxs` round
   trips). Time budgets on a 1000×1000 chart: `editor/perfBudget.test.ts`; in a real browser with the CPU slowed 4×:

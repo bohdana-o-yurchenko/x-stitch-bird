@@ -12,7 +12,7 @@ export interface HoldBinding {
   tool: "pan" | "picker";
 }
 
-export type Context = "hasSelection" | "floating" | "chain" | "underlayEditing" | "hasUnderlay" | "matchReview";
+export type Context = "hasSelection" | "floating" | "chain" | "underlayEditing" | "hasUnderlay" | "matchReview" | "specialActive";
 
 export const HOLD_BINDINGS: readonly HoldBinding[] = [
   { hold: "Space", tool: "pan" },
@@ -87,6 +87,9 @@ export const KEYMAP: readonly KeyBinding[] = [
   { keys: "p", command: "tool.select", args: "pencil" },
   { keys: "b", command: "tool.select", args: "pencil" },
   { keys: "l", command: "tool.select", args: "line" },
+  // a special stitch is the active entry: R turns the next one (SPEC §15.58); otherwise R is the rectangle
+  { keys: "r", command: "draw.turnSpecial", args: 1, when: "specialActive" },
+  { keys: "shift+r", command: "draw.turnSpecial", args: -1, when: "specialActive" },
   { keys: "r", command: "tool.select", args: "rect" },
   { keys: "shift+r", command: "tool.select", args: "filledRect" },
   { keys: "f", command: "tool.select", args: "fill" },

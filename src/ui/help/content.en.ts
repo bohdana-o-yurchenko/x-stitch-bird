@@ -25,7 +25,9 @@ export const HELP_EN: HelpTexts = {
               a: [
                 "**Pattern ▾ ▸ New ▸ Blank pattern…**",
                 "Give it a name, the size in stitches (width × height) and the fabric. The finished size in cm is shown as you type.",
-                "**Threads & beads** says which brands the pattern uses — every built-in one at first; **Change ▾** to keep fewer.",
+                "Pick a **preset** — **Simple** (cross & backstitch, DMC), **Everything**, **Like this pattern**, or one of yours — or set it up on the right. The **Materials**: how the floss comes (**One brand**, **Several brands**, **Numbered organizer**) and which brand; beads the same, or **No beads**. Then switch the extra stitches on or off: French knots, partial stitches, special stitches.",
+                "Set up something you'll use again? **＋ Save as preset…** and give it a name; signed in, it's kept in your account. Point at one of yours: ✕ deletes it, a double-click renames it. A new pattern opens on the preset you used last.",
+                "Everything can change later in the side panel ▸ **This pattern uses** — which can save it as a preset too.",
               ],
               shot: true,
             },
@@ -78,9 +80,9 @@ export const HELP_EN: HelpTexts = {
               id: "brands",
               q: "Which thread and bead brands can this pattern use?",
               a: [
-                "Side panel ▸ **Threads & beads** (or **Change ▾** in the New dialog). Built in: DMC, Anchor, Madeira, Dimensions; Mill Hill and Preciosa beads.",
-                "With one brand and **Only …** ticked, the key form shows no brand tabs — fewer clicks.",
-                "Untick **This pattern has beads** if it has none.",
+                "Side panel ▸ **This pattern uses** ▸ **Floss** and **Beads** (the same in the New dialog). Built in: DMC, Anchor, Madeira, Dimensions; Mill Hill and Preciosa beads.",
+                "**One brand** is the usual: pick its chip, and the key form shows no brand tabs. **Several brands**: tick a chip each. **＋ Your own** names a brand of your own.",
+                "**No beads** leaves Bead and Floss + bead out of the key.",
               ],
               shot: true,
             },
@@ -88,7 +90,7 @@ export const HELP_EN: HelpTexts = {
               id: "organizer",
               q: "My kit’s floss has only numbers — 1, 2, 3 — no brand",
               a: [
-                "Side panel ▸ **Threads & beads** ▸ **Numbered organizer** (for floss, beads, or both).",
+                "Side panel ▸ **This pattern uses** ▸ **Floss** (or **Beads**) ▸ **Numbered organizer**.",
                 "Each colour is then a number and a colour, and stays in this pattern only.",
               ],
             },
@@ -363,10 +365,22 @@ export const HELP_EN: HelpTexts = {
               id: "types",
               q: "What kinds of entries are there?",
               a: [
-                "**Cross** (full or half ╱ ╲) · **Back** (backstitch) · **Knot** (French knot) · **Floss+bead** · **Bead**.",
+                "**Cross** (full or half ╱ ╲) · **Back** (backstitch) · **Knot** (French knot) · **Floss+bead** · **Bead** · **Special ›** ([special stitches](key#specials)).",
+                "Only the kinds the pattern uses are there — knots, beads and special stitches are switched on in the side panel ▸ **This pattern uses**.",
                 "Quarter, three-quarter and petite stitches use a cross entry — see [partial stitches](draw#partial).",
               ],
               shot: true,
+            },
+            {
+              id: "specials",
+              q: "Smyrna crosses and other special stitches",
+              a: [
+                "A **Special** entry: a fixed block of stitches placed with one click — Smyrna crosses, Rhodes, Algerian eye… Floss, strands, line style and colour as for backstitch.",
+                "Switch them on in the **New** dialog or the side panel ▸ **This pattern uses**. Then **Special ›**, the key form's last tab, slides in every one there is: pick a tile. The form comes back with it as a card, and the tabs become **‹ Other kinds · Special stitches ›**: › to choose another, ‹ back to crosses and the rest (not once it's on the chart). A stitch on the chart can only become one of the same size.",
+                "**＋ Draw your own** (the last tile): click where the needle comes up, then where it goes down; each stitch starts afresh; the numbers are the sewing order. Yours are kept in your account (signed out, in this browser) for every pattern; all of them on the **Stitches** page.",
+                "**↺ ↻** in the toolbar (or **R**) turn the next one a quarter. Its size never changes.",
+                "The PDF to print gets a **How to stitch** page: each one numbered, in steps — what's sewn already in dark, each step's stitches in colour.",
+              ],
             },
             {
               id: "blend",
@@ -447,7 +461,8 @@ export const HELP_EN: HelpTexts = {
               q: "Changing an entry after I’ve drawn with it",
               a: [
                 "Double-click the row (or ✎). Change the colour, strands, symbol — the chart follows.",
-                "Cross ↔ floss + bead can be swapped on the chart; other types can’t once used.",
+                "Once on the chart, an entry can change its kind within the same placing: **in a cell** — cross, floss + bead, bead; **between cells** — French knot, bead, floss + bead. A special stitch can become another of the same size.",
+                "A cross also used for ¾, ¼ or petites stays a cross. What can’t share a cell after the change goes — Undo brings it back. **Replace in selection** follows the same rules.",
               ],
             },
             {
@@ -832,7 +847,7 @@ export const HELP_EN: HelpTexts = {
               id: "print",
               q: "Printing the chart",
               a: [
-                "**Pattern ▾ ▸ Export ▸ PDF chart to print** — settings on the left, the real pages on the right.",
+                "**Pattern ▾ ▸ PDF chart to print** — settings on the left, the real pages on the right.",
                 "Paper (A4 or Letter, portrait or landscape), cell size, rows shared between pages.",
                 "**Download PDF**.",
               ],
@@ -868,14 +883,14 @@ export const HELP_EN: HelpTexts = {
               id: "pattern-keeper",
               q: "A PDF for Pattern Keeper",
               a: [
-                "**Pattern ▾ ▸ Export ▸ PDF for Pattern Keeper**. It holds full crosses only — that’s what Pattern Keeper tracks.",
+                "**Pattern ▾ ▸ PDF for Pattern Keeper**. It holds full crosses only — that’s what Pattern Keeper tracks.",
                 "You’re told what’s left out. For everything, print the PDF chart.",
               ],
             },
             {
               id: "oxs-export",
               q: "Opening my pattern in Хрестики, Ruta Stitch or another app",
-              a: ["**Pattern ▾ ▸ Export ▸ Open Cross Stitch file (.oxs)**."],
+              a: ["**Pattern ▾ ▸ Open Cross Stitch file (.oxs)**."],
             },
             {
               id: "reader-check",
@@ -894,7 +909,7 @@ export const HELP_EN: HelpTexts = {
               id: "png",
               q: "A picture to show off",
               a: [
-                "**Pattern ▾ ▸ Export ▸ Preview images ▸ stitched** looks like real embroidery.",
+                "**Pattern ▾ ▸ Preview images ▸ stitched** looks like real embroidery.",
                 "**Chart images** are the chart with its key, as PNG.",
               ],
               shot: true,
@@ -902,7 +917,7 @@ export const HELP_EN: HelpTexts = {
             {
               id: "shopping-list",
               q: "A shopping list",
-              a: ["**Export ▸ Shopping list (CSV)** — opens in Excel or Google Sheets."],
+              a: ["**Pattern ▾ ▸ Shopping list (CSV)** — opens in Excel or Google Sheets."],
             },
             {
               id: "xbird",
@@ -1090,7 +1105,7 @@ export const HELP_EN: HelpTexts = {
               id: "side-panel",
               q: "The side panel’s sections",
               a: [
-                "The icons along its bottom: References, Chart checks, Totals | Fabric & size, Threads & beads, Pattern info, Versions.",
+                "The icons along its bottom: References, Chart checks, Totals | Fabric & size, This pattern uses, Pattern info, Versions.",
                 "One opens at a time under the key; drag the line above it to give it more room, double-click for the usual height.",
               ],
               shot: true,

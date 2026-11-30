@@ -179,16 +179,16 @@ const SHOTS = {
     await sleep(300);
     return [[form], { maxHeight: 300 }];
   },
-  async stamps(page, lang) {
+  async specials(page) {
     await page.locator("[data-guide=add-key]").click();
     const form = page.getByTestId("key-form");
     await form.waitFor();
-    const back = form.getByRole("radio", { name: msg(lang, "keyDialog.types.back"), exact: true });
-    await back.click();
+    // the Special tab of a pattern without special stitches opens their list
+    await form.locator("[data-kind=special]").click();
+    const list = page.getByTestId("specials-dialog");
+    await list.waitFor();
     await sleep(300);
-    const label = form.getByText(msg(lang, "stamps.placedAs"), { exact: true }).first();
-    await label.scrollIntoViewIfNeeded();
-    return [[label.locator("xpath=.."), back], { pad: 40 }];
+    return [[list.locator("xpath=..")], { pad: 0 }];
   },
   async "key-search"(page, lang) {
     return [page.getByPlaceholder(msg(lang, "key.search")), page.locator("[data-entry]").nth(3)];

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BEAD_CATALOGUES, THREAD_CATALOGUES } from "@/core/catalog/catalog";
 import { FAMILIES, FAMILY_HEX, seriesOf, type Family } from "@/core/catalog/colourInfo";
@@ -20,6 +20,7 @@ import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type Inventor
 import { ThreadDialog } from "./ThreadDialog";
 import type { ThreadFields } from "./ThreadForm";
 import { ThreadList } from "./ThreadList";
+import { useWide } from "./useWide";
 import s from "./threads.module.css";
 
 /** Built-in brands: your threads and beads can be added to them, but they can't be renamed or deleted. */
@@ -336,19 +337,6 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
 }
 
 /** Room for the colour's panel as a column of its own (else it's a sheet from the bottom). */
-const WIDE = "(min-width: 1100px)";
-function useWide(): boolean {
-  return useSyncExternalStore(
-    (changed) => {
-      const q = window.matchMedia(WIDE);
-      q.addEventListener("change", changed);
-      return () => q.removeEventListener("change", changed);
-    },
-    () => window.matchMedia(WIDE).matches,
-    () => true,
-  );
-}
-
 /** A catalogue colour as the start of one of your own (Duplicate). */
 const asCustom = (e: ColorEntry): CustomColor => ({ id: e.id, kind: e.kind === "bead" ? "bead" : "thread", brand: e.brand, code: e.code, name: e.name, hex: e.hex });
 

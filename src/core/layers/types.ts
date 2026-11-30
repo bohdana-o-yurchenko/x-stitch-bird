@@ -2,7 +2,7 @@ import type { CellTransform } from "../transform/cellTransform";
 import type { ChartGroup } from "../pattern/groups";
 import type { KeyIndex, LayerId, Layers, PartialKindId, Pattern, Point, Rect, Segment, Size } from "../pattern/types";
 
-export type UsageUnit = "cell" | "segment" | "segmentLength" | "knot" | "stamp" | PartialKindId;
+export type UsageUnit = "cell" | "segment" | "segmentLength" | "knot" | "special" | PartialKindId;
 export type UsageSink = (k: KeyIndex, unit: UsageUnit, amount: number) => void;
 /** Old key index → new one; 0 removes the item. */
 export type KeyMap = (k: KeyIndex) => KeyIndex;

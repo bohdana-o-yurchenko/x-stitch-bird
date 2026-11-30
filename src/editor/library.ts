@@ -4,6 +4,7 @@ import { newPatternId } from "@/core/pattern/createPattern";
 import { patternStats, type PatternDetails } from "@/core/pattern/stats";
 import { buildPalette } from "@/core/pattern/palette";
 import { usedColourIds } from "@/core/pattern/brands";
+import { usedSpecials } from "@/core/specials/specials";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import type { CustomColor } from "@/core/pattern/types";
 import { pictureIdsOf } from "@/persistence";
@@ -13,6 +14,8 @@ import { PATTERN_EXT, safeName } from "./actions/importExport";
 import { ImageService } from "./images/ImageService";
 import { renderChartImage } from "@/render/exportChart";
 import { defaultCanvasTheme } from "@/render/theme";
+import { forgetAccountPresets } from "./presetsLibrary";
+import { forgetAccountSpecials } from "./specialsLibrary";
 
 /*
  * Saved patterns outside the editor (SPEC §15.26, the My patterns page): this browser's and, signed in, the
@@ -47,6 +50,8 @@ const PREVIEW_SIZE = 480;
  * them when it's one of those. Patterns only here stay; nothing goes if the account can't be reached. The ids gone.
  */
 export async function forgetAccountHere(persistence: Persistence): Promise<string[]> {
+  forgetAccountSpecials();
+  forgetAccountPresets();
   const gone = (await persistence.patterns.trimCache?.({ all: true }).catch(() => [])) ?? [];
   // their photo windows too — those the account surely has
   await persistence.pictures?.forget(gone).catch(() => {});
@@ -114,6 +119,20 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
             list.push(p);
             uses.set(id, list);
           }
+        } catch {
+          // a pattern that can't be read uses nothing here
+        }
+      }
+      return uses;
+    },
+    /** Which saved patterns use each special stitch (SPEC §15.62): stitch id → patterns, every pattern read once. */
+    async specialUses(): Promise<Map<string, PatternSummary[]>> {
+      const uses = new Map<string, PatternSummary[]>();
+      for (const p of await persistence.patterns.list().catch(() => [])) {
+        const doc = await fileOf(p.id);
+        if (!doc) continue;
+        try {
+          for (const id of usedSpecials(parsePattern(doc, ALL_SYMBOLS).pattern)) uses.set(id, [...(uses.get(id) ?? []), p]);
         } catch {
           // a pattern that can't be read uses nothing here
         }

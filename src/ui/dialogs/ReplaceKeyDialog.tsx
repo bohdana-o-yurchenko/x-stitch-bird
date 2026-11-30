@@ -2,16 +2,18 @@
 
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
-import { entryLayerOf, isPointBead } from "@/core/entryKinds/registry";
+import { isPointBead } from "@/core/entryKinds/registry";
+import { swapPlacement } from "@/core/pattern/swap";
+import { specialDef } from "@/core/specials/specials";
 import { keyView } from "@/core/pattern/keyView";
-import type { KeyIndex } from "@/core/pattern/types";
+import type { KeyEntry, KeyIndex } from "@/core/pattern/types";
 import { KeyIcon, Modal, cx, ui } from "../common/widgets";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { useEntryLabel } from "../i18n/labels";
 import side from "../side/side.module.css";
 import s from "./replaceKey.module.css";
 
-const UNIT = { thread: "cell", combo: "cell", bead: "bead", back: "segment", knot: "knot" } as const;
+const UNIT = { thread: "cell", combo: "cell", bead: "bead", back: "segment", knot: "knot", special: "special" } as const;
 /** From this many entries on, a list gets its search box and kind groups (as the key does). */
 const LONG = 8;
 
@@ -30,8 +32,15 @@ export function ReplaceKeyDialog({ onClose }: { onClose: () => void }) {
   const counts = useMemo(() => ed.selection.keyCounts(), [ed]);
   const present = key.flatMap((e, i) => (e && i && counts.has(i) ? [i] : []));
   const [from, setFrom] = useState<KeyIndex>(() => (counts.has(active) ? active : [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0));
-  const layer = key[from] ? entryLayerOf(key[from]!) : null;
-  const targets = key.flatMap((e, i) => (e && i && i !== from && entryLayerOf(e) === layer ? [i] : []));
+  // what it may become: an entry placed the same way (core/pattern/swap) — a special stitch only of the same size
+  const fe = key[from];
+  const fits = (e: KeyEntry) => {
+    if (!fe || swapPlacement(e) !== swapPlacement(fe)) return false;
+    if (e.t !== "special") return true;
+    const a = specialDef(ed.doc, fe.special), b = specialDef(ed.doc, e.special);
+    return !!a && !!b && a.w === b.w && a.h === b.h;
+  };
+  const targets = key.flatMap((e, i) => (e && i && i !== from && fits(e) ? [i] : []));
   const [to, setTo] = useState<KeyIndex>(() => (active !== from && targets.includes(active) ? active : 0));
   const chosenTo = targets.includes(to) ? to : 0;
   const replace = () => {

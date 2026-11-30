@@ -78,6 +78,19 @@ test("the edit and delete buttons of a key entry show their own names", async ({
   await expect(page.getByTestId("tooltip")).toHaveText("Delete entry");
 });
 
+test("a picked key row shows its buttons only while pointed at or reached by the keyboard, not because it was clicked", async ({ page }) => {
+  const row = page.locator("[data-entry]").nth(1);
+  const actions = row.getByTestId("key-entry-actions");
+  await row.click();
+  await expect(row).toHaveClass(/on/);
+  await expect(actions).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(actions).toBeHidden();
+  // pointed at again, they're back (keyboard focus showing them: the duplicate test below)
+  await row.hover();
+  await expect(actions).toBeVisible();
+});
+
 test("duplicates a key entry without changing the original or shrinking its text", async ({ page }) => {
   const row = page.locator("[data-entry]").first();
   const index = Number(await row.getAttribute("data-entry"));
@@ -182,8 +195,9 @@ test("the work file asks first, saying what the .oxs is and where the PDFs are; 
   await exportAction(page, "Open Cross Stitch file (.oxs)");
   expect((await download).suggestedFilename()).toMatch(/\.oxs$/);
   await expect(dialog).toHaveCount(0);
-  // the PDFs are a submenu away
-  await menuAction(page, "pattern", "Export");
+  // the PDFs are in the menu itself, under its Export heading
+  await page.getByRole("button", { name: /^Pattern ▾$/ }).click();
+  await expect(page.locator("[data-guide='menu:export']")).toHaveText("Export");
   await expect(page.getByRole("menuitem", { name: /^PDF chart to print/ })).toBeVisible();
 });
 
@@ -235,7 +249,7 @@ test("Pattern ▾ › Export opens above the chart, with submenus", async ({ pag
   await fileAction(page, "Open .xbird work file…");
   await (await chooser).setFiles("tests/fixtures/1.oxs");
   await expect(page.locator("[data-entry]")).toHaveCount(12);
-  await menuAction(page, "pattern", "Export");
+  await page.getByRole("button", { name: /^Pattern ▾$/ }).click();
   await page.getByRole("menuitem", { name: /^Chart images/ }).hover();
   await expect(page.getByRole("menuitem", { name: "Chart image — symbols only, for printing (PNG)" })).toBeInViewport();
   await expect(page.getByRole("menuitem", { name: "Shopping list (CSV)" })).toBeInViewport();
@@ -475,7 +489,8 @@ test("the keyboard button left of ☰ lists every shortcut, under it; again or E
   const list = page.getByTestId("shortcuts");
   await expect(list).toBeVisible();
   await expect(list).toContainText("Fit to screen");
-  await expect(list.getByText("⇧R")).toBeVisible();
+  // the filled rectangle; turning a special stitch back is ⇧R too
+  await expect(list.getByText("⇧R").first()).toBeVisible();
   expect((await list.boundingBox())!.y).toBeGreaterThan((await button.boundingBox())!.y);
   await button.click();
   await expect(list).toHaveCount(0);
@@ -1484,18 +1499,17 @@ test("the first time an entry is added, a tip on symbols: draw your own, as on t
   await expect(guide).toHaveCount(0);
 });
 
-test("☰ ▸ Toolbar hides the line, rectangle and fill tools and fractional stitches, and remembers it", async ({ page }) => {
+test("☰ ▸ Toolbar hides the line, rectangle and fill tools, and remembers it; partial stitches are the pattern's (SPEC §15.63)", async ({ page }) => {
   const toolbar = page.getByTestId("toolbar");
   await expect(toolbar.getByRole("button", { name: "Line (L)", exact: true })).toBeVisible();
-  await expect(toolbar.getByRole("group", { name: /^Partial stitches/ })).toBeVisible();
   await openAppMenu(page);
   const options = page.getByTestId("toolbar-options");
+  await expect(options.getByLabel("Hide fractional stitches")).toHaveCount(0);
   await options.getByLabel("Hide line, rectangle and fill tools").check();
-  await options.getByLabel("Hide fractional stitches").check();
   await page.keyboard.press("Escape");
   await expect(toolbar.getByRole("button", { name: "Line (L)", exact: true })).toHaveCount(0);
   await expect(toolbar.getByRole("button", { name: "Fill area (F)", exact: true })).toHaveCount(0);
-  await expect(toolbar.getByRole("group", { name: /^Partial stitches/ })).toHaveCount(0);
+  await expect(toolbar.getByRole("group", { name: /^Partial stitches/ })).toBeVisible();
   // the tools themselves still work from the keyboard
   await page.keyboard.press("l");
   await expect(page.getByTestId("current-tool-name")).toContainText("Line");
@@ -1510,18 +1524,17 @@ test("☰ ▸ Toolbar hides the line, rectangle and fill tools and fractional st
 test("thread brands: chosen for a new pattern, one tab each in the picker, your own threads added and changed there; a used brand stays", async ({ page }) => {
   await fileAction(page, "New", "Blank pattern…");
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "Change ▾" }).click();
+  // Simple: DMC; then several brands — DMC and one of one's own
+  await dialog.getByTestId("uses-threads-mode").locator("[data-mode='several']").click();
   const threads = dialog.getByTestId("materials-threads");
-  await threads.getByRole("button", { name: "+ New brand" }).click();
-  await threads.getByPlaceholder("Brand name").fill("Kreinik");
-  await threads.getByPlaceholder("Brand name").press("Enter");
-  // two brands: "only one" doesn't apply
-  await expect(threads.getByText(/^Only /)).toHaveCount(0);
+  await threads.getByRole("button", { name: "＋ Your own" }).click();
+  await dialog.getByPlaceholder("Brand name").fill("Kreinik");
+  await dialog.getByPlaceholder("Brand name").press("Enter");
+  await expect(threads.getByRole("button", { name: "Kreinik" })).toHaveAttribute("aria-pressed", "true");
   await dialog.getByRole("button", { name: "Create" }).click();
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   const tabs = page.getByTestId("brand-tabs");
-  // every brand the app has, as a new pattern starts (SPEC §15.39), and the one added
-  await expect(tabs.getByRole("tab")).toHaveText(["DMC", "Anchor", "Madeira", "Dimensions", "Kreinik"]);
+  await expect(tabs.getByRole("tab")).toHaveText(["DMC", "Kreinik"]);
   await tabs.getByRole("tab", { name: "Kreinik" }).click();
   await expect(page.getByText("No Kreinik threads yet")).toBeVisible();
   // your own thread, in the brand of the tab
@@ -1556,7 +1569,7 @@ test("thread brands: chosen for a new pattern, one tab each in the picker, your 
   // Kreinik is used now: it can't be removed; DMC can
   await expect(tabs.getByRole("button", { name: /Kreinik is used by the key/ })).toBeDisabled();
   await tabs.getByRole("button", { name: "Remove DMC from this pattern" }).click();
-  await expect(tabs.getByRole("tab")).toHaveText(["Anchor", "Madeira", "Dimensions", "Kreinik"]);
+  await expect(tabs.getByRole("tab")).toHaveText(["Kreinik"]);
   await page.getByTestId("key-form").getByRole("button", { name: "Close" }).click();
   await expect(page.locator("[data-entry]")).toContainText("Pearl gold");
 });
@@ -1605,63 +1618,91 @@ test("bead brands: Mill Hill and Preciosa as tabs, a finish filter, your own bea
   await expect(page.locator("[data-entry]").last()).toContainText("Toho 25");
 });
 
-test("threads & beads of a new pattern: one brand only — no brand tabs, your own threads go into it; beads off — no bead kinds; changed later in the side panel", async ({ page }) => {
+test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no knots, no partial stitches; all of it changed later in the side panel (SPEC §15.63)", async ({ page }) => {
   await fileAction(page, "New", "Blank pattern…");
   const dialog = page.getByRole("dialog");
-  // a new pattern starts with every brand there is (SPEC §15.39); this one keeps to DMC
-  await expect(dialog.getByTestId("materials-summary")).toHaveText("DMC, Anchor, Madeira, Dimensions · beads: Mill Hill, Preciosa");
-  await dialog.getByRole("button", { name: "Change ▾" }).click();
-  await dialog.getByTestId("materials-threads").getByLabel("Anchor").uncheck();
-  await dialog.getByTestId("materials-threads").getByLabel("Madeira").uncheck();
-  await dialog.getByTestId("materials-threads").getByLabel("Dimensions").uncheck();
-  await dialog.getByLabel("Only DMC — no other thread brands in this pattern").check();
-  await dialog.getByLabel("This pattern has beads").uncheck();
-  await expect(dialog.getByTestId("materials-summary")).toHaveText("DMC only · no beads");
+  await expect(dialog.getByTestId("presets").locator("[data-preset='simple']")).toHaveAttribute("aria-checked", "true");
+  await expect(dialog.getByTestId("uses-threads-mode").locator("[data-mode='one']")).toHaveAttribute("aria-checked", "true");
+  await expect(dialog.getByTestId("uses-beads-mode").locator("[data-mode='none']")).toHaveAttribute("aria-checked", "true");
+  await expect(dialog.getByTestId("new-later")).toContainText("you can add or remove any of this later in the side panel, under “This pattern uses”");
   await dialog.getByRole("button", { name: "Create" }).click();
+  await expect(page.getByTestId("toolbar").getByRole("group", { name: /^Partial stitches/ })).toHaveCount(0);
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   const form = page.getByTestId("key-form");
   await expect(page.getByTestId("brand-tabs")).toHaveCount(0);
-  // no Floss + bead at all; Bead greyed out, saying where beads are turned on
-  await expect(form.getByRole("radio", { name: /Floss \+ bead/ })).toHaveCount(0);
-  const bead = form.getByRole("radio", { name: "Bead", exact: true });
-  await expect(bead).toHaveAttribute("aria-disabled", "true");
-  await expect(bead).toHaveAttribute("title", /turn them on in the side panel, Threads & beads/);
-  // clicking it does nothing (forced: it's marked disabled)
-  await bead.click({ force: true });
-  await expect(form.getByRole("radio", { name: "Cross stitch" })).toBeChecked();
+  // only what the pattern uses: no Knot, no Floss + bead, no Bead, no Special (SPEC §15.65)
+  await expect(form.getByTestId("entry-type").getByRole("radio")).toHaveText(["Cross", "Back"]);
+  await expect(form.locator("[data-kind='knot'], [data-kind='combo'], [data-kind='bead'], [data-kind='special']")).toHaveCount(0);
   await page.getByRole("button", { name: "+ Custom thread" }).click();
   await expect(page.getByTestId("fixed-brand")).toHaveText("DMC");
   await form.getByRole("button", { name: "Close" }).click();
-  // the side panel: beads back on, a second thread brand — then the picker has tabs again
+  // the side panel: knots, partial stitches, beads on; a second floss brand — the picker has tabs again
   await page.getByTestId("rail-materials").click();
   const panel = page.getByTestId("materials");
-  await panel.getByLabel("This pattern has beads").check();
-  await panel.getByTestId("materials-threads").getByLabel("Anchor").check();
+  await panel.getByRole("switch", { name: "French knots" }).check();
+  await panel.getByRole("switch", { name: "Partial stitches" }).check();
+  await panel.getByTestId("uses-beads-mode").locator("[data-mode='one']").click();
+  await panel.getByTestId("uses-threads-mode").locator("[data-mode='several']").click();
+  await panel.getByTestId("materials-threads").getByRole("button", { name: "Anchor" }).click();
+  await expect(page.getByTestId("toolbar").getByRole("group", { name: /^Partial stitches/ })).toBeVisible();
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   await expect(page.getByTestId("brand-tabs").getByRole("tab")).toHaveText(["DMC", "Anchor"]);
   await expect(page.getByTestId("key-form").getByRole("radio", { name: /Floss \+ bead/ })).toBeVisible();
+  await expect(page.getByTestId("key-form").locator("[data-kind='knot']")).toBeVisible();
 });
 
-test("New ▸ start with this pattern's key and settings: its threads & beads and fabric come along; what the key uses stays; unticking puts the rest back", async ({ page }) => {
+test("backstitch can be off: crosses only — the key form has no kind selector at all; with special stitches on, there is one again (SPEC §15.63, §15.65)", async ({ page }) => {
+  await fileAction(page, "New", "Blank pattern…");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByTestId("new-uses").getByRole("switch", { name: "Backstitch" })).toBeChecked();
+  await dialog.getByTestId("new-uses").getByRole("switch", { name: "Backstitch" }).uncheck();
+  await dialog.getByRole("button", { name: "Create" }).click();
+  expect(await editorState<boolean>(page, "(ed) => !!ed.doc.noBack")).toBe(true);
+  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  const form = page.getByTestId("key-form");
+  await expect(form.getByTestId("entry-type")).toHaveCount(0);
+  await form.getByRole("button", { name: "Cancel" }).click();
+  await page.getByTestId("rail-materials").click();
+  await page.getByTestId("materials").getByRole("switch", { name: "Special stitches" }).check();
+  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  await expect(form.getByTestId("entry-type").getByRole("radio")).toHaveText(["Cross"]);
+  await expect(form.locator("[data-kind='special']")).toBeVisible();
+});
+
+test("side panel ▸ This pattern uses ▸ Save as preset: kept for new patterns (SPEC §15.64)", async ({ page }) => {
+  await page.getByTestId("rail-materials").click();
+  const panel = page.getByTestId("materials");
+  await panel.getByTestId("save-preset").getByRole("button").click();
+  await panel.getByPlaceholder("Preset name").fill("Demo set");
+  await panel.getByPlaceholder("Preset name").press("Enter");
+  await expect(panel.getByRole("status")).toContainText("Saved as “Demo set”");
+  await expect(panel.getByTestId("save-preset").getByRole("button")).toBeDisabled();
+  await fileAction(page, "New", "Blank pattern…");
+  await page.getByTestId("presets").getByRole("radio", { name: /Demo set/ }).click();
+  await expect(page.getByTestId("new-uses").getByRole("switch", { name: "French knots" })).toBeChecked();
+});
+
+test("New ▸ Like this pattern: its key, brands and settings come along; what the key uses stays; another start puts the Simple ones back", async ({ page }) => {
   // the demo has every brand (SPEC §15.39) and uses DMC and beads; this one leaves Madeira out
   await page.getByTestId("rail-materials").click();
-  await page.getByTestId("materials").getByTestId("materials-threads").getByLabel("Madeira").uncheck();
+  await page.getByTestId("materials").getByTestId("materials-threads").getByRole("button", { name: "Madeira" }).click();
   await fileAction(page, "New", "Blank pattern…");
-  const dialog = page.getByRole("dialog"), threads = dialog.getByTestId("materials-threads");
-  await dialog.getByRole("button", { name: "Change ▾" }).click();
-  // a blank key: every brand, as a new pattern starts
-  await expect(threads.getByLabel("Madeira")).toBeChecked();
-  await dialog.getByRole("radio", { name: "This pattern's key & settings" }).click();
-  await expect(threads.getByLabel("Madeira")).not.toBeChecked();
-  await expect(threads.getByLabel("Anchor")).toBeChecked();
-  await expect(threads.getByLabel("DMC")).toBeDisabled();
-  await expect(dialog.getByLabel("This pattern has beads")).toBeDisabled();
-  await expect(dialog.getByText(/The key's own brands and beads stay ticked/)).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByTestId("presets").locator("[data-preset='like']").click();
+  const threads = dialog.getByTestId("materials-threads"), pressed = (name: string) => threads.getByRole("button", { name, exact: true });
+  await expect(pressed("Madeira")).toHaveAttribute("aria-pressed", "false");
+  await expect(pressed("Anchor")).toHaveAttribute("aria-pressed", "true");
+  await expect(pressed("DMC")).toBeDisabled();
+  // the key has beads: No beads is ruled out; a numbered organizer too (the key has brand floss)
+  await expect(dialog.getByTestId("uses-beads-mode").locator("[data-mode='none']")).toBeDisabled();
+  await expect(dialog.getByTestId("uses-threads-mode").locator("[data-mode='organizer']")).toBeDisabled();
   // what the key doesn't use can still change
-  await threads.getByLabel("Anchor").uncheck();
-  await dialog.getByRole("radio", { name: "A blank key" }).click();
-  await expect(threads.getByLabel("Madeira")).toBeChecked();
-  await expect(dialog.getByLabel("This pattern has beads")).toBeEnabled();
+  await pressed("Anchor").click();
+  await expect(pressed("Anchor")).toHaveAttribute("aria-pressed", "false");
+  await dialog.getByTestId("presets").locator("[data-preset='simple']").click();
+  await expect(dialog.getByTestId("uses-threads-mode").locator("[data-mode='one']")).toHaveAttribute("aria-checked", "true");
+  await expect(dialog.getByTestId("uses-beads-mode").locator("[data-mode='none']")).toHaveAttribute("aria-checked", "true");
+  await expect(dialog.getByTestId("uses-beads-mode").locator("[data-mode='none']")).toBeEnabled();
 });
 
 test("a very large photo is kept as it is, after a word that the app may pause; “don’t ask again” is remembered", async ({ page }) => {

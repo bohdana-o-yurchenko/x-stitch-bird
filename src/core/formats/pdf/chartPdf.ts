@@ -1,12 +1,12 @@
 import { calculator } from "../../calculator/registry";
 import { chartLines } from "../../layers/registry";
+import { usesLineStyles } from "../../entryKinds/registry";
 import { computeUsage, entryCount, partialCount } from "../../calculator/usage";
 import { brandCode } from "../../catalog/catalog";
 import { shade } from "../../color/colorMath";
 import type { EntryKindId, KeyIndex } from "../../pattern/types";
-import { formatLabel, labelData, type Translate } from "../../labels/keyLabel";
+import { formatLabel, keyLabelData, type Translate } from "../../labels/keyLabel";
 import { buildPalette, type Palette, type PaletteSlot } from "../../pattern/palette";
-import { resolveColor } from "../../pattern/resolve";
 import type { Pattern } from "../../pattern/types";
 import { partialAnchor, partialKind } from "../../stitches/partialKinds";
 import { cutOutColour } from "../../symbols/customSymbol";
@@ -16,6 +16,7 @@ import { SYMBOL_FONT, SYMBOL_GLYPHS } from "../../symbols/symbolFont";
 import type { PdfFonts } from "./patternKeeper";
 import { drawFooter, drawGrid, drawHeader, drawRulers, fitText, PAGE, type PageBox, type Tile } from "./pdfLayout";
 import { attachPattern } from "./patternAttachment";
+import { drawHowTo, howToItems, howToPages } from "./howTo";
 import { PdfPage, PdfWriter, textWidth, type Raster, type Ref } from "./pdfWriter";
 import { PdfCanvas, type CanvasLike } from "./pdfCanvas";
 import { SYMBOL_INKS, symbolColours, type SymbolColour } from "./symbolColours";
@@ -387,7 +388,12 @@ type Icon = (page: PdfPage, symbols: Symbols, r: KeyRow, x: number, y: number, S
 function iconFor(paint: Painter, palette: Palette, fabric: string, draw?: LineStyleDraw): Icon {
   return (page, symbols, r, x, y, S) => {
     const s = palette[r.k]!, cx = x + S / 2, cy = y + S / 2, { colour, fill, ink } = paint;
-    if (r.t === "back") {
+    if (s.special) {
+      // a special stitch: its drawing, fitted in the square
+      page.rect(x, y, S, S, { fill: "#FFFFFF" });
+      const d = s.special, k = (S - 4) / Math.max(d.w, d.h), ox = x + (S - d.w * k) / 2, oy = y + (S - d.h * k) / 2, width = Math.max(0.6, boldWidth(S, s.n) * 0.35);
+      strokeLines(page, d.lines.map((l) => ({ x1: ox + l.x1 * k, y1: oy + l.y1 * k, x2: ox + l.x2 * k, y2: oy + l.y2 * k, colour: paint.line(r.k, s), width, unit: styleUnit(k, width), sym: s.sym })), draw);
+    } else if (usesLineStyles(r.t)) {
       page.rect(x, y, S, S, { fill: "#FFFFFF" });
       const width = boldWidth(S, s.n) * 0.6;
       strokeLines(page, [{ x1: x + 2, y1: y + S - 2, x2: x + S - 2, y2: y + 2, colour: paint.line(r.k, s), width, unit: styleUnit(S * 0.8, width), sym: s.sym }], draw);
@@ -468,7 +474,7 @@ function entriesOn(p: Pattern, t: Tile): Set<KeyIndex> {
   return out;
 }
 
-/** The pattern has backstitch (stamps too) or French knots — the "lines" a chart can show or hide. */
+/** The pattern has backstitch (special stitches too) or French knots — the "lines" a chart can show or hide. */
 export function hasLines(p: Pattern): boolean {
   return chartLines(p).length > 0 || p.layers.knots.some((kn) => p.key[kn.k]?.t === "knot");
 }
@@ -537,7 +543,7 @@ function accentsFor(p: Pattern): Accents {
   const line = new Map<KeyIndex, string>();
   let n = 0;
   // backstitch in the colour chosen in the key (black unless set); knots each in a vibrant colour of their own
-  p.key.forEach((e, k) => e?.t === "back" && line.set(k, e.ink ?? DEFAULT_LINE_INK));
+  p.key.forEach((e, k) => e && usesLineStyles(e.t) && line.set(k, e.ink ?? DEFAULT_LINE_INK));
   p.key.forEach((e, k) => e?.t === "knot" && line.set(k, LINE_COLOURS[n++ % LINE_COLOURS.length]!));
   let symbol: Map<KeyIndex, SymbolColour> | null = null;
   return { get symbol() { return (symbol ??= symbolColours(p)); }, line };
@@ -614,7 +620,7 @@ export function planChartPdf(p: Pattern, o: Pick<ChartPdfOptions, "t" | "print" 
   const usage = computeUsage(p).perEntry;
   const rows: KeyRow[] = p.key.flatMap((e, k) => {
     const u = usage.get(k), count = entryCount(u) + partialCount(u);
-    return e && k && count ? [{ k, t: e.t, count, ...formatLabel(labelData(e, resolveColor(p, e.src)), tr) }] : [];
+    return e && k && count ? [{ k, t: e.t, count, ...formatLabel(keyLabelData(p, e), tr) }] : [];
   });
   const count = Math.floor(p.count) || 14, cm = (n: number) => Math.round((n / count) * 25.4) / 10, inch = (n: number) => Math.round((n / count) * 10) / 10;
   const pages: PlannedPage[] = [], charts: PlannedChart[] = [];
@@ -633,6 +639,20 @@ export function planChartPdf(p: Pattern, o: Pick<ChartPdfOptions, "t" | "print" 
       }
     },
   }));
+
+  // how to stitch: each kind of stitch the pattern has, numbered (SPEC §15.58)
+  if (print.howTo) {
+    const top = BODY_TOP - 10, sheets = howToPages(box, top, howToItems(p, tr)), n = sheets.length;
+    for (let i = 0; i < n; i++) pages.push({
+      section: tr("chartPdf.howTo.title"),
+      draw: (page) => {
+        head(page, `${tr("chartPdf.howTo.title")}${n > 1 ? ` · ${tr("chartPdf.pageOf", { n: i + 1, total: n })}` : ""}`);
+        page.text("bold", 16, box.left, 76, tr("chartPdf.howTo.title"));
+        page.text("regular", 9, box.w - box.right, 76, tr("chartPdf.howTo.legend"), "right", 0.3);
+        drawHowTo(page, box, top, sheets[i]!, tr);
+      },
+    });
+  }
 
   // materials: the fabric, then what to buy (the shopping list)
   if (print.materials) {

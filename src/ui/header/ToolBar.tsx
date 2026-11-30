@@ -21,6 +21,10 @@ export function ToolBar() {
   // a tool held down (Alt: picker, Space: move) shows as the selected one while it's held
   const shown = useEditorState((st) => st.momentaryTool ?? st.tool);
   const brush = useEditorState((st) => st.brush);
+  // a special stitch is the active entry: no brush size, a turn instead (SPEC §15.58)
+  const special = useEditorState((st) => st.doc.key[st.activeEntry]?.t === "special");
+  const turn = useEditorState((st) => st.specialTurn);
+  const noPartials = useEditorState((st) => !!st.doc.noPartials);
   const override = useEditorState((st) => st.override);
   const mirror = useEditorState((st) => st.mirror);
   const partialKind = useEditorState((st) => st.partialKind);
@@ -54,11 +58,19 @@ export function ToolBar() {
       <span className={s.sep} />
       {toolButton("pencil")}
       {toolButton("eraser")}
-      <div className={cx(s.sizes, !usesBrush && s.idle)} role="group" aria-label={t("brushSize")} data-guide="brush">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" className={cx(brush === n && s.on)} title={t("brushSizeN", { n, key: shortcutLabel("draw.pickBrush", n, isMac) ?? "" })} aria-label={t("brushSizeN", { n, key: shortcutLabel("draw.pickBrush", n, isMac) ?? "" })} aria-pressed={brush === n} onClick={() => setBrush(n)}>{n}</button>
-        ))}
-      </div>
+      {special ? (
+        <div className={s.sizes} role="group" aria-label={t("turn")} data-guide="brush" data-testid="special-turn">
+          <button type="button" title={t("turnBack", { key: shortcutLabel("draw.turnSpecial", -1, isMac) ?? "" })} aria-label={t("turnBack", { key: "" })} onClick={() => run("draw.turnSpecial", -1)}>↺</button>
+          <span className={s.turnAngle} aria-live="polite" title={t("turned")}>{turn * 90}°</span>
+          <button type="button" title={t("turnOn", { key: shortcutLabel("draw.turnSpecial", 1, isMac) ?? "" })} aria-label={t("turnOn", { key: "" })} onClick={() => run("draw.turnSpecial", 1)}>↻</button>
+        </div>
+      ) : (
+        <div className={cx(s.sizes, !usesBrush && s.idle)} role="group" aria-label={t("brushSize")} data-guide="brush">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button key={n} type="button" className={cx(brush === n && s.on)} title={t("brushSizeN", { n, key: shortcutLabel("draw.pickBrush", n, isMac) ?? "" })} aria-label={t("brushSizeN", { n, key: shortcutLabel("draw.pickBrush", n, isMac) ?? "" })} aria-pressed={brush === n} onClick={() => setBrush(n)}>{n}</button>
+          ))}
+        </div>
+      )}
       <span className={s.sep} />
       {!hide.shapes && (
         <>
@@ -66,7 +78,8 @@ export function ToolBar() {
           <span className={s.sep} />
         </>
       )}
-      {!hide.partials && (
+      {/* partial stitches: there when the pattern uses them (This pattern uses, SPEC §15.63) */}
+      {!noPartials && (
         <>
           {toolButton("partial")}
           <div className={cx(s.sizes, tool !== "partial" && s.idle)} role="group" aria-label={t("partial")}>

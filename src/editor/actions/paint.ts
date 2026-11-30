@@ -5,7 +5,8 @@ import { PICK_RADIUS } from "@/core/layers/points";
 import { defaultCanvasTheme } from "@/render/theme";
 import { pointGroup, stitchGroup } from "@/core/pattern/groups";
 import { canPlacePartial, clearForPartial, clearUnder, isOccupied } from "@/core/pattern/occupancy";
-import type { Corner, KeyEntry, KeyIndex, Knot, LayerId, Point, Segment } from "@/core/pattern/types";
+import type { Corner, KeyEntry, KeyIndex, Knot, LayerId, Point, Segment, SpecialStitch } from "@/core/pattern/types";
+import { specialDef, specialLines } from "@/core/specials/specials";
 import { nearestCorner } from "@/core/stitches/partialKinds";
 import { mirrorCells, mirrorPoints, mirrorTransforms } from "@/core/transform/mirror";
 import type { PickerHighlight } from "@/render/ChartRenderer";
@@ -95,6 +96,31 @@ export function eraseKnotsAt(ed: Editor, grid: Point, radius: number): boolean {
 }
 
 /** Delete only backstitch near the pointer (and its mirror images); crosses and beads stay. */
+/** A placed special stitch's lines, worked out once per stitch (the eraser's highlight compares them by identity). */
+const linesCache = new WeakMap<SpecialStitch, { def: string; lines: Segment[] }>();
+export function linesOfSpecial(ed: Editor, s: SpecialStitch): Segment[] {
+  const def = specialDef(ed.doc, s.def), hit = linesCache.get(s);
+  if (hit && def && hit.def === def.id) return hit.lines;
+  const lines = def ? specialLines(s, def) : [];
+  linesCache.set(s, { def: s.def, lines });
+  return lines;
+}
+
+/** Special stitches with one of their lines within `radius` of the pointer or of its mirror images — like backstitch. */
+export function specialsAt(ed: Editor, grid: Point, radius: number): SpecialStitch[] {
+  const p = ed.doc, points = mirrorPoints(grid.x, grid.y, ed.state.mirror, p);
+  if (layerHidden(ed, "specials")) return [];
+  return p.layers.specials.filter((s) => p.key[s.k] && linesOfSpecial(ed, s).some((l) => points.some((m) => segmentDistance(m.x, m.y, l.x1, l.y1, l.x2, l.y2) <= radius)));
+}
+
+/** Eraser on a special stitch's line: takes the whole stitch (and its mirror images). */
+export function eraseSpecialsAt(ed: Editor, grid: Point, radius: number): boolean {
+  const hit = new Set(specialsAt(ed, grid, radius));
+  if (!hit.size) return false;
+  ed.doc.layers.specials = ed.doc.layers.specials.filter((s) => !hit.has(s));
+  return true;
+}
+
 export function eraseSegmentsAt(ed: Editor, grid: Point, radius: number): boolean {
   const hit = new Set(segmentsAt(ed, grid, radius));
   if (!hit.size) return false;

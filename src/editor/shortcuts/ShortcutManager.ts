@@ -63,6 +63,7 @@ export class ShortcutManager {
     if (c === "underlayEditing") return this.ed.underlay.editing;
     if (c === "hasUnderlay") return !!s.underlay;
     if (c === "matchReview") return s.match?.phase === "review";
+    if (c === "specialActive") return s.doc.key[s.activeEntry]?.t === "special";
     return !!s.overlay.chain;
   }
 

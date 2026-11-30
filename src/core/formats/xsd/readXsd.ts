@@ -126,8 +126,22 @@ export type XsdCell =
 
 /** Lines and points: coordinates in cells, on the half grid. */
 export type XsdJoint =
-  | { kind: "back" | "straight" | "special"; x1: number; y1: number; x2: number; y2: number; pal: number }
+  | { kind: "back" | "straight"; x1: number; y1: number; x2: number; y2: number; pal: number }
   | { kind: "knot" | "bead"; x: number; y: number; pal: number };
+
+/** A special stitch's drawing (SPEC §15.58): its name and its lines, in cells from its top-left, in the file's order. */
+export interface XsdSpecialModel {
+  name: string;
+  lines: { x1: number; y1: number; x2: number; y2: number }[];
+}
+
+/** A special stitch on the chart: which drawing, its top-left (cells, half grid) and colour. */
+export interface XsdSpecial {
+  model: XsdSpecialModel;
+  x: number;
+  y: number;
+  pal: number;
+}
 
 export interface XsdPattern {
   version: string;
@@ -141,6 +155,7 @@ export interface XsdPattern {
   defaults: XsdStrands;
   cells: XsdCell[];
   joints: XsdJoint[];
+  specials: XsdSpecial[];
   /** Curves and other things read past but not taken in. */
   skipped: number;
 }
@@ -199,8 +214,8 @@ export function readXsd(data: Uint8Array): XsdPattern {
 
   const cells = readCells(r, width, height, smallCount);
   const models = readSpecialModels(r);
-  const { joints, skipped } = readJoints(r, jointCount, models);
-  return { version, width, height, count, palette, info, fabric: { name: fabricName, color: fabricColor, kind: fabricKind }, defaults, cells, joints, skipped };
+  const { joints, specials, skipped } = readJoints(r, jointCount, models);
+  return { version, width, height, count, palette, info, fabric: { name: fabricName, color: fabricColor, kind: fabricKind }, defaults, cells, joints, specials, skipped };
 }
 
 function readPalette(r: Bytes): XsdPaletteItem[] {
@@ -321,33 +336,30 @@ function unscramble(r: Bytes, total: number): Int32Array {
   return out;
 }
 
-/** A special stitch's drawing: its lines, in cells from the stitch's top-left. */
-type Model = { x1: number; y1: number; x2: number; y2: number }[];
-
-function readSpecialModels(r: Bytes): Model[] {
+function readSpecialModels(r: Bytes): XsdSpecialModel[] {
   r.skip(2);
   const count = r.u16();
-  const models: Model[] = [];
+  const models: XsdSpecialModel[] = [];
   for (let m = 0; m < count; m++) {
-    const model: Model = [];
+    const model: XsdSpecialModel = { name: "", lines: [] };
     models.push(model);
     if (r.u16() !== 4) continue;
     r.skip(2);
     if (String.fromCharCode(...r.slice(4)) !== "sps1") continue;
-    r.skip(512 + 2); // its name
+    model.name = r.text(513);
     for (let part = 0; part < 3; part++) {
       r.skip(10);
       if (r.u16() !== XSD_SIGNATURE) break;
       const n = r.u16();
-      for (const j of readJoints(r, n, []).joints) if ("x1" in j) model.push({ x1: j.x1, y1: j.y1, x2: j.x2, y2: j.y2 });
+      for (const j of readJoints(r, n, []).joints) if ("x1" in j) model.lines.push({ x1: j.x1, y1: j.y1, x2: j.x2, y2: j.y2 });
     }
   }
   return models;
 }
 
-/** Backstitches, straight stitches, knots, beads and special stitches (as their lines). */
-function readJoints(r: Bytes, count: number, models: Model[]): { joints: XsdJoint[]; skipped: number } {
-  const joints: XsdJoint[] = [];
+/** Backstitches, straight stitches, knots, beads and special stitches. */
+function readJoints(r: Bytes, count: number, models: XsdSpecialModel[]): { joints: XsdJoint[]; specials: XsdSpecial[]; skipped: number } {
+  const joints: XsdJoint[] = [], specials: XsdSpecial[] = [];
   let skipped = 0;
   const half = () => r.u16() / 2;
   for (let i = 0; i < count; i++) {
@@ -373,8 +385,8 @@ function readJoints(r: Bytes, count: number, models: Model[]): { joints: XsdJoin
       const b = r.slice(23), at = (o: number) => (b[o]! | (b[o + 1]! << 8)) / 2;
       const model = models[b[0]! | (b[1]! << 8)] ?? (models.length === 1 ? models[0] : undefined);
       const x = at(7), y = at(9), pal = b[2]!;
-      if (!model?.length) skipped++;
-      else for (const l of model) joints.push({ kind: "special", x1: x + l.x1, y1: y + l.y1, x2: x + l.x2, y2: y + l.y2, pal });
+      if (!model?.lines.length) skipped++;
+      else specials.push({ model, x, y, pal });
     } else if (kind === 6) {
       r.skip(2);
       const x = half(), y = half();
@@ -382,5 +394,5 @@ function readJoints(r: Bytes, count: number, models: Model[]): { joints: XsdJoin
       r.skip(1 + 2); // rotation
     } else throw new XsdFormatError(`unknown stitch kind ${kind}`);
   }
-  return { joints, skipped };
+  return { joints, specials, skipped };
 }

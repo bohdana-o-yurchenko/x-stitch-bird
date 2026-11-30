@@ -24,6 +24,8 @@ import type { StartIntent } from "./startRequest";
 import { demoPattern, emptyPattern, loadPattern, replaceDoc } from "./actions/pattern";
 import { Autosave } from "./autosave";
 import { CommandRegistry } from "./commands/registry";
+import { syncPresets } from "./presetsLibrary";
+import { syncLibrary } from "./specialsLibrary";
 import { KeepPattern } from "./keepPattern";
 import { Arrival } from "./arrival";
 import { LiveSync } from "./live/LiveSync";
@@ -345,6 +347,10 @@ export class Editor {
     this.store.setState({ account: user, saveState: null, inventory: null, ...(user ? { signInOpen: false } : {}) });
     // your own threads: the account's, and the open pattern's join them
     if (user) void this.inventory.load();
+    // your own special stitches: the account's come down, ones drawn here signed out go up
+    // (the lists that offer them follow the key's revision; the pattern itself hasn't changed, so nothing is saved)
+    if (user) void syncLibrary().then(() => this.store.setState({ keyRevision: this.state.keyRevision + 1 }));
+    if (user) void syncPresets();
     // signed in with work open ("Sign in to keep it"): it goes to the account now
     if (user && this.state.ready && this.keep.edited) void saveToLibrary(this, { quiet: true });
     // an upload cut off last time (tab closed mid-save): the browser copy is newer, so it goes up now

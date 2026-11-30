@@ -4,9 +4,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { beadShape } from "@/core/catalog/beadShapes";
-import { ENTRY_KINDS, entryKind } from "@/core/entryKinds/registry";
+import { ENTRY_KINDS, entryKind, hasBeads, usesLineStyles } from "@/core/entryKinds/registry";
+import { swapPlacement, swapRefusal } from "@/core/pattern/swap";
 import { materials, ORGANIZER } from "@/core/pattern/brands";
-import { formatLabel, keyLabelData, labelData, stampLabel } from "@/core/labels/keyLabel";
+import { formatLabel, keyLabelData, labelData, specialLabel } from "@/core/labels/keyLabel";
 import type { PaletteSlot } from "@/core/pattern/palette";
 import { blendStrands, resolveColor } from "@/core/pattern/resolve";
 import type { KeyIndex } from "@/core/pattern/types";
@@ -16,7 +17,7 @@ import { LINE_INKS } from "@/core/symbols/lineInks";
 import { isLineStyle, symbolText } from "@/core/symbols/lineStyles";
 import { freeLineInks, fullLineStyles, nextSymbol, symbolsFor, usedSymbols } from "@/core/pattern/keyEntries";
 import { drawLineStyleSample } from "@/render/keyIcon";
-import { commitEntry, draftColour, draftEntry, draftFor, draftForDuplicate, draftSymbol, duplicateOf, resolveDraftSource, usageCount, usesBlend, type KeyDraft } from "@/editor/actions/keyEntries";
+import { SWAP_REFUSED, commitEntry, draftColour, draftEntry, draftFor, draftForDuplicate, draftSymbol, duplicateOf, resolveDraftSource, usageCount, usesBlend, type KeyDraft } from "@/editor/actions/keyEntries";
 import { KeyIcon, Swatch, cx, ui } from "../../common/widgets";
 import { SymbolGlyph } from "../../common/SymbolGlyph";
 import { isShapeSymbol } from "@/core/symbols/symbols";
@@ -26,10 +27,10 @@ import { useTranslate } from "../../i18n/labels";
 import { Icon } from "../../common/Icon";
 import { BlendFinder } from "./BlendFinder";
 import { SymbolDrawer } from "./SymbolDrawer";
-import { StampDrawer } from "./StampDrawer";
-import { isBuiltInStamp, stampDef, stampDefs } from "@/core/stamps/stamps";
-import type { StampDef } from "@/core/pattern/types";
-import { addOwnStamp } from "@/editor/actions/stamps";
+import { hasSpecials, specialDef } from "@/core/specials/specials";
+import { setSpecialOn } from "@/editor/actions/specials";
+import { useSpecialName } from "../../common/specialName";
+import { SpecialPicker } from "./SpecialPicker";
 import { ColourPicker } from "./ColourPicker";
 import s from "./keyEntry.module.css";
 import { HelpLink } from "../../common/HelpLink";
@@ -172,41 +173,14 @@ function LineInkPicker({ value, onPick }: { value: string; onPick: (hex: string)
 }
 
 /**
- * Special stitches (stamps) aren't offered yet: they come in the next release, reworked (BACKLOG 7). Until then the
- * form has no **Placed as** and no **Draw your own…**; an entry that already is a stamp still shows its choice.
- */
-const OFFER_STAMPS = false;
-
-/**
- * How a backstitch is placed (ARCHITECTURE-REVIEW §3): a line at a time, or a stamp — a Smyrna cross over one cell or
- * four, or one of one's own — with a way to draw a new one.
- */
-function StampChoice({ value, hex, onPick }: { value: string; hex: string; onPick: (id: string) => void }) {
-  const t = useTranslations("stamps");
-  const ed = useEditor();
-  useEditorState((st) => st.keyRevision);
-  const [drawing, setDrawing] = useState(false);
-  const sample = (stamp?: StampDef): PaletteSlot => ({ hex, ink: "#fff", sym: "line:solid", t: "back", st: "full", n: 2, ...(stamp ? { stamp } : {}) });
-  const options = [
-    { id: "", name: t("line"), icon: <KeyIcon slot={sample()} size={24} view="color" /> },
-    ...stampDefs(ed.doc).map((d) => ({ id: d.id, name: isBuiltInStamp(d.id) ? t(d.name) : d.name || t("own"), icon: <KeyIcon slot={sample(d)} size={24} view="color" /> })),
-  ];
-  return (
-    <div className={s.group} data-testid="stamp-choice">
-      <IconChoice label={t("placedAs")} testId="stamp" value={value} onPick={onPick} options={options} />
-      <button type="button" className={cx(ui.btn, ui.sm, s.stampDraw)} data-testid="stamp-draw" onClick={() => setDrawing(true)}>{t("drawOwn")}</button>
-      {drawing && createPortal(<StampDrawer onUse={(d) => onPick(addOwnStamp(ed, d))} onClose={() => setDrawing(false)} />, document.body)}
-    </div>
-  );
-}
-
-/**
  * Add or edit a key entry (SPEC §8), docked in the side panel so the chart and reference windows stay in view.
  * Every colour — a single floss, each floss of a blend, the floss and bead of a combo — is one line with its
  * strands; the one searchable list below fills the highlighted line. The rules live in editor/actions/keyEntries.
  */
 export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?: KeyIndex }) {
   const beadsOn = useEditorState((st) => materials(st.doc).beads.on);
+  const knotsOff = useEditorState((st) => !!st.doc.noKnots);
+  const backOff = useEditorState((st) => !!st.doc.noBack);
   const t = useTranslations("keyDialog");
   const tr = useTranslate();
   const ed = useEditor();
@@ -214,6 +188,13 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
   useEditorState((st) => st.keyRevision);
   const [d, setD] = useState<KeyDraft>(() => duplicate !== undefined ? draftForDuplicate(ed, duplicate) : draftFor(ed, edit));
   const [line, setLine] = useState(0);
+  // which special stitch: the picker slid in over the form (SPEC §15.65); "back" — just slid out of it
+  const [picking, setPicking] = useState(false);
+  const [slid, setSlid] = useState(false);
+  const specialsHere = hasSpecials(ed.doc);
+  const specialNameOf = useSpecialName();
+  // the kind a new entry had before it became a special stitch: Other kinds goes back to it
+  const [kindBefore, setKindBefore] = useState<KeyDraft["t"]>(d.t === "special" ? "thread" : d.t);
   const root = useRef<HTMLDivElement>(null);
   const usedOnChart = useMemo(() => (edit ? usageCount(ed, edit) : 0), [ed, edit]);
   const before = edit ? ed.doc.key[edit] : null;
@@ -232,16 +213,41 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
   // a new line whose colour wasn't picked by hand: a chosen style comes in its first free colour
   const pickSymbol = (sym: string) => {
     symPicked.current = true;
-    const ink = d.t === "back" && !edit && !inkPicked.current ? freeLineInks(ed.doc, sym)[0] : undefined;
+    const ink = usesLineStyles(d.t) && !edit && !inkPicked.current ? freeLineInks(ed.doc, sym)[0] : undefined;
     update(ink ? { sym, ink } : { sym });
   };
 
-  const setType = (t2: KeyDraft["t"]) => {
-    if (before && usedOnChart && entryKind(t2).group !== entryKind(before.t).group) return ed.toast("keyDialog.typeLocked");
+  // on the chart, an entry becomes only a kind placed the same way (core/pattern/swap): a knot's bead is between cells
+  const onPoint = !!(before && usedOnChart && swapPlacement(before) === "point");
+  const stFor = (t2: KeyDraft["t"]): StitchTypeId => (onPoint && hasBeads(t2) ? "point" : t2 !== "combo" && t2 !== "bead" && d.st === "point" ? "full" : d.st);
+  const refusalFor = (t2: KeyDraft["t"], special = before?.special) => (before && usedOnChart && edit ? swapRefusal(ed.doc, edit, { t: t2, st: stFor(t2), special: t2 === "special" ? special : undefined }) : null);
+  const setType = (t2: KeyDraft["t"], patch: Partial<KeyDraft> = {}) => {
+    const refused = refusalFor(t2, patch.special);
+    if (refused) return ed.toast(SWAP_REFUSED[refused]);
     const n = !before && entryKind(t2).defaultStrands ? (t2 === "back" ? 1 : d.n === 1 && d.t === "back" ? ed.doc.strands || 2 : d.n) : d.n;
+    if (t2 === "special" && d.t !== "special") setKindBefore(d.t);
     // only beads (plain or with floss) can sit on a grid point
-    update({ t: t2, n, ...draftSymbol(ed, d, t2, edit), ...(t2 !== "combo" && t2 !== "bead" && d.st === "point" ? { st: "full" as const } : {}) });
+    update({ t: t2, n, ...draftSymbol(ed, d, t2, edit), st: stFor(t2), ...patch });
     setLine(0);
+  };
+  // only the kinds the pattern uses (This pattern uses, SPEC §15.63) — an entry's own kind always; special stitches
+  // are the selector's last, an arrow
+  const kinds = ENTRY_KINDS.filter((k) =>
+    k.id === d.t || (k.id !== "special" && !(!beadsOn && (k.id === "combo" || k.id === "bead")) && !(knotsOff && k.id === "knot") && !(backOff && k.id === "back")));
+  const openPicker = () => {
+    setSlid(false);
+    setPicking(true);
+  };
+  const closePicker = () => {
+    setPicking(false);
+    setSlid(true);
+  };
+  // a special stitch picked: one from your library comes into the pattern first
+  const pickSpecial = (id: string) => {
+    if (!specialDef(ed.doc, id)) setSpecialOn(ed, id, true);
+    if (d.t === "special") update({ special: id });
+    else setType("special", { special: id });
+    closePicker();
   };
 
   const colourLines = (): ColourLine[] => {
@@ -276,8 +282,8 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
   const colour = draftColour(ed, d);
   const dup = duplicateOf(ed, d, edit);
   const slot: PaletteSlot | undefined = colour && {
-    hex: colour.hex, ink: colour.ink, sym: d.sym, t: d.t, st: d.st, ...(d.t === "back" ? { lineInk: d.ink } : {}),
-    ...(d.stamp && kind.fields.includes("stamp") && stampDef(ed.doc, d.stamp) ? { stamp: stampDef(ed.doc, d.stamp) } : {}),
+    hex: colour.hex, ink: colour.ink, sym: d.sym, t: d.t, st: d.st, ...(usesLineStyles(d.t) ? { lineInk: d.ink } : {}),
+    ...(d.t === "special" && specialDef(ed.doc, d.special) ? { special: specialDef(ed.doc, d.special) } : {}),
     n: kind.fields.includes("strands") && !usesBlend(d) ? d.n : blendStrands(colour) || 1,
     bead: d.t === "combo" && colour.bead ? { hex: colour.bead.hex, ink: colour.bead.ink, shape: beadShape(colour.bead.series) } : d.t === "bead" ? { hex: colour.hex, ink: colour.ink, shape: beadShape(colour.series) } : undefined,
   };
@@ -292,10 +298,10 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
   };
   // floss + bead may also be sewn on a grid point, like a French knot
   const stitchChoices: StitchTypeId[] = [...STITCH_TYPES.map((x) => x.id), ...(d.t === "combo" ? ["point" as const] : [])];
-  const stampName = kind.fields.includes("stamp") ? stampLabel(ed.doc, d.stamp || undefined) : undefined;
-  const label = colour && src ? formatLabel({ ...labelData({ ...draftEntry(d, src), sym: d.sym }, colour), ...(stampName ? { stamp: stampName } : {}) }, tr) : null;
+  const specialName = d.t === "special" ? specialLabel(ed.doc, d.special || undefined) : undefined;
+  const label = colour && src ? formatLabel({ ...labelData({ ...draftEntry(d, src), sym: d.sym }, colour), ...(specialName ? { special: specialName } : {}) }, tr) : null;
   // a backstitch's symbol is its line style in its line colour: a style is dimmed once every preset colour has it
-  const used = new Set(d.t === "back" ? fullLineStyles(ed.doc, edit) : usedSymbols(ed.doc, edit));
+  const used = new Set(usesLineStyles(d.t) ? fullLineStyles(ed.doc, edit) : usedSymbols(ed.doc, edit));
   const dupLabel = dup ? formatLabel(keyLabelData(ed.doc, ed.doc.key[dup]!), tr).title : "";
 
   const okLabel = dup ? (before ? t("saveAnyway") : t("addAnyway")) : before ? t("save") : t("add");
@@ -322,19 +328,63 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
         <button type="button" className={ui.iconbtn} title={tr("dialogs.close")} aria-label={tr("dialogs.close")} onClick={close}>✕</button>
       </div>
 
-      <div className={s.formBody}>
-        <div className={s.pillTabs} role="radiogroup" aria-label={t("type")} data-testid="entry-type">
-          {ENTRY_KINDS.map((k) => {
-            // a pattern without beads (SPEC §15.31): no Floss + bead at all; Bead greyed out, its hint says where
-            // beads are turned on. Not `disabled`: a disabled button gets no pointer, so no hint either
-            if (!beadsOn && k.id === "combo" && d.t !== "combo") return null;
-            const off = !beadsOn && k.id === "bead" && d.t !== "bead";
-            return (
-              <button key={k.id} type="button" role="radio" aria-checked={d.t === k.id} aria-disabled={off || undefined} aria-label={t(`types.${k.id}`)} title={off ? t("noBeadsHere") : t(`types.${k.id}`)} className={cx(d.t === k.id && s.tabOn, off && s.tabOff)} onClick={() => !off && setType(k.id)}>{t(`typesShort.${k.id}`)}</button>
-            );
-          })}
-        </div>
+      {picking ? (
+        <SpecialPicker value={d.t === "special" ? d.special : ""} hex={colour?.hex ?? "#8C8378"} onBack={closePicker} onPick={pickSpecial}
+          refusal={(id) => { const r = refusalFor("special", id); return r ? tr(SWAP_REFUSED[r]) : null; }} />
+      ) : (
+      <>
+      <div className={cx(s.formBody, slid && s.slideBack)}>
+        {d.t === "special" ? (() => {
+          // a special stitch (SPEC §15.65): the same selector, two ways — back to the other kinds (not once it's on the
+          // chart), or on to the special stitches; that side is where the entry is, so it's the one picked
+          const locked = refusalFor(kindBefore);
+          return (
+            <div className={cx(s.pillTabs, s.twoWay)} data-testid="special-nav">
+              <button type="button" aria-disabled={!!locked || undefined} title={locked ? tr(SWAP_REFUSED[locked]) : undefined} className={cx(locked && s.tabOff)} data-testid="other-kinds" onClick={() => !locked && setType(kindBefore)}>
+                <span aria-hidden>‹</span> {t("otherKinds")}
+              </button>
+              <button type="button" className={s.tabOn} data-testid="special-open" onClick={openPicker}>
+                {tr("specials.pickerTitle")} <span aria-hidden>›</span>
+              </button>
+            </div>
+          );
+        })() : kinds.length + (specialsHere ? 1 : 0) > 1 && (
+          // one kind only (cross stitch): no selector at all
+          <div className={s.pillTabs} role="radiogroup" aria-label={t("type")} data-testid="entry-type">
+            {kinds.map((k) => {
+              // on the chart: the kinds it can't become are greyed, their hint says why. Not `disabled`: a disabled
+              // button gets no pointer, so no hint either
+              const locked = k.id !== d.t ? refusalFor(k.id) : null;
+              return (
+                <button key={k.id} type="button" role="radio" aria-checked={d.t === k.id} aria-disabled={!!locked || undefined} aria-label={t(`types.${k.id}`)} title={locked ? tr(SWAP_REFUSED[locked]) : t(`types.${k.id}`)} className={cx(d.t === k.id && s.tabOn, locked && s.tabOff)} data-kind={k.id} onClick={() => !locked && setType(k.id)}>{t(`typesShort.${k.id}`)}</button>
+              );
+            })}
+            {specialsHere && (() => {
+              // the last, an arrow: it opens the special stitches to pick from
+              const locked = refusalFor("special");
+              return (
+                <button type="button" aria-label={t("types.special")} aria-disabled={!!locked || undefined} title={locked ? tr(SWAP_REFUSED[locked]) : t("types.special")} className={cx(s.tabSpecial, locked && s.tabOff)} data-kind="special" onClick={() => !locked && openPicker()}>
+                  {t("typesShort.special")} <span aria-hidden>›</span>
+                </button>
+              );
+            })()}
+          </div>
+        )}
 
+        {d.t === "special" && specialDef(ed.doc, d.special) && (() => {
+          // the special stitch chosen: a card of its own — its drawing, name and size (another is picked from the
+          // selector above)
+          const def = specialDef(ed.doc, d.special)!;
+          return (
+            <div className={s.specialNow} data-testid="special-now">
+              <KeyIcon slot={{ hex: colour?.hex ?? "#8C8378", ink: "#fff", sym: "line:solid", t: "special", st: "full", n: 2, special: def }} size={40} view="color" />
+              <span className={s.specialNowText}>
+                <b>{specialNameOf(def)}</b>
+                <small>{tr("specials.dims", { w: def.w, h: def.h })}</small>
+              </span>
+            </div>
+          );
+        })()}
 
         <div className={s.group}>
           <div className={s.inline}>
@@ -395,10 +445,9 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
           </div>
         )}
 
-        {kind.fields.includes("stamp") && (OFFER_STAMPS || d.stamp) && <StampChoice value={d.stamp} hex={colour?.hex ?? "#8C8378"} onPick={(stamp) => update({ stamp })} />}
 
         <SymbolPicker value={d.sym} used={used} symbols={symbolsFor(d.t, symbols)} onPick={pickSymbol} />
-        {d.t === "back" && <LineInkPicker value={d.ink} onPick={setInk} />}
+        {usesLineStyles(d.t) && <LineInkPicker value={d.ink} onPick={setInk} />}
 
         <div className={s.preview} data-testid="key-preview">
           {slot && label ? (
@@ -407,7 +456,7 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
               <div><div style={{ fontWeight: 600 }}>{label.title}</div><div className={ui.hint}>{label.sub}</div></div>
             </>
           ) : (
-            <span className={ui.hint}>{d.t === "combo" ? t("chooseFlossBead") : t("chooseBlend")}</span>
+            <span className={ui.hint}>{d.t === "combo" ? t("chooseFlossBead") : d.t === "special" && !specialDef(ed.doc, d.special) ? t("chooseSpecial") : t("chooseBlend")}</span>
           )}
         </div>
         {dup > 0 && <div className={ui.warn}>{t.rich("duplicate", { entry: `${symbolText(ed.doc.key[dup]!.sym)} ${dupLabel}`, b: (c) => <b>{c}</b> })}</div>}
@@ -417,6 +466,8 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
         <button type="button" className={ui.btn} onClick={close}>{tr("dialogs.cancel")}</button>
         <button type="button" className={cx(ui.btn, ui.primary)} disabled={!src} onClick={commit}>{okLabel}</button>
       </div>
+      </>
+      )}
     </div>
   );
 }

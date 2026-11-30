@@ -44,6 +44,8 @@ export type DialogRequest =
   | { type: "extendCanvas" }
   | { type: "replaceKey" }
   | { type: "print" }
+  /** Special stitches of the pattern: which are on, one's own drawn or changed (SPEC §15.58). */
+  | { type: "specials" }
   | { type: "dropChoice"; file: File }
   /** Signed in, a photo that doesn't fit in the account's room for photos (SPEC §15.35). */
   | { type: "photoRoom"; used: number; max: number; size: number }
@@ -69,7 +71,7 @@ export interface Overlay {
   preview: { cells: number[]; key: KeyIndex } | null;
   partialPreview: { cell: number; stitch: PartialStitch } | null;
   knotPreview: { point: Point; key: KeyIndex } | null;
-  /** Lines a press would add (a stamp under the pointer, its mirror images too). */
+  /** Lines a press would add (a special stitch under the pointer, its mirror images too). */
   linePreview: { lines: Segment[]; key: KeyIndex } | null;
   chain: { last: Point; hover: Point | null; key: KeyIndex } | null;
   hoverPoint: Point | null;
@@ -107,6 +109,8 @@ export interface EditorState {
   partialKind: PartialKindId;
   view: ChartView;
   brush: number;
+  /** Quarter turns clockwise (0–3) a special stitch is placed with (SPEC §15.58): the toolbar's ↺ ↻ and R. */
+  specialTurn: number;
   override: boolean;
   mirror: MirrorMode;
   panelCollapsed: boolean;
@@ -137,7 +141,7 @@ export interface EditorState {
   /** The keyboard shortcuts list, opened from ☰. */
   shortcutsOpen: boolean;
   /** Toolbar groups hidden in ☰ ▸ Toolbar (remembered in this browser; ui/header/toolbarPrefs). */
-  toolbarHide: { shapes: boolean; partials: boolean };
+  toolbarHide: { shapes: boolean };
   dialog: DialogRequest | null;
   /** The add/edit key entry form, docked in the side panel so the chart and references stay visible. */
   keyForm: { edit?: KeyIndex; duplicate?: KeyIndex; seq: number } | null;
@@ -202,6 +206,7 @@ export const createEditorStore = () =>
     partialKind: "quarter",
     view: "both",
     brush: 1,
+    specialTurn: 0,
     override: false,
     mirror: "off",
     panelCollapsed: false,
@@ -221,7 +226,7 @@ export const createEditorStore = () =>
     signInOpen: false,
     accountKnown: false,
     inventory: null,
-    toolbarHide: { shapes: false, partials: false },
+    toolbarHide: { shapes: false },
     dialog: null,
     keyForm: null,
     toasts: [],

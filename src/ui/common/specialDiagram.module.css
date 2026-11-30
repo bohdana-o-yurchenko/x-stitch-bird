@@ -1,0 +1,75 @@
+/* a special stitch as a sewing chart (SPEC §15.58): on white, as a printed chart, in every theme */
+.diagram {
+  display: block;
+  background: #fff;
+  color: #1d1a16;
+  /* the sewing order's gradient, from the interface's accent: the first stitch deep, the last a light tint that still
+     reads on the paper; a picked stitch in ink */
+  --diagram-first: color-mix(in oklab, var(--accent) 66%, #000);
+  --diagram-last: color-mix(in oklab, var(--accent) 58%, #fff);
+  --diagram-lit: #1d1a16;
+}
+/* DMC 310 · Black: its accent is white, which would fade into the paper — the gradient goes from near-black to a mid
+   grey instead, monochrome like the theme */
+:global(:root[data-theme="black"]) .diagram {
+  --diagram-first: #141414;
+  --diagram-last: #8a8a8a;
+}
+line.rule {
+  stroke: #ece5d9;
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+line.rule.ruleCell {
+  stroke: #c9bda9;
+  stroke-dasharray: none;
+}
+.hole {
+  fill: #b8ab95;
+}
+.stitch {
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.thread {
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+.sheen {
+  stroke: #fff;
+  stroke-linecap: round;
+  opacity: 0.32;
+}
+.head {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.up {
+  fill: #fff;
+  stroke: currentColor;
+}
+/* something picked or pointed at: the rest steps back */
+.stitch.dim {
+  opacity: 0.28;
+}
+.num circle {
+  fill: #fff;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.num text {
+  font-size: 11px;
+  font-weight: 700;
+  fill: #1d1a16;
+}
+.stitch.small .num text {
+  font-size: 9px;
+}
+.stitch.on .num circle {
+  fill: #1d1a16;
+}
+.stitch.on .num text {
+  fill: #fff;
+}

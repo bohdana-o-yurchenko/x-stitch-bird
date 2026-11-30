@@ -1,0 +1,91 @@
+/* Special stitches (SPEC §15.62): laid out as Floss and Beads (threads.module.css, colourPanel.module.css); here only
+   what's its own — the tiles with their charts, the notes under the groups, the panel's chart */
+.note {
+  margin: 10px 10px 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 10px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.tile:hover {
+  border-color: var(--line2);
+}
+.tile.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.tileChart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 134px;
+}
+.tileChart svg {
+  border-radius: 8px;
+}
+.tileName {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+.tileInfo {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* the panel's chart, on the stage colour, as large as the column allows */
+.chart {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: var(--stage);
+  border-radius: 12px;
+}
+.chart svg {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(40, 25, 10, 0.18);
+}
+.play {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+}
+.steps {
+  margin: 0;
+  padding-left: 22px;
+  columns: 2;
+  font-size: 13px;
+  line-height: 1.7;
+}
+/* signed out: the way back to the editor, quiet, as on the Check page */
+.toEditor {
+  color: var(--muted);
+  font-size: 14px;
+}

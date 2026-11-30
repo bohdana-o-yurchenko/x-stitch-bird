@@ -77,7 +77,7 @@ export function sameKey(a: KeyEntry | null | undefined, b: Omit<KeyEntry, "sym">
   if (!a || a.src !== b.src || a.t !== b.t) return false;
   // a bead in cells and the same bead between cells are two entries: they live on different layers
   if (b.t === "bead") return (a.st ?? null) === (b.st === "point" ? "point" : null);
-  return (a.st ?? null) === (b.st ?? null) && (a.n ?? null) === (b.n ?? null) && (a.wraps ?? null) === (b.wraps ?? null) && (a.stamp ?? null) === (b.stamp ?? null);
+  return (a.st ?? null) === (b.st ?? null) && (a.n ?? null) === (b.n ?? null) && (a.wraps ?? null) === (b.wraps ?? null) && (a.special ?? null) === (b.special ?? null);
 }
 
 export const findSameKey = (p: Pattern, k: Omit<KeyEntry, "sym">, except?: KeyIndex): KeyIndex =>
@@ -93,7 +93,7 @@ export function cleanEntry(k: Omit<KeyEntry, "sym"> & { sym?: string }, sym: str
   if (k.t === "knot" && k.wraps) e.wraps = k.wraps;
   const ink = usesLineStyles(k.t) ? cleanInk(k.ink) : undefined;
   if (ink && ink !== DEFAULT_LINE_INK) e.ink = ink;
-  if (k.t === "back" && typeof k.stamp === "string" && k.stamp) e.stamp = k.stamp;
+  if (k.t === "special" && typeof k.special === "string" && k.special) e.special = k.special;
   return e;
 }
 

@@ -34,7 +34,7 @@ export interface ChartScene {
   preview: { cells: number[]; key: KeyIndex } | null;
   partialPreview: { cell: number; stitch: PartialStitch } | null;
   knotPreview: { point: Point; key: KeyIndex } | null;
-  /** Lines a press would add (a stamp under the pointer). */
+  /** Lines a press would add (a special stitch under the pointer). */
   linePreview?: { lines: Segment[]; key: KeyIndex } | null;
   chain: { last: Point; hover: Point | null; key: KeyIndex } | null;
   hoverPoint: Point | null;

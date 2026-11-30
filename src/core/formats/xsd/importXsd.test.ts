@@ -37,6 +37,8 @@ interface Spec {
   joints?: Joint[];
   /** Special-stitch models: lines in half-grid units. */
   models?: { x1: number; y1: number; x2: number; y2: number }[][];
+  /** Their names, as Pattern Maker keeps them (plain text). */
+  modelNames?: string[];
   info?: Partial<Record<"title" | "author" | "company" | "copyright" | "notes", string>>;
   fabric?: string;
   defaults?: number[];
@@ -140,8 +142,10 @@ function xsd(s: Spec): Uint8Array {
   };
   o.zeros(2);
   o.u16(s.models?.length ?? 0);
-  for (const m of s.models ?? []) {
-    o.u16(4); o.zeros(2); "sps1".split("").forEach((c) => o.u8(c.charCodeAt(0))); o.zeros(512 + 2);
+  for (const [i, m] of (s.models ?? []).entries()) {
+    const name = s.modelNames?.[i] ?? "";
+    o.u16(4); o.zeros(2); "sps1".split("").forEach((c) => o.u8(c.charCodeAt(0)));
+    name.split("").forEach((c) => o.u8(c.charCodeAt(0))); o.zeros(512 + 2 - name.length);
     o.zeros(10); o.u16(0x0510); o.u16(m.length);
     for (const l of m) joint({ kind: "back", x1: l.x1 / 2, y1: l.y1 / 2, x2: l.x2 / 2, y2: l.y2 / 2, pal: 0 });
     o.zeros(10); o.u16(0);
@@ -228,15 +232,13 @@ describe("Pattern Maker (.xsd) files", () => {
     expect(report.simplified).toBe(0);
   });
 
-  it("read backstitch, straight and special stitches as lines with their own strands, knots, and beads in cells or on points", () => {
+  it("read backstitch and straight stitches as lines with their own strands, knots, and beads in cells or on points", () => {
     const { pattern: p } = load({
       w: 10, h: 10,
       palette: [{ number: "501", strands: { back: 3, straight: 2 } }, { number: "Ecru", strands: { special: 4, knot: 1 } }, { brand: 202, number: "40123", bead: true }],
-      models: [[{ x1: 0, y1: 0, x2: 4, y2: 4 }, { x1: 4, y1: 0, x2: 0, y2: 4 }]],
       joints: [
         { kind: "back", x1: 1, y1: 1, x2: 2.5, y2: 1, pal: 0 },
         { kind: "straight", x1: 3, y1: 3, x2: 4, y2: 4, pal: 0 },
-        { kind: "special", x: 5, y: 5, pal: 1, model: 0 },
         { kind: "knot", x: 2, y: 2.5, pal: 1 },
         { kind: "bead", x: 6.5, y: 0.5, pal: 2 },
         { kind: "bead", x: 7, y: 1, pal: 2 },
@@ -244,10 +246,38 @@ describe("Pattern Maker (.xsd) files", () => {
       ],
     });
     const line = (i: number) => { const s = p.layers.segments[i]!; return `${s.x1},${s.y1}-${s.x2},${s.y2} ${p.key[s.k]!.src} ${p.key[s.k]!.n}`; };
-    expect(p.layers.segments.map((_, i) => line(i))).toEqual(["1,1-2.5,1 dmc:501 3", "3,3-4,4 dmc:501 2", "5,5-7,7 dmc:Ecru 4", "7,5-5,7 dmc:Ecru 4"]);
+    expect(p.layers.segments.map((_, i) => line(i))).toEqual(["1,1-2.5,1 dmc:501 3", "3,3-4,4 dmc:501 2"]);
     expect(p.key[p.layers.beads[6]!]).toMatchObject({ t: "bead", src: "bead:40123" });
     const knots = p.layers.knots.map((k) => `${k.x},${k.y} ${p.key[k.k]!.t} ${p.key[k.k]!.st ?? ""}`.trim());
     expect(knots).toEqual(["2,2.5 knot", "7,1 bead point"]);
+  });
+
+  it("read special stitches as special stitches (SPEC §15.58): a built-in one when the drawing is the same, else the pattern's own, named as in the file; off whole cells, as lines", () => {
+    const { pattern: p, report } = load({
+      w: 10, h: 10,
+      palette: [{ number: "501", strands: { special: 4 } }, { number: "Ecru" }],
+      // a Smyrna cross over four cells, its stitches in another order; a big X of one's own
+      models: [
+        [{ x1: 2, y1: 0, x2: 2, y2: 4 }, { x1: 0, y1: 2, x2: 4, y2: 2 }, { x1: 4, y1: 0, x2: 0, y2: 4 }, { x1: 0, y1: 0, x2: 4, y2: 4 }],
+        [{ x1: 0, y1: 0, x2: 4, y2: 4 }, { x1: 4, y1: 0, x2: 0, y2: 4 }],
+      ],
+      modelNames: ["Smyrma stitch", "Big X"],
+      joints: [
+        { kind: "special", x: 1, y: 1, pal: 0, model: 0 },
+        { kind: "special", x: 5, y: 5, pal: 1, model: 1 },
+        { kind: "special", x: 2.5, y: 6, pal: 1, model: 1 },
+      ],
+    });
+    const own = Object.values(p.specialDefs ?? {});
+    expect(own.map((d) => [d.name, d.w, d.h, d.lines.length])).toEqual([["Big X", 2, 2, 2]]);
+    expect(p.layers.specials.map((s) => [s.x, s.y, s.w, s.h, s.def, p.key[s.k]!.src, p.key[s.k]!.n])).toEqual([
+      [1, 1, 2, 2, "smyrna2", "dmc:501", 4], [5, 5, 2, 2, own[0]!.id, "dmc:Ecru", 2],
+    ]);
+    expect(p.key.filter((e) => e?.t === "special")).toHaveLength(2);
+    expect(p.specialsOn).toEqual(["smyrna2", own[0]!.id]);
+    // half a cell off: its lines
+    expect(p.layers.segments.map((s) => `${s.x1},${s.y1}-${s.x2},${s.y2}`)).toEqual(["2.5,6-4.5,8", "4.5,6-2.5,8"]);
+    expect(report.simplified).toBe(1);
   });
 
   it("refuse other files and damaged ones with a clear error", () => {
@@ -282,11 +312,14 @@ describe("real Pattern Maker files (only where the files are) — counts checked
     expect([...p.layers.partials.values()].flat().filter((s) => s.kind === "petite")).toHaveLength(580);
   });
 
-  it.skipIf(!existsSync(privateFile("pattern-maker-spring-lamb.xsd")))("Mill Hill beads in cells and on points, straight stitches and Smyrna crosses as lines", () => {
+  it.skipIf(!existsSync(privateFile("pattern-maker-spring-lamb.xsd")))("Mill Hill beads in cells and on points, straight stitches as lines, Smyrna crosses as Smyrna crosses", () => {
     const { pattern: p } = open("pattern-maker-spring-lamb.xsd");
     expect(p.layers.beads.filter(Boolean).length + p.layers.knots.length).toBe(852);
-    // 190 backstitches, 700 straight stitches, 58 Smyrna crosses of four lines
-    expect(p.layers.segments).toHaveLength(190 + 700 + 58 * 4);
+    // 190 backstitches, 700 straight stitches; 58 Smyrna crosses over four cells
+    expect(p.layers.segments).toHaveLength(190 + 700);
+    expect(p.layers.specials).toHaveLength(58);
+    expect(new Set(p.layers.specials.map((s) => s.def))).toEqual(new Set(["smyrna2"]));
+    expect(p.specialDefs).toBeUndefined();
     expect(keyOf(p).filter((e) => e!.t === "back").map((e) => `${e!.src} ${e!.n}`).sort()).toEqual(["dmc:3799 6", "dmc:501 2", "dmc:501 3", "dmc:Ecru 4"]);
     expect(p.meta.instructions).toContain("40123 Cream: Top Knot: 3 beads ecru 2 strands");
   });

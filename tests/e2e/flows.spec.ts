@@ -29,8 +29,8 @@ test("a blank pattern: build the key, draw with line, rectangles and fill, save,
   await dialog.getByLabel("Name").fill("Tulip");
   await dialog.getByLabel("Width (stitches)").fill("30");
   await dialog.getByLabel("Height (stitches)").fill("20");
-  // a new pattern starts with an empty key unless asked
-  await expect(dialog.getByRole("radio", { name: "A blank key" })).toBeChecked();
+  // a new pattern starts Simple, with an empty key unless asked (Like this pattern)
+  await expect(dialog.getByTestId("presets").locator("[data-preset='simple']")).toHaveAttribute("aria-checked", "true");
   await dialog.getByRole("button", { name: "Create" }).click();
   await expect(page.getByText("Your key is empty.")).toBeVisible();
   expect(await editorState<string>(page, "(ed) => `${ed.doc.w}×${ed.doc.h}`")).toBe("30×20");
@@ -306,57 +306,264 @@ test("every kind of stitch: backstitch lines, French knots, partial stitches; th
   expect(await segments()).toBe(before + 1);
 });
 
-test("special stitches aren't offered yet: a backstitch has no Placed as and no Draw your own (next release, BACKLOG 7)", async ({ page }) => {
+test("special stitches (SPEC §15.58, §15.65): Special › slides in the picker — Smyrna picked, placed turned, a placed one changed only to one its size; one's own drawn from the picker and kept for every pattern", async ({ page }) => {
+  const placed = () => editorState<{ x: number; y: number; w: number; h: number; def: string }[]>(page, "(ed) => ed.doc.layers.specials.map((s) => ({ x: s.x, y: s.y, w: s.w, h: s.h, def: s.def }))");
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   const form = page.getByTestId("key-form");
-  await form.getByRole("radio", { name: "Backstitch" }).click();
-  await page.getByPlaceholder("Search DMC number or name").fill("321");
-  await page.locator("[data-id='dmc:321']").click();
-  await expect(form.getByTestId("key-preview")).toBeVisible();
-  await expect(form.getByTestId("stamp-choice")).toHaveCount(0);
-  await expect(form.getByTestId("stamp-draw")).toHaveCount(0);
-});
-
-// hidden in this release (OFFER_STAMPS in KeyEntryForm); comes back with special stitches
-test.skip("stamps: a stitch of one's own drawn by hand, placed as one; Smyrna crosses not offered for now (ARCHITECTURE-REVIEW §3)", async ({ page }) => {
-  const stamps = () => editorState<{ x: number; y: number; w: number; def: string }[]>(page, "(ed) => ed.doc.layers.stamps.map((s) => ({ x: s.x, y: s.y, w: s.w, def: s.def }))");
+  // not used in this pattern: no Special tab at all
+  await expect(form.locator("[data-kind='special']")).toHaveCount(0);
+  await form.getByRole("button", { name: "Cancel" }).click();
+  await editorState(page, `(ed) => (ed.commands.run("specials.setEnabled", true), 0)`);
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
-  const form = page.getByTestId("key-form");
-  await form.getByRole("radio", { name: "Backstitch" }).click();
+  // Special ›, the last tab: the picker slides in over the form; Back leaves it as it was
+  await form.locator("[data-kind='special']").click();
+  const picker = form.getByTestId("special-picker");
+  await picker.getByTestId("special-back").click();
+  await expect(form.getByTestId("entry-type").getByRole("radio", { name: "Cross stitch" })).toHaveAttribute("aria-checked", "true");
+  await form.locator("[data-kind='special']").click();
+  await picker.locator("[data-special='smyrna2']").click();
+  await expect(picker).toHaveCount(0);
+  // a special stitch: the selector two ways — ‹ Other kinds, Special stitches › — and the stitch a card of its own
+  await expect(form.getByTestId("entry-type")).toHaveCount(0);
+  await expect(form.getByTestId("special-nav")).toContainText("Other kinds");
+  await expect(form.getByTestId("special-now")).toContainText("2 × 2 cells");
+  await form.getByTestId("other-kinds").click();
+  await expect(form.getByTestId("special-now")).toHaveCount(0);
+  await expect(form.getByTestId("entry-type").getByRole("radio", { name: "Cross stitch" })).toHaveAttribute("aria-checked", "true");
+  await form.locator("[data-kind='special']").click();
+  await picker.locator("[data-special='smyrna2']").click();
   await page.getByPlaceholder("Search DMC number or name").fill("321");
   await page.locator("[data-id='dmc:321']").click();
-  // the built-in Smyrna crosses are hidden until they're reworked
-  await expect(form.getByTestId("stamp").getByRole("radio")).toHaveCount(1);
-  await expect(form.getByTestId("stamp")).not.toContainText("Smyrna");
-  // one's own: drawn in the form — a 1×1 tick — then placed
-  await form.getByTestId("stamp-draw").click();
-  const drawer = page.getByTestId("stamp-drawer");
-  await drawer.getByTestId("stamp-w").selectOption("1");
-  await drawer.getByTestId("stamp-h").selectOption("1");
-  await drawer.getByTestId("stamp-name").fill("Tick");
-  const area = (await drawer.getByTestId("stamp-area").boundingBox())!;
-  // the block is centred in the area with 14 px around it: corner to corner
-  await page.mouse.move(area.x + 14, area.y + 14);
-  await page.mouse.down();
-  await page.mouse.move(area.x + area.width - 14, area.y + area.height - 14, { steps: 5 });
-  await page.mouse.up();
-  await expect(drawer.getByTestId("stamp-line")).toHaveCount(1);
-  await drawer.getByTestId("stamp-use").click();
-  await expect(form.getByTestId("key-preview")).toContainText("Tick");
+  await expect(form.getByTestId("key-preview")).toContainText("Smyrna cross over 4 cells");
   await form.getByRole("button", { name: "Add to key", exact: true }).click();
   await expect(form).toHaveCount(0);
+  // brush sizes give way to turning
+  await expect(page.getByTestId("special-turn")).toBeVisible();
   const d = await cellPoint(page, 3, 3);
   await page.mouse.click(d.x, d.y);
-  expect(await stamps()).toHaveLength(1);
-  expect((await stamps())[0]).toMatchObject({ x: 3, y: 3, w: 1 });
-  expect((await stamps())[0]!.def).toMatch(/^own:/);
-  await expect(page.getByTestId("totals")).toContainText("Special stitches: 1");
-  // undo takes it away
+  expect(await placed()).toEqual([{ x: 3, y: 3, w: 2, h: 2, def: "smyrna2" }]);
+  await expect(page.getByTestId("totals")).toContainText("1 special stitches");
+  // on the chart: the other kinds greyed; another special stitch only of its size
+  await editorState(page, "(ed) => (ed.openKeyForm(ed.doc.layers.specials[0].k), 0)");
+  await expect(form.getByTestId("other-kinds")).toHaveAttribute("aria-disabled", "true");
+  await form.getByTestId("special-open").click();
+  await expect(picker.getByTestId("special-nav")).toContainText("Special stitches");
+  await expect(picker.locator("[data-special='smyrna1']")).toHaveAttribute("aria-disabled", "true");
+  await expect(picker.locator("[data-special='rhodes']")).not.toHaveAttribute("aria-disabled", "true");
+  await picker.getByTestId("special-back").click();
+  await form.getByRole("button", { name: "Cancel" }).click();
   await page.keyboard.press("ControlOrMeta+z");
-  expect(await stamps()).toHaveLength(0);
+  expect(await placed()).toHaveLength(0);
+
+  // one's own: drawn from the key form's More… — a 1×2 bar — then placed turned a quarter
+  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  await form.locator("[data-kind='special']").click();
+  await picker.getByTestId("special-draw").click();
+  const editor = page.getByTestId("special-editor");
+  await editor.getByTestId("special-w").fill("1");
+  await editor.getByTestId("special-w").press("Tab");
+  await editor.getByTestId("special-h").fill("2");
+  await editor.getByTestId("special-h").press("Tab");
+  await editor.getByTestId("special-name").fill("Bar");
+  const area = (await editor.getByTestId("special-area").boundingBox())!;
+  // the block sits 16 px in from the area's edges: top middle to bottom middle
+  await page.mouse.move(area.x + area.width / 2, area.y + 16);
+  await page.mouse.down();
+  await page.mouse.move(area.x + area.width / 2, area.y + area.height - 16, { steps: 5 });
+  await page.mouse.up();
+  await expect(editor.getByTestId("special-line")).toHaveCount(1);
+  await expect(editor.getByTestId("special-list")).toContainText("up 1 → down 2");
+  await editor.getByTestId("special-save").click();
+  await expect(editor).toHaveCount(0);
+  await expect(picker).toHaveCount(0);
+  await expect(form.getByTestId("special-now")).toContainText("Bar");
+  await expect(form.getByTestId("key-preview")).toContainText("Bar");
+  await form.getByRole("button", { name: "Add to key", exact: true }).click();
+  await page.keyboard.press("r");
+  const e = await cellPoint(page, 5, 5);
+  await page.mouse.click(e.x, e.y);
+  const mine = (await placed())[0]!;
+  expect(mine).toMatchObject({ w: 2, h: 1 });
+  expect(mine.def).toMatch(/^own:/);
+  // kept in this browser for other patterns
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("stitchwork.mySpecials") || "[]").map((d: { name: string }) => d.name))).toEqual(["Bar"]);
 });
 
-// someone else's design: on this computer only (tests/fixtures/private)
+test("drawing a special stitch of one's own: one stitch at a time, as it's sewn; rows dragged to change the order (SPEC §15.58)", async ({ page }) => {
+  await editorState(page, `(ed) => (ed.commands.run("specials.open"), 0)`);
+  const editor = page.getByTestId("special-editor");
+  // the size typed as in the New dialog: nonsense becomes the nearest size
+  await editor.getByTestId("special-h").fill("0");
+  await editor.getByTestId("special-h").press("Tab");
+  await expect(editor.getByTestId("special-h")).toHaveValue("1");
+  await editor.getByTestId("special-w").fill("2");
+  await editor.getByTestId("special-w").press("Tab");
+  await editor.getByTestId("special-h").fill("2");
+  await editor.getByTestId("special-h").press("Tab");
+  const area = (await editor.getByTestId("special-area").boundingBox())!;
+  // the block sits 16 px in, as large as the stage allows
+  const cell = (area.width - 32) / 2;
+  const at = (x: number, y: number) => ({ x: area.x + 16 + x * cell, y: area.y + 16 + y * cell });
+  const click = async (x: number, y: number, o: { button?: "right" } = {}) => page.mouse.click(at(x, y).x, at(x, y).y, o);
+  const lines = editor.getByTestId("special-line");
+  // up, down: one stitch; the next click starts a new one, not from where the last went down
+  await click(0, 2);
+  await click(2, 0);
+  await expect(lines).toHaveCount(1);
+  await click(2, 2);
+  await expect(lines).toHaveCount(1);
+  await click(0, 0);
+  await expect(lines).toHaveCount(2);
+  // a new one may start where an old one went down
+  await click(2, 0);
+  await click(0, 1);
+  await expect(lines).toHaveCount(3);
+  // a drag: one stitch
+  await page.mouse.move(at(1, 0).x, at(1, 0).y);
+  await page.mouse.down();
+  await page.mouse.move(at(1, 2).x, at(1, 2).y, { steps: 5 });
+  await page.mouse.up();
+  await expect(lines).toHaveCount(4);
+  // a stitch begun is let go with Esc or a right-click, the dialog stays
+  await click(0, 0);
+  await page.keyboard.press("Escape");
+  await click(2, 1);
+  await click(2, 1, { button: "right" });
+  await click(1, 1);
+  await click(2, 1);
+  await expect(lines).toHaveCount(5);
+  await expect(editor).toBeVisible();
+  // "12" typed (through "1") keeps every stitch
+  await editor.getByTestId("special-w").fill("12");
+  await editor.getByTestId("special-w").press("Tab");
+  await expect(lines).toHaveCount(5);
+  await editor.getByTestId("special-w").fill("2");
+  await editor.getByTestId("special-w").press("Tab");
+  // the last stitch dragged to the top of the order
+  const rows = editor.getByTestId("special-row");
+  await rows.nth(4).dragTo(rows.nth(0));
+  await editor.getByTestId("special-name").fill("Mine");
+  await editor.getByTestId("special-save").click();
+  await expect(editor).toHaveCount(0);
+  const saved = await editorState<{ x1: number; y1: number; x2: number; y2: number }[]>(page, "(ed) => Object.values(ed.doc.specialDefs).find((d) => d.name === 'Mine').lines");
+  expect(saved).toHaveLength(5);
+  expect(saved[0]).toEqual({ x1: 1, y1: 1, x2: 2, y2: 1 });
+  expect(saved[1]).toEqual({ x1: 0, y1: 2, x2: 2, y2: 0 });
+});
+
+test("the Stitches page (SPEC §15.62), laid out as Floss and Beads: built-in ones to look at; your own made from one, changed, deleted", async ({ page }) => {
+  await page.goto("/en/stitches");
+  const groups = page.getByTestId("stitch-groups"), list = page.getByTestId("stitch-list");
+  await groups.locator("[data-group='builtIn']").click();
+  await expect(list.getByTestId("stitch-card")).toHaveCount(7);
+  await groups.locator("[data-group='mine']").click();
+  await expect(list.getByTestId("stitch-card")).toHaveCount(0);
+  // a built-in one in the panel beside the list: large, numbered, its steps; your own made from it
+  await groups.locator("[data-group='all']").click();
+  await list.locator("[data-special='rhodesHeartSmall']").click();
+  const view = page.getByTestId("stitch-view");
+  await expect(view).toContainText("3 × 3 cells · 8 stitches");
+  await expect(view.getByTestId("special-line")).toHaveCount(8);
+  await expect(view.getByTestId("stitch-steps")).toContainText("up 15 → down 16");
+  await expect(view.getByTestId("stitch-patterns")).toContainText("Not in any of your patterns yet.");
+  await view.getByRole("button", { name: "Make my own from it" }).click();
+  const editor = page.getByTestId("special-editor");
+  await expect(editor.getByTestId("special-name")).toHaveValue("Small Rhodes heart");
+  await editor.getByTestId("special-name").fill("My heart");
+  await editor.getByTestId("special-save").click();
+  await expect(view).toContainText("My heart");
+  await expect(view).toContainText("yours");
+  await groups.locator("[data-group='mine']").click();
+  await expect(list.getByTestId("stitch-card")).toHaveCount(1);
+  // kept for the editor too (signed out: in this browser)
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("stitchwork.mySpecials") || "[]").map((d: { name: string }) => d.name))).toEqual(["My heart"]);
+  await expect(groups).toContainText("Signed out, your own are kept in this browser");
+  // deleted, after asking
+  await view.getByRole("button", { name: "Delete" }).click();
+  await page.getByTestId("confirm-delete").waitFor();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(list.getByTestId("stitch-card")).toHaveCount(0);
+});
+
+test("Stitches page, In my patterns: the list and the groups' counts alike — only what saved patterns use; empty groups go", async ({ page }) => {
+  // a saved pattern with one Smyrna cross over 4 cells; one stitch of your own, used nowhere
+  await page.evaluate(() => localStorage.setItem("stitchwork.mySpecials", JSON.stringify([{ id: "own:a", name: "Mine", w: 1, h: 1, lines: [{ x1: 0, y1: 0, x2: 1, y2: 1 }] }])));
+  await editorState(page, `(ed) => {
+    const k = ed.doc.key.push({ t: "special", src: "dmc:321", n: 2, sym: "line:solid", special: "smyrna2" }) - 1;
+    ed.doc.specialsOn = ["smyrna2"];
+    ed.doc.layers.specials.push({ x: 1, y: 1, w: 2, h: 2, def: "smyrna2", k });
+    ed.changed({ keys: true });
+    return 0;
+  }`);
+  await editorState(page, `(ed) => (ed.commands.run("file.save"), 0)`);
+  await expect.poll(() => editorState<number>(page, "(ed) => ed.state.savedAt ?? 0")).toBeGreaterThan(0);
+  await page.goto("/en/stitches");
+  const groups = page.getByTestId("stitch-groups"), list = page.getByTestId("stitch-list");
+  const count = (g: string) => groups.locator(`[data-group='${g}'] small`);
+  await expect(count("mine")).toHaveText("1");
+  await expect(count("builtIn")).toHaveText("7");
+  await expect(count("all")).toHaveText("8");
+  await expect(list.getByTestId("stitch-card")).toHaveCount(8);
+  await page.getByTestId("only-used").locator("input").check();
+  await expect(page.getByTestId("only-used")).toContainText("1");
+  await expect(list.getByTestId("stitch-card")).toHaveCount(1);
+  await expect(count("builtIn")).toHaveText("1");
+  await expect(count("all")).toHaveText("1");
+  await expect(groups.locator("[data-group='mine']")).toHaveCount(0);
+});
+
+test("an entry on the chart changes kind only within its placing: a cross becomes a bead in place; knot and backstitch are greyed (SPEC §15.61)", async ({ page }) => {
+  await addFloss(page, "321");
+  const k = await count(page, "ed.state.activeEntry");
+  const d = await cellPoint(page, 4, 4);
+  await page.mouse.click(d.x, d.y);
+  expect(await count(page, "ed.doc.layers.stitches[4 * ed.doc.w + 4]")).toBe(k);
+  await editorState(page, `(ed) => (ed.commands.run("key.edit", ${k}), 0)`);
+  const form = page.getByTestId("key-form");
+  await expect(form.locator("[data-kind='knot']")).toHaveAttribute("aria-disabled", "true");
+  await expect(form.locator("[data-kind='back']")).toHaveAttribute("aria-disabled", "true");
+  await expect(form.locator("[data-kind='bead']")).not.toHaveAttribute("aria-disabled", "true");
+  await form.locator("[data-kind='bead']").click();
+  await page.locator("[data-id='bead:00557']").first().click();
+  await form.getByRole("button", { name: "Save changes", exact: true }).click();
+  await expect(form).toHaveCount(0);
+  expect(await count(page, "ed.doc.layers.stitches[4 * ed.doc.w + 4]")).toBe(0);
+  expect(await count(page, "ed.doc.layers.beads[4 * ed.doc.w + 4]")).toBe(k);
+});
+
+test("New pattern: presets set the form, which is always there; a change of one's own saved as a preset — the next New opens on it (SPEC §15.64)", async ({ page }) => {
+  await fileAction(page, "New", "Blank pattern…");
+  const dlg = page.getByTestId("new-pattern"), presets = dlg.getByTestId("presets"), form = dlg.getByTestId("new-uses");
+  await expect(presets.locator("[data-preset='simple']")).toHaveAttribute("aria-checked", "true");
+  await expect(form.getByRole("switch", { name: "Special stitches" })).not.toBeChecked();
+  await presets.locator("[data-preset='everything']").click();
+  await expect(form.getByRole("switch", { name: "Special stitches" })).toBeChecked();
+  // already a preset: nothing to save
+  await expect(dlg.getByTestId("save-preset").getByRole("button")).toBeDisabled();
+  await form.getByRole("switch", { name: "Partial stitches" }).uncheck();
+  await expect(presets.locator("[aria-checked='true']")).toHaveCount(0);
+  // the form never changes the dialog's height
+  const box = await page.getByRole("dialog").boundingBox();
+  await form.getByTestId("uses-beads-mode").locator("[data-mode='organizer']").click();
+  expect((await page.getByRole("dialog").boundingBox())!.height).toBe(box!.height);
+  await form.getByTestId("uses-beads-mode").locator("[data-mode='several']").click();
+  await dlg.getByTestId("save-preset").getByRole("button").click();
+  await dlg.getByPlaceholder("Preset name").fill("No partials");
+  await dlg.getByPlaceholder("Preset name").press("Enter");
+  await expect(presets.getByRole("radio", { name: /No partials/ })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(page.getByTestId("new-pattern")).toHaveCount(0);
+  expect(await editorState<number>(page, "(ed) => ed.doc.specialsOn.length")).toBe(7);
+  expect(await editorState<boolean>(page, "(ed) => !!ed.doc.noPartials")).toBe(true);
+  await expect(page.getByTestId("toolbar").locator("[data-guide='tool-partial']")).toHaveCount(0);
+  // the next New: on it; deleted, it's gone
+  await fileAction(page, "New", "Blank pattern…");
+  const again = page.getByTestId("presets");
+  await expect(again.getByRole("radio", { name: /No partials/ })).toHaveAttribute("aria-checked", "true");
+  await again.getByRole("button", { name: "Delete “No partials”" }).click();
+  await expect(again.getByRole("radio", { name: /No partials/ })).toHaveCount(0);
+});
+
 test("opens a Pattern Maker .xsd from New ▸ From an .oxs or .xsd file: its crosses and backstitch", async ({ page }) => {
   test.skip(!existsSync(fixture("private/pattern-maker-rabbits.xsd")), "no private sample");
   const chooser = page.waitForEvent("filechooser");

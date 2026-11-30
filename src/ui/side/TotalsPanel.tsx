@@ -7,7 +7,7 @@ import s from "./side.module.css";
 import { useUsage } from "./useUsage";
 import { TimeSpent } from "../common/TimeSpent";
 
-const OPTIONAL = ["quarter", "threeQuarter", "petite", "knots", "stamps"] as const;
+const OPTIONAL = ["quarter", "threeQuarter", "petite", "knots", "specials"] as const;
 
 export function TotalsPanel() {
   const t = useTranslations();

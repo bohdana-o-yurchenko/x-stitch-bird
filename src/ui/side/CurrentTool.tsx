@@ -11,7 +11,7 @@ import s from "./side.module.css";
 import { HelpLink } from "../common/HelpLink";
 
 /** Tools that put the active entry on the chart; for the others the entry is shown dimmed. */
-const USES_ENTRY = new Set(["pencil", "line", "rect", "filledRect", "fill", "partial", "backstitch", "knot"]);
+const USES_ENTRY = new Set(["pencil", "line", "rect", "filledRect", "fill", "partial", "backstitch", "knot", "special"]);
 
 /** What the pointer does right now: the effective tool and options, and the active key entry. */
 export function useCurrentTool() {
@@ -36,13 +36,15 @@ export function CurrentTool() {
   const override = useEditorState((st) => st.override);
   const mirror = useEditorState((st) => st.mirror);
   const partialKind = useEditorState((st) => st.partialKind);
+  const turn = useEditorState((st) => st.specialTurn);
   const isMac = useEditor().isMac, keys = useKeyNames();
   const shortcut = shortcutLabel("tool.select", chosen, isMac);
   const hold = momentary && HOLD_BINDINGS.find((h) => h.tool === momentary)?.hold;
 
   const notes: string[] = [];
   if (hold) notes.push(t("held", { key: hold === "Alt" ? keys.alt : t("space") }));
-  if (effective.id !== (momentary ?? chosen)) notes.push(t(effective.id === "knot" ? "placesKnots" : "placesBackstitch", { tool: tn(chosen) }));
+  if (effective.id !== (momentary ?? chosen)) notes.push(t(effective.id === "knot" ? "placesKnots" : effective.id === "special" ? "placesSpecials" : "placesBackstitch", { tool: tn(chosen) }));
+  if (effective.id === "special" && turn) notes.push(t("turned", { deg: turn * 90 }));
   if (effective.usesBrush) notes.push(t("brush", { n: brush }));
   if (effective.id === "partial") notes.push(tt(`partialKind.${partialKind}`));
   if (USES_ENTRY.has(effective.id) && override) notes.push(t("override"));

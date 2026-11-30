@@ -49,7 +49,7 @@ export const classicSkeins: ShoppingCalculator = {
         // beads sewn on grid points: a tacking stitch (half a cross) each
         addThread(c.thread, (u.knot ?? 0) * n * 0.5);
         addBead(c.bead, u.knot ?? 0);
-      } else if (e.t === "back") addColour(c, (u.segmentLength ?? 0) * s.backstitchFactor!, n);
+      } else if (e.t === "back" || e.t === "special") addColour(c, (u.segmentLength ?? 0) * s.backstitchFactor!, n);
       else if (e.t === "knot") addColour(c, (u.knot ?? 0) * s.knotAllowance!, n);
       else addColour(c, cells * stitchType(e.st).threadFactor, n);
       if (e.t === "thread") for (const kind of PARTIALS) addColour(c, (u[kind] ?? 0) * partialKind(kind).threadFactor, n);

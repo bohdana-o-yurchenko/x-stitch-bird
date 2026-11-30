@@ -2,13 +2,13 @@ import type { EntryKindId, KeyEntry, LayerId } from "../pattern/types";
 
 export type Placement = "cell" | "segment" | "point" | "block";
 
-export type EntryField = "colour" | "blend" | "bead" | "stitchType" | "strands" | "wraps" | "stamp";
+export type EntryField = "colour" | "blend" | "bead" | "stitchType" | "strands" | "wraps" | "special";
 
 /** How a key-entry kind is placed and edited (ARCHITECTURE §7.2). */
 export interface EntryKind {
   id: EntryKindId;
   layer: LayerId;
-  /** cell: brush tools · segment: backstitch lines · point: knots on the half grid · block: a stamp of fixed size. */
+  /** cell: brush tools · segment: backstitch lines · point: knots on the half grid · block: a special stitch of fixed size. */
   placement: Placement;
   fields: readonly EntryField[];
   defaultStrands: number | null;
@@ -25,10 +25,11 @@ export interface EntryKind {
   beads: "none" | "only" | "withFloss";
 }
 
-/** In the order the key form offers them: cross, backstitch, knot, floss + bead, bead. */
+/** In the order the key form offers them: cross, backstitch, special stitch, knot, floss + bead, bead. */
 export const ENTRY_KINDS: readonly EntryKind[] = [
   { id: "thread", layer: "stitches", placement: "cell", fields: ["colour", "blend", "stitchType", "strands"], defaultStrands: 2, group: "stitches", marks: "symbol", leans: true, beads: "none" },
-  { id: "back", layer: "segments", placement: "segment", fields: ["colour", "blend", "strands", "stamp"], defaultStrands: 1, group: "segments", marks: "lineStyle", leans: false, beads: "none" },
+  { id: "back", layer: "segments", placement: "segment", fields: ["colour", "blend", "strands"], defaultStrands: 1, group: "segments", marks: "lineStyle", leans: false, beads: "none" },
+  { id: "special", layer: "specials", placement: "block", fields: ["colour", "blend", "strands", "special"], defaultStrands: 2, group: "specials", marks: "lineStyle", leans: false, beads: "none" },
   { id: "knot", layer: "knots", placement: "point", fields: ["colour", "blend", "strands", "wraps"], defaultStrands: 2, group: "knots", marks: "symbol", leans: false, beads: "none" },
   { id: "combo", layer: "stitches", placement: "cell", fields: ["colour", "bead", "stitchType", "strands"], defaultStrands: 2, group: "stitches", marks: "symbol", leans: true, beads: "withFloss" },
   { id: "bead", layer: "beads", placement: "cell", fields: ["bead"], defaultStrands: null, group: "beads", marks: "symbol", leans: false, beads: "only" },
@@ -46,10 +47,7 @@ export const hasBeads = (t: EntryKindId): boolean => entryKind(t).beads !== "non
 /** A bead (or floss + bead) sewn on a grid point, between cells, placed like a French knot. */
 export const isPointBead = (e: Pick<KeyEntry, "t" | "st">): boolean => hasBeads(e.t) && e.st === "point";
 
-/** Backstitch placed as a stamp: a fixed block of lines (Smyrna cross, one's own; core/stamps). */
-export const isStampEntry = (e: Pick<KeyEntry, "t" | "stamp">): boolean => e.t === "back" && !!e.stamp;
-
-type EntryLike = Pick<KeyEntry, "t" | "st" | "stamp">;
+type EntryLike = Pick<KeyEntry, "t" | "st">;
 
 /**
  * Entries placed unlike the rest of their kind, first match wins (ARCHITECTURE-REVIEW §2). A new way of placing an
@@ -57,7 +55,6 @@ type EntryLike = Pick<KeyEntry, "t" | "st" | "stamp">;
  */
 export const PLACEMENT_RULES: readonly { when: (e: EntryLike) => boolean; placement: Placement; layer: LayerId }[] = [
   { when: isPointBead, placement: "point", layer: "knots" },
-  { when: isStampEntry, placement: "block", layer: "stamps" },
 ];
 
 const ruleFor = (e: EntryLike) => PLACEMENT_RULES.find((r) => r.when(e));

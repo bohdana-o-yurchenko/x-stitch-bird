@@ -1,40 +1,40 @@
-import type { Layers, Stamp } from "../pattern/types";
-import { composeTurn, isIdentityTurn, stampDef, stampLines } from "../stamps/stamps";
+import type { Layers, SpecialStitch } from "../pattern/types";
+import { composeTurn, isIdentityTurn, specialDef, specialLines } from "../specials/specials";
 import { boundsOfPoints } from "./maskGeometry";
 import type { LayerHandler } from "./types";
 
 const valid = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
 const turnValid = (m: unknown): m is [number, number, number, number] => Array.isArray(m) && m.length === 4 && m.every((n) => n === 0 || n === 1 || n === -1);
 
-/** Every cell of the stamp's block, as indices into a w-wide chart; null when part of it is off the chart. */
-function blockCells(s: Stamp, size: { w: number; h: number }): number[] | null {
+/** Every cell of the special stitch's block, as indices into a w-wide chart; null when part of it is off the chart. */
+function blockCells(s: SpecialStitch, size: { w: number; h: number }): number[] | null {
   if (s.x < 0 || s.y < 0 || s.x + s.w > size.w || s.y + s.h > size.h) return null;
   const out: number[] = [];
   for (let y = s.y; y < s.y + s.h; y++) for (let x = s.x; x < s.x + s.w; x++) out.push(y * size.w + x);
   return out;
 }
 
-const fits = (s: Stamp, size: { w: number; h: number }) => s.x >= 0 && s.y >= 0 && s.x + s.w <= size.w && s.y + s.h <= size.h;
-const inBlock = (s: Stamp, x: number, y: number, slack = 0) => x >= s.x - slack && y >= s.y - slack && x <= s.x + s.w + slack && y <= s.y + s.h + slack;
-const same = (a: Stamp, b: Stamp) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h && a.def === b.def && a.k === b.k && (a.m ?? []).join() === (b.m ?? []).join();
-const copy = (s: Stamp): Stamp => ({ ...s, ...(s.m ? { m: [...s.m] as Stamp["m"] } : {}) });
+const fits = (s: SpecialStitch, size: { w: number; h: number }) => s.x >= 0 && s.y >= 0 && s.x + s.w <= size.w && s.y + s.h <= size.h;
+const inBlock = (s: SpecialStitch, x: number, y: number, slack = 0) => x >= s.x - slack && y >= s.y - slack && x <= s.x + s.w + slack && y <= s.y + s.h + slack;
+const same = (a: SpecialStitch, b: SpecialStitch) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h && a.def === b.def && a.k === b.k && (a.m ?? []).join() === (b.m ?? []).join();
+const copy = (s: SpecialStitch): SpecialStitch => ({ ...s, ...(s.m ? { m: [...s.m] as SpecialStitch["m"] } : {}) });
 
-/** Stamps (ARCHITECTURE-REVIEW §3): blocks of straight stitches placed as one; drawn and exported as their lines. */
-export const stampsLayer: LayerHandler<Stamp[]> = {
-  id: "stamps",
-  fileField: "stamps",
-  group: "backstitch",
+/** Special stitches (SPEC §15.58): blocks of straight stitches placed as one; drawn and exported as their lines. */
+export const specialsLayer: LayerHandler<SpecialStitch[]> = {
+  id: "specials",
+  fileField: "specialStitches",
+  group: "specials",
   exported: true,
   pickPriority: 12,
-  get: (l: Layers) => l.stamps,
-  set: (l: Layers, v: Stamp[]) => void (l.stamps = v),
+  get: (l: Layers) => l.specials,
+  set: (l: Layers, v: SpecialStitch[]) => void (l.specials = v),
   create: () => [],
   clone: (v) => v.map(copy),
   equals: (a, b) => a.length === b.length && a.every((s, i) => same(s, b[i]!)),
   isEmpty: (v) => v.length === 0,
   lines: (v, p) => v.flatMap((s) => {
-    const def = stampDef(p, s.def);
-    return def ? stampLines(s, def) : [];
+    const def = specialDef(p, s.def);
+    return def ? specialLines(s, def) : [];
   }),
   resize: (v, _from, to, off) => v.map((s) => ({ ...copy(s), x: s.x + off.x, y: s.y + off.y })).filter((s) => fits(s, to)),
   transform(v, t, size) {
@@ -53,7 +53,7 @@ export const stampsLayer: LayerHandler<Stamp[]> = {
     for (const s of piece) {
       const n = { ...copy(s), x: s.x + at.x, y: s.y + at.y };
       if (!fits(n, size) || v.some((o) => same(o, n))) continue;
-      // the same place taken by another stamp: kept unless overriding
+      // the same place taken by another special stitch: kept unless overriding
       const there = v.findIndex((o) => o.x === n.x && o.y === n.y && o.w === n.w && o.h === n.h);
       if (there >= 0 && !override) continue;
       if (there >= 0) v.splice(there, 1);
@@ -66,8 +66,8 @@ export const stampsLayer: LayerHandler<Stamp[]> = {
   },
   erase(v, target, size) {
     const cells = new Set(target.cells);
-    // a stamp goes when the pointer is on its block, or the brush covers one of its cells
-    const hit = (s: Stamp) => inBlock(s, target.point.x, target.point.y) || !!blockCells(s, size)?.some((i) => cells.has(i));
+    // a special stitch goes when the pointer is on its block, or the brush covers one of its cells
+    const hit = (s: SpecialStitch) => inBlock(s, target.point.x, target.point.y) || !!blockCells(s, size)?.some((i) => cells.has(i));
     const keep = v.filter((s) => !hit(s));
     if (keep.length === v.length) return false;
     v.splice(0, v.length, ...keep);
@@ -80,9 +80,9 @@ export const stampsLayer: LayerHandler<Stamp[]> = {
   },
   usage(v, sink, p) {
     for (const s of v) {
-      sink(s.k, "stamp", 1);
-      const def = stampDef(p, s.def);
-      if (def) for (const l of stampLines(s, def)) sink(s.k, "segmentLength", Math.hypot(l.x2 - l.x1, l.y2 - l.y1));
+      sink(s.k, "special", 1);
+      const def = specialDef(p, s.def);
+      if (def) for (const l of specialLines(s, def)) sink(s.k, "segmentLength", Math.hypot(l.x2 - l.x1, l.y2 - l.y1));
     }
   },
   bounds: (v) => boundsOfPoints(v.flatMap((s) => [[s.x, s.y], [s.x + s.w, s.y + s.h]] as [number, number][])),

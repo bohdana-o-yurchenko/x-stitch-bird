@@ -2,21 +2,21 @@ import type { Editor } from "@/editor/createEditor";
 
 /*
  * ☰ ▸ Toolbar (SPEC §15.25): groups of the toolbar each person can hide, remembered in this browser. Only the
- * buttons go; the tools and their shortcuts still work.
+ * buttons go; the tools and their shortcuts still work. Partial stitches aren't one: whether a pattern has them is
+ * the pattern's own (This pattern uses, SPEC §15.63) — an older stored "partials" is ignored.
  */
 export interface ToolbarHide {
   /** Line, rectangle outline, filled rectangle, fill area. */
   shapes: boolean;
-  /** Partial stitches and their kinds. */
-  partials: boolean;
 }
 
-export const SHOW_ALL: ToolbarHide = { shapes: false, partials: false };
+export const SHOW_ALL: ToolbarHide = { shapes: false };
 const KEY = "stitchwork.toolbar";
 
 export function savedToolbarHide(): ToolbarHide {
   try {
-    return { ...SHOW_ALL, ...(JSON.parse(localStorage.getItem(KEY) || "{}") as Partial<ToolbarHide>) };
+    const v = JSON.parse(localStorage.getItem(KEY) || "{}") as Partial<ToolbarHide>;
+    return { shapes: v.shapes === true };
   } catch {
     return SHOW_ALL;
   }

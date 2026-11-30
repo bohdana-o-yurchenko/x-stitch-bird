@@ -8,6 +8,7 @@ import { stitchType } from "../../stitches/registry";
 import { cornerOffset } from "./partials";
 import { isPointBead } from "../../entryKinds/registry";
 import { chartLines } from "../../layers/registry";
+import { specialName } from "../../specials/specials";
 
 /*
  * Open Cross Stitch export (SPEC §10.3, §15.42). Each used key entry becomes its own palette item; beads are
@@ -125,7 +126,7 @@ export function exportOxs(p: Pattern): string {
       keyItem.set(i, items.length);
       return;
     }
-    const suffix = entry.t === "back" ? " (backstitch)" : entry.t === "knot" ? " (French knot)" : stitchType(entry.st).id === "full" ? "" : " (half cross)";
+    const suffix = entry.t === "back" ? " (backstitch)" : entry.t === "special" ? ` (${specialName(p, entry.special)})` : entry.t === "knot" ? " (French knot)" : stitchType(entry.st).id === "full" ? "" : " (half cross)";
     if (entry.t === "combo" && e.thread && e.bead) {
       items.push({
         // a numbered organizer's floss is a bare number, its bead "Bead N"
@@ -164,7 +165,7 @@ export function exportOxs(p: Pattern): string {
 
   const objects: string[] = [];
   const { stitches, beads, partials, knots } = p.layers;
-  // backstitch and stamps alike: OXS has straight stitches only
+  // backstitch and special stitches alike: OXS has straight stitches only
   const segments = chartLines(p);
   for (let y = 0; y < p.h; y++)
     for (let x = 0; x < p.w; x++) {

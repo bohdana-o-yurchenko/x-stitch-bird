@@ -4,15 +4,19 @@ import { keyFor } from "../../pattern/keyEntries";
 import { canPlacePartial } from "../../pattern/occupancy";
 import type { Corner, KeyEntry, KeyIndex, Pattern, StitchTypeId } from "../../pattern/types";
 import { resolveCode, type OxsImportOptions, type OxsImportReport } from "../oxs/importOxs";
-import { readXsd, XsdFormatError, type XsdCell, type XsdCorner, type XsdPaletteItem, type XsdStrands } from "./readXsd";
+import { readXsd, XsdFormatError, type XsdCell, type XsdCorner, type XsdPaletteItem, type XsdSpecialModel, type XsdStrands } from "./readXsd";
+import { BUILT_IN_SPECIALS, cleanSpecialDef, MAX_SPECIAL, OWN_SPECIAL, placeSpecialAt, sameShape } from "../../specials/specials";
+import type { SpecialDef } from "../../pattern/types";
 import { XSD_ANCHOR, XSD_BLEND, XSD_BRANDS, XSD_DIMENSIONS, XSD_DMC, XSD_MADEIRA, XSD_MILL_HILL, XSD_PRECIOSA } from "./threadBrands";
 
 export { XsdFormatError };
 
 /*
  * A Pattern Maker chart (`.xsd`, readXsd.ts) as a pattern here: its colours matched to the brands here like an .oxs's
- * (importOxs.ts), each stitch kind with its own strands. Straight and special stitches (Smyrna crosses) become
- * backstitch lines; a half and a quarter of one colour that make a three-quarter become one.
+ * (importOxs.ts), each stitch kind with its own strands. Straight stitches become backstitch lines; special stitches
+ * (Smyrna crosses and the like) become special stitches — a built-in one when the drawing is the same, else one of the
+ * pattern's own, named as in the file (SPEC §15.58); one that doesn't sit on whole cells, as its lines. A half and a
+ * quarter of one colour that make a three-quarter become one.
  */
 
 const CORNER: Record<XsdCorner, Corner> = { tl: 0, tr: 1, br: 2, bl: 3 };
@@ -150,6 +154,45 @@ export function importXsd(data: Uint8Array, symbols: readonly string[], opts: Ox
     const k = line(j.pal, j.kind);
     if (k) segments.push({ x1: j.x1, y1: j.y1, x2: j.x2, y2: j.y2, k });
   }
+
+  // special stitches: each drawing once, as a built-in stitch or one of the pattern's own
+  const defs = new Map<XsdSpecialModel, SpecialDef | null>();
+  const defOf = (m: XsdSpecialModel): SpecialDef | null => {
+    if (defs.has(m)) return defs.get(m)!;
+    const xs = m.lines.flatMap((l) => [l.x1, l.x2]), ys = m.lines.flatMap((l) => [l.y1, l.y2]);
+    const dw = Math.max(1, Math.ceil(Math.max(...xs))), dh = Math.max(1, Math.ceil(Math.max(...ys)));
+    let def: SpecialDef | null = null;
+    if (Math.min(...xs, ...ys) >= 0 && dw <= MAX_SPECIAL && dh <= MAX_SPECIAL) {
+      const drawn = { w: dw, h: dh, lines: m.lines };
+      def = BUILT_IN_SPECIALS.find((b) => sameShape(b, drawn)) ?? null;
+      if (!def) {
+        def = cleanSpecialDef({ id: `${OWN_SPECIAL}${shortId("s").slice(2)}`, name: m.name || "Special stitch", ...drawn });
+        if (def) (p.specialDefs ??= {})[def.id] = def;
+      }
+    }
+    defs.set(m, def);
+    return def;
+  };
+  const on = new Set<string>();
+  for (const sp of x.specials) {
+    const def = defOf(sp.model), it = items[sp.pal], src = it?.thread ?? it?.bead;
+    if (!src) continue;
+    if (def && Number.isInteger(sp.x) && Number.isInteger(sp.y) && sp.x >= 0 && sp.y >= 0 && sp.x + def.w <= w && sp.y + def.h <= h) {
+      const k = entry({ t: "special", src, n: it?.blend ? null : strands(sp.pal, "special"), special: def.id });
+      if (!k) continue;
+      p.layers.specials.push(placeSpecialAt(def, sp.x, sp.y, k));
+      on.add(def.id);
+      continue;
+    }
+    // not on whole cells (or a drawing too big): its lines, as backstitch
+    const k = line(sp.pal, "special");
+    for (const l of sp.model.lines) {
+      const s = { x1: sp.x + l.x1, y1: sp.y + l.y1, x2: sp.x + l.x2, y2: sp.y + l.y2 };
+      if (k && [s.x1, s.x2].every((v) => inside(v, w)) && [s.y1, s.y2].every((v) => inside(v, h))) segments.push({ ...s, k });
+    }
+    simplified++;
+  }
+  if (on.size) p.specialsOn = [...on];
 
   return { pattern: p, report: { simplified, unmatched: Object.keys(p.customs).length } };
 }

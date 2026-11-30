@@ -5,7 +5,7 @@ import { boundsOfCells } from "../layers/maskGeometry";
 import type { CellTransform } from "../transform/cellTransform";
 import { mirroredStitchType } from "../stitches/registry";
 import { keyFor, sameKey, sameSymbol } from "./keyEntries";
-import type { Blend, Combo, CustomColor, KeyEntry, KeyIndex, LayerId, Pattern, Point, Size, StampDef } from "./types";
+import type { Blend, Combo, CustomColor, KeyEntry, KeyIndex, LayerId, Pattern, Point, Size, SpecialDef } from "./types";
 
 /** A cut-out piece of a chart that can travel between patterns (SPEC §15.6). */
 export interface Fragment {
@@ -18,21 +18,21 @@ export interface Fragment {
   blends: Record<string, Blend>;
   combos: Record<string, Combo>;
   customs: Record<string, CustomColor>;
-  /** The pattern's own stamps the piece's entries place (core/stamps): they go along to another pattern. */
-  stamps?: Record<string, StampDef>;
+  /** The pattern's own special stitches the piece's entries place (core/specials): they go along to another pattern. */
+  specialDefs?: Record<string, SpecialDef>;
 }
 
 function collectColours(p: Pattern, keys: Iterable<KeyEntry>) {
-  const blends: Record<string, Blend> = {}, combos: Record<string, Combo> = {}, customs: Record<string, CustomColor> = {}, stamps: Record<string, StampDef> = {};
+  const blends: Record<string, Blend> = {}, combos: Record<string, Combo> = {}, customs: Record<string, CustomColor> = {}, specialDefs: Record<string, SpecialDef> = {};
   const addCustom = (id: string) => { if (p.customs[id]) customs[id] = p.customs[id]; };
   for (const e of keys) {
     const b = p.blends[e.src], c = p.combos[e.src];
     if (b) { blends[e.src] = b; b.parts.forEach((q) => addCustom(q.id)); }
     if (c) { combos[e.src] = c; addCustom(c.thread); addCustom(c.bead); }
     addCustom(e.src);
-    if (e.stamp && p.stamps?.[e.stamp]) stamps[e.stamp] = p.stamps[e.stamp]!;
+    if (e.special && p.specialDefs?.[e.special]) specialDefs[e.special] = p.specialDefs[e.special]!;
   }
-  return { blends, combos, customs, ...(Object.keys(stamps).length ? { stamps } : {}) };
+  return { blends, combos, customs, ...(Object.keys(specialDefs).length ? { specialDefs } : {}) };
 }
 
 export function extractFragment(p: Pattern, mask: Uint8Array): Fragment | null {
@@ -86,7 +86,7 @@ export function insertFragment(p: Pattern, f: Fragment, at: Point, override: boo
   for (const [id, b] of Object.entries(f.blends)) p.blends[id] ??= b;
   for (const [id, c] of Object.entries(f.combos)) p.combos[id] ??= c;
   for (const [id, c] of Object.entries(f.customs)) p.customs[id] ??= c;
-  for (const [id, d] of Object.entries(f.stamps ?? {})) (p.stamps ??= {})[id] ??= d;
+  for (const [id, d] of Object.entries(f.specialDefs ?? {})) (p.specialDefs ??= {})[id] ??= d;
   const map = new Map<KeyIndex, KeyIndex>();
   for (const [k, e] of f.keys) {
     const same = f.sourceId === p.id && sameKey(p.key[k], e);

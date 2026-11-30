@@ -3,7 +3,8 @@ export type KeyIndex = number;
 
 /** `point`: beads only (plain or with floss) — sewn on a grid point, like a French knot, not in a cell. */
 export type StitchTypeId = "full" | "half" | "halfb" | "point";
-export type EntryKindId = "thread" | "combo" | "bead" | "back" | "knot";
+/** `special`: a special stitch (Smyrna cross, Rhodes…) — a fixed block of straight stitches placed as one (core/specials). */
+export type EntryKindId = "thread" | "combo" | "bead" | "back" | "knot" | "special";
 export type PartialKindId = "quarter" | "threeQuarter" | "petite";
 /** Cell corner: 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left. */
 export type Corner = 0 | 1 | 2 | 3;
@@ -17,13 +18,10 @@ export interface KeyEntry {
   st?: StitchTypeId;
   sym: string;
   wraps?: number;
-  /** Backstitch only: the line's colour on the Symbols view and the PDF chart to print; absent = black. */
+  /** Backstitch and special stitches: the line's colour on the Symbols view and the PDF chart to print; absent = black. */
   ink?: string;
-  /**
-   * Backstitch only: placed as this stamp — a fixed block of straight stitches (Smyrna cross, one's own; core/stamps) —
-   * instead of one line at a time. Absent: plain backstitch lines.
-   */
-  stamp?: string;
+  /** Special stitches only: which one (a built-in id like `smyrna2`, or the pattern's own `own:…`; core/specials). */
+  special?: string;
 }
 
 export interface BlendPart {
@@ -66,28 +64,31 @@ export interface PartialStitch {
   k: KeyIndex;
 }
 
-/** A line inside a stamp, in half-grid units from the stamp's top-left corner (0..w, 0..h). */
-export interface StampLine {
+/**
+ * One stitch of a special stitch, in half-grid units from its block's top-left corner (0..w, 0..h): the needle comes
+ * up at (x1, y1) and goes down at (x2, y2). The stitches are sewn in the order of the list.
+ */
+export interface SpecialLine {
   x1: number;
   y1: number;
   x2: number;
   y2: number;
 }
 
-/** A stamp: a fixed block of `w`×`h` cells and the straight stitches in it, placed as one (ARCHITECTURE-REVIEW §3). */
-export interface StampDef {
+/** A special stitch: a fixed block of `w`×`h` cells and the straight stitches in it, in sewing order, placed as one. */
+export interface SpecialDef {
   id: string;
   name: string;
   w: number;
   h: number;
-  lines: StampLine[];
+  lines: SpecialLine[];
 }
 
 /**
- * A stamp on the chart: its block (top-left cell, size as placed) and how it's turned — `m` maps the stamp's own
+ * A special stitch on the chart: its block (top-left cell, size as placed) and how it's turned — `m` maps the stitch's own
  * directions onto the chart's ([a, b, c, d]: x' = a·x + b·y, y' = c·x + d·y around the block's middle); absent: as drawn.
  */
-export interface Stamp {
+export interface SpecialStitch {
   x: number;
   y: number;
   w: number;
@@ -104,7 +105,7 @@ export interface Layers {
   segments: Segment[];
   knots: Knot[];
   ambiguous: Set<number>;
-  stamps: Stamp[];
+  specials: SpecialStitch[];
 }
 export type LayerId = keyof Layers;
 
@@ -153,8 +154,19 @@ export interface Pattern {
   onlyBeadBrand?: boolean;
   /** No beads in this pattern: the key form offers no bead or floss + bead. */
   noBeads?: boolean;
-  /** The pattern's own stamps, by id (`own:…`); the built-in ones (Smyrna crosses) aren't stored. */
-  stamps?: Record<string, StampDef>;
+  /**
+   * Special stitches offered in this pattern's key form, by id, in order (built-in and own). Absent: none — the key
+   * form has no Special stitch (SPEC §15.58). Ones the key uses count as on whether listed or not.
+   */
+  specialsOn?: string[];
+  /** The pattern's own special stitches, by id (`own:…`): copies travel with the pattern; the built-in ones aren't stored. */
+  specialDefs?: Record<string, SpecialDef>;
+  /** No partial stitches in this pattern: the toolbar hides them (SPEC §15.63). */
+  noPartials?: boolean;
+  /** No French knots in this pattern: the key form offers none (SPEC §15.63). */
+  noKnots?: boolean;
+  /** No backstitch in this pattern: the key form offers none (SPEC §15.63). */
+  noBack?: boolean;
   layers: Layers;
   /** Active work time in ms (SPEC §15.17). Counted by the editor, never edited by hand, not part of undo. */
   spent: number;

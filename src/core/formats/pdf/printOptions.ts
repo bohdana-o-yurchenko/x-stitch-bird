@@ -5,7 +5,7 @@ export type { PageBox };
 /*
  * What goes into the PDF chart to print and how it's laid out (SPEC §15.10c): a list of charts, each with its own
  * colouring, cell size, key under every page, shared rows and key after it; then the pages around them (cover,
- * instructions, materials) and the paper. Presets fill the list.
+ * instructions, how to stitch, materials) and the paper. Presets fill the list.
  */
 
 /** Cell size in mm; "auto" is about 40 stitches across, bigger for small charts. */
@@ -43,6 +43,8 @@ export interface PrintOptions {
   /** What is on which page, and how the chart pages fit together. */
   contents: boolean;
   instructions: boolean;
+  /** How to sew each kind of stitch the pattern has, numbered (SPEC §15.58). Absent in older settings: yes. */
+  howTo: boolean;
   /** What to buy: threads, beads, fabric (the shopping list). */
   materials: boolean;
   paper: Paper;
@@ -54,12 +56,13 @@ export const MAX_CHARTS = 8;
 
 export const chart = (crosses: Crosses, lines: Lines, more: Partial<ChartSpec> = {}): ChartSpec => ({ crosses, lines, cell: "auto", pageKey: true, overlap: 2, key: true, ...more });
 
-const around = { cover: true, contents: true, instructions: true, materials: true, paper: "a4", landscape: false } as const;
+const around = { cover: true, contents: true, instructions: true, howTo: true, materials: true, paper: "a4", landscape: false } as const;
 
 /** The PDF as it was before the settings: symbol chart and its key, symbols on colour, colour with backstitch and the key. */
 export const PLAIN_PRINT: PrintOptions = {
   ...around,
   cover: false,
+  howTo: false,
   materials: false,
   charts: [chart("contrast", "hidden", { pageKey: false }), chart("real", "hidden", { pageKey: false, key: false }), chart("muted", "contrast", { pageKey: false })],
 };
@@ -79,7 +82,7 @@ const sameChart = (a: ChartSpec, b: ChartSpec) => (Object.keys(a) as (keyof Char
 /** The preset these settings are, or "custom". Paper and orientation don't count: they're the printer's. */
 export function presetOf(o: PrintOptions): PresetId | "custom" {
   const same = (a: PrintOptions) =>
-    a.cover === o.cover && a.contents === o.contents && a.instructions === o.instructions && a.materials === o.materials && a.charts.length === o.charts.length && a.charts.every((c, i) => sameChart(c, o.charts[i]!));
+    a.cover === o.cover && a.contents === o.contents && a.instructions === o.instructions && a.howTo === o.howTo && a.materials === o.materials && a.charts.length === o.charts.length && a.charts.every((c, i) => sameChart(c, o.charts[i]!));
   return PRESET_IDS.find((id) => same(PRESETS[id])) ?? "custom";
 }
 
@@ -101,11 +104,11 @@ export function normalizePrint(raw: unknown): PrintOptions {
       pageKey: bool(x.pageKey, d.pageKey), overlap: oneOf(OVERLAPS, x.overlap, d.overlap), key: bool(x.key, d.key),
     };
   });
-  return { charts, cover: bool(r.cover, true), contents: bool(r.contents, true), instructions: bool(r.instructions, true), materials: bool(r.materials, true), ...paper };
+  return { charts, cover: bool(r.cover, true), contents: bool(r.contents, true), instructions: bool(r.instructions, true), howTo: bool(r.howTo, true), materials: bool(r.materials, true), ...paper };
 }
 
 /** Something to print besides the cover: a chart, the materials, or instructions there are. */
-export const hasContent = (o: PrintOptions, instructions = false) => o.charts.length > 0 || o.materials || (o.instructions && instructions);
+export const hasContent = (o: PrintOptions, instructions = false) => o.charts.length > 0 || o.materials || o.howTo || (o.instructions && instructions);
 
 const PAPER = { a4: { w: PAGE.w, h: PAGE.h }, letter: { w: 612, h: 792 } };
 

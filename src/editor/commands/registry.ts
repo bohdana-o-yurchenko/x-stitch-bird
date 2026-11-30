@@ -15,7 +15,8 @@ import { clearAmbiguous, nextAmbiguous, toggleAmbiguous } from "../actions/ambig
 import type { PrintOptions } from "@/core/formats/pdf/printOptions";
 import { exportAs, exportChartPdf, exportPatternKeeper, handleDrop, loadFile, loadPdfPattern, openFromLibrary, openImageDialog, saveToLibrary, type ExportFormat } from "../actions/importExport";
 import { deleteEntry, usageCount } from "../actions/keyEntries";
-import { newPattern, resize, setPatternSettings } from "../actions/pattern";
+import { setSpecialOn, setSpecialsEnabled, turnSpecial } from "../actions/specials";
+import { newPattern, resize, setBack, setKnots, setPartials, setPatternSettings } from "../actions/pattern";
 import { cropChart, extendChart, mirrorChart, transformChart } from "../actions/transforms";
 import type { Editor } from "../createEditor";
 import type { ToolId } from "../store/editorStore";
@@ -49,6 +50,13 @@ export const COMMANDS: readonly Command[] = [
   { id: "draw.setBrush", run: (ed, n) => ed.store.setState({ brush: Number(n) }) },
   // the size buttons and Shift+1…5: a tool without a brush gives way to Draw
   { id: "draw.pickBrush", run: (ed, n) => { ed.store.setState({ brush: Number(n) }); if (!toolById(ed.state.tool).usesBrush) ed.setTool("pencil"); } },
+  { id: "draw.turnSpecial", run: (ed, by) => turnSpecial(ed, Number(by) || 1) },
+  { id: "specials.open", run: (ed) => ed.openDialog({ type: "specials" }) },
+  { id: "specials.setOn", run: (ed, a) => { const { id, on } = a as { id: string; on: boolean }; setSpecialOn(ed, id, on); } },
+  { id: "specials.setEnabled", run: (ed, on) => setSpecialsEnabled(ed, !!on) },
+  { id: "pattern.setPartials", run: (ed, on) => setPartials(ed, !!on) },
+  { id: "pattern.setKnots", run: (ed, on) => setKnots(ed, !!on) },
+  { id: "pattern.setBack", run: (ed, on) => setBack(ed, !!on) },
   { id: "draw.setPartialKind", run: (ed, k) => ed.store.setState({ partialKind: k as never }) },
   // history
   { id: "history.undo", run: (ed) => { ed.cancelInteractions(); ed.history.undo(); }, enabled: (ed) => ed.state.canUndo || !!ed.state.floating },
@@ -180,7 +188,7 @@ const PICTURES = "image/*,application/pdf,.pdf";
 
 const EDITS = new Set([
   "history.undo", "history.redo", "key.add", "key.edit", "key.duplicate", "key.requestDelete", "key.delete",
-  "pattern.setInfo", "pattern.setGrid", "pattern.rename", "pattern.setBrands", "pattern.setMaterials", "pattern.setFabric", "pattern.requestResize", "pattern.resize",
+  "pattern.setInfo", "pattern.setGrid", "pattern.rename", "pattern.setBrands", "pattern.setMaterials", "pattern.setFabric", "pattern.setPartials", "pattern.setKnots", "pattern.setBack", "specials.setOn", "specials.setEnabled", "pattern.requestResize", "pattern.resize",
   "transform.apply", "transform.requestMirror", "transform.mirror", "transform.crop", "transform.requestExtend", "transform.extend",
   "ambiguous.toggleAtHover", "ambiguous.clearAll",
   "selection.clear", "selection.nudge", "selection.flipH", "selection.flipV", "selection.rotate", "selection.requestReplaceKey", "selection.replaceKey", "selection.crop",

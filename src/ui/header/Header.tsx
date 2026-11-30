@@ -48,7 +48,6 @@ function ToolbarOptions() {
     <div className={s.options} data-testid="toolbar-options">
       <span>{t("toolbar")}</span>
       {row("shapes", t("hideShapes"))}
-      {row("partials", t("hidePartials"))}
     </div>
   );
 }
@@ -59,8 +58,8 @@ function useReveal(menu: HeaderMenu) {
 }
 
 /**
- * Pattern ▾ — the pattern as a file: new, open, the work file, and Export ▸ — the finished chart, to stitch from or for
- * other apps. Its state lives in the side panel.
+ * Pattern ▾ — the pattern as a file: new, open, the work file, and — set apart under its heading — Export: the
+ * finished chart, to stitch from or for other apps. Its state lives in the side panel.
  */
 function PatternMenu() {
   const t = useTranslations("fileMenu");
@@ -89,24 +88,22 @@ function PatternMenu() {
     // the work file and the .oxs are easy to mix up: either asks first, saying which is which (SPEC §15.45)
     { id: "download", label: t("download"), hint: t("downloadHint"), onClick: go("file.chooseFile") },
     { id: "loadFile", label: t("loadFile"), hint: t("loadFileHint"), onClick: go("file.pickToLoad") },
+    // Export: in the list itself, under a heading of its own
     "-",
-    { id: "export", label: t("export"), items: [
-      { id: "pdfChart", label: t("pdfChart"), hint: t("pdfChartHint"), onClick: go("file.exportChartPdf") },
-      { id: "pdfPk", label: t("pdfPk"), hint: t("pdfPkHint"), onClick: go("file.exportPatternKeeper") },
-      "-",
-      { id: "pngCharts", label: t("pngCharts"), items: [
-        { label: t("pngBoth"), onClick: go("file.export", "png-both") },
-        { label: t("pngSymbols"), onClick: go("file.export", "png-symbols") },
-        { label: t("pngSymbolsInk"), hint: t("pngSymbolsInkHint"), onClick: go("file.export", "png-symbols-ink") },
-      ] },
-      { id: "pngPreviews", label: t("pngPreviews"), items: [
-        { label: t("pngColor"), onClick: go("file.export", "png-color") },
-        { label: t("pngStitched"), onClick: go("file.export", "png-stitched") },
-      ] },
-      "-",
-      { id: "csv", label: t("csv"), onClick: go("file.export", "csv") },
-      { id: "oxs", label: t("oxs"), hint: t("oxsHint"), onClick: go("file.export", "oxs") },
+    { id: "export", node: <div className={ui.menuHead} data-guide="menu:export">{t("export")}</div> },
+    { id: "pdfChart", label: t("pdfChart"), hint: t("pdfChartHint"), onClick: go("file.exportChartPdf") },
+    { id: "pdfPk", label: t("pdfPk"), hint: t("pdfPkHint"), onClick: go("file.exportPatternKeeper") },
+    { id: "pngCharts", label: t("pngCharts"), items: [
+      { label: t("pngBoth"), onClick: go("file.export", "png-both") },
+      { label: t("pngSymbols"), onClick: go("file.export", "png-symbols") },
+      { label: t("pngSymbolsInk"), hint: t("pngSymbolsInkHint"), onClick: go("file.export", "png-symbols-ink") },
     ] },
+    { id: "pngPreviews", label: t("pngPreviews"), items: [
+      { label: t("pngColor"), onClick: go("file.export", "png-color") },
+      { label: t("pngStitched"), onClick: go("file.export", "png-stitched") },
+    ] },
+    { id: "csv", label: t("csv"), onClick: go("file.export", "csv") },
+    { id: "oxs", label: t("oxs"), hint: t("oxsHint"), onClick: go("file.export", "oxs") },
   ];
   return (
     <span data-guide="menu">

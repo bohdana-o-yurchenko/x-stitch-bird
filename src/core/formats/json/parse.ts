@@ -4,10 +4,10 @@ import { LAYERS } from "../../layers/registry";
 import { cleanEntry, fixEntrySymbols } from "../../pattern/keyEntries";
 import { cleanMeta } from "../../pattern/meta";
 import { createPattern, DEFAULT_FABRIC, DEFAULT_GRID, MAX_SIZE } from "../../pattern/createPattern";
-import type { CustomColor, GridNumbering, KeyEntry, Pattern, StampDef } from "../../pattern/types";
+import type { CustomColor, GridNumbering, KeyEntry, Pattern, SpecialDef } from "../../pattern/types";
 import { upgradeSymbol } from "../../symbols/symbols";
 import { cleanUnderlay, type UnderlayData } from "../../underlay/underlay";
-import { cleanStampDef } from "../../stamps/stamps";
+import { cleanSpecialDef, cleanSpecialsOn } from "../../specials/specials";
 import { XBIRD_VERSION, type FileVersion, type PatternFile } from "./serialize";
 
 export class PatternFormatError extends Error {}
@@ -63,6 +63,25 @@ export function cleanVersions(raw: unknown): FileVersion[] {
     .sort((a, b) => a.time - b.time);
 }
 
+/**
+ * Special stitches as the unreleased "stamps" of 2.4.0 development builds had them — a backstitch entry with `stamp`,
+ * the layer `stamps`, own ones in `stampDefs` — become special stitch entries (SPEC §15.58). Released versions never
+ * wrote them (they were hidden), so this only keeps test files from those builds opening.
+ */
+function upgradeStamps(d: Partial<PatternFile> & { pal?: unknown[]; stamps?: unknown; stampDefs?: unknown }) {
+  if (d.stamps !== undefined && d.specialStitches === undefined) d.specialStitches = d.stamps as unknown[];
+  if (d.stampDefs !== undefined && d.specialDefs === undefined) d.specialDefs = d.stampDefs as SpecialDef[];
+  let used = false;
+  d.pal = d.pal?.map((e) => {
+    const old = e as (KeyEntry & { stamp?: unknown }) | null;
+    if (!old || old.t !== "back" || typeof old.stamp !== "string" || !old.stamp) return e;
+    used = true;
+    const { stamp, ...rest } = old;
+    return { ...rest, t: "special" as const, special: stamp };
+  });
+  if (used && !d.specialsOn) d.specialsOn = [];
+}
+
 /** Reads any Stitchwork JSON (v1–v4). `symbols` normalises chart symbols to this device's set. */
 export function parsePattern(raw: unknown, symbols: readonly string[]): { pattern: Pattern; refs: unknown[] | null; underlay: UnderlayData | null; versions: FileVersion[] } {
   if (!isDoc(raw)) throw new PatternFormatError(raw && typeof raw === "object" && !fits(raw as PatternFile) ? `Chart is larger than ${MAX_SIZE} × ${MAX_SIZE}` : "Not a Stitchwork pattern file");
@@ -87,8 +106,14 @@ export function parsePattern(raw: unknown, symbols: readonly string[]): { patter
   p.spent = Number.isFinite(d.spent) && d.spent! > 0 ? d.spent! * 1000 : 0;
   const samples = cleanSamples(d.samples);
   if (samples) p.samples = samples;
-  const stamps = (Array.isArray(d.stampDefs) ? d.stampDefs : []).map(cleanStampDef).filter((s): s is StampDef => !!s);
-  if (stamps.length) p.stamps = Object.fromEntries(stamps.map((s) => [s.id, s]));
+  upgradeStamps(d);
+  const own = (Array.isArray(d.specialDefs) ? d.specialDefs : []).map(cleanSpecialDef).filter((s): s is SpecialDef => !!s);
+  if (own.length) p.specialDefs = Object.fromEntries(own.map((s) => [s.id, s]));
+  const on = cleanSpecialsOn(d.specialsOn);
+  if (on) p.specialsOn = on;
+  if (d.noPartials === true) p.noPartials = true;
+  if (d.noKnots === true) p.noKnots = true;
+  if (d.noBack === true) p.noBack = true;
   const v = d.v ?? 1;
   const pal = (d.pal ?? []).map((e) => {
     if (!e) return null;

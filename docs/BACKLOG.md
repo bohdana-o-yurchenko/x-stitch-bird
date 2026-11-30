@@ -37,27 +37,33 @@ DONE 13) add 'similar' colors of the same brand AND translations to other brands
 
 DONE 1) little bug. when i already have an entry of a solid color and i switch to blend : the one color must stay seelcted
 
-7) speciality stitches!! rework the smyrna. they are their own types. not inside the backstitch!!!!
-8) their own stitches can be rotated. but cannot be resized. this will need an extention of 'control' of the stitch. the size contol might be disablen with a speciality stitch is seelcted???? 
-9) speciality stihc is basically a preset of backstithes. in the add edit symbol menu it must have the same settings as backstitch. the types of stthes live next to corss/ backstitch/ bead etc.
+DONE (on dev, not released) 7) speciality stitches!! rework the smyrna. they are their own types. not inside the backstitch!!!! — SPEC §15.58
+DONE (on dev, not released) 8) their own stitches can be rotated. but cannot be resized. this will need an extention of 'control' of the stitch. the size contol might be disablen with a speciality stitch is seelcted???? 
+DONE (on dev, not released) 9) speciality stihc is basically a preset of backstithes. in the add edit symbol menu it must have the same settings as backstitch. the types of stthes live next to corss/ backstitch/ bead etc.
+DONE (on dev, not released) 9) review what types of stithes can be swapped in between?? can we swap a cross for a bead in the cell? or cross for a bead + floss bland??? — SPEC §15.61
+DONE (on dev, not released) 10) redesign 'new empty' window to add option 'speciality stitches'. maybe also add partial stitches? and hide the toolbar if not used??????? also simplify the create form . right now i need to manually uncheck all the seelcted floss brands
+   DONE: one model, This pattern uses (SPEC §15.63) — presets (Simple default), stitch switches, one floss/bead brand pick; same form in the side panel
+   DONE: presets — Simple, Everything, your own (saved in the account), SPEC §15.64
+   DONE: key form — only the kinds the pattern uses; Special › slides in a picker of tiles, SPEC §15.65
+   DONE: PDF How to stitch in steps (2–5 pictures, earlier stitches dark), SPEC §15.66
+   OPEN: help screenshots `types`, `new` to retake; migrations 008 + 009 + 010 to apply to prod at release (dev: done 2026-11-30)
+
 8) write to yulia after the speciality stitches are done!!!!
-9) review what types of stithes can be swapped in between?? can we swap a cross for a bead in the cell? or cross for a bead + floss bland??? 
 
 DONE 12) user guides and probably an AI assistant that exaplains how to do one or another
-
-10) redesign 'new empty' window to add option 'speciality stitches'. maybe also add partial stitches? and hide the toolbar if not used??????? also simplify the create form . right now i need to manually uncheck all the seelcted floss brands 
-
 DONE 11) FIX preview deploy on the vercel. also can our migrations roll out automatically????
 
-13) finish a proper local app installation. this will introduce a whole lot of problems later tho.
 
 11) intoduce more icons. match with pattern maker. fix the export oxs so it displays the icons??? 
+
 14) add fabricks!!! each fabric has a dmc code associated with it. so it's totally real 
+
 13) follow up : introduce 'my stash'. then introduce my projects. where i can add my kits and it would help me specify if i got all the necesary supplyes or if i can use smth from my stash 
 
 14) rework the floss and beads matching. using some existing trnalstion tables. 
 
 10) billing options, ui, and backend. and frontend and FOP setup
+13) finish a proper local app installation. this will introduce a whole lot of problems later tho.
 
 
 bugs :

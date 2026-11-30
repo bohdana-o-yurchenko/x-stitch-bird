@@ -6,6 +6,8 @@ import { clearMask, extractFragment, insertFragment, transformFragment, type Fra
 import type { KeyIndex, Pattern, Point, Rect } from "@/core/pattern/types";
 import { TRANSFORMS, type TransformId } from "@/core/transform/cellTransform";
 import { LAYERS } from "@/core/layers/registry";
+import { entryLayerOf } from "@/core/entryKinds/registry";
+import { hasPartials, moveCells, retargetSpecials, swapPlacement } from "@/core/pattern/swap";
 import type { Editor } from "../createEditor";
 import { reframe } from "../actions/pattern";
 import type { FloatingContent } from "../store/editorStore";
@@ -192,7 +194,7 @@ export class SelectionService {
     if (!f) return n;
     for (const l of LAYERS) {
       const piece = f.layers[l.id];
-      // one per stitch, line, knot or stamp — a line's length isn't one more
+      // one per stitch, line, knot or special stitch — a line's length isn't one more
       if (piece !== undefined) l.usage(piece as never, (k, unit) => unit !== "segmentLength" && p.key[k] && n.set(k, (n.get(k) ?? 0) + 1), p);
     }
     return n;
@@ -202,6 +204,19 @@ export class SelectionService {
   replaceKey(from: KeyIndex, to: KeyIndex) {
     const p = this.ed.doc;
     const mask = this.ed.state.selection?.mask ?? new Uint8Array(p.w * p.h).fill(1);
+    const fe = p.key[from], te = p.key[to];
+    if (!fe || !te || swapPlacement(fe) !== swapPlacement(te)) return;
+    // ¾, ¼ and petites need floss: they keep their cross when it becomes floss + bead or a bead (SPEC §15.61)
+    const keepPartials = te.t !== "thread" && hasPartials(p, from);
+    // a cross becoming a bead (or back): its cells change layer, and what can't share a cell with it goes
+    if (swapPlacement(fe) === "cell" && entryLayerOf(fe) !== entryLayerOf(te)) {
+      let gone = 0;
+      this.ed.history.transaction("replaceKey", () => void (gone = moveCells(p, from, to, mask)));
+      this.ed.changed();
+      if (gone) this.ed.toast("toasts.swappedCleared", { count: gone });
+      if (keepPartials) this.ed.toast("toasts.partialsKept");
+      return;
+    }
     const f = extractFragment(p, mask), b = boundsOfCells(cellsOf(mask), p.w);
     if (!f || !b) return;
     this.ed.history.transaction("replaceKey", () => {
@@ -209,13 +224,15 @@ export class SelectionService {
         const piece = f.layers[l.id];
         if (piece === undefined) continue;
         l.clearMask(l.get(p.layers), mask, p);
-        l.remapKeys(piece, (k) => (k === from ? to : k));
+        if (!(keepPartials && l.id === "partials")) l.remapKeys(piece, (k) => (k === from ? to : k));
       }
-      const e = p.key[to];
-      if (e) f.keys.set(to, e);
+      f.keys.set(to, te);
       insertFragment(p, f, { x: b.x, y: b.y }, true, this.ed.state.symbols);
+      // special stitches take the new entry's drawing (the same size: the dialog offers no other)
+      if (te.t === "special") retargetSpecials(p, to, mask);
     });
     this.ed.changed();
+    if (keepPartials) this.ed.toast("toasts.partialsKept");
   }
 
   cropToSelection() {

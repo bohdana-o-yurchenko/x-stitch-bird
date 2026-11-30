@@ -136,8 +136,8 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
   );
 }
 
-/** A pattern that uses the colour: its picture, name and size — opens it in the editor. */
-function PatternRow({ p, preview }: { p: PatternSummary; preview: (p: PatternSummary) => Promise<string | null> }) {
+/** A pattern that uses the colour (or the special stitch): its picture, name and size — opens it in the editor. */
+export function PatternRow({ p, preview }: { p: PatternSummary; preview: (p: PatternSummary) => Promise<string | null> }) {
   const t = useTranslations("threadsPage");
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {

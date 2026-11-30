@@ -31,7 +31,8 @@
       "partials": "Fractional stitches",
       "backstitch": "Backstitch",
       "knots": "French knots",
-      "beads": "Beads"
+      "beads": "Beads",
+      "specials": "Special stitches"
     }
   },
   "transformMenu": {
@@ -77,7 +78,11 @@
     "brushSizeN": "Brush {n}×{n} ({key})",
     "toolbar": "Drawing tools",
     "autofill": "Autofill (Shift+F) — reads a 10 × 10 block off the image behind the chart",
-    "pausedForImage": "The tools wait while you edit the image behind the chart (U or Esc to finish)"
+    "pausedForImage": "The tools wait while you edit the image behind the chart (U or Esc to finish)",
+    "turn": "Turn the special stitch",
+    "turnBack": "Turn back a quarter ({key})",
+    "turnOn": "Turn a quarter clockwise ({key})",
+    "turned": "How the next one is turned"
   },
   "status": {
     "size": "W {w} × H {h}",
@@ -112,7 +117,8 @@
       "cell": "{count, plural, one {stitch} other {stitches}}",
       "bead": "beads",
       "segment": "lines",
-      "knot": "knots"
+      "knot": "knots",
+      "special": "{count, plural, one {stitch} other {stitches}}"
     },
     "partials": "+ {count} partial",
     "highlight": "Highlight the selected entry — everything else fades (V)",
@@ -130,7 +136,8 @@
       "back": "Backstitch",
       "knot": "French knots",
       "combo": "Floss + bead",
-      "bead": "Beads"
+      "bead": "Beads",
+      "special": "Special stitches"
     },
     "notUsedByAutofill": "Chosen, but not in use: Autofill reads the symbols off the image"
   },
@@ -173,7 +180,7 @@
     "knots": "<b>{count}</b> knots",
     "toBuy": "To buy · {threads, plural, one {# thread} other {# threads}}, ≈{skeins} skeins",
     "none": "—",
-    "stamps": "Special stitches: <b>{count}</b>"
+    "specials": "<b>{count}</b> special stitches"
   },
   "calculator": {
     "classic": {
@@ -204,7 +211,8 @@
     "withBead": "with {name} bead",
     "backstitch": "backstitch",
     "knot": "French knot",
-    "knotWraps": "French knot, {wraps, plural, one {# wrap} other {# wraps}}"
+    "knotWraps": "French knot, {wraps, plural, one {# wrap} other {# wraps}}",
+    "special": "special stitch"
   },
   "keyDialog": {
     "addTitle": "Add to key",
@@ -215,7 +223,8 @@
       "back": "Backstitch",
       "bead": "Bead",
       "combo": "Floss + bead",
-      "knot": "French knot"
+      "knot": "French knot",
+      "special": "Special stitch"
     },
     "colour": "Colour",
     "single": "Single thread",
@@ -237,8 +246,7 @@
     "save": "Save changes",
     "addAnyway": "Add anyway",
     "saveAnyway": "Save anyway",
-    "typeLocked": "This entry is already on the chart — only cross stitch ↔ floss + bead can be swapped",
-    "layerLocked": "Can’t move an entry that’s on the chart to a different layer",
+    "typeLocked": "It’s on the chart — it can become only a stitch placed the same way: in a cell (cross, floss + bead, bead) or between cells (knot, bead, floss + bead)",
     "findBlend": "Find a blend for a colour:",
     "find": "Find",
     "finding": "Searching…",
@@ -261,7 +269,8 @@
       "back": "Back",
       "bead": "Bead",
       "combo": "Floss+bead",
-      "knot": "Knot"
+      "knot": "Knot",
+      "special": "Special"
     },
     "drawSymbol": "Draw your own symbol…",
     "drawTitle": "Draw a symbol",
@@ -323,7 +332,10 @@
     },
     "placement": "Placement",
     "placementCell": "In a cell",
-    "noBeadsHere": "This pattern has no beads — turn them on in the side panel, Threads & beads"
+    "specialLocked": "This special stitch is on the chart — it can become another one of the same size only",
+    "chooseSpecial": "Choose a special stitch.",
+    "partialsLocked": "It’s also used for ¾, ¼ or petite stitches — those need floss, so it stays a cross",
+    "otherKinds": "Other kinds"
   },
   "picker": {
     "searchThread": "Search DMC number or name",
@@ -380,7 +392,6 @@
     "name": "Name",
     "fabric": "Fabric",
     "keepKeyHint": "Its threads & beads and fabric came along. The key's own brands and beads stay ticked; everything else can still change.",
-    "newHint": "The pattern open now stays in your saved patterns, and Versions keeps a copy of it.",
     "newHintSignedOut": "Without signing in you work on one pattern at a time: if the open one has work in it, you’ll be asked how to keep it first.",
     "create": "Create",
     "loading": "Loading…",
@@ -497,7 +508,7 @@
       "back": "Backstitch lines: {count}",
       "knot": "French knots: {count}"
     },
-    "pkTwoCharts": "The PDF holds only what Pattern Keeper can track. For a chart with everything on it, use Export ▸ PDF chart to print.",
+    "pkTwoCharts": "The PDF holds only what Pattern Keeper can track. For a chart with everything on it, use Pattern ▾ ▸ PDF chart to print.",
     "startFrom": "Start from",
     "blankKey": "A blank key",
     "thisKey": "This pattern's key & settings",
@@ -657,7 +668,12 @@
     "photosFull": "References stay in this browser: your account has {used} of {max} MB. Remove a reference or delete a pattern to make room.",
     "badPdf": "This PDF couldn’t be read.",
     "ownAdded": "{count, plural, one {Added to your own threads & beads: {names}} other {# added to your own threads & beads: {names}}}",
-    "readingPdf": "Reading the PDF…"
+    "readingPdf": "Reading the PDF…",
+    "partialsUsed": "The chart has partial stitches — they stay in the toolbar",
+    "swappedCleared": "Changed — {count, plural, one {# stitch} other {# stitches}} that couldn’t share a cell with it went (Undo brings them back)",
+    "partialsKept": "¾, ¼ and petites kept their cross — they need floss",
+    "knotsUsed": "The chart has French knots — they stay",
+    "backUsed": "The chart has backstitch — it stays"
   },
   "underlay": {
     "heading": "Image behind the chart",
@@ -746,7 +762,6 @@
     "guideHint": "Step by step: an e-copy of a paper chart",
     "toolbar": "Toolbar",
     "hideShapes": "Hide line, rectangle and fill tools",
-    "hidePartials": "Hide fractional stitches",
     "changelog": "What’s new",
     "changelogHint": "Version {version} — what changed",
     "support": "Something went wrong?",
@@ -755,7 +770,9 @@
     "source": "Source code",
     "sourceHint": "Free software · AGPL-3.0",
     "check": "Does your app read it?",
-    "checkHint": "Test files to check what Хрестики, Pattern Keeper and others read"
+    "checkHint": "Test files to check what Хрестики, Pattern Keeper and others read",
+    "stitches": "Special stitches",
+    "stitchesHint": "Built-in ones and your own"
   },
   "install": {
     "menu": "Install the app…",
@@ -783,7 +800,8 @@
     "magicWand": "Magic wand",
     "backstitch": "Backstitch line",
     "knot": "French knot",
-    "autofill": "Autofill"
+    "autofill": "Autofill",
+    "special": "Special stitch"
   },
   "current": {
     "title": "Drawing with",
@@ -795,7 +813,9 @@
     "override": "override on",
     "noEntry": "No key entry chosen",
     "noEntryHint": "Pick one in the key below",
-    "edit": "Edit"
+    "edit": "Edit",
+    "placesSpecials": "{tool} with a special stitch entry",
+    "turned": "turned {deg}°"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -832,7 +852,8 @@
     "highlight": "Highlight selected entry",
     "underlayUndo": "Undo the image’s last change (edit mode)",
     "underlayRotate": "Turn the image a little ↺ ↻ (edit mode)",
-    "match": "Find symbols in a block"
+    "match": "Find symbols in a block",
+    "turnSpecial": "Turn a special stitch"
   },
   "straighten": {
     "title": "Straighten the chart photo",
@@ -1105,7 +1126,33 @@
     "materials": "Materials",
     "fabric": "Fabric: {count} ct · the design is {cmW, number} × {cmH, number} cm · cut at least {cutW} × {cutH} cm ({margin} cm spare on each side)",
     "cover": "Cover",
-    "contents": "Contents"
+    "contents": "Contents",
+    "howTo": {
+      "title": "How to stitch",
+      "legend": "Odd numbers: needle up · even: needle down · in colour: this step",
+      "full": "Cross stitch",
+      "fullNote": "Up at 1, down at 2; up at 3, down at 4. Keep the top stitches all one way.",
+      "half": "Half cross",
+      "halfNote": "One diagonal: up at 1, down at 2, as the chart leans it.",
+      "threeQuarter": "Three-quarter stitch",
+      "threeQuarterNote": "A half cross, then a quarter from the corner into the middle.",
+      "quarter": "Quarter stitch",
+      "quarterNote": "From the corner into the middle of the cell.",
+      "petite": "Petite stitch",
+      "petiteNote": "A small cross in one quarter of the cell.",
+      "back": "Backstitch",
+      "backNote": "Up one step ahead, down back at the end of the last stitch.",
+      "knot": "French knot",
+      "knotNote": "Up at 1, wrap the thread round the needle as the key says, down right beside 1.",
+      "bead": "Bead",
+      "beadNote": "Up at 1, thread the bead, down at 2.",
+      "combo": "Floss + bead",
+      "comboNote": "The cross as usual; the bead goes on the top stitch.",
+      "pointBead": "Bead between cells",
+      "pointBeadNote": "Sewn on a corner of the cells, with a small stitch over it.",
+      "specialNote": "{n, plural, one {# stitch} other {# stitches}}, sewn in the order of the numbers.",
+      "step": "Step {n}"
+    }
   },
   "checks": {
     "heading": "Chart checks",
@@ -1282,7 +1329,8 @@
     "factEdited": "edited {when}",
     "storage": "Account storage: {percent}%",
     "storageHint": "Patterns {patterns} of {maxPatterns} · references {photos} of {maxPhotos} MB — the fuller of the two counts. Open your account for details.",
-    "stats": "Stats"
+    "stats": "Stats",
+    "stitches": "Stitches"
   },
   "threadForm": {
     "brand": "Brand",
@@ -1391,7 +1439,7 @@
     "newBrand": "+ New brand",
     "onlyThreads": "Only {brand} — no other thread brands in this pattern",
     "onlyBeads": "Only {brand} — no other bead brands in this pattern",
-    "heading": "Threads & beads",
+    "heading": "This pattern uses",
     "onlyOne": "{brand} only",
     "noBeads": "no beads",
     "beadsList": "beads: {list}",
@@ -1810,7 +1858,8 @@
       "cover": "Cover — picture, name and author",
       "contents": "Contents — what is on which page",
       "instructions": "Instructions",
-      "materials": "Materials — what to buy"
+      "materials": "Materials — what to buy",
+      "howTo": "How to stitch — a numbered drawing of each kind of stitch"
     },
     "noInstructions": "Write them in Pattern info",
     "paper": "Paper",
@@ -1830,27 +1879,6 @@
     "stop": "Stop",
     "download": "Download PDF",
     "cancel": "Cancel"
-  },
-  "stamps": {
-    "smyrna1": "Smyrna cross over 1 cell",
-    "smyrna2": "Smyrna cross over 4 cells",
-    "own": "own stitch",
-    "placedAs": "Placed as",
-    "line": "A line at a time",
-    "drawOwn": "Draw your own…",
-    "drawTitle": "Your own stitch",
-    "drawHintDrag": "Drag from point to point to add a stitch",
-    "drawHintClick": "Click a stitch to take it away",
-    "drawHintSize": "Its size stays fixed once placed",
-    "width": "Width",
-    "height": "Height",
-    "name": "Name",
-    "namePlaceholder": "e.g. Star",
-    "count": "{n, plural, =0 {No stitches yet} one {# stitch} other {# stitches}}",
-    "undo": "Undo",
-    "clear": "Clear",
-    "cancel": "Cancel",
-    "use": "Use it"
   },
   "help": {
     "link": "How this works — opens the help",
@@ -1896,7 +1924,7 @@
       "shade-stitched": "A photo window can shade the cells already on the chart: the shading button in its bar.",
       "marker": "Tick off lines of the paper key with the marker in a photo window's bar.",
       "key-search": "From 10 entries on, the key has a search, an order and <b>Group by type</b>.",
-      "png": "<b>Export ▸ Preview images ▸ stitched</b> looks like real embroidery — nice to show off.",
+      "png": "<b>Pattern ▾ ▸ Preview images ▸ stitched</b> looks like real embroidery — nice to show off.",
       "print-presets": "In the print window, <b>Large print</b> or <b>Black & white</b> sets everything in one click.",
       "equivalents": "On the <b>Floss</b> page, click a colour: it shows its match in Anchor, Madeira and other brands.",
       "toolbar": "☰ ▸ <b>Toolbar</b> hides the tools you don't use.",
@@ -1905,5 +1933,130 @@
       "saving": "Your work saves itself, but <k>{mod}S</k> saves right now.",
       "reader-check": "☰ ▸ <b>Does your app read it?</b> checks how your app reads .oxs files."
     }
+  },
+  "specials": {
+    "smyrna1": "Smyrna cross over 1 cell",
+    "smyrna2": "Smyrna cross over 4 cells",
+    "uprightCross": "Upright cross",
+    "rhodes": "Rhodes stitch",
+    "rhodesHeartSmall": "Small Rhodes heart",
+    "rhodesHeartLarge": "Rhodes heart",
+    "algerianEye": "Algerian eye",
+    "own": "own stitch",
+    "builtIn": "Built in",
+    "mine": "Your own",
+    "drawNew": "Draw your own",
+    "usedInKey": "The key uses it",
+    "sizeLocked": "It’s on the chart, so its size stays",
+    "drawTitle": "Your own special stitch",
+    "editTitle": "Change the special stitch",
+    "hintOrder": "The <b>numbers</b> are the sewing order — drag the rows to change it",
+    "name": "Name",
+    "namePlaceholder": "e.g. Star",
+    "size": "Size",
+    "width": "Width",
+    "height": "Height",
+    "cells": "cells",
+    "startFrom": "Start from",
+    "count": "{n, plural, =0 {No stitches yet} one {# stitch} other {# stitches}}",
+    "play": "Play",
+    "stitchN": "up {up} → down {down}",
+    "reverse": "The other way round",
+    "removeStitch": "Remove",
+    "emptyList": "Drag on the grid to add the first stitch.",
+    "undo": "Undo",
+    "clear": "Clear",
+    "cancel": "Cancel",
+    "save": "Save",
+    "hintClick": "<b>Click</b> where the needle comes up, then where it goes down — or drag from one to the other. Each stitch starts afresh",
+    "hintEnd": "<b>Esc</b> or a right-click lets go of a stitch begun",
+    "dims": "{w} × {h} cells",
+    "aboutIt": "The stitch",
+    "dragHint": "Drag to change the order",
+    "back": "Back",
+    "pickerTitle": "Special stitches"
+  },
+  "stitchesPage": {
+    "title": "Special stitches",
+    "toEditor": "Open the editor",
+    "drawNew": "Draw a new one",
+    "noneMine": "None yet — draw one, or open a built-in one and make your own from it.",
+    "info": "{w} × {h} {w, plural, one {cell} other {cells}} · {n, plural, one {# stitch} other {# stitches}}",
+    "legend": "Odd numbers: needle up · even: needle down.",
+    "close": "Close",
+    "makeOwn": "Make my own from it",
+    "copy": "Make a copy",
+    "change": "Change",
+    "delete": "Delete",
+    "copyName": "{name} (copy)",
+    "deleteTitle": "Delete this stitch?",
+    "deleteText": "“{name}” goes from your stitches. Patterns that use it keep their copy.",
+    "groups": "Groups",
+    "inMyPatterns": "In my patterns",
+    "group_mine": "Your own",
+    "group_builtIn": "Built in",
+    "group_all": "All stitches",
+    "noteAccount": "Your own are kept in your account — in every pattern, on every device.",
+    "noteBrowser": "Signed out, your own are kept in this browser; sign in and they go to your account.",
+    "noteOver2": "Drawn over 2: a chart cell is two threads each way.",
+    "search": "Find by name",
+    "noneUsed": "None of your patterns uses these yet.",
+    "reading": "Reading your patterns…",
+    "yours": "yours",
+    "over2": "over 2",
+    "order": "Sewing order",
+    "inPatterns": "In patterns",
+    "notInPatterns": "Not in any of your patterns yet."
+  },
+  "patternUses": {
+    "stitches": "Stitches",
+    "materials": "Materials",
+    "always": "Always",
+    "cross": "Cross stitch",
+    "crossAdds": "Whole and half crosses",
+    "back": "Backstitch",
+    "backAdds": "Adds the Back tab to the key — lines between the holes",
+    "knots": "French knots",
+    "knotsAdds": "Adds the Knot tab to the key",
+    "knotsUsed": "The chart has French knots",
+    "partials": "Partial stitches",
+    "partialsAdds": "Adds ¾, ¼ and petite to the toolbar",
+    "partialsUsed": "The chart has partial stitches",
+    "beadsUsed": "The key has beads",
+    "specials": "Special stitches",
+    "specialsAdds": "Adds Special to the key — Smyrna crosses, Rhodes, your own",
+    "specialsUsed": "The key has special stitches",
+    "floss": "Floss",
+    "beadBrand": "Beads",
+    "brandName": "Brand name",
+    "newBrand": "＋ Your own",
+    "brandUsed": "{brand} is used by the key",
+    "organizerThreads": "Each floss is a number — 1, 2, 3… — with a colour you add. They stay in this pattern.",
+    "organizerBeads": "Each bead is a number — 1, 2, 3… — with a colour you add. They stay in this pattern.",
+    "preset_simple": "Simple",
+    "preset_simpleHint": "Cross & backstitch, DMC",
+    "preset_everything": "Everything",
+    "preset_everythingHint": "Every stitch, every brand",
+    "preset_like": "Like this pattern",
+    "preset_likeHint": "Its key and settings",
+    "changeLater": "Not sure? Start small — you can add or remove any of this later in the side panel, under “This pattern uses”.",
+    "mode_none": "No beads",
+    "mode_one": "One brand",
+    "mode_several": "Several brands",
+    "mode_organizer": "Numbered organizer",
+    "modeLocked": "The key's colours rule this out",
+    "noBeadsHint": "No Bead or Floss + bead in the key.",
+    "presets": "Presets",
+    "yours": "Yours",
+    "savePreset": "＋ Save as preset…",
+    "presetName": "Preset name",
+    "save": "Save",
+    "presetSaved": "Saved as “{name}” — it's in New pattern ▸ Presets.",
+    "presetsFull": "You have {max} presets — delete one first.",
+    "deletePreset": "Delete “{name}”",
+    "renameHint": "Double-click to rename",
+    "presetMatches": "This is already a preset",
+    "ownPresetHint": "Your preset",
+    "backUsed": "The chart has backstitch"
   }
 }

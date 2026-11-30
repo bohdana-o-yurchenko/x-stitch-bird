@@ -1,86 +1,69 @@
-/* the New pattern dialog: one calm column of labelled rows */
-.form {
+/* the New pattern dialog (SPEC §15.63, §15.64): the pattern and its presets on the left; what it uses on the right, all
+   of it in view — what sits under each row of modes keeps one height, so nothing jumps */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(270px, 320px) minmax(0, 1fr);
+  gap: 28px;
+}
+.left {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-width: min(520px, 80vw);
+  gap: 14px;
+  min-width: 0;
 }
-.row {
+.right {
+  min-width: 0;
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 10px;
+}
+/* brand chips (two rows), or a hint: the same room either way */
+.right [data-pick-body] {
+  min-height: 62px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field > .input,
+.field > input,
+.field > select {
+  width: 100%;
 }
 .label {
-  flex: none;
-  width: 108px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--muted);
-  font-size: 13px;
-}
-.grow {
-  flex: 1;
 }
 .sizeLine {
   display: flex;
   align-items: center;
   gap: 6px;
-  flex: 1;
   flex-wrap: wrap;
 }
 .num {
   width: 72px;
 }
-.axis {
-  margin-left: 4px;
-  color: var(--muted);
-  font-size: 12px;
-}
+.axis,
 .times,
 .unit {
   color: var(--muted);
   font-size: 13px;
 }
-.unit {
-  margin-right: 6px;
+.finished {
+  margin: -6px 0 0;
 }
-.under {
-  margin: -6px 0 0 120px;
-}
-.materials {
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.summary {
-  flex: 1;
-  min-width: 0;
-  font-size: 13.5px;
-  color: var(--ink);
-}
-.change {
-  flex: none;
-  padding: 4px 10px;
-  border: 1px solid var(--line2);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-.unfold {
-  margin: 12px 0 0 120px;
+.later {
+  margin: 2px 0 0;
 }
 .foot {
-  margin: 4px 0 0;
+  margin: 0;
 }
-@media (max-width: 560px) {
-  .row {
-    flex-wrap: wrap;
-  }
-  .label {
-    width: 100%;
-  }
-  .under,
-  .unfold {
-    margin-left: 0;
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: 1fr;
   }
 }

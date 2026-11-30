@@ -208,7 +208,7 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
 
           <section className={s.group}>
             <h3>{t("also")}</h3>
-            {(["cover", "contents", "instructions", "materials"] as const).map((k) => {
+            {(["cover", "contents", "instructions", "howTo", "materials"] as const).map((k) => {
               const off = k === "instructions" && !instructions;
               return (
                 <label key={k} className={cx(ui.chk, off && s.off)}>

@@ -26,7 +26,7 @@ export const TOURS: Record<string, Step[]> = {
     { id: "tools", targets: ["toolbar", "override", "shortcuts"], tip: true },
     { id: "save", targets: ["saved", "menu:download"], reveal: [] },
     { id: "versions", targets: ["side-versions"] },
-    { id: "finish", targets: ["side-info", "menu", "menu:export", "menu:pdfChart", "menu:oxs"], reveal: ["export"] },
+    { id: "finish", targets: ["side-info", "menu", "menu:export", "menu:pdfChart", "menu:oxs"], reveal: [] },
     { id: "check", targets: ["menu:check"], menu: "app", reveal: [], link: "/check" },
     { id: "done", targets: [] },
   ],

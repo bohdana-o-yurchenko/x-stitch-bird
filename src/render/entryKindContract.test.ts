@@ -20,7 +20,7 @@ import { defaultCanvasTheme as theme } from "./theme";
 
 /*
  * One suite every kind of key entry must pass (ARCHITECTURE-REVIEW §4), and every way of placing one (a bead between
- * cells, a stamp): drawn, counted, labelled, bought, saved and exported. A new kind or placement is covered by the
+ * cells): drawn, counted, labelled, bought, saved and exported. A new kind or placement is covered by the
  * registry; it needs a sample entry below and, for a new layer, a way to put one item in it.
  */
 
@@ -31,7 +31,7 @@ const SAMPLE: Record<string, Omit<KeyEntry, "sym">> = {
   combo: { t: "combo", src: "combo:x", n: 2, st: "full" },
   bead: { t: "bead", src: "bead:00557" },
   "bead between cells": { t: "bead", src: "bead:00557", st: "point" },
-  stamp: { t: "back", src: "dmc:310", n: 2, stamp: "smyrna2" },
+  special: { t: "special", src: "dmc:310", n: 2, special: "smyrna2" },
 };
 
 /** One item of entry `k` in each layer. */
@@ -41,7 +41,7 @@ const PUT: Record<LayerId, (p: Pattern, k: number) => void> = {
   partials: (p, k) => void p.layers.partials.set(2 * p.w + 2, [{ kind: "quarter", corner: 0, k }]),
   segments: (p, k) => void p.layers.segments.push({ x1: 1, y1: 1, x2: 3, y2: 2, k }),
   knots: (p, k) => void p.layers.knots.push({ x: 2.5, y: 2.5, k }),
-  stamps: (p, k) => void p.layers.stamps.push({ x: 1, y: 1, w: 2, h: 2, def: "smyrna2", k }),
+  specials: (p, k) => void p.layers.specials.push({ x: 1, y: 1, w: 2, h: 2, def: "smyrna2", k }),
   ambiguous: () => {},
 };
 

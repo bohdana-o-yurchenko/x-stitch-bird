@@ -2,7 +2,7 @@ import { brandCode, ORGANIZER } from "../catalog/catalog";
 import { blendStrands, resolveColor } from "../pattern/resolve";
 import type { EntryKindId, KeyEntry, Pattern, StitchTypeId } from "../pattern/types";
 import type { ColorEntry } from "../color/colorEntry";
-import { isBuiltInStamp, stampDef } from "../stamps/stamps";
+import { isBuiltInSpecial, specialDef } from "../specials/specials";
 
 /** Translation function: message key + values → text. The UI passes next-intl's `t`. */
 export type Translate = (key: string, values?: Record<string, string | number>) => string;
@@ -19,8 +19,8 @@ export interface LabelData {
   beadName?: string;
   series?: string;
   wraps?: number;
-  /** Placed as a stamp: a built-in one's message key (`stamps.smyrna1`), or one's own name. */
-  stamp?: { key: string } | { name: string };
+  /** A special stitch: a built-in one's message key (`specials.smyrna1`), or one's own name. */
+  special?: { key: string } | { name: string };
 }
 
 export function labelData(e: KeyEntry, c: ColorEntry | undefined): LabelData {
@@ -29,7 +29,7 @@ export function labelData(e: KeyEntry, c: ColorEntry | undefined): LabelData {
   // a numbered organizer's blend: floss as bare numbers, beads as "Bead N"
   if (e.t !== "bead" && c.isBlend && c.parts?.some((q) => q.entry.brand === ORGANIZER)) {
     const title = c.parts.map((q) => brandCode(q.entry)).join("+");
-    if (e.t === "back") return { ...base, title };
+    if (e.t === "back" || e.t === "special") return { ...base, title };
     if (e.t === "knot") return { ...base, title, wraps: e.wraps };
     return { ...base, title, stitch: e.st ?? "full", strands: blendStrands(c) || null };
   }
@@ -38,18 +38,18 @@ export function labelData(e: KeyEntry, c: ColorEntry | undefined): LabelData {
     return { ...base, title: `${brandCode(c.thread)} + ${brandCode(c.bead)}`, stitch: e.st ?? "full", beadName: c.bead?.name, name: c.thread?.name ?? "?" };
   const blend = !!c.isBlend;
   const title = blend ? c.code : brandCode(c);
-  if (e.t === "back") return { ...base, title, blend };
+  if (e.t === "back" || e.t === "special") return { ...base, title, blend };
   if (e.t === "knot") return { ...base, title, blend, wraps: e.wraps };
   return { ...base, title, blend, stitch: e.st ?? "full", strands: blend ? blendStrands(c) || null : e.n ?? null };
 }
 
-/** How a stamp is named in a label: a built-in one by its message, one's own by the name given it. */
-export const stampLabel = (p: Pick<Pattern, "stamps">, id: string | undefined): LabelData["stamp"] =>
-  !id ? undefined : isBuiltInStamp(id) ? { key: `stamps.${id}` } : { name: stampDef(p, id)?.name || "" };
+/** How a special stitch is named in a label: a built-in one by its message, one's own by the name given it. */
+export const specialLabel = (p: Pick<Pattern, "specialDefs">, id: string | undefined): LabelData["special"] =>
+  !id ? undefined : isBuiltInSpecial(id) ? { key: `specials.${id}` } : { name: specialDef(p, id)?.name || "" };
 
 export const keyLabelData = (p: Pattern, e: KeyEntry): LabelData => {
-  const d = labelData(e, resolveColor(p, e.src)), stamp = stampLabel(p, e.stamp);
-  return stamp ? { ...d, stamp } : d;
+  const d = labelData(e, resolveColor(p, e.src)), special = e.t === "special" ? specialLabel(p, e.special) : undefined;
+  return special ? { ...d, special } : d;
 };
 
 export function formatLabel(d: LabelData, t: Translate): { title: string; sub: string } {
@@ -65,7 +65,10 @@ export function formatLabel(d: LabelData, t: Translate): { title: string; sub: s
       parts.splice(0, 1, strands, stitch, t("label.withBead", { name: d.beadName ?? "?" }));
       break;
     case "back":
-      parts.push(d.blend ? null : strands, !d.stamp ? t("label.backstitch") : "key" in d.stamp ? t(d.stamp.key) : d.stamp.name || t("stamps.own"));
+      parts.push(d.blend ? null : strands, t("label.backstitch"));
+      break;
+    case "special":
+      parts.push(d.blend ? null : strands, !d.special ? t("label.special") : "key" in d.special ? t(d.special.key) : d.special.name || t("specials.own"));
       break;
     case "knot":
       parts.push(d.blend ? null : strands, d.wraps ? t("label.knotWraps", { wraps: d.wraps }) : t("label.knot"));

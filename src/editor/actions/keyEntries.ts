@@ -2,7 +2,7 @@ import type { ColorEntry } from "@/core/color/colorEntry";
 import { computeUsage, entryCount, partialCount } from "@/core/calculator/usage";
 import { entryKind, usesLineStyles } from "@/core/entryKinds/registry";
 import { LAYERS } from "@/core/layers/registry";
-import { addEntry, cleanEntry, entryLayer, findSameKey, nextLine, nextSymbol, sameSymbol } from "@/core/pattern/keyEntries";
+import { addEntry, cleanEntry, findSameKey, nextLine, nextSymbol, sameSymbol } from "@/core/pattern/keyEntries";
 import { makeBlendColor, makeComboColor, resolveColor, invalidateColors } from "@/core/pattern/resolve";
 import { shortId } from "@/core/pattern/createPattern";
 import { DEFAULT_LINE_INK } from "@/core/symbols/lineInks";
@@ -12,6 +12,15 @@ import type { Editor } from "../createEditor";
 import { BEAD_CATALOGUES, THREAD_CATALOGUES } from "@/core/catalog/catalog";
 import { patternBeadBrands, patternBrands } from "@/core/pattern/brands";
 import type { Pattern } from "@/core/pattern/types";
+import { specialDef, specialsOn } from "@/core/specials/specials";
+import { moveCells, retargetSpecials, swapPlacement, swapRefusal, type SwapRefusal } from "@/core/pattern/swap";
+
+/** What the key form says when an entry on the chart can't become what was asked. */
+export const SWAP_REFUSED: Record<SwapRefusal, string> = {
+  placement: "keyDialog.typeLocked",
+  partials: "keyDialog.partialsLocked",
+  specialSize: "keyDialog.specialLocked",
+};
 
 /** Ids of the threads or beads the pattern offers (its brands' catalogues, then its own), in picker order. */
 function offeredIds(p: Pattern, kind: "thread" | "bead"): { id: string; black: boolean }[] {
@@ -46,10 +55,10 @@ export interface KeyDraft {
   st: StitchTypeId;
   sym: string;
   wraps: number;
-  /** Backstitch: the line's colour on the Symbols view and the PDF chart to print. */
+  /** Backstitch and special stitches: the line's colour on the Symbols view and the PDF chart to print. */
   ink: string;
-  /** Backstitch: placed as this stamp (core/stamps); "" — plain lines. */
-  stamp: string;
+  /** Special stitches: which one (core/specials); "" — none chosen yet. */
+  special: string;
 }
 
 /**
@@ -65,17 +74,18 @@ export function draftFor(ed: Editor, edit?: KeyIndex): KeyDraft {
   const p = ed.doc, def = defaultMaterials(p);
   const d: KeyDraft = {
     t: "thread", mode: "single", thread: def.thread, slots: [{ id: def.thread || null, n: 1 }, { id: def.second, n: 1 }],
-    bead: def.bead, n: p.strands || 2, st: "full", sym: nextSymbol(p, ed.state.symbols, edit), wraps: 2, ink: DEFAULT_LINE_INK, stamp: "",
+    bead: def.bead, n: p.strands || 2, st: "full", sym: nextSymbol(p, ed.state.symbols, edit), wraps: 2, ink: DEFAULT_LINE_INK, special: specialsOn(p)[0]?.id ?? "",
   };
   const e = edit ? p.key[edit] : null;
   if (!e) return d;
   const c = resolveColor(p, e.src);
-  Object.assign(d, { t: e.t, sym: e.sym, n: e.n ?? d.n, st: e.st ?? "full", wraps: e.wraps ?? 2, ink: e.ink ?? DEFAULT_LINE_INK, stamp: e.stamp ?? "" });
+  Object.assign(d, { t: e.t, sym: e.sym, n: e.n ?? d.n, st: e.st ?? "full", wraps: e.wraps ?? 2, ink: e.ink ?? DEFAULT_LINE_INK, special: e.special ?? d.special });
   if (e.t === "bead") d.bead = e.src;
   else if (e.t === "combo" && c?.thread && c.bead) Object.assign(d, { thread: c.thread.id, bead: c.bead.id });
   else if (c?.isBlend && c.parts) Object.assign(d, { mode: "blend", slots: c.parts.map((q) => ({ id: q.entry.id, n: q.n })) });
   else d.thread = e.src;
   if (e.t === "back" && !e.n) d.n = 1;
+  if (e.t === "special" && !e.n) d.n = 2;
   return d;
 }
 
@@ -87,11 +97,13 @@ export function draftForDuplicate(ed: Editor, source: KeyIndex): KeyDraft {
 }
 
 /** The draft is a blend of 2–3 threads (single-thread kinds only). */
-export const usesBlend = (d: KeyDraft) => d.mode === "blend" && (d.t === "thread" || d.t === "back" || d.t === "knot");
+export const usesBlend = (d: KeyDraft) => d.mode === "blend" && entryKind(d.t).fields.includes("blend");
 
 /** Existing blend/combo id for the draft, a placeholder if it would be new, or null when incomplete. */
 export function resolveDraftSource(ed: Editor, d: KeyDraft, create: boolean): string | null {
   const p = ed.doc;
+  // a special stitch needs one chosen
+  if (d.t === "special" && !specialDef(p, d.special)) return null;
   if (d.t === "bead") return d.bead;
   if (d.t === "combo") {
     if (!d.thread || !d.bead) return null;
@@ -119,7 +131,7 @@ export function draftEntry(d: KeyDraft, src: string): Omit<KeyEntry, "sym"> {
     st: fields.includes("stitchType") ? d.st : d.t === "bead" && d.st === "point" ? "point" : undefined,
     wraps: d.t === "knot" ? d.wraps : undefined,
     ink: usesLineStyles(d.t) ? d.ink : undefined,
-    stamp: fields.includes("stamp") && d.stamp ? d.stamp : undefined,
+    special: fields.includes("special") && d.special ? d.special : undefined,
   };
 }
 
@@ -150,13 +162,16 @@ export function commitEntry(ed: Editor, d: KeyDraft, edit?: KeyIndex): KeyIndex 
   const used = edit ? usageCount(ed, edit) : 0;
   const preview = resolveDraftSource(ed, d, false);
   if (!preview) return null;
-  // an entry on the chart keeps its layer: no moving between cells and grid points
-  // nor between stamps: the ones placed keep their size
+  // on the chart, an entry may become another kind placed the same way (core/pattern/swap, SPEC §15.61)
   const after = cleanEntry(draftEntry(d, before?.src ?? ""), d.sym);
-  if (before && used && (entryKind(d.t).group !== entryKind(before.t).group || entryLayer(after) !== entryLayer(before) || (after.stamp ?? "") !== (before.stamp ?? ""))) {
-    ed.toast("keyDialog.layerLocked");
+  const refused = before && used && edit ? swapRefusal(p, edit, after) : null;
+  if (refused) {
+    ed.toast(SWAP_REFUSED[refused]);
     return null;
   }
+  // the stitches move layer (cross ↔ bead) or change how they share a cell (floss + bead, a half becoming whole)
+  const moves = !!(before && used && swapPlacement(after) === "cell" && (before.t !== after.t || (before.st ?? "full") !== (after.st ?? "full")));
+  const retarget = !!(before && used && after.t === "special" && before.special !== after.special);
   return ed.history.transaction("keyEntry", () => {
     const src = resolveDraftSource(ed, d, true)!;
     const entry = draftEntry(d, src);
@@ -171,14 +186,18 @@ export function commitEntry(ed: Editor, d: KeyDraft, edit?: KeyIndex): KeyIndex 
         p.key[other] = { ...o, sym: oldFree ? before.sym : freeFor(other) };
       }
       p.key[edit] = cleanEntry(entry, d.sym);
-      if (entry.t === "combo") p.layers.stitches.forEach((k, i) => k === edit && (p.layers.beads[i] = 0));
+      if (retarget) retargetSpecials(p, edit);
+      if (entry.t === "special" && entry.special) turnSpecialOn(p, entry.special);
+      const gone = moves ? moveCells(p, edit, edit) : 0;
       ed.changed({ keys: true });
       ed.setActiveEntry(edit);
-      ed.toast("toasts.entryUpdated");
+      if (gone) ed.toast("toasts.swappedCleared", { count: gone });
+      else ed.toast("toasts.entryUpdated");
       return edit;
     }
     if (other > 0) p.key[other] = { ...p.key[other]!, sym: nextSymbol(p, ed.state.symbols, undefined, p.key[other]!.t, p.key[other]!.ink) };
     if ((entry.t === "thread" || entry.t === "combo") && entry.n) p.strands = entry.n;
+    if (entry.t === "special" && entry.special) turnSpecialOn(p, entry.special);
     const i = addEntry(p, { ...entry, sym: d.sym }, ed.state.symbols);
     ed.changed({ keys: true });
     ed.setActiveEntry(i);
@@ -186,6 +205,11 @@ export function commitEntry(ed: Editor, d: KeyDraft, edit?: KeyIndex): KeyIndex 
     ed.toast("toasts.entryAdded");
     return i;
   });
+}
+
+/** The key uses special stitch `id`: it's on in the pattern (listed after the others). */
+function turnSpecialOn(p: Pattern, id: string) {
+  if (!p.specialsOn?.includes(id)) p.specialsOn = [...(p.specialsOn ?? []), id];
 }
 
 /** Delete an entry and everything drawn with it. Undoable (unlike the single-file app). */

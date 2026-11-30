@@ -145,7 +145,7 @@ export function drawGrid(g: Ctx, p: Pattern, f: ChartFrame, theme: CanvasTheme, 
 export function drawLines(g: Ctx, p: Pattern, palette: Palette, f: ChartFrame, style: CellStyle, alpha = 1) {
   const { z, ox, oy } = f, hidden = style.hidden;
   const x0 = f.x0 - 1, y0 = f.y0 - 1, x1 = f.x1 + 1, y1 = f.y1 + 1;
-  // every layer that is lines (backstitch, stamps), in registry order
+  // every layer that is lines (backstitch, special stitches), in registry order
   for (const l of LAYERS) {
     if (!l.lines || (l.group && hidden?.has(l.group))) continue;
     for (const s of l.lines(l.get(p.layers), p)) {
