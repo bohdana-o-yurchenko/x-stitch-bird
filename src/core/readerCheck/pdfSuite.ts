@@ -26,7 +26,7 @@ export function pdfSuite(): CheckSuite {
   p.combos["combo:mh"] = { thread: "dmc:321", bead: "bead:00557" };
   p.brands = ["DMC", "Anchor", "Madeira", "Kreinik"];
   p.beadBrands = ["Mill Hill", "Preciosa", "Toho"];
-  const { thread, combo, bead, back, knot, cell, beadAt, part, line, point, block, corners } = pt;
+  const { thread, combo, bead, back, knot, special, cell, beadAt, part, line, point, block, corners, specialAt } = pt;
   const square = (src: string, n?: number | null) => (x: number, y: number) => block(x + 1, y + 1, 3, 3, thread(src, n));
 
   const cross = "crosses", halves = "halves", parts = "partials", beads = "beads", lines = "backstitch", file = "file";
@@ -73,6 +73,8 @@ export function pdfSuite(): CheckSuite {
     { id: "lineInk", group: lines, tags: ["lineColour"], what: t("a line printed red on the chart (its line colour)", "лінія, надрукована червоним (її колір лінії)"), put: (x, y) => line(x, y + 2, x + 6, y + 2, back("anchor:403", 1, { ink: LINE_INKS[1].hex })) },
     { id: "lineShapes", group: lines, tags: ["backstitch", "halfGrid"], what: t("slanted lines and lines to cells' centres (half grid)", "лінії навскіс і до центрів клітинок (пів сітки)"), put: (x, y) => { line(x, y + 4, x + 3, y + 1, back(KREINIK.id)); line(x + 3, y + 1, x + 4.5, y + 2.5, back(KREINIK.id)); line(x + 4.5, y + 2.5, x + 6, y + 4, back(KREINIK.id)); } },
     { id: "knots", group: lines, tags: ["knot", "knotWraps"], what: t("French knots: DMC 310 (left), a blend (middle), 3 wraps (right)", "французькі вузлики: DMC 310 (ліворуч), бленд (посередині), 3 оберти (праворуч)"), put: (x, y) => { point(x + 1, y + 2, knot("dmc:310")); point(x + 3, y + 2, knot("blend:b11")); point(x + 5, y + 2, knot("dmc:321", 2, 3)); } },
+    { id: "smyrnas", group: lines, tags: ["special"], what: t("special stitches: Smyrna cross over 1 cell (left) and over 4 cells (right), DMC 321 — drawn as their lines, named in the key", "особливі стібки: смирнський хрестик на 1 клітинку (ліворуч) і на 4 (праворуч), DMC 321 — лініями, з назвою в ключі"), put: (x, y) => { specialAt(x + 1, y + 2, special("dmc:321", "smyrna1")); specialAt(x + 3, y + 1, special("dmc:321", "smyrna2")); } },
+    { id: "rhodesHeart", group: lines, tags: ["special"], what: t("special stitch: Rhodes heart, 5 × 5 cells, DMC 3865", "особливий стібок: серце Родос, 5 × 5 клітинок, DMC 3865"), put: (x, y) => specialAt(x, y, special("dmc:3865", "rhodesHeartLarge")) },
     { id: "views", group: file, tags: ["views"], what: t("three chart views: symbols; symbols on colour; colour with lines and knots", "три схеми: символи; символи на кольорі; колір із лініями й вузликами"), put: null },
     { id: "cover", group: file, tags: ["pages"], what: t("the cover: the name, author, size and a map of the pages", "обкладинка: назва, автор, розмір і карта сторінок"), put: null },
     { id: "overlap", group: file, tags: ["pages"], what: t("pages share two rows / columns, shaded grey on both — the third column of boxes runs over the page edge", "сусідні сторінки повторюють два рядки / стовпці, сірі на обох — третій стовпець рамок перетинає край сторінки"), put: null },

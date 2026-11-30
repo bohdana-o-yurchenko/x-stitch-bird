@@ -33,7 +33,7 @@ export function oxsSuite(): CheckSuite {
   p.combos["combo:own"] = { thread: KREINIK.id, bead: TOHO.id };
   p.brands = ["DMC", "Anchor", "Madeira", "Kreinik"];
   p.beadBrands = ["Mill Hill", "Preciosa", "Toho"];
-  const { thread, combo, bead, back, knot, cell, beadAt, part, line, point, row, corners } = pt;
+  const { thread, combo, bead, back, knot, special, cell, beadAt, part, line, point, row, corners, specialAt } = pt;
   const two = (src: string, n?: number | null, st?: "half" | "halfb") => (x: number, y: number) => row(x, y, 2, thread(src, n, st));
   const four = (kind: "quarter" | "petite") => (x: number, y: number) =>
     (["dmc:310", "dmc:321", "dmc:3865", "dmc:798"] as const).forEach((s, c) => part(x, y, kind, c as Corner, thread(s, { "dmc:310": 2, "dmc:321": 3, "dmc:3865": 1, "dmc:798": 6 }[s])));
@@ -121,8 +121,19 @@ export function oxsSuite(): CheckSuite {
       line(x, y + 2, x + 3, y + 2, back("dmc:798"));
       point(x + 4, y + 1, knot("dmc:798", 1));
     } },
-    // last: on the chart's bottom edge, below its number and the margin
+    // on the chart's bottom edge, below its number and the margin
     { id: "pointComboEdge", group: "edge", tags: ["pointCombo", "chartEdge"], toBottom: true, what: t("floss + bead DMC 321 + Mill Hill 00557 on the chart's bottom edge, below its number", "нитка + бісер DMC 321 + Mill Hill 00557 на нижньому краю схеми, під номером"), how: t("bead <object> at the point (x, h), with floss code in the item's name", "бісер <object> у точці (x, h), код нитки в назві кольору"), put: (x, _y, chart) => point(x + 1, chart.h, combo("combo:mh", "point")) },
+    // special stitches (2026-11-30), in the last row beside #72: OXS has no element for them (neither Ursa's list nor
+    // XSPro's additions), so they go as their lines — what's checked is how an app shows those, and the palette name
+    ...([
+      ["smyrna1", "smyrna1", t("Smyrna cross over 1 cell, DMC 321, 2 strands", "смирнський хрестик на 1 клітинку, DMC 321, 2 нитки"), t("4 lines", "4 лінії"), undefined],
+      ["smyrna2", "smyrna2", t("Smyrna cross over 4 cells (2 × 2), DMC 321, 2 strands", "смирнський хрестик на 4 клітинки (2 × 2), DMC 321, 2 нитки"), t("4 lines", "4 лінії"), undefined],
+      ["rhodesHeart", "rhodesHeartLarge", t("Rhodes heart, 5 × 5 cells, DMC 321, 2 strands (reaches into the margin below)", "серце Родос, 5 × 5 клітинок, DMC 321, 2 нитки (заходить у поле знизу)"), t("13 lines", "13 ліній"), true],
+    ] as const).map(([id, def, what, lines, tall]): SampleDef => ({
+      id, group: "specials", tags: ["special"], what, ...(tall && { toBottom: true as const }),
+      how: t(`${lines.en} as <backstitch>, palette item named "… (${def === "rhodesHeartLarge" ? "Rhodes heart" : def === "smyrna1" ? "Smyrna cross over 1 cell" : "Smyrna cross over 4 cells"})"; stitchwork_special for this app`, `${lines.uk} як <backstitch>, колір палітри з назвою «… (${def === "rhodesHeartLarge" ? "Rhodes heart" : def === "smyrna1" ? "Smyrna cross over 1 cell" : "Smyrna cross over 4 cells"})»; stitchwork_special для пташечки`),
+      put: (x, y) => specialAt(x + (def === "smyrna1" ? 1 : 0), y, special("dmc:321", def)),
+    })),
   ];
   const label = pt.back("dmc:310");
   return layOut("oxs", pt, defs, { label, margin: 5, perRow: 5, labelW: 4, areaW: 5, areaH: 2, gapX: 1, gapY: 1, number: (n, x, y) => backstitchNumber(pt, n, x, y, label) });

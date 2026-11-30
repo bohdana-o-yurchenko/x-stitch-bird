@@ -1,5 +1,6 @@
 import { brandCode, ORGANIZER } from "../catalog/catalog";
 import { blendStrands, resolveColor } from "../pattern/resolve";
+import { entryKind } from "../entryKinds/registry";
 import type { EntryKindId, KeyEntry, Pattern, StitchTypeId } from "../pattern/types";
 import type { ColorEntry } from "../color/colorEntry";
 import { isBuiltInSpecial, specialDef } from "../specials/specials";
@@ -29,8 +30,9 @@ export function labelData(e: KeyEntry, c: ColorEntry | undefined): LabelData {
   // a numbered organizer's blend: floss as bare numbers, beads as "Bead N"
   if (e.t !== "bead" && c.isBlend && c.parts?.some((q) => q.entry.brand === ORGANIZER)) {
     const title = c.parts.map((q) => brandCode(q.entry)).join("+");
-    if (e.t === "back" || e.t === "special") return { ...base, title };
-    if (e.t === "knot") return { ...base, title, wraps: e.wraps };
+    const floss = entryKind(e.t).floss;
+    if (floss === "lines") return { ...base, title };
+    if (floss === "points") return { ...base, title, wraps: e.wraps };
     return { ...base, title, stitch: e.st ?? "full", strands: blendStrands(c) || null };
   }
   if (e.t === "bead") return { ...base, strands: null, title: brandCode(c), series: c.series, stitch: e.st === "point" ? "point" : null };
@@ -38,8 +40,10 @@ export function labelData(e: KeyEntry, c: ColorEntry | undefined): LabelData {
     return { ...base, title: `${brandCode(c.thread)} + ${brandCode(c.bead)}`, stitch: e.st ?? "full", beadName: c.bead?.name, name: c.thread?.name ?? "?" };
   const blend = !!c.isBlend;
   const title = blend ? c.code : brandCode(c);
-  if (e.t === "back" || e.t === "special") return { ...base, title, blend };
-  if (e.t === "knot") return { ...base, title, blend, wraps: e.wraps };
+  // lines (backstitch, special stitches) and points (knots) have no stitch of their own; a knot has its wraps
+  const floss = entryKind(e.t).floss;
+  if (floss === "lines") return { ...base, title, blend };
+  if (floss === "points") return { ...base, title, blend, wraps: e.wraps };
   return { ...base, title, blend, stitch: e.st ?? "full", strands: blend ? blendStrands(c) || null : e.n ?? null };
 }
 

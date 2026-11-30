@@ -3,7 +3,7 @@ import type { UnderlayData } from "@/core/underlay/underlay";
 import { imageId } from "../blobs";
 import type { ImageRepository, RefWindowData } from "../ports";
 import { account } from "./accountPatterns";
-import { accountPictures, mergePictures, pictureIdsOf } from "./accountPictures";
+import { accountPictureApi, accountPictures, mergePictures, pictureIdsOf } from "./accountPictures";
 
 const win = (id: string, image: string, marks: string | null = null) => ({ id, name: id, image, marks }) as RefWindowData;
 
@@ -194,5 +194,75 @@ describe("what the account keeps of a PDF (SPEC §15.41)", () => {
     expect(pictureIdsOf([pdfWin], null).sort()).toEqual(["img:m1", "img:m2", "img:pdf"]);
     const u = { image: "img:drawn", straighten: { source: "img:page" }, pdf: { source: "img:pdf2", page: 1, pages: 2 } } as unknown as UnderlayData;
     expect(pictureIdsOf([], u)).toEqual(["img:pdf2"]);
+  });
+});
+
+describe("the picture API, when things go wrong (SPEC §15.33, §15.35)", () => {
+  const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+  const blob = new Blob(["x"], { type: "image/png" });
+  let calls: { url: string; method: string }[];
+  const serve = (route: (url: string, method: string) => Response | Promise<Response>) => {
+    calls = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
+      calls.push({ url, method: init.method ?? "GET" });
+      return route(url, init.method ?? "GET");
+    });
+  };
+  beforeEach(() => void (account.signedIn = true));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    account.signedIn = false;
+  });
+
+  it("signed out: nothing is asked; unreachable or failing: nothing assumed", async () => {
+    account.signedIn = false;
+    serve(() => reply({}));
+    expect(await accountPictureApi.get("p")).toBeUndefined();
+    expect(await accountPictureApi.has("i")).toBe(false);
+    expect(calls).toHaveLength(0);
+    account.signedIn = true;
+    serve(() => reply({}, 503));
+    expect(await accountPictureApi.get("p")).toBeUndefined();
+    serve(() => reply({}, 404));
+    expect(await accountPictureApi.get("p")).toBeNull();
+    serve(() => {
+      throw new Error("offline");
+    });
+    expect(await accountPictureApi.upload("i", blob)).toBe(false);
+  });
+
+  it("a session that ended (401): signed out from then on", async () => {
+    serve(() => reply({}, 401));
+    expect(await accountPictureApi.has("i")).toBe(false);
+    expect(account.signedIn).toBe(false);
+  });
+
+  it("no room for it: the account's figures, before or after sending", async () => {
+    serve(() => reply({ used: 9, max: 10 }, 413));
+    expect(await accountPictureApi.upload("i", blob)).toEqual({ used: 9, max: 10 });
+    serve((url, method) => (url.startsWith("/api") && method === "POST" ? reply({ method: "PUT", url: "https://storage/i", headers: {} }) : url.startsWith("https://") ? new Response(null, { status: 200 }) : reply({ used: 10, max: 10 }, 413)));
+    expect(await accountPictureApi.upload("i", blob)).toEqual({ used: 10, max: 10 });
+    expect(calls.map((c) => c.method)).toEqual(["POST", "PUT", "PUT"]);
+  });
+
+  it("storage refusing the file, or failing: not uploaded", async () => {
+    serve((url) => (url.startsWith("/api") ? reply({ method: "PUT", url: "https://storage/i", headers: {} }) : new Response(null, { status: 403 })));
+    expect(await accountPictureApi.upload("i", blob)).toBe(false);
+    serve((url) => {
+      if (url.startsWith("/api")) return reply({ method: "PUT", url: "https://storage/i", headers: {} });
+      throw new Error("reset");
+    });
+    expect(await accountPictureApi.upload("i", blob)).toBe(false);
+  });
+
+  it("a download that isn't the picture it should be (its id is its content): refused; storage failing: nothing", async () => {
+    serve((url) => (url.startsWith("/api") ? reply({ url: "https://storage/i" }) : new Response("not the picture")));
+    expect(await accountPictureApi.download(await imageId(blob))).toBeNull();
+    serve((url) => (url.startsWith("/api") ? reply({ url: "https://storage/i" }) : new Response(null, { status: 404 })));
+    expect(await accountPictureApi.download("i")).toBeNull();
+    serve(() => reply({}, 404));
+    expect(await accountPictureApi.download("i")).toBeNull();
+    serve((url) => (url.startsWith("/api") ? reply({ url: "https://storage/i" }) : new Response(blob)));
+    expect(await accountPictureApi.download(await imageId(blob))).toBeInstanceOf(Blob);
   });
 });

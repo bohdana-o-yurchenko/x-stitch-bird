@@ -1,3 +1,90 @@
+# Architecture review — second, 2026-11-30 (before the release)
+
+> The same four checks as the first review below (2026-11-24), run again on `dev` after special stitches, "This
+> pattern uses", presets and the key form's rework. Goals unchanged: no freezes; a new feature is new code, not edits
+> everywhere; tests that catch regressions before a release.
+
+**In short:** speed held; tests grew and now guard themselves; the registries took one more step, but a new *kind* of
+entry still touches many files — special stitches showed it.
+
+## 1. Freezes — measured the same way (`pnpm test:perf`, a production build, CPU 4× slower, median ms)
+
+| | 500×650 Nov 24 | 500×650 now | 1000×1000 Nov 24 | 1000×1000 now |
+|---|---|---|---|---|
+| drawing with the pencil | 15 | **15** | 15 | **16** |
+| hovering | 20 | **20** | 21 | **21** |
+| panning | 19 | **19** | 22 | **22** |
+| zoom, per wheel step | ~66 | **64** | — | **67** |
+| long tasks while drawing | 0 | **0** | 0 | **0** |
+
+- Nothing regressed. Still open from the first review: zooming draws the whole chart each step; the PDF chart export
+  runs on the main thread (with progress and Cancel).
+- New: hovering showed 1–2 long tasks at its start (87 ms on 500×650, 216 ms on 1000×1000). Profiled: it isn't the
+  hover — it's the pattern just opened (the test hovers right after loading): its first full drawing (~150 ms) and the
+  counts for the totals (~117 ms), once per opening; after a 2-second pause, none. BACKLOG B31.
+
+## 2. New features as new code — the kind-name branches
+
+Places that branch on a kind's name (`t === "back"` and the like), outside tests: **~100 (Nov 24) → 123 (before this
+review) → 116 (now)** — core 53, editor 29, ui 20, render 14.
+
+- **Done in this review:** a `floss` trait in the kind registry (`core/entryKinds/registry.ts`: counted by cells, by
+  line length, per point, or none). The key labels (`core/labels/keyLabel.ts`) and the shopping list
+  (`core/calculator/classicSkeins.ts`) now ask it instead of naming backstitch, special stitches and knots — two of
+  the four files the first review left open.
+- **Where kinds are still named, and whether that's right:**
+  - per-kind drawing — the PDF key and chart (`chartPdf.ts` 9), How to stitch (`howTo.ts` 7), key icons
+    (`render/keyIcon.ts` 7): each kind looks different, so a lookup table of drawers per kind is the next step,
+    not a trait;
+  - what may share a cell (`occupancy.ts` 7) and swapping (`swap.ts` 3): rules about kinds — fine as they are;
+  - the key form (`KeyEntryForm.tsx` 15) and its actions (`editor/actions/keyEntries.ts` 14): the largest; the
+    form's sections could each be a component chosen by the kind's `fields`;
+  - `.oxs` palette names (`exportOxs.ts` 6): other apps' words per kind.
+- **The special stitch as the test case**: one entry kind, one layer, one tool and a picker were new files, as
+  planned — but labels, the PDF key, How to stitch, the shopping list, OXS export and import, occupancy, swapping,
+  the key form and its actions each needed edits too (about 15 files beyond the new ones).
+
+## 3. Found while checking: `.oxs` round trip of special stitches (fixed)
+
+This app's own `.oxs` read special stitches back as loose backstitch lines under a special-stitch entry. Now each
+line carries `stitchwork_special` (and the first, where the stitch is and which), your own stitches' drawings ride in
+the properties, and they read back as special stitches; other apps still get plain backstitch — OXS has no element
+for special stitches (checked against Ursa's format page and XSPro's additions). The reader check gained them too:
+.oxs #73–#75 (Smyrna over 1 and 4 cells, the Rhodes heart), and two samples on the PDF chart (SPEC §15.51, §15.58).
+
+## 4. Tests
+
+| | Nov 24 | now |
+|---|---|---|
+| unit tests | 946 → 1078 | **1266** |
+| line coverage (core, editor, persistence, render) | 91% | **96.1%** (branches 87%) |
+| e2e | 98 | **106** |
+
+- **New tests** for what had none or little: the reader check's helpers (`editor/readerChecks.ts` 0 → 100%), heavy
+  jobs in a worker and their fallback (`editor/heavy.ts` 10 → 89%), arriving from the patterns page
+  (`editor/arrival.ts` 21 → 100%), the tip of the day's memory and its account API (`editor/tips.ts` 67 → 100%,
+  `persistence/cloud/accountTips.ts` 53 → 100%), the pattern actions (`editor/actions/pattern.ts` 79 → 96%), the
+  `.oxs` special stitch round trip.
+- **Minimums raised** (`vitest.config.mts`) to just under what there is — core 95% lines / 85% branches, editor 91 /
+  80, persistence 85 / 74, render 93 / 84, plus the files above — so coverage can't slip unnoticed before a release.
+- **Then the weakest** (same day): selection 61 → 89% of branches (a test file of its own), Autofill's matching 62 →
+  88%, the account's pictures 71 → 80% (no room, refused uploads, a download that isn't its picture, a session that
+  ended), the key-entry actions 85 → 99% of lines (each kind's draft, the preview colour, own colours), the library's
+  "used in" lookups. Now **1266 unit tests, 96.1% of lines, 87.3% of branches**; minimums raised again (editor 94 / 84,
+  persistence 87 / 78, selection, matching and the key-entry actions on their own).
+- **Weakest still:** `editor/library.ts` (77% of branches), `editor/underlay` (84% of lines), `render/primitives/symbolArt.ts`.
+- One unit test failed now and then under coverage only: the time budgets (`editor/perfBudget.test.ts`) — coverage
+  instruments the code and slows it. Their budgets now stretch 3× under coverage (`PERF_SLACK`, `vitest.config.mts`).
+
+## Suggested order before the release
+
+1. ~~The weakest branches (selection, matching, pictures), the key-entry actions~~ — done the same day.
+2. A drawer table per kind for the PDF key, How to stitch and key icons; the key form's sections by `fields`.
+3. After the release: opening a big pattern without a pause (B31), zooming without a full redraw (B30), each kind as
+   one card (B29).
+
+---
+
 # Architecture review — 2026-11-24
 
 > Status: **built 2026-11-24** (see *What was done* below). Written at commit `3a1fe3b` (branch `dev`, v2.3.1).

@@ -7,8 +7,7 @@ import type { Corner, KeyEntry, KeyIndex, Pattern } from "../../pattern/types";
 import { stitchType } from "../../stitches/registry";
 import { cornerOffset } from "./partials";
 import { isPointBead } from "../../entryKinds/registry";
-import { chartLines } from "../../layers/registry";
-import { specialName } from "../../specials/specials";
+import { isBuiltInSpecial, specialDef, specialLines, specialName } from "../../specials/specials";
 
 /*
  * Open Cross Stitch export (SPEC §10.3, §15.42). Each used key entry becomes its own palette item; beads are
@@ -19,6 +18,10 @@ import { specialName } from "../../specials/specials";
  * bead between cells is marked so — so the app reads its own file back exactly. Fractional stitches and knots (SPEC §15.13–15.14): three-quarters as <partstitch>
  * (direction 2 = split along ╱, 1 = along ╲); quarters and petites as <object>s placed on the half grid — x1/y1 is
  * the top-left of the quarter of the cell they cover (Ursa / XSPro convention), quarters marked petit="false".
+ * Special stitches (SPEC §15.58): OXS has no element for them (Ursa's list nor XSPro's additions), so they go as their
+ * lines, plain <backstitch> to other apps; each line says which stitch it belongs to (`stitchwork_special`), the first
+ * also where the stitch is and which (`stitchwork_block`, `stitchwork_def`, `stitchwork_turn`), and your own stitches'
+ * drawings go in the properties (`stitchwork_specials`) — so this app reads them back as special stitches.
  */
 
 /**
@@ -149,7 +152,7 @@ export function exportOxs(p: Pattern): string {
   const ct = Math.floor(p.count);
   const L: string[] = ['<?xml version="1.0" encoding="UTF-8"?>', "<chart>", FORMAT_LINE];
   L.push(
-    `<properties oxsversion="1.0" software="Stitchwork" software_version="1.3" chartheight="${p.h}" chartwidth="${p.w}" charttitle="${xmlEscape(p.name)}" author="${xmlEscape(p.meta.designer)}" copyright="${xmlEscape(p.meta.copyright)}" instructions="${xmlEscape(p.meta.instructions)}" stitchesperinch="${ct}" stitchesperinch_y="${ct}" palettecount="${items.length}" stitchwork_materials="${xmlEscape(JSON.stringify(materialsOf(p)))}"/>`,
+    `<properties oxsversion="1.0" software="Stitchwork" software_version="1.3" chartheight="${p.h}" chartwidth="${p.w}" charttitle="${xmlEscape(p.name)}" author="${xmlEscape(p.meta.designer)}" copyright="${xmlEscape(p.meta.copyright)}" instructions="${xmlEscape(p.meta.instructions)}" stitchesperinch="${ct}" stitchesperinch_y="${ct}" palettecount="${items.length}" stitchwork_materials="${xmlEscape(JSON.stringify(materialsOf(p)))}"${ownSpecials(p)}/>`,
   );
   L.push("<palette>");
   L.push(`<palette_item index="0" number="cloth" name="cloth" color="${hx(p.fabric)}" printcolor="${hx(p.fabric)}" blendcolor="nil" comments="aida" strands="2" symbol="0" dashpattern="" bsstrands="1" bscolor="000000"/>`);
@@ -165,8 +168,6 @@ export function exportOxs(p: Pattern): string {
 
   const objects: string[] = [];
   const { stitches, beads, partials, knots } = p.layers;
-  // backstitch and special stitches alike: OXS has straight stitches only
-  const segments = chartLines(p);
   for (let y = 0; y < p.h; y++)
     for (let x = 0; x < p.w; x++) {
       const v = stitches[y * p.w + x] ?? 0;
@@ -198,8 +199,17 @@ export function exportOxs(p: Pattern): string {
       }
   }
   L.push("</partstitches>", "<backstitches>");
-  segments.forEach((s, q) => {
-    if (keyItem.has(s.k)) L.push(`<backstitch x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" palindex="${keyItem.get(s.k)}" objecttype="backstitch" sequence="${q}"/>`);
+  let q = 0;
+  const line = (s: { x1: number; y1: number; x2: number; y2: number; k: KeyIndex }, more = "") => {
+    if (keyItem.has(s.k)) L.push(`<backstitch x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" palindex="${keyItem.get(s.k)}" objecttype="backstitch" sequence="${q++}"${more}/>`);
+  };
+  for (const s of p.layers.segments) line(s);
+  // special stitches: OXS has straight stitches only — their lines, marked for this app to read back
+  p.layers.specials.forEach((sp, n) => {
+    const def = specialDef(p, sp.def);
+    if (!def || !keyItem.has(sp.k)) return;
+    specialLines(sp, def).forEach((l, i) =>
+      line(l, ` stitchwork_special="${n}"` + (i ? "" : ` stitchwork_block="${sp.x},${sp.y},${sp.w},${sp.h}" stitchwork_def="${xmlEscape(sp.def)}"${sp.m ? ` stitchwork_turn="${sp.m.join(",")}"` : ""}`)));
   });
   for (const k of knots) {
     const entry = p.key[k.k], e = entry && resolveColor(p, entry.src);
@@ -214,4 +224,10 @@ export function exportOxs(p: Pattern): string {
   }
   L.push("</backstitches>", "<ornaments_inc_knots_and_beads>", ...objects, "</ornaments_inc_knots_and_beads>", "<commentboxes>", "</commentboxes>", "</chart>");
   return L.join("\n");
+}
+
+/** Your own special stitches the chart has, as a properties attribute (the built-in ones are known by id). */
+function ownSpecials(p: Pattern): string {
+  const own = [...new Set(p.layers.specials.map((s) => s.def))].filter((id) => !isBuiltInSpecial(id)).flatMap((id) => specialDef(p, id) ?? []);
+  return own.length ? ` stitchwork_specials="${xmlEscape(JSON.stringify(own))}"` : "";
 }

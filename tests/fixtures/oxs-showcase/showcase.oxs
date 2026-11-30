@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <chart>
 <format comments01="Designed to allow interchange of basic pattern data between any cross stitch style software" comments02="the 'properties' section establishes size, copyright, authorship and software used" comments03="The features of each software package varies, but using XML each can pick out the things it can deal with, while ignoring others" comments04="The basic items are :" comments05="'palette'..a set of colors used in the design: palettecount excludes cloth color, which is item 0" comments06="'fullstitches'.. simple crosses" comments07="'backstitches'.. lines/objects with a start and end point" comments08="(There is a wide variety of ways of treating part stitches, knots, beads and so on.)" comments09="Colors are expressed in hex RGB format." comments10="Decimal numbers use US/UK format where '.' is the indicator - eg 0.5 is 'half'" comments11="For readability, please use words not enumerations" comments12="The properties, fullstitches, and backstitches elements should be considered mandatory, even if empty" comments13="Exported by Stitchwork"/>
-<properties oxsversion="1.0" software="Stitchwork" software_version="1.3" chartheight="54" chartwidth="59" charttitle="Перевірка OXS — «усе» &amp; &lt;знаки&gt;" author="пташечка" copyright="© 2026 test" instructions="Every sample numbered; see showcase.txt" stitchesperinch="16" stitchesperinch_y="16" palettecount="50" stitchwork_materials="{&quot;brands&quot;:[&quot;DMC&quot;,&quot;Anchor&quot;,&quot;Madeira&quot;,&quot;Kreinik&quot;],&quot;onlyBrand&quot;:false,&quot;beadBrands&quot;:[&quot;Mill Hill&quot;,&quot;Preciosa&quot;,&quot;Toho&quot;],&quot;onlyBeadBrand&quot;:false,&quot;noBeads&quot;:false}"/>
+<properties oxsversion="1.0" software="Stitchwork" software_version="1.3" chartheight="54" chartwidth="59" charttitle="Перевірка OXS — «усе» &amp; &lt;знаки&gt;" author="пташечка" copyright="© 2026 test" instructions="Every sample numbered; see showcase.txt" stitchesperinch="16" stitchesperinch_y="16" palettecount="53" stitchwork_materials="{&quot;brands&quot;:[&quot;DMC&quot;,&quot;Anchor&quot;,&quot;Madeira&quot;,&quot;Kreinik&quot;],&quot;onlyBrand&quot;:false,&quot;beadBrands&quot;:[&quot;Mill Hill&quot;,&quot;Preciosa&quot;,&quot;Toho&quot;],&quot;onlyBeadBrand&quot;:false,&quot;noBeads&quot;:false}"/>
 <palette>
 <palette_item index="0" number="cloth" name="cloth" color="EFE6D2" printcolor="EFE6D2" blendcolor="nil" comments="aida" strands="2" symbol="0" dashpattern="" bsstrands="1" bscolor="000000"/>
 <palette_item index="1" number="DMC 310" name="Black (backstitch)" color="000000" printcolor="000000" blendcolor="nil" comments="" strands="1" symbol="1" dashpattern="" bsstrands="1" bscolor="000000" stitchwork="{&quot;entries&quot;:[{&quot;t&quot;:&quot;back&quot;,&quot;src&quot;:&quot;dmc:310&quot;,&quot;sym&quot;:&quot;line:solid&quot;,&quot;n&quot;:1,&quot;i&quot;:1}]}"/>
@@ -94,6 +94,9 @@
 <palette_item index="48" number="DMC 798" name="Delft Blue Dark (half cross)" color="466A8E" printcolor="466A8E" blendcolor="nil" comments="" strands="1" symbol="48" dashpattern="" bsstrands="1" bscolor="466A8E" stitchwork="{&quot;entries&quot;:[{&quot;t&quot;:&quot;thread&quot;,&quot;src&quot;:&quot;dmc:798&quot;,&quot;sym&quot;:&quot;sym:arrow-right&quot;,&quot;n&quot;:1,&quot;st&quot;:&quot;half&quot;,&quot;i&quot;:49}]}"/>
 <palette_item index="49" number="DMC 798" name="Delft Blue Dark (backstitch)" color="466A8E" printcolor="466A8E" blendcolor="nil" comments="" strands="1" symbol="49" dashpattern="" bsstrands="1" bscolor="466A8E" stitchwork="{&quot;entries&quot;:[{&quot;t&quot;:&quot;back&quot;,&quot;src&quot;:&quot;dmc:798&quot;,&quot;sym&quot;:&quot;line:dashDotDot&quot;,&quot;n&quot;:1,&quot;i&quot;:50}]}"/>
 <palette_item index="50" number="DMC 798" name="Delft Blue Dark (French knot)" color="466A8E" printcolor="466A8E" blendcolor="nil" comments="" strands="1" symbol="50" dashpattern="" bsstrands="1" bscolor="466A8E" stitchwork="{&quot;entries&quot;:[{&quot;t&quot;:&quot;knot&quot;,&quot;src&quot;:&quot;dmc:798&quot;,&quot;sym&quot;:&quot;sym:bars-v&quot;,&quot;n&quot;:1,&quot;i&quot;:51}]}"/>
+<palette_item index="51" number="DMC 321" name="Red (Smyrna cross over 1 cell)" color="C72B3B" printcolor="C72B3B" blendcolor="nil" comments="" strands="2" symbol="51" dashpattern="" bsstrands="2" bscolor="C72B3B" stitchwork="{&quot;entries&quot;:[{&quot;t&quot;:&quot;special&quot;,&quot;src&quot;:&quot;dmc:321&quot;,&quot;sym&quot;:&quot;line:longShort&quot;,&quot;n&quot;:2,&quot;special&quot;:&quot;smyrna1&quot;,&quot;i&quot;:52}]}"/>
+<palette_item index="52" number="DMC 321" name="Red (Smyrna cross over 4 cells)" color="C72B3B" printcolor="C72B3B" blendcolor="nil" comments="" strands="2" symbol="52" dashpattern="" bsstrands="2" bscolor="C72B3B" stitchwork="{&quot;entries&quot;:[{&quot;t&quot;:&quot;special&quot;,&quot;src&quot;:&quot;dmc:321&quot;,&quot;sym&quot;:&quot;line:sparseDots&quot;,&quot;n&quot;:2,&quot;special&quot;:&quot;smyrna2&quot;,&quot;i&quot;:53}]}"/>
+<palette_item index="53" number="DMC 321" name="Red (Rhodes heart)" color="C72B3B" printcolor="C72B3B" blendcolor="nil" comments="" strands="2" symbol="53" dashpattern="" bsstrands="2" bscolor="C72B3B" stitchwork="{&quot;entries&quot;:[{&quot;t&quot;:&quot;special&quot;,&quot;src&quot;:&quot;dmc:321&quot;,&quot;sym&quot;:&quot;line:shortDash&quot;,&quot;n&quot;:2,&quot;special&quot;:&quot;rhodesHeartLarge&quot;,&quot;i&quot;:54}]}"/>
 </palette>
 <fullstitches>
 <stitch x="9" y="5" palindex="2"/>
@@ -799,6 +802,50 @@
 <backstitch x1="16.5" y1="48" x2="17.5" y2="48" palindex="1" objecttype="backstitch" sequence="641"/>
 <backstitch x1="16.5" y1="48" x2="16.5" y2="49" palindex="1" objecttype="backstitch" sequence="642"/>
 <backstitch x1="16.5" y1="49" x2="17.5" y2="49" palindex="1" objecttype="backstitch" sequence="643"/>
+<backstitch x1="25" y1="47" x2="26" y2="47" palindex="1" objecttype="backstitch" sequence="644"/>
+<backstitch x1="26" y1="47" x2="26" y2="48" palindex="1" objecttype="backstitch" sequence="645"/>
+<backstitch x1="26" y1="48" x2="26" y2="49" palindex="1" objecttype="backstitch" sequence="646"/>
+<backstitch x1="26.5" y1="47" x2="27.5" y2="47" palindex="1" objecttype="backstitch" sequence="647"/>
+<backstitch x1="27.5" y1="47" x2="27.5" y2="48" palindex="1" objecttype="backstitch" sequence="648"/>
+<backstitch x1="26.5" y1="48" x2="27.5" y2="48" palindex="1" objecttype="backstitch" sequence="649"/>
+<backstitch x1="27.5" y1="48" x2="27.5" y2="49" palindex="1" objecttype="backstitch" sequence="650"/>
+<backstitch x1="26.5" y1="49" x2="27.5" y2="49" palindex="1" objecttype="backstitch" sequence="651"/>
+<backstitch x1="35" y1="47" x2="36" y2="47" palindex="1" objecttype="backstitch" sequence="652"/>
+<backstitch x1="36" y1="47" x2="36" y2="48" palindex="1" objecttype="backstitch" sequence="653"/>
+<backstitch x1="36" y1="48" x2="36" y2="49" palindex="1" objecttype="backstitch" sequence="654"/>
+<backstitch x1="36.5" y1="47" x2="36.5" y2="48" palindex="1" objecttype="backstitch" sequence="655"/>
+<backstitch x1="36.5" y1="48" x2="37.5" y2="48" palindex="1" objecttype="backstitch" sequence="656"/>
+<backstitch x1="37.5" y1="47" x2="37.5" y2="48" palindex="1" objecttype="backstitch" sequence="657"/>
+<backstitch x1="37.5" y1="48" x2="37.5" y2="49" palindex="1" objecttype="backstitch" sequence="658"/>
+<backstitch x1="45" y1="47" x2="46" y2="47" palindex="1" objecttype="backstitch" sequence="659"/>
+<backstitch x1="46" y1="47" x2="46" y2="48" palindex="1" objecttype="backstitch" sequence="660"/>
+<backstitch x1="46" y1="48" x2="46" y2="49" palindex="1" objecttype="backstitch" sequence="661"/>
+<backstitch x1="46.5" y1="47" x2="47.5" y2="47" palindex="1" objecttype="backstitch" sequence="662"/>
+<backstitch x1="46.5" y1="47" x2="46.5" y2="48" palindex="1" objecttype="backstitch" sequence="663"/>
+<backstitch x1="46.5" y1="48" x2="47.5" y2="48" palindex="1" objecttype="backstitch" sequence="664"/>
+<backstitch x1="47.5" y1="48" x2="47.5" y2="49" palindex="1" objecttype="backstitch" sequence="665"/>
+<backstitch x1="46.5" y1="49" x2="47.5" y2="49" palindex="1" objecttype="backstitch" sequence="666"/>
+<backstitch x1="30" y1="48" x2="31" y2="47" palindex="51" objecttype="backstitch" sequence="667" stitchwork_special="0" stitchwork_block="30,47,1,1" stitchwork_def="smyrna1"/>
+<backstitch x1="31" y1="48" x2="30" y2="47" palindex="51" objecttype="backstitch" sequence="668" stitchwork_special="0"/>
+<backstitch x1="30.5" y1="48" x2="30.5" y2="47" palindex="51" objecttype="backstitch" sequence="669" stitchwork_special="0"/>
+<backstitch x1="30" y1="47.5" x2="31" y2="47.5" palindex="51" objecttype="backstitch" sequence="670" stitchwork_special="0"/>
+<backstitch x1="39" y1="49" x2="41" y2="47" palindex="52" objecttype="backstitch" sequence="671" stitchwork_special="1" stitchwork_block="39,47,2,2" stitchwork_def="smyrna2"/>
+<backstitch x1="41" y1="49" x2="39" y2="47" palindex="52" objecttype="backstitch" sequence="672" stitchwork_special="1"/>
+<backstitch x1="40" y1="49" x2="40" y2="47" palindex="52" objecttype="backstitch" sequence="673" stitchwork_special="1"/>
+<backstitch x1="39" y1="48" x2="41" y2="48" palindex="52" objecttype="backstitch" sequence="674" stitchwork_special="1"/>
+<backstitch x1="52" y1="47.5" x2="51" y2="51" palindex="53" objecttype="backstitch" sequence="675" stitchwork_special="2" stitchwork_block="49,47,5,5" stitchwork_def="rhodesHeartLarge"/>
+<backstitch x1="52.5" y1="47" x2="50.5" y2="50.5" palindex="53" objecttype="backstitch" sequence="676" stitchwork_special="2"/>
+<backstitch x1="53" y1="47" x2="50" y2="50" palindex="53" objecttype="backstitch" sequence="677" stitchwork_special="2"/>
+<backstitch x1="53.5" y1="47" x2="49.5" y2="49.5" palindex="53" objecttype="backstitch" sequence="678" stitchwork_special="2"/>
+<backstitch x1="54" y1="47.5" x2="49" y2="49" palindex="53" objecttype="backstitch" sequence="679" stitchwork_special="2"/>
+<backstitch x1="54" y1="48" x2="49" y2="48.5" palindex="53" objecttype="backstitch" sequence="680" stitchwork_special="2"/>
+<backstitch x1="54" y1="48.5" x2="49" y2="48" palindex="53" objecttype="backstitch" sequence="681" stitchwork_special="2"/>
+<backstitch x1="54" y1="49" x2="49" y2="47.5" palindex="53" objecttype="backstitch" sequence="682" stitchwork_special="2"/>
+<backstitch x1="53.5" y1="49.5" x2="49.5" y2="47" palindex="53" objecttype="backstitch" sequence="683" stitchwork_special="2"/>
+<backstitch x1="53" y1="50" x2="50" y2="47" palindex="53" objecttype="backstitch" sequence="684" stitchwork_special="2"/>
+<backstitch x1="52.5" y1="50.5" x2="50.5" y2="47" palindex="53" objecttype="backstitch" sequence="685" stitchwork_special="2"/>
+<backstitch x1="52" y1="51" x2="51" y2="47.5" palindex="53" objecttype="backstitch" sequence="686" stitchwork_special="2"/>
+<backstitch x1="51.5" y1="51.5" x2="51.5" y2="48" palindex="53" objecttype="backstitch" sequence="687" stitchwork_special="2"/>
 </backstitches>
 <ornaments_inc_knots_and_beads>
 <object x1="9" y1="14" palindex="17" objecttype="tent" direction="2"/>

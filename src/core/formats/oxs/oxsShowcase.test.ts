@@ -52,6 +52,8 @@ function contents(p: Pattern, a: { x: number; y: number; w: number; h: number })
       if (b) out.push(`${at}: bead ${entry(p, b)}`);
     }
   const inside = (x: number, y: number) => x >= a.x && x <= a.x + a.w && y >= a.y && y <= a.y + a.h;
+  for (const s of p.layers.specials)
+    if (inside(s.x, s.y) && inside(s.x + s.w, s.y + s.h)) out.push(`special stitch ${p.key[s.k]!.special} (${s.w} × ${s.h}) from cell ${s.x + 1},${s.y + 1} ${entry(p, s.k)}`);
   for (const s of p.layers.segments) if (inside(s.x1, s.y1) && inside(s.x2, s.y2)) out.push(`backstitch (${s.x1},${s.y1})–(${s.x2},${s.y2}) ${entry(p, s.k)}`);
   for (const n of [...p.layers.knots].sort((m, o) => m.y - o.y || m.x - o.x))
     if (inside(n.x, n.y)) {
@@ -72,7 +74,7 @@ function palette(xml: string): string[] {
 const OUT = "../../../../tests/fixtures/oxs-showcase";
 const GROUPS: Record<string, string> = {
   crosses: "Whole crosses", halves: "Half crosses", combos: "Floss + bead in a cell", beads: "Beads in a cell", points: "Beads between cells",
-  partials: "Fractional stitches", backstitch: "Backstitch", knots: "French knots", everyUse: "One colour, every use", edge: "On the chart's edge",
+  partials: "Fractional stitches", backstitch: "Backstitch", knots: "French knots", everyUse: "One colour, every use", edge: "On the chart's edge", specials: "Special stitches",
 };
 
 describe("OXS showcase: every kind of thing an .oxs carries, numbered on one chart", () => {
@@ -98,6 +100,7 @@ describe("OXS showcase: every kind of thing an .oxs carries, numbered on one cha
     expect([...q.layers.beads]).toEqual([...p.layers.beads]);
     expect(new Map([...q.layers.partials].sort((a, b) => a[0] - b[0]))).toEqual(new Map([...p.layers.partials].sort((a, b) => a[0] - b[0])));
     expect(q.layers.segments).toEqual(p.layers.segments);
+    expect(q.layers.specials).toEqual(p.layers.specials);
     const byPlace = (a: { x: number; y: number }, b: { x: number; y: number }) => a.y - b.y || a.x - b.x;
     expect([...q.layers.knots].sort(byPlace)).toEqual([...p.layers.knots].sort(byPlace));
   });
@@ -119,6 +122,10 @@ describe("OXS showcase: every kind of thing an .oxs carries, numbered on one cha
       "#68 DMC 321, 2 strands, 3 wraps (only this app keeps wraps)",
       // a bead exactly on the bottom edge is outside the cells another app can place it in
       "#72 floss + bead DMC 321 + Mill Hill 00557 on the chart's bottom edge, below its number",
+      // special stitches: OXS has no element for them — another app gets their lines, as backstitch
+      "#73 Smyrna cross over 1 cell, DMC 321, 2 strands",
+      "#74 Smyrna cross over 4 cells (2 × 2), DMC 321, 2 strands",
+      "#75 Rhodes heart, 5 × 5 cells, DMC 321, 2 strands (reaches into the margin below)",
     ]);
   });
 
@@ -130,7 +137,7 @@ describe("OXS showcase: every kind of thing an .oxs carries, numbered on one cha
       "How to read it",
       `- Each sample sits in a box of ${AREA.w} × ${AREA.h} cells; its number is backstitched just to its left in DMC 310, 1 strand`,
       "  (seven-segment digits, 1 cell wide and 2 high). Those lines are labels, not part of any sample.",
-      `- Samples go left to right, ${PER_ROW} to a row of boxes, with 5 empty cells all round the chart; #72 sits on its bottom edge.`,
+      `- Samples go left to right, ${PER_ROW} to a row of boxes, with 5 empty cells all round the chart; #72 sits on its bottom edge;\n  #75 (a 5 × 5 special stitch) reaches into the margin below its row.`,
       "- Cells are counted from 1 (column,row), as on the app's rulers. Grid points and lines are counted from 0 at the",
       "  chart's top-left corner, in cells; .5 is halfway.",
       "- \"other apps\": what this app makes of the file without its own extras (the stitchwork attributes) — close to",

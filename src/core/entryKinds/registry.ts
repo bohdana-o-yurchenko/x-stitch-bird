@@ -23,16 +23,21 @@ export interface EntryKind {
   leans: boolean;
   /** Beads: none, beads alone, or floss + bead. */
   beads: "none" | "only" | "withFloss";
+  /**
+   * How its floss is counted (shopping list, labels): by the cells it covers (and their stitch), by the length of its
+   * lines (backstitch, special stitches), per point it's sewn at (a knot's allowance) — or none (beads alone).
+   */
+  floss: "cells" | "lines" | "points" | "none";
 }
 
 /** In the order the key form offers them: cross, backstitch, special stitch, knot, floss + bead, bead. */
 export const ENTRY_KINDS: readonly EntryKind[] = [
-  { id: "thread", layer: "stitches", placement: "cell", fields: ["colour", "blend", "stitchType", "strands"], defaultStrands: 2, group: "stitches", marks: "symbol", leans: true, beads: "none" },
-  { id: "back", layer: "segments", placement: "segment", fields: ["colour", "blend", "strands"], defaultStrands: 1, group: "segments", marks: "lineStyle", leans: false, beads: "none" },
-  { id: "special", layer: "specials", placement: "block", fields: ["colour", "blend", "strands", "special"], defaultStrands: 2, group: "specials", marks: "lineStyle", leans: false, beads: "none" },
-  { id: "knot", layer: "knots", placement: "point", fields: ["colour", "blend", "strands", "wraps"], defaultStrands: 2, group: "knots", marks: "symbol", leans: false, beads: "none" },
-  { id: "combo", layer: "stitches", placement: "cell", fields: ["colour", "bead", "stitchType", "strands"], defaultStrands: 2, group: "stitches", marks: "symbol", leans: true, beads: "withFloss" },
-  { id: "bead", layer: "beads", placement: "cell", fields: ["bead"], defaultStrands: null, group: "beads", marks: "symbol", leans: false, beads: "only" },
+  { id: "thread", layer: "stitches", placement: "cell", fields: ["colour", "blend", "stitchType", "strands"], defaultStrands: 2, group: "stitches", marks: "symbol", leans: true, beads: "none", floss: "cells" },
+  { id: "back", layer: "segments", placement: "segment", fields: ["colour", "blend", "strands"], defaultStrands: 1, group: "segments", marks: "lineStyle", leans: false, beads: "none", floss: "lines" },
+  { id: "special", layer: "specials", placement: "block", fields: ["colour", "blend", "strands", "special"], defaultStrands: 2, group: "specials", marks: "lineStyle", leans: false, beads: "none", floss: "lines" },
+  { id: "knot", layer: "knots", placement: "point", fields: ["colour", "blend", "strands", "wraps"], defaultStrands: 2, group: "knots", marks: "symbol", leans: false, beads: "none", floss: "points" },
+  { id: "combo", layer: "stitches", placement: "cell", fields: ["colour", "bead", "stitchType", "strands"], defaultStrands: 2, group: "stitches", marks: "symbol", leans: true, beads: "withFloss", floss: "cells" },
+  { id: "bead", layer: "beads", placement: "cell", fields: ["bead"], defaultStrands: null, group: "beads", marks: "symbol", leans: false, beads: "only", floss: "none" },
 ];
 
 const BY_ID = new Map(ENTRY_KINDS.map((k) => [k.id, k]));

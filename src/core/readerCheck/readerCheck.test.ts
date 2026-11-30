@@ -18,7 +18,8 @@ function somethingIn(p: Pattern, a: Rect, label: number): boolean {
       const i = y * p.w + x, s = p.layers.stitches[i];
       if ((s && s !== label) || p.layers.beads[i] || p.layers.partials.has(i)) return true;
     }
-  return p.layers.segments.some((s) => s.k !== label && inside(s.x1, s.y1) && inside(s.x2, s.y2)) || p.layers.knots.some((k) => inside(k.x, k.y));
+  return p.layers.segments.some((s) => s.k !== label && inside(s.x1, s.y1) && inside(s.x2, s.y2)) || p.layers.knots.some((k) => inside(k.x, k.y))
+    || p.layers.specials.some((s) => inside(s.x, s.y) && inside(s.x + s.w, s.y + s.h));
 }
 
 describe("the test charts (SPEC §15.51)", () => {
@@ -47,8 +48,10 @@ describe("the test charts (SPEC §15.51)", () => {
 
   it("OXS: samples keep their numbers (stored marks and docs/IMPORT-PARITY.md refer to them)", () => {
     const ids = SUITES.oxs().items.map((i) => i.id);
-    expect(ids).toHaveLength(72);
+    expect(ids).toHaveLength(75);
     expect([ids[25], ids[27], ids[28], ids[40], ids[41], ids[63], ids[67], ids[71]]).toEqual(["beadPetite", "beadSize6", "beadPebble", "quarter", "petite", "knot", "knotWraps", "pointComboEdge"]);
+    // added 2026-11-30, after #72
+    expect(ids.slice(72)).toEqual(["smyrna1", "smyrna2", "rhodesHeart"]);
   });
 
   it("Pattern Keeper: what should be missing is what its PDF leaves out; two pages across", async () => {

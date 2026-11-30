@@ -1,4 +1,5 @@
 import type { ColorEntry } from "../color/colorEntry";
+import { entryKind } from "../entryKinds/registry";
 import { resolveColor } from "../pattern/resolve";
 import { partialKind } from "../stitches/partialKinds";
 import { stitchType } from "../stitches/registry";
@@ -42,17 +43,22 @@ export const classicSkeins: ShoppingCalculator = {
       const c = e && resolveColor(p, e.src);
       if (!e || !c) continue;
       const cells = u.cell ?? 0, n = e.n ?? 1;
-      if (e.t === "bead") addBead(c, cells + (u.knot ?? 0));
-      else if (e.t === "combo") {
+      // by the kind's traits (core/entryKinds): beads alone, floss + bead, else floss by cells, line length or points
+      const kind = entryKind(e.t);
+      if (kind.beads === "only") addBead(c, cells + (u.knot ?? 0));
+      else if (kind.beads === "withFloss") {
         addThread(c.thread, cells * n * stitchType(e.st).threadFactor);
         addBead(c.bead, cells);
         // beads sewn on grid points: a tacking stitch (half a cross) each
         addThread(c.thread, (u.knot ?? 0) * n * 0.5);
         addBead(c.bead, u.knot ?? 0);
-      } else if (e.t === "back" || e.t === "special") addColour(c, (u.segmentLength ?? 0) * s.backstitchFactor!, n);
-      else if (e.t === "knot") addColour(c, (u.knot ?? 0) * s.knotAllowance!, n);
-      else addColour(c, cells * stitchType(e.st).threadFactor, n);
-      if (e.t === "thread") for (const kind of PARTIALS) addColour(c, (u[kind] ?? 0) * partialKind(kind).threadFactor, n);
+      } else if (kind.floss === "lines") addColour(c, (u.segmentLength ?? 0) * s.backstitchFactor!, n);
+      else if (kind.floss === "points") addColour(c, (u.knot ?? 0) * s.knotAllowance!, n);
+      else {
+        addColour(c, cells * stitchType(e.st).threadFactor, n);
+        // partial stitches use cross entries
+        for (const part of PARTIALS) addColour(c, (u[part] ?? 0) * partialKind(part).threadFactor, n);
+      }
     }
 
     const byOrder = (a: { e: ColorEntry }, b: { e: ColorEntry }) => a.e.order - b.e.order;

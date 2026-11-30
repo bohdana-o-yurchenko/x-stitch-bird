@@ -1611,7 +1611,8 @@
       "blends": "Blends",
       "symbols": "Symbols",
       "leftOut": "Left out on purpose",
-      "file": "The whole file"
+      "file": "The whole file",
+      "specials": "Special stitches"
     },
     "tags": {
       "dmc": "DMC threads",
@@ -1653,7 +1654,8 @@
       "key": "the key",
       "pages": "pages",
       "info": "the name and notes",
-      "views": "the chart views"
+      "views": "the chart views",
+      "special": "Special stitches (Smyrna, Rhodes…)"
     },
     "resultsTitle": "Results",
     "allGood": "Everything works in {app}.",

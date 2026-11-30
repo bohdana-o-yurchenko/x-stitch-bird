@@ -138,3 +138,52 @@ describe("Autofill, symbol matching in the editor (SPEC §15.11)", () => {
   });
 });
 
+
+describe("Autofill: the edges", () => {
+  it("hovering: nothing while reviewing, none off the chart, no change for the same block", async () => {
+    const { ed } = t;
+    const { hoverMatching } = await import("./matching");
+    ed.store.setState({ match: { phase: "pick", hover: null } });
+    hoverMatching(ed, { x: -1, y: 3 });
+    expect(ed.state.match).toEqual({ phase: "pick", hover: null });
+    hoverMatching(ed, { x: 2, y: 2 });
+    const first = ed.state.match;
+    hoverMatching(ed, { x: 3, y: 3 });
+    expect(ed.state.match).toBe(first);
+    ed.store.setState({ match: null });
+    hoverMatching(ed, { x: 2, y: 2 });
+    expect(ed.state.match).toBeNull();
+  });
+
+  it("a click: not while reviewing or off the chart; without a photo shown, said so; a block off the photo, said so", async () => {
+    const { ed } = t;
+    const { pickBlock } = await import("./matching");
+    ed.store.setState({ match: { phase: "pick", hover: null } });
+    pickBlock(ed, { x: -1, y: 0 });
+    expect(t.lastToast()).toBeUndefined();
+    ed.store.setState({ underlayImage: null });
+    pickBlock(ed, { x: 1, y: 1 });
+    expect(t.lastToast()).toBe("toasts.matchNeedsUnderlay");
+    // the photo far away from the chart: the block isn't on it
+    ed.store.setState({ underlayImage: {} as HTMLImageElement, underlay: { ...ed.state.underlay!, rect: { ...ed.state.underlay!.rect, x: 10_000, y: 10_000 } } });
+    pickBlock(ed, { x: 1, y: 1 });
+    expect(t.lastToast()).toBe("toasts.matchOffPhoto");
+  });
+
+  it("nothing to learn from, or no empty cell left: said so; a bead proposed goes in the beads layer", () => {
+    const { ed } = t;
+    reviewBlock(ed, block, new Map([[5, printed(blank, 0, 0, 7)]]));
+    expect(t.lastToast()).toBe("toasts.matchNoExamples");
+    // learn from a stitched cell, then a block with nothing empty
+    ed.doc.layers.stitches[0] = t.red;
+    reviewBlock(ed, block, new Map([[0, printed(cross, 0, 0, 2)]]));
+    expect(t.lastToast()).toBe("toasts.matchNothingEmpty");
+    // a bead entry learnt from its cell, then found
+    const bead = t.entry({ t: "bead", src: "bead:00557" });
+    ed.doc.layers.beads[1] = bead;
+    reviewBlock(ed, block, new Map([[1, printed(ring, 0, 0, 3)], [2, printed(ring, 1, 0, 4)]]));
+    const m = ed.state.match;
+    if (m?.phase !== "review") throw new Error("no review");
+    expect(m.ghosts.layers.beads[2]).toBe(bead);
+  });
+});

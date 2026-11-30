@@ -2,7 +2,8 @@ import { DMC_BY_CODE, DMC, libraryColor, PRECIOSA } from "../../catalog/catalog"
 import { applyMaterials, ORGANIZER, type Materials } from "../../pattern/brands";
 import { createPattern, importedCount, MAX_SIZE, shortId } from "../../pattern/createPattern";
 import { keyFor } from "../../pattern/keyEntries";
-import type { Corner, CustomColor, KeyEntry, KeyIndex, Pattern, StitchTypeId } from "../../pattern/types";
+import type { Corner, CustomColor, KeyEntry, KeyIndex, Pattern, SpecialStitch, StitchTypeId } from "../../pattern/types";
+import { cleanSpecialDef, specialDef } from "../../specials/specials";
 import { snapHalf } from "../../geometry/geometry";
 import { cornerAt } from "./partials";
 import { parseXml, type XmlElement } from "./xml";
@@ -133,6 +134,16 @@ export function importOxs(text: string, symbols: readonly string[], opts: OxsImp
   } catch {
     // someone else's file, or broken: the brands the colours have
   }
+  // this app's own: your own special stitches the chart has (SPEC §15.58)
+  try {
+    const own = pr.attrs.stitchwork_specials ? (JSON.parse(pr.attrs.stitchwork_specials) as unknown[]) : [];
+    for (const raw of Array.isArray(own) ? own : []) {
+      const d = cleanSpecialDef(raw);
+      if (d) (p.specialDefs ??= {})[d.id] = d;
+    }
+  } catch {
+    // broken: those stitches come in as their lines
+  }
 
   const objects = pick("object", "ornaments_inc_knots_and_beads");
   const beadIndexes = new Set(objects.filter((o) => /^bead/i.test(o.attrs.objecttype ?? "")).map((o) => o.attrs.palindex));
@@ -183,11 +194,11 @@ export function importOxs(text: string, symbols: readonly string[], opts: OxsImp
     .sort((a, b) => place(a.e) - place(b.e) || a.n - b.n)
     .forEach(({ e }) => keyFor(p, e as KeyEntry, symbols));
 
-  type Use = StitchTypeId | "bead" | "back" | "knot" | "pointBead";
+  type Use = StitchTypeId | "bead" | "back" | "knot" | "pointBead" | "special";
   /** This app's own file: the entry the item stood for, used as `use` — created once, its symbol as it was. */
   const exactKey = (x: Exact, use: Use): KeyIndex => {
     const fits = (e: Exact["entries"][number]) =>
-      use === "back" ? e.t === "back" : use === "knot" ? e.t === "knot" : use === "bead" ? e.t === "bead" && e.st !== "point" : use === "pointBead" ? e.st === "point" : (e.t === "thread" || e.t === "combo") && (e.st ?? "full") === use;
+      use === "back" ? e.t === "back" : use === "special" ? e.t === "special" : use === "knot" ? e.t === "knot" : use === "bead" ? e.t === "bead" && e.st !== "point" : use === "pointBead" ? e.st === "point" : (e.t === "thread" || e.t === "combo") && (e.st ?? "full") === use;
     const e = x.entries.find(fits) ?? x.entries[0];
     return e ? keyFor(p, e as KeyEntry, symbols) : 0;
   };
@@ -195,6 +206,7 @@ export function importOxs(text: string, symbols: readonly string[], opts: OxsImp
     const r = items.get(index ?? "");
     if (!r) return 0;
     if (r.exact) return exactKey(r.exact, use);
+    if (use === "special") return 0;
     const blend = r.thread.startsWith("blend:");
     const k = (e: Omit<KeyEntry, "sym">) => keyFor(p, e, symbols);
     if (use === "bead" || use === "pointBead") return r.bead ? k({ t: "bead", src: r.bead, ...(use === "pointBead" && { st: "point" as StitchTypeId }) }) : 0;
@@ -262,6 +274,7 @@ export function importOxs(text: string, symbols: readonly string[], opts: OxsImp
       addPartial(i, kind, corner, key(o.attrs.palindex, "full"));
     } else simplified++;
   }
+  const placed = new Set<string>();
   for (const b of pick("backstitch", "backstitches")) {
     const t = (b.attrs.objecttype ?? "backstitch").toLowerCase();
     const c = ["x1", "y1", "x2", "y2"].map((a) => Number(b.attrs[a]));
@@ -274,6 +287,27 @@ export function importOxs(text: string, symbols: readonly string[], opts: OxsImp
     if (Number.isFinite(px) && Number.isFinite(py) && items.get(b.attrs.palindex ?? "")?.exact) {
       const v = key(b.attrs.palindex, "pointBead");
       if (v) knots.push({ ...snapHalf({ x: px, y: py }, { w, h }), k: v });
+      continue;
+    }
+    // this app's own special stitch: its first line says which and where; the others are its lines (SPEC §15.58)
+    const group = b.attrs.stitchwork_special, item = items.get(b.attrs.palindex ?? "");
+    if (group !== undefined && item?.exact?.entries.some((e) => e.t === "special")) {
+      const at = (b.attrs.stitchwork_block ?? "").split(",").map(Number), turn = (b.attrs.stitchwork_turn ?? "").split(",").map(Number);
+      const def = b.attrs.stitchwork_def, v = key(b.attrs.palindex, "special");
+      if (at.length === 4 && at.every(Number.isInteger) && def && specialDef(p, def) && v) {
+        const sp: SpecialStitch = { x: at[0]!, y: at[1]!, w: at[2]!, h: at[3]!, def, k: v, ...(turn.length === 4 && turn.every((n) => n === 0 || n === 1 || n === -1) ? { m: turn as SpecialStitch["m"] } : {}) };
+        if (sp.x >= 0 && sp.y >= 0 && sp.x + sp.w <= w && sp.y + sp.h <= h) {
+          p.layers.specials.push(sp);
+          if (!p.specialsOn?.includes(def)) p.specialsOn = [...(p.specialsOn ?? []), def];
+          placed.add(group);
+          continue;
+        }
+      }
+      if (placed.has(group)) continue;
+      // not one to rebuild (a stitch unknown here, off the chart): its lines, as backstitch in its colour
+      const e = item.exact.entries.find((x) => x.t === "special")!;
+      const back = keyFor(p, { t: "back", src: e.src, n: e.n ?? null }, symbols);
+      segments.push({ x1: c[0]!, y1: c[1]!, x2: c[2]!, y2: c[3]!, k: back });
       continue;
     }
     const v = key(b.attrs.palindex, "back");

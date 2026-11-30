@@ -4,10 +4,37 @@ import { createPattern } from "../../pattern/createPattern";
 import { addEntry } from "../../pattern/keyEntries";
 import { resolveColor } from "../../pattern/resolve";
 import { ALL_SYMBOLS } from "../../symbols/symbols";
+import { placeSpecialAt, specialDef, turnOf } from "../../specials/specials";
 import { exportOxs } from "./exportOxs";
 import { importOxs } from "./importOxs";
 
 describe("OXS round trip", () => {
+  it("special stitches (SPEC §15.58): plain backstitch lines to other apps; this app reads them back as special stitches, turned, own ones with their drawing", () => {
+    const p = createPattern(8, 6, "Specials");
+    p.specialDefs = { "own:t": { id: "own:t", name: "Tick", w: 2, h: 1, lines: [{ x1: 0, y1: 0.5, x2: 2, y2: 0.5 }, { x1: 1, y1: 0, x2: 1, y2: 1 }] } };
+    const smyrna = addEntry(p, { t: "special", src: "dmc:321", n: 2, special: "smyrna2" }, ALL_SYMBOLS);
+    const own = addEntry(p, { t: "special", src: "dmc:310", n: 1, special: "own:t" }, ALL_SYMBOLS);
+    const back = addEntry(p, { t: "back", src: "dmc:310", n: 1 }, ALL_SYMBOLS);
+    p.layers.specials.push(placeSpecialAt(specialDef(p, "smyrna2")!, 0, 0, smyrna), placeSpecialAt(specialDef(p, "own:t")!, 4, 1, own, turnOf(1)));
+    p.layers.segments.push({ x1: 0, y1: 5, x2: 3, y2: 5, k: back });
+    const xml = exportOxs(p);
+    // what other apps see: backstitch only — the Smyrna's four lines, the tick's two, the plain line
+    expect(xml.match(/<backstitch /g)).toHaveLength(7);
+    expect(xml).not.toMatch(/objecttype="(?!backstitch|bead|knot|tent|quarter|petite)/);
+    const { pattern: q } = importOxs(xml, ALL_SYMBOLS);
+    const place = (s: { x: number; y: number; w: number; h: number; def: string; m?: number[] }) => [s.x, s.y, s.w, s.h, s.def, s.m];
+    expect(q.layers.specials.map(place)).toEqual(p.layers.specials.map(place));
+    expect(q.layers.specials.map((s) => q.key[s.k]?.special)).toEqual(["smyrna2", "own:t"]);
+    expect(q.specialDefs?.["own:t"]?.lines).toEqual(p.specialDefs["own:t"]!.lines);
+    expect(q.layers.segments).toHaveLength(1);
+    expect(q.key[q.layers.segments[0]!.k]?.t).toBe("back");
+    // someone else's reading of the same file (our attributes ignored): the lines, as backstitch
+    const theirs = importOxs(xml.replace(/ stitchwork[_a-z]*="[^"]*"/g, ""), ALL_SYMBOLS).pattern;
+    expect(theirs.layers.specials).toHaveLength(0);
+    expect(theirs.layers.segments).toHaveLength(7);
+    expect(theirs.layers.segments.every((l) => theirs.key[l.k]?.t === "back")).toBe(true);
+  });
+
   it("numbered organizer: bare numbers in the file, organizer mode read back unchanged", () => {
     const p = createPattern(2, 1, "Org");
     p.customs["custom:o1"] = { id: "custom:o1", kind: "thread", brand: ORGANIZER, code: "1", name: "", hex: "#336699" };

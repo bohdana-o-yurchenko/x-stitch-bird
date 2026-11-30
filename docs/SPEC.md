@@ -2397,15 +2397,20 @@ chart whose picture can't be loaded is drawn again once, not over and over.
 ### 15.51 Does your app read it? — test files to check reader apps (2026-11-19)
 Apps read our files differently (one skips some bead sizes, another shows ¼ stitches as petites — `docs/IMPORT-PARITY.md`).
 `/[locale]/check`, for everyone, signed in or not:
-- **Three test files**, one per tab: the **.oxs** (72 samples), the **PDF for Pattern Keeper** (26: what it tracks,
-  and — marked *should be missing* — what it leaves out on purpose), the **PDF chart to print** (34: every stitch,
+- **Three test files**, one per tab: the **.oxs** (75 samples), the **PDF for Pattern Keeper** (26: what it tracks,
+  and — marked *should be missing* — what it leaves out on purpose), the **PDF chart to print** (36: every stitch,
   bead and line on its three views; the key, cover, pages). Each sample sits in a box with its **number drawn on the
   chart** — backstitch digits in DMC 310 on the .oxs chart, whole crosses of DMC 3799 on the PDF charts (Pattern
   Keeper carries nothing else); 5 empty cells all round each chart (the .oxs's #72 sits on its bottom edge, its box
-  reaching down to it); checks of the whole file (key, pages) come last, numbered on. The charts are built by
+  reaching down to it; #75, a 5 × 5 Rhodes heart, reaches into the margin below its row); checks of the whole file (key, pages) come last, numbered on. The charts are built by
   `core/readerCheck` (`oxsSuite`, `pkSuite`, `pdfSuite`); sample ids never change once released (marks are stored
   by them), new samples go at the end. The .oxs is also `tests/fixtures/oxs-showcase/showcase.oxs`, described in
   `showcase.txt` (`oxsShowcase.test.ts`).
+- **Special stitches** (2026-11-30): .oxs #73 Smyrna cross over 1 cell, #74 over 4 cells, #75 Rhodes heart; the PDF
+  chart *smyrnas* and *rhodesHeart*. OXS has **no element for a special stitch** — neither Ursa's list of object types
+  nor XSPro's additions (checked 2026-11-30) has Smyrna, Rhodes or any other — so they go as their lines, plain
+  `<backstitch>` to other apps, the palette item named "… (Smyrna cross over 1 cell)"; what's checked is how an app
+  shows those lines. This app reads them back as special stitches (§15.58).
 - **The page**: what it's for and three steps (download · open in your app · go by number); the tabs; the check's
   bar — the app's name (suggestions per file), **Download**, progress (fine / with issues), **Results**, **Clear
   the check**; the chart as this app shows it (zoom, fit; nothing to edit) beside the list, under headings. A number
@@ -2633,8 +2638,12 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   of their own (**Special stitches** in show / hide). Totals count them.
 - **Swapping**: on the chart, an entry may become another special stitch of the same size (the placed ones follow);
   not one of another size, nor another kind.
-- **Exports**: drawn and exported as their lines — `.oxs` backstitch (palette name "… (Smyrna cross over 4 cells)"),
-  PDF chart lines, Pattern Keeper as lines. Thread used: their lines' length, like backstitch.
+- **Exports**: drawn and exported as their lines — `.oxs` backstitch (palette name "… (Smyrna cross over 4 cells)";
+  OXS has no element for special stitches), PDF chart lines, Pattern Keeper as lines. This app's own `.oxs` reads back
+  as special stitches (2026-11-30): each line carries `stitchwork_special` (which stitch), the first also
+  `stitchwork_block` (x, y, w, h), `stitchwork_def` and `stitchwork_turn`; your own stitches' drawings are in the
+  properties' `stitchwork_specials`. Other apps ignore those and get the lines; one that can't be rebuilt here (an
+  unknown stitch, off the chart) comes in as backstitch in its colour. Thread used: their lines' length, like backstitch.
 - **How to stitch** page in the PDF to print (Print ▸ *Also* ▸ *How to stitch*, on by default; `core/formats/pdf/
   howTo.ts`): after the instructions, a card per kind of stitch the chart has — cross, half cross, ¾, ¼, petite,
   backstitch, French knot, bead, floss + bead, bead between cells, each special stitch — numbered drawings (odd

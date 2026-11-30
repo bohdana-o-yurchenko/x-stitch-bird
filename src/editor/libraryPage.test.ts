@@ -277,3 +277,37 @@ describe("what the list shows about a pattern", () => {
     expect(await lib.current()).toBeNull();
   });
 });
+
+describe("which saved patterns use a colour or a special stitch (SPEC §15.57, §15.62)", () => {
+  it("each colour and each special stitch maps to the patterns that use them; unreadable patterns use nothing", async () => {
+    const w = world();
+    add(w, "A");
+    add(w, "B");
+    // and one with a Smyrna cross
+    const p = createPattern(5, 5, "C");
+    const k = addEntry(p, { t: "special", src: "dmc:321", n: 2, special: "smyrna1" }, ALL_SYMBOLS);
+    p.layers.specials.push({ x: 0, y: 0, w: 1, h: 1, def: "smyrna1", k });
+    const c = serializePattern(p);
+    w.files.set(c.id, c);
+    // one that can't be read
+    w.files.set("broken", { id: "broken", name: "Broken" } as unknown as PatternFile);
+    const lib = createLibrary(w.p);
+    const colours = await lib.colourUses();
+    expect(colours.get("dmc:310")?.map((s) => s.name).sort()).toEqual(["A", "B"]);
+    expect(colours.get("dmc:321")?.map((s) => s.name)).toEqual(["C"]);
+    const specials = await lib.specialUses();
+    expect([...specials.keys()]).toEqual(["smyrna1"]);
+    expect(specials.get("smyrna1")!.map((s) => s.name)).toEqual(["C"]);
+  });
+
+  it("the list out of reach: nothing used anywhere", async () => {
+    const w = world();
+    add(w, "A");
+    w.p.patterns.list = async () => {
+      throw new Error("offline");
+    };
+    const lib = createLibrary(w.p);
+    expect((await lib.colourUses()).size).toBe(0);
+    expect((await lib.specialUses()).size).toBe(0);
+  });
+});

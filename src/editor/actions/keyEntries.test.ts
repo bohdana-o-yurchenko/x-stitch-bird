@@ -6,7 +6,7 @@ import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import { memoryPersistence } from "../../../tests/support/memoryPersistence";
 import { Editor } from "../createEditor";
 import { loadPattern } from "./pattern";
-import { commitEntry, deleteEntry, draftFor, draftSymbol, draftForDuplicate, duplicateOf, resolveDraftSource, type KeyDraft } from "./keyEntries";
+import { addCustomColour, commitEntry, deleteEntry, draftColour, draftFor, draftSymbol, draftForDuplicate, duplicateOf, resolveDraftSource, updateCustomColour, type KeyDraft } from "./keyEntries";
 
 /** The key-entry rules behind the add/edit form (SPEC §8). */
 let ed: Editor, red: number;
@@ -220,5 +220,65 @@ describe("default materials", () => {
   it("prefers a black thread", () => {
     withBrands(["DMC"]);
     expect(draftFor(ed).thread).toBe("dmc:310");
+  });
+});
+
+describe("the form's draft for each kind (SPEC §8)", () => {
+  it("editing reads the entry back: a bead, floss + bead, a blend, backstitch and a special stitch without strands", () => {
+    const p = ed.doc;
+    const bead = addEntry(p, { t: "bead", src: "bead:00557" }, ALL_SYMBOLS);
+    p.combos["combo:x"] = { thread: "dmc:310", bead: "bead:00557" };
+    const combo = addEntry(p, { t: "combo", src: "combo:x", n: 2, st: "full" }, ALL_SYMBOLS);
+    p.blends["blend:x"] = { parts: [{ id: "dmc:310", n: 1 }, { id: "dmc:White", n: 2 }] };
+    const blend = addEntry(p, { t: "thread", src: "blend:x", n: null, st: "full" }, ALL_SYMBOLS);
+    const back = addEntry(p, { t: "back", src: "dmc:310", n: null }, ALL_SYMBOLS);
+    const special = addEntry(p, { t: "special", src: "dmc:321", n: null, special: "smyrna2" }, ALL_SYMBOLS);
+    expect(draftFor(ed, bead)).toMatchObject({ t: "bead", bead: "bead:00557" });
+    expect(draftFor(ed, combo)).toMatchObject({ t: "combo", thread: "dmc:310", bead: "bead:00557" });
+    expect(draftFor(ed, blend)).toMatchObject({ mode: "blend", slots: [{ id: "dmc:310", n: 1 }, { id: "dmc:White", n: 2 }] });
+    expect(draftFor(ed, back).n).toBe(1);
+    expect(draftFor(ed, special)).toMatchObject({ t: "special", special: "smyrna2", n: 2 });
+    // a duplicate of nothing: a fresh draft
+    expect(draftForDuplicate(ed, 99).t).toBe("thread");
+  });
+
+  it("switching kinds: a line style when becoming backstitch, a symbol when becoming a cross; the same family keeps it", () => {
+    const d = draft();
+    expect(draftSymbol(ed, d, "thread").sym).toBe(d.sym);
+    const line = draftSymbol(ed, d, "back");
+    expect(line.sym).toMatch(/^line:/);
+    expect(draftSymbol(ed, { ...d, sym: line.sym }, "special").sym).toBe(line.sym);
+    expect(draftSymbol(ed, { ...d, sym: line.sym }, "knot").sym).not.toMatch(/^line:/);
+  });
+
+  it("the preview colour: a new floss + bead and a new blend before they exist; nothing without a special stitch chosen", () => {
+    expect(draftColour(ed, draft({ t: "combo", thread: "dmc:310", bead: "bead:00557" }))?.bead?.id).toBe("bead:00557");
+    expect(draftColour(ed, draft({ mode: "blend", slots: [{ id: "dmc:310", n: 1 }, { id: "dmc:321", n: 1 }] }))?.isBlend).toBe(true);
+    expect(draftColour(ed, draft({ t: "special", special: "" }))).toBeUndefined();
+    expect(draftColour(ed, draft({ t: "combo", thread: "", bead: "bead:00557" }))).toBeUndefined();
+    expect(Object.keys(ed.doc.combos)).toHaveLength(0);
+    expect(duplicateOf(ed, draft({ t: "combo", thread: "dmc:310", bead: "bead:00557" }))).toBe(0);
+  });
+
+  it("adding an entry from a tool that can't draw it switches to Draw; a special stitch is turned on in the pattern", () => {
+    ed.setTool("eraser");
+    const i = commitEntry(ed, draft({ t: "special", special: "rhodes", n: 2, sym: "line:solid" }));
+    expect(ed.state.tool).toBe("pencil");
+    expect(ed.doc.specialsOn).toContain("rhodes");
+    // deleting the active entry: none active
+    deleteEntry(ed, i!);
+    expect(ed.state.activeEntry).toBe(0);
+  });
+
+  it("own colours: added to the pattern (and its brand to the pattern's brands), changed in place — entries follow", () => {
+    ed.doc.brands = ["DMC"];
+    const id = addCustomColour(ed, { kind: "thread", brand: "Kreinik", code: "032", name: "Pearl", hex: "#EEEEEE" });
+    expect(ed.doc.brands).toEqual(["DMC", "Kreinik"]);
+    const k = commitEntry(ed, draft({ thread: id }))!;
+    updateCustomColour(ed, id, { brand: "Weeks", hex: "#111111" });
+    expect(ed.doc.brands).toEqual(["DMC", "Kreinik", "Weeks"]);
+    expect(ed.doc.customs[id]!.hex).toBe("#111111");
+    expect(ed.doc.key[k]!.src).toBe(id);
+    updateCustomColour(ed, "custom:none", { hex: "#000000" });
   });
 });

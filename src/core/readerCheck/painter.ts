@@ -1,6 +1,7 @@
 import { createPattern } from "../pattern/createPattern";
 import { keyFor } from "../pattern/keyEntries";
 import type { Corner, KeyEntry, KeyIndex, PartialKindId, Pattern, Rect } from "../pattern/types";
+import { placeSpecialAt, specialDef } from "../specials/specials";
 import { ALL_SYMBOLS } from "../symbols/symbols";
 import type { CheckItem, CheckSuite, CheckKind, Words } from "./types";
 
@@ -40,12 +41,18 @@ export class Painter {
   bead = (src: string, st?: "point") => this.k({ t: "bead", src, ...(st && { st }) });
   back = (src: string, n: number | null = 1, more: Partial<KeyEntry> = {}) => this.k({ t: "back", src, n: src.startsWith("blend:") ? null : n, ...more });
   knot = (src: string, n: number | null = 2, wraps?: number) => this.k({ t: "knot", src, n: src.startsWith("blend:") ? null : n, ...(wraps && { wraps }) });
+  special = (src: string, special: string, n: number | null = 2) => this.k({ t: "special", src, n: src.startsWith("blend:") ? null : n, special });
 
   cell = (x: number, y: number, v: KeyIndex) => void this.cells.push([x, y, "stitches", v]);
   beadAt = (x: number, y: number, v: KeyIndex) => void this.cells.push([x, y, "beads", v]);
   part = (x: number, y: number, kind: PartialKindId, c: Corner, v: KeyIndex) => void this.parts.push([x, y, kind, c, v]);
   line = (x1: number, y1: number, x2: number, y2: number, v: KeyIndex) => void this.p.layers.segments.push({ x1, y1, x2, y2, k: v });
   point = (x: number, y: number, v: KeyIndex) => void this.p.layers.knots.push({ x, y, k: v });
+  /** A special stitch with its block's top-left cell at (x, y). */
+  specialAt = (x: number, y: number, v: KeyIndex) => {
+    const def = specialDef(this.p, this.p.key[v]?.special);
+    if (def) this.p.layers.specials.push(placeSpecialAt(def, x, y, v));
+  };
   row = (x: number, y: number, n: number, v: KeyIndex) => {
     for (let i = 0; i < n; i++) this.cell(x + i, y, v);
   };

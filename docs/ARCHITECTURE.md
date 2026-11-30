@@ -445,6 +445,7 @@ export interface EntryKind {
   marks: 'symbol' | 'lineStyle';   // a chart symbol, or a line style in a line colour
   leans: boolean;                  // half crosses: a mirrored copy uses a twin entry
   beads: 'none' | 'only' | 'withFloss';
+  floss: 'cells' | 'lines' | 'points' | 'none';   // how its floss is counted: labels and the shopping list ask this
 }
 ```
 The key form builds its sections from `fields`, and offers only the kinds the pattern uses (SPEC §15.65). The

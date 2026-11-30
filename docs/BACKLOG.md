@@ -55,12 +55,10 @@ DONE (on dev, not released) 10) redesign 'new empty' window to add option 'speci
 DONE 12) user guides and probably an AI assistant that exaplains how to do one or another
 DONE 11) FIX preview deploy on the vercel. also can our migrations roll out automatically????
 
-
-11) intoduce more icons. match with pattern maker. fix the export oxs so it displays the icons??? 
-
-14) add fabricks!!! each fabric has a dmc code associated with it. so it's totally real 
-
-13) follow up : introduce 'my stash'. then introduce my projects. where i can add my kits and it would help me specify if i got all the necesary supplyes or if i can use smth from my stash 
+10) rework the totals. and floss and fabric usage as well as the 10% to make it a proper calculator 
+11) intoduce more icons. match with pattern maker. fix the export oxs so it displays the icons???
+14) fabricks!!! each fabric has a dmc code associated with it. so it's totally real
+13) 'my stash'. then introduce my projects. where i can add my kits and it would help me specify if i got all the necesary supplyes or if i can use smth from my stash 
 
 14) rework the floss and beads matching. using some existing trnalstion tables. 
 
@@ -115,6 +113,9 @@ DONE 4) when i have a bead key on and move the mouse OFF the canvas and click - 
 | B26 | Specialty stitches beyond fixed blocks: long stitch, lazy daisy, … (fixed blocks: done, §15.58) | L | new optional layer |
 | B27 | Stash management | XL | new server tables |
 | B28 | `.saga` import (Cross Stitch Saga) | ? | none |
+| B29 | Each stitch kind as one "card": its drawings, and the key form's sections by its fields (code only) | M | none |
+| B30 | Zooming without redrawing the whole chart each step | S–M | none |
+| B31 | Opening a big pattern without a pause: the counts off the main thread, the first drawing in pieces | M | none |
 
 **Suggested order** (value for the effort): merge B21 (built) → B2, B3, B4 together (one "fabric & shopping"
 release) → B1 (bug) → B10 (§15.27's ranking) → B8 → B24 → B27.
@@ -316,6 +317,41 @@ crosses, upright cross, Rhodes, Rhodes hearts, Algerian eye, and your own drawn 
 any length, lazy daisies (a loop), bullion knots, couching… Each is a new kind of mark: the layer (optional field in
 `.xbird`), drawing, the tool, OXS (where it has them), the PDFs, the calculator. Also an idea from §15.61: breaking a
 placed special stitch into plain backstitch. Discussed: not yet.
+
+---
+
+## Code only — after the release (from the second architecture review, 2026-11-30)
+
+### B29. Each stitch kind as one "card" — M · after the release (ARCHITECTURE-REVIEW, second review §2)
+No visible change; makes the next kind of stitch (B26) mostly new code instead of edits all over. Adding special
+stitches needed new files *and* edits in about 15 others, because many places ask "is it a backstitch? a knot? a
+bead?" (116 such places, 2026-11-30).
+- **Drawing**: each kind brings its own drawing in one place — its key icon (`render/keyIcon.ts`), its square in the
+  PDF key and its marks on the PDF chart (`core/formats/pdf/chartPdf.ts`), its How to stitch pictures
+  (`core/formats/pdf/howTo.ts`); those ask the kind to draw itself instead of knowing every kind.
+- **The key form** (`ui/dialogs/key-entry/KeyEntryForm.tsx`, 15 such places; its actions
+  `editor/actions/keyEntries.ts`, 14): each part — colour, strands, stitch type, placement, wraps, symbol / line
+  style, special stitch — a small component; a kind's `fields` (`core/entryKinds/registry.ts`) pick which show.
+- Done towards it already: the `floss` trait (how a kind's floss is counted) — labels and the shopping list ask it.
+- Check: the contract suites (`render/entryKindContract.test.ts`) and the e2e key-form tests, unchanged.
+
+### B30. Zooming without redrawing the whole chart each step — S–M
+Each wheel step redraws the whole chart: 64–67 ms with the CPU slowed 4× (about 16 ms on a normal computer) —
+smooth on most machines, jerky on weak ones (`pnpm test:perf`, 2026-11-30). While zooming, stretch the image already
+drawn; redraw it sharp once the wheel stops (~150 ms). Check with `pnpm test:perf` (the zoom figure) and that the
+chart is sharp after zooming.
+
+### B31. Opening a big pattern without a pause — M
+Measured 2026-11-30 (`pnpm test:perf`, 1000 × 1000, CPU 4× slower): right after a pattern opens there are one or two
+long tasks — 230 ms together (roughly 60 ms on a normal computer), once per opening; after a 2-second pause, none, so
+it isn't hovering. A CPU profile shows what it is:
+- **the first full drawing** of the new chart into the cached image (`render/ChartRenderer.ts` → `ContentTracker`
+  sees a new pattern → "all"), about 150 ms;
+- **the counts** for the totals and the shopping list (`ui/side/useUsage.ts`: `computeUsage` + the calculator, in a
+  React `useMemo` once editing settles), about 117 ms.
+Fix: the counts in the worker that already serializes for autosave (`workers/jobs.worker.ts`), the panel showing the
+last figures until they come; the first drawing in tiles over a few frames, the visible part first. Small gain (once
+per opening), some risk — after the release.
 
 ---
 

@@ -110,8 +110,8 @@ test("signed in: the page is a tab of the top bar; the .oxs can be checked in se
   await page.getByTestId("check-new").click();
   await page.getByTestId("check-app").fill("Ruta Stitch");
   const runs = page.getByRole("list", { name: "Your checks" });
-  await expect(runs.getByRole("listitem").filter({ hasText: "Хрестики" })).toContainText("1/72");
-  await expect(runs.getByRole("listitem").filter({ hasText: "Ruta Stitch" })).toContainText("0/72");
+  await expect(runs.getByRole("listitem").filter({ hasText: "Хрестики" })).toContainText("1/75");
+  await expect(runs.getByRole("listitem").filter({ hasText: "Ruta Stitch" })).toContainText("0/75");
   await expect(page.getByTestId("check-problem")).toHaveCount(0);
 });
 
@@ -123,5 +123,5 @@ test("signed in, the account can't be reached: said so, marks kept in this brows
   await page.getByTestId("check-item-2").click();
   await page.getByTestId("check-ok").click();
   await page.reload();
-  await expect(page.getByText("1 of 72 checked")).toBeVisible();
+  await expect(page.getByText("1 of 75 checked")).toBeVisible();
 });

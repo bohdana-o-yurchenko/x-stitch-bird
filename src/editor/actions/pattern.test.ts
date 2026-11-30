@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import { testEditor } from "../../../tests/support/editorHarness";
+import { createPattern } from "@/core/pattern/createPattern";
+import { addEntry } from "@/core/pattern/keyEntries";
+import { ALL_SYMBOLS } from "@/core/symbols/symbols";
+import { newPattern, replaceDoc, setPatternSettings } from "./pattern";
+
+/* The pattern as a whole: a new one, one changed elsewhere, its settings, what it uses (SPEC §15.34, §15.63). */
+describe("pattern actions", () => {
+  it("New like this pattern: its key, colours, special stitches and settings come along; the dialog's choices apply", () => {
+    const { ed } = testEditor();
+    ed.doc.specialDefs = { "own:t": { id: "own:t", name: "Tick", w: 1, h: 1, lines: [{ x1: 0, y1: 0.5, x2: 0.5, y2: 1 }] } };
+    ed.doc.specialsOn = ["own:t"];
+    ed.doc.strands = 3;
+    const keyBefore = ed.doc.key.filter(Boolean).length;
+    newPattern(ed, { name: "  ", w: 2000, h: 3, count: 16, keepKey: true, knots: false, back: false, partials: false });
+    const p = ed.doc;
+    expect([p.name, p.w, p.h, p.count, p.strands]).toEqual(["Untitled pattern", 1000, 5, 16, 3]);
+    expect(p.key.filter(Boolean)).toHaveLength(keyBefore);
+    expect(p.specialDefs?.["own:t"]?.name).toBe("Tick");
+    expect(p.specialsOn).toEqual(["own:t"]);
+    expect([p.noKnots, p.noBack, p.noPartials]).toEqual([true, true, true]);
+    // a blank key: nothing of the old one; special stitches off
+    newPattern(ed, { name: "Blank", w: 10, h: 10, count: 14, keepKey: false, specials: null });
+    expect(ed.doc.key.filter(Boolean)).toHaveLength(0);
+    expect(ed.doc.specialsOn).toBeUndefined();
+  });
+
+  it("changed in another window: the content replaced, undo starts afresh, the entry kept when it's still there", () => {
+    const { ed } = testEditor();
+    const k = ed.state.activeEntry;
+    ed.commands.run("history.undo");
+    const q = createPattern(10, 10, "From elsewhere");
+    addEntry(q, { t: "thread", src: "dmc:321", n: 2, st: "full" }, ALL_SYMBOLS);
+    replaceDoc(ed, q);
+    expect(ed.doc.name).toBe("From elsewhere");
+    expect(ed.state.activeEntry).toBe(k);
+    expect(ed.history.canUndo).toBe(false);
+    // its key without that entry: the first there is
+    const r = createPattern(10, 10, "Other");
+    replaceDoc(ed, r);
+    expect(ed.state.activeEntry).toBe(0);
+  });
+
+  it("settings: a blank name is Untitled, brands without repeats, grid numbering and fabric as given", () => {
+    const { ed } = testEditor();
+    setPatternSettings(ed, { name: " ", count: 18, fabric: "#000000", brands: ["DMC", "Anchor", "DMC"], grid: { x0: 0, y0: 0, label: 5, fromCentre: true } });
+    expect([ed.doc.name, ed.doc.count, ed.doc.fabric, ed.doc.brands, ed.doc.grid.fromCentre]).toEqual(["Untitled pattern", 18, "#000000", ["DMC", "Anchor"], true]);
+  });
+
+  it("partial stitches off and on; not off while the chart has some", () => {
+    const t = testEditor();
+    t.ed.commands.run("pattern.setPartials", false);
+    expect(t.ed.doc.noPartials).toBe(true);
+    t.ed.commands.run("pattern.setPartials", false);
+    t.ed.commands.run("pattern.setPartials", true);
+    expect(t.ed.doc.noPartials).toBeUndefined();
+    t.ed.doc.layers.partials.set(0, [{ kind: "petite", corner: 0, k: t.ed.state.activeEntry }]);
+    t.ed.commands.run("pattern.setPartials", false);
+    expect(t.ed.doc.noPartials).toBeUndefined();
+    expect(t.lastToast()).toBe("toasts.partialsUsed");
+  });
+});

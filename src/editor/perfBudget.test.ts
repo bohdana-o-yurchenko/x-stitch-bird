@@ -12,6 +12,8 @@ import { ContentTracker } from "@/render/contentTracker";
  * small slowdowns. The browser check with a slowed-down CPU is `pnpm test:perf`.
  */
 const BIG = 1000;
+/** Under coverage everything runs instrumented, several times slower: the budgets stretch (vitest.config.mts). */
+const SLACK = Number(process.env.PERF_SLACK ?? 1);
 
 function bigChart(): Pattern {
   const p = createPattern(BIG, BIG);
@@ -44,7 +46,7 @@ describe(`time budgets on a ${BIG}×${BIG} chart`, () => {
       p.layers.stitches[5] = (p.layers.stitches[5]! % 60) + 1;
       h.commit();
     });
-    expect(ms).toBeLessThan(60);
+    expect(ms).toBeLessThan(60 * SLACK);
   });
 
   it("one stroke step: finding what to draw again", () => {
@@ -54,15 +56,15 @@ describe(`time budgets on a ${BIG}×${BIG} chart`, () => {
       p.layers.stitches[7] = (p.layers.stitches[7]! % 60) + 1;
       t.changes(p);
     });
-    expect(ms).toBeLessThan(40);
+    expect(ms).toBeLessThan(40 * SLACK);
   });
 
   it("saving: the pattern as its document (done off the main thread in the app)", () => {
-    expect(median(() => serializePattern(p), 3)).toBeLessThan(400);
+    expect(median(() => serializePattern(p), 3)).toBeLessThan(400 * SLACK);
   });
 
   it("opening it", () => {
     const f = serializePattern(p);
-    expect(median(() => parsePattern(f, ["A"]), 3)).toBeLessThan(600);
+    expect(median(() => parsePattern(f, ["A"]), 3)).toBeLessThan(600 * SLACK);
   });
 });
