@@ -36,7 +36,7 @@ export function ThreadList({ items, view, picked, onPick, onDuplicate }: { items
                   {e.code}
                   {i.own && <span className={s.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" />}
                 </b>
-                {e.name !== e.code && <span className={s.name}>{e.name}</span>}
+                {e.name && e.name !== e.code && <span className={s.name}>{e.name}</span>}
                 <small className={s.brand}>{e.brand}</small>
               </span>
             </button>

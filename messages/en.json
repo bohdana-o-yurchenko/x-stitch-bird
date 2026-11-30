@@ -163,7 +163,11 @@
     "fromCentre": "Number from centre",
     "ct20": "20 ct over 1",
     "ct24": "24 ct over 1",
+    "ct25": "25 ct over 1",
+    "ct28": "28 ct over 1",
     "ct31": "31 ct over 1",
+    "ct32": "32 ct over 1",
+    "ct36": "36 ct over 1",
     "extend": "Extend canvas…",
     "crop": "Crop to content",
     "fabricGroup": "Fabric"
@@ -1694,7 +1698,7 @@
     },
     "palettes": {
       "title": "Every floss and bead",
-      "text": "DMC, Anchor, Madeira and Dimensions floss, Mill Hill and Preciosa beads — built in. Add your own threads and beads, blends, floss + bead."
+      "text": "DMC, Anchor, Madeira, Dimensions and Avrora floss, Mill Hill and Preciosa beads — built in. Add your own threads and beads, blends, floss + bead."
     },
     "checks": {
       "title": "Checks before you stitch",

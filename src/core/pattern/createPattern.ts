@@ -2,6 +2,12 @@ import type { GridNumbering, Layers, Pattern } from "./types";
 
 export const DEFAULT_FABRIC = "#F7F4EC";
 export const DEFAULT_GRID: GridNumbering = { x0: 1, y0: 1, label: 10, fromCentre: false };
+/** Fabric counts offered (SPEC §9.3 item 4): Aida 11–18, the rest over 1. 14.01 / 16.01 (over 2) are legacy only. */
+export const FABRIC_COUNTS: readonly number[] = [11, 14, 16, 18, 20, 24, 25, 28, 32, 36];
+/** Counts no longer offered but kept by patterns (and files) that use them: 31 over 1 became 32 over 1. */
+export const LEGACY_FABRIC_COUNTS: readonly number[] = [31];
+/** Counts an imported file keeps; anything else becomes 14. */
+export const importedCount = (n: number): number => (FABRIC_COUNTS.includes(n) || LEGACY_FABRIC_COUNTS.includes(n) ? n : 14);
 export const MIN_SIZE = 5;
 export const MAX_SIZE = 1000;
 

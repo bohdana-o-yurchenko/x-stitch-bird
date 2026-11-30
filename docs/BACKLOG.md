@@ -111,7 +111,7 @@ DONE 4) when i have a bead key on and move the mouse OFF the canvas and click - 
 | B22 | PCStitch `.pat` import | M–L | none |
 | B23 | Other apps' PDFs: part stitches, knots, beads; more apps | M–L | none |
 | B24 | Floss usage rework; plastic canvas and wooden bases | L | optional settings |
-| B25 | More thread brands (data; Dimensions done) | L | new brand ids |
+| B25 | More thread brands (data; Dimensions, Avrora done) | L | new brand ids |
 | B26 | Specialty stitches beyond fixed blocks: long stitch, lazy daisy, … (fixed blocks: done, §15.58) | L | new optional layer |
 | B27 | Stash management | XL | new server tables |
 | B28 | `.saga` import (Cross Stitch Saga) | ? | none |
@@ -211,7 +211,7 @@ Autofill (§15.11) matches printed symbols. Charts without symbols (colour block
 colour: matched against the colour of the examples given for each key entry, with the same "sure / unsure" rule.
 
 ### B13. Brand tools (rest of §15.8) — M
-Built: brands per pattern, DMC / Anchor / Madeira / Dimensions catalogues, Anchor's "≈ DMC …", own threads in any
+Built: brands per pattern, DMC / Anchor / Madeira / Dimensions / Avrora catalogues, Anchor's "≈ DMC …", own threads in any
 brand, OXS brand prefixes (§15.28, §15.42); the Floss / Beads colour panel shows each colour in the other brands
 (conversion chart, else nearest by CIEDE2000), lighter / darker and similar colours. Still open:
 - **Convert key to brand…** — replaces every thread with its equivalent, keeps symbols and chart; a version is
@@ -295,8 +295,8 @@ waste (tails, travel at the back), so it undercounts on confetti areas; no metre
 stitching style is the default (loop start, waste knot)?
 
 ### B25. More thread brands — data (§15.8) — L in total, S–M per brand
-Built in: DMC, Anchor (445), Madeira (369), Dimensions, from openly licensed data (§15.28). Asked for by users
-(2026-11-16): ~~Dimensions~~ (done), **Palmira, Avrora, Kreinik, Rainbow Gallery, Weeks Dye Works**; also Cosmo and vintage lines on old
+Built in: DMC, Anchor (445), Madeira (369), Dimensions, Avrora (123, no colour names), from openly licensed data (§15.28). Asked for by users
+(2026-11-16): ~~Dimensions~~ (done), ~~Avrora~~ (done), **Palmira, Kreinik, Rainbow Gallery, Weeks Dye Works**; also Cosmo and vintage lines on old
 paper charts (J&P Coats).
 - Per brand: codes, names, a screen colour, an equivalent table where published — **only from openly licensed
   data** (the stitchmate.app library may not be reused). Until then people add them as their own threads.

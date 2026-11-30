@@ -81,7 +81,7 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
           {e.brand} {e.code}
           {item.own && <span className={s.yours}>{t("yours")}</span>}
         </h2>
-        {e.name !== e.code && <p className={s.name}>{e.name}</p>}
+        {e.name && e.name !== e.code && <p className={s.name}>{e.name}</p>}
         <p className={s.facts}>
           <button type="button" className={s.hex} onClick={() => void copyText(e.hex).then((ok) => setCopied(ok ? e.id : null))} title={t("copyHex")}>{copied === e.id ? t("copied") : e.hex}</button>
           <span>{facts}</span>

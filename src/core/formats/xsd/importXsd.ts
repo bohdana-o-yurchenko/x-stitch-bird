@@ -1,5 +1,5 @@
 import { libraryColor } from "../../catalog/catalog";
-import { createPattern, MAX_SIZE, shortId } from "../../pattern/createPattern";
+import { createPattern, importedCount, MAX_SIZE, shortId } from "../../pattern/createPattern";
 import { keyFor } from "../../pattern/keyEntries";
 import { canPlacePartial } from "../../pattern/occupancy";
 import type { Corner, KeyEntry, KeyIndex, Pattern, StitchTypeId } from "../../pattern/types";
@@ -23,15 +23,13 @@ const CORNER: Record<XsdCorner, Corner> = { tl: 0, tr: 1, br: 2, bl: 3 };
 /** The corners a half's diagonal leaves free: where a quarter makes it a three-quarter. */
 const FREE: Record<"/" | "\\", Corner[]> = { "/": [0, 2], "\\": [1, 3] };
 
-const FIT_COUNTS = [11, 14, 16, 18, 20, 24, 31];
-
 export function importXsd(data: Uint8Array, symbols: readonly string[], opts: OxsImportOptions & { name?: string } = {}): { pattern: Pattern; report: OxsImportReport } {
   const project = opts.unmatched === "project";
   const x = readXsd(data);
   if (x.width > MAX_SIZE || x.height > MAX_SIZE) throw new XsdFormatError(`larger than ${MAX_SIZE} × ${MAX_SIZE}`);
   const w = x.width, h = x.height;
   const p = createPattern(w, h, x.info.title || opts.name || "Imported pattern");
-  p.count = FIT_COUNTS.includes(x.count) ? x.count : 14;
+  p.count = importedCount(x.count);
   if (/^[0-9A-F]{6}$/.test(x.fabric.color)) p.fabric = "#" + x.fabric.color;
   const meta = p.meta;
   if (x.info.author) meta.designer = x.info.author;

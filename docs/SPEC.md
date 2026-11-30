@@ -362,7 +362,7 @@ References · Chart checks · Totals & shopping list | Fabric & size · This pat
 While a key entry is added or edited, its form takes the whole panel (§8).
 
 4. *Old app:* Collapsible **Fabric & size**: fabric count select (11/14/16/18 ct Aida, 28 ct over 2, 32 ct over 2),
-   *new app:* 11/14/16/18 ct Aida and 20/24/31 ct over 1; "28/32 ct over 2" are no longer offered but still shown
+   *new app:* 11/14/16/18 ct Aida and 20/24/25/28/32/36 ct over 1 (`FABRIC_COUNTS`; 31 over 1 became 32 — like the over-2 ones, still shown and kept where used); "28/32 ct over 2" are no longer offered but still shown
    (and kept) for a pattern that already uses them. The same list is in the New dialog and accepted from OXS.
    The side panel scrolls as a whole when its sections don't fit; the key list shrinks first (to 180 px).
    fabric colour picker, **Resize…** button, size info (§7.3).
@@ -1292,7 +1292,7 @@ step, a version saved first.
 Built: thread brands per pattern, the **DMC**, **Anchor** and **Madeira** catalogues with Anchor's DMC equivalents,
 own threads in any brand (§15.28), brand prefixes in OXS (§15.42). Still open — converting a key to another brand,
 equivalents shown in the key, discontinued DMC codes, the shopping list by brand (BACKLOG B13) and more brands' data
-(Kreinik, Dimensions, Palmira, … — BACKLOG B25).
+(Kreinik, Palmira, … — BACKLOG B25).
 
 ### 15.10 PDF chart export — Pattern Keeper–compatible (implemented; works in Pattern Keeper since 2026-11-15)
 **Pattern ▾ ▸ PDF for Pattern Keeper.** A multi-page A4 PDF that the Android app **Pattern Keeper** can import
@@ -1914,7 +1914,7 @@ import (§15.42), Pattern Maker `.xsd` import (§15.56) and other apps' PDF char
 "Start with the same key" keeps the old brands too) and in the picker: one tab per brand, **+ Brand** adds one (a
 known brand or a new name), **×** removes one — only while no key entry uses it, never the last. A brand the key
 uses always shows. Built-in catalogues: **DMC**, **Anchor** (445, with the DMC equivalent of 342 shown as "≈ DMC …") and **Madeira**
-(369) — Anchor and Madeira from KXStitch's open colour schemes (GPL-2.0-or-later), the equivalents from convertfloss
+(369), **Dimensions** and **Avrora** (123 — numbers and colours, no names: the name line stays empty) — Anchor and Madeira from KXStitch's open colour schemes (GPL-2.0-or-later), the equivalents from convertfloss
 (MIT); `scripts/catalog/import-kxstitch.py`, credits in NOTICE.md. Built in like DMC (~10 KB compressed for both):
 colours are there at once, nothing to wait for. Mill Hill for beads, with their own picker. Other brands only from
 openly licensed data — the stitchmate.app colour library may not be reused (its terms forbid copying it); until
@@ -2544,7 +2544,7 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   | special stitch (Smyrna cross…) | a special stitch (§15.58): built-in when the drawing matches, else the pattern's own; off whole cells, its lines |
   | French knot | knot |
   | bead in a cell's middle / on a grid point | the cell's bead / a bead between cells (its own key entry) |
-  | brand: DMC, Anchor, Madeira, Dimensions, Mill Hill, Preciosa | the catalogue's colour (`resolveCode`, as for OXS) |
+  | brand: DMC, Anchor, Madeira, Dimensions, Avrora, Mill Hill, Preciosa | the catalogue's colour (`resolveCode`, as for OXS) |
   | any other brand (Kreinik…) | a colour of one's own under Pattern Maker's brand name |
   | blend | a blend, each part with its strands |
   | title, author, company, copyright, notes | name (else the file's name), designer, publisher, copyright, instructions |
@@ -2560,7 +2560,7 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
 
 ### 15.57 Floss and Beads: the whole catalogue (2026-11-23)
 - **My threads / My beads become Floss / Beads** (tabs, account menu): every colour of every built-in brand (DMC,
-  Anchor, Madeira, Dimensions; Mill Hill, Preciosa), your own among them with a small accent dot. Brands on the left
+  Anchor, Madeira, Dimensions, Avrora; Mill Hill, Preciosa), your own among them with a small accent dot. Brands on the left
   (built-in first, then your own — those can be renamed or deleted), All brands last; DMC (Mill Hill) shown first.
 - **Only mine** and **In my patterns** are switches at the top of the brands (they apply to all of them and combine;
   brands with nothing left hide). In my patterns reads your saved patterns once (`library.colourUses`).

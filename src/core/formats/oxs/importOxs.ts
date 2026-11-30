@@ -1,6 +1,6 @@
 import { DMC_BY_CODE, DMC, libraryColor, PRECIOSA } from "../../catalog/catalog";
 import { applyMaterials, ORGANIZER, type Materials } from "../../pattern/brands";
-import { createPattern, MAX_SIZE, shortId } from "../../pattern/createPattern";
+import { createPattern, importedCount, MAX_SIZE, shortId } from "../../pattern/createPattern";
 import { keyFor } from "../../pattern/keyEntries";
 import type { Corner, CustomColor, KeyEntry, KeyIndex, Pattern, StitchTypeId } from "../../pattern/types";
 import { snapHalf } from "../../geometry/geometry";
@@ -122,7 +122,7 @@ export function importOxs(text: string, symbols: readonly string[], opts: OxsImp
   if (w > MAX_SIZE || h > MAX_SIZE) throw new OxsFormatError(`larger than ${MAX_SIZE} × ${MAX_SIZE}`);
   const p = createPattern(w, h, pr.attrs.charttitle || "Imported pattern");
   const spi = Number(pr.attrs.stitchesperinch);
-  p.count = [11, 14, 16, 18, 20, 24, 31].includes(spi) ? spi : 14;
+  p.count = importedCount(spi);
   if (pr.attrs.author) p.meta.designer = pr.attrs.author;
   if (pr.attrs.copyright) p.meta.copyright = pr.attrs.copyright;
   if (pr.attrs.instructions) p.meta.instructions = pr.attrs.instructions;
