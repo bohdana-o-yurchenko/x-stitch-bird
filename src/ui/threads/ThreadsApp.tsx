@@ -9,11 +9,9 @@ import { BUILT_IN_THREAD_BRANDS } from "@/core/pattern/brands";
 import type { CustomColor } from "@/core/pattern/types";
 import type { PatternSummary } from "@/editor/types";
 import { createLibrary } from "@/editor/library";
-import { useRouter } from "@/i18n/navigation";
 import { useSignedInOnly } from "../account/useSignedInOnly";
-import { PageLoading } from "../common/AppBrand";
 import { Modal, cx, ui } from "../common/widgets";
-import { HomeFooter, HomeHeader } from "../home/HomeHeader";
+import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { ColourPanel } from "./ColourPanel";
 import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type InventoryView, type Item } from "./inventoryView";
@@ -59,11 +57,8 @@ const newId = () => `custom:${Math.random().toString(36).slice(2, 10)}`;
 export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const t = useTranslations("threadsPage");
   const lib = useMemo(() => createLibrary(), []);
-  const router = useRouter();
   const { session, isPending, allowed } = useSignedInOnly();
   const u = session?.user;
-  const user = u ? { email: u.email, ...(u.name ? { name: u.name } : {}) } : null;
-  const [signInOpen, setSignInOpen] = useState(false);
   const [threads, setThreads] = useState<CustomColor[] | null>(null);
   const [failed, setFailed] = useState(false);
   const catalogues = kind === "thread" ? THREAD_CATALOGUES : BEAD_CATALOGUES;
@@ -177,10 +172,9 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const brandChoices = (k: "thread" | "bead") => [...new Set([...(brand && k === kind ? [brand] : []), ...(k === "thread" ? BUILT_IN_THREAD_BRANDS : Object.keys(BEAD_CATALOGUES)), ...(threads ?? []).filter((c) => c.kind === k).map((c) => c.brand)])];
 
   // signed out there is only the editor (SPEC §15.39)
-  if (!allowed) return <PageLoading />;
+  if (!allowed) return null;
   return (
     <div className={cx(home.page, s.page)}>
-      <HomeHeader section={kind === "thread" ? "threads" : "beads"} user={user} pending={isPending} signInOpen={signInOpen} setSignInOpen={setSignInOpen} beforeSignOut={() => lib.forgetAccountHere()} onSignedOut={() => router.refresh()} />
       <main className={cx(home.main, s.main)}>
           <div className={s.layout}>
             <nav className={s.brandList} aria-label={t("brands")} data-testid="thread-brands">

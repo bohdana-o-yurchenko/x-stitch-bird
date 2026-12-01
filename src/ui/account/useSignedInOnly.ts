@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { EDITOR, useRouter } from "@/i18n/navigation";
-import { authClient } from "./authClient";
+import { useSession } from "./useSession";
 
 /**
  * My patterns, Threads, Beads and Account are for signed-in users only (SPEC §15.39): signed out there is just the
@@ -10,7 +10,7 @@ import { authClient } from "./authClient";
  * was just deleted, and the page says so). `allowed`: render the page; until then, nothing of it.
  */
 export function useSignedInOnly(stay = false) {
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending } = useSession();
   const router = useRouter();
   const out = !isPending && !session?.user;
   useEffect(() => {

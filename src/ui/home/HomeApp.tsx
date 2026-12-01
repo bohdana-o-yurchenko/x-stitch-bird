@@ -12,11 +12,10 @@ import type { PatternSummary } from "@/editor/types";
 import { EDITOR, Link, useRouter } from "@/i18n/navigation";
 import { pickFile } from "@/platform/files";
 import { useSignedInOnly } from "../account/useSignedInOnly";
-import { PageLoading } from "../common/AppBrand";
 import { Dropdown, Modal, cx, ui, type MenuItem } from "../common/widgets";
 import { NewPatternForm } from "../dialogs/NewPatternDialog";
 import { PdfPatternIntro } from "../dialogs/simpleDialogs";
-import { HomeFooter, HomeHeader } from "./HomeHeader";
+import { HomeFooter } from "./HomeHeader";
 import s from "./home.module.css";
 
 type Current = NonNullable<Awaited<ReturnType<Library["current"]>>>;
@@ -38,7 +37,6 @@ export default function HomeApp() {
   const signedIn = !!user;
   const [items, setItems] = useState<PatternSummary[] | null>(null);
   const [current, setCurrent] = useState<Current | null>(null);
-  const [signInOpen, setSignInOpen] = useState(false);
   const [moving, setMoving] = useState<{ done: number; count: number } | null>(null);
   /** The account filled up while moving: how many it holds at most. */
   const [full, setFull] = useState<number | null>(null);
@@ -56,7 +54,6 @@ export default function HomeApp() {
   const [usage, setUsage] = useState<AccountUsage | null>(null);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<"recent" | "name">("recent");
-  const router = useRouter();
   /** When the page was opened: "edited" for the last pattern while its saved copy isn't listed yet. */
   const [openedAt] = useState(Date.now);
 
@@ -92,10 +89,9 @@ export default function HomeApp() {
   const actions = { lib, signedIn, onChanged: refresh, onNotice: setNotice };
 
   // signed out there is only the editor (SPEC §15.39)
-  if (!allowed) return <PageLoading />;
+  if (!allowed) return null;
   return (
     <div className={s.page}>
-      <HomeHeader section="patterns" user={user} pending={isPending} signInOpen={signInOpen} setSignInOpen={setSignInOpen} beforeSignOut={() => lib.forgetAccountHere()} onSignedOut={() => router.refresh()} />
 
       <main className={s.main}>
         {current && currentItem && (

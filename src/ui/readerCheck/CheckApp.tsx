@@ -6,14 +6,10 @@ import type { Translate } from "@/core/labels/keyLabel";
 import { summarize } from "@/core/readerCheck/summary";
 import { CHECK_KINDS, MAX_APP_NAME, type Mark, type Marks } from "@/core/readerCheck/types";
 import { checkStore, checkSuite, downloadCheckFile, newCheckId, type CheckKind, type CheckRun, type CheckStore } from "@/editor/readerChecks";
-import { EDITOR, Link } from "@/i18n/navigation";
-import { AccountMenu } from "../account/AccountButton";
-import { authClient } from "../account/authClient";
-import { AppBrand } from "../common/AppBrand";
-import appBar from "../common/appBar.module.css";
+import { useSession } from "../account/useSession";
+import { useOpenSignIn } from "../home/PagesShell";
 import { ConfirmDelete, Modal, cx, ui } from "../common/widgets";
-import { PagesMenu } from "../header/PagesMenu";
-import { HomeFooter, HomeHeader } from "../home/HomeHeader";
+import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { CheckChart } from "./CheckChart";
 import { CheckList } from "./CheckList";
@@ -45,10 +41,9 @@ export default function CheckApp() {
   const root = useTranslations();
   const locale = useLocale();
   const lang = locale === "uk" ? "uk" : "en";
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending } = useSession();
+  const openSignIn = useOpenSignIn();
   const u = session?.user;
-  const user = u ? { email: u.email, ...(u.name ? { name: u.name } : {}) } : null;
-  const [signInOpen, setSignInOpen] = useState(false);
 
   const [prefs] = useState(readPrefs);
   const [kind, setKind] = useState<CheckKind>(prefs.kind);
@@ -183,21 +178,8 @@ export default function CheckApp() {
   const done = sum.total - sum.left;
   const saved = ofKind.some((r) => r.id === run.id);
 
-  const header = user
-    ? <HomeHeader section="check" user={user} pending={isPending} signInOpen={signInOpen} setSignInOpen={setSignInOpen} />
-    : (
-      <header className={cx(appBar.bar, home.top)}>
-        <AppBrand link={false} />
-        <Link href={EDITOR} className={cx(ui.btn, ui.ghost, s.toEditor)}>{t("toEditor")}</Link>
-        <span className={home.spacer} />
-        <PagesMenu />
-        {!isPending && <AccountMenu user={null} signInOpen={signInOpen} setSignInOpen={setSignInOpen} />}
-      </header>
-    );
-
   return (
     <div className={cx(home.page, s.page)}>
-      {header}
       <main className={s.main} data-testid="reader-check">
         <section className={s.intro}>
           <div>
@@ -255,7 +237,7 @@ export default function CheckApp() {
             <button type="button" className={cx(ui.btn, ui.ghost)} disabled={!done} onClick={() => setConfirm("clear")} data-testid="check-clear">{t("clear")}</button>
             {store?.many && saved && <button type="button" className={cx(ui.btn, ui.ghost, ui.deleteText)} onClick={() => setConfirm("delete")}>{t("delete")}</button>}
           </div>
-          {!u && kind === "oxs" && !isPending && <p className={s.hint}>{t.rich("oneOnly", { a: (c) => <button type="button" className={s.linkBtn} onClick={() => setSignInOpen(true)}>{c}</button> })}</p>}
+          {!u && kind === "oxs" && !isPending && <p className={s.hint}>{t.rich("oneOnly", { a: (c) => <button type="button" className={s.linkBtn} onClick={openSignIn}>{c}</button> })}</p>}
         </section>
 
         <section className={s.work}>

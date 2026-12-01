@@ -8,16 +8,11 @@ import { BUILT_IN_SPECIALS, isBuiltInSpecial } from "@/core/specials/specials";
 import { createLibrary } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { dropFromLibrary, saveInLibrary, savedLibrary, syncLibrary } from "@/editor/specialsLibrary";
-import { EDITOR, Link } from "@/i18n/navigation";
-import { AccountMenu } from "../account/AccountButton";
-import { authClient } from "../account/authClient";
-import { AppBrand } from "../common/AppBrand";
-import appBar from "../common/appBar.module.css";
+import { useSession } from "../account/useSession";
 import { SpecialDiagram } from "../common/SpecialDiagram";
 import { ConfirmDelete, cx, ui } from "../common/widgets";
 import { SpecialEditor } from "../dialogs/key-entry/SpecialEditor";
-import { PagesMenu } from "../header/PagesMenu";
-import { HomeFooter, HomeHeader } from "../home/HomeHeader";
+import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { PatternRow } from "../threads/ColourPanel";
 import panel from "../threads/colourPanel.module.css";
@@ -39,10 +34,9 @@ export default function StitchesApp() {
   const t = useTranslations("stitchesPage");
   const ts = useTranslations("specials");
   const lib = useMemo(() => createLibrary(), []);
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending } = useSession();
   const u = session?.user;
   const user = u ? { email: u.email, ...(u.name ? { name: u.name } : {}) } : null;
-  const [signInOpen, setSignInOpen] = useState(false);
   const [mine, setMine] = useState<SpecialDef[]>(() => savedLibrary());
   const [group, setGroup] = useState<Group>("all");
   const [onlyUsed, setOnlyUsed] = useState(false);
@@ -83,23 +77,10 @@ export default function StitchesApp() {
     setSheetOpen(true);
   };
 
-  const header = user
-    ? <HomeHeader section="stitches" user={user} pending={isPending} signInOpen={signInOpen} setSignInOpen={setSignInOpen} beforeSignOut={() => lib.forgetAccountHere()} />
-    : (
-      <header className={cx(appBar.bar, home.top)}>
-        <AppBrand link={false} />
-        <Link href={EDITOR} className={cx(ui.btn, ui.ghost, s.toEditor)}>{t("toEditor")}</Link>
-        <span className={home.spacer} />
-        <PagesMenu />
-        {!isPending && <AccountMenu user={null} signInOpen={signInOpen} setSignInOpen={setSignInOpen} />}
-      </header>
-    );
-
   // the counts follow the quick filter, as Floss and Beads' brands do
   const groups: [Group, number][] = [["mine", mine.filter(used).length], ["builtIn", BUILT_IN_SPECIALS.filter(used).length], ["all", all.filter(used).length]];
   return (
     <div className={home.page}>
-      {header}
       <main className={cx(home.main, th.main)} data-testid="stitches-page">
         <div className={th.layout}>
           <nav className={th.brandList} aria-label={t("groups")} data-testid="stitch-groups">

@@ -92,6 +92,77 @@ test("signed out, replacing a pattern with work in it asks first: download it, s
   await expect(page.getByRole("menuitem", { name: /^Open…/ })).toHaveCount(0);
 });
 
+test("signing in by email: back from fetching the code in another tab, the dialog still waits for it", async ({ page }) => {
+  await page.route("**/api/auth/email-otp/send-verification-otp", (r) => r.fulfill({ json: { success: true } }));
+  await page.getByTestId("sign-in").click();
+  await page.getByTestId("sign-in-email").fill("me@example.com");
+  await page.getByTestId("sign-in-submit").click();
+  await expect(page.getByTestId("sign-in-code")).toBeVisible();
+  // back on the tab: the session is checked again (slowly here), and nothing of the dialog is lost meanwhile
+  let checked!: () => void;
+  const check = new Promise<void>((done) => (checked = done));
+  await page.route("**/api/auth/get-session*", async (r) => {
+    checked();
+    await new Promise((done) => setTimeout(done, 1500));
+    await r.fulfill({ json: null });
+  });
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await check;
+  await expect(page.getByTestId("sign-in-code")).toBeVisible();
+  await expect(page.getByTestId("sign-in-dialog")).toContainText("me@example.com");
+  await page.waitForTimeout(1600);
+  await expect(page.getByTestId("sign-in-code")).toBeVisible();
+});
+
+test("the main pages share one bar: from tab to tab it stays put, only the page under it changes", async ({ page }) => {
+  // signed in, as far as the pages can tell (the account itself isn't asked)
+  const now = new Date().toISOString();
+  const later = new Date(Date.now() + 86_400_000).toISOString();
+  await page.route("**/api/auth/get-session*", (r) => r.fulfill({ json: { session: { id: "s", userId: "e2e", token: "t", expiresAt: later, createdAt: now, updatedAt: now }, user: { id: "e2e", email: "e2e@example.com", name: "", emailVerified: true, createdAt: now, updatedAt: now } } }));
+  await page.goto("/en/stitches");
+  const bar = page.getByTestId("pages-bar");
+  await expect(bar.getByRole("link", { name: "Floss", exact: true })).toBeVisible();
+  await bar.evaluate((el) => ((el as unknown as { kept: boolean }).kept = true));
+  for (const [tab, path] of [["Floss", "/threads"], ["Beads", "/beads"], ["App check", "/check"], ["Patterns", "/patterns"], ["Stitches", "/stitches"]]) {
+    await bar.getByRole("link", { name: tab, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(bar.getByRole("link", { name: tab, exact: true })).toHaveAttribute("aria-current", "page");
+    // the same bar, not a new one
+    expect(await bar.evaluate((el) => (el as unknown as { kept?: boolean }).kept)).toBe(true);
+  }
+});
+
+for (const signedIn of [false, true]) {
+  test(`while the session is checked (signed ${signedIn ? "in" : "out"} last time), nothing in the bars moves when it's known`, async ({ page }) => {
+    const now = new Date().toISOString();
+    const later = new Date(Date.now() + 86_400_000).toISOString();
+    const session = signedIn ? { session: { id: "s", userId: "e2e", token: "t", expiresAt: later, createdAt: now, updatedAt: now }, user: { id: "e2e", email: "e2e@example.com", name: "", emailVerified: true, createdAt: now, updatedAt: now } } : null;
+    // what this browser remembers from last time; the answer itself slow to come
+    await page.addInitScript((on) => (on ? localStorage.setItem("stitchwork.signedIn", "1") : localStorage.removeItem("stitchwork.signedIn")), signedIn);
+    await page.route("**/api/auth/get-session*", async (r) => {
+      await new Promise((done) => setTimeout(done, 2500));
+      await r.fulfill({ json: session });
+    });
+    const skeleton = page.getByTestId("account-skeleton");
+    // the placeholder holds the very room the account's button then takes: nothing beside it moves
+    const settles = async (url: string) => {
+      await page.goto(url);
+      await expect(skeleton).toBeVisible();
+      const held = (await skeleton.boundingBox())!;
+      const menu = page.getByTestId("pages-menu");
+      const menuAt = (await menu.count()) ? await menu.boundingBox() : null;
+      await expect(skeleton).toHaveCount(0, { timeout: 10_000 });
+      const button = page.getByTestId(signedIn ? "account" : "sign-in");
+      await expect(button).toBeVisible();
+      const came = (await button.boundingBox())!;
+      for (const k of ["x", "y", "width", "height"] as const) expect(Math.abs(came[k] - held[k]), `${url} ${k}`).toBeLessThan(0.5);
+      if (menuAt) expect(await menu.boundingBox()).toEqual(menuAt);
+    };
+    await settles("/en/stitches");
+    await settles("/en/editor");
+  });
+}
+
 test("signed in, a file opened from the computer is kept, even when another pattern is opened straight after", async ({ page }) => {
   // signed in (this browser's copies are what's checked)
   await pretendSignedIn(page);

@@ -18,11 +18,6 @@
   gap: 18px;
 }
 
-.toEditor {
-  color: var(--muted);
-  font-size: 14px;
-}
-
 /* the intro: what it is and the three steps, side by side */
 .intro {
   display: grid;

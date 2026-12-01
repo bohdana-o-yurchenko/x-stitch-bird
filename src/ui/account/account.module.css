@@ -132,3 +132,35 @@
   font-size: 12px;
   color: var(--muted);
 }
+
+/*
+ * The account's place while the session is checked (AccountSkeleton): the avatar's size if this browser was signed in
+ * last time (<html data-account="in">, set before the first paint), else Sign in's. Doubled selectors: they win over
+ * the shared button styles whichever stylesheet loads last.
+ */
+.skeleton {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.skeletonAvatar {
+  display: none;
+  width: 30px;
+  height: 30px;
+  margin: 2px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.skeletonSignIn.skeletonSignIn {
+  color: transparent;
+  background: var(--line);
+  border-color: transparent;
+  pointer-events: none;
+  user-select: none;
+}
+:global(html[data-account="in"]) .skeletonAvatar {
+  display: block;
+}
+:global(html[data-account="in"]) .skeletonSignIn {
+  display: none;
+}

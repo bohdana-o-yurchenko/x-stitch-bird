@@ -1883,8 +1883,14 @@ account at once.
 patterns** in the account menu; the open pattern is saved first. The editor stays at `/[locale]`, so links in
 exported files keep working. *Since §15.53 the editor is at `/[locale]/editor`, and `/[locale]` is the landing page
 (old editor links are sent on). Signed out, this page gives way to the editor (§15.39).*
-- **Header** like the editor's: logo, the sections as tabs (*today:* Patterns · Floss · Beads · App check, and Stats
-  for admins — §15.51, §15.55, §15.57), ☰, account.
+- **Header** like the editor's: logo, the sections as tabs (*today:* Patterns · Floss · Beads · Stitches · App check,
+  and Stats for admins — §15.51, §15.55, §15.57, §15.62), ☰, account. *Since 2026-12-01 one bar serves all the main
+  pages* (route group `app/[locale]/(pages)`, its layout `ui/home/PagesShell.tsx`): made once, it stays put going from
+  tab to tab, and only the page under it changes (scrolling on its own, back at the top on each page). Signed out
+  (Stitches, App check) a link to the editor takes the tabs' place. Until the session is known, the bars (these and
+  the editor's) show what this browser had last time (`ui/account/accountHint.ts`, set before the first paint) —
+  the tabs or the link, and a quiet placeholder of the avatar's or Sign in's size — so nothing moves when it's known.
+  Signing out from any of them takes the account's patterns out of this browser.
 - **Continue stitching**: the pattern last worked on (the editor's draft) — big preview, name, size in stitches and
   in cm on its fabric, when it was edited, **Continue →**. Signed out, one line under it invites to sign in.
 - **All patterns** (the others) as cards: the preview fills the card (crisp, its size shown while pointing at it),

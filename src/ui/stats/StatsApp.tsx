@@ -2,11 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { createLibrary, usageTotals, type UsageTotal } from "@/editor/library";
+import { usageTotals, type UsageTotal } from "@/editor/library";
 import { useRouter } from "@/i18n/navigation";
 import { cx, ui } from "../common/widgets";
-import { HomeFooter, HomeHeader } from "../home/HomeHeader";
-import { PageLoading } from "../common/AppBrand";
+import { HomeFooter } from "../home/HomeHeader";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import { useIsAdmin } from "../account/useIsAdmin";
 import home from "../home/home.module.css";
@@ -49,12 +48,8 @@ export default function StatsApp() {
   const t = useTranslations("statsPage");
   const locale = useLocale();
   const router = useRouter();
-  const lib = useMemo(() => createLibrary(), []);
-  const { session, isPending, allowed } = useSignedInOnly();
+  const { allowed } = useSignedInOnly();
   const admin = useIsAdmin();
-  const u = session?.user;
-  const user = u ? { email: u.email, ...(u.name ? { name: u.name } : {}) } : null;
-  const [signInOpen, setSignInOpen] = useState(false);
   const [range, setRange] = useState<Range>("all");
   const [from, setFrom] = useState(day(29));
   const [to, setTo] = useState(day());
@@ -92,7 +87,7 @@ export default function StatsApp() {
   const most = Math.max(1, ...rows.map((r) => r.total));
   const n = (v: number) => v.toLocaleString(locale);
 
-  if (!allowed || !admin) return <PageLoading />;
+  if (!allowed || !admin) return null;
   const head = (key: SortKey, label: string, num = true) => (
     <th className={cx(num && s.num)} aria-sort={sort.key === key ? (sort.desc ? "descending" : "ascending") : undefined}>
       <button type="button" onClick={() => setSort((o) => ({ key, desc: o.key === key ? !o.desc : key !== "feature" }))}>
@@ -103,7 +98,6 @@ export default function StatsApp() {
   );
   return (
     <div className={home.page}>
-      <HomeHeader section="stats" user={user} pending={isPending} signInOpen={signInOpen} setSignInOpen={setSignInOpen} beforeSignOut={() => lib.forgetAccountHere()} onSignedOut={() => router.refresh()} />
       <main className={s.main} data-testid="stats-page">
         <h1 className={s.title}>{t("title")}</h1>
         <p className={ui.hint}>{t("intro")}</p>

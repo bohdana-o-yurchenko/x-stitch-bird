@@ -1,18 +1,32 @@
-/* the editor's body never scrolls; this page does — and its footer sits at the bottom even when the page is short */
-.page {
+/*
+ * The main pages' frame (PagesShell): the bar, made once and kept from page to page, and under it the page, scrolling
+ * on its own — the editor's body never scrolls; these pages do.
+ */
+.shell {
   height: 100vh;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   background: var(--bg);
   color: var(--ink);
 }
+.scroller {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+/* a page in it: its footer sits at the bottom even when the page is short */
+.page {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
 
-/* the same bar as the editor's, so the two pages read as one app */
-/* the shared bar (common/appBar.module.css), staying at the top while the page scrolls */
+/* the same bar as the editor's (common/appBar.module.css), so the pages read as one app */
 .top {
-  position: sticky;
-  top: 0;
+  flex: none;
+  position: relative;
   z-index: 5;
   gap: 14px;
 }
@@ -37,6 +51,16 @@
 }
 .spacer {
   flex: 1;
+}
+/* signed out, in the tabs' place */
+.toEditor {
+  color: var(--muted);
+  font-size: 14px;
+}
+/* until the session is known: the tabs if this browser was signed in last time (<html data-account="in">), else the link */
+:global(html:not([data-account="in"])) .ifSignedIn,
+:global(html[data-account="in"]) .ifSignedOut {
+  display: none;
 }
 
 .main {

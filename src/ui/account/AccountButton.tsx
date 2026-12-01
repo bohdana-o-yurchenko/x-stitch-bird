@@ -8,6 +8,7 @@ import { SignInDialog } from "./SignInDialog";
 import { useEditor, useEditorState } from "../hooks/editor";
 import { useRouter } from "@/i18n/navigation";
 import { authClient } from "./authClient";
+import { useSession } from "./useSession";
 import s from "./account.module.css";
 
 /**
@@ -17,7 +18,7 @@ import s from "./account.module.css";
  */
 export function AccountButton() {
   const ed = useEditor();
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending } = useSession();
   const user = useEditorState((st) => st.account);
   const open = useEditorState((st) => st.signInOpen);
   const setOpen = (on: boolean) => ed.store.setState({ signInOpen: on });
@@ -28,7 +29,7 @@ export function AccountButton() {
     ed.setAccount(u ? { id: u.id, email: u.email, ...(u.name ? { name: u.name } : {}) } : null);
   }, [ed, session, isPending]);
 
-  if (isPending) return null;
+  if (isPending) return <AccountSkeleton />;
   return (
     <AccountMenu
       user={user}
@@ -42,6 +43,20 @@ export function AccountButton() {
         ed.toast("account.signedOut");
       }}
     />
+  );
+}
+
+/**
+ * Until the session is known: a quiet placeholder of the size of what will come — the avatar when this browser was
+ * signed in last time (accountHint), else Sign in — so nothing beside it moves when it comes.
+ */
+export function AccountSkeleton() {
+  const t = useTranslations("account");
+  return (
+    <span className={s.skeleton} aria-hidden="true" data-testid="account-skeleton">
+      <span className={s.skeletonAvatar} />
+      <span className={cx(ui.btn, ui.ghost, s.skeletonSignIn)}>{t("signIn")}</span>
+    </span>
   );
 }
 
