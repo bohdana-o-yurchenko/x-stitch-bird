@@ -1,6 +1,6 @@
 # Projects: a "new" status, a queue, and orders (plan)
 
-> 2026-12-01. Nothing built. Builds on SPEC §15.70–15.72. Questions: **Q**.
+> 2026-12-01. **Built the same day** (SPEC §15.73). Builds on SPEC §15.70–15.72. Questions: **Q**.
 
 ## The idea in one paragraph
 

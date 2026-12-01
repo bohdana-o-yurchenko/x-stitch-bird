@@ -1,6 +1,6 @@
 # Projects: stars, stitches, progress, graphs, stats (plan)
 
-> 2026-12-01. Nothing built. Comes after the queue and orders (`queue-and-orders.md`, `queue-ux.md`). **Q**: open.
+> 2026-12-01. **Built the same day** (SPEC §15.74–15.76); time is remembered per browser, not per account yet. Comes after the queue and orders (`queue-and-orders.md`, `queue-ux.md`). **Q**: open.
 
 ## What it adds
 

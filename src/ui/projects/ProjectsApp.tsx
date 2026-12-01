@@ -15,6 +15,7 @@ import { Hero, Tile } from "../home/Tiles";
 import { useChoice } from "../threads/useChoice";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { QueueIntro } from "./QueueIntro";
+import { AddFinishedDialog } from "./StatsPage";
 import { QueueView } from "./QueueView";
 import { ProjectChips, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
 import { useProjectsPage } from "./useProjectsPage";
@@ -35,6 +36,7 @@ export default function ProjectsApp() {
   const [starred, setStarred] = useState(false);
   const [view, setView] = useChoice("stitchwork.projectsView", ["queue", "gallery", "list"] as const, "queue");
   const [adding, setAdding] = useState<{ pattern?: PatternSummary } | null>(null);
+  const [addingDone, setAddingDone] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   // started from a pattern (My patterns, the editor): /projects?new=<pattern id>
   useEffect(() => {
@@ -66,6 +68,8 @@ export default function ProjectsApp() {
     <Dropdown className={cx(ui.btn, ui.primary)} label={t("add")} items={[
       { label: t("fromPatternMenu"), onClick: () => setAdding({}) },
       { label: t("withoutPatternMenu"), onClick: () => setAdding({}) },
+      "-",
+      { label: t("finishedBeforeMenu"), onClick: () => setAddingDone(true) },
     ]} />
   );
 
@@ -117,6 +121,7 @@ export default function ProjectsApp() {
                 ★ {t("starredFilter")}
               </label>
               <span className={home.spacer} />
+              <Link href="/projects/stats" className={cx(ui.btn, ui.ghost)} data-testid="projects-stats">{t("statsLink")}</Link>
               <div className={cx(ui.seg, home.viewSwitch)} role="group" aria-label={t("view")}>
                 {(["queue", "gallery", "list"] as const).map((v) => (
                   <button key={v} type="button" className={cx(view === v && ui.on)} aria-pressed={view === v} onClick={() => setView(v)} data-testid={`projects-view-${v}`}>{t(`view_${v}`)}</button>
@@ -143,6 +148,7 @@ export default function ProjectsApp() {
         {projects.failed && list && <p className={ui.warn} role="alert">{t("notSaved")}</p>}
       </main>
       <HomeFooter />
+      {addingDone && <AddFinishedDialog onClose={() => setAddingDone(false)} />}
       {adding && patterns && <NewProjectDialog lib={lib} patterns={patterns} pattern={adding.pattern} onClose={() => setAdding(null)} onCreate={create} />}
     </div>
   );

@@ -3039,6 +3039,51 @@ Designs: `docs/backlog/queue-and-orders.md` (the logic), `queue-ux.md` (how it s
 - Stored: `Project.rank`, `Project.pins` (metres / beads per colour), status `wish`; a stash entry's `ordered`
   (skeins / metres; packs / beads / grams) — all optional.
 
+### 15.74 Stars, crosses, progress and its history (2026-12-01)
+Design: `docs/backlog/projects-progress.md`. Code: `core/projects/progress.ts`, `editor/progress.ts`,
+`ui/projects/Progress.tsx`, `ui/charts`.
+- **★** on a project's page and in its ⋯; *★ Обрані* on the Projects page shows only those; a ★ chip on its cards.
+- **Crosses in all**: a pattern's own count (every kind of cross, kept with its needs); a project without one: typed
+  in the New project dialog or ⋯ *Хрестиків загалом…* (optional).
+- **Progress**, one entry a day, each **that day's crosses** (totals are sums: deleting a day takes its crosses
+  away). *Записати вишите…* — **+ сьогодні** (crosses that day), **загалом** (done altogether: turned into that day's
+  increase), or **%** (with a total, turned into crosses; without one, kept as a share); any past day; optional time
+  (*Записувати час*, remembered in this browser) and a note. Under the project's title: a thin bar, *7 300 з 410 000
+  · 1,8 % · +320 сьогодні* — crosses first, the percent with as many decimals as it takes to move — and the forecast.
+  Cards show the percent.
+- **Forecast** (stitching projects with a total): the pace — crosses a day over the last 4 weeks and over the
+  project, calendar days, paused spans left out — gives *≈ буде готово 14 вересня 2031 (листопад 2030 – вересень
+  2031)*; with under a week or 3 entries: *ще замало записів*. **What-if**: *по [500] на день → готово …*, and the pace
+  to finish by the year's end.
+- **Історія** (a tab): the chart — crosses by day, the forecast dashed ahead (its range a light band; a forecast years
+  away runs out at the chart's edge so the days stay readable), paused spans grey; hover: the day, its crosses, the
+  total; a click scrolls to the day — then *Хрестиків за тиждень* (bars), the pace, days stitched, the best day; the
+  days newest first (*+300 · 7 620 · 1,9 % · 95 хв · «дах»*, ✎ change, 🗑 delete with *Скасувати*), *+ Додати запис*;
+  status changes among them: *Почато*, *На паузі*, *Відновлено*, *Завершено* (`Project.events`).
+- Stored: kind `progress` in `user_items`, one row a day (`progress:<project>:<day>`), `parent` = the project
+  (migration 013): one project's days read together, removed with it. `Project.starred`, `stitches`, `events`;
+  `Needs.stitches`.
+
+### 15.75 My stats (2026-12-01)
+- **Статистика** (a link on the Projects page; `/projects/stats`, `/projects/stats/2025`, `/projects/stats/all`): a
+  year switch (years that have something; *Увесь час*), kept in the address.
+- Headline figures: crosses, finished, days stitched, the longest run of days, crosses a day on average, crosses an
+  hour (only days with time logged). *Хрестиків за місяць*: bars stacked by project (a project keeps its colour across
+  years; legend). *Вишиваю зараз* (this year and all time): each stitching project's percent. *Завершено*: their
+  cards; the fastest (crosses a day). The colours used most (finished projects' floss: swatches, skeins in all), the
+  fabrics used.
+- **What belongs to a year**: crosses by the day logged; started / finished by their dates; colours, skeins, fabrics
+  by the finish date. **Додати завершений проєкт…** (here, and *Завершений колись…* in *+ Новий проєкт ▾*): a name,
+  crosses, start and finish dates, a photo — its crosses count on its finish day (not as a day of stitching).
+
+### 15.76 Pictures to share (2026-12-01)
+- *Поділитися…* on My stats (**Мій 2026 у вишивці**: the crosses big, finished, days, the run, the pace, the finished
+  projects' pictures, the colours used most) and on a project (its picture, *7 300 з 410 000 хрестиків*, the percent
+  and a bar, *≈ буде готово …*; finished: **Завершено!**, its crosses, the days it took).
+- Story (1080 × 1920) or square (1080 × 1080); each part can be left out; light, in the app's colours and fonts,
+  *пташечка · x-stitch-bird.app* small at the bottom. **Зберегти картинку** (PNG) and, where the device can,
+  **Поділитися** (the share sheet). Nothing is published; only the picture leaves the app.
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).

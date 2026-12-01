@@ -1188,7 +1188,15 @@ The queue and orders (SPEC §15.73): `plan()` — supply (stash + on its way), p
 (`orderColour`, `receiveOrders`, `cancelOrderOf`, `unpin`) — each returns its Undo, made by `snapshot()` in
 `editor/projects.ts`; `planNow()` is the plan from the stores at that moment. `ui/projects/changes.ts` (`useChange` —
 runs one, compares the plans before and after, says it in `ui/common/PageToast` with Undo, flashes the rows; `smoothly`
-— view transitions). Shared by the three material pages: `ui/threads/MaterialsNav.tsx` (quick filters, brands, series
+— view transitions).
+
+Progress, stats, sharing (SPEC §15.74–15.76): `core/projects/progress.ts` (an entry = that day's crosses; `history`
+— running totals; `pace`, `forecast`, `pausedSpans`, `streaks`), `core/projects/stats.ts` (`yearStats`). Kinds in
+`ITEM_KINDS` can name a `parentOf` (stored in `user_items.parent`, migration 013) and `children` (removed with
+them): `progress` belongs to `project`. `editor/progress.ts` (`progressStore`, `putProgress`, `deleteProgress` —
+each with its Undo). `ui/charts/Charts.tsx` (`ProgressLine`, `Bars` — SVG, hover tooltips; the categorical slots are
+the dataviz skill's validated palette, light and dark). `ui/projects/Progress.tsx` (summary, log dialog, history),
+`StatsPage.tsx`, `Share.tsx` (canvas pictures). Shared by the three material pages: `ui/threads/MaterialsNav.tsx` (quick filters, brands, series
 branches), `ThreadList` (generic over the item; `sub`, `swatchClass`, `badge`), `PanelShell` (column / sheet),
 `useChoice`.
 

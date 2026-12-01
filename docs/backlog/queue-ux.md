@@ -1,6 +1,6 @@
 # The queue, booking and orders — how the interface explains them (design)
 
-> 2026-12-01. The logic is in `queue-and-orders.md`; this is how people see and feel it. Nothing built.
+> 2026-12-01. The logic is in `queue-and-orders.md`; this is how people see and feel it. **Built the same day** (SPEC §15.73).
 > One rule over all of it: **nobody should have to understand "booking" to use it** — they see *who gets which
 > skein*, and every change says what it changed.
 

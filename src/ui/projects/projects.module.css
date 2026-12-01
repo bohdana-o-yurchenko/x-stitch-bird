@@ -750,3 +750,110 @@
   font-size: 13.5px;
   white-space: nowrap;
 }
+.progressButtons {
+  display: flex;
+  gap: 6px;
+}
+
+/* my stats (SPEC §15.75) */
+.yearSwitch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.figure b {
+  font-family: var(--font-serif), serif;
+  font-size: 30px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.figure span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.nowList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nowList li {
+  display: grid;
+  grid-template-columns: minmax(120px, 220px) 1fr 70px;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.nowList a {
+  color: var(--ink);
+}
+.swatchRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.swatchItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.swatchItem i {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+.swatchItem small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.plainList {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+
+/* a picture to share: the preview and its choices */
+.shareBox {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 20px;
+  align-items: start;
+}
+.sharePreview canvas {
+  width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+}
+@media (max-width: 720px) {
+  .shareBox {
+    grid-template-columns: 1fr;
+  }
+}
+.yearLink {
+  text-decoration: none;
+  color: var(--ink);
+}
+.yearLink[aria-current] {
+  color: #fff;
+}

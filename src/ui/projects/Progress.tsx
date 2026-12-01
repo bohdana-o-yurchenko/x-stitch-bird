@@ -10,6 +10,7 @@ import { useSession } from "../account/useSession";
 import { Bars, ProgressLine } from "../charts/Charts";
 import { Modal, cx, ui } from "../common/widgets";
 import { useChange } from "./changes";
+import { ShareDialog } from "./Share";
 import s from "./projects.module.css";
 
 /*
@@ -52,12 +53,13 @@ export function percent(share: number, locale: string): string {
 }
 
 /** Under a project's title: how far it is, the bar, today's crosses, when it'd be done; *Записати…*. */
-export function ProgressSummary({ p, canEdit }: { p: Project; canEdit: boolean }) {
+export function ProgressSummary({ p, canEdit, picture }: { p: Project; canEdit: boolean; picture: { src: string | null; photo: boolean } }) {
   const t = useTranslations("projectsPage");
   const locale = useLocale();
   const n = nf(locale);
   const g = useProgressOf(p);
   const [logging, setLogging] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const todays = g.days.find((d) => d.entry.day === g.until);
   return (
     <div className={s.progress} data-testid="progress">
@@ -69,7 +71,12 @@ export function ProgressSummary({ p, canEdit }: { p: Project; canEdit: boolean }
       </p>
       {g.forecast && <p className={ui.hint}>{t("forecastLine", { date: longDate(g.forecast.day, locale), range: g.forecast.early !== g.forecast.late ? t("forecastRange", { from: monthOf(g.forecast.early, locale), to: monthOf(g.forecast.late, locale) }) : "" })}</p>}
       {p.status === "active" && g.total && !g.forecast && g.days.length > 0 && <p className={ui.hint}>{t("tooLittle")}</p>}
-      {canEdit && <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setLogging(true)} data-testid="log-progress">{t("logProgress")}</button>}
+      <span className={s.progressButtons}>
+        {canEdit && <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setLogging(true)} data-testid="log-progress">{t("logProgress")}</button>}
+        {(g.done > 0 || p.status === "done") && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setSharing(true)} data-testid="share-project">{t("share")}</button>}
+      </span>
+      {sharing && <ShareDialog kind="project" project={p} picture={picture.src} photo={picture.photo} done={g.done} total={g.total} share={g.share} forecast={g.forecast?.day ?? null}
+        days={p.started && p.finished ? Math.max(1, Math.round((p.finished - p.started) / 86_400_000)) : 0} onClose={() => setSharing(false)} />}
       {logging && <LogDialog p={p} total={g.total} doneBefore={g.done} onClose={() => setLogging(false)} />}
     </div>
   );

@@ -86,7 +86,7 @@ export default function ProjectPage({ id }: { id: string }) {
           </>}>
           <ProjectFacts p={p} pattern={pattern} />
           <p className={home.cardSub}><ProjectChips p={p} plan={pp} /></p>
-          {p.status !== "wish" && <ProgressSummary p={p} canEdit={canEdit && p.status !== "done"} />}
+          {p.status !== "wish" && <ProgressSummary p={p} picture={pic} canEdit={canEdit && p.status !== "done"} />}
         </Hero>
 
         {notice && (
