@@ -1,0 +1,227 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import { FAMILIES, FAMILY_HEX, seriesOf, type Family } from "@/core/catalog/colourInfo";
+import { articleName, FABRIC_MAKERS, FABRIC_TYPES, FABRICS, fabricEntry, type Fabric, type FabricType } from "@/core/fabrics/fabrics";
+import { newOwnFabricId } from "@/core/fabrics/own";
+import { ownFabrics } from "@/editor/fabrics";
+import { createLibrary } from "@/editor/library";
+import { useSignedInOnly } from "../account/useSignedInOnly";
+import { Modal, cx, ui } from "../common/widgets";
+import { HomeFooter } from "../home/HomeHeader";
+import home from "../home/home.module.css";
+import { countBy, MaterialsNav, type QuickFilter } from "../threads/MaterialsNav";
+import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type InventoryView, type Item } from "../threads/inventoryView";
+import { ThreadList, UNKNOWN_SWATCH } from "../threads/ThreadList";
+import { useChoice } from "../threads/useChoice";
+import { useWide } from "../threads/useWide";
+import s from "../threads/threads.module.css";
+import { FabricDialog, type FabricFields } from "./FabricDialog";
+import { FabricPanel } from "./FabricPanel";
+
+export type FabricItem = Item<Fabric> & { fabric: Fabric };
+
+const asItem = (fabric: Fabric, order: number): FabricItem => ({ entry: fabricEntry(fabric, order), own: fabric.own ? fabric : null, fabric });
+
+/** What the page adds from other features: quick filters, a mark on each fabric, more in its panel. */
+export interface FabricsExtras {
+  quick?: QuickFilter[];
+  keep?: (f: Fabric) => boolean;
+  badge?: (f: Fabric) => React.ReactNode;
+  panel?: (f: Fabric) => React.ReactNode;
+}
+
+/**
+ * Fabrics (SPEC §15.69), signed in: every maker's fabric in each of its colours, and your own — the same page as
+ * Floss and Beads: makers on the left with their articles as branches, the list (gallery or compact) with search,
+ * colour family, type and count, and the picked fabric's panel. Any fabric can be duplicated into one of your own.
+ */
+export default function FabricsApp({ extras }: { extras?: FabricsExtras }) {
+  const t = useTranslations("fabricsPage");
+  const tt = useTranslations("threadsPage");
+  const lib = useMemo(() => createLibrary(), []);
+  const { session, isPending, allowed } = useSignedInOnly();
+  const u = session?.user;
+  const [own, setOwn] = useState<Fabric[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [maker, setMaker] = useState<string | null>(FABRIC_MAKERS[0] ?? null);
+  const [article, setArticle] = useState<string | null>(null);
+  const [view, setView] = useChoice<InventoryView>("stitchwork.fabricsView", VIEWS, "gallery");
+  const [sort, setSort] = useChoice<InventorySort>("stitchwork.fabricsSort", SORTS, "code");
+  const [query, setQuery] = useState("");
+  const [onlyMine, setOnlyMine] = useState(false);
+  const [family, setFamily] = useState<Family | null>(null);
+  const [type, setType] = useState<FabricType | null>(null);
+  const [count, setCount] = useState<number | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [editing, setEditing] = useState<{ fabric?: Fabric; copyOf?: Fabric } | null>(null);
+  const [deleting, setDeleting] = useState<Fabric | null>(null);
+  const wide = useWide();
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  useEffect(() => {
+    if (isPending) return;
+    lib.setSignedIn(!!u);
+    if (!u) return;
+    void ownFabrics.list().then((list) => (list ? setOwn(list) : setFailed(true)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lib, isPending, u?.id]);
+  useEffect(() => {
+    try {
+      // read once after the first render (the server has no localStorage)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPicked(localStorage.getItem("stitchwork.fabricsPicked"));
+    } catch {}
+  }, []);
+
+  const all = useMemo(() => [...FABRICS, ...(own ?? [])], [own]);
+  const items = useMemo(() => all.map((f, i) => asItem(f, i)), [all]);
+  const keep = (i: FabricItem) => (!onlyMine || !!i.own) && (!extras?.keep || extras.keep(i.fabric)) && (!type || i.fabric.type === type) && (!count || i.fabric.count === count);
+  const kept = items.filter(keep);
+  const quickOn = onlyMine || !!extras?.keep;
+  const makers = useMemo(() => {
+    const counts = new Map<string, number>(FABRIC_MAKERS.map((m) => [m, 0]));
+    for (const [m, n] of countBy(kept, (i) => i.fabric.maker)) counts.set(m, n);
+    return [...counts];
+  }, [kept]);
+  const articlesOf = (m: string) => countBy(kept, (i) => (i.fabric.maker === m ? seriesOf(i.entry) : null));
+  const inArticle = maker && articlesOf(maker).some(([x]) => x === article) ? article : null;
+  const shown = sortItems(filterItems(kept, { brand: maker, onlyMine: false, family, series: inArticle, query }), sort);
+  const counts = [...new Set(items.filter((i) => !type || i.fabric.type === type).map((i) => i.fabric.count))].sort((a, b) => a - b);
+  const pickedItem = (picked ? items.find((i) => i.fabric.id === picked) : undefined) ?? shown[0] ?? null;
+  const panelShown = !!pickedItem && (wide || sheetOpen);
+
+  const show = (f: Fabric) => {
+    setPicked(f.id);
+    setSheetOpen(true);
+    try {
+      localStorage.setItem("stitchwork.fabricsPicked", f.id);
+    } catch {}
+  };
+  const save = async (fields: FabricFields) => {
+    const f: Fabric = { ...fields, id: editing?.fabric?.id ?? newOwnFabricId(), checked: false, own: true };
+    if (!(await ownFabrics.save(f))) return;
+    setOwn((list) => [...(list ?? []).filter((x) => x.id !== f.id), f]);
+    setEditing(null);
+    setMaker(f.maker);
+    setArticle(null);
+    setPicked(f.id);
+  };
+  const remove = async (f: Fabric) => {
+    if (!(await ownFabrics.remove(f.id))) return false;
+    setOwn((list) => (list ?? []).filter((x) => x.id !== f.id));
+    if (picked === f.id) setPicked(null);
+  };
+  const blank: FabricFields = { maker: maker ?? "", line: "", type: "aida", count: 14, material: "", code: "", colourName: "", look: null };
+  const fieldsOf = (f: Fabric): FabricFields => ({ maker: f.maker, line: f.line, ...(f.article ? { article: f.article } : {}), type: f.type, count: f.count, material: f.material, code: f.code, colourName: f.colourName, look: f.look });
+
+  if (!allowed) return null;
+  return (
+    <div className={cx(home.page, s.page)}>
+      <main className={cx(home.main, s.main)}>
+        <div className={s.layout}>
+          <MaterialsNav
+            testId="fabric-makers"
+            quick={[{ id: "only-mine", label: tt("onlyMine"), on: onlyMine, set: setOnlyMine, count: own?.length ?? "" }, ...(extras?.quick ?? [])]}
+            brands={makers}
+            brand={maker}
+            onBrand={(m) => {
+              setMaker(m);
+              setArticle(null);
+            }}
+            seriesOf={articlesOf}
+            series={inArticle}
+            onSeries={setArticle}
+            filtering={quickOn}
+          />
+          <section className={s.listSide}>
+            <div className={cx(home.listHead, s.listHead)}>
+              <h2>
+                {maker ?? tt("allBrands")}
+                {inArticle && <span className={s.subtitle}> · {inArticle}</span>}
+              </h2>
+              <span className={s.count}>{shown.length}</span>
+              <span className={home.spacer} />
+              <div className={cx(ui.seg, home.viewSwitch)} role="group" aria-label={tt("view")}>
+                {VIEWS.map((v) => (
+                  <button key={v} type="button" className={cx(view === v && ui.on)} aria-pressed={view === v} onClick={() => setView(v)}>{tt(`view_${v}`)}</button>
+                ))}
+              </div>
+              <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => setEditing({})} data-testid="fabric-add">{t("add")}</button>
+            </div>
+            <div className={s.tools} data-testid="fabric-filters">
+              <input className={cx(home.search, s.search)} type="search" placeholder={t("search")} aria-label={tt("searchLabel")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery("")} data-testid="fabric-search" />
+              <div className={cx(s.families, family && s.picked)} role="group" aria-label={tt("families")}>
+                {FAMILIES.map((f) => (
+                  <button key={f} type="button" className={cx(s.family, family === f && s.on)} style={{ background: FAMILY_HEX[f] }} title={tt(`family_${f}`)} aria-label={tt(`family_${f}`)} aria-pressed={family === f} onClick={() => setFamily(family === f ? null : f)} />
+                ))}
+              </div>
+              <span className={home.spacer} />
+              <select className={home.sort} aria-label={t("type")} value={type ?? ""} onChange={(e) => setType((e.target.value || null) as FabricType | null)} data-testid="fabric-type">
+                <option value="">{t("allTypes")}</option>
+                {FABRIC_TYPES.map((x) => <option key={x} value={x}>{t(`type_${x}`)}</option>)}
+              </select>
+              <select className={home.sort} aria-label={t("count")} value={count ?? ""} onChange={(e) => setCount(e.target.value ? Number(e.target.value) : null)} data-testid="fabric-count-filter">
+                <option value="">{t("allCounts")}</option>
+                {counts.map((c) => <option key={c} value={c}>{t("ct", { n: c })}</option>)}
+              </select>
+              <select className={home.sort} aria-label={tt("sort")} value={sort} onChange={(e) => setSort(e.target.value as InventorySort)}>
+                {SORTS.map((o) => <option key={o} value={o}>{tt(`sort_${o}`)}</option>)}
+              </select>
+            </div>
+            <div className={s.scroll}>
+              {failed && <p className={ui.warn}>{tt("unreachable")}</p>}
+              {onlyMine && own && !own.length && <p className={ui.hint}>{t("emptyOwn")}</p>}
+              {!shown.length && (!onlyMine || !!own?.length) && <p className={ui.hint}>{tt("noMatch")}</p>}
+              <ThreadList
+                items={shown}
+                view={view}
+                picked={pickedItem?.fabric.id ?? null}
+                onPick={(i) => show(i.fabric)}
+                onDuplicate={(i) => setEditing({ copyOf: i.fabric })}
+                swatchClass={(i) => (i.fabric.look ? undefined : UNKNOWN_SWATCH)}
+                sub={(i) => (maker ? i.entry.series! : `${i.fabric.maker} ${i.entry.series}`)}
+                badge={extras?.badge ? (i) => extras.badge!(i.fabric) : undefined}
+              />
+            </div>
+          </section>
+          {panelShown && pickedItem && (
+            <FabricPanel
+              fabric={pickedItem.fabric}
+              sheet={!wide}
+              all={all}
+              onPick={show}
+              onClose={() => setSheetOpen(false)}
+              onDuplicate={() => setEditing({ copyOf: pickedItem.fabric })}
+              onEdit={pickedItem.fabric.own ? () => setEditing({ fabric: pickedItem.fabric }) : undefined}
+              onDelete={pickedItem.fabric.own ? () => setDeleting(pickedItem.fabric) : undefined}
+              extra={extras?.panel?.(pickedItem.fabric)}
+            />
+          )}
+        </div>
+      </main>
+      <HomeFooter />
+
+      {editing && (
+        <FabricDialog
+          key={editing.fabric?.id ?? editing.copyOf?.id ?? "new"}
+          makers={[...new Set([...FABRIC_MAKERS, ...(own ?? []).map((f) => f.maker)])]}
+          initial={editing.fabric ? fieldsOf(editing.fabric) : editing.copyOf ? fieldsOf(editing.copyOf) : blank}
+          editing={!!editing.fabric}
+          onSave={save}
+          onDelete={editing.fabric ? () => {
+            setDeleting(editing.fabric!);
+            setEditing(null);
+          } : undefined}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {deleting && (
+        <Modal title={t("deleteTitle", { name: articleName(deleting) })} onClose={() => setDeleting(null)} buttons={[{ label: t("cancel") }, { label: t("delete"), danger: true, onClick: () => remove(deleting) }]}>
+          <p>{t("deleteBody")}</p>
+        </Modal>
+      )}
+    </div>
+  );
+}

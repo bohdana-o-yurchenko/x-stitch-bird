@@ -10,6 +10,7 @@ import { cleanUnderlay, type UnderlayData } from "../../underlay/underlay";
 import { cleanSpecialDef, cleanSpecialsOn } from "../../specials/specials";
 import { XBIRD_VERSION, type FileVersion, type PatternFile } from "./serialize";
 import { cleanSetting, isBaseId, SETTING_IDS } from "../../calculator/fabric";
+import { cleanFabricRef } from "../../fabrics/ref";
 
 export class PatternFormatError extends Error {}
 
@@ -93,6 +94,8 @@ export function parsePattern(raw: unknown, symbols: readonly string[]): { patter
   p.strands = d.strands || 2;
   p.fabric = d.fabric || DEFAULT_FABRIC;
   if (isBaseId(d.base) && d.base !== "fabric") p.base = d.base;
+  const ref = cleanFabricRef(d.fabricRef);
+  if (ref) p.fabricRef = ref;
   for (const f of SETTING_IDS) {
     const v = cleanSetting(f, d[f]);
     if (v !== undefined) p[f] = v;

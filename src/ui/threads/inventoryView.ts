@@ -14,10 +14,10 @@ export type InventoryView = (typeof VIEWS)[number];
 export const SORTS = ["code", "name", "colour", "light"] as const;
 export type InventorySort = (typeof SORTS)[number];
 
-/** One colour of the page: a catalogue colour, or one of your own (`own`). */
-export interface Item {
+/** One colour of the page: a catalogue colour (or fabric), or one of your own (`own`). */
+export interface Item<O = CustomColor> {
   entry: ColorEntry;
-  own: CustomColor | null;
+  own: O | null;
 }
 
 const code = (a: ColorEntry, b: ColorEntry) => a.code.localeCompare(b.code, undefined, { numeric: true });
@@ -33,7 +33,7 @@ const BY: Record<InventorySort, (a: ColorEntry, b: ColorEntry) => number> = {
   light: (a, b) => lightness(b) - lightness(a) || brand(a, b) || code(a, b),
 };
 
-export const sortItems = (list: readonly Item[], by: InventorySort) => [...list].sort((a, b) => BY[by](a.entry, b.entry));
+export const sortItems = <I extends Item<unknown>>(list: readonly I[], by: InventorySort) => [...list].sort((a, b) => BY[by](a.entry, b.entry));
 
 export interface ItemFilter {
   brand: string | null;
@@ -46,7 +46,7 @@ export interface ItemFilter {
 /** Number, name, "dmc 310" (its chart equivalent), series — or a colour's hex ("#7a9"). */
 const matches = (e: ColorEntry, q: string) => (q.startsWith("#") ? e.hex.toLowerCase().startsWith(q.toLowerCase()) : matchesQuery(e, q));
 
-export const filterItems = (list: readonly Item[], f: ItemFilter) =>
+export const filterItems = <I extends Item<unknown>>(list: readonly I[], f: ItemFilter) =>
   list.filter(({ entry: e, own }) =>
     (!f.brand || e.brand === f.brand) &&
     (!f.onlyMine || !!own) &&

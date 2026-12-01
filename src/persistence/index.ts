@@ -25,6 +25,7 @@ export { liveApi, versionApi } from "./cloud/livePatterns";
 export { accountPictureApi, pictureIdsOf } from "./cloud/accountPictures";
 export { accountThreadApi } from "./cloud/accountThreads";
 export { accessApi, type MyAccess } from "./cloud/accountAccess";
+export { accountItems } from "./cloud/accountItems";
 export { accountCheckApi, type CheckSaved } from "./cloud/accountChecks";
 export { accountTipApi } from "./cloud/accountTips";
 export { localCheckStore } from "./local/localChecks";

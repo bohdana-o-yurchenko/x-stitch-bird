@@ -1,4 +1,4 @@
-import { CANVAS_COUNTS, FABRIC_COUNTS } from "../pattern/createPattern";
+import { CANVAS_COUNTS, FABRIC_COUNTS, perInch } from "../pattern/createPattern";
 import type { BaseId, Pattern } from "../pattern/types";
 
 /*
@@ -62,7 +62,7 @@ export interface CalcSettings {
 }
 
 export function calcSettings(p: Pick<Pattern, "count" | "base" | "thickness" | "margin" | "ease" | "tails">): CalcSettings {
-  const base = BASES[p.base ?? "fabric"], count = Math.floor(p.count) || 14;
+  const base = BASES[p.base ?? "fabric"], count = perInch(p.count) || 14;
   return {
     base: base.id,
     count,

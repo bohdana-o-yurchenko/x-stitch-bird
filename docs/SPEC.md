@@ -2914,6 +2914,34 @@ Design: `docs/backlog/fabrics-stash-projects.md` (A). Code: `core/access` (the r
   `GET /api/admin/access?q=`, `PUT /api/admin/access/[id]` — admins only.
 - Payments, when they come, only set the plan row.
 
+### 15.69 Real fabrics; one's own fabrics; a pattern's fabric (2026-12-01)
+Design: `docs/backlog/fabrics-stash-projects.md` (B). Code: `core/fabrics`, `ui/fabrics`.
+- **Catalogue**: a maker's article — one fabric of one count — in each of its colours (`Fabric`: maker, article name
+  and number, type Aida / evenweave / linen, count, material, colour number and name). Built in: **Zweigart** — 13
+  articles from the maker's own shop (Perl-Aida 11, Stern-Aida 14, Aida 16, Fein-Aida 18, Aida extra fine 20, Lugana
+  25, Brittney 28, Murano 32; linen Dublin 25, Cashel 28, Belfast 32, Edinburgh 36, Newcastle 40), every colour
+  number they come in; **DMC** Aida 14 / 18, evenweave 25, linen 28 in the colours seen on sale. Data:
+  `scripts/catalog/fabrics/lines.csv` + `colours.csv` → `scripts/catalog/import-fabrics.py` →
+  `core/fabrics/data/fabrics.json`. Permin, Übelhör (Eva, Monica) and Thieffry: to add the same way.
+- **Colour through DMC** (`Look`): one DMC number, a blend of up to three in equal parts (mixed like strands of a
+  floss blend — `mixHex`), or, only when no DMC fits, a colour of its own. So a fabric "like DMC 550" is drawn exactly
+  as the app's DMC 550. Makers publish no DMC equivalents: each is a judgment, kept in `colours.csv` with *checked*.
+  DMC's own fabrics carry their floss number. Unknown yet: drawn hatched, "Its DMC match isn't known yet".
+- **Fabrics page** (`/fabrics`, tab *Fabrics* after Beads; account menu *My fabrics*): the Floss / Beads page's
+  layout — makers left with their articles as branches, *Only mine*; the list (gallery / compact; the card names the
+  article), search, colour family, **type** and **count** filters, sort; the panel: swatch, article, colour, type ·
+  count (per cm) · material (fibres in the page's language), **Looks like** (the DMC swatches, *blend*, "not yet
+  compared with the real fabric"), the same colour in the maker's other articles, the article's other colours.
+- **Your own fabrics** (signed in): *+ Add fabric* or *Duplicate…* — maker, fabric, type, count (5–60), article,
+  material, colour number and name, and **Looks like**: *Like DMC* (a number; *+ blend* for up to three) or *Own
+  colour*. Stored in the account (`user_items`, kind `fabric`, at most 300).
+- **A pattern's fabric**: Fabric & size ▸ *Real fabric* — *Pick…* lists every fabric (those of the pattern's count
+  first), search, maker, type; on evenweave and linen *over one thread* or *over two* (25 ct over two = 12.5 ct).
+  *Use this fabric* sets the base (fabric), the count and — when known — the colour, and names the fabric
+  (`fabricRef`: id and name, optional in `.xbird`). Changing the count, colour or base by hand drops it; *Clear* too.
+  The PDF's Materials names it before the fabric line. Not in the New dialog (nobody picks it when starting).
+- **Counts**: any count now works exactly (12.5); only the legacy codes 14.01 / 16.01 mean 14 / 16 (`perInch`).
+
 ## 16. Future phase — Stash management — moved to `docs/BACKLOG.md` (B27)
 The plan (inventory of floss, beads and fabric; "what do I still need to buy?"; kitting; open questions) is in
 BACKLOG B27.

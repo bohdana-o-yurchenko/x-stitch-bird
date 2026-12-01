@@ -20,6 +20,11 @@ vi.mock("@/server/access", async (orig) => ({
   limitsOf: vi.fn(async () => ({ patterns: 20, photos: 100, versions: 100 })),
   accessOf: vi.fn(async () => ({ plan: "free", admin: roles.admin, features: { stash: "read", projects: "read" } })),
 }));
+vi.mock("@/server/items", async (orig) => ({
+  ...(await orig<typeof import("@/server/items")>()),
+  listItems: vi.fn(async () => []),
+  changeItems: vi.fn(async () => true),
+}));
 vi.mock("@/server/adminAccess", async (orig) => ({
   ...(await orig<typeof import("@/server/adminAccess")>()),
   listAccess: vi.fn(async () => []),
@@ -104,6 +109,8 @@ const routes: [string, () => Promise<Record<string, Handler>>, string[]][] = [
   ["/api/checks", () => import("./checks/route") as never, ["GET"]],
   ["/api/checks/[id]", () => import("./checks/[id]/route") as never, ["PUT", "DELETE"]],
   ["/api/tips", () => import("./tips/route") as never, ["GET", "PUT", "POST"]],
+  ["/api/items/[kind]", () => import("./items/[kind]/route") as never, ["GET", "PATCH"]],
+  ["/api/items/[kind]/[id]", () => import("./items/[kind]/[id]/route") as never, ["PUT", "DELETE"]],
 ];
 
 beforeEach(() => {
@@ -401,6 +408,31 @@ describe("access (SPEC §15.68): the user's own levels; plans and grants for adm
     expect((await put.PUT!(req("PUT", { plan: "free", grants: [{ feature: "stash", note: "tester" }] }), ctx({ id: U }))).status).toBe(204);
     expect(setAccess).toHaveBeenCalledWith(U, { plan: "free", grants: [{ feature: "stash", note: "tester" }] });
     roles.admin = false;
+  });
+});
+
+describe("/api/items: one's own things by kind, behind the kind's feature (SPEC §15.69)", () => {
+  const own = { id: "fabric:own-abcd", maker: "Mine", line: "Aida", type: "aida", count: 14, material: "", code: "1", colourName: "", look: { hex: "#EEEEEE" } };
+  beforeEach(() => {
+    session.user = { id: "u1", email: "a@b.c" };
+  });
+
+  it("an unknown kind is 404; one's own fabrics need only a session", async () => {
+    const list = (await import("./items/[kind]/route")) as unknown as Record<string, Handler>;
+    expect((await list.GET!(req("GET"), ctx({ kind: "secrets" }))).status).toBe(404);
+    expect((await list.GET!(req("GET"), ctx({ kind: "fabric" }))).status).toBe(200);
+  });
+
+  it("saves only a clean one under its own id", async () => {
+    const one = (await import("./items/[kind]/[id]/route")) as unknown as Record<string, Handler>;
+    const { changeItems } = await import("@/server/items");
+    expect((await one.PUT!(req("PUT", own), ctx({ kind: "fabric", id: "fabric:own-other" }))).status).toBe(400);
+    expect((await one.PUT!(req("PUT", { ...own, type: "silk" }), ctx({ kind: "fabric", id: own.id }))).status).toBe(400);
+    expect(changeItems).not.toHaveBeenCalled();
+    expect((await one.PUT!(req("PUT", own), ctx({ kind: "fabric", id: own.id }))).status).toBe(204);
+    expect(changeItems).toHaveBeenCalledWith("u1", "fabric", { put: [expect.objectContaining({ id: own.id, own: true })], remove: [] });
+    vi.mocked(changeItems).mockResolvedValueOnce(false);
+    expect((await one.PUT!(req("PUT", own), ctx({ kind: "fabric", id: own.id }))).status).toBe(409);
   });
 });
 

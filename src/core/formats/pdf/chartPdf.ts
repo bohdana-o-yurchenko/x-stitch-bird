@@ -1,4 +1,5 @@
 import { shoppingList } from "../../calculator/shopping";
+import { perInch } from "../../pattern/createPattern";
 import { fabricSizes } from "../../calculator/fabric";
 import { shownMetres } from "../../calculator/skeins";
 import { chartLines } from "../../layers/registry";
@@ -646,7 +647,7 @@ export function planChartPdf(p: Pattern, o: Pick<ChartPdfOptions, "t" | "print" 
     const u = usage.get(k), count = entryCount(u) + partialCount(u);
     return e && k && count ? [{ k, t: e.t, count, ...formatLabel(keyLabelData(p, e), tr) }] : [];
   });
-  const count = Math.floor(p.count) || 14, cm = (n: number) => Math.round((n / count) * 25.4) / 10, inch = (n: number) => Math.round((n / count) * 10) / 10;
+  const count = perInch(p.count) || 14, cm = (n: number) => Math.round((n / count) * 25.4) / 10, inch = (n: number) => Math.round((n / count) * 10) / 10;
   const pages: PlannedPage[] = [], charts: PlannedChart[] = [];
   const head = (page: PdfPage, sub: string, max?: number) => drawHeader(page, box, name, byline, sub, max);
 
@@ -693,9 +694,9 @@ export function planChartPdf(p: Pattern, o: Pick<ChartPdfOptions, "t" | "print" 
       rows.push({ head: tr("totals.beadsHead"), cols: [tr("totals.packs"), tr("totals.beadCount")] });
       for (const l of shop.beads) rows.push({ item: l.item, cols: [l.packs ? String(l.packs) : "—", String(l.beads)] });
     }
-    const fabric = set.base === "fabric"
+    const fabric = (p.fabricRef && set.base === "fabric" ? `${p.fabricRef.name}. ` : "") + (set.base === "fabric"
       ? tr("chartPdf.fabric", { count, cmW: one(size.design.w), cmH: one(size.design.h), cutW: Math.ceil(size.cut.w), cutH: Math.ceil(size.cut.h), margin: set.margin })
-      : tr("chartPdf.blank", { base: tr(`fabric.base_${set.base}`), count, thickness: set.thickness, cmW: one(size.design.w), cmH: one(size.design.h), holesW: size.holes.w, holesH: size.holes.h });
+      : tr("chartPdf.blank", { base: tr(`fabric.base_${set.base}`), count, thickness: set.thickness, cmW: one(size.design.w), cmH: one(size.design.h), holesW: size.holes.w, holesH: size.holes.h }));
     const top = BODY_TOP + 46, sheets = buyPages(rows, perPage(box, top)), n = sheets.length;
     for (let i = 0; i < n; i++) pages.push({
       section: tr("chartPdf.materials"),

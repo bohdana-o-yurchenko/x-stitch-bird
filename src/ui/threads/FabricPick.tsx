@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { BASE_IDS, countsFor } from "@/core/calculator/fabric";
-import { FABRIC_COUNTS, LEGACY_FABRIC_COUNTS } from "@/core/pattern/createPattern";
+import { FABRIC_COUNTS, LEGACY_FABRIC_COUNTS, perInch } from "@/core/pattern/createPattern";
 import type { BaseId } from "@/core/pattern/types";
 import { cx, ui } from "../common/widgets";
 
@@ -17,7 +17,7 @@ const NAMED = new Set([...FABRIC_COUNTS, ...LEGACY_FABRIC_COUNTS, 14.01, 16.01])
 export function useCountLabel() {
   const t = useTranslations("fabric");
   return (base: BaseId, count: number) =>
-    base === "fabric" && NAMED.has(count) ? t(count === 14.01 ? "ct28o2" : count === 16.01 ? "ct32o2" : `ct${count}`) : t("ctPlain", { count: Math.floor(count) });
+    base === "fabric" && NAMED.has(count) ? t(count === 14.01 ? "ct28o2" : count === 16.01 ? "ct32o2" : `ct${count}`) : t("ctPlain", { count: perInch(count) });
 }
 
 /** Fabric · Plastic · Wood, as one row of buttons. */

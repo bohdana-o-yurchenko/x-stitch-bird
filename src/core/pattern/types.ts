@@ -7,6 +7,12 @@ export type StitchTypeId = "full" | "half" | "halfb" | "point";
 export type EntryKindId = "thread" | "combo" | "bead" | "back" | "knot" | "special";
 /** What a pattern is stitched on (SPEC §15.67): fabric (Aida, evenweave, linen), a plastic canvas, a wooden blank. */
 export type BaseId = "fabric" | "plastic" | "wood";
+
+/** A real fabric named by a pattern (SPEC §15.69). */
+export interface FabricRef {
+  id: string;
+  name: string;
+}
 export type PartialKindId = "quarter" | "threeQuarter" | "petite";
 /** Cell corner: 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left. */
 export type Corner = 0 | 1 | 2 | 3;
@@ -142,6 +148,11 @@ export interface Pattern {
   fabric: string;
   /** What it is stitched on (SPEC §15.67): absent = fabric. */
   base?: BaseId;
+  /**
+   * The real fabric it's meant for (SPEC §15.69): the catalogue's or one's own id, and its name as it was then (shown
+   * wherever the fabric itself can't be looked up). Set with the count and colour; changing either by hand drops it.
+   */
+  fabricRef?: FabricRef;
   /** The base's thickness in mm (core/calculator/fabric); absent = the base's own. */
   thickness?: number;
   /** Fabric spare on each side, cm; absent = 5. Fabric only: a plastic or wooden blank is used as it is. */

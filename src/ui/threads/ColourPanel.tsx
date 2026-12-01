@@ -34,24 +34,8 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
 }) {
   const t = useTranslations("threadsPage");
   const e = item.entry, bead = e.kind === "bead";
-  // closing the sheet slides it away first
-  const [closing, setClosing] = useState(false);
-  const close = () => {
-    setClosing(true);
-    setTimeout(onClose, 150);
-  };
   /** The colour just copied (its hex): said on the button till another colour shows. */
   const [copied, setCopied] = useState<string | null>(null);
-  useEffect(() => {
-    if (!sheet) return;
-    const onKey = (ev: KeyboardEvent) => {
-      if (ev.key !== "Escape" || document.querySelector("[role=dialog]")) return;
-      setClosing(true);
-      setTimeout(onClose, 150);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [sheet, onClose]);
 
   const others: Match[] = bead ? [flossFor(e), ...inOtherBrands(e, BEAD_CATALOGUES)].filter((m): m is Match => !!m) : inOtherBrands(e, THREAD_CATALOGUES);
   const similar = similarIn(e, pool);
@@ -72,9 +56,7 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
   );
 
   return (
-    <aside className={cx(s.panel, sheet ? s.sheet : s.column, closing && s.closing)} aria-label={`${e.brand} ${e.code}`} data-testid="colour-panel">
-      {sheet && <button type="button" className={cx(ui.iconbtn, s.close)} onClick={close} title={t("close")} aria-label={t("close")}>✕</button>}
-      <div key={e.id} className={s.body}>
+    <PanelShell sheet={sheet} label={`${e.brand} ${e.code}`} bodyKey={e.id} onClose={onClose} testId="colour-panel">
       <div className={cx(s.swatch, bead && s.round)} style={{ background: e.hex }} />
       <div className={s.head}>
         <h2>
@@ -131,7 +113,36 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
           </ul>
         )}
       </section>
-      </div>
+    </PanelShell>
+  );
+}
+
+/**
+ * The frame of a colour's (or fabric's) panel (SPEC §15.57): on a wide screen a column beside the list; narrower
+ * (`sheet`), a sheet from the bottom that slides away on ✕ or Escape. Another item fades its content in.
+ */
+export function PanelShell({ sheet, label, bodyKey, onClose, testId, children }: { sheet: boolean; label: string; bodyKey: string; onClose: () => void; testId: string; children: React.ReactNode }) {
+  const t = useTranslations("threadsPage");
+  // closing the sheet slides it away first
+  const [closing, setClosing] = useState(false);
+  const close = () => {
+    setClosing(true);
+    setTimeout(onClose, 150);
+  };
+  useEffect(() => {
+    if (!sheet) return;
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key !== "Escape" || document.querySelector("[role=dialog]")) return;
+      setClosing(true);
+      setTimeout(onClose, 150);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sheet, onClose]);
+  return (
+    <aside className={cx(s.panel, sheet ? s.sheet : s.column, closing && s.closing)} aria-label={label} data-testid={testId}>
+      {sheet && <button type="button" className={cx(ui.iconbtn, s.close)} onClick={close} title={t("close")} aria-label={t("close")}>✕</button>}
+      <div key={bodyKey} className={s.body}>{children}</div>
     </aside>
   );
 }

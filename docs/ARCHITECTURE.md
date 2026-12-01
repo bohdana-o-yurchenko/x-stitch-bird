@@ -1140,7 +1140,7 @@ it would change). Locally `.env.local` points at the Neon `dev` branch — `.env
 
 Migrations: 001 `patterns`, 002 `threads` (your own floss and beads), 003 `pictures`, 004 `pattern_windows` and
 `pattern_versions` (live editing), 005 `patterns.stats` (a column), 006 `reader_checks`, 007 `feature_usage`, 008 `user_tips`, 009
-`user_specials`, 010 `user_presets`, 011 `account_plans` + `feature_grants` (access). The
+`user_specials`, 010 `user_presets`, 011 `account_plans` + `feature_grants` (access), 012 `user_items` (one's own things by kind). The
 account's own lists follow one shape — `server/<thing>.ts` (list / put with a per-account cap / delete, every query
 scoped by user), `app/api/<thing>` + `[id]` (GET; PUT / DELETE), `persistence/cloud/account<Thing>.ts` (calls them
 only while signed in), and a library in `editor/` that keeps a copy in this browser, uploads what was made signed
@@ -1159,6 +1159,20 @@ check). `server/access.ts` (`whoIs` — role, plan, grants in one query; `limits
 `persistence/cloud/accountAccess.ts`, `editor/access.ts` (`accessStore`, asked once per account),
 `ui/account/useFeature.ts`, page `ui/admin` (`/access`). **A new paid / private feature**: a line in `FEATURES`,
 `gate()` in its routes, `useFeature()` where it shows. Moving one behind the paywall: change its line.
+
+One's own things by kind (SPEC §15.69–15.71): `core/items/items.ts` — `ITEM_KINDS`, one line per kind (its `clean`,
+`max` per account, `feature` or none). One table `user_items (user_id, kind, id, data jsonb)`; `server/items.ts`
+(list, `changeItems` — puts and removes in one transaction, refused as a whole past the cap), `server/itemsRoute.ts`
+(the kind's gate: removing and reading need only `read`), routes `/api/items/[kind]` (GET, PATCH many) and
+`/api/items/[kind]/[id]` (PUT, DELETE); browser `persistence/cloud/accountItems.ts` (`accountItems(kind)`). **A new
+kind of one's own list**: a `clean` function in core and a line in `ITEM_KINDS` — no table, no route.
+
+Fabrics (SPEC §15.69): `core/fabrics/fabrics.ts` (the catalogue, `Look` through DMC, `lookHex`, `fabricEntry` — a
+fabric as a colour entry so the Floss / Beads page machinery applies), `own.ts` (one's own: `cleanOwnFabric`),
+`ref.ts` (a pattern's `fabricRef`); `editor/fabrics.ts`; `ui/fabrics` (`FabricsApp`, `FabricPanel`, `FabricDialog`,
+`FabricPickDialog`). Shared by the three material pages: `ui/threads/MaterialsNav.tsx` (quick filters, brands, series
+branches), `ThreadList` (generic over the item; `sub`, `swatchClass`, `badge`), `PanelShell` (column / sheet),
+`useChoice`.
 
 Starting a pattern from outside the editor (SPEC §15.37): signed in, a `create` / `image` / `pdf` / `file` / `new`
 start intent boots into `state.arriving` (`editor/arrival.ts`) — a hidden empty placeholder, not the draft; `EditorApp`

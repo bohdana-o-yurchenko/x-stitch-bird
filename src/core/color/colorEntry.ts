@@ -1,4 +1,4 @@
-import { hexToRgb, linearToLab, luma, srgbToLinear, type Lab, type Rgb } from "./colorMath";
+import { hexToRgb, linearToLab, linearToSrgb, luma, rgbToHex, srgbToLinear, type Lab, type Rgb } from "./colorMath";
 
 export type ColorKind = "thread" | "bead" | "combo";
 
@@ -58,4 +58,15 @@ export function makeColor<T extends ColorInput>(input: T): T & ColorEntry {
     hue: S < 0.12 ? 1000 + (1 - L) : h + L * 0.001,
     ink: luma(rgb) > 150 ? DARK_INK : "#fff",
   };
+}
+
+/** Colours mixed by weight in linear RGB — a blend of strands, a fabric "like a DMC blend" (SPEC §3.2, §15.69). */
+export function mixHex(parts: readonly { entry: Pick<ColorEntry, "lin">; n: number }[], none = "#CCCCCC"): string {
+  let total = 0;
+  const acc = [0, 0, 0];
+  for (const { entry, n } of parts) {
+    total += n;
+    for (let k = 0; k < 3; k++) acc[k]! += (entry.lin[k] ?? 0) * n;
+  }
+  return total ? rgbToHex(acc.map((v) => linearToSrgb(v / total))) : none;
 }

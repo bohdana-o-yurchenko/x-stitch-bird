@@ -14,37 +14,19 @@ import { Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { ColourPanel } from "./ColourPanel";
+import { countBy, MaterialsNav } from "./MaterialsNav";
 import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type InventoryView, type Item } from "./inventoryView";
 import { ThreadDialog } from "./ThreadDialog";
 import type { ThreadFields } from "./ThreadForm";
 import { ThreadList } from "./ThreadList";
 import { useWide } from "./useWide";
+import { useChoice } from "./useChoice";
 import s from "./threads.module.css";
 
 /** Built-in brands: your threads and beads can be added to them, but they can't be renamed or deleted. */
 const BUILT_IN = new Set([...BUILT_IN_THREAD_BRANDS, ...Object.keys(BEAD_CATALOGUES)]);
 
 type Editing = { kind: "thread" | "bead"; thread?: CustomColor; brand?: string; copyOf?: CustomColor } | null;
-
-/** The view and the sort are remembered in this browser, apart for threads and beads. */
-function useChoice<T extends string>(key: string, options: readonly T[], fallback: T) {
-  const [value, set] = useState<T>(fallback);
-  useEffect(() => {
-    // read once after the first render (the server has no localStorage)
-    try {
-      const v = localStorage.getItem(key) as T | null;
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (v && options.includes(v)) set(v);
-    } catch {}
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return [value, (v: T) => {
-    set(v);
-    try {
-      localStorage.setItem(key, v);
-    } catch {}
-  }] as const;
-}
 
 const newId = () => `custom:${Math.random().toString(36).slice(2, 10)}`;
 
@@ -101,12 +83,8 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   }, [items, onlyMine, inPatterns, uses, builtIn]);
   // a bead brand's series (Mill Hill's series, Preciosa's glass): its branches in the brand list
   const seriesOfBrand = (b: string) => {
-    const counts = new Map<string, number>();
-    for (const i of items) {
-      const x = i.entry.brand === b && keep(i) ? seriesOf(i.entry) : null;
-      if (x) counts.set(x, (counts.get(x) ?? 0) + 1);
-    }
-    return counts.size > 1 ? [...counts] : [];
+    const list = countBy(items, (i) => (i.entry.brand === b && keep(i) ? seriesOf(i.entry) : null));
+    return list.length > 1 ? list : [];
   };
   const branches = kind === "bead" && brand ? seriesOfBrand(brand) : [];
   const inSeries = branches.some(([x]) => x === series) ? series : null;
@@ -177,58 +155,20 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
     <div className={cx(home.page, s.page)}>
       <main className={cx(home.main, s.main)}>
           <div className={s.layout}>
-            <nav className={s.brandList} aria-label={t("brands")} data-testid="thread-brands">
-              {/* across every brand: which colours the brands below hold */}
-              <div className={s.quick}>
-                <label className={cx(s.switch, s.quickRow)} data-testid="only-mine">
-                  <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} />
-                  <span>{t("onlyMine")}</span>
-                  <small>{mine.length}</small>
-                </label>
-                <label className={cx(s.switch, s.quickRow)} data-testid="in-patterns">
-                  <input type="checkbox" checked={inPatterns} onChange={(e) => setInPatterns(e.target.checked)} />
-                  <span>{t("inMyPatterns")}</span>
-                  <small>{usedCount ?? (inPatterns ? "…" : "")}</small>
-                </label>
-              </div>
-              {brands.filter(([b, n]) => (!onlyMine && !inPatterns) || n > 0 || brand === b).map(([b, n]) => (
-                <div key={b} className={s.brandGroup}>
-                  <div className={cx(s.brandItem, brand === b && !inSeries && s.on)}>
-                    <button type="button" className={s.brandPick} onClick={() => pickBrand(b)} aria-current={(brand === b && !inSeries) || undefined}>
-                      <span>{b}</span>
-                      <small>{n}</small>
-                    </button>
-                    {!BUILT_IN.has(b) && (
-                      <span className={s.brandTools}>
-                        <button type="button" title={t("renameBrand", { brand: b })} aria-label={t("renameBrand", { brand: b })} onClick={() => setBrandAction({ kind: "rename", brand: b })}>✎</button>
-                        <button type="button" title={t("deleteBrand", { brand: b })} aria-label={t("deleteBrand", { brand: b })} onClick={() => setBrandAction({ kind: "delete", brand: b })}>🗑</button>
-                      </span>
-                    )}
-                  </div>
-                  {kind === "bead" && (() => {
-                    const open = brand === b, list = open ? branches : seriesOfBrand(b);
-                    if (!list.length) return null;
-                    // always there, folded away unless its brand is chosen: opening and closing slide
-                    return (
-                      <div className={cx(s.fold, open && s.open)} inert={!open}>
-                        <div className={s.branches} role="group" aria-label={t("series")} data-testid={open ? "bead-series" : undefined}>
-                          {list.map(([x, c]) => (
-                            <button key={x} type="button" className={cx(s.brandItem, s.branch, open && inSeries === x && s.on)} aria-current={(open && inSeries === x) || undefined} onClick={() => setSeries(x)}>
-                              <span>{x}</span>
-                              <small>{c}</small>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })()}
-                </div>
-              ))}
-              <button type="button" className={cx(s.brandItem, !brand && s.on)} onClick={() => pickBrand(null)} aria-current={!brand || undefined}>
-                <span>{t("allBrands")}</span>
-                <small>{brands.reduce((n, [, c]) => n + c, 0)}</small>
-              </button>
-            </nav>
+            <MaterialsNav
+              quick={[
+                { id: "only-mine", label: t("onlyMine"), on: onlyMine, set: setOnlyMine, count: mine.length },
+                { id: "in-patterns", label: t("inMyPatterns"), on: inPatterns, set: setInPatterns, count: usedCount ?? (inPatterns ? "…" : "") },
+              ]}
+              brands={brands}
+              brand={brand}
+              onBrand={pickBrand}
+              seriesOf={kind === "bead" ? (b) => (b === brand ? branches : seriesOfBrand(b)) : undefined}
+              series={inSeries}
+              onSeries={setSeries}
+              filtering={onlyMine || inPatterns}
+              tools={(b) => (BUILT_IN.has(b) ? null : { rename: () => setBrandAction({ kind: "rename", brand: b }), remove: () => setBrandAction({ kind: "delete", brand: b }) })}
+            />
             <section className={s.listSide}>
               <div className={cx(home.listHead, s.listHead)}>
                 <h2>

@@ -60,7 +60,7 @@ export function AccountSkeleton() {
   );
 }
 
-const PAGE_LABEL = { patterns: "myPatterns", threads: "myThreads", beads: "myBeads", account: "account" } as const;
+const PAGE_LABEL = { patterns: "myPatterns", threads: "myThreads", beads: "myBeads", fabrics: "myFabrics", account: "account" } as const;
 
 /** "Sign in", or signed in: the initial, with the email and Sign out. Shared by the editor and the patterns page. */
 export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, beforeSignOut, onSignedOut, beforeLeave }: {
@@ -108,7 +108,7 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
           ...(usage ? [{ id: "usage", node: <span className={s.usage} data-testid="account-usage">{t("usage", { patterns: usage.patterns, maxPatterns: usage.maxPatterns, photos: Math.ceil(usage.photos / 1048576), maxPhotos: Math.round(usage.maxPhotos / 1048576) })}</span> }] : []),
           "-",
           // the account's pages (SPEC §15.39)
-          ...(["patterns", "threads", "beads", "account"] as const).map((page) => ({ label: t(PAGE_LABEL[page]), onClick: () => go(page) })),
+          ...(["patterns", "threads", "beads", "fabrics", "account"] as const).map((page) => ({ label: t(PAGE_LABEL[page]), onClick: () => go(page) })),
           "-",
           { label: t("signOut"), onClick: async () => { await beforeSignOut?.(); await authClient.signOut(); onSignedOut?.(); } },
         ]}

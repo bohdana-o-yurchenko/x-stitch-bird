@@ -1,6 +1,5 @@
 import { libraryColor, brandCode } from "../catalog/catalog";
-import { makeColor, type ColorEntry } from "../color/colorEntry";
-import { linearToSrgb, rgbToHex } from "../color/colorMath";
+import { makeColor, mixHex, type ColorEntry } from "../color/colorEntry";
 import type { Blend, Combo, CustomColor, Pattern } from "./types";
 
 const cache = new WeakMap<Pattern, Map<string, ColorEntry | undefined>>();
@@ -27,17 +26,12 @@ export const customColor = (c: CustomColor): ColorEntry => makeColor({ ...c, ord
 
 /** Blend colour = strand-weighted average in linear RGB. */
 export function makeBlendColor(p: Pattern, id: string, b: Blend): ColorEntry {
-  let total = 0;
-  const acc = [0, 0, 0];
   const parts: { entry: ColorEntry; n: number }[] = [];
   for (const part of b.parts) {
     const e = resolveColor(p, part.id);
-    if (!e) continue;
-    total += part.n;
-    for (let k = 0; k < 3; k++) acc[k]! += (e.lin[k] ?? 0) * part.n;
-    parts.push({ entry: e, n: part.n });
+    if (e) parts.push({ entry: e, n: part.n });
   }
-  const hex = total ? rgbToHex(acc.map((v) => linearToSrgb(v / total))) : "#CCCCCC";
+  const hex = mixHex(parts);
   return {
     ...makeColor({
       id,

@@ -20,6 +20,8 @@ export interface PatternFile {
   fabric: string;
   /** What it is stitched on, its thickness, the fabric's margins, the calculator's ease and tails (SPEC §15.67). */
   base?: Pattern["base"];
+  /** The real fabric it's meant for (SPEC §15.69). */
+  fabricRef?: Pattern["fabricRef"];
   thickness?: number;
   margin?: number;
   ease?: number;
@@ -121,6 +123,7 @@ export function serializePattern(p: Pattern): PatternFile {
   };
   if (Object.keys(p.meta).length) doc.meta = p.meta;
   if (p.base && p.base !== "fabric") doc.base = p.base;
+  if (p.fabricRef) doc.fabricRef = { ...p.fabricRef };
   for (const f of SETTING_IDS) if (p[f] !== undefined) doc[f] = p[f];
   if (p.brands?.length && !(p.brands.length === 1 && p.brands[0] === "DMC")) doc.brands = [...p.brands];
   if (p.onlyBrand) doc.onlyBrand = true;

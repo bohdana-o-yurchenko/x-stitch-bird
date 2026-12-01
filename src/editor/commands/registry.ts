@@ -8,7 +8,7 @@ import { closeChecks, goToFinding, ignoreFinding, runChartChecks, stepFinding } 
 import type { TransformId } from "@/core/transform/cellTransform";
 import { MIRROR_MODES } from "@/core/transform/mirror";
 import type { Margins, MirrorFromCentre } from "@/core/transform/wholeChart";
-import type { GridNumbering, KeyIndex, PatternMeta } from "@/core/pattern/types";
+import type { FabricRef, GridNumbering, KeyIndex, PatternMeta } from "@/core/pattern/types";
 import type { ChartView } from "@/render/chart";
 import { pickFile } from "@/platform/files";
 import { clearAmbiguous, nextAmbiguous, toggleAmbiguous } from "../actions/ambiguous";
@@ -119,7 +119,7 @@ export const COMMANDS: readonly Command[] = [
   { id: "pattern.rename", run: (ed, name) => setPatternSettings(ed, { name: name as string }) },
   { id: "pattern.setBrands", run: (ed, brands) => setPatternSettings(ed, { brands: brands as string[] }) },
   { id: "pattern.setMaterials", run: (ed, m) => setPatternSettings(ed, { materials: m as Materials }) },
-  { id: "pattern.setFabric", run: (ed, o) => setPatternSettings(ed, o as { count?: number; fabric?: string } & CalcPatch) },
+  { id: "pattern.setFabric", run: (ed, o) => setPatternSettings(ed, o as { count?: number; fabric?: string; fabricRef?: FabricRef | null } & CalcPatch) },
   // the shopping list's ease and tails (SPEC §15.67)
   { id: "pattern.setAllowances", run: (ed, o) => setPatternSettings(ed, o as Pick<CalcPatch, "ease" | "tails">) },
   { id: "pattern.requestResize", run: (ed) => ed.openDialog({ type: "resize" }) },

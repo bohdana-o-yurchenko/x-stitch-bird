@@ -2,7 +2,7 @@ import { applyMaterials, NEW_MATERIALS, type Materials } from "@/core/pattern/br
 import { clampSize, createPattern } from "@/core/pattern/createPattern";
 import { cleanMeta } from "@/core/pattern/meta";
 import { invalidateColors } from "@/core/pattern/resolve";
-import type { BaseId, GridNumbering, Pattern, PatternMeta, Point, Size } from "@/core/pattern/types";
+import type { BaseId, FabricRef, GridNumbering, Pattern, PatternMeta, Point, Size } from "@/core/pattern/types";
 import { cleanSetting, SETTING_IDS, type SettingId } from "@/core/calculator/fabric";
 import { reframe as reframeCore, resizePattern } from "@/core/transform/wholeChart";
 import type { RefWindowData } from "@/persistence/ports";
@@ -109,9 +109,13 @@ export function resize(ed: Editor, w: number, h: number, anchor: "centre" | "top
 /** The base, its thickness, the margins, the calculator's ease and tails (SPEC §15.67): null puts back the default. */
 export type CalcPatch = { base?: BaseId } & { [K in SettingId]?: number | null };
 
-export function setPatternSettings(ed: Editor, s: Partial<Pick<Pattern, "name" | "count" | "fabric" | "brands">> & CalcPatch & { meta?: PatternMeta; grid?: GridNumbering; materials?: Materials }) {
+export function setPatternSettings(ed: Editor, s: Partial<Pick<Pattern, "name" | "count" | "fabric" | "brands">> & CalcPatch & { meta?: PatternMeta; grid?: GridNumbering; materials?: Materials; fabricRef?: FabricRef | null }) {
   const p = ed.doc;
   if (s.name !== undefined) p.name = s.name.trim() || "Untitled pattern";
+  // the real fabric (SPEC §15.69) comes with its count and colour; changing either by hand, it no longer holds
+  const fabricChanged = (s.count !== undefined && s.count !== p.count) || (s.fabric !== undefined && s.fabric.toLowerCase() !== p.fabric.toLowerCase()) || (s.base !== undefined && s.base !== "fabric");
+  if (s.fabricRef) p.fabricRef = { ...s.fabricRef };
+  else if (s.fabricRef === null || fabricChanged) delete p.fabricRef;
   if (s.count !== undefined) p.count = s.count;
   if (s.fabric !== undefined) p.fabric = s.fabric;
   applyCalc(p, s);

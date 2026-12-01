@@ -4,6 +4,8 @@ import { createPattern } from "@/core/pattern/createPattern";
 import { addEntry } from "@/core/pattern/keyEntries";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import { newPattern, replaceDoc, setPatternSettings } from "./pattern";
+import { parsePattern } from "@/core/formats/json/parse";
+import { serializePattern } from "@/core/formats/json/serialize";
 
 /* The pattern as a whole: a new one, one changed elsewhere, its settings, what it uses (SPEC §15.34, §15.63). */
 describe("pattern actions", () => {
@@ -46,6 +48,22 @@ describe("pattern actions", () => {
     const { ed } = testEditor();
     setPatternSettings(ed, { name: " ", count: 18, fabric: "#000000", brands: ["DMC", "Anchor", "DMC"], grid: { x0: 0, y0: 0, label: 5, fromCentre: true } });
     expect([ed.doc.name, ed.doc.count, ed.doc.fabric, ed.doc.brands, ed.doc.grid.fromCentre]).toEqual(["Untitled pattern", 18, "#000000", ["DMC", "Anchor"], true]);
+  });
+
+  it("a real fabric comes with its count and colour; changing either by hand drops it; it survives the file (SPEC §15.69)", () => {
+    const { ed } = testEditor();
+    const fabricRef = { id: "fabric:zweigart-3835/101", name: "Zweigart Lugana 25 ct · 101" };
+    setPatternSettings(ed, { count: 12.5, fabric: "#F0EADA", base: "fabric", fabricRef });
+    expect([ed.doc.count, ed.doc.fabricRef]).toEqual([12.5, fabricRef]);
+    const file = parsePattern(JSON.parse(JSON.stringify(serializePattern(ed.doc))), ALL_SYMBOLS).pattern;
+    expect(file.fabricRef).toEqual(fabricRef);
+    setPatternSettings(ed, { fabric: "#f0eada" });
+    expect(ed.doc.fabricRef).toEqual(fabricRef);
+    setPatternSettings(ed, { count: 14 });
+    expect(ed.doc.fabricRef).toBeUndefined();
+    setPatternSettings(ed, { fabricRef });
+    setPatternSettings(ed, { fabric: "#000000" });
+    expect(ed.doc.fabricRef).toBeUndefined();
   });
 
   it("partial stitches off and on; not off while the chart has some", () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { perInch } from "@/core/pattern/createPattern";
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
@@ -369,7 +370,7 @@ function PatternFacts({ p, lib }: { p: PatternSummary; lib: Library }) {
   );
   return (
     <dl className={s.facts}>
-      {line(t("factSize"), [t("size", { w: p.w, h: p.h }), d && t("factCm", { w: cm(p.w, d.count), h: cm(p.h, d.count), count: Math.floor(d.count) })])}
+      {line(t("factSize"), [t("size", { w: p.w, h: p.h }), d && t("factCm", { w: cm(p.w, d.count), h: cm(p.h, d.count), count: perInch(d.count) })])}
       {line(t("factStitches"), d ? [t("factColours", { colours: d.colours, stitches: n(d.stitches) }), d.beads > 0 && t("factBeads", { n: n(d.beads) }), d.backstitch > 0 && t("factBackstitch", { n: n(d.backstitch) })] : [])}
       {line(t("factWork"), [time, t("factEdited", { when: ago })])}
       {line(t("factSpace"), d ? [t("factFile", { kb: kb(d.bytes) }), d.photos.count ? t("factPhotos", { count: d.photos.count, mb: mb(d.photos.bytes) }) : t("factNoPhotos"), t("factVersions", { count: d.versions })] : [], "home-space")}

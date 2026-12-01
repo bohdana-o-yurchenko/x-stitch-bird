@@ -1,4 +1,5 @@
 import { computeUsage, entryCount, partialCount } from "../../calculator/usage";
+import { perInch } from "../../pattern/createPattern";
 import { getBeadWord } from "../../catalog/catalog";
 import { materialsOf, ORGANIZER } from "../../pattern/brands";
 import type { ColorEntry } from "../../color/colorEntry";
@@ -149,7 +150,7 @@ export function exportOxs(p: Pattern): string {
     keyItem.set(i, items.length);
   });
 
-  const ct = Math.floor(p.count);
+  const ct = Math.round(perInch(p.count));
   const L: string[] = ['<?xml version="1.0" encoding="UTF-8"?>', "<chart>", FORMAT_LINE];
   L.push(
     `<properties oxsversion="1.0" software="Stitchwork" software_version="1.3" chartheight="${p.h}" chartwidth="${p.w}" charttitle="${xmlEscape(p.name)}" author="${xmlEscape(p.meta.designer)}" copyright="${xmlEscape(p.meta.copyright)}" instructions="${xmlEscape(p.meta.instructions)}" stitchesperinch="${ct}" stitchesperinch_y="${ct}" palettecount="${items.length}" stitchwork_materials="${xmlEscape(JSON.stringify(materialsOf(p)))}"${ownSpecials(p)}/>`,

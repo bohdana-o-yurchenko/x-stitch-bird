@@ -7,6 +7,10 @@ import { cx, ui } from "../common/widgets";
 import { useCommand, useEditorState } from "../hooks/editor";
 import { BaseSwitch, CountSelect } from "../threads/FabricPick";
 import { NumberSetting } from "./NumberSetting";
+import { useState } from "react";
+import { fabricName } from "@/core/fabrics/fabrics";
+import { perInch } from "@/core/pattern/createPattern";
+import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import s from "./side.module.css";
 
 /**
@@ -15,7 +19,9 @@ import s from "./side.module.css";
  */
 export function FabricPanel() {
   const t = useTranslations("fabric");
+  const tf = useTranslations("fabricsPage");
   const run = useCommand();
+  const [picking, setPicking] = useState(false);
   useEditorState((st) => st.docRevision);
   const p = useEditorState((st) => st.doc);
   const set = calcSettings(p), size = fabricSizes(p), base = BASES[set.base];
@@ -40,7 +46,25 @@ export function FabricPanel() {
           <span className={s.prowLabel}>{t("colour")}</span>
           <input type="color" className={s.colourSwatch} value={p.fabric} onChange={(e) => run("pattern.setFabric", { fabric: e.target.value })} />
         </label>
+        {set.base === "fabric" && (
+          <>
+            <div className={s.prow}>
+              <span className={s.prowLabel}>{tf("realFabric")}</span>
+              <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setPicking(true)} data-testid="real-fabric-pick">{tf("pick")}</button>
+              {p.fabricRef && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => run("pattern.setFabric", { fabricRef: null })}>{tf("clear")}</button>}
+            </div>
+            {p.fabricRef && <div className={s.prowNote} data-testid="real-fabric">{p.fabricRef.name}</div>}
+          </>
+        )}
       </div>
+      {picking && (
+        <FabricPickDialog
+          count={perInch(p.count)}
+          current={p.fabricRef?.id}
+          onClose={() => setPicking(false)}
+          onPick={({ fabric, count, hex }) => run("pattern.setFabric", { base: "fabric", count, ...(hex ? { fabric: hex } : {}), fabricRef: { id: fabric.id, name: fabricName(fabric) } })}
+        />
+      )}
       <div className={s.group} data-testid="fabric-sizes">
         <h4 className={s.groupTitle}>{t("sizeGroup")}</h4>
         <div className={s.prowNote}>{t.rich("design", { w: cm(size.design.w), h: cm(size.design.h), wi: inch(size.design.w), hi: inch(size.design.h), b })}</div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { clampSize, MAX_SIZE, MIN_SIZE } from "@/core/pattern/createPattern";
+import { clampSize, MAX_SIZE, MIN_SIZE, perInch } from "@/core/pattern/createPattern";
 import type { CustomColor, Pattern } from "@/core/pattern/types";
 import type { NewPatternOptions } from "@/editor/actions/pattern";
 import { BUILT_IN_PRESETS, isBuiltInPreset, type PatternUses, type UsesPreset } from "@/core/presets/presets";
@@ -61,7 +61,7 @@ export function NewPatternForm({ doc, inventory, signedIn, onCreate, onClose }: 
     setUses(isBuiltInPreset(id) ? BUILT_IN_PRESETS[id] : mine.find((p) => p.id === id)?.uses ?? uses);
   };
   const choices = brandChoices(doc ?? { customs: {} }, inventory);
-  const ct = Math.floor(uses.fabric.count) || 14, cm = (n: number) => ((n / ct) * 2.54).toFixed(1);
+  const ct = perInch(uses.fabric.count) || 14, cm = (n: number) => ((n / ct) * 2.54).toFixed(1);
   const create = () => {
     // the next new pattern opens on it (not on Like this pattern: that's this one's)
     if (picked && picked !== "like") rememberPreset(picked);

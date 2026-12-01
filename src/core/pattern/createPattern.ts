@@ -6,6 +6,11 @@ export const DEFAULT_GRID: GridNumbering = { x0: 1, y0: 1, label: 10, fromCentre
 export const FABRIC_COUNTS: readonly number[] = [11, 14, 16, 18, 20, 24, 25, 28, 32, 36];
 /** Counts no longer offered but kept by patterns (and files) that use them: 31 over 1 became 32 over 1. */
 export const LEGACY_FABRIC_COUNTS: readonly number[] = [31];
+/**
+ * Stitches per inch for a pattern's count: the count itself (12.5 for 25 ct over 2), but the legacy codes 14.01 /
+ * 16.01 ("28 / 32 ct over 2") are 14 and 16.
+ */
+export const perInch = (count: number): number => (count === 14.01 || count === 16.01 ? Math.floor(count) : count);
 /** Plastic canvas counts not woven as fabric (SPEC §15.67). */
 export const CANVAS_COUNTS: readonly number[] = [7, 10];
 /** Counts an imported file keeps; anything else becomes 14. */

@@ -1,0 +1,70 @@
+/* picking a pattern's real fabric (SPEC §15.69): filters, a list of rows, over one or two */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.search {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  max-height: 46vh;
+  overflow-y: auto;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+}
+.list li + li {
+  border-top: 1px solid var(--line);
+}
+.row {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.row:hover {
+  background: var(--surface);
+}
+.row.on {
+  background: var(--sel);
+}
+.row.current b::after {
+  content: " ✓";
+  color: var(--accent);
+}
+.row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.swatch {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13.5px;
+}
+.text small {
+  color: var(--muted);
+}
+.over {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 13.5px;
+}

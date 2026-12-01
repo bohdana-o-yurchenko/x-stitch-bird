@@ -255,6 +255,13 @@ describe("PDF chart to print: settings (Print dialog)", () => {
     expect(page).toMatch(/Floss[\s\S]*Skeins[\s\S]*Metres[\s\S]*Stitches[\s\S]*threads?[\s\S]*Beads[\s\S]*Packs[\s\S]*Count/);
   });
 
+  it("names the real fabric the pattern is meant for (SPEC §15.69)", async () => {
+    const p = fixture();
+    p.fabricRef = { id: "fabric:zweigart-3835/101", name: "Zweigart Lugana 25 ct · 101" };
+    const [page] = pageTexts(await chartPdf(p, { fonts, t: translateEn, print: { ...only(), materials: true } }));
+    expect(page).toContain("Zweigart Lugana 25 ct · 101");
+  });
+
   it("the materials' rows over pages: a heading never ends a page, a page never starts with the gap", () => {
     const rows = [{ head: "Floss" }, { item: 1 }, { item: 2 }, { total: "2" }, { gap: true }, { head: "Beads" }, { item: 3 }];
     expect(buyPages(rows, 6)).toEqual([rows.slice(0, 4), rows.slice(5)]);

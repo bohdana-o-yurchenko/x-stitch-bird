@@ -10,7 +10,19 @@ import s from "./threadList.module.css";
  * Colours in one of two views: a gallery of big swatches, or a compact list (one line each). A bead's swatch is
  * round; your own have a dot. Picking one shows it (its panel).
  */
-export function ThreadList({ items, view, picked, onPick, onDuplicate }: { items: readonly Item[]; view: InventoryView; picked?: string | null; onPick: (i: Item) => void; onDuplicate: (i: Item) => void }) {
+export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPick, onDuplicate, swatchClass, sub, badge }: {
+  items: readonly I[];
+  view: InventoryView;
+  picked?: string | null;
+  onPick: (i: I) => void;
+  onDuplicate: (i: I) => void;
+  /** An extra look for an item's swatch (a fabric whose colour isn't known yet). */
+  swatchClass?: (i: I) => string | undefined;
+  /** The small line under the name (default: the brand; a fabric's: its article). */
+  sub?: (i: I) => string;
+  /** A mark after the item's text (how much of it is in the stash). */
+  badge?: (i: I) => React.ReactNode;
+}) {
   const t = useTranslations("threadsPage");
   // the arrows move the pick round the grid (up and down by a row of the gallery)
   const move = (ev: KeyboardEvent<HTMLUListElement>) => {
@@ -30,14 +42,15 @@ export function ThreadList({ items, view, picked, onPick, onDuplicate }: { items
         return (
           <li key={e.id} className={s.row}>
             <button type="button" className={cx(s.item, picked === e.id && s.on)} onClick={() => onPick(i)} aria-label={t("show", { brand: e.brand, code: e.code })} aria-current={picked === e.id || undefined} data-colour={e.id}>
-              <span className={cx(s.swatch, e.kind === "bead" && s.round)} style={{ background: e.hex }} />
+              <span className={cx(s.swatch, e.kind === "bead" && s.round, swatchClass?.(i))} style={{ backgroundColor: e.hex }} />
               <span className={s.text}>
                 <b>
                   {e.code}
-                  {i.own && <span className={s.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" />}
+                  {!!i.own && <span className={s.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" />}
                 </b>
                 {e.name && e.name !== e.code && <span className={s.name}>{e.name}</span>}
-                <small className={s.brand}>{e.brand}</small>
+                <small className={s.brand}>{sub ? sub(i) : e.brand}</small>
+                {badge?.(i)}
               </span>
             </button>
             <button type="button" className={s.duplicate} onClick={() => onDuplicate(i)} title={t("duplicateOne", { code: e.code })} aria-label={t("duplicateOne", { code: e.code })}>⧉</button>
@@ -53,3 +66,6 @@ function columns(list: HTMLElement): number {
   const rows = [...list.children] as HTMLElement[], top = rows[0]?.offsetTop;
   return Math.max(1, rows.filter((r) => r.offsetTop === top).length);
 }
+
+/** The hatched look of a swatch whose colour isn't known yet. */
+export const UNKNOWN_SWATCH = s.unknown;
