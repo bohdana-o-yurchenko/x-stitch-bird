@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BEAD_CATALOGUES, THREAD_CATALOGUES } from "@/core/catalog/catalog";
 import { FAMILIES, FAMILY_HEX, seriesOf, type Family } from "@/core/catalog/colourInfo";
@@ -20,7 +20,7 @@ import { ThreadDialog } from "./ThreadDialog";
 import type { ThreadFields } from "./ThreadForm";
 import { ThreadList } from "./ThreadList";
 import { useWide } from "./useWide";
-import { useChoice } from "./useChoice";
+import { remembered, useChoice } from "./useChoice";
 import { stashOf } from "@/editor/stash";
 import { StashSection, useStashShort } from "../stash/StashSection";
 import { useStash } from "../stash/useStash";
@@ -45,7 +45,8 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const lib = useMemo(() => createLibrary(), []);
   const { session, isPending, allowed } = useSignedInOnly();
   const u = session?.user;
-  const [threads, setThreads] = useState<CustomColor[] | null>(null);
+  // what this tab read last: the page is drawn with it at once (read again quietly below)
+  const [threads, setThreads] = useState<CustomColor[] | null>(() => lib.peekThreads() ?? null);
   const [failed, setFailed] = useState(false);
   const catalogues = kind === "thread" ? THREAD_CATALOGUES : BEAD_CATALOGUES;
   const builtIn = Object.keys(catalogues);
@@ -60,8 +61,8 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const stashShort = useStashShort();
   const [family, setFamily] = useState<Family | null>(null);
   const [series, setSeries] = useState<string | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [uses, setUses] = useState<Map<string, PatternSummary[]> | null>(null);
+  const [picked, setPicked] = useState<string | null>(() => remembered(`stitchwork.${kind}sPicked`));
+  const [uses, setUses] = useState<Map<string, PatternSummary[]> | null>(() => lib.peekColourUses() ?? null);
   /** The quick filters, over every brand: your own; used in your patterns. */
   const stashed = useMemo(() => new Set([...(stash.items?.values() ?? [])].filter((x) => x.what === kind).map((x) => x.ref)), [stash.items, kind]);
   const keep = (i: Item) => (!onlyMine || !!i.own) && (!inPatterns || !!uses?.has(i.entry.id)) && (!inStash || stashed.has(i.entry.id));
@@ -102,19 +103,17 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const pickedItem = (picked ? items.find((i) => i.entry.id === picked) : undefined) ?? shown[0] ?? null;
   const pool = pickedItem ? items.filter((i) => i.entry.brand === pickedItem.entry.brand).map((i) => i.entry) : [];
   const wide = useWide();
+  /** "Used in your patterns" asked for once per visit (kept for the tab, so shown at once next time). */
+  const asked = useRef(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const panelShown = !!pickedItem && (wide || sheetOpen);
-  useEffect(() => {
-    try {
-      // read once after the first render (the server has no localStorage)
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setPicked(localStorage.getItem(`stitchwork.${kind}sPicked`));
-    } catch {}
-  }, [kind]);
   // which patterns use what: read once, the first time the panel shows
   useEffect(() => {
-    if ((panelShown || inPatterns) && !uses && threads) void lib.colourUses().then(setUses);
-  }, [panelShown, inPatterns, uses, threads, lib]);
+    if ((panelShown || inPatterns) && threads && !asked.current) {
+      asked.current = true;
+      void lib.colourUses().then(setUses);
+    }
+  }, [panelShown, inPatterns, threads, lib]);
   const show = (e: ColorEntry) => {
     setPicked(e.id);
     setSheetOpen(true);
@@ -225,8 +224,9 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
               {inPatterns && !uses && <p className={ui.hint}>{t("readingPatterns")}</p>}
               {inPatterns && uses && !usedCount && <p className={ui.hint}>{t("noneInPatterns")}</p>}
               {!shown.length && (!onlyMine || mine.length > 0) && (!inPatterns || !!usedCount) && <p className={ui.hint}>{t("noMatch")}</p>}
-              <ThreadList items={shown} view={view} picked={pickedItem?.entry.id ?? null} onPick={(i) => show(i.entry)} onDuplicate={(i) => setEditing({ kind, copyOf: ownOf(i.own) ?? asCustom(i.entry) })}
-                stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.entry.id)) : undefined} />
+              {/* a first visit: the list waits for your own colours, so it doesn't reorder when they come */}
+              {(threads || failed) && <ThreadList items={shown} view={view} picked={pickedItem?.entry.id ?? null} onPick={(i) => show(i.entry)} onDuplicate={(i) => setEditing({ kind, copyOf: ownOf(i.own) ?? asCustom(i.entry) })}
+                stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.entry.id)) : undefined} />}
               </div>
             </section>
             {panelShown && pickedItem && (

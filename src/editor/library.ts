@@ -18,6 +18,7 @@ import { renderChartImage } from "@/render/exportChart";
 import { defaultCanvasTheme } from "@/render/theme";
 import { forgetAccountPresets } from "./presetsLibrary";
 import { forgetAccountSpecials } from "./specialsLibrary";
+import { fetchCached, forgetCached, peek, updateCached } from "./sessionCache";
 
 /*
  * Saved patterns outside the editor (SPEC §15.26, the My patterns page): this browser's and, signed in, the
@@ -54,6 +55,7 @@ const PREVIEW_SIZE = 480;
 export async function forgetAccountHere(persistence: Persistence): Promise<string[]> {
   forgetAccountSpecials();
   forgetAccountPresets();
+  forgetCached();
   const gone = (await persistence.patterns.trimCache?.({ all: true }).catch(() => [])) ?? [];
   // their photo windows too — those the account surely has
   await persistence.pictures?.forget(gone).catch(() => {});
@@ -99,6 +101,25 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
     return d?.id === id ? d : null;
   }
 
+  /** Which saved patterns use each thread and bead (SPEC §15.57): colour id → patterns, every pattern read once. */
+  async function readColourUses(): Promise<Map<string, PatternSummary[]>> {
+    const uses = new Map<string, PatternSummary[]>();
+    for (const p of await persistence.patterns.list().catch(() => [])) {
+      const doc = await fileOf(p.id);
+      if (!doc) continue;
+      try {
+        for (const id of usedColourIds(parsePattern(doc, ALL_SYMBOLS).pattern)) {
+          const list = uses.get(id) ?? [];
+          list.push(p);
+          uses.set(id, list);
+        }
+      } catch {
+        // a pattern that can't be read uses nothing here
+      }
+    }
+    return uses;
+  }
+
   return {
     /** Tell storage who is signed in (from the session). */
     setSignedIn(on: boolean) {
@@ -106,27 +127,23 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
     },
     list: (): Promise<PatternSummary[]> => persistence.patterns.list(),
     /** Your own threads and beads in the account (SPEC §15.28); null when it can't be reached. */
-    threads: (): Promise<CustomColor[] | null> => accountThreadApi.list(),
-    saveThread: (c: CustomColor): Promise<boolean> => accountThreadApi.save(c),
-    removeThread: (id: string): Promise<boolean> => accountThreadApi.remove(id),
-    /** Which saved patterns use each thread and bead (SPEC §15.57): colour id → patterns, every pattern read once. */
-    async colourUses(): Promise<Map<string, PatternSummary[]>> {
-      const uses = new Map<string, PatternSummary[]>();
-      for (const p of await persistence.patterns.list().catch(() => [])) {
-        const doc = await fileOf(p.id);
-        if (!doc) continue;
-        try {
-          for (const id of usedColourIds(parsePattern(doc, ALL_SYMBOLS).pattern)) {
-            const list = uses.get(id) ?? [];
-            list.push(p);
-            uses.set(id, list);
-          }
-        } catch {
-          // a pattern that can't be read uses nothing here
-        }
-      }
-      return uses;
+    threads: (): Promise<CustomColor[] | null> => fetchCached("threads", () => accountThreadApi.list()),
+    /** The own threads read last in this tab (undefined: not yet) — to draw the page at once. */
+    peekThreads: () => peek<CustomColor[]>("threads"),
+    async saveThread(c: CustomColor): Promise<boolean> {
+      const ok = await accountThreadApi.save(c);
+      if (ok) updateCached<CustomColor[]>("threads", (list) => [...list.filter((x) => x.id !== c.id), c]);
+      return ok;
     },
+    async removeThread(id: string): Promise<boolean> {
+      const ok = await accountThreadApi.remove(id);
+      if (ok) updateCached<CustomColor[]>("threads", (list) => list.filter((x) => x.id !== id));
+      return ok;
+    },
+    /** Which patterns use each colour, as read last in this tab (undefined: not yet). */
+    peekColourUses: () => peek<Map<string, PatternSummary[]>>("colourUses"),
+    /** Which saved patterns use each thread and bead (SPEC §15.57), kept for this tab and read again on each ask. */
+    colourUses: (): Promise<Map<string, PatternSummary[]>> => fetchCached("colourUses", readColourUses).then((m) => m ?? new Map()),
     /** Which saved patterns use each special stitch (SPEC §15.62): stitch id → patterns, every pattern read once. */
     async specialUses(): Promise<Map<string, PatternSummary[]>> {
       const uses = new Map<string, PatternSummary[]>();

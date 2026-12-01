@@ -33,6 +33,18 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
   const [signInOpen, setSignInOpen] = useState(false);
   const openSignIn = useCallback(() => setSignInOpen(true), []);
   const scroller = useRef<HTMLDivElement>(null);
+  // the other main pages' code, fetched while this one is idle: going to one isn't a blank moment the first time
+  useEffect(() => {
+    const load = () => {
+      void import("./HomeApp");
+      void import("../threads/ThreadsApp");
+      void import("../fabrics/FabricsApp");
+      void import("../projects/ProjectsApp");
+    };
+    const w = window as Window & { requestIdleCallback?: (f: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(load);
+    else setTimeout(load, 1500);
+  }, []);
   // braces: Chrome's scrollTo returns a promise, which an effect mustn't
   useEffect(() => {
     scroller.current?.scrollTo(0, 0);

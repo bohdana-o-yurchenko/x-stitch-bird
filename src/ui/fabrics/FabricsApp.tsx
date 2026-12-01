@@ -17,7 +17,7 @@ import { StashSection, useStashShort } from "../stash/StashSection";
 import { useStash } from "../stash/useStash";
 import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type InventoryView, type Item } from "../threads/inventoryView";
 import { ThreadList, UNKNOWN_SWATCH } from "../threads/ThreadList";
-import { useChoice } from "../threads/useChoice";
+import { remembered, useChoice } from "../threads/useChoice";
 import { useWide } from "../threads/useWide";
 import s from "../threads/threads.module.css";
 import { FabricDialog, type FabricFields } from "./FabricDialog";
@@ -38,7 +38,7 @@ export default function FabricsApp() {
   const lib = useMemo(() => createLibrary(), []);
   const { session, isPending, allowed } = useSignedInOnly();
   const u = session?.user;
-  const [own, setOwn] = useState<Fabric[] | null>(null);
+  const [own, setOwn] = useState<Fabric[] | null>(() => ownFabrics.peek() ?? null);
   const [failed, setFailed] = useState(false);
   const [maker, setMaker] = useState<string | null>(FABRIC_MAKERS[0] ?? null);
   const [article, setArticle] = useState<string | null>(null);
@@ -53,7 +53,7 @@ export default function FabricsApp() {
   const [family, setFamily] = useState<Family | null>(null);
   const [type, setType] = useState<FabricType | null>(null);
   const [count, setCount] = useState<number | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(() => remembered("stitchwork.fabricsPicked"));
   const [editing, setEditing] = useState<{ fabric?: Fabric; copyOf?: Fabric } | null>(null);
   const [deleting, setDeleting] = useState<Fabric | null>(null);
   const wide = useWide();
@@ -66,13 +66,6 @@ export default function FabricsApp() {
     void ownFabrics.list().then((list) => (list ? setOwn(list) : setFailed(true)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lib, isPending, u?.id]);
-  useEffect(() => {
-    try {
-      // read once after the first render (the server has no localStorage)
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setPicked(localStorage.getItem("stitchwork.fabricsPicked"));
-    } catch {}
-  }, []);
 
   const all = useMemo(() => [...FABRICS, ...(own ?? [])], [own]);
   const items = useMemo(() => all.map((f, i) => asItem(f, i)), [all]);
@@ -179,7 +172,7 @@ export default function FabricsApp() {
               {failed && <p className={ui.warn}>{tt("unreachable")}</p>}
               {onlyMine && own && !own.length && <p className={ui.hint}>{t("emptyOwn")}</p>}
               {!shown.length && (!onlyMine || !!own?.length) && <p className={ui.hint}>{tt("noMatch")}</p>}
-              <ThreadList
+              {(own || failed) && <ThreadList
                 items={shown}
                 view={view}
                 picked={pickedItem?.fabric.id ?? null}
@@ -188,7 +181,7 @@ export default function FabricsApp() {
                 swatchClass={(i) => (i.fabric.look ? undefined : UNKNOWN_SWATCH)}
                 sub={(i) => (maker ? i.entry.series! : `${i.fabric.maker} ${i.entry.series}`)}
                 stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.fabric.id)) : undefined}
-              />
+              />}
             </div>
           </section>
           {panelShown && pickedItem && (

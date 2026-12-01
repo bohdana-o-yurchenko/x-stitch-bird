@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { remembered } from "../threads/useChoice";
 import { useTranslations } from "next-intl";
 import { Icon } from "../common/Icon";
 import { cx, ui } from "../common/widgets";
@@ -11,14 +12,8 @@ const KEY = "stitchwork.queueIntroSeen";
 /** How the queue works (SPEC §15.73), once: three lines with the three marks, *Got it*. */
 export function QueueIntro() {
   const t = useTranslations("projectsPage");
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    try {
-      // read once after the first render (the server has no localStorage)
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (!localStorage.getItem(KEY)) setShown(true);
-    } catch {}
-  }, []);
+  // read on the first render (the Projects pages render in the browser only)
+  const [shown, setShown] = useState(() => !remembered(KEY));
   if (!shown) return null;
   const close = () => {
     setShown(false);

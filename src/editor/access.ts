@@ -7,6 +7,26 @@ import { accessApi, type MyAccess } from "@/persistence";
  */
 
 type Listener = () => void;
+
+const KEY = "stitchwork.access";
+let kept: { user: string; access: MyAccess } | null | undefined;
+/** The last answer this browser had for `user` (read once; the same object each time, as the store must give). */
+function keptFor(user: string): MyAccess | null {
+  if (kept === undefined) {
+    try {
+      kept = JSON.parse(localStorage.getItem(KEY) ?? "null") as typeof kept;
+    } catch {
+      kept = null;
+    }
+  }
+  return kept?.user === user ? kept.access : null;
+}
+function keep(user: string, access: MyAccess) {
+  kept = { user, access };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(kept));
+  } catch {}
+}
 let current: { user: string; access: MyAccess | null } | null = null;
 let asking: string | null = null;
 const listeners = new Set<Listener>();
@@ -17,8 +37,11 @@ export const accessStore = {
     listeners.add(l);
     return () => listeners.delete(l);
   },
-  /** The levels of `user`'s account (null signed out, or not known yet). */
-  get: (user: string | null): MyAccess | null => (user && current?.user === user ? current.access : null),
+  /**
+   * The levels of `user`'s account (null signed out, or not known yet): the answer of this page, else the one this
+   * browser kept from last time — so what the account may use is drawn from the first frame, then checked.
+   */
+  get: (user: string | null): MyAccess | null => (!user ? null : current?.user === user ? current.access : keptFor(user)),
   /** Asks the server once for this account; signed out (null), forgets. */
   load(user: string | null): void {
     if (!user) {
@@ -34,6 +57,7 @@ export const accessStore = {
       if (asking !== user) return;
       asking = null;
       current = { user, access };
+      if (access) keep(user, access);
       notify();
     });
   },
