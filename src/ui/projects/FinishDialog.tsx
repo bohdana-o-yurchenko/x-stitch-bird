@@ -11,8 +11,8 @@ import s from "./projects.module.css";
 
 /**
  * Finishing a project (SPEC §15.71), in two steps. First what it booked comes out of the stash — listed — and its
- * fabric piece is used up. Then, when floss came from the kit, its leftovers: each kit colour guessed at 15 % of what
- * it needed (to half a metre), changed with − / +; *Add to my stash* puts them in, *Skip* doesn't. Either finishes.
+ * fabric piece is used up. Then, when floss came from the kit, its leftovers: each kit colour from 0, set with − / +
+ * by half metres; *Add to my stash* puts them in, *Skip* doesn't. Either finishes.
  */
 export function FinishDialog({ plan, stash, onClose }: { plan: ProjectPlan; stash: StashItem[]; onClose: () => void }) {
   const t = useTranslations("projectsPage");

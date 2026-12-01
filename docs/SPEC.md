@@ -2980,8 +2980,8 @@ Design: same document (D). Code: `core/projects`, `editor/projects.ts`, `ui/proj
   nothing.
 - **Finish…**: lists what comes out of the stash (floss from loose metres first, then skeins opened — the rest of an
   opened skein stays as metres; beads from loose ones, then packs, grams, leftovers; the fabric piece used up); when floss came from
-  the kit, **Next**: *What's left of the kit's floss* — each kit colour guessed at 15 % of what it needed (to half a
-  metre, `LEFTOVER_SHARE`), − / + by 0.5 m; **Add to my stash** puts them in, **Skip** doesn't. Either finishes —
+  the kit, **Next**: *What's left of the kit's floss* — each kit colour from **0** (a kit's floss isn't the pattern's
+  totals: nothing is guessed), − / + by 0.5 m; **Add to my stash** puts them in, **Skip** doesn't. Either finishes —
   all in one save, then the project is finished. Deleting a project leaves the pattern and the stash as they are.
 - Stored in the account (`user_items`, kind `project`, ≤ 300).
 

@@ -2287,7 +2287,7 @@
     "metresOnly": "{n} m",
     "next": "Next",
     "leftoversTitle": "What’s left of the kit’s floss",
-    "leftoversHint": "A first guess: 15 % of what each colour needed. Change it to what’s really left; 0 adds nothing.",
+    "leftoversHint": "Set what’s really left of each colour, by half metres; 0 adds nothing.",
     "skip": "Skip",
     "addToStash": "Add to my stash",
     "less": "Less {code}",

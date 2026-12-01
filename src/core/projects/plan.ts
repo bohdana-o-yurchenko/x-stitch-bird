@@ -203,12 +203,12 @@ export function takeFromStash(p: ProjectPlan, stash: readonly StashItem[], look:
   return changed;
 }
 
-/** The first guess of a kit's floss left over when a project is finished: this share of what each colour needed. */
-export const LEFTOVER_SHARE = 0.15;
-
-/** Each kit colour's leftover, guessed: 15 % of its need, to the nearest half metre (it may be 0). */
+/**
+ * The kit's floss colours, to say what's left of each when a project is finished — from zero: a kit's floss isn't the
+ * pattern's totals, so nothing is guessed (decided 2026-12-01).
+ */
 export const kitLeftovers = (p: ProjectPlan): { need: ThreadNeed; metres: number }[] =>
-  p.threads.filter((l) => l.source === "kit").map((l) => ({ need: l.need, metres: Math.round(l.need.metres * LEFTOVER_SHARE * 2) / 2 }));
+  p.threads.filter((l) => l.source === "kit").map((l) => ({ need: l.need, metres: 0 }));
 
 /**
  * The stash entries after adding leftovers (metres per colour) — on top of `changed` (what finishing already took),

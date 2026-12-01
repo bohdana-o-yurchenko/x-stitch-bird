@@ -59,11 +59,11 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
       expect(cleanProject(bad)).toBeNull();
   });
 
-  it("a kit's leftovers: guessed at 15 % of each kit colour's need, to half a metre; added to the stash on top of what was taken", () => {
+  it("a kit's leftovers: every kit colour from zero; what's set is added to the stash on top of what was taken", () => {
     const p = project({ overrides: { "dmc:321": "stash" } }, needs([t("dmc:310", 10), t("dmc:321", 3), t("dmc:666", 1)]));
     const [r] = plan([p], [skeins("dmc:310", 1), skeins("dmc:321", 1)], look).projects;
-    const left = kitLeftovers(r!);
-    expect(left.map((l) => [l.need.ref, l.metres])).toEqual([["dmc:310", 1.5], ["dmc:666", 0]]);
+    expect(kitLeftovers(r!).map((l) => [l.need.ref, l.metres])).toEqual([["dmc:310", 0], ["dmc:666", 0]]);
+    const left = kitLeftovers(r!).map((l) => (l.need.ref === "dmc:310" ? { ...l, metres: 1.5 } : l));
     const stash = [skeins("dmc:310", 1), skeins("dmc:321", 1)];
     const after = addLeftovers(takeFromStash(r!, stash, look), stash, left);
     expect(after.map((i) => [i.id, (i as { skeins: number }).skeins, (i as { metres: number }).metres])).toEqual([["stash:dmc:321", 0, 5], ["stash:dmc:310", 1, 1.5]]);
