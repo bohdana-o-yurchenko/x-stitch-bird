@@ -8,7 +8,7 @@ import { createTestDb, fakeBucket } from "../../tests/support/pgliteDb";
 const h = vi.hoisted(() => ({ db: null as null | { sql: (s: TemplateStringsArray, ...v: unknown[]) => Promise<Record<string, unknown>[]> }, bucket: null as unknown, max: 3 }));
 vi.mock("./db", () => ({ sql: (s: TemplateStringsArray, ...v: unknown[]) => h.db!.sql(s, ...v) }));
 vi.mock("./storage", () => ({ assets: new Proxy({}, { get: (_t, k) => (h.bucket as Record<string, unknown>)[k as string] }) }));
-vi.mock("./limits", () => ({ get MAX_PATTERNS() { return h.max; }, PHOTO_QUOTA: 1000, VERSIONS_QUOTA: 25 * 1024 * 1024 }));
+vi.mock("@/core/access/access", async (orig) => ({ ...(await orig<typeof import("@/core/access/access")>()), PLAN_LIMITS: { free: { get patterns() { return h.max; }, photos: 1000, versions: 25 * 1024 * 1024 }, pro: { patterns: 100, photos: 5000, versions: 25 * 1024 * 1024 } } }));
 
 const patterns = await import("./patterns");
 
@@ -87,6 +87,15 @@ describe("the account's room for patterns (SPEC §15.35)", () => {
     expect(await patterns.putPattern(u1, file("d"))).toEqual({ ok: false, limit: 3 });
     expect(await patterns.putPattern(u1, file("a", "changed"), 1)).toMatchObject({ ok: true });
     expect((await patterns.usage(u1))).toEqual({ patterns: 3, maxPatterns: 3 });
+  });
+
+  it("a Pro account has the Pro room; once its plan has ended, the free room again (SPEC §15.68)", async () => {
+    for (const id of ["a", "b", "c"]) await patterns.putPattern(u1, file(id));
+    await db.sql`insert into account_plans (user_id, plan) values (${u1}, 'pro')`;
+    expect(await patterns.putPattern(u1, file("d"))).toMatchObject({ ok: true });
+    expect((await patterns.usage(u1)).maxPatterns).toBe(100);
+    await db.sql`update account_plans set until = now() - interval '1 day' where user_id = ${u1}`;
+    expect(await patterns.putPattern(u1, file("e"))).toEqual({ ok: false, limit: 3 });
   });
 
   it("room is each account's own, and room comes back when a pattern is deleted", async () => {

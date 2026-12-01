@@ -6,7 +6,7 @@ import { createTestDb, fakeBucket } from "../../tests/support/pgliteDb";
 const h = vi.hoisted(() => ({ db: null as null | { sql: (s: TemplateStringsArray, ...v: unknown[]) => Promise<Record<string, unknown>[]> }, quota: 25 * 1024 * 1024 }));
 vi.mock("./db", () => ({ sql: (s: TemplateStringsArray, ...v: unknown[]) => h.db!.sql(s, ...v) }));
 vi.mock("./storage", () => ({ assets: fakeBucket() }));
-vi.mock("./limits", () => ({ MAX_PATTERNS: 20, PHOTO_QUOTA: 1000, get VERSIONS_QUOTA() { return h.quota; } }));
+vi.mock("@/core/access/access", async (orig) => ({ ...(await orig<typeof import("@/core/access/access")>()), PLAN_LIMITS: { free: { patterns: 20, photos: 1000, get versions() { return h.quota; } }, pro: { patterns: 100, photos: 5000, versions: 25 * 1024 * 1024 } } }));
 
 const live = await import("./live");
 const { putPattern } = await import("./patterns");

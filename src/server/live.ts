@@ -2,7 +2,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import type { FileVersion, PatternFile } from "@/core/formats/json/serialize";
 import { snapshotsToDelete } from "@/core/snapshots/retention";
 import { sql } from "./db";
-import { VERSIONS_QUOTA } from "./limits";
+import { limitsOf } from "./access";
 
 export type { FileVersion };
 
@@ -132,6 +132,6 @@ export async function addVersions(userId: string, patternId: string, versions: F
       where v.user_id = ${userId}
     )
     delete from pattern_versions d using ranked r
-    where d.user_id = ${userId} and d.pattern_id = r.pattern_id and d.time = r.time and r.running > ${VERSIONS_QUOTA}`;
+    where d.user_id = ${userId} and d.pattern_id = r.pattern_id and d.time = r.time and r.running > ${(await limitsOf(userId)).versions}`;
   return true;
 }

@@ -1140,7 +1140,7 @@ it would change). Locally `.env.local` points at the Neon `dev` branch — `.env
 
 Migrations: 001 `patterns`, 002 `threads` (your own floss and beads), 003 `pictures`, 004 `pattern_windows` and
 `pattern_versions` (live editing), 005 `patterns.stats` (a column), 006 `reader_checks`, 007 `feature_usage`, 008 `user_tips`, 009
-`user_specials`, 010 `user_presets`. The
+`user_specials`, 010 `user_presets`, 011 `account_plans` + `feature_grants` (access). The
 account's own lists follow one shape — `server/<thing>.ts` (list / put with a per-account cap / delete, every query
 scoped by user), `app/api/<thing>` + `[id]` (GET; PUT / DELETE), `persistence/cloud/account<Thing>.ts` (calls them
 only while signed in), and a library in `editor/` that keeps a copy in this browser, uploads what was made signed
@@ -1151,6 +1151,14 @@ check, shared), `editor/usage.ts` (`UsageCounter`, `Editor.usage`; counted in `u
 `persistence/cloud/usage.ts` (beacon; `fetchUsageTotals`), `app/api/stats` (POST from anyone, GET for admins) +
 `server/usage.ts` (one upsert into `feature_usage`; `usageTotals`). Roles (§15.55): `server/roles.ts` (`isAdmin`, from
 `neon_auth."user".role`), `ui/account/useIsAdmin.ts` (from the session; only shows the tab), page `ui/stats`.
+
+Access (SPEC §15.68): `core/access/access.ts` — `FEATURES` (one line per gated feature: audience + `keepsData`),
+`featureLevel(f, who)` → use / read / none, `PLAN_LIMITS`; `core/access/admin.ts` (the admin page's change and its
+check). `server/access.ts` (`whoIs` — role, plan, grants in one query; `limitsOf`, `accessOf`), `server/gate.ts`
+(`gate(feature, need)` and `adminGate()` — the first lines of a gated route), `server/adminAccess.ts`. Browser:
+`persistence/cloud/accountAccess.ts`, `editor/access.ts` (`accessStore`, asked once per account),
+`ui/account/useFeature.ts`, page `ui/admin` (`/access`). **A new paid / private feature**: a line in `FEATURES`,
+`gate()` in its routes, `useFeature()` where it shows. Moving one behind the paywall: change its line.
 
 Starting a pattern from outside the editor (SPEC §15.37): signed in, a `create` / `image` / `pdf` / `file` / `new`
 start intent boots into `state.arriving` (`editor/arrival.ts`) — a hidden empty placeholder, not the draft; `EditorApp`

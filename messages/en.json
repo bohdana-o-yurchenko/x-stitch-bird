@@ -1353,7 +1353,8 @@
     "storage": "Account storage: {percent}%",
     "storageHint": "Patterns {patterns} of {maxPatterns} · references {photos} of {maxPhotos} MB — the fuller of the two counts. Open your account for details.",
     "stats": "Stats",
-    "stitches": "Stitches"
+    "stitches": "Stitches",
+    "access": "Access"
   },
   "threadForm": {
     "brand": "Brand",
@@ -2072,5 +2073,23 @@
     "knotsShort": "A Knot tab in the key",
     "partialsShort": "¾, ¼ and petite",
     "specialsShort": "Smyrna, Rhodes, your own"
+  },
+  "accessPage": {
+    "title": "Access",
+    "intro": "Who may use what: each account’s plan, and features given by hand (testers). An ended plan or grant no longer counts; data made with a feature is never lost.",
+    "search": "Search by email",
+    "loading": "Loading…",
+    "failed": "Couldn’t load the accounts — try again later.",
+    "none": "No account matches.",
+    "admin": "admin",
+    "plan": "Plan",
+    "plan_free": "Free",
+    "plan_pro": "Pro",
+    "until": "Until",
+    "note": "Note",
+    "feature_stash": "My stash",
+    "feature_projects": "Projects",
+    "save": "Save",
+    "saveFailed": "Couldn’t save — try again."
   }
 }

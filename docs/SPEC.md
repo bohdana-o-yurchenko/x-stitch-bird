@@ -2895,6 +2895,25 @@ Design and its reasoning: `docs/backlog/totals-calculator.md`. Code: `core/calcu
 - `.xbird`: `base` (when not fabric), `thickness`, `margin`, `ease`, `tails` — optional; nonsense is dropped on
   reading. OXS keeps only the count.
 
+### 15.68 Who may use what: features, plans, grants (2026-12-01)
+Design: `docs/backlog/fabrics-stash-projects.md` (A). Code: `core/access` (the rules), `server/access.ts` + `gate.ts`.
+- **Features** that aren't for everyone are one line each in `FEATURES` (`core/access/access.ts`): who it's for —
+  `everyone`, `signedIn`, `pro` (the plan), `grant` (only those given it by hand), `admin` — and `keepsData`. A grant
+  and the admin role pass every level. Today: **My stash** and **Projects**, `grant` (the author and testers only).
+- **Levels**: `use`; `read` — someone signed in without access may still read and remove their own data (a lapsed
+  plan, a grant ended, a feature moved behind the paywall: nothing is lost); `none`.
+- **Plan** per account (`account_plans`: free or pro, optional end) and **grants** (`feature_grants`: one feature for
+  one account, optional end, a note). Ended ones don't count. Absent: free.
+- **Limits by plan** (§15.35): `PLAN_LIMITS` — patterns, photos, versions; Pro has the same numbers for now (lifting
+  them is a number change). Saving a new pattern, a photo's room and the versions' room read the account's plan.
+- **The server decides**: a feature's routes start with `gate(feature, "use" | "read")` — 401 signed out, 403
+  `{ error: "feature" }` without access. `GET /api/account/access` gives the browser its plan and every feature's
+  level; `useFeature(id)` (`ui/account`) only hides what isn't the user's (`none` until the answer comes).
+- **Access** page (`/access`, a tab for admins, beside Stats): search accounts by email; per account the plan
+  (Free · Pro, and *Until* for Pro), a note, a checkbox per feature with an optional end date, **Save**.
+  `GET /api/admin/access?q=`, `PUT /api/admin/access/[id]` — admins only.
+- Payments, when they come, only set the plan row.
+
 ## 16. Future phase — Stash management — moved to `docs/BACKLOG.md` (B27)
 The plan (inventory of floss, beads and fabric; "what do I still need to buy?"; kitting; open questions) is in
 BACKLOG B27.

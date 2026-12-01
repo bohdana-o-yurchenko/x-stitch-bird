@@ -1,0 +1,34 @@
+import { featureLevels, isFeatureId, isPlan, PLAN_LIMITS, type FeatureId, type Level, type Limits, type Plan, type Who } from "@/core/access/access";
+import { sql } from "./db";
+import { hasRole } from "./roles";
+
+/*
+ * Who may use what (SPEC §15.68), as the database says: the sign-in service's role, the account's plan, the features
+ * given by hand — ended plans and grants don't count. The rules themselves are core/access.
+ */
+
+/** Everything the rules look at about a signed-in user, in one query. */
+export async function whoIs(userId: string): Promise<Who> {
+  const rows = await sql`
+    select u.role,
+      (select p.plan from account_plans p where p.user_id = u.id and (p.until is null or p.until > now())) as plan,
+      coalesce((select array_agg(g.feature) from feature_grants g where g.user_id = u.id and (g.until is null or g.until > now())), '{}') as grants
+    from neon_auth."user" u where u.id = ${userId}`;
+  const r = rows[0];
+  return {
+    signedIn: true,
+    admin: hasRole(r?.role, "admin"),
+    plan: isPlan(r?.plan) ? r.plan : "free",
+    grants: ((r?.grants as unknown[] | undefined) ?? []).filter(isFeatureId),
+  };
+}
+
+export const planOf = async (userId: string): Promise<Plan> => (await whoIs(userId)).plan;
+export const limitsOf = async (userId: string): Promise<Limits> => PLAN_LIMITS[await planOf(userId)];
+
+/** What the browser is told: the plan and every feature's level. */
+export async function accessOf(userId: string): Promise<{ plan: Plan; admin: boolean; features: Record<FeatureId, Level> }> {
+  const who = await whoIs(userId);
+  return { plan: who.plan, admin: who.admin, features: featureLevels(who) };
+}
+

@@ -1,0 +1,81 @@
+/* Who may use what (SPEC §15.68): a search, then one card per account — plan on top, features under it */
+.main {
+  flex: 1 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 28px 20px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.title {
+  font-family: var(--font-serif), serif;
+  font-size: 28px;
+  margin: 0;
+}
+.main > p {
+  margin: 0;
+}
+.search {
+  max-width: 360px;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.badge {
+  font-size: 12px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+}
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.until {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.note {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.grant {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.date {
+  width: auto;
+}
+.spacer {
+  flex: 1;
+}

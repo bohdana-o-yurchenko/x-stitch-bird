@@ -4,7 +4,8 @@ import { patternStats, type PatternDetails, type PatternStats } from "@/core/pat
 import { MAX_SIZE } from "@/core/pattern/createPattern";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import { sql } from "./db";
-import { MAX_PATTERNS } from "./limits";
+import { PLAN_LIMITS } from "@/core/access/access";
+import { planOf } from "./access";
 import { collectPictures } from "./pictures";
 import { assets } from "./storage";
 
@@ -80,7 +81,10 @@ export async function putPattern(userId: string, doc: PatternFile, base?: number
   const room = await sql`
     select exists (select 1 from patterns where user_id = ${userId} and id = ${doc.id}) as has,
       (select count(*)::int from patterns where user_id = ${userId}) as n`;
-  if (!room[0]!.has && (room[0]!.n as number) >= MAX_PATTERNS) return { ok: false, limit: MAX_PATTERNS };
+  if (!room[0]!.has) {
+    const max = PLAN_LIMITS[await planOf(userId)].patterns;
+    if ((room[0]!.n as number) >= max) return { ok: false, limit: max };
+  }
   const stats = statsOf(doc);
   const rows = await sql`
     insert into patterns (user_id, id, name, w, h, designer, doc, updated_at, rev, editor, editor_at, stats)
@@ -98,8 +102,8 @@ export async function putPattern(userId: string, doc: PatternFile, base?: number
 
 /** What the account holds against its limits (SPEC §15.35). */
 export async function usage(userId: string): Promise<{ patterns: number; maxPatterns: number }> {
-  const rows = await sql`select count(*)::int as n from patterns where user_id = ${userId}`;
-  return { patterns: rows[0]!.n as number, maxPatterns: MAX_PATTERNS };
+  const [rows, plan] = await Promise.all([sql`select count(*)::int as n from patterns where user_id = ${userId}`, planOf(userId)]);
+  return { patterns: rows[0]!.n as number, maxPatterns: PLAN_LIMITS[plan].patterns };
 }
 
 export async function deletePattern(userId: string, id: string): Promise<void> {

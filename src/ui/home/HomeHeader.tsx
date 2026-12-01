@@ -12,8 +12,8 @@ import { cx, ui } from "../common/widgets";
 import s from "./home.module.css";
 
 type User = { email: string; name?: string } | null;
-/** The main pages, one tab each (Stats for admins only; Account has none). */
-export type Section = "patterns" | "threads" | "beads" | "stitches" | "account" | "check" | "stats";
+/** The main pages, one tab each (Stats and Access for admins only; Account has none). */
+export type Section = "patterns" | "threads" | "beads" | "stitches" | "account" | "check" | "stats" | "access";
 
 /**
  * The main pages' bar (SPEC §15.26): logo, the sections as tabs, ☰ (language, theme, help — SPEC §15.49), account —
@@ -52,6 +52,7 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
           {tab("stitches", t("stitches"), "tab-stitches")}
           {tab("check", t("check"))}
           {admin && tab("stats", t("stats"), "tab-stats")}
+          {admin && tab("access", t("access"), "tab-access")}
         </nav>
       )}
       {showToEditor && <Link href={EDITOR} className={cx(ui.btn, ui.ghost, s.toEditor, pending && s.ifSignedOut)}>{toEditor}</Link>}

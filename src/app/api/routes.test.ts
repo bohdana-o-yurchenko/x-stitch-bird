@@ -14,6 +14,17 @@ vi.mock("@/server/storage", () => ({ assets: {} }));
 const roles = vi.hoisted(() => ({ admin: false }));
 vi.mock("@/server/roles", () => ({ isAdmin: async () => roles.admin }));
 vi.mock("@/server/account", () => ({ deleteAccount: vi.fn(async () => {}) }));
+vi.mock("@/server/access", async (orig) => ({
+  ...(await orig<typeof import("@/server/access")>()),
+  whoIs: vi.fn(async () => ({ signedIn: true, admin: roles.admin, plan: "free", grants: [] })),
+  limitsOf: vi.fn(async () => ({ patterns: 20, photos: 100, versions: 100 })),
+  accessOf: vi.fn(async () => ({ plan: "free", admin: roles.admin, features: { stash: "read", projects: "read" } })),
+}));
+vi.mock("@/server/adminAccess", async (orig) => ({
+  ...(await orig<typeof import("@/server/adminAccess")>()),
+  listAccess: vi.fn(async () => []),
+  setAccess: vi.fn(async () => true),
+}));
 vi.mock("@/server/patterns", async (orig) => ({
   ...(await orig<typeof import("@/server/patterns")>()),
   listPatterns: vi.fn(async () => []),
@@ -73,6 +84,9 @@ const req = (method: string, body?: unknown, headers: Record<string, string> = {
 type Handler = (r: never, c: ReturnType<typeof ctx>) => Promise<Response>;
 const routes: [string, () => Promise<Record<string, Handler>>, string[]][] = [
   ["/api/account", () => import("./account/route") as never, ["DELETE"]],
+  ["/api/account/access", () => import("./account/access/route") as never, ["GET"]],
+  ["/api/admin/access", () => import("./admin/access/route") as never, ["GET"]],
+  ["/api/admin/access/[id]", () => import("./admin/access/[id]/route") as never, ["PUT"]],
   ["/api/usage", () => import("./usage/route") as never, ["GET"]],
   ["/api/patterns", () => import("./patterns/route") as never, ["GET"]],
   ["/api/patterns/[id]", () => import("./patterns/[id]/route") as never, ["GET", "PUT", "DELETE"]],
@@ -354,6 +368,39 @@ describe("pictures and live routes refuse what is not theirs", () => {
     const ok = { id: "custom:a", kind: "thread", brand: "A", code: "1", name: "", hex: "#000000" };
     expect((await m.PUT!(req("PUT", ok), ctx({ id: "custom:a" }))).status).toBe(204);
     expect(putThread).toHaveBeenCalledWith("u1", ok);
+  });
+});
+
+describe("access (SPEC §15.68): the user's own levels; plans and grants for admins only", () => {
+  const U = "0b5f1c4e-2d7a-4c11-9a3e-7f6b2c1d0e9a";
+  it("an account is told its plan and features", async () => {
+    session.user = { id: "u1", email: "me@example.com" };
+    const { GET } = (await import("./account/access/route")) as unknown as Record<string, Handler>;
+    expect(await (await GET!(req("GET"), ctx())).json()).toEqual({ plan: "free", admin: false, features: { stash: "read", projects: "read" } });
+  });
+
+  it("the admin routes say 403 to anyone but an admin, and change nothing", async () => {
+    session.user = { id: "u1", email: "me@example.com" };
+    roles.admin = false;
+    const list = (await import("./admin/access/route")) as unknown as Record<string, Handler>;
+    const put = (await import("./admin/access/[id]/route")) as unknown as Record<string, Handler>;
+    const { NextRequest } = await import("next/server");
+    expect((await list.GET!(new NextRequest("http://x/api/admin/access?q=a") as never, ctx())).status).toBe(403);
+    expect((await put.PUT!(req("PUT", { plan: "pro", grants: [] }), ctx({ id: U }))).status).toBe(403);
+    const { setAccess } = await import("@/server/adminAccess");
+    expect(setAccess).not.toHaveBeenCalled();
+  });
+
+  it("an admin sets a clean change for a real account id; anything else is 400", async () => {
+    session.user = { id: "u1", email: "me@example.com" };
+    roles.admin = true;
+    const put = (await import("./admin/access/[id]/route")) as unknown as Record<string, Handler>;
+    const { setAccess } = await import("@/server/adminAccess");
+    expect((await put.PUT!(req("PUT", { plan: "pro", grants: [] }), ctx({ id: "not-a-uuid" }))).status).toBe(400);
+    expect((await put.PUT!(req("PUT", { plan: "gold", grants: [] }), ctx({ id: U }))).status).toBe(400);
+    expect((await put.PUT!(req("PUT", { plan: "free", grants: [{ feature: "stash", note: "tester" }] }), ctx({ id: U }))).status).toBe(204);
+    expect(setAccess).toHaveBeenCalledWith(U, { plan: "free", grants: [{ feature: "stash", note: "tester" }] });
+    roles.admin = false;
   });
 });
 

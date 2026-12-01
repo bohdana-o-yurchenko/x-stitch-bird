@@ -1,5 +1,6 @@
 import { sql } from "./db";
-import { PHOTO_QUOTA } from "./limits";
+import { limitsOf } from "./access";
+import { MAX_PICTURE } from "./limits";
 import { assets } from "./storage";
 
 /*
@@ -9,7 +10,7 @@ import { assets } from "./storage";
  */
 
 /** Largest picture taken: all the room an account has for photos (SPEC §15.35). */
-export const MAX_PICTURE = PHOTO_QUOTA;
+export { MAX_PICTURE };
 /** Pictures nothing uses are removed only after this long: their record may be on its way. */
 const GRACE = "1 day";
 const MAX_RECORDS = 1_000_000;
@@ -88,8 +89,8 @@ export type Room = { ok: true } | { ok: false; used: number; max: number };
 
 /** Whether a picture of `size` bytes still fits in the account's room for photos. */
 export async function photoRoom(userId: string, size: number, except?: string): Promise<Room> {
-  const used = await photoUsage(userId, except);
-  return used + size <= PHOTO_QUOTA ? { ok: true } : { ok: false, used, max: PHOTO_QUOTA };
+  const [used, max] = await Promise.all([photoUsage(userId, except), limitsOf(userId).then((l) => l.photos)]);
+  return used + size <= max ? { ok: true } : { ok: false, used, max };
 }
 
 /** Where the browser sends a picture: a signed form, valid for a while, that takes at most MAX_PICTURE bytes. */
