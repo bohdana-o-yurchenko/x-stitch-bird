@@ -1196,7 +1196,16 @@ Progress, stats, sharing (SPEC §15.74–15.76): `core/projects/progress.ts` (an
 them): `progress` belongs to `project`. `editor/progress.ts` (`progressStore`, `putProgress`, `deleteProgress` —
 each with its Undo). `ui/charts/Charts.tsx` (`ProgressLine`, `Bars` — SVG, hover tooltips; the categorical slots are
 the dataviz skill's validated palette, light and dark). `ui/projects/Progress.tsx` (summary, log dialog, history),
-`StatsPage.tsx`, `Share.tsx` (canvas pictures). Shared by the three material pages: `ui/threads/MaterialsNav.tsx` (quick filters, brands, series
+`StatsPage.tsx`, `Share.tsx` (canvas pictures).
+
+Main pages without flicker (2026-12-02): pages that render in the browser only read what this browser remembers
+(view, sort, the picked colour) on their first render (`ui/threads/useChoice.ts` — `useChoice`, `remembered`), so
+they're drawn as chosen from the first frame. The account's lists live for the tab in `editor/sessionCache.ts`
+(`fetchCached` / `peek` / `updateCached`; cleared on sign-out): own threads, own fabrics, which patterns use each
+colour; pages start from `peek` and ask again quietly. `ui/home/useWarmAccount.ts`, used by the pages' frame, reads
+them — and the stash, projects, progress — as soon as the account is known (which patterns use each colour only while
+idle); the frame also fetches the other main pages' code while idle. `editor/access.ts` keeps the last answer of the
+account's feature levels in this browser, so what it may use is drawn from the first frame. Shared by the three material pages: `ui/threads/MaterialsNav.tsx` (quick filters, brands, series
 branches), `ThreadList` (generic over the item; `sub`, `swatchClass`, `badge`), `PanelShell` (column / sheet),
 `useChoice`.
 

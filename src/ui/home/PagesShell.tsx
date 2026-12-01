@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { useSession } from "../account/useSession";
 import { HomeHeader, type Section } from "./HomeHeader";
 import { PageToast } from "../common/PageToast";
+import { useWarmAccount } from "./useWarmAccount";
 import s from "./home.module.css";
 
 const SECTIONS: readonly Section[] = ["patterns", "projects", "threads", "beads", "fabrics", "stitches", "check", "stats", "access", "account"];
@@ -45,6 +46,8 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
     if (w.requestIdleCallback) w.requestIdleCallback(load);
     else setTimeout(load, 1500);
   }, []);
+  // …and the account's lists the pages show, read once signed in: a page opens with them already there
+  useWarmAccount(u?.id ?? null);
   // braces: Chrome's scrollTo returns a promise, which an effect mustn't
   useEffect(() => {
     scroller.current?.scrollTo(0, 0);
