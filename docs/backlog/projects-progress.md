@@ -35,17 +35,22 @@ interface Project {
 }
 
 interface ProgressEntry {
-  /** The day, as the stitcher's calendar has it ("2026-12-01"). */
+  /** The day, as the stitcher's calendar has it ("2026-12-01"); one entry a day. */
   day: string;
-  /** Crosses done by then, in total — the main figure whenever the project's total is known (or typed as crosses). */
+  /** Crosses stitched **that day** (an increase, not a running total). */
   stitches?: number;
-  /** How much is done, 0…1, unrounded (0.003 on a huge pattern) — always kept, whatever was typed. */
-  done: number;
-  /** Time stitched that day, minutes (optional — Q2). */
+  /** Without a total in crosses: the share stitched that day, 0…1, unrounded (0.003). */
+  done?: number;
+  /** Time stitched that day, minutes (only with *Записувати час*). */
   minutes?: number;
+  /** A word about the day (optional): "finished the bird's wing". */
+  note?: string;
 }
 ```
 
+- **Each entry is what was stitched that day** — the totals are sums. So deleting a day takes its crosses away,
+  editing it changes only that day, and nothing else has to be recalculated or can contradict itself. *Done
+  altogether 12 450* is turned into that day's increase (12 450 − what's logged before it).
 - **Typing progress** (on the project's page, and from its card's ⋯): *Сьогодні вишито…* in one of three ways (the
   switch remembers your choice):
   - **+ сьогодні** — crosses stitched today (added to the total): *+ 300*;
@@ -72,6 +77,27 @@ From the log, never typed:
 - Paused projects: no date while paused; *Вишиваю* again — the pace counts from the restart.
 - All projects: the expected finish of each stitching project on one timeline; *at your pace, the queue is done
   by …* (the queue's projects one after another).
+
+## A project's history (a tab on its page: *Матеріали · Що докупити · Історія*)
+
+```
+ ІСТОРІЯ                                              [+ Додати запис]
+ [ the progress chart: crosses by date, the forecast ahead, pauses as grey spans ]
+
+  Пн, 1 грудня 2026     +300     12 450 · 3,04 %    45 хв   «крило»          ✎  🗑
+  Нд, 30 листопада      +520     12 150 · 2,96 %                             ✎  🗑
+  ⏸ На паузі  12–28 листопада
+  Пн, 11 листопада      +180     11 630 · 2,84 %                             ✎  🗑
+  ▶ Почато  1 листопада
+```
+
+- Newest first: each day's increase in bold, the total and % after it, time and a note when there are.
+- **✎ Edit** in place (the day, the crosses, the time, the note); **🗑 Delete** with *Скасувати* in the toast.
+- **+ Додати запис**: any past day (a date picker), for days not logged in time.
+- The project's **events** in the same list and as marks on the chart: *Почато*, *На паузі* / *Відновлено*,
+  *Завершено* — from status changes, kept as `events: { day, status }[]` (also optional). The pace leaves paused
+  spans out.
+- Clicking a point on the chart scrolls to its day in the list, and the other way round.
 
 ## Graphs (one project)
 
