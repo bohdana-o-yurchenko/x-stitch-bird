@@ -2949,7 +2949,7 @@ feature `stash` (§15.68: for now the author and testers).
   has some (*2 sk.*, *in stash*, *1 piece*), and a **My stash** section in the panel.
 - **Floss**: *+ skein · + 1 m · + leftovers*, with − beside each that has some; the amount in words (*2 skeins ·
   1 m · leftovers*). Usable metres = skeins × the brand's skein (DMC 8 m, Madeira 10 m) + loose metres + leftovers ×
-  `SCRAP_METRES` — **0 for now** (decision postponed: leftovers never make "enough" wrongly).
+  `SCRAP_METRES` = **0.5 m** each (decided 2026-12-01).
 - **Beads**: seed beads *+ pack · + leftovers* (≈ 30 beads each); beads that come ≤ 40 a pack (Treasures, pebbles,
   bugles) by piece: *+ 1 bead · + pack*; **Preciosa** by weight: per size (6/0, 8/0, 10/0, 11/0; 10/0 first) *+ 5 g ·
   + 10 g · + leftovers*, ≈ 13 / 42 / 91 / 130 beads a gram (a table credited to Preciosa — to check against its

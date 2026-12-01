@@ -5,12 +5,12 @@ import { amountParts, beadCount, beadUnit, cleanStashItem, emptyBead, emptyThrea
 const dmc310 = DMC_BY_CODE.get("310")!;
 
 describe("my stash (SPEC §15.70)", () => {
-  it("floss: + skein, + 1 m, + leftovers; usable metres by the brand's skein; leftovers count for nothing yet", () => {
+  it("floss: + skein, + 1 m, + leftovers; usable metres by the brand's skein; leftovers count half a metre", () => {
     let t: ThreadStash = emptyThread("dmc:310");
     t = step(step(step(step(t, "skein"), "skein"), "metre"), "scrap") as ThreadStash;
     expect([t.skeins, t.metres, t.scraps]).toEqual([2, 1, 1]);
-    expect(threadMetres(t, dmc310)).toBe(17);
-    expect(threadMetres({ ...t, skeins: 1, metres: 0 }, libraryColor("madeira:0101") ?? { brand: "Madeira" })).toBe(10);
+    expect(threadMetres(t, dmc310)).toBe(17.5);
+    expect(threadMetres({ ...t, skeins: 1, metres: 0, scraps: 0 }, libraryColor("madeira:0101") ?? { brand: "Madeira" })).toBe(10);
     expect(amountParts(t)).toEqual([["skein", 2], ["metre", 1], ["scrap", 1]]);
     expect(step(t, "skein", -5)).toMatchObject({ skeins: 0 });
   });

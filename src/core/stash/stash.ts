@@ -7,8 +7,8 @@ import type { ColorEntry } from "../color/colorEntry";
  * size — and turned into usable metres / beads only for the sums. Pure: the editor stores, the pages show.
  */
 
-/** Floss leftovers shorter than a metre ("залишки"): how much each counts for "is there enough?" — 0 until decided. */
-export const SCRAP_METRES = 0;
+/** Floss leftovers shorter than a metre ("залишки"): each counts as half a metre for "is there enough?" (decided 2026-12-01). */
+export const SCRAP_METRES = 0.5;
 /** Seed bead leftovers ("залишки", usually 10–50 beads): counted as this many. */
 export const SCRAP_BEADS = 30;
 /** Beads that come this many or fewer to a pack are big (Treasures, pebbles, bugles): counted by piece. */
