@@ -22,7 +22,7 @@ import { ThreadList } from "./ThreadList";
 import { useWide } from "./useWide";
 import { useChoice } from "./useChoice";
 import { stashOf } from "@/editor/stash";
-import { StashBadge, StashSection } from "../stash/StashSection";
+import { StashSection, useStashShort } from "../stash/StashSection";
 import { useStash } from "../stash/useStash";
 import s from "./threads.module.css";
 
@@ -57,6 +57,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const [inPatterns, setInPatterns] = useState(false);
   const [inStash, setInStash] = useState(false);
   const stash = useStash();
+  const stashShort = useStashShort();
   const [family, setFamily] = useState<Family | null>(null);
   const [series, setSeries] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -225,7 +226,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
               {inPatterns && uses && !usedCount && <p className={ui.hint}>{t("noneInPatterns")}</p>}
               {!shown.length && (!onlyMine || mine.length > 0) && (!inPatterns || !!usedCount) && <p className={ui.hint}>{t("noMatch")}</p>}
               <ThreadList items={shown} view={view} picked={pickedItem?.entry.id ?? null} onPick={(i) => show(i.entry)} onDuplicate={(i) => setEditing({ kind, copyOf: ownOf(i.own) ?? asCustom(i.entry) })}
-                badge={stash.items ? (i) => <StashBadge entries={stashOf(stash.items, i.entry.id)} /> : undefined} />
+                stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.entry.id)) : undefined} />
               </div>
             </section>
             {panelShown && pickedItem && (

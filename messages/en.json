@@ -1454,7 +1454,8 @@
     "nothingClose": "Nothing in {brand} looks close. The nearest:",
     "inMyPatterns": "In my patterns",
     "readingPatterns": "Reading your patterns…",
-    "noneInPatterns": "None of these are in your patterns yet."
+    "noneInPatterns": "None of these are in your patterns yet.",
+    "inStash": "In my stash: {amount}"
   },
   "materials": {
     "heading": "This pattern uses",
@@ -2203,8 +2204,6 @@
     "height": "height",
     "cm": "cm",
     "add": "Add",
-    "badgeSkeins": "{n} sk.",
-    "badgeSome": "in stash",
     "badgePieces": "{n, plural, one {# piece} other {# pieces}}",
     "booked": "booked for projects: {n} · free {free}",
     "step_half": "0.5 m"

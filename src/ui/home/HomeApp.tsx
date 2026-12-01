@@ -17,6 +17,7 @@ import { Dropdown, Modal, cx, ui, type MenuItem } from "../common/widgets";
 import { NewPatternForm } from "../dialogs/NewPatternDialog";
 import { PdfPatternIntro } from "../dialogs/simpleDialogs";
 import { HomeFooter } from "./HomeHeader";
+import { Hero, Tile, usePreview } from "./Tiles";
 import s from "./home.module.css";
 
 type Current = NonNullable<Awaited<ReturnType<Library["current"]>>>;
@@ -96,22 +97,13 @@ export default function HomeApp() {
 
       <main className={s.main}>
         {current && currentItem && (
-          <section className={s.continue} data-testid="home-continue">
-            <Link href={EDITOR} className={s.continuePreview} aria-label={t("continueTo", { name: current.name })}>
-              {/* a picture drawn here (data: URL): nothing for the image optimiser */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {current.preview && <img src={current.preview} alt="" />}
-            </Link>
-            <div className={s.continueText}>
-              <span className={s.kicker}>{t("continue")}</span>
-              <h1>{current.name}</h1>
-              <PatternFacts p={currentItem} lib={lib} />
-              <div className={s.continueButtons}>
-                <Link href={EDITOR} className={cx(ui.btn, ui.primary, s.go)}>{t("continueButton")}</Link>
-                <PatternMenu p={currentItem} onlyHere={signedIn && currentItem.where === "browser"} isCurrent {...actions} />
-              </div>
-            </div>
-          </section>
+          <Hero href={EDITOR} src={current.preview} kicker={t("continue")} title={current.name} label={t("continueTo", { name: current.name })} testId="home-continue"
+            actions={<>
+              <Link href={EDITOR} className={cx(ui.btn, ui.primary, s.go)}>{t("continueButton")}</Link>
+              <PatternMenu p={currentItem} onlyHere={signedIn && currentItem.where === "browser"} isCurrent {...actions} />
+            </>}>
+            <PatternFacts p={currentItem} lib={lib} />
+          </Hero>
         )}
 
         {notice && (
@@ -323,19 +315,6 @@ type ItemProps = Actions & { p: PatternSummary; onlyHere: boolean };
 
 const openHref = (p: PatternSummary) => ({ pathname: EDITOR, query: { open: p.id } });
 
-/** The pattern's picture: the account's, or drawn here from this browser's copy. */
-function usePreview(lib: Library, p: PatternSummary) {
-  const [src, setSrc] = useState<string | null>(null);
-  useEffect(() => {
-    let live = true;
-    void lib.previewUrl(p).then((u) => live && setSrc(u));
-    return () => {
-      live = false;
-    };
-  }, [lib, p]);
-  return src;
-}
-
 /** Its figures (SPEC §15.36), worked out once shown. */
 function useDetails(lib: Library, p: PatternSummary) {
   const [d, setD] = useState<PatternDetails | null>(null);
@@ -519,25 +498,10 @@ function PatternCard(props: ItemProps) {
   const t = useTranslations("home");
   const src = usePreview(lib, p);
   const ago = useAgo(p.updatedAt);
-  const open = openHref(p);
   return (
-    <div className={s.card} data-testid="home-pattern">
-      <Link href={open} className={s.preview} aria-label={t("open", { name: p.name })}>
-        {/* a picture drawn here (data: URL) or a short-lived signed link: nothing for the image optimiser */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {src ? <img src={src} alt="" /> : null}
-        <span className={s.size}>{t("size", { w: p.w, h: p.h })}</span>
-      </Link>
-      <div className={s.cardFoot}>
-        <div className={s.cardText}>
-          <Link href={open} className={s.name}>{p.name}</Link>
-          <span className={ui.hint}>
-            {onlyHere ? <span className={s.warn}>{t("onlyHereChip")}</span> : ago}
-          </span>
-        </div>
-        <PatternMenu {...props} />
-      </div>
-    </div>
+    <Tile href={openHref(p)} src={src} overlay={t("size", { w: p.w, h: p.h })} title={p.name} label={t("open", { name: p.name })} testId="home-pattern"
+      sub={onlyHere ? <span className={s.warn}>{t("onlyHereChip")}</span> : ago}
+      menu={<PatternMenu {...props} />} />
   );
 }
 

@@ -13,7 +13,7 @@ import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { countBy, MaterialsNav } from "../threads/MaterialsNav";
 import { stashOf } from "@/editor/stash";
-import { StashBadge, StashSection } from "../stash/StashSection";
+import { StashSection, useStashShort } from "../stash/StashSection";
 import { useStash } from "../stash/useStash";
 import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type InventoryView, type Item } from "../threads/inventoryView";
 import { ThreadList, UNKNOWN_SWATCH } from "../threads/ThreadList";
@@ -48,6 +48,7 @@ export default function FabricsApp() {
   const [onlyMine, setOnlyMine] = useState(false);
   const [inStash, setInStash] = useState(false);
   const stash = useStash();
+  const stashShort = useStashShort();
   const ts = useTranslations("stash");
   const [family, setFamily] = useState<Family | null>(null);
   const [type, setType] = useState<FabricType | null>(null);
@@ -186,7 +187,7 @@ export default function FabricsApp() {
                 onDuplicate={(i) => setEditing({ copyOf: i.fabric })}
                 swatchClass={(i) => (i.fabric.look ? undefined : UNKNOWN_SWATCH)}
                 sub={(i) => (maker ? i.entry.series! : `${i.fabric.maker} ${i.entry.series}`)}
-                badge={stash.items ? (i) => <StashBadge entries={stashOf(stash.items, i.fabric.id)} /> : undefined}
+                stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.fabric.id)) : undefined}
               />
             </div>
           </section>

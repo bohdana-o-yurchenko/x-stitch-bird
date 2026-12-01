@@ -1454,7 +1454,8 @@
     "nothingClose": "У {brand} немає схожих. Найближчий:",
     "inMyPatterns": "У моїх схемах",
     "readingPatterns": "Читаю ваші схеми…",
-    "noneInPatterns": "Жодного з них ще немає у ваших схемах."
+    "noneInPatterns": "Жодного з них ще немає у ваших схемах.",
+    "inStash": "У запасах: {amount}"
   },
   "materials": {
     "heading": "Що є в цій схемі",
@@ -2203,8 +2204,6 @@
     "height": "висота",
     "cm": "см",
     "add": "Додати",
-    "badgeSkeins": "{n} мот.",
-    "badgeSome": "є",
     "badgePieces": "{n, plural, one {# шматок} few {# шматки} other {# шматків}}",
     "booked": "заброньовано для проєктів: {n} · вільно {free}",
     "step_half": "0.5 м"

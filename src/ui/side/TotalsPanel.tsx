@@ -1,6 +1,7 @@
 "use client";
 
 import { Section } from "./Section";
+import { BuyTable } from "../common/BuyTable";
 import { useTranslations } from "next-intl";
 import { brandCode } from "@/core/catalog/catalog";
 import { calcSettings, LIMITS } from "@/core/calculator/fabric";
@@ -62,54 +63,18 @@ export function TotalsPanel() {
 function BuyTables({ list, stale }: { list: ShoppingList; stale: boolean }) {
   const t = useTranslations("totals");
   const metres = (n: number) => shownMetres(n).toLocaleString();
-  const item = (l: { item: ShoppingList["threads"][number]["item"] }) => (
-    <span className={s.buyItem} title={l.item.name || undefined}>
-      <span className={s.buySwatch} style={{ background: l.item.hex }} aria-hidden />
-      {brandCode(l.item)}
-    </span>
-  );
+  const colour = (item: ShoppingList["threads"][number]["item"]) => ({ key: item.id, hex: item.hex, label: brandCode(item), title: item.name, round: item.kind === "bead" });
   if (!list.threads.length && !list.beads.length) return <p className={s.prowNote} style={{ margin: 0 }}>{t("none")}</p>;
   return (
     <div className={cx(stale && s.buyStale)} data-testid="to-buy" aria-busy={stale}>
       {list.threads.length > 0 && (
-        <table className={s.buyTable} data-testid="buy-threads">
-          <thead>
-            <tr><th>{t("floss")}</th><th>{t("stitches")}</th><th>{t("metres")}</th><th>{t("skeins")}</th></tr>
-          </thead>
-          <tbody>
-            {list.threads.map((l) => (
-              <tr key={l.item.id}>
-                <td>{item(l)}</td>
-                <td>{l.stitches.toLocaleString()}</td>
-                <td>{metres(l.metres)}</td>
-                <td><b>{l.skeins}</b></td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colSpan={2}>{t("threadCount", { n: list.threads.length })}</td>
-              <td>{metres(list.threads.reduce((a, l) => a + l.metres, 0))}</td>
-              <td><b>{list.threads.reduce((a, l) => a + l.skeins, 0)}</b></td>
-            </tr>
-          </tfoot>
-        </table>
+        <BuyTable testId="buy-threads" head={[t("floss"), t("stitches"), t("metres"), t("skeins")]}
+          rows={list.threads.map((l) => ({ ...colour(l.item), cells: [l.stitches.toLocaleString(), metres(l.metres), <b key="s">{l.skeins}</b>] }))}
+          foot={[t("threadCount", { n: list.threads.length }), "", metres(list.threads.reduce((a, l) => a + l.metres, 0)), <b key="s">{list.threads.reduce((a, l) => a + l.skeins, 0)}</b>]} />
       )}
       {list.beads.length > 0 && (
-        <table className={s.buyTable} data-testid="buy-beads">
-          <thead>
-            <tr><th>{t("beadsHead")}</th><th>{t("beadCount")}</th><th>{t("packs")}</th></tr>
-          </thead>
-          <tbody>
-            {list.beads.map((l) => (
-              <tr key={l.item.id}>
-                <td>{item(l)}</td>
-                <td>{l.beads.toLocaleString()}</td>
-                <td>{l.packs ? <b>{l.packs}</b> : <span title={t("byWeight")}>—</span>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <BuyTable testId="buy-beads" head={[t("beadsHead"), t("beadCount"), t("packs")]}
+          rows={list.beads.map((l) => ({ ...colour(l.item), cells: [l.beads.toLocaleString(), l.packs ? <b key="p">{l.packs}</b> : <span key="p" title={t("byWeight")}>—</span>] }))} />
       )}
     </div>
   );

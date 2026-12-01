@@ -17,15 +17,11 @@ export function useAmount() {
   return (item: StashItem) => (item.what === "fabric" ? t("piece", { w: item.w, h: item.h }) : amountParts(item).map(([k, n]) => t(`amount_${k}`, { n })).join(" · ") || t("none"));
 }
 
-/** The short mark on a list's card: how much of it is in the stash. */
-export function StashBadge({ entries }: { entries: StashItem[] }) {
+/** How much of a colour or fabric is in the stash, short ("2 skeins · 1.5 m", "2 pieces"); null when none. */
+export function useStashShort() {
   const t = useTranslations("stash");
-  if (!entries.length) return null;
-  const first = entries[0]!;
-  const text = first.what === "fabric" ? t("badgePieces", { n: entries.length })
-    : first.what === "thread" ? (first.skeins ? t("badgeSkeins", { n: first.skeins }) : t("badgeSome"))
-    : t("badgeSome");
-  return <span className={s.badge} title={t("inStash")} data-testid="stash-badge">{text}</span>;
+  const amount = useAmount();
+  return (entries: StashItem[]) => (!entries.length ? null : entries[0]!.what === "fabric" ? t("badgePieces", { n: entries.length }) : entries.map(amount).join(" · "));
 }
 
 /**
