@@ -2281,9 +2281,16 @@
     "finishTitle": "Finish “{name}”",
     "finishTakes": "This comes out of your stash:",
     "finishNothing": "Nothing comes out of your stash — everything was from the kit.",
-    "finishLeftovers": "Put half a metre of each kit colour in my stash ({n, plural, one {# colour} other {# colours}})",
     "pieceUsed": "the {w} × {h} cm piece of fabric",
     "notSaved": "Couldn’t save — check the connection and try again.",
-    "finishConfirm": "Finish"
+    "finishConfirm": "Finish",
+    "metresOnly": "{n} m",
+    "next": "Next",
+    "leftoversTitle": "What’s left of the kit’s floss",
+    "leftoversHint": "A first guess: 15 % of what each colour needed. Change it to what’s really left; 0 adds nothing.",
+    "skip": "Skip",
+    "addToStash": "Add to my stash",
+    "less": "Less {code}",
+    "more": "More {code}"
   }
 }

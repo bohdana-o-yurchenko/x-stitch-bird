@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyThread, type StashItem } from "../stash/stash";
-import { plan, takeFromStash } from "./plan";
+import { addLeftovers, kitLeftovers, plan, takeFromStash } from "./plan";
 import { cleanProject, newProject, type Needs, type Project } from "./projects";
 
 const t = (ref: string, metres: number) => ({ ref, brand: "DMC", code: ref.slice(4), name: "", hex: "#000000", metres });
@@ -57,5 +57,15 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
     expect(cleanProject(JSON.parse(JSON.stringify(ok)))).toEqual(ok);
     for (const bad of [{ ...ok, id: "x" }, { ...ok, status: "lost" }, { ...ok, sources: { fabric: "kit" } }, { ...ok, overrides: { "dmc:310": "shop" } }, { ...ok, name: " " }])
       expect(cleanProject(bad)).toBeNull();
+  });
+
+  it("a kit's leftovers: guessed at 15 % of each kit colour's need, to half a metre; added to the stash on top of what was taken", () => {
+    const p = project({ overrides: { "dmc:321": "stash" } }, needs([t("dmc:310", 10), t("dmc:321", 3), t("dmc:666", 1)]));
+    const [r] = plan([p], [skeins("dmc:310", 1), skeins("dmc:321", 1)], look).projects;
+    const left = kitLeftovers(r!);
+    expect(left.map((l) => [l.need.ref, l.metres])).toEqual([["dmc:310", 1.5], ["dmc:666", 0]]);
+    const stash = [skeins("dmc:310", 1), skeins("dmc:321", 1)];
+    const after = addLeftovers(takeFromStash(r!, stash, look), stash, left);
+    expect(after.map((i) => [i.id, (i as { skeins: number }).skeins, (i as { metres: number }).metres])).toEqual([["stash:dmc:321", 0, 5], ["stash:dmc:310", 1, 1.5]]);
   });
 });
