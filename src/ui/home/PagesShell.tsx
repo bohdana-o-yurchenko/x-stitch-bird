@@ -5,6 +5,7 @@ import { createLibrary } from "@/editor/library";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useSession } from "../account/useSession";
 import { HomeHeader, type Section } from "./HomeHeader";
+import { PageToast } from "../common/PageToast";
 import s from "./home.module.css";
 
 const SECTIONS: readonly Section[] = ["patterns", "projects", "threads", "beads", "fabrics", "stitches", "check", "stats", "access", "account"];
@@ -53,6 +54,7 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
         <div ref={scroller} className={s.scroller}>
           {children}
         </div>
+        <PageToast />
       </div>
     </OpenSignIn>
   );

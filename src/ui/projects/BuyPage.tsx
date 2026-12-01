@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toBuyFor } from "@/core/projects/plan";
-import { isOpen } from "@/core/projects/projects";
+import { inQueue } from "@/core/projects/projects";
 import { Link } from "@/i18n/navigation";
 import { ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
@@ -18,10 +18,10 @@ import s from "./projects.module.css";
  */
 export default function BuyPage() {
   const t = useTranslations("projectsPage");
-  const { allowed, projects, plan } = useProjectsPage();
+  const { allowed, projects, plan, stash } = useProjectsPage();
   const [only, setOnly] = useState("");
   if (!allowed) return null;
-  const open = plan?.projects.filter((p) => isOpen(p.project.status)) ?? [];
+  const open = plan?.projects.filter((p) => inQueue(p.project.status)) ?? [];
   const names = new Map(open.map((p) => [p.project.id, p.project.name]));
   const one = open.find((p) => p.project.id === only);
   return (
@@ -40,7 +40,7 @@ export default function BuyPage() {
         </div>
         <p className={ui.hint}>{t("toBuyAllHint", { n: one ? 1 : open.length })}</p>
         {!plan ? <p className={ui.hint}>{projects.failed ? t("unreachable") : t("loading")}</p>
-          : <BuyLists toBuy={one ? toBuyFor(one) : plan.toBuy} names={one ? undefined : names} fileName={one ? one.project.name : t("toBuyAll")} />}
+          : <BuyLists toBuy={one ? toBuyFor(one) : plan.toBuy} plan={plan} project={one} stash={stash.items} names={one ? undefined : names} fileName={one ? one.project.name : t("toBuyAll")} />}
       </main>
       <HomeFooter />
     </div>

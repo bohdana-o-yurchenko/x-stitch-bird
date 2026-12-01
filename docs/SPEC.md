@@ -2993,9 +2993,8 @@ Designs: `docs/backlog/fabrics-stash-projects.md` (D), `docs/backlog/projects-re
   pattern: *Change the colours…*. *What to buy*: §15.72's lists for this project.
 - **Needs** come from the pattern's shopping list (§15.67: blends split, beads, the fabric cut), kept with the project
   and read again when the pattern changed since (open projects); typed ones (`needs.manual`) are never recalculated.
-- **Booking**: open projects take from the stash in order — stitching first (earliest started), paused, then planned
-  (earliest made); each colour books what's still free of what it wants and is short of the rest. Finished ones book
-  nothing.
+- **Booking**: the queue (§15.73) — what was ordered for a project first, then stitching, then planned and paused as
+  arranged; *Хочу вишити* and finished ones take nothing.
 - **Finish…** (the status switch, or ⋯): lists what comes out of the stash (floss from loose metres first, then skeins
   opened — the rest of an opened skein stays as metres; beads from loose ones, then packs, grams, leftovers; the
   fabric piece used up); when floss came from the kit, **Next**: *What's left of the kit's floss* — each kit colour
@@ -3012,6 +3011,33 @@ Designs: `docs/backlog/fabrics-stash-projects.md` (D), `docs/backlog/projects-re
   row says which projects it's for; *All N open projects* or one of them. **Copy the list** (text) and **Download
   CSV**.
 - An equivalent in the stash (Anchor 403 for DMC 310) doesn't count as having it (decided 2026-12-01).
+
+### 15.73 The queue, orders, «Хочу вишити» (2026-12-01)
+Designs: `docs/backlog/queue-and-orders.md` (the logic), `queue-ux.md` (how it shows). Code: `core/projects/plan.ts`,
+`editor/queue.ts`, `editor/orders.ts`, `ui/projects/QueueView.tsx`, `changes.ts`, `BuyLists.tsx`.
+- **Statuses**: *Хочу вишити* → *Заплановано* → *Вишиваю* ⇄ *На паузі* → *Завершено*. A new project is *Хочу
+  вишити* unless *Заплановано* is picked in the dialog's last step. *Хочу вишити* sets nothing aside and isn't
+  bought for: its colours say what they *would* lack of what's left (dashed, grey — *бракувало б 2 м*).
+- **Supply** of a colour = in the stash + **on its way** (ordered). **The queue**: those being stitched always first,
+  then planned and paused as arranged (`rank`), each taking what it still wants — after what was **ordered for** it
+  (pins). Each project's place (*№ 2*) shows on its cards, rows and page (*№ 2 у черзі · Заплановано*).
+- **Projects page ▸ Черга** (the default view; *Галерея*, *Список* keep its order): groups *Вишиваю* (always first),
+  *Далі в черзі* (drag, or ↑ ↓), *Хочу вишити* (*Запланувати*), *Завершено* (folded). Dragging into another group
+  changes the status (into the queue: planned, at that place; out of it: wished-for).
+- **A colour's state** (project tables): *✓ є* · *🚚 в дорозі 4 м* · *📌 для цього* · *бракує 3 м* — and, when an
+  earlier project has it, *є, але для «Маки» (№1)* (a link). ⋯ *Відкріпити* (a pin off: the queue decides).
+- **Ordering** (every shopping list): *Замовлено…* opens in the row — the amount preset to what's to buy, − / +,
+  skeins or *в метрах*; beads in packs, beads (big ones) or grams (Preciosa); *OK*. It goes **В дорозі** (a table
+  under the list: *Отримано* → into the stash, *Усе отримано*, ⋯ *Скасувати замовлення*). Ordered from one project's
+  list, what it lacked is pinned to it (📌 *«Ялинка»*); from the all-projects list, the queue decides.
+- **Every change says what it did**, in a toast with *Скасувати* (8 s): *«Маки» — № 1 у черзі · DMC 310 тепер для
+  «Маки» (було для «Ялинка»)*, *Замовлено 1 моток DMC 310*, *DMC 310 — у запасах*; the rows that changed flash once;
+  where the browser can, rows slide to their new places (view transitions; not with reduced motion).
+- **The stash panel** (Floss, Beads): who each colour is for — *📌 4 м для «Ялинка»*, *6 м для «Маки»*, *вільно 4 м*,
+  *в дорозі 1 моток*.
+- First visit after this: a card *Як працює черга* (four lines with the marks), *Зрозуміло* (once per browser).
+- Stored: `Project.rank`, `Project.pins` (metres / beads per colour), status `wish`; a stash entry's `ordered`
+  (skeins / metres; packs / beads / grams) — all optional.
 
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and

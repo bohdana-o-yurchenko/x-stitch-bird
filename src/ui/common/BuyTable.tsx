@@ -16,6 +16,9 @@ export interface BuyRow {
   cells: ReactNode[];
   /** Under the label, small (for which projects). */
   note?: ReactNode;
+  /** A line of its own under the row, across the table (ordering it). */
+  after?: ReactNode;
+  className?: string;
 }
 
 /**
@@ -29,8 +32,8 @@ export function BuyTable({ head, rows, foot, testId, className }: { head: string
         <tr>{head.map((h, i) => <th key={i}>{h}</th>)}</tr>
       </thead>
       <tbody>
-        {rows.map((r) => (
-          <tr key={r.key}>
+        {rows.flatMap((r) => [
+          <tr key={r.key} className={r.className}>
             <td>
               <span className={s.item} title={r.title || undefined}>
                 <span className={cx(s.swatch, r.round && s.round)} style={{ background: r.hex }} aria-hidden />
@@ -41,8 +44,9 @@ export function BuyTable({ head, rows, foot, testId, className }: { head: string
               </span>
             </td>
             {r.cells.map((c, i) => <td key={i}>{c}</td>)}
-          </tr>
-        ))}
+          </tr>,
+          ...(r.after ? [<tr key={`${r.key}:after`} className={s.after}><td colSpan={r.cells.length + 1}>{r.after}</td></tr>] : []),
+        ])}
       </tbody>
       {foot && (
         <tfoot>

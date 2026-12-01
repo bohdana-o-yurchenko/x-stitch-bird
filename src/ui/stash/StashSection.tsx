@@ -10,6 +10,7 @@ import panel from "../threads/colourPanel.module.css";
 import s from "./stash.module.css";
 import { useStash } from "./useStash";
 import { usePlan } from "../projects/useProjects";
+import { Icon } from "../common/Icon";
 
 /** "2 skeins · 1 m · leftovers" — an entry's amount in words. */
 export function useAmount() {
@@ -135,12 +136,23 @@ function FabricPieces({ refId, pieces, canEdit }: { refId: string; pieces: Fabri
   );
 }
 
-/** What open projects have booked of this colour, and what's free (SPEC §15.71) — when there are projects. */
+/**
+ * Who this colour is for (SPEC §15.73): each project that got some — 📌 when ordered for it — what's free, and what's
+ * on its way. Shown when there are projects.
+ */
 function Booked({ refId, kind }: { refId: string; kind: "thread" | "bead" }) {
   const t = useTranslations("stash");
   const plan = usePlan();
   const h = plan?.held.get(refId);
-  if (!h?.booked) return null;
+  if (!h || (!h.booked && !h.coming)) return null;
   const n = (v: number) => (kind === "thread" ? t("amount_metre", { n: Math.round(v * 10) / 10 }) : t("amount_bead", { n: Math.ceil(v) }));
-  return <p className={ui.hint} data-testid="stash-booked">{t("booked", { n: n(h.booked), free: n(Math.max(0, h.have - h.booked)) })}</p>;
+  const name = (id: string) => plan!.projects.find((p) => p.project.id === id)?.project.name ?? "";
+  const free = Math.max(0, h.have + h.coming - h.booked);
+  return (
+    <ul className={s.whoHas} data-testid="stash-booked">
+      {h.by.map((x) => <li key={x.project}>{x.pinned && <Icon name="pin" size={12} />}{t("forProject", { n: n(x.amount), name: name(x.project) })}</li>)}
+      <li className={s.free}>{t("freeN", { n: n(free) })}</li>
+      {h.coming > 0 && <li><Icon name="truck" size={13} />{t("comingN", { n: n(h.coming) })}</li>}
+    </ul>
+  );
 }

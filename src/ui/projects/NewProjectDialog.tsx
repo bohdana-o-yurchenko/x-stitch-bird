@@ -41,12 +41,14 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
   const [picking, setPicking] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [sources, setSources] = useState<Record<Category, Source>>({ fabric: "kit", floss: "kit", beads: "kit" });
+  const [planned, setPlanned] = useState(false);
   const manual = !picked;
   const sorted = useMemo(() => [...patterns].sort((a, b) => b.updatedAt - a.updatedAt), [patterns]);
   const shown = sorted.filter((p) => !query.trim() || p.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   const create = async () => {
-    const p = { ...newProject(picked?.id, (name.trim() || picked?.name || "").trim()), sources, ...(kit.trim() ? { kit: kit.trim() } : {}), ...(manual && image ? { image } : {}) };
+    // planned: into the queue, at its end (a rank after everyone's)
+    const p = { ...newProject(picked?.id, (name.trim() || picked?.name || "").trim()), sources, ...(planned ? { status: "planned" as const, rank: Date.now() } : {}), ...(kit.trim() ? { kit: kit.trim() } : {}), ...(manual && image ? { image } : {}) };
     if (!p.name) return false;
     return (await onCreate(p, manual ? needs : null)) ? undefined : false;
   };
@@ -162,6 +164,14 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
                 <input className={ui.input} placeholder={t("kitExample")} value={kit} onChange={(e) => setKit(e.target.value)} />
               </label>
             )}
+            <div className={s.sourceRow}>
+              <span>{t("status")}</span>
+              <div className={ui.seg} role="radiogroup" aria-label={t("status")}>
+                <button type="button" role="radio" aria-checked={!planned} className={cx(!planned && ui.on)} onClick={() => setPlanned(false)} data-testid="new-wish">{t("status_wish")}</button>
+                <button type="button" role="radio" aria-checked={planned} className={cx(planned && ui.on)} onClick={() => setPlanned(true)} data-testid="new-planned">{t("status_planned")}</button>
+              </div>
+            </div>
+            <p className={ui.hint}>{planned ? t("plannedHint") : t("wishHint")}</p>
             <p className={ui.hint}>{t("sourcesHint")}</p>
             {CATEGORIES.map((c) => (
               <div key={c} className={s.sourceRow}>

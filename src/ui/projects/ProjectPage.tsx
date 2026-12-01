@@ -7,7 +7,7 @@ import { catalogueFabric } from "@/core/fabrics/fabrics";
 import { piecesFor, toBuyFor, type Line, type Plan, type ProjectPlan } from "@/core/projects/plan";
 import { CATEGORIES, isOpen, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
-import { projectsStore, withStatus } from "@/editor/projects";
+import { projectsStore } from "@/editor/projects";
 import { EDITOR, Link } from "@/i18n/navigation";
 import { Dropdown, Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
@@ -16,8 +16,11 @@ import { Hero } from "../home/Tiles";
 import { BuyLists } from "./BuyLists";
 import { FinishDialog } from "./FinishDialog";
 import { ManualColours } from "./ManualColours";
-import { lacksOf, pickProjectPhoto, ProjectMenu, useProjectPicture } from "./parts";
-import { ProjectChips, ProjectFacts } from "./ProjectsApp";
+import { lacksOf, pickProjectPhoto, ProjectChips, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
+import { useChange, useFlash } from "./changes";
+import { Icon } from "../common/Icon";
+import { changeStatus } from "@/editor/queue";
+import { unpin } from "@/editor/orders";
 import { useProjectsPage } from "./useProjectsPage";
 import s from "./projects.module.css";
 
@@ -35,6 +38,7 @@ export default function ProjectPage({ id }: { id: string }) {
   const [tab, setTab] = useState<"materials" | "buy">("materials");
   const [notice, setNotice] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
+  const run = useChange();
   const p = projects.items?.get(`project:${id}`) ?? null;
   const pattern = p?.patternId ? patterns?.find((x) => x.id === p.patternId) : undefined;
   const pic = useProjectPicture(lib, p ?? ({} as Project), pattern);
@@ -55,7 +59,7 @@ export default function ProjectPage({ id }: { id: string }) {
   const pp = plan?.projects.find((x) => x.project.id === p.id);
   const stashList = [...(stash.items?.values() ?? [])];
   const open = isOpen(p.status);
-  const setStatus = (st: Status) => (st === "done" ? setFinishing(true) : void projectsStore.update(p.id, (q) => withStatus(q, st)));
+  const setStatus = (st: Status) => (st === "done" ? setFinishing(true) : void run(() => changeStatus(p.id, st), undefined, { smooth: true }));
   const photo = async () => {
     const image = await pickProjectPhoto(setNotice, t);
     if (image) await projectsStore.update(p.id, { image });
@@ -66,7 +70,7 @@ export default function ProjectPage({ id }: { id: string }) {
     <div className={home.page}>
       <main className={home.main} data-testid="project-view">
         {back}
-        <Hero src={pic.src} photo={pic.photo} kicker={t(`status_${p.status}`)} title={p.name} label={p.name}
+        <Hero src={pic.src} photo={pic.photo} kicker={pp?.place ? t("kickerPlace", { n: pp.place, status: t(`status_${p.status}`) }) : t(`status_${p.status}`)} title={p.name} label={p.name}
           actions={<>
             {pattern ? <Link href={{ pathname: EDITOR, query: { open: pattern.id } }} className={cx(ui.btn, ui.primary, home.go)} data-testid="project-open-pattern">{t("openPatternButton")}</Link>
               : !p.patternId && canEdit ? <button type="button" className={cx(ui.btn, ui.primary, home.go)} onClick={() => void photo()}>{p.image ? t("changePhoto") : t("addPhoto")}</button> : null}
@@ -95,7 +99,7 @@ export default function ProjectPage({ id }: { id: string }) {
 
         {!p.needs || !pp || !plan ? <p className={ui.hint}>{t("readingPattern")}</p>
           : tab === "buy" ? (
-            open ? <BuyLists toBuy={toBuyFor(pp)} fileName={p.name} /> : <p className={ui.hint}>{t("finishedNothing")}</p>
+            open ? <BuyLists toBuy={toBuyFor(pp)} plan={plan} project={pp} stash={stash.items} fileName={p.name} /> : <p className={ui.hint}>{t("finishedNothing")}</p>
           ) : (
             <Materials pp={pp} all={plan} stash={stashList} canEdit={canEdit && open} />
           )}
@@ -162,7 +166,7 @@ function Materials({ pp, all, stash, canEdit }: { pp: ProjectPlan; all: Plan; st
               <span className={home.spacer} />
               {p.needs?.manual && canEdit && <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setEditing(true)}>{t("editColours")}</button>}
             </div>
-            {lines.length > 0 && <ColourTable kind={c as "floss" | "beads"} lines={lines} held={all.held} canEdit={canEdit} onFlip={(ref, now) => flip(c as "floss" | "beads", ref, now)} onExtra={(ref, now) => setExtraFor({ ref, kind: c as "floss" | "beads", now })} />}
+            {lines.length > 0 && <ColourTable kind={c as "floss" | "beads"} project={p} lines={lines} all={all} canEdit={canEdit} onFlip={(ref, now) => flip(c as "floss" | "beads", ref, now)} onExtra={(ref, now) => setExtraFor({ ref, kind: c as "floss" | "beads", now })} />}
           </section>
         );
       })}
@@ -202,17 +206,19 @@ function FabricLine({ pp, all, stash, canEdit }: { pp: ProjectPlan; all: Plan; s
   );
 }
 
-function ColourTable({ kind, lines, held, canEdit, onFlip, onExtra }: {
+function ColourTable({ kind, project, lines, all, canEdit, onFlip, onExtra }: {
   kind: "floss" | "beads";
+  project: Project;
   lines: Line<ThreadNeed | BeadNeed>[];
-  held: Plan["held"];
+  all: Plan;
   canEdit: boolean;
   onFlip: (ref: string, now: Source) => void;
   onExtra: (ref: string, now: number) => void;
 }) {
   const t = useTranslations("projectsPage");
+  const run = useChange();
+  const flash = useFlash();
   const amount = (n: number, need: ThreadNeed | BeadNeed) => (kind === "floss" ? (n ? t("metres", { n: one(n), skeins: skeinsOf(n, need.brand) }) : "—") : n ? t("beadsN", { n: Math.ceil(n) }) : "—");
-  const short = (n: number) => (kind === "floss" ? t("metresOnly", { n: one(n) }) : t("beadsN", { n: Math.ceil(n) }));
   return (
     <table className={s.table} data-testid={`project-${kind}`}>
       <thead>
@@ -226,9 +232,9 @@ function ColourTable({ kind, lines, held, canEdit, onFlip, onExtra }: {
       </thead>
       <tbody>
         {lines.map((l) => {
-          const n = l.need, h = held.get(n.ref), need = "metres" in n ? n.metres : n.beads;
+          const n = l.need, need = "metres" in n ? n.metres : n.beads;
           return (
-            <tr key={n.ref}>
+            <tr key={n.ref} className={cx(flash.has(`${project.id}|${n.ref}`) && s.flash)}>
               <td>
                 <span className={s.colour}>
                   <span className={cx(s.dot, kind === "beads" && s.round)} style={{ backgroundColor: n.hex }} />
@@ -239,17 +245,16 @@ function ColourTable({ kind, lines, held, canEdit, onFlip, onExtra }: {
               <td className={s.num}>{amount(need, n)}</td>
               <td>
                 <button type="button" className={cx(s.from, l.source === "stash" && s.fromStash)} disabled={!canEdit} onClick={() => onFlip(n.ref, l.source)} title={t("flip")}>
-                  {t(`from_${l.source}`)}{l.source === "kit" && l.want > 0 ? ` + ${short(l.want)}` : ""}
+                  {t(`from_${l.source}`)}{l.source === "kit" && l.want > 0 ? ` + ${kind === "floss" ? t("metresOnly", { n: one(l.want) }) : t("beadsN", { n: Math.ceil(l.want) })}` : ""}
                 </button>
               </td>
-              <td className={s.held}>
-                {l.short > 0 ? <b className={s.short}>{t("short", { n: kind === "floss" ? one(l.short) : Math.ceil(l.short) })}</b>
-                  : l.booked > 0 ? <span>{t("bookedOk")}</span>
-                  : h?.have ? <span>{t("have", { n: kind === "floss" ? one(h.have) : Math.floor(h.have), unit: t(kind === "floss" ? "unitM" : "unitBeads") })}</span> : null}
-              </td>
+              <td><LineState kind={kind} line={l} project={project} all={all} /></td>
               <td className={s.rowMenu}>
-                {canEdit && l.source === "kit" && (
-                  <Dropdown className={home.more} title={t("more", { name: `${n.brand} ${n.code}` })} label="⋯" items={[{ label: l.want ? t("changeExtra") : t("addExtra"), onClick: () => onExtra(n.ref, l.want) }]} />
+                {canEdit && (l.source === "kit" || l.pinned > 0) && (
+                  <Dropdown className={home.more} title={t("more", { name: `${n.brand} ${n.code}` })} label="⋯" items={[
+                    ...(l.source === "kit" ? [{ label: l.want ? t("changeExtra") : t("addExtra"), onClick: () => onExtra(n.ref, l.want) }] : []),
+                    ...(l.pinned > 0 ? [{ label: t("unpin"), onClick: () => void run(() => unpin(project.id, n.ref)) }] : []),
+                  ]} />
                 )}
               </td>
             </tr>
@@ -257,6 +262,50 @@ function ColourTable({ kind, lines, held, canEdit, onFlip, onExtra }: {
         })}
       </tbody>
     </table>
+  );
+}
+
+/**
+ * A colour's state in a project (SPEC §15.73), in the five words used everywhere: ✓ in the stash, 🚚 on its way,
+ * 📌 ordered for it, missing (and who has it, when an earlier project took it), would lack (a wished-for one).
+ */
+export function LineState({ kind, line: l, project, all }: { kind: "floss" | "beads"; line: Line<ThreadNeed | BeadNeed>; project: Project; all: Plan }) {
+  const t = useTranslations("projectsPage");
+  const q = (v: number) => (kind === "floss" ? t("metresOnly", { n: one(v) }) : t("beadsN", { n: Math.ceil(v) }));
+  if (l.want <= 0) return null;
+  if (l.would)
+    return (
+      <span className={s.state}>
+        {l.short > 0 ? <span className={cx(s.word, s.wordWould)}>{t("wouldLack", { n: q(l.short) })}</span> : <span className={cx(s.word, s.wordWould)}><Icon name="check" size={12} />{t("wouldHaveIt")}</span>}
+      </span>
+    );
+  const held = all.held.get(l.need.ref);
+  // who got it before this one: the projects earlier in the queue (or pinned) that took this colour
+  const takers = l.short > 0 ? (held?.by ?? []).filter((x) => x.project !== project.id) : [];
+  const nameOf = (id: string) => all.projects.find((x) => x.project.id === id);
+  return (
+    <span className={s.state}>
+      {l.fromStash > 0 && <span className={s.word}><Icon name="check" size={12} />{t("inStash")}</span>}
+      {l.coming > 0 && <span className={s.word}><Icon name="truck" size={13} />{t("comingN", { n: q(l.coming) })}</span>}
+      {l.pinned > 0 && <span className={s.word} title={t("pinnedTitle")}><Icon name="pin" size={12} />{t("pinnedHere")}</span>}
+      {l.short > 0 && <span className={cx(s.word, s.wordShort)}>{t("shortN", { n: q(l.short) })}</span>}
+      {takers.length > 0 && (
+        <span className={s.why}>
+          {t("takenBy")}{" "}
+          {takers.slice(0, 2).map((x, i) => {
+            const other = nameOf(x.project);
+            return (
+              <span key={x.project}>
+                {i > 0 && ", "}
+                <Link href={projectHref(other!.project)}>«{other!.project.name}»</Link>
+                {other?.place ? ` (№${other.place})` : ""}
+              </span>
+            );
+          })}
+          {takers.length > 2 && "…"}
+        </span>
+      )}
+    </span>
   );
 }
 

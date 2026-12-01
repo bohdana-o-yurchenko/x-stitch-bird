@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ProjectPlan } from "@/core/projects/plan";
 import { isOpen, type Project } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
@@ -42,6 +42,7 @@ export function useProjectPicture(lib: Library, p: Project, pattern: PatternSumm
 /** How many colours (and a fabric) an open project still lacks. */
 export const lacksOf = (plan: ProjectPlan | undefined): number =>
   !plan || !isOpen(plan.project.status) ? 0 : plan.threads.filter((l) => l.short).length + plan.beads.filter((l) => l.short).length + (plan.fabric?.short ? 1 : 0);
+/** (A wished-for project's are what it *would* lack: nothing is set aside for it.) */
 
 /** Open projects whose pattern changed since they read it: read again (only by someone who may change them). */
 export function useFreshNeeds(lib: Library, projects: ReadonlyMap<string, Project> | null, patterns: PatternSummary[] | null, canEdit: boolean) {
@@ -158,4 +159,36 @@ function LinkPatternDialog({ lib, patterns, onPick, onClose }: { lib: Library; p
       </div>
     </Modal>
   );
+}
+
+export const projectHref = (p: Project) => `/projects/${p.id.slice("project:".length)}`;
+
+/** Its status and what it lacks, as one line of chips. */
+export function ProjectChips({ p, plan }: { p: Project; plan: ProjectPlan | undefined }) {
+  const t = useTranslations("projectsPage");
+  const lacks = lacksOf(plan);
+  const wish = p.status === "wish";
+  return (
+    <>
+      {plan?.place && <span className={cx(s.chip, s.chipPlace)} title={t("placeTitle", { n: plan.place })}>№{plan.place}</span>}
+      <span className={cx(s.chip, s[`chip_${p.status}`])}>{t(`status_${p.status}`)}</span>
+      {isOpen(p.status) && plan && p.needs && (lacks
+        ? <span className={cx(s.chip, wish ? s.chipWould : s.chipLacks)}>{t(wish ? "wouldLackN" : "lacksN", { n: lacks })}</span>
+        : <span className={s.chip}>{t(wish ? "wouldHave" : "allThere")}</span>)}
+    </>
+  );
+}
+
+/** What a project is, in one line: its pattern's size, its colours, its kit. */
+export function ProjectFacts({ p, pattern }: { p: Project; pattern: PatternSummary | undefined }) {
+  const t = useTranslations("projectsPage");
+  const th = useTranslations("home");
+  const locale = useLocale();
+  const facts = [
+    pattern ? th("size", { w: pattern.w, h: pattern.h }) : p.patternId ? t("patternGone") : t("noPattern"),
+    p.needs ? t("coloursN", { n: p.needs.threads.length + p.needs.beads.length }) : null,
+    p.kit ? t("kitNamed", { kit: p.kit }) : null,
+    p.started ? t("startedOn", { date: new Date(p.started).toLocaleDateString(locale) }) : null,
+  ].filter(Boolean);
+  return <p className={ui.hint}>{facts.join(" · ")}</p>;
 }

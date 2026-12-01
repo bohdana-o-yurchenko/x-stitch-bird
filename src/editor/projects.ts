@@ -1,5 +1,7 @@
 import { libraryColor } from "@/core/catalog/catalog";
+import { plan, type Plan } from "@/core/projects/plan";
 import type { Project, Status } from "@/core/projects/projects";
+import { stashStore } from "./stash";
 import type { PatternSummary } from "@/persistence";
 import { account, accountItems, accountPictureApi } from "@/persistence";
 import { imageId } from "@/persistence/blobs";
@@ -131,4 +133,27 @@ export async function projectPhotoUrl(id: string): Promise<string | null> {
   const url = URL.createObjectURL(blob);
   urls.set(id, url);
   return url;
+}
+
+/** The plan as the stores hold it this moment (after a change is shown, before it's saved): to say what changed. */
+export function planNow(): Plan | null {
+  const projects = projectsStore.get().items, stash = stashStore.get().items;
+  return projects && stash ? plan([...projects.values()], [...stash.values()], stashLook) : null;
+}
+
+/**
+ * Takes back a change: the projects and stash entries it touched, as they were before (SPEC §15.73's Undo).
+ * `touched`: their ids, read before the change.
+ */
+export function snapshot(touched: { projects?: string[]; stash?: string[] }): () => Promise<boolean> {
+  const projects = new Map((touched.projects ?? []).map((id) => [id, projectsStore.get().items?.get(id)]));
+  const stash = new Map((touched.stash ?? []).map((id) => [id, stashStore.get().items?.get(id)]));
+  return async () => {
+    let ok = true;
+    for (const [id, was] of projects) if (was) ok = (await projectsStore.update(id, () => was)) && ok;
+    const put = [...stash.values()].filter((x): x is NonNullable<typeof x> => !!x);
+    const remove = [...stash].filter(([, was]) => !was).map(([id]) => id);
+    if (put.length || remove.length) ok = (await stashStore.change(put, remove)) && ok;
+    return ok;
+  };
 }

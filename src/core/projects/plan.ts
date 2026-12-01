@@ -1,22 +1,32 @@
 import { skeinMetres } from "../calculator/skeins";
-import { beadCount, DEFAULT_PRECIOSA_SIZE, PRECIOSA_SIZES, SCRAP_BEADS, threadMetres, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "../stash/stash";
-import { isOpen, sourceOf, type BeadNeed, type FabricNeed, type Project, type ThreadNeed } from "./projects";
+import { beadCount, DEFAULT_PRECIOSA_SIZE, orderedBeads, orderedMetres, PRECIOSA_SIZES, SCRAP_BEADS, threadMetres, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "../stash/stash";
+import { inQueue, sourceOf, type BeadNeed, type FabricNeed, type Project, type ThreadNeed } from "./projects";
 
 /*
- * Who takes what from the stash (SPEC §15.71–15.72). Open projects take in order — in progress first (earliest
- * started), then paused, then planned (earliest made) — so two projects never count the same skein. For each colour a
- * project wants from the stash (all it needs, or a kit's extra) it books what's still free and is short of the rest.
- * A finished project books nothing: its share was taken out of the stash when it was finished.
+ * Who gets what (SPEC §15.71–15.73). Each colour's supply is what the stash has plus what's on its way. Projects in
+ * the queue (planned, stitching, paused) take from it: first what was ordered for them (pins), then in the queue's
+ * order — those being stitched first, then the rest as arranged. Each takes what's still there of what it wants (all
+ * it needs from the stash, or a kit's extra) and lacks the rest — to buy. A project one only wishes to stitch takes
+ * nothing; it shows what it would lack of what's left. Finished ones take nothing: their share left the stash.
  */
 
-/** One colour of one project: what it wants from the stash, what it got, what it lacks (metres or beads). */
+/** One colour of one project: what it wants of the supply, what it got (from the stash, on its way) and lacks. */
 export interface Line<N> {
   need: N;
   source: "kit" | "stash";
-  /** Asked of the stash: everything (stash), or the extra on top of the kit. */
+  /** Asked of the supply: everything (stash), or the extra on top of the kit. */
   want: number;
+  /** Got, all told (= fromStash + coming). */
   booked: number;
+  /** …of it in the stash now. */
+  fromStash: number;
+  /** …of it on its way. */
+  coming: number;
+  /** Of what it got, ordered for it (pinned). */
+  pinned: number;
   short: number;
+  /** A wished-for project: nothing is taken — `short` is what it would lack of what's left. */
+  would: boolean;
 }
 
 export interface FabricLine {
@@ -30,15 +40,19 @@ export interface FabricLine {
 
 export interface ProjectPlan {
   project: Project;
+  /** Its place in the queue (1, 2, …); none outside it. */
+  place: number | null;
   threads: Line<ThreadNeed>[];
   beads: Line<BeadNeed>[];
   fabric: FabricLine | null;
 }
 
-/** One stash colour's total, booked and free (metres or beads). */
+/** One colour: what the stash has, what's on its way, and who got how much of it. */
 export interface Held {
   have: number;
+  coming: number;
   booked: number;
+  by: { project: string; amount: number; pinned: boolean }[];
 }
 
 export interface ToBuy {
@@ -49,84 +63,155 @@ export interface ToBuy {
 
 export interface Plan {
   projects: ProjectPlan[];
-  /** By colour (stash ref): how much the stash has and how much of it open projects booked. */
+  /** By colour (stash ref). */
   held: Map<string, Held>;
   /** Fabric pieces booked, by piece id → project id. */
   pieces: Map<string, string>;
   toBuy: ToBuy;
 }
 
-const ORDER = { active: 0, paused: 1, planned: 2, done: 3 } as const;
-export const projectOrder = (a: Project, b: Project) => ORDER[a.status] - ORDER[b.status] || (a.started ?? a.created) - (b.started ?? b.created) || a.created - b.created;
+/** What the plan looks up about a stash colour: a bead's pack, a floss's brand (its skein length). */
+export interface Look {
+  packOf: (ref: string) => number | undefined;
+  brandOf: (ref: string) => string | undefined;
+}
+
+const GROUP = { active: 0, planned: 1, paused: 1, wish: 2, done: 3 } as const;
+/** Its place among the others in its group: as arranged, else when it was made. */
+export const rankOf = (p: Project) => p.rank ?? p.created;
+/** The queue's order: stitching first, then planned and paused as arranged; then wished-for; then finished. */
+export const projectOrder = (a: Project, b: Project) => GROUP[a.status] - GROUP[b.status] || rankOf(a) - rankOf(b) || a.created - b.created;
+
+/** A rank between two neighbours (either may be missing: the end of the queue). */
+export function rankBetween(before: number | undefined, after: number | undefined): number {
+  if (before !== undefined && after !== undefined) return (before + after) / 2;
+  if (before !== undefined) return before + 1000;
+  if (after !== undefined) return after - 1000;
+  return 0;
+}
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
-/** How much each colour of the stash holds, in metres (floss) or beads. `brandOf` gives a floss colour's brand. */
-function holdings(stash: readonly StashItem[], packOf: (ref: string) => number | undefined, brandOf: (ref: string) => string | undefined): Map<string, number> {
-  const have = new Map<string, number>();
+/** Each colour's supply: in the stash, on its way (metres of floss, beads). */
+function supplies(stash: readonly StashItem[], look: Look): Map<string, { have: number; coming: number }> {
+  const out = new Map<string, { have: number; coming: number }>();
+  const add = (ref: string, have: number, coming: number) => {
+    const s = out.get(ref) ?? { have: 0, coming: 0 };
+    out.set(ref, { have: s.have + have, coming: s.coming + coming });
+  };
   for (const i of stash) {
-    if (i.what === "thread") have.set(i.ref, (have.get(i.ref) ?? 0) + threadMetres(i, { brand: brandOf(i.ref) ?? "" }));
-    if (i.what === "bead") have.set(i.ref, (have.get(i.ref) ?? 0) + beadCount(i, { pack: packOf(i.ref) }));
+    if (i.what === "thread") {
+      const e = { brand: look.brandOf(i.ref) ?? "" };
+      add(i.ref, threadMetres(i, e), orderedMetres(i, e));
+    }
+    if (i.what === "bead") {
+      const e = { pack: look.packOf(i.ref) };
+      add(i.ref, beadCount(i, e), orderedBeads(i, e));
+    }
   }
-  return have;
+  return out;
 }
 
-/**
- * The plan for these projects and this stash. `packOf` / `brandOf` look a stash colour up (packs of beads, a floss
- * brand's skein length) — the projects' needs carry their own.
- */
-export function plan(projects: readonly Project[], stash: readonly StashItem[], look: { packOf: (ref: string) => number | undefined; brandOf: (ref: string) => string | undefined }): Plan {
-  const have = holdings(stash, look.packOf, look.brandOf);
-  const booked = new Map<string, number>();
+export function plan(projects: readonly Project[], stash: readonly StashItem[], look: Look): Plan {
+  const supply = supplies(stash, look);
+  const used = new Map<string, { have: number; coming: number }>();
+  const by = new Map<string, Held["by"]>();
   const pieces = new Map<string, string>();
   const stashPieces = new Map(stash.filter((i): i is FabricStash => i.what === "fabric").map((i) => [i.id, i]));
-  const take = (ref: string, want: number) => {
-    const free = Math.max(0, (have.get(ref) ?? 0) - (booked.get(ref) ?? 0)), got = Math.min(free, want);
-    booked.set(ref, (booked.get(ref) ?? 0) + got);
-    return got;
+  const free = (ref: string) => {
+    const s = supply.get(ref) ?? { have: 0, coming: 0 }, u = used.get(ref) ?? { have: 0, coming: 0 };
+    return { have: Math.max(0, s.have - u.have), coming: Math.max(0, s.coming - u.coming) };
   };
-  const line = <N extends ThreadNeed | BeadNeed>(p: Project, category: "floss" | "beads", need: N, amount: number): Line<N> => {
-    const source = sourceOf(p, category, need.ref);
-    const want = source === "stash" ? amount : (p.extra[need.ref] ?? 0);
-    const got = isOpen(p.status) && want > 0 ? take(need.ref, want) : 0;
-    return { need, source, want, booked: round(got), short: isOpen(p.status) ? round(Math.max(0, want - got)) : 0 };
+  /** Takes up to `amount` of a colour for a project: from the stash first, then what's on its way. */
+  const take = (project: string, ref: string, amount: number, pinned: boolean) => {
+    const f = free(ref), fromStash = Math.min(f.have, amount), coming = Math.min(f.coming, amount - fromStash);
+    if (fromStash + coming <= 0) return { fromStash: 0, coming: 0 };
+    const u = used.get(ref) ?? { have: 0, coming: 0 };
+    used.set(ref, { have: u.have + fromStash, coming: u.coming + coming });
+    // one line per project: what was pinned to it and what the queue gave it, together
+    const list = by.get(ref) ?? [], had = list.find((x) => x.project === project);
+    if (had) Object.assign(had, { amount: round(had.amount + fromStash + coming), pinned: had.pinned || pinned });
+    else list.push({ project, amount: round(fromStash + coming), pinned });
+    by.set(ref, list);
+    return { fromStash, coming };
   };
 
-  const plans = [...projects].sort(projectOrder).map((p): ProjectPlan => {
+  const ordered = [...projects].sort(projectOrder);
+  const queued = ordered.filter((p) => inQueue(p.status) && p.needs);
+  type Got = { fromStash: number; coming: number; pinned: number };
+  const got = new Map<string, Got>();
+  const key = (p: Project, ref: string) => `${p.id}|${ref}`;
+  const wantOf = (p: Project, category: "floss" | "beads", ref: string, amount: number) => (sourceOf(p, category, ref) === "stash" ? amount : (p.extra[ref] ?? 0));
+  const each = (p: Project, f: (category: "floss" | "beads", ref: string, want: number) => void) => {
+    for (const t of p.needs!.threads) f("floss", t.ref, wantOf(p, "floss", t.ref, t.metres));
+    for (const b of p.needs!.beads) f("beads", b.ref, wantOf(p, "beads", b.ref, b.beads));
+  };
+  // what was ordered for a project is its own first; then the queue, in order
+  for (const p of queued)
+    each(p, (_c, ref, want) => {
+      const pin = Math.min(p.pins?.[ref] ?? 0, want);
+      if (pin <= 0) return;
+      const g = take(p.id, ref, pin, true);
+      got.set(key(p, ref), { ...g, pinned: g.fromStash + g.coming });
+    });
+  for (const p of queued)
+    each(p, (_c, ref, want) => {
+      const before = got.get(key(p, ref)) ?? { fromStash: 0, coming: 0, pinned: 0 };
+      const rest = want - before.fromStash - before.coming;
+      if (rest <= 0) return;
+      const g = take(p.id, ref, rest, false);
+      got.set(key(p, ref), { fromStash: before.fromStash + g.fromStash, coming: before.coming + g.coming, pinned: before.pinned });
+    });
+
+  let place = 0;
+  const plans = ordered.map((p): ProjectPlan => {
+    const queuedNow = inQueue(p.status) && !!p.needs;
     const n = p.needs;
-    if (!n) return { project: p, threads: [], beads: [], fabric: null };
-    const threads = n.threads.map((t) => line(p, "floss", t, t.metres));
-    const beads = n.beads.map((b) => line(p, "beads", b, b.beads));
+    if (!n) return { project: p, place: inQueue(p.status) ? ++place : null, threads: [], beads: [], fabric: null };
+    const line = <N extends ThreadNeed | BeadNeed>(category: "floss" | "beads", need: N, amount: number): Line<N> => {
+      const source = sourceOf(p, category, need.ref), want = wantOf(p, category, need.ref, amount);
+      if (p.status === "wish") {
+        const f = free(need.ref);
+        return { need, source, want, booked: 0, fromStash: 0, coming: 0, pinned: 0, short: round(Math.max(0, want - f.have - f.coming)), would: true };
+      }
+      const g = queuedNow ? (got.get(key(p, need.ref)) ?? { fromStash: 0, coming: 0, pinned: 0 }) : { fromStash: 0, coming: 0, pinned: 0 };
+      const booked = g.fromStash + g.coming;
+      return { need, source, want, booked: round(booked), fromStash: round(g.fromStash), coming: round(g.coming), pinned: round(g.pinned), short: queuedNow ? round(Math.max(0, want - booked)) : 0, would: false };
+    };
+    const threads = n.threads.map((t) => line("floss", t, t.metres));
+    const beads = n.beads.map((b) => line("beads", b, b.beads));
     const source = p.sources.fabric;
     let piece: FabricStash | null = null;
-    if (isOpen(p.status) && source === "stash" && p.piece && stashPieces.has(p.piece) && !pieces.has(p.piece)) {
+    if (queuedNow && source === "stash" && p.piece && stashPieces.has(p.piece) && !pieces.has(p.piece)) {
       piece = stashPieces.get(p.piece)!;
       pieces.set(p.piece, p.id);
     }
-    return { project: p, threads, beads, fabric: { need: n.fabric, source, piece, short: isOpen(p.status) && source === "stash" && !piece } };
+    return { project: p, place: queuedNow ? ++place : null, threads, beads, fabric: { need: n.fabric, source, piece, short: queuedNow && source === "stash" && !piece } };
   });
 
   const held = new Map<string, Held>();
-  for (const [ref, h] of have) held.set(ref, { have: round(h), booked: round(booked.get(ref) ?? 0) });
-  for (const [ref, b] of booked) if (!held.has(ref)) held.set(ref, { have: 0, booked: round(b) });
+  for (const ref of new Set([...supply.keys(), ...by.keys()])) {
+    const s = supply.get(ref) ?? { have: 0, coming: 0 }, u = used.get(ref) ?? { have: 0, coming: 0 };
+    held.set(ref, { have: round(s.have), coming: round(s.coming), booked: round(u.have + u.coming), by: by.get(ref) ?? [] });
+  }
   return { projects: plans, held, pieces, toBuy: toBuy(plans) };
 }
 
-/** Everything the open projects lack, by colour: metres → whole skeins of the brand, beads → packs. */
+/** Everything the queue's projects lack, by colour: metres → whole skeins of the brand, beads → packs. */
 function toBuy(plans: readonly ProjectPlan[]): ToBuy {
   const threads = new Map<string, ToBuy["threads"][number]>();
   const beads = new Map<string, ToBuy["beads"][number]>();
   const fabrics: ToBuy["fabrics"] = [];
   for (const p of plans) {
     for (const l of p.threads) {
-      if (!l.short) continue;
+      if (!l.short || l.would) continue;
       const t = threads.get(l.need.ref) ?? { need: l.need, metres: 0, skeins: 0, projects: [] };
       t.metres = round(t.metres + l.short);
       t.projects.push(p.project.id);
       threads.set(l.need.ref, t);
     }
     for (const l of p.beads) {
-      if (!l.short) continue;
+      if (!l.short || l.would) continue;
       const b = beads.get(l.need.ref) ?? { need: l.need, beads: 0, projects: [] };
       b.beads += Math.ceil(l.short);
       b.projects.push(p.project.id);
@@ -153,11 +238,12 @@ export const piecesFor = (need: FabricNeed, stash: readonly StashItem[], fits: (
  * (what's left of an opened skein becomes loose metres); beads from loose ones, then packs opened, then grams, then
  * leftovers; its fabric piece used up. Entries left with nothing are returned empty (to be removed).
  */
-export function takeFromStash(p: ProjectPlan, stash: readonly StashItem[], look: { packOf: (ref: string) => number | undefined; brandOf: (ref: string) => string | undefined }): StashItem[] {
+export function takeFromStash(p: ProjectPlan, stash: readonly StashItem[], look: Look): StashItem[] {
   const changed: StashItem[] = [];
   const byRef = (ref: string, what: "thread" | "bead") => stash.filter((i) => i.ref === ref && i.what === what) as (ThreadStash | BeadStash)[];
   for (const l of p.threads) {
-    let rest = l.booked;
+    // what's still on its way can't be taken: only what's in the stash
+    let rest = l.fromStash;
     for (const i of byRef(l.need.ref, "thread") as ThreadStash[]) {
       if (rest <= 0) break;
       const len = skeinMetres({ brand: look.brandOf(i.ref) ?? l.need.brand }), next = { ...i };
@@ -174,7 +260,7 @@ export function takeFromStash(p: ProjectPlan, stash: readonly StashItem[], look:
     }
   }
   for (const l of p.beads) {
-    let rest = Math.ceil(l.booked);
+    let rest = Math.ceil(l.fromStash);
     for (const i of byRef(l.need.ref, "bead") as BeadStash[]) {
       if (rest <= 0) break;
       const pack = look.packOf(i.ref) ?? l.need.pack ?? 0, next = { ...i };

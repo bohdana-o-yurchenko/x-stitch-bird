@@ -1181,7 +1181,14 @@ colour's pack and brand); `library.needsOf(patternId)`. `ui/stash` (`useStash`, 
 `ProjectPage` — `/projects/<id>`, `BuyPage` — `/projects/buy`, `NewProjectDialog`, `ManualColours`, `PatternPick`,
 `BuyLists`, `parts.tsx` — picture, ⋯ menu, fresh needs; `FinishDialog`). `core/projects/typed.ts` reads typed colour
 lists. `projectsStore.update(id, change)` applies a change to the latest copy and saves one at a time per project.
-Shared with My patterns: `ui/home/Tiles.tsx` (`Tile`, `Hero`, `usePreview`); with Totals: `ui/common/BuyTable.tsx`. Shared by the three material pages: `ui/threads/MaterialsNav.tsx` (quick filters, brands, series
+Shared with My patterns: `ui/home/Tiles.tsx` (`Tile`, `Hero`, `usePreview`); with Totals: `ui/common/BuyTable.tsx`.
+The queue and orders (SPEC §15.73): `plan()` — supply (stash + on its way), pins first, then the queue
+(`projectOrder`, `rankOf`, `rankBetween`); each line's `fromStash` / `coming` / `pinned` / `short` / `would`; `held.by`
+(who got how much). `editor/queue.ts` (`changeStatus`, `moveProject`, `nudge`, `groupOf`), `editor/orders.ts`
+(`orderColour`, `receiveOrders`, `cancelOrderOf`, `unpin`) — each returns its Undo, made by `snapshot()` in
+`editor/projects.ts`; `planNow()` is the plan from the stores at that moment. `ui/projects/changes.ts` (`useChange` —
+runs one, compares the plans before and after, says it in `ui/common/PageToast` with Undo, flashes the rows; `smoothly`
+— view transitions). Shared by the three material pages: `ui/threads/MaterialsNav.tsx` (quick filters, brands, series
 branches), `ThreadList` (generic over the item; `sub`, `swatchClass`, `badge`), `PanelShell` (column / sheet),
 `useChoice`.
 

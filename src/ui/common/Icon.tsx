@@ -45,6 +45,12 @@ const ICONS: Record<string, ReactNode> = {
   marker: <g {...S}><path d="M15 4l5 5-9 9H6v-5z" /><path d="M4 21h8" /></g>,
   grid: <g {...S} strokeWidth={1.8}><rect x="4" y="4" width="16" height="16" /><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16" /></g>,
   done: <g {...S}><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 12l3 3 5-6" /></g>,
+  // projects' materials (SPEC §15.73): in the stash · on its way · ordered for a project · a star
+  check: <g {...S}><path d="M5 12.5l4.5 4.5L19 7.5" /></g>,
+  truck: <g {...S}><path d="M3 6.5h11v9H3z" /><path d="M14 9.5h3.5l3 3.2v2.8H14" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></g>,
+  pin: <g {...S}><path d="M9 4h6l-1 6 3 3H7l3-3z" /><path d="M12 13v7" /></g>,
+  star: <g {...S}><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z" /></g>,
+  starOn: <path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z" fill="currentColor" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" />,
   fit: <g {...S}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></g>,
   trash: <g {...S}><path d="M3.5 6.5h17" /><path d="M9 6.5V4.6c0-.6.5-1.1 1.1-1.1h3.8c.6 0 1.1.5 1.1 1.1v1.9" /><path d="M5.6 6.5l.9 12.6c.1 1 .9 1.9 2 1.9h7c1.1 0 1.9-.9 2-1.9l.9-12.6z" fill="currentColor" fillOpacity=".14" /><path d="M10 10.5v6.5M14 10.5v6.5" /></g>,
   flipH: <g {...S}><path d="M12 3v18" strokeDasharray="2 2" /><path d="M9 7L4 12l5 5M15 7l5 5-5 5" /></g>,

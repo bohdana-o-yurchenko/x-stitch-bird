@@ -31,6 +31,8 @@ export interface ThreadStash {
   skeins: number;
   /** Loose metres (cut from a skein, "1 м", "0.5 м"). */
   metres: number;
+  /** Ordered, not arrived yet (SPEC §15.73): skeins, or metres (rarely). */
+  ordered?: { skeins?: number; metres?: number };
   note?: string;
 }
 
@@ -46,6 +48,8 @@ export interface BeadStash {
   /** Sold by weight (Preciosa): grams, and the size they are. */
   grams?: number;
   size?: PreciosaSize;
+  /** Ordered, not arrived yet: packs, beads (big ones), grams (Preciosa). */
+  ordered?: { packs?: number; loose?: number; grams?: number };
   note?: string;
 }
 
@@ -67,6 +71,20 @@ const num = (v: unknown, max = 9999) => (typeof v === "number" && Number.isFinit
 const REF = /^[\w:./+@-]{1,120}$/;
 const ID = /^stash:[\w:./+@~-]{1,140}$/;
 
+/** What's on its way, cleaned: undefined when none (or all zero), null when it isn't one. */
+function cleanOrdered<K extends string>(v: unknown, fields: Record<K, (x: unknown) => number | null>): Partial<Record<K, number>> | undefined | null {
+  if (v === undefined || v === null) return undefined;
+  if (typeof v !== "object" || Array.isArray(v)) return null;
+  const out: Partial<Record<K, number>> = {};
+  for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+    const clean = (fields as Record<string, (x: unknown) => number | null>)[k];
+    const n = clean?.(x);
+    if (n === null || n === undefined) return null;
+    if (n > 0) out[k as K] = n;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 /** A stash entry as stored, cleaned; null when it isn't one. */
 export function cleanStashItem(v: unknown): StashItem | null {
   const x = v as Record<string, unknown> | null;
@@ -74,13 +92,14 @@ export function cleanStashItem(v: unknown): StashItem | null {
   const note = typeof x.note === "string" && x.note.trim() ? { note: x.note.trim().slice(0, 200) } : {};
   if (x.what === "thread") {
     // leftovers saved before floss had only skeins and metres: half a metre each
-    const skeins = int(x.skeins), metres = num(x.metres), scraps = int(x.scraps ?? 0);
-    return skeins === null || metres === null || scraps === null ? null : { id: x.id, what: "thread", ref: x.ref, skeins, metres: metres + scraps * HALF_METRE, ...note };
+    const skeins = int(x.skeins), metres = num(x.metres), scraps = int(x.scraps ?? 0), ordered = cleanOrdered(x.ordered, { skeins: int, metres: num });
+    return skeins === null || metres === null || scraps === null || ordered === null ? null : { id: x.id, what: "thread", ref: x.ref, skeins, metres: metres + scraps * HALF_METRE, ...(ordered ? { ordered } : {}), ...note };
   }
   if (x.what === "bead") {
     const packs = int(x.packs), loose = int(x.loose ?? 0), scraps = int(x.scraps ?? 0), grams = x.grams === undefined ? undefined : num(x.grams);
-    if (packs === null || loose === null || scraps === null || grams === null || (x.size !== undefined && !isPreciosaSize(x.size))) return null;
-    return { id: x.id, what: "bead", ref: x.ref, packs, loose, scraps, ...(grams !== undefined ? { grams } : {}), ...(isPreciosaSize(x.size) ? { size: x.size } : {}), ...note };
+    const ordered = cleanOrdered(x.ordered, { packs: int, loose: int, grams: num });
+    if (packs === null || loose === null || scraps === null || grams === null || ordered === null || (x.size !== undefined && !isPreciosaSize(x.size))) return null;
+    return { id: x.id, what: "bead", ref: x.ref, packs, loose, scraps, ...(grams !== undefined ? { grams } : {}), ...(isPreciosaSize(x.size) ? { size: x.size } : {}), ...(ordered ? { ordered } : {}), ...note };
   }
   if (x.what === "fabric") {
     const w = num(x.w, 1000), h = num(x.h, 1000);
@@ -132,6 +151,7 @@ export function step(item: ThreadStash | BeadStash, s: StashStep, n = 1): Thread
 
 /** Nothing left: the entry can go. */
 export const isEmpty = (item: StashItem) =>
+  item.what !== "fabric" && item.ordered ? false :
   item.what === "thread" ? !item.skeins && !item.metres : item.what === "bead" ? !item.packs && !item.loose && !item.scraps && !item.grams : false;
 
 /** Usable metres of six-strand floss. */
@@ -148,3 +168,43 @@ export function amountParts(item: StashItem): [StashStep | "grams" | "bead", num
   if (item.what === "bead") return ([["pack", item.packs], ["grams", item.grams ?? 0], ["bead", item.loose], ["scrap", item.scraps]] as [StashStep | "grams" | "bead", number][]).filter(([, n]) => n > 0);
   return [];
 }
+
+// ——— on its way (SPEC §15.73) ———
+
+const withoutOrder = <T extends { ordered?: unknown }>(item: T): T => {
+  const copy = { ...item };
+  delete copy.ordered;
+  return copy;
+};
+
+/** Metres of floss on its way. */
+export const orderedMetres = (item: ThreadStash, e: Pick<ColorEntry, "brand"> | undefined) =>
+  (item.ordered?.skeins ?? 0) * (e ? skeinMetres(e) : 8) + (item.ordered?.metres ?? 0);
+
+/** Beads on its way (≈ for grams). */
+export const orderedBeads = (item: BeadStash, e: Pick<ColorEntry, "pack"> | undefined) =>
+  (item.ordered?.packs ?? 0) * (e?.pack ?? 0) + (item.ordered?.loose ?? 0) + Math.floor((item.ordered?.grams ?? 0) * PRECIOSA_SIZES[item.size ?? DEFAULT_PRECIOSA_SIZE]);
+
+/** The entry with more ordered (in the units shops sell). */
+export function addOrdered<T extends ThreadStash | BeadStash>(item: T, more: NonNullable<T["ordered"]>): T {
+  const ordered: Record<string, number> = { ...(item.ordered ?? {}) };
+  for (const [k, n] of Object.entries(more as Record<string, number>)) ordered[k] = Math.round(((ordered[k] ?? 0) + n) * 100) / 100;
+  const kept = Object.fromEntries(Object.entries(ordered).filter(([, n]) => n > 0));
+  return Object.keys(kept).length ? { ...item, ordered: kept } : withoutOrder(item);
+}
+
+/** It came: what was on its way goes into the stash. */
+export function receive<T extends ThreadStash | BeadStash>(item: T): T {
+  const o = item.ordered;
+  if (!o) return item;
+  const rest = withoutOrder(item);
+  if (item.what === "thread") {
+    const t = o as ThreadStash["ordered"] & object;
+    return { ...rest, skeins: item.skeins + (t.skeins ?? 0), metres: Math.round((item.metres + (t.metres ?? 0)) * 100) / 100 } as T;
+  }
+  const b = o as BeadStash["ordered"] & object, bead = item as BeadStash;
+  return { ...rest, packs: bead.packs + (b.packs ?? 0), loose: bead.loose + (b.loose ?? 0), ...(b.grams ? { grams: Math.round(((bead.grams ?? 0) + b.grams) * 100) / 100 } : {}) } as T;
+}
+
+/** Nothing on its way any more (the order was cancelled). */
+export const cancelOrder = <T extends ThreadStash | BeadStash>(item: T): T => withoutOrder(item);

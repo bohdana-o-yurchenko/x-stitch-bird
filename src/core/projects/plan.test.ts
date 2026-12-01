@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { emptyThread, type StashItem } from "../stash/stash";
-import { addLeftovers, kitLeftovers, plan, takeFromStash } from "./plan";
+import { addOrdered, emptyThread, receive, type StashItem, type ThreadStash } from "../stash/stash";
+import { addLeftovers, kitLeftovers, plan, rankBetween, takeFromStash } from "./plan";
 import { cleanProject, newProject, type Needs, type Project } from "./projects";
 
 const t = (ref: string, metres: number) => ({ ref, brand: "DMC", code: ref.slice(4), name: "", hex: "#000000", metres });
 const needs = (threads: ReturnType<typeof t>[], beads: Needs["beads"] = []): Needs => ({ threads, beads, fabric: { base: "fabric", count: 14, w: 30, h: 30 } });
-const project = (o: Partial<Project>, n: Needs, created = 1): Project => ({ ...newProject("p1", "Bird", created), ...o, needs: n });
+const project = (o: Partial<Project>, n: Needs, created = 1): Project => ({ ...newProject("p1", "Bird", created), status: "planned", ...o, needs: n });
 const look = { packOf: (ref: string) => (ref.startsWith("bead:") ? 500 : undefined), brandOf: () => "DMC" };
 const skeins = (ref: string, n: number, metres = 0): StashItem => ({ ...emptyThread(ref), skeins: n, metres });
 
@@ -16,7 +16,7 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
     const r = plan([kit, mine], [skeins("dmc:310", 1, 2)], look);
     expect(r.projects.find((p) => p.project === kit)!.threads[0]).toMatchObject({ source: "kit", want: 0, booked: 0, short: 0 });
     expect(r.projects.find((p) => p.project === mine)!.threads.map((l) => [l.booked, l.short])).toEqual([[10, 10], [0, 3]]);
-    expect(r.held.get("dmc:310")).toEqual({ have: 10, booked: 10 });
+    expect(r.held.get("dmc:310")).toMatchObject({ have: 10, coming: 0, booked: 10 });
     expect(r.toBuy.threads.map((x) => [x.need.ref, x.metres, x.skeins])).toEqual([["dmc:310", 10, 2], ["dmc:321", 3, 1]]);
   });
 
@@ -67,5 +67,47 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
     const stash = [skeins("dmc:310", 1), skeins("dmc:321", 1)];
     const after = addLeftovers(takeFromStash(r!, stash, look), stash, left);
     expect(after.map((i) => [i.id, (i as { skeins: number }).skeins, (i as { metres: number }).metres])).toEqual([["stash:dmc:321", 0, 5], ["stash:dmc:310", 1, 1.5]]);
+  });
+
+  it("a project one wishes to stitch takes nothing: it says what it would lack of what's left, and isn't bought for", () => {
+    const planned = project({ sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 6)]), 1);
+    const wish = project({ status: "wish", sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 5)]), 0);
+    const r = plan([wish, planned], [skeins("dmc:310", 1)], look);
+    const w = r.projects.find((p) => p.project === wish)!;
+    expect([w.place, w.threads[0]!.booked, w.threads[0]!.short, w.threads[0]!.would]).toEqual([null, 0, 3, true]);
+    expect(r.projects.find((p) => p.project === planned)!.threads[0]!.booked).toBe(6);
+    expect(r.toBuy.threads).toEqual([]);
+  });
+
+  it("the queue: those being stitched first, then the rest as arranged; each project's place", () => {
+    const a = project({ rank: 5, sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 1);
+    const b = project({ rank: 1, sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 2);
+    const c = project({ status: "active", rank: 9, sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 4)]), 3);
+    const r = plan([a, b, c], [skeins("dmc:310", 1, 4)], look);
+    expect(r.projects.map((p) => [p.project, p.place, p.threads[0]!.booked])).toEqual([[c, 1, 4], [b, 2, 8], [a, 3, 0]]);
+    expect(r.held.get("dmc:310")!.by.map((x) => [x.project === c.id ? "c" : x.project === b.id ? "b" : "a", x.amount])).toEqual([["c", 4], ["b", 8]]);
+    expect(rankBetween(1, 5)).toBe(3);
+    expect(rankBetween(undefined, 1)).toBeLessThan(1);
+  });
+
+  it("what's on its way counts as supply — after the stash; finishing takes only what's in the stash", () => {
+    const p = project({ sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 12)]));
+    const coming = addOrdered({ ...skeins("dmc:310", 1) } as ThreadStash, { skeins: 1 });
+    const [r] = plan([p], [coming], look).projects;
+    expect([r!.threads[0]!.fromStash, r!.threads[0]!.coming, r!.threads[0]!.short]).toEqual([8, 4, 0]);
+    expect(takeFromStash(r!, [coming], look)[0]).toMatchObject({ skeins: 0, ordered: { skeins: 1 } });
+    expect(receive(coming)).toEqual({ ...skeins("dmc:310", 2) });
+  });
+
+  it("ordered for a project, it's that project's — even when an earlier one wants it", () => {
+    const first = project({ rank: 1, sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 1);
+    const second = project({ rank: 2, pins: { "dmc:310": 8 }, sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 2);
+    const r = plan([first, second], [addOrdered(emptyThread("dmc:310"), { skeins: 1 })], look);
+    const [a, b] = [r.projects.find((x) => x.project === first)!, r.projects.find((x) => x.project === second)!];
+    expect([a.threads[0]!.short, b.threads[0]!.coming, b.threads[0]!.pinned]).toEqual([8, 8, 8]);
+    expect(r.toBuy.threads.map((x) => [x.skeins, x.projects])).toEqual([[1, [first.id]]]);
+    // a project that got some both pinned and from the queue is one line
+    const both = project({ rank: 3, pins: { "dmc:310": 2 }, sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 6)]), 3);
+    expect(plan([both], [skeins("dmc:310", 1)], look).held.get("dmc:310")!.by).toEqual([{ project: both.id, amount: 6, pinned: true }]);
   });
 });

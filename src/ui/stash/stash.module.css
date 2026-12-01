@@ -48,3 +48,22 @@
   gap: 8px;
   font-size: 14px;
 }
+/* who this colour is for, what's free, what's on its way */
+.whoHas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.whoHas li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.free {
+  color: var(--ink);
+}

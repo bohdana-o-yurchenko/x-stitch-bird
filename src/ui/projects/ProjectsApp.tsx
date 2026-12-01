@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import type { ProjectPlan } from "@/core/projects/plan";
-import { isOpen, STATUSES, type Needs, type Project, type Status } from "@/core/projects/projects";
+import { useTranslations } from "next-intl";
+import { projectOrder, type ProjectPlan } from "@/core/projects/plan";
+import { inQueue, STATUSES, type Needs, type Project, type Status } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import { projectsStore } from "@/editor/projects";
 import type { PatternSummary } from "@/editor/types";
@@ -14,9 +14,10 @@ import home from "../home/home.module.css";
 import { Hero, Tile } from "../home/Tiles";
 import { useChoice } from "../threads/useChoice";
 import { NewProjectDialog } from "./NewProjectDialog";
-import { lacksOf, ProjectMenu, useProjectPicture } from "./parts";
+import { QueueIntro } from "./QueueIntro";
+import { QueueView } from "./QueueView";
+import { ProjectChips, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
 import { useProjectsPage } from "./useProjectsPage";
-import s from "./projects.module.css";
 
 type Filter = "all" | Status;
 
@@ -30,7 +31,7 @@ export default function ProjectsApp() {
   const router = useRouter();
   const { lib, allowed, projects, stash, plan, patterns, canEdit } = useProjectsPage();
   const [filter, setFilter] = useState<Filter>("all");
-  const [view, setView] = useChoice("stitchwork.projectsView", ["gallery", "list"] as const, "gallery");
+  const [view, setView] = useChoice("stitchwork.projectsView", ["queue", "gallery", "list"] as const, "queue");
   const [adding, setAdding] = useState<{ pattern?: PatternSummary } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   // started from a pattern (My patterns, the editor): /projects?new=<pattern id>
@@ -44,13 +45,14 @@ export default function ProjectsApp() {
   }, [patterns]);
 
   if (!allowed) return null;
-  const list = projects.items ? [...projects.items.values()].sort((a, b) => (b.started ?? b.created) - (a.started ?? a.created)) : null;
+  // in the queue's order everywhere: stitching, next as arranged, wished-for, finished
+  const list = projects.items ? [...projects.items.values()].sort(projectOrder) : null;
   const plans = new Map(plan?.projects.map((p) => [p.project.id, p]) ?? []);
   const patternOf = (p: Project) => (p.patternId ? patterns?.find((x) => x.id === p.patternId) : undefined);
   const current = list?.find((p) => p.status === "active");
   const shown = (list ?? []).filter((p) => filter === "all" || p.status === filter);
   const missing = plan ? plan.toBuy.threads.length + plan.toBuy.beads.length + plan.toBuy.fabrics.length : 0;
-  const openCount = (list ?? []).filter((p) => isOpen(p.status)).length;
+  const openCount = (list ?? []).filter((p) => inQueue(p.status)).length;
   const create = async (p: Project, needs: Needs | null) => {
     const made = { ...p, needs: needs ?? (p.patternId ? await lib.needsOf(p.patternId) : null) };
     const at = p.patternId ? patterns?.find((x) => x.id === p.patternId)?.updatedAt : undefined;
@@ -85,6 +87,8 @@ export default function ProjectsApp() {
           </div>
         )}
 
+        <QueueIntro />
+
         {list && !list.length ? (
           <section className={home.empty} data-testid="projects-empty">
             <h1>{t("emptyTitle")}</h1>
@@ -99,20 +103,25 @@ export default function ProjectsApp() {
           <section>
             <div className={home.listHead}>
               <h2>{t("all")}</h2>
-              <div className={ui.seg} role="radiogroup" aria-label={t("status")}>
-                {(["all", ...STATUSES] as Filter[]).map((f) => (
-                  <button key={f} type="button" role="radio" aria-checked={filter === f} className={cx(filter === f && ui.on)} onClick={() => setFilter(f)}>{f === "all" ? t("filterAll") : t(`status_${f}`)}</button>
-                ))}
-              </div>
+              {view !== "queue" && (
+                <div className={ui.seg} role="radiogroup" aria-label={t("status")}>
+                  {(["all", ...STATUSES] as Filter[]).map((f) => (
+                    <button key={f} type="button" role="radio" aria-checked={filter === f} className={cx(filter === f && ui.on)} onClick={() => setFilter(f)}>{f === "all" ? t("filterAll") : t(`status_${f}`)}</button>
+                  ))}
+                </div>
+              )}
               <span className={home.spacer} />
               <div className={cx(ui.seg, home.viewSwitch)} role="group" aria-label={t("view")}>
-                <button type="button" className={cx(view === "gallery" && ui.on)} aria-pressed={view === "gallery"} onClick={() => setView("gallery")}>{t("viewGallery")}</button>
-                <button type="button" className={cx(view === "list" && ui.on)} aria-pressed={view === "list"} onClick={() => setView("list")}>{t("viewList")}</button>
+                {(["queue", "gallery", "list"] as const).map((v) => (
+                  <button key={v} type="button" className={cx(view === v && ui.on)} aria-pressed={view === v} onClick={() => setView(v)} data-testid={`projects-view-${v}`}>{t(`view_${v}`)}</button>
+                ))}
               </div>
               <span data-testid="project-add">{newMenu}</span>
             </div>
             {!list ? (
               <p className={ui.hint}>{projects.failed ? t("unreachable") : t("loading")}</p>
+            ) : view === "queue" ? (
+              <QueueView lib={lib} list={list} plans={plans} patternOf={patternOf} canEdit={canEdit} />
             ) : !shown.length ? (
               <p className={ui.hint}>{t("noneWithStatus")}</p>
             ) : (
@@ -134,20 +143,6 @@ export default function ProjectsApp() {
 }
 
 type ItemProps = { lib: Library; patterns: PatternSummary[] | null; p: Project; pattern: PatternSummary | undefined; plan: ProjectPlan | undefined; stash: Parameters<typeof ProjectMenu>[0]["stash"]; canEdit: boolean; onNotice: (t: string) => void };
-
-export const projectHref = (p: Project) => `/projects/${p.id.slice("project:".length)}`;
-
-/** Its status and what it lacks, as one line of chips. */
-export function ProjectChips({ p, plan }: { p: Project; plan: ProjectPlan | undefined }) {
-  const t = useTranslations("projectsPage");
-  const lacks = lacksOf(plan);
-  return (
-    <>
-      <span className={cx(s.chip, s[`chip_${p.status}`])}>{t(`status_${p.status}`)}</span>
-      {isOpen(p.status) && plan && p.needs && (lacks ? <span className={cx(s.chip, s.chipLacks)}>{t("lacksN", { n: lacks })}</span> : <span className={s.chip}>{t("allThere")}</span>)}
-    </>
-  );
-}
 
 function ProjectCard({ lib, patterns, p, pattern, plan, stash, canEdit, onNotice }: ItemProps) {
   const t = useTranslations("projectsPage");
@@ -181,20 +176,6 @@ function ProjectRow({ lib, patterns, p, pattern, plan, stash, canEdit, onNotice 
       </div>
     </div>
   );
-}
-
-/** What a project is, in one line: its pattern's size, its colours, its kit. */
-export function ProjectFacts({ p, pattern }: { p: Project; pattern: PatternSummary | undefined }) {
-  const t = useTranslations("projectsPage");
-  const th = useTranslations("home");
-  const locale = useLocale();
-  const facts = [
-    pattern ? th("size", { w: pattern.w, h: pattern.h }) : p.patternId ? t("patternGone") : t("noPattern"),
-    p.needs ? t("coloursN", { n: p.needs.threads.length + p.needs.beads.length }) : null,
-    p.kit ? t("kitNamed", { kit: p.kit }) : null,
-    p.started ? t("startedOn", { date: new Date(p.started).toLocaleDateString(locale) }) : null,
-  ].filter(Boolean);
-  return <p className={ui.hint}>{facts.join(" · ")}</p>;
 }
 
 function CurrentProject({ lib, patterns, p, pattern, plan, stash, canEdit, onNotice }: ItemProps) {

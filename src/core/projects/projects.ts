@@ -9,10 +9,13 @@ import type { Pattern } from "../pattern/types";
  * calculator) and kept with the project. Pure: plan.ts books the stash, the editor stores, the page shows.
  */
 
-export const STATUSES = ["planned", "active", "paused", "done"] as const;
+/** In the order a project goes through them; `wish` (Хочу вишити) books nothing and isn't in the queue. */
+export const STATUSES = ["wish", "planned", "active", "paused", "done"] as const;
 export type Status = (typeof STATUSES)[number];
-/** Projects whose stash is booked: not finished. */
+/** Not finished. */
 export const isOpen = (s: Status) => s !== "done";
+/** In the queue: its materials are set aside for it (planned, stitching, paused). */
+export const inQueue = (s: Status) => s === "planned" || s === "active" || s === "paused";
 
 export type Source = "kit" | "stash";
 export const CATEGORIES = ["fabric", "floss", "beads"] as const;
@@ -71,6 +74,10 @@ export interface Project {
   overrides: Record<string, Source>;
   /** On top of a kit's: metres of floss / beads from the stash, by colour. */
   extra: Record<string, number>;
+  /** Its place in the queue (smaller first); absent: when it was made. Those being stitched always come first. */
+  rank?: number;
+  /** Ordered for this project (SPEC §15.73): metres / beads of a colour that nobody earlier in the queue takes. */
+  pins?: Record<string, number>;
   /** The stash's fabric piece it's stitched on (fabric from the stash). */
   piece?: string;
   /** The kit's name or a note. */
@@ -89,7 +96,7 @@ export const newProjectId = () => `${PROJECT_PREFIX}${Math.random().toString(36)
 
 /** A new project: of a pattern in the account, or (no `patternId`) of a kit or chart not in the app. */
 export function newProject(patternId: string | undefined, name: string, now = Date.now()): Project {
-  return { id: newProjectId(), name, ...(patternId ? { patternId } : {}), status: "planned", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: now };
+  return { id: newProjectId(), name, ...(patternId ? { patternId } : {}), status: "wish", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: now };
 }
 
 /** Floss and beads typed in by hand, with nothing worked out from a pattern. */
@@ -150,15 +157,17 @@ export function cleanProject(v: unknown): Project | null {
   const s = p.sources as Record<string, unknown> | null;
   if (!name?.trim() || patternId === null || patternId === "" || image === null || !(STATUSES as readonly unknown[]).includes(p.status) || !s || !CATEGORIES.every((c) => isSource(s[c]))) return null;
   const overrides = record(p.overrides ?? {}, isSource), extra = record(p.extra ?? {}, (x): x is number => pos(x) !== null);
+  const pins = p.pins === undefined ? {} : record(p.pins, (x): x is number => pos(x) !== null);
+  const rank = typeof p.rank === "number" && Number.isFinite(p.rank) ? { rank: p.rank } : {};
   const needs = p.needs === null || p.needs === undefined ? null : cleanNeeds(p.needs);
   const created = ms(p.created);
-  if (!overrides || !extra || (p.needs && !needs) || created === null) return null;
+  if (!overrides || !extra || !pins || (p.needs && !needs) || created === null) return null;
   const opt = (k: "kit" | "note") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: (p[k] as string).trim().slice(0, TEXT) } : {});
   const time = (k: "needsAt" | "started" | "finished") => (ms(p[k]) ? { [k]: p[k] as number } : {});
   return {
     id: p.id, name: name.trim(), ...(patternId ? { patternId } : {}), ...(image ? { image } : {}), status: p.status as Status,
     sources: { fabric: s.fabric as Source, floss: s.floss as Source, beads: s.beads as Source },
-    overrides, extra, ...(typeof p.piece === "string" && REF.test(p.piece.replace(/^stash:/, "")) ? { piece: p.piece } : {}),
+    overrides, extra, ...(Object.keys(pins).length ? { pins } : {}), ...rank, ...(typeof p.piece === "string" && REF.test(p.piece.replace(/^stash:/, "")) ? { piece: p.piece } : {}),
     ...opt("kit"), ...opt("note"), needs, ...time("needsAt"), created, ...time("started"), ...time("finished"),
   };
 }

@@ -59,3 +59,8 @@
   font-size: 11.5px;
   white-space: normal;
 }
+.after td {
+  border-top: 0;
+  padding: 2px 0 10px;
+  text-align: left;
+}
