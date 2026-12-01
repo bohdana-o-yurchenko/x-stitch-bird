@@ -53,13 +53,17 @@ export interface Needs {
   threads: ThreadNeed[];
   beads: BeadNeed[];
   fabric: FabricNeed;
+  /** Entered by hand (a project without a pattern in the app): never worked out again. */
+  manual?: boolean;
 }
 
 export interface Project {
   id: string;
   name: string;
-  /** The pattern in the account. */
-  patternId: string;
+  /** The pattern in the account; none for a kit or a paper chart not in the app (then `image` and hand-entered needs). */
+  patternId?: string;
+  /** Its photo (a picture of the account, `img:…`) — a project without a pattern. */
+  image?: string;
   status: Status;
   /** Where each category comes from by default. */
   sources: Record<Category, Source>;
@@ -83,9 +87,13 @@ export interface Project {
 export const PROJECT_PREFIX = "project:";
 export const newProjectId = () => `${PROJECT_PREFIX}${Math.random().toString(36).slice(2, 10)}`;
 
-export function newProject(patternId: string, name: string, now = Date.now()): Project {
-  return { id: newProjectId(), name, patternId, status: "planned", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: now };
+/** A new project: of a pattern in the account, or (no `patternId`) of a kit or chart not in the app. */
+export function newProject(patternId: string | undefined, name: string, now = Date.now()): Project {
+  return { id: newProjectId(), name, ...(patternId ? { patternId } : {}), status: "planned", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: now };
 }
+
+/** Floss and beads typed in by hand, with nothing worked out from a pattern. */
+export const emptyNeeds = (): Needs => ({ threads: [], beads: [], fabric: { base: "fabric", count: 14, w: 0, h: 0 }, manual: true });
 
 /** Where one colour comes from: its own switch, else its category's. */
 export const sourceOf = (p: Project, category: "floss" | "beads", ref: string): Source => p.overrides[ref] ?? p.sources[category];
@@ -122,6 +130,7 @@ function cleanNeeds(v: unknown): Needs | null {
     threads: threads.map((x) => ({ ref: x.ref, brand: str(x.brand, 60), code: str(x.code, 40), name: str(x.name, 120), hex: x.hex, metres: x.metres }) as ThreadNeed),
     beads: beads.map((x) => ({ ref: x.ref, brand: str(x.brand, 60), code: str(x.code, 40), name: str(x.name, 120), hex: x.hex, beads: x.beads, ...(x.pack ? { pack: x.pack } : {}) }) as BeadNeed),
     fabric: { base: f.base as FabricNeed["base"], count: f.count as number, w: f.w as number, h: f.h as number, ...(typeof f.ref === "string" && f.ref.length <= 120 ? { ref: f.ref } : {}), ...(typeof f.name === "string" ? { name: f.name.slice(0, TEXT) } : {}) },
+    ...(n.manual === true ? { manual: true } : {}),
   };
 }
 
@@ -136,9 +145,10 @@ const record = <T>(v: unknown, ok: (x: unknown) => x is T, max = 2000): Record<s
 export function cleanProject(v: unknown): Project | null {
   const p = v as Record<string, unknown> | null;
   if (!p || typeof p !== "object" || typeof p.id !== "string" || !/^project:[a-z0-9]{4,24}$/.test(p.id)) return null;
-  const name = str(p.name), patternId = str(p.patternId, 80);
+  const name = str(p.name), patternId = p.patternId === undefined ? undefined : str(p.patternId, 80);
+  const image = p.image === undefined ? undefined : typeof p.image === "string" && /^img:[a-z0-9]{8,64}$/.test(p.image) ? p.image : null;
   const s = p.sources as Record<string, unknown> | null;
-  if (!name?.trim() || !patternId || !(STATUSES as readonly unknown[]).includes(p.status) || !s || !CATEGORIES.every((c) => isSource(s[c]))) return null;
+  if (!name?.trim() || patternId === null || patternId === "" || image === null || !(STATUSES as readonly unknown[]).includes(p.status) || !s || !CATEGORIES.every((c) => isSource(s[c]))) return null;
   const overrides = record(p.overrides ?? {}, isSource), extra = record(p.extra ?? {}, (x): x is number => pos(x) !== null);
   const needs = p.needs === null || p.needs === undefined ? null : cleanNeeds(p.needs);
   const created = ms(p.created);
@@ -146,7 +156,7 @@ export function cleanProject(v: unknown): Project | null {
   const opt = (k: "kit" | "note") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: (p[k] as string).trim().slice(0, TEXT) } : {});
   const time = (k: "needsAt" | "started" | "finished") => (ms(p[k]) ? { [k]: p[k] as number } : {});
   return {
-    id: p.id, name: name.trim(), patternId, status: p.status as Status,
+    id: p.id, name: name.trim(), ...(patternId ? { patternId } : {}), ...(image ? { image } : {}), status: p.status as Status,
     sources: { fabric: s.fabric as Source, floss: s.floss as Source, beads: s.beads as Source },
     overrides, extra, ...(typeof p.piece === "string" && REF.test(p.piece.replace(/^stash:/, "")) ? { piece: p.piece } : {}),
     ...opt("kit"), ...opt("note"), needs, ...time("needsAt"), created, ...time("started"), ...time("finished"),

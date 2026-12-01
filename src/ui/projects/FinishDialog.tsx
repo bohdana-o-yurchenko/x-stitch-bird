@@ -34,7 +34,7 @@ export function FinishDialog({ plan, stash, onClose }: { plan: ProjectPlan; stas
       setFailed(true);
       return false;
     }
-    if (!(await projectsStore.put(withStatus(p, "done")))) {
+    if (!(await projectsStore.update(p.id, (q) => withStatus(q, "done")))) {
       setFailed(true);
       return false;
     }

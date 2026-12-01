@@ -13,11 +13,13 @@ import type { PatternSummary } from "@/editor/types";
 import { EDITOR, Link, useRouter } from "@/i18n/navigation";
 import { pickFile } from "@/platform/files";
 import { useSignedInOnly } from "../account/useSignedInOnly";
+import { useFeature } from "../account/useFeature";
 import { Dropdown, Modal, cx, ui, type MenuItem } from "../common/widgets";
 import { NewPatternForm } from "../dialogs/NewPatternDialog";
 import { PdfPatternIntro } from "../dialogs/simpleDialogs";
 import { HomeFooter } from "./HomeHeader";
 import { Hero, Tile, usePreview } from "./Tiles";
+import { useChoice } from "../threads/useChoice";
 import s from "./home.module.css";
 
 type Current = NonNullable<Awaited<ReturnType<Library["current"]>>>;
@@ -52,7 +54,7 @@ export default function HomeApp() {
     if (back) setNotice(tAll(back.key, back.values));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [view, setView] = useView();
+  const [view, setView] = useChoice("stitchwork.patternsView", VIEWS, "gallery");
   const [usage, setUsage] = useState<AccountUsage | null>(null);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<"recent" | "name">("recent");
@@ -173,28 +175,7 @@ export default function HomeApp() {
   );
 }
 
-const VIEW_KEY = "stitchwork.patternsView";
-
-/** Gallery or list, remembered in this browser (SPEC §15.36). */
-function useView(): ["gallery" | "list", (v: "gallery" | "list") => void] {
-  const [view, set] = useState<"gallery" | "list">("gallery");
-  useEffect(() => {
-    try {
-      // read once after the first render (the server has no localStorage)
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (localStorage.getItem(VIEW_KEY) === "list") set("list");
-    } catch {}
-  }, []);
-  return [
-    view,
-    (v) => {
-      set(v);
-      try {
-        localStorage.setItem(VIEW_KEY, v);
-      } catch {}
-    },
-  ];
-}
+const VIEWS = ["gallery", "list"] as const;
 
 const mb = (bytes: number) => (bytes ? Math.max(0.1, Math.round(bytes / 104857.6) / 10) : 0);
 const kb = (bytes: number) => Math.max(1, Math.round(bytes / 1024));
@@ -362,6 +343,7 @@ function PatternFacts({ p, lib }: { p: PatternSummary; lib: Library }) {
  * open, download its .xbird, rename, duplicate, its photos, keep it in the account, delete.
  */
 function PatternMenu({ p, lib, signedIn, onlyHere, isCurrent = false, onChanged, onNotice }: ItemProps & { isCurrent?: boolean }) {
+  const projects = useFeature("projects");
   const t = useTranslations("home");
   const router = useRouter();
   const [dialog, setDialog] = useState<null | "rename" | "photos" | "delete">(null);
@@ -382,6 +364,7 @@ function PatternMenu({ p, lib, signedIn, onlyHere, isCurrent = false, onChanged,
   };
   const items: MenuItem[] = [
     ...(isCurrent ? [] : [{ label: t("openIt"), onClick: () => router.push(openHref(p)) }, "-" as const]),
+    ...(projects === "use" ? [{ label: t("startProject"), onClick: () => router.push(`/projects?new=${encodeURIComponent(p.id)}`) }, "-" as const] : []),
     { label: t("download"), onClick: () => void download() },
     { label: t("rename"), onClick: () => setDialog("rename") },
     ...(signedIn ? [{ label: t("duplicate"), onClick: () => void duplicate() }] : []),

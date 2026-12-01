@@ -1,104 +1,53 @@
-/* projects (SPEC §15.71): the list on the left, the picked project on the right — airy blocks, one table each */
-.page {
-  min-height: 100%;
-}
-.main {
-  flex: 1 0 auto;
-  display: flex;
-  gap: 28px;
-  width: 100%;
-  box-sizing: border-box;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 28px 20px 72px;
-}
-.side {
-  flex: none;
-  width: 230px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.add {
-  margin-bottom: 10px;
-}
-.group h3 {
-  margin: 16px 0 4px;
-  padding: 0 10px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+/* projects (SPEC §15.71–15.72): the page frame and cards are My patterns' (home.module.css); here what's their own */
+
+.back {
+  align-self: flex-start;
   color: var(--muted);
-}
-.item {
-  all: unset;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: 10px;
   font-size: 14px;
-  cursor: pointer;
+  text-decoration: none;
 }
-.item:hover {
-  background: var(--surface);
+.back:hover {
+  color: var(--ink);
 }
-.item.on {
-  background: var(--panel);
-  box-shadow: 0 0 0 1px var(--line2);
-  font-weight: 600;
-}
-.item small {
-  color: var(--muted);
-}
-.item:focus-visible {
-  outline: 2px solid var(--accent);
-}
-.lacks {
-  color: var(--accent) !important;
-}
-.view {
-  flex: 1;
-  min-width: 0;
-}
-.project {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-.head h1 {
-  margin: 0 0 4px;
+.pageTitle {
   font-family: var(--font-serif), serif;
   font-size: 28px;
 }
-.head p {
-  margin: 0;
-}
-.sources {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 28px;
-}
-.sourceRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-}
-.sourceRow > span {
-  min-width: 60px;
+
+/* status and what's missing, as small chips under a card's name */
+.chip {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
   color: var(--muted);
+  font-size: 12px;
+  line-height: 19px;
+  white-space: nowrap;
+}
+.chip_active {
+  background: var(--sel);
+  border-color: transparent;
+  color: var(--ink);
+}
+.chip_done {
+  opacity: 0.75;
+}
+.chipLacks {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.tabs {
+  align-self: flex-start;
+}
+
+/* materials: one block per category — its name, source switch and summary in one row, then its table */
+.materials {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
 }
 .block {
   display: flex;
@@ -113,14 +62,23 @@
   letter-spacing: 0.04em;
   color: var(--muted);
 }
-.block p {
-  margin: 0;
+.blockHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
 }
 .row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 12px;
+  font-size: 14px;
+}
+.label {
+  min-width: 70px;
+  color: var(--muted);
+  font-size: 13px;
 }
 .table {
   width: 100%;
@@ -129,14 +87,14 @@
 }
 .table th {
   text-align: left;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--muted);
-  padding: 4px 10px 8px 0;
+  padding: 0 10px 6px 0;
   border-bottom: 1px solid var(--line2);
 }
 .table td {
-  padding: 7px 10px 7px 0;
+  padding: 6px 10px 6px 0;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
@@ -151,18 +109,27 @@
   gap: 8px;
   white-space: nowrap;
 }
+.colour small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
 .dot {
+  flex: none;
   width: 18px;
   height: 18px;
   border-radius: 5px;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
 }
+.dot.round {
+  border-radius: 50%;
+}
 .from {
-  all: unset;
-  box-sizing: border-box;
   padding: 2px 10px;
   border-radius: 10px;
   border: 1px solid var(--line2);
+  background: none;
+  color: var(--ink);
+  font: inherit;
   font-size: 12.5px;
   cursor: pointer;
   white-space: nowrap;
@@ -174,10 +141,6 @@
   background: var(--sel);
   border-color: transparent;
 }
-.extra {
-  width: 76px;
-  margin-left: 6px;
-}
 .held {
   font-size: 13px;
   color: var(--muted);
@@ -186,6 +149,193 @@
   color: var(--accent);
   font-weight: 600;
 }
+.rowMenu {
+  width: 32px;
+  text-align: right;
+}
+.extra {
+  width: 84px;
+}
+
+/* what to buy: the shared tables, then fabric, then Copy / CSV */
+.buyLists {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 640px;
+}
+.buyFabrics h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.buyFabrics ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+}
+.buyFabrics small {
+  color: var(--muted);
+}
+.buyActions {
+  display: flex;
+  gap: 8px;
+}
+
+/* the New project dialog */
+.wizard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 240px;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 18px;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.choice:hover:not(:disabled) {
+  border-color: var(--ink);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+.choice:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.choice b {
+  font-size: 16px;
+}
+.choice span {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.pickSearch {
+  max-width: 320px;
+}
+.pickGrid {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  max-height: 52vh;
+  overflow-y: auto;
+  padding: 4px;
+}
+.pickedLine {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+.pickedLine label {
+  flex: 1;
+}
+.thumb {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  overflow: hidden;
+}
+.thumb img {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.manualHead {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.manualHead > .form {
+  flex: 1;
+}
+.photoPick {
+  position: relative;
+  flex: none;
+  width: 132px;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border: 1px dashed var(--line2);
+  background: var(--panel);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.photoPick img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fabricName {
+  font-size: 13.5px;
+}
+
+/* colours entered by hand */
+.manual {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.manualAdd {
+  display: flex;
+  gap: 8px;
+}
+.manualAdd input {
+  flex: 1;
+  min-width: 0;
+}
+.manualList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.manualList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 5px 0;
+  border-top: 1px dashed var(--line);
+  font-size: 14px;
+}
+.manualAmount {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* finishing: the kit's leftovers, one row per colour with − amount + */
 .buy {
   margin: 0;
   padding-left: 18px;
@@ -194,40 +344,6 @@
   gap: 4px;
   font-size: 14px;
 }
-.foot {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
-.spacer {
-  flex: 1;
-}
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-@media (max-width: 760px) {
-  .main {
-    flex-direction: column;
-  }
-  .side {
-    width: 100%;
-  }
-  .table th:nth-child(4),
-  .table td:nth-child(4) {
-    display: none;
-  }
-}
-.copy {
-  align-self: flex-start;
-}
-.link {
-  color: var(--accent);
-}
-/* finishing: the kit's leftovers, one row per colour with − amount + */
 .leftovers {
   list-style: none;
   margin: 0;
@@ -254,4 +370,17 @@
   min-width: 52px;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  .choices {
+    grid-template-columns: 1fr;
+  }
+  .manualHead {
+    flex-direction: column;
+  }
+  .table th:nth-child(4),
+  .table td:nth-child(4) {
+    display: none;
+  }
 }

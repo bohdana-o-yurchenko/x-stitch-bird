@@ -173,6 +173,14 @@ describe("removing pictures nothing uses (a day's grace)", () => {
     expect([...bucket.files.keys()].sort()).toEqual([key(u1, A), key(u1, C), key(u2, A)].sort());
   });
 
+  it("a project's photo (SPEC §15.71) is used: counted, and kept", async () => {
+    await have(u1, A, 100, { ageHours: 48 });
+    await db.sql`insert into user_items (user_id, kind, id, data) values (${u1}, 'project', 'project:abcd', ${JSON.stringify({ id: "project:abcd", image: A })}::jsonb)`;
+    expect(await pics.photoUsage(u1)).toBe(100);
+    await pics.collectPictures(u1);
+    expect(await db.sql`select 1 from pictures`).toHaveLength(1);
+  });
+
   it("a picture used only as a straighten source, or only in the image behind the chart, is used", async () => {
     await have(u1, A, 10, { ageHours: 48 });
     await have(u1, B, 10, { ageHours: 48 });

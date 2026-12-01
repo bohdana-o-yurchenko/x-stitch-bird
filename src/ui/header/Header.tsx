@@ -1,5 +1,6 @@
 "use client";
 
+import { useFeature } from "../account/useFeature";
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -69,6 +70,12 @@ function PatternMenu() {
   const ed = useEditor();
   const router = useRouter();
   const signedIn = useEditorState((st) => !!st.account);
+  const projects = useFeature("projects");
+  // Start a project from this pattern (SPEC §15.71): the Projects page, its New project dialog on this pattern
+  const startProject = () => {
+    ed.flush();
+    router.push(`/projects?new=${encodeURIComponent(ed.doc.id)}`);
+  };
   // Open: the patterns page (SPEC §15.36) — changes so far go to the library first
   const openPatterns = () => {
     ed.flush();
@@ -84,6 +91,7 @@ function PatternMenu() {
       { id: "newFromPdf", label: t("newFromPdf"), hint: t("newFromPdfHint"), onClick: go("file.newFromPdf") },
     ] },
     ...(canOpen ? [{ id: "open", label: t("open"), hint: t(signedIn ? "openHintAccount" : "openHint"), onClick: openPatterns }] : []),
+    ...(signedIn && projects === "use" ? [{ id: "startProject", label: t("startProject"), hint: t("startProjectHint"), onClick: startProject }] : []),
     "-",
     // the work file and the .oxs are easy to mix up: either asks first, saying which is which (SPEC §15.45)
     { id: "download", label: t("download"), hint: t("downloadHint"), onClick: go("file.chooseFile") },

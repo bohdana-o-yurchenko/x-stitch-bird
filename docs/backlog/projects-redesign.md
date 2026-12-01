@@ -1,7 +1,7 @@
 # Projects — redesign (plan)
 
-> 2026-12-01, after the first look at Projects (SPEC §15.71–15.72). Nothing built yet. Questions answered the same
-> day (see the end).
+> 2026-12-01, after the first look at Projects. **Built the same day** — SPEC §15.71–15.72 describe it. Not yet: a
+> PDF of the shopping list (Copy and CSV are there).
 > Rule for every choice below: **look and work like the pages that already exist** — My patterns for the list and
 > its cards, Floss / Beads for colours and the right-hand panel, the Totals section for what to buy.
 

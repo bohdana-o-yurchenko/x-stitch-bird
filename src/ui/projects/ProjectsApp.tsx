@@ -1,389 +1,213 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
-import { skeinMetres } from "@/core/calculator/skeins";
-import { catalogueFabric } from "@/core/fabrics/fabrics";
-import { piecesFor, toBuyFor, type Line, type Plan, type ProjectPlan, type ToBuy } from "@/core/projects/plan";
-import { CATEGORIES, isOpen, newProject, STATUSES, type BeadNeed, type Category, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
-import type { StashItem } from "@/core/stash/stash";
-import { createLibrary } from "@/editor/library";
-import { needsStale, projectsStore, withStatus } from "@/editor/projects";
-import { EDITOR, Link, useRouter } from "@/i18n/navigation";
+import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import type { ProjectPlan } from "@/core/projects/plan";
+import { isOpen, STATUSES, type Needs, type Project, type Status } from "@/core/projects/projects";
+import type { Library } from "@/editor/library";
+import { projectsStore } from "@/editor/projects";
 import type { PatternSummary } from "@/editor/types";
-import { copyText } from "@/platform/files";
-import { useSignedInOnly } from "../account/useSignedInOnly";
-import { Modal, cx, ui } from "../common/widgets";
+import { Link, useRouter } from "@/i18n/navigation";
+import { Dropdown, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
-import { useStash } from "../stash/useStash";
-import { FinishDialog } from "./FinishDialog";
-import { usePlan, useProjects } from "./useProjects";
+import { Hero, Tile } from "../home/Tiles";
+import { useChoice } from "../threads/useChoice";
+import { NewProjectDialog } from "./NewProjectDialog";
+import { lacksOf, ProjectMenu, useProjectPicture } from "./parts";
+import { useProjectsPage } from "./useProjectsPage";
 import s from "./projects.module.css";
 
-const skeinsOf = (metres: number, brand: string) => (metres > 0 ? Math.ceil(metres / skeinMetres({ brand }) - 1e-9) : 0);
-const one = (n: number) => Math.round(n * 10) / 10;
+type Filter = "all" | Status;
 
 /**
- * Projects (SPEC §15.71–15.72): the patterns being stitched, by status, on the left — and What to buy for all of them;
- * the picked one on the right: its status, where fabric, floss and beads come from (kit or stash, each colour
- * switchable, a kit's extra from the stash), what the stash has booked for it and what's still to buy; Finish takes
- * its share out of the stash.
+ * Projects (SPEC §15.71), like My patterns: the project being stitched as the big card; what's missing over all of
+ * them in one line (→ the shopping list); then every project as a card or a row — its picture, status, what it
+ * lacks, its ⋯ — filtered by status; + New project ▾ where My patterns has + New ▾.
  */
 export default function ProjectsApp() {
   const t = useTranslations("projectsPage");
   const router = useRouter();
-  const lib = useMemo(() => createLibrary(), []);
-  const { session, isPending, allowed } = useSignedInOnly();
-  const { items, level, failed } = useProjects();
-  const stash = useStash();
-  const thePlan = usePlan();
-  const [patterns, setPatterns] = useState<PatternSummary[] | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
-  const canEdit = level === "use";
-
+  const { lib, allowed, projects, stash, plan, patterns, canEdit } = useProjectsPage();
+  const [filter, setFilter] = useState<Filter>("all");
+  const [view, setView] = useChoice("stitchwork.projectsView", ["gallery", "list"] as const, "gallery");
+  const [adding, setAdding] = useState<{ pattern?: PatternSummary } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  // started from a pattern (My patterns, the editor): /projects?new=<pattern id>
   useEffect(() => {
-    if (isPending || !session?.user) return;
-    lib.setSignedIn(true);
-    void lib.list().then(setPatterns, () => setPatterns([]));
-  }, [lib, isPending, session?.user]);
-  // no projects for this account (signed in, without the feature): back to the patterns
-  useEffect(() => {
-    if (allowed && level === "none" && !isPending) {
-      const timer = setTimeout(() => router.replace("/patterns"), 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [allowed, level, isPending, router]);
-  // a pattern changed since its project last read it: read it again (open projects only)
-  useEffect(() => {
-    if (!items || !patterns || !canEdit) return;
-    for (const p of items.values()) {
-      const pattern = patterns.find((x) => x.id === p.patternId);
-      if (!isOpen(p.status) || !pattern || !needsStale(p, pattern)) continue;
-      void lib.needsOf(p.patternId).then((needs) => needs && projectsStore.put({ ...p, needs, needsAt: pattern.updatedAt }));
-    }
-  }, [items, patterns, canEdit, lib]);
+    if (!patterns) return;
+    const id = new URLSearchParams(window.location.search).get("new");
+    if (!id) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAdding({ pattern: patterns.find((p) => p.id === id) });
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [patterns]);
 
-  if (!allowed || level === "none") return null;
-  const list = items ? [...items.values()] : [];
-  const current = (picked && items?.get(picked)) || null;
-  const plans = new Map(thePlan?.projects.map((p) => [p.project.id, p]) ?? []);
-  const buying = picked === "buy" || (!current && !!thePlan);
-  const buyCount = thePlan ? thePlan.toBuy.threads.length + thePlan.toBuy.beads.length + thePlan.toBuy.fabrics.length : 0;
-
-  return (
-    <div className={cx(home.page, s.page)}>
-      <main className={s.main} data-testid="projects-page">
-        <nav className={s.side} aria-label={t("title")}>
-          {canEdit && <button type="button" className={cx(ui.btn, ui.primary, s.add)} onClick={() => setAdding(true)} disabled={!patterns} data-testid="project-add">{t("add")}</button>}
-          <button type="button" className={cx(s.item, buying && s.on)} onClick={() => setPicked("buy")} data-testid="projects-to-buy">
-            <span>{t("toBuyAll")}</span>
-            <small>{thePlan ? buyCount : "…"}</small>
-          </button>
-          {STATUSES.map((st) => {
-            const of = list.filter((p) => p.status === st);
-            if (!of.length) return null;
-            return (
-              <div key={st} className={s.group}>
-                <h3>{t(`status_${st}`)}</h3>
-                {of.map((p) => {
-                  const short = plans.get(p.id), lacks = short ? short.threads.some((l) => l.short) || short.beads.some((l) => l.short) || !!short.fabric?.short : false;
-                  return (
-                    <button key={p.id} type="button" className={cx(s.item, picked === p.id && s.on)} onClick={() => setPicked(p.id)} data-testid="project-item">
-                      <span>{p.name}</span>
-                      {lacks && <small className={s.lacks} title={t("lacks")}>●</small>}
-                    </button>
-                  );
-                })}
-              </div>
-            );
-          })}
-          {items && !list.length && <p className={ui.hint}>{t("empty")}</p>}
-          {!items && <p className={ui.hint}>{failed ? t("unreachable") : t("loading")}</p>}
-          {items && failed && <p className={ui.warn} role="alert">{t("notSaved")}</p>}
-        </nav>
-        <section className={s.view}>
-          {current && thePlan && plans.get(current.id) ? (
-            <ProjectView key={current.id} plan={plans.get(current.id)!} all={thePlan} stash={[...(stash.items?.values() ?? [])]} pattern={patterns?.find((x) => x.id === current.patternId)} canEdit={canEdit} onDeleted={() => setPicked(null)} />
-          ) : buying ? (
-            <ToBuyView toBuy={thePlan!.toBuy} projects={items!} />
-          ) : (
-            <p className={ui.hint}>{t("loading")}</p>
-          )}
-        </section>
-      </main>
-      <HomeFooter />
-      {adding && patterns && (
-        <NewProjectDialog patterns={patterns} onClose={() => setAdding(false)} onCreate={async (p) => {
-          const needs = await lib.needsOf(p.patternId);
-          const at = patterns.find((x) => x.id === p.patternId)?.updatedAt;
-          const made = { ...p, needs, ...(needs && at ? { needsAt: at } : {}) };
-          if (await projectsStore.put(made)) setPicked(made.id);
-        }} />
-      )}
-    </div>
+  if (!allowed) return null;
+  const list = projects.items ? [...projects.items.values()].sort((a, b) => (b.started ?? b.created) - (a.started ?? a.created)) : null;
+  const plans = new Map(plan?.projects.map((p) => [p.project.id, p]) ?? []);
+  const patternOf = (p: Project) => (p.patternId ? patterns?.find((x) => x.id === p.patternId) : undefined);
+  const current = list?.find((p) => p.status === "active");
+  const shown = (list ?? []).filter((p) => filter === "all" || p.status === filter);
+  const missing = plan ? plan.toBuy.threads.length + plan.toBuy.beads.length + plan.toBuy.fabrics.length : 0;
+  const openCount = (list ?? []).filter((p) => isOpen(p.status)).length;
+  const create = async (p: Project, needs: Needs | null) => {
+    const made = { ...p, needs: needs ?? (p.patternId ? await lib.needsOf(p.patternId) : null) };
+    const at = p.patternId ? patterns?.find((x) => x.id === p.patternId)?.updatedAt : undefined;
+    if (!(await projectsStore.put({ ...made, ...(at && made.needs ? { needsAt: at } : {}) }))) return false;
+    router.push(`/projects/${made.id.slice("project:".length)}`);
+    return true;
+  };
+  const newMenu = canEdit && (
+    <Dropdown className={cx(ui.btn, ui.primary)} label={t("add")} items={[
+      { label: t("fromPatternMenu"), onClick: () => setAdding({}) },
+      { label: t("withoutPatternMenu"), onClick: () => setAdding({}) },
+    ]} />
   );
-}
-
-function ProjectView({ plan, all, stash, pattern, canEdit, onDeleted }: { plan: ProjectPlan; all: Plan; stash: StashItem[]; pattern?: PatternSummary; canEdit: boolean; onDeleted: () => void }) {
-  const t = useTranslations("projectsPage");
-  const p = plan.project;
-  const [finishing, setFinishing] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const save = (next: Partial<Project>) => void projectsStore.put({ ...p, ...next });
-  const setStatus = (status: Status) => {
-    if (status === "done") return setFinishing(true);
-    void projectsStore.put(withStatus(p, status));
-  };
-  const setSource = (c: Category, v: Source) => {
-    // a category's switch sets every colour of it: the colours' own switches go
-    const refs = c === "floss" ? plan.threads.map((l) => l.need.ref) : c === "beads" ? plan.beads.map((l) => l.need.ref) : [];
-    const overrides = Object.fromEntries(Object.entries(p.overrides).filter(([k]) => !refs.includes(k)));
-    save({ sources: { ...p.sources, [c]: v }, overrides });
-  };
-  const flip = (c: "floss" | "beads", ref: string, now: Source) => {
-    const next: Source = now === "kit" ? "stash" : "kit", overrides = { ...p.overrides };
-    if (next === p.sources[c]) delete overrides[ref];
-    else overrides[ref] = next;
-    save({ overrides });
-  };
-  const setExtra = (ref: string, n: number) => {
-    const extra = { ...p.extra };
-    if (n > 0) extra[ref] = n;
-    else delete extra[ref];
-    save({ extra });
-  };
-  const mine = toBuyFor(plan);
-  const open = isOpen(p.status);
 
   return (
-    <div className={s.project} data-testid="project-view">
-      <header className={s.head}>
-        <div>
-          <h1>{p.name}</h1>
-          <p className={ui.hint}>
-            {pattern ? <Link className={s.link} href={{ pathname: EDITOR, query: { open: p.patternId } }}>{t("openPattern", { name: pattern.name })}</Link> : t("patternGone")}
-            {p.kit ? ` · ${t("kitNamed", { kit: p.kit })}` : ""}
-          </p>
-        </div>
-        <div className={ui.seg} role="radiogroup" aria-label={t("status")}>
-          {STATUSES.map((st) => (
-            <button key={st} type="button" role="radio" aria-checked={p.status === st} className={cx(p.status === st && ui.on)} disabled={!canEdit} onClick={() => setStatus(st)} data-testid={`status-${st}`}>{t(`status_${st}`)}</button>
-          ))}
-        </div>
-      </header>
+    <div className={home.page}>
+      <main className={home.main} data-testid="projects-page">
+        {current && (
+          <CurrentProject lib={lib} patterns={patterns} p={current} pattern={patternOf(current)} plan={plans.get(current.id)} stash={[...(stash.items?.values() ?? [])]} canEdit={canEdit} onNotice={setNotice} />
+        )}
 
-      {!p.needs ? <p className={ui.hint}>{t("readingPattern")}</p> : (
-        <>
-          <section className={s.sources} aria-label={t("sources")}>
-            {CATEGORIES.map((c) => (
-              <div key={c} className={s.sourceRow}>
-                <span>{t(`cat_${c}`)}</span>
-                <div className={ui.seg} role="radiogroup" aria-label={t(`cat_${c}`)}>
-                  {(["kit", "stash"] as const).map((v) => (
-                    <button key={v} type="button" role="radio" aria-checked={p.sources[c] === v} className={cx(p.sources[c] === v && ui.on)} disabled={!canEdit || !open} onClick={() => setSource(c, v)} data-testid={`source-${c}-${v}`}>{t(`from_${v}`)}</button>
-                  ))}
-                </div>
+        {notice && (
+          <div className={home.banner} role="status">
+            <p>{notice}</p>
+            <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setNotice(null)}>{t("ok")}</button>
+          </div>
+        )}
+        {missing > 0 && (
+          <div className={home.banner} data-testid="projects-missing">
+            <p>{t("missingSummary", { colours: plan!.toBuy.threads.length + plan!.toBuy.beads.length, fabrics: plan!.toBuy.fabrics.length, projects: openCount })}</p>
+            <Link href="/projects/buy" className={cx(ui.btn, ui.primary, ui.sm)} data-testid="projects-to-buy">{t("shoppingList")}</Link>
+          </div>
+        )}
+
+        {list && !list.length ? (
+          <section className={home.empty} data-testid="projects-empty">
+            <h1>{t("emptyTitle")}</h1>
+            <p className={ui.hint}>{t("emptyHint")}</p>
+            {canEdit && (
+              <div className={home.emptyButtons}>
+                <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => setAdding({})} data-testid="project-add">{t("add")}</button>
               </div>
-            ))}
+            )}
           </section>
-
-          <FabricBlock plan={plan} all={all} stash={stash} canEdit={canEdit && open} onPiece={(piece) => save(piece ? { piece } : { piece: undefined })} />
-          {plan.threads.length > 0 && <Lines title={t("floss")} lines={plan.threads} held={all.held} kind="floss" canEdit={canEdit && open} onFlip={(ref, now) => flip("floss", ref, now)} onExtra={setExtra} />}
-          {plan.beads.length > 0 && <Lines title={t("beads")} lines={plan.beads} held={all.held} kind="beads" canEdit={canEdit && open} onFlip={(ref, now) => flip("beads", ref, now)} onExtra={setExtra} />}
-
-          {open && <BuyList title={t("toBuyThis")} toBuy={mine} />}
-        </>
-      )}
-
-      {canEdit && (
-        <footer className={s.foot}>
-          <button type="button" className={cx(ui.btn, ui.deleteText)} onClick={() => setDeleting(true)}>{t("delete")}</button>
-          <span className={s.spacer} />
-          {open && p.needs && <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => setFinishing(true)} data-testid="project-finish">{t("finish")}</button>}
-        </footer>
-      )}
-      {finishing && <FinishDialog plan={plan} stash={stash} onClose={() => setFinishing(false)} />}
-      {deleting && (
-        <Modal title={t("deleteTitle", { name: p.name })} onClose={() => setDeleting(false)} buttons={[{ label: t("cancel") }, { label: t("delete"), danger: true, onClick: async () => {
-          if (await projectsStore.remove(p.id)) onDeleted();
-        } }]}>
-          <p>{t("deleteBody")}</p>
-        </Modal>
-      )}
-    </div>
-  );
-}
-
-function FabricBlock({ plan, all, stash, canEdit, onPiece }: { plan: ProjectPlan; all: Plan; stash: StashItem[]; canEdit: boolean; onPiece: (id: string | null) => void }) {
-  const t = useTranslations("projectsPage");
-  const f = plan.fabric;
-  if (!f) return null;
-  const n = f.need;
-  // pieces of a fabric of the pattern's count (or the very fabric it names), big enough, not booked by another project
-  const fits = (ref: string) => ref === n.ref || [catalogueFabric(ref)?.count].some((c) => !!c && (c === n.count || c === n.count * 2));
-  const free = piecesFor(n, stash, fits).filter((x) => !all.pieces.has(x.id) || all.pieces.get(x.id) === plan.project.id);
-  const what = n.base === "fabric" ? t("fabricCut", { w: Math.ceil(n.w), h: Math.ceil(n.h), count: n.count }) : t("blank", { w: n.w, h: n.h });
-  return (
-    <section className={s.block} data-testid="project-fabric">
-      <h2>{t("fabric")}</h2>
-      <p>{n.name ? <b>{n.name}</b> : null}{n.name ? " · " : ""}{what}</p>
-      {f.source === "stash" && (
-        <div className={s.row}>
-          <select className={ui.input} aria-label={t("piece")} value={f.piece?.id ?? plan.project.piece ?? ""} disabled={!canEdit} onChange={(e) => onPiece(e.target.value || null)} data-testid="project-piece">
-            <option value="">{t("noPiece")}</option>
-            {free.map((x) => <option key={x.id} value={x.id}>{`${catalogueFabric(x.ref)?.line ?? ""} ${x.w} × ${x.h} ${t("cm")}`.trim()}</option>)}
-          </select>
-          {f.short && <span className={s.short}>{free.length ? t("pickPiece") : t("noFittingPiece")}</span>}
-        </div>
-      )}
-    </section>
-  );
-}
-
-function Lines<N extends ThreadNeed | BeadNeed>({ title, lines, held, kind, canEdit, onFlip, onExtra }: {
-  title: string;
-  lines: Line<N>[];
-  held: Plan["held"];
-  kind: "floss" | "beads";
-  canEdit: boolean;
-  onFlip: (ref: string, now: Source) => void;
-  onExtra: (ref: string, n: number) => void;
-}) {
-  const t = useTranslations("projectsPage");
-  const [extraFor, setExtraFor] = useState<string | null>(null);
-  const unit = (n: number, need: N) => (kind === "floss" ? t("metres", { n: one(n), skeins: skeinsOf(n, need.brand) }) : t("beadsN", { n: Math.ceil(n) }));
-  return (
-    <section className={s.block}>
-      <h2>{title}</h2>
-      <table className={s.table} data-testid={`project-${kind}`}>
-        <thead>
-          <tr>
-            <th>{t("colour")}</th>
-            <th className={s.num}>{t("needs")}</th>
-            <th>{t("from")}</th>
-            <th>{t("stash")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {lines.map((l) => {
-            const n = l.need, amount = "metres" in n ? n.metres : n.beads, h = held.get(n.ref);
-            return (
-              <tr key={n.ref}>
-                <td>
-                  <span className={s.colour}>
-                    <span className={s.dot} style={{ backgroundColor: n.hex }} />
-                    <b>{n.brand} {n.code}</b>
-                  </span>
-                </td>
-                <td className={s.num}>{unit(amount, n)}</td>
-                <td>
-                  <button type="button" className={cx(s.from, l.source === "stash" && s.fromStash)} disabled={!canEdit} onClick={() => onFlip(n.ref, l.source)} title={t("flip")}>{t(`from_${l.source}`)}</button>
-                  {l.source === "kit" && canEdit && (extraFor === n.ref || l.want > 0 ? (
-                    <input className={cx(ui.input, s.extra)} type="number" min={0} step={kind === "floss" ? 0.5 : 10} aria-label={t("extra")} title={t("extra")} defaultValue={l.want || ""} autoFocus={extraFor === n.ref}
-                      onBlur={(e) => {
-                        onExtra(n.ref, Math.max(0, Number(e.target.value) || 0));
-                        setExtraFor(null);
-                      }} />
-                  ) : <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setExtraFor(n.ref)}>{t("addExtra")}</button>)}
-                </td>
-                <td>
-                  {l.want > 0 || (h && h.have > 0) ? (
-                    <span className={s.held}>
-                      {h?.have ? t("have", { n: kind === "floss" ? one(h.have) : Math.floor(h.have), unit: t(kind === "floss" ? "unitM" : "unitBeads") }) : t("haveNone")}
-                      {l.booked > 0 && <> · {t("booked", { n: kind === "floss" ? one(l.booked) : Math.ceil(l.booked) })}</>}
-                      {l.short > 0 && <> · <b className={s.short}>{t("short", { n: kind === "floss" ? one(l.short) : Math.ceil(l.short) })}</b></>}
-                    </span>
-                  ) : null}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </section>
-  );
-}
-
-/** What to buy, as rows, and as text to copy (for a shop or a note). */
-function BuyList({ title, toBuy }: { title: string; toBuy: ToBuy }) {
-  const t = useTranslations("projectsPage");
-  const [copied, setCopied] = useState(false);
-  const rows = [
-    ...toBuy.threads.map((x) => `${x.need.brand} ${x.need.code} — ${t("skeinsN", { n: x.skeins })} (${t("shortM", { n: x.metres })})`),
-    ...toBuy.beads.map((x) => `${x.need.brand} ${x.need.code} — ${x.packs ? t("packsN", { n: x.packs }) : t("beadsN", { n: x.beads })}`),
-    ...toBuy.fabrics.map((x) => `${x.need.name ?? t("fabric")} — ${t("fabricCut", { w: Math.ceil(x.need.w), h: Math.ceil(x.need.h), count: x.need.count })}`),
-  ];
-  return (
-    <section className={s.block} data-testid="to-buy">
-      <h2>{title}</h2>
-      {!rows.length ? <p className={ui.hint}>{t("nothingToBuy")}</p> : (
-        <>
-          <ul className={s.buy}>{rows.map((r) => <li key={r}>{r}</li>)}</ul>
-          <button type="button" className={cx(ui.btn, ui.sm, s.copy)} onClick={() => void copyText(rows.join("\n")).then(setCopied)}>{copied ? t("copied") : t("copy")}</button>
-        </>
-      )}
-    </section>
-  );
-}
-
-function ToBuyView({ toBuy, projects }: { toBuy: ToBuy; projects: ReadonlyMap<string, Project> }) {
-  const t = useTranslations("projectsPage");
-  const open = [...projects.values()].filter((p) => isOpen(p.status));
-  return (
-    <div className={s.project}>
-      <header className={s.head}>
-        <div>
-          <h1>{t("toBuyAll")}</h1>
-          <p className={ui.hint}>{t("toBuyAllHint", { n: open.length })}</p>
-        </div>
-      </header>
-      <BuyList title={t("toBuyList")} toBuy={toBuy} />
-    </div>
-  );
-}
-
-function NewProjectDialog({ patterns, onCreate, onClose }: { patterns: PatternSummary[]; onCreate: (p: Project) => Promise<void>; onClose: () => void }) {
-  const t = useTranslations("projectsPage");
-  const [patternId, setPatternId] = useState(patterns[0]?.id ?? "");
-  const [name, setName] = useState("");
-  const [kit, setKit] = useState("");
-  const [sources, setSources] = useState<Record<Category, Source>>({ fabric: "kit", floss: "kit", beads: "kit" });
-  const pattern = patterns.find((x) => x.id === patternId);
-  return (
-    <Modal title={t("newTitle")} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("create"), primary: true, disabled: !pattern, onClick: async () => {
-      if (!pattern) return false;
-      await onCreate({ ...newProject(pattern.id, name.trim() || pattern.name), sources, ...(kit.trim() ? { kit: kit.trim() } : {}) });
-    } }]}>
-      {!patterns.length ? <p className={ui.hint}>{t("noPatterns")}</p> : (
-        <div className={s.form} data-testid="new-project">
-          <label className={ui.field}>
-            {t("pattern")}
-            <select className={ui.input} value={patternId} onChange={(e) => setPatternId(e.target.value)} data-testid="new-project-pattern">
-              {patterns.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-            </select>
-          </label>
-          <label className={ui.field}>
-            {t("name")}
-            <input className={ui.input} placeholder={pattern?.name} value={name} onChange={(e) => setName(e.target.value)} />
-          </label>
-          <label className={ui.field}>
-            {t("kit")}
-            <input className={ui.input} placeholder={t("kitExample")} value={kit} onChange={(e) => setKit(e.target.value)} />
-          </label>
-          {CATEGORIES.map((c) => (
-            <div key={c} className={s.sourceRow}>
-              <span>{t(`cat_${c}`)}</span>
-              <div className={ui.seg} role="radiogroup" aria-label={t(`cat_${c}`)}>
-                {(["kit", "stash"] as const).map((v) => (
-                  <button key={v} type="button" role="radio" aria-checked={sources[c] === v} className={cx(sources[c] === v && ui.on)} onClick={() => setSources({ ...sources, [c]: v })}>{t(`from_${v}`)}</button>
+        ) : (
+          <section>
+            <div className={home.listHead}>
+              <h2>{t("all")}</h2>
+              <div className={ui.seg} role="radiogroup" aria-label={t("status")}>
+                {(["all", ...STATUSES] as Filter[]).map((f) => (
+                  <button key={f} type="button" role="radio" aria-checked={filter === f} className={cx(filter === f && ui.on)} onClick={() => setFilter(f)}>{f === "all" ? t("filterAll") : t(`status_${f}`)}</button>
                 ))}
               </div>
+              <span className={home.spacer} />
+              <div className={cx(ui.seg, home.viewSwitch)} role="group" aria-label={t("view")}>
+                <button type="button" className={cx(view === "gallery" && ui.on)} aria-pressed={view === "gallery"} onClick={() => setView("gallery")}>{t("viewGallery")}</button>
+                <button type="button" className={cx(view === "list" && ui.on)} aria-pressed={view === "list"} onClick={() => setView("list")}>{t("viewList")}</button>
+              </div>
+              <span data-testid="project-add">{newMenu}</span>
             </div>
-          ))}
+            {!list ? (
+              <p className={ui.hint}>{projects.failed ? t("unreachable") : t("loading")}</p>
+            ) : !shown.length ? (
+              <p className={ui.hint}>{t("noneWithStatus")}</p>
+            ) : (
+              <div className={view === "list" ? home.rows : home.grid}>
+                {shown.map((p) => {
+                  const Item = view === "list" ? ProjectRow : ProjectCard;
+                  return <Item key={p.id} lib={lib} patterns={patterns} p={p} pattern={patternOf(p)} plan={plans.get(p.id)} stash={[...(stash.items?.values() ?? [])]} canEdit={canEdit} onNotice={setNotice} />;
+                })}
+              </div>
+            )}
+          </section>
+        )}
+        {projects.failed && list && <p className={ui.warn} role="alert">{t("notSaved")}</p>}
+      </main>
+      <HomeFooter />
+      {adding && patterns && <NewProjectDialog lib={lib} patterns={patterns} pattern={adding.pattern} onClose={() => setAdding(null)} onCreate={create} />}
+    </div>
+  );
+}
+
+type ItemProps = { lib: Library; patterns: PatternSummary[] | null; p: Project; pattern: PatternSummary | undefined; plan: ProjectPlan | undefined; stash: Parameters<typeof ProjectMenu>[0]["stash"]; canEdit: boolean; onNotice: (t: string) => void };
+
+export const projectHref = (p: Project) => `/projects/${p.id.slice("project:".length)}`;
+
+/** Its status and what it lacks, as one line of chips. */
+export function ProjectChips({ p, plan }: { p: Project; plan: ProjectPlan | undefined }) {
+  const t = useTranslations("projectsPage");
+  const lacks = lacksOf(plan);
+  return (
+    <>
+      <span className={cx(s.chip, s[`chip_${p.status}`])}>{t(`status_${p.status}`)}</span>
+      {isOpen(p.status) && plan && p.needs && (lacks ? <span className={cx(s.chip, s.chipLacks)}>{t("lacksN", { n: lacks })}</span> : <span className={s.chip}>{t("allThere")}</span>)}
+    </>
+  );
+}
+
+function ProjectCard({ lib, patterns, p, pattern, plan, stash, canEdit, onNotice }: ItemProps) {
+  const t = useTranslations("projectsPage");
+  const pic = useProjectPicture(lib, p, pattern);
+  return (
+    <Tile href={projectHref(p)} src={pic.src} photo={pic.photo} title={p.name} label={t("openProject", { name: p.name })} testId="project-item"
+      sub={<ProjectChips p={p} plan={plan} />}
+      menu={<ProjectMenu project={p} plan={plan} stash={stash} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />} />
+  );
+}
+
+function ProjectRow({ lib, patterns, p, pattern, plan, stash, canEdit, onNotice }: ItemProps) {
+  const t = useTranslations("projectsPage");
+  const pic = useProjectPicture(lib, p, pattern);
+  return (
+    <div className={home.row} data-testid="project-item">
+      <Link href={projectHref(p)} className={home.rowPreview} aria-label={t("openProject", { name: p.name })}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {pic.src ? <img src={pic.src} alt="" className={cx(pic.photo && home.photo)} /> : null}
+      </Link>
+      <div className={home.rowBody}>
+        <div className={home.rowHead}>
+          <div className={home.rowTitle}>
+            <Link href={projectHref(p)} className={home.rowName}>{p.name}</Link>
+            <span className={home.cardSub}><ProjectChips p={p} plan={plan} /></span>
+          </div>
+          <Link href={projectHref(p)} className={cx(ui.btn, ui.sm, home.openBtn)}>{t("openIt")}</Link>
+          <ProjectMenu project={p} plan={plan} stash={stash} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />
         </div>
-      )}
-    </Modal>
+        <ProjectFacts p={p} pattern={pattern} />
+      </div>
+    </div>
+  );
+}
+
+/** What a project is, in one line: its pattern's size, its colours, its kit. */
+export function ProjectFacts({ p, pattern }: { p: Project; pattern: PatternSummary | undefined }) {
+  const t = useTranslations("projectsPage");
+  const th = useTranslations("home");
+  const locale = useLocale();
+  const facts = [
+    pattern ? th("size", { w: pattern.w, h: pattern.h }) : p.patternId ? t("patternGone") : t("noPattern"),
+    p.needs ? t("coloursN", { n: p.needs.threads.length + p.needs.beads.length }) : null,
+    p.kit ? t("kitNamed", { kit: p.kit }) : null,
+    p.started ? t("startedOn", { date: new Date(p.started).toLocaleDateString(locale) }) : null,
+  ].filter(Boolean);
+  return <p className={ui.hint}>{facts.join(" · ")}</p>;
+}
+
+function CurrentProject({ lib, patterns, p, pattern, plan, stash, canEdit, onNotice }: ItemProps) {
+  const t = useTranslations("projectsPage");
+  const pic = useProjectPicture(lib, p, pattern);
+  return (
+    <Hero href={projectHref(p)} src={pic.src} photo={pic.photo} kicker={t("stitchingNow")} title={p.name} label={t("openProject", { name: p.name })} testId="projects-current"
+      actions={<>
+        <Link href={projectHref(p)} className={cx(ui.btn, ui.primary, home.go)}>{t("openProjectButton")}</Link>
+        <ProjectMenu project={p} plan={plan} stash={stash} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />
+      </>}>
+      <ProjectFacts p={p} pattern={pattern} />
+      <p className={home.cardSub}><ProjectChips p={p} plan={plan} /></p>
+    </Hero>
   );
 }

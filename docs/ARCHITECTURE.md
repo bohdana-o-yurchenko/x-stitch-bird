@@ -1177,7 +1177,11 @@ Stash and projects (SPEC §15.70–15.72): `core/stash/stash.ts` (entries per ki
 (`plan` — booking in order, shortfalls, to buy; `takeFromStash` — finishing). `editor/stash.ts` / `editor/projects.ts`
 — module stores read once per account (the stash saves each entry 0.4 s after its last change), `stashLook` (a stash
 colour's pack and brand); `library.needsOf(patternId)`. `ui/stash` (`useStash`, `StashSection`, `StashBadge`),
-`ui/projects` (`useProjects`, `usePlan`, `ProjectsApp`, `FinishDialog`). Shared by the three material pages: `ui/threads/MaterialsNav.tsx` (quick filters, brands, series
+`ui/projects` (`useProjects`, `usePlan`, `useProjectsPage` — what both pages need; `ProjectsApp` — the list,
+`ProjectPage` — `/projects/<id>`, `BuyPage` — `/projects/buy`, `NewProjectDialog`, `ManualColours`, `PatternPick`,
+`BuyLists`, `parts.tsx` — picture, ⋯ menu, fresh needs; `FinishDialog`). `core/projects/typed.ts` reads typed colour
+lists. `projectsStore.update(id, change)` applies a change to the latest copy and saves one at a time per project.
+Shared with My patterns: `ui/home/Tiles.tsx` (`Tile`, `Hero`, `usePreview`); with Totals: `ui/common/BuyTable.tsx`. Shared by the three material pages: `ui/threads/MaterialsNav.tsx` (quick filters, brands, series
 branches), `ThreadList` (generic over the item; `sub`, `swatchClass`, `badge`), `PanelShell` (column / sheet),
 `useChoice`.
 

@@ -1,7 +1,9 @@
 import { libraryColor } from "@/core/catalog/catalog";
 import type { Project, Status } from "@/core/projects/projects";
 import type { PatternSummary } from "@/persistence";
-import { account, accountItems } from "@/persistence";
+import { account, accountItems, accountPictureApi } from "@/persistence";
+import { imageId } from "@/persistence/blobs";
+import { downscaleToBlob, loadImage } from "@/platform/images";
 
 /*
  * Projects in this page (SPEC §15.71): read once per account; a change is saved at once (projects change seldom).
@@ -17,6 +19,20 @@ export interface ProjectsState {
 }
 
 let state: ProjectsState = { items: null, failed: false };
+/** One save at a time per project, each sending the latest: a change while one is on its way follows it. */
+const saving = new Map<string, Promise<boolean>>();
+function save(id: string): Promise<boolean> {
+  const before = saving.get(id) ?? Promise.resolve(true);
+  const done = before.then(async () => {
+    const p = state.items?.get(id);
+    if (!p) return false;
+    const ok = await api.save(p);
+    if (!ok) emit({ failed: true });
+    return ok;
+  });
+  saving.set(id, done);
+  return done;
+}
 let user: string | null = null;
 const listeners = new Set<Listener>();
 const emit = (next: Partial<ProjectsState>) => {
@@ -42,17 +58,22 @@ export const projectsStore = {
       emit(list ? { items: new Map(list.map((p) => [p.id, p])) } : { failed: true });
     });
   },
-  /** Saves a project (new or changed); false when it couldn't be. */
+  /** Saves a new project (or one replaced whole); false when it couldn't be. */
   async put(p: Project): Promise<boolean> {
     if (!state.items) return false;
-    const was = state.items.get(p.id);
     emit({ items: new Map(state.items).set(p.id, p) });
-    if (await api.save(p)) return true;
-    const items = new Map(state.items);
-    if (was) items.set(p.id, was);
-    else items.delete(p.id);
-    emit({ items, failed: true });
-    return false;
+    return save(p.id);
+  },
+  /**
+   * Changes a project: `change` applies to the latest one here (two changes in a row never undo each other), shown at
+   * once, saved in order. Resolves when its save is done: false when it couldn't be.
+   */
+  update(id: string, change: Partial<Project> | ((p: Project) => Project)): Promise<boolean> {
+    const was = state.items?.get(id);
+    if (!was) return Promise.resolve(false);
+    const next = typeof change === "function" ? change(was) : { ...was, ...change };
+    emit({ items: new Map(state.items!).set(id, next) });
+    return save(id);
   },
   async remove(id: string): Promise<boolean> {
     if (!state.items || !(await api.remove(id))) return false;
@@ -80,3 +101,34 @@ export const stashLook = {
   packOf: (ref: string) => libraryColor(ref)?.pack,
   brandOf: (ref: string) => libraryColor(ref)?.brand,
 };
+
+/**
+ * A kit's photo for a project without a pattern (SPEC §15.71): made at most 1200 px on its long side and kept in the
+ * account like a pattern's photos (it counts toward their room). Its id, or why not.
+ */
+export async function uploadProjectPhoto(file: Blob): Promise<{ id: string } | { used: number; max: number } | null> {
+  try {
+    const blob = await downscaleToBlob(await loadImage(file), 1200, 0.85);
+    const id = await imageId(blob);
+    const done = await accountPictureApi.upload(id, blob);
+    if (done === true) {
+      urls.set(id, URL.createObjectURL(blob));
+      return { id };
+    }
+    return done || null;
+  } catch {
+    return null;
+  }
+}
+
+const urls = new Map<string, string>();
+/** A project photo to show: this page's copy, else the account's (a short-lived link, then kept here). */
+export async function projectPhotoUrl(id: string): Promise<string | null> {
+  const had = urls.get(id);
+  if (had) return had;
+  const blob = await accountPictureApi.download(id);
+  if (!blob) return null;
+  const url = URL.createObjectURL(blob);
+  urls.set(id, url);
+  return url;
+}
