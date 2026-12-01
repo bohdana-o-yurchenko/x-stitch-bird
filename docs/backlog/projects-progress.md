@@ -113,8 +113,26 @@ data-visualisation guidance (one colour system, readable in both themes, tooltip
 
 - Progress in crosses first (+ today, or done altogether); % for those who want it.
 - A forecast: pace, finish date with a range, what-if.
+- **Time is optional**: off unless you turn it on (*Записувати час* — in the progress form, remembered per account).
+  On: a *хвилин* field next to the crosses; stats add *хрестиків за годину*. Off: nothing about time anywhere.
+- **Sharing**: yes (below).
 
-## Questions
+## Sharing
 
-- **Q1** Time too — minutes stitched a day — for *stitches an hour*? Or not worth typing?
-- **Q2** Stats: for you only, or something to share (an image of *my year in stitching*)?
+Pictures made by the app, to save or send — no links, nothing published, nothing about the account in them but what
+the picture shows.
+- **My year in stitching** (from My stats): a story-sized (1080 × 1920) and a square (1080 × 1080) picture — the year,
+  projects finished with their pictures, crosses, days stitched, the longest streak, the colours used most as a
+  row of swatches, the pace; the app's name small at the bottom.
+- **A project's progress**: its picture, *12 450 з 410 000 · 3 %*, the progress line, *≈ 14 березня*; and a
+  *Завершено!* version when it's finished (picture, crosses, days from start to finish).
+- Drawn on a canvas in the app's colours (light, for sharing), the same fonts; *Зберегти* (PNG) and, on a phone,
+  *Поділитися* (the system's share sheet).
+- Each picture leaves out what you choose (a toggle per line: crosses, dates, pace).
+
+## Order of work (updated)
+
+| Step | What | Effort |
+|---|---|---|
+| 7 | Sharing: a project's progress / finished picture; *My year in stitching* | M |
+
