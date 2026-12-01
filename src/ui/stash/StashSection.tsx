@@ -56,7 +56,7 @@ export function StashSection({ refId, entry, kind }: { refId: string; entry?: Co
 function Steps({ item, entry, canEdit, amount, label }: { item: ThreadStash | BeadStash; entry?: ColorEntry; canEdit: boolean; amount: (i: StashItem) => string; label?: string }) {
   const t = useTranslations("stash");
   const steps = stepsFor(item, entry);
-  const has = (k: StashStep) => amountParts(item).some(([p]) => p === k || (k === "piece" && p === "bead") || ((k === "grams5" || k === "grams10") && p === "grams"));
+  const has = (k: StashStep) => amountParts(item).some(([p]) => p === k || (k === "half" && p === "metre") || (k === "piece" && p === "bead") || ((k === "grams5" || k === "grams10") && p === "grams"));
   return (
     <div className={s.steps}>
       <p className={s.amount} data-testid="stash-amount">{label && <b>{label} </b>}{amount(item)}</p>

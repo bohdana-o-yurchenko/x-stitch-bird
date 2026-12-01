@@ -3,12 +3,12 @@ import type { ColorEntry } from "../color/colorEntry";
 
 /*
  * My stash (SPEC §15.70): what one has, one entry per floss colour, per bead colour (and Preciosa size), per piece of
- * fabric. Amounts are kept as they were added — skeins, metres, scraps; packs, grams, loose beads, scraps; a piece's
+ * fabric. Amounts are kept as they were added — skeins and metres; packs, grams, loose beads, scraps; a piece's
  * size — and turned into usable metres / beads only for the sums. Pure: the editor stores, the pages show.
  */
 
-/** Floss leftovers shorter than a metre ("залишки"): each counts as half a metre for "is there enough?" (decided 2026-12-01). */
-export const SCRAP_METRES = 0.5;
+/** Floss has no "leftovers": a short length is added as half a metre (decided 2026-12-01); older leftovers read as this. */
+export const HALF_METRE = 0.5;
 /** Seed bead leftovers ("залишки", usually 10–50 beads): counted as this many. */
 export const SCRAP_BEADS = 30;
 /** Beads that come this many or fewer to a pack are big (Treasures, pebbles, bugles): counted by piece. */
@@ -29,10 +29,8 @@ export interface ThreadStash {
   /** The colour's id: `dmc:310`, `anchor:403`, `custom:…`. */
   ref: string;
   skeins: number;
-  /** Loose metres (cut from a skein, "1 м"). */
+  /** Loose metres (cut from a skein, "1 м", "0.5 м"). */
   metres: number;
-  /** Leftovers under a metre. */
-  scraps: number;
   note?: string;
 }
 
@@ -75,8 +73,9 @@ export function cleanStashItem(v: unknown): StashItem | null {
   if (!x || typeof x !== "object" || typeof x.id !== "string" || !ID.test(x.id) || typeof x.ref !== "string" || !REF.test(x.ref)) return null;
   const note = typeof x.note === "string" && x.note.trim() ? { note: x.note.trim().slice(0, 200) } : {};
   if (x.what === "thread") {
-    const skeins = int(x.skeins), metres = num(x.metres), scraps = int(x.scraps);
-    return skeins === null || metres === null || scraps === null ? null : { id: x.id, what: "thread", ref: x.ref, skeins, metres, scraps, ...note };
+    // leftovers saved before floss had only skeins and metres: half a metre each
+    const skeins = int(x.skeins), metres = num(x.metres), scraps = int(x.scraps ?? 0);
+    return skeins === null || metres === null || scraps === null ? null : { id: x.id, what: "thread", ref: x.ref, skeins, metres: metres + scraps * HALF_METRE, ...note };
   }
   if (x.what === "bead") {
     const packs = int(x.packs), loose = int(x.loose ?? 0), scraps = int(x.scraps ?? 0), grams = x.grams === undefined ? undefined : num(x.grams);
@@ -94,7 +93,7 @@ export function cleanStashItem(v: unknown): StashItem | null {
 export const stashId = (ref: string, size?: PreciosaSize) => `stash:${ref}${size ? `@${size}` : ""}`;
 export const newPieceId = (ref: string) => `stash:${ref}~${Math.random().toString(36).slice(2, 8)}`;
 
-export const emptyThread = (ref: string): ThreadStash => ({ id: stashId(ref), what: "thread", ref, skeins: 0, metres: 0, scraps: 0 });
+export const emptyThread = (ref: string): ThreadStash => ({ id: stashId(ref), what: "thread", ref, skeins: 0, metres: 0 });
 export const emptyBead = (ref: string, size?: PreciosaSize): BeadStash => ({ id: stashId(ref, size), what: "bead", ref, packs: 0, loose: 0, scraps: 0, ...(size ? { size, grams: 0 } : {}) });
 
 /** How a bead is counted: by piece (big ones), by weight (Preciosa) or by packs and leftovers (seed beads). */
@@ -104,10 +103,10 @@ export function beadUnit(e: Pick<ColorEntry, "brand" | "pack">): "piece" | "weig
 }
 
 /** The quick steps the stash offers for an item: what "+" adds, what "−" takes. */
-export type StashStep = "skein" | "metre" | "scrap" | "pack" | "piece" | "grams5" | "grams10";
+export type StashStep = "skein" | "metre" | "half" | "scrap" | "pack" | "piece" | "grams5" | "grams10";
 
 export function stepsFor(item: StashItem, e: Pick<ColorEntry, "brand" | "pack"> | undefined): StashStep[] {
-  if (item.what === "thread") return ["skein", "metre", "scrap"];
+  if (item.what === "thread") return ["skein", "metre", "half"];
   if (item.what === "bead") {
     const unit = e ? beadUnit(e) : "pack";
     return unit === "weight" ? ["grams5", "grams10", "scrap"] : unit === "piece" ? ["piece", "pack"] : ["pack", "scrap"];
@@ -121,7 +120,7 @@ export function step(item: ThreadStash | BeadStash, s: StashStep, n = 1): Thread
   if (item.what === "thread") {
     if (s === "skein") return { ...item, skeins: add(item.skeins, n) };
     if (s === "metre") return { ...item, metres: add(item.metres, n) };
-    if (s === "scrap") return { ...item, scraps: add(item.scraps, n) };
+    if (s === "half") return { ...item, metres: add(item.metres, n * HALF_METRE) };
     return item;
   }
   if (s === "pack") return { ...item, packs: add(item.packs, n) };
@@ -133,19 +132,19 @@ export function step(item: ThreadStash | BeadStash, s: StashStep, n = 1): Thread
 
 /** Nothing left: the entry can go. */
 export const isEmpty = (item: StashItem) =>
-  item.what === "thread" ? !item.skeins && !item.metres && !item.scraps : item.what === "bead" ? !item.packs && !item.loose && !item.scraps && !item.grams : false;
+  item.what === "thread" ? !item.skeins && !item.metres : item.what === "bead" ? !item.packs && !item.loose && !item.scraps && !item.grams : false;
 
 /** Usable metres of six-strand floss. */
 export const threadMetres = (item: ThreadStash, e: Pick<ColorEntry, "brand"> | undefined) =>
-  item.skeins * (e ? skeinMetres(e) : 8) + item.metres + item.scraps * SCRAP_METRES;
+  item.skeins * (e ? skeinMetres(e) : 8) + item.metres;
 
 /** Usable beads (≈ for scraps and grams). */
 export const beadCount = (item: BeadStash, e: Pick<ColorEntry, "pack"> | undefined) =>
   item.packs * (e?.pack ?? 0) + item.loose + item.scraps * SCRAP_BEADS + Math.floor((item.grams ?? 0) * PRECIOSA_SIZES[item.size ?? DEFAULT_PRECIOSA_SIZE]);
 
-/** One stash entry's amount, as parts to say: [["skein", 2], ["metre", 1], ["scrap", 1]] — zeros left out. */
+/** One stash entry's amount, as parts to say: [["skein", 2], ["metre", 1.5]] — zeros left out. */
 export function amountParts(item: StashItem): [StashStep | "grams" | "bead", number][] {
-  if (item.what === "thread") return ([["skein", item.skeins], ["metre", item.metres], ["scrap", item.scraps]] as [StashStep, number][]).filter(([, n]) => n > 0);
+  if (item.what === "thread") return ([["skein", item.skeins], ["metre", item.metres]] as [StashStep, number][]).filter(([, n]) => n > 0);
   if (item.what === "bead") return ([["pack", item.packs], ["grams", item.grams ?? 0], ["bead", item.loose], ["scrap", item.scraps]] as [StashStep | "grams" | "bead", number][]).filter(([, n]) => n > 0);
   return [];
 }

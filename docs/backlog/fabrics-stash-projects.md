@@ -1,7 +1,7 @@
 # Fabrics · Stash · Projects · Access — design (draft)
 
 > BACKLOG 14 (real fabrics) and 13 / B27 (stash, projects, kits), plus the access model they need.
-> Built 2026-12-01 on `dev` (SPEC §15.68–15.72), not released. Leftover floss counts 0.5 m. Still open: the fabric colours' DMC matches (scripts/catalog/fabrics/colours.csv); Permin, Übelhör, Thieffry data.
+> Built 2026-12-01 on `dev` (SPEC §15.68–15.72), not released. Floss has no leftovers: + 0.5 m instead. Still open: the fabric colours' DMC matches (scripts/catalog/fabrics/colours.csv); Permin, Übelhör, Thieffry data.
 
 Order: **A. Access** → **B. Fabrics** → **C. Stash** → **D. Projects** → **E. To buy**.
 Each step ships on its own; C–E stay hidden behind A (only you) until you open them.

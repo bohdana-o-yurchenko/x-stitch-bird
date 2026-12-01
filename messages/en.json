@@ -2206,7 +2206,8 @@
     "badgeSkeins": "{n} sk.",
     "badgeSome": "in stash",
     "badgePieces": "{n, plural, one {# piece} other {# pieces}}",
-    "booked": "booked for projects: {n} · free {free}"
+    "booked": "booked for projects: {n} · free {free}",
+    "step_half": "0.5 m"
   },
   "projectsPage": {
     "title": "Projects",
@@ -2280,7 +2281,7 @@
     "finishTitle": "Finish “{name}”",
     "finishTakes": "This comes out of your stash:",
     "finishNothing": "Nothing comes out of your stash — everything was from the kit.",
-    "finishLeftovers": "Put the kit’s floss leftovers in my stash ({n, plural, one {# colour} other {# colours}})",
+    "finishLeftovers": "Put half a metre of each kit colour in my stash ({n, plural, one {# colour} other {# colours}})",
     "pieceUsed": "the {w} × {h} cm piece of fabric",
     "notSaved": "Couldn’t save — check the connection and try again.",
     "finishConfirm": "Finish"

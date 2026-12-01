@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { takeFromStash, type ProjectPlan } from "@/core/projects/plan";
-import { emptyThread, type StashItem, type ThreadStash } from "@/core/stash/stash";
+import { emptyThread, HALF_METRE, type StashItem, type ThreadStash } from "@/core/stash/stash";
 import { projectsStore, stashLook, withStatus } from "@/editor/projects";
 import { stashStore } from "@/editor/stash";
 import { Modal, ui } from "../common/widgets";
@@ -30,7 +30,7 @@ export function FinishDialog({ plan, stash, onClose }: { plan: ProjectPlan; stas
     if (leftovers)
       for (const l of kitThreads) {
         const was = (changed.get(`stash:${l.need.ref}`) ?? stash.find((i) => i.what === "thread" && i.ref === l.need.ref) ?? emptyThread(l.need.ref)) as ThreadStash;
-        changed.set(was.id, { ...was, scraps: was.scraps + 1 });
+        changed.set(was.id, { ...was, metres: was.metres + HALF_METRE });
       }
     const remove = plan.fabric?.piece ? [plan.fabric.piece.id] : [];
     if ((changed.size || remove.length) && !(await stashStore.change([...changed.values()], remove))) {

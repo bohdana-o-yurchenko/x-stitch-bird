@@ -2947,9 +2947,9 @@ Design: `docs/backlog/fabrics-stash-projects.md` (C). Code: `core/stash`, `edito
 feature `stash` (§15.68: for now the author and testers).
 - On **Floss, Beads, Fabrics**: the quick filter **My stash** (how many colours / fabrics), a mark on each card that
   has some (*2 sk.*, *in stash*, *1 piece*), and a **My stash** section in the panel.
-- **Floss**: *+ skein · + 1 m · + leftovers*, with − beside each that has some; the amount in words (*2 skeins ·
-  1 m · leftovers*). Usable metres = skeins × the brand's skein (DMC 8 m, Madeira 10 m) + loose metres + leftovers ×
-  `SCRAP_METRES` = **0.5 m** each (decided 2026-12-01).
+- **Floss**: *+ skein · + 1 m · + 0.5 m*, with − beside each that has some; the amount in words (*2 skeins ·
+  1.5 m*). No "leftovers" for floss (decided 2026-12-01): a short length is half a metre; leftovers saved before read
+  as 0.5 m each. Usable metres = skeins × the brand's skein (DMC 8 m, Madeira 10 m) + loose metres.
 - **Beads**: seed beads *+ pack · + leftovers* (≈ 30 beads each); beads that come ≤ 40 a pack (Treasures, pebbles,
   bugles) by piece: *+ 1 bead · + pack*; **Preciosa** by weight: per size (6/0, 8/0, 10/0, 11/0; 10/0 first) *+ 5 g ·
   + 10 g · + leftovers*, ≈ 13 / 42 / 91 / 130 beads a gram (a table credited to Preciosa — to check against its
@@ -2980,7 +2980,7 @@ Design: same document (D). Code: `core/projects`, `editor/projects.ts`, `ui/proj
   nothing.
 - **Finish…**: lists what comes out of the stash (floss from loose metres first, then skeins opened — the rest of an
   opened skein stays as metres; beads from loose ones, then packs, grams, leftovers; the fabric piece used up); *Put
-  the kit's floss leftovers in my stash* (on: each kit colour +1 leftovers); *Finish* — all in one save, then the
+  half a metre of each kit colour in my stash* (on: each kit colour + 0.5 m); *Finish* — all in one save, then the
   project is finished. Deleting a project leaves the pattern and the stash as they are.
 - Stored in the account (`user_items`, kind `project`, ≤ 300).
 
