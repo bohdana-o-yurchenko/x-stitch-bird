@@ -88,6 +88,15 @@ From the log, never typed:
 
 ## My stats (a page of its own, per account)
 
+- **A year switch** on top: *‹ 2025 · **2026** · ›* and *Увесь час* — only years that have something in them. Every
+  figure and graph below follows it; the URL keeps it (`/stats/2025`), so a year can be bookmarked.
+- **What belongs to a year**: crosses by the day they were logged; a project *finished* in it by its finish date;
+  *started* by its start date; colours and skeins used by the finish date. A project stitched across New Year counts
+  in both years, each for its own crosses.
+- **Earlier years before the app**: *Додати завершений проєкт* — a project made already finished, with its start and
+  finish dates (and crosses, colours if known), so past years can be filled in. Its crosses count on its finish day.
+- *My year in stitching* (sharing) is made for the year shown.
+
 - This year / all time: projects finished, crosses stitched, days stitched, longest streak.
 - Colours used most (from finished projects' needs), skeins used, fabrics used (count, maker).
 - Pace: average stitches a day, fastest project (crosses ÷ days).
