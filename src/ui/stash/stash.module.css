@@ -1,0 +1,62 @@
+/* my stash (SPEC §15.70): the amount in words, then one row of + steps (− beside a step that has some) */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.amount {
+  margin: 0;
+  font-size: 14px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.step {
+  display: inline-flex;
+  gap: 2px;
+}
+.minus {
+  min-width: 28px;
+}
+.label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.cm {
+  width: 64px;
+}
+.pieces {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pieces li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+/* on a list's card: how much is in the stash */
+.badge {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 0 7px;
+  border-radius: 9px;
+  background: var(--sel);
+  color: var(--ink);
+  font-size: 11.5px;
+  line-height: 18px;
+  white-space: nowrap;
+}

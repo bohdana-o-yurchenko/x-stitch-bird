@@ -21,6 +21,9 @@ import type { ThreadFields } from "./ThreadForm";
 import { ThreadList } from "./ThreadList";
 import { useWide } from "./useWide";
 import { useChoice } from "./useChoice";
+import { stashOf } from "@/editor/stash";
+import { StashBadge, StashSection } from "../stash/StashSection";
+import { useStash } from "../stash/useStash";
 import s from "./threads.module.css";
 
 /** Built-in brands: your threads and beads can be added to them, but they can't be renamed or deleted. */
@@ -38,6 +41,7 @@ const newId = () => `custom:${Math.random().toString(36).slice(2, 10)}`;
  */
 export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const t = useTranslations("threadsPage");
+  const ts = useTranslations("stash");
   const lib = useMemo(() => createLibrary(), []);
   const { session, isPending, allowed } = useSignedInOnly();
   const u = session?.user;
@@ -51,12 +55,15 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const [query, setQuery] = useState("");
   const [onlyMine, setOnlyMine] = useState(false);
   const [inPatterns, setInPatterns] = useState(false);
+  const [inStash, setInStash] = useState(false);
+  const stash = useStash();
   const [family, setFamily] = useState<Family | null>(null);
   const [series, setSeries] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [uses, setUses] = useState<Map<string, PatternSummary[]> | null>(null);
   /** The quick filters, over every brand: your own; used in your patterns. */
-  const keep = (i: Item) => (!onlyMine || !!i.own) && (!inPatterns || !!uses?.has(i.entry.id));
+  const stashed = useMemo(() => new Set([...(stash.items?.values() ?? [])].filter((x) => x.what === kind).map((x) => x.ref)), [stash.items, kind]);
+  const keep = (i: Item) => (!onlyMine || !!i.own) && (!inPatterns || !!uses?.has(i.entry.id)) && (!inStash || stashed.has(i.entry.id));
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<CustomColor | null>(null);
   const [brandAction, setBrandAction] = useState<{ kind: "rename" | "delete"; brand: string } | null>(null);
@@ -159,6 +166,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
               quick={[
                 { id: "only-mine", label: t("onlyMine"), on: onlyMine, set: setOnlyMine, count: mine.length },
                 { id: "in-patterns", label: t("inMyPatterns"), on: inPatterns, set: setInPatterns, count: usedCount ?? (inPatterns ? "…" : "") },
+                ...(stash.level === "none" ? [] : [{ id: "in-stash", label: ts("quick"), on: inStash, set: setInStash, count: stash.items ? stashed.size : "…" }]),
               ]}
               brands={brands}
               brand={brand}
@@ -166,7 +174,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
               seriesOf={kind === "bead" ? (b) => (b === brand ? branches : seriesOfBrand(b)) : undefined}
               series={inSeries}
               onSeries={setSeries}
-              filtering={onlyMine || inPatterns}
+              filtering={onlyMine || inPatterns || inStash}
               tools={(b) => (BUILT_IN.has(b) ? null : { rename: () => setBrandAction({ kind: "rename", brand: b }), remove: () => setBrandAction({ kind: "delete", brand: b }) })}
             />
             <section className={s.listSide}>
@@ -216,7 +224,8 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
               {inPatterns && !uses && <p className={ui.hint}>{t("readingPatterns")}</p>}
               {inPatterns && uses && !usedCount && <p className={ui.hint}>{t("noneInPatterns")}</p>}
               {!shown.length && (!onlyMine || mine.length > 0) && (!inPatterns || !!usedCount) && <p className={ui.hint}>{t("noMatch")}</p>}
-              <ThreadList items={shown} view={view} picked={pickedItem?.entry.id ?? null} onPick={(i) => show(i.entry)} onDuplicate={(i) => setEditing({ kind, copyOf: ownOf(i.own) ?? asCustom(i.entry) })} />
+              <ThreadList items={shown} view={view} picked={pickedItem?.entry.id ?? null} onPick={(i) => show(i.entry)} onDuplicate={(i) => setEditing({ kind, copyOf: ownOf(i.own) ?? asCustom(i.entry) })}
+                badge={stash.items ? (i) => <StashBadge entries={stashOf(stash.items, i.entry.id)} /> : undefined} />
               </div>
             </section>
             {panelShown && pickedItem && (
@@ -231,6 +240,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
                 onDuplicate={() => setEditing({ kind, copyOf: pickedItem.own ?? asCustom(pickedItem.entry) })}
                 onEdit={pickedItem.own ? () => setEditing({ kind, thread: pickedItem.own! }) : undefined}
                 onDelete={pickedItem.own ? () => setDeleting(pickedItem.own) : undefined}
+                extra={<StashSection refId={pickedItem.entry.id} entry={pickedItem.entry} kind={kind} />}
               />
             )}
           </div>

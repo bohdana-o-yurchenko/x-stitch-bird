@@ -1,5 +1,7 @@
 import type { FeatureId } from "../access/access";
 import { cleanOwnFabric } from "../fabrics/own";
+import { cleanProject } from "../projects/projects";
+import { cleanStashItem } from "../stash/stash";
 
 /*
  * A signed-in user's own things kept as small documents in one store, a list per kind (SPEC §15.69–15.71). A kind is
@@ -18,6 +20,10 @@ const kind = <T extends { id: string }>(k: ItemKind<T>) => k;
 export const ITEM_KINDS = {
   /** One's own fabrics (SPEC §15.69). */
   fabric: kind({ clean: cleanOwnFabric, max: 300, feature: null }),
+  /** My stash: floss, beads, fabric pieces one has (SPEC §15.70). */
+  stash: kind({ clean: cleanStashItem, max: 5000, feature: "stash" }),
+  /** Projects: a pattern being stitched, its materials and status (SPEC §15.71). */
+  project: kind({ clean: cleanProject, max: 300, feature: "projects" }),
 } as const;
 
 export type ItemKindId = keyof typeof ITEM_KINDS;
@@ -25,8 +31,8 @@ export type ItemOf<K extends ItemKindId> = NonNullable<ReturnType<(typeof ITEM_K
 export const isItemKind = (v: unknown): v is ItemKindId => typeof v === "string" && Object.hasOwn(ITEM_KINDS, v);
 export const itemKind = (k: ItemKindId): ItemKind => ITEM_KINDS[k] as ItemKind;
 
-/** Ids of one's own things: letters, digits and `:-_/.` — short. */
-export const isItemId = (v: unknown): v is string => typeof v === "string" && /^[\w:./-]{1,80}$/.test(v);
+/** Ids of one's own things: letters, digits and `:-_/.+@~` — short. */
+export const isItemId = (v: unknown): v is string => typeof v === "string" && /^[\w:./+@~-]{1,160}$/.test(v);
 
 /** Many changes at once (a finished project takes from several stash items). */
 export interface ItemChanges<T = unknown> {

@@ -7,7 +7,7 @@ import { useSession } from "../account/useSession";
 import { HomeHeader, type Section } from "./HomeHeader";
 import s from "./home.module.css";
 
-const SECTIONS: readonly Section[] = ["patterns", "threads", "beads", "fabrics", "stitches", "check", "stats", "access", "account"];
+const SECTIONS: readonly Section[] = ["patterns", "projects", "threads", "beads", "fabrics", "stitches", "check", "stats", "access", "account"];
 
 /** The section a path is in: its first part ("/threads" → threads, "/beads" → beads). */
 function sectionOf(path: string): Section | null {

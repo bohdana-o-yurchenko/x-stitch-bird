@@ -2,6 +2,8 @@ import { parsePattern } from "@/core/formats/json/parse";
 import { XBIRD_VERSION, type FileVersion, type PatternFile } from "@/core/formats/json/serialize";
 import { newPatternId } from "@/core/pattern/createPattern";
 import { patternStats, type PatternDetails } from "@/core/pattern/stats";
+import { shoppingList } from "@/core/calculator/shopping";
+import { needsOf, type Needs } from "@/core/projects/projects";
 import { buildPalette } from "@/core/pattern/palette";
 import { usedColourIds } from "@/core/pattern/brands";
 import { usedSpecials } from "@/core/specials/specials";
@@ -287,6 +289,21 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
       if (p.where === "account") return null;
       try {
         return (await drawPreview(p.id))?.toDataURL("image/png") ?? null;
+      } catch {
+        return null;
+      }
+    },
+
+    /**
+     * What a pattern needs for a project (SPEC §15.71): its floss in metres, beads, fabric — from its saved file (the
+     * draft when it's the one being worked on). Null when it can't be read.
+     */
+    async needsOf(id: string): Promise<Needs | null> {
+      const doc = (await draftOf(id)) ?? (await fileOf(id));
+      if (!doc) return null;
+      try {
+        const { pattern } = parsePattern(doc, ALL_SYMBOLS);
+        return needsOf(pattern, shoppingList(pattern));
       } catch {
         return null;
       }

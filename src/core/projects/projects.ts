@@ -1,0 +1,154 @@
+import type { ShoppingList } from "../calculator/types";
+import { fabricSizes } from "../calculator/fabric";
+import type { Pattern } from "../pattern/types";
+
+/*
+ * Projects (SPEC §15.71): a pattern being stitched — its status, and where each material comes from: the kit or one's
+ * stash. A category (fabric, floss, beads) sets the default; each colour can be switched on its own, and a kit that
+ * was short can take an extra amount from the stash on top. What the pattern needs is worked out from it (the
+ * calculator) and kept with the project. Pure: plan.ts books the stash, the editor stores, the page shows.
+ */
+
+export const STATUSES = ["planned", "active", "paused", "done"] as const;
+export type Status = (typeof STATUSES)[number];
+/** Projects whose stash is booked: not finished. */
+export const isOpen = (s: Status) => s !== "done";
+
+export type Source = "kit" | "stash";
+export const CATEGORIES = ["fabric", "floss", "beads"] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+export interface ThreadNeed {
+  /** The colour's id (`dmc:310`, `custom:…`). */
+  ref: string;
+  brand: string;
+  code: string;
+  name: string;
+  hex: string;
+  metres: number;
+}
+export interface BeadNeed {
+  ref: string;
+  brand: string;
+  code: string;
+  name: string;
+  hex: string;
+  beads: number;
+  /** Beads per pack, when sold by count. */
+  pack?: number;
+}
+export interface FabricNeed {
+  base: "fabric" | "plastic" | "wood";
+  count: number;
+  /** What to cut (fabric) or the blank's size, cm. */
+  w: number;
+  h: number;
+  /** The real fabric the pattern names (SPEC §15.69). */
+  ref?: string;
+  name?: string;
+}
+
+/** What the pattern needs, as worked out when the project last read it. */
+export interface Needs {
+  threads: ThreadNeed[];
+  beads: BeadNeed[];
+  fabric: FabricNeed;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  /** The pattern in the account. */
+  patternId: string;
+  status: Status;
+  /** Where each category comes from by default. */
+  sources: Record<Category, Source>;
+  /** A colour taken otherwise than its category's default. */
+  overrides: Record<string, Source>;
+  /** On top of a kit's: metres of floss / beads from the stash, by colour. */
+  extra: Record<string, number>;
+  /** The stash's fabric piece it's stitched on (fabric from the stash). */
+  piece?: string;
+  /** The kit's name or a note. */
+  kit?: string;
+  note?: string;
+  needs: Needs | null;
+  /** When the needs were worked out: the pattern's last change then (ms). */
+  needsAt?: number;
+  created: number;
+  started?: number;
+  finished?: number;
+}
+
+export const PROJECT_PREFIX = "project:";
+export const newProjectId = () => `${PROJECT_PREFIX}${Math.random().toString(36).slice(2, 10)}`;
+
+export function newProject(patternId: string, name: string, now = Date.now()): Project {
+  return { id: newProjectId(), name, patternId, status: "planned", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: now };
+}
+
+/** Where one colour comes from: its own switch, else its category's. */
+export const sourceOf = (p: Project, category: "floss" | "beads", ref: string): Source => p.overrides[ref] ?? p.sources[category];
+
+/** What the pattern needs, from its shopping list (blends split into their threads, beads in their packs). */
+export function needsOf(pattern: Pattern, list: ShoppingList): Needs {
+  const size = fabricSizes(pattern), round = (n: number) => Math.round(n * 10) / 10;
+  return {
+    threads: list.threads.map((l) => ({ ref: l.item.id, brand: l.item.brand, code: l.item.code, name: l.item.name, hex: l.item.hex, metres: round(l.metres) })),
+    beads: list.beads.map((l) => ({ ref: l.item.id, brand: l.item.brand, code: l.item.code, name: l.item.name, hex: l.item.hex, beads: l.beads, ...(l.item.pack ? { pack: l.item.pack } : {}) })),
+    fabric: { base: list.settings.base, count: list.settings.count, w: round(size.cut.w), h: round(size.cut.h), ...(pattern.fabricRef ? { ref: pattern.fabricRef.id, name: pattern.fabricRef.name } : {}) },
+  };
+}
+
+// ——— cleaning what's stored ———
+
+const TEXT = 200;
+const str = (v: unknown, max = TEXT) => (typeof v === "string" ? v.slice(0, max) : null);
+const pos = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 1e7 ? v : null);
+/** A time, ms since 1970 (up to the year 5000). */
+const ms = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v < 1e14 ? v : null);
+const isSource = (v: unknown): v is Source => v === "kit" || v === "stash";
+const REF = /^[\w:./+@~-]{1,120}$/;
+
+function cleanNeeds(v: unknown): Needs | null {
+  const n = v as Partial<Needs> | null;
+  if (!n || !Array.isArray(n.threads) || !Array.isArray(n.beads) || !n.fabric || n.threads.length > 2000 || n.beads.length > 2000) return null;
+  const colour = (x: Record<string, unknown>) => typeof x.ref === "string" && REF.test(x.ref) && typeof x.brand === "string" && typeof x.code === "string" && typeof x.name === "string" && typeof x.hex === "string" && /^#[0-9A-Fa-f]{6}$/.test(x.hex);
+  const threads = (n.threads as unknown as Record<string, unknown>[]).filter((x) => x && colour(x) && pos(x.metres) !== null);
+  const beads = (n.beads as unknown as Record<string, unknown>[]).filter((x) => x && colour(x) && pos(x.beads) !== null && (x.pack === undefined || pos(x.pack)));
+  const f = n.fabric as unknown as Record<string, unknown>;
+  if (!["fabric", "plastic", "wood"].includes(f.base as string) || !pos(f.count) || pos(f.w) === null || pos(f.h) === null) return null;
+  return {
+    threads: threads.map((x) => ({ ref: x.ref, brand: str(x.brand, 60), code: str(x.code, 40), name: str(x.name, 120), hex: x.hex, metres: x.metres }) as ThreadNeed),
+    beads: beads.map((x) => ({ ref: x.ref, brand: str(x.brand, 60), code: str(x.code, 40), name: str(x.name, 120), hex: x.hex, beads: x.beads, ...(x.pack ? { pack: x.pack } : {}) }) as BeadNeed),
+    fabric: { base: f.base as FabricNeed["base"], count: f.count as number, w: f.w as number, h: f.h as number, ...(typeof f.ref === "string" && f.ref.length <= 120 ? { ref: f.ref } : {}), ...(typeof f.name === "string" ? { name: f.name.slice(0, TEXT) } : {}) },
+  };
+}
+
+const record = <T>(v: unknown, ok: (x: unknown) => x is T, max = 2000): Record<string, T> | null => {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const e = Object.entries(v as Record<string, unknown>);
+  if (e.length > max || !e.every(([k, x]) => REF.test(k) && ok(x))) return null;
+  return Object.fromEntries(e) as Record<string, T>;
+};
+
+/** A project as stored, cleaned; null when it isn't one. */
+export function cleanProject(v: unknown): Project | null {
+  const p = v as Record<string, unknown> | null;
+  if (!p || typeof p !== "object" || typeof p.id !== "string" || !/^project:[a-z0-9]{4,24}$/.test(p.id)) return null;
+  const name = str(p.name), patternId = str(p.patternId, 80);
+  const s = p.sources as Record<string, unknown> | null;
+  if (!name?.trim() || !patternId || !(STATUSES as readonly unknown[]).includes(p.status) || !s || !CATEGORIES.every((c) => isSource(s[c]))) return null;
+  const overrides = record(p.overrides ?? {}, isSource), extra = record(p.extra ?? {}, (x): x is number => pos(x) !== null);
+  const needs = p.needs === null || p.needs === undefined ? null : cleanNeeds(p.needs);
+  const created = ms(p.created);
+  if (!overrides || !extra || (p.needs && !needs) || created === null) return null;
+  const opt = (k: "kit" | "note") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: (p[k] as string).trim().slice(0, TEXT) } : {});
+  const time = (k: "needsAt" | "started" | "finished") => (ms(p[k]) ? { [k]: p[k] as number } : {});
+  return {
+    id: p.id, name: name.trim(), patternId, status: p.status as Status,
+    sources: { fabric: s.fabric as Source, floss: s.floss as Source, beads: s.beads as Source },
+    overrides, extra, ...(typeof p.piece === "string" && REF.test(p.piece.replace(/^stash:/, "")) ? { piece: p.piece } : {}),
+    ...opt("kit"), ...opt("note"), needs, ...time("needsAt"), created, ...time("started"), ...time("finished"),
+  };
+}

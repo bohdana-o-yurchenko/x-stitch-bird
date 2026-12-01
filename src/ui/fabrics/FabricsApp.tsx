@@ -11,7 +11,10 @@ import { useSignedInOnly } from "../account/useSignedInOnly";
 import { Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
-import { countBy, MaterialsNav, type QuickFilter } from "../threads/MaterialsNav";
+import { countBy, MaterialsNav } from "../threads/MaterialsNav";
+import { stashOf } from "@/editor/stash";
+import { StashBadge, StashSection } from "../stash/StashSection";
+import { useStash } from "../stash/useStash";
 import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type InventoryView, type Item } from "../threads/inventoryView";
 import { ThreadList, UNKNOWN_SWATCH } from "../threads/ThreadList";
 import { useChoice } from "../threads/useChoice";
@@ -24,20 +27,12 @@ export type FabricItem = Item<Fabric> & { fabric: Fabric };
 
 const asItem = (fabric: Fabric, order: number): FabricItem => ({ entry: fabricEntry(fabric, order), own: fabric.own ? fabric : null, fabric });
 
-/** What the page adds from other features: quick filters, a mark on each fabric, more in its panel. */
-export interface FabricsExtras {
-  quick?: QuickFilter[];
-  keep?: (f: Fabric) => boolean;
-  badge?: (f: Fabric) => React.ReactNode;
-  panel?: (f: Fabric) => React.ReactNode;
-}
-
 /**
  * Fabrics (SPEC §15.69), signed in: every maker's fabric in each of its colours, and your own — the same page as
  * Floss and Beads: makers on the left with their articles as branches, the list (gallery or compact) with search,
  * colour family, type and count, and the picked fabric's panel. Any fabric can be duplicated into one of your own.
  */
-export default function FabricsApp({ extras }: { extras?: FabricsExtras }) {
+export default function FabricsApp() {
   const t = useTranslations("fabricsPage");
   const tt = useTranslations("threadsPage");
   const lib = useMemo(() => createLibrary(), []);
@@ -51,6 +46,9 @@ export default function FabricsApp({ extras }: { extras?: FabricsExtras }) {
   const [sort, setSort] = useChoice<InventorySort>("stitchwork.fabricsSort", SORTS, "code");
   const [query, setQuery] = useState("");
   const [onlyMine, setOnlyMine] = useState(false);
+  const [inStash, setInStash] = useState(false);
+  const stash = useStash();
+  const ts = useTranslations("stash");
   const [family, setFamily] = useState<Family | null>(null);
   const [type, setType] = useState<FabricType | null>(null);
   const [count, setCount] = useState<number | null>(null);
@@ -77,9 +75,10 @@ export default function FabricsApp({ extras }: { extras?: FabricsExtras }) {
 
   const all = useMemo(() => [...FABRICS, ...(own ?? [])], [own]);
   const items = useMemo(() => all.map((f, i) => asItem(f, i)), [all]);
-  const keep = (i: FabricItem) => (!onlyMine || !!i.own) && (!extras?.keep || extras.keep(i.fabric)) && (!type || i.fabric.type === type) && (!count || i.fabric.count === count);
+  const stashed = useMemo(() => new Set([...(stash.items?.values() ?? [])].filter((x) => x.what === "fabric").map((x) => x.ref)), [stash.items]);
+  const keep = (i: FabricItem) => (!onlyMine || !!i.own) && (!inStash || stashed.has(i.fabric.id)) && (!type || i.fabric.type === type) && (!count || i.fabric.count === count);
   const kept = items.filter(keep);
-  const quickOn = onlyMine || !!extras?.keep;
+  const quickOn = onlyMine || inStash;
   const makers = useMemo(() => {
     const counts = new Map<string, number>(FABRIC_MAKERS.map((m) => [m, 0]));
     for (const [m, n] of countBy(kept, (i) => i.fabric.maker)) counts.set(m, n);
@@ -87,7 +86,9 @@ export default function FabricsApp({ extras }: { extras?: FabricsExtras }) {
   }, [kept]);
   const articlesOf = (m: string) => countBy(kept, (i) => (i.fabric.maker === m ? seriesOf(i.entry) : null));
   const inArticle = maker && articlesOf(maker).some(([x]) => x === article) ? article : null;
-  const shown = sortItems(filterItems(kept, { brand: maker, onlyMine: false, family, series: inArticle, query }), sort);
+  // "by number": article by article, each in its colours' order (the catalogue's); the other sorts as on Floss
+  const filtered = filterItems(kept, { brand: maker, onlyMine: false, family, series: inArticle, query });
+  const shown = sort === "code" ? [...filtered].sort((a, b) => a.entry.order - b.entry.order) : sortItems(filtered, sort);
   const counts = [...new Set(items.filter((i) => !type || i.fabric.type === type).map((i) => i.fabric.count))].sort((a, b) => a - b);
   const pickedItem = (picked ? items.find((i) => i.fabric.id === picked) : undefined) ?? shown[0] ?? null;
   const panelShown = !!pickedItem && (wide || sheetOpen);
@@ -123,7 +124,10 @@ export default function FabricsApp({ extras }: { extras?: FabricsExtras }) {
         <div className={s.layout}>
           <MaterialsNav
             testId="fabric-makers"
-            quick={[{ id: "only-mine", label: tt("onlyMine"), on: onlyMine, set: setOnlyMine, count: own?.length ?? "" }, ...(extras?.quick ?? [])]}
+            quick={[
+              { id: "only-mine", label: tt("onlyMine"), on: onlyMine, set: setOnlyMine, count: own?.length ?? "" },
+              ...(stash.level === "none" ? [] : [{ id: "in-stash", label: ts("quick"), on: inStash, set: setInStash, count: stash.items ? stashed.size : "…" }]),
+            ]}
             brands={makers}
             brand={maker}
             onBrand={(m) => {
@@ -182,7 +186,7 @@ export default function FabricsApp({ extras }: { extras?: FabricsExtras }) {
                 onDuplicate={(i) => setEditing({ copyOf: i.fabric })}
                 swatchClass={(i) => (i.fabric.look ? undefined : UNKNOWN_SWATCH)}
                 sub={(i) => (maker ? i.entry.series! : `${i.fabric.maker} ${i.entry.series}`)}
-                badge={extras?.badge ? (i) => extras.badge!(i.fabric) : undefined}
+                badge={stash.items ? (i) => <StashBadge entries={stashOf(stash.items, i.fabric.id)} /> : undefined}
               />
             </div>
           </section>
@@ -196,7 +200,7 @@ export default function FabricsApp({ extras }: { extras?: FabricsExtras }) {
               onDuplicate={() => setEditing({ copyOf: pickedItem.fabric })}
               onEdit={pickedItem.fabric.own ? () => setEditing({ fabric: pickedItem.fabric }) : undefined}
               onDelete={pickedItem.fabric.own ? () => setDeleting(pickedItem.fabric) : undefined}
-              extra={extras?.panel?.(pickedItem.fabric)}
+              extra={<StashSection refId={pickedItem.fabric.id} kind="fabric" />}
             />
           )}
         </div>

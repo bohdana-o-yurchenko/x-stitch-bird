@@ -2942,6 +2942,53 @@ Design: `docs/backlog/fabrics-stash-projects.md` (B). Code: `core/fabrics`, `ui/
   The PDF's Materials names it before the fabric line. Not in the New dialog (nobody picks it when starting).
 - **Counts**: any count now works exactly (12.5); only the legacy codes 14.01 / 16.01 mean 14 / 16 (`perInch`).
 
-## 16. Future phase — Stash management — moved to `docs/BACKLOG.md` (B27)
-The plan (inventory of floss, beads and fabric; "what do I still need to buy?"; kitting; open questions) is in
-BACKLOG B27.
+### 15.70 My stash (2026-12-01)
+Design: `docs/backlog/fabrics-stash-projects.md` (C). Code: `core/stash`, `editor/stash.ts`, `ui/stash`. Behind the
+feature `stash` (§15.68: for now the author and testers).
+- On **Floss, Beads, Fabrics**: the quick filter **My stash** (how many colours / fabrics), a mark on each card that
+  has some (*2 sk.*, *in stash*, *1 piece*), and a **My stash** section in the panel.
+- **Floss**: *+ skein · + 1 m · + leftovers*, with − beside each that has some; the amount in words (*2 skeins ·
+  1 m · leftovers*). Usable metres = skeins × the brand's skein (DMC 8 m, Madeira 10 m) + loose metres + leftovers ×
+  `SCRAP_METRES` — **0 for now** (decision postponed: leftovers never make "enough" wrongly).
+- **Beads**: seed beads *+ pack · + leftovers* (≈ 30 beads each); beads that come ≤ 40 a pack (Treasures, pebbles,
+  bugles) by piece: *+ 1 bead · + pack*; **Preciosa** by weight: per size (6/0, 8/0, 10/0, 11/0; 10/0 first) *+ 5 g ·
+  + 10 g · + leftovers*, ≈ 13 / 42 / 91 / 130 beads a gram (a table credited to Preciosa — to check against its
+  infocard).
+- **Fabric**: pieces, each its own entry with its size: *+ piece* **25 × 35 · 35 × 50 · 50 × 70** cm, or *Other
+  size…* (cm only); ✕ removes a piece.
+- With projects (§15.71): *booked for projects: 0.7 m · free 16.3 m*.
+- Kept in the account (`user_items`, kind `stash`, ≤ 5000): one entry per floss colour, per bead colour (and Preciosa
+  size), per fabric piece. A change shows at once and is saved 0.4 s later (taps in a row are one save); an entry left
+  with nothing is removed. Without the feature any more: amounts shown, *Remove from my stash* only.
+
+### 15.71 Projects (2026-12-01)
+Design: same document (D). Code: `core/projects`, `editor/projects.ts`, `ui/projects`. Behind the feature `projects`.
+- Tab **Projects** after Patterns. Left: *+ New project*, *What to buy* (§15.72), then the projects by status
+  (*Planned · Stitching · Paused · Finished*), a dot on those that lack something.
+- **New project**: a pattern of the account, a name (the pattern's), the kit's name, and for **Fabric · Floss ·
+  Beads** *from the kit* or *from my stash*.
+- **A project**: its pattern (link to open it), status, the three sources; *Fabric*: what to cut on which count (the
+  real fabric's name when the pattern has one — §15.69); from the stash: a piece of a fabric of that count (or over
+  two), big enough either way round, not booked by another project — or "no piece big enough — to buy". *Floss* and
+  *Beads*: per colour what's needed (metres and skeins / beads), *from the kit* / *from my stash* (one click switches
+  that colour; a category's switch resets its colours), from the kit *+ add* an extra amount from the stash (a kit
+  that was short), and in the stash: *has 17 m · booked 0.7 · short 1.1*. Then *To buy for this project*.
+- **Needs** come from the pattern's shopping list (§15.67: blends split, beads, the fabric cut), kept with the project
+  and read again when the pattern changed since (open projects).
+- **Booking**: open projects take from the stash in order — stitching first (earliest started), paused, then planned
+  (earliest made); each colour books what's still free of what it wants and is short of the rest. Finished ones book
+  nothing.
+- **Finish…**: lists what comes out of the stash (floss from loose metres first, then skeins opened — the rest of an
+  opened skein stays as metres; beads from loose ones, then packs, grams, leftovers; the fabric piece used up); *Put
+  the kit's floss leftovers in my stash* (on: each kit colour +1 leftovers); *Finish* — all in one save, then the
+  project is finished. Deleting a project leaves the pattern and the stash as they are.
+- Stored in the account (`user_items`, kind `project`, ≤ 300).
+
+### 15.72 What to buy (2026-12-01)
+- Per project and for **all open projects**: each floss colour short → whole skeins of its brand (*DMC 310 — 2 skeins
+  (short 10 m)*), beads → packs (or beads), fabric with no piece → its cut. *Copy the list* (text, one line each).
+- An equivalent in the stash (Anchor 403 for DMC 310) doesn't count as having it (decided 2026-12-01).
+
+## 16. Stash management — built: §15.70–15.72
+Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
+locations in the stash's form (stored, not asked), other supplies (needles, hoops).

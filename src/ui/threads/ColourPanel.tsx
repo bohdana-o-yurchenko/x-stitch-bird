@@ -17,7 +17,7 @@ import s from "./colourPanel.module.css";
  * shades lighter and darker, similar ones of its brand, and the patterns that use it. Every colour named here can be
  * picked — the panel moves to it (a short fade, nothing else moves).
  */
-export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose, onDuplicate, onEdit, onDelete }: {
+export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose, onDuplicate, onEdit, onDelete, extra }: {
   item: Item;
   sheet: boolean;
   /** The colours of its brand (the catalogue's and your own), for similar ones and shades. */
@@ -31,6 +31,8 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
   onDuplicate: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
+  /** What other features add under the actions (the stash). */
+  extra?: React.ReactNode;
 }) {
   const t = useTranslations("threadsPage");
   const e = item.entry, bead = e.kind === "bead";
@@ -74,6 +76,8 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
         <button type="button" className={cx(ui.btn, ui.sm)} onClick={onDuplicate}>{t("duplicate")}</button>
         {onDelete && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost, s.delete)} onClick={onDelete}>{t("delete")}</button>}
       </div>
+
+      {extra}
 
       {others.length > 0 && (
         <section className={s.section} data-testid="colour-other-brands">

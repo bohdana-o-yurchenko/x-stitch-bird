@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { DMC_BY_CODE, libraryColor } from "../catalog/catalog";
+import { amountParts, beadCount, beadUnit, cleanStashItem, emptyBead, emptyThread, isEmpty, SCRAP_BEADS, step, stepsFor, threadMetres, type BeadStash, type ThreadStash } from "./stash";
+
+const dmc310 = DMC_BY_CODE.get("310")!;
+
+describe("my stash (SPEC §15.70)", () => {
+  it("floss: + skein, + 1 m, + leftovers; usable metres by the brand's skein; leftovers count for nothing yet", () => {
+    let t: ThreadStash = emptyThread("dmc:310");
+    t = step(step(step(step(t, "skein"), "skein"), "metre"), "scrap") as ThreadStash;
+    expect([t.skeins, t.metres, t.scraps]).toEqual([2, 1, 1]);
+    expect(threadMetres(t, dmc310)).toBe(17);
+    expect(threadMetres({ ...t, skeins: 1, metres: 0 }, libraryColor("madeira:0101") ?? { brand: "Madeira" })).toBe(10);
+    expect(amountParts(t)).toEqual([["skein", 2], ["metre", 1], ["scrap", 1]]);
+    expect(step(t, "skein", -5)).toMatchObject({ skeins: 0 });
+  });
+
+  it("beads: packs and leftovers for seed beads, pieces for big ones, grams of a size for Preciosa", () => {
+    expect(beadUnit({ brand: "Mill Hill", pack: 500 })).toBe("pack");
+    expect(beadUnit({ brand: "Mill Hill", pack: 1 })).toBe("piece");
+    expect(beadUnit({ brand: "Preciosa" })).toBe("weight");
+    const seed = step(step(emptyBead("bead:00557"), "pack"), "scrap") as BeadStash;
+    expect(beadCount(seed, { pack: 500 })).toBe(500 + SCRAP_BEADS);
+    const preciosa = step(emptyBead("preciosa:13600", "10/0"), "grams5") as BeadStash;
+    expect([preciosa.grams, beadCount(preciosa, undefined)]).toEqual([5, 455]);
+    expect(stepsFor(preciosa, { brand: "Preciosa" })).toEqual(["grams5", "grams10", "scrap"]);
+    expect(isEmpty(emptyBead("bead:1"))).toBe(true);
+  });
+
+  it("only well-formed entries are kept", () => {
+    expect(cleanStashItem({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 1.5, scraps: 0, note: "  box 3 " })).toEqual({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 1.5, scraps: 0, note: "box 3" });
+    expect(cleanStashItem({ id: "stash:p", what: "fabric", ref: "fabric:zweigart-3835/101", w: 50, h: 70 })).toMatchObject({ w: 50, h: 70 });
+    for (const bad of [{ id: "x", what: "thread", ref: "dmc:310", skeins: 1, metres: 0, scraps: 0 }, { id: "stash:a", what: "thread", ref: "dmc:310", skeins: -1, metres: 0, scraps: 0 }, { id: "stash:a", what: "bead", ref: "b", packs: 1, size: "99/0" }, { id: "stash:a", what: "fabric", ref: "f", w: 0, h: 10 }, { id: "stash:a", what: "needle", ref: "n" }])
+      expect(cleanStashItem(bad)).toBeNull();
+  });
+});

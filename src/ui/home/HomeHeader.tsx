@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { EDITOR, Link } from "@/i18n/navigation";
 import { AccountMenu, AccountSkeleton } from "../account/AccountButton";
 import { useIsAdmin } from "../account/useIsAdmin";
+import { useFeature } from "../account/useFeature";
 import { PagesMenu } from "../header/PagesMenu";
 import { SOURCE_URL } from "../common/source";
 import { AppBrand } from "../common/AppBrand";
@@ -13,7 +14,7 @@ import s from "./home.module.css";
 
 type User = { email: string; name?: string } | null;
 /** The main pages, one tab each (Stats and Access for admins only; Account has none). */
-export type Section = "patterns" | "threads" | "beads" | "fabrics" | "stitches" | "account" | "check" | "stats" | "access";
+export type Section = "patterns" | "projects" | "threads" | "beads" | "fabrics" | "stitches" | "account" | "check" | "stats" | "access";
 
 /**
  * The main pages' bar (SPEC §15.26): logo, the sections as tabs, ☰ (language, theme, help — SPEC §15.49), account —
@@ -34,6 +35,7 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
   const tStitches = useTranslations("stitchesPage");
   const tCheck = useTranslations("readerCheck");
   const admin = useIsAdmin();
+  const projects = useFeature("projects");
   const toEditor = section === "stitches" ? tStitches("toEditor") : section === "check" ? tCheck("toEditor") : null;
   const tab = (to: Section, label: string, testId?: string) => (
     <Link href={`/${to}`} aria-current={section === to ? "page" : undefined} data-testid={testId}>{label}</Link>
@@ -47,6 +49,7 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
       {showTabs && (
         <nav className={cx(s.sections, pending && s.ifSignedIn)} aria-label={t("nav")}>
           {tab("patterns", t("patterns"))}
+          {projects !== "none" && tab("projects", t("projects"), "tab-projects")}
           {tab("threads", t("threads"))}
           {tab("beads", t("beads"))}
           {tab("fabrics", t("fabrics"), "tab-fabrics")}
