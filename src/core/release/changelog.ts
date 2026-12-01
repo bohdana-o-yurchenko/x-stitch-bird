@@ -12,6 +12,20 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: "2.5.1",
+    date: "2026-12-01",
+    uk: [
+      "Вхід кодом із пошти: поки ви берете код в іншій вкладці, вікно входу більше не скидається — адреса й крок із кодом лишаються.",
+      "Схеми, Муліне, Бісер, Стібки й Перевірка застосунку мають одну спільну панель угорі: між вкладками вона не блимає й не перемальовується.",
+      "Панелі вгорі не стрибають, поки застосунок з’ясовує, чи ви увійшли.",
+    ],
+    en: [
+      "Signing in with an emailed code: the sign-in window no longer resets while you fetch the code in another tab — your email and the code step stay.",
+      "Patterns, Floss, Beads, Stitches and App check share one bar at the top: switching tabs, it no longer flickers or redraws.",
+      "The top bars no longer jump while the app finds out whether you’re signed in.",
+    ],
+  },
+  {
     version: "2.5.0",
     date: "2026-12-01",
     uk: [
