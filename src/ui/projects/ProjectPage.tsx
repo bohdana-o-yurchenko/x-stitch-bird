@@ -18,6 +18,8 @@ import { FinishDialog } from "./FinishDialog";
 import { ManualColours } from "./ManualColours";
 import { lacksOf, pickProjectPhoto, ProjectChips, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
 import { useChange, useFlash } from "./changes";
+import { HistoryTab, ProgressSummary } from "./Progress";
+import { StarButton } from "./parts";
 import { Icon } from "../common/Icon";
 import { changeStatus } from "@/editor/queue";
 import { unpin } from "@/editor/orders";
@@ -35,7 +37,7 @@ const skeinsOf = (metres: number, brand: string) => (metres > 0 ? Math.ceil(metr
 export default function ProjectPage({ id }: { id: string }) {
   const t = useTranslations("projectsPage");
   const { lib, allowed, projects, stash, plan, patterns, canEdit } = useProjectsPage();
-  const [tab, setTab] = useState<"materials" | "buy">("materials");
+  const [tab, setTab] = useState<"materials" | "buy" | "history">("materials");
   const [notice, setNotice] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
   const run = useChange();
@@ -79,10 +81,12 @@ export default function ProjectPage({ id }: { id: string }) {
                 <button key={st} type="button" role="radio" aria-checked={p.status === st} className={cx(p.status === st && ui.on)} disabled={!canEdit} onClick={() => setStatus(st)} data-testid={`status-${st}`}>{t(`status_${st}`)}</button>
               ))}
             </div>
+            <StarButton p={p} canEdit={canEdit} />
             <ProjectMenu project={p} plan={pp} stash={stashList} canEdit={canEdit} onNotice={setNotice} onDeleted={() => history.back()} lib={lib} patterns={patterns} />
           </>}>
           <ProjectFacts p={p} pattern={pattern} />
           <p className={home.cardSub}><ProjectChips p={p} plan={pp} /></p>
+          {p.status !== "wish" && <ProgressSummary p={p} canEdit={canEdit && p.status !== "done"} />}
         </Hero>
 
         {notice && (
@@ -95,9 +99,11 @@ export default function ProjectPage({ id }: { id: string }) {
         <div className={cx(ui.seg, s.tabs)} role="tablist">
           <button type="button" role="tab" aria-selected={tab === "materials"} className={cx(tab === "materials" && ui.on)} onClick={() => setTab("materials")}>{t("materials")}</button>
           <button type="button" role="tab" aria-selected={tab === "buy"} className={cx(tab === "buy" && ui.on)} onClick={() => setTab("buy")} data-testid="tab-buy">{buyCount ? t("toBuyTabN", { n: buyCount }) : t("toBuyTab")}</button>
+          <button type="button" role="tab" aria-selected={tab === "history"} className={cx(tab === "history" && ui.on)} onClick={() => setTab("history")} data-testid="tab-history">{t("historyTab")}</button>
         </div>
 
-        {!p.needs || !pp || !plan ? <p className={ui.hint}>{t("readingPattern")}</p>
+        {tab === "history" ? <HistoryTab p={p} canEdit={canEdit && p.status !== "done"} />
+          : !p.needs || !pp || !plan ? <p className={ui.hint}>{t("readingPattern")}</p>
           : tab === "buy" ? (
             open ? <BuyLists toBuy={toBuyFor(pp)} plan={plan} project={pp} stash={stash.items} fileName={p.name} /> : <p className={ui.hint}>{t("finishedNothing")}</p>
           ) : (

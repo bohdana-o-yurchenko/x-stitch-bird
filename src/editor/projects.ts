@@ -1,6 +1,7 @@
 import { libraryColor } from "@/core/catalog/catalog";
 import { plan, type Plan } from "@/core/projects/plan";
 import type { Project, Status } from "@/core/projects/projects";
+import { today } from "@/core/projects/progress";
 import { stashStore } from "./stash";
 import type { PatternSummary } from "@/persistence";
 import { account, accountItems, accountPictureApi } from "@/persistence";
@@ -92,6 +93,8 @@ export function withStatus(p: Project, status: Status): Project {
   if (status === "done") next.finished = now;
   else delete next.finished;
   if (status === "active" && !p.started) next.started = now;
+  // the day's status change, for the history and the pace (one a day: the last one counts)
+  if (status !== p.status) next.events = [...(p.events ?? []).filter((e) => e.day !== today()), { day: today(), status }];
   return next;
 }
 

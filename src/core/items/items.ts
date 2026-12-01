@@ -1,5 +1,6 @@
 import type { FeatureId } from "../access/access";
 import { cleanOwnFabric } from "../fabrics/own";
+import { cleanProgress } from "../projects/progress";
 import { cleanProject } from "../projects/projects";
 import { cleanStashItem } from "../stash/stash";
 
@@ -13,6 +14,10 @@ export interface ItemKind<T extends { id: string } = { id: string }> {
   clean: (v: unknown) => T | null;
   max: number;
   feature: FeatureId | null;
+  /** The thing it belongs to (a project's progress: the project's id). */
+  parentOf?: (item: T) => string;
+  /** Kinds whose rows belong to this one's: removed with it. */
+  children?: readonly string[];
 }
 
 const kind = <T extends { id: string }>(k: ItemKind<T>) => k;
@@ -23,13 +28,15 @@ export const ITEM_KINDS = {
   /** My stash: floss, beads, fabric pieces one has (SPEC §15.70). */
   stash: kind({ clean: cleanStashItem, max: 5000, feature: "stash" }),
   /** Projects: a pattern being stitched, its materials and status (SPEC §15.71). */
-  project: kind({ clean: cleanProject, max: 300, feature: "projects" }),
+  project: kind({ clean: cleanProject, max: 300, feature: "projects", children: ["progress"] }),
+  /** A project's progress, one row per day (SPEC §15.74). */
+  progress: kind({ clean: cleanProgress, max: 100_000, feature: "projects", parentOf: (e) => e.project }),
 } as const;
 
 export type ItemKindId = keyof typeof ITEM_KINDS;
 export type ItemOf<K extends ItemKindId> = NonNullable<ReturnType<(typeof ITEM_KINDS)[K]["clean"]>>;
 export const isItemKind = (v: unknown): v is ItemKindId => typeof v === "string" && Object.hasOwn(ITEM_KINDS, v);
-export const itemKind = (k: ItemKindId): ItemKind => ITEM_KINDS[k] as ItemKind;
+export const itemKind = (k: ItemKindId): ItemKind => ITEM_KINDS[k] as unknown as ItemKind;
 
 /** Ids of one's own things: letters, digits and `:-_/.+@~` — short. */
 export const isItemId = (v: unknown): v is string => typeof v === "string" && /^[\w:./+@~-]{1,160}$/.test(v);

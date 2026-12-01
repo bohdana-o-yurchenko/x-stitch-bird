@@ -18,6 +18,7 @@ import { QueueIntro } from "./QueueIntro";
 import { QueueView } from "./QueueView";
 import { ProjectChips, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
 import { useProjectsPage } from "./useProjectsPage";
+import s from "./projects.module.css";
 
 type Filter = "all" | Status;
 
@@ -31,6 +32,7 @@ export default function ProjectsApp() {
   const router = useRouter();
   const { lib, allowed, projects, stash, plan, patterns, canEdit } = useProjectsPage();
   const [filter, setFilter] = useState<Filter>("all");
+  const [starred, setStarred] = useState(false);
   const [view, setView] = useChoice("stitchwork.projectsView", ["queue", "gallery", "list"] as const, "queue");
   const [adding, setAdding] = useState<{ pattern?: PatternSummary } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -46,7 +48,7 @@ export default function ProjectsApp() {
 
   if (!allowed) return null;
   // in the queue's order everywhere: stitching, next as arranged, wished-for, finished
-  const list = projects.items ? [...projects.items.values()].sort(projectOrder) : null;
+  const list = projects.items ? [...projects.items.values()].filter((p) => !starred || p.starred).sort(projectOrder) : null;
   const plans = new Map(plan?.projects.map((p) => [p.project.id, p]) ?? []);
   const patternOf = (p: Project) => (p.patternId ? patterns?.find((x) => x.id === p.patternId) : undefined);
   const current = list?.find((p) => p.status === "active");
@@ -89,7 +91,7 @@ export default function ProjectsApp() {
 
         <QueueIntro />
 
-        {list && !list.length ? (
+        {list && !list.length && !starred ? (
           <section className={home.empty} data-testid="projects-empty">
             <h1>{t("emptyTitle")}</h1>
             <p className={ui.hint}>{t("emptyHint")}</p>
@@ -110,6 +112,10 @@ export default function ProjectsApp() {
                   ))}
                 </div>
               )}
+              <label className={cx(ui.chk, s.starFilter)} data-testid="starred-filter">
+                <input type="checkbox" checked={starred} onChange={(e) => setStarred(e.target.checked)} />
+                ★ {t("starredFilter")}
+              </label>
               <span className={home.spacer} />
               <div className={cx(ui.seg, home.viewSwitch)} role="group" aria-label={t("view")}>
                 {(["queue", "gallery", "list"] as const).map((v) => (

@@ -12,9 +12,12 @@ import { EDITOR, useRouter } from "@/i18n/navigation";
 import type { PatternSummary } from "@/editor/types";
 import { pickFile } from "@/platform/files";
 import { Dropdown, Modal, cx, ui, type MenuItem } from "../common/widgets";
+import { Icon } from "../common/Icon";
+import { forgetProgress } from "@/editor/progress";
 import home from "../home/home.module.css";
 import { usePreview } from "../home/Tiles";
 import { FinishDialog } from "./FinishDialog";
+import { percent, useProgressOf } from "./Progress";
 import { PatternPick } from "./PatternPick";
 import s from "./projects.module.css";
 
@@ -66,7 +69,7 @@ export async function pickProjectPhoto(onError: (text: string) => void, t: (k: s
   return null;
 }
 
-type Dialog = "rename" | "kit" | "finish" | "delete" | "link" | null;
+type Dialog = "rename" | "kit" | "finish" | "delete" | "link" | "stitches" | null;
 
 /** ⋯ of a project: Rename…, Kit…, its photo, Finish…, Delete… — the same menu on its card and its page. */
 export function ProjectMenu({ project: p, plan, stash, canEdit, onDeleted, onNotice, lib, patterns }: {
@@ -99,6 +102,8 @@ export function ProjectMenu({ project: p, plan, stash, canEdit, onDeleted, onNot
   const items: MenuItem[] = [
     { label: t("rename"), onClick: () => setDialog("rename") },
     { label: t("kitMenu"), onClick: () => setDialog("kit") },
+    { label: p.starred ? t("unstar") : t("star"), onClick: () => void projectsStore.update(p.id, (q) => ({ ...q, starred: !q.starred || undefined })) },
+    ...(!p.patternId ? [{ label: t("stitchesMenu"), onClick: () => setDialog("stitches") }] : []),
     ...(!p.patternId ? [
       { label: p.image ? t("changePhoto") : t("addPhoto"), onClick: () => void photo() },
       ...(p.image ? [{ label: t("chartFromPhoto"), onClick: () => void chart() }] : []),
@@ -112,6 +117,8 @@ export function ProjectMenu({ project: p, plan, stash, canEdit, onDeleted, onNot
     <>
       <Dropdown className={home.more} title={t("more", { name: p.name })} label="⋯" items={items} />
       {dialog === "rename" && <TextDialog title={t("rename")} label={t("name")} initial={p.name} required onClose={() => setDialog(null)} onSave={(name) => projectsStore.update(p.id, { name })} />}
+      {dialog === "stitches" && <TextDialog title={t("stitchesMenu")} label={t("stitchesLabel")} initial={p.stitches ? String(p.stitches) : ""} onClose={() => setDialog(null)}
+        onSave={(v) => projectsStore.update(p.id, { stitches: Math.round(Number(v.replace(/\s/g, ""))) > 0 ? Math.round(Number(v.replace(/\s/g, ""))) : undefined })} />}
       {dialog === "kit" && <TextDialog title={t("kitMenu")} label={t("kit")} initial={p.kit ?? ""} placeholder={t("kitExample")} onClose={() => setDialog(null)} onSave={(kit) => projectsStore.update(p.id, { kit: kit || undefined })} />}
       {dialog === "finish" && plan && <FinishDialog plan={plan} stash={stash} onClose={() => setDialog(null)} />}
       {dialog === "link" && patterns && <LinkPatternDialog lib={lib} patterns={patterns} onClose={() => setDialog(null)} onPick={async (pattern) => {
@@ -120,7 +127,10 @@ export function ProjectMenu({ project: p, plan, stash, canEdit, onDeleted, onNot
       }} />}
       {dialog === "delete" && (
         <Modal title={t("deleteTitle", { name: p.name })} onClose={() => setDialog(null)} buttons={[{ label: t("cancel") }, { label: t("delete"), danger: true, onClick: async () => {
-          if (await projectsStore.remove(p.id)) onDeleted?.();
+          if (await projectsStore.remove(p.id)) {
+            forgetProgress(p.id);
+            onDeleted?.();
+          }
         } }]}>
           <p>{t("deleteBody")}</p>
         </Modal>
@@ -168,8 +178,12 @@ export function ProjectChips({ p, plan }: { p: Project; plan: ProjectPlan | unde
   const t = useTranslations("projectsPage");
   const lacks = lacksOf(plan);
   const wish = p.status === "wish";
+  const locale = useLocale();
+  const progress = useProgressOf(p);
   return (
     <>
+      {p.starred && <span className={cx(s.chip, s.starOn)} aria-label={t("starred")}>★</span>}
+      {progress.share !== null && p.status !== "wish" && <span className={s.chip} title={t("progressTitle")}>{percent(progress.share, locale)}</span>}
       {plan?.place && <span className={cx(s.chip, s.chipPlace)} title={t("placeTitle", { n: plan.place })}>№{plan.place}</span>}
       <span className={cx(s.chip, s[`chip_${p.status}`])}>{t(`status_${p.status}`)}</span>
       {isOpen(p.status) && plan && p.needs && (lacks
@@ -191,4 +205,16 @@ export function ProjectFacts({ p, pattern }: { p: Project; pattern: PatternSumma
     p.started ? t("startedOn", { date: new Date(p.started).toLocaleDateString(locale) }) : null,
   ].filter(Boolean);
   return <p className={ui.hint}>{facts.join(" · ")}</p>;
+}
+
+/** ★ a project (SPEC §15.74): a quick filter on the Projects page shows only those. */
+export function StarButton({ p, canEdit }: { p: Project; canEdit: boolean }) {
+  const t = useTranslations("projectsPage");
+  if (!canEdit && !p.starred) return null;
+  return (
+    <button type="button" className={cx(ui.iconbtn, s.star, p.starred && s.starOn)} disabled={!canEdit} aria-pressed={!!p.starred} title={t(p.starred ? "unstar" : "star")} aria-label={t(p.starred ? "unstar" : "star")}
+      onClick={() => void projectsStore.update(p.id, (q) => ({ ...q, starred: !q.starred || undefined }))} data-testid="star">
+      <Icon name={p.starred ? "starOn" : "star"} size={18} />
+    </button>
+  );
 }

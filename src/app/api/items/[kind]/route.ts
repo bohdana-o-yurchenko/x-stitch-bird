@@ -1,12 +1,12 @@
 import type { NextRequest } from "next/server";
 import { changeItems, cleanChanges, listItems } from "@/server/items";
-import { itemsGate } from "@/server/itemsRoute";
+import { itemsGate, parentParam } from "@/server/itemsRoute";
 
 /** The signed-in user's own things of one kind (SPEC §15.69–15.71): their fabrics, stash, projects. */
-export async function GET(_req: NextRequest, ctx: RouteContext<"/api/items/[kind]">) {
+export async function GET(req: NextRequest, ctx: RouteContext<"/api/items/[kind]">) {
   const g = await itemsGate((await ctx.params).kind, "read");
   if (g instanceof Response) return g;
-  return Response.json(await listItems(g.user, g.kind));
+  return Response.json(await listItems(g.user, g.kind, parentParam(req.url)));
 }
 
 /**

@@ -650,3 +650,103 @@
 .allReceived {
   align-self: flex-end;
 }
+
+/* progress (SPEC §15.74): a thin bar, the figures, the forecast */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  max-width: 460px;
+}
+.progressBar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.progressBar span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.progressText {
+  margin: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.today {
+  color: var(--accent);
+}
+.progress button {
+  align-self: flex-start;
+}
+.star {
+  color: var(--muted);
+}
+.starOn {
+  color: var(--accent);
+}
+.spacerFlex {
+  flex: 1;
+}
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.whatIf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.day {
+  display: grid;
+  grid-template-columns: 190px 90px 150px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.dayDate {
+  color: var(--muted);
+}
+.dayPlus {
+  text-align: right;
+}
+.dayActions {
+  display: inline-flex;
+  gap: 2px;
+}
+.event {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+  font-style: italic;
+}
+@media (max-width: 720px) {
+  .day {
+    grid-template-columns: 1fr auto auto;
+  }
+  .dayDate {
+    grid-column: 1 / -1;
+  }
+}
+.starFilter {
+  font-size: 13.5px;
+  white-space: nowrap;
+}

@@ -22,3 +22,9 @@ export async function itemsGate(kindParam: string, need: "use" | "read"): Promis
 }
 
 export const badId = (id: string) => (isItemId(id) ? null : Response.json({ error: "Not an id" }, { status: 400 }));
+
+/** `?parent=<id>`: only what belongs to that one (a project's progress); anything not an id is ignored. */
+export function parentParam(url: string): string | undefined {
+  const parent = new URL(url).searchParams.get("parent");
+  return parent && isItemId(parent) ? parent : undefined;
+}

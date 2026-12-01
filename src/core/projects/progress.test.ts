@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { addDays, cleanProgress, forecast, history, pace, pausedSpans, progressId, streaks, type ProgressEntry } from "./progress";
+
+const P = "project:abcd1234";
+const e = (day: string, o: Partial<ProgressEntry>): ProgressEntry => ({ id: progressId(P, day), project: P, day, ...o });
+
+describe("a project's progress (SPEC §15.74)", () => {
+  it("each entry is that day's increase; totals are sums; shares and crosses fill each other in with a total", () => {
+    const h = history([e("2026-11-02", { stitches: 300 }), e("2026-11-01", { stitches: 100 }), e("2026-11-03", { done: 0.001 })], 410_000);
+    expect(h.map((d) => [d.entry.day, d.stitches, d.total])).toEqual([["2026-11-01", 100, 100], ["2026-11-02", 300, 400], ["2026-11-03", 410, 810]]);
+    expect(h[2]!.done).toBeCloseTo(810 / 410_000);
+    // without a total: crosses still add up; the share only from shares
+    expect(history([e("2026-11-01", { stitches: 50 })], null)[0]!.done).toBeNull();
+  });
+
+  it("only clean entries are kept: one a day, its id from project and day", () => {
+    expect(cleanProgress(e("2026-11-01", { stitches: 12.6, note: "  крило " }))).toEqual(e("2026-11-01", { stitches: 13, note: "крило" }));
+    for (const bad of [e("2026-13-40", { stitches: 1 }), { ...e("2026-11-01", { stitches: 1 }), id: "progress:x:2026-11-01" }, e("2026-11-01", {}), e("2026-11-01", { done: 2 })])
+      expect(cleanProgress(bad)).toBeNull();
+  });
+
+  it("pace over calendar days, paused spans left out; a forecast with its range; nothing with too little to go on", () => {
+    const days = history(["2026-11-01", "2026-11-05", "2026-11-10"].map((d) => e(d, { stitches: 1000 })), 100_000);
+    const until = "2026-11-10";
+    expect(pace(days.slice(0, 2), [], until)).toEqual({ recent: null, overall: null });
+    const p = pace(days, [], until);
+    expect(p.overall).toBeCloseTo(3000 / 10);
+    const paused = pace(days, pausedSpans([{ day: "2026-11-02", status: "paused" }, { day: "2026-11-04", status: "active" }], until), until);
+    expect(paused.overall).toBeCloseTo(3000 / 8);
+    const f = forecast(97_000, p, until)!;
+    expect(f.day).toBe(addDays(until, Math.ceil(97_000 / (3000 / 10))));
+    expect(forecast(0, p, until)).toBeNull();
+  });
+
+  it("streaks: the longest run of days, and the one going on (today not stitched yet doesn't end it)", () => {
+    expect(streaks(["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-05", "2026-11-06"], "2026-11-07")).toEqual({ longest: 3, current: 2 });
+    expect(streaks(["2026-11-01"], "2026-11-05")).toEqual({ longest: 1, current: 0 });
+  });
+});

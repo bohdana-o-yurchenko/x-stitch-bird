@@ -42,13 +42,15 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
   const [notice, setNotice] = useState<string | null>(null);
   const [sources, setSources] = useState<Record<Category, Source>>({ fabric: "kit", floss: "kit", beads: "kit" });
   const [planned, setPlanned] = useState(false);
+  const [stitches, setStitches] = useState("");
   const manual = !picked;
   const sorted = useMemo(() => [...patterns].sort((a, b) => b.updatedAt - a.updatedAt), [patterns]);
   const shown = sorted.filter((p) => !query.trim() || p.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   const create = async () => {
     // planned: into the queue, at its end (a rank after everyone's)
-    const p = { ...newProject(picked?.id, (name.trim() || picked?.name || "").trim()), sources, ...(planned ? { status: "planned" as const, rank: Date.now() } : {}), ...(kit.trim() ? { kit: kit.trim() } : {}), ...(manual && image ? { image } : {}) };
+    const crosses = Math.round(Number(stitches.replace(/\s/g, "")));
+    const p = { ...newProject(picked?.id, (name.trim() || picked?.name || "").trim()), sources, ...(manual && crosses > 0 ? { stitches: crosses } : {}), ...(planned ? { status: "planned" as const, rank: Date.now() } : {}), ...(kit.trim() ? { kit: kit.trim() } : {}), ...(manual && image ? { image } : {}) };
     if (!p.name) return false;
     return (await onCreate(p, manual ? needs : null)) ? undefined : false;
   };
@@ -112,6 +114,10 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
                 <label className={ui.field}>
                   {t("kit")}
                   <input className={ui.input} placeholder={t("kitExample")} value={kit} onChange={(e) => setKit(e.target.value)} />
+                </label>
+                <label className={ui.field}>
+                  {t("stitchesLabel")}
+                  <input className={ui.input} inputMode="numeric" placeholder={t("optional")} value={stitches} onChange={(e) => setStitches(e.target.value)} data-testid="new-project-stitches" />
                 </label>
               </div>
             </div>

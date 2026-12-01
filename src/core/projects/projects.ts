@@ -1,5 +1,6 @@
 import type { ShoppingList } from "../calculator/types";
 import { fabricSizes } from "../calculator/fabric";
+import { patternStats } from "../pattern/stats";
 import type { Pattern } from "../pattern/types";
 
 /*
@@ -58,6 +59,8 @@ export interface Needs {
   fabric: FabricNeed;
   /** Entered by hand (a project without a pattern in the app): never worked out again. */
   manual?: boolean;
+  /** The pattern's crosses of every kind (SPEC §15.74) — its total to stitch. */
+  stitches?: number;
 }
 
 export interface Project {
@@ -78,6 +81,12 @@ export interface Project {
   rank?: number;
   /** Ordered for this project (SPEC §15.73): metres / beads of a colour that nobody earlier in the queue takes. */
   pins?: Record<string, number>;
+  /** ★ (SPEC §15.74). */
+  starred?: boolean;
+  /** Crosses in all, typed — a project without a pattern (with one, the pattern's: `needs.stitches`). */
+  stitches?: number;
+  /** Its status changes, by day — started, paused, resumed, finished (the history's marks, the pace's pauses). */
+  events?: { day: string; status: Status }[];
   /** The stash's fabric piece it's stitched on (fabric from the stash). */
   piece?: string;
   /** The kit's name or a note. */
@@ -109,6 +118,7 @@ export const sourceOf = (p: Project, category: "floss" | "beads", ref: string): 
 export function needsOf(pattern: Pattern, list: ShoppingList): Needs {
   const size = fabricSizes(pattern), round = (n: number) => Math.round(n * 10) / 10;
   return {
+    stitches: patternStats(pattern).stitches,
     threads: list.threads.map((l) => ({ ref: l.item.id, brand: l.item.brand, code: l.item.code, name: l.item.name, hex: l.item.hex, metres: round(l.metres) })),
     beads: list.beads.map((l) => ({ ref: l.item.id, brand: l.item.brand, code: l.item.code, name: l.item.name, hex: l.item.hex, beads: l.beads, ...(l.item.pack ? { pack: l.item.pack } : {}) })),
     fabric: { base: list.settings.base, count: list.settings.count, w: round(size.cut.w), h: round(size.cut.h), ...(pattern.fabricRef ? { ref: pattern.fabricRef.id, name: pattern.fabricRef.name } : {}) },
@@ -138,6 +148,7 @@ function cleanNeeds(v: unknown): Needs | null {
     beads: beads.map((x) => ({ ref: x.ref, brand: str(x.brand, 60), code: str(x.code, 40), name: str(x.name, 120), hex: x.hex, beads: x.beads, ...(x.pack ? { pack: x.pack } : {}) }) as BeadNeed),
     fabric: { base: f.base as FabricNeed["base"], count: f.count as number, w: f.w as number, h: f.h as number, ...(typeof f.ref === "string" && f.ref.length <= 120 ? { ref: f.ref } : {}), ...(typeof f.name === "string" ? { name: f.name.slice(0, TEXT) } : {}) },
     ...(n.manual === true ? { manual: true } : {}),
+    ...(pos(n.stitches) ? { stitches: Math.round(n.stitches as number) } : {}),
   };
 }
 
@@ -159,6 +170,8 @@ export function cleanProject(v: unknown): Project | null {
   const overrides = record(p.overrides ?? {}, isSource), extra = record(p.extra ?? {}, (x): x is number => pos(x) !== null);
   const pins = p.pins === undefined ? {} : record(p.pins, (x): x is number => pos(x) !== null);
   const rank = typeof p.rank === "number" && Number.isFinite(p.rank) ? { rank: p.rank } : {};
+  const stitches = pos(p.stitches) ? { stitches: Math.round(p.stitches as number) } : {};
+  const events = Array.isArray(p.events) ? (p.events as { day?: unknown; status?: unknown }[]).filter((e) => e && typeof e.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.day) && (STATUSES as readonly unknown[]).includes(e.status)).slice(-500) : [];
   const needs = p.needs === null || p.needs === undefined ? null : cleanNeeds(p.needs);
   const created = ms(p.created);
   if (!overrides || !extra || !pins || (p.needs && !needs) || created === null) return null;
@@ -167,7 +180,8 @@ export function cleanProject(v: unknown): Project | null {
   return {
     id: p.id, name: name.trim(), ...(patternId ? { patternId } : {}), ...(image ? { image } : {}), status: p.status as Status,
     sources: { fabric: s.fabric as Source, floss: s.floss as Source, beads: s.beads as Source },
-    overrides, extra, ...(Object.keys(pins).length ? { pins } : {}), ...rank, ...(typeof p.piece === "string" && REF.test(p.piece.replace(/^stash:/, "")) ? { piece: p.piece } : {}),
+    overrides, extra, ...(Object.keys(pins).length ? { pins } : {}), ...rank, ...stitches,
+    ...(p.starred === true ? { starred: true } : {}), ...(events.length ? { events: events as { day: string; status: Status }[] } : {}), ...(typeof p.piece === "string" && REF.test(p.piece.replace(/^stash:/, "")) ? { piece: p.piece } : {}),
     ...opt("kit"), ...opt("note"), needs, ...time("needsAt"), created, ...time("started"), ...time("finished"),
   };
 }
