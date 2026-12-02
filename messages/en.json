@@ -2312,7 +2312,7 @@
     "metresOnly": "{n} m",
     "next": "Next",
     "leftoversTitle": "What’s left of the kit’s floss",
-    "leftoversHint": "Set what’s really left of each colour, by half metres; 0 adds nothing.",
+    "leftoversHint": "What's really left, by half metres; 0 adds nothing.",
     "less": "Less {code}",
     "more": "More {code}",
     "addColours": "Add",
@@ -2629,7 +2629,7 @@
     "progressFromFile": "Progress from a file…",
     "progressFromFileTitle": "Replace the project's whole progress with Хрестики's (.opgz) or Pattern Keeper's (.pk_progress)",
     "finishFromStash": "From the stash",
-    "finishFromStashHint": "What went into the project leaves the stash. If you know what's left, type it under “Will be left”.",
+    "finishFromStashHint": "if you know what's left, type it under “Will be left”",
     "finishHad": "Had",
     "finishUsed": "Used",
     "finishLeft": "Will be left",
@@ -2642,7 +2642,8 @@
     "forecastNoTotal": "appears once the crosses in the chart are known.",
     "forecastNoDays": "appears after a few days are logged.",
     "searchProjects": "Name, manufacturer or pattern",
-    "allOpenShort": "All open"
+    "allOpenShort": "All open",
+    "finishLeftover": "Left"
   },
   "toastsPage": {
     "undo": "Undo",

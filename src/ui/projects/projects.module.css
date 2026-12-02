@@ -299,31 +299,7 @@
   color: var(--muted);
 }
 
-/* finishing: the kit's leftovers {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
-}
-.leftovers {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 50vh;
-  overflow-y: auto;
-}
-.leftovers li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 14px;
-}
+/* − amount + (the shopping rows, the kit's leftovers) */
 .stepper {
   display: inline-flex;
   align-items: center;
@@ -1042,12 +1018,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* the side: where things come from {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .side .progress {
   max-width: none;
 }
@@ -1569,41 +1539,16 @@
   flex-direction: column;
   gap: 18px;
 }
-.finishPart {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.finishPart h3 {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.finishPart p {
-  margin: 0;
-}
-.finishTable {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.finishTable th {
-  padding: 4px 8px 6px 0;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  text-align: left;
-}
-.finishTable td {
-  padding: 6px 8px 6px 0;
-  border-top: 1px solid var(--line);
-}
 .finishInput {
   width: 92px;
+  text-align: right;
+}
+/* the finishing tables: the inputs and the stepper sit in the row's height */
+.finishRows td {
+  vertical-align: middle;
+}
+.finishRows td:not(:first-child) {
+  width: 140px;
 }
 
 /* the quick log: one height for all; crosses or percent */

@@ -3236,6 +3236,9 @@ as wanted), with Undo; a project not started yet is being stitched from the file
 - **A project's page**, as Floss: from 881 px its column and its content scroll on their own; *← Проєкти* above the
   name (the two columns start level).
 
+- **Finishing** (§15.82) in the same cards and colour tables as every list of materials: *Із запасів* (Колір · Було ·
+  Пішло · Залишиться) and *Що лишилося муліне з набору* (Колір · Залишилось, − / + as the shopping rows).
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).

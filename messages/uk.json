@@ -2312,7 +2312,7 @@
     "metresOnly": "{n} м",
     "next": "Далі",
     "leftoversTitle": "Що лишилося муліне з набору",
-    "leftoversHint": "Вкажіть, скільки справді лишилося кожного кольору, по 0.5 м; 0 — нічого не додати.",
+    "leftoversHint": "Скільки справді лишилося, по 0,5 м; 0 — нічого не додавати.",
     "less": "Менше {code}",
     "more": "Більше {code}",
     "addColours": "Додати",
@@ -2629,7 +2629,7 @@
     "progressFromFile": "Прогрес з файлу…",
     "progressFromFileTitle": "Замінити весь прогрес проєкту прогресом із Хрестиків (.opgz) чи Pattern Keeper (.pk_progress)",
     "finishFromStash": "Із запасів",
-    "finishFromStashHint": "Те, що пішло на проєкт, списується. Знаєте, скільки лишилося, — впишіть у «Залишиться».",
+    "finishFromStashHint": "знаєте, скільки лишилося, — впишіть у «Залишиться»",
     "finishHad": "Було",
     "finishUsed": "Пішло",
     "finishLeft": "Залишиться",
@@ -2642,7 +2642,8 @@
     "forecastNoTotal": "з'явиться, коли відома кількість хрестиків у схемі.",
     "forecastNoDays": "з'явиться після кількох записаних днів.",
     "searchProjects": "Назва, виробник чи схема",
-    "allOpenShort": "Усі відкриті"
+    "allOpenShort": "Усі відкриті",
+    "finishLeftover": "Залишилось"
   },
   "toastsPage": {
     "undo": "Скасувати",

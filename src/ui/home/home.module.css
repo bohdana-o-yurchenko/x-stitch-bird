@@ -75,18 +75,10 @@
   gap: 28px;
 }
 
-/* Continue stitching: the pattern last worked on {
-  display: grid;
-  grid-template-columns: minmax(220px, 380px) 1fr;
-  gap: 28px;
-  align-items: center;
-}
-
 /*
- * The picture fits inside the box whatever either's shape — whole,
-centred both ways,
-crisp stitches. Placed
- * absolutely: a percentage height doesn't resolve in a box sized by its aspect ratio,
+ * The picture fits inside the box whatever either's shape — whole, centred both ways, crisp stitches. Placed
+ * absolutely: a percentage height doesn't resolve in a box sized by its aspect ratio, and the picture would overflow.
+ */
 .preview img {
   position: absolute;
   inset: 7%;
@@ -342,25 +334,6 @@ button.preview {
 }
 
 
-/* scaled up or down until its longer side meets the box,
-all of it in view {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-
-/* label / value lines, the labels in one column */
-.facts {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 5px 16px;
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.4;
-}
 
 /* Photos… — each with its picture, size and Remove */
 .photoList {

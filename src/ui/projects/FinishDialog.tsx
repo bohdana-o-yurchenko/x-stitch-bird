@@ -8,6 +8,8 @@ import { beadCount, HALF_METRE, threadMetres, type BeadStash, type StashItem, ty
 import { projectsStore, stashLook, withStatus } from "@/editor/projects";
 import { stashStore } from "@/editor/stash";
 import { Modal, cx, ui } from "../common/widgets";
+import { BuyTable } from "../common/BuyTable";
+import { Card } from "./Card";
 import s from "./projects.module.css";
 
 const round = (n: number) => Math.round(n * 10) / 10;
@@ -78,67 +80,40 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose }: { plan
       <div className={s.finish} data-testid="finish-dialog">
         {nothing && <p className={ui.hint}>{t("finishNothing")}</p>}
 
+        {/* the same cards and colour tables as every list of materials */}
         {rows.length > 0 && (
-          <section className={s.finishPart}>
-            <h3>{t("finishFromStash")}</h3>
-            <p className={ui.hint}>{t("finishFromStashHint")}</p>
-            <table className={s.finishTable} data-testid="finish-take">
-              <thead>
-                <tr>
-                  <th>{t("colour")}</th>
-                  <th>{t("finishHad")}</th>
-                  <th>{t("finishUsed")}</th>
-                  <th>{t("finishLeft")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => {
-                  const step = r.kind === "floss" ? 0.5 : 1;
-                  return (
-                    <tr key={r.ref}>
-                      <td>
-                        <span className={s.colour}>
-                          <span className={cx(s.dot, r.kind === "beads" && s.round)} style={{ backgroundColor: r.hex }} />
-                          <b>{r.label}</b>
-                        </span>
-                      </td>
-                      <td className={s.num}>{n(r.have)} {unit(r)}</td>
-                      <td>
-                        <input className={cx(ui.input, s.finishInput)} type="number" min={0} max={r.have} step={step} value={r.used} aria-label={`${t("finishUsed")} ${r.label}`}
-                          onChange={(e) => setUsed(r.ref, Number(e.target.value) || 0)} data-testid="finish-used" />
-                      </td>
-                      <td>
-                        <input className={cx(ui.input, s.finishInput)} type="number" min={0} max={r.have} step={step} value={round(r.have - r.used)} aria-label={`${t("finishLeft")} ${r.label}`}
-                          onChange={(e) => setUsed(r.ref, r.have - (Number(e.target.value) || 0))} data-testid="finish-left" />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </section>
+          <Card title={t("finishFromStash")} meta={t("finishFromStashHint")} flush testId="finish-take">
+            <BuyTable className={cx(s.cardTable, s.finishRows)} head={[t("colour"), t("finishHad"), t("finishUsed"), t("finishLeft")]}
+              rows={rows.map((r) => {
+                const step = r.kind === "floss" ? 0.5 : 1;
+                return {
+                  key: r.ref, hex: r.hex, label: r.label, round: r.kind === "beads",
+                  cells: [
+                    `${n(r.have)} ${unit(r)}`,
+                    <input key="u" className={cx(ui.input, s.finishInput)} type="number" min={0} max={r.have} step={step} value={r.used} aria-label={`${t("finishUsed")} ${r.label}`}
+                      onChange={(e) => setUsed(r.ref, Number(e.target.value) || 0)} data-testid="finish-used" />,
+                    <input key="l" className={cx(ui.input, s.finishInput)} type="number" min={0} max={r.have} step={step} value={round(r.have - r.used)} aria-label={`${t("finishLeft")} ${r.label}`}
+                      onChange={(e) => setUsed(r.ref, r.have - (Number(e.target.value) || 0))} data-testid="finish-left" />,
+                  ],
+                };
+              })} />
+          </Card>
         )}
 
         {left.length > 0 && (
-          <section className={s.finishPart}>
-            <h3>{t("leftoversTitle")}</h3>
-            <p className={ui.hint}>{t("leftoversHint")}</p>
-            <ul className={s.leftovers} data-testid="finish-leftovers">
-              {left.map((l, i) => (
-                <li key={l.need.ref}>
-                  <span className={s.colour}>
-                    <span className={s.dot} style={{ backgroundColor: l.need.hex }} />
-                    <b>{l.need.brand} {l.need.code}</b>
-                  </span>
-                  <span className={s.stepper}>
-                    <button type="button" className={ui.iconbtn} disabled={!l.metres} onClick={() => changeLeft(i, -HALF_METRE)} aria-label={t("less", { code: l.need.code })}>−</button>
-                    <span className={s.amount} data-testid="leftover-amount">{t("metresOnly", { n: l.metres })}</span>
-                    <button type="button" className={ui.iconbtn} onClick={() => changeLeft(i, HALF_METRE)} aria-label={t("more", { code: l.need.code })}>+</button>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <Card title={t("leftoversTitle")} meta={t("leftoversHint")} flush testId="finish-leftovers">
+            <BuyTable className={cx(s.cardTable, s.finishRows)} head={[t("colour"), t("finishLeftover")]}
+              rows={left.map((l, i) => ({
+                key: l.need.ref, hex: l.need.hex, label: `${l.need.brand} ${l.need.code}`, title: l.need.name,
+                cells: [
+                  <span key="s" className={s.stepper}>
+                    <button type="button" className={cx(ui.btn, ui.sm, s.stepBtn)} disabled={!l.metres} onClick={() => changeLeft(i, -HALF_METRE)} aria-label={t("less", { code: l.need.code })}>−</button>
+                    <b className={s.stepperN} data-testid="leftover-amount">{t("metresOnly", { n: l.metres })}</b>
+                    <button type="button" className={cx(ui.btn, ui.sm, s.stepBtn)} onClick={() => changeLeft(i, HALF_METRE)} aria-label={t("more", { code: l.need.code })}>+</button>
+                  </span>,
+                ],
+              }))} />
+          </Card>
         )}
 
         {plan.fabric?.piece && (
