@@ -1361,9 +1361,10 @@
     "fabrics": "Тканини",
     "projects": "Проєкти",
     "startProject": "Почати проєкт…",
-    "modeLabel": "Що роблю",
-    "mode_design": "Дизайн",
-    "mode_stitch": "Вишивка"
+    "roleJoin": "-",
+    "role_design": "дизайнерка",
+    "role_stitch": "вишивальниця",
+    "modeSwitchTo": "Перемкнутися: {role}"
   },
   "threadForm": {
     "brand": "Бренд",

@@ -1361,9 +1361,10 @@
     "fabrics": "Fabrics",
     "projects": "Projects",
     "startProject": "Start a project…",
-    "modeLabel": "What I'm doing",
-    "mode_design": "Design",
-    "mode_stitch": "Stitching"
+    "roleJoin": " ",
+    "role_design": "designer",
+    "role_stitch": "stitcher",
+    "modeSwitchTo": "Switch to {role}"
   },
   "threadForm": {
     "brand": "Brand",

@@ -3141,8 +3141,9 @@ Design: `docs/backlog/projects-v3.md`.
   its equivalent are dropped (an order pinned to it is free again).
 
 ### 15.79 Design or stitch (2026-12-02)
-Two people use the app: one designs patterns, one stitches them. A big switch on the pages' bar, beside the logo:
-**Дизайн | Вишивка** (kept in this browser; drawn right from the first paint — `<html data-mode>` / `data-modes`, like
+Two people use the app: one designs patterns, one stitches them. The switch is part of the app's name on the pages'
+bar: **пташечка-дизайнерка** / **пташечка-вишивальниця** (EN *пташечка designer / stitcher*) — the role in the logo's
+font and the accent colour, ⇅ beside it; a click rolls the word over to the other (kept in this browser; drawn right from the first paint — `<html data-mode>` / `data-modes`, like
 the account's guess). Who has which is the account's **roles**, given on the admin Access page (*Ролі: Дизайн,
 Вишивка* — grants `design`, `stitch`): one role — only its tabs, no switch; both (and admins) — the switch; none —
 design, as the app always was.

@@ -61,6 +61,7 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
     if (STITCH_ONLY.includes(section)) setMode("stitch");
     if (DESIGN_ONLY.includes(section)) setMode("design");
   }, [section, both]);
+  const other: Mode = mode === "design" ? "stitch" : "design";
   const switchTo = (m: Mode) => {
     if (m === mode) return;
     setMode(m);
@@ -78,14 +79,22 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
     <header className={cx(appBar.bar, s.top)} data-testid="pages-bar">
       <AppBrand link={pending || !!user} />
       {showTabs && (
-        // design or stitch (SPEC §15.79), with both roles only: shown and set from the html's marks — right from the first paint
-        <div className={cx(s.modeSwitch, pending && s.ifSignedIn)} role="radiogroup" aria-label={t("modeLabel")} data-testid="mode-switch">
-          {(["design", "stitch"] as const).map((m) => (
-            <button key={m} type="button" role="radio" aria-checked={mode === m} className={m === "design" ? s.modeDesign : s.modeStitch} onClick={() => switchTo(m)} data-testid={`mode-${m}`}>
-              <Icon name={m === "design" ? "pencil" : "needle"} size={15} />{t(`mode_${m}`)}
-            </button>
-          ))}
-        </div>
+        // design or stitch (SPEC §15.79), with both roles only — part of the name: "пташечка-дизайнерка"; a click rolls
+        // the word over to the other. Shown and set from the html's marks: right from the first paint
+        <button type="button" className={cx(s.modeWord, pending && s.ifSignedIn)} onClick={() => switchTo(other)} title={t("modeSwitchTo", { role: t(`role_${other}`) })}
+          aria-label={`${t(`role_${mode}`)} — ${t("modeSwitchTo", { role: t(`role_${other}`) })}`} data-testid="mode-switch">
+          <span className={s.modeJoin} aria-hidden>{t("roleJoin")}</span>
+          <span className={s.modeRoll} aria-hidden>
+            {/* the shown word's width (each mode's from the html's mark), the two rolling over it */}
+            <span className={cx(s.modeSize, s.forDesign)}>{t("role_design")}</span>
+            <span className={cx(s.modeSize, s.forStitch)}>{t("role_stitch")}</span>
+            <span className={s.modeWords}>
+              <span data-testid="mode-design">{t("role_design")}</span>
+              <span data-testid="mode-stitch">{t("role_stitch")}</span>
+            </span>
+          </span>
+          <Icon name="swapVertical" size={14} />
+        </button>
       )}
       {showTabs && (
         <nav className={cx(s.sections, pending && s.ifSignedIn)} aria-label={t("nav")}>
