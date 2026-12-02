@@ -4,15 +4,15 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { Level } from "@/core/access/access";
 import { plan, type Plan } from "@/core/projects/plan";
 import { projectsStore, stashLook, type ProjectsState } from "@/editor/projects";
-import { useFeature } from "../account/useFeature";
+import { useRole } from "../account/useRole";
 import { useSession } from "../account/useSession";
 import { useStash } from "../stash/useStash";
 
 const NONE: ProjectsState = { items: null, failed: false };
 
-/** The signed-in user's projects (SPEC §15.71), behind their feature (§15.68). */
+/** The signed-in user's projects (SPEC §15.71), stitching's (§15.79). */
 export function useProjects(): ProjectsState & { level: Level } {
-  const level = useFeature("projects");
+  const level = useRole("stitch");
   const { data } = useSession();
   const user = level === "none" ? null : (data?.user?.id ?? null);
   useEffect(() => projectsStore.load(user), [user]);

@@ -1,11 +1,11 @@
 import type { AccessChange, AccountAccess } from "@/core/access/admin";
-import { isFeatureId, isPlan } from "@/core/access/access";
+import { isPlan, isRoleId } from "@/core/access/access";
 import { sql } from "./db";
 import { hasRole } from "./roles";
 
 export { cleanAccessChange } from "@/core/access/admin";
 
-/* The admin page's reads and writes of plans and grants (SPEC §15.68). Admins only — the route checks. */
+/* The admin page's reads and writes of plans and roles (SPEC §15.68, §15.79). Admins only — the route checks. */
 
 const LIST = 50;
 const iso = (v: unknown): string | null => (v ? new Date(v as string).toISOString() : null);
@@ -27,12 +27,12 @@ export async function listAccess(query: string): Promise<AccountAccess[]> {
     planUntil: iso(r.until),
     note: (r.note as string | null) ?? "",
     grants: (typeof r.grants === "string" ? JSON.parse(r.grants) : (r.grants as { feature: string; until: string | null; note: string }[]))
-      .filter((g: { feature: string }) => isFeatureId(g.feature))
-      .map((g: { feature: string; until: string | null; note: string }) => ({ feature: g.feature, until: iso(g.until), note: g.note ?? "" })),
+      .filter((g: { feature: string }) => isRoleId(g.feature))
+      .map((g: { feature: string; until: string | null; note: string }) => ({ role: g.feature, until: iso(g.until), note: g.note ?? "" })),
   })) as AccountAccess[];
 }
 
-/** Sets one account's plan and replaces its grants. False when there's no such account. */
+/** Sets one account's plan and replaces its roles (anything else given before goes too). False when there's no such account. */
 export async function setAccess(userId: string, c: AccessChange): Promise<boolean> {
   const exists = await sql`select 1 from neon_auth."user" where id = ${userId}`;
   if (!exists.length) return false;
@@ -41,10 +41,10 @@ export async function setAccess(userId: string, c: AccessChange): Promise<boolea
     await sql`
       insert into account_plans (user_id, plan, until, note, updated_at) values (${userId}, ${c.plan}, ${c.until ?? null}, ${c.note ?? ""}, now())
       on conflict (user_id) do update set plan = excluded.plan, until = excluded.until, note = excluded.note, updated_at = now()`;
-  await sql`delete from feature_grants where user_id = ${userId} and not (feature = any(${c.grants.map((g) => g.feature)}::text[]))`;
+  await sql`delete from feature_grants where user_id = ${userId} and not (feature = any(${c.grants.map((g) => g.role)}::text[]))`;
   for (const g of c.grants)
     await sql`
-      insert into feature_grants (user_id, feature, until, note) values (${userId}, ${g.feature}, ${g.until ?? null}, ${g.note ?? ""})
+      insert into feature_grants (user_id, feature, until, note) values (${userId}, ${g.role}, ${g.until ?? null}, ${g.note ?? ""})
       on conflict (user_id, feature) do update set until = excluded.until, note = excluded.note`;
   return true;
 }

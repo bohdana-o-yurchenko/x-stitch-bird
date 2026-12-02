@@ -11,7 +11,7 @@ import type { PatternSummary } from "@/editor/types";
 import { EDITOR, Link, useRouter } from "@/i18n/navigation";
 import { pickFile } from "@/platform/files";
 import { useSignedInOnly } from "../account/useSignedInOnly";
-import { useFeature } from "../account/useFeature";
+import { useRole } from "../account/useRole";
 import { Dropdown, Modal, cx, ui, type MenuItem } from "../common/widgets";
 import { NewPatternForm } from "../dialogs/NewPatternDialog";
 import { PdfPatternIntro } from "../dialogs/simpleDialogs";
@@ -332,7 +332,7 @@ function byDesigner(list: PatternSummary[], none: string) {
  * open, download its .xbird, rename, duplicate, its photos, keep it in the account, delete.
  */
 function PatternMenu({ p, lib, signedIn, onlyHere, isCurrent = false, onChanged, onNotice }: ItemProps & { isCurrent?: boolean }) {
-  const projects = useFeature("projects");
+  const stitch = useRole("stitch");
   const t = useTranslations("home");
   const router = useRouter();
   const [dialog, setDialog] = useState<null | "rename" | "photos" | "delete">(null);
@@ -353,7 +353,7 @@ function PatternMenu({ p, lib, signedIn, onlyHere, isCurrent = false, onChanged,
   };
   const items: MenuItem[] = [
     ...(isCurrent ? [] : [{ label: t("openIt"), onClick: () => router.push(openHref(p)) }, "-" as const]),
-    ...(projects === "use" ? [{ label: t("startProject"), onClick: () => router.push(`/projects?new=${encodeURIComponent(p.id)}`) }, "-" as const] : []),
+    ...(stitch === "use" ? [{ label: t("startProject"), onClick: () => router.push(`/projects?new=${encodeURIComponent(p.id)}`) }, "-" as const] : []),
     { label: t("download"), onClick: () => void download() },
     { label: t("rename"), onClick: () => setDialog("rename") },
     ...(signedIn ? [{ label: t("duplicate"), onClick: () => void duplicate() }] : []),

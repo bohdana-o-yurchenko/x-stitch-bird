@@ -18,7 +18,6 @@ import { useMode } from "../account/mode";
 import { useStash } from "../stash/useStash";
 import { FABRIC_FILTERS, fabricFilters, type FabricFilter } from "../stash/stashFilters";
 import { usePlan } from "../projects/useProjects";
-import { useFeature } from "../account/useFeature";
 import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type InventoryView, type Item } from "../threads/inventoryView";
 import { ThreadList, UNKNOWN_SWATCH } from "../threads/ThreadList";
 import { remembered, useChoice } from "../threads/useChoice";
@@ -53,7 +52,6 @@ export default function FabricsApp() {
   /** One of my stash's filters (SPEC §15.78): in it, to buy, set aside, free. */
   const [stashFilter, setStashFilter] = useState<FabricFilter | null>(null);
   const plan = usePlan();
-  const projectsLevel = useFeature("projects");
   const stash = useStash();
   const stashShort = useStashShort();
   const ts = useTranslations("stash");
@@ -133,7 +131,7 @@ export default function FabricsApp() {
             ]}
             stash={!stitching ? undefined : {
               title: ts("filtersTitle"),
-              items: FABRIC_FILTERS.filter((f) => f === "in" || projectsLevel !== "none").map((f) => ({
+              items: FABRIC_FILTERS.filter((f) => f === "in" || stash.level !== "none").map((f) => ({
                 id: f === "in" ? "in-stash" : `stash-${f}`, label: ts(`filter_${f}`), on: stashFilter === f, set: (on: boolean) => setStashFilter(on ? f : null),
                 count: stash.items ? stashSets[f].size : "…",
               })),

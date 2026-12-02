@@ -6,7 +6,7 @@ import { createLibrary } from "@/editor/library";
 import { progressStore } from "@/editor/progress";
 import { projectsStore } from "@/editor/projects";
 import { stashStore } from "@/editor/stash";
-import { useFeature } from "../account/useFeature";
+import { useRole } from "../account/useRole";
 
 /**
  * The account's lists the main pages show — own floss and beads, own fabrics, the stash, projects and their
@@ -15,7 +15,8 @@ import { useFeature } from "../account/useFeature";
  * (the stores and the tab's cache keep them); the pages still ask again quietly.
  */
 export function useWarmAccount(user: string | null) {
-  const stash = useFeature("stash"), projects = useFeature("projects");
+  // stitching's (SPEC §15.79): the stash, projects and their progress
+  const stitch = useRole("stitch");
   useEffect(() => {
     if (!user) return;
     const lib = createLibrary();
@@ -27,10 +28,10 @@ export function useWarmAccount(user: string | null) {
     const id = w.requestIdleCallback ? w.requestIdleCallback(() => void lib.colourUses(), { timeout: 4000 }) : window.setTimeout(() => void lib.colourUses(), 2000);
     return () => (w.cancelIdleCallback ? w.cancelIdleCallback(id) : window.clearTimeout(id));
   }, [user]);
-  useEffect(() => stashStore.load(user && stash !== "none" ? user : null), [user, stash]);
+  useEffect(() => stashStore.load(user && stitch !== "none" ? user : null), [user, stitch]);
   useEffect(() => {
-    const who = user && projects !== "none" ? user : null;
+    const who = user && stitch !== "none" ? user : null;
     projectsStore.load(who);
     progressStore.load(who);
-  }, [user, projects]);
+  }, [user, stitch]);
 }

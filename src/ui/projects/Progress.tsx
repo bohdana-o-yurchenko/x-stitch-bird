@@ -7,7 +7,7 @@ import type { Project } from "@/core/projects/projects";
 import { deleteProgress, progressStore, putProgress, replaceProgress, type ProgressState } from "@/editor/progress";
 import { projectsStore, snapshot } from "@/editor/projects";
 import { pickProgress } from "./progressFile";
-import { useFeature } from "../account/useFeature";
+import { useRole } from "../account/useRole";
 import { useSession } from "../account/useSession";
 import { Bars, ProgressLine } from "../charts/Charts";
 import { DeleteButton, Modal, cx, ui } from "../common/widgets";
@@ -24,9 +24,9 @@ import s from "./projects.module.css";
 
 const NONE: ProgressState = { byProject: null, failed: false };
 
-/** Every project's logged days (behind the projects feature). */
+/** Every project's logged days (stitching's — SPEC §15.79). */
 export function useProgress(): ProgressState {
-  const level = useFeature("projects");
+  const level = useRole("stitch");
   const { data } = useSession();
   const user = level === "none" ? null : (data?.user?.id ?? null);
   useEffect(() => progressStore.load(user), [user]);

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { FEATURE_IDS, isRole, PLANS, ROLE_IDS, type FeatureId, type Plan } from "@/core/access/access";
+import { PLANS, ROLE_IDS, type Plan, type RoleId } from "@/core/access/access";
 import type { AccessChange, AccountAccess } from "@/core/access/admin";
 import { accessStore, adminAccess } from "@/editor/access";
 import { useRouter } from "@/i18n/navigation";
@@ -22,13 +22,13 @@ function changeOf(a: AccountAccess): AccessChange {
     plan: a.plan,
     ...(a.planUntil ? { until: a.planUntil } : {}),
     ...(a.note ? { note: a.note } : {}),
-    grants: a.grants.map((g) => ({ feature: g.feature, ...(g.until ? { until: g.until } : {}), ...(g.note ? { note: g.note } : {}) })),
+    grants: a.grants.map((g) => ({ role: g.role, ...(g.until ? { until: g.until } : {}), ...(g.note ? { note: g.note } : {}) })),
   };
 }
 
 /**
- * Who may use what (SPEC §15.68), for admins: find an account by email, set its plan (with an end), its roles (SPEC
- * §15.79: design, stitching) and give it features by hand (testers). Anyone else is sent to their patterns.
+ * Who may use what (SPEC §15.68), for admins: find an account by email, set its plan (with an end) and its roles (SPEC
+ * §15.79: design, stitching). Anyone else is sent to their patterns.
  */
 export default function AccessApp() {
   const t = useTranslations("accessPage");
@@ -84,9 +84,9 @@ function AccountRow({ account, onSaved }: { account: AccountAccess; onSaved: () 
   const [draft, setDraft] = useState(saved);
   const [state, setState] = useState<"idle" | "saving" | "failed">("idle");
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
-  const grant = (f: FeatureId) => draft.grants.find((g) => g.feature === f);
-  const setGrant = (f: FeatureId, on: boolean, until?: string) =>
-    setDraft((d) => ({ ...d, grants: on ? [...d.grants.filter((g) => g.feature !== f), { ...grant(f), feature: f, ...(until !== undefined ? { until: endOf(until) } : {}) }] : d.grants.filter((g) => g.feature !== f) }));
+  const grant = (r: RoleId) => draft.grants.find((g) => g.role === r);
+  const setGrant = (r: RoleId, on: boolean) =>
+    setDraft((d) => ({ ...d, grants: on ? [...d.grants.filter((g) => g.role !== r), { ...grant(r), role: r }] : d.grants.filter((g) => g.role !== r) }));
 
   const save = async () => {
     setState("saving");
@@ -121,31 +121,16 @@ function AccountRow({ account, onSaved }: { account: AccountAccess; onSaved: () 
         )}
         <input className={cx(ui.input, s.note)} placeholder={t("note")} value={draft.note ?? ""} maxLength={200} onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))} />
       </div>
-      {/* roles (SPEC §15.79): one — that mode only; both — the switch; none — designing */}
+      {/* roles (SPEC §15.79): one — that mode only; both — the switch; none — designing (an admin: both) */}
       <div className={s.fields} data-testid="access-roles">
         <span className={s.groupLabel}>{t("roles")}</span>
-        {ROLE_IDS.map((f) => (
-          <label key={f} className={ui.chk}>
-            <input type="checkbox" checked={!!grant(f)} onChange={(e) => setGrant(f, e.target.checked)} data-testid={`grant-${f}`} />
-            {t(`feature_${f}`)}
+        {ROLE_IDS.map((r) => (
+          <label key={r} className={ui.chk}>
+            <input type="checkbox" checked={!!grant(r)} onChange={(e) => setGrant(r, e.target.checked)} data-testid={`grant-${r}`} />
+            {t(`role_${r}`)}
           </label>
         ))}
-        <span className={ui.hint}>{t("rolesHint")}</span>
-      </div>
-      <div className={s.fields}>
-        <span className={s.groupLabel}>{t("features")}</span>
-        {FEATURE_IDS.filter((f) => !isRole(f)).map((f) => {
-          const g = grant(f);
-          return (
-            <span key={f} className={s.grant}>
-              <label className={ui.chk}>
-                <input type="checkbox" checked={!!g} onChange={(e) => setGrant(f, e.target.checked)} data-testid={`grant-${f}`} />
-                {t(`feature_${f}`)}
-              </label>
-              {g && <input className={cx(ui.input, s.date)} type="date" aria-label={t("until")} title={t("until")} value={day(g.until)} onChange={(e) => setGrant(f, true, e.target.value)} />}
-            </span>
-          );
-        })}
+        <span className={ui.hint}>{t(account.admin ? "rolesHintAdmin" : "rolesHint")}</span>
         <span className={s.spacer} />
         {state === "failed" && <span className={ui.warn} role="alert">{t("saveFailed")}</span>}
         <button type="button" className={cx(ui.btn, ui.primary, ui.sm)} disabled={!dirty || state === "saving"} onClick={() => void save()} data-testid="access-save">

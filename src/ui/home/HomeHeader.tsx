@@ -5,7 +5,6 @@ import { EDITOR, Link } from "@/i18n/navigation";
 import { AccountMenu, AccountSkeleton } from "../account/AccountButton";
 import { useIsAdmin } from "../account/useIsAdmin";
 import { useEffect } from "react";
-import { useFeature, useFeatureKnown } from "../account/useFeature";
 import { homeOf, rememberBoth, setMode, useMode, useRoles, type Mode } from "../account/mode";
 import { useRouter } from "@/i18n/navigation";
 import { Icon } from "../common/Icon";
@@ -42,8 +41,6 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
   const tStitches = useTranslations("stitchesPage");
   const tCheck = useTranslations("readerCheck");
   const admin = useIsAdmin();
-  const projects = useFeature("projects");
-  const projectsKnown = useFeatureKnown("projects");
   const mode = useMode();
   const roles = useRoles();
   const both = !!roles?.design && !!roles.stitch;
@@ -58,6 +55,8 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
   // stitching only (SPEC §15.80): the design pages aren't for it — to its projects
   useEffect(() => {
     if (roles && !roles.design && section && DESIGN_ONLY.includes(section)) router.replace(homeOf("stitch"));
+    // and designing only, the stitching ones — to its patterns
+    if (roles && !roles.stitch && section && STITCH_ONLY.includes(section)) router.replace(homeOf("design"));
   }, [roles, section, router]);
   // a page of the other mode only, reached by a link (a pattern's "Start a project"): with both roles, the bar follows
   useEffect(() => {
@@ -127,13 +126,13 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
       {showTabs && (
         <nav className={cx(s.sections, pending && s.ifSignedIn)} aria-label={t("nav")}>
           {tab("patterns", t("patterns"))}
-          {/* while it isn't known yet, drawn (shown only when stitching): nothing pops in */}
-          {(projects !== "none" || projectsKnown === null) && tab("projects", t("projects"), "tab-projects")}
+          {/* with the stitching role (SPEC §15.79); while it isn't known yet, drawn (shown only when stitching): nothing pops in */}
+          {(!roles || roles.stitch) && tab("projects", t("projects"), "tab-projects")}
           {tab("threads", t("threads"))}
           {tab("beads", t("beads"))}
           {tab("fabrics", t("fabrics"), "tab-fabrics")}
           {/* what to buy for the open projects, after the stash (SPEC §15.84) */}
-          {(projects !== "none" || projectsKnown === null) && tab("shopping", t("shopping"), "tab-shopping")}
+          {(!roles || roles.stitch) && tab("shopping", t("shopping"), "tab-shopping")}
           {tab("stitches", t("stitches"), "tab-stitches")}
           {tab("check", t("check"))}
           {admin && tab("stats", t("stats"), "tab-stats")}

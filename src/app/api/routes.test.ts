@@ -18,7 +18,7 @@ vi.mock("@/server/access", async (orig) => ({
   ...(await orig<typeof import("@/server/access")>()),
   whoIs: vi.fn(async () => ({ signedIn: true, admin: roles.admin, plan: "free", grants: [] })),
   limitsOf: vi.fn(async () => ({ patterns: 20, photos: 100, versions: 100 })),
-  accessOf: vi.fn(async () => ({ plan: "free", admin: roles.admin, features: { stash: "read", projects: "read" } })),
+  accessOf: vi.fn(async () => ({ plan: "free", admin: roles.admin, roles: { design: "use", stitch: "read" } })),
 }));
 vi.mock("@/server/items", async (orig) => ({
   ...(await orig<typeof import("@/server/items")>()),
@@ -380,10 +380,10 @@ describe("pictures and live routes refuse what is not theirs", () => {
 
 describe("access (SPEC §15.68): the user's own levels; plans and grants for admins only", () => {
   const U = "0b5f1c4e-2d7a-4c11-9a3e-7f6b2c1d0e9a";
-  it("an account is told its plan and features", async () => {
+  it("an account is told its plan and roles", async () => {
     session.user = { id: "u1", email: "me@example.com" };
     const { GET } = (await import("./account/access/route")) as unknown as Record<string, Handler>;
-    expect(await (await GET!(req("GET"), ctx())).json()).toEqual({ plan: "free", admin: false, features: { stash: "read", projects: "read" } });
+    expect(await (await GET!(req("GET"), ctx())).json()).toEqual({ plan: "free", admin: false, roles: { design: "use", stitch: "read" } });
   });
 
   it("the admin routes say 403 to anyone but an admin, and change nothing", async () => {
@@ -405,13 +405,15 @@ describe("access (SPEC §15.68): the user's own levels; plans and grants for adm
     const { setAccess } = await import("@/server/adminAccess");
     expect((await put.PUT!(req("PUT", { plan: "pro", grants: [] }), ctx({ id: "not-a-uuid" }))).status).toBe(400);
     expect((await put.PUT!(req("PUT", { plan: "gold", grants: [] }), ctx({ id: U }))).status).toBe(400);
-    expect((await put.PUT!(req("PUT", { plan: "free", grants: [{ feature: "stash", note: "tester" }] }), ctx({ id: U }))).status).toBe(204);
-    expect(setAccess).toHaveBeenCalledWith(U, { plan: "free", grants: [{ feature: "stash", note: "tester" }] });
+    expect((await put.PUT!(req("PUT", { plan: "free", grants: [{ role: "stitch", note: "tester" }] }), ctx({ id: U }))).status).toBe(204);
+    expect(setAccess).toHaveBeenCalledWith(U, { plan: "free", grants: [{ role: "stitch", note: "tester" }] });
+    // the features that were (My stash, Projects) are no roles
+    expect((await put.PUT!(req("PUT", { plan: "free", grants: [{ role: "stash" }] }), ctx({ id: U }))).status).toBe(400);
     roles.admin = false;
   });
 });
 
-describe("/api/items: one's own things by kind, behind the kind's feature (SPEC §15.69)", () => {
+describe("/api/items: one's own things by kind, behind the kind's role (SPEC §15.69, §15.79)", () => {
   const own = { id: "fabric:own-abcd", maker: "Mine", line: "Aida", type: "aida", count: 14, material: "", code: "1", colourName: "", look: { hex: "#EEEEEE" } };
   beforeEach(() => {
     session.user = { id: "u1", email: "a@b.c" };
@@ -433,6 +435,30 @@ describe("/api/items: one's own things by kind, behind the kind's feature (SPEC 
     expect(changeItems).toHaveBeenCalledWith("u1", "fabric", { put: [expect.objectContaining({ id: own.id, own: true })], remove: [] });
     vi.mocked(changeItems).mockResolvedValueOnce(false);
     expect((await one.PUT!(req("PUT", own), ctx({ kind: "fabric", id: own.id }))).status).toBe(409);
+  });
+
+  it("the stash, projects and progress are stitching's: without the role only read and removed; an admin given only design, too", async () => {
+    const list = (await import("./items/[kind]/route")) as unknown as Record<string, Handler>;
+    const one = (await import("./items/[kind]/[id]/route")) as unknown as Record<string, Handler>;
+    const { whoIs } = await import("@/server/access");
+    const as = (grants: ("design" | "stitch")[], admin = false) => vi.mocked(whoIs).mockResolvedValue({ signedIn: true, admin, plan: "free", grants });
+    try {
+      for (const [grants, admin] of [[[]], [["design"]], [["design"], true]] as [("design" | "stitch")[], boolean?][]) {
+        as(grants, admin);
+        for (const kind of ["stash", "project", "progress"]) {
+          expect([kind, (await list.GET!(req("GET"), ctx({ kind }))).status]).toEqual([kind, 200]);
+          expect([kind, (await one.PUT!(req("PUT", {}), ctx({ kind, id: "x" }))).status]).toEqual([kind, 403]);
+          expect([kind, (await one.DELETE!(req("DELETE"), ctx({ kind, id: "x" }))).status]).toEqual([kind, 204]);
+        }
+      }
+      // with it (or an admin given no role): past the gate — on to what's sent
+      for (const [grants, admin] of [[["stitch"]], [[], true]] as [("design" | "stitch")[], boolean?][]) {
+        as(grants, admin);
+        expect((await one.PUT!(req("PUT", {}), ctx({ kind: "stash", id: "x" }))).status).toBe(400);
+      }
+    } finally {
+      as([]);
+    }
   });
 });
 

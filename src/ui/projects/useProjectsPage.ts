@@ -10,7 +10,7 @@ import { useFreshNeeds } from "./parts";
 import { usePlan, useProjects } from "./useProjects";
 
 /**
- * What the Projects pages need (SPEC §15.71): signed in with the feature (else back to My patterns), the projects,
+ * What the Projects pages need (SPEC §15.71): signed in, stitching (else back to My patterns), the projects,
  * the stash, the plan over both, and the account's patterns (names, pictures, when they changed).
  */
 export function useProjectsPage() {
@@ -28,7 +28,7 @@ export function useProjectsPage() {
     lib.setSignedIn(true);
     void lib.list().then(setPatterns, () => setPatterns([]));
   }, [lib, isPending, session?.user]);
-  // signed in without the feature: back to the patterns (after the answer had time to come)
+  // signed in, with no projects of one's own to read: back to the patterns (after the answer had time to come)
   useEffect(() => {
     if (!allowed || projects.level !== "none") return;
     const timer = setTimeout(() => router.replace("/patterns"), 1500);

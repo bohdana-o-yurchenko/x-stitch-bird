@@ -2092,7 +2092,7 @@
   },
   "accessPage": {
     "title": "Access",
-    "intro": "Who may use what: each account’s plan, and features given by hand (testers). An ended plan or grant no longer counts; data made with a feature is never lost.",
+    "intro": "Who may use what: each account’s plan and its roles. An ended plan or role no longer counts; data is never lost.",
     "search": "Search by email",
     "loading": "Loading…",
     "failed": "Couldn’t load the accounts — try again later.",
@@ -2103,15 +2103,13 @@
     "plan_pro": "Pro",
     "until": "Until",
     "note": "Note",
-    "feature_stash": "My stash",
-    "feature_projects": "Projects",
     "save": "Save",
     "saveFailed": "Couldn’t save — try again.",
     "roles": "Roles",
-    "features": "Features",
-    "feature_design": "Design",
-    "feature_stitch": "Stitching",
-    "rolesHint": "One role: only its tabs; both: the switch; none: design."
+    "role_design": "Design",
+    "role_stitch": "Stitching",
+    "rolesHint": "One role: only its tabs; both: the switch; none: design.",
+    "rolesHintAdmin": "An admin with no roles has both."
   },
   "fabricsPage": {
     "title": "Fabrics",

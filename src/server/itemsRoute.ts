@@ -3,8 +3,8 @@ import { currentUserId } from "./auth";
 import { gate } from "./gate";
 
 /**
- * The gate of `/api/items/[kind]`: the signed-in user and the kind, when the kind exists and its feature allows
- * `need` (reading one's own data is allowed after access has gone — SPEC §15.68); else the answer to send.
+ * The gate of `/api/items/[kind]`: the signed-in user and the kind, when the kind exists and its role allows `need`
+ * (reading one's own data is allowed without the role — SPEC §15.68, §15.79); else the answer to send.
  */
 export async function itemsGate(kindParam: string, need: "use" | "read"): Promise<{ user: string; kind: ItemKindId } | Response> {
   if (!isItemKind(kindParam)) {
@@ -12,9 +12,9 @@ export async function itemsGate(kindParam: string, need: "use" | "read"): Promis
     if (!(await currentUserId())) return Response.json({ error: "Sign in first" }, { status: 401 });
     return Response.json({ error: "No such list" }, { status: 404 });
   }
-  const feature = itemKind(kindParam).feature;
-  if (feature) {
-    const g = await gate(feature, need);
+  const role = itemKind(kindParam).role;
+  if (role) {
+    const g = await gate(role, need);
     return g instanceof Response ? g : { user: g.user, kind: kindParam };
   }
   const user = await currentUserId();

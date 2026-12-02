@@ -36,7 +36,7 @@ export function useStashShort() {
 /**
  * "My stash" in a colour's or fabric's panel (SPEC §15.70): how much is there, and one-tap steps to add or take —
  * floss: skein, 1 m, leftovers; seed beads: pack, leftovers; big beads: piece, pack; Preciosa: 5 g, 10 g, leftovers,
- * per size; fabric: pieces, by the usual cuts or one's own size. Read-only when the feature has gone (§15.68).
+ * per size; fabric: pieces, by the usual cuts or one's own size. Read-only without the stitching role (§15.79).
  */
 export function StashSection({ refId, entry, kind }: { refId: string; entry?: ColorEntry; kind: "thread" | "bead" | "fabric" }) {
   const t = useTranslations("stash");
@@ -152,7 +152,7 @@ function FabricPieces({ refId, pieces, canEdit, plan }: { refId: string; pieces:
 
 /**
  * The stash in a line, for designing (SPEC §15.79): "у запасах: 3 мотки · відкладено 16 м · вільно 8 м" — nothing when
- * there's none of it (and no stash at all without its feature).
+ * there's none of it (and no stash at all signed out).
  */
 export function StashNote({ refId, kind }: { refId: string; kind: "thread" | "bead" | "fabric" }) {
   const t = useTranslations("stash");

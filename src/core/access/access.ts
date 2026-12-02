@@ -1,7 +1,6 @@
 /*
- * Who may use what (SPEC §15.68). Every feature that isn't for everyone is one line in FEATURES: who it's for, and
- * what someone who has lost it (a lapsed plan, a grant ended, a feature moved behind the paywall) may still do —
- * keep reading their own data, never lose it. The server decides with `featureLevel`; the browser only hides.
+ * Who may use what (SPEC §15.68, §15.79): an account's plan, and its roles — what the app is for this person. The
+ * server decides with `roleLevel`; the browser only hides.
  */
 
 /** An account's plan. Absent or ended: free. */
@@ -9,67 +8,54 @@ export const PLANS = ["free", "pro"] as const;
 export type Plan = (typeof PLANS)[number];
 export const isPlan = (v: unknown): v is Plan => typeof v === "string" && (PLANS as readonly string[]).includes(v);
 
-/**
- * Who a feature is for: `everyone` (signed out too), `signedIn`, `pro` (the plan), `grant` (only those given it by
- * hand), `admin`. A grant and the admin role pass every level.
- */
-export type Audience = "everyone" | "signedIn" | "pro" | "grant" | "admin";
-
-export interface Feature {
-  for: Audience;
-  /** Without access, one's own data can still be read (and removed) — never lost. */
+export interface Role {
+  /** Without the role, one's own data can still be read (and removed) — never lost. */
   keepsData: boolean;
 }
 
-export const FEATURES = {
-  /** My stash: floss, beads and fabric one has (SPEC §15.70). */
-  stash: { for: "grant", keepsData: true },
-  /** Projects: a pattern being stitched, its materials and status (SPEC §15.71). */
-  projects: { for: "grant", keepsData: true },
-  /** Roles (SPEC §15.79): what the app is for this person — designing patterns, stitching them, or both (the switch). */
-  design: { for: "grant", keepsData: false },
-  stitch: { for: "grant", keepsData: false },
-} as const satisfies Record<string, Feature>;
+/** Roles (SPEC §15.79), given by hand on the admin page: designing patterns, stitching them, or both (the switch). */
+export const ROLES = {
+  design: { keepsData: false },
+  /** Stitching: projects, their progress, the stash (SPEC §15.70, §15.71, §15.74) — the server keeps them to it. */
+  stitch: { keepsData: true },
+} as const satisfies Record<string, Role>;
 
-export type FeatureId = keyof typeof FEATURES;
-export const FEATURE_IDS = Object.keys(FEATURES) as FeatureId[];
-export const isFeatureId = (v: unknown): v is FeatureId => typeof v === "string" && v in FEATURES;
-/** The features that are roles (SPEC §15.79), listed apart on the admin page. */
-export const ROLE_IDS = ["design", "stitch"] as const satisfies readonly FeatureId[];
-export const isRole = (f: FeatureId) => (ROLE_IDS as readonly FeatureId[]).includes(f);
+export type RoleId = keyof typeof ROLES;
+export const ROLE_IDS = Object.keys(ROLES) as RoleId[];
+export const isRoleId = (v: unknown): v is RoleId => typeof v === "string" && Object.hasOwn(ROLES, v);
 
 /** Everything the rules look at about one person. */
 export interface Who {
   signedIn: boolean;
   admin: boolean;
   plan: Plan;
-  /** Features given to this person by hand (and not ended). */
-  grants: readonly FeatureId[];
+  /** Roles given to this person (and not ended). */
+  grants: readonly RoleId[];
 }
 
 export const NOBODY: Who = { signedIn: false, admin: false, plan: "free", grants: [] };
 
+/**
+ * The roles one has: those given. None given — designing, as the app always was; an admin with none given has both
+ * (an admin given some has just those, as anyone).
+ */
+export function rolesOf(who: Who): readonly RoleId[] {
+  if (!who.signedIn) return [];
+  if (who.grants.length) return who.grants;
+  return who.admin ? ROLE_IDS : ["design"];
+}
+
 /** `use`: everything; `read`: one's own data only (read and remove); `none`: not at all. */
 export type Level = "use" | "read" | "none";
 
-function allowed(audience: Audience, f: FeatureId, who: Who): boolean {
-  if (audience === "everyone") return true;
-  if (!who.signedIn) return false;
-  if (who.admin || who.grants.includes(f)) return true;
-  if (audience === "signedIn") return true;
-  if (audience === "pro") return who.plan === "pro";
-  return false;
+export function roleLevel(r: RoleId, who: Who): Level {
+  if (rolesOf(who).includes(r)) return "use";
+  return who.signedIn && ROLES[r].keepsData ? "read" : "none";
 }
 
-export function featureLevel(f: FeatureId, who: Who): Level {
-  const feature: Feature = FEATURES[f];
-  if (allowed(feature.for, f, who)) return "use";
-  return who.signedIn && feature.keepsData ? "read" : "none";
-}
-
-/** Every feature's level, as the browser gets it. */
-export const featureLevels = (who: Who): Record<FeatureId, Level> =>
-  Object.fromEntries(FEATURE_IDS.map((f) => [f, featureLevel(f, who)])) as Record<FeatureId, Level>;
+/** Every role's level, as the browser gets it. */
+export const roleLevels = (who: Who): Record<RoleId, Level> =>
+  Object.fromEntries(ROLE_IDS.map((r) => [r, roleLevel(r, who)])) as Record<RoleId, Level>;
 
 /*
  * What one account may keep (SPEC §15.35), per plan — sized to the Neon free plan (1 GB Postgres, 5 GB object

@@ -2895,22 +2895,26 @@ Design and its reasoning: `docs/backlog/totals-calculator.md`. Code: `core/calcu
 - `.xbird`: `base` (when not fabric), `thickness`, `margin`, `ease`, `tails` — optional; nonsense is dropped on
   reading. OXS keeps only the count.
 
-### 15.68 Who may use what: features, plans, grants (2026-12-01)
+### 15.68 Who may use what: plans and roles (2026-12-01; roles only since 2026-12-02)
 Design: `docs/backlog/fabrics-stash-projects.md` (A). Code: `core/access` (the rules), `server/access.ts` + `gate.ts`.
-- **Features** that aren't for everyone are one line each in `FEATURES` (`core/access/access.ts`): who it's for —
-  `everyone`, `signedIn`, `pro` (the plan), `grant` (only those given it by hand), `admin` — and `keepsData`. A grant
-  and the admin role pass every level. Today: **My stash** and **Projects**, `grant` (the author and testers only).
-- **Levels**: `use`; `read` — someone signed in without access may still read and remove their own data (a lapsed
-  plan, a grant ended, a feature moved behind the paywall: nothing is lost); `none`.
-- **Plan** per account (`account_plans`: free or pro, optional end) and **grants** (`feature_grants`: one feature for
-  one account, optional end, a note). Ended ones don't count. Absent: free.
+- **Roles** (§15.79), one line each in `ROLES` (`core/access/access.ts`): `design`, `stitch`, each with `keepsData`.
+  Given by hand on the admin page. `rolesOf(who)`: the ones given; none given — designing; an admin with none given —
+  both (an admin given some has just those, as anyone — so an admin can try one role on themselves).
+- **The features that were** (*My stash*, *Projects*, given by hand before the roles) are gone: the stash, projects
+  and their progress are the **stitching** role's. A grant of anything that is no role is ignored (and dropped the next
+  time the admin saves that account).
+- **Levels**: `use`; `read` — someone signed in without stitching may still read and remove their own stash and
+  projects (a role taken away: nothing is lost); `none`. Designing keeps nothing (`keepsData: false`).
+- **Plan** per account (`account_plans`: free or pro, optional end) and **roles** (`feature_grants` — the table's old
+  name: one role for one account, optional end, a note). Ended ones don't count. Absent: free; no role.
 - **Limits by plan** (§15.35): `PLAN_LIMITS` — patterns, photos, versions; Pro has the same numbers for now (lifting
   them is a number change). Saving a new pattern, a photo's room and the versions' room read the account's plan.
-- **The server decides**: a feature's routes start with `gate(feature, "use" | "read")` — 401 signed out, 403
-  `{ error: "feature" }` without access. `GET /api/account/access` gives the browser its plan and every feature's
-  level; `useFeature(id)` (`ui/account`) only hides what isn't the user's (`none` until the answer comes).
+- **The server decides**: a role's routes start with `gate(role, "use" | "read")` — 401 signed out, 403
+  `{ error: "role" }` without it; `/api/items` gates each kind by its `role` (stash, project, progress: `stitch`).
+  `GET /api/account/access` gives the browser its plan and every role's level; `useRole(id)` (`ui/account`) only
+  hides what isn't the user's (`none` until the answer comes).
 - **Access** page (`/access`, a tab for admins, beside Stats): search accounts by email; per account the plan
-  (Free · Pro, and *Until* for Pro), a note, a checkbox per feature with an optional end date, **Save**.
+  (Free · Pro, and *Until* for Pro), a note, a checkbox per role (*Дизайн*, *Вишивка*), **Save**.
   `GET /api/admin/access?q=`, `PUT /api/admin/access/[id]` — admins only.
 - Payments, when they come, only set the plan row.
 
@@ -2943,8 +2947,8 @@ Design: `docs/backlog/fabrics-stash-projects.md` (B). Code: `core/fabrics`, `ui/
 - **Counts**: any count now works exactly (12.5); only the legacy codes 14.01 / 16.01 mean 14 / 16 (`perInch`).
 
 ### 15.70 My stash (2026-12-01)
-Design: `docs/backlog/fabrics-stash-projects.md` (C). Code: `core/stash`, `editor/stash.ts`, `ui/stash`. Behind the
-feature `stash` (§15.68: for now the author and testers).
+Design: `docs/backlog/fabrics-stash-projects.md` (C). Code: `core/stash`, `editor/stash.ts`, `ui/stash`. The
+stitching role's (§15.68, §15.79).
 - On **Floss, Beads, Fabrics**: the quick filter **My stash** (how many colours / fabrics), a small spool in the
   corner of each card that has some (the amount on hover; in the compact list the amount as a column), and a **My
   stash** section in the panel.
@@ -2960,11 +2964,11 @@ feature `stash` (§15.68: for now the author and testers).
 - With projects (§15.71): *booked for projects: 0.7 m · free 16.3 m*.
 - Kept in the account (`user_items`, kind `stash`, ≤ 5000): one entry per floss colour, per bead colour (and Preciosa
   size), per fabric piece. A change shows at once and is saved 0.4 s later (taps in a row are one save); an entry left
-  with nothing is removed. Without the feature any more: amounts shown, *Remove from my stash* only.
+  with nothing is removed. Without the role any more: the server lets one read and remove one's own only.
 
 ### 15.71 Projects (2026-12-01; redesigned the same day)
 Designs: `docs/backlog/fabrics-stash-projects.md` (D), `docs/backlog/projects-redesign.md`. Code: `core/projects`,
-`editor/projects.ts`, `ui/projects`. Behind the feature `projects` (§15.68). Laid out like My patterns.
+`editor/projects.ts`, `ui/projects`. The stitching role's (§15.68, §15.79). Laid out like My patterns.
 - **Projects page** (`/projects`, tab *Projects* after Patterns): the project being stitched as the big card
   (*Stitching now*, its picture, facts, *Open the project →*, ⋯); when something is missing, one line — *Your 2 open
   projects lack 3 colours* — with *Shopping list →*; then *All projects*: a status filter (*All · Planned ·
@@ -3146,8 +3150,9 @@ bar: **пташечка-дизайнерка** / **пташечка-вишива
 font and the accent colour, ⇅ beside it; a click rolls the word over to the other, the page and the tabs fading out
 and back in around the change (nothing jumps; the tabs always in the middle of the bar on a wide screen) (kept in this browser; drawn right from the first paint — `<html data-mode>` / `data-modes`, like
 the account's guess). Who has which is the account's **roles**, given on the admin Access page (*Ролі: Дизайн,
-Вишивка* — grants `design`, `stitch`): one role — only its tabs, no switch; both (and admins) — the switch; none —
-design, as the app always was.
+Вишивка* — grants `design`, `stitch`): one role — only its tabs, no switch; both (and an admin given none) — the
+switch; none — design, as the app always was. The stitching role is also checked by the server: the stash, projects
+and their progress are its (§15.68). A page of the other role reached by a link goes to this one's main page.
 - **Дизайн**: tabs *Схеми · Муліне · Бісер · Тканини · Стібки · Перевірка застосунку*; the logo leads to My patterns.
   Floss / Beads: *Лише мої*, *У моїх схемах*; a colour's card shows the patterns using it, and the stash only as one
   line (*У запасах: 3 мотки · відкладено 16 м · вільно 8 м*; none — nothing). Fabrics likewise.
@@ -3179,8 +3184,8 @@ An account with the stitching role alone doesn't change patterns — and is told
   guess, waits a moment); the editor otherwise starts as before.
 - **The design pages** (Designs, Stitches, App check) reached by a link go to Projects.
 - New project *З файлу схеми* still keeps the file with the account's patterns (to count it) — not opened.
-Everyone else — both roles, the designing role, no role, signed out — as before. The browser only hides: like the
-features (§15.68), it's not a lock on the server.
+Everyone else — both roles, the designing role, no role, signed out — as before. Not editing patterns is the browser's
+(a stitcher's projects still keep a pattern's file in the account); the stitching role's data is the server's (§15.68).
 
 ### 15.81 Another app's progress, and finished ones, in every new project (2026-12-02)
 New project has three ways in — **my designs** (the designing role only, §15.80), **a pattern file**, **not in the app**

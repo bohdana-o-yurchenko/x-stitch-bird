@@ -68,19 +68,11 @@
   flex: 1 1 160px;
   min-width: 0;
 }
-.grant {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.date {
-  width: auto;
-}
 .spacer {
   flex: 1;
 }
 
-/* roles and features, each a labelled line */
+/* the roles, a labelled line */
 .groupLabel {
   min-width: 72px;
   color: var(--muted);

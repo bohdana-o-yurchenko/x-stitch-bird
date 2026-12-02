@@ -1,8 +1,8 @@
-import { featureLevel, NOBODY, type FeatureId, type Level } from "@/core/access/access";
+import { NOBODY, roleLevel, type Level, type RoleId } from "@/core/access/access";
 import { accessApi, type MyAccess } from "@/persistence";
 
 /*
- * The signed-in user's levels (SPEC §15.68), asked once per account and kept for the page's life. Only what to show
+ * The signed-in user's roles (SPEC §15.68, §15.79), asked once per account and kept for the page's life. Only what to show
  * depends on it — the server checks every request itself.
  */
 
@@ -19,7 +19,8 @@ function keptFor(user: string): MyAccess | null {
       kept = null;
     }
   }
-  return kept?.user === user ? kept.access : null;
+  // an answer from before roles (its features) isn't one
+  return kept?.user === user && kept.access?.roles ? kept.access : null;
 }
 function keep(user: string, access: MyAccess) {
   kept = { user, access };
@@ -69,8 +70,8 @@ export const accessStore = {
   },
 };
 
-/** A feature's level from what's known: signed out or not known yet, the rules for nobody. */
-export const levelOf = (access: MyAccess | null, f: FeatureId): Level => access?.features[f] ?? featureLevel(f, NOBODY);
+/** A role's level from what's known: signed out or not known yet, the rules for nobody. */
+export const levelOf = (access: MyAccess | null, r: RoleId): Level => access?.roles?.[r] ?? roleLevel(r, NOBODY);
 
-/** The admin page's calls (SPEC §15.68): accounts by email, and setting one's plan and grants. */
+/** The admin page's calls (SPEC §15.68): accounts by email, and setting one's plan and roles. */
 export const adminAccess = { list: accessApi.list, set: accessApi.set };

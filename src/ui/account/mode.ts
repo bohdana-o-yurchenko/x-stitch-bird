@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { MODES_KEY, MODE_KEY } from "./modeBoot";
-import { useFeatureKnown } from "./useFeature";
+import { useRoleKnown } from "./useRole";
 
 /**
  * Design or stitch (SPEC §15.79): what the app is for right now. Design — My patterns, the editor's tools, which
@@ -35,10 +35,10 @@ export function setMode(next: Mode) {
 
 /** The account's roles: which modes it has (null until the account's answer has come). */
 export function useRoles(): { design: boolean; stitch: boolean } | null {
-  const design = useFeatureKnown("design"), stitch = useFeatureKnown("stitch");
+  const design = useRoleKnown("design"), stitch = useRoleKnown("stitch");
   if (!design || !stitch) return null;
   const d = design === "use", st = stitch === "use";
-  // no role at all: the app as it always was — designing
+  // signed out (no role at all): the app as it always was — designing
   return d || st ? { design: d, stitch: st } : { design: true, stitch: false };
 }
 

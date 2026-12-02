@@ -26,7 +26,6 @@ import { ColourProjects, StashNote, StashSection, useStashShort } from "../stash
 import { useMode } from "../account/mode";
 import { STASH_FILTERS, stashFilters, type StashFilter } from "../stash/stashFilters";
 import { usePlan } from "../projects/useProjects";
-import { useFeature } from "../account/useFeature";
 import { useStash } from "../stash/useStash";
 import s from "./threads.module.css";
 
@@ -63,7 +62,6 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   /** One of my stash's filters (SPEC §15.78): in it, to buy, on its way, set aside, free, used up. */
   const [stashFilter, setStashFilter] = useState<StashFilter | null>(null);
   const plan = usePlan();
-  const projectsLevel = useFeature("projects");
   const stash = useStash();
   const stashShort = useStashShort();
   const [family, setFamily] = useState<Family | null>(null);
@@ -185,7 +183,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
               ]}
               stash={!stitching ? undefined : {
                 title: ts("filtersTitle"),
-                items: STASH_FILTERS.filter((f) => f === "in" || projectsLevel !== "none").map((f) => ({
+                items: STASH_FILTERS.filter((f) => f === "in" || stash.level !== "none").map((f) => ({
                   id: f === "in" ? "in-stash" : `stash-${f}`, label: ts(`filter_${f}`), on: stashFilter === f, set: (on: boolean) => setStashFilter(on ? f : null),
                   count: stash.items ? stashSets[f].size : "…",
                 })),
@@ -265,7 +263,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
                 onEdit={pickedItem.own ? () => setEditing({ kind, thread: pickedItem.own! }) : undefined}
                 onDelete={pickedItem.own ? () => setDeleting(pickedItem.own) : undefined}
                 extra={stitching ? <StashSection refId={pickedItem.entry.id} entry={pickedItem.entry} kind={kind} /> : <StashNote refId={pickedItem.entry.id} kind={kind} />}
-                projects={stitching && projectsLevel !== "none" ? <ColourProjects refId={pickedItem.entry.id} kind={kind} lib={lib} patternOf={patternOf} /> : undefined}
+                projects={stitching ? <ColourProjects refId={pickedItem.entry.id} kind={kind} lib={lib} patternOf={patternOf} /> : undefined}
               />
             )}
           </div>

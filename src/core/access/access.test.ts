@@ -1,48 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { featureLevel, featureLevels, FEATURES, NOBODY, type Audience, type Who } from "./access";
+import { isRoleId, NOBODY, roleLevel, roleLevels, rolesOf, type Who } from "./access";
 
 const who = (o: Partial<Who> = {}): Who => ({ signedIn: true, admin: false, plan: "free", grants: [], ...o });
 
-describe("who may use a feature (SPEC §15.68)", () => {
-  it("a granted feature: only those given it and admins; others signed in keep reading their own; signed out, nothing", () => {
-    expect(FEATURES.stash.for).toBe("grant");
-    expect(featureLevel("stash", who({ grants: ["stash"] }))).toBe("use");
-    expect(featureLevel("stash", who({ admin: true }))).toBe("use");
-    expect(featureLevel("stash", who({ plan: "pro" }))).toBe("read");
-    expect(featureLevel("stash", who({ grants: ["projects"] }))).toBe("read");
-    expect(featureLevel("stash", NOBODY)).toBe("none");
+describe("roles (SPEC §15.68, §15.79)", () => {
+  it("given by hand: each one only to whom it's given; none given — designing; signed out, none", () => {
+    expect(rolesOf(who({ grants: ["stitch"] }))).toEqual(["stitch"]);
+    expect(rolesOf(who({ grants: ["design", "stitch"] }))).toEqual(["design", "stitch"]);
+    expect(rolesOf(who())).toEqual(["design"]);
+    expect(rolesOf(who({ plan: "pro" }))).toEqual(["design"]);
+    expect(rolesOf(NOBODY)).toEqual([]);
   });
 
-  it("every audience, as one line of FEATURES would set it", () => {
-    const f = FEATURES as Record<string, { for: Audience; keepsData: boolean }>;
-    const was = { ...f.stash! };
-    const cases: [Audience, Who, string][] = [
-      ["everyone", NOBODY, "use"],
-      ["signedIn", NOBODY, "none"],
-      ["signedIn", who(), "use"],
-      ["pro", who(), "read"],
-      ["pro", who({ plan: "pro" }), "use"],
-      ["admin", who({ plan: "pro" }), "read"],
-      ["admin", who({ admin: true }), "use"],
-    ];
-    try {
-      for (const [audience, w, level] of cases) {
-        f.stash = { for: audience, keepsData: true };
-        expect([audience, featureLevel("stash", w)]).toEqual([audience, level]);
-      }
-      f.stash = { for: "pro", keepsData: false };
-      expect(featureLevel("stash", who())).toBe("none");
-    } finally {
-      f.stash = was;
-    }
+  it("an admin: both when none is given — just the ones given otherwise, as anyone", () => {
+    expect(rolesOf(who({ admin: true }))).toEqual(["design", "stitch"]);
+    expect(rolesOf(who({ admin: true, grants: ["design"] }))).toEqual(["design"]);
+    expect(rolesOf(who({ admin: true, grants: ["stitch"] }))).toEqual(["stitch"]);
   });
 
-  it("the browser gets every feature's level", () => {
-    expect(featureLevels(who({ grants: ["projects"] }))).toEqual({ stash: "read", projects: "use", design: "none", stitch: "none" });
+  it("stitching keeps one's data without the role: read (the stash, projects); designing keeps nothing", () => {
+    expect(roleLevel("stitch", who({ grants: ["stitch"] }))).toBe("use");
+    expect(roleLevel("stitch", who({ grants: ["design"] }))).toBe("read");
+    expect(roleLevel("stitch", who({ admin: true, grants: ["design"] }))).toBe("read");
+    expect(roleLevel("stitch", NOBODY)).toBe("none");
+    expect(roleLevel("design", who({ grants: ["stitch"] }))).toBe("none");
   });
 
-  it("roles (SPEC §15.79): given by hand, nothing kept without them; admins have both", () => {
-    expect(featureLevels(who({ grants: ["stitch"] }))).toMatchObject({ design: "none", stitch: "use" });
-    expect(featureLevels(who({ admin: true }))).toMatchObject({ design: "use", stitch: "use" });
+  it("the browser gets every role's level", () => {
+    expect(roleLevels(who({ grants: ["stitch"] }))).toEqual({ design: "none", stitch: "use" });
+    expect(roleLevels(who())).toEqual({ design: "use", stitch: "read" });
+    expect(roleLevels(who({ admin: true }))).toEqual({ design: "use", stitch: "use" });
+  });
+
+  it("the old features (My stash, Projects) are no roles", () => {
+    expect(["design", "stitch", "stash", "projects", "toString"].map(isRoleId)).toEqual([true, true, false, false, false]);
   });
 });
