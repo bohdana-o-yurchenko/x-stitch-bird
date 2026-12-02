@@ -17,6 +17,7 @@ import home from "../home/home.module.css";
 import { usePreview } from "../home/Tiles";
 import { focused, setFocus } from "@/editor/queue";
 import { useChange } from "./changes";
+import { useStitchOnly } from "../account/mode";
 import { percent, useProgressOf } from "./Progress";
 import { PatternPick } from "./PatternPick";
 import s from "./projects.module.css";
@@ -87,6 +88,8 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
   const t = useTranslations("projectsPage");
   const router = useRouter();
   const [dialog, setDialog] = useState<Dialog>(null);
+  // stitching only (SPEC §15.80): no chart made from the kit's photo (that's the editor)
+  const stitchOnly = !!useStitchOnly();
   if (!canEdit) return null;
   const photo = async () => {
     const image = await pickProjectPhoto(onNotice, t);
@@ -103,7 +106,7 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
   const items: MenuItem[] = [
     ...(!p.patternId ? [
       { label: p.image ? t("changePhoto") : t("addPhoto"), onClick: () => void photo() },
-      ...(p.image ? [{ label: t("chartFromPhoto"), onClick: () => void chart() }] : []),
+      ...(p.image && !stitchOnly ? [{ label: t("chartFromPhoto"), onClick: () => void chart() }] : []),
       ...(patterns?.length ? [{ label: t("linkPattern"), onClick: () => setDialog("link") }] : []),
       "-" as const,
     ] : []),

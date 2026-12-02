@@ -42,6 +42,22 @@ export function useRoles(): { design: boolean; stitch: boolean } | null {
   return d || st ? { design: d, stitch: st } : { design: true, stitch: false };
 }
 
+/**
+ * Stitching only (SPEC §15.80): patterns aren't edited — said plainly where one would. Null until known; this
+ * browser's guess (`guess`) meanwhile: the mode it kept is stitching and there was no switch.
+ */
+export function useStitchOnly(): boolean | null {
+  const roles = useRoles();
+  return roles ? roles.stitch && !roles.design : null;
+}
+export function guessStitchOnly(): boolean {
+  try {
+    return localStorage.getItem(KEY) === "stitch" && localStorage.getItem(MODES_KEY) !== "both";
+  } catch {
+    return false;
+  }
+}
+
 /** Both roles (the switch), kept for the next first paint. */
 export function rememberBoth(both: boolean) {
   try {

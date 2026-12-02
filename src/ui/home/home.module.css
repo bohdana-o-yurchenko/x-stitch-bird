@@ -684,3 +684,26 @@ button.preview {
     margin-left: 0;
   }
 }
+
+/* the editor, opened by an account that only stitches (SPEC §15.80): said plainly */
+.roleOnly {
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 560px;
+  padding-top: 72px;
+}
+.roleOnly h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 28px;
+}
+.roleOnly p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.roleButtons {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}

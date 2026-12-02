@@ -3170,6 +3170,18 @@ design, as the app always was.
   *Відповідники й схожі кольори*, closed at first (open or closed kept in this browser; it slides). Headings say
   *У моїх схемах* / *У моїх проєктах*.
 
+### 15.80 Stitching only: patterns aren't edited (2026-12-02)
+An account with the stitching role alone doesn't change patterns — and is told so plainly, never left guessing:
+- **A project's page**: no *Відкрити схему*; in its place *Схему тут не редагують: у вас роль «вишивальниця». Кольори й
+  хрестики з неї вже пораховані.* ⋯ has no *chart from the kit's photo*.
+- **The editor** (a link, an address): it doesn't start — *Редагування схем — для дизайнерок* with what the stitching
+  role is for, *До моїх проєктів* and *Написати нам* (support). Decided in the browser (the role, else this browser's
+  guess, waits a moment); the editor otherwise starts as before.
+- **The design pages** (Designs, Stitches, App check) reached by a link go to Projects.
+- New project *З файлу схеми* still keeps the file with the account's patterns (to count it) — not opened.
+Everyone else — both roles, the designing role, no role, signed out — as before. The browser only hides: like the
+features (§15.68), it's not a lock on the server.
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).

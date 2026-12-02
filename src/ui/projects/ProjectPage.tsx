@@ -29,6 +29,7 @@ import { Icon } from "../common/Icon";
 import { changeStatus } from "@/editor/queue";
 import { unpin } from "@/editor/orders";
 import { useProjectsPage } from "./useProjectsPage";
+import { useStitchOnly } from "../account/mode";
 import s from "./projects.module.css";
 
 const one = (n: number) => Math.round(n * 10) / 10;
@@ -43,7 +44,10 @@ const skeinsOf = (metres: number, brand: string) => (metres > 0 ? Math.ceil(metr
  */
 export default function ProjectPage({ id }: { id: string }) {
   const t = useTranslations("projectsPage");
+  const tr = useTranslations("roles");
   const locale = useLocale();
+  // stitching only (SPEC §15.80): the pattern isn't opened in the editor — said plainly
+  const stitchOnly = !!useStitchOnly();
   const { lib, allowed, projects, stash, plan, patterns, canEdit } = useProjectsPage();
   const [tab, setTab] = useState<"materials" | "buy">("materials");
   const [showMaterials, setShowMaterials] = useState(false);
@@ -118,11 +122,13 @@ export default function ProjectPage({ id }: { id: string }) {
               )}
             </div>
             <div className={s.sideActions}>
-              {pattern && <Link href={{ pathname: EDITOR, query: { open: pattern.id } }} className={cx(ui.btn, ui.primary, s.mainAction)} data-testid="project-open-pattern">{t("openPatternButton")}</Link>}
+              {pattern && !stitchOnly && <Link href={{ pathname: EDITOR, query: { open: pattern.id } }} className={cx(ui.btn, ui.primary, s.mainAction)} data-testid="project-open-pattern">{t("openPatternButton")}</Link>}
               {!p.patternId && canEdit && p.image && <button type="button" className={cx(ui.btn, s.mainAction)} onClick={() => void photo()}>{t("changePhoto")}</button>}
               <StarButton p={p} canEdit={canEdit} onNotice={setNotice} />
               <ProjectMenu project={p} canEdit={canEdit} onNotice={setNotice} onDeleted={() => history.back()} lib={lib} patterns={patterns} />
             </div>
+
+            {pattern && stitchOnly && <p className={cx(ui.hint, s.roleNote)} data-testid="pattern-not-editable">{tr("patternNote")}</p>}
 
             <section className={s.sideGroup}>
               <h3>{t("status")}</h3>

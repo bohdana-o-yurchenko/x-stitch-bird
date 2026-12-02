@@ -2623,5 +2623,12 @@
   "toastsPage": {
     "undo": "Undo",
     "close": "Close"
+  },
+  "roles": {
+    "editTitle": "Editing patterns is for designers",
+    "editBody": "Your account has the stitcher role: projects, stash and shopping. Patterns aren't changed here — only stitched from. If you need the designer role too, write to us.",
+    "toProjects": "To my projects",
+    "patternNote": "The pattern isn't edited here: you have the stitcher role. Its colours and crosses are already counted.",
+    "writeToUs": "Write to us"
   }
 }

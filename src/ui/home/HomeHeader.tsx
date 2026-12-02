@@ -55,6 +55,10 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
     if (!roles.stitch && mode === "stitch") setMode("design");
     if (!roles.design && mode === "design") setMode("stitch");
   }, [roles, mode]);
+  // stitching only (SPEC §15.80): the design pages aren't for it — to its projects
+  useEffect(() => {
+    if (roles && !roles.design && section && DESIGN_ONLY.includes(section)) router.replace(homeOf("stitch"));
+  }, [roles, section, router]);
   // a page of the other mode only, reached by a link (a pattern's "Start a project"): with both roles, the bar follows
   useEffect(() => {
     if (!section || !both) return;
