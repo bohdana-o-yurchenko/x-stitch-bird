@@ -3182,20 +3182,23 @@ An account with the stitching role alone doesn't change patterns — and is told
 Everyone else — both roles, the designing role, no role, signed out — as before. The browser only hides: like the
 features (§15.68), it's not a lock on the server.
 
-### 15.81 A project from another app's progress (2026-12-02)
-New project offers, besides my designs (the designing role only — §15.80), a pattern file and a kit or chart not in
-the app: **З прогресу Хрестиків** (.opgz) and **З прогресу Pattern Keeper** (.pk_progress). The file is read in the
-browser (`core/projects/progressFiles.ts`):
-- **Хрестики** — gzipped XML `<chart_progress>`: the chart's title, author, size and count, and every stitch done with
-  when (`stitched_time`, local time; full and part stitches count as crosses, backstitch lines and beads/knots are
-  said apart).
-- **Pattern Keeper** — MessagePack `["PatternKeeperAndroid", "chart_progress", 1, [2, <chart id>, [], <cells>, {}, {}]]`:
-  a cell per chart square, null or `[<timestamp>, <flag>]`; the name from the file's (`<chart>_<yymmdd>-<hhmm>`).
-- Neither holds the chart's colours or its total: the step offers *Додати файл схеми…* (.xbird, .oxs, .xsd — kept to
-  count it, not opened), else the crosses in all can be typed. Name and manufacturer (Хрестики's author) are filled.
-- Made: the status (*Вишиваю*, *На паузі* or *Завершено*), started the first day stitched (paused / finished the last),
-  and one logged day per day stitched — the history, the chart, the pace and the forecast at once.
-The pattern-file option no longer says the file is kept with my patterns.
+### 15.81 Another app's progress, and finished ones, in every new project (2026-12-02)
+New project has three ways in — **my designs** (the designing role only, §15.80), **a pattern file**, **not in the app**
+(a kit or a paper chart) — and the same last step for each:
+- **Прогрес** (optional): *З Хрестиків чи Pattern Keeper…* — a Хрестики .opgz or a Pattern Keeper .pk_progress (told
+  apart by content), read in the browser (`core/projects/progressFiles.ts`):
+  - Хрестики — gzipped XML `<chart_progress>`: the chart's title, author, size and count, every stitch done with when
+    (`stitched_time`, local time; full and part stitches are crosses; backstitch lines and beads/knots said apart);
+  - Pattern Keeper — MessagePack `["PatternKeeperAndroid", "chart_progress", 1, [2, <chart id>, [], <cells>, {}, {}]]`,
+    a cell per chart square, null or `[<timestamp>, <flag>]`; its name from the file's (`<chart>_<yymmdd>-<hhmm>`).
+  Neither holds the chart's colours or total — those are the pattern's (a design or a file), or typed. An empty name
+  and manufacturer are filled from it; the status becomes *Вишиваю*.
+- **Стан**: any of the six — *Завершено* too: a project finished before the app is just a new project, finished (the
+  separate "finished before" dialog is gone; My stats' button opens New project with it chosen). Started without a
+  progress file: *Почато* (and *Завершено* — finished, today by default) dates.
+- Made: started the first day stitched (paused / finished the last), and one logged day per day stitched.
+**On a project** — ⋯ and the *По днях* card: *Прогрес з файлу…* replaces its progress entirely by the file's (as often
+as wanted), with Undo; a project not started yet is being stitched from the file's first day.
 
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and

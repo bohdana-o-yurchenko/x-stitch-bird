@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { fabricName } from "@/core/fabrics/fabrics";
-import { emptyNeeds, newProject, type BeadNeed, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
+import { emptyNeeds, newProject, STATUSES, type BeadNeed, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { Modal, cx, ui } from "../common/widgets";
@@ -13,27 +13,33 @@ import { usePreview } from "../home/Tiles";
 import { CountSelect } from "../threads/FabricPick";
 import { ManualColours } from "./ManualColours";
 import { PatternPick } from "./PatternPick";
-import { readKeeperProgress, readXrestykyProgress, type ImportedProgress } from "@/core/projects/progressFiles";
-import { gunzipText } from "@/platform/files";
+import type { ImportedProgress } from "@/core/projects/progressFiles";
+import { today } from "@/core/projects/progress";
 import { useRoles } from "../account/mode";
+import { pickProgress } from "./progressFile";
 import { pickFile } from "@/platform/files";
 import { useCoverage } from "../stash/useCoverage";
 import { pickProjectPhoto, useProjectPicture } from "./parts";
 import s from "./projects.module.css";
 
-type Step = "how" | "pattern" | "manual" | "materials" | "progress";
-type Opened = Exclude<Status, "done"> | "done";
+type Step = "how" | "pattern" | "manual" | "materials";
+/** A rank after everyone's (made now: later than any made before). */
+const rankAtEnd = () => Date.now();
+/** Started: the days it was stitched matter. */
+const isStarted = (st: Status) => st === "active" || st === "paused" || st === "done";
 
 /**
- * A new project (SPEC §15.71, §15.77), in steps: from one of my patterns (picked from their pictures) — then its name,
- * manufacturer (the pattern's designer), *a kit or my stash?* and its status; or a kit / chart not in the app — a
- * name, manufacturer, crosses, its photo, *a kit or my stash?*: a kit brings everything (nothing more to type), from the
- * stash its fabric and its floss and beads are typed. `pattern`: started from a pattern — straight to the second step.
+ * A new project (SPEC §15.71, §15.77, §15.81), in steps: from one of my designs (picked from their pictures; the
+ * designing role only), a pattern file, or a kit / chart not in the app — a name, manufacturer, crosses, its photo,
+ * *a kit or my stash?* (a kit brings everything; from the stash its fabric and colours are typed). Then, for each, the
+ * same: another app's progress (optional — its days logged at once), the status — any, finished too (§15.75's "finished
+ * before" is this) — and, started, its dates. `pattern`: started from a pattern; `status`: the one to begin with.
  */
-export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onClose }: {
+export function NewProjectDialog({ lib, patterns, pattern: given, status: givenStatus, onCreate, onClose }: {
   lib: Library;
   patterns: PatternSummary[];
   pattern?: PatternSummary;
+  status?: Status;
   onCreate: (p: Project, needs: Needs | null, days?: { day: string; stitches: number }[]) => Promise<boolean>;
   onClose: () => void;
 }) {
@@ -43,7 +49,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
   const [query, setQuery] = useState("");
   const [fromStash, setFromStash] = useState(false);
   const [reading, setReading] = useState(false);
-  const [fileFailed, setFileFailed] = useState<"pattern" | "xrestyky" | "patternKeeper" | null>(null);
+  const [fileFailed, setFileFailed] = useState<"pattern" | "progress" | null>(null);
   // a pattern file straight into a project (SPEC §15.79): kept in the account to count it, not opened
   const readPattern = async (): Promise<PatternSummary | null> => {
     const f = await pickFile(".xbird,.json,.oxs,.xsd");
@@ -62,25 +68,17 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
     setMaker(p.designer ?? "");
     setStep("materials");
   };
-  // another app's progress (SPEC §15.81): its days and what it says of the chart
+  // another app's progress (SPEC §15.81), on top of any start: its days, and what it says of the chart
   const [imported, setImported] = useState<ImportedProgress | null>(null);
-  const fromProgress = async (app: "xrestyky" | "patternKeeper") => {
-    const f = await pickFile(app === "xrestyky" ? ".opgz" : ".pk_progress");
-    if (!f) return;
-    setReading(true);
+  const addProgress = async () => {
     setFileFailed(null);
-    try {
-      const p = app === "xrestyky" ? readXrestykyProgress(await gunzipText(f)) : readKeeperProgress(new Uint8Array(await f.arrayBuffer()), f.name);
-      setImported(p);
-      setPicked(null);
-      setName(p.name);
-      setMaker(p.author ?? "");
-      setStatus("active");
-      setStep("progress");
-    } catch {
-      setFileFailed(app);
-    }
-    setReading(false);
+    const p = await pickProgress();
+    if (!p) return;
+    if (p === "failed") return setFileFailed("progress");
+    setImported(p);
+    if (!name.trim() && !picked) setName(p.name);
+    if (!maker.trim() && p.author) setMaker(p.author);
+    if (!isStarted(status)) setStatus("active");
   };
   const roles = useRoles();
   const locale = useLocale();
@@ -94,7 +92,10 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
   const [picking, setPicking] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [source, setSource] = useState<Source>("kit");
-  const [status, setStatus] = useState<Opened>("wish");
+  const [status, setStatus] = useState<Status>(givenStatus ?? "wish");
+  // started without a progress file: when (finished: the day it was, today by default)
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState(today());
   const [stitches, setStitches] = useState("");
   const manual = !picked;
   const coverage = useCoverage(lib);
@@ -109,29 +110,27 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
   const shown = sorted.filter((p) => !query.trim() || p.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   const create = async () => {
-    // planned: into the queue, at its end (a rank after everyone's)
     const crosses = Math.round(Number(stitches.replace(/\s/g, "")));
     const sources = { fabric: source, floss: source, beads: source };
-    const p: Project = { ...newProject(picked?.id, (name.trim() || picked?.name || "").trim()), sources, status, ...(status !== "wish" ? { rank: Date.now() } : {}), ...(manual && crosses > 0 ? { stitches: crosses } : {}), ...(maker.trim() ? { maker: maker.trim() } : {}), ...(manual && image ? { image } : {}) };
+    // planned: into the queue, at its end (a rank after everyone's)
+    const p: Project = { ...newProject(picked?.id, (name.trim() || picked?.name || "").trim()), sources, status, ...(status !== "wish" ? { rank: rankAtEnd() } : {}), ...(manual && crosses > 0 ? { stitches: crosses } : {}), ...(maker.trim() ? { maker: maker.trim() } : {}), ...(manual && image ? { image } : {}) };
     if (!p.name) return false;
-    if (imported) {
-      // started the first day stitched; paused or finished on the last
-      const first = imported.days[0]?.day, last = imported.days[imported.days.length - 1]?.day;
+    if (isStarted(status)) {
+      // its days: from the progress file (the first and the last stitched), else as given (stitching: from today)
+      const first = imported ? imported.days[0]?.day : from || (status === "done" ? undefined : today());
+      const last = imported ? imported.days[imported.days.length - 1]?.day : status === "done" ? to || today() : status === "paused" ? today() : undefined;
       const at = (d: string) => new Date(`${d}T12:00:00`).getTime();
-      if (first) {
-        p.started = at(first);
-        p.events = [{ day: first, status: "active" }, ...(last && status !== "active" ? [{ day: last, status }] : [])];
-      }
-      if (status === "done") p.finished = last ? at(last) : Date.now();
-      // the chart's count, as the file says it (the fabric to cut is worked out from a chart added)
-      const blank = emptyNeeds();
-      if (imported.count) blank.fabric.count = imported.count;
-      return (await onCreate(p, picked ? null : blank, imported.days)) ? undefined : false;
+      if (first) p.started = at(first);
+      if (status === "done") p.finished = at(last ?? today());
+      p.events = [...(first ? [{ day: first, status: "active" as const }] : []), ...(last && status !== "active" ? [{ day: last, status }] : [])];
     }
-    // a kit without a pattern brings everything: nothing typed
-    return (await onCreate(p, manual ? (source === "kit" ? emptyNeeds() : needs) : null)) ? undefined : false;
+    // a kit without a pattern brings everything: nothing typed (the count as a progress file says it)
+    const blank = emptyNeeds();
+    if (imported?.count) blank.fabric.count = imported.count;
+    return (await onCreate(p, manual ? (source === "kit" ? blank : needs) : null, imported?.days)) ? undefined : false;
   };
 
+  const datesOk = !isStarted(status) || !!imported || ((status !== "done" || !!to) && (!from || !to || status !== "done" || from <= to));
   /** A button that moves to another step (the dialog stays open). */
   const go = (to: Step) => () => {
     setStep(to);
@@ -141,9 +140,8 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
   const buttons =
     step === "how" ? [{ label: t("cancel") }]
     : step === "pattern" ? [back("how"), { label: t("next"), primary: true, disabled: !picked, onClick: go("materials") }]
-    : step === "manual" ? [back("how"), { label: t("create"), primary: true, disabled: !name.trim(), onClick: create }]
-    : step === "progress" ? [back("how"), { label: t("create"), primary: true, disabled: !name.trim(), onClick: create }]
-    : [...(given ? [{ label: t("cancel") }] : [back(manual ? "manual" : "pattern")]), { label: t("create"), primary: true, disabled: manual && !name.trim(), onClick: create }];
+    : step === "manual" ? [back("how"), { label: t("create"), primary: true, disabled: !name.trim() || !datesOk, onClick: create }]
+    : [...(given ? [{ label: t("cancel") }] : [back(manual ? "manual" : "pattern")]), { label: t("create"), primary: true, disabled: (manual && !name.trim()) || !datesOk, onClick: create }];
 
   const sourceQuestion = (
     <div className={s.question}>
@@ -163,17 +161,45 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
       <div className={s.sourceRow}>
         <span>{t("status")}</span>
         <div className={ui.seg} role="radiogroup" aria-label={t("status")}>
-          {(step === "progress" ? (["active", "paused", "done"] as const) : (["wish", "gathered", "planned"] as const)).map((v) => (
+          {STATUSES.map((v) => (
             <button key={v} type="button" role="radio" aria-checked={status === v} className={cx(status === v && ui.on)} onClick={() => setStatus(v)} data-testid={`new-${v}`}>{t(`status_${v}`)}</button>
           ))}
         </div>
       </div>
       <p className={ui.hint}>{t(`statusHint_${status}`)}</p>
+      {/* started, without a progress file to say when: the dates */}
+      {isStarted(status) && !imported && (
+        <div className={s.row}>
+          <label className={ui.field}>{t("startedField")}<input className={ui.input} type="date" value={from} max={(status === "done" ? to : "") || today()} onChange={(e) => setFrom(e.target.value)} data-testid="new-started" /></label>
+          {status === "done" && <label className={ui.field}>{t("finishedField")}<input className={ui.input} type="date" value={to} max={today()} onChange={(e) => setTo(e.target.value)} data-testid="new-finished" /></label>}
+        </div>
+      )}
+    </div>
+  );
+  const appName = imported?.app === "xrestyky" ? "Хрестики" : "Pattern Keeper";
+  const progressQuestion = (
+    <div className={s.question} data-testid="new-progress">
+      <div className={s.sourceRow}>
+        <span>{t("progressFrom")}</span>
+        {imported ? (
+          <>
+            <span className={s.chartPicked} data-testid="progress-added">✓ {appName}</span>
+            <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setImported(null)}>{t("removeIt")}</button>
+          </>
+        ) : <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void addProgress()} data-testid="new-add-progress">{t("addProgress")}</button>}
+      </div>
+      {imported ? (
+        <div className={s.imported}>
+          <span>{t("importedDone", { n: imported.stitched.toLocaleString(locale), days: imported.days.length })}{imported.days.length ? ` · ${t("importedSpan", { from: dateOf(imported.days[0]!.day), to: dateOf(imported.days[imported.days.length - 1]!.day) })}` : ""}</span>
+          {(imported.backstitches || imported.objects) ? <span>{t("importedOther", { lines: imported.backstitches ?? 0, objects: imported.objects ?? 0 })}</span> : null}
+          {imported.w && imported.h ? <span>{t("importedChart", { w: imported.w, h: imported.h, count: imported.count ?? 14 })}</span> : null}
+        </div>
+      ) : <p className={ui.hint}>{fileFailed === "progress" ? <span className={ui.warn}>{t("progressFailed")}</span> : t("progressHint")}</p>}
     </div>
   );
 
   return (
-    <Modal title={t(step === "pattern" ? "pickPattern" : step === "manual" || step === "materials" || step === "progress" ? "aboutProject" : "newTitle")} wide onClose={onClose} buttons={buttons}>
+    <Modal title={t(step === "pattern" ? "pickPattern" : step === "manual" || step === "materials" ? "aboutProject" : "newTitle")} wide onClose={onClose} buttons={buttons}>
       <div className={s.wizard} data-testid={`new-project-${step}`}>
         {step === "how" && (
           <div className={s.choices}>
@@ -186,14 +212,6 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
             <button type="button" className={s.choice} disabled={reading} onClick={() => void fromFile()} data-testid="new-from-file">
               <b>{t("fromFile")}</b>
               <span>{fileFailed === "pattern" ? <span className={ui.warn}>{t("fileFailed")}</span> : t("fromFileHint")}</span>
-            </button>
-            <button type="button" className={s.choice} disabled={reading} onClick={() => void fromProgress("xrestyky")} data-testid="new-from-xrestyky">
-              <b>{t("fromXrestyky")}</b>
-              <span>{fileFailed === "xrestyky" ? <span className={ui.warn}>{t("progressFailed")}</span> : t("fromXrestykyHint")}</span>
-            </button>
-            <button type="button" className={s.choice} disabled={reading} onClick={() => void fromProgress("patternKeeper")} data-testid="new-from-keeper">
-              <b>{t("fromKeeper")}</b>
-              <span>{fileFailed === "patternKeeper" ? <span className={ui.warn}>{t("progressFailed")}</span> : t("fromKeeperHint")}</span>
             </button>
             <button type="button" className={s.choice} onClick={() => {
               setPicked(null);
@@ -254,6 +272,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
             </div>
             {notice && <p className={ui.warn}>{notice}</p>}
             {sourceQuestion}
+            {progressQuestion}
             {statusQuestion}
             {source === "stash" && <>
             <section className={s.block}>
@@ -288,42 +307,6 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
           </div>
         )}
 
-        {step === "progress" && imported && (
-          <div className={s.form}>
-            <div className={s.imported}>
-              <b>{t(imported.app === "xrestyky" ? "fromXrestyky" : "fromKeeper")}</b>
-              <span>{t("importedDone", { n: imported.stitched.toLocaleString(locale), days: imported.days.length })}{imported.days.length ? ` · ${t("importedSpan", { from: dateOf(imported.days[0]!.day), to: dateOf(imported.days[imported.days.length - 1]!.day) })}` : ""}</span>
-              {(imported.backstitches || imported.objects) ? <span>{t("importedOther", { lines: imported.backstitches ?? 0, objects: imported.objects ?? 0 })}</span> : null}
-              {imported.w && imported.h ? <span>{t("importedChart", { w: imported.w, h: imported.h, count: imported.count ?? 14 })}</span> : null}
-            </div>
-            <label className={ui.field}>
-              {t("name")}
-              <input className={ui.input} value={name} onChange={(e) => setName(e.target.value)} data-testid="new-project-name" />
-            </label>
-            <label className={ui.field}>
-              {t("maker")}
-              <input className={ui.input} placeholder={t("makerExample")} value={maker} onChange={(e) => setMaker(e.target.value)} data-testid="new-project-maker" />
-            </label>
-            {/* the chart itself: its colours and crosses in all (the progress file has neither) */}
-            <div className={s.question}>
-              <div className={s.sourceRow}>
-                <span>{t("theChart")}</span>
-                {picked ? <span className={s.chartPicked} data-testid="progress-chart">✓ {picked.name}</span>
-                  : <button type="button" className={cx(ui.btn, ui.sm)} disabled={reading} onClick={() => void readPattern().then((p) => p && setPicked(p))} data-testid="progress-add-chart">{reading ? t("readingFile") : t("addChartFile")}</button>}
-              </div>
-              <p className={ui.hint}>{fileFailed === "pattern" ? <span className={ui.warn}>{t("fileFailed")}</span> : t(picked ? "chartFileAdded" : "chartFileHint")}</p>
-            </div>
-            {!picked && (
-              <label className={ui.field}>
-                {t("stitchesLabel")}
-                <input className={ui.input} inputMode="numeric" placeholder={t("optional")} value={stitches} onChange={(e) => setStitches(e.target.value)} data-testid="new-project-stitches" />
-              </label>
-            )}
-            {sourceQuestion}
-            {statusQuestion}
-          </div>
-        )}
-
         {step === "materials" && (
           <div className={s.form}>
             {picked && (
@@ -342,6 +325,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
               </label>
             )}
             {sourceQuestion}
+            {progressQuestion}
             {statusQuestion}
           </div>
         )}

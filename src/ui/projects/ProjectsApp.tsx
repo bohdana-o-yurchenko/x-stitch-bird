@@ -3,23 +3,22 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { projectOrder, type ProjectPlan } from "@/core/projects/plan";
-import { inFocus, inQueue, MAX_FOCUS, type Needs, type Project } from "@/core/projects/projects";
+import { inFocus, inQueue, MAX_FOCUS, type Needs, type Project, type Status } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import { projectsStore } from "@/editor/projects";
 import type { PatternSummary } from "@/editor/types";
 import { Link, useRouter } from "@/i18n/navigation";
-import { Dropdown, cx, ui } from "../common/widgets";
+import { cx, ui } from "../common/widgets";
 import { Card } from "./Card";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { useChoice } from "../threads/useChoice";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { QueueIntro } from "./QueueIntro";
-import { AddFinishedDialog } from "./StatsPage";
 import { ProjectGroups } from "./ProjectGroups";
 import { lacksOf, projectHref, StarButton, useProjectPicture } from "./parts";
 import { percent, QuickLog, useProgress, useProgressOf } from "./Progress";
-import { putManyProgress } from "@/editor/progress";
+import { replaceProgress } from "@/editor/progress";
 import { useProjectsPage } from "./useProjectsPage";
 import s from "./projects.module.css";
 
@@ -36,16 +35,15 @@ export default function ProjectsApp() {
   const { byProject } = useProgress();
   const [view, setView] = useChoice("stitchwork.projectsView", ["list", "gallery"] as const, "list");
   const [by, setBy] = useChoice("stitchwork.projectsBy", ["status", "maker"] as const, "status");
-  const [adding, setAdding] = useState<{ pattern?: PatternSummary } | null>(null);
-  const [addingDone, setAddingDone] = useState(false);
+  const [adding, setAdding] = useState<{ pattern?: PatternSummary; status?: Status } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  // started from a pattern (My patterns, the editor): /projects?new=<pattern id>
+  // started from a pattern (My patterns, the editor): /projects?new=<pattern id>; a finished one (My stats): ?new=done
   useEffect(() => {
     if (!patterns) return;
     const id = new URLSearchParams(window.location.search).get("new");
     if (!id) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAdding({ pattern: patterns.find((p) => p.id === id) });
+    setAdding(id === "done" ? { status: "done" } : { pattern: patterns.find((p) => p.id === id) });
     window.history.replaceState(null, "", window.location.pathname);
   }, [patterns]);
 
@@ -65,17 +63,12 @@ export default function ProjectsApp() {
     const at = p.patternId ? patterns?.find((x) => x.id === p.patternId)?.updatedAt : undefined;
     if (!(await projectsStore.put({ ...made, ...(at && made.needs ? { needsAt: at } : {}) }))) return false;
     // another app's progress (SPEC §15.81): its days, logged
-    if (days?.length) await putManyProgress(days.map((d) => ({ project: made.id, day: d.day, stitches: d.stitches })));
+    if (days?.length) await replaceProgress(made.id, days);
     router.push(`/projects/${made.id.slice("project:".length)}`);
     return true;
   };
-  const newMenu = canEdit && (
-    <Dropdown className={cx(ui.btn, ui.primary)} label={t("add")} items={[
-      { label: t("newProjectMenu"), onClick: () => setAdding({}) },
-      "-",
-      { label: t("finishedBeforeMenu"), onClick: () => setAddingDone(true) },
-    ]} />
-  );
+  // one way in, whatever it is — finished before the app too (SPEC §15.81)
+  const newMenu = canEdit && <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => setAdding({})}>{t("add")}</button>;
 
   return (
     <div className={home.page}>
@@ -144,8 +137,7 @@ export default function ProjectsApp() {
         {projects.failed && list && <p className={ui.warn} role="alert">{t("notSaved")}</p>}
       </main>
       <HomeFooter />
-      {addingDone && <AddFinishedDialog onClose={() => setAddingDone(false)} />}
-      {adding && patterns && <NewProjectDialog lib={lib} patterns={patterns} pattern={adding.pattern} onClose={() => setAdding(null)} onCreate={create} />}
+      {adding && patterns && <NewProjectDialog lib={lib} patterns={patterns} pattern={adding.pattern} status={adding.status} onClose={() => setAdding(null)} onCreate={create} />}
     </div>
   );
 }

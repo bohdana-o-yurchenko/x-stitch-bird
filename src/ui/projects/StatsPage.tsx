@@ -3,18 +3,17 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { today, totalOf } from "@/core/projects/progress";
-import { emptyNeeds, newProject, type Project } from "@/core/projects/projects";
+import type { Project } from "@/core/projects/projects";
 import { yearStats } from "@/core/projects/stats";
 import type { Library } from "@/editor/library";
-import { projectsStore } from "@/editor/projects";
 import type { PatternSummary } from "@/editor/types";
 import { Link } from "@/i18n/navigation";
 import { Bars } from "../charts/Charts";
-import { Modal, cx, ui } from "../common/widgets";
+import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { Tile } from "../home/Tiles";
-import { pickProjectPhoto, projectHref, useProjectPicture } from "./parts";
+import { projectHref, useProjectPicture } from "./parts";
 import { percent, useProgress, useProgressOf } from "./Progress";
 import { ShareDialog } from "./Share";
 import { useProjectsPage } from "./useProjectsPage";
@@ -31,7 +30,6 @@ export default function StatsPage({ year: param }: { year: string | null }) {
   const locale = useLocale();
   const { lib, allowed, projects, patterns, canEdit } = useProjectsPage();
   const { byProject } = useProgress();
-  const [adding, setAdding] = useState(false);
   const [sharing, setSharing] = useState(false);
   if (!allowed) return null;
   const list = projects.items ? [...projects.items.values()] : null;
@@ -95,7 +93,7 @@ export default function StatsPage({ year: param }: { year: string | null }) {
         )}
 
         <Card title={t("finishedIn", { n: y.finished.length })} meta={y.fastest ? t("fastest", { name: y.fastest.project.name, n: n(Math.round(y.fastest.perDay)) }) : null}
-          actions={canEdit ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setAdding(true)} data-testid="add-finished">{t("addFinished")}</button> : null}>
+          actions={canEdit ? <Link href="/projects?new=done" className={cx(ui.btn, ui.sm)} data-testid="add-finished">{t("addFinished")}</Link> : null}>
           {y.finished.length ? (
             <div className={cx(home.grid, s.cardGrid)}>{y.finished.map((p) => <FinishedCard key={p.id} lib={lib} p={p} pattern={patternOf(p)} />)}</div>
           ) : <p className={ui.hint}>{t("noneFinished")}</p>}
@@ -119,7 +117,6 @@ export default function StatsPage({ year: param }: { year: string | null }) {
         )}
       </main>
       <HomeFooter />
-      {adding && <AddFinishedDialog onClose={() => setAdding(false)} />}
       {sharing && <ShareDialog kind="year" stats={y} year={year} projects={list} lib={lib} patterns={patterns} onClose={() => setSharing(false)} />}
     </div>
   );
@@ -154,40 +151,3 @@ function FinishedCard({ lib, p, pattern }: { lib: Library; p: Project; pattern: 
     sub={[p.finished ? new Date(p.finished).toLocaleDateString(locale) : null, total ? total.toLocaleString(locale) : null].filter(Boolean).join(" · ")} />;
 }
 
-/** A project from before the app, already finished: its name, photo, crosses and dates — so past years fill in. */
-export function AddFinishedDialog({ onClose }: { onClose: () => void }) {
-  const t = useTranslations("projectsPage");
-  const [name, setName] = useState("");
-  const [stitches, setStitches] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState(today());
-  const [image, setImage] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const ok = !!name.trim() && !!to && (!from || from <= to);
-  const save = async () => {
-    if (!ok) return false;
-    const at = (d: string) => Date.parse(`${d}T12:00:00`);
-    const crosses = Math.round(Number(stitches.replace(/\s/g, "")));
-    const p: Project = { ...newProject(undefined, name.trim()), status: "done", needs: emptyNeeds(), finished: at(to), ...(from ? { started: at(from) } : {}), ...(crosses > 0 ? { stitches: crosses } : {}), ...(image ? { image } : {}),
-      events: [...(from ? [{ day: from, status: "active" as const }] : []), { day: to, status: "done" as const }] };
-    if (!(await projectsStore.put(p))) return false;
-  };
-  return (
-    <Modal title={t("addFinished")} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("addIt"), primary: true, disabled: !ok, onClick: save }]}>
-      <div className={s.form} data-testid="add-finished-dialog">
-        <p className={ui.hint}>{t("addFinishedHint")}</p>
-        <label className={ui.field}>{t("name")}<input className={ui.input} autoFocus value={name} onChange={(e) => setName(e.target.value)} /></label>
-        <label className={ui.field}>{t("stitchesLabel")}<input className={ui.input} inputMode="numeric" placeholder={t("optional")} value={stitches} onChange={(e) => setStitches(e.target.value)} /></label>
-        <div className={s.row}>
-          <label className={ui.field}>{t("startedField")}<input className={ui.input} type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} /></label>
-          <label className={ui.field}>{t("finishedField")}<input className={ui.input} type="date" value={to} max={today()} onChange={(e) => setTo(e.target.value)} /></label>
-        </div>
-        <button type="button" className={cx(ui.btn, ui.sm)} onClick={async () => {
-          const id = await pickProjectPhoto(setNotice, t);
-          if (id) setImage(id);
-        }}>{image ? t("changePhoto") : t("addPhoto")}</button>
-        {notice && <p className={ui.warn}>{notice}</p>}
-      </div>
-    </Modal>
-  );
-}

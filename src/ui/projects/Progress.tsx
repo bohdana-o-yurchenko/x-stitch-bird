@@ -4,7 +4,9 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import { useLocale, useTranslations } from "next-intl";
 import { dayAtPace, forecast as forecastOf, history, pace as paceOf, paceToFinishBy, pausedSpans, today, totalOf, type HistoryDay, type ProgressEntry } from "@/core/projects/progress";
 import type { Project } from "@/core/projects/projects";
-import { deleteProgress, progressStore, putProgress, type ProgressState } from "@/editor/progress";
+import { deleteProgress, progressStore, putProgress, replaceProgress, type ProgressState } from "@/editor/progress";
+import { projectsStore, snapshot } from "@/editor/projects";
+import { pickProgress } from "./progressFile";
 import { useFeature } from "../account/useFeature";
 import { useSession } from "../account/useSession";
 import { Bars, ProgressLine } from "../charts/Charts";
@@ -208,6 +210,36 @@ export function LogDialog({ p, total, doneBefore, entry, onClose }: { p: Project
   );
 }
 
+/**
+ * Another app's progress put on a project (SPEC §15.81): its days replace the project's entirely (as often as wanted);
+ * a project not started yet is being stitched now, from the file's first day. Said with Undo.
+ */
+export function useImportProgress() {
+  const t = useTranslations("projectsPage");
+  const locale = useLocale();
+  const run = useChange();
+  return async (p: Project, onError: (text: string) => void) => {
+    const got = await pickProgress();
+    if (!got) return;
+    if (got === "failed") return onError(t("progressFailed"));
+    const first = got.days[0]?.day;
+    await run(async () => {
+      const before = snapshot({ projects: [p.id] });
+      const undo = await replaceProgress(p.id, got.days);
+      if (!undo) return null;
+      if (first) {
+        const at = new Date(`${first}T12:00:00`).getTime();
+        await projectsStore.update(p.id, (q) => {
+          const started = Math.min(q.started ?? at, at);
+          if (q.status === "active" || q.status === "paused" || q.status === "done") return { ...q, started };
+          return { ...q, status: "active", started, events: [...(q.events ?? []).filter((e) => e.day !== first), { day: first, status: "active" as const }] };
+        });
+      }
+      return async () => (await undo()) && (await before());
+    }, () => t("progressReplaced", { app: got.app === "xrestyky" ? "Хрестики" : "Pattern Keeper", days: got.days.length, n: got.stitched.toLocaleString(locale) }));
+  };
+}
+
 /** A project's history: the chart (crosses by day, the forecast, pauses) and the days, newest first, with its status changes. */
 export function HistoryTab({ p, canEdit }: { p: Project; canEdit: boolean }) {
   const t = useTranslations("projectsPage");
@@ -216,6 +248,8 @@ export function HistoryTab({ p, canEdit }: { p: Project; canEdit: boolean }) {
   const run = useChange();
   const g = useProgressOf(p);
   const [editing, setEditing] = useState<HistoryDay | "new" | null>(null);
+  const importProgress = useImportProgress();
+  const [failed, setFailed] = useState<string | null>(null);
   const [whatIf, setWhatIf] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
   const pick = (day: string) => {
@@ -238,7 +272,11 @@ export function HistoryTab({ p, canEdit }: { p: Project; canEdit: boolean }) {
   return (
     <div className={s.history} data-testid="history">
       <Card title={t("byDayTitle")} meta={g.days.length ? stats : null}
-        actions={canEdit ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setEditing("new")} data-testid="add-day">{t("addDay")}</button> : null}>
+        actions={canEdit ? <>
+          <button type="button" className={cx(ui.btn, ui.sm)} title={t("progressFromFileTitle")} onClick={() => void importProgress(p, setFailed)} data-testid="import-progress">{t("progressFromFile")}</button>
+          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setEditing("new")} data-testid="add-day">{t("addDay")}</button>
+        </> : null}>
+        {failed && <p className={ui.warn} role="alert">{failed}</p>}
         {g.days.length > 0 ? (
           <ProgressLine locale={locale} label={t("chartLabel", { name: p.name })} target={g.total} forecast={g.forecast} paused={g.paused} onPick={pick}
             points={g.days.map((d) => ({ day: d.entry.day, value: d.total, tip: <>{longDate(d.entry.day, locale)}<br /><b>+{n(d.stitches)}</b> · {n(d.total)}{d.done !== null ? ` · ${percent(d.done, locale)}` : ""}</> }))} />

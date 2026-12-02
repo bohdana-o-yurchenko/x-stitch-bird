@@ -74,22 +74,33 @@ export async function putProgress(entry: Omit<ProgressEntry, "id">, was?: Progre
   };
 }
 
-/**
- * Many days logged at once — a project made from another app's progress (SPEC §15.81) — saved in batches the server
- * takes; false (nothing kept here) when they couldn't be.
- */
-export async function putManyProgress(entries: Omit<ProgressEntry, "id">[]): Promise<boolean> {
-  if (!state.byProject) return false;
-  const next = entries.map((e) => ({ ...e, id: progressId(e.project, e.day) }));
-  const ids = new Set(next.map((e) => e.id)), before = all();
-  set([...before.filter((e) => !ids.has(e.id)), ...next]);
-  for (let i = 0; i < next.length; i += MAX_CHANGES)
-    if (!(await api.change(next.slice(i, i + MAX_CHANGES), []))) {
-      set(before);
-      emit({ failed: true });
-      return false;
-    }
+/** Saves and removes in batches the server takes. */
+async function changeAll(put: ProgressEntry[], remove: string[]): Promise<boolean> {
+  for (let i = 0; i < Math.max(put.length, remove.length); i += MAX_CHANGES / 2)
+    if (!(await api.change(put.slice(i, i + MAX_CHANGES / 2), remove.slice(i, i + MAX_CHANGES / 2)))) return false;
   return true;
+}
+
+/**
+ * A project's progress replaced entirely by another app's (SPEC §15.81): its days, one entry each, the ones it had
+ * gone. Gives back its Undo (the days as they were); null — nothing changed — when it couldn't be saved.
+ */
+export async function replaceProgress(project: string, days: readonly { day: string; stitches: number }[]): Promise<Undo | null> {
+  if (!state.byProject) return null;
+  const before = all(), old = before.filter((e) => e.project === project);
+  const next: ProgressEntry[] = days.map((d) => ({ id: progressId(project, d.day), project, day: d.day, stitches: d.stitches }));
+  const ids = new Set(next.map((e) => e.id));
+  set([...before.filter((e) => e.project !== project), ...next]);
+  if (!(await changeAll(next, old.map((e) => e.id).filter((id) => !ids.has(id))))) {
+    set(before);
+    emit({ failed: true });
+    return null;
+  }
+  return async () => {
+    const was = new Set(old.map((e) => e.id));
+    set([...all().filter((e) => e.project !== project), ...old]);
+    return changeAll(old, next.map((e) => e.id).filter((id) => !was.has(id)));
+  };
 }
 
 export async function deleteProgress(entry: ProgressEntry): Promise<Undo | null> {

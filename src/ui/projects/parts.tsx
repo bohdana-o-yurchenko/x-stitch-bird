@@ -18,7 +18,7 @@ import { usePreview } from "../home/Tiles";
 import { focused, setFocus } from "@/editor/queue";
 import { useChange } from "./changes";
 import { useStitchOnly } from "../account/mode";
-import { percent, useProgressOf } from "./Progress";
+import { percent, useImportProgress, useProgressOf } from "./Progress";
 import { PatternPick } from "./PatternPick";
 import s from "./projects.module.css";
 
@@ -90,6 +90,7 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
   const [dialog, setDialog] = useState<Dialog>(null);
   // stitching only (SPEC §15.80): no chart made from the kit's photo (that's the editor)
   const stitchOnly = !!useStitchOnly();
+  const importProgress = useImportProgress();
   if (!canEdit) return null;
   const photo = async () => {
     const image = await pickProjectPhoto(onNotice, t);
@@ -104,6 +105,8 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
     router.push(EDITOR);
   };
   const items: MenuItem[] = [
+    { label: t("progressFromFile"), onClick: () => void importProgress(p, onNotice) },
+    "-",
     ...(!p.patternId ? [
       { label: p.image ? t("changePhoto") : t("addPhoto"), onClick: () => void photo() },
       ...(p.image && !stitchOnly ? [{ label: t("chartFromPhoto"), onClick: () => void chart() }] : []),
