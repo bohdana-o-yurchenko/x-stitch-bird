@@ -1662,7 +1662,8 @@
   .fixedMain.fixedMain {
     flex: 1 1 0;
     min-height: 0;
-    padding-bottom: 16px;
+    /* the columns reach the footer: their own room at the bottom is inside them */
+    padding-bottom: 0;
   }
   .fixedMain .workspace {
     flex: 1;
@@ -1676,12 +1677,17 @@
     scrollbar-width: thin;
     scrollbar-gutter: stable;
   }
+  /* what's in a column keeps its size: the column scrolls, nothing in it is squeezed (a card was, to its border) */
+  .fixedMain .side > *,
+  .fixedMain .content > * {
+    flex-shrink: 0;
+  }
   .fixedMain .side {
-    padding-right: 6px;
+    padding: 0 6px 16px 0;
   }
   /* room for a card's outline and the focus ring */
   .fixedMain .content {
-    padding: 0 6px 12px 2px;
+    padding: 0 6px 16px 2px;
   }
 }
 .titleBlock .back {
