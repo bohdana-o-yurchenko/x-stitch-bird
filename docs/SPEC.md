@@ -3227,6 +3227,15 @@ as wanted), with Undo; a project not started yet is being stitched from the file
 - **⋯** in the same order: open first (a project: its pattern, designing only), what's done with it, Delete last.
 - **Empty**: the bird, a title, a line, the way to start.
 
+### 15.84 Shopping, a page of its own (2026-12-02)
+- **Покупки** (`/shopping`; `/projects/buy` leads there) — a tab of stitching, laid out as Floss and Beads: the open
+  projects on the left as the brands are (each with how many it lacks; *Усі відкриті* at the bottom), the head (*Що
+  купити* and how many, Copy, CSV), the lists — each scrolling on its own.
+- **Its rows**: fixed columns — nothing moves when a row's state changes; *Замовлено* and *Отримано* in the same place,
+  ⋯ (cancel the order) in a column of its own; − / + real buttons; ordering and receiving at once (no slide).
+- **A project's page**, as Floss: from 881 px its column and its content scroll on their own; *← Проєкти* above the
+  name (the two columns start level).
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).

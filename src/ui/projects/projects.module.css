@@ -501,12 +501,6 @@
 }
 
 /* ordering, in the row (SPEC §15.77): on its way tinted, received green */
-.rowComing td {
-  background: color-mix(in srgb, var(--accent2) 8%, var(--panel));
-}
-.rowGot td {
-  background: color-mix(in srgb, #2f8a52 9%, var(--panel));
-}
 .wordComing {
   color: var(--accent2);
   border-color: color-mix(in srgb, var(--accent2) 45%, transparent);
@@ -516,8 +510,10 @@
   border-color: color-mix(in srgb, #2f8a52 45%, transparent);
 }
 .stepperN {
-  min-width: 64px;
+  min-width: 70px;
+  padding: 0 4px;
   text-align: center;
+  white-space: nowrap;
 }
 /* a wished-for project's list: what it would lack */
 .wishNote {
@@ -1653,19 +1649,44 @@
   line-height: 20px;
 }
 
-/* a project's page (SPEC §15.82): its column stays in view, the way back on top of it */
+/*
+ * a project's page (SPEC §15.84), as Floss and Beads: from 881 px the page itself doesn't scroll — it takes the room
+ * under the bar, and its column and its content each scroll on their own. `.fixedPage.fixedPage`: over home's .page.
+ */
 @media (min-width: 881px) {
-  .side {
-    position: sticky;
-    top: 16px;
-    max-height: calc(100vh - 140px);
+  .fixedPage.fixedPage {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .fixedMain.fixedMain {
+    flex: 1 1 0;
+    min-height: 0;
+    padding-bottom: 16px;
+  }
+  .fixedMain .workspace {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .fixedMain .side,
+  .fixedMain .content {
+    min-height: 0;
     overflow-y: auto;
-    padding-right: 4px;
     scrollbar-width: thin;
+    scrollbar-gutter: stable;
+  }
+  .fixedMain .side {
+    padding-right: 6px;
+  }
+  /* room for a card's outline and the focus ring */
+  .fixedMain .content {
+    padding: 0 6px 12px 2px;
   }
 }
-.side .back {
-  margin-bottom: -6px;
+.titleBlock .back {
+  margin-bottom: 4px;
+  font-size: 13px;
 }
 /* the materials, folded to one line: it opens in place */
 .matFold {
@@ -1734,4 +1755,37 @@
   .matArrow {
     transition: none;
   }
+}
+
+/* shopping rows (SPEC §15.84): fixed columns — nothing moves when a row's state changes; Ordered and Received in one
+   place, the menu in a column of its own; − / + real buttons */
+.buyRows {
+  table-layout: fixed;
+}
+.buyRows th:nth-child(2),
+.buyRows td:nth-child(2) {
+  width: 130px;
+}
+.buyRows th:nth-child(3),
+.buyRows td:nth-child(3) {
+  width: 190px;
+}
+.buyRows th:nth-child(4),
+.buyRows td:nth-child(4) {
+  width: 120px;
+}
+.buyRows th:nth-child(5),
+.buyRows td:nth-child(5) {
+  width: 40px;
+}
+.rowAction {
+  min-width: 96px;
+  justify-content: center;
+}
+.stepBtn {
+  min-width: 28px;
+  justify-content: center;
+}
+.rowGot td {
+  color: var(--muted);
 }

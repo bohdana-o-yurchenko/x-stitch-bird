@@ -97,7 +97,7 @@ export default function ProjectsApp() {
 
         {missing > 0 && (
           <Card title={t("toBuyTab")} testId="projects-missing" meta={t("missingSummary", { colours: plan!.toBuy.threads.length + plan!.toBuy.beads.length, fabrics: plan!.toBuy.fabrics.length, projects: openCount })}
-            actions={<Link href="/projects/buy" className={cx(ui.btn, ui.sm)} data-testid="projects-to-buy">{t("shoppingList")}</Link>} />
+            actions={<Link href="/shopping" className={cx(ui.btn, ui.sm)} data-testid="projects-to-buy">{t("shoppingList")}</Link>} />
         )}
 
         <QueueIntro />

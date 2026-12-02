@@ -1366,7 +1366,8 @@
     "role_stitch": "stitcher",
     "modeSwitchTo": "Switch to {role}",
     "sortDesigner": "By designer",
-    "noDesigner": "No designer"
+    "noDesigner": "No designer",
+    "shopping": "Shopping"
   },
   "threadForm": {
     "brand": "Brand",
@@ -2640,7 +2641,8 @@
     "forecastPaused": "paused — it comes back when stitching does.",
     "forecastNoTotal": "appears once the crosses in the chart are known.",
     "forecastNoDays": "appears after a few days are logged.",
-    "searchProjects": "Name, manufacturer or pattern"
+    "searchProjects": "Name, manufacturer or pattern",
+    "allOpenShort": "All open"
   },
   "toastsPage": {
     "undo": "Undo",

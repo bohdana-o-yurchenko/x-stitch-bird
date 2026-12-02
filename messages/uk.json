@@ -1366,7 +1366,8 @@
     "role_stitch": "вишивальниця",
     "modeSwitchTo": "Перемкнутися: {role}",
     "sortDesigner": "За дизайнером",
-    "noDesigner": "Без дизайнера"
+    "noDesigner": "Без дизайнера",
+    "shopping": "Покупки"
   },
   "threadForm": {
     "brand": "Бренд",
@@ -2640,7 +2641,8 @@
     "forecastPaused": "на паузі — повернеться разом із вишиванням.",
     "forecastNoTotal": "з'явиться, коли відома кількість хрестиків у схемі.",
     "forecastNoDays": "з'явиться після кількох записаних днів.",
-    "searchProjects": "Назва, виробник чи схема"
+    "searchProjects": "Назва, виробник чи схема",
+    "allOpenShort": "Усі відкриті"
   },
   "toastsPage": {
     "undo": "Скасувати",

@@ -19,7 +19,7 @@ export interface QuickFilter {
  * with how many each holds — a brand's series (articles) as branches under it, folded away unless it's the one
  * chosen — and All. Your own brands can be renamed or deleted (`tools`).
  */
-export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, series, onSeries, filtering, tools, testId = "thread-brands" }: {
+export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, series, onSeries, filtering, tools, testId = "thread-brands", labelOf, all }: {
   quick: readonly QuickFilter[];
   /** My stash's filters (SPEC §15.78), one at a time, under their own heading. */
   stash?: { title: string; items: readonly QuickFilter[] };
@@ -36,20 +36,26 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
   /** Rename / delete for a brand of one's own. */
   tools?: (b: string) => { rename: () => void; remove: () => void } | null;
   testId?: string;
+  /** What a line says (its key otherwise) — the Shopping page's projects, by id. */
+  labelOf?: (b: string) => string;
+  /** The "all" line: its name and count (All brands, the sum, otherwise). */
+  all?: { label: string; count: number };
 }) {
   const t = useTranslations("threadsPage");
   return (
     <nav className={s.brandList} aria-label={t("brands")} data-testid={testId}>
       {/* across every brand: which colours the brands below hold */}
-      <div className={s.quick}>
-        {quick.map((q) => (
-          <label key={q.id} className={cx(s.switch, s.quickRow)} data-testid={q.id}>
-            <input type="checkbox" checked={q.on} onChange={(e) => q.set(e.target.checked)} />
-            <span>{q.label}</span>
-            <small>{q.count}</small>
-          </label>
-        ))}
-      </div>
+      {quick.length > 0 && (
+        <div className={s.quick}>
+          {quick.map((q) => (
+            <label key={q.id} className={cx(s.switch, s.quickRow)} data-testid={q.id}>
+              <input type="checkbox" checked={q.on} onChange={(e) => q.set(e.target.checked)} />
+              <span>{q.label}</span>
+              <small>{q.count}</small>
+            </label>
+          ))}
+        </div>
+      )}
       {stash && (
         <div className={cx(s.quick, s.quickGroup)} role="group" aria-label={stash.title} data-testid="stash-filters">
           <span className={s.quickTitle}>{stash.title}</span>
@@ -69,7 +75,7 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
           <div key={b} className={s.brandGroup}>
             <div className={cx(s.brandItem, open && !series && s.on)}>
               <button type="button" className={s.brandPick} onClick={() => onBrand(b)} aria-current={(open && !series) || undefined}>
-                <span>{b}</span>
+                <span>{labelOf ? labelOf(b) : b}</span>
                 <small>{n}</small>
               </button>
               {own && (
@@ -96,8 +102,8 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
         );
       })}
       <button type="button" className={cx(s.brandItem, !brand && s.on)} onClick={() => onBrand(null)} aria-current={!brand || undefined}>
-        <span>{t("allBrands")}</span>
-        <small>{brands.reduce((n, [, c]) => n + c, 0)}</small>
+        <span>{all?.label ?? t("allBrands")}</span>
+        <small>{all?.count ?? brands.reduce((n, [, c]) => n + c, 0)}</small>
       </button>
     </nav>
   );

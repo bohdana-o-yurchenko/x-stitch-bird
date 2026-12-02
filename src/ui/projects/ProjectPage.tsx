@@ -97,18 +97,19 @@ export default function ProjectPage({ id }: { id: string }) {
   );
 
   return (
-    <div className={home.page}>
-      <main className={cx(home.main, s.wideMain)} data-testid="project-view">
+    <div className={cx(home.page, s.fixedPage)}>
+      <main className={cx(home.main, s.wideMain, s.fixedMain)} data-testid="project-view">
         <div className={s.workspace}>
           {/* the project itself: like the print dialog's settings, a column of labelled groups — staying in view (with
               the way back) while the rest scrolls */}
           <aside className={s.side}>
-            {back}
             <div className={s.picture}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {pic.src ? <img src={pic.src} alt="" className={cx(pic.photo && s.pictureFill)} /> : !p.patternId && canEdit ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void photo()}>{t("addPhoto")}</button> : null}
             </div>
             <div className={s.titleBlock}>
+              {/* the way back, above the name: the two columns start level */}
+              {back}
               <h1 className={s.projectName}>
                 <InlineText value={p.name} label={t("name")} canEdit={canEdit} required testId="project-name" onSave={(name) => projectsStore.update(p.id, { name })} />
               </h1>

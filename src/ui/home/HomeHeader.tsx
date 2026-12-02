@@ -18,10 +18,10 @@ import s from "./home.module.css";
 
 type User = { email: string; name?: string } | null;
 /** The main pages, one tab each (Stats and Access for admins only; Account has none). */
-export type Section = "patterns" | "projects" | "threads" | "beads" | "fabrics" | "stitches" | "account" | "check" | "stats" | "access";
+export type Section = "patterns" | "projects" | "shopping" | "threads" | "beads" | "fabrics" | "stitches" | "account" | "check" | "stats" | "access";
 /** Pages of one mode only (SPEC §15.79); the rest are in both. */
 const DESIGN_ONLY: readonly Section[] = ["patterns", "stitches", "check"];
-const STITCH_ONLY: readonly Section[] = ["projects"];
+const STITCH_ONLY: readonly Section[] = ["projects", "shopping"];
 
 /**
  * The main pages' bar (SPEC §15.26): logo, the sections as tabs, ☰ (language, theme, help — SPEC §15.49), account —
@@ -132,6 +132,8 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
           {tab("threads", t("threads"))}
           {tab("beads", t("beads"))}
           {tab("fabrics", t("fabrics"), "tab-fabrics")}
+          {/* what to buy for the open projects, after the stash (SPEC §15.84) */}
+          {(projects !== "none" || projectsKnown === null) && tab("shopping", t("shopping"), "tab-shopping")}
           {tab("stitches", t("stitches"), "tab-stitches")}
           {tab("check", t("check"))}
           {admin && tab("stats", t("stats"), "tab-stats")}

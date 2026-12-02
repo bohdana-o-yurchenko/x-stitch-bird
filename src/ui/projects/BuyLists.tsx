@@ -35,13 +35,34 @@ interface Item {
   coming?: ThreadStash | BeadStash;
 }
 
+/** Copy and CSV of what's to buy (not yet ordered): in the list's bar, or a page's head (Shopping). */
+export function BuyTools({ toBuy, stash, fileName }: { toBuy: ToBuy; stash: ReadonlyMap<string, StashItem> | null; fileName: string }) {
+  const t = useTranslations("projectsPage");
+  const [copied, setCopied] = useState(false);
+  const coming = new Set(onItsWay(stash).map((i) => i.ref));
+  const lines = [
+    ...toBuy.threads.filter((x) => !coming.has(x.need.ref)).map((x) => [`${x.need.brand} ${x.need.code}`, x.need.name, t("skeinsN", { n: x.skeins }), t("shortM", { n: x.metres })]),
+    ...toBuy.beads.filter((x) => !coming.has(x.need.ref)).map((x) => [`${x.need.brand} ${x.need.code}`, x.need.name, x.packs ? t("packsN", { n: x.packs }) : t("beadsN", { n: x.beads }), ""]),
+    ...toBuy.fabrics.map((x) => [x.need.name ?? t("fabric"), "", t("fabricCut", { w: Math.ceil(x.need.w), h: Math.ceil(x.need.h), count: x.need.count }), ""]),
+  ];
+  if (!lines.length) return null;
+  const text = lines.map((l) => l.filter(Boolean).join(" — ")).join("\n");
+  const csv = lines.map((l) => l.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
+  return (
+    <>
+      <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void copyText(text).then(setCopied)} data-testid="buy-copy">{copied ? t("copied") : t("copy")}</button>
+      <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => downloadFile(`${fileName}.csv`, new Blob([csv], { type: "text/csv" }))} data-testid="buy-csv">{t("csv")}</button>
+    </>
+  );
+}
+
 /**
  * What to buy (SPEC §15.72–15.73, §15.77): floss and beads as the Totals section's tables, each colour in one row that
  * changes in place — *Замовлено* (one click: the amount to buy goes on its way, ordered from one project's list it's
  * pinned to that project); then the amount with − / + and *Отримано* (into the stash); then ✓ in the stash, until the
  * page is left. Fabric pieces to cut; copy and CSV of what's to buy. Nothing to buy and nothing on its way: a win.
  */
-export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = true, onStart }: {
+export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = true, onStart, bar = true }: {
   toBuy: ToBuy;
   plan: Plan;
   /** The list is this project's: orders are pinned to it, and only its colours show on their way. */
@@ -53,13 +74,14 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
   hint?: boolean;
   /** Nothing to buy for a project not started: start stitching it. */
   onStart?: () => void;
+  /** Its own bar (the hint, Copy, CSV); off where the page has them in its head (`BuyTools`). */
+  bar?: boolean;
 }) {
   const t = useTranslations("projectsPage");
   const run = useChange();
   const flash = useFlash();
   // a wished-for project's list is what it would lack: nothing is set aside for it yet
   const wish = project?.project.status === "wish";
-  const [copied, setCopied] = useState(false);
   // received here: shown green until the page is left
   const [received, setReceived] = useState<Item[]>([]);
   const forWhom = (ids: string[]) => (names && names.size > 1 ? ids.map((id) => names.get(id)).filter(Boolean).join(", ") : undefined);
@@ -91,7 +113,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
   const order = (i: Item) => {
     const u = unitOf(i), n = preset(i, u);
     void run(() => orderColour(i.ref, i.kind, { [u]: n } as OrderAmount, project ? { id: project.project.id, short: lineOf(i.ref)?.short ?? i.short } : undefined),
-      () => t("orderedToast", { what: t(`unit_${u}`, { n }), colour: i.label }), { smooth: true });
+      () => t("orderedToast", { what: t(`unit_${u}`, { n }), colour: i.label }));
   };
   const setAmount = (i: Item, u: Unit, n: number) => {
     const l = lineOf(i.ref);
@@ -99,19 +121,13 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
   };
   const receive = (list: Item[]) => {
     const ids = list.map((i) => i.coming!.id);
-    void run(() => receiveOrders(ids), () => (list.length === 1 ? t("receivedToast", { colour: list[0]!.label }) : t("receivedAllToast", { n: list.length })), { smooth: true }).then((ok) => {
+    void run(() => receiveOrders(ids), () => (list.length === 1 ? t("receivedToast", { colour: list[0]!.label }) : t("receivedAllToast", { n: list.length }))).then((ok) => {
       if (ok) setReceived((r) => [...r.filter((x) => !list.some((y) => y.ref === x.ref)), ...list]);
     });
   };
 
   const toBuyNow = sorted.filter((i) => i.short > 0 && !i.coming);
   const nothing = !toBuyNow.length && !toBuy.fabrics.length;
-  const lines = [
-    ...toBuyNow.map((x) => [x.label, x.name, x.kind === "thread" ? t("skeinsN", { n: x.units }) : x.units ? t("packsN", { n: x.units }) : t("beadsN", { n: x.short }), x.kind === "thread" ? t("shortM", { n: x.short }) : ""]),
-    ...toBuy.fabrics.map((x) => [x.need.name ?? t("fabric"), "", t("fabricCut", { w: Math.ceil(x.need.w), h: Math.ceil(x.need.h), count: x.need.count }), ""]),
-  ];
-  const text = lines.map((l) => l.filter(Boolean).join(" — ")).join("\n");
-  const csv = lines.map((l) => l.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
   const flashed = (ref: string) => [...flash].some((k) => k.endsWith(`|${ref}`));
 
   const row = (i: Item): BuyRow => {
@@ -124,22 +140,21 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
       : i.kind === "thread" ? t("metresOnly", { n: one(i.short) }) : t("beadsN", { n: Math.ceil(i.short) });
     const units: ReactNode = got || !i.coming ? (got ? "" : <b>{i.kind === "thread" ? i.units : i.units || "—"}</b>) : (
       <span className={s.stepper} data-testid="order-stepper">
-        <button type="button" className={ui.iconbtn} disabled={ordered <= STEP[u]} onClick={() => setAmount(i, u, Math.max(STEP[u], ordered - STEP[u]))} aria-label={t("less", { code: i.label })}>−</button>
+        <button type="button" className={cx(ui.btn, ui.sm, s.stepBtn)} disabled={ordered <= STEP[u]} onClick={() => setAmount(i, u, Math.max(STEP[u], ordered - STEP[u]))} aria-label={t("less", { code: i.label })}>−</button>
         <b className={s.stepperN}>{t(`unit_${u}`, { n: ordered })}</b>
-        <button type="button" className={ui.iconbtn} onClick={() => setAmount(i, u, ordered + STEP[u])} aria-label={t("more", { code: i.label })}>+</button>
+        <button type="button" className={cx(ui.btn, ui.sm, s.stepBtn)} onClick={() => setAmount(i, u, ordered + STEP[u])} aria-label={t("more", { code: i.label })}>+</button>
         {other.map(([k, n]) => <small key={k} className={ui.hint}>+ {t(`unit_${k}`, { n })}</small>)}
       </span>
     );
-    const actions: ReactNode = got ? null : i.coming ? (
-      <span className={s.comingActions}>
-        <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => receive([i])} data-testid="received">{t("received")}</button>
-        <Dropdown className={home.more} title={t("moreFor", { name: i.label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => void run(() => cancelOrderOf(i.coming!.id), () => t("cancelledToast", { colour: i.label }), { smooth: true }) }]} />
-      </span>
-    ) : <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => order(i)} data-testid="order">{t("orderIt")}</button>;
+    // the button in one place whatever the state (Ordered → Received), the menu in a column of its own
+    const action: ReactNode = got ? null : i.coming
+      ? <button type="button" className={cx(ui.btn, ui.sm, s.rowAction)} onClick={() => receive([i])} data-testid="received">{t("received")}</button>
+      : <button type="button" className={cx(ui.btn, ui.sm, s.rowAction)} onClick={() => order(i)} data-testid="order">{t("orderIt")}</button>;
+    const menu: ReactNode = i.coming ? <Dropdown className={home.more} title={t("moreFor", { name: i.label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => void run(() => cancelOrderOf(i.coming!.id), () => t("cancelledToast", { colour: i.label })) }]} /> : null;
     return {
       key: i.ref, hex: i.hex, label: i.label, title: i.name, round: i.kind === "bead", note,
-      className: cx(i.coming && s.rowComing, got && s.rowGot, flashed(i.ref) && s.flash),
-      cells: [amount, units, actions],
+      className: cx(got && s.rowGot, flashed(i.ref) && s.flash),
+      cells: [amount, units, action, menu],
     };
   };
   const table = (list: Item[], kind: Kind) => {
@@ -147,9 +162,9 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
     return (
       <Card title={t(kind === "thread" ? "floss" : "beads")} meta={t("buyMeta", { buy: buying.length, coming: coming.length })} flush
         actions={coming.length > 1 ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => receive(coming)} data-testid="received-all">{t("receivedAll")}</button> : null}>
-        <BuyTable testId={kind === "thread" ? "buy-floss" : "buy-beads"} className={s.cardTable} head={[t("colour"), t("lacking"), t(kind === "thread" ? "skeins" : "packs"), ""]}
+        <BuyTable testId={kind === "thread" ? "buy-floss" : "buy-beads"} className={cx(s.cardTable, s.buyRows)} head={[t("colour"), t("lacking"), t(kind === "thread" ? "skeins" : "packs"), "", ""]}
           rows={list.map(row)}
-          foot={kind === "thread" && buying.length > 1 ? [t("together"), one(buying.reduce((a, x) => a + x.short, 0)).toLocaleString(), <b key="s">{buying.reduce((a, x) => a + x.units, 0)}</b>, ""] : undefined} />
+          foot={kind === "thread" && buying.length > 1 ? [t("together"), one(buying.reduce((a, x) => a + x.short, 0)).toLocaleString(), <b key="s">{buying.reduce((a, x) => a + x.units, 0)}</b>, "", ""] : undefined} />
       </Card>
     );
   };
@@ -169,16 +184,13 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
   return (
     <div className={s.buyLists} data-testid="to-buy">
       {wish && <p className={s.wishNote} data-testid="wish-note">{t("wishBuyHint")}</p>}
-      <div className={s.buyBar}>
-        {hint && <span className={ui.hint}>{t("buyBarHint")}</span>}
-        <span className={s.spacerFlex} />
-        {!nothing && (
-          <>
-            <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void copyText(text).then(setCopied)}>{copied ? t("copied") : t("copy")}</button>
-            <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => downloadFile(`${fileName}.csv`, new Blob([csv], { type: "text/csv" }))}>{t("csv")}</button>
-          </>
-        )}
-      </div>
+      {bar && (
+        <div className={s.buyBar}>
+          {hint && <span className={ui.hint}>{t("buyBarHint")}</span>}
+          <span className={s.spacerFlex} />
+          {!nothing && <BuyTools toBuy={toBuy} stash={stash} fileName={fileName} />}
+        </div>
+      )}
       {floss.length > 0 && table(floss, "thread")}
       {beads.length > 0 && table(beads, "bead")}
       {toBuy.fabrics.length > 0 && (

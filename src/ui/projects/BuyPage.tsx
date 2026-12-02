@@ -4,44 +4,51 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toBuyFor } from "@/core/projects/plan";
 import { inQueue } from "@/core/projects/projects";
-import { Link } from "@/i18n/navigation";
 import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
-import { BuyLists } from "./BuyLists";
+import { MaterialsNav } from "../threads/MaterialsNav";
+import threads from "../threads/threads.module.css";
+import { BuyLists, BuyTools } from "./BuyLists";
+import { lacksOf } from "./parts";
 import { useProjectsPage } from "./useProjectsPage";
-import s from "./projects.module.css";
 
 /**
- * What to buy (SPEC §15.72) for every open project together, after what the stash has — or for one of them. Each
- * colour says which projects it's for.
+ * Shopping (SPEC §15.72, §15.84), a page of its own: what to buy for the open projects together, after what the stash
+ * has — laid out as Floss and Beads: the projects on the left (as the brands: each with how many it lacks; all of
+ * them at the bottom), the lists on the right, each scrolling on its own. Each colour says which projects it's for.
  */
 export default function BuyPage() {
   const t = useTranslations("projectsPage");
   const { allowed, projects, plan, stash } = useProjectsPage();
-  const [only, setOnly] = useState("");
+  const [only, setOnly] = useState<string | null>(null);
   if (!allowed) return null;
   const open = plan?.projects.filter((p) => inQueue(p.project.status)) ?? [];
   const names = new Map(open.map((p) => [p.project.id, p.project.name]));
   const one = open.find((p) => p.project.id === only);
+  const toBuy = plan ? (one ? toBuyFor(one) : plan.toBuy) : null;
+  const count = toBuy ? toBuy.threads.length + toBuy.beads.length + toBuy.fabrics.length : 0;
   return (
-    <div className={home.page}>
-      <main className={home.main} data-testid="buy-page">
-        <Link href="/projects" className={s.back}>{t("backToProjects")}</Link>
-        <header className={s.pageHead}>
-          <h1>{t("toBuyAll")}</h1>
-          {open.length > 1 && (
-            <span className={s.pageActions}>
-              <select className={ui.input} aria-label={t("forProject")} value={only} onChange={(e) => setOnly(e.target.value)}>
-                <option value="">{t("allOpen", { n: open.length })}</option>
-                {open.map((p) => <option key={p.project.id} value={p.project.id}>{p.project.name}</option>)}
-              </select>
-            </span>
-          )}
-        </header>
-        <p className={cx(ui.hint, s.pageHint)}>{t("toBuyAllHint", { n: one ? 1 : open.length })} {t("buyBarHint")}</p>
-        {!plan ? <p className={ui.hint}>{projects.failed ? t("unreachable") : t("loading")}</p>
-          : <BuyLists toBuy={one ? toBuyFor(one) : plan.toBuy} plan={plan} project={one} stash={stash.items} names={one ? undefined : names} fileName={one ? one.project.name : t("toBuyAll")} hint={false} />}
+    <div className={cx(home.page, threads.page)}>
+      <main className={cx(home.main, threads.main)} data-testid="buy-page">
+        <div className={threads.layout}>
+          <MaterialsNav quick={[]} testId="buy-projects" brands={open.map((p) => [p.project.id, lacksOf(p)] as const)} brand={one ? only : null} onBrand={setOnly}
+            labelOf={(id) => names.get(id) ?? ""} all={{ label: t("allOpenShort"), count: plan ? plan.toBuy.threads.length + plan.toBuy.beads.length + plan.toBuy.fabrics.length : 0 }}
+            series={null} onSeries={() => {}} filtering={false} />
+          <section className={threads.listSide}>
+            {/* as Floss' head: the title and how many, what's done with it */}
+            <div className={cx(home.listHead, threads.listHead)}>
+              <h2>{one ? one.project.name : t("toBuyAll")}<span className={home.listCount}>{toBuy ? count : ""}</span></h2>
+              <span className={home.spacer} />
+              {toBuy && <BuyTools toBuy={toBuy} stash={stash.items} fileName={one ? one.project.name : t("toBuyAll")} />}
+            </div>
+            {!plan || !toBuy ? <p className={ui.hint}>{projects.failed ? t("unreachable") : t("loading")}</p> : (
+              <div className={threads.scroll}>
+                <BuyLists toBuy={toBuy} plan={plan} project={one} stash={stash.items} names={one ? undefined : names} fileName={one ? one.project.name : t("toBuyAll")} bar={false} />
+              </div>
+            )}
+          </section>
+        </div>
       </main>
       <HomeFooter />
     </div>
