@@ -30,8 +30,14 @@ export function Modal({ title, wide, full, children, buttons, onClose, help }: {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
-  return (
-    <div className={s.backdrop} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+  /*
+   * Into <body>, as the menus: opened from inside a card or a list row, it would be in their stacking context — the
+   * cards after it and sticky bars drawn over it. What happens in it stays in it (React passes events up through a
+   * portal: a click must not reach the row it was opened from, nor a press start dragging that row).
+   */
+  const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
+  const dialog = (
+    <div className={s.backdrop} onPointerDown={(e) => e.target === e.currentTarget && onClose()} onClick={stop} onDoubleClick={stop} onDragStart={stop}>
       <div className={cx(s.modal, wide && s.wide, full && s.full)} role="dialog" aria-modal="true" aria-label={title}>
         <h2>{title}{help && <HelpLink to={help} />}</h2>
         <div className={s.modalBody}>{children}</div>
@@ -54,6 +60,7 @@ export function Modal({ title, wide, full, children, buttons, onClose, help }: {
       </div>
     </div>
   );
+  return typeof document === "undefined" ? dialog : createPortal(dialog, document.body);
 }
 
 /** The one delete button everywhere: a red bin. `label` says what it deletes (tooltip and screen readers). */
@@ -134,9 +141,10 @@ export function Toasts() {
  * names it for the quick-start guide (`data-guide="menu:<id>"`), which can open the menu on it.
  */
 /** A menu entry, a separator, or a ready-made row (`node`) such as the theme switcher. */
-export type MenuItem = { label: string; hint?: string; onClick?: () => void; disabled?: boolean; items?: MenuItem[]; id?: string } | { node: ReactNode; id: string } | "-";
+/** `checked`: one of a choice (a ✓ by the one chosen; the menu is then a list of radios). */
+export type MenuItem = { label: string; hint?: string; onClick?: () => void; disabled?: boolean; items?: MenuItem[]; id?: string; checked?: boolean; testId?: string } | { node: ReactNode; id: string } | "-";
 
-type MenuPos = { top: number; left?: number; right?: number };
+type MenuPos = { top?: number; bottom?: number; left?: number; right?: number; maxHeight?: number };
 
 /** `reveal`: ids of submenus to open, outermost first (the guide pointing at an option deep in the menu). */
 function MenuList({ items, pos, onDone, testId, reveal }: { items: MenuItem[]; pos: MenuPos; onDone: () => void; testId?: string; reveal?: string[] }) {
@@ -158,7 +166,7 @@ function MenuList({ items, pos, onDone, testId, reveal }: { items: MenuItem[]; p
   }, [revealKey]);
   return (
     <>
-      <div ref={list} className={s.menu} role="menu" data-testid={testId} style={{ position: "fixed", top: pos.top, left: pos.left ?? "auto", right: pos.right ?? "auto" }}>
+      <div ref={list} className={s.menu} role="menu" data-testid={testId} style={{ position: "fixed", top: pos.top ?? "auto", bottom: pos.bottom ?? "auto", left: pos.left ?? "auto", right: pos.right ?? "auto", maxHeight: pos.maxHeight }}>
         {items.map((i, n) =>
           i === "-" ? (
             <hr key={n} className={s.menuSep} />
@@ -168,7 +176,9 @@ function MenuList({ items, pos, onDone, testId, reveal }: { items: MenuItem[]; p
             <button
               key={i.label}
               type="button"
-              role="menuitem"
+              role={i.checked === undefined ? "menuitem" : "menuitemradio"}
+              aria-checked={i.checked}
+              data-testid={i.testId}
               aria-haspopup={i.items ? "menu" : undefined}
               aria-expanded={i.items ? sub?.index === n : undefined}
               disabled={i.disabled}
@@ -197,7 +207,7 @@ function MenuList({ items, pos, onDone, testId, reveal }: { items: MenuItem[]; p
  * scrolling or clipped containers (like the header) can't hide them. Follows the button on scroll and resize;
  * closes on outside click or Esc.
  */
-export function Dropdown({ label, title, items, className, reveal }: { label: ReactNode; title?: string; className?: string; items: MenuItem[]; reveal?: string[] | null }) {
+export function Dropdown({ label, title, items, className, reveal, testId }: { label: ReactNode; title?: string; className?: string; items: MenuItem[]; reveal?: string[] | null; testId?: string }) {
   const [pos, setPos] = useState<MenuPos | null>(null);
   /** Opened by the user; the guide can also hold it open (`reveal`), and then outside clicks don't close it. */
   const [manual, setManual] = useState(false);
@@ -207,8 +217,10 @@ export function Dropdown({ label, title, items, className, reveal }: { label: Re
   const open = !!pos && (manual || revealKey !== null);
   const place = () => {
     const r = button.current!.getBoundingClientRect();
-    // open towards the side with more room
-    setPos(r.left < window.innerWidth / 2 ? { top: r.bottom + 6, left: r.left } : { top: r.bottom + 6, right: window.innerWidth - r.right });
+    // open towards the side with more room — down, unless the button is low and there's more above
+    const below = window.innerHeight - r.bottom, above = r.top;
+    const v = below < 320 && above > below ? { bottom: window.innerHeight - r.top + 6, maxHeight: above - 16 } : { top: r.bottom + 6, maxHeight: below - 16 };
+    setPos(r.left < window.innerWidth / 2 ? { ...v, left: r.left } : { ...v, right: window.innerWidth - r.right });
   };
   useEffect(() => {
     if (!open) return;
@@ -237,7 +249,7 @@ export function Dropdown({ label, title, items, className, reveal }: { label: Re
   };
   return (
     <>
-      <button ref={button} type="button" className={className ?? s.btn} title={title} aria-haspopup="menu" aria-expanded={open} onClick={toggle}>
+      <button ref={button} type="button" className={className ?? s.btn} title={title} aria-haspopup="menu" aria-expanded={open} onClick={toggle} data-testid={testId}>
         {label}
       </button>
       {open && pos && createPortal(<MenuList key={revealKey ?? ""} items={items} pos={pos} onDone={() => setManual(false)} reveal={reveal ?? undefined} />, document.body)}

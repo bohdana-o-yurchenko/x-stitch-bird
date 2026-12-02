@@ -3239,6 +3239,11 @@ as wanted), with Undo; a project not started yet is being stitched from the file
 - **Finishing** (§15.82) in the same cards and colour tables as every list of materials: *Із запасів* (Колір · Було ·
   Пішло · Залишиться) and *Що лишилося муліне з набору* (Колір · Залишилось, − / + as the shopping rows).
 
+- **A project's status** is one button under its name (as StoryGraph's): ● *Вишиваю* ▾, what it means under it; the menu
+  has all six, ✓ by the current one. (The six in a column didn't fit the side column.)
+- **Dialogs** open over the whole page (into `<body>`, as menus): one opened from a card or a list row was under the
+  cards after it. **Menus** open upwards when the button is low and there's more room above.
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).

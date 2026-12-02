@@ -125,6 +125,17 @@ export default function ProjectPage({ id }: { id: string }) {
                 </p>
               )}
             </div>
+            {/* its status, one button (as StoryGraph's): the menu has all six, each with what it means */}
+            <div className={s.statusPick}>
+              {canEdit ? (
+                <Dropdown className={cx(ui.btn, s.statusBtn)} title={t("status")} testId="project-status"
+                  label={<><span className={s.statusDot} data-status={p.status} aria-hidden /><span>{t(`status_${p.status}`)}</span><span className={s.statusCaret} aria-hidden>▾</span></>}
+                  items={STATUSES.map((st) => ({ label: t(`status_${st}`), checked: p.status === st, testId: `status-${st}`, onClick: () => p.status !== st && setStatus(st) }))} />
+              ) : (
+                <span className={cx(ui.btn, s.statusBtn)} data-testid="project-status"><span className={s.statusDot} data-status={p.status} aria-hidden /><span>{t(`status_${p.status}`)}</span></span>
+              )}
+              <p className={s.statusHint} data-testid="status-hint">{pp?.place ? <b>{t("placeTitle", { n: pp.place })}. </b> : null}{t(`statusHint_${p.status}`)}</p>
+            </div>
             <div className={s.sideActions}>
               {pattern && !stitchOnly && <Link href={{ pathname: EDITOR, query: { open: pattern.id } }} className={cx(ui.btn, ui.primary, s.mainAction)} data-testid="project-open-pattern">{t("openPatternButton")}</Link>}
               {!p.patternId && canEdit && p.image && <button type="button" className={cx(ui.btn, s.mainAction)} onClick={() => void photo()}>{t("changePhoto")}</button>}
@@ -134,22 +145,6 @@ export default function ProjectPage({ id }: { id: string }) {
 
             {pattern && stitchOnly && <p className={cx(ui.hint, s.roleNote)} data-testid="pattern-not-editable">{tr("patternNote")}</p>}
 
-            <section className={s.sideGroup}>
-              <h3>{t("status")}</h3>
-              <ol className={s.path} role="radiogroup" aria-label={t("status")}>
-                {STATUSES.map((st) => (
-                  <li key={st}>
-                    <button type="button" role="radio" aria-checked={p.status === st} className={cx(s.step, p.status === st && s.stepOn)} disabled={!canEdit} title={p.status === st ? undefined : t(`statusHint_${st}`)} onClick={() => p.status !== st && setStatus(st)} data-testid={`status-${st}`}>
-                      <span className={s.stepDot} aria-hidden />
-                      <span className={s.stepText}>
-                        {t(`status_${st}`)}
-                        {p.status === st && <span className={s.stepHint} data-testid="status-hint">{pp?.place ? <b>{t("placeTitle", { n: pp.place })}. </b> : null}{t(`statusHint_${st}`)}</span>}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            </section>
           </aside>
 
           <section className={s.content}>
