@@ -1482,8 +1482,8 @@
 
 /*
  * dragging: nothing on the page moves — the own group stays sharp, the others fade (as everything else in the app,
- * 0.15 s) and say what they'd make it; the statuses slide up from the bottom (as the colour panel: 0.2 s in, 0.16 s
- * out). An empty status isn't shown: the strip offers it.
+ * 0.15 s) and say what they'd make it; the status bar's chips are targets too. An empty status isn't a group: its
+ * chip is where it's dropped.
  */
 .group {
   position: relative;
@@ -1517,69 +1517,66 @@
   background: color-mix(in srgb, var(--accent) 8%, transparent);
   color: var(--accent);
 }
-.dropStrip {
-  position: fixed;
-  left: 50%;
-  bottom: 16px;
-  z-index: 50;
-  transform: translateX(-50%);
+/* every status, in view while scrolling: a count each; dragging, where a project can go (nothing changes size) */
+.rail {
+  position: sticky;
+  top: 0;
+  z-index: 4;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  gap: 6px;
+  margin: -4px 0 0;
+  padding: 8px 0;
+  background: var(--bg);
+}
+.railChip {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  max-width: calc(100vw - 32px);
-  padding: 8px 10px;
-  border-radius: 14px;
-  background: var(--strong);
-  color: var(--on-strong);
-  box-shadow: var(--shadow);
-  animation: stripUp 0.2s ease-out;
+  padding: 6px 12px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
 }
-.dropStripClosing {
-  animation: stripDown 0.16s ease-in forwards;
-  pointer-events: none;
+.railChip:hover:not(:disabled) {
+  border-color: var(--ink);
 }
-@keyframes stripUp {
-  from {
-    transform: translate(-50%, 40px);
-    opacity: 0;
-  }
+.railChip:disabled {
+  color: var(--muted);
+  cursor: default;
 }
-@keyframes stripDown {
-  to {
-    transform: translate(-50%, 40px);
-    opacity: 0;
-  }
+.railN {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
-.dropStripLabel {
-  padding: 0 4px;
-  font-size: 13px;
-  opacity: 0.8;
+.railDragging .railChip {
+  border-style: dashed;
+  border-color: var(--accent);
+  color: var(--ink);
 }
-.dropChip {
-  padding: 8px 14px;
-  border: 1px dashed color-mix(in srgb, var(--on-strong) 50%, transparent);
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  transition: background 0.15s, border-color 0.15s;
+.railDragging .railOwn {
+  opacity: 0.4;
+  border-style: solid;
+  border-color: var(--line2);
 }
-.dropChipOn {
+.railDragging .railTarget {
   border-style: solid;
   background: var(--accent);
-  border-color: var(--accent);
   color: var(--on-accent);
+}
+.railTarget .railN {
+  color: inherit;
 }
 @media (prefers-reduced-motion: reduce) {
   .group > section,
   .groupDrop,
-  .dropChip {
+  .railChip {
     transition: none;
-  }
-  .dropStrip,
-  .dropStripClosing {
-    animation-duration: 0.01s;
   }
 }
 
@@ -1597,4 +1594,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+}
+/* a drag over a chip's count is over the chip */
+.railChip > * {
+  pointer-events: none;
 }

@@ -24,9 +24,9 @@ export type GroupBy = "status" | "maker";
 /**
  * Every project in groups (SPEC §15.73, §15.77), as cards or rows. By status — in the queue's order (stitching,
  * paused, planned, gathered; wished-for; finished folded) — a project is dragged (or moved with ↑ ↓) within its
- * group; dragged out of it, the other groups fade and say what they'd make it, and a strip of the statuses slides up
- * at the bottom of the screen: dropped there, it takes that status at the end of its group, said with Undo (onto
- * Finished: the Finish dialog). By manufacturer: the same order, nothing moves.
+ * group. Above them a bar of every status, with its count, stays in view while scrolling (a click goes to the group);
+ * dragging, its chips and the other groups are where a project can go — dropped there, it takes that status at the
+ * end of its group, said with Undo (onto Finished: the Finish dialog). By manufacturer: the same order, nothing moves.
  */
 export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, view, by, canEdit, onNotice }: {
   lib: Library;
@@ -44,8 +44,6 @@ export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, vi
   const run = useChange();
   const flash = useFlash();
   const [dragging, setDragging] = useState<Project | null>(null);
-  // the strip of statuses stays a moment after the drag, to slide away
-  const [strip, setStrip] = useState<{ from: Status; closing: boolean } | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [target, setTarget] = useState<Status | null>(null);
   const [showDone, setShowDone] = useState(false);
@@ -53,8 +51,6 @@ export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, vi
 
   const stop = () => {
     setDragging(null);
-    setStrip((x) => (x ? { ...x, closing: true } : null));
-    setTimeout(() => setStrip((x) => (x?.closing ? null : x)), 160);
     setOver(null);
     setTarget(null);
   };
@@ -69,7 +65,7 @@ export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, vi
     stop();
     if (p && p.id !== before) void run(() => moveProject(p.id, before), undefined, { smooth: true });
   };
-  // drag events: over an item of its own group (its place), or over another group / the strip (a new status)
+  // drag events: over an item of its own group (its place), or over another group / a status chip (a new status)
   const overItem = (q: Project) => (e: DragEvent) => {
     if (!dragging || dragging.status !== q.status) return;
     e.preventDefault();
@@ -105,10 +101,7 @@ export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, vi
           e.dataTransfer.effectAllowed = "move";
           e.dataTransfer.setData("text/plain", p.id);
           // the browser takes the picture of what's dragged first; the page changes a moment later
-          setTimeout(() => {
-            setDragging(p);
-            setStrip({ from: p.status, closing: false });
-          }, 0);
+          setTimeout(() => setDragging(p), 0);
         },
         onDragEnd: stop,
         onDragOver: overItem(p),
@@ -123,9 +116,30 @@ export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, vi
   };
 
   return (
-    <div className={s.queue} data-testid="queue">
+    <div className={s.queue} data-testid="queue" onDragOver={() => target && setTarget(null)}>
+      {by === "status" && (
+        // every status, always in view while scrolling: where each group is (a click goes there), and — dragging —
+        // where a project can go
+        <nav className={cx(s.rail, dragging && s.railDragging)} aria-label={t("status")} data-testid="status-rail">
+          {QUEUE_ORDER.map((st) => {
+            const n = list.filter((p) => p.status === st).length, own = dragging?.status === st;
+            return (
+              <button key={st} type="button" className={cx(s.railChip, own && s.railOwn, target === st && s.railTarget)} disabled={!n && !dragging}
+                onClick={() => document.querySelector(`[data-testid="group-${st}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                onDragOver={dragging ? overStatus(st) : undefined}
+                onDrop={dragging ? (e) => {
+                  e.preventDefault();
+                  if (own) stop();
+                  else moveTo(dragging, st);
+                } : undefined} data-testid={`rail-${st}`}>
+                {t(`status_${st}`)}<span className={s.railN}>{n}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
       {groups.map((g) => {
-        // an empty status isn't shown, not even while dragging (the page doesn't move): the strip offers it
+        // an empty status isn't shown, not even while dragging (the page doesn’t move): its chip in the bar is where it’s dropped
         if (!g.items.length) return null;
         const own = !!dragging && g.status === dragging.status;
         const other = !!dragging && !!g.status && !own;
@@ -144,24 +158,11 @@ export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, vi
               {!open ? null : view === "list" ? g.items.map((p, i) => item(p, i, g.items, movable))
                 : <div className={cx(home.grid, s.groupGrid)}>{g.items.map((p, i) => item(p, i, g.items, movable))}</div>}
             </Card>
-            {g.status && g.status !== "done" && <span className={s.groupDrop} aria-hidden>→ {t(`status_${g.status}`)}</span>}
+            {g.status && <span className={s.groupDrop} aria-hidden>→ {t(`status_${g.status}`)}</span>}
           </div>
         );
       })}
 
-      {/* while dragging: every status within reach, whatever the scroll */}
-      {strip && (
-        <div className={cx(s.dropStrip, strip.closing && s.dropStripClosing)} role="list" aria-label={t("changeStatusTo")} data-testid="drop-strip">
-          <span className={s.dropStripLabel}>{t("changeStatusTo")}</span>
-          {(["wish", "gathered", "planned", "active", "paused", "done"] as const).filter((st) => st !== strip.from).map((st) => (
-            <span key={st} role="listitem" className={cx(s.dropChip, target === st && s.dropChipOn)} onDragOver={overStatus(st)} onDragLeave={() => target === st && setTarget(null)}
-              onDrop={(e) => {
-                e.preventDefault();
-                if (dragging) moveTo(dragging, st);
-              }} data-testid={`drop-${st}`}>{t(`status_${st}`)}</span>
-          ))}
-        </div>
-      )}
       {finishing && plans.get(finishing) && <FinishDialog plan={plans.get(finishing)!} stash={stash} onClose={() => setFinishing(null)} />}
     </div>
   );

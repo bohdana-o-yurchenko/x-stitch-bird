@@ -30,7 +30,7 @@ fixed by the status: **Вишиваю, На паузі, Заплановано, 
 - **Groups are the statuses**, always — in the order above, *Завершено* folded. *Gallery | List* is only how they
   look; the queue's order is in both, and both move: drag within a group (↑ ↓ on a phone).
 - **Dragging to another status**: while dragging, the own group stays sharp, the others fade and say *→ Заплановано*;
-  a strip of the statuses slides up at the bottom of the screen (reachable whatever the scroll). Dropped: no
+  the status bar above the groups (every status, its count, in view while scrolling) takes a drop too. Dropped: no
   question — the project goes to the end of that group and the toast says so, with Undo. Onto *Завершено*: the
   Finish dialog.
 - **Group by**: status | manufacturer (by manufacturer: in the queue's order, not moved).
