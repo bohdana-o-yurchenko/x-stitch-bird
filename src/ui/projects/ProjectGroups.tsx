@@ -106,6 +106,8 @@ export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, vi
         onDragEnd: stop,
         onDragOver: overItem(p),
         onDrop: (e: DragEvent) => {
+          // onto a row of another status: that's the group's drop (a new status), not a place among these
+          if (!dragging || dragging.status !== p.status) return;
           e.preventDefault();
           e.stopPropagation();
           dropBefore(p.id);

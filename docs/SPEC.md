@@ -3200,6 +3200,19 @@ New project has three ways in — **my designs** (the designing role only, §15.
 **On a project** — ⋯ and the *По днях* card: *Прогрес з файлу…* replaces its progress entirely by the file's (as often
 as wanted), with Undo; a project not started yet is being stitched from the file's first day.
 
+### 15.82 Projects, smoothed (2026-12-02)
+- **Projects page**: no title (the tab says it) — Stats and + New project on the right.
+- **A project's page**: its column (with *← Проєкти* on top) stays in view while the rest scrolls (wide screens).
+  *Прогрес з файлу…* is in the *Вишито* card's head (and ⋯). The forecast is a line of its own, **Прогноз**, said even
+  when there's none: paused, no crosses in all yet, no days yet, too few. Today's crosses: *хрест.* or **%** — the
+  percent it's at now (today's crosses are what takes it there); the field, the switch and *Додати* one height.
+  The materials, once started, fold to one line (*▸ Матеріали · усе є*) that opens in place (kept in this browser).
+- **Finishing**: one page, read when it opens (nothing on it changes while it finishes — no flicker): each colour the
+  stash gave — *Було · Пішло · Залишиться*, either of the last two changed, the other follows; the kit's floss
+  leftovers into the stash; the fabric piece used up or not.
+- **Dragging**: dropped onto a row of another status — that status (it was an error).
+- English: *Зібрано* is **Kitted**.
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).

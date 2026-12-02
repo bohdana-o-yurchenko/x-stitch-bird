@@ -35,8 +35,10 @@ describe("the queue (SPEC §15.73, §15.77)", () => {
     expect(order()).toEqual(["S:active", "P:paused", "A:planned", "B:planned", "W:planned", "G:gathered"]);
     await moveProject(id("W"), id("A"));
     expect(order()).toEqual(["S:active", "P:paused", "W:planned", "A:planned", "B:planned", "G:gathered"]);
-    // not before one of another status
-    expect(await moveProject(id("W"), id("G"))).toBeNull();
+    // before one of another status: to the end of its own
+    await moveProject(id("W"), id("G"));
+    expect(order()).toEqual(["S:active", "P:paused", "A:planned", "B:planned", "W:planned", "G:gathered"]);
+    await moveProject(id("W"), id("A"));
     const undo = await nudge(id("W"), 1);
     expect(order()).toEqual(["S:active", "P:paused", "A:planned", "W:planned", "B:planned", "G:gathered"]);
     await undo!();

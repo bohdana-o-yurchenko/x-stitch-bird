@@ -62,8 +62,12 @@ export function percent(share: number, locale: string): string {
  */
 export function ProgressCard({ p, canEdit, picture }: { p: Project; canEdit: boolean; picture: { src: string | null; photo: boolean } }) {
   const t = useTranslations("projectsPage");
+  const importProgress = useImportProgress();
+  const [failed, setFailed] = useState<string | null>(null);
   return (
-    <Card title={t("progressTitle")} testId="progress-card">
+    <Card title={t("progressTitle")} testId="progress-card"
+      actions={canEdit ? <button type="button" className={cx(ui.btn, ui.sm)} title={t("progressFromFileTitle")} onClick={() => void importProgress(p, setFailed)} data-testid="import-progress">{t("progressFromFile")}</button> : null}>
+      {failed && <p className={ui.warn} role="alert">{failed}</p>}
       <ProgressSummary p={p} picture={picture} big extra={canEdit && p.status === "active" ? <QuickLog p={p} /> : null} />
     </Card>
   );
@@ -73,23 +77,37 @@ export function ProgressCard({ p, canEdit, picture }: { p: Project; canEdit: boo
 export function QuickLog({ p, compact }: { p: Project; compact?: boolean }) {
   const t = useTranslations("projectsPage");
   const run = useChange();
-  const { entries } = useProgressOf(p);
+  const { entries, total, done, days } = useProgressOf(p);
   const [v, setV] = useState("");
-  const n = Math.round(Number(v.replace(/[\s\u00a0]/g, "").replace(",", ".")) || 0);
+  // crosses added today, or (with a total) how far it is now, in percent (SPEC §15.82)
+  const [pct, setPct] = useState(false);
+  const byPct = pct && !!total;
+  const value = Number(v.replace(/[\s\u00a0%]/g, "").replace(",", ".")) || 0;
+  const day = today(), was = entries.find((e) => e.day === day);
+  const todays = days.find((d) => d.entry.day === day)?.stitches ?? 0;
+  // the percent: today's crosses are what takes it from yesterday's to there
+  const n = byPct ? Math.round((Math.min(100, value) / 100) * total!) - (done - todays) - todays : Math.round(value);
+  const ok = byPct ? value > 0 && value <= 100 && n > 0 : n > 0;
   const add = async () => {
-    if (n <= 0) return;
-    const day = today(), was = entries.find((e) => e.day === day);
-    const ok = await run(() => putProgress({ project: p.id, day, ...(was?.minutes ? { minutes: was.minutes } : {}), ...(was?.note ? { note: was.note } : {}), stitches: (was?.stitches ?? 0) + n }, was), () => t("loggedToast", { n: String(n), day: t("todayWord") }));
-    if (ok) setV("");
+    if (!ok) return;
+    const done = await run(() => putProgress({ project: p.id, day, ...(was?.minutes ? { minutes: was.minutes } : {}), ...(was?.note ? { note: was.note } : {}), stitches: (was?.stitches ?? 0) + n }, was), () => t("loggedToast", { n: String(n), day: t("todayWord") }));
+    if (done) setV("");
   };
   return (
     <form className={cx(s.quickLog, compact && s.quickLogCompact)} onSubmit={(e) => {
       e.preventDefault();
       void add();
     }}>
-      <label htmlFor={`today-${p.id}`}>{t("todayPlus")}</label>
-      <input id={`today-${p.id}`} className={cx(ui.input, s.quickInput)} inputMode="numeric" placeholder={t("crossesPlaceholder")} value={v} onChange={(e) => setV(e.target.value)} data-testid="quick-log" />
-      <button type="submit" className={cx(ui.btn, ui.sm, ui.primary)} disabled={n <= 0} data-testid="quick-log-add">{t("addIt")}</button>
+      <label htmlFor={`today-${p.id}`}>{t(byPct ? "nowAt" : "todayPlus")}</label>
+      <input id={`today-${p.id}`} className={cx(ui.input, s.quickInput)} inputMode="decimal" placeholder={t(byPct ? "percentPlaceholder" : "crossesPlaceholder")} value={v} onChange={(e) => setV(e.target.value)} data-testid="quick-log" />
+      {!!total && !compact && (
+        <span className={cx(ui.seg, s.quickUnit)} role="radiogroup" aria-label={t("logHow")}>
+          <button type="button" role="radio" aria-checked={!pct} className={cx(!pct && ui.on)} onClick={() => setPct(false)} data-testid="quick-crosses">{t("unitCrosses")}</button>
+          <button type="button" role="radio" aria-checked={pct} className={cx(pct && ui.on)} onClick={() => setPct(true)} data-testid="quick-percent">%</button>
+        </span>
+      )}
+      <button type="submit" className={cx(ui.btn, ui.primary, s.quickAdd)} disabled={!ok} data-testid="quick-log-add">{t("addIt")}</button>
+      {byPct && value > 0 && <small className={ui.hint}>{n > 0 ? t("logMeans", { n }) : t("logNotMore")}</small>}
     </form>
   );
 }
@@ -113,8 +131,14 @@ export function ProgressSummary({ p, picture, big, extra }: { p: Project; canEdi
         {share !== null && <span> · {percent(share, locale)}</span>}
         {todays && <span className={s.today}> · {t("plusToday", { n: n(todays.stitches) })}</span>}
       </p>
-      {g.forecast && <p className={ui.hint}>{t("forecastLine", { date: longDate(g.forecast.day, locale), range: monthOf(g.forecast.early, locale) !== monthOf(g.forecast.late, locale) ? t("forecastRange", { from: monthOf(g.forecast.early, locale), to: monthOf(g.forecast.late, locale) }) : "" })}</p>}
-      {p.status === "active" && g.total && !g.forecast && g.days.length > 0 && <p className={ui.hint}>{t("tooLittle")}</p>}
+      {/* the forecast, always said — and when there's none, why (SPEC §15.82) */}
+      {p.status !== "done" && (
+        <p className={s.forecast} data-testid="forecast">
+          <span className={s.forecastLabel}>{t("forecastLabel")}</span>
+          {g.forecast ? t("forecastLine", { date: longDate(g.forecast.day, locale), range: monthOf(g.forecast.early, locale) !== monthOf(g.forecast.late, locale) ? t("forecastRange", { from: monthOf(g.forecast.early, locale), to: monthOf(g.forecast.late, locale) }) : "" })
+            : <span className={ui.hint}>{t(p.status === "paused" ? "forecastPaused" : !g.total ? "forecastNoTotal" : !g.days.length ? "forecastNoDays" : "tooLittle")}</span>}
+        </p>
+      )}
       <span className={cx(s.progressButtons, extra ? s.progressRow : undefined)}>
         {extra}
         {extra ? <span className={s.spacerFlex} /> : null}
@@ -248,8 +272,6 @@ export function HistoryTab({ p, canEdit }: { p: Project; canEdit: boolean }) {
   const run = useChange();
   const g = useProgressOf(p);
   const [editing, setEditing] = useState<HistoryDay | "new" | null>(null);
-  const importProgress = useImportProgress();
-  const [failed, setFailed] = useState<string | null>(null);
   const [whatIf, setWhatIf] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
   const pick = (day: string) => {
@@ -272,11 +294,7 @@ export function HistoryTab({ p, canEdit }: { p: Project; canEdit: boolean }) {
   return (
     <div className={s.history} data-testid="history">
       <Card title={t("byDayTitle")} meta={g.days.length ? stats : null}
-        actions={canEdit ? <>
-          <button type="button" className={cx(ui.btn, ui.sm)} title={t("progressFromFileTitle")} onClick={() => void importProgress(p, setFailed)} data-testid="import-progress">{t("progressFromFile")}</button>
-          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setEditing("new")} data-testid="add-day">{t("addDay")}</button>
-        </> : null}>
-        {failed && <p className={ui.warn} role="alert">{failed}</p>}
+        actions={canEdit ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setEditing("new")} data-testid="add-day">{t("addDay")}</button> : null}>
         {g.days.length > 0 ? (
           <ProgressLine locale={locale} label={t("chartLabel", { name: p.name })} target={g.total} forecast={g.forecast} paused={g.paused} onPick={pick}
             points={g.days.map((d) => ({ day: d.entry.day, value: d.total, tip: <>{longDate(d.entry.day, locale)}<br /><b>+{n(d.stitches)}</b> · {n(d.total)}{d.done !== null ? ` · ${percent(d.done, locale)}` : ""}</> }))} />

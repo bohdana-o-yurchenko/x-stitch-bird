@@ -29,6 +29,7 @@ import { Icon } from "../common/Icon";
 import { changeStatus } from "@/editor/queue";
 import { unpin } from "@/editor/orders";
 import { useProjectsPage } from "./useProjectsPage";
+import { useChoice } from "../threads/useChoice";
 import { useStitchOnly } from "../account/mode";
 import s from "./projects.module.css";
 
@@ -50,7 +51,8 @@ export default function ProjectPage({ id }: { id: string }) {
   const stitchOnly = !!useStitchOnly();
   const { lib, allowed, projects, stash, plan, patterns, canEdit } = useProjectsPage();
   const [tab, setTab] = useState<"materials" | "buy">("materials");
-  const [showMaterials, setShowMaterials] = useState(false);
+  const [materialsOpen, setShowMaterials] = useChoice("stitchwork.projectMaterials", ["closed", "open"] as const, "closed");
+  const showMaterials = materialsOpen === "open";
   const [notice, setNotice] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
   const run = useChange();
@@ -97,10 +99,11 @@ export default function ProjectPage({ id }: { id: string }) {
   return (
     <div className={home.page}>
       <main className={cx(home.main, s.wideMain)} data-testid="project-view">
-        {back}
         <div className={s.workspace}>
-          {/* the project itself: like the print dialog's settings, a column of labelled groups */}
+          {/* the project itself: like the print dialog's settings, a column of labelled groups — staying in view (with
+              the way back) while the rest scrolls */}
           <aside className={s.side}>
+            {back}
             <div className={s.picture}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {pic.src ? <img src={pic.src} alt="" className={cx(pic.photo && s.pictureFill)} /> : !p.patternId && canEdit ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void photo()}>{t("addPhoto")}</button> : null}
@@ -159,10 +162,17 @@ export default function ProjectPage({ id }: { id: string }) {
               <>
                 <ProgressCard p={p} picture={pic} canEdit={canEdit} />
                 <HistoryTab p={p} canEdit={canEdit && p.status !== "done"} />
-                {/* the materials, folded to one line once it's started */}
-                <Card title={t("materials")} testId="materials-folded" meta={pp && p.needs ? (open ? (buyCount ? t("lacksN", { n: buyCount }) : t("allThere")) : t("coloursN", { n: p.needs.threads.length + p.needs.beads.length })) : null}
-                  actions={<button type="button" className={cx(ui.btn, ui.sm)} aria-expanded={showMaterials} onClick={() => setShowMaterials(!showMaterials)} data-testid="show-materials">{showMaterials ? t("hideDone") : t("showDone")}</button>} />
-                {showMaterials && materials}
+                {/* the materials, folded to one line once it's started: it opens in place (SPEC §15.82) */}
+                <section className={s.matFold} data-testid="materials-folded">
+                  <button type="button" className={s.matHead} aria-expanded={showMaterials} onClick={() => setShowMaterials(showMaterials ? "closed" : "open")} data-testid="show-materials">
+                    <span className={cx(s.matArrow, showMaterials && s.matArrowOn)} aria-hidden>▸</span>
+                    {t("materials")}
+                    {pp && p.needs && <span className={s.matMeta}>{open ? (buyCount ? t("lacksN", { n: buyCount }) : t("allThere")) : t("coloursN", { n: p.needs.threads.length + p.needs.beads.length })}</span>}
+                  </button>
+                  <div className={cx(s.matBody, showMaterials && s.matBodyOpen)} inert={!showMaterials}>
+                    <div className={s.matInner}>{materials}</div>
+                  </div>
+                </section>
               </>
             ) : materials}
           </section>

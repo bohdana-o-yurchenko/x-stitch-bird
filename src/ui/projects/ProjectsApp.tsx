@@ -73,8 +73,8 @@ export default function ProjectsApp() {
   return (
     <div className={home.page}>
       <main className={home.main} data-testid="projects-page">
+        {/* the tab says where this is: no title, only what's done here */}
         <header className={s.pageHead}>
-          <h1>{t("pageTitle")}</h1>
           <span className={s.pageActions}>
             <Link href="/projects/stats" className={ui.btn} data-testid="projects-stats">{t("statsLink")}</Link>
             <span data-testid="project-add">{newMenu}</span>

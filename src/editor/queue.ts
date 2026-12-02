@@ -31,8 +31,9 @@ export async function moveProject(id: string, before: string | null): Promise<Un
   const p = projectsStore.get().items?.get(id);
   if (!p || p.status === "done" || before === id) return null;
   const members = all().filter((q) => q.id !== id && q.status === p.status);
-  const at = before ? members.findIndex((q) => q.id === before) : members.length;
-  if (at < 0) return null;
+  // before one that isn't of its status (or gone): at the end
+  const found = before ? members.findIndex((q) => q.id === before) : -1;
+  const at = found < 0 ? members.length : found;
   const rank = rankBetween(at > 0 ? rankOf(members[at - 1]!) : undefined, at < members.length ? rankOf(members[at]!) : undefined);
   const undo = snapshot({ projects: [id] });
   const ok = await projectsStore.update(id, { rank });
