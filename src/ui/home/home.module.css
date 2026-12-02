@@ -663,3 +663,24 @@ button.preview {
     transition: none;
   }
 }
+
+/* switching modes: the page and the tabs fade out, change, fade in — nothing jumps (SPEC §15.79) */
+:global(html[data-switching="out"]) .scroller,
+:global(html[data-switching="out"]) .sections {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+:global(html[data-switching="in"]) .scroller,
+:global(html[data-switching="in"]) .sections {
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+/* the tabs in the middle of the bar, whatever is beside the logo (a wide screen: room for both) */
+@media (min-width: 1180px) {
+  .sections {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-left: 0;
+  }
+}

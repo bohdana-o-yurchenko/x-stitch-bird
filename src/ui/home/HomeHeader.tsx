@@ -62,11 +62,35 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
     if (DESIGN_ONLY.includes(section)) setMode("design");
   }, [section, both]);
   const other: Mode = mode === "design" ? "stitch" : "design";
+  /**
+   * The other mode (SPEC §15.79): the page and the tabs fade out (0.15 s, as the app fades), the mode changes — on a
+   * page of the other mode only, to this one's main page — and, once the new page is drawn, they fade back in.
+   */
   const switchTo = (m: Mode) => {
     if (m === mode) return;
-    setMode(m);
-    // a page of the other mode only: to this one's main page
-    if (section && (m === "stitch" ? DESIGN_ONLY : STITCH_ONLY).includes(section)) router.push(homeOf(m));
+    const away = !!section && (m === "stitch" ? DESIGN_ONLY : STITCH_ONLY).includes(section);
+    const change = () => {
+      setMode(m);
+      if (away) router.push(homeOf(m));
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
+    const html = document.documentElement;
+    html.dataset.switching = "out";
+    setTimeout(() => {
+      change();
+      const started = Date.now(), target = homeOf(m);
+      const back = () => {
+        // the new page (when there is one) has come and been drawn: two frames after
+        if (away && !location.pathname.endsWith(target) && Date.now() - started < 2000) return void setTimeout(back, 30);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          html.dataset.switching = "in";
+          setTimeout(() => {
+            if (html.dataset.switching === "in") delete html.dataset.switching;
+          }, 220);
+        }));
+      };
+      setTimeout(back, away ? 60 : 0);
+    }, 150);
   };
   const toEditor = section === "stitches" ? tStitches("toEditor") : section === "check" ? tCheck("toEditor") : null;
   const tab = (to: Section, label: string, testId?: string) => (
