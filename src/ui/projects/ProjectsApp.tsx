@@ -73,14 +73,6 @@ export default function ProjectsApp() {
   return (
     <div className={home.page}>
       <main className={home.main} data-testid="projects-page">
-        {/* the tab says where this is: no title, only what's done here */}
-        <header className={s.pageHead}>
-          <span className={s.pageActions}>
-            <Link href="/projects/stats" className={ui.btn} data-testid="projects-stats">{t("statsLink")}</Link>
-            <span data-testid="project-add">{newMenu}</span>
-          </span>
-        </header>
-
         {notice && (
           <div className={home.banner} role="status">
             <p>{notice}</p>
@@ -124,11 +116,14 @@ export default function ProjectsApp() {
                 </div>
               </span>
               <span className={home.spacer} />
+              {/* as My designs' head: what's beside the list (the stats there, the storage there), the view, + New */}
+              <Link href="/projects/stats" className={ui.btn} data-testid="projects-stats">{t("statsLink")}</Link>
               <div className={cx(ui.seg, home.viewSwitch)} role="group" aria-label={t("view")}>
                 {(["list", "gallery"] as const).map((v) => (
                   <button key={v} type="button" className={cx(view === v && ui.on)} aria-pressed={view === v} onClick={() => setView(v)} data-testid={`projects-view-${v}`}>{t(`view_${v}`)}</button>
                 ))}
               </div>
+              <span data-testid="project-add">{newMenu}</span>
             </div>
             {!list ? <p className={ui.hint}>{projects.failed ? t("unreachable") : t("loading")}</p>
               : <ProjectGroups lib={lib} list={list} plans={plans} patternOf={patternOf} patterns={patterns} stash={stashList} view={view} by={by} canEdit={canEdit} onNotice={setNotice} />}
