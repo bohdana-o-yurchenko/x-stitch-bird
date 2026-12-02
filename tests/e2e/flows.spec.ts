@@ -123,7 +123,7 @@ test("the main pages share one bar: from tab to tab it stays put, only the page 
   const bar = page.getByTestId("pages-bar");
   await expect(bar.getByRole("link", { name: "Floss", exact: true })).toBeVisible();
   await bar.evaluate((el) => ((el as unknown as { kept: boolean }).kept = true));
-  for (const [tab, path] of [["Floss", "/threads"], ["Beads", "/beads"], ["App check", "/check"], ["Patterns", "/patterns"], ["Stitches", "/stitches"]]) {
+  for (const [tab, path] of [["Floss", "/threads"], ["Beads", "/beads"], ["App check", "/check"], ["Designs", "/patterns"], ["Stitches", "/stitches"]]) {
     await bar.getByRole("link", { name: tab, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(bar.getByRole("link", { name: tab, exact: true })).toHaveAttribute("aria-current", "page");
@@ -287,7 +287,7 @@ test("Floss: the whole catalogue with your own among it — Only mine, colour fa
   await expect(panel.getByTestId("colour-other-brands")).toContainText("403");
   await expect(panel.getByTestId("colour-other-brands")).toContainText("chart");
   await expect(panel.getByTestId("colour-shades").getByRole("button", { name: "DMC 310", exact: true })).toHaveAttribute("aria-current", "true");
-  await expect(panel.getByTestId("colour-patterns")).toContainText("Not in any of my patterns yet.");
+  await expect(panel.getByTestId("colour-patterns")).toContainText("Not in any of my designs yet.");
   // hop to Anchor 403
   await panel.getByTestId("colour-other-brands").getByRole("button", { name: /403/ }).click();
   await expect(panel.getByRole("heading", { name: "Anchor 403" })).toBeVisible();
@@ -538,7 +538,7 @@ test("the Stitches page (SPEC §15.62), laid out as Floss and Beads: built-in on
   await expect(view).toContainText("3 × 3 cells · 8 stitches");
   await expect(view.getByTestId("special-line")).toHaveCount(8);
   await expect(view.getByTestId("stitch-steps")).toContainText("up 15 → down 16");
-  await expect(view.getByTestId("stitch-patterns")).toContainText("Not in any of your patterns yet.");
+  await expect(view.getByTestId("stitch-patterns")).toContainText("Not in any of your designs yet.");
   await view.getByRole("button", { name: "Make my own from it" }).click();
   const editor = page.getByTestId("special-editor");
   await expect(editor.getByTestId("special-name")).toHaveValue("Small Rhodes heart");
@@ -692,7 +692,7 @@ test("signed out the logo leads to the landing page; My patterns, Threads, Beads
 test("signed in, the account menu leads to My patterns, Floss, Beads and Account", async ({ page }) => {
   await pretendSignedIn(page);
   await page.getByRole("button", { name: /e2e@example\.com/ }).click();
-  for (const name of ["My patterns", "Floss", "Beads", "Account"]) await expect(page.getByRole("menuitem", { name, exact: true })).toBeVisible();
+  for (const name of ["My designs", "Floss", "Beads", "Account"]) await expect(page.getByRole("menuitem", { name, exact: true })).toBeVisible();
   await page.getByRole("menuitem", { name: "Floss", exact: true }).click();
   // (only pretended signed in here: the page itself knows better, and gives way to the editor)
   await page.waitForURL(/\/en\/threads$/);

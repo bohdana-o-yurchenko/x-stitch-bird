@@ -3160,6 +3160,11 @@ design, as the app always was.
 - **New project → З файлу схеми** (.xbird, .oxs, .xsd): the file is kept with my patterns as it is, not opened (colours
   no brand has stay the pattern's own), and the project is made from it — its colours and crosses counted.
 - My patterns no longer show how much of a pattern the stash has (design); the New project picker still does.
+- On the design pages the designer's own work is a **дизайн / design**: the tab and page *Дизайни / Мої дизайни*
+  (Designs, My designs), *У моїх дизайнах* on Floss / Beads / Stitches, the account menu and the installed app's
+  shortcut. Where it means the chart itself (*на схемі*, *клітинка схеми*, a PDF or paper chart, the image behind the
+  chart) and in the editor, the landing page and Projects, it stays *схема / pattern*. The last design's card:
+  *Продовжити роботу / Continue working*.
 - A colour's card (and a fabric's): equivalents in other brands, shades and similar colours (a fabric's look, same
   colour, other colours of its article) are good to know but not the main thing — folded under one line,
   *Відповідники й схожі кольори*, closed at first (open or closed kept in this browser; it slides). Headings say
