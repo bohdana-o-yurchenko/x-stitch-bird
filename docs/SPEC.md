@@ -3148,8 +3148,8 @@ guess). Signed in only; every account has it (without the projects grant, Projec
   Floss / Beads: *Лише мої*, *У моїх схемах*; a colour's card shows the patterns using it, and the stash only as one
   line (*У запасах: 3 мотки · відкладено 16 м · вільно 8 м*; none — nothing). Fabrics likewise.
 - **Вишивка**: tabs *Проєкти · Муліне · Бісер · Тканини*; the logo leads to Projects. Floss / Beads / Fabrics: the
-  stash's filters; a colour's card shows *Мої запаси* (amounts, the set aside | free bar) and *У проєктах* — no
-  patterns.
+  stash's filters; a colour's card shows *Мої запаси* (amounts, the set aside | free bar) and *У проєктах* — drawn as
+  the designer's *У ваших схемах*: a row each (picture, name, status · need, its chips), → opens the project; no patterns.
 - Switching on a page of the other mode only goes to this one's main page; a link to a page of one mode (a pattern's
   *Почати проєкт*) switches to it. Nothing is locked: a stitcher opens a project's pattern in the editor, a designer
   starts a project from a pattern's ⋯.

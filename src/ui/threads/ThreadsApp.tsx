@@ -114,6 +114,11 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const pickedItem = (picked ? items.find((i) => i.entry.id === picked) : undefined) ?? shown[0] ?? null;
   const pool = pickedItem ? items.filter((i) => i.entry.brand === pickedItem.entry.brand).map((i) => i.entry) : [];
   const wide = useWide();
+  // a project's pattern, for its picture: from what's known of my patterns (which use which colour)
+  const patternOf = (id: string) => {
+    for (const list of uses?.values() ?? []) for (const p of list) if (p.id === id) return p;
+    return undefined;
+  };
   /** "Used in your patterns" asked for once per visit (kept for the tab, so shown at once next time). */
   const asked = useRef(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -260,7 +265,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
                 onEdit={pickedItem.own ? () => setEditing({ kind, thread: pickedItem.own! }) : undefined}
                 onDelete={pickedItem.own ? () => setDeleting(pickedItem.own) : undefined}
                 extra={stitching ? <StashSection refId={pickedItem.entry.id} entry={pickedItem.entry} kind={kind} /> : <StashNote refId={pickedItem.entry.id} kind={kind} />}
-                projects={stitching && projectsLevel !== "none" ? <ColourProjects refId={pickedItem.entry.id} kind={kind} /> : undefined}
+                projects={stitching && projectsLevel !== "none" ? <ColourProjects refId={pickedItem.entry.id} kind={kind} lib={lib} patternOf={patternOf} /> : undefined}
               />
             )}
           </div>

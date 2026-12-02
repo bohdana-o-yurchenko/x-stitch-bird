@@ -10,6 +10,11 @@ import panel from "../threads/colourPanel.module.css";
 import s from "./stash.module.css";
 import { useStash } from "./useStash";
 import { usePlan } from "../projects/useProjects";
+import { useProjectPicture } from "../projects/parts";
+import type { Line, ProjectPlan } from "@/core/projects/plan";
+import type { BeadNeed, ThreadNeed } from "@/core/projects/projects";
+import type { Library } from "@/editor/library";
+import type { PatternSummary } from "@/editor/types";
 import type { Plan } from "@/core/projects/plan";
 import { Icon } from "../common/Icon";
 import { libraryColor } from "@/core/catalog/catalog";
@@ -199,13 +204,13 @@ function Booked({ refId, kind }: { refId: string; kind: "thread" | "bead" }) {
 }
 
 /**
- * The projects a colour is in (SPEC §15.78), in the queue's order: each with its status, how much it needs and what it
- * has of it — set aside, on its way, ordered for it, missing, would lack, from its kit; the finished ones under it,
- * what they used.
+ * The projects a colour is in (SPEC §15.78), stitching (§15.79) — drawn as the patterns a colour is in are while
+ * designing: a row each, its picture, its name, then its status and how much it needs, and what it has of it (set
+ * aside, on its way, ordered for it, missing, would lack, from its kit); → opens it. In the queue's order; what the
+ * finished ones used, under them.
  */
-export function ColourProjects({ refId, kind }: { refId: string; kind: "thread" | "bead" }) {
+export function ColourProjects({ refId, kind, lib, patternOf }: { refId: string; kind: "thread" | "bead"; lib: Library; patternOf: (id: string) => PatternSummary | undefined }) {
   const t = useTranslations("stash");
-  const tp = useTranslations("projectsPage");
   const plan = usePlan();
   if (!plan) return <p className={ui.hint}>{t("loading")}</p>;
   const n = (v: number) => (kind === "thread" ? t("amount_metre", { n: Math.round(v * 10) / 10 }) : t("amount_bead", { n: Math.ceil(v) }));
@@ -215,33 +220,46 @@ export function ColourProjects({ refId, kind }: { refId: string; kind: "thread" 
   return (
     <>
       {open.length > 0 && (
-        <ul className={s.projects} data-testid="colour-projects">
-          {open.map(({ pp, l }) => {
-            const amount = "metres" in l.need ? l.need.metres : l.need.beads;
-            return (
-              <li key={pp.project.id}>
-                <Link href={`/projects/${pp.project.id.slice("project:".length)}`} className={s.projectName}>{pp.project.name}</Link>
-                <span className={cx(s.status, s[`status_${pp.project.status}`])}>{tp(`status_${pp.project.status}`)}</span>
-                <span className={s.need}>{n(amount)}</span>
-                <span className={s.state}>
-                  {l.sub && l.need.ref === refId ? <span className={s.word}>{t("stitchedWith", { colour: libraryLabel(l.sub) })}</span>
-                    : l.sub ? <span className={s.word}>{t("insteadOf", { colour: `${l.need.brand} ${l.need.code}` })}</span> : null}
-                  {l.source === "kit" && !l.want ? <span className={s.word}>{tp("from_kit")}</span>
-                    : l.would ? <span className={cx(s.word, s.wordWould)}>{l.short ? tp("wouldLack", { n: n(l.short) }) : tp("wouldHaveIt")}</span>
-                    : <>
-                      {l.fromStash > 0 && <span className={s.word}><Icon name="check" size={12} />{t("setAsideN", { n: n(l.fromStash) })}</span>}
-                      {l.coming > 0 && <span className={s.word}><Icon name="truck" size={13} />{n(l.coming)}</span>}
-                      {l.pinned > 0 && <span className={s.word}><Icon name="pin" size={12} />{n(l.pinned)}</span>}
-                      {l.short > 0 && <span className={cx(s.word, s.wordShort)}>{tp("shortN", { n: n(l.short) })}</span>}
-                    </>}
-                </span>
-              </li>
-            );
-          })}
+        <ul className={panel.patterns} data-testid="colour-projects">
+          {open.map(({ pp, l }) => <ProjectUse key={pp.project.id} refId={refId} pp={pp} l={l} n={n} lib={lib} pattern={pp.project.patternId ? patternOf(pp.project.patternId) : undefined} />)}
         </ul>
       )}
-      {used.length > 0 && <p className={ui.hint} data-testid="colour-used">{t("usedIn", { list: used.map(({ pp, l }) => `«${pp.project.name}»${pp.project.finished ? ` (${new Date(pp.project.finished).getFullYear()})` : ""} — ${n("metres" in l.need ? l.need.metres : l.need.beads)}`).join(", ") })}</p>}
+      {used.length > 0 && <p className={cx(ui.hint, s.used)} data-testid="colour-used">{t("usedIn", { list: used.map(({ pp, l }) => `«${pp.project.name}»${pp.project.finished ? ` (${new Date(pp.project.finished).getFullYear()})` : ""} — ${n("metres" in l.need ? l.need.metres : l.need.beads)}`).join(", ") })}</p>}
     </>
+  );
+}
+
+function ProjectUse({ refId, pp, l, n, lib, pattern }: { refId: string; pp: ProjectPlan; l: Line<ThreadNeed | BeadNeed>; n: (v: number) => string; lib: Library; pattern: PatternSummary | undefined }) {
+  const t = useTranslations("stash");
+  const tp = useTranslations("projectsPage");
+  const pic = useProjectPicture(lib, pp.project, pattern);
+  const amount = "metres" in l.need ? l.need.metres : l.need.beads;
+  const chips = [
+    l.sub && l.need.ref === refId ? <span key="sub" className={s.word}>{t("stitchedWith", { colour: libraryLabel(l.sub) })}</span> : null,
+    l.sub && l.need.ref !== refId ? <span key="sub" className={s.word}>{t("insteadOf", { colour: `${l.need.brand} ${l.need.code}` })}</span> : null,
+    ...(l.source === "kit" && !l.want ? [<span key="kit" className={s.word}>{tp("from_kit")}</span>]
+      : l.would ? [<span key="would" className={cx(s.word, s.wordWould)}>{l.short ? tp("wouldLack", { n: n(l.short) }) : tp("wouldHaveIt")}</span>]
+      : [
+        l.fromStash > 0 ? <span key="set" className={s.word}><Icon name="check" size={12} />{t("setAsideN", { n: n(l.fromStash) })}</span> : null,
+        l.coming > 0 ? <span key="coming" className={s.word}><Icon name="truck" size={13} />{n(l.coming)}</span> : null,
+        l.pinned > 0 ? <span key="pin" className={s.word}><Icon name="pin" size={12} />{n(l.pinned)}</span> : null,
+        l.short > 0 ? <span key="short" className={cx(s.word, s.wordShort)}>{tp("shortN", { n: n(l.short) })}</span> : null,
+      ]),
+  ].filter(Boolean);
+  return (
+    <li>
+      <Link className={panel.pattern} href={`/projects/${pp.project.id.slice("project:".length)}`}>
+        {/* the pattern's preview or the kit's photo */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {pic.src ? <img className={cx(panel.thumb, pic.photo && s.thumbPhoto)} src={pic.src} alt="" /> : <span className={panel.thumb} />}
+        <span className={panel.patternText}>
+          <b>{pp.project.name}</b>
+          <small>{[tp(`status_${pp.project.status}`), n(amount)].join(" · ")}</small>
+          {chips.length > 0 && <span className={s.useChips}>{chips}</span>}
+        </span>
+        <span className={panel.go} aria-hidden>→</span>
+      </Link>
+    </li>
   );
 }
 
