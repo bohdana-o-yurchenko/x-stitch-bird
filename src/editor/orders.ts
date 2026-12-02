@@ -50,6 +50,28 @@ export async function orderColour(ref: string, kind: "thread" | "bead", amount: 
   return undo;
 }
 
+/**
+ * The amount on its way set to `n` of one unit (the others kept), in the row (SPEC §15.77); 0 takes that unit off.
+ * `forProject`: changed from that project's list — its pin follows the change, up to what it wants (`want`).
+ */
+export async function changeOrder(ref: string, kind: "thread" | "bead", unit: string, n: number, forProject?: { id: string; want: number }): Promise<Undo | null> {
+  const entry = entryOf(ref, kind);
+  const was = (entry.ordered as Record<string, number> | undefined)?.[unit] ?? 0;
+  if (n === was) return null;
+  const undo = snapshot({ stash: [entry.id], ...(forProject ? { projects: [forProject.id] } : {}) });
+  if (!(await stashStore.change([addOrdered(entry, { [unit]: n - was } as never)], []))) return null;
+  if (forProject) {
+    const by = amountOf(entry, { [unit]: n - was } as OrderAmount);
+    await projectsStore.update(forProject.id, (q) => {
+      const pin = Math.round(Math.min(forProject.want, Math.max(0, (q.pins?.[ref] ?? 0) + by)) * 10) / 10, pins = { ...(q.pins ?? {}) };
+      if (pin > 0) pins[ref] = pin;
+      else delete pins[ref];
+      return { ...q, pins };
+    });
+  }
+  return undo;
+}
+
 /** These came: each one's order goes into the stash, all in one save. */
 export async function receiveOrders(ids: string[]): Promise<Undo | null> {
   const items = stashStore.get().items;

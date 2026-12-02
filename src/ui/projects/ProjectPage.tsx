@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { skeinMetres } from "@/core/calculator/skeins";
 import { catalogueFabric } from "@/core/fabrics/fabrics";
 import { piecesFor, toBuyFor, type Line, type Plan, type ProjectPlan } from "@/core/projects/plan";
-import { CATEGORIES, isOpen, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
+import { isOpen, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
 import { projectsStore } from "@/editor/projects";
 import { EDITOR, Link } from "@/i18n/navigation";
@@ -18,7 +18,7 @@ import { ManualColours } from "./ManualColours";
 import { Card } from "./Card";
 import { lacksOf, pickProjectPhoto, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
 import { useChange, useFlash } from "./changes";
-import { HistoryTab, ProgressSummary } from "./Progress";
+import { HistoryTab, ProgressCard } from "./Progress";
 import { StarButton } from "./parts";
 import { Icon } from "../common/Icon";
 import { changeStatus } from "@/editor/queue";
@@ -30,14 +30,18 @@ const one = (n: number) => Math.round(n * 10) / 10;
 const skeinsOf = (metres: number, brand: string) => (metres > 0 ? Math.ceil(metres / skeinMetres({ brand }) - 1e-9) : 0);
 
 /**
- * A project's own page (SPEC §15.71): on top, like the Continue card, its picture, status, name, facts, Open the
- * pattern and ⋯; then two tabs — Materials (where fabric, floss and beads come from, each colour's need and what the
- * stash has for it) and What to buy (for this project).
+ * A project's own page (SPEC §15.71, §15.77), like the print dialog: on the left the project itself — its picture,
+ * its name and manufacturer (edited where they are), Open the pattern, ★ and ⋯, its status as the path it follows
+ * (the current one says what it means). On the right what matters at its stage: before it's started, its materials
+ * and what to buy; once started, its progress first (today's crosses typed right there, the chart, the days) and the
+ * materials folded to one line; finished, its summary.
  */
 export default function ProjectPage({ id }: { id: string }) {
   const t = useTranslations("projectsPage");
+  const locale = useLocale();
   const { lib, allowed, projects, stash, plan, patterns, canEdit } = useProjectsPage();
-  const [tab, setTab] = useState<"materials" | "buy" | "history">("materials");
+  const [tab, setTab] = useState<"materials" | "buy">("materials");
+  const [showMaterials, setShowMaterials] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
   const run = useChange();
@@ -61,12 +65,25 @@ export default function ProjectPage({ id }: { id: string }) {
   const pp = plan?.projects.find((x) => x.project.id === p.id);
   const stashList = [...(stash.items?.values() ?? [])];
   const open = isOpen(p.status);
+  const started = isStarted(p.status);
   const setStatus = (st: Status) => (st === "done" ? setFinishing(true) : void run(() => changeStatus(p.id, st), undefined, { smooth: true }));
   const photo = async () => {
     const image = await pickProjectPhoto(setNotice, t);
     if (image) await projectsStore.update(p.id, { image });
   };
   const buyCount = pp ? lacksOf(pp) : 0;
+  const edit = canEdit && open;
+
+  const materials = !p.needs || !pp || !plan ? <p className={ui.hint}>{t("readingPattern")}</p> : (
+    <>
+      <div className={cx(ui.seg, s.tabs)} role="tablist">
+        <button type="button" role="tab" aria-selected={tab === "materials"} className={cx(tab === "materials" && ui.on)} onClick={() => setTab("materials")} data-testid="tab-materials">{t("materials")}</button>
+        {open && <button type="button" role="tab" aria-selected={tab === "buy"} className={cx(tab === "buy" && ui.on)} onClick={() => setTab("buy")} data-testid="tab-buy">{buyCount ? t("toBuyTabN", { n: buyCount }) : t("toBuyTab")}</button>}
+      </div>
+      {tab === "buy" && open ? <BuyLists toBuy={toBuyFor(pp)} plan={plan} project={pp} stash={stash.items} fileName={p.name} onStart={canEdit && !started ? () => setStatus("active") : undefined} />
+        : <Materials pp={pp} all={plan} stash={stashList} canEdit={edit} />}
+    </>
+  );
 
   return (
     <div className={home.page}>
@@ -80,14 +97,26 @@ export default function ProjectPage({ id }: { id: string }) {
               {pic.src ? <img src={pic.src} alt="" className={cx(pic.photo && s.pictureFill)} /> : !p.patternId && canEdit ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void photo()}>{t("addPhoto")}</button> : null}
             </div>
             <div className={s.titleBlock}>
-              <h1 className={s.projectName}>{p.name}</h1>
+              <h1 className={s.projectName}>
+                <InlineText value={p.name} label={t("name")} canEdit={canEdit} required testId="project-name" onSave={(name) => projectsStore.update(p.id, { name })} />
+              </h1>
+              <p className={s.maker}>
+                <InlineText value={p.maker ?? ""} label={t("maker")} placeholder={t("addMaker")} canEdit={canEdit} testId="project-maker" onSave={(maker) => projectsStore.update(p.id, { maker: maker || undefined })} />
+              </p>
               <ProjectFacts p={p} pattern={pattern} />
+              {!p.patternId && (
+                <p className={s.factLine}>
+                  <span>{t("stitchesLabel")}:</span>
+                  <InlineText value={p.stitches ? p.stitches.toLocaleString(locale) : ""} label={t("stitchesLabel")} placeholder={t("addStitches")} numeric canEdit={canEdit} testId="project-stitches"
+                    onSave={(v) => projectsStore.update(p.id, { stitches: Math.round(Number(v.replace(/[\s\u00a0]/g, ""))) > 0 ? Math.round(Number(v.replace(/[\s\u00a0]/g, ""))) : undefined })} />
+                </p>
+              )}
             </div>
             <div className={s.sideActions}>
               {pattern && <Link href={{ pathname: EDITOR, query: { open: pattern.id } }} className={cx(ui.btn, ui.primary, s.mainAction)} data-testid="project-open-pattern">{t("openPatternButton")}</Link>}
               {!p.patternId && canEdit && p.image && <button type="button" className={cx(ui.btn, s.mainAction)} onClick={() => void photo()}>{t("changePhoto")}</button>}
-              <StarButton p={p} canEdit={canEdit} />
-              <ProjectMenu project={p} plan={pp} stash={stashList} canEdit={canEdit} onNotice={setNotice} onDeleted={() => history.back()} lib={lib} patterns={patterns} />
+              <StarButton p={p} canEdit={canEdit} onNotice={setNotice} />
+              <ProjectMenu project={p} canEdit={canEdit} onNotice={setNotice} onDeleted={() => history.back()} lib={lib} patterns={patterns} />
             </div>
 
             <section className={s.sideGroup}>
@@ -95,29 +124,17 @@ export default function ProjectPage({ id }: { id: string }) {
               <ol className={s.path} role="radiogroup" aria-label={t("status")}>
                 {STATUSES.map((st) => (
                   <li key={st}>
-                    <button type="button" role="radio" aria-checked={p.status === st} className={cx(s.step, p.status === st && s.stepOn)} disabled={!canEdit} onClick={() => setStatus(st)} data-testid={`status-${st}`}>
+                    <button type="button" role="radio" aria-checked={p.status === st} className={cx(s.step, p.status === st && s.stepOn)} disabled={!canEdit} title={p.status === st ? undefined : t(`statusHint_${st}`)} onClick={() => p.status !== st && setStatus(st)} data-testid={`status-${st}`}>
                       <span className={s.stepDot} aria-hidden />
-                      {t(`status_${st}`)}
-                      {p.status === st && pp?.place ? <small>{t("placeTitle", { n: pp.place })}</small> : null}
+                      <span className={s.stepText}>
+                        {t(`status_${st}`)}
+                        {p.status === st && <span className={s.stepHint} data-testid="status-hint">{pp?.place ? <b>{t("placeTitle", { n: pp.place })}. </b> : null}{t(`statusHint_${st}`)}</span>}
+                      </span>
                     </button>
                   </li>
                 ))}
               </ol>
             </section>
-
-            {p.status !== "wish" && (
-              <section className={s.sideGroup}>
-                <h3>{t("progressTitle")}</h3>
-                <ProgressSummary p={p} picture={pic} canEdit={canEdit && p.status !== "done"} />
-              </section>
-            )}
-
-            {pp && p.needs && (
-              <section className={s.sideGroup}>
-                <h3>{t("sourcesTitle")}</h3>
-                <Sources pp={pp} canEdit={canEdit && open} />
-              </section>
-            )}
           </aside>
 
           <section className={s.content}>
@@ -127,19 +144,16 @@ export default function ProjectPage({ id }: { id: string }) {
                 <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setNotice(null)}>{t("ok")}</button>
               </div>
             )}
-            <div className={cx(ui.seg, s.tabs)} role="tablist">
-              <button type="button" role="tab" aria-selected={tab === "materials"} className={cx(tab === "materials" && ui.on)} onClick={() => setTab("materials")}>{t("materials")}</button>
-              <button type="button" role="tab" aria-selected={tab === "buy"} className={cx(tab === "buy" && ui.on)} onClick={() => setTab("buy")} data-testid="tab-buy">{buyCount ? t("toBuyTabN", { n: buyCount }) : t("toBuyTab")}</button>
-              <button type="button" role="tab" aria-selected={tab === "history"} className={cx(tab === "history" && ui.on)} onClick={() => setTab("history")} data-testid="tab-history">{t("historyTab")}</button>
-            </div>
-
-            {tab === "history" ? <HistoryTab p={p} canEdit={canEdit && p.status !== "done"} />
-              : !p.needs || !pp || !plan ? <p className={ui.hint}>{t("readingPattern")}</p>
-              : tab === "buy" ? (
-                open ? <BuyLists toBuy={toBuyFor(pp)} plan={plan} project={pp} stash={stash.items} fileName={p.name} /> : <p className={ui.hint}>{t("finishedNothing")}</p>
-              ) : (
-                <Materials pp={pp} all={plan} stash={stashList} canEdit={canEdit && open} />
-              )}
+            {started ? (
+              <>
+                <ProgressCard p={p} picture={pic} canEdit={canEdit} />
+                <HistoryTab p={p} canEdit={canEdit && p.status !== "done"} />
+                {/* the materials, folded to one line once it's started */}
+                <Card title={t("materials")} testId="materials-folded" meta={pp && p.needs ? (open ? (buyCount ? t("lacksN", { n: buyCount }) : t("allThere")) : t("coloursN", { n: p.needs.threads.length + p.needs.beads.length })) : null}
+                  actions={<button type="button" className={cx(ui.btn, ui.sm)} aria-expanded={showMaterials} onClick={() => setShowMaterials(!showMaterials)} data-testid="show-materials">{showMaterials ? t("hideDone") : t("showDone")}</button>} />
+                {showMaterials && materials}
+              </>
+            ) : materials}
           </section>
         </div>
       </main>
@@ -149,25 +163,55 @@ export default function ProjectPage({ id }: { id: string }) {
   );
 }
 
-/** Where fabric, floss and beads come from: a row each, its switch on the right (a category's switch resets its colours). */
-function Sources({ pp, canEdit }: { pp: ProjectPlan; canEdit: boolean }) {
+/** Started: stitching, paused or finished — its progress comes first. */
+const isStarted = (st: Status) => st === "active" || st === "paused" || st === "done";
+
+/** Text shown as it is, edited where it is (a click): Enter or leaving it saves, Esc puts it back. */
+function InlineText({ value, label, placeholder, canEdit, required, numeric, testId, onSave }: {
+  value: string;
+  label: string;
+  placeholder?: string;
+  canEdit: boolean;
+  required?: boolean;
+  numeric?: boolean;
+  testId?: string;
+  onSave: (v: string) => Promise<unknown>;
+}) {
+  const [editing, setEditing] = useState<string | null>(null);
+  if (!canEdit) return value ? <span>{value}</span> : null;
+  if (editing === null)
+    return (
+      <button type="button" className={cx(s.inline, !value && s.inlineEmpty)} onClick={() => setEditing(value)} title={label} aria-label={`${label}: ${value || placeholder || ""}`} data-testid={testId}>
+        {value || placeholder}
+        <Icon name="pencil" size={13} />
+      </button>
+    );
+  const done = (save: boolean) => {
+    const v = editing.trim();
+    setEditing(null);
+    if (save && v !== value && (v || !required)) void onSave(v);
+  };
+  return (
+    <input className={cx(ui.input, s.inlineInput)} autoFocus value={editing} aria-label={label} placeholder={placeholder} inputMode={numeric ? "numeric" : undefined} data-testid={testId ? `${testId}-input` : undefined}
+      onChange={(e) => setEditing(e.target.value)} onBlur={() => done(true)} onKeyDown={(e) => {
+        if (e.key === "Enter") done(true);
+        if (e.key === "Escape") done(false);
+      }} />
+  );
+}
+
+/** Where a category comes from, in its card's head: kit | stash (switching it resets its colours' own switches). */
+function SourceSwitch({ pp, c, canEdit }: { pp: ProjectPlan; c: Category; canEdit: boolean }) {
   const t = useTranslations("projectsPage");
   const p = pp.project;
-  const setSource = (c: Category, v: Source) => {
+  const setSource = (v: Source) => {
     const refs = c === "floss" ? pp.threads.map((l) => l.need.ref) : c === "beads" ? pp.beads.map((l) => l.need.ref) : [];
     void projectsStore.update(p.id, (q) => ({ ...q, sources: { ...q.sources, [c]: v }, overrides: Object.fromEntries(Object.entries(q.overrides).filter(([k]) => !refs.includes(k))) }));
   };
   return (
-    <div className={s.sourceList}>
-      {CATEGORIES.map((c) => (
-        <div key={c} className={s.sourceLine}>
-          <span>{t(`cat_${c}`)}</span>
-          <div className={ui.seg} role="radiogroup" aria-label={t(`cat_${c}`)}>
-            {(["kit", "stash"] as const).map((v) => (
-              <button key={v} type="button" role="radio" aria-checked={p.sources[c] === v} className={cx(p.sources[c] === v && ui.on)} disabled={!canEdit} onClick={() => setSource(c, v)} data-testid={`source-${c}-${v}`}>{t(`from_${v}`)}</button>
-            ))}
-          </div>
-        </div>
+    <div className={cx(ui.seg, s.sourceSeg)} role="radiogroup" aria-label={t("sourceOf", { what: t(`cat_${c}`) })}>
+      {(["kit", "stash"] as const).map((v) => (
+        <button key={v} type="button" role="radio" aria-checked={p.sources[c] === v} className={cx(p.sources[c] === v && ui.on)} disabled={!canEdit} onClick={() => setSource(v)} data-testid={`source-${c}-${v}`}>{t(`src_${v}`)}</button>
       ))}
     </div>
   );
@@ -178,6 +222,7 @@ function Materials({ pp, all, stash, canEdit }: { pp: ProjectPlan; all: Plan; st
   const p = pp.project;
   const [editing, setEditing] = useState(false);
   const [extraFor, setExtraFor] = useState<{ ref: string; kind: "floss" | "beads"; now: number } | null>(null);
+  const [taking, setTaking] = useState<"floss" | "beads" | null>(null);
   // every change applies to the project as it is by then (two clicks in a row never undo each other)
   const save = (change: (q: Project) => Project) => void projectsStore.update(p.id, change);
   const flip = (c: "floss" | "beads", ref: string, now: Source) => {
@@ -194,24 +239,42 @@ function Materials({ pp, all, stash, canEdit }: { pp: ProjectPlan; all: Plan; st
     return [t("coloursN", { n: lines.length }), fromStash ? t("fromStashN", { n: fromStash }) : null, short ? t("lacksN", { n: short }) : null].filter(Boolean).join(" · ");
   };
 
+  const manual = !!p.needs?.manual;
   return (
     <div className={s.materials}>
       {pp.fabric && (
-        <Card title={t("cat_fabric")} meta={t(`from_${pp.fabric.source}`)} testId="project-fabric">
-          <FabricLine pp={pp} all={all} stash={stash} canEdit={canEdit} />
+        <Card title={t("cat_fabric")} testId="project-fabric" actions={<SourceSwitch pp={pp} c="fabric" canEdit={canEdit} />}>
+          {manual && pp.fabric.source === "kit" && !pp.fabric.need.w ? <p className={ui.hint}>{t("allFromKit")}</p> : <FabricLine pp={pp} all={all} stash={stash} canEdit={canEdit} />}
         </Card>
       )}
-      {CATEGORIES.filter((c) => c !== "fabric").map((c) => {
+      {(["floss", "beads"] as const).map((c) => {
         const lines = (c === "floss" ? pp.threads : pp.beads) as Line<ThreadNeed | BeadNeed>[];
-        if (!lines.length && !p.needs?.manual) return null;
+        if (!lines.length && !manual) return null;
+        // a kit with nothing typed: it brings everything; one colour can still be taken from the stash
+        const allKit = !lines.length && p.sources[c] === "kit";
         return (
-          <Card key={c} title={t(`cat_${c}`)} meta={summary(lines)} flush
-            actions={p.needs?.manual && canEdit ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setEditing(true)}>{t("editColours")}</button> : null}>
-            {lines.length > 0 ? <ColourTable kind={c as "floss" | "beads"} project={p} lines={lines} all={all} canEdit={canEdit} onFlip={(ref, now) => flip(c as "floss" | "beads", ref, now)} onExtra={(ref, now) => setExtraFor({ ref, kind: c as "floss" | "beads", now })} /> : null}
+          <Card key={c} title={t(`cat_${c}`)} meta={lines.length ? summary(lines) : null} flush={lines.length > 0} testId={`card-${c}`}
+            actions={<>
+              {manual && canEdit && (p.sources[c] === "kit"
+                ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setTaking(c)} data-testid={`take-${c}`}>{t("takeFromStash")}</button>
+                : <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setEditing(true)}>{t("editColours")}</button>)}
+              <SourceSwitch pp={pp} c={c} canEdit={canEdit} />
+            </>}>
+            {lines.length > 0 ? <ColourTable kind={c} project={p} lines={lines} all={all} canEdit={canEdit} onFlip={(ref, now) => flip(c, ref, now)} onExtra={(ref, now) => setExtraFor({ ref, kind: c, now })} />
+              : <p className={ui.hint}>{allKit ? t("allFromKit") : t("noColoursYet")}</p>}
           </Card>
         );
       })}
       {editing && p.needs && <EditColours needs={p.needs} onClose={() => setEditing(false)} onSave={(needs) => save((q) => ({ ...q, needs }))} />}
+      {taking && p.needs && (
+        <TakeDialog kind={taking} onClose={() => setTaking(null)} onSave={(found) => save((q) => {
+          const needs = { ...q.needs! }, overrides = { ...q.overrides };
+          if (taking === "floss") needs.threads = [...needs.threads.filter((x) => !found.some((f) => f.ref === x.ref)), ...(found as ThreadNeed[])];
+          else needs.beads = [...needs.beads.filter((x) => !found.some((f) => f.ref === x.ref)), ...(found as BeadNeed[])];
+          for (const f of found) overrides[f.ref] = "stash";
+          return { ...q, needs, overrides };
+        })} />
+      )}
       {extraFor && (
         <ExtraDialog kind={extraFor.kind} now={extraFor.now} onClose={() => setExtraFor(null)} onSave={(n) => save((q) => {
           const extra = { ...q.extra };
@@ -221,6 +284,18 @@ function Materials({ pp, all, stash, canEdit }: { pp: ProjectPlan; all: Plan; st
         })} />
       )}
     </div>
+  );
+}
+
+/** One or a few colours of a kit's taken from the stash instead (typed: code and amount). */
+function TakeDialog({ kind, onSave, onClose }: { kind: "floss" | "beads"; onSave: (found: (ThreadNeed | BeadNeed)[]) => void; onClose: () => void }) {
+  const t = useTranslations("projectsPage");
+  const [items, setItems] = useState<(ThreadNeed | BeadNeed)[]>([]);
+  return (
+    <Modal title={t("takeFromStash")} wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, disabled: !items.length, onClick: () => onSave(items) }]}>
+      <p className={ui.hint}>{t("takeHint")}</p>
+      <ManualColours kind={kind} items={items} onChange={setItems} />
+    </Modal>
   );
 }
 

@@ -1,11 +1,11 @@
 import { skeinMetres } from "../calculator/skeins";
 import { beadCount, DEFAULT_PRECIOSA_SIZE, orderedBeads, orderedMetres, PRECIOSA_SIZES, SCRAP_BEADS, threadMetres, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "../stash/stash";
-import { inQueue, sourceOf, type BeadNeed, type FabricNeed, type Project, type ThreadNeed } from "./projects";
+import { inQueue, QUEUE_ORDER, sourceOf, type BeadNeed, type FabricNeed, type Project, type ThreadNeed } from "./projects";
 
 /*
- * Who gets what (SPEC §15.71–15.73). Each colour's supply is what the stash has plus what's on its way. Projects in
- * the queue (planned, stitching, paused) take from it: first what was ordered for them (pins), then in the queue's
- * order — those being stitched first, then the rest as arranged. Each takes what's still there of what it wants (all
+ * Who gets what (SPEC §15.71–15.73, §15.77). Each colour's supply is what the stash has plus what's on its way.
+ * Projects in the queue (gathered, planned, stitching, paused) take from it: first what was ordered for them (pins),
+ * then in the queue's order — stitching, paused, planned, gathered, each as arranged. Each takes what's still there of what it wants (all
  * it needs from the stash, or a kit's extra) and lacks the rest — to buy. A project one only wishes to stitch takes
  * nothing; it shows what it would lack of what's left. Finished ones take nothing: their share left the stash.
  */
@@ -76,11 +76,10 @@ export interface Look {
   brandOf: (ref: string) => string | undefined;
 }
 
-const GROUP = { active: 0, planned: 1, paused: 1, wish: 2, done: 3 } as const;
-/** Its place among the others in its group: as arranged, else when it was made. */
+/** Its place among the others of its status: as arranged, else when it was made. */
 export const rankOf = (p: Project) => p.rank ?? p.created;
-/** The queue's order: stitching first, then planned and paused as arranged; then wished-for; then finished. */
-export const projectOrder = (a: Project, b: Project) => GROUP[a.status] - GROUP[b.status] || rankOf(a) - rankOf(b) || a.created - b.created;
+/** The queue's order: by status (stitching, paused, planned, gathered; then wished-for, finished), each as arranged. */
+export const projectOrder = (a: Project, b: Project) => QUEUE_ORDER.indexOf(a.status) - QUEUE_ORDER.indexOf(b.status) || rankOf(a) - rankOf(b) || a.created - b.created;
 
 /** A rank between two neighbours (either may be missing: the end of the queue). */
 export function rankBetween(before: number | undefined, after: number | undefined): number {

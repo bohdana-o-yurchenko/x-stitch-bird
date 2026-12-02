@@ -3095,6 +3095,32 @@ Design: `docs/backlog/projects-progress.md`. Code: `core/projects/progress.ts`, 
   *пташечка · x-stitch-bird.app* small at the bottom. **Зберегти картинку** (PNG) and, where the device can,
   **Поділитися** (the share sheet). Nothing is published; only the picture leaves the app.
 
+### 15.77 Projects the way stitchers use them (2026-12-02)
+Design: `docs/backlog/projects-v3.md`.
+- **Clickable cards**: a card or a row (My patterns and Projects) opens what it shows from anywhere on it — its name
+  stretched over it, the border darker on hover; no *Відкрити* button. ⋯, ↑ ↓ and the handle stay on top.
+- **Statuses**: *Хочу вишити → Зібрано → Заплановано → Вишиваю ⇄ На паузі → Завершено*. *Зібрано* (gathered) sets
+  materials aside like *Заплановано*. Who gets the stash first is fixed by status — stitching, paused, planned,
+  gathered — and inside one, as arranged; a project that changes status goes to the end of its new one. Each status
+  has a hint (neutral voice), shown under the current step of a project's status path and in the New project dialog.
+- **In focus (★)**: only a project being stitched, at most three (a fourth asks which one leaves); pausing or finishing
+  takes the star off. On top of Projects as big cards — picture, name, manufacturer, bar, pace, forecast and
+  **+ сьогодні** (today's crosses typed there, added to the day's). None starred: the stitching ones last logged.
+- **Projects list**: groups are the statuses, always (finished folded), as *Список | Галерея*; a project is dragged or
+  moved with ↑ ↓ within its group. Dragged out of it: the other groups fade with *→ <status>*, and a strip of the
+  statuses slides up at the bottom of the screen; dropped, the project takes that status at the end of its group, with
+  Undo (onto *Завершено*: the Finish dialog). *Групувати: за станом | за виробником* (by manufacturer: nothing moves).
+- **A project's page**: the name, the manufacturer and (no pattern) the crosses are edited where they are; ⋯ keeps
+  the photo, linking a pattern, Delete. *набір | запаси* is in each material card's head. Not started: materials and
+  what to buy; started (stitching, paused, finished): its progress first (bar, + сьогодні, Share), then the chart,
+  the days, and the materials folded to one line. Nothing to buy: ✓ *Усе є — можна починати!* (+ *Почати вишивати*).
+- **Manufacturer** (`maker`): the project's own; taken once from the pattern's designer when made.
+- **Buying in the row**: *Замовлено* (one click) — the amount to buy goes on its way, the row tinted with 🚚, the
+  amount with − / + and *Отримано* in it; received — green ✓ until the page is left. No order form, no separate list.
+- **New project**: one question *Набір чи запаси?* sets all three sources. Without a pattern: name, manufacturer,
+  crosses, photo; a kit asks nothing more (its card offers *Взяти з запасів…* for one colour), from the stash the fabric
+  and the colours are typed — floss in skeins or metres, the amount final (nothing added).
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).

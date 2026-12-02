@@ -1177,15 +1177,18 @@ Stash and projects (SPEC §15.70–15.72): `core/stash/stash.ts` (entries per ki
 (`plan` — booking in order, shortfalls, to buy; `takeFromStash` — finishing). `editor/stash.ts` / `editor/projects.ts`
 — module stores read once per account (the stash saves each entry 0.4 s after its last change), `stashLook` (a stash
 colour's pack and brand); `library.needsOf(patternId)`. `ui/stash` (`useStash`, `StashSection`, `StashBadge`),
-`ui/projects` (`useProjects`, `usePlan`, `useProjectsPage` — what both pages need; `ProjectsApp` — the list,
+`ui/projects` (`useProjects`, `usePlan`, `useProjectsPage` — what both pages need; `ProjectsApp` — the list (focus
+cards; `ProjectGroups` — groups by status or manufacturer, drag within and to another status, the drop strip),
 `ProjectPage` — `/projects/<id>`, `BuyPage` — `/projects/buy`, `NewProjectDialog`, `ManualColours`, `PatternPick`,
 `BuyLists`, `parts.tsx` — picture, ⋯ menu, fresh needs; `FinishDialog`). `core/projects/typed.ts` reads typed colour
 lists. `projectsStore.update(id, change)` applies a change to the latest copy and saves one at a time per project.
 Shared with My patterns: `ui/home/Tiles.tsx` (`Tile`, `Hero`, `usePreview`); with Totals: `ui/common/BuyTable.tsx`.
 The queue and orders (SPEC §15.73): `plan()` — supply (stash + on its way), pins first, then the queue
 (`projectOrder`, `rankOf`, `rankBetween`); each line's `fromStash` / `coming` / `pinned` / `short` / `would`; `held.by`
-(who got how much). `editor/queue.ts` (`changeStatus`, `moveProject`, `nudge`, `groupOf`), `editor/orders.ts`
-(`orderColour`, `receiveOrders`, `cancelOrderOf`, `unpin`) — each returns its Undo, made by `snapshot()` in
+(who got how much); `QUEUE_ORDER` (stitching, paused, planned, gathered — SPEC §15.77). `editor/queue.ts`
+(`changeStatus` — to the end of the new status, `moveProject` / `nudge` — within a status, `setFocus` — ★, at most
+`MAX_FOCUS`), `editor/orders.ts` (`orderColour`, `changeOrder` — the amount in the row, `receiveOrders`,
+`cancelOrderOf`, `unpin`) — each returns its Undo, made by `snapshot()` in
 `editor/projects.ts`; `planNow()` is the plan from the stores at that moment. `ui/projects/changes.ts` (`useChange` —
 runs one, compares the plans before and after, says it in `ui/common/PageToast` with Undo, flashes the rows; `smoothly`
 — view transitions).
@@ -1195,7 +1198,7 @@ Progress, stats, sharing (SPEC §15.74–15.76): `core/projects/progress.ts` (an
 `ITEM_KINDS` can name a `parentOf` (stored in `user_items.parent`, migration 013) and `children` (removed with
 them): `progress` belongs to `project`. `editor/progress.ts` (`progressStore`, `putProgress`, `deleteProgress` —
 each with its Undo). `ui/charts/Charts.tsx` (`ProgressLine`, `Bars` — SVG, hover tooltips; the categorical slots are
-the dataviz skill's validated palette, light and dark). `ui/projects/Progress.tsx` (summary, log dialog, history),
+the dataviz skill's validated palette, light and dark). `ui/projects/Progress.tsx` (`ProgressCard`, `QuickLog` — + today, summary, log dialog, history),
 `StatsPage.tsx`, `Share.tsx` (canvas pictures).
 
 Main pages without flicker (2026-12-02): pages that render in the browser only read what this browser remembers

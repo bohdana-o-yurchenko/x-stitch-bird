@@ -10,13 +10,22 @@ import type { Pattern } from "../pattern/types";
  * calculator) and kept with the project. Pure: plan.ts books the stash, the editor stores, the page shows.
  */
 
-/** In the order a project goes through them; `wish` (Хочу вишити) books nothing and isn't in the queue. */
-export const STATUSES = ["wish", "planned", "active", "paused", "done"] as const;
+/**
+ * In the order a project goes through them (SPEC §15.77): wished-for (books nothing, not in the queue), gathered (its
+ * materials set aside), planned (next to start), stitching, paused, finished.
+ */
+export const STATUSES = ["wish", "gathered", "planned", "active", "paused", "done"] as const;
 export type Status = (typeof STATUSES)[number];
 /** Not finished. */
 export const isOpen = (s: Status) => s !== "done";
-/** In the queue: its materials are set aside for it (planned, stitching, paused). */
-export const inQueue = (s: Status) => s === "planned" || s === "active" || s === "paused";
+/** In the queue: its materials are set aside for it (gathered, planned, stitching, paused). */
+export const inQueue = (s: Status) => s === "gathered" || s === "planned" || s === "active" || s === "paused";
+/** Who gets the stash first: stitching, paused, planned, gathered (then the rest, which take nothing). */
+export const QUEUE_ORDER: readonly Status[] = ["active", "paused", "planned", "gathered", "wish", "done"];
+/** At most this many projects in focus (★, SPEC §15.77): only those being stitched. */
+export const MAX_FOCUS = 3;
+/** In focus: starred and being stitched. */
+export const inFocus = (p: Project) => !!p.starred && p.status === "active";
 
 export type Source = "kit" | "stash";
 export const CATEGORIES = ["fabric", "floss", "beads"] as const;
@@ -81,15 +90,17 @@ export interface Project {
   rank?: number;
   /** Ordered for this project (SPEC §15.73): metres / beads of a colour that nobody earlier in the queue takes. */
   pins?: Record<string, number>;
-  /** ★ (SPEC §15.74). */
+  /** ★ in focus (SPEC §15.77): only while being stitched, at most `MAX_FOCUS`. */
   starred?: boolean;
+  /** Who made the kit or the chart (SPEC §15.77): its own, first taken from the pattern's designer. */
+  maker?: string;
   /** Crosses in all, typed — a project without a pattern (with one, the pattern's: `needs.stitches`). */
   stitches?: number;
   /** Its status changes, by day — started, paused, resumed, finished (the history's marks, the pace's pauses). */
   events?: { day: string; status: Status }[];
   /** The stash's fabric piece it's stitched on (fabric from the stash). */
   piece?: string;
-  /** The kit's name or a note. */
+  /** The kit's name (no longer asked: an old one is shown as a note). */
   kit?: string;
   note?: string;
   needs: Needs | null;
@@ -175,13 +186,13 @@ export function cleanProject(v: unknown): Project | null {
   const needs = p.needs === null || p.needs === undefined ? null : cleanNeeds(p.needs);
   const created = ms(p.created);
   if (!overrides || !extra || !pins || (p.needs && !needs) || created === null) return null;
-  const opt = (k: "kit" | "note") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: (p[k] as string).trim().slice(0, TEXT) } : {});
+  const opt = (k: "kit" | "note" | "maker") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: (p[k] as string).trim().slice(0, TEXT) } : {});
   const time = (k: "needsAt" | "started" | "finished") => (ms(p[k]) ? { [k]: p[k] as number } : {});
   return {
     id: p.id, name: name.trim(), ...(patternId ? { patternId } : {}), ...(image ? { image } : {}), status: p.status as Status,
     sources: { fabric: s.fabric as Source, floss: s.floss as Source, beads: s.beads as Source },
     overrides, extra, ...(Object.keys(pins).length ? { pins } : {}), ...rank, ...stitches,
     ...(p.starred === true ? { starred: true } : {}), ...(events.length ? { events: events as { day: string; status: Status }[] } : {}), ...(typeof p.piece === "string" && REF.test(p.piece.replace(/^stash:/, "")) ? { piece: p.piece } : {}),
-    ...opt("kit"), ...opt("note"), needs, ...time("needsAt"), created, ...time("started"), ...time("finished"),
+    ...opt("kit"), ...opt("maker"), ...opt("note"), needs, ...time("needsAt"), created, ...time("started"), ...time("finished"),
   };
 }

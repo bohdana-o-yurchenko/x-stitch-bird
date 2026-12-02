@@ -9,10 +9,6 @@
 .back:hover {
   color: var(--ink);
 }
-.pageTitle {
-  font-family: var(--font-serif), serif;
-  font-size: 28px;
-}
 
 /* status and what's missing, as small chips under a card's name */
 .chip {
@@ -453,10 +449,7 @@
   align-items: center;
   gap: 4px;
 }
-.chipPlace {
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
+
 .chipWould {
   color: var(--muted);
   border-style: dashed;
@@ -517,17 +510,56 @@
   color: inherit;
 }
 
-/* ordering, and what's on its way */
-.stepperRow {
+/* ordering, in the row (SPEC §15.77): on its way tinted, received green */
+.rowComing td {
+  background: color-mix(in srgb, var(--accent2) 8%, var(--panel));
+}
+.rowGot td {
+  background: color-mix(in srgb, #2f8a52 9%, var(--panel));
+}
+.wordComing {
+  color: var(--accent2);
+  border-color: color-mix(in srgb, var(--accent2) 45%, transparent);
+}
+.wordGot {
+  color: #2f8a52;
+  border-color: color-mix(in srgb, #2f8a52 45%, transparent);
+}
+.stepperN {
+  min-width: 64px;
+  text-align: center;
+}
+/* nothing to buy: a win */
+.allSet {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: var(--panel);
-  border: 1px solid var(--line2);
-  font-size: 13px;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid color-mix(in srgb, #2f8a52 40%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, #2f8a52 7%, var(--panel));
+}
+.allSet > div {
+  flex: 1;
+  min-width: 200px;
+}
+.allSet h3 {
+  margin: 0 0 2px;
+  font-family: var(--font-heading);
+  font-size: 20px;
+}
+.allSet p {
+  margin: 0;
+}
+.allSetMark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #2f8a52;
+  color: #fff;
 }
 .comingActions {
   display: inline-flex;
@@ -1015,19 +1047,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* the side: where things come from, one line each */
-.sourceList {
+/* the side: where things come from {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.sourceLine {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 14px;
-}
+
 .side .progress {
   max-width: none;
 }
@@ -1054,39 +1079,11 @@
   align-items: center;
   gap: 8px;
 }
-.heroProgress {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-width: 420px;
-  margin: 6px 0 4px;
-}
-.heroChips {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.starToggle {
-  color: var(--ink);
-}
-.starToggle svg {
-  color: var(--muted);
-}
-.starToggleOn,
-.starToggleOn:hover {
-  background: var(--sel);
-  border-color: var(--accent);
-}
-.starToggleOn svg {
-  color: var(--accent);
-}
+
 .group .dropHere {
   margin: 10px;
 }
-.groupWish .qthumb,
-.groupDone .qthumb {
-  opacity: 0.7;
-}
+
 .introList {
   list-style: none;
   margin: 0;
@@ -1189,4 +1186,382 @@
 }
 .card .nowList li:first-child {
   border-top: 0;
+}
+
+/* ——— SPEC §15.77 ——— */
+
+/* edited where it shows: looks like text, a pencil on hover */
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: text;
+  overflow-wrap: anywhere;
+}
+.inline svg {
+  flex: none;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.inline:hover svg,
+.inline:focus-visible svg {
+  opacity: 1;
+}
+.inlineEmpty {
+  color: var(--muted);
+}
+.inlineInput {
+  width: 100%;
+  font: inherit;
+}
+.maker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+.factLine {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.factLine .inline {
+  color: var(--ink);
+}
+
+/* the status path: the current one says what it means */
+.stepText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.stepHint {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.stepOn {
+  align-items: flex-start;
+}
+.stepOn .stepDot {
+  margin-top: 4px;
+}
+
+/* kit | stash in a material card's head */
+.sourceSeg button {
+  padding: 3px 10px;
+  font-size: 12.5px;
+}
+
+/* a started project's progress, first */
+.progressBig {
+  max-width: none;
+  margin-top: 0;
+}
+.progressBig .progressBar {
+  height: 10px;
+}
+.progressBig .progressText {
+  font-size: 16px;
+}
+.quickLog {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.progressRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.quickInput {
+  width: 110px;
+}
+.quickLogCompact {
+  grid-column: 1 / -1;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.quickLogCompact .quickInput {
+  flex: 1;
+  min-width: 0;
+  max-width: 140px;
+}
+.replaceList {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.replaceList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* in focus: up to three big cards on top */
+.focus {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 16px;
+  margin-bottom: 8px;
+}
+.focusCard {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px 14px;
+  padding: 14px;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  background: var(--panel);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.focusCard:hover {
+  border-color: var(--ink);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+.focusPicture {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.focusPicture img {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.focusPicture img.pictureFill {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: auto;
+}
+.focusBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.focusBody p {
+  margin: 0;
+}
+.focusHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.focusTitle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.focusName {
+  color: var(--ink);
+  font-family: var(--font-serif), serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+/* all of the card opens it; what's clickable in it stays on top */
+.focusName::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+.focusCard :is(button, input, label, form) {
+  position: relative;
+  z-index: 1;
+}
+.focusFigures {
+  font-size: 14px;
+}
+.focusLacks {
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* the list's head: group by */
+.groupBy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.groupGrid {
+  padding: 2px;
+}
+.makerChip {
+  color: var(--ink);
+}
+
+/* a row opens its project: its name stretched over it */
+.qrow {
+  position: relative;
+}
+.qname::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.qrow:hover {
+  background: var(--sel2);
+}
+.qrow :is(button, [role="menu"]),
+.qrow .handle {
+  position: relative;
+  z-index: 1;
+}
+.nudge {
+  display: inline-flex;
+  gap: 2px;
+}
+.tileWrap {
+  position: relative;
+  border-radius: 12px;
+}
+.tileWrap[draggable="true"] {
+  cursor: grab;
+}
+/* over the picture's corner, so the name keeps its width */
+.tileWrap .nudge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.tileWrap:hover .nudge,
+.tileWrap:focus-within .nudge {
+  opacity: 1;
+}
+@media (hover: none) {
+  .tileWrap .nudge {
+    opacity: 1;
+  }
+}
+.dropBeforeTile {
+  box-shadow: -4px 0 0 var(--accent);
+}
+
+/* dragging: the own group sharp, the others faded and saying what they'd make it; the statuses at the bottom */
+.group {
+  position: relative;
+}
+.groupOther > section {
+  opacity: 0.35;
+  filter: blur(1.5px);
+  transition: opacity 0.15s, filter 0.15s;
+}
+.groupDrop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--line2);
+  border-radius: 12px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 16px;
+  pointer-events: none;
+}
+.groupTarget .groupDrop {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--accent);
+}
+.dropStrip {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 50;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 32px);
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--strong);
+  color: var(--on-strong);
+  box-shadow: var(--shadow);
+  animation: strip 0.15s ease-out;
+}
+@keyframes strip {
+  from {
+    transform: translate(-50%, 20px);
+    opacity: 0;
+  }
+}
+.dropStripLabel {
+  padding: 0 4px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+.dropChip {
+  padding: 8px 14px;
+  border: 1px dashed color-mix(in srgb, var(--on-strong) 50%, transparent);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.dropChipOn {
+  border-style: solid;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* the new project's two questions */
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.question p {
+  margin: 0;
+}
+.sourceRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }

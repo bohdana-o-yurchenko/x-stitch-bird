@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { dayAtPace, forecast as forecastOf, history, pace as paceOf, paceToFinishBy, pausedSpans, today, totalOf, type HistoryDay, type ProgressEntry } from "@/core/projects/progress";
 import type { Project } from "@/core/projects/projects";
@@ -54,35 +54,72 @@ export function percent(share: number, locale: string): string {
   return `${v.toLocaleString(locale, { maximumFractionDigits: digits, minimumFractionDigits: v && v < 10 ? Math.min(digits, 1) : 0 })} %`;
 }
 
-/** Under a project's title: how far it is, the bar, today's crosses, when it'd be done; *Записати…*. */
-export function ProgressSummary({ p, canEdit, picture }: { p: Project; canEdit: boolean; picture: { src: string | null; photo: boolean } }) {
+/**
+ * A started project's progress, first on its page (SPEC §15.77): the bar, how far, the forecast; while it's being
+ * stitched, today's crosses typed right there; *Поділитися…*.
+ */
+export function ProgressCard({ p, canEdit, picture }: { p: Project; canEdit: boolean; picture: { src: string | null; photo: boolean } }) {
+  const t = useTranslations("projectsPage");
+  return (
+    <Card title={t("progressTitle")} testId="progress-card">
+      <ProgressSummary p={p} picture={picture} big extra={canEdit && p.status === "active" ? <QuickLog p={p} /> : null} />
+    </Card>
+  );
+}
+
+/** Today's crosses, typed and added (to today's, when there already is one) — no dialog. */
+export function QuickLog({ p, compact }: { p: Project; compact?: boolean }) {
+  const t = useTranslations("projectsPage");
+  const run = useChange();
+  const { entries } = useProgressOf(p);
+  const [v, setV] = useState("");
+  const n = Math.round(Number(v.replace(/[\s\u00a0]/g, "").replace(",", ".")) || 0);
+  const add = async () => {
+    if (n <= 0) return;
+    const day = today(), was = entries.find((e) => e.day === day);
+    const ok = await run(() => putProgress({ project: p.id, day, ...(was?.minutes ? { minutes: was.minutes } : {}), ...(was?.note ? { note: was.note } : {}), stitches: (was?.stitches ?? 0) + n }, was), () => t("loggedToast", { n: String(n), day: t("todayWord") }));
+    if (ok) setV("");
+  };
+  return (
+    <form className={cx(s.quickLog, compact && s.quickLogCompact)} onSubmit={(e) => {
+      e.preventDefault();
+      void add();
+    }}>
+      <label htmlFor={`today-${p.id}`}>{t("todayPlus")}</label>
+      <input id={`today-${p.id}`} className={cx(ui.input, s.quickInput)} inputMode="numeric" placeholder={t("crossesPlaceholder")} value={v} onChange={(e) => setV(e.target.value)} data-testid="quick-log" />
+      <button type="submit" className={cx(ui.btn, ui.sm, ui.primary)} disabled={n <= 0} data-testid="quick-log-add">{t("addIt")}</button>
+    </form>
+  );
+}
+
+/** How far it is, the bar, today's crosses, when it'd be done; *Поділитися…*. */
+export function ProgressSummary({ p, picture, big, extra }: { p: Project; canEdit?: boolean; picture: { src: string | null; photo: boolean }; big?: boolean; extra?: ReactNode }) {
   const t = useTranslations("projectsPage");
   const locale = useLocale();
   const n = nf(locale);
   const g = useProgressOf(p);
-  const [logging, setLogging] = useState(false);
   const [sharing, setSharing] = useState(false);
   const todays = g.days.find((d) => d.entry.day === g.until);
   // finished is all of it, logged or not (a project from before the app has no days)
   const finished = p.status === "done" && !!g.total;
   const done = finished ? g.total! : g.done, share = finished ? 1 : g.share;
   return (
-    <div className={s.progress} data-testid="progress">
+    <div className={cx(s.progress, big && s.progressBig)} data-testid="progress">
       {share !== null && <div className={s.progressBar} aria-hidden><span style={{ width: `${Math.min(100, share * 100)}%` }} /></div>}
       <p className={s.progressText}>
         {g.total ? <b>{t("doneOf", { done: n(done), total: n(g.total) })}</b> : g.done ? <b>{t("doneN", { done: n(g.done) })}</b> : <span className={ui.hint}>{t("notStarted")}</span>}
         {share !== null && <span> · {percent(share, locale)}</span>}
         {todays && <span className={s.today}> · {t("plusToday", { n: n(todays.stitches) })}</span>}
       </p>
-      {g.forecast && <p className={ui.hint}>{t("forecastLine", { date: longDate(g.forecast.day, locale), range: g.forecast.early !== g.forecast.late ? t("forecastRange", { from: monthOf(g.forecast.early, locale), to: monthOf(g.forecast.late, locale) }) : "" })}</p>}
+      {g.forecast && <p className={ui.hint}>{t("forecastLine", { date: longDate(g.forecast.day, locale), range: monthOf(g.forecast.early, locale) !== monthOf(g.forecast.late, locale) ? t("forecastRange", { from: monthOf(g.forecast.early, locale), to: monthOf(g.forecast.late, locale) }) : "" })}</p>}
       {p.status === "active" && g.total && !g.forecast && g.days.length > 0 && <p className={ui.hint}>{t("tooLittle")}</p>}
-      <span className={s.progressButtons}>
-        {canEdit && <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setLogging(true)} data-testid="log-progress">{t("logProgress")}</button>}
+      <span className={cx(s.progressButtons, extra ? s.progressRow : undefined)}>
+        {extra}
+        {extra ? <span className={s.spacerFlex} /> : null}
         {(g.done > 0 || p.status === "done") && <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setSharing(true)} data-testid="share-project">{t("share")}</button>}
       </span>
       {sharing && <ShareDialog kind="project" project={p} picture={picture.src} photo={picture.photo} done={done} total={g.total} share={share} forecast={g.forecast?.day ?? null}
         days={p.started && p.finished ? Math.max(1, Math.round((p.finished - p.started) / 86_400_000)) : 0} onClose={() => setSharing(false)} />}
-      {logging && <LogDialog p={p} total={g.total} doneBefore={g.done} onClose={() => setLogging(false)} />}
     </div>
   );
 }
@@ -200,7 +237,7 @@ export function HistoryTab({ p, canEdit }: { p: Project; canEdit: boolean }) {
   ].filter(Boolean).join(" · ");
   return (
     <div className={s.history} data-testid="history">
-      <Card title={t("progressTitle")} meta={g.days.length ? stats : null}
+      <Card title={t("byDayTitle")} meta={g.days.length ? stats : null}
         actions={canEdit ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setEditing("new")} data-testid="add-day">{t("addDay")}</button> : null}>
         {g.days.length > 0 ? (
           <ProgressLine locale={locale} label={t("chartLabel", { name: p.name })} target={g.total} forecast={g.forecast} paused={g.paused} onPick={pick}

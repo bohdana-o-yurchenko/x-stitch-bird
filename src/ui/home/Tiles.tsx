@@ -35,7 +35,7 @@ function Picture({ src, photo }: { src: string | null; photo?: boolean }) {
 }
 
 /** A card: its picture (opens it), a name, a line under it, a menu. `onPick` instead of a link: a choice (a picker). */
-export function Tile({ href, onPick, picked, src, photo, overlay, title, sub, menu, label, testId }: {
+export function Tile({ href, onPick, picked, src, photo, overlay, title, sub, menu, label, testId, noDrag }: {
   href?: Href;
   onPick?: () => void;
   picked?: boolean;
@@ -49,6 +49,8 @@ export function Tile({ href, onPick, picked, src, photo, overlay, title, sub, me
   /** What opening it says (screen readers). */
   label: string;
   testId?: string;
+  /** In something dragged itself: its links aren't. */
+  noDrag?: boolean;
 }) {
   const picture = (
     <>
@@ -57,15 +59,15 @@ export function Tile({ href, onPick, picked, src, photo, overlay, title, sub, me
     </>
   );
   return (
-    <div className={cx(s.card, picked && s.picked)} data-testid={testId}>
+    <div className={cx(s.card, picked && s.picked, href && s.linkCard)} data-testid={testId}>
       {href ? (
-        <Link href={href} className={s.preview} aria-label={label}>{picture}</Link>
+        <Link href={href} className={s.preview} tabIndex={-1} aria-hidden draggable={noDrag ? false : undefined}>{picture}</Link>
       ) : (
         <button type="button" className={s.preview} aria-label={label} aria-pressed={picked} onClick={onPick}>{picture}</button>
       )}
       <div className={s.cardFoot}>
         <div className={s.cardText}>
-          {href ? <Link href={href} className={s.name}>{title}</Link> : <button type="button" className={cx(s.name, s.nameButton)} onClick={onPick}>{title}</button>}
+          {href ? <Link href={href} className={s.name} aria-label={label} draggable={noDrag ? false : undefined}>{title}</Link> : <button type="button" className={cx(s.name, s.nameButton)} onClick={onPick}>{title}</button>}
           {sub && <span className={s.cardSub}>{sub}</span>}
         </div>
         {menu}

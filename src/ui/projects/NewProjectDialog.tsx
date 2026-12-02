@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { fabricName } from "@/core/fabrics/fabrics";
-import { CATEGORIES, emptyNeeds, newProject, type BeadNeed, type Category, type Needs, type Project, type Source, type ThreadNeed } from "@/core/projects/projects";
+import { emptyNeeds, newProject, type BeadNeed, type Needs, type Project, type Source, type ThreadNeed } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { Modal, cx, ui } from "../common/widgets";
@@ -19,9 +19,10 @@ import s from "./projects.module.css";
 type Step = "how" | "pattern" | "manual" | "materials";
 
 /**
- * A new project (SPEC §15.71), in steps: from one of my patterns (picked from their pictures) or a kit / chart not in
- * the app (a name, its photo, its fabric, its floss and beads by hand); then where the materials come from.
- * `pattern`: started from a pattern (My patterns, the editor) — straight to the materials.
+ * A new project (SPEC §15.71, §15.77), in steps: from one of my patterns (picked from their pictures) — then its name,
+ * manufacturer (the pattern's designer), *a kit or my stash?* and its status; or a kit / chart not in the app — a
+ * name, manufacturer, crosses, its photo, *a kit or my stash?*: a kit brings everything (nothing more to type), from the
+ * stash its fabric and its floss and beads are typed. `pattern`: started from a pattern — straight to the second step.
  */
 export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onClose }: {
   lib: Library;
@@ -35,13 +36,13 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
   const [picked, setPicked] = useState<PatternSummary | null>(given ?? null);
   const [query, setQuery] = useState("");
   const [name, setName] = useState("");
-  const [kit, setKit] = useState("");
+  const [maker, setMaker] = useState(given?.designer ?? "");
   const [image, setImage] = useState<string | null>(null);
   const [needs, setNeeds] = useState<Needs>(emptyNeeds);
   const [picking, setPicking] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [sources, setSources] = useState<Record<Category, Source>>({ fabric: "kit", floss: "kit", beads: "kit" });
-  const [planned, setPlanned] = useState(false);
+  const [source, setSource] = useState<Source>("kit");
+  const [status, setStatus] = useState<"wish" | "gathered" | "planned">("wish");
   const [stitches, setStitches] = useState("");
   const manual = !picked;
   const sorted = useMemo(() => [...patterns].sort((a, b) => b.updatedAt - a.updatedAt), [patterns]);
@@ -50,9 +51,11 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
   const create = async () => {
     // planned: into the queue, at its end (a rank after everyone's)
     const crosses = Math.round(Number(stitches.replace(/\s/g, "")));
-    const p = { ...newProject(picked?.id, (name.trim() || picked?.name || "").trim()), sources, ...(manual && crosses > 0 ? { stitches: crosses } : {}), ...(planned ? { status: "planned" as const, rank: Date.now() } : {}), ...(kit.trim() ? { kit: kit.trim() } : {}), ...(manual && image ? { image } : {}) };
+    const sources = { fabric: source, floss: source, beads: source };
+    const p = { ...newProject(picked?.id, (name.trim() || picked?.name || "").trim()), sources, status, ...(status !== "wish" ? { rank: Date.now() } : {}), ...(manual && crosses > 0 ? { stitches: crosses } : {}), ...(maker.trim() ? { maker: maker.trim() } : {}), ...(manual && image ? { image } : {}) };
     if (!p.name) return false;
-    return (await onCreate(p, manual ? needs : null)) ? undefined : false;
+    // a kit without a pattern brings everything: nothing typed
+    return (await onCreate(p, manual ? (source === "kit" ? emptyNeeds() : needs) : null)) ? undefined : false;
   };
 
   /** A button that moves to another step (the dialog stays open). */
@@ -64,11 +67,38 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
   const buttons =
     step === "how" ? [{ label: t("cancel") }]
     : step === "pattern" ? [back("how"), { label: t("next"), primary: true, disabled: !picked, onClick: go("materials") }]
-    : step === "manual" ? [back("how"), { label: t("next"), primary: true, disabled: !name.trim(), onClick: go("materials") }]
+    : step === "manual" ? [back("how"), { label: t("create"), primary: true, disabled: !name.trim(), onClick: create }]
     : [...(given ? [{ label: t("cancel") }] : [back(manual ? "manual" : "pattern")]), { label: t("create"), primary: true, disabled: manual && !name.trim(), onClick: create }];
 
+  const sourceQuestion = (
+    <div className={s.question}>
+      <div className={s.sourceRow}>
+        <span>{t("kitOrStash")}</span>
+        <div className={ui.seg} role="radiogroup" aria-label={t("kitOrStash")}>
+          {(["kit", "stash"] as const).map((v) => (
+            <button key={v} type="button" role="radio" aria-checked={source === v} className={cx(source === v && ui.on)} onClick={() => setSource(v)} data-testid={`new-source-${v}`}>{t(`src_${v}`)}</button>
+          ))}
+        </div>
+      </div>
+      <p className={ui.hint}>{t(source === "kit" ? (manual ? "kitManualHint" : "kitHint") : (manual ? "stashManualHint" : "stashHint"))}</p>
+    </div>
+  );
+  const statusQuestion = (
+    <div className={s.question}>
+      <div className={s.sourceRow}>
+        <span>{t("status")}</span>
+        <div className={ui.seg} role="radiogroup" aria-label={t("status")}>
+          {(["wish", "gathered", "planned"] as const).map((v) => (
+            <button key={v} type="button" role="radio" aria-checked={status === v} className={cx(status === v && ui.on)} onClick={() => setStatus(v)} data-testid={`new-${v}`}>{t(`status_${v}`)}</button>
+          ))}
+        </div>
+      </div>
+      <p className={ui.hint}>{t(`statusHint_${status}`)}</p>
+    </div>
+  );
+
   return (
-    <Modal title={t(step === "pattern" ? "pickPattern" : step === "manual" ? "aboutKit" : step === "materials" ? "materialsTitle" : "newTitle")} wide onClose={onClose} buttons={buttons}>
+    <Modal title={t(step === "pattern" ? "pickPattern" : step === "manual" || step === "materials" ? "aboutProject" : "newTitle")} wide onClose={onClose} buttons={buttons}>
       <div className={s.wizard} data-testid={`new-project-${step}`}>
         {step === "how" && (
           <div className={s.choices}>
@@ -90,8 +120,12 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
           <>
             <input className={cx(ui.input, s.pickSearch)} type="search" autoFocus placeholder={t("searchPatterns")} value={query} onChange={(e) => setQuery(e.target.value)} />
             <div className={cx(home.grid, s.pickGrid)} data-testid="pick-patterns">
-              {shown.map((p) => <PatternPick key={p.id} lib={lib} p={p} picked={picked?.id === p.id} onPick={() => setPicked(p)} onOpen={() => {
+              {shown.map((p) => <PatternPick key={p.id} lib={lib} p={p} picked={picked?.id === p.id} onPick={() => {
                 setPicked(p);
+                setMaker(p.designer ?? "");
+              }} onOpen={() => {
+                setPicked(p);
+                if (!maker) setMaker(p.designer ?? "");
                 setStep("materials");
               }} />)}
             </div>
@@ -112,8 +146,8 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
                   <input className={ui.input} autoFocus value={name} onChange={(e) => setName(e.target.value)} data-testid="new-project-name" />
                 </label>
                 <label className={ui.field}>
-                  {t("kit")}
-                  <input className={ui.input} placeholder={t("kitExample")} value={kit} onChange={(e) => setKit(e.target.value)} />
+                  {t("maker")}
+                  <input className={ui.input} placeholder={t("makerExample")} value={maker} onChange={(e) => setMaker(e.target.value)} data-testid="new-project-maker" />
                 </label>
                 <label className={ui.field}>
                   {t("stitchesLabel")}
@@ -122,6 +156,9 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
               </div>
             </div>
             {notice && <p className={ui.warn}>{notice}</p>}
+            {sourceQuestion}
+            {statusQuestion}
+            {source === "stash" && <>
             <section className={s.block}>
               <h2>{t("fabric")}</h2>
               <div className={s.row}>
@@ -146,6 +183,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
               <h2>{t("beads")}</h2>
               <ManualColours kind="beads" items={needs.beads} onChange={(beads: BeadNeed[]) => setNeeds({ ...needs, beads })} />
             </section>
+            </>}
             {picking && (
               <FabricPickDialog count={needs.fabric.count} onClose={() => setPicking(false)}
                 onPick={({ fabric, count }) => setNeeds({ ...needs, fabric: { ...needs.fabric, base: "fabric", count, ref: fabric.id, name: fabricName(fabric) } })} />
@@ -166,29 +204,12 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
             )}
             {picked && (
               <label className={ui.field}>
-                {t("kit")}
-                <input className={ui.input} placeholder={t("kitExample")} value={kit} onChange={(e) => setKit(e.target.value)} />
+                {t("maker")}
+                <input className={ui.input} placeholder={t("makerExample")} value={maker} onChange={(e) => setMaker(e.target.value)} data-testid="new-project-maker" />
               </label>
             )}
-            <div className={s.sourceRow}>
-              <span>{t("status")}</span>
-              <div className={ui.seg} role="radiogroup" aria-label={t("status")}>
-                <button type="button" role="radio" aria-checked={!planned} className={cx(!planned && ui.on)} onClick={() => setPlanned(false)} data-testid="new-wish">{t("status_wish")}</button>
-                <button type="button" role="radio" aria-checked={planned} className={cx(planned && ui.on)} onClick={() => setPlanned(true)} data-testid="new-planned">{t("status_planned")}</button>
-              </div>
-            </div>
-            <p className={ui.hint}>{planned ? t("plannedHint") : t("wishHint")}</p>
-            <p className={ui.hint}>{t("sourcesHint")}</p>
-            {CATEGORIES.map((c) => (
-              <div key={c} className={s.sourceRow}>
-                <span>{t(`cat_${c}`)}</span>
-                <div className={ui.seg} role="radiogroup" aria-label={t(`cat_${c}`)}>
-                  {(["kit", "stash"] as const).map((v) => (
-                    <button key={v} type="button" role="radio" aria-checked={sources[c] === v} className={cx(sources[c] === v && ui.on)} onClick={() => setSources({ ...sources, [c]: v })}>{t(`from_${v}`)}</button>
-                  ))}
-                </div>
-              </div>
-            ))}
+            {sourceQuestion}
+            {statusQuestion}
           </div>
         )}
       </div>

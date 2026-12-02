@@ -497,20 +497,19 @@ function PatternRow(props: ItemProps) {
   const where = onlyHere ? null : p.where === "account" ? t("whereAccount") : p.where === "both" ? t("whereBoth") : null;
   return (
     <div className={s.row} data-testid="home-pattern">
-      <Link href={open} className={s.rowPreview} aria-label={t("open", { name: p.name })}>
+      <Link href={open} className={s.rowPreview} tabIndex={-1} aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {src ? <img src={src} alt="" /> : null}
       </Link>
       <div className={s.rowBody}>
         <div className={s.rowHead}>
           <div className={s.rowTitle}>
-            <Link href={open} className={s.rowName}>{p.name}</Link>
+            <Link href={open} className={s.rowName} aria-label={t("open", { name: p.name })}>{p.name}</Link>
             <span className={ui.hint}>
               {[p.designer, where].filter(Boolean).join(" · ")}
               {onlyHere && <span className={s.warn}>{t("onlyHereChip")}</span>}
             </span>
           </div>
-          <Link href={open} className={cx(ui.btn, ui.sm, s.openBtn)}>{t("openIt")}</Link>
           <PatternMenu {...props} />
         </div>
         <PatternFacts p={p} lib={lib} />

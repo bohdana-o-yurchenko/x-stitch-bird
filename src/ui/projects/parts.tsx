@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ProjectPlan } from "@/core/projects/plan";
-import { isOpen, type Project } from "@/core/projects/projects";
-import type { StashItem } from "@/core/stash/stash";
+import { inFocus, isOpen, MAX_FOCUS, type Project } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import { needsStale, projectPhotoUrl, projectsStore, uploadProjectPhoto } from "@/editor/projects";
 import { requestStart } from "@/editor/startRequest";
@@ -16,7 +15,8 @@ import { Icon } from "../common/Icon";
 import { forgetProgress } from "@/editor/progress";
 import home from "../home/home.module.css";
 import { usePreview } from "../home/Tiles";
-import { FinishDialog } from "./FinishDialog";
+import { focused, setFocus } from "@/editor/queue";
+import { useChange } from "./changes";
 import { percent, useProgressOf } from "./Progress";
 import { PatternPick } from "./PatternPick";
 import s from "./projects.module.css";
@@ -69,16 +69,17 @@ export async function pickProjectPhoto(onError: (text: string) => void, t: (k: s
   return null;
 }
 
-type Dialog = "rename" | "kit" | "finish" | "delete" | "link" | "stitches" | null;
+type Dialog = "delete" | "link" | null;
 
-/** ⋯ of a project: Rename…, Kit…, its photo, Finish…, Delete… — the same menu on its card and its page. */
-export function ProjectMenu({ project: p, plan, stash, canEdit, onDeleted, onNotice, lib, patterns }: {
+/**
+ * ⋯ of a project (SPEC §15.77): what isn't edited where it shows — a kit's photo (and a chart from it), linking a
+ * pattern, Delete… — the same menu on its card and its page.
+ */
+export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, patterns }: {
   project: Project;
   lib: Library;
   /** The account's patterns, to link one to a project that has none. */
   patterns: PatternSummary[] | null;
-  plan: ProjectPlan | undefined;
-  stash: StashItem[];
   canEdit: boolean;
   onDeleted?: () => void;
   onNotice: (text: string) => void;
@@ -100,27 +101,17 @@ export function ProjectMenu({ project: p, plan, stash, canEdit, onDeleted, onNot
     router.push(EDITOR);
   };
   const items: MenuItem[] = [
-    { label: t("rename"), onClick: () => setDialog("rename") },
-    { label: t("kitMenu"), onClick: () => setDialog("kit") },
-    { label: p.starred ? t("unstar") : t("star"), onClick: () => void projectsStore.update(p.id, (q) => ({ ...q, starred: !q.starred || undefined })) },
-    ...(!p.patternId ? [{ label: t("stitchesMenu"), onClick: () => setDialog("stitches") }] : []),
     ...(!p.patternId ? [
       { label: p.image ? t("changePhoto") : t("addPhoto"), onClick: () => void photo() },
       ...(p.image ? [{ label: t("chartFromPhoto"), onClick: () => void chart() }] : []),
       ...(patterns?.length ? [{ label: t("linkPattern"), onClick: () => setDialog("link") }] : []),
+      "-" as const,
     ] : []),
-    ...(isOpen(p.status) && plan && p.needs ? ["-" as const, { label: t("finish"), onClick: () => setDialog("finish") }] : []),
-    "-",
     { label: t("delete"), onClick: () => setDialog("delete") },
   ];
   return (
     <>
       <Dropdown className={home.more} title={t("moreFor", { name: p.name })} label="⋯" items={items} />
-      {dialog === "rename" && <TextDialog title={t("rename")} label={t("name")} initial={p.name} required onClose={() => setDialog(null)} onSave={(name) => projectsStore.update(p.id, { name })} />}
-      {dialog === "stitches" && <TextDialog title={t("stitchesMenu")} label={t("stitchesLabel")} initial={p.stitches ? String(p.stitches) : ""} onClose={() => setDialog(null)}
-        onSave={(v) => projectsStore.update(p.id, { stitches: Math.round(Number(v.replace(/\s/g, ""))) > 0 ? Math.round(Number(v.replace(/\s/g, ""))) : undefined })} />}
-      {dialog === "kit" && <TextDialog title={t("kitMenu")} label={t("kit")} initial={p.kit ?? ""} placeholder={t("kitExample")} onClose={() => setDialog(null)} onSave={(kit) => projectsStore.update(p.id, { kit: kit || undefined })} />}
-      {dialog === "finish" && plan && <FinishDialog plan={plan} stash={stash} onClose={() => setDialog(null)} />}
       {dialog === "link" && patterns && <LinkPatternDialog lib={lib} patterns={patterns} onClose={() => setDialog(null)} onPick={async (pattern) => {
         const needs = await lib.needsOf(pattern.id);
         await projectsStore.update(p.id, { patternId: pattern.id, image: undefined, needs, ...(needs ? { needsAt: pattern.updatedAt } : {}) });
@@ -136,23 +127,6 @@ export function ProjectMenu({ project: p, plan, stash, canEdit, onDeleted, onNot
         </Modal>
       )}
     </>
-  );
-}
-
-function TextDialog({ title, label, initial, placeholder, required, onSave, onClose }: { title: string; label: string; initial: string; placeholder?: string; required?: boolean; onSave: (v: string) => Promise<unknown>; onClose: () => void }) {
-  const t = useTranslations("projectsPage");
-  const [v, setV] = useState(initial);
-  const save = async () => {
-    if (required && !v.trim()) return false;
-    await onSave(v.trim());
-  };
-  return (
-    <Modal title={title} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, disabled: required && !v.trim(), onClick: save }]}>
-      <label className={ui.field}>
-        {label}
-        <input className={ui.input} autoFocus value={v} placeholder={placeholder} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === "Enter" && void save().then((r) => r !== false && onClose())} />
-      </label>
-    </Modal>
   );
 }
 
@@ -173,8 +147,8 @@ function LinkPatternDialog({ lib, patterns, onPick, onClose }: { lib: Library; p
 
 export const projectHref = (p: Project) => `/projects/${p.id.slice("project:".length)}`;
 
-/** Its status and what it lacks, as one line of chips. */
-export function ProjectChips({ p, plan, inQueue }: { p: Project; plan: ProjectPlan | undefined; inQueue?: boolean }) {
+/** How far, its status (`withStatus`: when not grouped by it) and what it lacks, as one line of chips. */
+export function ProjectChips({ p, plan, withStatus }: { p: Project; plan: ProjectPlan | undefined; withStatus?: boolean }) {
   const t = useTranslations("projectsPage");
   const lacks = lacksOf(plan);
   const wish = p.status === "wish";
@@ -182,10 +156,9 @@ export function ProjectChips({ p, plan, inQueue }: { p: Project; plan: ProjectPl
   const progress = useProgressOf(p);
   return (
     <>
-      {p.starred && <span className={cx(s.chip, s.starOn)} aria-label={t("starred")}>★</span>}
+      {inFocus(p) && <span className={cx(s.chip, s.starOn)} aria-label={t("starred")}>★</span>}
       {progress.share !== null && p.status !== "wish" && <span className={s.chip} title={t("progressTitle")}>{percent(progress.share, locale)}</span>}
-      {plan?.place && !inQueue && <span className={cx(s.chip, s.chipPlace)} title={t("placeTitle", { n: plan.place })}>№{plan.place}</span>}
-      {(!inQueue || p.status === "paused") && <span className={cx(s.chip, s[`chip_${p.status}`])}>{t(`status_${p.status}`)}</span>}
+      {withStatus && <span className={cx(s.chip, s[`chip_${p.status}`])}>{t(`status_${p.status}`)}</span>}
       {isOpen(p.status) && plan && p.needs && (lacks
         ? <span className={cx(s.chip, wish ? s.chipWould : s.chipLacks)}>{t(wish ? "wouldLackN" : "lacksN", { n: lacks })}</span>
         : <span className={s.chip}>{t(wish ? "wouldHave" : "allThere")}</span>)}
@@ -207,15 +180,43 @@ export function ProjectFacts({ p, pattern }: { p: Project; pattern: PatternSumma
   return <p className={ui.hint}>{facts.join(" · ")}</p>;
 }
 
-/** ★ a project (SPEC §15.74): a quick filter on the Projects page shows only those. */
-export function StarButton({ p, canEdit }: { p: Project; canEdit: boolean }) {
+/**
+ * ★ in focus (SPEC §15.77): only a project being stitched, at most three — a fourth asks which one leaves. The ones in
+ * focus are the big cards on top of the Projects page.
+ */
+export function StarButton({ p, canEdit, onNotice, size = 18 }: { p: Project; canEdit: boolean; onNotice?: (text: string) => void; size?: number }) {
   const t = useTranslations("projectsPage");
-  if (!canEdit && !p.starred) return null;
+  const [full, setFull] = useState(false);
+  const run = useChange();
+  if (p.status !== "active" || (!canEdit && !p.starred)) return null;
+  const on = !!p.starred;
+  const toggle = async () => {
+    const r = await setFocus(p.id, !on);
+    if (r === "full") setFull(true);
+    else if (!r) onNotice?.(t("notSaved"));
+  };
   return (
-    <button type="button" className={cx(ui.iconbtn, s.star, p.starred && s.starOn)} disabled={!canEdit} aria-pressed={!!p.starred} title={t(p.starred ? "unstar" : "star")} aria-label={t(p.starred ? "unstar" : "star")}
-      onClick={() => void projectsStore.update(p.id, (q) => ({ ...q, starred: !q.starred || undefined }))} data-testid="star">
-      <Icon name={p.starred ? "starOn" : "star"} size={18} />
-    </button>
+    <>
+      <button type="button" className={cx(ui.iconbtn, s.star, on && s.starOn)} disabled={!canEdit} aria-pressed={on} title={t(on ? "unstar" : "star")} aria-label={t(on ? "unstar" : "star")}
+        onClick={() => void toggle()} data-testid="star">
+        <Icon name={on ? "starOn" : "star"} size={size} />
+      </button>
+      {full && (
+        <Modal title={t("focusFullTitle", { n: MAX_FOCUS })} onClose={() => setFull(false)} buttons={[{ label: t("cancel") }]}>
+          <p className={ui.hint}>{t("focusFullHint", { name: p.name })}</p>
+          <ul className={s.replaceList}>
+            {focused().map((q) => (
+              <li key={q.id}>
+                <span>{q.name}</span>
+                <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => {
+                  setFull(false);
+                  void run(() => setFocus(p.id, true, q.id).then((r) => (r === "full" ? null : r)), () => t("focusReplaced", { name: p.name, other: q.name }));
+                }} data-testid="focus-replace">{t("focusReplace")}</button>
+              </li>
+            ))}
+          </ul>
+        </Modal>
+      )}
+    </>
   );
 }
-

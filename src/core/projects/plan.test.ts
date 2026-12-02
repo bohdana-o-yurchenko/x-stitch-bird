@@ -26,6 +26,16 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
     expect(r!.threads.map((l) => [l.source, l.want, l.booked])).toEqual([["kit", 2, 2], ["stash", 3, 3]]);
   });
 
+  it("stitching, paused, planned, gathered: in that order, whatever their ranks", () => {
+    const n = needs([t("dmc:310", 4)]), src = { fabric: "kit", floss: "stash", beads: "kit" } as const;
+    const gathered = project({ status: "gathered", rank: 1, sources: src }, n, 1);
+    const planned = project({ status: "planned", rank: 2, sources: src }, n, 2);
+    const paused = project({ status: "paused", rank: 3, sources: src }, n, 3);
+    const r = plan([gathered, planned, paused], [skeins("dmc:310", 1)], look);
+    expect(r.projects.map((p) => [p.project.status, p.place, p.threads[0]!.booked])).toEqual([["paused", 1, 4], ["planned", 2, 4], ["gathered", 3, 0]]);
+    expect(r.toBuy.threads[0]!.projects).toEqual([gathered.id]);
+  });
+
   it("in progress takes first, then paused, then planned; finished ones book nothing", () => {
     const planned = project({ sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 1);
     const active = project({ status: "active", started: 5, sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 6)]), 2);

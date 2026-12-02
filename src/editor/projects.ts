@@ -87,9 +87,13 @@ export const projectsStore = {
   },
 };
 
-/** A project with another status: started the first time it's stitched; finished when done (and not when undone). */
+/**
+ * A project with another status: started the first time it's stitched; finished when done (and not when undone);
+ * out of focus (★) when no longer being stitched.
+ */
 export function withStatus(p: Project, status: Status): Project {
   const now = Date.now(), next: Project = { ...p, status };
+  if (status !== "active") delete next.starred;
   if (status === "done") next.finished = now;
   else delete next.finished;
   if (status === "active" && !p.started) next.started = now;
