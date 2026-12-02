@@ -611,6 +611,10 @@ button.preview {
 .modeSwitch button:hover {
   color: var(--ink);
 }
+/* one role: no switch */
+:global(html:not([data-modes="both"])) .modeSwitch {
+  display: none;
+}
 :global(html:not([data-mode="stitch"])) .modeDesign,
 :global(html[data-mode="stitch"]) .modeStitch {
   background: var(--strong);

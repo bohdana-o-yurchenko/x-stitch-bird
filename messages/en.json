@@ -1442,8 +1442,8 @@
     "close_rough": "rough",
     "shades": "Lighter & darker",
     "similarIn": "Similar in {brand}",
-    "inPatterns": "In your patterns",
-    "notInPatterns": "Not in any of your patterns yet.",
+    "inPatterns": "In my patterns",
+    "notInPatterns": "Not in any of my patterns yet.",
     "perPack": "{n} per pack",
     "family_red": "Reds",
     "family_orange": "Oranges",
@@ -1462,7 +1462,8 @@
     "readingPatterns": "Reading your patterns…",
     "noneInPatterns": "None of these are in your patterns yet.",
     "inStash": "In my stash: {amount}",
-    "inProjects": "In my projects"
+    "inProjects": "In my projects",
+    "moreAbout": "Equivalents and similar colours"
   },
   "materials": {
     "heading": "This pattern uses",
@@ -2101,7 +2102,12 @@
     "feature_stash": "My stash",
     "feature_projects": "Projects",
     "save": "Save",
-    "saveFailed": "Couldn’t save — try again."
+    "saveFailed": "Couldn’t save — try again.",
+    "roles": "Roles",
+    "features": "Features",
+    "feature_design": "Design",
+    "feature_stitch": "Stitching",
+    "rolesHint": "One role: only its tabs; both: the switch; none: design."
   },
   "fabricsPage": {
     "title": "Fabrics",
@@ -2175,7 +2181,8 @@
     "realFabric": "Real fabric",
     "pick": "Pick…",
     "none": "none",
-    "clear": "Clear"
+    "clear": "Clear",
+    "moreAbout": "Equivalents and other colours"
   },
   "stash": {
     "title": "My stash",
@@ -2217,7 +2224,7 @@
     "freeN": "free {n}",
     "setAsideN": "set aside {n}",
     "lackingFor": "Missing for {names}",
-    "inNoProject": "No project needs it.",
+    "inNoProject": "Not in any of my projects yet.",
     "stitchedWith": "stitched with {colour}",
     "insteadOf": "instead of {colour}",
     "usedIn": "Used: {list}",

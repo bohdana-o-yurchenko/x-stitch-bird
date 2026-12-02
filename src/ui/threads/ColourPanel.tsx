@@ -9,6 +9,7 @@ import { EDITOR, Link } from "@/i18n/navigation";
 import { copyText } from "@/platform/files";
 import { cx, ui } from "../common/widgets";
 import type { Item } from "./inventoryView";
+import { useChoice } from "./useChoice";
 import s from "./colourPanel.module.css";
 
 /**
@@ -81,6 +82,8 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
 
       {extra}
 
+      {(others.length > 0 || ladder.length > 1 || similar.close.length > 0 || similar.alone) && (
+        <MoreFold title={t("moreAbout")} testId="colour-more">
       {others.length > 0 && (
         <section className={s.section} data-testid="colour-other-brands">
           <h3>{bead ? t("matches") : t("inOtherBrands")}</h3>
@@ -107,6 +110,8 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
           <div className={s.chips}>{(similar.close.length ? similar.close : [similar.alone!]).map((x) => chip(x.entry, t(`close_${closeness(x.d)}`)))}</div>
         </section>
       )}
+        </MoreFold>
+      )}
       <section className={s.section} data-testid="colour-patterns">
         <h3>{projects ? t("inProjects") : t("inPatterns")}</h3>
         {projects ? projects : !uses ? (
@@ -120,6 +125,27 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
         )}
       </section>
     </PanelShell>
+  );
+}
+
+/**
+ * What's good to know but not the main thing (SPEC §15.79): a colour's equivalents, shades and similar ones (a fabric's
+ * look and other colours) — folded under one line, closed at first; open or closed is kept in this browser. Opening
+ * and closing slide, as the series under a brand do.
+ */
+export function MoreFold({ title, testId, children }: { title: string; testId?: string; children: React.ReactNode }) {
+  const [open, setOpen] = useChoice("stitchwork.colourMore", ["closed", "open"] as const, "closed");
+  const on = open === "open";
+  return (
+    <section className={cx(s.section, s.more)} data-testid={testId}>
+      <button type="button" className={s.moreHead} aria-expanded={on} onClick={() => setOpen(on ? "closed" : "open")} data-testid={testId ? `${testId}-toggle` : undefined}>
+        <span className={cx(s.moreArrow, on && s.moreArrowOn)} aria-hidden>▸</span>
+        {title}
+      </button>
+      <div className={cx(s.moreFold, on && s.moreFoldOpen)} inert={!on}>
+        <div className={s.moreBody}>{children}</div>
+      </div>
+    </section>
   );
 }
 

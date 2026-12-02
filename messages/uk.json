@@ -1442,8 +1442,8 @@
     "close_rough": "приблизно",
     "shades": "Світліші й темніші",
     "similarIn": "Схожі в {brand}",
-    "inPatterns": "У ваших схемах",
-    "notInPatterns": "Поки немає в жодній вашій схемі.",
+    "inPatterns": "У моїх схемах",
+    "notInPatterns": "Поки немає в жодній моїй схемі.",
     "perPack": "{n} в упаковці",
     "family_red": "Червоні",
     "family_orange": "Помаранчеві",
@@ -1462,7 +1462,8 @@
     "readingPatterns": "Читаю ваші схеми…",
     "noneInPatterns": "Жодного з них ще немає у ваших схемах.",
     "inStash": "У запасах: {amount}",
-    "inProjects": "У проєктах"
+    "inProjects": "У моїх проєктах",
+    "moreAbout": "Відповідники й схожі кольори"
   },
   "materials": {
     "heading": "Що є в цій схемі",
@@ -2101,7 +2102,12 @@
     "feature_stash": "Мої запаси",
     "feature_projects": "Проєкти",
     "save": "Зберегти",
-    "saveFailed": "Не вдалося зберегти — спробуйте ще раз."
+    "saveFailed": "Не вдалося зберегти — спробуйте ще раз.",
+    "roles": "Ролі",
+    "features": "Можливості",
+    "feature_design": "Дизайн",
+    "feature_stitch": "Вишивка",
+    "rolesHint": "Одна роль — лише її вкладки; обидві — перемикач; жодної — дизайн."
   },
   "fabricsPage": {
     "title": "Тканини",
@@ -2175,7 +2181,8 @@
     "realFabric": "Справжня тканина",
     "pick": "Вибрати…",
     "none": "не вибрано",
-    "clear": "Прибрати"
+    "clear": "Прибрати",
+    "moreAbout": "Відповідники й інші кольори"
   },
   "stash": {
     "title": "Мої запаси",
@@ -2217,7 +2224,7 @@
     "freeN": "вільно {n}",
     "setAsideN": "відкладено {n}",
     "lackingFor": "Бракує для {names}",
-    "inNoProject": "Жоден проєкт його не потребує.",
+    "inNoProject": "Поки немає в жодному моєму проєкті.",
     "stitchedWith": "вишивається {colour}",
     "insteadOf": "замість {colour}",
     "usedIn": "Використано: {list}",

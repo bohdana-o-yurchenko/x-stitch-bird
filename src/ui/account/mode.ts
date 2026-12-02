@@ -1,12 +1,14 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { MODE_KEY } from "./modeBoot";
+import { MODES_KEY, MODE_KEY } from "./modeBoot";
+import { useFeatureKnown } from "./useFeature";
 
 /**
- * Design or stitch (SPEC §15.79): what the app is for right now, switched on the pages' bar and kept in this browser.
- * Design — My patterns, the editor's tools, which patterns use a colour; stitch — Projects and the stash. Floss, Beads
- * and Fabrics are in both, each showing its side. Without the projects feature it's always design.
+ * Design or stitch (SPEC §15.79): what the app is for right now. Design — My patterns, the editor's tools, which
+ * patterns use a colour; stitch — Projects and the stash. Floss, Beads and Fabrics are in both, each showing its side.
+ * The account's roles decide: one role — that mode, no switch; both (and admins) — the switch on the pages' bar, the
+ * choice kept in this browser; none — design.
  */
 export type Mode = "design" | "stitch";
 const KEY = MODE_KEY;
@@ -29,6 +31,25 @@ export function setMode(next: Mode) {
   if (next === "stitch") document.documentElement.dataset.mode = "stitch";
   else delete document.documentElement.dataset.mode;
   listeners.forEach((l) => l());
+}
+
+/** The account's roles: which modes it has (null until the account's answer has come). */
+export function useRoles(): { design: boolean; stitch: boolean } | null {
+  const design = useFeatureKnown("design"), stitch = useFeatureKnown("stitch");
+  if (!design || !stitch) return null;
+  const d = design === "use", st = stitch === "use";
+  // no role at all: the app as it always was — designing
+  return d || st ? { design: d, stitch: st } : { design: true, stitch: false };
+}
+
+/** Both roles (the switch), kept for the next first paint. */
+export function rememberBoth(both: boolean) {
+  try {
+    if (both) localStorage.setItem(MODES_KEY, "both");
+    else localStorage.removeItem(MODES_KEY);
+  } catch {}
+  if (both) document.documentElement.dataset.modes = "both";
+  else delete document.documentElement.dataset.modes;
 }
 
 /** The mode now (on the server, and in a page drawn there: design — the bar hides what isn't by the html's mark). */

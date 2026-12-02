@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { FEATURE_IDS, PLANS, type FeatureId, type Plan } from "@/core/access/access";
+import { FEATURE_IDS, isRole, PLANS, ROLE_IDS, type FeatureId, type Plan } from "@/core/access/access";
 import type { AccessChange, AccountAccess } from "@/core/access/admin";
 import { accessStore, adminAccess } from "@/editor/access";
 import { useRouter } from "@/i18n/navigation";
@@ -27,8 +27,8 @@ function changeOf(a: AccountAccess): AccessChange {
 }
 
 /**
- * Who may use what (SPEC §15.68), for admins: find an account by email, set its plan (with an end) and give it
- * features by hand (testers). Anyone else is sent to their patterns.
+ * Who may use what (SPEC §15.68), for admins: find an account by email, set its plan (with an end), its roles (SPEC
+ * §15.79: design, stitching) and give it features by hand (testers). Anyone else is sent to their patterns.
  */
 export default function AccessApp() {
   const t = useTranslations("accessPage");
@@ -121,8 +121,20 @@ function AccountRow({ account, onSaved }: { account: AccountAccess; onSaved: () 
         )}
         <input className={cx(ui.input, s.note)} placeholder={t("note")} value={draft.note ?? ""} maxLength={200} onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))} />
       </div>
+      {/* roles (SPEC §15.79): one — that mode only; both — the switch; none — designing */}
+      <div className={s.fields} data-testid="access-roles">
+        <span className={s.groupLabel}>{t("roles")}</span>
+        {ROLE_IDS.map((f) => (
+          <label key={f} className={ui.chk}>
+            <input type="checkbox" checked={!!grant(f)} onChange={(e) => setGrant(f, e.target.checked)} data-testid={`grant-${f}`} />
+            {t(`feature_${f}`)}
+          </label>
+        ))}
+        <span className={ui.hint}>{t("rolesHint")}</span>
+      </div>
       <div className={s.fields}>
-        {FEATURE_IDS.map((f) => {
+        <span className={s.groupLabel}>{t("features")}</span>
+        {FEATURE_IDS.filter((f) => !isRole(f)).map((f) => {
           const g = grant(f);
           return (
             <span key={f} className={s.grant}>

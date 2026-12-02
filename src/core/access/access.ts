@@ -26,11 +26,17 @@ export const FEATURES = {
   stash: { for: "grant", keepsData: true },
   /** Projects: a pattern being stitched, its materials and status (SPEC §15.71). */
   projects: { for: "grant", keepsData: true },
+  /** Roles (SPEC §15.79): what the app is for this person — designing patterns, stitching them, or both (the switch). */
+  design: { for: "grant", keepsData: false },
+  stitch: { for: "grant", keepsData: false },
 } as const satisfies Record<string, Feature>;
 
 export type FeatureId = keyof typeof FEATURES;
 export const FEATURE_IDS = Object.keys(FEATURES) as FeatureId[];
 export const isFeatureId = (v: unknown): v is FeatureId => typeof v === "string" && v in FEATURES;
+/** The features that are roles (SPEC §15.79), listed apart on the admin page. */
+export const ROLE_IDS = ["design", "stitch"] as const satisfies readonly FeatureId[];
+export const isRole = (f: FeatureId) => (ROLE_IDS as readonly FeatureId[]).includes(f);
 
 /** Everything the rules look at about one person. */
 export interface Who {

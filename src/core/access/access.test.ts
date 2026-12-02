@@ -38,6 +38,11 @@ describe("who may use a feature (SPEC §15.68)", () => {
   });
 
   it("the browser gets every feature's level", () => {
-    expect(featureLevels(who({ grants: ["projects"] }))).toEqual({ stash: "read", projects: "use" });
+    expect(featureLevels(who({ grants: ["projects"] }))).toEqual({ stash: "read", projects: "use", design: "none", stitch: "none" });
+  });
+
+  it("roles (SPEC §15.79): given by hand, nothing kept without them; admins have both", () => {
+    expect(featureLevels(who({ grants: ["stitch"] }))).toMatchObject({ design: "none", stitch: "use" });
+    expect(featureLevels(who({ admin: true }))).toMatchObject({ design: "use", stitch: "use" });
   });
 });

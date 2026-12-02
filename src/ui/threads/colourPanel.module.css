@@ -294,3 +294,58 @@
 .alone {
   margin: 0 0 8px;
 }
+
+/* what's good to know, folded (SPEC §15.79): one line, a slide open */
+.more {
+  padding-top: 4px;
+}
+.moreHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+.moreHead:hover {
+  color: var(--ink);
+}
+.moreArrow {
+  display: inline-block;
+  transition: transform 0.15s;
+}
+.moreArrowOn {
+  transform: rotate(90deg);
+}
+.moreFold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.22s ease, opacity 0.18s ease;
+}
+.moreFoldOpen {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.moreBody {
+  min-height: 0;
+  overflow: hidden;
+}
+.moreBody > .section {
+  margin-top: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .moreFold,
+  .moreArrow {
+    transition: none;
+  }
+}

@@ -3142,8 +3142,10 @@ Design: `docs/backlog/projects-v3.md`.
 
 ### 15.79 Design or stitch (2026-12-02)
 Two people use the app: one designs patterns, one stitches them. A big switch on the pages' bar, beside the logo:
-**Дизайн | Вишивка** (kept in this browser; drawn right from the first paint — `<html data-mode>`, like the account's
-guess). Signed in only; every account has it (without the projects grant, Projects are read-only anyway).
+**Дизайн | Вишивка** (kept in this browser; drawn right from the first paint — `<html data-mode>` / `data-modes`, like
+the account's guess). Who has which is the account's **roles**, given on the admin Access page (*Ролі: Дизайн,
+Вишивка* — grants `design`, `stitch`): one role — only its tabs, no switch; both (and admins) — the switch; none —
+design, as the app always was.
 - **Дизайн**: tabs *Схеми · Муліне · Бісер · Тканини · Стібки · Перевірка застосунку*; the logo leads to My patterns.
   Floss / Beads: *Лише мої*, *У моїх схемах*; a colour's card shows the patterns using it, and the stash only as one
   line (*У запасах: 3 мотки · відкладено 16 м · вільно 8 м*; none — nothing). Fabrics likewise.
@@ -3156,6 +3158,10 @@ guess). Signed in only; every account has it (without the projects grant, Projec
 - **New project → З файлу схеми** (.xbird, .oxs, .xsd): the file is kept with my patterns as it is, not opened (colours
   no brand has stay the pattern's own), and the project is made from it — its colours and crosses counted.
 - My patterns no longer show how much of a pattern the stash has (design); the New project picker still does.
+- A colour's card (and a fabric's): equivalents in other brands, shades and similar colours (a fabric's look, same
+  colour, other colours of its article) are good to know but not the main thing — folded under one line,
+  *Відповідники й схожі кольори*, closed at first (open or closed kept in this browser; it slides). Headings say
+  *У моїх схемах* / *У моїх проєктах*.
 
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and

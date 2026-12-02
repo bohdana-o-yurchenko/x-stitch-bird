@@ -6,7 +6,7 @@ import { AccountMenu, AccountSkeleton } from "../account/AccountButton";
 import { useIsAdmin } from "../account/useIsAdmin";
 import { useEffect } from "react";
 import { useFeature, useFeatureKnown } from "../account/useFeature";
-import { homeOf, setMode, useMode, type Mode } from "../account/mode";
+import { homeOf, rememberBoth, setMode, useMode, useRoles, type Mode } from "../account/mode";
 import { useRouter } from "@/i18n/navigation";
 import { Icon } from "../common/Icon";
 import { PagesMenu } from "../header/PagesMenu";
@@ -45,17 +45,22 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
   const projects = useFeature("projects");
   const projectsKnown = useFeatureKnown("projects");
   const mode = useMode();
+  const roles = useRoles();
+  const both = !!roles?.design && !!roles.stitch;
   const router = useRouter();
-  // without projects there is only design (switched back once that's known)
+  // the account's roles, once known: one — that mode (no switch); both — the switch (kept for the next first paint)
   useEffect(() => {
-    if (projectsKnown === "none" && mode === "stitch") setMode("design");
-  }, [projectsKnown, mode]);
-  // a page of the other mode only, reached by a link (a pattern's "Start a project"): the bar follows it
+    if (!roles) return;
+    rememberBoth(roles.design && roles.stitch);
+    if (!roles.stitch && mode === "stitch") setMode("design");
+    if (!roles.design && mode === "design") setMode("stitch");
+  }, [roles, mode]);
+  // a page of the other mode only, reached by a link (a pattern's "Start a project"): with both roles, the bar follows
   useEffect(() => {
-    if (!section) return;
-    if (STITCH_ONLY.includes(section) && projectsKnown && projectsKnown !== "none") setMode("stitch");
+    if (!section || !both) return;
+    if (STITCH_ONLY.includes(section)) setMode("stitch");
     if (DESIGN_ONLY.includes(section)) setMode("design");
-  }, [section, projectsKnown]);
+  }, [section, both]);
   const switchTo = (m: Mode) => {
     if (m === mode) return;
     setMode(m);
@@ -72,8 +77,8 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
   return (
     <header className={cx(appBar.bar, s.top)} data-testid="pages-bar">
       <AppBrand link={pending || !!user} />
-      {showTabs && projects !== "none" && (
-        // design or stitch (SPEC §15.79): which is on is drawn from the html's mark, so it's right from the first paint
+      {showTabs && (
+        // design or stitch (SPEC §15.79), with both roles only: shown and set from the html's marks — right from the first paint
         <div className={cx(s.modeSwitch, pending && s.ifSignedIn)} role="radiogroup" aria-label={t("modeLabel")} data-testid="mode-switch">
           {(["design", "stitch"] as const).map((m) => (
             <button key={m} type="button" role="radio" aria-checked={mode === m} className={m === "design" ? s.modeDesign : s.modeStitch} onClick={() => switchTo(m)} data-testid={`mode-${m}`}>

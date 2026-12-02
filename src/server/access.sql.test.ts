@@ -35,7 +35,7 @@ describe("who someone is, as the database says (SPEC §15.68)", () => {
   it("a grant gives its feature to that person only, until it ends; unknown features are ignored", async () => {
     await admin.setAccess(u1, { plan: "free", grants: [{ feature: "stash", note: "tester" }] });
     await db.sql`insert into feature_grants (user_id, feature) values (${u1}, 'teleport')`;
-    expect((await access.accessOf(u1)).features).toEqual({ stash: "use", projects: "read" });
+    expect((await access.accessOf(u1)).features).toEqual({ stash: "use", projects: "read", design: "none", stitch: "none" });
     expect((await access.accessOf(u2)).features.stash).toBe("read");
     await db.sql`update feature_grants set until = now() - interval '1 minute' where user_id = ${u1}`;
     expect((await access.accessOf(u1)).features.stash).toBe("read");

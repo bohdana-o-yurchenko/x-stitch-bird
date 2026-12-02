@@ -282,10 +282,12 @@ test("Floss: the whole catalogue with your own among it — Only mine, colour fa
   await list.locator('[data-colour="dmc:310"]').click();
   // its panel: Anchor 403 by the chart, its shades, similar DMC, the patterns (none here)
   await expect(panel.getByRole("heading", { name: "DMC 310" })).toBeVisible();
+  // equivalents and shades are folded away at first (SPEC §15.79)
+  await panel.getByTestId("colour-more-toggle").click();
   await expect(panel.getByTestId("colour-other-brands")).toContainText("403");
   await expect(panel.getByTestId("colour-other-brands")).toContainText("chart");
   await expect(panel.getByTestId("colour-shades").getByRole("button", { name: "DMC 310", exact: true })).toHaveAttribute("aria-current", "true");
-  await expect(panel.getByTestId("colour-patterns")).toContainText("Not in any of your patterns yet.");
+  await expect(panel.getByTestId("colour-patterns")).toContainText("Not in any of my patterns yet.");
   // hop to Anchor 403
   await panel.getByTestId("colour-other-brands").getByRole("button", { name: /403/ }).click();
   await expect(panel.getByRole("heading", { name: "Anchor 403" })).toBeVisible();

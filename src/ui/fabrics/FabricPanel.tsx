@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { DMC_BY_CODE } from "@/core/catalog/catalog";
 import { articleName, fabricEntry, lookHex, type Fabric } from "@/core/fabrics/fabrics";
 import { cx, ui } from "../common/widgets";
-import { PanelShell } from "../threads/ColourPanel";
+import { MoreFold, PanelShell } from "../threads/ColourPanel";
 import { UNKNOWN_SWATCH } from "../threads/ThreadList";
 import s from "../threads/colourPanel.module.css";
 import { useMaterialLabel } from "./materialLabel";
@@ -62,6 +62,14 @@ export function FabricPanel({ fabric, sheet, all, onPick, onClose, onDuplicate, 
         <p className={s.facts}><span>{facts}</span></p>
       </div>
 
+      <div className={s.actions}>
+        {onEdit && <button type="button" className={cx(ui.btn, ui.sm)} onClick={onEdit}>{t("change")}</button>}
+        <button type="button" className={cx(ui.btn, ui.sm)} onClick={onDuplicate}>{t("duplicate")}</button>
+        {onDelete && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost, s.delete)} onClick={onDelete}>{t("delete")}</button>}
+      </div>
+      {extra}
+
+      <MoreFold title={t("moreAbout")} testId="fabric-more">
       <section className={s.section} data-testid="fabric-look">
         <h3>{t("looksLike")}</h3>
         {!f.look ? (
@@ -88,13 +96,6 @@ export function FabricPanel({ fabric, sheet, all, onPick, onClose, onDuplicate, 
         {f.look && !f.own && !f.checked && <p className={ui.hint}>{t("notChecked")}</p>}
       </section>
 
-      <div className={s.actions}>
-        {onEdit && <button type="button" className={cx(ui.btn, ui.sm)} onClick={onEdit}>{t("change")}</button>}
-        <button type="button" className={cx(ui.btn, ui.sm)} onClick={onDuplicate}>{t("duplicate")}</button>
-        {onDelete && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost, s.delete)} onClick={onDelete}>{t("delete")}</button>}
-      </div>
-      {extra}
-
       {sameColour.length > 0 && (
         <section className={s.section} data-testid="fabric-same-colour">
           <h3>{t("sameColour")}</h3>
@@ -116,6 +117,7 @@ export function FabricPanel({ fabric, sheet, all, onPick, onClose, onDuplicate, 
           </div>
         </section>
       )}
+      </MoreFold>
     </PanelShell>
   );
 }
