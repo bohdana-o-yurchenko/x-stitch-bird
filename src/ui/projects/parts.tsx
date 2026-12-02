@@ -104,9 +104,10 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
     requestStart({ kind: "image", file: new File([blob], `${p.name}.jpg`, { type: blob.type || "image/jpeg" }) });
     router.push(EDITOR);
   };
+  // as a design's ⋯ (SPEC §15.83): open first, what's done with it, Delete last
   const items: MenuItem[] = [
+    ...(p.patternId && !stitchOnly && patterns?.some((x) => x.id === p.patternId) ? [{ label: t("openPatternButton"), onClick: () => router.push({ pathname: EDITOR, query: { open: p.patternId! } }) }, "-" as const] : []),
     { label: t("progressFromFile"), onClick: () => void importProgress(p, onNotice) },
-    "-",
     ...(!p.patternId ? [
       { label: p.image ? t("changePhoto") : t("addPhoto"), onClick: () => void photo() },
       ...(p.image && !stitchOnly ? [{ label: t("chartFromPhoto"), onClick: () => void chart() }] : []),

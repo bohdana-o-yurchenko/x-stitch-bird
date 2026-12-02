@@ -75,28 +75,18 @@
   gap: 28px;
 }
 
-/* Continue stitching: the pattern last worked on, big */
-.continue {
+/* Continue stitching: the pattern last worked on {
   display: grid;
   grid-template-columns: minmax(220px, 380px) 1fr;
   gap: 28px;
   align-items: center;
 }
-.continuePreview {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
-  border-radius: 14px;
-  background: var(--panel);
-  border: 1px solid var(--line2);
-  overflow: hidden;
-}
+
 /*
- * The picture fits inside the box whatever either's shape — whole, centred both ways, crisp stitches. Placed
- * absolutely: a percentage height doesn't resolve in a box sized by its aspect ratio, and the picture would overflow.
- */
-.continuePreview img,
+ * The picture fits inside the box whatever either's shape — whole,
+centred both ways,
+crisp stitches. Placed
+ * absolutely: a percentage height doesn't resolve in a box sized by its aspect ratio,
 .preview img {
   position: absolute;
   inset: 7%;
@@ -106,28 +96,13 @@
   image-rendering: pixelated;
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.16));
 }
-.continueText h1 {
-  font-family: var(--font-serif), serif;
-  font-size: 30px;
-  margin: 2px 0 6px;
-  overflow-wrap: anywhere;
-}
-.continueText p {
-  margin: 0 0 4px;
-}
+
 .kicker {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent);
-}
-.go {
-  display: inline-block;
-  text-decoration: none;
-  margin-top: 14px;
-  padding: 9px 20px;
-  font-size: 15px;
 }
 
 .banner {
@@ -236,8 +211,6 @@
 .linkCard:hover .size {
   opacity: 1;
 }
-/* a photo (a kit's picture): fills its box */
-.continuePreview img.photo,
 .preview img.photo {
   inset: 0;
   width: 100%;
@@ -368,57 +341,9 @@ button.preview {
   flex: none;
 }
 
-/* List (SPEC §15.37): a big picture (240 px); the name as the title, Open and ⋯ beside it; the figures as label / value lines */
-.rows {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-/* the picture 1.2 × a gallery card's (~200 px at 5 a row) */
-.row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 20px;
-  padding: 14px;
-  border: 1px solid var(--line2);
-  border-radius: 14px;
-  background: var(--panel);
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-/* the whole row opens it: its name is stretched over it; what's clickable in it stays on top */
-.rowName::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 14px;
-}
-.row:hover {
-  border-color: var(--ink);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-}
-.row :is(button, select, input, label, [role="menu"]),
-.row a:not(.rowName, .rowPreview) {
-  position: relative;
-  z-index: 1;
-}
-.rowName:focus-visible {
-  outline: none;
-}
-.rowName:focus-visible::after {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.rowPreview {
-  position: relative;
-  width: 240px;
-  height: 240px;
-  border-radius: 12px;
-  background: var(--surface);
-  overflow: hidden;
-}
-/* scaled up or down until its longer side meets the box, all of it in view, so same-shaped patterns show the same size */
-.rowPreview img {
+
+/* scaled up or down until its longer side meets the box,
+all of it in view {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -426,35 +351,7 @@ button.preview {
   object-fit: contain;
   image-rendering: pixelated;
 }
-.rowBody {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-}
-.rowHead {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-.rowTitle {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.rowName {
-  color: var(--ink);
-  font-family: var(--font-serif), serif;
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1.25;
-  text-decoration: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+
 /* label / value lines, the labels in one column */
 .facts {
   display: grid;
@@ -463,26 +360,6 @@ button.preview {
   margin: 0;
   font-size: 13.5px;
   line-height: 1.4;
-}
-.fact {
-  display: contents;
-}
-.fact dt {
-  color: var(--muted);
-}
-.fact dd {
-  margin: 0;
-  color: var(--ink);
-  word-spacing: 1px;
-}
-.continueButtons {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-}
-.continueButtons .go {
-  margin-top: 0;
 }
 
 /* Photos… — each with its picture, size and Remove */
@@ -540,9 +417,7 @@ button.preview {
 }
 
 @media (max-width: 720px) {
-  .continue {
-    grid-template-columns: 1fr;
-  }
+
   .listHead {
     flex-wrap: wrap;
   }
@@ -553,13 +428,6 @@ button.preview {
   .banner {
     flex-direction: column;
     align-items: stretch;
-  }
-  .row {
-    grid-template-columns: 1fr;
-  }
-  .rowPreview {
-    width: 100%;
-    height: 180px;
   }
 
 }
@@ -706,4 +574,204 @@ button.preview {
   display: flex;
   gap: 8px;
   margin-top: 8px;
+}
+
+/* the card on top of My designs and Projects (SPEC §15.83): a third of the width each */
+.topCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 16px;
+  margin-bottom: 8px;
+}
+.topCard {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px 14px;
+  padding: 14px;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  background: var(--panel);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.topCard:hover {
+  border-color: var(--ink);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+.topPicture {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.topPicture img {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.topPicture img.photo {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: auto;
+}
+.topBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.topBody p {
+  margin: 0;
+}
+.topHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.topTitle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.topName {
+  color: var(--ink);
+  font-family: var(--font-serif), serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.topSub {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+/* all of the card opens it; what's clickable in it stays on top */
+.topName::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+.topCard :is(button, input, label, form, [role="menu"]),
+.topCard a:not(.topName) {
+  position: relative;
+  z-index: 1;
+}
+.topFoot {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+/* one look for notices: a card-like row */
+.banner {
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 10px 12px 10px 16px;
+}
+
+/* how many, beside the list's title (SPEC §15.83) */
+.listCount {
+  margin-left: 8px;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+}
+.listHead {
+  flex-wrap: wrap;
+}
+
+/* My designs' list (SPEC §15.83): rows as Projects' — in one card (or a card per designer) */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.lines {
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 10px;
+  border-top: 1px solid var(--line);
+  transition: background 0.15s;
+}
+.line:first-child {
+  border-top: 0;
+}
+.line:hover {
+  background: var(--sel2);
+}
+.lineThumb {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 9px;
+  border: 1px solid var(--line2);
+  background: var(--surface);
+  overflow: hidden;
+}
+.lineThumb img {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.lineText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.lineName {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* all of the row opens it; ⋯ on top */
+.lineName::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.line .more,
+.line :is(button, [role="menu"]) {
+  position: relative;
+  z-index: 1;
+}
+.lineFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+.lineFact {
+  color: var(--muted);
+  font-size: 12.5px;
 }

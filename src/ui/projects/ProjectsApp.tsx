@@ -13,6 +13,11 @@ import { Card } from "./Card";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { useChoice } from "../threads/useChoice";
+import Image from "next/image";
+import { TopCard, TopCards } from "../home/Tiles";
+
+/** From this many projects on, the list gets search (as My designs). */
+const MANY = 8;
 import { NewProjectDialog } from "./NewProjectDialog";
 import { QueueIntro } from "./QueueIntro";
 import { ProjectGroups } from "./ProjectGroups";
@@ -37,6 +42,7 @@ export default function ProjectsApp() {
   const [by, setBy] = useChoice("stitchwork.projectsBy", ["status", "maker"] as const, "status");
   const [adding, setAdding] = useState<{ pattern?: PatternSummary; status?: Status } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   // started from a pattern (My patterns, the editor): /projects?new=<pattern id>; a finished one (My stats): ?new=done
   useEffect(() => {
     if (!patterns) return;
@@ -49,6 +55,9 @@ export default function ProjectsApp() {
 
   if (!allowed) return null;
   const list = projects.items ? [...projects.items.values()].sort(projectOrder) : null;
+  // search (as My designs): its name, manufacturer, pattern's name
+  const q = query.trim().toLocaleLowerCase();
+  const shown = list && (!q ? list : list.filter((p) => [p.name, p.maker, patterns?.find((x) => x.id === p.patternId)?.name].some((v) => v?.toLocaleLowerCase().includes(q))));
   const plans = new Map(plan?.projects.map((p) => [p.project.id, p]) ?? []);
   const patternOf = (p: Project) => (p.patternId ? patterns?.find((x) => x.id === p.patternId) : undefined);
   const stashList = [...(stash.items?.values() ?? [])];
@@ -81,9 +90,9 @@ export default function ProjectsApp() {
         )}
 
         {focus.length > 0 && (
-          <section className={s.focus} data-testid="focus">
+          <TopCards testId="focus">
             {focus.map((p) => <FocusCard key={p.id} lib={lib} p={p} pattern={patternOf(p)} plan={plans.get(p.id)} canEdit={canEdit} onNotice={setNotice} />)}
-          </section>
+          </TopCards>
         )}
 
         {missing > 0 && (
@@ -95,6 +104,7 @@ export default function ProjectsApp() {
 
         {list && !list.length ? (
           <section className={home.empty} data-testid="projects-empty">
+            <Image src="/icon.svg" alt="" width={72} height={72} unoptimized />
             <h1>{t("emptyTitle")}</h1>
             <p className={ui.hint}>{t("emptyHint")}</p>
             {canEdit && (
@@ -105,8 +115,11 @@ export default function ProjectsApp() {
           </section>
         ) : (
           <section>
+            {/* as My designs' head: the title and how many, search, the order, the view, what's beside, + New */}
             <div className={home.listHead}>
-              <h2>{t("all")}</h2>
+              <h2>{t("all")}<span className={home.listCount}>{shown?.length ?? ""}</span></h2>
+              <span className={home.spacer} />
+              {(list?.length ?? 0) > MANY && <input className={home.search} type="search" placeholder={t("searchProjects")} aria-label={t("searchProjects")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery("")} data-testid="projects-search" />}
               <span className={s.groupBy}>
                 <span className={ui.hint}>{t("groupBy")}</span>
                 <div className={ui.seg} role="radiogroup" aria-label={t("groupBy")}>
@@ -115,18 +128,17 @@ export default function ProjectsApp() {
                   ))}
                 </div>
               </span>
-              <span className={home.spacer} />
-              {/* as My designs' head: what's beside the list (the stats there, the storage there), the view, + New */}
-              <Link href="/projects/stats" className={ui.btn} data-testid="projects-stats">{t("statsLink")}</Link>
               <div className={cx(ui.seg, home.viewSwitch)} role="group" aria-label={t("view")}>
-                {(["list", "gallery"] as const).map((v) => (
+                {(["gallery", "list"] as const).map((v) => (
                   <button key={v} type="button" className={cx(view === v && ui.on)} aria-pressed={view === v} onClick={() => setView(v)} data-testid={`projects-view-${v}`}>{t(`view_${v}`)}</button>
                 ))}
               </div>
+              <Link href="/projects/stats" className={ui.btn} data-testid="projects-stats">{t("statsLink")}</Link>
               <span data-testid="project-add">{newMenu}</span>
             </div>
-            {!list ? <p className={ui.hint}>{projects.failed ? t("unreachable") : t("loading")}</p>
-              : <ProjectGroups lib={lib} list={list} plans={plans} patternOf={patternOf} patterns={patterns} stash={stashList} view={view} by={by} canEdit={canEdit} onNotice={setNotice} />}
+            {!list || !shown ? <p className={ui.hint}>{projects.failed ? t("unreachable") : t("loading")}</p>
+              : q && !shown.length ? <p className={ui.hint}>{t("noMatch")}</p>
+              : <ProjectGroups lib={lib} list={shown} plans={plans} patternOf={patternOf} patterns={patterns} stash={stashList} view={view} by={by} canEdit={canEdit} onNotice={setNotice} />}
           </section>
         )}
         {projects.failed && list && <p className={ui.warn} role="alert">{t("notSaved")}</p>}
@@ -137,7 +149,7 @@ export default function ProjectsApp() {
   );
 }
 
-/** A project in focus: big — its picture, name, manufacturer, the bar, the forecast, today's crosses typed right here. */
+/** A project in focus (the top card, as My designs' continue card): its name, manufacturer, the bar, the forecast, + today. */
 function FocusCard({ lib, p, pattern, plan, canEdit, onNotice }: { lib: Library; p: Project; pattern: PatternSummary | undefined; plan: ProjectPlan | undefined; canEdit: boolean; onNotice: (t: string) => void }) {
   const t = useTranslations("projectsPage");
   const locale = useLocale();
@@ -146,28 +158,16 @@ function FocusCard({ lib, p, pattern, plan, canEdit, onNotice }: { lib: Library;
   const n = (x: number) => x.toLocaleString(locale);
   const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
   return (
-    <article className={s.focusCard} data-testid="focus-card">
-      <span className={s.focusPicture}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {pic.src ? <img src={pic.src} alt="" className={cx(pic.photo && s.pictureFill)} /> : null}
-      </span>
-      <div className={s.focusBody}>
-        <div className={s.focusHead}>
-          <span className={s.focusTitle}>
-            <Link href={projectHref(p)} className={s.focusName} aria-label={t("openProject", { name: p.name })}>{p.name}</Link>
-            {p.maker && <span className={ui.hint}>{p.maker}</span>}
-          </span>
-          <StarButton p={p} canEdit={canEdit} onNotice={onNotice} size={16} />
-        </div>
-        {g.share !== null && <div className={s.progressBar} aria-hidden><span style={{ width: `${Math.min(100, g.share * 100)}%` }} /></div>}
-        <p className={s.focusFigures}>
-          {g.total ? <b>{t("doneOf", { done: n(g.done), total: n(g.total) })}</b> : g.done ? <b>{t("doneN", { done: n(g.done) })}</b> : <span className={ui.hint}>{t("notStarted")}</span>}
-          {g.share !== null && ` · ${percent(g.share, locale)}`}
-        </p>
-        <p className={ui.hint}>{[g.pace.recent ? t("paceLine", { n: n(Math.round(g.pace.recent)) }) : null, g.forecast ? t("forecastShort", { date: date(g.forecast.day) }) : null].filter(Boolean).join(" · ") || "\u00a0"}</p>
-        {plan && plan.project.needs && lacksOf(plan) > 0 && <p className={s.focusLacks}>{t("lacksN", { n: lacksOf(plan) })}</p>}
-      </div>
-      {canEdit && <QuickLog p={p} compact />}
-    </article>
+    <TopCard href={projectHref(p)} src={pic.src} photo={pic.photo} title={p.name} label={t("openProject", { name: p.name })} sub={p.maker} testId="focus-card"
+      corner={<StarButton p={p} canEdit={canEdit} onNotice={onNotice} size={16} />}
+      foot={canEdit ? <QuickLog p={p} compact /> : undefined}>
+      {g.share !== null && <div className={s.progressBar} aria-hidden><span style={{ width: `${Math.min(100, g.share * 100)}%` }} /></div>}
+      <p className={s.focusFigures}>
+        {g.total ? <b>{t("doneOf", { done: n(g.done), total: n(g.total) })}</b> : g.done ? <b>{t("doneN", { done: n(g.done) })}</b> : <span className={ui.hint}>{t("notStarted")}</span>}
+        {g.share !== null && ` · ${percent(g.share, locale)}`}
+      </p>
+      <p className={ui.hint}>{[g.pace.recent ? t("paceLine", { n: n(Math.round(g.pace.recent)) }) : null, g.forecast ? t("forecastShort", { date: date(g.forecast.day) }) : null].filter(Boolean).join(" · ") || "\u00a0"}</p>
+      {plan && plan.project.needs && lacksOf(plan) > 0 && <p className={s.focusLacks}>{t("lacksN", { n: lacksOf(plan) })}</p>}
+    </TopCard>
   );
 }

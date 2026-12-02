@@ -1326,7 +1326,7 @@
     "factBackstitch": "{n} ліній бекстічу",
     "factWork": "Час",
     "factSpace": "Місце",
-    "factFile": "дизайн {kb} КБ",
+    "factFile": "файл {kb} КБ",
     "factPhotos": "{count, plural, one {# референс} few {# референси} other {# референсів}} {mb} МБ",
     "factNoPhotos": "без референсів",
     "factVersions": "{count, plural, one {# версія} few {# версії} other {# версій}}",
@@ -1364,7 +1364,9 @@
     "roleJoin": "-",
     "role_design": "дизайнерка",
     "role_stitch": "вишивальниця",
-    "modeSwitchTo": "Перемкнутися: {role}"
+    "modeSwitchTo": "Перемкнутися: {role}",
+    "sortDesigner": "За дизайнером",
+    "noDesigner": "Без дизайнера"
   },
   "threadForm": {
     "brand": "Бренд",
@@ -2637,7 +2639,8 @@
     "forecastLabel": "Прогноз",
     "forecastPaused": "на паузі — повернеться разом із вишиванням.",
     "forecastNoTotal": "з'явиться, коли відома кількість хрестиків у схемі.",
-    "forecastNoDays": "з'явиться після кількох записаних днів."
+    "forecastNoDays": "з'явиться після кількох записаних днів.",
+    "searchProjects": "Назва, виробник чи схема"
   },
   "toastsPage": {
     "undo": "Скасувати",

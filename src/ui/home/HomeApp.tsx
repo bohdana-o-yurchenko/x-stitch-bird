@@ -1,13 +1,11 @@
 "use client";
 
-import { perInch } from "@/core/pattern/createPattern";
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { accountUsage, createLibrary, type AccountUsage, type AttachedPhoto, type Library } from "@/editor/library";
 import type { PatternDetails } from "@/core/pattern/stats";
 import type { CustomColor } from "@/core/pattern/types";
-import { splitDuration } from "@/core/time/workTime";
 import { requestStart, takeHandedBack } from "@/editor/startRequest";
 import type { PatternSummary } from "@/editor/types";
 import { EDITOR, Link, useRouter } from "@/i18n/navigation";
@@ -18,13 +16,16 @@ import { Dropdown, Modal, cx, ui, type MenuItem } from "../common/widgets";
 import { NewPatternForm } from "../dialogs/NewPatternDialog";
 import { PdfPatternIntro } from "../dialogs/simpleDialogs";
 import { HomeFooter } from "./HomeHeader";
-import { Hero, Tile, usePreview } from "./Tiles";
+import { Tile, TopCard, TopCards, usePreview } from "./Tiles";
+import { Card } from "../projects/Card";
 import { useChoice } from "../threads/useChoice";
 import s from "./home.module.css";
 
 type Current = NonNullable<Awaited<ReturnType<Library["current"]>>>;
 
-/** From this many patterns on, the list gets search and sorting. */
+const SORTS = ["recent", "name", "designer"] as const;
+type Sort = (typeof SORTS)[number];
+/** From this many patterns on, the list gets search. */
 const MANY = 8;
 
 /**
@@ -57,7 +58,7 @@ export default function HomeApp() {
   const [view, setView] = useChoice("stitchwork.patternsView", VIEWS, "gallery");
   const [usage, setUsage] = useState<AccountUsage | null>(null);
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<"recent" | "name">("recent");
+  const [sort, setSort] = useChoice<Sort>("stitchwork.patternsSort", SORTS, "recent");
   /** When the page was opened: "edited" for the last pattern while its saved copy isn't listed yet. */
   const [openedAt] = useState(Date.now);
 
@@ -88,6 +89,7 @@ export default function HomeApp() {
   const shown = others
     .filter((p) => !q || p.name.toLocaleLowerCase().includes(q) || p.designer?.toLocaleLowerCase().includes(q))
     .sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : b.updatedAt - a.updatedAt));
+  // (by designer: grouped below, the latest first in each)
   const currentItem: PatternSummary | null = current ? (items?.find((p) => p.id === current.id) ?? { id: current.id, name: current.name, w: current.w, h: current.h, updatedAt: openedAt }) : null;
   const nothing = !!items && !current && !others.length;
   const actions = { lib, signedIn, onChanged: refresh, onNotice: setNotice };
@@ -99,13 +101,17 @@ export default function HomeApp() {
 
       <main className={s.main}>
         {current && currentItem && (
-          <Hero href={EDITOR} src={current.preview} kicker={t("continue")} title={current.name} label={t("continueTo", { name: current.name })} testId="home-continue"
-            actions={<>
-              <Link href={EDITOR} className={cx(ui.btn, ui.primary, s.go)}>{t("continueButton")}</Link>
-              <PatternMenu p={currentItem} onlyHere={signedIn && currentItem.where === "browser"} isCurrent {...actions} />
-            </>}>
-            <PatternFacts p={currentItem} lib={lib} />
-          </Hero>
+          // the same card as Projects' in focus (SPEC §15.83)
+          <TopCards>
+            <TopCard href={EDITOR} src={current.preview} title={current.name} label={t("continueTo", { name: current.name })} sub={t("continue")} testId="home-continue"
+              foot={<>
+                <Link href={EDITOR} className={cx(ui.btn, ui.primary)}>{t("continueButton")}</Link>
+                <span className={s.spacer} />
+                <PatternMenu p={currentItem} onlyHere={signedIn && currentItem.where === "browser"} isCurrent {...actions} />
+              </>}>
+              <PatternLine p={currentItem} lib={lib} />
+            </TopCard>
+          </TopCards>
         )}
 
         {notice && (
@@ -133,23 +139,23 @@ export default function HomeApp() {
           </section>
         ) : (
           <section>
+            {/* as Projects' head (SPEC §15.83): the title and how many, search, the order, the view, what's beside, + New */}
             <div className={s.listHead}>
-              <h2>
-                {t("all")}
-              </h2>
+              <h2>{t("all")}<span className={s.listCount}>{items ? shown.length : ""}</span></h2>
               <span className={s.spacer} />
-              {usage && <StorageButton usage={usage} />}
+              {others.length > MANY && <input className={s.search} type="search" placeholder={t("search")} aria-label={t("search")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery("")} />}
+              {others.length > 1 && (
+                <select className={s.sort} aria-label={t("sort")} value={sort} onChange={(e) => setSort(e.target.value as Sort)} data-testid="home-sort">
+                  <option value="recent">{t("sortRecent")}</option>
+                  <option value="name">{t("sortName")}</option>
+                  <option value="designer">{t("sortDesigner")}</option>
+                </select>
+              )}
               <div className={cx(ui.seg, s.viewSwitch)} role="group" aria-label={t("view")}>
                 <button type="button" className={cx(view === "gallery" && ui.on)} aria-pressed={view === "gallery"} onClick={() => setView("gallery")}>{t("viewGallery")}</button>
                 <button type="button" className={cx(view === "list" && ui.on)} aria-pressed={view === "list"} onClick={() => setView("list")} data-testid="home-view-list">{t("viewList")}</button>
               </div>
-              {others.length > MANY && <input className={s.search} type="search" placeholder={t("search")} aria-label={t("search")} value={query} onChange={(e) => setQuery(e.target.value)} />}
-              {others.length > MANY && (
-                <select className={s.sort} aria-label={t("sort")} value={sort} onChange={(e) => setSort(e.target.value as "recent" | "name")} data-testid="home-sort">
-                  <option value="recent">{t("sortRecent")}</option>
-                  <option value="name">{t("sortName")}</option>
-                </select>
-              )}
+              {usage && <StorageButton usage={usage} />}
               <NewMenu lib={lib} />
             </div>
             {!items ? (
@@ -157,10 +163,12 @@ export default function HomeApp() {
             ) : !others.length ? (
               <p className={ui.hint}>{t("noOthers")}</p>
             ) : (
-              <div className={view === "list" ? s.rows : s.grid}>
-                {shown.map((p) => {
-                  const Item = view === "list" ? PatternRow : PatternCard;
-                  return <Item key={p.id} p={p} onlyHere={p.where === "browser"} {...actions} />;
+              <div className={s.groups}>
+                {(sort === "designer" ? byDesigner(shown, t("noDesigner")) : [{ key: "", title: null, items: shown }]).map((g) => {
+                  const list = view === "list"
+                    ? <div className={g.title ? undefined : s.lines}>{g.items.map((p) => <PatternRow key={p.id} p={p} onlyHere={p.where === "browser"} {...actions} />)}</div>
+                    : <div className={s.grid}>{g.items.map((p) => <PatternCard key={p.id} p={p} onlyHere={p.where === "browser"} {...actions} />)}</div>;
+                  return g.title ? <Card key={g.key} title={g.title} meta={String(g.items.length)} flush={view === "list"} testId="designer-group">{list}</Card> : <div key={g.key}>{list}</div>;
                 })}
               </div>
             )}
@@ -176,10 +184,6 @@ export default function HomeApp() {
 const VIEWS = ["gallery", "list"] as const;
 
 const mb = (bytes: number) => (bytes ? Math.max(0.1, Math.round(bytes / 104857.6) / 10) : 0);
-const kb = (bytes: number) => Math.max(1, Math.round(bytes / 1024));
-
-/** Finished size in centimetres on the pattern's fabric. */
-const cm = (stitches: number, count: number) => ((stitches / count) * 2.54).toFixed(1);
 
 /** "2 hours ago", in the page's language. */
 function useAgo(time: number): string {
@@ -307,33 +311,20 @@ function useDetails(lib: Library, p: PatternSummary) {
   return d;
 }
 
-/**
- * What a pattern is, as label / value lines that read like a sentence (SPEC §15.37): size (and on its fabric),
- * stitches, time (and the last change), space it takes.
- */
-function PatternFacts({ p, lib }: { p: PatternSummary; lib: Library }) {
+/** What a design is, in one line (SPEC §15.83): its designer, size, colours and crosses, when it was changed. */
+function PatternLine({ p, lib }: { p: PatternSummary; lib: Library }) {
   const t = useTranslations("home");
-  const tw = useTranslations("work");
   const locale = useLocale();
   const d = useDetails(lib, p);
   const ago = useAgo(p.updatedAt);
   const n = (v: number) => v.toLocaleString(locale);
-  const spent = d ? splitDuration(d.spent) : null;
-  const time = spent ? (spent.h ? tw("hm", spent) : spent.m ? tw("m", spent) : tw("none")) : null;
-  const line = (label: string, parts: (string | null | false | undefined)[], testId?: string) => (
-    <div className={s.fact}>
-      <dt>{label}</dt>
-      <dd data-testid={testId}>{parts.filter(Boolean).join(" · ") || "…"}</dd>
-    </div>
-  );
-  return (
-    <dl className={s.facts}>
-      {line(t("factSize"), [t("size", { w: p.w, h: p.h }), d && t("factCm", { w: cm(p.w, d.count), h: cm(p.h, d.count), count: perInch(d.count) })])}
-      {line(t("factStitches"), d ? [t("factColours", { colours: d.colours, stitches: n(d.stitches) }), d.beads > 0 && t("factBeads", { n: n(d.beads) }), d.backstitch > 0 && t("factBackstitch", { n: n(d.backstitch) })] : [])}
-      {line(t("factWork"), [time, t("factEdited", { when: ago })])}
-      {line(t("factSpace"), d ? [t("factFile", { kb: kb(d.bytes) }), d.photos.count ? t("factPhotos", { count: d.photos.count, mb: mb(d.photos.bytes) }) : t("factNoPhotos"), t("factVersions", { count: d.versions })] : [], "home-space")}
-    </dl>
-  );
+  return <span className={s.lineFact} data-testid="home-facts">{[p.designer, t("size", { w: p.w, h: p.h }), d && t("factColours", { colours: d.colours, stitches: n(d.stitches) }), t("factEdited", { when: ago })].filter(Boolean).join(" · ")}</span>;
+}
+
+/** Designs by their designer, a group each (A–Z; none last). */
+function byDesigner(list: PatternSummary[], none: string) {
+  const names = [...new Set(list.map((p) => p.designer?.trim() ?? ""))].sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b)));
+  return names.map((name) => ({ key: name || "—", title: name || none, items: list.filter((p) => (p.designer?.trim() ?? "") === name) }));
 }
 
 /**
@@ -486,32 +477,25 @@ function PatternCard(props: ItemProps) {
   );
 }
 
-/** List (SPEC §15.37): a big picture, the name as the title, then its figures as label / value lines. */
+/** List (SPEC §15.37, §15.83): a row as Projects' — the picture, the name, one line of what it is; ⋯. All of it opens it. */
 function PatternRow(props: ItemProps) {
   const { p, lib, onlyHere } = props;
   const t = useTranslations("home");
   const src = usePreview(lib, p);
-  const open = openHref(p);
-  const where = onlyHere ? null : p.where === "account" ? t("whereAccount") : p.where === "both" ? t("whereBoth") : null;
   return (
-    <div className={s.row} data-testid="home-pattern">
-      <Link href={open} className={s.rowPreview} tabIndex={-1} aria-hidden>
+    <div className={s.line} data-testid="home-pattern">
+      <span className={s.lineThumb}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {src ? <img src={src} alt="" /> : null}
-      </Link>
-      <div className={s.rowBody}>
-        <div className={s.rowHead}>
-          <div className={s.rowTitle}>
-            <Link href={open} className={s.rowName} aria-label={t("open", { name: p.name })}>{p.name}</Link>
-            <span className={ui.hint}>
-              {[p.designer, where].filter(Boolean).join(" · ")}
-              {onlyHere && <span className={s.warn}>{t("onlyHereChip")}</span>}
-            </span>
-          </div>
-          <PatternMenu {...props} />
-        </div>
-        <PatternFacts p={p} lib={lib} />
-      </div>
+      </span>
+      <span className={s.lineText}>
+        <Link href={openHref(p)} className={s.lineName} aria-label={t("open", { name: p.name })}>{p.name}</Link>
+        <span className={s.lineFacts}>
+          {onlyHere && <span className={s.warn}>{t("onlyHereChip")}</span>}
+          <PatternLine p={p} lib={lib} />
+        </span>
+      </span>
+      <PatternMenu {...props} />
     </div>
   );
 }

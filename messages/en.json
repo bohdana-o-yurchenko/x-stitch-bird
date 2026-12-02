@@ -1326,7 +1326,7 @@
     "factBackstitch": "{n} backstitch lines",
     "factWork": "Time",
     "factSpace": "Space",
-    "factFile": "design {kb} KB",
+    "factFile": "file {kb} KB",
     "factPhotos": "{count, plural, one {# reference} other {# references}} {mb} MB",
     "factNoPhotos": "no references",
     "factVersions": "{count, plural, one {# version} other {# versions}}",
@@ -1364,7 +1364,9 @@
     "roleJoin": " ",
     "role_design": "designer",
     "role_stitch": "stitcher",
-    "modeSwitchTo": "Switch to {role}"
+    "modeSwitchTo": "Switch to {role}",
+    "sortDesigner": "By designer",
+    "noDesigner": "No designer"
   },
   "threadForm": {
     "brand": "Brand",
@@ -2637,7 +2639,8 @@
     "forecastLabel": "Forecast",
     "forecastPaused": "paused — it comes back when stitching does.",
     "forecastNoTotal": "appears once the crosses in the chart are known.",
-    "forecastNoDays": "appears after a few days are logged."
+    "forecastNoDays": "appears after a few days are logged.",
+    "searchProjects": "Name, manufacturer or pattern"
   },
   "toastsPage": {
     "undo": "Undo",

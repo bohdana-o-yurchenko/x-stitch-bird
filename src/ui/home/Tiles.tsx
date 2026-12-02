@@ -76,32 +76,42 @@ export function Tile({ href, onPick, picked, src, photo, overlay, title, sub, me
   );
 }
 
-/** The big card at the top of a page: the picture, a kicker, the title, facts, buttons. */
-export function Hero({ href, src, photo, kicker, title, label, children, actions, testId }: {
-  href?: Href;
+/**
+ * The card on top of My designs and Projects (SPEC §15.83), one look for both: the picture on the left (all of the card
+ * opens it — its name stretched over it), the name, a line under it, what's said of it; something in the corner (★);
+ * a row of what's done with it at the bottom (Continue, + today). `TopCards` lays them out, a third of the width each.
+ */
+export function TopCard({ href, src, photo, title, label, sub, corner, children, foot, testId }: {
+  href: Href;
   src: string | null;
   photo?: boolean;
-  kicker: ReactNode;
   title: string;
   label: string;
-  /** The facts under the title. */
+  sub?: ReactNode;
+  corner?: ReactNode;
   children?: ReactNode;
-  actions?: ReactNode;
+  foot?: ReactNode;
   testId?: string;
 }) {
   return (
-    <section className={s.continue} data-testid={testId}>
-      {href ? (
-        <Link href={href} className={s.continuePreview} aria-label={label}><Picture src={src} photo={photo} /></Link>
-      ) : (
-        <div className={s.continuePreview} aria-label={label}><Picture src={src} photo={photo} /></div>
-      )}
-      <div className={s.continueText}>
-        <span className={s.kicker}>{kicker}</span>
-        <h1>{title}</h1>
+    <article className={s.topCard} data-testid={testId}>
+      <span className={s.topPicture}><Picture src={src} photo={photo} /></span>
+      <div className={s.topBody}>
+        <div className={s.topHead}>
+          <span className={s.topTitle}>
+            <Link href={href} className={s.topName} aria-label={label}>{title}</Link>
+            {sub && <span className={s.topSub}>{sub}</span>}
+          </span>
+          {corner}
+        </div>
         {children}
-        {actions && <div className={s.continueButtons}>{actions}</div>}
       </div>
-    </section>
+      {foot && <div className={s.topFoot}>{foot}</div>}
+    </article>
   );
 }
+
+export function TopCards({ children, testId }: { children: ReactNode; testId?: string }) {
+  return <section className={s.topCards} data-testid={testId}>{children}</section>;
+}
+

@@ -131,10 +131,7 @@
   background: var(--sel);
   border-color: transparent;
 }
-.short {
-  color: var(--accent);
-  font-weight: 600;
-}
+
 .rowMenu {
   width: 32px;
   text-align: right;
@@ -302,8 +299,7 @@
   color: var(--muted);
 }
 
-/* finishing: the kit's leftovers, one row per colour with − amount + */
-.buy {
+/* finishing: the kit's leftovers {
   margin: 0;
   padding-left: 18px;
   display: flex;
@@ -1129,10 +1125,7 @@
   text-decoration: none;
   white-space: nowrap;
 }
-.linkSeg a:hover:not(.on) {
-  background: var(--sel2);
-}
-.linkSeg a:global(.on),
+
 .linkSeg a[aria-current] {
   background: var(--strong);
   color: var(--on-strong);
@@ -1295,9 +1288,6 @@
   width: 110px;
 }
 .quickLogCompact {
-  grid-column: 1 / -1;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
   font-size: 13.5px;
 }
 .quickLogCompact .quickInput {
@@ -1320,90 +1310,6 @@
   gap: 12px;
 }
 
-/* in focus: up to three big cards on top */
-.focus {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-  gap: 16px;
-  margin-bottom: 8px;
-}
-.focusCard {
-  position: relative;
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 12px 14px;
-  padding: 14px;
-  border: 1px solid var(--line2);
-  border-radius: 14px;
-  background: var(--panel);
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-.focusCard:hover {
-  border-color: var(--ink);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-}
-.focusPicture {
-  position: relative;
-  aspect-ratio: 1;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
-.focusPicture img {
-  position: absolute;
-  inset: 6%;
-  width: 88%;
-  height: 88%;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-.focusPicture img.pictureFill {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  image-rendering: auto;
-}
-.focusBody {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-.focusBody p {
-  margin: 0;
-}
-.focusHead {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-}
-.focusTitle {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.focusName {
-  color: var(--ink);
-  font-family: var(--font-serif), serif;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: none;
-}
-/* all of the card opens it; what's clickable in it stays on top */
-.focusName::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 14px;
-}
-.focusCard :is(button, input, label, form) {
-  position: relative;
-  z-index: 1;
-}
 .focusFigures {
   font-size: 14px;
 }

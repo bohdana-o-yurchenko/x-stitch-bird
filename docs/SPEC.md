@@ -3213,6 +3213,20 @@ as wanted), with Undo; a project not started yet is being stitched from the file
 - **Dragging**: dropped onto a row of another status — that status (it was an error).
 - English: *Зібрано* is **Kitted**.
 
+### 15.83 My designs and Projects, one layout (2026-12-02)
+- **On top**: one card (`TopCard`) — the picture on the left, the name, a line under it, what's said of it, a row of
+  what's done with it at the bottom; all of it opens it. My designs: the one to continue (*Продовжити →*, ⋯); Projects:
+  those in focus (★, + today). A third of the width each.
+- **Notices**: one look — a card-like row with its action on the right.
+- **The list's head**, the same order on both: the title and **how many** · **search** (past 8: a design's name and
+  designer; a project's name, manufacturer and pattern's name — status groups with nothing found go) · the order
+  (My designs: recent / by name / **by designer** — a card per designer; Projects: by status / by manufacturer) ·
+  *Галерея | Список* · what's beside (the storage; Stats) · *+ New*.
+- **List view** is compact rows on both — the picture, the name, one line of what it is (a design: its designer,
+  size, colours and crosses, when changed), ⋯; all of the row opens it.
+- **⋯** in the same order: open first (a project: its pattern, designing only), what's done with it, Delete last.
+- **Empty**: the bird, a title, a line, the way to start.
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).
