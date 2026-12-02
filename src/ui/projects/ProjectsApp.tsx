@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { projectOrder, type ProjectPlan } from "@/core/projects/plan";
 import { inQueue, STATUSES, type Needs, type Project, type Status } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
@@ -9,6 +9,8 @@ import { projectsStore } from "@/editor/projects";
 import type { PatternSummary } from "@/editor/types";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Dropdown, cx, ui } from "../common/widgets";
+import { Icon } from "../common/Icon";
+import { Card } from "./Card";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { Hero, Tile } from "../home/Tiles";
@@ -17,7 +19,8 @@ import { NewProjectDialog } from "./NewProjectDialog";
 import { QueueIntro } from "./QueueIntro";
 import { AddFinishedDialog } from "./StatsPage";
 import { QueueView } from "./QueueView";
-import { ProjectChips, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
+import { lacksOf, ProjectChips, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
+import { percent, useProgressOf } from "./Progress";
 import { useProjectsPage } from "./useProjectsPage";
 import s from "./projects.module.css";
 
@@ -76,6 +79,13 @@ export default function ProjectsApp() {
   return (
     <div className={home.page}>
       <main className={home.main} data-testid="projects-page">
+        <header className={s.pageHead}>
+          <h1>{t("pageTitle")}</h1>
+          <span className={s.pageActions}>
+            <Link href="/projects/stats" className={ui.btn} data-testid="projects-stats">{t("statsLink")}</Link>
+            <span data-testid="project-add">{newMenu}</span>
+          </span>
+        </header>
         {current && (
           <CurrentProject lib={lib} patterns={patterns} p={current} pattern={patternOf(current)} plan={plans.get(current.id)} stash={[...(stash.items?.values() ?? [])]} canEdit={canEdit} onNotice={setNotice} />
         )}
@@ -87,10 +97,8 @@ export default function ProjectsApp() {
           </div>
         )}
         {missing > 0 && (
-          <div className={home.banner} data-testid="projects-missing">
-            <p>{t("missingSummary", { colours: plan!.toBuy.threads.length + plan!.toBuy.beads.length, fabrics: plan!.toBuy.fabrics.length, projects: openCount })}</p>
-            <Link href="/projects/buy" className={cx(ui.btn, ui.primary, ui.sm)} data-testid="projects-to-buy">{t("shoppingList")}</Link>
-          </div>
+          <Card title={t("toBuyTab")} testId="projects-missing" meta={t("missingSummary", { colours: plan!.toBuy.threads.length + plan!.toBuy.beads.length, fabrics: plan!.toBuy.fabrics.length, projects: openCount })}
+            actions={<Link href="/projects/buy" className={cx(ui.btn, ui.sm)} data-testid="projects-to-buy">{t("shoppingList")}</Link>} />
         )}
 
         <QueueIntro />
@@ -109,6 +117,9 @@ export default function ProjectsApp() {
           <section>
             <div className={home.listHead}>
               <h2>{t("all")}</h2>
+              <button type="button" className={cx(ui.btn, ui.sm, s.starToggle, starred && s.starToggleOn)} aria-pressed={starred} onClick={() => setStarred(!starred)} data-testid="starred-filter">
+                <Icon name={starred ? "starOn" : "star"} size={14} />{t("starredFilter")}
+              </button>
               {view !== "queue" && (
                 <div className={ui.seg} role="radiogroup" aria-label={t("status")}>
                   {(["all", ...STATUSES] as Filter[]).map((f) => (
@@ -116,18 +127,12 @@ export default function ProjectsApp() {
                   ))}
                 </div>
               )}
-              <label className={cx(ui.chk, s.starFilter)} data-testid="starred-filter">
-                <input type="checkbox" checked={starred} onChange={(e) => setStarred(e.target.checked)} />
-                ★ {t("starredFilter")}
-              </label>
               <span className={home.spacer} />
-              <Link href="/projects/stats" className={cx(ui.btn, ui.ghost)} data-testid="projects-stats">{t("statsLink")}</Link>
               <div className={cx(ui.seg, home.viewSwitch)} role="group" aria-label={t("view")}>
                 {(["queue", "gallery", "list"] as const).map((v) => (
                   <button key={v} type="button" className={cx(view === v && ui.on)} aria-pressed={view === v} onClick={() => setView(v)} data-testid={`projects-view-${v}`}>{t(`view_${v}`)}</button>
                 ))}
               </div>
-              <span data-testid="project-add">{newMenu}</span>
             </div>
             {!list ? (
               <p className={ui.hint}>{projects.failed ? t("unreachable") : t("loading")}</p>
@@ -200,7 +205,28 @@ function CurrentProject({ lib, patterns, p, pattern, plan, stash, canEdit, onNot
         <ProjectMenu project={p} plan={plan} stash={stash} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />
       </>}>
       <ProjectFacts p={p} pattern={pattern} />
-      <p className={home.cardSub}><ProjectChips p={p} plan={plan} /></p>
+      <HeroProgress p={p} plan={plan} />
     </Hero>
+  );
+}
+
+/** On the big card: the bar, how far, what it lacks. */
+function HeroProgress({ p, plan }: { p: Project; plan: ProjectPlan | undefined }) {
+  const t = useTranslations("projectsPage");
+  const locale = useLocale();
+  const g = useProgressOf(p);
+  const lacks = lacksOf(plan);
+  return (
+    <div className={s.heroProgress}>
+      {g.share !== null && <div className={s.progressBar} aria-hidden><span style={{ width: `${Math.min(100, g.share * 100)}%` }} /></div>}
+      <p className={s.progressText}>
+        {g.total ? t("doneOf", { done: g.done.toLocaleString(locale), total: g.total.toLocaleString(locale) }) : g.done ? t("doneN", { done: g.done.toLocaleString(locale) }) : t("notStarted")}
+        {g.share !== null && ` · ${percent(g.share, locale)}`}
+      </p>
+      <span className={s.heroChips}>
+        {p.starred && <span className={cx(s.chip, s.starOn)} aria-label={t("starred")}>★</span>}
+        {plan && p.needs && (lacks ? <span className={cx(s.chip, s.chipLacks)}>{t("lacksN", { n: lacks })}</span> : <span className={s.chip}>{t("allThere")}</span>)}
+      </span>
+    </div>
   );
 }

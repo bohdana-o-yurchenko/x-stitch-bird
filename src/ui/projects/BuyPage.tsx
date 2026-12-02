@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { toBuyFor } from "@/core/projects/plan";
 import { inQueue } from "@/core/projects/projects";
 import { Link } from "@/i18n/navigation";
-import { ui } from "../common/widgets";
+import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { BuyLists } from "./BuyLists";
@@ -28,19 +28,20 @@ export default function BuyPage() {
     <div className={home.page}>
       <main className={home.main} data-testid="buy-page">
         <Link href="/projects" className={s.back}>{t("backToProjects")}</Link>
-        <div className={home.listHead}>
-          <h2 className={s.pageTitle}>{t("toBuyAll")}</h2>
-          <span className={home.spacer} />
+        <header className={s.pageHead}>
+          <h1>{t("toBuyAll")}</h1>
           {open.length > 1 && (
-            <select className={home.sort} aria-label={t("forProject")} value={only} onChange={(e) => setOnly(e.target.value)}>
-              <option value="">{t("allOpen", { n: open.length })}</option>
-              {open.map((p) => <option key={p.project.id} value={p.project.id}>{p.project.name}</option>)}
-            </select>
+            <span className={s.pageActions}>
+              <select className={ui.input} aria-label={t("forProject")} value={only} onChange={(e) => setOnly(e.target.value)}>
+                <option value="">{t("allOpen", { n: open.length })}</option>
+                {open.map((p) => <option key={p.project.id} value={p.project.id}>{p.project.name}</option>)}
+              </select>
+            </span>
           )}
-        </div>
-        <p className={ui.hint}>{t("toBuyAllHint", { n: one ? 1 : open.length })}</p>
+        </header>
+        <p className={cx(ui.hint, s.pageHint)}>{t("toBuyAllHint", { n: one ? 1 : open.length })} {t("buyBarHint")}</p>
         {!plan ? <p className={ui.hint}>{projects.failed ? t("unreachable") : t("loading")}</p>
-          : <BuyLists toBuy={one ? toBuyFor(one) : plan.toBuy} plan={plan} project={one} stash={stash.items} names={one ? undefined : names} fileName={one ? one.project.name : t("toBuyAll")} />}
+          : <BuyLists toBuy={one ? toBuyFor(one) : plan.toBuy} plan={plan} project={one} stash={stash.items} names={one ? undefined : names} fileName={one ? one.project.name : t("toBuyAll")} hint={false} />}
       </main>
       <HomeFooter />
     </div>

@@ -18,6 +18,7 @@ import { pickProjectPhoto, projectHref, useProjectPicture } from "./parts";
 import { percent, useProgress, useProgressOf } from "./Progress";
 import { ShareDialog } from "./Share";
 import { useProjectsPage } from "./useProjectsPage";
+import { Card } from "./Card";
 import s from "./projects.module.css";
 
 /**
@@ -52,19 +53,22 @@ export default function StatsPage({ year: param }: { year: string | null }) {
     <div className={home.page}>
       <main className={home.main} data-testid="stats-page">
         <Link href="/projects" className={s.back}>{t("backToProjects")}</Link>
-        <div className={home.listHead}>
-          <h2 className={s.pageTitle}>{year === null ? t("statsAll") : t("statsYear", { year })}</h2>
-          <span className={home.spacer} />
-          <nav className={s.yearSwitch} aria-label={t("statsYears")}>
-            {year !== null && at < years.length - 1 && <Link href={`/projects/stats/${years[at + 1]}`} className={cx(ui.btn, ui.sm, ui.ghost, s.yearLink)} aria-label={t("prevYear")}>‹</Link>}
-            {years.slice(0, 6).map((x) => <Link key={x} href={`/projects/stats/${x}`} className={cx(ui.btn, ui.sm, x === year ? ui.primary : ui.ghost, s.yearLink)} aria-current={x === year || undefined}>{x}</Link>)}
-            {year !== null && at > 0 && <Link href={`/projects/stats/${years[at - 1]}`} className={cx(ui.btn, ui.sm, ui.ghost, s.yearLink)} aria-label={t("nextYear")}>›</Link>}
-            <Link href="/projects/stats/all" className={cx(ui.btn, ui.sm, year === null ? ui.primary : ui.ghost, s.yearLink)} aria-current={year === null || undefined}>{t("allTime")}</Link>
-          </nav>
-          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setSharing(true)} data-testid="share-year">{t("share")}</button>
-        </div>
+        <header className={s.pageHead}>
+          <h1>{year === null ? t("statsAll") : t("statsYear", { year })}</h1>
+          <span className={s.pageActions}>
+            <nav className={s.yearSwitch} aria-label={t("statsYears")}>
+              {year !== null && at < years.length - 1 && <Link href={`/projects/stats/${years[at + 1]}`} className={ui.pager} aria-label={t("prevYear")} title={t("prevYear")}>‹</Link>}
+              <span className={cx(ui.seg, s.linkSeg)}>
+                {years.slice(0, 6).map((x) => <Link key={x} href={`/projects/stats/${x}`} className={cx(x === year && ui.on)} aria-current={x === year || undefined}>{x}</Link>)}
+                <Link href="/projects/stats/all" className={cx(year === null && ui.on)} aria-current={year === null || undefined}>{t("allTime")}</Link>
+              </span>
+              {year !== null && at > 0 && <Link href={`/projects/stats/${years[at - 1]}`} className={ui.pager} aria-label={t("nextYear")} title={t("nextYear")}>›</Link>}
+            </nav>
+            <button type="button" className={ui.btn} onClick={() => setSharing(true)} data-testid="share-year">{t("share")}</button>
+          </span>
+        </header>
 
-        <div className={s.tiles}>
+        <div className={s.figures}>
           <Figure value={n(y.crosses)} label={t("figCrosses")} />
           <Figure value={n(y.finished.length)} label={t("figFinished")} />
           <Figure value={n(y.daysStitched)} label={t("figDays")} />
@@ -74,49 +78,44 @@ export default function StatsPage({ year: param }: { year: string | null }) {
         </div>
 
         {y.months.length > 0 && (
-          <section className={s.block}>
-            <h2>{t("crossesAMonth")}</h2>
+          <Card title={t("crossesAMonth")}>
             <Bars label={t("crossesAMonth")} series={used.map((p) => ({ key: p.id, name: p.name }))}
               bars={y.months.map((m) => ({
                 key: m.month, label: monthLabel(m.month),
                 parts: used.map((p) => ({ series: p.id, value: m.byProject.get(p.id) ?? 0 })),
                 tip: <>{monthLabel(m.month)}: <b>{n([...m.byProject.values()].reduce((a, b) => a + b, 0))}</b>{used.filter((p) => m.byProject.get(p.id)).map((p) => <div key={p.id}>{p.name}: {n(m.byProject.get(p.id)!)}</div>)}</>,
               }))} />
-          </section>
+          </Card>
         )}
 
         {active.length > 0 && (year === null || year === Number(now.slice(0, 4))) && (
-          <section className={s.block}>
-            <h2>{t("inProgressNow")}</h2>
+          <Card title={t("inProgressNow")} meta={String(active.length)} flush>
             <ul className={s.nowList}>{active.map((p) => <InProgress key={p.id} p={p} />)}</ul>
-          </section>
+          </Card>
         )}
 
-        <section className={s.block}>
-          <div className={s.blockHead}>
-            <h2>{t("finishedIn", { n: y.finished.length })}</h2>
-            <span className={s.spacerFlex} />
-            {canEdit && <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setAdding(true)} data-testid="add-finished">{t("addFinished")}</button>}
-          </div>
+        <Card title={t("finishedIn", { n: y.finished.length })} meta={y.fastest ? t("fastest", { name: y.fastest.project.name, n: n(Math.round(y.fastest.perDay)) }) : null}
+          actions={canEdit ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setAdding(true)} data-testid="add-finished">{t("addFinished")}</button> : null}>
           {y.finished.length ? (
-            <div className={home.grid}>{y.finished.map((p) => <FinishedCard key={p.id} lib={lib} p={p} pattern={patternOf(p)} />)}</div>
+            <div className={cx(home.grid, s.cardGrid)}>{y.finished.map((p) => <FinishedCard key={p.id} lib={lib} p={p} pattern={patternOf(p)} />)}</div>
           ) : <p className={ui.hint}>{t("noneFinished")}</p>}
-          {y.fastest && <p className={ui.hint}>{t("fastest", { name: y.fastest.project.name, n: n(Math.round(y.fastest.perDay)) })}</p>}
-        </section>
+        </Card>
 
-        {y.colours.length > 0 && (
-          <section className={s.block}>
-            <h2>{t("coloursUsed", { skeins: y.skeins })}</h2>
-            <div className={s.swatchRow}>
-              {y.colours.map((c) => <span key={c.ref} className={s.swatchItem} title={`${c.brand} ${c.code} ${c.name}`}><i style={{ background: c.hex }} /><small>{c.code}</small></span>)}
-            </div>
-          </section>
-        )}
-        {y.fabrics.length > 0 && (
-          <section className={s.block}>
-            <h2>{t("fabricsUsed")}</h2>
-            <ul className={s.plainList}>{y.fabrics.map((f) => <li key={f.name}>{f.name}{f.n > 1 ? ` × ${f.n}` : ""}</li>)}</ul>
-          </section>
+        {(y.colours.length > 0 || y.fabrics.length > 0) && (
+          <div className={s.twoCards}>
+            {y.colours.length > 0 && (
+              <Card title={t("coloursUsed", { skeins: y.skeins })}>
+                <div className={s.swatchRow}>
+                  {y.colours.map((c) => <span key={c.ref} className={s.swatchItem} title={`${c.brand} ${c.code} ${c.name}`}><i style={{ background: c.hex }} /><small>{c.code}</small></span>)}
+                </div>
+              </Card>
+            )}
+            {y.fabrics.length > 0 && (
+              <Card title={t("fabricsUsed")} flush>
+                <ul className={s.rows}>{y.fabrics.map((f) => <li key={f.name}>{f.name}{f.n > 1 ? <small className={ui.hint}>× {f.n}</small> : null}</li>)}</ul>
+              </Card>
+            )}
+          </div>
         )}
       </main>
       <HomeFooter />
@@ -128,7 +127,7 @@ export default function StatsPage({ year: param }: { year: string | null }) {
 
 function Figure({ value, label }: { value: string; label: string }) {
   return (
-    <div className={s.figure}>
+    <div>
       <b>{value}</b>
       <span>{label}</span>
     </div>

@@ -12,11 +12,11 @@ import { EDITOR, Link } from "@/i18n/navigation";
 import { Dropdown, Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
-import { Hero } from "../home/Tiles";
 import { BuyLists } from "./BuyLists";
 import { FinishDialog } from "./FinishDialog";
 import { ManualColours } from "./ManualColours";
-import { lacksOf, pickProjectPhoto, ProjectChips, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
+import { Card } from "./Card";
+import { lacksOf, pickProjectPhoto, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
 import { useChange, useFlash } from "./changes";
 import { HistoryTab, ProgressSummary } from "./Progress";
 import { StarButton } from "./parts";
@@ -70,48 +70,105 @@ export default function ProjectPage({ id }: { id: string }) {
 
   return (
     <div className={home.page}>
-      <main className={home.main} data-testid="project-view">
+      <main className={cx(home.main, s.wideMain)} data-testid="project-view">
         {back}
-        <Hero src={pic.src} photo={pic.photo} kicker={pp?.place ? t("kickerPlace", { n: pp.place, status: t(`status_${p.status}`) }) : t(`status_${p.status}`)} title={p.name} label={p.name}
-          actions={<>
-            {pattern ? <Link href={{ pathname: EDITOR, query: { open: pattern.id } }} className={cx(ui.btn, ui.primary, home.go)} data-testid="project-open-pattern">{t("openPatternButton")}</Link>
-              : !p.patternId && canEdit ? <button type="button" className={cx(ui.btn, ui.primary, home.go)} onClick={() => void photo()}>{p.image ? t("changePhoto") : t("addPhoto")}</button> : null}
-            <div className={ui.seg} role="radiogroup" aria-label={t("status")}>
-              {STATUSES.map((st) => (
-                <button key={st} type="button" role="radio" aria-checked={p.status === st} className={cx(p.status === st && ui.on)} disabled={!canEdit} onClick={() => setStatus(st)} data-testid={`status-${st}`}>{t(`status_${st}`)}</button>
-              ))}
+        <div className={s.workspace}>
+          {/* the project itself: like the print dialog's settings, a column of labelled groups */}
+          <aside className={s.side}>
+            <div className={s.picture}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {pic.src ? <img src={pic.src} alt="" className={cx(pic.photo && s.pictureFill)} /> : !p.patternId && canEdit ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void photo()}>{t("addPhoto")}</button> : null}
             </div>
-            <StarButton p={p} canEdit={canEdit} />
-            <ProjectMenu project={p} plan={pp} stash={stashList} canEdit={canEdit} onNotice={setNotice} onDeleted={() => history.back()} lib={lib} patterns={patterns} />
-          </>}>
-          <ProjectFacts p={p} pattern={pattern} />
-          <p className={home.cardSub}><ProjectChips p={p} plan={pp} /></p>
-          {p.status !== "wish" && <ProgressSummary p={p} picture={pic} canEdit={canEdit && p.status !== "done"} />}
-        </Hero>
+            <div className={s.titleBlock}>
+              <h1 className={s.projectName}>{p.name}</h1>
+              <ProjectFacts p={p} pattern={pattern} />
+            </div>
+            <div className={s.sideActions}>
+              {pattern && <Link href={{ pathname: EDITOR, query: { open: pattern.id } }} className={cx(ui.btn, ui.primary, s.mainAction)} data-testid="project-open-pattern">{t("openPatternButton")}</Link>}
+              {!p.patternId && canEdit && p.image && <button type="button" className={cx(ui.btn, s.mainAction)} onClick={() => void photo()}>{t("changePhoto")}</button>}
+              <StarButton p={p} canEdit={canEdit} />
+              <ProjectMenu project={p} plan={pp} stash={stashList} canEdit={canEdit} onNotice={setNotice} onDeleted={() => history.back()} lib={lib} patterns={patterns} />
+            </div>
 
-        {notice && (
-          <div className={home.banner} role="status">
-            <p>{notice}</p>
-            <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setNotice(null)}>{t("ok")}</button>
-          </div>
-        )}
+            <section className={s.sideGroup}>
+              <h3>{t("status")}</h3>
+              <ol className={s.path} role="radiogroup" aria-label={t("status")}>
+                {STATUSES.map((st) => (
+                  <li key={st}>
+                    <button type="button" role="radio" aria-checked={p.status === st} className={cx(s.step, p.status === st && s.stepOn)} disabled={!canEdit} onClick={() => setStatus(st)} data-testid={`status-${st}`}>
+                      <span className={s.stepDot} aria-hidden />
+                      {t(`status_${st}`)}
+                      {p.status === st && pp?.place ? <small>{t("placeTitle", { n: pp.place })}</small> : null}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </section>
 
-        <div className={cx(ui.seg, s.tabs)} role="tablist">
-          <button type="button" role="tab" aria-selected={tab === "materials"} className={cx(tab === "materials" && ui.on)} onClick={() => setTab("materials")}>{t("materials")}</button>
-          <button type="button" role="tab" aria-selected={tab === "buy"} className={cx(tab === "buy" && ui.on)} onClick={() => setTab("buy")} data-testid="tab-buy">{buyCount ? t("toBuyTabN", { n: buyCount }) : t("toBuyTab")}</button>
-          <button type="button" role="tab" aria-selected={tab === "history"} className={cx(tab === "history" && ui.on)} onClick={() => setTab("history")} data-testid="tab-history">{t("historyTab")}</button>
+            {p.status !== "wish" && (
+              <section className={s.sideGroup}>
+                <h3>{t("progressTitle")}</h3>
+                <ProgressSummary p={p} picture={pic} canEdit={canEdit && p.status !== "done"} />
+              </section>
+            )}
+
+            {pp && p.needs && (
+              <section className={s.sideGroup}>
+                <h3>{t("sourcesTitle")}</h3>
+                <Sources pp={pp} canEdit={canEdit && open} />
+              </section>
+            )}
+          </aside>
+
+          <section className={s.content}>
+            {notice && (
+              <div className={home.banner} role="status">
+                <p>{notice}</p>
+                <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setNotice(null)}>{t("ok")}</button>
+              </div>
+            )}
+            <div className={cx(ui.seg, s.tabs)} role="tablist">
+              <button type="button" role="tab" aria-selected={tab === "materials"} className={cx(tab === "materials" && ui.on)} onClick={() => setTab("materials")}>{t("materials")}</button>
+              <button type="button" role="tab" aria-selected={tab === "buy"} className={cx(tab === "buy" && ui.on)} onClick={() => setTab("buy")} data-testid="tab-buy">{buyCount ? t("toBuyTabN", { n: buyCount }) : t("toBuyTab")}</button>
+              <button type="button" role="tab" aria-selected={tab === "history"} className={cx(tab === "history" && ui.on)} onClick={() => setTab("history")} data-testid="tab-history">{t("historyTab")}</button>
+            </div>
+
+            {tab === "history" ? <HistoryTab p={p} canEdit={canEdit && p.status !== "done"} />
+              : !p.needs || !pp || !plan ? <p className={ui.hint}>{t("readingPattern")}</p>
+              : tab === "buy" ? (
+                open ? <BuyLists toBuy={toBuyFor(pp)} plan={plan} project={pp} stash={stash.items} fileName={p.name} /> : <p className={ui.hint}>{t("finishedNothing")}</p>
+              ) : (
+                <Materials pp={pp} all={plan} stash={stashList} canEdit={canEdit && open} />
+              )}
+          </section>
         </div>
-
-        {tab === "history" ? <HistoryTab p={p} canEdit={canEdit && p.status !== "done"} />
-          : !p.needs || !pp || !plan ? <p className={ui.hint}>{t("readingPattern")}</p>
-          : tab === "buy" ? (
-            open ? <BuyLists toBuy={toBuyFor(pp)} plan={plan} project={pp} stash={stash.items} fileName={p.name} /> : <p className={ui.hint}>{t("finishedNothing")}</p>
-          ) : (
-            <Materials pp={pp} all={plan} stash={stashList} canEdit={canEdit && open} />
-          )}
       </main>
       <HomeFooter />
       {finishing && pp && <FinishDialog plan={pp} stash={stashList} onClose={() => setFinishing(false)} />}
+    </div>
+  );
+}
+
+/** Where fabric, floss and beads come from: a row each, its switch on the right (a category's switch resets its colours). */
+function Sources({ pp, canEdit }: { pp: ProjectPlan; canEdit: boolean }) {
+  const t = useTranslations("projectsPage");
+  const p = pp.project;
+  const setSource = (c: Category, v: Source) => {
+    const refs = c === "floss" ? pp.threads.map((l) => l.need.ref) : c === "beads" ? pp.beads.map((l) => l.need.ref) : [];
+    void projectsStore.update(p.id, (q) => ({ ...q, sources: { ...q.sources, [c]: v }, overrides: Object.fromEntries(Object.entries(q.overrides).filter(([k]) => !refs.includes(k))) }));
+  };
+  return (
+    <div className={s.sourceList}>
+      {CATEGORIES.map((c) => (
+        <div key={c} className={s.sourceLine}>
+          <span>{t(`cat_${c}`)}</span>
+          <div className={ui.seg} role="radiogroup" aria-label={t(`cat_${c}`)}>
+            {(["kit", "stash"] as const).map((v) => (
+              <button key={v} type="button" role="radio" aria-checked={p.sources[c] === v} className={cx(p.sources[c] === v && ui.on)} disabled={!canEdit} onClick={() => setSource(c, v)} data-testid={`source-${c}-${v}`}>{t(`from_${v}`)}</button>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -123,11 +180,6 @@ function Materials({ pp, all, stash, canEdit }: { pp: ProjectPlan; all: Plan; st
   const [extraFor, setExtraFor] = useState<{ ref: string; kind: "floss" | "beads"; now: number } | null>(null);
   // every change applies to the project as it is by then (two clicks in a row never undo each other)
   const save = (change: (q: Project) => Project) => void projectsStore.update(p.id, change);
-  const setSource = (c: Category, v: Source) => {
-    // a category's switch sets every colour of it: the colours' own switches go
-    const refs = c === "floss" ? pp.threads.map((l) => l.need.ref) : c === "beads" ? pp.beads.map((l) => l.need.ref) : [];
-    save((q) => ({ ...q, sources: { ...q.sources, [c]: v }, overrides: Object.fromEntries(Object.entries(q.overrides).filter(([k]) => !refs.includes(k))) }));
-  };
   const flip = (c: "floss" | "beads", ref: string, now: Source) => {
     const next: Source = now === "kit" ? "stash" : "kit";
     save((q) => {
@@ -137,13 +189,6 @@ function Materials({ pp, all, stash, canEdit }: { pp: ProjectPlan; all: Plan; st
       return { ...q, overrides };
     });
   };
-  const sourceSwitch = (c: Category) => (
-    <div className={ui.seg} role="radiogroup" aria-label={t(`cat_${c}`)}>
-      {(["kit", "stash"] as const).map((v) => (
-        <button key={v} type="button" role="radio" aria-checked={p.sources[c] === v} className={cx(p.sources[c] === v && ui.on)} disabled={!canEdit} onClick={() => setSource(c, v)} data-testid={`source-${c}-${v}`}>{t(`from_${v}`)}</button>
-      ))}
-    </div>
-  );
   const summary = (lines: Line<ThreadNeed | BeadNeed>[]) => {
     const fromStash = lines.filter((l) => l.source === "stash").length, short = lines.filter((l) => l.short).length;
     return [t("coloursN", { n: lines.length }), fromStash ? t("fromStashN", { n: fromStash }) : null, short ? t("lacksN", { n: short }) : null].filter(Boolean).join(" · ");
@@ -152,28 +197,18 @@ function Materials({ pp, all, stash, canEdit }: { pp: ProjectPlan; all: Plan; st
   return (
     <div className={s.materials}>
       {pp.fabric && (
-        <section className={s.block} data-testid="project-fabric">
-          <div className={s.blockHead}>
-            <h2>{t("cat_fabric")}</h2>
-            {sourceSwitch("fabric")}
-          </div>
+        <Card title={t("cat_fabric")} meta={t(`from_${pp.fabric.source}`)} testId="project-fabric">
           <FabricLine pp={pp} all={all} stash={stash} canEdit={canEdit} />
-        </section>
+        </Card>
       )}
       {CATEGORIES.filter((c) => c !== "fabric").map((c) => {
         const lines = (c === "floss" ? pp.threads : pp.beads) as Line<ThreadNeed | BeadNeed>[];
         if (!lines.length && !p.needs?.manual) return null;
         return (
-          <section key={c} className={s.block}>
-            <div className={s.blockHead}>
-              <h2>{t(`cat_${c}`)}</h2>
-              {sourceSwitch(c)}
-              <span className={ui.hint}>{summary(lines)}</span>
-              <span className={home.spacer} />
-              {p.needs?.manual && canEdit && <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setEditing(true)}>{t("editColours")}</button>}
-            </div>
-            {lines.length > 0 && <ColourTable kind={c as "floss" | "beads"} project={p} lines={lines} all={all} canEdit={canEdit} onFlip={(ref, now) => flip(c as "floss" | "beads", ref, now)} onExtra={(ref, now) => setExtraFor({ ref, kind: c as "floss" | "beads", now })} />}
-          </section>
+          <Card key={c} title={t(`cat_${c}`)} meta={summary(lines)} flush
+            actions={p.needs?.manual && canEdit ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setEditing(true)}>{t("editColours")}</button> : null}>
+            {lines.length > 0 ? <ColourTable kind={c as "floss" | "beads"} project={p} lines={lines} all={all} canEdit={canEdit} onFlip={(ref, now) => flip(c as "floss" | "beads", ref, now)} onExtra={(ref, now) => setExtraFor({ ref, kind: c as "floss" | "beads", now })} /> : null}
+          </Card>
         );
       })}
       {editing && p.needs && <EditColours needs={p.needs} onClose={() => setEditing(false)} onSave={(needs) => save((q) => ({ ...q, needs }))} />}
@@ -196,16 +231,15 @@ function FabricLine({ pp, all, stash, canEdit }: { pp: ProjectPlan; all: Plan; s
   const free = piecesFor(n, stash, fits).filter((x) => !all.pieces.has(x.id) || all.pieces.get(x.id) === pp.project.id);
   const what = n.base !== "fabric" ? t("blank", { w: n.w, h: n.h }) : n.w ? t("fabricCut", { w: Math.ceil(n.w), h: Math.ceil(n.h), count: n.count }) : t("fabricCount", { count: n.count });
   return (
-    <div className={s.row}>
-      <span>{n.name ? <b>{n.name}</b> : null}{n.name ? " · " : ""}{what}</span>
-      <span className={home.spacer} />
+    <div className={s.fabricLine}>
+      <span className={s.fabricWhat}>{n.name ? <b>{n.name}</b> : null}<span>{what}</span></span>
       {f.source === "stash" && (
         <>
           <select className={ui.input} aria-label={t("piece")} value={f.piece?.id ?? pp.project.piece ?? ""} disabled={!canEdit} onChange={(e) => void projectsStore.update(pp.project.id, { piece: e.target.value || undefined })} data-testid="project-piece">
             <option value="">{t("noPiece")}</option>
             {free.map((x) => <option key={x.id} value={x.id}>{`${catalogueFabric(x.ref)?.line ?? ""} ${x.w} × ${x.h} ${t("cm")}`.trim()}</option>)}
           </select>
-          {f.short && <span className={s.short}>{free.length ? t("pickPiece") : t("noFittingPiece")}</span>}
+          {f.short && <span className={cx(s.word, s.wordShort)}>{free.length ? t("pickPiece") : t("noFittingPiece")}</span>}
         </>
       )}
     </div>
@@ -233,7 +267,7 @@ function ColourTable({ kind, project, lines, all, canEdit, onFlip, onExtra }: {
           <th className={s.num}>{t("needs")}</th>
           <th>{t("from")}</th>
           <th>{t("stash")}</th>
-          <th aria-label={t("more", { name: "" })} />
+          <th />
         </tr>
       </thead>
       <tbody>
@@ -257,7 +291,7 @@ function ColourTable({ kind, project, lines, all, canEdit, onFlip, onExtra }: {
               <td><LineState kind={kind} line={l} project={project} all={all} /></td>
               <td className={s.rowMenu}>
                 {canEdit && (l.source === "kit" || l.pinned > 0) && (
-                  <Dropdown className={home.more} title={t("more", { name: `${n.brand} ${n.code}` })} label="⋯" items={[
+                  <Dropdown className={home.more} title={t("moreFor", { name: `${n.brand} ${n.code}` })} label="⋯" items={[
                     ...(l.source === "kit" ? [{ label: l.want ? t("changeExtra") : t("addExtra"), onClick: () => onExtra(n.ref, l.want) }] : []),
                     ...(l.pinned > 0 ? [{ label: t("unpin"), onClick: () => void run(() => unpin(project.id, n.ref)) }] : []),
                   ]} />

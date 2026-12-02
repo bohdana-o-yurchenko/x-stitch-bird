@@ -2548,7 +2548,18 @@
     "sharePart_pace": "Темп",
     "sharePart_forecast": "Прогноз",
     "sharePart_dates": "Скільки днів",
-    "addIt": "Додати"
+    "addIt": "Додати",
+    "sourcesTitle": "Звідки матеріали",
+    "daysTitle": "Дні",
+    "whatIfTitle": "А якщо",
+    "buyBarHint": "Замовлене піде «в дорогу», отримане — у запаси.",
+    "together": "Разом",
+    "piecesN": "{n, plural, one {# шматок} few {# шматки} other {# шматків}}",
+    "moreFor": "Ще для «{name}»",
+    "pageTitle": "Проєкти",
+    "showDone": "Показати",
+    "hideDone": "Сховати",
+    "statsTitle": "Моя статистика"
   },
   "toastsPage": {
     "undo": "Скасувати",

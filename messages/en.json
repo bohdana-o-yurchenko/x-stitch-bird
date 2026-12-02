@@ -2548,7 +2548,18 @@
     "sharePart_pace": "Pace",
     "sharePart_forecast": "Forecast",
     "sharePart_dates": "Days it took",
-    "addIt": "Add"
+    "addIt": "Add",
+    "sourcesTitle": "Where it comes from",
+    "daysTitle": "Days",
+    "whatIfTitle": "What if",
+    "buyBarHint": "What you order goes on its way; what you receive goes into the stash.",
+    "together": "Together",
+    "piecesN": "{n, plural, one {# piece} other {# pieces}}",
+    "moreFor": "More for “{name}”",
+    "pageTitle": "Projects",
+    "showDone": "Show",
+    "hideDone": "Hide",
+    "statsTitle": "My stats"
   },
   "toastsPage": {
     "undo": "Undo",

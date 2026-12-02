@@ -11,6 +11,7 @@ import { BuyTable } from "../common/BuyTable";
 import { Dropdown, cx, ui } from "../common/widgets";
 import home from "../home/home.module.css";
 import { useChange, useFlash } from "./changes";
+import { Card } from "./Card";
 import s from "./projects.module.css";
 
 const one = (n: number) => Math.round(n * 10) / 10;
@@ -21,7 +22,7 @@ const one = (n: number) => Math.round(n * 10) / 10;
  * pinned to that project. Then *On its way*: each with *Отримано* (into the stash), *Усе отримано*, ⋯ cancel. Copy and
  * CSV of what's to buy.
  */
-export function BuyLists({ toBuy, plan, project, stash, names, fileName }: {
+export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = true }: {
   toBuy: ToBuy;
   plan: Plan;
   /** The list is this project's: orders are pinned to it, and only its colours show on their way. */
@@ -29,6 +30,8 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName }: {
   stash: ReadonlyMap<string, StashItem> | null;
   names?: ReadonlyMap<string, string>;
   fileName: string;
+  /** Say what ordering and receiving do (the page says it itself otherwise). */
+  hint?: boolean;
 }) {
   const t = useTranslations("projectsPage");
   const run = useChange();
@@ -70,47 +73,52 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName }: {
     <div className={s.buyLists} data-testid="to-buy">
       {nothing ? <p className={ui.hint}>{t("nothingToBuy")}</p> : (
         <>
+          <div className={s.buyBar}>
+            {hint && <span className={ui.hint}>{t("buyBarHint")}</span>}
+            <span className={s.spacerFlex} />
+            <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void copyText(text).then(setCopied)}>{copied ? t("copied") : t("copy")}</button>
+            <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => downloadFile(`${fileName}.csv`, new Blob([csv], { type: "text/csv" }))}>{t("csv")}</button>
+          </div>
           {toBuy.threads.length > 0 && (
-            <BuyTable testId="buy-floss" head={[t("floss"), t("short_m"), t("skeins"), ""]}
+            <Card title={t("floss")} meta={t("coloursN", { n: toBuy.threads.length })} flush>
+            <BuyTable testId="buy-floss" className={s.cardTable} head={[t("colour"), t("short_m"), t("skeins"), ""]}
               rows={toBuy.threads.map((x) => ({
                 key: x.need.ref, hex: x.need.hex, label: `${x.need.brand} ${x.need.code}`, title: x.need.name, note: forWhom(x.projects), className: cx(flashed(x.need.ref) && s.flash),
                 cells: [one(x.metres).toLocaleString(), <b key="s">{x.skeins}</b>, orderButton(x.need.ref)],
                 after: ordering === x.need.ref && <OrderStepper kind="thread" preset={{ skeins: x.skeins, metres: Math.ceil(x.metres * 2) / 2 }} onCancel={() => setOrdering(null)} onOrder={(a, said) => order(x.need.ref, "thread", a, said)} />,
               }))}
-              foot={[t("coloursN", { n: toBuy.threads.length }), one(toBuy.threads.reduce((a, x) => a + x.metres, 0)).toLocaleString(), <b key="s">{toBuy.threads.reduce((a, x) => a + x.skeins, 0)}</b>, ""]} />
+              foot={[t("together"), one(toBuy.threads.reduce((a, x) => a + x.metres, 0)).toLocaleString(), <b key="s">{toBuy.threads.reduce((a, x) => a + x.skeins, 0)}</b>, ""]} />
+            </Card>
           )}
           {toBuy.beads.length > 0 && (
-            <BuyTable testId="buy-beads" head={[t("beads"), t("beadsHead"), t("packs"), ""]}
+            <Card title={t("beads")} meta={t("coloursN", { n: toBuy.beads.length })} flush>
+            <BuyTable testId="buy-beads" className={s.cardTable} head={[t("colour"), t("beadsHead"), t("packs"), ""]}
               rows={toBuy.beads.map((x) => ({
                 key: x.need.ref, hex: x.need.hex, label: `${x.need.brand} ${x.need.code}`, title: x.need.name, round: true, note: forWhom(x.projects), className: cx(flashed(x.need.ref) && s.flash),
                 cells: [x.beads.toLocaleString(), x.packs ? <b key="p">{x.packs}</b> : "—", orderButton(x.need.ref)],
                 after: ordering === x.need.ref && <OrderStepper kind="bead" unit={beadUnit({ brand: x.need.brand, pack: x.need.pack })} preset={{ packs: x.packs ?? 1, loose: x.beads, grams: Math.max(5, Math.ceil(x.beads / PRECIOSA_SIZES[DEFAULT_PRECIOSA_SIZE] / 5) * 5) }} onCancel={() => setOrdering(null)} onOrder={(a, said) => order(x.need.ref, "bead", a, said)} />,
               }))} />
+            </Card>
           )}
           {toBuy.fabrics.length > 0 && (
-            <div className={s.buyFabrics}>
-              <h3>{t("fabric")}</h3>
-              <ul>
+            <Card title={t("fabric")} meta={t("piecesN", { n: toBuy.fabrics.length })} flush>
+              <ul className={s.rows}>
                 {toBuy.fabrics.map((x) => (
                   <li key={x.project}>
-                    <b>{x.need.name ?? t(`base_${x.need.base}`)}</b> · {t("fabricCut", { w: Math.ceil(x.need.w), h: Math.ceil(x.need.h), count: x.need.count })}
-                    {names && names.size > 1 && <small> · {names.get(x.project)}</small>}
+                    <span className={s.fabricWhat}><b>{x.need.name ?? t(`base_${x.need.base}`)}</b><span>{t("fabricCut", { w: Math.ceil(x.need.w), h: Math.ceil(x.need.h), count: x.need.count })}</span></span>
+                    {names && names.size > 1 && <small className={ui.hint}>{names.get(x.project)}</small>}
                   </li>
                 ))}
               </ul>
-            </div>
+            </Card>
           )}
-          <div className={s.buyActions}>
-            <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void copyText(text).then(setCopied)}>{copied ? t("copied") : t("copy")}</button>
-            <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => downloadFile(`${fileName}.csv`, new Blob([csv], { type: "text/csv" }))}>{t("csv")}</button>
-          </div>
         </>
       )}
 
       {coming.length > 0 && (
-        <section className={s.coming} data-testid="on-its-way">
-          <h3>{t("onItsWay")}</h3>
-          <BuyTable head={[t("colour"), t("orderedHead"), ""]}
+        <Card title={t("onItsWay")} meta={t("coloursN", { n: coming.length })} flush testId="on-its-way"
+          actions={coming.length > 1 ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void run(() => receiveOrders(coming.map((i) => i.id)), () => t("receivedAllToast", { n: coming.length }), { smooth: true })} data-testid="received-all">{t("receivedAll")}</button> : null}>
+          <BuyTable className={s.cardTable} head={[t("colour"), t("orderedHead"), ""]}
             rows={coming.map((i) => {
               const c = colourName(i.ref), pins = pinnedTo(i.ref);
               return {
@@ -119,14 +127,11 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName }: {
                 cells: [orderedText(i),
                   <span key="a" className={s.comingActions}>
                     <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void run(() => receiveOrders([i.id]), () => t("receivedToast", { colour: c.label }), { smooth: true })} data-testid="received">{t("received")}</button>
-                    <Dropdown className={home.more} title={t("more", { name: c.label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => void run(() => cancelOrderOf(i.id), () => t("cancelledToast", { colour: c.label }), { smooth: true }) }]} />
+                    <Dropdown className={home.more} title={t("moreFor", { name: c.label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => void run(() => cancelOrderOf(i.id), () => t("cancelledToast", { colour: c.label }), { smooth: true }) }]} />
                   </span>],
               };
             })} />
-          {coming.length > 1 && (
-            <button type="button" className={cx(ui.btn, ui.sm, s.allReceived)} onClick={() => void run(() => receiveOrders(coming.map((i) => i.id)), () => t("receivedAllToast", { n: coming.length }), { smooth: true })} data-testid="received-all">{t("receivedAll")}</button>
-          )}
-        </section>
+        </Card>
       )}
     </div>
   );
@@ -152,7 +157,7 @@ function OrderStepper({ kind, unit = "pack", preset, onOrder, onCancel }: {
       <span className={s.stepper}>
         <button type="button" className={cx(ui.btn, ui.sm)} disabled={n <= step} onClick={() => setN(Math.max(step, Math.round((n - step) * 2) / 2))} aria-label={t("less", { code: "" })}>−</button>
         <input className={cx(ui.input, s.extra)} type="number" min={step} step={step} value={n} onChange={(e) => setN(Math.max(0, Number(e.target.value) || 0))} aria-label={t("orderedHow")} />
-        <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setN(Math.round((n + step) * 2) / 2)} aria-label={t("more", { name: "" })}>+</button>
+        <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setN(Math.round((n + step) * 2) / 2)} aria-label={t("more", { code: "" })}>+</button>
         <span>{t(`unitShort_${field}`)}</span>
       </span>
       {kind === "thread" && (

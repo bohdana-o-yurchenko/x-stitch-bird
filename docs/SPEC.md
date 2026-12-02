@@ -3004,6 +3004,17 @@ Designs: `docs/backlog/fabrics-stash-projects.md` (D), `docs/backlog/projects-re
   a row never undo each other.
 - Stored in the account (`user_items`, kind `project`, ≤ 300; optional `patternId`, `image` — a picture of the
   account, counted in the photo room and kept while a project names it).
+- **Look** (2026-12-02, after the print dialog and New pattern): every block is one **card** (`ui/projects/Card.tsx`)
+  — a head with its name in small capitals, a short summary, actions on the right — then its body; tables edge to
+  edge. The Projects page has a title with *Statistics* and *+ New project* on the right; the big card shows the bar
+  and how far; *What to buy*, *How the queue works* and each queue group (*Stitching · Next · Want to stitch ·
+  Finished*, folded) are cards; ★ *Starred* is a toggle button. **A project's page** is two columns, like the print
+  dialog: on the left its picture, name, facts, **Open the pattern** ★ ⋯, then labelled groups — *Status* (the path
+  it follows, one row each, the current one marked, *№ 1 in the queue*), *Done* (§15.74's summary), *Where it comes
+  from* (fabric, floss, beads: *from the kit / from my stash*); on the right *Materials · What to buy · History*, each
+  part a card (History: *Done* with the chart and *+ Add a day*, *Per week*, *What if*, *Days* with ✎ and the bin).
+  One column on a phone. The shopping list and My stats use the same title row and cards (the stats' figures one
+  card, a cell each; the years a segmented switch).
 
 ### 15.72 What to buy (2026-12-01)
 - **Shopping list** (`/projects/buy`; and each project's *What to buy* tab): the Totals section's tables, one shared

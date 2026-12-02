@@ -5,6 +5,7 @@ import { remembered } from "../threads/useChoice";
 import { useTranslations } from "next-intl";
 import { Icon } from "../common/Icon";
 import { cx, ui } from "../common/widgets";
+import { Card } from "./Card";
 import s from "./projects.module.css";
 
 const KEY = "stitchwork.queueIntroSeen";
@@ -22,15 +23,13 @@ export function QueueIntro() {
     } catch {}
   };
   return (
-    <section className={s.intro} data-testid="queue-intro">
-      <h3>{t("introTitle")}</h3>
-      <ul>
-        <li><span className={s.introNum}>1</span>{t("introQueue")}</li>
-        <li><Icon name="truck" size={16} />{t("introComing")}</li>
-        <li><Icon name="pin" size={16} />{t("introPinned")}</li>
-        <li><span className={cx(s.chip, s.chipWould)}>…</span>{t("introWish")}</li>
+    <Card title={t("introTitle")} testId="queue-intro" actions={<button type="button" className={cx(ui.btn, ui.sm)} onClick={close}>{t("introOk")}</button>}>
+      <ul className={s.introList}>
+        <li><span className={s.introMark}><b>1</b></span>{t("introQueue")}</li>
+        <li><span className={s.introMark}><Icon name="truck" size={15} /></span>{t("introComing")}</li>
+        <li><span className={s.introMark}><Icon name="pin" size={14} /></span>{t("introPinned")}</li>
+        <li><span className={cx(s.introMark, s.introWish)} />{t("introWish")}</li>
       </ul>
-      <button type="button" className={cx(ui.btn, ui.sm)} onClick={close}>{t("introOk")}</button>
-    </section>
+    </Card>
   );
 }

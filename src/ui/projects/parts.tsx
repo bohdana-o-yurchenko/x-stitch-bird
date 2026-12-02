@@ -115,7 +115,7 @@ export function ProjectMenu({ project: p, plan, stash, canEdit, onDeleted, onNot
   ];
   return (
     <>
-      <Dropdown className={home.more} title={t("more", { name: p.name })} label="⋯" items={items} />
+      <Dropdown className={home.more} title={t("moreFor", { name: p.name })} label="⋯" items={items} />
       {dialog === "rename" && <TextDialog title={t("rename")} label={t("name")} initial={p.name} required onClose={() => setDialog(null)} onSave={(name) => projectsStore.update(p.id, { name })} />}
       {dialog === "stitches" && <TextDialog title={t("stitchesMenu")} label={t("stitchesLabel")} initial={p.stitches ? String(p.stitches) : ""} onClose={() => setDialog(null)}
         onSave={(v) => projectsStore.update(p.id, { stitches: Math.round(Number(v.replace(/\s/g, ""))) > 0 ? Math.round(Number(v.replace(/\s/g, ""))) : undefined })} />}
@@ -174,7 +174,7 @@ function LinkPatternDialog({ lib, patterns, onPick, onClose }: { lib: Library; p
 export const projectHref = (p: Project) => `/projects/${p.id.slice("project:".length)}`;
 
 /** Its status and what it lacks, as one line of chips. */
-export function ProjectChips({ p, plan }: { p: Project; plan: ProjectPlan | undefined }) {
+export function ProjectChips({ p, plan, inQueue }: { p: Project; plan: ProjectPlan | undefined; inQueue?: boolean }) {
   const t = useTranslations("projectsPage");
   const lacks = lacksOf(plan);
   const wish = p.status === "wish";
@@ -184,8 +184,8 @@ export function ProjectChips({ p, plan }: { p: Project; plan: ProjectPlan | unde
     <>
       {p.starred && <span className={cx(s.chip, s.starOn)} aria-label={t("starred")}>★</span>}
       {progress.share !== null && p.status !== "wish" && <span className={s.chip} title={t("progressTitle")}>{percent(progress.share, locale)}</span>}
-      {plan?.place && <span className={cx(s.chip, s.chipPlace)} title={t("placeTitle", { n: plan.place })}>№{plan.place}</span>}
-      <span className={cx(s.chip, s[`chip_${p.status}`])}>{t(`status_${p.status}`)}</span>
+      {plan?.place && !inQueue && <span className={cx(s.chip, s.chipPlace)} title={t("placeTitle", { n: plan.place })}>№{plan.place}</span>}
+      {(!inQueue || p.status === "paused") && <span className={cx(s.chip, s[`chip_${p.status}`])}>{t(`status_${p.status}`)}</span>}
       {isOpen(p.status) && plan && p.needs && (lacks
         ? <span className={cx(s.chip, wish ? s.chipWould : s.chipLacks)}>{t(wish ? "wouldLackN" : "lacksN", { n: lacks })}</span>
         : <span className={s.chip}>{t(wish ? "wouldHave" : "allThere")}</span>)}
@@ -218,3 +218,4 @@ export function StarButton({ p, canEdit }: { p: Project; canEdit: boolean }) {
     </button>
   );
 }
+

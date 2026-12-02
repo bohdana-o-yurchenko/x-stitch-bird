@@ -62,12 +62,6 @@
   letter-spacing: 0.04em;
   color: var(--muted);
 }
-.blockHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-}
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -141,10 +135,6 @@
   background: var(--sel);
   border-color: transparent;
 }
-.held {
-  font-size: 13px;
-  color: var(--muted);
-}
 .short {
   color: var(--accent);
   font-weight: 600;
@@ -161,26 +151,7 @@
 .buyLists {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  max-width: 640px;
-}
-.buyFabrics h3 {
-  margin: 0 0 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-}
-.buyFabrics ul {
-  margin: 0;
-  padding-left: 18px;
-  font-size: 13.5px;
-}
-.buyFabrics small {
-  color: var(--muted);
-}
-.buyActions {
-  display: flex;
-  gap: 8px;
+  gap: 16px;
 }
 
 /* the New project dialog */
@@ -389,48 +360,11 @@
 .queue {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 16px;
 }
 .group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-.group h3 {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0 0 4px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.group h3 small {
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.groupWish .qrow {
-  opacity: 0.85;
-}
-.groupDone .qrow {
-  opacity: 0.6;
-}
-.fold {
-  align-self: flex-start;
-  border: 0;
-  background: none;
-  padding: 0;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--muted);
-  cursor: pointer;
 }
 .dropHere {
   padding: 14px;
@@ -438,20 +372,22 @@
   border-radius: 12px;
   text-align: center;
 }
+/* a row of the queue, in its group's card */
 .qrow {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 10px;
-  border: 1px solid var(--line2);
-  border-radius: 12px;
-  background: var(--panel);
+  padding: 8px 12px 8px 10px;
+  border-top: 1px solid var(--line);
+}
+.qrow:first-child {
+  border-top: 0;
+}
+.qrow.paused {
+  opacity: 0.75;
 }
 .qrow[draggable="true"] {
   cursor: grab;
-}
-.qrow.paused {
-  border-style: dashed;
 }
 .dropBefore {
   box-shadow: 0 -3px 0 var(--accent);
@@ -543,42 +479,6 @@
 }
 
 /* how the queue works, once */
-.intro {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 18px;
-  border: 1px solid var(--line2);
-  border-radius: 14px;
-  background: var(--panel);
-}
-.intro h3 {
-  margin: 0;
-  font-size: 15px;
-}
-.intro ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
-}
-.intro li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.introNum {
-  display: grid;
-  place-items: center;
-  width: 16px;
-  font-family: var(--font-serif), serif;
-}
-.intro button {
-  align-self: flex-start;
-}
 
 /* a colour's state in a project: the same little chips everywhere */
 .state {
@@ -629,26 +529,10 @@
   border: 1px solid var(--line2);
   font-size: 13px;
 }
-.coming {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.coming h3 {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
 .comingActions {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-.allReceived {
-  align-self: flex-end;
 }
 
 /* progress (SPEC §15.74): a thin bar, the figures, the forecast */
@@ -716,7 +600,8 @@
   grid-template-columns: 190px 90px 150px 1fr auto;
   align-items: center;
   gap: 10px;
-  padding: 7px 4px;
+  padding: 5px 10px 5px 16px;
+  min-height: 40px;
   border-bottom: 1px solid var(--line);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
@@ -732,11 +617,13 @@
   gap: 2px;
 }
 .event {
-  padding: 6px 4px;
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 10px;
+  padding: 7px 16px;
   border-bottom: 1px solid var(--line);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
-  font-style: italic;
 }
 @media (max-width: 720px) {
   .day {
@@ -745,10 +632,6 @@
   .dayDate {
     grid-column: 1 / -1;
   }
-}
-.starFilter {
-  font-size: 13.5px;
-  white-space: nowrap;
 }
 .progressButtons {
   display: flex;
@@ -761,30 +644,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-}
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 12px;
-}
-.figure {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 14px 16px;
-  border: 1px solid var(--line2);
-  border-radius: 14px;
-  background: var(--panel);
-}
-.figure b {
-  font-family: var(--font-serif), serif;
-  font-size: 30px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-.figure span {
-  color: var(--muted);
-  font-size: 13px;
 }
 .nowList {
   list-style: none;
@@ -825,11 +684,6 @@
   color: var(--muted);
   font-size: 11.5px;
 }
-.plainList {
-  margin: 0;
-  padding-left: 18px;
-  font-size: 14px;
-}
 
 /* a picture to share: the preview and its choices */
 .shareBox {
@@ -850,10 +704,489 @@
     grid-template-columns: 1fr;
   }
 }
-.yearLink {
-  text-decoration: none;
+
+/* ——— the redesign (2026-12-02): like the print dialog — a column of labelled groups beside the content ——— */
+.wideMain {
+  max-width: 1240px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  border: 1px solid var(--line2);
+  background: var(--surface2);
+  overflow: hidden;
+}
+.picture img {
+  position: absolute;
+  inset: 7%;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.16));
+}
+.picture img.pictureFill {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: auto;
+  filter: none;
+}
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.titleBlock p {
+  margin: 0;
+}
+.projectName {
+  margin: 0;
+  font-family: var(--font-serif), serif;
+  font-size: 28px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.sideActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mainAction {
+  flex: 1;
+  justify-content: center;
+  padding: 9px 14px;
+  font-size: 15px;
+}
+.sideGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.sideGroup h3,
+.content h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+/* the status as the path it follows: one row each, the current one marked */
+.path {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.step:hover:not(:disabled) {
+  background: var(--sel2);
+}
+.step:disabled {
+  cursor: default;
+}
+.step small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+.stepDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--line2);
+}
+.stepOn {
+  border-color: var(--line2);
+  background: var(--surface);
+  font-weight: 600;
+}
+.stepOn .stepDot {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.side .progress {
+  margin-top: 0;
+}
+.content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+@media (max-width: 880px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .picture {
+    max-width: 320px;
+  }
+}
+
+/* the card: every block of the Projects pages */
+.card {
+  min-width: 0;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 46px;
+  padding: 8px 12px 8px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.cardHead h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.cardMeta {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.cardActions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cardBody {
+  padding: 14px 16px;
+}
+.cardFlush {
+  padding: 0;
+  overflow-x: auto;
+}
+.cardFlush > p {
+  margin: 0;
+  padding: 14px 16px;
+}
+/* a table edge to edge in a card */
+.cardFlush .table th {
+  padding: 9px 10px 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cardFlush .table td {
+  padding: 7px 10px 7px 0;
+}
+.cardFlush .table th:first-child,
+.cardFlush .table td:first-child {
+  padding-left: 16px;
+}
+.cardFlush .table th:last-child,
+.cardFlush .table td:last-child {
+  padding-right: 10px;
+}
+.cardFlush .table tr:last-child td {
+  border-bottom: 0;
+}
+.cardFlush .days li:last-child {
+  border-bottom: 0;
+}
+/* the shopping table (shared with the Totals panel) in a card */
+.cardTable {
+  font-size: 14px;
+}
+.cardTable th {
+  padding: 9px 0 7px !important;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px !important;
+}
+.cardTable td {
+  padding: 7px 0 !important;
+  border-top: 1px solid var(--line) !important;
+}
+.cardTable tbody tr:first-child td {
+  border-top: 0 !important;
+}
+.cardTable th:first-child,
+.cardTable td:first-child {
+  padding-left: 16px !important;
+}
+.cardTable th:last-child,
+.cardTable td:last-child {
+  padding-right: 10px !important;
+}
+.cardTable td + td,
+.cardTable th + th {
+  padding-left: 14px !important;
+}
+.cardTable tfoot td {
+  background: var(--surface2);
+}
+.cardTable td:first-child > span > span:first-child {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.rows li:first-child {
+  border-top: 0;
+}
+.rows li small {
+  margin-left: auto;
+}
+.buyBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.fabricLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+.fabricLine select {
+  margin-left: auto;
+  max-width: 260px;
+}
+.fabricWhat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+.fabricWhat > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.dayNote {
+  color: var(--muted);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the side: where things come from, one line each */
+.sourceList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sourceLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+.side .progress {
+  max-width: none;
+}
+.side .progressButtons {
+  margin-top: 4px;
+}
+
+/* the Projects page: its title and actions, the queue's groups as cards */
+.pageHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.pageHead h1 {
+  margin: 0;
+  font-family: var(--font-serif), serif;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.pageActions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.heroProgress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 420px;
+  margin: 6px 0 4px;
+}
+.heroChips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.starToggle {
   color: var(--ink);
 }
-.yearLink[aria-current] {
-  color: #fff;
+.starToggle svg {
+  color: var(--muted);
+}
+.starToggleOn,
+.starToggleOn:hover {
+  background: var(--sel);
+  border-color: var(--accent);
+}
+.starToggleOn svg {
+  color: var(--accent);
+}
+.group .dropHere {
+  margin: 10px;
+}
+.groupWish .qthumb,
+.groupDone .qthumb {
+  opacity: 0.7;
+}
+.introList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+.introList li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.introMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface2);
+  color: var(--ink);
+  font-family: var(--font-serif), serif;
+  font-size: 14px;
+}
+.introWish {
+  background: none;
+  border: 1.5px dashed var(--line2);
+}
+
+.pageHint {
+  margin: -8px 0 0;
+}
+.pageActions select {
+  min-width: 220px;
+}
+/* a segmented switch made of links (the stats' years) */
+.linkSeg a {
+  padding: 6px 11px;
+  font-size: 13px;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.linkSeg a:hover:not(.on) {
+  background: var(--sel2);
+}
+.linkSeg a:global(.on),
+.linkSeg a[aria-current] {
+  background: var(--strong);
+  color: var(--on-strong);
+}
+.yearSwitch {
+  gap: 6px;
+}
+/* the headline numbers: one card, a cell each */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.figures > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border-left: 1px solid var(--line);
+  margin-left: -1px;
+}
+.figures b {
+  font-family: var(--font-serif), serif;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.figures span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.cardGrid {
+  margin: 0;
+}
+.twoCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.card .nowList {
+  gap: 0;
+}
+.card .nowList li {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+}
+.card .nowList li:first-child {
+  border-top: 0;
 }

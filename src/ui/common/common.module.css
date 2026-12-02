@@ -9,6 +9,11 @@
   white-space: nowrap;
   line-height: 1.1;
 }
+/* a link that looks like a button: coloured like a button (they inherit), no underline; .primary still wins */
+.btn:where(a) {
+  color: inherit;
+  text-decoration: none;
+}
 .btn:hover {
   background: var(--sel);
 }

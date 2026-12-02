@@ -12,6 +12,7 @@ import { cx, ui } from "../common/widgets";
 import home from "../home/home.module.css";
 import { useChange, useFlash } from "./changes";
 import { ProjectChips, projectHref, useProjectPicture } from "./parts";
+import { Card } from "./Card";
 import s from "./projects.module.css";
 
 const GROUPS: Exclude<Group, "done">[] = ["active", "next", "wish"];
@@ -54,14 +55,11 @@ export function QueueView({ lib, list, plans, patternOf, canEdit }: {
         const rows = list.filter((p) => groupOf(p.status) === g);
         if (!rows.length && !dragging) return null;
         return (
-          <section key={g} className={cx(s.group, g === "wish" && s.groupWish)} onDragOver={dragTo(g, null)} onDrop={(e) => {
+          <div key={g} className={cx(s.group, g === "wish" && s.groupWish)} onDragOver={dragTo(g, null)} onDrop={(e) => {
             e.preventDefault();
             drop(g, over?.group === g ? over.before : null);
           }} data-testid={`queue-${g}`}>
-            <h3>
-              {t(`group_${g}`)}
-              <small>{t(`groupHint_${g}`)}</small>
-            </h3>
+            <Card title={t(`group_${g}`)} meta={t(`groupHint_${g}`)} flush>
             {!rows.length && <p className={cx(ui.hint, s.dropHere)}>{t("dropHere")}</p>}
             {rows.map((p, i) => (
               <QueueRow key={p.id} lib={lib} p={p} plan={plans.get(p.id)} pattern={patternOf(p)} canEdit={canEdit} flash={flash.has(p.id)}
@@ -77,16 +75,17 @@ export function QueueView({ lib, list, plans, patternOf, canEdit }: {
                 onNudge={(by) => void run(() => nudge(p.id, by), undefined, { smooth: true })}
                 onPlan={() => void run(() => changeStatus(p.id, "planned"), undefined, { smooth: true })} />
             ))}
-          </section>
+            </Card>
+          </div>
         );
       })}
       {done.length > 0 && (
-        <section className={cx(s.group, s.groupDone)}>
-          <button type="button" className={s.fold} aria-expanded={showDone} onClick={() => setShowDone(!showDone)}>
-            {t("group_done")} ({done.length}) {showDone ? "▾" : "▸"}
-          </button>
-          {showDone && done.map((p) => <QueueRow key={p.id} lib={lib} p={p} plan={plans.get(p.id)} pattern={patternOf(p)} canEdit={false} flash={false} first last over={false} />)}
-        </section>
+        <div className={cx(s.group, s.groupDone)}>
+          <Card title={t("group_done")} meta={String(done.length)} flush={showDone}
+            actions={<button type="button" className={cx(ui.btn, ui.sm)} aria-expanded={showDone} onClick={() => setShowDone(!showDone)}>{showDone ? t("hideDone") : t("showDone")}</button>}>
+            {showDone ? done.map((p) => <QueueRow key={p.id} lib={lib} p={p} plan={plans.get(p.id)} pattern={patternOf(p)} canEdit={false} flash={false} first last over={false} />) : null}
+          </Card>
+        </div>
       )}
     </div>
   );
@@ -127,13 +126,13 @@ function QueueRow({ lib, p, plan, pattern, canEdit, flash, first, last, over, on
       </Link>
       <span className={s.qtext}>
         <Link href={projectHref(p)} className={s.qname}>{p.name}</Link>
-        <span className={home.cardSub}><ProjectChips p={p} plan={plan} /></span>
+        <span className={home.cardSub}><ProjectChips p={p} plan={plan} inQueue /></span>
       </span>
       <span className={s.qactions}>
         {nudgeable && (
           <>
-            <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} disabled={first} onClick={() => onNudge?.(-1)} aria-label={t("moveUp", { name: p.name })} title={t("moveUp", { name: p.name })}>↑</button>
-            <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} disabled={last} onClick={() => onNudge?.(1)} aria-label={t("moveDown", { name: p.name })} title={t("moveDown", { name: p.name })}>↓</button>
+            <button type="button" className={ui.iconbtn} disabled={first} onClick={() => onNudge?.(-1)} aria-label={t("moveUp", { name: p.name })} title={t("moveUp", { name: p.name })}>↑</button>
+            <button type="button" className={ui.iconbtn} disabled={last} onClick={() => onNudge?.(1)} aria-label={t("moveDown", { name: p.name })} title={t("moveDown", { name: p.name })}>↓</button>
           </>
         )}
         {movable && p.status === "wish" && <button type="button" className={cx(ui.btn, ui.sm)} onClick={onPlan} data-testid="queue-plan">{t("planIt")}</button>}

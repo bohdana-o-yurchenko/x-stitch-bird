@@ -8,7 +8,9 @@ import { deleteProgress, progressStore, putProgress, type ProgressState } from "
 import { useFeature } from "../account/useFeature";
 import { useSession } from "../account/useSession";
 import { Bars, ProgressLine } from "../charts/Charts";
-import { Modal, cx, ui } from "../common/widgets";
+import { DeleteButton, Modal, cx, ui } from "../common/widgets";
+import { Icon } from "../common/Icon";
+import { Card } from "./Card";
 import { useChange } from "./changes";
 import { ShareDialog } from "./Share";
 import s from "./projects.module.css";
@@ -61,21 +63,24 @@ export function ProgressSummary({ p, canEdit, picture }: { p: Project; canEdit: 
   const [logging, setLogging] = useState(false);
   const [sharing, setSharing] = useState(false);
   const todays = g.days.find((d) => d.entry.day === g.until);
+  // finished is all of it, logged or not (a project from before the app has no days)
+  const finished = p.status === "done" && !!g.total;
+  const done = finished ? g.total! : g.done, share = finished ? 1 : g.share;
   return (
     <div className={s.progress} data-testid="progress">
-      {g.share !== null && <div className={s.progressBar} aria-hidden><span style={{ width: `${Math.min(100, g.share * 100)}%` }} /></div>}
+      {share !== null && <div className={s.progressBar} aria-hidden><span style={{ width: `${Math.min(100, share * 100)}%` }} /></div>}
       <p className={s.progressText}>
-        {g.total ? <b>{t("doneOf", { done: n(g.done), total: n(g.total) })}</b> : g.done ? <b>{t("doneN", { done: n(g.done) })}</b> : <span className={ui.hint}>{t("notStarted")}</span>}
-        {g.share !== null && <span> · {percent(g.share, locale)}</span>}
+        {g.total ? <b>{t("doneOf", { done: n(done), total: n(g.total) })}</b> : g.done ? <b>{t("doneN", { done: n(g.done) })}</b> : <span className={ui.hint}>{t("notStarted")}</span>}
+        {share !== null && <span> · {percent(share, locale)}</span>}
         {todays && <span className={s.today}> · {t("plusToday", { n: n(todays.stitches) })}</span>}
       </p>
       {g.forecast && <p className={ui.hint}>{t("forecastLine", { date: longDate(g.forecast.day, locale), range: g.forecast.early !== g.forecast.late ? t("forecastRange", { from: monthOf(g.forecast.early, locale), to: monthOf(g.forecast.late, locale) }) : "" })}</p>}
       {p.status === "active" && g.total && !g.forecast && g.days.length > 0 && <p className={ui.hint}>{t("tooLittle")}</p>}
       <span className={s.progressButtons}>
         {canEdit && <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setLogging(true)} data-testid="log-progress">{t("logProgress")}</button>}
-        {(g.done > 0 || p.status === "done") && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setSharing(true)} data-testid="share-project">{t("share")}</button>}
+        {(g.done > 0 || p.status === "done") && <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setSharing(true)} data-testid="share-project">{t("share")}</button>}
       </span>
-      {sharing && <ShareDialog kind="project" project={p} picture={picture.src} photo={picture.photo} done={g.done} total={g.total} share={g.share} forecast={g.forecast?.day ?? null}
+      {sharing && <ShareDialog kind="project" project={p} picture={picture.src} photo={picture.photo} done={done} total={g.total} share={share} forecast={g.forecast?.day ?? null}
         days={p.started && p.finished ? Math.max(1, Math.round((p.finished - p.started) / 86_400_000)) : 0} onClose={() => setSharing(false)} />}
       {logging && <LogDialog p={p} total={g.total} doneBefore={g.done} onClose={() => setLogging(false)} />}
     </div>
@@ -188,60 +193,62 @@ export function HistoryTab({ p, canEdit }: { p: Project; canEdit: boolean }) {
   // stitching again after a pause: resumed, not started
   const resumed = (r: { day: string; status: string }) => r.status === "active" && events.some((e) => e.day < r.day && e.status === "paused");
   const perDay = Number(whatIf) || 0;
+  const stats = [
+    g.pace.overall ? t("paceLine", { n: n(Math.round(g.pace.overall)) }) : null,
+    t("daysStitched", { n: g.days.length }),
+    g.days.length ? t("bestDay", { n: n(Math.max(...g.days.map((d) => d.stitches))) }) : null,
+  ].filter(Boolean).join(" · ");
   return (
     <div className={s.history} data-testid="history">
-      <div className={s.blockHead}>
-        <span className={s.spacerFlex} />
-        {canEdit && <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setEditing("new")} data-testid="add-day">{t("addDay")}</button>}
-      </div>
-      {g.days.length > 0 ? (
-        <>
+      <Card title={t("progressTitle")} meta={g.days.length ? stats : null}
+        actions={canEdit ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setEditing("new")} data-testid="add-day">{t("addDay")}</button> : null}>
+        {g.days.length > 0 ? (
           <ProgressLine locale={locale} label={t("chartLabel", { name: p.name })} target={g.total} forecast={g.forecast} paused={g.paused} onPick={pick}
             points={g.days.map((d) => ({ day: d.entry.day, value: d.total, tip: <>{longDate(d.entry.day, locale)}<br /><b>+{n(d.stitches)}</b> · {n(d.total)}{d.done !== null ? ` · ${percent(d.done, locale)}` : ""}</> }))} />
-          {weeks.length > 1 && (
-            <section className={s.block}>
-              <h2>{t("perWeek")}</h2>
-              <Bars label={t("perWeek")} bars={weeks} />
-            </section>
-          )}
-          <p className={ui.hint}>
-            {[
-              g.pace.overall ? t("paceLine", { n: n(Math.round(g.pace.overall)) }) : null,
-              t("daysStitched", { n: g.days.length }),
-              g.days.length ? t("bestDay", { n: n(Math.max(...g.days.map((d) => d.stitches))) }) : null,
-            ].filter(Boolean).join(" · ")}
-          </p>
-          {g.total && g.left > 0 && p.status !== "done" && (
-            <div className={s.whatIf}>
-              <span>{t("whatIfAt")}</span>
-              <input className={cx(ui.input, s.extra)} type="number" min={1} value={whatIf} placeholder={g.pace.recent ? String(Math.round(g.pace.recent)) : "500"} onChange={(e) => setWhatIf(e.target.value)} aria-label={t("whatIfAt")} />
-              <span>{t("whatIfPerDay")}</span>
-              {perDay > 0 && <b>{t("whatIfDone", { date: longDate(dayAtPace(g.left, perDay, g.until)!, locale) })}</b>}
-              <span className={ui.hint}>{t("whatIfYearEnd", { n: n(paceToFinishBy(g.left, `${g.until.slice(0, 4)}-12-31`, g.until) ?? 0) })}</span>
-            </div>
-          )}
-        </>
-      ) : <p className={ui.hint}>{t("noHistory")}</p>}
-      <ul className={s.days}>
-        {rows.map((r) =>
-          r.kind === "event" ? (
-            <li key={`e-${r.day}-${r.status}`} className={s.event}>{t(`event_${resumed(r) ? "resumed" : r.status}`)} · {longDate(r.day, locale)}</li>
-          ) : (
-            <li key={r.d.entry.id} id={`day-${r.day}`} className={cx(s.day, picked === r.day && s.flash)} data-testid="history-day">
-              <span className={s.dayDate}>{new Date(`${r.day}T12:00:00Z`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "long" })}</span>
-              <b className={s.dayPlus}>+{n(r.d.stitches)}</b>
-              <span className={s.dayTotal}>{n(r.d.total)}{r.d.done !== null ? ` · ${percent(r.d.done, locale)}` : ""}</span>
-              <span className={ui.hint}>{[r.d.entry.minutes ? t("minutesN", { n: r.d.entry.minutes }) : null, r.d.entry.note ? `«${r.d.entry.note}»` : null].filter(Boolean).join(" · ")}</span>
-              {canEdit && (
-                <span className={s.dayActions}>
-                  <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setEditing(r.d)} aria-label={t("editDay")} title={t("editDay")}>✎</button>
-                  <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => void run(() => deleteProgress(r.d.entry), () => t("deletedDay", { day: longDate(r.day, locale) }))} aria-label={t("deleteDay")} title={t("deleteDay")} data-testid="delete-day">🗑</button>
-                </span>
-              )}
-            </li>
-          ),
-        )}
-      </ul>
+        ) : <p className={ui.hint}>{t("noHistory")}</p>}
+      </Card>
+      {weeks.length > 1 && (
+        <Card title={t("perWeek")}>
+          <Bars label={t("perWeek")} bars={weeks} />
+        </Card>
+      )}
+      {g.days.length > 0 && g.total && g.left > 0 && p.status !== "done" && (
+        <Card title={t("whatIfTitle")} meta={t("whatIfYearEnd", { n: n(paceToFinishBy(g.left, `${g.until.slice(0, 4)}-12-31`, g.until) ?? 0) })}>
+          <div className={s.whatIf}>
+            <span>{t("whatIfAt")}</span>
+            <input className={cx(ui.input, s.extra)} type="number" min={1} value={whatIf} placeholder={g.pace.recent ? String(Math.round(g.pace.recent)) : "500"} onChange={(e) => setWhatIf(e.target.value)} aria-label={t("whatIfAt")} />
+            <span>{t("whatIfPerDay")}</span>
+            {perDay > 0 && <b>{t("whatIfDone", { date: longDate(dayAtPace(g.left, perDay, g.until)!, locale) })}</b>}
+          </div>
+        </Card>
+      )}
+      {rows.length > 0 && (
+        <Card title={t("daysTitle")} meta={t("daysStitched", { n: g.days.length })} flush>
+          <ul className={s.days}>
+            {rows.map((r) =>
+              r.kind === "event" ? (
+                <li key={`e-${r.day}-${r.status}`} className={s.event}>
+                  <span className={s.dayDate}>{new Date(`${r.day}T12:00:00Z`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "long" })}</span>
+                  <span>{t(`event_${resumed(r) ? "resumed" : r.status}`)}</span>
+                </li>
+              ) : (
+                <li key={r.d.entry.id} id={`day-${r.day}`} className={cx(s.day, picked === r.day && s.flash)} data-testid="history-day">
+                  <span className={s.dayDate}>{new Date(`${r.day}T12:00:00Z`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "long" })}</span>
+                  <b className={s.dayPlus}>+{n(r.d.stitches)}</b>
+                  <span className={s.dayTotal}>{n(r.d.total)}{r.d.done !== null ? ` · ${percent(r.d.done, locale)}` : ""}</span>
+                  <span className={s.dayNote}>{[r.d.entry.minutes ? t("minutesN", { n: r.d.entry.minutes }) : null, r.d.entry.note ? `«${r.d.entry.note}»` : null].filter(Boolean).join(" · ")}</span>
+                  {canEdit && (
+                    <span className={s.dayActions}>
+                      <button type="button" className={ui.iconbtn} onClick={() => setEditing(r.d)} aria-label={t("editDay")} title={t("editDay")}><Icon name="pencil" size={15} /></button>
+                      <DeleteButton label={t("deleteDay")} size={15} testId="delete-day" onClick={() => void run(() => deleteProgress(r.d.entry), () => t("deletedDay", { day: longDate(r.day, locale) }))} />
+                    </span>
+                  )}
+                </li>
+              ),
+            )}
+          </ul>
+        </Card>
+      )}
       {editing && <LogDialog p={p} total={g.total} doneBefore={editing === "new" ? g.done : editing.total} entry={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
     </div>
   );
