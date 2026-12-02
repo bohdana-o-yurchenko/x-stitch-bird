@@ -196,21 +196,24 @@ export function plan(projects: readonly Project[], stash: readonly StashItem[], 
   return { projects: plans, held, pieces, toBuy: toBuy(plans) };
 }
 
-/** Everything the queue's projects lack, by colour: metres → whole skeins of the brand, beads → packs. */
-function toBuy(plans: readonly ProjectPlan[]): ToBuy {
+/**
+ * Everything the queue's projects lack, by colour: metres → whole skeins of the brand, beads → packs. `would`: also
+ * what a wished-for one would lack (its own list: nothing is set aside for it, so it's in no one else's).
+ */
+function toBuy(plans: readonly ProjectPlan[], would = false): ToBuy {
   const threads = new Map<string, ToBuy["threads"][number]>();
   const beads = new Map<string, ToBuy["beads"][number]>();
   const fabrics: ToBuy["fabrics"] = [];
   for (const p of plans) {
     for (const l of p.threads) {
-      if (!l.short || l.would) continue;
+      if (!l.short || (l.would && !would)) continue;
       const t = threads.get(l.need.ref) ?? { need: l.need, metres: 0, skeins: 0, projects: [] };
       t.metres = round(t.metres + l.short);
       t.projects.push(p.project.id);
       threads.set(l.need.ref, t);
     }
     for (const l of p.beads) {
-      if (!l.short || l.would) continue;
+      if (!l.short || (l.would && !would)) continue;
       const b = beads.get(l.need.ref) ?? { need: l.need, beads: 0, projects: [] };
       b.beads += Math.ceil(l.short);
       b.projects.push(p.project.id);
@@ -224,7 +227,7 @@ function toBuy(plans: readonly ProjectPlan[]): ToBuy {
 }
 
 /** What a project lacks, alone: as `toBuy`, for one. */
-export const toBuyFor = (p: ProjectPlan): ToBuy => toBuy([p]);
+export const toBuyFor = (p: ProjectPlan): ToBuy => toBuy([p], true);
 
 /** Fabric pieces of the stash big enough for a need (either way round). */
 export const piecesFor = (need: FabricNeed, stash: readonly StashItem[], fits: (ref: string) => boolean): FabricStash[] =>

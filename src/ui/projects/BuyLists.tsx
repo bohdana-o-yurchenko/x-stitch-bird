@@ -57,6 +57,8 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
   const t = useTranslations("projectsPage");
   const run = useChange();
   const flash = useFlash();
+  // a wished-for project's list is what it would lack: nothing is set aside for it yet
+  const wish = project?.project.status === "wish";
   const [copied, setCopied] = useState(false);
   // received here: shown green until the page is left
   const [received, setReceived] = useState<Item[]>([]);
@@ -166,6 +168,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
 
   return (
     <div className={s.buyLists} data-testid="to-buy">
+      {wish && <p className={s.wishNote} data-testid="wish-note">{t("wishBuyHint")}</p>}
       <div className={s.buyBar}>
         {hint && <span className={ui.hint}>{t("buyBarHint")}</span>}
         <span className={s.spacerFlex} />

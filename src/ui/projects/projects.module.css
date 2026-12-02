@@ -529,6 +529,15 @@
   min-width: 64px;
   text-align: center;
 }
+/* a wished-for project's list: what it would lack */
+.wishNote {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px dashed var(--line2);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
 /* nothing to buy: a win */
 .allSet {
   display: flex;

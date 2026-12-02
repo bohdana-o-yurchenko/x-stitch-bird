@@ -2573,7 +2573,8 @@
     "focusFullTitle": "{n} in focus already",
     "focusFullHint": "Which one makes room for “{name}”?",
     "focusReplace": "Replace",
-    "focusReplaced": "“{name}” in focus instead of “{other}”"
+    "focusReplaced": "“{name}” in focus instead of “{other}”",
+    "wishBuyHint": "Want to stitch: nothing is set aside — this is what would be missing from what’s free in the stash now. Gathered or Planned sets what’s there aside for this project."
   },
   "toastsPage": {
     "undo": "Undo",

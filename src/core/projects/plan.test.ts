@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addOrdered, emptyThread, receive, type StashItem, type ThreadStash } from "../stash/stash";
-import { addLeftovers, kitLeftovers, plan, rankBetween, takeFromStash } from "./plan";
+import { addLeftovers, kitLeftovers, plan, rankBetween, takeFromStash, toBuyFor } from "./plan";
 import { cleanProject, newProject, type Needs, type Project } from "./projects";
 
 const t = (ref: string, metres: number) => ({ ref, brand: "DMC", code: ref.slice(4), name: "", hex: "#000000", metres });
@@ -24,6 +24,13 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
     const p = project({ overrides: { "dmc:321": "stash" }, extra: { "dmc:310": 2 } }, needs([t("dmc:310", 20), t("dmc:321", 3)]));
     const [r] = plan([p], [skeins("dmc:310", 1), skeins("dmc:321", 1)], look).projects;
     expect(r!.threads.map((l) => [l.source, l.want, l.booked])).toEqual([["kit", 2, 2], ["stash", 3, 3]]);
+  });
+
+  it("a wished-for project: in no shared list, but its own lists what it would lack", () => {
+    const wish = project({ status: "wish", sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 20)]), 1);
+    const r = plan([wish], [skeins("dmc:310", 1)], look);
+    expect(r.toBuy.threads).toEqual([]);
+    expect(toBuyFor(r.projects[0]!).threads.map((x) => [x.need.ref, x.metres])).toEqual([["dmc:310", 12]]);
   });
 
   it("stitching, paused, planned, gathered: in that order, whatever their ranks", () => {
