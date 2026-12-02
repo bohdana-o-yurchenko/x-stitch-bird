@@ -4,7 +4,11 @@ import { useTranslations } from "next-intl";
 import { EDITOR, Link } from "@/i18n/navigation";
 import { AccountMenu, AccountSkeleton } from "../account/AccountButton";
 import { useIsAdmin } from "../account/useIsAdmin";
-import { useFeature } from "../account/useFeature";
+import { useEffect } from "react";
+import { useFeature, useFeatureKnown } from "../account/useFeature";
+import { homeOf, setMode, useMode, type Mode } from "../account/mode";
+import { useRouter } from "@/i18n/navigation";
+import { Icon } from "../common/Icon";
 import { PagesMenu } from "../header/PagesMenu";
 import { SOURCE_URL } from "../common/source";
 import { AppBrand } from "../common/AppBrand";
@@ -15,6 +19,9 @@ import s from "./home.module.css";
 type User = { email: string; name?: string } | null;
 /** The main pages, one tab each (Stats and Access for admins only; Account has none). */
 export type Section = "patterns" | "projects" | "threads" | "beads" | "fabrics" | "stitches" | "account" | "check" | "stats" | "access";
+/** Pages of one mode only (SPEC §15.79); the rest are in both. */
+const DESIGN_ONLY: readonly Section[] = ["patterns", "stitches", "check"];
+const STITCH_ONLY: readonly Section[] = ["projects"];
 
 /**
  * The main pages' bar (SPEC §15.26): logo, the sections as tabs, ☰ (language, theme, help — SPEC §15.49), account —
@@ -36,9 +43,28 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
   const tCheck = useTranslations("readerCheck");
   const admin = useIsAdmin();
   const projects = useFeature("projects");
+  const projectsKnown = useFeatureKnown("projects");
+  const mode = useMode();
+  const router = useRouter();
+  // without projects there is only design (switched back once that's known)
+  useEffect(() => {
+    if (projectsKnown === "none" && mode === "stitch") setMode("design");
+  }, [projectsKnown, mode]);
+  // a page of the other mode only, reached by a link (a pattern's "Start a project"): the bar follows it
+  useEffect(() => {
+    if (!section) return;
+    if (STITCH_ONLY.includes(section) && projectsKnown && projectsKnown !== "none") setMode("stitch");
+    if (DESIGN_ONLY.includes(section)) setMode("design");
+  }, [section, projectsKnown]);
+  const switchTo = (m: Mode) => {
+    if (m === mode) return;
+    setMode(m);
+    // a page of the other mode only: to this one's main page
+    if (section && (m === "stitch" ? DESIGN_ONLY : STITCH_ONLY).includes(section)) router.push(homeOf(m));
+  };
   const toEditor = section === "stitches" ? tStitches("toEditor") : section === "check" ? tCheck("toEditor") : null;
   const tab = (to: Section, label: string, testId?: string) => (
-    <Link href={`/${to}`} aria-current={section === to ? "page" : undefined} data-testid={testId}>{label}</Link>
+    <Link href={`/${to}`} className={cx(DESIGN_ONLY.includes(to) && s.forDesign, STITCH_ONLY.includes(to) && s.forStitch)} aria-current={section === to ? "page" : undefined} data-testid={testId}>{label}</Link>
   );
   // until the session is known, both are drawn and the guess from last time (accountHint) shows one: nothing moves
   const showTabs = !!user || pending;
@@ -46,10 +72,21 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
   return (
     <header className={cx(appBar.bar, s.top)} data-testid="pages-bar">
       <AppBrand link={pending || !!user} />
+      {showTabs && projects !== "none" && (
+        // design or stitch (SPEC §15.79): which is on is drawn from the html's mark, so it's right from the first paint
+        <div className={cx(s.modeSwitch, pending && s.ifSignedIn)} role="radiogroup" aria-label={t("modeLabel")} data-testid="mode-switch">
+          {(["design", "stitch"] as const).map((m) => (
+            <button key={m} type="button" role="radio" aria-checked={mode === m} className={m === "design" ? s.modeDesign : s.modeStitch} onClick={() => switchTo(m)} data-testid={`mode-${m}`}>
+              <Icon name={m === "design" ? "pencil" : "needle"} size={15} />{t(`mode_${m}`)}
+            </button>
+          ))}
+        </div>
+      )}
       {showTabs && (
         <nav className={cx(s.sections, pending && s.ifSignedIn)} aria-label={t("nav")}>
           {tab("patterns", t("patterns"))}
-          {projects !== "none" && tab("projects", t("projects"), "tab-projects")}
+          {/* while it isn't known yet, drawn (shown only when stitching): nothing pops in */}
+          {(projects !== "none" || projectsKnown === null) && tab("projects", t("projects"), "tab-projects")}
           {tab("threads", t("threads"))}
           {tab("beads", t("beads"))}
           {tab("fabrics", t("fabrics"), "tab-fabrics")}

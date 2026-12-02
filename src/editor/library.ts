@@ -1,5 +1,5 @@
 import { parsePattern } from "@/core/formats/json/parse";
-import { XBIRD_VERSION, type FileVersion, type PatternFile } from "@/core/formats/json/serialize";
+import { serializePattern, XBIRD_VERSION, type FileVersion, type PatternFile } from "@/core/formats/json/serialize";
 import { newPatternId } from "@/core/pattern/createPattern";
 import { patternStats, type PatternDetails } from "@/core/pattern/stats";
 import { shoppingList } from "@/core/calculator/shopping";
@@ -12,7 +12,7 @@ import type { CustomColor } from "@/core/pattern/types";
 import { pictureIdsOf } from "@/persistence";
 import { account, accountApi, accountPatternApi, accountThreadApi, accountUsageApi, createPersistence, versionApi, type AccountUsage, type Persistence, type PatternSummary } from "@/persistence";
 import { downloadFile } from "@/platform/files";
-import { PATTERN_EXT, safeName } from "./actions/importExport";
+import { PATTERN_EXT, readPatternFileWith, safeName } from "./actions/importExport";
 import { ImageService } from "./images/ImageService";
 import { renderChartImage } from "@/render/exportChart";
 import { defaultCanvasTheme } from "@/render/theme";
@@ -234,6 +234,27 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
       if (refs.length) await persistence.references.save(copy.id, refs);
       if (underlay) await persistence.underlays.save(copy.id, underlay);
       return { id: copy.id, ...(r.limit ? { limit: r.limit } : {}) };
+    },
+
+    /**
+     * A pattern file (.xbird, .oxs, .xsd) kept with the saved patterns as it is, without opening it (SPEC §15.79: a
+     * project from a file). Colours no brand here has stay the pattern's own. One already here (a .xbird of it): that
+     * one. Null when the file can't be read or saved.
+     */
+    async addFile(file: File): Promise<PatternSummary | null> {
+      try {
+        const { pattern } = await readPatternFileWith(ALL_SYMBOLS, file, { unmatched: "project" });
+        const have = (await persistence.patterns.list().catch(() => [])).find((p) => p.id === pattern.id);
+        if (have) return have;
+        pattern.id = pattern.id || newPatternId();
+        if (!pattern.name || /^(Untitled|Imported) pattern$/.test(pattern.name)) pattern.name = file.name.replace(/\.[^.]+$/, "");
+        const doc = serializePattern(pattern);
+        const r = await persistence.patterns.save(doc, { base: null });
+        if (!r.ok) return null;
+        return { id: doc.id, name: doc.name, w: pattern.w, h: pattern.h, updatedAt: Date.now(), where: r.account ? "account" : "browser" };
+      } catch {
+        return null;
+      }
     },
 
     /** The pattern's photos: its windows (photo + marks) and the image behind the chart. */

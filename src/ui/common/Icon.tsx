@@ -4,6 +4,8 @@ const S = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap:
 
 const ICONS: Record<string, ReactNode> = {
   pencil: <g {...S}><path d="M4 20l1-4L16 5l3 3L8 19z" /><path d="M14 7l3 3" /></g>,
+  // stitching (the mode): a needle with its thread
+  needle: <g {...S}><path d="M19 5L7 17" /><path d="M17.5 4.5a2 2 0 012 2" /><path d="M7 17c-2 2-4 1.5-4 0s2-2 4-1" /></g>,
   // tip of the day
   bulb: <g {...S}><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" /></g>,
   duplicate: <g {...S}><rect x="8" y="8" width="12" height="12" rx="1.5" /><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3" /></g>,

@@ -13,6 +13,7 @@ import { usePreview } from "../home/Tiles";
 import { CountSelect } from "../threads/FabricPick";
 import { ManualColours } from "./ManualColours";
 import { PatternPick } from "./PatternPick";
+import { pickFile } from "@/platform/files";
 import { useCoverage } from "../stash/useCoverage";
 import { pickProjectPhoto, useProjectPicture } from "./parts";
 import s from "./projects.module.css";
@@ -37,6 +38,21 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
   const [picked, setPicked] = useState<PatternSummary | null>(given ?? null);
   const [query, setQuery] = useState("");
   const [fromStash, setFromStash] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [fileFailed, setFileFailed] = useState(false);
+  // a pattern file straight into a project (SPEC §15.79): kept with my patterns, not opened
+  const fromFile = async () => {
+    const f = await pickFile(".xbird,.json,.oxs,.xsd");
+    if (!f) return;
+    setReading(true);
+    setFileFailed(false);
+    const p = await lib.addFile(f);
+    setReading(false);
+    if (!p) return setFileFailed(true);
+    setPicked(p);
+    setMaker(p.designer ?? "");
+    setStep("materials");
+  };
   const [name, setName] = useState("");
   const [maker, setMaker] = useState(given?.designer ?? "");
   const [image, setImage] = useState<string | null>(null);
@@ -115,6 +131,10 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
             <button type="button" className={s.choice} onClick={() => setStep("pattern")} disabled={!patterns.length} data-testid="new-from-pattern">
               <b>{t("fromPattern")}</b>
               <span>{patterns.length ? t("fromPatternHint") : t("noPatterns")}</span>
+            </button>
+            <button type="button" className={s.choice} disabled={reading} onClick={() => void fromFile()} data-testid="new-from-file">
+              <b>{t("fromFile")}</b>
+              <span>{reading ? t("readingFile") : fileFailed ? <span className={ui.warn}>{t("fileFailed")}</span> : t("fromFileHint")}</span>
             </button>
             <button type="button" className={s.choice} onClick={() => {
               setPicked(null);

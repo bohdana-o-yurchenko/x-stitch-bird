@@ -3125,20 +3125,37 @@ Design: `docs/backlog/projects-v3.md`.
 ### 15.78 The stash, projects and patterns together (2026-12-02)
 - **A colour's card** (Floss, Beads): under *Мої запаси* a bar — set aside | free — and what's on its way; when an
   open project lacks the colour, *Бракує для «X»* (lowering the amount below what's set aside shows there at once).
-  *Де потрібен* switches *Проєкти | Схеми* (the choice kept in this browser): the projects in the queue's order, each
+  The projects (§15.79: while stitching; designing, the patterns) in the queue's order, each
   with its status, its need and what it has — set aside, on its way, 📌, missing, would lack, *з набору*, stitched with
   an equivalent — then *Використано: «X» (year) — amount* for the finished ones. A fabric's pieces say *для «X»* or
   *вільний*, and who lacks one.
 - **Stash filters** (Floss, Beads; one at a time, counts): *У запасах · Купити* (the queue lacks it — also when there's
   none of it) *· В дорозі · Відкладені · Вільні · Закінчились* (a finished project took it from the stash, none left).
   Fabrics: *У запасах · Купити · Відкладені · Вільні*.
-- **What can be stitched from the stash**: My patterns and the New project picker show *із запасів 18 з 23* (colours
-  the stash has free) and sort by it.
+- **What can be stitched from the stash**: the New project picker shows *із запасів 18 з 23* (colours the stash has
+  free) and sorts by it (§15.79: no longer on My patterns).
 - **An equivalent stands in**: a project's colour ⋯ *Замінити на…* — the other brands' chart equivalents (else the
   nearest close one) and close colours of its own brand, the stash's first; that colour is then set aside and bought
   (`subs`). *Повернути …* undoes it.
 - **Kept only for colours still needed**: a pattern changed, a colour gone — its own switch, a kit's extra, its 📌 and
   its equivalent are dropped (an order pinned to it is free again).
+
+### 15.79 Design or stitch (2026-12-02)
+Two people use the app: one designs patterns, one stitches them. A big switch on the pages' bar, beside the logo:
+**Дизайн | Вишивка** (kept in this browser; drawn right from the first paint — `<html data-mode>`, like the account's
+guess). Signed in only; every account has it (without the projects grant, Projects are read-only anyway).
+- **Дизайн**: tabs *Схеми · Муліне · Бісер · Тканини · Стібки · Перевірка застосунку*; the logo leads to My patterns.
+  Floss / Beads: *Лише мої*, *У моїх схемах*; a colour's card shows the patterns using it, and the stash only as one
+  line (*У запасах: 3 мотки · відкладено 16 м · вільно 8 м*; none — nothing). Fabrics likewise.
+- **Вишивка**: tabs *Проєкти · Муліне · Бісер · Тканини*; the logo leads to Projects. Floss / Beads / Fabrics: the
+  stash's filters; a colour's card shows *Мої запаси* (amounts, the set aside | free bar) and *У проєктах* — no
+  patterns.
+- Switching on a page of the other mode only goes to this one's main page; a link to a page of one mode (a pattern's
+  *Почати проєкт*) switches to it. Nothing is locked: a stitcher opens a project's pattern in the editor, a designer
+  starts a project from a pattern's ⋯.
+- **New project → З файлу схеми** (.xbird, .oxs, .xsd): the file is kept with my patterns as it is, not opened (colours
+  no brand has stay the pattern's own), and the project is made from it — its colours and crosses counted.
+- My patterns no longer show how much of a pattern the stash has (design); the New project picker still does.
 
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and

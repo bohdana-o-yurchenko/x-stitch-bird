@@ -1361,8 +1361,9 @@
     "fabrics": "Fabrics",
     "projects": "Projects",
     "startProject": "Start a project…",
-    "sortFromStash": "Most in my stash",
-    "factStash": "Stash"
+    "modeLabel": "What I'm doing",
+    "mode_design": "Design",
+    "mode_stitch": "Stitching"
   },
   "threadForm": {
     "brand": "Brand",
@@ -1461,9 +1462,7 @@
     "readingPatterns": "Reading your patterns…",
     "noneInPatterns": "None of these are in your patterns yet.",
     "inStash": "In my stash: {amount}",
-    "whereUsed": "Where it's used",
-    "uses_projects": "Projects",
-    "uses_patterns": "Patterns"
+    "inProjects": "In my projects"
   },
   "materials": {
     "heading": "This pattern uses",
@@ -2238,7 +2237,8 @@
     "forName": "for “{name}”",
     "freeWord": "free",
     "coverage": "{have} of {all} in stash",
-    "coverageTitle": "How many of the pattern's colours the stash has free"
+    "coverageTitle": "How many of the pattern's colours the stash has free",
+    "noteIn": "In my stash: {what}"
   },
   "projectsPage": {
     "title": "Projects",
@@ -2606,7 +2606,11 @@
     "subPick": "Use it",
     "notInStash": "not in the stash",
     "subNone": "No similar colours.",
-    "sortFromStash": "Most in my stash first"
+    "sortFromStash": "Most in my stash first",
+    "fromFile": "From a pattern file",
+    "fromFileHint": ".xbird, .oxs or .xsd: its colours and crosses are counted; the pattern is kept with my patterns.",
+    "readingFile": "Reading the file…",
+    "fileFailed": "This file couldn't be read."
   },
   "toastsPage": {
     "undo": "Undo",

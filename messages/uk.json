@@ -1361,8 +1361,9 @@
     "fabrics": "Тканини",
     "projects": "Проєкти",
     "startProject": "Почати проєкт…",
-    "sortFromStash": "Найбільше в запасах",
-    "factStash": "Запаси"
+    "modeLabel": "Що роблю",
+    "mode_design": "Дизайн",
+    "mode_stitch": "Вишивка"
   },
   "threadForm": {
     "brand": "Бренд",
@@ -1461,9 +1462,7 @@
     "readingPatterns": "Читаю ваші схеми…",
     "noneInPatterns": "Жодного з них ще немає у ваших схемах.",
     "inStash": "У запасах: {amount}",
-    "whereUsed": "Де потрібен",
-    "uses_projects": "Проєкти",
-    "uses_patterns": "Схеми"
+    "inProjects": "У проєктах"
   },
   "materials": {
     "heading": "Що є в цій схемі",
@@ -2238,7 +2237,8 @@
     "forName": "для «{name}»",
     "freeWord": "вільний",
     "coverage": "із запасів {have} з {all}",
-    "coverageTitle": "Скільки кольорів схеми є вільними в запасах"
+    "coverageTitle": "Скільки кольорів схеми є вільними в запасах",
+    "noteIn": "У запасах: {what}"
   },
   "projectsPage": {
     "title": "Проєкти",
@@ -2606,7 +2606,11 @@
     "subPick": "Узяти",
     "notInStash": "немає в запасах",
     "subNone": "Схожих кольорів немає.",
-    "sortFromStash": "Спершу ті, що є в запасах"
+    "sortFromStash": "Спершу ті, що є в запасах",
+    "fromFile": "З файлу схеми",
+    "fromFileHint": ".xbird, .oxs чи .xsd: кольори й хрестики порахуються; схема збережеться серед моїх схем.",
+    "readingFile": "Читаю файл…",
+    "fileFailed": "Цей файл не вдалося прочитати."
   },
   "toastsPage": {
     "undo": "Скасувати",

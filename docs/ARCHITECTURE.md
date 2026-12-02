@@ -1193,6 +1193,12 @@ The queue and orders (SPEC §15.73): `plan()` — supply (stash + on its way), p
 runs one, compares the plans before and after, says it in `ui/common/PageToast` with Undo, flashes the rows; `smoothly`
 — view transitions).
 
+Design or stitch (SPEC §15.79): `ui/account/mode.ts` (`useMode`, `setMode`, `homeOf`; kept in localStorage),
+`ui/account/modeBoot.ts` (the boot script: `<html data-mode="stitch">` before the first paint — the bar's tabs and
+switch are shown or hidden by CSS from it, so a server-drawn bar is right at once). `HomeHeader` (the switch,
+`DESIGN_ONLY` / `STITCH_ONLY` tabs), `StashNote` (the stash in a line), `library.addFile` (a pattern file kept without
+opening it; `readPatternFileWith`).
+
 The stash with projects and patterns (SPEC §15.78): `ui/stash/stashFilters.ts` (`stashFilters`, `fabricFilters` —
 the Floss / Beads / Fabrics stash filters, from the plan), `ui/stash/useCoverage.ts` (each pattern's colours the stash
 has free, from `library.colourUses()`), `CoverageChip`; `StashSection`'s bar and `ColourProjects` (a colour's projects,

@@ -165,20 +165,25 @@ export async function patternFile(ed: Editor): Promise<PatternFile> {
 }
 
 /** Read a .xbird (or older .json), .oxs or Pattern Maker .xsd file into a pattern — told apart by content; throws on anything else. */
-export async function readPatternFile(ed: Editor, file: File, opts?: OxsImportOptions): Promise<{ pattern: Pattern; refs: unknown[] | null; underlay: UnderlayData | null; versions: FileVersion[]; simplified: number; unmatched: number; saved?: number; xbird?: boolean }> {
+export async function readPatternFile(ed: Editor, file: File, opts?: OxsImportOptions) {
+  return readPatternFileWith(ed.state.symbols, file, opts);
+}
+
+/** As `readPatternFile`, with the symbols to give the colours (outside the editor: the library adding a file). */
+export async function readPatternFileWith(symbols: readonly string[], file: File, opts?: OxsImportOptions): Promise<{ pattern: Pattern; refs: unknown[] | null; underlay: UnderlayData | null; versions: FileVersion[]; simplified: number; unmatched: number; saved?: number; xbird?: boolean }> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (looksLikeXsd(bytes)) {
-    const { pattern, report } = importXsd(bytes, ed.state.symbols, { ...opts, name: file.name.replace(/\.[^.]+$/, "") });
+    const { pattern, report } = importXsd(bytes, symbols, { ...opts, name: file.name.replace(/\.[^.]+$/, "") });
     return { pattern, refs: null, underlay: null, versions: [], simplified: report.simplified, unmatched: report.unmatched };
   }
   const text = await readText(file);
   if (text.startsWith("<")) {
-    const { pattern, report } = importOxs(text, ed.state.symbols, opts);
+    const { pattern, report } = importOxs(text, symbols, opts);
     return { pattern, refs: null, underlay: null, versions: [], simplified: report.simplified, unmatched: report.unmatched };
   }
   const raw = JSON.parse(text) as PatternFile;
   const saved = Number(raw?.saved);
-  return { ...parsePattern(raw, ed.state.symbols), simplified: 0, unmatched: 0, xbird: true, ...(saved > 0 ? { saved } : {}) };
+  return { ...parsePattern(raw, symbols), simplified: 0, unmatched: 0, xbird: true, ...(saved > 0 ? { saved } : {}) };
 }
 
 /**

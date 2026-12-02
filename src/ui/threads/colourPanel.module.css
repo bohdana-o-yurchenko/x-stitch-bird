@@ -294,19 +294,3 @@
 .alone {
   margin: 0 0 8px;
 }
-
-/* a section's head with a switch on its right (where it's used: projects | patterns) */
-.sectionHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.sectionHead h3 {
-  margin: 0;
-}
-.usesSwitch button {
-  padding: 3px 10px;
-  font-size: 12.5px;
-}

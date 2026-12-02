@@ -16,3 +16,12 @@ export function useFeature(f: FeatureId): Level {
   const access = useSyncExternalStore(accessStore.subscribe, () => accessStore.get(user), () => null);
   return levelOf(access, f);
 }
+
+/** As `useFeature`, but null until the account's answer has come (to tell "not granted" from "not known yet"). */
+export function useFeatureKnown(f: FeatureId): Level | null {
+  const { data } = useSession();
+  const user = data?.user?.id ?? null;
+  useEffect(() => accessStore.load(user), [user]);
+  const access = useSyncExternalStore(accessStore.subscribe, () => accessStore.get(user), () => null);
+  return access ? levelOf(access, f) : null;
+}

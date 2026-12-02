@@ -205,3 +205,13 @@
   border-color: color-mix(in srgb, #2f8a52 50%, transparent);
   font-weight: 600;
 }
+
+/* the stash in a line (designing) */
+.note {
+  margin: 12px 0 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--muted);
+  font-size: 12.5px;
+}

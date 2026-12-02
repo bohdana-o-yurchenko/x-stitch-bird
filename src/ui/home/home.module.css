@@ -582,3 +582,48 @@ button.preview {
 .footer a {
   color: var(--muted);
 }
+
+/* design | stitch (SPEC §15.79): big, beside the logo; which is on comes from the html's mark (no flash) */
+.modeSwitch {
+  flex: none;
+  display: inline-flex;
+  margin: 0 6px 0 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--surface2);
+  border: 1px solid var(--line);
+}
+.modeSwitch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.modeSwitch button:hover {
+  color: var(--ink);
+}
+:global(html:not([data-mode="stitch"])) .modeDesign,
+:global(html[data-mode="stitch"]) .modeStitch {
+  background: var(--strong);
+  color: var(--on-strong);
+  box-shadow: var(--shadow);
+}
+:global(html[data-mode="stitch"]) .forDesign,
+:global(html:not([data-mode="stitch"])) .forStitch {
+  display: none;
+}
+@media (max-width: 720px) {
+  .modeSwitch button {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+}

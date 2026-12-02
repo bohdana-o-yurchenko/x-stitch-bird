@@ -13,7 +13,8 @@ import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { countBy, MaterialsNav } from "../threads/MaterialsNav";
 import { stashOf } from "@/editor/stash";
-import { StashSection, useStashShort } from "../stash/StashSection";
+import { StashNote, StashSection, useStashShort } from "../stash/StashSection";
+import { useMode } from "../account/mode";
 import { useStash } from "../stash/useStash";
 import { FABRIC_FILTERS, fabricFilters, type FabricFilter } from "../stash/stashFilters";
 import { usePlan } from "../projects/useProjects";
@@ -76,9 +77,12 @@ export default function FabricsApp() {
   const all = useMemo(() => [...FABRICS, ...(own ?? [])], [own]);
   const items = useMemo(() => all.map((f, i) => asItem(f, i)), [all]);
   const stashSets = useMemo(() => fabricFilters(stash.items, plan), [stash.items, plan]);
-  const keep = (i: FabricItem) => (!onlyMine || !!i.own) && (!stashFilter || stashSets[stashFilter].has(i.fabric.id)) && (!type || i.fabric.type === type) && (!count || i.fabric.count === count);
+  // the stash only while stitching (SPEC §15.79)
+  const stitching = useMode() === "stitch" && stash.level !== "none";
+  const byStash = stitching ? stashFilter : null;
+  const keep = (i: FabricItem) => (!onlyMine || !!i.own) && (!byStash || stashSets[byStash].has(i.fabric.id)) && (!type || i.fabric.type === type) && (!count || i.fabric.count === count);
   const kept = items.filter(keep);
-  const quickOn = onlyMine || !!stashFilter;
+  const quickOn = onlyMine || !!byStash;
   const makers = useMemo(() => {
     const counts = new Map<string, number>(FABRIC_MAKERS.map((m) => [m, 0]));
     for (const [m, n] of countBy(kept, (i) => i.fabric.maker)) counts.set(m, n);
@@ -127,7 +131,7 @@ export default function FabricsApp() {
             quick={[
               { id: "only-mine", label: tt("onlyMine"), on: onlyMine, set: setOnlyMine, count: own?.length ?? "" },
             ]}
-            stash={stash.level === "none" ? undefined : {
+            stash={!stitching ? undefined : {
               title: ts("filtersTitle"),
               items: FABRIC_FILTERS.filter((f) => f === "in" || projectsLevel !== "none").map((f) => ({
                 id: f === "in" ? "in-stash" : `stash-${f}`, label: ts(`filter_${f}`), on: stashFilter === f, set: (on: boolean) => setStashFilter(on ? f : null),
@@ -206,7 +210,7 @@ export default function FabricsApp() {
               onDuplicate={() => setEditing({ copyOf: pickedItem.fabric })}
               onEdit={pickedItem.fabric.own ? () => setEditing({ fabric: pickedItem.fabric }) : undefined}
               onDelete={pickedItem.fabric.own ? () => setDeleting(pickedItem.fabric) : undefined}
-              extra={<StashSection refId={pickedItem.fabric.id} kind="fabric" />}
+              extra={stitching ? <StashSection refId={pickedItem.fabric.id} kind="fabric" /> : <StashNote refId={pickedItem.fabric.id} kind="fabric" />}
             />
           )}
         </div>

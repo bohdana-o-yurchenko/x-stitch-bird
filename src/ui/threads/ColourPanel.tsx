@@ -9,7 +9,6 @@ import { EDITOR, Link } from "@/i18n/navigation";
 import { copyText } from "@/platform/files";
 import { cx, ui } from "../common/widgets";
 import type { Item } from "./inventoryView";
-import { useChoice } from "./useChoice";
 import s from "./colourPanel.module.css";
 
 /**
@@ -34,12 +33,10 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
   onDelete?: () => void;
   /** What other features add under the actions (the stash). */
   extra?: React.ReactNode;
-  /** The projects it's in (SPEC §15.78): then where it's used switches between projects and patterns. */
+  /** The projects it's in (SPEC §15.78), stitching (§15.79): shown instead of the patterns.  */
   projects?: React.ReactNode;
 }) {
   const t = useTranslations("threadsPage");
-  // projects or patterns, as chosen last (SPEC §15.78)
-  const [usesView, setUsesView] = useChoice("stitchwork.colourUsesView", ["projects", "patterns"] as const, "projects");
   const e = item.entry, bead = e.kind === "bead";
   /** The colour just copied (its hex): said on the button till another colour shows. */
   const [copied, setCopied] = useState<string | null>(null);
@@ -111,17 +108,8 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
         </section>
       )}
       <section className={s.section} data-testid="colour-patterns">
-        <div className={s.sectionHead}>
-          <h3>{projects ? t("whereUsed") : t("inPatterns")}</h3>
-          {projects && (
-            <div className={cx(ui.seg, s.usesSwitch)} role="radiogroup" aria-label={t("whereUsed")}>
-              {(["projects", "patterns"] as const).map((v) => (
-                <button key={v} type="button" role="radio" aria-checked={usesView === v} className={cx(usesView === v && ui.on)} onClick={() => setUsesView(v)} data-testid={`uses-${v}`}>{t(`uses_${v}`)}</button>
-              ))}
-            </div>
-          )}
-        </div>
-        {projects && usesView === "projects" ? projects : !uses ? (
+        <h3>{projects ? t("inProjects") : t("inPatterns")}</h3>
+        {projects ? projects : !uses ? (
           <p className={ui.hint}>{t("loading")}</p>
         ) : !patterns.length ? (
           <p className={ui.hint}>{t("notInPatterns")}</p>

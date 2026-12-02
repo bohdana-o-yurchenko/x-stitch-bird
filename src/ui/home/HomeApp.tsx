@@ -1,7 +1,5 @@
 "use client";
 
-import { useCoverage, type Coverage } from "../stash/useCoverage";
-import { CoverageChip } from "../stash/CoverageChip";
 import { perInch } from "@/core/pattern/createPattern";
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -59,13 +57,7 @@ export default function HomeApp() {
   const [view, setView] = useChoice("stitchwork.patternsView", VIEWS, "gallery");
   const [usage, setUsage] = useState<AccountUsage | null>(null);
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<"recent" | "name" | "stash">("recent");
-  /** What can be stitched from the stash (SPEC §15.78): each pattern's colours the stash has free. */
-  const coverage = useCoverage(lib);
-  const share = (id: string) => {
-    const c = coverage?.get(id);
-    return c?.all ? c.have / c.all : -1;
-  };
+  const [sort, setSort] = useState<"recent" | "name">("recent");
   /** When the page was opened: "edited" for the last pattern while its saved copy isn't listed yet. */
   const [openedAt] = useState(Date.now);
 
@@ -95,7 +87,7 @@ export default function HomeApp() {
   const q = query.trim().toLocaleLowerCase();
   const shown = others
     .filter((p) => !q || p.name.toLocaleLowerCase().includes(q) || p.designer?.toLocaleLowerCase().includes(q))
-    .sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : sort === "stash" ? share(b.id) - share(a.id) || b.updatedAt - a.updatedAt : b.updatedAt - a.updatedAt));
+    .sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : b.updatedAt - a.updatedAt));
   const currentItem: PatternSummary | null = current ? (items?.find((p) => p.id === current.id) ?? { id: current.id, name: current.name, w: current.w, h: current.h, updatedAt: openedAt }) : null;
   const nothing = !!items && !current && !others.length;
   const actions = { lib, signedIn, onChanged: refresh, onNotice: setNotice };
@@ -152,11 +144,10 @@ export default function HomeApp() {
                 <button type="button" className={cx(view === "list" && ui.on)} aria-pressed={view === "list"} onClick={() => setView("list")} data-testid="home-view-list">{t("viewList")}</button>
               </div>
               {others.length > MANY && <input className={s.search} type="search" placeholder={t("search")} aria-label={t("search")} value={query} onChange={(e) => setQuery(e.target.value)} />}
-              {(others.length > MANY || (coverage && others.length > 1)) && (
-                <select className={s.sort} aria-label={t("sort")} value={sort} onChange={(e) => setSort(e.target.value as "recent" | "name" | "stash")} data-testid="home-sort">
+              {others.length > MANY && (
+                <select className={s.sort} aria-label={t("sort")} value={sort} onChange={(e) => setSort(e.target.value as "recent" | "name")} data-testid="home-sort">
                   <option value="recent">{t("sortRecent")}</option>
                   <option value="name">{t("sortName")}</option>
-                  {coverage && <option value="stash">{t("sortFromStash")}</option>}
                 </select>
               )}
               <NewMenu lib={lib} />
@@ -169,7 +160,7 @@ export default function HomeApp() {
               <div className={view === "list" ? s.rows : s.grid}>
                 {shown.map((p) => {
                   const Item = view === "list" ? PatternRow : PatternCard;
-                  return <Item key={p.id} p={p} onlyHere={p.where === "browser"} coverage={coverage?.get(p.id)} {...actions} />;
+                  return <Item key={p.id} p={p} onlyHere={p.where === "browser"} {...actions} />;
                 })}
               </div>
             )}
@@ -299,7 +290,7 @@ function NewButtons({ lib }: { lib: Library }) {
 }
 
 type Actions = { lib: Library; signedIn: boolean; onChanged: () => void; onNotice: (text: string) => void };
-type ItemProps = Actions & { p: PatternSummary; onlyHere: boolean; coverage?: Coverage };
+type ItemProps = Actions & { p: PatternSummary; onlyHere: boolean };
 
 const openHref = (p: PatternSummary) => ({ pathname: EDITOR, query: { open: p.id } });
 
@@ -320,8 +311,7 @@ function useDetails(lib: Library, p: PatternSummary) {
  * What a pattern is, as label / value lines that read like a sentence (SPEC §15.37): size (and on its fabric),
  * stitches, time (and the last change), space it takes.
  */
-function PatternFacts({ p, lib, coverage }: { p: PatternSummary; lib: Library; coverage?: Coverage }) {
-  const ts = useTranslations("stash");
+function PatternFacts({ p, lib }: { p: PatternSummary; lib: Library }) {
   const t = useTranslations("home");
   const tw = useTranslations("work");
   const locale = useLocale();
@@ -341,7 +331,6 @@ function PatternFacts({ p, lib, coverage }: { p: PatternSummary; lib: Library; c
       {line(t("factSize"), [t("size", { w: p.w, h: p.h }), d && t("factCm", { w: cm(p.w, d.count), h: cm(p.h, d.count), count: perInch(d.count) })])}
       {line(t("factStitches"), d ? [t("factColours", { colours: d.colours, stitches: n(d.stitches) }), d.beads > 0 && t("factBeads", { n: n(d.beads) }), d.backstitch > 0 && t("factBackstitch", { n: n(d.backstitch) })] : [])}
       {line(t("factWork"), [time, t("factEdited", { when: ago })])}
-      {coverage && coverage.all > 0 && line(t("factStash"), [ts("coverage", { have: coverage.have, all: coverage.all })], "home-coverage")}
       {line(t("factSpace"), d ? [t("factFile", { kb: kb(d.bytes) }), d.photos.count ? t("factPhotos", { count: d.photos.count, mb: mb(d.photos.bytes) }) : t("factNoPhotos"), t("factVersions", { count: d.versions })] : [], "home-space")}
     </dl>
   );
@@ -492,7 +481,7 @@ function PatternCard(props: ItemProps) {
   const ago = useAgo(p.updatedAt);
   return (
     <Tile href={openHref(p)} src={src} overlay={t("size", { w: p.w, h: p.h })} title={p.name} label={t("open", { name: p.name })} testId="home-pattern"
-      sub={<>{onlyHere ? <span className={s.warn}>{t("onlyHereChip")}</span> : ago}{props.coverage && <CoverageChip c={props.coverage} />}</>}
+      sub={onlyHere ? <span className={s.warn}>{t("onlyHereChip")}</span> : ago}
       menu={<PatternMenu {...props} />} />
   );
 }
@@ -521,7 +510,7 @@ function PatternRow(props: ItemProps) {
           </div>
           <PatternMenu {...props} />
         </div>
-        <PatternFacts p={p} lib={lib} coverage={props.coverage} />
+        <PatternFacts p={p} lib={lib} />
       </div>
     </div>
   );
