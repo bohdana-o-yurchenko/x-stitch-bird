@@ -27,6 +27,9 @@ export function pickFile(accept: string): Promise<File | null> {
   });
 }
 
+/** A gzipped file's text (Хрестики's .opgz), unpacked by the browser. */
+export const gunzipText = (f: Blob): Promise<string> => new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text();
+
 export const readText = async (f: File) => (await f.text()).replace(/^﻿/, "").trim();
 
 export const isPatternFile = (f: File) => /\.(xbird|json|oxs|xml|xsd)$/i.test(f.name) || /json|xml/.test(f.type);

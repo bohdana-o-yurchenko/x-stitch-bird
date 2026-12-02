@@ -1,4 +1,5 @@
 import { progressId, type ProgressEntry } from "@/core/projects/progress";
+import { MAX_CHANGES } from "@/core/items/items";
 import { account, accountItems } from "@/persistence";
 import type { Undo } from "./orders";
 
@@ -71,6 +72,24 @@ export async function putProgress(entry: Omit<ProgressEntry, "id">, was?: Progre
     set([...now, ...back]);
     return api.change(back, replaced ? [] : [next.id]);
   };
+}
+
+/**
+ * Many days logged at once — a project made from another app's progress (SPEC §15.81) — saved in batches the server
+ * takes; false (nothing kept here) when they couldn't be.
+ */
+export async function putManyProgress(entries: Omit<ProgressEntry, "id">[]): Promise<boolean> {
+  if (!state.byProject) return false;
+  const next = entries.map((e) => ({ ...e, id: progressId(e.project, e.day) }));
+  const ids = new Set(next.map((e) => e.id)), before = all();
+  set([...before.filter((e) => !ids.has(e.id)), ...next]);
+  for (let i = 0; i < next.length; i += MAX_CHANGES)
+    if (!(await api.change(next.slice(i, i + MAX_CHANGES), []))) {
+      set(before);
+      emit({ failed: true });
+      return false;
+    }
+  return true;
 }
 
 export async function deleteProgress(entry: ProgressEntry): Promise<Undo | null> {

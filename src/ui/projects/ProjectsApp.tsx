@@ -19,6 +19,7 @@ import { AddFinishedDialog } from "./StatsPage";
 import { ProjectGroups } from "./ProjectGroups";
 import { lacksOf, projectHref, StarButton, useProjectPicture } from "./parts";
 import { percent, QuickLog, useProgress, useProgressOf } from "./Progress";
+import { putManyProgress } from "@/editor/progress";
 import { useProjectsPage } from "./useProjectsPage";
 import s from "./projects.module.css";
 
@@ -59,10 +60,12 @@ export default function ProjectsApp() {
   const focus = (starred.length ? starred : (list ?? []).filter((p) => p.status === "active").sort((a, b) => lastDay(b).localeCompare(lastDay(a)))).slice(0, MAX_FOCUS);
   const missing = plan ? plan.toBuy.threads.length + plan.toBuy.beads.length + plan.toBuy.fabrics.length : 0;
   const openCount = (list ?? []).filter((p) => inQueue(p.status)).length;
-  const create = async (p: Project, needs: Needs | null) => {
+  const create = async (p: Project, needs: Needs | null, days?: { day: string; stitches: number }[]) => {
     const made = { ...p, needs: needs ?? (p.patternId ? await lib.needsOf(p.patternId) : null) };
     const at = p.patternId ? patterns?.find((x) => x.id === p.patternId)?.updatedAt : undefined;
     if (!(await projectsStore.put({ ...made, ...(at && made.needs ? { needsAt: at } : {}) }))) return false;
+    // another app's progress (SPEC §15.81): its days, logged
+    if (days?.length) await putManyProgress(days.map((d) => ({ project: made.id, day: d.day, stitches: d.stitches })));
     router.push(`/projects/${made.id.slice("project:".length)}`);
     return true;
   };

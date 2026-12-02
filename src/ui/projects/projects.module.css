@@ -1643,3 +1643,20 @@
   background: var(--surface2);
   font-size: 12.5px;
 }
+
+/* what another app's progress file said (SPEC §15.81) */
+.imported {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface2);
+  font-size: 13.5px;
+}
+.imported span {
+  color: var(--muted);
+}
+.chartPicked {
+  font-weight: 600;
+}
