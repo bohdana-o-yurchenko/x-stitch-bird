@@ -15,6 +15,9 @@ import { countBy, MaterialsNav } from "../threads/MaterialsNav";
 import { stashOf } from "@/editor/stash";
 import { StashSection, useStashShort } from "../stash/StashSection";
 import { useStash } from "../stash/useStash";
+import { FABRIC_FILTERS, fabricFilters, type FabricFilter } from "../stash/stashFilters";
+import { usePlan } from "../projects/useProjects";
+import { useFeature } from "../account/useFeature";
 import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type InventoryView, type Item } from "../threads/inventoryView";
 import { ThreadList, UNKNOWN_SWATCH } from "../threads/ThreadList";
 import { remembered, useChoice } from "../threads/useChoice";
@@ -46,7 +49,10 @@ export default function FabricsApp() {
   const [sort, setSort] = useChoice<InventorySort>("stitchwork.fabricsSort", SORTS, "code");
   const [query, setQuery] = useState("");
   const [onlyMine, setOnlyMine] = useState(false);
-  const [inStash, setInStash] = useState(false);
+  /** One of my stash's filters (SPEC §15.78): in it, to buy, set aside, free. */
+  const [stashFilter, setStashFilter] = useState<FabricFilter | null>(null);
+  const plan = usePlan();
+  const projectsLevel = useFeature("projects");
   const stash = useStash();
   const stashShort = useStashShort();
   const ts = useTranslations("stash");
@@ -69,10 +75,10 @@ export default function FabricsApp() {
 
   const all = useMemo(() => [...FABRICS, ...(own ?? [])], [own]);
   const items = useMemo(() => all.map((f, i) => asItem(f, i)), [all]);
-  const stashed = useMemo(() => new Set([...(stash.items?.values() ?? [])].filter((x) => x.what === "fabric").map((x) => x.ref)), [stash.items]);
-  const keep = (i: FabricItem) => (!onlyMine || !!i.own) && (!inStash || stashed.has(i.fabric.id)) && (!type || i.fabric.type === type) && (!count || i.fabric.count === count);
+  const stashSets = useMemo(() => fabricFilters(stash.items, plan), [stash.items, plan]);
+  const keep = (i: FabricItem) => (!onlyMine || !!i.own) && (!stashFilter || stashSets[stashFilter].has(i.fabric.id)) && (!type || i.fabric.type === type) && (!count || i.fabric.count === count);
   const kept = items.filter(keep);
-  const quickOn = onlyMine || inStash;
+  const quickOn = onlyMine || !!stashFilter;
   const makers = useMemo(() => {
     const counts = new Map<string, number>(FABRIC_MAKERS.map((m) => [m, 0]));
     for (const [m, n] of countBy(kept, (i) => i.fabric.maker)) counts.set(m, n);
@@ -120,8 +126,14 @@ export default function FabricsApp() {
             testId="fabric-makers"
             quick={[
               { id: "only-mine", label: tt("onlyMine"), on: onlyMine, set: setOnlyMine, count: own?.length ?? "" },
-              ...(stash.level === "none" ? [] : [{ id: "in-stash", label: ts("quick"), on: inStash, set: setInStash, count: stash.items ? stashed.size : "…" }]),
             ]}
+            stash={stash.level === "none" ? undefined : {
+              title: ts("filtersTitle"),
+              items: FABRIC_FILTERS.filter((f) => f === "in" || projectsLevel !== "none").map((f) => ({
+                id: f === "in" ? "in-stash" : `stash-${f}`, label: ts(`filter_${f}`), on: stashFilter === f, set: (on: boolean) => setStashFilter(on ? f : null),
+                count: stash.items ? stashSets[f].size : "…",
+              })),
+            }}
             brands={makers}
             brand={maker}
             onBrand={(m) => {

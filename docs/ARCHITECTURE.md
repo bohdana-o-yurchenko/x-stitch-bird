@@ -1193,6 +1193,12 @@ The queue and orders (SPEC §15.73): `plan()` — supply (stash + on its way), p
 runs one, compares the plans before and after, says it in `ui/common/PageToast` with Undo, flashes the rows; `smoothly`
 — view transitions).
 
+The stash with projects and patterns (SPEC §15.78): `ui/stash/stashFilters.ts` (`stashFilters`, `fabricFilters` —
+the Floss / Beads / Fabrics stash filters, from the plan), `ui/stash/useCoverage.ts` (each pattern's colours the stash
+has free, from `library.colourUses()`), `CoverageChip`; `StashSection`'s bar and `ColourProjects` (a colour's projects,
+behind the card's *Проєкти | Схеми* switch in `ColourPanel`). `Project.subs` (an equivalent stands in: `supplyOf`;
+`Line.sub`), `keepNeeded` (per-colour data only for colours still needed).
+
 Progress, stats, sharing (SPEC §15.74–15.76): `core/projects/progress.ts` (an entry = that day's crosses; `history`
 — running totals; `pace`, `forecast`, `pausedSpans`, `streaks`), `core/projects/stats.ts` (`yearStats`). Kinds in
 `ITEM_KINDS` can name a `parentOf` (stored in `user_items.parent`, migration 013) and `children` (removed with

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addOrdered, emptyThread, receive, type StashItem, type ThreadStash } from "../stash/stash";
 import { addLeftovers, kitLeftovers, plan, rankBetween, takeFromStash, toBuyFor } from "./plan";
-import { cleanProject, newProject, type Needs, type Project } from "./projects";
+import { cleanProject, keepNeeded, newProject, type Needs, type Project } from "./projects";
 
 const t = (ref: string, metres: number) => ({ ref, brand: "DMC", code: ref.slice(4), name: "", hex: "#000000", metres });
 const needs = (threads: ReturnType<typeof t>[], beads: Needs["beads"] = []): Needs => ({ threads, beads, fabric: { base: "fabric", count: 14, w: 30, h: 30 } });
@@ -24,6 +24,21 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
     const p = project({ overrides: { "dmc:321": "stash" }, extra: { "dmc:310": 2 } }, needs([t("dmc:310", 20), t("dmc:321", 3)]));
     const [r] = plan([p], [skeins("dmc:310", 1), skeins("dmc:321", 1)], look).projects;
     expect(r!.threads.map((l) => [l.source, l.want, l.booked])).toEqual([["kit", 2, 2], ["stash", 3, 3]]);
+  });
+
+  it("a colour stitched with an equivalent takes that one from the stash; what's missing is bought as it", () => {
+    const p = project({ status: "planned", sources: { fabric: "kit", floss: "kit", beads: "kit" }, subs: { "dmc:310": "anchor:403" } }, needs([t("dmc:310", 12)]), 1);
+    const r = plan([p], [skeins("anchor:403", 1)], look);
+    const l = r.projects[0]!.threads[0]!;
+    expect([l.source, l.sub, l.fromStash, l.short]).toEqual(["stash", "anchor:403", 8, 4]);
+    expect(r.held.get("anchor:403")!.by).toEqual([{ project: p.id, amount: 8, pinned: false }]);
+    expect(r.toBuy.threads.map((x) => [x.need.ref, x.need.brand, x.metres])).toEqual([["anchor:403", "Anchor", 4]]);
+  });
+
+  it("what a project keeps per colour is dropped for colours it no longer needs", () => {
+    const p = project({ pins: { "dmc:310": 2, "dmc:999": 3 }, subs: { "dmc:999": "anchor:403" }, overrides: { "dmc:999": "stash" }, extra: { "dmc:310": 1, "dmc:999": 1 } }, needs([t("dmc:310", 8)]), 1);
+    const k = keepNeeded(p);
+    expect([k.pins, k.subs, k.overrides, k.extra]).toEqual([{ "dmc:310": 2 }, undefined, {}, { "dmc:310": 1 }]);
   });
 
   it("a wished-for project: in no shared list, but its own lists what it would lack", () => {

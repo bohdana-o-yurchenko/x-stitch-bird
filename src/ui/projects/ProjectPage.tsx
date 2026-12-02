@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { skeinMetres } from "@/core/calculator/skeins";
 import { catalogueFabric } from "@/core/fabrics/fabrics";
 import { piecesFor, toBuyFor, type Line, type Plan, type ProjectPlan } from "@/core/projects/plan";
-import { isOpen, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
+import { isOpen, keepNeeded, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
 import { projectsStore } from "@/editor/projects";
 import { EDITOR, Link } from "@/i18n/navigation";
@@ -18,6 +18,11 @@ import { ManualColours } from "./ManualColours";
 import { Card } from "./Card";
 import { lacksOf, pickProjectPhoto, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
 import { useChange, useFlash } from "./changes";
+import { libraryColor } from "@/core/catalog/catalog";
+import { BEAD_CATALOGUES, closeness, inOtherBrands, similar, SIMILAR, THREAD_CATALOGUES } from "@/core/catalog/colourInfo";
+import { stashOf } from "@/editor/stash";
+import { useStash } from "../stash/useStash";
+import { useStashShort } from "../stash/StashSection";
 import { HistoryTab, ProgressCard } from "./Progress";
 import { StarButton } from "./parts";
 import { Icon } from "../common/Icon";
@@ -260,12 +265,18 @@ function Materials({ pp, all, stash, canEdit }: { pp: ProjectPlan; all: Plan; st
                 : <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setEditing(true)}>{t("editColours")}</button>)}
               <SourceSwitch pp={pp} c={c} canEdit={canEdit} />
             </>}>
-            {lines.length > 0 ? <ColourTable kind={c} project={p} lines={lines} all={all} canEdit={canEdit} onFlip={(ref, now) => flip(c, ref, now)} onExtra={(ref, now) => setExtraFor({ ref, kind: c, now })} />
+            {lines.length > 0 ? <ColourTable kind={c} project={p} lines={lines} all={all} canEdit={canEdit} onFlip={(ref, now) => flip(c, ref, now)} onExtra={(ref, now) => setExtraFor({ ref, kind: c, now })}
+              onSub={(ref, to) => save((q) => {
+                const subs = { ...(q.subs ?? {}) };
+                if (to) subs[ref] = to;
+                else delete subs[ref];
+                return { ...q, subs: Object.keys(subs).length ? subs : undefined };
+              })} />
               : <p className={ui.hint}>{allKit ? t("allFromKit") : t("noColoursYet")}</p>}
           </Card>
         );
       })}
-      {editing && p.needs && <EditColours needs={p.needs} onClose={() => setEditing(false)} onSave={(needs) => save((q) => ({ ...q, needs }))} />}
+      {editing && p.needs && <EditColours needs={p.needs} onClose={() => setEditing(false)} onSave={(needs) => save((q) => keepNeeded({ ...q, needs }))} />}
       {taking && p.needs && (
         <TakeDialog kind={taking} onClose={() => setTaking(null)} onSave={(found) => save((q) => {
           const needs = { ...q.needs! }, overrides = { ...q.overrides };
@@ -321,7 +332,7 @@ function FabricLine({ pp, all, stash, canEdit }: { pp: ProjectPlan; all: Plan; s
   );
 }
 
-function ColourTable({ kind, project, lines, all, canEdit, onFlip, onExtra }: {
+function ColourTable({ kind, project, lines, all, canEdit, onFlip, onExtra, onSub }: {
   kind: "floss" | "beads";
   project: Project;
   lines: Line<ThreadNeed | BeadNeed>[];
@@ -329,12 +340,16 @@ function ColourTable({ kind, project, lines, all, canEdit, onFlip, onExtra }: {
   canEdit: boolean;
   onFlip: (ref: string, now: Source) => void;
   onExtra: (ref: string, now: number) => void;
+  /** Another colour of the stash stands in (an equivalent), or none (back to the pattern's). */
+  onSub: (ref: string, to: string | null) => void;
 }) {
+  const [subFor, setSubFor] = useState<ThreadNeed | BeadNeed | null>(null);
   const t = useTranslations("projectsPage");
   const run = useChange();
   const flash = useFlash();
   const amount = (n: number, need: ThreadNeed | BeadNeed) => (kind === "floss" ? (n ? t("metres", { n: one(n), skeins: skeinsOf(n, need.brand) }) : "—") : n ? t("beadsN", { n: Math.ceil(n) }) : "—");
   return (
+    <>
     <table className={s.table} data-testid={`project-${kind}`}>
       <thead>
         <tr>
@@ -356,18 +371,21 @@ function ColourTable({ kind, project, lines, all, canEdit, onFlip, onExtra }: {
                   <b>{n.brand} {n.code}</b>
                   <small className={s.name}>{n.name}</small>
                 </span>
+                {l.sub && <span className={s.subChip} data-testid="sub-chip">→ {labelOf(l.sub)}</span>}
               </td>
               <td className={s.num}>{amount(need, n)}</td>
               <td>
-                <button type="button" className={cx(s.from, l.source === "stash" && s.fromStash)} disabled={!canEdit} onClick={() => onFlip(n.ref, l.source)} title={t("flip")}>
+                <button type="button" className={cx(s.from, l.source === "stash" && s.fromStash)} disabled={!canEdit || !!l.sub} onClick={() => onFlip(n.ref, l.source)} title={t("flip")}>
                   {t(`from_${l.source}`)}{l.source === "kit" && l.want > 0 ? ` + ${kind === "floss" ? t("metresOnly", { n: one(l.want) }) : t("beadsN", { n: Math.ceil(l.want) })}` : ""}
                 </button>
               </td>
               <td><LineState kind={kind} line={l} project={project} all={all} /></td>
               <td className={s.rowMenu}>
-                {canEdit && (l.source === "kit" || l.pinned > 0) && (
+                {canEdit && (
                   <Dropdown className={home.more} title={t("moreFor", { name: `${n.brand} ${n.code}` })} label="⋯" items={[
-                    ...(l.source === "kit" ? [{ label: l.want ? t("changeExtra") : t("addExtra"), onClick: () => onExtra(n.ref, l.want) }] : []),
+                    ...(l.source === "kit" && !l.sub ? [{ label: l.want ? t("changeExtra") : t("addExtra"), onClick: () => onExtra(n.ref, l.want) }] : []),
+                    ...(libraryColor(n.ref) ? [{ label: t("subWith"), onClick: () => setSubFor(n) }] : []),
+                    ...(l.sub ? [{ label: t("subBack", { colour: `${n.brand} ${n.code}` }), onClick: () => onSub(n.ref, null) }] : []),
                     ...(l.pinned > 0 ? [{ label: t("unpin"), onClick: () => void run(() => unpin(project.id, n.ref)) }] : []),
                   ]} />
                 )}
@@ -377,6 +395,57 @@ function ColourTable({ kind, project, lines, all, canEdit, onFlip, onExtra }: {
         })}
       </tbody>
     </table>
+    {subFor && <SubDialog kind={kind} need={subFor} all={all} onClose={() => setSubFor(null)} onPick={(to) => onSub(subFor.ref, to)} />}
+    </>
+  );
+}
+
+const labelOf = (ref: string) => {
+  const e = libraryColor(ref);
+  return e ? `${e.brand} ${e.code}` : ref;
+};
+
+/**
+ * Another colour for one of the pattern's (SPEC §15.78): its equivalent in each other brand (by the makers' chart, else
+ * the nearest) and the close ones of its own brand — those in the stash first, with what's free of them.
+ */
+function SubDialog({ kind, need, all, onPick, onClose }: { kind: "floss" | "beads"; need: ThreadNeed | BeadNeed; all: Plan; onPick: (ref: string) => void; onClose: () => void }) {
+  const t = useTranslations("projectsPage");
+  const tt = useTranslations("threadsPage");
+  const { items } = useStash();
+  const short = useStashShort();
+  const e = libraryColor(need.ref)!;
+  const catalogues = kind === "floss" ? THREAD_CATALOGUES : BEAD_CATALOGUES;
+  const near = similar(e, catalogues[e.brand] ?? [], 6).close.map((x) => ({ entry: x.entry, how: closeness(x.d) as string }));
+  const others = inOtherBrands(e, catalogues).filter((m) => m.how === "chart" || m.d < SIMILAR).map((m) => ({ entry: m.entry, how: m.how === "chart" ? "chart" : closeness(m.d) }));
+  const free = (ref: string) => {
+    const h = all.held.get(ref);
+    return h ? Math.max(0, h.have - h.booked) : 0;
+  };
+  const list = [...others, ...near].filter((x) => x.entry.id !== need.ref).map((x) => ({ ...x, has: short(stashOf(items, x.entry.id)), free: free(x.entry.id) }))
+    .sort((a, b) => Number(!!b.has) - Number(!!a.has) || b.free - a.free);
+  return (
+    <Modal title={t("subTitle", { colour: `${need.brand} ${need.code}` })} wide onClose={onClose} buttons={[{ label: t("cancel") }]}>
+      <p className={ui.hint}>{t("subHint")}</p>
+      <ul className={s.subList} data-testid="sub-list">
+        {list.map((x) => (
+          <li key={x.entry.id}>
+            <span className={s.colour}>
+              <span className={cx(s.dot, kind === "beads" && s.round)} style={{ backgroundColor: x.entry.hex }} />
+              <b>{x.entry.brand} {x.entry.code}</b>
+              <small className={s.name}>{x.entry.name}</small>
+            </span>
+            <small className={ui.hint}>{x.how === "chart" ? tt("how_chart") : tt(`close_${x.how}`)}</small>
+            <span className={cx(s.word, !x.has && s.wordWould)}>{x.has ?? t("notInStash")}</span>
+            <button type="button" className={cx(ui.btn, ui.sm, x.has && ui.primary)} onClick={() => {
+              onPick(x.entry.id);
+              onClose();
+            }} data-testid="sub-pick">{t("subPick")}</button>
+          </li>
+        ))}
+      </ul>
+      {!list.length && <p className={ui.hint}>{t("subNone")}</p>}
+    </Modal>
   );
 }
 
@@ -394,7 +463,7 @@ export function LineState({ kind, line: l, project, all }: { kind: "floss" | "be
         {l.short > 0 ? <span className={cx(s.word, s.wordWould)}>{t("wouldLack", { n: q(l.short) })}</span> : <span className={cx(s.word, s.wordWould)}><Icon name="check" size={12} />{t("wouldHaveIt")}</span>}
       </span>
     );
-  const held = all.held.get(l.need.ref);
+  const held = all.held.get(l.sub ?? l.need.ref);
   // who got it before this one: the projects earlier in the queue (or pinned) that took this colour
   const takers = l.short > 0 ? (held?.by ?? []).filter((x) => x.project !== project.id) : [];
   const nameOf = (id: string) => all.projects.find((x) => x.project.id === id);

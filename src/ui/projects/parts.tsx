@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ProjectPlan } from "@/core/projects/plan";
-import { inFocus, isOpen, MAX_FOCUS, type Project } from "@/core/projects/projects";
+import { inFocus, isOpen, keepNeeded, MAX_FOCUS, type Project } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import { needsStale, projectPhotoUrl, projectsStore, uploadProjectPhoto } from "@/editor/projects";
 import { requestStart } from "@/editor/startRequest";
@@ -54,7 +54,7 @@ export function useFreshNeeds(lib: Library, projects: ReadonlyMap<string, Projec
     for (const p of projects.values()) {
       const pattern = p.patternId ? patterns.find((x) => x.id === p.patternId) : undefined;
       if (!isOpen(p.status) || !pattern || p.needs?.manual || !needsStale(p, pattern)) continue;
-      void lib.needsOf(pattern.id).then((needs) => needs && projectsStore.update(p.id, { needs, needsAt: pattern.updatedAt }));
+      void lib.needsOf(pattern.id).then((needs) => needs && projectsStore.update(p.id, (q) => keepNeeded({ ...q, needs, needsAt: pattern.updatedAt })));
     }
   }, [projects, patterns, canEdit, lib]);
 }
@@ -114,7 +114,7 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
       <Dropdown className={home.more} title={t("moreFor", { name: p.name })} label="⋯" items={items} />
       {dialog === "link" && patterns && <LinkPatternDialog lib={lib} patterns={patterns} onClose={() => setDialog(null)} onPick={async (pattern) => {
         const needs = await lib.needsOf(pattern.id);
-        await projectsStore.update(p.id, { patternId: pattern.id, image: undefined, needs, ...(needs ? { needsAt: pattern.updatedAt } : {}) });
+        await projectsStore.update(p.id, (q) => keepNeeded({ ...q, patternId: pattern.id, image: undefined, needs, ...(needs ? { needsAt: pattern.updatedAt } : {}) }));
       }} />}
       {dialog === "delete" && (
         <Modal title={t("deleteTitle", { name: p.name })} onClose={() => setDialog(null)} buttons={[{ label: t("cancel") }, { label: t("delete"), danger: true, onClick: async () => {

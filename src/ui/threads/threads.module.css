@@ -840,3 +840,18 @@ button.branch {
   height: 24px;
   font-size: 12px;
 }
+
+/* my stash's filters (SPEC §15.78): one at a time, under a heading */
+.quickGroup {
+  padding-top: 10px;
+}
+.quickTitle {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.quickEmpty {
+  opacity: 0.55;
+}

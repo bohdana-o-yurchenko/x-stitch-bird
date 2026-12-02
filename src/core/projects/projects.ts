@@ -86,6 +86,8 @@ export interface Project {
   overrides: Record<string, Source>;
   /** On top of a kit's: metres of floss / beads from the stash, by colour. */
   extra: Record<string, number>;
+  /** A colour stitched with another one of the stash instead (an equivalent, SPEC §15.78): the pattern's → the stash's. */
+  subs?: Record<string, string>;
   /** Its place in the queue (smaller first); absent: when it was made. Those being stitched always come first. */
   rank?: number;
   /** Ordered for this project (SPEC §15.73): metres / beads of a colour that nobody earlier in the queue takes. */
@@ -122,8 +124,27 @@ export function newProject(patternId: string | undefined, name: string, now = Da
 /** Floss and beads typed in by hand, with nothing worked out from a pattern. */
 export const emptyNeeds = (): Needs => ({ threads: [], beads: [], fabric: { base: "fabric", count: 14, w: 0, h: 0 }, manual: true });
 
-/** Where one colour comes from: its own switch, else its category's. */
-export const sourceOf = (p: Project, category: "floss" | "beads", ref: string): Source => p.overrides[ref] ?? p.sources[category];
+/** Where one colour comes from: its own switch, else its category's (one stitched with an equivalent: the stash). */
+export const sourceOf = (p: Project, category: "floss" | "beads", ref: string): Source => (p.subs?.[ref] ? "stash" : (p.overrides[ref] ?? p.sources[category]));
+/**
+ * The project with what it keeps per colour (own switches, a kit's extra, pins, equivalents) only for colours it still
+ * needs (SPEC §15.78): a pattern changed, a colour gone — an order pinned to it serves no one, so it's free again.
+ */
+export function keepNeeded(p: Project): Project {
+  if (!p.needs) return p;
+  const refs = new Set([...p.needs.threads, ...p.needs.beads].map((n) => n.ref));
+  const only = <T>(r: Record<string, T> | undefined) => (r ? Object.fromEntries(Object.entries(r).filter(([k]) => refs.has(k))) : r);
+  const next: Project = { ...p, overrides: only(p.overrides)!, extra: only(p.extra)! };
+  const pins = only(p.pins), subs = only(p.subs);
+  if (pins && Object.keys(pins).length) next.pins = pins;
+  else delete next.pins;
+  if (subs && Object.keys(subs).length) next.subs = subs;
+  else delete next.subs;
+  return next;
+}
+
+/** The stash colour a need takes: its equivalent when one stands in for it, else itself. */
+export const supplyOf = (p: Project, ref: string): string => p.subs?.[ref] ?? ref;
 
 /** What the pattern needs, from its shopping list (blends split into their threads, beads in their packs). */
 export function needsOf(pattern: Pattern, list: ShoppingList): Needs {
@@ -180,18 +201,19 @@ export function cleanProject(v: unknown): Project | null {
   if (!name?.trim() || patternId === null || patternId === "" || image === null || !(STATUSES as readonly unknown[]).includes(p.status) || !s || !CATEGORIES.every((c) => isSource(s[c]))) return null;
   const overrides = record(p.overrides ?? {}, isSource), extra = record(p.extra ?? {}, (x): x is number => pos(x) !== null);
   const pins = p.pins === undefined ? {} : record(p.pins, (x): x is number => pos(x) !== null);
+  const subs = p.subs === undefined ? {} : record(p.subs, (x): x is string => typeof x === "string" && REF.test(x));
   const rank = typeof p.rank === "number" && Number.isFinite(p.rank) ? { rank: p.rank } : {};
   const stitches = pos(p.stitches) ? { stitches: Math.round(p.stitches as number) } : {};
   const events = Array.isArray(p.events) ? (p.events as { day?: unknown; status?: unknown }[]).filter((e) => e && typeof e.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.day) && (STATUSES as readonly unknown[]).includes(e.status)).slice(-500) : [];
   const needs = p.needs === null || p.needs === undefined ? null : cleanNeeds(p.needs);
   const created = ms(p.created);
-  if (!overrides || !extra || !pins || (p.needs && !needs) || created === null) return null;
+  if (!overrides || !extra || !pins || !subs || (p.needs && !needs) || created === null) return null;
   const opt = (k: "kit" | "note" | "maker") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: (p[k] as string).trim().slice(0, TEXT) } : {});
   const time = (k: "needsAt" | "started" | "finished") => (ms(p[k]) ? { [k]: p[k] as number } : {});
   return {
     id: p.id, name: name.trim(), ...(patternId ? { patternId } : {}), ...(image ? { image } : {}), status: p.status as Status,
     sources: { fabric: s.fabric as Source, floss: s.floss as Source, beads: s.beads as Source },
-    overrides, extra, ...(Object.keys(pins).length ? { pins } : {}), ...rank, ...stitches,
+    overrides, extra, ...(Object.keys(pins).length ? { pins } : {}), ...(Object.keys(subs).length ? { subs } : {}), ...rank, ...stitches,
     ...(p.starred === true ? { starred: true } : {}), ...(events.length ? { events: events as { day: string; status: Status }[] } : {}), ...(typeof p.piece === "string" && REF.test(p.piece.replace(/^stash:/, "")) ? { piece: p.piece } : {}),
     ...opt("kit"), ...opt("maker"), ...opt("note"), needs, ...time("needsAt"), created, ...time("started"), ...time("finished"),
   };

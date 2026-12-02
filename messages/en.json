@@ -1360,7 +1360,9 @@
     "access": "Access",
     "fabrics": "Fabrics",
     "projects": "Projects",
-    "startProject": "Start a project…"
+    "startProject": "Start a project…",
+    "sortFromStash": "Most in my stash",
+    "factStash": "Stash"
   },
   "threadForm": {
     "brand": "Brand",
@@ -1458,7 +1460,10 @@
     "inMyPatterns": "In my patterns",
     "readingPatterns": "Reading your patterns…",
     "noneInPatterns": "None of these are in your patterns yet.",
-    "inStash": "In my stash: {amount}"
+    "inStash": "In my stash: {amount}",
+    "whereUsed": "Where it's used",
+    "uses_projects": "Projects",
+    "uses_patterns": "Patterns"
   },
   "materials": {
     "heading": "This pattern uses",
@@ -2176,7 +2181,6 @@
   "stash": {
     "title": "My stash",
     "inStash": "In my stash",
-    "quick": "My stash",
     "loading": "Loading…",
     "unreachable": "The stash can’t be reached — try again later.",
     "notSaved": "A change couldn’t be saved — check the connection.",
@@ -2211,8 +2215,30 @@
     "booked": "booked for projects: {n} · free {free}",
     "step_half": "0.5 m",
     "comingN": "on its way {n}",
-    "forProject": "{n} for «{name}»",
-    "freeN": "free {n}"
+    "freeN": "free {n}",
+    "setAsideN": "set aside {n}",
+    "lackingFor": "Missing for {names}",
+    "inNoProject": "No project needs it.",
+    "stitchedWith": "stitched with {colour}",
+    "insteadOf": "instead of {colour}",
+    "usedIn": "Used: {list}",
+    "filtersTitle": "Stash",
+    "filter_in": "In my stash",
+    "filter_buy": "To buy",
+    "filter_coming": "On its way",
+    "filter_setAside": "Set aside",
+    "filter_free": "Free",
+    "filter_usedUp": "Used up",
+    "filterNone_in": "Nothing in the stash yet.",
+    "filterNone_buy": "Nothing to buy — the stash covers it.",
+    "filterNone_coming": "Nothing on its way.",
+    "filterNone_setAside": "Nothing is set aside for projects.",
+    "filterNone_free": "Nothing free — it's all set aside.",
+    "filterNone_usedUp": "Nothing used up.",
+    "forName": "for “{name}”",
+    "freeWord": "free",
+    "coverage": "{have} of {all} in stash",
+    "coverageTitle": "How many of the pattern's colours the stash has free"
   },
   "projectsPage": {
     "title": "Projects",
@@ -2572,7 +2598,15 @@
     "focusFullHint": "Which one makes room for “{name}”?",
     "focusReplace": "Replace",
     "focusReplaced": "“{name}” in focus instead of “{other}”",
-    "wishBuyHint": "Want to stitch: nothing is set aside — this is what would be missing from what’s free in the stash now. Gathered or Planned sets what’s there aside for this project."
+    "wishBuyHint": "Want to stitch: nothing is set aside — this is what would be missing from what’s free in the stash now. Gathered or Planned sets what’s there aside for this project.",
+    "subWith": "Stitch with another…",
+    "subBack": "Back to {colour}",
+    "subTitle": "Instead of {colour}",
+    "subHint": "This colour will be stitched with another one: that one is set aside from the stash, and what's missing is bought.",
+    "subPick": "Use it",
+    "notInStash": "not in the stash",
+    "subNone": "No similar colours.",
+    "sortFromStash": "Most in my stash first"
   },
   "toastsPage": {
     "undo": "Undo",

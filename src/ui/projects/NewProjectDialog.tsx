@@ -13,6 +13,7 @@ import { usePreview } from "../home/Tiles";
 import { CountSelect } from "../threads/FabricPick";
 import { ManualColours } from "./ManualColours";
 import { PatternPick } from "./PatternPick";
+import { useCoverage } from "../stash/useCoverage";
 import { pickProjectPhoto, useProjectPicture } from "./parts";
 import s from "./projects.module.css";
 
@@ -35,6 +36,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
   const [step, setStep] = useState<Step>(given ? "materials" : "how");
   const [picked, setPicked] = useState<PatternSummary | null>(given ?? null);
   const [query, setQuery] = useState("");
+  const [fromStash, setFromStash] = useState(false);
   const [name, setName] = useState("");
   const [maker, setMaker] = useState(given?.designer ?? "");
   const [image, setImage] = useState<string | null>(null);
@@ -45,7 +47,15 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
   const [status, setStatus] = useState<"wish" | "gathered" | "planned">("wish");
   const [stitches, setStitches] = useState("");
   const manual = !picked;
-  const sorted = useMemo(() => [...patterns].sort((a, b) => b.updatedAt - a.updatedAt), [patterns]);
+  const coverage = useCoverage(lib);
+  // most of it in the stash first (as known), then the latest
+  const share = (id: string) => {
+    const c = coverage?.get(id);
+    return c?.all ? c.have / c.all : 0;
+  };
+  const sorted = useMemo(() => [...patterns].sort((a, b) => (fromStash ? share(b.id) - share(a.id) : 0) || b.updatedAt - a.updatedAt),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [patterns, coverage, fromStash]);
   const shown = sorted.filter((p) => !query.trim() || p.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   const create = async () => {
@@ -118,9 +128,17 @@ export function NewProjectDialog({ lib, patterns, pattern: given, onCreate, onCl
 
         {step === "pattern" && (
           <>
-            <input className={cx(ui.input, s.pickSearch)} type="search" autoFocus placeholder={t("searchPatterns")} value={query} onChange={(e) => setQuery(e.target.value)} />
+            <div className={s.pickBar}>
+              <input className={cx(ui.input, s.pickSearch)} type="search" autoFocus placeholder={t("searchPatterns")} value={query} onChange={(e) => setQuery(e.target.value)} />
+              {coverage && (
+                <label className={ui.chk}>
+                  <input type="checkbox" checked={fromStash} onChange={(e) => setFromStash(e.target.checked)} data-testid="pick-from-stash" />
+                  {t("sortFromStash")}
+                </label>
+              )}
+            </div>
             <div className={cx(home.grid, s.pickGrid)} data-testid="pick-patterns">
-              {shown.map((p) => <PatternPick key={p.id} lib={lib} p={p} picked={picked?.id === p.id} onPick={() => {
+              {shown.map((p) => <PatternPick key={p.id} lib={lib} p={p} coverage={coverage?.get(p.id)} picked={picked?.id === p.id} onPick={() => {
                 setPicked(p);
                 setMaker(p.designer ?? "");
               }} onOpen={() => {

@@ -1360,7 +1360,9 @@
     "access": "Доступ",
     "fabrics": "Тканини",
     "projects": "Проєкти",
-    "startProject": "Почати проєкт…"
+    "startProject": "Почати проєкт…",
+    "sortFromStash": "Найбільше в запасах",
+    "factStash": "Запаси"
   },
   "threadForm": {
     "brand": "Бренд",
@@ -1458,7 +1460,10 @@
     "inMyPatterns": "У моїх схемах",
     "readingPatterns": "Читаю ваші схеми…",
     "noneInPatterns": "Жодного з них ще немає у ваших схемах.",
-    "inStash": "У запасах: {amount}"
+    "inStash": "У запасах: {amount}",
+    "whereUsed": "Де потрібен",
+    "uses_projects": "Проєкти",
+    "uses_patterns": "Схеми"
   },
   "materials": {
     "heading": "Що є в цій схемі",
@@ -2176,7 +2181,6 @@
   "stash": {
     "title": "Мої запаси",
     "inStash": "Є в запасах",
-    "quick": "Мої запаси",
     "loading": "Завантаження…",
     "unreachable": "Запаси зараз недоступні — спробуйте пізніше.",
     "notSaved": "Зміну не збережено — перевірте зʼєднання.",
@@ -2211,8 +2215,30 @@
     "booked": "заброньовано для проєктів: {n} · вільно {free}",
     "step_half": "0.5 м",
     "comingN": "в дорозі {n}",
-    "forProject": "{n} для «{name}»",
-    "freeN": "вільно {n}"
+    "freeN": "вільно {n}",
+    "setAsideN": "відкладено {n}",
+    "lackingFor": "Бракує для {names}",
+    "inNoProject": "Жоден проєкт його не потребує.",
+    "stitchedWith": "вишивається {colour}",
+    "insteadOf": "замість {colour}",
+    "usedIn": "Використано: {list}",
+    "filtersTitle": "Запаси",
+    "filter_in": "У запасах",
+    "filter_buy": "Купити",
+    "filter_coming": "В дорозі",
+    "filter_setAside": "Відкладені",
+    "filter_free": "Вільні",
+    "filter_usedUp": "Закінчились",
+    "filterNone_in": "У запасах ще нічого немає.",
+    "filterNone_buy": "Купувати нічого — запасів вистачає.",
+    "filterNone_coming": "Нічого не в дорозі.",
+    "filterNone_setAside": "Нічого не відкладено для проєктів.",
+    "filterNone_free": "Вільного нічого — усе відкладено.",
+    "filterNone_usedUp": "Нічого не закінчилось.",
+    "forName": "для «{name}»",
+    "freeWord": "вільний",
+    "coverage": "із запасів {have} з {all}",
+    "coverageTitle": "Скільки кольорів схеми є вільними в запасах"
   },
   "projectsPage": {
     "title": "Проєкти",
@@ -2572,7 +2598,15 @@
     "focusFullHint": "Котрий поступиться місцем «{name}»?",
     "focusReplace": "Замінити",
     "focusReplaced": "«{name}» у фокусі замість «{other}»",
-    "wishBuyHint": "«Хочу вишити»: нічого не відкладено — це те, чого б забракло з того, що зараз вільне в запасах. «Зібрано» чи «Заплановано» відкладе наявне за цим проєктом."
+    "wishBuyHint": "«Хочу вишити»: нічого не відкладено — це те, чого б забракло з того, що зараз вільне в запасах. «Зібрано» чи «Заплановано» відкладе наявне за цим проєктом.",
+    "subWith": "Замінити на…",
+    "subBack": "Повернути {colour}",
+    "subTitle": "Замість {colour}",
+    "subHint": "Цей колір вишиватиметься іншим: його й відкладають із запасів, а чого бракує — купують.",
+    "subPick": "Узяти",
+    "notInStash": "немає в запасах",
+    "subNone": "Схожих кольорів немає.",
+    "sortFromStash": "Спершу ті, що є в запасах"
   },
   "toastsPage": {
     "undo": "Скасувати",

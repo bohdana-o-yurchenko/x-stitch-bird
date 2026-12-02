@@ -19,8 +19,10 @@ export interface QuickFilter {
  * with how many each holds — a brand's series (articles) as branches under it, folded away unless it's the one
  * chosen — and All. Your own brands can be renamed or deleted (`tools`).
  */
-export function MaterialsNav({ quick, brands, brand, onBrand, seriesOf, series, onSeries, filtering, tools, testId = "thread-brands" }: {
+export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, series, onSeries, filtering, tools, testId = "thread-brands" }: {
   quick: readonly QuickFilter[];
+  /** My stash's filters (SPEC §15.78), one at a time, under their own heading. */
+  stash?: { title: string; items: readonly QuickFilter[] };
   /** Brands and their counts, in order. */
   brands: readonly (readonly [string, number])[];
   brand: string | null;
@@ -48,6 +50,18 @@ export function MaterialsNav({ quick, brands, brand, onBrand, seriesOf, series, 
           </label>
         ))}
       </div>
+      {stash && (
+        <div className={cx(s.quick, s.quickGroup)} role="group" aria-label={stash.title} data-testid="stash-filters">
+          <span className={s.quickTitle}>{stash.title}</span>
+          {stash.items.map((q) => (
+            <label key={q.id} className={cx(s.switch, s.quickRow, q.count === 0 && !q.on && s.quickEmpty)} data-testid={q.id}>
+              <input type="checkbox" checked={q.on} onChange={(e) => q.set(e.target.checked)} />
+              <span>{q.label}</span>
+              <small>{q.count}</small>
+            </label>
+          ))}
+        </div>
+      )}
       {brands.filter(([b, n]) => !filtering || n > 0 || brand === b).map(([b, n]) => {
         const own = tools?.(b);
         const open = brand === b, list = seriesOf?.(b) ?? [];

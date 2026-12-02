@@ -1599,3 +1599,38 @@
 .railChip > * {
   pointer-events: none;
 }
+
+/* a colour stitched with another (SPEC §15.78) */
+.subChip {
+  display: inline-block;
+  margin-left: 20px;
+  color: var(--accent2);
+  font-size: 12px;
+  font-weight: 600;
+}
+.subList {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.subList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.pickBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.pickBar .pickSearch {
+  flex: 1;
+  min-width: 200px;
+}

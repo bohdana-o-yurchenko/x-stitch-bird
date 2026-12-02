@@ -1,6 +1,7 @@
 import { skeinMetres } from "../calculator/skeins";
 import { beadCount, DEFAULT_PRECIOSA_SIZE, orderedBeads, orderedMetres, PRECIOSA_SIZES, SCRAP_BEADS, threadMetres, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "../stash/stash";
-import { inQueue, QUEUE_ORDER, sourceOf, type BeadNeed, type FabricNeed, type Project, type ThreadNeed } from "./projects";
+import { libraryColor } from "../catalog/catalog";
+import { inQueue, QUEUE_ORDER, sourceOf, supplyOf, type BeadNeed, type FabricNeed, type Project, type ThreadNeed } from "./projects";
 
 /*
  * Who gets what (SPEC §15.71–15.73, §15.77). Each colour's supply is what the stash has plus what's on its way.
@@ -27,6 +28,8 @@ export interface Line<N> {
   short: number;
   /** A wished-for project: nothing is taken — `short` is what it would lack of what's left. */
   would: boolean;
+  /** Stitched with this stash colour instead (an equivalent): what it took and lacks are of it. */
+  sub?: string;
 }
 
 export interface FabricLine {
@@ -145,12 +148,13 @@ export function plan(projects: readonly Project[], stash: readonly StashItem[], 
     for (const t of p.needs!.threads) f("floss", t.ref, wantOf(p, "floss", t.ref, t.metres));
     for (const b of p.needs!.beads) f("beads", b.ref, wantOf(p, "beads", b.ref, b.beads));
   };
+  // a need stitched with an equivalent takes that colour of the stash; it's still the need's (by its ref) here
   // what was ordered for a project is its own first; then the queue, in order
   for (const p of queued)
     each(p, (_c, ref, want) => {
       const pin = Math.min(p.pins?.[ref] ?? 0, want);
       if (pin <= 0) return;
-      const g = take(p.id, ref, pin, true);
+      const g = take(p.id, supplyOf(p, ref), pin, true);
       got.set(key(p, ref), { ...g, pinned: g.fromStash + g.coming });
     });
   for (const p of queued)
@@ -158,7 +162,7 @@ export function plan(projects: readonly Project[], stash: readonly StashItem[], 
       const before = got.get(key(p, ref)) ?? { fromStash: 0, coming: 0, pinned: 0 };
       const rest = want - before.fromStash - before.coming;
       if (rest <= 0) return;
-      const g = take(p.id, ref, rest, false);
+      const g = take(p.id, supplyOf(p, ref), rest, false);
       got.set(key(p, ref), { fromStash: before.fromStash + g.fromStash, coming: before.coming + g.coming, pinned: before.pinned });
     });
 
@@ -169,13 +173,14 @@ export function plan(projects: readonly Project[], stash: readonly StashItem[], 
     if (!n) return { project: p, place: inQueue(p.status) ? ++place : null, threads: [], beads: [], fabric: null };
     const line = <N extends ThreadNeed | BeadNeed>(category: "floss" | "beads", need: N, amount: number): Line<N> => {
       const source = sourceOf(p, category, need.ref), want = wantOf(p, category, need.ref, amount);
+      const sub = p.subs?.[need.ref] ? { sub: p.subs[need.ref] } : {};
       if (p.status === "wish") {
-        const f = free(need.ref);
-        return { need, source, want, booked: 0, fromStash: 0, coming: 0, pinned: 0, short: round(Math.max(0, want - f.have - f.coming)), would: true };
+        const f = free(supplyOf(p, need.ref));
+        return { need, source, want, booked: 0, fromStash: 0, coming: 0, pinned: 0, short: round(Math.max(0, want - f.have - f.coming)), would: true, ...sub };
       }
       const g = queuedNow ? (got.get(key(p, need.ref)) ?? { fromStash: 0, coming: 0, pinned: 0 }) : { fromStash: 0, coming: 0, pinned: 0 };
       const booked = g.fromStash + g.coming;
-      return { need, source, want, booked: round(booked), fromStash: round(g.fromStash), coming: round(g.coming), pinned: round(g.pinned), short: queuedNow ? round(Math.max(0, want - booked)) : 0, would: false };
+      return { need, source, want, booked: round(booked), fromStash: round(g.fromStash), coming: round(g.coming), pinned: round(g.pinned), short: queuedNow ? round(Math.max(0, want - booked)) : 0, would: false, ...sub };
     };
     const threads = n.threads.map((t) => line("floss", t, t.metres));
     const beads = n.beads.map((b) => line("beads", b, b.beads));
@@ -207,23 +212,31 @@ function toBuy(plans: readonly ProjectPlan[], would = false): ToBuy {
   for (const p of plans) {
     for (const l of p.threads) {
       if (!l.short || (l.would && !would)) continue;
-      const t = threads.get(l.need.ref) ?? { need: l.need, metres: 0, skeins: 0, projects: [] };
+      const need = l.sub ? asNeed(l.sub, l.need) : l.need;
+      const t = threads.get(need.ref) ?? { need, metres: 0, skeins: 0, projects: [] };
       t.metres = round(t.metres + l.short);
       t.projects.push(p.project.id);
-      threads.set(l.need.ref, t);
+      threads.set(need.ref, t);
     }
     for (const l of p.beads) {
       if (!l.short || (l.would && !would)) continue;
-      const b = beads.get(l.need.ref) ?? { need: l.need, beads: 0, projects: [] };
+      const need = l.sub ? asNeed(l.sub, l.need) : l.need;
+      const b = beads.get(need.ref) ?? { need, beads: 0, projects: [] };
       b.beads += Math.ceil(l.short);
       b.projects.push(p.project.id);
-      beads.set(l.need.ref, b);
+      beads.set(need.ref, b);
     }
     if (p.fabric?.short) fabrics.push({ need: p.fabric.need, project: p.project.id });
   }
   for (const t of threads.values()) t.skeins = Math.ceil(t.metres / skeinMetres(t.need) - 1e-9);
   for (const b of beads.values()) if (b.need.pack) b.packs = Math.ceil(b.beads / b.need.pack);
   return { threads: [...threads.values()], beads: [...beads.values()], fabrics };
+}
+
+/** The equivalent that stands in for a need, as a need (what's bought is it). */
+function asNeed<N extends ThreadNeed | BeadNeed>(ref: string, of: N): N {
+  const e = libraryColor(ref);
+  return { ...of, ref, ...(e ? { brand: e.brand, code: e.code, name: e.name, hex: e.hex, ...("beads" in of && e.pack ? { pack: e.pack } : {}) } : {}) };
 }
 
 /** What a project lacks, alone: as `toBuy`, for one. */
@@ -246,7 +259,7 @@ export function takeFromStash(p: ProjectPlan, stash: readonly StashItem[], look:
   for (const l of p.threads) {
     // what's still on its way can't be taken: only what's in the stash
     let rest = l.fromStash;
-    for (const i of byRef(l.need.ref, "thread") as ThreadStash[]) {
+    for (const i of byRef(l.sub ?? l.need.ref, "thread") as ThreadStash[]) {
       if (rest <= 0) break;
       const len = skeinMetres({ brand: look.brandOf(i.ref) ?? l.need.brand }), next = { ...i };
       const loose = Math.min(next.metres, rest);
@@ -263,7 +276,7 @@ export function takeFromStash(p: ProjectPlan, stash: readonly StashItem[], look:
   }
   for (const l of p.beads) {
     let rest = Math.ceil(l.fromStash);
-    for (const i of byRef(l.need.ref, "bead") as BeadStash[]) {
+    for (const i of byRef(l.sub ?? l.need.ref, "bead") as BeadStash[]) {
       if (rest <= 0) break;
       const pack = look.packOf(i.ref) ?? l.need.pack ?? 0, next = { ...i };
       const loose = Math.min(next.loose, rest);

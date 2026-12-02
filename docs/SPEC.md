@@ -3122,6 +3122,24 @@ Design: `docs/backlog/projects-v3.md`.
   crosses, photo; a kit asks nothing more (its card offers *Взяти з запасів…* for one colour), from the stash the fabric
   and the colours are typed — floss in skeins or metres, the amount final (nothing added).
 
+### 15.78 The stash, projects and patterns together (2026-12-02)
+- **A colour's card** (Floss, Beads): under *Мої запаси* a bar — set aside | free — and what's on its way; when an
+  open project lacks the colour, *Бракує для «X»* (lowering the amount below what's set aside shows there at once).
+  *Де потрібен* switches *Проєкти | Схеми* (the choice kept in this browser): the projects in the queue's order, each
+  with its status, its need and what it has — set aside, on its way, 📌, missing, would lack, *з набору*, stitched with
+  an equivalent — then *Використано: «X» (year) — amount* for the finished ones. A fabric's pieces say *для «X»* or
+  *вільний*, and who lacks one.
+- **Stash filters** (Floss, Beads; one at a time, counts): *У запасах · Купити* (the queue lacks it — also when there's
+  none of it) *· В дорозі · Відкладені · Вільні · Закінчились* (a finished project took it from the stash, none left).
+  Fabrics: *У запасах · Купити · Відкладені · Вільні*.
+- **What can be stitched from the stash**: My patterns and the New project picker show *із запасів 18 з 23* (colours
+  the stash has free) and sort by it.
+- **An equivalent stands in**: a project's colour ⋯ *Замінити на…* — the other brands' chart equivalents (else the
+  nearest close one) and close colours of its own brand, the stash's first; that colour is then set aside and bought
+  (`subs`). *Повернути …* undoes it.
+- **Kept only for colours still needed**: a pattern changed, a colour gone — its own switch, a kit's extra, its 📌 and
+  its equivalent are dropped (an order pinned to it is free again).
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).

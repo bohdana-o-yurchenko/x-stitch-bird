@@ -10,7 +10,10 @@ import panel from "../threads/colourPanel.module.css";
 import s from "./stash.module.css";
 import { useStash } from "./useStash";
 import { usePlan } from "../projects/useProjects";
+import type { Plan } from "@/core/projects/plan";
 import { Icon } from "../common/Icon";
+import { libraryColor } from "@/core/catalog/catalog";
+import { Link } from "@/i18n/navigation";
 
 /** "2 skeins · 1 m · leftovers" — an entry's amount in words. */
 export function useAmount() {
@@ -34,6 +37,7 @@ export function StashSection({ refId, entry, kind }: { refId: string; entry?: Co
   const t = useTranslations("stash");
   const { items, level, failed } = useStash();
   const amount = useAmount();
+  const plan = usePlan();
   if (level === "none") return null;
   const canEdit = level === "use";
   const mine = stashOf(items, refId);
@@ -41,7 +45,7 @@ export function StashSection({ refId, entry, kind }: { refId: string; entry?: Co
     <section className={cx(panel.section, s.section)} data-testid="stash-section">
       <h3>{t("title")}</h3>
       {!items ? <p className={ui.hint}>{failed ? t("unreachable") : t("loading")}</p>
-        : kind === "fabric" ? <FabricPieces refId={refId} pieces={mine as FabricStash[]} canEdit={canEdit} />
+        : kind === "fabric" ? <FabricPieces refId={refId} pieces={mine as FabricStash[]} canEdit={canEdit} plan={plan} />
         : kind === "bead" && entry && beadUnit(entry) === "weight" ? <PreciosaSizes refId={refId} entry={entry} entries={mine as BeadStash[]} canEdit={canEdit} />
         : <Steps item={(mine[0] as ThreadStash | BeadStash | undefined) ?? (kind === "thread" ? emptyThread(refId) : emptyBead(refId))} entry={entry} canEdit={canEdit} amount={amount} />}
       {kind !== "fabric" && <Booked refId={refId} kind={kind} />}
@@ -96,8 +100,11 @@ function PreciosaSizes({ refId, entry, entries, canEdit }: { refId: string; entr
   );
 }
 
-function FabricPieces({ refId, pieces, canEdit }: { refId: string; pieces: FabricStash[]; canEdit: boolean }) {
+function FabricPieces({ refId, pieces, canEdit, plan }: { refId: string; pieces: FabricStash[]; canEdit: boolean; plan: Plan | null }) {
   const t = useTranslations("stash");
+  const nameOf = (id: string) => plan?.projects.find((x) => x.project.id === id)?.project.name;
+  // the open projects that want this fabric and have no piece of it (to buy)
+  const lacking = (plan?.toBuy.fabrics ?? []).filter((x) => x.need.ref === refId).map((x) => nameOf(x.project)).filter(Boolean);
   const [own, setOwn] = useState<{ w: string; h: string } | null>(null);
   const add = (w: number, h: number) => stashStore.put({ id: newPieceId(refId), what: "fabric", ref: refId, w, h });
   const ok = own && Number(own.w) > 0 && Number(own.h) > 0 && Number(own.w) <= 1000 && Number(own.h) <= 1000;
@@ -108,11 +115,13 @@ function FabricPieces({ refId, pieces, canEdit }: { refId: string; pieces: Fabri
           {pieces.map((p) => (
             <li key={p.id} data-testid="stash-piece">
               <span>{t("piece", { w: p.w, h: p.h })}</span>
+              {plan?.pieces.has(p.id) ? <span className={s.word}>{t("forName", { name: nameOf(plan.pieces.get(p.id)!) ?? "" })}</span> : plan ? <span className={cx(s.word, s.wordWould)}>{t("freeWord")}</span> : null}
               <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => stashStore.remove(p.id)} aria-label={t("removePiece", { w: p.w, h: p.h })} title={t("removePiece", { w: p.w, h: p.h })}>✕</button>
             </li>
           ))}
         </ul>
       ) : <p className={s.amount}>{t("none")}</p>}
+      {lacking.length > 0 && <p className={s.lacking} data-testid="stash-lacking">{t("lackingFor", { names: lacking.map((n) => `«${n}»`).join(", ") })}</p>}
       {canEdit && (
         <div className={s.row}>
           <span className={s.label}>{t("addPiece")}</span>
@@ -137,22 +146,80 @@ function FabricPieces({ refId, pieces, canEdit }: { refId: string; pieces: Fabri
 }
 
 /**
- * Who this colour is for (SPEC §15.73): each project that got some — 📌 when ordered for it — what's free, and what's
- * on its way. Shown when there are projects.
+ * Where the stash of a colour goes (SPEC §15.73, §15.78): a bar — set aside, free — then what's on its way; and, when an
+ * open project lacks it, who (lowering the amount below what's set aside shows here at once).
  */
 function Booked({ refId, kind }: { refId: string; kind: "thread" | "bead" }) {
   const t = useTranslations("stash");
   const plan = usePlan();
   const h = plan?.held.get(refId);
-  if (!h || (!h.booked && !h.coming)) return null;
   const n = (v: number) => (kind === "thread" ? t("amount_metre", { n: Math.round(v * 10) / 10 }) : t("amount_bead", { n: Math.ceil(v) }));
-  const name = (id: string) => plan!.projects.find((p) => p.project.id === id)?.project.name ?? "";
-  const free = Math.max(0, h.have + h.coming - h.booked);
+  const lacking = (plan?.projects ?? []).filter((pp) => [...pp.threads, ...pp.beads].some((l) => (l.sub ?? l.need.ref) === refId && l.short > 0 && !l.would));
+  if (!h || (!h.have && !h.coming && !h.booked)) return lacking.length ? <p className={s.lacking} data-testid="stash-lacking">{t("lackingFor", { names: lacking.map((x) => `«${x.project.name}»`).join(", ") })}</p> : null;
+  const total = Math.max(h.have + h.coming, h.booked), set = Math.min(h.booked, h.have + h.coming), free = Math.max(0, h.have + h.coming - h.booked);
   return (
-    <ul className={s.whoHas} data-testid="stash-booked">
-      {h.by.map((x) => <li key={x.project}>{x.pinned && <Icon name="pin" size={12} />}{t("forProject", { n: n(x.amount), name: name(x.project) })}</li>)}
-      <li className={s.free}>{t("freeN", { n: n(free) })}</li>
-      {h.coming > 0 && <li><Icon name="truck" size={13} />{t("comingN", { n: n(h.coming) })}</li>}
-    </ul>
+    <div className={s.booked} data-testid="stash-booked">
+      <div className={s.bar} aria-hidden>
+        <span className={s.barSet} style={{ width: `${(set / total) * 100}%` }} />
+        <span className={s.barFree} style={{ width: `${(free / total) * 100}%` }} />
+      </div>
+      <p className={s.barText}>
+        {[set > 0 ? t("setAsideN", { n: n(set) }) : null, t("freeN", { n: n(free) })].filter(Boolean).join(" · ")}
+        {h.coming > 0 && <span className={s.coming}><Icon name="truck" size={13} />{t("comingN", { n: n(h.coming) })}</span>}
+      </p>
+      {lacking.length > 0 && <p className={s.lacking} data-testid="stash-lacking">{t("lackingFor", { names: lacking.map((x) => `«${x.project.name}»`).join(", ") })}</p>}
+    </div>
   );
 }
+
+/**
+ * The projects a colour is in (SPEC §15.78), in the queue's order: each with its status, how much it needs and what it
+ * has of it — set aside, on its way, ordered for it, missing, would lack, from its kit; the finished ones under it,
+ * what they used.
+ */
+export function ColourProjects({ refId, kind }: { refId: string; kind: "thread" | "bead" }) {
+  const t = useTranslations("stash");
+  const tp = useTranslations("projectsPage");
+  const plan = usePlan();
+  if (!plan) return <p className={ui.hint}>{t("loading")}</p>;
+  const n = (v: number) => (kind === "thread" ? t("amount_metre", { n: Math.round(v * 10) / 10 }) : t("amount_bead", { n: Math.ceil(v) }));
+  const rows = plan.projects.flatMap((pp) => [...pp.threads, ...pp.beads].filter((l) => l.need.ref === refId || l.sub === refId).map((l) => ({ pp, l })));
+  const open = rows.filter((r) => r.pp.project.status !== "done"), used = rows.filter((r) => r.pp.project.status === "done" && r.l.source === "stash");
+  if (!rows.length) return <p className={ui.hint}>{t("inNoProject")}</p>;
+  return (
+    <>
+      {open.length > 0 && (
+        <ul className={s.projects} data-testid="colour-projects">
+          {open.map(({ pp, l }) => {
+            const amount = "metres" in l.need ? l.need.metres : l.need.beads;
+            return (
+              <li key={pp.project.id}>
+                <Link href={`/projects/${pp.project.id.slice("project:".length)}`} className={s.projectName}>{pp.project.name}</Link>
+                <span className={cx(s.status, s[`status_${pp.project.status}`])}>{tp(`status_${pp.project.status}`)}</span>
+                <span className={s.need}>{n(amount)}</span>
+                <span className={s.state}>
+                  {l.sub && l.need.ref === refId ? <span className={s.word}>{t("stitchedWith", { colour: libraryLabel(l.sub) })}</span>
+                    : l.sub ? <span className={s.word}>{t("insteadOf", { colour: `${l.need.brand} ${l.need.code}` })}</span> : null}
+                  {l.source === "kit" && !l.want ? <span className={s.word}>{tp("from_kit")}</span>
+                    : l.would ? <span className={cx(s.word, s.wordWould)}>{l.short ? tp("wouldLack", { n: n(l.short) }) : tp("wouldHaveIt")}</span>
+                    : <>
+                      {l.fromStash > 0 && <span className={s.word}><Icon name="check" size={12} />{t("setAsideN", { n: n(l.fromStash) })}</span>}
+                      {l.coming > 0 && <span className={s.word}><Icon name="truck" size={13} />{n(l.coming)}</span>}
+                      {l.pinned > 0 && <span className={s.word}><Icon name="pin" size={12} />{n(l.pinned)}</span>}
+                      {l.short > 0 && <span className={cx(s.word, s.wordShort)}>{tp("shortN", { n: n(l.short) })}</span>}
+                    </>}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {used.length > 0 && <p className={ui.hint} data-testid="colour-used">{t("usedIn", { list: used.map(({ pp, l }) => `«${pp.project.name}»${pp.project.finished ? ` (${new Date(pp.project.finished).getFullYear()})` : ""} — ${n("metres" in l.need ? l.need.metres : l.need.beads)}`).join(", ") })}</p>}
+    </>
+  );
+}
+
+const libraryLabel = (ref: string) => {
+  const e = libraryColor(ref);
+  return e ? `${e.brand} ${e.code}` : ref;
+};
