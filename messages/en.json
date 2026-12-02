@@ -2355,7 +2355,6 @@
     "cancelledToast": "Order of {colour} cancelled.",
     "comingN": "on its way {n}",
     "dragHint": "Drag to change who goes first",
-    "dropHere": "Drag a project here",
     "freed": "«{name}»: {n, plural, one {# colour is} other {# colours are}} free again",
     "got": "{colours} {n, plural, one {is} other {are}} now for «{name}»",
     "gotFrom": "{colours} {n, plural, one {is} other {are}} now for «{name}» (was for {from})",

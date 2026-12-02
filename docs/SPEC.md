@@ -3107,8 +3107,9 @@ Design: `docs/backlog/projects-v3.md`.
   takes the star off. On top of Projects as big cards — picture, name, manufacturer, bar, pace, forecast and
   **+ сьогодні** (today's crosses typed there, added to the day's). None starred: the stitching ones last logged.
 - **Projects list**: groups are the statuses, always (finished folded), as *Список | Галерея*; a project is dragged or
-  moved with ↑ ↓ within its group. Dragged out of it: the other groups fade with *→ <status>*, and a strip of the
-  statuses slides up at the bottom of the screen; dropped, the project takes that status at the end of its group, with
+  moved with ↑ ↓ within its group. Dragged out of it: nothing on the page moves — the other groups fade with
+  *→ <status>* (0.15 s), and a strip of every other status slides up at the bottom of the screen (0.2 s in, 0.16 s
+  out, as the colour panel; an empty status is only there); dropped, the project takes that status at the end of its group, with
   Undo (onto *Завершено*: the Finish dialog). *Групувати: за станом | за виробником* (by manufacturer: nothing moves).
 - **A project's page**: the name, the manufacturer and (no pattern) the crosses are edited where they are; ⋯ keeps
   the photo, linking a pattern, Delete. *набір | запаси* is in each material card's head. Not started: materials and

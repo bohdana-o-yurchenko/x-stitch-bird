@@ -362,12 +362,6 @@
   display: flex;
   flex-direction: column;
 }
-.dropHere {
-  padding: 14px;
-  border: 1px dashed var(--line2);
-  border-radius: 12px;
-  text-align: center;
-}
 /* a row of the queue, in its group's card */
 .qrow {
   display: flex;
@@ -1089,10 +1083,7 @@
   gap: 8px;
 }
 
-.group .dropHere {
-  margin: 10px;
-}
-
+.group 
 .introList {
   list-style: none;
   margin: 0;
@@ -1489,14 +1480,20 @@
   box-shadow: -4px 0 0 var(--accent);
 }
 
-/* dragging: the own group sharp, the others faded and saying what they'd make it; the statuses at the bottom */
+/*
+ * dragging: nothing on the page moves — the own group stays sharp, the others fade (as everything else in the app,
+ * 0.15 s) and say what they'd make it; the statuses slide up from the bottom (as the colour panel: 0.2 s in, 0.16 s
+ * out). An empty status isn't shown: the strip offers it.
+ */
 .group {
   position: relative;
+}
+.group > section {
+  transition: opacity 0.15s, filter 0.15s;
 }
 .groupOther > section {
   opacity: 0.35;
   filter: blur(1.5px);
-  transition: opacity 0.15s, filter 0.15s;
 }
 .groupDrop {
   position: absolute;
@@ -1509,6 +1506,11 @@
   font-weight: 600;
   font-size: 16px;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s, border-color 0.15s, background 0.15s, color 0.15s;
+}
+.groupOther .groupDrop {
+  opacity: 1;
 }
 .groupTarget .groupDrop {
   border-color: var(--accent);
@@ -1532,11 +1534,21 @@
   background: var(--strong);
   color: var(--on-strong);
   box-shadow: var(--shadow);
-  animation: strip 0.15s ease-out;
+  animation: stripUp 0.2s ease-out;
 }
-@keyframes strip {
+.dropStripClosing {
+  animation: stripDown 0.16s ease-in forwards;
+  pointer-events: none;
+}
+@keyframes stripUp {
   from {
-    transform: translate(-50%, 20px);
+    transform: translate(-50%, 40px);
+    opacity: 0;
+  }
+}
+@keyframes stripDown {
+  to {
+    transform: translate(-50%, 40px);
     opacity: 0;
   }
 }
@@ -1551,12 +1563,24 @@
   border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
+  transition: background 0.15s, border-color 0.15s;
 }
 .dropChipOn {
   border-style: solid;
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .group > section,
+  .groupDrop,
+  .dropChip {
+    transition: none;
+  }
+  .dropStrip,
+  .dropStripClosing {
+    animation-duration: 0.01s;
+  }
 }
 
 /* the new project's two questions */

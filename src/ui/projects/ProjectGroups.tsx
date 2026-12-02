@@ -44,6 +44,8 @@ export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, vi
   const run = useChange();
   const flash = useFlash();
   const [dragging, setDragging] = useState<Project | null>(null);
+  // the strip of statuses stays a moment after the drag, to slide away
+  const [strip, setStrip] = useState<{ from: Status; closing: boolean } | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [target, setTarget] = useState<Status | null>(null);
   const [showDone, setShowDone] = useState(false);
@@ -51,6 +53,8 @@ export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, vi
 
   const stop = () => {
     setDragging(null);
+    setStrip((x) => (x ? { ...x, closing: true } : null));
+    setTimeout(() => setStrip((x) => (x?.closing ? null : x)), 160);
     setOver(null);
     setTarget(null);
   };
@@ -101,7 +105,10 @@ export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, vi
           e.dataTransfer.effectAllowed = "move";
           e.dataTransfer.setData("text/plain", p.id);
           // the browser takes the picture of what's dragged first; the page changes a moment later
-          setTimeout(() => setDragging(p), 0);
+          setTimeout(() => {
+            setDragging(p);
+            setStrip({ from: p.status, closing: false });
+          }, 0);
         },
         onDragEnd: stop,
         onDragOver: overItem(p),
@@ -116,9 +123,10 @@ export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, vi
   };
 
   return (
-    <div className={cx(s.queue, dragging && s.isDragging)} data-testid="queue">
+    <div className={s.queue} data-testid="queue">
       {groups.map((g) => {
-        if (!g.items.length && !(dragging && g.status && g.status !== "done")) return null;
+        // an empty status isn't shown, not even while dragging (the page doesn't move): the strip offers it
+        if (!g.items.length) return null;
         const own = !!dragging && g.status === dragging.status;
         const other = !!dragging && !!g.status && !own;
         const done = g.status === "done", open = !done || showDone;
@@ -133,24 +141,23 @@ export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, vi
             } : undefined}>
             <Card title={g.title} meta={done ? String(g.items.length) : g.meta} flush={view === "list" && open && g.items.length > 0}
               actions={done ? <button type="button" className={cx(ui.btn, ui.sm)} aria-expanded={showDone} onClick={() => setShowDone(!showDone)}>{showDone ? t("hideDone") : t("showDone")}</button> : null}>
-              {!open ? null : !g.items.length ? <p className={cx(ui.hint, s.dropHere)}>{t("dropHere")}</p>
-                : view === "list" ? g.items.map((p, i) => item(p, i, g.items, movable))
+              {!open ? null : view === "list" ? g.items.map((p, i) => item(p, i, g.items, movable))
                 : <div className={cx(home.grid, s.groupGrid)}>{g.items.map((p, i) => item(p, i, g.items, movable))}</div>}
             </Card>
-            {other && <span className={s.groupDrop} aria-hidden>→ {t(`status_${g.status}`)}</span>}
+            {g.status && g.status !== "done" && <span className={s.groupDrop} aria-hidden>→ {t(`status_${g.status}`)}</span>}
           </div>
         );
       })}
 
       {/* while dragging: every status within reach, whatever the scroll */}
-      {dragging && (
-        <div className={s.dropStrip} role="list" aria-label={t("changeStatusTo")} data-testid="drop-strip">
+      {strip && (
+        <div className={cx(s.dropStrip, strip.closing && s.dropStripClosing)} role="list" aria-label={t("changeStatusTo")} data-testid="drop-strip">
           <span className={s.dropStripLabel}>{t("changeStatusTo")}</span>
-          {(["wish", "gathered", "planned", "active", "paused", "done"] as const).filter((st) => st !== dragging.status).map((st) => (
+          {(["wish", "gathered", "planned", "active", "paused", "done"] as const).filter((st) => st !== strip.from).map((st) => (
             <span key={st} role="listitem" className={cx(s.dropChip, target === st && s.dropChipOn)} onDragOver={overStatus(st)} onDragLeave={() => target === st && setTarget(null)}
               onDrop={(e) => {
                 e.preventDefault();
-                moveTo(dragging, st);
+                if (dragging) moveTo(dragging, st);
               }} data-testid={`drop-${st}`}>{t(`status_${st}`)}</span>
           ))}
         </div>
