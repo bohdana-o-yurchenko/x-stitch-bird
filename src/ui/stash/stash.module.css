@@ -19,17 +19,6 @@
   align-items: center;
   gap: 6px;
 }
-.step {
-  display: inline-flex;
-  gap: 2px;
-}
-.minus {
-  min-width: 28px;
-}
-.label {
-  font-size: 13px;
-  color: var(--muted);
-}
 .cm {
   width: 64px;
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { accountUsage, createLibrary, type AccountUsage, type AttachedPhoto, type Library } from "@/editor/library";
 import type { PatternDetails } from "@/core/pattern/stats";
@@ -10,6 +9,7 @@ import { requestStart, takeHandedBack } from "@/editor/startRequest";
 import type { PatternSummary } from "@/editor/types";
 import { EDITOR, Link, useRouter } from "@/i18n/navigation";
 import { pickFile } from "@/platform/files";
+import { EmptyState } from "../common/EmptyState";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import { useRole } from "../account/useRole";
 import { Dropdown, Modal, cx, ui, type MenuItem } from "../common/widgets";
@@ -131,12 +131,9 @@ export default function HomeApp() {
         )}
 
         {nothing ? (
-          <section className={s.empty} data-testid="home-empty">
-            <Image src="/icon.svg" alt="" width={72} height={72} unoptimized />
-            <h1>{t("emptyTitle")}</h1>
-            <p className={ui.hint}>{t("emptyHint")}</p>
+          <EmptyState testId="home-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
             <NewButtons lib={lib} />
-          </section>
+          </EmptyState>
         ) : (
           <section>
             {/* as Projects' head (SPEC §15.83): the title and how many, search, the order, the view, what's beside, + New */}
@@ -172,7 +169,7 @@ export default function HomeApp() {
                 })}
               </div>
             )}
-            {q && !shown.length && <p className={ui.hint}>{t("noMatch")}</p>}
+            {q && !shown.length && <EmptyState title={t("noMatch")} />}
           </section>
         )}
       </main>

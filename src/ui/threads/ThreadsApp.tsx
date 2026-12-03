@@ -13,6 +13,9 @@ import { useSignedInOnly } from "../account/useSignedInOnly";
 import { Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
+import type { StashItem } from "@/core/stash/stash";
+import { EmptyState } from "../common/EmptyState";
+import { StashControls } from "../stash/StashControls";
 import { ColourPanel } from "./ColourPanel";
 import { countBy, MaterialsNav } from "./MaterialsNav";
 import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type InventoryView, type Item } from "./inventoryView";
@@ -33,6 +36,8 @@ import s from "./threads.module.css";
 const BUILT_IN = new Set([...BUILT_IN_THREAD_BRANDS, ...Object.keys(BEAD_CATALOGUES)]);
 
 type Editing = { kind: "thread" | "bead"; thread?: CustomColor; brand?: string; copyOf?: CustomColor } | null;
+
+const NONE: StashItem[] = [];
 
 const newId = () => `custom:${Math.random().toString(36).slice(2, 10)}`;
 
@@ -64,6 +69,12 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const plan = usePlan();
   const stash = useStash();
   const stashShort = useStashShort();
+  /** The stash by colour: looked up for every row of the list. */
+  const stashByRef = useMemo(() => {
+    const by = new Map<string, StashItem[]>();
+    for (const i of stash.items?.values() ?? []) by.set(i.ref, [...(by.get(i.ref) ?? []), i]);
+    return by;
+  }, [stash.items]);
   const [family, setFamily] = useState<Family | null>(null);
   const [series, setSeries] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(() => remembered(`stitchwork.${kind}sPicked`));
@@ -138,6 +149,14 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const pickBrand = (b: string | null) => {
     setBrand(b);
     setSeries(null);
+  };
+  const clearFilters = () => {
+    setQuery("");
+    setFamily(null);
+    setSeries(null);
+    setOnlyMine(false);
+    setInPatterns(false);
+    setStashFilter(null);
   };
   const ownOf = (c: CustomColor | null) => c ?? undefined;
 
@@ -240,14 +259,20 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
               <div className={s.scroll} data-testid="thread-scroll">
               {failed && <p className={ui.warn}>{t("unreachable")}</p>}
               {!threads && !failed && <p className={ui.hint}>{t("loading")}</p>}
-              {onlyMine && threads && !mine.length && <p className={ui.hint}>{t(kind === "thread" ? "empty" : "emptyBeads")}</p>}
               {byPatterns && !uses && <p className={ui.hint}>{t("readingPatterns")}</p>}
-              {byPatterns && uses && !usedCount && <p className={ui.hint}>{t("noneInPatterns")}</p>}
-              {byStash && stash.items && !stashSets[byStash].size && <p className={ui.hint}>{ts(`filterNone_${byStash}`)}</p>}
-              {!shown.length && (!onlyMine || mine.length > 0) && (!byPatterns || !!usedCount) && <p className={ui.hint}>{t("noMatch")}</p>}
+              {(threads || failed) && !shown.length && !(byPatterns && !uses) && (
+                <EmptyState testId="list-empty"
+                  title={onlyMine && threads && !mine.length ? t("emptyTitle") : byPatterns && !usedCount ? t("noneInPatterns") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : t("noMatch")}
+                  hint={onlyMine && threads && !mine.length ? t(kind === "thread" ? "empty" : "emptyBeads") : t("noMatchHint")}>
+                  <div className={home.emptyButtons}>
+                    <button type="button" className={ui.btn} onClick={clearFilters}>{t("clearFilters")}</button>
+                  </div>
+                </EmptyState>
+              )}
               {/* a first visit: the list waits for your own colours, so it doesn't reorder when they come */}
-              {(threads || failed) && <ThreadList items={shown} view={view} picked={pickedItem?.entry.id ?? null} onPick={(i) => show(i.entry)} onDuplicate={(i) => setEditing({ kind, copyOf: ownOf(i.own) ?? asCustom(i.entry) })}
-                stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.entry.id)) : undefined} />}
+              {(threads || failed) && shown.length > 0 && <ThreadList items={shown} view={view} picked={pickedItem?.entry.id ?? null} onPick={(i) => show(i.entry)} onDuplicate={(i) => setEditing({ kind, copyOf: ownOf(i.own) ?? asCustom(i.entry) })}
+                stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.entry.id)) : undefined}
+                controls={stitching && stash.items ? (i) => <StashControls entry={i.entry} kind={kind} items={stashByRef.get(i.entry.id) ?? NONE} held={plan?.held.get(i.entry.id)} canEdit={stash.level === "use"} /> : undefined} />}
               </div>
             </section>
             {panelShown && pickedItem && (

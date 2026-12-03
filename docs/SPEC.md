@@ -3268,6 +3268,15 @@ Support too.
 
 The map and the plan: `docs/backlog/navigation.md`.
 
+### 15.86 Floss, Beads, Fabrics: the list works (2026-12-03)
+- **The list** of Floss and Beads, stitching: a row has its stash — what can be taken on the left, the amount in the
+  middle (under it *set aside · free*), what can be added on the right (`ui/stash/StashControls.tsx`). Nothing to take: its
+  place stays empty. − and + are capsules (the sign once, the amounts beside it), the same in a colour's panel and on
+  Fabrics (there: pieces). Taking a part opens a whole: 1 m of one skein leaves 7 m. Without Pro: the amount alone. Narrow: under the name. Preciosa: a line per size.
+- **Nothing found** is the same bird as every empty page (`common/EmptyState.tsx`), with *Clear filters*.
+- **A deleted floss or bead stays deleted.** Opening a pattern that kept a copy used to put it back. Now colours join the
+  account only from a pattern new to it (and with one moved into it, §15.25).
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).

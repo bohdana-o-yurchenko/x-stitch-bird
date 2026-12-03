@@ -133,20 +133,58 @@ export function stepsFor(item: StashItem, e: Pick<ColorEntry, "brand" | "pack"> 
   return [];
 }
 
-/** The item with `n` (±) of a step; amounts never go below 0. */
-export function step(item: ThreadStash | BeadStash, s: StashStep, n = 1): ThreadStash | BeadStash {
-  const add = (v: number, d: number) => Math.max(0, Math.round((v + d) * 100) / 100);
+/** What the steps look up: a floss's brand (its skein's length), a bead's pack. */
+type Of = Partial<Pick<ColorEntry, "brand" | "pack">>;
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
+/** Metres taken (below 0: none left): the loose ones first, then a skein is opened — what's left of it is loose. */
+function takeMetres(item: ThreadStash, metres: number, e: Of | undefined): ThreadStash {
+  let { skeins, metres: loose } = item;
+  while (loose < metres && skeins > 0) {
+    skeins--;
+    loose += skeinMetres({ brand: e?.brand ?? "" });
+  }
+  return { ...item, skeins, metres: Math.max(0, r2(loose - metres)) };
+}
+
+/** Beads taken: the loose ones first, then a pack (of a known size) is opened. */
+function takeBeads(item: BeadStash, n: number, e: Of | undefined): BeadStash {
+  let { packs, loose } = item;
+  while (loose < n && packs > 0 && e?.pack) {
+    packs--;
+    loose += e.pack;
+  }
+  return { ...item, packs, loose: Math.max(0, loose - n) };
+}
+
+/**
+ * The item with `n` (±) of a step; amounts never go below 0. Taking a part of a whole opens it: 1 m of one skein leaves
+ * 7 m of it.
+ */
+export function step(item: ThreadStash | BeadStash, s: StashStep, n = 1, e?: Of): ThreadStash | BeadStash {
+  const add = (v: number, d: number) => Math.max(0, r2(v + d));
   if (item.what === "thread") {
     if (s === "skein") return { ...item, skeins: add(item.skeins, n) };
-    if (s === "metre") return { ...item, metres: add(item.metres, n) };
-    if (s === "half") return { ...item, metres: add(item.metres, n * HALF_METRE) };
-    return item;
+    if (s !== "metre" && s !== "half") return item;
+    const metres = n * (s === "half" ? HALF_METRE : 1);
+    return metres < 0 ? takeMetres(item, -metres, e) : { ...item, metres: add(item.metres, metres) };
   }
   if (s === "pack") return { ...item, packs: add(item.packs, n) };
-  if (s === "piece") return { ...item, loose: add(item.loose, n) };
-  if (s === "scrap") return { ...item, scraps: add(item.scraps, n) };
+  if (s === "piece") return n < 0 ? takeBeads(item, -n, e) : { ...item, loose: add(item.loose, n) };
+  if (s === "scrap") return n < 0 && !item.scraps ? takeBeads(item, -n * SCRAP_BEADS, e) : { ...item, scraps: add(item.scraps, n) };
   if (s === "grams5" || s === "grams10") return { ...item, grams: add(item.grams ?? 0, n * (s === "grams5" ? 5 : 10)) };
   return item;
+}
+
+/** There's something to take this step from — a whole can be opened for a part of it. */
+export function canTake(item: StashItem, s: StashStep, e?: Of): boolean {
+  if (item.what === "thread") return s === "skein" ? item.skeins > 0 : item.metres > 0 || item.skeins > 0;
+  if (item.what !== "bead") return false;
+  const openable = item.loose > 0 || (item.packs > 0 && !!e?.pack);
+  if (s === "pack") return item.packs > 0;
+  if (s === "piece") return openable;
+  if (s === "scrap") return item.scraps > 0 || openable;
+  return (item.grams ?? 0) > 0;
 }
 
 /** Nothing left: the entry can go. */

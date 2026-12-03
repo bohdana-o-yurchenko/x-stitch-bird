@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DMC_BY_CODE, libraryColor } from "../catalog/catalog";
-import { amountParts, beadCount, beadUnit, cleanStashItem, emptyBead, emptyThread, isEmpty, SCRAP_BEADS, step, stepsFor, threadMetres, type BeadStash, type ThreadStash } from "./stash";
+import { amountParts, beadCount, beadUnit, canTake, cleanStashItem, emptyBead, emptyThread, isEmpty, SCRAP_BEADS, step, stepsFor, threadMetres, type BeadStash, type ThreadStash } from "./stash";
 
 const dmc310 = DMC_BY_CODE.get("310")!;
 
@@ -27,6 +27,24 @@ describe("my stash (SPEC §15.70)", () => {
     expect([preciosa.grams, beadCount(preciosa, undefined)]).toEqual([5, 455]);
     expect(stepsFor(preciosa, { brand: "Preciosa" })).toEqual(["grams5", "grams10", "scrap"]);
     expect(isEmpty(emptyBead("bead:1"))).toBe(true);
+  });
+
+  it("a part taken of a whole opens it: metres of a skein, beads of a pack", () => {
+    const one: ThreadStash = { ...emptyThread("dmc:310"), skeins: 1 };
+    expect(canTake(one, "metre", dmc310) && canTake(one, "half", dmc310)).toBe(true);
+    expect(step(one, "metre", -1, dmc310)).toMatchObject({ skeins: 0, metres: 7 });
+    expect(step({ ...one, metres: 0.5 }, "metre", -1, dmc310)).toMatchObject({ skeins: 0, metres: 7.5 });
+    // Madeira's skein is 10 m; loose metres go first
+    expect(step(one, "half", -1, { brand: "Madeira" })).toMatchObject({ skeins: 0, metres: 9.5 });
+    expect(step({ ...one, metres: 2 }, "metre", -1, dmc310)).toMatchObject({ skeins: 1, metres: 1 });
+    // the last of it
+    expect(step({ ...one, skeins: 0, metres: 0.5 }, "metre", -1, dmc310)).toMatchObject({ skeins: 0, metres: 0 });
+    expect(canTake(emptyThread("dmc:310"), "half", dmc310)).toBe(false);
+    const pack: BeadStash = { ...emptyBead("bead:1"), packs: 1 };
+    expect(step(pack, "scrap", -1, { pack: 500 })).toMatchObject({ packs: 0, loose: 500 - SCRAP_BEADS });
+    expect(step(pack, "piece", -1, { pack: 4 })).toMatchObject({ packs: 0, loose: 3 });
+    // how many are in the pack isn't known: it stays whole
+    expect(canTake(pack, "scrap", {})).toBe(false);
   });
 
   it("only well-formed entries are kept", () => {

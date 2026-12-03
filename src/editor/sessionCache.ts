@@ -30,6 +30,9 @@ export function updateCached<T>(key: string, change: (v: T) => T) {
   if (values.has(key)) values.set(key, change(values.get(key) as T));
 }
 
+/** What's kept under `key` is out of date: read again next time. */
+export const forgetCachedKey = (key: string) => void values.delete(key);
+
 /** Signed out (or another account): nothing of the last one is kept. */
 export function forgetCached() {
   values.clear();

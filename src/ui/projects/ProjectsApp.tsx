@@ -11,9 +11,9 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { cx, ui } from "../common/widgets";
 import { Card } from "./Card";
 import { HomeFooter } from "../home/HomeHeader";
+import { EmptyState } from "../common/EmptyState";
 import home from "../home/home.module.css";
 import { useChoice } from "../threads/useChoice";
-import Image from "next/image";
 import { TopCard, TopCards } from "../home/Tiles";
 
 /** From this many projects on, the list gets search (as My designs). */
@@ -105,16 +105,13 @@ export default function ProjectsApp() {
         <QueueIntro />
 
         {list && !list.length ? (
-          <section className={home.empty} data-testid="projects-empty">
-            <Image src="/icon.svg" alt="" width={72} height={72} unoptimized />
-            <h1>{t("emptyTitle")}</h1>
-            <p className={ui.hint}>{t("emptyHint")}</p>
+          <EmptyState testId="projects-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
             {canEdit && (
               <div className={home.emptyButtons}>
                 <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => setAdding({})} data-testid="project-add">{t("add")}</button>
               </div>
             )}
-          </section>
+          </EmptyState>
         ) : (
           <section>
             {/* as My designs' head: the title and how many, search, the order, the view, what's beside, + New */}
@@ -139,7 +136,7 @@ export default function ProjectsApp() {
               <span data-testid="project-add">{newMenu}</span>
             </div>
             {!list || !shown ? <p className={ui.hint}>{projects.failed ? t("unreachable") : t("loading")}</p>
-              : q && !shown.length ? <p className={ui.hint}>{t("noMatch")}</p>
+              : q && !shown.length ? <EmptyState title={t("noMatch")} />
               : <ProjectGroups lib={lib} list={shown} plans={plans} patternOf={patternOf} patterns={patterns} stash={stashList} view={view} by={by} canEdit={canEdit} onNotice={setNotice} />}
           </section>
         )}

@@ -207,3 +207,55 @@
   color: var(--ink);
   font-size: 12.5px;
 }
+
+/* a row with its stash (stashControls.module.css): the colour on the left, the stash beside it — under it when narrow */
+.list {
+  container-type: inline-size;
+}
+.withControls {
+  display: flex;
+  align-items: center;
+  content-visibility: auto;
+  contain-intrinsic-height: auto 52px;
+}
+.withControls .item {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  gap: 10px;
+  padding-right: 4px;
+}
+.withControls .text {
+  flex-direction: column;
+  gap: 1px;
+}
+.withControls .text > * {
+  max-width: 100%;
+}
+.withControls .brand {
+  margin-left: 0;
+}
+/* the whole row is the one picked, not its name alone */
+.withControls:hover,
+.withControls:has(.item.on) {
+  background: var(--sel);
+}
+.withControls:has(.item.on) {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.withControls .item:hover,
+.withControls .item.on {
+  background: none;
+  box-shadow: none;
+}
+/* duplicating is in the colour's panel: no room for it here */
+.withControls .duplicate {
+  display: none;
+}
+@container (max-width: 600px) {
+  .withControls {
+    flex-direction: column;
+    align-items: stretch;
+    contain-intrinsic-height: auto 130px;
+  }
+}

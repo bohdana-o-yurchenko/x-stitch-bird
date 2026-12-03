@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
-import { amountParts, beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, FABRIC_CUTS, newPieceId, PRECIOSA_SIZES, step, stepsFor, type BeadStash, type FabricStash, type PreciosaSize, type StashItem, type StashStep, type ThreadStash } from "@/core/stash/stash";
+import { amountParts, beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, FABRIC_CUTS, newPieceId, PRECIOSA_SIZES, type BeadStash, type FabricStash, type PreciosaSize, type StashItem, type ThreadStash } from "@/core/stash/stash";
 import { stashOf, stashStore } from "@/editor/stash";
 import { cx, ui } from "../common/widgets";
 import panel from "../threads/colourPanel.module.css";
 import s from "./stash.module.css";
+import c from "./stashControls.module.css";
+import { Capsule, useStashSteps } from "./StashControls";
 import { useStash } from "./useStash";
 import { usePlan } from "../projects/useProjects";
 import { useProjectPicture } from "../projects/parts";
@@ -62,22 +64,17 @@ export function StashSection({ refId, entry, kind }: { refId: string; entry?: Co
 
 function Steps({ item, entry, canEdit, amount, label }: { item: ThreadStash | BeadStash; entry?: ColorEntry; canEdit: boolean; amount: (i: StashItem) => string; label?: string }) {
   const t = useTranslations("stash");
-  const steps = stepsFor(item, entry);
-  const has = (k: StashStep) => amountParts(item).some(([p]) => p === k || (k === "half" && p === "metre") || (k === "piece" && p === "bead") || ((k === "grams5" || k === "grams10") && p === "grams"));
+  const { take, add } = useStashSteps(entry?.code ?? "", entry)(item);
+  const some = amountParts(item).length > 0, said = amount(item);
   return (
-    <div className={s.steps}>
-      <p className={s.amount} data-testid="stash-amount">{label && <b>{label} </b>}{amount(item)}</p>
-      {canEdit && (
-        <div className={s.row}>
-          {steps.map((k) => (
-            <span key={k} className={s.step}>
-              <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => stashStore.put(step(item, k))} data-testid={`stash-add-${k}`}>+ {t(`step_${k}`)}</button>
-              {has(k) && <button type="button" className={cx(ui.btn, ui.sm, s.minus)} onClick={() => stashStore.put(step(item, k, -1))} aria-label={t("takeOne", { what: t(`step_${k}`) })} title={t("takeOne", { what: t(`step_${k}`) })}>−</button>}
-            </span>
-          ))}
+    <div className={c.card}>
+      <p key={said} className={cx(c.cardAmount, c.amount, !some && c.cardNone)} data-testid="stash-amount">{label && <span className={c.cardSize}>{label} </span>}{said}</p>
+      {canEdit ? (
+        <div className={c.cardButtons}>
+          {some && <Capsule sign="−" options={take} />}
+          <Capsule sign="+" options={add} />
         </div>
-      )}
-      {!canEdit && amountParts(item).length > 0 && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => stashStore.remove(item.id)}>{t("removeAll")}</button>}
+      ) : some && <div><button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => stashStore.remove(item.id)}>{t("removeAll")}</button></div>}
     </div>
   );
 }
@@ -88,6 +85,7 @@ function PreciosaSizes({ refId, entry, entries, canEdit }: { refId: string; entr
   const [size, setSize] = useState<PreciosaSize>(DEFAULT_PRECIOSA_SIZE);
   const sizes = Object.keys(PRECIOSA_SIZES) as PreciosaSize[];
   const shown = entries.length ? entries : [];
+  const steps = useStashSteps(entry.code, entry);
   const adding = entries.find((e) => e.size === size) ?? emptyBead(refId, size);
   return (
     <>
@@ -97,8 +95,7 @@ function PreciosaSizes({ refId, entry, entries, canEdit }: { refId: string; entr
           <select className={ui.input} aria-label={t("size")} value={size} onChange={(ev) => setSize(ev.target.value as PreciosaSize)}>
             {sizes.map((x) => <option key={x} value={x}>{x}</option>)}
           </select>
-          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => stashStore.put(step(adding, "grams5"))}>+ {t("step_grams5")}</button>
-          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => stashStore.put(step(adding, "grams10"))}>+ {t("step_grams10")}</button>
+          <Capsule sign="+" options={steps(adding).add} />
         </div>
       )}
       <p className={ui.hint}>{t("gramsHint")}</p>
@@ -130,8 +127,7 @@ function FabricPieces({ refId, pieces, canEdit, plan }: { refId: string; pieces:
       {lacking.length > 0 && <p className={s.lacking} data-testid="stash-lacking">{t("lackingFor", { names: lacking.map((n) => `«${n}»`).join(", ") })}</p>}
       {canEdit && (
         <div className={s.row}>
-          <span className={s.label}>{t("addPiece")}</span>
-          {FABRIC_CUTS.map(([w, h]) => <button key={`${w}x${h}`} type="button" className={cx(ui.btn, ui.sm)} onClick={() => add(w, h)} data-testid={`stash-cut-${w}x${h}`}>{t("cut", { w, h })}</button>)}
+          <Capsule sign="+" options={FABRIC_CUTS.map(([w, h]) => ({ id: `${w}x${h}`, label: `${w}×${h}`, title: t("addTo", { what: `${w}×${h}`, code: "" }).trim(), onClick: () => add(w, h) }))} />
           {!own && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setOwn({ w: "", h: "" })}>{t("ownSize")}</button>}
         </div>
       )}

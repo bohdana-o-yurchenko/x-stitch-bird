@@ -2,7 +2,7 @@ import { ORGANIZER } from "@/core/pattern/brands";
 import { DEMO_KREINIK } from "@/core/pattern/demo";
 import type { CustomColor, Pattern } from "@/core/pattern/types";
 import { invalidateColors } from "@/core/pattern/resolve";
-import { accountThreadApi } from "@/persistence";
+import { accountPatternApi, accountThreadApi } from "@/persistence";
 import type { Editor } from "../createEditor";
 
 /*
@@ -35,24 +35,35 @@ export class ThreadInventory {
   /** Signed in: fetch the inventory, then take in the open pattern's own threads. Signed out: none. */
   async load() {
     if (!this.ed.state.account) return this.set(null);
+    // asked before the open pattern is saved to the account: work made signed out isn't there yet
+    const p = this.ed.doc, known = this.mayJoin(p).length ? this.inAccount(p.id) : undefined;
     const list = await accountThreadApi.list();
     if (!list) return;
     this.set(list);
-    await this.withPattern(this.ed.doc);
+    await this.withPattern(this.ed.doc, this.ed.doc === p ? known : undefined);
+  }
+
+  private mayJoin = (p: Pattern) => Object.values(p.customs).filter((c) => !isProjectColour(c));
+
+  /** The account has this pattern (not known — unreachable: as if it had). */
+  private async inAccount(id: string): Promise<boolean> {
+    const theirs = await accountPatternApi.list();
+    return !theirs || theirs.some((x) => x.id === id);
   }
 
   /**
    * A pattern opened (or signed in with it open): its own threads not in the inventory join it — unless the
-   * inventory has the same thread already (brand + code) — and its copies of inventory threads catch up.
+   * inventory has the same thread already (brand + code) — and its copies of inventory threads catch up. They join
+   * only from a pattern new to the account: one it has brought its threads then, so a thread missing from the
+   * inventory since was deleted — and stays so (the pattern keeps its copy).
    */
-  async withPattern(p: Pattern) {
+  async withPattern(p: Pattern, known?: Promise<boolean>) {
     const list = this.list;
     if (!list) return;
     const byId = new Map(list.map((c) => [c.id, c]));
     const join: CustomColor[] = [];
     let changed = false;
-    for (const c of Object.values(p.customs)) {
-      if (isProjectColour(c)) continue;
+    for (const c of this.mayJoin(p)) {
       const theirs = byId.get(c.id);
       if (theirs) {
         if (differs(c, theirs)) {
@@ -65,7 +76,7 @@ export class ThreadInventory {
       invalidateColors(p);
       if (p === this.ed.doc) this.ed.changed({ keys: true });
     }
-    if (!join.length) return;
+    if (!join.length || (await (known ?? this.inAccount(p.id)))) return;
     const saved: CustomColor[] = [];
     for (const c of join) if (await accountThreadApi.save(c)) saved.push(c);
     this.set([...(this.list ?? []), ...saved]);

@@ -18,7 +18,8 @@ import { renderChartImage } from "@/render/exportChart";
 import { defaultCanvasTheme } from "@/render/theme";
 import { forgetAccountPresets } from "./presetsLibrary";
 import { forgetAccountSpecials } from "./specialsLibrary";
-import { fetchCached, forgetCached, peek, updateCached } from "./sessionCache";
+import { isProjectColour, sameThread } from "./threads/inventory";
+import { fetchCached, forgetCached, forgetCachedKey, peek, updateCached } from "./sessionCache";
 
 /*
  * Saved patterns outside the editor (SPEC §15.26, the My patterns page): this browser's and, signed in, the
@@ -362,6 +363,10 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
         const up = await accountPatternApi.save(doc);
         if (!up.ok && up.limit) return { moved: done, limit: up.limit };
         if (!up.ok) continue;
+        // its own threads and beads come along (SPEC §15.28); opened later, it's one the account knows
+        const own = await accountThreadApi.list();
+        if (own) for (const c of Object.values(doc.customs ?? {})) if (!isProjectColour(c) && !own.some((x) => x.id === c.id || sameThread(x, c))) await accountThreadApi.save(c);
+        forgetCachedKey("threads");
         persistence.pictures?.push(id);
         const canvas = await drawPreview(id).catch(() => null);
         if (canvas) await new Promise<void>((ok) => canvas.toBlob((b) => void (b ? accountPatternApi.putPreview(id, b) : Promise.resolve()).finally(ok), "image/png"));

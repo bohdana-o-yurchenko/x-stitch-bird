@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Icon } from "../common/Icon";
 import { cx } from "../common/widgets";
@@ -11,7 +11,7 @@ import s from "./threadList.module.css";
  * Colours in one of two views: a gallery of big swatches, or a compact list (one line each). A bead's swatch is
  * round; your own have a dot. Picking one shows it (its panel).
  */
-export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPick, onDuplicate, swatchClass, sub, stash }: {
+export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPick, onDuplicate, swatchClass, sub, stash, controls }: {
   items: readonly I[];
   view: InventoryView;
   picked?: string | null;
@@ -23,6 +23,8 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
   sub?: (i: I) => string;
   /** How much of it is in the stash, in words (none: not there) — a mark on the card, a column in the list. */
   stash?: (i: I) => string | null;
+  /** In the list: the item's stash, with its buttons, beside its name (instead of the words). */
+  controls?: (i: I) => ReactNode;
 }) {
   const t = useTranslations("threadsPage");
   // the arrows move the pick round the grid (up and down by a row of the gallery)
@@ -36,12 +38,15 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
     onPick(next);
     ev.currentTarget.querySelector<HTMLElement>(`[data-colour="${CSS.escape(next.entry.id)}"]`)?.focus();
   };
+  const withControls = view === "compact" && !!controls;
+  // of one brand only, its name in every row says nothing
+  const showBrand = !!sub || items.some((i) => i.entry.brand !== items[0]!.entry.brand);
   return (
     <ul className={cx(s.list, s[view])} data-testid="thread-list" data-view={view} onKeyDown={move}>
       {items.map((i) => {
         const e = i.entry, has = stash?.(i) ?? null;
         return (
-          <li key={e.id} className={s.row}>
+          <li key={e.id} className={cx(s.row, withControls && s.withControls)}>
             <button type="button" className={cx(s.item, picked === e.id && s.on)} onClick={() => onPick(i)} aria-label={t("show", { brand: e.brand, code: e.code })} aria-current={picked === e.id || undefined} data-colour={e.id}>
               <span className={cx(s.swatch, e.kind === "bead" && s.round, swatchClass?.(i))} style={{ backgroundColor: e.hex }} />
               {has && view === "gallery" && <span className={s.stashMark} title={t("inStash", { amount: has })} data-testid="stash-mark"><Icon name="spool" size={13} /></span>}
@@ -51,10 +56,11 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
                   {!!i.own && <span className={s.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" />}
                 </b>
                 {e.name && e.name !== e.code && <span className={s.name}>{e.name}</span>}
-                {has && view === "compact" && <small className={s.stashAmount} title={t("inStash", { amount: has })} data-testid="stash-mark">{has}</small>}
-                <small className={s.brand}>{sub ? sub(i) : e.brand}</small>
+                {has && view === "compact" && !withControls && <small className={s.stashAmount} title={t("inStash", { amount: has })} data-testid="stash-mark">{has}</small>}
+                {(!withControls || showBrand) && <small className={s.brand}>{sub ? sub(i) : e.brand}</small>}
               </span>
             </button>
+            {withControls && controls!(i)}
             <button type="button" className={s.duplicate} onClick={() => onDuplicate(i)} title={t("duplicateOne", { code: e.code })} aria-label={t("duplicateOne", { code: e.code })}>⧉</button>
           </li>
         );

@@ -11,6 +11,9 @@ import { useSignedInOnly } from "../account/useSignedInOnly";
 import { Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
+import type { FabricStash } from "@/core/stash/stash";
+import { FabricStashControls } from "../stash/StashControls";
+import { EmptyState } from "../common/EmptyState";
 import { countBy, MaterialsNav } from "../threads/MaterialsNav";
 import { stashOf } from "@/editor/stash";
 import { StashNote, StashSection, useStashShort } from "../stash/StashSection";
@@ -25,6 +28,8 @@ import { useWide } from "../threads/useWide";
 import s from "../threads/threads.module.css";
 import { FabricDialog, type FabricFields } from "./FabricDialog";
 import { FabricPanel } from "./FabricPanel";
+
+const NONE: FabricStash[] = [];
 
 export type FabricItem = Item<Fabric> & { fabric: Fabric };
 
@@ -54,6 +59,12 @@ export default function FabricsApp() {
   const plan = usePlan();
   const stash = useStash();
   const stashShort = useStashShort();
+  /** The stash's pieces by fabric: looked up for every row of the list. */
+  const piecesByRef = useMemo(() => {
+    const by = new Map<string, FabricStash[]>();
+    for (const i of stash.items?.values() ?? []) if (i.what === "fabric") by.set(i.ref, [...(by.get(i.ref) ?? []), i]);
+    return by;
+  }, [stash.items]);
   const ts = useTranslations("stash");
   const [family, setFamily] = useState<Family | null>(null);
   const [type, setType] = useState<FabricType | null>(null);
@@ -101,6 +112,15 @@ export default function FabricsApp() {
     try {
       localStorage.setItem("stitchwork.fabricsPicked", f.id);
     } catch {}
+  };
+  const clearFilters = () => {
+    setQuery("");
+    setFamily(null);
+    setArticle(null);
+    setType(null);
+    setCount(null);
+    setOnlyMine(false);
+    setStashFilter(null);
   };
   const save = async (fields: FabricFields) => {
     const f: Fabric = { ...fields, id: editing?.fabric?.id ?? newOwnFabricId(), checked: false, own: true };
@@ -184,9 +204,16 @@ export default function FabricsApp() {
             </div>
             <div className={s.scroll}>
               {failed && <p className={ui.warn}>{tt("unreachable")}</p>}
-              {onlyMine && own && !own.length && <p className={ui.hint}>{t("emptyOwn")}</p>}
-              {!shown.length && (!onlyMine || !!own?.length) && <p className={ui.hint}>{tt("noMatch")}</p>}
-              {(own || failed) && <ThreadList
+              {(own || failed) && !shown.length && (
+                <EmptyState testId="list-empty"
+                  title={onlyMine && own && !own.length ? t("emptyOwnTitle") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : tt("noMatch")}
+                  hint={onlyMine && own && !own.length ? t("emptyOwn") : tt("noMatchHint")}>
+                  <div className={home.emptyButtons}>
+                    <button type="button" className={ui.btn} onClick={clearFilters}>{tt("clearFilters")}</button>
+                  </div>
+                </EmptyState>
+              )}
+              {(own || failed) && shown.length > 0 && <ThreadList
                 items={shown}
                 view={view}
                 picked={pickedItem?.fabric.id ?? null}
@@ -195,6 +222,7 @@ export default function FabricsApp() {
                 swatchClass={(i) => (i.fabric.look ? undefined : UNKNOWN_SWATCH)}
                 sub={(i) => (maker ? i.entry.series! : `${i.fabric.maker} ${i.entry.series}`)}
                 stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.fabric.id)) : undefined}
+                controls={stitching && stash.items ? (i) => <FabricStashControls refId={i.fabric.id} code={i.fabric.code} pieces={piecesByRef.get(i.fabric.id) ?? NONE} booked={plan?.pieces} canEdit={stash.level === "use"} /> : undefined}
               />}
             </div>
           </section>

@@ -7,14 +7,14 @@ import { testEditor } from "../../../tests/support/editorHarness";
 const thread = (id: string, brand: string, code: string, o: Partial<CustomColor> = {}): CustomColor => ({ id, kind: "thread", brand, code, name: code, hex: "#112233", ...o });
 
 /** The account's /api/threads: lists `there`, records what's saved. */
-function server(there: CustomColor[]) {
+function server(there: CustomColor[], patterns: { id: string }[] = []) {
   const saved: CustomColor[] = [];
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     if (init?.method === "PUT") {
       saved.push(JSON.parse(init.body as string));
       return new Response(null, { status: 204 });
     }
-    return Response.json(url.endsWith("/api/threads") ? there : []);
+    return Response.json(url.endsWith("/api/threads") ? there : url.endsWith("/api/patterns") ? patterns : []);
   });
   return saved;
 }
@@ -35,6 +35,19 @@ describe("your own threads in the account (SPEC §15.28)", () => {
     expect(saved.map((c) => c.id)).toEqual(["custom:a"]);
     // and the user is told what joined (SPEC §15.42)
     expect(ed.state.toasts.map((t) => [t.key, t.values])).toContainEqual(["toasts.ownAdded", { count: 1, names: "Kreinik 032" }]);
+  });
+
+  it("a thread deleted from the account stays deleted when a pattern with a copy of it is opened", async () => {
+    const { ed } = testEditor(4, 4);
+    ed.doc.customs["custom:gone"] = thread("custom:gone", "Kreinik", "032");
+    const saved = server([thread("custom:x", "DMC", "B5200")], [{ id: ed.doc.id }]);
+    ed.setAccount({ id: "u", email: "u@x" });
+    await vi.waitFor(() => expect(ed.state.inventory).not.toBeNull());
+    await ed.inventory.withPattern(ed.doc);
+    expect(saved).toEqual([]);
+    expect(ed.state.inventory!.map((c) => c.id)).toEqual(["custom:x"]);
+    // the pattern keeps its copy
+    expect(ed.doc.customs["custom:gone"]).toBeDefined();
   });
 
   it("a pattern's copy catches up with the inventory; picking a thread gives the pattern a copy, brand too", async () => {
