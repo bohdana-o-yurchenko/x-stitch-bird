@@ -1464,7 +1464,9 @@
     "moreAbout": "Equivalents and similar colours",
     "noMatchHint": "Try another search, or clear the filters.",
     "clearFilters": "Clear filters",
-    "emptyTitle": "Nothing of your own yet"
+    "emptyTitle": "Nothing of your own yet",
+    "panelEmpty": "Nothing picked",
+    "panelEmptyHint": "Pick something in the list to see its details here."
   },
   "materials": {
     "heading": "This pattern uses",
@@ -2190,13 +2192,12 @@
     "none": "none yet",
     "amount_skein": "{n, plural, one {# skein} other {# skeins}}",
     "amount_metre": "{n} m",
-    "amount_scrap": "{n, plural, one {leftovers} other {leftovers ×#}}",
     "amount_pack": "{n, plural, one {# pack} other {# packs}}",
     "amount_grams": "{n} g",
     "amount_bead": "{n, plural, one {# bead} other {# beads}}",
     "step_skein": "skein",
     "step_metre": "1 m",
-    "step_scrap": "leftovers",
+    "step_scrap": "{n} beads",
     "step_pack": "pack",
     "step_piece": "1 bead",
     "step_grams5": "5 g",

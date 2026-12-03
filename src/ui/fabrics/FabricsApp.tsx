@@ -14,6 +14,7 @@ import home from "../home/home.module.css";
 import type { FabricStash } from "@/core/stash/stash";
 import { FabricStashControls } from "../stash/StashControls";
 import { missingByRef } from "@/core/projects/plan";
+import { EmptyPanel } from "../threads/EmptyPanel";
 import { EmptyState } from "../common/EmptyState";
 import { countBy, MaterialsNav } from "../threads/MaterialsNav";
 import { stashOf } from "@/editor/stash";
@@ -228,6 +229,7 @@ export default function FabricsApp() {
               />}
             </div>
           </section>
+          {wide && !pickedItem && <EmptyPanel />}
           {panelShown && pickedItem && (
             <FabricPanel
               fabric={pickedItem.fabric}

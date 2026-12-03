@@ -22,7 +22,7 @@ import { Icon } from "../common/Icon";
 import { libraryColor } from "@/core/catalog/catalog";
 import { Link } from "@/i18n/navigation";
 
-/** "2 skeins · 1 m · leftovers" — an entry's amount in words. */
+/** "2 skeins · 1 m" — an entry's amount in words. */
 export function useAmount() {
   const t = useTranslations("stash");
   return (item: StashItem) => (item.what === "fabric" ? t("piece", { w: item.w, h: item.h }) : amountParts(item).map(([k, n]) => t(`amount_${k}`, { n })).join(" · ") || t("none"));
@@ -37,7 +37,7 @@ export function useStashShort() {
 
 /**
  * "My stash" in a colour's or fabric's panel (SPEC §15.70): how much is there, and one-tap steps to add or take —
- * floss: skein, 1 m, leftovers; seed beads: pack, leftovers; big beads: piece, pack; Preciosa: 5 g, 10 g, leftovers,
+ * floss: skein, 1 m, 0.5 m; seed beads: pack, 30 beads; big beads: piece, pack; Preciosa: 5 g, 10 g, 30 beads,
  * per size; fabric: pieces, by the usual cuts or one's own size. Read-only without the stitching role (§15.79).
  */
 export function StashSection({ refId, entry, kind }: { refId: string; entry?: ColorEntry; kind: "thread" | "bead" | "fabric" }) {

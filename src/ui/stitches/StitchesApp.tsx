@@ -18,6 +18,7 @@ import { PatternRow } from "../threads/ColourPanel";
 import panel from "../threads/colourPanel.module.css";
 import th from "../threads/threads.module.css";
 import { useWide } from "../threads/useWide";
+import { EmptyPanel } from "../threads/EmptyPanel";
 import s from "./stitches.module.css";
 
 /** What the stitch editor is open for: a new one, one's own to change, or a new one starting from another. */
@@ -131,6 +132,7 @@ export default function StitchesApp() {
             </ul>
           </section>
 
+          {wide && !current && <EmptyPanel />}
           {panelShown && current && (
             <StitchPanel
               key={current.id}

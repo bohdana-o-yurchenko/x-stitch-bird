@@ -23,6 +23,8 @@ describe("my stash (SPEC §15.70)", () => {
     expect(beadUnit({ brand: "Preciosa" })).toBe("weight");
     const seed = step(step(emptyBead("bead:00557"), "pack"), "scrap") as BeadStash;
     expect(beadCount(seed, { pack: 500 })).toBe(500 + SCRAP_BEADS);
+    // said as beads: a few added at a time, and those of an opened pack, are one number
+    expect(amountParts({ ...seed, scraps: 2, loose: 5 })).toEqual([["pack", 1], ["bead", 2 * SCRAP_BEADS + 5]]);
     const preciosa = step(emptyBead("preciosa:13600", "10/0"), "grams5") as BeadStash;
     expect([preciosa.grams, beadCount(preciosa, undefined)]).toEqual([5, 455]);
     expect(stepsFor(preciosa, { brand: "Preciosa" })).toEqual(["grams5", "grams10", "scrap"]);
@@ -43,6 +45,13 @@ describe("my stash (SPEC §15.70)", () => {
     const pack: BeadStash = { ...emptyBead("bead:1"), packs: 1 };
     expect(step(pack, "scrap", -1, { pack: 500 })).toMatchObject({ packs: 0, loose: 500 - SCRAP_BEADS });
     expect(step(pack, "piece", -1, { pack: 4 })).toMatchObject({ packs: 0, loose: 3 });
+    // Preciosa: out of the grams, by the size (10/0: 91 a gram); the last of them; what's loose goes first
+    const grams: BeadStash = { ...emptyBead("preciosa:1", "10/0"), grams: 5 };
+    expect(canTake(grams, "scrap", { brand: "Preciosa" })).toBe(true);
+    expect(step(grams, "scrap", -1, { brand: "Preciosa" })).toMatchObject({ grams: 4.67, loose: 0 });
+    expect(step({ ...grams, size: "6/0" }, "scrap", -1, {})).toMatchObject({ grams: 2.69 });
+    expect(step({ ...grams, grams: 0.1 }, "scrap", -1, {})).toMatchObject({ grams: 0 });
+    expect(step({ ...grams, scraps: 1 }, "scrap", -1, {})).toMatchObject({ grams: 5, scraps: 0 });
     // how many are in the pack isn't known: it stays whole
     expect(canTake(pack, "scrap", {})).toBe(false);
   });

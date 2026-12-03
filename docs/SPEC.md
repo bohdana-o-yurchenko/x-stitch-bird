@@ -2956,9 +2956,9 @@ stitching role's (§15.68, §15.79).
 - **Floss**: *+ skein · + 1 m · + 0.5 m*, with − beside each that has some; the amount in words (*2 skeins ·
   1.5 m*). No "leftovers" for floss (decided 2026-12-01): a short length is half a metre; leftovers saved before read
   as 0.5 m each. Usable metres = skeins × the brand's skein (DMC 8 m, Madeira 10 m) + loose metres.
-- **Beads**: seed beads *+ pack · + leftovers* (≈ 30 beads each); beads that come ≤ 40 a pack (Treasures, pebbles,
+- **Beads**: seed beads *+ pack · + 30 beads* (a few left over, counted as 30); beads that come ≤ 40 a pack (Treasures, pebbles,
   bugles) by piece: *+ 1 bead · + pack*; **Preciosa** by weight: per size (6/0, 8/0, 10/0, 11/0; 10/0 first) *+ 5 g ·
-  + 10 g · + leftovers*, ≈ 13 / 42 / 91 / 130 beads a gram (a table credited to Preciosa — to check against its
+  + 10 g · + 30 beads*, ≈ 13 / 42 / 91 / 130 beads a gram (a table credited to Preciosa — to check against its
   infocard).
 - **Fabric**: pieces, each its own entry with its size: *+ piece* **25 × 35 · 35 × 50 · 50 × 70** cm, or *Other
   size…* (cm only); ✕ removes a piece.
@@ -3272,9 +3272,10 @@ The map and the plan: `docs/backlog/navigation.md`.
 - **The list** of Floss and Beads, stitching: a row has its stash — what can be taken on the left, the amount in the
   middle (under it, when some is set aside, a thin bar of it — *set aside · free* is its hint — and in red what the open projects lack), what can be added on the right (`ui/stash/StashControls.tsx`). Nothing to take: its
   place stays empty. − and + are plain words in line (the sign once, the amounts beside it; pointed at, underlined), the same in a colour's panel and on
-  Fabrics (there: pieces). Taking a part opens a whole: 1 m of one skein leaves 7 m. Without Pro: the amount alone. Narrow: under the name. Preciosa: a line per size.
+  Fabrics (there: pieces). Taking a part opens a whole: 1 m of one skein leaves 7 m;
+  30 beads come out of a pack, or out of Preciosa's grams. Without Pro: the amount alone. Narrow: under the name. Preciosa: a line per size.
 - **A click anywhere on a row** shows the colour in the panel; − and + don't.
-- **Nothing found** is the same bird as every empty page (`common/EmptyState.tsx`), with *Clear filters*.
+- **Nothing found** is the same bird as every empty page (`common/EmptyState.tsx`), with *Clear filters*. The panel's column stays, with an empty state of its own (`threads/EmptyPanel.tsx`).
 - **A deleted floss or bead stays deleted.** Opening a pattern that kept a copy used to put it back. Now colours join the
   account only from a pattern new to it (and with one moved into it, §15.25).
 

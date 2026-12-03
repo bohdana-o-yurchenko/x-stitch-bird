@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { libraryColor } from "@/core/catalog/catalog";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import type { Held } from "@/core/projects/plan";
-import { beadUnit, canTake, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, FABRIC_CUTS, newPieceId, step, stepsFor, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
+import { beadUnit, canTake, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, FABRIC_CUTS, newPieceId, SCRAP_BEADS, step, stepsFor, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
 import { stashStore } from "@/editor/stash";
 import { cx } from "../common/widgets";
 import { useAmount } from "./StashSection";
@@ -41,7 +41,7 @@ export function useStashSteps(code: string, entry: ColorEntry | undefined) {
   return (item: ThreadStash | BeadStash) => {
     const steps = stepsFor(item, entry);
     const option = (k: (typeof steps)[number], d: 1 | -1): CapsuleOption => {
-      const what = t(`step_${k}`);
+      const what = t(`step_${k}`, { n: SCRAP_BEADS });
       return { id: k, label: what, title: t(d < 0 ? "takeFrom" : "addTo", { what, code }), disabled: d < 0 && !canTake(item, k, entry), onClick: () => stashStore.put(step(item, k, d, entry)) };
     };
     return { take: [...steps].reverse().map((k) => option(k, -1)), add: steps.map((k) => option(k, 1)) };

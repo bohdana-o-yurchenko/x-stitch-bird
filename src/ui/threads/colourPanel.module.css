@@ -19,6 +19,36 @@
     width: 300px;
   }
 }
+/* nothing to show: the column keeps its place, quietly */
+.emptyPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-style: dashed;
+  background: none;
+  color: var(--muted);
+}
+.emptyPanel b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.emptyPanel p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.emptySwatch {
+  height: 116px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: var(--surface2);
+}
+.emptyRound {
+  width: 96px;
+  height: 96px;
+  align-self: center;
+  border-radius: 50%;
+}
 .sheet {
   position: fixed;
   left: 0;

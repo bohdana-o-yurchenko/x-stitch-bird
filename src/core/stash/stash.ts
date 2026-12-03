@@ -147,14 +147,16 @@ function takeMetres(item: ThreadStash, metres: number, e: Of | undefined): Threa
   return { ...item, skeins, metres: Math.max(0, r2(loose - metres)) };
 }
 
-/** Beads taken: the loose ones first, then a pack (of a known size) is opened. */
+/** Beads taken: the loose ones first, then a pack (of a known size) is opened, then out of the grams (by the size). */
 function takeBeads(item: BeadStash, n: number, e: Of | undefined): BeadStash {
   let { packs, loose } = item;
   while (loose < n && packs > 0 && e?.pack) {
     packs--;
     loose += e.pack;
   }
-  return { ...item, packs, loose: Math.max(0, loose - n) };
+  const left = Math.max(0, n - loose);
+  const grams = item.grams && left ? { grams: Math.max(0, r2(item.grams - left / PRECIOSA_SIZES[item.size ?? DEFAULT_PRECIOSA_SIZE])) } : {};
+  return { ...item, packs, loose: Math.max(0, loose - n), ...grams };
 }
 
 /**
@@ -183,7 +185,7 @@ export function canTake(item: StashItem, s: StashStep, e?: Of): boolean {
   const openable = item.loose > 0 || (item.packs > 0 && !!e?.pack);
   if (s === "pack") return item.packs > 0;
   if (s === "piece") return openable;
-  if (s === "scrap") return item.scraps > 0 || openable;
+  if (s === "scrap") return item.scraps > 0 || openable || (item.grams ?? 0) > 0;
   return (item.grams ?? 0) > 0;
 }
 
@@ -200,10 +202,10 @@ export const threadMetres = (item: ThreadStash, e: Pick<ColorEntry, "brand"> | u
 export const beadCount = (item: BeadStash, e: Pick<ColorEntry, "pack"> | undefined) =>
   item.packs * (e?.pack ?? 0) + item.loose + item.scraps * SCRAP_BEADS + Math.floor((item.grams ?? 0) * PRECIOSA_SIZES[item.size ?? DEFAULT_PRECIOSA_SIZE]);
 
-/** One stash entry's amount, as parts to say: [["skein", 2], ["metre", 1.5]] — zeros left out. */
+/** One stash entry's amount, as parts to say: [["skein", 2], ["metre", 1.5]] — zeros left out; loose beads are one number. */
 export function amountParts(item: StashItem): [StashStep | "grams" | "bead", number][] {
   if (item.what === "thread") return ([["skein", item.skeins], ["metre", item.metres]] as [StashStep, number][]).filter(([, n]) => n > 0);
-  if (item.what === "bead") return ([["pack", item.packs], ["grams", item.grams ?? 0], ["bead", item.loose], ["scrap", item.scraps]] as [StashStep | "grams" | "bead", number][]).filter(([, n]) => n > 0);
+  if (item.what === "bead") return ([["pack", item.packs], ["grams", item.grams ?? 0], ["bead", item.loose + item.scraps * SCRAP_BEADS]] as [StashStep | "grams" | "bead", number][]).filter(([, n]) => n > 0);
   return [];
 }
 

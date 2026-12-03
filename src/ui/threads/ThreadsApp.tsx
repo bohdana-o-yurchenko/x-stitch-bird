@@ -15,6 +15,7 @@ import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import type { StashItem } from "@/core/stash/stash";
 import { missingByRef } from "@/core/projects/plan";
+import { EmptyPanel } from "./EmptyPanel";
 import { EmptyState } from "../common/EmptyState";
 import { StashControls } from "../stash/StashControls";
 import { ColourPanel } from "./ColourPanel";
@@ -277,6 +278,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
                 controls={stitching && stash.items ? (i) => <StashControls entry={i.entry} kind={kind} items={stashByRef.get(i.entry.id) ?? NONE} held={plan?.held.get(i.entry.id)} missing={missing.get(i.entry.id)} canEdit={stash.level === "use"} /> : undefined} />}
               </div>
             </section>
+            {wide && !pickedItem && <EmptyPanel round={kind === "bead"} />}
             {panelShown && pickedItem && (
               <ColourPanel
                 item={pickedItem}
