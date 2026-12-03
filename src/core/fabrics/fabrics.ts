@@ -1,4 +1,4 @@
-import { DMC_BY_CODE } from "../catalog/catalog";
+import { DMC_BY_CODE, dmcLabel } from "../catalog/catalog";
 import { makeColor, mixHex, type ColorEntry } from "../color/colorEntry";
 import data from "./data/fabrics.json";
 
@@ -68,7 +68,7 @@ export function lookHex(look: Look | null): string | null {
 }
 
 /** "DMC 3865", "DMC 3865 + Ecru", or null for a colour of its own. */
-export const lookLabel = (look: Look | null): string | null => (look && "dmc" in look ? `DMC ${look.dmc.join(" + ")}` : null);
+export const lookLabel = (look: Look | null): string | null => (look && "dmc" in look ? `DMC ${look.dmc.map(dmcLabel).join(" + ")}` : null);
 
 /** What a fabric is called in one line: "Zweigart Lugana 25 ct · 101". */
 export const fabricName = (f: Fabric): string => `${articleName(f)} · ${f.code}${f.colourName && f.colourName !== f.code ? ` ${f.colourName}` : ""}`;

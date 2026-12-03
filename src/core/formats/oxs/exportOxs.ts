@@ -1,6 +1,6 @@
 import { computeUsage, entryCount, partialCount } from "../../calculator/usage";
 import { perInch } from "../../pattern/createPattern";
-import { getBeadWord } from "../../catalog/catalog";
+import { dmcNumber, getBeadWord } from "../../catalog/catalog";
 import { materialsOf, ORGANIZER } from "../../pattern/brands";
 import type { ColorEntry } from "../../color/colorEntry";
 import { resolveColor } from "../../pattern/resolve";
@@ -102,7 +102,7 @@ export function exportOxs(p: Pattern): string {
   // brands named in numbers unless the pattern keeps to the one other apps assume (SPEC §15.42)
   const brands = usedColours(p, used);
   const prefixed = { thread: brands.thread.size > 1 || (brands.thread.size === 1 && !brands.thread.has(ASSUMED.thread)), bead: brands.bead.size > 1 || (brands.bead.size === 1 && !brands.bead.has(ASSUMED.bead)) };
-  const label = (c: ColorEntry) => (c.brand === ORGANIZER ? (c.kind === "bead" ? `${getBeadWord()} ${c.code}` : c.code) : prefixed[c.kind === "bead" ? "bead" : "thread"] ? `${SHORT_BRAND[c.brand] ?? c.brand} ${c.code}` : c.code);
+  const label = (c: ColorEntry) => (c.brand === ORGANIZER ? (c.kind === "bead" ? `${getBeadWord()} ${c.code}` : c.code) : prefixed[c.kind === "bead" ? "bead" : "thread"] ? `${SHORT_BRAND[c.brand] ?? c.brand} ${dmcNumber(c)}` : dmcNumber(c));
   const items: Item[] = [];
   const keyItem = new Map<KeyIndex, number>(), beadItem = new Map<string, number>(), beadKind = new Map<string, string>();
   const beadIndex = (e: ColorEntry, entry: KeyEntry) => {

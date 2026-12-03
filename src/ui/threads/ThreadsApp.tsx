@@ -150,6 +150,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
     } catch {}
   };
   const pickBrand = (b: string | null) => {
+    if (b !== brand) setQuery("");
     setBrand(b);
     setSeries(null);
   };

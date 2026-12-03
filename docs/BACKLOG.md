@@ -14,6 +14,11 @@ bugs on dev preview
 
 create project without pattern doens't work at all. floss doesn't get added 
 
+i create new floss - i expect it to get selected. if in new brand - to get switched to that brand 
+ALSO the brand selector is ugly. it's great that it supports exsisting and new brands. but it should be consistent (a dediccated dropdown selector )
+to be reused in other forms 
+
+
 DONE when i focus the seach bar on any page (floss, bead, fabric) - the field shall entrer in override mode. 
 
 

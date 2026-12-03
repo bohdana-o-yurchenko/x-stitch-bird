@@ -1,6 +1,6 @@
 import { deltaE2, deltaE2000 } from "../color/colorMath";
 import type { ColorEntry } from "../color/colorEntry";
-import { BEAD_CATALOGUES, DMC, DMC_BY_CODE, THREAD_CATALOGUES } from "./catalog";
+import { BEAD_CATALOGUES, DMC, DMC_BY_CODE, dmcNumber, THREAD_CATALOGUES } from "./catalog";
 
 /*
  * What the Floss and Beads pages tell about one colour (SPEC §15.57): its colour family, the nearest colours of the
@@ -137,7 +137,7 @@ export interface Match {
 }
 
 /** The DMC number a colour stands for on a conversion chart: its own for DMC, its equivalent for the others. */
-const dmcOf = (e: ColorEntry) => (e.brand === "DMC" ? e.code : e.dmc);
+const dmcOf = (e: ColorEntry) => (e.brand === "DMC" ? dmcNumber(e) : e.dmc);
 
 /**
  * The same colour in each other brand of `catalogues` (thread brands for floss, bead brands for beads): the chart's

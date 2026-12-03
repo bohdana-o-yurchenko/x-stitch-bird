@@ -1,4 +1,4 @@
-import { brandCode } from "../../catalog/catalog";
+import { brandCode, dmcNumber } from "../../catalog/catalog";
 import { chartLines } from "../../layers/registry";
 import { hexToRgb, luma } from "../../color/colorMath";
 import { resolveColor } from "../../pattern/resolve";
@@ -157,7 +157,7 @@ export async function patternKeeperPdf(p: Pattern, report: PkReport, o: PkPdfOpt
   const rows = [...report.supported].sort(([a], [b]) => a - b).map(([k, count]) => {
     const e = p.key[k]!, c = resolveColor(p, e.src), threads = c?.parts?.map((q) => q.entry) ?? (c ? [c] : []);
     // "DMC" "310", and for a blend "DMC" "310" "+" "DMC" "321"
-    const words = threads.flatMap((t, i) => [...(i ? ["+"] : []), ...brandCode(t).split(" ")]);
+    const words = threads.flatMap((t, i) => [...(i ? ["+"] : []), ...brandCode({ ...t, code: dmcNumber(t) }).split(" ")]);
     return {
       glyph: glyphs.get(k),
       hex: c?.hex ?? "#cccccc",

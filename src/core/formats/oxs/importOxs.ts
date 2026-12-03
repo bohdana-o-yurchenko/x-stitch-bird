@@ -23,7 +23,7 @@ export interface OxsImportOptions {
 }
 
 const DMC_LC = new Map(DMC.map((e) => [e.code.toLowerCase(), e]));
-DMC_LC.set("blanc", DMC_BY_CODE.get("White")!);
+DMC_LC.set("white", DMC_BY_CODE.get("White")!);
 DMC_LC.set("wht", DMC_BY_CODE.get("White")!);
 
 /** Brands other apps name in an OXS number or name, and their catalogue prefixes. */

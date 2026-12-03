@@ -78,8 +78,8 @@ Palette, as written in the file (index, number, name)
 #2  DMC White — the code is a word
      box: cells 20–24,6–7
      in the file: <stitch>; number "DMC White"
-     · cell 20,6: whole cross DMC White, 2 strands
-     · cell 21,6: whole cross DMC White, 2 strands
+     · cell 20,6: whole cross DMC Blanc, 2 strands
+     · cell 21,6: whole cross DMC Blanc, 2 strands
 
 #3  DMC Ecru
      box: cells 30–34,6–7
@@ -132,14 +132,14 @@ Palette, as written in the file (index, number, name)
 #11  blend: 1 DMC 310 + 1 DMC White
      box: cells 10–14,12–13
      in the file: <stitch>; palette item with two <blend>
-     · cell 10,12: whole cross blend 1×DMC 310 + 1×DMC White
-     · cell 11,12: whole cross blend 1×DMC 310 + 1×DMC White
+     · cell 10,12: whole cross blend 1×DMC 310 + 1×DMC Blanc
+     · cell 11,12: whole cross blend 1×DMC 310 + 1×DMC Blanc
 
 #12  blend: 2 DMC 310 + 1 DMC White (strands differ)
      box: cells 20–24,12–13
      in the file: <stitch>; <blend strands="2"> + <blend strands="1">
-     · cell 20,12: whole cross blend 2×DMC 310 + 1×DMC White
-     · cell 21,12: whole cross blend 2×DMC 310 + 1×DMC White
+     · cell 20,12: whole cross blend 2×DMC 310 + 1×DMC Blanc
+     · cell 21,12: whole cross blend 2×DMC 310 + 1×DMC Blanc
 
 #13  blend of three: DMC 321 + 3865 + 798
      box: cells 30–34,12–13
@@ -176,8 +176,8 @@ Palette, as written in the file (index, number, name)
 #18  half ╱ blend 1 DMC 310 + 1 DMC White
      box: cells 30–34,15–16
      in the file: tent, direction 2, blend item
-     · cell 30,15: half ╱ blend 1×DMC 310 + 1×DMC White
-     · cell 31,15: half ╱ blend 1×DMC 310 + 1×DMC White
+     · cell 30,15: half ╱ blend 1×DMC 310 + 1×DMC Blanc
+     · cell 31,15: half ╱ blend 1×DMC 310 + 1×DMC Blanc
 
 #19  half ╲ Anchor 403
      box: cells 40–44,15–16
@@ -386,8 +386,8 @@ Palette, as written in the file (index, number, name)
 #49  ¾ in a blend (1 DMC 310 + 1 DMC White), corners TL, TR
      box: cells 40–44,33–34
      in the file: <partstitch>, blend item
-     · cell 40,33: ¾ TL blend 1×DMC 310 + 1×DMC White
-     · cell 41,33: ¾ TR blend 1×DMC 310 + 1×DMC White
+     · cell 40,33: ¾ TL blend 1×DMC 310 + 1×DMC Blanc
+     · cell 41,33: ¾ TR blend 1×DMC 310 + 1×DMC Blanc
 
 #50  ¼ in a blend of three, corners TL, BR
      box: cells 50–54,33–34
@@ -445,7 +445,7 @@ Palette, as written in the file (index, number, name)
 #59  blend 1 DMC 310 + 1 DMC White
      box: cells 40–44,39–40
      in the file: <backstitch>, blend item named … (backstitch)
-     · backstitch (39,39)–(42,39) blend 1×DMC 310 + 1×DMC White
+     · backstitch (39,39)–(42,39) blend 1×DMC 310 + 1×DMC Blanc
 
 #60  Anchor 403, 2 strands
      box: cells 50–54,39–40
@@ -491,7 +491,7 @@ Palette, as written in the file (index, number, name)
 #67  blend 1 DMC 310 + 1 DMC White
      box: cells 20–24,45–46
      in the file: knot, blend item named … (French knot)
-     · French knot at point (20,45) blend 1×DMC 310 + 1×DMC White
+     · French knot at point (20,45) blend 1×DMC 310 + 1×DMC Blanc
 
 #68  DMC 321, 2 strands, 3 wraps (only this app keeps wraps)
      box: cells 30–34,45–46

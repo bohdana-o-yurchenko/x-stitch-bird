@@ -7,11 +7,21 @@ import madeiraData from "./data/madeira.json";
 import millHillData from "./data/millhill.json";
 import preciosaData from "./data/preciosa.json";
 
+/**
+ * DMC's white is "Blanc" on the label. Only what is shown: its id (`dmc:White`), the charts' equivalents and the saved
+ * fabric looks keep "White", so stored patterns and stashes read as before.
+ */
+export const dmcLabel = (code: string) => (code === "White" ? "Blanc" : code);
+
 export const DMC: readonly ColorEntry[] = (dmcData as [string, string, string][]).map(([code, name, hex], order) =>
-  makeColor({ id: `dmc:${code}`, kind: "thread", brand: "DMC", code, name, hex, order }),
+  makeColor({ id: `dmc:${code}`, kind: "thread", brand: "DMC", code: dmcLabel(code), name, hex, order }),
 );
 
-export const DMC_BY_CODE = new Map(DMC.map((e) => [e.code, e]));
+/** The catalogue's own number of a DMC floss, as ids and equivalents have it ("White", shown as "Blanc"). */
+export const dmcNumber = (e: ColorEntry) => (e.id.startsWith("dmc:") ? e.id.slice(4) : e.code);
+
+/** By the catalogue's number (`dmcNumber`). */
+export const DMC_BY_CODE = new Map(DMC.map((e) => [dmcNumber(e), e]));
 
 /**
  * Other thread brands, from open data (NOTICE.md; `scripts/catalog/import-kxstitch.py`): rows [code, name, hex,
@@ -32,7 +42,7 @@ const NEWER_DMC = /^(0[1-9]|[12]\d|3[0-5])$/;
  * CXC (СХС): copies DMC's range under DMC's own numbers, so it is DMC's list — but a floss of its own, as the stash
  * and the shopping list must tell the two apart.
  */
-export const CXC = brandCatalogue("CXC", "cxc", DMC.filter((e) => !NEWER_DMC.test(e.code)).map((e) => [e.code, e.name, e.hex, e.code]));
+export const CXC = brandCatalogue("CXC", "cxc", DMC.filter((e) => !NEWER_DMC.test(e.code)).map((e) => [dmcNumber(e), e.name, e.hex, dmcNumber(e)]));
 
 /** Built-in thread catalogues by brand, in the order brands are offered (SPEC §15.28). */
 export const THREAD_CATALOGUES: Readonly<Record<string, readonly ColorEntry[]>> = { DMC, Anchor: ANCHOR, Madeira: MADEIRA, Dimensions: DIMENSIONS, Avrora: AVRORA, CXC };
@@ -77,7 +87,7 @@ export function matchesQuery(e: ColorEntry, query: string): boolean {
   return (
     e.code.toLowerCase().startsWith(q) ||
     e.name.toLowerCase().includes(q) ||
-    (!!e.dmc && `dmc ${e.dmc.toLowerCase()}`.startsWith(q)) ||
+    (!!e.dmc && [e.dmc, dmcLabel(e.dmc)].some((c) => `dmc ${c.toLowerCase()}`.startsWith(q))) ||
     (!!e.series && e.series.toLowerCase().includes(q))
   );
 }

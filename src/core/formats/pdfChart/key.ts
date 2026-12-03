@@ -22,7 +22,7 @@ const BRANDS: { re: RegExp; kind: "thread" | "bead"; codes: Map<string, ColorEnt
   { re: /^(preciosa|prec)$/i, kind: "bead", codes: byCode(PRECIOSA), names: byName(PRECIOSA) },
 ];
 /** Numbers other apps write for DMC's own names. */
-const DMC_ALIASES: Record<string, string> = { blanc: "white", wht: "white", ecru: "ecru", b5200: "b5200", "5200": "b5200" };
+const DMC_ALIASES: Record<string, string> = { white: "blanc", wht: "blanc", ecru: "ecru", b5200: "b5200", "5200": "b5200" };
 
 /** The words of a row, "Mill Hill" kept together, a code stuck to its brand ("DMC310") split off. */
 function tokens(text: string): string[] {

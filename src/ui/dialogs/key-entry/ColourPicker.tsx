@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { BEAD_CATALOGUES, THREAD_CATALOGUES, byNumber, matchesQuery } from "@/core/catalog/catalog";
+import { BEAD_CATALOGUES, THREAD_CATALOGUES, byNumber, dmcLabel, matchesQuery } from "@/core/catalog/catalog";
 import { byColour } from "@/core/catalog/colourInfo";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { BUILT_IN_BEAD_BRANDS, BUILT_IN_THREAD_BRANDS, ORGANIZER, canRemoveBeadBrand, canRemoveBrand, materials, materialsOf, nextOrganizerCode, organizerCodeTaken } from "@/core/pattern/brands";
@@ -222,7 +222,7 @@ export function ColourPicker({ kind, selected, onPick, height = 240, autoFocus }
             <span className={s.code}>{e.code}</span>
             <span className={s.name}>
               {e.name}
-              {e.dmc && <span style={{ opacity: 0.7 }}>{t("dmcEquivalent", { code: e.dmc })}</span>}
+              {e.dmc && <span style={{ opacity: 0.7 }}>{t("dmcEquivalent", { code: dmcLabel(e.dmc) })}</span>}
             </span>
             {e.series && e.series !== "Custom" && e.series !== e.name ? <span className={s.tag}>{e.series}</span> : e.id.startsWith("custom:") && e.brand !== ORGANIZER && <span className={s.tag}>{t("yours")}</span>}
             {e.id.startsWith("custom:") && (

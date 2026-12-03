@@ -2,14 +2,14 @@
 
 import { useEffect, useId, useState } from "react";
 import { useTranslations } from "next-intl";
-import { DMC, DMC_BY_CODE } from "@/core/catalog/catalog";
+import { DMC, DMC_BY_CODE, dmcLabel } from "@/core/catalog/catalog";
 import { FABRIC_TYPES, lookHex, type Fabric, type FabricType, type Look } from "@/core/fabrics/fabrics";
 import { cx, ui } from "../common/widgets";
 import s from "../threads/threadDialog.module.css";
 
 const HEX = /^#?[0-9a-f]{6}$/i;
 const asHex = (v: string) => `#${v.replace("#", "").toUpperCase()}`;
-/** DMC numbers as typed: "ecru" is Ecru, "blanc" is White. */
+/** DMC numbers as typed: "ecru" is Ecru, "blanc" is White (as it is saved). */
 const dmcCode = (v: string) => {
   const t = v.trim();
   return [...DMC_BY_CODE.keys()].find((c) => c.toLowerCase() === t.toLowerCase()) ?? (t.toLowerCase() === "blanc" ? "White" : t);
@@ -34,7 +34,7 @@ export function FabricDialog({ makers, initial, editing, onSave, onDelete, onClo
   const id = useId();
   const [v, set] = useState(initial);
   const [mode, setMode] = useState<"dmc" | "hex">(initial.look && "hex" in initial.look ? "hex" : "dmc");
-  const [codes, setCodes] = useState<string[]>(initial.look && "dmc" in initial.look ? initial.look.dmc : [""]);
+  const [codes, setCodes] = useState<string[]>(initial.look && "dmc" in initial.look ? initial.look.dmc.map(dmcLabel) : [""]);
   const [hex, setHex] = useState(initial.look && "hex" in initial.look ? initial.look.hex : "#F2EEE4");
   const [count, setCount] = useState(String(initial.count));
   const [tried, setTried] = useState(false);

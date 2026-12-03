@@ -24,7 +24,7 @@ function brandAt(words: string[], brands: string[]): { brand: string | null; use
 function find(kind: "thread" | "bead", brand: string, code: string): ColorEntry | undefined {
   const list = (kind === "thread" ? THREAD_CATALOGUES : BEAD_CATALOGUES)[brand] ?? [];
   const c = code.toLowerCase();
-  return list.find((e) => e.code.toLowerCase() === c) ?? (kind === "thread" && brand === "DMC" ? libraryColor(`dmc:${code}`) : undefined) ?? list.find((e) => e.code.replace(/^0+/, "").toLowerCase() === c.replace(/^0+/, ""));
+  return list.find((e) => e.code.toLowerCase() === c) ?? (kind === "thread" && brand === "DMC" ? libraryColor(c === "white" ? "dmc:White" : `dmc:${code}`) : undefined) ?? list.find((e) => e.code.replace(/^0+/, "").toLowerCase() === c.replace(/^0+/, ""));
 }
 
 export interface Typed<N> {

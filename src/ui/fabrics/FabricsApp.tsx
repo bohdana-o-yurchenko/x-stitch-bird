@@ -162,6 +162,7 @@ export default function FabricsApp() {
             brands={makers}
             brand={maker}
             onBrand={(m) => {
+              if (m !== maker) setQuery("");
               setMaker(m);
               setArticle(null);
             }}

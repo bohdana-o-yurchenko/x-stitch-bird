@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { DMC_BY_CODE } from "@/core/catalog/catalog";
+import { DMC_BY_CODE, dmcLabel } from "@/core/catalog/catalog";
 import { articleName, fabricEntry, lookHex, type Fabric, fabricTitle } from "@/core/fabrics/fabrics";
 import { cx, ui } from "../common/widgets";
 import { CopyCode, MoreFold, PanelShell } from "../threads/ColourPanel";
@@ -83,7 +83,7 @@ export function FabricPanel({ fabric, sheet, all, onPick, onClose, onDuplicate, 
                 <span key={code} className={s.chip}>
                   <span className={s.dot} style={{ background: d?.hex }} />
                   <span className={s.chipText}>
-                    <b>DMC {code}</b>
+                    <b>DMC {dmcLabel(code)}</b>
                     <small>{d?.name}</small>
                   </span>
                 </span>
