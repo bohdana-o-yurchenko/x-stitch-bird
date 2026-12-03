@@ -235,7 +235,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
                 <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => setEditing({ kind, brand: brand ?? builtIn[0] })}>{t(kind === "thread" ? "addThread" : "addBead")}</button>
               </div>
               <div className={s.tools} data-testid="thread-filters">
-                <input className={cx(home.search, s.search)} type="search" placeholder={t(kind === "thread" ? "search" : "searchBeads")} aria-label={t("searchLabel")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery("")} data-testid="thread-search" />
+                <input className={cx(home.search, s.search)} type="search" placeholder={t(kind === "thread" ? "search" : "searchBeads")} aria-label={t("searchLabel")} value={query} onChange={(e) => setQuery(e.target.value)} onFocus={(e) => e.currentTarget.select()} onKeyDown={(e) => e.key === "Escape" && setQuery("")} data-testid="thread-search" />
                 <div className={cx(s.families, family && s.picked)} role="group" aria-label={t("families")}>
                   {FAMILIES.map((f) => (
                     <button key={f} type="button" className={cx(s.family, family === f && s.on)} style={{ background: FAMILY_HEX[f] }} title={t(`family_${f}`)} aria-label={t(`family_${f}`)} aria-pressed={family === f} onClick={() => setFamily(family === f ? null : f)} data-family={f} />

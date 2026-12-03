@@ -186,7 +186,7 @@ export default function FabricsApp() {
               <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => setEditing({})} data-testid="fabric-add">{t("add")}</button>
             </div>
             <div className={s.tools} data-testid="fabric-filters">
-              <input className={cx(home.search, s.search)} type="search" placeholder={t("search")} aria-label={tt("searchLabel")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery("")} data-testid="fabric-search" />
+              <input className={cx(home.search, s.search)} type="search" placeholder={t("search")} aria-label={tt("searchLabel")} value={query} onChange={(e) => setQuery(e.target.value)} onFocus={(e) => e.currentTarget.select()} onKeyDown={(e) => e.key === "Escape" && setQuery("")} data-testid="fabric-search" />
               <div className={cx(s.families, family && s.picked)} role="group" aria-label={tt("families")}>
                 {FAMILIES.map((f) => (
                   <button key={f} type="button" className={cx(s.family, family === f && s.on)} style={{ background: FAMILY_HEX[f] }} title={tt(`family_${f}`)} aria-label={tt(`family_${f}`)} aria-pressed={family === f} onClick={() => setFamily(family === f ? null : f)} />

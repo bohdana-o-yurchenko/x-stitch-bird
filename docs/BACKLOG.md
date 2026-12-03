@@ -14,6 +14,7 @@ bugs on dev preview
 
 create project without pattern doens't work at all. floss doesn't get added 
 
+DONE when i focus the seach bar on any page (floss, bead, fabric) - the field shall entrer in override mode. 
 
 
 
