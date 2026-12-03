@@ -2212,7 +2212,7 @@
     "add": "Add",
     "badgePieces": "{n, plural, one {# piece} other {# pieces}}",
     "booked": "booked for projects: {n} · free {free}",
-    "step_half": "½ m",
+    "step_half": "0.5 m",
     "comingN": "on its way {n}",
     "freeN": "free {n}",
     "setAsideN": "set aside {n}",

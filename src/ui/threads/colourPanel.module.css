@@ -14,6 +14,11 @@
   border: 1px solid var(--line2);
   border-radius: 14px;
 }
+@media (max-width: 1400px) {
+  .column {
+    width: 300px;
+  }
+}
 .sheet {
   position: fixed;
   left: 0;

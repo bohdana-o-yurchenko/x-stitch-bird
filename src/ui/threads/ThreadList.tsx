@@ -46,7 +46,9 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
       {items.map((i) => {
         const e = i.entry, has = stash?.(i) ?? null;
         return (
-          <li key={e.id} className={cx(s.row, withControls && s.withControls)}>
+          <li key={e.id} className={cx(s.row, withControls && s.withControls)}
+            // anywhere on the row shows it — but on − and + (and just beside them)
+            onClick={withControls ? (ev) => !(ev.target as Element).closest("button, [role=group]") && onPick(i) : undefined}>
             <button type="button" className={cx(s.item, picked === e.id && s.on)} onClick={() => onPick(i)} aria-label={t("show", { brand: e.brand, code: e.code })} aria-current={picked === e.id || undefined} data-colour={e.id}>
               <span className={cx(s.swatch, e.kind === "bead" && s.round, swatchClass?.(i))} style={{ backgroundColor: e.hex }} />
               {has && view === "gallery" && <span className={s.stashMark} title={t("inStash", { amount: has })} data-testid="stash-mark"><Icon name="spool" size={13} /></span>}
@@ -55,7 +57,7 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
                   {e.code}
                   {!!i.own && <span className={s.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" />}
                 </b>
-                {e.name && e.name !== e.code && <span className={s.name}>{e.name}</span>}
+                {e.name && e.name !== e.code && <span className={s.name} title={withControls ? e.name : undefined}>{e.name}</span>}
                 {has && view === "compact" && !withControls && <small className={s.stashAmount} title={t("inStash", { amount: has })} data-testid="stash-mark">{has}</small>}
                 {(!withControls || showBrand) && <small className={s.brand}>{sub ? sub(i) : e.brand}</small>}
               </span>

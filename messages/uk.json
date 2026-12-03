@@ -2212,7 +2212,7 @@
     "add": "Додати",
     "badgePieces": "{n, plural, one {# шматок} few {# шматки} other {# шматків}}",
     "booked": "заброньовано для проєктів: {n} · вільно {free}",
-    "step_half": "½ м",
+    "step_half": "0.5 м",
     "comingN": "в дорозі {n}",
     "freeN": "вільно {n}",
     "setAsideN": "відкладено {n}",

@@ -14,6 +14,7 @@ import { Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import type { StashItem } from "@/core/stash/stash";
+import { missingByRef } from "@/core/projects/plan";
 import { EmptyState } from "../common/EmptyState";
 import { StashControls } from "../stash/StashControls";
 import { ColourPanel } from "./ColourPanel";
@@ -69,6 +70,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const plan = usePlan();
   const stash = useStash();
   const stashShort = useStashShort();
+  const missing = useMemo(() => missingByRef(plan), [plan]);
   /** The stash by colour: looked up for every row of the list. */
   const stashByRef = useMemo(() => {
     const by = new Map<string, StashItem[]>();
@@ -272,7 +274,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
               {/* a first visit: the list waits for your own colours, so it doesn't reorder when they come */}
               {(threads || failed) && shown.length > 0 && <ThreadList items={shown} view={view} picked={pickedItem?.entry.id ?? null} onPick={(i) => show(i.entry)} onDuplicate={(i) => setEditing({ kind, copyOf: ownOf(i.own) ?? asCustom(i.entry) })}
                 stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.entry.id)) : undefined}
-                controls={stitching && stash.items ? (i) => <StashControls entry={i.entry} kind={kind} items={stashByRef.get(i.entry.id) ?? NONE} held={plan?.held.get(i.entry.id)} canEdit={stash.level === "use"} /> : undefined} />}
+                controls={stitching && stash.items ? (i) => <StashControls entry={i.entry} kind={kind} items={stashByRef.get(i.entry.id) ?? NONE} held={plan?.held.get(i.entry.id)} missing={missing.get(i.entry.id)} canEdit={stash.level === "use"} /> : undefined} />}
               </div>
             </section>
             {panelShown && pickedItem && (

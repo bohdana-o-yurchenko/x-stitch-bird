@@ -13,6 +13,7 @@ import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import type { FabricStash } from "@/core/stash/stash";
 import { FabricStashControls } from "../stash/StashControls";
+import { missingByRef } from "@/core/projects/plan";
 import { EmptyState } from "../common/EmptyState";
 import { countBy, MaterialsNav } from "../threads/MaterialsNav";
 import { stashOf } from "@/editor/stash";
@@ -59,6 +60,7 @@ export default function FabricsApp() {
   const plan = usePlan();
   const stash = useStash();
   const stashShort = useStashShort();
+  const missing = useMemo(() => missingByRef(plan), [plan]);
   /** The stash's pieces by fabric: looked up for every row of the list. */
   const piecesByRef = useMemo(() => {
     const by = new Map<string, FabricStash[]>();
@@ -222,7 +224,7 @@ export default function FabricsApp() {
                 swatchClass={(i) => (i.fabric.look ? undefined : UNKNOWN_SWATCH)}
                 sub={(i) => (maker ? i.entry.series! : `${i.fabric.maker} ${i.entry.series}`)}
                 stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.fabric.id)) : undefined}
-                controls={stitching && stash.items ? (i) => <FabricStashControls refId={i.fabric.id} code={i.fabric.code} pieces={piecesByRef.get(i.fabric.id) ?? NONE} booked={plan?.pieces} canEdit={stash.level === "use"} /> : undefined}
+                controls={stitching && stash.items ? (i) => <FabricStashControls refId={i.fabric.id} code={i.fabric.code} pieces={piecesByRef.get(i.fabric.id) ?? NONE} booked={plan?.pieces} missing={missing.get(i.fabric.id)} canEdit={stash.level === "use"} /> : undefined}
               />}
             </div>
           </section>

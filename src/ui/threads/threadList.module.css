@@ -215,6 +215,7 @@
 .withControls {
   display: flex;
   align-items: center;
+  cursor: pointer;
   content-visibility: auto;
   contain-intrinsic-height: auto 52px;
 }

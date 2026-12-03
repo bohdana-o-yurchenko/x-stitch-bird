@@ -201,6 +201,15 @@ export function plan(projects: readonly Project[], stash: readonly StashItem[], 
   return { projects: plans, held, pieces, toBuy: toBuy(plans) };
 }
 
+/** How much the open projects lack, by stash colour (metres, beads); a fabric: how many pieces. */
+export function missingByRef(plan: Plan | null): Map<string, number> {
+  const out = new Map<string, number>();
+  const add = (ref: string, n: number) => out.set(ref, round((out.get(ref) ?? 0) + n));
+  for (const pp of plan?.projects ?? []) for (const l of [...pp.threads, ...pp.beads]) if (l.short > 0 && !l.would) add(l.sub ?? l.need.ref, l.short);
+  for (const f of plan?.toBuy.fabrics ?? []) if (f.need.ref) add(f.need.ref, 1);
+  return out;
+}
+
 /**
  * Everything the queue's projects lack, by colour: metres → whole skeins of the brand, beads → packs. `would`: also
  * what a wished-for one would lack (its own list: nothing is set aside for it, so it's in no one else's).
