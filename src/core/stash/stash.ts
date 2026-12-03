@@ -61,6 +61,8 @@ export interface FabricStash {
   /** The piece, cm. */
   w: number;
   h: number;
+  /** Ordered, not arrived yet. */
+  ordered?: true;
   note?: string;
 }
 
@@ -103,7 +105,7 @@ export function cleanStashItem(v: unknown): StashItem | null {
   }
   if (x.what === "fabric") {
     const w = num(x.w, 1000), h = num(x.h, 1000);
-    return !w || !h ? null : { id: x.id, what: "fabric", ref: x.ref, w, h, ...note };
+    return !w || !h ? null : { id: x.id, what: "fabric", ref: x.ref, w, h, ...(x.ordered === true ? { ordered: true as const } : {}), ...note };
   }
   return null;
 }

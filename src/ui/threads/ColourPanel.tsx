@@ -7,6 +7,7 @@ import type { PatternSummary } from "@/editor/types";
 import { BEAD_CATALOGUES, THREAD_CATALOGUES, closeness, familyOf, flossFor, inOtherBrands, seriesOf, shades, similar as similarIn, type Match } from "@/core/catalog/colourInfo";
 import { EDITOR, Link } from "@/i18n/navigation";
 import { copyText } from "@/platform/files";
+import { showToast } from "../common/PageToast";
 import { cx, ui } from "../common/widgets";
 import type { Item } from "./inventoryView";
 import { useChoice } from "./useChoice";
@@ -65,7 +66,7 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
       <div className={cx(s.swatch, bead && s.round)} style={{ background: e.hex }} />
       <div className={s.head}>
         <h2>
-          {e.brand} {e.code}
+          <CopyCode text={`${e.brand} ${e.code}`} />
           {item.own && <span className={s.yours}>{t("yours")}</span>}
         </h2>
         {e.name && e.name !== e.code && <p className={s.name}>{e.name}</p>}
@@ -147,6 +148,12 @@ export function MoreFold({ title, testId, children }: { title: string; testId?: 
       </div>
     </section>
   );
+}
+
+/** A code that copies itself when clicked (as the precise colour does): says so for a moment. */
+export function CopyCode({ text, show = text }: { text: string; show?: string }) {
+  const t = useTranslations("projectsPage");
+  return <button type="button" className={s.copyCode} title={t("copyCode", { code: text })} onClick={() => void copyText(text).then((ok) => ok && showToast(t("codeCopied", { code: text })))} data-testid="copy-code">{show}</button>;
 }
 
 /**

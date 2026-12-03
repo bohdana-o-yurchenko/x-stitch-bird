@@ -14,14 +14,14 @@ import type { Pattern } from "../pattern/types";
  * In the order a project goes through them (SPEC §15.77): wished-for (books nothing, not in the queue), gathered (its
  * materials set aside), planned (next to start), stitching, paused, finished.
  */
-export const STATUSES = ["wish", "gathered", "planned", "active", "paused", "done"] as const;
+export const STATUSES = ["wish", "kitting", "gathered", "planned", "active", "paused", "done"] as const;
 export type Status = (typeof STATUSES)[number];
 /** Not finished. */
 export const isOpen = (s: Status) => s !== "done";
-/** In the queue: its materials are set aside for it (gathered, planned, stitching, paused). */
-export const inQueue = (s: Status) => s === "gathered" || s === "planned" || s === "active" || s === "paused";
-/** Who gets the stash first: stitching, paused, planned, gathered (then the rest, which take nothing). */
-export const QUEUE_ORDER: readonly Status[] = ["active", "paused", "planned", "gathered", "wish", "done"];
+/** In the queue: its materials are set aside for it, what it lacks is to buy (kitting, kitted, planned, stitching, paused). */
+export const inQueue = (s: Status) => s === "kitting" || s === "gathered" || s === "planned" || s === "active" || s === "paused";
+/** Who gets the stash first: stitching, paused, planned, kitted, kitting (then the rest, which take nothing). */
+export const QUEUE_ORDER: readonly Status[] = ["active", "paused", "planned", "gathered", "kitting", "wish", "done"];
 /** At most this many projects in focus (★, SPEC §15.77): only those being stitched. */
 export const MAX_FOCUS = 3;
 /** In focus: starred and being stitched. */

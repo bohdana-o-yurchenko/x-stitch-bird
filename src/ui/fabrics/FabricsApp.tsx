@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FAMILIES, FAMILY_HEX, seriesOf, type Family } from "@/core/catalog/colourInfo";
-import { articleName, FABRIC_MAKERS, FABRIC_TYPES, FABRICS, fabricEntry, type Fabric, type FabricType } from "@/core/fabrics/fabrics";
+import { articleName, fabricTitle, FABRIC_MAKERS, FABRIC_TYPES, FABRICS, fabricEntry, type Fabric, type FabricType } from "@/core/fabrics/fabrics";
 import { newOwnFabricId } from "@/core/fabrics/own";
 import { ownFabrics } from "@/editor/fabrics";
 import { createLibrary } from "@/editor/library";
@@ -65,7 +65,7 @@ export default function FabricsApp() {
   /** The stash's pieces by fabric: looked up for every row of the list. */
   const piecesByRef = useMemo(() => {
     const by = new Map<string, FabricStash[]>();
-    for (const i of stash.items?.values() ?? []) if (i.what === "fabric") by.set(i.ref, [...(by.get(i.ref) ?? []), i]);
+    for (const i of stash.items?.values() ?? []) if (i.what === "fabric" && !i.ordered) by.set(i.ref, [...(by.get(i.ref) ?? []), i]);
     return by;
   }, [stash.items]);
   const ts = useTranslations("stash");
@@ -222,8 +222,9 @@ export default function FabricsApp() {
                 picked={pickedItem?.fabric.id ?? null}
                 onPick={(i) => show(i.fabric)}
                 onDuplicate={(i) => setEditing({ copyOf: i.fabric })}
+                title={(i) => (maker ? `${i.entry.series} ${i.fabric.code}` : fabricTitle(i.fabric))}
+                copy={(i) => fabricTitle(i.fabric)}
                 swatchClass={(i) => (i.fabric.look ? undefined : UNKNOWN_SWATCH)}
-                sub={(i) => (maker ? i.entry.series! : `${i.fabric.maker} ${i.entry.series}`)}
                 stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.fabric.id)) : undefined}
                 controls={stitching && stash.items ? (i) => <FabricStashControls refId={i.fabric.id} code={i.fabric.code} pieces={piecesByRef.get(i.fabric.id) ?? NONE} booked={plan?.pieces} missing={missing.get(i.fabric.id)} canEdit={stash.level === "use"} /> : undefined}
               />}

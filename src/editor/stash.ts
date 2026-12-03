@@ -29,10 +29,20 @@ const emit = (next: Partial<StashState>) => {
   listeners.forEach((l) => l());
 };
 
+/** One save at a time, in the order the changes were made: two in a row never overtake each other. */
+let saving: Promise<unknown> = Promise.resolve();
+function queued<T>(save: () => Promise<T>): Promise<T> {
+  const done = saving.then(save);
+  saving = done.catch(() => {});
+  return done;
+}
+
 async function flush(id: string) {
   timers.delete(id);
-  const item = state.items?.get(id);
-  const ok = item && !isEmpty(item) ? await api.save(item) : await api.remove(id);
+  const ok = await queued(() => {
+    const item = state.items?.get(id);
+    return item && !isEmpty(item) ? api.save(item) : api.remove(id);
+  });
   if (!ok) emit({ failed: true });
 }
 
@@ -73,16 +83,28 @@ export const stashStore = {
     clearTimeout(timers.get(id));
     timers.set(id, setTimeout(() => void flush(id), 0));
   },
-  /** Many at once, saved together (a finished project's materials): all or none. */
+  /**
+   * Many at once, saved together (an order, a finished project's materials): all or none. Shown at once; not saved, what
+   * wasn't changed again since goes back as it was.
+   */
   async change(put: StashItem[], remove: string[]): Promise<boolean> {
     if (!state.items) return false;
     const keep = put.filter((i) => !isEmpty(i)), drop = [...remove, ...put.filter(isEmpty).map((i) => i.id)];
-    if (!(await api.change(keep, drop))) return false;
-    const items = new Map(state.items);
+    const before = state.items, mine = user, items = new Map(before);
     for (const id of drop) items.delete(id);
     for (const i of keep) items.set(i.id, i);
     emit({ items });
-    return true;
+    if (await queued(() => api.change(keep, drop))) return true;
+    if (user !== mine || !state.items) return false;
+    const back = new Map(state.items);
+    for (const id of [...drop, ...keep.map((i) => i.id)]) {
+      if (back.get(id) !== items.get(id)) continue;
+      const was = before.get(id);
+      if (was) back.set(id, was);
+      else back.delete(id);
+    }
+    emit({ items: back });
+    return false;
   },
 };
 

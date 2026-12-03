@@ -50,6 +50,8 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose }: { plan
     return [...of("floss"), ...of("beads")];
   });
   const [left, setLeft] = useState(() => kitLeftovers(plan));
+  // a piece still on its way isn't used up
+  const piece = plan.fabric?.piece && !plan.fabric.piece.ordered ? plan.fabric.piece : null;
   const [pieceUsed, setPieceUsed] = useState(true);
   const [failed, setFailed] = useState(false);
   const n = (v: number) => v.toLocaleString(locale);
@@ -62,7 +64,7 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose }: { plan
     const taken = { ...plan, threads: plan.threads.map((l) => ({ ...l, fromStash: usedOf.get(l.sub ?? l.need.ref) ?? 0 })), beads: plan.beads.map((l) => ({ ...l, fromStash: usedOf.get(l.sub ?? l.need.ref) ?? 0 })) };
     const changed = takeFromStash(taken, stash, stashLook);
     const put = left.some((l) => l.metres > 0) ? addLeftovers(changed, stash, left) : changed;
-    const remove = plan.fabric?.piece && pieceUsed ? [plan.fabric.piece.id] : [];
+    const remove = piece && pieceUsed ? [piece.id] : [];
     if ((put.length || remove.length) && !(await stashStore.change(put, remove))) {
       setFailed(true);
       return false;
@@ -73,7 +75,7 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose }: { plan
     }
   };
   const changeLeft = (i: number, by: number) => setLeft((list) => list.map((l, j) => (j === i ? { ...l, metres: Math.max(0, Math.round((l.metres + by) * 2) / 2) } : l)));
-  const nothing = !rows.length && !left.length && !plan.fabric?.piece;
+  const nothing = !rows.length && !left.length && !piece;
 
   return (
     <Modal title={t("finishTitle", { name: p.name })} wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("finishConfirm"), primary: true, onClick: finish }]}>
@@ -104,7 +106,7 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose }: { plan
           <Card title={t("leftoversTitle")} meta={t("leftoversHint")} flush testId="finish-leftovers">
             <BuyTable className={cx(s.cardTable, s.finishRows)} head={[t("colour"), t("finishLeftover")]}
               rows={left.map((l, i) => ({
-                key: l.need.ref, hex: l.need.hex, label: `${l.need.brand} ${l.need.code}`, title: l.need.name,
+                key: l.need.ref, hex: l.need.hex, label: `${l.need.brand} ${l.need.code}`, name: l.need.name, title: l.need.name,
                 cells: [
                   <span key="s" className={s.stepper}>
                     <button type="button" className={cx(ui.btn, ui.sm, s.stepBtn)} disabled={!l.metres} onClick={() => changeLeft(i, -HALF_METRE)} aria-label={t("less", { code: l.need.code })}>−</button>
@@ -116,10 +118,10 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose }: { plan
           </Card>
         )}
 
-        {plan.fabric?.piece && (
+        {piece && (
           <label className={ui.chk}>
             <input type="checkbox" checked={pieceUsed} onChange={(e) => setPieceUsed(e.target.checked)} data-testid="finish-piece" />
-            {t("finishPieceUsed", { w: plan.fabric.piece.w, h: plan.fabric.piece.h })}
+            {t("finishPieceUsed", { w: piece.w, h: piece.h })}
           </label>
         )}
         {failed && <p className={ui.warn} role="alert">{t("notSaved")}</p>}

@@ -75,6 +75,9 @@ export const fabricName = (f: Fabric): string => `${articleName(f)} · ${f.code}
 /** The article in one line: "Zweigart Lugana 25 ct". */
 export const articleName = (f: Pick<Fabric, "maker" | "line" | "count">): string => `${f.maker} ${f.line} ${f.count} ct`;
 
+/** The article in its colour, the code in the name: "Zweigart Lugana 25 ct 101" — what's shown and copied. */
+export const fabricTitle = (f: Pick<Fabric, "maker" | "line" | "count" | "code">): string => `${articleName(f)} ${f.code}`;
+
 /** A neutral grey for a fabric whose colour isn't known yet (drawn hatched where shown). */
 export const UNKNOWN_LOOK = "#D9D6CF";
 

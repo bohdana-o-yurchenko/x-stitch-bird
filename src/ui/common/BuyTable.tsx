@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { ColourCell } from "./ColourCell";
 import { cx } from "./widgets";
 import s from "./buyTable.module.css";
 
@@ -11,6 +12,8 @@ export interface BuyRow {
   label: string;
   /** The colour's name, on hover. */
   title?: string;
+  /** The colour's name, beside the code. */
+  name?: string;
   /** A bead: a round swatch. */
   round?: boolean;
   cells: ReactNode[];
@@ -35,13 +38,7 @@ export function BuyTable({ head, rows, foot, testId, className }: { head: string
         {rows.flatMap((r) => [
           <tr key={r.key} className={r.className}>
             <td>
-              <span className={s.item} title={r.title || undefined}>
-                <span className={cx(s.swatch, r.round && s.round)} style={{ background: r.hex }} aria-hidden />
-                <span className={s.label}>
-                  {r.label}
-                  {r.note && <small>{r.note}</small>}
-                </span>
-              </span>
+              <ColourCell hex={r.hex} label={r.label} name={r.name} note={r.note} round={r.round} title={r.title} />
             </td>
             {r.cells.map((c, i) => <td key={i}>{c}</td>)}
           </tr>,

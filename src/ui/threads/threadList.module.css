@@ -41,6 +41,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* the code: copied when clicked */
+.code {
+  cursor: pointer;
+}
+.code:hover {
+  color: var(--accent);
+}
 .name {
   color: var(--ink);
 }

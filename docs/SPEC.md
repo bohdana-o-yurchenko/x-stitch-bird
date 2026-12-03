@@ -3279,6 +3279,19 @@ The map and the plan: `docs/backlog/navigation.md`.
 - **A deleted floss or bead stays deleted.** Opening a pattern that kept a copy used to put it back. Now colours join the
   account only from a pattern new to it (and with one moved into it, §15.25).
 
+### 15.87 Kitting; the shopping tables (2026-12-03)
+- **Збираю / Kitting** (`kitting`), between *Хочу вишити* and *Зібрано*: the stash is set aside and what's missing is to
+  buy; last in the queue, after the kitted. When nothing is missing or on its way, the project's page offers *Mark as
+  kitted*. An older version of the app doesn't know the status: it hides such a project (the data stays).
+- **Orders show at once**; the saves follow, one at a time in order; one not saved goes back, with the project's pin.
+- **Fabric is ordered too**: a piece (`ordered`) on its way in the stash, the project's from then; the usual cuts it fits
+  on, or its very size. Only when the exact fabric is known.
+- **Shopping**: fabric, floss, beads — each folds by its name (kept in this browser). Rows of one height whatever their
+  state, the columns near the names; a copy button beside Ordered; a row's projects lead to them; − at the
+  last one cancels the order. Every table of materials has the same colour cell
+  (`common/ColourCell.tsx`).
+- **Floss, Beads, Fabrics**: a click on a code copies it (in the list, the gallery and the panel).
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).

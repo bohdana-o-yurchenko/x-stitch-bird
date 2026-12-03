@@ -48,6 +48,7 @@ const ICONS: Record<string, ReactNode> = {
   grid: <g {...S} strokeWidth={1.8}><rect x="4" y="4" width="16" height="16" /><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16" /></g>,
   done: <g {...S}><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 12l3 3 5-6" /></g>,
   // projects' materials (SPEC §15.73): in the stash · on its way · ordered for a project · a star
+  copy: <g {...S}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></g>,
   check: <g {...S}><path d="M5 12.5l4.5 4.5L19 7.5" /></g>,
   truck: <g {...S}><path d="M3 6.5h11v9H3z" /><path d="M14 9.5h3.5l3 3.2v2.8H14" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></g>,
   pin: <g {...S}><path d="M9 4h6l-1 6 3 3H7l3-3z" /><path d="M12 13v7" /></g>,

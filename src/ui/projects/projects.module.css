@@ -145,6 +145,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  max-width: 820px;
 }
 
 /* the New project dialog */
@@ -817,6 +819,7 @@
   background: var(--accent);
 }
 .statusDot[data-status="paused"],
+.statusDot[data-status="kitting"],
 .statusDot[data-status="planned"] {
   border-color: var(--accent);
 }
@@ -861,7 +864,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-  min-height: 46px;
+  min-height: 50px;
+  box-sizing: border-box;
   padding: 8px 12px 8px 16px;
   border-bottom: 1px solid var(--line);
 }
@@ -900,6 +904,7 @@
   border-bottom: 1px solid var(--line);
 }
 .cardFlush .table td {
+  height: 46px;
   padding: 7px 10px 7px 0;
 }
 .cardFlush .table th:first-child,
@@ -947,7 +952,7 @@
 .cardTable tfoot td {
   background: var(--surface2);
 }
-.cardTable td:first-child > span > span:first-child {
+.cardFlush td:first-child [aria-hidden] {
   width: 18px;
   height: 18px;
   border-radius: 5px;
@@ -1677,24 +1682,148 @@
 
 /* shopping rows (SPEC §15.84): fixed columns — nothing moves when a row's state changes; Ordered and Received in one
    place, the menu in a column of its own; − / + real buttons */
+/* what to buy: fixed columns close to the names, every row as tall whatever its state — ordering moves nothing */
 .buyRows {
   table-layout: fixed;
+  min-width: 620px;
+}
+.buyRows td {
+  height: 54px;
+  box-sizing: border-box;
 }
 .buyRows th:nth-child(2),
 .buyRows td:nth-child(2) {
-  width: 130px;
+  width: 118px;
 }
 .buyRows th:nth-child(3),
 .buyRows td:nth-child(3) {
-  width: 190px;
+  width: 168px;
 }
 .buyRows th:nth-child(4),
 .buyRows td:nth-child(4) {
-  width: 120px;
+  width: 160px;
 }
 .buyRows th:nth-child(5),
 .buyRows td:nth-child(5) {
-  width: 40px;
+  width: 62px;
+}
+/* a phone: the colour on a line of its own, its figures and buttons under it */
+@media (max-width: 720px) {
+  .buyRows {
+    display: block;
+    min-width: 0;
+  }
+  .buyRows thead {
+    display: none;
+  }
+  .buyRows tbody,
+  .buyRows tfoot {
+    display: block;
+  }
+  .buyRows tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto 44px;
+    align-items: center;
+    gap: 6px 8px;
+    min-height: 96px;
+    padding: 8px 4px 8px 16px;
+    box-sizing: border-box;
+    border-top: 1px solid var(--line);
+  }
+  .buyRows tbody tr:first-child {
+    border-top: 0;
+  }
+  .buyRows tfoot tr {
+    min-height: 44px;
+  }
+  .buyRows tr > td {
+    width: auto !important;
+    height: auto;
+    padding: 0 !important;
+    border: 0 !important;
+    text-align: left;
+  }
+  .buyRows.buyRows tr > td:first-child {
+    grid-column: 1 / 3;
+    padding-left: 0 !important;
+  }
+  /* how much, or that it's on its way: at the end of the name's line */
+  .buyRows tbody tr > td:nth-child(2) {
+    grid-column: 3 / 5;
+    justify-self: end;
+    padding-right: 10px !important;
+  }
+  .buyRows tbody tr > td:nth-child(3) {
+    grid-column: 1 / 3;
+  }
+  .buyRows tfoot tr > td:first-child {
+    grid-column: 1;
+  }
+  .buyRows .stepper {
+    gap: 2px;
+  }
+  .buyRows .stepperN {
+    min-width: 0;
+    padding: 0 2px;
+  }
+  .buyRows tr {
+    column-gap: 4px;
+  }
+}
+.buyAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+/* the button's place, also when there's none: the copy button never moves */
+.buyActionMain {
+  min-width: 96px;
+}
+.buyProject {
+  color: inherit;
+  text-decoration: none;
+}
+.buyProject:hover,
+.buyProject:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cutPick {
+  width: 130px;
+  height: 30px;
+  font-size: 13px;
+}
+.foldButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.foldButton:hover {
+  color: var(--ink);
+}
+.foldMark {
+  transition: transform 0.15s ease;
+}
+.foldButton[aria-expanded="false"] .foldMark {
+  transform: rotate(-90deg);
+}
+.cardFolded .cardHead {
+  border-bottom: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .foldMark {
+    transition: none;
+  }
 }
 .rowAction {
   min-width: 96px;

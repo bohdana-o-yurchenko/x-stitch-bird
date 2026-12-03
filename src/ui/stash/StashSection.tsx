@@ -32,7 +32,8 @@ export function useAmount() {
 export function useStashShort() {
   const t = useTranslations("stash");
   const amount = useAmount();
-  return (entries: StashItem[]) => (!entries.length ? null : entries[0]!.what === "fabric" ? t("badgePieces", { n: entries.length }) : entries.map(amount).join(" · "));
+  const piecesHere = (n: number) => (n ? t("badgePieces", { n }) : null);
+  return (entries: StashItem[]) => (!entries.length ? null : entries[0]!.what === "fabric" ? piecesHere(entries.filter((i) => !i.ordered).length) : entries.map(amount).join(" · "));
 }
 
 /**
@@ -118,6 +119,7 @@ function FabricPieces({ refId, pieces, canEdit, plan }: { refId: string; pieces:
           {pieces.map((p) => (
             <li key={p.id} data-testid="stash-piece">
               <span>{t("piece", { w: p.w, h: p.h })}</span>
+              {p.ordered && <span className={s.word}><Icon name="truck" size={13} />{t("comingWord")}</span>}
               {plan?.pieces.has(p.id) ? <span className={s.word}>{t("forName", { name: nameOf(plan.pieces.get(p.id)!) ?? "" })}</span> : plan ? <span className={cx(s.word, s.wordWould)}>{t("freeWord")}</span> : null}
               <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => stashStore.remove(p.id)} aria-label={t("removePiece", { w: p.w, h: p.h })} title={t("removePiece", { w: p.w, h: p.h })}>✕</button>
             </li>
@@ -158,11 +160,11 @@ export function StashNote({ refId, kind }: { refId: string; kind: "thread" | "be
   const amount = useAmount();
   if (level === "none" || !items) return null;
   const mine = stashOf(items, refId);
-  if (!mine.length) return null;
+  if (!mine.some((i) => i.what !== "fabric" || !i.ordered)) return null;
   const parts: string[] = [];
   if (kind === "fabric") {
-    const set = mine.filter((p) => plan?.pieces.has(p.id)).length;
-    parts.push(t("badgePieces", { n: mine.length }));
+    const here = mine.filter((p) => !p.ordered), set = here.filter((p) => plan?.pieces.has(p.id)).length;
+    parts.push(t("badgePieces", { n: here.length }));
     if (set) parts.push(t("setAsideN", { n: set }));
   } else {
     parts.push(mine.map(amount).join(" · "));

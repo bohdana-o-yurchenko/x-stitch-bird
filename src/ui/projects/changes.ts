@@ -103,21 +103,22 @@ export function useChange() {
     });
     if (o.smooth) await smoothly(start);
     else start();
-    const undo = await pending;
-    if (!undo) {
-      showToast(t("notSaved"));
-      return false;
-    }
+    // said at once, as it's shown; the save follows
     const after = planNow();
     const d = before && after ? describe(before, after) : { text: null, keys: new Set<string>() };
     flash(d.keys);
     const text = [say?.(after), d.text].filter(Boolean).join(" · ") || null;
+    const saved = pending;
     if (text) showToast(text, async () => {
       const b = planNow();
-      await undo();
+      await (await saved)?.();
       const a = planNow();
       if (b && a) flash(describe(b, a).keys);
     });
+    if (!(await saved)) {
+      showToast(t("notSaved"));
+      return false;
+    }
     return true;
   };
 }

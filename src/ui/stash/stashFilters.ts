@@ -31,12 +31,12 @@ export function stashFilters(kind: "thread" | "bead", stash: ReadonlyMap<string,
 }
 
 /** My stash's filters on the Fabrics page: in it, to buy, a piece set aside for a project, a piece free. */
-export const FABRIC_FILTERS = ["in", "buy", "setAside", "free"] as const;
+export const FABRIC_FILTERS = ["in", "buy", "coming", "setAside", "free"] as const;
 export type FabricFilter = (typeof FABRIC_FILTERS)[number];
 
 export function fabricFilters(stash: ReadonlyMap<string, StashItem> | null, plan: Plan | null): Record<FabricFilter, Set<string>> {
-  const pieces = [...(stash?.values() ?? [])].filter((i) => i.what === "fabric");
+  const all = [...(stash?.values() ?? [])].filter((i) => i.what === "fabric"), pieces = all.filter((p) => !p.ordered);
   const setAside = new Set<string>(), free = new Set<string>();
   for (const p of pieces) (plan?.pieces.has(p.id) ? setAside : free).add(p.ref);
-  return { in: new Set(pieces.map((p) => p.ref)), buy: new Set(plan?.toBuy.fabrics.map((x) => x.need.ref).filter((r): r is string => !!r) ?? []), setAside, free };
+  return { in: new Set(pieces.map((p) => p.ref)), coming: new Set(all.filter((p) => p.ordered).map((p) => p.ref)), buy: new Set(plan?.toBuy.fabrics.map((x) => x.need.ref).filter((r): r is string => !!r) ?? []), setAside, free };
 }

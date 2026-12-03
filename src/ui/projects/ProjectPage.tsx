@@ -25,6 +25,7 @@ import { useStash } from "../stash/useStash";
 import { useStashShort } from "../stash/StashSection";
 import { HistoryTab, ProgressCard } from "./Progress";
 import { StarButton } from "./parts";
+import { ColourCell } from "../common/ColourCell";
 import { Icon } from "../common/Icon";
 import { changeStatus } from "@/editor/queue";
 import { unpin } from "@/editor/orders";
@@ -86,13 +87,25 @@ export default function ProjectPage({ id }: { id: string }) {
   const buyCount = pp ? lacksOf(pp) : 0;
   const edit = canEdit && open;
 
+  // everything gathered: kitting is over
+  const arrived = p.status === "kitting" && edit && !!pp && !!p.needs && lacksOf(pp) === 0 && ![...pp.threads, ...pp.beads].some((l) => l.coming > 0) && !pp.fabric?.piece?.ordered;
   const materials = !p.needs || !pp || !plan ? <p className={ui.hint}>{t("readingPattern")}</p> : (
     <>
+      {arrived && (
+        <div className={s.allSet} data-testid="kitted-offer">
+          <span className={s.allSetMark}><Icon name="check" size={28} /></span>
+          <div>
+            <h3>{t("kittedTitle")}</h3>
+            <p className={ui.hint}>{t("kittedHint")}</p>
+          </div>
+          <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => setStatus("gathered")} data-testid="mark-kitted">{t("markKitted")}</button>
+        </div>
+      )}
       <div className={cx(ui.seg, s.tabs)} role="tablist">
         <button type="button" role="tab" aria-selected={tab === "materials"} className={cx(tab === "materials" && ui.on)} onClick={() => setTab("materials")} data-testid="tab-materials">{t("materials")}</button>
         {open && <button type="button" role="tab" aria-selected={tab === "buy"} className={cx(tab === "buy" && ui.on)} onClick={() => setTab("buy")} data-testid="tab-buy">{buyCount ? t("toBuyTabN", { n: buyCount }) : t("toBuyTab")}</button>}
       </div>
-      {tab === "buy" && open ? <BuyLists toBuy={toBuyFor(pp)} plan={plan} project={pp} stash={stash.items} fileName={p.name} onStart={canEdit && !started ? () => setStatus("active") : undefined} />
+      {tab === "buy" && open ? <BuyLists toBuy={toBuyFor(pp)} plan={plan} project={pp} stash={stash.items} fileName={p.name} onStart={canEdit && !started && p.status !== "kitting" ? () => setStatus("active") : undefined} />
         : <Materials pp={pp} all={plan} stash={stashList} canEdit={edit} />}
     </>
   );
@@ -339,6 +352,7 @@ function FabricLine({ pp, all, stash, canEdit }: { pp: ProjectPlan; all: Plan; s
             <option value="">{t("noPiece")}</option>
             {free.map((x) => <option key={x.id} value={x.id}>{`${catalogueFabric(x.ref)?.line ?? ""} ${x.w} × ${x.h} ${t("cm")}`.trim()}</option>)}
           </select>
+          {f.piece?.ordered && <span className={cx(s.word, s.wordComing)}><Icon name="truck" size={13} />{t("onItsWayWord")}</span>}
           {f.short && <span className={cx(s.word, s.wordShort)}>{free.length ? t("pickPiece") : t("noFittingPiece")}</span>}
         </>
       )}
@@ -380,11 +394,7 @@ function ColourTable({ kind, project, lines, all, canEdit, onFlip, onExtra, onSu
           return (
             <tr key={n.ref} className={cx(flash.has(`${project.id}|${n.ref}`) && s.flash)}>
               <td>
-                <span className={s.colour}>
-                  <span className={cx(s.dot, kind === "beads" && s.round)} style={{ backgroundColor: n.hex }} />
-                  <b>{n.brand} {n.code}</b>
-                  <small className={s.name}>{n.name}</small>
-                </span>
+                <ColourCell hex={n.hex} label={`${n.brand} ${n.code}`} name={n.name !== n.code ? n.name : undefined} round={kind === "beads"} title={n.name} />
                 {l.sub && <span className={s.subChip} data-testid="sub-chip">→ {labelOf(l.sub)}</span>}
               </td>
               <td className={s.num}>{amount(need, n)}</td>

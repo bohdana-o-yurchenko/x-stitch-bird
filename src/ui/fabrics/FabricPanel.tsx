@@ -2,9 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { DMC_BY_CODE } from "@/core/catalog/catalog";
-import { articleName, fabricEntry, lookHex, type Fabric } from "@/core/fabrics/fabrics";
+import { articleName, fabricEntry, lookHex, type Fabric, fabricTitle } from "@/core/fabrics/fabrics";
 import { cx, ui } from "../common/widgets";
-import { MoreFold, PanelShell } from "../threads/ColourPanel";
+import { CopyCode, MoreFold, PanelShell } from "../threads/ColourPanel";
 import { UNKNOWN_SWATCH } from "../threads/ThreadList";
 import s from "../threads/colourPanel.module.css";
 import { useMaterialLabel } from "./materialLabel";
@@ -51,13 +51,12 @@ export function FabricPanel({ fabric, sheet, all, onPick, onClose, onDuplicate, 
       <div className={cx(s.swatch, !hex && UNKNOWN_SWATCH)} style={{ backgroundColor: fabricEntry(f).hex }} />
       <div className={s.head}>
         <h2>
-          {articleName(f)}
+          <CopyCode text={fabricTitle(f)} />
           {f.own && <span className={s.yours}>{t("yours")}</span>}
         </h2>
         <p className={s.name}>
-          {f.code}
-          {f.colourName && f.colourName !== f.code ? ` · ${f.colourName}` : ""}
-          {f.article ? ` · ${t("article", { n: f.article })}` : ""}
+          {f.colourName && f.colourName !== f.code ? f.colourName : ""}
+          {f.article && <>{f.colourName && f.colourName !== f.code ? " · " : ""}<CopyCode text={f.article} show={t("article", { n: f.article })} /></>}
         </p>
         <p className={s.facts}><span>{facts}</span></p>
       </div>

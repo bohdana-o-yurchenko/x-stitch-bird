@@ -152,6 +152,19 @@
   font-size: 12px;
   cursor: pointer;
 }
+/* a code: copied when clicked */
+.copyCode {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.copyCode:hover {
+  color: var(--accent);
+}
 .hex:hover {
   border-color: var(--ink);
 }

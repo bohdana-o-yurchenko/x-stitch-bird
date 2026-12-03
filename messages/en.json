@@ -2243,7 +2243,8 @@
     "noteIn": "In my stash: {what}",
     "readOnly": "Read only. Changing the stash needs the Pro plan. You can still remove things.",
     "takeFrom": "Take from {code}: {what}",
-    "addTo": "Add to {code}: {what}"
+    "addTo": "Add to {code}: {what}",
+    "comingWord": "on its way"
   },
   "projectsPage": {
     "title": "Projects",
@@ -2638,7 +2639,19 @@
     "searchProjects": "Name, manufacturer or pattern",
     "allOpenShort": "All open",
     "finishLeftover": "Left",
-    "readOnly": "Read only. Changing projects needs the Pro plan. You can still delete them."
+    "readOnly": "Read only. Changing projects needs the Pro plan. You can still delete them.",
+    "status_kitting": "Kitting",
+    "statusHint_kitting": "Gathering materials: the stash is set aside, what's missing is on the shopping list. Last in line, after kitted projects.",
+    "groupHint_kitting": "materials being bought",
+    "markKitted": "Mark as kitted",
+    "kittedTitle": "Everything is here",
+    "kittedHint": "Nothing is missing or on its way.",
+    "orderNoFabric": "no exact fabric chosen",
+    "pieceSize": "Piece to order",
+    "copyCode": "Copy {code}",
+    "codeCopied": "{code} copied",
+    "foldGroup": "Fold {name}",
+    "unfoldGroup": "Unfold {name}"
   },
   "toastsPage": {
     "undo": "Undo",
