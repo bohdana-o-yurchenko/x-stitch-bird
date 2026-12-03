@@ -424,7 +424,8 @@ button.branch {
   .main.main {
     flex: 1 1 0;
     min-height: 0;
-    padding-bottom: 16px;
+    /* the columns reach the footer; the room at their ends is inside each (below) */
+    padding-bottom: 0;
   }
   .layout {
     flex: 1;
@@ -438,6 +439,7 @@ button.branch {
     scrollbar-gutter: stable;
     scrollbar-width: thin;
     padding-right: 10px;
+    padding-bottom: 16px;
     margin-right: -10px;
   }
   .listSide {
@@ -451,7 +453,7 @@ button.branch {
     overflow-y: auto;
     /* room for the picked tile's outline and focus ring */
     margin: 0 -6px;
-    padding: 4px 6px 12px;
+    padding: 4px 6px 16px;
   }
 }
 @media (max-width: 720px) {

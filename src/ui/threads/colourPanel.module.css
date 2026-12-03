@@ -8,7 +8,8 @@
   flex: none;
   align-self: flex-start;
   width: 340px;
-  max-height: 100%;
+  /* a card: it stops short of the footer, so its lower edge shows */
+  max-height: calc(100% - 16px);
   overflow-y: auto;
   padding: 16px;
   border: 1px solid var(--line2);
