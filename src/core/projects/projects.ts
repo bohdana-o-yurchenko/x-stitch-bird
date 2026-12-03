@@ -72,11 +72,34 @@ export interface Needs {
   stitches?: number;
 }
 
+/** A pattern file kept with a project: stored with the account's pictures (`img:…` — its content), counted in their room. */
+export interface ProjectFile {
+  id: string;
+  name: string;
+  /** Bytes. */
+  size: number;
+  /** The chart's stitches. */
+  w: number;
+  h: number;
+}
+
+/** A real fabric for a project: its name is kept, so a fabric of one's own that's deleted is still named. */
+export interface ProjectFabric {
+  ref: string;
+  name: string;
+  /** Stitches per inch on it (over two threads already folded in). */
+  count: number;
+}
+
 export interface Project {
   id: string;
   name: string;
   /** The pattern in the account; none for a kit or a paper chart not in the app (then `image` and hand-entered needs). */
   patternId?: string;
+  /** The pattern file it was made from, kept as it came (SPEC §15.88) — not one of one's patterns. */
+  file?: ProjectFile;
+  /** The fabric chosen for this project (SPEC §15.88); none: as its pattern says (a count and a type). */
+  fabric?: ProjectFabric;
   /** Its photo (a picture of the account, `img:…`) — a project without a pattern. */
   image?: string;
   status: Status;
@@ -146,6 +169,9 @@ export function keepNeeded(p: Project): Project {
 /** The stash colour a need takes: its equivalent when one stands in for it, else itself. */
 export const supplyOf = (p: Project, ref: string): string => p.subs?.[ref] ?? ref;
 
+/** The pattern as it's stitched on the project's own fabric: another count — other sizes and other floss. */
+export const onFabric = (pattern: Pattern, fabric: ProjectFabric | undefined): Pattern => (fabric ? { ...pattern, base: "fabric", count: fabric.count, fabricRef: { id: fabric.ref, name: fabric.name } } : pattern);
+
 /** What the pattern needs, from its shopping list (blends split into their threads, beads in their packs). */
 export function needsOf(pattern: Pattern, list: ShoppingList): Needs {
   const size = fabricSizes(pattern), round = (n: number) => Math.round(n * 10) / 10;
@@ -191,6 +217,17 @@ const record = <T>(v: unknown, ok: (x: unknown) => x is T, max = 2000): Record<s
   return Object.fromEntries(e) as Record<string, T>;
 };
 
+function cleanFile(v: unknown): ProjectFile | undefined {
+  const f = v as Partial<Record<keyof ProjectFile, unknown>> | null;
+  if (!f || typeof f !== "object" || typeof f.id !== "string" || !/^img:[0-9a-f]{32}$/.test(f.id) || typeof f.name !== "string" || !f.name.trim() || !pos(f.size) || !pos(f.w) || !pos(f.h)) return undefined;
+  return { id: f.id, name: f.name.trim().slice(0, TEXT), size: Math.round(f.size as number), w: Math.round(f.w as number), h: Math.round(f.h as number) };
+}
+function cleanFabric(v: unknown): ProjectFabric | undefined {
+  const f = v as Partial<Record<keyof ProjectFabric, unknown>> | null;
+  if (!f || typeof f !== "object" || typeof f.ref !== "string" || !REF.test(f.ref) || !f.ref.startsWith("fabric:") || typeof f.name !== "string" || typeof f.count !== "number" || !(f.count >= 2 && f.count <= 80)) return undefined;
+  return { ref: f.ref, name: f.name.slice(0, TEXT), count: f.count };
+}
+
 /** A project as stored, cleaned; null when it isn't one. */
 export function cleanProject(v: unknown): Project | null {
   const p = v as Record<string, unknown> | null;
@@ -206,12 +243,13 @@ export function cleanProject(v: unknown): Project | null {
   const stitches = pos(p.stitches) ? { stitches: Math.round(p.stitches as number) } : {};
   const events = Array.isArray(p.events) ? (p.events as { day?: unknown; status?: unknown }[]).filter((e) => e && typeof e.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.day) && (STATUSES as readonly unknown[]).includes(e.status)).slice(-500) : [];
   const needs = p.needs === null || p.needs === undefined ? null : cleanNeeds(p.needs);
+  const file = cleanFile(p.file), fabric = cleanFabric(p.fabric);
   const created = ms(p.created);
   if (!overrides || !extra || !pins || !subs || (p.needs && !needs) || created === null) return null;
   const opt = (k: "kit" | "note" | "maker") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: (p[k] as string).trim().slice(0, TEXT) } : {});
   const time = (k: "needsAt" | "started" | "finished") => (ms(p[k]) ? { [k]: p[k] as number } : {});
   return {
-    id: p.id, name: name.trim(), ...(patternId ? { patternId } : {}), ...(image ? { image } : {}), status: p.status as Status,
+    id: p.id, name: name.trim(), ...(patternId ? { patternId } : {}), ...(image ? { image } : {}), ...(file ? { file } : {}), ...(fabric ? { fabric } : {}), status: p.status as Status,
     sources: { fabric: s.fabric as Source, floss: s.floss as Source, beads: s.beads as Source },
     overrides, extra, ...(Object.keys(pins).length ? { pins } : {}), ...(Object.keys(subs).length ? { subs } : {}), ...rank, ...stitches,
     ...(p.starred === true ? { starred: true } : {}), ...(events.length ? { events: events as { day: string; status: Status }[] } : {}), ...(typeof p.piece === "string" && REF.test(p.piece.replace(/^stash:/, "")) ? { piece: p.piece } : {}),

@@ -17,7 +17,8 @@ import { Dropdown, cx, ui } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import home from "../home/home.module.css";
 import { useChange, useFlash } from "./changes";
-import { catalogueFabric, fabricTitle, lookHex } from "@/core/fabrics/fabrics";
+import { fabricTitle, lookHex } from "@/core/fabrics/fabrics";
+import { fabricById, ownFabrics } from "@/editor/fabrics";
 import { FABRIC_CUTS, type FabricStash } from "@/core/stash/stash";
 import { FoldCard } from "./Card";
 import s from "./projects.module.css";
@@ -179,7 +180,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
     });
   };
   const fabricRow = ({ project: pp, piece }: FabricRow): BuyRow => {
-    const n = pp.fabric!.need, known = n.ref ? catalogueFabric(n.ref) : undefined, label = n.name ?? t(`base_${n.base}`);
+    const n = pp.fabric!.need, known = n.ref ? fabricById(n.ref, ownFabrics.peek() ?? []) : undefined, label = n.name ?? t(`base_${n.base}`);
     const cuts = cutsFor(n.w, n.h), size = sizes[pp.project.id] ?? cuts[0]!;
     const got = !!piece && !piece.ordered;
     return {

@@ -17,11 +17,13 @@ import type { ImportedProgress } from "@/core/projects/progressFiles";
 import { today } from "@/core/projects/progress";
 import { useRoles } from "../account/mode";
 import { pickProgress } from "./progressFile";
+import { uploadProjectFile, uploadProjectPhoto } from "@/editor/projects";
 import { pickFile } from "@/platform/files";
 import { useCoverage } from "../stash/useCoverage";
 import { pickProjectPhoto, useProjectPicture } from "./parts";
 import s from "./projects.module.css";
 
+type FileRead = NonNullable<Awaited<ReturnType<Library["readFile"]>>>;
 type Step = "how" | "pattern" | "manual" | "materials";
 /** A rank after everyone's (made now: later than any made before). */
 const rankAtEnd = () => Date.now();
@@ -50,22 +52,19 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
   const [fromStash, setFromStash] = useState(false);
   const [reading, setReading] = useState(false);
   const [fileFailed, setFileFailed] = useState<"pattern" | "progress" | null>(null);
-  // a pattern file straight into a project (SPEC §15.79): kept in the account to count it, not opened
-  const readPattern = async (): Promise<PatternSummary | null> => {
-    const f = await pickFile(".xbird,.json,.oxs,.xsd");
-    if (!f) return null;
+  // a pattern file (SPEC §15.88): read to count it, kept with the project as it came — not one of one's patterns
+  const [attached, setAttached] = useState<{ file: File; read: FileRead; src: string | null } | null>(null);
+  const fromFile = async () => {
+    const file = await pickFile(".xbird,.json,.oxs,.xsd");
+    if (!file) return;
     setReading(true);
     setFileFailed(null);
-    const p = await lib.addFile(f);
+    const read = await lib.readFile(file, file.name);
     setReading(false);
-    if (!p) setFileFailed("pattern");
-    return p;
-  };
-  const fromFile = async () => {
-    const p = await readPattern();
-    if (!p) return;
-    setPicked(p);
-    setMaker(p.designer ?? "");
+    if (!read) return setFileFailed("pattern");
+    setPicked(null);
+    setAttached({ file, read, src: read.preview ? URL.createObjectURL(read.preview) : null });
+    setMaker(read.designer ?? "");
     setStep("materials");
   };
   // another app's progress (SPEC §15.81), on top of any start: its days, and what it says of the chart
@@ -76,7 +75,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
     if (!p) return;
     if (p === "failed") return setFileFailed("progress");
     setImported(p);
-    if (!name.trim() && !picked) setName(p.name);
+    if (!name.trim() && !picked && !attached) setName(p.name);
     if (!maker.trim() && p.author) setMaker(p.author);
     if (!isStarted(status)) setStatus("active");
   };
@@ -97,7 +96,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
   const [from, setFrom] = useState("");
   const [to, setTo] = useState(today());
   const [stitches, setStitches] = useState("");
-  const manual = !picked;
+  const manual = !picked && !attached;
   const coverage = useCoverage(lib);
   // most of it in the stash first (as known), then the latest
   const share = (id: string) => {
@@ -113,8 +112,22 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
     const crosses = Math.round(Number(stitches.replace(/\s/g, "")));
     const sources = { fabric: source, floss: source, beads: source };
     // planned: into the queue, at its end (a rank after everyone's)
-    const p: Project = { ...newProject(picked?.id, (name.trim() || picked?.name || "").trim()), sources, status, ...(status !== "wish" ? { rank: rankAtEnd() } : {}), ...(manual && crosses > 0 ? { stitches: crosses } : {}), ...(maker.trim() ? { maker: maker.trim() } : {}), ...(manual && image ? { image } : {}) };
+    const p: Project = { ...newProject(picked?.id, (name.trim() || picked?.name || attached?.read.name || "").trim()), sources, status, ...(status !== "wish" ? { rank: rankAtEnd() } : {}), ...(manual && crosses > 0 ? { stitches: crosses } : {}), ...(maker.trim() ? { maker: maker.trim() } : {}), ...(manual && image ? { image } : {}) };
     if (!p.name) return false;
+    if (attached) {
+      // the file first: without room for it there's no project from it
+      setReading(true);
+      const kept = await uploadProjectFile(attached.file);
+      if (!kept || !("id" in kept)) {
+        setReading(false);
+        setNotice(kept ? t("fileFull", { used: Math.round(kept.used / 1048576), max: Math.round(kept.max / 1048576) }) : t("fileNotSaved"));
+        return false;
+      }
+      p.file = { id: kept.id, name: attached.file.name, size: attached.file.size, w: attached.read.w, h: attached.read.h };
+      const picture = attached.read.preview && (await uploadProjectPhoto(attached.read.preview));
+      if (picture && "id" in picture) p.image = picture.id;
+      setReading(false);
+    }
     if (isStarted(status)) {
       // its days: from the progress file (the first and the last stitched), else as given (stitching: from today)
       const first = imported ? imported.days[0]?.day : from || (status === "done" ? undefined : today());
@@ -127,7 +140,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
     // a kit without a pattern brings everything: nothing typed (the count as a progress file says it)
     const blank = emptyNeeds();
     if (imported?.count) blank.fabric.count = imported.count;
-    return (await onCreate(p, manual ? (source === "kit" ? blank : needs) : null, imported?.days)) ? undefined : false;
+    return (await onCreate(p, attached ? attached.read.needs : manual ? (source === "kit" ? blank : needs) : null, imported?.days)) ? undefined : false;
   };
 
   const datesOk = !isStarted(status) || !!imported || ((status !== "done" || !!to) && (!from || !to || status !== "done" || from <= to));
@@ -141,7 +154,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
     step === "how" ? [{ label: t("cancel") }]
     : step === "pattern" ? [back("how"), { label: t("next"), primary: true, disabled: !picked, onClick: go("materials") }]
     : step === "manual" ? [back("how"), { label: t("create"), primary: true, disabled: !name.trim() || !datesOk, onClick: create }]
-    : [...(given ? [{ label: t("cancel") }] : [back(manual ? "manual" : "pattern")]), { label: t("create"), primary: true, disabled: (manual && !name.trim()) || !datesOk, onClick: create }];
+    : [...(given ? [{ label: t("cancel") }] : [back(attached ? "how" : manual ? "manual" : "pattern")]), { label: t("create"), primary: true, disabled: (manual && !name.trim()) || !datesOk || reading, onClick: create }];
 
   const sourceQuestion = (
     <div className={s.question}>
@@ -204,7 +217,10 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
         {step === "how" && (
           <div className={s.choices}>
             {fromDesigns && (
-              <button type="button" className={s.choice} onClick={() => setStep("pattern")} disabled={!patterns.length} data-testid="new-from-pattern">
+              <button type="button" className={s.choice} onClick={() => {
+                setAttached(null);
+                setStep("pattern");
+              }} disabled={!patterns.length} data-testid="new-from-pattern">
                 <b>{t("fromPattern")}</b>
                 <span>{patterns.length ? t("fromPatternHint") : t("noPatterns")}</span>
               </button>
@@ -215,6 +231,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
             </button>
             <button type="button" className={s.choice} onClick={() => {
               setPicked(null);
+              setAttached(null);
               setStep("manual");
             }} data-testid="new-without-pattern">
               <b>{t("withoutPattern")}</b>
@@ -318,7 +335,21 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
                 </label>
               </div>
             )}
-            {picked && (
+            {attached && (
+              <div className={s.pickedLine} data-testid="new-attached">
+                <span className={s.thumb}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {attached.src && <img src={attached.src} alt="" />}
+                </span>
+                <label className={ui.field}>
+                  {t("name")}
+                  <input className={ui.input} placeholder={attached.read.name} value={name} onChange={(e) => setName(e.target.value)} />
+                  <small className={ui.hint}>{attached.file.name} · {t("crossesN", { n: (attached.read.needs.stitches ?? 0).toLocaleString(locale) })}</small>
+                </label>
+              </div>
+            )}
+            {notice && attached && <p className={ui.warn} role="alert">{notice}</p>}
+            {(picked || attached) && (
               <label className={ui.field}>
                 {t("maker")}
                 <input className={ui.input} placeholder={t("makerExample")} value={maker} onChange={(e) => setMaker(e.target.value)} data-testid="new-project-maker" />

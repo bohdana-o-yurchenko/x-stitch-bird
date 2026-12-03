@@ -251,9 +251,12 @@ function asNeed<N extends ThreadNeed | BeadNeed>(ref: string, of: N): N {
 /** What a project lacks, alone: as `toBuy`, for one. */
 export const toBuyFor = (p: ProjectPlan): ToBuy => toBuy([p], true);
 
+/** The piece is big enough for the need (either way round). */
+export const bigEnough = (need: FabricNeed, p: Pick<FabricStash, "w" | "h">): boolean => (p.w >= need.w && p.h >= need.h) || (p.w >= need.h && p.h >= need.w);
+
 /** Fabric pieces of the stash big enough for a need (either way round). */
 export const piecesFor = (need: FabricNeed, stash: readonly StashItem[], fits: (ref: string) => boolean): FabricStash[] =>
-  stash.filter((i): i is FabricStash => i.what === "fabric" && fits(i.ref) && ((i.w >= need.w && i.h >= need.h) || (i.w >= need.h && i.h >= need.w)));
+  stash.filter((i): i is FabricStash => i.what === "fabric" && fits(i.ref) && bigEnough(need, i));
 
 // ——— finishing ———
 

@@ -61,14 +61,15 @@ export default function ProjectsApp() {
   const plans = new Map(plan?.projects.map((p) => [p.project.id, p]) ?? []);
   const patternOf = (p: Project) => (p.patternId ? patterns?.find((x) => x.id === p.patternId) : undefined);
   const stashList = [...(stash.items?.values() ?? [])];
-  // in focus: the starred ones; none starred — the ones being stitched, last logged first
+  // in focus: the starred ones, pinned; the places left go to others being stitched, last logged first
   const lastDay = (p: Project) => (byProject?.get(p.id) ?? []).reduce((a, e) => (e.day > a ? e.day : a), "");
   const starred = (list ?? []).filter(inFocus);
-  const focus = (starred.length ? starred : (list ?? []).filter((p) => p.status === "active").sort((a, b) => lastDay(b).localeCompare(lastDay(a)))).slice(0, MAX_FOCUS);
+  const others = (list ?? []).filter((p) => p.status === "active" && !inFocus(p)).sort((a, b) => lastDay(b).localeCompare(lastDay(a)));
+  const focus = [...starred, ...others].slice(0, MAX_FOCUS);
   const missing = plan ? plan.toBuy.threads.length + plan.toBuy.beads.length + plan.toBuy.fabrics.length : 0;
   const openCount = (list ?? []).filter((p) => inQueue(p.status)).length;
   const create = async (p: Project, needs: Needs | null, days?: { day: string; stitches: number }[]) => {
-    const made = { ...p, needs: needs ?? (p.patternId ? await lib.needsOf(p.patternId) : null) };
+    const made = { ...p, needs: needs ?? (p.patternId ? await lib.needsOf(p.patternId, p.fabric) : null) };
     const at = p.patternId ? patterns?.find((x) => x.id === p.patternId)?.updatedAt : undefined;
     if (!(await projectsStore.put({ ...made, ...(at && made.needs ? { needsAt: at } : {}) }))) return false;
     // another app's progress (SPEC §15.81): its days, logged

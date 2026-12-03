@@ -3,7 +3,7 @@ import { serializePattern, XBIRD_VERSION, type FileVersion, type PatternFile } f
 import { newPatternId } from "@/core/pattern/createPattern";
 import { patternStats, type PatternDetails } from "@/core/pattern/stats";
 import { shoppingList } from "@/core/calculator/shopping";
-import { needsOf, type Needs } from "@/core/projects/projects";
+import { needsOf, onFabric, type Needs, type ProjectFabric } from "@/core/projects/projects";
 import { buildPalette } from "@/core/pattern/palette";
 import { usedColourIds } from "@/core/pattern/brands";
 import { usedSpecials } from "@/core/specials/specials";
@@ -12,7 +12,9 @@ import type { CustomColor } from "@/core/pattern/types";
 import { pictureIdsOf } from "@/persistence";
 import { account, accountApi, accountPatternApi, accountThreadApi, accountUsageApi, createPersistence, versionApi, type AccountUsage, type Persistence, type PatternSummary } from "@/persistence";
 import { downloadFile } from "@/platform/files";
-import { PATTERN_EXT, readPatternFileWith, safeName } from "./actions/importExport";
+import { exportOxs } from "@/core/formats/oxs/exportOxs";
+import type { Translate } from "@/core/labels/keyLabel";
+import { chartPdfOf, PATTERN_EXT, readPatternFileWith, safeName } from "./actions/importExport";
 import { ImageService } from "./images/ImageService";
 import { renderChartImage } from "@/render/exportChart";
 import { defaultCanvasTheme } from "@/render/theme";
@@ -337,14 +339,45 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
      * What a pattern needs for a project (SPEC §15.71): its floss in metres, beads, fabric — from its saved file (the
      * draft when it's the one being worked on). Null when it can't be read.
      */
-    async needsOf(id: string): Promise<Needs | null> {
+    async needsOf(id: string, fabric?: ProjectFabric): Promise<Needs | null> {
       const doc = (await draftOf(id)) ?? (await fileOf(id));
       if (!doc) return null;
       try {
-        const { pattern } = parsePattern(doc, ALL_SYMBOLS);
+        const pattern = onFabric(parsePattern(doc, ALL_SYMBOLS).pattern, fabric);
         return needsOf(pattern, shoppingList(pattern));
       } catch {
         return null;
+      }
+    },
+
+    /**
+     * A pattern file for a project (SPEC §15.88), read but not kept as a pattern: its name, size, designer, what it needs,
+     * a picture of it. Null when it can't be read.
+     */
+    async readFile(file: Blob, name: string, fabric?: ProjectFabric): Promise<{ name: string; designer?: string; w: number; h: number; needs: Needs; preview: Blob | null } | null> {
+      try {
+        const { pattern: read } = await readPatternFileWith(ALL_SYMBOLS, new File([file], name), { unmatched: "project" });
+        const pattern = onFabric(read, fabric), title = pattern.name && !/^(Untitled|Imported) pattern$/.test(pattern.name) ? pattern.name : name.replace(/\.[^.]+$/, "");
+        const preview = fabric ? null : await new Promise<Blob | null>((ok) => draw(serializePattern(read)).toBlob(ok, "image/png")).catch(() => null);
+        return { name: title, ...(read.meta.designer ? { designer: read.meta.designer } : {}), w: read.w, h: read.h, needs: needsOf(pattern, shoppingList(pattern)), preview };
+      } catch {
+        return null;
+      }
+    },
+
+    /** The pattern as another app's file or a chart to print (SPEC §15.88), from a project's page; false: not read. */
+    async exportPattern(id: string, as: "oxs" | "pdf", t: Translate): Promise<boolean> {
+      const doc = (await draftOf(id)) ?? (await fileOf(id));
+      if (!doc) return false;
+      try {
+        const { pattern } = parsePattern(doc, ALL_SYMBOLS), base = safeName(doc);
+        if (as === "oxs") downloadFile(`${base}.oxs`, exportOxs(pattern));
+        else {
+          downloadFile(`${base}-chart.pdf`, await chartPdfOf(pattern, t));
+        }
+        return true;
+      } catch {
+        return false;
       }
     },
 

@@ -2,6 +2,7 @@ import { computeUsage, entryCount, partialCount } from "@/core/calculator/usage"
 import { exportCsv } from "@/core/formats/csv/exportCsv";
 import { NewerFileError, parsePattern } from "@/core/formats/json/parse";
 import { serializePattern, XBIRD_VERSION, type FileVersion, type PatternFile } from "@/core/formats/json/serialize";
+import type { Translate } from "@/core/labels/keyLabel";
 import { exportOxs } from "@/core/formats/oxs/exportOxs";
 import { chartPdf, planChartPdf } from "@/core/formats/pdf/chartPdf";
 import type { CanvasLike } from "@/core/formats/pdf/pdfCanvas";
@@ -33,7 +34,7 @@ import { accountPatternApi } from "@/persistence";
 import type { Editor } from "../createEditor";
 import type { SamePatternChoice, UnmatchedChoice } from "../store/editorStore";
 import { loadPattern } from "./pattern";
-import { savePrintOptions } from "../printOptions";
+import { loadPrintOptions, savePrintOptions } from "../printOptions";
 
 /** "pattern": our own file — the pattern, key, reference windows and underlay, as text in a `.xbird` file. */
 export type ExportFormat = "png-both" | "png-symbols" | "png-symbols-ink" | "png-color" | "png-stitched" | "csv" | "oxs" | "pattern";
@@ -118,10 +119,13 @@ export async function exportPatternKeeper(ed: Editor, confirmed = false) {
 }
 
 /** The PDF chart to print and read (SPEC §15.10b) as these print settings make it (§15.10c). */
-function chartOptions(ed: Editor, print: PrintOptions) {
+function chartOptions(ed: { t: Translate }, print: PrintOptions) {
   // backstitch in the screen's own line styles
   return { t: ed.t, print, lineStyle: (g: CanvasLike, x1: number, y1: number, x2: number, y2: number, w: number, u: number, sym: string) => strokeLineStyle(g as unknown as Ctx, x1, y1, x2, y2, w, u, sym) };
 }
+
+/** A pattern's chart to print, outside the editor: with the settings used last. */
+export const chartPdfOf = async (p: Pattern, t: Translate): Promise<Blob> => new Blob([(await chartPdf(p, { ...chartOptions({ t }, loadPrintOptions()), fonts: await pdfFonts() })) as BlobPart], { type: "application/pdf" });
 
 /** The file planned, nothing drawn: the page count and each chart's pages, for the Print dialog. */
 export const chartPdfPlan = (ed: Editor, print: PrintOptions) => planChartPdf(ed.doc, chartOptions(ed, print));

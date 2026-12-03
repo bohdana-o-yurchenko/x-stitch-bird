@@ -3,12 +3,11 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { skeinMetres } from "@/core/calculator/skeins";
-import { catalogueFabric } from "@/core/fabrics/fabrics";
-import { piecesFor, toBuyFor, type Line, type Plan, type ProjectPlan } from "@/core/projects/plan";
+import { toBuyFor, type Line, type Plan, type ProjectPlan } from "@/core/projects/plan";
 import { isOpen, keepNeeded, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
 import { projectsStore } from "@/editor/projects";
-import { EDITOR, Link, useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { Dropdown, Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
@@ -25,6 +24,9 @@ import { useStash } from "../stash/useStash";
 import { useStashShort } from "../stash/StashSection";
 import { HistoryTab, ProgressCard } from "./Progress";
 import { StarButton } from "./parts";
+import { FabricLine } from "./FabricLine";
+import { ProjectFiles } from "./ProjectFiles";
+import type { Library } from "@/editor/library";
 import { ColourCell } from "../common/ColourCell";
 import { Icon } from "../common/Icon";
 import { changeStatus } from "@/editor/queue";
@@ -51,7 +53,7 @@ export default function ProjectPage({ id }: { id: string }) {
   const locale = useLocale();
   // stitching only (SPEC §15.80): the pattern isn't opened in the editor — said plainly
   const stitchOnly = !!useStitchOnly();
-  const { lib, allowed, projects, stash, plan, patterns, canEdit } = useProjectsPage();
+  const { lib, allowed, projects, stash, plan, patterns, canEdit, refreshPatterns } = useProjectsPage();
   const [tab, setTab] = useState<"materials" | "buy">("materials");
   const [materialsOpen, setShowMaterials] = useChoice("stitchwork.projectMaterials", ["closed", "open"] as const, "closed");
   const showMaterials = materialsOpen === "open";
@@ -106,7 +108,7 @@ export default function ProjectPage({ id }: { id: string }) {
         {open && <button type="button" role="tab" aria-selected={tab === "buy"} className={cx(tab === "buy" && ui.on)} onClick={() => setTab("buy")} data-testid="tab-buy">{buyCount ? t("toBuyTabN", { n: buyCount }) : t("toBuyTab")}</button>}
       </div>
       {tab === "buy" && open ? <BuyLists toBuy={toBuyFor(pp)} plan={plan} project={pp} stash={stash.items} fileName={p.name} onStart={canEdit && !started && p.status !== "kitting" ? () => setStatus("active") : undefined} />
-        : <Materials pp={pp} all={plan} stash={stashList} canEdit={edit} />}
+        : <Materials lib={lib} pp={pp} all={plan} stash={stashList} canEdit={edit} onNotice={setNotice} />}
     </>
   );
 
@@ -131,7 +133,7 @@ export default function ProjectPage({ id }: { id: string }) {
                 <InlineText value={p.maker ?? ""} label={t("maker")} placeholder={t("addMaker")} canEdit={canEdit} testId="project-maker" onSave={(maker) => projectsStore.update(p.id, { maker: maker || undefined })} />
               </p>
               <ProjectFacts p={p} pattern={pattern} />
-              {!p.patternId && (
+              {!p.patternId && !p.file && (
                 <p className={s.factLine}>
                   <span>{t("stitchesLabel")}:</span>
                   <InlineText value={p.stitches ? p.stitches.toLocaleString(locale) : ""} label={t("stitchesLabel")} placeholder={t("addStitches")} numeric canEdit={canEdit} testId="project-stitches"
@@ -152,8 +154,7 @@ export default function ProjectPage({ id }: { id: string }) {
             </div>
             {!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
             <div className={s.sideActions}>
-              {pattern && !stitchOnly && <Link href={{ pathname: EDITOR, query: { open: pattern.id } }} className={cx(ui.btn, ui.primary, s.mainAction)} data-testid="project-open-pattern">{t("openPatternButton")}</Link>}
-              {!p.patternId && canEdit && p.image && <button type="button" className={cx(ui.btn, s.mainAction)} onClick={() => void photo()}>{t("changePhoto")}</button>}
+              {!p.patternId && !p.file && canEdit && p.image && <button type="button" className={cx(ui.btn, s.mainAction)} onClick={() => void photo()}>{t("changePhoto")}</button>}
               <StarButton p={p} canEdit={canEdit} onNotice={setNotice} />
               <ProjectMenu project={p} canEdit={canEdit} onNotice={setNotice} onDeleted={() => router.replace("/projects")} lib={lib} patterns={patterns} />
             </div>
@@ -169,6 +170,7 @@ export default function ProjectPage({ id }: { id: string }) {
                 <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setNotice(null)}>{t("ok")}</button>
               </div>
             )}
+            <ProjectFiles p={p} lib={lib} pattern={pattern} canEdit={canEdit} onPatterns={refreshPatterns} onNotice={setNotice} />
             {started ? (
               <>
                 <ProgressCard p={p} picture={pic} canEdit={canEdit} />
@@ -249,7 +251,7 @@ function SourceSwitch({ pp, c, canEdit }: { pp: ProjectPlan; c: Category; canEdi
   );
 }
 
-function Materials({ pp, all, stash, canEdit }: { pp: ProjectPlan; all: Plan; stash: StashItem[]; canEdit: boolean }) {
+function Materials({ lib, pp, all, stash, canEdit, onNotice }: { lib: Library; pp: ProjectPlan; all: Plan; stash: StashItem[]; canEdit: boolean; onNotice: (text: string) => void }) {
   const t = useTranslations("projectsPage");
   const p = pp.project;
   const [editing, setEditing] = useState(false);
@@ -276,7 +278,7 @@ function Materials({ pp, all, stash, canEdit }: { pp: ProjectPlan; all: Plan; st
     <div className={s.materials}>
       {pp.fabric && (
         <Card title={t("cat_fabric")} testId="project-fabric" actions={<SourceSwitch pp={pp} c="fabric" canEdit={canEdit} />}>
-          {manual && pp.fabric.source === "kit" && !pp.fabric.need.w ? <p className={ui.hint}>{t("allFromKit")}</p> : <FabricLine pp={pp} all={all} stash={stash} canEdit={canEdit} />}
+          {manual && pp.fabric.source === "kit" && !pp.fabric.need.w && !p.fabric ? <p className={ui.hint}>{t("allFromKit")}</p> : <FabricLine lib={lib} pp={pp} all={all} stash={stash} canEdit={canEdit} onNotice={onNotice} />}
         </Card>
       )}
       {(["floss", "beads"] as const).map((c) => {
@@ -334,29 +336,6 @@ function TakeDialog({ kind, onSave, onClose }: { kind: "floss" | "beads"; onSave
       <p className={ui.hint}>{t("takeHint")}</p>
       <ManualColours kind={kind} items={items} onChange={setItems} />
     </Modal>
-  );
-}
-
-function FabricLine({ pp, all, stash, canEdit }: { pp: ProjectPlan; all: Plan; stash: StashItem[]; canEdit: boolean }) {
-  const t = useTranslations("projectsPage");
-  const f = pp.fabric!, n = f.need;
-  const fits = (ref: string) => ref === n.ref || [catalogueFabric(ref)?.count].some((c) => !!c && (c === n.count || c === n.count * 2));
-  const free = piecesFor(n, stash, fits).filter((x) => !all.pieces.has(x.id) || all.pieces.get(x.id) === pp.project.id);
-  const what = n.base !== "fabric" ? t("blank", { w: n.w, h: n.h }) : n.w ? t("fabricCut", { w: Math.ceil(n.w), h: Math.ceil(n.h), count: n.count }) : t("fabricCount", { count: n.count });
-  return (
-    <div className={s.fabricLine}>
-      <span className={s.fabricWhat}>{n.name ? <b>{n.name}</b> : null}<span>{what}</span></span>
-      {f.source === "stash" && (
-        <>
-          <select className={ui.input} aria-label={t("piece")} value={f.piece?.id ?? pp.project.piece ?? ""} disabled={!canEdit} onChange={(e) => void projectsStore.update(pp.project.id, { piece: e.target.value || undefined })} data-testid="project-piece">
-            <option value="">{t("noPiece")}</option>
-            {free.map((x) => <option key={x.id} value={x.id}>{`${catalogueFabric(x.ref)?.line ?? ""} ${x.w} × ${x.h} ${t("cm")}`.trim()}</option>)}
-          </select>
-          {f.piece?.ordered && <span className={cx(s.word, s.wordComing)}><Icon name="truck" size={13} />{t("onItsWayWord")}</span>}
-          {f.short && <span className={cx(s.word, s.wordShort)}>{free.length ? t("pickPiece") : t("noFittingPiece")}</span>}
-        </>
-      )}
-    </div>
   );
 }
 

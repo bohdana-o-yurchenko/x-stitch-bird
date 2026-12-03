@@ -1,6 +1,6 @@
 import { libraryColor } from "@/core/catalog/catalog";
 import { plan, type Plan } from "@/core/projects/plan";
-import type { Project, Status } from "@/core/projects/projects";
+import type { Project, ProjectFile, Status } from "@/core/projects/projects";
 import { today } from "@/core/projects/progress";
 import { stashStore } from "./stash";
 import type { PatternSummary } from "@/persistence";
@@ -128,6 +128,25 @@ export async function uploadProjectPhoto(file: Blob): Promise<{ id: string } | {
   } catch {
     return null;
   }
+}
+
+/** A pattern file kept for a project (SPEC §15.88), as it came. Its id, or why not: no room, or not sent. */
+export async function uploadProjectFile(file: Blob): Promise<{ id: string } | { used: number; max: number } | null> {
+  const blob = new Blob([file], { type: "application/octet-stream" }), id = await imageId(blob).catch(() => null);
+  const done = id ? await accountPictureApi.upload(id, blob).catch(() => false) : false;
+  if (done === true) {
+    files.set(id!, blob);
+    return { id: id! };
+  }
+  return done || null;
+}
+/** Project files read in this tab: not downloaded twice. */
+const files = new Map<string, Blob>();
+/** A project's file; null when the account can't be reached. */
+export async function projectFile(f: Pick<ProjectFile, "id">): Promise<Blob | null> {
+  const blob = files.get(f.id) ?? (await accountPictureApi.download(f.id));
+  if (blob) files.set(f.id, blob);
+  return blob;
 }
 
 const urls = new Map<string, string>();

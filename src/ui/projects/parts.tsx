@@ -55,7 +55,7 @@ export function useFreshNeeds(lib: Library, projects: ReadonlyMap<string, Projec
     for (const p of projects.values()) {
       const pattern = p.patternId ? patterns.find((x) => x.id === p.patternId) : undefined;
       if (!isOpen(p.status) || !pattern || p.needs?.manual || !needsStale(p, pattern)) continue;
-      void lib.needsOf(pattern.id).then((needs) => needs && projectsStore.update(p.id, (q) => keepNeeded({ ...q, needs, needsAt: pattern.updatedAt })));
+      void lib.needsOf(pattern.id, p.fabric).then((needs) => needs && projectsStore.update(p.id, (q) => keepNeeded({ ...q, needs, needsAt: pattern.updatedAt })));
     }
   }, [projects, patterns, canEdit, lib]);
 }
@@ -109,7 +109,7 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
   const items: MenuItem[] = !canEdit ? [remove] : [
     ...(p.patternId && !stitchOnly && patterns?.some((x) => x.id === p.patternId) ? [{ label: t("openPatternButton"), onClick: () => router.push({ pathname: EDITOR, query: { open: p.patternId! } }) }, "-" as const] : []),
     { label: t("progressFromFile"), onClick: () => void importProgress(p, onNotice) },
-    ...(!p.patternId ? [
+    ...(!p.patternId && !p.file ? [
       { label: p.image ? t("changePhoto") : t("addPhoto"), onClick: () => void photo() },
       ...(p.image && !stitchOnly ? [{ label: t("chartFromPhoto"), onClick: () => void chart() }] : []),
       ...(patterns?.length ? [{ label: t("linkPattern"), onClick: () => setDialog("link") }] : []),
@@ -121,7 +121,7 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
     <>
       <Dropdown className={home.more} title={t("moreFor", { name: p.name })} label="⋯" items={items} />
       {dialog === "link" && patterns && <LinkPatternDialog lib={lib} patterns={patterns} onClose={() => setDialog(null)} onPick={async (pattern) => {
-        const needs = await lib.needsOf(pattern.id);
+        const needs = await lib.needsOf(pattern.id, p.fabric);
         await projectsStore.update(p.id, (q) => keepNeeded({ ...q, patternId: pattern.id, image: undefined, needs, ...(needs ? { needsAt: pattern.updatedAt } : {}) }));
       }} />}
       {dialog === "delete" && (
@@ -180,7 +180,7 @@ export function ProjectFacts({ p, pattern }: { p: Project; pattern: PatternSumma
   const th = useTranslations("home");
   const locale = useLocale();
   const facts = [
-    pattern ? th("size", { w: pattern.w, h: pattern.h }) : p.patternId ? t("patternGone") : t("noPattern"),
+    pattern ? th("size", { w: pattern.w, h: pattern.h }) : p.file ? th("size", { w: p.file.w, h: p.file.h }) : p.patternId ? t("patternGone") : t("noPattern"),
     p.needs ? t("coloursN", { n: p.needs.threads.length + p.needs.beads.length }) : null,
     p.kit ? t("kitNamed", { kit: p.kit }) : null,
     p.started ? t("startedOn", { date: new Date(p.started).toLocaleDateString(locale) }) : null,

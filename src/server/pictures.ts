@@ -81,7 +81,7 @@ export async function photoUsage(userId: string, except?: string): Promise<numbe
     where i.user_id = ${userId} and i.id <> ${except ?? ""} and (
       i.created_at > now() - interval '1 hour'
       or exists (select 1 from patterns p where p.user_id = ${userId} and (coalesce(p.refs::text, '') || coalesce(p.underlay::text, '')) like '%' || i.id || '%')
-      or exists (select 1 from user_items u where u.user_id = ${userId} and u.kind = 'project' and u.data ->> 'image' = i.id)
+      or exists (select 1 from user_items u where u.user_id = ${userId} and u.kind = 'project' and (u.data ->> 'image' = i.id or u.data -> 'file' ->> 'id' = i.id))
     )`;
   return Number(rows[0]!.used);
 }
@@ -168,8 +168,8 @@ export async function collectPictures(userId: string): Promise<void> {
         select 1 from patterns p
         where p.user_id = ${userId} and (coalesce(p.refs::text, '') || coalesce(p.underlay::text, '')) like '%' || i.id || '%'
       )
-      -- a project's photo (SPEC §15.71)
-      and not exists (select 1 from user_items u where u.user_id = ${userId} and u.kind = 'project' and u.data ->> 'image' = i.id)`;
+      -- a project's photo (SPEC §15.71), and its pattern file (§15.88)
+      and not exists (select 1 from user_items u where u.user_id = ${userId} and u.kind = 'project' and (u.data ->> 'image' = i.id or u.data -> 'file' ->> 'id' = i.id))`;
   for (const r of rows) {
     const id = r.id as string;
     await assets.delete(pictureKey(userId, id)).catch(() => {});

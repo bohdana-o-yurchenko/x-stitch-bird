@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { libraryColor } from "@/core/catalog/catalog";
 import { addLeftovers, kitLeftovers, takeFromStash, type ProjectPlan } from "@/core/projects/plan";
-import { beadCount, HALF_METRE, threadMetres, type BeadStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
+import { beadCount, HALF_METRE, threadMetres, type BeadStash, type StashItem, type ThreadStash, newPieceId } from "@/core/stash/stash";
 import { projectsStore, stashLook, withStatus } from "@/editor/projects";
 import { stashStore } from "@/editor/stash";
 import { Modal, cx, ui } from "../common/widgets";
@@ -53,6 +53,9 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose }: { plan
   // a piece still on its way isn't used up
   const piece = plan.fabric?.piece && !plan.fabric.piece.ordered ? plan.fabric.piece : null;
   const [pieceUsed, setPieceUsed] = useState(true);
+  /** What's left of the used piece, cm. */
+  const [rest, setRest] = useState({ w: "", h: "" });
+  const restOk = Number(rest.w) > 0 && Number(rest.h) > 0 && Number(rest.w) <= 1000 && Number(rest.h) <= 1000;
   const [failed, setFailed] = useState(false);
   const n = (v: number) => v.toLocaleString(locale);
   const unit = (r: Row) => t(r.kind === "floss" ? "unitM" : "unitBeads");
@@ -63,8 +66,9 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose }: { plan
     const usedOf = new Map(rows.map((r) => [r.ref, r.used]));
     const taken = { ...plan, threads: plan.threads.map((l) => ({ ...l, fromStash: usedOf.get(l.sub ?? l.need.ref) ?? 0 })), beads: plan.beads.map((l) => ({ ...l, fromStash: usedOf.get(l.sub ?? l.need.ref) ?? 0 })) };
     const changed = takeFromStash(taken, stash, stashLook);
-    const put = left.some((l) => l.metres > 0) ? addLeftovers(changed, stash, left) : changed;
+    const put = [...(left.some((l) => l.metres > 0) ? addLeftovers(changed, stash, left) : changed)];
     const remove = piece && pieceUsed ? [piece.id] : [];
+    if (piece && pieceUsed && restOk) put.push({ id: newPieceId(piece.ref), what: "fabric", ref: piece.ref, w: Number(rest.w), h: Number(rest.h) });
     if ((put.length || remove.length) && !(await stashStore.change(put, remove))) {
       setFailed(true);
       return false;
@@ -123,6 +127,15 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose }: { plan
             <input type="checkbox" checked={pieceUsed} onChange={(e) => setPieceUsed(e.target.checked)} data-testid="finish-piece" />
             {t("finishPieceUsed", { w: piece.w, h: piece.h })}
           </label>
+        )}
+        {piece && pieceUsed && (
+          <div className={s.row} data-testid="finish-rest">
+            <span className={ui.hint}>{t("finishPieceRest")}</span>
+            <input className={cx(ui.input, s.extra)} type="number" min={0} value={rest.w} aria-label={t("width")} placeholder={t("width")} onChange={(e) => setRest({ ...rest, w: e.target.value })} data-testid="finish-rest-w" />
+            <span>×</span>
+            <input className={cx(ui.input, s.extra)} type="number" min={0} value={rest.h} aria-label={t("height")} placeholder={t("height")} onChange={(e) => setRest({ ...rest, h: e.target.value })} data-testid="finish-rest-h" />
+            <span>{t("cm")}</span>
+          </div>
         )}
         {failed && <p className={ui.warn} role="alert">{t("notSaved")}</p>}
       </div>

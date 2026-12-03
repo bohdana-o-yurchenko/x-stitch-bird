@@ -3292,6 +3292,20 @@ The map and the plan: `docs/backlog/navigation.md`.
   (`common/ColourCell.tsx`).
 - **Floss, Beads, Fabrics**: a click on a code copies it (in the list, the gallery and the panel).
 
+### 15.88 A project's own fabric and file (2026-12-03)
+- **Fabric** (`Project.fabric`): any real fabric, chosen for the project alone — the pattern says only a count and a type.
+  Another count: sizes and floss are worked out anew for the project (`ui/projects/needs.ts`); *As in the pattern* takes it
+  back. From the stash: pieces of that very fabric first, then similar ones (said so). A piece that doesn't fit any more is
+  let go; one on its way is asked about. Finishing asks what's left of the piece: it goes into the stash.
+- **A pattern file** given to a project (`Project.file`) is kept as it came — not one of one's patterns. Stored with the
+  account's pictures (no migration), counted in their room, gone with the project. It's read for its crosses and colours.
+  The page has it as a card: *Download* (the very file); with the designing role *Open and edit*, which only then makes a
+  pattern of one's own (not when the account is full). That pattern has a card beside it: Edit, .oxs, PDF.
+
+### 15.89 In focus: starred ones pinned (2026-12-03)
+The top cards are always up to three: the starred ones first, the places left to other projects being stitched, last
+logged first. (Before, one star hid all the others.)
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).

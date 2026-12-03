@@ -1836,3 +1836,33 @@
 .rowGot td {
   color: var(--muted);
 }
+
+/* a project's files: the one it came from, and one's own pattern made of it, side by side */
+.files {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 16px;
+}
+.fileRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.fileWhat {
+  flex: 1 1 140px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fileButtons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+@media (max-width: 720px) {
+  .files {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
