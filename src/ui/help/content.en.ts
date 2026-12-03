@@ -6,7 +6,6 @@ export const HELP_EN: HelpTexts = {
   intro: "How to do things in пташечка, in the order a pattern is made. Can’t find it? Search all questions.",
   search: "Search the help — e.g. replace, backstitch, print",
   noMatch: "Nothing found. Try another word, or write to us: ☰ ▸ Something went wrong?",
-  back: "Back to the editor",
   contents: "All help",
   onThisPage: "On this page",
   next: "Next",
@@ -912,7 +911,7 @@ export const HELP_EN: HelpTexts = {
               id: "reader-check",
               q: "Does my app read the file properly?",
               a: [
-                "**☰ ▸ Does your app read it?** — test files with every kind of stitch, numbered.",
+                "**App check** (in the account menu, or in ☰ when signed out) — test files with every kind of stitch, numbered.",
                 "Open one in your app and mark each **All good** or **Issues**.",
               ],
             },

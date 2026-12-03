@@ -1,4 +1,5 @@
 import { POLICY } from "./policy";
+import { HomeFooter } from "../home/HomeHeader";
 import s from "./privacy.module.css";
 
 /** The privacy policy page (static; a link to it sits at the bottom of the main menu). */
@@ -7,7 +8,6 @@ export function PrivacyPolicy({ locale }: { locale: string }) {
   return (
     <main className={s.page} data-testid="privacy">
       <article className={s.doc}>
-        <a className={s.back} href={`/${locale}/editor`}>← {p.back}</a>
         <h1>{p.title}</h1>
         <p className={s.updated}>{p.updated}</p>
         <p>{p.intro}</p>
@@ -18,6 +18,7 @@ export function PrivacyPolicy({ locale }: { locale: string }) {
           </section>
         ))}
       </article>
+      <HomeFooter />
     </main>
   );
 }

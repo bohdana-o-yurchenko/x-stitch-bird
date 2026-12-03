@@ -9,7 +9,7 @@ import { useSession } from "../account/useSession";
 const NONE: StashState = { items: null, failed: false };
 
 /**
- * My stash for the signed-in user (SPEC §15.70), stitching's (§15.79): `use` — change it; `read` — see and
+ * My stash for the signed-in user (SPEC §15.70), stitching's (§15.79): `use` — change it; `read` (no Pro) — see and
  * remove what's there; `none` — not shown at all.
  */
 export function useStash(): StashState & { level: Level } {

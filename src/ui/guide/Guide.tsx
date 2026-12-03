@@ -27,7 +27,7 @@ export const TOURS: Record<string, Step[]> = {
     { id: "save", targets: ["saved", "menu:download"], reveal: [] },
     { id: "versions", targets: ["side-versions"] },
     { id: "finish", targets: ["side-info", "menu", "menu:export", "menu:pdfChart", "menu:oxs"], reveal: [] },
-    { id: "check", targets: ["menu:check"], menu: "app", reveal: [], link: "/check" },
+    { id: "check", targets: ["menu:page-check"], menu: "pages", reveal: [], link: "/check" },
     { id: "done", targets: [] },
   ],
   underlay: [{ id: "underlayTip", targets: ["underlay-edit"] }],
@@ -46,7 +46,7 @@ export const TOURS: Record<string, Step[]> = {
     { id: "autofillHonest", targets: ["tool-autofill"] },
   ],
   // after the first .oxs export (SPEC §15.51): will your app read it?
-  oxsCheck: [{ id: "oxsCheckTip", targets: ["menu:check"], menu: "app", reveal: [], link: "/check?file=oxs" }],
+  oxsCheck: [{ id: "oxsCheckTip", targets: ["menu:page-check"], menu: "pages", reveal: [], link: "/check?file=oxs" }],
   // the first time Autofill shows what it found: the bar's buttons
   autofillReview: [
     { id: "autofillReview", targets: ["match-bar"] },

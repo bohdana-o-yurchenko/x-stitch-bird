@@ -437,21 +437,26 @@ describe("/api/items: one's own things by kind, behind the kind's role (SPEC §1
     expect((await one.PUT!(req("PUT", own), ctx({ kind: "fabric", id: own.id }))).status).toBe(409);
   });
 
-  it("the stash, projects and progress are stitching's: without the role only read and removed; an admin given only design, too", async () => {
+  it("the stash, projects and progress are stitching's: nothing without the role, reading and removing without Pro, all with it", async () => {
     const list = (await import("./items/[kind]/route")) as unknown as Record<string, Handler>;
     const one = (await import("./items/[kind]/[id]/route")) as unknown as Record<string, Handler>;
     const { whoIs } = await import("@/server/access");
-    const as = (grants: ("design" | "stitch")[], admin = false) => vi.mocked(whoIs).mockResolvedValue({ signedIn: true, admin, plan: "free", grants });
+    const as = (grants: ("design" | "stitch")[], admin = false) => vi.mocked(whoIs).mockResolvedValue({ signedIn: true, admin, plan, grants });
+    let plan: "free" | "pro" = "free";
     try {
-      for (const [grants, admin] of [[[]], [["design"]], [["design"], true]] as [("design" | "stitch")[], boolean?][]) {
+      for (const [grants, admin, read] of [[[], false, 403], [["design"], false, 403], [["design"], true, 403], [["stitch"], false, 200], [[], true, 200]] as [("design" | "stitch")[], boolean, number][]) {
         as(grants, admin);
         for (const kind of ["stash", "project", "progress"]) {
-          expect([kind, (await list.GET!(req("GET"), ctx({ kind }))).status]).toEqual([kind, 200]);
+          expect([kind, (await list.GET!(req("GET"), ctx({ kind }))).status]).toEqual([kind, read]);
           expect([kind, (await one.PUT!(req("PUT", {}), ctx({ kind, id: "x" }))).status]).toEqual([kind, 403]);
-          expect([kind, (await one.DELETE!(req("DELETE"), ctx({ kind, id: "x" }))).status]).toEqual([kind, 204]);
+          expect([kind, (await one.DELETE!(req("DELETE"), ctx({ kind, id: "x" }))).status]).toEqual([kind, read === 200 ? 204 : 403]);
+          expect([kind, (await list.PATCH!(req("PATCH", { put: [], remove: ["x"] }), ctx({ kind }))).status]).toEqual([kind, read === 200 ? 204 : 403]);
+          // removing together with saving is a change
+          expect([kind, (await list.PATCH!(req("PATCH", { put: [{}], remove: ["x"] }), ctx({ kind }))).status]).toEqual([kind, 403]);
         }
       }
-      // with it (or an admin given no role): past the gate — on to what's sent
+      // with it and Pro (or an admin given no role, and Pro): past the gate — on to what's sent
+      plan = "pro";
       for (const [grants, admin] of [[["stitch"]], [[], true]] as [("design" | "stitch")[], boolean?][]) {
         as(grants, admin);
         expect((await one.PUT!(req("PUT", {}), ctx({ kind: "stash", id: "x" }))).status).toBe(400);

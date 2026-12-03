@@ -37,7 +37,8 @@ export function setMode(next: Mode) {
 export function useRoles(): { design: boolean; stitch: boolean } | null {
   const design = useRoleKnown("design"), stitch = useRoleKnown("stitch");
   if (!design || !stitch) return null;
-  const d = design === "use", st = stitch === "use";
+  // a role only to look with (stitching without Pro) is still that role
+  const d = design !== "none", st = stitch !== "none";
   // signed out (no role at all): the app as it always was — designing
   return d || st ? { design: d, stitch: st } : { design: true, stitch: false };
 }
@@ -66,6 +67,15 @@ export function rememberBoth(both: boolean) {
   } catch {}
   if (both) document.documentElement.dataset.modes = "both";
   else delete document.documentElement.dataset.modes;
+}
+
+/** Sets the marks from what's remembered (MarksSync). */
+export function restoreModeMarks() {
+  try {
+    const d = document.documentElement;
+    if (localStorage.getItem(KEY) === "stitch") d.dataset.mode = "stitch";
+    if (localStorage.getItem(MODES_KEY) === "both") d.dataset.modes = "both";
+  } catch {}
 }
 
 /** The mode now (on the server, and in a page drawn there: design — the bar hides what isn't by the html's mark). */

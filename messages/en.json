@@ -9,7 +9,8 @@
     "resizePanel": "Drag to resize · double-click for the default width",
     "url": "https://www.x-stitch-bird.app/en",
     "glory": "Glory to Ukraine",
-    "toLanding": "About пташечка"
+    "toLanding": "About пташечка",
+    "toMain": "To the main page"
   },
   "header": {
     "patternName": "Pattern name",
@@ -790,10 +791,6 @@
     "privacy": "Privacy policy",
     "source": "Source code",
     "sourceHint": "Free software · AGPL-3.0",
-    "check": "Does your app read it?",
-    "checkHint": "Test files to check what Хрестики, Pattern Keeper and others read",
-    "stitches": "Special stitches",
-    "stitchesHint": "Built-in ones and your own",
     "startProject": "Start a project…",
     "startProjectHint": "Stitch it: materials from the kit or your stash, what to buy"
   },
@@ -806,8 +803,8 @@
     "install": "Install",
     "safari": "In Safari: <b>File ▸ Add to Dock…</b>",
     "chromium": "Use the install button at the right end of the address bar, or the browser menu ▸ <b>Install…</b>",
-    "shortcutNew": "New pattern",
-    "shortcutPatterns": "My designs"
+    "shortcutNew": "New",
+    "shortcutHome": "Main page"
   },
   "toolNames": {
     "pencil": "Draw",
@@ -988,7 +985,7 @@
       "points": {
         "1": "Before you share an .oxs or a PDF: check what <hl>your app</hl> makes of it.",
         "2": "Test files with every kind of stitch, numbered — mark each <hl>All good</hl> or <hl>Issues</hl>.",
-        "3": "Any time: <hl>☰ ▸ Does your app read it?</hl>"
+        "3": "Any time: <hl>App check</hl> — in the account menu, or in ☰ when signed out."
       }
     },
     "done": {
@@ -1084,7 +1081,7 @@
       "title": "Will your app read this .oxs?",
       "points": {
         "1": "Apps read .oxs files differently: some skip bead sizes, some show ¼ stitches as petites.",
-        "2": "Check yours once with a test file: <hl>☰ ▸ Does your app read it?</hl>"
+        "2": "Check yours once with a test file: <hl>App check</hl> — in the account menu, or in ☰ when signed out."
       }
     }
   },
@@ -1247,19 +1244,14 @@
     "signOut": "Sign out",
     "signedIn": "Signed in as {email}",
     "signedOut": "Signed out — patterns stay in this browser",
-    "myPatterns": "My designs",
-    "myThreads": "Floss",
-    "myBeads": "Beads",
     "usage": "Patterns: {patterns} of {maxPatterns} · References: {photos} of {maxPhotos} MB",
-    "account": "Account",
     "emailPlaceholder": "you@example.com",
     "sending": "Sending a code…",
     "checkEmail": "Check your email",
     "signingIn": "Signing in…",
     "resend": "Send a new code",
     "resendIn": "New code in {s} s",
-    "close": "Close",
-    "myFabrics": "My fabrics"
+    "close": "Close"
   },
   "keepPattern": {
     "title": "Keep this pattern?",
@@ -1355,7 +1347,7 @@
     "factEdited": "edited {when}",
     "storage": "Account storage: {percent}%",
     "storageHint": "Designs {patterns} of {maxPatterns} · references {photos} of {maxPhotos} MB — the fuller of the two counts. Open your account for details.",
-    "stats": "Stats",
+    "usage": "Usage",
     "stitches": "Stitches",
     "access": "Access",
     "fabrics": "Fabrics",
@@ -1367,7 +1359,9 @@
     "modeSwitchTo": "Switch to {role}",
     "sortDesigner": "By designer",
     "noDesigner": "No designer",
-    "shopping": "Shopping"
+    "shopping": "Shopping",
+    "account": "Account",
+    "toEditor": "Open the editor"
   },
   "threadForm": {
     "brand": "Brand",
@@ -1512,7 +1506,6 @@
     "failed": "The account wasn’t deleted — check the email, or try again.",
     "deleted": "Your account and everything in it are deleted.",
     "signIn": "Sign in",
-    "toEditor": "To the editor",
     "usageTitle": "Space in your account",
     "usagePatterns": "Patterns",
     "usagePhotos": "References",
@@ -1611,7 +1604,6 @@
         "numbers": "Numbers: crosses of DMC 3799, not samples"
       }
     },
-    "toEditor": "← To the editor",
     "app": "App",
     "downloading": "Making the file…",
     "progress": "{done} of {total} checked",
@@ -1794,8 +1786,8 @@
       "issue": "Issues"
     },
     "openCheck": "Test .oxs in your app",
-    "openShort": "Editor",
-    "openCheckShort": "Test .oxs"
+    "help": "Help",
+    "signIn": "Sign in"
   },
   "statsPage": {
     "title": "Feature usage",
@@ -1954,7 +1946,7 @@
       "panel": "<k>K</k> hides and shows the side panel.",
       "navigate": "Hold <k>Space</k> and drag to move around the chart, whatever tool is picked.",
       "saving": "Your work saves itself, but <k>{mod}S</k> saves right now.",
-      "reader-check": "☰ ▸ <b>Does your app read it?</b> checks how your app reads .oxs files.",
+      "reader-check": "<b>App check</b> (in the account menu, or in ☰ when signed out) checks how your app reads .oxs files.",
       "turn-special": "<k>R</k> turns the next special stitch a quarter, <k>{shift}R</k> the other way.",
       "totals": "Side panel ▸ <b>Totals</b>: <b>Ease</b> adds spare floss; under <b>More</b>, <b>Tails</b> — what each length loses at its start and end.",
       "base": "Stitching on plastic canvas or a wooden blank? Side panel ▸ <b>Fabric & size</b> ▸ <b>Base</b> — the floss is counted through its thickness.",
@@ -2005,7 +1997,6 @@
   },
   "stitchesPage": {
     "title": "Special stitches",
-    "toEditor": "Open the editor",
     "drawNew": "Draw a new one",
     "noneMine": "None yet — draw one, or open a built-in one and make your own from it.",
     "info": "{w} × {h} {w, plural, one {cell} other {cells}} · {n, plural, one {# stitch} other {# stitches}}",
@@ -2207,7 +2198,6 @@
     "step_grams5": "5 g",
     "step_grams10": "10 g",
     "takeOne": "Take one away: {what}",
-    "removeAll": "Remove from my stash",
     "size": "Size",
     "gramsHint": "Preciosa is sold by weight: about 91 beads a gram for 10/0, 130 for 11/0.",
     "piece": "{w} × {h} cm",
@@ -2247,7 +2237,9 @@
     "freeWord": "free",
     "coverage": "{have} of {all} in stash",
     "coverageTitle": "How many of the pattern's colours the stash has free",
-    "noteIn": "In my stash: {what}"
+    "removeAll": "Remove from my stash",
+    "noteIn": "In my stash: {what}",
+    "readOnly": "Read only. Changing the stash needs the Pro plan. You can still remove things."
   },
   "projectsPage": {
     "title": "Projects",
@@ -2641,7 +2633,8 @@
     "forecastNoDays": "appears after a few days are logged.",
     "searchProjects": "Name, manufacturer or pattern",
     "allOpenShort": "All open",
-    "finishLeftover": "Left"
+    "finishLeftover": "Left",
+    "readOnly": "Read only. Changing projects needs the Pro plan. You can still delete them."
   },
   "toastsPage": {
     "undo": "Undo",
@@ -2650,8 +2643,25 @@
   "roles": {
     "editTitle": "Editing patterns is for designers",
     "editBody": "Your account has the stitcher role: projects, stash and shopping. Patterns aren't changed here — only stitched from. If you need the designer role too, write to us.",
-    "toProjects": "To my projects",
-    "patternNote": "The pattern isn't edited here: you have the stitcher role. Its colours and crosses are already counted.",
-    "writeToUs": "Write to us"
+    "patternNote": "The pattern isn't edited here: you have the stitcher role. Its colours and crosses are already counted."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This address leads nowhere: the page may have moved.",
+    "home": "To the main page"
+  },
+  "guard": {
+    "signInTitle": "Sign in to see this page",
+    "signInBody": "It shows what's kept in your account. After signing in, you'll be right here.",
+    "signIn": "Sign in",
+    "designTitle": "This page is for designers",
+    "designBody": "Your account doesn't have the designer role. If you need it, write to us.",
+    "stitchTitle": "This page is for stitchers",
+    "stitchBody": "Your account doesn't have the stitcher role. If you need it, write to us.",
+    "home": "To the main page",
+    "writeToUs": "Write to us",
+    "unreachableTitle": "Can't reach your account",
+    "unreachableBody": "Check your internet connection and try again.",
+    "reload": "Try again"
   }
 }

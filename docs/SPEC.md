@@ -2897,14 +2897,15 @@ Design and its reasoning: `docs/backlog/totals-calculator.md`. Code: `core/calcu
 
 ### 15.68 Who may use what: plans and roles (2026-12-01; roles only since 2026-12-02)
 Design: `docs/backlog/fabrics-stash-projects.md` (A). Code: `core/access` (the rules), `server/access.ts` + `gate.ts`.
-- **Roles** (§15.79), one line each in `ROLES` (`core/access/access.ts`): `design`, `stitch`, each with `keepsData`.
+- **Roles** (§15.79), one line each in `ROLES` (`core/access/access.ts`): `design`, `stitch`, each with what it gives without Pro (`free`).
   Given by hand on the admin page. `rolesOf(who)`: the ones given; none given — designing; an admin with none given —
   both (an admin given some has just those, as anyone — so an admin can try one role on themselves).
 - **The features that were** (*My stash*, *Projects*, given by hand before the roles) are gone: the stash, projects
   and their progress are the **stitching** role's. A grant of anything that is no role is ignored (and dropped the next
   time the admin saves that account).
-- **Levels**: `use`; `read` — someone signed in without stitching may still read and remove their own stash and
-  projects (a role taken away: nothing is lost); `none`. Designing keeps nothing (`keepsData: false`).
+- **Levels** (*since 2026-12-03*): `use`; `read` — looking and removing: stitching without Pro (projects, their
+  progress, the stash and shopping can't be changed, and the pages say so; projects and the stash can be deleted); `none` — without the role nothing shows, and
+  what was kept stays. Designing needs no plan. Admins are no exception.
 - **Plan** per account (`account_plans`: free or pro, optional end) and **roles** (`feature_grants` — the table's old
   name: one role for one account, optional end, a note). Ended ones don't count. Absent: free; no role.
 - **Limits by plan** (§15.35): `PLAN_LIMITS` — patterns, photos, versions; Pro has the same numbers for now (lifting
@@ -3152,7 +3153,7 @@ and back in around the change (nothing jumps; the tabs always in the middle of t
 the account's guess). Who has which is the account's **roles**, given on the admin Access page (*Ролі: Дизайн,
 Вишивка* — grants `design`, `stitch`): one role — only its tabs, no switch; both (and an admin given none) — the
 switch; none — design, as the app always was. The stitching role is also checked by the server: the stash, projects
-and their progress are its (§15.68). A page of the other role reached by a link goes to this one's main page.
+and their progress are its (§15.68). A page of the other role reached by a link says whose it is (§15.85).
 - **Дизайн**: tabs *Схеми · Муліне · Бісер · Тканини · Стібки · Перевірка застосунку*; the logo leads to My patterns.
   Floss / Beads: *Лише мої*, *У моїх схемах*; a colour's card shows the patterns using it, and the stash only as one
   line (*У запасах: 3 мотки · відкладено 16 м · вільно 8 м*; none — nothing). Fabrics likewise.
@@ -3182,7 +3183,7 @@ An account with the stitching role alone doesn't change patterns — and is told
 - **The editor** (a link, an address): it doesn't start — *Редагування схем — для дизайнерок* with what the stitching
   role is for, *До моїх проєктів* and *Написати нам* (support). Decided in the browser (the role, else this browser's
   guess, waits a moment); the editor otherwise starts as before.
-- **The design pages** (Designs, Stitches, App check) reached by a link go to Projects.
+- **The design pages** (Designs, Stitches) reached by a link say they are the designers' (§15.85).
 - New project *З файлу схеми* still keeps the file with the account's patterns (to count it) — not opened.
 Everyone else — both roles, the designing role, no role, signed out — as before. Not editing patterns is the browser's
 (a stitcher's projects still keep a pattern's file in the account); the stitching role's data is the server's (§15.68).
@@ -3248,6 +3249,24 @@ as wanted), with Undo; a project not started yet is being stitched from the file
   has all six, ✓ by the current one. (The six in a column didn't fit the side column.)
 - **Dialogs** open over the whole page (into `<body>`, as menus): one opened from a card or a list row was under the
   cards after it. **Menus** open upwards when the button is low and there's more room above.
+
+### 15.85 One bar on every page (2026-12-03)
+Help, Support, Privacy and the 404 are main pages: the same bar (logo, tabs, ☰, 👤), so there's always a way home; their
+*Back to the editor* is gone. So is the screen that tells a stitcher the editor is for designers. The footer has
+Support too.
+- **Opening the app** (`/` signed in, the installed app) goes to `/start`, which sends on to the role's main page:
+  My designs or Projects; with both roles, the one last used. Signed out: the editor.
+- **The pages** (`core/nav/pages.ts`) make the tabs, 👤 (signed in) and ☰ (signed out: Stitches and App check). Usage and
+  Access are in 👤, for admins. The guide and the tip on App check point at whichever menu holds it.
+- **A page that isn't yours** (`ui/nav/PageGuard.tsx`, one check for every page) says why at its own address: signed out —
+  *Sign in to see this page* (replaces §15.39's going to the editor); another role's — whose it is; an admins' page — the
+  404. Roles not known yet are never a no.
+- **Landing**: the bar has the languages, Help and Sign in, as every page's buttons; the two ways in are in the page (`/start?sign-in=1`: the dialog, then the main page). Signing in elsewhere: Stitches, App check, the editor and a page that
+  asked to sign in stay; help, support, privacy and the 404 lead to the main page. The
+  installed app's shortcuts, New and Main page, go through `/start?to=…` by role. Another language keeps the whole address.
+- **The bar on a narrow screen** (under 960 px): logo, ☰ and 👤 on the first row, the tabs on a second, scrolled sideways.
+
+The map and the plan: `docs/backlog/navigation.md`.
 
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and

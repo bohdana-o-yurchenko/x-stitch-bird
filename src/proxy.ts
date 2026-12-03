@@ -11,18 +11,19 @@ const LANDING = /^\/(?:(uk|en)\/?)?$/;
 const EDITOR_PARAMS = ["open", "new"];
 
 /**
- * The landing page (SPEC §15.53) is for newcomers: a signed-in visitor goes straight on to the editor, and so do
- * old links to the editor (`/uk?new=1`). Only the session cookie's presence is checked — no network call; a stale one
- * just means the editor, which checks the session itself.
+ * The landing page (SPEC §15.53) is for newcomers: a signed-in visitor goes on to /start (where their role starts),
+ * old links to the editor (`/uk?new=1`) to the editor. Only the session cookie's presence is checked — no network call; a stale one
+ * just means /start, which checks the session itself.
  */
 export default function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
   const landing = LANDING.exec(pathname);
   if (landing) {
     const signedIn = request.cookies.getAll().some((c) => c.name.endsWith("neon-auth.session_token"));
-    if (signedIn || EDITOR_PARAMS.some((p) => searchParams.has(p))) {
+    const editor = EDITOR_PARAMS.some((p) => searchParams.has(p));
+    if (signedIn || editor) {
       const url = request.nextUrl.clone();
-      url.pathname = `/${landing[1] ?? routing.defaultLocale}/editor`;
+      url.pathname = `/${landing[1] ?? routing.defaultLocale}${editor ? "/editor" : "/start"}`;
       return NextResponse.redirect(url);
     }
   }

@@ -57,7 +57,8 @@ export const accessStore = {
     void accessApi.mine().then((access) => {
       if (asking !== user) return;
       asking = null;
-      current = { user, access };
+      // not answered (offline): what this browser knew from last time stays
+      current = { user, access: access ?? keptFor(user) };
       if (access) keep(user, access);
       notify();
     });
@@ -69,6 +70,16 @@ export const accessStore = {
     this.load(user);
   },
 };
+
+/** What this browser knew last time, of whoever was signed in then (opening the app, before the session is known). */
+export function lastKnownAccess(): MyAccess | null {
+  try {
+    const last = JSON.parse(localStorage.getItem(KEY) ?? "null") as typeof kept;
+    return last?.access?.roles ? last.access : null;
+  } catch {
+    return null;
+  }
+}
 
 /** A role's level from what's known: signed out or not known yet, the rules for nobody. */
 export const levelOf = (access: MyAccess | null, r: RoleId): Level => access?.roles?.[r] ?? roleLevel(r, NOBODY);

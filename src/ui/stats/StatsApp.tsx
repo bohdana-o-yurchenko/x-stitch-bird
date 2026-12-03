@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usageTotals, type UsageTotal } from "@/editor/library";
-import { useRouter } from "@/i18n/navigation";
 import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { useSignedInOnly } from "../account/useSignedInOnly";
@@ -42,12 +41,11 @@ const rowFor = (t: UsageTotal, who: Who): Row => {
 
 /**
  * Feature usage (SPEC §15.55), for admins: how often each button and shortcut was used, summed over everyone —
- * all time or a range of days, everyone or signed in / signed out only. Anyone else is sent to their patterns.
+ * all time or a range of days, everyone or signed in / signed out only. For anyone else there is no such page.
  */
 export default function StatsApp() {
   const t = useTranslations("statsPage");
   const locale = useLocale();
-  const router = useRouter();
   const { allowed } = useSignedInOnly();
   const admin = useIsAdmin();
   const [range, setRange] = useState<Range>("all");
@@ -58,10 +56,6 @@ export default function StatsApp() {
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "total", desc: true });
   // the answer for one range of days: while another range is asked for, the page says it's loading
   const [answer, setAnswer] = useState<{ query: string; totals: UsageTotal[] | null } | null>(null);
-
-  useEffect(() => {
-    if (allowed && !admin) router.replace("/patterns");
-  }, [allowed, admin, router]);
 
   const [qFrom, qTo] = bounds(range, from, to);
   const query = `${qFrom}…${qTo}`;

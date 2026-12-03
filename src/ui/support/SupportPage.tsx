@@ -1,6 +1,7 @@
 import { CHANGELOG } from "@/core/release/changelog";
 import { CONTACT_EMAIL } from "../privacy/policy";
 import { SUPPORT } from "./support";
+import { HomeFooter } from "../home/HomeHeader";
 import s from "../privacy/privacy.module.css";
 import own from "./support.module.css";
 
@@ -13,7 +14,6 @@ export function SupportPage({ locale }: { locale: string }) {
   return (
     <main className={s.page} data-testid="support">
       <article className={s.doc}>
-        <a className={s.back} href={`/${locale}/editor`}>← {p.back}</a>
         <h1>{p.title}</h1>
         <p>{p.intro}</p>
         <p>
@@ -27,6 +27,7 @@ export function SupportPage({ locale }: { locale: string }) {
           <a className={own.link} href={`/${locale}/privacy`}>{p.privacy}</a>
         </p>
       </article>
+      <HomeFooter />
     </main>
   );
 }

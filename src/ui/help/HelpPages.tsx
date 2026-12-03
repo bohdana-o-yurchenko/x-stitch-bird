@@ -1,10 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ReactNode } from "react";
-import { AppBrand } from "../common/AppBrand";
-import { PagesMenu } from "../header/PagesMenu";
 import { HomeFooter } from "../home/HomeHeader";
-import appBar from "../common/appBar.module.css";
 import { HELP_EN } from "./content.en";
 import { HELP_UK } from "./content.uk";
 import { allQuestions, helpHref, helpLocale, parseInline, type HelpPage, type HelpTexts } from "./help";
@@ -40,18 +37,11 @@ function shotSize(file: string): { width: number; height: number } | null {
   }
 }
 
-/** The bar and the list of pages around every help page; `toc`: the page's own contents, on the right. */
+/** The list of pages beside every help page (the bar is the main pages'); `toc`: the page's own contents, on the right. */
 function Shell({ locale, current, children, toc }: { locale: string; current: string | null; children: ReactNode; toc?: ReactNode }) {
   const texts = helpTexts(locale);
   return (
     <div className={s.page}>
-      <header className={cx(appBar.bar, s.top)}>
-        <AppBrand link={false} />
-        <a className={s.crumb} href={`/${helpLocale(locale)}/help`}>{texts.title}</a>
-        <span className={s.spacer} />
-        <a className={s.toEditor} href={`/${helpLocale(locale)}/editor`}>{texts.back}</a>
-        <PagesMenu />
-      </header>
       <div className={cx(s.layout, toc ? s.withToc : undefined)}>
         <nav className={s.nav} aria-label={texts.title}>
           <a className={cx(s.navItem, s.navAll)} href={`/${helpLocale(locale)}/help`} aria-current={current === null ? "page" : undefined}>{texts.contents}</a>

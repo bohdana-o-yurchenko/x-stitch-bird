@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { PLANS, ROLE_IDS, type Plan, type RoleId } from "@/core/access/access";
 import type { AccessChange, AccountAccess } from "@/core/access/admin";
 import { accessStore, adminAccess } from "@/editor/access";
-import { useRouter } from "@/i18n/navigation";
 import { useIsAdmin } from "../account/useIsAdmin";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import { cx, ui } from "../common/widgets";
@@ -28,19 +27,14 @@ function changeOf(a: AccountAccess): AccessChange {
 
 /**
  * Who may use what (SPEC §15.68), for admins: find an account by email, set its plan (with an end) and its roles (SPEC
- * §15.79: design, stitching). Anyone else is sent to their patterns.
+ * §15.79: design, stitching). For anyone else there is no such page.
  */
 export default function AccessApp() {
   const t = useTranslations("accessPage");
-  const router = useRouter();
   const { allowed, session } = useSignedInOnly();
   const admin = useIsAdmin();
   const [query, setQuery] = useState("");
   const [list, setList] = useState<{ query: string; rows: AccountAccess[] | null } | null>(null);
-
-  useEffect(() => {
-    if (allowed && !admin) router.replace("/patterns");
-  }, [allowed, admin, router]);
 
   useEffect(() => {
     if (!allowed || !admin) return;

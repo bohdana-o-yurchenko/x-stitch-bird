@@ -8,7 +8,7 @@ import { piecesFor, toBuyFor, type Line, type Plan, type ProjectPlan } from "@/c
 import { isOpen, keepNeeded, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
 import { projectsStore } from "@/editor/projects";
-import { EDITOR, Link } from "@/i18n/navigation";
+import { EDITOR, Link, useRouter } from "@/i18n/navigation";
 import { Dropdown, Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
@@ -46,6 +46,7 @@ const skeinsOf = (metres: number, brand: string) => (metres > 0 ? Math.ceil(metr
 export default function ProjectPage({ id }: { id: string }) {
   const t = useTranslations("projectsPage");
   const tr = useTranslations("roles");
+  const router = useRouter();
   const locale = useLocale();
   // stitching only (SPEC §15.80): the pattern isn't opened in the editor — said plainly
   const stitchOnly = !!useStitchOnly();
@@ -136,11 +137,12 @@ export default function ProjectPage({ id }: { id: string }) {
               )}
               <p className={s.statusHint} data-testid="status-hint">{pp?.place ? <b>{t("placeTitle", { n: pp.place })}. </b> : null}{t(`statusHint_${p.status}`)}</p>
             </div>
+            {!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
             <div className={s.sideActions}>
               {pattern && !stitchOnly && <Link href={{ pathname: EDITOR, query: { open: pattern.id } }} className={cx(ui.btn, ui.primary, s.mainAction)} data-testid="project-open-pattern">{t("openPatternButton")}</Link>}
               {!p.patternId && canEdit && p.image && <button type="button" className={cx(ui.btn, s.mainAction)} onClick={() => void photo()}>{t("changePhoto")}</button>}
               <StarButton p={p} canEdit={canEdit} onNotice={setNotice} />
-              <ProjectMenu project={p} canEdit={canEdit} onNotice={setNotice} onDeleted={() => history.back()} lib={lib} patterns={patterns} />
+              <ProjectMenu project={p} canEdit={canEdit} onNotice={setNotice} onDeleted={() => router.replace("/projects")} lib={lib} patterns={patterns} />
             </div>
 
             {pattern && stitchOnly && <p className={cx(ui.hint, s.roleNote)} data-testid="pattern-not-editable">{tr("patternNote")}</p>}

@@ -8,16 +8,21 @@ export const PLANS = ["free", "pro"] as const;
 export type Plan = (typeof PLANS)[number];
 export const isPlan = (v: unknown): v is Plan => typeof v === "string" && (PLANS as readonly string[]).includes(v);
 
+/** `use`: everything; `read`: looking, and removing one's own; `none`: not at all (what was kept stays, hidden). */
+export type Level = "use" | "read" | "none";
+
 export interface Role {
-  /** Without the role, one's own data can still be read (and removed) — never lost. */
-  keepsData: boolean;
+  /** What the role gives without Pro: everything, or only looking and removing. */
+  free: Exclude<Level, "none">;
+  /** Its main page: the logo, opening the app and signing in lead there — an id in core/nav. */
+  home: string;
 }
 
 /** Roles (SPEC §15.79), given by hand on the admin page: designing patterns, stitching them, or both (the switch). */
 export const ROLES = {
-  design: { keepsData: false },
+  design: { free: "use", home: "patterns" },
   /** Stitching: projects, their progress, the stash (SPEC §15.70, §15.71, §15.74) — the server keeps them to it. */
-  stitch: { keepsData: true },
+  stitch: { free: "read", home: "projects" },
 } as const satisfies Record<string, Role>;
 
 export type RoleId = keyof typeof ROLES;
@@ -45,17 +50,17 @@ export function rolesOf(who: Who): readonly RoleId[] {
   return who.admin ? ROLE_IDS : ["design"];
 }
 
-/** `use`: everything; `read`: one's own data only (read and remove); `none`: not at all. */
-export type Level = "use" | "read" | "none";
-
 export function roleLevel(r: RoleId, who: Who): Level {
-  if (rolesOf(who).includes(r)) return "use";
-  return who.signedIn && ROLES[r].keepsData ? "read" : "none";
+  if (!rolesOf(who).includes(r)) return "none";
+  return who.plan === "pro" ? "use" : ROLES[r].free;
 }
 
 /** Every role's level, as the browser gets it. */
 export const roleLevels = (who: Who): Record<RoleId, Level> =>
   Object.fromEntries(ROLE_IDS.map((r) => [r, roleLevel(r, who)])) as Record<RoleId, Level>;
+
+/** A role's level in an answer that may be from before the role was added. */
+export const levelIn = (roles: Readonly<Partial<Record<RoleId, Level>>>, r: RoleId): Level => roles[r] ?? "none";
 
 /*
  * What one account may keep (SPEC §15.35), per plan — sized to the Neon free plan (1 GB Postgres, 5 GB object

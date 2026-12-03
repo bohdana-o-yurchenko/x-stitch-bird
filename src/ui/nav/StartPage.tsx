@@ -1,0 +1,52 @@
+"use client";
+
+import { useEffect, useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
+import { PAGES, startOf, type Visitor } from "@/core/nav/pages";
+import type { RoleId } from "@/core/access/access";
+import { lastKnownAccess } from "@/editor/access";
+import { useRouter } from "@/i18n/navigation";
+import { useMode } from "../account/mode";
+import { useSession } from "../account/useSession";
+import { useOpenSignIn } from "../home/PagesShell";
+import { SignInFirst } from "./PageGuard";
+import { useVisitor } from "./useVisitor";
+
+/** How long to wait for the account's answer before going by this browser's guess. */
+const PATIENCE = 4000;
+
+/** Where a new thing is made, by where the role starts: a pattern in the editor, a project on Projects. */
+const NEW: Partial<Record<string, string>> = { editor: "/editor?new=1", patterns: "/editor?new=1", projects: "/projects?new=project" };
+
+/** `?to=new` (the installed app's shortcut): make one; else the main page (signed out, the editor). */
+function target(to: string | null, who: Visitor, role: RoleId): string {
+  const start = startOf(who, role);
+  return (to === "new" && NEW[start]) || PAGES[start].path;
+}
+
+/** Sends on to where this person's role starts: by what this browser knows from last time, else once the account says. */
+export function StartPage() {
+  const t = useTranslations("account");
+  const router = useRouter();
+  const mode = useMode();
+  const { isPending } = useSession();
+  const who = useVisitor();
+  const openSignIn = useOpenSignIn();
+  const known = !isPending && (!who.signedIn || who.roles);
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const signIn = query.has("sign-in");
+    const go = (w: Visitor) => router.replace(target(query.get("to"), w, mode));
+    // the landing page's Sign in: the dialog here; signed in, on to the main page (not the editor)
+    if (signIn && !isPending && !who.signedIn) return openSignIn();
+    if (known) return go(who);
+    const last = signIn ? null : lastKnownAccess();
+    if (last) return go({ ...who, signedIn: true, roles: last.roles });
+    const timer = setTimeout(() => go({ ...who, signedIn: true, roles: { design: "none", stitch: "none", [mode]: "use" } }), PATIENCE);
+    return () => clearTimeout(timer);
+  }, [known, who, mode, router, isPending, openSignIn]);
+  // come to sign in, signed out: asked on the page too (the dialog may be closed)
+  const asked = useSyncExternalStore(() => () => {}, () => new URLSearchParams(window.location.search).has("sign-in"), () => false);
+  if (!asked || isPending || who.signedIn) return null;
+  return <SignInFirst title={t("title")} body={t("why")} onSignIn={openSignIn} />;
+}

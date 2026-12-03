@@ -17,7 +17,8 @@ export function LanguageSwitch({ compact = false, before }: { compact?: boolean;
   const pathname = usePathname();
   const change = (next: string) => {
     before?.();
-    router.replace(pathname, { locale: next });
+    // the rest of the address (the chart to open, the question) goes along
+    router.replace(`${pathname}${window.location.search}${window.location.hash}`, { locale: next });
   };
   return (
     <div className={s.langRow} role="radiogroup" aria-label={t("language")} data-testid="language">

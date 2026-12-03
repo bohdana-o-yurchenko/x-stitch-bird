@@ -54,6 +54,7 @@ export function StashSection({ refId, entry, kind }: { refId: string; entry?: Co
         : kind === "bead" && entry && beadUnit(entry) === "weight" ? <PreciosaSizes refId={refId} entry={entry} entries={mine as BeadStash[]} canEdit={canEdit} />
         : <Steps item={(mine[0] as ThreadStash | BeadStash | undefined) ?? (kind === "thread" ? emptyThread(refId) : emptyBead(refId))} entry={entry} canEdit={canEdit} amount={amount} />}
       {kind !== "fabric" && <Booked refId={refId} kind={kind} />}
+      {!canEdit && <p className={ui.hint} data-testid="stash-read-only">{t("readOnly")}</p>}
       {failed && items && <p className={ui.warn}>{t("notSaved")}</p>}
     </section>
   );

@@ -45,13 +45,13 @@ export default function ProjectsApp() {
   const [query, setQuery] = useState("");
   // started from a pattern (My patterns, the editor): /projects?new=<pattern id>; a finished one (My stats): ?new=done
   useEffect(() => {
-    if (!patterns) return;
+    if (!patterns || !canEdit) return;
     const id = new URLSearchParams(window.location.search).get("new");
     if (!id) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setAdding(id === "done" ? { status: "done" } : { pattern: patterns.find((p) => p.id === id) });
     window.history.replaceState(null, "", window.location.pathname);
-  }, [patterns]);
+  }, [patterns, canEdit]);
 
   if (!allowed) return null;
   const list = projects.items ? [...projects.items.values()].sort(projectOrder) : null;
@@ -88,6 +88,8 @@ export default function ProjectsApp() {
             <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setNotice(null)}>{t("ok")}</button>
           </div>
         )}
+
+        {!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
 
         {focus.length > 0 && (
           <TopCards testId="focus">

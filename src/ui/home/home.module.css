@@ -52,11 +52,6 @@
 .spacer {
   flex: 1;
 }
-/* signed out, in the tabs' place */
-.toEditor {
-  color: var(--muted);
-  font-size: 14px;
-}
 /* until the session is known: the tabs if this browser was signed in last time (<html data-account="in">), else the link */
 :global(html:not([data-account="in"])) .ifSignedIn,
 :global(html[data-account="in"]) .ifSignedOut {
@@ -515,6 +510,38 @@ button.preview {
 :global(html[data-switching="in"]) .sections {
   opacity: 1;
   transition: opacity 0.2s ease;
+}
+/* a narrow screen: the logo, ☰ and 👤 on the first row, the tabs on a second, scrolled sideways */
+@media (max-width: 960px) {
+  .top {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+  .sections {
+    order: 1;
+    flex: 1 0 100%;
+    min-width: 0;
+    margin-left: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sections a {
+    white-space: nowrap;
+  }
+  /* the bar's gap is smaller: as much less to take back */
+  .modeWord {
+    margin-left: -12px;
+  }
+}
+@media (max-width: 480px) {
+  .top :global([data-brand-text]),
+  .modeJoin {
+    display: none;
+  }
+  .modeWord {
+    margin-left: 0;
+    margin-right: 0;
+  }
 }
 /* the tabs in the middle of the bar, whatever is beside the logo (a wide screen: room for both) */
 @media (min-width: 1180px) {

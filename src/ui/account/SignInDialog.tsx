@@ -19,7 +19,7 @@ const RESEND_AFTER = 30;
  * and Continue with email. Step 2: the code from the email — it signs in by itself once all its digits are in; the
  * email can be changed, a new code asked for after a while. The first sign-in makes the account.
  */
-export function SignInDialog({ onClose, onSignedIn }: { onClose: () => void; onSignedIn?: (email: string) => void }) {
+export function SignInDialog({ onClose, onSignedIn, returnTo }: { onClose: () => void; onSignedIn?: (email: string) => void; /** Where Google leads back to; none: here. */ returnTo?: string }) {
   const t = useTranslations("account");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -76,7 +76,7 @@ export function SignInDialog({ onClose, onSignedIn }: { onClose: () => void; onS
     onClose();
   };
   const google = async () => {
-    const e = await attempt(() => authClient.signIn.social({ provider: "google", callbackURL: window.location.href }), t("googleFailed"));
+    const e = await attempt(() => authClient.signIn.social({ provider: "google", callbackURL: returnTo ? new URL(returnTo, window.location.origin).href : window.location.href }), t("googleFailed"));
     if (e) setError(e);
   };
   const typeCode = (v: string) => {

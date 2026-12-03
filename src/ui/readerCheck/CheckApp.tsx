@@ -178,6 +178,9 @@ export default function CheckApp() {
   const done = sum.total - sum.left;
   const saved = ofKind.some((r) => r.id === run.id);
 
+  // not before the checks kept are read: a mark made earlier would be lost, or put in place of them
+  if (!runs) return null;
+
   return (
     <div className={cx(home.page, s.page)}>
       <main className={s.main} data-testid="reader-check">

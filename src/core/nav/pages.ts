@@ -1,0 +1,145 @@
+import { levelIn, ROLE_IDS, ROLES, type Level, type RoleId } from "../access/access";
+
+/*
+ * Every page of the app, once (docs/backlog/navigation.md): who may open it and which menu holds it. Menus, guards and
+ * "home" are all worked out from this list — adding a page is one entry here, its page.tsx and its name.
+ */
+
+/** Switches that aren't roles: a page with `feature` is there only while that one is on. */
+export const FEATURES = {} as const satisfies Record<string, object>;
+export type FeatureId = string;
+
+/** The menus: the tabs (on the editor, its list of pages), ☰ (the app), 👤 (me). */
+export type Place = "tabs" | "app" | "account";
+
+/** Every condition must hold; of `roles`, any one is enough. */
+export interface Needs {
+  signedIn?: boolean;
+  roles?: readonly RoleId[];
+  /** With `roles`: signed out may open it too. */
+  orSignedOut?: boolean;
+  admin?: boolean;
+  feature?: FeatureId;
+}
+
+export interface Page {
+  path: string;
+  needs: Needs;
+  /** Which menu holds it; none: reached from its own place (the landing, one project). */
+  in?: Place;
+  /** Its place in the menu, small first. */
+  order?: number;
+  /** Where "back" leads. */
+  parent?: string;
+}
+
+const definePages = <T extends Record<string, Page>>(p: T): { readonly [K in keyof T]: Page } => p;
+
+export const PAGES = definePages({
+  landing: { path: "/", needs: {} },
+  start: { path: "/start", needs: {} },
+  editor: { path: "/editor", needs: { roles: ["design"], orSignedOut: true } },
+  patterns: { path: "/patterns", needs: { roles: ["design"] }, in: "tabs", order: 10 },
+  projects: { path: "/projects", needs: { roles: ["stitch"] }, in: "tabs", order: 10 },
+  project: { path: "/projects/[id]", needs: { roles: ["stitch"] }, parent: "projects" },
+  myStats: { path: "/projects/stats/[[...year]]", needs: { roles: ["stitch"] }, parent: "projects" },
+  threads: { path: "/threads", needs: { signedIn: true }, in: "tabs", order: 20 },
+  beads: { path: "/beads", needs: { signedIn: true }, in: "tabs", order: 30 },
+  fabrics: { path: "/fabrics", needs: { signedIn: true }, in: "tabs", order: 40 },
+  shopping: { path: "/shopping", needs: { roles: ["stitch"] }, in: "tabs", order: 50 },
+  stitches: { path: "/stitches", needs: { roles: ["design"], orSignedOut: true }, in: "tabs", order: 60 },
+  check: { path: "/check", needs: {}, in: "tabs", order: 70 },
+  account: { path: "/account", needs: { signedIn: true }, in: "account", order: 10 },
+  usage: { path: "/stats", needs: { admin: true }, in: "account", order: 20 },
+  access: { path: "/access", needs: { admin: true }, in: "account", order: 30 },
+  help: { path: "/help", needs: {}, in: "app", order: 10 },
+  helpPage: { path: "/help/[page]", needs: {}, parent: "help" },
+  support: { path: "/support", needs: {}, in: "app", order: 20 },
+  privacy: { path: "/privacy", needs: {}, in: "app", order: 30 },
+});
+export type PageId = keyof typeof PAGES;
+export const PAGE_IDS = Object.keys(PAGES) as PageId[];
+
+/** The person, as the pages see them. `roles` null: not known yet. */
+export interface Visitor {
+  signedIn: boolean;
+  admin: boolean;
+  roles: Readonly<Record<RoleId, Level>> | null;
+  features: readonly FeatureId[];
+}
+
+/**
+ * `yes` · `read` (looking only) · `signIn` · `no` · `wait` (their roles aren't known yet: never "no"). Only what to show
+ * depends on it — the server checks every request itself.
+ */
+export type Answer = "yes" | "read" | "signIn" | "no" | "wait";
+
+export function canOpen(id: PageId, who: Visitor): Answer {
+  const { signedIn, roles, orSignedOut, admin, feature } = PAGES[id].needs;
+  if (feature && !who.features.includes(feature)) return "no";
+  if (!who.signedIn) return (signedIn || roles || admin) && !orSignedOut ? "signIn" : "yes";
+  if (admin && !who.admin) return "no";
+  if (!roles) return "yes";
+  if (!who.roles) return "wait";
+  const levels = roles.map((r) => levelIn(who.roles!, r));
+  return levels.includes("use") ? "yes" : levels.includes("read") ? "read" : "no";
+}
+
+/** It opens for them, if only to look. */
+export const opens = (id: PageId, who: Visitor): boolean => ["yes", "read"].includes(canOpen(id, who));
+
+/**
+ * A menu's pages for this person, in order. `role`: the one they're in now — pages of other roles only are left out of
+ * the tabs (absent: every role's).
+ */
+export function menu(place: Place, who: Visitor, role?: RoleId): PageId[] {
+  return PAGE_IDS.filter((id) => {
+    const p = PAGES[id];
+    if (p.in !== place || !opens(id, who)) return false;
+    return !role || !who.signedIn || !p.needs.roles || p.needs.roles.includes(role);
+  }).sort((a, b) => (PAGES[a].order ?? 0) - (PAGES[b].order ?? 0));
+}
+
+/** The page at an address without its language ("/projects/stats/2025" → myStats); null: no page. */
+export function pageAt(path: string): PageId | null {
+  const parts = path.split("/").filter(Boolean);
+  const fits = PAGE_IDS.filter((id) => {
+    const own = PAGES[id].path.split("/").filter(Boolean), rest = own.at(-1)?.startsWith("[[...");
+    return (rest ? parts.length >= own.length - 1 : parts.length === own.length) && own.every((p, i) => p.startsWith("[") || p === parts[i]);
+  });
+  // of several, the one that names the most ("/projects/stats" is My stats, not a project called so)
+  const named = (id: PageId) => PAGES[id].path.split("/").filter((p) => p && !p.startsWith("[")).length;
+  return fits.sort((a, b) => named(b) - named(a))[0] ?? null;
+}
+
+/**
+ * After signing in there, one stays: a place of work (the tabs' pages, the editor) or a page that asked to sign in. From
+ * anywhere else (help, the landing page, no page at all) — on to the main page.
+ */
+export function staysAfterSignIn(id: PageId | null): boolean {
+  if (!id) return false;
+  const { signedIn, roles, admin } = PAGES[id].needs;
+  return PAGES[id].in === "tabs" || !!(signedIn || roles || admin);
+}
+
+/** The one role a page is for (pages of several, or of none, are in every role's tabs). */
+export const onlyRole = (id: PageId): RoleId | null => (PAGES[id].needs.roles?.length === 1 ? PAGES[id].needs.roles![0]! : null);
+
+/** Every page of the tabs, in order, whoever looks. */
+export const TAB_PAGES: readonly PageId[] = PAGE_IDS.filter((id) => PAGES[id].in === "tabs").sort((a, b) => (PAGES[a].order ?? 0) - (PAGES[b].order ?? 0));
+
+/** The roles a person has (to look with, too), in the list's order. */
+export const rolesHad = (who: Visitor): RoleId[] => (who.roles ? ROLE_IDS.filter((r) => levelIn(who.roles!, r) !== "none") : []);
+
+const mainPage = (who: Visitor, role: RoleId | undefined): PageId => {
+  const had = rolesHad(who), r = role && had.includes(role) ? role : had[0];
+  const own = r && (ROLES[r].home as PageId);
+  return own && opens(own, who) ? own : (menu("tabs", who, r)[0] ?? "account");
+};
+
+/** Where the logo leads. */
+export const homeOf = (who: Visitor, role?: RoleId): PageId => (who.signedIn ? mainPage(who, role) : "landing");
+/** Where opening the app leads: the main page of the role last used; signed out, the editor. */
+export const startOf = (who: Visitor, role?: RoleId): PageId => (who.signedIn ? mainPage(who, role) : "editor");
+/** Where "back" leads: the page's own parent, else home. */
+export const parentOf = (id: PageId, who: Visitor, role?: RoleId): PageId => (PAGES[id].parent as PageId | undefined) ?? homeOf(who, role);

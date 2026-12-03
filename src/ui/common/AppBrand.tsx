@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { cx } from "./widgets";
-import { homeOf, useMode } from "../account/mode";
+import { useHomePath } from "../nav/useVisitor";
 import bar from "./appBar.module.css";
 
 /**
@@ -15,16 +15,16 @@ import bar from "./appBar.module.css";
  */
 export function AppBrand({ compact = false, link = true, onClick, title, testId }: { compact?: boolean; link?: boolean; onClick?: () => void; title?: string; testId?: string }) {
   const t = useTranslations("app");
-  const mode = useMode();
+  const home = useHomePath();
   const inside = (
     <>
       {/* src/app/icon.svg — Next.js serves it at /icon.svg and uses it as the favicon too */}
       <Image src="/icon.svg" alt="" width={30} height={30} unoptimized priority />
-      <span className={bar.brandText}>{t("brand")}</span>
+      <span className={bar.brandText} data-brand-text>{t("brand")}</span>
     </>
   );
   return (
-    <Link href={link ? homeOf(mode) : "/"} className={cx(bar.brand, compact && bar.compact)} title={link ? title : t("toLanding")} data-testid={testId} onClick={onClick}>
+    <Link href={link ? home : "/"} className={cx(bar.brand, compact && bar.compact)} title={link ? title : t("toLanding")} data-testid={testId} onClick={onClick}>
       {inside}
     </Link>
   );

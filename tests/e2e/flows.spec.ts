@@ -680,21 +680,23 @@ test("exports a stitched preview: bigger cells than the flat one, with the foote
   expect(flat.w).toBeLessThan(stitched.w);
 });
 
-test("signed out the logo leads to the landing page; My patterns, Threads, Beads and Account lead back to the editor (SPEC §15.39, §15.53)", async ({ page }) => {
+test("signed out the logo leads to the landing page; My patterns, Floss, Beads, Projects and Account ask to sign in, at their own address (SPEC §15.53, §15.85)", async ({ page }) => {
   await expect(page.getByTestId("to-home")).toHaveAttribute("href", "/en");
-  for (const path of ["patterns", "threads", "beads", "account"]) {
+  for (const path of ["patterns", "threads", "beads", "projects", "account"]) {
     await page.goto(`/en/${path}`);
-    await expect(page).toHaveURL(/\/en\/editor$/);
-    await expect(page.getByTestId("chart")).toBeVisible();
+    await expect(page.getByTestId("sign-in-first")).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/en/${path}$`));
   }
+  await page.getByTestId("sign-in-first").getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByTestId("sign-in-email")).toBeVisible();
 });
 
 test("signed in, the account menu leads to My patterns, Floss, Beads and Account", async ({ page }) => {
   await pretendSignedIn(page);
   await page.getByRole("button", { name: /e2e@example\.com/ }).click();
-  for (const name of ["My designs", "Floss", "Beads", "Account"]) await expect(page.getByRole("menuitem", { name, exact: true })).toBeVisible();
+  for (const name of ["Designs", "Floss", "Beads", "Fabrics", "Stitches", "App check", "Account"]) await expect(page.getByRole("menuitem", { name, exact: true })).toBeVisible();
   await page.getByRole("menuitem", { name: "Floss", exact: true }).click();
-  // (only pretended signed in here: the page itself knows better, and gives way to the editor)
+  // (only pretended signed in here: the page itself knows better, and asks to sign in)
   await page.waitForURL(/\/en\/threads$/);
 });
 

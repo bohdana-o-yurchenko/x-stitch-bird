@@ -8,7 +8,6 @@ export interface Policy {
   updated: string;
   intro: string;
   sections: Section[];
-  back: string;
 }
 
 export const POLICY: Record<"en" | "uk", Policy> = {
@@ -90,7 +89,6 @@ export const POLICY: Record<"en" | "uk", Policy> = {
         ],
       },
     ],
-    back: "Back to the editor",
   },
   uk: {
     title: "Політика конфіденційності",
@@ -170,6 +168,5 @@ export const POLICY: Record<"en" | "uk", Policy> = {
         ],
       },
     ],
-    back: "Повернутися до редактора",
   },
 };

@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { accountUsage, type AccountUsage } from "@/editor/library";
+import { menu, PAGES, type PageId } from "@/core/nav/pages";
 import { useTranslations } from "next-intl";
 import { cx, Dropdown, ui } from "../common/widgets";
 import { SignInDialog } from "./SignInDialog";
 import { useEditor, useEditorState } from "../hooks/editor";
 import { useRouter } from "@/i18n/navigation";
+import { signedInGuess, useVisitor } from "../nav/useVisitor";
 import { authClient } from "./authClient";
+import { useMode } from "./mode";
 import { useSession } from "./useSession";
 import s from "./account.module.css";
 
@@ -21,6 +24,7 @@ export function AccountButton() {
   const { data: session, isPending } = useSession();
   const user = useEditorState((st) => st.account);
   const open = useEditorState((st) => st.signInOpen);
+  const reveal = useEditorState((st) => (st.menuReveal?.menu === "pages" ? st.menuReveal.path : null));
   const setOpen = (on: boolean) => ed.store.setState({ signInOpen: on });
 
   useEffect(() => {
@@ -33,6 +37,7 @@ export function AccountButton() {
   return (
     <AccountMenu
       user={user}
+      reveal={reveal}
       signInOpen={open}
       setSignInOpen={setOpen}
       onSignedIn={(email) => ed.toast("account.signedIn", { email })}
@@ -60,10 +65,8 @@ export function AccountSkeleton() {
   );
 }
 
-const PAGE_LABEL = { patterns: "myPatterns", threads: "myThreads", beads: "myBeads", fabrics: "myFabrics", account: "account" } as const;
-
 /** "Sign in", or signed in: the initial, with the email and Sign out. Shared by the editor and the patterns page. */
-export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, beforeSignOut, onSignedOut, beforeLeave }: {
+export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, beforeSignOut, onSignedOut, beforeLeave, reveal, returnTo }: {
   user: { email: string; name?: string } | null;
   signInOpen: boolean;
   setSignInOpen: (on: boolean) => void;
@@ -73,13 +76,20 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
   onSignedOut?: () => void;
   /** Runs before leaving for another page (the editor saves first). */
   beforeLeave?: () => void;
+  /** Where signing in with Google leads back to; none: here. */
+  returnTo?: string;
+  /** Held open (the guide or a tip pointing at a page in it). */
+  reveal?: string[] | null;
 }) {
   const t = useTranslations("account");
   const router = useRouter();
-  const go = (page: string) => {
+  const label = useTranslations("home");
+  const mode = useMode();
+  const who = signedInGuess(useVisitor(), mode);
+  const item = (id: PageId) => ({ id: `page-${id}`, label: label(id), onClick: () => {
     beforeLeave?.();
-    router.push(`/${page}`);
-  };
+    router.push(PAGES[id].path);
+  } });
   const [usage, setUsage] = useState<AccountUsage | null>(null);
   // what the account holds against its limits (SPEC §15.35): read on sign-in, and again as the menu opens
   const email = user?.email;
@@ -94,7 +104,7 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
     return (
       <>
         <button type="button" className={cx(ui.btn, ui.ghost)} data-testid="sign-in" onClick={() => setSignInOpen(true)}>{t("signIn")}</button>
-        {signInOpen && <SignInDialog onClose={() => setSignInOpen(false)} onSignedIn={onSignedIn} />}
+        {signInOpen && <SignInDialog onClose={() => setSignInOpen(false)} onSignedIn={onSignedIn} returnTo={returnTo} />}
       </>
     );
   const initial = (user.name || user.email).trim()[0]?.toUpperCase() ?? "?";
@@ -102,13 +112,16 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
     <span data-testid="account">
       <Dropdown
         className={s.avatarBtn}
+        reveal={reveal}
         label={<span className={s.avatar} title={user.email} aria-label={t("menu", { email: user.email })} onPointerDown={readUsage}>{initial}</span>}
         items={[
           { label: user.email, hint: t("signedInHint"), onClick: () => {} },
           ...(usage ? [{ id: "usage", node: <span className={s.usage} data-testid="account-usage">{t("usage", { patterns: usage.patterns, maxPatterns: usage.maxPatterns, photos: Math.ceil(usage.photos / 1048576), maxPhotos: Math.round(usage.maxPhotos / 1048576) })}</span> }] : []),
           "-",
-          // the account's pages (SPEC §15.39)
-          ...(["patterns", "threads", "beads", "fabrics", "account"] as const).map((page) => ({ label: t(PAGE_LABEL[page]), onClick: () => go(page) })),
+          // every page this person has, from the pages' list (core/nav): the tabs', then the account's own
+          ...menu("tabs", who).map(item),
+          "-",
+          ...menu("account", who).map(item),
           "-",
           { label: t("signOut"), onClick: async () => { await beforeSignOut?.(); await authClient.signOut(); onSignedOut?.(); } },
         ]}

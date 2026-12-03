@@ -254,10 +254,11 @@
   max-width: 340px;
   white-space: normal;
 }
-.menu button[aria-checked="true"] {
+.menu button[role="menuitemradio"][aria-checked="true"] {
   font-weight: 600;
 }
-.menu button[aria-checked="true"]::before {
+/* only the menu's own items: the language and theme buttons in ☰ are chosen too, but have their own look */
+.menu button[role="menuitemradio"][aria-checked="true"]::before {
   content: "✓";
   position: absolute;
   left: 11px;

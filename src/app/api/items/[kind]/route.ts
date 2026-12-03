@@ -11,7 +11,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/items/[kind]
 
 /**
  * Many changes in one go, all or none: `{ put: [...], remove: [ids] }`. Removing needs only `read` (one's data is
- * never stuck); saving needs the feature. 409 when the account would hold too many.
+ * never stuck); saving needs `use`. 409 when the account would hold too many.
  */
 export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/items/[kind]">) {
   const body: unknown = await req.json().catch(() => null);

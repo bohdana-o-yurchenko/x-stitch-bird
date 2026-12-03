@@ -1,20 +1,21 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { pageAt, PAGE_IDS, PAGES, staysAfterSignIn } from "@/core/nav/pages";
+import { useLocale } from "next-intl";
 import { createLibrary } from "@/editor/library";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useSession } from "../account/useSession";
+import { PageGuard } from "../nav/PageGuard";
 import { HomeHeader, type Section } from "./HomeHeader";
 import { PageToast } from "../common/PageToast";
 import { useWarmAccount } from "./useWarmAccount";
 import s from "./home.module.css";
 
-const SECTIONS: readonly Section[] = ["patterns", "projects", "shopping", "threads", "beads", "fabrics", "stitches", "check", "stats", "access", "account"];
-
-/** The section a path is in: its first part ("/threads" → threads, "/beads" → beads). */
+/** The page of a menu a path is in: its first part ("/threads" → threads, "/beads" → beads). */
 function sectionOf(path: string): Section | null {
-  const first = path.split("/")[1] ?? "";
-  return (SECTIONS as readonly string[]).includes(first) ? (first as Section) : null;
+  const first = `/${path.split("/")[1] ?? ""}`;
+  return PAGE_IDS.find((id) => PAGES[id].path === first && PAGES[id].in) ?? null;
 }
 
 const OpenSignIn = createContext<() => void>(() => {});
@@ -28,6 +29,9 @@ export const useOpenSignIn = () => useContext(OpenSignIn);
 export function PagesShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
+  const locale = useLocale();
+  const at = pageAt(path);
+  const leave = at !== "start" && !staysAfterSignIn(at);
   const { data: session, isPending } = useSession();
   const u = session?.user;
   const user = u ? { email: u.email, ...(u.name ? { name: u.name } : {}) } : null;
@@ -50,7 +54,8 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
   useWarmAccount(u?.id ?? null);
   // braces: Chrome's scrollTo returns a promise, which an effect mustn't
   useEffect(() => {
-    scroller.current?.scrollTo(0, 0);
+    // an address with a question (#…, the help) scrolls to it by itself
+    if (!window.location.hash) scroller.current?.scrollTo(0, 0);
   }, [path]);
 
   return (
@@ -65,9 +70,12 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
           // the account's patterns leave this browser (it may be a shared computer)
           beforeSignOut={() => createLibrary().forgetAccountHere()}
           onSignedOut={() => router.refresh()}
+          // from a page that isn't worked on (help, privacy…): on to the main page
+          onSignedIn={leave ? () => router.push("/start?sign-in=1") : undefined}
+          returnTo={leave ? `/${locale}/start?sign-in=1` : undefined}
         />
         <div ref={scroller} className={s.scroller}>
-          {children}
+          <PageGuard onSignIn={openSignIn}>{children}</PageGuard>
         </div>
         <PageToast />
       </div>

@@ -14,6 +14,6 @@ export async function GET(_request: Request, { params }: RouteContext<"/[locale]
   if (!hasLocale(routing.locales, locale)) return new Response(null, { status: 404 });
   const app = await getTranslations({ locale, namespace: "app" });
   const t = await getTranslations({ locale, namespace: "install" });
-  const manifest = appManifest(locale, { description: app("description"), shortcutNew: t("shortcutNew"), shortcutPatterns: t("shortcutPatterns") });
+  const manifest = appManifest(locale, { description: app("description"), shortcutNew: t("shortcutNew"), shortcutHome: t("shortcutHome") });
   return new Response(JSON.stringify(manifest), { headers: { "Content-Type": "application/manifest+json" } });
 }

@@ -4,6 +4,7 @@ import { EDITOR, Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { SOURCE_URL } from "../common/source";
 import { AutofillArt, CheckArt, ChecksArt, EditorShot, FilesArt, InstallArt, PalettesArt, RefsArt, StraightenArt, VersionsArt } from "./art";
+import ui from "../common/common.module.css";
 import s from "./landing.module.css";
 
 /** Each language in itself, so it can be found whichever one is on. */
@@ -38,8 +39,8 @@ export function Landing({ locale }: { locale: string }) {
   );
   return (
     <div className={s.page} data-testid="landing">
-      {/* the installed app opens in the editor; one installed before the editor moved may still start here */}
-      <script dangerouslySetInnerHTML={{ __html: `if(matchMedia("(display-mode: standalone)").matches)location.replace("/${locale}/editor")` }} />
+      {/* the installed app opens at /start; one installed before the editor moved may still start here */}
+      <script dangerouslySetInnerHTML={{ __html: `if(matchMedia("(display-mode: standalone)").matches)location.replace("/${locale}/start")` }} />
       <header className={s.top}>
         <span className={s.brand}>
           {/* eslint-disable-next-line @next/next/no-img-element -- the static logo, as in every page's bar */}
@@ -54,14 +55,8 @@ export function Landing({ locale }: { locale: string }) {
             </Link>
           ))}
         </nav>
-        <Link href="/check" className={`${s.topOpen} ${s.topAlt}`}>
-          <span className={s.long}>{t("openCheck")}</span>
-          <span className={s.short}>{t("openCheckShort")}</span>
-        </Link>
-        <Link href={EDITOR} className={s.topOpen}>
-          <span className={s.long}>{t("open")}</span>
-          <span className={s.short}>{t("openShort")}</span>
-        </Link>
+        <Link href="/help" className={`${ui.btn} ${ui.ghost}`}>{t("help")}</Link>
+        <Link href="/start?sign-in=1" className={`${ui.btn} ${ui.ghost}`} prefetch={false} data-testid="landing-sign-in">{t("signIn")}</Link>
       </header>
 
       <main>
@@ -96,6 +91,7 @@ export function Landing({ locale }: { locale: string }) {
       <footer className={s.footer}>
         <span>{home("freeSoftware")}</span>
         <a href={SOURCE_URL} target="_blank" rel="noopener">{home("source")}</a>
+        <Link href="/help">{t("help")}</Link>
         <Link href="/support">{t("support")}</Link>
         <Link href="/privacy">{home("privacy")}</Link>
       </footer>

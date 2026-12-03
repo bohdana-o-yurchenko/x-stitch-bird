@@ -16,7 +16,7 @@ export interface TipShow {
   /** A side panel section to bring in first. */
   section?: string;
   /** A header menu to hold open on these submenus. */
-  menu?: "pattern" | "app";
+  menu?: "pattern" | "app" | "pages";
   reveal?: string[];
 }
 
@@ -77,7 +77,7 @@ export const TIPS: readonly Tip[] = [
   { id: "panel", kind: "shortcut", help: "draw#panel", when: { clicked: ["panel.toggle"], notByKey: ["panel.toggle"] }, show: { targets: ["panel-toggle"] } },
   { id: "navigate", kind: "shortcut", help: "draw#navigate", when: { unused: ["tool.hold:pan"] } },
   { id: "saving", kind: "shortcut", help: "patterns#saving", when: { unused: ["file.save"] }, show: { targets: ["saved"] } },
-  { id: "reader-check", kind: "where", help: "export#reader-check", when: { used: ["file.export:oxs"] }, show: { targets: ["app-menu", "menu:check"], menu: "app", reveal: [] } },
+  { id: "reader-check", kind: "where", help: "export#reader-check", when: { used: ["file.export:oxs"] }, show: { targets: ["menu:page-check"], menu: "pages", reveal: [] } },
 ];
 
 /** Clicks and shortcut presses of each feature, as far as tips care: kept per person, never sent anywhere else. */

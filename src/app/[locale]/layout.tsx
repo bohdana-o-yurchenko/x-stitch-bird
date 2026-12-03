@@ -7,6 +7,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { ACCOUNT_BOOT_SCRIPT } from "@/ui/account/accountHint";
+import { MarksSync } from "@/ui/account/MarksSync";
 import { MODE_BOOT_SCRIPT } from "@/ui/account/modeBoot";
 import { BeadWordSync } from "@/ui/i18n/BeadWordSync";
 import { INSTALL_BOOT_SCRIPT } from "@/ui/install/install";
@@ -44,6 +45,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       </head>
       <body>
         <ThemeSync />
+        <MarksSync />
         <NextIntlClientProvider>
           <BeadWordSync />
           {children}

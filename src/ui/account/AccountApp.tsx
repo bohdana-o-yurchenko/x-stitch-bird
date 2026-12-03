@@ -3,9 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { accountUsage, createLibrary, type AccountUsage } from "@/editor/library";
-import { EDITOR, Link, useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
+import { useHoldPage } from "../nav/PageGuard";
+import { EditorLink } from "../nav/EditorLink";
 import { authClient } from "./authClient";
 import { useSignedInOnly } from "./useSignedInOnly";
 import home from "../home/home.module.css";
@@ -25,8 +27,8 @@ export default function AccountApp() {
   const router = useRouter();
   const lib = useMemo(() => createLibrary(), []);
   const [deleted, setDeleted] = useState(false);
-  // signed out there is only the editor (SPEC §15.39) — except right after deleting the account, to say so
-  const { session, allowed } = useSignedInOnly(deleted);
+  const { session, allowed } = useSignedInOnly();
+  const hold = useHoldPage();
   const u = session?.user;
   const user = u ? { id: u.id, email: u.email, ...(u.name ? { name: u.name } : {}) } : null;
   const [confirming, setConfirming] = useState(false);
@@ -52,7 +54,7 @@ export default function AccountApp() {
           {deleted ? (
             <section className={s.card} data-testid="account-deleted">
               <p>{t("deleted")}</p>
-              <Link href={EDITOR} className={cx(ui.btn, ui.primary, s.linkBtn)}>{t("toEditor")}</Link>
+              <EditorLink primary className={s.linkBtn} />
             </section>
           ) : !user ? null : (
             <>
@@ -94,6 +96,8 @@ export default function AccountApp() {
           onDeleted={() => {
             setConfirming(false);
             setDeleted(true);
+            // signed out now, the page stays to say so
+            hold();
             // the session went with the account; the page and its bar learn it
             void authClient.signOut().catch(() => {}).finally(() => router.refresh());
           }}

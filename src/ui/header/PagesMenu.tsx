@@ -8,6 +8,8 @@ import { SOURCE_URL } from "../common/source";
 import { ThemeSwitcher } from "../theme/ThemeSwitcher";
 import { useInstallApp } from "../install/InstallApp";
 import { Glory } from "./Glory";
+import { useSession } from "../account/useSession";
+import { useOpenPages } from "../nav/useOpenPages";
 import { LanguageSwitch } from "./LanguageSwitch";
 
 /**
@@ -19,9 +21,11 @@ export function PagesMenu() {
   const router = useRouter();
   const [install, installDialog] = useInstallApp();
   const h = useTranslations("help");
+  const { data } = useSession();
+  const openPages = useOpenPages(!!data?.user);
   const items: MenuItem[] = [
+    ...openPages,
     { id: "help", label: h("menu"), hint: h("menuHint"), onClick: () => router.push("/help") },
-    { id: "stitches", label: t("stitches"), hint: t("stitchesHint"), onClick: () => router.push("/stitches") },
     "-",
     { id: "language", node: <LanguageSwitch /> },
     { id: "theme", node: <ThemeSwitcher /> },

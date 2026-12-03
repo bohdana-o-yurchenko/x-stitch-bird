@@ -8,10 +8,10 @@ test("the check page: a file per tab, the chart and the list pick each other, ma
   await page.evaluate(() => localStorage.removeItem("stitchwork.readerChecks"));
   await page.reload();
   await expect(page.getByTestId("check-tab-pk")).toHaveAttribute("aria-selected", "true");
-  // ☰ here is the pages' one: the check is in the editor's ☰ (and the top bar, signed in), not in this one
+  // signed out, ☰ holds the pages open to everyone
   await page.getByTestId("pages-menu").getByRole("button").click();
   await expect(page.getByRole("menuitem", { name: /^Privacy/ })).toBeVisible();
-  await expect(page.getByRole("menuitem", { name: /^Does your app read it/ })).toHaveCount(0);
+  for (const name of ["Stitches", "App check"]) await expect(page.getByRole("menuitem", { name, exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   // each tab downloads its own file
   for (const [kind, name] of [["oxs", "ptashechka-check.oxs"], ["pdf", "ptashechka-check-chart.pdf"], ["pk", "ptashechka-check-pattern-keeper.pdf"]]) {
@@ -63,7 +63,7 @@ test("the first .oxs export: a tip on checking your app, once; ☰ leads to the 
   await save();
   const guide = page.getByTestId("guide");
   await expect(guide).toContainText("Will your app read this .oxs?");
-  await expect(page.getByRole("menuitem", { name: /^Does your app read it\?/ })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "App check", exact: true })).toBeVisible();
   const opened = page.context().waitForEvent("page");
   await guide.getByTestId("guide-link").click();
   await expect(await opened).toHaveURL(/\/en\/check\?file=oxs$/);
@@ -77,7 +77,7 @@ test("the first .oxs export: a tip on checking your app, once; ☰ leads to the 
 test("the editor menu opens the check page in the same tab", async ({ page }) => {
   await openEditor(page);
   await page.locator('[data-guide="app-menu"]').getByRole("button").click();
-  await page.getByRole("menuitem", { name: /^Does your app read it\?/ }).click();
+  await page.getByRole("menuitem", { name: "App check", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/check$/);
   await expect(page.getByTestId("check-tab-pk")).toBeVisible();
   expect(page.context().pages()).toHaveLength(1);
@@ -85,6 +85,8 @@ test("the editor menu opens the check page in the same tab", async ({ page }) =>
 
 /** Signed in, as far as the page can tell: the session and the account's checks answered here (`checks`: null — the account can't be reached). */
 async function signedInWith(page: import("@playwright/test").Page, checks: { list: unknown[] | null; saved: unknown[] }) {
+  // the rest of the account: empty (the real server would say nobody is signed in, and the app would believe it)
+  await page.route("**/api/**", (r) => r.fulfill({ json: [] }));
   await page.route("**/api/auth/get-session*", (r) => r.fulfill({ json: { session: { id: "s", userId: "u", expiresAt: new Date(Date.now() + 864e5).toISOString() }, user: { id: "u", email: "e2e@example.com", name: "", emailVerified: true } } }));
   await page.route("**/api/checks", (r) => (checks.list ? r.fulfill({ json: checks.list }) : r.fulfill({ status: 500, body: "" })));
   await page.route("**/api/checks/*", (r) => {

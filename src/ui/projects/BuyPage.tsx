@@ -20,7 +20,7 @@ import { useProjectsPage } from "./useProjectsPage";
  */
 export default function BuyPage() {
   const t = useTranslations("projectsPage");
-  const { allowed, projects, plan, stash } = useProjectsPage();
+  const { allowed, projects, plan, stash, canEdit } = useProjectsPage();
   const [only, setOnly] = useState<string | null>(null);
   if (!allowed) return null;
   const open = plan?.projects.filter((p) => inQueue(p.project.status)) ?? [];
@@ -44,6 +44,7 @@ export default function BuyPage() {
             </div>
             {!plan || !toBuy ? <p className={ui.hint}>{projects.failed ? t("unreachable") : t("loading")}</p> : (
               <div className={threads.scroll}>
+                {!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
                 <BuyLists toBuy={toBuy} plan={plan} project={one} stash={stash.items} names={one ? undefined : names} fileName={one ? one.project.name : t("toBuyAll")} bar={false} />
               </div>
             )}

@@ -12,6 +12,7 @@ import { ShortcutsPanel } from "./ShortcutsInfo";
 import { AccountButton } from "../account/AccountButton";
 import { ToolBar } from "./ToolBar";
 import type { HeaderMenu } from "@/editor/store/editorStore";
+import { useOpenPages } from "../nav/useOpenPages";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { ThemeSwitcher } from "../theme/ThemeSwitcher";
 import { useInstallApp } from "../install/InstallApp";
@@ -125,20 +126,22 @@ function AppMenu() {
   const t = useTranslations("fileMenu");
   const run = useCommand();
   const ed = useEditor();
-  const router = useRouter();
   const go = (command: string, args?: unknown) => () => void run(command, args);
-  const reveal = useReveal("app");
+  const own = useReveal("app"), pages = useReveal("pages");
   const locale = useLocale();
+  const signedIn = useEditorState((st) => !!st.account);
   const [install, installDialog] = useInstallApp();
   const h = useTranslations("help");
   const tp = useTranslations("tips");
+  const reveal = own ?? (signedIn ? null : pages);
+  const openPages = useOpenPages(signedIn, () => ed.flush());
   const items: MenuItem[] = [
+    ...openPages,
     // the help opens beside the editor, so the work stays as it is
     { id: "help", label: h("menu"), hint: h("menuHint"), onClick: () => void window.open(`/${locale}/help`, "_blank", "noopener") },
     { id: "tip", label: tp("menu"), hint: tp("menuHint"), onClick: () => ed.store.setState({ tipCard: "menu" }) },
     { label: t("guide"), hint: t("guideHint"), onClick: go("help.guide") },
     { id: "changelog", label: t("changelog"), hint: t("changelogHint", { version: APP_VERSION }), onClick: go("help.changelog") },
-    { id: "check", label: t("check"), hint: t("checkHint"), onClick: () => { ed.flush(); router.push("/check"); } },
     "-",
     { id: "language", node: <LanguageSwitch before={() => ed.flush()} /> },
     { id: "theme", node: <ThemeSwitcher onChange={() => ed.refreshChrome()} /> },
@@ -205,7 +208,7 @@ export function Header() {
     <header ref={bar} className={cx(appBar.bar, s.bar, stacked && s.stacked)}>
       {/* signed in, the logo leads to the main page, My patterns; signed out, to the landing page (SPEC §15.53). The
           open pattern is saved first */}
-      <AppBrand compact link={signedIn} title={t("home.title")} testId="to-home" onClick={() => ed.flush()} />
+      <AppBrand compact link={signedIn} title={t("app.toMain")} testId="to-home" onClick={() => ed.flush()} />
       <PatternMenu />
       <PatternName />
       <div className={s.spacer} data-slot="spacer" />

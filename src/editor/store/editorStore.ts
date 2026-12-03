@@ -90,7 +90,8 @@ export interface FloatingContent {
 }
 
 /** The header's menus: Pattern ▾ (with Export ▸), ☰. */
-export type HeaderMenu = "pattern" | "app";
+/** `pages`: the menu that holds the pages — 👤 signed in, ☰ signed out. */
+export type HeaderMenu = "pattern" | "app" | "pages";
 
 export interface EditorState {
   doc: Pattern;

@@ -33,7 +33,6 @@ export interface HelpTexts {
   intro: string;
   search: string;
   noMatch: string;
-  back: string;
   contents: string;
   onThisPage: string;
   next: string;

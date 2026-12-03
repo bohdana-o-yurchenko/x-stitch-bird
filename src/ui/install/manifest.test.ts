@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { appManifest } from "./manifest";
 
-const texts = { description: "d", shortcutNew: "New pattern", shortcutPatterns: "My patterns" };
+const texts = { description: "d", shortcutNew: "New pattern", shortcutHome: "Main page" };
 
 describe("the installed app's manifest (SPEC §15.50)", () => {
   it("one app whichever language it was installed from, opening in that language, in a window of its own", () => {
     const [uk, en] = [appManifest("uk", texts), appManifest("en", texts)];
     expect([uk.id, en.id]).toEqual(["/", "/"]);
-    expect([uk.start_url, en.start_url, en.lang, en.display]).toEqual(["/uk/editor", "/en/editor", "en", "standalone"]);
-    expect(en.shortcuts!.map((s) => s.url)).toEqual(["/en/editor?new=1", "/en/patterns"]);
+    expect([uk.start_url, en.start_url, en.lang, en.display]).toEqual(["/uk/start", "/en/start", "en", "standalone"]);
+    expect(en.shortcuts!.map((s) => s.url)).toEqual(["/en/start?to=new", "/en/start?to=home"]);
   });
 
   it("icons for any shape the system cuts them to", () => {

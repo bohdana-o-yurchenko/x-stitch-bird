@@ -18,18 +18,21 @@ describe("roles (SPEC §15.68, §15.79)", () => {
     expect(rolesOf(who({ admin: true, grants: ["stitch"] }))).toEqual(["stitch"]);
   });
 
-  it("stitching keeps one's data without the role: read (the stash, projects); designing keeps nothing", () => {
-    expect(roleLevel("stitch", who({ grants: ["stitch"] }))).toBe("use");
-    expect(roleLevel("stitch", who({ grants: ["design"] }))).toBe("read");
-    expect(roleLevel("stitch", who({ admin: true, grants: ["design"] }))).toBe("read");
+  it("stitching: all of it with Pro, looking and removing without; designing needs no plan; without a role, nothing", () => {
+    expect(roleLevel("stitch", who({ grants: ["stitch"], plan: "pro" }))).toBe("use");
+    expect(roleLevel("stitch", who({ grants: ["stitch"] }))).toBe("read");
+    expect(roleLevel("design", who({ grants: ["design"] }))).toBe("use");
+    expect(roleLevel("stitch", who({ grants: ["design"], plan: "pro" }))).toBe("none");
+    expect(roleLevel("stitch", who({ admin: true, grants: ["design"] }))).toBe("none");
     expect(roleLevel("stitch", NOBODY)).toBe("none");
     expect(roleLevel("design", who({ grants: ["stitch"] }))).toBe("none");
   });
 
   it("the browser gets every role's level", () => {
-    expect(roleLevels(who({ grants: ["stitch"] }))).toEqual({ design: "none", stitch: "use" });
-    expect(roleLevels(who())).toEqual({ design: "use", stitch: "read" });
-    expect(roleLevels(who({ admin: true }))).toEqual({ design: "use", stitch: "use" });
+    expect(roleLevels(who({ grants: ["stitch"], plan: "pro" }))).toEqual({ design: "none", stitch: "use" });
+    expect(roleLevels(who())).toEqual({ design: "use", stitch: "none" });
+    expect(roleLevels(who({ admin: true }))).toEqual({ design: "use", stitch: "read" });
+    expect(roleLevels(who({ admin: true, plan: "pro" }))).toEqual({ design: "use", stitch: "use" });
   });
 
   it("the old features (My stash, Projects) are no roles", () => {

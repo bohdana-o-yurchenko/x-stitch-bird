@@ -10,7 +10,6 @@ export interface Support {
   terms: string;
   termsBody: string[];
   privacy: string;
-  back: string;
   /** The email's subject, with the app's version. */
   subject: (version: string) => string;
 }
@@ -34,7 +33,6 @@ export const SUPPORT: Record<"en" | "uk", Support> = {
       "The app has no way to publish or share patterns: what you make stays in your browser, or in your own account when you sign in. We don’t look at your patterns.",
     ],
     privacy: "What data the app keeps, and where: the privacy policy.",
-    back: "Back to the editor",
     subject: (v) => `пташечка ${v}: `,
   },
   uk: {
@@ -55,7 +53,6 @@ export const SUPPORT: Record<"en" | "uk", Support> = {
       "Застосунок не вміє публікувати чи поширювати схеми: створене лишається у вашому браузері або, після входу, у вашому власному обліковому записі. Ми не переглядаємо ваших схем.",
     ],
     privacy: "Які дані зберігає застосунок і де — у політиці конфіденційності.",
-    back: "Повернутися до редактора",
     subject: (v) => `пташечка ${v}: `,
   },
 };

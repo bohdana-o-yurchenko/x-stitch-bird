@@ -6,7 +6,7 @@ export const APP_BACKGROUND = "#f4efe6";
 export interface ManifestTexts {
   description: string;
   shortcutNew: string;
-  shortcutPatterns: string;
+  shortcutHome: string;
 }
 
 /**
@@ -20,7 +20,7 @@ export function appManifest(locale: string, t: ManifestTexts): MetadataRoute.Man
     short_name: "пташечка",
     description: t.description,
     lang: locale,
-    start_url: `/${locale}/editor`,
+    start_url: `/${locale}/start`,
     scope: "/",
     display: "standalone",
     background_color: APP_BACKGROUND,
@@ -31,8 +31,8 @@ export function appManifest(locale: string, t: ManifestTexts): MetadataRoute.Man
       { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: t.shortcutNew, url: `/${locale}/editor?new=1` },
-      { name: t.shortcutPatterns, url: `/${locale}/patterns` },
+      { name: t.shortcutNew, url: `/${locale}/start?to=new` },
+      { name: t.shortcutHome, url: `/${locale}/start?to=home` },
     ],
   };
 }

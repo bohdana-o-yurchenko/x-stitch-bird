@@ -403,9 +403,9 @@ test("the quick-start guide opens on the first visit only, highlights what it ex
   await expect(guide).toContainText("4. Автозаповнення");
   await expect(page.locator('[data-guide="tool-autofill"]')).toBeVisible();
   for (let i = 0; i < 6; i++) await guide.getByRole("button", { name: "Далі" }).click();
-  // the last step: checking what your app reads (SPEC §15.51), its ☰ item shown, the page a click away
+  // the last step: checking what your app reads (SPEC §15.51), its page shown in ☰ (signed out), the page a click away
   await expect(guide).toContainText("10. Чи прочитає ваш застосунок?");
-  await expect(page.getByRole("menuitem", { name: /^Чи прочитає ваш застосунок/ })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Перевірка застосунку", exact: true })).toBeVisible();
   const opened = page.context().waitForEvent("page");
   await guide.getByTestId("guide-link").click();
   await expect(await opened).toHaveURL(/\/uk\/check$/);
@@ -518,7 +518,7 @@ test("the installed app: each language's manifest opens in that language, with i
     const res = await page.request.get(`/${locale}/manifest.webmanifest`);
     expect(res.headers()["content-type"]).toContain("application/manifest+json");
     const m = (await res.json()) as { id: string; name: string; start_url: string; icons: { src: string }[] };
-    expect([m.id, m.name, m.start_url]).toEqual(["/", "пташечка", `/${locale}/editor`]);
+    expect([m.id, m.name, m.start_url]).toEqual(["/", "пташечка", `/${locale}/start`]);
     for (const icon of m.icons) expect((await page.request.get(icon.src)).headers()["content-type"]).toBe("image/png");
   }
 });
@@ -575,7 +575,7 @@ test("the landing page leads into the editor; old editor links and signed-in vis
   // no reader app named but Pattern Keeper; the second way in: the check of one's app
   await expect(page.getByTestId("landing")).not.toContainText(/Хрестики|Ruta/);
   await page.getByTestId("landing-check").click();
-  await expect(page).toHaveURL(/\/en\/check$/);
+  await expect(page).toHaveURL(/\/en\/check(\?file=oxs)?$/);
   await page.goto("/en");
   await page.getByRole("link", { name: "Українська" }).click();
   await expect(page).toHaveURL(/\/uk$/);

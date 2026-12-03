@@ -7,6 +7,13 @@ const KEY = "stitchwork.signedIn";
 /** Runs before the first paint (inlined in the page head): `<html data-account="in">` when signed in last time. */
 export const ACCOUNT_BOOT_SCRIPT = `try{if(localStorage.getItem("${KEY}")==="1")document.documentElement.dataset.account="in"}catch(e){}`;
 
+/** Sets the mark from what's remembered (MarksSync). */
+export function restoreAccountMark() {
+  try {
+    if (localStorage.getItem(KEY) === "1") document.documentElement.dataset.account = "in";
+  } catch {}
+}
+
 /** The session is known: remembered for next time. */
 export function rememberSignedIn(on: boolean) {
   try {

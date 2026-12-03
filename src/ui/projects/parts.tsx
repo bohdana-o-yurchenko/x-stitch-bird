@@ -91,7 +91,6 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
   // stitching only (SPEC §15.80): no chart made from the kit's photo (that's the editor)
   const stitchOnly = !!useStitchOnly();
   const importProgress = useImportProgress();
-  if (!canEdit) return null;
   const photo = async () => {
     const image = await pickProjectPhoto(onNotice, t);
     if (image) await projectsStore.update(p.id, { image });
@@ -105,7 +104,9 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
     router.push(EDITOR);
   };
   // as a design's ⋯ (SPEC §15.83): open first, what's done with it, Delete last
-  const items: MenuItem[] = [
+  const remove: MenuItem = { label: t("delete"), onClick: () => setDialog("delete") };
+  // without Pro a project is only looked at — or deleted: one's own data is never stuck (SPEC §15.68)
+  const items: MenuItem[] = !canEdit ? [remove] : [
     ...(p.patternId && !stitchOnly && patterns?.some((x) => x.id === p.patternId) ? [{ label: t("openPatternButton"), onClick: () => router.push({ pathname: EDITOR, query: { open: p.patternId! } }) }, "-" as const] : []),
     { label: t("progressFromFile"), onClick: () => void importProgress(p, onNotice) },
     ...(!p.patternId ? [
@@ -114,7 +115,7 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
       ...(patterns?.length ? [{ label: t("linkPattern"), onClick: () => setDialog("link") }] : []),
       "-" as const,
     ] : []),
-    { label: t("delete"), onClick: () => setDialog("delete") },
+    remove,
   ];
   return (
     <>

@@ -4,7 +4,7 @@ import { gate } from "./gate";
 
 /**
  * The gate of `/api/items/[kind]`: the signed-in user and the kind, when the kind exists and its role allows `need`
- * (reading one's own data is allowed without the role — SPEC §15.68, §15.79); else the answer to send.
+ * (the stitching role without Pro only reads and removes — SPEC §15.68, §15.79); else the answer to send.
  */
 export async function itemsGate(kindParam: string, need: "use" | "read"): Promise<{ user: string; kind: ItemKindId } | Response> {
   if (!isItemKind(kindParam)) {

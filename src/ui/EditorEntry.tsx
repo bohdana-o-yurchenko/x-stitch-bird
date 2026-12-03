@@ -3,13 +3,11 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
-import { AppBrand, PageLoading } from "./common/AppBrand";
-import bar from "./common/appBar.module.css";
-import { ui, cx } from "./common/widgets";
+import { PageLoading } from "./common/AppBrand";
 import { guessStitchOnly, useStitchOnly } from "./account/mode";
 import { useSession } from "./account/useSession";
-import s from "./home/home.module.css";
+import { PagesShell } from "./home/PagesShell";
+import { NotForYou } from "./nav/PageGuard";
 
 // The editor needs canvas, pointer events and IndexedDB, so it only renders in the browser.
 const EditorApp = dynamic(() => import("./EditorApp"), { ssr: false, loading: () => <PageLoading compact /> });
@@ -38,18 +36,8 @@ function EditorGate() {
 function DesignersOnly() {
   const t = useTranslations("roles");
   return (
-    <div className={s.shell}>
-      <header className={bar.bar}>
-        <AppBrand />
-      </header>
-      <main className={cx(s.main, s.roleOnly)} data-testid="designers-only">
-        <h1>{t("editTitle")}</h1>
-        <p>{t("editBody")}</p>
-        <span className={s.roleButtons}>
-          <Link href="/projects" className={cx(ui.btn, ui.primary)}>{t("toProjects")}</Link>
-          <Link href="/support" className={ui.btn}>{t("writeToUs")}</Link>
-        </span>
-      </main>
-    </div>
+    <PagesShell>
+      <NotForYou role="design" title={t("editTitle")} body={t("editBody")} />
+    </PagesShell>
   );
 }

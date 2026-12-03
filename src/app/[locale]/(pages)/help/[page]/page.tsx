@@ -4,9 +4,6 @@ import { setRequestLocale } from "next-intl/server";
 import { HELP_PAGES } from "@/ui/help/help";
 import { HelpPageView, helpTexts } from "@/ui/help/HelpPages";
 
-// only the pages there are; anything else is a 404
-export const dynamicParams = false;
-
 export function generateStaticParams() {
   return HELP_PAGES.map((page) => ({ page }));
 }

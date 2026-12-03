@@ -7,6 +7,7 @@ import type { Plan, ProjectPlan, ToBuy } from "@/core/projects/plan";
 import { beadUnit, DEFAULT_PRECIOSA_SIZE, PRECIOSA_SIZES, type BeadStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
 import { cancelOrderOf, changeOrder, onItsWay, orderColour, receiveOrders, type OrderAmount } from "@/editor/orders";
 import { copyText, downloadFile } from "@/platform/files";
+import { useRole } from "../account/useRole";
 import { BuyTable, type BuyRow } from "../common/BuyTable";
 import { Dropdown, cx, ui } from "../common/widgets";
 import { Icon } from "../common/Icon";
@@ -79,6 +80,8 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
 }) {
   const t = useTranslations("projectsPage");
   const run = useChange();
+  // without Pro the list is only looked at: nothing is ordered or received
+  const canEdit = useRole("stitch") === "use";
   const flash = useFlash();
   // a wished-for project's list is what it would lack: nothing is set aside for it yet
   const wish = project?.project.status === "wish";
@@ -140,17 +143,17 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
       : i.kind === "thread" ? t("metresOnly", { n: one(i.short) }) : t("beadsN", { n: Math.ceil(i.short) });
     const units: ReactNode = got || !i.coming ? (got ? "" : <b>{i.kind === "thread" ? i.units : i.units || "—"}</b>) : (
       <span className={s.stepper} data-testid="order-stepper">
-        <button type="button" className={cx(ui.btn, ui.sm, s.stepBtn)} disabled={ordered <= STEP[u]} onClick={() => setAmount(i, u, Math.max(STEP[u], ordered - STEP[u]))} aria-label={t("less", { code: i.label })}>−</button>
+        {canEdit && <button type="button" className={cx(ui.btn, ui.sm, s.stepBtn)} disabled={ordered <= STEP[u]} onClick={() => setAmount(i, u, Math.max(STEP[u], ordered - STEP[u]))} aria-label={t("less", { code: i.label })}>−</button>}
         <b className={s.stepperN}>{t(`unit_${u}`, { n: ordered })}</b>
-        <button type="button" className={cx(ui.btn, ui.sm, s.stepBtn)} onClick={() => setAmount(i, u, ordered + STEP[u])} aria-label={t("more", { code: i.label })}>+</button>
+        {canEdit && <button type="button" className={cx(ui.btn, ui.sm, s.stepBtn)} onClick={() => setAmount(i, u, ordered + STEP[u])} aria-label={t("more", { code: i.label })}>+</button>}
         {other.map(([k, n]) => <small key={k} className={ui.hint}>+ {t(`unit_${k}`, { n })}</small>)}
       </span>
     );
     // the button in one place whatever the state (Ordered → Received), the menu in a column of its own
-    const action: ReactNode = got ? null : i.coming
+    const action: ReactNode = got || !canEdit ? null : i.coming
       ? <button type="button" className={cx(ui.btn, ui.sm, s.rowAction)} onClick={() => receive([i])} data-testid="received">{t("received")}</button>
       : <button type="button" className={cx(ui.btn, ui.sm, s.rowAction)} onClick={() => order(i)} data-testid="order">{t("orderIt")}</button>;
-    const menu: ReactNode = i.coming ? <Dropdown className={home.more} title={t("moreFor", { name: i.label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => void run(() => cancelOrderOf(i.coming!.id), () => t("cancelledToast", { colour: i.label })) }]} /> : null;
+    const menu: ReactNode = i.coming && canEdit ? <Dropdown className={home.more} title={t("moreFor", { name: i.label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => void run(() => cancelOrderOf(i.coming!.id), () => t("cancelledToast", { colour: i.label })) }]} /> : null;
     return {
       key: i.ref, hex: i.hex, label: i.label, title: i.name, round: i.kind === "bead", note,
       className: cx(got && s.rowGot, flashed(i.ref) && s.flash),
@@ -161,7 +164,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
     const coming = list.filter((i) => i.coming), buying = list.filter((i) => i.short > 0 && !i.coming);
     return (
       <Card title={t(kind === "thread" ? "floss" : "beads")} meta={t("buyMeta", { buy: buying.length, coming: coming.length })} flush
-        actions={coming.length > 1 ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => receive(coming)} data-testid="received-all">{t("receivedAll")}</button> : null}>
+        actions={canEdit && coming.length > 1 ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => receive(coming)} data-testid="received-all">{t("receivedAll")}</button> : null}>
         <BuyTable testId={kind === "thread" ? "buy-floss" : "buy-beads"} className={cx(s.cardTable, s.buyRows)} head={[t("colour"), t("lacking"), t(kind === "thread" ? "skeins" : "packs"), "", ""]}
           rows={list.map(row)}
           foot={kind === "thread" && buying.length > 1 ? [t("together"), one(buying.reduce((a, x) => a + x.short, 0)).toLocaleString(), <b key="s">{buying.reduce((a, x) => a + x.units, 0)}</b>, "", ""] : undefined} />
