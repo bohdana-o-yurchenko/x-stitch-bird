@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { importOxs } from "../formats/oxs/importOxs";
+import { importOxs, resolveCode } from "../formats/oxs/importOxs";
+import { threadOf } from "../formats/pdfChart/key";
+import { typedThreads } from "../projects/typed";
 import { ALL_SYMBOLS } from "../symbols/symbols";
 import { brandCode, byNumber, libraryColor, THREAD_CATALOGUES } from "./catalog";
 
 describe("Anchor and Madeira catalogues (open data, NOTICE.md)", () => {
   it("are built in next to DMC, with codes, names, colours — and Anchor's DMC equivalents", () => {
-    expect(Object.keys(THREAD_CATALOGUES)).toEqual(["DMC", "Anchor", "Madeira", "Dimensions", "Avrora"]);
+    expect(Object.keys(THREAD_CATALOGUES)).toEqual(["DMC", "Anchor", "Madeira", "Dimensions", "Avrora", "CXC"]);
     expect(THREAD_CATALOGUES.Anchor!.length).toBe(445);
     expect(THREAD_CATALOGUES.Madeira!.length).toBe(369);
     const a = libraryColor("anchor:403")!;
@@ -23,6 +25,22 @@ describe("Anchor and Madeira catalogues (open data, NOTICE.md)", () => {
     </palette><fullstitches><stitch x="0" y="0" palindex="1" /><stitch x="1" y="0" palindex="2" /></fullstitches></chart>`;
     const { pattern } = importOxs(xml, ALL_SYMBOLS);
     expect(pattern.key.filter(Boolean).map((e) => e!.src).sort()).toEqual(["anchor:403", "madeira:2713"]);
+  });
+});
+
+describe("CXC (DMC's numbers, its own floss)", () => {
+  it("has DMC's colours without 01–35, each with its DMC equivalent", () => {
+    const c = libraryColor("cxc:310")!;
+    expect([brandCode(c), c.hex, c.dmc]).toEqual(["CXC 310", libraryColor("dmc:310")!.hex, "310"]);
+    expect(THREAD_CATALOGUES.CXC!.length).toBe(THREAD_CATALOGUES.DMC!.length - 35);
+    expect([libraryColor("cxc:01"), libraryColor("cxc:35")]).toEqual([undefined, undefined]);
+  });
+
+  it("is read by name, in Latin or Cyrillic letters: OXS, a PDF's key, a typed list", () => {
+    expect(["CXC 310", "СХС 310", "cxc-310"].map((n) => resolveCode(n, "Black", "000000", false, {}))).toEqual(["cxc:310", "cxc:310", "cxc:310"]);
+    expect(resolveCode("310", "Black", "000000", false, {})).toBe("dmc:310");
+    expect(["CXC 310 Black", "СХС310"].map((x) => threadOf(x)?.ids)).toEqual([["cxc:310"], ["cxc:310"]]);
+    expect(typedThreads("схс 310 2, cxc 666, dmc 310").found.map((n) => n.ref)).toEqual(["cxc:310", "cxc:666", "dmc:310"]);
   });
 });
 

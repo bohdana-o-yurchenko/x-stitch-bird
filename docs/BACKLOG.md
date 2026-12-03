@@ -10,6 +10,12 @@
 follows RELEASING.md's compatibility rules (optional fields only, or ask first).
 
 
+bugs on dev preview 
+
+create project without pattern doens't work at all. floss doesn't get added 
+
+
+
 
 
 DONE 5) add group level visibility? we now have element level visibiliry (mute anyghint BUG), but what if people wanna see crossess only? 
@@ -57,10 +63,27 @@ DONE 11) FIX preview deploy on the vercel. also can our migrations roll out auto
 
 DONE (on dev, not released) 10) rework the totals. and floss and fabric usage as well as the 10% to make it a proper calculator — SPEC §15.67, design: docs/backlog/totals-calculator.md
 11) intoduce more icons. match with pattern maker. fix the export oxs so it displays the icons???
-14) fabricks!!! each fabric has a dmc code associated with it. so it's totally real
-13) 'my stash'. then introduce my projects. where i can add my kits and it would help me specify if i got all the necesary supplyes or if i can use smth from my stash 
 
-14) rework the floss and beads matching. using some existing trnalstion tables. 
+DONE 14) fabricks!!! each fabric has a dmc code associated with it. so it's totally real
+DONE 13) 'my stash'. then introduce my projects. where i can add my kits and it would help me specify if i got all the necesary supplyes or if i can use smth from my stash 
+
+10) manually find the DMC code for each fabric
+11) proper dev test for the projects and stash. probably it won't be very user friendly at first. need actual usage to figure out 
+11) consistent animation. preform a full audit of the app. whereever smth appears - add animation, when smth hides - also nimation. keep the animations consistent. always. 
+15) perform the audit of the app storage. is it actually necessary to use the browser storage? why do we use it in the first place? for logged in users that is.
+16) perform the audit for the ui elements. if it's the elemnt with the same essensse - it must look the same
+
+done? 
+a nasty bug with deletion of custom floss. i have a custom floss. it's not used anywhere. i delte it . it deletes. BUT then after 5 minutes it's suddently back. 
+the rootcause is probably in how our local / server storage works. 
+
+
+DONE fix the login at preview env 
+
+ensure that whole app can continue working offfline
+develop designated mobile app for the stitcher part of the app 
+
+14) rework the floss and beads matching. using some existing trnalstion tables. for the beads : draw a bead with the needed finish????
 
 10) billing options, ui, and backend. and frontend and FOP setup
 13) finish a proper local app installation. this will introduce a whole lot of problems later tho.

@@ -89,6 +89,6 @@ the build) — `pnpm licenses list` shows each. Among them:
   Apache License 2.0. Draws the pages of PDFs added as references; its worker is served with the app.
 
 ## Trademarks
-DMC, Anchor, Madeira, Mill Hill, Kreinik, Pattern Keeper, Pattern Maker and the other brand and product names are trademarks of
+DMC, Anchor, Madeira, CXC, Mill Hill, Kreinik, Pattern Keeper, Pattern Maker and the other brand and product names are trademarks of
 their owners. Thread codes and names identify the makers' products; on-screen colours are approximations.
 пташечка is not affiliated with or endorsed by any of them.

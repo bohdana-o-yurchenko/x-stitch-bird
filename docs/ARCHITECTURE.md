@@ -154,7 +154,7 @@ bohdana-stitch/
 │  │  ├─ presets/presets.ts          what a pattern uses; built-in presets; cleaning
 │  │  ├─ formats/                    json/ (.xbird), oxs/, csv/, xsd/ (Pattern Maker), pdf/ (chart to print, Pattern
 │  │  │                              Keeper, How to stitch), pdfChart/ (reading other apps' PDF charts)
-│  │  ├─ catalog/                    DMC, Anchor, Madeira, Dimensions, Avrora, beads; data/; colourInfo
+│  │  ├─ catalog/                    DMC, Anchor, Madeira, Dimensions, Avrora, CXC, beads; data/; colourInfo
 │  │  ├─ symbols/                    symbols, shapes, shapeLibrary, line styles and inks, custom symbols
 │  │  ├─ calculator/                 usage, bases and the shopping list (shopping, stitchPaths, islands)
 │  │  ├─ labels/keyLabel.ts          structured label parts, not text

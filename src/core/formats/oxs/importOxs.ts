@@ -30,6 +30,8 @@ DMC_LC.set("wht", DMC_BY_CODE.get("White")!);
 const OTHER_BRANDS = [
   { prefix: "anchor", re: /^(anchor|anc)\s*[-:#]?\s*/i },
   { prefix: "madeira", re: /^(madeira|mad)\s*[-:#]?\s*/i },
+  // "CXC", in Latin or in Cyrillic letters
+  { prefix: "cxc", re: /^(cxc|схс)(?!\p{L})\s*[-:#]?\s*/iu },
 ];
 
 /** A number this app writes for a brand of your own (SPEC §15.42): "Kreinik 032" — a brand, then a code. */

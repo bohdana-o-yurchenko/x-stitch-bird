@@ -269,7 +269,7 @@ export function AutofillArt({ found, accept, decline }: { found: string; accept:
   );
 }
 
-const BRANDS = ["DMC", "Anchor", "Madeira", "Dimensions", "Avrora", "Mill Hill", "Preciosa"];
+const BRANDS = ["DMC", "Anchor", "Madeira", "Dimensions", "Avrora", "CXC", "Mill Hill", "Preciosa"];
 
 /** The key with floss, a blend, a bead and floss + bead; the built-in brands below. */
 export function PalettesArt({ keyTitle, blend, bead, flossBead, own }: { keyTitle: string; blend: string; bead: string; flossBead: string; own: string }) {

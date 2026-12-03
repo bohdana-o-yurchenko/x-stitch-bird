@@ -1920,7 +1920,7 @@ import (§15.42), Pattern Maker `.xsd` import (§15.56) and other apps' PDF char
 "Start with the same key" keeps the old brands too) and in the picker: one tab per brand, **+ Brand** adds one (a
 known brand or a new name), **×** removes one — only while no key entry uses it, never the last. A brand the key
 uses always shows. Built-in catalogues: **DMC**, **Anchor** (445, with the DMC equivalent of 342 shown as "≈ DMC …") and **Madeira**
-(369), **Dimensions** and **Avrora** (123 — numbers and colours, no names: the name line stays empty) — Anchor and Madeira from KXStitch's open colour schemes (GPL-2.0-or-later), the equivalents from convertfloss
+(369), **Dimensions** and **Avrora** (123 — numbers and colours, no names: the name line stays empty), **CXC** (DMC's numbers and colours without 01–35, a brand of its own so the stash tells them apart; also read as "СХС") — Anchor and Madeira from KXStitch's open colour schemes (GPL-2.0-or-later), the equivalents from convertfloss
 (MIT); `scripts/catalog/import-kxstitch.py`, credits in NOTICE.md. Built in like DMC (~10 KB compressed for both):
 colours are there at once, nothing to wait for. Mill Hill for beads, with their own picker. Other brands only from
 openly licensed data — the stitchmate.app colour library may not be reused (its terms forbid copying it); until
@@ -2573,7 +2573,7 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
 
 ### 15.57 Floss and Beads: the whole catalogue (2026-11-23)
 - **My threads / My beads become Floss / Beads** (tabs, account menu): every colour of every built-in brand (DMC,
-  Anchor, Madeira, Dimensions, Avrora; Mill Hill, Preciosa), your own among them with a small accent dot. Brands on the left
+  Anchor, Madeira, Dimensions, Avrora, CXC; Mill Hill, Preciosa), your own among them with a small accent dot. Brands on the left
   (built-in first, then your own — those can be renamed or deleted), All brands last; DMC (Mill Hill) shown first.
 - **Only mine** and **In my patterns** are switches at the top of the brands (they apply to all of them and combine;
   brands with nothing left hide). In my patterns reads your saved patterns once (`library.colourUses`).
@@ -2874,7 +2874,7 @@ Design and its reasoning: `docs/backlog/totals-calculator.md`. Code: `core/calcu
   stitches: the tails % only.
 - Per thread: × the entry's strands (a blend's parts with their own; floss + bead: its thread), summed over entries,
   × (1 + **ease**) (`ease`, default 10 %, 0–100). **Metres** = six-strand floss (÷ 6), shown with one decimal, never
-  0 when used. **Skeins** = whole skeins of the brand's length: DMC, Anchor, Dimensions, Avrora 8 m, Madeira 10 m,
+  0 when used. **Skeins** = whole skeins of the brand's length: DMC, Anchor, Dimensions, Avrora, CXC 8 m, Madeira 10 m,
   any other 8 m. **Stitches** = every stitch made with the thread (crosses, halves, partials, lines, knots, specials;
   each part of a blend counts them).
 - **Beads**: the count × (1 + ease), rounded up; **packs** by the catalogue's beads per pack (Mill Hill), none for a

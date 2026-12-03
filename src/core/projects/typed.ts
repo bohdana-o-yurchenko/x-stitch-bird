@@ -10,7 +10,7 @@ import type { BeadNeed, ThreadNeed } from "./projects";
 
 const THREAD_BRANDS = Object.keys(THREAD_CATALOGUES);
 const BEAD_BRANDS = Object.keys(BEAD_CATALOGUES);
-const norm = (s: string) => s.toLowerCase().replace(/[\s-]/g, "");
+const norm = (s: string) => s.toLowerCase().replace(/[\s-]/g, "").replace(/^схс/, "cxc");
 
 function brandAt(words: string[], brands: string[]): { brand: string | null; used: number } {
   for (let n = Math.min(2, words.length - 1); n >= 1; n--) {

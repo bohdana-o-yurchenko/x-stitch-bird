@@ -4,7 +4,7 @@ import type { ColorEntry } from "../color/colorEntry";
 export const STRANDS_PER_SKEIN = 6;
 
 /** A skein's length by brand, metres (SPEC §15.67); Avrora mostly comes in kits — taken as 8 m. */
-export const SKEIN_METRES: Readonly<Record<string, number>> = { DMC: 8, Anchor: 8, Madeira: 10, Dimensions: 8, Avrora: 8 };
+export const SKEIN_METRES: Readonly<Record<string, number>> = { DMC: 8, Anchor: 8, Madeira: 10, Dimensions: 8, Avrora: 8, CXC: 8 };
 /** Any other brand, one's own, a numbered organizer. */
 export const USUAL_SKEIN_METRES = 8;
 

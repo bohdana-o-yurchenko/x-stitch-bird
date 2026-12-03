@@ -69,7 +69,7 @@ describe("other brands", () => {
   });
   it("from DMC to the others through their charts, never to itself", () => {
     const ms = inOtherBrands(dmc("310"), THREAD_CATALOGUES);
-    expect(ms.map((m) => m.brand)).toEqual(["Anchor", "Madeira", "Dimensions", "Avrora"]);
+    expect(ms.map((m) => m.brand)).toEqual(["Anchor", "Madeira", "Dimensions", "Avrora", "CXC"]);
     expect(ms.find((m) => m.brand === "Anchor")!.entry.dmc).toBe("310");
   });
   it("a colour without a chart entry gets the nearest, said how near", () => {

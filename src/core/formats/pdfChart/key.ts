@@ -1,4 +1,4 @@
-import { ANCHOR, BEADS, DMC, MADEIRA, PRECIOSA } from "../../catalog/catalog";
+import { ANCHOR, BEADS, CXC, DMC, MADEIRA, PRECIOSA } from "../../catalog/catalog";
 import type { ColorEntry } from "../../color/colorEntry";
 
 /*
@@ -17,6 +17,7 @@ const BRANDS: { re: RegExp; kind: "thread" | "bead"; codes: Map<string, ColorEnt
   { re: /^dmc$/i, kind: "thread", codes: byCode(DMC), names: byName(DMC) },
   { re: /^(anchor|anc)$/i, kind: "thread", codes: byCode(ANCHOR), names: byName(ANCHOR) },
   { re: /^(madeira|mad)$/i, kind: "thread", codes: byCode(MADEIRA), names: byName(MADEIRA), pad: 4 },
+  { re: /^(cxc|схс)$/i, kind: "thread", codes: byCode(CXC), names: byName(CXC) },
   { re: /^(mh|millhill|mill-hill)$/i, kind: "bead", codes: byCode(BEADS), names: byName(BEADS), pad: 5 },
   { re: /^(preciosa|prec)$/i, kind: "bead", codes: byCode(PRECIOSA), names: byName(PRECIOSA) },
 ];
@@ -28,7 +29,7 @@ function tokens(text: string): string[] {
   return text
     .replace(/\bmill\s+hill\b/gi, "millhill")
     .split(/[\s,;|]+/)
-    .flatMap((t) => /^(dmc|anc|mad|mh)\d/i.test(t) ? [t.replace(/\d.*$/, ""), t.replace(/^[a-z]+/i, "")] : [t])
+    .flatMap((t) => /^(dmc|anc|mad|mh|cxc|схс)\d/iu.test(t) ? [t.replace(/\d.*$/, ""), t.replace(/^\p{L}+/u, "")] : [t])
     .filter(Boolean);
 }
 

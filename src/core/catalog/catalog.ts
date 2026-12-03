@@ -26,8 +26,16 @@ export const DIMENSIONS = brandCatalogue("Dimensions", "dimensions", dimensionsD
 /** Avrora: numbers and colours only — the maker gives no colour names. */
 export const AVRORA = brandCatalogue("Avrora", "avrora", avroraData as string[][]);
 
+/** DMC's newer 01–35, which CXC doesn't make. */
+const NEWER_DMC = /^(0[1-9]|[12]\d|3[0-5])$/;
+/**
+ * CXC (СХС): copies DMC's range under DMC's own numbers, so it is DMC's list — but a floss of its own, as the stash
+ * and the shopping list must tell the two apart.
+ */
+export const CXC = brandCatalogue("CXC", "cxc", DMC.filter((e) => !NEWER_DMC.test(e.code)).map((e) => [e.code, e.name, e.hex, e.code]));
+
 /** Built-in thread catalogues by brand, in the order brands are offered (SPEC §15.28). */
-export const THREAD_CATALOGUES: Readonly<Record<string, readonly ColorEntry[]>> = { DMC, Anchor: ANCHOR, Madeira: MADEIRA, Dimensions: DIMENSIONS, Avrora: AVRORA };
+export const THREAD_CATALOGUES: Readonly<Record<string, readonly ColorEntry[]>> = { DMC, Anchor: ANCHOR, Madeira: MADEIRA, Dimensions: DIMENSIONS, Avrora: AVRORA, CXC };
 
 /**
  * Mill Hill, per series: beads per package, and the beads as [code, name, DMC equivalent, beads per package if not
@@ -57,7 +65,7 @@ export const PRECIOSA: readonly ColorEntry[] = (preciosaData as [string, string,
 /** Built-in bead catalogues by brand, in the order they're offered. */
 export const BEAD_CATALOGUES: Readonly<Record<string, readonly ColorEntry[]>> = { "Mill Hill": BEADS, Preciosa: PRECIOSA };
 
-const LIBRARY = new Map<string, ColorEntry>([...DMC, ...ANCHOR, ...MADEIRA, ...DIMENSIONS, ...AVRORA, ...BEADS, ...PRECIOSA].map((e) => [e.id, e]));
+const LIBRARY = new Map<string, ColorEntry>([...DMC, ...ANCHOR, ...MADEIRA, ...DIMENSIONS, ...AVRORA, ...CXC, ...BEADS, ...PRECIOSA].map((e) => [e.id, e]));
 
 /** Built-in thread or bead by id (`dmc:310`, `anchor:403`, `madeira:2713`, `bead:00557`, `preciosa:13600`). */
 export const libraryColor = (id: string): ColorEntry | undefined => LIBRARY.get(id);
