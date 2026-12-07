@@ -2463,7 +2463,9 @@ to name. Its colours belong to one project only.
   tab — a number and an approximate colour; the same number is one colour in the pattern. Once a row of a kind uses the
   organizer, the other rows of that kind are offered only it (and the reverse: brand rows hide the tab). An **.oxs** with
   colours no brand here has asks once — *My own threads* (as before) or *Numbered organizer* (the number as it is, the
-  file's colour, no name). This app's own files are read back exactly and aren't asked.
+  file's colour, no name). This app's own files are read back exactly and aren't asked. Only bare numbers go to the
+  organizer: a colour whose number names its brand ("Kreinik Blending Filament 032", from an .oxs or an .xsd) is
+  always one's own thread under that brand, with the file's name (2026-12-08).
 - **Default floss**: in an organizer project the key form starts on its first number, and on nothing while the
   organizer is empty (§15.31).
 - Not done: an .oxs with some colours matched and some not still mixes brands and the organizer for that file (the
@@ -3140,8 +3142,18 @@ Design: `docs/backlog/projects-v3.md`.
 - **What can be stitched from the stash**: the New project picker shows *із запасів 18 з 23* (colours the stash has
   free) and sorts by it (§15.79: no longer on My patterns).
 - **An equivalent stands in**: a project's colour ⋯ *Замінити на…* — the other brands' chart equivalents (else the
-  nearest close one) and close colours of its own brand, the stash's first; that colour is then set aside and bought
-  (`subs`). *Повернути …* undoes it.
+  nearest close one) and close colours of its own brand, the stash's first. Since 2026-12-08 the dialog is a small
+  Floss / Beads page (`ui/projects/SubDialog.tsx`): *Муліне | Бісер*, the brands (a bead brand's series as branches)
+  with *У запасах*, a search; above the list, while nothing is searched or chosen, the **best matches** (the above,
+  then near colours of the stash, at most 8, each with *Узяти*); the list holds every colour of the catalogue and one's
+  own, nearest to the pattern's colour first — any can be picked (*Вишити …*). Offered for every colour, the
+  pattern's own too (a numbered organizer's, one's own). That colour is then set aside and bought (`subs`).
+  *Повернути …* undoes it.
+- **A bead as floss, floss as a bead** (2026-12-08): a bead stood in for by floss is stitched as one whole cross in
+  2 strands at the pattern's count (`crossMetres`, the calculator's cross with tails and ease) — the line moves to the
+  floss table in metres, is booked, bought and finished as floss; floss stood in for by a bead is one bead a cross
+  (its metres ÷ one cross's). Worked out in `asStitched` (`core/projects/plan.ts`); a stand-in's kind comes from its
+  stash entry, the catalogue, or one's own colours (`noteOwnColours`). Nothing new is stored: `subs` as before.
 - **Kept only for colours still needed**: a pattern changed, a colour gone — its own switch, a kit's extra, its 📌 and
   its equivalent are dropped (an order pinned to it is free again).
 

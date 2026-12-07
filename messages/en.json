@@ -1420,7 +1420,7 @@
     "allBrands": "All brands",
     "show": "{brand} {code}",
     "search": "Number, name or “dmc 310”",
-    "searchBeads": "Code, name or “dmc 310”",
+    "searchBeads": "Code or name",
     "searchLabel": "Search",
     "onlyMine": "Only mine",
     "yours": "yours",
@@ -2680,7 +2680,12 @@
     "orderedOtherBody": "{piece} was ordered for this project. Keep it for this project, or leave it free in your stash?",
     "keepPiece": "Keep it",
     "freePiece": "Leave it free",
-    "finishPieceRest": "Left of it, if any:"
+    "finishPieceRest": "Left of it, if any:",
+    "subBest": "Best matches",
+    "subPickNamed": "Stitch with {colour}",
+    "subAsCross": "Each bead becomes a cross in 2 strands — the floss is counted that way.",
+    "subAsBead": "Each cross becomes a bead — the beads are counted that way.",
+    "subChoose": "Pick a colour in the list."
   },
   "toastsPage": {
     "undo": "Undo",

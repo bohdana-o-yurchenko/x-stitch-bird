@@ -1,6 +1,8 @@
 import { skeinMetres } from "../calculator/skeins";
 import { beadCount, DEFAULT_PRECIOSA_SIZE, orderedBeads, orderedMetres, PRECIOSA_SIZES, SCRAP_BEADS, threadMetres, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "../stash/stash";
 import { libraryColor } from "../catalog/catalog";
+import { calcSettings } from "../calculator/fabric";
+import { crossMetres } from "../calculator/shopping";
 import { inQueue, QUEUE_ORDER, sourceOf, supplyOf, type BeadNeed, type FabricNeed, type Project, type ThreadNeed } from "./projects";
 
 /*
@@ -77,6 +79,33 @@ export interface Plan {
 export interface Look {
   packOf: (ref: string) => number | undefined;
   brandOf: (ref: string) => string | undefined;
+  /** Floss or bead (a stash colour's own entry says it first); unknown: taken as the need's kind. */
+  kindOf?: (ref: string) => "thread" | "bead" | undefined;
+}
+
+const floOrBead = (k: string | undefined) => (k === "thread" || k === "bead" ? k : undefined);
+
+/**
+ * A pattern's needs as they're stitched (SPEC §15.78): a bead stitched with floss instead is a floss need — one
+ * cross for each bead, in two strands, at the pattern's count — and floss stitched with a bead is a bead need, one
+ * bead for each cross. The need keeps its ref (and what it is); its amount is in the stand-in's units.
+ */
+export function asStitched(p: Project, kindOf: (ref: string) => "thread" | "bead" | undefined): { threads: ThreadNeed[]; beads: BeadNeed[] } {
+  const n = p.needs!;
+  if (!p.subs) return { threads: n.threads, beads: n.beads };
+  const perCross = crossMetres(calcSettings({ count: n.fabric.count, base: n.fabric.base }));
+  const threads: ThreadNeed[] = [], beads: BeadNeed[] = [];
+  for (const t of n.threads) {
+    const sub = p.subs[t.ref];
+    if (sub && kindOf(sub) === "bead") beads.push({ ref: t.ref, brand: t.brand, code: t.code, name: t.name, hex: t.hex, beads: Math.ceil(t.metres / perCross - 1e-9) });
+    else threads.push(t);
+  }
+  for (const b of n.beads) {
+    const sub = p.subs[b.ref];
+    if (sub && kindOf(sub) === "thread") threads.push({ ref: b.ref, brand: b.brand, code: b.code, name: b.name, hex: b.hex, metres: round(b.beads * perCross) });
+    else beads.push(b);
+  }
+  return { threads, beads };
 }
 
 /** Its place among the others of its status: as arranged, else when it was made. */
@@ -116,6 +145,10 @@ function supplies(stash: readonly StashItem[], look: Look): Map<string, { have: 
 
 export function plan(projects: readonly Project[], stash: readonly StashItem[], look: Look): Plan {
   const supply = supplies(stash, look);
+  // a stand-in's kind: its stash entry's, else the catalogue's (or as the look knows one's own colours)
+  const stashKinds = new Map(stash.flatMap((i) => (i.what === "fabric" ? [] : [[i.ref, i.what] as const])));
+  const kindOf = (ref: string) => stashKinds.get(ref) ?? look.kindOf?.(ref) ?? floOrBead(libraryColor(ref)?.kind);
+  const needsOf = new Map(projects.filter((p) => p.needs).map((p) => [p.id, asStitched(p, kindOf)]));
   const used = new Map<string, { have: number; coming: number }>();
   const by = new Map<string, Held["by"]>();
   const pieces = new Map<string, string>();
@@ -145,8 +178,9 @@ export function plan(projects: readonly Project[], stash: readonly StashItem[], 
   const key = (p: Project, ref: string) => `${p.id}|${ref}`;
   const wantOf = (p: Project, category: "floss" | "beads", ref: string, amount: number) => (sourceOf(p, category, ref) === "stash" ? amount : (p.extra[ref] ?? 0));
   const each = (p: Project, f: (category: "floss" | "beads", ref: string, want: number) => void) => {
-    for (const t of p.needs!.threads) f("floss", t.ref, wantOf(p, "floss", t.ref, t.metres));
-    for (const b of p.needs!.beads) f("beads", b.ref, wantOf(p, "beads", b.ref, b.beads));
+    const n = needsOf.get(p.id)!;
+    for (const t of n.threads) f("floss", t.ref, wantOf(p, "floss", t.ref, t.metres));
+    for (const b of n.beads) f("beads", b.ref, wantOf(p, "beads", b.ref, b.beads));
   };
   // a need stitched with an equivalent takes that colour of the stash; it's still the need's (by its ref) here
   // what was ordered for a project is its own first; then the queue, in order
@@ -182,8 +216,9 @@ export function plan(projects: readonly Project[], stash: readonly StashItem[], 
       const booked = g.fromStash + g.coming;
       return { need, source, want, booked: round(booked), fromStash: round(g.fromStash), coming: round(g.coming), pinned: round(g.pinned), short: queuedNow ? round(Math.max(0, want - booked)) : 0, would: false, ...sub };
     };
-    const threads = n.threads.map((t) => line("floss", t, t.metres));
-    const beads = n.beads.map((b) => line("beads", b, b.beads));
+    const stitched = needsOf.get(p.id)!;
+    const threads = stitched.threads.map((t) => line("floss", t, t.metres));
+    const beads = stitched.beads.map((b) => line("beads", b, b.beads));
     const source = p.sources.fabric;
     let piece: FabricStash | null = null;
     if (queuedNow && source === "stash" && p.piece && stashPieces.has(p.piece) && !pieces.has(p.piece)) {

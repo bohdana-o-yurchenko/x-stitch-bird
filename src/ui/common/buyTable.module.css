@@ -60,12 +60,24 @@
   gap: 8px;
   min-width: 0;
 }
+/* a long code or name ("Kreinik Blending Filament 032") ends in "…" instead of stretching the table; whole on hover */
 .codeLine > span {
-  flex: none;
+  flex: 0 1 auto;
+  max-width: 16em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .label small {
   color: var(--muted);
   font-size: 11.5px;
+}
+.name {
+  max-width: 16em;
+}
+.note {
+  max-width: 28em;
 }
 .name,
 .note {

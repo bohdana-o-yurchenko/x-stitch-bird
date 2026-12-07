@@ -478,3 +478,28 @@
   color: var(--ink);
   font-weight: 600;
 }
+
+/* a modal's button while its action runs */
+.pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.btnSpinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: btnSpin 0.8s linear infinite;
+}
+@keyframes btnSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btnSpinner {
+    animation-duration: 2.4s;
+  }
+}

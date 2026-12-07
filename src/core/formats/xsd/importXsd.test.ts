@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { ORGANIZER } from "../../pattern/brands";
 import { resolveColor } from "../../pattern/resolve";
 import type { Pattern } from "../../pattern/types";
 import { ALL_SYMBOLS } from "../../symbols/symbols";
@@ -212,6 +213,14 @@ describe("Pattern Maker (.xsd) files", () => {
     expect(resolveColor(p, p.key[5]!.src)).toMatchObject({ brand: "Kreinik Blending Filament", code: "032", hex: "#EEEEEE" });
     expect(key[5]).toMatch(/^thread full madeira:0?703 2$/);
     expect(report.unmatched).toBe(1);
+  });
+
+  it("a floss of another brand keeps its brand and name, even when unknown colours go to the numbered organizer", () => {
+    const { pattern: p } = importXsd(xsd({ w: 2, h: 1, cells: [0, 1], palette: [{ brand: 18, number: "032", name: "Pearl", color: "EEEEEE" }, { brand: 0, number: "9999", color: "123456" }] }), ALL_SYMBOLS, { unmatched: "project" });
+    const colours = p.key.flatMap((e) => (e ? [resolveColor(p, e.src)] : []));
+    expect(colours[0]).toMatchObject({ brand: "Kreinik Blending Filament", code: "032", name: "Pearl" });
+    // a bare number nobody knows: still numbered in the organizer
+    expect(colours[1]).toMatchObject({ brand: ORGANIZER, code: "9999" });
   });
 
   it("read petites, quarters and halves — a half and a quarter of one colour as a three-quarter", () => {

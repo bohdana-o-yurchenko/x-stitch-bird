@@ -64,8 +64,10 @@ export function resolveCode(number: string | undefined, name: string | undefined
     if (e) return e.id;
   }
   const hex = "#" + (color && /^[0-9a-f]{6}$/i.test(color) ? color : "999999");
-  // the project's own palette: the number as it is, one colour per number
-  if (project) {
+  // a number that names its brand ("Kreinik Blending Filament 032"): a colour of one's own under that brand
+  const own = !other && !prec && !/^(dmc|mill\s*hill|mh)\b/i.test(num) ? OWN_BRAND.exec(num) : null;
+  // the project's own palette (bare numbers only): the number as it is, one colour per number
+  if (project && !own) {
     const pc = num || code || "?";
     const same = Object.values(customs).find((c) => c.brand === ORGANIZER && c.kind === (asBead ? "bead" : "thread") && c.code.toLowerCase() === pc.toLowerCase());
     if (same) return same.id;
@@ -74,7 +76,6 @@ export function resolveCode(number: string | undefined, name: string | undefined
     return pid;
   }
   // not one of the app's: a colour of one's own — under its brand when the number names one ("Kreinik 032")
-  const own = !other && !prec && !/^(dmc|mill\s*hill|mh)\b/i.test(num) ? OWN_BRAND.exec(num) : null;
   const id = shortId("custom");
   customs[id] = {
     id, kind: asBead ? "bead" : "thread", brand: own ? own[1]!.trim() : asBead ? "Bead" : "Thread",

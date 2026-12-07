@@ -82,6 +82,11 @@ export function entryNeeds(p: Pattern, s: CalcSettings = calcSettings(p)): Map<K
   return out;
 }
 
+/** Floss off the skein, metres, for one whole cross in `strands` strands (tails and ease in): a bead stitched as a cross. */
+export function crossMetres(s: CalcSettings, strands = 2): number {
+  return (strandMm(crossPath(undefined), s) * strands * (1 + s.ease / 100)) / (1 - s.tails / 100) / 1000 / STRANDS_PER_SKEIN;
+}
+
 /** What to buy for the chart, with the pattern's own settings (base, thickness, ease, tails). */
 export function shoppingList(p: Pattern): ShoppingList {
   const s = calcSettings(p), ease = 1 + s.ease / 100;

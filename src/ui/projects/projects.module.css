@@ -34,6 +34,13 @@
   color: var(--accent);
   border-color: var(--accent);
 }
+/* nothing missing: a success */
+.chipAll {
+  color: #2f8a52;
+  border-color: color-mix(in srgb, #2f8a52 50%, transparent);
+  background: color-mix(in srgb, #2f8a52 8%, var(--surface));
+  font-weight: 600;
+}
 
 .tabs {
   align-self: flex-start;
@@ -502,25 +509,26 @@
   color: var(--muted);
   font-size: 13.5px;
 }
-/* nothing to buy: a win */
+/* nothing to buy: a plain notice, like the others (ui.warn), in green */
 .allSet {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
-  padding: 22px;
+  gap: 10px;
+  padding: 8px 10px;
   border: 1px solid color-mix(in srgb, #2f8a52 40%, var(--line));
-  border-radius: 12px;
+  border-radius: 8px;
   background: color-mix(in srgb, #2f8a52 7%, var(--panel));
+  font-size: 13px;
 }
 .allSet > div {
   flex: 1;
   min-width: 200px;
 }
 .allSet h3 {
-  margin: 0 0 2px;
-  font-family: var(--font-heading);
-  font-size: 20px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
 }
 .allSet p {
   margin: 0;
@@ -528,8 +536,8 @@
 .allSetMark {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: #2f8a52;
   color: #fff;
@@ -1323,6 +1331,23 @@
 .dropBeforeTile {
   box-shadow: -4px 0 0 var(--accent);
 }
+/* a card's chips in one row, every card alike: what doesn't fit ends in "…" */
+.tileChips {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px 6px;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.tileChips > * {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 /*
  * dragging: nothing on the page moves — the own group stays sharp, the others fade (as everything else in the app,
@@ -1865,4 +1890,32 @@
   .files {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* another colour for a pattern's (SPEC §15.78): a small Floss / Beads page in a dialog */
+.subHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.subBest h4,
+.subBrowse h4 {
+  margin: 14px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.subBest .subList {
+  margin-top: 4px;
+}
+.subBrowse {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.subBrowse nav {
+  top: 0;
 }

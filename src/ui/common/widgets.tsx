@@ -25,6 +25,14 @@ export interface ModalButton {
 }
 
 export function Modal({ title, wide, full, children, buttons, onClose, help }: { title: string; wide?: boolean; full?: boolean; children: ReactNode; buttons: ModalButton[]; onClose: () => void; /** a "?" by the title: the help at this question (HelpLink) */ help?: string }) {
+  const [pending, setPending] = useState<string | null>(null);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -46,13 +54,26 @@ export function Modal({ title, wide, full, children, buttons, onClose, help }: {
             <button
               key={b.label}
               type="button"
-              className={cx(s.btn, b.primary && s.primary, b.danger && s.dangerBtn)}
+              className={cx(s.btn, b.primary && s.primary, b.danger && s.dangerBtn, pending === b.label && s.pending)}
               autoFocus={b.danger}
-              disabled={b.disabled}
+              disabled={b.disabled || pending !== null}
+              aria-busy={pending === b.label || undefined}
               onClick={async () => {
-                if ((await b.onClick?.()) !== false) onClose();
+                // a slow action (saving, uploading): every button waits, the pressed one spins
+                const r = b.onClick?.();
+                if (r instanceof Promise) {
+                  setPending(b.label);
+                  let ok: unknown;
+                  try {
+                    ok = await r;
+                  } finally {
+                    if (alive.current) setPending(null);
+                  }
+                  if (ok !== false) onClose();
+                } else if (r !== false) onClose();
               }}
             >
+              {pending === b.label && <span className={s.btnSpinner} aria-hidden="true" />}
               {b.label}
             </button>
           ))}

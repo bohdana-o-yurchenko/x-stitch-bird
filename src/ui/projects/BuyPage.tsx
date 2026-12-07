@@ -25,6 +25,8 @@ export default function BuyPage() {
   if (!allowed) return null;
   const open = plan?.projects.filter((p) => inQueue(p.project.status)) ?? [];
   const names = new Map(open.map((p) => [p.project.id, p.project.name]));
+  // in the side bar only the projects with something to buy or on its way (not kits with everything there)
+  const listed = open.filter((p) => p.project.id === only || lacksOf(p) > 0 || [...p.threads, ...p.beads].some((l) => !l.would && (l.short > 0 || l.coming > 0)) || !!p.fabric?.piece?.ordered);
   const one = open.find((p) => p.project.id === only);
   const toBuy = plan ? (one ? toBuyFor(one) : plan.toBuy) : null;
   const count = toBuy ? toBuy.threads.length + toBuy.beads.length + toBuy.fabrics.length : 0;
@@ -32,7 +34,7 @@ export default function BuyPage() {
     <div className={cx(home.page, threads.page)}>
       <main className={cx(home.main, threads.main)} data-testid="buy-page">
         <div className={threads.layout}>
-          <MaterialsNav quick={[]} testId="buy-projects" brands={open.map((p) => [p.project.id, lacksOf(p)] as const)} brand={one ? only : null} onBrand={setOnly}
+          <MaterialsNav quick={[]} testId="buy-projects" brands={listed.map((p) => [p.project.id, lacksOf(p)] as const)} brand={one ? only : null} onBrand={setOnly}
             labelOf={(id) => names.get(id) ?? ""} all={{ label: t("allOpenShort"), count: plan ? plan.toBuy.threads.length + plan.toBuy.beads.length + plan.toBuy.fabrics.length : 0 }}
             series={null} onSeries={() => {}} filtering={false} />
           <section className={threads.listSide}>

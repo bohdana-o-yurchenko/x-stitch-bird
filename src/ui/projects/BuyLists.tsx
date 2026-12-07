@@ -254,12 +254,12 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
   if (nothing && !floss.length && !beads.length && !fabrics.length)
     return (
       <div className={s.allSet} data-testid="to-buy">
-        <span className={s.allSetMark}><Icon name="check" size={28} /></span>
+        <span className={s.allSetMark}><Icon name="check" size={14} /></span>
         <div>
           <h3>{project ? t("allSetTitle") : t("allSetAllTitle")}</h3>
           <p className={ui.hint}>{t("allSetHint")}</p>
         </div>
-        {onStart && <button type="button" className={cx(ui.btn, ui.primary)} onClick={onStart} data-testid="start-stitching">{t("startStitching")}</button>}
+        {onStart && <button type="button" className={cx(ui.btn, ui.primary, ui.sm)} onClick={onStart} data-testid="start-stitching">{t("startStitching")}</button>}
       </div>
     );
 

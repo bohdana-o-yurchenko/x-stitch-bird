@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { skeinMetres } from "@/core/calculator/skeins";
 import { toBuyFor, type Line, type Plan, type ProjectPlan } from "@/core/projects/plan";
 import { isOpen, keepNeeded, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
-import { projectsStore } from "@/editor/projects";
+import { noteOwnColours, projectsStore } from "@/editor/projects";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Dropdown, Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
@@ -18,16 +18,15 @@ import { Card } from "./Card";
 import { lacksOf, pickProjectPhoto, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
 import { useChange, useFlash } from "./changes";
 import { libraryColor } from "@/core/catalog/catalog";
-import { BEAD_CATALOGUES, closeness, inOtherBrands, similar, SIMILAR, THREAD_CATALOGUES } from "@/core/catalog/colourInfo";
-import { stashOf } from "@/editor/stash";
-import { useStash } from "../stash/useStash";
-import { useStashShort } from "../stash/StashSection";
+import { makeColor, type ColorEntry } from "@/core/color/colorEntry";
+import type { CustomColor } from "@/core/pattern/types";
 import { HistoryTab, ProgressCard } from "./Progress";
 import { StarButton } from "./parts";
 import { FabricLine } from "./FabricLine";
 import { ProjectFiles } from "./ProjectFiles";
 import type { Library } from "@/editor/library";
 import { ColourCell } from "../common/ColourCell";
+import { SubDialog } from "./SubDialog";
 import { Icon } from "../common/Icon";
 import { changeStatus } from "@/editor/queue";
 import { unpin } from "@/editor/orders";
@@ -95,12 +94,12 @@ export default function ProjectPage({ id }: { id: string }) {
     <>
       {arrived && (
         <div className={s.allSet} data-testid="kitted-offer">
-          <span className={s.allSetMark}><Icon name="check" size={28} /></span>
+          <span className={s.allSetMark}><Icon name="check" size={14} /></span>
           <div>
             <h3>{t("kittedTitle")}</h3>
             <p className={ui.hint}>{t("kittedHint")}</p>
           </div>
-          <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => setStatus("gathered")} data-testid="mark-kitted">{t("markKitted")}</button>
+          <button type="button" className={cx(ui.btn, ui.primary, ui.sm)} onClick={() => setStatus("gathered")} data-testid="mark-kitted">{t("markKitted")}</button>
         </div>
       )}
       <div className={cx(ui.seg, s.tabs)} role="tablist">
@@ -294,7 +293,7 @@ function Materials({ lib, pp, all, stash, canEdit, onNotice }: { lib: Library; p
                 : <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setEditing(true)}>{t("editColours")}</button>)}
               <SourceSwitch pp={pp} c={c} canEdit={canEdit} />
             </>}>
-            {lines.length > 0 ? <ColourTable kind={c} project={p} lines={lines} all={all} canEdit={canEdit} onFlip={(ref, now) => flip(c, ref, now)} onExtra={(ref, now) => setExtraFor({ ref, kind: c, now })}
+            {lines.length > 0 ? <ColourTable lib={lib} kind={c} project={p} lines={lines} all={all} canEdit={canEdit} onFlip={(ref, now) => flip(c, ref, now)} onExtra={(ref, now) => setExtraFor({ ref, kind: c, now })}
               onSub={(ref, to) => save((q) => {
                 const subs = { ...(q.subs ?? {}) };
                 if (to) subs[ref] = to;
@@ -339,7 +338,8 @@ function TakeDialog({ kind, onSave, onClose }: { kind: "floss" | "beads"; onSave
   );
 }
 
-function ColourTable({ kind, project, lines, all, canEdit, onFlip, onExtra, onSub }: {
+function ColourTable({ lib, kind, project, lines, all, canEdit, onFlip, onExtra, onSub }: {
+  lib: Library;
   kind: "floss" | "beads";
   project: Project;
   lines: Line<ThreadNeed | BeadNeed>[];
@@ -351,6 +351,7 @@ function ColourTable({ kind, project, lines, all, canEdit, onFlip, onExtra, onSu
   onSub: (ref: string, to: string | null) => void;
 }) {
   const [subFor, setSubFor] = useState<ThreadNeed | BeadNeed | null>(null);
+  const own = useOwnColours(lib);
   const t = useTranslations("projectsPage");
   const run = useChange();
   const flash = useFlash();
@@ -374,7 +375,7 @@ function ColourTable({ kind, project, lines, all, canEdit, onFlip, onExtra, onSu
             <tr key={n.ref} className={cx(flash.has(`${project.id}|${n.ref}`) && s.flash)}>
               <td>
                 <ColourCell hex={n.hex} label={`${n.brand} ${n.code}`} name={n.name !== n.code ? n.name : undefined} round={kind === "beads"} title={n.name} />
-                {l.sub && <span className={s.subChip} data-testid="sub-chip">→ {labelOf(l.sub)}</span>}
+                {l.sub && <span className={s.subChip} data-testid="sub-chip">→ {labelOf(l.sub, own)}</span>}
               </td>
               <td className={s.num}>{amount(need, n)}</td>
               <td>
@@ -387,7 +388,8 @@ function ColourTable({ kind, project, lines, all, canEdit, onFlip, onExtra, onSu
                 {canEdit && (
                   <Dropdown className={home.more} title={t("moreFor", { name: `${n.brand} ${n.code}` })} label="⋯" items={[
                     ...(l.source === "kit" && !l.sub ? [{ label: l.want ? t("changeExtra") : t("addExtra"), onClick: () => onExtra(n.ref, l.want) }] : []),
-                    ...(libraryColor(n.ref) ? [{ label: t("subWith"), onClick: () => setSubFor(n) }] : []),
+                    // any colour, the pattern's own (an organizer's number, one's own) too: another from the stash
+                    { label: t("subWith"), onClick: () => setSubFor(n) },
                     ...(l.sub ? [{ label: t("subBack", { colour: `${n.brand} ${n.code}` }), onClick: () => onSub(n.ref, null) }] : []),
                     ...(l.pinned > 0 ? [{ label: t("unpin"), onClick: () => void run(() => unpin(project.id, n.ref)) }] : []),
                   ]} />
@@ -398,58 +400,40 @@ function ColourTable({ kind, project, lines, all, canEdit, onFlip, onExtra, onSu
         })}
       </tbody>
     </table>
-    {subFor && <SubDialog kind={kind} need={subFor} all={all} onClose={() => setSubFor(null)} onPick={(to) => onSub(subFor.ref, to)} />}
+    {subFor && <SubDialog kind={kind} need={subFor} all={all} own={own} onClose={() => setSubFor(null)} onPick={(to) => onSub(subFor.ref, to)} />}
     </>
   );
 }
 
-const labelOf = (ref: string) => {
+/** A colour of the catalogue or one's own, by its id. */
+const colourOf = (ref: string, own: readonly CustomColor[]): ColorEntry | undefined => {
   const e = libraryColor(ref);
+  if (e) return e;
+  const c = own.find((x) => x.id === ref);
+  return c ? makeColor({ id: c.id, kind: c.kind, brand: c.brand, code: c.code, name: c.name, hex: c.hex, order: 0 }) : undefined;
+};
+
+const labelOf = (ref: string, own: readonly CustomColor[]) => {
+  const e = colourOf(ref, own);
   return e ? `${e.brand} ${e.code}` : ref;
 };
 
-/**
- * Another colour for one of the pattern's (SPEC §15.78): its equivalent in each other brand (by the makers' chart, else
- * the nearest) and the close ones of its own brand — those in the stash first, with what's free of them.
- */
-function SubDialog({ kind, need, all, onPick, onClose }: { kind: "floss" | "beads"; need: ThreadNeed | BeadNeed; all: Plan; onPick: (ref: string) => void; onClose: () => void }) {
-  const t = useTranslations("projectsPage");
-  const tt = useTranslations("threadsPage");
-  const { items } = useStash();
-  const short = useStashShort();
-  const e = libraryColor(need.ref)!;
-  const catalogues = kind === "floss" ? THREAD_CATALOGUES : BEAD_CATALOGUES;
-  const near = similar(e, catalogues[e.brand] ?? [], 6).close.map((x) => ({ entry: x.entry, how: closeness(x.d) as string }));
-  const others = inOtherBrands(e, catalogues).filter((m) => m.how === "chart" || m.d < SIMILAR).map((m) => ({ entry: m.entry, how: m.how === "chart" ? "chart" : closeness(m.d) }));
-  const free = (ref: string) => {
-    const h = all.held.get(ref);
-    return h ? Math.max(0, h.have - h.booked) : 0;
-  };
-  const list = [...others, ...near].filter((x) => x.entry.id !== need.ref).map((x) => ({ ...x, has: short(stashOf(items, x.entry.id)), free: free(x.entry.id) }))
-    .sort((a, b) => Number(!!b.has) - Number(!!a.has) || b.free - a.free);
-  return (
-    <Modal title={t("subTitle", { colour: `${need.brand} ${need.code}` })} wide onClose={onClose} buttons={[{ label: t("cancel") }]}>
-      <p className={ui.hint}>{t("subHint")}</p>
-      <ul className={s.subList} data-testid="sub-list">
-        {list.map((x) => (
-          <li key={x.entry.id}>
-            <span className={s.colour}>
-              <span className={cx(s.dot, kind === "beads" && s.round)} style={{ backgroundColor: x.entry.hex }} />
-              <b>{x.entry.brand} {x.entry.code}</b>
-              <small className={s.name}>{x.entry.name}</small>
-            </span>
-            <small className={ui.hint}>{x.how === "chart" ? tt("how_chart") : tt(`close_${x.how}`)}</small>
-            <span className={cx(s.word, !x.has && s.wordWould)}>{x.has ?? t("notInStash")}</span>
-            <button type="button" className={cx(ui.btn, ui.sm, x.has && ui.primary)} onClick={() => {
-              onPick(x.entry.id);
-              onClose();
-            }} data-testid="sub-pick">{t("subPick")}</button>
-          </li>
-        ))}
-      </ul>
-      {!list.length && <p className={ui.hint}>{t("subNone")}</p>}
-    </Modal>
-  );
+/** One's own floss and beads (from the account; the last read at once). */
+function useOwnColours(lib: Library): CustomColor[] {
+  const [own, setOwn] = useState<CustomColor[]>(() => lib.peekThreads() ?? []);
+  useEffect(() => {
+    let live = true;
+    void lib.threads().then((list) => {
+      if (!list) return;
+      // the plan asks whether a stand-in of one's own is floss or a bead
+      noteOwnColours(list);
+      if (live) setOwn(list);
+    });
+    return () => {
+      live = false;
+    };
+  }, [lib]);
+  return own;
 }
 
 /**

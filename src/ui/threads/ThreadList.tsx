@@ -18,7 +18,8 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
   view: InventoryView;
   picked?: string | null;
   onPick: (i: I) => void;
-  onDuplicate: (i: I) => void;
+  /** None: no duplicate button (picking only). */
+  onDuplicate?: (i: I) => void;
   /** An extra look for an item's swatch (a fabric whose colour isn't known yet). */
   swatchClass?: (i: I) => string | undefined;
   /** The bold name, where it's more than the code (a fabric: its article and colour) — then no brand under it. */
@@ -74,7 +75,7 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
               </span>
             </button>
             {withControls && controls!(i)}
-            <button type="button" className={s.duplicate} onClick={() => onDuplicate(i)} title={t("duplicateOne", { code: e.code })} aria-label={t("duplicateOne", { code: e.code })}>⧉</button>
+            {onDuplicate && <button type="button" className={s.duplicate} onClick={() => onDuplicate(i)} title={t("duplicateOne", { code: e.code })} aria-label={t("duplicateOne", { code: e.code })}>⧉</button>}
           </li>
         );
       })}

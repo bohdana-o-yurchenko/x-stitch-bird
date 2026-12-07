@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addOrdered, emptyThread, receive, type StashItem, type ThreadStash } from "../stash/stash";
+import { calcSettings } from "../calculator/fabric";
+import { crossMetres } from "../calculator/shopping";
 import { addLeftovers, kitLeftovers, plan, rankBetween, takeFromStash, toBuyFor } from "./plan";
 import { cleanProject, keepNeeded, newProject, type Needs, type Project } from "./projects";
 
@@ -33,6 +35,26 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
     expect([l.source, l.sub, l.fromStash, l.short]).toEqual(["stash", "anchor:403", 8, 4]);
     expect(r.held.get("anchor:403")!.by).toEqual([{ project: p.id, amount: 8, pinned: false }]);
     expect(r.toBuy.threads.map((x) => [x.need.ref, x.need.brand, x.metres])).toEqual([["anchor:403", "Anchor", 4]]);
+  });
+
+  it("a bead stitched with floss: one cross a bead, a floss need in metres — booked, bought and listed as floss", () => {
+    const bead = { ref: "bead:00123", brand: "Mill Hill", code: "00123", name: "", hex: "#ff0000", beads: 100 };
+    const p = project({ subs: { "bead:00123": "dmc:321" } }, needs([], [bead]), 1);
+    const r = plan([p], [], look);
+    const per = crossMetres(calcSettings({ count: 14, base: "fabric" }));
+    expect(r.projects[0]!.beads).toEqual([]);
+    const l = r.projects[0]!.threads[0]!;
+    expect([l.need.ref, l.sub, l.source]).toEqual(["bead:00123", "dmc:321", "stash"]);
+    expect(l.short).toBeCloseTo(100 * per, 1);
+    expect(r.toBuy.threads.map((x) => [x.need.ref, x.need.brand])).toEqual([["dmc:321", "DMC"]]);
+  });
+
+  it("floss stitched with a bead: one bead a cross; one's own colour's kind from the look", () => {
+    const per = crossMetres(calcSettings({ count: 14, base: "fabric" }));
+    const p = project({ subs: { "dmc:310": "custom:b1" } }, needs([t("dmc:310", 10 * per)]), 1);
+    const r = plan([p], [], { ...look, kindOf: (ref: string) => (ref === "custom:b1" ? "bead" : undefined) });
+    expect(r.projects[0]!.threads).toEqual([]);
+    expect(r.projects[0]!.beads.map((l) => [l.need.ref, l.sub, l.short])).toEqual([["dmc:310", "custom:b1", 10]]);
   });
 
   it("what a project keeps per colour is dropped for colours it no longer needs", () => {

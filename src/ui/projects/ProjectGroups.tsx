@@ -234,7 +234,7 @@ function ProjectCard({ lib, p, plan, pattern, patterns, canEdit, onNotice, withS
   return (
     <div className={cx(s.tileWrap, flash && s.flash, over && s.dropBeforeTile, p.status === "paused" && s.paused)} {...drag} style={{ viewTransitionName: `q-${p.id.slice(8)}` }}>
       <Tile noDrag href={projectHref(p)} src={pic.src} photo={pic.photo} title={p.name} label={t("openProject", { name: p.name })} testId="project-item"
-        sub={<>{p.maker && !withStatus && <span className={s.makerChip}>{p.maker}</span>}<ProjectChips p={p} plan={plan} withStatus={withStatus} /></>}
+        sub={<span className={s.tileChips}>{p.maker && !withStatus && <span className={s.makerChip}>{p.maker}</span>}<ProjectChips p={p} plan={plan} withStatus={withStatus} /></span>}
         menu={<>
           {movable && <Nudge p={p} first={first} last={last} onNudge={onNudge} />}
           <ProjectMenu project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />

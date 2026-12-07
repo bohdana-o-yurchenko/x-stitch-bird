@@ -169,7 +169,7 @@ export function ProjectChips({ p, plan, withStatus }: { p: Project; plan: Projec
       {withStatus && <span className={cx(s.chip, s[`chip_${p.status}`])}>{t(`status_${p.status}`)}</span>}
       {isOpen(p.status) && plan && p.needs && (lacks
         ? <span className={cx(s.chip, wish ? s.chipWould : s.chipLacks)}>{t(wish ? "wouldLackN" : "lacksN", { n: lacks })}</span>
-        : <span className={s.chip}>{t(wish ? "wouldHave" : "allThere")}</span>)}
+        : <span className={cx(s.chip, !wish && s.chipAll)}>{t(wish ? "wouldHave" : "allThere")}</span>)}
     </>
   );
 }

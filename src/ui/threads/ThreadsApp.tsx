@@ -170,7 +170,15 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
     if (!(await lib.saveThread(c))) return;
     setThreads((list) => [...(list ?? []).filter((x) => x.id !== c.id), c]);
     setEditing(null);
+    // the new colour picked and in view: its brand shown (a new brand too), nothing filtering it out
+    if (brand !== null && brand !== c.brand) pickBrand(c.brand);
+    if (!editing.thread) clearFilters();
     setPicked(c.id);
+    setSheetOpen(true);
+    try {
+      localStorage.setItem(`stitchwork.${kind}sPicked`, c.id);
+    } catch {}
+    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-colour="${CSS.escape(c.id)}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" })));
   };
   const remove = async (c: CustomColor) => {
     if (!(await lib.removeThread(c.id))) return false;

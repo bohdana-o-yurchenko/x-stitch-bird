@@ -105,10 +105,20 @@ export function withStatus(p: Project, status: Status): Project {
 /** A project's needs are older than its pattern's last change (or were never worked out). */
 export const needsStale = (p: Project, pattern: PatternSummary | undefined) => !p.needs || (!!pattern && (p.needsAt ?? 0) < pattern.updatedAt);
 
-/** What the plan looks up about a stash colour: a bead's pack, a floss's brand (its skein length). */
+/** One's own colours seen in this tab, by id: whether each is floss or a bead (a stand-in not in the stash). */
+const ownKinds = new Map<string, "thread" | "bead">();
+export const noteOwnColours = (list: readonly { id: string; kind: "thread" | "bead" }[]) => {
+  for (const c of list) ownKinds.set(c.id, c.kind);
+};
+
+/** What the plan looks up about a stash colour: a bead's pack, a floss's brand (its skein length), its kind. */
 export const stashLook = {
   packOf: (ref: string) => libraryColor(ref)?.pack,
   brandOf: (ref: string) => libraryColor(ref)?.brand,
+  kindOf: (ref: string): "thread" | "bead" | undefined => {
+    const k = libraryColor(ref)?.kind;
+    return k === "thread" || k === "bead" ? k : ownKinds.get(ref);
+  },
 };
 
 /**
