@@ -1,0 +1,82 @@
+/* A few ways on (B64): rows in one frame, a hairline between them */
+.choices {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  overflow: hidden;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 76px;
+  padding: 14px 16px 14px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.choice + .choice {
+  border-top: 1px solid var(--line);
+}
+.choice:hover:not(:disabled) {
+  background: var(--sel2);
+}
+.choice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.choice:disabled {
+  cursor: default;
+}
+.choice:disabled:not([aria-busy]) > * {
+  opacity: 0.5;
+}
+.choice:disabled:not([aria-busy]) .arrow {
+  opacity: 0;
+}
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  background: var(--sel);
+  color: var(--accent);
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.hint {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.end {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  color: var(--muted);
+}
+.arrow {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.choice:hover:not(:disabled) .arrow {
+  transform: translateX(3px);
+  color: var(--ink);
+}

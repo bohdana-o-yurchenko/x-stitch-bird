@@ -20,6 +20,7 @@ export { usePopover, placeBy, popoverStyle, type PopoverPos } from "./usePopover
 export { Modal, ModalClose, ModalFoot, useModalClose, type ModalButton } from "./Modal";
 export { Disclosure } from "./Disclosure";
 export { Card, FoldCard, type CardProps } from "./Card";
+export { Choices, type Choice } from "./Choices";
 export { Table, numClass, afterRowClass, type Column } from "./Table";
 export { Tree, TreeFilters, treeFilterClass, type TreeNode } from "./Tree";
 export { Placeholder } from "./Placeholder";

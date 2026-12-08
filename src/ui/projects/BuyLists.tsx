@@ -93,6 +93,20 @@ export function BuyTools({ toBuy, stash, fileName }: { toBuy: ToBuy | null; stas
  * pinned to that project); then the amount with − / + and *Отримано* (into the stash); then ✓ in the stash, until the
  * page is left. Fabric pieces to cut; copy and CSV of what's to buy. Nothing to buy and nothing on its way: a win.
  */
+/** Nothing left to buy: a green line with what it means, and what to do next. */
+export function AllSet({ title, hint, action, testId }: { title: string; hint: string; action?: ReactNode; testId?: string }) {
+  return (
+    <div className={s.allSet} data-testid={testId}>
+      <span className={s.allSetMark}><Icon name="check" size={14} /></span>
+      <div>
+        <h3>{title}</h3>
+        <p className={ui.hint}>{hint}</p>
+      </div>
+      {action}
+    </div>
+  );
+}
+
 export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = true, onStart, bar = true }: {
   toBuy: ToBuy;
   plan: Plan;
@@ -306,14 +320,8 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
 
   if (nothing && !floss.length && !beads.length && !fabrics.length)
     return (
-      <div className={s.allSet} data-testid="to-buy">
-        <span className={s.allSetMark}><Icon name="check" size={14} /></span>
-        <div>
-          <h3>{project ? t("allSetTitle") : t("allSetAllTitle")}</h3>
-          <p className={ui.hint}>{t("allSetHint")}</p>
-        </div>
-        {onStart && <Button variant="primary" size="sm" onClick={onStart} testId="start-stitching">{t("startStitching")}</Button>}
-      </div>
+      <AllSet title={project ? t("allSetTitle") : t("allSetAllTitle")} hint={t("allSetHint")} testId="to-buy"
+        action={onStart && <Button variant="primary" size="sm" onClick={onStart} testId="start-stitching">{t("startStitching")}</Button>} />
     );
 
   return (

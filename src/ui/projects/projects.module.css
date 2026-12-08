@@ -13,6 +13,13 @@
 .tabs {
   align-self: flex-start;
 }
+/* a project's materials: the tabs (or the all-set line), then the list — always a gap between */
+.matStack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
 
 /* materials: one block per category — its name, source switch and summary in one row, then its table */
 .materials {
@@ -101,50 +108,23 @@
   max-width: 820px;
 }
 
-/* the New project dialog */
+/* the New project dialog: its steps, each fading in where the last was */
 .wizard {
+  composes: fadeIn from "../kit/motion.module.css";
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-height: 240px;
 }
+/* the first step, how: just the ways, no room kept for the steps after it */
+.wizardHow {
+  min-height: 0;
+  padding: 4px 0 8px;
+}
 .form {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-.choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 12px;
-}
-.choice {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 22px 18px;
-  border: 1px solid var(--line2);
-  border-radius: 14px;
-  background: var(--panel);
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.choice:hover:not(:disabled) {
-  border-color: var(--ink);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-}
-.choice:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-.choice b {
-  font-size: 16px;
-}
-.choice span {
-  color: var(--muted);
-  font-size: 13.5px;
 }
 .pickSearch {
   max-width: 320px;
@@ -266,9 +246,6 @@
 }
 
 @media (max-width: 720px) {
-  .choices {
-    grid-template-columns: 1fr;
-  }
   .manualHead {
     flex-direction: column;
   }

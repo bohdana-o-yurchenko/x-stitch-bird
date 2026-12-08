@@ -59,6 +59,9 @@ const ICONS: Record<string, ReactNode> = {
   trash: <g {...S}><path d="M3.5 6.5h17" /><path d="M9 6.5V4.6c0-.6.5-1.1 1.1-1.1h3.8c.6 0 1.1.5 1.1 1.1v1.9" /><path d="M5.6 6.5l.9 12.6c.1 1 .9 1.9 2 1.9h7c1.1 0 1.9-.9 2-1.9l.9-12.6z" fill="currentColor" fillOpacity=".14" /><path d="M10 10.5v6.5M14 10.5v6.5" /></g>,
   flipH: <g {...S}><path d="M12 3v18" strokeDasharray="2 2" /><path d="M9 7L4 12l5 5M15 7l5 5-5 5" /></g>,
   flipV: <g {...S}><path d="M3 12h18" strokeDasharray="2 2" /><path d="M7 9l5-5 5 5M7 15l5 5 5-5" /></g>,
+  // a new project's ways (SPEC §15.71): a pattern file · a kit or a paper chart
+  file: <g {...S}><path d="M14 3.5H7a1.5 1.5 0 00-1.5 1.5v14A1.5 1.5 0 007 20.5h10a1.5 1.5 0 001.5-1.5V8z" /><path d="M14 3.5V8h4.5" /><path d="M9 12.5h6M9 16h4" /></g>,
+  box: <g {...S}><path d="M12 3.5l8 4v9l-8 4-8-4v-9z" /><path d="M4 7.5l8 4 8-4M12 11.5v9" /><path d="M8 5.5l8 4" strokeWidth="1.4" /></g>,
   rotate: <g {...S}><path d="M20 12a8 8 0 11-3-6.2" /><path d="M20 4v5h-5" /></g>,
   brand: (
     <>

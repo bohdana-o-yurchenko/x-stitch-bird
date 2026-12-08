@@ -23,7 +23,9 @@ import { pickFile } from "@/platform/files";
 import { useCoverage } from "../stash/useCoverage";
 import { pickProjectPhoto, useProjectPicture } from "./parts";
 import s from "./projects.module.css";
-import { Button, ButtonGroup, Card, Checkbox, GroupItem, Menu, NumberField, SearchField, buttonClass, controlClass, fieldClass } from "../kit";
+import { Button, ButtonGroup, Card, Checkbox, Choices, GroupItem, Menu, NumberField, SearchField, buttonClass, controlClass, fieldClass } from "../kit";
+import { Icon } from "../common/Icon";
+import { showToast } from "../common/PageToast";
 import { DateField } from "../common/DateField";
 
 type FileRead = NonNullable<Awaited<ReturnType<Library["readFile"]>>>;
@@ -57,17 +59,15 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
   const [query, setQuery] = useState("");
   const [fromStash, setFromStash] = useState(false);
   const [reading, setReading] = useState(false);
-  const [fileFailed, setFileFailed] = useState<"pattern" | "progress" | null>(null);
   // a pattern file (SPEC §15.88): read to count it, kept with the project as it came — not one of one's patterns
   const [attached, setAttached] = useState<{ file: File; read: FileRead; src: string | null } | null>(null);
   const fromFile = async () => {
     const file = await pickFile(".xbird,.json,.oxs,.xsd");
     if (!file) return;
     setReading(true);
-    setFileFailed(null);
     const read = await lib.readFile(file, file.name);
     setReading(false);
-    if (!read) return setFileFailed("pattern");
+    if (!read) return showToast(t("fileFailed"));
     setPicked(null);
     setAttached({ file, read, src: read.preview ? URL.createObjectURL(read.preview) : null });
     setMaker(read.designer ?? "");
@@ -76,10 +76,9 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
   // another app's progress (SPEC §15.81), on top of any start: its days, and what it says of the chart
   const [imported, setImported] = useState<ImportedProgress | null>(null);
   const addProgress = async () => {
-    setFileFailed(null);
     const p = await pickProgress();
     if (!p) return;
-    if (p === "failed") return setFileFailed("progress");
+    if (p === "failed") return showToast(t("progressFailed"));
     setImported(p);
     if (!name.trim() && !picked && !attached) setName(p.name);
     if (!maker.trim() && p.author) setMaker(p.author);
@@ -190,32 +189,28 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
   const hintOf = (c: Category) => <p className={ui.hint}>{t(sources[c] === "kit" ? "kitCardHint" : c === "fabric" ? "fabricStashHint" : "stashCardHint")}</p>;
 
   return (
-    <Modal title={t(step === "pattern" ? "pickPattern" : step === "about" ? "aboutProject" : "newTitle")} wide onClose={onClose} buttons={buttons}>
-      <div className={s.wizard} data-testid={`new-project-${step}`}>
+    <Modal title={t(step === "pattern" ? "pickPattern" : step === "about" ? "aboutProject" : "newTitle")} wide={step !== "how"} locked={reading} onClose={onClose} buttons={buttons}>
+      <div key={step} className={cx(s.wizard, step === "how" && s.wizardHow)} data-testid={`new-project-${step}`}>
         {step === "how" && (
-          <div className={s.choices}>
-            {fromDesigns && (
-              <button type="button" className={s.choice} onClick={() => {
+          <Choices label={t("newTitle")} items={[
+            ...(fromDesigns ? [{
+              key: "pattern", testId: "new-from-pattern", icon: <Icon name="grid" />, title: t("fromPattern"),
+              hint: patterns.length ? t("fromPatternHint") : t("noPatterns"), disabled: !patterns.length,
+              onClick: () => {
                 setAttached(null);
                 setStep("pattern");
-              }} disabled={!patterns.length} data-testid="new-from-pattern">
-                <b>{t("fromPattern")}</b>
-                <span>{patterns.length ? t("fromPatternHint") : t("noPatterns")}</span>
-              </button>
-            )}
-            <button type="button" className={s.choice} disabled={reading} onClick={() => void fromFile()} data-testid="new-from-file">
-              <b>{t("fromFile")}</b>
-              <span>{fileFailed === "pattern" ? <span className={ui.warn}>{t("fileFailed")}</span> : t("fromFileHint")}</span>
-            </button>
-            <button type="button" className={s.choice} onClick={() => {
-              setPicked(null);
-              setAttached(null);
-              setStep("about");
-            }} data-testid="new-without-pattern">
-              <b>{t("withoutPattern")}</b>
-              <span>{t("withoutPatternHint")}</span>
-            </button>
-          </div>
+              },
+            }] : []),
+            { key: "file", testId: "new-from-file", icon: <Icon name="file" />, title: t("fromFile"), hint: t("fromFileHint"), busy: reading, onClick: () => void fromFile() },
+            {
+              key: "none", testId: "new-without-pattern", icon: <Icon name="box" />, title: t("withoutPattern"), hint: t("withoutPatternHint"),
+              onClick: () => {
+                setPicked(null);
+                setAttached(null);
+                setStep("about");
+              },
+            },
+          ]} />
         )}
 
         {step === "pattern" && (
@@ -271,7 +266,6 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
                 ) : (
                   <Button variant="ghost" size="sm" className={s.npLink} title={t("progressHint")} onClick={() => void addProgress()} testId="new-add-progress">{t("addProgressLink")}</Button>
                 )}
-                {fileFailed === "progress" && <p className={ui.warn}>{t("progressFailed")}</p>}
               </div>
             </aside>
 

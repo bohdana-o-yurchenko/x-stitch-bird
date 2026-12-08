@@ -13,7 +13,7 @@ import { HomeFooter } from "../home/HomeHeader";
 import { showToast } from "../common/PageToast";
 import { Async } from "../common/Async";
 import home from "../home/home.module.css";
-import { BuyLists } from "./BuyLists";
+import { AllSet, BuyLists } from "./BuyLists";
 import { FinishDialog } from "./FinishDialog";
 import { ColourRows } from "./ColourRows";
 import { lacksOf, pickProjectPhoto, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
@@ -99,31 +99,32 @@ export default function ProjectPage({ id }: { id: string }) {
   const buyCount = pp ? lacksOf(pp) : 0;
   const edit = canEdit && open;
 
+  // something to buy: missing, or on its way — only then has it a "What to buy" tab
+  const toGet = !!pp && open && (lacksOf(pp) > 0 || [...pp.threads, ...pp.beads].some((l) => l.coming > 0) || !!pp.fabric?.piece?.ordered);
   // everything gathered: kitting is over
-  const arrived = p.status === "kitting" && edit && !!pp && !!p.needs && lacksOf(pp) === 0 && ![...pp.threads, ...pp.beads].some((l) => l.coming > 0) && !pp.fabric?.piece?.ordered;
+  const arrived = p.status === "kitting" && edit && !!pp && !!p.needs && !toGet;
   // the pattern is read (its needs worked out) after the page: its place keeps the table's shape until then
   const materials = (
     <Async data={p.needs && pp && plan ? { pp, plan } : null} failed={projects.failed} onRetry={projectsStore.reload} errorTitle={t("unreachable")}
       skeleton={<><Loading>{t("readingPattern")}</Loading><TableSkeleton rows={8} cols={4} rowHeight={46} /></>}>
       {({ pp, plan }) => (
-    <>
-      {arrived && (
-        <div className={s.allSet} data-testid="kitted-offer">
-          <span className={s.allSetMark}><Icon name="check" size={14} /></span>
-          <div>
-            <h3>{t("kittedTitle")}</h3>
-            <p className={ui.hint}>{t("kittedHint")}</p>
-          </div>
-          <Button variant="primary" size="sm" onClick={() => setStatus("gathered")} testId="mark-kitted">{t("markKitted")}</Button>
-        </div>
-      )}
-      <Tabs className={s.tabs} value={tab} onChange={setTab} options={[
-        { value: "materials" as const, label: t("materials"), testId: "tab-materials" },
-        ...(open ? [{ value: "buy" as const, label: buyCount ? t("toBuyTabN", { n: buyCount }) : t("toBuyTab"), testId: "tab-buy" }] : []),
-      ]} />
-      {tab === "buy" && open ? <BuyLists toBuy={toBuyFor(pp)} plan={plan} project={pp} stash={stash.items} fileName={p.name} onStart={canEdit && !started && p.status !== "kitting" ? () => setStatus("active") : undefined} />
+    <div className={s.matStack}>
+      {/* nothing to buy: no tab that opens on nothing — before it's started, the good news in its place */}
+      {toGet ? (
+        <Tabs className={s.tabs} value={tab} onChange={setTab} options={[
+          { value: "materials" as const, label: t("materials"), testId: "tab-materials" },
+          { value: "buy" as const, label: buyCount ? t("toBuyTabN", { n: buyCount }) : t("toBuyTab"), testId: "tab-buy" },
+        ]} />
+      ) : arrived ? (
+        <AllSet title={t("kittedTitle")} hint={t("kittedHint")} testId="kitted-offer"
+          action={<Button variant="primary" size="sm" onClick={() => setStatus("gathered")} testId="mark-kitted">{t("markKitted")}</Button>} />
+      ) : open && !started ? (
+        <AllSet title={t("allSetTitle")} hint={t("allSetHint")} testId="all-set"
+          action={canEdit && p.status !== "kitting" ? <Button variant="primary" size="sm" onClick={() => setStatus("active")} testId="start-stitching">{t("startStitching")}</Button> : undefined} />
+      ) : null}
+      {tab === "buy" && toGet ? <BuyLists toBuy={toBuyFor(pp)} plan={plan} project={pp} stash={stash.items} fileName={p.name} onStart={canEdit && !started && p.status !== "kitting" ? () => setStatus("active") : undefined} />
         : <Materials lib={lib} pp={pp} all={plan} stash={stashList} canEdit={edit} onNotice={setNotice} />}
-    </>
+    </div>
       )}
     </Async>
   );
