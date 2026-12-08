@@ -8,7 +8,8 @@ import type { CustomColor } from "@/core/pattern/types";
  * together. Each view and each sort is one entry of a list, so a new one is one line here, one message key and (for a
  * view) one branch in `ThreadList`.
  */
-export const VIEWS = ["gallery", "compact"] as const;
+/** `compact`: stitching, the Stash view (− / + and the amount typed); `shopping`: stitching only (BACKLOG B61). */
+export const VIEWS = ["gallery", "compact", "shopping"] as const;
 export type InventoryView = (typeof VIEWS)[number];
 
 export const SORTS = ["code", "name", "colour", "light"] as const;

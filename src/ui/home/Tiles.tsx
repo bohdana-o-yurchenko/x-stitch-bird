@@ -11,7 +11,7 @@ type Href = React.ComponentProps<typeof Link>["href"];
 
 /*
  * The pictures-first cards of the main pages (SPEC §15.36): My patterns' cards and its Continue card, the Projects
- * page's, the pattern picker's. A chart is shown whole and crisp; a photo (a kit's) fills its box.
+ * page's, the pattern picker's. A chart is shown whole and crisp; a photo (a kit's) whole and centred too.
  */
 
 /** A pattern's picture: the account's, or drawn here from this browser's copy. */

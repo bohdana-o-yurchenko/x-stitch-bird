@@ -1,17 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { fabricName } from "@/core/fabrics/fabrics";
-import { emptyNeeds, newProject, STATUSES, type BeadNeed, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
+import { emptyNeeds, newProject, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
-import { Modal, cx, ui } from "../common/widgets";
+import { Dropdown, Modal, cx, ui } from "../common/widgets";
+import { Card } from "./Card";
+import { ColourRows } from "./ColourRows";
+import { useOwnColours } from "./useOwnColours";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import home from "../home/home.module.css";
 import { usePreview } from "../home/Tiles";
 import { CountSelect } from "../threads/FabricPick";
-import { ManualColours } from "./ManualColours";
 import { PatternPick } from "./PatternPick";
 import type { ImportedProgress } from "@/core/projects/progressFiles";
 import { today } from "@/core/projects/progress";
@@ -24,18 +26,20 @@ import { pickProjectPhoto, useProjectPicture } from "./parts";
 import s from "./projects.module.css";
 
 type FileRead = NonNullable<Awaited<ReturnType<Library["readFile"]>>>;
-type Step = "how" | "pattern" | "manual" | "materials";
+type Step = "how" | "pattern" | "about";
 /** A rank after everyone's (made now: later than any made before). */
 const rankAtEnd = () => Date.now();
 /** Started: the days it was stitched matter. */
 const isStarted = (st: Status) => st === "active" || st === "paused" || st === "done";
 
 /**
- * A new project (SPEC §15.71, §15.77, §15.81), in steps: from one of my designs (picked from their pictures; the
- * designing role only), a pattern file, or a kit / chart not in the app — a name, manufacturer, crosses, its photo,
- * *a kit or my stash?* (a kit brings everything; from the stash its fabric and colours are typed). Then, for each, the
- * same: another app's progress (optional — its days logged at once), the status — any, finished too (§15.75's "finished
- * before" is this) — and, started, its dates. `pattern`: started from a pattern; `status`: the one to begin with.
+ * A new project (SPEC §15.71, §15.77, §15.81): how — from one of my designs (picked from their pictures; the designing
+ * role only), a pattern file, or a kit / chart not in the app — then one page laid out as the project's own: on the
+ * left its picture (a kit's photo, without a pattern), its status (any, finished too — §15.75's "finished before"),
+ * started: its dates, and another app's progress (optional, its days logged at once); on the right its name,
+ * manufacturer (crosses, without a pattern) and the Fabric, Floss and Beads cards, each *kit | stash*. Without a
+ * pattern, a card from the stash takes what's needed: the fabric's count and cut, the colours (ColourRows).
+ * `pattern`: started from a pattern; `status`: the one to begin with.
  */
 export function NewProjectDialog({ lib, patterns, pattern: given, status: givenStatus, onCreate, onClose }: {
   lib: Library;
@@ -46,7 +50,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
   onClose: () => void;
 }) {
   const t = useTranslations("projectsPage");
-  const [step, setStep] = useState<Step>(given ? "materials" : "how");
+  const [step, setStep] = useState<Step>(given ? "about" : "how");
   const [picked, setPicked] = useState<PatternSummary | null>(given ?? null);
   const [query, setQuery] = useState("");
   const [fromStash, setFromStash] = useState(false);
@@ -65,7 +69,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
     setPicked(null);
     setAttached({ file, read, src: read.preview ? URL.createObjectURL(read.preview) : null });
     setMaker(read.designer ?? "");
-    setStep("materials");
+    setStep("about");
   };
   // another app's progress (SPEC §15.81), on top of any start: its days, and what it says of the chart
   const [imported, setImported] = useState<ImportedProgress | null>(null);
@@ -90,7 +94,9 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
   const [needs, setNeeds] = useState<Needs>(emptyNeeds);
   const [picking, setPicking] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [source, setSource] = useState<Source>("kit");
+  // where each comes from, as the project page's cards: the kit or my stash
+  const [sources, setSources] = useState<Record<Category, Source>>({ fabric: "kit", floss: "kit", beads: "kit" });
+  const own = useOwnColours(lib);
   const [status, setStatus] = useState<Status>(givenStatus ?? "wish");
   // started without a progress file: when (finished: the day it was, today by default)
   const [from, setFrom] = useState("");
@@ -110,7 +116,6 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
 
   const create = async () => {
     const crosses = Math.round(Number(stitches.replace(/\s/g, "")));
-    const sources = { fabric: source, floss: source, beads: source };
     // planned: into the queue, at its end (a rank after everyone's)
     const p: Project = { ...newProject(picked?.id, (name.trim() || picked?.name || attached?.read.name || "").trim()), sources, status, ...(status !== "wish" ? { rank: rankAtEnd() } : {}), ...(manual && crosses > 0 ? { stitches: crosses } : {}), ...(maker.trim() ? { maker: maker.trim() } : {}), ...(manual && image ? { image } : {}) };
     if (!p.name) return false;
@@ -137,10 +142,15 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
       if (status === "done") p.finished = at(last ?? today());
       p.events = [...(first ? [{ day: first, status: "active" as const }] : []), ...(last && status !== "active" ? [{ day: last, status }] : [])];
     }
-    // a kit without a pattern brings everything: nothing typed (the count as a progress file says it)
-    const blank = emptyNeeds();
-    if (imported?.count) blank.fabric.count = imported.count;
-    return (await onCreate(p, attached ? attached.read.needs : manual ? (source === "kit" ? blank : needs) : null, imported?.days)) ? undefined : false;
+    // without a pattern: what's typed, of what comes from the stash; the kit brings the rest (the count as a progress
+    // file says it)
+    const typed: Needs = {
+      ...needs,
+      threads: sources.floss === "stash" ? needs.threads : [],
+      beads: sources.beads === "stash" ? needs.beads : [],
+      fabric: sources.fabric === "stash" ? needs.fabric : { ...emptyNeeds().fabric, count: imported?.count ?? needs.fabric.count },
+    };
+    return (await onCreate(p, attached ? attached.read.needs : manual ? typed : null, imported?.days)) ? undefined : false;
   };
 
   const datesOk = !isStarted(status) || !!imported || ((status !== "done" || !!to) && (!from || !to || status !== "done" || from <= to));
@@ -152,67 +162,33 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
   const back = (to: Step) => ({ label: t("back"), onClick: go(to) });
   const buttons =
     step === "how" ? [{ label: t("cancel") }]
-    : step === "pattern" ? [back("how"), { label: t("next"), primary: true, disabled: !picked, onClick: go("materials") }]
-    : step === "manual" ? [back("how"), { label: t("create"), primary: true, disabled: !name.trim() || !datesOk, onClick: create }]
-    : [...(given ? [{ label: t("cancel") }] : [back(attached ? "how" : manual ? "manual" : "pattern")]), { label: t("create"), primary: true, disabled: (manual && !name.trim()) || !datesOk || reading, onClick: create }];
+    : step === "pattern" ? [back("how"), { label: t("next"), primary: true, disabled: !picked, onClick: go("about") }]
+    : [...(given ? [{ label: t("cancel") }] : [back(manual || attached ? "how" : "pattern")]), { label: t("create"), primary: true, disabled: (manual && !name.trim()) || !datesOk || reading, onClick: create }];
 
-  const sourceQuestion = (
-    <div className={s.question}>
-      <div className={s.sourceRow}>
-        <span>{t("kitOrStash")}</span>
-        <div className={ui.seg} role="radiogroup" aria-label={t("kitOrStash")}>
-          {(["kit", "stash"] as const).map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={source === v} className={cx(source === v && ui.on)} onClick={() => setSource(v)} data-testid={`new-source-${v}`}>{t(`src_${v}`)}</button>
-          ))}
-        </div>
-      </div>
-      <p className={ui.hint}>{t(source === "kit" ? (manual ? "kitManualHint" : "kitHint") : (manual ? "stashManualHint" : "stashHint"))}</p>
-    </div>
-  );
-  const statusQuestion = (
-    <div className={s.question}>
-      <div className={s.sourceRow}>
-        <span>{t("status")}</span>
-        <div className={ui.seg} role="radiogroup" aria-label={t("status")}>
-          {STATUSES.map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={status === v} className={cx(status === v && ui.on)} onClick={() => setStatus(v)} data-testid={`new-${v}`}>{t(`status_${v}`)}</button>
-          ))}
-        </div>
-      </div>
-      <p className={ui.hint}>{t(`statusHint_${status}`)}</p>
-      {/* started, without a progress file to say when: the dates */}
-      {isStarted(status) && !imported && (
-        <div className={s.row}>
-          <label className={ui.field}>{t("startedField")}<input className={ui.input} type="date" value={from} max={(status === "done" ? to : "") || today()} onChange={(e) => setFrom(e.target.value)} data-testid="new-started" /></label>
-          {status === "done" && <label className={ui.field}>{t("finishedField")}<input className={ui.input} type="date" value={to} max={today()} onChange={(e) => setTo(e.target.value)} data-testid="new-finished" /></label>}
-        </div>
-      )}
-    </div>
-  );
   const appName = imported?.app === "xrestyky" ? "Хрестики" : "Pattern Keeper";
-  const progressQuestion = (
-    <div className={s.question} data-testid="new-progress">
-      <div className={s.sourceRow}>
-        <span>{t("progressFrom")}</span>
-        {imported ? (
-          <>
-            <span className={s.chartPicked} data-testid="progress-added">✓ {appName}</span>
-            <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setImported(null)}>{t("removeIt")}</button>
-          </>
-        ) : <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void addProgress()} data-testid="new-add-progress">{t("addProgress")}</button>}
-      </div>
-      {imported ? (
-        <div className={s.imported}>
-          <span>{t("importedDone", { n: imported.stitched.toLocaleString(locale), days: imported.days.length })}{imported.days.length ? ` · ${t("importedSpan", { from: dateOf(imported.days[0]!.day), to: dateOf(imported.days[imported.days.length - 1]!.day) })}` : ""}</span>
-          {(imported.backstitches || imported.objects) ? <span>{t("importedOther", { lines: imported.backstitches ?? 0, objects: imported.objects ?? 0 })}</span> : null}
-          {imported.w && imported.h ? <span>{t("importedChart", { w: imported.w, h: imported.h, count: imported.count ?? 14 })}</span> : null}
+  // the project's picture: its pattern's, its file's chart, or a photo of the kit (without a pattern)
+  const picture = picked ? <PickedPicture lib={lib} p={picked} /> : attached ? <FilePicture src={attached.src} />
+    : <ManualPicture lib={lib} image={image} onPick={async () => {
+      const id = await pickProjectPhoto(setNotice, t);
+      if (id) setImage(id);
+    }} />;
+  /** A category's card, as on the project's page: its name, kit | stash, what that means (or, typed, its colours). */
+  const card = (c: Category, body: ReactNode) => (
+    <Card key={c} title={t(`cat_${c}`)} testId={`new-card-${c}`}
+      actions={
+        <div className={cx(ui.seg, s.sourceSeg)} role="radiogroup" aria-label={t("sourceOf", { what: t(`cat_${c}`) })}>
+          {(["kit", "stash"] as const).map((v) => (
+            <button key={v} type="button" role="radio" aria-checked={sources[c] === v} className={cx(sources[c] === v && ui.on)} onClick={() => setSources({ ...sources, [c]: v })} data-testid={`new-source-${c}-${v}`}>{t(`src_${v}`)}</button>
+          ))}
         </div>
-      ) : <p className={ui.hint}>{fileFailed === "progress" ? <span className={ui.warn}>{t("progressFailed")}</span> : t("progressHint")}</p>}
-    </div>
+      }>
+      {body}
+    </Card>
   );
+  const hintOf = (c: Category) => <p className={ui.hint}>{t(sources[c] === "kit" ? "kitCardHint" : c === "fabric" ? "fabricStashHint" : "stashCardHint")}</p>;
 
   return (
-    <Modal title={t(step === "pattern" ? "pickPattern" : step === "manual" || step === "materials" ? "aboutProject" : "newTitle")} wide onClose={onClose} buttons={buttons}>
+    <Modal title={t(step === "pattern" ? "pickPattern" : step === "about" ? "aboutProject" : "newTitle")} wide onClose={onClose} buttons={buttons}>
       <div className={s.wizard} data-testid={`new-project-${step}`}>
         {step === "how" && (
           <div className={s.choices}>
@@ -232,7 +208,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
             <button type="button" className={s.choice} onClick={() => {
               setPicked(null);
               setAttached(null);
-              setStep("manual");
+              setStep("about");
             }} data-testid="new-without-pattern">
               <b>{t("withoutPattern")}</b>
               <span>{t("withoutPatternHint")}</span>
@@ -258,106 +234,92 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
               }} onOpen={() => {
                 setPicked(p);
                 if (!maker) setMaker(p.designer ?? "");
-                setStep("materials");
+                setStep("about");
               }} />)}
             </div>
             {!shown.length && <p className={ui.hint}>{t("noMatch")}</p>}
           </>
         )}
 
-        {step === "manual" && (
-          <div className={s.form}>
-            <div className={s.manualHead}>
-              <ManualPicture lib={lib} image={image} onPick={async () => {
-                const id = await pickProjectPhoto(setNotice, t);
-                if (id) setImage(id);
-              }} />
-              <div className={s.form}>
-                <label className={ui.field}>
-                  {t("name")}
-                  <input className={ui.input} autoFocus value={name} onChange={(e) => setName(e.target.value)} data-testid="new-project-name" />
-                </label>
+        {step === "about" && (
+          // as the project's page: the picture and its status on the left; what it is and its materials on the right
+          <div className={s.np}>
+            <aside className={s.npSide}>
+              {picture}
+              <div className={s.statusPick}>
+                <Dropdown className={cx(ui.btn, s.statusBtn)} title={t("status")} testId="new-status"
+                  label={<><span className={s.statusDot} data-status={status} aria-hidden /><span>{t(`status_${status}`)}</span><span className={s.statusCaret} aria-hidden>▾</span></>}
+                  items={STATUSES.map((st) => ({ label: t(`status_${st}`), checked: status === st, testId: `new-${st}`, onClick: () => setStatus(st) }))} />
+                <p className={s.statusHint}>{t(`statusHint_${status}`)}</p>
+              </div>
+              {/* started, without a progress file to say when: the dates */}
+              {isStarted(status) && !imported && (
+                <div className={s.npDates}>
+                  <label className={ui.field}>{t("startedField")}<input className={ui.input} type="date" value={from} max={(status === "done" ? to : "") || today()} onChange={(e) => setFrom(e.target.value)} data-testid="new-started" /></label>
+                  {status === "done" && <label className={ui.field}>{t("finishedField")}<input className={ui.input} type="date" value={to} max={today()} onChange={(e) => setTo(e.target.value)} data-testid="new-finished" /></label>}
+                </div>
+              )}
+              {/* another app's progress: rarely, so quietly */}
+              <div className={s.npProgress} data-testid="new-progress">
+                {imported ? (
+                  <>
+                    <span className={s.chartPicked} data-testid="progress-added">✓ {appName}</span>
+                    <span className={ui.hint}>{t("importedDone", { n: imported.stitched.toLocaleString(locale), days: imported.days.length })}{imported.days.length ? ` · ${t("importedSpan", { from: dateOf(imported.days[0]!.day), to: dateOf(imported.days[imported.days.length - 1]!.day) })}` : ""}</span>
+                    <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setImported(null)}>{t("removeIt")}</button>
+                  </>
+                ) : (
+                  <button type="button" className={cx(ui.btn, ui.sm, ui.ghost, s.npLink)} title={t("progressHint")} onClick={() => void addProgress()} data-testid="new-add-progress">{t("addProgressLink")}</button>
+                )}
+                {fileFailed === "progress" && <p className={ui.warn}>{t("progressFailed")}</p>}
+              </div>
+            </aside>
+
+            <div className={s.npMain}>
+              <label className={ui.field}>
+                {t("name")}
+                <input className={ui.input} autoFocus={manual} placeholder={picked?.name ?? attached?.read.name ?? ""} value={name} onChange={(e) => setName(e.target.value)} data-testid="new-project-name" />
+                {attached && <small className={ui.hint} data-testid="new-attached">{attached.file.name} · {t("crossesN", { n: (attached.read.needs.stitches ?? 0).toLocaleString(locale) })}</small>}
+              </label>
+              <div className={s.npPair}>
                 <label className={ui.field}>
                   {t("maker")}
                   <input className={ui.input} placeholder={t("makerExample")} value={maker} onChange={(e) => setMaker(e.target.value)} data-testid="new-project-maker" />
                 </label>
-                <label className={ui.field}>
-                  {t("stitchesLabel")}
-                  <input className={ui.input} inputMode="numeric" placeholder={t("optional")} value={stitches} onChange={(e) => setStitches(e.target.value)} data-testid="new-project-stitches" />
-                </label>
+                {manual && (
+                  <label className={ui.field}>
+                    {t("stitchesLabel")}
+                    <input className={ui.input} inputMode="numeric" placeholder={t("optional")} value={stitches} onChange={(e) => setStitches(e.target.value)} data-testid="new-project-stitches" />
+                  </label>
+                )}
+              </div>
+              {notice && <p className={ui.warn} role="alert">{notice}</p>}
+
+              <div className={s.npCards}>
+                {card("fabric", sources.fabric === "stash" && manual ? (
+                  <div className={s.npFabric}>
+                    <CountSelect base="fabric" value={needs.fabric.count} onChange={(count) => setNeeds({ ...needs, fabric: { ...needs.fabric, count, ref: undefined, name: undefined } })} />
+                    <span className={s.npSize}>
+                      <input className={cx(ui.input, s.extra)} type="number" min={0} value={needs.fabric.w || ""} aria-label={t("width")} placeholder={t("width")} onChange={(e) => setNeeds({ ...needs, fabric: { ...needs.fabric, w: Number(e.target.value) || 0 } })} />
+                      <span>×</span>
+                      <input className={cx(ui.input, s.extra)} type="number" min={0} value={needs.fabric.h || ""} aria-label={t("height")} placeholder={t("height")} onChange={(e) => setNeeds({ ...needs, fabric: { ...needs.fabric, h: Number(e.target.value) || 0 } })} />
+                      <span className={ui.hint}>{t("cm")}</span>
+                    </span>
+                    {needs.fabric.name ? <span className={s.fabricName}>{needs.fabric.name}</span> : null}
+                    <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setPicking(true)}>{t("realFabric")}</button>
+                  </div>
+                ) : hintOf("fabric"))}
+                {card("floss", sources.floss === "stash" && manual
+                  ? <ColourRows kind="floss" items={needs.threads} own={own} onChange={(threads: ThreadNeed[]) => setNeeds({ ...needs, threads })} />
+                  : hintOf("floss"))}
+                {card("beads", sources.beads === "stash" && manual
+                  ? <ColourRows kind="beads" items={needs.beads} own={own} onChange={(beads: BeadNeed[]) => setNeeds({ ...needs, beads })} />
+                  : hintOf("beads"))}
               </div>
             </div>
-            {notice && <p className={ui.warn}>{notice}</p>}
-            {sourceQuestion}
-            {progressQuestion}
-            {statusQuestion}
-            {source === "stash" && <>
-            <section className={s.block}>
-              <h2>{t("fabric")}</h2>
-              <div className={s.row}>
-                <span className={s.label}>{t("count")}</span>
-                <CountSelect base="fabric" value={needs.fabric.count} onChange={(count) => setNeeds({ ...needs, fabric: { ...needs.fabric, count, ref: undefined, name: undefined } })} />
-                <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setPicking(true)}>{t("realFabric")}</button>
-                {needs.fabric.name && <span className={s.fabricName}>{needs.fabric.name}</span>}
-              </div>
-              <div className={s.row}>
-                <span className={s.label}>{t("cutSize")}</span>
-                <input className={cx(ui.input, s.extra)} type="number" min={0} value={needs.fabric.w || ""} aria-label={t("width")} placeholder={t("width")} onChange={(e) => setNeeds({ ...needs, fabric: { ...needs.fabric, w: Number(e.target.value) || 0 } })} />
-                <span>×</span>
-                <input className={cx(ui.input, s.extra)} type="number" min={0} value={needs.fabric.h || ""} aria-label={t("height")} placeholder={t("height")} onChange={(e) => setNeeds({ ...needs, fabric: { ...needs.fabric, h: Number(e.target.value) || 0 } })} />
-                <span>{t("cm")}</span>
-              </div>
-            </section>
-            <section className={s.block}>
-              <h2>{t("floss")}</h2>
-              <ManualColours kind="floss" items={needs.threads} onChange={(threads: ThreadNeed[]) => setNeeds({ ...needs, threads })} />
-            </section>
-            <section className={s.block}>
-              <h2>{t("beads")}</h2>
-              <ManualColours kind="beads" items={needs.beads} onChange={(beads: BeadNeed[]) => setNeeds({ ...needs, beads })} />
-            </section>
-            </>}
             {picking && (
               <FabricPickDialog count={needs.fabric.count} onClose={() => setPicking(false)}
                 onPick={({ fabric, count }) => setNeeds({ ...needs, fabric: { ...needs.fabric, base: "fabric", count, ref: fabric.id, name: fabricName(fabric) } })} />
             )}
-          </div>
-        )}
-
-        {step === "materials" && (
-          <div className={s.form}>
-            {picked && (
-              <div className={s.pickedLine}>
-                <PickedThumb lib={lib} p={picked} />
-                <label className={ui.field}>
-                  {t("name")}
-                  <input className={ui.input} placeholder={picked.name} value={name} onChange={(e) => setName(e.target.value)} />
-                </label>
-              </div>
-            )}
-            {attached && (
-              <div className={s.pickedLine} data-testid="new-attached">
-                <span className={s.thumb}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {attached.src && <img src={attached.src} alt="" />}
-                </span>
-                <label className={ui.field}>
-                  {t("name")}
-                  <input className={ui.input} placeholder={attached.read.name} value={name} onChange={(e) => setName(e.target.value)} />
-                  <small className={ui.hint}>{attached.file.name} · {t("crossesN", { n: (attached.read.needs.stitches ?? 0).toLocaleString(locale) })}</small>
-                </label>
-              </div>
-            )}
-            {notice && attached && <p className={ui.warn} role="alert">{notice}</p>}
-            {(picked || attached) && (
-              <label className={ui.field}>
-                {t("maker")}
-                <input className={ui.input} placeholder={t("makerExample")} value={maker} onChange={(e) => setMaker(e.target.value)} data-testid="new-project-maker" />
-              </label>
-            )}
-            {sourceQuestion}
-            {progressQuestion}
-            {statusQuestion}
           </div>
         )}
       </div>
@@ -365,17 +327,22 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
   );
 }
 
-function PickedThumb({ lib, p }: { lib: Library; p: PatternSummary }) {
+function FilePicture({ src }: { src: string | null }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <span className={s.npPicture}>{src && <img src={src} alt="" />}</span>;
+}
+
+function PickedPicture({ lib, p }: { lib: Library; p: PatternSummary }) {
   const src = usePreview(lib, p);
   // eslint-disable-next-line @next/next/no-img-element
-  return <span className={s.thumb}>{src && <img src={src} alt="" />}</span>;
+  return <span className={s.npPicture}>{src && <img src={src} alt="" />}</span>;
 }
 
 function ManualPicture({ lib, image, onPick }: { lib: Library; image: string | null; onPick: () => void }) {
   const t = useTranslations("projectsPage");
   const { src } = useProjectPicture(lib, { image: image ?? undefined } as Project, undefined);
   return (
-    <button type="button" className={s.photoPick} onClick={onPick} data-testid="new-project-photo">
+    <button type="button" className={cx(s.npPicture, s.npPhoto)} onClick={onPick} data-testid="new-project-photo">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {src ? <img src={src} alt="" /> : <span>{t("addPhoto")}</span>}
     </button>

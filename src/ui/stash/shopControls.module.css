@@ -1,0 +1,204 @@
+/* Buying, the same everywhere (BACKLOG B61): to buy − [n] + unit, Bought · Ordered; on its way 🚚, Received */
+.line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  padding: 6px 10px 6px 0;
+}
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  /* the same width in every row: the controls after it stay in one column */
+  flex: none;
+  width: 190px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+}
+.info b {
+  color: var(--accent);
+  font-weight: 600;
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.buy,
+.coming,
+.get {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.buy {
+  gap: 10px;
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.toBuy {
+  margin-right: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.step {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.step:hover:not(:disabled) {
+  background: var(--sel);
+}
+.step:disabled {
+  color: var(--line2);
+  cursor: default;
+}
+.n {
+  width: 44px;
+  padding: 4px 4px;
+  border: 1px solid var(--line2);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.n:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.n::placeholder {
+  color: var(--line2);
+  font-weight: 400;
+}
+.unit {
+  width: 34px;
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.bought {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.bought:hover:not(:disabled) {
+  background: var(--accent2, var(--accent));
+}
+.comingText,
+.wanted {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--sel);
+  color: var(--accent);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.wanted {
+  background: var(--surface2);
+  color: var(--ink);
+}
+.size {
+  width: auto;
+  padding: 4px 6px;
+  font-size: 13px;
+}
+.readOnly {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@container (max-width: 600px) {
+  .line {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 8px 10px;
+  }
+  .info,
+  .controls {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .info {
+    width: auto;
+  }
+}
+@media (pointer: coarse) {
+  .step {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* atop the Shopping view: tinted, so it's never taken for the stash */
+.bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+  font-size: 13px;
+}
+.barText {
+  flex: 1;
+  min-width: 180px;
+  color: var(--ink);
+}
+.scope {
+  font-size: 12.5px;
+}
+
+/* whom it's for: one line, the first name and +N (all on hover) */
+.info > * {
+  max-width: 100%;
+}
+.for {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+.forName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.forMore {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--ink);
+  font-size: 11.5px;
+  cursor: default;
+}

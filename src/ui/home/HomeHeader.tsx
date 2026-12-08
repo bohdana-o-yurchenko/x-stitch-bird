@@ -3,8 +3,9 @@
 import { useTranslations } from "next-intl";
 import { menu, onlyRole, PAGES, TAB_PAGES, type PageId } from "@/core/nav/pages";
 import { Link } from "@/i18n/navigation";
+import { stashStore } from "@/editor/stash";
 import { AccountMenu, AccountSkeleton } from "../account/AccountButton";
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { homeOf, rememberBoth, setMode, useMode, useRoles, type Mode } from "../account/mode";
 import { useRouter } from "@/i18n/navigation";
 import { Icon } from "../common/Icon";
@@ -92,7 +93,7 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
     }, 150);
   };
   const tab = (to: Section, everyone = false) => (
-    <Link key={to} href={PAGES[to].path} className={cx(!everyone && DESIGN_ONLY.includes(to) && s.forDesign, !everyone && STITCH_ONLY.includes(to) && s.forStitch)} aria-current={section === to ? "page" : undefined} data-testid={`tab-${to}`}>{t(to)}</Link>
+    <Link key={to} href={PAGES[to].path} className={cx(!everyone && DESIGN_ONLY.includes(to) && s.forDesign, !everyone && STITCH_ONLY.includes(to) && s.forStitch)} aria-current={section === to ? "page" : undefined} data-testid={`tab-${to}`}>{t(to)}{to === "shopping" && <OpenOrders />}</Link>
   );
   // until the session is known, both are drawn and the guess from last time (accountHint) shows one: nothing moves
   const showTabs = !!user || pending;
@@ -149,4 +150,11 @@ export function HomeFooter() {
       <Link href="/privacy">{t("privacy")}</Link>
     </footer>
   );
+}
+
+/** On the Shopping tab: how many orders are on their way (BACKLOG B61) — from the stash this page has read. */
+function OpenOrders() {
+  const items = useSyncExternalStore(stashStore.subscribe, () => stashStore.get().items, () => null);
+  const n = items ? [...items.values()].filter((i) => i.ordered).length : 0;
+  return n ? <span className={s.tabCount} data-testid="open-orders">{n}</span> : null;
 }

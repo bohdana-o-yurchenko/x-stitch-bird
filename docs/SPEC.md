@@ -3318,6 +3318,129 @@ The map and the plan: `docs/backlog/navigation.md`.
 The top cards are always up to three: the starred ones first, the places left to other projects being stitched, last
 logged first. (Before, one star hid all the others.)
 
+### 15.90 A new project, laid out as a project (2026-12-08)
+The New project dialog (`ui/projects/NewProjectDialog.tsx`) after *how* (one of my designs, a pattern file, a kit or
+chart not in the app) is one page, laid out as the project's own:
+- **Left**: its picture (the pattern's, the file's chart, or — without a pattern — *Add a photo…*), the **status**
+  as on the project's page (one button, its menu, what it means under it), started: its dates, and quietly
+  *+ Progress from Хрестики or Pattern Keeper…*.
+- **Right**: name, manufacturer (and crosses, without a pattern); then **Fabric, Floss, Beads** — the project page's
+  cards, **each with its own kit | stash** (before: one switch for all). From the kit: *All from the kit.* From the
+  stash: with a pattern, what's missing goes to the shopping list; without one, what's needed is typed in the card —
+  the fabric's count, cut and real fabric; the colours as a table (`ColourRows`).
+- **ColourRows** (also *Edit colours* and *Take from the stash* on the project's page): each colour as every table of
+  materials, its amount typed in the row — floss in skeins or metres (a switch in the table's head), beads — and the
+  bin; a click on a colour swaps it (the colour picker, nearest first, the amount kept); *+ Add colour…* opens the
+  colour picker (the Floss / Beads browser of §15.78, a double click takes one) and puts the cursor in its amount; a
+  line of codes can still be typed ("310 2, 3865 …"). A Create still running shows on its button (§ Modal).
+
+### 15.91 A project's diary, days said at once, a finish to celebrate (2026-12-08)
+- **Diary** (`ui/projects/Diary.tsx`), on every project's page (under the materials before it's started; after the
+  history once it is): newest first, the day it was **made**, every **change of status** (kitting started, kitted,
+  planned, started, paused, resumed, finished — a dot as the status button's) and every **day stitched** (as before:
+  its crosses, the running total, time and note, changed or taken out). A status change's day can be put right (✎ →
+  a date) or the change taken out (the bin) — **any** of them, the last too: switching to try things out leaves many;
+  the status itself stays. The first *started* is the project's start, the last *finished* its finish; the last
+  *started* taken out, there's no start (`withEvent`, `core/projects/projects.ts`); said with Undo. A start or finish
+  known only by its time — no change of status says it (two on one day keep only the last; projects from before the
+  diary) — can be put right too, and such a start taken out; a finish only put right: My stats count finished
+  projects by it (`withDate`). The day it was **made** can't be changed.
+- **+ Several days…** (the diary's head): from, to (today), crosses **each day** or **in all** (spread evenly, the odd
+  ones first, `daysRun`); days already logged stay as they are, at most 550 days at once. A project not being
+  stitched yet is from then on, and its start moves back to the first of the days. One Undo takes all of it back.
+- **Finished**: once the Finish dialog has saved, a card over the page — the picture, *Готово!*, its crosses, days
+  stitched, from when to when, hours (when logged) — with confetti (drawn by the app, no library; none with reduced
+  motion); *Поділитися…* opens the share card, *Ура!* closes it. The facts under the name say when it was finished.
+- Statuses: any can be picked for any project (Kitting too, for a kit whose fabric comes from the stash); kit | stash
+  is per category on the page and in the New project dialog (§15.90).
+
+### 15.92 Progress in one card (2026-12-08)
+A started project's page had four cards about progress (*Вишито*, *По днях*, *Хрестиків за тиждень*, *А якщо*); now
+one, then the diary (§15.91):
+- **Вишито**: the bar, how far (+ today's); the forecast, and beside it *what if* — *по [ ] на день → готово …*, its
+  placeholder what it takes to finish by the year's end; while it's being stitched, today's crosses typed there.
+  Then the chart, **По днях | По тижнях** (the switch once there's more than a week), the pace under it. In its head:
+  *Поділитися…* and ⋯ (*Прогрес з файлу…*).
+- The diary's head: **+ Додати ▾** — *Один день…* (with its time and note), *Кілька днів…*.
+
+### 15.93 A project's files, as the other cards (2026-12-08)
+- **Original file** and **My pattern** (`ui/projects/ProjectFiles.tsx`) look as the page's other cards: a 56 px tile
+  (the pattern's preview; for the file, its kind — *.xsd*, *.oxs* — where a picture would be), the name (one line,
+  "…") and its facts, what's done with it in the card's head — *Відкрити й редагувати* (its hint on hover) and
+  *Завантажити*; *Редагувати* and **Експорт ▾**.
+- **Export ▾** is the editor's Export, item for item (`ui/common/exportItems.ts`, the Pattern ▾ menu uses the same
+  list): PDF chart (made at once, with the print settings used last — said in its hint), PDF for Pattern Keeper, chart
+  and preview images, shopping list (CSV), .oxs — each made from the saved pattern without opening it
+  (`Library.exportPattern`; the images by `chartImageOf`, shared with the editor). While one is being made the button
+  says so.
+
+### 15.94 Buying from the stash; the Stash and Shopping views (2026-12-09; BACKLOG B61, B45)
+One stash; buying is something done to a colour, not a place. Code: `core/stash/wants.ts`, `core/stash/typed.ts`,
+`editor/wants.ts`, `editor/orders.ts` (`getColour`, `getFabric`, `wantColour`, `wantFabric`, `unwant`),
+`ui/stash/StashManager.tsx`, `ui/stash/LateOrders.tsx`, `ui/fabrics/QuickPiece.tsx`.
+- **Bought or Ordered**: every to-buy row of a shopping list has **Куплено** (straight into the stash — a shop) and
+  **Замовлено** (on its way, as before). Fabric too: a bought piece is in the stash at once (the project's, from its
+  list).
+- **The shopping list by hand** (`want` items, a list of their own — nothing that sums the stash sees them): a colour
+  in a shop unit, or a piece of fabric. From a colour's panel (*Додати до списку покупок*, *Замовлено 1 моток*), the
+  Shopping view's amount, a fabric's panel or Shopping row (a cut, then 🛒). On the Shopping page (all projects) they are rows
+  *у вашому списку* with Bought / Ordered and ⋯ *Прибрати зі списку*; bought or ordered, they leave the list. Pieces
+  ordered for no project show there on their way.
+- **On its way, on the colour**: in the Stash view the 🚚 chip opens *Отримано · Скасувати замовлення*; the colour's
+  panel has the same as buttons.
+- **Orders' dates**: a stash entry's `orderedAt` (the first order of those on their way; optional). Orders on their
+  way over 14 days (or from before dates were kept): one quiet line atop Floss, Beads, Fabrics and Shopping — *2
+  замовлення в дорозі з 18 лист. — прийшло?* *Усе отримано*, *Переглянути* (to Shopping), ✕ for this visit.
+- **The Shopping tab** shows how many orders are on their way.
+- **Ctrl+Z** (⌘Z) takes back what the toast says was done, while it shows — not from a field being typed in.
+- **Views** of Floss, Beads and Fabrics, stitching: **Галерея · Запаси · Покупки** (designing: *Галерея · Стисло*).
+- **Запаси** (the Stash view; it was *Стисло*): each row's − and + as before (§15.86); the amount between them is typed
+  into — it reads as the words at rest, clicked it's the field: `2` skeins, `½` / `0,5` half a skein (its metres), `3м`
+  metres, `2 + 3м`; beads one number of the brand's unit (packs, beads, grams), leftovers kept. Enter — the next row's
+  amount; ↑ ↓; Esc puts it back; not an amount: red, and says how. **Перейти до** [номер] Enter — into its amount; Enter
+  there goes back. Saved as typed (a ✓ fades); Ctrl+Z in an untouched amount takes back the sitting's last change;
+  *Змінено N кольорів · Скасувати все*. On its way: the 🚚 chip opens *Отримано · Скасувати замовлення*.
+- **Покупки** (the Shopping view; `ui/stash/ShopControls.tsx`): a tinted line says the amounts are what's bought, not
+  what's there; by default only what matters — what projects lack, what's on the list, what's on its way (*Купити й в
+  дорозі (N)* · *Увесь каталог*). A row: *бракує 2 м · для «Маки»* or *у вашому списку*; 🚚 *2 мотки · з 3 груд.* with
+  **Отримано** and ⋯ *Скасувати*; then *купити − [1] + мот.* and **Куплено** / **Замовлено**. The amount starts at what
+  projects lack; changing it puts the colour on the shopping list (0 takes it off). Fabric: projects that lack a piece
+  (and how big), pieces on the list, pieces on their way; a size (the one a project needs first, then the usual cuts),
+  🛒 on the list, Bought / Ordered (for the one project that lacks it). Nothing to buy: *Купувати нічого* and *Увесь
+  каталог*.
+- **The Shopping page** stays the combined list (all materials, by project, Copy / CSV): its rows use the same
+  controls — the amount to buy as − [n] +, Bought / Ordered.
+- **+ Piece** on Fabrics (with *У запасах* on, or in the compact view): fabric and colour (typed, from a list; the
+  picked one at first), width × height, Enter — in the stash, with Undo; the size clears for the next.
+
+### 15.95 Plans: Pro gives room, not rights (2026-12-09; BACKLOG B62)
+- **Free can do everything**: stitching's free level is `use` (was `read`), so projects, progress, the stash and
+  shopping change without Pro; the read-only notes no longer show.
+- **Limits** (`PLAN_LIMITS`): Free — 20 patterns, 150 MB; Pro — 500 patterns, 2 GB; versions 25 MB both. One file
+  at most 100 MB (`MAX_PICTURE`).
+- **One space**: references, images behind the chart, and projects' photos and pattern files count together (as
+  before); `/api/usage` also says what takes it — `references` (what patterns use, and uploads on their way) and
+  `projectFiles` (what only projects use) — and the `plan`. Account ▸ *Місце*: one bar in two shades with a legend,
+  then *Схеми*; near full, *Більше місця →* (to the plan).
+- **Account ▸ План**: Free and Pro side by side (what each gives), *Ваш план* marked; Pro *Скоро* — payments are
+  still to come (they will only set the plan row, §15.68).
+
+### 15.96 The stash out and in as a file (2026-12-09)
+Code: `core/stash/transfer.ts`, `editor/stashFile.ts`, `ui/stash/StashFile.tsx`.
+- **⋯** in the list's head of Floss, Beads and Fabrics (stitching): *Експорт муліне / бісеру / тканин (CSV)*, *Експорт
+  усіх запасів (CSV)*, *Імпорт із файлу…* (not read-only).
+- **The file**: CSV (UTF-8 with a BOM, opens in any spreadsheet), a header row `kind, brand, code, name, skeins, metres,
+  packs, beads, leftovers, grams, size, width_cm, height_cm, note, id` and a row per floss colour, bead colour (and
+  Preciosa size), piece of fabric — what one has (orders left out), by kind, brand and number.
+- **Reading**: commas, semicolons or tabs; decimal commas; the columns found by their names (ours, Ukrainian — *Бренд,
+  Номер, Мотки, Метри…* — and the usual others); no `kind`: the page's. A colour by `id`, else by brand and number in
+  the catalogues and one's own (no brand: DMC first; *Blanc* / *White*); a fabric by `id` or its title. A part of a
+  skein is its metres; the same colour twice adds up; each fabric row is a piece.
+- **The dialog**: the file's name, what it holds (*124 кольори муліне · 3 шматки тканини*), the lines that couldn't be
+  read and why (six, then *і ще N*); **Додати до того, що є** (the usual) or **Замінити муліне, тканини** (the kinds in
+  the file: what's there becomes the file's — colours not in it go, unless on their way; free pieces go, pieces set
+  aside for projects stay). Saved in parts of 250; a toast with Undo for the lot.
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).

@@ -13,11 +13,19 @@ import { useSignedInOnly } from "../account/useSignedInOnly";
 import { Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
-import type { StashItem } from "@/core/stash/stash";
+import type { BeadStash, StashItem, ThreadStash } from "@/core/stash/stash";
 import { missingByRef } from "@/core/projects/plan";
 import { EmptyPanel } from "./EmptyPanel";
 import { EmptyState } from "../common/EmptyState";
 import { StashControls } from "../stash/StashControls";
+import { ManagerBar, ManagerRow } from "../stash/StashManager";
+import { LateOrders } from "../stash/LateOrders";
+import { StashFileMenu } from "../stash/StashFile";
+import { needIn, ShopBar, ShopRow } from "../stash/ShopControls";
+import { useWants } from "../stash/useWants";
+import { Icon } from "../common/Icon";
+import { libraryColor } from "@/core/catalog/catalog";
+import { wantUnitOf } from "@/core/stash/wants";
 import { ColourPanel } from "./ColourPanel";
 import { countBy, MaterialsNav } from "./MaterialsNav";
 import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type InventoryView, type Item } from "./inventoryView";
@@ -88,7 +96,29 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const mode = useMode();
   const stitching = mode === "stitch" && stash.level !== "none";
   const byPatterns = inPatterns && !stitching, byStash = stitching ? stashFilter : null;
-  const keep = (i: Item) => (!onlyMine || !!i.own) && (!byPatterns || !!uses?.has(i.entry.id)) && (!byStash || stashSets[byStash].has(i.entry.id));
+  /** Shopping is stitching's: designing, that view is the compact list. */
+  const shownView: InventoryView = view === "shopping" && !stitching ? "compact" : view;
+  /** The Stash view (BACKLOG B61): stitching, − / + and the amount typed into. */
+  const manager = stitching && shownView === "compact" && !!stash.items;
+  /** The Shopping view (BACKLOG B61): what's to buy, on the list, on its way — or the whole catalogue. */
+  const shopping = stitching && shownView === "shopping" && !!stash.items;
+  const [wholeCatalogue, setWholeCatalogue] = useState(false);
+  const wants = useWants();
+  /** What's to buy of each colour of this kind, for all open projects. */
+  const buyByRef = useMemo(() => {
+    const by = new Map<string, { short: number; skeins?: number; packs?: number; beads?: number; projects: string[] }>();
+    const name = (id: string) => plan?.projects.find((p) => p.project.id === id)?.project.name ?? "";
+    if (kind === "thread") for (const x of plan?.toBuy.threads ?? []) by.set(x.need.ref, { short: x.metres, skeins: x.skeins, projects: x.projects.map(name) });
+    else for (const x of plan?.toBuy.beads ?? []) by.set(x.need.ref, { short: x.beads, packs: x.packs, beads: x.beads, projects: x.projects.map(name) });
+    return by;
+  }, [plan, kind]);
+  /** The Shopping view's colours unless the whole catalogue: to buy, on the list, on its way. */
+  const shopSet = useMemo(() => new Set([
+    ...buyByRef.keys(),
+    ...[...(wants.items?.values() ?? [])].filter((w) => w.what === kind).map((w) => w.ref),
+    ...[...(stash.items?.values() ?? [])].filter((i) => i.what === kind && i.ordered).map((i) => i.ref),
+  ]), [buyByRef, wants.items, stash.items, kind]);
+  const keep = (i: Item) => (!onlyMine || !!i.own) && (!byPatterns || !!uses?.has(i.entry.id)) && (!byStash || stashSets[byStash].has(i.entry.id)) && (!shopping || wholeCatalogue || shopSet.has(i.entry.id));
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<CustomColor | null>(null);
   const [brandAction, setBrandAction] = useState<{ kind: "rename" | "delete"; brand: string } | null>(null);
@@ -112,7 +142,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
     for (const i of items) if (keep(i)) counts.set(i.entry.brand, (counts.get(i.entry.brand) ?? 0) + 1);
     return [...counts].sort(([a], [b]) => (builtIn.includes(a) ? builtIn.indexOf(a) : 99) - (builtIn.includes(b) ? builtIn.indexOf(b) : 99) || a.localeCompare(b));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, onlyMine, byPatterns, uses, builtIn, byStash, stashSets]);
+  }, [items, onlyMine, byPatterns, uses, builtIn, byStash, stashSets, shopping, wholeCatalogue, shopSet]);
   // a bead brand's series (Mill Hill's series, Preciosa's glass): its branches in the brand list
   const seriesOfBrand = (b: string) => {
     const list = countBy(items, (i) => (i.entry.brand === b && keep(i) ? seriesOf(i.entry) : null));
@@ -237,10 +267,14 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
                 <span className={s.count}>{shown.length}</span>
                 <span className={home.spacer} />
                 <div className={cx(ui.seg, home.viewSwitch)} role="group" aria-label={t("view")}>
-                  {VIEWS.map((v) => (
-                    <button key={v} type="button" className={cx(view === v && ui.on)} aria-pressed={view === v} onClick={() => setView(v)} data-testid={`view-${v}`}>{t(`view_${v}`)}</button>
+                  {VIEWS.filter((v) => v !== "shopping" || stitching).map((v) => (
+                    <button key={v} type="button" className={cx(shownView === v && ui.on)} aria-pressed={shownView === v} onClick={() => setView(v)} data-testid={`view-${v}`}>
+                      {v === "shopping" && <Icon name="cart" size={13} className={s.viewIcon} />}
+                      {t(v === "compact" && stitching ? "view_manager" : `view_${v}`)}
+                    </button>
                   ))}
                 </div>
+{stitching && <StashFileMenu kind={kind} />}
                 <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => setEditing({ kind, brand: brand ?? builtIn[0] })}>{t(kind === "thread" ? "addThread" : "addBead")}</button>
               </div>
               <div className={s.tools} data-testid="thread-filters">
@@ -268,11 +302,21 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
                   {SORTS.map((o) => <option key={o} value={o}>{t(`sort_${o}`)}</option>)}
                 </select>
               </div>
+              {stitching && <LateOrders />}
+              {manager && <ManagerBar kind={kind} shown={shown} />}
+              {shopping && <ShopBar whole={wholeCatalogue} onWhole={setWholeCatalogue} count={[...shopSet].filter((r) => items.some((i) => i.entry.id === r)).length} />}
               <div className={s.scroll} data-testid="thread-scroll">
               {failed && <p className={ui.warn}>{t("unreachable")}</p>}
               {!threads && !failed && <p className={ui.hint}>{t("loading")}</p>}
               {byPatterns && !uses && <p className={ui.hint}>{t("readingPatterns")}</p>}
-              {(threads || failed) && !shown.length && !(byPatterns && !uses) && (
+              {shopping && !wholeCatalogue && !shopSet.size && (
+                <EmptyState testId="shop-empty" title={ts("shopNone")} hint={ts("shopNoneHint")}>
+                  <div className={home.emptyButtons}>
+                    <button type="button" className={ui.btn} onClick={() => setWholeCatalogue(true)}>{ts("shopWhole")}</button>
+                  </div>
+                </EmptyState>
+              )}
+              {(threads || failed) && !shown.length && !(byPatterns && !uses) && !(shopping && !wholeCatalogue && !shopSet.size) && (
                 <EmptyState testId="list-empty"
                   title={onlyMine && threads && !mine.length ? t("emptyTitle") : byPatterns && !usedCount ? t("noneInPatterns") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : t("noMatch")}
                   hint={onlyMine && threads && !mine.length ? t(kind === "thread" ? "empty" : "emptyBeads") : t("noMatchHint")}>
@@ -282,9 +326,15 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
                 </EmptyState>
               )}
               {/* a first visit: the list waits for your own colours, so it doesn't reorder when they come */}
-              {(threads || failed) && shown.length > 0 && <ThreadList items={shown} view={view} picked={pickedItem?.entry.id ?? null} onPick={(i) => show(i.entry)} onDuplicate={(i) => setEditing({ kind, copyOf: ownOf(i.own) ?? asCustom(i.entry) })}
+              {(threads || failed) && shown.length > 0 && <ThreadList items={shown} view={shownView === "shopping" ? "compact" : shownView} picked={pickedItem?.entry.id ?? null} onPick={(i) => show(i.entry)} onDuplicate={(i) => setEditing({ kind, copyOf: ownOf(i.own) ?? asCustom(i.entry) })}
                 stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.entry.id)) : undefined}
-                controls={stitching && stash.items ? (i) => <StashControls entry={i.entry} kind={kind} items={stashByRef.get(i.entry.id) ?? NONE} held={plan?.held.get(i.entry.id)} missing={missing.get(i.entry.id)} canEdit={stash.level === "use"} /> : undefined} />}
+                controls={shopping ? (i) => {
+                  const b = buyByRef.get(i.entry.id), e = libraryColor(i.entry.id) ?? i.entry;
+                  const coming = (stashByRef.get(i.entry.id) ?? NONE).find((x) => x.what === kind && x.ordered) as ThreadStash | BeadStash | undefined;
+                  return <ShopRow refId={i.entry.id} kind={kind} lacks={b?.short ?? 0} need={needIn(wantUnitOf(kind, e), b)} projects={b?.projects ?? []} coming={coming} canEdit={stash.level === "use"} />;
+                }
+                  : manager ? (i) => <ManagerRow entry={i.entry} kind={kind} items={stashByRef.get(i.entry.id) ?? NONE} held={plan?.held.get(i.entry.id)} missing={missing.get(i.entry.id)} canEdit={stash.level === "use"} />
+                  : stitching && stash.items ? (i) => <StashControls entry={i.entry} kind={kind} items={stashByRef.get(i.entry.id) ?? NONE} held={plan?.held.get(i.entry.id)} missing={missing.get(i.entry.id)} canEdit={stash.level === "use"} /> : undefined} />}
               </div>
             </section>
             {wide && !pickedItem && <EmptyPanel round={kind === "bead"} />}

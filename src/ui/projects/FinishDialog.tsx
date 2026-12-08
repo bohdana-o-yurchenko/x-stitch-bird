@@ -30,7 +30,7 @@ interface Row {
  * changed, the other follows (one knows "10 beads are left" better than "130 were used"). Then, when floss came from
  * the kit, its leftovers to add to the stash (each from 0, by half metres); and its fabric piece, used up or not.
  */
-export function FinishDialog({ plan: given, stash: givenStash, onClose }: { plan: ProjectPlan; stash: StashItem[]; onClose: () => void }) {
+export function FinishDialog({ plan: given, stash: givenStash, onClose, onFinished }: { plan: ProjectPlan; stash: StashItem[]; onClose: () => void; /** Finished (and saved): the celebration. */ onFinished?: () => void }) {
   const t = useTranslations("projectsPage");
   const locale = useLocale();
   // as it was when opened: finishing changes the stash, and the page's plan with it
@@ -77,6 +77,7 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose }: { plan
       setFailed(true);
       return false;
     }
+    onFinished?.();
   };
   const changeLeft = (i: number, by: number) => setLeft((list) => list.map((l, j) => (j === i ? { ...l, metres: Math.max(0, Math.round((l.metres + by) * 2) / 2) } : l)));
   const nothing = !rows.length && !left.length && !piece;

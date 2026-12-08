@@ -51,6 +51,7 @@ const ICONS: Record<string, ReactNode> = {
   copy: <g {...S}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></g>,
   check: <g {...S}><path d="M5 12.5l4.5 4.5L19 7.5" /></g>,
   truck: <g {...S}><path d="M3 6.5h11v9H3z" /><path d="M14 9.5h3.5l3 3.2v2.8H14" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></g>,
+  cart: <g {...S}><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H6.4" /><circle cx="9" cy="19" r="1.5" /><circle cx="17" cy="19" r="1.5" /></g>,
   pin: <g {...S}><path d="M9 4h6l-1 6 3 3H7l3-3z" /><path d="M12 13v7" /></g>,
   star: <g {...S}><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z" /></g>,
   starOn: <path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z" fill="currentColor" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" />,
@@ -67,9 +68,9 @@ const ICONS: Record<string, ReactNode> = {
   ),
 };
 
-export function Icon({ name, size = 20 }: { name: string; size?: number }) {
+export function Icon({ name, size = 20, className }: { name: string; size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className}>
       {ICONS[name] ?? ICONS.pencil}
     </svg>
   );

@@ -13,11 +13,13 @@ import s from "./threadList.module.css";
  * Colours in one of two views: a gallery of big swatches, or a compact list (one line each). A bead's swatch is
  * round; your own have a dot. Picking one shows it (its panel).
  */
-export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPick, onDuplicate, swatchClass, title, stash, controls, copy }: {
+export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, stash, controls, copy }: {
   items: readonly I[];
   view: InventoryView;
   picked?: string | null;
   onPick: (i: I) => void;
+  /** A double click: picked and taken at once (a picker). */
+  onOpen?: (i: I) => void;
   /** None: no duplicate button (picking only). */
   onDuplicate?: (i: I) => void;
   /** An extra look for an item's swatch (a fabric whose colour isn't known yet). */
@@ -60,8 +62,8 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
         return (
           <li key={e.id} className={cx(s.row, withControls && s.withControls)}
             // anywhere on the row shows it — but on − and + (and just beside them)
-            onClick={withControls ? (ev) => !(ev.target as Element).closest("button, [role=group]") && onPick(i) : undefined}>
-            <button type="button" className={cx(s.item, picked === e.id && s.on)} onClick={(ev) => pick(ev, i)} aria-label={t("show", { brand: e.brand, code: e.code })} aria-current={picked === e.id || undefined} data-colour={e.id}>
+            onClick={withControls ? (ev) => !(ev.target as Element).closest("button, [role=group], input, label") && onPick(i) : undefined}>
+            <button type="button" className={cx(s.item, picked === e.id && s.on)} onClick={(ev) => pick(ev, i)} onDoubleClick={onOpen ? () => onOpen(i) : undefined} aria-label={t("show", { brand: e.brand, code: e.code })} aria-current={picked === e.id || undefined} data-colour={e.id}>
               <span className={cx(s.swatch, e.kind === "bead" && s.round, swatchClass?.(i))} style={{ backgroundColor: e.hex }} />
               {has && view === "gallery" && <span className={s.stashMark} title={t("inStash", { amount: has })} data-testid="stash-mark"><Icon name="spool" size={13} /></span>}
               <span className={s.text}>

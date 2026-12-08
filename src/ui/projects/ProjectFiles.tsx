@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { Project } from "@/core/projects/projects";
 import type { Translate } from "@/core/labels/keyLabel";
-import type { Library } from "@/editor/library";
+import type { Library, PatternExport } from "@/editor/library";
 import { projectFile, projectsStore } from "@/editor/projects";
 import type { PatternSummary } from "@/editor/types";
 import { EDITOR, Link, useRouter } from "@/i18n/navigation";
 import { downloadFile } from "@/platform/files";
 import { useRoles } from "../account/mode";
-import { cx, ui } from "../common/widgets";
+import { Dropdown, cx, ui } from "../common/widgets";
+import { exportItems } from "../common/exportItems";
 import { usePreview } from "../home/Tiles";
 import { Card } from "./Card";
 import { projectNeeds } from "./needs";
@@ -19,8 +20,10 @@ import s from "./projects.module.css";
 const kb = (bytes: number) => Math.max(1, Math.round(bytes / 1024));
 
 /**
- * A project's files (SPEC §15.88): the file it was made from, as it came — downloaded any time, and (with the designing
- * role) opened as a pattern of one's own, made only then; and that pattern, as files for other apps and to print.
+ * A project's files (SPEC §15.88, §15.92), as the page's other cards — a picture, the name and its facts, what's done
+ * with it in the head: the file it was made from, as it came (its kind on a tile) — downloaded any time, and (with
+ * the designing role) opened as a pattern of one's own, made only then; and that pattern — edited, or exported with
+ * the editor's own Export items.
  */
 export function ProjectFiles({ p, lib, pattern, canEdit, onPatterns, onNotice }: { p: Project; lib: Library; pattern: PatternSummary | undefined; canEdit: boolean; onPatterns: () => void; onNotice: (text: string) => void }) {
   const t = useTranslations("projectsPage");
@@ -63,19 +66,27 @@ export function ProjectFiles({ p, lib, pattern, canEdit, onPatterns, onNotice }:
     router.push({ pathname: EDITOR, query: { open: made.id } });
     return true;
   });
-  const save = (as: "oxs" | "pdf") => doing(as, () => lib.exportPattern(pattern!.id, as, root as unknown as Translate));
+  const save = (as: PatternExport) => {
+    setBusy(as);
+    void lib.exportPattern(pattern!.id, as, root as unknown as Translate).then((r) => {
+      setBusy(null);
+      if (r === "failed") onNotice(t("fileProblem"));
+      if (r === "nothing") onNotice(root("toasts.pkNothing"));
+    });
+  };
+  const ext = p.file?.name.match(/\.([a-z0-9]+)$/i)?.[1]?.toLowerCase() ?? "";
   return (
     <div className={s.files} data-testid="project-files">
       {p.file && (
-        <Card title={t("originalFile")} testId="project-file">
+        <Card title={t("originalFile")} testId="project-file"
+          actions={<>
+            {couldOpen && <button type="button" className={cx(ui.btn, ui.sm)} disabled={!!busy || full || !room} title={full ? t("patternsFull", { max: room!.max }) : t("openAndEditHint")} onClick={() => void open()} data-testid="file-open">{t(busy === "open" ? "openingFile" : "openAndEdit")}</button>}
+            <button type="button" className={cx(ui.btn, ui.sm)} disabled={!!busy} onClick={() => void download()} data-testid="file-download">{t("downloadFile")}</button>
+          </>}>
           <div className={s.fileRow}>
-            <span className={s.fileWhat}><b>{p.file.name}</b><small className={ui.hint}>{t("fileFacts", { w: p.file.w, h: p.file.h, kb: kb(p.file.size) })}</small></span>
-            <span className={s.fileButtons}>
-              <button type="button" className={cx(ui.btn, ui.sm)} disabled={!!busy} onClick={() => void download()} data-testid="file-download">{t("downloadFile")}</button>
-              {couldOpen && <button type="button" className={cx(ui.btn, ui.sm)} disabled={!!busy || full || !room} title={full ? t("patternsFull", { max: room!.max }) : undefined} onClick={() => void open()} data-testid="file-open">{t(busy === "open" ? "openingFile" : "openAndEdit")}</button>}
-            </span>
+            <span className={cx(s.thumb, s.fileTile)} aria-hidden>{ext ? `.${ext}` : ""}</span>
+            <span className={s.fileWhat}><b title={p.file.name}>{p.file.name}</b><small className={ui.hint}>{t("fileFacts", { w: p.file.w, h: p.file.h, kb: kb(p.file.size) })}</small></span>
           </div>
-          {couldOpen && <p className={ui.hint}>{full ? t("patternsFull", { max: room!.max }) : t("openAndEditHint")}</p>}
         </Card>
       )}
       {pattern && <OwnPattern lib={lib} pattern={pattern} designer={designer} busy={busy} onSave={save} />}
@@ -83,23 +94,25 @@ export function ProjectFiles({ p, lib, pattern, canEdit, onPatterns, onNotice }:
   );
 }
 
-function OwnPattern({ lib, pattern, designer, busy, onSave }: { lib: Library; pattern: PatternSummary; designer: boolean; busy: string | null; onSave: (as: "oxs" | "pdf") => void }) {
+function OwnPattern({ lib, pattern, designer, busy, onSave }: { lib: Library; pattern: PatternSummary; designer: boolean; busy: string | null; onSave: (as: PatternExport) => void }) {
   const t = useTranslations("projectsPage");
+  const tf = useTranslations("fileMenu");
   const th = useTranslations("home");
   const src = usePreview(lib, pattern);
   return (
-    <Card title={t("ownPattern")} testId="project-own-pattern">
+    <Card title={t("ownPattern")} testId="project-own-pattern"
+      actions={<>
+        {designer && <Link href={{ pathname: EDITOR, query: { open: pattern.id } }} className={cx(ui.btn, ui.sm)} data-testid="project-open-pattern">{t("editPattern")}</Link>}
+        {/* the editor's Export, item for item */}
+        <Dropdown className={cx(ui.btn, ui.sm)} testId="pattern-export" items={exportItems(tf, onSave, { pdfHint: t("pdfLastSettings") })}
+          label={busy && busy !== "open" && busy !== "file" ? <><span className={s.exportSpin} aria-hidden />{t("exporting")}</> : <>{tf("export")} ▾</>} />
+      </>}>
       <div className={s.fileRow}>
         <span className={s.thumb}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {src && <img src={src} alt="" />}
         </span>
-        <span className={s.fileWhat}><b>{pattern.name}</b><small className={ui.hint}>{th("size", { w: pattern.w, h: pattern.h })}</small></span>
-        <span className={s.fileButtons}>
-          {designer && <Link href={{ pathname: EDITOR, query: { open: pattern.id } }} className={cx(ui.btn, ui.sm)} data-testid="project-open-pattern">{t("editPattern")}</Link>}
-          <button type="button" className={cx(ui.btn, ui.sm)} disabled={!!busy} onClick={() => onSave("oxs")} data-testid="pattern-oxs">.oxs</button>
-          <button type="button" className={cx(ui.btn, ui.sm)} disabled={!!busy} onClick={() => onSave("pdf")} data-testid="pattern-pdf">{t(busy === "pdf" ? "makingPdf" : "patternPdf")}</button>
-        </span>
+        <span className={s.fileWhat}><b>{pattern.name}</b><small className={ui.hint}>{th("size", { w: pattern.w, h: pattern.h })}{pattern.designer ? ` · ${pattern.designer}` : ""}</small></span>
       </div>
     </Card>
   );

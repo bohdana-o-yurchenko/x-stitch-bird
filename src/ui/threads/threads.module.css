@@ -863,3 +863,9 @@ button.branch {
 .quickEmpty {
   opacity: 0.55;
 }
+
+/* the Shopping view's cart in the view switch */
+.viewIcon {
+  margin-right: 5px;
+  vertical-align: -2px;
+}

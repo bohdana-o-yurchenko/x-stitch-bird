@@ -86,6 +86,25 @@ export async function photoUsage(userId: string, except?: string): Promise<numbe
   return Number(rows[0]!.used);
 }
 
+/**
+ * The same space, split (BACKLOG B62): what patterns use (references; and uploads on their way) and what only projects
+ * use (their photos and pattern files). A picture both use counts once, as the patterns'.
+ */
+export async function spaceParts(userId: string): Promise<{ references: number; projects: number }> {
+  const rows = await sql`
+    select
+      coalesce(sum(x.size) filter (where x.in_patterns or not x.in_projects), 0)::bigint as refs,
+      coalesce(sum(x.size) filter (where x.in_projects and not x.in_patterns), 0)::bigint as projects
+    from (
+      select i.size, i.created_at > now() - interval '1 hour' as recent,
+        exists (select 1 from patterns p where p.user_id = ${userId} and (coalesce(p.refs::text, '') || coalesce(p.underlay::text, '')) like '%' || i.id || '%') as in_patterns,
+        exists (select 1 from user_items u where u.user_id = ${userId} and u.kind = 'project' and (u.data ->> 'image' = i.id or u.data -> 'file' ->> 'id' = i.id)) as in_projects
+      from pictures i where i.user_id = ${userId}
+    ) x
+    where x.recent or x.in_patterns or x.in_projects`;
+  return { references: Number(rows[0]!.refs), projects: Number(rows[0]!.projects) };
+}
+
 export type Room = { ok: true } | { ok: false; used: number; max: number };
 
 /** Whether a picture of `size` bytes still fits in the account's room for photos. */

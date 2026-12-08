@@ -1,0 +1,108 @@
+# пташечка — Done
+
+> Backlog items that are built, oldest first (dates are approximate). Open work is in `BACKLOG.md`; how each
+> works is in `SPEC.md`.
+
+**2026-11-20 – 21** (v2.3.0 – v2.3.1)
+- An app-specific email for the app's emails; the email replaced in all docs, my name removed.
+- The picker highlights beads and other top-layer marks, not only picks them.
+- The key's edit and delete buttons show only on hover; a duplicate button for key entries.
+- Petite stitches: click and drag works, 1 cell = 2 petites (not for ¼ and ¾).
+- "Does your app read it?" opens in the same tab.
+- Beads with a floss blend between crosses: read and exported correctly (both of them, not only one).
+
+**2026-11-23**
+- Near symmetry no longer ignores backstitch.
+- The eraser highlights beads correctly and no longer erases a bead together with the cross in the next cell.
+- A duplicate button for own floss.
+- The icons popup: its scrollbar no longer covers the right column (now very thin).
+- Backstitch icons: the type alone may repeat; the type + colour may not.
+- Brush size shortcuts (D + 1…5); shortcuts work on the Ukrainian keyboard layout and on Windows, with the right
+  hints.
+- A bead or backstitch is no longer placed on the edge when clicking outside the canvas.
+- Colour picker works without hitting the mark exactly; group-level visibility (e.g. crosses only); a "super lone
+  crosses" mode for lone stitches.
+- A proper landing page with a central "Go to the editor" button.
+- Usage statistics: who presses what and which shortcuts (our own counts, SPEC §15.54; admin Stats page §15.55).
+- `.xsd` import (SPEC §15.56; export stays out of scope).
+- The "New from…" dialogs behave the same way.
+- "Replace in selection" uses lists that look like the key.
+
+**2026-11-24** (v2.4.0)
+- Floss and Beads show the whole catalogue; own floss marked, a quick filter "Only mine".
+- Similar colours of the same brand and equivalents in other brands.
+- Switching a solid colour to a blend keeps the colour selected.
+- PDF export: author and design name on every page, instructions exported; a print dialog with options and a live
+  preview (§15.10c).
+- User guides: help pages and tips (§15.59, §15.60).
+- Preview deploys on Vercel fixed; migrations roll out automatically.
+
+**2026-11-29 – 30** (v2.5.0)
+- Special stitches as their own kind, next to cross / backstitch / bead (§15.58); rotated but not resized; the same
+  settings as backstitch in the key form.
+- Which kinds can be swapped on the chart (cross ↔ bead, cross ↔ bead + floss…) — §15.61.
+- The "New" dialog redone: "This pattern uses" (§15.63), presets — Simple, Everything, your own (§15.64), a key form
+  with only the kinds the pattern uses and special stitches picked from tiles (§15.65).
+- PDF "How to stitch" in steps (§15.66).
+- Help texts and screenshots up to date; migrations 009 + 010 applied to production.
+- Totals as a proper calculator: floss and fabric usage, the 10 % margin, metres, bead packs, plastic and wooden
+  bases (§15.67) — this also closed the old **B3** (bead packs in the shopping list) and **B24** (floss usage
+  rework, plastic and wooden bases).
+
+**2026-12-01 – 03** (v2.5.1 and dev, not released)
+- Login on the preview environment fixed.
+- Fabrics: each catalogue fabric has its DMC colour (§15.69) — this also closed the old **B4** (a pattern's fabric
+  name and type).
+- My stash and Projects: kits, what's in the stash, what to buy (§15.70–15.89) — the main part of the old **B27**.
+- Focusing the search bar on Floss, Beads or Fabrics selects its text, so typing replaces it.
+
+**2026-12-08** (dev, not released)
+- **B32** A cut of fabric is «відріз» in Ukrainian everywhere, not «шматок».
+- **B33** Projects: «Статус», grouping «за статусом».
+- **B34** Beads page: the search hint is "Code or name" (no DMC).
+- **B35** The «усе є» chip on a project is green — a success.
+- **B36** The "all set" banners (shopping, a kitted project) are plain notices: body font, small, compact.
+- **B37** A dialog's button shows a spinner and the buttons wait while its action runs (creating a project and every
+  other dialog).
+- **B38** Gallery cards: the chips stay on one row (what doesn't fit ends in "…"), every card alike.
+- **B44** Shopping: the side bar lists only projects with something to buy or on its way.
+- **B47** After saving one's own floss or bead: it's picked, its brand shown, filters that hid it cleared.
+- `.xsd` / `.oxs` import: a floss whose number names its brand ("Kreinik Blending Filament 032") keeps its brand and
+  name even when unknown colours go to the numbered organizer; only bare numbers are numbered there. Long codes and
+  names in materials tables end in "…" (whole on hover) instead of stretching the table.
+- **B49** A colour the catalogue doesn't have (a numbered organizer's, one's own — floss and beads): its "…" menu was
+  empty (a broken line); now "Stitch with another…" is always there.
+- **B50** "Stitch with another…" is a small Floss / Beads page: Floss | Beads, brands (and series), "In my stash", a
+  search; the best matches on top, then every colour of the catalogue and one's own, nearest first — anything can be
+  picked. A bead can be stitched with floss (one cross in 2 strands a bead) and floss with a bead (one bead a cross).
+  Own colours are named in the "→" chip.
+- **B39** Pictures that aren't square (a kit's photo, a pattern file's chart) are shown whole and centred everywhere —
+  gallery and list, the cards in focus, a project's page, the new project's photo, the stash's thumbnails.
+- **B40** Back from a project (the browser's Back or "← Projects"), the list is where it was scrolled
+  (`ui/projects/keptScroll.ts`).
+- **B41** While rows slide to their new places, the app's bar, the status bar and the footer stay on top of them
+  (their own view-transition layers, `globals.css`).
+- **B43** The New project dialog redone (SPEC §15.90): laid out as the project's page — picture and status on the
+  left; name, manufacturer and the Fabric / Floss / Beads cards, each kit | stash, on the right; colours typed by hand
+  as an editable table (amount in the row, a click swaps the colour, + Add colour… opens the Floss / Beads picker).
+- A project's **diary** (SPEC §15.91): made, every status change, every day stitched; a change's date put right or
+  taken out (start and finish follow). **+ Several days…**: from–to, crosses each day or in all. A **celebration**
+  when a project is finished (own confetti, no library). Statuses: any for any project; kit | stash per category.
+- Progress in **one card** (SPEC §15.92): bar, forecast with *what if* beside it, + today, one chart by day or by
+  week with the pace under it; the diary under it with *+ Add ▾* (one day, several days).
+- **B46** Materials table: who got a colour first fits one line — "є, але для «first» +N" (a long name ends in "…"),
+  all of them with their places on hover; every row keeps its height.
+- A project's files (SPEC §15.93): *Original file* and *My pattern* as the page's other cards — a tile, the name and
+  its facts, the actions in the head; *Export ▾* is the editor's Export, item for item (every format, from the saved
+  pattern).
+- **B61 / B45** Buying from the stash (SPEC §15.94): *Bought* beside *Ordered* on every to-buy row; a shopping list by
+  hand (any colour or fabric, needed or not); on-its-way chips that receive or cancel; a reminder for late orders; the
+  Shopping tab's count; Ctrl+Z for the toast's Undo; views **Gallery · Stash · Shopping** on Floss, Beads and Fabrics
+  — Stash: − / + with the amount typed into (a number, Enter, the next; Go to a number); Shopping: what to buy, on the
+  list, on its way, with the same controls as the Shopping page; *+ Piece* on Fabrics.
+- **B62** Plans (SPEC §15.95): free stitching can change everything; Free 150 MB / 20 patterns, Pro 2 GB / 500; one
+  space bar split into references and project files; Account ▸ Plan. Payments still to come.
+- The whole stash **out and in as a CSV** (SPEC §15.96): ⋯ on Floss, Beads and Fabrics — export this page's part or
+  all of it; import a file (ours, or one made by hand with Ukrainian or English headers), see what it holds and what
+  couldn't be read, add it to the stash or put it in place of it, with Undo.
+

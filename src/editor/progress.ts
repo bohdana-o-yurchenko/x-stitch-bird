@@ -103,6 +103,25 @@ export async function replaceProgress(project: string, days: readonly { day: str
   };
 }
 
+/** Days added at once (SPEC §15.91): the ones not logged yet; Undo takes them out again. */
+export async function addProgressDays(project: string, days: readonly { day: string; stitches: number }[]): Promise<Undo | null> {
+  if (!state.byProject || !days.length) return null;
+  const before = all(), have = new Set(before.filter((e) => e.project === project).map((e) => e.id));
+  const next: ProgressEntry[] = days.map((d) => ({ id: progressId(project, d.day), project, day: d.day, stitches: d.stitches })).filter((e) => !have.has(e.id));
+  if (!next.length) return null;
+  set([...before, ...next]);
+  if (!(await changeAll(next, []))) {
+    set(before);
+    emit({ failed: true });
+    return null;
+  }
+  return async () => {
+    const ids = new Set(next.map((e) => e.id));
+    set(all().filter((e) => !ids.has(e.id)));
+    return changeAll([], [...ids]);
+  };
+}
+
 export async function deleteProgress(entry: ProgressEntry): Promise<Undo | null> {
   if (!state.byProject) return null;
   const before = all();

@@ -4,6 +4,7 @@ import { useRole } from "../account/useRole";
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
+import { exportItems } from "../common/exportItems";
 import { Dropdown, cx, ui, type MenuItem } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import { LanguageSwitch } from "./LanguageSwitch";
@@ -100,19 +101,8 @@ function PatternMenu() {
     // Export: in the list itself, under a heading of its own
     "-",
     { id: "export", node: <div className={ui.menuHead} data-guide="menu:export">{t("export")}</div> },
-    { id: "pdfChart", label: t("pdfChart"), hint: t("pdfChartHint"), onClick: go("file.exportChartPdf") },
-    { id: "pdfPk", label: t("pdfPk"), hint: t("pdfPkHint"), onClick: go("file.exportPatternKeeper") },
-    { id: "pngCharts", label: t("pngCharts"), items: [
-      { label: t("pngBoth"), onClick: go("file.export", "png-both") },
-      { label: t("pngSymbols"), onClick: go("file.export", "png-symbols") },
-      { label: t("pngSymbolsInk"), hint: t("pngSymbolsInkHint"), onClick: go("file.export", "png-symbols-ink") },
-    ] },
-    { id: "pngPreviews", label: t("pngPreviews"), items: [
-      { label: t("pngColor"), onClick: go("file.export", "png-color") },
-      { label: t("pngStitched"), onClick: go("file.export", "png-stitched") },
-    ] },
-    { id: "csv", label: t("csv"), onClick: go("file.export", "csv") },
-    { id: "oxs", label: t("oxs"), hint: t("oxsHint"), onClick: go("file.export", "oxs") },
+    // the same items wherever a pattern is exported (a project's own pattern too)
+    ...exportItems(t, (c) => void (c === "pdfChart" ? run("file.exportChartPdf") : c === "pdfPk" ? run("file.exportPatternKeeper") : run("file.export", c))),
   ];
   return (
     <span data-guide="menu">

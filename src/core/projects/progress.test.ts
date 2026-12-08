@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, cleanProgress, forecast, history, pace, pausedSpans, progressId, streaks, type ProgressEntry } from "./progress";
+import { addDays, cleanProgress, daysRun, MAX_RUN, forecast, history, pace, pausedSpans, progressId, streaks, type ProgressEntry } from "./progress";
 
 const P = "project:abcd1234";
 const e = (day: string, o: Partial<ProgressEntry>): ProgressEntry => ({ id: progressId(P, day), project: P, day, ...o });
@@ -35,5 +35,23 @@ describe("a project's progress (SPEC §15.74)", () => {
   it("streaks: the longest run of days, and the one going on (today not stitched yet doesn't end it)", () => {
     expect(streaks(["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-05", "2026-11-06"], "2026-11-07")).toEqual({ longest: 3, current: 2 });
     expect(streaks(["2026-11-01"], "2026-11-05")).toEqual({ longest: 1, current: 0 });
+  });
+});
+
+describe("days stitched, said at once (SPEC §15.91)", () => {
+  it("the same crosses each day, the days already logged left out", () => {
+    expect(daysRun("2026-12-01", "2026-12-04", 300, "each", new Set(["2026-12-02"]))).toEqual([
+      { day: "2026-12-01", stitches: 300 }, { day: "2026-12-03", stitches: 300 }, { day: "2026-12-04", stitches: 300 },
+    ]);
+  });
+  it("crosses in all spread over the days, the odd ones first", () => {
+    expect(daysRun("2026-12-01", "2026-12-03", 1000, "total").map((d) => d.stitches)).toEqual([334, 333, 333]);
+    expect(daysRun("2026-12-01", "2026-12-05", 3, "total").map((d) => d.day)).toEqual(["2026-12-01", "2026-12-02", "2026-12-03"]);
+  });
+  it("nothing for dates the wrong way round, nothing to log, or too many days", () => {
+    expect(daysRun("2026-12-04", "2026-12-01", 100, "each")).toEqual([]);
+    expect(daysRun("2026-12-01", "2026-12-01", 0, "each")).toEqual([]);
+    expect(daysRun("2026-12-01", "2026-12-01", 50, "each", new Set(["2026-12-01"]))).toEqual([]);
+    expect(daysRun("2026-01-01", addDays("2026-01-01", MAX_RUN), 10, "each")).toEqual([]);
   });
 });

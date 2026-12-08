@@ -1,8 +1,10 @@
 import { libraryColor } from "@/core/catalog/catalog";
 import { plan, type Plan } from "@/core/projects/plan";
-import type { Project, ProjectFile, Status } from "@/core/projects/projects";
+import { withDate, withEvent, type Project, type ProjectFile, type Status } from "@/core/projects/projects";
+import type { Undo } from "./orders";
 import { today } from "@/core/projects/progress";
 import { stashStore } from "./stash";
+import { wantsStore } from "./wants";
 import type { PatternSummary } from "@/persistence";
 import { account, accountItems, accountPictureApi } from "@/persistence";
 import { imageId } from "@/persistence/blobs";
@@ -181,15 +183,50 @@ export function planNow(): Plan | null {
  * Takes back a change: the projects and stash entries it touched, as they were before (SPEC §15.73's Undo).
  * `touched`: their ids, read before the change.
  */
-export function snapshot(touched: { projects?: string[]; stash?: string[] }): () => Promise<boolean> {
+export function snapshot(touched: { projects?: string[]; stash?: string[]; wants?: string[] }): () => Promise<boolean> {
   const projects = new Map((touched.projects ?? []).map((id) => [id, projectsStore.get().items?.get(id)]));
   const stash = new Map((touched.stash ?? []).map((id) => [id, stashStore.get().items?.get(id)]));
+  const wants = new Map((touched.wants ?? []).map((id) => [id, wantsStore.get().items?.get(id)]));
   return async () => {
     let ok = true;
     for (const [id, was] of projects) if (was) ok = (await projectsStore.update(id, () => was)) && ok;
     const put = [...stash.values()].filter((x): x is NonNullable<typeof x> => !!x);
     const remove = [...stash].filter(([, was]) => !was).map(([id]) => id);
     if (put.length || remove.length) ok = (await stashStore.change(put, remove)) && ok;
+    const putW = [...wants.values()].filter((x): x is NonNullable<typeof x> => !!x);
+    const removeW = [...wants].filter(([, was]) => !was).map(([id]) => id);
+    if (putW.length || removeW.length) ok = (await wantsStore.change(putW, removeW)) && ok;
     return ok;
   };
+}
+
+/** A status change of the diary moved to another day, or (null) taken out; undoable (SPEC §15.91). */
+export async function moveEvent(id: string, index: number, day: string | null): Promise<Undo | null> {
+  if (!projectsStore.get().items?.get(id)) return null;
+  const undo = snapshot({ projects: [id] });
+  return (await projectsStore.update(id, (q) => withEvent(q, index, day))) ? undo : null;
+}
+
+/** A project's start moved back to a day stitched before it (days added for the time before), undoable. */
+export async function startedBy(id: string, day: string): Promise<Undo | null> {
+  const p = projectsStore.get().items?.get(id);
+  if (!p) return null;
+  const at = new Date(`${day}T12:00:00`).getTime();
+  const first = (p.events ?? []).findIndex((e) => e.status === "active");
+  if (p.started && p.started <= at && first >= 0 && p.events![first]!.day <= day) return null;
+  const undo = snapshot({ projects: [id] });
+  return (await projectsStore.update(id, (q) => {
+    const events = [...(q.events ?? [])];
+    const i = events.findIndex((e) => e.status === "active");
+    if (i >= 0 && events[i]!.day > day) events[i] = { ...events[i]!, day };
+    else if (i < 0) events.push({ day, status: "active" });
+    return { ...q, started: Math.min(q.started ?? at, at), events: events.sort((a, b) => a.day.localeCompare(b.day)) };
+  })) ? undo : null;
+}
+
+/** A start / finish known only by its time, put right — or (null) a start taken out; undoable (SPEC §15.91). */
+export async function moveDate(id: string, what: "started" | "finished", day: string | null): Promise<Undo | null> {
+  if (!projectsStore.get().items?.get(id)) return null;
+  const undo = snapshot({ projects: [id] });
+  return (await projectsStore.update(id, (q) => withDate(q, what, day))) ? undo : null;
 }

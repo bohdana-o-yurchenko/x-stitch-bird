@@ -144,3 +144,85 @@
     overflow-x: auto;
   }
 }
+
+/* the space as one bar, split by what takes it (BACKLOG B62) */
+.meterSplit {
+  display: flex;
+}
+.meterSplit .meterFill {
+  border-radius: 0;
+}
+.meterFill2 {
+  background: color-mix(in srgb, var(--meter) 50%, var(--surface));
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.key {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--meter);
+}
+.key2 {
+  background: color-mix(in srgb, var(--meter) 50%, var(--surface));
+}
+.more {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Free and Pro (BACKLOG B62) */
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+}
+.planOn {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.planHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.planMark {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--sel);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.planLines {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.planSoon {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-style: italic;
+}

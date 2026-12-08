@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DMC_BY_CODE, libraryColor } from "../catalog/catalog";
-import { amountParts, beadCount, beadUnit, canTake, cleanStashItem, emptyBead, emptyThread, isEmpty, SCRAP_BEADS, step, stepsFor, threadMetres, type BeadStash, type ThreadStash } from "./stash";
+import { addOrdered, amountParts, beadCount, cancelOrder, lateOrders, receive, beadUnit, canTake, cleanStashItem, emptyBead, emptyThread, isEmpty, SCRAP_BEADS, step, stepsFor, threadMetres, type BeadStash, type ThreadStash } from "./stash";
 
 const dmc310 = DMC_BY_CODE.get("310")!;
 
@@ -63,5 +63,25 @@ describe("my stash (SPEC §15.70)", () => {
     expect(cleanStashItem({ id: "stash:p", what: "fabric", ref: "fabric:a", w: 50, h: 70, ordered: "x" })).not.toHaveProperty("ordered");
     for (const bad of [{ id: "x", what: "thread", ref: "dmc:310", skeins: 1, metres: 0, scraps: 0 }, { id: "stash:a", what: "thread", ref: "dmc:310", skeins: -1, metres: 0, scraps: 0 }, { id: "stash:a", what: "bead", ref: "b", packs: 1, size: "99/0" }, { id: "stash:a", what: "fabric", ref: "f", w: 0, h: 10 }, { id: "stash:a", what: "needle", ref: "n" }])
       expect(cleanStashItem(bad)).toBeNull();
+  });
+});
+
+describe("orders' dates and late orders (BACKLOG B61)", () => {
+  it("an order keeps its first date while more is added; received or cancelled, the date goes", () => {
+    const a = addOrdered(emptyThread("dmc:310"), { skeins: 1 });
+    expect(a.orderedAt).toBeTypeOf("number");
+    const b = addOrdered({ ...a, orderedAt: 5 }, { skeins: 1 });
+    expect(b).toMatchObject({ ordered: { skeins: 2 }, orderedAt: 5 });
+    expect(receive(b)).not.toHaveProperty("orderedAt");
+    expect(cancelOrder(b)).not.toHaveProperty("orderedAt");
+    expect(cleanStashItem({ ...b })).toMatchObject({ orderedAt: 5 });
+    expect(cleanStashItem({ ...emptyThread("dmc:1"), skeins: 1, orderedAt: 5 })).not.toHaveProperty("orderedAt");
+  });
+  it("late: on its way for over two weeks (or since before dates were kept)", () => {
+    const day = 86_400_000, now = 100 * day;
+    const fresh = { ...addOrdered(emptyThread("dmc:1"), { skeins: 1 }), orderedAt: now - 3 * day };
+    const old = { ...addOrdered(emptyThread("dmc:2"), { skeins: 1 }), orderedAt: now - 20 * day };
+    const undated = { ...emptyThread("dmc:3"), ordered: { skeins: 1 } };
+    expect(lateOrders([fresh, old, undated, emptyThread("dmc:4")], now).map((i) => i.ref)).toEqual(["dmc:2", "dmc:3"]);
   });
 });

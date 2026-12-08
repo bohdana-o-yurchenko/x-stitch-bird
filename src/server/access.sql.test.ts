@@ -29,7 +29,7 @@ describe("who someone is, as the database says (SPEC §15.68)", () => {
   it("the admin role, among others, counts: both roles while none is given, else the ones given", async () => {
     await db.sql`update neon_auth."user" set role = 'user, admin' where id = ${u1}`;
     expect((await access.whoIs(u1)).admin).toBe(true);
-    expect((await access.accessOf(u1)).roles).toEqual({ design: "use", stitch: "read" });
+    expect((await access.accessOf(u1)).roles).toEqual({ design: "use", stitch: "use" });
     await admin.setAccess(u1, { plan: "free", grants: [{ role: "design" }] });
     expect((await access.accessOf(u1)).roles).toEqual({ design: "use", stitch: "none" });
   });
@@ -38,7 +38,7 @@ describe("who someone is, as the database says (SPEC §15.68)", () => {
     await admin.setAccess(u1, { plan: "free", grants: [{ role: "stitch", note: "tester" }] });
     for (const f of ["teleport", "stash", "projects"]) await db.sql`insert into feature_grants (user_id, feature) values (${u1}, ${f})`;
     expect(await access.whoIs(u1)).toMatchObject({ grants: ["stitch"] });
-    expect((await access.accessOf(u1)).roles).toEqual({ design: "none", stitch: "read" });
+    expect((await access.accessOf(u1)).roles).toEqual({ design: "none", stitch: "use" });
     expect((await access.accessOf(u2)).roles.stitch).toBe("none");
     await db.sql`update feature_grants set until = now() - interval '1 minute' where user_id = ${u1}`;
     expect((await access.accessOf(u1)).roles).toEqual({ design: "use", stitch: "none" });

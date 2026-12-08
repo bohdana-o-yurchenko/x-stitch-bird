@@ -18,9 +18,9 @@ describe("roles (SPEC §15.68, §15.79)", () => {
     expect(rolesOf(who({ admin: true, grants: ["stitch"] }))).toEqual(["stitch"]);
   });
 
-  it("stitching: all of it with Pro, looking and removing without; designing needs no plan; without a role, nothing", () => {
+  it("stitching and designing: all of it, Pro or not (Pro gives room); without a role, nothing", () => {
     expect(roleLevel("stitch", who({ grants: ["stitch"], plan: "pro" }))).toBe("use");
-    expect(roleLevel("stitch", who({ grants: ["stitch"] }))).toBe("read");
+    expect(roleLevel("stitch", who({ grants: ["stitch"] }))).toBe("use");
     expect(roleLevel("design", who({ grants: ["design"] }))).toBe("use");
     expect(roleLevel("stitch", who({ grants: ["design"], plan: "pro" }))).toBe("none");
     expect(roleLevel("stitch", who({ admin: true, grants: ["design"] }))).toBe("none");
@@ -31,7 +31,7 @@ describe("roles (SPEC §15.68, §15.79)", () => {
   it("the browser gets every role's level", () => {
     expect(roleLevels(who({ grants: ["stitch"], plan: "pro" }))).toEqual({ design: "none", stitch: "use" });
     expect(roleLevels(who())).toEqual({ design: "use", stitch: "none" });
-    expect(roleLevels(who({ admin: true }))).toEqual({ design: "use", stitch: "read" });
+    expect(roleLevels(who({ admin: true }))).toEqual({ design: "use", stitch: "use" });
     expect(roleLevels(who({ admin: true, plan: "pro" }))).toEqual({ design: "use", stitch: "use" });
   });
 

@@ -54,8 +54,13 @@ export type AccountSave = { ok: true; rev: number } | { ok: false; conflict?: { 
 export interface AccountUsage {
   patterns: number;
   maxPatterns: number;
+  /** The space used, bytes: references and project files together (BACKLOG B62: one pool). */
   photos: number;
   maxPhotos: number;
+  /** Of it: what patterns use; what only projects use (their photos and pattern files). Absent from an older server. */
+  references?: number;
+  projectFiles?: number;
+  plan?: "free" | "pro";
 }
 
 /** The account itself (SPEC §15.38). */

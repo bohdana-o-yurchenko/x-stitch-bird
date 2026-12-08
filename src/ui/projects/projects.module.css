@@ -263,7 +263,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 .fabricName {
   font-size: 13.5px;
@@ -398,7 +398,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   image-rendering: auto;
 }
 .qtext {
@@ -451,9 +451,15 @@
 /* a colour's state in a project: the same little chips everywhere */
 .state {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 4px 6px;
   align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
+.state > .word {
+  flex: none;
 }
 .word {
   display: inline-flex;
@@ -477,12 +483,34 @@
   color: var(--muted);
   border-style: dashed;
 }
+/* who got it first (B46): one line — "there is some, for «A» +2", the rest on hover */
 .why {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
   font-size: 12px;
   color: var(--muted);
 }
-.why a {
+.whyLead {
+  flex: none;
+}
+.whyName {
+  min-width: 0;
+  max-width: 14em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: inherit;
+}
+.whyMore {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--ink);
+  font-size: 11.5px;
+  cursor: default;
 }
 
 /* ordering, in the row (SPEC §15.77): on its way tinted, received green */
@@ -589,18 +617,6 @@
 .spacerFlex {
   flex: 1;
 }
-.history {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.whatIf {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-}
 .days {
   list-style: none;
   margin: 0;
@@ -631,12 +647,37 @@
 }
 .event {
   display: grid;
-  grid-template-columns: 190px 1fr;
+  grid-template-columns: 190px 1fr auto;
+  align-items: center;
   gap: 10px;
-  padding: 7px 16px;
+  padding: 5px 10px 5px 16px;
+  min-height: 36px;
   border-bottom: 1px solid var(--line);
   font-size: 13px;
   color: var(--muted);
+  background: color-mix(in srgb, var(--surface2) 55%, transparent);
+}
+.days > li:last-child {
+  border-bottom: 0;
+}
+/* a status change: its dot, as the status button's */
+.eventName {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 500;
+}
+.statusDot[data-status="created"] {
+  border-style: dashed;
+}
+.statusDot[data-status="gathered"] {
+  border-color: #2f8a52;
+  background: #2f8a52;
+}
+.eventDate {
+  padding: 2px 6px;
+  font-size: 13px;
 }
 @media (max-width: 720px) {
   .day {
@@ -756,7 +797,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   image-rendering: auto;
   filter: none;
 }
@@ -1391,6 +1432,8 @@
   position: sticky;
   top: 0;
   z-index: 4;
+  /* its own layer while rows slide (view transitions): kept on top of them, as it is on the page (globals.css) */
+  view-transition-name: status-rail;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -1868,23 +1911,58 @@
   grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   gap: 16px;
 }
+/* a project's files: as the page's other cards — the picture, the name and its facts; what's done with it in the head */
 .fileRow {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 14px;
+}
+.files .thumb {
+  width: 56px;
+  height: 56px;
 }
 .fileWhat {
-  flex: 1 1 140px;
+  flex: 1;
   display: flex;
   flex-direction: column;
+  gap: 2px;
   min-width: 0;
-  overflow-wrap: anywhere;
+}
+.fileWhat b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .fileButtons {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+/* the original file's kind, on a tile where a picture would be */
+.fileTile {
+  display: grid;
+  place-items: center;
+  background: var(--surface2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+}
+.exportSpin {
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: btnSpin 0.8s linear infinite;
+}
+@keyframes btnSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 @media (max-width: 720px) {
   .files {
@@ -1918,4 +1996,306 @@
 }
 .subBrowse nav {
   top: 0;
+}
+
+/* a new project (SPEC §15.71): laid out as the project's page — picture and status on the left, the rest on the right */
+.np {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .np {
+    grid-template-columns: 1fr;
+  }
+}
+.npSide,
+.npMain {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.npPicture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border: 1px solid var(--line2);
+  background: var(--surface2);
+  overflow: hidden;
+}
+.npPicture img {
+  position: absolute;
+  inset: 7%;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+}
+.npPhoto {
+  border-style: dashed;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.npPhoto:hover {
+  color: var(--ink);
+  border-color: var(--muted);
+}
+.npDates {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.npProgress {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.npLink {
+  height: auto;
+  padding: 2px 0;
+  color: var(--muted);
+  text-align: left;
+  white-space: normal;
+  line-height: 1.4;
+}
+.npLink:hover {
+  color: var(--ink);
+}
+.npPair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.npPair > :only-child {
+  grid-column: 1 / -1;
+}
+.npCards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.npFabric {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.npSize {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* colours typed by hand: a table as every table of materials, then + Add colour and the typed line */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rowsTable {
+  margin: -4px 0 0;
+}
+.rowsTable th:nth-child(2),
+.rowsTable td:nth-child(2) {
+  width: 1%;
+  text-align: right;
+}
+.rowsTable td:first-child,
+.rowsTable th:first-child {
+  padding-left: 0 !important;
+}
+.rowBin {
+  width: 1%;
+}
+.unitSeg {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.unitSeg button {
+  padding: 2px 8px;
+  font-size: 11.5px;
+}
+.swapColour {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.swapColour:hover {
+  background: var(--surface2);
+}
+.rowAmount {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.amountInput {
+  width: 72px;
+  padding: 3px 6px;
+  text-align: right;
+}
+.rowsAdd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.typed {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+
+/* days stitched, said at once: the crosses, each day or in all */
+.bulkCrosses {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.bulkCrosses > label {
+  flex: 1;
+}
+.bulkCrosses > [role="radiogroup"] {
+  margin-bottom: 2px;
+}
+
+/* a project just finished (SPEC §15.91): over the page, confetti over everything */
+.celebrate {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  backdrop-filter: blur(3px);
+  animation: celebrateIn 0.25s ease-out;
+}
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.celebrateCard {
+  position: relative;
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 24px 20px;
+  border: 1px solid var(--line2);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  text-align: center;
+  animation: celebratePop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.celebratePicture {
+  position: relative;
+  width: 168px;
+  aspect-ratio: 1;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line2);
+  background: var(--surface2);
+  overflow: hidden;
+}
+.celebratePicture img {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+.celebrateCard h2 {
+  margin: 0;
+  font-family: var(--font-serif), serif;
+  font-size: 30px;
+}
+.celebrateName {
+  margin: 0;
+  font-size: 15px;
+}
+.celebrateFacts {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.celebrateButtons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+@keyframes celebrateIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes celebratePop {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebrate,
+  .celebrateCard {
+    animation: none;
+  }
+}
+
+/* the progress card (SPEC §15.92): what if beside the forecast; the chart under the figures, by day or by week */
+.whatIf {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+}
+.whatIfInput {
+  width: 76px;
+  padding: 2px 6px;
+}
+.progressChart {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.chartSeg {
+  align-self: flex-start;
+}
+.chartSeg button {
+  padding: 3px 10px;
+  font-size: 12.5px;
+}
+
+/* Bought · Ordered side by side in a row (BACKLOG B61) */
+.getButtons {
+  display: inline-flex;
+  gap: 4px;
 }

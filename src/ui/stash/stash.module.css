@@ -105,7 +105,7 @@
   margin-top: 4px;
 }
 .thumbPhoto {
-  object-fit: cover;
+  object-fit: contain;
 }
 .used {
   margin: 8px 0 0;

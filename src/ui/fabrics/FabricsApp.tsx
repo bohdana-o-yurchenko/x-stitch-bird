@@ -30,6 +30,13 @@ import { useWide } from "../threads/useWide";
 import s from "../threads/threads.module.css";
 import { FabricDialog, type FabricFields } from "./FabricDialog";
 import { FabricPanel } from "./FabricPanel";
+import { QuickPiece } from "./QuickPiece";
+import { FabricShopRow, ShopBar } from "../stash/ShopControls";
+import { useWants } from "../stash/useWants";
+import { Icon } from "../common/Icon";
+import type { FabricWant } from "@/core/stash/wants";
+import { LateOrders } from "../stash/LateOrders";
+import { StashFileMenu } from "../stash/StashFile";
 
 const NONE: FabricStash[] = [];
 
@@ -92,7 +99,21 @@ export default function FabricsApp() {
   // the stash only while stitching (SPEC §15.79)
   const stitching = useMode() === "stitch" && stash.level !== "none";
   const byStash = stitching ? stashFilter : null;
-  const keep = (i: FabricItem) => (!onlyMine || !!i.own) && (!byStash || stashSets[byStash].has(i.fabric.id)) && (!type || i.fabric.type === type) && (!count || i.fabric.count === count);
+  /** Shopping is stitching's (BACKLOG B61): designing, that view is the compact list. */
+  const shownView: InventoryView = view === "shopping" && !stitching ? "compact" : view;
+  const shopping = stitching && shownView === "shopping" && !!stash.items;
+  const [wholeCatalogue, setWholeCatalogue] = useState(false);
+  const wants = useWants();
+  /** By fabric: the projects that lack a piece of it, pieces on the list, pieces on their way. */
+  const shopBy = useMemo(() => {
+    const by = new Map<string, { lacking: { project: string; name: string; w: number; h: number }[]; wanted: FabricWant[]; coming: FabricStash[] }>();
+    const of = (ref: string) => by.get(ref) ?? (by.set(ref, { lacking: [], wanted: [], coming: [] }), by.get(ref)!);
+    for (const x of plan?.toBuy.fabrics ?? []) if (x.need.ref) of(x.need.ref).lacking.push({ project: x.project, name: plan!.projects.find((p) => p.project.id === x.project)?.project.name ?? "", w: x.need.w, h: x.need.h });
+    for (const w of wants.items?.values() ?? []) if (w.what === "fabric") of(w.ref).wanted.push(w);
+    for (const i of stash.items?.values() ?? []) if (i.what === "fabric" && i.ordered) of(i.ref).coming.push(i);
+    return by;
+  }, [plan, wants.items, stash.items]);
+  const keep = (i: FabricItem) => (!onlyMine || !!i.own) && (!byStash || stashSets[byStash].has(i.fabric.id)) && (!type || i.fabric.type === type) && (!count || i.fabric.count === count) && (!shopping || wholeCatalogue || shopBy.has(i.fabric.id));
   const kept = items.filter(keep);
   const quickOn = onlyMine || !!byStash;
   const makers = useMemo(() => {
@@ -180,10 +201,14 @@ export default function FabricsApp() {
               <span className={s.count}>{shown.length}</span>
               <span className={home.spacer} />
               <div className={cx(ui.seg, home.viewSwitch)} role="group" aria-label={tt("view")}>
-                {VIEWS.map((v) => (
-                  <button key={v} type="button" className={cx(view === v && ui.on)} aria-pressed={view === v} onClick={() => setView(v)}>{tt(`view_${v}`)}</button>
+                {VIEWS.filter((v) => v !== "shopping" || stitching).map((v) => (
+                  <button key={v} type="button" className={cx(shownView === v && ui.on)} aria-pressed={shownView === v} onClick={() => setView(v)} data-testid={`view-${v}`}>
+                    {v === "shopping" && <Icon name="cart" size={13} className={s.viewIcon} />}
+                    {tt(v === "compact" && stitching ? "view_manager" : `view_${v}`)}
+                  </button>
                 ))}
               </div>
+{stitching && <StashFileMenu kind={"fabric"} />}
               <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => setEditing({})} data-testid="fabric-add">{t("add")}</button>
             </div>
             <div className={s.tools} data-testid="fabric-filters">
@@ -206,9 +231,19 @@ export default function FabricsApp() {
                 {SORTS.map((o) => <option key={o} value={o}>{tt(`sort_${o}`)}</option>)}
               </select>
             </div>
+            {stitching && <LateOrders />}
+            {stitching && stash.level === "use" && stash.items && (stashFilter === "in" || shownView === "compact") && <QuickPiece all={all} picked={pickedItem?.fabric ?? null} />}
+            {shopping && <ShopBar whole={wholeCatalogue} onWhole={setWholeCatalogue} count={shopBy.size} />}
             <div className={s.scroll}>
               {failed && <p className={ui.warn}>{tt("unreachable")}</p>}
-              {(own || failed) && !shown.length && (
+              {shopping && !wholeCatalogue && !shopBy.size && (
+                <EmptyState testId="shop-empty" title={ts("shopNone")} hint={ts("shopNoneHint")}>
+                  <div className={home.emptyButtons}>
+                    <button type="button" className={ui.btn} onClick={() => setWholeCatalogue(true)}>{ts("shopWhole")}</button>
+                  </div>
+                </EmptyState>
+              )}
+              {(own || failed) && !shown.length && !(shopping && !wholeCatalogue && !shopBy.size) && (
                 <EmptyState testId="list-empty"
                   title={onlyMine && own && !own.length ? t("emptyOwnTitle") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : tt("noMatch")}
                   hint={onlyMine && own && !own.length ? t("emptyOwn") : tt("noMatchHint")}>
@@ -219,7 +254,7 @@ export default function FabricsApp() {
               )}
               {(own || failed) && shown.length > 0 && <ThreadList
                 items={shown}
-                view={view}
+                view={shownView === "shopping" ? "compact" : shownView}
                 picked={pickedItem?.fabric.id ?? null}
                 onPick={(i) => show(i.fabric)}
                 onDuplicate={(i) => setEditing({ copyOf: i.fabric })}
@@ -227,7 +262,11 @@ export default function FabricsApp() {
                 copy={(i) => fabricTitle(i.fabric)}
                 swatchClass={(i) => (i.fabric.look ? undefined : UNKNOWN_SWATCH)}
                 stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.fabric.id)) : undefined}
-                controls={stitching && stash.items ? (i) => <FabricStashControls refId={i.fabric.id} code={i.fabric.code} pieces={piecesByRef.get(i.fabric.id) ?? NONE} booked={plan?.pieces} missing={missing.get(i.fabric.id)} canEdit={stash.level === "use"} /> : undefined}
+                controls={shopping ? (i) => {
+                  const b = shopBy.get(i.fabric.id);
+                  return <FabricShopRow refId={i.fabric.id} label={fabricTitle(i.fabric)} lacking={b?.lacking ?? []} wanted={b?.wanted ?? []} coming={b?.coming ?? []} canEdit={stash.level === "use"} />;
+                }
+                  : stitching && stash.items ? (i) => <FabricStashControls refId={i.fabric.id} code={i.fabric.code} pieces={piecesByRef.get(i.fabric.id) ?? NONE} booked={plan?.pieces} missing={missing.get(i.fabric.id)} canEdit={stash.level === "use"} /> : undefined}
               />}
             </div>
           </section>

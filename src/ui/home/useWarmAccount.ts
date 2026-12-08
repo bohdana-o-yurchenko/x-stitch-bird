@@ -5,6 +5,7 @@ import { ownFabrics } from "@/editor/fabrics";
 import { createLibrary } from "@/editor/library";
 import { progressStore } from "@/editor/progress";
 import { projectsStore } from "@/editor/projects";
+import { wantsStore } from "@/editor/wants";
 import { stashStore } from "@/editor/stash";
 import { useRole } from "../account/useRole";
 
@@ -28,7 +29,10 @@ export function useWarmAccount(user: string | null) {
     const id = w.requestIdleCallback ? w.requestIdleCallback(() => void lib.colourUses(), { timeout: 4000 }) : window.setTimeout(() => void lib.colourUses(), 2000);
     return () => (w.cancelIdleCallback ? w.cancelIdleCallback(id) : window.clearTimeout(id));
   }, [user]);
-  useEffect(() => stashStore.load(user && stitch !== "none" ? user : null), [user, stitch]);
+  useEffect(() => {
+    stashStore.load(user && stitch !== "none" ? user : null);
+    wantsStore.load(user && stitch !== "none" ? user : null);
+  }, [user, stitch]);
   useEffect(() => {
     const who = user && stitch !== "none" ? user : null;
     projectsStore.load(who);

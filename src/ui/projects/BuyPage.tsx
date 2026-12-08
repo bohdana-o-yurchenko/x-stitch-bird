@@ -12,6 +12,7 @@ import threads from "../threads/threads.module.css";
 import { BuyLists, BuyTools } from "./BuyLists";
 import { lacksOf } from "./parts";
 import { useProjectsPage } from "./useProjectsPage";
+import { LateOrders } from "../stash/LateOrders";
 
 /**
  * Shopping (SPEC §15.72, §15.84), a page of its own: what to buy for the open projects together, after what the stash
@@ -47,6 +48,7 @@ export default function BuyPage() {
             {!plan || !toBuy ? <p className={ui.hint}>{projects.failed ? t("unreachable") : t("loading")}</p> : (
               <div className={threads.scroll}>
                 {!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
+                <LateOrders review={false} />
                 <BuyLists toBuy={toBuy} plan={plan} project={one} stash={stash.items} names={one ? undefined : names} fileName={one ? one.project.name : t("toBuyAll")} bar={false} />
               </div>
             )}

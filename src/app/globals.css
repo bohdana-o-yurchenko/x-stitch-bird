@@ -171,3 +171,25 @@ button {
   height: 100vh;
   background: var(--bg);
 }
+
+/*
+ * Rows sliding to their new places (view transitions, Projects): each row is lifted above the page while it moves.
+ * Rows aren't clipped by the scrolling page then: the bars that stay in view (the app's bar, the status bar on top,
+ * the footer) are lifted too, and over the rows — nothing is drawn over them, and they don't blink.
+ */
+::view-transition-group(app-bar),
+::view-transition-group(status-rail),
+::view-transition-group(page-footer) {
+  z-index: 10;
+  animation: none;
+}
+::view-transition-old(app-bar),
+::view-transition-old(status-rail),
+::view-transition-old(page-footer) {
+  display: none;
+}
+::view-transition-new(app-bar),
+::view-transition-new(status-rail),
+::view-transition-new(page-footer) {
+  animation: none;
+}

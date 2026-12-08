@@ -11,6 +11,9 @@ import s from "./stash.module.css";
 import c from "./stashControls.module.css";
 import { Capsule, useStashSteps } from "./StashControls";
 import { useStash } from "./useStash";
+import { BuyActions } from "./StashManager";
+import { getFabric, wantFabric } from "@/editor/orders";
+import { useChange } from "../projects/changes";
 import { usePlan } from "../projects/useProjects";
 import { useProjectPicture } from "../projects/parts";
 import type { Line, ProjectPlan } from "@/core/projects/plan";
@@ -57,6 +60,7 @@ export function StashSection({ refId, entry, kind }: { refId: string; entry?: Co
         : kind === "bead" && entry && beadUnit(entry) === "weight" ? <PreciosaSizes refId={refId} entry={entry} entries={mine as BeadStash[]} canEdit={canEdit} />
         : <Steps item={(mine[0] as ThreadStash | BeadStash | undefined) ?? (kind === "thread" ? emptyThread(refId) : emptyBead(refId))} entry={entry} canEdit={canEdit} amount={amount} />}
       {kind !== "fabric" && <Booked refId={refId} kind={kind} />}
+      {kind !== "fabric" && canEdit && entry && <BuyActions entry={entry} kind={kind} />}
       {!canEdit && <p className={ui.hint} data-testid="stash-read-only">{t("readOnly")}</p>}
       {failed && items && <p className={ui.warn}>{t("notSaved")}</p>}
     </section>
@@ -133,6 +137,7 @@ function FabricPieces({ refId, pieces, canEdit, plan }: { refId: string; pieces:
           {!own && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setOwn({ w: "", h: "" })}>{t("ownSize")}</button>}
         </div>
       )}
+      {canEdit && <FabricBuy refId={refId} />}
       {canEdit && own && (
         <div className={s.row}>
           <input className={cx(ui.input, s.cm)} inputMode="decimal" aria-label={t("width")} placeholder={t("width")} value={own.w} onChange={(e) => setOwn({ ...own, w: e.target.value })} />
@@ -266,3 +271,22 @@ const libraryLabel = (ref: string) => {
   const e = libraryColor(ref);
   return e ? `${e.brand} ${e.code}` : ref;
 };
+
+/** Buying a piece of this fabric (BACKLOG B61): a size, then on the shopping list or ordered. */
+function FabricBuy({ refId }: { refId: string }) {
+  const t = useTranslations("stash");
+  const tp = useTranslations("projectsPage");
+  const run = useChange();
+  const [size, setSize] = useState(`${FABRIC_CUTS[1]![0]}x${FABRIC_CUTS[1]![1]}`);
+  const [w, h] = size.split("x").map(Number) as [number, number];
+  const what = `${w} × ${h} ${t("cm")}`;
+  return (
+    <div className={s.row} data-testid="fabric-buy">
+      <select className={ui.input} aria-label={t("pieceToBuy")} value={size} onChange={(e) => setSize(e.target.value)}>
+        {FABRIC_CUTS.map(([x, y]) => <option key={`${x}x${y}`} value={`${x}x${y}`}>{`${x} × ${y} ${t("cm")}`}</option>)}
+      </select>
+      <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => void run(() => wantFabric(refId, w, h), () => t("listedToast", { colour: what }))} data-testid="fabric-list"><Icon name="cart" size={13} /> {t("listPiece")}</button>
+      <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => void run(() => getFabric("order", null, refId, w, h), () => tp("orderedToast", { what, colour: "" }).trim())} data-testid="fabric-ordered"><Icon name="truck" size={13} /> {t("orderedPiece")}</button>
+    </div>
+  );
+}

@@ -2,7 +2,6 @@ import { parsePattern } from "@/core/formats/json/parse";
 import { serializePattern, XBIRD_VERSION, type FileVersion, type PatternFile } from "@/core/formats/json/serialize";
 import { newPatternId } from "@/core/pattern/createPattern";
 import { patternStats, type PatternDetails } from "@/core/pattern/stats";
-import { shoppingList } from "@/core/calculator/shopping";
 import { needsOf, onFabric, type Needs, type ProjectFabric } from "@/core/projects/projects";
 import { buildPalette } from "@/core/pattern/palette";
 import { usedColourIds } from "@/core/pattern/brands";
@@ -14,7 +13,10 @@ import { account, accountApi, accountPatternApi, accountThreadApi, accountUsageA
 import { downloadFile } from "@/platform/files";
 import { exportOxs } from "@/core/formats/oxs/exportOxs";
 import type { Translate } from "@/core/labels/keyLabel";
-import { chartPdfOf, PATTERN_EXT, readPatternFileWith, safeName } from "./actions/importExport";
+import { chartImageOf, chartPdfOf, pdfFonts, PATTERN_EXT, readPatternFileWith, safeName, type ImageFormat } from "./actions/importExport";
+import { exportCsv } from "@/core/formats/csv/exportCsv";
+import { checkPatternKeeper, patternKeeperPdf } from "@/core/formats/pdf/patternKeeper";
+import { shoppingList } from "@/core/calculator/shopping";
 import { ImageService } from "./images/ImageService";
 import { renderChartImage } from "@/render/exportChart";
 import { defaultCanvasTheme } from "@/render/theme";
@@ -29,6 +31,8 @@ import { fetchCached, forgetCached, forgetCachedKey, peek, updateCached } from "
  */
 
 export type { AccountUsage };
+/** The Export menu's choices (SPEC §15.27), for a saved pattern. */
+export type PatternExport = "pdfChart" | "pdfPk" | "csv" | "oxs" | ImageFormat;
 export type { UsageTotal } from "@/core/usage/featureUsage";
 /** Feature usage totals for the stats page (SPEC §15.55); null when not an admin, or offline. */
 export { fetchUsageTotals as usageTotals } from "@/persistence";
@@ -366,18 +370,32 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
     },
 
     /** The pattern as another app's file or a chart to print (SPEC §15.88), from a project's page; false: not read. */
-    async exportPattern(id: string, as: "oxs" | "pdf", t: Translate): Promise<boolean> {
+    /**
+     * A saved pattern exported as the Export menu does it (SPEC §15.92), without opening it: the PDF chart (the print
+     * settings used last), Pattern Keeper's PDF (what it can track), the images, the shopping list, the .oxs.
+     * "nothing": Pattern Keeper can track none of it.
+     */
+    async exportPattern(id: string, as: PatternExport, t: Translate): Promise<"done" | "failed" | "nothing"> {
       const doc = (await draftOf(id)) ?? (await fileOf(id));
-      if (!doc) return false;
+      if (!doc) return "failed";
       try {
         const { pattern } = parsePattern(doc, ALL_SYMBOLS), base = safeName(doc);
         if (as === "oxs") downloadFile(`${base}.oxs`, exportOxs(pattern));
-        else {
-          downloadFile(`${base}-chart.pdf`, await chartPdfOf(pattern, t));
+        else if (as === "csv") downloadFile(`${base}-shopping-list.csv`, exportCsv(pattern, shoppingList(pattern), t));
+        else if (as === "pdfChart") downloadFile(`${base}-chart.pdf`, await chartPdfOf(pattern, t));
+        else if (as === "pdfPk") {
+          const report = checkPatternKeeper(pattern);
+          if (!report.supported.size) return "nothing";
+          const pdf = await patternKeeperPdf(pattern, report, { fonts: await pdfFonts() });
+          downloadFile(`${base}-pattern-keeper.pdf`, new Blob([pdf as BlobPart], { type: "application/pdf" }));
+        } else {
+          const image = await chartImageOf(pattern, buildPalette(pattern), as, defaultCanvasTheme, t);
+          downloadFile(image.name, image.blob);
         }
-        return true;
-      } catch {
-        return false;
+        return "done";
+      } catch (e) {
+        console.error(e);
+        return "failed";
       }
     },
 

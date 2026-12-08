@@ -1,9 +1,11 @@
 import { libraryColor } from "@/core/catalog/catalog";
 import { skeinMetres } from "@/core/calculator/skeins";
-import { addOrdered, beadUnit, cancelOrder, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, newPieceId, PRECIOSA_SIZES, receive, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
+import { addHave, addOrdered, beadUnit, cancelOrder, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, newPieceId, PRECIOSA_SIZES, receive, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
 import type { Project } from "@/core/projects/projects";
 import { projectsStore, snapshot } from "./projects";
 import { stashStore } from "./stash";
+import { newFabricWantId, wantId, type Want, type WantUnit } from "@/core/stash/wants";
+import { wantsStore } from "./wants";
 
 /*
  * Orders (SPEC §15.73): what was bought goes on its way — into the colour's stash entry as `ordered` — and, ordered from
@@ -31,22 +33,32 @@ function amountOf(entry: ThreadStash | BeadStash, a: OrderAmount): number {
  * The stash's change (already shown) and the project's with it, in the same moment; the stash not saved — the project
  * goes back too.
  */
-async function both(stash: Promise<boolean>, projectId: string | null, change: (q: Project) => Project, undo: Undo): Promise<Undo | null> {
+async function both(stash: Promise<boolean>, projectId: string | null, change: (q: Project) => Project, undo: Undo, offList: string[] = []): Promise<Undo | null> {
   const was = projectId ? projectsStore.get().items?.get(projectId) : undefined;
   const project = projectId ? projectsStore.update(projectId, change) : Promise.resolve(true);
+  // bought or ordered: off the list by hand
+  const listed = offList.filter((id) => wantsStore.get().items?.has(id));
+  const list = listed.length ? wantsStore.change([], listed) : Promise.resolve(true);
   const ok = await stash;
   await project;
+  await list;
   if (ok) return undo;
   if (was) await projectsStore.update(projectId!, () => was);
   return null;
 }
 
-/** A piece of fabric ordered for a project: on its way in the stash, and the project's. */
-export async function orderFabric(projectId: string, ref: string, w: number, h: number): Promise<Undo | null> {
-  const piece: FabricStash = { id: newPieceId(ref), what: "fabric", ref, w, h, ordered: true };
-  const undo = snapshot({ stash: [piece.id], projects: [projectId] });
-  return both(stashStore.change([piece], []), projectId, (q) => ({ ...q, piece: piece.id }), undo);
+/**
+ * A piece of fabric ordered (on its way in the stash) or bought (in it) — for a project (then the project's), or not;
+ * `want`: the list's entry it was bought from, off the list.
+ */
+export async function getFabric(how: "order" | "buy", projectId: string | null, ref: string, w: number, h: number, want?: string): Promise<Undo | null> {
+  const piece: FabricStash = { id: newPieceId(ref), what: "fabric", ref, w, h, ...(how === "order" ? { ordered: true as const, orderedAt: Date.now() } : {}) };
+  const undo = snapshot({ stash: [piece.id], ...(projectId ? { projects: [projectId] } : {}), ...(want ? { wants: [want] } : {}) });
+  return both(stashStore.change([piece], []), projectId, (q) => ({ ...q, piece: piece.id }), undo, want ? [want] : []);
 }
+
+/** A piece of fabric ordered for a project: on its way in the stash, and the project's. */
+export const orderFabric = (projectId: string, ref: string, w: number, h: number) => getFabric("order", projectId, ref, w, h);
 
 /** The colour's stash entry (a new, empty one when there's none). */
 function entryOf(ref: string, kind: "thread" | "bead"): ThreadStash | BeadStash {
@@ -61,16 +73,47 @@ function entryOf(ref: string, kind: "thread" | "bead"): ThreadStash | BeadStash 
  * Marks a colour ordered. `forProject`: ordered from that project's list — what it lacked (`short`, metres / beads)
  * is pinned to it, the rest is free for the queue. False: not saved.
  */
-export async function orderColour(ref: string, kind: "thread" | "bead", amount: OrderAmount, forProject?: { id: string; short: number }): Promise<Undo | null> {
-  const entry = entryOf(ref, kind);
-  const undo = snapshot({ stash: [entry.id], ...(forProject ? { projects: [forProject.id] } : {}) });
+export const orderColour = (ref: string, kind: "thread" | "bead", amount: OrderAmount, forProject?: { id: string; short: number }) => getColour("order", ref, kind, amount, forProject);
+
+/**
+ * A colour ordered (on its way) or bought (straight into the stash — a shop: BACKLOG B61). Either way it leaves the
+ * list by hand; `forProject`: from that project's list — what it lacked is pinned to it.
+ */
+export async function getColour(how: "order" | "buy", ref: string, kind: "thread" | "bead", amount: OrderAmount, forProject?: { id: string; short: number }): Promise<Undo | null> {
+  const entry = entryOf(ref, kind), listed = wantsStore.get().items?.has(wantId(ref)) ? [wantId(ref)] : [];
+  const undo = snapshot({ stash: [entry.id], wants: listed, ...(forProject ? { projects: [forProject.id] } : {}) });
   const pin = forProject ? Math.min(forProject.short, amountOf(entry, amount)) : 0;
   return both(
-    stashStore.change([addOrdered(entry, amount as never)], []),
+    stashStore.change([how === "order" ? addOrdered(entry, amount as never) : addHave(entry, amount as never)], []),
     forProject && pin > 0 ? forProject.id : null,
     (q) => ({ ...q, pins: { ...(q.pins ?? {}), [ref]: Math.round(((q.pins?.[ref] ?? 0) + pin) * 10) / 10 } }),
     undo,
+    listed,
   );
+}
+
+// ——— the shopping list by hand (BACKLOG B61) ———
+
+/** A colour put on the list (or its amount changed). */
+export async function wantColour(ref: string, kind: "thread" | "bead", unit: WantUnit, n: number): Promise<Undo | null> {
+  const id = wantId(ref), was = wantsStore.get().items?.get(id);
+  const undo = snapshot({ wants: [id] });
+  const w: Want = { id, what: kind, ref, unit, n, at: was?.at ?? Date.now() };
+  return (await wantsStore.change([w], [])) ? undo : null;
+}
+
+/** A piece of fabric put on the list. */
+export async function wantFabric(ref: string, w: number, h: number): Promise<Undo | null> {
+  const id = newFabricWantId(ref);
+  const undo = snapshot({ wants: [id] });
+  return (await wantsStore.change([{ id, what: "fabric", ref, w, h, at: Date.now() }], [])) ? undo : null;
+}
+
+/** Off the list. */
+export async function unwant(id: string): Promise<Undo | null> {
+  if (!wantsStore.get().items?.has(id)) return null;
+  const undo = snapshot({ wants: [id] });
+  return (await wantsStore.change([], [id])) ? undo : null;
 }
 
 /**

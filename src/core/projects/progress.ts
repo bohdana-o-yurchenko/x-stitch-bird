@@ -53,6 +53,26 @@ const dayMs = (d: string) => Date.parse(`${d}T00:00:00Z`);
 const daysBetween = (a: string, b: string) => Math.round((dayMs(b) - dayMs(a)) / 86_400_000);
 export const addDays = (d: string, n: number) => new Date(dayMs(d) + n * 86_400_000).toISOString().slice(0, 10);
 
+/** At most this many days added at once (a year and a half): a mistyped year doesn't make thousands. */
+export const MAX_RUN = 550;
+
+/**
+ * Days stitched, said at once (SPEC §15.91): every day from `from` to `to`, but those already logged (`skip`) — the
+ * same crosses each day, or crosses in all spread over them (the odd ones on the first days). Empty when the dates
+ * are wrong way round, too many, or nothing's left to log.
+ */
+export function daysRun(from: string, to: string, crosses: number, spread: "each" | "total", skip: ReadonlySet<string> = new Set()): { day: string; stitches: number }[] {
+  if (!isDay(from) || !isDay(to) || from > to || !(crosses > 0)) return [];
+  const n = daysBetween(from, to) + 1;
+  if (n > MAX_RUN) return [];
+  const days = Array.from({ length: n }, (_, i) => addDays(from, i)).filter((d) => !skip.has(d));
+  if (!days.length) return [];
+  const all = Math.round(crosses);
+  if (spread === "each") return days.map((day) => ({ day, stitches: all }));
+  const per = Math.floor(all / days.length), odd = all - per * days.length;
+  return days.map((day, i) => ({ day, stitches: per + (i < odd ? 1 : 0) })).filter((d) => d.stitches > 0);
+}
+
 /** One day of the history, with the running totals. */
 export interface HistoryDay {
   entry: ProgressEntry;

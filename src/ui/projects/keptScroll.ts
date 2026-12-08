@@ -1,0 +1,75 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+/*
+ * The Projects list keeps where it was scrolled (this tab only): back from a project — by the browser's Back or by
+ * "← Projects" — it's there again. The pages scroll in their frame (PagesShell), which goes to the top on each new
+ * page, and the list is drawn only once the projects have come: so it's done here, once the list (and what's above
+ * it) is drawn.
+ */
+
+const KEY = "stitchwork.projectsScroll";
+/** What scrolls: the pages' frame (PagesShell), else the window. */
+const scroller = (): HTMLElement | null => document.querySelector<HTMLElement>("[data-page-scroller]");
+const RETURN = "stitchwork.projectsReturn";
+
+const read = (k: string) => {
+  try {
+    return sessionStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const write = (k: string, v: string | null) => {
+  try {
+    if (v === null) sessionStorage.removeItem(k);
+    else sessionStorage.setItem(k, v);
+  } catch {}
+};
+
+/** On a project's page: the list, opened next, goes back to where it was. */
+export function useReturnToList() {
+  useEffect(() => write(RETURN, "1"), []);
+}
+
+/**
+ * On the list: remembers the scroll; back from a project, puts it back once `ready` (the list drawn) and `settled`
+ * (what's above it — the cards in focus, what's missing — drawn too), or a moment after `ready` at most.
+ */
+export function useKeptScroll(ready: boolean, settled: boolean) {
+  const done = useRef(false);
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const list = window.location.pathname;
+    const el = scroller();
+    const target: HTMLElement | Window = el ?? window;
+    const save = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        // not once another page is on (the next page's scroll to the top isn't the list's)
+        if (window.location.pathname === list) write(KEY, String(Math.round(el ? el.scrollTop : window.scrollY)));
+      });
+    };
+    target.addEventListener("scroll", save, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      target.removeEventListener("scroll", save);
+    };
+  }, []);
+  useEffect(() => {
+    if (!ready || settled) return;
+    const t = setTimeout(() => setWaited(true), 1500);
+    return () => clearTimeout(t);
+  }, [ready, settled]);
+  useEffect(() => {
+    if (done.current || !ready || !(settled || waited)) return;
+    done.current = true;
+    const back = read(RETURN) === "1";
+    write(RETURN, null);
+    const y = Number(read(KEY));
+    // after the frame's own "to the top" for the new page (an effect of the frame, run after the page's)
+    if (back && y > 0) requestAnimationFrame(() => (scroller() ?? document.scrollingElement)?.scrollTo({ top: y, behavior: "instant" }));
+  }, [ready, settled, waited]);
+}

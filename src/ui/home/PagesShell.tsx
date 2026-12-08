@@ -74,7 +74,7 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
           onSignedIn={leave ? () => router.push("/start?sign-in=1") : undefined}
           returnTo={leave ? `/${locale}/start?sign-in=1` : undefined}
         />
-        <div ref={scroller} className={s.scroller}>
+        <div ref={scroller} className={s.scroller} data-page-scroller>
           <PageGuard onSignIn={openSignIn}>{children}</PageGuard>
         </div>
         <PageToast />

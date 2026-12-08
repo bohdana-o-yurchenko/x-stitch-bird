@@ -23,7 +23,7 @@ import { SYMBOL_FONT } from "@/core/symbols/symbolFont";
 import type { Pattern } from "@/core/pattern/types";
 import type { UnderlayData } from "@/core/underlay/underlay";
 import { renderChartImage, type ImageView, type KeyLine } from "@/render/exportChart";
-import { defaultCanvasTheme } from "@/render/theme";
+import { defaultCanvasTheme, type CanvasTheme } from "@/render/theme";
 import type { Ctx } from "@/render/primitives/cells";
 import { strokeLineStyle } from "@/render/primitives/lineStyles";
 import { downloadFile, isImageFile, isPatternFile, isPdfFile, readText } from "@/platform/files";
@@ -53,13 +53,16 @@ function offer(ed: Editor, filename: string, data: string | Blob, ext: string) {
   }
 }
 
-export function keyLines(ed: Editor): KeyLine[] {
-  const p = ed.doc, usage = computeUsage(p).perEntry, palette = ed.state.palette;
+export const keyLines = (ed: Editor): KeyLine[] => keyLinesOf(ed.doc, ed.state.palette, ed.t);
+
+/** The key under a chart image: each entry used, its label and count (outside the editor too). */
+export function keyLinesOf(p: Pattern, palette: Palette, t: Translate): KeyLine[] {
+  const usage = computeUsage(p).perEntry;
   return p.key.flatMap((e, i) => {
     const count = entryCount(usage.get(i)) + partialCount(usage.get(i));
     const slot = palette[i];
     if (!e || !i || !count || !slot) return [];
-    return [{ slot, ...formatLabel(keyLabelData(p, e), ed.t), count }];
+    return [{ slot, ...formatLabel(keyLabelData(p, e), t), count }];
   });
 }
 
@@ -81,13 +84,21 @@ export async function exportAs(ed: Editor, format: ExportFormat) {
     return void ed.store.setState({ pendingTip: "oxsCheck" });
   }
   if (format === "csv") return offer(ed, `${base}-shopping-list.csv`, exportCsv(p, await ed.jobs.run("shopping", p), ed.t), "csv");
+  const image = await chartImageOf(p, ed.state.palette, format, { ...ed.theme, accent: defaultCanvasTheme.accent }, ed.t);
+  offer(ed, image.name, image.blob, "png");
+}
+
+export type ImageFormat = "png-both" | "png-symbols" | "png-symbols-ink" | "png-color" | "png-stitched";
+
+/** A chart or preview image with its key (SPEC §15.27), and its file's name — in the editor or out of it. */
+export async function chartImageOf(p: Pattern, palette: Palette, format: ImageFormat, theme: CanvasTheme, t: Translate): Promise<{ name: string; blob: Blob }> {
   const view: ImageView = format === "png-color" ? "color" : format === "png-stitched" ? "stitched" : format === "png-symbols" || format === "png-symbols-ink" ? "symbols" : "both";
   const byline = [p.meta.designer, p.meta.copyright && `© ${p.meta.copyright}`].filter(Boolean).join(" · ") || undefined;
   // the same line as at the end of the PDFs and the CSV, in the interface's language
-  const footer = `${ed.t("csv.generatedBy", { url: ed.t("app.url") })} · ${ed.t("app.glory")}`;
-  const canvas = renderChartImage(p, ed.state.palette, view, { ...ed.theme, accent: defaultCanvasTheme.accent }, { heading: ed.t("png.keyHeading", { name: p.name }), byline, key: keyLines(ed), footer, symbolInks: format === "png-symbols-ink" ? printInks(p, ed.state.palette) : undefined });
+  const footer = `${t("csv.generatedBy", { url: t("app.url") })} · ${t("app.glory")}`;
+  const canvas = renderChartImage(p, palette, view, theme, { heading: t("png.keyHeading", { name: p.name }), byline, key: keyLinesOf(p, palette, t), footer, symbolInks: format === "png-symbols-ink" ? printInks(p, palette) : undefined });
   const suffix = view === "stitched" ? "-stitched" : view === "color" ? "-preview" : format === "png-symbols-ink" ? "-chart-print" : "-chart";
-  offer(ed, `${base}${suffix}.png`, await canvasToBlob(canvas), "png");
+  return { name: `${safeName(p)}${suffix}.png`, blob: await canvasToBlob(canvas) };
 }
 
 /** The fonts every PDF embeds: chart symbols and the text font (regular, bold). */

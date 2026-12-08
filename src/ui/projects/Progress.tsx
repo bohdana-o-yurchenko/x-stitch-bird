@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { dayAtPace, forecast as forecastOf, history, pace as paceOf, paceToFinishBy, pausedSpans, today, totalOf, type HistoryDay, type ProgressEntry } from "@/core/projects/progress";
 import type { Project } from "@/core/projects/projects";
-import { deleteProgress, progressStore, putProgress, replaceProgress, type ProgressState } from "@/editor/progress";
+import { progressStore, putProgress, replaceProgress, type ProgressState } from "@/editor/progress";
 import { projectsStore, snapshot } from "@/editor/projects";
 import { pickProgress } from "./progressFile";
 import { useRole } from "../account/useRole";
 import { useSession } from "../account/useSession";
 import { Bars, ProgressLine } from "../charts/Charts";
-import { DeleteButton, Modal, cx, ui } from "../common/widgets";
-import { Icon } from "../common/Icon";
+import { Dropdown, Modal, cx, ui } from "../common/widgets";
+import home from "../home/home.module.css";
 import { Card } from "./Card";
 import { useChange } from "./changes";
 import { ShareDialog } from "./Share";
@@ -57,18 +57,95 @@ export function percent(share: number, locale: string): string {
 }
 
 /**
- * A started project's progress, first on its page (SPEC §15.77): the bar, how far, the forecast; while it's being
- * stitched, today's crosses typed right there; *Поділитися…*.
+ * A started project's progress, first on its page (SPEC §15.77, §15.92) — all of it in one card: the bar and how far;
+ * the forecast, and beside it *what if* (at so many a day → done when); while it's being stitched, today's crosses
+ * typed right there; then the chart, by day or by week, with the pace under it. *Поділитися…* and (⋯) another app's
+ * progress in its head. A point of the chart shows its day in the diary.
  */
 export function ProgressCard({ p, canEdit, picture }: { p: Project; canEdit: boolean; picture: { src: string | null; photo: boolean } }) {
   const t = useTranslations("projectsPage");
+  const locale = useLocale();
+  const n = nf(locale);
   const importProgress = useImportProgress();
   const [failed, setFailed] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const [by, setBy] = useState<"day" | "week">("day");
+  const [whatIf, setWhatIf] = useState("");
+  const g = useProgressOf(p);
+  const todays = g.days.find((d) => d.entry.day === g.until);
+  // finished is all of it, logged or not (a project from before the app has no days)
+  const finished = p.status === "done" && !!g.total;
+  const done = finished ? g.total! : g.done, share = finished ? 1 : g.share;
+  const perDay = Number(whatIf) || 0;
+  const askWhatIf = p.status !== "done" && !!g.total && g.left > 0;
+  const yearEnd = askWhatIf ? paceToFinishBy(g.left, `${g.until.slice(0, 4)}-12-31`, g.until) : null;
+  const weeks = weekly(g.days, locale);
+  const stats = [
+    g.pace.overall ? t("paceLine", { n: n(Math.round(g.pace.overall)) }) : null,
+    g.days.length ? t("daysStitched", { n: g.days.length }) : null,
+    g.days.length ? t("bestDay", { n: n(Math.max(...g.days.map((d) => d.stitches))) }) : null,
+  ].filter(Boolean).join(" · ");
+  // a point of the chart: its day in the diary
+  const pick = (day: string) => {
+    const row = document.getElementById(`day-${day}`);
+    row?.scrollIntoView({ behavior: "smooth", block: "center" });
+    row?.animate([{ background: "color-mix(in srgb, var(--accent) 18%, transparent)" }, { background: "transparent" }], { duration: 1300, easing: "ease-out" });
+  };
+
   return (
     <Card title={t("progressTitle")} testId="progress-card"
-      actions={canEdit ? <button type="button" className={cx(ui.btn, ui.sm)} title={t("progressFromFileTitle")} onClick={() => void importProgress(p, setFailed)} data-testid="import-progress">{t("progressFromFile")}</button> : null}>
+      actions={<>
+        {(g.done > 0 || p.status === "done") && <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setSharing(true)} data-testid="share-project">{t("share")}</button>}
+        {canEdit && <Dropdown className={home.more} title={t("moreFor", { name: t("progressTitle") })} label="⋯" testId="progress-more"
+          items={[{ label: t("progressFromFile"), hint: t("progressFromFileTitle"), onClick: () => void importProgress(p, setFailed), testId: "import-progress" }]} />}
+      </>}>
       {failed && <p className={ui.warn} role="alert">{failed}</p>}
-      <ProgressSummary p={p} picture={picture} big extra={canEdit && p.status === "active" ? <QuickLog p={p} /> : null} />
+      <div className={cx(s.progress, s.progressBig)} data-testid="progress">
+        {share !== null && <div className={s.progressBar} aria-hidden><span style={{ width: `${Math.min(100, share * 100)}%` }} /></div>}
+        <p className={s.progressText}>
+          {g.total ? <b>{t("doneOf", { done: n(done), total: n(g.total) })}</b> : g.done ? <b>{t("doneN", { done: n(g.done) })}</b> : <span className={ui.hint}>{t("notStarted")}</span>}
+          {share !== null && <span> · {percent(share, locale)}</span>}
+          {todays && <span className={s.today}> · {t("plusToday", { n: n(todays.stitches) })}</span>}
+        </p>
+        {/* the forecast, always said — and when there's none, why (SPEC §15.82); what if, beside it */}
+        {p.status !== "done" && (
+          <p className={s.forecast} data-testid="forecast">
+            <span className={s.forecastLabel}>{t("forecastLabel")}</span>
+            {g.forecast ? <span>{t("forecastLine", { date: longDate(g.forecast.day, locale), range: monthOf(g.forecast.early, locale) !== monthOf(g.forecast.late, locale) ? t("forecastRange", { from: monthOf(g.forecast.early, locale), to: monthOf(g.forecast.late, locale) }) : "" })}</span>
+              : <span className={ui.hint}>{t(p.status === "paused" ? "forecastPaused" : !g.total ? "forecastNoTotal" : !g.days.length ? "forecastNoDays" : "tooLittle")}</span>}
+            {askWhatIf && (
+              <span className={s.whatIf} title={yearEnd ? t("whatIfYearEnd", { n: n(yearEnd) }) : undefined}>
+                <span className={ui.hint}>·</span>
+                <span>{t("whatIfAt")}</span>
+                <input className={cx(ui.input, s.whatIfInput)} type="number" min={1} value={whatIf} placeholder={yearEnd ? String(yearEnd) : "500"} onChange={(e) => setWhatIf(e.target.value)} aria-label={t("whatIfTitle")} data-testid="what-if" />
+                <span>{t("whatIfPerDay")}</span>
+                {perDay > 0 && <b>{t("whatIfDone", { date: longDate(dayAtPace(g.left, perDay, g.until)!, locale) })}</b>}
+              </span>
+            )}
+          </p>
+        )}
+        {canEdit && p.status === "active" && <div className={s.progressRow}><QuickLog p={p} /></div>}
+      </div>
+
+      {g.days.length > 0 && (
+        <div className={s.progressChart}>
+          {weeks.length > 1 && (
+            <div className={cx(ui.seg, s.chartSeg)} role="radiogroup" aria-label={t("progressTitle")}>
+              {(["day", "week"] as const).map((v) => (
+                <button key={v} type="button" role="radio" aria-checked={by === v} className={cx(by === v && ui.on)} onClick={() => setBy(v)} data-testid={`chart-${v}`}>{t(v === "day" ? "byDayTitle" : "byWeek")}</button>
+              ))}
+            </div>
+          )}
+          {by === "week" && weeks.length > 1 ? <Bars label={t("perWeek")} bars={weeks} /> : (
+            <ProgressLine locale={locale} label={t("chartLabel", { name: p.name })} target={g.total} forecast={g.forecast} paused={g.paused} onPick={pick}
+              points={g.days.map((d) => ({ day: d.entry.day, value: d.total, tip: <>{longDate(d.entry.day, locale)}<br /><b>+{n(d.stitches)}</b> · {n(d.total)}{d.done !== null ? ` · ${percent(d.done, locale)}` : ""}</> }))} />
+          )}
+          {stats && <p className={ui.hint}>{stats}</p>}
+        </div>
+      )}
+
+      {sharing && <ShareDialog kind="project" project={p} picture={picture.src} photo={picture.photo} done={done} total={g.total} share={share} forecast={g.forecast?.day ?? null}
+        days={p.started && p.finished ? Math.max(1, Math.round((p.finished - p.started) / 86_400_000)) : 0} onClose={() => setSharing(false)} />}
     </Card>
   );
 }
@@ -109,44 +186,6 @@ export function QuickLog({ p, compact }: { p: Project; compact?: boolean }) {
       <button type="submit" className={cx(ui.btn, ui.primary, s.quickAdd)} disabled={!ok} data-testid="quick-log-add">{t("addIt")}</button>
       {byPct && value > 0 && <small className={ui.hint}>{n > 0 ? t("logMeans", { n }) : t("logNotMore")}</small>}
     </form>
-  );
-}
-
-/** How far it is, the bar, today's crosses, when it'd be done; *Поділитися…*. */
-export function ProgressSummary({ p, picture, big, extra }: { p: Project; canEdit?: boolean; picture: { src: string | null; photo: boolean }; big?: boolean; extra?: ReactNode }) {
-  const t = useTranslations("projectsPage");
-  const locale = useLocale();
-  const n = nf(locale);
-  const g = useProgressOf(p);
-  const [sharing, setSharing] = useState(false);
-  const todays = g.days.find((d) => d.entry.day === g.until);
-  // finished is all of it, logged or not (a project from before the app has no days)
-  const finished = p.status === "done" && !!g.total;
-  const done = finished ? g.total! : g.done, share = finished ? 1 : g.share;
-  return (
-    <div className={cx(s.progress, big && s.progressBig)} data-testid="progress">
-      {share !== null && <div className={s.progressBar} aria-hidden><span style={{ width: `${Math.min(100, share * 100)}%` }} /></div>}
-      <p className={s.progressText}>
-        {g.total ? <b>{t("doneOf", { done: n(done), total: n(g.total) })}</b> : g.done ? <b>{t("doneN", { done: n(g.done) })}</b> : <span className={ui.hint}>{t("notStarted")}</span>}
-        {share !== null && <span> · {percent(share, locale)}</span>}
-        {todays && <span className={s.today}> · {t("plusToday", { n: n(todays.stitches) })}</span>}
-      </p>
-      {/* the forecast, always said — and when there's none, why (SPEC §15.82) */}
-      {p.status !== "done" && (
-        <p className={s.forecast} data-testid="forecast">
-          <span className={s.forecastLabel}>{t("forecastLabel")}</span>
-          {g.forecast ? t("forecastLine", { date: longDate(g.forecast.day, locale), range: monthOf(g.forecast.early, locale) !== monthOf(g.forecast.late, locale) ? t("forecastRange", { from: monthOf(g.forecast.early, locale), to: monthOf(g.forecast.late, locale) }) : "" })
-            : <span className={ui.hint}>{t(p.status === "paused" ? "forecastPaused" : !g.total ? "forecastNoTotal" : !g.days.length ? "forecastNoDays" : "tooLittle")}</span>}
-        </p>
-      )}
-      <span className={cx(s.progressButtons, extra ? s.progressRow : undefined)}>
-        {extra}
-        {extra ? <span className={s.spacerFlex} /> : null}
-        {(g.done > 0 || p.status === "done") && <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setSharing(true)} data-testid="share-project">{t("share")}</button>}
-      </span>
-      {sharing && <ShareDialog kind="project" project={p} picture={picture.src} photo={picture.photo} done={done} total={g.total} share={share} forecast={g.forecast?.day ?? null}
-        days={p.started && p.finished ? Math.max(1, Math.round((p.finished - p.started) / 86_400_000)) : 0} onClose={() => setSharing(false)} />}
-    </div>
   );
 }
 
@@ -262,89 +301,6 @@ export function useImportProgress() {
       return async () => (await undo()) && (await before());
     }, () => t("progressReplaced", { app: got.app === "xrestyky" ? "Хрестики" : "Pattern Keeper", days: got.days.length, n: got.stitched.toLocaleString(locale) }));
   };
-}
-
-/** A project's history: the chart (crosses by day, the forecast, pauses) and the days, newest first, with its status changes. */
-export function HistoryTab({ p, canEdit }: { p: Project; canEdit: boolean }) {
-  const t = useTranslations("projectsPage");
-  const locale = useLocale();
-  const n = nf(locale);
-  const run = useChange();
-  const g = useProgressOf(p);
-  const [editing, setEditing] = useState<HistoryDay | "new" | null>(null);
-  const [whatIf, setWhatIf] = useState("");
-  const [picked, setPicked] = useState<string | null>(null);
-  const pick = (day: string) => {
-    setPicked(day);
-    document.getElementById(`day-${day}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-  };
-  const events = p.events ?? [];
-  type Row = { day: string; kind: "day"; d: HistoryDay } | { day: string; kind: "event"; status: string };
-  const rows: Row[] = [...g.days.map((d) => ({ day: d.entry.day, kind: "day" as const, d })), ...events.map((e) => ({ day: e.day, kind: "event" as const, status: e.status }))]
-    .sort((a, b) => b.day.localeCompare(a.day) || (a.kind === "event" ? 1 : -1));
-  const weeks = weekly(g.days, locale);
-  // stitching again after a pause: resumed, not started
-  const resumed = (r: { day: string; status: string }) => r.status === "active" && events.some((e) => e.day < r.day && e.status === "paused");
-  const perDay = Number(whatIf) || 0;
-  const stats = [
-    g.pace.overall ? t("paceLine", { n: n(Math.round(g.pace.overall)) }) : null,
-    t("daysStitched", { n: g.days.length }),
-    g.days.length ? t("bestDay", { n: n(Math.max(...g.days.map((d) => d.stitches))) }) : null,
-  ].filter(Boolean).join(" · ");
-  return (
-    <div className={s.history} data-testid="history">
-      <Card title={t("byDayTitle")} meta={g.days.length ? stats : null}
-        actions={canEdit ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setEditing("new")} data-testid="add-day">{t("addDay")}</button> : null}>
-        {g.days.length > 0 ? (
-          <ProgressLine locale={locale} label={t("chartLabel", { name: p.name })} target={g.total} forecast={g.forecast} paused={g.paused} onPick={pick}
-            points={g.days.map((d) => ({ day: d.entry.day, value: d.total, tip: <>{longDate(d.entry.day, locale)}<br /><b>+{n(d.stitches)}</b> · {n(d.total)}{d.done !== null ? ` · ${percent(d.done, locale)}` : ""}</> }))} />
-        ) : <p className={ui.hint}>{t("noHistory")}</p>}
-      </Card>
-      {weeks.length > 1 && (
-        <Card title={t("perWeek")}>
-          <Bars label={t("perWeek")} bars={weeks} />
-        </Card>
-      )}
-      {g.days.length > 0 && g.total && g.left > 0 && p.status !== "done" && (
-        <Card title={t("whatIfTitle")} meta={t("whatIfYearEnd", { n: n(paceToFinishBy(g.left, `${g.until.slice(0, 4)}-12-31`, g.until) ?? 0) })}>
-          <div className={s.whatIf}>
-            <span>{t("whatIfAt")}</span>
-            <input className={cx(ui.input, s.extra)} type="number" min={1} value={whatIf} placeholder={g.pace.recent ? String(Math.round(g.pace.recent)) : "500"} onChange={(e) => setWhatIf(e.target.value)} aria-label={t("whatIfAt")} />
-            <span>{t("whatIfPerDay")}</span>
-            {perDay > 0 && <b>{t("whatIfDone", { date: longDate(dayAtPace(g.left, perDay, g.until)!, locale) })}</b>}
-          </div>
-        </Card>
-      )}
-      {rows.length > 0 && (
-        <Card title={t("daysTitle")} meta={t("daysStitched", { n: g.days.length })} flush>
-          <ul className={s.days}>
-            {rows.map((r) =>
-              r.kind === "event" ? (
-                <li key={`e-${r.day}-${r.status}`} className={s.event}>
-                  <span className={s.dayDate}>{new Date(`${r.day}T12:00:00Z`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "long" })}</span>
-                  <span>{t(`event_${resumed(r) ? "resumed" : r.status}`)}</span>
-                </li>
-              ) : (
-                <li key={r.d.entry.id} id={`day-${r.day}`} className={cx(s.day, picked === r.day && s.flash)} data-testid="history-day">
-                  <span className={s.dayDate}>{new Date(`${r.day}T12:00:00Z`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "long" })}</span>
-                  <b className={s.dayPlus}>+{n(r.d.stitches)}</b>
-                  <span className={s.dayTotal}>{n(r.d.total)}{r.d.done !== null ? ` · ${percent(r.d.done, locale)}` : ""}</span>
-                  <span className={s.dayNote}>{[r.d.entry.minutes ? t("minutesN", { n: r.d.entry.minutes }) : null, r.d.entry.note ? `«${r.d.entry.note}»` : null].filter(Boolean).join(" · ")}</span>
-                  {canEdit && (
-                    <span className={s.dayActions}>
-                      <button type="button" className={ui.iconbtn} onClick={() => setEditing(r.d)} aria-label={t("editDay")} title={t("editDay")}><Icon name="pencil" size={15} /></button>
-                      <DeleteButton label={t("deleteDay")} size={15} testId="delete-day" onClick={() => void run(() => deleteProgress(r.d.entry), () => t("deletedDay", { day: longDate(r.day, locale) }))} />
-                    </span>
-                  )}
-                </li>
-              ),
-            )}
-          </ul>
-        </Card>
-      )}
-      {editing && <LogDialog p={p} total={g.total} doneBefore={editing === "new" ? g.done : editing.total} entry={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
-    </div>
-  );
 }
 
 /** Crosses a week (Monday-started weeks), for the bars. */

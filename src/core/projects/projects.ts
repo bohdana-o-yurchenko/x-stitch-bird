@@ -17,6 +17,49 @@ import type { Pattern } from "../pattern/types";
 export const STATUSES = ["wish", "kitting", "gathered", "planned", "active", "paused", "done"] as const;
 export type Status = (typeof STATUSES)[number];
 /** Not finished. */
+/**
+ * A status change of the diary moved to another day, or (`day` null) taken out (SPEC §15.91). The day it started and
+ * the day it was finished follow: the first *stitching* day, the last *finished* one; the last *started* taken out,
+ * there's no start any more.
+ */
+export function withEvent(p: Project, index: number, day: string | null): Project {
+  const list = [...(p.events ?? [])];
+  const was = list[index];
+  if (!was) return p;
+  let moved: { day: string; status: Status } | null = null;
+  if (day === null) list.splice(index, 1);
+  else list[index] = moved = { ...was, day };
+  // one a day: the one moved there wins, else the last one; in order of days
+  const events = list.filter((e, i) => (moved && e !== moved && e.day === moved.day ? false : e === moved || !list.some((f, j) => j > i && f.day === e.day && f !== moved))).sort((a, b) => a.day.localeCompare(b.day));
+  const at = (d: string) => new Date(`${d}T12:00:00`).getTime();
+  const firstActive = events.find((e) => e.status === "active")?.day;
+  const lastDone = [...events].reverse().find((e) => e.status === "done")?.day;
+  const next: Project = { ...p, events };
+  if (!events.length) delete next.events;
+  // the start: the first *started* left — none left, none (taken out, it's gone; a finish stays: My stats count by it)
+  if (was.status === "active") {
+    if (firstActive) next.started = at(firstActive);
+    else delete next.started;
+  }
+  if (was.status === "done" && p.status === "done" && lastDone) next.finished = at(lastDone);
+  return next;
+}
+
+/**
+ * A date of the diary that isn't a status change, put right (SPEC §15.91): a start or finish known only by its time
+ * (no change of status says it — two on one day, or from before the diary); or (null) a start taken out.
+ */
+export function withDate(p: Project, what: "started" | "finished", day: string | null): Project {
+  if (day === null) {
+    // taken out: a start (a finished project keeps its finish — My stats count by it)
+    const next = { ...p };
+    if (what === "started") delete next.started;
+    return next;
+  }
+  const at = new Date(`${day}T12:00:00`).getTime();
+  return { ...p, [what]: at };
+}
+
 export const isOpen = (s: Status) => s !== "done";
 /** In the queue: its materials are set aside for it, what it lacks is to buy (kitting, kitted, planned, stitching, paused). */
 export const inQueue = (s: Status) => s === "kitting" || s === "gathered" || s === "planned" || s === "active" || s === "paused";

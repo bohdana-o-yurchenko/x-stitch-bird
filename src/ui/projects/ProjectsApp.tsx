@@ -25,6 +25,7 @@ import { lacksOf, projectHref, StarButton, useProjectPicture } from "./parts";
 import { percent, QuickLog, useProgress, useProgressOf } from "./Progress";
 import { replaceProgress } from "@/editor/progress";
 import { useProjectsPage } from "./useProjectsPage";
+import { useKeptScroll } from "./keptScroll";
 import s from "./projects.module.css";
 
 /**
@@ -52,6 +53,9 @@ export default function ProjectsApp() {
     setAdding(id === "done" ? { status: "done" } : { pattern: patterns.find((p) => p.id === id) });
     window.history.replaceState(null, "", window.location.pathname);
   }, [patterns, canEdit]);
+
+  // back from a project: where the list was scrolled (B40)
+  useKeptScroll(allowed && !!projects.items, !!plan || !!projects.failed);
 
   if (!allowed) return null;
   const list = projects.items ? [...projects.items.values()].sort(projectOrder) : null;

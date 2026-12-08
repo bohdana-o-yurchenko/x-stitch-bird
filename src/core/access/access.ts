@@ -21,8 +21,11 @@ export interface Role {
 /** Roles (SPEC §15.79), given by hand on the admin page: designing patterns, stitching them, or both (the switch). */
 export const ROLES = {
   design: { free: "use", home: "patterns" },
-  /** Stitching: projects, their progress, the stash (SPEC §15.70, §15.71, §15.74) — the server keeps them to it. */
-  stitch: { free: "read", home: "projects" },
+  /**
+   * Stitching: projects, their progress, the stash (SPEC §15.70, §15.71, §15.74) — the server keeps them to it. All of
+   * it without Pro too (BACKLOG B62: Pro gives more room, not more rights).
+   */
+  stitch: { free: "use", home: "projects" },
 } as const satisfies Record<string, Role>;
 
 export type RoleId = keyof typeof ROLES;
@@ -69,7 +72,10 @@ export const levelIn = (roles: Readonly<Partial<Record<RoleId, Level>>>, r: Role
 export interface Limits {
   /** Patterns in the account. Saving one more (a new pattern) is refused; changing those it has never is. */
   patterns: number;
-  /** Photos attached to the account's patterns, bytes: photos, their marks, images behind the chart (each once). */
+  /**
+   * The account's space, bytes (BACKLOG B62: one pool): its patterns' photos, marks and images behind the chart, and its
+   * projects' photos and pattern files — each once.
+   */
   photos: number;
   /** The account's versions, bytes, all patterns together; past it the oldest of the least recently changed go. */
   versions: number;
@@ -77,6 +83,6 @@ export interface Limits {
 
 const MB = 1024 * 1024;
 export const PLAN_LIMITS: Readonly<Record<Plan, Limits>> = {
-  free: { patterns: 20, photos: 100 * MB, versions: 25 * MB },
-  pro: { patterns: 20, photos: 100 * MB, versions: 25 * MB },
+  free: { patterns: 20, photos: 150 * MB, versions: 25 * MB },
+  pro: { patterns: 500, photos: 2048 * MB, versions: 25 * MB },
 };

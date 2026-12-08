@@ -26,7 +26,7 @@ import s from "./projects.module.css";
  * What the Projects page and a project's page share (SPEC §15.71): its picture, what it lacks, its ⋯ menu.
  */
 
-/** A project's picture: its pattern's preview, or its own photo (`photo`: fills the box). */
+/** A project's picture: its pattern's preview, or its own photo (`photo`: smooth, not pixelated; both whole and centred). */
 export function useProjectPicture(lib: Library, p: Project, pattern: PatternSummary | undefined): { src: string | null; photo: boolean } {
   const preview = usePreview(lib, pattern);
   const [photo, setPhoto] = useState<{ id: string; url: string | null } | null>(null);
@@ -184,6 +184,7 @@ export function ProjectFacts({ p, pattern }: { p: Project; pattern: PatternSumma
     p.needs ? t("coloursN", { n: p.needs.threads.length + p.needs.beads.length }) : null,
     p.kit ? t("kitNamed", { kit: p.kit }) : null,
     p.started ? t("startedOn", { date: new Date(p.started).toLocaleDateString(locale) }) : null,
+    p.finished && p.status === "done" ? t("finishedOn", { date: new Date(p.finished).toLocaleDateString(locale) }) : null,
   ].filter(Boolean);
   return <p className={ui.hint}>{facts.join(" · ")}</p>;
 }

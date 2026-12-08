@@ -9,6 +9,7 @@ import { beadUnit, canTake, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, FABRI
 import { stashStore } from "@/editor/stash";
 import { cx } from "../common/widgets";
 import { useAmount } from "./StashSection";
+import { AmountField } from "./AmountField";
 import s from "./stashControls.module.css";
 
 export interface CapsuleOption {
@@ -52,12 +53,12 @@ export function useStashSteps(code: string, entry: ColorEntry | undefined) {
  * How much there is; under it, when some is set aside for projects, a thin bar of how much (the words are its hint), and
  * what the open projects lack.
  */
-function Value({ amount, empty, set, all, words, missing }: { amount: string; empty: boolean; set: number; all: number; words: string; missing?: string }) {
+function Value({ amount, empty, set, all, words, missing, field }: { amount: string; empty: boolean; set: number; all: number; words: string; missing?: string; field?: ReactNode }) {
   const split = all > 0 && set > 0;
   return (
-    <span className={s.value} title={all > 0 ? words : undefined}>
-      {/* keyed by itself: a changed amount shows that it changed */}
-      {!(empty && missing) && <b key={amount} className={cx(s.amount, empty && s.empty)} data-testid="row-amount">{empty ? "—" : amount}</b>}
+    <span className={s.value} title={all > 0 && !field ? words : undefined}>
+      {/* keyed by itself: a changed amount shows that it changed; typed into (the Stash view): the field */}
+      {field ?? (!(empty && missing) && <b key={amount} className={cx(s.amount, empty && s.empty)} data-testid="row-amount">{empty ? "—" : amount}</b>)}
       {split && <span className={s.bar} role="img" aria-label={words} data-testid="row-bar"><span style={{ width: `${Math.min(100, (set / all) * 100)}%` }} /></span>}
       {missing && <small className={s.missing} data-testid="row-missing">{missing}</small>}
     </span>
@@ -76,7 +77,7 @@ function Line({ take, value, add, canEdit, none }: { take: CapsuleOption[]; valu
 }
 
 /** Floss or beads in a list's row. Preciosa: a line for each size there is. */
-export function StashControls({ entry, kind, items, held, missing = 0, canEdit }: { entry: ColorEntry; kind: "thread" | "bead"; items: readonly StashItem[]; held: Held | undefined; missing?: number; canEdit: boolean }) {
+export function StashControls({ entry, kind, items, held, missing = 0, canEdit, typed }: { entry: ColorEntry; kind: "thread" | "bead"; items: readonly StashItem[]; held: Held | undefined; missing?: number; canEdit: boolean; typed?: boolean }) {
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
   const amount = useAmount();
@@ -90,7 +91,8 @@ export function StashControls({ entry, kind, items, held, missing = 0, canEdit }
     <div className={cx(s.controls, kind === "bead" && s.beads)} data-testid="row-stash">
       {lines.map((item, at) => {
         const last = at === lines.length - 1, size = item.what === "bead" && item.size && lines.length > 1 ? `${item.size}: ` : "";
-        return <Line key={item.id} {...steps(item)} canEdit={canEdit} none={!items.length} value={<Value amount={size + amount(item)} empty={!items.length} set={last ? set : 0} all={last ? all : 0} words={words} missing={last && missing > 0 ? tp("shortN", { n: n(missing) }) : undefined} />} />;
+        const field = typed ? <AmountField item={item} entry={entry} stored={items.find((x) => x.id === item.id)} words={size + amount(item)} canEdit={canEdit} /> : undefined;
+        return <Line key={item.id} {...steps(item)} canEdit={canEdit} none={!items.length} value={<Value amount={size + amount(item)} empty={!items.length} set={last ? set : 0} all={last ? all : 0} words={words} missing={last && missing > 0 ? tp("shortN", { n: n(missing) }) : undefined} field={field} />} />;
       })}
     </div>
   );
