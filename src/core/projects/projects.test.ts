@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { shoppingList } from "../calculator/shopping";
 import { parsePattern } from "../formats/json/parse";
 import { ALL_SYMBOLS } from "../symbols/symbols";
-import { cleanProject, needsOf, newProject, onFabric, withDate, withEvent, type Project } from "./projects";
+import { cleanProject, makerChoices, needsOf, newProject, onFabric, withDate, withEvent, type Project } from "./projects";
 
 describe("a project's needs (SPEC §15.71)", () => {
   it("come from the pattern's shopping list — floss in metres, beads, the fabric to cut — and are stored as they are", () => {
@@ -89,5 +89,14 @@ describe("taking status changes out of the diary (SPEC §15.91)", () => {
     const a = withEvent(withEvent(q, 2, null), 1, null);
     expect([a.status, a.started, a.events]).toEqual(["active", undefined, [{ day: "2026-12-01", status: "planned" }]]);
     expect(withEvent(a, 0, null).events).toBeUndefined();
+  });
+});
+
+describe("the manufacturer field's choices (SPEC §15.90)", () => {
+  it("one's own makers first, the well-known after, none twice", () => {
+    const list = makerChoices(["Моя майстерня", "dimensions", undefined, " "]);
+    expect(list[0]).toBe("Моя майстерня");
+    expect(list.filter((m) => m.toLowerCase() === "dimensions")).toEqual(["dimensions"]);
+    expect(list).toEqual(expect.arrayContaining(["Нова Слобода", "Tela Artis", "Затишні Хрестики", "ФрузелОк", "Сузір’я Єдинорога"]));
   });
 });

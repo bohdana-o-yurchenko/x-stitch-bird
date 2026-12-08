@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useId, useMemo, useRef, useState, type InputHTMLAttributes } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type InputHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "./cx";
 import type { ControlSize } from "./control";
@@ -8,6 +8,15 @@ import { motion } from "./motion";
 import { popoverStyle, usePopover } from "./usePopover";
 import f from "./field.module.css";
 import s from "./menu.module.css";
+
+/** The list's height at most: about eight choices, then it scrolls (a long list under a field hides the form). */
+const LIST_MAX = 264;
+
+/** The choices that hold what's typed anywhere in them ("ть" finds "Чарівна Мить"), any case; nothing typed: all. */
+export function matchingOptions<T extends ComboOption>(all: readonly T[], typed: string): T[] {
+  const q = typed.trim().toLocaleLowerCase();
+  return q ? all.filter((o) => o.value.toLocaleLowerCase().includes(q) || !!o.hint?.toLocaleLowerCase().includes(q)) : [...all];
+}
 
 export interface ComboOption {
   value: string;
@@ -40,8 +49,7 @@ export function Combobox({ value, onChange, options, createLabel, size = "sm", l
   const { pos, place } = usePopover(input, { open, onClose: close, inside: `[data-combo-list="${id}"]`, match: true });
   const all = useMemo(() => options.map((o) => (typeof o === "string" ? { value: o } : o)), [options]);
   // while typing, the choices that hold the text; just opened, all of them
-  const q = typed ? value.trim().toLowerCase() : "";
-  const shown = q ? all.filter((o) => o.value.toLowerCase().includes(q) || o.hint?.toLowerCase().includes(q)) : all;
+  const shown = typed ? matchingOptions(all, value) : all;
   const text = value.trim();
   const creating = !!createLabel && !!text && !all.some((o) => o.value.toLowerCase() === text.toLowerCase());
   const rows = shown.length + (creating ? 1 : 0);
@@ -51,6 +59,11 @@ export function Combobox({ value, onChange, options, createLabel, size = "sm", l
     setTyped(false);
   };
   const optId = (i: number) => `${id}-o${i}`;
+  // moved to with the arrows: kept in sight in the scrolling list
+  useEffect(() => {
+    if (open && active >= 0) document.getElementById(optId(active))?.scrollIntoView({ block: "nearest" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, active]);
   return (
     <>
       <input
@@ -102,7 +115,7 @@ export function Combobox({ value, onChange, options, createLabel, size = "sm", l
         {...rest}
       />
       {open && pos && rows > 0 && createPortal(
-        <div id={`${id}-list`} data-combo-list={id} role="listbox" className={cx(s.list, motion.popIn)} style={popoverStyle(pos)} onPointerDown={(e) => e.preventDefault()}>
+        <div id={`${id}-list`} data-combo-list={id} role="listbox" className={cx(s.list, motion.popIn)} style={{ ...popoverStyle(pos), maxHeight: Math.min(pos.maxHeight ?? LIST_MAX, LIST_MAX) }} onPointerDown={(e) => e.preventDefault()}>
           {shown.map((o, i) => (
             <div key={`${o.value}|${i}`} id={optId(i)} role="option" aria-selected={o.value === value} className={cx(s.option, i === active && s.active)} onPointerEnter={() => setActive(i)} onClick={() => pick(o.value)}>
               <span>{o.value}</span>

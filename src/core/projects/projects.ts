@@ -71,7 +71,7 @@ export const MAX_FOCUS = 3;
 /** Well-known makers of kits and charts: the manufacturer field's list before one's own (SPEC §15.71). */
 export const KIT_MAKERS = [
   "Dimensions", "Lanarte", "Vervaco", "Bucilla", "Mill Hill", "Bothy Threads", "Heritage Crafts", "Permin",
-  "Чарівна Мить", "Абрис Арт",
+  "Чарівна Мить", "Абрис Арт", "Нова Слобода", "Tela Artis", "Затишні Хрестики", "ФрузелОк", "Сузір’я Єдинорога",
 ] as const;
 
 /** The manufacturer field's choices: one's own (projects' makers, designs' designers) first, then the well-known. */
