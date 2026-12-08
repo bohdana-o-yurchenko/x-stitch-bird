@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type DragEvent, type HTMLAttributes, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ProjectPlan } from "@/core/projects/plan";
 import { QUEUE_ORDER, type Project, type Status } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
@@ -14,8 +14,8 @@ import { Tile } from "../common/Tiles";
 import { ListRow, listRowAboveClass } from "../common/ListRow";
 import { useChange, useFlash } from "./changes";
 import { FinishDialog } from "./FinishDialog";
-import { DaysLeft } from "./Progress";
-import { lacksOf, ProjectChips, projectHref, ProjectMenu, useProjectPicture } from "./parts";
+import { DaysLeft, percent, useProgressOf } from "./Progress";
+import { lacksOf, NeedsDot, ProjectChips, projectHref, ProjectMenu, useProjectPicture } from "./parts";
 import s from "./projects.module.css";
 import { Button, Card, IconButton } from "../kit";
 
@@ -244,14 +244,22 @@ function ProjectLine({ lib, p, plan, pattern, patterns, canEdit, onNotice, withS
   );
 }
 
-/** Gallery: the picture, the name, the chips; ↑ ↓ on hover. */
+/**
+ * Gallery: the picture (a thin bar of how far, once anything is stitched), the name; under it what it lacks as a dot,
+ * the maker (its status when not grouped by it) and the days left; ↑ ↓ on hover.
+ */
 function ProjectCard({ lib, p, plan, pattern, patterns, canEdit, onNotice, withStatus, flash, over, movable, first, last, onNudge, drag }: ItemProps) {
   const t = useTranslations("projectsPage");
+  const locale = useLocale();
   const pic = useProjectPicture(lib, p, pattern);
+  const { share } = useProgressOf(p);
+  const stitched = share !== null && share > 0 && p.status !== "wish" ? share : null;
+  const second = withStatus ? t(`status_${p.status}`) : p.maker;
   return (
     <div className={cx(s.tileWrap, flash && s.flash, over && s.dropBeforeTile)} {...drag} style={{ viewTransitionName: `q-${p.id.slice(8)}` }}>
       <Tile noDrag href={projectHref(p)} src={pic.src} photo={pic.photo} title={p.name} label={t("openProject", { name: p.name })} testId="project-item"
-        sub={<span className={s.tileChips}>{p.maker && !withStatus && <span className={s.makerChip}>{p.maker}</span>}<ProjectChips p={p} plan={plan} withStatus={withStatus} /><DaysLeft p={p} className={s.daysLeft} /></span>}
+        bar={stitched} barLabel={stitched !== null ? `${t("progressTitle")}: ${percent(stitched, locale)}` : undefined}
+        sub={<span className={s.tileChips}><NeedsDot p={p} plan={plan} />{second && <span className={s.tileMaker} title={second}>{second}</span>}<DaysLeft p={p} className={s.daysLeft} /></span>}
         menu={<>
           {movable && <Nudge p={p} first={first} last={last} onNudge={onNudge} />}
           <ProjectMenu project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />

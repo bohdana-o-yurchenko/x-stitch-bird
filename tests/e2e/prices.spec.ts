@@ -40,5 +40,5 @@ test("prices are set once and summed: the shopping list, a project's to buy and 
   await expect(page.getByTestId("cost-toBuy")).toContainText("1 without a price");
   await page.goto("/en/projects/abcd1234");
   await expect(page.getByTestId("cost-all")).toContainText(`${4 * 45 + 2 * 60}`);
-  await expect(page.getByTestId("days-left")).toContainText(`${24000 / 400} days`);
+  await expect(page.getByTestId("stitches-plan")).toContainText(`${24000 / 400} days`);
 });

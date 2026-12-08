@@ -179,19 +179,21 @@ export function ProjectChips({ p, plan, withStatus }: { p: Project; plan: Projec
   );
 }
 
-/** What a project is, in one line: its pattern's size, its colours, its kit. */
-export function ProjectFacts({ p, pattern }: { p: Project; pattern: PatternSummary | undefined }) {
+/**
+ * What it lacks, as a dot (the gallery's cards): green ✓ all there, yellow N missing, grey N it would lack (wished-for).
+ * Nothing when it has no needs or isn't open. The words are its title and name.
+ */
+export function NeedsDot({ p, plan }: { p: Project; plan: ProjectPlan | undefined }) {
   const t = useTranslations("projectsPage");
-  const th = useTranslations("home");
-  const locale = useLocale();
-  const facts = [
-    pattern ? th("size", { w: pattern.w, h: pattern.h }) : p.file ? th("size", { w: p.file.w, h: p.file.h }) : p.patternId ? t("patternGone") : t("noPattern"),
-    p.needs ? t("coloursN", { n: p.needs.threads.length + p.needs.beads.length }) : null,
-    p.kit ? t("kitNamed", { kit: p.kit }) : null,
-    p.started ? t("startedOn", { date: new Date(p.started).toLocaleDateString(locale) }) : null,
-    p.finished && p.status === "done" ? t("finishedOn", { date: new Date(p.finished).toLocaleDateString(locale) }) : null,
-  ].filter(Boolean);
-  return <p className={ui.hint}>{facts.join(" · ")}</p>;
+  if (!isOpen(p.status) || !plan || !p.needs) return null;
+  const lacks = lacksOf(plan);
+  const wish = p.status === "wish";
+  const words = lacks ? t(wish ? "wouldLackN" : "lacksN", { n: lacks }) : t(wish ? "wouldHave" : "allThere");
+  return (
+    <span className={cx(s.needsDot, wish ? s.needsWish : lacks ? s.needsLack : s.needsAll)} title={words} role="img" aria-label={words} data-testid="needs-dot">
+      {lacks ? lacks : "✓"}
+    </span>
+  );
 }
 
 /**

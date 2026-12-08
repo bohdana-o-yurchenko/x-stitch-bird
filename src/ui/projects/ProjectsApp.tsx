@@ -8,7 +8,7 @@ import type { Library } from "@/editor/library";
 import { projectsStore } from "@/editor/projects";
 import type { PatternSummary } from "@/editor/types";
 import { Link, useRouter } from "@/i18n/navigation";
-import { ui } from "../common/widgets";
+import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { EmptyState } from "../common/EmptyState";
 import { ListHead, listSearchClass, ViewSwitch } from "../common/ListHead";
@@ -154,7 +154,9 @@ function FocusCard({ lib, p, pattern, plan, canEdit, onNotice }: { lib: Library;
   const g = useProgressOf(p);
   const guess = useGuess(p, g);
   const n = (x: number) => x.toLocaleString(locale);
-  const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+  const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+  // the pace, then when it'd be done: short, each kept whole — a narrow card puts the date on a line of its own
+  const line = [g.pace.recent ? t("paceShort", { n: n(Math.round(g.pace.recent)) }) : null, g.forecast ? t("forecastShort", { date: date(g.forecast.day) }) : guess ? t("daysLeftShort", { days: guess.days }) : null].filter(Boolean);
   return (
     <TopCard href={projectHref(p)} src={pic.src} photo={pic.photo} title={p.name} label={t("openProject", { name: p.name })} sub={p.maker} testId="focus-card"
       corner={<StarButton p={p} canEdit={canEdit} onNotice={onNotice} size={16} />}
@@ -164,7 +166,7 @@ function FocusCard({ lib, p, pattern, plan, canEdit, onNotice }: { lib: Library;
         {g.total ? <b>{t("doneOf", { done: n(g.done), total: n(g.total) })}</b> : g.done ? <b>{t("doneN", { done: n(g.done) })}</b> : <span className={ui.hint}>{t("notStarted")}</span>}
         {g.share !== null && ` · ${percent(g.share, locale)}`}
       </p>
-      <p className={ui.hint}>{[g.pace.recent ? t("paceLine", { n: n(Math.round(g.pace.recent)) }) : null, g.forecast ? t("forecastShort", { date: date(g.forecast.day) }) : guess ? t("forecastGuessShort", { days: guess.days }) : null].filter(Boolean).join(" · ") || "\u00a0"}</p>
+      <p className={cx(ui.hint, s.focusLine)} title={g.pace.recent ? t("paceLine", { n: n(Math.round(g.pace.recent)) }) : undefined}>{line.length ? line.map((x) => <span key={x}>{x}</span>) : "\u00a0"}</p>
       {plan && plan.project.needs && lacksOf(plan) > 0 && <p className={s.focusLacks}>{t("lacksN", { n: lacksOf(plan) })}</p>}
     </TopCard>
   );

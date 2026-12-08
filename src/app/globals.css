@@ -26,6 +26,8 @@
   --sel2: color-mix(in srgb, var(--accent) 7%, var(--panel));
   --warn-bg: #fff4d6;
   --warn-line: #ebd28e;
+  --warn: #e0a526; /* a yellow mark: something missing */
+  --on-warn: #2b2010;
   --danger: #b3261e;
   --danger-bg: #fbe8e6;
   --on-danger: #fff;
@@ -115,6 +117,7 @@
   --sel2: color-mix(in srgb, var(--accent) 10%, var(--panel));
   --warn-bg: #3b3527;
   --warn-line: #8a7643;
+  --warn: #f1c453;
   --danger: #ff6e6e;
   --danger-bg: #43282f;
   --on-danger: #1d1e27;
@@ -150,6 +153,7 @@
   --sel2: color-mix(in srgb, var(--accent) 8%, var(--panel));
   --warn-bg: #2b2716;
   --warn-line: #7a6a3a;
+  --warn: #e8c15a;
   --danger: #ff6e6e;
   --danger-bg: #3a1f22;
   --on-danger: #000000;

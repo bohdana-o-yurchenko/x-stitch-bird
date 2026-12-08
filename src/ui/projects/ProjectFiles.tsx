@@ -85,7 +85,7 @@ export function ProjectFiles({ p, lib, pattern, canEdit, onPatterns, onNotice }:
           </>}>
           <div className={s.fileRow}>
             <span className={cx(s.thumb, s.fileTile)} aria-hidden>{ext ? `.${ext}` : ""}</span>
-            <span className={s.fileWhat}><b title={p.file.name}>{p.file.name}</b><small className={ui.hint}>{t("fileFacts", { w: p.file.w, h: p.file.h, kb: kb(p.file.size) })}</small></span>
+            <span className={s.fileWhat}><b title={p.file.name}>{p.file.name}</b><small className={ui.hint}>{t("fileFacts", { w: p.file.w, h: p.file.h, kb: kb(p.file.size), stitches: p.needs?.stitches && !p.needs.manual ? ` · ${t("crossesCount", { n: p.needs.stitches })}` : "" })}</small></span>
           </div>
         </Card>
       )}
@@ -99,6 +99,15 @@ function OwnPattern({ lib, pattern, designer, busy, onSave }: { lib: Library; pa
   const tf = useTranslations("fileMenu");
   const th = useTranslations("home");
   const src = usePreview(lib, pattern);
+  // its crosses, once its details are read (its summary's, until then)
+  const [details, setDetails] = useState(pattern.details ?? null);
+  useEffect(() => {
+    let live = true;
+    void lib.details(pattern).then((d) => live && d && setDetails(d));
+    return () => {
+      live = false;
+    };
+  }, [lib, pattern]);
   return (
     <Card title={t("ownPattern")} testId="project-own-pattern"
       actions={<>
@@ -112,7 +121,7 @@ function OwnPattern({ lib, pattern, designer, busy, onSave }: { lib: Library; pa
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {src && <img src={src} alt="" />}
         </span>
-        <span className={s.fileWhat}><b>{pattern.name}</b><small className={ui.hint}>{th("size", { w: pattern.w, h: pattern.h })}{pattern.designer ? ` · ${pattern.designer}` : ""}</small></span>
+        <span className={s.fileWhat}><b>{pattern.name}</b><small className={ui.hint}>{th("size", { w: pattern.w, h: pattern.h })}{details?.stitches ? ` · ${t("crossesCount", { n: details.stitches })}` : ""}{pattern.designer ? ` · ${pattern.designer}` : ""}</small></span>
       </div>
     </Card>
   );

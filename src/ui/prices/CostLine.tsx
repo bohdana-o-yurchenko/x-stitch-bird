@@ -10,6 +10,14 @@ import { PricesDialog } from "./PricesDialog";
 import { money, usePrices } from "./usePrices";
 import s from "./prices.module.css";
 
+/** What each sum costs, the prices and what they price — null while the prices (or the sums) load. */
+export function useCost(sums: { label: "toBuy" | "all"; lines: PriceLine[] }[] | null) {
+  const { prices } = usePrices();
+  if (!prices || !sums) return null;
+  const set = !!(Object.keys(prices.floss).length + Object.keys(prices.beads).length + Object.keys(prices.fabric).length);
+  return { prices, set, costs: sums.map((x) => ({ ...x, cost: costOf(x.lines, prices) })), keys: keysOf(sums.flatMap((x) => x.lines)) };
+}
+
 /**
  * What something costs (BACKLOG B56), in one line: each sum labelled (to buy, all materials), how many things have no
  * price; *Prices…* beside it. No prices yet: a word that they can be set. Its place is kept while the prices load.
@@ -23,14 +31,12 @@ export function CostLine({ sums, stacked, testId }: {
 }) {
   const t = useTranslations("prices");
   const locale = useLocale();
-  const { prices } = usePrices();
+  const cost = useCost(sums);
   const canEdit = useRole("stitch") === "use";
   const [open, setOpen] = useState(false);
   const cls = cx(s.cost, stacked && s.stacked);
-  if (!prices || !sums) return <p className={cls} aria-busy="true">{"\u00a0"}</p>;
-  const set = !!(Object.keys(prices.floss).length + Object.keys(prices.beads).length + Object.keys(prices.fabric).length);
-  const costs = sums.map((x) => ({ ...x, cost: costOf(x.lines, prices) }));
-  const keys = keysOf(sums.flatMap((x) => x.lines));
+  if (!cost) return <p className={cls} aria-busy="true">{"\u00a0"}</p>;
+  const { prices, set, costs, keys } = cost;
   return (
     <p className={cls} data-testid={testId}>
       {!set ? <span className={ui.hint}>{t("none")}</span>

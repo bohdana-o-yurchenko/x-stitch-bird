@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { skeinMetres } from "@/core/calculator/skeins";
 import { toBuyFor, type Line, type Plan, type ProjectPlan } from "@/core/projects/plan";
 import { isOpen, keepNeeded, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
@@ -16,13 +16,13 @@ import home from "../home/home.module.css";
 import { AllSet, BuyLists } from "./BuyLists";
 import { FinishDialog } from "./FinishDialog";
 import { ColourRows } from "./ColourRows";
-import { keepProjectPhoto, lacksOf, pickProjectPhoto, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
+import { keepProjectPhoto, lacksOf, pickProjectPhoto, projectHref, ProjectMenu, useProjectPicture } from "./parts";
 import { useChange, useFlash } from "./changes";
 import { libraryColor } from "@/core/catalog/catalog";
 import { makeColor, type ColorEntry } from "@/core/color/colorEntry";
 import type { CustomColor } from "@/core/pattern/types";
-import { DaysLeft, ProgressCard } from "./Progress";
-import { CostLine } from "../prices/CostLine";
+import { ProgressCard } from "./Progress";
+import { InlineText, ProjectInfo } from "./ProjectInfo";
 import { needsLines, toBuyLines } from "@/core/stash/prices";
 import { StarButton } from "./parts";
 import { FabricLine } from "./FabricLine";
@@ -42,7 +42,7 @@ import { useChoice } from "../threads/useChoice";
 import { useStitchOnly } from "../account/mode";
 import { usePastedImage } from "../hooks/usePastedImage";
 import s from "./projects.module.css";
-import { Button, buttonClass, ButtonGroup, Card, CardSkeleton, controlClass, fieldClass, GroupItem, iconButtonClass, Loading, Menu, NumberField, numClass, Placeholder, Skeleton, Table, TableSkeleton, Tabs } from "../kit";
+import { Button, buttonClass, ButtonGroup, Card, CardSkeleton, fieldClass, GroupItem, iconButtonClass, Loading, Menu, NumberField, numClass, Placeholder, Skeleton, Table, TableSkeleton, Tabs } from "../kit";
 
 const one = (n: number) => Math.round(n * 10) / 10;
 const skeinsOf = (metres: number, brand: string) => (metres > 0 ? Math.ceil(metres / skeinMetres({ brand }) - 1e-9) : 0);
@@ -59,7 +59,6 @@ export default function ProjectPage({ id }: { id: string }) {
   const tc = useTranslations("common");
   const tr = useTranslations("roles");
   const router = useRouter();
-  const locale = useLocale();
   // stitching only (SPEC §15.80): the pattern isn't opened in the editor — said plainly
   const stitchOnly = !!useStitchOnly();
   const { lib, allowed, projects, stash, plan, patterns, canEdit, refreshPatterns } = useProjectsPage();
@@ -146,8 +145,8 @@ export default function ProjectPage({ id }: { id: string }) {
   return (
     <div className={cx(home.page, s.fixedPage)}>
       <main className={cx(home.main, s.wideMain, s.fixedMain)} data-testid="project-view">
-        {/* the way back: in the empty room left of the columns, else above them */}
-        {back}
+        {/* the way back: in the empty room left of the columns, else above the name */}
+        <Link href="/projects" className={cx(s.back, s.backGutter)}>{t("backToProjects")}</Link>
         <div className={s.workspace}>
           {/* the project itself: like the print dialog's settings, a column of labelled groups — staying in view (with
               the way back) while the rest scrolls */}
@@ -157,42 +156,39 @@ export default function ProjectPage({ id }: { id: string }) {
               {pic.src ? <img src={pic.src} alt="" className={cx(pic.photo && s.pictureFill)} /> : !p.patternId && canEdit ? <Button size="sm" title={t("pastePhotoHint")} onClick={() => void photo()}>{t("addPhoto")}</Button> : null}
             </div>
             <div className={s.titleBlock}>
+              <Link href="/projects" className={cx(s.back, s.backSide)}>{t("backToProjects")}</Link>
               <h1 className={s.projectName}>
                 <InlineText value={p.name} label={t("name")} canEdit={canEdit} required testId="project-name" onSave={(name) => projectsStore.update(p.id, { name })} />
               </h1>
               <p className={s.maker}>
                 <InlineText value={p.maker ?? ""} label={t("maker")} placeholder={t("addMaker")} canEdit={canEdit} testId="project-maker" onSave={(maker) => projectsStore.update(p.id, { maker: maker || undefined })} />
               </p>
-              <ProjectFacts p={p} pattern={pattern} />
-              {!p.patternId && !p.file && (
-                <p className={s.factLine}>
-                  <span>{t("stitchesLabel")}:</span>
-                  <InlineText value={p.stitches ? p.stitches.toLocaleString(locale) : ""} label={t("stitchesLabel")} placeholder={t("addStitches")} numeric canEdit={canEdit} testId="project-stitches"
-                    onSave={(v) => projectsStore.update(p.id, { stitches: Math.round(Number(v.replace(/[\s\u00a0]/g, ""))) > 0 ? Math.round(Number(v.replace(/[\s\u00a0]/g, ""))) : undefined })} />
-                </p>
-              )}
-              {/* how long it'd take, started or not (B53) */}
-              <p className={ui.hint}><DaysLeft p={p} /></p>
-              {/* what it costs (B56): what's left to buy, and all its materials (not what came in the kit) */}
-              {open && p.needs && <CostLine stacked testId="project-cost" sums={pp ? [{ label: "toBuy", lines: toBuyLines(toBuyFor(pp), new Set(onItsWay(stash.items).map((i) => i.ref))) }, { label: "all", lines: needsLines(p) }] : null} />}
+              {/* what it is, how long it'd take, what it costs: one list, labels left (B53, B56) */}
+              <ProjectInfo p={p} pattern={pattern} canEdit={canEdit}
+                sums={!open || !p.needs ? undefined : pp ? [{ label: "toBuy", lines: toBuyLines(toBuyFor(pp), new Set(onItsWay(stash.items).map((i) => i.ref))) }, { label: "all", lines: needsLines(p) }] : null} />
             </div>
             {/* its status, one button (as StoryGraph's): the menu has all six, each with what it means */}
             <div className={s.statusPick}>
-              {canEdit ? (
-                <Menu className={cx(buttonClass(), s.statusBtn)} title={t("status")} testId="project-status"
-                  label={<><span className={s.statusDot} data-status={p.status} aria-hidden /><span>{t(`status_${p.status}`)}</span><span className={s.statusCaret} aria-hidden>▾</span></>}
-                  items={STATUSES.map((st) => ({ label: t(`status_${st}`), checked: p.status === st, testId: `status-${st}`, onClick: () => p.status !== st && setStatus(st) }))} />
-              ) : (
-                <span className={cx(buttonClass(), s.statusBtn)} data-testid="project-status"><span className={s.statusDot} data-status={p.status} aria-hidden /><span>{t(`status_${p.status}`)}</span></span>
-              )}
+              {/* its status, ★ and ⋯ in one row: what's done with the project, together */}
+              <div className={s.statusRow}>
+                {canEdit ? (
+                  <Menu className={cx(buttonClass(), s.statusBtn)} title={t("status")} testId="project-status"
+                    label={<><span className={s.statusDot} data-status={p.status} aria-hidden /><span>{t(`status_${p.status}`)}</span><span className={s.statusCaret} aria-hidden>▾</span></>}
+                    items={STATUSES.map((st) => ({ label: t(`status_${st}`), checked: p.status === st, testId: `status-${st}`, onClick: () => p.status !== st && setStatus(st) }))} />
+                ) : (
+                  <span className={cx(buttonClass(), s.statusBtn)} data-testid="project-status"><span className={s.statusDot} data-status={p.status} aria-hidden /><span>{t(`status_${p.status}`)}</span></span>
+                )}
+                <StarButton p={p} canEdit={canEdit} onNotice={setNotice} />
+                <ProjectMenu project={p} canEdit={canEdit} onNotice={setNotice} onDeleted={() => router.replace("/projects")} lib={lib} patterns={patterns} />
+              </div>
               <p className={s.statusHint} data-testid="status-hint">{pp?.place ? <b>{t("placeTitle", { n: pp.place })}. </b> : null}{t(`statusHint_${p.status}`)}</p>
             </div>
             {!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
-            <div className={s.sideActions}>
-              {!p.patternId && !p.file && canEdit && p.image && <Button className={s.mainAction} title={t("pastePhotoHint")} onClick={() => void photo()}>{t("changePhoto")}</Button>}
-              <StarButton p={p} canEdit={canEdit} onNotice={setNotice} />
-              <ProjectMenu project={p} canEdit={canEdit} onNotice={setNotice} onDeleted={() => router.replace("/projects")} lib={lib} patterns={patterns} />
-            </div>
+            {!p.patternId && !p.file && canEdit && p.image && (
+              <div className={s.sideActions}>
+                <Button className={s.mainAction} title={t("pastePhotoHint")} onClick={() => void photo()}>{t("changePhoto")}</Button>
+              </div>
+            )}
 
             {pattern && stitchOnly && <p className={cx(ui.hint, s.roleNote)} data-testid="pattern-not-editable">{tr("patternNote")}</p>}
 
@@ -235,40 +231,6 @@ export default function ProjectPage({ id }: { id: string }) {
 
 /** Started: stitching, paused or finished — its progress comes first. */
 const isStarted = (st: Status) => st === "active" || st === "paused" || st === "done";
-
-/** Text shown as it is, edited where it is (a click): Enter or leaving it saves, Esc puts it back. */
-function InlineText({ value, label, placeholder, canEdit, required, numeric, testId, onSave }: {
-  value: string;
-  label: string;
-  placeholder?: string;
-  canEdit: boolean;
-  required?: boolean;
-  numeric?: boolean;
-  testId?: string;
-  onSave: (v: string) => Promise<unknown>;
-}) {
-  const [editing, setEditing] = useState<string | null>(null);
-  if (!canEdit) return value ? <span>{value}</span> : null;
-  if (editing === null)
-    return (
-      <button type="button" className={cx(s.inline, !value && s.inlineEmpty)} onClick={() => setEditing(value)} title={label} aria-label={`${label}: ${value || placeholder || ""}`} data-testid={testId}>
-        {value || placeholder}
-        <Icon name="pencil" size={13} />
-      </button>
-    );
-  const done = (save: boolean) => {
-    const v = editing.trim();
-    setEditing(null);
-    if (save && v !== value && (v || !required)) void onSave(v);
-  };
-  return (
-    <input className={cx(controlClass(), s.inlineInput)} autoFocus value={editing} aria-label={label} placeholder={placeholder} inputMode={numeric ? "numeric" : undefined} data-testid={testId ? `${testId}-input` : undefined}
-      onChange={(e) => setEditing(e.target.value)} onBlur={() => done(true)} onKeyDown={(e) => {
-        if (e.key === "Enter") done(true);
-        if (e.key === "Escape") done(false);
-      }} />
-  );
-}
 
 /** Where a category comes from, in its card's head: kit | stash (switching it resets its colours' own switches). */
 function SourceSwitch({ pp, c, canEdit }: { pp: ProjectPlan; c: Category; canEdit: boolean }) {

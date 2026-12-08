@@ -35,7 +35,7 @@ function Picture({ src, photo }: { src: string | null; photo?: boolean }) {
 }
 
 /** A card: its picture (opens it), a name, a line under it, a menu. `onPick` instead of a link: a choice (a picker). */
-export function Tile({ href, onPick, picked, src, photo, overlay, title, sub, menu, label, testId, noDrag }: {
+export function Tile({ href, onPick, picked, src, photo, overlay, bar, barLabel, title, sub, menu, label, testId, noDrag }: {
   href?: Href;
   onPick?: () => void;
   picked?: boolean;
@@ -43,6 +43,9 @@ export function Tile({ href, onPick, picked, src, photo, overlay, title, sub, me
   photo?: boolean;
   /** Shown over the picture while pointing at it (the size). */
   overlay?: ReactNode;
+  /** How far (0–1), as a thin bar along the picture's foot; none: no bar. */
+  bar?: number | null;
+  barLabel?: string;
   title: string;
   sub?: ReactNode;
   menu?: ReactNode;
@@ -56,6 +59,7 @@ export function Tile({ href, onPick, picked, src, photo, overlay, title, sub, me
     <>
       <Picture src={src} photo={photo} />
       {overlay && <span className={s.size}>{overlay}</span>}
+      {bar != null && <span className={s.bar} title={barLabel} data-testid="tile-bar"><span style={{ transform: `scaleX(${Math.min(1, Math.max(0, bar))})` }} /></span>}
     </>
   );
   return (

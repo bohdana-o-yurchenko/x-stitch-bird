@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { dayAtPace, daysLeft, DEFAULT_PACE, forecast as forecastOf, history, pace as paceOf, paceToFinishBy, pausedSpans, today, totalOf, usualPace, type HistoryDay, type ProgressEntry } from "@/core/projects/progress";
+import { dayAtPace, daysBetween, daysLeft, DEFAULT_PACE, forecast as forecastOf, history, pace as paceOf, paceToFinishBy, pausedSpans, today, totalOf, usualPace, type HistoryDay, type ProgressEntry } from "@/core/projects/progress";
 import type { Project } from "@/core/projects/projects";
 import { progressStore, putProgress, replaceProgress, type ProgressState } from "@/editor/progress";
 import { projectsStore, snapshot } from "@/editor/projects";
@@ -35,6 +35,14 @@ export function useProgress(): ProgressState {
   return user ? st : NONE;
 }
 
+/** The days are in (or there are none to wait for: signed out). */
+export function useProgressReady(): boolean {
+  const level = useRole("stitch");
+  const { data } = useSession();
+  const { byProject } = useProgress();
+  return level === "none" || !data?.user?.id || !!byProject;
+}
+
 /** One's usual pace over all projects (B53); null until the days are in, or with too little to go on. */
 export function useUsualPace(): number | null {
   const { byProject } = useProgress();
@@ -54,8 +62,8 @@ export function useGuess(p: Project, g: ReturnType<typeof useProgressOf>): { day
 }
 
 /**
- * *≈ N days of stitching left* (B53) for any project not finished whose crosses are known — started or not: at its
- * forecast's pace, else the guess's; why, on hover. Its place is kept while the days load (nothing shifts).
+ * *≈ N days* (B53) for any project not finished whose crosses are known — started or not: at its forecast's pace,
+ * else the guess's; why, on hover. Its place is kept while the days load (nothing shifts). The lists' cards.
  */
 export function DaysLeft({ p, className }: { p: Project; className?: string }) {
   const t = useTranslations("projectsPage");
@@ -68,7 +76,27 @@ export function DaysLeft({ p, className }: { p: Project; className?: string }) {
   if (g.loaded && !at) return null;
   return (
     <span className={className} title={at ? t("forecastGuess", { days: at.days, n: at.perDay.toLocaleString(locale), why: at.why }) : undefined} data-testid="days-left">
-      {at ? t("forecastGuessShort", { days: at.days }) : "\u00a0"}
+      {at ? t("daysLeftShort", { days: at.days }) : "\u00a0"}
+    </span>
+  );
+}
+
+/**
+ * A project's page, under its picture: all its crosses and how long they'd take at one's usual pace (all projects,
+ * the last 12 weeks; DEFAULT_PACE without enough days) — the same for any status, so it's a target to beat; what
+ * this project's own days say is the Progress card's forecast. Its place is kept while the days load.
+ */
+export function StitchesPlan({ p, className }: { p: Project; className?: string }) {
+  const t = useTranslations("projectsPage");
+  const locale = useLocale();
+  const ready = useProgressReady();
+  const usual = useUsualPace();
+  const total = totalOf(p);
+  if (!total) return null;
+  const perDay = usual ?? DEFAULT_PACE;
+  return (
+    <span className={className} title={t("stitchesPlanTitle")} data-testid="stitches-plan">
+      {ready ? t("stitchesPlan", { days: daysLeft(total, perDay), n: Math.round(perDay).toLocaleString(locale), why: usual ? "usual" : "first" }) : "\u00a0"}
     </span>
   );
 }
@@ -111,7 +139,6 @@ export function ProgressCard({ p, canEdit, picture }: { p: Project; canEdit: boo
   const [by, setBy] = useState<"day" | "week">("day");
   const [whatIf, setWhatIf] = useState("");
   const g = useProgressOf(p);
-  const guess = useGuess(p, g);
   const todays = g.days.find((d) => d.entry.day === g.until);
   // finished is all of it, logged or not (a project from before the app has no days)
   const finished = p.status === "done" && !!g.total;
@@ -151,8 +178,7 @@ export function ProgressCard({ p, canEdit, picture }: { p: Project; canEdit: boo
         {p.status !== "done" && (
           <p className={s.forecast} data-testid="forecast">
             <span className={s.forecastLabel}>{t("forecastLabel")}</span>
-            {g.forecast ? <span>{t("forecastLine", { date: longDate(g.forecast.day, locale), range: monthOf(g.forecast.early, locale) !== monthOf(g.forecast.late, locale) ? t("forecastRange", { from: monthOf(g.forecast.early, locale), to: monthOf(g.forecast.late, locale) }) : "" })}</span>
-              : guess ? <span data-testid="forecast-guess">{t("forecastGuess", { days: guess.days, n: n(guess.perDay), why: guess.why })}</span>
+            {g.forecast ? <span>{t("forecastLine", { date: longDate(g.forecast.day, locale), days: Math.max(1, daysBetween(g.until, g.forecast.day)), range: monthOf(g.forecast.early, locale) !== monthOf(g.forecast.late, locale) ? t("forecastRange", { from: monthOf(g.forecast.early, locale), to: monthOf(g.forecast.late, locale) }) : "" })}</span>
               : <span className={ui.hint}>{t(p.status === "paused" ? "forecastPaused" : !g.total ? "forecastNoTotal" : !g.days.length ? "forecastNoDays" : "tooLittle")}</span>}
             {askWhatIf && (
               <span className={s.whatIf} title={yearEnd ? t("whatIfYearEnd", { n: n(yearEnd) }) : undefined}>

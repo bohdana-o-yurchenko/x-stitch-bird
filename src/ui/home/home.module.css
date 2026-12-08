@@ -196,6 +196,21 @@
 .linkCard:hover .size {
   opacity: 1;
 }
+/* how far it's stitched: a thin bar along the picture's foot */
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+}
 .preview img.photo {
   inset: 0;
   width: 100%;

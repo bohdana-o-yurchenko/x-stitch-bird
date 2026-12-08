@@ -50,7 +50,7 @@ export function today(now = new Date()): string {
   return `${now.getFullYear()}-${z(now.getMonth() + 1)}-${z(now.getDate())}`;
 }
 const dayMs = (d: string) => Date.parse(`${d}T00:00:00Z`);
-const daysBetween = (a: string, b: string) => Math.round((dayMs(b) - dayMs(a)) / 86_400_000);
+export const daysBetween = (a: string, b: string) => Math.round((dayMs(b) - dayMs(a)) / 86_400_000);
 export const addDays = (d: string, n: number) => new Date(dayMs(d) + n * 86_400_000).toISOString().slice(0, 10);
 
 /** At most this many days added at once (a year and a half): a mistyped year doesn't make thousands. */

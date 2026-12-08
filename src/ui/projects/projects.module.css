@@ -669,9 +669,6 @@
 }
 
 /* ——— the redesign (2026-12-02): like the print dialog — a column of labelled groups beside the content ——— */
-.wideMain {
-  max-width: 1240px;
-}
 .workspace {
   display: grid;
   grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
@@ -681,7 +678,7 @@
 .side {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 .picture {
   position: relative;
@@ -721,8 +718,8 @@
 .projectName {
   margin: 0;
   font-family: var(--font-serif), serif;
-  font-size: 28px;
-  line-height: 1.15;
+  font-size: 22px;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 .sideActions {
@@ -750,6 +747,15 @@
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
+}
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.statusRow > :first-child {
+  flex: 1;
+  min-width: 0;
 }
 .statusBtn {
   justify-content: flex-start;
@@ -1031,16 +1037,27 @@
   color: var(--muted);
   font-size: 15px;
 }
-.factLine {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  margin: 0;
+/* a project's facts under its name: labels left, values right, one type */
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 10px 0 0;
   font-size: 13.5px;
+  line-height: 1.4;
+}
+.facts dt {
   color: var(--muted);
 }
-.factLine .inline {
+.facts dd {
+  margin: 0;
+  min-width: 0;
   color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.factsMuted {
+  color: var(--muted);
 }
 
 /* kit | stash in a material card's head */
@@ -1104,6 +1121,18 @@
 .focusFigures {
   font-size: 14px;
 }
+/* the pace · the day it'd be done: each whole, the second on its own line when the card is narrow */
+.focusLine {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.35em;
+}
+.focusLine > span {
+  white-space: nowrap;
+}
+.focusLine > span + span::before {
+  content: "· ";
+}
 .focusLacks {
   color: var(--accent);
   font-size: 12.5px;
@@ -1161,6 +1190,43 @@
 .dropBeforeTile {
   box-shadow: -4px 0 0 var(--accent);
 }
+/* what a project lacks, as a dot: green ✓, yellow N, grey N (would lack) */
+.needsDot {
+  flex: none !important;
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.needsAll {
+  background: var(--success);
+  color: var(--surface);
+}
+.needsLack {
+  background: var(--warn);
+  color: var(--on-warn);
+}
+.needsWish {
+  background: var(--surface2);
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+/* the maker takes what's left and ends in "…"; the days left keep theirs */
+.tileMaker {
+  flex: 1 1 auto !important;
+  color: var(--ink);
+}
+.tileChips > .daysLeft {
+  flex: none;
+  margin-left: auto;
+}
+
 /* a card's chips in one row, every card alike: what doesn't fit ends in "…" */
 .tileChips {
   display: flex;
@@ -1169,6 +1235,7 @@
   gap: 4px 6px;
   width: 100%;
   min-width: 0;
+  min-height: 18px;
   overflow: hidden;
 }
 .tileChips > * {
@@ -1459,28 +1526,42 @@
   .fixedMain .side {
     padding: 0 6px 16px 0;
   }
+  /* square, as big as the column — smaller on a short screen, so all of the column fits without scrolling */
+  .fixedMain .picture {
+    width: min(100%, max(240px, 100dvh - 490px));
+  }
   /* room for a card's outline and the focus ring */
   .fixedMain .content {
     padding: 0 6px 16px 2px;
   }
 }
-/* a project's way back: above the columns (the gap under it smaller than main's) … */
+/*
+ * a project's way back: in the empty room left of the columns once there's room for it (level with the picture, the
+ * columns start at the top); else above the name, in the side column — never a line of its own across the page.
+ */
 .wideMain {
   position: relative;
 }
-.wideMain > .back {
-  margin-bottom: -16px;
-  font-size: 13px;
+.backGutter {
+  display: none;
 }
-/* … and in the empty room left of them once there's room for it: level with the picture, the columns start at the top */
-@media (min-width: 1440px) {
-  .wideMain > .back {
+@media (min-width: 1280px) {
+  .backGutter {
+    display: block;
     position: absolute;
     top: 28px;
-    right: 100%;
-    margin: 0 4px 0 0;
+    right: calc(100% - 20px);
+    margin-right: 14px;
+    font-size: 13px;
     white-space: nowrap;
   }
+  .backSide {
+    display: none;
+  }
+}
+.backSide {
+  font-size: 13px;
+  margin-bottom: 4px;
 }
 /* the materials, folded to one line: it opens in place */
 .matFold {
