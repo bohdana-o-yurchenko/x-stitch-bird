@@ -153,28 +153,6 @@
   }
 }
 
-/* atop the Shopping view: tinted, so it's never taken for the stash */
-.bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  margin-bottom: 10px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
-  color: var(--accent);
-  font-size: 13px;
-}
-.barText {
-  flex: 1;
-  min-width: 180px;
-  color: var(--ink);
-}
-.scope {
-  font-size: 12.5px;
-}
 
 /* whom it's for: one line, the first name and +N (all on hover) */
 .info > * {

@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { projectOrder, type ProjectPlan } from "@/core/projects/plan";
-import { inFocus, inQueue, makerChoices, MAX_FOCUS, type Needs, type Project, type Status } from "@/core/projects/projects";
+import { inFocus, makerChoices, MAX_FOCUS, type Needs, type Project, type Status } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import { projectsStore } from "@/editor/projects";
 import type { PatternSummary } from "@/editor/types";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { EmptyState } from "../common/EmptyState";
@@ -25,13 +25,12 @@ import { replaceProgress } from "@/editor/progress";
 import { useProjectsPage } from "./useProjectsPage";
 import { useKeptScroll } from "./keptScroll";
 import s from "./projects.module.css";
-import { Button, buttonClass, Card, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
+import { Button, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
 import { Async } from "../common/Async";
 
 /**
  * Projects (SPEC §15.71, §15.77): on top the ones in focus (★, up to three being stitched) as big cards, today's
- * crosses typed right on them; what's missing over all of them in one line (→ the shopping list); then every project
- * in groups — by status in the queue's order (moved within a group, dragged to another status) or by manufacturer —
+ * crosses typed right on them; then every project in groups — by status in the queue's order (moved within a group, dragged to another status) or by manufacturer —
  * as cards or rows. + New project ▾ where My patterns has + New ▾.
  */
 export default function ProjectsApp() {
@@ -55,7 +54,7 @@ export default function ProjectsApp() {
     window.history.replaceState(null, "", window.location.pathname);
   }, [patterns, canEdit]);
 
-  // what's on top (in focus, what's missing) comes from the list and the plan: until both are known, the page is one
+  // what's on top (in focus, what each lacks) comes from the list and the plan: until both are known, the page is one
   // skeleton — then all of it at once, nothing pushed down after (B65)
   const ready = !!projects.failed || (!!projects.items && (!!plan || !!stash.failed));
   // back from a project: where the list was scrolled (B40)
@@ -75,8 +74,6 @@ export default function ProjectsApp() {
   const starred = (list ?? []).filter(inFocus);
   const others = (list ?? []).filter((p) => p.status === "active" && !inFocus(p)).sort((a, b) => lastDay(b).localeCompare(lastDay(a)));
   const focus = [...starred, ...others].slice(0, MAX_FOCUS);
-  const missing = plan ? plan.toBuy.threads.length + plan.toBuy.beads.length + plan.toBuy.fabrics.length : 0;
-  const openCount = (list ?? []).filter((p) => inQueue(p.status)).length;
   const create = async (p: Project, needs: Needs | null, days?: { day: string; stitches: number }[]) => {
     const made = { ...p, needs: needs ?? (p.patternId ? await lib.needsOf(p.patternId, p.fabric) : null) };
     const at = p.patternId ? patterns?.find((x) => x.id === p.patternId)?.updatedAt : undefined;
@@ -101,11 +98,6 @@ export default function ProjectsApp() {
           <TopCards testId="focus">
             {focus.map((p) => <FocusCard key={p.id} lib={lib} p={p} pattern={patternOf(p)} plan={plans.get(p.id)} canEdit={canEdit} onNotice={setNotice} />)}
           </TopCards>
-        )}
-
-        {missing > 0 && (
-          <Card title={t("toBuyTab")} testId="projects-missing" meta={t("missingSummary", { colours: plan!.toBuy.threads.length + plan!.toBuy.beads.length, fabrics: plan!.toBuy.fabrics.length, projects: openCount })}
-            actions={<Link href="/shopping" className={buttonClass({ size: "sm" })} data-testid="projects-to-buy">{t("shoppingList")}</Link>} />
         )}
 
         <QueueIntro />

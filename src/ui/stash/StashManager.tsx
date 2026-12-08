@@ -14,7 +14,7 @@ import { cx } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import { showToast } from "../common/PageToast";
 import { StashControls } from "./StashControls";
-import { forget, goTo, undoAll, useSitting } from "./sitting";
+import { forget, goTo } from "./sitting";
 import { useWants } from "./useWants";
 import s from "./stashManager.module.css";
 import { Button, controlClass, Menu, Tag } from "../kit";
@@ -53,13 +53,9 @@ export function ManagerRow({ entry, kind, items, held, missing = 0, canEdit }: {
   );
 }
 
-/**
- * Above the list: Go to (a number, Enter: into its field), how to type, and the sitting's changes with Undo all.
- * `codes`: the list's colours, to find a number in.
- */
-export function ManagerBar({ kind, shown, onMissing }: { kind: "thread" | "bead"; shown: readonly { entry: ColorEntry }[]; onMissing?: (code: string) => void }) {
+/** Go to a code (the Stash view, by the sort): its amount focused, typed into at once. */
+export function GoTo({ kind, shown, onMissing }: { kind: "thread" | "bead"; shown: readonly { entry: ColorEntry }[]; onMissing?: (code: string) => void }) {
   const t = useTranslations("stash");
-  const changed = useSitting();
   const [code, setCode] = useState("");
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -85,25 +81,13 @@ export function ManagerBar({ kind, shown, onMissing }: { kind: "thread" | "bead"
     field.focus();
   };
   return (
-    <div className={s.bar} data-testid="manager-bar">
-      <label className={s.goTo}>
-        <span>{t("goTo")}</span>
-        <input ref={input} className={cx(controlClass(), s.goToInput)} value={code} placeholder={t("goToPlaceholder")} inputMode="text" enterKeyHint="go" autoComplete="off" spellCheck={false}
-          onChange={(e) => setCode(e.target.value)} onFocus={(e) => e.currentTarget.select()}
-          onKeyDown={(e) => {
-            if (e.key !== "Enter") return;
-            e.preventDefault();
-            go();
-          }} data-testid="go-to" />
-      </label>
-      <span className={s.hint}>{t(kind === "thread" ? "managerHint" : "managerHintBeads")}</span>
-      {changed > 0 && (
-        <span className={s.sitting} data-testid="sitting">
-          {t("sittingChanged", { n: changed })}
-          <Button variant="ghost" size="sm" onClick={() => void undoAll().then((ok) => !ok && showToast(t("notSaved")))}>{t("undoAll")}</Button>
-        </span>
-      )}
-    </div>
+    <input ref={input} className={cx(controlClass(), s.goToInput)} value={code} placeholder={t("goToPlaceholder")} aria-label={t("goTo")} title={t("goTo")} inputMode="text" enterKeyHint="go" autoComplete="off" spellCheck={false}
+      onChange={(e) => setCode(e.target.value)} onFocus={(e) => e.currentTarget.select()}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        go();
+      }} data-testid="go-to" />
   );
 }
 

@@ -82,42 +82,17 @@
   background: var(--sel);
 }
 
-/* above the list: Go to, how to type, the sitting */
-.bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-bottom: 10px;
-}
-.goTo {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 13px;
-}
+/* Go to a number, in the list's head */
 .goToInput {
   width: 120px;
 }
-.hint {
-  flex: 1;
-  min-width: 200px;
-  color: var(--muted);
-  font-size: 12.5px;
-}
-.sitting {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-}
-
-@media (max-width: 560px) {
-  .hint {
+/* a keyboard's shortcut, in the list's head: left out where the head has no room for it */
+@media (max-width: 1199px) {
+  .goToInput {
     display: none;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .saved {
     animation-duration: 0.01s;

@@ -11,11 +11,12 @@ import { useChange } from "../projects/changes";
 import { Icon } from "../common/Icon";
 import { useWants } from "./useWants";
 import s from "./shopControls.module.css";
-import { Button, ButtonGroup, GroupItem, Menu, Select, iconButtonClass } from "../kit";
+import { Button, Menu, Select, iconButtonClass } from "../kit";
 
 /*
- * Buying, the same everywhere (BACKLOG B61): the Shopping view of Floss, Beads and Fabrics, and the Shopping page. A
- * colour to buy: *to buy − [2] + skeins*, then **Bought** (into the stash) or **Ordered** (on its way). Changing the
+ * Buying, the same everywhere (BACKLOG B61): the Shopping view of Floss, Beads and Fabrics (for ordering: what's bought
+ * in a shop goes into the stash as anything else), and the Shopping page. A colour to buy: *to buy − [2] + skeins*,
+ * then **Bought** (into the stash; not in the Shopping views) or **Ordered** (on its way). Changing the
  * amount puts it on the shopping list (0 takes it off). What's on its way: 🚚, then **Received**, ⋯ Cancel.
  */
 
@@ -59,12 +60,12 @@ function Stepper({ n, unit, step, label, disabled, onChange, bare }: { n: number
   );
 }
 
-/** Bought · Ordered: the two ways a row is bought. */
-export function GetButtons({ onBuy, onOrder, disabled }: { onBuy: () => void; onOrder: () => void; disabled?: boolean }) {
+/** Bought · Ordered: the two ways a row is bought (no `onBuy`: only ordered — the Shopping views). */
+export function GetButtons({ onBuy, onOrder, disabled }: { onBuy?: () => void; onOrder: () => void; disabled?: boolean }) {
   const t = useTranslations("projectsPage");
   return (
     <span className={s.get}>
-      <Button size="sm" className={s.bought} disabled={disabled} onClick={onBuy} title={t("boughtTitle")} testId="bought">{t("bought")}</Button>
+      {onBuy && <Button size="sm" className={s.bought} disabled={disabled} onClick={onBuy} title={t("boughtTitle")} testId="bought">{t("bought")}</Button>}
       <Button size="sm" disabled={disabled} onClick={onOrder} title={t("orderedTitle")} testId="order">{t("orderIt")}</Button>
     </span>
   );
@@ -102,18 +103,18 @@ export function ToBuyStepper({ refId, kind, need, canEdit, bare }: { refId: stri
  * Bought / Ordered for a colour, the amount the stepper shows. `forProject`: from that project's list — what it lacked
  * is pinned to it. `onGot`: told when it's done.
  */
-export function ToBuyButtons({ refId, kind, need, forProject, onGot }: { refId: string; kind: "thread" | "bead"; need: number; forProject?: { id: string; short: number }; onGot?: (how: "buy" | "order", ok: boolean) => void }) {
+export function ToBuyButtons({ refId, kind, need, forProject, onGot, orderOnly }: { refId: string; kind: "thread" | "bead"; need: number; forProject?: { id: string; short: number }; onGot?: (how: "buy" | "order", ok: boolean) => void; orderOnly?: boolean }) {
   const b = useToBuy(refId, kind, need);
   const get = (how: "buy" | "order") => void b.get(how, forProject).then((ok) => onGot?.(how, ok));
-  return <GetButtons onBuy={() => get("buy")} onOrder={() => get("order")} disabled={b.n <= 0} />;
+  return <GetButtons onBuy={orderOnly ? undefined : () => get("buy")} onOrder={() => get("order")} disabled={b.n <= 0} />;
 }
 
-/** A colour to buy, in one piece: the amount and Bought / Ordered. */
-export function ColourToBuy({ refId, kind, need, canEdit }: { refId: string; kind: "thread" | "bead"; need: number; canEdit: boolean }) {
+/** A colour to order, in one piece: the amount and Ordered. */
+function ColourToOrder({ refId, kind, need, canEdit }: { refId: string; kind: "thread" | "bead"; need: number; canEdit: boolean }) {
   return (
     <span className={s.buy}>
       <ToBuyStepper refId={refId} kind={kind} need={need} canEdit={canEdit} />
-      {canEdit && <ToBuyButtons refId={refId} kind={kind} need={need} />}
+      {canEdit && <ToBuyButtons refId={refId} kind={kind} need={need} orderOnly />}
     </span>
   );
 }
@@ -149,7 +150,7 @@ export function cutsFor(w: number, h: number): string[] {
 }
 
 /**
- * A fabric to buy: a size (the cut a project needs, else the usual ones), then Bought / Ordered — or on the list.
+ * A fabric to order: a size (the cut a project needs, else the usual ones), then Ordered — or on the list.
  * `forProject`: the piece becomes that project's.
  */
 export function FabricToBuy({ refId, label, size: first, forProject, canEdit, list = true }: { refId: string; label: string; size?: string; forProject?: string; canEdit: boolean; list?: boolean }) {
@@ -161,29 +162,29 @@ export function FabricToBuy({ refId, label, size: first, forProject, canEdit, li
   if (!canEdit) return null;
   const [w, h] = size.split("x").map(Number) as [number, number];
   const what = `${w} × ${h} ${t("cm")}`;
-  const get = (how: "buy" | "order") => void run(() => getFabric(how, forProject ?? null, refId, w, h), () => tp(how === "order" ? "orderedToast" : "boughtToast", { what, colour: label }));
+  const order = () => void run(() => getFabric("order", forProject ?? null, refId, w, h), () => tp("orderedToast", { what, colour: label }));
   return (
     <span className={s.buy}>
       <Select className={s.size} label={t("pieceToBuy")} value={size} onChange={(v) => setSize(v)} testId="piece-size">
         {choices.map((c) => <option key={c} value={c}>{c.replace("x", " × ")} {t("cm")}</option>)}
       </Select>
       {list && <Button variant="ghost" size="sm" onClick={() => void run(() => wantFabric(refId, w, h), () => t("listedToast", { colour: `${label}, ${what}` }))} title={t("listPiece")} aria-label={t("listPiece")} testId="fabric-list"><Icon name="cart" size={14} /></Button>}
-      <GetButtons onBuy={() => get("buy")} onOrder={() => get("order")} />
+      <GetButtons onOrder={order} />
     </span>
   );
 }
 
-/** A piece on the list by hand: its size, Bought / Ordered, ⋯ off the list. */
+/** A piece on the list by hand: its size, Ordered, ⋯ off the list. */
 export function FabricWanted({ want, label, canEdit }: { want: FabricWant; label: string; canEdit: boolean }) {
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
   const run = useChange();
   const what = `${want.w} × ${want.h} ${t("cm")}`;
-  const get = (how: "buy" | "order") => void run(() => getFabric(how, null, want.ref, want.w, want.h, want.id), () => tp(how === "order" ? "orderedToast" : "boughtToast", { what, colour: label }));
+  const order = () => void run(() => getFabric("order", null, want.ref, want.w, want.h, want.id), () => tp("orderedToast", { what, colour: label }));
   return (
     <span className={s.buy}>
       <span className={s.wanted}><Icon name="cart" size={13} />{what}</span>
-      {canEdit && <GetButtons onBuy={() => get("buy")} onOrder={() => get("order")} />}
+      {canEdit && <GetButtons onOrder={order} />}
       {canEdit && <Menu className={iconButtonClass({ kind: "more" })} title={tp("moreFor", { name: label })} label="⋯" items={[{ label: tp("removeFromList"), onClick: () => void run(() => unwant(want.id), () => t("unlistedToast", { colour: label })) }]} />}
     </span>
   );
@@ -210,7 +211,7 @@ export function needIn(unit: WantUnit, x: { skeins?: number; packs?: number; bea
 
 /**
  * A colour's row in the Shopping view (BACKLOG B61): what projects lack of it and for whom, or that it's on the list;
- * what's on its way; the amount to buy and Bought / Ordered.
+ * what's on its way; the amount to order and Ordered.
  */
 export function ShopRow({ refId, kind, lacks, need, projects, coming, canEdit }: { refId: string; kind: "thread" | "bead"; lacks: number; need: number; projects: string[]; coming: ThreadStash | BeadStash | undefined; canEdit: boolean }) {
   const t = useTranslations("stash");
@@ -227,32 +228,14 @@ export function ShopRow({ refId, kind, lacks, need, projects, coming, canEdit }:
       {listed && <span>{tp("onYourList")}</span>}
     </>}>
       {coming && <Coming item={coming} label={label} canEdit={canEdit} />}
-      <ColourToBuy refId={refId} kind={kind} need={need} canEdit={canEdit} />
+      <ColourToOrder refId={refId} kind={kind} need={need} canEdit={canEdit} />
     </ShopLine>
   );
 }
 
 /**
- * Atop the Shopping view: it says amounts here are what's bought (not what's there), and the list shows what matters —
- * what projects lack, what's on the list or on its way — or the whole catalogue.
- */
-export function ShopBar({ whole, onWhole, count }: { whole: boolean; onWhole: (on: boolean) => void; count: number }) {
-  const t = useTranslations("stash");
-  return (
-    <div className={s.bar} data-testid="shop-bar">
-      <Icon name="cart" size={15} />
-      <span className={s.barText}>{t("shopHint")}</span>
-      <ButtonGroup mode="pressed" className={s.scope} label={t("shopScope")}>
-        <GroupItem on={!whole} onClick={() => onWhole(false)} testId="shop-needed">{t("shopNeeded", { n: count })}</GroupItem>
-        <GroupItem on={whole} onClick={() => onWhole(true)} testId="shop-whole">{t("shopWhole")}</GroupItem>
-      </ButtonGroup>
-    </div>
-  );
-}
-
-/**
  * A fabric's row in the Shopping view: the projects that lack a piece of it (and how big), pieces on the list, pieces
- * on their way; a size, then Bought / Ordered — for the one project that lacks it, else for none.
+ * on their way; a size, then Ordered — for the one project that lacks it, else for none.
  */
 export function FabricShopRow({ refId, label, lacking, wanted, coming, canEdit }: { refId: string; label: string; lacking: { project: string; name: string; w: number; h: number }[]; wanted: FabricWant[]; coming: FabricStash[]; canEdit: boolean }) {
   const t = useTranslations("stash");

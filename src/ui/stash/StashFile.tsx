@@ -12,6 +12,7 @@ import { Modal, ui } from "../common/widgets";
 import { showToast } from "../common/PageToast";
 import { usePlan } from "../projects/useProjects";
 import { useStash } from "./useStash";
+import { undoAll, useSitting } from "./sitting";
 import s from "./stashFile.module.css";
 import { ButtonGroup, iconButtonClass, Menu } from "../kit";
 
@@ -32,6 +33,8 @@ export function StashFileMenu({ kind }: { kind: StashKind }) {
   const t = useTranslations("stash");
   const { items, level } = useStash();
   const plan = usePlan();
+  // what this sitting changed in the Stash view: undone all at once
+  const changed = useSitting();
   const file = useRef<HTMLInputElement>(null);
   const [read, setRead] = useState<(ReadStash & { name: string }) | null>(null);
   if (level === "none" || !items) return null;
@@ -51,6 +54,7 @@ export function StashFileMenu({ kind }: { kind: StashKind }) {
         { label: t(`export_${kind}`), onClick: () => void save([kind], t(`file_${kind}`)) },
         { label: t("exportAll"), onClick: () => void save(["thread", "bead", "fabric"], t("file_all")) },
         ...(canEdit ? [{ label: t("import"), onClick: () => file.current?.click() }] : []),
+        ...(changed > 0 ? ["-" as const, { label: t("undoSitting", { n: changed }), testId: "undo-sitting", onClick: () => void undoAll().then((ok) => showToast(t(ok ? "undoneSitting" : "notSaved"))) }] : []),
       ]} />
       <input ref={file} type="file" accept=".csv,text/csv,text/plain" hidden onChange={(e) => {
         void open(e.target.files?.[0]);
