@@ -8,7 +8,7 @@ import type { SpecialDraft } from "@/editor/actions/specials";
 import { cx, Modal, ui } from "../../common/widgets";
 import { SpecialDiagram, arrowHead, diagramScale, threadWidth } from "../../common/SpecialDiagram";
 import s from "./keyEntry.module.css";
-import { Button, IconButton, ModalFoot, NumberField, Select, controlClass } from "../../kit";
+import { Button, controlClass, IconButton, ModalClose, ModalFoot, NumberField, Select } from "../../kit";
 
 type Pt = { x: number; y: number };
 
@@ -145,7 +145,7 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
     <Modal title={title} help="key#specials" wide onClose={onClose} className={s.specialEditor} testId="special-editor" dialogProps={{ "data-no-shortcuts": true }}
       foot={
         <ModalFoot>
-          <Button onClick={onClose}>{t("cancel")}</Button>
+          <ModalClose>{t("cancel")}</ModalClose>
           <Button variant="primary" disabled={!result} testId="special-save"
             onClick={() => { if (onSave({ ...(initial && !asNew ? { id: initial.id } : {}), name: result!.name, w: result!.w, h: result!.h, lines: result!.lines })) onClose(); }}>
             {t("save")}

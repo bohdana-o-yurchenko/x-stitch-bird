@@ -106,7 +106,7 @@ export function SignInDialog({ onClose, onSignedIn, returnTo }: { onClose: () =>
                 <input type="email" autoComplete="email" required autoFocus placeholder={t("emailPlaceholder")} value={email} onChange={(e) => setEmail(e.target.value)} data-testid="sign-in-email" />
               </label>
               {error && <p className={s.error} role="alert">{error}</p>}
-              <Button type="submit" variant="primary" className={s.wide} disabled={busy || !email.trim()} testId="sign-in-submit">{busy ? t("sending") : t("sendCode")}</Button>
+              <Button type="submit" variant="primary" className={s.wide} busy={busy} disabled={!email.trim()} testId="sign-in-submit">{busy ? t("sending") : t("sendCode")}</Button>
             </form>
           </>
         ) : (
@@ -116,7 +116,7 @@ export function SignInDialog({ onClose, onSignedIn, returnTo }: { onClose: () =>
               <input ref={codeInput} className={s.code} inputMode="numeric" autoComplete="one-time-code" required autoFocus maxLength={CODE_LENGTH} placeholder={"•".repeat(CODE_LENGTH)} value={code} onChange={(e) => typeCode(e.target.value)} data-testid="sign-in-code" />
             </label>
             {error && <p className={s.error} role="alert">{error}</p>}
-            <Button type="submit" variant="primary" className={s.wide} disabled={busy || code.length < CODE_LENGTH} testId="sign-in-code-submit">{busy ? t("signingIn") : t("signInWithCode")}</Button>
+            <Button type="submit" variant="primary" className={s.wide} busy={busy} disabled={code.length < CODE_LENGTH} testId="sign-in-code-submit">{busy ? t("signingIn") : t("signInWithCode")}</Button>
             <div className={s.codeLinks}>
               <button type="button" className={s.textBtn} onClick={() => { setSent(false); setCode(""); setError(null); }}>{t("otherEmail")}</button>
               <button type="button" className={s.textBtn} disabled={wait > 0 || busy} onClick={() => void sendCode()}>{wait ? t("resendIn", { s: wait }) : t("resend")}</button>

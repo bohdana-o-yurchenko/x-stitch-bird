@@ -23,6 +23,7 @@ export interface PickedFabric {
  */
 export function FabricPickDialog({ count, current, onPick, onClose }: { count: number; current?: string; onPick: (p: PickedFabric) => void; onClose: () => void }) {
   const t = useTranslations("fabricsPage");
+  const tc = useTranslations("common");
   const [own, setOwn] = useState<Fabric[]>([]);
   const [query, setQuery] = useState("");
   const [maker, setMaker] = useState<string>("");
@@ -46,7 +47,7 @@ export function FabricPickDialog({ count, current, onPick, onClose }: { count: n
   return (
     <Modal title={t("pickTitle")} wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("use"), primary: true, disabled: !picked, onClick: pick }]}>
       <div className={s.tools}>
-        <SearchField label={t("search")} className={s.search} autoFocus value={query} onChange={(v) => setQuery(v)} testId="fabric-pick-search" />
+        <SearchField label={tc("searchFor.fabrics")} title={t("search")} className={s.search} autoFocus value={query} onChange={(v) => setQuery(v)} testId="fabric-pick-search" />
         <Select label={t("maker")} value={maker} onChange={(v) => setMaker(v)}>
           <option value="">{t("allMakers")}</option>
           {[...new Set([...FABRIC_MAKERS, ...own.map((f) => f.maker)])].map((m) => <option key={m} value={m}>{m}</option>)}

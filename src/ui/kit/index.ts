@@ -16,7 +16,7 @@ export { ButtonGroup, GroupItem, Tabs, groupClass, groupOnClass, type GroupOptio
 export { Menu, type MenuItem } from "./Menu";
 export { Popover } from "./Popover";
 export { usePopover, placeBy, popoverStyle, type PopoverPos } from "./usePopover";
-export { Modal, ModalFoot, type ModalButton } from "./Modal";
+export { Modal, ModalClose, ModalFoot, useModalClose, type ModalButton } from "./Modal";
 export { Disclosure } from "./Disclosure";
 export { Card, FoldCard, type CardProps } from "./Card";
 export { Table, numClass, afterRowClass, type Column } from "./Table";
@@ -25,3 +25,6 @@ export { Placeholder } from "./Placeholder";
 export { Preview } from "./Preview";
 export { Toast, ToastStack } from "./Toast";
 export { Tag, Chip, tagClass, type TagTone } from "./Chip";
+export { AsyncView } from "./Async";
+export { TileGridSkeleton, RowsSkeleton, TableSkeleton, CardSkeleton } from "./Skeletons";
+export { motion, usePresence, useLeavingList, smoothly, exitMs } from "./motion";

@@ -143,7 +143,7 @@
   display: block;
   height: 100%;
   background: var(--accent);
-  transition: width 0.2s;
+  transition: width var(--dur-base);
 }
 .presets {
   display: flex;
@@ -212,7 +212,7 @@
   height: calc(100% - 28px);
   object-fit: contain;
   filter: drop-shadow(0 2px 8px rgba(40, 25, 10, 0.18));
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-fast);
 }
 .stale {
   opacity: 0.55;
@@ -229,4 +229,9 @@
   .sheet {
     min-height: 360px;
   }
+}
+
+/* the preview's picture, or what it is doing (AsyncView) */
+.previewBox {
+  display: contents;
 }

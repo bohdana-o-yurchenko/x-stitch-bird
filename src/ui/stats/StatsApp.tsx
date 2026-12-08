@@ -7,9 +7,10 @@ import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import { useIsAdmin } from "../account/useIsAdmin";
+import { Async } from "../common/Async";
 import home from "../home/home.module.css";
 import s from "./stats.module.css";
-import { ButtonGroup, controlClass, GroupItem, Loading, numClass, SearchField, Table, type Column } from "../kit";
+import { ButtonGroup, controlClass, GroupItem, numClass, SearchField, Table, TableSkeleton, type Column } from "../kit";
 
 const RANGES = ["all", "7", "30", "90", "custom"] as const;
 type Range = (typeof RANGES)[number];
@@ -46,6 +47,7 @@ const rowFor = (t: UsageTotal, who: Who): Row => {
  */
 export default function StatsApp() {
   const t = useTranslations("statsPage");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const { allowed } = useSignedInOnly();
   const admin = useIsAdmin();
@@ -60,6 +62,8 @@ export default function StatsApp() {
 
   const [qFrom, qTo] = bounds(range, from, to);
   const query = `${qFrom}…${qTo}`;
+  /** Try again: asks once more. */
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     if (!allowed || !admin) return;
     let live = true;
@@ -67,7 +71,7 @@ export default function StatsApp() {
     return () => {
       live = false;
     };
-  }, [allowed, admin, qFrom, qTo]);
+  }, [allowed, admin, qFrom, qTo, tries]);
   const loaded = answer?.query === query ? answer : null;
   const failed = !!loaded && !loaded.totals;
   const totals = loaded?.totals;
@@ -122,13 +126,13 @@ export default function StatsApp() {
               </GroupItem>
             ))}
           </ButtonGroup>
-          <SearchField label={t("search")} className={s.search} value={search} onChange={(v) => setSearch(v)} />
+          <SearchField label={tc("searchFor.features")} className={s.search} value={search} onChange={(v) => setSearch(v)} />
         </div>
 
-        {!loaded ? (
-          <Loading>{t("loading")}</Loading>
-        ) : failed ? (
-          <p className={ui.hint} role="alert">{t("failed")}</p>
+        {!loaded || failed ? (
+          <Async data={null} failed={failed} onRetry={() => { setAnswer(null); setTries((n) => n + 1); }} errorTitle={t("failed")} skeleton={<TableSkeleton rows={10} cols={4} rowHeight={40} />}>
+            {() => null}
+          </Async>
         ) : (
           <>
             <p className={s.summary} data-testid="stats-summary">

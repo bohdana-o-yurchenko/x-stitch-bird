@@ -104,7 +104,7 @@
   height: 100%;
   border-radius: 99px;
   background: var(--meter);
-  transition: width 0.3s;
+  transition: width var(--dur-slow);
 }
 .meterWarn {
   color: var(--ink) !important;
@@ -214,4 +214,11 @@
   color: var(--muted);
   font-size: 12.5px;
   font-style: italic;
+}
+
+/* the space and plan cards, one under another (as the page's other cards) */
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
 }

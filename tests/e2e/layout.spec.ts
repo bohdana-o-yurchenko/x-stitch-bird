@@ -1,0 +1,107 @@
+// B65: the layout never shifts — every page while it loads (signed out, and signed in with the account's answers
+// slowed down so the loading state shows), and the things that open over a page. Cumulative layout shift must be 0
+// (≤ 0.01 is allowed only for a font swap).
+import { expect, test, type Page } from "@playwright/test";
+import { openEditor } from "./helpers";
+
+const MAX = 0.01;
+test.use({ viewport: { width: 1360, height: 860 } });
+
+async function watchShifts(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __cls: number; __shifts: string[]; __head: string[] };
+    w.__cls = 0;
+    w.__shifts = [];
+    w.__head = [];
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean; sources: { node?: Node }[] })[]) {
+        if (e.hadRecentInput) continue;
+        w.__cls += e.value;
+        for (const s of e.sources) {
+          const line = `${e.value.toFixed(3)} ${(s.node as HTMLElement | undefined)?.className ?? "?"} «${(s.node?.textContent ?? "").slice(0, 40)}»`;
+          w.__shifts.push(line);
+          // a list's head: nothing in it may move at all, however small
+          const el = s.node instanceof Element ? s.node : s.node?.parentElement;
+          if (el?.closest("[data-list-head]")) w.__head.push(line);
+        }
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+}
+const shifts = (page: Page) => page.evaluate(() => {
+  const w = window as unknown as { __cls: number; __shifts: string[]; __head: string[] };
+  return { cls: w.__cls, list: w.__shifts, head: w.__head };
+});
+
+/** Signed in, as the server would say — every answer of the account a little late. */
+async function signedIn(page: Page) {
+  const later = <T,>(body: T) => new Promise<{ json: T }>((r) => setTimeout(() => r({ json: body }), 600));
+  await page.route("**/api/**", async (r) => r.fulfill(await later([])));
+  await page.route("**/api/auth/get-session*", (r) => r.fulfill({ json: { session: { id: "s", userId: "u", expiresAt: new Date(Date.now() + 864e5).toISOString() }, user: { id: "u", email: "e2e@example.com", name: "", emailVerified: true } } }));
+  await page.route("**/api/account/access", async (r) => r.fulfill(await later({ plan: "pro", admin: true, roles: { design: "use", stitch: "use" } })));
+  await page.route("**/api/usage", async (r) => r.fulfill(await later({ patterns: 3, maxPatterns: 500, photos: 1048576, maxPhotos: 2147483648, plan: "pro" })));
+  await page.route("**/api/stats*", async (r) => r.fulfill(await later([])));
+}
+
+async function settle(page: Page) {
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(800);
+}
+
+for (const path of ["/en", "/en/start", "/en/editor", "/en/stitches", "/en/help", "/en/check", "/en/nothing-here"])
+  test(`signed out, ${path} doesn't shift while it loads`, async ({ page }) => {
+    await watchShifts(page);
+    await page.goto(path);
+    await settle(page);
+    const r = await shifts(page);
+    expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
+  });
+
+for (const path of ["/en/patterns", "/en/threads", "/en/beads", "/en/fabrics", "/en/shopping", "/en/projects", "/en/projects/stats", "/en/account", "/en/stats", "/en/access"])
+  test(`signed in, ${path} doesn't shift while it loads`, async ({ page }) => {
+    await watchShifts(page);
+    await signedIn(page);
+    await page.goto(path);
+    await settle(page);
+    // really the page, not the sign-in notice
+    await expect(page.getByTestId("sign-in-required")).toHaveCount(0);
+    await expect(page.getByText("Sign in to see this page")).toHaveCount(0);
+    const r = await shifts(page);
+    expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
+  });
+
+// with something in the lists, so their heads show: nothing in a head moves while the list, the storage and the
+// account come in (the storage meter, search and the order are there from the first paint)
+const day = Date.parse("2026-11-01");
+const designs = [1, 2, 3].map((i) => ({ id: `p${i}`, name: `Design ${i}`, w: 40, h: 40, updatedAt: day + i, designer: "Studio" }));
+const projects = [1, 2, 3].map((i) => ({ id: `project:x${i}`, name: `Project ${i}`, status: i === 1 ? "active" : "wish", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: day + i }));
+for (const path of ["/en/patterns", "/en/projects"])
+  test(`signed in, ${path}: nothing in the list's head moves`, async ({ page }) => {
+    await watchShifts(page);
+    await signedIn(page);
+    const later = <T,>(body: T) => new Promise<{ json: T }>((r) => setTimeout(() => r({ json: body }), 900));
+    await page.route("**/api/patterns", async (r) => r.fulfill(await later(designs)));
+    await page.route("**/api/items/project", async (r) => r.fulfill(await later(projects)));
+    await page.goto(path);
+    await settle(page);
+    await expect(page.locator("[data-list-head]")).toBeVisible();
+    await expect(page.getByTestId("home-usage")).toContainText("%");
+    const r = await shifts(page);
+    expect(r.head, r.head.join("\n")).toEqual([]);
+    expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
+  });
+
+test("a menu and a dialog open and close over the page without moving it", async ({ page }) => {
+  await watchShifts(page);
+  await openEditor(page);
+  await settle(page);
+  const before = (await shifts(page)).cls;
+  await page.getByRole("button", { name: "Pattern" }).first().click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  await page.waitForTimeout(400);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
+  const r = await shifts(page);
+  expect(r.cls - before, r.list.join("\n")).toBeLessThanOrEqual(MAX);
+});

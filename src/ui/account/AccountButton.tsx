@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { accountUsage, type AccountUsage } from "@/editor/library";
-import { menu, PAGES, type PageId } from "@/core/nav/pages";
+import { useEffect } from "react";
+import { forgetUsage, readUsage, useAccountUsage } from "../common/usage";
+import { hrefOf, menu, type PageId } from "@/core/nav/pages";
 import { useTranslations } from "next-intl";
 import { cx } from "../common/widgets";
 import { SignInDialog } from "./SignInDialog";
@@ -89,18 +89,11 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
   const who = signedInGuess(useVisitor(), mode);
   const item = (id: PageId) => ({ id: `page-${id}`, label: label(id), onClick: () => {
     beforeLeave?.();
-    router.push(PAGES[id].path);
+    router.push(hrefOf(id));
   } });
-  const [usage, setUsage] = useState<AccountUsage | null>(null);
-  // what the account holds against its limits (SPEC §15.35): read on sign-in, and again as the menu opens
-  const email = user?.email;
-  const readUsage = () => void accountUsage().then(setUsage);
-  useEffect(() => {
-    if (!email) return;
-    let live = true;
-    void accountUsage().then((u) => live && setUsage(u));
-    return () => void (live = false);
-  }, [email]);
+  // what the account holds against its limits (SPEC §15.35): read on sign-in, and again as the menu opens — the
+  // same reading as the storage meter's
+  const usage = useAccountUsage(!!user?.email);
   if (!user)
     return (
       <>
@@ -114,7 +107,7 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
       <Menu
         className={s.avatarBtn}
         reveal={reveal}
-        label={<span className={s.avatar} title={user.email} aria-label={t("menu", { email: user.email })} onPointerDown={readUsage}>{initial}</span>}
+        label={<span className={s.avatar} title={user.email} aria-label={t("menu", { email: user.email })} onPointerDown={() => readUsage(true)}>{initial}</span>}
         items={[
           { label: user.email, hint: t("signedInHint"), onClick: () => {} },
           ...(usage ? [{ id: "usage", node: <span className={s.usage} data-testid="account-usage">{t("usage", { patterns: usage.patterns, maxPatterns: usage.maxPatterns, photos: Math.ceil(usage.photos / 1048576), maxPhotos: Math.round(usage.maxPhotos / 1048576) })}</span> }] : []),
@@ -124,7 +117,7 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
           "-",
           ...menu("account", who).map(item),
           "-",
-          { label: t("signOut"), onClick: async () => { await beforeSignOut?.(); await authClient.signOut(); onSignedOut?.(); } },
+          { label: t("signOut"), onClick: async () => { await beforeSignOut?.(); await authClient.signOut(); forgetUsage(); onSignedOut?.(); } },
         ]}
       />
     </span>

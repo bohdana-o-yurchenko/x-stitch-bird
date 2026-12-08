@@ -87,3 +87,23 @@
     border-top: 1px solid var(--line);
   }
 }
+
+/* the editor's frame while its code arrives (EditorShellSkeleton) */
+.shellTools {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.shellChart {
+  position: absolute;
+  inset: 12% 22%;
+}
+.shellSide {
+  gap: 12px;
+  padding: 14px 12px;
+}
+.shellStatus {
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}

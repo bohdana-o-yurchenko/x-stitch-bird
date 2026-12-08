@@ -14,7 +14,7 @@ import { Modal, cx, ui } from "../common/widgets";
 import { useCommand, useEditor } from "../hooks/editor";
 import { PdfViewer, type PdfPlace } from "./PdfViewer";
 import s from "./pdfChart.module.css";
-import { Button, Checkbox, Chip, controlClass, Radio, Spinner, Tabs } from "../kit";
+import { AsyncView, Button, Checkbox, Chip, controlClass, Radio, Skeleton, Tabs } from "../kit";
 
 /*
  * Another app's PDF chart, read (SPEC §15.48): the steps settle what the reader couldn't — which grids make up the
@@ -177,7 +177,7 @@ function GridsStep({ file, content, read, use, setUse }: { file: File; content: 
             <figure key={page} className={s.page}>
               <div className={s.sheet} style={{ aspectRatio: `${size.w} / ${size.h}` }}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- a page drawn here, as a data URL */}
-                {sheets[String(page)] ? <img src={sheets[String(page)]} alt="" /> : <Spinner size="md" className={s.loading} />}
+                <AsyncView data={sheets[String(page)]} skeleton={<Skeleton width="100%" height={320} className={s.loading} />}>{(src) => <img src={src} alt="" />}</AsyncView>
                 {read.grids.map((g, i) => g.page === page && (
                   <span key={i} className={cx(s.box, !use[i] && s.off, !g.at && s.unplaced)} style={{ left: `${((g.x0 + 2) / size.w) * 100}%`, top: `${((g.y0 + 2) / size.h) * 100}%`, width: `${((g.cols * g.pitch - 4) / size.w) * 100}%`, height: `${((g.rows * g.pitch - 4) / size.h) * 100}%` }} />
                 ))}

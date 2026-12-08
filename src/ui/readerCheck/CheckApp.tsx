@@ -15,7 +15,7 @@ import { CheckChart } from "./CheckChart";
 import { CheckList } from "./CheckList";
 import { CheckResults } from "./CheckResults";
 import s from "./check.module.css";
-import { Button, controlClass, Tabs } from "../kit";
+import { AsyncView, Button, controlClass, Tabs } from "../kit";
 
 /** The tab and each kind's check last open, remembered in this browser. */
 const PREFS = "stitchwork.checkPage";
@@ -53,6 +53,9 @@ export default function CheckApp() {
   const [runs, setRuns] = useState<CheckRun[] | null>(null);
   /** The account: couldn't be reached (the checks are then kept in this browser), or keeps as many as it may. */
   const [problem, setProblem] = useState<"down" | "full" | null>(null);
+  /** Try again: the store is asked for once more. */
+  const [tries, setTries] = useState(0);
+  const tc = useTranslations("common");
   /** Each kind's new check, not saved until something is put in it. */
   const [drafts, setDrafts] = useState<Record<CheckKind, CheckRun>>(() => ({ oxs: blank("oxs"), pk: blank("pk"), pdf: blank("pdf") }));
   const [selected, setSelected] = useState<string | null>(null);
@@ -87,7 +90,7 @@ export default function CheckApp() {
     return () => {
       gone = true;
     };
-  }, [isPending, u?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isPending, u?.id, tries]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     try {
@@ -201,7 +204,13 @@ export default function CheckApp() {
         <Tabs look="card" label={t("files")} value={kind} onChange={(k) => { flush(); setKind(k); setSelected(null); }}
           options={CHECK_KINDS.map((k) => ({ value: k, testId: `check-tab-${k}`, label: <><span className={s.tabName}>{t(`kinds.${k}.name`)}</span><span className={s.tabHint}>{t(`kinds.${k}.hint`)}</span></> }))} />
 
-        {problem && <p className={s.banner} data-testid="check-problem">{t(problem === "full" ? "accountFull" : "accountDown")}</p>}
+        {/* the account's trouble: over the page, under its bar (nothing pushed down); this browser's checks go on under it */}
+        <div className={s.banner}>
+          <AsyncView data={problem ? null : true} failed={!!problem} fallback={false} errorTitle={t(problem === "full" ? "accountFull" : "accountDown")}
+            onRetry={problem === "down" ? () => setTries((n) => n + 1) : undefined} retryLabel={tc("tryAgain")} errorTestId="check-problem" skeleton={null}>
+            {() => null}
+          </AsyncView>
+        </div>
 
         <section className={s.bar}>
           {store?.many && ofKind.length > 0 && (

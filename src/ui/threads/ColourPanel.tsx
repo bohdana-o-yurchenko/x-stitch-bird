@@ -12,7 +12,8 @@ import { cx, ui } from "../common/widgets";
 import type { Item } from "./inventoryView";
 import { useChoice } from "./useChoice";
 import s from "./colourPanel.module.css";
-import { Button, IconButton, Loading, Preview } from "../kit";
+import { Button, IconButton, motion, Preview, RowsSkeleton } from "../kit";
+import { Async } from "../common/Async";
 
 /**
  * One colour (SPEC §15.57): on a wide screen a column of its own beside the list, always there; narrower, a sheet
@@ -116,14 +117,11 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
       )}
       <section className={s.section} data-testid="colour-patterns">
         <h3>{projects ? t("inProjects") : t("inPatterns")}</h3>
-        {projects ? projects : !uses ? (
-          <Loading>{t("loading")}</Loading>
-        ) : !patterns.length ? (
-          <p className={ui.hint}>{t("notInPatterns")}</p>
-        ) : (
-          <ul className={s.patterns}>
-            {patterns.map((p) => <PatternRow key={p.id} p={p} preview={preview} />)}
-          </ul>
+        {projects ? projects : (
+          <Async data={uses && patterns} skeleton={<RowsSkeleton rows={3} thumb={44} height={56} />}
+            isEmpty={(l) => !l.length} empty={<p className={ui.hint}>{t("notInPatterns")}</p>}>
+            {(patterns) => <ul className={s.patterns}>{patterns.map((p) => <PatternRow key={p.id} p={p} preview={preview} />)}</ul>}
+          </Async>
         )}
       </section>
     </PanelShell>
@@ -180,7 +178,7 @@ export function PanelShell({ sheet, label, bodyKey, onClose, testId, children }:
     return () => window.removeEventListener("keydown", onKey);
   }, [sheet, onClose]);
   return (
-    <aside className={cx(s.panel, sheet ? s.sheet : s.column, closing && s.closing)} aria-label={label} data-testid={testId}>
+    <aside className={cx(s.panel, sheet ? s.sheet : s.column, closing && motion.riseOut)} aria-label={label} data-testid={testId}>
       {sheet && <IconButton label={t("close")} className={s.close} onClick={close}>✕</IconButton>}
       <div key={bodyKey} className={s.body}>{children}</div>
     </aside>

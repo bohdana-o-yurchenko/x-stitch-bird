@@ -42,7 +42,7 @@ export const PAGES = definePages({
   patterns: { path: "/patterns", needs: { roles: ["design"] }, in: "tabs", order: 10 },
   projects: { path: "/projects", needs: { roles: ["stitch"] }, in: "tabs", order: 10 },
   project: { path: "/projects/[id]", needs: { roles: ["stitch"] }, parent: "projects" },
-  myStats: { path: "/projects/stats/[[...year]]", needs: { roles: ["stitch"] }, parent: "projects" },
+  myStats: { path: "/projects/stats/[[...year]]", needs: { roles: ["stitch"] }, in: "tabs", order: 15 },
   threads: { path: "/threads", needs: { signedIn: true }, in: "tabs", order: 20 },
   beads: { path: "/beads", needs: { signedIn: true }, in: "tabs", order: 30 },
   fabrics: { path: "/fabrics", needs: { signedIn: true }, in: "tabs", order: 40 },
@@ -58,6 +58,8 @@ export const PAGES = definePages({
   privacy: { path: "/privacy", needs: {}, in: "app", order: 30 },
 });
 export type PageId = keyof typeof PAGES;
+/** Where a page is opened from a menu: its path without an optional rest ("/projects/stats/[[...year]]" → "/projects/stats"). */
+export const hrefOf = (id: PageId): string => PAGES[id].path.replace(/\/\[\[\.\.\.[^\]]+\]\]$/, "");
 export const PAGE_IDS = Object.keys(PAGES) as PageId[];
 
 /** The person, as the pages see them. `roles` null: not known yet. */

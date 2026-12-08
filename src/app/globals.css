@@ -157,6 +157,11 @@
   box-sizing: border-box;
 }
 
+/* B65: a page that grows a scrollbar doesn't jump sideways — the scrollbar's lane is always kept */
+html {
+  scrollbar-gutter: stable;
+}
+
 html,
 body {
   height: 100%;
@@ -184,11 +189,6 @@ textarea {
 
 button {
   cursor: pointer;
-}
-
-.editor-loading {
-  height: 100vh;
-  background: var(--bg);
 }
 
 /*

@@ -11,12 +11,11 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { EmptyState } from "../common/EmptyState";
+import { ListHead, listSearchClass, ViewSwitch } from "../common/ListHead";
+import { showToast } from "../common/PageToast";
 import home from "../home/home.module.css";
 import { useChoice } from "../threads/useChoice";
 import { TopCard, TopCards } from "../common/Tiles";
-
-/** From this many projects on, the list gets search (as My designs). */
-const MANY = 8;
 import { NewProjectDialog } from "./NewProjectDialog";
 import { QueueIntro } from "./QueueIntro";
 import { ProjectGroups } from "./ProjectGroups";
@@ -26,7 +25,8 @@ import { replaceProgress } from "@/editor/progress";
 import { useProjectsPage } from "./useProjectsPage";
 import { useKeptScroll } from "./keptScroll";
 import s from "./projects.module.css";
-import { Button, buttonClass, ButtonGroup, Card, GroupItem, Loading, Placeholder, SearchField } from "../kit";
+import { Button, buttonClass, Card, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
+import { Async } from "../common/Async";
 
 /**
  * Projects (SPEC §15.71, §15.77): on top the ones in focus (★, up to three being stitched) as big cards, today's
@@ -36,13 +36,14 @@ import { Button, buttonClass, ButtonGroup, Card, GroupItem, Loading, Placeholder
  */
 export default function ProjectsApp() {
   const t = useTranslations("projectsPage");
+  const tc = useTranslations("common");
   const router = useRouter();
   const { lib, allowed, projects, stash, plan, patterns, canEdit } = useProjectsPage();
   const { byProject } = useProgress();
   const [view, setView] = useChoice("stitchwork.projectsView", ["list", "gallery"] as const, "list");
   const [by, setBy] = useChoice("stitchwork.projectsBy", ["status", "maker"] as const, "status");
   const [adding, setAdding] = useState<{ pattern?: PatternSummary; status?: Status } | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const setNotice = (text: string) => showToast(text);
   const [query, setQuery] = useState("");
   // started from a pattern (My patterns, the editor): /projects?new=<pattern id>; a finished one (My stats): ?new=done
   useEffect(() => {
@@ -54,11 +55,15 @@ export default function ProjectsApp() {
     window.history.replaceState(null, "", window.location.pathname);
   }, [patterns, canEdit]);
 
+  // what's on top (in focus, what's missing) comes from the list and the plan: until both are known, the page is one
+  // skeleton — then all of it at once, nothing pushed down after (B65)
+  const ready = !!projects.failed || (!!projects.items && (!!plan || !!stash.failed));
   // back from a project: where the list was scrolled (B40)
-  useKeptScroll(allowed && !!projects.items, !!plan || !!projects.failed);
+  useKeptScroll(allowed && ready, !!plan || !!projects.failed);
 
   if (!allowed) return null;
   const list = projects.items ? [...projects.items.values()].sort(projectOrder) : null;
+
   // search (as My designs): its name, manufacturer, pattern's name
   const q = query.trim().toLocaleLowerCase();
   const shown = list && (!q ? list : list.filter((p) => [p.name, p.maker, patterns?.find((x) => x.id === p.patternId)?.name].some((v) => v?.toLocaleLowerCase().includes(q))));
@@ -87,15 +92,11 @@ export default function ProjectsApp() {
   return (
     <div className={home.page}>
       <main className={home.main} data-testid="projects-page">
-        {notice && (
-          <div className={home.banner} role="status">
-            <p>{notice}</p>
-            <Button variant="ghost" size="sm" onClick={() => setNotice(null)}>{t("ok")}</Button>
-          </div>
-        )}
-
         {!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
 
+        {!ready ? (
+          <div aria-busy="true" data-testid="projects-loading">{view === "gallery" ? <TileGridSkeleton /> : <RowsSkeleton thumb={52} height={68} />}</div>
+        ) : (<>
         {focus.length > 0 && (
           <TopCards testId="focus">
             {focus.map((p) => <FocusCard key={p.id} lib={lib} p={p} pattern={patternOf(p)} plan={plans.get(p.id)} canEdit={canEdit} onNotice={setNotice} />)}
@@ -120,32 +121,23 @@ export default function ProjectsApp() {
         ) : (
           <section>
             {/* as My designs' head: the title and how many, search, the order, the view, what's beside, + New */}
-            <div className={home.listHead}>
-              <h2>{t("all")}<span className={home.listCount}>{shown?.length ?? ""}</span></h2>
-              <span className={home.spacer} />
-              {(list?.length ?? 0) > MANY && <SearchField size="md" label={t("searchProjects")} value={query} onChange={(v) => setQuery(v)} testId="projects-search" />}
-              <span className={s.groupBy}>
-                <span className={ui.hint}>{t("groupBy")}</span>
-                <ButtonGroup  label={t("groupBy")}>
-                  {(["status", "maker"] as const).map((b) => (
-                    <GroupItem key={b} on={by === b} onClick={() => setBy(b)} testId={`group-by-${b}`}>{t(`groupBy_${b}`)}</GroupItem>
-                  ))}
-                </ButtonGroup>
-              </span>
-              <ButtonGroup mode="pressed" className={home.viewSwitch} label={t("view")}>
-                {(["gallery", "list"] as const).map((v) => (
-                  <GroupItem key={v} on={view === v} onClick={() => setView(v)} testId={`projects-view-${v}`}>{t(`view_${v}`)}</GroupItem>
-                ))}
-              </ButtonGroup>
-              <Link href="/projects/stats" className={buttonClass()} data-testid="projects-stats">{t("statsLink")}</Link>
-              <span data-testid="project-add">{newMenu}</span>
-            </div>
-            {!list || !shown ? (projects.failed ? <Placeholder kind="error" size="sm" title={t("unreachable")} /> : <Loading>{t("loading")}</Loading>)
-              : q && !shown.length ? <EmptyState title={t("noMatch")} />
-              : <ProjectGroups lib={lib} list={shown} plans={plans} patternOf={patternOf} patterns={patterns} stash={stashList} view={view} by={by} canEdit={canEdit} onNotice={setNotice} />}
+            <ListHead title={t("all")} count={shown?.length ?? null}>
+              <SearchField size="md" label={tc("searchFor.projects")} title={t("searchProjects")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!list} testId="projects-search" />
+              <Select size="md" label={t("groupBy")} value={by} onChange={(v) => setBy(v as typeof by)} disabled={!list} testId="projects-group-by">
+                <option value="status">{t("orderStatus")}</option>
+                <option value="maker">{t("orderMaker")}</option>
+              </Select>
+              <ViewSwitch value={view} onChange={setView} label={t("view")} labels={{ gallery: t("view_gallery"), list: t("view_list") }} testId="projects-view" />
+              {newMenu && <span data-testid="project-add">{newMenu}</span>}
+            </ListHead>
+            <Async data={list && shown} failed={projects.failed} onRetry={projectsStore.reload} errorTitle={t("unreachable")}
+              skeleton={view === "gallery" ? <TileGridSkeleton /> : <RowsSkeleton thumb={52} height={68} />}>
+              {(shown) => (q && !shown.length ? <EmptyState title={t("noMatch")} />
+                : <ProjectGroups lib={lib} list={shown} plans={plans} patternOf={patternOf} patterns={patterns} stash={stashList} view={view} by={by} canEdit={canEdit} onNotice={setNotice} />)}
+            </Async>
           </section>
         )}
-        {projects.failed && list && <p className={ui.warn} role="alert">{t("notSaved")}</p>}
+        </>)}
       </main>
       <HomeFooter />
       {adding && patterns && <NewProjectDialog lib={lib} patterns={patterns} pattern={adding.pattern} status={adding.status} onClose={() => setAdding(null)} onCreate={create} />}

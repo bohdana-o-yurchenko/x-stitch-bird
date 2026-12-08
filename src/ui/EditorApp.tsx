@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { createEditor, type Editor } from "@/editor/createEditor";
 import { takeStartIntent } from "@/editor/startRequest";
 import { Toasts } from "./common/widgets";
-import { PageLoading } from "./common/AppBrand";
+import { EditorShellSkeleton } from "./layout/EditorShellSkeleton";
 import { useRouter } from "@/i18n/navigation";
 import { DialogHost } from "./dialogs/DialogHost";
 import { Header } from "./header/Header";
@@ -80,7 +80,7 @@ function Shell() {
   if (arriving)
     return (
       <div data-testid="editor-arriving">
-        <PageLoading compact />
+        <EditorShellSkeleton />
         <DialogHost />
         <Toasts />
         <Tooltips />

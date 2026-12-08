@@ -89,6 +89,7 @@ function EntryList({ heading, entries, value, onChange, counts, onConfirm, autoF
   empty?: string;
 }) {
   const t = useTranslations("key");
+  const tc = useTranslations("common");
   const ed = useEditor();
   const key = useEditorState((st) => st.doc.key);
   const palette = useEditorState((st) => st.palette);
@@ -164,7 +165,7 @@ function EntryList({ heading, entries, value, onChange, counts, onConfirm, autoF
   return (
     <div className={s.column} data-testid={testId}>
       <div className={s.heading}>{heading}</div>
-      {long && <SearchField label={`${heading}: ${t("search")}`} placeholder={t("search")} ref={search} value={query} onChange={(v) => setQuery(v)} onKeyDown={searchKeys} />}
+      {long && <SearchField label={`${heading}: ${tc("searchFor.colours")}`} placeholder={tc("searchFor.colours")} title={t("search")} ref={search} value={query} onChange={(v) => setQuery(v)} onKeyDown={searchKeys} />}
       <div ref={list} className={s.list} role="listbox" tabIndex={0} aria-label={heading} aria-activedescendant={value ? id(value) : undefined} onKeyDown={move}>
         {!entries.length && empty && <p className={cx(ui.hint, s.empty)}>{empty}</p>}
         {entries.length > 0 && !shown.length && <p className={cx(ui.hint, s.empty)}>{t("noMatch")}</p>}

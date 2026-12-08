@@ -1,0 +1,40 @@
+/* the head of a main page's list (SPEC §15.83) */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.head h2 {
+  font-family: var(--font-serif), serif;
+  font-size: 20px;
+  margin: 0;
+}
+/* how many, beside the title: its place kept (up to four digits) */
+.count {
+  display: inline-block;
+  min-width: 4ch;
+  margin-left: -2px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.spacer {
+  flex: 1;
+}
+.fixed {
+  flex: none;
+}
+.search {
+  width: 190px;
+}
+@media (max-width: 720px) {
+  .search {
+    width: 100%;
+    order: 5;
+  }
+}

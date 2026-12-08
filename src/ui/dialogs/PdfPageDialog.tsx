@@ -6,7 +6,7 @@ import { renderPdfPage } from "@/platform/pdf";
 import { Modal, cx, ui } from "../common/widgets";
 import { useEditor } from "../hooks/editor";
 import s from "./pdfPage.module.css";
-import { Spinner } from "../kit";
+import { AsyncView, Skeleton } from "../kit";
 
 /** Long side of a page preview, in pixels: sharp at its size on screen, quick to draw. */
 const PREVIEW_SIDE = 420;
@@ -80,7 +80,9 @@ export function PdfPageDialog({ source, pages, name, to, answer, onClose }: { so
   return (
     <Modal wide title={t("pdfPageTitle")} help="import#pdf-pages" onClose={close} buttons={[{ label: t("cancel") }, { label: t(to === "underlay" ? "pdfPageAlign" : "pdfPageOpen", { page: picked }), primary: true, onClick: () => pick(picked) }]}>
       <p className={ui.hint} data-testid="pdf-page-hint">{t(to === "underlay" ? "pdfPageHintUnderlay" : "pdfPageHintWindow", { name, pages })}</p>
-      {failed && <p className={ui.hint}>{t("pdfPageNoPreview")}</p>}
+      {/* no pictures of the pages (the PDF can't be drawn here): said, and the pages still picked by their numbers */}
+      <AsyncView data={failed ? null : true} failed={failed} fallback={false} errorTitle={t("pdfPageNoPreview")} skeleton={null}>
+        {() => (
       <div className={s.grid} ref={grid} role="listbox" aria-label={t("pdfPageTitle")} data-testid="pdf-pages">
         {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
           <button
@@ -95,12 +97,14 @@ export function PdfPageDialog({ source, pages, name, to, answer, onClose }: { so
           >
             <span className={s.sheet}>
               {/* eslint-disable-next-line @next/next/no-img-element -- a page drawn here, as an object URL */}
-              {urls[n] ? <img src={urls[n]} alt="" /> : <Spinner size="md" />}
+              <AsyncView data={urls[n]} skeleton={failed ? null : <Skeleton width="100%" height="100%" />} className={s.pageImage}>{(src) => <img src={src} alt="" />}</AsyncView>
             </span>
             <span className={s.label}>{n}</span>
           </button>
         ))}
       </div>
+        )}
+      </AsyncView>
     </Modal>
   );
 }

@@ -11,7 +11,7 @@ import { downloadFile } from "@/platform/files";
 import { Modal, ui } from "../common/widgets";
 import { percent } from "./Progress";
 import s from "./projects.module.css";
-import { ButtonGroup, Checkbox, GroupItem, Loading } from "../kit";
+import { AsyncView, ButtonGroup, Checkbox, GroupItem, Skeleton } from "../kit";
 
 /*
  * Pictures to share (SPEC §15.76): *My year in stitching* and a project's progress (or *Finished!*), drawn on a canvas
@@ -220,7 +220,7 @@ export function ShareDialog(props: ShareData & { onClose: () => void }) {
   return (
     <Modal title={t("shareTitle")} wide onClose={props.onClose} buttons={[{ label: t("close") }, ...(canShare ? [{ label: t("shareButton"), onClick: share }] : []), { label: t("saveImage"), primary: true, onClick: save }]}>
       <div className={s.shareBox} data-testid="share-dialog">
-        <div className={s.sharePreview}>{pictures ? <canvas ref={canvas} /> : <Loading>{t("loading")}</Loading>}</div>
+        <div className={s.sharePreview}><AsyncView data={pictures} skeleton={<Skeleton className={s.shareWait} />}>{() => <canvas ref={canvas} />}</AsyncView></div>
         <div className={s.form}>
           <ButtonGroup  label={t("shareSize")}>
             {(Object.keys(SIZES) as Size[]).map((x) => <GroupItem key={x} on={size === x} onClick={() => setSize(x)}>{t(`shareSize_${x}`)}</GroupItem>)}

@@ -8,7 +8,8 @@ import { ui } from "../common/widgets";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { Section } from "./Section";
 import s from "./side.module.css";
-import { Button, Loading, Preview } from "../kit";
+import { Button, Preview, RowsSkeleton } from "../kit";
+import { Async } from "../common/Async";
 
 /** Versions (SPEC §15.7, §15.17, §15.32): the time spent on the pattern, then its automatic copies, newest first, each with Restore. */
 export function VersionsPanel() {
@@ -34,9 +35,9 @@ export function VersionsPanel() {
       <div className={s.section}>
         <TimeSpent />
         <p className={ui.hint} style={{ margin: 0 }}>{t("dialogs.versionsHint")}</p>
-        {!snaps && <Loading>{t("dialogs.loading")}</Loading>}
-        {snaps && !snaps.length && <p className={ui.hint}>{t("dialogs.noHistory")}</p>}
-        {snaps?.map((sn) => (
+        <Async data={snaps} skeleton={<RowsSkeleton rows={3} thumb={44} height={56} />}
+          isEmpty={(l) => !l.length} empty={<p className={ui.hint}>{t("dialogs.noHistory")}</p>}>
+          {(snaps) => snaps.map((sn) => (
           <div key={sn.time} className={s.version}>
             {sn.thumb && <Preview className={s.versionThumb} src={sn.thumb} pixelated />}
             <span className={ui.hint} style={{ flex: 1 }}>
@@ -44,7 +45,8 @@ export function VersionsPanel() {
             </span>
             <Button size="sm" onClick={() => run("snapshot.restore", sn.time)}>{t("dialogs.restore")}</Button>
           </div>
-        ))}
+          ))}
+        </Async>
       </div>
     </Section>
   );

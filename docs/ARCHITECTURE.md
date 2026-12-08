@@ -1283,4 +1283,12 @@ shows only the bar, dialogs and toasts. `loadPattern` ends it; when no dialog is
   (`no-restricted-syntax`, `eslint.config.mjs`) refuses raw `<select>`, `<table>`, `<details>`, `<datalist>`,
   checkbox / radio / search / number inputs and the roles switch, menu, tablist, tree, combobox outside the kit (no
   exceptions today; one would need an `eslint-disable` comment saying why, and a line in `docs/b64-audit.md`).
+- **Waiting, failing, moving (B65)**: `AsyncView` (kit) / `Async` (common, with "Try again") is the one way to show
+  something loaded: skeleton → error with retry → empty → content (fades in). Skeleton shapes in `kit/Skeletons.tsx`;
+  stores that load from the account have `reload()` (projects, stash, wants). Motion: `kit/motion.module.css` (popIn/Out,
+  riseIn/Out, fadeIn/Out, flash, slideIn/Back, pulse, nudge, done) on the tokens; `usePresence` / `useLeavingList`
+  keep a menu, popover or toast for its exit; a closing `Modal` hands its owner the close at once and leaves an inert
+  copy playing the exit. Page CSS uses `composes: … from "../kit/motion.module.css"`; `src/ui/motion.test.ts` refuses
+  `@keyframes` / `animation` outside the kit and transitions not timed by `--dur-*`. `tests/e2e/layout.spec.ts`
+  measures layout shift (CLS ≤ 0.01) on every page, signed out and faked signed in (route mocks, answers 600 ms late).
 

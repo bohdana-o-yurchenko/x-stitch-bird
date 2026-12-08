@@ -11,6 +11,7 @@ import { Modal, ui } from "../common/widgets";
 import { ColourTable } from "../common/ColourTable";
 import s from "./projects.module.css";
 import { Button, Card, Checkbox, NumberField } from "../kit";
+import { showToast } from "../common/PageToast";
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
@@ -56,7 +57,6 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose, onFinish
   /** What's left of the used piece, cm. */
   const [rest, setRest] = useState({ w: "", h: "" });
   const restOk = Number(rest.w) > 0 && Number(rest.h) > 0 && Number(rest.w) <= 1000 && Number(rest.h) <= 1000;
-  const [failed, setFailed] = useState(false);
   const n = (v: number) => v.toLocaleString(locale);
   const unit = (r: Row) => t(r.kind === "floss" ? "unitM" : "unitBeads");
 
@@ -70,11 +70,11 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose, onFinish
     const remove = piece && pieceUsed ? [piece.id] : [];
     if (piece && pieceUsed && restOk) put.push({ id: newPieceId(piece.ref), what: "fabric", ref: piece.ref, w: Number(rest.w), h: Number(rest.h) });
     if ((put.length || remove.length) && !(await stashStore.change(put, remove))) {
-      setFailed(true);
+      showToast(t("notSaved"));
       return false;
     }
     if (!(await projectsStore.update(p.id, (q) => withStatus(q, "done")))) {
-      setFailed(true);
+      showToast(t("notSaved"));
       return false;
     }
     onFinished?.();
@@ -135,7 +135,6 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose, onFinish
             <span>{t("cm")}</span>
           </div>
         )}
-        {failed && <p className={ui.warn} role="alert">{t("notSaved")}</p>}
       </div>
     </Modal>
   );

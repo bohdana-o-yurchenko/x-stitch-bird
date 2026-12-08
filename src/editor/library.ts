@@ -38,7 +38,11 @@ export type { UsageTotal } from "@/core/usage/featureUsage";
 export { fetchUsageTotals as usageTotals } from "@/persistence";
 
 /** What the signed-in account holds against its limits (SPEC §15.35); null signed out or offline. */
-export const accountUsage = (): Promise<AccountUsage | null> => accountUsageApi.get();
+/** The account's usage; `signedIn`: the session says so (read even before a library has been told). */
+export const accountUsage = (signedIn = false): Promise<AccountUsage | null> => {
+  if (signedIn) account.signedIn = true;
+  return accountUsageApi.get();
+};
 
 /** A photo attached to a pattern (SPEC §15.37, Photos…): a photo window, or the image behind the chart. */
 export interface AttachedPhoto {

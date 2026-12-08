@@ -165,6 +165,8 @@ function useStacked(bar: RefObject<HTMLElement | null>) {
       const room = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       setStacked(widths.reduce((a, b) => a + b, 0) + parseFloat(style.columnGap) * (items.length - 1) > room);
     };
+    // once now, before the first paint (B65: the toolbar's row is there from the start, nothing is pushed down)
+    measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     for (const c of el.children) ro.observe(c);

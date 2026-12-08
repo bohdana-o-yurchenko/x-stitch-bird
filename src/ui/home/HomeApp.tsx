@@ -2,14 +2,19 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { accountUsage, createLibrary, type AccountUsage, type AttachedPhoto, type Library } from "@/editor/library";
+import { createLibrary, type AttachedPhoto, type Library } from "@/editor/library";
 import type { PatternDetails } from "@/core/pattern/stats";
 import type { CustomColor } from "@/core/pattern/types";
 import { requestStart, takeHandedBack } from "@/editor/startRequest";
 import type { PatternSummary } from "@/editor/types";
 import { EDITOR, Link, useRouter } from "@/i18n/navigation";
 import { pickFile } from "@/platform/files";
+import { Async } from "../common/Async";
 import { EmptyState } from "../common/EmptyState";
+import { ListHead, listSearchClass, ViewSwitch } from "../common/ListHead";
+import { ListRow, listRowsClass } from "../common/ListRow";
+import { showToast } from "../common/PageToast";
+import { readUsage } from "../common/usage";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import { useRole } from "../account/useRole";
 import { Modal, ui, type MenuItem } from "../common/widgets";
@@ -19,14 +24,12 @@ import { HomeFooter } from "./HomeHeader";
 import { Tile, TopCard, TopCards, usePreview } from "../common/Tiles";
 import { useChoice } from "../threads/useChoice";
 import s from "./home.module.css";
-import { Button, buttonClass, ButtonGroup, Card, controlClass, fieldClass, GroupItem, iconButtonClass, Loading, Menu, Preview, SearchField, Select } from "../kit";
+import { Button, buttonClass, Card, cx, controlClass, fieldClass, iconButtonClass, Menu, Preview, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
 
 type Current = NonNullable<Awaited<ReturnType<Library["current"]>>>;
 
 const SORTS = ["recent", "name", "designer"] as const;
 type Sort = (typeof SORTS)[number];
-/** From this many patterns on, the list gets search. */
-const MANY = 8;
 
 /**
  * The main page (SPEC §15.26, §15.37), signed in only (§15.39): the logo leads here from the editor. At the top, the
@@ -41,31 +44,30 @@ export default function HomeApp() {
   const user = u ? { id: u.id, email: u.email, ...(u.name ? { name: u.name } : {}) } : null;
   const signedIn = !!user;
   const [items, setItems] = useState<PatternSummary[] | null>(null);
-  const [current, setCurrent] = useState<Current | null>(null);
+  /** The one to continue; undefined until known (the page waits for it: its card would push the list down). */
+  const [current, setCurrent] = useState<Current | null | undefined>(undefined);
   const [moving, setMoving] = useState<{ done: number; count: number } | null>(null);
   /** The account filled up while moving: how many it holds at most. */
   const [full, setFull] = useState<number | null>(null);
   const tAll = useTranslations();
-  /** A word after an action ("the copy is only in this browser"), or why a new pattern didn't come in (a bad file). */
-  const [notice, setNotice] = useState<string | null>(null);
+  // why a new pattern didn't come in (a bad file): said once, on arrival back from the editor — a toast, over the page
   useEffect(() => {
     const back = takeHandedBack();
-    // read once, on arrival back from the editor
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (back) setNotice(tAll(back.key, back.values));
+    if (back) showToast(tAll(back.key, back.values));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [view, setView] = useChoice("stitchwork.patternsView", VIEWS, "gallery");
-  const [usage, setUsage] = useState<AccountUsage | null>(null);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useChoice<Sort>("stitchwork.patternsSort", SORTS, "recent");
   /** When the page was opened: "edited" for the last pattern while its saved copy isn't listed yet. */
   const [openedAt] = useState(Date.now);
 
+  const [failed, setFailed] = useState(false);
   const refresh = () => {
-    void lib.list().then(setItems).catch(() => setItems([]));
-    void lib.current().then(setCurrent);
-    if (u) void accountUsage().then(setUsage);
+    // couldn't be listed: said, with Try again — not shown as "no designs"
+    void lib.list().then(setItems).catch(() => setFailed(true));
+    void lib.current().then(setCurrent, () => setCurrent(null));
+    if (u) readUsage(true);
   };
   useEffect(() => {
     if (isPending) return;
@@ -92,10 +94,10 @@ export default function HomeApp() {
   // (by designer: grouped below, the latest first in each)
   const currentItem: PatternSummary | null = current ? (items?.find((p) => p.id === current.id) ?? { id: current.id, name: current.name, w: current.w, h: current.h, updatedAt: openedAt }) : null;
   const nothing = !!items && !current && !others.length;
-  const actions = { lib, signedIn, onChanged: refresh, onNotice: setNotice };
+  const actions = { lib, signedIn, onChanged: refresh, onNotice: (text: string) => showToast(text) };
 
-  // signed out there is only the editor (SPEC §15.39)
-  if (!allowed) return null;
+  // signed out there is only the editor (SPEC §15.39); until the one to continue is known, nothing (it comes first)
+  if (!allowed || current === undefined) return null;
   return (
     <div className={s.page}>
 
@@ -114,22 +116,6 @@ export default function HomeApp() {
           </TopCards>
         )}
 
-        {notice && (
-          <div className={s.banner} role="status" data-testid="home-notice">
-            <p>{notice}</p>
-            <Button variant="ghost" size="sm" onClick={() => setNotice(null)}>{t("ok")}</Button>
-          </div>
-        )}
-
-        {onlyHere.length > 0 && (
-          <div className={s.banner} data-testid="home-move">
-            <p>{full ? t("accountFull", { max: full }) : t("onlyHere", { count: onlyHere.length })}</p>
-            <Button variant="primary" size="sm" disabled={!!moving} onClick={() => void move()}>
-              {moving ? t("moving", { done: moving.done, count: moving.count }) : t("move")}
-            </Button>
-          </div>
-        )}
-
         {nothing ? (
           <EmptyState testId="home-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
             <NewButtons lib={lib} />
@@ -137,38 +123,42 @@ export default function HomeApp() {
         ) : (
           <section>
             {/* as Projects' head (SPEC §15.83): the title and how many, search, the order, the view, what's beside, + New */}
-            <div className={s.listHead}>
-              <h2>{t("all")}<span className={s.listCount}>{items ? shown.length : ""}</span></h2>
-              <span className={s.spacer} />
-              {others.length > MANY && <SearchField size="md" label={t("search")} className={s.search} value={query} onChange={(v) => setQuery(v)} />}
-              {others.length > 1 && (
-                <Select size="md" label={t("sort")} value={sort} onChange={(v) => setSort(v as Sort)} testId="home-sort">
-                  <option value="recent">{t("sortRecent")}</option>
-                  <option value="name">{t("sortName")}</option>
-                  <option value="designer">{t("sortDesigner")}</option>
-                </Select>
-              )}
-              <ButtonGroup mode="pressed" className={s.viewSwitch} label={t("view")}>
-                <GroupItem on={view === "gallery"} onClick={() => setView("gallery")}>{t("viewGallery")}</GroupItem>
-                <GroupItem on={view === "list"} onClick={() => setView("list")} testId="home-view-list">{t("viewList")}</GroupItem>
-              </ButtonGroup>
-              {usage && <StorageButton usage={usage} />}
+            <ListHead title={t("all")} count={items ? shown.length : null}>
+              <SearchField size="md" label={tAll("common.searchFor.designs")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!items} testId="home-search" />
+              <Select size="md" label={t("sort")} value={sort} onChange={(v) => setSort(v as Sort)} disabled={!items} testId="home-sort">
+                <option value="recent">{t("sortRecent")}</option>
+                <option value="name">{t("sortName")}</option>
+                <option value="designer">{t("sortDesigner")}</option>
+              </Select>
+              <ViewSwitch value={view} onChange={setView} label={t("view")} labels={{ gallery: t("viewGallery"), list: t("viewList") }} testId="home-view" />
               <NewMenu lib={lib} />
-            </div>
-            {!items ? (
-              <Loading>{t("loading")}</Loading>
-            ) : !others.length ? (
+            </ListHead>
+            <Async data={items} failed={failed} onRetry={() => { setFailed(false); refresh(); }} errorTitle={t("listFailed")}
+              skeleton={view === "gallery" ? <TileGridSkeleton /> : <RowsSkeleton thumb={52} height={68} />}>
+              {() => (<>
+              {/* this browser's ones, to move: with the list, not pushing it down after */}
+              {onlyHere.length > 0 && (
+                <div className={cx(s.banner, s.listNote)} data-testid="home-move">
+                  <p>{full ? t("accountFull", { max: full }) : t("onlyHere", { count: onlyHere.length })}</p>
+                  <Button variant="primary" size="sm" disabled={!!moving} onClick={() => void move()}>
+                    {moving ? t("moving", { done: moving.done, count: moving.count }) : t("move")}
+                  </Button>
+                </div>
+              )}
+              {!others.length ? (
               <p className={ui.hint}>{t("noOthers")}</p>
             ) : (
               <div className={s.groups}>
                 {(sort === "designer" ? byDesigner(shown, t("noDesigner")) : [{ key: "", title: null, items: shown }]).map((g) => {
                   const list = view === "list"
-                    ? <div className={g.title ? undefined : s.lines}>{g.items.map((p) => <PatternRow key={p.id} p={p} onlyHere={p.where === "browser"} {...actions} />)}</div>
+                    ? <div className={g.title ? undefined : listRowsClass}>{g.items.map((p) => <PatternRow key={p.id} p={p} onlyHere={p.where === "browser"} {...actions} />)}</div>
                     : <div className={s.grid}>{g.items.map((p) => <PatternCard key={p.id} p={p} onlyHere={p.where === "browser"} {...actions} />)}</div>;
                   return g.title ? <Card key={g.key} title={g.title} meta={String(g.items.length)} flush={view === "list"} testId="designer-group">{list}</Card> : <div key={g.key}>{list}</div>;
                 })}
               </div>
             )}
+            </>)}
+            </Async>
             {q && !shown.length && <EmptyState title={t("noMatch")} />}
           </section>
         )}
@@ -415,9 +405,9 @@ function PhotosDialog({ p, lib, onClose, onDone }: DialogProps) {
         { label: t("ok"), primary: true },
       ]}
     >
-      {!list && <Loading>{t("loading")}</Loading>}
-      {list && !list.length && <p className={ui.hint}>{t("photosNone")}</p>}
-      {list && list.length > 0 && (
+      <Async data={list} skeleton={<RowsSkeleton rows={3} thumb={56} height={72} />}
+        isEmpty={(l) => !l.length} empty={<p className={ui.hint}>{t("photosNone")}</p>}>
+        {(list) => (
         <>
           <p className={ui.hint} style={{ marginTop: 0 }}>{t("photosHint")}</p>
           <ul className={s.photoList} data-testid="photos-list">
@@ -433,7 +423,8 @@ function PhotosDialog({ p, lib, onClose, onDone }: DialogProps) {
             ))}
           </ul>
         </>
-      )}
+        )}
+      </Async>
     </Modal>
   );
 }
@@ -480,37 +471,9 @@ function PatternRow(props: ItemProps) {
   const t = useTranslations("home");
   const src = usePreview(lib, p);
   return (
-    <div className={s.line} data-testid="home-pattern">
-      <span className={s.lineThumb}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {src ? <img src={src} alt="" /> : null}
-      </span>
-      <span className={s.lineText}>
-        <Link href={openHref(p)} className={s.lineName} aria-label={t("open", { name: p.name })}>{p.name}</Link>
-        <span className={s.lineFacts}>
-          {onlyHere && <span className={s.warn}>{t("onlyHereChip")}</span>}
-          <PatternLine p={p} lib={lib} />
-        </span>
-      </span>
-      <PatternMenu {...props} />
-    </div>
+    <ListRow href={openHref(p)} name={p.name} label={t("open", { name: p.name })} src={src} testId="home-pattern"
+      facts={<>{onlyHere && <span className={s.warn}>{t("onlyHereChip")}</span>}<PatternLine p={p} lib={lib} /></>}
+      actions={<PatternMenu {...props} />} />
   );
 }
 
-/**
- * The account's storage in one number (SPEC §15.40): how full its closer-to-full limit is — patterns or photos,
- * whichever is nearer its end (that's the one that stops you). A small bar, amber from 80 %, red when full; the
- * details on hover; it leads to the Account page with both limits.
- */
-function StorageButton({ usage }: { usage: AccountUsage }) {
-  const t = useTranslations("home");
-  const share = Math.min(1, Math.max(usage.patterns / usage.maxPatterns, usage.photos / usage.maxPhotos));
-  const level = share >= 1 ? "full" : share >= 0.8 ? "high" : "ok";
-  const details = t("storageHint", { patterns: usage.patterns, maxPatterns: usage.maxPatterns, photos: mb(usage.photos), maxPhotos: Math.round(usage.maxPhotos / 1048576) });
-  return (
-    <Link href="/account" className={s.storage} data-level={level} title={details} aria-label={`${t("storage", { percent: Math.round(share * 100) })} — ${details}`} data-testid="home-usage">
-      <span className={s.storageBar}><span style={{ width: `${Math.max(share * 100, 3)}%` }} /></span>
-      {t("storage", { percent: Math.round(share * 100) })}
-    </Link>
-  );
-}

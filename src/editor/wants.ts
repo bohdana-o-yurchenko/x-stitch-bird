@@ -35,6 +35,13 @@ export const wantsStore = {
     return () => listeners.delete(l);
   },
   get: (): WantsState => state,
+  /** Reads again after it couldn't be read (Try again). */
+  reload() {
+    if (!state.failed || !user) return;
+    const who = user;
+    user = null;
+    wantsStore.load(who);
+  },
   load(next: string | null) {
     if (next === user) return;
     user = next;

@@ -7,7 +7,7 @@ import { FABRIC_TYPES, lookHex, type Fabric, type FabricType, type Look } from "
 import { BrandField } from "../common/BrandField";
 import { Modal } from "../common/widgets";
 import s from "../threads/threadDialog.module.css";
-import { Button, ButtonGroup, Combobox, Field, ModalFoot, TextField } from "../kit";
+import { Button, ButtonGroup, Combobox, Field, ModalClose, ModalFoot, TextField } from "../kit";
 
 const HEX = /^#?[0-9a-f]{6}$/i;
 const asHex = (v: string) => `#${v.replace("#", "").toUpperCase()}`;
@@ -75,7 +75,7 @@ export function FabricDialog({ makers, initial, editing, onSave, onDelete, onClo
         <ModalFoot>
           {editing && onDelete && <Button variant="dangerText" className={s.delete} onClick={onDelete}>{t("delete")}</Button>}
           <span className={s.spacer} />
-          <Button onClick={onClose}>{t("cancel")}</Button>
+          <ModalClose>{t("cancel")}</ModalClose>
           <Button type="submit" variant="primary" busy={busy} testId="fabric-save">{editing ? t("save") : t("addButton")}</Button>
         </ModalFoot>
       }

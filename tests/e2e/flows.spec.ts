@@ -17,7 +17,7 @@ async function addFloss(page: Page, code: string, type?: string) {
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   const form = page.getByTestId("key-form");
   if (type) await form.getByRole("radio", { name: type }).click();
-  await page.getByPlaceholder("Search DMC number or name").fill(code);
+  await page.getByPlaceholder("Search DMC colours").fill(code);
   await page.locator(`[data-id='dmc:${code}']`).click();
   await form.getByRole("button", { name: "Add to key", exact: true }).click();
   await expect(form).toHaveCount(0);
@@ -223,7 +223,7 @@ test("signed in, New ▾ on the patterns page: the editor shows only once the ne
   // a file that can't be read: back, and said there
   await startNew("Open .xbird work file…", "tests/fixtures/underlay.png");
   await expect(page).toHaveURL(/\/en\/patterns$/);
-  await expect(page.getByTestId("home-notice")).toContainText("Couldn’t read that file");
+  await expect(page.getByTestId("page-toast")).toContainText("Couldn’t read that file");
   // a PDF chart: read, then its steps — still no pattern behind them; cancelled, back
   await page.goto("/en/patterns");
   await page.getByTestId("home-empty").getByRole("button", { name: "From a PDF chart…" }).click();
@@ -405,7 +405,7 @@ test("special stitches (SPEC §15.58, §15.65): Special › slides in the picker
   await expect(form.getByTestId("entry-type").getByRole("radio", { name: "Cross stitch" })).toHaveAttribute("aria-checked", "true");
   await form.locator("[data-kind='special']").click();
   await picker.locator("[data-special='smyrna2']").click();
-  await page.getByPlaceholder("Search DMC number or name").fill("321");
+  await page.getByPlaceholder("Search DMC colours").fill("321");
   await page.locator("[data-id='dmc:321']").click();
   await expect(form.getByTestId("key-preview")).toContainText("Smyrna cross over 4 cells");
   await form.getByRole("button", { name: "Add to key", exact: true }).click();

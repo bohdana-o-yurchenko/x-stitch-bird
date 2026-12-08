@@ -3,6 +3,7 @@
 import { useId, useLayoutEffect, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "./cx";
+import { motion, usePresence } from "./motion";
 import { popoverStyle, usePopover } from "./usePopover";
 import s from "./popover.module.css";
 
@@ -28,9 +29,10 @@ export function Popover({ anchor, open, onClose, label, children, className, tes
     if (open) place();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
-  if (!open || !pos || typeof document === "undefined") return null;
+  const { shown, leaving } = usePresence(open);
+  if (!shown || !pos || typeof document === "undefined") return null;
   return createPortal(
-    <div className={cx(s.popover, className)} style={popoverStyle(pos)} role="dialog" aria-label={label} data-popover={id} data-testid={testId} {...data}>
+    <div className={cx(s.popover, leaving ? motion.popOut : motion.popIn, className)} style={popoverStyle(pos)} role="dialog" aria-label={label} data-popover={id} data-testid={leaving ? undefined : testId} inert={leaving || undefined} aria-hidden={leaving || undefined} {...(leaving ? {} : data)}>
       {children}
     </div>,
     document.body,

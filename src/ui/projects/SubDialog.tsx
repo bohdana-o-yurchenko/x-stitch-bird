@@ -71,6 +71,7 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
   onClose: () => void;
 }) {
   const t = useTranslations("projectsPage");
+  const tc = useTranslations("common");
   const tt = useTranslations("threadsPage");
   const ts = useTranslations("stash");
   const { items: stash } = useStash();
@@ -151,7 +152,7 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
             <GroupItem key={k} on={kind === k} onClick={() => switchKind(k)} testId={`sub-kind-${k}`}>{t(k === "thread" ? "floss" : "beads")}</GroupItem>
           ))}
         </ButtonGroup>}
-        <SearchField size="md" label={tt("searchLabel")} placeholder={tt(kind === "thread" ? "search" : "searchBeads")} className={threads.search} value={query} onChange={(v) => setQuery(v)} testId="sub-search" />
+        <SearchField size="md" label={tc(kind === "thread" ? "searchFor.floss" : "searchFor.beads")} title={tt(kind === "thread" ? "search" : "searchBeads")} className={threads.search} value={query} onChange={(v) => setQuery(v)} testId="sub-search" />
       </div>
       {hint && <p className={ui.hint}>{hint(kind)}</p>}
 

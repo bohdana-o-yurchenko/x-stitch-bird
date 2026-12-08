@@ -4,6 +4,7 @@ import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, typ
 import { createPortal } from "react-dom";
 import { buttonClass } from "./Button";
 import { cx } from "./cx";
+import { motion, usePresence } from "./motion";
 import { popoverStyle, usePopover, type PopoverPos } from "./usePopover";
 import s from "./menu.module.css";
 
@@ -32,7 +33,7 @@ function moveFocus(list: HTMLElement, key: string) {
 }
 
 /** `reveal`: ids of submenus to open, outermost first (the guide pointing at an option deep in the menu). */
-function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst }: { items: MenuItem[]; pos: PopoverPos; onDone: (refocus: boolean) => void; onBack?: () => void; testId?: string; reveal?: string[]; focusFirst?: boolean }) {
+function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leaving }: { items: MenuItem[]; pos: PopoverPos; onDone: (refocus: boolean) => void; onBack?: () => void; testId?: string; reveal?: string[]; focusFirst?: boolean; leaving?: boolean }) {
   const [sub, setSub] = useState<{ index: number; pos: PopoverPos; focus: boolean } | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const revealKey = reveal?.join("/");
@@ -67,7 +68,7 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst }: { 
   };
   return (
     <>
-      <div ref={list} className={s.menu} role="menu" data-testid={testId} style={popoverStyle(pos)} onKeyDown={onKeyDown}>
+      <div ref={list} className={cx(s.menu, leaving ? motion.popOut : motion.popIn)} role="menu" data-testid={leaving ? undefined : testId} style={popoverStyle(pos)} onKeyDown={onKeyDown} inert={leaving || undefined} aria-hidden={leaving || undefined}>
         {items.map((i, n) =>
           i === "-" ? (
             <hr key={n} className={s.sep} />
@@ -136,6 +137,7 @@ export function Menu({ label, title, items, className, reveal, testId, menuTestI
   const open = !!manual || revealKey !== null;
   const close = useCallback(() => setManual(false), []);
   const { pos, place } = usePopover(button, { open, onClose: close, inside: "[role=menu]", hold: revealKey !== null });
+  const { shown, leaving } = usePresence(open);
   useLayoutEffect(() => {
     if (revealKey !== null) place();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -168,9 +170,9 @@ export function Menu({ label, title, items, className, reveal, testId, menuTestI
       >
         {label}
       </button>
-      {open && pos && createPortal(
+      {shown && pos && createPortal(
         <div onKeyDown={(e) => e.key === "Escape" && done(true)} style={{ display: "contents" }}>
-          <MenuList key={revealKey ?? ""} items={items} pos={pos} onDone={done} testId={menuTestId} reveal={reveal ?? undefined} focusFirst={manual === "keys"} />
+          <MenuList key={revealKey ?? ""} items={items} pos={pos} onDone={done} testId={menuTestId} reveal={reveal ?? undefined} focusFirst={manual === "keys"} leaving={leaving} />
         </div>,
         document.body,
       )}

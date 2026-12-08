@@ -10,6 +10,8 @@ import { projectsStore } from "@/editor/projects";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
+import { showToast } from "../common/PageToast";
+import { Async } from "../common/Async";
 import home from "../home/home.module.css";
 import { BuyLists } from "./BuyLists";
 import { FinishDialog } from "./FinishDialog";
@@ -37,7 +39,7 @@ import { useProjectsPage } from "./useProjectsPage";
 import { useChoice } from "../threads/useChoice";
 import { useStitchOnly } from "../account/mode";
 import s from "./projects.module.css";
-import { Button, ButtonGroup, Card, GroupItem, Loading, Menu, NumberField, Placeholder, Table, Tabs, buttonClass, controlClass, fieldClass, iconButtonClass, numClass } from "../kit";
+import { Button, buttonClass, ButtonGroup, Card, CardSkeleton, controlClass, fieldClass, GroupItem, iconButtonClass, Loading, Menu, NumberField, numClass, Placeholder, Skeleton, Table, TableSkeleton, Tabs } from "../kit";
 
 const one = (n: number) => Math.round(n * 10) / 10;
 const skeinsOf = (metres: number, brand: string) => (metres > 0 ? Math.ceil(metres / skeinMetres({ brand }) - 1e-9) : 0);
@@ -60,7 +62,8 @@ export default function ProjectPage({ id }: { id: string }) {
   const [tab, setTab] = useState<"materials" | "buy">("materials");
   const [materialsOpen, setShowMaterials] = useChoice("stitchwork.projectMaterials", ["closed", "open"] as const, "closed");
   const showMaterials = materialsOpen === "open";
-  const [notice, setNotice] = useState<string | null>(null);
+  // a word after an action: a toast, over the page (nothing pushed down)
+  const setNotice = (text: string) => showToast(text);
   const [finishing, setFinishing] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
   const run = useChange();
@@ -76,7 +79,9 @@ export default function ProjectPage({ id }: { id: string }) {
       <div className={home.page}>
         <main className={home.main}>
           {back}
-          {projects.items ? <Placeholder kind="notFound" size="sm" title={t("projectGone")} /> : projects.failed ? <Placeholder kind="error" size="sm" title={t("unreachable")} /> : <Loading>{t("loading")}</Loading>}
+          <Async data={projects.items} failed={projects.failed} onRetry={projectsStore.reload} errorTitle={t("unreachable")} skeleton={<ProjectSkeleton />}>
+            {() => <Placeholder kind="notFound" size="sm" title={t("projectGone")} />}
+          </Async>
         </main>
         <HomeFooter />
       </div>
@@ -96,7 +101,11 @@ export default function ProjectPage({ id }: { id: string }) {
 
   // everything gathered: kitting is over
   const arrived = p.status === "kitting" && edit && !!pp && !!p.needs && lacksOf(pp) === 0 && ![...pp.threads, ...pp.beads].some((l) => l.coming > 0) && !pp.fabric?.piece?.ordered;
-  const materials = !p.needs || !pp || !plan ? <p className={ui.hint}>{t("readingPattern")}</p> : (
+  // the pattern is read (its needs worked out) after the page: its place keeps the table's shape until then
+  const materials = (
+    <Async data={p.needs && pp && plan ? { pp, plan } : null} failed={projects.failed} onRetry={projectsStore.reload} errorTitle={t("unreachable")}
+      skeleton={<><Loading>{t("readingPattern")}</Loading><TableSkeleton rows={8} cols={4} rowHeight={46} /></>}>
+      {({ pp, plan }) => (
     <>
       {arrived && (
         <div className={s.allSet} data-testid="kitted-offer">
@@ -115,6 +124,8 @@ export default function ProjectPage({ id }: { id: string }) {
       {tab === "buy" && open ? <BuyLists toBuy={toBuyFor(pp)} plan={plan} project={pp} stash={stash.items} fileName={p.name} onStart={canEdit && !started && p.status !== "kitting" ? () => setStatus("active") : undefined} />
         : <Materials lib={lib} pp={pp} all={plan} stash={stashList} canEdit={edit} onNotice={setNotice} />}
     </>
+      )}
+    </Async>
   );
 
   return (
@@ -169,12 +180,6 @@ export default function ProjectPage({ id }: { id: string }) {
           </aside>
 
           <section className={s.content}>
-            {notice && (
-              <div className={home.banner} role="status">
-                <p>{notice}</p>
-                <Button variant="ghost" size="sm" onClick={() => setNotice(null)}>{t("ok")}</Button>
-              </div>
-            )}
             <ProjectFiles p={p} lib={lib} pattern={pattern} canEdit={canEdit} onPatterns={refreshPatterns} onNotice={setNotice} />
             {started ? (
               <>
@@ -488,5 +493,17 @@ function EditColours({ needs, own, onSave, onClose }: { needs: Needs; own: reado
         <Card title={t("cat_beads")}><ColourRows kind="beads" items={n.beads} own={own} onChange={(beads: BeadNeed[]) => setN({ ...n, beads })} /></Card>
       </div>
     </Modal>
+  );
+}
+
+/** A project's page while it comes: its head, the tabs, a card with rows (B65). */
+function ProjectSkeleton() {
+  return (
+    <div className={s.projectSkeleton}>
+      <Skeleton shape="line" width="40%" height={28} />
+      <Skeleton shape="line" width="25%" />
+      <CardSkeleton height={220} />
+      <TableSkeleton rows={6} cols={4} rowHeight={46} />
+    </div>
   );
 }

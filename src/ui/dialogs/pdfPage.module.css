@@ -51,3 +51,8 @@
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
+
+/* the page's picture, or its place while it is drawn (AsyncView) */
+.pageImage {
+  display: contents;
+}

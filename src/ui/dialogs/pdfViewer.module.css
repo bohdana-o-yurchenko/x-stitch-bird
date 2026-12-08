@@ -48,3 +48,8 @@
   border-radius: 3px;
   pointer-events: none;
 }
+
+/* the page's picture, or its place while it is drawn (AsyncView) */
+.pageImage {
+  display: contents;
+}

@@ -1,0 +1,54 @@
+/* the account's storage in one number, leading to the Account page (SPEC §15.40) */
+.storage {
+  --meter: #2f7d74;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0 9px;
+  border: 1px solid var(--line2);
+  border-radius: 99px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-fast), border-color var(--dur-fast);
+}
+.storage:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.storage[data-level="high"] {
+  --meter: #d08a12;
+  color: var(--meter);
+  font-weight: 600;
+}
+.storage[data-level="full"] {
+  --meter: var(--danger);
+  color: var(--meter);
+  font-weight: 600;
+}
+.bar {
+  width: 34px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--line2);
+  overflow: hidden;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--meter);
+  transition: width var(--dur-base) var(--ease-out);
+}
+/* the number's place, as wide as "100%": the pill keeps its width while it comes and as it changes */
+.pct {
+  display: inline-block;
+  min-width: 4ch;
+}

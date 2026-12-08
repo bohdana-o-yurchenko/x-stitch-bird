@@ -109,3 +109,6 @@
   field everywhere — B48), search boxes, checkboxes and switches, button groups and tabs, menus, dialogs, folds, cards,
   tables, the brands' column, placeholders, loaders, previews, toasts and tags come from `src/ui/kit/`; menus and
   dialogs work from the keyboard; motion tokens defined for B65. Audit: `docs/b64-audit.md`.
+- **B65** Never shifts, always the same (SPEC §15.98): every page keeps its shape while it loads (skeletons of what's
+  coming), says when it couldn't load with Try again, and every dialog, menu, popover, toast and fold comes and goes
+  with the one set of animations; layout shift measured 0 on every page (an e2e test). Audit: `docs/b65-audit.md`.

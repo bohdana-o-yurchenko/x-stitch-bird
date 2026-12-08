@@ -4,7 +4,7 @@ import type { HelpTexts } from "./help";
 export const HELP_EN: HelpTexts = {
   title: "Help",
   intro: "How to do things in пташечка, in the order a pattern is made. Can’t find it? Search all questions.",
-  search: "Search the help — e.g. replace, backstitch, print",
+  search: "Search help",
   noMatch: "Nothing found. Try another word, or write to us: ☰ ▸ Something went wrong?",
   contents: "All help",
   onThisPage: "On this page",

@@ -52,7 +52,8 @@ export function usePopover(anchor: RefObject<Element | null>, { open, onClose, i
       window.removeEventListener("scroll", place, true);
     };
   }, [open, onClose, inside, anchor, hold, match]);
-  return { pos: open ? pos : null, place };
+  // kept after closing: a popover going out stays where it was
+  return { pos, place };
 }
 
 /** The style of a fixed popover at `pos`. */

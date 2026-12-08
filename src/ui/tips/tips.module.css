@@ -1,5 +1,6 @@
 /* Tip of the day (SPEC §15.60): a small card in the chart's bottom-left corner — never in the way of the zoom box. */
 .card {
+  composes: riseIn from "../kit/motion.module.css";
   position: fixed;
   left: 16px;
   bottom: 46px;
@@ -14,13 +15,6 @@
   box-shadow: 0 14px 40px rgba(40, 25, 10, 0.22);
   font-size: 14px;
   line-height: 1.5;
-  animation: rise 0.25s ease-out;
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
 }
 .head {
   display: flex;
@@ -96,14 +90,9 @@
   pointer-events: none;
 }
 .ring {
+  composes: pulse from "../kit/motion.module.css";
   position: absolute;
   border: 2.5px solid var(--accent);
   border-radius: 9px;
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent);
-  animation: pulse 1.2s ease-in-out infinite;
-}
-@keyframes pulse {
-  50% {
-    box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 10%, transparent);
-  }
 }

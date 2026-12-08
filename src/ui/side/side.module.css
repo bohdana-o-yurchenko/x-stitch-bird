@@ -245,7 +245,7 @@
   border-right: 1.6px solid currentColor;
   border-bottom: 1.6px solid currentColor;
   transform: rotate(-45deg);
-  transition: transform 0.12s;
+  transition: transform var(--dur-fast);
 }
 .chevron.open {
   transform: rotate(45deg);
@@ -455,7 +455,7 @@
   border-right: 1.8px solid var(--muted);
   border-bottom: 1.8px solid var(--muted);
   transform: rotate(-45deg);
-  transition: transform 0.15s;
+  transition: transform var(--dur-fast);
 }
 .stackHead.open .chev {
   transform: rotate(45deg);
@@ -625,7 +625,7 @@
 }
 .buyStale {
   opacity: 0.5;
-  transition: opacity 0.2s;
+  transition: opacity var(--dur-base);
 }
 
 .railSep {

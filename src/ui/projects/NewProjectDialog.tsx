@@ -50,6 +50,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
   onClose: () => void;
 }) {
   const t = useTranslations("projectsPage");
+  const tc = useTranslations("common");
   const [step, setStep] = useState<Step>(given ? "about" : "how");
   const [picked, setPicked] = useState<PatternSummary | null>(given ?? null);
   const [query, setQuery] = useState("");
@@ -219,7 +220,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
         {step === "pattern" && (
           <>
             <div className={s.pickBar}>
-              <SearchField label={t("searchPatterns")} className={s.pickSearch} autoFocus value={query} onChange={(v) => setQuery(v)} />
+              <SearchField label={tc("searchFor.designs")} className={s.pickSearch} autoFocus value={query} onChange={(v) => setQuery(v)} />
               {coverage && (
                 <Checkbox onChange={(v) => setFromStash(v)} checked={fromStash} testId="pick-from-stash">
                   {t("sortFromStash")}

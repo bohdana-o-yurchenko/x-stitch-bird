@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { menu, PAGES } from "@/core/nav/pages";
+import { hrefOf, menu } from "@/core/nav/pages";
 import { useRouter } from "@/i18n/navigation";
 import type { MenuItem } from "../common/widgets";
 
@@ -17,6 +17,6 @@ export function useOpenPages(signedIn: boolean, before?: () => void): MenuItem[]
   if (signedIn) return [];
   return [...menu("tabs", OUT).map((id) => ({ id: `page-${id}`, label: t(id), onClick: () => {
     before?.();
-    router.push(PAGES[id].path);
+    router.push(hrefOf(id));
   } })), "-"];
 }

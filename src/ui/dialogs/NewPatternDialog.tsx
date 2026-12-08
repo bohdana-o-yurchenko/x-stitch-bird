@@ -9,7 +9,7 @@ import { BUILT_IN_PRESETS, isBuiltInPreset, type PatternUses, type UsesPreset } 
 import { lastPreset, rememberPreset, savedPresets, syncPresets } from "@/editor/presetsLibrary";
 import { everySpecialId } from "@/editor/specialsLibrary";
 import { Modal, cx, ui } from "../common/widgets";
-import { useCommand, useEditorState } from "../hooks/editor";
+import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { NO_LOCKS, PatternUsesForm, brandChoices, locksOf, usesOf } from "../threads/PatternUsesForm";
 import { PresetList, SavePreset, presetOf } from "../threads/Presets";
 import s from "./newPattern.module.css";
@@ -40,6 +40,7 @@ export function NewPatternForm({ doc, inventory, signedIn, onCreate, onClose }: 
   onClose: () => void;
 }) {
   const t = useTranslations("dialogs");
+  const ed = useEditor();
   const tu = useTranslations("patternUses");
   const [o, set] = useState({ name: "Untitled pattern", w: 80, h: 80, keepKey: false });
   const [mine, setMine] = useState<UsesPreset[]>(savedPresets);
@@ -103,7 +104,10 @@ export function NewPatternForm({ doc, inventory, signedIn, onCreate, onClose }: 
           <div className={s.field}>
             <span className={s.label}>{tu("presets")}</span>
             <PresetList picked={picked} mine={mine} like={!!doc} onPick={pick} onMine={setMine} />
-            <SavePreset uses={uses} mine={mine} onSaved={(_p, list) => setMine(list)} />
+            <SavePreset uses={uses} mine={mine} onSaved={(p, list) => {
+              setMine(list);
+              ed.toast("patternUses.presetSaved", { name: p.name });
+            }} />
             <p className={cx(ui.hint, s.later)} data-testid="new-later">{tu("changeLater")}</p>
           </div>
           {/* signed out, one pattern at a time: said before it replaces the open one */}

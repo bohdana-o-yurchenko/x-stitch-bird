@@ -29,7 +29,9 @@ These are in the stash / projects / shopping work that isn't released yet. Easie
 **Projects**
 - **B42** A kitted project on a wooden or plastic base: there is no way to change the base. — S
 - when i specify the needed materials manually there i won't be writing 1.5m. i will be like '1 skein'. so when i finish - i wont't automatically want to substract the 1 skein and then return the remaining 6.5m as 'leftovers''. so there shall be a mechanism to mark 'acually used' or smth.
-
+new project dialog : manufacturer shall be a dropsown with 'new' option capacity like brands for floss 
+- new project dialog : add a notice that all the meterials can be added then after the project is create 
+- button '+ progress from ....' is almost invisible. i barely noticed it 
 
 **Floss, Beads, Fabrics pages and forms**
 - in stitcher mode the quick filter 'my own' is not usefull i suppose. i fid not use it once. DEBATABLE 
@@ -106,8 +108,6 @@ Older (details below):
 
 
 GOAL 
-- **B65 Skeletons and animations everywhere.** Wherever something appears or hides — a skeleton while it loads, an
-  animation when it comes and goes. One set of animations, smooth and the same everywhere. — M–L
 
 
 - **B66 Bird pictures.** A finished-project animation (a custom gif), a bird for empty pages, a bird for error
@@ -136,7 +136,7 @@ GOAL
 2. **B63** and **B21** — storage audited, offline working on the web.
 3. The model in `core/` (stash, projects, calculator, progress) usable outside the web app, with no browser-only parts.
 4. **B67** — projects and the stash settled by real use, so the app isn't built on something about to change.
-5. **B65** — the design settled (animations; the shared components are built, B64), so the app follows one look.
+5. ~~B65~~ built (2026-12-08): the design is settled — one part per kind (B64), no layout shift, one way to wait, fail and change (B65).
 6. **B62** — plans decided: what's free and what's Pro on mobile, and how app stores take payments.
 7. Sign-in that works in an app (Google, email code).
 

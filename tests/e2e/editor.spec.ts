@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { cellPoint, editorState, fileAction, fixture, fixtureDataUrl, gridPoint, loadFixture, menuAction, openAppMenu, openEditor, exportAction, saveFile } from "./helpers";
+import { cellPoint, settled, editorState, fileAction, fixture, fixtureDataUrl, gridPoint, loadFixture, menuAction, openAppMenu, openEditor, exportAction, saveFile } from "./helpers";
 
 test.beforeEach(async ({ page }) => openEditor(page));
 
@@ -22,7 +22,7 @@ test("draws with the pencil and undoes with Ctrl/⌘+Z", async ({ page }) => {
 
 test("adds a key entry through the form in the side panel", async ({ page }) => {
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
-  await page.getByPlaceholder("Search DMC number or name").fill("666");
+  await page.getByPlaceholder("Search DMC colours").fill("666");
   await page.locator("[data-id='dmc:666']").click();
   await expect(page.getByTestId("key-preview")).toContainText("DMC 666");
   await page.getByRole("button", { name: "Add to key", exact: true }).click();
@@ -50,7 +50,7 @@ test("the key form leaves the chart free: no modal, typed numbers fill the floss
 test("deleting a key entry always asks and names it, used on the chart or not", async ({ page }) => {
   // an entry not on the chart yet
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
-  await page.getByPlaceholder("Search DMC number or name").fill("666");
+  await page.getByPlaceholder("Search DMC colours").fill("666");
   await page.locator("[data-id='dmc:666']").click();
   await page.getByRole("button", { name: "Add to key", exact: true }).click();
   const unused = page.locator("[data-entry]").filter({ hasText: "DMC 666" });
@@ -357,6 +357,7 @@ test("whole kinds of stitches can be hidden from the view box, and shown again",
   // "Show all" is always in the header, greyed out until something is hidden: the box doesn't move
   const showAll = pop.getByRole("button", { name: "Show all" });
   await expect(showAll).toBeDisabled();
+  await settled(pop);
   const before = await pop.boundingBox();
   await page.getByTestId("group-beads").uncheck();
   await page.getByTestId("group-backstitch").uncheck();
@@ -903,7 +904,7 @@ test("a chart with things to settle: the grids (not the size stated), faded cell
   await expect(key.getByTestId("pdf-chart-row")).toHaveCount(3);
   await expect(key.getByTestId("pdf-chart-row").filter({ hasText: "Not read" })).toContainText("Key: Kreinik 032 Pearl");
   await expect(next).toBeDisabled();
-  await key.getByPlaceholder("Number or name").fill("3865");
+  await key.getByPlaceholder("Search colours").fill("3865");
   await page.keyboard.press("Enter");
   await expect(key.getByTestId("pdf-chart-row").filter({ hasText: "Not read" })).toHaveCount(0);
   await expect(key.getByTestId("pdf-chart-row").filter({ hasText: "Winter White" })).toHaveCount(1);
@@ -941,7 +942,7 @@ test("the key: the PDF stays where it's put — another symbol picked, the Chart
   const at = await scroll(), box = await dialog.boundingBox();
   // another symbol: marked where it is, the PDF not moved, the window the same
   await key.getByTestId("pdf-chart-row").filter({ hasNotText: "Not read" }).first().getByRole("button").first().click();
-  await expect(key.getByPlaceholder("Number or name")).toBeVisible();
+  await expect(key.getByPlaceholder("Search colours")).toBeVisible();
   await expect(key.getByTestId("pdf-viewer-mark")).toBeVisible();
   expect([await pageNo.inputValue(), await zoom.textContent(), await scroll()]).toEqual(["2", "200%", at]);
   expect(await dialog.boundingBox()).toEqual(box);
@@ -1383,7 +1384,7 @@ test("the key list keeps its place across the key form, and shows a new entry wh
   // at the bottom: a new entry, and the list shows it
   await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
-  await page.getByPlaceholder("Search DMC number or name").fill("666");
+  await page.getByPlaceholder("Search DMC colours").fill("666");
   await page.locator("[data-id='dmc:666']").click();
   await page.getByTestId("key-form").getByRole("button", { name: "Add to key", exact: true }).click();
   // the new entry is in view, wherever its group puts it
@@ -1719,7 +1720,8 @@ test("side panel ▸ This pattern uses ▸ Save as preset: kept for new patterns
   await panel.getByTestId("save-preset").getByRole("button").click();
   await panel.getByPlaceholder("Preset name").fill("Demo set");
   await panel.getByPlaceholder("Preset name").press("Enter");
-  await expect(panel.getByRole("status")).toContainText("Saved as “Demo set”");
+  // said as a toast (B65)
+  await expect(page.getByRole("status").filter({ hasText: "Saved as “Demo set”" })).toBeVisible();
   await expect(panel.getByTestId("save-preset").getByRole("button")).toBeDisabled();
   await fileAction(page, "New", "Blank pattern…");
   await page.getByTestId("presets").getByRole("radio", { name: /Demo set/ }).click();

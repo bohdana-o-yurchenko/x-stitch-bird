@@ -1,0 +1,132 @@
+/*
+ * The motion set (B65): one set of animations for the whole app, on the tokens (--dur-*, --ease-*; 1 ms under reduce
+ * motion). Opacity and transform only — nothing moves the layout. "in" when a thing comes, "out" while it goes.
+ */
+.popIn {
+  animation: pop var(--dur-fast) var(--ease-out) both;
+}
+.popOut {
+  animation: pop var(--dur-fast) var(--ease-in-out) reverse both;
+  pointer-events: none;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+.riseIn {
+  animation: rise var(--dur-base) var(--ease-out) both;
+}
+.riseOut {
+  animation: rise var(--dur-fast) var(--ease-in-out) reverse both;
+  pointer-events: none;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.fadeIn {
+  animation: fade var(--dur-base) var(--ease-out) both;
+}
+.fadeOut {
+  animation: fade var(--dur-fast) var(--ease-in-out) reverse both;
+  pointer-events: none;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* a row, a chip that changed: one soft tint, then back */
+.flash {
+  animation: flash var(--dur-slow) var(--ease-out) 2 alternate;
+}
+@keyframes flash {
+  to {
+    background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+}
+
+/* one view sliding in over another (the key form ↔ the special stitches) */
+.slideIn {
+  animation: slideIn var(--dur-base) var(--ease-out) both;
+}
+.slideBack {
+  animation: slideBack var(--dur-base) var(--ease-out) both;
+}
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes slideBack {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+/* a gentle call to look here (the guide's target, a tip's button) */
+.pulse {
+  animation: pulse 1.6s var(--ease-in-out) infinite;
+}
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+/* "no": a short shake sideways (a bar that can't do what was asked yet). `translate`, so a centring transform stays */
+.nudge {
+  animation: nudge 0.45s var(--ease-in-out);
+}
+@keyframes nudge {
+  25% {
+    translate: -8px 0;
+  }
+  75% {
+    translate: 8px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nudge {
+    animation: none;
+  }
+}
+
+/* a sign that something was done (✓ saved): it comes, stays a moment, goes */
+.done {
+  animation: done 1.2s var(--ease-out) forwards;
+}
+@keyframes done {
+  0% {
+    opacity: 0;
+    scale: 0.6;
+  }
+  20%,
+  70% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .done {
+    animation: none;
+    opacity: 0;
+  }
+}

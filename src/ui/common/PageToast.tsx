@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { Toast, ToastStack } from "../kit";
+import { Toast, ToastStack, useLeavingList } from "../kit";
 
 /*
  * One message at the bottom of the main pages (SPEC §15.73): what a change did, with Undo while it shows (and Ctrl+Z).
@@ -52,20 +52,27 @@ export function PageToast() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [toast]);
-  if (!toast) return null;
+  // the last one stays while it goes out
+  const list = useMemo(() => (toast ? [toast] : []), [toast]);
+  const shown = useLeavingList(list, (x) => x.id);
+  if (!shown.length) return null;
   return (
-    <ToastStack key={toast.id}>
-      <Toast
-        testId="page-toast"
-        closeLabel={t("close")}
-        onClose={() => hide(toast.id)}
-        action={toast.undo && { label: t("undo"), onClick: () => {
-          hide(toast.id);
-          void toast.undo!();
-        } }}
-      >
-        {toast.text}
-      </Toast>
+    <ToastStack>
+      {shown.map(({ item: x, leaving }) => (
+        <Toast
+          key={x.id}
+          leaving={leaving}
+          testId="page-toast"
+          closeLabel={t("close")}
+          onClose={() => hide(x.id)}
+          action={x.undo && { label: t("undo"), onClick: () => {
+            hide(x.id);
+            void x.undo!();
+          } }}
+        >
+          {x.text}
+        </Toast>
+      ))}
     </ToastStack>
   );
 }

@@ -29,7 +29,7 @@ line.rule.ruleCell {
 }
 .stitch {
   pointer-events: none;
-  transition: opacity 0.12s;
+  transition: opacity var(--dur-fast);
 }
 .thread {
   stroke: currentColor;

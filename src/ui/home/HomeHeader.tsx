@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { menu, onlyRole, PAGES, TAB_PAGES, type PageId } from "@/core/nav/pages";
+import { hrefOf, menu, onlyRole, TAB_PAGES, type PageId } from "@/core/nav/pages";
 import { Link } from "@/i18n/navigation";
 import { stashStore } from "@/editor/stash";
 import { AccountMenu, AccountSkeleton } from "../account/AccountButton";
@@ -11,6 +11,7 @@ import { useRouter } from "@/i18n/navigation";
 import { Icon } from "../common/Icon";
 import { EditorLink } from "../nav/EditorLink";
 import { PagesMenu } from "../header/PagesMenu";
+import { StorageMeter } from "../common/StorageMeter";
 import { SOURCE_URL } from "../common/source";
 import { AppBrand } from "../common/AppBrand";
 import appBar from "../common/appBar.module.css";
@@ -93,7 +94,7 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
     }, 150);
   };
   const tab = (to: Section, everyone = false) => (
-    <Link key={to} href={PAGES[to].path} className={cx(!everyone && DESIGN_ONLY.includes(to) && s.forDesign, !everyone && STITCH_ONLY.includes(to) && s.forStitch)} aria-current={section === to ? "page" : undefined} data-testid={`tab-${to}`}>{t(to)}{to === "shopping" && <OpenOrders />}</Link>
+    <Link key={to} href={hrefOf(to)} className={cx(!everyone && DESIGN_ONLY.includes(to) && s.forDesign, !everyone && STITCH_ONLY.includes(to) && s.forStitch)} aria-current={section === to ? "page" : undefined} data-testid={`tab-${to}`}>{t(to)}{to === "shopping" && <OpenOrders />}</Link>
   );
   // until the session is known, both are drawn and the guess from last time (accountHint) shows one: nothing moves
   const showTabs = !!user || pending;
@@ -130,6 +131,7 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
       )}
       {showToEditor && <EditorLink className={cx(pending && s.ifSignedOut)} />}
       <span className={s.spacer} />
+      {(!!user || pending) && <StorageMeter signedIn={!!user} className={cx(s.barStorage, pending && s.ifSignedIn)} />}
       <PagesMenu />
       {pending
         ? <AccountSkeleton />

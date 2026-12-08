@@ -31,7 +31,7 @@ export function CheckResults({ suite, run, lang, onClose }: { suite: CheckSuite;
 
   return (
     <Modal title={t("resultsTitle")} wide onClose={onClose} buttons={[
-      { label: copied ? t("copied") : t("copy"), onClick: async () => { await navigator.clipboard?.writeText(text()).catch(() => {}); setCopied(true); return false; } },
+      { label: copied ? t("copied") : t("copy"), onClick: async () => { const ok = await navigator.clipboard?.writeText(text()).then(() => true, () => false); setCopied(!!ok); return false; } },
       { label: t("close"), primary: true },
     ]}>
       <div className={s.results} data-testid="check-results-dialog">

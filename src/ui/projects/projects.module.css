@@ -288,22 +288,9 @@
   display: flex;
   flex-direction: column;
 }
-/* a row of the queue, in its group's card */
-.qrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px 8px 10px;
-  border-top: 1px solid var(--line);
-}
-.qrow:first-child {
-  border-top: 0;
-}
-.qrow.paused {
+/* a row of the queue (common/ListRow), paused: softer */
+.paused {
   opacity: 0.75;
-}
-.qrow[draggable="true"] {
-  cursor: grab;
 }
 .dropBefore {
   box-shadow: 0 -3px 0 var(--accent);
@@ -321,65 +308,9 @@
   font-size: 20px;
   color: var(--ink);
 }
-.qthumb {
-  position: relative;
-  flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: 9px;
-  border: 1px solid var(--line2);
-  background: var(--surface);
-  overflow: hidden;
-}
-.qthumb img {
-  position: absolute;
-  inset: 6%;
-  width: 88%;
-  height: 88%;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-.qthumb img.qphoto {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  image-rendering: auto;
-}
-.qtext {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.qname {
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.qname:hover {
-  text-decoration: underline;
-}
-.qactions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
 /* a row, a chip that changed: one soft flash */
 .flash {
-  animation: flash 1.3s ease-out;
-}
-@keyframes flash {
-  0%,
-  30% {
-    background-color: var(--sel);
-    box-shadow: 0 0 0 2px var(--accent);
-  }
+  composes: flash from "../kit/motion.module.css";
 }
 @media (prefers-reduced-motion: reduce) {
   .flash {
@@ -1045,7 +976,7 @@
   flex: none;
   color: var(--muted);
   opacity: 0;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-fast);
 }
 .inline:hover svg,
 .inline:focus-visible svg {
@@ -1142,12 +1073,6 @@
   font-weight: 600;
 }
 
-/* the list's head: group by */
-.groupBy {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
 .groupGrid {
   padding: 2px;
 }
@@ -1155,23 +1080,6 @@
   color: var(--ink);
 }
 
-/* a row opens its project: its name stretched over it */
-.qrow {
-  position: relative;
-}
-.qname::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.qrow:hover {
-  background: var(--sel2);
-}
-.qrow :is(button, [role="menu"]),
-.qrow .handle {
-  position: relative;
-  z-index: 1;
-}
 .nudge {
   display: inline-flex;
   gap: 2px;
@@ -1194,7 +1102,7 @@
   background: var(--surface);
   box-shadow: var(--shadow);
   opacity: 0;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-fast);
 }
 .tileWrap:hover .nudge,
 .tileWrap:focus-within .nudge {
@@ -1235,7 +1143,7 @@
   position: relative;
 }
 .group > section {
-  transition: opacity 0.15s, filter 0.15s;
+  transition: opacity var(--dur-fast), filter var(--dur-fast);
 }
 .groupOther > section {
   opacity: 0.35;
@@ -1253,7 +1161,7 @@
   font-size: 16px;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.15s, border-color 0.15s, background 0.15s, color 0.15s;
+  transition: opacity var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast), color var(--dur-fast);
 }
 .groupOther .groupDrop {
   opacity: 1;
@@ -1289,7 +1197,7 @@
   font: inherit;
   font-size: 13.5px;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
 }
 .railChip:hover:not(:disabled) {
   border-color: var(--ink);
@@ -1537,7 +1445,7 @@
   text-transform: uppercase;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
 }
 .matHead:hover {
   border-color: var(--ink);
@@ -1552,7 +1460,7 @@
 }
 .matArrow {
   display: inline-block;
-  transition: transform 0.15s;
+  transition: transform var(--dur-fast);
 }
 .matArrowOn {
   transform: rotate(90deg);
@@ -1561,7 +1469,7 @@
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows 0.22s ease, opacity 0.18s ease;
+  transition: grid-template-rows var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
 }
 .matBodyOpen {
   grid-template-rows: 1fr;
@@ -1757,18 +1665,13 @@
   text-transform: lowercase;
 }
 .exportSpin {
+  composes: spinner xs from "../kit/spinner.module.css";
   width: 10px;
   height: 10px;
   margin-right: 6px;
   border-radius: 50%;
   border: 2px solid currentColor;
   border-right-color: transparent;
-  animation: btnSpin 0.8s linear infinite;
-}
-@keyframes btnSpin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 @media (max-width: 720px) {
   .files {
@@ -2104,4 +2007,24 @@
 .getButtons {
   display: inline-flex;
   gap: 4px;
+}
+
+/* a project's page while it comes */
+.projectSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+/* the year's stats page while it comes */
+.statsSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* the share picture's place while it's drawn: the picture's own shape */
+.shareWait {
+  width: 100%;
+  aspect-ratio: 1;
 }

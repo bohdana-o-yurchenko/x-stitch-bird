@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "./Button";
+import { exitMs, motion } from "./motion";
 import { openPopovers } from "./usePopover";
 import { cx } from "./cx";
 import s from "./modal.module.css";
@@ -16,6 +17,17 @@ export interface ModalButton {
   /** Return false to keep the dialog open. */
   onClick?: () => unknown;
   testId?: string;
+}
+
+/** The open dialog's close (with its exit): for a foot of its own (`ModalClose`) and what's inside. */
+const CloseContext = createContext<() => void>(() => {});
+/** Closes the dialog it is in, as Esc and ✕ do (it plays the exit). */
+export const useModalClose = () => useContext(CloseContext);
+
+/** A dialog's Cancel / Close in a foot of its own: closes it as Esc does. */
+export function ModalClose({ children, testId }: { children: ReactNode; testId?: string }) {
+  const close = useModalClose();
+  return <Button onClick={close} testId={testId}>{children}</Button>;
 }
 
 /** Open dialogs, the last on top: Esc closes only the top one (a drawer opened from a dialog). */
@@ -68,6 +80,31 @@ export function Modal({ title, narrow, wide, full, children, buttons, foot, onCl
     };
   }, []);
   const [me] = useState(() => ({}));
+  /**
+   * Closing tells the owner at once (the app's state moves on — a next dialog may open in its place); what's seen going
+   * out is a still copy of it playing the exit, inert, gone after it.
+   */
+  const backdrop = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => {
+    const ms = exitMs();
+    const el = backdrop.current;
+    if (ms && el) {
+      const ghost = el.cloneNode(true) as HTMLElement;
+      ghost.inert = true;
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.removeAttribute("data-testid");
+      ghost.querySelectorAll("[data-testid], [role=dialog]").forEach((n) => {
+        n.removeAttribute("data-testid");
+        n.removeAttribute("role");
+      });
+      ghost.classList.replace(motion.fadeIn!, motion.fadeOut!);
+      const box = ghost.firstElementChild as HTMLElement | null;
+      box?.classList.replace(motion.riseIn!, motion.riseOut!);
+      document.body.appendChild(ghost);
+      setTimeout(() => ghost.remove(), ms);
+    }
+    onClose();
+  }, [onClose]);
   useEffect(() => {
     open.push(me);
     return () => {
@@ -76,10 +113,10 @@ export function Modal({ title, narrow, wide, full, children, buttons, foot, onCl
   }, [me]);
   useEffect(() => {
     // a menu or a popover open over it takes Esc first
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && open[open.length - 1] === me && !locked && !openPopovers.count && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && open[open.length - 1] === me && !locked && !openPopovers.count && close();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, me, locked]);
+  }, [close, me, locked]);
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
   const trapTab = (e: React.KeyboardEvent) => {
     if (e.key !== "Tab" || !box.current) return;
@@ -97,17 +134,17 @@ export function Modal({ title, narrow, wide, full, children, buttons, foot, onCl
   const head = hideTitle ? null : closeLabel ? (
     <header className={s.head}>
       <h2>{title}{titleExtra}</h2>
-      <button type="button" className={s.close} onClick={onClose} aria-label={closeLabel} title={closeLabel} disabled={locked}>✕</button>
+      <button type="button" className={s.close} onClick={close} aria-label={closeLabel} title={closeLabel} disabled={locked}>✕</button>
     </header>
   ) : (
     <h2>{title}{titleExtra}</h2>
   );
   const Box = onSubmit ? "form" : "div";
   const dialog = (
-    <div className={s.backdrop} onPointerDown={(e) => e.target === e.currentTarget && !locked && onClose()} onClick={stop} onDoubleClick={stop} onDragStart={stop}>
+    <div ref={backdrop} className={cx(s.backdrop, motion.fadeIn)} onPointerDown={(e) => e.target === e.currentTarget && !locked && close()} onClick={stop} onDoubleClick={stop} onDragStart={stop}>
       <Box
         ref={box as React.RefObject<never>}
-        className={cx(s.modal, narrow && s.narrow, wide && s.wide, full && s.full, className)}
+        className={cx(s.modal, narrow && s.narrow, wide && s.wide, full && s.full, motion.riseIn, className)}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -121,7 +158,7 @@ export function Modal({ title, narrow, wide, full, children, buttons, foot, onCl
         {...dialogProps}
       >
         {head}
-        {hideTitle && closeLabel && <button type="button" className={cx(s.close, s.closeCorner)} onClick={onClose} aria-label={closeLabel} title={closeLabel} disabled={locked}>✕</button>}
+        {hideTitle && closeLabel && <button type="button" className={cx(s.close, s.closeCorner)} onClick={close} aria-label={closeLabel} title={closeLabel} disabled={locked}>✕</button>}
         <div className={s.body}>{children}</div>
         {foot ?? (
           <div className={s.foot}>
@@ -144,8 +181,8 @@ export function Modal({ title, narrow, wide, full, children, buttons, foot, onCl
                     } finally {
                       if (alive.current) setPending(null);
                     }
-                    if (ok !== false) onClose();
-                  } else if (r !== false) onClose();
+                    if (ok !== false) close();
+                  } else if (r !== false) close();
                 }}
               >
                 {b.label}
@@ -156,7 +193,8 @@ export function Modal({ title, narrow, wide, full, children, buttons, foot, onCl
       </Box>
     </div>
   );
-  return typeof document === "undefined" ? dialog : createPortal(dialog, document.body);
+  const wrapped = <CloseContext.Provider value={close}>{dialog}</CloseContext.Provider>;
+  return typeof document === "undefined" ? wrapped : createPortal(wrapped, document.body);
 }
 
 /** A dialog's foot of its own (`Modal foot={…}`): buttons to the right, as the usual foot. */

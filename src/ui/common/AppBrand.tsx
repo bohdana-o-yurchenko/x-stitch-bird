@@ -29,14 +29,3 @@ export function AppBrand({ compact = false, link = true, onClick, title, testId 
     </Link>
   );
 }
-
-/** While a page's code arrives: the same bar as every page (SPEC §15.37), an empty page under it — nothing jumps. */
-export function PageLoading({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className="editor-loading">
-      <header className={bar.bar}>
-        <AppBrand compact={compact} />
-      </header>
-    </div>
-  );
-}

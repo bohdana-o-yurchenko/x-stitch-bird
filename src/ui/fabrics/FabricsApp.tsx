@@ -1,5 +1,6 @@
 "use client";
 
+import { ListHead, viewSwitchClass } from "../common/ListHead";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FAMILIES, FAMILY_HEX, seriesOf, type Family } from "@/core/catalog/colourInfo";
@@ -16,6 +17,7 @@ import { FabricStashControls } from "../stash/StashControls";
 import { missingByRef } from "@/core/projects/plan";
 import { EmptyPanel } from "../threads/EmptyPanel";
 import { EmptyState } from "../common/EmptyState";
+import { showToast } from "../common/PageToast";
 import { countBy, MaterialsNav } from "../threads/MaterialsNav";
 import { stashOf } from "@/editor/stash";
 import { StashNote, StashSection, useStashShort } from "../stash/StashSection";
@@ -37,7 +39,7 @@ import { Icon } from "../common/Icon";
 import type { FabricWant } from "@/core/stash/wants";
 import { LateOrders } from "../stash/LateOrders";
 import { StashFileMenu } from "../stash/StashFile";
-import { Button, ButtonGroup, GroupItem, Placeholder, SearchField, Select } from "../kit";
+import { AsyncView, Button, ButtonGroup, GroupItem, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
 
 const NONE: FabricStash[] = [];
 
@@ -50,9 +52,13 @@ const asItem = (fabric: Fabric, order: number): FabricItem => ({ entry: fabricEn
  * Floss and Beads: makers on the left with their articles as branches, the list (gallery or compact) with search,
  * colour family, type and count, and the picked fabric's panel. Any fabric can be duplicated into one of your own.
  */
+/** No fabrics of one's own (they couldn't be read): the catalogue still shows. */
+const NONE_OWN: readonly Fabric[] = [];
+
 export default function FabricsApp() {
   const t = useTranslations("fabricsPage");
   const tt = useTranslations("threadsPage");
+  const tc = useTranslations("common");
   const lib = useMemo(() => createLibrary(), []);
   const { session, isPending, allowed } = useSignedInOnly();
   const u = session?.user;
@@ -86,11 +92,14 @@ export default function FabricsApp() {
   const wide = useWide();
   const [sheetOpen, setSheetOpen] = useState(false);
 
+  const loadOwn = () => {
+    void ownFabrics.list().then((list) => (list ? setOwn(list) : setFailed(true)));
+  };
   useEffect(() => {
     if (isPending) return;
     lib.setSignedIn(!!u);
     if (!u) return;
-    void ownFabrics.list().then((list) => (list ? setOwn(list) : setFailed(true)));
+    loadOwn();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lib, isPending, u?.id]);
 
@@ -149,7 +158,7 @@ export default function FabricsApp() {
   };
   const save = async (fields: FabricFields) => {
     const f: Fabric = { ...fields, id: editing?.fabric?.id ?? newOwnFabricId(), checked: false, own: true };
-    if (!(await ownFabrics.save(f))) return;
+    if (!(await ownFabrics.save(f))) return void showToast(tc("notSaved"));
     setOwn((list) => [...(list ?? []).filter((x) => x.id !== f.id), f]);
     setEditing(null);
     setMaker(f.maker);
@@ -157,7 +166,10 @@ export default function FabricsApp() {
     setPicked(f.id);
   };
   const remove = async (f: Fabric) => {
-    if (!(await ownFabrics.remove(f.id))) return false;
+    if (!(await ownFabrics.remove(f.id))) {
+      showToast(tc("notSaved"));
+      return false;
+    }
     setOwn((list) => (list ?? []).filter((x) => x.id !== f.id));
     if (picked === f.id) setPicked(null);
   };
@@ -194,14 +206,8 @@ export default function FabricsApp() {
             filtering={quickOn}
           />
           <section className={s.listSide}>
-            <div className={cx(home.listHead, s.listHead)}>
-              <h2>
-                {maker ?? tt("allBrands")}
-                {inArticle && <span className={s.subtitle}> · {inArticle}</span>}
-              </h2>
-              <span className={s.count}>{shown.length}</span>
-              <span className={home.spacer} />
-              <ButtonGroup mode="pressed" className={home.viewSwitch} label={tt("view")}>
+            <ListHead title={<>{maker ?? tt("allBrands")}{inArticle && <span className={s.subtitle}> · {inArticle}</span>}</>} count={shown.length} className={s.listHead}>
+              <ButtonGroup mode="pressed" className={viewSwitchClass} label={tt("view")}>
                 {VIEWS.filter((v) => v !== "shopping" || stitching).map((v) => (
                   <GroupItem key={v} on={shownView === v} onClick={() => setView(v)} testId={`view-${v}`}>
                     {v === "shopping" && <Icon name="cart" size={13} className={s.viewIcon} />}
@@ -209,11 +215,11 @@ export default function FabricsApp() {
                   </GroupItem>
                 ))}
               </ButtonGroup>
-{stitching && <StashFileMenu kind={"fabric"} />}
+              {stitching && <StashFileMenu kind={"fabric"} />}
               <Button variant="primary" onClick={() => setEditing({})} testId="fabric-add">{t("add")}</Button>
-            </div>
+            </ListHead>
             <div className={s.tools} data-testid="fabric-filters">
-              <SearchField size="md" label={tt("searchLabel")} placeholder={t("search")} className={s.search} value={query} onChange={(v) => setQuery(v)} testId="fabric-search" />
+              <SearchField size="md" label={tc("searchFor.fabrics")} title={t("search")} className={s.search} value={query} onChange={(v) => setQuery(v)} testId="fabric-search" />
               <div className={cx(s.families, family && s.picked)} role="group" aria-label={tt("families")}>
                 {FAMILIES.map((f) => (
                   <button key={f} type="button" className={cx(s.family, family === f && s.on)} style={{ background: FAMILY_HEX[f] }} title={tt(`family_${f}`)} aria-label={tt(`family_${f}`)} aria-pressed={family === f} onClick={() => setFamily(family === f ? null : f)} />
@@ -236,7 +242,10 @@ export default function FabricsApp() {
             {stitching && stash.level === "use" && stash.items && (stashFilter === "in" || shownView === "compact") && <QuickPiece all={all} picked={pickedItem?.fabric ?? null} />}
             {shopping && <ShopBar whole={wholeCatalogue} onWhole={setWholeCatalogue} count={shopBy.size} />}
             <div className={s.scroll}>
-              {failed && <Placeholder kind="error" size="sm" title={tt("unreachable")} />}
+              <AsyncView data={own} failed={failed} fallback={NONE_OWN} errorTitle={tt("unreachable")} retryLabel={tc("tryAgain")} onRetry={() => { setFailed(false); loadOwn(); }}
+                skeleton={shownView === "gallery" ? <TileGridSkeleton min={130} count={24} /> : <RowsSkeleton rows={14} thumb={26} height={44} lines={1} />}>
+                {() => (
+                  <>
               {shopping && !wholeCatalogue && !shopBy.size && (
                 <EmptyState testId="shop-empty" title={ts("shopNone")} hint={ts("shopNoneHint")}>
                   <div className={home.emptyButtons}>
@@ -269,6 +278,9 @@ export default function FabricsApp() {
                 }
                   : stitching && stash.items ? (i) => <FabricStashControls refId={i.fabric.id} code={i.fabric.code} pieces={piecesByRef.get(i.fabric.id) ?? NONE} booked={plan?.pieces} missing={missing.get(i.fabric.id)} canEdit={stash.level === "use"} /> : undefined}
               />}
+                  </>
+                )}
+              </AsyncView>
             </div>
           </section>
           {wide && !pickedItem && <EmptyPanel />}

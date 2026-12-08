@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { BUILT_IN_PRESETS, BUILT_IN_PRESET_IDS, MAX_PRESETS, sameUses, type PatternUses, type UsesPreset } from "@/core/presets/presets";
 import { dropPreset, renamePreset, savePreset } from "@/editor/presetsLibrary";
-import { cx, ui } from "../common/widgets";
+import { cx } from "../common/widgets";
 import s from "./threads.module.css";
 import { Button, controlClass } from "../kit";
 
@@ -82,16 +82,13 @@ function NameInput({ initial = "", onDone }: { initial?: string; onDone: (name: 
 }
 
 /** Save as preset…: a name typed in place, then kept (in the account too, signed in). */
-export function SavePreset({ uses, mine, onSaved, confirm = false }: {
+export function SavePreset({ uses, mine, onSaved }: {
   uses: PatternUses;
   mine: readonly UsesPreset[];
   onSaved: (p: UsesPreset, list: UsesPreset[]) => void;
-  /** Say it was saved (where the list isn't in view). */
-  confirm?: boolean;
 }) {
   const t = useTranslations("patternUses");
   const [naming, setNaming] = useState(false);
-  const [saved, setSaved] = useState<string | null>(null);
   const full = mine.length >= MAX_PRESETS;
   const already = presetOf(uses, mine, false) !== null;
   return (
@@ -102,19 +99,16 @@ export function SavePreset({ uses, mine, onSaved, confirm = false }: {
           const p = name ? savePreset(name, uses) : null;
           if (p) {
             onSaved(p, [...mine, p]);
-            if (confirm) setSaved(p.name);
           }
         }} />
       ) : (
         <Button className={s.saveBtn} disabled={already || full} title={already ? t("presetMatches") : full ? t("presetsFull", { max: MAX_PRESETS }) : undefined}
           onClick={() => {
-            setSaved(null);
             setNaming(true);
           }}>
           {t("savePreset")}
         </Button>
       )}
-      {saved && already && <p className={cx(ui.hint, s.saveNote)} role="status">{t("presetSaved", { name: saved })}</p>}
     </div>
   );
 }

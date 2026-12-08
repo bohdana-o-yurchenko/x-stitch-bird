@@ -78,13 +78,20 @@
   color: var(--muted);
 }
 
+/* the account's trouble (B65): over the page, under its bar — it pushes nothing down; empty, nothing at all */
 .banner {
-  margin: 0;
-  padding: 9px 14px;
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 40;
+  max-width: min(640px, calc(100vw - 32px));
+}
+.banner section[role="alert"] {
   border: 1px solid var(--warn-line);
   border-radius: 10px;
   background: var(--warn-bg);
-  font-size: 13.5px;
+  box-shadow: var(--shadow);
 }
 
 /* the check: which one (signed in), the app, the file, the progress, the actions */
@@ -253,7 +260,7 @@
   border-radius: 6px;
   background: transparent;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  transition: background var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
 .area:hover {
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);

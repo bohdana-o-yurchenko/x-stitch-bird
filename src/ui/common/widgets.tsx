@@ -9,7 +9,7 @@ import { drawKeyIcon } from "@/render/keyIcon";
 import { useEditor, useEditorState, useKeyNames } from "../hooks/editor";
 import { HelpLink } from "./HelpLink";
 import { Icon } from "./Icon";
-import { cx, IconButton, Modal as KitModal, Toast, ToastStack, type MenuItem, type ModalButton } from "../kit";
+import { cx, IconButton, Modal as KitModal, Toast, ToastStack, useLeavingList, type MenuItem, type ModalButton } from "../kit";
 import s from "./common.module.css";
 
 export { cx };
@@ -84,10 +84,11 @@ export function Toasts() {
   const toasts = useEditorState((st) => st.toasts);
   const t = useTranslations();
   const keys = useKeyNames();
+  const shown = useLeavingList(toasts, (x) => x.id);
   return (
     <ToastStack bottom={44}>
-      {toasts.map((x) => (
-        <Toast key={x.id}>{t.has(x.key) ? t(x.key, { ...keys, ...x.values } as never) : x.key}</Toast>
+      {shown.map(({ item: x, leaving }) => (
+        <Toast key={x.id} leaving={leaving}>{t.has(x.key) ? t(x.key, { ...keys, ...x.values } as never) : x.key}</Toast>
       ))}
     </ToastStack>
   );

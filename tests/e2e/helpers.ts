@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 export const fixture = (name: string) => resolve(process.cwd(), "tests/fixtures", name);
 export const fixtureText = (name: string) => readFileSync(fixture(name), "utf8");
@@ -93,4 +93,9 @@ export async function dragCells(page: Page, a: [number, number], b: [number, num
 export async function pretendSignedIn(page: Page, email = "e2e@example.com") {
   await expect.poll(() => editorState<boolean>(page, "(ed) => ed.state.accountKnown")).toBe(true);
   await page.evaluate((e) => (window as unknown as { __stitchwork: { setAccount(u: unknown): void } }).__stitchwork.setAccount({ id: "e2e", email: e }), email);
+}
+
+/** Waits for a thing's animations (its entrance, B65) to end: its box is then the one it keeps. */
+export async function settled(locator: Locator) {
+  await locator.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))));
 }

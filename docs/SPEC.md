@@ -3239,7 +3239,7 @@ as wanted), with Undo; a project not started yet is being stitched from the file
 - **The list's head**, the same order on both: the title and **how many** · **search** (past 8: a design's name and
   designer; a project's name, manufacturer and pattern's name — status groups with nothing found go) · the order
   (My designs: recent / by name / **by designer** — a card per designer; Projects: by status / by manufacturer) ·
-  *Галерея | Список* · what's beside (the storage; Stats) · *+ New*.
+  *Галерея | Список* · *+ New* (the storage and Stats moved to the bar, §15.99).
 - **List view** is compact rows on both — the picture, the name, one line of what it is (a design: its designer,
   size, colours and crosses, when changed), ⋯; all of the row opens it.
 - **⋯** in the same order: open first (a project: its pattern, designing only), what's done with it, Delete last.
@@ -3460,6 +3460,38 @@ part replaced: `docs/b64-audit.md`.
   server" share one look (the bird, the words, the ways on); in a panel or a list, a small one without the bird.
 - **Toasts**: the editor's and the pages' look the same (the pages' keep Undo and ✕).
 - **Motion tokens** (`--dur-*`, `--ease-*`, none under *reduce motion*) are defined; animations everywhere are B65.
+
+### 15.98 Never shifts, always the same (2026-12-08; BACKLOG B65)
+Code: `ui/kit/Async.tsx` (`AsyncView`), `ui/kit/Skeletons.tsx`, `ui/kit/motion.ts` + `motion.module.css`,
+`ui/common/Async.tsx`; test `tests/e2e/layout.spec.ts`, `src/ui/motion.test.ts`. Audit: `docs/b65-audit.md`.
+- **Nothing moves when something comes**: while a list, a page or a panel loads, its place shows grey shapes of what's
+  coming (tiles, rows, a table, cards) at their size; the content fades in over them. The editor draws its whole bar
+  (with the toolbar's second row when needed) before its first paint. Pages keep the scrollbar's lane.
+- **When it can't load**: one message in the place of the content — what couldn't be read — and **Спробувати ще раз /
+  Try again** (it asks again). My designs that can't be listed say so (before: an empty page).
+- **Changes**: the button waits while it runs; a toast says what happened (Undo where it can be undone); a change that
+  couldn't be saved says so — own floss, beads and fabrics too (before: nothing).
+- **Motion, one set** (tokens `--dur-*`, `--ease-*`; nothing under *reduce motion*): menus, popovers and lists pop in
+  and out; dialogs and toasts rise in and sink out; folds and new content fade in; a changed row flashes once; the key
+  form's views slide; "can't yet" nudges. Nothing animates the layout — only opacity and movement over it.
+- **Esc** closes a menu or popover first, then the top dialog only.
+
+### 15.99 My designs and Projects, aligned again (2026-12-08; B65)
+- **One head** (`common/ListHead`) on My designs, Projects, Floss, Beads, Fabrics, Shopping and Stitches: the title, how
+  many (beside it, not in it), then that page's controls. Search and the order are there from the first paint (disabled
+  until the list comes) — no more "search past 8": nothing pops in. Projects' order is a dropdown as My designs'
+  (*By status* / *By manufacturer*). Shopping's Copy and CSV are always there (disabled with nothing to buy).
+- **One row** (`common/ListRow`) for a design and a project in List view.
+- **Stats** is a tab of its own, between Projects and Floss (it was a button by *+ New project*).
+- **Account storage** is in the pages' bar, by 👤 (the bar and the percent; what it is on hover) — on every main page,
+  since designs, references and a project's files all fill it. Its place is kept from the first paint; on a narrow
+  screen it's left to 👤's menu. One reading of the usage for the meter and 👤.
+- **Search** says the same everywhere: *Search ‹what's listed›* (designs, projects, floss, beads, fabrics, stitches,
+  colours, people, features, help); what can be typed is on hover where it helps ("dmc 310").
+- **Nothing pushed down later**: a word after an action is a toast (was a notice above the list); "only in this
+  browser" comes with the list; My designs waits for the one to continue (local, a moment) and Projects for its list and
+  plan (one skeleton, then all of it), so the cards on top never push the list down. The layout test checks that
+  nothing in a list's head moves at all.
 
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and

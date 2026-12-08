@@ -15,6 +15,7 @@ import { useChange } from "./changes";
 import { ShareDialog } from "./Share";
 import s from "./projects.module.css";
 import { Button, ButtonGroup, Card, Checkbox, GroupItem, Menu, NumberField, controlClass, fieldClass, iconButtonClass } from "../kit";
+import { showToast } from "../common/PageToast";
 
 /*
  * A project's progress (SPEC §15.74): the summary under its title, logging a day, and its history — the chart with
@@ -66,7 +67,7 @@ export function ProgressCard({ p, canEdit, picture }: { p: Project; canEdit: boo
   const locale = useLocale();
   const n = nf(locale);
   const importProgress = useImportProgress();
-  const [failed, setFailed] = useState<string | null>(null);
+  const setFailed = (why: string | null) => why && showToast(why);
   const [sharing, setSharing] = useState(false);
   const [by, setBy] = useState<"day" | "week">("day");
   const [whatIf, setWhatIf] = useState("");
@@ -98,7 +99,6 @@ export function ProgressCard({ p, canEdit, picture }: { p: Project; canEdit: boo
         {canEdit && <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: t("progressTitle") })} label="⋯" testId="progress-more"
           items={[{ label: t("progressFromFile"), hint: t("progressFromFileTitle"), onClick: () => void importProgress(p, setFailed), testId: "import-progress" }]} />}
       </>}>
-      {failed && <p className={ui.warn} role="alert">{failed}</p>}
       <div className={cx(s.progress, s.progressBig)} data-testid="progress">
         {share !== null && <div className={s.progressBar} aria-hidden><span style={{ width: `${Math.min(100, share * 100)}%` }} /></div>}
         <p className={s.progressText}>

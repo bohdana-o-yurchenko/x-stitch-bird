@@ -527,22 +527,10 @@
   margin-top: 0;
 }
 .slideIn {
-  animation: slideIn 0.2s ease-out;
+  composes: slideIn from "../../kit/motion.module.css";
 }
 .slideBack {
-  animation: slideBack 0.2s ease-out;
-}
-@keyframes slideIn {
-  from {
-    transform: translateX(40px);
-    opacity: 0;
-  }
-}
-@keyframes slideBack {
-  from {
-    transform: translateX(-40px);
-    opacity: 0;
-  }
+  composes: slideBack from "../../kit/motion.module.css";
 }
 @media (prefers-reduced-motion: reduce) {
   .slideIn,

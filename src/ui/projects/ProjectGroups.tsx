@@ -8,10 +8,10 @@ import type { StashItem } from "@/core/stash/stash";
 import type { Library } from "@/editor/library";
 import { changeStatus, moveProject, nudge } from "@/editor/queue";
 import type { PatternSummary } from "@/editor/types";
-import { Link } from "@/i18n/navigation";
 import { cx } from "../common/widgets";
 import home from "../home/home.module.css";
 import { Tile } from "../common/Tiles";
+import { ListRow, listRowAboveClass } from "../common/ListRow";
 import { useChange, useFlash } from "./changes";
 import { FinishDialog } from "./FinishDialog";
 import { ProjectChips, projectHref, ProjectMenu, useProjectPicture } from "./parts";
@@ -205,25 +205,20 @@ function ProjectLine({ lib, p, plan, pattern, patterns, canEdit, onNotice, withS
   const t = useTranslations("projectsPage");
   const pic = useProjectPicture(lib, p, pattern);
   return (
-    <div className={cx(s.qrow, flash && s.flash, over && s.dropBefore, p.status === "paused" && s.paused)} {...drag} style={{ viewTransitionName: `q-${p.id.slice(8)}` }} data-testid="project-item">
-      {movable && <span className={s.handle} aria-hidden title={t("dragHint")}>⠿</span>}
-      <span className={s.place}>{plan?.place ?? ""}</span>
-      <span className={s.qthumb}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {pic.src ? <img src={pic.src} alt="" className={pic.photo ? s.qphoto : undefined} /> : null}
-      </span>
-      <span className={s.qtext}>
-        <Link href={projectHref(p)} className={s.qname} draggable={false} aria-label={t("openProject", { name: p.name })}>{p.name}</Link>
-        <span className={home.cardSub}>
-          {p.maker && !withStatus && <span className={s.makerChip}>{p.maker}</span>}
-          <ProjectChips p={p} plan={plan} withStatus={withStatus} />
-        </span>
-      </span>
-      <span className={s.qactions}>
+    <ListRow className={cx(flash && s.flash, over && s.dropBefore, p.status === "paused" && s.paused)} {...drag} style={{ viewTransitionName: `q-${p.id.slice(8)}` }} testId="project-item"
+      href={projectHref(p)} name={p.name} label={t("openProject", { name: p.name })} src={pic.src} photo={pic.photo}
+      lead={<>
+        {movable && <span className={cx(s.handle, listRowAboveClass)} aria-hidden title={t("dragHint")}>⠿</span>}
+        <span className={s.place}>{plan?.place ?? ""}</span>
+      </>}
+      facts={<>
+        {p.maker && !withStatus && <span className={s.makerChip}>{p.maker}</span>}
+        <ProjectChips p={p} plan={plan} withStatus={withStatus} />
+      </>}
+      actions={<>
         {movable && <Nudge p={p} first={first} last={last} onNudge={onNudge} />}
         <ProjectMenu project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />
-      </span>
-    </div>
+      </>} />
   );
 }
 
@@ -232,7 +227,7 @@ function ProjectCard({ lib, p, plan, pattern, patterns, canEdit, onNotice, withS
   const t = useTranslations("projectsPage");
   const pic = useProjectPicture(lib, p, pattern);
   return (
-    <div className={cx(s.tileWrap, flash && s.flash, over && s.dropBeforeTile, p.status === "paused" && s.paused)} {...drag} style={{ viewTransitionName: `q-${p.id.slice(8)}` }}>
+    <div className={cx(s.tileWrap, flash && s.flash, over && s.dropBeforeTile)} {...drag} style={{ viewTransitionName: `q-${p.id.slice(8)}` }}>
       <Tile noDrag href={projectHref(p)} src={pic.src} photo={pic.photo} title={p.name} label={t("openProject", { name: p.name })} testId="project-item"
         sub={<span className={s.tileChips}>{p.maker && !withStatus && <span className={s.makerChip}>{p.maker}</span>}<ProjectChips p={p} plan={plan} withStatus={withStatus} /></span>}
         menu={<>

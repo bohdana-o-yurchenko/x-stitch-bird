@@ -149,6 +149,8 @@ export function saveOwnSpecial(ed: Editor, d: SpecialDraft): string {
   keepInLibrary(def);
   if (!p.specialsOn?.includes(id)) p.specialsOn = [...(p.specialsOn ?? []), id];
   ed.changed({ keys: true });
+  // what was done, said (B65: every change says so)
+  ed.toast("toasts.specialSaved", { name: def.name || id });
   return id;
 }
 

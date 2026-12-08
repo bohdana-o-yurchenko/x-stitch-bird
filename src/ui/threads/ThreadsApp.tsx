@@ -1,5 +1,6 @@
 "use client";
 
+import { ListHead, viewSwitchClass } from "../common/ListHead";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BEAD_CATALOGUES, THREAD_CATALOGUES } from "@/core/catalog/catalog";
@@ -17,6 +18,7 @@ import type { BeadStash, StashItem, ThreadStash } from "@/core/stash/stash";
 import { missingByRef } from "@/core/projects/plan";
 import { EmptyPanel } from "./EmptyPanel";
 import { EmptyState } from "../common/EmptyState";
+import { showToast } from "../common/PageToast";
 import { StashControls } from "../stash/StashControls";
 import { ManagerBar, ManagerRow } from "../stash/StashManager";
 import { LateOrders } from "../stash/LateOrders";
@@ -41,13 +43,15 @@ import { STASH_FILTERS, stashFilters, type StashFilter } from "../stash/stashFil
 import { usePlan } from "../projects/useProjects";
 import { useStash } from "../stash/useStash";
 import s from "./threads.module.css";
-import { Button, ButtonGroup, controlClass, fieldClass, GroupItem, Loading, Placeholder, SearchField, Select } from "../kit";
+import { AsyncView, Button, ButtonGroup, controlClass, fieldClass, GroupItem, Loading, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
 
 /** Built-in brands: your threads and beads can be added to them, but they can't be renamed or deleted. */
 const BUILT_IN = new Set([...BUILT_IN_THREAD_BRANDS, ...Object.keys(BEAD_CATALOGUES)]);
 
 type Editing = { kind: "thread" | "bead"; thread?: CustomColor; brand?: string; copyOf?: CustomColor } | null;
 
+/** One's own colours that couldn't be read: none — the catalogue still shows. */
+const NONE_OWN: readonly CustomColor[] = [];
 const NONE: StashItem[] = [];
 
 const newId = () => `custom:${Math.random().toString(36).slice(2, 10)}`;
@@ -60,6 +64,7 @@ const newId = () => `custom:${Math.random().toString(36).slice(2, 10)}`;
  */
 export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const t = useTranslations("threadsPage");
+  const tc = useTranslations("common");
   const ts = useTranslations("stash");
   const lib = useMemo(() => createLibrary(), []);
   const { session, isPending, allowed } = useSignedInOnly();
@@ -124,11 +129,14 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const [deleting, setDeleting] = useState<CustomColor | null>(null);
   const [brandAction, setBrandAction] = useState<{ kind: "rename" | "delete"; brand: string } | null>(null);
 
+  const loadOwn = () => {
+    void lib.threads().then((list) => (list ? setThreads(list) : setFailed(true)));
+  };
   useEffect(() => {
     if (isPending) return;
     lib.setSignedIn(!!u);
     if (!u) return;
-    void lib.threads().then((list) => (list ? setThreads(list) : setFailed(true)));
+    loadOwn();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lib, isPending, u?.id]);
 
@@ -198,7 +206,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const save = async (f: ThreadFields) => {
     if (!editing) return;
     const c: CustomColor = { ...(editing.thread ?? { id: newId(), kind: editing.kind }), brand: f.brand, code: f.code, name: f.name || f.code, hex: f.hex, ...(editing.kind === "bead" ? { series: "Custom" } : {}) };
-    if (!(await lib.saveThread(c))) return;
+    if (!(await lib.saveThread(c))) return void showToast(tc("notSaved"));
     setThreads((list) => [...(list ?? []).filter((x) => x.id !== c.id), c]);
     setEditing(null);
     // the new colour picked and in view: its brand shown (a new brand too), nothing filtering it out
@@ -212,7 +220,10 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
     requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-colour="${CSS.escape(c.id)}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" })));
   };
   const remove = async (c: CustomColor) => {
-    if (!(await lib.removeThread(c.id))) return false;
+    if (!(await lib.removeThread(c.id))) {
+      showToast(tc("notSaved"));
+      return false;
+    }
     setThreads((list) => (list ?? []).filter((x) => x.id !== c.id));
     if (picked === c.id) setPicked(null);
   };
@@ -220,12 +231,14 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
     const name = to.trim();
     if (!name || name === from) return;
     const moved = mine.filter((c) => c.brand === from).map((c) => ({ ...c, brand: name }));
-    for (const c of moved) await lib.saveThread(c);
+    const saved = await Promise.all(moved.map((c) => lib.saveThread(c)));
+    if (saved.some((ok) => !ok)) showToast(tc("notSaved"));
     setThreads((list) => (list ?? []).map((c) => (c.kind === kind && c.brand === from ? { ...c, brand: name } : c)));
     if (brand === from) setBrand(name);
   };
   const deleteBrand = async (b: string) => {
-    for (const c of mine.filter((x) => x.brand === b)) await lib.removeThread(c.id);
+    const gone = await Promise.all(mine.filter((x) => x.brand === b).map((c) => lib.removeThread(c.id)));
+    if (gone.some((ok) => !ok)) showToast(tc("notSaved"));
     setThreads((list) => (list ?? []).filter((c) => !(c.kind === kind && c.brand === b)));
     if (brand === b) setBrand(builtIn[0]!);
   };
@@ -260,14 +273,8 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
               tools={(b) => (BUILT_IN.has(b) ? null : { rename: () => setBrandAction({ kind: "rename", brand: b }), remove: () => setBrandAction({ kind: "delete", brand: b }) })}
             />
             <section className={s.listSide}>
-              <div className={cx(home.listHead, s.listHead)}>
-                <h2>
-                  {brand ?? t("allBrands")}
-                  {inSeries && <span className={s.subtitle}> · {inSeries}</span>}
-                </h2>
-                <span className={s.count}>{shown.length}</span>
-                <span className={home.spacer} />
-                <ButtonGroup mode="pressed" className={home.viewSwitch} label={t("view")}>
+              <ListHead title={<>{brand ?? t("allBrands")}{inSeries && <span className={s.subtitle}> · {inSeries}</span>}</>} count={shown.length} className={s.listHead}>
+                <ButtonGroup mode="pressed" className={viewSwitchClass} label={t("view")}>
                   {VIEWS.filter((v) => v !== "shopping" || stitching).map((v) => (
                     <GroupItem key={v} on={shownView === v} onClick={() => setView(v)} testId={`view-${v}`}>
                       {v === "shopping" && <Icon name="cart" size={13} className={s.viewIcon} />}
@@ -275,11 +282,11 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
                     </GroupItem>
                   ))}
                 </ButtonGroup>
-{stitching && <StashFileMenu kind={kind} />}
+                {stitching && <StashFileMenu kind={kind} />}
                 <Button variant="primary" onClick={() => setEditing({ kind, brand: brand ?? builtIn[0] })}>{t(kind === "thread" ? "addThread" : "addBead")}</Button>
-              </div>
+              </ListHead>
               <div className={s.tools} data-testid="thread-filters">
-                <SearchField size="md" label={t("searchLabel")} placeholder={t(kind === "thread" ? "search" : "searchBeads")} className={s.search} value={query} onChange={(v) => setQuery(v)} testId="thread-search" />
+                <SearchField size="md" label={tc(kind === "thread" ? "searchFor.floss" : "searchFor.beads")} title={t(kind === "thread" ? "search" : "searchBeads")} className={s.search} value={query} onChange={(v) => setQuery(v)} testId="thread-search" />
                 <div className={cx(s.families, family && s.picked)} role="group" aria-label={t("families")}>
                   {FAMILIES.map((f) => (
                     <button key={f} type="button" className={cx(s.family, family === f && s.on)} style={{ background: FAMILY_HEX[f] }} title={t(`family_${f}`)} aria-label={t(`family_${f}`)} aria-pressed={family === f} onClick={() => setFamily(family === f ? null : f)} data-family={f} />
@@ -307,9 +314,12 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
               {manager && <ManagerBar kind={kind} shown={shown} />}
               {shopping && <ShopBar whole={wholeCatalogue} onWhole={setWholeCatalogue} count={[...shopSet].filter((r) => items.some((i) => i.entry.id === r)).length} />}
               <div className={s.scroll} data-testid="thread-scroll">
-              {failed && <Placeholder kind="error" size="sm" title={t("unreachable")} />}
-              {!threads && !failed && <Loading>{t("loading")}</Loading>}
-              {byPatterns && !uses && <p className={ui.hint}>{t("readingPatterns")}</p>}
+              {/* one's own colours, then the list: the list's place while they come (and while the patterns are read) */}
+              <AsyncView data={byPatterns && !uses ? null : threads} failed={failed && !(byPatterns && !uses)} fallback={NONE_OWN}
+                errorTitle={t("unreachable")} retryLabel={tc("tryAgain")} onRetry={() => { setFailed(false); loadOwn(); }}
+                skeleton={<>{byPatterns && threads && <Loading>{t("readingPatterns")}</Loading>}{shownView === "gallery" ? <TileGridSkeleton min={130} count={24} /> : <RowsSkeleton rows={14} thumb={26} height={44} lines={1} />}</>}>
+                {() => (
+                  <>
               {shopping && !wholeCatalogue && !shopSet.size && (
                 <EmptyState testId="shop-empty" title={ts("shopNone")} hint={ts("shopNoneHint")}>
                   <div className={home.emptyButtons}>
@@ -336,6 +346,9 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
                 }
                   : manager ? (i) => <ManagerRow entry={i.entry} kind={kind} items={stashByRef.get(i.entry.id) ?? NONE} held={plan?.held.get(i.entry.id)} missing={missing.get(i.entry.id)} canEdit={stash.level === "use"} />
                   : stitching && stash.items ? (i) => <StashControls entry={i.entry} kind={kind} items={stashByRef.get(i.entry.id) ?? NONE} held={plan?.held.get(i.entry.id)} missing={missing.get(i.entry.id)} canEdit={stash.level === "use"} /> : undefined} />}
+                  </>
+                )}
+              </AsyncView>
               </div>
             </section>
             {wide && !pickedItem && <EmptyPanel round={kind === "bead"} />}

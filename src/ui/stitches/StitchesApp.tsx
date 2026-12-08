@@ -1,5 +1,6 @@
 "use client";
 
+import { ListHead } from "../common/ListHead";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
@@ -34,6 +35,7 @@ type Group = "mine" | "builtIn" | "all";
  */
 export default function StitchesApp() {
   const t = useTranslations("stitchesPage");
+  const tc = useTranslations("common");
   const ts = useTranslations("specials");
   const lib = useMemo(() => createLibrary(), []);
   const { data: session, isPending } = useSession();
@@ -98,14 +100,11 @@ export default function StitchesApp() {
           </Tree>
 
           <section className={th.listSide}>
-            <div className={cx(home.listHead, th.listHead)}>
-              <h2>{t(`group_${group}`)}</h2>
-              <span className={th.count}>{shown.length}</span>
-              <span className={home.spacer} />
+            <ListHead title={t(`group_${group}`)} count={shown.length} className={th.listHead}>
               <Button variant="primary" testId="stitch-new" onClick={() => setEditing({})}>＋ {t("drawNew")}</Button>
-            </div>
+            </ListHead>
             <div className={th.tools}>
-              <SearchField size="md" label={t("search")} className={th.search} value={query} onChange={(v) => setQuery(v)} testId="stitch-search" />
+              <SearchField size="md" label={tc("searchFor.stitches")} className={th.search} value={query} onChange={(v) => setQuery(v)} testId="stitch-search" />
             </div>
             {group === "mine" && !mine.length && <p className={ui.hint}>{t("noneMine")}</p>}
             {onlyUsed && uses && !shown.length && <p className={ui.hint}>{t("noneUsed")}</p>}

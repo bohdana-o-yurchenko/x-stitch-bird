@@ -6,7 +6,7 @@ import { BrandField } from "../common/BrandField";
 import { cx, Modal } from "../common/widgets";
 import type { ThreadFields } from "./ThreadForm";
 import s from "./threadDialog.module.css";
-import { Button, Field, ModalFoot, TextField } from "../kit";
+import { Button, Field, ModalClose, ModalFoot, TextField } from "../kit";
 
 const HEX = /^#?[0-9a-f]{6}$/i;
 const asHex = (v: string) => `#${v.replace("#", "").toUpperCase()}`;
@@ -72,7 +72,7 @@ export function ThreadDialog({ kind, brands, initial, editing, onSave, onDelete,
           )}
           {editing && onDuplicate && <Button onClick={onDuplicate} testId="thread-duplicate">{t("duplicate")}</Button>}
           <span className={s.spacer} />
-          <Button onClick={onClose}>{t("cancel")}</Button>
+          <ModalClose>{t("cancel")}</ModalClose>
           <Button type="submit" variant="primary" busy={busy}>{editing ? t("save") : t("add")}</Button>
         </ModalFoot>
       }

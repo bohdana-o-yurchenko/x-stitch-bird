@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useCommand, useEditorState } from "../hooks/editor";
+import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import type { PatternUses } from "@/core/presets/presets";
 import { savedPresets } from "@/editor/presetsLibrary";
 import { PatternUsesForm, brandChoices, locksOf, usesOf } from "../threads/PatternUsesForm";
@@ -17,6 +17,7 @@ export function MaterialsPanel() {
   const t = useTranslations("materials");
   const run = useCommand();
   // what it uses lives with the key: drawn again when the key changes, not on every stroke (the fabric: as it's set)
+  const ed = useEditor();
   useEditorState((st) => st.keyRevision);
   useEditorState((st) => `${st.doc.base}|${st.doc.count}|${st.doc.fabric}`);
   const p = useEditorState((st) => st.doc);
@@ -38,7 +39,10 @@ export function MaterialsPanel() {
     <Section id="materials" title={t("heading")}>
       <div data-testid="materials">
         <PatternUsesForm compact value={now} onChange={change} locks={locksOf(p)} threadChoices={choices.threads} beadChoices={choices.beads}>
-          <SavePreset uses={now} mine={mine} confirm onSaved={() => saved((n) => n + 1)} />
+          <SavePreset uses={now} mine={mine} onSaved={(p) => {
+            saved((n) => n + 1);
+            ed.toast("patternUses.presetSaved", { name: p.name });
+          }} />
         </PatternUsesForm>
       </div>
     </Section>

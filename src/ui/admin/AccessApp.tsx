@@ -9,9 +9,10 @@ import { useIsAdmin } from "../account/useIsAdmin";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
+import { Async } from "../common/Async";
 import home from "../home/home.module.css";
 import s from "./access.module.css";
-import { Button, ButtonGroup, Checkbox, controlClass, GroupItem, Loading, SearchField } from "../kit";
+import { Button, ButtonGroup, Checkbox, controlClass, GroupItem, RowsSkeleton, SearchField } from "../kit";
 
 /** A date input's value from an ISO time, and back (the end of that day, UTC). */
 const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : "");
@@ -32,10 +33,12 @@ function changeOf(a: AccountAccess): AccessChange {
  */
 export default function AccessApp() {
   const t = useTranslations("accessPage");
+  const tc = useTranslations("common");
   const { allowed, session } = useSignedInOnly();
   const admin = useIsAdmin();
   const [query, setQuery] = useState("");
   const [list, setList] = useState<{ query: string; rows: AccountAccess[] | null } | null>(null);
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     if (!allowed || !admin) return;
@@ -46,7 +49,7 @@ export default function AccessApp() {
       live = false;
       clearTimeout(timer);
     };
-  }, [allowed, admin, query]);
+  }, [allowed, admin, query, tries]);
 
   if (!allowed || !admin) return null;
   const me = session?.user?.id ?? null;
@@ -55,11 +58,11 @@ export default function AccessApp() {
       <main className={s.main} data-testid="access-page">
         <h1 className={s.title}>{t("title")}</h1>
         <p className={ui.hint}>{t("intro")}</p>
-        <SearchField label={t("search")} className={s.search} value={query} onChange={(v) => setQuery(v)} testId="access-search" />
-        {!list ? (
-          <Loading>{t("loading")}</Loading>
-        ) : !list.rows ? (
-          <p className={ui.hint} role="alert">{t("failed")}</p>
+        <SearchField label={tc("searchFor.people")} title={t("search")} className={s.search} value={query} onChange={(v) => setQuery(v)} testId="access-search" />
+        {!list || !list.rows ? (
+          <Async data={null} failed={!!list && !list.rows} onRetry={() => { setList(null); setTries((n) => n + 1); }} errorTitle={t("failed")} skeleton={<RowsSkeleton rows={6} height={52} />}>
+            {() => null}
+          </Async>
         ) : list.rows.length === 0 ? (
           <p className={ui.hint}>{t("none")}</p>
         ) : (

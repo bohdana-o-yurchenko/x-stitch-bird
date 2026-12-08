@@ -12,8 +12,10 @@ import { PageToast } from "../common/PageToast";
 import { useWarmAccount } from "./useWarmAccount";
 import s from "./home.module.css";
 
-/** The page of a menu a path is in: its first part ("/threads" → threads, "/beads" → beads). */
+/** The page of a menu a path is in: itself ("/projects/stats" → My stats), else its first part ("/projects/x" → projects). */
 function sectionOf(path: string): Section | null {
+  const own = pageAt(path);
+  if (own && PAGES[own].in) return own;
   const first = `/${path.split("/")[1] ?? ""}`;
   return PAGE_IDS.find((id) => PAGES[id].path === first && PAGES[id].in) ?? null;
 }

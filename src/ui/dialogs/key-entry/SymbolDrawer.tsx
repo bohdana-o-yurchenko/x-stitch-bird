@@ -6,7 +6,7 @@ import { CUSTOM_EXAMPLES, CUSTOM_GRID, CUSTOM_MAX_SHAPES, coveredPath, decodeCus
 import { SymbolGlyph } from "../../common/SymbolGlyph";
 import { cx, Modal, ui } from "../../common/widgets";
 import s from "./keyEntry.module.css";
-import { Button, ButtonGroup, GroupItem, ModalFoot } from "../../kit";
+import { Button, ButtonGroup, GroupItem, ModalClose, ModalFoot } from "../../kit";
 
 type Shape = "circle" | "rect" | "triangle" | "star" | "line1" | "line2" | "arrow";
 const SHAPES: { id: Shape; icon: string }[] = [
@@ -86,7 +86,7 @@ export function SymbolDrawer({ initial, onUse, onClose }: { initial: string; onU
     <Modal title={t("drawTitle")} onClose={onClose} className={s.drawer} testId="symbol-drawer" dialogProps={{ "data-no-shortcuts": true }}
       foot={
         <ModalFoot>
-          <Button onClick={onClose}>{t("drawCancel")}</Button>
+          <ModalClose>{t("drawCancel")}</ModalClose>
           <Button variant="primary" disabled={!result} onClick={() => { onUse(result!); onClose(); }}>{t("drawUse")}</Button>
         </ModalFoot>
       }>

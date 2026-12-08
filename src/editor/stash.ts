@@ -53,6 +53,13 @@ export const stashStore = {
   },
   get: (): StashState => state,
   /** Reads the account's stash once (again for another account); signed out (null), forgets it. */
+  /** Reads again after it couldn't be read (Try again). */
+  reload() {
+    if (!state.failed || !user) return;
+    const who = user;
+    user = null;
+    stashStore.load(who);
+  },
   load(next: string | null) {
     if (next === user) return;
     user = next;

@@ -9,7 +9,7 @@ import { ui } from "../common/widgets";
 import { useEditor } from "../hooks/editor";
 import s from "./straighten.module.css";
 import { HelpLink } from "../common/HelpLink";
-import { Button, Loading, NumberField } from "../kit";
+import { AsyncView, Button, Loading, NumberField } from "../kit";
 
 const HANDLE_R = 9, GRAB_R = 24, LOUPE_R = 80, LOUPE_ZOOM = 4, PAD = 28;
 
@@ -231,7 +231,8 @@ export function StraightenDialog({ onClose }: { onClose: () => void }) {
           <p className={ui.hint}>{t("hint")}</p>
         </div>
         <div ref={area} className={s.area}>
-          {!img && <Loading className={s.loading}>{t("loading")}</Loading>}
+          {/* the canvas is the content; while the photo is read, its words over the canvas */}
+          <AsyncView data={img} skeleton={<Loading className={s.loading}>{t("loading")}</Loading>}>{() => null}</AsyncView>
           <canvas ref={canvas} style={{ width: size.w, height: size.h }} onPointerDown={down} onPointerMove={hover} data-testid="straighten-canvas" />
         </div>
         <div className={s.foot}>

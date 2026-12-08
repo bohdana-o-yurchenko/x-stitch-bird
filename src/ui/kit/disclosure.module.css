@@ -58,3 +58,15 @@
 .inline > summary::-webkit-details-marker {
   display: none;
 }
+
+/* what opens fades in (the summary stays put) */
+.section[open] > :not(summary),
+.inline[open] > :not(summary) {
+  animation: open var(--dur-base) var(--ease-out);
+}
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}

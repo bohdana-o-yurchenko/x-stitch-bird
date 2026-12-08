@@ -75,6 +75,7 @@ function useListScroll(count: number, active: number) {
 
 export function KeyPanel() {
   const t = useTranslations("key");
+  const tc = useTranslations("common");
   const run = useCommand();
   const ed = useEditor();
   const key = useEditorState((st) => st.doc.key);
@@ -145,7 +146,7 @@ export function KeyPanel() {
       {long && (
         <div className={s.keyTools} data-no-shortcuts data-testid="key-tools">
           <div className={s.keySearch}>
-            <SearchField label={t("search")} value={query} onChange={(v) => setQuery(v)} />
+            <SearchField label={tc("searchFor.colours")} title={t("search")} value={query} onChange={(v) => setQuery(v)} />
           </div>
           <Select label={t("sortLabel")} title={t("sortLabel")} value={view.sort} onChange={(v) => change({ sort: v as KeySort })}>
             {SORTS.map((id) => <option key={id} value={id}>{t(`sort.${id}`)}</option>)}

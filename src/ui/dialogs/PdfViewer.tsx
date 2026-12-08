@@ -4,9 +4,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { SampleBox } from "@/core/formats/pdfChart/read";
 import { renderPdfPage } from "@/platform/pdf";
-import { ui } from "../common/widgets";
+
 import s from "./pdfViewer.module.css";
-import { Button, IconButton, Select, Spinner } from "../kit";
+import { AsyncView, Button, IconButton, Select, Skeleton } from "../kit";
 
 /** Long side of a drawn page: sharp enough to read a key's small print zoomed in. */
 const SIDE = 2600;
@@ -104,8 +104,10 @@ export function PdfViewer({ file, sizes, start, focus, row, kept, onLeave }: {
       </div>
       <div className={s.scroller} ref={scroller} onScroll={keep}>
         <div className={s.sheet} style={{ width: `${zoom * 100}%`, aspectRatio: `${size.w} / ${size.h}` }}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- a page drawn here, as an object URL */}
-          {urls[page] ? <img src={urls[page]} alt={t("pageOf", { page: page + 1, pages })} draggable={false} /> : failed ? <p className={ui.hint}>{t("pageFailed")}</p> : <Spinner size="md" />}
+          <AsyncView data={urls[page]} failed={failed} errorTitle={t("pageFailed")} skeleton={<Skeleton width="100%" height="100%" />} className={s.pageImage}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- a page drawn here, as an object URL */}
+            {(src) => <img src={src} alt={t("pageOf", { page: page + 1, pages })} draggable={false} />}
+          </AsyncView>
           {mark && <span className={s.mark} data-testid="pdf-viewer-mark" style={{ left: `${(mark.x / size.w) * 100}%`, top: `${(mark.y / size.h) * 100}%`, width: `${(mark.w / size.w) * 100}%`, height: `${(mark.h / size.h) * 100}%` }} />}
         </div>
       </div>

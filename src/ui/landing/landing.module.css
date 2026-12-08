@@ -104,7 +104,7 @@
   font-weight: 600;
   text-decoration: none;
   box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 28%, transparent);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 .cta:hover {
   transform: translateY(-1px);

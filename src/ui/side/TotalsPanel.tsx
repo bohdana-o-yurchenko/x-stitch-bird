@@ -8,12 +8,12 @@ import { calcSettings, LIMITS } from "@/core/calculator/fabric";
 import { shownMetres } from "@/core/calculator/skeins";
 import type { ShoppingList } from "@/core/calculator/types";
 import { cx } from "../common/widgets";
-import { useCommand, useEditorShallow } from "../hooks/editor";
+import { useCommand, useEditorShallow, useEditorState } from "../hooks/editor";
 import s from "./side.module.css";
 import { NumberSetting } from "./NumberSetting";
 import { useShopping, useUsage } from "./useUsage";
 import { TimeSpent } from "../common/TimeSpent";
-import { Disclosure } from "../kit";
+import { AsyncView, Disclosure, TableSkeleton } from "../kit";
 
 const OPTIONAL = ["quarter", "threeQuarter", "petite", "knots", "specials"] as const;
 
@@ -31,6 +31,8 @@ export function TotalsPanel() {
     const c = calcSettings(st.doc);
     return { ease: c.ease, tails: c.tails };
   });
+  // what to buy comes when the worker has counted: its rows' place is kept until then (B65)
+  const entries = useEditorState((st) => st.doc.key.filter(Boolean).length);
   const b = (chunks: React.ReactNode) => <b>{chunks}</b>;
   return (
     <Section id="totals" title={t("totals.heading")} defaultOpen>
@@ -52,7 +54,7 @@ export function TotalsPanel() {
             <NumberSetting label={t("totals.tails")} unit="%" value={set.tails} step={5} limits={LIMITS.tails} testId="tails" onChange={(tails) => run("pattern.setAllowances", { tails })} />
             <p className={s.prowNote} style={{ margin: 0 }}>{t("totals.tailsHint")}</p>
           </Disclosure>
-          {list && <BuyTables list={list} stale={stale} />}
+          <AsyncView data={list} skeleton={<TableSkeleton rows={entries + 2} cols={4} rowHeight={27} />}>{(list) => <BuyTables list={list} stale={stale} />}</AsyncView>
           <p className={s.prowNote} style={{ margin: 0 }}>{t("totals.note")}</p>
         </div>
       </div>

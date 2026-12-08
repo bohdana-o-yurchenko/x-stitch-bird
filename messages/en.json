@@ -363,8 +363,8 @@
     "otherKinds": "Other kinds"
   },
   "picker": {
-    "searchThread": "Search DMC number or name",
-    "searchBead": "Search bead code, name or “dmc 310”",
+    "searchThread": "Search DMC colours",
+    "searchBead": "Search beads",
     "byNumber": "By number",
     "byColour": "By colour",
     "allSeries": "All series",
@@ -385,7 +385,7 @@
     "addBrand": "+ Brand",
     "newBrand": "New brand…",
     "newBrandName": "Brand name",
-    "searchIn": "Search {brand} number or name",
+    "searchIn": "Search {brand} colours",
     "yours": "yours",
     "editCustom": "Change {code}",
     "copyCustom": "Duplicate {code}",
@@ -395,7 +395,7 @@
     "allFinishes": "All finishes",
     "emptyBeadBrand": "No {brand} beads yet — add one with +",
     "organizerCodeTaken": "This number is already in the organizer.",
-    "searchNumber": "Search by number",
+    "searchNumber": "Search numbers",
     "addNumber": "Add a number",
     "emptyOrganizer": "The organizer has no numbers yet — add one with +"
   },
@@ -695,7 +695,8 @@
     "swappedCleared": "Changed — {count, plural, one {# stitch} other {# stitches}} that couldn’t share a cell with it went (Undo brings them back)",
     "partialsKept": "¾, ¼ and petites kept their cross — they need floss",
     "knotsUsed": "The chart has French knots — they stay",
-    "backUsed": "The chart has backstitch — it stays"
+    "backUsed": "The chart has backstitch — it stays",
+    "specialSaved": "“{name}” saved — it's among your special stitches."
   },
   "underlay": {
     "heading": "Image behind the chart",
@@ -1346,12 +1347,14 @@
     "deleteBody": "Delete <b>{name}</b> from this browser and your account? This can’t be undone. Download its .xbird file first to load it later.",
     "factEdited": "edited {when}",
     "storage": "Account storage: {percent}%",
+    "storageLabel": "Account storage",
     "storageHint": "Designs {patterns} of {maxPatterns} · references {photos} of {maxPhotos} MB — the fuller of the two counts. Open your account for details.",
     "usage": "Usage",
     "stitches": "Stitches",
     "access": "Access",
     "fabrics": "Fabrics",
     "projects": "Projects",
+    "myStats": "Stats",
     "startProject": "Start a project…",
     "roleJoin": " ",
     "role_design": "designer",
@@ -1361,7 +1364,8 @@
     "noDesigner": "No designer",
     "shopping": "Shopping",
     "account": "Account",
-    "toEditor": "Open the editor"
+    "toEditor": "Open the editor",
+    "listFailed": "Your designs couldn’t be read."
   },
   "threadForm": {
     "brand": "Brand",
@@ -1572,7 +1576,7 @@
     "leaveOutLines": "Leave these lines out",
     "thread": "Thread",
     "bead": "Bead",
-    "searchPlaceholder": "Number or name",
+    "searchPlaceholder": "Search colours",
     "palette": "Numbered organizer",
     "paletteHint": "For floss that isn’t in any brand here, like an organizer’s 1, 2, 3 …: give it a number and an approximate colour. It stays in this project only.",
     "paletteNumber": "Number",
@@ -2657,8 +2661,8 @@
     "typedFlossSkeins": "310 2, 3865, anchor 403 1 — skeins after the number",
     "amountAsTyped": "Amounts are what’s needed, spare included: nothing is added.",
     "groupBy": "Group by",
-    "groupBy_status": "status",
-    "groupBy_maker": "manufacturer",
+    "orderStatus": "By status",
+    "orderMaker": "By manufacturer",
     "noMaker": "No manufacturer",
     "maker": "Manufacturer",
     "makerExample": "E.g. Dimensions, Riolis",
@@ -2858,5 +2862,20 @@
     "unreachableTitle": "Can't reach your account",
     "unreachableBody": "Check your internet connection and try again.",
     "reload": "Try again"
+  },
+  "common": {
+    "searchFor": {
+      "designs": "Search designs",
+      "projects": "Search projects",
+      "floss": "Search floss",
+      "beads": "Search beads",
+      "fabrics": "Search fabrics",
+      "stitches": "Search stitches",
+      "people": "Search people",
+      "features": "Search features",
+      "colours": "Search colours"
+    },
+    "tryAgain": "Try again",
+    "notSaved": "Couldn’t save — check the connection and try again."
   }
 }

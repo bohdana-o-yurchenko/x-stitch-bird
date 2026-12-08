@@ -1,11 +1,14 @@
 "use client";
 
+import { ListHead } from "../common/ListHead";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toBuyFor } from "@/core/projects/plan";
 import { inQueue } from "@/core/projects/projects";
 import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
+import { projectsStore } from "@/editor/projects";
+import { Async } from "../common/Async";
 import home from "../home/home.module.css";
 import { MaterialsNav } from "../threads/MaterialsNav";
 import threads from "../threads/threads.module.css";
@@ -13,7 +16,7 @@ import { BuyLists, BuyTools } from "./BuyLists";
 import { lacksOf } from "./parts";
 import { useProjectsPage } from "./useProjectsPage";
 import { LateOrders } from "../stash/LateOrders";
-import { Loading, Placeholder } from "../kit";
+import { TableSkeleton } from "../kit";
 
 /**
  * Shopping (SPEC §15.72, §15.84), a page of its own: what to buy for the open projects together, after what the stash
@@ -41,18 +44,18 @@ export default function BuyPage() {
             series={null} onSeries={() => {}} filtering={false} />
           <section className={threads.listSide}>
             {/* as Floss' head: the title and how many, what's done with it */}
-            <div className={cx(home.listHead, threads.listHead)}>
-              <h2>{one ? one.project.name : t("toBuyAll")}<span className={home.listCount}>{toBuy ? count : ""}</span></h2>
-              <span className={home.spacer} />
-              {toBuy && <BuyTools toBuy={toBuy} stash={stash.items} fileName={one ? one.project.name : t("toBuyAll")} />}
-            </div>
-            {!plan || !toBuy ? (projects.failed ? <Placeholder kind="error" size="sm" title={t("unreachable")} /> : <Loading>{t("loading")}</Loading>) : (
+            <ListHead title={one ? one.project.name : t("toBuyAll")} count={toBuy ? count : null} className={threads.listHead}>
+              <BuyTools toBuy={toBuy} stash={stash.items} fileName={one ? one.project.name : t("toBuyAll")} />
+            </ListHead>
+            <Async data={plan && toBuy ? { plan, toBuy } : null} failed={projects.failed} onRetry={projectsStore.reload} errorTitle={t("unreachable")} skeleton={<TableSkeleton rows={8} cols={5} rowHeight={54} />}>
+              {({ plan, toBuy }) => (
               <div className={threads.scroll}>
                 {!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
                 <LateOrders review={false} />
                 <BuyLists toBuy={toBuy} plan={plan} project={one} stash={stash.items} names={one ? undefined : names} fileName={one ? one.project.name : t("toBuyAll")} bar={false} />
               </div>
-            )}
+              )}
+            </Async>
           </section>
         </div>
       </main>

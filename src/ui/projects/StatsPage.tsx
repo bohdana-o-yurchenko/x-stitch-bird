@@ -18,7 +18,7 @@ import { percent, useProgress, useProgressOf } from "./Progress";
 import { ShareDialog } from "./Share";
 import { useProjectsPage } from "./useProjectsPage";
 import s from "./projects.module.css";
-import { Button, buttonClass, Card, groupClass, iconButtonClass, Loading } from "../kit";
+import { AsyncView, Button, buttonClass, Card, CardSkeleton, groupClass, iconButtonClass, Skeleton, TileGridSkeleton } from "../kit";
 
 /**
  * My stats (SPEC §15.75): a year of stitching, or all of it — the switch keeps it in the address. Headline numbers,
@@ -35,7 +35,21 @@ export default function StatsPage({ year: param }: { year: string | null }) {
   const list = projects.items ? [...projects.items.values()] : null;
   const now = today();
   const year = param === "all" ? null : Number(param) || Number(now.slice(0, 4));
-  if (!list || !byProject) return <div className={home.page}><main className={home.main}><Loading>{t("loading")}</Loading></main></div>;
+  if (!list || !byProject)
+    return (
+      <div className={home.page}>
+        <main className={home.main}>
+          <AsyncView data={null} skeleton={
+            <div className={s.statsSkeleton}>
+              <Skeleton shape="line" width="30%" height={30} />
+              <CardSkeleton height={120} />
+              <CardSkeleton height={260} />
+              <TileGridSkeleton count={4} />
+            </div>
+          }>{() => null}</AsyncView>
+        </main>
+      </div>
+    );
   const y = yearStats(list, byProject, year, now);
   const years = y.years.length ? y.years : [Number(now.slice(0, 4))];
   const at = year === null ? -1 : years.indexOf(year);

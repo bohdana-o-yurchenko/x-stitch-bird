@@ -4,6 +4,7 @@ import { useCallback, useId, useMemo, useRef, useState, type InputHTMLAttributes
 import { createPortal } from "react-dom";
 import { cx } from "./cx";
 import type { ControlSize } from "./control";
+import { motion } from "./motion";
 import { popoverStyle, usePopover } from "./usePopover";
 import f from "./field.module.css";
 import s from "./menu.module.css";
@@ -101,7 +102,7 @@ export function Combobox({ value, onChange, options, createLabel, size = "sm", l
         {...rest}
       />
       {open && pos && rows > 0 && createPortal(
-        <div id={`${id}-list`} data-combo-list={id} role="listbox" className={s.list} style={popoverStyle(pos)} onPointerDown={(e) => e.preventDefault()}>
+        <div id={`${id}-list`} data-combo-list={id} role="listbox" className={cx(s.list, motion.popIn)} style={popoverStyle(pos)} onPointerDown={(e) => e.preventDefault()}>
           {shown.map((o, i) => (
             <div key={`${o.value}|${i}`} id={optId(i)} role="option" aria-selected={o.value === value} className={cx(s.option, i === active && s.active)} onPointerEnter={() => setActive(i)} onClick={() => pick(o.value)}>
               <span>{o.value}</span>

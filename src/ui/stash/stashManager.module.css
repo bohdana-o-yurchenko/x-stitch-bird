@@ -29,7 +29,7 @@
   text-align: center;
   text-overflow: ellipsis;
   cursor: text;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
 }
 .input::placeholder {
   color: var(--muted);
@@ -57,20 +57,13 @@
 }
 /* saved: a ✓ that shows and fades */
 .saved {
+  composes: done from "../kit/motion.module.css";
   position: absolute;
   right: -2px;
   top: 50%;
   translate: 0 -50%;
   color: #2f8a52;
-  animation: saved 1.2s ease forwards;
 }
-@keyframes saved {
-  0% { opacity: 0; scale: 0.6; }
-  15% { opacity: 1; scale: 1; }
-  70% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
 .chips {
   display: inline-flex;
   flex-wrap: wrap;

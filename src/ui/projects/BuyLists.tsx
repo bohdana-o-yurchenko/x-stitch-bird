@@ -64,23 +64,25 @@ interface FabricRow {
   piece: FabricStash | null;
 }
 
-/** Copy and CSV of what's to buy (not yet ordered): in the list's bar, or a page's head (Shopping). */
-export function BuyTools({ toBuy, stash, fileName }: { toBuy: ToBuy; stash: ReadonlyMap<string, StashItem> | null; fileName: string }) {
+/**
+ * Copy and CSV of what's to buy (not yet ordered): in the list's bar, or a page's head (Shopping).
+ * Always there (disabled while loading or with nothing to buy): the head doesn't move (B65).
+ */
+export function BuyTools({ toBuy, stash, fileName }: { toBuy: ToBuy | null; stash: ReadonlyMap<string, StashItem> | null; fileName: string }) {
   const t = useTranslations("projectsPage");
   const [copied, setCopied] = useState(false);
   const coming = new Set(onItsWay(stash).map((i) => i.ref));
   const lines = [
-    ...toBuy.threads.filter((x) => !coming.has(x.need.ref)).map((x) => [`${x.need.brand} ${x.need.code}`, x.need.name, t("skeinsN", { n: x.skeins }), t("shortM", { n: x.metres })]),
-    ...toBuy.beads.filter((x) => !coming.has(x.need.ref)).map((x) => [`${x.need.brand} ${x.need.code}`, x.need.name, x.packs ? t("packsN", { n: x.packs }) : t("beadsN", { n: x.beads }), ""]),
-    ...toBuy.fabrics.map((x) => [x.need.name ?? t("fabric"), "", t("fabricCut", { w: Math.ceil(x.need.w), h: Math.ceil(x.need.h), count: x.need.count }), ""]),
+    ...(toBuy?.threads ?? []).filter((x) => !coming.has(x.need.ref)).map((x) => [`${x.need.brand} ${x.need.code}`, x.need.name, t("skeinsN", { n: x.skeins }), t("shortM", { n: x.metres })]),
+    ...(toBuy?.beads ?? []).filter((x) => !coming.has(x.need.ref)).map((x) => [`${x.need.brand} ${x.need.code}`, x.need.name, x.packs ? t("packsN", { n: x.packs }) : t("beadsN", { n: x.beads }), ""]),
+    ...(toBuy?.fabrics ?? []).map((x) => [x.need.name ?? t("fabric"), "", t("fabricCut", { w: Math.ceil(x.need.w), h: Math.ceil(x.need.h), count: x.need.count }), ""]),
   ];
-  if (!lines.length) return null;
   const text = lines.map((l) => l.filter(Boolean).join(" — ")).join("\n");
   const csv = lines.map((l) => l.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
   return (
     <>
-      <Button size="sm" onClick={() => void copyText(text).then(setCopied)} testId="buy-copy">{copied ? t("copied") : t("copy")}</Button>
-      <Button size="sm" onClick={() => downloadFile(`${fileName}.csv`, new Blob([csv], { type: "text/csv" }))} testId="buy-csv">{t("csv")}</Button>
+      <Button size="sm" disabled={!lines.length} onClick={() => void copyText(text).then(setCopied)} testId="buy-copy">{copied ? t("copied") : t("copy")}</Button>
+      <Button size="sm" disabled={!lines.length} onClick={() => downloadFile(`${fileName}.csv`, new Blob([csv], { type: "text/csv" }))} testId="buy-csv">{t("csv")}</Button>
     </>
   );
 }

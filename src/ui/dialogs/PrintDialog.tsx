@@ -13,7 +13,7 @@ import { renderPdfPage } from "@/platform/pdf";
 import { DeleteButton, Modal, cx, ui } from "../common/widgets";
 import { useEditor, useEditorState } from "../hooks/editor";
 import s from "./print.module.css";
-import { Button, ButtonGroup, Checkbox, fieldClass, GroupItem, IconButton, Select } from "../kit";
+import { AsyncView, Button, ButtonGroup, Checkbox, fieldClass, GroupItem, IconButton, Select } from "../kit";
 
 /** Long side of the preview page, in pixels: the symbols readable, quick to draw. */
 const SIDE = 1500;
@@ -247,11 +247,12 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
             </div>
           </div>
           <div className={s.sheet}>
-            {/* a page drawn here as a blob URL: nothing for next/image to do */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {ok && image && <img src={image} alt={t("pageOf", { n: page, total })} className={cx(busy && s.stale)} data-testid="print-preview" />}
-            {ok && !image && !failed && <span className={s.status}>{t("making")}</span>}
-            {failed && <span className={s.status}>{t("failed")}</span>}
+            <AsyncView data={ok ? image : null} failed={!!failed} errorTitle={t("failed")} className={s.previewBox}
+              skeleton={ok ? <span className={s.status}>{t("making")}</span> : null}>
+              {/* a page drawn here as a blob URL: nothing for next/image to do */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {(src) => <img src={src} alt={t("pageOf", { n: page, total })} className={cx(busy && s.stale)} data-testid="print-preview" />}
+            </AsyncView>
             {building && (
               <div className={s.building} role="status" data-testid="print-building">
                 <strong>{t("building")}</strong>

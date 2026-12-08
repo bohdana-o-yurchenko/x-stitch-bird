@@ -13,7 +13,8 @@ import { authClient } from "./authClient";
 import { useSignedInOnly } from "./useSignedInOnly";
 import home from "../home/home.module.css";
 import s from "./accountPage.module.css";
-import { Button, Card, controlClass, fieldClass } from "../kit";
+import { AsyncView, Button, Card, CardSkeleton, Field, TextField } from "../kit";
+import { showToast } from "../common/PageToast";
 
 /** The page's sections, in the side navigation (more to come: preferences, profile…). */
 const SECTIONS = ["account"] as const;
@@ -79,8 +80,9 @@ export default function AccountApp() {
                   )}
                 </dl>
               </Card>
-              {usage && <UsageCard usage={usage} />}
-              {usage && <PlanCard plan={usage.plan ?? "free"} />}
+              <AsyncView data={usage} className={s.cards} skeleton={<div className={s.cards}><CardSkeleton height={190} /><CardSkeleton height={230} /></div>}>
+                {(usage) => <><UsageCard usage={usage} /><PlanCard plan={usage.plan ?? "free"} /></>}
+              </AsyncView>
               <Card tone="danger" className={s.card}>
                 <h2>{t("deleteTitle")}</h2>
                 <p className={ui.hint}>{t("deleteHint")}</p>
@@ -124,17 +126,18 @@ function DeleteAccountDialog({ email, onDelete, onClose, onDeleted }: { email: s
     const ok = await onDelete(typed.trim());
     setBusy(false);
     if (ok) onDeleted();
-    else setFailed(true);
+    else {
+      setFailed(true);
+      showToast(t("failed"));
+    }
     return false as const;
   };
   return (
     <Modal title={t("confirmTitle")} onClose={() => !busy && onClose()} buttons={[{ label: td("cancel"), disabled: busy }, { label: busy ? t("deleting") : t("confirmButton"), danger: true, disabled: !matches || busy, onClick: go }]}>
       <p style={{ marginTop: 0 }}>{t.rich("confirmBody", { email, b: (c) => <b>{c}</b> })}</p>
-      <label className={fieldClass}>
-        {t("confirmLabel")}
-        <input className={controlClass()} type="email" autoComplete="off" autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={email} data-testid="account-delete-email" />
-      </label>
-      {failed && <p className={ui.hint} style={{ color: "var(--danger, #b42318)" }} role="alert">{t("failed")}</p>}
+      <Field label={t("confirmLabel")}>
+        {(ids) => <TextField id={ids.id} type="email" autoComplete="off" autoFocus value={typed} onChange={setTyped} placeholder={email} error={failed} testId="account-delete-email" />}
+      </Field>
     </Modal>
   );
 }

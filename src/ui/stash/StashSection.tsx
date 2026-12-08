@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { amountParts, beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, FABRIC_CUTS, newPieceId, PRECIOSA_SIZES, type BeadStash, type FabricStash, type PreciosaSize, type StashItem, type ThreadStash } from "@/core/stash/stash";
 import { stashOf, stashStore } from "@/editor/stash";
+import { Async } from "../common/Async";
+import { showToast } from "../common/PageToast";
 import { cx, ui } from "../common/widgets";
 import panel from "../threads/colourPanel.module.css";
 import s from "./stash.module.css";
@@ -24,7 +26,7 @@ import type { Plan } from "@/core/projects/plan";
 import { Icon } from "../common/Icon";
 import { libraryColor } from "@/core/catalog/catalog";
 import { Link } from "@/i18n/navigation";
-import { Button, controlClass, Loading, Placeholder, Select } from "../kit";
+import { Button, controlClass, RowsSkeleton, Select } from "../kit";
 
 /** "2 skeins · 1 m" — an entry's amount in words. */
 export function useAmount() {
@@ -48,6 +50,11 @@ export function useStashShort() {
 export function StashSection({ refId, entry, kind }: { refId: string; entry?: ColorEntry; kind: "thread" | "bead" | "fabric" }) {
   const t = useTranslations("stash");
   const { items, level, failed } = useStash();
+  // a change that couldn't be saved (the stash was read, then a save failed): said once, as every failed change is
+  const saveFailed = failed && !!items;
+  useEffect(() => {
+    if (saveFailed) showToast(t("notSaved"));
+  }, [saveFailed, t]);
   const amount = useAmount();
   const plan = usePlan();
   if (level === "none") return null;
@@ -56,14 +63,14 @@ export function StashSection({ refId, entry, kind }: { refId: string; entry?: Co
   return (
     <section className={cx(panel.section, s.section)} data-testid="stash-section">
       <h3>{t("title")}</h3>
-      {!items ? (failed ? <Placeholder kind="error" size="sm" title={t("unreachable")} /> : <Loading>{t("loading")}</Loading>)
-        : kind === "fabric" ? <FabricPieces refId={refId} pieces={mine as FabricStash[]} canEdit={canEdit} plan={plan} />
-        : kind === "bead" && entry && beadUnit(entry) === "weight" ? <PreciosaSizes refId={refId} entry={entry} entries={mine as BeadStash[]} canEdit={canEdit} />
-        : <Steps item={(mine[0] as ThreadStash | BeadStash | undefined) ?? (kind === "thread" ? emptyThread(refId) : emptyBead(refId))} entry={entry} canEdit={canEdit} amount={amount} />}
+      <Async data={items} failed={failed} onRetry={stashStore.reload} errorTitle={t("unreachable")} skeleton={<RowsSkeleton rows={2} lines={1} height={36} />}>
+        {() => kind === "fabric" ? <FabricPieces refId={refId} pieces={mine as FabricStash[]} canEdit={canEdit} plan={plan} />
+          : kind === "bead" && entry && beadUnit(entry) === "weight" ? <PreciosaSizes refId={refId} entry={entry} entries={mine as BeadStash[]} canEdit={canEdit} />
+          : <Steps item={(mine[0] as ThreadStash | BeadStash | undefined) ?? (kind === "thread" ? emptyThread(refId) : emptyBead(refId))} entry={entry} canEdit={canEdit} amount={amount} />}
+      </Async>
       {kind !== "fabric" && <Booked refId={refId} kind={kind} />}
       {kind !== "fabric" && canEdit && entry && <BuyActions entry={entry} kind={kind} />}
       {!canEdit && <p className={ui.hint} data-testid="stash-read-only">{t("readOnly")}</p>}
-      {failed && items && <p className={ui.warn}>{t("notSaved")}</p>}
     </section>
   );
 }
@@ -214,10 +221,19 @@ function Booked({ refId, kind }: { refId: string; kind: "thread" | "bead" }) {
  * aside, on its way, ordered for it, missing, would lack, from its kit); → opens it. In the queue's order; what the
  * finished ones used, under them.
  */
-export function ColourProjects({ refId, kind, lib, patternOf }: { refId: string; kind: "thread" | "bead"; lib: Library; patternOf: (id: string) => PatternSummary | undefined }) {
+export function ColourProjects(props: { refId: string; kind: "thread" | "bead"; lib: Library; patternOf: (id: string) => PatternSummary | undefined }) {
   const t = useTranslations("stash");
   const plan = usePlan();
-  if (!plan) return <Loading>{t("loading")}</Loading>;
+  const { failed } = useStash();
+  return (
+    <Async data={plan} failed={failed} onRetry={stashStore.reload} errorTitle={t("unreachable")} skeleton={<RowsSkeleton rows={3} height={44} />}>
+      {(plan) => <ColourProjectsOf {...props} plan={plan} />}
+    </Async>
+  );
+}
+
+function ColourProjectsOf({ refId, kind, lib, patternOf, plan }: { refId: string; kind: "thread" | "bead"; lib: Library; patternOf: (id: string) => PatternSummary | undefined; plan: NonNullable<ReturnType<typeof usePlan>> }) {
+  const t = useTranslations("stash");
   const n = (v: number) => (kind === "thread" ? t("amount_metre", { n: Math.round(v * 10) / 10 }) : t("amount_bead", { n: Math.ceil(v) }));
   const rows = plan.projects.flatMap((pp) => [...pp.threads, ...pp.beads].filter((l) => l.need.ref === refId || l.sub === refId).map((l) => ({ pp, l })));
   const open = rows.filter((r) => r.pp.project.status !== "done"), used = rows.filter((r) => r.pp.project.status === "done" && r.l.source === "stash");
