@@ -53,49 +53,6 @@
   font-size: 18px;
   font-variant-numeric: tabular-nums;
 }
-.tableWrap {
-  overflow-x: auto;
-  border: 1px solid var(--line2);
-  border-radius: 14px;
-  background: var(--panel);
-}
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-.table th,
-.table td {
-  padding: 9px 14px;
-  text-align: left;
-  white-space: nowrap;
-}
-.table thead th {
-  position: sticky;
-  top: 0;
-  background: var(--panel);
-  border-bottom: 1px solid var(--line2);
-}
-.table th button {
-  all: unset;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 13px;
-  color: var(--muted);
-}
-.table th[aria-sort] button {
-  color: var(--ink);
-}
-.table tbody tr + tr td {
-  border-top: 1px solid var(--line);
-}
-.table tbody tr:hover td {
-  background: var(--surface);
-}
-.num {
-  text-align: right !important;
-  font-variant-numeric: tabular-nums;
-}
 .total {
   font-weight: 600;
 }

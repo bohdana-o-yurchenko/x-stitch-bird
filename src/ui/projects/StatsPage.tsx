@@ -12,13 +12,13 @@ import { Bars } from "../charts/Charts";
 import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
-import { Tile } from "../home/Tiles";
+import { Tile } from "../common/Tiles";
 import { projectHref, useProjectPicture } from "./parts";
 import { percent, useProgress, useProgressOf } from "./Progress";
 import { ShareDialog } from "./Share";
 import { useProjectsPage } from "./useProjectsPage";
-import { Card } from "./Card";
 import s from "./projects.module.css";
+import { Button, buttonClass, Card, groupClass, iconButtonClass, Loading } from "../kit";
 
 /**
  * My stats (SPEC §15.75): a year of stitching, or all of it — the switch keeps it in the address. Headline numbers,
@@ -35,7 +35,7 @@ export default function StatsPage({ year: param }: { year: string | null }) {
   const list = projects.items ? [...projects.items.values()] : null;
   const now = today();
   const year = param === "all" ? null : Number(param) || Number(now.slice(0, 4));
-  if (!list || !byProject) return <div className={home.page}><main className={home.main}><p className={ui.hint}>{t("loading")}</p></main></div>;
+  if (!list || !byProject) return <div className={home.page}><main className={home.main}><Loading>{t("loading")}</Loading></main></div>;
   const y = yearStats(list, byProject, year, now);
   const years = y.years.length ? y.years : [Number(now.slice(0, 4))];
   const at = year === null ? -1 : years.indexOf(year);
@@ -55,14 +55,14 @@ export default function StatsPage({ year: param }: { year: string | null }) {
           <h1>{year === null ? t("statsAll") : t("statsYear", { year })}</h1>
           <span className={s.pageActions}>
             <nav className={s.yearSwitch} aria-label={t("statsYears")}>
-              {year !== null && at < years.length - 1 && <Link href={`/projects/stats/${years[at + 1]}`} className={ui.pager} aria-label={t("prevYear")} title={t("prevYear")}>‹</Link>}
-              <span className={cx(ui.seg, s.linkSeg)}>
-                {years.slice(0, 6).map((x) => <Link key={x} href={`/projects/stats/${x}`} className={cx(x === year && ui.on)} aria-current={x === year || undefined}>{x}</Link>)}
-                <Link href="/projects/stats/all" className={cx(year === null && ui.on)} aria-current={year === null || undefined}>{t("allTime")}</Link>
+              {year !== null && at < years.length - 1 && <Link href={`/projects/stats/${years[at + 1]}`} className={iconButtonClass({ kind: "pager" })} aria-label={t("prevYear")} title={t("prevYear")}>‹</Link>}
+              <span className={groupClass()}>
+                {years.slice(0, 6).map((x) => <Link key={x} href={`/projects/stats/${x}`} aria-current={x === year ? "page" : undefined}>{x}</Link>)}
+                <Link href="/projects/stats/all" aria-current={year === null ? "page" : undefined}>{t("allTime")}</Link>
               </span>
-              {year !== null && at > 0 && <Link href={`/projects/stats/${years[at - 1]}`} className={ui.pager} aria-label={t("nextYear")} title={t("nextYear")}>›</Link>}
+              {year !== null && at > 0 && <Link href={`/projects/stats/${years[at - 1]}`} className={iconButtonClass({ kind: "pager" })} aria-label={t("nextYear")} title={t("nextYear")}>›</Link>}
             </nav>
-            <button type="button" className={ui.btn} onClick={() => setSharing(true)} data-testid="share-year">{t("share")}</button>
+            <Button onClick={() => setSharing(true)} testId="share-year">{t("share")}</Button>
           </span>
         </header>
 
@@ -93,7 +93,7 @@ export default function StatsPage({ year: param }: { year: string | null }) {
         )}
 
         <Card title={t("finishedIn", { n: y.finished.length })} meta={y.fastest ? t("fastest", { name: y.fastest.project.name, n: n(Math.round(y.fastest.perDay)) }) : null}
-          actions={canEdit ? <Link href="/projects?new=done" className={cx(ui.btn, ui.sm)} data-testid="add-finished">{t("addFinished")}</Link> : null}>
+          actions={canEdit ? <Link href="/projects?new=done" className={buttonClass({ size: "sm" })} data-testid="add-finished">{t("addFinished")}</Link> : null}>
           {y.finished.length ? (
             <div className={cx(home.grid, s.cardGrid)}>{y.finished.map((p) => <FinishedCard key={p.id} lib={lib} p={p} pattern={patternOf(p)} />)}</div>
           ) : <p className={ui.hint}>{t("noneFinished")}</p>}

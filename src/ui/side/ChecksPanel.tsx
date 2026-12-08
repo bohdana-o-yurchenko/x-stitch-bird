@@ -9,6 +9,7 @@ import { cx, ui } from "../common/widgets";
 import { useCommand, useEditorState } from "../hooks/editor";
 import { Section } from "./Section";
 import s from "./side.module.css";
+import { Button, Checkbox, IconButton, Select } from "../kit";
 
 const OPTIONS_KEY = "stitchwork.checks";
 /** Lines shown per group; the rest are reached with ‹ ›. */
@@ -63,47 +64,43 @@ export function ChecksPanel() {
   return (
     <Section id="checks" title={t("heading")} testId="checks-panel">
       <div className={s.section}>
-        <label className={ui.chk}>
-          <input type="checkbox" checked={o.holes.on} onChange={(e) => change({ ...o, holes: { ...o.holes, on: e.target.checked } })} />
+        <Checkbox onChange={(v) => change({ ...o, holes: { ...o.holes, on: v } })} checked={o.holes.on}>
           <span className={s.checkName}>{t("holes")}</span>
-          <select className={ui.input} aria-label={t("holesSize")} value={o.holes.max} disabled={!o.holes.on} onChange={(e) => change({ ...o, holes: { ...o.holes, max: Number(e.target.value) as 1 | 2 | 3 | 10 } })}>
+          <Select label={t("holesSize")} value={o.holes.max} disabled={!o.holes.on} onChange={(v) => change({ ...o, holes: { ...o.holes, max: Number(v) as 1 | 2 | 3 | 10 } })}>
             {[1, 2, 3, 10].map((n) => <option key={n} value={n}>{t("upTo", { count: n })}</option>)}
-          </select>
-        </label>
+          </Select>
+        </Checkbox>
         <p className={cx(ui.hint, s.checkHint)}>{t("holesHint")}</p>
-        <label className={ui.chk}>
-          <input type="checkbox" checked={o.lone.on} onChange={(e) => change({ ...o, lone: { ...o.lone, on: e.target.checked } })} />
+        <Checkbox onChange={(v) => change({ ...o, lone: { ...o.lone, on: v } })} checked={o.lone.on}>
           <span className={s.checkName}>{t("lone")}</span>
-        </label>
+        </Checkbox>
         <p className={cx(ui.hint, s.checkHint)}>{t("loneHint")}</p>
         {o.lone.on && (
           <>
             <label className={cx(s.checkSub, s.checkField)}>
               <span>{t("loneSize")}</span>
-              <select className={ui.input} value={o.lone.max} data-testid="lone-size" onChange={(e) => change({ ...o, lone: { ...o.lone, max: Number(e.target.value) as 1 | 2 } })}>
+              <Select value={o.lone.max} testId="lone-size" onChange={(v) => change({ ...o, lone: { ...o.lone, max: Number(v) as 1 | 2 } })}>
                 {[1, 2].map((n) => <option key={n} value={n}>{t("loneCount", { count: n })}</option>)}
-              </select>
+              </Select>
             </label>
             <label className={cx(s.checkSub, s.checkField)}>
               <span>{t("loneReach")}</span>
-              <select className={ui.input} value={o.lone.reach ?? 1} data-testid="lone-reach" onChange={(e) => change({ ...o, lone: { ...o.lone, reach: Number(e.target.value) as 1 | 2 | 3 } })}>
+              <Select value={o.lone.reach ?? 1} testId="lone-reach" onChange={(v) => change({ ...o, lone: { ...o.lone, reach: Number(v) as 1 | 2 | 3 } })}>
                 {[1, 2, 3].map((n) => <option key={n} value={n}>{t("loneReachN", { count: n })}</option>)}
-              </select>
+              </Select>
             </label>
-            <label className={cx(ui.chk, s.checkSub)}>
-              <input type="checkbox" checked={o.lone.alone} onChange={(e) => change({ ...o, lone: { ...o.lone, alone: e.target.checked } })} />
+            <Checkbox onChange={(v) => change({ ...o, lone: { ...o.lone, alone: v } })} checked={o.lone.alone} className={s.checkSub}>
               {t("loneAlone")}
-            </label>
+            </Checkbox>
           </>
         )}
-        <label className={ui.chk}>
-          <input type="checkbox" checked={o.symmetry.on} onChange={(e) => change({ ...o, symmetry: { on: e.target.checked } })} />
+        <Checkbox onChange={(v) => change({ ...o, symmetry: { on: v } })} checked={o.symmetry.on}>
           <span className={s.checkName}>{t("symmetry")}</span>
-        </label>
+        </Checkbox>
         <p className={cx(ui.hint, s.checkHint)}>{t("symmetryHint")}</p>
         <div className={ui.row}>
-          <button type="button" className={cx(ui.btn, ui.sm, ui.primary)} disabled={!anyOn} data-testid="checks-run" onClick={() => run("checks.run", o)}>{t("run")}</button>
-          {checks && <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => run("checks.close")}>{t("close")}</button>}
+          <Button variant="primary" size="sm" disabled={!anyOn} testId="checks-run" onClick={() => run("checks.run", o)}>{t("run")}</Button>
+          {checks && <Button size="sm" onClick={() => run("checks.close")}>{t("close")}</Button>}
         </div>
 
         {checks && (
@@ -112,9 +109,9 @@ export function ChecksPanel() {
             {list.length ? (
               <div className={s.findingsNav}>
                 <span className={s.findingsCount}>{t("found", { count: list.length })}</span>
-                <button type="button" className={cx(ui.btn, ui.sm)} aria-label={t("prev")} title={t("prev")} onClick={() => run("checks.prev")}>‹</button>
+                <Button size="sm" aria-label={t("prev")} title={t("prev")} onClick={() => run("checks.prev")}>‹</Button>
                 <span className={s.findingsAt} data-testid="checks-position">{at >= 0 ? `${at + 1} / ${list.length}` : `– / ${list.length}`}</span>
-                <button type="button" className={cx(ui.btn, ui.sm)} aria-label={t("next")} title={t("next")} onClick={() => run("checks.next")}>›</button>
+                <Button size="sm" aria-label={t("next")} title={t("next")} onClick={() => run("checks.next")}>›</Button>
               </div>
             ) : (
               <p className={s.findingsNone}>{t("none")}</p>
@@ -131,7 +128,7 @@ export function ChecksPanel() {
                     {items.slice(0, SHOWN).map(({ f, i }) => (
                       <li key={f.id} className={cx(i === at && s.findingOn)}>
                         <button type="button" ref={i === at ? current : undefined} className={s.findingGo} onClick={() => run("checks.go", i)}>{line(f)}</button>
-                        <button type="button" className={ui.iconbtn} title={t("ignore")} aria-label={t("ignore")} onClick={() => run("checks.ignore", f.id)}>✕</button>
+                        <IconButton label={t("ignore")} onClick={() => run("checks.ignore", f.id)}>✕</IconButton>
                       </li>
                     ))}
                     {items.length > SHOWN && <li className={ui.hint}>{t("more", { count: items.length - SHOWN })}</li>}

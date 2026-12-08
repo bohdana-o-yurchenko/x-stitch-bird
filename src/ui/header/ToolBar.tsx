@@ -6,9 +6,10 @@ import { PARTIAL_KINDS } from "@/core/stitches/partialKinds";
 import type { ToolId } from "@/editor/store/editorStore";
 import { toolById } from "@/editor/tools/registry";
 import { Icon } from "../common/Icon";
-import { cx, ui } from "../common/widgets";
+import { cx } from "../common/widgets";
 import { useCommand, useEditor, useEditorState, useKeyNames } from "../hooks/editor";
 import s from "./header.module.css";
+import { ButtonGroup, groupClass, IconButton } from "../kit";
 
 const MIRROR_LABEL = { off: "mirrorOff", vertical: "mirrorVertical", horizontal: "mirrorHorizontal", quad: "mirrorQuad" } as const;
 
@@ -35,9 +36,9 @@ export function ToolBar() {
   // while the image behind the chart is edited, the pointer moves the image: no tool works
   const paused = useEditorState((st) => !!st.underlay && st.underlay.visible && !st.underlay.behind);
   const toolButton = (id: ToolId) => (
-    <button key={id} type="button" className={cx(ui.tool, shown === id && ui.on)} title={t(id, keys)} aria-label={t(id, keys)} aria-pressed={shown === id} data-guide={`tool-${id}`} onClick={() => run("tool.select", id)}>
+    <IconButton key={id} kind="tool" label={t(id, keys)} pressed={shown === id} data-guide={`tool-${id}`} onClick={() => run("tool.select", id)}>
       <Icon name={toolById(id).icon} size={18} />
-    </button>
+    </IconButton>
   );
   // sizes and partial kinds stay in place; they are dimmed while the active tool doesn't use them, and picking
   // one switches to a tool that does
@@ -48,28 +49,29 @@ export function ToolBar() {
   };
   return (
     <div className={cx(s.tools, paused && s.paused)} role="toolbar" aria-label={t("toolbar")} aria-disabled={paused} title={paused ? t("pausedForImage") : undefined} data-guide="toolbar" data-testid="toolbar">
-      <button type="button" className={ui.tool} title={t("undo", keys)} data-guide="undo" disabled={!canUndo} onClick={() => run("history.undo")}><Icon name="undo" size={18} /></button>
-      <button type="button" className={ui.tool} title={t("redo", keys)} disabled={!canRedo} onClick={() => run("history.redo")}><Icon name="redo" size={18} /></button>
+      <IconButton kind="tool" label={t("undo", keys)} data-guide="undo" disabled={!canUndo} onClick={() => run("history.undo")}><Icon name="undo" size={18} /></IconButton>
+      <IconButton kind="tool" label={t("redo", keys)} disabled={!canRedo} onClick={() => run("history.redo")}><Icon name="redo" size={18} /></IconButton>
       <span className={s.sep} />
-      <button type="button" className={cx(ui.tool, override && ui.on)} title={t("override")} aria-pressed={override} data-guide="override" onClick={() => run("draw.toggleOverride")}><Icon name="override" size={18} /></button>
-      <button type="button" className={cx(ui.tool, mirror !== "off" && ui.on)} title={`${t("mirror")} — ${t(MIRROR_LABEL[mirror])}`} data-guide="mirror" onClick={() => run("draw.cycleMirror")}><Icon name="mirror" size={18} /></button>
+      <IconButton kind="tool" label={t("override")} pressed={override} data-guide="override" onClick={() => run("draw.toggleOverride")}><Icon name="override" size={18} /></IconButton>
+      <IconButton kind="tool" label={`${t("mirror")} — ${t(MIRROR_LABEL[mirror])}`} pressed={mirror !== "off"} data-guide="mirror" onClick={() => run("draw.cycleMirror")}><Icon name="mirror" size={18} /></IconButton>
       <span className={s.sep} />
       {toolButton("autofill")}
       <span className={s.sep} />
       {toolButton("pencil")}
       {toolButton("eraser")}
       {special ? (
-        <div className={s.sizes} role="group" aria-label={t("turn")} data-guide="brush" data-testid="special-turn">
+        <div className={groupClass({ look: "bar" })} role="group" aria-label={t("turn")} data-guide="brush" data-testid="special-turn">
           <button type="button" title={t("turnBack", { key: shortcutLabel("draw.turnSpecial", -1, isMac) ?? "" })} aria-label={t("turnBack", { key: "" })} onClick={() => run("draw.turnSpecial", -1)}>↺</button>
           <span className={s.turnAngle} aria-live="polite" title={t("turned")}>{turn * 90}°</span>
           <button type="button" title={t("turnOn", { key: shortcutLabel("draw.turnSpecial", 1, isMac) ?? "" })} aria-label={t("turnOn", { key: "" })} onClick={() => run("draw.turnSpecial", 1)}>↻</button>
         </div>
       ) : (
-        <div className={cx(s.sizes, !usesBrush && s.idle)} role="group" aria-label={t("brushSize")} data-guide="brush">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button key={n} type="button" className={cx(brush === n && s.on)} title={t("brushSizeN", { n, key: shortcutLabel("draw.pickBrush", n, isMac) ?? "" })} aria-label={t("brushSizeN", { n, key: shortcutLabel("draw.pickBrush", n, isMac) ?? "" })} aria-pressed={brush === n} onClick={() => setBrush(n)}>{n}</button>
-          ))}
-        </div>
+        <ButtonGroup look="bar" mode="pressed" className={cx(!usesBrush && s.idle)} label={t("brushSize")} value={brush} onChange={setBrush}
+          options={[1, 2, 3, 4, 5].map((n) => {
+            const name = t("brushSizeN", { n, key: shortcutLabel("draw.pickBrush", n, isMac) ?? "" });
+            return { value: n, label: String(n), title: name, name };
+          })}
+          data={{ "data-guide": "brush" }} />
       )}
       <span className={s.sep} />
       {!hide.shapes && (
@@ -82,11 +84,8 @@ export function ToolBar() {
       {!noPartials && (
         <>
           {toolButton("partial")}
-          <div className={cx(s.sizes, tool !== "partial" && s.idle)} role="group" aria-label={t("partial")}>
-            {PARTIAL_KINDS.map((k) => (
-              <button key={k.id} type="button" className={cx(partialKind === k.id && s.on)} title={t(`partialKind.${k.id}`)} aria-label={t(`partialKind.${k.id}`)} aria-pressed={partialKind === k.id} onClick={() => setPartial(k.id)}>{k.glyph}</button>
-            ))}
-          </div>
+          <ButtonGroup look="bar" mode="pressed" className={cx(tool !== "partial" && s.idle)} label={t("partial")} value={partialKind} onChange={setPartial}
+            options={PARTIAL_KINDS.map((k) => ({ value: k.id, label: k.glyph, title: t(`partialKind.${k.id}`), name: t(`partialKind.${k.id}`) }))} />
           <span className={s.sep} />
         </>
       )}

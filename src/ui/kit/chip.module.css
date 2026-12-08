@@ -1,0 +1,78 @@
+/* A tag (B64): a word or a number about a thing — its status, what it lacks, what's on its way. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 19px;
+  white-space: nowrap;
+}
+.active {
+  background: var(--sel);
+  border-color: transparent;
+  color: var(--ink);
+}
+.accent {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.danger {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  background: var(--danger-bg);
+}
+/* nothing missing: a success */
+.success {
+  color: #2f8a52;
+  border-color: color-mix(in srgb, #2f8a52 50%, transparent);
+  background: color-mix(in srgb, #2f8a52 8%, var(--surface));
+  font-weight: 600;
+}
+.faded {
+  opacity: 0.75;
+}
+.dashed {
+  border-style: dashed;
+}
+
+/* a chip that is pressed on or off (a brand among a pattern's materials) */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--control-sm);
+  padding: 0 11px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.chip.on {
+  border-color: var(--accent);
+  background: var(--sel);
+  font-weight: 600;
+}
+.chip.add {
+  border-style: dashed;
+  color: var(--muted);
+}
+.chip.sm {
+  height: auto;
+  padding: 3px 9px;
+  font-size: 12px;
+}

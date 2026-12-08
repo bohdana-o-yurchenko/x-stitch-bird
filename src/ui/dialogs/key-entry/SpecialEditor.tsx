@@ -5,10 +5,10 @@ import { useTranslations } from "next-intl";
 import type { SpecialDef, SpecialLine } from "@/core/pattern/types";
 import { BUILT_IN_SPECIALS, cleanSpecialDef, MAX_SPECIAL } from "@/core/specials/specials";
 import type { SpecialDraft } from "@/editor/actions/specials";
-import { cx, ui } from "../../common/widgets";
+import { cx, Modal, ui } from "../../common/widgets";
 import { SpecialDiagram, arrowHead, diagramScale, threadWidth } from "../../common/SpecialDiagram";
-import { HelpLink } from "../../common/HelpLink";
 import s from "./keyEntry.module.css";
+import { Button, IconButton, ModalFoot, NumberField, Select, controlClass } from "../../kit";
 
 type Pt = { x: number; y: number };
 
@@ -140,31 +140,35 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
 
   const title = initial && !asNew ? t("editTitle") : t("drawTitle");
   return (
-    <div className={ui.backdrop} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      {/* the same frame as the large dialogs (Print): settings on the left, the work on a stage on the right, one size
-          whatever the stitch — the stitch is drawn as large as the stage allows */}
-      <div className={cx(ui.modal, ui.wide, s.specialEditor)} role="dialog" aria-modal="true" aria-label={title} data-no-shortcuts data-testid="special-editor">
-        <h2>{title}<HelpLink to="key#specials" /></h2>
-        <div className={ui.modalBody}>
+    // the same frame as the large dialogs (Print): settings on the left, the work on a stage on the right, one size
+    // whatever the stitch — the stitch is drawn as large as the stage allows
+    <Modal title={title} help="key#specials" wide onClose={onClose} className={s.specialEditor} testId="special-editor" dialogProps={{ "data-no-shortcuts": true }}
+      foot={
+        <ModalFoot>
+          <Button onClick={onClose}>{t("cancel")}</Button>
+          <Button variant="primary" disabled={!result} testId="special-save"
+            onClick={() => { if (onSave({ ...(initial && !asNew ? { id: initial.id } : {}), name: result!.name, w: result!.w, h: result!.h, lines: result!.lines })) onClose(); }}>
+            {t("save")}
+          </Button>
+        </ModalFoot>
+      }>
           <div className={s.edLayout}>
             <div className={s.edSettings}>
               <section className={s.edGroup}>
                 <h3>{t("aboutIt")}</h3>
                 <label className={s.edField}>
                   <span>{t("name")}</span>
-                  <input className={ui.input} value={name} maxLength={40} placeholder={t("namePlaceholder")} data-testid="special-name" onChange={(e) => setName(e.target.value)} />
+                  <input className={controlClass()} value={name} maxLength={40} placeholder={t("namePlaceholder")} data-testid="special-name" onChange={(e) => setName(e.target.value)} />
                 </label>
                 <div className={s.edField} title={sizeLocked ? t("sizeLocked") : undefined}>
                   <span>{t("size")}</span>
                   {/* as the New dialog's size: W and H before the boxes */}
                   <div className={s.edSize}>
                     <span className={s.edAxis} aria-hidden>{td("w")}</span>
-                    <input className={cx(ui.input, s.edNum)} type="number" min={1} max={MAX_SPECIAL} aria-label={t("width")} disabled={sizeLocked} data-testid="special-w"
-                      value={Number.isFinite(wIn) ? wIn : ""} onChange={(e) => setW(e.target.valueAsNumber)} onBlur={settleSize} onKeyDown={(e) => e.key === "Enter" && settleSize()} />
+                    <NumberField className={s.edNum} min={1} max={MAX_SPECIAL} label={t("width")} disabled={sizeLocked} testId="special-w" value={Number.isFinite(wIn) ? wIn : ""} onChange={(v) => setW(Number(v))} onBlur={settleSize} onKeyDown={(e) => e.key === "Enter" && settleSize()} />
                     <span className={s.edTimes}>×</span>
                     <span className={s.edAxis} aria-hidden>{td("h")}</span>
-                    <input className={cx(ui.input, s.edNum)} type="number" min={1} max={MAX_SPECIAL} aria-label={t("height")} disabled={sizeLocked} data-testid="special-h"
-                      value={Number.isFinite(hIn) ? hIn : ""} onChange={(e) => setH(e.target.valueAsNumber)} onBlur={settleSize} onKeyDown={(e) => e.key === "Enter" && settleSize()} />
+                    <NumberField className={s.edNum} min={1} max={MAX_SPECIAL} label={t("height")} disabled={sizeLocked} testId="special-h" value={Number.isFinite(hIn) ? hIn : ""} onChange={(v) => setH(Number(v))} onBlur={settleSize} onKeyDown={(e) => e.key === "Enter" && settleSize()} />
                     <span className={ui.hint}>{t("cells")}</span>
                   </div>
                 </div>
@@ -172,17 +176,17 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
                 {starts.length > 0 && (
                   <label className={s.edField}>
                     <span>{t("startFrom")}</span>
-                    <select className={ui.input} value="" data-testid="special-start" onChange={(e) => startFrom(e.target.value)}>
+                    <Select value="" testId="special-start" onChange={(v) => startFrom(v)}>
                       <option value="">—</option>
                       {starts.map((d) => <option key={d.id} value={d.id}>{builtInName(d)}</option>)}
-                    </select>
+                    </Select>
                   </label>
                 )}
               </section>
               <section className={cx(s.edGroup, s.edStitches)}>
                 <div className={s.edGroupHead}>
                   <h3 data-testid="special-count">{t("count", { n: lines.length })}</h3>
-                  <button type="button" className={cx(ui.btn, ui.sm)} disabled={!lines.length} data-testid="special-play" onClick={() => { setSel(null); setShown(0); }}>▶ {t("play")}</button>
+                  <Button size="sm" disabled={!lines.length} testId="special-play" onClick={() => { setSel(null); setShown(0); }}>▶ {t("play")}</Button>
                 </div>
                 <ol className={s.specialList} data-testid="special-list">
                   {lines.map((l, i) => (
@@ -205,15 +209,15 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
                       <span className={s.grip} aria-hidden>⋮⋮</span>
                       <span className={s.specialListNum}>{i + 1}</span>
                       <span className={s.specialListText}>{t("stitchN", { up: i * 2 + 1, down: i * 2 + 2 })}</span>
-                      <button type="button" className={ui.iconbtn} title={t("reverse")} aria-label={t("reverse")} data-testid="special-reverse" onClick={(e) => { e.stopPropagation(); setLines(lines.map((x, j) => (j === i ? { x1: x.x2, y1: x.y2, x2: x.x1, y2: x.y1 } : x))); }}>⇄</button>
-                      <button type="button" className={ui.iconbtn} title={t("removeStitch")} aria-label={t("removeStitch")} onClick={(e) => { e.stopPropagation(); remove(i); }}>✕</button>
+                      <IconButton label={t("reverse")} testId="special-reverse" onClick={(e) => { e.stopPropagation(); setLines(lines.map((x, j) => (j === i ? { x1: x.x2, y1: x.y2, x2: x.x1, y2: x.y1 } : x))); }}>⇄</IconButton>
+                      <IconButton label={t("removeStitch")} onClick={(e) => { e.stopPropagation(); remove(i); }}>✕</IconButton>
                     </li>
                   ))}
                   {!lines.length && <li className={s.edEmpty}>{t("emptyList")}</li>}
                 </ol>
                 <div className={s.specialSideFoot}>
-                  <button type="button" className={cx(ui.btn, ui.sm)} disabled={!lines.length} onClick={() => { setLines(lines.slice(0, -1)); setSel(null); }}>{t("undo")}</button>
-                  <button type="button" className={cx(ui.btn, ui.sm)} disabled={!lines.length} onClick={() => { setLines([]); setSel(null); moveChain(null); }}>{t("clear")}</button>
+                  <Button size="sm" disabled={!lines.length} onClick={() => { setLines(lines.slice(0, -1)); setSel(null); }}>{t("undo")}</Button>
+                  <Button size="sm" disabled={!lines.length} onClick={() => { setLines([]); setSel(null); moveChain(null); }}>{t("clear")}</Button>
                 </div>
               </section>
             </div>
@@ -278,15 +282,6 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
               </ul>
             </div>
           </div>
-        </div>
-        <div className={ui.modalFoot}>
-          <button type="button" className={ui.btn} onClick={onClose}>{t("cancel")}</button>
-          <button type="button" className={cx(ui.btn, ui.primary)} disabled={!result} data-testid="special-save"
-            onClick={() => { if (onSave({ ...(initial && !asNew ? { id: initial.id } : {}), name: result!.name, w: result!.w, h: result!.h, lines: result!.lines })) onClose(); }}>
-            {t("save")}
-          </button>
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

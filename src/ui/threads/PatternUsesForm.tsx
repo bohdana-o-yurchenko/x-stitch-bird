@@ -12,6 +12,7 @@ import { useBrandLabel } from "./brandLabel";
 import { BaseSwitch, CountSelect } from "./FabricPick";
 import side from "../side/side.module.css";
 import s from "./threads.module.css";
+import { ButtonGroup, Chip, controlClass, GroupItem, Switch } from "../kit";
 
 /*
  * What a pattern uses (SPEC §15.63): its kinds of stitches and its materials — the base and count it's stitched on
@@ -83,9 +84,7 @@ export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoic
     <li className={cx(s.useTile, on && s.useOn)} data-testid={`uses-${id}`}>
       <label className={s.useTileTop} title={locked && on ? t(`${id}Used`) : undefined}>
         <b>{t(`${id}`)}</b>
-        <span className={s.switch}>
-          <input type="checkbox" role="switch" checked={on} disabled={locked && on} aria-label={t(id)} onChange={(e) => toggle(e.target.checked)} />
-        </span>
+        <Switch onChange={(v) => toggle(v)} checked={on} disabled={locked && on} aria-label={t(id)} />
       </label>
       <small>{t(`${id}Short`)}</small>
     </li>
@@ -114,10 +113,9 @@ export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoic
   // the side panel: like its other sections (Fabric) — a plain switch each, what it adds in its hint
   if (compact) {
     const toggle = (id: "back" | "knots" | "partials" | "specials", on: boolean, locked: boolean, change: (on: boolean) => void) => (
-      <label className={side.switch} data-testid={`uses-${id}`} title={locked && on ? t(`${id}Used`) : t(`${id}Adds`)}>
-        <input type="checkbox" role="switch" checked={on} disabled={locked && on} aria-label={t(id)} onChange={(e) => change(e.target.checked)} />
+      <Switch onChange={(v) => change(v)} checked={on} disabled={locked && on} aria-label={t(id)} labelTestId={`uses-${id}`} title={locked && on ? t(`${id}Used`) : t(`${id}Adds`)}>
         {t(id)}
-      </label>
+      </Switch>
     );
     return (
       <div data-testid="pattern-uses">
@@ -220,14 +218,14 @@ function MaterialPick({ kind, compact, brands, choices, defaults, locked, none, 
     <div className={cx(s.pick, compact && s.pickCompact)} data-testid={`uses-${kind}`}>
       <div className={s.pickRow}>
         <span className={s.pickLabel}>{title}</span>
-        <div className={cx(ui.seg, s.modes)} role="radiogroup" aria-label={title} data-testid={`uses-${kind}-mode`}>
+        <ButtonGroup className={s.modes} label={title} testId={`uses-${kind}-mode`}>
           {modes.map((x) => (
-            <button key={x} type="button" role="radio" aria-checked={mode === x} className={cx(mode === x && ui.on)} data-mode={x} disabled={off(x)}
+            <GroupItem key={x} on={mode === x} data-mode={x} disabled={off(x)}
               title={off(x) ? t(x === "none" ? "beadsUsed" : "modeLocked") : undefined} onClick={() => setMode(x)}>
               {t(`mode_${x}`)}
-            </button>
+            </GroupItem>
           ))}
-        </div>
+        </ButtonGroup>
       </div>
       <div className={s.pickBody} data-pick-body>
         {(mode === "one" || mode === "several") && (
@@ -236,15 +234,15 @@ function MaterialPick({ kind, compact, brands, choices, defaults, locked, none, 
               const on = brands.includes(b);
               const fixed = mode === "several" ? locked.has(b) || (on && brands.length === 1) : !on && usedBrands.length > 0;
               return (
-                <button key={b} type="button" aria-pressed={on} className={cx(s.chip, on && s.chipOn)} disabled={fixed}
+                <Chip key={b} pressed={on} disabled={fixed}
                   title={locked.has(b) ? t("brandUsed", { brand: label(b) }) : undefined} onClick={() => chip(b)}>
                   {mode === "several" && on && <span className={s.tick} aria-hidden>✓</span>}
                   {label(b)}
-                </button>
+                </Chip>
               );
             })}
             {naming ? (
-              <input className={cx(ui.input, s.chipNew)} autoFocus placeholder={t("brandName")} aria-label={t("brandName")}
+              <input className={cx(controlClass(), s.chipNew)} autoFocus placeholder={t("brandName")} aria-label={t("brandName")}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
@@ -256,7 +254,7 @@ function MaterialPick({ kind, compact, brands, choices, defaults, locked, none, 
                 }}
                 onBlur={(e) => add(e.currentTarget.value)} />
             ) : (
-              <button type="button" className={cx(s.chip, s.chipAdd)} onClick={() => setNaming(true)}>{t("newBrand")}</button>
+              <Chip add onClick={() => setNaming(true)}>{t("newBrand")}</Chip>
             )}
           </div>
         )}

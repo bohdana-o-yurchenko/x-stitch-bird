@@ -8,13 +8,14 @@ import { CHECK_KINDS, MAX_APP_NAME, type Mark, type Marks } from "@/core/readerC
 import { checkStore, checkSuite, downloadCheckFile, newCheckId, type CheckKind, type CheckRun, type CheckStore } from "@/editor/readerChecks";
 import { useSession } from "../account/useSession";
 import { useOpenSignIn } from "../home/PagesShell";
-import { ConfirmDelete, Modal, cx, ui } from "../common/widgets";
+import { ConfirmDelete, Modal, cx } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { CheckChart } from "./CheckChart";
 import { CheckList } from "./CheckList";
 import { CheckResults } from "./CheckResults";
 import s from "./check.module.css";
+import { Button, controlClass, Tabs } from "../kit";
 
 /** The tab and each kind's check last open, remembered in this browser. */
 const PREFS = "stitchwork.checkPage";
@@ -197,14 +198,8 @@ export default function CheckApp() {
           </ol>
         </section>
 
-        <nav className={s.tabs} role="tablist" aria-label={t("files")}>
-          {CHECK_KINDS.map((k) => (
-            <button key={k} type="button" role="tab" aria-selected={k === kind} className={cx(s.tab, k === kind && s.tabOn)} data-testid={`check-tab-${k}`} onClick={() => { flush(); setKind(k); setSelected(null); }}>
-              <span className={s.tabName}>{t(`kinds.${k}.name`)}</span>
-              <span className={s.tabHint}>{t(`kinds.${k}.hint`)}</span>
-            </button>
-          ))}
-        </nav>
+        <Tabs look="card" label={t("files")} value={kind} onChange={(k) => { flush(); setKind(k); setSelected(null); }}
+          options={CHECK_KINDS.map((k) => ({ value: k, testId: `check-tab-${k}`, label: <><span className={s.tabName}>{t(`kinds.${k}.name`)}</span><span className={s.tabHint}>{t(`kinds.${k}.hint`)}</span></> }))} />
 
         {problem && <p className={s.banner} data-testid="check-problem">{t(problem === "full" ? "accountFull" : "accountDown")}</p>}
 
@@ -223,11 +218,11 @@ export default function CheckApp() {
           <div className={s.barRow}>
             <label className={s.app}>
               <span>{t("app")}</span>
-              <input className={ui.input} value={run.app} maxLength={MAX_APP_NAME} placeholder={t(`kinds.${kind}.appPlaceholder`)} autoComplete="off" onChange={(e) => update({ app: e.target.value })} data-testid="check-app" />
+              <input className={controlClass()} value={run.app} maxLength={MAX_APP_NAME} placeholder={t(`kinds.${kind}.appPlaceholder`)} autoComplete="off" onChange={(e) => update({ app: e.target.value })} data-testid="check-app" />
             </label>
-            <button type="button" className={cx(ui.btn, ui.primary, s.download)} disabled={downloading} onClick={download} data-testid="check-download">
-              ⤓ {downloading ? t("downloading") : t(`kinds.${kind}.download`)}
-            </button>
+            <Button variant="primary" className={s.download} busy={downloading} onClick={download} testId="check-download">
+              {!downloading && "⤓ "}{downloading ? t("downloading") : t(`kinds.${kind}.download`)}
+            </Button>
             <div className={s.progress} title={t("progress", { done, total: sum.total })}>
               <div className={s.meter}>
                 <i className={s.meterOk} style={{ width: `${(sum.ok / sum.total) * 100}%` }} />
@@ -236,9 +231,9 @@ export default function CheckApp() {
               <span>{t("progress", { done, total: sum.total })}</span>
             </div>
             <span className={home.spacer} />
-            <button type="button" className={ui.btn} disabled={!done} onClick={() => setResultsOpen(true)} data-testid="check-results">{t("results")}</button>
-            <button type="button" className={cx(ui.btn, ui.ghost)} disabled={!done} onClick={() => setConfirm("clear")} data-testid="check-clear">{t("clear")}</button>
-            {store?.many && saved && <button type="button" className={cx(ui.btn, ui.ghost, ui.deleteText)} onClick={() => setConfirm("delete")}>{t("delete")}</button>}
+            <Button disabled={!done} onClick={() => setResultsOpen(true)} testId="check-results">{t("results")}</Button>
+            <Button variant="ghost" disabled={!done} onClick={() => setConfirm("clear")} testId="check-clear">{t("clear")}</Button>
+            {store?.many && saved && <Button variant="dangerText" onClick={() => setConfirm("delete")}>{t("delete")}</Button>}
           </div>
           {!u && kind === "oxs" && !isPending && <p className={s.hint}>{t.rich("oneOnly", { a: (c) => <button type="button" className={s.linkBtn} onClick={openSignIn}>{c}</button> })}</p>}
         </section>

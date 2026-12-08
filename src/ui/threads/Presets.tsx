@@ -6,6 +6,7 @@ import { BUILT_IN_PRESETS, BUILT_IN_PRESET_IDS, MAX_PRESETS, sameUses, type Patt
 import { dropPreset, renamePreset, savePreset } from "@/editor/presetsLibrary";
 import { cx, ui } from "../common/widgets";
 import s from "./threads.module.css";
+import { Button, controlClass } from "../kit";
 
 /*
  * Presets for what a pattern uses (SPEC §15.64): the built-in ones (Simple, Everything), Like this pattern (when one is
@@ -64,7 +65,7 @@ export function PresetList({ picked, mine, like, onPick, onMine }: {
 function NameInput({ initial = "", onDone }: { initial?: string; onDone: (name: string | null) => void }) {
   const t = useTranslations("patternUses");
   return (
-    <input className={cx(ui.input, s.presetName)} autoFocus defaultValue={initial} placeholder={t("presetName")} aria-label={t("presetName")} maxLength={60}
+    <input className={cx(controlClass(), s.presetName)} autoFocus defaultValue={initial} placeholder={t("presetName")} aria-label={t("presetName")} maxLength={60}
       onFocus={(e) => e.currentTarget.select()}
       onKeyDown={(e) => {
         if (e.key === "Enter") {
@@ -105,13 +106,13 @@ export function SavePreset({ uses, mine, onSaved, confirm = false }: {
           }
         }} />
       ) : (
-        <button type="button" className={cx(ui.btn, s.saveBtn)} disabled={already || full} title={already ? t("presetMatches") : full ? t("presetsFull", { max: MAX_PRESETS }) : undefined}
+        <Button className={s.saveBtn} disabled={already || full} title={already ? t("presetMatches") : full ? t("presetsFull", { max: MAX_PRESETS }) : undefined}
           onClick={() => {
             setSaved(null);
             setNaming(true);
           }}>
           {t("savePreset")}
-        </button>
+        </Button>
       )}
       {saved && already && <p className={cx(ui.hint, s.saveNote)} role="status">{t("presetSaved", { name: saved })}</p>}
     </div>

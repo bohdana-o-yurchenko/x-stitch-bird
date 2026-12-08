@@ -15,16 +15,16 @@ import { Link } from "@/i18n/navigation";
 import type { Project } from "@/core/projects/projects";
 import { projectHref } from "./parts";
 import { CopyButton } from "../common/CopyButton";
-import { BuyTable, type BuyRow } from "../common/BuyTable";
-import { Dropdown, cx, ui } from "../common/widgets";
+import { ColourTable, type ColourRow } from "../common/ColourTable";
+import { cx, ui } from "../common/widgets";
 import { Icon } from "../common/Icon";
-import home from "../home/home.module.css";
 import { useChange, useFlash } from "./changes";
 import { fabricTitle, lookHex } from "@/core/fabrics/fabrics";
 import { fabricById, ownFabrics } from "@/editor/fabrics";
 import type { FabricStash } from "@/core/stash/stash";
 import { FoldCard } from "./Card";
 import s from "./projects.module.css";
+import { Button, Menu, Select, iconButtonClass } from "../kit";
 
 const one = (n: number) => Math.round(n * 10) / 10;
 type Kind = "thread" | "bead";
@@ -79,8 +79,8 @@ export function BuyTools({ toBuy, stash, fileName }: { toBuy: ToBuy; stash: Read
   const csv = lines.map((l) => l.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
   return (
     <>
-      <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void copyText(text).then(setCopied)} data-testid="buy-copy">{copied ? t("copied") : t("copy")}</button>
-      <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => downloadFile(`${fileName}.csv`, new Blob([csv], { type: "text/csv" }))} data-testid="buy-csv">{t("csv")}</button>
+      <Button size="sm" onClick={() => void copyText(text).then(setCopied)} testId="buy-copy">{copied ? t("copied") : t("copy")}</Button>
+      <Button size="sm" onClick={() => downloadFile(`${fileName}.csv`, new Blob([csv], { type: "text/csv" }))} testId="buy-csv">{t("csv")}</Button>
     </>
   );
 }
@@ -191,7 +191,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
       if (!ok) setReceivedFabric((r) => new Set([...r].filter((x) => x !== id)));
     });
   };
-  const fabricRow = ({ project: pp, piece, want }: FabricRow): BuyRow => {
+  const fabricRow = ({ project: pp, piece, want }: FabricRow): ColourRow => {
     if (!pp) return handFabricRow(piece, want);
     const n = pp.fabric!.need, known = n.ref ? fabricById(n.ref, ownFabrics.peek() ?? []) : undefined, label = n.name ?? t(`base_${n.base}`);
     const cuts = cutsFor(n.w, n.h), size = sizes[pp.project.id] ?? cuts[0]!;
@@ -215,17 +215,17 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
           : <span title={t("fabricCut", { w: Math.ceil(n.w), h: Math.ceil(n.h), count: n.count })}>{`${Math.ceil(n.w)} × ${Math.ceil(n.h)} ${t("cm")}`}</span>,
         piece ? <b>{`${piece.w} × ${piece.h} ${t("cm")}`}</b>
           : !n.ref ? <small className={ui.hint}>{t("orderNoFabric")}</small>
-          : canEdit ? <select className={cx(ui.input, s.cutPick)} aria-label={t("pieceSize")} value={size} onChange={(e) => setSizes({ ...sizes, [pp.project.id]: e.target.value })}>{cuts.map((c) => <option key={c} value={c}>{c.replace("x", " × ")} {t("cm")}</option>)}</select> : "",
+          : canEdit ? <Select className={s.cutPick} label={t("pieceSize")} value={size} onChange={(v) => setSizes({ ...sizes, [pp.project.id]: v })}>{cuts.map((c) => <option key={c} value={c}>{c.replace("x", " × ")} {t("cm")}</option>)}</Select> : "",
         withCopy(known ? fabricTitle(known) : null, got || !canEdit || (!piece && !n.ref) ? null
-          : piece ? <button type="button" className={cx(ui.btn, ui.sm, s.rowAction)} onClick={() => receiveFabric({ project: pp, piece }, label)} data-testid="fabric-received">{t("received")}</button>
+          : piece ? <Button size="sm" className={s.rowAction} onClick={() => receiveFabric({ project: pp, piece }, label)} testId="fabric-received">{t("received")}</Button>
           : <GetButtons onBuy={() => getIt("buy")} onOrder={() => getIt("order")} />),
-        piece?.ordered && canEdit ? <Dropdown className={home.more} title={t("moreFor", { name: label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => void run(() => cancelOrderOf(piece.id), () => t("cancelledToast", { colour: label })) }]} /> : null,
+        piece?.ordered && canEdit ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => void run(() => cancelOrderOf(piece.id), () => t("cancelledToast", { colour: label })) }]} /> : null,
       ],
     };
   };
 
   /** A piece put on the list by hand, or ordered for no project: as a project's, without the project. */
-  function handFabricRow(piece: FabricStash | null, want: FabricWant | undefined): BuyRow {
+  function handFabricRow(piece: FabricStash | null, want: FabricWant | undefined): ColourRow {
     const ref = (want ?? piece)!.ref, known = fabricById(ref, ownFabrics.peek() ?? []), label = known ? fabricTitle(known) : t("fabric");
     const w = (want ?? piece)!.w, h = (want ?? piece)!.h, got = !!piece && !piece.ordered;
     const getIt = (how: "order" | "buy") => void run(() => getFabric(how, null, ref, w, h, want!.id), () => t(how === "order" ? "orderedToast" : "boughtToast", { what: `${w} × ${h} ${t("cm")}`, colour: label }));
@@ -238,12 +238,12 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
           : piece ? <span className={cx(s.word, s.wordComing)}><Icon name="truck" size={13} />{t("onItsWayWord")}</span> : "",
         <b key="size">{`${w} × ${h} ${t("cm")}`}</b>,
         withCopy(label, got || !canEdit ? null
-          : piece ? <button type="button" className={cx(ui.btn, ui.sm, s.rowAction)} onClick={() => {
+          : piece ? <Button size="sm" className={s.rowAction} onClick={() => {
             setReceivedFabric((r) => new Set(r).add(piece.id));
             void run(() => receiveOrders([piece.id]), () => t("receivedToast", { colour: label }));
-          }} data-testid="fabric-received">{t("received")}</button>
+          }} testId="fabric-received">{t("received")}</Button>
           : <GetButtons onBuy={() => getIt("buy")} onOrder={() => getIt("order")} />),
-        canEdit && (want || piece?.ordered) ? <Dropdown className={home.more} title={t("moreFor", { name: label })} label="⋯" items={[want
+        canEdit && (want || piece?.ordered) ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: label })} label="⋯" items={[want
           ? { label: t("removeFromList"), onClick: () => void run(() => unwant(want.id), () => t("unlistedToast", { colour: label })) }
           : { label: t("cancelOrder"), onClick: () => void run(() => cancelOrderOf(piece!.id), () => t("cancelledToast", { colour: label })) }]} /> : null,
       ],
@@ -254,7 +254,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
   const nothing = !toBuyNow.length && !toBuy.fabrics.length && !listed.length;
   const flashed = (ref: string) => [...flash].some((k) => k.endsWith(`|${ref}`));
 
-  const row = (i: Item): BuyRow => {
+  const row = (i: Item): ColourRow => {
     const u = unitOf(i), got = i.short < 0 && !i.coming, ordered = i.coming ? ((i.coming.ordered as Record<string, number> | undefined)?.[u] ?? 0) : 0;
     const other = i.coming ? Object.entries(i.coming.ordered ?? {}).filter(([k, n]) => k !== u && n) : [];
     const pinned = i.coming ? plan.projects.filter((p) => (p.project.pins?.[i.ref] ?? 0) > 0).map((p) => p.project) : [];
@@ -269,20 +269,20 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
     const need = byHand ? 0 : needIn(u, { skeins: i.units, packs: i.units, beads: Math.ceil(i.short) });
     const units: ReactNode = got || !i.coming ? (got ? "" : <ToBuyStepper refId={i.ref} kind={i.kind} need={need} canEdit={canEdit} bare />) : (
       <span className={s.stepper} data-testid="order-stepper">
-        {canEdit && <button type="button" className={cx(ui.btn, ui.sm, s.stepBtn)} onClick={() => (ordered > STEP[u] ? setAmount(i, u, ordered - STEP[u]) : other.length ? setAmount(i, u, 0) : cancel(i))} aria-label={ordered > STEP[u] ? t("less", { code: i.label }) : `${t("cancelOrder")}: ${i.label}`} title={ordered > STEP[u] ? undefined : t("cancelOrder")}>−</button>}
+        {canEdit && <Button size="sm" className={s.stepBtn} onClick={() => (ordered > STEP[u] ? setAmount(i, u, ordered - STEP[u]) : other.length ? setAmount(i, u, 0) : cancel(i))} aria-label={ordered > STEP[u] ? t("less", { code: i.label }) : `${t("cancelOrder")}: ${i.label}`} title={ordered > STEP[u] ? undefined : t("cancelOrder")}>−</Button>}
         <b className={s.stepperN}>{t(`unit_${u}`, { n: ordered })}</b>
-        {canEdit && <button type="button" className={cx(ui.btn, ui.sm, s.stepBtn)} onClick={() => setAmount(i, u, ordered + STEP[u])} aria-label={t("more", { code: i.label })}>+</button>}
+        {canEdit && <Button size="sm" className={s.stepBtn} onClick={() => setAmount(i, u, ordered + STEP[u])} aria-label={t("more", { code: i.label })}>+</Button>}
         {other.map(([k, n]) => <small key={k} className={ui.hint}>+ {t(`unit_${k}`, { n })}</small>)}
       </span>
     );
     // the button in one place whatever the state (Ordered → Received), the menu in a column of its own
     const action: ReactNode = got || !canEdit ? null : i.coming
-      ? <button type="button" className={cx(ui.btn, ui.sm, s.rowAction)} onClick={() => receive([i])} data-testid="received">{t("received")}</button>
+      ? <Button size="sm" className={s.rowAction} onClick={() => receive([i])} testId="received">{t("received")}</Button>
       : <ToBuyButtons refId={i.ref} kind={i.kind} need={need} forProject={project ? { id: project.project.id, short: lineOf(i.ref)?.short ?? i.short } : undefined}
         onGot={(how, ok) => ok && how === "buy" && setReceived((r) => [...r.filter((x) => x.ref !== i.ref), i])} />;
     const menu: ReactNode = !canEdit || got ? null
-      : i.coming ? <Dropdown className={home.more} title={t("moreFor", { name: i.label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => cancel(i) }]} />
-      : i.want ? <Dropdown className={home.more} title={t("moreFor", { name: i.label })} label="⋯" items={[{ label: t("removeFromList"), onClick: () => void run(() => unwant(i.want!.id), () => t("unlistedToast", { colour: i.label })) }]} />
+      : i.coming ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: i.label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => cancel(i) }]} />
+      : i.want ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: i.label })} label="⋯" items={[{ label: t("removeFromList"), onClick: () => void run(() => unwant(i.want!.id), () => t("unlistedToast", { colour: i.label })) }]} />
       : null;
     return {
       key: i.ref, hex: i.hex, label: i.label, name: i.name !== i.label ? i.name : undefined, title: i.name, round: i.kind === "bead", note,
@@ -294,8 +294,8 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
     const coming = list.filter((i) => i.coming), buying = list.filter((i) => (i.short > 0 || i.want) && !i.coming);
     return (
       <FoldCard fold={kind === "thread" ? "buyFloss" : "buyBeads"} title={t(kind === "thread" ? "floss" : "beads")} meta={t("buyMeta", { buy: buying.length, coming: coming.length })} flush
-        actions={canEdit && coming.length > 1 ? <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => receive(coming)} data-testid="received-all">{t("receivedAll")}</button> : null}>
-        <BuyTable testId={kind === "thread" ? "buy-floss" : "buy-beads"} className={cx(s.cardTable, s.buyRows)} head={[t("colour"), t("lacking"), t(kind === "thread" ? "skeins" : "packs"), "", ""]}
+        actions={canEdit && coming.length > 1 ? <Button size="sm" onClick={() => receive(coming)} testId="received-all">{t("receivedAll")}</Button> : null}>
+        <ColourTable testId={kind === "thread" ? "buy-floss" : "buy-beads"} edge="card" className={s.buyRows} head={[t("colour"), t("lacking"), t(kind === "thread" ? "skeins" : "packs"), "", ""]}
           rows={list.map(row)}
           foot={kind === "thread" && list.length > 1 ? [t("together"), one(buying.reduce((a, x) => a + x.short, 0)).toLocaleString(), <b key="s">{buying.reduce((a, x) => a + x.units, 0)}</b>, "", ""] : undefined} />
       </FoldCard>
@@ -310,7 +310,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
           <h3>{project ? t("allSetTitle") : t("allSetAllTitle")}</h3>
           <p className={ui.hint}>{t("allSetHint")}</p>
         </div>
-        {onStart && <button type="button" className={cx(ui.btn, ui.primary, ui.sm)} onClick={onStart} data-testid="start-stitching">{t("startStitching")}</button>}
+        {onStart && <Button variant="primary" size="sm" onClick={onStart} testId="start-stitching">{t("startStitching")}</Button>}
       </div>
     );
 
@@ -326,7 +326,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
       )}
       {fabrics.length > 0 && (
         <FoldCard fold="buyFabric" title={t("fabric")} meta={t("buyMeta", { buy: fabrics.filter((f) => !f.piece).length, coming: fabrics.filter((f) => f.piece?.ordered).length })} flush>
-          <BuyTable testId="buy-fabric" className={cx(s.cardTable, s.buyRows)} head={[t("fabric"), t("lacking"), t("pieceSize"), "", ""]} rows={fabrics.map(fabricRow)} />
+          <ColourTable testId="buy-fabric" edge="card" className={s.buyRows} head={[t("fabric"), t("lacking"), t("pieceSize"), "", ""]} rows={fabrics.map(fabricRow)} />
         </FoldCard>
       )}
       {floss.length > 0 && table(floss, "thread")}

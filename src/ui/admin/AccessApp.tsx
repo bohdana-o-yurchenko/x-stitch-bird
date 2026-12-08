@@ -11,6 +11,7 @@ import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import s from "./access.module.css";
+import { Button, ButtonGroup, Checkbox, controlClass, GroupItem, Loading, SearchField } from "../kit";
 
 /** A date input's value from an ISO time, and back (the end of that day, UTC). */
 const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : "");
@@ -54,9 +55,9 @@ export default function AccessApp() {
       <main className={s.main} data-testid="access-page">
         <h1 className={s.title}>{t("title")}</h1>
         <p className={ui.hint}>{t("intro")}</p>
-        <input className={cx(ui.input, s.search)} type="search" placeholder={t("search")} value={query} onChange={(e) => setQuery(e.target.value)} data-testid="access-search" />
+        <SearchField label={t("search")} className={s.search} value={query} onChange={(v) => setQuery(v)} testId="access-search" />
         {!list ? (
-          <p className={ui.hint}>{t("loading")}</p>
+          <Loading>{t("loading")}</Loading>
         ) : !list.rows ? (
           <p className={ui.hint} role="alert">{t("failed")}</p>
         ) : list.rows.length === 0 ? (
@@ -100,36 +101,35 @@ function AccountRow({ account, onSaved }: { account: AccountAccess; onSaved: () 
         {account.admin && <span className={s.badge}>{t("admin")}</span>}
       </div>
       <div className={s.fields}>
-        <div className={ui.seg} role="radiogroup" aria-label={t("plan")}>
+        <ButtonGroup  label={t("plan")}>
           {PLANS.map((p: Plan) => (
-            <button key={p} type="button" role="radio" aria-checked={draft.plan === p} className={cx(draft.plan === p && ui.on)} onClick={() => setDraft((d) => ({ ...d, plan: p }))}>
+            <GroupItem key={p} on={draft.plan === p} onClick={() => setDraft((d) => ({ ...d, plan: p }))}>
               {t(`plan_${p}`)}
-            </button>
+            </GroupItem>
           ))}
-        </div>
+        </ButtonGroup>
         {draft.plan !== "free" && (
           <label className={s.until}>
             {t("until")}
-            <input className={ui.input} type="date" value={day(draft.until)} onChange={(e) => setDraft((d) => ({ ...d, until: endOf(e.target.value) }))} />
+            <input className={controlClass()} type="date" value={day(draft.until)} onChange={(e) => setDraft((d) => ({ ...d, until: endOf(e.target.value) }))} />
           </label>
         )}
-        <input className={cx(ui.input, s.note)} placeholder={t("note")} value={draft.note ?? ""} maxLength={200} onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))} />
+        <input className={cx(controlClass(), s.note)} placeholder={t("note")} value={draft.note ?? ""} maxLength={200} onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))} />
       </div>
       {/* roles (SPEC §15.79): one — that mode only; both — the switch; none — designing (an admin: both) */}
       <div className={s.fields} data-testid="access-roles">
         <span className={s.groupLabel}>{t("roles")}</span>
         {ROLE_IDS.map((r) => (
-          <label key={r} className={ui.chk}>
-            <input type="checkbox" checked={!!grant(r)} onChange={(e) => setGrant(r, e.target.checked)} data-testid={`grant-${r}`} />
+          <Checkbox onChange={(v) => setGrant(r, v)} checked={!!grant(r)} testId={`grant-${r}`} key={r}>
             {t(`role_${r}`)}
-          </label>
+          </Checkbox>
         ))}
         <span className={ui.hint}>{t(account.admin ? "rolesHintAdmin" : "rolesHint")}</span>
         <span className={s.spacer} />
         {state === "failed" && <span className={ui.warn} role="alert">{t("saveFailed")}</span>}
-        <button type="button" className={cx(ui.btn, ui.primary, ui.sm)} disabled={!dirty || state === "saving"} onClick={() => void save()} data-testid="access-save">
+        <Button variant="primary" size="sm" disabled={!dirty || state === "saving"} onClick={() => void save()} testId="access-save">
           {t("save")}
-        </button>
+        </Button>
       </div>
     </li>
   );

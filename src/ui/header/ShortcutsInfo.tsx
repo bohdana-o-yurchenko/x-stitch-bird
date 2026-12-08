@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { HOLD_BINDINGS, shortcutLabels } from "@/editor/shortcuts/keymap";
 import { TOOLS } from "@/editor/tools/registry";
 import { Icon } from "../common/Icon";
-import { cx, ui } from "../common/widgets";
+
 import { useEditor, useEditorState } from "../hooks/editor";
 import s from "./header.module.css";
 import { HelpLink } from "../common/HelpLink";
+import { IconButton, Popover } from "../kit";
 
 type Row = { label: string; keys: string[] };
 
@@ -84,46 +84,22 @@ export function ShortcutsPanel() {
   const open = useEditorState((st) => st.shortcutsOpen);
   const groups = useGroups();
   const button = useRef<HTMLButtonElement>(null);
-  const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
-
-  useLayoutEffect(() => {
-    if (!open || !button.current) return setPos(null);
-    const r = button.current.getBoundingClientRect();
-    setPos({ top: r.bottom + 8, right: Math.max(8, window.innerWidth - r.right - 8) });
-  }, [open]);
-  useEffect(() => {
-    if (!open) return;
-    const close = () => ed.store.setState({ shortcutsOpen: false });
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && close();
-    const outside = (e: PointerEvent) => !(e.target as Element).closest?.("[data-shortcuts]") && close();
-    window.addEventListener("keydown", esc);
-    document.addEventListener("pointerdown", outside);
-    return () => {
-      window.removeEventListener("keydown", esc);
-      document.removeEventListener("pointerdown", outside);
-    };
-  }, [ed, open]);
+  const close = useCallback(() => ed.store.setState({ shortcutsOpen: false }), [ed]);
 
   return (
     <>
-      <button
+      <IconButton
         ref={button}
-        type="button"
-        className={cx(ui.tool, open && ui.on)}
-        title={t("title")}
-        aria-label={t("title")}
+        kind="tool" label={t("title")} pressed={open}
         aria-expanded={open}
         data-shortcuts
         data-guide="shortcuts"
-        data-testid="shortcuts-button"
+        testId="shortcuts-button"
         onClick={() => ed.store.setState({ shortcutsOpen: !open })}
       >
         <Icon name="keyboard" size={18} />
-      </button>
-      {open &&
-        pos &&
-        createPortal(
-          <div className={s.shortcuts} role="dialog" aria-label={t("title")} data-shortcuts data-testid="shortcuts" style={{ top: pos.top, right: pos.right }}>
+      </IconButton>
+      <Popover anchor={button} open={open} onClose={close} label={t("title")} className={s.shortcuts} testId="shortcuts" data={{ "data-shortcuts": true }}>
             <h3>{t("title")}<HelpLink to="app#shortcuts" /></h3>
             <div className={s.shortcutGroups}>
               {groups.map((g) => (
@@ -138,9 +114,7 @@ export function ShortcutsPanel() {
                 </section>
               ))}
             </div>
-          </div>,
-          document.body,
-        )}
+      </Popover>
     </>
   );
 }

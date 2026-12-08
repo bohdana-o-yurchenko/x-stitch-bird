@@ -11,6 +11,7 @@ import { useSpecialName } from "../../common/specialName";
 import { useEditor, useEditorState } from "../../hooks/editor";
 import { SpecialEditor } from "./SpecialEditor";
 import s from "./keyEntry.module.css";
+import { groupClass, groupOnClass } from "../../kit";
 
 /**
  * Which special stitch (SPEC §15.58, §15.65): slid in over the key form, under the same two-way selector as a special
@@ -47,9 +48,9 @@ export function SpecialPicker({ value, hex, refusal, onPick, onBack }: {
     <div className={cx(s.picker, s.slideIn)} data-testid="special-picker">
       {/* the same selector as the key form's: back where it came from, and where it is — the special stitches */}
       <div className={s.pickerHead}>
-        <div className={cx(s.pillTabs, s.twoWay)} data-testid="special-nav">
+        <div className={cx(groupClass({ look: "pill" }), s.twoWay)} data-testid="special-nav">
           <button type="button" data-testid="special-back" onClick={onBack}><span aria-hidden>‹</span> {t("back")}</button>
-          <button type="button" className={s.tabOn} aria-current="page" tabIndex={-1}>{t("pickerTitle")}</button>
+          <button type="button" className={groupOnClass} aria-current="page" tabIndex={-1}>{t("pickerTitle")}</button>
         </div>
       </div>
       <div className={s.pickerBody}>

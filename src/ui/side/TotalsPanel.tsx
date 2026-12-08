@@ -1,7 +1,7 @@
 "use client";
 
 import { Section } from "./Section";
-import { BuyTable } from "../common/BuyTable";
+import { ColourTable } from "../common/ColourTable";
 import { useTranslations } from "next-intl";
 import { brandCode } from "@/core/catalog/catalog";
 import { calcSettings, LIMITS } from "@/core/calculator/fabric";
@@ -13,6 +13,7 @@ import s from "./side.module.css";
 import { NumberSetting } from "./NumberSetting";
 import { useShopping, useUsage } from "./useUsage";
 import { TimeSpent } from "../common/TimeSpent";
+import { Disclosure } from "../kit";
 
 const OPTIONAL = ["quarter", "threeQuarter", "petite", "knots", "specials"] as const;
 
@@ -47,11 +48,10 @@ export function TotalsPanel() {
         <div className={s.group}>
           <h4 className={s.groupTitle}>{t("totals.toBuyTitle")}</h4>
           <NumberSetting label={t("totals.ease")} unit="%" value={set.ease} step={5} limits={LIMITS.ease} testId="ease" onChange={(ease) => run("pattern.setAllowances", { ease })} />
-          <details className={s.fold}>
-            <summary>{t("totals.more")}</summary>
+          <Disclosure summary={t("totals.more")}>
             <NumberSetting label={t("totals.tails")} unit="%" value={set.tails} step={5} limits={LIMITS.tails} testId="tails" onChange={(tails) => run("pattern.setAllowances", { tails })} />
             <p className={s.prowNote} style={{ margin: 0 }}>{t("totals.tailsHint")}</p>
-          </details>
+          </Disclosure>
           {list && <BuyTables list={list} stale={stale} />}
           <p className={s.prowNote} style={{ margin: 0 }}>{t("totals.note")}</p>
         </div>
@@ -68,12 +68,12 @@ function BuyTables({ list, stale }: { list: ShoppingList; stale: boolean }) {
   return (
     <div className={cx(stale && s.buyStale)} data-testid="to-buy" aria-busy={stale}>
       {list.threads.length > 0 && (
-        <BuyTable testId="buy-threads" head={[t("floss"), t("stitches"), t("metres"), t("skeins")]}
+        <ColourTable testId="buy-threads" head={[t("floss"), t("stitches"), t("metres"), t("skeins")]}
           rows={list.threads.map((l) => ({ ...colour(l.item), cells: [l.stitches.toLocaleString(), metres(l.metres), <b key="s">{l.skeins}</b>] }))}
           foot={[t("threadCount", { n: list.threads.length }), "", metres(list.threads.reduce((a, l) => a + l.metres, 0)), <b key="s">{list.threads.reduce((a, l) => a + l.skeins, 0)}</b>]} />
       )}
       {list.beads.length > 0 && (
-        <BuyTable testId="buy-beads" head={[t("beadsHead"), t("beadCount"), t("packs")]}
+        <ColourTable testId="buy-beads" head={[t("beadsHead"), t("beadCount"), t("packs")]}
           rows={list.beads.map((l) => ({ ...colour(l.item), cells: [l.beads.toLocaleString(), l.packs ? <b key="p">{l.packs}</b> : <span key="p" title={t("byWeight")}>—</span>] }))} />
       )}
     </div>

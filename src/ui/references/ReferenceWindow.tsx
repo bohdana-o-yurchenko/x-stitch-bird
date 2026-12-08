@@ -9,6 +9,7 @@ import { Icon } from "../common/Icon";
 import { ConfirmDelete, cx, ui } from "../common/widgets";
 import { useEditor, useEditorState } from "../hooks/editor";
 import s from "./references.module.css";
+import { IconButton, Select } from "../kit";
 
 let topZ = 31;
 const MAX_UNDO = 6;
@@ -277,11 +278,11 @@ export function ReferenceWindow({ data }: { data: RefWindowData }) {
         <>
           {data.pdf && data.pdf.pages > 1 && (
             <div className={s.pages} data-testid="ref-pages">
-              <button type="button" className={ui.pager} disabled={data.pdf.page <= 1} title={t("references.prevPage")} aria-label={t("references.prevPage")} onClick={() => void ed.references.showPage(data.id, data.pdf!.page - 1)}>‹</button>
-              <select className={s.pageSelect} aria-label={t("references.page")} value={data.pdf.page} onChange={(e) => void ed.references.showPage(data.id, Number(e.target.value))}>
+              <IconButton kind="pager" label={t("references.prevPage")} disabled={data.pdf.page <= 1} onClick={() => void ed.references.showPage(data.id, data.pdf!.page - 1)}>‹</IconButton>
+              <Select className={s.pageSelect} label={t("references.page")} value={data.pdf.page} onChange={(v) => void ed.references.showPage(data.id, Number(v))}>
                 {Array.from({ length: data.pdf.pages }, (_, i) => <option key={i} value={i + 1}>{t("references.pageOf", { page: i + 1, pages: data.pdf!.pages })}</option>)}
-              </select>
-              <button type="button" className={ui.pager} disabled={data.pdf.page >= data.pdf.pages} title={t("references.nextPage")} aria-label={t("references.nextPage")} onClick={() => void ed.references.showPage(data.id, data.pdf!.page + 1)}>›</button>
+              </Select>
+              <IconButton kind="pager" label={t("references.nextPage")} disabled={data.pdf.page >= data.pdf.pages} onClick={() => void ed.references.showPage(data.id, data.pdf!.page + 1)}>›</IconButton>
             </div>
           )}
           <div className={s.bar}>
@@ -289,9 +290,9 @@ export function ReferenceWindow({ data }: { data: RefWindowData }) {
             <Tb name="marker" guide="ref-marker" title={t("references.marker")} on={data.tool === "marker"} onClick={() => update({ tool: "marker" })} />
             <Tb name="eraser" title={t("references.eraser")} on={data.tool === "eraser"} onClick={() => update({ tool: "eraser" })} />
             <input type="color" className={s.colour} title={t("references.colour")} value={data.color} onChange={(e) => update({ color: e.target.value })} />
-            <select className={s.size} title={t("references.size")} value={data.size} onChange={(e) => update({ size: Number(e.target.value) })}>
+            <Select className={s.size} title={t("references.size")} value={data.size} onChange={(v) => update({ size: Number(v) })}>
               {[4, 8, 14, 24, 40].map((n) => <option key={n} value={n}>{`${n}px`}</option>)}
-            </select>
+            </Select>
             <Tb name="undo" title={t("references.undo")} on={false} onClick={undoMark} />
             <span className={s.sep} />
             <Tb name="grid" title={t("references.grid")} on={data.grid} onClick={() => update({ grid: !data.grid })} />

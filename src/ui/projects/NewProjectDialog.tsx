@@ -6,13 +6,12 @@ import { fabricName } from "@/core/fabrics/fabrics";
 import { emptyNeeds, newProject, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
-import { Dropdown, Modal, cx, ui } from "../common/widgets";
-import { Card } from "./Card";
+import { Modal, cx, ui } from "../common/widgets";
 import { ColourRows } from "./ColourRows";
 import { useOwnColours } from "./useOwnColours";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import home from "../home/home.module.css";
-import { usePreview } from "../home/Tiles";
+import { usePreview } from "../common/Tiles";
 import { CountSelect } from "../threads/FabricPick";
 import { PatternPick } from "./PatternPick";
 import type { ImportedProgress } from "@/core/projects/progressFiles";
@@ -24,6 +23,7 @@ import { pickFile } from "@/platform/files";
 import { useCoverage } from "../stash/useCoverage";
 import { pickProjectPhoto, useProjectPicture } from "./parts";
 import s from "./projects.module.css";
+import { Button, ButtonGroup, Card, Checkbox, GroupItem, Menu, NumberField, SearchField, buttonClass, controlClass, fieldClass } from "../kit";
 
 type FileRead = NonNullable<Awaited<ReturnType<Library["readFile"]>>>;
 type Step = "how" | "pattern" | "about";
@@ -176,11 +176,11 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
   const card = (c: Category, body: ReactNode) => (
     <Card key={c} title={t(`cat_${c}`)} testId={`new-card-${c}`}
       actions={
-        <div className={cx(ui.seg, s.sourceSeg)} role="radiogroup" aria-label={t("sourceOf", { what: t(`cat_${c}`) })}>
+        <ButtonGroup className={s.sourceSeg} label={t("sourceOf", { what: t(`cat_${c}`) })}>
           {(["kit", "stash"] as const).map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={sources[c] === v} className={cx(sources[c] === v && ui.on)} onClick={() => setSources({ ...sources, [c]: v })} data-testid={`new-source-${c}-${v}`}>{t(`src_${v}`)}</button>
+            <GroupItem key={v} on={sources[c] === v} onClick={() => setSources({ ...sources, [c]: v })} testId={`new-source-${c}-${v}`}>{t(`src_${v}`)}</GroupItem>
           ))}
-        </div>
+        </ButtonGroup>
       }>
       {body}
     </Card>
@@ -219,12 +219,11 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
         {step === "pattern" && (
           <>
             <div className={s.pickBar}>
-              <input className={cx(ui.input, s.pickSearch)} type="search" autoFocus placeholder={t("searchPatterns")} value={query} onChange={(e) => setQuery(e.target.value)} />
+              <SearchField label={t("searchPatterns")} className={s.pickSearch} autoFocus value={query} onChange={(v) => setQuery(v)} />
               {coverage && (
-                <label className={ui.chk}>
-                  <input type="checkbox" checked={fromStash} onChange={(e) => setFromStash(e.target.checked)} data-testid="pick-from-stash" />
+                <Checkbox onChange={(v) => setFromStash(v)} checked={fromStash} testId="pick-from-stash">
                   {t("sortFromStash")}
-                </label>
+                </Checkbox>
               )}
             </div>
             <div className={cx(home.grid, s.pickGrid)} data-testid="pick-patterns">
@@ -247,7 +246,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
             <aside className={s.npSide}>
               {picture}
               <div className={s.statusPick}>
-                <Dropdown className={cx(ui.btn, s.statusBtn)} title={t("status")} testId="new-status"
+                <Menu className={cx(buttonClass(), s.statusBtn)} title={t("status")} testId="new-status"
                   label={<><span className={s.statusDot} data-status={status} aria-hidden /><span>{t(`status_${status}`)}</span><span className={s.statusCaret} aria-hidden>▾</span></>}
                   items={STATUSES.map((st) => ({ label: t(`status_${st}`), checked: status === st, testId: `new-${st}`, onClick: () => setStatus(st) }))} />
                 <p className={s.statusHint}>{t(`statusHint_${status}`)}</p>
@@ -255,8 +254,8 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
               {/* started, without a progress file to say when: the dates */}
               {isStarted(status) && !imported && (
                 <div className={s.npDates}>
-                  <label className={ui.field}>{t("startedField")}<input className={ui.input} type="date" value={from} max={(status === "done" ? to : "") || today()} onChange={(e) => setFrom(e.target.value)} data-testid="new-started" /></label>
-                  {status === "done" && <label className={ui.field}>{t("finishedField")}<input className={ui.input} type="date" value={to} max={today()} onChange={(e) => setTo(e.target.value)} data-testid="new-finished" /></label>}
+                  <label className={fieldClass}>{t("startedField")}<input className={controlClass()} type="date" value={from} max={(status === "done" ? to : "") || today()} onChange={(e) => setFrom(e.target.value)} data-testid="new-started" /></label>
+                  {status === "done" && <label className={fieldClass}>{t("finishedField")}<input className={controlClass()} type="date" value={to} max={today()} onChange={(e) => setTo(e.target.value)} data-testid="new-finished" /></label>}
                 </div>
               )}
               {/* another app's progress: rarely, so quietly */}
@@ -265,30 +264,30 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
                   <>
                     <span className={s.chartPicked} data-testid="progress-added">✓ {appName}</span>
                     <span className={ui.hint}>{t("importedDone", { n: imported.stitched.toLocaleString(locale), days: imported.days.length })}{imported.days.length ? ` · ${t("importedSpan", { from: dateOf(imported.days[0]!.day), to: dateOf(imported.days[imported.days.length - 1]!.day) })}` : ""}</span>
-                    <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setImported(null)}>{t("removeIt")}</button>
+                    <Button variant="ghost" size="sm" onClick={() => setImported(null)}>{t("removeIt")}</Button>
                   </>
                 ) : (
-                  <button type="button" className={cx(ui.btn, ui.sm, ui.ghost, s.npLink)} title={t("progressHint")} onClick={() => void addProgress()} data-testid="new-add-progress">{t("addProgressLink")}</button>
+                  <Button variant="ghost" size="sm" className={s.npLink} title={t("progressHint")} onClick={() => void addProgress()} testId="new-add-progress">{t("addProgressLink")}</Button>
                 )}
                 {fileFailed === "progress" && <p className={ui.warn}>{t("progressFailed")}</p>}
               </div>
             </aside>
 
             <div className={s.npMain}>
-              <label className={ui.field}>
+              <label className={fieldClass}>
                 {t("name")}
-                <input className={ui.input} autoFocus={manual} placeholder={picked?.name ?? attached?.read.name ?? ""} value={name} onChange={(e) => setName(e.target.value)} data-testid="new-project-name" />
+                <input className={controlClass()} autoFocus={manual} placeholder={picked?.name ?? attached?.read.name ?? ""} value={name} onChange={(e) => setName(e.target.value)} data-testid="new-project-name" />
                 {attached && <small className={ui.hint} data-testid="new-attached">{attached.file.name} · {t("crossesN", { n: (attached.read.needs.stitches ?? 0).toLocaleString(locale) })}</small>}
               </label>
               <div className={s.npPair}>
-                <label className={ui.field}>
+                <label className={fieldClass}>
                   {t("maker")}
-                  <input className={ui.input} placeholder={t("makerExample")} value={maker} onChange={(e) => setMaker(e.target.value)} data-testid="new-project-maker" />
+                  <input className={controlClass()} placeholder={t("makerExample")} value={maker} onChange={(e) => setMaker(e.target.value)} data-testid="new-project-maker" />
                 </label>
                 {manual && (
-                  <label className={ui.field}>
+                  <label className={fieldClass}>
                     {t("stitchesLabel")}
-                    <input className={ui.input} inputMode="numeric" placeholder={t("optional")} value={stitches} onChange={(e) => setStitches(e.target.value)} data-testid="new-project-stitches" />
+                    <input className={controlClass()} inputMode="numeric" placeholder={t("optional")} value={stitches} onChange={(e) => setStitches(e.target.value)} data-testid="new-project-stitches" />
                   </label>
                 )}
               </div>
@@ -299,13 +298,13 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
                   <div className={s.npFabric}>
                     <CountSelect base="fabric" value={needs.fabric.count} onChange={(count) => setNeeds({ ...needs, fabric: { ...needs.fabric, count, ref: undefined, name: undefined } })} />
                     <span className={s.npSize}>
-                      <input className={cx(ui.input, s.extra)} type="number" min={0} value={needs.fabric.w || ""} aria-label={t("width")} placeholder={t("width")} onChange={(e) => setNeeds({ ...needs, fabric: { ...needs.fabric, w: Number(e.target.value) || 0 } })} />
+                      <NumberField className={s.extra} min={0} value={needs.fabric.w || ""} label={t("width")} placeholder={t("width")} onChange={(v) => setNeeds({ ...needs, fabric: { ...needs.fabric, w: Number(v) || 0 } })} />
                       <span>×</span>
-                      <input className={cx(ui.input, s.extra)} type="number" min={0} value={needs.fabric.h || ""} aria-label={t("height")} placeholder={t("height")} onChange={(e) => setNeeds({ ...needs, fabric: { ...needs.fabric, h: Number(e.target.value) || 0 } })} />
+                      <NumberField className={s.extra} min={0} value={needs.fabric.h || ""} label={t("height")} placeholder={t("height")} onChange={(v) => setNeeds({ ...needs, fabric: { ...needs.fabric, h: Number(v) || 0 } })} />
                       <span className={ui.hint}>{t("cm")}</span>
                     </span>
                     {needs.fabric.name ? <span className={s.fabricName}>{needs.fabric.name}</span> : null}
-                    <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setPicking(true)}>{t("realFabric")}</button>
+                    <Button size="sm" onClick={() => setPicking(true)}>{t("realFabric")}</Button>
                   </div>
                 ) : hintOf("fabric"))}
                 {card("floss", sources.floss === "stash" && manual

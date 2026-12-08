@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { cx, ui } from "../common/widgets";
-import common from "../common/common.module.css";
+import { cx, Modal, ui } from "../common/widgets";
 import { authClient } from "./authClient";
 import s from "./account.module.css";
+import { Button, fieldClass } from "../kit";
 
 /** Digits in the emailed code (Better Auth's default). */
 const CODE_LENGTH = 6;
@@ -87,9 +87,7 @@ export function SignInDialog({ onClose, onSignedIn, returnTo }: { onClose: () =>
   };
 
   return (
-    <div className={common.backdrop} onPointerDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <div className={cx(common.modal, s.signIn)} role="dialog" aria-modal="true" aria-label={t("title")} data-testid="sign-in-dialog">
-        <button type="button" className={s.close} aria-label={t("close")} title={t("close")} onClick={onClose} disabled={busy}>✕</button>
+    <Modal title={sent ? t("checkEmail") : t("title")} hideTitle closeLabel={t("close")} locked={busy} onClose={onClose} className={s.signIn} foot={false} testId="sign-in-dialog">
         <div className={s.signInHead}>
           <Image src="/icon.svg" alt="" width={44} height={44} unoptimized />
           <h2>{sent ? t("checkEmail") : t("title")}</h2>
@@ -97,36 +95,35 @@ export function SignInDialog({ onClose, onSignedIn, returnTo }: { onClose: () =>
         </div>
         {!sent ? (
           <>
-            <button type="button" className={cx(ui.btn, s.wide, s.google)} data-testid="sign-in-google" onClick={() => void google()}>
+            <Button className={cx(s.wide, s.google)} testId="sign-in-google" onClick={() => void google()}>
               <GoogleMark />
               {t("google")}
-            </button>
+            </Button>
             <div className={s.or}><span>{t("or")}</span></div>
             <form className={s.form} onSubmit={(e) => { e.preventDefault(); void sendCode(); }}>
-              <label className={ui.field}>
+              <label className={fieldClass}>
                 {t("email")}
                 <input type="email" autoComplete="email" required autoFocus placeholder={t("emailPlaceholder")} value={email} onChange={(e) => setEmail(e.target.value)} data-testid="sign-in-email" />
               </label>
               {error && <p className={s.error} role="alert">{error}</p>}
-              <button type="submit" className={cx(ui.btn, ui.primary, s.wide)} disabled={busy || !email.trim()} data-testid="sign-in-submit">{busy ? t("sending") : t("sendCode")}</button>
+              <Button type="submit" variant="primary" className={s.wide} disabled={busy || !email.trim()} testId="sign-in-submit">{busy ? t("sending") : t("sendCode")}</Button>
             </form>
           </>
         ) : (
           <form className={s.form} onSubmit={(e) => { e.preventDefault(); void signIn(); }}>
-            <label className={ui.field}>
+            <label className={fieldClass}>
               {t("code")}
               <input ref={codeInput} className={s.code} inputMode="numeric" autoComplete="one-time-code" required autoFocus maxLength={CODE_LENGTH} placeholder={"•".repeat(CODE_LENGTH)} value={code} onChange={(e) => typeCode(e.target.value)} data-testid="sign-in-code" />
             </label>
             {error && <p className={s.error} role="alert">{error}</p>}
-            <button type="submit" className={cx(ui.btn, ui.primary, s.wide)} disabled={busy || code.length < CODE_LENGTH} data-testid="sign-in-code-submit">{busy ? t("signingIn") : t("signInWithCode")}</button>
+            <Button type="submit" variant="primary" className={s.wide} disabled={busy || code.length < CODE_LENGTH} testId="sign-in-code-submit">{busy ? t("signingIn") : t("signInWithCode")}</Button>
             <div className={s.codeLinks}>
               <button type="button" className={s.textBtn} onClick={() => { setSent(false); setCode(""); setError(null); }}>{t("otherEmail")}</button>
               <button type="button" className={s.textBtn} disabled={wait > 0 || busy} onClick={() => void sendCode()}>{wait ? t("resendIn", { s: wait }) : t("resend")}</button>
             </div>
           </form>
         )}
-      </div>
-    </div>
+    </Modal>
   );
 }
 

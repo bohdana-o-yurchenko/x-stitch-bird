@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CHART_GROUPS, groupsIn } from "@/core/pattern/groups";
 import type { ChartView } from "@/render/chart";
 import { Icon } from "../common/Icon";
-import { cx, ui } from "../common/widgets";
+import { cx } from "../common/widgets";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { ChartCanvas } from "./ChartCanvas";
 import { LiveBar } from "./LiveBar";
 import s from "./stage.module.css";
 import { HelpLink } from "../common/HelpLink";
+import { Button, ButtonGroup, Checkbox, Popover } from "../kit";
 
 /** Colour / Both / Symbols — how the chart is drawn; sits with the zoom. */
 function ViewSwitch() {
@@ -18,13 +19,8 @@ function ViewSwitch() {
   const run = useCommand();
   const view = useEditorState((st) => st.view);
   return (
-    <div className={s.viewSwitch} role="group" aria-label={t("label")} data-guide="views">
-      {(["color", "both", "symbols"] as ChartView[]).map((v) => (
-        <button key={v} type="button" className={cx(view === v && s.on)} aria-pressed={view === v} onClick={() => run("view.set", v)}>
-          {t(v)}
-        </button>
-      ))}
-    </div>
+    <ButtonGroup look="tray" mode="pressed" label={t("label")} value={view} onChange={(v) => run("view.set", v)} data={{ "data-guide": "views" }}
+      options={(["color", "both", "symbols"] as ChartView[]).map((v) => ({ value: v, label: t(v) }))} />
   );
 }
 
@@ -43,37 +39,27 @@ function GroupsToggle() {
   const present = useMemo(() => ed.derived.of(groupsIn), [ed, revision]);
   const listed = CHART_GROUPS.filter((g) => present.includes(g) || hidden.includes(g));
   const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); setOpen(false); } };
-    document.addEventListener("pointerdown", away, true);
-    document.addEventListener("keydown", esc, true);
-    return () => { document.removeEventListener("pointerdown", away, true); document.removeEventListener("keydown", esc, true); };
-  }, [open]);
+  const button = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => setOpen(false), []);
   const label = hidden.length ? t("groupsSome", { n: hidden.length }) : t("groups");
   if (!listed.length) return null;
   return (
-    <div ref={box} className={s.groupsWrap}>
-      <button type="button" className={cx(s.iconBtn, hidden.length > 0 && s.on)} title={label} aria-label={label} aria-expanded={open} data-testid="groups-toggle" data-guide="groups" onClick={() => setOpen(!open)}>
+    <div className={s.groupsWrap}>
+      <button ref={button} type="button" className={cx(s.iconBtn, hidden.length > 0 && s.on)} title={label} aria-label={label} aria-expanded={open} data-testid="groups-toggle" data-guide="groups" onClick={() => setOpen(!open)}>
         <Icon name="layers" size={17} />
       </button>
-      {open && (
-        <div className={s.groupsPop} role="group" aria-label={t("groups")} data-testid="groups-pop">
+      <Popover anchor={button} open={open} onClose={close} label={t("groups")} className={s.groupsPop} testId="groups-pop">
           {/* a fixed header: "Show all" is always there, greyed out while nothing is hidden — the list never moves */}
           <div className={s.groupsHead}>
             <b className={s.groupsTitle}>{t("show")}</b>
             <button type="button" className={s.groupsAll} disabled={!hidden.length} onClick={() => run("view.showAll")}>{t("showAll")}</button>
           </div>
           {listed.map((g) => (
-            <label key={g} className={ui.chk}>
-              <input type="checkbox" checked={!hidden.includes(g)} data-testid={`group-${g}`} onChange={() => run("view.toggleGroup", g)} />
+            <Checkbox onChange={() => run("view.toggleGroup", g)} checked={!hidden.includes(g)} testId={`group-${g}`} key={g}>
               {t(`group.${g}`)}
-            </label>
+            </Checkbox>
           ))}
-        </div>
-      )}
+      </Popover>
     </div>
   );
 }
@@ -124,26 +110,25 @@ function SelectionActions() {
   const t = useTranslations("selection");
   const run = useCommand();
   const floating = useEditorState((st) => !!st.floating);
-  const btn = cx(ui.btn, ui.sm);
   return (
     <div className={s.selectionBar}>
-      <button type="button" className={btn} title={t("flipH")} onClick={() => run("selection.flipH")}><Icon name="flipH" size={16} /></button>
-      <button type="button" className={btn} title={t("flipV")} onClick={() => run("selection.flipV")}><Icon name="flipV" size={16} /></button>
-      <button type="button" className={btn} title={t("rotate")} onClick={() => run("selection.rotate")}><Icon name="rotate" size={16} /></button>
+      <Button size="sm" title={t("flipH")} onClick={() => run("selection.flipH")}><Icon name="flipH" size={16} /></Button>
+      <Button size="sm" title={t("flipV")} onClick={() => run("selection.flipV")}><Icon name="flipV" size={16} /></Button>
+      <Button size="sm" title={t("rotate")} onClick={() => run("selection.rotate")}><Icon name="rotate" size={16} /></Button>
       {floating ? (
         <>
-          <button type="button" className={cx(btn, ui.primary)} onClick={() => run("floating.commit")}>{t("commit")}</button>
-          <button type="button" className={btn} onClick={() => run("floating.cancel")}>{t("cancel")}</button>
+          <Button size="sm" variant="primary" onClick={() => run("floating.commit")}>{t("commit")}</Button>
+          <Button size="sm" onClick={() => run("floating.cancel")}>{t("cancel")}</Button>
         </>
       ) : (
         <>
-          <button type="button" className={btn} title={t("clearHint")} onClick={() => run("selection.clear")}>{t("clear")}</button>
-          <button type="button" className={btn} onClick={() => run("selection.requestReplaceKey")}>{t("replaceKey")}</button>
-          <button type="button" className={btn} onClick={() => run("selection.crop")}>{t("crop")}</button>
+          <Button size="sm" title={t("clearHint")} onClick={() => run("selection.clear")}>{t("clear")}</Button>
+          <Button size="sm" onClick={() => run("selection.requestReplaceKey")}>{t("replaceKey")}</Button>
+          <Button size="sm" onClick={() => run("selection.crop")}>{t("crop")}</Button>
           <span className={s.barSep} />
-          <button type="button" className={btn} title={t("deselectHint")} data-testid="deselect" onClick={() => run("selection.none")}>
+          <Button size="sm" title={t("deselectHint")} testId="deselect" onClick={() => run("selection.none")}>
             <Icon name="deselect" size={15} /> {t("deselect")}
-          </button>
+          </Button>
           <HelpLink to="draw#replace-in-selection" className={s.barHelp} />
         </>
       )}
@@ -222,9 +207,9 @@ function MatchBar() {
   return (
     <div ref={bar} data-x={a.x} className={cx(s.selectionBar, s.matchBar)} data-testid="match-bar" data-guide="match-bar" style={{ left: a.x, top: above ? a.y - 8 : below + 8, transform: `translate(-50%, ${above ? "-100%" : "0"})` }}>
       <span className={s.barText} data-testid="match-count">{t("found", { n: m.proposals.length })}{m.unsure ? ` · ${t("unsure", { n: m.unsure })}` : ""}</span>
-      <button type="button" className={cx(ui.btn, ui.sm, ui.primary)} disabled={!m.proposals.length} data-testid="match-accept" onClick={() => { setTip(false); run("match.accept"); }}>{t("accept")}</button>
+      <Button variant="primary" size="sm" disabled={!m.proposals.length} testId="match-accept" onClick={() => { setTip(false); run("match.accept"); }}>{t("accept")}</Button>
       <span className={s.declineWrap}>
-        <button type="button" className={cx(ui.btn, ui.sm)} data-testid="match-decline" {...showTip} onClick={() => { setTip(false); run("match.decline"); }}>{t("decline")}</button>
+        <Button size="sm" testId="match-decline" {...showTip} onClick={() => { setTip(false); run("match.decline"); }}>{t("decline")}</Button>
         {tip && (
           <div className={cx(s.declineTip, above ? s.tipBelow : s.tipAbove)} role="status" data-testid="match-tip">
             <b>{t("tipTitle")}</b>
@@ -236,11 +221,11 @@ function MatchBar() {
         )}
       </span>
       <span className={s.barSep} />
-      <button type="button" className={cx(ui.btn, ui.sm)} aria-pressed={view === "symbols"} title={t("symbolsOnlyHint")} data-testid="match-view" data-guide="match-view" onClick={toggleView}>{t("symbolsOnly")}</button>
-      <button type="button" className={cx(ui.btn, ui.sm)} aria-pressed={peek} title={t("peekHint")} aria-label={t("peek")} data-testid="match-peek" data-guide="match-peek"
+      <Button size="sm" aria-pressed={view === "symbols"} title={t("symbolsOnlyHint")} testId="match-view" data-guide="match-view" onClick={toggleView}>{t("symbolsOnly")}</Button>
+      <Button size="sm" aria-pressed={peek} title={t("peekHint")} aria-label={t("peek")} testId="match-peek" data-guide="match-peek"
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setPeek(true); }} onPointerUp={() => setPeek(false)} onPointerCancel={() => setPeek(false)} onLostPointerCapture={() => setPeek(false)}>
         <Icon name="peek" size={16} />
-      </button>
+      </Button>
       <HelpLink to="import#autofill" className={s.barHelp} />
     </div>
   );

@@ -234,18 +234,7 @@
 /* the index: search, then every page with its questions */
 .search {
   width: 100%;
-  box-sizing: border-box;
-  padding: 11px 14px;
-  font-size: 15px;
-  border: 1px solid var(--line2);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--ink);
   margin: 0 0 24px;
-}
-.search:focus {
-  outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
-  border-color: var(--accent);
 }
 .results {
   list-style: none;
@@ -282,11 +271,9 @@
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 16px;
 }
+/* a help page's card (kit Card): only its words' looks here */
 .card {
-  padding: 18px 20px 16px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--panel);
+  gap: 0;
 }
 .cardNum {
   font-size: 12px;

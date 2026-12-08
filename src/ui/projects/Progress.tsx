@@ -10,12 +10,11 @@ import { pickProgress } from "./progressFile";
 import { useRole } from "../account/useRole";
 import { useSession } from "../account/useSession";
 import { Bars, ProgressLine } from "../charts/Charts";
-import { Dropdown, Modal, cx, ui } from "../common/widgets";
-import home from "../home/home.module.css";
-import { Card } from "./Card";
+import { Modal, cx, ui } from "../common/widgets";
 import { useChange } from "./changes";
 import { ShareDialog } from "./Share";
 import s from "./projects.module.css";
+import { Button, ButtonGroup, Card, Checkbox, GroupItem, Menu, NumberField, controlClass, fieldClass, iconButtonClass } from "../kit";
 
 /*
  * A project's progress (SPEC §15.74): the summary under its title, logging a day, and its history — the chart with
@@ -95,8 +94,8 @@ export function ProgressCard({ p, canEdit, picture }: { p: Project; canEdit: boo
   return (
     <Card title={t("progressTitle")} testId="progress-card"
       actions={<>
-        {(g.done > 0 || p.status === "done") && <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setSharing(true)} data-testid="share-project">{t("share")}</button>}
-        {canEdit && <Dropdown className={home.more} title={t("moreFor", { name: t("progressTitle") })} label="⋯" testId="progress-more"
+        {(g.done > 0 || p.status === "done") && <Button size="sm" onClick={() => setSharing(true)} testId="share-project">{t("share")}</Button>}
+        {canEdit && <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: t("progressTitle") })} label="⋯" testId="progress-more"
           items={[{ label: t("progressFromFile"), hint: t("progressFromFileTitle"), onClick: () => void importProgress(p, setFailed), testId: "import-progress" }]} />}
       </>}>
       {failed && <p className={ui.warn} role="alert">{failed}</p>}
@@ -117,7 +116,7 @@ export function ProgressCard({ p, canEdit, picture }: { p: Project; canEdit: boo
               <span className={s.whatIf} title={yearEnd ? t("whatIfYearEnd", { n: n(yearEnd) }) : undefined}>
                 <span className={ui.hint}>·</span>
                 <span>{t("whatIfAt")}</span>
-                <input className={cx(ui.input, s.whatIfInput)} type="number" min={1} value={whatIf} placeholder={yearEnd ? String(yearEnd) : "500"} onChange={(e) => setWhatIf(e.target.value)} aria-label={t("whatIfTitle")} data-testid="what-if" />
+                <NumberField className={s.whatIfInput} min={1} value={whatIf} placeholder={yearEnd ? String(yearEnd) : "500"} onChange={(v) => setWhatIf(v)} label={t("whatIfTitle")} testId="what-if" />
                 <span>{t("whatIfPerDay")}</span>
                 {perDay > 0 && <b>{t("whatIfDone", { date: longDate(dayAtPace(g.left, perDay, g.until)!, locale) })}</b>}
               </span>
@@ -130,11 +129,11 @@ export function ProgressCard({ p, canEdit, picture }: { p: Project; canEdit: boo
       {g.days.length > 0 && (
         <div className={s.progressChart}>
           {weeks.length > 1 && (
-            <div className={cx(ui.seg, s.chartSeg)} role="radiogroup" aria-label={t("progressTitle")}>
+            <ButtonGroup className={s.chartSeg} label={t("progressTitle")}>
               {(["day", "week"] as const).map((v) => (
-                <button key={v} type="button" role="radio" aria-checked={by === v} className={cx(by === v && ui.on)} onClick={() => setBy(v)} data-testid={`chart-${v}`}>{t(v === "day" ? "byDayTitle" : "byWeek")}</button>
+                <GroupItem key={v} on={by === v} onClick={() => setBy(v)} testId={`chart-${v}`}>{t(v === "day" ? "byDayTitle" : "byWeek")}</GroupItem>
               ))}
-            </div>
+            </ButtonGroup>
           )}
           {by === "week" && weeks.length > 1 ? <Bars label={t("perWeek")} bars={weeks} /> : (
             <ProgressLine locale={locale} label={t("chartLabel", { name: p.name })} target={g.total} forecast={g.forecast} paused={g.paused} onPick={pick}
@@ -176,14 +175,14 @@ export function QuickLog({ p, compact }: { p: Project; compact?: boolean }) {
       void add();
     }}>
       <label htmlFor={`today-${p.id}`}>{t(byPct ? "nowAt" : "todayPlus")}</label>
-      <input id={`today-${p.id}`} className={cx(ui.input, s.quickInput)} inputMode="decimal" placeholder={t(byPct ? "percentPlaceholder" : "crossesPlaceholder")} value={v} onChange={(e) => setV(e.target.value)} data-testid="quick-log" />
+      <input id={`today-${p.id}`} className={cx(controlClass(), s.quickInput)} inputMode="decimal" placeholder={t(byPct ? "percentPlaceholder" : "crossesPlaceholder")} value={v} onChange={(e) => setV(e.target.value)} data-testid="quick-log" />
       {!!total && !compact && (
-        <span className={cx(ui.seg, s.quickUnit)} role="radiogroup" aria-label={t("logHow")}>
-          <button type="button" role="radio" aria-checked={!pct} className={cx(!pct && ui.on)} onClick={() => setPct(false)} data-testid="quick-crosses">{t("unitCrosses")}</button>
-          <button type="button" role="radio" aria-checked={pct} className={cx(pct && ui.on)} onClick={() => setPct(true)} data-testid="quick-percent">%</button>
-        </span>
+        <ButtonGroup className={s.quickUnit} label={t("logHow")}>
+          <GroupItem on={!pct} onClick={() => setPct(false)} testId="quick-crosses">{t("unitCrosses")}</GroupItem>
+          <GroupItem on={pct} onClick={() => setPct(true)} testId="quick-percent">%</GroupItem>
+        </ButtonGroup>
       )}
-      <button type="submit" className={cx(ui.btn, ui.primary, s.quickAdd)} disabled={!ok} data-testid="quick-log-add">{t("addIt")}</button>
+      <Button type="submit" variant="primary" className={s.quickAdd} disabled={!ok} testId="quick-log-add">{t("addIt")}</Button>
       {byPct && value > 0 && <small className={ui.hint}>{n > 0 ? t("logMeans", { n }) : t("logNotMore")}</small>}
     </form>
   );
@@ -238,35 +237,34 @@ export function LogDialog({ p, total, doneBefore, entry, onClose }: { p: Project
     <Modal title={entry ? t("editDay") : t("logTitle")} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, disabled: !ok, onClick: save }]}>
       <div className={s.form} data-testid="log-dialog">
         {!entry && (
-          <div className={ui.seg} role="radiogroup" aria-label={t("logHow")}>
+          <ButtonGroup  label={t("logHow")}>
             {(["today", "total", "percent"] as const).map((m) => (
-              <button key={m} type="button" role="radio" aria-checked={mode === m} className={cx(mode === m && ui.on)} onClick={() => setMode(m)} data-testid={`log-mode-${m}`}>{t(`logMode_${m}`)}</button>
+              <GroupItem key={m} on={mode === m} onClick={() => setMode(m)} testId={`log-mode-${m}`}>{t(`logMode_${m}`)}</GroupItem>
             ))}
-          </div>
+          </ButtonGroup>
         )}
-        <label className={ui.field}>
+        <label className={fieldClass}>
           {t(`logField_${mode}`)}
-          <input className={ui.input} inputMode="decimal" autoFocus value={value} onChange={(e) => setValue(e.target.value)} data-testid="log-value" />
+          <input className={controlClass()} inputMode="decimal" autoFocus value={value} onChange={(e) => setValue(e.target.value)} data-testid="log-value" />
         </label>
         {mode !== "today" && v > 0 && (total || mode === "total") && <p className={ui.hint}>{stitches > 0 ? t("logMeans", { n: stitches }) : t("logNotMore")}</p>}
         {mode === "percent" && !total && <p className={ui.hint}>{t("logNoTotal")}</p>}
-        <label className={ui.field}>
+        <label className={fieldClass}>
           {t("logDay")}
-          <input className={ui.input} type="date" value={day} max={today()} onChange={(e) => setDay(e.target.value)} />
+          <input className={controlClass()} type="date" value={day} max={today()} onChange={(e) => setDay(e.target.value)} />
         </label>
-        <label className={ui.chk}>
-          <input type="checkbox" checked={withTime} onChange={(e) => setWithTime(e.target.checked)} />
+        <Checkbox onChange={(v) => setWithTime(v)} checked={withTime}>
           {t("logTime")}
-        </label>
+        </Checkbox>
         {withTime && (
-          <label className={ui.field}>
+          <label className={fieldClass}>
             {t("logMinutes")}
-            <input className={ui.input} type="number" min={0} max={1440} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+            <NumberField min={0} max={1440} value={minutes} onChange={(v) => setMinutes(v)} />
           </label>
         )}
-        <label className={ui.field}>
+        <label className={fieldClass}>
           {t("logNote")}
-          <input className={ui.input} maxLength={200} placeholder={t("logNoteExample")} value={note} onChange={(e) => setNote(e.target.value)} />
+          <input className={controlClass()} maxLength={200} placeholder={t("logNoteExample")} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
       </div>
     </Modal>

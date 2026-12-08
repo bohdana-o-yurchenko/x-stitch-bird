@@ -1270,4 +1270,17 @@ shows only the bar, dialogs and toasts. `loadPattern` ends it; when no dialog is
   (every kind of entry and every placement rule: drawn, key icon, counted, bought, labelled, `.xbird` and `.oxs` round
   trips). Time budgets on a 1000×1000 chart: `editor/perfBudget.test.ts`; in a real browser with the CPU slowed 4×:
   `pnpm test:perf` (`tests/perf/drawing.perf.ts`, against a server on :3200).
+- **The kit (B64)**: `src/ui/kit/` — one part for each kind of thing, plain (React, its CSS module, the tokens of
+  `app/globals.css`; texts come in as props; a lint rule keeps out `@/…`, `../…`, Next and next-intl). Parts:
+  `Button`/`IconButton` (+ `buttonClass`, `iconButtonClass` for links and menu triggers), `Select`, `TextField`,
+  `SearchField`, `NumberField`, `Combobox`, `Field`/`FieldLabel` (+ `controlClass`, `fieldClass`), `Checkbox`, `Switch`, `Radio`,
+  `ButtonGroup`/`GroupItem`/`Tabs` (+ `groupClass`, `groupOnClass`), `Menu`, `Popover` (+ `usePopover`), `Modal`/`ModalFoot`, `Disclosure`,
+  `Card`/`FoldCard`, `Table` (+ `numClass`, `afterRowClass`), `Tree`/`TreeFilters`, `Placeholder`, `Spinner`,
+  `Loading`, `Skeleton`, `Preview`, `Toast`/`ToastStack`, `Tag`/`Chip`. Files with hooks are `"use client"`; the class
+  helpers (`Button.tsx`, `control.ts`) aren't, so server pages (the landing) can call them. Built on the kit in
+  `src/ui/common/`: `Modal` (with the help `?`), `DeleteButton`, `BrandField`, `ColourTable` (was `BuyTable`),
+  `Tile`/`TopCard` (`common/Tiles.tsx`), `EmptyState` + `Bird`, `NotFound`, `PageToast`, `Toasts`; `threads/MaterialsNav.tsx` on `Tree`. A lint rule
+  (`no-restricted-syntax`, `eslint.config.mjs`) refuses raw `<select>`, `<table>`, `<details>`, `<datalist>`,
+  checkbox / radio / search / number inputs and the roles switch, menu, tablist, tree, combobox outside the kit (no
+  exceptions today; one would need an `eslint-disable` comment saying why, and a line in `docs/b64-audit.md`).
 

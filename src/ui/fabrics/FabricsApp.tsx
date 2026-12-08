@@ -8,7 +8,7 @@ import { newOwnFabricId } from "@/core/fabrics/own";
 import { ownFabrics } from "@/editor/fabrics";
 import { createLibrary } from "@/editor/library";
 import { useSignedInOnly } from "../account/useSignedInOnly";
-import { Modal, cx, ui } from "../common/widgets";
+import { Modal, cx } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import type { FabricStash } from "@/core/stash/stash";
@@ -37,6 +37,7 @@ import { Icon } from "../common/Icon";
 import type { FabricWant } from "@/core/stash/wants";
 import { LateOrders } from "../stash/LateOrders";
 import { StashFileMenu } from "../stash/StashFile";
+import { Button, ButtonGroup, GroupItem, Placeholder, SearchField, Select } from "../kit";
 
 const NONE: FabricStash[] = [];
 
@@ -200,46 +201,46 @@ export default function FabricsApp() {
               </h2>
               <span className={s.count}>{shown.length}</span>
               <span className={home.spacer} />
-              <div className={cx(ui.seg, home.viewSwitch)} role="group" aria-label={tt("view")}>
+              <ButtonGroup mode="pressed" className={home.viewSwitch} label={tt("view")}>
                 {VIEWS.filter((v) => v !== "shopping" || stitching).map((v) => (
-                  <button key={v} type="button" className={cx(shownView === v && ui.on)} aria-pressed={shownView === v} onClick={() => setView(v)} data-testid={`view-${v}`}>
+                  <GroupItem key={v} on={shownView === v} onClick={() => setView(v)} testId={`view-${v}`}>
                     {v === "shopping" && <Icon name="cart" size={13} className={s.viewIcon} />}
                     {tt(v === "compact" && stitching ? "view_manager" : `view_${v}`)}
-                  </button>
+                  </GroupItem>
                 ))}
-              </div>
+              </ButtonGroup>
 {stitching && <StashFileMenu kind={"fabric"} />}
-              <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => setEditing({})} data-testid="fabric-add">{t("add")}</button>
+              <Button variant="primary" onClick={() => setEditing({})} testId="fabric-add">{t("add")}</Button>
             </div>
             <div className={s.tools} data-testid="fabric-filters">
-              <input className={cx(home.search, s.search)} type="search" placeholder={t("search")} aria-label={tt("searchLabel")} value={query} onChange={(e) => setQuery(e.target.value)} onFocus={(e) => e.currentTarget.select()} onKeyDown={(e) => e.key === "Escape" && setQuery("")} data-testid="fabric-search" />
+              <SearchField size="md" label={tt("searchLabel")} placeholder={t("search")} className={s.search} value={query} onChange={(v) => setQuery(v)} testId="fabric-search" />
               <div className={cx(s.families, family && s.picked)} role="group" aria-label={tt("families")}>
                 {FAMILIES.map((f) => (
                   <button key={f} type="button" className={cx(s.family, family === f && s.on)} style={{ background: FAMILY_HEX[f] }} title={tt(`family_${f}`)} aria-label={tt(`family_${f}`)} aria-pressed={family === f} onClick={() => setFamily(family === f ? null : f)} />
                 ))}
               </div>
               <span className={home.spacer} />
-              <select className={home.sort} aria-label={t("type")} value={type ?? ""} onChange={(e) => setType((e.target.value || null) as FabricType | null)} data-testid="fabric-type">
+              <Select size="md" label={t("type")} value={type ?? ""} onChange={(v) => setType((v || null) as FabricType | null)} testId="fabric-type">
                 <option value="">{t("allTypes")}</option>
                 {FABRIC_TYPES.map((x) => <option key={x} value={x}>{t(`type_${x}`)}</option>)}
-              </select>
-              <select className={home.sort} aria-label={t("count")} value={count ?? ""} onChange={(e) => setCount(e.target.value ? Number(e.target.value) : null)} data-testid="fabric-count-filter">
+              </Select>
+              <Select size="md" label={t("count")} value={count ?? ""} onChange={(v) => setCount(v ? Number(v) : null)} testId="fabric-count-filter">
                 <option value="">{t("allCounts")}</option>
                 {counts.map((c) => <option key={c} value={c}>{t("ct", { n: c })}</option>)}
-              </select>
-              <select className={home.sort} aria-label={tt("sort")} value={sort} onChange={(e) => setSort(e.target.value as InventorySort)}>
+              </Select>
+              <Select size="md" label={tt("sort")} value={sort} onChange={(v) => setSort(v as InventorySort)}>
                 {SORTS.map((o) => <option key={o} value={o}>{tt(`sort_${o}`)}</option>)}
-              </select>
+              </Select>
             </div>
             {stitching && <LateOrders />}
             {stitching && stash.level === "use" && stash.items && (stashFilter === "in" || shownView === "compact") && <QuickPiece all={all} picked={pickedItem?.fabric ?? null} />}
             {shopping && <ShopBar whole={wholeCatalogue} onWhole={setWholeCatalogue} count={shopBy.size} />}
             <div className={s.scroll}>
-              {failed && <p className={ui.warn}>{tt("unreachable")}</p>}
+              {failed && <Placeholder kind="error" size="sm" title={tt("unreachable")} />}
               {shopping && !wholeCatalogue && !shopBy.size && (
                 <EmptyState testId="shop-empty" title={ts("shopNone")} hint={ts("shopNoneHint")}>
                   <div className={home.emptyButtons}>
-                    <button type="button" className={ui.btn} onClick={() => setWholeCatalogue(true)}>{ts("shopWhole")}</button>
+                    <Button onClick={() => setWholeCatalogue(true)}>{ts("shopWhole")}</Button>
                   </div>
                 </EmptyState>
               )}
@@ -248,7 +249,7 @@ export default function FabricsApp() {
                   title={onlyMine && own && !own.length ? t("emptyOwnTitle") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : tt("noMatch")}
                   hint={onlyMine && own && !own.length ? t("emptyOwn") : tt("noMatchHint")}>
                   <div className={home.emptyButtons}>
-                    <button type="button" className={ui.btn} onClick={clearFilters}>{tt("clearFilters")}</button>
+                    <Button onClick={clearFilters}>{tt("clearFilters")}</Button>
                   </div>
                 </EmptyState>
               )}

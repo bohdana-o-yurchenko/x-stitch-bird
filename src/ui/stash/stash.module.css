@@ -137,21 +137,6 @@
 }
 
 /* a pattern's colours the stash has free */
-.coverage {
-  display: inline-flex;
-  padding: 0 7px;
-  border-radius: 9px;
-  border: 1px solid var(--line2);
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 19px;
-  white-space: nowrap;
-}
-.coverageAll {
-  color: #2f8a52;
-  border-color: color-mix(in srgb, #2f8a52 50%, transparent);
-  font-weight: 600;
-}
 
 /* the stash in a line (designing) */
 .note {

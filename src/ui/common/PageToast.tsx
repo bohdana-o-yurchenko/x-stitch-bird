@@ -2,8 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { cx, ui } from "./widgets";
-import s from "./pageToast.module.css";
+import { Toast, ToastStack } from "../kit";
 
 /*
  * One message at the bottom of the main pages (SPEC §15.73): what a change did, with Undo while it shows (and Ctrl+Z).
@@ -55,15 +54,18 @@ export function PageToast() {
   }, [toast]);
   if (!toast) return null;
   return (
-    <div className={s.toast} role="status" key={toast.id} data-testid="page-toast">
-      <span>{toast.text}</span>
-      {toast.undo && (
-        <button type="button" className={cx(ui.btn, ui.sm, s.undo)} onClick={() => {
+    <ToastStack key={toast.id}>
+      <Toast
+        testId="page-toast"
+        closeLabel={t("close")}
+        onClose={() => hide(toast.id)}
+        action={toast.undo && { label: t("undo"), onClick: () => {
           hide(toast.id);
           void toast.undo!();
-        }}>{t("undo")}</button>
-      )}
-      <button type="button" className={s.close} onClick={() => hide(toast.id)} aria-label={t("close")}>✕</button>
-    </div>
+        } }}
+      >
+        {toast.text}
+      </Toast>
+    </ToastStack>
   );
 }

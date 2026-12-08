@@ -1,0 +1,99 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(40, 30, 20, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+}
+.modal {
+  background: var(--panel);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(40, 25, 10, 0.25);
+  width: min(560px, 100%);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+.narrow {
+  width: min(440px, 100%);
+}
+.wide {
+  width: min(820px, 100%);
+}
+/* as wide as the screen allows: a document beside a list (a PDF chart's key) — and as tall, always: rows opening
+   and closing don't make it grow, shrink and move */
+.full {
+  width: min(1240px, 100%);
+  height: 90vh;
+}
+.full .body {
+  flex: 1;
+}
+.modal h2 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 19px;
+  margin: 0;
+  padding: 16px 18px 6px;
+}
+.body {
+  padding: 8px 18px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px 16px;
+}
+/* a head with ✕: the title, then the close button at its right */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 12px;
+}
+.head h2 {
+  flex: 1;
+}
+.close {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+.close:hover:not(:disabled) {
+  background: var(--sel);
+  color: var(--ink);
+}
+.closeCorner {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+.modal {
+  position: relative;
+}
+/* a phone: a short form rises from the bottom */
+@media (max-width: 480px) {
+  .backdrop:has(> .narrow) {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .narrow {
+    width: 100%;
+    border-radius: 14px 14px 0 0;
+  }
+}

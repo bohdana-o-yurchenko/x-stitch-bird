@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cx } from "./widgets";
-import s from "./buyTable.module.css";
+import s from "./colourCell.module.css";
 
 /** A colour in a table: its swatch, its code, its name, a note under them — the same in every table of materials. */
 export function ColourCell({ hex, label, name, note, round, title }: { hex: string; label: string; name?: string; note?: ReactNode; round?: boolean; title?: string }) {

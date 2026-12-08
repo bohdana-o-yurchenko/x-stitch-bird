@@ -2,10 +2,11 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { cx, ui } from "../common/widgets";
+
 import type { HeaderMenu } from "@/editor/store/editorStore";
 import { useEditor, useEditorState, useKeyNames } from "../hooks/editor";
 import s from "./guide.module.css";
+import { Button } from "../kit";
 
 type Step = { id: string; targets: string[]; menu?: HeaderMenu; reveal?: string[]; tip?: boolean; link?: string };
 
@@ -193,9 +194,9 @@ function GuideTour({ steps, onClose }: { steps: Step[]; onClose: () => void }) {
         <div className={s.foot}>
           {!last && <button type="button" className={s.skip} onClick={onClose}>{g("skip")}</button>}
           <span className={s.spacer} />
-          {i > 0 && <button type="button" className={ui.btn} onClick={() => setI(i - 1)}>{g("back")}</button>}
-          {step.link && <button type="button" className={ui.btn} onClick={() => void window.open(`/${locale}${step.link}`, "_blank", "noopener")} data-testid="guide-link">{g("openCheck")}</button>}
-          <button type="button" className={cx(ui.btn, ui.primary)} autoFocus onClick={() => (last ? onClose() : setI(i + 1))}>{!last ? g("next") : steps === TOURS.intro ? g("done.button") : g("gotIt")}</button>
+          {i > 0 && <Button onClick={() => setI(i - 1)}>{g("back")}</Button>}
+          {step.link && <Button onClick={() => void window.open(`/${locale}${step.link}`, "_blank", "noopener")} testId="guide-link">{g("openCheck")}</Button>}
+          <Button variant="primary" autoFocus onClick={() => (last ? onClose() : setI(i + 1))}>{!last ? g("next") : steps === TOURS.intro ? g("done.button") : g("gotIt")}</Button>
         </div>
       </div>
     </div>

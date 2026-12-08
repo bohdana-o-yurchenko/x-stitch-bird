@@ -13,6 +13,7 @@ import { authClient } from "./authClient";
 import { useSignedInOnly } from "./useSignedInOnly";
 import home from "../home/home.module.css";
 import s from "./accountPage.module.css";
+import { Button, Card, controlClass, fieldClass } from "../kit";
 
 /** The page's sections, in the side navigation (more to come: preferences, profile…). */
 const SECTIONS = ["account"] as const;
@@ -53,13 +54,13 @@ export default function AccountApp() {
         <main className={s.content} data-testid="account-page">
           <h1 className={s.title}>{t("account")}</h1>
           {deleted ? (
-            <section className={s.card} data-testid="account-deleted">
+            <Card className={s.card} testId="account-deleted">
               <p>{t("deleted")}</p>
               <EditorLink primary className={s.linkBtn} />
-            </section>
+            </Card>
           ) : !user ? null : (
             <>
-              <section className={s.card}>
+              <Card className={s.card}>
                 <h2>{t("signedInAs")}</h2>
                 <dl className={s.facts}>
                   <dt>{t("email")}</dt>
@@ -77,14 +78,14 @@ export default function AccountApp() {
                     </>
                   )}
                 </dl>
-              </section>
+              </Card>
               {usage && <UsageCard usage={usage} />}
               {usage && <PlanCard plan={usage.plan ?? "free"} />}
-              <section className={cx(s.card, s.danger)}>
+              <Card tone="danger" className={s.card}>
                 <h2>{t("deleteTitle")}</h2>
                 <p className={ui.hint}>{t("deleteHint")}</p>
-                <button type="button" className={cx(ui.btn, ui.dangerBtn, s.dangerBtn)} onClick={() => setConfirming(true)} data-testid="account-delete">{t("deleteButton")}</button>
-              </section>
+                <Button variant="danger" className={s.dangerBtn} onClick={() => setConfirming(true)} testId="account-delete">{t("deleteButton")}</Button>
+              </Card>
             </>
           )}
         </main>
@@ -129,9 +130,9 @@ function DeleteAccountDialog({ email, onDelete, onClose, onDeleted }: { email: s
   return (
     <Modal title={t("confirmTitle")} onClose={() => !busy && onClose()} buttons={[{ label: td("cancel"), disabled: busy }, { label: busy ? t("deleting") : t("confirmButton"), danger: true, disabled: !matches || busy, onClick: go }]}>
       <p style={{ marginTop: 0 }}>{t.rich("confirmBody", { email, b: (c) => <b>{c}</b> })}</p>
-      <label className={ui.field}>
+      <label className={fieldClass}>
         {t("confirmLabel")}
-        <input className={ui.input} type="email" autoComplete="off" autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={email} data-testid="account-delete-email" />
+        <input className={controlClass()} type="email" autoComplete="off" autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={email} data-testid="account-delete-email" />
       </label>
       {failed && <p className={ui.hint} style={{ color: "var(--danger, #b42318)" }} role="alert">{t("failed")}</p>}
     </Modal>
@@ -156,7 +157,7 @@ function UsageCard({ usage }: { usage: AccountUsage }) {
   const width = (bytes: number) => `${Math.max((bytes / usage.maxPhotos) * 100, bytes ? 1 : 0)}%`;
   const spaceText = t("usageOfMb", { n: mb(usage.photos), max: maxMb });
   return (
-    <section className={s.card} data-testid="account-space">
+    <Card className={s.card} testId="account-space">
       <h2>{t("usageTitle")}</h2>
       <div className={s.meter} data-level={level(spaceShare)} data-testid="account-space-photos">
         <div className={s.meterHead}>
@@ -186,7 +187,7 @@ function UsageCard({ usage }: { usage: AccountUsage }) {
         {t("usageHint")}
         {nearlyFull && usage.plan !== "pro" && <> <a href="#plan" className={s.more} data-testid="more-space">{t("moreSpace")}</a></>}
       </p>
-    </section>
+    </Card>
   );
 }
 
@@ -198,7 +199,7 @@ function PlanCard({ plan }: { plan: "free" | "pro" }) {
     { id: "pro", lines: [t("planPatterns", { n: PLAN_LIMITS.pro.patterns }), t("planSpaceGb", { n: Math.round(PLAN_LIMITS.pro.photos / 1073741824) }), t("planEverything")] },
   ] as const;
   return (
-    <section className={s.card} id="plan" data-testid="account-plan">
+    <Card className={s.card} id="plan" testId="account-plan">
       <h2>{t("planTitle")}</h2>
       <p className={ui.hint}>{t("planHint")}</p>
       <div className={s.plans}>
@@ -213,6 +214,6 @@ function PlanCard({ plan }: { plan: "free" | "pro" }) {
           </div>
         ))}
       </div>
-    </section>
+    </Card>
   );
 }

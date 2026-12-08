@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import type { Project } from "@/core/projects/projects";
-import { cx, ui } from "../common/widgets";
+
 import { useProgressOf } from "./Progress";
 import { ShareDialog } from "./Share";
 import s from "./projects.module.css";
+import { Button } from "../kit";
 
 /**
  * A project just finished (SPEC §15.91): its picture, what went into it — crosses, days, from when to when, hours —
@@ -51,8 +52,8 @@ export function Celebration({ p, picture, onClose }: { p: Project; picture: { sr
         <p className={s.celebrateName}>{t("celebrateBody", { name: p.name })}</p>
         {facts.length > 0 && <ul className={s.celebrateFacts}>{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
         <div className={s.celebrateButtons}>
-          <button type="button" className={ui.btn} onClick={() => setSharing(true)} data-testid="celebrate-share">{t("share")}</button>
-          <button type="button" className={cx(ui.btn, ui.primary)} autoFocus onClick={onClose} data-testid="celebrate-close">{t("celebrateClose")}</button>
+          <Button onClick={() => setSharing(true)} testId="celebrate-share">{t("share")}</Button>
+          <Button variant="primary" autoFocus onClick={onClose} testId="celebrate-close">{t("celebrateClose")}</Button>
         </div>
       </div>
       {sharing && <ShareDialog kind="project" project={p} picture={picture.src} photo={picture.photo} done={crosses} total={g.total} share={1} forecast={null}

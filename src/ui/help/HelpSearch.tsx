@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import s from "./help.module.css";
+import { SearchField } from "../kit";
 
 interface Item {
   href: string;
@@ -26,7 +27,7 @@ export function HelpSearch({ items, placeholder, noMatch }: { items: Item[]; pla
     : [];
   return (
     <>
-      <input className={s.search} type="search" placeholder={placeholder} aria-label={placeholder} value={query} onChange={(e) => setQuery(e.target.value)} autoFocus data-testid="help-search" />
+      <SearchField size="lg" label={placeholder} className={s.search} value={query} onChange={(v) => setQuery(v)} autoFocus testId="help-search" />
       {words.length > 0 && (found.length ? (
         <ul className={s.results}>
           {found.map(({ it }) => (

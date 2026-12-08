@@ -13,6 +13,7 @@ import { useCommand, useEditorState } from "../hooks/editor";
 import { NO_LOCKS, PatternUsesForm, brandChoices, locksOf, usesOf } from "../threads/PatternUsesForm";
 import { PresetList, SavePreset, presetOf } from "../threads/Presets";
 import s from "./newPattern.module.css";
+import { NumberField, controlClass } from "../kit";
 
 /**
  * New pattern (SPEC §9.3, §15.63, §15.64, §15.67): wide, two columns. On the left the name and size (with the finished
@@ -84,16 +85,16 @@ export function NewPatternForm({ doc, inventory, signedIn, onCreate, onClose }: 
         <div className={s.left}>
           <label className={s.field}>
             <span className={s.label}>{t("name")}</span>
-            <input className={ui.input} value={o.name} onChange={(e) => set({ ...o, name: e.target.value })} />
+            <input className={controlClass()} value={o.name} onChange={(e) => set({ ...o, name: e.target.value })} />
           </label>
           <div className={s.field}>
             <span className={s.label}>{t("size")}</span>
             <div className={s.sizeLine}>
               <span className={s.axis} aria-hidden>{t("w")}</span>
-              <input className={cx(ui.input, s.num)} type="number" min={MIN_SIZE} max={MAX_SIZE} aria-label={t("width")} value={o.w} onChange={(e) => set({ ...o, w: Number(e.target.value) })} onBlur={() => set({ ...o, w: clampSize(o.w) })} />
+              <NumberField className={s.num} min={MIN_SIZE} max={MAX_SIZE} label={t("width")} value={o.w} onChange={(v) => set({ ...o, w: Number(v) })} onBlur={() => set({ ...o, w: clampSize(o.w) })} />
               <span className={s.times}>×</span>
               <span className={s.axis} aria-hidden>{t("h")}</span>
-              <input className={cx(ui.input, s.num)} type="number" min={MIN_SIZE} max={MAX_SIZE} aria-label={t("height")} value={o.h} onChange={(e) => set({ ...o, h: Number(e.target.value) })} onBlur={() => set({ ...o, h: clampSize(o.h) })} />
+              <NumberField className={s.num} min={MIN_SIZE} max={MAX_SIZE} label={t("height")} value={o.h} onChange={(v) => set({ ...o, h: Number(v) })} onBlur={() => set({ ...o, h: clampSize(o.h) })} />
               <span className={s.unit}>{t("stitches")}</span>
             </div>
           </div>

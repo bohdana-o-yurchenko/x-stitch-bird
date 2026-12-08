@@ -4,9 +4,9 @@ import { useState } from "react";
 import { remembered } from "../threads/useChoice";
 import { useTranslations } from "next-intl";
 import { Icon } from "../common/Icon";
-import { cx, ui } from "../common/widgets";
-import { Card } from "./Card";
+import { cx } from "../common/widgets";
 import s from "./projects.module.css";
+import { Button, Card } from "../kit";
 
 const KEY = "stitchwork.queueIntroSeen";
 
@@ -23,7 +23,7 @@ export function QueueIntro() {
     } catch {}
   };
   return (
-    <Card title={t("introTitle")} testId="queue-intro" actions={<button type="button" className={cx(ui.btn, ui.sm)} onClick={close}>{t("introOk")}</button>}>
+    <Card title={t("introTitle")} testId="queue-intro" actions={<Button size="sm" onClick={close}>{t("introOk")}</Button>}>
       <ul className={s.introList}>
         <li><span className={s.introMark}><b>1</b></span>{t("introQueue")}</li>
         <li><span className={s.introMark}><Icon name="truck" size={15} /></span>{t("introComing")}</li>

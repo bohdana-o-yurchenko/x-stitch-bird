@@ -8,6 +8,7 @@ import { CopyCode, MoreFold, PanelShell } from "../threads/ColourPanel";
 import { UNKNOWN_SWATCH } from "../threads/ThreadList";
 import s from "../threads/colourPanel.module.css";
 import { useMaterialLabel } from "./materialLabel";
+import { Button } from "../kit";
 
 /**
  * One fabric (SPEC §15.69), beside the list or as a sheet: its swatch (drawn through DMC), maker, article, count,
@@ -62,9 +63,9 @@ export function FabricPanel({ fabric, sheet, all, onPick, onClose, onDuplicate, 
       </div>
 
       <div className={s.actions}>
-        {onEdit && <button type="button" className={cx(ui.btn, ui.sm)} onClick={onEdit}>{t("change")}</button>}
-        <button type="button" className={cx(ui.btn, ui.sm)} onClick={onDuplicate}>{t("duplicate")}</button>
-        {onDelete && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost, s.delete)} onClick={onDelete}>{t("delete")}</button>}
+        {onEdit && <Button size="sm" onClick={onEdit}>{t("change")}</Button>}
+        <Button size="sm" onClick={onDuplicate}>{t("duplicate")}</Button>
+        {onDelete && <Button variant="ghost" size="sm" className={s.delete} onClick={onDelete}>{t("delete")}</Button>}
       </div>
       {extra}
 

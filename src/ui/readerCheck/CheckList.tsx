@@ -3,8 +3,9 @@
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { MAX_NOTE, type CheckItem, type CheckSuite, type Mark, type Marks } from "@/core/readerCheck/types";
-import { cx, ui } from "../common/widgets";
+import { cx } from "../common/widgets";
 import s from "./check.module.css";
+import { Button, controlClass } from "../kit";
 
 /**
  * What's on the test chart, numbered as on it, under headings (SPEC §15.51). The one picked opens: how the file
@@ -61,13 +62,13 @@ export function CheckList({ suite, marks, selected, onSelect, onMark, lang }: {
                       {item.how && !item.absent && <p className={s.how}><span>{t("inFile")}</span> <code>{item.how[lang]}</code></p>}
                       {item.absent && <p className={s.absent}>{item.how?.[lang] ?? t("shouldBeMissing")}</p>}
                       <div className={s.marks}>
-                        <button type="button" className={cx(ui.btn, s.okBtn, m?.v === "ok" && s.okOn)} aria-pressed={m?.v === "ok"} onClick={() => onMark(item.id, m?.v === "ok" ? null : { v: "ok" })} data-testid="check-ok">✓ {t("ok")}</button>
-                        <button type="button" className={cx(ui.btn, s.badBtn, m?.v === "issue" && s.badOn)} aria-pressed={m?.v === "issue"} onClick={() => onMark(item.id, m?.v === "issue" ? null : { v: "issue" })} data-testid="check-issue">! {t("issue")}</button>
+                        <Button className={cx(s.okBtn, m?.v === "ok" && s.okOn)} aria-pressed={m?.v === "ok"} onClick={() => onMark(item.id, m?.v === "ok" ? null : { v: "ok" })} testId="check-ok">✓ {t("ok")}</Button>
+                        <Button className={cx(s.badBtn, m?.v === "issue" && s.badOn)} aria-pressed={m?.v === "issue"} onClick={() => onMark(item.id, m?.v === "issue" ? null : { v: "issue" })} testId="check-issue">! {t("issue")}</Button>
                       </div>
                       {m?.v === "issue" && (
                         <div className={s.noteRow}>
                           <textarea
-                            className={cx(ui.input, s.note)}
+                            className={cx(controlClass(), s.note)}
                             rows={2}
                             maxLength={MAX_NOTE}
                             placeholder={t("notePlaceholder")}
@@ -78,11 +79,11 @@ export function CheckList({ suite, marks, selected, onSelect, onMark, lang }: {
                             }}
                             data-testid="check-note"
                           />
-                          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => {
+                          <Button size="sm" onClick={() => {
                             const at = suite.items.findIndex((i) => i.id === item.id);
                             const next = [...suite.items.slice(at + 1), ...suite.items.slice(0, at)].find((i) => !marks[i.id]);
                             onSelect(next?.id ?? null);
-                          }}>{t("next")} →</button>
+                          }}>{t("next")} →</Button>
                         </div>
                       )}
                     </div>

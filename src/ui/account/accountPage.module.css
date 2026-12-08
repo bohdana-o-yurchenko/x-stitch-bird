@@ -44,15 +44,7 @@
   font-size: 28px;
   margin: 0 0 4px;
 }
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 18px 20px;
-  border: 1px solid var(--line2);
-  border-radius: 14px;
-  background: var(--panel);
-}
+/* an Account card (kit Card): only its words' looks here */
 .card h2 {
   font-size: 16px;
   margin: 0;
@@ -123,9 +115,6 @@
 }
 
 /* what can't be undone */
-.danger {
-  border-color: color-mix(in srgb, var(--danger) 45%, var(--line2));
-}
 .dangerBtn {
   align-self: flex-start;
 }

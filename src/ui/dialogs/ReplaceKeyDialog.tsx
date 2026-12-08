@@ -12,6 +12,7 @@ import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { useEntryLabel } from "../i18n/labels";
 import side from "../side/side.module.css";
 import s from "./replaceKey.module.css";
+import { SearchField } from "../kit";
 
 const UNIT = { thread: "cell", combo: "cell", bead: "bead", back: "segment", knot: "knot", special: "special" } as const;
 /** From this many entries on, a list gets its search box and kind groups (as the key does). */
@@ -163,7 +164,7 @@ function EntryList({ heading, entries, value, onChange, counts, onConfirm, autoF
   return (
     <div className={s.column} data-testid={testId}>
       <div className={s.heading}>{heading}</div>
-      {long && <input ref={search} className={ui.input} type="search" placeholder={t("search")} aria-label={`${heading}: ${t("search")}`} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={searchKeys} />}
+      {long && <SearchField label={`${heading}: ${t("search")}`} placeholder={t("search")} ref={search} value={query} onChange={(v) => setQuery(v)} onKeyDown={searchKeys} />}
       <div ref={list} className={s.list} role="listbox" tabIndex={0} aria-label={heading} aria-activedescendant={value ? id(value) : undefined} onKeyDown={move}>
         {!entries.length && empty && <p className={cx(ui.hint, s.empty)}>{empty}</p>}
         {entries.length > 0 && !shown.length && <p className={cx(ui.hint, s.empty)}>{t("noMatch")}</p>}

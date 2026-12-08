@@ -6,7 +6,8 @@ import { useSession } from "../account/useSession";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { useHomePath } from "../nav/useVisitor";
-import { cx, ui } from "./widgets";
+import { Bird } from "./EmptyState";
+import { buttonClass, Placeholder } from "../kit";
 
 /** 404, under the pages' bar: what happened, and the way home. */
 export function NotFound() {
@@ -15,12 +16,10 @@ export function NotFound() {
   const mainPage = useHomePath();
   return (
     <div className={home.page}>
-      <main className={cx(home.main, home.roleOnly)} data-testid="not-found">
-        <h1>{t("title")}</h1>
-        <p>{t("body")}</p>
-        <span className={home.roleButtons}>
-          <Link href={data?.user ? mainPage : "/"} className={cx(ui.btn, ui.primary)}>{t("home")}</Link>
-        </span>
+      <main className={home.main}>
+        <Placeholder kind="notFound" art={<Bird />} title={t("title")} hint={t("body")} testId="not-found">
+          <Link href={data?.user ? mainPage : "/"} className={buttonClass({ variant: "primary" })}>{t("home")}</Link>
+        </Placeholder>
       </main>
       <HomeFooter />
     </div>

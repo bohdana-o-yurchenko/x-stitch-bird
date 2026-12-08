@@ -8,13 +8,12 @@ import type { Library } from "@/editor/library";
 import { projectsStore } from "@/editor/projects";
 import type { PatternSummary } from "@/editor/types";
 import { Link, useRouter } from "@/i18n/navigation";
-import { cx, ui } from "../common/widgets";
-import { Card } from "./Card";
+import { ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { EmptyState } from "../common/EmptyState";
 import home from "../home/home.module.css";
 import { useChoice } from "../threads/useChoice";
-import { TopCard, TopCards } from "../home/Tiles";
+import { TopCard, TopCards } from "../common/Tiles";
 
 /** From this many projects on, the list gets search (as My designs). */
 const MANY = 8;
@@ -27,6 +26,7 @@ import { replaceProgress } from "@/editor/progress";
 import { useProjectsPage } from "./useProjectsPage";
 import { useKeptScroll } from "./keptScroll";
 import s from "./projects.module.css";
+import { Button, buttonClass, ButtonGroup, Card, GroupItem, Loading, Placeholder, SearchField } from "../kit";
 
 /**
  * Projects (SPEC §15.71, §15.77): on top the ones in focus (★, up to three being stitched) as big cards, today's
@@ -82,7 +82,7 @@ export default function ProjectsApp() {
     return true;
   };
   // one way in, whatever it is — finished before the app too (SPEC §15.81)
-  const newMenu = canEdit && <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => setAdding({})}>{t("add")}</button>;
+  const newMenu = canEdit && <Button variant="primary" onClick={() => setAdding({})}>{t("add")}</Button>;
 
   return (
     <div className={home.page}>
@@ -90,7 +90,7 @@ export default function ProjectsApp() {
         {notice && (
           <div className={home.banner} role="status">
             <p>{notice}</p>
-            <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setNotice(null)}>{t("ok")}</button>
+            <Button variant="ghost" size="sm" onClick={() => setNotice(null)}>{t("ok")}</Button>
           </div>
         )}
 
@@ -104,7 +104,7 @@ export default function ProjectsApp() {
 
         {missing > 0 && (
           <Card title={t("toBuyTab")} testId="projects-missing" meta={t("missingSummary", { colours: plan!.toBuy.threads.length + plan!.toBuy.beads.length, fabrics: plan!.toBuy.fabrics.length, projects: openCount })}
-            actions={<Link href="/shopping" className={cx(ui.btn, ui.sm)} data-testid="projects-to-buy">{t("shoppingList")}</Link>} />
+            actions={<Link href="/shopping" className={buttonClass({ size: "sm" })} data-testid="projects-to-buy">{t("shoppingList")}</Link>} />
         )}
 
         <QueueIntro />
@@ -113,7 +113,7 @@ export default function ProjectsApp() {
           <EmptyState testId="projects-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
             {canEdit && (
               <div className={home.emptyButtons}>
-                <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => setAdding({})} data-testid="project-add">{t("add")}</button>
+                <Button variant="primary" onClick={() => setAdding({})} testId="project-add">{t("add")}</Button>
               </div>
             )}
           </EmptyState>
@@ -123,24 +123,24 @@ export default function ProjectsApp() {
             <div className={home.listHead}>
               <h2>{t("all")}<span className={home.listCount}>{shown?.length ?? ""}</span></h2>
               <span className={home.spacer} />
-              {(list?.length ?? 0) > MANY && <input className={home.search} type="search" placeholder={t("searchProjects")} aria-label={t("searchProjects")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery("")} data-testid="projects-search" />}
+              {(list?.length ?? 0) > MANY && <SearchField size="md" label={t("searchProjects")} value={query} onChange={(v) => setQuery(v)} testId="projects-search" />}
               <span className={s.groupBy}>
                 <span className={ui.hint}>{t("groupBy")}</span>
-                <div className={ui.seg} role="radiogroup" aria-label={t("groupBy")}>
+                <ButtonGroup  label={t("groupBy")}>
                   {(["status", "maker"] as const).map((b) => (
-                    <button key={b} type="button" role="radio" aria-checked={by === b} className={cx(by === b && ui.on)} onClick={() => setBy(b)} data-testid={`group-by-${b}`}>{t(`groupBy_${b}`)}</button>
+                    <GroupItem key={b} on={by === b} onClick={() => setBy(b)} testId={`group-by-${b}`}>{t(`groupBy_${b}`)}</GroupItem>
                   ))}
-                </div>
+                </ButtonGroup>
               </span>
-              <div className={cx(ui.seg, home.viewSwitch)} role="group" aria-label={t("view")}>
+              <ButtonGroup mode="pressed" className={home.viewSwitch} label={t("view")}>
                 {(["gallery", "list"] as const).map((v) => (
-                  <button key={v} type="button" className={cx(view === v && ui.on)} aria-pressed={view === v} onClick={() => setView(v)} data-testid={`projects-view-${v}`}>{t(`view_${v}`)}</button>
+                  <GroupItem key={v} on={view === v} onClick={() => setView(v)} testId={`projects-view-${v}`}>{t(`view_${v}`)}</GroupItem>
                 ))}
-              </div>
-              <Link href="/projects/stats" className={ui.btn} data-testid="projects-stats">{t("statsLink")}</Link>
+              </ButtonGroup>
+              <Link href="/projects/stats" className={buttonClass()} data-testid="projects-stats">{t("statsLink")}</Link>
               <span data-testid="project-add">{newMenu}</span>
             </div>
-            {!list || !shown ? <p className={ui.hint}>{projects.failed ? t("unreachable") : t("loading")}</p>
+            {!list || !shown ? (projects.failed ? <Placeholder kind="error" size="sm" title={t("unreachable")} /> : <Loading>{t("loading")}</Loading>)
               : q && !shown.length ? <EmptyState title={t("noMatch")} />
               : <ProjectGroups lib={lib} list={shown} plans={plans} patternOf={patternOf} patterns={patterns} stash={stashList} view={view} by={by} canEdit={canEdit} onNotice={setNotice} />}
           </section>

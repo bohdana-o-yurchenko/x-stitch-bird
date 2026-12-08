@@ -7,6 +7,7 @@ import { ConfirmDelete, KeyIcon, cx, ui } from "../common/widgets";
 import { useCommand, useEditorState, useKeyNames } from "../hooks/editor";
 import { useEntryLabel } from "../i18n/labels";
 import s from "./status.module.css";
+import { Button } from "../kit";
 
 /** Appears only when marks exist (SPEC §15.5: no footprint when unused). */
 function AmbiguousStatus() {
@@ -23,7 +24,7 @@ function AmbiguousStatus() {
       <button type="button" className={s.link} aria-label={t("ambiguousClear")} onClick={() => setOpen(!open)}>▾</button>
       {open && (
         <span className={s.pop}>
-          <button type="button" className={cx(ui.btn, ui.sm, ui.deleteText)} onClick={() => { setOpen(false); setConfirm(true); }}>{t("ambiguousClear")}</button>
+          <Button variant="dangerText" size="sm" onClick={() => { setOpen(false); setConfirm(true); }}>{t("ambiguousClear")}</Button>
         </span>
       )}
       {confirm && (

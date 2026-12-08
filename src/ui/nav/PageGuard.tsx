@@ -6,10 +6,12 @@ import { canOpen, onlyRole, pageAt } from "@/core/nav/pages";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useSession } from "../account/useSession";
 import { NotFound } from "../common/NotFound";
-import { cx, ui } from "../common/widgets";
+
+import { Bird } from "../common/EmptyState";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { useHomePath, useVisitor } from "./useVisitor";
+import { Button, buttonClass, Placeholder } from "../kit";
 
 const Hold = createContext<() => void>(() => {});
 /** Keeps the page shown though its person is now signed out (the account was just deleted, and the page says so). */
@@ -57,7 +59,7 @@ function Waiting({ children }: { children: React.ReactNode }) {
   if (!late) return children;
   return (
     <Notice testId="account-unreachable" title={t("unreachableTitle")} body={t("unreachableBody")}>
-      <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => window.location.reload()}>{t("reload")}</button>
+      <Button variant="primary" onClick={() => window.location.reload()}>{t("reload")}</Button>
     </Notice>
   );
 }
@@ -67,7 +69,7 @@ export function SignInFirst({ title, body, onSignIn }: { title: string; body: st
   const t = useTranslations("guard");
   return (
     <Notice testId="sign-in-first" title={title} body={body}>
-      <button type="button" className={cx(ui.btn, ui.primary)} onClick={onSignIn}>{t("signIn")}</button>
+      <Button variant="primary" onClick={onSignIn}>{t("signIn")}</Button>
     </Notice>
   );
 }
@@ -78,8 +80,8 @@ export function NotForYou({ role, title, body }: { role: "design" | "stitch"; ti
   const mainPage = useHomePath();
   return (
     <Notice testId="not-for-you" title={title ?? t(`${role}Title`)} body={body ?? t(`${role}Body`)}>
-      <Link href={mainPage} className={cx(ui.btn, ui.primary)}>{t("home")}</Link>
-      <Link href="/support" className={ui.btn}>{t("writeToUs")}</Link>
+      <Link href={mainPage} className={buttonClass({ variant: "primary" })}>{t("home")}</Link>
+      <Link href="/support" className={buttonClass()}>{t("writeToUs")}</Link>
     </Notice>
   );
 }
@@ -87,10 +89,8 @@ export function NotForYou({ role, title, body }: { role: "design" | "stitch"; ti
 function Notice({ testId, title, body, children }: { testId: string; title: string; body: string; children: React.ReactNode }) {
   return (
     <div className={home.page}>
-      <main className={cx(home.main, home.roleOnly)} data-testid={testId}>
-        <h1>{title}</h1>
-        <p>{body}</p>
-        <span className={home.roleButtons}>{children}</span>
+      <main className={home.main}>
+        <Placeholder kind="notFound" art={<Bird />} title={title} hint={body} testId={testId}>{children}</Placeholder>
       </main>
       <HomeFooter />
     </div>

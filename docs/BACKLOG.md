@@ -32,8 +32,6 @@ These are in the stash / projects / shopping work that isn't released yet. Easie
 
 
 **Floss, Beads, Fabrics pages and forms**
-- **B48** Brand field: one dropdown that picks an existing brand or creates a new one. Today it works but looks
-  different from other dropdowns. Make it a shared component and use it in every form (see B64). — S
 - in stitcher mode the quick filter 'my own' is not usefull i suppose. i fid not use it once. DEBATABLE 
 
 **Editor**
@@ -108,9 +106,6 @@ Older (details below):
 
 
 GOAL 
-- **B64 UI review: shared components.** One component for each kind of thing — dropdowns, dropdowns that can create
-  (B48), tables, switches, button groups, menus, placeholders, loaders, previews. Things that are the same must look
-  the same. — L
 - **B65 Skeletons and animations everywhere.** Wherever something appears or hides — a skeleton while it loads, an
   animation when it comes and goes. One set of animations, smooth and the same everywhere. — M–L
 
@@ -141,7 +136,7 @@ GOAL
 2. **B63** and **B21** — storage audited, offline working on the web.
 3. The model in `core/` (stash, projects, calculator, progress) usable outside the web app, with no browser-only parts.
 4. **B67** — projects and the stash settled by real use, so the app isn't built on something about to change.
-5. **B64 / B65** — the design settled (components, animations), so the app follows one look.
+5. **B65** — the design settled (animations; the shared components are built, B64), so the app follows one look.
 6. **B62** — plans decided: what's free and what's Pro on mobile, and how app stores take payments.
 7. Sign-in that works in an app (Google, email code).
 

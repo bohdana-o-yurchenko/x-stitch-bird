@@ -82,8 +82,7 @@
   white-space: nowrap;
 }
 .matBox input,
-.matOnly input,
-.switch input {
+.matOnly input {
   margin: 0;
   width: 16px;
   height: 16px;
@@ -117,47 +116,6 @@
   line-height: 1.35;
   cursor: pointer;
 }
-/* beads on / off: a small switch */
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink);
-  font-size: 13px;
-  cursor: pointer;
-}
-.switch input {
-  appearance: none;
-  position: relative;
-  width: 30px;
-  height: 17px;
-  border-radius: 999px;
-  background: var(--line2);
-  transition: background 0.15s;
-  cursor: pointer;
-}
-.switch input::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform 0.15s;
-}
-.switch input:checked {
-  background: var(--accent);
-}
-.switch input:checked::after {
-  transform: translateX(13px);
-}
-.switch input:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 
 /* the pattern's one brand, shown, not chosen */
 .fixedBrand {
@@ -182,73 +140,7 @@
   position: sticky;
   top: 70px;
 }
-.brandItem {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-}
-button.brandItem,
-.brandPick {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.brandItem span,
-.brandPick span {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.brandItem small {
-  color: var(--muted);
-}
-.brandItem.on {
-  background: var(--surface);
-  font-weight: 600;
-}
-/* rename / delete: over the row's end, only while pointing at it — the name gets the whole width otherwise */
-.brandItem {
-  position: relative;
-}
-.brandTools {
-  position: absolute;
-  right: 4px;
-  display: none;
-  background: var(--surface);
-  border-radius: 6px;
-}
-.brandItem:hover .brandTools,
-.brandItem:focus-within .brandTools {
-  display: flex;
-}
-.brandTools button {
-  padding: 4px 5px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-  font-size: 13px;
-}
+
 .listSide {
   flex: 1;
   min-width: 0;
@@ -263,9 +155,7 @@ button.brandItem,
     flex-direction: row;
     flex-wrap: wrap;
   }
-  .brandItem {
-    width: auto;
-  }
+  
 }
 
 /* Floss / Beads (SPEC §15.57) */
@@ -345,69 +235,6 @@ button.brandItem,
 .familyName:hover span {
   color: var(--ink);
 }
-/* the quick filters, at the top of the brands — they change what all of them hold */
-.quick {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 4px 10px 12px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--line2);
-}
-.quickRow {
-  font-size: 14px;
-}
-.quickRow span {
-  flex: 1;
-}
-.quickRow small {
-  color: var(--muted);
-}
-/* a bead brand's series: one level under it, a thin line on the left */
-.brandGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-/* the fold: its height slides from nothing to the series' own */
-.fold {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows 0.22s ease, opacity 0.18s ease;
-}
-.fold.open {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-.fold > .branches {
-  min-height: 0;
-  overflow: hidden;
-}
-@media (prefers-reduced-motion: reduce) {
-  .fold {
-    transition: none;
-  }
-}
-.branches {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  /* the room above and below is the rows' own: a folded branch takes none at all */
-  margin-left: 14px;
-  padding-left: 6px;
-  border-left: 1px solid var(--line2);
-}
-.branches > :first-child {
-  margin-top: 2px;
-}
-.branches > :last-child {
-  margin-bottom: 6px;
-}
-button.branch {
-  padding: 5px 10px;
-  font-size: 13px;
-}
 
 /*
  * From 720 px the page itself doesn't scroll: it takes just the room under the bar, and the brands, the list and the
@@ -460,11 +287,7 @@ button.branch {
   .search {
     max-width: none;
   }
-  .quick {
-    width: 100%;
-    margin-bottom: 4px;
-    padding-bottom: 8px;
-  }
+  
 }
 /* the panel beside it leaves less room: the tools go on a second line rather than under the panel */
 .listHead {
@@ -483,19 +306,11 @@ button.branch {
     gap: 18px;
   }
 }
-/* in the brands' column, a row never grows taller to fill it */
-.brandList > .brandItem,
-.brandGroup > .brandItem,
-.branches > .brandItem {
-  flex: none;
-}
 .seriesSelect {
   display: none;
 }
 @media (max-width: 720px) {
-  .fold {
-    display: none;
-  }
+  
   .seriesSelect {
     display: block;
     max-width: 50%;
@@ -575,40 +390,10 @@ button.branch {
   flex-wrap: wrap;
   gap: 6px;
 }
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 11px;
-  border: 1px solid var(--line2);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-.chip:hover:not(:disabled) {
-  border-color: var(--accent);
-}
-.chip:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.chip.chipOn {
-  border-color: var(--accent);
-  background: var(--sel);
-  font-weight: 600;
-}
 .tick {
   width: 10px;
   color: var(--accent);
   font-weight: 700;
-}
-.chipAdd {
-  border-style: dashed;
-  color: var(--muted);
 }
 .chipNew.chipNew {
   width: 150px;
@@ -839,7 +624,7 @@ button.branch {
 .pickCompact .chips {
   gap: 4px;
 }
-.pickCompact .chip {
+.pickCompact .chips > button {
   height: 24px;
   padding: 0 9px;
   font-size: 12px;
@@ -847,21 +632,6 @@ button.branch {
 .pickCompact .chipNew.chipNew {
   height: 24px;
   font-size: 12px;
-}
-
-/* my stash's filters (SPEC §15.78): one at a time, under a heading */
-.quickGroup {
-  padding-top: 10px;
-}
-.quickTitle {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.quickEmpty {
-  opacity: 0.55;
 }
 
 /* the Shopping view's cart in the view switch */

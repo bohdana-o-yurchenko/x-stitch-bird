@@ -52,33 +52,6 @@
   background: var(--line2);
   margin: 0 3px;
 }
-.sizes {
-  display: flex;
-  border: 1px solid var(--line2);
-  border-radius: 7px;
-  overflow: hidden;
-  height: 30px;
-  background: var(--surface);
-}
-.sizes button {
-  min-width: 22px;
-  border: 0;
-  border-right: 1px solid var(--line2);
-  background: transparent;
-  font-size: 12.5px;
-  font-variant-numeric: tabular-nums;
-  padding: 0 4px;
-}
-.sizes button:last-child {
-  border-right: 0;
-}
-.sizes button:hover {
-  background: var(--sel);
-}
-.sizes button.on {
-  background: var(--strong);
-  color: var(--on-strong);
-}
 /* a special stitch's turn, between ↺ and ↻ */
 .turnAngle {
   display: flex;
@@ -91,20 +64,13 @@
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
-.sizes button:first-child + .turnAngle {
+button + .turnAngle {
   border-left: 0;
 }
+/* the shortcuts (a kit Popover): wide, three columns */
 .shortcuts {
-  position: fixed;
-  z-index: 85;
   width: min(940px, calc(100vw - 16px));
-  max-height: calc(100vh - 80px);
-  overflow-y: auto;
   padding: 18px 22px 18px;
-  background: var(--panel);
-  border: 1px solid var(--line2);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
   font-size: 13px;
 }
 .shortcuts h3 {
@@ -160,10 +126,10 @@
   background: var(--surface);
   white-space: nowrap;
 }
-.sizes.idle {
+.idle {
   opacity: 0.45;
 }
-.sizes.idle:hover {
+.idle:hover {
   opacity: 0.8;
 }
 /* the image behind the chart is being edited: the tools wait */

@@ -8,9 +8,10 @@ import type { Library } from "@/editor/library";
 import { projectPhotoUrl } from "@/editor/projects";
 import type { PatternSummary } from "@/editor/types";
 import { downloadFile } from "@/platform/files";
-import { Modal, cx, ui } from "../common/widgets";
+import { Modal, ui } from "../common/widgets";
 import { percent } from "./Progress";
 import s from "./projects.module.css";
+import { ButtonGroup, Checkbox, GroupItem, Loading } from "../kit";
 
 /*
  * Pictures to share (SPEC §15.76): *My year in stitching* and a project's progress (or *Finished!*), drawn on a canvas
@@ -219,16 +220,15 @@ export function ShareDialog(props: ShareData & { onClose: () => void }) {
   return (
     <Modal title={t("shareTitle")} wide onClose={props.onClose} buttons={[{ label: t("close") }, ...(canShare ? [{ label: t("shareButton"), onClick: share }] : []), { label: t("saveImage"), primary: true, onClick: save }]}>
       <div className={s.shareBox} data-testid="share-dialog">
-        <div className={s.sharePreview}>{pictures ? <canvas ref={canvas} /> : <p className={ui.hint}>{t("loading")}</p>}</div>
+        <div className={s.sharePreview}>{pictures ? <canvas ref={canvas} /> : <Loading>{t("loading")}</Loading>}</div>
         <div className={s.form}>
-          <div className={ui.seg} role="radiogroup" aria-label={t("shareSize")}>
-            {(Object.keys(SIZES) as Size[]).map((x) => <button key={x} type="button" role="radio" aria-checked={size === x} className={cx(size === x && ui.on)} onClick={() => setSize(x)}>{t(`shareSize_${x}`)}</button>)}
-          </div>
+          <ButtonGroup  label={t("shareSize")}>
+            {(Object.keys(SIZES) as Size[]).map((x) => <GroupItem key={x} on={size === x} onClick={() => setSize(x)}>{t(`shareSize_${x}`)}</GroupItem>)}
+          </ButtonGroup>
           {lines.map((k) => (
-            <label key={k} className={ui.chk}>
-              <input type="checkbox" checked={parts[k]} onChange={(e) => setParts({ ...parts, [k]: e.target.checked })} />
+            <Checkbox onChange={(v) => setParts({ ...parts, [k]: v })} checked={!!parts[k]} key={k}>
               {t(`sharePart_${k}`)}
-            </label>
+            </Checkbox>
           ))}
           <p className={ui.hint}>{t("shareHint")}</p>
         </div>

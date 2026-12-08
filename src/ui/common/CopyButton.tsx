@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { copyText } from "@/platform/files";
 import { Icon } from "./Icon";
 import { cx } from "./widgets";
-import s from "./buyTable.module.css";
+import s from "./colourCell.module.css";
 
 /** Copies a colour's code, beside its row's button; ✓ for a moment. */
 export function CopyButton({ text }: { text: string }) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { cx } from "../common/widgets";
+import { Switch, Tree, TreeFilters, treeFilterClass, type TreeNode } from "../kit";
 import s from "./threads.module.css";
 
 /** A quick filter over every brand ("Only mine", "In my patterns", "My stash"). */
@@ -42,70 +42,45 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
   all?: { label: string; count: number };
 }) {
   const t = useTranslations("threadsPage");
+  const filter = (q: QuickFilter, faded = false) => (
+    <Switch key={q.id} className={treeFilterClass(faded)} labelTestId={q.id} checked={q.on} onChange={q.set} count={q.count}>{q.label}</Switch>
+  );
+  const nodes: TreeNode[] = brands.filter(([b, n]) => !filtering || n > 0 || brand === b).map(([b, n]) => {
+    const own = tools?.(b);
+    const open = brand === b;
+    return {
+      key: b,
+      label: labelOf ? labelOf(b) : b,
+      count: n,
+      current: open && !series,
+      onSelect: () => onBrand(b),
+      open,
+      branchesLabel: t("series"),
+      branchesTestId: "bead-series",
+      branches: (seriesOf?.(b) ?? []).map(([x, c]) => ({ key: x, label: x, count: c, current: open && series === x, onSelect: () => onSeries(x) })),
+      tools: own && (
+        <>
+          <button type="button" title={t("renameBrand", { brand: b })} aria-label={t("renameBrand", { brand: b })} onClick={own.rename}>✎</button>
+          <button type="button" title={t("deleteBrand", { brand: b })} aria-label={t("deleteBrand", { brand: b })} onClick={own.remove}>🗑</button>
+        </>
+      ),
+    };
+  });
+  nodes.push({ key: "\u0000all", label: all?.label ?? t("allBrands"), count: all?.count ?? brands.reduce((n, [, c]) => n + c, 0), current: !brand, onSelect: () => onBrand(null) });
   return (
-    <nav className={s.brandList} aria-label={t("brands")} data-testid={testId}>
-      {/* across every brand: which colours the brands below hold */}
-      {quick.length > 0 && (
-        <div className={s.quick}>
-          {quick.map((q) => (
-            <label key={q.id} className={cx(s.switch, s.quickRow)} data-testid={q.id}>
-              <input type="checkbox" checked={q.on} onChange={(e) => q.set(e.target.checked)} />
-              <span>{q.label}</span>
-              <small>{q.count}</small>
-            </label>
-          ))}
-        </div>
-      )}
-      {stash && (
-        <div className={cx(s.quick, s.quickGroup)} role="group" aria-label={stash.title} data-testid="stash-filters">
-          <span className={s.quickTitle}>{stash.title}</span>
-          {stash.items.map((q) => (
-            <label key={q.id} className={cx(s.switch, s.quickRow, q.count === 0 && !q.on && s.quickEmpty)} data-testid={q.id}>
-              <input type="checkbox" checked={q.on} onChange={(e) => q.set(e.target.checked)} />
-              <span>{q.label}</span>
-              <small>{q.count}</small>
-            </label>
-          ))}
-        </div>
-      )}
-      {brands.filter(([b, n]) => !filtering || n > 0 || brand === b).map(([b, n]) => {
-        const own = tools?.(b);
-        const open = brand === b, list = seriesOf?.(b) ?? [];
-        return (
-          <div key={b} className={s.brandGroup}>
-            <div className={cx(s.brandItem, open && !series && s.on)}>
-              <button type="button" className={s.brandPick} onClick={() => onBrand(b)} aria-current={(open && !series) || undefined}>
-                <span>{labelOf ? labelOf(b) : b}</span>
-                <small>{n}</small>
-              </button>
-              {own && (
-                <span className={s.brandTools}>
-                  <button type="button" title={t("renameBrand", { brand: b })} aria-label={t("renameBrand", { brand: b })} onClick={own.rename}>✎</button>
-                  <button type="button" title={t("deleteBrand", { brand: b })} aria-label={t("deleteBrand", { brand: b })} onClick={own.remove}>🗑</button>
-                </span>
-              )}
-            </div>
-            {list.length > 0 && (
-              // always there, folded away unless its brand is chosen: opening and closing slide
-              <div className={cx(s.fold, open && s.open)} inert={!open}>
-                <div className={s.branches} role="group" aria-label={t("series")} data-testid={open ? "bead-series" : undefined}>
-                  {list.map(([x, c]) => (
-                    <button key={x} type="button" className={cx(s.brandItem, s.branch, open && series === x && s.on)} aria-current={(open && series === x) || undefined} onClick={() => onSeries(x)}>
-                      <span>{x}</span>
-                      <small>{c}</small>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        );
-      })}
-      <button type="button" className={cx(s.brandItem, !brand && s.on)} onClick={() => onBrand(null)} aria-current={!brand || undefined}>
-        <span>{all?.label ?? t("allBrands")}</span>
-        <small>{all?.count ?? brands.reduce((n, [, c]) => n + c, 0)}</small>
-      </button>
-    </nav>
+    <Tree
+      className={s.brandList}
+      label={t("brands")}
+      testId={testId}
+      nodes={nodes}
+      filters={
+        <>
+          {/* across every brand: which colours the brands below hold */}
+          {quick.length > 0 && <TreeFilters>{quick.map((q) => filter(q))}</TreeFilters>}
+          {stash && <TreeFilters title={stash.title} testId="stash-filters">{stash.items.map((q) => filter(q, q.count === 0 && !q.on))}</TreeFilters>}
+        </>
+      }
+    />
   );
 }
 

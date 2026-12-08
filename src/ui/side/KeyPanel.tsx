@@ -12,6 +12,7 @@ import s from "./side.module.css";
 import { useUsage } from "./useUsage";
 import { isPointBead } from "@/core/entryKinds/registry";
 import { HelpLink } from "../common/HelpLink";
+import { Button, IconButton, SearchField, Select } from "../kit";
 
 const UNIT = { thread: "cell", combo: "cell", bead: "bead", back: "segment", knot: "knot", special: "special" } as const;
 
@@ -124,8 +125,8 @@ export function KeyPanel() {
           <div className={s.sub}>{t(`unit.${isPointBead(e) ? "bead" : UNIT[e.t]}`, { count: n })}</div>
         </div>
         <div className={s.actions} data-testid="key-entry-actions">
-          <button type="button" className={ui.iconbtn} title={t("duplicate")} aria-label={t("duplicate")} onClick={(ev) => { ev.stopPropagation(); run("key.duplicate", i); }}><Icon name="duplicate" size={16} /></button>
-          <button type="button" className={ui.iconbtn} title={t("edit")} aria-label={t("edit")} onClick={(ev) => { ev.stopPropagation(); run("key.edit", i); }}><Icon name="pencil" size={16} /></button>
+          <IconButton label={t("duplicate")} onClick={(ev) => { ev.stopPropagation(); run("key.duplicate", i); }}><Icon name="duplicate" size={16} /></IconButton>
+          <IconButton label={t("edit")} onClick={(ev) => { ev.stopPropagation(); run("key.edit", i); }}><Icon name="pencil" size={16} /></IconButton>
           <DeleteButton label={t("delete")} onClick={() => run("key.requestDelete", i)} />
         </div>
       </div>
@@ -138,18 +139,18 @@ export function KeyPanel() {
         <HelpLink to="key#add" className={s.headHelp} />
         <span className={s.count}>{all.length ? t("count", { count: all.length }) : ""}</span>
         <span className={s.spacer} />
-        <button type="button" className={cx(ui.tool, highlight && ui.on)} title={t("highlight")} aria-label={t("highlight")} aria-pressed={highlight} data-testid="highlight-toggle" data-guide="highlight" onClick={() => run("view.toggleHighlight")}><Icon name="highlight" size={18} /></button>
-        <button type="button" className={cx(ui.btn, ui.sm, ui.primary)} data-guide="add-key" onClick={() => run("key.add")}>{t("add")}</button>
+        <IconButton kind="tool" label={t("highlight")} pressed={highlight} testId="highlight-toggle" data-guide="highlight" onClick={() => run("view.toggleHighlight")}><Icon name="highlight" size={18} /></IconButton>
+        <Button variant="primary" size="sm" data-guide="add-key" onClick={() => run("key.add")}>{t("add")}</Button>
       </div>
       {long && (
         <div className={s.keyTools} data-no-shortcuts data-testid="key-tools">
           <div className={s.keySearch}>
-            <input className={ui.input} type="search" placeholder={t("search")} aria-label={t("search")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery("")} />
+            <SearchField label={t("search")} value={query} onChange={(v) => setQuery(v)} />
           </div>
-          <select className={ui.input} aria-label={t("sortLabel")} title={t("sortLabel")} value={view.sort} onChange={(e) => change({ sort: e.target.value as KeySort })}>
+          <Select label={t("sortLabel")} title={t("sortLabel")} value={view.sort} onChange={(v) => change({ sort: v as KeySort })}>
             {SORTS.map((id) => <option key={id} value={id}>{t(`sort.${id}`)}</option>)}
-          </select>
-          <button type="button" className={cx(ui.tool, view.grouped && ui.on)} title={t("group")} aria-label={t("group")} aria-pressed={view.grouped} onClick={() => change({ grouped: !view.grouped })}><Icon name="group" size={17} /></button>
+          </Select>
+          <IconButton kind="tool" label={t("group")} pressed={view.grouped} onClick={() => change({ grouped: !view.grouped })}><Icon name="group" size={17} /></IconButton>
         </div>
       )}
       <div ref={listRef} className={s.keyList} data-shrink data-testid="key-list">
@@ -157,7 +158,7 @@ export function KeyPanel() {
           <div className={s.empty}>
             <p>{t("empty")}</p>
             <p className={ui.hint}>{t("emptyHint")}</p>
-            <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => run("key.add")}>{t("add")}</button>
+            <Button variant="primary" onClick={() => run("key.add")}>{t("add")}</Button>
           </div>
         )}
         {all.length > 0 && !groups.length && <p className={cx(ui.hint, s.noMatch)}>{t("noMatch")}</p>}

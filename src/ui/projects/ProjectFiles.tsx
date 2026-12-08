@@ -10,12 +10,12 @@ import type { PatternSummary } from "@/editor/types";
 import { EDITOR, Link, useRouter } from "@/i18n/navigation";
 import { downloadFile } from "@/platform/files";
 import { useRoles } from "../account/mode";
-import { Dropdown, cx, ui } from "../common/widgets";
+import { cx, ui } from "../common/widgets";
 import { exportItems } from "../common/exportItems";
-import { usePreview } from "../home/Tiles";
-import { Card } from "./Card";
+import { usePreview } from "../common/Tiles";
 import { projectNeeds } from "./needs";
 import s from "./projects.module.css";
+import { Button, buttonClass, Card, Menu } from "../kit";
 
 const kb = (bytes: number) => Math.max(1, Math.round(bytes / 1024));
 
@@ -80,8 +80,8 @@ export function ProjectFiles({ p, lib, pattern, canEdit, onPatterns, onNotice }:
       {p.file && (
         <Card title={t("originalFile")} testId="project-file"
           actions={<>
-            {couldOpen && <button type="button" className={cx(ui.btn, ui.sm)} disabled={!!busy || full || !room} title={full ? t("patternsFull", { max: room!.max }) : t("openAndEditHint")} onClick={() => void open()} data-testid="file-open">{t(busy === "open" ? "openingFile" : "openAndEdit")}</button>}
-            <button type="button" className={cx(ui.btn, ui.sm)} disabled={!!busy} onClick={() => void download()} data-testid="file-download">{t("downloadFile")}</button>
+            {couldOpen && <Button size="sm" disabled={!!busy || full || !room} title={full ? t("patternsFull", { max: room!.max }) : t("openAndEditHint")} onClick={() => void open()} testId="file-open">{t(busy === "open" ? "openingFile" : "openAndEdit")}</Button>}
+            <Button size="sm" disabled={!!busy} onClick={() => void download()} testId="file-download">{t("downloadFile")}</Button>
           </>}>
           <div className={s.fileRow}>
             <span className={cx(s.thumb, s.fileTile)} aria-hidden>{ext ? `.${ext}` : ""}</span>
@@ -102,9 +102,9 @@ function OwnPattern({ lib, pattern, designer, busy, onSave }: { lib: Library; pa
   return (
     <Card title={t("ownPattern")} testId="project-own-pattern"
       actions={<>
-        {designer && <Link href={{ pathname: EDITOR, query: { open: pattern.id } }} className={cx(ui.btn, ui.sm)} data-testid="project-open-pattern">{t("editPattern")}</Link>}
+        {designer && <Link href={{ pathname: EDITOR, query: { open: pattern.id } }} className={buttonClass({ size: "sm" })} data-testid="project-open-pattern">{t("editPattern")}</Link>}
         {/* the editor's Export, item for item */}
-        <Dropdown className={cx(ui.btn, ui.sm)} testId="pattern-export" items={exportItems(tf, onSave, { pdfHint: t("pdfLastSettings") })}
+        <Menu className={buttonClass({ size: "sm" })} testId="pattern-export" items={exportItems(tf, onSave, { pdfHint: t("pdfLastSettings") })}
           label={busy && busy !== "open" && busy !== "file" ? <><span className={s.exportSpin} aria-hidden />{t("exporting")}</> : <>{tf("export")} ▾</>} />
       </>}>
       <div className={s.fileRow}>

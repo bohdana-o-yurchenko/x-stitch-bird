@@ -1,0 +1,60 @@
+/* section: the side panel's sections — a tinted header band with a clear edge, titled like "Key" */
+.section {
+  border-top: 1px solid var(--line2);
+}
+.section > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  background: var(--bg);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.section > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 2px 0 1px;
+  border-right: 1.8px solid var(--muted);
+  border-bottom: 1.8px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.section[open] > summary::before {
+  transform: rotate(45deg) translate(-2px, -1px);
+}
+.section > summary:hover {
+  background: var(--sel2);
+}
+.section[open] > summary {
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* inline: "▸ More" inside a form or a panel */
+.inline > summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 13px;
+  list-style: none;
+}
+.inline > summary::before {
+  content: "▸ ";
+  color: var(--muted);
+}
+.inline[open] > summary::before {
+  content: "▾ ";
+}
+.inline[open] > summary {
+  margin-bottom: 8px;
+}
+
+.section > summary::-webkit-details-marker,
+.inline > summary::-webkit-details-marker {
+  display: none;
+}

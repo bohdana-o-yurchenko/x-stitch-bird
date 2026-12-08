@@ -58,6 +58,26 @@ const eslintConfig = defineConfig([
       "no-restricted-imports": ["error", { patterns: [{ group: ["@/persistence/*", "**/persistence/*"], message: "UI talks to the editor, not to storage." }] }],
     },
   },
+  {
+    // B64: the kit is plain — React, its CSS and the tokens; texts and data come in as props
+    files: ["src/ui/kit/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [{ group: ["@/*", "../*", "next", "next/*", "next-intl", "next-intl/*", "zustand", "zustand/*"], message: "The kit takes only React, its own files and the design tokens (B64)." }] }],
+    },
+  },
+  {
+    // B64: one part for each kind of thing — these come from src/ui/kit, not built by hand
+    files: ["src/ui/**/*.tsx"],
+    ignores: ["src/ui/kit/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...["select", "table", "details", "datalist"].map((el) => ({ selector: `JSXOpeningElement[name.name="${el}"]`, message: `Use the kit's part instead of a raw <${el}> (src/ui/kit, B64).` })),
+        ...["checkbox", "radio", "search", "number"].map((type) => ({ selector: `JSXOpeningElement[name.name="input"] > JSXAttribute[name.name="type"][value.value="${type}"]`, message: `Use the kit's Checkbox / Switch / Radio / SearchField / NumberField instead of <input type="${type}"> (B64).` })),
+        ...["switch", "menu", "tablist", "tree", "combobox"].map((role) => ({ selector: `JSXAttribute[name.name="role"][value.value="${role}"]`, message: `role="${role}" is the kit's (Switch, Menu, Tabs, Tree, Combobox, ButtonGroup — B64).` })),
+      ],
+    },
+  },
   globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts", "index.html", "playwright-report/**", "test-results/**"]),
 ]);
 

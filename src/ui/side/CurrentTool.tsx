@@ -4,11 +4,12 @@ import { useTranslations } from "next-intl";
 import { HOLD_BINDINGS, shortcutLabel } from "@/editor/shortcuts/keymap";
 import { resolveTool } from "@/editor/tools/registry";
 import { Icon } from "../common/Icon";
-import { KeyIcon, cx, ui } from "../common/widgets";
+import { KeyIcon, cx } from "../common/widgets";
 import { useCommand, useEditor, useEditorState, useKeyNames } from "../hooks/editor";
 import { useEntryLabel } from "../i18n/labels";
 import s from "./side.module.css";
 import { HelpLink } from "../common/HelpLink";
+import { Button } from "../kit";
 
 /** Tools that put the active entry on the chart; for the others the entry is shown dimmed. */
 const USES_ENTRY = new Set(["pencil", "line", "rect", "filledRect", "fill", "partial", "backstitch", "knot", "special"]);
@@ -73,7 +74,7 @@ export function CurrentTool() {
           <div className={s.title}>{entry ? entry.title : t("noEntry")}</div>
           <div className={s.sub}>{entry ? entry.sub : t("noEntryHint")}</div>
         </div>
-        {active > 0 && <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => run("key.edit", active)}>{t("edit")}</button>}
+        {active > 0 && <Button size="sm" onClick={() => run("key.edit", active)}>{t("edit")}</Button>}
       </div>
     </section>
   );

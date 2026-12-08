@@ -5,9 +5,10 @@ import { useTranslations } from "next-intl";
 import type { Rect } from "@/core/pattern/types";
 import { ROTATION_MAX, ROTATION_STEP } from "@/core/underlay/underlay";
 import { Icon } from "../common/Icon";
-import { ConfirmDelete, cx, ui } from "../common/widgets";
+import { ConfirmDelete, ui } from "../common/widgets";
 import { useCommand, useEditorState, useKeyNames } from "../hooks/editor";
 import s from "./side.module.css";
+import { Button, ButtonGroup, Disclosure, GroupItem, IconButton, NumberField, Select, Switch, fieldClass } from "../kit";
 
 const round = (v: number) => Math.round(v * 100) / 100;
 
@@ -26,7 +27,7 @@ export function UnderlayPanel({ title }: { title: string }) {
         <div className={s.group}>
           <h4 className={s.groupTitle}>{title}</h4>
           <p className={ui.hint} style={{ margin: 0 }}>{t("addHint")}</p>
-          <button type="button" className={cx(ui.btn, ui.sm, ui.primary)} style={{ alignSelf: "flex-start" }} onClick={() => run("underlay.pick")} data-testid="underlay-add">{t("add")}</button>
+          <Button variant="primary" size="sm" style={{ alignSelf: "flex-start" }} onClick={() => run("underlay.pick")} testId="underlay-add">{t("add")}</Button>
         </div>
       </div>
     );
@@ -34,10 +35,9 @@ export function UnderlayPanel({ title }: { title: string }) {
   const editing = !u.behind;
   const setRect = (patch: Partial<Rect>) => run("underlay.update", { rect: { ...u.rect, ...patch } });
   const num = (key: keyof Rect, label: string) => (
-    <label className={ui.field}>
+    <label className={fieldClass}>
       {label}
-      <input type="number" step={0.1} min={key === "w" || key === "h" ? 1 : undefined} value={round(u.rect[key])}
-        onChange={(e) => Number.isFinite(e.target.valueAsNumber) && setRect({ [key]: (key === "w" || key === "h") ? Math.max(1, e.target.valueAsNumber) : e.target.valueAsNumber })} />
+      <NumberField step={0.1} min={key === "w" || key === "h" ? 1 : undefined} value={round(u.rect[key])} onChange={(v) => Number.isFinite(Number(v)) && setRect({ [key]: (key === "w" || key === "h") ? Math.max(1, Number(v)) : Number(v) })} />
     </label>
   );
   return (
@@ -47,32 +47,30 @@ export function UnderlayPanel({ title }: { title: string }) {
         {/* a PDF: its pages, one at a time behind the chart, each where it was placed (SPEC §15.41) */}
         {u.pdf && u.pdf.pages > 1 && (
           <div className={s.prow} data-testid="underlay-pages">
-            <button type="button" className={ui.pager} disabled={pageBusy || u.pdf.page <= 1} title={t("prevPage")} aria-label={t("prevPage")} onClick={() => run("underlay.page", u.pdf!.page - 1)}>‹</button>
-            <select className={cx(ui.input, s.prowGrow)} aria-label={t("page")} value={u.pdf.page} disabled={pageBusy} onChange={(e) => run("underlay.page", Number(e.target.value))} data-testid="underlay-page">
+            <IconButton kind="pager" label={t("prevPage")} disabled={pageBusy || u.pdf.page <= 1} onClick={() => run("underlay.page", u.pdf!.page - 1)}>‹</IconButton>
+            <Select className={s.prowGrow} label={t("page")} value={u.pdf.page} disabled={pageBusy} onChange={(v) => run("underlay.page", Number(v))} testId="underlay-page">
               {Array.from({ length: u.pdf.pages }, (_, i) => <option key={i} value={i + 1}>{t("pageOf", { page: i + 1, pages: u.pdf!.pages })}</option>)}
-            </select>
-            <button type="button" className={ui.pager} disabled={pageBusy || u.pdf.page >= u.pdf.pages} title={t("nextPage")} aria-label={t("nextPage")} onClick={() => run("underlay.page", u.pdf!.page + 1)}>›</button>
+            </Select>
+            <IconButton kind="pager" label={t("nextPage")} disabled={pageBusy || u.pdf.page >= u.pdf.pages} onClick={() => run("underlay.page", u.pdf!.page + 1)}>›</IconButton>
           </div>
         )}
         {pageBusy && <p className={s.prowNote} style={{ margin: 0 }} role="status">{t("drawingPage")}</p>}
-        <label className={s.switch}>
-          <input type="checkbox" role="switch" checked={u.behind} onChange={(e) => run("underlay.update", { behind: e.target.checked, visible: true })} />
+        <Switch onChange={(v) => run("underlay.update", { behind: v, visible: true })} checked={u.behind}>
           <b>{t("behind")}</b>
-        </label>
+        </Switch>
         <div className={s.prow}>
-          <label className={s.switch}>
-            <input type="checkbox" role="switch" checked={u.visible} onChange={(e) => run("underlay.update", { visible: e.target.checked })} />
+          <Switch onChange={(v) => run("underlay.update", { visible: v })} checked={u.visible}>
             {t("show")}
-          </label>
+          </Switch>
           <input type="range" className={s.prowGrow} aria-label={t("opacity")} title={t("opacity")} min={10} max={100} value={Math.round(u.opacity * 100)} style={{ accentColor: "var(--accent)" }} onChange={(e) => run("underlay.update", { opacity: Number(e.target.value) / 100 })} />
         </div>
         {/* editing: what the pointer does, and how */}
         {editing ? (
           <>
-            <div className={ui.seg} style={{ alignSelf: "flex-start" }}>
-              <button type="button" className={cx(u.tool === "move" && ui.on)} onClick={() => run("underlay.update", { tool: "move" })}>{t("move")}</button>
-              <button type="button" className={cx(u.tool === "crop" && ui.on)} onClick={() => run("underlay.update", { tool: "crop" })}>{t("crop")}</button>
-            </div>
+            <ButtonGroup mode="pressed" className={s.selfStart}>
+              <GroupItem on={u.tool === "move"} onClick={() => run("underlay.update", { tool: "move" })}>{t("move")}</GroupItem>
+              <GroupItem on={u.tool === "crop"} onClick={() => run("underlay.update", { tool: "crop" })}>{t("crop")}</GroupItem>
+            </ButtonGroup>
             <p className={s.prowNote} style={{ margin: 0 }}>{t("editHint", keys)}</p>
           </>
         ) : (
@@ -83,32 +81,30 @@ export function UnderlayPanel({ title }: { title: string }) {
         <h4 className={s.groupTitle}>{t("adjust")}</h4>
         <div className={s.prow}>
           <span className={s.prowLabel}>{t("rotation")}</span>
-          <input className={ui.input} type="number" step={0.1} min={-ROTATION_MAX} max={ROTATION_MAX} value={round(rotation)} aria-label={t("rotation")} data-testid="underlay-rotation" style={{ maxWidth: 76 }}
-            onChange={(e) => run("underlay.setRotation", e.target.valueAsNumber)} />
-          <button type="button" className={cx(ui.btn, ui.sm)} title={t("rotateLeft")} aria-label={t("rotateLeft")} onClick={() => run("underlay.setRotation", rotation - ROTATION_STEP)}>↺</button>
-          <button type="button" className={cx(ui.btn, ui.sm)} title={t("rotateRight")} aria-label={t("rotateRight")} onClick={() => run("underlay.setRotation", rotation + ROTATION_STEP)}>↻</button>
-          <button type="button" className={cx(ui.btn, ui.sm)} disabled={!rotation} onClick={() => run("underlay.setRotation", 0)}>{t("rotationReset")}</button>
+          <NumberField step={0.1} min={-ROTATION_MAX} max={ROTATION_MAX} value={round(rotation)} label={t("rotation")} testId="underlay-rotation" style={{ maxWidth: 76 }} onChange={(v) => run("underlay.setRotation", Number(v))} />
+          <Button size="sm" title={t("rotateLeft")} aria-label={t("rotateLeft")} onClick={() => run("underlay.setRotation", rotation - ROTATION_STEP)}>↺</Button>
+          <Button size="sm" title={t("rotateRight")} aria-label={t("rotateRight")} onClick={() => run("underlay.setRotation", rotation + ROTATION_STEP)}>↻</Button>
+          <Button size="sm" disabled={!rotation} onClick={() => run("underlay.setRotation", 0)}>{t("rotationReset")}</Button>
         </div>
         <div className={s.buttons}>
-          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => run("underlay.openStraighten")}>{t("straighten")}</button>
-          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => run("underlay.fit")}>{t("fit")}</button>
-          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => run("underlay.resetCrop")}>{t("resetCrop")}</button>
+          <Button size="sm" onClick={() => run("underlay.openStraighten")}>{t("straighten")}</Button>
+          <Button size="sm" onClick={() => run("underlay.fit")}>{t("fit")}</Button>
+          <Button size="sm" onClick={() => run("underlay.resetCrop")}>{t("resetCrop")}</Button>
         </div>
-        <details className={s.fold}>
-          <summary>{t("exactPosition")}</summary>
+        <Disclosure summary={t("exactPosition")}>
           <div className={ui.grid2}>
             {num("x", t("x"))}
             {num("y", t("y"))}
             {num("w", t("w"))}
             {num("h", t("h"))}
           </div>
-        </details>
+        </Disclosure>
       </div>
       <div className={s.group}>
-        <button type="button" className={cx(ui.btn, ui.sm, ui.primary)} style={{ alignSelf: "flex-start" }} title={t("matchHint")} data-testid="match-start" onClick={() => run("tool.select", "autofill")}>{t("match")}</button>
+        <Button variant="primary" size="sm" style={{ alignSelf: "flex-start" }} title={t("matchHint")} testId="match-start" onClick={() => run("tool.select", "autofill")}>{t("match")}</Button>
         <div className={s.buttons}>
-          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => run("underlay.replacePick")}>{t("replace")}</button>
-          <button type="button" className={cx(ui.btn, ui.sm, ui.deleteText)} onClick={() => setConfirm(true)}><Icon name="trash" size={15} />{t("remove")}</button>
+          <Button size="sm" onClick={() => run("underlay.replacePick")}>{t("replace")}</Button>
+          <Button variant="dangerText" size="sm" onClick={() => setConfirm(true)}><Icon name="trash" size={15} />{t("remove")}</Button>
         </div>
       </div>
       {confirm && (

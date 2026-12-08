@@ -12,6 +12,7 @@ import { cx, ui } from "../common/widgets";
 import type { Item } from "./inventoryView";
 import { useChoice } from "./useChoice";
 import s from "./colourPanel.module.css";
+import { Button, IconButton, Loading, Preview } from "../kit";
 
 /**
  * One colour (SPEC §15.57): on a wide screen a column of its own beside the list, always there; narrower, a sheet
@@ -76,9 +77,9 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
         </p>
       </div>
       <div className={s.actions}>
-        {onEdit && <button type="button" className={cx(ui.btn, ui.sm)} onClick={onEdit}>{t("change")}</button>}
-        <button type="button" className={cx(ui.btn, ui.sm)} onClick={onDuplicate}>{t("duplicate")}</button>
-        {onDelete && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost, s.delete)} onClick={onDelete}>{t("delete")}</button>}
+        {onEdit && <Button size="sm" onClick={onEdit}>{t("change")}</Button>}
+        <Button size="sm" onClick={onDuplicate}>{t("duplicate")}</Button>
+        {onDelete && <Button variant="ghost" size="sm" className={s.delete} onClick={onDelete}>{t("delete")}</Button>}
       </div>
 
       {extra}
@@ -116,7 +117,7 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
       <section className={s.section} data-testid="colour-patterns">
         <h3>{projects ? t("inProjects") : t("inPatterns")}</h3>
         {projects ? projects : !uses ? (
-          <p className={ui.hint}>{t("loading")}</p>
+          <Loading>{t("loading")}</Loading>
         ) : !patterns.length ? (
           <p className={ui.hint}>{t("notInPatterns")}</p>
         ) : (
@@ -180,7 +181,7 @@ export function PanelShell({ sheet, label, bodyKey, onClose, testId, children }:
   }, [sheet, onClose]);
   return (
     <aside className={cx(s.panel, sheet ? s.sheet : s.column, closing && s.closing)} aria-label={label} data-testid={testId}>
-      {sheet && <button type="button" className={cx(ui.iconbtn, s.close)} onClick={close} title={t("close")} aria-label={t("close")}>✕</button>}
+      {sheet && <IconButton label={t("close")} className={s.close} onClick={close}>✕</IconButton>}
       <div key={bodyKey} className={s.body}>{children}</div>
     </aside>
   );
@@ -200,9 +201,7 @@ export function PatternRow({ p, preview }: { p: PatternSummary; preview: (p: Pat
   return (
     <li>
       <Link className={s.pattern} href={{ pathname: EDITOR, query: { open: p.id } }}>
-        {/* a picture drawn here (data: URL) or the account's: nothing for the image optimiser */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {src ? <img className={s.thumb} src={src} alt="" /> : <span className={s.thumb} />}
+        <Preview className={s.thumb} src={src} />
         <span className={s.patternText}>
           <b>{p.name}</b>
           <small>{t("patternSize", { w: p.w, h: p.h })}</small>

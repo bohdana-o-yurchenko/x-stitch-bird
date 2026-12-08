@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { Dropdown, ui, type MenuItem } from "../common/widgets";
+import { type MenuItem } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import { SOURCE_URL } from "../common/source";
 import { ThemeSwitcher } from "../theme/ThemeSwitcher";
@@ -11,6 +11,7 @@ import { Glory } from "./Glory";
 import { useSession } from "../account/useSession";
 import { useOpenPages } from "../nav/useOpenPages";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { iconButtonClass, Menu } from "../kit";
 
 /**
  * ☰ on the pages around the editor (My patterns, threads, beads, account — SPEC §15.49): the editor's menu without
@@ -39,7 +40,7 @@ export function PagesMenu() {
   ];
   return (
     <span data-testid="pages-menu">
-      <Dropdown className={ui.tool} title={t("more")} label={<Icon name="menu" size={18} />} items={items} />
+      <Menu className={iconButtonClass({ kind: "tool" })} title={t("more")} label={<Icon name="menu" size={18} />} items={items} />
       {installDialog}
     </span>
   );

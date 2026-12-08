@@ -9,14 +9,14 @@ import type { Library } from "@/editor/library";
 import { changeStatus, moveProject, nudge } from "@/editor/queue";
 import type { PatternSummary } from "@/editor/types";
 import { Link } from "@/i18n/navigation";
-import { cx, ui } from "../common/widgets";
+import { cx } from "../common/widgets";
 import home from "../home/home.module.css";
-import { Tile } from "../home/Tiles";
+import { Tile } from "../common/Tiles";
 import { useChange, useFlash } from "./changes";
-import { Card } from "./Card";
 import { FinishDialog } from "./FinishDialog";
 import { ProjectChips, projectHref, ProjectMenu, useProjectPicture } from "./parts";
 import s from "./projects.module.css";
+import { Button, Card, IconButton } from "../kit";
 
 export type View = "gallery" | "list";
 export type GroupBy = "status" | "maker";
@@ -156,7 +156,7 @@ export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, vi
               else moveTo(dragging, g.status!);
             } : undefined}>
             <Card title={g.title} meta={done ? String(g.items.length) : g.meta} flush={view === "list" && open && g.items.length > 0}
-              actions={done ? <button type="button" className={cx(ui.btn, ui.sm)} aria-expanded={showDone} onClick={() => setShowDone(!showDone)}>{showDone ? t("hideDone") : t("showDone")}</button> : null}>
+              actions={done ? <Button size="sm" aria-expanded={showDone} onClick={() => setShowDone(!showDone)}>{showDone ? t("hideDone") : t("showDone")}</Button> : null}>
               {!open ? null : view === "list" ? g.items.map((p, i) => item(p, i, g.items, movable))
                 : <div className={cx(home.grid, s.groupGrid)}>{g.items.map((p, i) => item(p, i, g.items, movable))}</div>}
             </Card>
@@ -194,8 +194,8 @@ function Nudge({ p, first, last, onNudge }: Pick<ItemProps, "p" | "first" | "las
   if (first && last) return null;
   return (
     <span className={s.nudge}>
-      <button type="button" className={ui.iconbtn} disabled={first} onClick={() => onNudge(-1)} aria-label={t("moveUp", { name: p.name })} title={t("moveUp", { name: p.name })}>↑</button>
-      <button type="button" className={ui.iconbtn} disabled={last} onClick={() => onNudge(1)} aria-label={t("moveDown", { name: p.name })} title={t("moveDown", { name: p.name })}>↓</button>
+      <IconButton label={t("moveUp", { name: p.name })} disabled={first} onClick={() => onNudge(-1)}>↑</IconButton>
+      <IconButton label={t("moveDown", { name: p.name })} disabled={last} onClick={() => onNudge(1)}>↓</IconButton>
     </span>
   );
 }

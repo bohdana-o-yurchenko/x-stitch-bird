@@ -8,12 +8,12 @@ import { addProgressDays, deleteProgress } from "@/editor/progress";
 import { moveDate, moveEvent, startedBy } from "@/editor/projects";
 import { changeStatus } from "@/editor/queue";
 import type { Undo } from "@/editor/orders";
-import { DeleteButton, Dropdown, Modal, cx, ui } from "../common/widgets";
+import { DeleteButton, Modal, cx, ui } from "../common/widgets";
 import { Icon } from "../common/Icon";
-import { Card } from "./Card";
 import { useChange } from "./changes";
 import { LogDialog, percent, useProgressOf } from "./Progress";
 import s from "./projects.module.css";
+import { buttonClass, ButtonGroup, Card, controlClass, fieldClass, GroupItem, IconButton, Menu } from "../kit";
 
 const dayOf = (ms: number) => today(new Date(ms));
 const isStarted = (p: Project) => p.status === "active" || p.status === "paused" || p.status === "done";
@@ -72,7 +72,7 @@ export function Diary({ p, canEdit }: { p: Project; canEdit: boolean }) {
 
   return (
     <Card title={t("diaryTitle")} meta={g.days.length ? t("daysStitched", { n: g.days.length }) : null} flush testId="diary"
-      actions={canEdit ? <Dropdown className={cx(ui.btn, ui.sm)} label={t("diaryAdd")} testId="diary-add" items={[
+      actions={canEdit ? <Menu className={buttonClass({ size: "sm" })} label={t("diaryAdd")} testId="diary-add" items={[
         { label: t("diaryAddDay"), onClick: () => setAdding("one"), testId: "add-day" },
         { label: t("diaryAddDays"), onClick: () => setAdding("several"), testId: "add-days" },
       ]} /> : null}>
@@ -87,7 +87,7 @@ export function Diary({ p, canEdit }: { p: Project; canEdit: boolean }) {
                 <span className={s.dayNote}>{[r.d.entry.minutes ? t("minutesN", { n: r.d.entry.minutes }) : null, r.d.entry.note ? `«${r.d.entry.note}»` : null].filter(Boolean).join(" · ")}</span>
                 {canEdit && (
                   <span className={s.dayActions}>
-                    <button type="button" className={ui.iconbtn} onClick={() => setEditing(r.d)} aria-label={t("editDay")} title={t("editDay")}><Icon name="pencil" size={15} /></button>
+                    <IconButton label={t("editDay")} onClick={() => setEditing(r.d)}><Icon name="pencil" size={15} /></IconButton>
                     <DeleteButton label={t("deleteDay")} size={15} testId="delete-day" onClick={() => void run(() => deleteProgress(r.d.entry), () => t("deletedDay", { day: longDate(r.day) }))} />
                   </span>
                 )}
@@ -98,7 +98,7 @@ export function Diary({ p, canEdit }: { p: Project; canEdit: boolean }) {
           return (
             <li key={`${r.kind}-${r.day}-${status}`} className={s.event} data-testid="diary-event" data-status={status}>
               {dating === keyOf(r) ? (
-                <input className={cx(ui.input, s.eventDate)} type="date" autoFocus defaultValue={r.day} max={today()} aria-label={t("changeDate")}
+                <input className={cx(controlClass(), s.eventDate)} type="date" autoFocus defaultValue={r.day} max={today()} aria-label={t("changeDate")}
                   onKeyDown={(e) => {
                     if (e.key === "Escape") setDating(null);
                     if (e.key === "Enter") e.currentTarget.blur();
@@ -114,7 +114,7 @@ export function Diary({ p, canEdit }: { p: Project; canEdit: boolean }) {
                   things out leaves many); a start known only by its time too; a finish only put right (My stats) */}
               {canEdit && r.kind !== "created" && (
                 <span className={s.dayActions}>
-                  <button type="button" className={ui.iconbtn} onClick={() => setDating(keyOf(r))} aria-label={t("changeDate")} title={t("changeDate")} data-testid="event-date"><Icon name="pencil" size={15} /></button>
+                  <IconButton label={t("changeDate")} onClick={() => setDating(keyOf(r))} testId="event-date"><Icon name="pencil" size={15} /></IconButton>
                   {r.kind === "event" && <DeleteButton label={t("removeFromDiary")} size={15} testId="event-remove" onClick={() => move(r.index, null)} />}
                   {r.kind === "known" && r.status === "active" && <DeleteButton label={t("removeFromDiary")} size={15} testId="event-remove"
                     onClick={() => void run(() => moveDate(p.id, "started", null), () => t("eventRemoved", { event: t("event_active") }))} />}
@@ -183,16 +183,16 @@ function DaysDialog({ p, logged, onClose }: { p: Project; logged: ReadonlySet<st
     <Modal title={t("bulkTitle")} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("addIt"), primary: true, disabled: !days.length, onClick: save }]}>
       <div className={s.form} data-testid="days-dialog">
         <div className={s.npPair}>
-          <label className={ui.field}>{t("bulkFrom")}<input className={ui.input} type="date" autoFocus value={from} max={to || today()} onChange={(e) => setFrom(e.target.value)} data-testid="days-from" /></label>
-          <label className={ui.field}>{t("bulkTo")}<input className={ui.input} type="date" value={to} min={from} max={today()} onChange={(e) => setTo(e.target.value)} data-testid="days-to" /></label>
+          <label className={fieldClass}>{t("bulkFrom")}<input className={controlClass()} type="date" autoFocus value={from} max={to || today()} onChange={(e) => setFrom(e.target.value)} data-testid="days-from" /></label>
+          <label className={fieldClass}>{t("bulkTo")}<input className={controlClass()} type="date" value={to} min={from} max={today()} onChange={(e) => setTo(e.target.value)} data-testid="days-to" /></label>
         </div>
         <div className={s.bulkCrosses}>
-          <label className={ui.field}>{t("bulkCrosses")}<input className={ui.input} inputMode="numeric" value={crosses} onChange={(e) => setCrosses(e.target.value)} data-testid="days-crosses" /></label>
-          <div className={ui.seg} role="radiogroup" aria-label={t("bulkCrosses")}>
+          <label className={fieldClass}>{t("bulkCrosses")}<input className={controlClass()} inputMode="numeric" value={crosses} onChange={(e) => setCrosses(e.target.value)} data-testid="days-crosses" /></label>
+          <ButtonGroup  label={t("bulkCrosses")}>
             {(["each", "total"] as const).map((v) => (
-              <button key={v} type="button" role="radio" aria-checked={spread === v} className={cx(spread === v && ui.on)} onClick={() => setSpread(v)} data-testid={`days-${v}`}>{t(v === "each" ? "bulkEach" : "bulkTotal")}</button>
+              <GroupItem key={v} on={spread === v} onClick={() => setSpread(v)} testId={`days-${v}`}>{t(v === "each" ? "bulkEach" : "bulkTotal")}</GroupItem>
             ))}
-          </div>
+          </ButtonGroup>
         </div>
         {span > MAX_RUN ? <p className={ui.warn}>{t("bulkTooMany", { n: MAX_RUN })}</p>
           : days.length ? (

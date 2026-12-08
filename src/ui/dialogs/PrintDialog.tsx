@@ -13,6 +13,7 @@ import { renderPdfPage } from "@/platform/pdf";
 import { DeleteButton, Modal, cx, ui } from "../common/widgets";
 import { useEditor, useEditorState } from "../hooks/editor";
 import s from "./print.module.css";
+import { Button, ButtonGroup, Checkbox, fieldClass, GroupItem, IconButton, Select } from "../kit";
 
 /** Long side of the preview page, in pixels: the symbols readable, quick to draw. */
 const SIDE = 1500;
@@ -131,24 +132,24 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
       <div className={s.layout} data-no-shortcuts>
         <div className={s.settings}>
           <div className={s.presets}>
-            <div className={ui.seg} role="group" aria-label={t("title")} data-testid="print-presets">
+            <ButtonGroup mode="pressed" label={t("title")} testId="print-presets">
               {PRESET_IDS.map((id) => (
-                <button key={id} type="button" className={cx(preset === id && ui.on)} aria-pressed={preset === id} onClick={() => (setO(applyPreset(o, id)), setOpen(0))}>
+                <GroupItem key={id} on={preset === id} onClick={() => (setO(applyPreset(o, id)), setOpen(0))}>
                   {t(`preset.${id}`)}
-                </button>
+                </GroupItem>
               ))}
-            </div>
+            </ButtonGroup>
           </div>
 
           <section className={s.group}>
             <div className={s.groupHead}>
               <h3>{t("charts")}</h3>
-              <button type="button" className={cx(ui.btn, ui.sm)} disabled={o.charts.length >= MAX_CHARTS} onClick={() => {
+              <Button size="sm" disabled={o.charts.length >= MAX_CHARTS} onClick={() => {
                 charts((list) => [...list, chart("contrast", lined ? "contrast" : "hidden")]);
                 setOpen(o.charts.length);
               }}>
                 + {t("addChart")}
-              </button>
+              </Button>
             </div>
             <ol className={s.charts} data-testid="print-charts">
               {o.charts.map((c, i) => {
@@ -165,9 +166,9 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
                         {pages && <span className={s.pagesNote}>{t("chartPages", { n: pages.chartPages + pages.keyPages })}</span>}
                       </button>
                       <span className={s.tools}>
-                        <button type="button" className={ui.iconbtn} title={t("duplicate")} aria-label={t("duplicate")} disabled={o.charts.length >= MAX_CHARTS} onClick={() => (charts((list) => (list.splice(i + 1, 0, { ...c }), list)), setOpen(i + 1))}>⧉</button>
-                        <button type="button" className={ui.iconbtn} title={t("moveUp")} aria-label={t("moveUp")} disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
-                        <button type="button" className={ui.iconbtn} title={t("moveDown")} aria-label={t("moveDown")} disabled={i === o.charts.length - 1} onClick={() => move(i, 1)}>↓</button>
+                        <IconButton label={t("duplicate")} disabled={o.charts.length >= MAX_CHARTS} onClick={() => (charts((list) => (list.splice(i + 1, 0, { ...c }), list)), setOpen(i + 1))}>⧉</IconButton>
+                        <IconButton label={t("moveUp")} disabled={i === 0} onClick={() => move(i, -1)}>↑</IconButton>
+                        <IconButton label={t("moveDown")} disabled={i === o.charts.length - 1} onClick={() => move(i, 1)}>↓</IconButton>
                         <DeleteButton label={t("remove")} size={15} onClick={() => (charts((list) => list.filter((_, j) => j !== i)), setOpen(-1))} />
                       </span>
                     </div>
@@ -175,28 +176,26 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
                       <div className={s.chartBody}>
                         <Choice label={t("crossesLabel")} options={CROSSES} value={c.crosses} text={(v) => t(`crosses.${v}`)} hint={(v) => t(`crossesHint.${v}`)} onChange={(crosses) => setChart(i, { crosses })} />
                         {lined && <Choice label={t("linesLabel")} options={LINES} value={c.lines} text={(v) => t(`lines.${v}`)} hint={(v) => t(`linesHint.${v}`)} onChange={(lines) => setChart(i, { lines })} />}
-                        <label className={ui.field}>
+                        <label className={fieldClass}>
                           {t("cell")}
-                          <select value={String(c.cell)} onChange={(e) => setChart(i, { cell: (e.target.value === "auto" ? "auto" : Number(e.target.value)) as CellSize })} data-testid="print-cell">
+                          <Select value={String(c.cell)} onChange={(v) => setChart(i, { cell: (v === "auto" ? "auto" : Number(v)) as CellSize })} testId="print-cell">
                             {CELL_SIZES.map((v) => <option key={String(v)} value={String(v)}>{cellLabel(v)}</option>)}
-                          </select>
+                          </Select>
                         </label>
                         <div className={s.inline}>
                           <span>{t("overlap")}</span>
-                          <div className={ui.seg} role="group" aria-label={t("overlap")}>
+                          <ButtonGroup mode="pressed" label={t("overlap")}>
                             {OVERLAPS.map((n) => (
-                              <button key={n} type="button" className={cx(c.overlap === n && ui.on)} aria-pressed={c.overlap === n} onClick={() => setChart(i, { overlap: n })}>{n}</button>
+                              <GroupItem key={n} on={c.overlap === n} onClick={() => setChart(i, { overlap: n })}>{n}</GroupItem>
                             ))}
-                          </div>
+                          </ButtonGroup>
                         </div>
-                        <label className={ui.chk}>
-                          <input type="checkbox" checked={c.pageKey} onChange={(e) => setChart(i, { pageKey: e.target.checked })} />
+                        <Checkbox onChange={(v) => setChart(i, { pageKey: v })} checked={c.pageKey}>
                           {t("pageKey")}
-                        </label>
-                        <label className={ui.chk}>
-                          <input type="checkbox" checked={c.key} onChange={(e) => setChart(i, { key: e.target.checked })} />
+                        </Checkbox>
+                        <Checkbox onChange={(v) => setChart(i, { key: v })} checked={c.key}>
                           {t("chartKey")}
-                        </label>
+                        </Checkbox>
                       </div>
                     )}
                   </li>
@@ -211,13 +210,12 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
             {(["cover", "contents", "instructions", "howTo", "materials"] as const).map((k) => {
               const off = k === "instructions" && !instructions;
               return (
-                <label key={k} className={cx(ui.chk, off && s.off)}>
-                  <input type="checkbox" checked={o[k] && !off} disabled={off} onChange={(e) => set({ [k]: e.target.checked })} />
+                <Checkbox onChange={(v) => set({ [k]: v })} checked={o[k] && !off} disabled={off} key={k} className={cx(off && s.off)}>
                   <span className={s.stack}>
                     {t(`section.${k}`)}
                     {off && <small className={s.note}>{t("noInstructions")}</small>}
                   </span>
-                </label>
+                </Checkbox>
               );
             })}
           </section>
@@ -225,16 +223,16 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
           <section className={s.group}>
             <h3>{t("paper")}</h3>
             <div className={s.pair}>
-              <div className={ui.seg} role="group" aria-label={t("paper")}>
+              <ButtonGroup mode="pressed" label={t("paper")}>
                 {(["a4", "letter"] as const).map((p) => (
-                  <button key={p} type="button" className={cx(o.paper === p && ui.on)} aria-pressed={o.paper === p} onClick={() => set({ paper: p })}>{t(p)}</button>
+                  <GroupItem key={p} on={o.paper === p} onClick={() => set({ paper: p })}>{t(p)}</GroupItem>
                 ))}
-              </div>
-              <div className={ui.seg} role="group">
+              </ButtonGroup>
+              <ButtonGroup mode="pressed">
                 {([false, true] as const).map((l) => (
-                  <button key={String(l)} type="button" className={cx(o.landscape === l && ui.on)} aria-pressed={o.landscape === l} onClick={() => set({ landscape: l })}>{t(l ? "landscape" : "portrait")}</button>
+                  <GroupItem key={String(l)} on={o.landscape === l} onClick={() => set({ landscape: l })}>{t(l ? "landscape" : "portrait")}</GroupItem>
                 ))}
-              </div>
+              </ButtonGroup>
             </div>
           </section>
         </div>
@@ -243,9 +241,9 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
           <div className={s.bar}>
             <strong className={s.count} data-testid="print-pages">{total ? t("pages", { n: total }) : " "}</strong>
             <div className={s.nav}>
-              <button type="button" className={ui.pager} aria-label={t("prev")} title={t("prev")} disabled={page <= 1} onClick={() => go(-1)}>‹</button>
+              <IconButton kind="pager" label={t("prev")} disabled={page <= 1} onClick={() => go(-1)}>‹</IconButton>
               <span>{total ? t("pageOf", { n: page, total }) : ""}</span>
-              <button type="button" className={ui.pager} aria-label={t("next")} title={t("next")} disabled={page >= total} onClick={() => go(1)}>›</button>
+              <IconButton kind="pager" label={t("next")} disabled={page >= total} onClick={() => go(1)}>›</IconButton>
             </div>
           </div>
           <div className={s.sheet}>
@@ -259,7 +257,7 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
                 <strong>{t("building")}</strong>
                 <div className={s.progress}><span style={{ width: `${building.total ? (100 * building.done) / building.total : 0}%` }} /></div>
                 <span className={s.status}>{t("buildingPage", { done: building.done, total: building.total })}</span>
-                <button type="button" className={ui.btn} onClick={() => stop.current?.abort()}>{t("stop")}</button>
+                <Button onClick={() => stop.current?.abort()}>{t("stop")}</Button>
               </div>
             )}
           </div>
@@ -274,11 +272,11 @@ function Choice<T extends string>({ label, options, value, text, hint, onChange 
   return (
     <div className={s.choice}>
       <span>{label}</span>
-      <div className={ui.seg} role="group" aria-label={label}>
+      <ButtonGroup mode="pressed" label={label}>
         {options.map((v) => (
-          <button key={v} type="button" className={cx(value === v && ui.on)} aria-pressed={value === v} title={hint(v)} onClick={() => onChange(v)}>{text(v)}</button>
+          <GroupItem key={v} on={value === v} title={hint(v)} onClick={() => onChange(v)}>{text(v)}</GroupItem>
         ))}
-      </div>
+      </ButtonGroup>
     </div>
   );
 }

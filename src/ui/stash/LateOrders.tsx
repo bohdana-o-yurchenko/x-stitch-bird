@@ -6,10 +6,11 @@ import { lateOrders } from "@/core/stash/stash";
 import { receiveOrders } from "@/editor/orders";
 import { Link } from "@/i18n/navigation";
 import { useChange } from "../projects/changes";
-import { cx, ui } from "../common/widgets";
+
 import { Icon } from "../common/Icon";
 import { useStash } from "./useStash";
 import s from "./stashManager.module.css";
+import { Button, buttonClass } from "../kit";
 
 /**
  * One quiet line when orders have been on their way for over two weeks (BACKLOG B61): *2 orders on their way since
@@ -32,8 +33,8 @@ export function LateOrders({ review = true }: { review?: boolean }) {
     <div className={s.late} role="status" data-testid="late-orders">
       <Icon name="truck" size={14} />
       <span>{date ? t("lateSince", { n: late.length, date }) : t("late", { n: late.length })}</span>
-      <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void run(() => receiveOrders(late.map((i) => i.id)), () => tp("receivedAllToast", { n: late.length }))} data-testid="late-received">{tp("receivedAll")}</button>
-      {review && <Link href="/shopping" className={cx(ui.btn, ui.sm, ui.ghost)}>{t("review")}</Link>}
+      <Button size="sm" onClick={() => void run(() => receiveOrders(late.map((i) => i.id)), () => tp("receivedAllToast", { n: late.length }))} testId="late-received">{tp("receivedAll")}</Button>
+      {review && <Link href="/shopping" className={buttonClass({ variant: "ghost", size: "sm" })}>{t("review")}</Link>}
       <button type="button" className={s.lateClose} onClick={() => setHidden(true)} aria-label={t("later")} title={t("later")}>✕</button>
     </div>
   );

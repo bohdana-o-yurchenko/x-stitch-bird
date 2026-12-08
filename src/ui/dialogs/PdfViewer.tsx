@@ -4,8 +4,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { SampleBox } from "@/core/formats/pdfChart/read";
 import { renderPdfPage } from "@/platform/pdf";
-import { cx, ui } from "../common/widgets";
+import { ui } from "../common/widgets";
 import s from "./pdfViewer.module.css";
+import { Button, IconButton, Select, Spinner } from "../kit";
 
 /** Long side of a drawn page: sharp enough to read a key's small print zoomed in. */
 const SIDE = 2600;
@@ -91,20 +92,20 @@ export function PdfViewer({ file, sizes, start, focus, row, kept, onLeave }: {
   return (
     <div className={s.viewer} data-testid="pdf-viewer">
       <div className={s.bar}>
-        <button type="button" className={ui.pager} aria-label={t("pagePrev")} title={t("pagePrev")} disabled={page === 0} onClick={() => setPage(page - 1)}>‹</button>
-        <select className={ui.input} aria-label={t("page")} value={page} onChange={(e) => setPage(Number(e.target.value))} data-testid="pdf-viewer-page">
+        <IconButton kind="pager" label={t("pagePrev")} disabled={page === 0} onClick={() => setPage(page - 1)}>‹</IconButton>
+        <Select label={t("page")} value={page} onChange={(v) => setPage(Number(v))} testId="pdf-viewer-page">
           {sizes.map((_, i) => <option key={i} value={i}>{t("pageOf", { page: i + 1, pages })}</option>)}
-        </select>
-        <button type="button" className={ui.pager} aria-label={t("pageNext")} title={t("pageNext")} disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>›</button>
+        </Select>
+        <IconButton kind="pager" label={t("pageNext")} disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>›</IconButton>
         <span className={s.spacer} />
-        <button type="button" className={cx(ui.btn, ui.sm)} aria-label={t("zoomOut")} title={t("zoomOut")} disabled={zoom === ZOOMS[0]} onClick={() => step(-1)}>−</button>
-        <button type="button" className={cx(ui.btn, ui.sm, s.fit)} title={t("zoomFit")} onClick={() => setZoom(1)} data-testid="pdf-viewer-zoom">{Math.round(zoom * 100)}%</button>
-        <button type="button" className={cx(ui.btn, ui.sm)} aria-label={t("zoomIn")} title={t("zoomIn")} disabled={zoom === ZOOMS[ZOOMS.length - 1]} onClick={() => step(1)}>+</button>
+        <Button size="sm" aria-label={t("zoomOut")} title={t("zoomOut")} disabled={zoom === ZOOMS[0]} onClick={() => step(-1)}>−</Button>
+        <Button size="sm" className={s.fit} title={t("zoomFit")} onClick={() => setZoom(1)} testId="pdf-viewer-zoom">{Math.round(zoom * 100)}%</Button>
+        <Button size="sm" aria-label={t("zoomIn")} title={t("zoomIn")} disabled={zoom === ZOOMS[ZOOMS.length - 1]} onClick={() => step(1)}>+</Button>
       </div>
       <div className={s.scroller} ref={scroller} onScroll={keep}>
         <div className={s.sheet} style={{ width: `${zoom * 100}%`, aspectRatio: `${size.w} / ${size.h}` }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- a page drawn here, as an object URL */}
-          {urls[page] ? <img src={urls[page]} alt={t("pageOf", { page: page + 1, pages })} draggable={false} /> : failed ? <p className={ui.hint}>{t("pageFailed")}</p> : <span className={s.loading} />}
+          {urls[page] ? <img src={urls[page]} alt={t("pageOf", { page: page + 1, pages })} draggable={false} /> : failed ? <p className={ui.hint}>{t("pageFailed")}</p> : <Spinner size="md" />}
           {mark && <span className={s.mark} data-testid="pdf-viewer-mark" style={{ left: `${(mark.x / size.w) * 100}%`, top: `${(mark.y / size.h) * 100}%`, width: `${(mark.w / size.w) * 100}%`, height: `${(mark.h / size.h) * 100}%` }} />}
         </div>
       </div>

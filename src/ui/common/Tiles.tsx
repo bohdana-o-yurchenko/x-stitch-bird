@@ -4,8 +4,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { Link } from "@/i18n/navigation";
-import { cx } from "../common/widgets";
-import s from "./home.module.css";
+import { cx } from "./widgets";
+import s from "../home/home.module.css";
 
 type Href = React.ComponentProps<typeof Link>["href"];
 

@@ -174,12 +174,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.finder summary {
-  cursor: pointer;
-  font-size: 13px;
-  color: var(--muted);
-  padding: 2px 0 6px;
-}
 /* a row of icon buttons with the chosen option's name: entry type, stitch, symbol */
 .choiceRow {
   display: flex;
@@ -190,32 +184,6 @@
 .choiceRow > .label {
   flex: none;
   min-width: 52px;
-}
-.iconSeg {
-  display: flex;
-  flex: none;
-  padding: 2px;
-  gap: 2px;
-  border: 1px solid var(--line2);
-  border-radius: 9px;
-  background: var(--surface);
-}
-.iconSeg button {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-}
-.iconSeg button:hover {
-  background: var(--sel);
-}
-.iconSeg button.on {
-  background: var(--sel);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 .choiceName {
   flex: 1;
@@ -262,47 +230,16 @@
 .allBtn {
   flex: none;
 }
+/* all symbols (a kit Popover): tabs over a grid */
 .symPop {
-  position: fixed;
   z-index: 90;
   width: 330px;
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 10px;
-  background: var(--panel);
-  border: 1px solid var(--line2);
-  border-radius: 12px;
-  box-shadow: 0 12px 40px rgba(40, 25, 10, 0.25);
 }
 /* a track with the chosen option as a raised pill: entry type, symbol groups; wraps on a narrow panel */
-.pillTabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1px;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--surface2);
-  border: 1px solid var(--line);
-}
-.pillTabs button {
-  flex: 1 1 auto;
-  padding: 5px 5px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  font-size: 12.5px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.pillTabs button:hover {
-  color: var(--ink);
-}
-.pillTabs button.tabOn {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-}
 .symgrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, 32px);
@@ -413,7 +350,7 @@
   gap: 8px;
   min-width: 0;
 }
-.iconSeg.paintSeg button {
+.paintSeg > button {
   display: inline-flex;
   flex-direction: row;
   align-items: center;
@@ -486,40 +423,6 @@
 }
 
 /* brand tabs over the thread list (SPEC §15.28) */
-.brandTabs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
-.brandTab {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--line2);
-  border-radius: 8px;
-  background: var(--surface);
-  font-size: 12.5px;
-}
-.brandTab.on {
-  border-color: var(--ink);
-  font-weight: 600;
-}
-.brandTab button {
-  padding: 3px 8px;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-}
-.brandTab .brandX {
-  padding: 3px 7px 3px 0;
-  color: var(--muted);
-}
-.brandTab .brandX:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
 .addBrand,
 .brandName {
   height: 26px;
@@ -546,15 +449,15 @@
 }
 
 /* Bead in a pattern without beads: greyed out; its hint says where beads are turned on */
-.pillTabs button.tabOff {
+.tabOff {
   opacity: 0.35;
   cursor: not-allowed;
 }
 /* special stitches (SPEC §15.65): the last tab, an arrow — it slides the picker in over the form */
-.pillTabs .tabSpecial {
+.tabSpecial {
   margin-left: auto;
 }
-.pillTabs .tabSpecial span {
+.tabSpecial span {
   margin-left: 2px;
   font-size: 15px;
   line-height: 1;
@@ -598,17 +501,17 @@
   padding: 12px 14px 10px;
 }
 /* the two-way selector (a special stitch entry, the picker): two halves, each its arrow */
-.pillTabs.twoWay {
+.twoWay {
   flex-wrap: nowrap;
 }
-.pillTabs.twoWay button {
+.twoWay > button {
   flex: 1 1 0;
 }
-.pillTabs.twoWay button span {
+.twoWay > button span {
   font-size: 15px;
   line-height: 1;
 }
-.pillTabs.twoWay button[aria-current] {
+.twoWay > button[aria-current] {
   cursor: default;
 }
 .pickerBody {
@@ -940,4 +843,9 @@
 }
 .specialList li:hover .grip {
   opacity: 1;
+}
+
+/* hidden, its place kept (the grid below never jumps) */
+.keepPlace {
+  visibility: hidden;
 }

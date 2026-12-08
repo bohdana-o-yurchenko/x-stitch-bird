@@ -13,6 +13,7 @@ import { useCommand, useEditor, useEditorState } from "../../hooks/editor";
 import { useBrandLabel } from "../../threads/brandLabel";
 import { ThreadForm, type ThreadFields } from "../../threads/ThreadForm";
 import s from "./keyEntry.module.css";
+import { Button, controlClass, Select, Tabs } from "../../kit";
 
 /** The thread form: closed, adding one, or changing your own thread `id`. */
 type FormState = { mode: "closed" } | { mode: "add" } | { mode: "edit"; id: string } | { mode: "copy"; id: string; from: { brand: string; name: string; hex: string } };
@@ -132,30 +133,19 @@ export function ColourPicker({ kind, selected, onPick, height = 240, autoFocus }
   return (
     <div className={s.picker}>
       {!single && (
-        <div className={s.brandTabs} role="tablist" aria-label={t(kind === "bead" ? "beadBrands" : "brands")} data-testid="brand-tabs">
-          {brands.map((b) => {
+        <Tabs look="chip" testId="brand-tabs" label={t(kind === "bead" ? "beadBrands" : "brands")} value={brand} onChange={(b) => (setTab(b), setSeries("all"))}
+          options={brands.map((b) => {
             const removable = kind === "thread" ? canRemoveBrand(doc, b) : canRemoveBeadBrand(doc, b);
-            return (
-              <span key={b} className={cx(s.brandTab, b === brand && s.on)}>
-                <button type="button" role="tab" aria-selected={b === brand} onClick={() => (setTab(b), setSeries("all"))}>{label(b)}</button>
-                {brands.length > 1 && (
-                  <button
-                    type="button"
-                    className={s.brandX}
-                    disabled={!removable}
-                    title={removable ? t("removeBrand", { brand: b }) : t("brandInUse", { brand: b })}
-                    aria-label={removable ? t("removeBrand", { brand: b }) : t("brandInUse", { brand: b })}
-                    onClick={() => removeBrand(b)}
-                  >
-                    ×
-                  </button>
-                )}
-              </span>
-            );
-          })}
+            const name = removable ? t("removeBrand", { brand: b }) : t("brandInUse", { brand: b });
+            return {
+              value: b,
+              label: label(b),
+              extra: brands.length > 1 && <button type="button" disabled={!removable} title={name} aria-label={name} onClick={() => removeBrand(b)}>×</button>,
+            };
+          })}>
           {naming ? (
             <input
-              className={cx(ui.input, s.brandName)}
+              className={cx(controlClass(), s.brandName)}
               autoFocus
               placeholder={t("newBrandName")}
               aria-label={t("newBrandName")}
@@ -171,16 +161,16 @@ export function ColourPicker({ kind, selected, onPick, height = 240, autoFocus }
               onBlur={(e) => (e.currentTarget.value.trim() ? addBrand(e.currentTarget.value) : setNaming(false))}
             />
           ) : (
-            <select className={s.addBrand} aria-label={t("addBrand")} value="" onChange={(e) => (e.target.value === "\u0000new" ? setNaming(true) : addBrand(e.target.value))}>
+            <Select className={s.addBrand} label={t("addBrand")} value="" onChange={(v) => (v === "\u0000new" ? setNaming(true) : addBrand(v))}>
               <option value="">{t("addBrand")}</option>
               {otherBrands.map((b) => <option key={b} value={b}>{label(b)}</option>)}
               <option value={"\u0000new"}>{t("newBrand")}</option>
-            </select>
+            </Select>
           )}
-        </div>
+        </Tabs>
       )}
       <div className={ui.row}>
-        <input className={cx(ui.input, s.search)} autoFocus={autoFocus} placeholder={inOrganizer ? t("searchNumber") : kind === "bead" && brand === "Mill Hill" ? t("searchBead") : t("searchIn", { brand: label(brand) })} value={query} onChange={(e) => setQuery(e.target.value)}
+        <input className={cx(controlClass(), s.search)} autoFocus={autoFocus} placeholder={inOrganizer ? t("searchNumber") : kind === "bead" && brand === "Mill Hill" ? t("searchBead") : t("searchIn", { brand: label(brand) })} value={query} onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             const q = query.trim().toLowerCase(), top = items.find((i) => i.code.toLowerCase() === q) ?? items[0];
             if (e.key !== "Enter" || !q || !top) return;
@@ -190,15 +180,15 @@ export function ColourPicker({ kind, selected, onPick, height = 240, autoFocus }
           }} />
         {kind === "bead" ? (
           seriesList.length > 1 && (
-            <select className={ui.input} aria-label={t(brand === "Mill Hill" ? "allSeries" : "allFinishes")} value={series} onChange={(e) => setSeries(e.target.value)} style={{ maxWidth: 160 }}>
+            <Select label={t(brand === "Mill Hill" ? "allSeries" : "allFinishes")} value={series} onChange={(v) => setSeries(v)} style={{ maxWidth: 160 }}>
               <option value="all">{t(brand === "Mill Hill" ? "allSeries" : "allFinishes")}</option>
               {seriesList.map((sr) => <option key={sr} value={sr}>{t("series", { name: sr, count: catalogue.filter((b) => b.series === sr).length })}</option>)}
-            </select>
+            </Select>
           )
         ) : (
-          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setSort(sort === "num" ? "hue" : "num")}>{sort === "num" ? t("byNumber") : t("byColour")}</button>
+          <Button size="sm" onClick={() => setSort(sort === "num" ? "hue" : "num")}>{sort === "num" ? t("byNumber") : t("byColour")}</Button>
         )}
-        <button type="button" className={cx(ui.btn, ui.sm)} title={inOrganizer ? t("addNumber") : kind === "bead" ? t("customBead") : t("customThread")} aria-label={inOrganizer ? t("addNumber") : kind === "bead" ? t("customBead") : t("customThread")} aria-pressed={shown.mode === "add"} onClick={() => (shown.mode === "add" ? closeForm() : setForm({ mode: "add" }))}>+</button>
+        <Button size="sm" title={inOrganizer ? t("addNumber") : kind === "bead" ? t("customBead") : t("customThread")} aria-label={inOrganizer ? t("addNumber") : kind === "bead" ? t("customBead") : t("customThread")} aria-pressed={shown.mode === "add"} onClick={() => (shown.mode === "add" ? closeForm() : setForm({ mode: "add" }))}>+</Button>
       </div>
       {shown.mode !== "closed" && (
         <div data-guide="own-colour">

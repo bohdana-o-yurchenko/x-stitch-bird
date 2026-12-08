@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
-import { Tile, usePreview } from "../home/Tiles";
+import { Tile, usePreview } from "../common/Tiles";
 import { CoverageChip } from "../stash/CoverageChip";
 import type { Coverage } from "../stash/useCoverage";
 

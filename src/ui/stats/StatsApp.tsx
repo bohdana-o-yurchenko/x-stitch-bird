@@ -9,6 +9,7 @@ import { useSignedInOnly } from "../account/useSignedInOnly";
 import { useIsAdmin } from "../account/useIsAdmin";
 import home from "../home/home.module.css";
 import s from "./stats.module.css";
+import { ButtonGroup, controlClass, GroupItem, Loading, numClass, SearchField, Table, type Column } from "../kit";
 
 const RANGES = ["all", "7", "30", "90", "custom"] as const;
 type Range = (typeof RANGES)[number];
@@ -82,14 +83,12 @@ export default function StatsApp() {
   const n = (v: number) => v.toLocaleString(locale);
 
   if (!allowed || !admin) return null;
-  const head = (key: SortKey, label: string, num = true) => (
-    <th className={cx(num && s.num)} aria-sort={sort.key === key ? (sort.desc ? "descending" : "ascending") : undefined}>
-      <button type="button" onClick={() => setSort((o) => ({ key, desc: o.key === key ? !o.desc : key !== "feature" }))}>
-        {label}
-        {sort.key === key && <span aria-hidden> {sort.desc ? "↓" : "↑"}</span>}
-      </button>
-    </th>
-  );
+  const head = (key: SortKey, label: string, num = true): Column => ({
+    num,
+    sort: sort.key === key ? (sort.desc ? "descending" : "ascending") : null,
+    onSort: () => setSort((o) => ({ key, desc: o.key === key ? !o.desc : key !== "feature" })),
+    label: <>{label}{sort.key === key && <span aria-hidden> {sort.desc ? "↓" : "↑"}</span>}</>,
+  });
   return (
     <div className={home.page}>
       <main className={s.main} data-testid="stats-page">
@@ -97,37 +96,37 @@ export default function StatsApp() {
         <p className={ui.hint}>{t("intro")}</p>
 
         <div className={s.controls}>
-          <div className={ui.seg} role="group" aria-label={t("range")}>
+          <ButtonGroup mode="pressed" label={t("range")}>
             {RANGES.map((r) => (
-              <button key={r} type="button" className={cx(range === r && ui.on)} aria-pressed={range === r} onClick={() => setRange(r)} data-testid={`stats-range-${r}`}>
+              <GroupItem key={r} on={range === r} onClick={() => setRange(r)} testId={`stats-range-${r}`}>
                 {t(`range_${r}`)}
-              </button>
+              </GroupItem>
             ))}
-          </div>
+          </ButtonGroup>
           {range === "custom" && (
             <div className={s.dates}>
               <label>
                 {t("from")}
-                <input className={ui.input} type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
+                <input className={controlClass()} type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
               </label>
               <label>
                 {t("to")}
-                <input className={ui.input} type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
+                <input className={controlClass()} type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
               </label>
             </div>
           )}
-          <div className={ui.seg} role="group" aria-label={t("who")}>
+          <ButtonGroup mode="pressed" label={t("who")}>
             {WHO.map((w) => (
-              <button key={w} type="button" className={cx(who === w && ui.on)} aria-pressed={who === w} onClick={() => setWho(w)} data-testid={`stats-who-${w}`}>
+              <GroupItem key={w} on={who === w} onClick={() => setWho(w)} testId={`stats-who-${w}`}>
                 {t(`who_${w}`)}
-              </button>
+              </GroupItem>
             ))}
-          </div>
-          <input className={cx(ui.input, s.search)} type="search" placeholder={t("search")} value={search} onChange={(e) => setSearch(e.target.value)} />
+          </ButtonGroup>
+          <SearchField label={t("search")} className={s.search} value={search} onChange={(v) => setSearch(v)} />
         </div>
 
         {!loaded ? (
-          <p className={ui.hint}>{t("loading")}</p>
+          <Loading>{t("loading")}</Loading>
         ) : failed ? (
           <p className={ui.hint} role="alert">{t("failed")}</p>
         ) : (
@@ -141,18 +140,8 @@ export default function StatsApp() {
             {rows.length === 0 ? (
               <p className={ui.hint}>{t("empty")}</p>
             ) : (
-              <div className={s.tableWrap}>
-                <table className={s.table} data-testid="stats-table">
-                  <thead>
-                    <tr>
-                      {head("feature", t("feature"), false)}
-                      {head("clicks", t("clicks"))}
-                      {head("keys", t("keys"))}
-                      {head("total", t("total"))}
-                      <th className={s.barCol} aria-hidden />
-                    </tr>
-                  </thead>
-                  <tbody>
+              <Table edge="inset" stickyHead hover testId="stats-table"
+                columns={[head("feature", t("feature"), false), head("clicks", t("clicks")), head("keys", t("keys")), head("total", t("total")), { className: s.barCol, decorative: true }]}>
                     {rows.map((r) => {
                       const [command, arg] = r.feature.split(":");
                       return (
@@ -161,9 +150,9 @@ export default function StatsApp() {
                             {command}
                             {arg && <span className={s.arg}>: {arg}</span>}
                           </td>
-                          <td className={s.num}>{n(r.clicks)}</td>
-                          <td className={s.num}>{n(r.keys)}</td>
-                          <td className={cx(s.num, s.total)}>{n(r.total)}</td>
+                          <td className={numClass}>{n(r.clicks)}</td>
+                          <td className={numClass}>{n(r.keys)}</td>
+                          <td className={cx(numClass, s.total)}>{n(r.total)}</td>
                           <td className={s.barCol}>
                             <span className={s.bar} style={{ width: `${(r.total / most) * 100}%` }}>
                               <span className={s.barKeys} style={{ width: `${r.total ? (r.keys / r.total) * 100 : 0}%` }} />
@@ -172,9 +161,7 @@ export default function StatsApp() {
                         </tr>
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
+              </Table>
             )}
           </>
         )}

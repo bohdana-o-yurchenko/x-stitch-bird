@@ -6,6 +6,7 @@ import { renderPdfPage } from "@/platform/pdf";
 import { Modal, cx, ui } from "../common/widgets";
 import { useEditor } from "../hooks/editor";
 import s from "./pdfPage.module.css";
+import { Spinner } from "../kit";
 
 /** Long side of a page preview, in pixels: sharp at its size on screen, quick to draw. */
 const PREVIEW_SIDE = 420;
@@ -94,7 +95,7 @@ export function PdfPageDialog({ source, pages, name, to, answer, onClose }: { so
           >
             <span className={s.sheet}>
               {/* eslint-disable-next-line @next/next/no-img-element -- a page drawn here, as an object URL */}
-              {urls[n] ? <img src={urls[n]} alt="" /> : <span className={s.loading} />}
+              {urls[n] ? <img src={urls[n]} alt="" /> : <Spinner size="md" />}
             </span>
             <span className={s.label}>{n}</span>
           </button>

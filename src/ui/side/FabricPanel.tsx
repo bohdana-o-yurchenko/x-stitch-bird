@@ -3,7 +3,7 @@
 import { BASES, calcSettings, fabricSizes, LIMITS } from "@/core/calculator/fabric";
 import { Section } from "./Section";
 import { useTranslations } from "next-intl";
-import { cx, ui } from "../common/widgets";
+
 import { useCommand, useEditorState } from "../hooks/editor";
 import { BaseSwitch, CountSelect } from "../threads/FabricPick";
 import { NumberSetting } from "./NumberSetting";
@@ -12,6 +12,7 @@ import { fabricName } from "@/core/fabrics/fabrics";
 import { perInch } from "@/core/pattern/createPattern";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import s from "./side.module.css";
+import { Button, NumberField, Select, Switch } from "../kit";
 
 /**
  * Fabric & size (SPEC §7.3, §15.32, §15.67): what it's stitched on — the base, its count, thickness and colour — then
@@ -50,8 +51,8 @@ export function FabricPanel() {
           <>
             <div className={s.prow}>
               <span className={s.prowLabel}>{tf("realFabric")}</span>
-              <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => setPicking(true)} data-testid="real-fabric-pick">{tf("pick")}</button>
-              {p.fabricRef && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => run("pattern.setFabric", { fabricRef: null })}>{tf("clear")}</button>}
+              <Button size="sm" onClick={() => setPicking(true)} testId="real-fabric-pick">{tf("pick")}</Button>
+              {p.fabricRef && <Button variant="ghost" size="sm" onClick={() => run("pattern.setFabric", { fabricRef: null })}>{tf("clear")}</Button>}
             </div>
             {p.fabricRef && <div className={s.prowNote} data-testid="real-fabric">{p.fabricRef.name}</div>}
           </>
@@ -83,32 +84,31 @@ export function FabricPanel() {
         <div className={s.prow}>{t.rich("grid", { w: p.w, h: p.h, b })}</div>
         {/* everything that changes the size lives here (SPEC §15.32) */}
         <div className={s.buttons} role="group" aria-label={t("gridSize")}>
-          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => run("pattern.requestResize")}>{t("resize")}</button>
-          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => run("transform.requestExtend")}>{t("extend")}</button>
-          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => run("transform.crop")}>{t("crop")}</button>
+          <Button size="sm" onClick={() => run("pattern.requestResize")}>{t("resize")}</Button>
+          <Button size="sm" onClick={() => run("transform.requestExtend")}>{t("extend")}</Button>
+          <Button size="sm" onClick={() => run("transform.crop")}>{t("crop")}</Button>
         </div>
       </div>
       <div className={s.group}>
         <h4 className={s.groupTitle}>{t("numbering")}</h4>
         <label className={s.prow}>
           <span className={s.prowLabel}>{t("firstColumn")}</span>
-          <input className={ui.input} type="number" value={grid.x0} disabled={grid.fromCentre} onChange={(e) => run("pattern.setGrid", { ...grid, x0: Number(e.target.value) || 0 })} />
+          <NumberField value={grid.x0} disabled={grid.fromCentre} onChange={(v) => run("pattern.setGrid", { ...grid, x0: Number(v) || 0 })} />
         </label>
         <label className={s.prow}>
           <span className={s.prowLabel}>{t("firstRow")}</span>
-          <input className={ui.input} type="number" value={grid.y0} disabled={grid.fromCentre} onChange={(e) => run("pattern.setGrid", { ...grid, y0: Number(e.target.value) || 0 })} />
+          <NumberField value={grid.y0} disabled={grid.fromCentre} onChange={(v) => run("pattern.setGrid", { ...grid, y0: Number(v) || 0 })} />
         </label>
         <label className={s.prow}>
           <span className={s.prowLabel}>{t("labelEvery")}</span>
-          <select className={ui.input} style={{ maxWidth: 96 }} value={grid.label} onChange={(e) => run("pattern.setGrid", { ...grid, label: Number(e.target.value) })}>
+          <Select style={{ maxWidth: 96 }} value={grid.label} onChange={(v) => run("pattern.setGrid", { ...grid, label: Number(v) })}>
             <option value={10}>10</option>
             <option value={5}>5</option>
-          </select>
+          </Select>
         </label>
-        <label className={s.switch}>
-          <input type="checkbox" role="switch" checked={grid.fromCentre} onChange={(e) => run("pattern.setGrid", { ...grid, fromCentre: e.target.checked })} />
+        <Switch onChange={(v) => run("pattern.setGrid", { ...grid, fromCentre: v })} checked={grid.fromCentre}>
           {t("fromCentre")}
-        </label>
+        </Switch>
       </div>
     </Section>
   );

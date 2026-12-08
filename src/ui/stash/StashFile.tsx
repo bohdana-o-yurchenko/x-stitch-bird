@@ -8,12 +8,12 @@ import { ownFabrics } from "@/editor/fabrics";
 import { createLibrary } from "@/editor/library";
 import { importStash } from "@/editor/stashFile";
 import { downloadFile } from "@/platform/files";
-import { Dropdown, Modal, cx, ui } from "../common/widgets";
+import { Modal, ui } from "../common/widgets";
 import { showToast } from "../common/PageToast";
-import home from "../home/home.module.css";
 import { usePlan } from "../projects/useProjects";
 import { useStash } from "./useStash";
 import s from "./stashFile.module.css";
+import { ButtonGroup, iconButtonClass, Menu } from "../kit";
 
 /*
  * The whole stash out and in (BACKLOG), from Floss, Beads and Fabrics: ⋯ ▸ this page's part or all of it as a CSV
@@ -47,7 +47,7 @@ export function StashFileMenu({ kind }: { kind: StashKind }) {
   };
   return (
     <>
-      <Dropdown className={home.more} title={t("fileTitle")} label="⋯" testId="stash-file" items={[
+      <Menu className={iconButtonClass({ kind: "more" })} title={t("fileTitle")} label="⋯" testId="stash-file" items={[
         { label: t(`export_${kind}`), onClick: () => void save([kind], t(`file_${kind}`)) },
         { label: t("exportAll"), onClick: () => void save(["thread", "bead", "fabric"], t("file_all")) },
         ...(canEdit ? [{ label: t("import"), onClick: () => file.current?.click() }] : []),
@@ -86,16 +86,10 @@ function ImportDialog({ read, booked, onClose }: { read: ReadStash & { name: str
         </div>
       )}
       {read.items.length > 0 && (
-        <fieldset className={s.modes}>
-          <label className={cx(s.mode, mode === "add" && s.on)}>
-            <input type="radio" name="import-mode" checked={mode === "add"} onChange={() => setMode("add")} />
-            <span><b>{t("modeAdd")}</b><small>{t("modeAddHint")}</small></span>
-          </label>
-          <label className={cx(s.mode, mode === "replace" && s.on)}>
-            <input type="radio" name="import-mode" checked={mode === "replace"} onChange={() => setMode("replace")} data-testid="import-replace" />
-            <span><b>{t("modeReplace", { kinds: kinds.map((k) => t(`kind_${k}`)).join(", ") })}</b><small>{t("modeReplaceHint")}</small></span>
-          </label>
-        </fieldset>
+        <ButtonGroup look="card" className={s.modes} value={mode} onChange={setMode} options={[
+          { value: "add" as const, label: <><b>{t("modeAdd")}</b><small className={s.modeHint}>{t("modeAddHint")}</small></> },
+          { value: "replace" as const, testId: "import-replace", label: <><b>{t("modeReplace", { kinds: kinds.map((k) => t(`kind_${k}`)).join(", ") })}</b><small className={s.modeHint}>{t("modeReplaceHint")}</small></> },
+        ]} />
       )}
     </Modal>
   );

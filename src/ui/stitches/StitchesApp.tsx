@@ -20,6 +20,7 @@ import th from "../threads/threads.module.css";
 import { useWide } from "../threads/useWide";
 import { EmptyPanel } from "../threads/EmptyPanel";
 import s from "./stitches.module.css";
+import { Button, IconButton, SearchField, Switch, Tree, TreeFilters, treeFilterClass } from "../kit";
 
 /** What the stitch editor is open for: a new one, one's own to change, or a new one starting from another. */
 type Editing = { def?: SpecialDef; asNew?: boolean } | null;
@@ -84,34 +85,27 @@ export default function StitchesApp() {
     <div className={home.page}>
       <main className={cx(home.main, th.main)} data-testid="stitches-page">
         <div className={th.layout}>
-          <nav className={th.brandList} aria-label={t("groups")} data-testid="stitch-groups">
-            <div className={th.quick}>
-              <label className={cx(th.switch, th.quickRow)} data-testid="only-used">
-                <input type="checkbox" checked={onlyUsed} onChange={(e) => setOnlyUsed(e.target.checked)} />
-                <span>{t("inMyPatterns")}</span>
-                <small>{usedCount ?? (onlyUsed ? "…" : "")}</small>
-              </label>
-            </div>
-            {/* with the quick filter on, a group with nothing in it goes (the one shown stays) */}
-            {groups.filter(([g, n]) => !onlyUsed || n > 0 || group === g).map(([g, n]) => (
-              <button key={g} type="button" className={cx(th.brandItem, group === g && th.on)} aria-current={group === g || undefined} data-group={g} onClick={() => setGroup(g)}>
-                <span>{t(`group_${g}`)}</span>
-                <small>{n}</small>
-              </button>
-            ))}
+          <Tree className={th.brandList} label={t("groups")} testId="stitch-groups"
+            filters={
+              <TreeFilters>
+                <Switch className={treeFilterClass()} labelTestId="only-used" checked={onlyUsed} onChange={setOnlyUsed} count={usedCount ?? (onlyUsed ? "…" : "")}>{t("inMyPatterns")}</Switch>
+              </TreeFilters>
+            }
+            // with the quick filter on, a group with nothing in it goes (the one shown stays)
+            nodes={groups.filter(([g, n]) => !onlyUsed || n > 0 || group === g).map(([g, n]) => ({ key: g, label: t(`group_${g}`), count: n, current: group === g, onSelect: () => setGroup(g), data: { "data-group": g } }))}>
             <p className={cx(ui.hint, s.note)}>{user ? t("noteAccount") : t("noteBrowser")}</p>
             <p className={cx(ui.hint, s.note)}>{t("noteOver2")}</p>
-          </nav>
+          </Tree>
 
           <section className={th.listSide}>
             <div className={cx(home.listHead, th.listHead)}>
               <h2>{t(`group_${group}`)}</h2>
               <span className={th.count}>{shown.length}</span>
               <span className={home.spacer} />
-              <button type="button" className={cx(ui.btn, ui.primary)} data-testid="stitch-new" onClick={() => setEditing({})}>＋ {t("drawNew")}</button>
+              <Button variant="primary" testId="stitch-new" onClick={() => setEditing({})}>＋ {t("drawNew")}</Button>
             </div>
             <div className={th.tools}>
-              <input className={cx(home.search, th.search)} type="search" placeholder={t("search")} aria-label={t("search")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery("")} data-testid="stitch-search" />
+              <SearchField size="md" label={t("search")} className={th.search} value={query} onChange={(v) => setQuery(v)} testId="stitch-search" />
             </div>
             {group === "mine" && !mine.length && <p className={ui.hint}>{t("noneMine")}</p>}
             {onlyUsed && uses && !shown.length && <p className={ui.hint}>{t("noneUsed")}</p>}
@@ -210,11 +204,11 @@ function StitchPanel({ def, name, sheet, uses, preview, onClose, onEdit, onCopy,
   }, [shown, def.lines.length]);
   return (
     <aside className={cx(panel.panel, sheet ? panel.sheet : panel.column)} aria-label={name} data-testid="stitch-view">
-      {sheet && <button type="button" className={cx(ui.iconbtn, panel.close)} onClick={onClose} title={t("close")} aria-label={t("close")}>✕</button>}
+      {sheet && <IconButton label={t("close")} className={panel.close} onClick={onClose}>✕</IconButton>}
       <div className={panel.body}>
         <div className={s.chart}>
           <SpecialDiagram w={def.w} h={def.h} lines={shown === null ? def.lines : def.lines.slice(0, shown)} room={300} maxCell={120} />
-          <button type="button" className={cx(ui.btn, ui.sm, s.play)} data-testid="stitch-play" onClick={() => setShown(0)}>▶ {ts("play")}</button>
+          <Button size="sm" className={s.play} testId="stitch-play" onClick={() => setShown(0)}>▶ {ts("play")}</Button>
         </div>
         <div className={panel.head}>
           <h2>
@@ -225,12 +219,12 @@ function StitchPanel({ def, name, sheet, uses, preview, onClose, onEdit, onCopy,
         </div>
         <div className={panel.actions}>
           {builtIn ? (
-            <button type="button" className={cx(ui.btn, ui.sm)} onClick={onCopy}>{t("makeOwn")}</button>
+            <Button size="sm" onClick={onCopy}>{t("makeOwn")}</Button>
           ) : (
             <>
-              <button type="button" className={cx(ui.btn, ui.sm)} onClick={onEdit}>{t("change")}</button>
-              <button type="button" className={cx(ui.btn, ui.sm)} onClick={onCopy}>{t("copy")}</button>
-              <button type="button" className={cx(ui.btn, ui.sm, ui.ghost, panel.delete)} onClick={onDelete}>{t("delete")}</button>
+              <Button size="sm" onClick={onEdit}>{t("change")}</Button>
+              <Button size="sm" onClick={onCopy}>{t("copy")}</Button>
+              <Button variant="ghost" size="sm" className={panel.delete} onClick={onDelete}>{t("delete")}</Button>
             </>
           )}
         </div>

@@ -7,10 +7,10 @@ import { addLeftovers, kitLeftovers, takeFromStash, type ProjectPlan } from "@/c
 import { beadCount, HALF_METRE, threadMetres, type BeadStash, type StashItem, type ThreadStash, newPieceId } from "@/core/stash/stash";
 import { projectsStore, stashLook, withStatus } from "@/editor/projects";
 import { stashStore } from "@/editor/stash";
-import { Modal, cx, ui } from "../common/widgets";
-import { BuyTable } from "../common/BuyTable";
-import { Card } from "./Card";
+import { Modal, ui } from "../common/widgets";
+import { ColourTable } from "../common/ColourTable";
 import s from "./projects.module.css";
+import { Button, Card, Checkbox, NumberField } from "../kit";
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
@@ -90,17 +90,15 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose, onFinish
         {/* the same cards and colour tables as every list of materials */}
         {rows.length > 0 && (
           <Card title={t("finishFromStash")} meta={t("finishFromStashHint")} flush testId="finish-take">
-            <BuyTable className={cx(s.cardTable, s.finishRows)} head={[t("colour"), t("finishHad"), t("finishUsed"), t("finishLeft")]}
+            <ColourTable edge="card" className={s.finishRows} head={[t("colour"), t("finishHad"), t("finishUsed"), t("finishLeft")]}
               rows={rows.map((r) => {
                 const step = r.kind === "floss" ? 0.5 : 1;
                 return {
                   key: r.ref, hex: r.hex, label: r.label, round: r.kind === "beads",
                   cells: [
                     `${n(r.have)} ${unit(r)}`,
-                    <input key="u" className={cx(ui.input, s.finishInput)} type="number" min={0} max={r.have} step={step} value={r.used} aria-label={`${t("finishUsed")} ${r.label}`}
-                      onChange={(e) => setUsed(r.ref, Number(e.target.value) || 0)} data-testid="finish-used" />,
-                    <input key="l" className={cx(ui.input, s.finishInput)} type="number" min={0} max={r.have} step={step} value={round(r.have - r.used)} aria-label={`${t("finishLeft")} ${r.label}`}
-                      onChange={(e) => setUsed(r.ref, r.have - (Number(e.target.value) || 0))} data-testid="finish-left" />,
+                    <NumberField key="u" className={s.finishInput} min={0} max={r.have} step={step} value={r.used} label={`${t("finishUsed")} ${r.label}`} onChange={(v) => setUsed(r.ref, Number(v) || 0)} testId="finish-used" />,
+                    <NumberField key="l" className={s.finishInput} min={0} max={r.have} step={step} value={round(r.have - r.used)} label={`${t("finishLeft")} ${r.label}`} onChange={(v) => setUsed(r.ref, r.have - (Number(v) || 0))} testId="finish-left" />,
                   ],
                 };
               })} />
@@ -109,14 +107,14 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose, onFinish
 
         {left.length > 0 && (
           <Card title={t("leftoversTitle")} meta={t("leftoversHint")} flush testId="finish-leftovers">
-            <BuyTable className={cx(s.cardTable, s.finishRows)} head={[t("colour"), t("finishLeftover")]}
+            <ColourTable edge="card" className={s.finishRows} head={[t("colour"), t("finishLeftover")]}
               rows={left.map((l, i) => ({
                 key: l.need.ref, hex: l.need.hex, label: `${l.need.brand} ${l.need.code}`, name: l.need.name, title: l.need.name,
                 cells: [
                   <span key="s" className={s.stepper}>
-                    <button type="button" className={cx(ui.btn, ui.sm, s.stepBtn)} disabled={!l.metres} onClick={() => changeLeft(i, -HALF_METRE)} aria-label={t("less", { code: l.need.code })}>−</button>
+                    <Button size="sm" className={s.stepBtn} disabled={!l.metres} onClick={() => changeLeft(i, -HALF_METRE)} aria-label={t("less", { code: l.need.code })}>−</Button>
                     <b className={s.stepperN} data-testid="leftover-amount">{t("metresOnly", { n: l.metres })}</b>
-                    <button type="button" className={cx(ui.btn, ui.sm, s.stepBtn)} onClick={() => changeLeft(i, HALF_METRE)} aria-label={t("more", { code: l.need.code })}>+</button>
+                    <Button size="sm" className={s.stepBtn} onClick={() => changeLeft(i, HALF_METRE)} aria-label={t("more", { code: l.need.code })}>+</Button>
                   </span>,
                 ],
               }))} />
@@ -124,17 +122,16 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose, onFinish
         )}
 
         {piece && (
-          <label className={ui.chk}>
-            <input type="checkbox" checked={pieceUsed} onChange={(e) => setPieceUsed(e.target.checked)} data-testid="finish-piece" />
+          <Checkbox onChange={(v) => setPieceUsed(v)} checked={pieceUsed} testId="finish-piece">
             {t("finishPieceUsed", { w: piece.w, h: piece.h })}
-          </label>
+          </Checkbox>
         )}
         {piece && pieceUsed && (
           <div className={s.row} data-testid="finish-rest">
             <span className={ui.hint}>{t("finishPieceRest")}</span>
-            <input className={cx(ui.input, s.extra)} type="number" min={0} value={rest.w} aria-label={t("width")} placeholder={t("width")} onChange={(e) => setRest({ ...rest, w: e.target.value })} data-testid="finish-rest-w" />
+            <NumberField className={s.extra} min={0} value={rest.w} label={t("width")} placeholder={t("width")} onChange={(v) => setRest({ ...rest, w: v })} testId="finish-rest-w" />
             <span>×</span>
-            <input className={cx(ui.input, s.extra)} type="number" min={0} value={rest.h} aria-label={t("height")} placeholder={t("height")} onChange={(e) => setRest({ ...rest, h: e.target.value })} data-testid="finish-rest-h" />
+            <NumberField className={s.extra} min={0} value={rest.h} label={t("height")} placeholder={t("height")} onChange={(v) => setRest({ ...rest, h: v })} testId="finish-rest-h" />
             <span>{t("cm")}</span>
           </div>
         )}

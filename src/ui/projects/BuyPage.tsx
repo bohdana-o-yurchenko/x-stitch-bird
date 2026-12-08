@@ -13,6 +13,7 @@ import { BuyLists, BuyTools } from "./BuyLists";
 import { lacksOf } from "./parts";
 import { useProjectsPage } from "./useProjectsPage";
 import { LateOrders } from "../stash/LateOrders";
+import { Loading, Placeholder } from "../kit";
 
 /**
  * Shopping (SPEC §15.72, §15.84), a page of its own: what to buy for the open projects together, after what the stash
@@ -45,7 +46,7 @@ export default function BuyPage() {
               <span className={home.spacer} />
               {toBuy && <BuyTools toBuy={toBuy} stash={stash.items} fileName={one ? one.project.name : t("toBuyAll")} />}
             </div>
-            {!plan || !toBuy ? <p className={ui.hint}>{projects.failed ? t("unreachable") : t("loading")}</p> : (
+            {!plan || !toBuy ? (projects.failed ? <Placeholder kind="error" size="sm" title={t("unreachable")} /> : <Loading>{t("loading")}</Loading>) : (
               <div className={threads.scroll}>
                 {!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
                 <LateOrders review={false} />

@@ -1376,7 +1376,8 @@
     "needCode": "Enter the code.",
     "number": "Number",
     "reservedBrand": "This name is reserved for the numbered organizer. Pick another brand name.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "createBrand": "Add brand “{name}”"
   },
   "threadsPage": {
     "title": "Floss",

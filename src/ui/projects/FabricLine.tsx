@@ -10,10 +10,11 @@ import { fabricById, ownFabrics } from "@/editor/fabrics";
 import type { Library } from "@/editor/library";
 import { projectsStore } from "@/editor/projects";
 import { Icon } from "../common/Icon";
-import { Modal, cx, ui } from "../common/widgets";
+import { Modal, cx } from "../common/widgets";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import { projectNeeds } from "./needs";
 import s from "./projects.module.css";
+import { Button, Select } from "../kit";
 
 const fabricOf = (ref: string) => fabricById(ref, ownFabrics.peek() ?? []);
 
@@ -58,17 +59,17 @@ export function FabricLine({ lib, pp, all, stash, canEdit, onNotice }: { lib: Li
       <span className={s.fabricWhat}><b>{n.name ?? t("anyFabric", { count: n.count })}</b><span>{busy ? t("recounting") : what}</span></span>
       {canEdit && n.base === "fabric" && (
         <span className={s.fileButtons}>
-          <button type="button" className={cx(ui.btn, ui.sm)} disabled={busy} onClick={() => setPicking(true)} data-testid="project-fabric-pick">{t(n.ref ? "changeFabric" : "chooseFabric")}</button>
-          {p.fabric && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} disabled={busy} onClick={() => choose(undefined)} data-testid="project-fabric-reset">{t("fabricAsPattern")}</button>}
+          <Button size="sm" disabled={busy} onClick={() => setPicking(true)} testId="project-fabric-pick">{t(n.ref ? "changeFabric" : "chooseFabric")}</Button>
+          {p.fabric && <Button variant="ghost" size="sm" disabled={busy} onClick={() => choose(undefined)} testId="project-fabric-reset">{t("fabricAsPattern")}</Button>}
         </span>
       )}
       {f.source === "stash" && (
         <>
-          <select className={ui.input} aria-label={t("piece")} value={chosen?.id ?? ""} disabled={!canEdit || busy} onChange={(e) => void projectsStore.update(p.id, { piece: e.target.value || undefined })} data-testid="project-piece">
+          <Select label={t("piece")} value={chosen?.id ?? ""} disabled={!canEdit || busy} onChange={(v) => void projectsStore.update(p.id, { piece: v || undefined })} testId="project-piece">
             <option value="">{t("noPiece")}</option>
             {exact.map((x) => <option key={x.id} value={x.id}>{label(x)}</option>)}
             {similar.length > 0 && <optgroup label={t("similarPieces")}>{similar.map((x) => <option key={x.id} value={x.id}>{label(x)}</option>)}</optgroup>}
-          </select>
+          </Select>
           {chosen?.ordered && <span className={cx(s.word, s.wordComing)}><Icon name="truck" size={13} />{t("onItsWayWord")}</span>}
           {chosen && !same(chosen.ref) && <span className={cx(s.word, s.wordShort)} data-testid="other-fabric">{t("otherFabric")}</span>}
           {chosen && n.w > 0 && !bigEnough(n, chosen) && <span className={cx(s.word, s.wordShort)}>{t("pieceTooSmall")}</span>}

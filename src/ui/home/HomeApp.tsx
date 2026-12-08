@@ -12,14 +12,14 @@ import { pickFile } from "@/platform/files";
 import { EmptyState } from "../common/EmptyState";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import { useRole } from "../account/useRole";
-import { Dropdown, Modal, cx, ui, type MenuItem } from "../common/widgets";
+import { Modal, ui, type MenuItem } from "../common/widgets";
 import { NewPatternForm } from "../dialogs/NewPatternDialog";
 import { PdfPatternIntro } from "../dialogs/simpleDialogs";
 import { HomeFooter } from "./HomeHeader";
-import { Tile, TopCard, TopCards, usePreview } from "./Tiles";
-import { Card } from "../projects/Card";
+import { Tile, TopCard, TopCards, usePreview } from "../common/Tiles";
 import { useChoice } from "../threads/useChoice";
 import s from "./home.module.css";
+import { Button, buttonClass, ButtonGroup, Card, controlClass, fieldClass, GroupItem, iconButtonClass, Loading, Menu, Preview, SearchField, Select } from "../kit";
 
 type Current = NonNullable<Awaited<ReturnType<Library["current"]>>>;
 
@@ -105,7 +105,7 @@ export default function HomeApp() {
           <TopCards>
             <TopCard href={EDITOR} src={current.preview} title={current.name} label={t("continueTo", { name: current.name })} sub={t("continue")} testId="home-continue"
               foot={<>
-                <Link href={EDITOR} className={cx(ui.btn, ui.primary)}>{t("continueButton")}</Link>
+                <Link href={EDITOR} className={buttonClass({ variant: "primary" })}>{t("continueButton")}</Link>
                 <span className={s.spacer} />
                 <PatternMenu p={currentItem} onlyHere={signedIn && currentItem.where === "browser"} isCurrent {...actions} />
               </>}>
@@ -117,16 +117,16 @@ export default function HomeApp() {
         {notice && (
           <div className={s.banner} role="status" data-testid="home-notice">
             <p>{notice}</p>
-            <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setNotice(null)}>{t("ok")}</button>
+            <Button variant="ghost" size="sm" onClick={() => setNotice(null)}>{t("ok")}</Button>
           </div>
         )}
 
         {onlyHere.length > 0 && (
           <div className={s.banner} data-testid="home-move">
             <p>{full ? t("accountFull", { max: full }) : t("onlyHere", { count: onlyHere.length })}</p>
-            <button type="button" className={cx(ui.btn, ui.primary, ui.sm)} disabled={!!moving} onClick={() => void move()}>
+            <Button variant="primary" size="sm" disabled={!!moving} onClick={() => void move()}>
               {moving ? t("moving", { done: moving.done, count: moving.count }) : t("move")}
-            </button>
+            </Button>
           </div>
         )}
 
@@ -140,23 +140,23 @@ export default function HomeApp() {
             <div className={s.listHead}>
               <h2>{t("all")}<span className={s.listCount}>{items ? shown.length : ""}</span></h2>
               <span className={s.spacer} />
-              {others.length > MANY && <input className={s.search} type="search" placeholder={t("search")} aria-label={t("search")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery("")} />}
+              {others.length > MANY && <SearchField size="md" label={t("search")} className={s.search} value={query} onChange={(v) => setQuery(v)} />}
               {others.length > 1 && (
-                <select className={s.sort} aria-label={t("sort")} value={sort} onChange={(e) => setSort(e.target.value as Sort)} data-testid="home-sort">
+                <Select size="md" label={t("sort")} value={sort} onChange={(v) => setSort(v as Sort)} testId="home-sort">
                   <option value="recent">{t("sortRecent")}</option>
                   <option value="name">{t("sortName")}</option>
                   <option value="designer">{t("sortDesigner")}</option>
-                </select>
+                </Select>
               )}
-              <div className={cx(ui.seg, s.viewSwitch)} role="group" aria-label={t("view")}>
-                <button type="button" className={cx(view === "gallery" && ui.on)} aria-pressed={view === "gallery"} onClick={() => setView("gallery")}>{t("viewGallery")}</button>
-                <button type="button" className={cx(view === "list" && ui.on)} aria-pressed={view === "list"} onClick={() => setView("list")} data-testid="home-view-list">{t("viewList")}</button>
-              </div>
+              <ButtonGroup mode="pressed" className={s.viewSwitch} label={t("view")}>
+                <GroupItem on={view === "gallery"} onClick={() => setView("gallery")}>{t("viewGallery")}</GroupItem>
+                <GroupItem on={view === "list"} onClick={() => setView("list")} testId="home-view-list">{t("viewList")}</GroupItem>
+              </ButtonGroup>
               {usage && <StorageButton usage={usage} />}
               <NewMenu lib={lib} />
             </div>
             {!items ? (
-              <p className={ui.hint}>{t("loading")}</p>
+              <Loading>{t("loading")}</Loading>
             ) : !others.length ? (
               <p className={ui.hint}>{t("noOthers")}</p>
             ) : (
@@ -260,8 +260,8 @@ function NewMenu({ lib }: { lib: Library }) {
   return (
     <span data-testid="home-new">
       {go.dialog}
-      <Dropdown
-        className={cx(ui.btn, ui.primary)}
+      <Menu
+        className={buttonClass({ variant: "primary" })}
         label={t("new")}
         items={[
           { label: t("newBlank"), onClick: go.blank },
@@ -282,10 +282,10 @@ function NewButtons({ lib }: { lib: Library }) {
   return (
     <div className={s.emptyButtons}>
       {go.dialog}
-      <button type="button" className={cx(ui.btn, ui.primary)} onClick={go.blank}>{t("newBlank")}</button>
-      <button type="button" className={ui.btn} onClick={() => void go.picture()}>{t("newPicture")}</button>
-      <button type="button" className={ui.btn} onClick={go.pdf}>{t("newPdf")}</button>
-      <button type="button" className={cx(ui.btn, ui.ghost)} onClick={() => void go.file()}>{t("openFile")}</button>
+      <Button variant="primary" onClick={go.blank}>{t("newBlank")}</Button>
+      <Button onClick={() => void go.picture()}>{t("newPicture")}</Button>
+      <Button onClick={go.pdf}>{t("newPdf")}</Button>
+      <Button variant="ghost" onClick={() => void go.file()}>{t("openFile")}</Button>
     </div>
   );
 }
@@ -360,7 +360,7 @@ function PatternMenu({ p, lib, signedIn, onlyHere, isCurrent = false, onChanged,
   ];
   return (
     <>
-      <Dropdown className={s.more} title={t("more", { name: p.name })} label="⋯" items={items} />
+      <Menu className={iconButtonClass({ kind: "more" })} title={t("more", { name: p.name })} label="⋯" items={items} />
       {dialog === "rename" && <RenameDialog p={p} lib={lib} onClose={() => setDialog(null)} onDone={onChanged} />}
       {dialog === "photos" && <PhotosDialog p={p} lib={lib} onClose={() => setDialog(null)} onDone={onChanged} />}
       {dialog === "delete" && <DeleteDialog p={p} lib={lib} onClose={() => setDialog(null)} onDone={onChanged} />}
@@ -379,9 +379,9 @@ function RenameDialog({ p, lib, onClose, onDone }: DialogProps) {
   };
   return (
     <Modal title={t("renameTitle")} onClose={onClose} buttons={[{ label: td("cancel") }, { label: t("save"), primary: true, disabled: !name.trim(), onClick: save }]}>
-      <label className={ui.field}>
+      <label className={fieldClass}>
         {t("renameLabel")}
-        <input className={ui.input} autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && name.trim() && void save().then(onClose)} data-testid="rename-input" />
+        <input className={controlClass()} autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && name.trim() && void save().then(onClose)} data-testid="rename-input" />
       </label>
     </Modal>
   );
@@ -415,7 +415,7 @@ function PhotosDialog({ p, lib, onClose, onDone }: DialogProps) {
         { label: t("ok"), primary: true },
       ]}
     >
-      {!list && <p className={ui.hint}>{t("loading")}</p>}
+      {!list && <Loading>{t("loading")}</Loading>}
       {list && !list.length && <p className={ui.hint}>{t("photosNone")}</p>}
       {list && list.length > 0 && (
         <>
@@ -423,12 +423,12 @@ function PhotosDialog({ p, lib, onClose, onDone }: DialogProps) {
           <ul className={s.photoList} data-testid="photos-list">
             {list.map((x) => (
               <li key={x.key}>
-                <span className={s.photoThumb} style={x.url ? { backgroundImage: `url(${x.url})` } : undefined} />
+                <Preview className={s.photoThumb} src={x.url} fit="cover" loading={!x.url} />
                 <span className={s.photoName}>
                   <b>{x.kind === "underlay" ? t("photoUnderlay") : x.name || t("photoWindow")}</b>
                   <span className={ui.hint}>{mb(x.bytes)} MB</span>
                 </span>
-                <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void remove([x.key])}>{t("photoRemove")}</button>
+                <Button size="sm" onClick={() => void remove([x.key])}>{t("photoRemove")}</Button>
               </li>
             ))}
           </ul>

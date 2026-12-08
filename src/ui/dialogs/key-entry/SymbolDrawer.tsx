@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CUSTOM_EXAMPLES, CUSTOM_GRID, CUSTOM_MAX_SHAPES, coveredPath, decodeCustomSymbol, encodeCustomSymbol, isCut, validShape, type CustomShape, type Paint, type TriangleDir } from "@/core/symbols/customSymbol";
 import { SymbolGlyph } from "../../common/SymbolGlyph";
-import { cx, ui } from "../../common/widgets";
+import { cx, Modal, ui } from "../../common/widgets";
 import s from "./keyEntry.module.css";
+import { Button, ButtonGroup, GroupItem, ModalFoot } from "../../kit";
 
 type Shape = "circle" | "rect" | "triangle" | "star" | "line1" | "line2" | "arrow";
 const SHAPES: { id: Shape; icon: string }[] = [
@@ -82,35 +83,38 @@ export function SymbolDrawer({ initial, onUse, onClose }: { initial: string; onU
   const lines = Array.from({ length: CUSTOM_GRID + 1 }, (_, i) => PAD + i * STEP);
 
   return (
-    <div className={ui.backdrop} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={cx(ui.modal, s.drawer)} role="dialog" aria-modal="true" aria-label={t("drawTitle")} data-no-shortcuts data-testid="symbol-drawer">
-        <h2>{t("drawTitle")}</h2>
-        <div className={ui.modalBody}>
+    <Modal title={t("drawTitle")} onClose={onClose} className={s.drawer} testId="symbol-drawer" dialogProps={{ "data-no-shortcuts": true }}
+      foot={
+        <ModalFoot>
+          <Button onClick={onClose}>{t("drawCancel")}</Button>
+          <Button variant="primary" disabled={!result} onClick={() => { onUse(result!); onClose(); }}>{t("drawUse")}</Button>
+        </ModalFoot>
+      }>
           <p className={ui.hint}>{t("drawHint", { max: CUSTOM_MAX_SHAPES })}</p>
           <div className={s.drawControls}>
             <span className={s.label}>{t("drawShape")}</span>
             <div className={s.drawControlRow}>
-              <div className={s.iconSeg} role="radiogroup" aria-label={t("drawShape")}>
+              <ButtonGroup look="icon" label={t("drawShape")}>
                 {SHAPES.map((o) => (
-                  <button key={o.id} type="button" role="radio" aria-checked={shape === o.id} aria-label={t(`drawTool.${o.id}`)} title={t(`drawTool.${o.id}`)} className={cx(shape === o.id && s.on)} onClick={() => pickShape(o.id)}><SymbolGlyph sym={o.icon} size={17} /></button>
+                  <GroupItem key={o.id} aria-label={t(`drawTool.${o.id}`)} title={t(`drawTool.${o.id}`)} on={shape === o.id} onClick={() => pickShape(o.id)}><SymbolGlyph sym={o.icon} size={17} /></GroupItem>
                 ))}
-              </div>
+              </ButtonGroup>
               {/* always there (hidden unless a triangle is chosen), so the grid below never jumps */}
-              <div className={s.iconSeg} role="radiogroup" aria-label={t("drawDirection")} style={{ visibility: shape === "triangle" ? "visible" : "hidden" }}>
+              <ButtonGroup look="icon" label={t("drawDirection")} className={cx(shape !== "triangle" && s.keepPlace)}>
                 {DIRS.map((o) => (
-                  <button key={o.id} type="button" role="radio" tabIndex={shape === "triangle" ? 0 : -1} aria-checked={dir === o.id} aria-label={t(`drawDir.${o.id}`)} title={t(`drawDir.${o.id}`)} className={cx(dir === o.id && s.on)} onClick={() => setDir(o.id)}><SymbolGlyph sym={o.icon} size={13} /></button>
+                  <GroupItem key={o.id} aria-label={t(`drawDir.${o.id}`)} title={t(`drawDir.${o.id}`)} on={dir === o.id} onClick={() => setDir(o.id)}><SymbolGlyph sym={o.icon} size={13} /></GroupItem>
                 ))}
-              </div>
+              </ButtonGroup>
             </div>
             <span className={s.label}>{t("drawPaint")}</span>
             <div className={s.drawControlRow}>
-              <div className={cx(s.iconSeg, s.paintSeg)} role="radiogroup" aria-label={t("drawPaint")}>
+              <ButtonGroup look="icon" className={s.paintSeg} label={t("drawPaint")}>
                 {PAINTS.map((o) => (
-                  <button key={o.id} type="button" role="radio" disabled={!allowed(shape).includes(o.id)} aria-checked={paint === o.id} title={t(`drawPaintHint.${o.id}`)} className={cx(paint === o.id && s.on)} onClick={() => setPaint(o.id)}>
+                  <GroupItem key={o.id} disabled={!allowed(shape).includes(o.id)} title={t(`drawPaintHint.${o.id}`)} on={paint === o.id} onClick={() => setPaint(o.id)}>
                     <SymbolGlyph sym={o.icon} size={15} />{t(`drawPaintMode.${o.id}`)}
-                  </button>
+                  </GroupItem>
                 ))}
-              </div>
+              </ButtonGroup>
               <span className={cx(ui.hint, s.paintHint)}>{t(`drawPaintHint.${allowed(shape).includes(paint) ? paint : "fill"}`)}</span>
             </div>
           </div>
@@ -152,8 +156,8 @@ export function SymbolDrawer({ initial, onUse, onClose }: { initial: string; onU
               <span className={cx(ui.hint, (full || (shapes.length > 0 && !result)) && s.drawWarn)} data-testid="draw-count">
                 {full ? t("drawFull", { max: CUSTOM_MAX_SHAPES }) : shapes.length > 0 && !result ? t("drawNeedInk") : t("drawCount", { n: shapes.length, max: CUSTOM_MAX_SHAPES })}
               </span>
-              <button type="button" className={cx(ui.btn, ui.sm)} disabled={!shapes.length} onClick={() => setShapes(shapes.slice(0, -1))}>{t("drawUndo")}</button>
-              <button type="button" className={cx(ui.btn, ui.sm)} disabled={!shapes.length} onClick={() => setShapes([])}>{t("drawClear")}</button>
+              <Button size="sm" disabled={!shapes.length} onClick={() => setShapes(shapes.slice(0, -1))}>{t("drawUndo")}</Button>
+              <Button size="sm" disabled={!shapes.length} onClick={() => setShapes([])}>{t("drawClear")}</Button>
               <div className={s.drawExamples}>
                 <span className={s.label}>{t("drawExamples")}</span>
                 <div className={s.drawExampleRow}>
@@ -168,12 +172,6 @@ export function SymbolDrawer({ initial, onUse, onClose }: { initial: string; onU
             </div>
           </div>
           <p className={cx(ui.hint, s.drawTip)} data-testid="draw-tip">{t("drawTip")}</p>
-        </div>
-        <div className={ui.modalFoot}>
-          <button type="button" className={ui.btn} onClick={onClose}>{t("drawCancel")}</button>
-          <button type="button" className={cx(ui.btn, ui.primary)} disabled={!result} onClick={() => { onUse(result!); onClose(); }}>{t("drawUse")}</button>
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

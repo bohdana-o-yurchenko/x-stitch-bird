@@ -1,0 +1,157 @@
+/* Buttons (B64): every button of the app is one of these. */
+.btn {
+  border: 1px solid var(--line2);
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+/* a link that looks like a button: coloured like a button (they inherit), no underline; .primary still wins */
+.btn:where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+.btn:hover {
+  background: var(--sel);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.primary:hover {
+  background: var(--accent);
+  filter: brightness(1.07);
+}
+.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+.sm {
+  padding: 3px 8px;
+  font-size: 12.5px;
+  border-radius: var(--radius-sm);
+}
+/* the confirming button of a delete */
+.danger,
+.danger:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+.danger:hover {
+  filter: brightness(1.08);
+}
+/* a text button that deletes: red text and bin, red tint on hover */
+.dangerText {
+  color: var(--danger);
+  gap: 5px;
+}
+.dangerText:hover {
+  background: var(--danger-bg);
+}
+/* "on" (a toggle that is pressed) */
+.btn.on {
+  background: var(--strong);
+  border-color: var(--strong);
+  color: var(--on-strong);
+}
+.busy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* —— icon buttons —— */
+
+/* a quiet square: muted, tinted on hover (rename, edit, the bin) */
+.icon {
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  padding: 3px 5px;
+  color: var(--muted);
+}
+.icon:hover {
+  background: var(--sel2);
+  color: var(--ink);
+}
+.icon.dangerIcon {
+  color: var(--danger);
+  display: inline-grid;
+  place-items: center;
+}
+.icon.dangerIcon:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+/* the editor's toolbar */
+.tool {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+.tool:hover {
+  background: var(--sel);
+}
+.tool.on {
+  background: var(--strong);
+  color: var(--on-strong);
+}
+.tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* ‹ › between a PDF's pages: one size everywhere (Print, the PDF beside the key, behind the chart, reference
+   windows) */
+.pager {
+  flex: none;
+  width: 34px;
+  height: var(--control-sm);
+  display: inline-grid;
+  place-items: center;
+  padding: 0 0 2px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1;
+}
+.pager:hover:not(:disabled) {
+  background: var(--sel2);
+}
+.pager:disabled {
+  opacity: 0.35;
+}
+/* ⋯ that opens a card's or a row's menu */
+.more {
+  flex: none;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.more:hover,
+.more[aria-expanded="true"] {
+  background: var(--surface);
+  color: var(--ink);
+}

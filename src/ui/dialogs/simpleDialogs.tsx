@@ -9,9 +9,10 @@ import { mirrorTargetHasContent, type MirrorFromCentre } from "@/core/transform/
 import { stopAskingLargePhoto } from "@/editor/images/largePhoto";
 import type { SamePatternChoice, UnmatchedChoice } from "@/editor/store/editorStore";
 import { copyText, isPdfFile } from "@/platform/files";
-import { ConfirmDelete, KeyIcon, Modal, cx, ui } from "../common/widgets";
+import { ConfirmDelete, KeyIcon, Modal, ui } from "../common/widgets";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { useEntryLabel } from "../i18n/labels";
+import { Checkbox, NumberField, Radio, Select, controlClass, fieldClass } from "../kit";
 
 type Close = { onClose: () => void };
 
@@ -33,7 +34,6 @@ export function DeleteEntryDialog({ index, count, onClose }: Close & { index: nu
   );
 }
 
-
 export function ResizeDialog({ onClose }: Close) {
   const t = useTranslations("dialogs");
   const run = useCommand();
@@ -42,14 +42,14 @@ export function ResizeDialog({ onClose }: Close) {
   return (
     <Modal title={t("resizeTitle")} help="start#size" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("resize"), primary: true, onClick: () => run("pattern.resize", o) }]}>
       <div className={ui.grid2}>
-        <label className={ui.field}>{t("width")}<input type="number" min={MIN_SIZE} max={MAX_SIZE} value={o.w} onChange={(e) => set({ ...o, w: Number(e.target.value) })} onBlur={() => set({ ...o, w: clampSize(o.w) })} /></label>
-        <label className={ui.field}>{t("height")}<input type="number" min={MIN_SIZE} max={MAX_SIZE} value={o.h} onChange={(e) => set({ ...o, h: Number(e.target.value) })} onBlur={() => set({ ...o, h: clampSize(o.h) })} /></label>
-        <label className={ui.field}>
+        <label className={fieldClass}>{t("width")}<NumberField min={MIN_SIZE} max={MAX_SIZE} value={o.w} onChange={(v) => set({ ...o, w: Number(v) })} onBlur={() => set({ ...o, w: clampSize(o.w) })} /></label>
+        <label className={fieldClass}>{t("height")}<NumberField min={MIN_SIZE} max={MAX_SIZE} value={o.h} onChange={(v) => set({ ...o, h: Number(v) })} onBlur={() => set({ ...o, h: clampSize(o.h) })} /></label>
+        <label className={fieldClass}>
           {t("anchor")}
-          <select value={o.anchor} onChange={(e) => set({ ...o, anchor: e.target.value as "centre" | "topLeft" })}>
+          <Select value={o.anchor} onChange={(v) => set({ ...o, anchor: v as "centre" | "topLeft" })}>
             <option value="centre">{t("anchorCentre")}</option>
             <option value="topLeft">{t("anchorTopLeft")}</option>
-          </select>
+          </Select>
         </label>
       </div>
       <p className={ui.hint}>{t("sizeRange", { min: MIN_SIZE, max: MAX_SIZE })} · {t("resizeHint")}</p>
@@ -74,7 +74,7 @@ export function GoToCellDialog({ onClose }: Close) {
   };
   return (
     <Modal title={t("gotoTitle")} help="check#go-to-cell" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("go"), primary: true, onClick: go }]}>
-      <input className={ui.input} autoFocus value={text} placeholder="12, 40" onChange={(e) => { setText(e.target.value); setError(false); }} onKeyDown={(e) => { if (e.key === "Enter" && go() !== false) onClose(); }} />
+      <input className={controlClass()} autoFocus value={text} placeholder="12, 40" onChange={(e) => { setText(e.target.value); setError(false); }} onKeyDown={(e) => { if (e.key === "Enter" && go() !== false) onClose(); }} />
       <p className={ui.hint}>{error ? t("badCell") : t("gotoHint")}</p>
     </Modal>
   );
@@ -90,7 +90,7 @@ export function MirrorFromCentreDialog({ onClose }: Close) {
   return (
     <Modal title={t("mirrorTitle")} help="draw#mirror-from-centre" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("mirror"), primary: true, onClick: () => run("transform.mirror", dir) }]}>
       {MIRRORS.map(([d, k]) => (
-        <label key={d} className={ui.chk}><input type="radio" name="mirror" checked={dir === d} onChange={() => setDir(d)} />{t(k)}</label>
+        <Radio key={d} name="mirror" checked={dir === d} onChange={() => setDir(d)}>{t(k)}</Radio>
       ))}
       {mirrorTargetHasContent(ed.doc, dir) && <div className={ui.warn}>{t("mirrorTargetFull")}</div>}
     </Modal>
@@ -105,7 +105,7 @@ export function ExtendCanvasDialog({ onClose }: Close) {
     <Modal title={t("extendTitle")} help="start#size" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("extend"), primary: true, onClick: () => run("transform.extend", m) }]}>
       <div className={ui.grid2}>
         {(["left", "right", "top", "bottom"] as const).map((side) => (
-          <label key={side} className={ui.field}>{t(side)}<input type="number" min={0} max={200} value={m[side]} onChange={(e) => set({ ...m, [side]: Math.max(0, Number(e.target.value) || 0) })} /></label>
+          <label key={side} className={fieldClass}>{t(side)}<NumberField min={0} max={200} value={m[side]} onChange={(v) => set({ ...m, [side]: Math.max(0, Number(v) || 0) })} /></label>
         ))}
       </div>
     </Modal>
@@ -154,7 +154,7 @@ export function LargePhotoDialog({ w, h, answer, onClose }: Close & { w: number;
   return (
     <Modal title={t("largePhotoTitle")} onClose={close} buttons={[{ label: t("cancel") }, { label: t("largePhotoUse"), primary: true, onClick: use }]}>
       <p className={ui.hint}>{t("largePhotoBody", { w, h, mp: Math.round((w * h) / 1e6) })}</p>
-      <label className={ui.chk} data-testid="large-photo-no-ask"><input type="checkbox" checked={noAsk} onChange={(e) => setNoAsk(e.target.checked)} />{t("largePhotoNoAsk")}</label>
+      <Checkbox onChange={(v) => setNoAsk(v)} checked={noAsk} labelTestId="large-photo-no-ask">{t("largePhotoNoAsk")}</Checkbox>
     </Modal>
   );
 }
@@ -275,7 +275,7 @@ export function TextFallbackDialog({ ext, text, onClose }: Close & { ext: string
   return (
     <Modal title={t("dialogs.saveToFileTitle")} onClose={onClose} buttons={[{ label: t("dialogs.copy"), primary: true, onClick: async () => { ed.toast((await copyText(text)) ? "toasts.copied" : "toasts.pressCopy"); return false; } }, { label: t("dialogs.close") }]}>
       <p className={ui.hint}>{t("dialogs.copyFallback", { ext })}</p>
-      <textarea readOnly className={cx(ui.input)} style={{ width: "100%", height: 200, font: "12px monospace" }} value={text} />
+      <textarea readOnly className={controlClass()} style={{ width: "100%", height: 200, font: "12px monospace" }} value={text} />
     </Modal>
   );
 }

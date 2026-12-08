@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import s from "./side.module.css";
+import { Disclosure } from "../kit";
 
 const KEY = "stitchwork.sections";
 
@@ -35,10 +35,9 @@ export function Section({ id, title, defaultOpen = false, testId, children }: { 
     }
   };
   return (
-    <details className={s.details} open={open} data-testid={testId} data-section={id} onToggle={(e) => toggle(e.currentTarget.open)}>
-      <summary>{title}</summary>
+    <Disclosure look="section" summary={title} open={open} onToggle={toggle} testId={testId} data={{ "data-section": id }}>
       {children}
-    </details>
+    </Disclosure>
   );
 }
 

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { accountUsage, type AccountUsage } from "@/editor/library";
 import { menu, PAGES, type PageId } from "@/core/nav/pages";
 import { useTranslations } from "next-intl";
-import { cx, Dropdown, ui } from "../common/widgets";
+import { cx } from "../common/widgets";
 import { SignInDialog } from "./SignInDialog";
 import { useEditor, useEditorState } from "../hooks/editor";
 import { useRouter } from "@/i18n/navigation";
@@ -13,6 +13,7 @@ import { authClient } from "./authClient";
 import { useMode } from "./mode";
 import { useSession } from "./useSession";
 import s from "./account.module.css";
+import { Button, buttonClass, Menu, Skeleton } from "../kit";
 
 /**
  * The account, in the header (SPEC §15.23): "Sign in" opens the sign-in dialog — Google, or a code sent by email
@@ -59,8 +60,8 @@ export function AccountSkeleton() {
   const t = useTranslations("account");
   return (
     <span className={s.skeleton} aria-hidden="true" data-testid="account-skeleton">
-      <span className={s.skeletonAvatar} />
-      <span className={cx(ui.btn, ui.ghost, s.skeletonSignIn)}>{t("signIn")}</span>
+      <Skeleton shape="circle" className={s.skeletonAvatar} />
+      <span className={cx(buttonClass({ variant: "ghost" }), s.skeletonSignIn)}>{t("signIn")}</span>
     </span>
   );
 }
@@ -103,14 +104,14 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
   if (!user)
     return (
       <>
-        <button type="button" className={cx(ui.btn, ui.ghost)} data-testid="sign-in" onClick={() => setSignInOpen(true)}>{t("signIn")}</button>
+        <Button variant="ghost" testId="sign-in" onClick={() => setSignInOpen(true)}>{t("signIn")}</Button>
         {signInOpen && <SignInDialog onClose={() => setSignInOpen(false)} onSignedIn={onSignedIn} returnTo={returnTo} />}
       </>
     );
   const initial = (user.name || user.email).trim()[0]?.toUpperCase() ?? "?";
   return (
     <span data-testid="account">
-      <Dropdown
+      <Menu
         className={s.avatarBtn}
         reveal={reveal}
         label={<span className={s.avatar} title={user.email} aria-label={t("menu", { email: user.email })} onPointerDown={readUsage}>{initial}</span>}

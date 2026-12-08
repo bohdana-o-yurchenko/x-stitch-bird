@@ -4,10 +4,11 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { META_FIELDS } from "@/core/pattern/meta";
 import type { PatternMeta } from "@/core/pattern/types";
-import { ui } from "../common/widgets";
+
 import { useCommand, useEditorState } from "../hooks/editor";
 import { Section } from "./Section";
 import s from "./side.module.css";
+import { Disclosure, fieldClass } from "../kit";
 
 /**
  * Pattern info (SPEC §15.1, §15.32): who made it and where it's from — the fields OXS carries first, then the app's
@@ -31,7 +32,7 @@ function InfoFields({ save }: { save: (m: PatternMeta) => void }) {
   const [m, set] = useState<PatternMeta>({ ...meta });
   const commit = (next: PatternMeta) => JSON.stringify(next) !== JSON.stringify(meta) && save(next);
   const field = (f: (typeof META_FIELDS)[number]) => (
-    <label key={f.id} className={ui.field}>
+    <label key={f.id} className={fieldClass}>
       {t(`meta.${f.id}`)}
       {f.multiline ? (
         <textarea value={m[f.id] ?? ""} onChange={(e) => set({ ...m, [f.id]: e.target.value })} onBlur={() => commit(m)} />
@@ -50,11 +51,10 @@ function InfoFields({ save }: { save: (m: PatternMeta) => void }) {
       </div>
       <div className={s.group}>
         {/* the app's own fields, folded unless something's in them */}
-        <details className={s.fold} open={own.some((f) => !!meta[f.id])}>
-          <summary>{t("dialogs.infoOwn")}</summary>
+        <Disclosure summary={t("dialogs.infoOwn")} defaultOpen={own.some((f) => !!meta[f.id])}>
           <p className={s.prowNote} style={{ margin: "0 0 4px" }}>{t("dialogs.infoOwnHint")}</p>
           <div className={s.infoFields}>{own.map(field)}</div>
-        </details>
+        </Disclosure>
       </div>
     </>
   );

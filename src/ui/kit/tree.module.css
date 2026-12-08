@@ -1,0 +1,165 @@
+/* A column of choices with branches (B64): brands → series, groups of stitches. */
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.item {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+/* a row that is one button, or the button inside a row with tools: the name and its count */
+button.item,
+.pick {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pick {
+  flex: 1;
+}
+.item span,
+.pick span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.item small {
+  color: var(--muted);
+}
+.item.on {
+  background: var(--surface);
+  font-weight: 600;
+}
+.item:focus-visible,
+.pick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* rename / delete: over the row's end, only while pointing at it — the name gets the whole width otherwise */
+.tools {
+  position: absolute;
+  right: 4px;
+  display: none;
+  background: var(--surface);
+  border-radius: 6px;
+}
+.item:hover .tools,
+.item:focus-within .tools {
+  display: flex;
+}
+.tools button {
+  padding: 4px 5px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+}
+.group {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+/* the fold: its height slides from nothing to the branches' own */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--dur-base) ease, opacity var(--dur-base) ease;
+}
+.fold.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.fold > .branches {
+  min-height: 0;
+  overflow: hidden;
+}
+/* one level under it, a thin line on the left */
+.branches {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  /* the room above and below is the rows' own: a folded branch takes none at all */
+  margin-left: 14px;
+  padding-left: 6px;
+  border-left: 1px solid var(--line2);
+}
+.branches > :first-child {
+  margin-top: 2px;
+}
+.branches > :last-child {
+  margin-bottom: 6px;
+}
+button.branch {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+/* filters over the whole column (switches), and a group of them under a heading */
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 10px 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line2);
+}
+.filters + .filters {
+  padding-top: 10px;
+}
+.filterTitle {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.filter {
+  font-size: 14px;
+}
+.filterEmpty {
+  opacity: 0.55;
+}
+
+/* a phone: the rows wrap as chips, the branches are a select elsewhere */
+@media (max-width: 720px) {
+  .tree {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .item {
+    width: auto;
+  }
+  .fold {
+    display: none;
+  }
+  .filters {
+    width: 100%;
+    margin-bottom: 4px;
+    padding-bottom: 8px;
+  }
+}

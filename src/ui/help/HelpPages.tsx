@@ -8,6 +8,7 @@ import { allQuestions, helpHref, helpLocale, parseInline, type HelpPage, type He
 import { HelpSearch } from "./HelpSearch";
 import { HelpToc } from "./HelpToc";
 import s from "./help.module.css";
+import { Card } from "../kit";
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -70,7 +71,7 @@ export function HelpIndex({ locale }: { locale: string }) {
       <HelpSearch items={items} placeholder={texts.search} noMatch={texts.noMatch} />
       <div className={s.cards}>
         {texts.pages.map((p, n) => (
-          <section key={p.id} className={s.card}>
+          <Card key={p.id} className={s.card}>
             <span className={s.cardNum}>{n + 1}</span>
             <h2><a href={helpHref(locale, p.id)}>{p.title}</a></h2>
             <p>{p.intro}</p>
@@ -79,7 +80,7 @@ export function HelpIndex({ locale }: { locale: string }) {
                 <li key={q.id}><a href={helpHref(locale, `${p.id}#${q.id}`)}>{q.q}</a></li>
               ))}
             </ul>
-          </section>
+          </Card>
         ))}
       </div>
     </Shell>

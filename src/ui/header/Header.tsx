@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { exportItems } from "../common/exportItems";
-import { Dropdown, cx, ui, type MenuItem } from "../common/widgets";
+import { cx, type MenuItem } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { APP_VERSION } from "../dialogs/ChangelogDialog";
@@ -23,6 +23,7 @@ import { AppBrand } from "../common/AppBrand";
 import { Glory } from "./Glory";
 import appBar from "../common/appBar.module.css";
 import s from "./header.module.css";
+import { buttonClass, Checkbox, IconButton, iconButtonClass, Menu } from "../kit";
 
 function PatternName() {
   const name = useEditorState((st) => st.doc.name);
@@ -42,10 +43,9 @@ function ToolbarOptions() {
   const ed = useEditor();
   const hide = useEditorState((st) => st.toolbarHide);
   const row = (k: keyof typeof hide, label: string) => (
-    <label className={s.optionRow}>
-      <input type="checkbox" checked={hide[k]} onChange={(e) => setToolbarHide(ed, { ...hide, [k]: e.target.checked })} />
+    <Checkbox onChange={(v) => setToolbarHide(ed, { ...hide, [k]: v })} checked={hide[k]} className={s.optionRow}>
       {label}
-    </label>
+    </Checkbox>
   );
   return (
     <div className={s.options} data-testid="toolbar-options">
@@ -100,13 +100,13 @@ function PatternMenu() {
     { id: "loadFile", label: t("loadFile"), hint: t("loadFileHint"), onClick: go("file.pickToLoad") },
     // Export: in the list itself, under a heading of its own
     "-",
-    { id: "export", node: <div className={ui.menuHead} data-guide="menu:export">{t("export")}</div> },
+    { id: "export", heading: t("export") },
     // the same items wherever a pattern is exported (a project's own pattern too)
     ...exportItems(t, (c) => void (c === "pdfChart" ? run("file.exportChartPdf") : c === "pdfPk" ? run("file.exportPatternKeeper") : run("file.export", c))),
   ];
   return (
     <span data-guide="menu">
-      <Dropdown className={cx(ui.btn, ui.ghost)} label={t("label")} items={items} reveal={reveal} />
+      <Menu className={buttonClass({ variant: "ghost" })} label={t("label")} items={items} reveal={reveal} />
     </span>
   );
 }
@@ -146,7 +146,7 @@ function AppMenu() {
   ];
   return (
     <span data-guide="app-menu">
-      <Dropdown className={ui.tool} title={t("more")} label={<Icon name="menu" size={18} />} items={items} reveal={reveal} />
+      <Menu className={iconButtonClass({ kind: "tool" })} title={t("more")} label={<Icon name="menu" size={18} />} items={items} reveal={reveal} />
       {installDialog}
     </span>
   );
@@ -179,9 +179,9 @@ function PanelToggle() {
   const open = useEditorState((st) => !st.panelCollapsed);
   const label = open ? t("hidePanel") : t("showPanel");
   return (
-    <button type="button" className={cx(ui.tool, open && ui.on)} title={label} aria-label={label} aria-pressed={open} data-testid="panel-toggle" data-guide="panel-toggle" onClick={() => run("panel.toggle")}>
+    <IconButton kind="tool" label={label} pressed={open} testId="panel-toggle" data-guide="panel-toggle" onClick={() => run("panel.toggle")}>
       <Icon name="panel" size={18} />
-    </button>
+    </IconButton>
   );
 }
 
@@ -190,7 +190,6 @@ export function Header() {
   useEffect(() => ed.store.setState({ toolbarHide: savedToolbarHide() }), [ed]);
   const t = useTranslations();
   const run = useCommand();
-  const btn = cx(ui.btn, ui.ghost);
   const bar = useRef<HTMLElement>(null);
   const stacked = useStacked(bar);
   const signedIn = useEditorState((st) => !!st.account);
@@ -206,8 +205,8 @@ export function Header() {
         <div className={s.toolGroup}>
           <ToolBar />
           <span className={s.sep} />
-          <Dropdown
-            className={btn}
+          <Menu
+            className={buttonClass({ variant: "ghost" })}
             label={t("header.transform")}
             items={[
               ...(["flipH", "flipV", "rot90cw", "rot90ccw", "rot180"] as const).map((id) => ({ label: t(`transformMenu.${id}`), onClick: () => run("transform.apply", id) })),

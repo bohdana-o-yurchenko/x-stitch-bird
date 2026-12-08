@@ -7,9 +7,10 @@ import type { PatternFile } from "@/core/formats/json/serialize";
 import { buildPalette } from "@/core/pattern/palette";
 import type { Pattern } from "@/core/pattern/types";
 import { renderChartImage } from "@/render/exportChart";
-import { cx, ui } from "../common/widgets";
+import { Modal, ui } from "../common/widgets";
 import { useEditor, useEditorState } from "../hooks/editor";
-import s from "../common/common.module.css";
+import { Button, Card, Preview } from "../kit";
+import s from "./liveConflict.module.css";
 
 const PREVIEW = 200;
 
@@ -42,27 +43,21 @@ export function LiveConflictDialog({ theirs }: { theirs: { rev: number; doc: Pat
   }, [theirs, symbols]);
   const pics = useMemo(() => ({ mine: preview(mine, ed.theme), other: preview(other, ed.theme) }), [mine, other, ed]);
   const card = (pic: string | null, title: string, size: string, label: string, onClick: () => void, testId: string) => (
-    <div style={{ flex: "1 1 200px", display: "flex", flexDirection: "column", gap: 8, alignItems: "center", padding: 12, border: "1px solid var(--line2)", borderRadius: 10 }}>
+    <Card className={s.choice}>
       <b>{title}</b>
-      <div style={{ width: PREVIEW, height: PREVIEW, display: "grid", placeItems: "center", background: "var(--stage, #f4f1ea)", borderRadius: 6 }}>
-        {pic && <span style={{ width: "100%", height: "100%", background: `url(${pic}) center / contain no-repeat`, imageRendering: "pixelated" }} />}
-      </div>
+      <Preview src={pic} pixelated style={{ width: PREVIEW, height: PREVIEW, background: "var(--stage)" }} />
       <span className={ui.hint}>{size}</span>
-      <button type="button" className={cx(ui.btn, ui.primary)} onClick={onClick} data-testid={testId}>{label}</button>
-    </div>
+      <Button variant="primary" onClick={onClick} testId={testId}>{label}</Button>
+    </Card>
   );
+  // nothing closes it but a choice
   return (
-    <div className={s.backdrop}>
-      <div className={cx(s.modal, s.wide)} role="dialog" aria-modal="true" aria-label={t("conflictTitle")} data-testid="live-conflict">
-        <h2>{t("conflictTitle")}</h2>
-        <div className={s.modalBody}>
-          <p className={ui.hint} style={{ marginTop: 0 }}>{t("conflictBody")}</p>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            {card(pics.mine, t("mine"), t("size", { w: mine.w, h: mine.h }), t("keepMine"), () => void ed.live.keepMine(theirs), "live-keep-mine")}
-            {card(pics.other, t("theirs"), other ? t("size", { w: other.w, h: other.h }) : "", t("useTheirs"), () => void ed.live.useTheirs(theirs), "live-use-theirs")}
-          </div>
-        </div>
+    <Modal wide title={t("conflictTitle")} onClose={() => {}} locked foot={false} testId="live-conflict">
+      <p className={ui.hint}>{t("conflictBody")}</p>
+      <div className={s.choices}>
+        {card(pics.mine, t("mine"), t("size", { w: mine.w, h: mine.h }), t("keepMine"), () => void ed.live.keepMine(theirs), "live-keep-mine")}
+        {card(pics.other, t("theirs"), other ? t("size", { w: other.w, h: other.h }) : "", t("useTheirs"), () => void ed.live.useTheirs(theirs), "live-use-theirs")}
       </div>
-    </div>
+    </Modal>
   );
 }

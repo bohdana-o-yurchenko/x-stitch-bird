@@ -28,7 +28,17 @@
   --danger-bg: #fbe8e6;
   --stage: #e9e2d5;
   --shadow: 0 1px 2px rgba(60, 40, 20, 0.08), 0 4px 16px rgba(60, 40, 20, 0.06);
-  --radius: 8px;
+  --radius-sm: 6px; /* inputs, small buttons, menu rows */
+  --radius: 8px; /* buttons, button groups */
+  --radius-lg: 12px; /* cards, popovers */
+  --control-sm: 28px; /* height of a small control (side panel, rows) */
+  --control-md: 32px; /* height of a control on the pages: search, select, button side by side */
+  /* motion (B64: defined; used by the kit's own parts; B65 rolls them out) */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --font-body: var(--font-sans), system-ui, sans-serif;
   --font-heading: var(--font-serif), serif;
   color-scheme: light;
@@ -132,6 +142,15 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 4px 16px rgba(0, 0, 0, 0.6);
   --cut-out: var(--bg);
   color-scheme: dark;
+}
+
+/* motion tokens: no movement for those who asked their system for less */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+  }
 }
 
 * {

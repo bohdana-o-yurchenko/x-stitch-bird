@@ -10,38 +10,6 @@
   color: var(--ink);
 }
 
-/* status and what's missing, as small chips under a card's name */
-.chip {
-  display: inline-block;
-  padding: 0 8px;
-  border-radius: 9px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 19px;
-  white-space: nowrap;
-}
-.chip_active {
-  background: var(--sel);
-  border-color: transparent;
-  color: var(--ink);
-}
-.chip_done {
-  opacity: 0.75;
-}
-.chipLacks {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-/* nothing missing: a success */
-.chipAll {
-  color: #2f8a52;
-  border-color: color-mix(in srgb, #2f8a52 50%, transparent);
-  background: color-mix(in srgb, #2f8a52 8%, var(--surface));
-  font-weight: 600;
-}
-
 .tabs {
   align-self: flex-start;
 }
@@ -76,29 +44,6 @@
   min-width: 70px;
   color: var(--muted);
   font-size: 13px;
-}
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-.table th {
-  text-align: left;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-  padding: 0 10px 6px 0;
-  border-bottom: 1px solid var(--line2);
-}
-.table td {
-  padding: 6px 10px 6px 0;
-  border-bottom: 1px solid var(--line);
-  vertical-align: middle;
-}
-.num {
-  text-align: right !important;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 .colour {
   display: inline-flex;
@@ -425,10 +370,6 @@
   gap: 4px;
 }
 
-.chipWould {
-  color: var(--muted);
-  border-style: dashed;
-}
 /* a row, a chip that changed: one soft flash */
 .flash {
   animation: flash 1.3s ease-out;
@@ -900,108 +841,14 @@
   }
 }
 
-/* the card: every block of the Projects pages */
-.card {
-  min-width: 0;
-  border: 1px solid var(--line2);
-  border-radius: 12px;
-  background: var(--panel);
-  overflow: hidden;
-}
-.cardHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  min-height: 50px;
-  box-sizing: border-box;
-  padding: 8px 12px 8px 16px;
-  border-bottom: 1px solid var(--line);
-}
-.cardHead h3 {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-.cardMeta {
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.cardActions {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.cardBody {
-  padding: 14px 16px;
-}
-.cardFlush {
-  padding: 0;
-  overflow-x: auto;
-}
-.cardFlush > p {
-  margin: 0;
-  padding: 14px 16px;
-}
-/* a table edge to edge in a card */
-.cardFlush .table th {
-  padding: 9px 10px 7px 0;
-  border-bottom: 1px solid var(--line);
-}
-.cardFlush .table td {
+/* a project's colours (kit Table, edge to edge in its card): rows of one height */
+.needsTable td {
   height: 46px;
-  padding: 7px 10px 7px 0;
 }
-.cardFlush .table th:first-child,
-.cardFlush .table td:first-child {
-  padding-left: 16px;
-}
-.cardFlush .table th:last-child,
-.cardFlush .table td:last-child {
-  padding-right: 10px;
-}
-.cardFlush .table tr:last-child td {
+[data-card-flush] .days li:last-child {
   border-bottom: 0;
 }
-.cardFlush .days li:last-child {
-  border-bottom: 0;
-}
-/* the shopping table (shared with the Totals panel) in a card */
-.cardTable {
-  font-size: 14px;
-}
-.cardTable th {
-  padding: 9px 0 7px !important;
-  border-bottom: 1px solid var(--line);
-  font-size: 12px !important;
-}
-.cardTable td {
-  padding: 7px 0 !important;
-  border-top: 1px solid var(--line) !important;
-}
-.cardTable tbody tr:first-child td {
-  border-top: 0 !important;
-}
-.cardTable th:first-child,
-.cardTable td:first-child {
-  padding-left: 16px !important;
-}
-.cardTable th:last-child,
-.cardTable td:last-child {
-  padding-right: 10px !important;
-}
-.cardTable td + td,
-.cardTable th + th {
-  padding-left: 14px !important;
-}
-.cardTable tfoot td {
-  background: var(--surface2);
-}
-.cardFlush td:first-child [aria-hidden] {
+[data-card-flush] td:first-child [aria-hidden] {
   width: 18px;
   height: 18px;
   border-radius: 5px;
@@ -1125,18 +972,7 @@
   min-width: 220px;
 }
 /* a segmented switch made of links (the stats' years) */
-.linkSeg a {
-  padding: 6px 11px;
-  font-size: 13px;
-  color: var(--ink);
-  text-decoration: none;
-  white-space: nowrap;
-}
 
-.linkSeg a[aria-current] {
-  background: var(--strong);
-  color: var(--on-strong);
-}
 .yearSwitch {
   gap: 6px;
 }
@@ -1177,14 +1013,14 @@
   gap: 16px;
   align-items: start;
 }
-.card .nowList {
+[data-card] .nowList {
   gap: 0;
 }
-.card .nowList li {
+[data-card] .nowList li {
   padding: 10px 16px;
   border-top: 1px solid var(--line);
 }
-.card .nowList li:first-child {
+[data-card] .nowList li:first-child {
   border-top: 0;
 }
 
@@ -1862,36 +1698,6 @@
   width: 130px;
   height: 30px;
   font-size: 13px;
-}
-.foldButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-transform: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-}
-.foldButton:hover {
-  color: var(--ink);
-}
-.foldMark {
-  transition: transform 0.15s ease;
-}
-.foldButton[aria-expanded="false"] .foldMark {
-  transform: rotate(-90deg);
-}
-.cardFolded .cardHead {
-  border-bottom: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .foldMark {
-    transition: none;
-  }
 }
 .rowAction {
   min-width: 96px;

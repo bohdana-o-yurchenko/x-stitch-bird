@@ -24,6 +24,7 @@ import type { Plan } from "@/core/projects/plan";
 import { Icon } from "../common/Icon";
 import { libraryColor } from "@/core/catalog/catalog";
 import { Link } from "@/i18n/navigation";
+import { Button, controlClass, Loading, Placeholder, Select } from "../kit";
 
 /** "2 skeins · 1 m" — an entry's amount in words. */
 export function useAmount() {
@@ -55,7 +56,7 @@ export function StashSection({ refId, entry, kind }: { refId: string; entry?: Co
   return (
     <section className={cx(panel.section, s.section)} data-testid="stash-section">
       <h3>{t("title")}</h3>
-      {!items ? <p className={ui.hint}>{failed ? t("unreachable") : t("loading")}</p>
+      {!items ? (failed ? <Placeholder kind="error" size="sm" title={t("unreachable")} /> : <Loading>{t("loading")}</Loading>)
         : kind === "fabric" ? <FabricPieces refId={refId} pieces={mine as FabricStash[]} canEdit={canEdit} plan={plan} />
         : kind === "bead" && entry && beadUnit(entry) === "weight" ? <PreciosaSizes refId={refId} entry={entry} entries={mine as BeadStash[]} canEdit={canEdit} />
         : <Steps item={(mine[0] as ThreadStash | BeadStash | undefined) ?? (kind === "thread" ? emptyThread(refId) : emptyBead(refId))} entry={entry} canEdit={canEdit} amount={amount} />}
@@ -79,7 +80,7 @@ function Steps({ item, entry, canEdit, amount, label }: { item: ThreadStash | Be
           {some && <Capsule sign="−" options={take} />}
           <Capsule sign="+" options={add} />
         </div>
-      ) : some && <div><button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => stashStore.remove(item.id)}>{t("removeAll")}</button></div>}
+      ) : some && <div><Button variant="ghost" size="sm" onClick={() => stashStore.remove(item.id)}>{t("removeAll")}</Button></div>}
     </div>
   );
 }
@@ -97,9 +98,9 @@ function PreciosaSizes({ refId, entry, entries, canEdit }: { refId: string; entr
       {shown.map((e) => <Steps key={e.id} item={e} entry={entry} canEdit={canEdit} amount={amount} label={e.size} />)}
       {canEdit && !entries.some((e) => e.size === size) && (
         <div className={s.row}>
-          <select className={ui.input} aria-label={t("size")} value={size} onChange={(ev) => setSize(ev.target.value as PreciosaSize)}>
+          <Select label={t("size")} value={size} onChange={(v) => setSize(v as PreciosaSize)}>
             {sizes.map((x) => <option key={x} value={x}>{x}</option>)}
-          </select>
+          </Select>
           <Capsule sign="+" options={steps(adding).add} />
         </div>
       )}
@@ -125,7 +126,7 @@ function FabricPieces({ refId, pieces, canEdit, plan }: { refId: string; pieces:
               <span>{t("piece", { w: p.w, h: p.h })}</span>
               {p.ordered && <span className={s.word}><Icon name="truck" size={13} />{t("comingWord")}</span>}
               {plan?.pieces.has(p.id) ? <span className={s.word}>{t("forName", { name: nameOf(plan.pieces.get(p.id)!) ?? "" })}</span> : plan ? <span className={cx(s.word, s.wordWould)}>{t("freeWord")}</span> : null}
-              <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => stashStore.remove(p.id)} aria-label={t("removePiece", { w: p.w, h: p.h })} title={t("removePiece", { w: p.w, h: p.h })}>✕</button>
+              <Button variant="ghost" size="sm" onClick={() => stashStore.remove(p.id)} aria-label={t("removePiece", { w: p.w, h: p.h })} title={t("removePiece", { w: p.w, h: p.h })}>✕</Button>
             </li>
           ))}
         </ul>
@@ -134,20 +135,20 @@ function FabricPieces({ refId, pieces, canEdit, plan }: { refId: string; pieces:
       {canEdit && (
         <div className={s.row}>
           <Capsule sign="+" options={FABRIC_CUTS.map(([w, h]) => ({ id: `${w}x${h}`, label: `${w}×${h}`, title: t("addTo", { what: `${w}×${h}`, code: "" }).trim(), onClick: () => add(w, h) }))} />
-          {!own && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setOwn({ w: "", h: "" })}>{t("ownSize")}</button>}
+          {!own && <Button variant="ghost" size="sm" onClick={() => setOwn({ w: "", h: "" })}>{t("ownSize")}</Button>}
         </div>
       )}
       {canEdit && <FabricBuy refId={refId} />}
       {canEdit && own && (
         <div className={s.row}>
-          <input className={cx(ui.input, s.cm)} inputMode="decimal" aria-label={t("width")} placeholder={t("width")} value={own.w} onChange={(e) => setOwn({ ...own, w: e.target.value })} />
+          <input className={cx(controlClass(), s.cm)} inputMode="decimal" aria-label={t("width")} placeholder={t("width")} value={own.w} onChange={(e) => setOwn({ ...own, w: e.target.value })} />
           <span>×</span>
-          <input className={cx(ui.input, s.cm)} inputMode="decimal" aria-label={t("height")} placeholder={t("height")} value={own.h} onChange={(e) => setOwn({ ...own, h: e.target.value })} />
+          <input className={cx(controlClass(), s.cm)} inputMode="decimal" aria-label={t("height")} placeholder={t("height")} value={own.h} onChange={(e) => setOwn({ ...own, h: e.target.value })} />
           <span>{t("cm")}</span>
-          <button type="button" className={cx(ui.btn, ui.sm, ui.primary)} disabled={!ok} onClick={() => {
+          <Button variant="primary" size="sm" disabled={!ok} onClick={() => {
             add(Number(own.w), Number(own.h));
             setOwn(null);
-          }}>{t("add")}</button>
+          }}>{t("add")}</Button>
         </div>
       )}
     </div>
@@ -216,7 +217,7 @@ function Booked({ refId, kind }: { refId: string; kind: "thread" | "bead" }) {
 export function ColourProjects({ refId, kind, lib, patternOf }: { refId: string; kind: "thread" | "bead"; lib: Library; patternOf: (id: string) => PatternSummary | undefined }) {
   const t = useTranslations("stash");
   const plan = usePlan();
-  if (!plan) return <p className={ui.hint}>{t("loading")}</p>;
+  if (!plan) return <Loading>{t("loading")}</Loading>;
   const n = (v: number) => (kind === "thread" ? t("amount_metre", { n: Math.round(v * 10) / 10 }) : t("amount_bead", { n: Math.ceil(v) }));
   const rows = plan.projects.flatMap((pp) => [...pp.threads, ...pp.beads].filter((l) => l.need.ref === refId || l.sub === refId).map((l) => ({ pp, l })));
   const open = rows.filter((r) => r.pp.project.status !== "done"), used = rows.filter((r) => r.pp.project.status === "done" && r.l.source === "stash");
@@ -282,11 +283,11 @@ function FabricBuy({ refId }: { refId: string }) {
   const what = `${w} × ${h} ${t("cm")}`;
   return (
     <div className={s.row} data-testid="fabric-buy">
-      <select className={ui.input} aria-label={t("pieceToBuy")} value={size} onChange={(e) => setSize(e.target.value)}>
+      <Select label={t("pieceToBuy")} value={size} onChange={(v) => setSize(v)}>
         {FABRIC_CUTS.map(([x, y]) => <option key={`${x}x${y}`} value={`${x}x${y}`}>{`${x} × ${y} ${t("cm")}`}</option>)}
-      </select>
-      <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => void run(() => wantFabric(refId, w, h), () => t("listedToast", { colour: what }))} data-testid="fabric-list"><Icon name="cart" size={13} /> {t("listPiece")}</button>
-      <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => void run(() => getFabric("order", null, refId, w, h), () => tp("orderedToast", { what, colour: "" }).trim())} data-testid="fabric-ordered"><Icon name="truck" size={13} /> {t("orderedPiece")}</button>
+      </Select>
+      <Button variant="ghost" size="sm" onClick={() => void run(() => wantFabric(refId, w, h), () => t("listedToast", { colour: what }))} testId="fabric-list"><Icon name="cart" size={13} /> {t("listPiece")}</Button>
+      <Button variant="ghost" size="sm" onClick={() => void run(() => getFabric("order", null, refId, w, h), () => tp("orderedToast", { what, colour: "" }).trim())} testId="fabric-ordered"><Icon name="truck" size={13} /> {t("orderedPiece")}</Button>
     </div>
   );
 }

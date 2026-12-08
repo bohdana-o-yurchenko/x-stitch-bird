@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { DMC, DMC_BY_CODE, dmcLabel } from "@/core/catalog/catalog";
 import { FABRIC_TYPES, lookHex, type Fabric, type FabricType, type Look } from "@/core/fabrics/fabrics";
-import { cx, ui } from "../common/widgets";
+import { BrandField } from "../common/BrandField";
+import { Modal } from "../common/widgets";
 import s from "../threads/threadDialog.module.css";
+import { Button, ButtonGroup, Combobox, Field, ModalFoot, TextField } from "../kit";
 
 const HEX = /^#?[0-9a-f]{6}$/i;
 const asHex = (v: string) => `#${v.replace("#", "").toUpperCase()}`;
@@ -31,7 +33,6 @@ export function FabricDialog({ makers, initial, editing, onSave, onDelete, onClo
   onClose: () => void;
 }) {
   const t = useTranslations("fabricsPage");
-  const id = useId();
   const [v, set] = useState(initial);
   const [mode, setMode] = useState<"dmc" | "hex">(initial.look && "hex" in initial.look ? "hex" : "dmc");
   const [codes, setCodes] = useState<string[]>(initial.look && "dmc" in initial.look ? initial.look.dmc.map(dmcLabel) : [""]);
@@ -39,12 +40,6 @@ export function FabricDialog({ makers, initial, editing, onSave, onDelete, onClo
   const [count, setCount] = useState(String(initial.count));
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
 
   const dmc = codes.map(dmcCode).filter(Boolean);
   const look: Look | null = mode === "hex" ? (HEX.test(hex) ? { hex: asHex(hex) } : null) : dmc.length && dmc.every((c) => DMC_BY_CODE.has(c)) ? { dmc } : null;
@@ -65,99 +60,86 @@ export function FabricDialog({ makers, initial, editing, onSave, onDelete, onClo
   };
   const preview = lookHex(look);
 
+  const dmcOptions = DMC.map((d) => ({ value: d.code, hint: d.name }));
+  const text = (key: keyof FabricFields) => (x: string) => set({ ...v, [key]: x });
+
   return (
-    <div className={s.backdrop} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form className={s.dialog} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} data-testid="fabric-dialog" noValidate onSubmit={(e) => {
-        e.preventDefault();
-        void submit();
-      }}>
-        <header className={s.head}>
-          <h2 id={`${id}-title`}>{editing ? t("editTitle") : t("newTitle")}</h2>
-          <button type="button" className={s.close} onClick={onClose} aria-label={t("close")} title={t("close")}>✕</button>
-        </header>
-        <div className={s.body}>
-          <div className={s.pair}>
-            <div className={s.field}>
-              <label htmlFor={`${id}-maker`}>{t("maker")}<i aria-hidden="true">*</i></label>
-              <input id={`${id}-maker`} className={cx(ui.input, s.input)} list={`${id}-makers`} autoComplete="off" autoFocus aria-invalid={!!err("maker")} value={v.maker} onChange={(e) => set({ ...v, maker: e.target.value })} />
-              <datalist id={`${id}-makers`}>{makers.map((m) => <option key={m} value={m} />)}</datalist>
-              {err("maker") && <p className={s.error} role="alert">{err("maker")}</p>}
-            </div>
-            <div className={s.field}>
-              <label htmlFor={`${id}-line`}>{t("line")}<i aria-hidden="true">*</i></label>
-              <input id={`${id}-line`} className={cx(ui.input, s.input)} placeholder={t("lineExample")} autoComplete="off" aria-invalid={!!err("line")} value={v.line} onChange={(e) => set({ ...v, line: e.target.value })} />
-              {err("line") && <p className={s.error} role="alert">{err("line")}</p>}
-            </div>
-          </div>
-          <div className={s.field}>
-            <label>{t("type")}</label>
-            <div className={ui.seg} role="radiogroup" aria-label={t("type")}>
-              {FABRIC_TYPES.map((x: FabricType) => (
-                <button key={x} type="button" role="radio" aria-checked={v.type === x} className={cx(v.type === x && ui.on)} onClick={() => set({ ...v, type: x })}>{t(`type_${x}`)}</button>
-              ))}
-            </div>
-          </div>
-          <div className={s.pair}>
-            <div className={s.field}>
-              <label htmlFor={`${id}-count`}>{t("count")}<i aria-hidden="true">*</i></label>
-              <input id={`${id}-count`} className={cx(ui.input, s.input)} inputMode="decimal" aria-invalid={!!err("count")} value={count} onChange={(e) => setCount(e.target.value)} />
-              {err("count") && <p className={s.error} role="alert">{err("count")}</p>}
-            </div>
-            <div className={s.field}>
-              <label htmlFor={`${id}-article`}>{t("articleField")}<span>{t("optional")}</span></label>
-              <input id={`${id}-article`} className={cx(ui.input, s.input)} autoComplete="off" value={v.article ?? ""} onChange={(e) => set({ ...v, article: e.target.value })} />
-            </div>
-          </div>
-          <div className={s.field}>
-            <label htmlFor={`${id}-material`}>{t("material")}<span>{t("optional")}</span></label>
-            <input id={`${id}-material`} className={cx(ui.input, s.input)} placeholder={t("materialExample")} autoComplete="off" value={v.material} onChange={(e) => set({ ...v, material: e.target.value })} />
-          </div>
-          <div className={s.pair}>
-            <div className={s.field}>
-              <label htmlFor={`${id}-code`}>{t("colourCode")}<span>{t("optional")}</span></label>
-              <input id={`${id}-code`} className={cx(ui.input, s.input)} autoComplete="off" value={v.code} onChange={(e) => set({ ...v, code: e.target.value })} />
-            </div>
-            <div className={s.field}>
-              <label htmlFor={`${id}-cname`}>{t("colourName")}<span>{t("optional")}</span></label>
-              <input id={`${id}-cname`} className={cx(ui.input, s.input)} autoComplete="off" value={v.colourName} onChange={(e) => set({ ...v, colourName: e.target.value })} />
-            </div>
-          </div>
-          <div className={s.field}>
-            <label>{t("looksLike")}<i aria-hidden="true">*</i></label>
-            <div className={ui.seg} role="radiogroup" aria-label={t("looksLike")}>
-              <button type="button" role="radio" aria-checked={mode === "dmc"} className={cx(mode === "dmc" && ui.on)} onClick={() => setMode("dmc")}>{t("lookDmc")}</button>
-              <button type="button" role="radio" aria-checked={mode === "hex"} className={cx(mode === "hex" && ui.on)} onClick={() => setMode("hex")}>{t("lookHex")}</button>
-            </div>
-            <div className={s.colour}>
-              <span className={s.chip} style={{ background: preview ?? "transparent" }} aria-hidden />
-              {mode === "dmc" ? (
-                <>
-                  {codes.map((c, i) => (
-                    <input key={i} className={cx(ui.input, s.input, s.hex)} list={`${id}-dmc`} aria-label={t("dmcNumber", { n: i + 1 })} placeholder="DMC" autoComplete="off" value={c} data-testid={`fabric-dmc-${i}`} onChange={(e) => setCodes(codes.map((x, j) => (j === i ? e.target.value : x)))} />
-                  ))}
-                  {codes.length < 3 && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setCodes([...codes, ""])}>{t("blendMore")}</button>}
-                  {codes.length > 1 && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => setCodes(codes.slice(0, -1))} aria-label={t("blendLess")}>−</button>}
-                  <datalist id={`${id}-dmc`}>{DMC.map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}</datalist>
-                </>
-              ) : (
-                <>
-                  <label className={s.chip} style={{ background: HEX.test(hex) ? asHex(hex) : "transparent" }}>
-                    <input type="color" aria-label={t("lookHex")} value={HEX.test(hex) ? asHex(hex).toLowerCase() : "#000000"} onChange={(e) => setHex(e.target.value.toUpperCase())} />
-                  </label>
-                  <input className={cx(ui.input, s.input, s.hex)} spellCheck={false} maxLength={7} value={hex} onChange={(e) => setHex(e.target.value)} />
-                </>
-              )}
-            </div>
-            {err("look") ? <p className={s.error} role="alert">{err("look")}</p> : <p className={s.help}>{t(mode === "dmc" ? "lookDmcHelp" : "lookHexHelp")}</p>}
-          </div>
-        </div>
-        <footer className={s.foot}>
-          {editing && onDelete && <button type="button" className={cx(ui.btn, ui.deleteText, s.delete)} onClick={onDelete}>{t("delete")}</button>}
+    <Modal
+      narrow
+      title={editing ? t("editTitle") : t("newTitle")}
+      closeLabel={t("close")}
+      onClose={onClose}
+      onSubmit={() => void submit()}
+      testId="fabric-dialog"
+      foot={
+        <ModalFoot>
+          {editing && onDelete && <Button variant="dangerText" className={s.delete} onClick={onDelete}>{t("delete")}</Button>}
           <span className={s.spacer} />
-          <button type="button" className={ui.btn} onClick={onClose}>{t("cancel")}</button>
-          <button type="submit" className={cx(ui.btn, ui.primary)} disabled={busy} data-testid="fabric-save">{editing ? t("save") : t("addButton")}</button>
-        </footer>
-      </form>
-    </div>
+          <Button onClick={onClose}>{t("cancel")}</Button>
+          <Button type="submit" variant="primary" busy={busy} testId="fabric-save">{editing ? t("save") : t("addButton")}</Button>
+        </ModalFoot>
+      }
+    >
+      <div className={s.fields}>
+        <div className={s.pair}>
+          <Field size="md" label={t("maker")} required error={err("maker")}>
+            {(ids) => <BrandField id={ids.id} invalid={ids.invalid} describedBy={ids.describedBy} required autoFocus value={v.maker} onChange={text("maker")} brands={makers} />}
+          </Field>
+          <Field size="md" label={t("line")} required error={err("line")}>
+            {(ids) => <TextField id={ids.id} error={ids.invalid} aria-describedby={ids.describedBy} placeholder={t("lineExample")} autoComplete="off" value={v.line} onChange={text("line")} />}
+          </Field>
+        </div>
+        <Field size="md" group label={t("type")}>
+          {() => (
+            <ButtonGroup label={t("type")} value={v.type} onChange={(type) => set({ ...v, type })} options={FABRIC_TYPES.map((x: FabricType) => ({ value: x, label: t(`type_${x}`) }))} />
+          )}
+        </Field>
+        <div className={s.pair}>
+          <Field size="md" label={t("count")} required error={err("count")}>
+            {(ids) => <TextField id={ids.id} error={ids.invalid} aria-describedby={ids.describedBy} inputMode="decimal" value={count} onChange={setCount} />}
+          </Field>
+          <Field size="md" label={t("articleField")} optional={t("optional")}>
+            {(ids) => <TextField id={ids.id} autoComplete="off" value={v.article ?? ""} onChange={text("article")} />}
+          </Field>
+        </div>
+        <Field size="md" label={t("material")} optional={t("optional")}>
+          {(ids) => <TextField id={ids.id} placeholder={t("materialExample")} autoComplete="off" value={v.material} onChange={text("material")} />}
+        </Field>
+        <div className={s.pair}>
+          <Field size="md" label={t("colourCode")} optional={t("optional")}>
+            {(ids) => <TextField id={ids.id} autoComplete="off" value={v.code} onChange={text("code")} />}
+          </Field>
+          <Field size="md" label={t("colourName")} optional={t("optional")}>
+            {(ids) => <TextField id={ids.id} autoComplete="off" value={v.colourName} onChange={text("colourName")} />}
+          </Field>
+        </div>
+        <Field size="md" group label={t("looksLike")} required error={err("look")} hint={t(mode === "dmc" ? "lookDmcHelp" : "lookHexHelp")}>
+          {() => (
+            <>
+              <ButtonGroup label={t("looksLike")} value={mode} onChange={setMode} options={[{ value: "dmc", label: t("lookDmc") }, { value: "hex", label: t("lookHex") }]} />
+              <div className={s.colour}>
+                <span className={s.chip} style={{ background: preview ?? "transparent" }} aria-hidden />
+                {mode === "dmc" ? (
+                  <>
+                    {codes.map((c, i) => (
+                      <Combobox key={i} className={s.hex} options={dmcOptions} label={t("dmcNumber", { n: i + 1 })} placeholder="DMC" value={c} testId={`fabric-dmc-${i}`} onChange={(x) => setCodes(codes.map((y, j) => (j === i ? x : y)))} />
+                    ))}
+                    {codes.length < 3 && <Button variant="ghost" size="sm" onClick={() => setCodes([...codes, ""])}>{t("blendMore")}</Button>}
+                    {codes.length > 1 && <Button variant="ghost" size="sm" onClick={() => setCodes(codes.slice(0, -1))} aria-label={t("blendLess")}>−</Button>}
+                  </>
+                ) : (
+                  <>
+                    <label className={s.chip} style={{ background: HEX.test(hex) ? asHex(hex) : "transparent" }}>
+                      <input type="color" aria-label={t("lookHex")} value={HEX.test(hex) ? asHex(hex).toLowerCase() : "#000000"} onChange={(e) => setHex(e.target.value.toUpperCase())} />
+                    </label>
+                    <TextField className={s.hex} spellCheck={false} maxLength={7} value={hex} onChange={setHex} aria-label={t("lookHex")} />
+                  </>
+                )}
+              </div>
+            </>
+          )}
+        </Field>
+      </div>
+    </Modal>
   );
 }

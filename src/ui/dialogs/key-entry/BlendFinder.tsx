@@ -6,8 +6,8 @@ import { createPattern } from "@/core/pattern/createPattern";
 import { makeBlendColor } from "@/core/pattern/resolve";
 import type { KeyDraft } from "@/editor/actions/keyEntries";
 import { runFindBlends, type BlendSuggestionView } from "@/editor/heavy";
-import { Swatch, cx, ui } from "../../common/widgets";
-import s from "./keyEntry.module.css";
+import { Swatch, ui } from "../../common/widgets";
+import { Button, Disclosure } from "../../kit";
 
 /** Suggests two DMC threads whose blend matches a colour (SPEC §8); folded away until wanted. */
 export function BlendFinder({ onPick }: { onPick: (slots: KeyDraft["slots"]) => void }) {
@@ -17,11 +17,10 @@ export function BlendFinder({ onPick }: { onPick: (slots: KeyDraft["slots"]) => 
   const [busy, setBusy] = useState(false);
   const scratch = createPattern(1, 1);
   return (
-    <details className={s.finder}>
-      <summary>{t("findBlend")}</summary>
+    <Disclosure summary={t("findBlend")}>
       <div className={ui.row}>
         <input type="color" value={target} onChange={(e) => setTarget(e.target.value)} style={{ width: 40, height: 30 }} />
-        <button type="button" className={cx(ui.btn, ui.sm)} disabled={busy} onClick={async () => { setBusy(true); setFound(await runFindBlends(target)); setBusy(false); }}>{busy ? t("finding") : t("find")}</button>
+        <Button size="sm" disabled={busy} onClick={async () => { setBusy(true); setFound(await runFindBlends(target)); setBusy(false); }}>{busy ? t("finding") : t("find")}</Button>
       </div>
       {found?.map((f) => (
         <button key={f.a.id + f.b.id} type="button" className={ui.option} onClick={() => onPick([{ id: f.a.id, n: 1 }, { id: f.b.id, n: 1 }])}>
@@ -31,6 +30,6 @@ export function BlendFinder({ onPick }: { onPick: (slots: KeyDraft["slots"]) => 
           <span className={ui.hint} style={{ marginLeft: "auto" }}>{`ΔE ${f.deltaE.toFixed(1)}`}</span>
         </button>
       ))}
-    </details>
+    </Disclosure>
   );
 }

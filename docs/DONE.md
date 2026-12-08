@@ -105,4 +105,7 @@
 - The whole stash **out and in as a CSV** (SPEC §15.96): ⋯ on Floss, Beads and Fabrics — export this page's part or
   all of it; import a file (ours, or one made by hand with Ukrainian or English headers), see what it holds and what
   couldn't be read, add it to the stash or put it in place of it, with Undo.
-
+- **B64 / B48** One part for each kind of thing (SPEC §15.97): buttons, dropdowns, pick-or-type fields (the brand
+  field everywhere — B48), search boxes, checkboxes and switches, button groups and tabs, menus, dialogs, folds, cards,
+  tables, the brands' column, placeholders, loaders, previews, toasts and tags come from `src/ui/kit/`; menus and
+  dialogs work from the keyboard; motion tokens defined for B65. Audit: `docs/b64-audit.md`.

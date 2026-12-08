@@ -41,6 +41,7 @@ import { STASH_FILTERS, stashFilters, type StashFilter } from "../stash/stashFil
 import { usePlan } from "../projects/useProjects";
 import { useStash } from "../stash/useStash";
 import s from "./threads.module.css";
+import { Button, ButtonGroup, controlClass, fieldClass, GroupItem, Loading, Placeholder, SearchField, Select } from "../kit";
 
 /** Built-in brands: your threads and beads can be added to them, but they can't be renamed or deleted. */
 const BUILT_IN = new Set([...BUILT_IN_THREAD_BRANDS, ...Object.keys(BEAD_CATALOGUES)]);
@@ -266,19 +267,19 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
                 </h2>
                 <span className={s.count}>{shown.length}</span>
                 <span className={home.spacer} />
-                <div className={cx(ui.seg, home.viewSwitch)} role="group" aria-label={t("view")}>
+                <ButtonGroup mode="pressed" className={home.viewSwitch} label={t("view")}>
                   {VIEWS.filter((v) => v !== "shopping" || stitching).map((v) => (
-                    <button key={v} type="button" className={cx(shownView === v && ui.on)} aria-pressed={shownView === v} onClick={() => setView(v)} data-testid={`view-${v}`}>
+                    <GroupItem key={v} on={shownView === v} onClick={() => setView(v)} testId={`view-${v}`}>
                       {v === "shopping" && <Icon name="cart" size={13} className={s.viewIcon} />}
                       {t(v === "compact" && stitching ? "view_manager" : `view_${v}`)}
-                    </button>
+                    </GroupItem>
                   ))}
-                </div>
+                </ButtonGroup>
 {stitching && <StashFileMenu kind={kind} />}
-                <button type="button" className={cx(ui.btn, ui.primary)} onClick={() => setEditing({ kind, brand: brand ?? builtIn[0] })}>{t(kind === "thread" ? "addThread" : "addBead")}</button>
+                <Button variant="primary" onClick={() => setEditing({ kind, brand: brand ?? builtIn[0] })}>{t(kind === "thread" ? "addThread" : "addBead")}</Button>
               </div>
               <div className={s.tools} data-testid="thread-filters">
-                <input className={cx(home.search, s.search)} type="search" placeholder={t(kind === "thread" ? "search" : "searchBeads")} aria-label={t("searchLabel")} value={query} onChange={(e) => setQuery(e.target.value)} onFocus={(e) => e.currentTarget.select()} onKeyDown={(e) => e.key === "Escape" && setQuery("")} data-testid="thread-search" />
+                <SearchField size="md" label={t("searchLabel")} placeholder={t(kind === "thread" ? "search" : "searchBeads")} className={s.search} value={query} onChange={(v) => setQuery(v)} testId="thread-search" />
                 <div className={cx(s.families, family && s.picked)} role="group" aria-label={t("families")}>
                   {FAMILIES.map((f) => (
                     <button key={f} type="button" className={cx(s.family, family === f && s.on)} style={{ background: FAMILY_HEX[f] }} title={t(`family_${f}`)} aria-label={t(`family_${f}`)} aria-pressed={family === f} onClick={() => setFamily(family === f ? null : f)} data-family={f} />
@@ -293,26 +294,26 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
                 <span className={home.spacer} />
                 {/* on a phone the series aren't a branch of the brands: a choice here */}
                 {branches.length > 0 && (
-                  <select className={cx(home.sort, s.seriesSelect)} aria-label={t("series")} value={inSeries ?? ""} onChange={(e) => setSeries(e.target.value || null)}>
+                  <Select size="md" className={s.seriesSelect} label={t("series")} value={inSeries ?? ""} onChange={(v) => setSeries(v || null)}>
                     <option value="">{t("allSeries")}</option>
                     {branches.map(([x, c]) => <option key={x} value={x}>{`${x} (${c})`}</option>)}
-                  </select>
+                  </Select>
                 )}
-                <select className={home.sort} aria-label={t("sort")} value={sort} onChange={(e) => setSort(e.target.value as InventorySort)} data-testid="thread-sort">
+                <Select size="md" label={t("sort")} value={sort} onChange={(v) => setSort(v as InventorySort)} testId="thread-sort">
                   {SORTS.map((o) => <option key={o} value={o}>{t(`sort_${o}`)}</option>)}
-                </select>
+                </Select>
               </div>
               {stitching && <LateOrders />}
               {manager && <ManagerBar kind={kind} shown={shown} />}
               {shopping && <ShopBar whole={wholeCatalogue} onWhole={setWholeCatalogue} count={[...shopSet].filter((r) => items.some((i) => i.entry.id === r)).length} />}
               <div className={s.scroll} data-testid="thread-scroll">
-              {failed && <p className={ui.warn}>{t("unreachable")}</p>}
-              {!threads && !failed && <p className={ui.hint}>{t("loading")}</p>}
+              {failed && <Placeholder kind="error" size="sm" title={t("unreachable")} />}
+              {!threads && !failed && <Loading>{t("loading")}</Loading>}
               {byPatterns && !uses && <p className={ui.hint}>{t("readingPatterns")}</p>}
               {shopping && !wholeCatalogue && !shopSet.size && (
                 <EmptyState testId="shop-empty" title={ts("shopNone")} hint={ts("shopNoneHint")}>
                   <div className={home.emptyButtons}>
-                    <button type="button" className={ui.btn} onClick={() => setWholeCatalogue(true)}>{ts("shopWhole")}</button>
+                    <Button onClick={() => setWholeCatalogue(true)}>{ts("shopWhole")}</Button>
                   </div>
                 </EmptyState>
               )}
@@ -321,7 +322,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
                   title={onlyMine && threads && !mine.length ? t("emptyTitle") : byPatterns && !usedCount ? t("noneInPatterns") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : t("noMatch")}
                   hint={onlyMine && threads && !mine.length ? t(kind === "thread" ? "empty" : "emptyBeads") : t("noMatchHint")}>
                   <div className={home.emptyButtons}>
-                    <button type="button" className={ui.btn} onClick={clearFilters}>{t("clearFilters")}</button>
+                    <Button onClick={clearFilters}>{t("clearFilters")}</Button>
                   </div>
                 </EmptyState>
               )}
@@ -400,9 +401,9 @@ function RenameBrand({ from, onClose, onRename }: { from: string; onClose: () =>
   const [name, setName] = useState(from);
   return (
     <Modal title={t("renameBrand", { brand: from })} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onRename(name) }]}>
-      <label className={ui.field}>
+      <label className={fieldClass}>
         {t("brandName")}
-        <input className={ui.input} autoFocus value={name} onChange={(e) => setName(e.target.value)} />
+        <input className={controlClass()} autoFocus value={name} onChange={(e) => setName(e.target.value)} />
       </label>
       <p className={ui.hint}>{t("renameBody")}</p>
     </Modal>

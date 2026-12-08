@@ -14,6 +14,7 @@ import { Modal, cx, ui } from "../common/widgets";
 import { useCommand, useEditor } from "../hooks/editor";
 import { PdfViewer, type PdfPlace } from "./PdfViewer";
 import s from "./pdfChart.module.css";
+import { Button, Checkbox, Chip, controlClass, Radio, Spinner, Tabs } from "../kit";
 
 /*
  * Another app's PDF chart, read (SPEC §15.48): the steps settle what the reader couldn't — which grids make up the
@@ -143,13 +144,12 @@ export function PdfChartDialog({ file, content, read: first, onClose }: { file: 
             <p data-testid="pdf-chart-summary">{t("done", { name: read.name, w: read.w, h: read.h, colours: settledRead({ read, symbols, lines }).symbols.filter((x) => x.thread).length, lines: read.lines.length })}</p>
             {read.issues.partials > 0 && <p className={ui.hint}>{t("partialsLeft", { count: read.issues.partials })}</p>}
             {/* always: the pattern is checked against its PDF (SPEC §15.48) — shown so it's known, not a choice */}
-            <label className={s.check}>
-              <input type="checkbox" checked disabled readOnly data-testid="pdf-chart-keep" />
+            <Checkbox onChange={() => {}} checked disabled readOnly testId="pdf-chart-keep">
               <span>
                 {t("keepReference")}
                 <small className={ui.hint}>{t("keepReferenceHint")}</small>
               </span>
-            </label>
+            </Checkbox>
           </>
         )}
       </div>
@@ -177,20 +177,19 @@ function GridsStep({ file, content, read, use, setUse }: { file: File; content: 
             <figure key={page} className={s.page}>
               <div className={s.sheet} style={{ aspectRatio: `${size.w} / ${size.h}` }}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- a page drawn here, as a data URL */}
-                {sheets[String(page)] ? <img src={sheets[String(page)]} alt="" /> : <span className={s.loading} />}
+                {sheets[String(page)] ? <img src={sheets[String(page)]} alt="" /> : <Spinner size="md" className={s.loading} />}
                 {read.grids.map((g, i) => g.page === page && (
                   <span key={i} className={cx(s.box, !use[i] && s.off, !g.at && s.unplaced)} style={{ left: `${((g.x0 + 2) / size.w) * 100}%`, top: `${((g.y0 + 2) / size.h) * 100}%`, width: `${((g.cols * g.pitch - 4) / size.w) * 100}%`, height: `${((g.rows * g.pitch - 4) / size.h) * 100}%` }} />
                 ))}
               </div>
               <figcaption>
                 {read.grids.map((g, i) => g.page === page && (
-                  <label key={i} className={s.check}>
-                    <input type="checkbox" disabled={!g.at} checked={use[i]} onChange={(e) => setUse(use.map((u, j) => (j === i ? e.target.checked : u)))} />
+                  <Checkbox onChange={(v) => setUse(use.map((u, j) => (j === i ? v : u)))} disabled={!g.at} checked={!!use[i]} key={i}>
                     <span>
                       {t("gridOnPage", { page: page + 1 })}
                       <small className={ui.hint}>{g.at ? t("gridAt", { c1: g.at.col - read.origin.col + 1, c2: g.at.col - read.origin.col + g.cols, r1: g.at.row - read.origin.row + 1, r2: g.at.row - read.origin.row + g.rows }) : t("gridNoNumbers")}</small>
                     </span>
-                  </label>
+                  </Checkbox>
                 ))}
               </figcaption>
             </figure>
@@ -207,14 +206,8 @@ function FadedStep({ count, fadedEmpty, setFadedEmpty }: { count: number; fadedE
     <>
       <p>{t("fadedText", { count })}</p>
       <p className={ui.hint}>{t("fadedHint")}</p>
-      <label className={s.check}>
-        <input type="radio" name="faded" checked={fadedEmpty} onChange={() => setFadedEmpty(true)} />
-        <span>{t("fadedEmpty")}</span>
-      </label>
-      <label className={s.check}>
-        <input type="radio" name="faded" checked={!fadedEmpty} onChange={() => setFadedEmpty(false)} />
-        <span>{t("fadedStitch")}</span>
-      </label>
+      <Radio name="faded" checked={fadedEmpty} onChange={() => setFadedEmpty(true)}>{t("fadedEmpty")}</Radio>
+      <Radio name="faded" checked={!fadedEmpty} onChange={() => setFadedEmpty(false)}>{t("fadedStitch")}</Radio>
     </>
   );
 }
@@ -293,13 +286,13 @@ function ThreadSearch({ kinds, near, taken, others, onPick }: { kinds: ("thread"
     <div className={s.search} data-testid="pdf-chart-search">
       <div className={s.tabs}>
         {kinds.length > 1 && kinds.map((k) => (
-          <button key={k} type="button" className={cx(s.tab, k === kind && s.on)} onClick={() => { setKind(k); setBrand(Object.keys(k === "thread" ? THREAD_CATALOGUES : BEAD_CATALOGUES)[0]!); setOwn(false); }}>{t(k)}</button>
+          <Chip key={k} size="sm" pressed={k === kind} onClick={() => { setKind(k); setBrand(Object.keys(k === "thread" ? THREAD_CATALOGUES : BEAD_CATALOGUES)[0]!); setOwn(false); }}>{t(k)}</Chip>
         ))}
         {kinds.length > 1 && <span className={s.sep} />}
         {!organizerOnly && Object.keys(catalogues).map((b) => (
-          <button key={b} type="button" className={cx(s.tab, !own && b === brand && s.on)} onClick={() => { setBrand(b); setOwn(false); }}>{b}</button>
+          <Chip key={b} size="sm" pressed={!own && b === brand} onClick={() => { setBrand(b); setOwn(false); }}>{b}</Chip>
         ))}
-        {!brandsOnly && <button type="button" className={cx(s.tab, own && s.on)} aria-pressed={own} data-testid="pdf-chart-palette-tab" onClick={() => setOwn(true)}>{t("palette")}</button>}
+        {!brandsOnly && <Chip size="sm" pressed={own} testId="pdf-chart-palette-tab" onClick={() => setOwn(true)}>{t("palette")}</Chip>}
       </div>
       {own && (
         <form
@@ -312,13 +305,13 @@ function ThreadSearch({ kinds, near, taken, others, onPick }: { kinds: ("thread"
         >
           <p className={ui.hint}>{t("paletteHint")}</p>
           <div className={s.paletteRow}>
-            <label>{t("paletteNumber")}<input className={ui.input} autoFocus required value={code} onChange={(e) => setCode(e.target.value)} /></label>
+            <label>{t("paletteNumber")}<input className={controlClass()} autoFocus required value={code} onChange={(e) => setCode(e.target.value)} /></label>
             <label>{t("paletteColour")}<input type="color" value={hex} onChange={(e) => setHex(e.target.value.toUpperCase())} /></label>
-            <button type="submit" className={cx(ui.btn, ui.primary)}>{t("paletteUse")}</button>
+            <Button type="submit" variant="primary">{t("paletteUse")}</Button>
           </div>
         </form>
       )}
-      {!own && <input className={ui.input} autoFocus placeholder={t("searchPlaceholder")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && shown[0] && pick(shown[0])} aria-label={t("searchPlaceholder")} />}
+      {!own && <input className={controlClass()} autoFocus placeholder={t("searchPlaceholder")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && shown[0] && pick(shown[0])} aria-label={t("searchPlaceholder")} />}
       {!own && closest && (
         <button type="button" className={s.closest} onClick={() => pick(closest)}>
           <i style={{ background: near! }} /> {t("closest")} <i style={{ background: closest.hex }} /> <b>{label(closest)}</b> {closest.name}
@@ -389,10 +382,7 @@ function KeyStep({ file, content, read, symbols, setSymbols, lines, setLines, fa
   return (
     <div className={s.keyStep}>
       <div className={s.left}>
-        <div className={s.tabs} role="tablist">
-          <button type="button" role="tab" aria-selected={view === "pdf"} className={cx(s.tab, view === "pdf" && s.on)} onClick={() => setView("pdf")}>{t("viewPdf")}</button>
-          <button type="button" role="tab" aria-selected={view === "chart"} className={cx(s.tab, view === "chart" && s.on)} onClick={() => setView("chart")}>{t("viewChart")}</button>
-        </div>
+        <Tabs size="sm" value={view} onChange={setView} options={[{ value: "pdf", label: t("viewPdf") }, { value: "chart", label: t("viewChart") }]} />
         {view === "pdf" ? (
           <PdfViewer file={file} sizes={content.pages} start={keyPage?.page ?? 0} focus={focus} row={!!openSymbol?.keyText || !!openLine?.listed} kept={place} onLeave={setPlace} />
         ) : (
@@ -419,7 +409,7 @@ function KeyStep({ file, content, read, symbols, setSymbols, lines, setLines, fa
               {open === x.id && (
                 <div className={s.rowBody}>
                   <ThreadSearch kinds={["thread", "bead"]} near={x.fill} taken={taken} others={othersOf(x.id)} onPick={(th) => { setSymbols({ ...symbols, [x.id]: th }); setOpen(null); }} />
-                  <button type="button" className={cx(ui.btn, ui.ghost)} onClick={() => { setSymbols({ ...symbols, [x.id]: "skip" }); setOpen(null); }}>{t("leaveOut")}</button>
+                  <Button variant="ghost" onClick={() => { setSymbols({ ...symbols, [x.id]: "skip" }); setOpen(null); }}>{t("leaveOut")}</Button>
                 </div>
               )}
             </div>
@@ -443,7 +433,7 @@ function KeyStep({ file, content, read, symbols, setSymbols, lines, setLines, fa
               {open === key && (
                 <div className={s.rowBody}>
                   <ThreadSearch kinds={["thread"]} near={null} taken={taken} others={othersOf(key)} onPick={(th) => { setLines({ ...lines, [i]: th.ids[0]! }); setOpen(null); }} />
-                  <button type="button" className={cx(ui.btn, ui.ghost)} onClick={() => { setLines({ ...lines, [i]: "skip" }); setOpen(null); }}>{t("leaveOutLines")}</button>
+                  <Button variant="ghost" onClick={() => { setLines({ ...lines, [i]: "skip" }); setOpen(null); }}>{t("leaveOutLines")}</Button>
                 </div>
               )}
             </div>

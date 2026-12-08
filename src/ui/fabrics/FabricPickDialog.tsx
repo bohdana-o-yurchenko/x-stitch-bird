@@ -8,6 +8,7 @@ import { ownFabrics } from "@/editor/fabrics";
 import { Modal, cx, ui } from "../common/widgets";
 import { UNKNOWN_SWATCH } from "../threads/ThreadList";
 import s from "./fabricPick.module.css";
+import { ButtonGroup, GroupItem, SearchField, Select } from "../kit";
 
 /** What picking a fabric sets in the pattern: its count (over 1 or over 2) and, when known, its colour. */
 export interface PickedFabric {
@@ -45,15 +46,15 @@ export function FabricPickDialog({ count, current, onPick, onClose }: { count: n
   return (
     <Modal title={t("pickTitle")} wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("use"), primary: true, disabled: !picked, onClick: pick }]}>
       <div className={s.tools}>
-        <input className={cx(ui.input, s.search)} type="search" autoFocus placeholder={t("search")} value={query} onChange={(e) => setQuery(e.target.value)} data-testid="fabric-pick-search" />
-        <select className={ui.input} aria-label={t("maker")} value={maker} onChange={(e) => setMaker(e.target.value)}>
+        <SearchField label={t("search")} className={s.search} autoFocus value={query} onChange={(v) => setQuery(v)} testId="fabric-pick-search" />
+        <Select label={t("maker")} value={maker} onChange={(v) => setMaker(v)}>
           <option value="">{t("allMakers")}</option>
           {[...new Set([...FABRIC_MAKERS, ...own.map((f) => f.maker)])].map((m) => <option key={m} value={m}>{m}</option>)}
-        </select>
-        <select className={ui.input} aria-label={t("type")} value={type} onChange={(e) => setType(e.target.value as FabricType | "")}>
+        </Select>
+        <Select label={t("type")} value={type} onChange={(v) => setType(v as FabricType | "")}>
           <option value="">{t("allTypes")}</option>
           {FABRIC_TYPES.map((x) => <option key={x} value={x}>{t(`type_${x}`)}</option>)}
-        </select>
+        </Select>
       </div>
       <ul className={s.list} role="listbox" aria-label={t("pickTitle")} data-testid="fabric-pick-list">
         {shown.slice(0, 300).map((f) => {
@@ -74,13 +75,13 @@ export function FabricPickDialog({ count, current, onPick, onClose }: { count: n
       {picked && !aida && (
         <div className={s.over}>
           <span>{t("stitchOver")}</span>
-          <div className={ui.seg} role="radiogroup" aria-label={t("stitchOver")}>
+          <ButtonGroup  label={t("stitchOver")}>
             {([1, 2] as const).map((n) => (
-              <button key={n} type="button" role="radio" aria-checked={over === n} className={cx(over === n && ui.on)} onClick={() => setOver(n)}>
+              <GroupItem key={n} on={over === n} onClick={() => setOver(n)}>
                 {t(n === 1 ? "over1" : "over2", { ct: picked.count / n })}
-              </button>
+              </GroupItem>
             ))}
-          </div>
+          </ButtonGroup>
         </div>
       )}
       {picked && !picked.look && <p className={ui.hint}>{t("keepsColour")}</p>}

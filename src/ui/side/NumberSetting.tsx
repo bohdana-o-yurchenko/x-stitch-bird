@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ui } from "../common/widgets";
+
 import s from "./side.module.css";
+import { NumberField } from "../kit";
 
 /**
  * A number of the pattern's (thickness, margins, ease, tails — SPEC §15.67): typed in, kept when it's in range; left
@@ -27,13 +28,10 @@ export function NumberSetting({ label, unit, value, step, limits, testId, onChan
   return (
     <label className={s.prow}>
       <span className={s.prowLabel}>{label}</span>
-      <input className={ui.input} type="number" inputMode="decimal" min={min} max={max} step={step} data-testid={testId}
-        value={draft ?? String(Math.round(value * 100) / 100)}
-        onChange={(e) => {
-          setDraft(e.target.value);
-          commit(e.target.value);
-        }}
-        onBlur={() => setDraft(null)} />
+      <NumberField min={min} max={max} step={step} testId={testId} value={draft ?? String(Math.round(value * 100) / 100)} onChange={(v) => {
+          setDraft(v);
+          commit(v);
+        }} onBlur={() => setDraft(null)} />
       <span className={s.prowUnit}>{unit}</span>
     </label>
   );

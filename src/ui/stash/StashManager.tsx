@@ -10,13 +10,14 @@ import { wantId, wantUnitOf, type WantUnit } from "@/core/stash/wants";
 import { cancelOrderOf, getColour, receiveOrders, unwant, wantColour } from "@/editor/orders";
 import { stashStore } from "@/editor/stash";
 import { useChange } from "../projects/changes";
-import { Dropdown, cx, ui } from "../common/widgets";
+import { cx } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import { showToast } from "../common/PageToast";
 import { StashControls } from "./StashControls";
 import { forget, goTo, undoAll, useSitting } from "./sitting";
 import { useWants } from "./useWants";
 import s from "./stashManager.module.css";
+import { Button, controlClass, Menu, Tag } from "../kit";
 
 /*
  * The Stash manager (BACKLOG B61): Floss' and Beads' list as one amount field per colour, for typing a whole stash in
@@ -30,10 +31,10 @@ export function ComingChip({ coming, label, canEdit }: { coming: ThreadStash | B
   const tp = useTranslations("projectsPage");
   const run = useChange();
   const what = Object.entries(coming.ordered ?? {}).map(([k, v]) => tp(`unit_${k}`, { n: v })).join(" + ");
-  const chip = <span className={cx(s.chip, s.chipComing)}><Icon name="truck" size={13} />{what}</span>;
+  const chip = <Tag tone="accent"><Icon name="truck" size={13} />{what}</Tag>;
   if (!canEdit) return chip;
   return (
-    <Dropdown className={s.chipMenu} title={t("comingTitle", { colour: label })} testId="coming-chip" label={chip}
+    <Menu className={s.chipMenu} title={t("comingTitle", { colour: label })} testId="coming-chip" label={chip}
       items={[
         { label: tp("received"), onClick: () => void run(() => receiveOrders([coming.id]), () => tp("receivedToast", { colour: label })) },
         { label: tp("cancelOrder"), onClick: () => void run(() => cancelOrderOf(coming.id), () => tp("cancelledToast", { colour: label })) },
@@ -87,7 +88,7 @@ export function ManagerBar({ kind, shown, onMissing }: { kind: "thread" | "bead"
     <div className={s.bar} data-testid="manager-bar">
       <label className={s.goTo}>
         <span>{t("goTo")}</span>
-        <input ref={input} className={cx(ui.input, s.goToInput)} value={code} placeholder={t("goToPlaceholder")} inputMode="text" enterKeyHint="go" autoComplete="off" spellCheck={false}
+        <input ref={input} className={cx(controlClass(), s.goToInput)} value={code} placeholder={t("goToPlaceholder")} inputMode="text" enterKeyHint="go" autoComplete="off" spellCheck={false}
           onChange={(e) => setCode(e.target.value)} onFocus={(e) => e.currentTarget.select()}
           onKeyDown={(e) => {
             if (e.key !== "Enter") return;
@@ -99,7 +100,7 @@ export function ManagerBar({ kind, shown, onMissing }: { kind: "thread" | "bead"
       {changed > 0 && (
         <span className={s.sitting} data-testid="sitting">
           {t("sittingChanged", { n: changed })}
-          <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => void undoAll().then((ok) => !ok && showToast(t("notSaved")))}>{t("undoAll")}</button>
+          <Button variant="ghost" size="sm" onClick={() => void undoAll().then((ok) => !ok && showToast(t("notSaved")))}>{t("undoAll")}</Button>
         </span>
       )}
     </div>
@@ -126,16 +127,16 @@ export function BuyActions({ entry, kind }: { entry: ColorEntry; kind: "thread" 
     <div className={s.actions} data-testid="buy-actions">
       {coming && (
         <span className={s.actionsLine}>
-          <span className={cx(s.chip, s.chipComing)}><Icon name="truck" size={13} />{Object.entries(coming.ordered ?? {}).map(([k, v]) => tp(`unit_${k}`, { n: v })).join(" + ")}</span>
-          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => void run(() => receiveOrders([coming.id]), () => tp("receivedToast", { colour: label }))}>{tp("received")}</button>
-          <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => void run(() => cancelOrderOf(coming.id), () => tp("cancelledToast", { colour: label }))}>{tp("cancelOrder")}</button>
+          <Tag tone="accent"><Icon name="truck" size={13} />{Object.entries(coming.ordered ?? {}).map(([k, v]) => tp(`unit_${k}`, { n: v })).join(" + ")}</Tag>
+          <Button size="sm" onClick={() => void run(() => receiveOrders([coming.id]), () => tp("receivedToast", { colour: label }))}>{tp("received")}</Button>
+          <Button variant="ghost" size="sm" onClick={() => void run(() => cancelOrderOf(coming.id), () => tp("cancelledToast", { colour: label }))}>{tp("cancelOrder")}</Button>
         </span>
       )}
       <span className={s.actionsLine}>
         {listed
-          ? <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => void run(() => unwant(listed.id), () => t("unlistedToast", { colour: label }))} data-testid="unlist"><Icon name="cart" size={13} />{t("removeFromList")}</button>
-          : <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => void run(() => wantColour(entry.id, kind, unit, one), () => t("listedToast", { colour: label }))} data-testid="list"><Icon name="cart" size={13} />{t("addToList")}</button>}
-        <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => void run(() => getColour("order", entry.id, kind, { [unit]: one }), () => tp("orderedToast", { what: tp(`unit_${unit}`, { n: one }), colour: label }))} data-testid="ordered-one"><Icon name="truck" size={13} />{t("orderedOne", { what: tp(`unit_${unit}`, { n: one }) })}</button>
+          ? <Button variant="ghost" size="sm" onClick={() => void run(() => unwant(listed.id), () => t("unlistedToast", { colour: label }))} testId="unlist"><Icon name="cart" size={13} />{t("removeFromList")}</Button>
+          : <Button variant="ghost" size="sm" onClick={() => void run(() => wantColour(entry.id, kind, unit, one), () => t("listedToast", { colour: label }))} testId="list"><Icon name="cart" size={13} />{t("addToList")}</Button>}
+        <Button variant="ghost" size="sm" onClick={() => void run(() => getColour("order", entry.id, kind, { [unit]: one }), () => tp("orderedToast", { what: tp(`unit_${unit}`, { n: one }), colour: label }))} testId="ordered-one"><Icon name="truck" size={13} />{t("orderedOne", { what: tp(`unit_${unit}`, { n: one }) })}</Button>
       </span>
     </div>
   );

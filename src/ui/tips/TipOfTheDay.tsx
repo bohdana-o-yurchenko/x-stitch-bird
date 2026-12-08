@@ -5,9 +5,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { tipDue, tipsInOrder, today, type Tip } from "@/core/tips/tips";
 import { helpHref } from "../help/help";
 import { Icon } from "../common/Icon";
-import { cx, ui } from "../common/widgets";
 import { useEditor, useEditorState, useKeyNames } from "../hooks/editor";
 import s from "./tips.module.css";
+import { Button, Checkbox, IconButton, buttonClass } from "../kit";
 
 /** Waits this long once the editor is calm before today's tip shows: not in the middle of starting up. */
 const SETTLE_MS = 4_000;
@@ -128,27 +128,26 @@ function TipCard({ auto, onClose }: { auto: boolean; onClose: () => void }) {
       <aside className={s.card} role="dialog" aria-label={t("title")} data-testid="tip-card" data-tip={tip?.id}>
         <div className={s.head}>
           <span className={s.kicker}><Icon name="bulb" size={15} /> {t("title")}</span>
-          <button type="button" className={ui.iconbtn} title={t("close")} aria-label={t("close")} onClick={onClose}>✕</button>
+          <IconButton label={t("close")} onClick={onClose}>✕</IconButton>
         </div>
         {tip ? <p className={s.text}>{text}</p> : <p className={s.text}>{t("none")}</p>}
         {tip && (
           <div className={s.actions}>
-            {tip.show && <button type="button" className={cx(ui.btn, ui.sm, ui.primary)} data-testid="tip-show" onClick={showMe}>{t("showMe")}</button>}
-            <a className={cx(ui.btn, ui.sm)} href={helpHref(locale, tip.help)} target="_blank" rel="noopener" data-testid="tip-more">{t("more")} ↗</a>
+            {tip.show && <Button variant="primary" size="sm" testId="tip-show" onClick={showMe}>{t("showMe")}</Button>}
+            <a className={buttonClass({ size: "sm" })} href={helpHref(locale, tip.help)} target="_blank" rel="noopener" data-testid="tip-more">{t("more")} ↗</a>
             <span className={s.spacer} />
             {list.length > 1 && (
               <span className={s.nav}>
-                <button type="button" className={ui.iconbtn} title={t("prev")} aria-label={t("prev")} onClick={() => go(-1)}>‹</button>
+                <IconButton label={t("prev")} onClick={() => go(-1)}>‹</IconButton>
                 <span className={s.count}>{i + 1} / {list.length}</span>
-                <button type="button" className={ui.iconbtn} title={t("next")} aria-label={t("next")} data-testid="tip-next" onClick={() => go(1)}>›</button>
+                <IconButton label={t("next")} testId="tip-next" onClick={() => go(1)}>›</IconButton>
               </span>
             )}
           </div>
         )}
-        <label className={cx(ui.chk, s.daily)}>
-          <input type="checkbox" checked={daily} data-testid="tip-daily" onChange={(e) => { setDaily(e.target.checked); ed.tips.setOff(!e.target.checked); }} />
+        <Checkbox onChange={(v) => { setDaily(v); ed.tips.setOff(!v); }} checked={daily} testId="tip-daily" className={s.daily}>
           {t("daily")}
-        </label>
+        </Checkbox>
       </aside>
     </>
   );

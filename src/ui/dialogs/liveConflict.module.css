@@ -1,0 +1,12 @@
+/* the two versions side by side, a choice each */
+.choices {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.choice {
+  flex: 1 1 200px;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+}

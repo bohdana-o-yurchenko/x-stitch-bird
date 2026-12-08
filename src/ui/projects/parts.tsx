@@ -10,17 +10,18 @@ import { requestStart } from "@/editor/startRequest";
 import { EDITOR, useRouter } from "@/i18n/navigation";
 import type { PatternSummary } from "@/editor/types";
 import { pickFile } from "@/platform/files";
-import { Dropdown, Modal, cx, ui, type MenuItem } from "../common/widgets";
+import { Modal, cx, ui, type MenuItem } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import { forgetProgress } from "@/editor/progress";
 import home from "../home/home.module.css";
-import { usePreview } from "../home/Tiles";
+import { usePreview } from "../common/Tiles";
 import { focused, setFocus } from "@/editor/queue";
 import { useChange } from "./changes";
 import { useStitchOnly } from "../account/mode";
 import { percent, useImportProgress, useProgressOf } from "./Progress";
 import { PatternPick } from "./PatternPick";
 import s from "./projects.module.css";
+import { Button, IconButton, iconButtonClass, Menu, Tag } from "../kit";
 
 /*
  * What the Projects page and a project's page share (SPEC §15.71): its picture, what it lacks, its ⋯ menu.
@@ -119,7 +120,7 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
   ];
   return (
     <>
-      <Dropdown className={home.more} title={t("moreFor", { name: p.name })} label="⋯" items={items} />
+      <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: p.name })} label="⋯" items={items} />
       {dialog === "link" && patterns && <LinkPatternDialog lib={lib} patterns={patterns} onClose={() => setDialog(null)} onPick={async (pattern) => {
         const needs = await lib.needsOf(pattern.id, p.fabric);
         await projectsStore.update(p.id, (q) => keepNeeded({ ...q, patternId: pattern.id, image: undefined, needs, ...(needs ? { needsAt: pattern.updatedAt } : {}) }));
@@ -164,12 +165,12 @@ export function ProjectChips({ p, plan, withStatus }: { p: Project; plan: Projec
   const progress = useProgressOf(p);
   return (
     <>
-      {inFocus(p) && <span className={cx(s.chip, s.starOn)} aria-label={t("starred")}>★</span>}
-      {progress.share !== null && p.status !== "wish" && <span className={s.chip} title={t("progressTitle")}>{percent(progress.share, locale)}</span>}
-      {withStatus && <span className={cx(s.chip, s[`chip_${p.status}`])}>{t(`status_${p.status}`)}</span>}
+      {inFocus(p) && <Tag className={s.starOn} aria-label={t("starred")}>★</Tag>}
+      {progress.share !== null && p.status !== "wish" && <Tag title={t("progressTitle")}>{percent(progress.share, locale)}</Tag>}
+      {withStatus && <Tag tone={p.status === "active" ? "active" : "default"} faded={p.status === "done"}>{t(`status_${p.status}`)}</Tag>}
       {isOpen(p.status) && plan && p.needs && (lacks
-        ? <span className={cx(s.chip, wish ? s.chipWould : s.chipLacks)}>{t(wish ? "wouldLackN" : "lacksN", { n: lacks })}</span>
-        : <span className={cx(s.chip, !wish && s.chipAll)}>{t(wish ? "wouldHave" : "allThere")}</span>)}
+        ? <Tag tone={wish ? "default" : "accent"} dashed={wish}>{t(wish ? "wouldLackN" : "lacksN", { n: lacks })}</Tag>
+        : <Tag tone={wish ? "default" : "success"}>{t(wish ? "wouldHave" : "allThere")}</Tag>)}
     </>
   );
 }
@@ -206,10 +207,10 @@ export function StarButton({ p, canEdit, onNotice, size = 18 }: { p: Project; ca
   };
   return (
     <>
-      <button type="button" className={cx(ui.iconbtn, s.star, on && s.starOn)} disabled={!canEdit} aria-pressed={on} title={t(on ? "unstar" : "star")} aria-label={t(on ? "unstar" : "star")}
-        onClick={() => void toggle()} data-testid="star">
+      <IconButton label={t(on ? "unstar" : "star")} className={cx(s.star, on && s.starOn)} disabled={!canEdit} aria-pressed={on}
+        onClick={() => void toggle()} testId="star">
         <Icon name={on ? "starOn" : "star"} size={size} />
-      </button>
+      </IconButton>
       {full && (
         <Modal title={t("focusFullTitle", { n: MAX_FOCUS })} onClose={() => setFull(false)} buttons={[{ label: t("cancel") }]}>
           <p className={ui.hint}>{t("focusFullHint", { name: p.name })}</p>
@@ -217,10 +218,10 @@ export function StarButton({ p, canEdit, onNotice, size = 18 }: { p: Project; ca
             {focused().map((q) => (
               <li key={q.id}>
                 <span>{q.name}</span>
-                <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => {
+                <Button size="sm" onClick={() => {
                   setFull(false);
                   void run(() => setFocus(p.id, true, q.id).then((r) => (r === "full" ? null : r)), () => t("focusReplaced", { name: p.name, other: q.name }));
-                }} data-testid="focus-replace">{t("focusReplace")}</button>
+                }} testId="focus-replace">{t("focusReplace")}</Button>
               </li>
             ))}
           </ul>

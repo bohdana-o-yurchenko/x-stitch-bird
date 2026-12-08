@@ -6,8 +6,9 @@ import { fabricTitle, type Fabric } from "@/core/fabrics/fabrics";
 import { getFabric } from "@/editor/orders";
 import { useChange } from "../projects/changes";
 import { showToast } from "../common/PageToast";
-import { cx, ui } from "../common/widgets";
+import { cx } from "../common/widgets";
 import s from "./quickPiece.module.css";
+import { Button, Combobox, controlClass } from "../kit";
 
 /**
  * *+ Piece* at the top of My fabrics (BACKLOG B61): the fabric (typed — its name and colour — or the one picked), the
@@ -44,16 +45,13 @@ export function QuickPiece({ all, picked }: { all: readonly Fabric[]; picked: Fa
       add();
     }} data-testid="quick-piece">
       <span className={s.plus} aria-hidden>+</span>
-      <input className={cx(ui.input, s.name)} list="quick-piece-fabrics" value={shown} placeholder={t("pieceFabric")} aria-label={t("pieceFabric")}
-        onChange={(e) => setName(e.target.value)} onFocus={(e) => e.currentTarget.select()} onKeyDown={enter} data-testid="quick-piece-fabric" />
-      <datalist id="quick-piece-fabrics">
-        {all.map((f) => <option key={f.id} value={fabricTitle(f)}>{f.colourName !== f.code ? f.colourName : undefined}</option>)}
-      </datalist>
-      <input ref={width} className={cx(ui.input, s.cm)} inputMode="decimal" value={w} placeholder={t("width")} aria-label={t("width")} onChange={(e) => setW(e.target.value)} onKeyDown={enter} data-testid="quick-piece-w" />
+      <Combobox className={s.name} value={shown} placeholder={t("pieceFabric")} label={t("pieceFabric")} options={all.map((f) => ({ value: fabricTitle(f), hint: f.colourName !== f.code ? f.colourName : undefined }))}
+        onChange={setName} onFocus={(e) => e.currentTarget.select()} onKeyDown={enter} testId="quick-piece-fabric" />
+      <input ref={width} className={cx(controlClass(), s.cm)} inputMode="decimal" value={w} placeholder={t("width")} aria-label={t("width")} onChange={(e) => setW(e.target.value)} onKeyDown={enter} data-testid="quick-piece-w" />
       <span className={s.times}>×</span>
-      <input className={cx(ui.input, s.cm)} inputMode="decimal" value={h} placeholder={t("height")} aria-label={t("height")} onChange={(e) => setH(e.target.value)} onKeyDown={enter} enterKeyHint="done" data-testid="quick-piece-h" />
+      <input className={cx(controlClass(), s.cm)} inputMode="decimal" value={h} placeholder={t("height")} aria-label={t("height")} onChange={(e) => setH(e.target.value)} onKeyDown={enter} enterKeyHint="done" data-testid="quick-piece-h" />
       <span className={s.unit}>{t("cm")}</span>
-      <button type="submit" className={cx(ui.btn, ui.sm)} disabled={!ok}>{t("add")}</button>
+      <Button type="submit" size="sm" disabled={!ok}>{t("add")}</Button>
     </form>
   );
 }

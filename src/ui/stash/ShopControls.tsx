@@ -7,11 +7,11 @@ import { DEFAULT_PRECIOSA_SIZE, FABRIC_CUTS, PRECIOSA_SIZES, type BeadStash, typ
 import { WANT_STEP, wantId, wantUnitOf, type FabricWant, type WantUnit } from "@/core/stash/wants";
 import { cancelOrderOf, getColour, getFabric, receiveOrders, unwant, wantColour, wantFabric } from "@/editor/orders";
 import { useChange } from "../projects/changes";
-import { Dropdown, cx, ui } from "../common/widgets";
+
 import { Icon } from "../common/Icon";
-import home from "../home/home.module.css";
 import { useWants } from "./useWants";
 import s from "./shopControls.module.css";
+import { Button, ButtonGroup, GroupItem, Menu, Select, iconButtonClass } from "../kit";
 
 /*
  * Buying, the same everywhere (BACKLOG B61): the Shopping view of Floss, Beads and Fabrics, and the Shopping page. A
@@ -64,8 +64,8 @@ export function GetButtons({ onBuy, onOrder, disabled }: { onBuy: () => void; on
   const t = useTranslations("projectsPage");
   return (
     <span className={s.get}>
-      <button type="button" className={cx(ui.btn, ui.sm, s.bought)} disabled={disabled} onClick={onBuy} title={t("boughtTitle")} data-testid="bought">{t("bought")}</button>
-      <button type="button" className={cx(ui.btn, ui.sm)} disabled={disabled} onClick={onOrder} title={t("orderedTitle")} data-testid="order">{t("orderIt")}</button>
+      <Button size="sm" className={s.bought} disabled={disabled} onClick={onBuy} title={t("boughtTitle")} testId="bought">{t("bought")}</Button>
+      <Button size="sm" disabled={disabled} onClick={onOrder} title={t("orderedTitle")} testId="order">{t("orderIt")}</Button>
     </span>
   );
 }
@@ -130,8 +130,8 @@ export function Coming({ item, label, canEdit, onReceived }: { item: ThreadStash
       <span className={s.comingText}><Icon name="truck" size={13} />{[what, since(item.orderedAt)].filter(Boolean).join(" · ")}</span>
       {canEdit && (
         <>
-          <button type="button" className={cx(ui.btn, ui.sm, s.bought)} onClick={() => void run(() => receiveOrders([item.id]), () => tp("receivedToast", { colour: label })).then((ok) => onReceived?.(ok))} data-testid="received">{tp("received")}</button>
-          <Dropdown className={home.more} title={tp("moreFor", { name: label })} label="⋯" items={[{ label: tp("cancelOrder"), onClick: () => void run(() => cancelOrderOf(item.id), () => tp("cancelledToast", { colour: label })) }]} />
+          <Button size="sm" className={s.bought} onClick={() => void run(() => receiveOrders([item.id]), () => tp("receivedToast", { colour: label })).then((ok) => onReceived?.(ok))} testId="received">{tp("received")}</Button>
+          <Menu className={iconButtonClass({ kind: "more" })} title={tp("moreFor", { name: label })} label="⋯" items={[{ label: tp("cancelOrder"), onClick: () => void run(() => cancelOrderOf(item.id), () => tp("cancelledToast", { colour: label })) }]} />
         </>
       )}
     </span>
@@ -164,10 +164,10 @@ export function FabricToBuy({ refId, label, size: first, forProject, canEdit, li
   const get = (how: "buy" | "order") => void run(() => getFabric(how, forProject ?? null, refId, w, h), () => tp(how === "order" ? "orderedToast" : "boughtToast", { what, colour: label }));
   return (
     <span className={s.buy}>
-      <select className={cx(ui.input, s.size)} aria-label={t("pieceToBuy")} value={size} onChange={(e) => setSize(e.target.value)} data-testid="piece-size">
+      <Select className={s.size} label={t("pieceToBuy")} value={size} onChange={(v) => setSize(v)} testId="piece-size">
         {choices.map((c) => <option key={c} value={c}>{c.replace("x", " × ")} {t("cm")}</option>)}
-      </select>
-      {list && <button type="button" className={cx(ui.btn, ui.sm, ui.ghost)} onClick={() => void run(() => wantFabric(refId, w, h), () => t("listedToast", { colour: `${label}, ${what}` }))} title={t("listPiece")} aria-label={t("listPiece")} data-testid="fabric-list"><Icon name="cart" size={14} /></button>}
+      </Select>
+      {list && <Button variant="ghost" size="sm" onClick={() => void run(() => wantFabric(refId, w, h), () => t("listedToast", { colour: `${label}, ${what}` }))} title={t("listPiece")} aria-label={t("listPiece")} testId="fabric-list"><Icon name="cart" size={14} /></Button>}
       <GetButtons onBuy={() => get("buy")} onOrder={() => get("order")} />
     </span>
   );
@@ -184,7 +184,7 @@ export function FabricWanted({ want, label, canEdit }: { want: FabricWant; label
     <span className={s.buy}>
       <span className={s.wanted}><Icon name="cart" size={13} />{what}</span>
       {canEdit && <GetButtons onBuy={() => get("buy")} onOrder={() => get("order")} />}
-      {canEdit && <Dropdown className={home.more} title={tp("moreFor", { name: label })} label="⋯" items={[{ label: tp("removeFromList"), onClick: () => void run(() => unwant(want.id), () => t("unlistedToast", { colour: label })) }]} />}
+      {canEdit && <Menu className={iconButtonClass({ kind: "more" })} title={tp("moreFor", { name: label })} label="⋯" items={[{ label: tp("removeFromList"), onClick: () => void run(() => unwant(want.id), () => t("unlistedToast", { colour: label })) }]} />}
     </span>
   );
 }
@@ -242,10 +242,10 @@ export function ShopBar({ whole, onWhole, count }: { whole: boolean; onWhole: (o
     <div className={s.bar} data-testid="shop-bar">
       <Icon name="cart" size={15} />
       <span className={s.barText}>{t("shopHint")}</span>
-      <span className={cx(ui.seg, s.scope)} role="group" aria-label={t("shopScope")}>
-        <button type="button" className={cx(!whole && ui.on)} aria-pressed={!whole} onClick={() => onWhole(false)} data-testid="shop-needed">{t("shopNeeded", { n: count })}</button>
-        <button type="button" className={cx(whole && ui.on)} aria-pressed={whole} onClick={() => onWhole(true)} data-testid="shop-whole">{t("shopWhole")}</button>
-      </span>
+      <ButtonGroup mode="pressed" className={s.scope} label={t("shopScope")}>
+        <GroupItem on={!whole} onClick={() => onWhole(false)} testId="shop-needed">{t("shopNeeded", { n: count })}</GroupItem>
+        <GroupItem on={whole} onClick={() => onWhole(true)} testId="shop-whole">{t("shopWhole")}</GroupItem>
+      </ButtonGroup>
     </div>
   );
 }

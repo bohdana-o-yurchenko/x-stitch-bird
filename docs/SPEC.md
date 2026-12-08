@@ -3441,6 +3441,26 @@ Code: `core/stash/transfer.ts`, `editor/stashFile.ts`, `ui/stash/StashFile.tsx`.
   the file: what's there becomes the file's — colours not in it go, unless on their way; free pieces go, pieces set
   aside for projects stay). Saved in parts of 250; a toast with Undo for the lot.
 
+### 15.97 One part for each kind of thing (2026-12-08; BACKLOG B64, B48)
+Code: `src/ui/kit/` (plain parts), `src/ui/common/` (parts that know the app's data). Audit and the list of what each
+part replaced: `docs/b64-audit.md`.
+- **The same look and behaviour everywhere**: buttons (default, primary, ghost, danger; md and sm), icon buttons
+  (quiet, toolbar, ‹ › pager, ⋯), dropdowns (the browser's own list, the app's look; sm in panels and dialogs, md in a
+  page's toolbar), search boxes (focus selects what's typed, ✕ and Esc clear), checkboxes, switches (a setting that
+  takes effect at once), radio lists, button groups (joined, a tray, icon tiles, big tiles), tabs, menus, dialogs,
+  folds, cards, tables, the brands' column, placeholders, loaders, previews, toasts and tags.
+- **Brand field (B48)**: pick a brand from the list or type a new one — the last row says *Add brand «…»*. In the
+  Floss / Beads dialog, the key's own-thread form and the fabric's maker. The fabric's DMC look-alike numbers and the
+  quick piece's fabric are the same kind of field.
+- **Keyboard**: menus open on Enter or ↓ at the first item, ↑ ↓ Home End move, → opens a submenu, ← goes back, Esc
+  closes and returns to the button. Dialogs keep Tab inside, give the focus back when they close, and Esc closes only
+  the top one (a drawer over the key form). Button groups and tabs: ← → move between choices. The brands' column:
+  ↑ ↓ Home End.
+- **Placeholders**: an empty page, nothing found, a page that isn't, a page of another role and "couldn't reach the
+  server" share one look (the bird, the words, the ways on); in a panel or a list, a small one without the bird.
+- **Toasts**: the editor's and the pages' look the same (the pages' keep Undo and ✕).
+- **Motion tokens** (`--dur-*`, `--ease-*`, none under *reduce motion*) are defined; animations everywhere are B65.
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).

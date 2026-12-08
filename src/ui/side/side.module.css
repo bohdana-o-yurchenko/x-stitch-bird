@@ -123,46 +123,7 @@
 .empty p {
   margin: 0 0 8px;
 }
-/* collapsible sections: a tinted header band with a clear edge, titled like "Key", so each section starts visibly */
-.details {
-  border-top: 1px solid var(--line2);
-}
-.details summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 12px;
-  background: var(--bg);
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 16px;
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-}
-.details summary::-webkit-details-marker {
-  display: none;
-}
-.details summary::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  margin: 0 2px 0 1px;
-  border-right: 1.8px solid var(--muted);
-  border-bottom: 1.8px solid var(--muted);
-  transform: rotate(-45deg);
-  transition: transform 0.15s;
-}
-.details[open] summary::before {
-  transform: rotate(45deg) translate(-2px, -1px);
-}
-.details summary:hover {
-  background: var(--sel2);
-}
-.details[open] summary {
-  margin-bottom: 10px;
-  border-bottom: 1px solid var(--line);
-}
+
 .section {
   padding: 0 12px 12px;
   display: flex;
@@ -551,14 +512,11 @@
   gap: 8px;
   padding: 4px 0;
 }
+/* a version's picture (kit Preview): its size */
 .versionThumb {
   flex: none;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--line2);
-  border-radius: 4px;
-  background: center / contain no-repeat;
-  image-rendering: pixelated;
 }
 
 /* Fabric & size: Resize · Extend canvas · Crop to content */
@@ -638,63 +596,6 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-.fold > summary {
-  cursor: pointer;
-  color: var(--ink);
-  font-size: 13px;
-  list-style: none;
-}
-.fold > summary::-webkit-details-marker {
-  display: none;
-}
-.fold > summary::before {
-  content: "▸ ";
-  color: var(--muted);
-}
-.fold[open] > summary::before {
-  content: "▾ ";
-}
-.fold[open] > summary {
-  margin-bottom: 8px;
-}
-/* a small on / off switch, as a checkbox */
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13.5px;
-  cursor: pointer;
-}
-.switch input {
-  appearance: none;
-  flex: none;
-  position: relative;
-  width: 30px;
-  height: 17px;
-  margin: 0;
-  border-radius: 999px;
-  background: var(--line2);
-  transition: background 0.15s;
-  cursor: pointer;
-}
-.switch input::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform 0.15s;
-}
-.switch input:checked {
-  background: var(--accent);
-}
-.switch input:checked::after {
-  transform: translateX(13px);
-}
 
 .colourSwatch {
   width: 64px;
@@ -743,3 +644,6 @@
   border-top: 1px solid var(--line);
 }
 
+.selfStart {
+  align-self: flex-start;
+}

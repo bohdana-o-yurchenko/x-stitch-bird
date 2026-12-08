@@ -5,10 +5,11 @@ import { useTranslations } from "next-intl";
 import { homography, project, type Homography } from "@/core/geometry/homography";
 import type { Point } from "@/core/pattern/types";
 import { defaultCorners, type Quad } from "@/core/underlay/underlay";
-import { cx, ui } from "../common/widgets";
+import { ui } from "../common/widgets";
 import { useEditor } from "../hooks/editor";
 import s from "./straighten.module.css";
 import { HelpLink } from "../common/HelpLink";
+import { Button, Loading, NumberField } from "../kit";
 
 const HANDLE_R = 9, GRAB_R = 24, LOUPE_R = 80, LOUPE_ZOOM = 4, PAD = 28;
 
@@ -217,7 +218,7 @@ export function StraightenDialog({ onClose }: { onClose: () => void }) {
   const num = (label: string, value: number, set: (n: number) => void, min: number) => (
     <label className={s.num}>
       {label}
-      <input type="number" min={min} max={1000} value={value} onChange={(e) => Number.isFinite(e.target.valueAsNumber) && set(Math.max(min, Math.round(e.target.valueAsNumber)))} />
+      <NumberField min={min} max={1000} value={value} onChange={(v) => Number.isFinite(Number(v)) && set(Math.max(min, Math.round(Number(v))))} />
     </label>
   );
 
@@ -230,7 +231,7 @@ export function StraightenDialog({ onClose }: { onClose: () => void }) {
           <p className={ui.hint}>{t("hint")}</p>
         </div>
         <div ref={area} className={s.area}>
-          {!img && <p className={cx(ui.hint, s.loading)}>{t("loading")}</p>}
+          {!img && <Loading className={s.loading}>{t("loading")}</Loading>}
           <canvas ref={canvas} style={{ width: size.w, height: size.h }} onPointerDown={down} onPointerMove={hover} data-testid="straighten-canvas" />
         </div>
         <div className={s.foot}>
@@ -247,9 +248,9 @@ export function StraightenDialog({ onClose }: { onClose: () => void }) {
           </span>
           <span className={s.spacer} />
           {!valid && corners && <span className={s.warn}>{t("crossed")}</span>}
-          <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => img && setCorners(defaultCorners(img.naturalWidth, img.naturalHeight))}>{t("reset")}</button>
-          <button type="button" className={ui.btn} onClick={onClose}>{t("cancel")}</button>
-          <button type="button" className={cx(ui.btn, ui.primary)} disabled={!valid || busy || !img} onClick={() => void apply()}>{busy ? t("working") : t("apply")}</button>
+          <Button size="sm" onClick={() => img && setCorners(defaultCorners(img.naturalWidth, img.naturalHeight))}>{t("reset")}</Button>
+          <Button onClick={onClose}>{t("cancel")}</Button>
+          <Button variant="primary" disabled={!valid || busy || !img} onClick={() => void apply()}>{busy ? t("working") : t("apply")}</Button>
         </div>
       </div>
     </div>

@@ -136,17 +136,6 @@
   font-size: 20px;
   margin: 0;
 }
-.search,
-.sort {
-  height: 32px;
-  border: 1px solid var(--line2);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13.5px;
-  padding: 0 10px;
-}
 .search {
   width: 190px;
 }
@@ -185,7 +174,7 @@
   position: absolute;
   inset: 0;
 }
-.linkCard .more,
+.linkCard [aria-haspopup="menu"],
 .linkCard [role="menu"] {
   position: relative;
   z-index: 1;
@@ -276,24 +265,6 @@ button.preview {
   color: var(--accent);
   font-weight: 600;
 }
-.more {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 7px;
-  background: none;
-  color: var(--muted);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-}
-.more:hover,
-.more[aria-expanded="true"] {
-  background: var(--surface);
-  color: var(--ink);
-}
-
 /* the account against its limits, by the heading (SPEC §15.35) */
 /* the account's storage in one number, leading to the Account page (SPEC §15.40) */
 .storage {
@@ -361,13 +332,11 @@ button.preview {
   align-items: center;
   gap: 12px;
 }
+/* a picture of one's own (kit Preview): its size */
 .photoThumb {
   flex: none;
   width: 56px;
   height: 56px;
-  border-radius: 8px;
-  background: var(--surface) center / cover no-repeat;
-  border: 1px solid var(--line2);
 }
 .photoName {
   flex: 1;
@@ -377,22 +346,6 @@ button.preview {
 }
 
 /* nothing yet */
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-  padding: 56px 16px;
-}
-.empty h1 {
-  font-family: var(--font-serif), serif;
-  font-size: 26px;
-  margin: 8px 0 0;
-}
-.empty p {
-  margin: 0;
-}
 .emptyButtons {
   display: flex;
   flex-wrap: wrap;
@@ -572,27 +525,6 @@ button.preview {
 }
 
 /* the editor, opened by an account that only stitches (SPEC §15.80): said plainly */
-.roleOnly {
-  align-items: flex-start;
-  gap: 12px;
-  max-width: 560px;
-  padding-top: 72px;
-}
-.roleOnly h1 {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: 28px;
-}
-.roleOnly p {
-  margin: 0;
-  color: var(--muted);
-  line-height: 1.5;
-}
-.roleButtons {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
 
 /* the card on top of My designs and Projects (SPEC §15.83): a third of the width each */
 .topCards {
@@ -778,7 +710,6 @@ button.preview {
   position: absolute;
   inset: 0;
 }
-.line .more,
 .line :is(button, [role="menu"]) {
   position: relative;
   z-index: 1;

@@ -9,6 +9,7 @@ import { runImageToPattern } from "@/editor/heavy";
 import { scaledPixels } from "@/platform/images";
 import { Modal, ui } from "../common/widgets";
 import { useCommand, useEditor } from "../hooks/editor";
+import { Checkbox, NumberField, Select, fieldClass } from "../kit";
 
 /** Image → pattern (SPEC §12.3), recomputed in a worker whenever an option changes. */
 export function ImageImportDialog({ image, onClose }: { image: HTMLImageElement; onClose: () => void }) {
@@ -55,25 +56,25 @@ export function ImageImportDialog({ image, onClose }: { image: HTMLImageElement;
       ]}
     >
       <div className={ui.grid2}>
-        <label className={ui.field}>{t("width")}<input type="number" min={10} max={maxW} value={o.w} onChange={(e) => set({ ...o, w: Number(e.target.value) })} onBlur={() => set({ ...o, w: clampSize(o.w, 10, maxW) })} /></label>
-        <label className={ui.field}>{t("maxColours")}<input type="number" min={2} max={60} value={o.k} onChange={(e) => set({ ...o, k: Number(e.target.value) })} /></label>
-        <label className={ui.field}>
+        <label className={fieldClass}>{t("width")}<NumberField min={10} max={maxW} value={o.w} onChange={(v) => set({ ...o, w: Number(v) })} onBlur={() => set({ ...o, w: clampSize(o.w, 10, maxW) })} /></label>
+        <label className={fieldClass}>{t("maxColours")}<NumberField min={2} max={60} value={o.k} onChange={(v) => set({ ...o, k: Number(v) })} /></label>
+        <label className={fieldClass}>
           {t("use")}
-          <select value={o.blends ? "b" : "d"} onChange={(e) => set({ ...o, blends: e.target.value === "b" })}>
+          <Select value={o.blends ? "b" : "d"} onChange={(v) => set({ ...o, blends: v === "b" })}>
             <option value="d">{t("useDmc")}</option>
             <option value="b">{t("useDmcBlends")}</option>
-          </select>
+          </Select>
         </label>
-        <label className={ui.field}>
+        <label className={fieldClass}>
           {t("background")}
-          <select value={o.skip ? "s" : "k"} onChange={(e) => set({ ...o, skip: e.target.value === "s" })}>
+          <Select value={o.skip ? "s" : "k"} onChange={(v) => set({ ...o, skip: v === "s" })}>
             <option value="k">{t("stitchAll")}</option>
             <option value="s">{t("skipLightest")}</option>
-          </select>
+          </Select>
         </label>
       </div>
       <p className={ui.hint}>{t("widthRange", { min: 10, max: maxW })} {t("imageHint", { n: ed.doc.strands || 2 })}</p>
-      <label className={ui.chk}><input type="checkbox" checked={o.keepRef} onChange={(e) => set({ ...o, keepRef: e.target.checked })} />{t("keepReference")}</label>
+      <Checkbox onChange={(v) => set({ ...o, keepRef: v })} checked={o.keepRef}>{t("keepReference")}</Checkbox>
       <canvas ref={canvas} style={{ maxWidth: "100%", imageRendering: "pixelated", border: "1px solid var(--line2)", borderRadius: 6, background: "#fff", alignSelf: "center" }} />
       {result && <p className={ui.hint} style={{ textAlign: "center" }}>{t("imageInfo", { w: result.w, h: result.h, count: result.used })}</p>}
     </Modal>

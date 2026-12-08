@@ -6,8 +6,9 @@ import { buildPalette } from "@/core/pattern/palette";
 import type { CheckSuite, Marks } from "@/core/readerCheck/types";
 import { renderChartImage } from "@/render/exportChart";
 import { defaultCanvasTheme } from "@/render/theme";
-import { cx, ui } from "../common/widgets";
+import { cx } from "../common/widgets";
 import s from "./check.module.css";
+import { Button } from "../kit";
 
 /** Pixels per cell the chart is drawn at; shown scaled. */
 const CELL = 18;
@@ -69,9 +70,9 @@ export function CheckChart({ suite, marks, selected, onSelect, lang }: { suite: 
         <span className={s.chartTitle}>{t("chart")}</span>
         <span className={s.chartNote}>{t(`kinds.${suite.kind}.numbers`)}</span>
         <span className={s.grow} />
-        <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => step(-1)} aria-label={t("zoomOut")} title={t("zoomOut")}>−</button>
-        <button type="button" className={cx(ui.btn, ui.sm)} onClick={() => step(1)} aria-label={t("zoomIn")} title={t("zoomIn")}>+</button>
-        <button type="button" className={cx(ui.btn, ui.sm, zoom === null && s.on)} onClick={() => setZoom(null)}>{t("fit")}</button>
+        <Button size="sm" onClick={() => step(-1)} aria-label={t("zoomOut")} title={t("zoomOut")}>−</Button>
+        <Button size="sm" onClick={() => step(1)} aria-label={t("zoomIn")} title={t("zoomIn")}>+</Button>
+        <Button size="sm" className={cx(zoom === null && s.on)} onClick={() => setZoom(null)}>{t("fit")}</Button>
       </div>
       <div ref={box} className={s.chartBox} data-testid="check-chart">
         <div className={s.chartInner} style={{ width: W * k, height: H * k }}>

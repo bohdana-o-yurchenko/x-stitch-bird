@@ -1,11 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { cx, ui } from "../common/widgets";
+
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { Section } from "./Section";
 import { UnderlayPanel } from "./UnderlayPanel";
 import s from "./side.module.css";
+import { Button } from "../kit";
 
 /**
  * References (SPEC §15.15, §11.1, §15.32): the photos of the paper chart — images in floating windows first, then
@@ -25,11 +26,11 @@ export function ReferencesPanel() {
         {windows.map((w) => (
           <div key={w.id} className={s.refRow}>
             <span className={s.refName}>{w.name}</span>
-            <button type="button" className={cx(ui.btn, ui.sm)} aria-pressed={!w.min} onClick={() => ed.references.update(w.id, { min: !w.min })}>{w.min ? t("show") : t("hide")}</button>
-            <button type="button" className={cx(ui.btn, ui.sm)} aria-label={t("removeWindow", { name: w.name })} title={t("removeWindow", { name: w.name })} onClick={() => ed.references.remove(w.id)}>✕</button>
+            <Button size="sm" aria-pressed={!w.min} onClick={() => ed.references.update(w.id, { min: !w.min })}>{w.min ? t("show") : t("hide")}</Button>
+            <Button size="sm" aria-label={t("removeWindow", { name: w.name })} title={t("removeWindow", { name: w.name })} onClick={() => ed.references.remove(w.id)}>✕</Button>
           </div>
         ))}
-        <button type="button" className={cx(ui.btn, ui.sm)} style={{ alignSelf: "flex-start" }} onClick={() => run("reference.pick")} data-testid="ref-window-add">{t("addWindow")}</button>
+        <Button size="sm" style={{ alignSelf: "flex-start" }} onClick={() => run("reference.pick")} testId="ref-window-add">{t("addWindow")}</Button>
       </div>
       <UnderlayPanel title={tu("heading")} />
     </Section>

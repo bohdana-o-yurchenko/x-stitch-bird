@@ -12,7 +12,6 @@ import type { BeadNeed, ThreadNeed } from "@/core/projects/projects";
 import { BUILT_IN_THREAD_BRANDS } from "@/core/pattern/brands";
 import { stashOf } from "@/editor/stash";
 import { Modal, cx, ui } from "../common/widgets";
-import home from "../home/home.module.css";
 import { useStash } from "../stash/useStash";
 import { useStashShort } from "../stash/StashSection";
 import { countBy, MaterialsNav } from "../threads/MaterialsNav";
@@ -20,6 +19,7 @@ import { filterItems, type Item } from "../threads/inventoryView";
 import { ThreadList } from "../threads/ThreadList";
 import threads from "../threads/threads.module.css";
 import s from "./projects.module.css";
+import { Button, ButtonGroup, GroupItem, SearchField } from "../kit";
 
 type Kind = "thread" | "bead";
 
@@ -146,13 +146,12 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
     <Modal title={title} full onClose={onClose}
       buttons={[{ label: t("cancel") }, { label: picked ? pickLabel(picked) : t("subPick"), primary: true, disabled: !picked, onClick: () => picked && onPick(picked) }]}>
       <div className={s.subHead}>
-        {switchable && <div className={ui.seg} role="radiogroup" aria-label={title}>
+        {switchable && <ButtonGroup  label={title}>
           {(["thread", "bead"] as const).map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={kind === k} className={cx(kind === k && ui.on)} onClick={() => switchKind(k)} data-testid={`sub-kind-${k}`}>{t(k === "thread" ? "floss" : "beads")}</button>
+            <GroupItem key={k} on={kind === k} onClick={() => switchKind(k)} testId={`sub-kind-${k}`}>{t(k === "thread" ? "floss" : "beads")}</GroupItem>
           ))}
-        </div>}
-        <input className={cx(home.search, threads.search)} type="search" placeholder={tt(kind === "thread" ? "search" : "searchBeads")} aria-label={tt("searchLabel")} value={query}
-          onChange={(e) => setQuery(e.target.value)} onFocus={(e) => e.currentTarget.select()} onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), setQuery(""))} data-testid="sub-search" />
+        </ButtonGroup>}
+        <SearchField size="md" label={tt("searchLabel")} placeholder={tt(kind === "thread" ? "search" : "searchBeads")} className={threads.search} value={query} onChange={(v) => setQuery(v)} testId="sub-search" />
       </div>
       {hint && <p className={ui.hint}>{hint(kind)}</p>}
 
@@ -169,7 +168,7 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
                 </span>
                 <small className={ui.hint}>{x.how === "chart" ? tt("how_chart") : tt(`close_${x.how}`)}</small>
                 <span className={cx(s.word, !x.has && s.wordWould)}>{x.has ?? t("notInStash")}</span>
-                <button type="button" className={cx(ui.btn, ui.sm, x.has && ui.primary)} onClick={() => pick(x.entry)} data-testid="sub-pick">{t("subPick")}</button>
+                <Button variant={x.has ? "primary" : undefined} size="sm" onClick={() => pick(x.entry)} testId="sub-pick">{t("subPick")}</Button>
               </li>
             ))}
           </ul>

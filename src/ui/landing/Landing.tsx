@@ -4,7 +4,7 @@ import { EDITOR, Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { SOURCE_URL } from "../common/source";
 import { AutofillArt, CheckArt, ChecksArt, EditorShot, FilesArt, InstallArt, PalettesArt, RefsArt, StraightenArt, VersionsArt } from "./art";
-import ui from "../common/common.module.css";
+import { buttonClass } from "../kit";
 import s from "./landing.module.css";
 
 /** Each language in itself, so it can be found whichever one is on. */
@@ -55,8 +55,8 @@ export function Landing({ locale }: { locale: string }) {
             </Link>
           ))}
         </nav>
-        <Link href="/help" className={`${ui.btn} ${ui.ghost}`}>{t("help")}</Link>
-        <Link href="/start?sign-in=1" className={`${ui.btn} ${ui.ghost}`} prefetch={false} data-testid="landing-sign-in">{t("signIn")}</Link>
+        <Link href="/help" className={buttonClass({ variant: "ghost" })}>{t("help")}</Link>
+        <Link href="/start?sign-in=1" className={buttonClass({ variant: "ghost" })} prefetch={false} data-testid="landing-sign-in">{t("signIn")}</Link>
       </header>
 
       <main>

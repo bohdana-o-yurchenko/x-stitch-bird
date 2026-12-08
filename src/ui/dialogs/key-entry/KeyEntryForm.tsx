@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { beadShape } from "@/core/catalog/beadShapes";
@@ -34,6 +34,7 @@ import { SpecialPicker } from "./SpecialPicker";
 import { ColourPicker } from "./ColourPicker";
 import s from "./keyEntry.module.css";
 import { HelpLink } from "../../common/HelpLink";
+import { Button, ButtonGroup, groupClass, GroupItem, groupOnClass, IconButton, Popover, Select, Tabs } from "../../kit";
 
 function LineSample({ sym, w, h }: { sym: string; w: number; h: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -69,7 +70,7 @@ function symbolGroups(symbols: readonly string[], lines: boolean) {
  */
 function SymbolPicker({ value, used, symbols, onPick }: { value: string; used: Set<string>; symbols: readonly string[]; onPick: (s: string) => void }) {
   const t = useTranslations("keyDialog");
-  const [pop, setPop] = useState<{ top?: number; bottom?: number; right: number } | null>(null);
+  const [pop, setPop] = useState(false);
   const [drawing, setDrawing] = useState(false);
   const more = useRef<HTMLButtonElement>(null);
   const lines = isLineStyle(value);
@@ -77,24 +78,9 @@ function SymbolPicker({ value, used, symbols, onPick }: { value: string; used: S
   const quick = [value, ...symbols.filter((x) => x !== value && !used.has(x)).slice(0, lines ? 2 : 5)];
   const groups = symbolGroups(symbols, lines);
   const [tab, setTab] = useState(() => Math.max(0, groups.findIndex((gr) => gr.items.includes(value))));
-  const open = () => {
-    const r = more.current!.getBoundingClientRect();
-    // open upwards when the button sits in the lower half of the window
-    setPop(r.top > window.innerHeight / 2 ? { bottom: window.innerHeight - r.top + 6, right: window.innerWidth - r.right } : { top: r.bottom + 6, right: window.innerWidth - r.right });
-  };
-  useEffect(() => {
-    if (!pop) return;
-    const outside = (e: PointerEvent) => !(e.target as Element).closest?.("[data-symbol-pop]") && !more.current?.contains(e.target as Node) && setPop(null);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && (e.stopPropagation(), setPop(null));
-    document.addEventListener("pointerdown", outside);
-    window.addEventListener("keydown", esc, true);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      window.removeEventListener("keydown", esc, true);
-    };
-  }, [pop]);
+  const close = useCallback(() => setPop(false), []);
   const cell = (sym: string, close: boolean) => (
-    <button key={sym} type="button" data-sym={sym} aria-pressed={sym === value} className={cx(s.symcell, lines && s.wide, sym === value && s.cur, used.has(sym) && s.used)} title={used.has(sym) ? t("symbolUsed") : ""} onClick={() => { onPick(sym); if (close) setPop(null); }}>
+    <button key={sym} type="button" data-sym={sym} aria-pressed={sym === value} className={cx(s.symcell, lines && s.wide, sym === value && s.cur, used.has(sym) && s.used)} title={used.has(sym) ? t("symbolUsed") : ""} onClick={() => { onPick(sym); if (close) setPop(false); }}>
       {face(sym)}
     </button>
   );
@@ -103,25 +89,18 @@ function SymbolPicker({ value, used, symbols, onPick }: { value: string; used: S
     <div className={s.choiceRow}>
       <span className={s.label}>{lines ? t("lineStyle") : t("symbol")}</span>
       <div className={s.quick} data-testid="symbol-quick" data-guide="symbol-quick">{quick.map((sym) => cell(sym, false))}</div>
-      <button ref={more} type="button" className={cx(ui.btn, ui.sm, s.allBtn)} aria-expanded={!!pop} data-testid="symbol-button" onClick={() => (pop ? setPop(null) : open())}>{t("allSymbols")}</button>
+      <Button ref={more} size="sm" className={s.allBtn} aria-expanded={!!pop} testId="symbol-button" onClick={() => setPop(!pop)}>{t("allSymbols")}</Button>
       {!lines && (
-        <button type="button" className={cx(ui.btn, ui.sm, s.allBtn)} title={t("drawSymbol")} aria-label={t("drawSymbol")} data-testid="symbol-draw" data-guide="symbol-draw" onClick={() => { setPop(null); setDrawing(true); }}><Icon name="pencil" size={14} /></button>
+        <Button size="sm" className={s.allBtn} title={t("drawSymbol")} aria-label={t("drawSymbol")} testId="symbol-draw" data-guide="symbol-draw" onClick={() => { setPop(false); setDrawing(true); }}><Icon name="pencil" size={14} /></Button>
       )}
       {drawing && createPortal(<SymbolDrawer initial={value} onUse={onPick} onClose={() => setDrawing(false)} />, document.body)}
-      {pop && createPortal(
-        <div className={s.symPop} style={{ top: pop.top, bottom: pop.bottom, right: pop.right }} data-symbol-pop data-no-shortcuts role="dialog" aria-label={lines ? t("lineStyle") : t("symbol")}>
+      <Popover anchor={more} open={pop} onClose={close} label={lines ? t("lineStyle") : t("symbol")} className={s.symPop} data={{ "data-symbol-pop": true, "data-no-shortcuts": true }}>
           {groups.length > 1 && (
-            <div className={s.pillTabs} role="tablist">
-              {groups.map((gr, i) => (
-                <button key={gr.key} type="button" role="tab" aria-selected={i === tab} className={cx(i === tab && s.tabOn)} title={t(gr.key)} onClick={() => setTab(i)}>{t(`${gr.key}Tab`)}</button>
-              ))}
-            </div>
+            <Tabs look="pill" value={tab} onChange={setTab} options={groups.map((gr, i) => ({ value: i, label: t(`${gr.key}Tab`), title: t(gr.key) }))} />
           )}
           <div className={cx(s.symgrid, lines && s.lines)}>{items.map((sym) => cell(sym, true))}</div>
           <div className={ui.hint}>{t("symbolUsed")}</div>
-        </div>,
-        document.body,
-      )}
+      </Popover>
     </div>
   );
 }
@@ -132,11 +111,11 @@ function IconChoice<T extends string>({ label, options, value, onPick, testId }:
   return (
     <div className={s.choiceRow}>
       {label && <span className={s.label}>{label}</span>}
-      <div className={s.iconSeg} role="radiogroup" aria-label={label} data-testid={testId}>
+      <ButtonGroup look="icon" label={label} testId={testId}>
         {options.map((o) => (
-          <button key={o.id} type="button" role="radio" aria-checked={o.id === value} aria-label={o.name} title={o.name} className={cx(o.id === value && s.on)} onClick={() => onPick(o.id)}>{o.icon}</button>
+          <GroupItem key={o.id} aria-label={o.name} title={o.name} on={o.id === value} onClick={() => onPick(o.id)}>{o.icon}</GroupItem>
         ))}
-      </div>
+      </ButtonGroup>
       <span className={s.choiceName}>{cur?.name}</span>
     </div>
   );
@@ -163,10 +142,10 @@ function LineInkPicker({ value, onPick }: { value: string; onPick: (hex: string)
   return (
     <div className={s.inline} data-testid="line-ink" title={t("lineInkHint")}>
       <span className={s.label}>{t("lineInk")}</span>
-      <select className={ui.input} aria-label={t("lineInk")} value={preset?.id ?? "own"} onChange={(e) => { const c = LINE_INKS.find((x) => x.id === e.target.value); if (c) onPick(c.hex); }}>
+      <Select label={t("lineInk")} value={preset?.id ?? "own"} onChange={(v) => { const c = LINE_INKS.find((x) => x.id === v); if (c) onPick(c.hex); }}>
         {LINE_INKS.map((c) => <option key={c.id} value={c.id}>{t(`lineInks.${c.id}`)}</option>)}
         {!preset && <option value="own">{t("lineInks.own")}</option>}
-      </select>
+      </Select>
       <span className={s.inkWell} style={{ background: value }} data-testid="line-ink-swatch" aria-hidden="true" />
     </div>
   );
@@ -325,7 +304,7 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
     <div ref={root} className={s.form} data-shrink role="dialog" aria-label={before ? t("editTitle") : t("addTitle")} data-testid="key-form" data-no-shortcuts>
       <div className={s.formHead}>
         <h3>{before ? t("editTitle") : t("addTitle")}<HelpLink to="key#types" /></h3>
-        <button type="button" className={ui.iconbtn} title={tr("dialogs.close")} aria-label={tr("dialogs.close")} onClick={close}>✕</button>
+        <IconButton label={tr("dialogs.close")} onClick={close}>✕</IconButton>
       </div>
 
       {picking ? (
@@ -339,24 +318,24 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
           // chart), or on to the special stitches; that side is where the entry is, so it's the one picked
           const locked = refusalFor(kindBefore);
           return (
-            <div className={cx(s.pillTabs, s.twoWay)} data-testid="special-nav">
+            <div className={cx(groupClass({ look: "pill" }), s.twoWay)} data-testid="special-nav">
               <button type="button" aria-disabled={!!locked || undefined} title={locked ? tr(SWAP_REFUSED[locked]) : undefined} className={cx(locked && s.tabOff)} data-testid="other-kinds" onClick={() => !locked && setType(kindBefore)}>
                 <span aria-hidden>‹</span> {t("otherKinds")}
               </button>
-              <button type="button" className={s.tabOn} data-testid="special-open" onClick={openPicker}>
+              <button type="button" className={groupOnClass} data-testid="special-open" onClick={openPicker}>
                 {tr("specials.pickerTitle")} <span aria-hidden>›</span>
               </button>
             </div>
           );
         })() : kinds.length + (specialsHere ? 1 : 0) > 1 && (
           // one kind only (cross stitch): no selector at all
-          <div className={s.pillTabs} role="radiogroup" aria-label={t("type")} data-testid="entry-type">
+          <ButtonGroup look="pill" label={t("type")} testId="entry-type">
             {kinds.map((k) => {
               // on the chart: the kinds it can't become are greyed, their hint says why. Not `disabled`: a disabled
               // button gets no pointer, so no hint either
               const locked = k.id !== d.t ? refusalFor(k.id) : null;
               return (
-                <button key={k.id} type="button" role="radio" aria-checked={d.t === k.id} aria-disabled={!!locked || undefined} aria-label={t(`types.${k.id}`)} title={locked ? tr(SWAP_REFUSED[locked]) : t(`types.${k.id}`)} className={cx(d.t === k.id && s.tabOn, locked && s.tabOff)} data-kind={k.id} onClick={() => !locked && setType(k.id)}>{t(`typesShort.${k.id}`)}</button>
+                <GroupItem key={k.id} on={d.t === k.id} aria-disabled={!!locked || undefined} aria-label={t(`types.${k.id}`)} title={locked ? tr(SWAP_REFUSED[locked]) : t(`types.${k.id}`)} className={cx(locked && s.tabOff)} data-kind={k.id} onClick={() => !locked && setType(k.id)}>{t(`typesShort.${k.id}`)}</GroupItem>
               );
             })}
             {specialsHere && (() => {
@@ -368,7 +347,7 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
                 </button>
               );
             })()}
-          </div>
+          </ButtonGroup>
         )}
 
         {d.t === "special" && specialDef(ed.doc, d.special) && (() => {
@@ -391,10 +370,10 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
             <span className={s.label}>{t("colour")}</span>
             <span className={s.spacer} />
             {kind.fields.includes("blend") && (
-              <div className={ui.seg}>
-                <button type="button" className={cx(d.mode === "single" && ui.on)} onClick={() => { update({ mode: "single" }); setLine(0); }}>{t("single")}</button>
-                <button type="button" className={cx(d.mode === "blend" && ui.on)} onClick={() => { update(d.mode === "single" && d.thread ? { mode: "blend", slots: d.slots.map((x, j) => (j === 0 ? { ...x, id: d.thread } : x)) } : { mode: "blend" }); setLine(0); }}>{t("blend")}</button>
-              </div>
+              <ButtonGroup mode="pressed">
+                <GroupItem on={d.mode === "single"} onClick={() => { update({ mode: "single" }); setLine(0); }}>{t("single")}</GroupItem>
+                <GroupItem on={d.mode === "blend"} onClick={() => { update(d.mode === "single" && d.thread ? { mode: "blend", slots: d.slots.map((x, j) => (j === 0 ? { ...x, id: d.thread } : x)) } : { mode: "blend" }); setLine(0); }}>{t("blend")}</GroupItem>
+              </ButtonGroup>
             )}
           </div>
           <div className={s.lines}>
@@ -406,15 +385,15 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
                   <span className={s.lineValue}>{colourText(l)}</span>
                 </div>
                 {l.strands && (
-                  <select className={ui.input} aria-label={t("strands")} value={l.strands.n} onClick={(e) => e.stopPropagation()} onChange={(e) => l.strands!.set(Number(e.target.value))}>
+                  <Select label={t("strands")} value={l.strands.n} onClick={(e) => e.stopPropagation()} onChange={(v) => l.strands!.set(Number(v))}>
                     {Array.from({ length: l.strands.max }, (_, n) => n + 1).map((n) => <option key={n} value={n}>{tr("label.strands", { n })}</option>)}
-                  </select>
+                  </Select>
                 )}
-                {l.remove && <button type="button" className={ui.iconbtn} title={t("removeFloss")} aria-label={t("removeFloss")} onClick={(e) => { e.stopPropagation(); l.remove!(); }}>✕</button>}
+                {l.remove && <IconButton label={t("removeFloss")} onClick={(e) => { e.stopPropagation(); l.remove!(); }}>✕</IconButton>}
               </div>
             ))}
             {usesBlend(d) && d.slots.length < 3 && (
-              <button type="button" className={cx(ui.btn, ui.sm)} style={{ alignSelf: "flex-start" }} onClick={() => { update({ slots: [...d.slots, { id: null, n: 1 }] }); setLine(d.slots.length); }}>{t("addFloss")}</button>
+              <Button size="sm" style={{ alignSelf: "flex-start" }} onClick={() => { update({ slots: [...d.slots, { id: null, n: 1 }] }); setLine(d.slots.length); }}>{t("addFloss")}</Button>
             )}
           </div>
           <ColourPicker key={`${d.t}:${d.mode}:${lines.indexOf(current)}`} kind={current.kind} selected={current.id ?? ""} onPick={pick} height={150} autoFocus />
@@ -430,9 +409,9 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
             {kind.fields.includes("wraps") && (
               <div className={s.inline}>
                 <span className={s.label}>{t("wraps")}</span>
-                <select className={ui.input} value={d.wraps} onChange={(e) => update({ wraps: Number(e.target.value) })}>
+                <Select label={t("wraps")} value={d.wraps} onChange={(v) => update({ wraps: Number(v) })}>
                   {[1, 2, 3].map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
+                </Select>
               </div>
             )}
           </div>
@@ -444,7 +423,6 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
               options={(["full", "point"] as const).map((id) => ({ id, name: id === "point" ? `${tr("stitches.pointName")} · ${tr("stitches.pointSub")}` : t("placementCell"), icon: <KeyIcon slot={beadSample(id)} size={24} view="color" /> }))} />
           </div>
         )}
-
 
         <SymbolPicker value={d.sym} used={used} symbols={symbolsFor(d.t, symbols)} onPick={pickSymbol} />
         {usesLineStyles(d.t) && <LineInkPicker value={d.ink} onPick={setInk} />}
@@ -463,8 +441,8 @@ export function KeyEntryForm({ edit, duplicate }: { edit?: KeyIndex; duplicate?:
       </div>
 
       <div className={s.formFoot}>
-        <button type="button" className={ui.btn} onClick={close}>{tr("dialogs.cancel")}</button>
-        <button type="button" className={cx(ui.btn, ui.primary)} disabled={!src} onClick={commit}>{okLabel}</button>
+        <Button onClick={close}>{tr("dialogs.cancel")}</Button>
+        <Button variant="primary" disabled={!src} onClick={commit}>{okLabel}</Button>
       </div>
       </>
       )}

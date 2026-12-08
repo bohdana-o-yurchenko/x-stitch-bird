@@ -78,24 +78,6 @@
   gap: 6px;
   min-width: 0;
 }
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--surface2);
-  color: var(--muted);
-  font-size: 12px;
-  white-space: nowrap;
-}
-.chipComing {
-  color: var(--accent);
-}
-.chipShort {
-  color: var(--danger);
-  background: var(--danger-bg);
-}
 /* the on-its-way chip opens Received · Cancel: no button look of its own */
 .chipMenu {
   padding: 0;
@@ -103,7 +85,7 @@
   background: none;
   cursor: pointer;
 }
-.chipMenu:hover .chip {
+.chipMenu:hover > span {
   background: var(--sel);
 }
 
