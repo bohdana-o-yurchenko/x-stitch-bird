@@ -1117,6 +1117,14 @@
   color: var(--ink);
 }
 
+/* ≈ N days of stitching left (B53): a quiet fact after the chips */
+.daysLeft {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .nudge {
   display: inline-flex;
   gap: 2px;

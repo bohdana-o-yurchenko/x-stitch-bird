@@ -10,7 +10,7 @@ import { MIRROR_MODES } from "@/core/transform/mirror";
 import type { Margins, MirrorFromCentre } from "@/core/transform/wholeChart";
 import type { FabricRef, GridNumbering, KeyIndex, PatternMeta } from "@/core/pattern/types";
 import type { ChartView } from "@/render/chart";
-import { pickFile } from "@/platform/files";
+import { copyText, pickFile } from "@/platform/files";
 import { clearAmbiguous, nextAmbiguous, toggleAmbiguous } from "../actions/ambiguous";
 import type { PrintOptions } from "@/core/formats/pdf/printOptions";
 import { exportAs, exportChartPdf, exportPatternKeeper, handleDrop, loadFile, loadPdfPattern, openFromLibrary, openImageDialog, saveToLibrary, type ExportFormat } from "../actions/importExport";
@@ -146,8 +146,8 @@ export const COMMANDS: readonly Command[] = [
   { id: "selection.requestReplaceKey", run: (ed) => ed.openDialog({ type: "replaceKey" }) },
   { id: "selection.replaceKey", run: (ed, a) => { const { from, to } = a as { from: number; to: number }; ed.selection.replaceKey(from, to); }, destructive: "replaceKey" },
   { id: "selection.crop", run: (ed) => ed.selection.cropToSelection(), destructive: "crop" },
-  { id: "clipboard.copy", run: (ed) => ed.selection.copy() },
-  { id: "clipboard.cut", run: (ed) => ed.selection.cut() },
+  { id: "clipboard.copy", run: (ed) => copied(ed.selection.copy()) },
+  { id: "clipboard.cut", run: (ed) => copied(ed.selection.cut()) },
   { id: "clipboard.paste", run: (ed) => ed.selection.paste() },
   { id: "floating.commit", run: (ed) => ed.selection.commitFloating() },
   { id: "floating.cancel", run: (ed) => ed.selection.cancelFloating() },
@@ -180,6 +180,14 @@ export const COMMANDS: readonly Command[] = [
   // snapshots
   { id: "snapshot.restore", run: (ed, time) => ed.snapshots.restore(time as number) },
 ];
+
+/**
+ * Stitches copied or cut: the system clipboard says so too (B54) — a picture copied before then isn't what Ctrl / ⌘ + V
+ * pastes next (the stitches are); one copied after is.
+ */
+function copied(ok: boolean) {
+  if (ok) void copyText("пташечка ✂");
+}
 
 /**
  * Commands that change the open pattern: not while another window edits it (SPEC §15.34). Opening or making another

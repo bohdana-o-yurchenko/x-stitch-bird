@@ -12,7 +12,8 @@ import { copyText, isPdfFile } from "@/platform/files";
 import { ConfirmDelete, KeyIcon, Modal, ui } from "../common/widgets";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { useEntryLabel } from "../i18n/labels";
-import { Checkbox, NumberField, Radio, Select, controlClass, fieldClass } from "../kit";
+import { Checkbox, Choices, NumberField, Radio, Select, controlClass, fieldClass } from "../kit";
+import { Icon } from "../common/Icon";
 
 type Close = { onClose: () => void };
 
@@ -117,9 +118,20 @@ export function DropChoiceDialog({ file, onClose }: Close & { file: File }) {
   const run = useCommand();
   // a PDF is a reference only (SPEC §15.41): there's no picture to turn into a pattern
   const pdf = isPdfFile(file);
+  // the dialog goes first: the way chosen may open one of its own (turning into a pattern)
+  const go = (id: string) => () => {
+    onClose();
+    run(id, file);
+  };
   return (
-    <Modal title={t("dropChoiceTitle")} help="import#drop" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("openAsReference"), onClick: () => run("reference.open", file) }, { label: t("putBehind"), primary: pdf, onClick: () => run("underlay.open", file) }, ...(pdf ? [] : [{ label: t("turnIntoPattern"), primary: true, onClick: () => run("image.open", file) }])]}>
+    // the ways as rows (each with what it means): four buttons in a row didn't fit, in Ukrainian above all
+    <Modal title={t("dropChoiceTitle")} help="import#drop" onClose={onClose} buttons={[{ label: t("cancel") }]}>
       <p className={ui.hint}>“{file.name}”</p>
+      <Choices label={t("dropChoiceTitle")} testId="drop-choices" items={[
+        ...(pdf ? [] : [{ key: "pattern", icon: <Icon name="grid" />, title: t("turnIntoPattern"), hint: t("turnIntoPatternHint"), testId: "drop-pattern", onClick: go("image.open") }]),
+        { key: "behind", icon: <Icon name="layers" />, title: t("putBehind"), hint: t("putBehindHint"), testId: "drop-behind", onClick: go("underlay.open") },
+        { key: "reference", icon: <Icon name="image" />, title: t("openAsReference"), hint: t("openAsReferenceHint"), testId: "drop-reference", onClick: go("reference.open") },
+      ]} />
     </Modal>
   );
 }

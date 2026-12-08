@@ -40,14 +40,6 @@ shell we allow adding truly custom items under a project??
 
 ## 2. Quick wins
 
-New:
-- **B53** Always show "about N days to finish": divide what's left by the user's average pace, or by 400 crosses a
-  day when there's no history yet. — XS–S
-- **B54** Paste a picture (Ctrl / Cmd + V) wherever the app asks for an image. — S
-- **B55** Sort projects "by readiness": the ones missing the least first. — S
-- **B56** Prices: set a price per floss type and per bead pack, see the total for a project and for the shopping
-  list. — S–M
-
 Older (details below):
 - **B1** Bug: Pattern Keeper doesn't read our blends — S
 - **B2** Finished size for several counts in the print PDF — S
@@ -74,12 +66,8 @@ New:
 - **B25** More thread brands — now asked for: **all Kreinik lines and every DMC type** (details below). — L in total
 
 Older (details below):
-- **B10** SVG chart export — M
-- **B13** Brand tools: convert the key, discontinued DMC, … — M
 - **B27** Stash: what's left from the plan (fast entry, "have equivalent", notes) — M
 - **B12** Autofill on colour-block charts — M
-- **B14** Proofread tracking — M
-- **B16** Keyboard data entry — M
 - **B17** Backstitch outline between colours — M
 - **B18** Text / alphabet tool — M
 - **B20** Symbols from uploaded pictures — M
@@ -90,7 +78,6 @@ Older (details below):
 - **B23** Other apps' PDFs: part stitches, knots, beads; more apps — M–L
 - **B26** Specialty stitches beyond fixed blocks — L
 - **B19** Read-only share links — M, but needs a privacy decision first
-- **B28** `.saga` import — unknown; out if the files are protected
 
 ---
 
@@ -102,9 +89,7 @@ Older (details below):
 - **B63 Audit of browser storage.** For signed-in users: what do we keep in the browser and why? Needed before B68. —
   S–M
 
-
-GOAL 
-
+  
 
 - **B66 Bird pictures.** A finished-project animation (a custom gif), a bird for empty pages, a bird for error
   pages. Needs the drawings first. — M
@@ -140,32 +125,7 @@ features:
 app appears when a usrs tries to share a oxs and or xsd and or pdf : there are difernt screens like 'create new project, attach to existing project'
 sharing a progress file also shows 'attach to existing project'
 
----
 
-## Details of the older items
-
-### B1. Bug: Pattern Keeper doesn't read our blends — S
-**Found 2026-11-19** (checked in the app): in the PDF for Pattern Keeper (§15.10) the blend rows aren't recognised —
-Pattern Keeper doesn't see the blends' threads. They can still be added by hand in Pattern Keeper, so the chart is
-usable, but not "nothing has to be typed in".
-
-**Today** (`src/core/formats/pdf/patternKeeper.ts`, the thread list): a blend is a row of the one Number · Name ·
-Strands · Stitches table, its number cell "DMC 310 + DMC 321", name "Black + Christmas Red", strands "1+1".
-
-**A layout Pattern Keeper reads correctly** (another designer's PDF, 2026-11-19): blends in a **separate table** after
-the threads, with a heading line "Blend Stitches. Use one strand of each of DMC1 and DMC2 for these stitches." and
-the columns **Symbol · DMC1 · Name1 · DMC2 · Name2** — one thread per column, numbers without the brand word,
-right-aligned.
-
-**Fix**
-1. Take blends out of the thread table; after it, a blend table laid out as above (ruled like the thread table, the
-   symbol on the blend's colour block in the first column; a Stitches column at the end if Pattern Keeper accepts it
-   — try with and without).
-2. Brand: the sample has DMC only, the brand in the header ("DMC1"). For a blend of other brands try "Anchor1" /
-   the brand word in the cell; if Pattern Keeper can't read it, leave such blends out of the PK chart and list them in
-   *About this chart* (as other untrackable stitches are).
-3. Check in Pattern Keeper on a test pattern with 2–3 blends (thread + thread, two of the same brand); then update
-   §15.10 ("Verified in Pattern Keeper") and the `patternKeeper.test.ts` expectations.
 
 ### B2. Finished size for several counts in the print PDF (§15.21) — S
 The cover shows the size on the pattern's own count only (`chartPdf.ts`, the cover block).
@@ -173,142 +133,8 @@ The cover shows the size on the pattern's own count only (`chartPdf.ts`, the cov
 - Optionally the fabric to buy, with a margin (the calculator's margin, §15.67).
 - Both languages. The real fabric's name (§15.69) can go beside it.
 
-### B6. Charm-shaped icons for Mill Hill Treasures (§15.24) — S
-Treasures are drawn as a large round bead (radius 0.48). Charm shapes — heart, star, flower, leaf, … — per series
-or per item, in the key, the chart and the PDFs. Needs a shape per Treasure (from the catalogue's names); vector
-paths like the drawn symbols (§2.5).
 
-### B7. Open .xbird / .oxs files from the computer in the installed app — S
-Not built on any branch (checked 2026-11-24).
-Undecided extra from §15.50: the manifest's `file_handlers` + `launchQueue` (Chrome / Edge), so double-clicking a
-`.xbird` opens it in пташечка. The file then goes through the usual Open work file path (asks before replacing,
-§15.25 / §15.43). Not in Safari. Small on its own; most useful together with B21.
 
-### B8. More chart checks (§15.4) — S–M
-Chart checks today: empty cells, lone stitches, near symmetry. Not checked:
-- **Backstitch**: lines that end in the middle of nowhere close to another line (a gap of one cell), the same line
-  twice, a line on top of another of a different colour.
-- **Knots**: a knot exactly on top of another.
-- **Beads**: a bead between cells next to a bead in a cell; beads on empty fabric inside a stitched area.
-- **Key entries** used once or not at all (the key's counts show them already — maybe a finding is still handy).
-Each is opt-in like the others; same results list, stepping and Ignore. Nothing stored.
-
-### B9. More sections on the account page (§15.38) — S–M each
-There is one section, **Account**. Possible ones:
-- **Preferences** kept in the account (every device): language, theme, toolbar options, default fabric count and
-  brands for a new pattern.
-- **Profile picture** (S).
-- Password — **not needed** while sign-in is Google or an email code; drop unless a password sign-in is added.
-
-### B10. SVG chart export (§15.27, ranked 2nd) — M
-A vector chart, sharp at any size: the same drawing as the PNG chart images (colour / colour + symbols / symbols),
-the symbols as paths (they exist for the PDF). Pattern ▾ › Export › Chart images. One file per view.
-
-### B12. Autofill on colour-block charts — M
-Autofill (§15.11) matches printed symbols. Charts without symbols (colour blocks) could use each cell's mean
-colour: matched against the colour of the examples given for each key entry, with the same "sure / unsure" rule.
-
-### B13. Brand tools (rest of §15.8) — M
-Built: brands per pattern, DMC / Anchor / Madeira / Dimensions / Avrora / CXC catalogues, Anchor's "≈ DMC …", own
-threads in any brand, OXS brand prefixes (§15.28, §15.42); the Floss / Beads colour panel shows each colour in the
-other brands (conversion chart, else nearest by CIEDE2000), lighter / darker and similar colours. Still open:
-- **Convert key to brand…** — replaces every thread with its equivalent, keeps symbols and chart; a version is
-  taken first (§15.7).
-- **Show equivalents as**: none | DMC | Anchor | … — a second line in the key ("≈ DMC 310"): the official table
-  first, else the nearest colour (ΔE76), labelled "≈ by colour".
-- **Discontinued / renumbered DMC** codes with their replacements; flagged in the picker ("discontinued — use 3xxx").
-  The same for beads helps B50.
-- **Shopping list grouped by brand**, with skein length per brand.
-- Picker search across all brands ("403" → hits in every brand, with a brand tag).
-
-### B14. Proofread tracking — M
-"Mark region as proofed" while checking a copy against the paper chart: select a region → proofed (a soft tint or
-hatching, toggled like the ambiguous marks of §15.5); a count "1 240 of 9 800 cells proofed". Stored as an optional
-field (like `amb`), so old files open as before. Discussed: not yet.
-
-### B15. Second-screen window — M
-The chart (or a photo) in a separate browser window on a second screen, following the main one. Live editing across
-windows exists (§15.34) and could carry it; or a lighter view-only window via `BroadcastChannel`. Discussed: not yet.
-
-### B16. Keyboard data entry — M
-For copying charts fast: a cursor on the grid, type a key entry's symbol or shortcut to put a stitch and move on;
-run-length entry ("12 × A"). Discussed: not yet.
-
-### B17. Backstitch outline between colours — M
-Draw backstitch along the borders of a colour area (or between all colours in a selection) automatically, in a
-chosen thread. Idea offered 2026-11-14, not discussed further.
-
-### B18. Text / alphabet tool — M
-Type text and put it on the chart in a stitch alphabet (a few built-in sizes). Needs alphabets we may use (drawn
-ourselves or openly licensed). Idea offered 2026-11-14.
-
-### B19. Read-only share links — M
-From §15.25 ("later"). A link that shows a pattern read-only, without an account. **Decide first**: the privacy
-policy and the support page say today that the app can't publish or share patterns, and designers' copyright
-matters — would need the policy rewritten, links that can be revoked, and probably only for one's own designs.
-
-### B20. Symbols from uploaded pictures — M
-Drawn symbols exist (§2.5). Uploaded ones: small pictures used as symbols on the chart, in the key and in the PDFs.
-OXS has no way to carry them (falls back to a font symbol). Optional field in `.xbird`.
-
-### B21. Opening without the internet — installed app, phase 2 (§15.50) — M–L · **built, not merged**
-Built on the **`offline-app`** branch (one commit, `51735bd`, SPEC §15.53 there): a service worker that saves every
-page and file of the build ahead, a "new version — Reload" prompt, a start that doesn't wait for the sign-in check,
-calm offline account pages. **Left**: merge into `dev` (it branched off before v2.2, so expect conflicts — and
-§15.53 is now the landing page, so the section needs a new number), check offline in the installed app, release.
-Then move this item to Done. See B68: the local-first rework builds on it.
-
-### B22. PCStitch `.pat` import (§15.27, ranked 3rd) — M–L
-Older and needs more reverse engineering than `.xsd` (KXStitch reads it too). Same rules as the `.xsd` import
-(§15.56): import only, real samples, simplified and reported.
-
-### B23. Other apps' PDF charts, further (§15.46–15.48) — M–L
-Read today: Pattern Maker, FlossCross, this app's own older PDFs — whole crosses, beads and backstitch.
-- **Part stitches**: half, quarter, three-quarter, petite — symbols much smaller than the rest are counted and left
-  out now.
-- **Knots and beads** drawn as other apps draw them.
-- **More apps**: WinStitch, MacStitch, PK-ready files — each needs real sample PDFs (kept private).
-
-### B25. More thread brands — data (§15.8) — L in total, S–M per brand
-Built in: DMC, Anchor (445), Madeira (369), Dimensions, Avrora (123, no colour names), CXC, from openly licensed data
-(§15.28). Asked for by users (2026-11-16): **Palmira, Kreinik, Rainbow Gallery, Weeks Dye Works**; also Cosmo and
-vintage lines on old paper charts (J&P Coats). Asked for 2026-12: **all Kreinik lines** and **every DMC type**
-(not only stranded cotton).
-- Per brand: codes, names, a screen colour, an equivalent table where published — **only from openly licensed
-  data** (the stitchmate.app library may not be reused). Until then people add them as their own threads.
-- Loading is no concern (~5–20 KB compressed per brand, loaded when first used).
-- Hand-dyed lines (Rainbow Gallery, Weeks Dye Works) are variegated — one colour only approximates them; they need
-  a variegated look.
-- **Kreinik**: codes and names from Kreinik's inventory form
-  (https://kreinik.com/PDF/KREINIK_HOME_INVENTORY_2024.pdf — a list, not a colour chart; screen colours still
-  needed); DMC → Kreinik metallics: https://www.kreinik.com/PDF/DMC_FLOSS_TO_KREINIK_METALLICS.pdf. The first plan
-  was Blending Filament, Very Fine #4 Braid and Fine #8 Braid only — now all lines. Metallic: a flat colour
-  approximates (perhaps a sheen in the key).
-- Ids `brand:code`, resolved like `dmc:`; old files unaffected; blends may mix brands. OXS: brand prefixes as §15.42.
-
-### B26. Specialty stitches beyond fixed blocks — L
-**Built (2026-11-29 – 30, released in v2.5.0):** special stitches that are a fixed block of straight stitches —
-Smyrna crosses, upright cross, Rhodes, Rhodes hearts, Algerian eye, and your own drawn in the app (SPEC §15.58,
-§15.62, §15.65, How to stitch §15.66). **Still open:** stitches that aren't a fixed block of straight lines — a long
-stitch of any length, lazy daisies (a loop), bullion knots, couching… Each is a new kind of mark: the layer
-(optional field in `.xbird`), drawing, the tool, OXS (where it has them), the PDFs, the calculator. Also an idea from
-§15.61: breaking a placed special stitch into plain backstitch. Discussed: not yet.
-
-### B27. Stash: what's left from the plan — M
-The stash, projects and what to buy are built (§15.70–15.72, the old plan is SPEC §16). Not built yet:
-- **Fast entry**: a typed list (`310 2, 3865, 498 1.5, anchor 403 1`); "add all of this pattern's key to my stash";
-  CSV import and export.
-- **Have equivalent** marks (Anchor 403 for DMC 310, via B13's tables) — and whether it counts as "don't buy" by
-  default or only when accepted for that project.
-- **Notes and locations** (box, bobbin card #) in the stash's form — stored already, not asked.
-- Other supplies later: needles, specialty threads, hoops and frames.
-
-### B28. `.saga` import (Cross Stitch Saga) — effort unknown
-Undocumented; no public spec or open-source reader; converters exist only as closed services. Saga imports XSD, XSP,
-PAT and OXS, so its format holds the same things (full / half / quarter / petite / oblong, backstitch, long stitch,
-knots, beads). Needs real sample files. **Check first**: designers sell patterns as `.saga` — if the files are
-encrypted or otherwise protected, we don't break that (a legal line, whatever the purpose); plain files only.
-M if plain and structured; out if protected.
 
 ### B29. Each stitch kind as one "card" — M · code only (ARCHITECTURE-REVIEW, second review §2)
 No visible change; makes the next kind of stitch (B26) mostly new code instead of edits all over. Adding special
@@ -338,13 +164,127 @@ it isn't hovering. A CPU profile shows what it is:
 - **the counts** for the totals and the shopping list (`ui/side/useUsage.ts`: `computeUsage` + the calculator, in a
   React `useMemo` once editing settles), about 117 ms. (Since §15.67 the shopping list is in the worker; check what
   is still on the main thread.)
-Fix: the counts in the worker that already serializes for autosave (`workers/jobs.worker.ts`), the panel showing the
-last figures until they come; the first drawing in tiles over a few frames, the visible part first. Small gain (once
-per opening), some risk.
+  Fix: the counts in the worker that already serializes for autosave (`workers/jobs.worker.ts`), the panel showing the
+  last figures until they come; the first drawing in tiles over a few frames, the visible part first. Small gain (once
+  per opening), some risk.
 
 ---
 
-## Parked and rejected
-Kept in SPEC §15.12 (decisions): AI / ML features (rejected), scan calibration in reference windows (rejected —
-the underlay does it), `.xsd` **export** (parked: proprietary, undocumented). Print PDF options were rejected there
-too, but are built since 2026-11-24 (§15.10c).
+### B25. More thread brands — data (§15.8) — L in total, S–M per brand
+Built in: DMC, Anchor (445), Madeira (369), Dimensions, Avrora (123, no colour names), CXC, from openly licensed data
+(§15.28). Asked for by users (2026-11-16): **Palmira, Kreinik, Rainbow Gallery, Weeks Dye Works**; also Cosmo and
+vintage lines on old paper charts (J&P Coats). Asked for 2026-12: **all Kreinik lines** and **every DMC type**
+(not only stranded cotton).
+- Per brand: codes, names, a screen colour, an equivalent table where published — **only from openly licensed
+  data** (the stitchmate.app library may not be reused). Until then people add them as their own threads.
+- Loading is no concern (~5–20 KB compressed per brand, loaded when first used).
+- Hand-dyed lines (Rainbow Gallery, Weeks Dye Works) are variegated — one colour only approximates them; they need
+  a variegated look.
+- **Kreinik**: codes and names from Kreinik's inventory form
+  (https://kreinik.com/PDF/KREINIK_HOME_INVENTORY_2024.pdf — a list, not a colour chart; screen colours still
+  needed); DMC → Kreinik metallics: https://www.kreinik.com/PDF/DMC_FLOSS_TO_KREINIK_METALLICS.pdf. The first plan
+  was Blending Filament, Very Fine #4 Braid and Fine #8 Braid only — now all lines. Metallic: a flat colour
+  approximates (perhaps a sheen in the key).
+- Ids `brand:code`, resolved like `dmc:`; old files unaffected; blends may mix brands. OXS: brand prefixes as §15.42.
+
+
+---
+
+
+### B17. Backstitch outline between colours — M
+Draw backstitch along the borders of a colour area (or between all colours in a selection) automatically, in a
+chosen thread. Idea offered 2026-11-14, not discussed further.
+
+### B18. Text / alphabet tool — M
+Type text and put it on the chart in a stitch alphabet (a few built-in sizes). Needs alphabets we may use (drawn
+ourselves or openly licensed). Idea offered 2026-11-14.
+
+
+## Details of the older items
+
+### B1. Bug: Pattern Keeper doesn't read our blends — S
+**Found 2026-11-19** (checked in the app): in the PDF for Pattern Keeper (§15.10) the blend rows aren't recognised —
+Pattern Keeper doesn't see the blends' threads. They can still be added by hand in Pattern Keeper, so the chart is
+usable, but not "nothing has to be typed in".
+
+**Today** (`src/core/formats/pdf/patternKeeper.ts`, the thread list): a blend is a row of the one Number · Name ·
+Strands · Stitches table, its number cell "DMC 310 + DMC 321", name "Black + Christmas Red", strands "1+1".
+
+**A layout Pattern Keeper reads correctly** (another designer's PDF, 2026-11-19): blends in a **separate table** after
+the threads, with a heading line "Blend Stitches. Use one strand of each of DMC1 and DMC2 for these stitches." and
+the columns **Symbol · DMC1 · Name1 · DMC2 · Name2** — one thread per column, numbers without the brand word,
+right-aligned.
+
+**Fix**
+1. Take blends out of the thread table; after it, a blend table laid out as above (ruled like the thread table, the
+   symbol on the blend's colour block in the first column; a Stitches column at the end if Pattern Keeper accepts it
+   — try with and without).
+2. Brand: the sample has DMC only, the brand in the header ("DMC1"). For a blend of other brands try "Anchor1" /
+   the brand word in the cell; if Pattern Keeper can't read it, leave such blends out of the PK chart and list them in
+   *About this chart* (as other untrackable stitches are).
+3. Check in Pattern Keeper on a test pattern with 2–3 blends (thread + thread, two of the same brand); then update
+   §15.10 ("Verified in Pattern Keeper") and the `patternKeeper.test.ts` expectations.
+
+### B6. Charm-shaped icons for Mill Hill Treasures (§15.24) — S
+Treasures are drawn as a large round bead (radius 0.48). Charm shapes — heart, star, flower, leaf, … — per series
+or per item, in the key, the chart and the PDFs. Needs a shape per Treasure (from the catalogue's names); vector
+paths like the drawn symbols (§2.5).
+
+### B7. Open .xbird / .oxs files from the computer in the installed app — S
+Not built on any branch (checked 2026-11-24).
+Undecided extra from §15.50: the manifest's `file_handlers` + `launchQueue` (Chrome / Edge), so double-clicking a
+`.xbird` opens it in пташечка. The file then goes through the usual Open work file path (asks before replacing,
+§15.25 / §15.43). Not in Safari. Small on its own; most useful together with B21.
+
+### B8. More chart checks (§15.4) — S–M
+Chart checks today: empty cells, lone stitches, near symmetry. Not checked:
+- **Backstitch**: lines that end in the middle of nowhere close to another line (a gap of one cell), the same line
+  twice, a line on top of another of a different colour.
+- **Knots**: a knot exactly on top of another.
+- **Beads**: a bead between cells next to a bead in a cell; beads on empty fabric inside a stitched area.
+- **Key entries** used once or not at all (the key's counts show them already — maybe a finding is still handy).
+Each is opt-in like the others; same results list, stepping and Ignore. Nothing stored.
+
+### B9. More sections on the account page (§15.38) — S–M each
+There is one section, **Account**. Possible ones:
+- **Preferences** kept in the account (every device): language, theme, toolbar options, default fabric count and
+  brands for a new pattern.
+- **Profile picture** (S).
+- Password — **not needed** while sign-in is Google or an email code; drop unless a password sign-in is added.
+
+### B13. Brand tools (rest of §15.8) — M
+Built: brands per pattern, DMC / Anchor / Madeira / Dimensions / Avrora / CXC catalogues, Anchor's "≈ DMC …", own
+threads in any brand, OXS brand prefixes (§15.28, §15.42); the Floss / Beads colour panel shows each colour in the
+other brands (conversion chart, else nearest by CIEDE2000), lighter / darker and similar colours. Still open:
+- **Convert key to brand…** — replaces every thread with its equivalent, keeps symbols and chart; a version is
+  taken first (§15.7).
+- **Show equivalents as**: none | DMC | Anchor | … — a second line in the key ("≈ DMC 310"): the official table
+  first, else the nearest colour (ΔE76), labelled "≈ by colour".
+- **Discontinued / renumbered DMC** codes with their replacements; flagged in the picker ("discontinued — use 3xxx").
+  The same for beads helps B50.
+- **Shopping list grouped by brand**, with skein length per brand.
+- Picker search across all brands ("403" → hits in every brand, with a brand tag).
+
+
+### B19. Read-only share links — M
+From §15.25 ("later"). A link that shows a pattern read-only, without an account. **Decide first**: the privacy
+policy and the support page say today that the app can't publish or share patterns, and designers' copyright
+matters — would need the policy rewritten, links that can be revoked, and probably only for one's own designs.
+
+### B21. Opening without the internet — installed app, phase 2 (§15.50) — M–L · **built, not merged**
+Built on the **`offline-app`** branch (one commit, `51735bd`, SPEC §15.53 there): a service worker that saves every
+page and file of the build ahead, a "new version — Reload" prompt, a start that doesn't wait for the sign-in check,
+calm offline account pages. **Left**: merge into `dev` (it branched off before v2.2, so expect conflicts — and
+§15.53 is now the landing page, so the section needs a new number), check offline in the installed app, release.
+Then move this item to Done. See B68: the local-first rework builds on it.
+
+### B22. PCStitch `.pat` import (§15.27, ranked 3rd) — M–L
+Older and needs more reverse engineering than `.xsd` (KXStitch reads it too). Same rules as the `.xsd` import
+(§15.56): import only, real samples, simplified and reported.
+
+### B26. Specialty stitches beyond fixed blocks — L
+**Built (2026-11-29 – 30, released in v2.5.0):** special stitches that are a fixed block of straight stitches —
+Smyrna crosses, upright cross, Rhodes, Rhodes hearts, Algerian eye, and your own drawn in the app (SPEC §15.58,
+§15.62, §15.65, How to stitch §15.66). **Still open:** lazy daisies (a loop) !!!
+
+

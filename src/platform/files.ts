@@ -37,6 +37,21 @@ export const isImageFile = (f: File) => f.type.startsWith("image/");
 /** A PDF — a reference too (SPEC §15.41), but never a picture to turn into a pattern. */
 export const isPdfFile = (f: File) => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
 
+/**
+ * The picture in what was pasted (B54) — a screenshot, an image copied in another app or the browser — or null. Not
+ * while typing in a field when there's text too (that's pasting the text): `typing` is whether focus is in one.
+ */
+export function pastedImage(data: DataTransfer | null, typing: boolean): File | null {
+  if (!data || (typing && data.types.includes("text/plain"))) return null;
+  const f = [...data.files].find(isImageFile);
+  if (!f) return null;
+  // a screenshot comes as "image.png" (or nameless): a name to know it by
+  return f.name && f.name !== "image.png" ? f : new File([f], `pasted.${f.type.split("/")[1]?.replace("jpeg", "jpg") || "png"}`, { type: f.type });
+}
+
+/** Focus is where text is typed. */
+export const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.matches("input, select, textarea") || t.isContentEditable);
+
 export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);

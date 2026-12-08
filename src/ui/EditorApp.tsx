@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { createEditor, type Editor } from "@/editor/createEditor";
 import { takeStartIntent } from "@/editor/startRequest";
+import { pastedImage } from "@/platform/files";
 import { Toasts } from "./common/widgets";
 import { EditorShellSkeleton } from "./layout/EditorShellSkeleton";
 import { useRouter } from "@/i18n/navigation";
@@ -41,6 +42,13 @@ function useGlobalEvents(ed: Editor, setDragging: (on: boolean) => void) {
         e.preventDefault();
       }],
       [document, "visibilitychange", () => document.visibilityState === "hidden" && ed.flush()],
+      // a picture pasted (B54): as one dropped; else Ctrl / ⌘ + V's own paste of stitches
+      [window, "paste", (e: ClipboardEvent) => {
+        if (inField(e.target) || ed.state.dialog) return;
+        const image = pastedImage(e.clipboardData, false);
+        if (image) e.preventDefault();
+        ed.shortcuts.pasted(image);
+      }],
       [window, "dragenter", (e: DragEvent) => { if (hasFiles(e)) { e.preventDefault(); depth++; setDragging(true); } }],
       [window, "dragleave", (e: DragEvent) => { if (hasFiles(e) && --depth <= 0) { depth = 0; setDragging(false); } }],
       [window, "dragover", (e: DragEvent) => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer!.dropEffect = "copy"; } }],

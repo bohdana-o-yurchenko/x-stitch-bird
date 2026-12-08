@@ -3499,6 +3499,42 @@ Code: `ui/kit/Async.tsx` (`AsyncView`), `ui/kit/Skeletons.tsx`, `ui/kit/motion.t
   plan (one skeleton, then all of it), so the cards on top never push the list down. The layout test checks that
   nothing in a list's head moves at all.
 
+### 15.100 Days to finish, a pasted picture, projects by readiness (2026-12-08; BACKLOG B53, B54, B55)
+- **Days to finish, always** (B53): where a project has no forecast (not started, paused, too little logged), its
+  Forecast line says *≈ N days of stitching* instead — at its own pace when it has one, else at one's **usual pace**
+  (crosses a day over all projects, the last 12 weeks, from the first day logged in them; days logged only as a share
+  left out; at least 3 days over a week, as a project's pace), else at **400 a day**, said as a first guess. The focus
+  cards say *≈ N days of stitching left* the same way, and so does every project not finished whose crosses are known
+  — started or not — under its facts on its page and after the chips in the Projects list (its pace on hover; its place
+  kept while the days load). Only without a total does the Forecast line still say why there's nothing
+  (`core/projects/progress.ts` `usualPace`, `daysLeft`; `ui/projects/Progress.tsx` `useGuess`, `DaysLeft`).
+- **A pasted picture** (B54), Ctrl / ⌘ + V, where a picture is asked for: in the **editor** anywhere — as one dropped on
+  the page (reference, behind the chart, or a pattern from it — asked as three rows, each with what it means, as New
+  project's first step; four buttons in a row didn't fit); the **project page's** photo (no pattern, no file —
+  where *Add / Change the photo* is), with a toast and Undo; **New project's** photo of the kit. Not while typing in a
+  field when there's text to paste too; a page's not while a dialog is over it. In the editor Ctrl / ⌘ + V waits for the
+  browser's paste: a picture in it is taken, else the stitches copied are pasted (a moment later in a browser that sends
+  no paste event). Copying or cutting stitches puts a line on the system clipboard, so a picture copied before isn't
+  what's pasted next (`platform/files.ts` `pastedImage`, `ui/hooks/usePastedImage.ts`,
+  `editor/shortcuts/ShortcutManager.ts` `pasted`).
+- **Projects by readiness** (B55): *Group by ▸ By readiness* — *Everything here* (nothing to buy), *Missing something*
+  (the fewest missing first, the queue's order among equals), *Materials not known yet*, then Finished (folded). As by
+  manufacturer, nothing is dragged there; each shows its status.
+
+### 15.101 Prices (2026-12-08; BACKLOG B56)
+- **What one usually pays, set for what's bought — never per colour**: a skein of each floss brand, a pack of each
+  Mill Hill series (Preciosa: a gram), a piece of each usual cut of fabric (25 × 35, 35 × 50, 50 × 70 — a need takes the
+  smallest that fits; bigger than all: no price). One currency (₴ by default in Ukrainian, $ in English; ₴, €, $, £,
+  zł). One record per account (`user_items` kind `price`, id `prices` — a new kind, no migration).
+- **One dialog, *Prices…***: the currency, then Floss, Beads, Fabric — the brands and series what's being priced uses,
+  any already priced, DMC always; an empty field is no price. Saved behind, said in a toast.
+- **The cost line**: on **Shopping** over the lists — *To buy: ≈ 600 ₴* (what's to buy, not what's on its way: paid; on
+  the whole list also what's on it by hand); on a **project's page** under its facts — *To buy* and *All materials*
+  (everything it needs from the stash, whole skeins and packs — not what comes in its kit). *N without a price* beside a
+  sum that misses some; no prices at all: a word that they can be set. *Prices…* by it. Its place kept while it loads.
+- Code: `core/stash/prices.ts` (`costOf`, `toBuyLines`, `wantLines`, `needsLines`, `cutFor`), `editor/prices.ts`,
+  `ui/prices/` (`PricesDialog`, `CostLine`, `usePrices`).
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).

@@ -21,7 +21,8 @@ import { pickProgress } from "./progressFile";
 import { uploadProjectFile, uploadProjectPhoto } from "@/editor/projects";
 import { pickFile } from "@/platform/files";
 import { useCoverage } from "../stash/useCoverage";
-import { pickProjectPhoto, useProjectPicture } from "./parts";
+import { keepProjectPhoto, pickProjectPhoto, useProjectPicture } from "./parts";
+import { usePastedImage } from "../hooks/usePastedImage";
 import s from "./projects.module.css";
 import { Button, ButtonGroup, Card, Checkbox, Choices, GroupItem, Menu, NumberField, SearchField, buttonClass, controlClass, fieldClass } from "../kit";
 import { Icon } from "../common/Icon";
@@ -107,6 +108,11 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
   const [to, setTo] = useState(today());
   const [stitches, setStitches] = useState("");
   const manual = !picked && !attached;
+  // a kit's photo pasted (B54) while its place is shown (and no fabric picked over it)
+  usePastedImage(async (file) => {
+    const id = await keepProjectPhoto(file, setNotice, t);
+    if (id) setImage(id);
+  }, { on: step === "about" && manual && !picking, inDialog: true });
   const coverage = useCoverage(lib);
   // most of it in the stash first (as known), then the latest
   const share = (id: string) => {
@@ -343,7 +349,7 @@ function ManualPicture({ lib, image, onPick }: { lib: Library; image: string | n
   const t = useTranslations("projectsPage");
   const { src } = useProjectPicture(lib, { image: image ?? undefined } as Project, undefined);
   return (
-    <button type="button" className={cx(s.npPicture, s.npPhoto)} onClick={onPick} data-testid="new-project-photo">
+    <button type="button" className={cx(s.npPicture, s.npPhoto)} onClick={onPick} title={t("pastePhotoHint")} data-testid="new-project-photo">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {src ? <img src={src} alt="" /> : <span>{t("addPhoto")}</span>}
     </button>

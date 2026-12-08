@@ -126,3 +126,11 @@
 - Floss, Beads, Fabrics: *Only mine* is designing's — stitching, it's gone (one's own colours are simply in the stash).
 - **B51** The fabric colour shows at once in the editor: the chart's cached picture didn't know the colour, so it
   changed only at the next pan, zoom or edit (`render/ChartRenderer.ts`).
+- **B53** *≈ N days of stitching* wherever a project has no forecast — at its own pace, one's usual one over all
+  projects, or 400 a day as a first guess (SPEC §15.100).
+- **B54** A picture **pasted** (Ctrl / ⌘ + V) where one is asked for: anywhere in the editor (as a dropped one), a
+  kit's photo on its project page and in New project (SPEC §15.100).
+- **B55** Projects **by readiness**: everything here, missing the fewest first, not known yet (SPEC §15.100).
+- **B56** **Prices**, set once — a skein per floss brand, a pack per bead series (a gram of Preciosa), a piece per
+  fabric cut; the total on Shopping, and *To buy* / *All materials* on a project's page (SPEC §15.101).
+- *What should this picture be?* as three rows with what each means — four buttons didn't fit in Ukrainian.

@@ -14,12 +14,13 @@ import { Tile } from "../common/Tiles";
 import { ListRow, listRowAboveClass } from "../common/ListRow";
 import { useChange, useFlash } from "./changes";
 import { FinishDialog } from "./FinishDialog";
-import { ProjectChips, projectHref, ProjectMenu, useProjectPicture } from "./parts";
+import { DaysLeft } from "./Progress";
+import { lacksOf, ProjectChips, projectHref, ProjectMenu, useProjectPicture } from "./parts";
 import s from "./projects.module.css";
 import { Button, Card, IconButton } from "../kit";
 
 export type View = "gallery" | "list";
-export type GroupBy = "status" | "maker";
+export type GroupBy = "status" | "maker" | "readiness";
 
 /**
  * Every project in groups (SPEC §15.73, §15.77), as cards or rows. By status — in the queue's order (stitching,
@@ -27,6 +28,8 @@ export type GroupBy = "status" | "maker";
  * group. Above them a bar of every status, with its count, stays in view while scrolling (a click goes to the group);
  * dragging, its chips and the other groups are where a project can go — dropped there, it takes that status at the
  * end of its group, said with Undo (onto Finished: the Finish dialog). By manufacturer: the same order, nothing moves.
+ * By readiness (B55): the ones with everything first, then those missing the fewest, then those whose materials
+ * aren't known yet; finished last, folded. Nothing moves there either.
  */
 export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, view, by, canEdit, onNotice }: {
   lib: Library;
@@ -87,6 +90,7 @@ export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, vi
 
   const groups: { key: string; title: string; meta?: ReactNode; status?: Status; items: Project[] }[] = by === "status"
     ? QUEUE_ORDER.map((st) => ({ key: st, title: t(`status_${st}`), meta: t(`groupHint_${st}`), status: st, items: list.filter((p) => p.status === st) }))
+    : by === "readiness" ? readiness(list, plans).map((g) => ({ ...g, title: t(`ready_${g.key}`), meta: t(`readyHint_${g.key}`) }))
     : [...new Set(list.map((p) => p.maker?.trim() ?? ""))].sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b))).map((m) => ({ key: `m:${m}`, title: m || t("noMaker"), items: list.filter((p) => (p.maker?.trim() ?? "") === m) }));
 
   const item = (p: Project, i: number, items: Project[], movable: boolean) => {
@@ -170,6 +174,23 @@ export function ProjectGroups({ lib, list, plans, patternOf, patterns, stash, vi
   );
 }
 
+/**
+ * Projects by how ready they are (B55): all gathered, missing the fewest first (the queue's order among equals),
+ * materials not known yet (its pattern not read, nothing listed), finished. Empty groups are left out by the caller.
+ */
+function readiness(list: readonly Project[], plans: ReadonlyMap<string, ProjectPlan>): { key: string; status?: Status; items: Project[] }[] {
+  const open = list.filter((p) => p.status !== "done");
+  const known = (p: Project) => !!plans.get(p.id)?.project.needs;
+  const missing = open.filter((p) => known(p) && lacksOf(plans.get(p.id)) > 0);
+  return [
+    { key: "all", items: open.filter((p) => known(p) && !lacksOf(plans.get(p.id))) },
+    // a stable sort: among equals, the order they came in (the queue's)
+    { key: "missing", items: missing.sort((a, b) => lacksOf(plans.get(a.id)) - lacksOf(plans.get(b.id))) },
+    { key: "unknown", items: open.filter((p) => !known(p)) },
+    { key: "done", status: "done", items: list.filter((p) => p.status === "done") },
+  ];
+}
+
 type ItemProps = {
   lib: Library;
   p: Project;
@@ -214,6 +235,7 @@ function ProjectLine({ lib, p, plan, pattern, patterns, canEdit, onNotice, withS
       facts={<>
         {p.maker && !withStatus && <span className={s.makerChip}>{p.maker}</span>}
         <ProjectChips p={p} plan={plan} withStatus={withStatus} />
+        <DaysLeft p={p} className={s.daysLeft} />
       </>}
       actions={<>
         {movable && <Nudge p={p} first={first} last={last} onNudge={onNudge} />}
@@ -229,7 +251,7 @@ function ProjectCard({ lib, p, plan, pattern, patterns, canEdit, onNotice, withS
   return (
     <div className={cx(s.tileWrap, flash && s.flash, over && s.dropBeforeTile)} {...drag} style={{ viewTransitionName: `q-${p.id.slice(8)}` }}>
       <Tile noDrag href={projectHref(p)} src={pic.src} photo={pic.photo} title={p.name} label={t("openProject", { name: p.name })} testId="project-item"
-        sub={<span className={s.tileChips}>{p.maker && !withStatus && <span className={s.makerChip}>{p.maker}</span>}<ProjectChips p={p} plan={plan} withStatus={withStatus} /></span>}
+        sub={<span className={s.tileChips}>{p.maker && !withStatus && <span className={s.makerChip}>{p.maker}</span>}<ProjectChips p={p} plan={plan} withStatus={withStatus} /><DaysLeft p={p} className={s.daysLeft} /></span>}
         menu={<>
           {movable && <Nudge p={p} first={first} last={last} onNudge={onNudge} />}
           <ProjectMenu project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { dayAtPace, forecast as forecastOf, history, pace as paceOf, paceToFinishBy, pausedSpans, today, totalOf, type HistoryDay, type ProgressEntry } from "@/core/projects/progress";
+import { dayAtPace, daysLeft, DEFAULT_PACE, forecast as forecastOf, history, pace as paceOf, paceToFinishBy, pausedSpans, today, totalOf, usualPace, type HistoryDay, type ProgressEntry } from "@/core/projects/progress";
 import type { Project } from "@/core/projects/projects";
 import { progressStore, putProgress, replaceProgress, type ProgressState } from "@/editor/progress";
 import { projectsStore, snapshot } from "@/editor/projects";
@@ -33,6 +33,44 @@ export function useProgress(): ProgressState {
   useEffect(() => progressStore.load(user), [user]);
   const st = useSyncExternalStore(progressStore.subscribe, progressStore.get, () => NONE);
   return user ? st : NONE;
+}
+
+/** One's usual pace over all projects (B53); null until the days are in, or with too little to go on. */
+export function useUsualPace(): number | null {
+  const { byProject } = useProgress();
+  return byProject ? usualPace(byProject.values(), today()) : null;
+}
+
+/**
+ * Without a forecast (not started, paused, too little logged): days of stitching left (B53) — at the project's own
+ * pace when it has one, else one's usual, else DEFAULT_PACE. Null when the total isn't known or nothing's left.
+ */
+export function useGuess(p: Project, g: ReturnType<typeof useProgressOf>): { days: number; perDay: number; why: "own" | "usual" | "first" } | null {
+  const usual = useUsualPace();
+  if (g.forecast || p.status === "done" || !g.total || g.left <= 0) return null;
+  const own = g.pace.recent || g.pace.overall;
+  const [perDay, why] = own ? [own, "own" as const] : usual ? [usual, "usual" as const] : [DEFAULT_PACE, "first" as const];
+  return { days: daysLeft(g.left, perDay), perDay: Math.round(perDay), why };
+}
+
+/**
+ * *≈ N days of stitching left* (B53) for any project not finished whose crosses are known — started or not: at its
+ * forecast's pace, else the guess's; why, on hover. Its place is kept while the days load (nothing shifts).
+ */
+export function DaysLeft({ p, className }: { p: Project; className?: string }) {
+  const t = useTranslations("projectsPage");
+  const locale = useLocale();
+  const g = useProgressOf(p);
+  const guess = useGuess(p, g);
+  if (p.status === "done" || !totalOf(p)) return null;
+  const own = g.pace.recent || g.pace.overall;
+  const at = g.forecast && own ? { days: daysLeft(g.left, own), perDay: Math.round(own), why: "own" as const } : guess;
+  if (g.loaded && !at) return null;
+  return (
+    <span className={className} title={at ? t("forecastGuess", { days: at.days, n: at.perDay.toLocaleString(locale), why: at.why }) : undefined} data-testid="days-left">
+      {at ? t("forecastGuessShort", { days: at.days }) : "\u00a0"}
+    </span>
+  );
 }
 
 /** Everything worked out from a project's days: the history, the pace, the forecast. */
@@ -73,6 +111,7 @@ export function ProgressCard({ p, canEdit, picture }: { p: Project; canEdit: boo
   const [by, setBy] = useState<"day" | "week">("day");
   const [whatIf, setWhatIf] = useState("");
   const g = useProgressOf(p);
+  const guess = useGuess(p, g);
   const todays = g.days.find((d) => d.entry.day === g.until);
   // finished is all of it, logged or not (a project from before the app has no days)
   const finished = p.status === "done" && !!g.total;
@@ -107,11 +146,13 @@ export function ProgressCard({ p, canEdit, picture }: { p: Project; canEdit: boo
           {share !== null && <span> · {percent(share, locale)}</span>}
           {todays && <span className={s.today}> · {t("plusToday", { n: n(todays.stitches) })}</span>}
         </p>
-        {/* the forecast, always said — and when there's none, why (SPEC §15.82); what if, beside it */}
+        {/* the forecast, always said — when there's none, days left at one's pace (B53), else why (SPEC §15.82); what
+            if, beside it */}
         {p.status !== "done" && (
           <p className={s.forecast} data-testid="forecast">
             <span className={s.forecastLabel}>{t("forecastLabel")}</span>
             {g.forecast ? <span>{t("forecastLine", { date: longDate(g.forecast.day, locale), range: monthOf(g.forecast.early, locale) !== monthOf(g.forecast.late, locale) ? t("forecastRange", { from: monthOf(g.forecast.early, locale), to: monthOf(g.forecast.late, locale) }) : "" })}</span>
+              : guess ? <span data-testid="forecast-guess">{t("forecastGuess", { days: guess.days, n: n(guess.perDay), why: guess.why })}</span>
               : <span className={ui.hint}>{t(p.status === "paused" ? "forecastPaused" : !g.total ? "forecastNoTotal" : !g.days.length ? "forecastNoDays" : "tooLittle")}</span>}
             {askWhatIf && (
               <span className={s.whatIf} title={yearEnd ? t("whatIfYearEnd", { n: n(yearEnd) }) : undefined}>

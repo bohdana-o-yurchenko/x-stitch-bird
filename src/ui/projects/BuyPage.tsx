@@ -17,6 +17,10 @@ import { lacksOf } from "./parts";
 import { useProjectsPage } from "./useProjectsPage";
 import { LateOrders } from "../stash/LateOrders";
 import { TableSkeleton } from "../kit";
+import { toBuyLines, wantLines } from "@/core/stash/prices";
+import { onItsWay } from "@/editor/orders";
+import { CostLine } from "../prices/CostLine";
+import { useWants } from "../stash/useWants";
 
 /**
  * Shopping (SPEC §15.72, §15.84), a page of its own: what to buy for the open projects together, after what the stash
@@ -27,6 +31,7 @@ export default function BuyPage() {
   const t = useTranslations("projectsPage");
   const { allowed, projects, plan, stash, canEdit } = useProjectsPage();
   const [only, setOnly] = useState<string | null>(null);
+  const wants = useWants();
   if (!allowed) return null;
   const open = plan?.projects.filter((p) => inQueue(p.project.status)) ?? [];
   const names = new Map(open.map((p) => [p.project.id, p.project.name]));
@@ -35,6 +40,10 @@ export default function BuyPage() {
   const one = open.find((p) => p.project.id === only);
   const toBuy = plan ? (one ? toBuyFor(one) : plan.toBuy) : null;
   const count = toBuy ? toBuy.threads.length + toBuy.beads.length + toBuy.fabrics.length : 0;
+  // what it costs (B56): what's to buy (not what's on its way — paid), and on the whole list what's on it by hand
+  const toBuyRefs = new Set([...(toBuy?.threads ?? []), ...(toBuy?.beads ?? [])].map((x) => x.need.ref));
+  const byHand = one || !wants.items ? [] : [...wants.items.values()].filter((w) => w.what === "fabric" || !toBuyRefs.has(w.ref));
+  const sums = toBuy && (one || wants.items || wants.failed) ? [{ label: "toBuy" as const, lines: [...toBuyLines(toBuy, new Set(onItsWay(stash.items).map((i) => i.ref))), ...wantLines(byHand)] }] : null;
   return (
     <div className={cx(home.page, threads.page)}>
       <main className={cx(home.main, threads.main)} data-testid="buy-page">
@@ -51,6 +60,7 @@ export default function BuyPage() {
               {({ plan, toBuy }) => (
               <div className={threads.scroll}>
                 {!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
+                <CostLine sums={sums} testId="buy-cost" />
                 <LateOrders review={false} />
                 <BuyLists toBuy={toBuy} plan={plan} project={one} stash={stash.items} names={one ? undefined : names} fileName={one ? one.project.name : t("toBuyAll")} bar={false} />
               </div>

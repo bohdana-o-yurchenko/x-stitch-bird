@@ -64,7 +64,11 @@ export function useFreshNeeds(lib: Library, projects: ReadonlyMap<string, Projec
 /** A kit's photo picked and kept in the account; its id, or null (said why with `onError`). */
 export async function pickProjectPhoto(onError: (text: string) => void, t: (k: string, v?: Record<string, number>) => string): Promise<string | null> {
   const file = await pickFile("image/*");
-  if (!file) return null;
+  return file ? keepProjectPhoto(file, onError, t) : null;
+}
+
+/** A kit's photo (picked or pasted, B54) kept in the account; its id, or null (said why with `onError`). */
+export async function keepProjectPhoto(file: File, onError: (text: string) => void, t: (k: string, v?: Record<string, number>) => string): Promise<string | null> {
   const r = await uploadProjectPhoto(file);
   if (r && "id" in r) return r.id;
   onError(r ? t("photoFull", { used: Math.round(r.used / 1048576), max: Math.round(r.max / 1048576) }) : t("photoFailed"));

@@ -346,6 +346,15 @@ test("a selection is copied, pasted where the pointer is and placed; undo takes 
   expect((await editorState<number[]>(page, `(ed) => ${heart(10, 40)}`)).filter(Boolean)).toHaveLength(0);
 });
 
+test("a picture pasted in the editor is asked about as a dropped one (B54)", async ({ page }) => {
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.items.add(new File([new Uint8Array([137, 80, 78, 71])], "image.png", { type: "image/png" }));
+    window.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data }));
+  });
+  await expect(page.getByRole("dialog", { name: "What should this picture be?" })).toBeVisible();
+});
+
 test("every kind of stitch: backstitch lines, French knots, partial stitches; the eraser takes one line away", async ({ page }) => {
   const segments = () => count(page, "ed.doc.layers.segments.length");
   const before = await segments();

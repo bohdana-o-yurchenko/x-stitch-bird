@@ -1,0 +1,60 @@
+/* Prices (BACKLOG B56): a name and its price in a row, under a small head per kind */
+.head {
+  margin: 16px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px 78px;
+  align-items: center;
+  gap: 12px;
+  padding: 3px 0;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row input {
+  text-align: right;
+}
+
+/* the unit, in a column of its own: every field lines up */
+.per {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* the currency takes the field and the unit's columns */
+.wide {
+  grid-column: 2 / 4;
+}
+
+/* the cost line: what it costs, and Prices… */
+.cost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: var(--control-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.stacked {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.stacked > button {
+  margin-top: 4px;
+}

@@ -16,12 +16,14 @@ import home from "../home/home.module.css";
 import { AllSet, BuyLists } from "./BuyLists";
 import { FinishDialog } from "./FinishDialog";
 import { ColourRows } from "./ColourRows";
-import { lacksOf, pickProjectPhoto, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
+import { keepProjectPhoto, lacksOf, pickProjectPhoto, ProjectFacts, projectHref, ProjectMenu, useProjectPicture } from "./parts";
 import { useChange, useFlash } from "./changes";
 import { libraryColor } from "@/core/catalog/catalog";
 import { makeColor, type ColorEntry } from "@/core/color/colorEntry";
 import type { CustomColor } from "@/core/pattern/types";
-import { ProgressCard } from "./Progress";
+import { DaysLeft, ProgressCard } from "./Progress";
+import { CostLine } from "../prices/CostLine";
+import { needsLines, toBuyLines } from "@/core/stash/prices";
 import { StarButton } from "./parts";
 import { FabricLine } from "./FabricLine";
 import { ProjectFiles } from "./ProjectFiles";
@@ -34,10 +36,11 @@ import { useReturnToList } from "./keptScroll";
 import { useOwnColours } from "./useOwnColours";
 import { Icon } from "../common/Icon";
 import { changeStatus } from "@/editor/queue";
-import { unpin } from "@/editor/orders";
+import { onItsWay, unpin } from "@/editor/orders";
 import { useProjectsPage } from "./useProjectsPage";
 import { useChoice } from "../threads/useChoice";
 import { useStitchOnly } from "../account/mode";
+import { usePastedImage } from "../hooks/usePastedImage";
 import s from "./projects.module.css";
 import { Button, buttonClass, ButtonGroup, Card, CardSkeleton, controlClass, fieldClass, GroupItem, iconButtonClass, Loading, Menu, NumberField, numClass, Placeholder, Skeleton, Table, TableSkeleton, Tabs } from "../kit";
 
@@ -53,6 +56,7 @@ const skeinsOf = (metres: number, brand: string) => (metres > 0 ? Math.ceil(metr
  */
 export default function ProjectPage({ id }: { id: string }) {
   const t = useTranslations("projectsPage");
+  const tc = useTranslations("common");
   const tr = useTranslations("roles");
   const router = useRouter();
   const locale = useLocale();
@@ -71,6 +75,15 @@ export default function ProjectPage({ id }: { id: string }) {
   const pattern = p?.patternId ? patterns?.find((x) => x.id === p.patternId) : undefined;
   const pic = useProjectPicture(lib, p ?? ({} as Project), pattern);
   useReturnToList();
+  // a kit's photo pasted (B54): where it has one (no pattern, no file), as Add / Change the photo — with Undo
+  usePastedImage(async (file) => {
+    if (!p) return;
+    const before = p.image;
+    const image = await keepProjectPhoto(file, setNotice, t);
+    if (!image) return;
+    if (!(await projectsStore.update(p.id, { image }))) return showToast(tc("notSaved"));
+    showToast(t(before ? "photoChanged" : "photoAdded"), () => projectsStore.update(p.id, { image: before }));
+  }, { on: !!p && canEdit && !p.patternId && !p.file });
   if (!allowed) return null;
 
   const back = <Link href="/projects" className={s.back}>{t("backToProjects")}</Link>;
@@ -96,6 +109,7 @@ export default function ProjectPage({ id }: { id: string }) {
     const image = await pickProjectPhoto(setNotice, t);
     if (image) await projectsStore.update(p.id, { image });
   };
+
   const buyCount = pp ? lacksOf(pp) : 0;
   const edit = canEdit && open;
 
@@ -140,7 +154,7 @@ export default function ProjectPage({ id }: { id: string }) {
           <aside className={s.side}>
             <div className={s.picture}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {pic.src ? <img src={pic.src} alt="" className={cx(pic.photo && s.pictureFill)} /> : !p.patternId && canEdit ? <Button size="sm" onClick={() => void photo()}>{t("addPhoto")}</Button> : null}
+              {pic.src ? <img src={pic.src} alt="" className={cx(pic.photo && s.pictureFill)} /> : !p.patternId && canEdit ? <Button size="sm" title={t("pastePhotoHint")} onClick={() => void photo()}>{t("addPhoto")}</Button> : null}
             </div>
             <div className={s.titleBlock}>
               <h1 className={s.projectName}>
@@ -157,6 +171,10 @@ export default function ProjectPage({ id }: { id: string }) {
                     onSave={(v) => projectsStore.update(p.id, { stitches: Math.round(Number(v.replace(/[\s\u00a0]/g, ""))) > 0 ? Math.round(Number(v.replace(/[\s\u00a0]/g, ""))) : undefined })} />
                 </p>
               )}
+              {/* how long it'd take, started or not (B53) */}
+              <p className={ui.hint}><DaysLeft p={p} /></p>
+              {/* what it costs (B56): what's left to buy, and all its materials (not what came in the kit) */}
+              {open && p.needs && <CostLine stacked testId="project-cost" sums={pp ? [{ label: "toBuy", lines: toBuyLines(toBuyFor(pp), new Set(onItsWay(stash.items).map((i) => i.ref))) }, { label: "all", lines: needsLines(p) }] : null} />}
             </div>
             {/* its status, one button (as StoryGraph's): the menu has all six, each with what it means */}
             <div className={s.statusPick}>
@@ -171,7 +189,7 @@ export default function ProjectPage({ id }: { id: string }) {
             </div>
             {!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
             <div className={s.sideActions}>
-              {!p.patternId && !p.file && canEdit && p.image && <Button className={s.mainAction} onClick={() => void photo()}>{t("changePhoto")}</Button>}
+              {!p.patternId && !p.file && canEdit && p.image && <Button className={s.mainAction} title={t("pastePhotoHint")} onClick={() => void photo()}>{t("changePhoto")}</Button>}
               <StarButton p={p} canEdit={canEdit} onNotice={setNotice} />
               <ProjectMenu project={p} canEdit={canEdit} onNotice={setNotice} onDeleted={() => router.replace("/projects")} lib={lib} patterns={patterns} />
             </div>

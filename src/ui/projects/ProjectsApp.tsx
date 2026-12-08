@@ -20,7 +20,7 @@ import { NewProjectDialog } from "./NewProjectDialog";
 import { QueueIntro } from "./QueueIntro";
 import { ProjectGroups } from "./ProjectGroups";
 import { lacksOf, projectHref, StarButton, useProjectPicture } from "./parts";
-import { percent, QuickLog, useProgress, useProgressOf } from "./Progress";
+import { percent, QuickLog, useGuess, useProgress, useProgressOf } from "./Progress";
 import { replaceProgress } from "@/editor/progress";
 import { useProjectsPage } from "./useProjectsPage";
 import { useKeptScroll } from "./keptScroll";
@@ -41,7 +41,7 @@ export default function ProjectsApp() {
   const { lib, allowed, projects, stash, plan, patterns, canEdit } = useProjectsPage();
   const { byProject } = useProgress();
   const [view, setView] = useChoice("stitchwork.projectsView", ["list", "gallery"] as const, "list");
-  const [by, setBy] = useChoice("stitchwork.projectsBy", ["status", "maker"] as const, "status");
+  const [by, setBy] = useChoice("stitchwork.projectsBy", ["status", "readiness", "maker"] as const, "status");
   const [adding, setAdding] = useState<{ pattern?: PatternSummary; status?: Status } | null>(null);
   const setNotice = (text: string) => showToast(text);
   const [query, setQuery] = useState("");
@@ -125,6 +125,7 @@ export default function ProjectsApp() {
               <SearchField size="md" label={tc("searchFor.projects")} title={t("searchProjects")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!list} testId="projects-search" />
               <Select size="md" label={t("groupBy")} value={by} onChange={(v) => setBy(v as typeof by)} disabled={!list} testId="projects-group-by">
                 <option value="status">{t("orderStatus")}</option>
+                <option value="readiness">{t("orderReadiness")}</option>
                 <option value="maker">{t("orderMaker")}</option>
               </Select>
               <ViewSwitch value={view} onChange={setView} label={t("view")} labels={{ gallery: t("view_gallery"), list: t("view_list") }} testId="projects-view" />
@@ -151,6 +152,7 @@ function FocusCard({ lib, p, pattern, plan, canEdit, onNotice }: { lib: Library;
   const locale = useLocale();
   const pic = useProjectPicture(lib, p, pattern);
   const g = useProgressOf(p);
+  const guess = useGuess(p, g);
   const n = (x: number) => x.toLocaleString(locale);
   const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
   return (
@@ -162,7 +164,7 @@ function FocusCard({ lib, p, pattern, plan, canEdit, onNotice }: { lib: Library;
         {g.total ? <b>{t("doneOf", { done: n(g.done), total: n(g.total) })}</b> : g.done ? <b>{t("doneN", { done: n(g.done) })}</b> : <span className={ui.hint}>{t("notStarted")}</span>}
         {g.share !== null && ` · ${percent(g.share, locale)}`}
       </p>
-      <p className={ui.hint}>{[g.pace.recent ? t("paceLine", { n: n(Math.round(g.pace.recent)) }) : null, g.forecast ? t("forecastShort", { date: date(g.forecast.day) }) : null].filter(Boolean).join(" · ") || "\u00a0"}</p>
+      <p className={ui.hint}>{[g.pace.recent ? t("paceLine", { n: n(Math.round(g.pace.recent)) }) : null, g.forecast ? t("forecastShort", { date: date(g.forecast.day) }) : guess ? t("forecastGuessShort", { days: guess.days }) : null].filter(Boolean).join(" · ") || "\u00a0"}</p>
       {plan && plan.project.needs && lacksOf(plan) > 0 && <p className={s.focusLacks}>{t("lacksN", { n: lacksOf(plan) })}</p>}
     </TopCard>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, cleanProgress, daysRun, MAX_RUN, forecast, history, pace, pausedSpans, progressId, streaks, type ProgressEntry } from "./progress";
+import { addDays, cleanProgress, daysLeft, daysRun, DEFAULT_PACE, MAX_RUN, forecast, history, pace, pausedSpans, progressId, streaks, usualPace, type ProgressEntry } from "./progress";
 
 const P = "project:abcd1234";
 const e = (day: string, o: Partial<ProgressEntry>): ProgressEntry => ({ id: progressId(P, day), project: P, day, ...o });
@@ -30,6 +30,21 @@ describe("a project's progress (SPEC §15.74)", () => {
     const f = forecast(97_000, p, until)!;
     expect(f.day).toBe(addDays(until, Math.ceil(97_000 / (3000 / 10))));
     expect(forecast(0, p, until)).toBeNull();
+  });
+
+  it("one's usual pace over all projects, the last 12 weeks; days left at it, or at 400 a day (B53)", () => {
+    const Q = "project:efgh5678";
+    const other = (day: string, stitches: number): ProgressEntry => ({ id: progressId(Q, day), project: Q, day, stitches });
+    const until = "2026-11-10";
+    // two projects, the same day added up; a share-only day and one older than 12 weeks left out
+    const all = [[e("2026-11-01", { stitches: 500 }), e("2026-11-05", { done: 0.1 }), e("2026-01-01", { stitches: 9999 })], [other("2026-11-01", 500), other("2026-11-04", 300), other("2026-11-10", 200)]];
+    expect(usualPace(all, until)).toBeCloseTo(1500 / 10);
+    // too little: fewer than 3 days, or under a week
+    expect(usualPace([[e("2026-11-01", { stitches: 500 }), e("2026-11-02", { stitches: 500 })]], until)).toBeNull();
+    expect(usualPace([[e("2026-11-08", { stitches: 5 }), e("2026-11-09", { stitches: 5 }), e("2026-11-10", { stitches: 5 })]], until)).toBeNull();
+    expect(daysLeft(1000, 150)).toBe(7);
+    expect(daysLeft(1000, null)).toBe(Math.ceil(1000 / DEFAULT_PACE));
+    expect(daysLeft(0, 150)).toBe(0);
   });
 
   it("streaks: the longest run of days, and the one going on (today not stitched yet doesn't end it)", () => {

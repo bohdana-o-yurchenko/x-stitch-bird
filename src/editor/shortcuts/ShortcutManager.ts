@@ -53,6 +53,8 @@ export function keyOf(e: Pick<KeyEventLike, "key" | "code">): string {
 export class ShortcutManager {
   private parsed = KEYMAP.map(parse);
   private held = new Set<string>();
+  /** Ctrl / ⌘ + V pressed, its paste event not here yet (B54). */
+  private pasteDue: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private ed: Editor, private isMac: boolean) {}
 
@@ -86,9 +88,29 @@ export class ShortcutManager {
       (p) => p.key === key && p.mod === mod && (!respectsShift(key) || p.shift === e.shiftKey) && (!p.binding.when || this.context(p.binding.when)),
     );
     if (!match) return;
+    if (match.binding.command === "clipboard.paste") {
+      // not prevented: the browser's paste event follows, and a picture in it is what's pasted (B54); without one —
+      // or in a browser that sends none — the chart's own paste, a moment later
+      this.ed.usage.count(match.binding.command, match.binding.args, "key");
+      if (this.pasteDue) clearTimeout(this.pasteDue);
+      this.pasteDue = setTimeout(() => this.pasted(null), 120);
+      return;
+    }
     e.preventDefault();
     this.ed.usage.count(match.binding.command, match.binding.args, "key");
     void this.ed.commands.run(match.binding.command, match.binding.args);
+  }
+
+  /**
+   * What the browser pasted (B54): a picture → as one dropped on the page (what to do with it is asked); none → the
+   * chart's own paste, when Ctrl / ⌘ + V asked for it.
+   */
+  pasted(image: File | null): void {
+    const due = this.pasteDue !== null;
+    if (this.pasteDue) clearTimeout(this.pasteDue);
+    this.pasteDue = null;
+    if (image) void this.ed.commands.run("file.drop", [image]);
+    else if (due) void this.ed.commands.run("clipboard.paste");
   }
 
   keyUp(e: { key: string; preventDefault(): void }): void {

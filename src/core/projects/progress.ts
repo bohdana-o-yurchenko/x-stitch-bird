@@ -160,6 +160,35 @@ export function forecast(left: number, p: Pace, from: string): Forecast | null {
   return { day, early: ends[0]!, late: ends[ends.length - 1]! };
 }
 
+/** Crosses a day taken when there's nothing of one's own to go on yet (B53). */
+export const DEFAULT_PACE = 400;
+/** How far back one's usual pace looks: the last 12 weeks. */
+const USUAL_WEEKS = 12;
+
+/**
+ * One's usual pace, over all projects (B53): crosses a day in the last 12 weeks — from the first day logged in them
+ * to today, days off counted (as a project's pace). Days logged only as a share have no crosses and aren't counted.
+ * Null with too little to go on (as a project's: under a week, or fewer than 3 days).
+ */
+export function usualPace(all: Iterable<readonly ProgressEntry[]>, until: string): number | null {
+  const from = addDays(until, -(USUAL_WEEKS * 7 - 1));
+  const days = new Set<string>();
+  let sum = 0;
+  for (const list of all)
+    for (const e of list)
+      if (e.stitches && e.day >= from && e.day <= until) {
+        days.add(e.day);
+        sum += e.stitches;
+      }
+  if (days.size < ENOUGH.entries) return null;
+  const first = [...days].sort()[0]!;
+  const span = daysBetween(first, until) + 1;
+  return span < ENOUGH.days ? null : sum / span;
+}
+
+/** Days of stitching left at a pace (B53): a project's own, else one's usual, else DEFAULT_PACE. */
+export const daysLeft = (left: number, perDay: number | null): number => (left > 0 ? Math.ceil(left / (perDay && perDay > 0 ? perDay : DEFAULT_PACE)) : 0);
+
 /** What-if: the day at a pace; and the pace to be done by a day. */
 export const dayAtPace = (left: number, perDay: number, from: string) => (perDay > 0 && left > 0 ? addDays(from, Math.ceil(left / perDay)) : null);
 export const paceToFinishBy = (left: number, by: string, from: string) => {

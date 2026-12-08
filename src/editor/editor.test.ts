@@ -486,4 +486,39 @@ describe("selection", () => {
     const k = ed.doc.layers.stitches[6]!;
     expect(ed.doc.key[k]).toMatchObject({ src: "dmc:321", st: "full" });
   });
+
+  it("Ctrl+V waits for the browser's paste: a picture in it is asked about, else the stitches are pasted (B54)", () => {
+    vi.useFakeTimers();
+    try {
+      ed.doc.layers.stitches[0] = red;
+      ed.selection.selectRect({ x: 0, y: 0, w: 1, h: 1 }, false);
+      ed.selection.copy();
+      ed.selection.none();
+      let prevented = false;
+      // a picture pasted: the drop's question, no stitches floating
+      ed.shortcuts.keyDown({ ...key("v", { ctrl: true }), preventDefault: () => (prevented = true) });
+      expect(prevented).toBe(false);
+      const picture = new File(["x"], "pasted.png", { type: "image/png" });
+      ed.shortcuts.pasted(picture);
+      vi.advanceTimersByTime(500);
+      expect(ed.state.dialog).toMatchObject({ type: "dropChoice", file: picture });
+      expect(ed.state.floating).toBeFalsy();
+      ed.closeDialog();
+      // no picture: the stitches, at once — or a moment later when the browser sends no paste event
+      ed.shortcuts.keyDown(key("v", { ctrl: true }));
+      ed.shortcuts.pasted(null);
+      expect(ed.state.floating).toBeTruthy();
+      ed.selection.cancelFloating();
+      ed.shortcuts.keyDown(key("v", { ctrl: true }));
+      expect(ed.state.floating).toBeFalsy();
+      vi.advanceTimersByTime(500);
+      expect(ed.state.floating).toBeTruthy();
+      // a paste event without Ctrl+V and without a picture (the browser's menu): nothing
+      ed.selection.cancelFloating();
+      ed.shortcuts.pasted(null);
+      expect(ed.state.floating).toBeFalsy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

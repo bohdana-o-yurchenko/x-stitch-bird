@@ -172,8 +172,10 @@ export class SelectionService {
     return true;
   }
 
-  cut() {
-    if (this.copy()) this.clear();
+  cut(): boolean {
+    if (!this.copy()) return false;
+    this.clear();
+    return true;
   }
 
   paste() {

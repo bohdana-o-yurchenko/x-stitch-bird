@@ -543,7 +543,10 @@
     "done": "Done ▴",
     "photoRoomTitle": "No room for this reference",
     "photoRoomBody": "References in your account use {used} of {max} MB, and this one needs {size} MB. To add it, remove a reference from a pattern (close its window, or remove the image behind the chart) or delete a pattern.",
-    "finishedOn": "≈ W {w} × H {h} cm on {count} ct"
+    "finishedOn": "≈ W {w} × H {h} cm on {count} ct",
+    "turnIntoPatternHint": "Its colours become stitches — a new pattern.",
+    "putBehindHint": "Under the chart, to trace it cell by cell.",
+    "openAsReferenceHint": "In a window of its own over the page, to look at while you work."
   },
   "meta": {
     "designer": "Author (designer)",
@@ -2879,7 +2882,21 @@
     "boughtToast": "Bought {what} of {colour} — in the stash.",
     "onYourList": "on your list",
     "removeFromList": "Remove from the list",
-    "unlistedToast": "{colour} is off the shopping list."
+    "unlistedToast": "{colour} is off the shopping list.",
+    "forecastGuess": "≈ {days, plural, one {# day} other {# days}} of stitching at {n} a day{why, select, own {} usual { — your usual pace} other { — a first guess, until a few days are logged}}",
+    "forecastGuessShort": "≈ {days, plural, one {# day} other {# days}} of stitching left",
+    "photoAdded": "Photo added.",
+    "photoChanged": "Photo changed.",
+    "pastePhotoHint": "Or paste a picture: Ctrl / ⌘ + V",
+    "orderReadiness": "By readiness",
+    "ready_all": "Everything here",
+    "readyHint_all": "nothing to buy",
+    "ready_missing": "Missing something",
+    "readyHint_missing": "fewest missing first",
+    "ready_unknown": "Materials not known yet",
+    "readyHint_unknown": "no pattern read, nothing listed",
+    "ready_done": "Finished",
+    "readyHint_done": ""
   },
   "toastsPage": {
     "undo": "Undo",
@@ -2928,5 +2945,29 @@
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
     "today": "Today"
+  },
+  "prices": {
+    "title": "Prices",
+    "intro": "What you usually pay — one price for each brand, bead series and piece of fabric, not for each colour. Leave a field empty for no price.",
+    "currency": "Currency",
+    "floss": "Floss",
+    "beads": "Beads",
+    "fabric": "Fabric",
+    "perSkein": "skein",
+    "perPack": "pack",
+    "perGram": "g",
+    "perPiece": "piece",
+    "unit": "{currency} / {per}",
+    "cut": "{w} × {h} cm",
+    "noBeads": "Bead series show here once a project or your list has beads.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "Prices saved.",
+    "notSaved": "The prices weren’t saved — try again.",
+    "open": "Prices…",
+    "none": "Set your prices to see what it costs.",
+    "toBuyCost": "To buy: ≈ {total}",
+    "allCost": "All materials: ≈ {total}",
+    "unpriced": "{n, plural, one {# without a price} other {# without a price}}"
   }
 }
