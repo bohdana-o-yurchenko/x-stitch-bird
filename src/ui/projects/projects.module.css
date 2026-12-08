@@ -1816,16 +1816,24 @@
   align-items: flex-start;
   gap: 4px;
 }
-.npLink {
+/* a project's own base (B42): the switch, the count, what it means */
+.baseForm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+/* another app's progress: a real button, the whole column wide, its words wrapping */
+.npProgressBtn {
+  width: 100%;
   height: auto;
-  padding: 2px 0;
-  color: var(--muted);
+  min-height: var(--control-sm);
+  padding-block: 5px;
+  justify-content: flex-start;
+  gap: 6px;
   text-align: left;
   white-space: normal;
-  line-height: 1.4;
-}
-.npLink:hover {
-  color: var(--ink);
+  line-height: 1.35;
 }
 .npPair {
   display: grid;

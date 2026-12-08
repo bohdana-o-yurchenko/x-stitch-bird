@@ -26,6 +26,26 @@ describe("a project's needs (SPEC §15.71)", () => {
     expect(onFabric(pattern, undefined)).toBe(pattern);
   });
 
+  it("on a base of its own (B42): a plastic or wooden blank of a count, or any fabric of a count — the real fabric let go", () => {
+    const { pattern } = parsePattern(JSON.parse(readFileSync(new URL("../../../tests/fixtures/1.json", import.meta.url), "utf8")), ALL_SYMBOLS);
+    const withRef = { ...pattern, fabricRef: { id: "fabric:dmc-aida-14/White", name: "DMC Aida 14 ct · White" } };
+    const wood = onFabric(withRef, { base: "wood", count: 16 });
+    expect([wood.base, wood.count, wood.fabricRef]).toEqual(["wood", 16, undefined]);
+    expect(needsOf(wood, shoppingList(wood)).fabric).toMatchObject({ base: "wood", count: 16 });
+    const any = onFabric(withRef, { count: 18 });
+    expect([any.base, any.count, any.fabricRef]).toEqual(["fabric", 18, undefined]);
+    expect(withRef.fabricRef).toBeDefined();
+  });
+
+  it("a base of its own is kept as stored; a blank never keeps a fabric's name", () => {
+    for (const fabric of [{ base: "plastic" as const, count: 7 }, { base: "wood" as const, count: 14 }, { count: 16 }]) {
+      const p = { ...newProject(undefined, "Bird"), fabric };
+      expect(cleanProject(JSON.parse(JSON.stringify(p)))).toEqual(p);
+    }
+    expect(cleanProject({ ...newProject(undefined, "Bird"), fabric: { base: "wood", count: 14, ref: "fabric:own-abcd", name: "Mine" } })!.fabric).toEqual({ base: "wood", count: 14 });
+    expect(cleanProject({ ...newProject(undefined, "Bird"), fabric: { base: "stone", count: 14, ref: 5 } })).not.toHaveProperty("fabric");
+  });
+
   it("its file and fabric are kept only when well-formed", () => {
     const file = { id: `img:${"a".repeat(32)}`, name: "bird.oxs", size: 1200, w: 60, h: 40 }, fabric = { ref: "fabric:own-abcd", name: "Mine", count: 16 };
     const p = { ...newProject(undefined, "Bird"), file, fabric };

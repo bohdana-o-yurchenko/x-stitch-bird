@@ -11,7 +11,7 @@ export async function projectNeeds(lib: Library, p: Project, fabric: ProjectFabr
     const f = { ...p.needs.fabric };
     delete f.ref;
     delete f.name;
-    return { ...p.needs, fabric: fabric ? { ...f, base: "fabric", count: fabric.count, ref: fabric.ref, name: fabric.name } : f };
+    return { ...p.needs, fabric: fabric ? { ...f, base: fabric.base ?? "fabric", count: fabric.count, ...(fabric.ref && !fabric.base ? { ref: fabric.ref, name: fabric.name } : {}) } : f };
   }
   const own = p.patternId ? await lib.needsOf(p.patternId, fabric) : null;
   if (own || !p.file) return own;

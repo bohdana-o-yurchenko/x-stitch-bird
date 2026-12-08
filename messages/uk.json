@@ -1381,7 +1381,8 @@
     "number": "Номер",
     "reservedBrand": "Ця назва зарезервована для органайзера з номерами. Оберіть іншу назву бренду.",
     "cancel": "Скасувати",
-    "createBrand": "Додати бренд «{name}»"
+    "createBrand": "Додати бренд «{name}»",
+    "createMaker": "Додати виробника «{name}»"
   },
   "threadsPage": {
     "title": "Муліне",
@@ -2809,6 +2810,11 @@
     "chooseFabric": "Вибрати тканину…",
     "changeFabric": "Змінити…",
     "fabricAsPattern": "Як у схемі",
+    "otherBase": "Основа…",
+    "baseTitle": "На чому вишивається",
+    "baseHint": "Лише для цього проєкту: нитки й розміри перераховуються.",
+    "baseCount": "{base}, {count} ct",
+    "useBase": "Застосувати",
     "recounting": "Перераховую…",
     "needsFailed": "Матеріали не вдалося перерахувати, тому тканина лишилася та сама.",
     "similarPieces": "Схожа тканина",
@@ -2830,7 +2836,8 @@
     "addNamed": "Додати {colour}",
     "swapColour": "Замінити {colour} іншим",
     "typeCodes": "Коди одним рядком",
-    "addProgressLink": "+ Прогрес із Хрестиків чи Pattern Keeper…",
+    "addProgressLink": "Прогрес із Хрестиків чи Pattern Keeper…",
+    "materialsLater": "Матеріали можна додати чи змінити й пізніше — на сторінці проєкту.",
     "kitCardHint": "Усе з набору.",
     "stashCardHint": "Із запасів: чого бракує — у списку покупок.",
     "fabricStashHint": "Відріз із запасів вибирається на сторінці проєкту.",

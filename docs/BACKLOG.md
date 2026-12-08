@@ -26,19 +26,15 @@ Not code, but don't forget: **write to Yulia** — special stitches are released
 
 These are in the stash / projects / shopping work that isn't released yet. Easiest first within each group.
 
-**Projects**
-- **B42** A kitted project on a wooden or plastic base: there is no way to change the base. — S
-- when i specify the needed materials manually there i won't be writing 1.5m. i will be like '1 skein'. so when i finish - i wont't automatically want to substract the 1 skein and then return the remaining 6.5m as 'leftovers''. so there shall be a mechanism to mark 'acually used' or smth.
-new project dialog : manufacturer shall be a dropsown with 'new' option capacity like brands for floss 
-- new project dialog : add a notice that all the meterials can be added then after the project is create 
-- button '+ progress from ....' is almost invisible. i barely noticed it 
-
-**Floss, Beads, Fabrics pages and forms**
-- in stitcher mode the quick filter 'my own' is not usefull i suppose. i fid not use it once. DEBATABLE 
-
 **Editor**
-- **B51** Changing the fabric colour takes up to 20 seconds to show. Find out why. — S
-- allow selecting real world facrics in the editor when we added the mapping for dmc to every fabric. 
+- Real fabrics in the editor show their colour once each catalogue fabric has its DMC match (B58, first point — 109
+  Zweigart colours to match by hand). Picking a real fabric in the side panel's Fabric section is built; it sets the
+  chart's colour only for fabrics with a match (today the 4 DMC ones).
+
+GREAT FABric project rework !! 
+projects base / fabric and patern model. 
+at what level the abstraction lives. at what level the actual fabric is specificed. at what level the project allows to select a fabric from a stash. 
+shell we allow adding truly custom items under a project?? 
 
 ---
 

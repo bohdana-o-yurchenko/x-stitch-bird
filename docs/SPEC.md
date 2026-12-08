@@ -3309,6 +3309,10 @@ The map and the plan: `docs/backlog/navigation.md`.
   Another count: sizes and floss are worked out anew for the project (`ui/projects/needs.ts`); *As in the pattern* takes it
   back. From the stash: pieces of that very fabric first, then similar ones (said so). A piece that doesn't fit any more is
   let go; one on its way is asked about. Finishing asks what's left of the piece: it goes into the stash.
+- **Base** (B42, 2026-12-08): *Base…* beside *Choose fabric…* — fabric, a plastic canvas or a wooden blank, and its
+  count, for the project alone (a kit on wood can be stitched on 16 ct, or on fabric). `Project.fabric` is then
+  `{ base: "plastic" | "wood", count }`, or `{ count }` for any fabric of a count; a real fabric is `{ ref, name, count }`
+  as before (optional fields only — older projects read as they were).
 - **A pattern file** given to a project (`Project.file`) is kept as it came — not one of one's patterns. Stored with the
   account's pictures (no migration), counted in their room, gone with the project. It's read for its crosses and colours.
   The page has it as a card: *Download* (the very file); with the designing role *Open and edit*, which only then makes a
@@ -3322,12 +3326,14 @@ logged first. (Before, one star hid all the others.)
 The New project dialog (`ui/projects/NewProjectDialog.tsx`) after *how* (one of my designs, a pattern file, a kit or
 chart not in the app) is one page, laid out as the project's own:
 - **Left**: its picture (the pattern's, the file's chart, or — without a pattern — *Add a photo…*), the **status**
-  as on the project's page (one button, its menu, what it means under it), started: its dates, and quietly
-  *+ Progress from Хрестики or Pattern Keeper…*.
-- **Right**: name, manufacturer (and crosses, without a pattern); then **Fabric, Floss, Beads** — the project page's
+  as on the project's page (one button, its menu, what it means under it), started: its dates, and
+  *Progress from Хрестики or Pattern Keeper…* — a real button the column wide (it was a faint link, easily missed).
+- **Right**: name, manufacturer — picked or typed (`BrandField`, *Add manufacturer «…»*): one's own projects' makers
+  and designs' designers first, then the well-known kit makers (`KIT_MAKERS`) — (and crosses, without a pattern); then **Fabric, Floss, Beads** — the project page's
   cards, **each with its own kit | stash** (before: one switch for all). From the kit: *All from the kit.* From the
   stash: with a pattern, what's missing goes to the shopping list; without one, what's needed is typed in the card —
-  the fabric's count, cut and real fabric; the colours as a table (`ColourRows`).
+  the fabric's count, cut and real fabric; the colours as a table (`ColourRows`). Under the cards: the materials can be
+  added or changed later, on the project's page.
 - **ColourRows** (also *Edit colours* and *Take from the stash* on the project's page): each colour as every table of
   materials, its amount typed in the row — floss in skeins or metres (a switch in the table's head), beads — and the
   bin; a click on a colour swaps it (the colour picker, nearest first, the amount kept); *+ Add colour…* opens the

@@ -102,6 +102,8 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const mode = useMode();
   const stitching = mode === "stitch" && stash.level !== "none";
   const byPatterns = inPatterns && !stitching, byStash = stitching ? stashFilter : null;
+  // "Only mine" is designing's: stitching, one's own colours are simply in the stash (BACKLOG, dev preview)
+  const ownOnly = onlyMine && !stitching;
   /** Shopping is stitching's: designing, that view is the compact list. */
   const shownView: InventoryView = view === "shopping" && !stitching ? "compact" : view;
   /** The Stash view (BACKLOG B61): stitching, − / + and the amount typed into. */
@@ -124,7 +126,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
     ...[...(wants.items?.values() ?? [])].filter((w) => w.what === kind).map((w) => w.ref),
     ...[...(stash.items?.values() ?? [])].filter((i) => i.what === kind && i.ordered).map((i) => i.ref),
   ]), [buyByRef, wants.items, stash.items, kind]);
-  const keep = (i: Item) => (!onlyMine || !!i.own) && (!byPatterns || !!uses?.has(i.entry.id)) && (!byStash || stashSets[byStash].has(i.entry.id)) && (!shopping || wholeCatalogue || shopSet.has(i.entry.id));
+  const keep = (i: Item) => (!ownOnly || !!i.own) && (!byPatterns || !!uses?.has(i.entry.id)) && (!byStash || stashSets[byStash].has(i.entry.id)) && (!shopping || wholeCatalogue || shopSet.has(i.entry.id));
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<CustomColor | null>(null);
   const [brandAction, setBrandAction] = useState<{ kind: "rename" | "delete"; brand: string } | null>(null);
@@ -151,7 +153,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
     for (const i of items) if (keep(i)) counts.set(i.entry.brand, (counts.get(i.entry.brand) ?? 0) + 1);
     return [...counts].sort(([a], [b]) => (builtIn.includes(a) ? builtIn.indexOf(a) : 99) - (builtIn.includes(b) ? builtIn.indexOf(b) : 99) || a.localeCompare(b));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, onlyMine, byPatterns, uses, builtIn, byStash, stashSets, shopping, wholeCatalogue, shopSet]);
+  }, [items, ownOnly, byPatterns, uses, builtIn, byStash, stashSets, shopping, wholeCatalogue, shopSet]);
   // a bead brand's series (Mill Hill's series, Preciosa's glass): its branches in the brand list
   const seriesOfBrand = (b: string) => {
     const list = countBy(items, (i) => (i.entry.brand === b && keep(i) ? seriesOf(i.entry) : null));
@@ -253,8 +255,10 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
           <div className={s.layout}>
             <MaterialsNav
               quick={[
-                { id: "only-mine", label: t("onlyMine"), on: onlyMine, set: setOnlyMine, count: mine.length },
-                ...(stitching ? [] : [{ id: "in-patterns", label: t("inMyPatterns"), on: inPatterns, set: setInPatterns, count: usedCount ?? (inPatterns ? "…" : "") }]),
+                ...(stitching ? [] : [
+                  { id: "only-mine", label: t("onlyMine"), on: ownOnly, set: setOnlyMine, count: mine.length },
+                  { id: "in-patterns", label: t("inMyPatterns"), on: inPatterns, set: setInPatterns, count: usedCount ?? (inPatterns ? "…" : "") },
+                ]),
               ]}
               stash={!stitching ? undefined : {
                 title: ts("filtersTitle"),
@@ -269,7 +273,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
               seriesOf={kind === "bead" ? (b) => (b === brand ? branches : seriesOfBrand(b)) : undefined}
               series={inSeries}
               onSeries={setSeries}
-              filtering={onlyMine || byPatterns || !!byStash}
+              filtering={ownOnly || byPatterns || !!byStash}
               tools={(b) => (BUILT_IN.has(b) ? null : { rename: () => setBrandAction({ kind: "rename", brand: b }), remove: () => setBrandAction({ kind: "delete", brand: b }) })}
             />
             <section className={s.listSide}>
@@ -329,8 +333,8 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
               )}
               {(threads || failed) && !shown.length && !(byPatterns && !uses) && !(shopping && !wholeCatalogue && !shopSet.size) && (
                 <EmptyState testId="list-empty"
-                  title={onlyMine && threads && !mine.length ? t("emptyTitle") : byPatterns && !usedCount ? t("noneInPatterns") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : t("noMatch")}
-                  hint={onlyMine && threads && !mine.length ? t(kind === "thread" ? "empty" : "emptyBeads") : t("noMatchHint")}>
+                  title={ownOnly && threads && !mine.length ? t("emptyTitle") : byPatterns && !usedCount ? t("noneInPatterns") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : t("noMatch")}
+                  hint={ownOnly && threads && !mine.length ? t(kind === "thread" ? "empty" : "emptyBeads") : t("noMatchHint")}>
                   <div className={home.emptyButtons}>
                     <Button onClick={clearFilters}>{t("clearFilters")}</Button>
                   </div>

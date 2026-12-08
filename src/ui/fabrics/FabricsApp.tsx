@@ -109,6 +109,8 @@ export default function FabricsApp() {
   // the stash only while stitching (SPEC §15.79)
   const stitching = useMode() === "stitch" && stash.level !== "none";
   const byStash = stitching ? stashFilter : null;
+  // "Only mine" is designing's: stitching, one's own colours are simply in the stash (BACKLOG, dev preview)
+  const ownOnly = onlyMine && !stitching;
   /** Shopping is stitching's (BACKLOG B61): designing, that view is the compact list. */
   const shownView: InventoryView = view === "shopping" && !stitching ? "compact" : view;
   const shopping = stitching && shownView === "shopping" && !!stash.items;
@@ -123,9 +125,9 @@ export default function FabricsApp() {
     for (const i of stash.items?.values() ?? []) if (i.what === "fabric" && i.ordered) of(i.ref).coming.push(i);
     return by;
   }, [plan, wants.items, stash.items]);
-  const keep = (i: FabricItem) => (!onlyMine || !!i.own) && (!byStash || stashSets[byStash].has(i.fabric.id)) && (!type || i.fabric.type === type) && (!count || i.fabric.count === count) && (!shopping || wholeCatalogue || shopBy.has(i.fabric.id));
+  const keep = (i: FabricItem) => (!ownOnly || !!i.own) && (!byStash || stashSets[byStash].has(i.fabric.id)) && (!type || i.fabric.type === type) && (!count || i.fabric.count === count) && (!shopping || wholeCatalogue || shopBy.has(i.fabric.id));
   const kept = items.filter(keep);
-  const quickOn = onlyMine || !!byStash;
+  const quickOn = ownOnly || !!byStash;
   const makers = useMemo(() => {
     const counts = new Map<string, number>(FABRIC_MAKERS.map((m) => [m, 0]));
     for (const [m, n] of countBy(kept, (i) => i.fabric.maker)) counts.set(m, n);
@@ -183,8 +185,8 @@ export default function FabricsApp() {
         <div className={s.layout}>
           <MaterialsNav
             testId="fabric-makers"
-            quick={[
-              { id: "only-mine", label: tt("onlyMine"), on: onlyMine, set: setOnlyMine, count: own?.length ?? "" },
+            quick={stitching ? [] : [
+              { id: "only-mine", label: tt("onlyMine"), on: ownOnly, set: setOnlyMine, count: own?.length ?? "" },
             ]}
             stash={!stitching ? undefined : {
               title: ts("filtersTitle"),
@@ -255,8 +257,8 @@ export default function FabricsApp() {
               )}
               {(own || failed) && !shown.length && !(shopping && !wholeCatalogue && !shopBy.size) && (
                 <EmptyState testId="list-empty"
-                  title={onlyMine && own && !own.length ? t("emptyOwnTitle") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : tt("noMatch")}
-                  hint={onlyMine && own && !own.length ? t("emptyOwn") : tt("noMatchHint")}>
+                  title={ownOnly && own && !own.length ? t("emptyOwnTitle") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : tt("noMatch")}
+                  hint={ownOnly && own && !own.length ? t("emptyOwn") : tt("noMatchHint")}>
                   <div className={home.emptyButtons}>
                     <Button onClick={clearFilters}>{tt("clearFilters")}</Button>
                   </div>

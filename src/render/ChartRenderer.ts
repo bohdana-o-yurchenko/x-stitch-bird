@@ -73,6 +73,8 @@ interface ContentKey {
   pattern: Pattern;
   w: number;
   h: number;
+  /** The fabric's colour: changed in place on the same pattern (B51 — it showed only after the next pan or zoom). */
+  fabric: string;
   palette: Palette;
   view: ChartView;
   zoom: number;
@@ -156,7 +158,7 @@ export class ChartRenderer {
   private contentKey(s: ChartScene): ContentKey {
     const u = s.underlay && !s.underlay.editing ? s.underlay : null;
     return {
-      pattern: s.pattern, w: s.pattern.w, h: s.pattern.h, palette: s.palette, view: s.view,
+      pattern: s.pattern, w: s.pattern.w, h: s.pattern.h, fabric: s.pattern.fabric, palette: s.palette, view: s.view,
       zoom: s.viewport.zoom, offX: s.viewport.offX, offY: s.viewport.offY,
       hidden: (s.hidden ?? []).join(), highlight: s.highlight && s.palette[s.highlight] ? s.highlight : null,
       underlay: u ? JSON.stringify([u.crop, u.rect, u.opacity, u.rotation]) : "", image: u?.image ?? null,

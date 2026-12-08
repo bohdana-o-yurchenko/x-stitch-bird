@@ -280,6 +280,14 @@ describe("the chart is kept between frames and drawn again only where it changed
     }
   });
 
+  it("another fabric colour, set on the same pattern, draws it all again at once (B51)", () => {
+    const t = setup();
+    t.p.fabric = "#336699";
+    t.draw();
+    expect(t.c.calls("rect")[0]).toEqual([0, 0, 1200, 800]);
+    expect(t.c.values("fillStyle")).toContain("#336699");
+  });
+
   it("panning by a fraction of a device pixel draws it all again, not blurred", () => {
     const t = setup();
     t.set({ viewport: { zoom: 20, offX: -0.25, offY: 0 } });

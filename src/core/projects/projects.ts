@@ -67,6 +67,25 @@ export const inQueue = (s: Status) => s === "kitting" || s === "gathered" || s =
 export const QUEUE_ORDER: readonly Status[] = ["active", "paused", "planned", "gathered", "kitting", "wish", "done"];
 /** At most this many projects in focus (★, SPEC §15.77): only those being stitched. */
 export const MAX_FOCUS = 3;
+
+/** Well-known makers of kits and charts: the manufacturer field's list before one's own (SPEC §15.71). */
+export const KIT_MAKERS = [
+  "Dimensions", "Lanarte", "Vervaco", "Bucilla", "Mill Hill", "Bothy Threads", "Heritage Crafts", "Permin",
+  "Чарівна Мить", "Абрис Арт",
+] as const;
+
+/** The manufacturer field's choices: one's own (projects' makers, designs' designers) first, then the well-known. */
+export function makerChoices(own: readonly (string | undefined)[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const m of [...own, ...KIT_MAKERS]) {
+    const v = m?.trim();
+    if (!v || seen.has(v.toLocaleLowerCase())) continue;
+    seen.add(v.toLocaleLowerCase());
+    out.push(v);
+  }
+  return out;
+}
 /** In focus: starred and being stitched. */
 export const inFocus = (p: Project) => !!p.starred && p.status === "active";
 
@@ -126,10 +145,16 @@ export interface ProjectFile {
   h: number;
 }
 
-/** A real fabric for a project: its name is kept, so a fabric of one's own that's deleted is still named. */
+/**
+ * What a project is stitched on, its own (B42): a real fabric (its name kept, so a fabric of one's own that's deleted is
+ * still named), any fabric of a count, or a plastic or wooden blank of a count.
+ */
 export interface ProjectFabric {
-  ref: string;
-  name: string;
+  /** Absent: fabric. */
+  base?: "plastic" | "wood";
+  /** A real fabric (fabric only). */
+  ref?: string;
+  name?: string;
   /** Stitches per inch on it (over two threads already folded in). */
   count: number;
 }
@@ -213,7 +238,12 @@ export function keepNeeded(p: Project): Project {
 export const supplyOf = (p: Project, ref: string): string => p.subs?.[ref] ?? ref;
 
 /** The pattern as it's stitched on the project's own fabric: another count — other sizes and other floss. */
-export const onFabric = (pattern: Pattern, fabric: ProjectFabric | undefined): Pattern => (fabric ? { ...pattern, base: "fabric", count: fabric.count, fabricRef: { id: fabric.ref, name: fabric.name } } : pattern);
+export function onFabric(pattern: Pattern, fabric: ProjectFabric | undefined): Pattern {
+  if (!fabric) return pattern;
+  const rest = { ...pattern };
+  delete rest.fabricRef;
+  return { ...rest, base: fabric.base ?? "fabric", count: fabric.count, ...(fabric.ref && !fabric.base ? { fabricRef: { id: fabric.ref, name: fabric.name ?? "" } } : {}) };
+}
 
 /** What the pattern needs, from its shopping list (blends split into their threads, beads in their packs). */
 export function needsOf(pattern: Pattern, list: ShoppingList): Needs {
@@ -267,7 +297,10 @@ function cleanFile(v: unknown): ProjectFile | undefined {
 }
 function cleanFabric(v: unknown): ProjectFabric | undefined {
   const f = v as Partial<Record<keyof ProjectFabric, unknown>> | null;
-  if (!f || typeof f !== "object" || typeof f.ref !== "string" || !REF.test(f.ref) || !f.ref.startsWith("fabric:") || typeof f.name !== "string" || typeof f.count !== "number" || !(f.count >= 2 && f.count <= 80)) return undefined;
+  if (!f || typeof f !== "object" || typeof f.count !== "number" || !(f.count >= 2 && f.count <= 80)) return undefined;
+  if (f.base === "plastic" || f.base === "wood") return { base: f.base, count: f.count };
+  if (f.ref === undefined) return { count: f.count };
+  if (typeof f.ref !== "string" || !REF.test(f.ref) || !f.ref.startsWith("fabric:") || typeof f.name !== "string") return undefined;
   return { ref: f.ref, name: f.name.slice(0, TEXT), count: f.count };
 }
 

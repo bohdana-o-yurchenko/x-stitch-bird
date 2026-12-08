@@ -112,3 +112,17 @@
 - **B65** Never shifts, always the same (SPEC §15.98): every page keeps its shape while it loads (skeletons of what's
   coming), says when it couldn't load with Try again, and every dialog, menu, popover, toast and fold comes and goes
   with the one set of animations; layout shift measured 0 on every page (an e2e test). Audit: `docs/b65-audit.md`.
+- One **date field**: a calendar of the app's own on every date (Log a day, New project, Diary, Admin); My stats by
+  month — a calendar with each day's pictures; the toast's Undo readable on light themes.
+- New project's first step as one list of ways (kit `Choices`); a project with nothing to buy has no empty *What to buy*
+  tab — the all-set line (Start stitching, Mark kitted) in its place.
+- "Actually used" at finishing: already covered — the finish dialog shows what each stash colour took, changeable, and
+  what's left (SPEC §15.82).
+- New project: the **manufacturer** is picked or typed (one's own makers and designers, then well-known kit makers;
+  *Add manufacturer «…»*); a note that the materials can be added later on the project's page; *Progress from Хрестики
+  or Pattern Keeper…* a real button (it was a faint link) (SPEC §15.90).
+- **B42** A project's own **base**: fabric, plastic or wood and its count, for the project alone — a kit on wood no
+  longer stuck (SPEC §15.88).
+- Floss, Beads, Fabrics: *Only mine* is designing's — stitching, it's gone (one's own colours are simply in the stash).
+- **B51** The fabric colour shows at once in the editor: the chart's cached picture didn't know the colour, so it
+  changed only at the next pan, zoom or edit (`render/ChartRenderer.ts`).

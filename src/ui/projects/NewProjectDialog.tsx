@@ -27,6 +27,7 @@ import { Button, ButtonGroup, Card, Checkbox, Choices, GroupItem, Menu, NumberFi
 import { Icon } from "../common/Icon";
 import { showToast } from "../common/PageToast";
 import { DateField } from "../common/DateField";
+import { BrandField } from "../common/BrandField";
 
 type FileRead = NonNullable<Awaited<ReturnType<Library["readFile"]>>>;
 type Step = "how" | "pattern" | "about";
@@ -44,9 +45,11 @@ const isStarted = (st: Status) => st === "active" || st === "paused" || st === "
  * pattern, a card from the stash takes what's needed: the fabric's count and cut, the colours (ColourRows).
  * `pattern`: started from a pattern; `status`: the one to begin with.
  */
-export function NewProjectDialog({ lib, patterns, pattern: given, status: givenStatus, onCreate, onClose }: {
+export function NewProjectDialog({ lib, patterns, makers, pattern: given, status: givenStatus, onCreate, onClose }: {
   lib: Library;
   patterns: PatternSummary[];
+  /** The manufacturer field's choices (`makerChoices`). */
+  makers: readonly string[];
   pattern?: PatternSummary;
   status?: Status;
   onCreate: (p: Project, needs: Needs | null, days?: { day: string; stitches: number }[]) => Promise<boolean>;
@@ -264,7 +267,9 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
                     <Button variant="ghost" size="sm" onClick={() => setImported(null)}>{t("removeIt")}</Button>
                   </>
                 ) : (
-                  <Button variant="ghost" size="sm" className={s.npLink} title={t("progressHint")} onClick={() => void addProgress()} testId="new-add-progress">{t("addProgressLink")}</Button>
+                  <Button size="sm" className={s.npProgressBtn} title={t("progressHint")} onClick={() => void addProgress()} testId="new-add-progress">
+                    <Icon name="history" size={15} />{t("addProgressLink")}
+                  </Button>
                 )}
               </div>
             </aside>
@@ -278,7 +283,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
               <div className={s.npPair}>
                 <label className={fieldClass}>
                   {t("maker")}
-                  <input className={controlClass()} placeholder={t("makerExample")} value={maker} onChange={(e) => setMaker(e.target.value)} data-testid="new-project-maker" />
+                  <BrandField what="maker" size="md" brands={makers} placeholder={t("makerExample")} value={maker} onChange={setMaker} testId="new-project-maker" />
                 </label>
                 {manual && (
                   <label className={fieldClass}>
@@ -310,6 +315,7 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
                   ? <ColourRows kind="beads" items={needs.beads} own={own} onChange={(beads: BeadNeed[]) => setNeeds({ ...needs, beads })} />
                   : hintOf("beads"))}
               </div>
+              <p className={ui.hint} data-testid="new-later">{t("materialsLater")}</p>
             </div>
             {picking && (
               <FabricPickDialog count={needs.fabric.count} onClose={() => setPicking(false)}

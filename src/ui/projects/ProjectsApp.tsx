@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { projectOrder, type ProjectPlan } from "@/core/projects/plan";
-import { inFocus, inQueue, MAX_FOCUS, type Needs, type Project, type Status } from "@/core/projects/projects";
+import { inFocus, inQueue, makerChoices, MAX_FOCUS, type Needs, type Project, type Status } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import { projectsStore } from "@/editor/projects";
 import type { PatternSummary } from "@/editor/types";
@@ -140,7 +140,7 @@ export default function ProjectsApp() {
         </>)}
       </main>
       <HomeFooter />
-      {adding && patterns && <NewProjectDialog lib={lib} patterns={patterns} pattern={adding.pattern} status={adding.status} onClose={() => setAdding(null)} onCreate={create} />}
+      {adding && patterns && <NewProjectDialog lib={lib} patterns={patterns} makers={makerChoices([...(list ?? []).map((p) => p.maker), ...patterns.map((p) => p.designer)])} pattern={adding.pattern} status={adding.status} onClose={() => setAdding(null)} onCreate={create} />}
     </div>
   );
 }
