@@ -8,12 +8,13 @@ import { addProgressDays, deleteProgress } from "@/editor/progress";
 import { moveDate, moveEvent, startedBy } from "@/editor/projects";
 import { changeStatus } from "@/editor/queue";
 import type { Undo } from "@/editor/orders";
-import { DeleteButton, Modal, cx, ui } from "../common/widgets";
+import { DeleteButton, Modal, ui } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import { useChange } from "./changes";
 import { LogDialog, percent, useProgressOf } from "./Progress";
 import s from "./projects.module.css";
 import { buttonClass, ButtonGroup, Card, controlClass, fieldClass, GroupItem, IconButton, Menu } from "../kit";
+import { DateField } from "../common/DateField";
 
 const dayOf = (ms: number) => today(new Date(ms));
 const isStarted = (p: Project) => p.status === "active" || p.status === "paused" || p.status === "done";
@@ -98,16 +99,9 @@ export function Diary({ p, canEdit }: { p: Project; canEdit: boolean }) {
           return (
             <li key={`${r.kind}-${r.day}-${status}`} className={s.event} data-testid="diary-event" data-status={status}>
               {dating === keyOf(r) ? (
-                <input className={cx(controlClass(), s.eventDate)} type="date" autoFocus defaultValue={r.day} max={today()} aria-label={t("changeDate")}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") setDating(null);
-                    if (e.key === "Enter") e.currentTarget.blur();
-                  }}
-                  onBlur={(e) => {
-                    const v = e.currentTarget.value;
-                    setDating(null);
-                    if (v && v !== r.day && v <= today()) redate(r, v);
-                  }} />
+                <DateField className={s.eventDate} value={r.day} max={today()} label={t("changeDate")} defaultOpen testId="event-date-field"
+                  onClose={() => setDating(null)}
+                  onChange={(v) => v !== r.day && v <= today() && redate(r, v)} />
               ) : <span className={s.dayDate}>{date(r.day)}</span>}
               <span className={s.eventName}><span className={s.statusDot} data-status={status} aria-hidden />{label}</span>
               {/* the day it was made stays as it was; a status change can be put right or taken out (switching to try
@@ -183,8 +177,8 @@ function DaysDialog({ p, logged, onClose }: { p: Project; logged: ReadonlySet<st
     <Modal title={t("bulkTitle")} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("addIt"), primary: true, disabled: !days.length, onClick: save }]}>
       <div className={s.form} data-testid="days-dialog">
         <div className={s.npPair}>
-          <label className={fieldClass}>{t("bulkFrom")}<input className={controlClass()} type="date" autoFocus value={from} max={to || today()} onChange={(e) => setFrom(e.target.value)} data-testid="days-from" /></label>
-          <label className={fieldClass}>{t("bulkTo")}<input className={controlClass()} type="date" value={to} min={from} max={today()} onChange={(e) => setTo(e.target.value)} data-testid="days-to" /></label>
+          <label className={fieldClass}>{t("bulkFrom")}<DateField value={from} max={to || today()} onChange={setFrom} testId="days-from" /></label>
+          <label className={fieldClass}>{t("bulkTo")}<DateField value={to} min={from || undefined} max={today()} onChange={setTo} testId="days-to" /></label>
         </div>
         <div className={s.bulkCrosses}>
           <label className={fieldClass}>{t("bulkCrosses")}<input className={controlClass()} inputMode="numeric" value={crosses} onChange={(e) => setCrosses(e.target.value)} data-testid="days-crosses" /></label>

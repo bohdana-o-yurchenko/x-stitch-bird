@@ -19,6 +19,11 @@
   height: 100%;
   object-fit: cover;
 }
+.grow > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .pixelated > img,
 .pixelated > canvas {
   image-rendering: pixelated;

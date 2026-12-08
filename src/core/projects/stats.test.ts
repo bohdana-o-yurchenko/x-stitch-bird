@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { progressId, type ProgressEntry } from "./progress";
 import { newProject, type Project } from "./projects";
-import { yearStats } from "./stats";
+import { monthStats, yearStats } from "./stats";
 
 const at = (d: string) => Date.parse(`${d}T12:00:00`);
 const entry = (p: Project, day: string, stitches: number, minutes?: number): ProgressEntry => ({ id: progressId(p.id, day), project: p.id, day, stitches, ...(minutes ? { minutes } : {}) });
@@ -30,5 +30,18 @@ describe("my stats (SPEC §15.75)", () => {
     expect(y.fastest?.perDay).toBeCloseTo(12_000 / 120, 0);
     // its finish day isn't a day of stitching
     expect([y.daysStitched, y.perDay]).toEqual([0, null]);
+  });
+
+  it("a month, day by day: each day's crosses and projects (most first), the finished, streak and pace so far", () => {
+    const a = { ...newProject("x", "A", at("2026-11-01")), status: "done" as const, started: at("2026-11-01"), finished: at("2026-12-03"), stitches: 6000 };
+    const b = { ...newProject("y", "B", at("2026-11-01")), status: "active" as const, started: at("2026-11-02") };
+    const days = new Map([[a.id, [entry(a, "2026-11-30", 1000), entry(a, "2026-12-01", 300), entry(a, "2026-12-02", 200)]], [b.id, [entry(b, "2026-12-02", 500), entry(b, "2026-12-04", 100)]]]);
+    const m = monthStats([a, b], days, "2026-12", "2026-12-05");
+    expect([m.crosses, m.daysStitched, m.longestStreak, m.perDay]).toEqual([1100, 3, 2, 220]);
+    expect(m.days.get("2026-12-02")?.projects.map((x) => [x.project.name, x.stitches])).toEqual([["B", 500], ["A", 200]]);
+    expect(m.days.get("2026-12-03")).toMatchObject({ crosses: 0, finished: [a] });
+    expect([m.best?.day, m.projects.map((x) => x.project.name)]).toEqual(["2026-12-02", ["B", "A"]]);
+    // a month gone by: the pace over all its days
+    expect(monthStats([a, b], days, "2026-11", "2026-12-05").perDay).toBe(Math.round(1000 / 30));
   });
 });

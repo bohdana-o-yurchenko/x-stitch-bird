@@ -125,9 +125,9 @@
   font-variant-numeric: tabular-nums;
 }
 .runOn {
-  border-color: var(--strong);
-  background: var(--strong);
-  color: var(--on-strong);
+  border-color: var(--chosen);
+  background: var(--chosen);
+  color: var(--on-chosen);
 }
 .runOn small {
   color: inherit;
@@ -233,9 +233,9 @@
   margin-left: 6px;
 }
 .on {
-  background: var(--strong);
-  border-color: var(--strong);
-  color: var(--on-strong);
+  background: var(--chosen);
+  border-color: var(--chosen);
+  color: var(--on-chosen);
 }
 .chartBox {
   flex: 1;

@@ -24,6 +24,7 @@ import { useCoverage } from "../stash/useCoverage";
 import { pickProjectPhoto, useProjectPicture } from "./parts";
 import s from "./projects.module.css";
 import { Button, ButtonGroup, Card, Checkbox, GroupItem, Menu, NumberField, SearchField, buttonClass, controlClass, fieldClass } from "../kit";
+import { DateField } from "../common/DateField";
 
 type FileRead = NonNullable<Awaited<ReturnType<Library["readFile"]>>>;
 type Step = "how" | "pattern" | "about";
@@ -255,8 +256,8 @@ export function NewProjectDialog({ lib, patterns, pattern: given, status: givenS
               {/* started, without a progress file to say when: the dates */}
               {isStarted(status) && !imported && (
                 <div className={s.npDates}>
-                  <label className={fieldClass}>{t("startedField")}<input className={controlClass()} type="date" value={from} max={(status === "done" ? to : "") || today()} onChange={(e) => setFrom(e.target.value)} data-testid="new-started" /></label>
-                  {status === "done" && <label className={fieldClass}>{t("finishedField")}<input className={controlClass()} type="date" value={to} max={today()} onChange={(e) => setTo(e.target.value)} data-testid="new-finished" /></label>}
+                  <label className={fieldClass}>{t("startedField")}<DateField value={from} max={(status === "done" ? to : "") || today()} onChange={setFrom} testId="new-started" /></label>
+                  {status === "done" && <label className={fieldClass}>{t("finishedField")}<DateField value={to} min={from || undefined} max={today()} onChange={setTo} testId="new-finished" /></label>}
                 </div>
               )}
               {/* another app's progress: rarely, so quietly */}

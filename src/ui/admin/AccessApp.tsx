@@ -13,6 +13,7 @@ import { Async } from "../common/Async";
 import home from "../home/home.module.css";
 import s from "./access.module.css";
 import { Button, ButtonGroup, Checkbox, controlClass, GroupItem, RowsSkeleton, SearchField } from "../kit";
+import { DateField } from "../common/DateField";
 
 /** A date input's value from an ISO time, and back (the end of that day, UTC). */
 const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : "");
@@ -114,7 +115,7 @@ function AccountRow({ account, onSaved }: { account: AccountAccess; onSaved: () 
         {draft.plan !== "free" && (
           <label className={s.until}>
             {t("until")}
-            <input className={controlClass()} type="date" value={day(draft.until)} onChange={(e) => setDraft((d) => ({ ...d, until: endOf(e.target.value) }))} />
+            <DateField value={day(draft.until)} onChange={(v) => setDraft((d) => ({ ...d, until: endOf(v) }))} />
           </label>
         )}
         <input className={cx(controlClass(), s.note)} placeholder={t("note")} value={draft.note ?? ""} maxLength={200} onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))} />

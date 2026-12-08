@@ -15,6 +15,7 @@ import { useChange } from "./changes";
 import { ShareDialog } from "./Share";
 import s from "./projects.module.css";
 import { Button, ButtonGroup, Card, Checkbox, GroupItem, Menu, NumberField, controlClass, fieldClass, iconButtonClass } from "../kit";
+import { DateField } from "../common/DateField";
 import { showToast } from "../common/PageToast";
 
 /*
@@ -143,7 +144,7 @@ export function ProgressCard({ p, canEdit, picture }: { p: Project; canEdit: boo
         </div>
       )}
 
-      {sharing && <ShareDialog kind="project" project={p} picture={picture.src} photo={picture.photo} done={done} total={g.total} share={share} forecast={g.forecast?.day ?? null}
+      {sharing && <ShareDialog kind="project" project={p} picture={picture.src} photo={picture.photo} done={done} total={g.total} share={share} forecast={g.forecast?.day ?? null} history={g.days.map((d) => ({ day: d.entry.day, total: d.total }))} best={g.days.reduce((a, d) => Math.max(a, d.stitches), 0)}
         days={p.started && p.finished ? Math.max(1, Math.round((p.finished - p.started) / 86_400_000)) : 0} onClose={() => setSharing(false)} />}
     </Card>
   );
@@ -251,7 +252,7 @@ export function LogDialog({ p, total, doneBefore, entry, onClose }: { p: Project
         {mode === "percent" && !total && <p className={ui.hint}>{t("logNoTotal")}</p>}
         <label className={fieldClass}>
           {t("logDay")}
-          <input className={controlClass()} type="date" value={day} max={today()} onChange={(e) => setDay(e.target.value)} />
+          <DateField value={day} max={today()} onChange={setDay} testId="log-day" />
         </label>
         <Checkbox onChange={(v) => setWithTime(v)} checked={withTime}>
           {t("logTime")}

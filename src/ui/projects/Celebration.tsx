@@ -26,7 +26,8 @@ export function Celebration({ p, picture, onClose }: { p: Project; picture: { sr
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose, sharing]);
-  useEffect(() => (canvas.current ? confetti(canvas.current) : undefined), []);
+  // (the confetti stops when the share dialog takes the congratulations' place)
+  useEffect(() => (canvas.current && !sharing ? confetti(canvas.current) : undefined), [sharing]);
 
   const n = (x: number) => x.toLocaleString(locale);
   const date = (ms: number) => new Date(ms).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
@@ -56,10 +57,12 @@ export function Celebration({ p, picture, onClose }: { p: Project; picture: { sr
           <Button variant="primary" autoFocus onClick={onClose} testId="celebrate-close">{t("celebrateClose")}</Button>
         </div>
       </div>
-      {sharing && <ShareDialog kind="project" project={p} picture={picture.src} photo={picture.photo} done={crosses} total={g.total} share={1} forecast={null}
-        days={p.started && p.finished ? Math.max(1, Math.round((p.finished - p.started) / 86_400_000)) : 0} onClose={() => setSharing(false)} />}
     </div>
   );
+  // Share: the share dialog takes the congratulations' place; closing it closes both
+  if (sharing)
+    return <ShareDialog kind="project" project={p} picture={picture.src} photo={picture.photo} done={crosses} total={g.total} share={1} forecast={null} history={g.days.map((d) => ({ day: d.entry.day, total: d.total }))} best={g.days.reduce((a, d) => Math.max(a, d.stitches), 0)}
+      days={p.started && p.finished ? Math.max(1, Math.round((p.finished - p.started) / 86_400_000)) : 0} onClose={onClose} />;
   return typeof document === "undefined" ? view : createPortal(view, document.body);
 }
 

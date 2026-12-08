@@ -45,7 +45,7 @@
 .danger:hover {
   background: var(--danger);
   border-color: var(--danger);
-  color: #fff;
+  color: var(--on-danger);
 }
 .danger:hover {
   filter: brightness(1.08);
@@ -60,9 +60,9 @@
 }
 /* "on" (a toggle that is pressed) */
 .btn.on {
-  background: var(--strong);
-  border-color: var(--strong);
-  color: var(--on-strong);
+  background: var(--chosen);
+  border-color: var(--chosen);
+  color: var(--on-chosen);
 }
 .busy {
   display: inline-flex;
@@ -108,8 +108,8 @@
   background: var(--sel);
 }
 .tool.on {
-  background: var(--strong);
-  color: var(--on-strong);
+  background: var(--chosen);
+  color: var(--on-chosen);
 }
 .tool:disabled {
   opacity: 0.35;
@@ -136,6 +136,10 @@
 }
 .pager:disabled {
   opacity: 0.35;
+}
+/* a pager that is a link (the stats' years and months): no underline */
+.pager:where(a) {
+  text-decoration: none;
 }
 /* ⋯ that opens a card's or a row's menu */
 .more {

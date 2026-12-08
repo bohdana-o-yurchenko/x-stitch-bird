@@ -205,6 +205,7 @@ textarea.control {
 }
 .switch input:checked::after {
   transform: translateX(13px);
+  background: var(--on-accent); /* white on a dark accent, dark on 310's white one */
 }
 .switch input:disabled {
   opacity: 0.5;

@@ -129,3 +129,74 @@ export function yearStats(projects: readonly Project[], byProject: ReadonlyMap<s
     fastest,
   };
 }
+
+/** A day of a month (the month view's calendar): its crosses, and the projects they went to, most first. */
+export interface MonthDay {
+  day: string;
+  crosses: number;
+  projects: { project: Project; stitches: number }[];
+  /** Projects finished that day. */
+  finished: Project[];
+  /** Only a past project's crosses, put on its finish day — not a day of stitching. */
+  whole: boolean;
+}
+
+export interface MonthStats {
+  /** "2026-12". */
+  month: string;
+  /** The days with anything in them, by "YYYY-MM-DD". */
+  days: Map<string, MonthDay>;
+  crosses: number;
+  daysStitched: number;
+  longestStreak: number;
+  /** Crosses a day over the month's days so far (to today in the month going now). */
+  perDay: number | null;
+  /** The day with the most crosses stitched. */
+  best: MonthDay | null;
+  finished: Project[];
+  /** The projects stitched in the month, most crosses first. */
+  projects: { project: Project; stitches: number }[];
+}
+
+/** One month of stitching, day by day (the month view and its share picture): worked out as the year is. */
+export function monthStats(projects: readonly Project[], byProject: ReadonlyMap<string, readonly ProgressEntry[]>, month: string, today: string): MonthStats {
+  const mine = crossDays(projects, byProject).filter((d) => d.day.startsWith(`${month}-`) && d.stitches > 0);
+  const finished = projects.filter((p) => p.status === "done" && p.finished !== undefined && dayOf(p.finished).startsWith(`${month}-`));
+  const days = new Map<string, MonthDay>();
+  const of = (day: string) => {
+    if (!days.has(day)) days.set(day, { day, crosses: 0, projects: [], finished: [], whole: true });
+    return days.get(day)!;
+  };
+  const totals = new Map<string, { project: Project; stitches: number }>();
+  for (const d of mine) {
+    const row = of(d.day);
+    row.crosses += d.stitches;
+    row.whole &&= d.whole;
+    const at = row.projects.find((x) => x.project.id === d.project.id);
+    if (at) at.stitches += d.stitches;
+    else row.projects.push({ project: d.project, stitches: d.stitches });
+    const t = totals.get(d.project.id) ?? { project: d.project, stitches: 0 };
+    t.stitches += d.stitches;
+    totals.set(d.project.id, t);
+  }
+  for (const p of finished) of(dayOf(p.finished!)).finished.push(p);
+  for (const row of days.values()) row.projects.sort((a, b) => b.stitches - a.stitches);
+
+  const logged = mine.filter((d) => !d.whole);
+  const dayList = [...new Set(logged.map((d) => d.day))];
+  const last = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7), 0)).toISOString().slice(0, 10);
+  const end = last > today ? today : last;
+  const span = end >= `${month}-01` ? Number(end.slice(8, 10)) : 0;
+  const stitched = [...days.values()].filter((d) => !d.whole);
+  return {
+    month,
+    days,
+    crosses: mine.reduce((n, d) => n + d.stitches, 0),
+    daysStitched: dayList.length,
+    longestStreak: streaks(dayList, end).longest,
+    perDay: span && logged.length ? Math.round(logged.reduce((n, d) => n + d.stitches, 0) / span) : null,
+    best: stitched.sort((a, b) => b.crosses - a.crosses)[0] ?? null,
+    finished,
+    projects: [...totals.values()].sort((a, b) => b.stitches - a.stitches),
+  };
+}

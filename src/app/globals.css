@@ -17,8 +17,10 @@
   --edge: color-mix(in srgb, var(--ink) 22%, transparent); /* outline of colour swatches and key icons: visible around white and around black, in any theme */
   --accent: #b5452f;
   --on-accent: #fff;
-  --strong: var(--ink); /* "on" state of toggles, toasts, tooltips */
+  --strong: var(--ink); /* toasts, tooltips: dark on a light page */
   --on-strong: #fff;
+  --chosen: var(--accent); /* the chosen one of a view switch / bar, a pressed toggle, the current tool */
+  --on-chosen: var(--on-accent);
   --accent2: #2f5d62;
   --sel: color-mix(in srgb, var(--accent) 11%, var(--panel));
   --sel2: color-mix(in srgb, var(--accent) 7%, var(--panel));
@@ -26,8 +28,15 @@
   --warn-line: #ebd28e;
   --danger: #b3261e;
   --danger-bg: #fbe8e6;
+  --on-danger: #fff;
+  --success: #2f8a52;
+  --success-bg: color-mix(in srgb, var(--success) 8%, var(--surface));
   --stage: #e9e2d5;
   --shadow: 0 1px 2px rgba(60, 40, 20, 0.08), 0 4px 16px rgba(60, 40, 20, 0.06);
+  /* tinted by the theme's ink; the dark themes set their own */
+  --shadow-raised: 0 1px 3px color-mix(in srgb, var(--ink) 18%, transparent); /* the chosen one raised in a tray */
+  --shadow-lg: 0 20px 60px color-mix(in srgb, var(--ink) 25%, transparent); /* dialogs, toasts */
+  --backdrop: color-mix(in srgb, var(--ink) 35%, transparent); /* behind a dialog */
   --radius-sm: 6px; /* inputs, small buttons, menu rows */
   --radius: 8px; /* buttons, button groups */
   --radius-lg: 12px; /* cards, popovers */
@@ -108,6 +117,11 @@
   --warn-line: #8a7643;
   --danger: #ff6e6e;
   --danger-bg: #43282f;
+  --on-danger: #1d1e27;
+  --success: #50fa7b;
+  --shadow-raised: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.6);
+  --backdrop: rgba(0, 0, 0, 0.55);
   --stage: #1a1b22;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.3);
   /* symbols are drawn light here: a hand-drawn symbol's cut-out shows dark */
@@ -138,6 +152,11 @@
   --warn-line: #7a6a3a;
   --danger: #ff6e6e;
   --danger-bg: #3a1f22;
+  --on-danger: #000000;
+  --success: #4ade80;
+  --shadow-raised: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.6);
+  --backdrop: rgba(0, 0, 0, 0.7);
   --stage: #000000;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 4px 16px rgba(0, 0, 0, 0.6);
   --cut-out: var(--bg);

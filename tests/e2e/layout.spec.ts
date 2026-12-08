@@ -57,7 +57,7 @@ for (const path of ["/en", "/en/start", "/en/editor", "/en/stitches", "/en/help"
     expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
   });
 
-for (const path of ["/en/patterns", "/en/threads", "/en/beads", "/en/fabrics", "/en/shopping", "/en/projects", "/en/projects/stats", "/en/account", "/en/stats", "/en/access"])
+for (const path of ["/en/patterns", "/en/threads", "/en/beads", "/en/fabrics", "/en/shopping", "/en/projects", "/en/projects/stats", "/en/projects/stats/2026-01", "/en/account", "/en/stats", "/en/access"])
   test(`signed in, ${path} doesn't shift while it loads`, async ({ page }) => {
     await watchShifts(page);
     await signedIn(page);

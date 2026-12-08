@@ -1,7 +1,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(40, 30, 20, 0.35);
+  background: var(--backdrop);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -11,7 +11,7 @@
 .modal {
   background: var(--panel);
   border-radius: 14px;
-  box-shadow: 0 20px 60px rgba(40, 25, 10, 0.25);
+  box-shadow: var(--shadow-lg);
   width: min(560px, 100%);
   max-height: 90vh;
   display: flex;

@@ -87,7 +87,8 @@
   box-sizing: border-box;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 28px 20px 72px;
+  /* as much under the content as over it: the footer is sticky, so more would only make a page that fits scroll */
+  padding: 28px 20px;
   display: flex;
   flex-direction: column;
   gap: 28px;

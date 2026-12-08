@@ -22,7 +22,7 @@
   background: var(--strong);
   color: var(--on-strong);
   font-size: 14px;
-  box-shadow: 0 8px 30px rgba(20, 12, 4, 0.28);
+  box-shadow: var(--shadow-lg);
 }
 .toast:has(.close) {
   padding-right: 12px;
@@ -31,7 +31,15 @@
   flex: none;
   background: transparent;
   color: inherit;
-  border-color: rgba(255, 255, 255, 0.45);
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+/* on the toast's dark (light themes) or coloured (550, 310) ground: a tint of its own text, never the page's --sel */
+.toast .action:hover {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  border-color: color-mix(in srgb, currentColor 70%, transparent);
+}
+.close:hover {
+  opacity: 1;
 }
 .close {
   flex: none;

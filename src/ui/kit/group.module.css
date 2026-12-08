@@ -31,8 +31,8 @@
 }
 .seg > a[aria-current],
 .seg > button.on {
-  background: var(--strong);
-  color: var(--on-strong);
+  background: var(--chosen);
+  color: var(--on-chosen);
 }
 .seg.sm > button {
   padding: 3px 8px;
@@ -65,7 +65,7 @@
 .pill > button.on {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-raised);
 }
 
 /* icons in tiles, the chosen one ringed */
@@ -194,8 +194,8 @@
   background: var(--sel);
 }
 .bar > button.on {
-  background: var(--strong);
-  color: var(--on-strong);
+  background: var(--chosen);
+  color: var(--on-chosen);
 }
 
 /* a tinted tray, the chosen one raised on it (the chart's Colour / Both / Symbols) */
@@ -226,7 +226,7 @@
   background: var(--surface);
   color: var(--ink);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(40, 25, 10, 0.18);
+  box-shadow: var(--shadow-raised);
 }
 
 .seg > button:disabled,

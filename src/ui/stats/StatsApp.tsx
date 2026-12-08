@@ -10,7 +10,8 @@ import { useIsAdmin } from "../account/useIsAdmin";
 import { Async } from "../common/Async";
 import home from "../home/home.module.css";
 import s from "./stats.module.css";
-import { ButtonGroup, controlClass, GroupItem, numClass, SearchField, Table, TableSkeleton, type Column } from "../kit";
+import { ButtonGroup, GroupItem, numClass, SearchField, Table, TableSkeleton, type Column } from "../kit";
+import { DateField } from "../common/DateField";
 
 const RANGES = ["all", "7", "30", "90", "custom"] as const;
 type Range = (typeof RANGES)[number];
@@ -111,11 +112,11 @@ export default function StatsApp() {
             <div className={s.dates}>
               <label>
                 {t("from")}
-                <input className={controlClass()} type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
+                <DateField value={from} max={to || undefined} onChange={setFrom} testId="stats-from" />
               </label>
               <label>
                 {t("to")}
-                <input className={controlClass()} type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
+                <DateField value={to} min={from || undefined} onChange={setTo} testId="stats-to" />
               </label>
             </div>
           )}

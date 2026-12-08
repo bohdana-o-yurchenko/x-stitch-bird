@@ -19,6 +19,7 @@ those audits and SPEC §15.97–15.99.
 | Dropdown | `Select` (native) — `options` keep the value's type |
 | Pick or create (brand, maker) | `Combobox`; brands: `common/BrandField` |
 | Text / search / number | `TextField`, `SearchField`, `NumberField`; a raw input takes `controlClass()` / `fieldClass` |
+| A day (date) | `common/DateField` (the kit's `DateField` with the app's texts) — value `"YYYY-MM-DD"`, `min` / `max`; a month grid on its own: `Calendar` |
 | Label + control + hint + error | `Field` |
 | Checkbox / switch / radio | `Checkbox`, `Switch`, `Radio` |
 | One of several, a view switch, filters | `ButtonGroup` + `GroupItem` (`mode="radio"` a choice, `mode="pressed"` views / filters) |

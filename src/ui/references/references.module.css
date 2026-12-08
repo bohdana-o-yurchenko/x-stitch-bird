@@ -98,8 +98,8 @@
   background: var(--sel);
 }
 .bar button.on {
-  background: var(--strong);
-  color: var(--on-strong);
+  background: var(--chosen);
+  color: var(--on-chosen);
 }
 .colour {
   width: 26px;

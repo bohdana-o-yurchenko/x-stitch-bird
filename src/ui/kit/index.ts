@@ -10,6 +10,7 @@ export { controlClass, fieldClass, type ControlSize } from "./control";
 export { Select, type SelectOption } from "./Select";
 export { TextField, SearchField } from "./TextField";
 export { NumberField } from "./NumberField";
+export { DateField, Calendar, formatDay, weekStart, type IsoDay, type CalendarTexts } from "./DateField";
 export { Checkbox, Radio, Switch } from "./Checkbox";
 export { Combobox, type ComboOption } from "./Combobox";
 export { ButtonGroup, GroupItem, Tabs, groupClass, groupOnClass, type GroupOption, type GroupLook } from "./ButtonGroup";

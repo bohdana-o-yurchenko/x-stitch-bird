@@ -28,9 +28,9 @@
 }
 /* nothing missing: a success */
 .success {
-  color: #2f8a52;
-  border-color: color-mix(in srgb, #2f8a52 50%, transparent);
-  background: color-mix(in srgb, #2f8a52 8%, var(--surface));
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 50%, transparent);
+  background: var(--success-bg);
   font-weight: 600;
 }
 .faded {

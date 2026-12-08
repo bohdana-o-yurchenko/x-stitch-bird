@@ -1,0 +1,151 @@
+/* The date field and its calendar (B66): in the theme's colours, the same in every browser. */
+
+/* the control: the day on the left, the calendar mark on the right; wide enough for any day, so it never jumps */
+.field {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 9.5em;
+  text-align: left;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.field:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+.field[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+.field[data-invalid] {
+  border-color: var(--danger);
+}
+.field:disabled {
+  cursor: default;
+}
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.field[data-empty] .value {
+  color: var(--muted);
+}
+.icon {
+  flex: none;
+  color: var(--muted);
+}
+.field[aria-expanded="true"] .icon {
+  color: var(--accent);
+}
+
+.popover {
+  padding: 10px;
+}
+
+.calendar {
+  --cell: 34px;
+  display: grid;
+  gap: 4px;
+  width: calc(var(--cell) * 7);
+  font-size: 13px;
+  user-select: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.arrow {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  padding: 0;
+}
+.arrow:disabled {
+  opacity: 0.35;
+  background: transparent;
+}
+.month {
+  flex: 1;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, var(--cell));
+}
+.weekdays span {
+  height: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-transform: lowercase;
+}
+.days {
+  grid-auto-rows: var(--cell);
+}
+
+.day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 1px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.day[data-outside] {
+  color: var(--muted);
+  opacity: 0.6;
+}
+.day:hover:not(:disabled) {
+  background: var(--sel);
+}
+.day:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+/* today: a ring; the chosen day: filled */
+.day[aria-current="date"] {
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.day[aria-pressed="true"],
+.day[aria-pressed="true"]:hover {
+  background: var(--chosen);
+  color: var(--on-chosen);
+  font-weight: 600;
+  opacity: 1;
+  box-shadow: none;
+}
+.day[aria-pressed="true"]:focus-visible {
+  outline-offset: 1px;
+}
+.day:disabled {
+  opacity: 0.3;
+  cursor: default;
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+.foot {
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
