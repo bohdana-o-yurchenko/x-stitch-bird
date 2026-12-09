@@ -65,6 +65,13 @@ describe("a push over a base rev", () => {
     expect((await db.sql`select rev from user_items where id = 'stash:dmc:310'`)[0]!.rev).toBe(3);
   });
 
+  it("a push carrying several changes remembers each: a resend of any of them is known", async () => {
+    await sync.pushItem(u, "stash", "stash:dmc:9", t("dmc:9", 3) as never, 0, { ...tok("c3"), changeIds: ["c1", "c2", "c3"] });
+    const r = (await sync.pull(u, 0)).records[0]!;
+    expect(r.recent).toEqual(["c3", "c2", "c1"]);
+    expect(await sync.pushItem(u, "stash", "stash:dmc:9", t("dmc:9", 9) as never, 0, { ...tok("c2"), changeIds: ["c1", "c2"] })).toMatchObject({ ok: true, record: { rev: 1, data: { skeins: 3 } } });
+  });
+
   it("a removal is a tombstone over the rev; removing what isn't there: gone; removed twice: the tombstone", async () => {
     expect(await push("dmc:1", null, 0)).toMatchObject({ ok: false, error: "gone" });
     await push("dmc:1", t("dmc:1"), 0);

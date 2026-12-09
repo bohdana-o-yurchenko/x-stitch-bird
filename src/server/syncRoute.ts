@@ -1,6 +1,6 @@
 import { ERROR_STATUS, type SyncError } from "@/core/sync/errors";
 import { PULL_PAGE } from "@/core/sync/records";
-import { H } from "@/core/sync/schema";
+import { H, MAX_PUSH_CHANGES } from "@/core/sync/schema";
 import type { Token } from "./sync";
 
 /** A refused sync request: its code (B68 §13.3) with the status it goes with, and anything more (the server's copy). */
@@ -19,6 +19,7 @@ export function tokenOf(req: Request): Token {
   return {
     clientId: short(req.headers.get(H.clientId), 64),
     changeId: short(req.headers.get(H.changeId), 64),
+    changeIds: (req.headers.get(H.changeIds) ?? "").split(",").flatMap((c) => short(c.trim(), 64) ?? []).slice(0, MAX_PUSH_CHANGES),
     appVersion: short(req.headers.get(H.appVersion), 20),
     schema: schema !== null && /^\d{1,5}$/.test(schema) ? Number(schema) : null,
   };

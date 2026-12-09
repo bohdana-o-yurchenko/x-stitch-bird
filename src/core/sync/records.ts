@@ -17,6 +17,8 @@ export interface SyncRecord {
   changedBy?: string | null;
   changeId?: string | null;
   appVersion?: string | null;
+  /** The last changes applied to it, by id: a device drops its waiting ones that are in already (§13.1 A6). */
+  recent?: string[];
 }
 
 /** A pattern as the pull carries it: its header only (the document comes on its own, §15.10). */

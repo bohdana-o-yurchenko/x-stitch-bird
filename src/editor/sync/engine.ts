@@ -1,0 +1,582 @@
+import { changeOf } from "@/core/changes/registry";
+import type { ItemKindId } from "@/core/items/items";
+import { backoff, classify, MAX_REDO, NOT_SYNCED_AFTER, OFFLINE_AFTER, type Answer, type Outcome } from "@/core/sync/classify";
+import { noticesFor, type Notice } from "@/core/sync/notice";
+import { baseOf, newChangeId, rebase, type Entry, type Item } from "@/core/sync/rebase";
+import type { PullPage, SyncRecord } from "@/core/sync/records";
+import { MAX_PUSH_CHANGES, SCHEMA } from "@/core/sync/schema";
+import { recKey, type LocalStore, type Meta, type Problem, type Rec } from "./store";
+
+/*
+ * The records engine on a device (B68 §7): the person's changes are written here at once — the item and its outbox
+ * entry in one transaction — and the sync cycle runs behind: pull what changed since the cursor, merge it with what
+ * waits (redo the waiting changes on the newer copy), push the outbox in order. Only one tab runs the cycle (the
+ * leader); the others write into the same outbox and hear what changed. Every failure is kept and said (§13), never a
+ * silent loss.
+ */
+
+export interface Transport {
+  pull(since: number, o: { pending: number }): Promise<Answer>;
+  /** `changeIds`: every change the push carries, oldest first (the last one names the push). */
+  put(kind: ItemKindId, id: string, data: Item, baseRev: number, changeIds: string[]): Promise<Answer>;
+  del(kind: ItemKindId, id: string, baseRev: number, changeIds: string[]): Promise<Answer>;
+}
+
+export type SyncState = "loading" | "synced" | "syncing" | "offline" | "notSynced" | "attention";
+
+export interface SyncStatus {
+  state: SyncState;
+  /** Changes not confirmed by the account yet, in all and by kind. */
+  pending: number;
+  pendingByKind: Partial<Record<ItemKindId, number>>;
+  problems: number;
+  lastSynced: number | null;
+  /** The whole sync stopped (§13.1 D): signed out, or the app is older than the account's data. */
+  stopped: "session" | "update_app" | null;
+  /** The first full read hasn't finished: a kind's list isn't whole yet. */
+  firstPull: boolean;
+  /** …and the last try at it failed: the page says so, with Try again (§17.2). */
+  firstPullFailed: boolean;
+}
+
+/** Something the person should hear of (a toast, and the Problems list). */
+export type SyncEvent = { type: "notice"; notice: Notice } | { type: "problem"; problem: Problem } | { type: "stopped"; why: "session" | "update_app" };
+
+export interface EngineOptions {
+  store: LocalStore;
+  transport: Transport;
+  /** The kinds kept here (moved to the engine); the pull's other kinds are left to their old stores. */
+  kinds: readonly ItemKindId[];
+  /** Is the browser online, by its own word (navigator.onLine). */
+  online?: () => boolean;
+  now?: () => number;
+  random?: () => number;
+  /** Timers (tests drive them). */
+  setTimeout?: (f: () => void, ms: number) => unknown;
+  clearTimeout?: (t: unknown) => void;
+  /** Debounce after a change before syncing. */
+  syncAfter?: number;
+  /** Another tab's news: a message to the others, and how this one hears theirs (BroadcastChannel). */
+  channel?: { post(m: unknown): void; listen(f: (m: unknown) => void): () => void };
+  /** Runs `lead` once this tab holds the sync lock (navigator.locks); absent: always the leader. */
+  lock?: (lead: () => void) => void;
+}
+
+type Listener = (kinds: ReadonlySet<ItemKindId>) => void;
+
+export class SyncEngine {
+  private recs = new Map<string, Rec>();
+  private outboxCache: Entry[] = [];
+  private problemList: Problem[] = [];
+  private meta: Meta = { cursor: 0, clientId: "", kinds: [], lastSynced: null, persistAsked: false };
+  private listeners = new Set<Listener>();
+  private eventListeners = new Set<(e: SyncEvent) => void>();
+  private statusListeners = new Set<() => void>();
+  private running = false;
+  private again = false;
+  private timer: unknown = null;
+  private failures = 0;
+  private connectFailures = 0;
+  private failingSince: number | null = null;
+  private stopped: SyncStatus["stopped"] = null;
+  private leader: boolean;
+  private closed = false;
+  private loaded = false;
+  private firstPullDone = false;
+  private readonly now: () => number;
+  private readonly kinds: Set<ItemKindId>;
+  private statusCache: SyncStatus | null = null;
+  private unlisten: (() => void) | null = null;
+  /** Resolved once the local database is read. */
+  readonly ready: Promise<void>;
+
+  constructor(private o: EngineOptions) {
+    this.now = o.now ?? Date.now;
+    this.kinds = new Set(o.kinds);
+    this.leader = !o.lock;
+    this.ready = this.load();
+  }
+
+  // ——— reading ———
+
+  private async load() {
+    const { records, outbox, problems, meta } = await this.o.store.load();
+    for (const r of records) this.recs.set(recKey(r.kind, r.id), r);
+    this.outboxCache = outbox;
+    this.problemList = problems;
+    this.meta = { cursor: 0, clientId: "", kinds: [], lastSynced: null, persistAsked: false, ...meta };
+    // a kind not read in full yet (moved over since the last pull): everything is read again from 0
+    const missing = [...this.kinds].filter((k) => !this.meta.kinds.includes(k));
+    const fresh: Partial<Meta> = {};
+    if (!this.meta.clientId) fresh.clientId = `c-${newChangeId()}`;
+    if (missing.length) fresh.cursor = 0;
+    if (Object.keys(fresh).length) {
+      this.meta = { ...this.meta, ...fresh };
+      await this.o.store.write({ meta: fresh });
+    }
+    this.firstPullDone = !missing.length;
+    this.loaded = true;
+    this.unlisten = this.o.channel?.listen((m) => void this.hear(m)) ?? null;
+    if (this.o.lock)
+      this.o.lock(() => {
+        this.leader = true;
+        this.schedule(0);
+      });
+    else this.schedule(0);
+    this.changed(new Set(this.kinds));
+  }
+
+  get clientId() {
+    return this.meta.clientId;
+  }
+
+  /** A kind's items as the person sees them (pending changes in). */
+  items(kind: ItemKindId): Map<string, Item> {
+    const out = new Map<string, Item>();
+    for (const r of this.recs.values()) {
+      if (r.kind !== kind) continue;
+      const v = r.view !== undefined ? r.view : r.server;
+      if (v) out.set(r.id, v);
+    }
+    return out;
+  }
+
+  get(kind: ItemKindId, id: string): Item | null {
+    const r = this.recs.get(recKey(kind, id));
+    return r ? (r.view !== undefined ? r.view : r.server) : null;
+  }
+
+  /** Whether a kind's list is whole here: read in full once (§17.2: until then, its skeleton). */
+  hasKind(kind: ItemKindId): boolean {
+    return this.loaded && (this.firstPullDone || this.meta.kinds.includes(kind));
+  }
+
+  subscribe(l: Listener): () => void {
+    this.listeners.add(l);
+    return () => this.listeners.delete(l);
+  }
+
+  onEvent(l: (e: SyncEvent) => void): () => void {
+    this.eventListeners.add(l);
+    return () => this.eventListeners.delete(l);
+  }
+
+  onStatus(l: () => void): () => void {
+    this.statusListeners.add(l);
+    return () => this.statusListeners.delete(l);
+  }
+
+  private changed(kinds: ReadonlySet<ItemKindId>) {
+    if (kinds.size) this.listeners.forEach((l) => l(kinds));
+    this.statusChanged();
+  }
+
+  private statusChanged() {
+    this.statusCache = null;
+    this.statusListeners.forEach((l) => l());
+  }
+
+  private emit(e: SyncEvent) {
+    this.eventListeners.forEach((l) => l(e));
+  }
+
+  status(): SyncStatus {
+    if (this.statusCache) return this.statusCache;
+    const pendingByKind: Partial<Record<ItemKindId, number>> = {};
+    for (const e of this.outboxCache) pendingByKind[e.kind] = (pendingByKind[e.kind] ?? 0) + 1;
+    const online = (this.o.online?.() ?? true) && this.connectFailures < OFFLINE_AFTER;
+    const state: SyncState = !this.loaded ? "loading"
+      : this.stopped || this.problemList.length ? "attention"
+      : !online ? "offline"
+      : this.failingSince !== null && this.now() - this.failingSince > NOT_SYNCED_AFTER ? "notSynced"
+      : this.running ? "syncing"
+      : "synced";
+    return (this.statusCache = { state, pending: this.outboxCache.length, pendingByKind, problems: this.problemList.length, lastSynced: this.meta.lastSynced, stopped: this.stopped, firstPull: !this.firstPullDone, firstPullFailed: !this.firstPullDone && (this.failures > 0 || !!this.stopped) });
+  }
+
+  problems(): readonly Problem[] {
+    return this.problemList;
+  }
+
+  pending(): number {
+    return this.outboxCache.length;
+  }
+
+  // ——— changing ———
+
+  /**
+   * A change made here (§7.3): run on the item as it's seen, written with its outbox entry in one transaction, shown
+   * at once, synced behind. "nothing": it has nothing to do; it throws when this device can't store it (E1).
+   */
+  async apply(kind: ItemKindId, id: string, change: string, args: unknown[]): Promise<"done" | "clamped" | "nothing"> {
+    const [r] = await this.applyMany([{ kind, id, change, args }]);
+    return r!;
+  }
+
+  /** Several changes at once (an order, a finished project's materials): all written in one transaction. */
+  async applyMany(changes: { kind: ItemKindId; id: string; change: string; args: unknown[] }[]): Promise<("done" | "clamped" | "nothing")[]> {
+    await this.ready;
+    const def = (c: string) => {
+      const d = changeOf(c);
+      if (!d) throw new Error(`No change ${c}`);
+      return d;
+    };
+    const results: ("done" | "clamped" | "nothing")[] = [], put = new Map<string, Rec>(), add: Entry[] = [];
+    for (const c of changes) {
+      const key = recKey(c.kind, c.id), rec = put.get(key) ?? this.recs.get(key) ?? { kind: c.kind, id: c.id, rev: 0, server: null };
+      const seen = rec.view !== undefined ? rec.view : rec.server;
+      const out = def(c.change).run(seen, ...c.args);
+      if (out === "nothing") {
+        results.push("nothing");
+        continue;
+      }
+      const baseRev = this.outboxCache.find((e) => e.kind === c.kind && e.id === c.id)?.baseRev ?? rec.rev;
+      add.push({ kind: c.kind, id: c.id, change: c.change, args: c.args, baseRev, base: baseOf(c.change, seen), changeId: newChangeId(), at: this.now() });
+      put.set(key, { ...rec, view: out.item as Item | null });
+      results.push(out.clamped ? "clamped" : "done");
+    }
+    if (!add.length) return results;
+    await this.o.store.write({ put: [...put.values()], addEntries: add });
+    for (const [k, r] of put) this.recs.set(k, r);
+    this.outboxCache.push(...add);
+    this.changed(new Set(changes.map((c) => c.kind)));
+    this.o.channel?.post({ t: "changed", keys: [...put.values()].map((r) => [r.kind, r.id]) });
+    this.schedule(this.o.syncAfter ?? 400);
+    return results;
+  }
+
+  // ——— the cycle ———
+
+  /** Runs a cycle soon (after `ms`), unless one is already due sooner. */
+  schedule(ms = 0) {
+    if (this.closed) return;
+    if (!this.leader) {
+      if (ms === 0) this.o.channel?.post({ t: "sync" });
+      return;
+    }
+    const st = this.o.setTimeout ?? ((f: () => void, t: number) => setTimeout(f, t));
+    const ct = this.o.clearTimeout ?? ((t: unknown) => clearTimeout(t as ReturnType<typeof setTimeout>));
+    if (this.timer !== null) ct(this.timer);
+    this.timer = st(() => {
+      this.timer = null;
+      void this.sync();
+    }, ms);
+  }
+
+  /** One cycle now: pull, merge, push (§7.7). Only the leader runs it. */
+  async sync(): Promise<void> {
+    await this.ready;
+    if (this.closed || !this.leader) return;
+    if (this.stopped) return;
+    if (this.running) {
+      this.again = true;
+      return;
+    }
+    this.running = true;
+    this.statusChanged();
+    let wait: number | null = null;
+    try {
+      await this.pullAll();
+      await this.pushAll();
+      this.failures = 0;
+      this.connectFailures = 0;
+      this.failingSince = null;
+      this.meta.lastSynced = this.now();
+      await this.o.store.write({ meta: { lastSynced: this.meta.lastSynced } });
+    } catch (e) {
+      if (e instanceof Transient) {
+        this.failures++;
+        if (e.offline) this.connectFailures++;
+        this.failingSince ??= this.now();
+        wait = e.after ?? backoff(this.failures, this.o.random?.() ?? Math.random());
+      } else if (e instanceof Stop) {
+        this.stopped = e.why;
+        this.emit({ type: "stopped", why: e.why });
+      } else throw e;
+    } finally {
+      this.running = false;
+      this.statusChanged();
+      this.o.channel?.post({ t: "status" });
+    }
+    if (this.again) {
+      this.again = false;
+      this.schedule(0);
+    } else if (wait !== null) this.schedule(wait);
+    else if (this.outboxCache.length) this.schedule(0);
+  }
+
+  private async pullAll() {
+    let cursor = this.meta.cursor;
+    // a full read again (reset, or a kind moved over): what isn't in it goes, unless changes wait for it
+    let seen: Set<string> | null = cursor === 0 && this.recs.size ? new Set() : null;
+    for (;;) {
+      const page = await this.call<PullPage>(() => this.o.transport.pull(cursor, { pending: this.outboxCache.length }));
+      if (page.reset) {
+        cursor = 0;
+        seen = new Set();
+        continue;
+      }
+      if (!Array.isArray(page.records) || typeof page.next !== "number") throw new Transient(false);
+      const outbox = await this.o.store.outbox();
+      this.outboxCache = outbox;
+      const put: Rec[] = [], update: Entry[] = [], remove: number[] = [], kinds = new Set<ItemKindId>(), notices: Notice[] = [];
+      for (const r of page.records) {
+        if (!this.kinds.has(r.kind)) continue;
+        seen?.add(recKey(r.kind, r.id));
+        if (r.v > SCHEMA) throw new Stop("update_app");
+        const merged = this.merge(r, outbox.filter((e) => e.kind === r.kind && e.id === r.id));
+        if (!merged) continue;
+        put.push(merged.rec);
+        update.push(...merged.update);
+        remove.push(...merged.remove);
+        notices.push(...merged.notices);
+        kinds.add(r.kind);
+      }
+      const done = !page.more;
+      if (done && seen) {
+        for (const [k, r] of this.recs)
+          if (!seen.has(k) && this.kinds.has(r.kind) && !outbox.some((e) => recKey(e.kind, e.id) === k) && r.server) {
+            put.push({ ...r, server: null, rev: 0 });
+            kinds.add(r.kind);
+          }
+      }
+      const meta: Partial<Meta> = { cursor: page.next, ...(done ? { kinds: [...new Set([...this.meta.kinds, ...this.kinds])] } : {}) };
+      await this.o.store.write({ put, updateEntries: update, removeEntries: remove, meta });
+      for (const r of put) this.recs.set(recKey(r.kind, r.id), r);
+      this.outboxCache = this.outboxCache.filter((e) => !remove.includes(e.key!)).map((e) => update.find((u) => u.key === e.key) ?? e);
+      this.meta = { ...this.meta, ...meta };
+      cursor = page.next;
+      if (done) this.firstPullDone = true;
+      this.changed(kinds);
+      if (put.length) this.o.channel?.post({ t: "changed", keys: put.map((r) => [r.kind, r.id]) });
+      notices.forEach((n) => this.emit({ type: "notice", notice: n }));
+      if (done) return;
+    }
+  }
+
+  /** A newer copy of an item meets what waits for it (§7.7 step 2, §7.9). Null: nothing to store. */
+  private merge(r: SyncRecord, entries: Entry[]): { rec: Rec; update: Entry[]; remove: number[]; notices: Notice[] } | null {
+    const local = this.recs.get(recKey(r.kind, r.id));
+    const theirs = r.deleted ? null : (r.data as Item | null);
+    const rec: Rec = { kind: r.kind, id: r.id, rev: r.rev, server: theirs, changedBy: r.changedBy ?? null, v: r.v };
+    if (!entries.length) return { rec, update: [], remove: [], notices: [] };
+    // our own write coming back
+    if (local && r.changedBy === this.meta.clientId && r.rev === local.rev) return null;
+    // pushes of ours whose answers were lost: the entries they carried are in this copy already — confirmed here,
+    // never redone (§13.1 A6)
+    const inAlready = new Set(r.recent ?? (r.changeId ? [r.changeId] : []));
+    const confirmed = entries.filter((e) => inAlready.has(e.changeId));
+    if (confirmed.length) {
+      const rest = entries.filter((e) => !inAlready.has(e.changeId));
+      const after = this.merge(r, rest);
+      return after ? { ...after, remove: [...after.remove, ...confirmed.map((e) => e.key!)] } : { rec: { ...rec, ...(rest.length ? { view: rebase(theirs, rest).view } : {}) }, update: rest.map((e) => ({ ...e, baseRev: r.rev })), remove: confirmed.map((e) => e.key!), notices: [] };
+    }
+    const before = local ? (local.view !== undefined ? local.view : local.server) : null;
+    const rebased = rebase(theirs, entries);
+    const notices = noticesFor({ item: theirs, rev: r.rev, changedBy: r.changedBy ?? null }, entries, rebased, this.meta.clientId, before);
+    const dropped = new Set(rebased.dropped.map((e) => e.key));
+    const kept = entries.filter((e) => !dropped.has(e.key));
+    return {
+      rec: { ...rec, ...(kept.length ? { view: rebased.view } : {}) },
+      update: kept.map((e) => ({ ...e, baseRev: r.rev })),
+      remove: [...dropped].filter((k): k is number => k !== undefined),
+      notices,
+    };
+  }
+
+  private async pushAll() {
+    for (let guard = 0; guard < 10_000; guard++) {
+      const outbox = await this.o.store.outbox();
+      this.outboxCache = outbox;
+      const first = outbox[0];
+      if (!first) return;
+      await this.pushItem(first.kind, first.id);
+    }
+  }
+
+  /** The waiting changes of one item go up as the item they make, over the first one's base rev (§7.7 step 3). */
+  private async pushItem(kind: ItemKindId, id: string) {
+    for (let redo = 0; ; redo++) {
+      const [rec = { kind, id, rev: 0, server: null } as Rec] = await this.o.store.records([[kind, id]]);
+      const entries = (await this.o.store.outbox()).filter((e) => e.kind === kind && e.id === id).slice(0, MAX_PUSH_CHANGES);
+      if (!entries.length) return;
+      const rebased = rebase(rec.server, entries);
+      if (rebased.broken.length) {
+        const problems: Problem[] = rebased.broken.map((entry) => ({ entry, error: "repeated", at: this.now() }));
+        await this.finish(rec, rec.server, rec.rev, rebased.broken.map((e) => e.key!), problems);
+        problems.forEach((p) => this.emit({ type: "problem", problem: p }));
+        continue;
+      }
+      const sent = entries.filter((e) => !rebased.dropped.includes(e));
+      const last = sent[sent.length - 1];
+      // nothing left to do (made and removed here before it ever went up, or every change dropped)
+      if (!last || (rebased.view === null && rec.server === null && rec.rev === 0)) {
+        await this.finish(rec, rec.server, rec.rev, entries.map((e) => e.key!), []);
+        return;
+      }
+      const baseRev = entries[0]!.baseRev;
+      const ids = sent.map((e) => e.changeId);
+      const answer = await this.send(() => (rebased.view === null ? this.o.transport.del(kind, id, baseRev, ids) : this.o.transport.put(kind, id, rebased.view, baseRev, ids)));
+      if (answer.do === "ok") {
+        const r = answer.record;
+        await this.finish({ ...rec, changedBy: r.changedBy ?? null, v: r.v }, r.deleted ? null : (r.data as Item), r.rev, entries.map((e) => e.key!), []);
+        return;
+      }
+      if (answer.do === "conflict") {
+        const r = answer.record;
+        if (!r) {
+          // the server has none of it: as new
+          await this.o.store.write({ updateEntries: entries.map((e) => ({ ...e, baseRev: 0 })), put: [{ ...rec, rev: 0, server: null }] });
+        } else {
+          const theirs = r.deleted ? null : (r.data as Item | null);
+          const merged = this.merge(r, entries) ?? { rec: { kind, id, rev: r.rev, server: theirs, view: rebase(theirs, entries).view, changedBy: r.changedBy ?? null, v: r.v }, update: entries.map((e) => ({ ...e, baseRev: r.rev })), remove: [], notices: [] };
+          await this.o.store.write({ put: [merged.rec], updateEntries: merged.update, removeEntries: merged.remove });
+          this.recs.set(recKey(kind, id), merged.rec);
+          merged.notices.forEach((n) => this.emit({ type: "notice", notice: n }));
+          this.changed(new Set([kind]));
+        }
+        if (redo + 1 >= MAX_REDO) throw new Transient(false);
+        continue;
+      }
+      if (answer.do === "refused") {
+        // deleting what the server never had: done
+        if (answer.error === "gone" && rebased.view === null) {
+          await this.finish(rec, null, rec.rev, entries.map((e) => e.key!), []);
+          return;
+        }
+        const problems: Problem[] = entries.map((entry) => ({ entry, error: answer.error, at: this.now() }));
+        await this.finish(rec, rec.server, rec.rev, entries.map((e) => e.key!), problems);
+        problems.forEach((p) => this.emit({ type: "problem", problem: p }));
+        return;
+      }
+    }
+  }
+
+  /** An item's entries are dealt with: the server's copy stored, entries made after them redone on it (§7.9). */
+  private async finish(rec: Rec, server: Item | null, rev: number, done: number[], problems: Problem[]) {
+    const left = (await this.o.store.outbox()).filter((e) => e.kind === rec.kind && e.id === rec.id && !done.includes(e.key!));
+    const next: Rec = { kind: rec.kind, id: rec.id, rev, server, changedBy: rec.changedBy ?? null, ...(rec.v !== undefined ? { v: rec.v } : {}) };
+    if (left.length) next.view = rebase(server, left).view;
+    await this.o.store.write({ put: [next], removeEntries: done, updateEntries: left.map((e) => ({ ...e, baseRev: rev })), addProblems: problems });
+    this.recs.set(recKey(rec.kind, rec.id), next);
+    this.outboxCache = this.outboxCache.filter((e) => !done.includes(e.key!));
+    if (problems.length) this.problemList = await this.o.store.problems();
+    this.changed(new Set([rec.kind]));
+    this.o.channel?.post({ t: "changed", keys: [[rec.kind, rec.id]] });
+  }
+
+  /** A request, sorted: transient ones and stops are thrown (they end the cycle). */
+  private async send(req: () => Promise<Answer>): Promise<Exclude<Outcome, { do: "retry" } | { do: "stop" }>> {
+    const a = await req().catch((): Answer => ({ thrown: "offline" }));
+    const o = classify(a);
+    if (o.do === "retry") throw new Transient(o.why === "offline" || o.why === "timeout", o.after);
+    if (o.do === "stop") throw new Stop(o.error);
+    this.connectFailures = 0;
+    return o;
+  }
+
+  private async call<T>(req: () => Promise<Answer>): Promise<T> {
+    const a = await req().catch((): Answer => ({ thrown: "offline" }));
+    const o = classify(a);
+    if (o.do === "retry") throw new Transient(o.why === "offline" || o.why === "timeout", o.after);
+    if (o.do === "stop") throw new Stop(o.error);
+    if (o.do !== "ok") throw new Transient(false);
+    this.connectFailures = 0;
+    return (a as { body: T }).body;
+  }
+
+  // ——— problems and their actions (§13.2) ———
+
+  /** A set-aside change tried again: back in the outbox, over the item's rev now. */
+  async retryProblem(key: number) {
+    const p = this.problemList.find((x) => x.key === key);
+    if (!p) return;
+    const rec = this.recs.get(recKey(p.entry.kind, p.entry.id));
+    await this.o.store.write({ removeProblems: [key], addEntries: [{ ...p.entry, key: undefined, baseRev: rec?.rev ?? 0 } as Entry] });
+    await this.reloadFromStore([[p.entry.kind, p.entry.id]]);
+    this.schedule(0);
+  }
+
+  /** A set-aside change dropped for good — the only way one ever is (asked first, in the UI). */
+  async discardProblem(key: number) {
+    await this.o.store.write({ removeProblems: [key] });
+    this.problemList = await this.o.store.problems();
+    this.statusChanged();
+  }
+
+  /** Signed in again, or the app reloaded: the sync goes on. */
+  resume() {
+    this.stopped = null;
+    this.statusChanged();
+    this.schedule(0);
+  }
+
+  /** The browser is back online, the tab is shown again, Sync now. */
+  wake() {
+    this.connectFailures = 0;
+    this.failures = 0;
+    this.statusChanged();
+    this.schedule(0);
+  }
+
+  /** Reset this device (§11.3): the local copy wiped and read again; nothing waiting is kept (the UI asks first). */
+  async reset() {
+    await this.o.store.clear();
+    this.recs.clear();
+    this.outboxCache = [];
+    this.problemList = [];
+    this.meta = { ...this.meta, cursor: 0, kinds: [], lastSynced: null };
+    await this.o.store.write({ meta: { clientId: this.meta.clientId, cursor: 0, kinds: [] } });
+    this.firstPullDone = false;
+    this.changed(new Set(this.kinds));
+    this.schedule(0);
+  }
+
+  // ——— other tabs ———
+
+  private async hear(m: unknown) {
+    const msg = m as { t?: string; keys?: [ItemKindId, string][] };
+    if (msg.t === "sync" && this.leader) this.schedule(this.o.syncAfter ?? 400);
+    if (msg.t === "changed" && msg.keys) {
+      await this.reloadFromStore(msg.keys);
+      if (this.leader) this.schedule(this.o.syncAfter ?? 400);
+    }
+    if (msg.t === "status" && !this.leader) {
+      this.outboxCache = await this.o.store.outbox();
+      this.problemList = await this.o.store.problems();
+      this.statusChanged();
+    }
+  }
+
+  private async reloadFromStore(keys: [ItemKindId, string][]) {
+    const fresh = await this.o.store.records(keys);
+    for (const r of fresh) this.recs.set(recKey(r.kind, r.id), r);
+    this.outboxCache = await this.o.store.outbox();
+    this.problemList = await this.o.store.problems();
+    this.changed(new Set(keys.map(([k]) => k)));
+  }
+
+  close() {
+    this.closed = true;
+    if (this.timer !== null) (this.o.clearTimeout ?? ((t: unknown) => clearTimeout(t as ReturnType<typeof setTimeout>)))(this.timer);
+    this.unlisten?.();
+    this.o.store.close();
+  }
+
+  /** Bookkeeping the device keeps (tests). */
+  metaNow(): Readonly<Meta> {
+    return this.meta;
+  }
+}
+
+class Transient extends Error {
+  constructor(readonly offline: boolean, readonly after?: number) {
+    super("transient");
+  }
+}
+
+class Stop extends Error {
+  constructor(readonly why: "session" | "update_app") {
+    super(why);
+  }
+}

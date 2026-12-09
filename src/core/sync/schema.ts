@@ -6,6 +6,11 @@
  */
 export const SCHEMA = 1;
 
+/** A push carries at most this many waiting changes of one item; the rest go in the next. */
+export const MAX_PUSH_CHANGES = 25;
+/** The server keeps this many change ids per item (two pushes' worth): a resend is known by them (§13.1 A6). */
+export const RECENT_CHANGES = 50;
+
 /** The headers every sync request carries (§7.8, §13.3). */
 export const H = {
   clientId: "x-client-id",
@@ -13,6 +18,8 @@ export const H = {
   appVersion: "x-app-version",
   baseRev: "x-base-rev",
   changeId: "x-change-id",
+  /** Every change a push carries (its waiting entries for the item), the last one being `x-change-id`. */
+  changeIds: "x-change-ids",
   deviceLabel: "x-device-label",
   pending: "x-pending",
 } as const;

@@ -51,13 +51,13 @@ export const stashAdd = change({
   },
 });
 
-/** More on its way (ordered). */
+/** More on its way (ordered) — `at`: when (made once with the change, so redoing it gives the same). */
 export const stashOrder = change({
   kind: "stash",
   writes: { ordered: "relative", orderedAt: "set" },
-  run(item: StashItem | null, of: StashOf, more: Record<string, number>) {
+  run(item: StashItem | null, of: StashOf, more: Record<string, number>, at: number) {
     const from = colour(item, of);
-    return from ? kept(addOrdered(from, more as never)) : "nothing";
+    return from ? kept(addOrdered(from, more as never, at)) : "nothing";
   },
 });
 

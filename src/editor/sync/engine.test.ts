@@ -1,0 +1,291 @@
+import { describe, expect, it } from "vitest";
+import { backoff, classify } from "@/core/sync/classify";
+import type { Item } from "@/core/sync/rebase";
+import { SyncServer, type Fate } from "../../../tests/support/syncServer";
+import { SyncEngine, type SyncEvent } from "./engine";
+import { MemoryStore } from "./store";
+
+/* B68 §16.2 B: the engine — the §7.9 table, the notice check (§7.7), classify and back-off (§13.1). */
+
+const of = { what: "thread", ref: "dmc:310" };
+const ID = "stash:dmc:310";
+const DMC = { brand: "DMC" };
+
+function device(server: SyncServer, fate?: () => Fate, store = new MemoryStore()) {
+  let clientId = "";
+  const events: SyncEvent[] = [];
+  const e = new SyncEngine({ store, transport: { pull: (s, o) => server.transport(clientId, fate).pull(s, o), put: (...a) => server.transport(clientId, fate).put(...a), del: (...a) => server.transport(clientId, fate).del(...a) }, kinds: ["stash"], setTimeout: () => null, clearTimeout: () => {}, random: () => 0.5 });
+  e.onEvent((x) => events.push(x));
+  return { e, store, events, async ready() {
+    await e.ready;
+    clientId = e.clientId;
+  } };
+}
+const step = (n: number): [string, unknown[]] => ["stash.step", [of, "skein", n, DMC]];
+const skeins = (e: SyncEngine) => (e.get("stash", ID) as { skeins?: number } | null)?.skeins ?? 0;
+
+describe("the local copies (§7.9)", () => {
+  it("a change here: the item and its entry in one write; seen at once; view = rebase(server, entries)", async () => {
+    const s = new SyncServer(), a = device(s);
+    await a.ready();
+    await a.e.apply("stash", ID, ...step(2));
+    expect(skeins(a.e)).toBe(2);
+    expect(a.e.pending()).toBe(1);
+    const stored = await a.store.load();
+    expect(stored.outbox).toHaveLength(1);
+    expect(stored.records[0]).toMatchObject({ server: null, view: { skeins: 2 } });
+  });
+
+  it("a crash in the middle of a change: neither the item nor the entry (one transaction, I1)", async () => {
+    const s = new SyncServer(), a = device(s);
+    await a.ready();
+    a.store.failWrites = 1;
+    await expect(a.e.apply("stash", ID, ...step(1))).rejects.toThrow();
+    expect(skeins(a.e)).toBe(0);
+    expect((await a.store.load()).outbox).toEqual([]);
+  });
+
+  it("push answered 200: the answer is the server's copy, the entry gone, no view left", async () => {
+    const s = new SyncServer(), a = device(s);
+    await a.ready();
+    await a.e.apply("stash", ID, ...step(2));
+    await a.e.sync();
+    const r = (await a.store.load()).records[0]!;
+    expect(r).toMatchObject({ rev: 1, server: { skeins: 2 } });
+    expect(r.view).toBeUndefined();
+    expect(a.e.pending()).toBe(0);
+    expect(s.items("stash").get(ID)).toMatchObject({ skeins: 2 });
+  });
+
+  it("push answered 409: redone on their copy — −1 and −1 are −2 — and silent (both relative)", async () => {
+    const s = new SyncServer(), a = device(s), b = device(s);
+    await a.ready();
+    await b.ready();
+    await a.e.apply("stash", ID, ...step(3));
+    await a.e.sync();
+    await b.e.sync();
+    await a.e.apply("stash", ID, ...step(-1));
+    await b.e.apply("stash", ID, ...step(-1));
+    await a.e.sync();
+    await b.e.sync();
+    await a.e.sync();
+    expect(s.items("stash").get(ID)).toMatchObject({ skeins: 1 });
+    expect([skeins(a.e), skeins(b.e)]).toEqual([1, 1]);
+    expect([...a.events, ...b.events]).toEqual([]);
+  });
+
+  it("a pull brings the item with entries waiting: redone on it; entries keep going up", async () => {
+    const s = new SyncServer(), a = device(s), b = device(s);
+    await a.ready();
+    await b.ready();
+    await a.e.apply("stash", ID, ...step(5));
+    await a.e.sync();
+    // b is offline: its change waits
+    let fateB: Fate = "drop";
+    const b2 = device(s, () => fateB, b.store);
+    await b2.ready();
+    await b2.e.apply("stash", ID, ...step(1));
+    await b2.e.sync();
+    expect(b2.e.status()).toMatchObject({ pending: 1 });
+    fateB = "ok";
+    await b2.e.sync();
+    expect(s.items("stash").get(ID)).toMatchObject({ skeins: 6 });
+    expect(b2.e.pending()).toBe(0);
+  });
+
+  it("push refused: set aside in Problems (nothing typed lost), the screen back to the server's copy", async () => {
+    const s = new SyncServer(), a = device(s);
+    await a.ready();
+    await a.e.apply("stash", ID, "stash.put", [{ id: ID, what: "thread", ref: "dmc:310", skeins: 1, metres: 0 }]);
+    await a.e.sync();
+    await a.e.apply("stash", ID, "stash.put", [{ id: ID, what: "thread", ref: "dmc:310", skeins: -5, metres: 0 }]);
+    await a.e.sync();
+    expect(a.e.problems()).toHaveLength(1);
+    expect(a.e.problems()[0]).toMatchObject({ error: "invalid", entry: { change: "stash.put", args: [{ skeins: -5 }] } });
+    expect(skeins(a.e)).toBe(1);
+    expect(a.e.status().state).toBe("attention");
+    expect(a.events.map((x) => x.type)).toEqual(["problem"]);
+    await a.e.discardProblem(a.e.problems()[0]!.key!);
+    expect(a.e.status().state).toBe("synced");
+  });
+
+  it("made and removed here before it ever went up: nothing is sent", async () => {
+    const s = new SyncServer(), a = device(s);
+    await a.ready();
+    await a.e.apply("stash", ID, ...step(1));
+    await a.e.apply("stash", ID, "stash.remove", []);
+    await a.e.sync();
+    expect([s.rows.size, a.e.pending(), a.e.get("stash", ID)]).toEqual([0, 0, null]);
+  });
+});
+
+describe("transient failures (§13.1 A)", () => {
+  it("offline: kept, retried; the answer lost: sent again, applied once (A6)", async () => {
+    const s = new SyncServer();
+    const fates: Fate[] = ["drop", /* pull */ "ok", /* put: applied, the answer lost */ "lose", /* pull */ "ok", /* put again */ "ok"];
+    const a = device(s, () => fates.shift() ?? "ok");
+    await a.ready();
+    await a.e.apply("stash", ID, ...step(1));
+    await a.e.sync();
+    expect(a.e.pending()).toBe(1);
+    await a.e.sync();
+    expect(s.items("stash").get(ID)).toMatchObject({ skeins: 1 });
+    expect(a.e.pending()).toBe(1);
+    // the next pull brings it back: confirmed there, never counted twice
+    await a.e.sync();
+    expect(s.items("stash").get(ID)).toMatchObject({ skeins: 1 });
+    expect(s.rows.get(`stash/${ID}`)!.rev).toBe(1);
+    expect(a.e.pending()).toBe(0);
+    expect(skeins(a.e)).toBe(1);
+  });
+
+  it("three failed connections while 'online': offline after all (A2); back: synced", async () => {
+    const s = new SyncServer();
+    let fate: Fate = "drop";
+    const a = device(s, () => fate);
+    await a.ready();
+    for (let i = 0; i < 3; i++) await a.e.sync();
+    expect(a.e.status().state).toBe("offline");
+    fate = "ok";
+    a.e.wake();
+    await a.e.sync();
+    expect(a.e.status().state).toBe("synced");
+  });
+});
+
+describe("the notice check (§7.7)", () => {
+  async function two() {
+    const s = new SyncServer(), a = device(s), b = device(s);
+    await a.ready();
+    await b.ready();
+    await a.e.apply("stash", ID, ...step(2));
+    await a.e.sync();
+    await b.e.sync();
+    return { s, a, b };
+  }
+
+  it("set, a field the other device didn't touch: both apply, silent", async () => {
+    const { a, b } = await two();
+    await a.e.apply("stash", ID, "stash.note", ["mine"]);
+    await b.e.apply("stash", ID, ...step(1));
+    await b.e.sync();
+    await a.e.sync();
+    expect(a.e.get("stash", ID)).toMatchObject({ skeins: 3, note: "mine" });
+    expect(a.events).toEqual([]);
+  });
+
+  it("set, the same field changed on both: ours wins, and we're told — with their copy, for Keep theirs (B2)", async () => {
+    const { a, b } = await two();
+    await b.e.apply("stash", ID, "stash.note", ["theirs"]);
+    await b.e.sync();
+    await a.e.apply("stash", ID, "stash.note", ["mine"]);
+    await a.e.sync();
+    expect(a.e.get("stash", ID)).toMatchObject({ note: "mine" });
+    expect(a.events).toEqual([{ type: "notice", notice: expect.objectContaining({ kind: "overridden", fields: ["note"], by: b.e.clientId, theirs: expect.objectContaining({ note: "theirs" }) }) }]);
+    expect(b.events).toEqual([]);
+  });
+
+  it("deleted elsewhere, a change here has nothing to do: not applied, told (B3)", async () => {
+    const { a, b } = await two();
+    await b.e.apply("stash", ID, "stash.remove", []);
+    await b.e.sync();
+    await a.e.apply("stash", ID, "stash.note", ["mine"]);
+    await a.e.sync();
+    expect(a.e.get("stash", ID)).toBeNull();
+    expect(a.events.map((x) => x.type === "notice" && x.notice.kind)).toEqual(["deletedElsewhere"]);
+  });
+
+  it("deleted here, changed elsewhere since: the delete wins, told (B4)", async () => {
+    const { a, b } = await two();
+    await b.e.apply("stash", ID, ...step(1));
+    await b.e.sync();
+    await a.e.apply("stash", ID, "stash.remove", []);
+    await a.e.sync();
+    expect(a.e.get("stash", ID)).toBeNull();
+    expect(a.events.map((x) => x.type === "notice" && x.notice.kind)).toEqual(["deletedChanged"]);
+  });
+
+  it("two devices take the last skein: clamped at 0, told (B5)", async () => {
+    const s = new SyncServer(), a = device(s), b = device(s);
+    await a.ready();
+    await b.ready();
+    await a.e.apply("stash", ID, ...step(1));
+    await a.e.sync();
+    await b.e.sync();
+    await a.e.apply("stash", ID, ...step(-1));
+    await b.e.apply("stash", ID, ...step(-1));
+    await a.e.sync();
+    await b.e.sync();
+    expect(s.items("stash").has(ID)).toBe(false);
+    expect(b.events.map((x) => x.type === "notice" && x.notice.kind)).toEqual(["clamped"]);
+  });
+});
+
+describe("classify and back-off (§13.1)", () => {
+  const r = { kind: "stash", id: "x", v: 1, rev: 1, seq: 1, data: { id: "x" }, deleted: false } as const;
+  it.each([
+    [{ thrown: "offline" }, { do: "retry", why: "offline" }],
+    [{ thrown: "timeout" }, { do: "retry", why: "timeout" }],
+    [{ status: 500 }, { do: "retry", why: "server" }],
+    [{ status: 503 }, { do: "retry", why: "server" }],
+    [{ status: 429, retryAfter: 7 }, { do: "retry", why: "busy", after: 7000 }],
+    [{ status: 200, body: r }, { do: "ok", record: r }],
+    [{ status: 409, body: { error: "conflict", record: r } }, { do: "conflict", record: r }],
+    [{ status: 400, body: { error: "invalid" } }, { do: "refused", error: "invalid" }],
+    [{ status: 413, body: { error: "too_large" } }, { do: "refused", error: "too_large" }],
+    [{ status: 422, body: { error: "too_many" } }, { do: "refused", error: "too_many" }],
+    [{ status: 507, body: { error: "account_full" } }, { do: "refused", error: "account_full" }],
+    [{ status: 403, body: { error: "forbidden" } }, { do: "refused", error: "forbidden" }],
+    [{ status: 404, body: { error: "gone" } }, { do: "refused", error: "gone" }],
+    [{ status: 401, body: { error: "session" } }, { do: "stop", error: "session" }],
+    [{ status: 426, body: { error: "update_app" } }, { do: "stop", error: "update_app" }],
+  ] as const)("%j → %j", (answer, out) => expect(classify(answer as never)).toEqual(out));
+
+  it("back-off: 1, 2, 4 … up to 5 min, with jitter", () => {
+    expect([1, 2, 3, 4, 20].map((n) => backoff(n, 0.5))).toEqual([1000, 2000, 4000, 8000, 300_000]);
+    expect(backoff(1, 0)).toBe(800);
+    expect(backoff(1, 1)).toBe(1200);
+  });
+
+  it("signed out (D1): the sync stops, changes kept; resumed, they go up", async () => {
+    const s = new SyncServer();
+    let out = true;
+    const a = device(s);
+    await a.ready();
+    const t = s.transport(a.e.clientId);
+    const e = new SyncEngine({ store: a.store, kinds: ["stash"], setTimeout: () => null, clearTimeout: () => {},
+      transport: { pull: (x, o) => (out ? Promise.resolve({ status: 401, body: { error: "session" } }) : t.pull(x, o)), put: t.put, del: t.del } });
+    await e.ready;
+    await e.apply("stash", ID, ...step(1));
+    await e.sync();
+    expect(e.status()).toMatchObject({ state: "attention", stopped: "session", pending: 1 });
+    out = false;
+    e.resume();
+    await e.sync();
+    expect(e.status()).toMatchObject({ state: "synced", stopped: null, pending: 0 });
+  });
+});
+
+describe("a new device", () => {
+  it("its first pull reads every record; until then the kind isn't whole", async () => {
+    const s = new SyncServer(), a = device(s);
+    await a.ready();
+    for (let i = 0; i < 3; i++) await a.e.apply("stash", `stash:dmc:${i}`, "stash.step", [{ what: "thread", ref: `dmc:${i}` }, "skein", 1, DMC]);
+    await a.e.sync();
+    const b = device(s);
+    await b.ready();
+    expect(b.e.hasKind("stash")).toBe(false);
+    await b.e.sync();
+    expect(b.e.hasKind("stash")).toBe(true);
+    expect([...b.e.items("stash").keys()].sort()).toEqual(["stash:dmc:0", "stash:dmc:1", "stash:dmc:2"]);
+  });
+
+  it("an item from a newer app: update_app, not saved over (D2)", async () => {
+    const s = new SyncServer(), a = device(s);
+    await a.ready();
+    s.rows.set(`stash/${ID}`, { kind: "stash", id: ID, v: 99, rev: 1, seq: ++s.seq, data: { id: ID } as Item, deleted: false, recent: [] });
+    await a.e.sync();
+    expect(a.e.status()).toMatchObject({ stopped: "update_app" });
+    expect(a.e.get("stash", ID)).toBeNull();
+  });
+});

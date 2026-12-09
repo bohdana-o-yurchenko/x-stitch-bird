@@ -19,7 +19,7 @@ const SAMPLES: [string, StashItem | null, unknown[]][] = [
   ["stash.step", null, [of, "skein", 1, DMC]],
   ["stash.step", b(1, 5), [{ what: "bead", ref: "bead:00557" }, "piece", -10, { pack: 50 }]],
   ["stash.add", t(1), [of, { skeins: 2 }]],
-  ["stash.order", t(1), [of, { skeins: 3 }]],
+  ["stash.order", t(1), [of, { skeins: 3 }, 5]],
   ["stash.receive", t(1, 0, { ordered: { skeins: 2 }, orderedAt: 5 }), []],
   ["stash.cancelOrder", t(1, 0, { ordered: { skeins: 2 }, orderedAt: 5 }), []],
   ["stash.note", t(1), ["for the owl"]],
@@ -52,7 +52,7 @@ describe("stash changes", () => {
     const theirs = itemOf(stashStep.run(server, of, "skein", -1, DMC))!;
     expect(itemOf(stashStep.run(theirs, of, "skein", -1, DMC))).toEqual(t(1));
     expect(mine).toEqual(t(2));
-    const ordered = itemOf(stashOrder.run(server, of, { skeins: 2 }))!;
+    const ordered = itemOf(stashOrder.run(server, of, { skeins: 2 }, 5))!;
     expect(itemOf(stashStep.run(ordered, of, "skein", -1, DMC))).toMatchObject({ skeins: 2, ordered: { skeins: 2 } });
   });
 
@@ -67,7 +67,7 @@ describe("stash changes", () => {
   it("on a missing item: a step or an addition starts one; the rest have nothing to do", () => {
     expect(itemOf(stashStep.run(null, of, "skein", 1, DMC))).toEqual(t(1));
     expect(itemOf(stashAdd.run(null, of, { skeins: 2 }))).toEqual(t(2));
-    expect(itemOf(stashOrder.run(null, of, { skeins: 1 }))).toMatchObject({ skeins: 0, ordered: { skeins: 1 } });
+    expect(itemOf(stashOrder.run(null, of, { skeins: 1 }, 5))).toMatchObject({ skeins: 0, ordered: { skeins: 1 } });
     expect(stashNote.run(null, "x")).toBe("nothing");
     expect(stashReceive.run(null)).toBe("nothing");
     expect(stashCancelOrder.run(t(1))).toBe("nothing");

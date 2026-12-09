@@ -246,11 +246,11 @@ export const orderedBeads = (item: BeadStash, e: Pick<ColorEntry, "pack"> | unde
   (item.ordered?.packs ?? 0) * (e?.pack ?? 0) + (item.ordered?.loose ?? 0) + Math.floor((item.ordered?.grams ?? 0) * PRECIOSA_SIZES[item.size ?? DEFAULT_PRECIOSA_SIZE]);
 
 /** The entry with more ordered (in the units shops sell). */
-export function addOrdered<T extends ThreadStash | BeadStash>(item: T, more: NonNullable<T["ordered"]>): T {
+export function addOrdered<T extends ThreadStash | BeadStash>(item: T, more: NonNullable<T["ordered"]>, now = Date.now()): T {
   const ordered: Record<string, number> = { ...(item.ordered ?? {}) };
   for (const [k, n] of Object.entries(more as Record<string, number>)) ordered[k] = Math.round(((ordered[k] ?? 0) + n) * 100) / 100;
   const kept = Object.fromEntries(Object.entries(ordered).filter(([, n]) => n > 0));
-  return Object.keys(kept).length ? { ...item, ordered: kept, orderedAt: item.ordered ? (item.orderedAt ?? Date.now()) : Date.now() } : withoutOrder(item);
+  return Object.keys(kept).length ? { ...item, ordered: kept, orderedAt: item.ordered ? (item.orderedAt ?? now) : now } : withoutOrder(item);
 }
 
 /** The entry with more of it there (bought, or come): in the units shops sell. */

@@ -43,7 +43,7 @@ describe("PUT /api/items/:kind/:id with a base rev", () => {
     const res = await route.PUT(req("PUT", t, H), ctx("stash", t.id));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(record);
-    expect(pushed.calls[0]).toEqual(["u1", "stash", t.id, t, 0, { clientId: "laptop", changeId: "c1", appVersion: "2.6.0", schema: 1 }]);
+    expect(pushed.calls[0]).toEqual(["u1", "stash", t.id, t, 0, { clientId: "laptop", changeId: "c1", changeIds: [], appVersion: "2.6.0", schema: 1 }]);
   });
 
   it("409 conflict with the server's copy; update_app, too_many as codes", async () => {
