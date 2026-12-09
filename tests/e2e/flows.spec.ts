@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { cellPoint, dragCells, editorState, fileAction, fixture, gridPoint, loadFixture, openAppMenu, openEditor, pretendSignedIn, exportAction, saveFile } from "./helpers";
-import { signedInAccount } from "./account";
+import { pullPage, signedInAccount } from "./account";
 
 /*
  * The main things people do, start to finish: make a pattern, draw it, keep it, open it again, bring in pictures
@@ -245,7 +245,9 @@ test("signed in, New ▾ on the patterns page: the editor shows only once the ne
 
 test("Floss: the whole catalogue with your own among it — Only mine, colour families, search; a colour's panel: other brands, shades, similar (SPEC §15.57)", async ({ page, context }) => {
   await page.route("**/api/auth/get-session*", (r) => r.fulfill({ json: { session: { id: "s", userId: "u", expiresAt: new Date(Date.now() + 864e5).toISOString() }, user: { id: "u", email: "e2e@example.com", name: "", emailVerified: true } } }));
-  await page.route("**/api/threads", (r) => r.fulfill({ json: [{ id: "custom:mine", kind: "thread", brand: "DMC", code: "310-old", name: "Old black", hex: "#111111" }] }));
+  // one's own floss: a record of the account (B68 016), by the pull
+  const pull = pullPage({ floss: [{ id: "custom:mine", kind: "thread", brand: "DMC", code: "310-old", name: "Old black", hex: "#111111" }] });
+  await page.route("**/api/sync/pull*", (r) => r.fulfill({ json: pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)) }));
   await context.addCookies([{ name: "neon-auth.session_token", value: "x", domain: "localhost", path: "/" }]);
   // the demo pattern saved in this browser: one of "your patterns"
   await page.keyboard.press("ControlOrMeta+s");
