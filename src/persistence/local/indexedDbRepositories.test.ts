@@ -202,23 +202,124 @@ describe("versions", () => {
   });
 });
 
-describe("opening a database made by an older version", () => {
-  it("keeps what version 1 held (reference windows) and adds the stores since", async () => {
-    const factory = new IDBFactory();
+describe("the old stitchwork database (B68 step D, R3)", () => {
+  async function oldDb(factory: IDBFactory, version: number, fill: Record<string, [IDBValidKey, unknown][]>) {
     await new Promise<void>((done, fail) => {
-      const req = factory.open("stitchwork", 1);
-      req.onupgradeneeded = () => req.result.createObjectStore("refs");
+      const req = factory.open("stitchwork", version);
+      req.onupgradeneeded = () => Object.keys(fill).forEach((s) => req.result.createObjectStore(s));
       req.onsuccess = () => {
-        const tx = req.result.transaction("refs", "readwrite");
-        tx.objectStore("refs").put([{ image: "img:keep", marks: null, x: 1, y: 2, w: 3, h: 4 }], "p1");
+        const tx = req.result.transaction(Object.keys(fill), "readwrite");
+        for (const [s, rows] of Object.entries(fill)) for (const [k, v] of rows) tx.objectStore(s).put(v, k);
         tx.oncomplete = () => (req.result.close(), done());
         tx.onerror = () => fail(tx.error);
       };
     });
+  }
+  const names = async (factory: IDBFactory) => (await factory.databases()).map((d) => d.name).sort();
+
+  it("is moved into the owner's database — version 1's reference windows too — checked, recorded, then deleted", async () => {
+    const factory = new IDBFactory();
+    await oldDb(factory, 1, { refs: [["p1", [{ image: "img:keep", marks: null, x: 1, y: 2, w: 3, h: 4 }]]] });
+    storage.setItem("xbird.accountRevs", JSON.stringify({ p1: { rev: 3 } }));
+    storage.setItem("xbird.editedPattern", "p1");
     await fresh(factory);
     expect(await refs.indexedDbReferenceRepository.load("p1")).toEqual([{ image: "img:keep", marks: null, x: 1, y: 2, w: 3, h: 4 }]);
     const db = await idb.openDb();
-    expect([...db.objectStoreNames].sort()).toEqual(["drafts", "images", "patternMeta", "patterns", "refs", "snaps", "underlays"]);
-    expect(db.version).toBe(5);
+    expect(db.name).toBe("xbird-guest");
+    expect([...db.objectStoreNames].sort()).toEqual(["drafts", "images", "meta", "outbox", "patternMeta", "patterns", "problems", "records", "refs", "snaps", "underlays"]);
+    const pdb = await import("./patternDb");
+    expect(pdb.patternBooks.get("accountRevs")).toEqual({ p1: { rev: 3 } });
+    expect(pdb.patternBooks.get("editedPattern")).toBe("p1");
+    // the old keys read once and removed; the old database gone
+    expect(storage.getItem("xbird.accountRevs")).toBeNull();
+    expect(storage.getItem("xbird.editedPattern")).toBeNull();
+    expect(await names(factory)).toEqual(["xbird-guest"]);
+  });
+
+  it("v5 with a pattern and a picture goes to the person signed in here last; each picture the same size", async () => {
+    const factory = new IDBFactory();
+    const blob = new Blob(["a photo of some size"], { type: "image/jpeg" });
+    await oldDb(factory, 5, { refs: [], snaps: [], underlays: [], images: [["img:1", { blob, created: 1 }]], patterns: [["p1", { id: "p1" }]], patternMeta: [["p1", { id: "p1", name: "Bird" }]], drafts: [] });
+    storage.setItem("xbird.lastUser", "u1");
+    await fresh(factory);
+    expect((await images.indexedDbImageRepository.get("img:1"))?.size).toBe(blob.size);
+    expect((await idb.openDb()).name).toBe("xbird-u-u1");
+    expect(await names(factory)).toEqual(["xbird-u-u1"]);
+  });
+
+  it("interrupted (the copy didn't check out): the old database stays, and it's moved on the next load", async () => {
+    const factory = new IDBFactory();
+    await oldDb(factory, 5, { refs: [], snaps: [], underlays: [], images: [], patterns: [["p1", { id: "p1" }]], patternMeta: [], drafts: [] });
+    const real = factory.open.bind(factory);
+    // the first time, the new database can't be written to: the move fails half-way
+    let broken = true;
+    vi.spyOn(factory, "open").mockImplementation((name: string, v?: number) => {
+      const r = real(name, v);
+      if (broken && name === "xbird-guest") r.addEventListener("success", () => {
+        const db = r.result, tx = db.transaction.bind(db);
+        db.transaction = ((s: string[], m: IDBTransactionMode) => {
+          const t = tx(s, m);
+          if (m === "readwrite" && broken) queueMicrotask(() => t.abort());
+          return t;
+        }) as typeof db.transaction;
+      });
+      return r;
+    });
+    await fresh(factory);
+    await idb.openDb();
+    expect(await names(factory)).toContain("stitchwork");
+    broken = false;
+    await fresh(factory);
+    expect(await idb.run("patterns", "readonly", (s) => s.get("p1"))).toEqual({ id: "p1" });
+    expect(await names(factory)).toEqual(["xbird-guest"]);
+  });
+
+  it("the patterns follow who uses this browser: signing in takes the guest's along, signing out what's left", async () => {
+    const factory = new IDBFactory();
+    await fresh(factory);
+    const pdb = await import("./patternDb");
+    await idb.run("patterns", "readwrite", (s) => s.put({ id: "g" }, "g"));
+    pdb.patternBooks.set("editedPattern", "g");
+    await pdb.setPatternOwner("u1");
+    expect((await idb.openDb()).name).toBe("xbird-u-u1");
+    expect(await idb.run("patterns", "readonly", (s) => s.get("g"))).toEqual({ id: "g" });
+    expect(pdb.patternBooks.get("editedPattern")).toBe("g");
+    await pdb.setPatternOwner(null);
+    expect(await idb.run("patterns", "readonly", (s) => s.getAllKeys())).toEqual(["g"]);
+    pdb.resetPatternDb();
+    await pdb.setPatternOwner("u1");
+    // the account's database kept nothing of it once signed out
+    expect(await idb.run("patterns", "readonly", (s) => s.getAllKeys())).toEqual(["g"]);
+    expect((await idb.openDb()).name).toBe("xbird-u-u1");
+  });
+});
+
+describe("the owner told by the session after the hint was overwritten", () => {
+  it("moves from who was here before (the guest), not from the hint just written", async () => {
+    const factory = new IDBFactory();
+    await fresh(factory);
+    await idb.run("patterns", "readwrite", (s) => s.put({ id: "g" }, "g"));
+    const pdb = await import("./patternDb");
+    pdb.resetPatternDb();
+    // a new page: the session settled, lastUser already says u1
+    storage.setItem("xbird.lastUser", "u1");
+    await pdb.setPatternOwner("u1", null);
+    expect((await idb.openDb()).name).toBe("xbird-u-u1");
+    expect(await idb.run("patterns", "readonly", (s) => s.getAllKeys())).toEqual(["g"]);
+  });
+});
+
+describe("opened from the hint after the session overwrote it", () => {
+  it("still moves from who was here before", async () => {
+    const factory = new IDBFactory();
+    await fresh(factory);
+    await idb.run("patterns", "readwrite", (s) => s.put({ id: "g" }, "g"));
+    const pdb = await import("./patternDb");
+    pdb.resetPatternDb();
+    storage.setItem("xbird.lastUser", "u1");
+    // something read the patterns in between (opened for the hint: u1)
+    expect((await idb.openDb()).name).toBe("xbird-u-u1");
+    await pdb.setPatternOwner("u1", null);
+    expect(await idb.run("patterns", "readonly", (s) => s.getAllKeys())).toEqual(["g"]);
   });
 });

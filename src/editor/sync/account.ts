@@ -1,6 +1,6 @@
 import type { ItemKindId } from "@/core/items/items";
 import { MemoryStore, type LocalStore } from "@/core/sync/store";
-import { deleteOwnerDb, deviceLabel, openOwnerDb, syncApi } from "@/persistence";
+import { deviceLabel, openOwnerDb, syncApi } from "@/persistence";
 import { bringIn, GUEST_KINDS, legacyItems } from "./adopt";
 import { retiredStorage } from "@/core/storageKey";
 import type { SyncEngine, Transport } from "./engine";
@@ -173,9 +173,8 @@ async function adoptGuest(engine: SyncEngine, current: () => boolean) {
       check();
     });
     if (!current()) return;
+    // (the database itself stays: since step D it also holds the patterns of whoever is signed out here)
     await guest.clear();
-    guest.close();
-    await deleteOwnerDb(null).catch(() => {});
   } finally {
     guest.close();
   }

@@ -8,7 +8,7 @@ import { useCommand, useEditorState, useKeyNames } from "../hooks/editor";
 import { useEntryLabel } from "../i18n/labels";
 import s from "./status.module.css";
 import { Button } from "../kit";
-import { SyncStatus } from "../common/SyncStatus";
+import { SyncStatus, useSyncState } from "../common/SyncStatus";
 
 /** Appears only when marks exist (SPEC §15.5: no footprint when unused). */
 function AmbiguousStatus() {
@@ -55,13 +55,17 @@ function CurrentEntry() {
   );
 }
 
-/** Where the work is kept, right now: "Saving…", then the account (signed in) or this browser. */
+/**
+ * Where the work is kept, right now: "Saving…", then the account (signed in) or this browser. Offline is the sync
+ * status's word (B68 §13.2): the same state, never a second opinion.
+ */
 function SaveStatus() {
   const t = useTranslations("status");
   const signedIn = useEditorState((st) => !!st.account);
   const state = useEditorState((st) => st.saveState);
+  const sync = useSyncState();
   // signed out, the draft in this browser is written within a second of every change
-  const text = !signedIn ? "savedBrowser" : state === "saving" ? "saving" : state === "offline" ? "offline" : state === "full" ? "accountFull" : "savedAccount";
+  const text = !signedIn ? "savedBrowser" : state === "saving" ? "saving" : state === "full" ? "accountFull" : state === "offline" || sync === "offline" ? "offline" : "savedAccount";
   return <span data-guide="saved" data-testid="save-status">{t(text)}</span>;
 }
 

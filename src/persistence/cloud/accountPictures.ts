@@ -2,7 +2,7 @@ import type { UnderlayData } from "@/core/underlay/underlay";
 import { imageId } from "../blobs";
 import type { ImageRepository, PictureSync, ReferenceRepository, RefWindowData, UnderlayRepository } from "../ports";
 import { account } from "./accountPatterns";
-import { local } from "@/core/storageKey";
+import { patternBooks, patternsReady } from "../local/patternDb";
 
 /*
  * A pattern's pictures in the account (SPEC §15.33): its photo windows (photo + marks) and the image behind the
@@ -26,18 +26,14 @@ interface Remote {
 
 type SignedUpload = { method: "PUT"; url: string; headers?: Record<string, string> } | { method: "POST"; url: string; fields: Record<string, string> };
 
-const STATE_KEY = "pictureSync";
+// kept in the owner's database with the patterns (B68 step D; was localStorage `pictureSync`)
 /** Changes come in bursts (a marker stroke, a window dragged): they go up once things settle. */
 const PUSH_DELAY = 2_000;
 const CALL_TIMEOUT = 30_000;
 const TRANSFER_TIMEOUT = 15 * 60_000;
 
 function readStates(): Record<string, SyncState> {
-  try {
-    return JSON.parse(local.get(STATE_KEY) || "{}") as Record<string, SyncState>;
-  } catch {
-    return {};
-  }
+  return { ...(patternBooks.get<Record<string, SyncState>>("pictureSync") ?? {}) };
 }
 
 function stateOf(id: string): SyncState | null {
@@ -48,9 +44,7 @@ function setState(id: string, s: SyncState | null) {
   const all = readStates();
   if (s) all[id] = s;
   else delete all[id];
-  try {
-    local.set(STATE_KEY, JSON.stringify(all));
-  } catch {}
+  patternBooks.set("pictureSync", all);
 }
 
 /** The app's own API, signed in only. Null: signed out or unreachable — nothing is assumed, nothing is lost. */
@@ -198,6 +192,8 @@ export function accountPictures(local: { references: ReferenceRepository; underl
 
   /** The records of a pattern that has no sync state yet: ones here from before count as not sent. */
   async function current(id: string): Promise<SyncState | null> {
+    // the sync states come with the pattern stores (B68 step D)
+    await patternsReady();
     const s = stateOf(id);
     if (s || !(await hasLocal(id))) return s;
     const fresh = { rev: 0, dirty: 1 };
@@ -206,6 +202,8 @@ export function accountPictures(local: { references: ReferenceRepository; underl
   }
 
   async function pushNow(id: string) {
+    // the sync states come with the pattern stores (B68 step D)
+    await patternsReady();
     if (!account.signedIn) return;
     const s = await current(id);
     if (!s?.dirty) return;
@@ -251,6 +249,8 @@ export function accountPictures(local: { references: ReferenceRepository; underl
 
   /** The account's newer records into this browser. True when something here changed. */
   async function pullNow(id: string): Promise<boolean> {
+    // the sync states come with the pattern stores (B68 step D)
+    await patternsReady();
     if (!account.signedIn) return false;
     const s = await current(id);
     if (s?.dirty) {
@@ -294,6 +294,8 @@ export function accountPictures(local: { references: ReferenceRepository; underl
   }
 
   async function catchUp() {
+    // the sync states come with the pattern stores (B68 step D)
+    await patternsReady();
     const dirty = Object.entries(readStates()).filter(([, s]) => s.dirty).map(([id]) => id);
     await Promise.all(dirty.map((id) => serial(id, () => pushNow(id))));
   }

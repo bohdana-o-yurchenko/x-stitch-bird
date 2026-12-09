@@ -5,15 +5,19 @@ import type { LocalStore, Meta, Problem, Rec, Write } from "@/core/sync/store";
 /*
  * One IndexedDB database per owner (B68 §7.1, R3): `xbird-u-<userId>` holds everything of a signed-in person — the
  * records engine's `records`, `outbox`, `problems` and `meta`. Signing out closes it; nothing of two people is ever
- * mixed. (The pattern stores move in here in step D; until then they stay in the old `stitchwork` database.)
+ * mixed. Version 2 (step D) adds the pattern stores, moved here from the old `stitchwork` database (patternDb.ts).
  */
 
-const VERSION = 1;
+const VERSION = 2;
+/** The patterns' own stores (out-of-line keys, as in `stitchwork` v5): kept in the same database since step D. */
+export const PATTERN_STORES = ["refs", "snaps", "underlays", "images", "patterns", "patternMeta", "drafts"] as const;
+export type PatternStore = (typeof PATTERN_STORES)[number];
 export const ownerDbName = (userId: string) => `xbird-u-${userId}`;
 /** Signed out: what works without an account (§7.1) — specials, presets, checks, tips; adopted at sign-in, then deleted. */
 export const GUEST_DB = "xbird-guest";
 
-function open(name: string): Promise<IDBDatabase> {
+/** An owner's database as it is (the engine's stores and the patterns'), made or brought up to this version. */
+export function openIdb(name: string): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(name, VERSION);
     req.onupgradeneeded = () => {
@@ -28,6 +32,7 @@ function open(name: string): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains("problems")) db.createObjectStore("problems", { keyPath: "key", autoIncrement: true });
       if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta");
+      for (const s of PATTERN_STORES) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s);
     };
     // another tab has the database open on an older version (§13.1 E4): it's asked to close, and this waits
     req.onblocked = () => {};
@@ -53,7 +58,7 @@ const all = <T>(req: IDBRequest<T[]>) => new Promise<T[]>((resolve, reject) => {
 
 /** The owner's database (`null`: the guest's); rejects when IndexedDB can't be had (private mode, a broken profile — §13.1 E3). */
 export async function openOwnerDb(userId: string | null): Promise<LocalStore> {
-  const db = await open(userId ? ownerDbName(userId) : GUEST_DB);
+  const db = await openIdb(userId ? ownerDbName(userId) : GUEST_DB);
   const read = async () => {
     const tx = db.transaction(["records", "outbox", "problems", "meta"], "readonly");
     const [records, outbox, problems, keys, values] = await Promise.all([

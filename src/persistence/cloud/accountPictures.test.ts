@@ -1,3 +1,4 @@
+import { patternBooks, resetPatternDb } from "../local/patternDb";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { UnderlayData } from "@/core/underlay/underlay";
 import { imageId } from "../blobs";
@@ -71,6 +72,7 @@ function account_(patterns: string[]) {
 const photo = (text: string) => new Blob([text], { type: "image/jpeg" });
 
 beforeEach(() => {
+  resetPatternDb();
   const store = new Map<string, string>();
   vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
   account.signedIn = true;
@@ -99,7 +101,7 @@ describe("pictures in the account", () => {
     await sync.references.save("here", [win("w1", await b.local.images.put(photo("x")))]);
     await sync.settle();
     expect(server.uploads).toEqual([]);
-    expect(JSON.parse(localStorage.getItem("xbird.pictureSync")!).here.dirty).toBeGreaterThan(0);
+    expect((patternBooks.get("pictureSync") as Record<string, { dirty: number }>).here!.dirty).toBeGreaterThan(0);
   });
 
   it("signed out, changes wait; signing in sends them", async () => {
@@ -121,8 +123,8 @@ describe("pictures in the account", () => {
     const img = await first.local.images.put(photo("chart scan"));
     await one.references.save("p", [win("w1", img)]);
     await one.settle();
-    localStorage.clear?.();
-    localStorage.removeItem("xbird.pictureSync");
+    // another device: none of this one's bookkeeping
+    patternBooks.set("pictureSync", undefined);
     const second = browser();
     const two = accountPictures(second.local);
     expect(await two.references.load("p")).toMatchObject([{ id: "w1", image: img }]);

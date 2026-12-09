@@ -27,6 +27,12 @@ function useAccountSync(): AccountSync {
   return useSyncExternalStore(accountSync.subscribe, accountSync.get, () => NO_SYNC);
 }
 
+/** The records engine's state now (null: signed out, or not open yet) — for the editor's save word (§13.2). */
+export function useSyncState(): Status["state"] | null {
+  const { engine } = useAccountSync();
+  return useStatus(engine)?.state ?? null;
+}
+
 function useStatus(engine: SyncEngine | null): Status | null {
   const [, tick] = useState(0);
   useEffect(() => engine?.onStatus(() => tick((n) => n + 1)), [engine]);
@@ -138,7 +144,9 @@ function SyncPanel({ engine, status }: { engine: SyncEngine; status: Status }) {
 /** The moments, as toasts (§13.2): a notice with its action, a change set aside, going offline, back online. */
 function useSyncToasts(engine: SyncEngine | null) {
   const t = useTranslations("sync");
-  const said = useRef({ offline: false, waiting: 0 });
+  // `noticed`: a toast that asks something (Keep theirs, Restore) was shown since going offline — the "back online"
+  // word doesn't take its place
+  const said = useRef({ offline: false, waiting: 0, noticed: false });
   useEffect(() => {
     if (!engine) return;
     const device = (id: string | null) => engine.deviceName(id) ?? t("anotherDevice");
@@ -148,6 +156,7 @@ function useSyncToasts(engine: SyncEngine | null) {
     const offEvents = engine.onEvent((e: SyncEvent) => {
       if (document.visibilityState === "hidden") return;
       if (e.type === "notice") {
+        said.current.noticed = true;
         const n: Notice = e.notice, what = nameOf("stash", n.id, "theirs" in n ? n.theirs : null);
         if (n.kind === "overridden") showToast(t("overridden", { what, device: device(n.by) }), put(n, n.theirs), t("keepTheirs"));
         else if (n.kind === "deletedElsewhere") showToast(t("deletedElsewhere", { what, device: device(n.by) }), n.ours ? put(n, n.ours) : undefined, t("restore"));
@@ -161,12 +170,12 @@ function useSyncToasts(engine: SyncEngine | null) {
     const offStatus = engine.onStatus(() => {
       const st = engine.status();
       if (st.state === "offline" && !said.current.offline) {
-        said.current = { offline: true, waiting: st.pending };
+        said.current = { offline: true, waiting: st.pending, noticed: false };
         showToast(accountSync.get().installed ? t("wentOffline") : t("wentOfflineTab"));
       } else if (st.state === "offline") said.current.waiting = Math.max(said.current.waiting, st.pending);
       else if (said.current.offline && st.state === "synced" && !st.pending) {
-        if (said.current.waiting) showToast(t("backOnline", { n: said.current.waiting }));
-        said.current = { offline: false, waiting: 0 };
+        if (said.current.waiting && !said.current.noticed) showToast(t("backOnline", { n: said.current.waiting }));
+        said.current = { offline: false, waiting: 0, noticed: false };
       }
     });
     return () => {

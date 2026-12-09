@@ -17,6 +17,7 @@ export function restoreAccountMark() {
 
 /** The session is known: remembered for next time. */
 export function rememberSignedIn(on: boolean, userId?: string) {
+  const was = lastUser();
   try {
     // written only when it changes: every part of a page that asks the session lands here
     if (on && local.get(KEY) !== "1") local.set(KEY, "1");
@@ -27,6 +28,8 @@ export function rememberSignedIn(on: boolean, userId?: string) {
   } catch {}
   if (on) document.documentElement.dataset.account = "in";
   else delete document.documentElement.dataset.account;
+  // the patterns' stores follow who uses this browser (B68 step D)
+  if (!on || userId) void import("@/editor/sync/patternOwner").then((m) => m.setPatternOwner(on ? userId! : null, was));
 }
 
 /** Who was signed in on this browser last time (B68 §19 W1): their records are shown before the session is known. */

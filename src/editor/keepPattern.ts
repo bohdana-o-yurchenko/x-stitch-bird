@@ -1,5 +1,5 @@
 import type { Editor } from "./createEditor";
-import { local } from "@/core/storageKey";
+import { patternBooks } from "@/persistence/local/patternDb";
 
 /*
  * Signed out, one working pattern (SPEC §15.25, §15.37). Before another pattern replaces the open one, the editor
@@ -8,8 +8,8 @@ import { local } from "@/core/storageKey";
  * and leaves too. Signed in, nothing is asked: patterns go to the account.
  */
 
-/** The open pattern's id once it has been edited — so a pattern restored on the next visit still counts as work. */
-const EDITED_KEY = "editedPattern";
+/* The open pattern's id once it has been edited — so a pattern restored on the next visit still counts as work (kept
+   with the patterns in the owner's database, B68 step D: `editedPattern`). */
 
 export class KeepPattern {
   /** `docRevision` when the open pattern was opened or made; edits after it are work to lose. -1: always counts. */
@@ -26,11 +26,7 @@ export class KeepPattern {
   /** After every change: the first real edit of the open pattern is remembered across visits. */
   changed() {
     if (!this.ed.state.ready || !this.edited || remembered() === this.ed.doc.id) return;
-    try {
-      local.set(EDITED_KEY, this.ed.doc.id);
-    } catch {
-      // not remembered: after a reload it counts as untouched
-    }
+    patternBooks.set("editedPattern", this.ed.doc.id);
   }
 
   /** Start-up restored the pattern of an earlier visit: it's work if it was edited then. */
@@ -68,9 +64,5 @@ export class KeepPattern {
 }
 
 function remembered(): string | null {
-  try {
-    return local.get(EDITED_KEY);
-  } catch {
-    return null;
-  }
+  return patternBooks.get<string>("editedPattern") ?? null;
 }

@@ -1,6 +1,6 @@
 import type { PatternFile } from "@/core/formats/json/serialize";
 import type { PatternRepository, PatternSummary, PictureSync, SaveOptions } from "../ports";
-import { local } from "@/core/storageKey";
+import { patternBooks, patternsReady } from "../local/patternDb";
 import type { PatternHeader } from "@/core/pattern/header";
 
 /*
@@ -23,15 +23,10 @@ export interface AccountRev {
   pending?: boolean;
 }
 
-const REVS_KEY = "accountRevs";
-
+// kept in the owner's database with the patterns (B68 step D; was localStorage `accountRevs`)
 export const accountRevs = {
   all(): Record<string, AccountRev> {
-    try {
-      return JSON.parse(local.get(REVS_KEY) || "{}") as Record<string, AccountRev>;
-    } catch {
-      return {};
-    }
+    return { ...(patternBooks.get<Record<string, AccountRev>>("accountRevs") ?? {}) };
   },
   get(id: string): AccountRev | null {
     return this.all()[id] ?? null;
@@ -40,9 +35,7 @@ export const accountRevs = {
     const all = this.all();
     if (r) all[id] = r;
     else delete all[id];
-    try {
-      local.set(REVS_KEY, JSON.stringify(all));
-    } catch {}
+    patternBooks.set("accountRevs", all);
   },
   /** This browser has changes the account didn't take. */
   markPending(id: string) {
@@ -123,6 +116,7 @@ export const accountPatternApi = {
   /** Saves over `o.base` (default: the revision this browser last had). Refused with the account's copy when stale. */
   async save(doc: PatternFile, o: SaveOptions = {}): Promise<AccountSave> {
     if (!account.signedIn) return { ok: false };
+    await patternsReady();
     const base = o.base === undefined ? accountRevs.get(doc.id)?.rev ?? null : o.base;
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (base !== null) headers["x-base-rev"] = String(base);
@@ -200,6 +194,7 @@ export function withAccount(local: PatternRepository, pictures?: Pick<PictureSyn
       // without the account's list nothing is known to be safe there: nothing goes
       const theirs = account.signedIn ? await accountPatternApi.list() : null;
       if (!theirs) return [];
+      await patternsReady();
       const there = new Map(theirs.map((c) => [c.id, c.updatedAt]));
       // only copies the account has caught up with: a newer one here is work not uploaded yet
       const safe = (p: PatternSummary) => there.has(p.id) && p.updatedAt <= there.get(p.id)! + CLOCK_SLACK && !accountRevs.get(p.id)?.pending;
@@ -211,6 +206,7 @@ export function withAccount(local: PatternRepository, pictures?: Pick<PictureSyn
     async catchUp() {
       const theirs = account.signedIn ? await accountPatternApi.list() : null;
       if (!theirs) return;
+      await patternsReady();
       const there = new Map(theirs.map((c) => [c.id, c.updatedAt]));
       // only patterns already in the account: moving the rest of this browser's library is the user's choice
       for (const p of await local.list()) {

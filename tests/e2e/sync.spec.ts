@@ -84,8 +84,9 @@ test("two devices type a different amount of the same colour: the second keeps i
   await two.context.setOffline(false);
   await two.page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect(two.page.getByTestId("page-toast")).toContainText(/DMC 310 was also changed on .+ · .+ — kept yours/, { timeout: 15_000 });
-  await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 5 });
-  // Keep theirs: the other device's amount comes back
+  // kept yours: this device's amount stays (and goes up)
+  await expect(two.page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first()).toHaveValue(/^5\b/);
+  // Keep theirs (while the toast is there): the other device's amount comes back
   await two.page.getByTestId("page-toast").getByRole("button", { name: "Keep theirs" }).click();
   await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 3 });
   for (const d of devices) await d.context.close();

@@ -325,7 +325,7 @@ test("moves pictures stored the old way (inline data URLs) into the image store"
   const id = await editorState<string>(page, "(ed) => ed.doc.id");
   const png = fixtureDataUrl("underlay.png");
   await page.evaluate(async ([pid, src]) => {
-    const db = await new Promise<IDBDatabase>((ok, ko) => { const r = indexedDB.open("stitchwork"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+    const db = await new Promise<IDBDatabase>((ok, ko) => { const r = indexedDB.open("xbird-guest"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
     await new Promise((ok) => {
       const tx = db.transaction("underlays", "readwrite");
       tx.objectStore("underlays").put({ src, imageW: 40, imageH: 20, crop: { x: 0, y: 0, w: 40, h: 20 }, rect: { x: 1, y: 1, w: 40, h: 20 }, opacity: 0.5, behind: true, visible: true, tool: "move" }, pid);
@@ -965,7 +965,7 @@ test("New ▸ has a blank pattern, a photo, an .oxs and a PDF chart; My patterns
   await page.goto("/en/privacy");
   await page.evaluate(async () => {
     localStorage.removeItem("xbird.current");
-    await new Promise((r) => { const q = indexedDB.deleteDatabase("stitchwork"); q.onsuccess = q.onerror = q.onblocked = r; });
+    for (const name of ["stitchwork", "xbird-guest"]) await new Promise((r) => { const q = indexedDB.deleteDatabase(name); q.onsuccess = q.onerror = q.onblocked = r; });
   });
   await page.goto("/en/editor?new=pdf");
   await expect(page.getByTestId("pdf-pattern-intro")).toBeVisible();

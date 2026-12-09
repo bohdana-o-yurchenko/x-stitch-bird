@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { resetPatternDb } from "../local/patternDb";
+import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 import type { PatternFile } from "@/core/formats/json/serialize";
 import type { PatternRepository, PatternSummary } from "../ports";
 import { account, accountRevs, withAccount } from "./accountPatterns";
@@ -31,6 +32,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
   account.signedIn = false;
 });
+
+beforeEach(() => resetPatternDb());
 
 describe("patterns in the account", () => {
   it("a save says whether the account got it too; signed out it doesn't ask", async () => {
