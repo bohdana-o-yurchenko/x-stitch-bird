@@ -1,7 +1,8 @@
 import { CHECK_KINDS, MAX_APP_NAME, MAX_NOTE, type CheckRun, type Marks } from "@/core/readerCheck/types";
 import { sql } from "./db";
+import { changeItems } from "./items";
 
-/** A signed-in user's checks of reader apps (SPEC §15.51) in Postgres. Every query is scoped to the user. */
+/** A signed-in user's checks of reader apps (SPEC §15.51) — since B68 016 records of the kind `check`. */
 
 /** Checks one account may keep: one per app and file is plenty. */
 export const MAX_CHECKS = 30;
@@ -19,22 +20,22 @@ export function validCheck(v: unknown, id: string): v is Omit<CheckRun, "updated
 }
 
 export async function listChecks(userId: string): Promise<CheckRun[]> {
-  const rows = await sql`select id, kind, app, marks, updated_at from reader_checks where user_id = ${userId} order by updated_at desc`;
-  return rows.map((r) => ({ id: r.id as string, kind: r.kind as CheckRun["kind"], app: r.app as string, marks: r.marks as Marks, updated: new Date(r.updated_at as string).getTime() }));
+  const rows = await sql`select data, updated_at from user_items where user_id = ${userId} and kind = 'check' and deleted_at is null order by updated_at desc`;
+  return rows.map((r) => {
+    const c = (typeof r.data === "string" ? JSON.parse(r.data) : r.data) as CheckRun;
+    return { id: c.id, kind: c.kind, app: c.app, marks: c.marks as Marks, updated: new Date(r.updated_at as string).getTime() };
+  });
 }
 
 /** Saves a check, new or changed; false when the account already has as many as it may keep. */
 export async function putCheck(userId: string, c: Omit<CheckRun, "updated">): Promise<boolean> {
-  const rows = await sql`
-    insert into reader_checks (user_id, id, kind, app, marks, updated_at)
-    select ${userId}, ${c.id}, ${c.kind}, ${c.app.trim()}, ${JSON.stringify(c.marks)}::jsonb, now()
-    where exists (select 1 from reader_checks where user_id = ${userId} and id = ${c.id})
-       or (select count(*) from reader_checks where user_id = ${userId}) < ${MAX_CHECKS}
-    on conflict (user_id, id) do update set kind = excluded.kind, app = excluded.app, marks = excluded.marks, updated_at = now()
-    returning id`;
-  return rows.length > 0;
+  const [{ has, n }] = (await sql`
+    select exists (select 1 from user_items where user_id = ${userId} and kind = 'check' and id = ${c.id} and deleted_at is null) as has,
+      (select count(*)::int from user_items where user_id = ${userId} and kind = 'check' and deleted_at is null) as n`) as [{ has: boolean; n: number }];
+  if (!has && n >= MAX_CHECKS) return false;
+  return changeItems(userId, "check", { put: [{ id: c.id, kind: c.kind, app: c.app.trim(), marks: c.marks } as { id: string }], remove: [] });
 }
 
 export async function deleteCheck(userId: string, id: string): Promise<void> {
-  await sql`delete from reader_checks where user_id = ${userId} and id = ${id}`;
+  await changeItems(userId, "check", { put: [], remove: [id] });
 }

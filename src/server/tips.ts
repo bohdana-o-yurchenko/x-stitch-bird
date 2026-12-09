@@ -1,13 +1,17 @@
 import { mergeTipState, validTipState, type TipState } from "@/core/tips/tips";
 import { sql } from "./db";
+import { changeItems } from "./items";
 
 export { validTipState };
 
-/** A signed-in user's tip of the day state (SPEC §15.60) in Postgres; every query is scoped to the user. */
+/** A signed-in user's tip of the day state (SPEC §15.60) — since B68 016 one record of the kind `tips`. */
 
 export async function getTips(userId: string): Promise<TipState | null> {
-  const rows = await sql`select state from user_tips where user_id = ${userId}`;
-  const s: unknown = rows[0]?.state;
+  const rows = await sql`select data from user_items where user_id = ${userId} and kind = 'tips' and id = 'tips' and deleted_at is null`;
+  const d = rows[0]?.data as (TipState & { id?: string }) | undefined;
+  if (!d) return null;
+  const { id: _, ...s } = typeof d === "string" ? (JSON.parse(d) as TipState & { id?: string }) : d;
+  void _;
   return validTipState(s) ? s : null;
 }
 
@@ -18,8 +22,6 @@ export async function getTips(userId: string): Promise<TipState | null> {
 export async function putTips(userId: string, s: TipState): Promise<TipState> {
   const had = await getTips(userId);
   const next = had ? mergeTipState(had, s) : s;
-  await sql`
-    insert into user_tips (user_id, state, updated_at) values (${userId}, ${JSON.stringify(next)}::jsonb, now())
-    on conflict (user_id) do update set state = excluded.state, updated_at = now()`;
+  await changeItems(userId, "tips", { put: [{ ...next, id: "tips" }], remove: [] });
   return next;
 }

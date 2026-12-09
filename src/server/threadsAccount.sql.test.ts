@@ -4,7 +4,12 @@ import { createPattern } from "@/core/pattern/createPattern";
 import { createTestDb, fakeBucket } from "../../tests/support/pgliteDb";
 
 const h = vi.hoisted(() => ({ db: null as null | { sql: (s: TemplateStringsArray, ...v: unknown[]) => Promise<Record<string, unknown>[]> }, bucket: null as unknown }));
-vi.mock("./db", () => ({ sql: (s: TemplateStringsArray, ...v: unknown[]) => h.db!.sql(s, ...v) }));
+vi.mock("./db", () => ({
+  sql: (s: TemplateStringsArray, ...v: unknown[]) => h.db!.sql(s, ...v),
+  transaction: async (qs: Promise<unknown>[]) => {
+    for (const q of qs) await q;
+  },
+}));
 vi.mock("./storage", () => ({ assets: new Proxy({}, { get: (_t, k) => (h.bucket as Record<string, unknown>)[k as string] }) }));
 
 const threads = await import("./threads");
@@ -50,7 +55,7 @@ describe("an account's own threads and beads", () => {
     await threads.putThread(u1, thread("custom:c", { kind: "bead", brand: "Mill Hill", code: "2", series: "Bugle Beads" }));
     const list = await threads.listThreads(u1);
     expect(list.map((t) => [t.id, t.series])).toEqual([["custom:a", "Light Effects"], ["custom:b", "Custom"], ["custom:c", "Bugle Beads"]]);
-    expect((await db.sql`select series from threads where id = 'custom:b'`)[0]!.series).toBeNull();
+    expect((await db.sql`select data ->> 'series' as series from user_items where id = 'custom:b'`)[0]!.series).toBeNull();
     // taken out of a series: none again
     await threads.putThread(u1, thread("custom:a", { brand: "DMC", code: "E1010" }));
     expect((await threads.listThreads(u1))[0]).not.toHaveProperty("series");
@@ -64,8 +69,9 @@ describe("an account's own threads and beads", () => {
     expect((await threads.listThreads(u2))[0]!.name).toBe("Theirs");
   });
 
-  it("the database itself refuses a kind that is neither", async () => {
-    await expect(threads.putThread(u1, thread("custom:a", { kind: "combo" }) as never)).rejects.toThrow();
+  it("a kind that is neither is refused: nothing kept", async () => {
+    await threads.putThread(u1, thread("custom:a", { kind: "combo" }) as never);
+    expect(await threads.listThreads(u1)).toEqual([]);
   });
 });
 
@@ -84,7 +90,7 @@ describe("deleting an account", () => {
     await deleteAccount(u1);
     expect([...bucket.files.keys()].every((k) => k.startsWith(`users/${u2}/`))).toBe(true);
     expect(bucket.files.size).toBe(2);
-    for (const table of ["patterns", "pattern_versions", "pictures", "threads"]) {
+    for (const table of ["patterns", "pattern_versions", "pictures", "user_items"]) {
       const rows = await db.pg.query<{ user_id: string }>(`select user_id from ${table}`);
       expect(rows.rows.map((r) => r.user_id), table).toEqual([u2]);
     }

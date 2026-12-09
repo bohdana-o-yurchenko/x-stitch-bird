@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ITEM_KINDS, type ItemKindId } from "./items";
 import { keepUnknown, fields, MAX_UNKNOWN } from "./unknown";
+import { BUILT_IN_PRESETS } from "../presets/presets";
 
 /*
  * I6 (B68 §16.1): an older app never destroys a newer app's fields. For every kind: an item with a field this app
@@ -15,6 +16,12 @@ const samples: Record<ItemKindId, [item: Record<string, unknown>, change: (x: Re
   price: [{ id: "prices", currency: "UAH", floss: { DMC: 40 }, beads: {}, fabric: {} }, (x) => ({ ...x, floss: { DMC: 45 } })],
   project: [{ id: "project:abcd1234", name: "Owl", status: "wish", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: 1 }, (x) => ({ ...x, status: "active" })],
   progress: [{ id: "progress:abcd1234:2026-12-01", project: "project:abcd1234", day: "2026-12-01", stitches: 120 }, (x) => ({ ...x, stitches: 150 })],
+  floss: [{ id: "custom:a", kind: "thread", brand: "Kreinik", code: "032", name: "Pearl", hex: "#EEE8D5" }, (x) => ({ ...x, name: "Pearl 2" })],
+  bead: [{ id: "custom:b", kind: "bead", brand: "Toho", code: "11", name: "", hex: "#C0C0C0" }, (x) => ({ ...x, code: "12" })],
+  special: [{ id: "own:a", name: "Mine", w: 2, h: 2, lines: [{ x1: 0, y1: 0, x2: 2, y2: 2 }] }, (x) => ({ ...x, name: "Mine 2" })],
+  preset: [{ id: "own:a", name: "Beaded", uses: BUILT_IN_PRESETS.simple }, (x) => ({ ...x, name: "Beaded 2" })],
+  check: [{ id: "x1", kind: "oxs", app: "Хрестики", marks: { a: { v: "ok" } } }, (x) => ({ ...x, app: "Ruta" })],
+  tips: [{ id: "tips", v: 1, since: "2026-01-01", day: null, off: false, offAt: 0, shown: {}, used: {} }, (x) => ({ ...x, off: true })],
 };
 
 describe("unknown fields survive an older app (I6)", () => {

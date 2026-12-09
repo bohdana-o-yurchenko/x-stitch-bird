@@ -6,6 +6,7 @@ import { cleanProject } from "../projects/projects";
 import { cleanStashItem } from "../stash/stash";
 import { cleanWant } from "../stash/wants";
 import { cleanPrices } from "../stash/prices";
+import { cleanCheck, cleanOwnColour, cleanOwnPreset, cleanOwnSpecial, cleanTips } from "./moved";
 
 /*
  * A signed-in user's own things kept as small documents in one store, a list per kind (SPEC §15.69–15.71). A kind is
@@ -39,6 +40,19 @@ export const ITEM_KINDS = {
   project: kind({ clean: cleanProject, max: 300, role: "stitch", children: ["progress"] }),
   /** A project's progress, one row per day (SPEC §15.74). */
   progress: kind({ clean: cleanProgress, max: 100_000, role: "stitch", parentOf: (e) => e.project }),
+  // ——— moved from tables of their own (B68 016) ———
+  /** One's own floss (SPEC §15.28). */
+  floss: kind({ clean: cleanOwnColour("thread"), max: 5000, role: null }),
+  /** One's own beads. */
+  bead: kind({ clean: cleanOwnColour("bead"), max: 5000, role: null }),
+  /** One's own special stitches (SPEC §15.62). */
+  special: kind({ clean: cleanOwnSpecial, max: 200, role: null }),
+  /** One's own presets for a new pattern (SPEC §15.64). */
+  preset: kind({ clean: cleanOwnPreset, max: 30, role: null }),
+  /** Checks of reader apps (SPEC §15.51). */
+  check: kind({ clean: cleanCheck, max: 30, role: null }),
+  /** The tip of the day's state (SPEC §15.60): one record. */
+  tips: kind({ clean: cleanTips, max: 1, role: null }),
 } as const;
 
 export type ItemKindId = keyof typeof ITEM_KINDS;
