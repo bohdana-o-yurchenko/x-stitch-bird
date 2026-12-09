@@ -1,0 +1,62 @@
+[
+ true,
+ false,
+ false,
+ [
+  {
+   "id": "custom:c",
+   "kind": "thread",
+   "brand": "Anchor",
+   "code": "403",
+   "name": "Black",
+   "hex": "#000000"
+  },
+  {
+   "id": "custom:a",
+   "kind": "thread",
+   "brand": "Kreinik",
+   "code": "032",
+   "name": "Pearl",
+   "hex": "#EEE8D5",
+   "series": "Blending Filament"
+  },
+  {
+   "id": "custom:b",
+   "kind": "bead",
+   "brand": "Toho",
+   "code": "11-21",
+   "name": "",
+   "hex": "#C0C0C0",
+   "series": "Custom"
+  }
+ ],
+ [
+  {
+   "id": "custom:a",
+   "kind": "thread",
+   "brand": "Kreinik",
+   "code": "032",
+   "name": "Pearl 2",
+   "hex": "#EEE8D5"
+  },
+  {
+   "id": "custom:b",
+   "kind": "bead",
+   "brand": "Toho",
+   "code": "11-21",
+   "name": "",
+   "hex": "#C0C0C0",
+   "series": "Custom"
+  }
+ ],
+ [
+  {
+   "id": "custom:o",
+   "kind": "thread",
+   "brand": "Anchor",
+   "code": "403",
+   "name": "Black",
+   "hex": "#000000"
+  }
+ ]
+]

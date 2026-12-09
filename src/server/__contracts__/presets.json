@@ -1,0 +1,113 @@
+[
+ {
+  "id": "own:a",
+  "name": "Mine",
+  "uses": {
+   "back": true,
+   "knots": false,
+   "partials": false,
+   "specials": false,
+   "materials": {
+    "brands": [
+     "DMC"
+    ],
+    "onlyBrand": true,
+    "beadBrands": [
+     "Mill Hill"
+    ],
+    "onlyBeadBrand": true,
+    "noBeads": false
+   },
+   "fabric": {
+    "base": "fabric",
+    "count": 14,
+    "colour": "#F7F4EC"
+   }
+  }
+ },
+ null,
+ true,
+ true,
+ [
+  {
+   "id": "own:a",
+   "name": "Mine",
+   "uses": {
+    "back": true,
+    "knots": false,
+    "partials": false,
+    "specials": false,
+    "materials": {
+     "brands": [
+      "DMC"
+     ],
+     "onlyBrand": true,
+     "beadBrands": [
+      "Mill Hill"
+     ],
+     "onlyBeadBrand": true,
+     "noBeads": false
+    },
+    "fabric": {
+     "base": "fabric",
+     "count": 14,
+     "colour": "#F7F4EC"
+    }
+   }
+  },
+  {
+   "id": "own:a2",
+   "name": "Second",
+   "uses": {
+    "back": true,
+    "knots": false,
+    "partials": false,
+    "specials": false,
+    "materials": {
+     "brands": [
+      "DMC"
+     ],
+     "onlyBrand": true,
+     "beadBrands": [
+      "Mill Hill"
+     ],
+     "onlyBeadBrand": true,
+     "noBeads": false
+    },
+    "fabric": {
+     "base": "fabric",
+     "count": 14,
+     "colour": "#F7F4EC"
+    }
+   }
+  }
+ ],
+ [
+  {
+   "id": "own:a2",
+   "name": "Second",
+   "uses": {
+    "back": true,
+    "knots": false,
+    "partials": false,
+    "specials": false,
+    "materials": {
+     "brands": [
+      "DMC"
+     ],
+     "onlyBrand": true,
+     "beadBrands": [
+      "Mill Hill"
+     ],
+     "onlyBeadBrand": true,
+     "noBeads": false
+    },
+    "fabric": {
+     "base": "fabric",
+     "count": 14,
+     "colour": "#F7F4EC"
+    }
+   }
+  }
+ ]
+]
