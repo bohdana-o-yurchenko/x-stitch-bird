@@ -15,7 +15,8 @@ replaying **named changes** (the same pure functions in `core/`) instead of merg
 
 **Reading order for implementation:** §6–§7 the model (§7.7–§7.10 the sync cycle, the change token, the local copies,
 the cursor), §8 the steps, §16 the guardrails and tests of each step, §17 the UI rules every step follows. §18 lists
-what was fixed in this plan after the first review.
+what was fixed in this plan after the first review. §19 is speed: the load numbers and the cheap wins. §20 is
+what localStorage, sessionStorage and the other browser storage are for.
 
 ---
 
@@ -338,7 +339,8 @@ same table if wanted later.
 ### 7.4 Derived data is not synced
 **Decided 2026-12-09: never synced.** `project.needs` / `needsAt` is worked out on each device from the pattern and the
 fabric, and cached in the local DB only. `clean` drops it from what goes up, so a stale device can't overwrite fresh
-needs (§4.4). Until the pattern's document is on the device (§15.3 P2) the needs dot shows its empty shell.
+needs (§4.4). It's worked out from the pattern's **header** (its per-colour uses, §19 W2) and the stash, so it needs
+no pattern document: the needs dot shows from P1 on (§15.3).
 
 ### 7.5 Schema versions and old apps
 - Every record carries `v`. `clean` upgrades older shapes on read, as `cleanStashItem` already does for `scraps`.
@@ -466,23 +468,25 @@ last. Per memory: dev branch only, never production, until a release.
 | # | Step | Breaks anything? |
 |---|---|---|
 | **0** | **Now, before the stash/projects release.** 0a stable fabric ids + alias map (§4.1) — **done**. 0b `clean*` keep unknown fields (§7.5). 0c stash saves retried, not dropped — an in-memory queue that **resends the whole entry** as today; no named changes yet (without the change token a resend could apply them twice). 0d text limits (§12), its own commit after 0b/0c (decided 2026-12-09) | no |
-| **R** | **Rebranding: `stitchwork` → `xbird`** in every name the code still uses — package, debug hook, localStorage keys, IndexedDB, the file formats. Decided: the full rename, old files still read. Six sub-steps, §8.1 | only apps older than R4a can't open new files |
+| **R** | **Rebranding: `stitchwork` → `xbird`** in every name the code still uses — package, debug hook, localStorage keys, IndexedDB, the file formats. Decided: the full rename, old files still read. Six sub-steps, §8.1 | no — new files not opening in older apps is accepted: there are none in use (decided 2026-12-09) |
 | **015** | `user_sync` (the per-user counter, §6.1) and `user_devices` (§7.8). `user_items`: add `v`, `rev`, `seq`, `changed_by`, `change_id`, `app_version`, `deleted_at`, generated `ref`; index `(user_id, seq)`. `patterns`: add `seq` and the token columns. A trigger on both tables raises the user's counter and stamps `seq` on every insert / update (on `patterns`, not when only the live-editing columns change), so the old routes stamp it too. `patterns` gets `deleted_at` too; deleting a project tombstones its progress days. Deletes on `user_items` become `deleted_at = now()`; list routes and caps skip them. Backfill: existing rows get `seq` in `updated_at` order | no — additive; old clients don't see tombstones |
 | **016** | Copy `threads` → `floss`/`bead`, `user_specials` → `special`, `user_presets` → `preset`, `reader_checks` → `check`, `user_tips` → `tips`. Idempotent (`on conflict do update where newer`), re-run right after the deploy to catch writes in between. The old routes (`/api/threads`, `/api/specials`, `/api/presets`, `/api/checks`, `/api/tips`) become thin wrappers over records, so open tabs keep working | no |
 | **017** | Prices: split the one record into one per key (server-side script + `clean` that reads both shapes). Ships **in the same release** as the prices kind moving to the engine (step B), so prices move once | no (reads both) |
 | **018** | `picture_uses (user_id, picture_id, owner_kind, owner_id)`, written when pattern records and projects are saved. Replaces the `LIKE` scans and `data->>'image'` in `server/pictures.ts` | no |
-| **A** | Server: `PUT` / `DELETE /api/items/:kind/:id` over a base rev (409 with the server's copy), `GET /api/sync/pull?since=<seq>`, `GET /api/sync/manifest`, the change token and `x-schema` (§7.5, §7.8), error codes (§13.3), `seq` and headers of patterns in the pull (§15.8), one `patternHeader(doc)` (§15.10), the missing-`stats` backfill as a one-off script (its code leaves `listPatterns`), `needs` dropped from pushed projects (§7.4). The change functions in `core/` (stash first), each declaring its fields and relative/set — used by the devices only | no — a base rev is checked only when sent |
-| **B** | Browser: per-owner IndexedDB + `collection(kind)` + outbox + `server`/`view` (§7.9) + the sync cycle (§7.7), with its status and problems (§13). Kinds move over **one at a time**, stash first (biggest gain), then wants, progress, projects, prices (with 017), own materials, specials/presets (their localStorage copies imported once), checks, tips | each kind is a release; the old API stays for the other kinds |
+| **P** | **Preparation for speed (§19).** The load numbers: `tests/perf/load.perf.ts` and its baseline written in §19.3. The bundle check (§19 W5). Any time before A — the baseline must be taken before anything of B lands | no |
+| **A** | Server: `PUT` / `DELETE /api/items/:kind/:id` over a base rev (409 with the server's copy), `GET /api/sync/pull?since=<seq>`, `GET /api/sync/manifest`, the change token and `x-schema` (§7.5, §7.8), error codes (§13.3), `seq` and headers of patterns in the pull (§15.8), one `patternHeader(doc)` (§15.10), the missing-`stats` backfill as a one-off script (its code leaves `listPatterns`), `needs` dropped from pushed projects (§7.4), the per-colour uses in the header (§19 W2), long-lived cache headers on thumbnails and pictures (§19 W4). The change functions in `core/` (stash first), each declaring its fields and relative/set — used by the devices only | no — a base rev is checked only when sent |
+| **B** | Browser: per-owner IndexedDB + `collection(kind)` + outbox + `server`/`view` (§7.9) + the sync cycle (§7.7), with its status and problems (§13); the page painted from the local DB before any network (§19 W1); `collection(kind)` read in bulk, one update per pull page (§19 W3). Kinds move over **one at a time**, stash first (biggest gain), then wants, progress, projects, prices (with 017), own materials, specials/presets (their localStorage copies — `mySpecials`, `myPresets`, `lastPreset` — imported once, the "synced ids" lists `mySpecialsSynced` / `myPresetsSynced` dropped), checks (`readerChecks`), tips (`tips`). With the first kind: `navigator.storage.persist()` at sign-in (§20.4), and sign-out clears the `cache`-class keys (§20.3). With the last kind: I13 enforced (§20) | each kind is a release; the old API stays for the other kinds |
 | **C** | The service worker (B21), ported from the `archive/offline-app` tag (§14.1): installed on this device → the whole app saved, opens and works offline; never installed → one "install the app" page | — |
 | **D** | Patterns' bookkeeping (`accountRevs`, `pictureSync`) into the per-owner DB; the draft stays as it is | browser storage — read the old keys once, then remove them (RELEASING.md rule) |
 | **019** | After a release with no old clients left: drop `threads`, `user_specials`, `user_presets`, `reader_checks`, `user_tips` and their wrapper routes | yes, for old tabs only — **ask first**; a MAJOR note |
 
-Order for B68 as a whole: **0 + R1 + R4a → R2 + R4b → 015 → A + B (stash, with R3) → 016 → B (the rest; prices with
+Order for B68 as a whole: **0 + R1 + R4a + R4b → P → R2 → 015 → A + B (stash, with R3) → 016 → B (the rest; prices with
 017) → C → 018 → D (finishes R3) → R5 → 019.** Step 0 belongs in the current release. The rest is B68's XL.
 
 **Every step** ends with its guards from §16 green and the checks of §17.6. A step that changes stored data (015–019,
 R2, R3, R4b, D) runs **on the Neon dev branch only, never production**, until its release; anything that breaks
-`.xbird` files or stored data (R4b, 019) is **asked first**.
+stored data (019) is **asked first**. New `.xbird` files not opening in older apps (R4b) is accepted: there are
+no older apps in use (decided 2026-12-09).
 
 ### 8.1 Rebranding — `stitchwork` → `xbird` (audit 2026-12-09)
 
@@ -506,6 +510,8 @@ DB, or inside files they've already exported** — those need a read-both period
 
 **Decided (2026-12-09): the full rename, R1–R4b.** Old files keep opening: `app: "stitchwork"` and `stitchwork_*`
 are read by every later version (`tests/fixtures/xbird-v1.xbird` and `legacy/*` prove it, never regenerated).
+**Decided (2026-12-09): new files may not open in older apps** — there are no older apps in use, so R4b doesn't
+wait a release for R4a: they ship together, with step 0.
 
 **Steps**
 
@@ -514,7 +520,7 @@ are read by every later version (`tests/fixtures/xbird-v1.xbird` and `legacy/*` 
 | **R1** | Names only: package, debug hook, docs | with step 0 | no |
 | **R4a** | Readers take both names; writers unchanged | with step 0 | no |
 | **R2** | localStorage keys through one helper + copy old → new on every load | next release | no — read-both |
-| **R4b** | Writers switch to `xbird` (needs R4a released first) | the release after R4a | only for apps older than R4a |
+| **R4b** | Writers switch to `xbird` (after R4a, in the same release) | with step 0, after R4a | no — older apps would refuse new files, but none are in use (accepted) |
 | **R3** | IndexedDB: the new per-owner databases are `xbird-*`; `stitchwork` copied out, then deleted | with step B | no |
 | **R5** | Clean-up: lint forbids `stitchwork` outside the compat readers and old fixtures | after R4b | no |
 
@@ -542,6 +548,9 @@ are read by every later version (`tests/fixtures/xbird-v1.xbird` and `legacy/*` 
 - `core/storageKey.ts` (new): `storageKey(name)` → `"xbird." + name`, `OLD_PREFIX = "stitchwork."`. Every literal in
   the ~30 files listed above uses it, including the dynamic ones (`refs.<id>`, `fold.<name>`, `tipSeen.<tour>`,
   `<kind>sView/Sort/Picked`) and `keptScroll.ts`'s sessionStorage keys.
+- **It's a registry, not a string builder (§20.3):** every allowed name is listed with its class (`boot`, `setting`,
+  `hint`, `seen`, `cache`, `draft`, `tab`); the data and sync-state keys of §20.2 are listed as `legacy` until step B
+  moves them out. `localStorage` / `sessionStorage` are touched only through it — lint, with I8.
 - `migrateKeys(storage)`: for each `stitchwork.*` key, if the `xbird.*` twin is missing copy it; then remove the old
   one. Pure, takes a `Storage`, unit-tested (copies, doesn't overwrite a newer twin, survives a full quota, skips
   junk). Runs on **every load** — a tab open from before the deploy may still write old keys.
@@ -558,12 +567,13 @@ are read by every later version (`tests/fixtures/xbird-v1.xbird` and `legacy/*` 
   stitch mode, the special in the library, no `stitchwork.*` keys left.
 - Kept for good (RELEASING.md: old browser data is read).
 
-#### R4b — writers switch (the release after R4a)
+#### R4b — writers switch (with R4a, in the same release)
 - `json/serialize.ts` writes `app: "xbird"`; `oxs/exportOxs.ts` writes `xbird`, `xbird_*`, and
   `software="xbird" software_version="<package version>"` (the stale `1.3` goes).
 - **No `XBIRD_VERSION` bump:** the content is the same, every app since R4a reads it, and a bump would make R4a-era
-  apps refuse the file for nothing. The one thing that breaks — a tab older than R4a opening a new file ("not a
-  pattern file") — is why R4a ships a release earlier. Release note in the MINOR notes, not a MAJOR.
+  apps refuse the file for nothing. An app older than R4a would refuse a new file ("not a pattern
+  file"); there are none in use, so this is accepted (decided 2026-12-09) and R4a doesn't ship a release earlier.
+  Release note in the MINOR notes, not a MAJOR.
 - Regenerate `tests/fixtures/oxs-showcase` (`.oxs` + `.txt`); `readerCheck/oxsSuite.ts` texts say `xbird`; the tests'
   "strip our extras" regexes take both (`/ (xbird|stitchwork)(_\w+)?="[^"]*"/g`, once, in a test helper);
   expectations of `app: "stitchwork"` → `"xbird"` (routes, validators, snapshots, importExport, libraryPage, e2e).
@@ -923,9 +933,11 @@ Chrome / Edge a tab and the installed app share one service worker and one set o
   worker made at build time from the build's own files, the previous version kept for running windows, Reload to
   update. Update: the page list from `core/nav/pages.ts` (not a hard-coded list), the cache name `xbird-` (R1), a check
   of the current Next.js build output, the tiny tab-only mode above.
-- `src/ui/install/offline.ts` — registration, hourly and on-focus update checks, `navigator.storage.persist()`.
+- `src/ui/install/offline.ts` — registration, hourly and on-focus update checks. (Its `navigator.storage.persist()`
+  goes in step B, at sign-in — §20.4.)
 - `src/ui/account/session.ts` (`resolveSession` + its test) — the last signed-in person, so the app starts at once and
-  knows whose database to open offline. Folded into `useSession.ts` / `accountHint.ts`, not a second hook.
+  knows whose database to open offline. Folded into `useSession.ts` / `accountHint.ts`, not a second hook. **Ported
+  in step B, not C** — painting from the local DB before the session check needs it (§19 W1).
 - `tests/e2e/offline.spec.ts` — a starting point.
 - Not reused: its offline page states (superseded by §13 / §14), `AppUpdate.tsx` (the update notice goes in the sync
   status, §13.2, with kit parts), `Editor.reconnected()` (the sync loop does it), its SPEC / BACKLOG text.
@@ -947,7 +959,7 @@ the device has nothing. This section is the order, the chunks, the progress and 
 | Small records: stash, wants, prices, projects, progress, own floss / beads / fabrics, specials, presets, checks, tips | **tens to a few hundred KB** in all (a few thousand items) | every page except the editor |
 | Pattern **headers** (id, name, size, designer, preview key, `stats`, rev) | ~0.5 KB each | the pattern lists, project cards (counts, ≈ days) |
 | Pattern **thumbnails** (`preview`) | ~10–30 KB each | galleries |
-| Pattern **documents** | 50 KB – a few MB each (cap 20 MB) | the editor, a project's page (its needs, its chart) |
+| Pattern **documents** | 50 KB – a few MB each (cap 20 MB) | the editor, a project's page (its chart) — not its needs (§19 W2) |
 | **Pictures** (underlays, references, photos) | 0.5–5 MB each; tens to hundreds of MB in all | the editor's layers, photos |
 | Pattern **versions** (history) | like documents, × the versions | only the History panel |
 
@@ -977,9 +989,9 @@ the patterns about a second, and in return the stash page, the materials pages a
 work almost at once. Your other steps stay as you said: lists first, then projects in progress and the last patterns,
 then everything else.
 
-**A project's card** needs its pattern's `stats` (from the header, P0) for counts and ≈ days, and the pattern's
-document plus the stash for "what's missing". So the "needs" dot shows its empty shell (CLAUDE.md §4) until P2. That's
-why projects in progress go first in P2.
+**A project's card** needs only its pattern's header (P0): `stats` for counts and ≈ days, and the per-colour uses
+(§19 W2) which, with the stash (P1), give "what's missing". So the needs dot shows its empty shell (CLAUDE.md §4) only
+until P1, not until P2. Projects in progress still go first in P2, for their pages' charts and the editor.
 
 ### 15.4 An item that is listed but not here yet
 
@@ -1097,8 +1109,15 @@ rule that fails the next time someone breaks the rule; a *test* proves this step
 | I9 | Every text field has a limit (§12) | a test walks `src/ui` for a `TextField` / `Combobox` / `textarea` / raw text input without a limit (the kit's default counts), like `motion.test.ts`; each `clean*` trims to `core/text/limits.ts` (table test) | 0d |
 | I10 | The layout never shifts with sync | `layout.spec.ts`: the status slot in every state (§13.2), pages before / after the first pull, offline read-only | B |
 | I11 | Server-only data stays server-only | the routes for `account_plans`, `feature_grants` refuse pushes; `user_items` refuses unknown kinds (exists — keep a test) | A |
+| I12 | **A warm open never waits for the server** (§19 W1) | e2e: open a page once, then again with every `/api` answer held forever → its rows show. Timed in `load.perf.ts`: warm content with the server answering in 0 ms and in 1.5 s differs by < 100 ms | B |
+| I13 | localStorage holds only device settings (§20) | the key registry `core/storageKey.ts` + lint; e2e: after using every page signed in, every key is registered and all but `current` total < 32 KB | R2 → B |
 
 ### 16.2 Per step
+
+**P — speed preparation (§19)**
+- `tests/perf/load.perf.ts` runs every page of §19.1, cold and warm, and prints its table; the baseline is written in
+  §19.3 (with the commit and the machine).
+- The bundle check: what W5 found and what was changed, in §19.3; the JS figure after it.
 
 **0b — unknown fields kept**
 - I6 for stash, want, price, project, progress, fabric.
@@ -1124,10 +1143,12 @@ no `__stitchwork` left).
 
 **R2** — `migrateKeys` unit (copies; doesn't overwrite a newer twin; survives a full quota; skips junk; idempotent);
 the boot script is built from the same function and the test runs **the string**; the e2e of §8.1 (dark theme on the
-first paint, no flash in `layout.spec` terms); I8.
+first paint, no flash in `layout.spec` terms); I8; lint: no `localStorage` / `sessionStorage` outside
+`core/storageKey.ts`; a unit test that every registered name has a class; I13's e2e written, with the `legacy` keys
+allowed for now.
 
-**R4b** — showcase fixtures regenerated; I7 still green; ask before releasing (files written now don't open in apps
-older than R4a).
+**R4b** — showcase fixtures regenerated; I7 still green; a file written by R4b opens in the same build's readers
+(JSON, PDF attachment, server validator, `.oxs` import).
 
 **015**
 - I3. Backfill: every existing row gets a `seq`, in `updated_at` order, and the counter ends above the highest.
@@ -1156,6 +1177,9 @@ the split (one record) is folded in on read.
 - I4. The pull: pages, order by `seq`, tombstones included, `{ reset: true }` below the purge horizon (§7.6).
 - `x-schema` lower than a stored item's `v` → `update_app`, nothing written.
 - Response size: a batch never exceeds ~2 MB; a document over 4.5 MB comes by stream / signed URL (§15.8).
+- The header's uses (§19 W2): for every fixture pattern, a project's needs from the header equal its needs from the
+  document; the backfill script fills uses as it fills `stats`.
+- Thumbnails and pictures answer with the immutable cache header (§19 W4); a route test per kind of picture.
 - `patternHeader(doc)`: the browser and the server give the same header for every fixture pattern.
 - The stats backfill script: run twice on the dev branch → the second run changes nothing; afterwards no pattern lacks
   `stats`, and `listPatterns` no longer writes.
@@ -1177,7 +1201,17 @@ the split (one record) is folded in on read.
   notices name the other device;
 - sign out with pending changes asks (§13.1); Reset this device pulls everything again;
 - its old-API e2e still pass (the other kinds keep the old path);
-- I10 for its page.
+- I10 and I12 for its page;
+- bulk reads (§19 W3), unit: opening reads the kind with one request; a pull page of 1000 records is one transaction and
+  one notice to the page; `load.perf.ts` run, figures added to §19.3;
+- its localStorage keys (§20.2) read once into the local DB and removed — unit with a seeded `Storage`, e2e: seeded
+  key → reload → the item is there, the key is gone; its `legacy` entries leave the registry.
+
+**B (first kind)** — `navigator.storage.persist()` asked at sign-in (unit: a refusal is not an error); sign-out clears
+the `cache`-class keys and keeps the settings (e2e).
+
+**B (last kind)** — no `legacy` keys left in the registry; I13 strict: after using every page signed in, every key is
+registered and all but `current` total < 32 KB.
 
 **B (adoption, §15.7)** — a guest's special that the account already has (same drawing) isn't duplicated; an
 interrupted adoption resumes; `xbird-guest` is deleted only after every adopted record is confirmed.
@@ -1269,3 +1303,197 @@ A missing look or variant is added **to the kit part** (a prop), not copied.
 | deleting a project: its progress days unstated | tombstoned with it (§6.1) |
 | §7.4 "local only, or synced with `needsAt`"; decision 4 open; §4.8 unscheduled | needs never synced; our own engine; stats backfill in step A (§10.4, 10–11) |
 | kinds moving one at a time vs one pull | the pull carries all kinds; the device keeps only the moved ones (§7.7) |
+
+---
+
+## 19. Speed — the load numbers and the cheap wins (2026-12-09)
+
+"Fast" and "no install" are what the app is sold on. Local-first makes opening faster by itself: pages stop waiting
+for the server (§1.3), and the extra work on the device is small — a few thousand records, a few hundred KB (§15.1);
+a rebase replays a handful of changes on one item. Drawing is already measured and fast (ARCHITECTURE-REVIEW §1: 15–22
+ms a frame with the CPU 4× slower). **Opening is not measured at all.** This section adds the numbers, and the few
+places where a small cost buys a big win.
+
+Where "fast" is really at risk: the first open on a new device (network-bound — §15's order is the answer), IndexedDB
+on Safari (slow per transaction), and anything that needs a whole pattern document just to show a list.
+
+### 19.1 The numbers — `tests/perf/load.perf.ts` (step P)
+
+Set up like `drawing.perf.ts`: a production build, Chrome, CPU 4× slower, not part of `pnpm test` (timings depend on
+the machine). Added: the network slowed to "slow 4G" (150 ms round trip, 1.6 Mbit/s, through CDP). The account's
+answers come from fixtures through `page.route`, as `layout.spec.ts`'s `signedIn` does, with a set server delay — no
+database, the same every run.
+
+**The fixture account** — large but real: 3 000 stash entries, 300 own colours, 40 projects with two years of progress
+(~700 days), 100 patterns (headers, thumbnails), wants and prices.
+
+**Pages:** Projects, a project's page, Floss (the stash view), Patterns, Ordering, and the editor opening a 500 × 650
+pattern.
+
+**Each page opened four ways:** cold (empty cache, first visit) and warm (second open: browser cache, and after B the
+local DB, filled), each with the server answering in 0 ms and in 1.5 s. Median of 5.
+
+| Figure | What it is |
+|---|---|
+| JS | script downloaded on a cold open, gzipped |
+| first paint | FCP |
+| content | from navigation to the page's real content shown — the list's first row, the project's name, the chart (a `data-perf="content"` mark on each) |
+| long tasks | count and total ms until content |
+| CLS | 0, as `layout.spec.ts` |
+
+**What it guards:**
+- From P: nothing; it records the baseline (§19.3).
+- From B: **I12** — a warm open shows content in the same time whether the server answers in 0 ms or 1.5 s (< 100 ms
+  apart). That's the promise of local-first in one number, and it doesn't depend on the machine.
+- After B: budgets from the measured figures, generous (as `drawing.perf.ts`), so a change that makes opening grow with
+  the data fails.
+
+### 19.2 The cheap wins, and where each goes in the plan
+
+**W1 — Paint from the local DB before any network (step B).** Today a page shows the account's data only after the server answers. Instead: the last
+signed-in person (`accountHint` + `resolveSession` from the `archive/offline-app` tag, moved from C into B, §14.1) →
+open `xbird-u-<id>` → render; the session check and the pull run behind. If the session turns out ended, the usual
+signed-out path. The biggest thing people will feel: every open after the first is instant, and a sleeping database
+(Neon scaling to zero) or a slow auth round trip stop showing. Guard: I12.
+
+**W2 — Per-colour uses in the pattern header (step A).** `patternHeader(doc)` (§15.10) also gives `uses`: whatever the
+needs calculation reads from the document — each key entry's ref and its amounts as `computeUsage` counts them — and
+nothing else. A project's needs = the calculator over `uses` and the project's fabric, against the stash: **no pattern
+document**. So Projects and a project's card never parse a multi-MB pattern, and the needs dot no longer waits for P2
+(§7.4, §15.3 changed with it). A few KB per header (~30 bytes × colours). Derived like `stats`, never synced as a change;
+the one-off backfill script fills it too. Guard: for every fixture pattern, needs from the header = needs from the
+document (§16.2 A).
+
+**W3 — Read in bulk, update once (step B).** `collection(kind)` reads its whole kind with one `getAll` when the DB
+opens and keeps it in memory; pages read memory, never IndexedDB item by item; a change writes memory + one
+transaction (item and outbox, §7.9). A pull page is stored in one transaction and announced to the pages once per kind
+— not 1 000 re-renders on the first pull. Built into `collection` from the start: added later, it would touch every
+kind. Guard: §16.2 B.
+
+**W4 — Long-lived caching of thumbnails and pictures (step A, already §15.8).** Their keys are content hashes, so they
+never change under a key: `Cache-Control: private, max-age=31536000, immutable`. Galleries load thumbnails lazily
+(`Preview` with `loading="lazy"`, its box keeps the place). A reopened gallery fetches nothing. Guard: §16.2 A.
+
+**W5 — The bundle check (step P) — done 2026-12-09, see §19.3.** Every page loads ~510 KB of script (gzipped). The
+biggest piece after React is **97 KB gz (278 KB raw) of export code on every page**: `ui/home/PagesShell.tsx` →
+`useWarmAccount` → `editor/library.ts`, which imports at the top every exporter — `.oxs`, CSV, the Pattern Keeper PDF,
+the chart PDF and images (`actions/importExport`), the chart renderer. Fix: those come by `import()` inside the
+functions that export (as `platform/pdf.ts` already does for pdf.js); the library's lists and caches stay light. The
+first guess (the catalogue in two chunks) was wrong: the catalogue is in one chunk (38 KB gz), and pdf.js (140 KB gz)
+already loads only when a PDF is read. The Neon auth client is 73 KB gz on every page too — needed today for the
+session; after W1 the boot could ask `/api/auth/get-session` with a plain `fetch` and load the client only for
+sign-in. Guard: the JS figure of §19.1.
+
+**W6 — Which patterns use each colour, from the headers (with W2; could ship before B68).** Measured: after any page
+opens, `useWarmAccount` → `colourUses` downloads and parses **every pattern document of the account**, once per tab —
+for the test account 100 documents, 3.1 MB gzipped, 31 s of slow 4G, ~400 ms of main-thread stalls; a real account's
+documents are bigger. The Floss page's colour panel ("in my patterns") waits for it. With W2's per-colour uses in the
+header, `colourUses` is a walk over the pattern list: no document at all. The server already works out `stats` on every
+save, so the colour ids can join them now, without waiting for the rest of B68.
+
+**W7 — The account's requests start late and in a row.** Measured (warm Projects, server at once): the first request,
+the session, leaves at **3.7 s** — after the scripts load and React hydrates (the page's `load` event is at 3.66 s);
+every list (stash, projects, patterns, own colours…) then waits for the session's answer. So content = hydration + two
+or three server round trips in a row: with a server 1.5 s slow, +3–4.5 s. After B a warm open needs no request (W1).
+For a cold open: ask the session and the lists **at once**, from the boot (the signed-in hint), not session → lists;
+and less script before hydration (W5).
+
+**Not in this plan:**
+- Zoom redrawing the whole chart (~64 ms a step) and the pause after opening a big pattern (~230 ms) — editor work,
+  already BACKLOG B30 and B31.
+- The server's region next to the database's — BACKLOG B70.
+
+**Not worth paying for** (at a few thousand records): sync in a Web Worker (a rebase is microseconds), SQLite-WASM / OPFS
+instead of IndexedDB (W3 is enough), CRDTs or a third-party sync engine (§7.3 is the cheap, correct one).
+
+### 19.3 Baseline — measured 2026-12-09
+
+`d433d1e` (dev), production build, Apple M4 Pro, Chrome; CPU 4× slower, slow 4G (150 ms, 1.6 Mbit/s); median of 5;
+`pnpm test:perf load`. The account: 3 000 stash entries, 40 projects, 688 progress days, 300 own colours, 150 wants,
+100 patterns (11.6 MB of documents, 3.1 MB gzipped; the editor's 500 × 650 one: 143 KB gzipped). Times in ms from the
+start of navigation; first paint was 1.0–1.3 s everywhere.
+
+| Page | JS (KB gz) | content cold, server 0 / 1.5 s | content warm, server 0 / 1.5 s | long tasks before content (cold) |
+|---|---|---|---|---|
+| Projects | 468 | 4 329 / 8 835 | 4 291 / 7 188 | 1 · 53 ms |
+| A project's page | 539 | 4 871 / 10 701 | 4 938 / 9 058 | 2 · 119 ms |
+| Floss (stash) | 510 | 4 864 / 9 359 | 4 673 / 7 634 | 2 · 136 ms |
+| Patterns | 444 | 4 303 / 7 008 | 4 192 / 7 048 | 1 · 53 ms |
+| Ordering | 518 | 4 760 / 10 553 | 4 635 / 8 799 | 3 · 269 ms |
+| Editor, 500 × 650 | 536 | 6 192 / 8 009 | 5 178 / 5 048 | 2 · 234 ms |
+| *Background:* colour uses (W6) | — | 100 documents · 3.1 MB gz · 31 s | — | 3 · 387 ms (after content) |
+
+What it says:
+- **Warm is no faster than cold** on every account page (4.2–4.9 s either way), and a slow server adds 2.9–4.4 s even
+  warm: today every open waits for the server. That's what B68 changes; I12's check (warm 0 vs 1.5 s < 100 ms) fails
+  on all of them now.
+- **The editor already behaves local-first:** warm, the slow server changes nothing (5.2 vs 5.0 s) — it opens this
+  browser's copy.
+- **Even with an instant server, content comes ~3 s after first paint:** ~2.3 s of loading and hydrating ~500 KB of
+  script on a slow CPU, then the requests in a row (W7). W5 and W7 are the levers there; W1 removes the requests.
+- The slowed set-up stands for a mid-range phone on mobile data; a fast computer wasn't measured (run with
+  `PERF_THROTTLE=1` for it).
+
+Bundle check (W5): see W5 above — the export code on every page (97 KB gz); not yet changed.
+
+---
+
+## 20. Storage other than IndexedDB — what each one is for (2026-12-09)
+
+Today `localStorage` is the default place for anything small: 49 `stitchwork.*` keys, of which 13 are the person's
+data or the sync state of that data (§1.2). After B68 the per-owner IndexedDB is the working copy, so everything else
+gets a narrow job.
+
+### 20.1 The rule
+
+| Storage | Only for | Never for |
+|---|---|---|
+| **localStorage** | **This device's** settings and hints: small (≤ a few KB per key), losing one only brings back a default, and the same for whoever uses this browser. Plus what must be read **before the first paint** — inline boot scripts can't wait for IndexedDB (it's async) | the person's data; anything that must commit together with an outbox entry; anything per account except a small cache keyed by the user |
+| **sessionStorage** | Where **this tab** was: scroll, the way back | anything that should survive closing the tab |
+| **Cache API** | The service worker's saved build (step C) | data (the local DB has it), API answers |
+| **Cookies** | The auth library's session cookie — the app never writes its own | — |
+| **Memory** | What's derived from the local DB (W3's in-memory `collection`), per tab | the only copy of anything |
+
+Why localStorage is wrong for data:
+- **It isn't per owner.** Two people on one browser share it, so one person's specials would show for the other. The
+  local DB is `xbird-u-<id>`, one per person (§7.1).
+- **No transactions with the outbox.** A change and its outbox entry must be written together (§7.9, I1). localStorage
+  can't be part of an IndexedDB transaction.
+- **It's synchronous and string-only.** Every write is `JSON.stringify` of the whole list on the main thread, and the
+  whole site gets ~5 MB.
+- **Other tabs.** Its `storage` event says *a key changed* and nothing more. The local DB has BroadcastChannel per
+  item, and the sync lock (E6).
+
+### 20.2 Every key, with its verdict
+
+| Class | Keys | Verdict |
+|---|---|---|
+| **Boot** — read by inline scripts before paint | `theme`, `mode`, `modes`, `signedIn` | **stay**. After W1 the hint becomes the last signed-in user's id (which DB to open), still just an id |
+| **Device settings** | `toolbar`, `sideWidth`, `panelSections`, `openSection`, `sectionHeight`, `sections`, `keyView`, `checks`, `autofillView`, `colourMore`, `checkPage`, `printOptions`, `fold.*`, `projectMaterials`, `progressMode`, `logTime`, `patternsView/Sort`, `fabricsView/Sort`, `projectsView/By`, `<kind>sView/Sort` | **stay** |
+| **Hints with an item's id** | `fabricsPicked`, `<kind>sPicked` | **stay** — only a hint: an id that's no longer there is ignored |
+| **Seen once** | `guideSeen`, `tipSeen.*`, `seenVersion`, `queueIntroSeen`, `largePhotoOk` | **stay** |
+| **Account cache** | `access` (roles, keyed by the user; only decides what to show, the server checks) | **stays**; cleared on sign-out |
+| **The person's data** | `mySpecials`, `myPresets`, `lastPreset`, `readerChecks`, `tips`, `refs.*` (legacy) | **→ the local DB** in step B, each with its kind (already in the plan, §8 B); the old key is read once, then removed |
+| **Sync state** | `accountRevs`, `pictureSync`, `mySpecialsSynced`, `myPresetsSynced`, `editedPattern` | **→ the owner DB's `meta`** (§7.1); the "synced ids" lists simply disappear |
+| **The one exception** | `current` (the draft, while it fits) | **stays** — a synchronous write is the only one that surely finishes while the page is closing (§4.8). Documented as the exception, never copied |
+| **sessionStorage** | `projectsScroll`, `projectsReturn` | **stay** — exactly its job |
+
+### 20.3 Guards
+
+- **R2's helper becomes a registry.** `core/storageKey.ts` lists every allowed name with its class (`boot`,
+  `setting`, `hint`, `seen`, `cache`, `draft`, `tab`) instead of building any string. There is no "data" class:
+  adding a key means picking a class, and a key holding data has nowhere to go. Today's data and sync-state keys sit
+  as `legacy` until step B moves each out with its kind; no new name may be `legacy`. `localStorage` / `sessionStorage` are
+  used only through it (lint, like I8).
+- **I13 — localStorage holds only device settings.** e2e: sign in, use every page (add a special, a preset, a reader
+  check, open a pattern), then every key in localStorage is in the registry, and everything except `current` totals
+  < 32 KB. From R2 (the registry) and enforced at the end of B (data keys gone).
+- **Sign-out:** `cache`-class keys are cleared and the boot hint is reset. Settings stay (they're the device's). The
+  person's data lives in their DB, which is just closed (§4.7).
+
+### 20.4 Keeping the local DB itself
+
+Once the local DB is the working copy, the browser must not throw it away under storage pressure: call
+`navigator.storage.persist()` at sign-in (§13.1 E2), in **step B**, not left to the offline port of step C. A refusal isn't an error: the server copy is whole, and the outbox is sent at every open. Safari still clears a
+site's storage after 7 days without a visit (not for an app added to the Home Screen). That only matters for changes
+never sent, and §13's "N waiting" status covers it.

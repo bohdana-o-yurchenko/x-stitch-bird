@@ -52,6 +52,12 @@ shell we allow adding truly custom items under a project??
 
 ## 2. Quick wins
 
+New:
+- **B70 Server next to the database — important, don't forget.** Check that Vercel's functions run in the same region
+  as the Neon database (Vercel project settings → Functions → region; Neon project → region). Today it isn't set in
+  the code (no `regions` / `preferredRegion`). Every account request pays the distance twice — and B68's sync makes
+  more of them. Free to check; if they differ, move the functions' region (audit §19). — XS
+
 Older (details below):
 - **B1** Bug: Pattern Keeper doesn't read our blends — S
 - **B2** Finished size for several counts in the print PDF — S
@@ -115,6 +121,8 @@ Older (details below):
   - Should be doable: the server has one table for items plus users' JSON.
   - Hard part: **merging** — whole stashes and whole projects changed on two devices, or offline and then online.
   - Covers: "the whole app works offline", the installed local app, and bugs like B52. — XL
+  - **Speed** (audit §19): step **P** first — the load numbers (`tests/perf/load.perf.ts`, a baseline before B) and
+    the bundle check — done: baseline in audit §19.3; found 97 KB gz of export code on every page (W5) and every pattern document downloaded for colour uses (W6); then the cheap wins in steps A and B.
 
 ---
 
