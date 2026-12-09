@@ -1,6 +1,7 @@
 import { DMC_BY_CODE, dmcLabel } from "../catalog/catalog";
 import { makeColor, mixHex, type ColorEntry } from "../color/colorEntry";
 import data from "./data/fabrics.json";
+import aliases from "./data/aliases.json";
 
 /*
  * Real fabrics (SPEC §15.69): a maker's fabric of one count (Zweigart Lugana 25 ct) in one of its colours. The colour is drawn through DMC, so a fabric "like DMC 550" is exactly the app's DMC 550: one DMC
@@ -16,7 +17,10 @@ export const isFabricType = (v: unknown): v is FabricType => typeof v === "strin
 export type Look = { dmc: string[] } | { hex: string };
 
 export interface Fabric {
-  /** `fabric:<maker>-<name>-<count>/<colour>` for the catalogue; `fabric:own-…` for one's own. */
+  /**
+   * `fabric:<key>/<colour>` for the catalogue — the key is frozen in lines.csv (`zweigart-3835`: the maker's article),
+   * never made from names, so renaming a fabric keeps its id; `fabric:own-…` (random) for one's own.
+   */
   id: string;
   maker: string;
   /** The fabric's name: "Lugana", "Aida" — with the count, its series ("Lugana 25 ct"). */
@@ -36,24 +40,35 @@ export interface Fabric {
   own?: boolean;
 }
 
-const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-type Row = { maker: string; colours: [code: string, name: string, look: string[] | string | null, checked: boolean][]; lines: [article: string, name: string, type: FabricType, count: number, colours: string[]][] };
+type Row = { maker: string; colours: [code: string, name: string, look: string[] | string | null, checked: boolean][]; lines: [key: string, article: string, name: string, type: FabricType, count: number, colours: string[]][] };
 
 const lookOf = (v: string[] | string | null): Look | null => (v === null ? null : typeof v === "string" ? { hex: v } : { dmc: v });
 
 /** Every catalogue fabric: each article in each of its colours, makers and articles in the data's order. */
 export const FABRICS: readonly Fabric[] = (data as Row[]).flatMap(({ maker, colours, lines }) => {
   const byCode = new Map(colours.map((c) => [c[0], c]));
-  return lines.flatMap(([article, line, type, count, codes]) =>
+  return lines.flatMap(([key, article, line, type, count, codes]) =>
     codes.map((code): Fabric => {
       const [, colourName, look, checked] = byCode.get(code)!;
-      return { id: `fabric:${slug(maker)}-${slug(line)}-${count}/${code}`, maker, line, ...(article ? { article } : {}), type, count, code, colourName, look: lookOf(look), checked };
+      return { id: `fabric:${key}/${code}`, maker, line, ...(article ? { article } : {}), type, count, code, colourName, look: lookOf(look), checked };
     }));
 });
 
+/** Keys retired from the catalogue → the key now (`zweigart-lugana-25` → `zweigart-3835`, ids of 2026-12-09). */
+const ALIASES: Readonly<Record<string, string>> = aliases;
+
+/**
+ * A stored fabric id as the catalogue has it now: an old key is taken to its current one, anything else (one's own, a
+ * current id) is kept. Cleaners of stored refs call it, so old stashes, projects and patterns keep their fabric.
+ */
+export function canonicalFabricId(id: string): string {
+  const m = /^fabric:([^/]+)\/(.+)$/.exec(id);
+  const now = m && Object.hasOwn(ALIASES, m[1]!) ? ALIASES[m[1]!] : undefined;
+  return now ? `fabric:${now}/${m![2]}` : id;
+}
+
 const BY_ID = new Map(FABRICS.map((f) => [f.id, f]));
-export const catalogueFabric = (id: string): Fabric | undefined => BY_ID.get(id);
+export const catalogueFabric = (id: string): Fabric | undefined => BY_ID.get(canonicalFabricId(id));
 export const FABRIC_MAKERS: readonly string[] = [...new Set(FABRICS.map((f) => f.maker))];
 
 /** The fabric's colour as the app draws it, or null while its look isn't known (or names a DMC the app lacks). */

@@ -107,8 +107,8 @@ Older (details below):
   pages. Needs the drawings first. — M
 - **B67 Test projects and the stash by real use.** It probably won't be very friendly at first; actual use will show
   what to change. — ongoing
-- **B21 Opening without the internet** — built on the `offline-app` branch, not merged (details below). Merge it
-  before or as part of B68. — M–L
+- **B21 Opening without the internet** — the old `offline-app` branch is archived (tag `archive/offline-app`); its
+  service worker is ported in B68 step C (audit §14.1). — M
 - **B68 Local-first app: fast, optimistic, works offline.**
   - The app always reads and writes a local database in the browser (IndexedDB, or SQLite in the browser); a sync
     engine sends changes to the server in the background. Every action shows at once.
@@ -300,12 +300,11 @@ From §15.25 ("later"). A link that shows a pattern read-only, without an accoun
 policy and the support page say today that the app can't publish or share patterns, and designers' copyright
 matters — would need the policy rewritten, links that can be revoked, and probably only for one's own designs.
 
-### B21. Opening without the internet — installed app, phase 2 (§15.50) — M–L · **built, not merged**
-Built on the **`offline-app`** branch (one commit, `51735bd`, SPEC §15.53 there): a service worker that saves every
-page and file of the build ahead, a "new version — Reload" prompt, a start that doesn't wait for the sign-in check,
-calm offline account pages. **Left**: merge into `dev` (it branched off before v2.2, so expect conflicts — and
-§15.53 is now the landing page, so the section needs a new number), check offline in the installed app, release.
-Then move this item to Done. See B68: the local-first rework builds on it.
+### B21. Opening without the internet — installed app, phase 2 (§15.50) — M · **part of B68 step C**
+First built on the `offline-app` branch (SPEC §15.53 there), which fell 114 commits behind and was deleted on
+2026-12-09. Its commit is kept as the tag **`archive/offline-app`**. What's ported and what isn't: audit
+`docs/b68-architecture-audit.md` §14.1 — the service worker, its registration and the remembered user are reused;
+its offline page states are replaced by B68's sync status and the "offline only when installed" policy.
 
 ### B22. PCStitch `.pat` import (§15.27, ranked 3rd) — M–L
 Older and needs more reverse engineering than `.xsd` (KXStitch reads it too). Same rules as the `.xsd` import

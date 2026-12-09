@@ -1897,7 +1897,7 @@ test("Real fabric: picked in Fabric & size, it sets the count over two and names
   await page.getByRole("radio", { name: "over two (12.5 ct)" }).click();
   await page.getByRole("button", { name: "Use this fabric" }).click();
   await expect(page.getByTestId("real-fabric")).toHaveText("Zweigart Lugana 25 ct · 101");
-  expect(await editorState<[number, string]>(page, "(ed) => [ed.doc.count, ed.doc.fabricRef.id]")).toEqual([12.5, "fabric:zweigart-lugana-25/101"]);
+  expect(await editorState<[number, string]>(page, "(ed) => [ed.doc.count, ed.doc.fabricRef.id]")).toEqual([12.5, "fabric:zweigart-3835/101"]);
   await page.getByTestId("fabric-count").selectOption("14");
   await expect(page.getByTestId("real-fabric")).toHaveCount(0);
 });

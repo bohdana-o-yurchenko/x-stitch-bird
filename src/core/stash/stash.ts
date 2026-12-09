@@ -1,5 +1,6 @@
 import { skeinMetres } from "../calculator/skeins";
 import type { ColorEntry } from "../color/colorEntry";
+import { canonicalFabricId } from "../fabrics/fabrics";
 
 /*
  * My stash (SPEC §15.70): what one has, one entry per floss colour, per bead colour (and Preciosa size), per piece of
@@ -112,7 +113,7 @@ export function cleanStashItem(v: unknown): StashItem | null {
   }
   if (x.what === "fabric") {
     const w = num(x.w, 1000), h = num(x.h, 1000);
-    return !w || !h ? null : { id: x.id, what: "fabric", ref: x.ref, w, h, ...(x.ordered === true ? { ordered: true as const } : {}), ...note };
+    return !w || !h ? null : { id: x.id, what: "fabric", ref: canonicalFabricId(x.ref), w, h, ...(x.ordered === true ? { ordered: true as const } : {}), ...note };
   }
   return null;
 }

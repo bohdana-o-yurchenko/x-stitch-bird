@@ -1,16 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { DMC_BY_CODE } from "../catalog/catalog";
 import { mixHex } from "../color/colorEntry";
-import { catalogueFabric, fabricEntry, fabricName, FABRICS, lookHex, lookLabel, UNKNOWN_LOOK } from "./fabrics";
+import { canonicalFabricId, catalogueFabric, fabricEntry, fabricName, FABRICS, lookHex, lookLabel, UNKNOWN_LOOK } from "./fabrics";
 import { cleanOwnFabric } from "./own";
 
 describe("real fabrics (SPEC §15.69)", () => {
-  it("each fabric of one count in each of its colours, with an id that names maker, fabric, count and colour", () => {
-    const lugana = catalogueFabric("fabric:zweigart-lugana-25/101");
+  it("each fabric of one count in each of its colours, with a frozen id — the maker's article (or a key of its own) and the colour", () => {
+    const lugana = catalogueFabric("fabric:zweigart-3835/101");
     expect(lugana).toMatchObject({ maker: "Zweigart", line: "Lugana", article: "3835", type: "evenweave", count: 25, code: "101" });
     expect(catalogueFabric("fabric:dmc-aida-14/712")).toMatchObject({ maker: "DMC", line: "Aida", count: 14, look: { dmc: ["712"] } });
     expect(new Set(FABRICS.map((f) => f.id)).size).toBe(FABRICS.length);
     expect(lugana).not.toHaveProperty("material");
+  });
+
+  it("ids from before the keys were frozen (names, 2026-12-09) still find their fabric; others are kept as they are", () => {
+    expect(canonicalFabricId("fabric:zweigart-lugana-25/101")).toBe("fabric:zweigart-3835/101");
+    expect(catalogueFabric("fabric:zweigart-fein-aida-18/Ecru")?.id ?? null).toBe(null);
+    expect(catalogueFabric("fabric:zweigart-fein-aida-18/100")).toMatchObject({ article: "3793", code: "100" });
+    for (const id of ["fabric:zweigart-3835/101", "fabric:own-abcd1234", "fabric:dmc-aida-14/712"]) expect(canonicalFabricId(id)).toBe(id);
   });
 
   it("one's own: maker, fabric, type, count and colour — an article number or material once stored is let go", () => {

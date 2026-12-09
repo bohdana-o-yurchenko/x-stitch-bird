@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "catalog:ids": "UPDATE_CATALOGUE_IDS=1 vitest run src/core/catalog/shippedIds.test.ts",
     "test:e2e": "playwright test",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "test:perf": "playwright test -c playwright.perf.config.ts"

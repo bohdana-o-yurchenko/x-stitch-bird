@@ -1,5 +1,6 @@
 import type { ColorEntry } from "../color/colorEntry";
 import { beadUnit } from "./stash";
+import { canonicalFabricId } from "../fabrics/fabrics";
 
 /*
  * The shopping list by hand (BACKLOG B61): a colour or a fabric one means to buy, whether a project needs it or not —
@@ -62,7 +63,7 @@ export function cleanWant(v: unknown): Want | null {
   }
   if (x.what === "fabric") {
     const w = pos(x.w, 1000), h = pos(x.h, 1000);
-    return w === null || h === null ? null : { id: x.id, what: "fabric", ref: x.ref, w, h, at };
+    return w === null || h === null ? null : { id: x.id, what: "fabric", ref: canonicalFabricId(x.ref), w, h, at };
   }
   return null;
 }

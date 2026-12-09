@@ -2,6 +2,7 @@ import type { ShoppingList } from "../calculator/types";
 import { fabricSizes } from "../calculator/fabric";
 import { patternStats } from "../pattern/stats";
 import type { Pattern } from "../pattern/types";
+import { canonicalFabricId } from "../fabrics/fabrics";
 
 /*
  * Projects (SPEC §15.71): a pattern being stitched — its status, and where each material comes from: the kit or one's
@@ -277,7 +278,7 @@ function cleanNeeds(v: unknown): Needs | null {
   return {
     threads: threads.map((x) => ({ ref: x.ref, brand: str(x.brand, 60), code: str(x.code, 40), name: str(x.name, 120), hex: x.hex, metres: x.metres }) as ThreadNeed),
     beads: beads.map((x) => ({ ref: x.ref, brand: str(x.brand, 60), code: str(x.code, 40), name: str(x.name, 120), hex: x.hex, beads: x.beads, ...(x.pack ? { pack: x.pack } : {}) }) as BeadNeed),
-    fabric: { base: f.base as FabricNeed["base"], count: f.count as number, w: f.w as number, h: f.h as number, ...(typeof f.ref === "string" && f.ref.length <= 120 ? { ref: f.ref } : {}), ...(typeof f.name === "string" ? { name: f.name.slice(0, TEXT) } : {}) },
+    fabric: { base: f.base as FabricNeed["base"], count: f.count as number, w: f.w as number, h: f.h as number, ...(typeof f.ref === "string" && f.ref.length <= 120 ? { ref: canonicalFabricId(f.ref) } : {}), ...(typeof f.name === "string" ? { name: f.name.slice(0, TEXT) } : {}) },
     ...(n.manual === true ? { manual: true } : {}),
     ...(pos(n.stitches) ? { stitches: Math.round(n.stitches as number) } : {}),
   };
@@ -301,7 +302,7 @@ function cleanFabric(v: unknown): ProjectFabric | undefined {
   if (f.base === "plastic" || f.base === "wood") return { base: f.base, count: f.count };
   if (f.ref === undefined) return { count: f.count };
   if (typeof f.ref !== "string" || !REF.test(f.ref) || !f.ref.startsWith("fabric:") || typeof f.name !== "string") return undefined;
-  return { ref: f.ref, name: f.name.slice(0, TEXT), count: f.count };
+  return { ref: canonicalFabricId(f.ref), name: f.name.slice(0, TEXT), count: f.count };
 }
 
 /** A project as stored, cleaned; null when it isn't one. */

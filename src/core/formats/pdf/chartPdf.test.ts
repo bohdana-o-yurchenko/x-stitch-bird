@@ -257,7 +257,7 @@ describe("PDF chart to print: settings (Print dialog)", () => {
 
   it("names the real fabric the pattern is meant for (SPEC §15.69)", async () => {
     const p = fixture();
-    p.fabricRef = { id: "fabric:zweigart-lugana-25/101", name: "Zweigart Lugana 25 ct · 101" };
+    p.fabricRef = { id: "fabric:zweigart-3835/101", name: "Zweigart Lugana 25 ct · 101" };
     const [page] = pageTexts(await chartPdf(p, { fonts, t: translateEn, print: { ...only(), materials: true } }));
     expect(page).toContain("Zweigart Lugana 25 ct · 101");
   });
