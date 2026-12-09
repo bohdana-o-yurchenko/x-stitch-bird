@@ -45,8 +45,8 @@ export async function listPatterns(userId: string): Promise<CloudSummary[]> {
   const rows = await sql`
     select p.id, p.name, p.w, p.h, p.designer, p.preview_key, p.updated_at, p.stats, p.header, octet_length(p.doc::text) as bytes,
       coalesce(jsonb_array_length(p.refs), 0) + (case when p.underlay is null then 0 else 1 end) as photo_count,
-      (select coalesce(sum(i.size), 0)::bigint from pictures i
-        where i.user_id = p.user_id and (coalesce(p.refs::text, '') || coalesce(p.underlay::text, '')) like '%' || i.id || '%') as photo_bytes,
+      (select coalesce(sum(i.size), 0)::bigint from pictures i join picture_uses w on w.user_id = i.user_id and w.picture_id = i.id
+        where i.user_id = p.user_id and w.owner_kind = 'pattern' and w.owner_id = p.id) as photo_bytes,
       (select count(*)::int from pattern_versions v where v.user_id = p.user_id and v.pattern_id = p.id) as versions
     from patterns p where p.user_id = ${userId} and p.deleted_at is null order by p.updated_at desc`;
   // (saved before figures and headers were kept: filled in once by backfillHeaders, never here)

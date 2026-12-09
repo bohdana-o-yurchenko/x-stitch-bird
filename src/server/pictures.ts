@@ -80,8 +80,7 @@ export async function photoUsage(userId: string, except?: string): Promise<numbe
     select coalesce(sum(i.size), 0)::bigint as used from pictures i
     where i.user_id = ${userId} and i.id <> ${except ?? ""} and (
       i.created_at > now() - interval '1 hour'
-      or exists (select 1 from patterns p where p.user_id = ${userId} and (coalesce(p.refs::text, '') || coalesce(p.underlay::text, '')) like '%' || i.id || '%')
-      or exists (select 1 from user_items u where u.user_id = ${userId} and u.kind = 'project' and u.deleted_at is null and (u.data ->> 'image' = i.id or u.data -> 'file' ->> 'id' = i.id))
+      or exists (select 1 from picture_uses w where w.user_id = ${userId} and w.picture_id = i.id)
     )`;
   return Number(rows[0]!.used);
 }
@@ -97,8 +96,8 @@ export async function spaceParts(userId: string): Promise<{ references: number; 
       coalesce(sum(x.size) filter (where x.in_projects and not x.in_patterns), 0)::bigint as projects
     from (
       select i.size, i.created_at > now() - interval '1 hour' as recent,
-        exists (select 1 from patterns p where p.user_id = ${userId} and (coalesce(p.refs::text, '') || coalesce(p.underlay::text, '')) like '%' || i.id || '%') as in_patterns,
-        exists (select 1 from user_items u where u.user_id = ${userId} and u.kind = 'project' and u.deleted_at is null and (u.data ->> 'image' = i.id or u.data -> 'file' ->> 'id' = i.id)) as in_projects
+        exists (select 1 from picture_uses w where w.user_id = ${userId} and w.picture_id = i.id and w.owner_kind = 'pattern') as in_patterns,
+        exists (select 1 from picture_uses w where w.user_id = ${userId} and w.picture_id = i.id and w.owner_kind = 'project') as in_projects
       from pictures i where i.user_id = ${userId}
     ) x
     where x.recent or x.in_patterns or x.in_projects`;
@@ -178,19 +177,20 @@ export async function putPatternPictures(userId: string, patternId: string, refs
   return { ok: true, rev: rows[0]!.pictures_rev as number };
 }
 
-/** Removes the user's pictures no pattern uses any more (old marks, replaced photos, deleted patterns). */
-export async function collectPictures(userId: string): Promise<void> {
+/** The user's pictures nothing uses any more (old marks, replaced photos, deleted patterns and projects), past the grace. */
+export async function uncollected(userId: string): Promise<string[]> {
+  // what uses each picture is kept as rows (B68 018: picture_uses, by the patterns' and projects' triggers)
   const rows = await sql`
     select i.id from pictures i
     where i.user_id = ${userId} and i.created_at < now() - ${GRACE}::interval
-      and not exists (
-        select 1 from patterns p
-        where p.user_id = ${userId} and (coalesce(p.refs::text, '') || coalesce(p.underlay::text, '')) like '%' || i.id || '%'
-      )
-      -- a project's photo (SPEC §15.71), and its pattern file (§15.88)
-      and not exists (select 1 from user_items u where u.user_id = ${userId} and u.kind = 'project' and u.deleted_at is null and (u.data ->> 'image' = i.id or u.data -> 'file' ->> 'id' = i.id))`;
-  for (const r of rows) {
-    const id = r.id as string;
+      and not exists (select 1 from picture_uses w where w.user_id = ${userId} and w.picture_id = i.id)
+    order by i.id`;
+  return rows.map((r) => r.id as string);
+}
+
+/** Removes the user's pictures no pattern uses any more (old marks, replaced photos, deleted patterns). */
+export async function collectPictures(userId: string): Promise<void> {
+  for (const id of await uncollected(userId)) {
     await assets.delete(pictureKey(userId, id)).catch(() => {});
     await sql`delete from pictures where user_id = ${userId} and id = ${id}`;
   }
