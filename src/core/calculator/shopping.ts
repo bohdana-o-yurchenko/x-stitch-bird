@@ -43,8 +43,10 @@ interface EntryTally {
 export interface EntryUse {
   k: KeyIndex;
   e: Pick<KeyEntry, "t" | "src" | "n">;
-  /** The islands: [cells, holes, mm, how many alike] (one each, ungrouped, when worked out for one list). */
+  /** The islands: [cells, holes, mm, how many alike] (a header's — grouped). */
   islands: [number, number, number, number][];
+  /** Worked out for one list (not grouped): the islands' sums as columns, quicker than a tuple each. */
+  columns?: [cells: number[], holes: number[], mm: number[]];
   lines: [number, number, number];
   stitches: number;
   beads: number;
@@ -101,7 +103,7 @@ export function entryUses(p: Pattern, group = true): EntryUse[] {
   for (const [k, t] of tallies) {
     // one sweep, three sums per island: its length in cells, its holes and extra mm
     const [a, b, c] = islandSumsOf(t.cells, [t.pathCells, t.holes, t.mm], p.w, scratch) as [number[], number[], number[]];
-    let islands: [number, number, number, number][];
+    let islands: [number, number, number, number][] = [];
     if (group) {
       const groups = new Map<string, [number, number, number, number]>();
       a.forEach((cells, i) => {
@@ -110,19 +112,26 @@ export function entryUses(p: Pattern, group = true): EntryUse[] {
         else groups.set(key, [cells, b[i]!, c[i]!, 1]);
       });
       islands = [...groups.values()];
-    } else islands = a.map((cells, i) => [cells, b[i]!, c[i]!, 1]);
-    out.push({ k, e: { t: t.e.t, src: t.e.src, ...(t.e.n !== undefined ? { n: t.e.n } : {}) }, islands, lines: t.lines, stitches: t.stitches, beads: t.beads });
+    }
+    out.push({ k, e: { t: t.e.t, src: t.e.src, ...(t.e.n !== undefined ? { n: t.e.n } : {}) }, islands, ...(group ? {} : { columns: [a, b, c] as [number[], number[], number[]] }), lines: t.lines, stitches: t.stitches, beads: t.beads });
   }
   return out;
 }
 
 /** One strand's floss for an entry's uses on a fabric (tails in): each island at least its start and end. */
-export function strandOf(u: Pick<EntryUse, "islands" | "lines">, s: Pick<CalcSettings, "cell" | "thickness" | "tails">): number {
-  const keep = 1 - s.tails / 100, mm = (cells: number, holes: number, extra: number) => cells * s.cell + holes * s.thickness + extra;
-  let strand = mm(...u.lines) / keep;
+export function strandOf(u: Pick<EntryUse, "islands" | "lines" | "columns">, s: Pick<CalcSettings, "cell" | "thickness" | "tails">): number {
+  const keep = 1 - s.tails / 100, cell = s.cell, th = s.thickness;
+  let strand = (u.lines[0] * cell + u.lines[1] * th + u.lines[2]) / keep;
   for (const [cells, holes, extra, n] of u.islands) {
-    const sum = mm(cells, holes, extra);
+    const sum = cells * cell + holes * th + extra;
     strand += n * Math.max(sum / keep, sum + START_END_MM);
+  }
+  if (u.columns) {
+    const [a, b, c] = u.columns;
+    for (let i = 0; i < a.length; i++) {
+      const sum = a[i]! * cell + b[i]! * th + c[i]!;
+      strand += Math.max(sum / keep, sum + START_END_MM);
+    }
   }
   return strand;
 }

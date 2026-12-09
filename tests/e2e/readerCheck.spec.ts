@@ -84,3 +84,35 @@ test("the editor menu opens the check page in the same tab", async ({ page }) =>
   await expect(page.getByTestId("check-tab-pk")).toBeVisible();
   expect(page.context().pages()).toHaveLength(1);
 });
+
+test("signed in: the page is a tab of the top bar; the .oxs can be checked in several apps, kept in the account", async ({ page }) => {
+  const account = await signedInAccount(page.context());
+  await page.goto("/en/check?file=oxs");
+  await expect(page.getByRole("link", { name: "App check" })).toHaveAttribute("aria-current", "page");
+  // no "sign in to keep several" — and no suggestions on the app's name
+  await expect(page.getByText(/Sign in.*to keep checks of several apps/)).toHaveCount(0);
+  await expect(page.getByTestId("check-app")).not.toHaveAttribute("list");
+  await page.getByTestId("check-app").fill("Хрестики");
+  await page.getByTestId("check-item-1").click();
+  await page.getByTestId("check-ok").click();
+  await expect.poll(() => [...account.server.items("check").values()].at(-1)).toMatchObject({ kind: "oxs", app: "Хрестики", marks: { dmc310: { v: "ok" } } });
+  // another app, alongside
+  await page.getByTestId("check-new").click();
+  await page.getByTestId("check-app").fill("Ruta Stitch");
+  const runs = page.getByRole("list", { name: "Your checks" });
+  await expect(runs.getByRole("listitem").filter({ hasText: "Хрестики" })).toContainText("1/75");
+  await expect(runs.getByRole("listitem").filter({ hasText: "Ruta Stitch" })).toContainText("0/75");
+  await expect(page.getByTestId("check-problem")).toHaveCount(0);
+});
+
+test("signed in, the account can't be reached: said so, marks kept on this device — not asked to sign in", async ({ page }) => {
+  await signedInAccount(page.context());
+  await page.route("**/api/sync/pull*", (r) => r.fulfill({ status: 500, body: "" }));
+  await page.goto("/en/check?file=oxs");
+  await expect(page.getByTestId("check-problem")).toContainText("can't be reached in your account");
+  await expect(page.getByText(/Sign in.*to keep checks of several apps/)).toHaveCount(0);
+  await page.getByTestId("check-item-2").click();
+  await page.getByTestId("check-ok").click();
+  await page.reload();
+  await expect(page.getByText("1 of 75 checked")).toBeVisible();
+});

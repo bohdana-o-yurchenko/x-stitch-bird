@@ -13,6 +13,7 @@ import { Modal } from "./widgets";
 import { showToast } from "./PageToast";
 import { Button, IconButton, Menu, Popover, Tag, cx } from "../kit";
 import s from "./sync.module.css";
+import { applyUpdate, startOffline, updateReady, watchUpdate } from "../install/offline";
 
 /*
  * The sync status (B68 §13.2): always in the bar, its slot there from the first paint and the same size in every state.
@@ -45,6 +46,8 @@ function nameOf(kind: string, id: string, item?: Item | null): string {
 /** `compact`: in the editor's status bar (its header has no room): a smaller button, the same states. */
 export function SyncStatus({ compact }: { compact?: boolean } = {}) {
   const t = useTranslations("sync");
+  // the service workers (B68 step C) are started from here: in every bar of the app
+  useEffect(() => startOffline(), []);
   const user = useAccountUser();
   const { engine } = useAccountSync();
   const status = useStatus(engine);
@@ -85,6 +88,7 @@ function SyncPanel({ engine, status }: { engine: SyncEngine; status: Status }) {
   const tc = useTranslations("common");
   const [asking, setAsking] = useState<null | "reset" | number>(null);
   const problems = engine.problems();
+  const update = useSyncExternalStore(watchUpdate, updateReady, () => false);
   const kinds = Object.entries(status.pendingByKind);
   return (
     <div className={s.panel}>
@@ -93,7 +97,7 @@ function SyncPanel({ engine, status }: { engine: SyncEngine; status: Status }) {
         <Button size="sm" testId="sync-now" onClick={() => engine.wake()}>{t("syncNow")}</Button>
       </div>
       <p className={s.muted}>{status.lastSynced ? t("lastSynced", { when: new Date(status.lastSynced).toLocaleString() }) : t("neverSynced")}</p>
-      {status.stopped === "update_app" && <Button size="sm" variant="primary" onClick={() => window.location.reload()}>{t("reload")}</Button>}
+      {(status.stopped === "update_app" || update) && <Button size="sm" variant="primary" testId="sync-reload" onClick={() => applyUpdate()}>{t("reload")}</Button>}
       {kinds.length > 0 && (
         <div className={s.kinds} data-testid="sync-waiting">
           {kinds.map(([k, n]) => <Tag key={k}>{t("waitingKind", { kind: t(`kinds.${k}`), n: n! })}</Tag>)}

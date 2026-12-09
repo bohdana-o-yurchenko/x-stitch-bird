@@ -120,9 +120,8 @@ export default function CheckApp() {
     if (next.id === draft.id) setDrafts((d) => ({ ...d, [kind]: blank(kind) }));
     pending.current = next;
     if (timer.current) clearTimeout(timer.current);
-    // kept on this device at once (B68: written as the mark is made); the account's several a moment after the last
-    if (store?.many) timer.current = setTimeout(flush, 700);
-    else flush();
+    // kept on this device at once (B68: written as the mark is made); the records engine sends it to the account behind
+    flush();
     return next;
   };
 
