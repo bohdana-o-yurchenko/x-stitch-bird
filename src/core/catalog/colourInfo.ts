@@ -1,6 +1,6 @@
 import { deltaE2, deltaE2000 } from "../color/colorMath";
 import type { ColorEntry } from "../color/colorEntry";
-import { BEAD_CATALOGUES, DMC, DMC_BY_CODE, dmcNumber, THREAD_CATALOGUES } from "./catalog";
+import { BEAD_CATALOGUES, CUSTOM_SERIES, DMC, DMC_BY_CODE, dmcNumber, THREAD_CATALOGUES } from "./catalog";
 
 /*
  * What the Floss and Beads pages tell about one colour (SPEC §15.57): its colour family, the nearest colours of the
@@ -137,7 +137,7 @@ export interface Match {
 }
 
 /** The DMC number a colour stands for on a conversion chart: its own for DMC, its equivalent for the others. */
-const dmcOf = (e: ColorEntry) => (e.brand === "DMC" ? dmcNumber(e) : e.dmc);
+const dmcOf = (e: ColorEntry) => (e.brand === "DMC" ? (e.dmc ?? dmcNumber(e)) : e.dmc);
 
 /**
  * The same colour in each other brand of `catalogues` (thread brands for floss, bead brands for beads): the chart's
@@ -164,5 +164,16 @@ export function flossFor(bead: ColorEntry): Match | null {
 
 /** A bead series as the Beads page groups it: Mill Hill's own series; Preciosa's finish by its glass (before " - "). */
 export const seriesOf = (e: ColorEntry): string | null => (e.series ? (e.brand === "Preciosa" ? e.series.split(" - ")[0]!.split(",")[0]!.trim() : e.series) : null);
+
+/**
+ * The series a colour of one's own can be put in, for a brand (SPEC §15.103): the catalogue's (DMC's lines, Mill Hill's
+ * series, Preciosa's glass), then one's own colours' in that brand — never "Custom", which is no series.
+ */
+export function seriesChoices(kind: "thread" | "bead", brand: string, own: readonly { kind: string; brand: string; series?: string }[]): string[] {
+  const b = brand.trim().toLowerCase();
+  const catalogue = Object.entries(kind === "thread" ? THREAD_CATALOGUES : BEAD_CATALOGUES).find(([name]) => name.toLowerCase() === b)?.[1] ?? [];
+  const mine = own.filter((c) => c.kind === kind && c.brand.trim().toLowerCase() === b).map((c) => c.series?.trim());
+  return [...new Set([...catalogue.map(seriesOf), ...mine])].filter((x): x is string => !!x && x !== CUSTOM_SERIES);
+}
 
 export { BEAD_CATALOGUES, THREAD_CATALOGUES };

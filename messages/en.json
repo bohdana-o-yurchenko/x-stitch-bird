@@ -1385,7 +1385,11 @@
     "reservedBrand": "This name is reserved for the numbered organizer. Pick another brand name.",
     "cancel": "Cancel",
     "createBrand": "Add brand “{name}”",
-    "createMaker": "Add manufacturer “{name}”"
+    "createMaker": "Add manufacturer “{name}”",
+    "createSeries": "Add series “{name}”",
+    "createLine": "Add fabric “{name}”",
+    "series": "Series",
+    "seriesExample": "e.g. Étoile, Glass Seed"
   },
   "threadsPage": {
     "title": "Floss",
@@ -2166,10 +2170,7 @@
     "maker": "Maker",
     "line": "Fabric",
     "lineExample": "Lugana, Aida…",
-    "articleField": "Article",
     "optional": "optional",
-    "material": "Material",
-    "materialExample": "100% cotton",
     "colourCode": "Colour number",
     "colourName": "Colour name",
     "lookDmc": "Like DMC",
@@ -2185,13 +2186,6 @@
     "needDmc": "A DMC number the app knows",
     "needHex": "A colour like #F2EEE4",
     "addButton": "Add",
-    "fibres": {
-      "cotton": "cotton",
-      "modal": "modal",
-      "linen": "linen",
-      "viscose": "viscose",
-      "polyester": "polyester"
-    },
     "pickTitle": "The fabric it’s meant for",
     "use": "Use this fabric",
     "allMakers": "All makers",

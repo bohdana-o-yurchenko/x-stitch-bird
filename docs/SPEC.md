@@ -2923,8 +2923,10 @@ Design: `docs/backlog/fabrics-stash-projects.md` (A). Code: `core/access` (the r
 
 ### 15.69 Real fabrics; one's own fabrics; a pattern's fabric (2026-12-01)
 Design: `docs/backlog/fabrics-stash-projects.md` (B). Code: `core/fabrics`, `ui/fabrics`.
-- **Catalogue**: a maker's article — one fabric of one count — in each of its colours (`Fabric`: maker, article name
-  and number, type Aida / evenweave / linen, count, material, colour number and name). Built in: **Zweigart** — 13
+- **Catalogue**: a maker's fabric of one count — its series, "Lugana 25 ct" — in each of its colours (`Fabric`: maker,
+  fabric name, type Aida / evenweave / linen, count, colour number and name; the maker's article number, for
+  ordering, when known). Ids `fabric:<maker>-<fabric>-<count>/<colour>` (*since 2026-12-09 — material dropped, the
+  type says it; the article number no longer in the id*). Built in: **Zweigart** — 13
   articles from the maker's own shop (Perl-Aida 11, Stern-Aida 14, Aida 16, Fein-Aida 18, Aida extra fine 20, Lugana
   25, Brittney 28, Murano 32; linen Dublin 25, Cashel 28, Belfast 32, Edinburgh 36, Newcastle 40), every colour
   number they come in; **DMC** Aida 14 / 18, evenweave 25, linen 28 in the colours seen on sale. Data:
@@ -2937,10 +2939,10 @@ Design: `docs/backlog/fabrics-stash-projects.md` (B). Code: `core/fabrics`, `ui/
 - **Fabrics page** (`/fabrics`, tab *Fabrics* after Beads; account menu *My fabrics*): the Floss / Beads page's
   layout — makers left with their articles as branches, *Only mine*; the list (gallery / compact; the card names the
   article), search, colour family, **type** and **count** filters, sort; the panel: swatch, article, colour, type ·
-  count (per cm) · material (fibres in the page's language), **Looks like** (the DMC swatches, *blend*, "not yet
+  count (per cm), the article number to copy, **Looks like** (the DMC swatches, *blend*, "not yet
   compared with the real fabric"), the same colour in the maker's other articles, the article's other colours.
-- **Your own fabrics** (signed in): *+ Add fabric* or *Duplicate…* — maker, fabric, type, count (5–60), article,
-  material, colour number and name, and **Looks like**: *Like DMC* (a number; *+ blend* for up to three) or *Own
+- **Your own fabrics** (signed in): *+ Add fabric* or *Duplicate…* — maker, fabric, type, count (5–60), colour
+  number and name, and **Looks like**: *Like DMC* (a number; *+ blend* for up to three) or *Own
   colour*. Stored in the account (`user_items`, kind `fabric`, at most 300).
 - **A pattern's fabric**: Fabric & size ▸ *Real fabric* — *Pick…* lists every fabric (those of the pattern's count
   first), search, maker, type; on evenweave and linen *over one thread* or *over two* (25 ct over two = 12.5 ct).
@@ -3534,6 +3536,37 @@ Code: `ui/kit/Async.tsx` (`AsyncView`), `ui/kit/Skeletons.tsx`, `ui/kit/motion.t
   sum that misses some; no prices at all: a word that they can be set. *Prices…* by it. Its place kept while it loads.
 - Code: `core/stash/prices.ts` (`costOf`, `toBuyLines`, `wantLines`, `needsLines`, `cutFor`), `editor/prices.ts`,
   `ui/prices/` (`PricesDialog`, `CostLine`, `usePrices`).
+
+### 15.102 DMC's lines: Étoile, Light Effects, Satin (2026-12-09; BACKLOG B25)
+- **DMC is one brand with lines** (`series`): *Mouliné Spécial* (stranded cotton, `DMC_STRANDED`), *Étoile* (35, C310),
+  *Light Effects* (31 of DMC's 38, E168), *Satin* (60, S310). The codes are DMC's own product ids from its product
+  pages (`scripts/catalog/import-dmc-lines.py` → `core/catalog/data/dmc-lines.json`, NOTICE.md). Each is a stranded
+  number with the line's letter: its colour and name are the twin's (Étoile's Blanc and Ecru: `dmc:CBlanc`,
+  `dmc:CEcru`; x5200 → B5200), and the twin is its DMC equivalent — other brands match it through the twin.
+- Light Effects' E130, E135, E940, E980, E990, E1010, E1020 have no stranded twin: left out till they have a colour
+  of their own (measured off DMC's photos).
+- Ids `dmc:C310`, `dmc:E168`, `dmc:S310` — new ids only; old files unaffected (an older app shows them as unknown).
+- `DMC` stays stranded cotton (equivalents, fabrics, imports by name, CXC); `DMC_LINES` the rest; the DMC tab and the
+  Floss page have both. The lines are branches under DMC in the Floss page and the substitute dialog, a *All series*
+  select in the key form's picker; a line's tag on its rows (stranded has none). Search finds a line by its name
+  ("satin"), not stranded by "Mouliné". OXS and PDF keys read the codes (C310, DMC E168); a name alone means stranded.
+
+### 15.103 Series of one's own: floss, beads, fabrics (2026-12-09)
+Series (DMC's lines, Mill Hill's series, Preciosa's glass, a maker's fabrics) were shown, but nothing of one's own
+could be put in one.
+- **Floss and beads**: the form (the key form's picker and the Floss / Beads pages' dialog) has **Series** under the
+  brand, optional — one of the brand's (`seriesChoices`: the catalogue's, then one's own in that brand) or a new one
+  ("Add series «…»", the brand field's pick-or-type). **＋ while a series is open** (the tree on the pages, the picker's
+  series filter) starts in it; **Duplicate** keeps the colour's series (a copy of C310 is in Étoile). A bead with none
+  is listed in *Custom*, as before; a thread with none has none. A bead's series also gives its shape (a bead of one's
+  own in Bugle Beads is drawn as a bugle).
+- **Stored**: in the account, `threads.series` (migration 014, optional — none is null; a bead's *Custom* is stored as
+  none); in a pattern, its own colours' `series` as before (no `.xbird` change).
+- **Fabrics**: *Fabric* (the line) is the same pick-or-type, from that maker's fabrics; picking one brings its type, and
+  its count when it comes in one — a new colour needs only its own number, name and look. ＋ while a fabric is open in
+  the tree starts in it (maker, fabric, count, type). One's own fabrics have no material or article number (§15.69).
+- Code: `core/catalog/colourInfo.ts` (`seriesChoices`), `ui/threads/ThreadForm.tsx` (`formSeries`, `savedSeries`),
+  `ui/common/BrandField.tsx` (`what="series" | "line"`), `server/threads.ts`, `ui/fabrics/FabricDialog.tsx`.
 
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and

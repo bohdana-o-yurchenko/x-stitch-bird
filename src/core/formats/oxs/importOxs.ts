@@ -1,4 +1,4 @@
-import { DMC_BY_CODE, DMC, libraryColor, PRECIOSA } from "../../catalog/catalog";
+import { DMC_BY_CODE, DMC, DMC_LINES, libraryColor, PRECIOSA } from "../../catalog/catalog";
 import { applyMaterials, ORGANIZER, type Materials } from "../../pattern/brands";
 import { createPattern, importedCount, MAX_SIZE, shortId } from "../../pattern/createPattern";
 import { keyFor } from "../../pattern/keyEntries";
@@ -22,7 +22,8 @@ export interface OxsImportOptions {
   unmatched?: "own" | "project";
 }
 
-const DMC_LC = new Map(DMC.map((e) => [e.code.toLowerCase(), e]));
+// stranded cotton and DMC's other lines (C310, E168, S310)
+const DMC_LC = new Map([...DMC, ...DMC_LINES].map((e) => [e.code.toLowerCase(), e]));
 DMC_LC.set("white", DMC_BY_CODE.get("White")!);
 DMC_LC.set("wht", DMC_BY_CODE.get("White")!);
 

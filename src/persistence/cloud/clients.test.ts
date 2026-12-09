@@ -200,8 +200,8 @@ describe("the account's threads and beads", () => {
     fetchMock.mockResolvedValueOnce(json([c]));
     expect(await accountThreadApi.list()).toEqual([c]);
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
-    expect(await accountThreadApi.save({ ...c, series: "Custom" } as never)).toBe(true);
-    expect(JSON.parse(fetchMock.mock.calls[1]![1].body)).toEqual(c);
+    expect(await accountThreadApi.save({ ...c, series: "Étoile", extra: 1 } as never)).toBe(true);
+    expect(JSON.parse(fetchMock.mock.calls[1]![1].body)).toEqual({ ...c, series: "Étoile" });
     expect(fetchMock.mock.calls[1]![0]).toBe("/api/threads/custom%3Aa");
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
     expect(await accountThreadApi.remove("custom:a")).toBe(true);

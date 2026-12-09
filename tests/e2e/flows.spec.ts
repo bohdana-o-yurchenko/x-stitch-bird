@@ -304,11 +304,58 @@ test("Floss: the whole catalogue with your own among it — Only mine, colour fa
   await expect.poll(() => page.getByTestId("thread-scroll").evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   expect([await top("thread-brands"), await top("colour-panel")]).toEqual(before);
   expect(await page.evaluate(() => [...document.querySelectorAll("main")].map((m) => m.parentElement!.scrollTop))).toEqual([0]);
+  // DMC's lines one level under it (SPEC §15.102)
+  await page.getByTestId("bead-series").getByRole("button", { name: /Étoile/ }).click();
+  await expect(page.getByRole("heading", { name: /DMC · Étoile/ })).toBeVisible();
+  await expect(list.locator("[data-colour]")).toHaveCount(35);
+  await expect(list.locator('[data-colour="dmc:C310"]')).toBeVisible();
   // Beads: a brand's series one level under it
   await page.goto("/en/beads");
   await page.getByTestId("bead-series").getByRole("button", { name: /Antique Glass/ }).click();
   await expect(page.getByRole("heading", { name: /Mill Hill · Antique Glass/ })).toBeVisible();
   await expect(list.locator("[data-colour]")).toHaveCount(73);
+});
+
+test("series (SPEC §15.103): + adds into the series being looked at; a fabric of the maker's picked brings its article", async ({ page, context }) => {
+  // anything else the pages ask the account: nothing there (a real 401 would sign the page out)
+  await page.route("**/api/**", (r) => r.fulfill({ json: [] }));
+  await page.route("**/api/auth/get-session*", (r) => r.fulfill({ json: { session: { id: "s", userId: "u", expiresAt: new Date(Date.now() + 864e5).toISOString() }, user: { id: "u", email: "e2e@example.com", name: "", emailVerified: true } } }));
+  await page.route("**/api/account/access", (r) => r.fulfill({ json: { plan: "pro", admin: false, roles: { design: "use", stitch: "use" } } }));
+  await page.route("**/api/threads", (r) => r.fulfill({ json: [] }));
+  const saved: Record<string, unknown>[] = [];
+  await page.route("**/api/threads/*", (r) => {
+    saved.push(r.request().postDataJSON());
+    return r.fulfill({ status: 204 });
+  });
+  await page.route("**/api/items/fabric", (r) => r.fulfill({ json: [] }));
+  await page.route("**/api/items/fabric/*", (r) => r.fulfill({ status: 204 }));
+  await context.addCookies([{ name: "neon-auth.session_token", value: "x", domain: "localhost", path: "/" }]);
+
+  // Floss: DMC ▸ Étoile open, + Floss: the dialog is in Étoile; the new one is listed there
+  await page.goto("/en/threads");
+  await page.getByTestId("bead-series").getByRole("button", { name: /Étoile/ }).click();
+  await page.getByRole("button", { name: "+ Floss" }).click();
+  const dialog = page.getByTestId("thread-dialog");
+  await expect(dialog.getByTestId("thread-series")).toHaveValue("Étoile");
+  await dialog.getByLabel("Code").fill("C5555");
+  await dialog.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(saved.at(-1)).toMatchObject({ brand: "DMC", code: "C5555", series: "Étoile" });
+  await expect(page.getByRole("heading", { name: /DMC · Étoile/ })).toBeVisible();
+  await expect(page.getByTestId("thread-list").locator("[data-colour]")).toHaveCount(36);
+
+  // Fabrics: Zweigart ▸ Lugana 25 ct open, + : the dialog is in Lugana, a colour of its own to fill in
+  await page.goto("/en/fabrics");
+  await page.getByTestId("fabric-makers").getByRole("button", { name: /Zweigart/ }).click();
+  await page.getByTestId("bead-series").getByRole("button", { name: /Lugana 25 ct/ }).click();
+  await page.getByTestId("fabric-add").click();
+  const fabric = page.getByTestId("fabric-dialog");
+  await expect(fabric.getByTestId("fabric-line")).toHaveValue("Lugana");
+  await expect(fabric.getByLabel("Count")).toHaveValue("25");
+  // another of the maker's fabrics picked: its count and type come along
+  await fabric.getByTestId("fabric-line").fill("Belfast");
+  await expect(fabric.getByLabel("Count")).toHaveValue("32");
+  await expect(fabric.getByRole("radio", { name: "Linen" })).toBeChecked();
 });
 
 test("Versions brings back the pattern as it was before a risky change", async ({ page }) => {

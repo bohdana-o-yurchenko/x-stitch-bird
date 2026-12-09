@@ -111,7 +111,7 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
     const list = countBy(items, (i) => (i.entry.brand === b && keep(i) ? seriesOf(i.entry) : null));
     return list.length > 1 ? list : [];
   };
-  const branches = kind === "bead" && brand ? seriesOfBrand(brand) : [];
+  const branches = brand ? seriesOfBrand(brand) : [];
   const inSeries = branches.some(([x]) => x === series) ? series : null;
   const shown = filterItems(items.filter(keep), { brand, onlyMine: false, family: null, series: inSeries, query });
 
@@ -183,7 +183,7 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
             setBrand(b);
             setSeries(null);
           }}
-          seriesOf={kind === "bead" ? (b) => (b === brand ? branches : seriesOfBrand(b)) : undefined}
+          seriesOf={(b) => (b === brand ? branches : seriesOfBrand(b))}
           series={inSeries} onSeries={setSeries} filtering={inStash} />
         <section className={threads.listSide} data-testid="sub-all">
           {shown.length ? (

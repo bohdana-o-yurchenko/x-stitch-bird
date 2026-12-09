@@ -19,9 +19,11 @@ const asHex = (v: string) => `#${v.replace("#", "").toUpperCase()}`;
  * Not the editor's own thread form (`ThreadForm`, in the key picker) — that one is a different thing.
  * Fields are rows of the form body, so more can be added there later.
  */
-export function ThreadDialog({ kind, brands, initial, editing, onSave, onDelete, onDuplicate, onClose }: {
+export function ThreadDialog({ kind, brands, seriesOf, initial, editing, onSave, onDelete, onDuplicate, onClose }: {
   kind: "thread" | "bead";
   brands: readonly string[];
+  /** A brand's series to pick from (`seriesChoices`). */
+  seriesOf: (brand: string) => readonly string[];
   initial: ThreadFields;
   /** Changing an existing one (Save, Delete…) rather than adding (Add). */
   editing: boolean;
@@ -50,7 +52,7 @@ export function ThreadDialog({ kind, brands, initial, editing, onSave, onDelete,
     setTried(true);
     if (errors.brand || errors.code || errors.hex) return;
     setBusy(true);
-    await onSave({ brand: v.brand.trim(), code: v.code.trim(), name: v.name.trim(), hex: asHex(hex) });
+    await onSave({ brand: v.brand.trim(), code: v.code.trim(), name: v.name.trim(), hex: asHex(hex), series: v.series.trim() });
     setBusy(false);
   };
   const shown = HEX.test(hex) ? asHex(hex) : v.hex;
@@ -82,6 +84,13 @@ export function ThreadDialog({ kind, brands, initial, editing, onSave, onDelete,
           {(ids) => (
             <BrandField id={ids.id} invalid={ids.invalid} describedBy={ids.describedBy} required value={v.brand} onChange={(brand) => set({ ...v, brand })} brands={brands}
               placeholder={f(kind === "bead" ? "brandBeadExample" : "brandExample")} />
+          )}
+        </Field>
+
+        <Field size="md" label={f("series")} optional={f("optional")}>
+          {(ids) => (
+            <BrandField id={ids.id} what="series" value={v.series} onChange={(series) => set({ ...v, series })} brands={seriesOf(v.brand)}
+              placeholder={f("seriesExample")} testId="thread-series" />
           )}
         </Field>
 

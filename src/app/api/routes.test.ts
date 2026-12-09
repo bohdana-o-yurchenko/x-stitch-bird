@@ -376,6 +376,10 @@ describe("pictures and live routes refuse what is not theirs", () => {
     const ok = { id: "custom:a", kind: "thread", brand: "A", code: "1", name: "", hex: "#000000" };
     expect((await m.PUT!(req("PUT", ok), ctx({ id: "custom:a" }))).status).toBe(204);
     expect(putThread).toHaveBeenCalledWith("u1", ok);
+    // a series (SPEC §15.103): text, not too long
+    expect((await m.PUT!(req("PUT", { ...ok, series: 3 }), ctx({ id: "custom:a" }))).status).toBe(400);
+    expect((await m.PUT!(req("PUT", { ...ok, series: "x".repeat(121) }), ctx({ id: "custom:a" }))).status).toBe(400);
+    expect((await m.PUT!(req("PUT", { ...ok, series: "Étoile" }), ctx({ id: "custom:a" }))).status).toBe(204);
   });
 });
 
@@ -415,7 +419,7 @@ describe("access (SPEC §15.68): the user's own levels; plans and grants for adm
 });
 
 describe("/api/items: one's own things by kind, behind the kind's role (SPEC §15.69, §15.79)", () => {
-  const own = { id: "fabric:own-abcd", maker: "Mine", line: "Aida", type: "aida", count: 14, material: "", code: "1", colourName: "", look: { hex: "#EEEEEE" } };
+  const own = { id: "fabric:own-abcd", maker: "Mine", line: "Aida", type: "aida", count: 14, code: "1", colourName: "", look: { hex: "#EEEEEE" } };
   beforeEach(() => {
     session.user = { id: "u1", email: "a@b.c" };
   });

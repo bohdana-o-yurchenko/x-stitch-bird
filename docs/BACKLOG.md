@@ -20,6 +20,11 @@ Then the details of the older items (B1–B31). What's built is in `DONE.md`, ol
 
 Not code, but don't forget: **write to Yulia** — special stitches are released (v2.5.0).
 
+Not code either: **write to Kreinik / Rainbow Gallery** — one company now (Kreinik's PDFs say "Kreinik Threads by
+Rainbow Gallery"), so one email for both. Ask to use their colour lists and screen colours in the app (credited in
+NOTICE.md). Kreinik's site terms forbid reusing its content commercially without written consent, and Rainbow Gallery
+publishes no colour lists at all — so the reply decides B25's Kreinik colours and all of Rainbow Gallery.
+
 ---
 
 ## 1. Before the next release — bugs on the dev preview
@@ -30,6 +35,13 @@ These are in the stash / projects / shopping work that isn't released yet. Easie
 - Real fabrics in the editor show their colour once each catalogue fabric has its DMC match (B58, first point — 109
   Zweigart colours to match by hand). Picking a real fabric in the side panel's Fabric section is built; it sets the
   chart's colour only for fabrics with a match (today the 4 DMC ones).
+
+**NOTICE.md** (before the release)
+- Credit **Dimensions, Avrora and CXC**: the lists were given by a contributor (ask her name or handle), with her
+  consent to use them.
+- Write down where the base **`dmc.json`** comes from: not recorded. Its colours are the widely shared stranded list
+  (the same set as the MIT-licensed `sharlagelfand/dmc` and CrossStitchCreator). For a clean record, re-measure it
+  later from DMC's skein photos like the other lines.
 
 GREAT FABric project rework !! 
 projects base / fabric and patern model. 
@@ -177,6 +189,23 @@ vintage lines on old paper charts (J&P Coats). Asked for 2026-12: **all Kreinik 
 (not only stranded cotton).
 - Per brand: codes, names, a screen colour, an equivalent table where published — **only from openly licensed
   data** (the stitchmate.app library may not be reused). Until then people add them as their own threads.
+- **Built (2026-12-09, SPEC §15.102):** DMC Étoile, Light Effects, Satin as lines under DMC — colours of their
+  stranded twins. **Next, in order:**
+  1. **Light Effects' 7 without a twin** (E130, E135, E940, E980, E990, E1010, E1020) and **Coloris** (24, 4500–4523)
+     and **Color Variations** (60 on DMC's page, 36 stated, 4000–4265): colours measured off DMC's skein photos (the
+     page's product ids are there; the photos load by script — open the shade picker in a browser), as Preciosa's.
+     Coloris and Color Variations are variegated: need the variegated look. — M
+  2. **Pearl cotton** #3 / #5 / #8 / #12 (art. 115 / 116): the stranded numbers and colours, a line per thickness;
+     ids must differ from stranded (`dmc:p5-310`?). — S
+  3. **Tapestry wool** (art. 486, 7xxx) and the rest (Diamant, Retors, Floche): codes from DMC's pages, colours
+     measured. — M
+  4. **Kreinik** by line and thickness: codes and names from its Stash Inventory Form
+     (https://kreinik.com/PDF/KREINIK_HOME_INVENTORY_2024.pdf — Blending Filament, Cord, #4 / #8 / #12 / #16 / #24 /
+     #32 Braid, 1/16" and 1/8" Ribbon, Japan, Silk Mori / Bella / Serica; suffixes HL, L, V, F, C). Colours: waits
+     for the reply to the email above. — M
+  5. **Rainbow Gallery**: no public lists — only with their permission.
+- Openly licensed data found (2026-12-09): nothing beyond DMC stranded, Anchor, Madeira (KXStitch, Embroiderly,
+  Ink/Stitch, makebead's craft-color-codes — whose DMC values it says aren't its to license).
 - Loading is no concern (~5–20 KB compressed per brand, loaded when first used).
 - Hand-dyed lines (Rainbow Gallery, Weeks Dye Works) are variegated — one colour only approximates them; they need
   a variegated look.

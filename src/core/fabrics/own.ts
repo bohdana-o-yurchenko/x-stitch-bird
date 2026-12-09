@@ -1,7 +1,7 @@
 import { DMC_BY_CODE } from "../catalog/catalog";
 import { isFabricType, type Fabric, type Look } from "./fabrics";
 
-/* One's own fabric (SPEC §15.69): any maker, article, count, material, and a colour through DMC or of its own. */
+/* One's own fabric (SPEC §15.69): any maker, fabric, type and count, and a colour through DMC or of its own. */
 
 const TEXT = 80;
 const text = (v: unknown, max = TEXT): string | null => (typeof v === "string" && v.length <= max * 2 ? v.trim().slice(0, max) : null);
@@ -20,10 +20,10 @@ export function cleanLook(v: unknown): Look | null | undefined {
 export function cleanOwnFabric(v: unknown): Fabric | null {
   const f = v as Partial<Record<keyof Fabric, unknown>> | null;
   if (!f || typeof f !== "object" || typeof f.id !== "string" || !ID.test(f.id)) return null;
-  const maker = text(f.maker), line = text(f.line), material = text(f.material ?? ""), code = text(f.code ?? "", 30), colourName = text(f.colourName ?? ""), look = cleanLook(f.look);
+  const maker = text(f.maker), line = text(f.line), code = text(f.code ?? "", 30), colourName = text(f.colourName ?? ""), look = cleanLook(f.look);
   const count = typeof f.count === "number" && f.count >= 5 && f.count <= 60 ? Math.round(f.count * 10) / 10 : null;
-  if (!maker || !line || material === null || code === null || colourName === null || look === undefined || !count || !isFabricType(f.type)) return null;
-  return { id: f.id, maker, line, type: f.type, count, material, code, colourName, look, checked: false, own: true, ...(typeof f.article === "string" && f.article.trim() ? { article: f.article.trim().slice(0, 30) } : {}) };
+  if (!maker || !line || code === null || colourName === null || look === undefined || !count || !isFabricType(f.type)) return null;
+  return { id: f.id, maker, line, type: f.type, count, code, colourName, look, checked: false, own: true };
 }
 
 export const newOwnFabricId = () => `${OWN_FABRIC_PREFIX}${Math.random().toString(36).slice(2, 10)}`;

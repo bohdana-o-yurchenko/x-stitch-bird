@@ -23,7 +23,7 @@ export const accountThreadApi = {
     return res ? ((await res.json()) as CustomColor[]) : null;
   },
   async save(c: CustomColor): Promise<boolean> {
-    const body = { id: c.id, kind: c.kind, brand: c.brand, code: c.code, name: c.name, hex: c.hex };
+    const body = { id: c.id, kind: c.kind, brand: c.brand, code: c.code, name: c.name, hex: c.hex, ...(c.series ? { series: c.series } : {}) };
     return !!(await call(`/${encodeURIComponent(c.id)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }));
   },
   async remove(id: string): Promise<boolean> {

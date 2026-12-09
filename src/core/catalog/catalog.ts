@@ -3,6 +3,7 @@ import anchorData from "./data/anchor.json";
 import avroraData from "./data/avrora.json";
 import dimensionsData from "./data/dimensions.json";
 import dmcData from "./data/dmc.json";
+import dmcLinesData from "./data/dmc-lines.json";
 import madeiraData from "./data/madeira.json";
 import millHillData from "./data/millhill.json";
 import preciosaData from "./data/preciosa.json";
@@ -13,15 +14,37 @@ import preciosaData from "./data/preciosa.json";
  */
 export const dmcLabel = (code: string) => (code === "White" ? "Blanc" : code);
 
+/** The series a bead of one's own is listed in when it was given none (stored as none). */
+export const CUSTOM_SERIES = "Custom";
+
+/** DMC's stranded cotton, the line every other brand and line is matched through. */
+export const DMC_STRANDED = "Mouliné Spécial";
+
+/** DMC's stranded cotton (Mouliné Spécial) — what equivalents, fabrics and imports mean by "DMC 310". */
 export const DMC: readonly ColorEntry[] = (dmcData as [string, string, string][]).map(([code, name, hex], order) =>
-  makeColor({ id: `dmc:${code}`, kind: "thread", brand: "DMC", code: dmcLabel(code), name, hex, order }),
+  makeColor({ id: `dmc:${code}`, kind: "thread", brand: "DMC", code: dmcLabel(code), name, hex, order, series: DMC_STRANDED }),
 );
 
 /** The catalogue's own number of a DMC floss, as ids and equivalents have it ("White", shown as "Blanc"). */
 export const dmcNumber = (e: ColorEntry) => (e.id.startsWith("dmc:") ? e.id.slice(4) : e.code);
 
-/** By the catalogue's number (`dmcNumber`). */
+/** Stranded cotton by the catalogue's number (`dmcNumber`). */
 export const DMC_BY_CODE = new Map(DMC.map((e) => [dmcNumber(e), e]));
+
+/**
+ * DMC's other stranded lines (`scripts/catalog/import-dmc-lines.py`, codes from DMC's product pages): Étoile (C310),
+ * Light Effects (E168), Satin (S310). Each is its stranded twin with the line's letter — its colour and name, and the
+ * twin as its DMC equivalent, so other brands match it through the twin. A code with no twin waits for a colour of its
+ * own (left out).
+ */
+export const DMC_LINES: readonly ColorEntry[] = (dmcLinesData as { line: string; rows: string[][] }[])
+  .flatMap(({ line, rows }) => rows.flatMap(([code, twin]) => {
+    const t = twin ? DMC_BY_CODE.get(twin) : undefined;
+    return t ? [{ code: code!, line, twin: t }] : [];
+  }))
+  .map(({ code, line, twin }, i) =>
+    makeColor({ id: `dmc:${code}`, kind: "thread", brand: "DMC", code, name: twin.name, hex: twin.hex, order: DMC.length + i, series: line, dmc: dmcNumber(twin) }),
+  );
 
 /**
  * Other thread brands, from open data (NOTICE.md; `scripts/catalog/import-kxstitch.py`): rows [code, name, hex,
@@ -45,7 +68,7 @@ const NEWER_DMC = /^(0[1-9]|[12]\d|3[0-5])$/;
 export const CXC = brandCatalogue("CXC", "cxc", DMC.filter((e) => !NEWER_DMC.test(e.code)).map((e) => [dmcNumber(e), e.name, e.hex, dmcNumber(e)]));
 
 /** Built-in thread catalogues by brand, in the order brands are offered (SPEC §15.28). */
-export const THREAD_CATALOGUES: Readonly<Record<string, readonly ColorEntry[]>> = { DMC, Anchor: ANCHOR, Madeira: MADEIRA, Dimensions: DIMENSIONS, Avrora: AVRORA, CXC };
+export const THREAD_CATALOGUES: Readonly<Record<string, readonly ColorEntry[]>> = { DMC: [...DMC, ...DMC_LINES], Anchor: ANCHOR, Madeira: MADEIRA, Dimensions: DIMENSIONS, Avrora: AVRORA, CXC };
 
 /**
  * Mill Hill, per series: beads per package, and the beads as [code, name, DMC equivalent, beads per package if not
@@ -75,9 +98,9 @@ export const PRECIOSA: readonly ColorEntry[] = (preciosaData as [string, string,
 /** Built-in bead catalogues by brand, in the order they're offered. */
 export const BEAD_CATALOGUES: Readonly<Record<string, readonly ColorEntry[]>> = { "Mill Hill": BEADS, Preciosa: PRECIOSA };
 
-const LIBRARY = new Map<string, ColorEntry>([...DMC, ...ANCHOR, ...MADEIRA, ...DIMENSIONS, ...AVRORA, ...CXC, ...BEADS, ...PRECIOSA].map((e) => [e.id, e]));
+const LIBRARY = new Map<string, ColorEntry>([...DMC, ...DMC_LINES, ...ANCHOR, ...MADEIRA, ...DIMENSIONS, ...AVRORA, ...CXC, ...BEADS, ...PRECIOSA].map((e) => [e.id, e]));
 
-/** Built-in thread or bead by id (`dmc:310`, `anchor:403`, `madeira:2713`, `bead:00557`, `preciosa:13600`). */
+/** Built-in thread or bead by id (`dmc:310`, `dmc:C310`, `anchor:403`, `madeira:2713`, `bead:00557`, `preciosa:13600`). */
 export const libraryColor = (id: string): ColorEntry | undefined => LIBRARY.get(id);
 
 /** Picker search (SPEC §8.1): code prefix, name substring, "dmc 310" for beads, or series. */
@@ -88,7 +111,7 @@ export function matchesQuery(e: ColorEntry, query: string): boolean {
     e.code.toLowerCase().startsWith(q) ||
     e.name.toLowerCase().includes(q) ||
     (!!e.dmc && [e.dmc, dmcLabel(e.dmc)].some((c) => `dmc ${c.toLowerCase()}`.startsWith(q))) ||
-    (!!e.series && e.series.toLowerCase().includes(q))
+    (!!e.series && e.series !== DMC_STRANDED && e.series.toLowerCase().includes(q))
   );
 }
 

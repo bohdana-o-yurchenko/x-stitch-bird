@@ -2,13 +2,20 @@ import { describe, expect, it } from "vitest";
 import { DMC_BY_CODE } from "../catalog/catalog";
 import { mixHex } from "../color/colorEntry";
 import { catalogueFabric, fabricEntry, fabricName, FABRICS, lookHex, lookLabel, UNKNOWN_LOOK } from "./fabrics";
+import { cleanOwnFabric } from "./own";
 
 describe("real fabrics (SPEC §15.69)", () => {
-  it("each article in each of its colours, with an id that names maker, article and colour", () => {
-    const lugana = catalogueFabric("fabric:zweigart-3835/101");
+  it("each fabric of one count in each of its colours, with an id that names maker, fabric, count and colour", () => {
+    const lugana = catalogueFabric("fabric:zweigart-lugana-25/101");
     expect(lugana).toMatchObject({ maker: "Zweigart", line: "Lugana", article: "3835", type: "evenweave", count: 25, code: "101" });
     expect(catalogueFabric("fabric:dmc-aida-14/712")).toMatchObject({ maker: "DMC", line: "Aida", count: 14, look: { dmc: ["712"] } });
     expect(new Set(FABRICS.map((f) => f.id)).size).toBe(FABRICS.length);
+    expect(lugana).not.toHaveProperty("material");
+  });
+
+  it("one's own: maker, fabric, type, count and colour — an article number or material once stored is let go", () => {
+    const f = cleanOwnFabric({ id: "fabric:own-abcd", maker: "Mine", line: "Aida", type: "aida", count: 14, material: "cotton", article: "1", code: "1", colourName: "", look: null });
+    expect(f).toEqual({ id: "fabric:own-abcd", maker: "Mine", line: "Aida", type: "aida", count: 14, code: "1", colourName: "", look: null, checked: false, own: true });
   });
 
   it("a colour is drawn through DMC: exactly the floss, a blend mixed like strands, or a colour of its own", () => {

@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { BEAD_CATALOGUES, THREAD_CATALOGUES, byNumber, dmcLabel, matchesQuery } from "@/core/catalog/catalog";
-import { byColour } from "@/core/catalog/colourInfo";
+import { BEAD_CATALOGUES, DMC_STRANDED, THREAD_CATALOGUES, byNumber, dmcLabel, matchesQuery } from "@/core/catalog/catalog";
+import { byColour, seriesChoices, seriesOf } from "@/core/catalog/colourInfo";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { BUILT_IN_BEAD_BRANDS, BUILT_IN_THREAD_BRANDS, ORGANIZER, canRemoveBeadBrand, canRemoveBrand, materials, materialsOf, nextOrganizerCode, organizerCodeTaken } from "@/core/pattern/brands";
 import { customColor, resolveColor } from "@/core/pattern/resolve";
@@ -11,12 +11,12 @@ import { addCustomColour, updateCustomColour } from "@/editor/actions/keyEntries
 import { Swatch, cx, ui } from "../../common/widgets";
 import { useCommand, useEditor, useEditorState } from "../../hooks/editor";
 import { useBrandLabel } from "../../threads/brandLabel";
-import { ThreadForm, type ThreadFields } from "../../threads/ThreadForm";
+import { formSeries, savedSeries, ThreadForm, type ThreadFields } from "../../threads/ThreadForm";
 import s from "./keyEntry.module.css";
 import { Button, controlClass, Select, Tabs } from "../../kit";
 
 /** The thread form: closed, adding one, or changing your own thread `id`. */
-type FormState = { mode: "closed" } | { mode: "add" } | { mode: "edit"; id: string } | { mode: "copy"; id: string; from: { brand: string; name: string; hex: string } };
+type FormState = { mode: "closed" } | { mode: "add" } | { mode: "edit"; id: string } | { mode: "copy"; id: string; from: { brand: string; name: string; hex: string; series?: string } };
 
 /**
  * Searchable list of threads or beads, with your own colours (SPEC §8.1, §15.28). Threads come in one tab per brand of
@@ -42,7 +42,9 @@ export function ColourPicker({ kind, selected, onPick, height = 240, autoFocus }
   const [tab, setTab] = useState<string>(() => resolveColor(doc, selected)?.brand ?? brands[0] ?? "");
   const brand = brands.includes(tab) ? tab : (brands[0] ?? "");
   const catalogue = (kind === "thread" ? THREAD_CATALOGUES : BEAD_CATALOGUES)[brand] ?? [];
-  const seriesList = kind === "bead" ? [...new Set(catalogue.map((e) => e.series ?? "").filter(Boolean))] : [];
+  // a brand's series (Mill Hill's, Preciosa's finishes, DMC's lines): a filter when it has several
+  const seriesList = [...new Set(catalogue.map((e) => e.series ?? "").filter(Boolean))];
+  const inSeries = seriesList.length > 1 && seriesList.includes(series) ? series : "all";
   const [form, setForm] = useState<FormState>({ mode: "closed" });
   // signed out, the first time a thread or bead of your own is being made: where it's kept, and what an account adds
   const signedIn = useEditorState((st) => !!st.account);
@@ -69,11 +71,11 @@ export function ColourPicker({ kind, selected, onPick, height = 240, autoFocus }
   const items = useMemo(() => {
     let all: ColorEntry[];
     all = [...catalogue, ...customs.filter((e) => e.brand === brand)];
-    if (kind === "bead" && series !== "all") all = all.filter((e) => e.series === series);
+    if (inSeries !== "all") all = all.filter((e) => e.series === inSeries);
     all = all.filter((e) => matchesQuery(e, query));
     return kind === "thread" ? [...all].sort(sort === "num" ? byNumber : byColour) : all;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind, query, sort, series, brand, customs.length, revision, inventory]);
+  }, [kind, query, sort, inSeries, brand, customs.length, revision, inventory]);
 
   useEffect(() => {
     if (!query) list.current?.querySelector("[data-on='true']")?.scrollIntoView({ block: "nearest" });
@@ -113,9 +115,9 @@ export function ColourPicker({ kind, selected, onPick, height = 240, autoFocus }
     // an organizer's colour is its number alone: no name, no "Custom" label
     const name = f.brand === ORGANIZER ? "" : f.name || t("customDefault");
     if (form.mode === "edit") {
-      updateCustomColour(ed, form.id, { brand: f.brand, code: f.code, name, hex: f.hex });
+      updateCustomColour(ed, form.id, { brand: f.brand, code: f.code, name, hex: f.hex, series: savedSeries(kind, f) });
     } else {
-      const id = addCustomColour(ed, { kind, brand: f.brand, code: f.code, name, hex: f.hex, series: kind === "bead" && f.brand !== ORGANIZER ? "Custom" : undefined });
+      const id = addCustomColour(ed, { kind, brand: f.brand, code: f.code, name, hex: f.hex, series: savedSeries(kind, f) });
       onPick(id);
     }
     setTab(f.brand);
@@ -126,9 +128,11 @@ export function ColourPicker({ kind, selected, onPick, height = 240, autoFocus }
   // a copy (of one's own or a catalogue colour): the same brand, name and colour, a code of its own to type (the
   // organizer's next number)
   const source = form.mode === "copy" ? form.from : null;
-  const initial = editing ? { brand: editing.brand, code: editing.code, name: editing.name, hex: editing.hex }
-    : source ? { brand: source.brand, code: source.brand === ORGANIZER ? nextOrganizerCode(doc, kind) : "", name: source.name, hex: source.hex }
-    : { brand, code: inOrganizer ? nextOrganizerCode(doc, kind) : "", name: "", hex: "#7A9CC6" };
+  // a new one goes into the series being looked at; a copy keeps its colour's (DMC's line, Mill Hill's series)
+  const initial = editing ? { brand: editing.brand, code: editing.code, name: editing.name, hex: editing.hex, series: formSeries(editing.series) }
+    : source ? { brand: source.brand, code: source.brand === ORGANIZER ? nextOrganizerCode(doc, kind) : "", name: source.name, hex: source.hex, series: source.brand === ORGANIZER ? "" : formSeries(source.series) }
+    : { brand, code: inOrganizer ? nextOrganizerCode(doc, kind) : "", name: "", hex: "#7A9CC6", series: inSeries === "all" ? "" : inSeries };
+  const ownSeries = (b: string) => seriesChoices(kind, b, [...Object.values(doc.customs), ...(inventory ?? [])]);
 
   return (
     <div className={s.picker}>
@@ -178,14 +182,13 @@ export function ColourPicker({ kind, selected, onPick, height = 240, autoFocus }
             pick(top.id);
             setQuery("");
           }} />
-        {kind === "bead" ? (
-          seriesList.length > 1 && (
-            <Select label={t(brand === "Mill Hill" ? "allSeries" : "allFinishes")} value={series} onChange={(v) => setSeries(v)} style={{ maxWidth: 160 }}>
-              <option value="all">{t(brand === "Mill Hill" ? "allSeries" : "allFinishes")}</option>
-              {seriesList.map((sr) => <option key={sr} value={sr}>{t("series", { name: sr, count: catalogue.filter((b) => b.series === sr).length })}</option>)}
-            </Select>
-          )
-        ) : (
+        {seriesList.length > 1 && (
+          <Select label={t(brand === "Preciosa" ? "allFinishes" : "allSeries")} value={inSeries} onChange={(v) => setSeries(v)} style={{ maxWidth: 160 }}>
+            <option value="all">{t(brand === "Preciosa" ? "allFinishes" : "allSeries")}</option>
+            {seriesList.map((sr) => <option key={sr} value={sr}>{t("series", { name: sr, count: catalogue.filter((b) => b.series === sr).length })}</option>)}
+          </Select>
+        )}
+        {kind === "thread" && (
           <Button size="sm" onClick={() => setSort(sort === "num" ? "hue" : "num")}>{sort === "num" ? t("byNumber") : t("byColour")}</Button>
         )}
         <Button size="sm" title={inOrganizer ? t("addNumber") : kind === "bead" ? t("customBead") : t("customThread")} aria-label={inOrganizer ? t("addNumber") : kind === "bead" ? t("customBead") : t("customThread")} aria-pressed={shown.mode === "add"} onClick={() => (shown.mode === "add" ? closeForm() : setForm({ mode: "add" }))}>+</Button>
@@ -196,6 +199,7 @@ export function ColourPicker({ kind, selected, onPick, height = 240, autoFocus }
             key={shown.mode === "edit" || shown.mode === "copy" ? `${shown.mode}:${shown.id}` : "add"}
             kind={kind}
             brands={formBrands}
+            seriesOf={ownSeries}
             fixedBrand={single || inOrganizer}
             check={codeTaken}
             initial={initial}
@@ -212,9 +216,9 @@ export function ColourPicker({ kind, selected, onPick, height = 240, autoFocus }
             <span className={s.code}>{e.code}</span>
             <span className={s.name}>
               {e.name}
-              {e.dmc && <span style={{ opacity: 0.7 }}>{t("dmcEquivalent", { code: dmcLabel(e.dmc) })}</span>}
+              {e.dmc && e.brand !== "DMC" && <span style={{ opacity: 0.7 }}>{t("dmcEquivalent", { code: dmcLabel(e.dmc) })}</span>}
             </span>
-            {e.series && e.series !== "Custom" && e.series !== e.name ? <span className={s.tag}>{e.series}</span> : e.id.startsWith("custom:") && e.brand !== ORGANIZER && <span className={s.tag}>{t("yours")}</span>}
+            {e.series && e.series !== "Custom" && e.series !== e.name && e.series !== DMC_STRANDED ? <span className={s.tag}>{e.series}</span> : e.id.startsWith("custom:") && e.brand !== ORGANIZER && <span className={s.tag}>{t("yours")}</span>}
             {e.id.startsWith("custom:") && (
               <button
                 type="button"
@@ -237,7 +241,7 @@ export function ColourPicker({ kind, selected, onPick, height = 240, autoFocus }
               aria-label={t("copyCustom", { code: e.code })}
               onClick={(ev) => {
                 ev.stopPropagation();
-                setForm({ mode: "copy", id: e.id, from: { brand: e.brand, name: e.name, hex: e.hex } });
+                setForm({ mode: "copy", id: e.id, from: { brand: e.brand, name: e.name, hex: e.hex, series: seriesOf(e) ?? undefined } });
               }}
             >
               ⧉

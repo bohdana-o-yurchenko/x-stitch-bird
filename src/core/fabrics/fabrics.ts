@@ -3,8 +3,7 @@ import { makeColor, mixHex, type ColorEntry } from "../color/colorEntry";
 import data from "./data/fabrics.json";
 
 /*
- * Real fabrics (SPEC §15.69): a maker's article — one fabric of one count (Zweigart 3835 Lugana, 25 ct) — in one of
- * its colours. The colour is drawn through DMC, so a fabric "like DMC 550" is exactly the app's DMC 550: one DMC
+ * Real fabrics (SPEC §15.69): a maker's fabric of one count (Zweigart Lugana 25 ct) in one of its colours. The colour is drawn through DMC, so a fabric "like DMC 550" is exactly the app's DMC 550: one DMC
  * number, a blend of them in equal parts, or (only when no DMC fits, or for one's own) a colour of its own. Data:
  * scripts/catalog/import-fabrics.py from scripts/catalog/fabrics/*.csv.
  */
@@ -17,17 +16,16 @@ export const isFabricType = (v: unknown): v is FabricType => typeof v === "strin
 export type Look = { dmc: string[] } | { hex: string };
 
 export interface Fabric {
-  /** `fabric:<maker>-<article, or name-count>/<colour>` for the catalogue; `fabric:own-…` for one's own. */
+  /** `fabric:<maker>-<name>-<count>/<colour>` for the catalogue; `fabric:own-…` for one's own. */
   id: string;
   maker: string;
-  /** The article's name: "Lugana", "Aida". */
+  /** The fabric's name: "Lugana", "Aida" — with the count, its series ("Lugana 25 ct"). */
   line: string;
-  /** The maker's article number, when known ("3835"). */
+  /** The catalogue's: the maker's article number, for ordering ("3835"). */
   article?: string;
   type: FabricType;
   /** Stitches per inch (over 1). */
   count: number;
-  material: string;
   /** The maker's colour number ("101") — DMC's own fabrics: the floss number. */
   code: string;
   colourName: string;
@@ -40,17 +38,17 @@ export interface Fabric {
 
 const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-type Row = { maker: string; colours: [code: string, name: string, look: string[] | string | null, checked: boolean][]; lines: [article: string, name: string, type: FabricType, count: number, material: string, colours: string[]][] };
+type Row = { maker: string; colours: [code: string, name: string, look: string[] | string | null, checked: boolean][]; lines: [article: string, name: string, type: FabricType, count: number, colours: string[]][] };
 
 const lookOf = (v: string[] | string | null): Look | null => (v === null ? null : typeof v === "string" ? { hex: v } : { dmc: v });
 
 /** Every catalogue fabric: each article in each of its colours, makers and articles in the data's order. */
 export const FABRICS: readonly Fabric[] = (data as Row[]).flatMap(({ maker, colours, lines }) => {
   const byCode = new Map(colours.map((c) => [c[0], c]));
-  return lines.flatMap(([article, line, type, count, material, codes]) =>
+  return lines.flatMap(([article, line, type, count, codes]) =>
     codes.map((code): Fabric => {
       const [, colourName, look, checked] = byCode.get(code)!;
-      return { id: `fabric:${slug(maker)}-${article ? slug(article) : `${slug(line)}-${count}`}/${code}`, maker, line, ...(article ? { article } : {}), type, count, material, code, colourName, look: lookOf(look), checked };
+      return { id: `fabric:${slug(maker)}-${slug(line)}-${count}/${code}`, maker, line, ...(article ? { article } : {}), type, count, code, colourName, look: lookOf(look), checked };
     }));
 });
 

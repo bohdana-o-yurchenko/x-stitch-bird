@@ -15,7 +15,7 @@ vi.mock("@/core/items/items", async (orig) => {
 
 const items = await import("./items");
 let db: Awaited<ReturnType<typeof createTestDb>>, u1: string, u2: string;
-const fabric = (id: string, o: Record<string, unknown> = {}) => ({ id: `fabric:own-${id}`, maker: "Mine", line: "Aida", type: "aida", count: 14, material: "", code: "1", colourName: "", look: { dmc: ["3865"] }, ...o });
+const fabric = (id: string, o: Record<string, unknown> = {}) => ({ id: `fabric:own-${id}`, maker: "Mine", line: "Aida", type: "aida", count: 14, code: "1", colourName: "", look: { dmc: ["3865"] }, ...o });
 
 beforeAll(async () => {
   db = await createTestDb();

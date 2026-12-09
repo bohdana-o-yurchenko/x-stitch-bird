@@ -1385,7 +1385,11 @@
     "reservedBrand": "Ця назва зарезервована для органайзера з номерами. Оберіть іншу назву бренду.",
     "cancel": "Скасувати",
     "createBrand": "Додати бренд «{name}»",
-    "createMaker": "Додати виробника «{name}»"
+    "createMaker": "Додати виробника «{name}»",
+    "createSeries": "Додати серію «{name}»",
+    "createLine": "Додати тканину «{name}»",
+    "series": "Серія",
+    "seriesExample": "напр. Étoile, Glass Seed"
   },
   "threadsPage": {
     "title": "Муліне",
@@ -2166,10 +2170,7 @@
     "maker": "Виробник",
     "line": "Тканина",
     "lineExample": "Lugana, Aida…",
-    "articleField": "Артикул",
     "optional": "необов’язково",
-    "material": "Склад",
-    "materialExample": "100% бавовна",
     "colourCode": "Номер кольору",
     "colourName": "Назва кольору",
     "lookDmc": "Як DMC",
@@ -2185,13 +2186,6 @@
     "needDmc": "Номер DMC, відомий застосунку",
     "needHex": "Колір на кшталт #F2EEE4",
     "addButton": "Додати",
-    "fibres": {
-      "cotton": "бавовна",
-      "modal": "модал",
-      "linen": "льон",
-      "viscose": "віскоза",
-      "polyester": "поліестер"
-    },
     "pickTitle": "Тканина для цієї схеми",
     "use": "Взяти цю тканину",
     "allMakers": "Усі виробники",

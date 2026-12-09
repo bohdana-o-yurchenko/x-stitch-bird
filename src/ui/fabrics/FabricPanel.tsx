@@ -7,12 +7,11 @@ import { cx, ui } from "../common/widgets";
 import { CopyCode, MoreFold, PanelShell } from "../threads/ColourPanel";
 import { UNKNOWN_SWATCH } from "../threads/ThreadList";
 import s from "../threads/colourPanel.module.css";
-import { useMaterialLabel } from "./materialLabel";
 import { Button } from "../kit";
 
 /**
- * One fabric (SPEC §15.69), beside the list or as a sheet: its swatch (drawn through DMC), maker, article, count,
- * material; the DMC it looks like; the same colour in the maker's other articles and the article's other colours —
+ * One fabric (SPEC §15.69), beside the list or as a sheet: its swatch (drawn through DMC), maker, fabric, count,
+ * article number (for ordering); the DMC it looks like; the same colour in the maker's other articles and the article's other colours —
  * each can be picked. `extra`: what other features add (the stash's amounts).
  */
 export function FabricPanel({ fabric, sheet, all, onPick, onClose, onDuplicate, onEdit, onDelete, extra }: {
@@ -31,8 +30,7 @@ export function FabricPanel({ fabric, sheet, all, onPick, onClose, onDuplicate, 
   const f = fabric, hex = lookHex(f.look);
   const sameColour = all.filter((x) => x.maker === f.maker && x.code === f.code && x.id !== f.id && !x.own);
   const article = all.filter((x) => x.maker === f.maker && x.line === f.line && x.count === f.count && x.article === f.article && x.own === f.own);
-  const material = useMaterialLabel();
-  const facts = [t(`type_${f.type}`), t("perCm", { ct: f.count, cm: Math.round((f.count / 2.54) * 10) / 10 }), material(f.material)].filter(Boolean).join(" · ");
+  const facts = [t(`type_${f.type}`), t("perCm", { ct: f.count, cm: Math.round((f.count / 2.54) * 10) / 10 })].join(" · ");
 
   const chip = (x: Fabric, label: string, sub: string) => {
     const e = fabricEntry(x);

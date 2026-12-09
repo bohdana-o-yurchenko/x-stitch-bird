@@ -44,6 +44,18 @@ describe("an account's own threads and beads", () => {
     expect(list[1]).not.toHaveProperty("series");
   });
 
+  it("keep a series of their own (SPEC §15.103), trimmed; a bead's \"Custom\" is stored as none", async () => {
+    await threads.putThread(u1, thread("custom:a", { brand: "DMC", code: "E1010", series: " Light Effects " }));
+    await threads.putThread(u1, thread("custom:b", { kind: "bead", brand: "Mill Hill", code: "1", series: "Custom" }));
+    await threads.putThread(u1, thread("custom:c", { kind: "bead", brand: "Mill Hill", code: "2", series: "Bugle Beads" }));
+    const list = await threads.listThreads(u1);
+    expect(list.map((t) => [t.id, t.series])).toEqual([["custom:a", "Light Effects"], ["custom:b", "Custom"], ["custom:c", "Bugle Beads"]]);
+    expect((await db.sql`select series from threads where id = 'custom:b'`)[0]!.series).toBeNull();
+    // taken out of a series: none again
+    await threads.putThread(u1, thread("custom:a", { brand: "DMC", code: "E1010" }));
+    expect((await threads.listThreads(u1))[0]).not.toHaveProperty("series");
+  });
+
   it("the same id in two accounts is two threads; deleting reaches only one's own", async () => {
     await threads.putThread(u1, thread("custom:a", { name: "Mine" }));
     await threads.putThread(u2, thread("custom:a", { name: "Theirs" }));

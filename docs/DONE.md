@@ -134,3 +134,10 @@
 - **B56** **Prices**, set once — a skein per floss brand, a pack per bead series (a gram of Preciosa), a piece per
   fabric cut; the total on Shopping, and *To buy* / *All materials* on a project's page (SPEC §15.101).
 - *What should this picture be?* as three rows with what each means — four buttons didn't fit in Ukrainian.
+- **B25 (first part)** **DMC's lines** built in: Étoile, Light Effects, Satin — under DMC as lines, codes from DMC's
+  own product pages, colours of their stranded twins (SPEC §15.102).
+- **Series of one's own**: a floss or bead of one's own goes into a series (one of the brand's, or a new one) — ＋ while
+  a series is open starts in it, a copy keeps its series; a fabric of one's own picks one of the maker's fabrics and
+  takes its type, count and material (SPEC §15.103).
+- **Fabrics, simpler**: no material (the type says it), no article number in one's own fabrics — the catalogue keeps
+  Zweigart's, for ordering; ids by maker, fabric and count (`fabric:zweigart-lugana-25/101`) (SPEC §15.69).

@@ -157,7 +157,7 @@ export default function FabricsApp() {
     setOwn((list) => [...(list ?? []).filter((x) => x.id !== f.id), f]);
     setEditing(null);
     setMaker(f.maker);
-    setArticle(null);
+    setArticle(seriesOf(fabricEntry(f)));
     setPicked(f.id);
   };
   const remove = async (f: Fabric) => {
@@ -168,8 +168,11 @@ export default function FabricsApp() {
     setOwn((list) => (list ?? []).filter((x) => x.id !== f.id));
     if (picked === f.id) setPicked(null);
   };
-  const blank: FabricFields = { maker: maker ?? "", line: "", type: "aida", count: 14, material: "", code: "", colourName: "", look: null };
-  const fieldsOf = (f: Fabric): FabricFields => ({ maker: f.maker, line: f.line, ...(f.article ? { article: f.article } : {}), type: f.type, count: f.count, material: f.material, code: f.code, colourName: f.colourName, look: f.look });
+  const fieldsOf = (f: Fabric): FabricFields => ({ maker: f.maker, line: f.line, type: f.type, count: f.count, code: f.code, colourName: f.colourName, look: f.look });
+  // a new one: in the maker being looked at — and in its article, when one is open (a colour of its own to fill in)
+  const inThis = inArticle ? kept.find((i) => i.fabric.maker === maker && seriesOf(i.entry) === inArticle)?.fabric : undefined;
+  const blank: FabricFields = inThis ? { ...fieldsOf(inThis), code: "", colourName: "", look: null }
+    : { maker: maker ?? "", line: "", type: "aida", count: 14, code: "", colourName: "", look: null };
 
   if (!allowed) return null;
   return (
@@ -286,6 +289,7 @@ export default function FabricsApp() {
         <FabricDialog
           key={editing.fabric?.id ?? editing.copyOf?.id ?? "new"}
           makers={[...new Set([...FABRIC_MAKERS, ...(own ?? []).map((f) => f.maker)])]}
+          fabrics={all}
           initial={editing.fabric ? fieldsOf(editing.fabric) : editing.copyOf ? fieldsOf(editing.copyOf) : blank}
           editing={!!editing.fabric}
           onSave={save}

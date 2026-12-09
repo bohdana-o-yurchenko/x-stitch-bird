@@ -3,7 +3,8 @@ import { importOxs, resolveCode } from "../formats/oxs/importOxs";
 import { threadOf } from "../formats/pdfChart/key";
 import { typedThreads } from "../projects/typed";
 import { ALL_SYMBOLS } from "../symbols/symbols";
-import { brandCode, byNumber, libraryColor, THREAD_CATALOGUES } from "./catalog";
+import { inOtherBrands, seriesChoices } from "./colourInfo";
+import { brandCode, byNumber, DMC, DMC_LINES, DMC_STRANDED, libraryColor, matchesQuery, THREAD_CATALOGUES } from "./catalog";
 
 describe("Anchor and Madeira catalogues (open data, NOTICE.md)", () => {
   it("are built in next to DMC, with codes, names, colours — and Anchor's DMC equivalents", () => {
@@ -32,7 +33,7 @@ describe("CXC (DMC's numbers, its own floss)", () => {
   it("has DMC's colours without 01–35, each with its DMC equivalent", () => {
     const c = libraryColor("cxc:310")!;
     expect([brandCode(c), c.hex, c.dmc]).toEqual(["CXC 310", libraryColor("dmc:310")!.hex, "310"]);
-    expect(THREAD_CATALOGUES.CXC!.length).toBe(THREAD_CATALOGUES.DMC!.length - 35);
+    expect(THREAD_CATALOGUES.CXC!.length).toBe(DMC.length - 35);
     expect([libraryColor("cxc:01"), libraryColor("cxc:35")]).toEqual([undefined, undefined]);
   });
 
@@ -53,5 +54,53 @@ describe("Preciosa Rocailles (from Preciosa's sample cards)", () => {
     const plain = libraryColor("preciosa:13600")!, matt = libraryColor("preciosa:13600/33139001")!;
     expect([brandCode(plain), plain.name, matt.name]).toEqual(["Preciosa 13600", "Natural Opaque", "Opaque - Matt"]);
     expect(plain.kind).toBe("bead");
+  });
+});
+
+describe("DMC's lines (codes from DMC's product pages, NOTICE.md)", () => {
+  it("are DMC's, each its stranded twin with the line's letter, after stranded cotton", () => {
+    const counts = Object.fromEntries(["Étoile", "Light Effects", "Satin"].map((l) => [l, DMC_LINES.filter((e) => e.series === l).length]));
+    // Light Effects: 38 on DMC's page, 7 without a stranded twin wait for a colour of their own
+    expect(counts).toEqual({ "Étoile": 35, "Light Effects": 31, Satin: 60 });
+    const c = libraryColor("dmc:C310")!, twin = libraryColor("dmc:310")!;
+    expect([brandCode(c), c.name, c.hex, c.dmc, c.series]).toEqual(["DMC C310", twin.name, twin.hex, "310", "Étoile"]);
+    expect([libraryColor("dmc:CBlanc")?.dmc, libraryColor("dmc:E5200")?.dmc, libraryColor("dmc:S5200")?.dmc]).toEqual(["White", "B5200", "B5200"]);
+    expect(libraryColor("dmc:E1010")).toBeUndefined();
+    expect(THREAD_CATALOGUES.DMC!.length).toBe(DMC.length + DMC_LINES.length);
+    expect(DMC.every((e) => e.series === DMC_STRANDED)).toBe(true);
+  });
+
+  it("match other brands through their twin", () => {
+    const anchor = inOtherBrands(libraryColor("dmc:C310")!, THREAD_CATALOGUES).find((m) => m.brand === "Anchor")!;
+    expect([anchor.entry.id, anchor.how]).toEqual(["anchor:403", "chart"]);
+  });
+
+  it("are found by their line's name, but stranded cotton isn't found by its own", () => {
+    const all = THREAD_CATALOGUES.DMC!;
+    expect(all.filter((e) => matchesQuery(e, "satin")).length).toBe(60);
+    expect(all.filter((e) => matchesQuery(e, "spécial")).length).toBe(0);
+  });
+
+  it("are read from OXS files and PDF keys by code", () => {
+    expect(["C310", "DMC E168", "s3371"].map((n) => resolveCode(n, "", "000000", false, {}))).toEqual(["dmc:C310", "dmc:E168", "dmc:S3371"]);
+    expect(threadOf("DMC C310 Black")?.ids).toEqual(["dmc:C310"]);
+    expect(threadOf("DMC 310 Black")?.ids).toEqual(["dmc:310"]);
+  });
+});
+
+describe("series to put one's own colour in (SPEC §15.103)", () => {
+  it("are the brand's (catalogue first), then one's own in that brand — never \"Custom\"", () => {
+    const own = [
+      { kind: "thread", brand: "dmc", series: "Diamant" },
+      { kind: "thread", brand: "Anchor", series: "Marlitt" },
+      { kind: "bead", brand: "Mill Hill", series: "Custom" },
+      { kind: "bead", brand: "Mill Hill", series: "Charms" },
+    ];
+    expect(seriesChoices("thread", "DMC", own)).toEqual(["Mouliné Spécial", "Étoile", "Light Effects", "Satin", "Diamant"]);
+    expect(seriesChoices("thread", "Weeks Dye Works", own)).toEqual([]);
+    const beads = seriesChoices("bead", "Mill Hill", own);
+    expect(beads[0]).toBe("Glass Seed");
+    expect(beads.at(-1)).toBe("Charms");
+    expect(beads).not.toContain("Custom");
   });
 });

@@ -17,15 +17,18 @@ const dmcCode = (v: string) => {
   return [...DMC_BY_CODE.keys()].find((c) => c.toLowerCase() === t.toLowerCase()) ?? (t.toLowerCase() === "blanc" ? "White" : t);
 };
 
-export type FabricFields = Omit<Fabric, "id" | "checked" | "own">;
+export type FabricFields = Omit<Fabric, "id" | "checked" | "own" | "article">;
 
 /**
- * Add or change one of your own fabrics (SPEC §15.69): maker, article, type, count, material, its colour's number and
- * name, and how it looks — like one DMC, a blend of up to three DMC, or a colour of its own. The same dialog as the
- * Floss and Beads pages' (header, labelled fields, the footer's actions).
+ * Add or change one of your own fabrics (SPEC §15.69): maker, fabric, type, count, its colour's number and name, and
+ * how it looks — like one DMC, a blend of up to three DMC, or a colour of its own. The same dialog as the
+ * Floss and Beads pages' (header, labelled fields, the footer's actions). The fabric is one of the maker's (picked —
+ * its type and count come along, so a new colour needs only its own fields) or a new one (SPEC §15.103).
  */
-export function FabricDialog({ makers, initial, editing, onSave, onDelete, onClose }: {
+export function FabricDialog({ makers, fabrics, initial, editing, onSave, onDelete, onClose }: {
   makers: readonly string[];
+  /** Every fabric known (the catalogue's and one's own): the makers' fabrics to pick from. */
+  fabrics: readonly Fabric[];
   initial: FabricFields;
   editing: boolean;
   onSave: (f: FabricFields) => void | Promise<void>;
@@ -55,13 +58,24 @@ export function FabricDialog({ makers, initial, editing, onSave, onDelete, onClo
     setTried(true);
     if (Object.values(errors).some(Boolean) || !look) return;
     setBusy(true);
-    await onSave({ ...v, maker: v.maker.trim(), line: v.line.trim(), material: v.material.trim(), code: v.code.trim(), colourName: v.colourName.trim(), count: n, look, ...(v.article?.trim() ? { article: v.article.trim() } : { article: undefined }) });
+    await onSave({ ...v, maker: v.maker.trim(), line: v.line.trim(), code: v.code.trim(), colourName: v.colourName.trim(), count: n, look });
     setBusy(false);
   };
   const preview = lookHex(look);
 
   const dmcOptions = DMC.map((d) => ({ value: d.code, hint: d.name }));
   const text = (key: keyof FabricFields) => (x: string) => set({ ...v, [key]: x });
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  const lines = [...new Set(fabrics.filter((f) => same(f.maker, v.maker)).map((f) => f.line))];
+  /** A fabric of the maker's picked: its type, and its count when it comes in one. */
+  const pickLine = (line: string) => {
+    const of = fabrics.filter((f) => same(f.maker, v.maker) && same(f.line, line));
+    const first = of[0];
+    if (!first || same(line, v.line)) return set({ ...v, line });
+    const counts = [...new Set(of.map((f) => f.count))];
+    set({ ...v, line: first.line, type: first.type });
+    if (counts.length === 1) setCount(String(counts[0]));
+  };
 
   return (
     <Modal
@@ -86,7 +100,7 @@ export function FabricDialog({ makers, initial, editing, onSave, onDelete, onClo
             {(ids) => <BrandField id={ids.id} invalid={ids.invalid} describedBy={ids.describedBy} required autoFocus value={v.maker} onChange={text("maker")} brands={makers} />}
           </Field>
           <Field size="md" label={t("line")} required error={err("line")}>
-            {(ids) => <TextField id={ids.id} error={ids.invalid} aria-describedby={ids.describedBy} placeholder={t("lineExample")} autoComplete="off" value={v.line} onChange={text("line")} />}
+            {(ids) => <BrandField id={ids.id} what="line" invalid={ids.invalid} describedBy={ids.describedBy} required placeholder={t("lineExample")} value={v.line} onChange={pickLine} brands={lines} testId="fabric-line" />}
           </Field>
         </div>
         <Field size="md" group label={t("type")}>
@@ -98,13 +112,7 @@ export function FabricDialog({ makers, initial, editing, onSave, onDelete, onClo
           <Field size="md" label={t("count")} required error={err("count")}>
             {(ids) => <TextField id={ids.id} error={ids.invalid} aria-describedby={ids.describedBy} inputMode="decimal" value={count} onChange={setCount} />}
           </Field>
-          <Field size="md" label={t("articleField")} optional={t("optional")}>
-            {(ids) => <TextField id={ids.id} autoComplete="off" value={v.article ?? ""} onChange={text("article")} />}
-          </Field>
         </div>
-        <Field size="md" label={t("material")} optional={t("optional")}>
-          {(ids) => <TextField id={ids.id} placeholder={t("materialExample")} autoComplete="off" value={v.material} onChange={text("material")} />}
-        </Field>
         <div className={s.pair}>
           <Field size="md" label={t("colourCode")} optional={t("optional")}>
             {(ids) => <TextField id={ids.id} autoComplete="off" value={v.code} onChange={text("code")} />}

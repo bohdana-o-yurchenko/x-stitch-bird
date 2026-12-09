@@ -2,8 +2,8 @@
 """
 Fabrics (SPEC §15.69) → src/core/fabrics/data/fabrics.json, from two lists kept by hand in scripts/catalog/fabrics/:
 
-- lines.csv — one row per article (a fabric of one count): maker, article, name, type (aida / evenweave / linen),
-  count, material, the maker's colour numbers it comes in (space-separated), where it was read. From the makers'
+- lines.csv — one row per fabric of one count: maker, article number (optional — for ordering), name, type (aida /
+  evenweave / linen), count, the maker's colour numbers it comes in (space-separated), where it was read. From the makers'
   own pages (Zweigart: shop.zweigart.de); facts only.
 - colours.csv — one row per maker's colour: maker, code, name, look, checked, note. The look is how the app draws it,
   always through DMC so the colour is the same as the floss: a DMC number ("3865"), a blend of DMC numbers in equal
@@ -63,7 +63,7 @@ for r in csv.DictReader(open(HERE / "lines.csv")):
             fail(f"{maker} {r['article']}: colour {c} missing from colours.csv")
     # by number, as a colour card lists them (the maker's shop lists them in no order)
     codes.sort(key=lambda c: (0, int(c), "") if c.isdigit() else (1, 0, c))
-    m["lines"].append([r["article"].strip(), r["name"].strip(), r["type"], int(r["count"]), r["material"].strip(), codes])
+    m["lines"].append([r["article"].strip(), r["name"].strip(), r["type"], int(r["count"]), codes])
 
 out = [{"maker": name, "colours": list(m["colours"].values()), "lines": m["lines"]} for name, m in makers.items() if m["lines"]]
 OUT.parent.mkdir(parents=True, exist_ok=True)

@@ -52,6 +52,9 @@ Source code: <https://github.com/bohdana-o-yurchenko/x-stitch-bird> — linked f
 - **Preciosa** Rocailles bead codes, finishes and article numbers — from Preciosa Ornela's published sample cards
   (https://www.preciosa-ornela.com/content/files/downloads/Rocailles-Sample-Cards.pdf); the colours were measured
   off the cards' bead photos by `scripts/catalog/import-preciosa.py` and, like any screen colour, are approximations.
+- **DMC's other stranded lines** — the codes of Mouliné Étoile, Light Effects and Satin from DMC's own product pages
+  (https://www.dmc.com/FR/fr/products/mouline-etoile, `mouline-light-effect`, `mouline-satin`), read by
+  `scripts/catalog/import-dmc-lines.py`; each shade's colour and name are its stranded twin's (C310 is 310).
 - **Mill Hill** bead codes, names and package counts — from Mill Hill's published bead inventory and DMC conversion
   chart; Treasures colours read off the maker's product photos.
 

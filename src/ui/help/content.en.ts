@@ -88,7 +88,7 @@ export const HELP_EN: HelpTexts = {
               id: "brands",
               q: "Which thread and bead brands can this pattern use?",
               a: [
-                "Side panel ▸ **This pattern uses** ▸ **Floss** and **Beads** (the same in the New dialog). Built in: DMC, Anchor, Madeira, Dimensions, Avrora, CXC; Mill Hill and Preciosa beads.",
+                "Side panel ▸ **This pattern uses** ▸ **Floss** and **Beads** (the same in the New dialog). Built in: DMC (stranded cotton, and its Étoile, Light Effects and Satin lines — pick one under DMC), Anchor, Madeira, Dimensions, Avrora, CXC; Mill Hill and Preciosa beads.",
                 "**One brand** is the usual: pick its chip, and the key form shows no brand tabs. **Several brands**: tick a chip each. **＋ Your own** names a brand of your own.",
                 "**No beads** leaves Bead and Floss + bead out of the key.",
               ],

@@ -4,7 +4,7 @@ import { ListHead, viewSwitchClass } from "../common/ListHead";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BEAD_CATALOGUES, THREAD_CATALOGUES } from "@/core/catalog/catalog";
-import { FAMILIES, FAMILY_HEX, seriesOf, type Family } from "@/core/catalog/colourInfo";
+import { FAMILIES, FAMILY_HEX, seriesChoices, seriesOf, type Family } from "@/core/catalog/colourInfo";
 import { makeColor, type ColorEntry } from "@/core/color/colorEntry";
 import { BUILT_IN_THREAD_BRANDS } from "@/core/pattern/brands";
 import type { CustomColor } from "@/core/pattern/types";
@@ -32,7 +32,7 @@ import { ColourPanel } from "./ColourPanel";
 import { countBy, MaterialsNav } from "./MaterialsNav";
 import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type InventoryView, type Item } from "./inventoryView";
 import { ThreadDialog } from "./ThreadDialog";
-import type { ThreadFields } from "./ThreadForm";
+import { formSeries, savedSeries, type ThreadFields } from "./ThreadForm";
 import { ThreadList } from "./ThreadList";
 import { useWide } from "./useWide";
 import { remembered, useChoice } from "./useChoice";
@@ -48,7 +48,8 @@ import { AsyncView, Button, ButtonGroup, controlClass, fieldClass, GroupItem, Lo
 /** Built-in brands: your threads and beads can be added to them, but they can't be renamed or deleted. */
 const BUILT_IN = new Set([...BUILT_IN_THREAD_BRANDS, ...Object.keys(BEAD_CATALOGUES)]);
 
-type Editing = { kind: "thread" | "bead"; thread?: CustomColor; brand?: string; copyOf?: CustomColor } | null;
+/** The form: a colour of one's own changed, a copy, or a new one — in the brand and series being looked at. */
+type Editing = { kind: "thread" | "bead"; thread?: CustomColor; brand?: string; series?: string; copyOf?: CustomColor } | null;
 
 /** One's own colours that couldn't be read: none — the catalogue still shows. */
 const NONE_OWN: readonly CustomColor[] = [];
@@ -154,7 +155,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
     const list = countBy(items, (i) => (i.entry.brand === b && keep(i) ? seriesOf(i.entry) : null));
     return list.length > 1 ? list : [];
   };
-  const branches = kind === "bead" && brand ? seriesOfBrand(brand) : [];
+  const branches = brand ? seriesOfBrand(brand) : [];
   const inSeries = branches.some(([x]) => x === series) ? series : null;
   const shown = sortItems(filterItems(items.filter(keep), { brand, onlyMine: false, family, series: inSeries, query }), sort);
   const usedCount = uses ? items.filter((i) => uses.has(i.entry.id)).length : null;
@@ -202,13 +203,18 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
 
   const save = async (f: ThreadFields) => {
     if (!editing) return;
-    const c: CustomColor = { ...(editing.thread ?? { id: newId(), kind: editing.kind }), brand: f.brand, code: f.code, name: f.name || f.code, hex: f.hex, ...(editing.kind === "bead" ? { series: "Custom" } : {}) };
+    const c: CustomColor = { ...(editing.thread ?? { id: newId(), kind: editing.kind }), brand: f.brand, code: f.code, name: f.name || f.code, hex: f.hex };
+    const series = savedSeries(editing.kind, f);
+    if (series) c.series = series;
+    else delete c.series;
     if (!(await lib.saveThread(c))) return void showToast(tc("notSaved"));
     setThreads((list) => [...(list ?? []).filter((x) => x.id !== c.id), c]);
     setEditing(null);
     // the new colour picked and in view: its brand shown (a new brand too), nothing filtering it out
     if (brand !== null && brand !== c.brand) pickBrand(c.brand);
     if (!editing.thread) clearFilters();
+    // …and in its series, when the brand shows its series
+    if (!editing.thread || series) setSeries(c.series ?? null);
     setPicked(c.id);
     setSheetOpen(true);
     try {
@@ -265,7 +271,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
               brands={brands}
               brand={brand}
               onBrand={pickBrand}
-              seriesOf={kind === "bead" ? (b) => (b === brand ? branches : seriesOfBrand(b)) : undefined}
+              seriesOf={(b) => (b === brand ? branches : seriesOfBrand(b))}
               series={inSeries}
               onSeries={setSeries}
               filtering={ownOnly || byPatterns || !!byStash}
@@ -287,7 +293,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
                   ))}
                 </ButtonGroup>
                 {stitching && <StashFileMenu kind={kind} />}
-                <Button variant="primary" onClick={() => setEditing({ kind, brand: brand ?? builtIn[0] })}>{t(kind === "thread" ? "addThread" : "addBead")}</Button>
+                <Button variant="primary" onClick={() => setEditing({ kind, brand: brand ?? builtIn[0], ...(inSeries ? { series: inSeries } : {}) })}>{t(kind === "thread" ? "addThread" : "addBead")}</Button>
               </ListHead>
               <div className={s.tools} data-testid="thread-filters">
                 <SearchField size="md" label={tc(kind === "thread" ? "searchFor.floss" : "searchFor.beads")} title={t(kind === "thread" ? "search" : "searchBeads")} className={s.search} value={query} onChange={(v) => setQuery(v)} testId="thread-search" />
@@ -371,10 +377,11 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
         <ThreadDialog
           kind={editing.kind}
           brands={brandChoices(editing.kind)}
+          seriesOf={(b) => seriesChoices(editing.kind, b, mine)}
           key={editing.thread?.id ?? (editing.copyOf ? `copy:${editing.copyOf.id}` : "new")}
-          initial={editing.thread ? { brand: editing.thread.brand, code: editing.thread.code, name: editing.thread.name === editing.thread.code ? "" : editing.thread.name, hex: editing.thread.hex }
-            : editing.copyOf ? { brand: editing.copyOf.brand, code: "", name: editing.copyOf.name === editing.copyOf.code ? "" : editing.copyOf.name, hex: editing.copyOf.hex }
-            : { brand: editing.brand ?? "", code: "", name: "", hex: "#7A9CC6" }}
+          initial={editing.thread ? { brand: editing.thread.brand, code: editing.thread.code, name: editing.thread.name === editing.thread.code ? "" : editing.thread.name, hex: editing.thread.hex, series: formSeries(editing.thread.series) }
+            : editing.copyOf ? { brand: editing.copyOf.brand, code: "", name: editing.copyOf.name === editing.copyOf.code ? "" : editing.copyOf.name, hex: editing.copyOf.hex, series: formSeries(editing.copyOf.series) }
+            : { brand: editing.brand ?? "", code: "", name: "", hex: "#7A9CC6", series: editing.series ?? "" }}
           editing={!!editing.thread}
           onSave={(f) => save(f)}
           onDelete={editing.thread ? () => {
@@ -402,7 +409,11 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
 
 /** Room for the colour's panel as a column of its own (else it's a sheet from the bottom). */
 /** A catalogue colour as the start of one of your own (Duplicate). */
-const asCustom = (e: ColorEntry): CustomColor => ({ id: e.id, kind: e.kind === "bead" ? "bead" : "thread", brand: e.brand, code: e.code, name: e.name, hex: e.hex });
+// a catalogue colour as one's own: its series too (DMC's line, Mill Hill's series, Preciosa's glass)
+const asCustom = (e: ColorEntry): CustomColor => {
+  const series = seriesOf(e);
+  return { id: e.id, kind: e.kind === "bead" ? "bead" : "thread", brand: e.brand, code: e.code, name: e.name, hex: e.hex, ...(series ? { series } : {}) };
+};
 
 function RenameBrand({ from, onClose, onRename }: { from: string; onClose: () => void; onRename: (to: string) => Promise<void> }) {
   const t = useTranslations("threadsPage");

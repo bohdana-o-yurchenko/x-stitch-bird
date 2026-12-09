@@ -1,4 +1,4 @@
-import { ANCHOR, BEADS, CXC, DMC, MADEIRA, PRECIOSA } from "../../catalog/catalog";
+import { ANCHOR, BEADS, CXC, DMC, DMC_LINES, MADEIRA, PRECIOSA } from "../../catalog/catalog";
 import type { ColorEntry } from "../../color/colorEntry";
 
 /*
@@ -14,7 +14,8 @@ const byCode = (list: readonly ColorEntry[]) => new Map(list.map((e) => [e.code.
 const byName = (list: readonly ColorEntry[]) => new Map(list.map((e) => [lower(e.name).replace(/[^a-z0-9]+/g, " ").trim(), e]));
 
 const BRANDS: { re: RegExp; kind: "thread" | "bead"; codes: Map<string, ColorEntry>; names: Map<string, ColorEntry>; pad?: number }[] = [
-  { re: /^dmc$/i, kind: "thread", codes: byCode(DMC), names: byName(DMC) },
+  // DMC's lines by code (C310, E168, S310); a name means stranded cotton (the lines share their twins' names)
+  { re: /^dmc$/i, kind: "thread", codes: byCode([...DMC, ...DMC_LINES]), names: byName(DMC) },
   { re: /^(anchor|anc)$/i, kind: "thread", codes: byCode(ANCHOR), names: byName(ANCHOR) },
   { re: /^(madeira|mad)$/i, kind: "thread", codes: byCode(MADEIRA), names: byName(MADEIRA), pad: 4 },
   { re: /^(cxc|схс)$/i, kind: "thread", codes: byCode(CXC), names: byName(CXC) },

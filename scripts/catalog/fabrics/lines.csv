@@ -1,18 +1,18 @@
-maker,article,name,type,count,material,colours,source
-Zweigart,1007,Perl-Aida,aida,11,100% cotton,100 101 264,https://shop.zweigart.de/produkt/1007-perl-aida/
-Zweigart,3706,Stern-Aida,aida,14,100% cotton,100 101 2030 264 300 3021 309 3130 3740 4018 4110 503 5050 5130 5146 550 567 589 594 6037 611 6122 647 7011 7107 713 718 720 770 954,https://shop.zweigart.de/produkt/3706-stern-aida/
-Zweigart,3251,Aida,aida,16,100% cotton,100 101 11 264 300 3740 4110 503 550 589 594 6083 713 720 770,https://shop.zweigart.de/produkt/3251-aida/
-Zweigart,3793,Fein-Aida,aida,18,100% cotton,5152 100 101 1079 11 13 264 300 3021 3040 309 3740 443 5018 5020 503 589 6083 611 7011 705 7107 718 720 770 9010 954,https://shop.zweigart.de/produkt/3793-fein-aida/
-Zweigart,3326,Aida extra fine,aida,20,100% cotton,7036 1 101 264 306 309 5018 562 6016 6083 7026 705 720 786,https://shop.zweigart.de/produkt/3326-aida-extra-fine/
-Zweigart,3835,Lugana,evenweave,25,"52% cotton, 48% modal",7026 100 101 11 252 253 264 3021 305 309 359 4018 403 4094 443 501 5045 5116 513 589 6136 6140 618 647 7011 7025 7036 713 720 779 906 954 99,https://shop.zweigart.de/produkt/3835-lugana/
-Zweigart,3270,Brittney,evenweave,28,"52% cotton, 48% modal",100 101 11 264 309 550 589 7095 779 786,https://shop.zweigart.de/produkt/3270-brittney/
-Zweigart,3984,Murano,evenweave,32,"52% cotton, 48% modal",899 100 101 11 264 3021 306 4010 4028 4030 4115 503 5045 5106 5120 5152 5153 522 558 6016 6028 6047 6083 7011 7025 7026 705 7107 720 7211 770 779 9033 9060 99,https://shop.zweigart.de/produkt/3984-murano/
-Zweigart,3604,Dublin,linen,25,100% linen,100 101 222 52 53,https://shop.zweigart.de/produkt/3604-dublin/
-Zweigart,3281,Cashel,linen,28,100% linen,100 101 1111 222 233 309 322 323 326 52 53 562 6125 6130 705 718 720 769 770 778 99,https://shop.zweigart.de/produkt/3281-cashel/
-Zweigart,3609,Belfast,linen,32,100% linen,100 101 11 1111 17 2055 222 233 305 309 3131 323 326 344 4030 4042 4115 5038 52 53 562 578 6016 6083 7011 7025 7026 705 7106 720 770 778 786 9024 99,https://shop.zweigart.de/produkt/3609-belfast/
-Zweigart,3217,Edinburgh,linen,36,100% linen,100 101 1111 222 233 309 323 4028 52 53 562 6018 7011 7026 705 7094 770 99,https://shop.zweigart.de/produkt/3217-edinburgh/
-Zweigart,3348,Newcastle,linen,40,100% linen,100 101 222 3018 3040 3077 309 4094 4115 52 53 6133 6134 6135 6136 7011 705 7106 7107 770 99,https://shop.zweigart.de/produkt/3348-newcastle/
-DMC,,Aida,aida,14,100% cotton,White Ecru 712,DMC Aida pieces as sold (retailers' listings); more colours to add
-DMC,,Aida,aida,18,100% cotton,White Ecru 712,DMC Aida pieces as sold (retailers' listings); more colours to add
-DMC,,Evenweave,evenweave,25,,3865,DMC evenweave pieces as sold (retailers' listings); more colours to add
-DMC,,Linen,linen,28,100% linen,3865,DMC linen pieces as sold (retailers' listings); more colours to add
+maker,article,name,type,count,colours,source
+Zweigart,1007,Perl-Aida,aida,11,100 101 264,https://shop.zweigart.de/produkt/1007-perl-aida/
+Zweigart,3706,Stern-Aida,aida,14,100 101 2030 264 300 3021 309 3130 3740 4018 4110 503 5050 5130 5146 550 567 589 594 6037 611 6122 647 7011 7107 713 718 720 770 954,https://shop.zweigart.de/produkt/3706-stern-aida/
+Zweigart,3251,Aida,aida,16,100 101 11 264 300 3740 4110 503 550 589 594 6083 713 720 770,https://shop.zweigart.de/produkt/3251-aida/
+Zweigart,3793,Fein-Aida,aida,18,5152 100 101 1079 11 13 264 300 3021 3040 309 3740 443 5018 5020 503 589 6083 611 7011 705 7107 718 720 770 9010 954,https://shop.zweigart.de/produkt/3793-fein-aida/
+Zweigart,3326,Aida extra fine,aida,20,7036 1 101 264 306 309 5018 562 6016 6083 7026 705 720 786,https://shop.zweigart.de/produkt/3326-aida-extra-fine/
+Zweigart,3835,Lugana,evenweave,25,7026 100 101 11 252 253 264 3021 305 309 359 4018 403 4094 443 501 5045 5116 513 589 6136 6140 618 647 7011 7025 7036 713 720 779 906 954 99,https://shop.zweigart.de/produkt/3835-lugana/
+Zweigart,3270,Brittney,evenweave,28,100 101 11 264 309 550 589 7095 779 786,https://shop.zweigart.de/produkt/3270-brittney/
+Zweigart,3984,Murano,evenweave,32,899 100 101 11 264 3021 306 4010 4028 4030 4115 503 5045 5106 5120 5152 5153 522 558 6016 6028 6047 6083 7011 7025 7026 705 7107 720 7211 770 779 9033 9060 99,https://shop.zweigart.de/produkt/3984-murano/
+Zweigart,3604,Dublin,linen,25,100 101 222 52 53,https://shop.zweigart.de/produkt/3604-dublin/
+Zweigart,3281,Cashel,linen,28,100 101 1111 222 233 309 322 323 326 52 53 562 6125 6130 705 718 720 769 770 778 99,https://shop.zweigart.de/produkt/3281-cashel/
+Zweigart,3609,Belfast,linen,32,100 101 11 1111 17 2055 222 233 305 309 3131 323 326 344 4030 4042 4115 5038 52 53 562 578 6016 6083 7011 7025 7026 705 7106 720 770 778 786 9024 99,https://shop.zweigart.de/produkt/3609-belfast/
+Zweigart,3217,Edinburgh,linen,36,100 101 1111 222 233 309 323 4028 52 53 562 6018 7011 7026 705 7094 770 99,https://shop.zweigart.de/produkt/3217-edinburgh/
+Zweigart,3348,Newcastle,linen,40,100 101 222 3018 3040 3077 309 4094 4115 52 53 6133 6134 6135 6136 7011 705 7106 7107 770 99,https://shop.zweigart.de/produkt/3348-newcastle/
+DMC,,Aida,aida,14,White Ecru 712,DMC Aida pieces as sold (retailers' listings); more colours to add
+DMC,,Aida,aida,18,White Ecru 712,DMC Aida pieces as sold (retailers' listings); more colours to add
+DMC,,Evenweave,evenweave,25,3865,DMC evenweave pieces as sold (retailers' listings); more colours to add
+DMC,,Linen,linen,28,3865,DMC linen pieces as sold (retailers' listings); more colours to add

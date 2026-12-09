@@ -52,7 +52,7 @@ describe("pattern actions", () => {
 
   it("a real fabric comes with its count and colour; changing either by hand drops it; it survives the file (SPEC §15.69)", () => {
     const { ed } = testEditor();
-    const fabricRef = { id: "fabric:zweigart-3835/101", name: "Zweigart Lugana 25 ct · 101" };
+    const fabricRef = { id: "fabric:zweigart-lugana-25/101", name: "Zweigart Lugana 25 ct · 101" };
     setPatternSettings(ed, { count: 12.5, fabric: "#F0EADA", base: "fabric", fabricRef });
     expect([ed.doc.count, ed.doc.fabricRef]).toEqual([12.5, fabricRef]);
     const file = parsePattern(JSON.parse(JSON.stringify(serializePattern(ed.doc))), ALL_SYMBOLS).pattern;
