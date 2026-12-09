@@ -20,13 +20,33 @@ if (!process.argv.includes("--target") || target !== host) {
   console.log(`If that is the one you mean, run: node scripts/db/migrate.mjs --target ${host}`);
   process.exit(1);
 }
+/**
+ * A migration's statements: split where a line ends with `;`, except inside a $$-quoted body (a function's), which
+ * has its own. Whole-line comments dropped.
+ */
+export function splitStatements(text) {
+  const out = [];
+  let cur = "";
+  for (const part of text.split(/(?<=;)[ \t]*$/m)) {
+    cur += part;
+    if ((cur.match(/\$\$/g) ?? []).length % 2 === 0) {
+      const s = cur.replace(/^\s*--.*$/gm, "").trim();
+      if (s) out.push(s);
+      cur = "";
+    }
+  }
+  const rest = cur.replace(/^\s*--.*$/gm, "").trim();
+  if (rest) out.push(rest);
+  return out;
+}
+
 const sql = neon(url);
 await sql`create table if not exists public.schema_migrations (name text primary key, applied_at timestamptz not null default now())`;
 const done = new Set((await sql`select name from public.schema_migrations`).map((r) => r.name));
 for (const file of readdirSync("db/migrations").filter((f) => f.endsWith(".sql")).sort()) {
   if (done.has(file)) continue;
   const text = readFileSync(`db/migrations/${file}`, "utf8");
-  const statements = text.split(/;\s*$/m).map((s) => s.replace(/^\s*--.*$/gm, "").trim()).filter(Boolean);
+  const statements = splitStatements(text);
   await sql.transaction(statements.map((s) => sql.query(s)).concat([sql`insert into public.schema_migrations (name) values (${file})`]));
   console.log(`applied ${file}`);
 }

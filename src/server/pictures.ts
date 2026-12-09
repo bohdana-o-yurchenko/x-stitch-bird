@@ -81,7 +81,7 @@ export async function photoUsage(userId: string, except?: string): Promise<numbe
     where i.user_id = ${userId} and i.id <> ${except ?? ""} and (
       i.created_at > now() - interval '1 hour'
       or exists (select 1 from patterns p where p.user_id = ${userId} and (coalesce(p.refs::text, '') || coalesce(p.underlay::text, '')) like '%' || i.id || '%')
-      or exists (select 1 from user_items u where u.user_id = ${userId} and u.kind = 'project' and (u.data ->> 'image' = i.id or u.data -> 'file' ->> 'id' = i.id))
+      or exists (select 1 from user_items u where u.user_id = ${userId} and u.kind = 'project' and u.deleted_at is null and (u.data ->> 'image' = i.id or u.data -> 'file' ->> 'id' = i.id))
     )`;
   return Number(rows[0]!.used);
 }
@@ -98,7 +98,7 @@ export async function spaceParts(userId: string): Promise<{ references: number; 
     from (
       select i.size, i.created_at > now() - interval '1 hour' as recent,
         exists (select 1 from patterns p where p.user_id = ${userId} and (coalesce(p.refs::text, '') || coalesce(p.underlay::text, '')) like '%' || i.id || '%') as in_patterns,
-        exists (select 1 from user_items u where u.user_id = ${userId} and u.kind = 'project' and (u.data ->> 'image' = i.id or u.data -> 'file' ->> 'id' = i.id)) as in_projects
+        exists (select 1 from user_items u where u.user_id = ${userId} and u.kind = 'project' and u.deleted_at is null and (u.data ->> 'image' = i.id or u.data -> 'file' ->> 'id' = i.id)) as in_projects
       from pictures i where i.user_id = ${userId}
     ) x
     where x.recent or x.in_patterns or x.in_projects`;
@@ -145,7 +145,7 @@ export async function pictureUrl(userId: string, id: string): Promise<string | n
 
 /** The pattern's windows and underlay as the account has them; null when the account doesn't have the pattern. */
 export async function getPatternPictures(userId: string, patternId: string): Promise<PatternPictures | null> {
-  const rows = await sql`select refs, underlay, pictures_rev from patterns where user_id = ${userId} and id = ${patternId}`;
+  const rows = await sql`select refs, underlay, pictures_rev from patterns where user_id = ${userId} and id = ${patternId} and deleted_at is null`;
   const r = rows[0];
   return r ? { refs: (r.refs as unknown[] | null) ?? [], underlay: r.underlay ?? null, rev: r.pictures_rev as number } : null;
 }
@@ -188,7 +188,7 @@ export async function collectPictures(userId: string): Promise<void> {
         where p.user_id = ${userId} and (coalesce(p.refs::text, '') || coalesce(p.underlay::text, '')) like '%' || i.id || '%'
       )
       -- a project's photo (SPEC §15.71), and its pattern file (§15.88)
-      and not exists (select 1 from user_items u where u.user_id = ${userId} and u.kind = 'project' and (u.data ->> 'image' = i.id or u.data -> 'file' ->> 'id' = i.id))`;
+      and not exists (select 1 from user_items u where u.user_id = ${userId} and u.kind = 'project' and u.deleted_at is null and (u.data ->> 'image' = i.id or u.data -> 'file' ->> 'id' = i.id))`;
   for (const r of rows) {
     const id = r.id as string;
     await assets.delete(pictureKey(userId, id)).catch(() => {});

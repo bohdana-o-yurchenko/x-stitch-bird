@@ -34,7 +34,7 @@ export async function checkIn(userId: string, patternId: string, windowId: strin
   const rows = await sql`
     with seen as (
       insert into pattern_windows (user_id, pattern_id, window_id, seen_at)
-      select user_id, id, ${windowId}, now() from patterns where user_id = ${userId} and id = ${patternId}
+      select user_id, id, ${windowId}, now() from patterns where user_id = ${userId} and id = ${patternId} and deleted_at is null
       on conflict (user_id, pattern_id, window_id) do update set seen_at = now()
       returning 1
     ), kept as (
@@ -48,7 +48,7 @@ export async function checkIn(userId: string, patternId: string, windowId: strin
         where h.user_id = ${userId} and h.pattern_id = ${patternId} and h.window_id = patterns.handoff_from and h.seen_at > now() - ${ALIVE}::interval) as handing,
       (select count(*)::int from pattern_windows w
         where w.user_id = ${userId} and w.pattern_id = ${patternId} and w.window_id <> ${windowId} and w.seen_at > now() - ${ALIVE}::interval) as others
-    from patterns where user_id = ${userId} and id = ${patternId}`;
+    from patterns where user_id = ${userId} and id = ${patternId} and deleted_at is null`;
   const r = rows[0];
   if (!r) return null;
   // now and then: windows long gone
@@ -71,7 +71,7 @@ export async function claim(userId: string, patternId: string, windowId: string)
   const rows = await sql`
     update patterns p set editor = ${windowId}, editor_at = now(),
       handoff_from = case when p.editor is not null and p.editor <> ${windowId} and p.editor_at > now() - ${ALIVE}::interval then p.editor else null end
-    where user_id = ${userId} and id = ${patternId}
+    where user_id = ${userId} and id = ${patternId} and deleted_at is null
     returning handoff_from`;
   return rows[0] ? { waiting: !!rows[0].handoff_from } : null;
 }
@@ -114,7 +114,7 @@ export async function getVersions(userId: string, patternId: string, times: numb
  * browser thins its own (SPEC §15.7), so all devices end up with the same versions. False: no such pattern.
  */
 export async function addVersions(userId: string, patternId: string, versions: FileVersion[]): Promise<boolean> {
-  const exists = await sql`select 1 from patterns where user_id = ${userId} and id = ${patternId}`;
+  const exists = await sql`select 1 from patterns where user_id = ${userId} and id = ${patternId} and deleted_at is null`;
   if (!exists.length) return false;
   for (const v of versions) {
     const doc = gzipSync(JSON.stringify(v.doc));
