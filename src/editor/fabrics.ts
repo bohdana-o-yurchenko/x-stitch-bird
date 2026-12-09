@@ -1,27 +1,17 @@
 import { catalogueFabric, type Fabric } from "@/core/fabrics/fabrics";
-import { accountItems } from "@/persistence";
-import { fetchCached, peek, updateCached } from "./sessionCache";
+import { peekKinds, putItem, readKinds, removeItem } from "./sync/kinds";
 
 /*
- * Fabrics (SPEC §15.69): the catalogue, and one's own in the account (signed in; the `fabric` list of user items) —
- * kept for this tab, so the Fabrics page draws them at once when it's come back to.
+ * Fabrics (SPEC §15.69): the catalogue, and one's own — records of the kind `fabric` on the records engine (B68 step
+ * B): kept on this device, shown at once, synced behind.
  */
-const api = accountItems("fabric");
 
 export const ownFabrics = {
-  list: () => fetchCached("fabrics", () => api.list()),
-  /** As read last in this tab (undefined: not yet). */
-  peek: () => peek<Fabric[]>("fabrics"),
-  async save(f: Fabric): Promise<boolean> {
-    const ok = await api.save(f);
-    if (ok) updateCached<Fabric[]>("fabrics", (list) => [...list.filter((x) => x.id !== f.id), f]);
-    return ok;
-  },
-  async remove(id: string): Promise<boolean> {
-    const ok = await api.remove(id);
-    if (ok) updateCached<Fabric[]>("fabrics", (list) => list.filter((x) => x.id !== id));
-    return ok;
-  },
+  list: () => readKinds<Fabric>(["fabric"]),
+  /** What this device has (undefined: not yet). */
+  peek: () => peekKinds<Fabric>(["fabric"]),
+  save: (f: Fabric) => putItem("fabric", f as never),
+  remove: (id: string) => removeItem(["fabric"], id),
 };
 
 /** A fabric by id: the catalogue's, else one of `own`. */

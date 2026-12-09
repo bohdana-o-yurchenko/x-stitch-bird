@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { cellPoint, dragCells, editorState, fileAction, fixture, gridPoint, loadFixture, openAppMenu, openEditor, pretendSignedIn, exportAction, saveFile } from "./helpers";
+import { signedInAccount } from "./account";
 
 /*
  * The main things people do, start to finish: make a pattern, draw it, keep it, open it again, bring in pictures
@@ -317,18 +318,8 @@ test("Floss: the whole catalogue with your own among it — Only mine, colour fa
 });
 
 test("series (SPEC §15.103): + adds into the series being looked at; a fabric of the maker's picked brings its article", async ({ page, context }) => {
-  // anything else the pages ask the account: nothing there (a real 401 would sign the page out)
-  await page.route("**/api/**", (r) => r.fulfill({ json: [] }));
-  await page.route("**/api/auth/get-session*", (r) => r.fulfill({ json: { session: { id: "s", userId: "u", expiresAt: new Date(Date.now() + 864e5).toISOString() }, user: { id: "u", email: "e2e@example.com", name: "", emailVerified: true } } }));
-  await page.route("**/api/account/access", (r) => r.fulfill({ json: { plan: "pro", admin: false, roles: { design: "use", stitch: "use" } } }));
-  await page.route("**/api/threads", (r) => r.fulfill({ json: [] }));
-  const saved: Record<string, unknown>[] = [];
-  await page.route("**/api/threads/*", (r) => {
-    saved.push(r.request().postDataJSON());
-    return r.fulfill({ status: 204 });
-  });
-  await page.route("**/api/items/fabric", (r) => r.fulfill({ json: [] }));
-  await page.route("**/api/items/fabric/*", (r) => r.fulfill({ status: 204 }));
+  // own floss and fabrics are records on the account (B68 016): the model account keeps them
+  const account = await signedInAccount(context);
   await context.addCookies([{ name: "neon-auth.session_token", value: "x", domain: "localhost", path: "/" }]);
 
   // Floss: DMC ▸ Étoile open, + Floss: the dialog is in Étoile; the new one is listed there
@@ -340,7 +331,7 @@ test("series (SPEC §15.103): + adds into the series being looked at; a fabric o
   await dialog.getByLabel("Code").fill("C5555");
   await dialog.getByRole("button", { name: "Add", exact: true }).click();
   await expect(dialog).toHaveCount(0);
-  expect(saved.at(-1)).toMatchObject({ brand: "DMC", code: "C5555", series: "Étoile" });
+  await expect.poll(() => [...account.server.items("floss").values()].at(-1)).toMatchObject({ brand: "DMC", code: "C5555", series: "Étoile" });
   await expect(page.getByRole("heading", { name: /DMC · Étoile/ })).toBeVisible();
   await expect(page.getByTestId("thread-list").locator("[data-colour]")).toHaveCount(36);
 

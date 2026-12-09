@@ -20,7 +20,11 @@ import { ImageService } from "./images/ImageService";
 import { forgetAccountPresets } from "./presetsLibrary";
 import { forgetAccountSpecials } from "./specialsLibrary";
 import { isProjectColour, sameThread } from "./threads/inventory";
-import { fetchCached, forgetCached, forgetCachedKey, peek, updateCached } from "./sessionCache";
+import { fetchCached, forgetCached, forgetCachedKey, peek } from "./sessionCache";
+import { peekKinds, putItem, readKinds, removeItem } from "./sync/kinds";
+
+/** One's own colours' kinds in the records (B68 016). */
+const OWN_COLOURS = ["floss", "bead"] as const;
 
 /*
  * What exports and reads files (every exporter, the chart renderer, the PDF and .oxs readers) comes by import() when
@@ -147,19 +151,19 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
       account.signedIn = on;
     },
     list: (): Promise<PatternSummary[]> => persistence.patterns.list(),
-    /** Your own threads and beads in the account (SPEC §15.28); null when it can't be reached. */
-    threads: (): Promise<CustomColor[] | null> => fetchCached("threads", () => accountThreadApi.list()),
-    /** The own threads read last in this tab (undefined: not yet) — to draw the page at once. */
-    peekThreads: () => peek<CustomColor[]>("threads"),
+    /**
+     * Your own threads and beads in the account (SPEC §15.28) — the records engine's floss and beads (B68 step B):
+     * from this device at once; null when no account is open or it can't be read.
+     */
+    threads: (): Promise<CustomColor[] | null> => readKinds<CustomColor>(OWN_COLOURS),
+    /** The own threads this device has (undefined: not yet) — to draw the page at once. */
+    peekThreads: () => peekKinds<CustomColor>(OWN_COLOURS),
+    /** Kept here at once, synced behind; false only when this device couldn't keep it. */
     async saveThread(c: CustomColor): Promise<boolean> {
-      const ok = await accountThreadApi.save(c);
-      if (ok) updateCached<CustomColor[]>("threads", (list) => [...list.filter((x) => x.id !== c.id), c]);
-      return ok;
+      return putItem(c.kind === "thread" ? "floss" : "bead", c as never, c.kind === "thread" ? "bead" : "floss");
     },
     async removeThread(id: string): Promise<boolean> {
-      const ok = await accountThreadApi.remove(id);
-      if (ok) updateCached<CustomColor[]>("threads", (list) => list.filter((x) => x.id !== id));
-      return ok;
+      return removeItem(OWN_COLOURS, id);
     },
     /** Which patterns use each colour, as read last in this tab (undefined: not yet). */
     peekColourUses: () => peek<Map<string, PatternSummary[]>>("colourUses"),
