@@ -8,7 +8,7 @@ How to read it
   #75 (a 5 × 5 special stitch) reaches into the margin below its row.
 - Cells are counted from 1 (column,row), as on the app's rulers. Grid points and lines are counted from 0 at the
   chart's top-left corner, in cells; .5 is halfway.
-- "other apps": what this app makes of the file without its own extras (the stitchwork attributes) — close to
+- "other apps": what this app makes of the file without its own extras (the xbird attributes) — close to
   what another reader can get from it. Shown only where it differs.
 
 Palette, as written in the file (index, number, name)
@@ -291,7 +291,7 @@ Palette, as written in the file (index, number, name)
 
 #36  bead Mill Hill 00020 on a grid corner
      box: cells 10–14,27–28
-     in the file: <object objecttype="bead"> at the point, stitchwork_x/_y
+     in the file: <object objecttype="bead"> at the point, xbird_x/_y
      · bead between cells at point (10,27) Mill Hill 00020
      other apps · cell 11,28: bead Mill Hill 00020
 
@@ -533,7 +533,7 @@ Palette, as written in the file (index, number, name)
 
 #73  Smyrna cross over 1 cell, DMC 321, 2 strands
      box: cells 30–34,48–49
-     in the file: 4 lines as <backstitch>, palette item named "… (Smyrna cross over 1 cell)"; stitchwork_special for this app
+     in the file: 4 lines as <backstitch>, palette item named "… (Smyrna cross over 1 cell)"; xbird_special for this app
      · special stitch smyrna1 (1 × 1) from cell 31,48 DMC 321, 2 strands
      other apps · backstitch (30,48)–(31,47) DMC 321, 2 strands
      other apps · backstitch (31,48)–(30,47) DMC 321, 2 strands
@@ -542,7 +542,7 @@ Palette, as written in the file (index, number, name)
 
 #74  Smyrna cross over 4 cells (2 × 2), DMC 321, 2 strands
      box: cells 40–44,48–49
-     in the file: 4 lines as <backstitch>, palette item named "… (Smyrna cross over 4 cells)"; stitchwork_special for this app
+     in the file: 4 lines as <backstitch>, palette item named "… (Smyrna cross over 4 cells)"; xbird_special for this app
      · special stitch smyrna2 (2 × 2) from cell 40,48 DMC 321, 2 strands
      other apps · backstitch (39,49)–(41,47) DMC 321, 2 strands
      other apps · backstitch (41,49)–(39,47) DMC 321, 2 strands
@@ -551,7 +551,7 @@ Palette, as written in the file (index, number, name)
 
 #75  Rhodes heart, 5 × 5 cells, DMC 321, 2 strands (reaches into the margin below)
      box: cells 50–54,48–54
-     in the file: 13 lines as <backstitch>, palette item named "… (Rhodes heart)"; stitchwork_special for this app
+     in the file: 13 lines as <backstitch>, palette item named "… (Rhodes heart)"; xbird_special for this app
      · special stitch rhodesHeartLarge (5 × 5) from cell 50,48 DMC 321, 2 strands
      other apps · backstitch (52,47.5)–(51,51) DMC 321, 2 strands
      other apps · backstitch (52.5,47)–(50.5,50.5) DMC 321, 2 strands
@@ -568,5 +568,5 @@ Palette, as written in the file (index, number, name)
      other apps · backstitch (51.5,51.5)–(51.5,48) DMC 321, 2 strands
 
 Not in an .oxs (this app keeps them only in its own extras, or not at all)
-- key symbols, backstitch line styles and line colours, knot wraps — in the stitchwork attribute only
+- key symbols, backstitch line styles and line colours, knot wraps — in the xbird attribute only
 - pattern info beyond title, author, copyright and instructions (publisher, source, notes, …); versions; photos

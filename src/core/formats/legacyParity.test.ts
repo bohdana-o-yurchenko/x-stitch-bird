@@ -11,6 +11,7 @@ import { parsePattern } from "./json/parse";
 import { serializePattern } from "./json/serialize";
 import { exportOxs } from "./oxs/exportOxs";
 import { importOxs } from "./oxs/importOxs";
+import { asWrittenBefore, withoutOurs } from "../../../tests/support/oxsExtras";
 
 // Golden outputs recorded from the single-file app (index.html) — tests/fixtures/legacy.
 const load1 = () => parsePattern(fixtureJson("1.json"), ALL_SYMBOLS).pattern;
@@ -49,18 +50,18 @@ const csvNoSymbols = (csv: string) => csv.replace(/^"[^"]*",(?!.*backstitch)/gm,
 
 describe("parity with the single-file app", () => {
   it("re-saves a v3 file unchanged apart from the version", () => {
-    expect(anySymbols(serializePattern(load1()))).toEqual(withLineStyles({ ...fixtureJson<object>("legacy/serialize1json.json"), v: 4 }));
+    expect(anySymbols(serializePattern(load1()))).toEqual(withLineStyles({ ...fixtureJson<object>("legacy/serialize1json.json"), app: "xbird", v: 4 }));
   });
 
   it("exports the same OXS — what other apps read; this app's own details (SPEC §15.42) aside", () => {
-    const ours = / stitchwork(_\w+)?="[^"]*"/g;
-    expect(exportOxs(load1()).replace(ours, "")).toBe(fixtureText("legacy/oxsFrom1json.oxs"));
+    // the old app's name and version in its file (B68 R4b: this one writes xbird)
+    expect(asWrittenBefore(withoutOurs(exportOxs(load1())))).toBe(fixtureText("legacy/oxsFrom1json.oxs"));
   });
 
   it("imports OXS into the same pattern", () => {
     const { pattern, report } = importOxs(fixtureText("1.oxs"), ALL_SYMBOLS);
     expect(report.simplified).toBe(0);
-    expect(normaliseIds(anySymbols(serializePattern(pattern)))).toEqual(normaliseIds(withLineStyles({ ...fixtureJson<object>("legacy/serialize1oxs.json"), v: 4 })));
+    expect(normaliseIds(anySymbols(serializePattern(pattern)))).toEqual(normaliseIds(withLineStyles({ ...fixtureJson<object>("legacy/serialize1oxs.json"), app: "xbird", v: 4 })));
   });
 
   it("reads its own OXS export back as the same pattern — key, symbols and all; only the id is new (SPEC §15.42)", () => {

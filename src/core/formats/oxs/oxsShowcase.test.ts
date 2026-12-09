@@ -6,6 +6,7 @@ import { oxsSuite } from "../../readerCheck/oxsSuite";
 import { ALL_SYMBOLS } from "../../symbols/symbols";
 import { exportOxs } from "./exportOxs";
 import { importOxs } from "./importOxs";
+import { withoutOurs } from "../../../../tests/support/oxsExtras";
 
 /*
  * Every kind of thing an .oxs can carry, on one chart (core/readerCheck/oxsSuite.ts — the /check page's too), for
@@ -83,7 +84,7 @@ describe("OXS showcase: every kind of thing an .oxs carries, numbered on one cha
   const xml = exportOxs(p);
   const own = importOxs(xml, ALL_SYMBOLS);
   // another app's view: the file without this app's own extras
-  const theirs = importOxs(xml.replace(/ stitchwork(_\w+)?="[^"]*"/g, ""), ALL_SYMBOLS);
+  const theirs = importOxs(withoutOurs(xml), ALL_SYMBOLS);
 
   it("every sample is on the chart", () => {
     areas.forEach((a, i) => expect(contents(p, a), `#${i + 1}`).not.toEqual([]));
@@ -140,7 +141,7 @@ describe("OXS showcase: every kind of thing an .oxs carries, numbered on one cha
       `- Samples go left to right, ${PER_ROW} to a row of boxes, with 5 empty cells all round the chart; #72 sits on its bottom edge;\n  #75 (a 5 × 5 special stitch) reaches into the margin below its row.`,
       "- Cells are counted from 1 (column,row), as on the app's rulers. Grid points and lines are counted from 0 at the",
       "  chart's top-left corner, in cells; .5 is halfway.",
-      "- \"other apps\": what this app makes of the file without its own extras (the stitchwork attributes) — close to",
+      "- \"other apps\": what this app makes of the file without its own extras (the xbird attributes) — close to",
       "  what another reader can get from it. Shown only where it differs.",
       "",
       "Palette, as written in the file (index, number, name)",
@@ -158,7 +159,7 @@ describe("OXS showcase: every kind of thing an .oxs carries, numbered on one cha
     });
     L.push(
       "Not in an .oxs (this app keeps them only in its own extras, or not at all)",
-      "- key symbols, backstitch line styles and line colours, knot wraps — in the stitchwork attribute only",
+      "- key symbols, backstitch line styles and line colours, knot wraps — in the xbird attribute only",
       "- pattern info beyond title, author, copyright and instructions (publisher, source, notes, …); versions; photos",
       "",
     );

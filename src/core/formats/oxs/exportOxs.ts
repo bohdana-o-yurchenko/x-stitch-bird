@@ -9,20 +9,21 @@ import { stitchType } from "../../stitches/registry";
 import { cornerOffset } from "./partials";
 import { isPointBead } from "../../entryKinds/registry";
 import { isBuiltInSpecial, specialDef, specialLines, specialName } from "../../specials/specials";
+import { APP_VERSION } from "../../release/version";
 
 /*
  * Open Cross Stitch export (SPEC §10.3, §15.42). Each used key entry becomes its own palette item; beads are
  * de-duplicated by colour. Brands: a pattern of one brand — DMC threads, Mill Hill beads, what other apps assume —
  * names colours by code only; otherwise every colour's number starts with its brand, short ("ANC 403", "MH 00557",
- * your own brands in full: "Kreinik 032"). Each palette item also carries, in a `stitchwork` attribute other apps
+ * your own brands in full: "Kreinik 032"). Each palette item also carries, in an `xbird` attribute other apps
  * ignore, exactly what it stands for (key entries with their symbols, own colours, blends, floss + bead), and a
  * bead between cells is marked so — so the app reads its own file back exactly. Fractional stitches and knots (SPEC §15.13–15.14): three-quarters as <partstitch>
  * (direction 2 = split along ╱, 1 = along ╲); quarters and petites as <object>s placed on the half grid — x1/y1 is
  * the top-left of the quarter of the cell they cover (Ursa / XSPro convention), quarters marked petit="false".
  * Special stitches (SPEC §15.58): OXS has no element for them (Ursa's list nor XSPro's additions), so they go as their
- * lines, plain <backstitch> to other apps; each line says which stitch it belongs to (`stitchwork_special`), the first
- * also where the stitch is and which (`stitchwork_block`, `stitchwork_def`, `stitchwork_turn`), and your own stitches'
- * drawings go in the properties (`stitchwork_specials`) — so this app reads them back as special stitches.
+ * lines, plain <backstitch> to other apps; each line says which stitch it belongs to (`xbird_special`), the first
+ * also where the stitch is and which (`xbird_block`, `xbird_def`, `xbird_turn`), and your own stitches'
+ * drawings go in the properties (`xbird_specials`; files before B68 R4b: `stitchwork_*`, still read) — so this app reads them back as special stitches.
  */
 
 /**
@@ -94,7 +95,7 @@ function exactly(p: Pattern, entries: KeyEntry[]): string {
 }
 
 const FORMAT_LINE =
-  '<format comments01="Designed to allow interchange of basic pattern data between any cross stitch style software" comments02="the \'properties\' section establishes size, copyright, authorship and software used" comments03="The features of each software package varies, but using XML each can pick out the things it can deal with, while ignoring others" comments04="The basic items are :" comments05="\'palette\'..a set of colors used in the design: palettecount excludes cloth color, which is item 0" comments06="\'fullstitches\'.. simple crosses" comments07="\'backstitches\'.. lines/objects with a start and end point" comments08="(There is a wide variety of ways of treating part stitches, knots, beads and so on.)" comments09="Colors are expressed in hex RGB format." comments10="Decimal numbers use US/UK format where \'.\' is the indicator - eg 0.5 is \'half\'" comments11="For readability, please use words not enumerations" comments12="The properties, fullstitches, and backstitches elements should be considered mandatory, even if empty" comments13="Exported by Stitchwork"/>';
+  '<format comments01="Designed to allow interchange of basic pattern data between any cross stitch style software" comments02="the \'properties\' section establishes size, copyright, authorship and software used" comments03="The features of each software package varies, but using XML each can pick out the things it can deal with, while ignoring others" comments04="The basic items are :" comments05="\'palette\'..a set of colors used in the design: palettecount excludes cloth color, which is item 0" comments06="\'fullstitches\'.. simple crosses" comments07="\'backstitches\'.. lines/objects with a start and end point" comments08="(There is a wide variety of ways of treating part stitches, knots, beads and so on.)" comments09="Colors are expressed in hex RGB format." comments10="Decimal numbers use US/UK format where \'.\' is the indicator - eg 0.5 is \'half\'" comments11="For readability, please use words not enumerations" comments12="The properties, fullstitches, and backstitches elements should be considered mandatory, even if empty" comments13="Exported by xbird"/>';
 
 export function exportOxs(p: Pattern): string {
   const usage = computeUsage(p).perEntry;
@@ -153,13 +154,13 @@ export function exportOxs(p: Pattern): string {
   const ct = Math.round(perInch(p.count));
   const L: string[] = ['<?xml version="1.0" encoding="UTF-8"?>', "<chart>", FORMAT_LINE];
   L.push(
-    `<properties oxsversion="1.0" software="Stitchwork" software_version="1.3" chartheight="${p.h}" chartwidth="${p.w}" charttitle="${xmlEscape(p.name)}" author="${xmlEscape(p.meta.designer)}" copyright="${xmlEscape(p.meta.copyright)}" instructions="${xmlEscape(p.meta.instructions)}" stitchesperinch="${ct}" stitchesperinch_y="${ct}" palettecount="${items.length}" stitchwork_materials="${xmlEscape(JSON.stringify(materialsOf(p)))}"${ownSpecials(p)}/>`,
+    `<properties oxsversion="1.0" software="xbird" software_version="${APP_VERSION}" chartheight="${p.h}" chartwidth="${p.w}" charttitle="${xmlEscape(p.name)}" author="${xmlEscape(p.meta.designer)}" copyright="${xmlEscape(p.meta.copyright)}" instructions="${xmlEscape(p.meta.instructions)}" stitchesperinch="${ct}" stitchesperinch_y="${ct}" palettecount="${items.length}" xbird_materials="${xmlEscape(JSON.stringify(materialsOf(p)))}"${ownSpecials(p)}/>`,
   );
   L.push("<palette>");
   L.push(`<palette_item index="0" number="cloth" name="cloth" color="${hx(p.fabric)}" printcolor="${hx(p.fabric)}" blendcolor="nil" comments="aida" strands="2" symbol="0" dashpattern="" bsstrands="1" bscolor="000000"/>`);
   items.forEach((it, k) => {
     const n = k + 1;
-    const head = `<palette_item index="${n}" number="${xmlEscape(it.number)}" name="${xmlEscape(it.name)}" color="${it.color}" printcolor="${it.color}" blendcolor="${it.blendcolor || "nil"}" comments="${xmlEscape(it.comments)}" strands="${it.strands}" symbol="${n}" dashpattern="" bsstrands="${it.strands}" bscolor="${it.color}" stitchwork="${xmlEscape(exactly(p, it.entries))}"`;
+    const head = `<palette_item index="${n}" number="${xmlEscape(it.number)}" name="${xmlEscape(it.name)}" color="${it.color}" printcolor="${it.color}" blendcolor="${it.blendcolor || "nil"}" comments="${xmlEscape(it.comments)}" strands="${it.strands}" symbol="${n}" dashpattern="" bsstrands="${it.strands}" bscolor="${it.color}" xbird="${xmlEscape(exactly(p, it.entries))}"`;
     if (!it.parts) return void L.push(head + "/>");
     L.push(head + ">");
     it.parts.forEach((q) => L.push(`  <blend number="${xmlEscape(label(q.e))}" name="${xmlEscape(q.e.name)}" color="${hx(q.e.hex)}" strands="${q.n}"/>`));
@@ -210,13 +211,13 @@ export function exportOxs(p: Pattern): string {
     const def = specialDef(p, sp.def);
     if (!def || !keyItem.has(sp.k)) return;
     specialLines(sp, def).forEach((l, i) =>
-      line(l, ` stitchwork_special="${n}"` + (i ? "" : ` stitchwork_block="${sp.x},${sp.y},${sp.w},${sp.h}" stitchwork_def="${xmlEscape(sp.def)}"${sp.m ? ` stitchwork_turn="${sp.m.join(",")}"` : ""}`)));
+      line(l, ` xbird_special="${n}"` + (i ? "" : ` xbird_block="${sp.x},${sp.y},${sp.w},${sp.h}" xbird_def="${xmlEscape(sp.def)}"${sp.m ? ` xbird_turn="${sp.m.join(",")}"` : ""}`)));
   });
   for (const k of knots) {
     const entry = p.key[k.k], e = entry && resolveColor(p, entry.src);
     if (!entry || !e) continue;
-    // stitchwork_x/_y: the point itself, for this app to read back as a bead between cells (SPEC §15.42)
-    const at = `stitchwork_x="${k.x}" stitchwork_y="${k.y}"`;
+    // xbird_x/_y: the point itself, for this app to read back as a bead between cells (SPEC §15.42)
+    const at = `xbird_x="${k.x}" xbird_y="${k.y}"`;
     if (entry.t === "bead") {
       if (beadItem.has(e.id)) objects.push(`<object x1="${k.x}" y1="${k.y}" palindex="${beadItem.get(e.id)}" objecttype="${beadKind.get(e.id)}" ${at}/>`);
     } else if (entry.t === "combo" && e.bead) {
@@ -230,5 +231,5 @@ export function exportOxs(p: Pattern): string {
 /** Your own special stitches the chart has, as a properties attribute (the built-in ones are known by id). */
 function ownSpecials(p: Pattern): string {
   const own = [...new Set(p.layers.specials.map((s) => s.def))].filter((id) => !isBuiltInSpecial(id)).flatMap((id) => specialDef(p, id) ?? []);
-  return own.length ? ` stitchwork_specials="${xmlEscape(JSON.stringify(own))}"` : "";
+  return own.length ? ` xbird_specials="${xmlEscape(JSON.stringify(own))}"` : "";
 }

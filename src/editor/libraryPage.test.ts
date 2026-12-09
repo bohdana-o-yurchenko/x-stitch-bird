@@ -217,7 +217,7 @@ describe("Download .xbird from the list", () => {
     const [name, blob] = downloaded.calls[0]!;
     expect(name).toBe("My-bird.xbird");
     const file = JSON.parse(await (blob as Blob).text()) as PatternFile;
-    expect(file).toMatchObject({ app: "stitchwork", id: a.doc.id, xbird: 1 });
+    expect(file).toMatchObject({ app: "xbird", id: a.doc.id, xbird: 1 });
     expect(file.refs).toHaveLength(1);
     expect(JSON.stringify(file.refs)).toContain("data:image/png");
     expect(file.versions!.map((v) => v.time)).toEqual([5]);

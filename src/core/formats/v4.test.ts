@@ -11,6 +11,7 @@ import { parsePattern } from "./json/parse";
 import { serializePattern } from "./json/serialize";
 import { exportOxs } from "./oxs/exportOxs";
 import { importOxs } from "./oxs/importOxs";
+import { withoutOurs } from "../../../tests/support/oxsExtras";
 
 /** A pattern using everything v4 adds on top of the single-file app. */
 function richPattern() {
@@ -94,7 +95,7 @@ describe("OXS with fractional stitches, knots and pattern info", () => {
     // …this app reads its own file back exactly: the thread of one's own stays what it was
     expect(Object.values(back.customs)).toEqual(Object.values(p.customs));
     // …and any other app's file (no details of this app's) names the brand's catalogue colour
-    const { pattern: theirs } = importOxs(xml.replace(/ stitchwork(_\w+)?="[^"]*"/g, ""), ALL_SYMBOLS);
+    const { pattern: theirs } = importOxs(withoutOurs(xml), ALL_SYMBOLS);
     expect(Object.values(theirs.customs)).toEqual([]);
     expect(theirs.key.some((e) => e?.src === "anchor:403")).toBe(true);
   });

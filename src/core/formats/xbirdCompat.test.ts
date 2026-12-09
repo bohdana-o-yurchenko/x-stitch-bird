@@ -73,6 +73,7 @@ describe("a file saved by 1.3.0 opens in this version", () => {
     const { refs: _r, versions: _v, ...core } = f;
     void _r;
     void _v;
-    expect(again).toEqual(core);
+    // written under the app's name now (B68 R4b); 1.3.0 wrote its old one
+    expect(again).toEqual({ ...core, app: "xbird" });
   });
 });

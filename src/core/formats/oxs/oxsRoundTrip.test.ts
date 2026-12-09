@@ -7,6 +7,7 @@ import { ALL_SYMBOLS } from "../../symbols/symbols";
 import { placeSpecialAt, specialDef, turnOf } from "../../specials/specials";
 import { exportOxs } from "./exportOxs";
 import { importOxs } from "./importOxs";
+import { withoutOurs } from "../../../../tests/support/oxsExtras";
 
 describe("OXS round trip", () => {
   it("special stitches (SPEC §15.58): plain backstitch lines to other apps; this app reads them back as special stitches, turned, own ones with their drawing", () => {
@@ -29,7 +30,7 @@ describe("OXS round trip", () => {
     expect(q.layers.segments).toHaveLength(1);
     expect(q.key[q.layers.segments[0]!.k]?.t).toBe("back");
     // someone else's reading of the same file (our attributes ignored): the lines, as backstitch
-    const theirs = importOxs(xml.replace(/ stitchwork[_a-z]*="[^"]*"/g, ""), ALL_SYMBOLS).pattern;
+    const theirs = importOxs(withoutOurs(xml), ALL_SYMBOLS).pattern;
     expect(theirs.layers.specials).toHaveLength(0);
     expect(theirs.layers.segments).toHaveLength(7);
     expect(theirs.layers.segments.every((l) => theirs.key[l.k]?.t === "back")).toBe(true);
@@ -70,7 +71,7 @@ describe("OXS round trip", () => {
     expect(xml).toContain('number="1+Bead 3"');
     expect(xml).toContain('number="1+2"');
     expect(xml).toMatch(/<palette_item index="3" number="1\+Bead 3" name="1 \+ Bead 3"[^>]*comments="bead"/);
-    expect(xml).toContain('<object x1="1" y1="1" palindex="3" objecttype="bead" stitchwork_x="1" stitchwork_y="1"/>');
+    expect(xml).toContain('<object x1="1" y1="1" palindex="3" objecttype="bead" xbird_x="1" xbird_y="1"/>');
     const { pattern: q } = importOxs(xml, ALL_SYMBOLS);
     expect(q.key).toEqual(p.key);
     expect(q.layers.knots).toEqual(p.layers.knots);
@@ -115,8 +116,8 @@ describe("OXS round trip", () => {
     const xml = exportOxs(p);
     // floss + bead between cells: a bead palette item with both codes visible to other apps
     expect(xml).toMatch(/<palette_item index="1" number="00557\+321" name="00557 \+ 321"[^>]*comments="bead Glass Seed"/);
-    expect(xml).toContain('<object x1="2" y1="2" palindex="1" objecttype="bead" stitchwork_x="2" stitchwork_y="2"/>');
-    expect(xml).toContain('<object x1="0" y1="3" palindex="1" objecttype="bead" stitchwork_x="0" stitchwork_y="3"/>');
+    expect(xml).toContain('<object x1="2" y1="2" palindex="1" objecttype="bead" xbird_x="2" xbird_y="2"/>');
+    expect(xml).toContain('<object x1="0" y1="3" palindex="1" objecttype="bead" xbird_x="0" xbird_y="3"/>');
     expect(xml).not.toContain('palindex="1" objecttype="backstitch"');
     // a plain bead: a bead at its point; only the real knot is a knot
     expect(xml).toMatch(/<object x1="4" y1="4" palindex="\d+" objecttype="bead"[^>]*\/>/);
@@ -242,7 +243,7 @@ describe("OXS: this app's own file comes back as it was (SPEC §15.42)", () => {
   });
 
   it("another app's file (no details of this app's): brands read off the numbers; an unknown brand becomes one's own", () => {
-    const theirs = exportOxs(everything()).replace(/ stitchwork(_\w+)?="[^"]*"/g, "");
+    const theirs = withoutOurs(exportOxs(everything()));
     const { pattern: q } = importOxs(theirs, ALL_SYMBOLS);
     const srcs = q.key.filter(Boolean).map((e) => e!.src);
     expect(srcs).toEqual(expect.arrayContaining(["dmc:310", "anchor:403", "bead:00557", "preciosa:00050"]));

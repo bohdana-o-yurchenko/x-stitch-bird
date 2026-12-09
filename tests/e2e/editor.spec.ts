@@ -175,7 +175,7 @@ test("downloads a .xbird pattern file that loads back", async ({ page }) => {
   expect((await download).suggestedFilename()).toMatch(/\.xbird$/);
   const file = await (await download).path();
   const doc = JSON.parse(readFileSync(file, "utf8"));
-  expect(doc).toMatchObject({ app: "stitchwork", v: 4, w: 60, h: 60 });
+  expect(doc).toMatchObject({ app: "xbird", v: 4, w: 60, h: 60 });
 });
 
 test("the work file asks first, saying what the .oxs is and where the PDFs are; the .oxs, picked in Export, saves at once (SPEC §15.45)", async ({ page }) => {

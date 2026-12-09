@@ -104,7 +104,7 @@ export function serializePattern(p: Pattern): PatternFile {
     return h.serialize(h.get(p.layers), map);
   };
   const doc: PatternFile = {
-    app: "stitchwork",
+    app: "xbird",
     v: FORMAT_VERSION,
     id: p.id,
     name: p.name,

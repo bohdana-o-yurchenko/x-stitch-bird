@@ -53,7 +53,7 @@ describe("what a downloaded file holds", () => {
     const [name, data] = downloaded.calls[0]!;
     expect(name).toBe("My-bird-1.xbird");
     const doc = JSON.parse(data as string) as PatternFile;
-    expect(doc).toMatchObject({ app: "stitchwork", xbird: XBIRD_VERSION, w: 6, h: 4 });
+    expect(doc).toMatchObject({ app: "xbird", xbird: XBIRD_VERSION, w: 6, h: 4 });
     expect(toasts()).toContain("toasts.downloaded");
   });
 
