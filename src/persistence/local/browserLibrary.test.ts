@@ -62,7 +62,7 @@ describe("saved patterns in IndexedDB (SPEC §9.1)", () => {
     await lib.indexedDbPatternRepository.remove(a.id);
     expect((await lib.indexedDbPatternRepository.list()).map((p) => p.name)).toEqual(["Second"]);
     // nothing in localStorage: no ~5 MB limit
-    expect(storage.data.has("stitchwork.library")).toBe(false);
+    expect(storage.data.has("xbird.library")).toBe(false);
   });
 
   it("keeps a pattern far bigger than localStorage could hold", async () => {
@@ -81,24 +81,24 @@ describe("the working draft", () => {
     lib.indexedDbDraftStore.save(d);
     await new Promise((r) => setTimeout(r, 20));
     expect(await lib.indexedDbDraftStore.load()).toEqual(d);
-    expect(storage.data.has("stitchwork.current")).toBe(true);
+    expect(storage.data.has("xbird.current")).toBe(true);
     storage.limit = 50_000;
     const big = bigDoc("Big draft");
     lib.indexedDbDraftStore.save(big);
     await new Promise((r) => setTimeout(r, 20));
     // the small stale copy is gone, so the big one is what comes back
-    expect(storage.data.has("stitchwork.current")).toBe(false);
+    expect(storage.data.has("xbird.current")).toBe(false);
     expect((await lib.indexedDbDraftStore.load())?.name).toBe("Big draft");
   });
 
   it("reads a draft written by an earlier version, and prefers whichever copy is newer", async () => {
     const before = doc("Draft from before");
-    storage.data.set("stitchwork.current", JSON.stringify(before));
+    storage.data.set("xbird.current", JSON.stringify(before));
     expect(await lib.indexedDbDraftStore.load()).toEqual(before);
     lib.indexedDbDraftStore.save(doc("Newer"));
     await new Promise((r) => setTimeout(r, 20));
     expect((await lib.indexedDbDraftStore.load())?.name).toBe("Newer");
-    storage.data.set("stitchwork.current", "{not json");
+    storage.data.set("xbird.current", "{not json");
     expect((await lib.indexedDbDraftStore.load())?.name).toBe("Newer");
   });
 });

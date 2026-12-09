@@ -3,6 +3,7 @@ import { BUILT_IN_SPECIALS, cleanSpecialDef, OWN_SPECIAL, sameStitch } from "@/c
 import { account } from "@/persistence/cloud/accountPatterns";
 import { accountSpecialApi } from "@/persistence/cloud/accountSpecials";
 import { shortId } from "@/core/pattern/createPattern";
+import { local } from "@/core/storageKey";
 
 /*
  * My special stitches (SPEC §15.58, §15.62): the ones a person drew, for every pattern to turn on. Signed in they're
@@ -11,13 +12,13 @@ import { shortId } from "@/core/pattern/createPattern";
  * of each one it has on, so files stay whole without the library.
  */
 
-const LIBRARY_KEY = "stitchwork.mySpecials";
+const LIBRARY_KEY = "mySpecials";
 /** Of this browser's copies, the ones the account has (the rest were drawn signed out, or before it was reached). */
-const SYNCED_KEY = "stitchwork.mySpecialsSynced";
+const SYNCED_KEY = "mySpecialsSynced";
 
 function savedSynced(): Set<string> {
   try {
-    const v = JSON.parse(localStorage.getItem(SYNCED_KEY) || "[]") as unknown;
+    const v = JSON.parse(local.get(SYNCED_KEY) || "[]") as unknown;
     return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
   } catch {
     return new Set();
@@ -26,7 +27,7 @@ function savedSynced(): Set<string> {
 
 function saveSynced(ids: Iterable<string>) {
   try {
-    localStorage.setItem(SYNCED_KEY, JSON.stringify([...ids]));
+    local.set(SYNCED_KEY, JSON.stringify([...ids]));
   } catch {
     // not remembered: the next sync works it out again
   }
@@ -40,7 +41,7 @@ function upload(d: SpecialDef) {
 
 export function savedLibrary(): SpecialDef[] {
   try {
-    const v = JSON.parse(localStorage.getItem(LIBRARY_KEY) || "[]") as unknown;
+    const v = JSON.parse(local.get(LIBRARY_KEY) || "[]") as unknown;
     return Array.isArray(v) ? v.map(cleanSpecialDef).filter((d): d is SpecialDef => !!d) : [];
   } catch {
     return [];
@@ -49,7 +50,7 @@ export function savedLibrary(): SpecialDef[] {
 
 function saveLibrary(list: SpecialDef[]) {
   try {
-    localStorage.setItem(LIBRARY_KEY, JSON.stringify(list));
+    local.set(LIBRARY_KEY, JSON.stringify(list));
   } catch {
     // private mode: kept in the pattern only
   }

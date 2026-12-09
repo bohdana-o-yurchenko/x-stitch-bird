@@ -39,8 +39,8 @@ export default function ProjectsApp() {
   const router = useRouter();
   const { lib, allowed, projects, stash, plan, patterns, canEdit } = useProjectsPage();
   const { byProject } = useProgress();
-  const [view, setView] = useChoice("stitchwork.projectsView", ["list", "gallery"] as const, "list");
-  const [by, setBy] = useChoice("stitchwork.projectsBy", ["status", "readiness", "maker"] as const, "status");
+  const [view, setView] = useChoice("projectsView", ["list", "gallery"] as const, "list");
+  const [by, setBy] = useChoice("projectsBy", ["status", "readiness", "maker"] as const, "status");
   const [adding, setAdding] = useState<{ pattern?: PatternSummary; status?: Status } | null>(null);
   const setNotice = (text: string) => showToast(text);
   const [query, setQuery] = useState("");

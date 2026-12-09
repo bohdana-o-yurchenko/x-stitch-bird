@@ -5,7 +5,7 @@ import { exportAction, openEditor } from "./helpers";
 
 test("the check page: a file per tab, the chart and the list pick each other, marks kept, results after the last", async ({ page }) => {
   await page.goto("/en/check?file=pk");
-  await page.evaluate(() => localStorage.removeItem("stitchwork.readerChecks"));
+  await page.evaluate(() => localStorage.removeItem("xbird.readerChecks"));
   await page.reload();
   await expect(page.getByTestId("check-tab-pk")).toHaveAttribute("aria-selected", "true");
   // signed out, ☰ holds the pages open to everyone
@@ -54,7 +54,7 @@ test("the check page: a file per tab, the chart and the list pick each other, ma
 
 test("the first .oxs export: a tip on checking your app, once; ☰ leads to the check", async ({ page }) => {
   await openEditor(page);
-  await page.evaluate(() => localStorage.removeItem("stitchwork.tipSeen.oxsCheck"));
+  await page.evaluate(() => localStorage.removeItem("xbird.tipSeen.oxsCheck"));
   const save = async () => {
     const download = page.waitForEvent("download");
     await exportAction(page, "Open Cross Stitch file (.oxs)");

@@ -2,6 +2,7 @@ import type { UnderlayData } from "@/core/underlay/underlay";
 import { imageId } from "../blobs";
 import type { ImageRepository, PictureSync, ReferenceRepository, RefWindowData, UnderlayRepository } from "../ports";
 import { account } from "./accountPatterns";
+import { local } from "@/core/storageKey";
 
 /*
  * A pattern's pictures in the account (SPEC §15.33): its photo windows (photo + marks) and the image behind the
@@ -25,7 +26,7 @@ interface Remote {
 
 type SignedUpload = { method: "PUT"; url: string; headers?: Record<string, string> } | { method: "POST"; url: string; fields: Record<string, string> };
 
-const STATE_KEY = "stitchwork.pictureSync";
+const STATE_KEY = "pictureSync";
 /** Changes come in bursts (a marker stroke, a window dragged): they go up once things settle. */
 const PUSH_DELAY = 2_000;
 const CALL_TIMEOUT = 30_000;
@@ -33,7 +34,7 @@ const TRANSFER_TIMEOUT = 15 * 60_000;
 
 function readStates(): Record<string, SyncState> {
   try {
-    return JSON.parse(localStorage.getItem(STATE_KEY) || "{}") as Record<string, SyncState>;
+    return JSON.parse(local.get(STATE_KEY) || "{}") as Record<string, SyncState>;
   } catch {
     return {};
   }
@@ -48,7 +49,7 @@ function setState(id: string, s: SyncState | null) {
   if (s) all[id] = s;
   else delete all[id];
   try {
-    localStorage.setItem(STATE_KEY, JSON.stringify(all));
+    local.set(STATE_KEY, JSON.stringify(all));
   } catch {}
 }
 

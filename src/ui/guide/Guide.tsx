@@ -7,6 +7,7 @@ import type { HeaderMenu } from "@/editor/store/editorStore";
 import { useEditor, useEditorState, useKeyNames } from "../hooks/editor";
 import s from "./guide.module.css";
 import { Button } from "../kit";
+import { type KeyName, local } from "@/core/storageKey";
 
 type Step = { id: string; targets: string[]; menu?: HeaderMenu; reveal?: string[]; tip?: boolean; link?: string };
 
@@ -56,13 +57,13 @@ export const TOURS: Record<string, Step[]> = {
 };
 
 /** The intro opens by itself on the very first visit; each tip once, the first time its feature is used. */
-const seenKey = (tour: string) => (tour === "intro" ? "stitchwork.guideSeen" : `stitchwork.tipSeen.${tour}`);
+const seenKey = (tour: string): KeyName => (tour === "intro" ? "guideSeen" : `tipSeen.${tour}`);
 
 /** Marks a tour as seen; false if it already was (or storage is unavailable — then tips stay quiet). */
 function firstTime(tour: string): boolean {
   try {
-    if (localStorage.getItem(seenKey(tour))) return false;
-    localStorage.setItem(seenKey(tour), "1");
+    if (local.get(seenKey(tour))) return false;
+    local.set(seenKey(tour), "1");
     return true;
   } catch {
     return false;

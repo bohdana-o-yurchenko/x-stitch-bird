@@ -38,7 +38,7 @@ const TARGETS: Target[] = [
   { name: "Projects", path: "/en/projects", ready: `${noBusy} && ${hasText(patternName(0))}` },
   { name: "A project's page", path: `/en/projects/${ACCOUNT.project[0]!.id.slice("project:".length)}`, ready: `${noBusy} && ${hasText(patternName(0))} && [...document.querySelectorAll("main img[src*='/api/patterns/']")].some((i) => i.complete)` },
   // the stash's own count in the side list: there only once the stash came
-  { name: "Floss (stash)", path: "/en/threads", ready: flossReady, prefs: { "stitchwork.threadsView": "compact" } },
+  { name: "Floss (stash)", path: "/en/threads", ready: flossReady, prefs: { "xbird.threadsView": "compact" } },
   { name: "Patterns", path: "/en/patterns", ready: `${noBusy} && ${hasText(patternName(0))}` },
   { name: "Ordering", path: "/en/shopping", ready: `${noBusy} && ${hasText(patternName(0))}` },
   { name: "Editor 500×650", path: `/en/editor?open=${EDITOR_PATTERN}`, ready: `(window.__xbird?.doc?.id === ${JSON.stringify(EDITOR_PATTERN)}) && !!document.querySelector("[data-entry]")` },
@@ -91,12 +91,12 @@ async function serveAccount(context: BrowserContext, server: () => number) {
 async function returning(context: BrowserContext, prefs: Record<string, string> = {}) {
   await context.addInitScript(([version, extra]) => {
     if (localStorage.getItem("perf.set")) return;
-    for (const tour of ["guideSeen", "tipSeen.underlay", "tipSeen.reference", "tipSeen.autofill", "tipSeen.autofillReview", "tipSeen.keyEntry", "tipSeen.ownColours", "tipSeen.oxsCheck"]) localStorage.setItem(`stitchwork.${tour}`, "1");
-    localStorage.setItem("stitchwork.seenVersion", version as string);
+    for (const tour of ["guideSeen", "tipSeen.underlay", "tipSeen.reference", "tipSeen.autofill", "tipSeen.autofillReview", "tipSeen.keyEntry", "tipSeen.ownColours", "tipSeen.oxsCheck"]) localStorage.setItem(`xbird.${tour}`, "1");
+    localStorage.setItem("xbird.seenVersion", version as string);
     // a stitcher: the stash's pages show the stash
-    localStorage.setItem("stitchwork.mode", "stitch");
-    localStorage.setItem("stitchwork.modes", "both");
-    localStorage.setItem("stitchwork.tips", JSON.stringify({ v: 1, since: "2000-01-01", day: null, off: true, offAt: 0, shown: {}, used: {} }));
+    localStorage.setItem("xbird.mode", "stitch");
+    localStorage.setItem("xbird.modes", "both");
+    localStorage.setItem("xbird.tips", JSON.stringify({ v: 1, since: "2000-01-01", day: null, off: true, offAt: 0, shown: {}, used: {} }));
     for (const [k, v] of Object.entries(extra as Record<string, string>)) localStorage.setItem(k, v);
     localStorage.setItem("perf.set", "1");
   }, [APP_VERSION, prefs] as const);

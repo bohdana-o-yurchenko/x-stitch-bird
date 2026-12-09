@@ -12,6 +12,7 @@ import { MODE_BOOT_SCRIPT } from "@/ui/account/modeBoot";
 import { BeadWordSync } from "@/ui/i18n/BeadWordSync";
 import { INSTALL_BOOT_SCRIPT } from "@/ui/install/install";
 import { THEME_BOOT_SCRIPT } from "@/ui/theme/appTheme";
+import { MIGRATE_KEYS_BOOT_SCRIPT } from "@/ui/storageBoot";
 import { ThemeSync } from "@/ui/theme/ThemeSync";
 import "../globals.css";
 
@@ -38,6 +39,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   return (
     <html lang={locale} className={`${dmSans.variable} ${fraunces.variable} ${nunito.variable}`} suppressHydrationWarning>
       <head>
+        {/* first: old `stitchwork.*` keys moved to `xbird.*` before anything reads one (B68 R2) */}
+        <script dangerouslySetInnerHTML={{ __html: MIGRATE_KEYS_BOOT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: INSTALL_BOOT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: ACCOUNT_BOOT_SCRIPT }} />

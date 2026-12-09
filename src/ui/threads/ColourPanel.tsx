@@ -134,7 +134,7 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
  * and closing slide, as the series under a brand do.
  */
 export function MoreFold({ title, testId, children }: { title: string; testId?: string; children: React.ReactNode }) {
-  const [open, setOpen] = useChoice("stitchwork.colourMore", ["closed", "open"] as const, "closed");
+  const [open, setOpen] = useChoice("colourMore", ["closed", "open"] as const, "closed");
   const on = open === "open";
   return (
     <section className={cx(s.section, s.more)} data-testid={testId}>

@@ -2,12 +2,13 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Disclosure } from "../kit";
+import { local } from "@/core/storageKey";
 
-const KEY = "stitchwork.sections";
+const KEY = "sections";
 
 function read(): Record<string, boolean> {
   try {
-    return JSON.parse(localStorage.getItem(KEY) || "{}") as Record<string, boolean>;
+    return JSON.parse(local.get(KEY) || "{}") as Record<string, boolean>;
   } catch {
     return {};
   }
@@ -29,7 +30,7 @@ export function Section({ id, title, defaultOpen = false, testId, children }: { 
   const toggle = (now: boolean) => {
     setOpen(now);
     try {
-      localStorage.setItem(KEY, JSON.stringify({ ...read(), [id]: now }));
+      local.set(KEY, JSON.stringify({ ...read(), [id]: now }));
     } catch {
       // private mode: the state just isn't remembered
     }

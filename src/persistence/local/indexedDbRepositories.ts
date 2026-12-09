@@ -3,8 +3,9 @@ import { cleanUnderlay } from "@/core/underlay/underlay";
 import { isDataUrl } from "../blobs";
 import { run } from "./indexedDb";
 import { storeIfDataUrl } from "./indexedDbImages";
+import { type KeyName, local } from "@/core/storageKey";
 
-const legacyRefsKey = (patternId: string) => `stitchwork.refs.${patternId}`;
+const legacyRefsKey = (patternId: string): KeyName => `refs.${patternId}`;
 
 type StoredRef = RefWindowData & { src?: string };
 
@@ -32,7 +33,7 @@ export const indexedDbReferenceRepository: ReferenceRepository = {
     let fromLegacy = false;
     if (!stored)
       try {
-        stored = JSON.parse(localStorage.getItem(legacyRefsKey(patternId)) || "[]") as StoredRef[];
+        stored = JSON.parse(local.get(legacyRefsKey(patternId)) || "[]") as StoredRef[];
         fromLegacy = stored.length > 0;
       } catch {
         stored = [];
@@ -45,7 +46,7 @@ export const indexedDbReferenceRepository: ReferenceRepository = {
     try {
       await run("refs", "readwrite", (s) => (refs.length ? s.put(refs, patternId) : s.delete(patternId)));
       try {
-        localStorage.removeItem(legacyRefsKey(patternId));
+        local.remove(legacyRefsKey(patternId));
       } catch {}
       return { ok: true };
     } catch {

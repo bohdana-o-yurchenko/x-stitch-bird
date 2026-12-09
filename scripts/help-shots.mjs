@@ -299,10 +299,10 @@ async function makeScan(browser) {
 
 function storage([tours, version]) {
   try {
-    for (const t of tours) localStorage.setItem(`stitchwork.${t}`, "1");
-    localStorage.setItem("stitchwork.seenVersion", version);
+    for (const t of tours) localStorage.setItem(`xbird.${t}`, "1");
+    localStorage.setItem("xbird.seenVersion", version);
     // no tip of the day in the pictures
-    localStorage.setItem("stitchwork.tips", JSON.stringify({ v: 1, since: "2000-01-01", day: null, off: true, offAt: 0, shown: {}, used: {} }));
+    localStorage.setItem("xbird.tips", JSON.stringify({ v: 1, since: "2000-01-01", day: null, off: true, offAt: 0, shown: {}, used: {} }));
   } catch {
     // not this page's storage
   }

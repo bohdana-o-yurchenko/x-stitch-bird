@@ -10,14 +10,15 @@ import { useCommand, useEditorState } from "../hooks/editor";
 import { Section } from "./Section";
 import s from "./side.module.css";
 import { Button, Checkbox, IconButton, Select } from "../kit";
+import { local } from "@/core/storageKey";
 
-const OPTIONS_KEY = "stitchwork.checks";
+const OPTIONS_KEY = "checks";
 /** Lines shown per group; the rest are reached with ‹ ›. */
 const SHOWN = 100;
 
 function savedOptions(): CheckOptions {
   try {
-    const v = JSON.parse(localStorage.getItem(OPTIONS_KEY) || "{}") as Partial<CheckOptions>;
+    const v = JSON.parse(local.get(OPTIONS_KEY) || "{}") as Partial<CheckOptions>;
     return { holes: { ...DEFAULT_CHECKS.holes, ...v.holes }, lone: { ...DEFAULT_CHECKS.lone, ...v.lone }, symmetry: { ...DEFAULT_CHECKS.symmetry, ...v.symmetry } };
   } catch {
     return DEFAULT_CHECKS;
@@ -51,7 +52,7 @@ export function ChecksPanel() {
   const change = (next: CheckOptions) => {
     setO(next);
     try {
-      localStorage.setItem(OPTIONS_KEY, JSON.stringify(next));
+      local.set(OPTIONS_KEY, JSON.stringify(next));
     } catch {
       // private mode: the choice just isn't remembered
     }

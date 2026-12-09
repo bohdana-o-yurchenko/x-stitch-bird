@@ -1,5 +1,6 @@
 import { NOBODY, roleLevel, type Level, type RoleId } from "@/core/access/access";
 import { accessApi, type MyAccess } from "@/persistence";
+import { local } from "@/core/storageKey";
 
 /*
  * The signed-in user's roles (SPEC §15.68, §15.79), asked once per account and kept for the page's life. Only what to show
@@ -8,13 +9,13 @@ import { accessApi, type MyAccess } from "@/persistence";
 
 type Listener = () => void;
 
-const KEY = "stitchwork.access";
+const KEY = "access";
 let kept: { user: string; access: MyAccess } | null | undefined;
 /** The last answer this browser had for `user` (read once; the same object each time, as the store must give). */
 function keptFor(user: string): MyAccess | null {
   if (kept === undefined) {
     try {
-      kept = JSON.parse(localStorage.getItem(KEY) ?? "null") as typeof kept;
+      kept = JSON.parse(local.get(KEY) ?? "null") as typeof kept;
     } catch {
       kept = null;
     }
@@ -25,7 +26,7 @@ function keptFor(user: string): MyAccess | null {
 function keep(user: string, access: MyAccess) {
   kept = { user, access };
   try {
-    localStorage.setItem(KEY, JSON.stringify(kept));
+    local.set(KEY, JSON.stringify(kept));
   } catch {}
 }
 let current: { user: string; access: MyAccess | null } | null = null;
@@ -74,7 +75,7 @@ export const accessStore = {
 /** What this browser knew last time, of whoever was signed in then (opening the app, before the session is known). */
 export function lastKnownAccess(): MyAccess | null {
   try {
-    const last = JSON.parse(localStorage.getItem(KEY) ?? "null") as typeof kept;
+    const last = JSON.parse(local.get(KEY) ?? "null") as typeof kept;
     return last?.access?.roles ? last.access : null;
   } catch {
     return null;

@@ -1,4 +1,5 @@
 import type { Editor } from "./createEditor";
+import { local } from "@/core/storageKey";
 
 /*
  * Signed out, one working pattern (SPEC §15.25, §15.37). Before another pattern replaces the open one, the editor
@@ -8,7 +9,7 @@ import type { Editor } from "./createEditor";
  */
 
 /** The open pattern's id once it has been edited — so a pattern restored on the next visit still counts as work. */
-const EDITED_KEY = "stitchwork.editedPattern";
+const EDITED_KEY = "editedPattern";
 
 export class KeepPattern {
   /** `docRevision` when the open pattern was opened or made; edits after it are work to lose. -1: always counts. */
@@ -26,7 +27,7 @@ export class KeepPattern {
   changed() {
     if (!this.ed.state.ready || !this.edited || remembered() === this.ed.doc.id) return;
     try {
-      localStorage.setItem(EDITED_KEY, this.ed.doc.id);
+      local.set(EDITED_KEY, this.ed.doc.id);
     } catch {
       // not remembered: after a reload it counts as untouched
     }
@@ -68,7 +69,7 @@ export class KeepPattern {
 
 function remembered(): string | null {
   try {
-    return localStorage.getItem(EDITED_KEY);
+    return local.get(EDITED_KEY);
   } catch {
     return null;
   }

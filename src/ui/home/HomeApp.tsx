@@ -57,9 +57,9 @@ export default function HomeApp() {
     if (back) showToast(tAll(back.key, back.values));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [view, setView] = useChoice("stitchwork.patternsView", VIEWS, "gallery");
+  const [view, setView] = useChoice("patternsView", VIEWS, "gallery");
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useChoice<Sort>("stitchwork.patternsSort", SORTS, "recent");
+  const [sort, setSort] = useChoice<Sort>("patternsSort", SORTS, "recent");
   /** When the page was opened: "edited" for the last pattern while its saved copy isn't listed yet. */
   const [openedAt] = useState(Date.now);
 

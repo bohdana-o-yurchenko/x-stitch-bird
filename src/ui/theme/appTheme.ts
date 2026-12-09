@@ -1,3 +1,4 @@
+import { local, storageKey } from "@/core/storageKey";
 /** Colour themes (Menu ▸ Theme): four light accents, one dark and one true black. Only the interface changes — never chart data. */
 export const THEMES = [
   // swatch = accent, shade = the theme's background (the dot shows both)
@@ -11,11 +12,11 @@ export const THEMES = [
 
 export type ThemeId = (typeof THEMES)[number]["id"];
 
-export const THEME_KEY = "stitchwork.theme";
+export const THEME_KEY = "theme";
 
 export function savedTheme(): ThemeId {
   try {
-    const v = localStorage.getItem(THEME_KEY);
+    const v = local.get(THEME_KEY);
     return THEMES.some((t) => t.id === v) ? (v as ThemeId) : "terracotta";
   } catch {
     return "terracotta";
@@ -31,7 +32,7 @@ export function applyTheme(id: ThemeId) {
   else document.documentElement.dataset.theme = id;
   themeColour(getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
   try {
-    localStorage.setItem(THEME_KEY, id);
+    local.set(THEME_KEY, id);
   } catch {
     // private mode: the theme just isn't remembered
   }
@@ -49,4 +50,4 @@ function themeColour(colour: string) {
 }
 
 /** Runs before the first paint (inlined in the page head) so a dark theme never flashes light. */
-export const THEME_BOOT_SCRIPT = `try{var t=localStorage.getItem("${THEME_KEY}");if(t&&t!=="terracotta")document.documentElement.dataset.theme=t}catch(e){}`;
+export const THEME_BOOT_SCRIPT = `try{var t=localStorage.getItem("${storageKey(THEME_KEY)}");if(t&&t!=="terracotta")document.documentElement.dataset.theme=t}catch(e){}`;

@@ -18,6 +18,7 @@ import { Button, ButtonGroup, Card, Checkbox, GroupItem, Menu, NumberField, cont
 import { DateField } from "../common/DateField";
 import { showToast } from "../common/PageToast";
 import { NOTE } from "@/core/text/limits";
+import { type KeyName, local } from "@/core/storageKey";
 
 /*
  * A project's progress (SPEC §15.74): the summary under its title, logging a day, and its history — the chart with
@@ -261,17 +262,17 @@ const longDate = (d: string, locale: string) => new Date(`${d}T12:00:00Z`).toLoc
 const monthOf = (d: string, locale: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { month: "long", year: "numeric" });
 
 type Mode = "today" | "total" | "percent";
-const MODE_KEY = "stitchwork.progressMode", TIME_KEY = "stitchwork.logTime";
-const read = (k: string) => {
+const MODE_KEY = "progressMode", TIME_KEY = "logTime";
+const read = (k: KeyName) => {
   try {
-    return localStorage.getItem(k);
+    return local.get(k);
   } catch {
     return null;
   }
 };
-const write = (k: string, v: string) => {
+const write = (k: KeyName, v: string) => {
   try {
-    localStorage.setItem(k, v);
+    local.set(k, v);
   } catch {}
 };
 

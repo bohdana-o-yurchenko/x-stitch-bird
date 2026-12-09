@@ -138,7 +138,7 @@ for (const signedIn of [false, true]) {
     const later = new Date(Date.now() + 86_400_000).toISOString();
     const session = signedIn ? { session: { id: "s", userId: "e2e", token: "t", expiresAt: later, createdAt: now, updatedAt: now }, user: { id: "e2e", email: "e2e@example.com", name: "", emailVerified: true, createdAt: now, updatedAt: now } } : null;
     // what this browser remembers from last time; the answer itself slow to come
-    await page.addInitScript((on) => (on ? localStorage.setItem("stitchwork.signedIn", "1") : localStorage.removeItem("stitchwork.signedIn")), signedIn);
+    await page.addInitScript((on) => (on ? localStorage.setItem("xbird.signedIn", "1") : localStorage.removeItem("xbird.signedIn")), signedIn);
     await page.route("**/api/auth/get-session*", async (r) => {
       await new Promise((done) => setTimeout(done, 2500));
       await r.fulfill({ json: session });
@@ -515,7 +515,7 @@ test("special stitches (SPEC §15.58, §15.65): Special › slides in the picker
   expect(mine).toMatchObject({ w: 2, h: 1 });
   expect(mine.def).toMatch(/^own:/);
   // kept in this browser for other patterns
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("stitchwork.mySpecials") || "[]").map((d: { name: string }) => d.name))).toEqual(["Bar"]);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("xbird.mySpecials") || "[]").map((d: { name: string }) => d.name))).toEqual(["Bar"]);
 });
 
 test("drawing a special stitch of one's own: one stitch at a time, as it's sewn; rows dragged to change the order (SPEC §15.58)", async ({ page }) => {
@@ -605,7 +605,7 @@ test("the Stitches page (SPEC §15.62), laid out as Floss and Beads: built-in on
   await groups.locator("[data-group='mine']").click();
   await expect(list.getByTestId("stitch-card")).toHaveCount(1);
   // kept for the editor too (signed out: in this browser)
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("stitchwork.mySpecials") || "[]").map((d: { name: string }) => d.name))).toEqual(["My heart"]);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("xbird.mySpecials") || "[]").map((d: { name: string }) => d.name))).toEqual(["My heart"]);
   await expect(groups).toContainText("Signed out, your own are kept in this browser");
   // deleted, after asking
   await view.getByRole("button", { name: "Delete" }).click();
@@ -616,7 +616,7 @@ test("the Stitches page (SPEC §15.62), laid out as Floss and Beads: built-in on
 
 test("Stitches page, In my patterns: the list and the groups' counts alike — only what saved patterns use; empty groups go", async ({ page }) => {
   // a saved pattern with one Smyrna cross over 4 cells; one stitch of your own, used nowhere
-  await page.evaluate(() => localStorage.setItem("stitchwork.mySpecials", JSON.stringify([{ id: "own:a", name: "Mine", w: 1, h: 1, lines: [{ x1: 0, y1: 0, x2: 1, y2: 1 }] }])));
+  await page.evaluate(() => localStorage.setItem("xbird.mySpecials", JSON.stringify([{ id: "own:a", name: "Mine", w: 1, h: 1, lines: [{ x1: 0, y1: 0, x2: 1, y2: 1 }] }])));
   await editorState(page, `(ed) => {
     const k = ed.doc.key.push({ t: "special", src: "dmc:321", n: 2, sym: "line:solid", special: "smyrna2" }) - 1;
     ed.doc.specialsOn = ["smyrna2"];

@@ -45,6 +45,7 @@ import { useStash } from "../stash/useStash";
 import s from "./threads.module.css";
 import { AsyncView, Button, ButtonGroup, controlClass, fieldClass, GroupItem, Loading, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
 import { NAME } from "@/core/text/limits";
+import { local } from "@/core/storageKey";
 
 /** Built-in brands: your threads and beads can be added to them, but they can't be renamed or deleted. */
 const BUILT_IN = new Set([...BUILT_IN_THREAD_BRANDS, ...Object.keys(BEAD_CATALOGUES)]);
@@ -77,8 +78,8 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const catalogues = kind === "thread" ? THREAD_CATALOGUES : BEAD_CATALOGUES;
   const builtIn = Object.keys(catalogues);
   const [brand, setBrand] = useState<string | null>(builtIn[0]!);
-  const [view, setView] = useChoice<InventoryView>(`stitchwork.${kind}sView`, VIEWS, "gallery");
-  const [sort, setSort] = useChoice<InventorySort>(`stitchwork.${kind}sSort`, SORTS, "code");
+  const [view, setView] = useChoice<InventoryView>(`${kind}sView`, VIEWS, "gallery");
+  const [sort, setSort] = useChoice<InventorySort>(`${kind}sSort`, SORTS, "code");
   const [query, setQuery] = useState("");
   const [onlyMine, setOnlyMine] = useState(false);
   const [inPatterns, setInPatterns] = useState(false);
@@ -97,7 +98,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   }, [stash.items]);
   const [family, setFamily] = useState<Family | null>(null);
   const [series, setSeries] = useState<string | null>(null);
-  const [picked, setPicked] = useState<string | null>(() => remembered(`stitchwork.${kind}sPicked`));
+  const [picked, setPicked] = useState<string | null>(() => remembered(`${kind}sPicked`));
   const [uses, setUses] = useState<Map<string, PatternSummary[]> | null>(() => lib.peekColourUses() ?? null);
   /** The quick filters, over every brand: your own; used in your patterns. */
   const wants = useWants();
@@ -184,7 +185,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
     setPicked(e.id);
     setSheetOpen(true);
     try {
-      localStorage.setItem(`stitchwork.${kind}sPicked`, e.id);
+      local.set(`${kind}sPicked`, e.id);
     } catch {}
   };
   const pickBrand = (b: string | null) => {
@@ -219,7 +220,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
     setPicked(c.id);
     setSheetOpen(true);
     try {
-      localStorage.setItem(`stitchwork.${kind}sPicked`, c.id);
+      local.set(`${kind}sPicked`, c.id);
     } catch {}
     requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-colour="${CSS.escape(c.id)}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" })));
   };

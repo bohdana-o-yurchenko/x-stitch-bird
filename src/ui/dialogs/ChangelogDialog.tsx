@@ -5,11 +5,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { CHANGELOG, compareVersions, releasesSince } from "@/core/release/changelog";
 import { Modal, ui } from "../common/widgets";
 import { useEditor, useEditorState } from "../hooks/editor";
+import { local } from "@/core/storageKey";
 
 export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? CHANGELOG[0]!.version;
 
 /** The version whose notes this browser has seen; "What's new" opens once after an update (docs/RELEASING.md). */
-const SEEN_KEY = "stitchwork.seenVersion";
+const SEEN_KEY = "seenVersion";
 
 /** Release notes, newest first; `since`: only what is new after that version (shown after an update). */
 export function ChangelogDialog({ since, onClose }: { since?: string | null; onClose: () => void }) {
@@ -45,7 +46,7 @@ export function WhatsNewOnUpdate() {
   // read before the guide marks its first visit
   const [newUser] = useState(() => {
     try {
-      return !localStorage.getItem("stitchwork.guideSeen");
+      return !local.get("guideSeen");
     } catch {
       return false;
     }
@@ -56,8 +57,8 @@ export function WhatsNewOnUpdate() {
     done.current = true;
     let seen: string | null;
     try {
-      seen = localStorage.getItem(SEEN_KEY);
-      localStorage.setItem(SEEN_KEY, APP_VERSION);
+      seen = local.get(SEEN_KEY);
+      local.set(SEEN_KEY, APP_VERSION);
     } catch {
       return;
     }

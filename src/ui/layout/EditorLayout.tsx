@@ -4,14 +4,15 @@ import { useState, type CSSProperties, type PointerEvent as ReactPointerEvent, t
 import { useTranslations } from "next-intl";
 import { cx } from "../common/widgets";
 import s from "./layout.module.css";
+import { local } from "@/core/storageKey";
 
-const SIDE_DEFAULT = 360, SIDE_MIN = 280, SIDE_KEY = "stitchwork.sideWidth";
+const SIDE_DEFAULT = 360, SIDE_MIN = 280, SIDE_KEY = "sideWidth";
 const sideMax = () => Math.max(SIDE_MIN, Math.min(720, window.innerWidth * 0.6));
 const clampSide = (w: number) => Math.round(Math.max(SIDE_MIN, Math.min(sideMax(), w)));
 
 function readSide(): number {
   try {
-    const w = Number(localStorage.getItem(SIDE_KEY));
+    const w = Number(local.get(SIDE_KEY));
     return w ? clampSide(w) : SIDE_DEFAULT;
   } catch {
     return SIDE_DEFAULT;
@@ -20,7 +21,7 @@ function readSide(): number {
 
 function saveSide(w: number) {
   try {
-    localStorage.setItem(SIDE_KEY, String(w));
+    local.set(SIDE_KEY, String(w));
   } catch {
     // a convenience only
   }

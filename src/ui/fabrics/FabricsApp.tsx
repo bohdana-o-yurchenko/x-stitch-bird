@@ -39,6 +39,7 @@ import type { FabricWant } from "@/core/stash/wants";
 import { LateOrders } from "../stash/LateOrders";
 import { StashFileMenu } from "../stash/StashFile";
 import { AsyncView, Button, ButtonGroup, GroupItem, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
+import { local } from "@/core/storageKey";
 
 const NONE: FabricStash[] = [];
 
@@ -65,8 +66,8 @@ export default function FabricsApp() {
   const [failed, setFailed] = useState(false);
   const [maker, setMaker] = useState<string | null>(FABRIC_MAKERS[0] ?? null);
   const [article, setArticle] = useState<string | null>(null);
-  const [view, setView] = useChoice<InventoryView>("stitchwork.fabricsView", VIEWS, "gallery");
-  const [sort, setSort] = useChoice<InventorySort>("stitchwork.fabricsSort", SORTS, "code");
+  const [view, setView] = useChoice<InventoryView>("fabricsView", VIEWS, "gallery");
+  const [sort, setSort] = useChoice<InventorySort>("fabricsSort", SORTS, "code");
   const [query, setQuery] = useState("");
   const [onlyMine, setOnlyMine] = useState(false);
   /** One of my stash's filters (SPEC §15.78): in it, to buy, set aside, free — the Shopping view opens on "to buy". */
@@ -83,7 +84,7 @@ export default function FabricsApp() {
   }, [stash.items]);
   const ts = useTranslations("stash");
   const [family, setFamily] = useState<Family | null>(null);
-  const [picked, setPicked] = useState<string | null>(() => remembered("stitchwork.fabricsPicked"));
+  const [picked, setPicked] = useState<string | null>(() => remembered("fabricsPicked"));
   const [editing, setEditing] = useState<{ fabric?: Fabric; copyOf?: Fabric } | null>(null);
   const [deleting, setDeleting] = useState<Fabric | null>(null);
   const wide = useWide();
@@ -141,7 +142,7 @@ export default function FabricsApp() {
     setPicked(f.id);
     setSheetOpen(true);
     try {
-      localStorage.setItem("stitchwork.fabricsPicked", f.id);
+      local.set("fabricsPicked", f.id);
     } catch {}
   };
   const clearFilters = () => {

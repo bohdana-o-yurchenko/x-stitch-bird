@@ -1,6 +1,7 @@
 import type { PatternFile } from "@/core/formats/json/serialize";
 import type { DraftStore, PatternRepository, PatternSummary } from "../ports";
 import { run } from "./indexedDb";
+import { local } from "@/core/storageKey";
 
 /*
  * Saved patterns and the working draft in IndexedDB (SPEC §9.1): localStorage holds only ~5 MB for the whole site,
@@ -9,7 +10,7 @@ import { run } from "./indexedDb";
  */
 
 // Shared with the single-file app (SPEC §9.1): the draft, while it fits in localStorage.
-const DRAFT_KEY = "stitchwork.current";
+const DRAFT_KEY = "current";
 const DRAFT_ID = "current";
 
 type Meta = PatternSummary;
@@ -47,35 +48,35 @@ export const indexedDbPatternRepository: PatternRepository = {
  */
 export const indexedDbDraftStore: DraftStore = {
   async load() {
-    let local: { savedAt: number; doc: PatternFile } | null = null;
+    let small: { savedAt: number; doc: PatternFile } | null = null;
     try {
-      const s = localStorage.getItem(DRAFT_KEY);
+      const s = local.get(DRAFT_KEY);
       if (s) {
         const v = JSON.parse(s) as PatternFile | { savedAt: number; doc: PatternFile };
         // drafts written before the move are the bare file
-        local = "savedAt" in v && "doc" in v ? v : { savedAt: 0, doc: v as PatternFile };
+        small = "savedAt" in v && "doc" in v ? v : { savedAt: 0, doc: v as PatternFile };
       }
     } catch {}
     const stored = await run<{ savedAt: number; doc: PatternFile }>("drafts", "readonly", (s) => s.get(DRAFT_ID)).catch(() => undefined);
-    if (stored && (!local || stored.savedAt >= local.savedAt)) return stored.doc;
-    return local?.doc ?? null;
+    if (stored && (!small || stored.savedAt >= small.savedAt)) return stored.doc;
+    return small?.doc ?? null;
   },
   save(doc) {
     const v = { savedAt: Date.now(), doc };
     void run("drafts", "readwrite", (s) => s.put(v, DRAFT_ID)).catch(() => {});
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(v));
+      local.set(DRAFT_KEY, JSON.stringify(v));
     } catch {
       // too big for localStorage: the IndexedDB copy is the draft; drop the stale small one so it isn't preferred
       try {
-        localStorage.removeItem(DRAFT_KEY);
+        local.remove(DRAFT_KEY);
       } catch {}
     }
   },
   async clear() {
     await run("drafts", "readwrite", (s) => s.delete(DRAFT_ID)).catch(() => {});
     try {
-      localStorage.removeItem(DRAFT_KEY);
+      local.remove(DRAFT_KEY);
     } catch {}
   },
 };

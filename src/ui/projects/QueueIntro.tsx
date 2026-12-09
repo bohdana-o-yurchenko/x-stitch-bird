@@ -7,8 +7,9 @@ import { Icon } from "../common/Icon";
 import { cx } from "../common/widgets";
 import s from "./projects.module.css";
 import { Button, Card } from "../kit";
+import { local } from "@/core/storageKey";
 
-const KEY = "stitchwork.queueIntroSeen";
+const KEY = "queueIntroSeen";
 
 /** How the queue works (SPEC §15.73), once: three lines with the three marks, *Got it*. */
 export function QueueIntro() {
@@ -19,7 +20,7 @@ export function QueueIntro() {
   const close = () => {
     setShown(false);
     try {
-      localStorage.setItem(KEY, "1");
+      local.set(KEY, "1");
     } catch {}
   };
   return (

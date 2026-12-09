@@ -1,7 +1,8 @@
 import { countUse, mergeTipState, newTipState, today, validTipState, type TipState } from "@/core/tips/tips";
 import { accountTipApi } from "@/persistence";
+import { local } from "@/core/storageKey";
 
-const KEY = "stitchwork.tips";
+const KEY = "tips";
 /** This browser's copy is written this long after a change; the account's this long after (and when the page goes). */
 const LOCAL_MS = 2_000, ACCOUNT_MS = 60_000;
 
@@ -23,7 +24,7 @@ export class TipsService {
 
   private static read(): TipState | null {
     try {
-      const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? "null");
+      const v: unknown = JSON.parse(local.get(KEY) ?? "null");
       return validTipState(v) ? v : null;
     } catch {
       return null;
@@ -34,7 +35,7 @@ export class TipsService {
   private static fresh(): TipState {
     let old = false;
     try {
-      old = !!localStorage.getItem("stitchwork.guideSeen");
+      old = !!local.get("guideSeen");
     } catch {
       // no storage: a new person
     }
@@ -80,7 +81,7 @@ export class TipsService {
     const there = TipsService.read();
     if (there) this.state = mergeTipState(this.state, there);
     try {
-      localStorage.setItem(KEY, JSON.stringify(this.state));
+      local.set(KEY, JSON.stringify(this.state));
     } catch {
       // private mode: remembered for this visit only
     }

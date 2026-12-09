@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { MODES_KEY, MODE_KEY } from "./modeBoot";
 import { useRoleKnown } from "./useRole";
+import { local } from "@/core/storageKey";
 
 /**
  * Design or stitch (SPEC §15.79): what the app is for right now. Design — My patterns, the editor's tools, which
@@ -15,7 +16,7 @@ const KEY = MODE_KEY;
 
 const read = (): Mode => {
   try {
-    return localStorage.getItem(KEY) === "stitch" ? "stitch" : "design";
+    return local.get(KEY) === "stitch" ? "stitch" : "design";
   } catch {
     return "design";
   }
@@ -26,7 +27,7 @@ const listeners = new Set<() => void>();
 export function setMode(next: Mode) {
   mode = next;
   try {
-    localStorage.setItem(KEY, next);
+    local.set(KEY, next);
   } catch {}
   if (next === "stitch") document.documentElement.dataset.mode = "stitch";
   else delete document.documentElement.dataset.mode;
@@ -53,7 +54,7 @@ export function useStitchOnly(): boolean | null {
 }
 export function guessStitchOnly(): boolean {
   try {
-    return localStorage.getItem(KEY) === "stitch" && localStorage.getItem(MODES_KEY) !== "both";
+    return local.get(KEY) === "stitch" && local.get(MODES_KEY) !== "both";
   } catch {
     return false;
   }
@@ -62,8 +63,8 @@ export function guessStitchOnly(): boolean {
 /** Both roles (the switch), kept for the next first paint. */
 export function rememberBoth(both: boolean) {
   try {
-    if (both) localStorage.setItem(MODES_KEY, "both");
-    else localStorage.removeItem(MODES_KEY);
+    if (both) local.set(MODES_KEY, "both");
+    else local.remove(MODES_KEY);
   } catch {}
   if (both) document.documentElement.dataset.modes = "both";
   else delete document.documentElement.dataset.modes;
@@ -73,8 +74,8 @@ export function rememberBoth(both: boolean) {
 export function restoreModeMarks() {
   try {
     const d = document.documentElement;
-    if (localStorage.getItem(KEY) === "stitch") d.dataset.mode = "stitch";
-    if (localStorage.getItem(MODES_KEY) === "both") d.dataset.modes = "both";
+    if (local.get(KEY) === "stitch") d.dataset.mode = "stitch";
+    if (local.get(MODES_KEY) === "both") d.dataset.modes = "both";
   } catch {}
 }
 

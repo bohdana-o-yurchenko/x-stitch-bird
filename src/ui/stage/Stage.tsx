@@ -12,6 +12,7 @@ import { LiveBar } from "./LiveBar";
 import s from "./stage.module.css";
 import { HelpLink } from "../common/HelpLink";
 import { Button, ButtonGroup, Checkbox, Popover } from "../kit";
+import { local } from "@/core/storageKey";
 
 /** Colour / Both / Symbols — how the chart is drawn; sits with the zoom. */
 function ViewSwitch() {
@@ -136,10 +137,10 @@ function SelectionActions() {
   );
 }
 
-const MATCH_VIEW_KEY = "stitchwork.autofillView";
+const MATCH_VIEW_KEY = "autofillView";
 const loadMatchView = (): "both" | "symbols" | null => {
   try {
-    const v = localStorage.getItem(MATCH_VIEW_KEY);
+    const v = local.get(MATCH_VIEW_KEY);
     return v === "both" || v === "symbols" ? v : null;
   } catch {
     return null;
@@ -147,7 +148,7 @@ const loadMatchView = (): "both" | "symbols" | null => {
 };
 const saveMatchView = (v: "both" | "symbols") => {
   try {
-    localStorage.setItem(MATCH_VIEW_KEY, v);
+    local.set(MATCH_VIEW_KEY, v);
   } catch {
     // private mode: just not remembered
   }

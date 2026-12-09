@@ -18,6 +18,12 @@ const levels = {
   app: ["ui", "i18n", "server", "app"],
 };
 
+// B68 R2 / §20: browser storage only through the key registry (core/storageKey.ts), and no key spelled out elsewhere
+const storageKeyLiterals = [
+  { selector: "Literal[value=/^(stitchwork|xbird)\\./]", message: "Storage keys are names in core/storageKey.ts (storageKey, local, session) — not spelled out (B68 R2)." },
+  { selector: "TemplateElement[value.raw=/^(stitchwork|xbird)\\./]", message: "Storage keys are names in core/storageKey.ts (storageKey, local, session) — not spelled out (B68 R2)." },
+];
+
 const frameworkImports = ["react", "react-dom", "react/*", "next", "next/*", "next-intl", "next-intl/*", "zustand/react"];
 
 const eslintConfig = defineConfig([
@@ -42,6 +48,15 @@ const eslintConfig = defineConfig([
           })),
         },
       ],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.ts", "**/*.test.tsx", "src/core/storageKey.ts"],
+    rules: {
+      "no-restricted-globals": ["error", ...["localStorage", "sessionStorage"].map((name) => ({ name, message: "Use local / session from core/storageKey.ts: every key is registered there with its class (B68 §20)." }))],
+      "no-restricted-properties": ["error", ...["localStorage", "sessionStorage"].map((property) => ({ object: "window", property, message: "Use local / session from core/storageKey.ts (B68 §20)." }))],
+      "no-restricted-syntax": ["error", ...storageKeyLiterals],
     },
   },
   {
@@ -75,6 +90,7 @@ const eslintConfig = defineConfig([
         ...["select", "table", "details", "datalist"].map((el) => ({ selector: `JSXOpeningElement[name.name="${el}"]`, message: `Use the kit's part instead of a raw <${el}> (src/ui/kit, B64).` })),
         ...["checkbox", "radio", "search", "number", "date", "datetime-local", "month", "week"].map((type) => ({ selector: `JSXOpeningElement[name.name="input"] > JSXAttribute[name.name="type"][value.value="${type}"]`, message: `Use the kit's Checkbox / Switch / Radio / SearchField / NumberField / DateField instead of <input type="${type}"> (B64).` })),
         ...["switch", "menu", "tablist", "tree", "combobox"].map((role) => ({ selector: `JSXAttribute[name.name="role"][value.value="${role}"]`, message: `role="${role}" is the kit's (Switch, Menu, Tabs, Tree, Combobox, ButtonGroup — B64).` })),
+        ...storageKeyLiterals,
       ],
     },
   },

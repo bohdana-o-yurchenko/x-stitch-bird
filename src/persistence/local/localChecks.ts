@@ -1,16 +1,17 @@
 import { CHECK_KINDS, type CheckRun } from "@/core/readerCheck/types";
 import type { CheckSaved } from "../cloud/accountChecks";
+import { local } from "@/core/storageKey";
 
 /*
  * Checks of reader apps signed out (SPEC §15.51): in this browser, one per kind of file — clearing it is how
  * another app gets checked.
  */
 
-const KEY = "stitchwork.readerChecks";
+const KEY = "readerChecks";
 
 function read(): CheckRun[] {
   try {
-    const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    const v: unknown = JSON.parse(local.get(KEY) ?? "[]");
     return Array.isArray(v) ? v.filter((c: CheckRun) => c && typeof c.id === "string" && CHECK_KINDS.includes(c.kind) && typeof c.app === "string" && c.marks && typeof c.marks === "object") : [];
   } catch {
     return [];
@@ -19,7 +20,7 @@ function read(): CheckRun[] {
 
 function write(list: CheckRun[]): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(list));
+    local.set(KEY, JSON.stringify(list));
     return true;
   } catch {
     return false;

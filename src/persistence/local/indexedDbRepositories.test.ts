@@ -135,17 +135,17 @@ describe("reference windows", () => {
 
   it("the very old localStorage copy is read once and removed", async () => {
     const url = await blobToDataUrl(png(43));
-    storage.setItem("stitchwork.refs.legacy", JSON.stringify([{ src: url, x: 1, y: 2, w: 3, h: 4 }]));
+    storage.setItem("xbird.refs.legacy", JSON.stringify([{ src: url, x: 1, y: 2, w: 3, h: 4 }]));
     const loaded = await refs.indexedDbReferenceRepository.load("legacy");
     expect(loaded).toHaveLength(1);
-    expect(storage.data.has("stitchwork.refs.legacy")).toBe(false);
+    expect(storage.data.has("xbird.refs.legacy")).toBe(false);
     expect(await refs.indexedDbReferenceRepository.load("legacy")).toEqual(loaded);
   });
 
   it("a window without a picture is dropped, and unreadable old data gives none", async () => {
     await idb.run("refs", "readwrite", (s) => s.put([null, { x: 1, y: 2, w: 3, h: 4 }], "bad"));
     expect(await refs.indexedDbReferenceRepository.load("bad")).toEqual([]);
-    storage.setItem("stitchwork.refs.junk", "{not json");
+    storage.setItem("xbird.refs.junk", "{not json");
     expect(await refs.indexedDbReferenceRepository.load("junk")).toEqual([]);
   });
 });

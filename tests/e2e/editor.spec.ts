@@ -415,7 +415,7 @@ test("the quick-start guide opens on the first visit only, highlights what it ex
 });
 
 test("feature tips: once after the first image behind the chart, and for the first photo window", async ({ page }) => {
-  await page.evaluate(() => ["underlay", "reference"].forEach((t) => localStorage.removeItem(`stitchwork.tipSeen.${t}`)));
+  await page.evaluate(() => ["underlay", "reference"].forEach((t) => localStorage.removeItem(`xbird.tipSeen.${t}`)));
   const guide = page.getByTestId("guide");
   let chooser = page.waitForEvent("filechooser");
   await page.getByTestId("rail-references").click();
@@ -440,7 +440,7 @@ test("feature tips: once after the first image behind the chart, and for the fir
 });
 
 test("“What’s new” opens once after an update, never for a brand-new user", async ({ page }) => {
-  await page.evaluate(() => localStorage.setItem("stitchwork.seenVersion", "0.9.0"));
+  await page.evaluate(() => localStorage.setItem("xbird.seenVersion", "0.9.0"));
   await page.reload();
   const dialog = page.getByRole("dialog", { name: "What’s new in пташечка" });
   await expect(dialog).toBeVisible();
@@ -964,7 +964,7 @@ test("New ▸ has a blank pattern, a photo, an .oxs and a PDF chart; My patterns
   // cleared away from the editor (leaving, it would save one)
   await page.goto("/en/privacy");
   await page.evaluate(async () => {
-    localStorage.removeItem("stitchwork.current");
+    localStorage.removeItem("xbird.current");
     await new Promise((r) => { const q = indexedDB.deleteDatabase("stitchwork"); q.onsuccess = q.onerror = q.onblocked = r; });
   });
   await page.goto("/en/editor?new=pdf");
@@ -1193,7 +1193,7 @@ test("chart checks are opt-in, run on demand, and their findings can be stepped 
   await expect(checksPanel.getByLabel("Group size")).toHaveValue("1");
   await expect(checksPanel.getByRole("checkbox", { name: "Also when it stands alone on empty fabric" })).toBeChecked();
   await checksPanel.getByLabel("None of its colour").selectOption({ label: "within 3 cells" });
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("stitchwork.checks")!).lone.reach)).toBe(3);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("xbird.checks")!).lone.reach)).toBe(3);
 });
 
 /** A 10 × 10 block printed at 30 px a cell: crosses and rings in the top row, the first of each already stitched. */
@@ -1258,7 +1258,7 @@ test("finds symbols in one 10 × 10 block of the photo behind the chart, and fil
   await expect(viewBtn).toHaveAttribute("aria-pressed", "false");
   await viewBtn.click();
   await expect(viewBtn).toHaveAttribute("aria-pressed", "true");
-  expect(await page.evaluate(() => localStorage.getItem("stitchwork.autofillView"))).toBe("symbols");
+  expect(await page.evaluate(() => localStorage.getItem("xbird.autofillView"))).toBe("symbols");
   expect(await editorState<string>(page, "(ed) => ed.state.view")).toBe("both");
   // held down, the proposals step aside to show the photo
   const peek = (await page.getByTestId("match-peek").boundingBox())!;
@@ -1451,7 +1451,7 @@ test("two fingers sideways move the chart, never the browser back or forward", a
 });
 
 test("Autofill's guides: what it needs the first time it's picked, and its buttons with the first results", async ({ page }) => {
-  await page.evaluate(() => ["autofill", "autofillReview"].forEach((t) => localStorage.removeItem(`stitchwork.tipSeen.${t}`)));
+  await page.evaluate(() => ["autofill", "autofillReview"].forEach((t) => localStorage.removeItem(`xbird.tipSeen.${t}`)));
   await autofillPhoto(page);
   const guide = page.getByTestId("guide");
   await page.keyboard.press("Shift+F");
@@ -1481,7 +1481,7 @@ test("Autofill's guides: what it needs the first time it's picked, and its butto
 });
 
 test("the first time an entry is added, a tip on symbols: draw your own, as on the paper chart — most useful with Autofill", async ({ page }) => {
-  await page.evaluate(() => localStorage.removeItem("stitchwork.tipSeen.keyEntry"));
+  await page.evaluate(() => localStorage.removeItem("xbird.tipSeen.keyEntry"));
   const guide = page.getByTestId("guide");
   // editing an entry doesn't bring it up
   const row = page.locator("[data-entry]").first();
@@ -1780,7 +1780,7 @@ test("a very large photo is kept as it is, after a word that the app may pause; 
 });
 
 test("signed out, the first own thread: a tip on where it's kept, and what an account adds (SPEC §15.39)", async ({ page }) => {
-  await page.evaluate(() => localStorage.removeItem("stitchwork.tipSeen.ownColours"));
+  await page.evaluate(() => localStorage.removeItem("xbird.tipSeen.ownColours"));
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   await page.getByRole("button", { name: "+ Custom thread" }).click();
   const guide = page.getByTestId("guide");
@@ -1865,7 +1865,7 @@ test("a PDF behind the chart: its pages one at a time, each where it was placed;
 });
 
 test("tip of the day: once the editor is calm, a tip new to this person; Show me points at the place; ☰ brings it back (SPEC §15.60)", async ({ page }) => {
-  await page.evaluate(() => localStorage.setItem("stitchwork.tips", JSON.stringify({ v: 1, since: "2000-01-01", day: null, off: false, offAt: Date.now(), shown: {}, used: { "draw.toggleOverride": [1, 0] } })));
+  await page.evaluate(() => localStorage.setItem("xbird.tips", JSON.stringify({ v: 1, since: "2000-01-01", day: null, off: false, offAt: Date.now(), shown: {}, used: { "draw.toggleOverride": [1, 0] } })));
   await page.reload();
   const card = page.getByTestId("tip-card");
   await expect(card).toBeVisible({ timeout: 15_000 });

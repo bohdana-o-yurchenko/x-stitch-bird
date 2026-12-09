@@ -63,7 +63,7 @@ export default function ProjectPage({ id }: { id: string }) {
   const stitchOnly = !!useStitchOnly();
   const { lib, allowed, projects, stash, plan, patterns, canEdit, refreshPatterns } = useProjectsPage();
   const [tab, setTab] = useState<"materials" | "buy">("materials");
-  const [materialsOpen, setShowMaterials] = useChoice("stitchwork.projectMaterials", ["closed", "open"] as const, "closed");
+  const [materialsOpen, setShowMaterials] = useChoice("projectMaterials", ["closed", "open"] as const, "closed");
   const showMaterials = materialsOpen === "open";
   // a word after an action: a toast, over the page (nothing pushed down)
   const setNotice = (text: string) => showToast(text);

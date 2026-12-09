@@ -33,13 +33,13 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
-const saved = () => JSON.parse(store.data.get("stitchwork.tips") ?? "null");
+const saved = () => JSON.parse(store.data.get("xbird.tips") ?? "null");
 
 describe("tip of the day's memory", () => {
   it("someone new waits a day; someone who saw the guide before doesn't", () => {
     expect(new TipsService().state.since).toBeTruthy();
     const fresh = new TipsService().state;
-    store.setItem("stitchwork.guideSeen", "1");
+    store.setItem("xbird.guideSeen", "1");
     const old = new TipsService().state;
     expect(old).not.toEqual(fresh);
   });
@@ -108,7 +108,7 @@ describe("tip of the day's memory", () => {
   });
 
   it("storage refusing writes or holding nonsense: a fresh state, kept for the visit", async () => {
-    store.setItem("stitchwork.tips", "{broken");
+    store.setItem("xbird.tips", "{broken");
     expect(new TipsService().state.shown).toEqual({});
     vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => { throw new Error("full"); } });
     const t = new TipsService();

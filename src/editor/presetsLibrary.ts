@@ -2,6 +2,7 @@ import { shortId } from "@/core/pattern/createPattern";
 import { cleanPreset, isBuiltInPreset, MAX_PRESETS, OWN_PRESET, type PatternUses, type UsesPreset } from "@/core/presets/presets";
 import { account } from "@/persistence/cloud/accountPatterns";
 import { accountPresetApi } from "@/persistence/cloud/accountPresets";
+import { type KeyName, local } from "@/core/storageKey";
 
 /*
  * My presets for a new pattern (SPEC §15.64): saved from the New dialog or the side panel. Signed in they're the
@@ -9,23 +10,23 @@ import { accountPresetApi } from "@/persistence/cloud/accountPresets";
  * the account at the next sign-in. Also remembered here: the preset last used, which the New dialog opens on.
  */
 
-const PRESETS_KEY = "stitchwork.myPresets";
+const PRESETS_KEY = "myPresets";
 /** Of this browser's copies, the ones the account has (the rest were saved signed out, or before it was reached). */
-const SYNCED_KEY = "stitchwork.myPresetsSynced";
-const LAST_KEY = "stitchwork.lastPreset";
+const SYNCED_KEY = "myPresetsSynced";
+const LAST_KEY = "lastPreset";
 
-function read<T>(key: string, fallback: T): T {
+function read<T>(key: KeyName, fallback: T): T {
   try {
-    const v = localStorage.getItem(key);
+    const v = local.get(key);
     return v === null ? fallback : (JSON.parse(v) as T);
   } catch {
     return fallback;
   }
 }
 
-function write(key: string, v: unknown) {
+function write(key: KeyName, v: unknown) {
   try {
-    localStorage.setItem(key, JSON.stringify(v));
+    local.set(key, JSON.stringify(v));
   } catch {
     // private mode: not remembered
   }

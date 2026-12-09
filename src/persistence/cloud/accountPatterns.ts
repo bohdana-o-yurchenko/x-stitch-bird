@@ -1,5 +1,6 @@
 import type { PatternFile } from "@/core/formats/json/serialize";
 import type { PatternRepository, PatternSummary, PictureSync, SaveOptions } from "../ports";
+import { local } from "@/core/storageKey";
 
 /*
  * Patterns in the signed-in user's account (SPEC §15.23), through the app's own API (/api/patterns). Local-first:
@@ -21,12 +22,12 @@ export interface AccountRev {
   pending?: boolean;
 }
 
-const REVS_KEY = "stitchwork.accountRevs";
+const REVS_KEY = "accountRevs";
 
 export const accountRevs = {
   all(): Record<string, AccountRev> {
     try {
-      return JSON.parse(localStorage.getItem(REVS_KEY) || "{}") as Record<string, AccountRev>;
+      return JSON.parse(local.get(REVS_KEY) || "{}") as Record<string, AccountRev>;
     } catch {
       return {};
     }
@@ -39,7 +40,7 @@ export const accountRevs = {
     if (r) all[id] = r;
     else delete all[id];
     try {
-      localStorage.setItem(REVS_KEY, JSON.stringify(all));
+      local.set(REVS_KEY, JSON.stringify(all));
     } catch {}
   },
   /** This browser has changes the account didn't take. */

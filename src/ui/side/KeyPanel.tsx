@@ -13,17 +13,18 @@ import { useUsage } from "./useUsage";
 import { isPointBead } from "@/core/entryKinds/registry";
 import { HelpLink } from "../common/HelpLink";
 import { Button, IconButton, SearchField, Select } from "../kit";
+import { local } from "@/core/storageKey";
 
 const UNIT = { thread: "cell", combo: "cell", bead: "bead", back: "segment", knot: "knot", special: "special" } as const;
 
-const VIEW_KEY = "stitchwork.keyView";
+const VIEW_KEY = "keyView";
 /** From this many entries on, the key gets its search box, sorting and groups. */
 const LONG_KEY = 10;
 const SORTS: readonly KeySort[] = ["added", "number", "used"];
 
 function savedView(): { sort: KeySort; grouped: boolean } {
   try {
-    const v = JSON.parse(localStorage.getItem(VIEW_KEY) || "{}") as { sort?: KeySort; grouped?: boolean };
+    const v = JSON.parse(local.get(VIEW_KEY) || "{}") as { sort?: KeySort; grouped?: boolean };
     return { sort: SORTS.includes(v.sort as KeySort) ? v.sort! : "added", grouped: v.grouped !== false };
   } catch {
     return { sort: "added", grouped: true };
@@ -100,7 +101,7 @@ export function KeyPanel() {
     const next = { ...view, ...patch };
     setView(next);
     try {
-      localStorage.setItem(VIEW_KEY, JSON.stringify(next));
+      local.set(VIEW_KEY, JSON.stringify(next));
     } catch {
       // private mode: the view just isn't remembered
     }

@@ -1,12 +1,13 @@
 import type { Editor } from "../createEditor";
+import { local } from "@/core/storageKey";
 
 /** Photos above this many pixels (24 MP, e.g. 6000 × 4000) are kept as they are, after a word about freezes. */
 export const LARGE_PHOTO_PX = 24_000_000;
-const NO_ASK_KEY = "stitchwork.largePhotoOk";
+const NO_ASK_KEY = "largePhotoOk";
 
 export const largePhotoAsked = () => {
   try {
-    return localStorage.getItem(NO_ASK_KEY) === "1";
+    return local.get(NO_ASK_KEY) === "1";
   } catch {
     return false;
   }
@@ -14,7 +15,7 @@ export const largePhotoAsked = () => {
 
 export function stopAskingLargePhoto() {
   try {
-    localStorage.setItem(NO_ASK_KEY, "1");
+    local.set(NO_ASK_KEY, "1");
   } catch {}
 }
 

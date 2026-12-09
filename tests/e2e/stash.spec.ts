@@ -5,7 +5,7 @@ import { expect, test, type BrowserContext } from "@playwright/test";
 async function signedIn(context: BrowserContext, failFirst = 0) {
   const puts: unknown[] = [], patches: unknown[] = [];
   let failures = 0;
-  await context.addInitScript(() => localStorage.setItem("stitchwork.mode", "stitch"));
+  await context.addInitScript(() => localStorage.setItem("xbird.mode", "stitch"));
   await context.route("**/api/**", (r) => r.fulfill({ json: [] }));
   await context.route("**/api/auth/get-session*", (r) => r.fulfill({ json: { session: { id: "s", userId: "u", expiresAt: new Date(Date.now() + 864e5).toISOString() }, user: { id: "u", email: "e2e@example.com", name: "", emailVerified: true } } }));
   await context.route("**/api/account/access", (r) => r.fulfill({ json: { plan: "pro", admin: true, roles: { design: "use", stitch: "use" } } }));

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { type KeyName, session } from "@/core/storageKey";
 
 /*
  * The Projects list keeps where it was scrolled (this tab only): back from a project — by the browser's Back or by
@@ -9,22 +10,22 @@ import { useEffect, useRef, useState } from "react";
  * it) is drawn.
  */
 
-const KEY = "stitchwork.projectsScroll";
+const KEY = "projectsScroll";
 /** What scrolls: the pages' frame (PagesShell), else the window. */
 const scroller = (): HTMLElement | null => document.querySelector<HTMLElement>("[data-page-scroller]");
-const RETURN = "stitchwork.projectsReturn";
+const RETURN = "projectsReturn";
 
-const read = (k: string) => {
+const read = (k: KeyName) => {
   try {
-    return sessionStorage.getItem(k);
+    return session.get(k);
   } catch {
     return null;
   }
 };
-const write = (k: string, v: string | null) => {
+const write = (k: KeyName, v: string | null) => {
   try {
-    if (v === null) sessionStorage.removeItem(k);
-    else sessionStorage.setItem(k, v);
+    if (v === null) session.remove(k);
+    else session.set(k, v);
   } catch {}
 };
 

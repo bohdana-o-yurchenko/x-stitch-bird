@@ -16,13 +16,14 @@ import { CheckList } from "./CheckList";
 import { CheckResults } from "./CheckResults";
 import s from "./check.module.css";
 import { AsyncView, Button, controlClass, Tabs } from "../kit";
+import { local } from "@/core/storageKey";
 
 /** The tab and each kind's check last open, remembered in this browser. */
-const PREFS = "stitchwork.checkPage";
+const PREFS = "checkPage";
 function readPrefs(): { kind: CheckKind; current: Partial<Record<CheckKind, string>> } {
   const fromUrl = new URLSearchParams(window.location.search).get("file") as CheckKind | null;
   try {
-    const v = JSON.parse(localStorage.getItem(PREFS) ?? "{}") as { kind?: CheckKind; current?: Partial<Record<CheckKind, string>> };
+    const v = JSON.parse(local.get(PREFS) ?? "{}") as { kind?: CheckKind; current?: Partial<Record<CheckKind, string>> };
     return { kind: fromUrl && CHECK_KINDS.includes(fromUrl) ? fromUrl : v.kind && CHECK_KINDS.includes(v.kind) ? v.kind : "oxs", current: v.current ?? {} };
   } catch {
     return { kind: fromUrl && CHECK_KINDS.includes(fromUrl) ? fromUrl : "oxs", current: {} };
@@ -94,7 +95,7 @@ export default function CheckApp() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(PREFS, JSON.stringify({ kind, current: currentIds }));
+      local.set(PREFS, JSON.stringify({ kind, current: currentIds }));
     } catch {}
     const url = new URL(window.location.href);
     url.searchParams.set("file", kind);

@@ -99,7 +99,7 @@ describe("pictures in the account", () => {
     await sync.references.save("here", [win("w1", await b.local.images.put(photo("x")))]);
     await sync.settle();
     expect(server.uploads).toEqual([]);
-    expect(JSON.parse(localStorage.getItem("stitchwork.pictureSync")!).here.dirty).toBeGreaterThan(0);
+    expect(JSON.parse(localStorage.getItem("xbird.pictureSync")!).here.dirty).toBeGreaterThan(0);
   });
 
   it("signed out, changes wait; signing in sends them", async () => {
@@ -122,7 +122,7 @@ describe("pictures in the account", () => {
     await one.references.save("p", [win("w1", img)]);
     await one.settle();
     localStorage.clear?.();
-    localStorage.removeItem("stitchwork.pictureSync");
+    localStorage.removeItem("xbird.pictureSync");
     const second = browser();
     const two = accountPictures(second.local);
     expect(await two.references.load("p")).toMatchObject([{ id: "w1", image: img }]);
