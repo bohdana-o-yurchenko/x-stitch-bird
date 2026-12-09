@@ -5,7 +5,7 @@ import { cleanProgress } from "../projects/progress";
 import { cleanProject } from "../projects/projects";
 import { cleanStashItem } from "../stash/stash";
 import { cleanWant } from "../stash/wants";
-import { cleanPrices } from "../stash/prices";
+import { cleanPriceRecord } from "../stash/prices";
 import { cleanCheck, cleanOwnColour, cleanOwnPreset, cleanOwnSpecial, cleanTips } from "./moved";
 
 /*
@@ -34,8 +34,8 @@ export const ITEM_KINDS = {
   stash: kind({ clean: cleanStashItem, max: 5000, role: "stitch" }),
   /** The shopping list by hand: colours and fabric one means to buy (BACKLOG B61). */
   want: kind({ clean: cleanWant, max: 2000, role: "stitch" }),
-  /** What one usually pays: one record, prices by brand, series and cut (BACKLOG B56). */
-  price: kind({ clean: cleanPrices, max: 1, role: "stitch" }),
+  /** What one usually pays (BACKLOG B56): a record per key — a brand's skein, a series' pack, a cut, the currency (B68 017). */
+  price: kind({ clean: cleanPriceRecord, max: 2000, role: "stitch" }),
   /** Projects: a pattern being stitched, its materials and status (SPEC §15.71). */
   project: kind({ clean: cleanProject, max: 300, role: "stitch", children: ["progress"] }),
   /** A project's progress, one row per day (SPEC §15.74). */

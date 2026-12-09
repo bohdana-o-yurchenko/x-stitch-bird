@@ -11,7 +11,7 @@ import type { SyncEngine, Transport } from "./engine";
  */
 
 /** The kinds kept by the records engine so far (they move over one at a time, §8 step B). */
-export const ENGINE_KINDS: readonly ItemKindId[] = ["stash", "want", "project", "progress"];
+export const ENGINE_KINDS: readonly ItemKindId[] = ["stash", "want", "project", "progress", "price"];
 /** Worked out on each device, never synced (§7.4). */
 const LOCAL_FIELDS: Partial<Record<ItemKindId, readonly string[]>> = { project: ["needs", "needsAt"] };
 

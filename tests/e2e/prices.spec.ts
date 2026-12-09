@@ -1,6 +1,6 @@
 // B56: prices — set once (by brand, bead series, cut of fabric), the total on the shopping list and on a project.
 import { expect, test, type Page } from "@playwright/test";
-import { pullPage } from "./account";
+import { seed, signedInAccount } from "./account";
 
 const project = {
   id: "project:abcd1234", name: "Storks", status: "planned", sources: { fabric: "stash", floss: "stash", beads: "stash" }, overrides: {}, extra: {}, created: 1, stitches: 24000,
@@ -11,21 +11,11 @@ const project = {
   },
 };
 
-/** Signed in with one project, nothing in the stash; prices kept as the server would. */
+/** Signed in with one project, nothing in the stash; prices kept by the model account (records, B68 017). */
 async function signedIn(page: Page) {
-  let prices: unknown[] = [];
-  await page.route("**/api/**", (r) => r.fulfill({ json: [] }));
-  await page.route("**/api/auth/get-session*", (r) => r.fulfill({ json: { session: { id: "s", userId: "u", expiresAt: new Date(Date.now() + 864e5).toISOString() }, user: { id: "u", email: "e2e@example.com", name: "", emailVerified: true } } }));
-  await page.route("**/api/account/access", (r) => r.fulfill({ json: { plan: "pro", admin: true, roles: { design: "use", stitch: "use" } } }));
+  const account = await signedInAccount(page.context());
+  seed(account.server, "project", [project]);
   await page.route("**/api/usage", (r) => r.fulfill({ json: { patterns: 3, maxPatterns: 500, photos: 1, maxPhotos: 2147483648, plan: "pro" } }));
-  // the account's records come by the records engine's pull (B68): the project
-  const pull = pullPage({ project: [project] });
-  await page.route("**/api/sync/pull*", (r) => r.fulfill({ json: pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)) }));
-  await page.route("**/api/items/price**", (r) => {
-    if (r.request().method() !== "PUT") return r.fulfill({ json: prices });
-    prices = [r.request().postDataJSON()];
-    return r.fulfill({ json: { ok: true } });
-  });
 }
 
 test("prices are set once and summed: the shopping list, a project's to buy and all its materials (B56)", async ({ page }) => {

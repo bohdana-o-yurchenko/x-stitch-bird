@@ -1,5 +1,6 @@
 import { itemKind, MAX_CHANGES, type ItemChanges, type ItemKindId } from "@/core/items/items";
 import { sql, transaction } from "./db";
+import { PRICES_ID, splitPrices, type Prices } from "@/core/stash/prices";
 
 /* One user's own things (SPEC §15.69–15.71), a list per kind, in `user_items`. Every query is scoped to the user. */
 
@@ -37,8 +38,24 @@ export function cleanChanges(kind: ItemKindId, v: unknown, prev: ReadonlyMap<str
   return { put: put as { id: string }[], remove: remove as string[] };
 }
 
+/**
+ * Prices written as the one record of before (an app from before B68 017): split into their keys here, the keys it no
+ * longer has removed — so an old tab's change lands where the new app reads it.
+ */
+async function splitOldPrices(userId: string, c: ItemChanges<{ id: string }>): Promise<ItemChanges<{ id: string }>> {
+  const old = c.put.find((x) => x.id === PRICES_ID) as Prices | undefined;
+  if (!old) return c;
+  const split = splitPrices(old), ids = new Set(split.map((r) => r.id));
+  const had = await sql`select id from user_items where user_id = ${userId} and kind = 'price' and deleted_at is null and id like 'price:%'`;
+  return {
+    put: [...c.put.filter((x) => x.id !== PRICES_ID), ...split],
+    remove: [...c.remove, PRICES_ID, ...had.map((r) => r.id as string).filter((id) => !ids.has(id))],
+  };
+}
+
 /** Saves (new or changed) and removes in one go; false — nothing changed — when the account would hold too many. */
-export async function changeItems(userId: string, kind: ItemKindId, c: ItemChanges<{ id: string }>): Promise<boolean> {
+export async function changeItems(userId: string, kind: ItemKindId, given: ItemChanges<{ id: string }>): Promise<boolean> {
+  const c = kind === "price" ? await splitOldPrices(userId, given) : given;
   const ids = c.put.map((x) => x.id);
   const [{ n }] = (await sql`
     select count(*)::int as n from user_items
