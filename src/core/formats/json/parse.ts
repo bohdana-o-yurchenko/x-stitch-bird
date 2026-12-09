@@ -11,6 +11,7 @@ import { cleanSpecialDef, cleanSpecialsOn } from "../../specials/specials";
 import { XBIRD_VERSION, type FileVersion, type PatternFile } from "./serialize";
 import { cleanSetting, isBaseId, SETTING_IDS } from "../../calculator/fabric";
 import { cleanFabricRef } from "../../fabrics/ref";
+import { isAppId } from "../brand";
 
 export class PatternFormatError extends Error {}
 
@@ -54,7 +55,7 @@ function cleanGrid(raw: unknown): GridNumbering {
 
 /** A chart can't be bigger than the app makes one (SPEC: 5..500): a file claiming more would only exhaust memory. */
 const fits = (d: PatternFile) => d.w <= MAX_SIZE && d.h <= MAX_SIZE;
-const isDoc = (d: unknown): d is PatternFile => !!d && typeof d === "object" && (d as PatternFile).app === "stitchwork" && !!(d as PatternFile).w && !!(d as PatternFile).h && fits(d as PatternFile);
+const isDoc = (d: unknown): d is PatternFile => !!d && typeof d === "object" && isAppId((d as PatternFile).app) && !!(d as PatternFile).w && !!(d as PatternFile).h && fits(d as PatternFile);
 
 /** The versions a .xbird file carries, oldest first; anything malformed is skipped. */
 export function cleanVersions(raw: unknown): FileVersion[] {

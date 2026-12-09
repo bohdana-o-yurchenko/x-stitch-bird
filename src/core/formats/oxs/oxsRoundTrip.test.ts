@@ -210,6 +210,18 @@ describe("OXS: this app's own file comes back as it was (SPEC §15.42)", () => {
     expect([...q.layers.knots].sort((a, b) => a.x - b.x)).toEqual([...p.layers.knots].sort((a, b) => a.x - b.x));
   });
 
+  it("this app's own attributes are read under both names: xbird_* (B68 R4b) and stitchwork_* (before)", () => {
+    const xml = exportOxs(everything());
+    const asOld = xml.replace(/ xbird(_\w+)?=/g, " stitchwork$1=");
+    const asNew = xml.replace(/ stitchwork(_\w+)?=/g, " xbird$1=");
+    expect(asOld).toMatch(/ stitchwork_materials=/);
+    expect(asNew).toMatch(/ xbird_materials=/);
+    expect(asNew).not.toMatch(/ stitchwork(_\w+)?=/);
+    const a = importOxs(asOld, ALL_SYMBOLS).pattern, b = importOxs(asNew, ALL_SYMBOLS).pattern;
+    const same = (p: typeof a) => ({ key: p.key, customs: p.customs, specialDefs: p.specialDefs, brands: p.brands, beads: [...p.layers.beads], partials: [...p.layers.partials], segments: p.layers.segments, knots: p.layers.knots, specials: p.layers.specials });
+    expect(same(b)).toEqual(same(a));
+  });
+
   it("names colours by brand when the pattern has several, or one other apps don't assume; by code alone otherwise", () => {
     const xml = exportOxs(everything());
     expect(xml).toContain('number="DMC 310"');

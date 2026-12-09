@@ -1,5 +1,6 @@
 import { serializePattern, type PatternFile } from "../json/serialize";
 import type { Pattern } from "../../pattern/types";
+import { isAppId } from "../brand";
 import type { PdfWriter } from "./pdfWriter";
 
 /*
@@ -28,7 +29,7 @@ export function patternFromAttachments(files: readonly Uint8Array[]): PatternFil
   for (const data of files) {
     try {
       const doc = JSON.parse(new TextDecoder().decode(data)) as PatternFile;
-      if (doc?.app === "stitchwork" && Array.isArray(doc.pal)) return doc;
+      if (isAppId(doc?.app) && Array.isArray(doc.pal)) return doc;
     } catch {
       // not ours
     }

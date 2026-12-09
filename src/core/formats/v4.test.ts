@@ -67,6 +67,11 @@ describe("JSON v4", () => {
     expect(pattern.key.slice(1)).toEqual([{ t: "thread", src: "dmc:310", n: 3, st: "full", sym: "sym:circle" }, { t: "bead", src: "bead:00557", sym: "sym:square" }]);
   });
 
+  it("reads a file under the app's name now and its old one (B68 R4a)", () => {
+    const file = (app: string) => ({ app, w: 2, h: 1, pal: [{ id: "dmc:310", sym: "●" }], s: "1,0", strands: 2 });
+    expect(parsePattern(file("xbird"), ALL_SYMBOLS).pattern.key).toEqual(parsePattern(file("stitchwork"), ALL_SYMBOLS).pattern.key);
+  });
+
   it("rejects files that are not Stitchwork patterns", () => {
     expect(() => parsePattern({ app: "other" }, ALL_SYMBOLS)).toThrow();
   });

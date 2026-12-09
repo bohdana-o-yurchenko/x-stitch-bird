@@ -8,6 +8,7 @@ import { snapHalf } from "../../geometry/geometry";
 import { cornerAt } from "./partials";
 import { parseXml, type XmlElement } from "./xml";
 import { nameImported } from "../../pattern/meta";
+import { ours } from "../brand";
 
 export class OxsFormatError extends Error {}
 
@@ -135,14 +136,14 @@ export function importOxs(text: string, symbols: readonly string[], opts: OxsImp
   if (pr.attrs.instructions) p.meta.instructions = pr.attrs.instructions;
   // this app's own: the pattern's brands (SPEC §15.42)
   try {
-    const m = pr.attrs.stitchwork_materials ? (JSON.parse(pr.attrs.stitchwork_materials) as Materials) : null;
+    const mat = ours(pr.attrs, "materials"), m = mat ? (JSON.parse(mat) as Materials) : null;
     if (m && Array.isArray(m.brands) && Array.isArray(m.beadBrands)) applyMaterials(p, m);
   } catch {
     // someone else's file, or broken: the brands the colours have
   }
   // this app's own: your own special stitches the chart has (SPEC §15.58)
   try {
-    const own = pr.attrs.stitchwork_specials ? (JSON.parse(pr.attrs.stitchwork_specials) as unknown[]) : [];
+    const spec = ours(pr.attrs, "specials"), own = spec ? (JSON.parse(spec) as unknown[]) : [];
     for (const raw of Array.isArray(own) ? own : []) {
       const d = cleanSpecialDef(raw);
       if (d) (p.specialDefs ??= {})[d.id] = d;
@@ -162,7 +163,7 @@ export function importOxs(text: string, symbols: readonly string[], opts: OxsImp
     }
     const strands = clamp(Number(it.attrs.strands), 1, 6, 2), bs = clamp(Number(it.attrs.bsstrands), 1, 6, 1);
     // this app's own file: exactly what it was — its own colours, blends and floss + bead under their ids
-    const exact = exactOf(it.attrs.stitchwork);
+    const exact = exactOf(ours(it.attrs, ""));
     if (exact) {
       Object.assign(p.customs, exact.customs ?? {});
       exactCustoms += Object.keys(exact.customs ?? {}).length;
@@ -258,7 +259,7 @@ export function importOxs(text: string, symbols: readonly string[], opts: OxsImp
       continue;
     }
     // this app's own bead between cells (SPEC §15.42)
-    const px = Number(o.attrs.stitchwork_x), py = Number(o.attrs.stitchwork_y);
+    const px = Number(ours(o.attrs, "x")), py = Number(ours(o.attrs, "y"));
     if (t.startsWith("bead") && Number.isFinite(px) && Number.isFinite(py)) {
       const v = key(o.attrs.palindex, "pointBead");
       if (v) knots.push({ ...snapHalf({ x: px, y: py }, { w, h }), k: v });
@@ -289,17 +290,17 @@ export function importOxs(text: string, symbols: readonly string[], opts: OxsImp
       continue;
     }
     // this app's own floss + bead between cells, written as its tacking stitch (SPEC §15.42)
-    const px = Number(b.attrs.stitchwork_x), py = Number(b.attrs.stitchwork_y);
+    const px = Number(ours(b.attrs, "x")), py = Number(ours(b.attrs, "y"));
     if (Number.isFinite(px) && Number.isFinite(py) && items.get(b.attrs.palindex ?? "")?.exact) {
       const v = key(b.attrs.palindex, "pointBead");
       if (v) knots.push({ ...snapHalf({ x: px, y: py }, { w, h }), k: v });
       continue;
     }
     // this app's own special stitch: its first line says which and where; the others are its lines (SPEC §15.58)
-    const group = b.attrs.stitchwork_special, item = items.get(b.attrs.palindex ?? "");
+    const group = ours(b.attrs, "special"), item = items.get(b.attrs.palindex ?? "");
     if (group !== undefined && item?.exact?.entries.some((e) => e.t === "special")) {
-      const at = (b.attrs.stitchwork_block ?? "").split(",").map(Number), turn = (b.attrs.stitchwork_turn ?? "").split(",").map(Number);
-      const def = b.attrs.stitchwork_def, v = key(b.attrs.palindex, "special");
+      const at = (ours(b.attrs, "block") ?? "").split(",").map(Number), turn = (ours(b.attrs, "turn") ?? "").split(",").map(Number);
+      const def = ours(b.attrs, "def"), v = key(b.attrs.palindex, "special");
       if (at.length === 4 && at.every(Number.isInteger) && def && specialDef(p, def) && v) {
         const sp: SpecialStitch = { x: at[0]!, y: at[1]!, w: at[2]!, h: at[3]!, def, k: v, ...(turn.length === 4 && turn.every((n) => n === 0 || n === 1 || n === -1) ? { m: turn as SpecialStitch["m"] } : {}) };
         if (sp.x >= 0 && sp.y >= 0 && sp.x + sp.w <= w && sp.y + sp.h <= h) {

@@ -3,10 +3,12 @@ import type { KeyMap } from "../../layers/types";
 import { DEFAULT_GRID } from "../../pattern/createPattern";
 import type { CustomColor, KeyEntry, LayerId, Pattern, SpecialDef } from "../../pattern/types";
 import { SETTING_IDS } from "../../calculator/fabric";
+import type { AppId } from "../brand";
 
 /** Stitchwork JSON document. v4 only adds optional fields to v3 (SPEC §9.3, §15). */
 export interface PatternFile {
-  app: "stitchwork";
+  /** "xbird"; files written before B68 R4b say "stitchwork" — both read. */
+  app: AppId;
   /** Pattern-data schema shared with the single-file app (v1–v4). */
   v: number;
   /** .xbird file format version (XBIRD_VERSION); files without it are version 1. */

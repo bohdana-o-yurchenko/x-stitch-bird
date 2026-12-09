@@ -8,6 +8,7 @@ import { PLAN_LIMITS } from "@/core/access/access";
 import { planOf } from "./access";
 import { collectPictures } from "./pictures";
 import { assets } from "./storage";
+import { isAppId } from "@/core/formats/brand";
 
 /** One user's saved patterns in Postgres (SPEC §15.23). Every query is scoped to the user. */
 
@@ -63,7 +64,7 @@ export async function getPattern(userId: string, id: string): Promise<{ doc: Pat
 /** A pattern file as the app writes it; anything else is refused. */
 export function validPattern(v: unknown, id: string): v is PatternFile {
   const d = v as Partial<PatternFile> | null;
-  return !!d && d.app === "stitchwork" && d.id === id && typeof d.name === "string" && Number.isInteger(d.w) && Number.isInteger(d.h) && d.w! <= MAX_SIZE && d.h! <= MAX_SIZE && JSON.stringify(d).length < MAX_DOC;
+  return !!d && isAppId(d.app) && d.id === id && typeof d.name === "string" && Number.isInteger(d.w) && Number.isInteger(d.h) && d.w! <= MAX_SIZE && d.h! <= MAX_SIZE && JSON.stringify(d).length < MAX_DOC;
 }
 
 export type PutResult =
