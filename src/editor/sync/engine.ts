@@ -515,6 +515,8 @@ export class SyncEngine {
     const o = classify(a);
     if (o.do === "retry") throw new Transient(o.why === "offline" || o.why === "timeout", o.after);
     if (o.do === "stop") throw new Stop(o.error);
+    // a 2xx without the stored record (a proxy, an older server's page) isn't an answer to go on: tried again
+    if (o.do === "ok" && typeof o.record?.rev !== "number") throw new Transient(false);
     this.connectFailures = 0;
     return o;
   }

@@ -22,8 +22,7 @@ export type Answer = { status: number; body?: unknown; retryAfter?: number | nul
 export function classify(a: Answer): Outcome {
   if ("thrown" in a) return { do: "retry", why: a.thrown };
   const body = (a.body ?? {}) as { error?: unknown; record?: SyncRecord };
-  // a 2xx without the stored record (a proxy, a page of an older server) isn't an answer to go on: tried again
-  if (a.status >= 200 && a.status < 300) return a.body && typeof (a.body as SyncRecord).rev === "number" ? { do: "ok", record: a.body as SyncRecord } : { do: "retry", why: "server" };
+  if (a.status >= 200 && a.status < 300) return { do: "ok", record: a.body as SyncRecord };
   if (a.status === 429) return { do: "retry", why: "busy", ...(a.retryAfter ? { after: a.retryAfter * 1000 } : {}) };
   if (a.status >= 500 && a.status !== 507) return { do: "retry", why: "server" };
   const code: SyncError | null = isSyncError(body.error) ? body.error : null;
