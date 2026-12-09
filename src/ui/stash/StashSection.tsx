@@ -49,12 +49,11 @@ export function useStashShort() {
  */
 export function StashSection({ refId, entry, kind }: { refId: string; entry?: ColorEntry; kind: "thread" | "bead" | "fabric" }) {
   const t = useTranslations("stash");
-  const { items, level, failed } = useStash();
-  // a change that couldn't be saved (the stash was read, then a save failed): said once, as every failed change is
-  const saveFailed = failed && !!items;
+  const { items, level, failed, notSaved } = useStash();
+  // changes that haven't reached the account after several tries (kept, tried again): said once, as every failed change is
   useEffect(() => {
-    if (saveFailed) showToast(t("notSaved"));
-  }, [saveFailed, t]);
+    if (notSaved) showToast(t("notSaved"));
+  }, [notSaved, t]);
   const amount = useAmount();
   const plan = usePlan();
   if (level === "none") return null;

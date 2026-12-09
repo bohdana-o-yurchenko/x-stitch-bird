@@ -27,6 +27,6 @@ export function accountItems<K extends ItemKindId>(kind: K) {
     save: async (item: ItemOf<K>): Promise<boolean> => !!(await call(`${kind}/${encodeURIComponent(item.id)}`, { method: "PUT", ...json(item) })),
     remove: async (id: string): Promise<boolean> => !!(await call(`${kind}/${encodeURIComponent(id)}`, { method: "DELETE" })),
     /** Many at once, all or none. */
-    change: async (put: ItemOf<K>[], remove: string[] = []): Promise<boolean> => !!(await call(kind, { method: "PATCH", ...json({ put, remove }) })),
+    change: async (put: ItemOf<K>[], remove: string[] = [], opts: { keepalive?: boolean } = {}): Promise<boolean> => !!(await call(kind, { method: "PATCH", ...json({ put, remove }), ...opts })),
   };
 }

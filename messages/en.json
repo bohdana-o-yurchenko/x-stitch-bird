@@ -2205,7 +2205,7 @@
     "inStash": "In my stash",
     "loading": "Loading…",
     "unreachable": "The stash can’t be reached — try again later.",
-    "notSaved": "A change couldn’t be saved — check the connection.",
+    "notSaved": "Not saved yet — the changes are kept here and sent again once the connection is back.",
     "none": "none yet",
     "amount_skein": "{n, plural, one {# skein} other {# skeins}}",
     "amount_metre": "{n} m",
