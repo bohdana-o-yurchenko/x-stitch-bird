@@ -28,6 +28,8 @@ import type { Ctx } from "@/render/primitives/cells";
 import { strokeLineStyle } from "@/render/primitives/lineStyles";
 import { downloadFile, isImageFile, isPatternFile, isPdfFile, readText } from "@/platform/files";
 import { pdfAttachments, pdfContent } from "@/platform/pdf";
+import { PATTERN_EXT, safeName } from "./fileNames";
+export { PATTERN_EXT, safeName };
 import { canvasToBlob, downscaleToBlob, loadImage } from "@/platform/images";
 import { photoFits } from "../images/photoRoom";
 import { accountPatternApi } from "@/persistence";
@@ -40,9 +42,7 @@ import { loadPrintOptions, savePrintOptions } from "../printOptions";
 export type ExportFormat = "png-both" | "png-symbols" | "png-symbols-ink" | "png-color" | "png-stitched" | "csv" | "oxs" | "pattern";
 
 /** Extension of our own pattern files. Older files ended in `.json`; they hold the same text and still open. */
-export const PATTERN_EXT = "xbird";
 
-export const safeName = (p: Pick<Pattern, "name">) => (p.name || "pattern").replace(/[^\p{L}\p{N}\- ]+/gu, "").trim().replace(/\s+/g, "-") || "pattern";
 
 function offer(ed: Editor, filename: string, data: string | Blob, ext: string) {
   try {

@@ -11,19 +11,22 @@ import type { CustomColor } from "@/core/pattern/types";
 import { pictureIdsOf } from "@/persistence";
 import { account, accountApi, accountPatternApi, accountThreadApi, accountUsageApi, createPersistence, versionApi, type AccountUsage, type Persistence, type PatternSummary } from "@/persistence";
 import { downloadFile } from "@/platform/files";
-import { exportOxs } from "@/core/formats/oxs/exportOxs";
 import type { Translate } from "@/core/labels/keyLabel";
-import { chartImageOf, chartPdfOf, pdfFonts, PATTERN_EXT, readPatternFileWith, safeName, type ImageFormat } from "./actions/importExport";
-import { exportCsv } from "@/core/formats/csv/exportCsv";
-import { checkPatternKeeper, patternKeeperPdf } from "@/core/formats/pdf/patternKeeper";
+import type { ImageFormat } from "./actions/importExport";
+import { PATTERN_EXT, safeName } from "./actions/fileNames";
 import { shoppingList } from "@/core/calculator/shopping";
 import { ImageService } from "./images/ImageService";
-import { renderChartImage } from "@/render/exportChart";
-import { defaultCanvasTheme } from "@/render/theme";
 import { forgetAccountPresets } from "./presetsLibrary";
 import { forgetAccountSpecials } from "./specialsLibrary";
 import { isProjectColour, sameThread } from "./threads/inventory";
 import { fetchCached, forgetCached, forgetCachedKey, peek, updateCached } from "./sessionCache";
+
+/*
+ * What exports and reads files (every exporter, the chart renderer, the PDF and .oxs readers) comes by import() when
+ * it's used — never with this module, which every page loads for its lists (B68 §19 W5).
+ */
+const files = () => import("./actions/importExport");
+const readPatternFileWith: typeof import("./actions/importExport").readPatternFileWith = async (...a) => (await files()).readPatternFileWith(...a);
 
 /*
  * Saved patterns outside the editor (SPEC §15.26, the My patterns page): this browser's and, signed in, the
@@ -77,7 +80,8 @@ export async function forgetAccountHere(persistence: Persistence): Promise<strin
 
 export function createLibrary(persistence: Persistence = createPersistence()) {
   /** A colour picture of a pattern file, its long side about PREVIEW_SIZE pixels. */
-  function draw(doc: unknown): HTMLCanvasElement {
+  async function draw(doc: unknown): Promise<HTMLCanvasElement> {
+    const [{ renderChartImage }, { defaultCanvasTheme }] = await Promise.all([import("@/render/exportChart"), import("@/render/theme")]);
     const { pattern } = parsePattern(doc, ALL_SYMBOLS);
     const cell = Math.max(1, Math.floor(PREVIEW_SIZE / Math.max(pattern.w, pattern.h)));
     return renderChartImage(pattern, buildPalette(pattern), "color", defaultCanvasTheme, { heading: "", key: [] }, cell);
@@ -86,7 +90,7 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
   /** …of a pattern kept in this browser. */
   async function drawPreview(id: string): Promise<HTMLCanvasElement | null> {
     const doc = await persistence.patterns.load(id);
-    return doc ? draw(doc) : null;
+    return doc ? await draw(doc) : null;
   }
 
   const images = new ImageService(persistence.images);
@@ -298,7 +302,7 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
         const { pattern } = parsePattern(doc, ALL_SYMBOLS);
         let preview: string | null = null;
         try {
-          preview = draw(doc).toDataURL("image/png");
+          preview = (await draw(doc)).toDataURL("image/png");
         } catch {
           // no canvas: the card shows without a picture
         }
@@ -366,7 +370,7 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
       try {
         const { pattern: read } = await readPatternFileWith(ALL_SYMBOLS, new File([file], name), { unmatched: "project" });
         const pattern = onFabric(read, fabric), title = pattern.name && !/^(Untitled|Imported) pattern$/.test(pattern.name) ? pattern.name : name.replace(/\.[^.]+$/, "");
-        const preview = fabric ? null : await new Promise<Blob | null>((ok) => draw(serializePattern(read)).toBlob(ok, "image/png")).catch(() => null);
+        const preview = fabric ? null : await draw(serializePattern(read)).then((c) => new Promise<Blob | null>((ok) => c.toBlob(ok, "image/png"))).catch(() => null);
         return { name: title, ...(read.meta.designer ? { designer: read.meta.designer } : {}), w: read.w, h: read.h, needs: needsOf(pattern, shoppingList(pattern)), preview };
       } catch {
         return null;
@@ -384,6 +388,9 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
       if (!doc) return "failed";
       try {
         const { pattern } = parsePattern(doc, ALL_SYMBOLS), base = safeName(doc);
+        const [{ exportOxs }, { exportCsv }, { checkPatternKeeper, patternKeeperPdf }, { chartImageOf, chartPdfOf, pdfFonts }, { defaultCanvasTheme }] = await Promise.all([
+          import("@/core/formats/oxs/exportOxs"), import("@/core/formats/csv/exportCsv"), import("@/core/formats/pdf/patternKeeper"), files(), import("@/render/theme"),
+        ]);
         if (as === "oxs") downloadFile(`${base}.oxs`, exportOxs(pattern));
         else if (as === "csv") downloadFile(`${base}-shopping-list.csv`, exportCsv(pattern, shoppingList(pattern), t));
         else if (as === "pdfChart") downloadFile(`${base}-chart.pdf`, await chartPdfOf(pattern, t));
