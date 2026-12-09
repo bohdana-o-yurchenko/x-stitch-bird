@@ -4,6 +4,7 @@ import type { ToBuy } from "../projects/plan";
 import { sourceOf, type FabricNeed, type Project } from "../projects/projects";
 import { DEFAULT_PRECIOSA_SIZE, FABRIC_CUTS, PRECIOSA_SIZES } from "./stash";
 import type { Want } from "./wants";
+import { fields, keepUnknown } from "../items/unknown";
 
 /*
  * Prices (BACKLOG B56): what one usually pays, set for what is bought — never per colour. Floss by its brand, a
@@ -42,12 +43,14 @@ function cleanMap(v: unknown): Record<string, number> | null {
   return out;
 }
 
-/** Prices as stored, cleaned; null when it isn't one. */
+const PRICES_FIELDS = fields("id", "currency", "floss", "beads", "fabric");
+
+/** Prices as stored, cleaned; null when it isn't one. Fields of a newer app are kept (B68 §7.5). */
 export function cleanPrices(v: unknown): Prices | null {
   const x = v as Record<string, unknown> | null;
   if (!x || typeof x !== "object" || x.id !== PRICES_ID || !(CURRENCIES as readonly unknown[]).includes(x.currency)) return null;
   const floss = cleanMap(x.floss), beads = cleanMap(x.beads), fabric = cleanMap(x.fabric);
-  return floss && beads && fabric ? { id: PRICES_ID, currency: x.currency as Currency, floss, beads, fabric } : null;
+  return floss && beads && fabric ? keepUnknown<Prices>(x, { id: PRICES_ID, currency: x.currency as Currency, floss, beads, fabric }, PRICES_FIELDS) : null;
 }
 
 /** Which bead price a colour takes: Mill Hill's by its series (a pack), any other by its brand (Preciosa: a gram). */

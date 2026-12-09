@@ -1,5 +1,6 @@
 import { DMC_BY_CODE } from "../catalog/catalog";
 import { isFabricType, type Fabric, type Look } from "./fabrics";
+import { fields, keepUnknown } from "../items/unknown";
 
 /* One's own fabric (SPEC §15.69): any maker, fabric, type and count, and a colour through DMC or of its own. */
 
@@ -16,14 +17,16 @@ export function cleanLook(v: unknown): Look | null | undefined {
   return undefined;
 }
 
-/** One's own fabric as stored, cleaned; null when it isn't one. */
+const OWN_FABRIC_FIELDS = fields("id", "maker", "line", "article", "type", "count", "code", "colourName", "look", "checked", "own", "material");
+
+/** One's own fabric as stored, cleaned; null when it isn't one. Fields of a newer app are kept (B68 §7.5). */
 export function cleanOwnFabric(v: unknown): Fabric | null {
   const f = v as Partial<Record<keyof Fabric, unknown>> | null;
   if (!f || typeof f !== "object" || typeof f.id !== "string" || !ID.test(f.id)) return null;
   const maker = text(f.maker), line = text(f.line), code = text(f.code ?? "", 30), colourName = text(f.colourName ?? ""), look = cleanLook(f.look);
   const count = typeof f.count === "number" && f.count >= 5 && f.count <= 60 ? Math.round(f.count * 10) / 10 : null;
   if (!maker || !line || code === null || colourName === null || look === undefined || !count || !isFabricType(f.type)) return null;
-  return { id: f.id, maker, line, type: f.type, count, code, colourName, look, checked: false, own: true };
+  return keepUnknown(f, { id: f.id, maker, line, type: f.type, count, code, colourName, look, checked: false, own: true }, OWN_FABRIC_FIELDS);
 }
 
 export const newOwnFabricId = () => `${OWN_FABRIC_PREFIX}${Math.random().toString(36).slice(2, 10)}`;

@@ -1,6 +1,7 @@
 import { skeinMetres } from "../calculator/skeins";
 import type { ColorEntry } from "../color/colorEntry";
 import { canonicalFabricId } from "../fabrics/fabrics";
+import { fields, keepUnknown } from "../items/unknown";
 
 /*
  * My stash (SPEC §15.70): what one has, one entry per floss colour, per bead colour (and Preciosa size), per piece of
@@ -92,8 +93,15 @@ function cleanOrdered<K extends string>(v: unknown, fields: Record<K, (x: unknow
   return Object.keys(out).length ? out : undefined;
 }
 
-/** A stash entry as stored, cleaned; null when it isn't one. */
+const STASH_FIELDS = fields("id", "what", "ref", "skeins", "metres", "scraps", "packs", "loose", "grams", "size", "w", "h", "ordered", "orderedAt", "note");
+
+/** A stash entry as stored, cleaned; null when it isn't one. Fields of a newer app are kept (B68 §7.5). */
 export function cleanStashItem(v: unknown): StashItem | null {
+  const item = cleanStashFields(v);
+  return item && keepUnknown(v, item, STASH_FIELDS);
+}
+
+function cleanStashFields(v: unknown): StashItem | null {
   const x = v as Record<string, unknown> | null;
   if (!x || typeof x !== "object" || typeof x.id !== "string" || !ID.test(x.id) || typeof x.ref !== "string" || !REF.test(x.ref)) return null;
   const note = {

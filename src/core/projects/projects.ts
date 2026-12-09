@@ -3,6 +3,7 @@ import { fabricSizes } from "../calculator/fabric";
 import { patternStats } from "../pattern/stats";
 import type { Pattern } from "../pattern/types";
 import { canonicalFabricId } from "../fabrics/fabrics";
+import { fields, keepUnknown } from "../items/unknown";
 
 /*
  * Projects (SPEC §15.71): a pattern being stitched — its status, and where each material comes from: the kit or one's
@@ -305,7 +306,12 @@ function cleanFabric(v: unknown): ProjectFabric | undefined {
   return { ref: canonicalFabricId(f.ref), name: f.name.slice(0, TEXT), count: f.count };
 }
 
-/** A project as stored, cleaned; null when it isn't one. */
+const PROJECT_FIELDS = fields(
+  "id", "name", "patternId", "file", "fabric", "image", "status", "sources", "overrides", "extra", "subs", "rank", "pins", "starred", "maker",
+  "stitches", "events", "piece", "kit", "note", "needs", "needsAt", "created", "started", "finished",
+);
+
+/** A project as stored, cleaned; null when it isn't one. Fields of a newer app are kept (B68 §7.5). */
 export function cleanProject(v: unknown): Project | null {
   const p = v as Record<string, unknown> | null;
   if (!p || typeof p !== "object" || typeof p.id !== "string" || !/^project:[a-z0-9]{4,24}$/.test(p.id)) return null;
@@ -325,11 +331,11 @@ export function cleanProject(v: unknown): Project | null {
   if (!overrides || !extra || !pins || !subs || (p.needs && !needs) || created === null) return null;
   const opt = (k: "kit" | "note" | "maker") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: (p[k] as string).trim().slice(0, TEXT) } : {});
   const time = (k: "needsAt" | "started" | "finished") => (ms(p[k]) ? { [k]: p[k] as number } : {});
-  return {
+  return keepUnknown(p, {
     id: p.id, name: name.trim(), ...(patternId ? { patternId } : {}), ...(image ? { image } : {}), ...(file ? { file } : {}), ...(fabric ? { fabric } : {}), status: p.status as Status,
     sources: { fabric: s.fabric as Source, floss: s.floss as Source, beads: s.beads as Source },
     overrides, extra, ...(Object.keys(pins).length ? { pins } : {}), ...(Object.keys(subs).length ? { subs } : {}), ...rank, ...stitches,
     ...(p.starred === true ? { starred: true } : {}), ...(events.length ? { events: events as { day: string; status: Status }[] } : {}), ...(typeof p.piece === "string" && REF.test(p.piece.replace(/^stash:/, "")) ? { piece: p.piece } : {}),
     ...opt("kit"), ...opt("maker"), ...opt("note"), needs, ...time("needsAt"), created, ...time("started"), ...time("finished"),
-  };
+  }, PROJECT_FIELDS);
 }
