@@ -113,6 +113,8 @@ test("signed in, the account can't be reached: said so, marks kept on this devic
   await expect(page.getByText(/Sign in.*to keep checks of several apps/)).toHaveCount(0);
   await page.getByTestId("check-item-2").click();
   await page.getByTestId("check-ok").click();
+  // on this device (the account's database here) before the reload
+  await expect.poll(async () => Object.keys((await localRecords<{ marks: object }>(page, "check", "xbird-u-u"))[0]?.marks ?? {}).length).toBe(1);
   await page.reload();
   await expect(page.getByText("1 of 75 checked")).toBeVisible();
 });
