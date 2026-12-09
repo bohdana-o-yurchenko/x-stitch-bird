@@ -1434,7 +1434,22 @@ What it says:
 - The slowed set-up stands for a mid-range phone on mobile data; a fast computer wasn't measured (run with
   `PERF_THROTTLE=1` for it).
 
-Bundle check (W5): see W5 above — the export code on every page (97 KB gz); not yet changed.
+Bundle check (W5): see W5 above — the export code on every page (97 KB gz). **Changed 2026-12-09 (step P, `cacc232`):**
+`editor/library.ts` imports no exporter, file reader or chart renderer at the top; they come by `import()` when used.
+JS on a cold open after it (1 run, the same set-up; the figure counts every script loaded before content, so the
+preview renderer some lists ask for comes back in part):
+
+| Page | JS before (KB gz) | JS after |
+|---|---|---|
+| Projects | 468 | 426 |
+| A project's page | 539 | 498 |
+| Floss (stash) | 510 | 469 |
+| Patterns | 444 | 434 |
+| Ordering | 518 | 477 |
+| Editor, 500 × 650 | 536 | 542 (the editor loads them anyway) |
+
+Content times are unchanged within noise (one run); the requests in a row (W7) and the server's answers still
+decide them, until B (W1).
 
 ---
 
