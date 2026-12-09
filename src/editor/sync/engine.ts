@@ -60,6 +60,8 @@ export interface EngineOptions {
   channel?: { post(m: unknown): void; listen(f: (m: unknown) => void): () => void };
   /** Runs `lead` once this tab holds the sync lock (navigator.locks); absent: always the leader. */
   lock?: (lead: () => void) => void;
+  /** Fields of a kind only this device works out, never synced (a project's needs — §7.4). */
+  localFields?: Partial<Record<ItemKindId, readonly string[]>>;
 }
 
 type Listener = (kinds: ReadonlySet<ItemKindId>) => void;
@@ -219,8 +221,17 @@ export class SyncEngine {
     return r!;
   }
 
+  /** Changes are written one call after another: each runs on what the last one made (I2). */
+  private applying: Promise<unknown> = Promise.resolve();
+
   /** Several changes at once (an order, a finished project's materials): all written in one transaction. */
-  async applyMany(changes: { kind: ItemKindId; id: string; change: string; args: unknown[] }[]): Promise<("done" | "clamped" | "nothing")[]> {
+  applyMany(changes: { kind: ItemKindId; id: string; change: string; args: unknown[] }[]): Promise<("done" | "clamped" | "nothing")[]> {
+    const run = this.applying.then(() => this.applyNow(changes));
+    this.applying = run.catch(() => {});
+    return run;
+  }
+
+  private async applyNow(changes: { kind: ItemKindId; id: string; change: string; args: unknown[] }[]): Promise<("done" | "clamped" | "nothing")[]> {
     await this.ready;
     const def = (c: string) => {
       const d = changeOf(c);
@@ -237,7 +248,7 @@ export class SyncEngine {
         continue;
       }
       const baseRev = this.outboxCache.find((e) => e.kind === c.kind && e.id === c.id)?.baseRev ?? rec.rev;
-      add.push({ kind: c.kind, id: c.id, change: c.change, args: c.args, baseRev, base: baseOf(c.change, seen), changeId: newChangeId(), at: this.now() });
+      add.push({ kind: c.kind, id: c.id, change: c.change, args: c.args, baseRev, base: baseOf(c.change, seen, c.args), changeId: newChangeId(), at: this.now() });
       put.set(key, { ...rec, view: out.item as Item | null });
       results.push(out.clamped ? "clamped" : "done");
     }
@@ -249,6 +260,32 @@ export class SyncEngine {
     this.o.channel?.post({ t: "changed", keys: [...put.values()].map((r) => [r.kind, r.id]) });
     this.schedule(this.o.syncAfter ?? 400);
     return results;
+  }
+
+  /**
+   * Fields only this device works out (a project's needs, §7.4): set on the item here, never sent; kept when a newer
+   * copy comes (`localFields`).
+   */
+  async setLocal(kind: ItemKindId, id: string, next: Item) {
+    await this.ready;
+    const key = recKey(kind, id), rec = this.recs.get(key);
+    if (!rec) return;
+    const fields = this.o.localFields?.[kind] ?? [];
+    const pick = (item: Item | null | undefined) => (item ? ({ ...item, ...Object.fromEntries(fields.map((f) => [f, next[f]])) } as Item) : item);
+    const updated: Rec = { ...rec, server: pick(rec.server) ?? null, ...(rec.view !== undefined ? { view: pick(rec.view) ?? null } : {}) };
+    await this.o.store.write({ put: [updated] });
+    this.recs.set(key, updated);
+    this.changed(new Set([kind]));
+  }
+
+  /** A newer copy keeps what only this device works out (`localFields`) from the one it replaces. */
+  private keepLocal(kind: ItemKindId, id: string, server: Item | null): Item | null {
+    const fields = this.o.localFields?.[kind];
+    const old = this.recs.get(recKey(kind, id));
+    const had = old ? (old.view !== undefined ? old.view : old.server) : null;
+    if (!fields?.length || !server || !had) return server;
+    const keep = Object.fromEntries(fields.filter((f) => server[f] === undefined && had[f] !== undefined).map((f) => [f, had[f]]));
+    return Object.keys(keep).length ? ({ ...server, ...keep } as Item) : server;
   }
 
   // ——— the cycle ———
@@ -363,7 +400,7 @@ export class SyncEngine {
   /** A newer copy of an item meets what waits for it (§7.7 step 2, §7.9). Null: nothing to store. */
   private merge(r: SyncRecord, entries: Entry[]): { rec: Rec; update: Entry[]; remove: number[]; notices: Notice[] } | null {
     const local = this.recs.get(recKey(r.kind, r.id));
-    const theirs = r.deleted ? null : (r.data as Item | null);
+    const theirs = this.keepLocal(r.kind, r.id, r.deleted ? null : (r.data as Item | null));
     const rec: Rec = { kind: r.kind, id: r.id, rev: r.rev, server: theirs, changedBy: r.changedBy ?? null, v: r.v };
     if (!entries.length) return { rec, update: [], remove: [], notices: [] };
     // our own write coming back
@@ -459,7 +496,8 @@ export class SyncEngine {
   }
 
   /** An item's entries are dealt with: the server's copy stored, entries made after them redone on it (§7.9). */
-  private async finish(rec: Rec, server: Item | null, rev: number, done: number[], problems: Problem[]) {
+  private async finish(rec: Rec, answer: Item | null, rev: number, done: number[], problems: Problem[]) {
+    const server = this.keepLocal(rec.kind, rec.id, answer);
     const left = (await this.o.store.outbox()).filter((e) => e.kind === rec.kind && e.id === rec.id && !done.includes(e.key!));
     const next: Rec = { kind: rec.kind, id: rec.id, rev, server, changedBy: rec.changedBy ?? null, ...(rec.v !== undefined ? { v: rec.v } : {}) };
     if (left.length) next.view = rebase(server, left).view;

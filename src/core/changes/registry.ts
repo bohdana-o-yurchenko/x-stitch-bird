@@ -1,5 +1,7 @@
 import type { ChangeDef } from "./change";
+import { genericChanges } from "./generic";
 import { STASH_CHANGES } from "./stash";
+import { ITEM_KINDS, type ItemKindId } from "../items/items";
 
 /*
  * Every named change, by name (B68 §7.3): an outbox entry keeps the name and the arguments, and is redone through
@@ -7,6 +9,8 @@ import { STASH_CHANGES } from "./stash";
  * changes listed here.
  */
 export const CHANGES: Readonly<Record<string, ChangeDef<{ id: string }, never[]>>> = {
+  // put, remove and patch for every kind; a kind's own changes over them (the stash's put keeps an empty entry out)
+  ...Object.assign({}, ...(Object.keys(ITEM_KINDS) as ItemKindId[]).map((k) => genericChanges(k))),
   ...(STASH_CHANGES as unknown as Record<string, ChangeDef<{ id: string }, never[]>>),
 };
 

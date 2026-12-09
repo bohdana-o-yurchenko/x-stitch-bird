@@ -59,3 +59,10 @@ export async function asInstalled(context: BrowserContext) {
     };
   });
 }
+
+/** A pull's one page with these records (kind → documents), for specs that answer the routes themselves. */
+export function pullPage(records: Partial<Record<ItemKindId, ({ id: string } & Record<string, unknown>)[]>>) {
+  let seq = 0;
+  const list = Object.entries(records).flatMap(([kind, items]) => items!.map((data) => ({ kind, id: data.id, v: 1, rev: 1, seq: ++seq, data, deleted: false })));
+  return (since: number) => (since ? { records: [], patterns: [], next: since, more: false } : { records: list, patterns: [], next: seq, more: false });
+}

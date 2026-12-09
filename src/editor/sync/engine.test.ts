@@ -289,3 +289,16 @@ describe("a new device", () => {
     expect(a.e.get("stash", ID)).toBeNull();
   });
 });
+
+describe("changes in a row", () => {
+  it("two applied without waiting: the second runs on what the first made (I2)", async () => {
+    const s = new SyncServer(), a = device(s);
+    await a.ready();
+    const one = a.e.apply("stash", ID, ...step(1)), two = a.e.apply("stash", ID, ...step(2));
+    await Promise.all([one, two]);
+    expect(skeins(a.e)).toBe(3);
+    const { records, outbox } = await a.store.load();
+    expect(records[0]!.view).toMatchObject({ skeins: 3 });
+    expect(outbox).toHaveLength(2);
+  });
+});

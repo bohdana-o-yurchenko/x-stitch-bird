@@ -6,93 +6,25 @@ import { today } from "@/core/projects/progress";
 import { stashStore } from "./stash";
 import { wantsStore } from "./wants";
 import type { PatternSummary } from "@/persistence";
-import { account, accountItems, accountPictureApi } from "@/persistence";
+import { accountPictureApi } from "@/persistence";
+import { recordStore, type RecordState } from "./sync/recordStore";
+import { progressStore } from "./progress";
 import { imageId } from "@/persistence/blobs";
 import { downscaleToBlob, loadImage } from "@/platform/images";
 
 /*
- * Projects in this page (SPEC §15.71): read once per account; a change is saved at once (projects change seldom).
- * Their needs are worked out from the pattern when it has changed since (`needsAt`).
+ * Projects (SPEC §15.71). Their needs are worked out from the pattern when it has changed since (`needsAt`).
  */
 
-const api = accountItems("project");
-type Listener = () => void;
-
-export interface ProjectsState {
-  items: ReadonlyMap<string, Project> | null;
-  failed: boolean;
-}
-
-let state: ProjectsState = { items: null, failed: false };
-/** One save at a time per project, each sending the latest: a change while one is on its way follows it. */
-const saving = new Map<string, Promise<boolean>>();
-function save(id: string): Promise<boolean> {
-  const before = saving.get(id) ?? Promise.resolve(true);
-  const done = before.then(async () => {
-    const p = state.items?.get(id);
-    if (!p) return false;
-    const ok = await api.save(p);
-    if (!ok) emit({ failed: true });
-    return ok;
-  });
-  saving.set(id, done);
-  return done;
-}
-let user: string | null = null;
-const listeners = new Set<Listener>();
-const emit = (next: Partial<ProjectsState>) => {
-  state = { ...state, ...next };
-  listeners.forEach((l) => l());
-};
-
+/** Projects on the records engine (B68 step B): an edit sends only what it changed; their needs stay on this device (§7.4). */
+export type ProjectsState = RecordState<Project>;
+const store = recordStore<Project>("project", { local: ["needs", "needsAt"] });
 export const projectsStore = {
-  subscribe(l: Listener): () => void {
-    listeners.add(l);
-    return () => listeners.delete(l);
-  },
-  get: (): ProjectsState => state,
-  /** Reads again after it couldn't be read (Try again). */
-  reload() {
-    if (!state.failed || !user) return;
-    const who = user;
-    user = null;
-    projectsStore.load(who);
-  },
-  load(next: string | null) {
-    if (next === user) return;
-    user = next;
-    emit({ items: null, failed: false });
-    if (!next) return;
-    // the session says who is signed in: storage may not have been told yet by the page
-    account.signedIn = true;
-    void api.list().then((list) => {
-      if (user !== next) return;
-      emit(list ? { items: new Map(list.map((p) => [p.id, p])) } : { failed: true });
-    });
-  },
-  /** Saves a new project (or one replaced whole); false when it couldn't be. */
-  async put(p: Project): Promise<boolean> {
-    if (!state.items) return false;
-    emit({ items: new Map(state.items).set(p.id, p) });
-    return save(p.id);
-  },
-  /**
-   * Changes a project: `change` applies to the latest one here (two changes in a row never undo each other), shown at
-   * once, saved in order. Resolves when its save is done: false when it couldn't be.
-   */
-  update(id: string, change: Partial<Project> | ((p: Project) => Project)): Promise<boolean> {
-    const was = state.items?.get(id);
-    if (!was) return Promise.resolve(false);
-    const next = typeof change === "function" ? change(was) : { ...was, ...change };
-    emit({ items: new Map(state.items!).set(id, next) });
-    return save(id);
-  },
-  async remove(id: string): Promise<boolean> {
-    if (!state.items || !(await api.remove(id))) return false;
-    const items = new Map(state.items);
-    items.delete(id);
-    emit({ items });
-    return true;
+  ...store,
+  /** Removes a project, and its days of progress with it (the account does the same). */
+  remove(id: string): Promise<boolean> {
+    const days = [...(progressStore.get().byProject?.get(id) ?? [])];
+    return store.applyMany([{ id, change: "project.remove", args: [] }, ...days.map((d) => ({ kind: "progress" as const, id: d.id, change: "progress.remove", args: [] }))]);
   },
 };
 

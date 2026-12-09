@@ -68,7 +68,8 @@ async function serveAccount(context: BrowserContext, server: () => number) {
     // the records engine's pull (B68 step B): the kinds it keeps so far — the stash — as one page from 0, then nothing
     if (path === "/api/sync/pull") {
       const since = Number(url.searchParams.get("since") ?? 0);
-      const records = since ? [] : ACCOUNT.stash.map((data, n) => ({ kind: "stash", id: (data as { id: string }).id, v: 1, rev: 1, seq: n + 1, data, deleted: false }));
+      const moved = (["stash", "want", "project", "progress"] as const).flatMap((kind) => (ACCOUNT[kind] as { id: string }[]).map((data) => ({ kind, data })));
+      const records = since ? [] : moved.map(({ kind, data }, n) => ({ kind, id: data.id, v: 1, rev: 1, seq: n + 1, data, deleted: false }));
       return json(route, { records, patterns: [], next: since || records.length, more: false });
     }
     const items = path.match(/^\/api\/items\/(\w+)$/);

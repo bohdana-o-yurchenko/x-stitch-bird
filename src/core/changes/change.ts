@@ -19,6 +19,8 @@ export interface ChangeDef<T extends { id: string }, A extends unknown[] = unkno
   kind: ItemKindId;
   /** The fields it writes, and how. "*": every field (a whole new item, a removal). */
   writes: Readonly<Record<string, How>>;
+  /** For a change whose fields depend on its arguments (a patch): the ones it sets. */
+  fieldsOf?: (...args: A) => string[];
   /** The change on an item (null: there's none — never made, or deleted). Pure: the input is never changed. */
   run(item: T | null, ...args: A): Outcome<T>;
 }

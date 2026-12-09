@@ -47,7 +47,7 @@ export function noticesFor(theirs: Theirs, entries: readonly Entry[], rebased: R
         if (theirs.rev > e.baseRev) deleting = true;
         continue;
       }
-      const set = def.writes["*"] ? Object.keys({ ...(e.base ?? {}), ...theirs.item }).filter((f) => f !== "id") : setFields(def);
+      const set = def.fieldsOf ? def.fieldsOf(...(e.args as never[])) : def.writes["*"] ? Object.keys({ ...(e.base ?? {}), ...theirs.item }).filter((f) => f !== "id") : setFields(def);
       for (const f of set) if (e.base && !same(e.base[f], theirs.item[f])) fields.add(f);
     }
     if (deleting) out.push({ kind: "deletedChanged", id, by: theirs.changedBy, theirs: theirs.item });

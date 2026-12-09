@@ -3,6 +3,7 @@
 // (≤ 0.01 is allowed only for a font swap).
 import { expect, test, type Page } from "@playwright/test";
 import { openEditor } from "./helpers";
+import { pullPage } from "./account";
 
 const MAX = 0.01;
 test.use({ viewport: { width: 1360, height: 860 } });
@@ -83,7 +84,8 @@ for (const path of ["/en/patterns", "/en/projects"])
     await signedIn(page);
     const later = <T,>(body: T) => new Promise<{ json: T }>((r) => setTimeout(() => r({ json: body }), 900));
     await page.route("**/api/patterns", async (r) => r.fulfill(await later(designs)));
-    await page.route("**/api/items/project", async (r) => r.fulfill(await later(projects)));
+    const pull = pullPage({ project: projects });
+    await page.route("**/api/sync/pull*", async (r) => r.fulfill(await later(pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)))));
     await page.goto(path);
     await settle(page);
     await expect(page.locator("[data-list-head]")).toBeVisible();

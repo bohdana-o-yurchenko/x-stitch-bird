@@ -60,9 +60,10 @@ export function rebase(server: Item | null, entries: readonly Entry[]): Rebased 
 }
 
 /** The fields a change writes, as `item` has them (null: there's none) — kept with the entry as its `base`. */
-export function baseOf(change: string, item: Item | null): Record<string, unknown> | null {
+export function baseOf(change: string, item: Item | null, args: unknown[] = []): Record<string, unknown> | null {
   const def = changeOf(change);
   if (!item || !def) return null;
+  if (def.fieldsOf) return Object.fromEntries(def.fieldsOf(...args).map((f) => [f, item[f]]));
   if (def.writes["*"]) return { ...item };
   return Object.fromEntries(Object.keys(def.writes).map((f) => [f, item[f]]));
 }
