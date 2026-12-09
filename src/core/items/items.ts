@@ -1,4 +1,5 @@
 import type { RoleId } from "../access/access";
+import type { Writing } from "../text/limits";
 import { cleanOwnFabric } from "../fabrics/own";
 import { cleanProgress } from "../projects/progress";
 import { cleanProject } from "../projects/projects";
@@ -13,7 +14,8 @@ import { cleanPrices } from "../stash/prices";
  */
 
 export interface ItemKind<T extends { id: string } = { id: string }> {
-  clean: (v: unknown) => T | null;
+  /** `write`: a new write (texts cut to their limits, B68 §12) over the stored record; none: reading what's stored. */
+  clean: (v: unknown, write?: Writing) => T | null;
   max: number;
   role: RoleId | null;
   /** The thing it belongs to (a project's progress: the project's id). */

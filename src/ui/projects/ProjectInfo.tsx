@@ -15,6 +15,7 @@ import { money } from "../prices/usePrices";
 import { StitchesPlan } from "./Progress";
 import s from "./projects.module.css";
 import { controlClass } from "../kit";
+import { NAME } from "@/core/text/limits";
 
 type Sums = { label: "toBuy" | "all"; lines: PriceLine[] }[];
 
@@ -100,7 +101,7 @@ function Edit({ onClick, title, empty, testId, children }: { onClick: () => void
 }
 
 /** Text shown as it is, edited where it is (a click): Enter or leaving it saves, Esc puts it back. */
-export function InlineText({ value, after, label, placeholder, canEdit, required, numeric, testId, onSave }: {
+export function InlineText({ value, after, label, placeholder, canEdit, required, numeric, testId, max = NAME, onSave }: {
   value: string;
   /** Said after the value, not edited (a unit). */
   after?: string;
@@ -110,6 +111,8 @@ export function InlineText({ value, after, label, placeholder, canEdit, required
   required?: boolean;
   numeric?: boolean;
   testId?: string;
+  /** The longest it may be (B68 §12). */
+  max?: number;
   onSave: (v: string) => Promise<unknown>;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
@@ -127,7 +130,7 @@ export function InlineText({ value, after, label, placeholder, canEdit, required
     if (save && v !== value && (v || !required)) void onSave(v);
   };
   return (
-    <input className={cx(controlClass(), s.inlineInput)} autoFocus value={editing} aria-label={label} placeholder={placeholder} inputMode={numeric ? "numeric" : undefined} data-testid={testId ? `${testId}-input` : undefined}
+    <input className={cx(controlClass(), s.inlineInput)} autoFocus maxLength={max} value={editing} aria-label={label} placeholder={placeholder} inputMode={numeric ? "numeric" : undefined} data-testid={testId ? `${testId}-input` : undefined}
       onChange={(e) => setEditing(e.target.value)} onBlur={() => done(true)} onKeyDown={(e) => {
         if (e.key === "Enter") done(true);
         if (e.key === "Escape") done(false);

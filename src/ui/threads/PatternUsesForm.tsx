@@ -13,6 +13,7 @@ import { BaseSwitch, CountSelect } from "./FabricPick";
 import side from "../side/side.module.css";
 import s from "./threads.module.css";
 import { ButtonGroup, Chip, controlClass, GroupItem, Switch } from "../kit";
+import { NAME } from "@/core/text/limits";
 
 /*
  * What a pattern uses (SPEC §15.63): its kinds of stitches and its materials — the base and count it's stitched on
@@ -242,7 +243,7 @@ function MaterialPick({ kind, compact, brands, choices, defaults, locked, none, 
               );
             })}
             {naming ? (
-              <input className={cx(controlClass(), s.chipNew)} autoFocus placeholder={t("brandName")} aria-label={t("brandName")}
+              <input className={cx(controlClass(), s.chipNew)} autoFocus maxLength={NAME} placeholder={t("brandName")} aria-label={t("brandName")}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();

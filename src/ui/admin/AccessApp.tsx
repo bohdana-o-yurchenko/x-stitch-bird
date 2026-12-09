@@ -14,6 +14,7 @@ import home from "../home/home.module.css";
 import s from "./access.module.css";
 import { Button, ButtonGroup, Checkbox, controlClass, GroupItem, RowsSkeleton, SearchField } from "../kit";
 import { DateField } from "../common/DateField";
+import { NOTE } from "@/core/text/limits";
 
 /** A date input's value from an ISO time, and back (the end of that day, UTC). */
 const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : "");
@@ -118,7 +119,7 @@ function AccountRow({ account, onSaved }: { account: AccountAccess; onSaved: () 
             <DateField value={day(draft.until)} onChange={(v) => setDraft((d) => ({ ...d, until: endOf(v) }))} />
           </label>
         )}
-        <input className={cx(controlClass(), s.note)} placeholder={t("note")} value={draft.note ?? ""} maxLength={200} onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))} />
+        <input className={cx(controlClass(), s.note)} placeholder={t("note")} value={draft.note ?? ""} maxLength={NOTE} onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))} />
       </div>
       {/* roles (SPEC §15.79): one — that mode only; both — the switch; none — designing (an admin: both) */}
       <div className={s.fields} data-testid="access-roles">

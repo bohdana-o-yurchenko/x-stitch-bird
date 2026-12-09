@@ -7,6 +7,7 @@ import { cleanSpecialDef, specialDef } from "../../specials/specials";
 import { snapHalf } from "../../geometry/geometry";
 import { cornerAt } from "./partials";
 import { parseXml, type XmlElement } from "./xml";
+import { nameImported } from "../../pattern/meta";
 
 export class OxsFormatError extends Error {}
 
@@ -125,7 +126,8 @@ export function importOxs(text: string, symbols: readonly string[], opts: OxsImp
   const w = Number(pr.attrs.chartwidth), h = Number(pr.attrs.chartheight);
   if (!(w > 0 && h > 0)) throw new OxsFormatError("no size");
   if (w > MAX_SIZE || h > MAX_SIZE) throw new OxsFormatError(`larger than ${MAX_SIZE} × ${MAX_SIZE}`);
-  const p = createPattern(w, h, pr.attrs.charttitle || "Imported pattern");
+  const p = createPattern(w, h, "Imported pattern");
+  if (pr.attrs.charttitle) nameImported(p, pr.attrs.charttitle);
   const spi = Number(pr.attrs.stitchesperinch);
   p.count = importedCount(spi);
   if (pr.attrs.author) p.meta.designer = pr.attrs.author;

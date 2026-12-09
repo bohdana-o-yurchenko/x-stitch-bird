@@ -15,6 +15,7 @@ import { useCommand, useEditor } from "../hooks/editor";
 import { PdfViewer, type PdfPlace } from "./PdfViewer";
 import s from "./pdfChart.module.css";
 import { AsyncView, Button, Checkbox, Chip, controlClass, Radio, Skeleton, Tabs } from "../kit";
+import { CODE, NAME } from "@/core/text/limits";
 
 /*
  * Another app's PDF chart, read (SPEC §15.48): the steps settle what the reader couldn't — which grids make up the
@@ -305,13 +306,13 @@ function ThreadSearch({ kinds, near, taken, others, onPick }: { kinds: ("thread"
         >
           <p className={ui.hint}>{t("paletteHint")}</p>
           <div className={s.paletteRow}>
-            <label>{t("paletteNumber")}<input className={controlClass()} autoFocus required value={code} onChange={(e) => setCode(e.target.value)} /></label>
+            <label>{t("paletteNumber")}<input className={controlClass()} autoFocus required maxLength={CODE} value={code} onChange={(e) => setCode(e.target.value)} /></label>
             <label>{t("paletteColour")}<input type="color" value={hex} onChange={(e) => setHex(e.target.value.toUpperCase())} /></label>
             <Button type="submit" variant="primary">{t("paletteUse")}</Button>
           </div>
         </form>
       )}
-      {!own && <input className={controlClass()} autoFocus placeholder={t("searchPlaceholder")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && shown[0] && pick(shown[0])} aria-label={t("searchPlaceholder")} />}
+      {!own && <input className={controlClass()} autoFocus maxLength={NAME} placeholder={t("searchPlaceholder")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && shown[0] && pick(shown[0])} aria-label={t("searchPlaceholder")} />}
       {!own && closest && (
         <button type="button" className={s.closest} onClick={() => pick(closest)}>
           <i style={{ background: near! }} /> {t("closest")} <i style={{ background: closest.hex }} /> <b>{label(closest)}</b> {closest.name}

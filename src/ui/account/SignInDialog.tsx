@@ -103,7 +103,7 @@ export function SignInDialog({ onClose, onSignedIn, returnTo }: { onClose: () =>
             <form className={s.form} onSubmit={(e) => { e.preventDefault(); void sendCode(); }}>
               <label className={fieldClass}>
                 {t("email")}
-                <input type="email" autoComplete="email" required autoFocus placeholder={t("emailPlaceholder")} value={email} onChange={(e) => setEmail(e.target.value)} data-testid="sign-in-email" />
+                <input type="email" maxLength={254} autoComplete="email" required autoFocus placeholder={t("emailPlaceholder")} value={email} onChange={(e) => setEmail(e.target.value)} data-testid="sign-in-email" />
               </label>
               {error && <p className={s.error} role="alert">{error}</p>}
               <Button type="submit" variant="primary" className={s.wide} busy={busy} disabled={!email.trim()} testId="sign-in-submit">{busy ? t("sending") : t("sendCode")}</Button>

@@ -12,6 +12,7 @@ import { DeleteButton, cx, ui } from "../common/widgets";
 import { ColourPickDialog } from "./SubDialog";
 import s from "./projects.module.css";
 import { Button, ButtonGroup, GroupItem, NumberField, Table, controlClass } from "../kit";
+import { NOTE } from "@/core/text/limits";
 
 type Need = ThreadNeed | BeadNeed;
 type Unit = "skeins" | "metres";
@@ -104,7 +105,7 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange }: { kin
       )}
       <div className={s.rowsAdd}>
         <Button size="sm" onClick={() => setPicking({})} testId={`add-${kind}`}>{t("addColour")}</Button>
-        <input className={cx(controlClass(), s.typed)} placeholder={t(floss ? (inSkeins ? "typedFlossSkeins" : "typedFloss") : "typedBeads")} aria-label={t("typeCodes")} value={text}
+        <input className={cx(controlClass(), s.typed)} maxLength={NOTE} placeholder={t(floss ? (inSkeins ? "typedFlossSkeins" : "typedFloss") : "typedBeads")} aria-label={t("typeCodes")} value={text}
           onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTyped())} data-testid={`manual-${kind}-input`} />
         {text.trim() && <Button size="sm" onClick={addTyped}>{t("addColours")}</Button>}
       </div>

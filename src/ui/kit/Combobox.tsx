@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type InputHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "./cx";
-import type { ControlSize } from "./control";
+import { TEXT_MAX, type ControlSize } from "./control";
 import { motion } from "./motion";
 import { popoverStyle, usePopover } from "./usePopover";
 import f from "./field.module.css";
@@ -29,7 +29,7 @@ export interface ComboOption {
  * a choice fills it in. `createLabel(text)`: when what's typed is none of the choices, a last row says what Enter will
  * do ("Add brand «…»"). Keyboard: ↓ ↑ move, Enter picks, Esc closes.
  */
-export function Combobox({ value, onChange, options, createLabel, size = "sm", label, testId, className, error, onBlur, onKeyDown, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "size"> & {
+export function Combobox({ value, onChange, options, createLabel, size = "sm", label, testId, className, error, onBlur, onKeyDown, maxLength = TEXT_MAX, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "size"> & {
   value: string;
   onChange: (value: string) => void;
   options: readonly (string | ComboOption)[];
@@ -78,6 +78,7 @@ export function Combobox({ value, onChange, options, createLabel, size = "sm", l
         autoComplete="off"
         className={cx(f.control, size === "md" && f.md, className)}
         value={value}
+        maxLength={maxLength}
         data-testid={testId}
         onChange={(e) => {
           onChange(e.target.value);

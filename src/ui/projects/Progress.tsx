@@ -17,6 +17,7 @@ import s from "./projects.module.css";
 import { Button, ButtonGroup, Card, Checkbox, GroupItem, Menu, NumberField, controlClass, fieldClass, iconButtonClass } from "../kit";
 import { DateField } from "../common/DateField";
 import { showToast } from "../common/PageToast";
+import { NOTE } from "@/core/text/limits";
 
 /*
  * A project's progress (SPEC §15.74): the summary under its title, logging a day, and its history — the chart with
@@ -332,7 +333,7 @@ export function LogDialog({ p, total, doneBefore, entry, onClose }: { p: Project
         )}
         <label className={fieldClass}>
           {t("logNote")}
-          <input className={controlClass()} maxLength={200} placeholder={t("logNoteExample")} value={note} onChange={(e) => setNote(e.target.value)} />
+          <input className={controlClass()} maxLength={NOTE} placeholder={t("logNoteExample")} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
       </div>
     </Modal>

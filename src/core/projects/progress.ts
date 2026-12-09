@@ -1,5 +1,6 @@
 import type { Project, Status } from "./projects";
 import { fields, keepUnknown } from "../items/unknown";
+import { NOTE, storedText, type Writing } from "../text/limits";
 
 /*
  * How far a project is, over time (SPEC §15.74): one entry a day, each what was stitched **that day** — the totals are
@@ -29,7 +30,7 @@ export const progressId = (project: string, day: string) => `progress:${project.
 const PROGRESS_FIELDS = fields("id", "project", "day", "stitches", "done", "minutes", "note");
 
 /** An entry as stored, cleaned; null when it isn't one. Fields of a newer app are kept (B68 §7.5). */
-export function cleanProgress(v: unknown): ProgressEntry | null {
+export function cleanProgress(v: unknown, write?: Writing): ProgressEntry | null {
   const e = v as Record<string, unknown> | null;
   if (!e || typeof e !== "object" || typeof e.project !== "string" || !/^project:[a-z0-9]{4,24}$/.test(e.project) || !isDay(e.day) || e.id !== progressId(e.project, e.day)) return null;
   const n = (x: unknown, max: number) => (x === undefined ? undefined : typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= max ? x : null);
@@ -40,7 +41,7 @@ export function cleanProgress(v: unknown): ProgressEntry | null {
     ...(stitches !== undefined ? { stitches: Math.round(stitches) } : {}),
     ...(done !== undefined ? { done } : {}),
     ...(minutes !== undefined ? { minutes: Math.round(minutes) } : {}),
-    ...(typeof e.note === "string" && e.note.trim() ? { note: e.note.trim().slice(0, 200) } : {}),
+    ...(typeof e.note === "string" && e.note.trim() ? { note: storedText(e.note, NOTE, write, "note") } : {}),
   }, PROGRESS_FIELDS);
 }
 

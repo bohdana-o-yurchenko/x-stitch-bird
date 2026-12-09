@@ -25,6 +25,7 @@ import { Tile, TopCard, TopCards, usePreview } from "../common/Tiles";
 import { useChoice } from "../threads/useChoice";
 import s from "./home.module.css";
 import { Button, buttonClass, Card, cx, controlClass, fieldClass, iconButtonClass, Menu, Preview, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
+import { NAME } from "@/core/text/limits";
 
 type Current = NonNullable<Awaited<ReturnType<Library["current"]>>>;
 
@@ -371,7 +372,7 @@ function RenameDialog({ p, lib, onClose, onDone }: DialogProps) {
     <Modal title={t("renameTitle")} onClose={onClose} buttons={[{ label: td("cancel") }, { label: t("save"), primary: true, disabled: !name.trim(), onClick: save }]}>
       <label className={fieldClass}>
         {t("renameLabel")}
-        <input className={controlClass()} autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && name.trim() && void save().then(onClose)} data-testid="rename-input" />
+        <input className={controlClass()} autoFocus maxLength={NAME} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && name.trim() && void save().then(onClose)} data-testid="rename-input" />
       </label>
     </Modal>
   );

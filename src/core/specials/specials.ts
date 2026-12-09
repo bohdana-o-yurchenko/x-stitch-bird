@@ -1,5 +1,6 @@
 import type { KeyEntry, Pattern, Segment, SpecialDef, SpecialLine, SpecialStitch } from "../pattern/types";
 import { BUILT_IN_ENGLISH, BUILT_IN_SPECIALS } from "./builtIn";
+import { NAME } from "../text/limits";
 
 /**
  * Special stitches (SPEC §15.58): a key entry kind of its own (`special`), next to cross, backstitch, bead… Each is a
@@ -123,7 +124,7 @@ export function cleanSpecialDef(raw: unknown): SpecialDef | null {
     lines.push({ x1: l.x1, y1: l.y1, x2: l.x2, y2: l.y2 });
   }
   if (!lines.length) return null;
-  return { id: d.id, name: typeof d.name === "string" && d.name.trim() ? d.name.trim().slice(0, 40) : "", w, h, lines };
+  return { id: d.id, name: typeof d.name === "string" && d.name.trim() ? d.name.trim().slice(0, NAME) : "", w, h, lines };
 }
 
 /** The ids a pattern file lists as turned on, made safe: strings, each once. */

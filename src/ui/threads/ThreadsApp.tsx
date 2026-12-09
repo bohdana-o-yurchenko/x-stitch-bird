@@ -44,6 +44,7 @@ import { usePlan } from "../projects/useProjects";
 import { useStash } from "../stash/useStash";
 import s from "./threads.module.css";
 import { AsyncView, Button, ButtonGroup, controlClass, fieldClass, GroupItem, Loading, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
+import { NAME } from "@/core/text/limits";
 
 /** Built-in brands: your threads and beads can be added to them, but they can't be renamed or deleted. */
 const BUILT_IN = new Set([...BUILT_IN_THREAD_BRANDS, ...Object.keys(BEAD_CATALOGUES)]);
@@ -422,7 +423,7 @@ function RenameBrand({ from, onClose, onRename }: { from: string; onClose: () =>
     <Modal title={t("renameBrand", { brand: from })} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onRename(name) }]}>
       <label className={fieldClass}>
         {t("brandName")}
-        <input className={controlClass()} autoFocus value={name} onChange={(e) => setName(e.target.value)} />
+        <input className={controlClass()} autoFocus maxLength={NAME} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
       <p className={ui.hint}>{t("renameBody")}</p>
     </Modal>

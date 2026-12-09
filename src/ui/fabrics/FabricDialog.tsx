@@ -8,6 +8,7 @@ import { BrandField } from "../common/BrandField";
 import { Modal } from "../common/widgets";
 import s from "../threads/threadDialog.module.css";
 import { Button, ButtonGroup, Combobox, Field, ModalClose, ModalFoot, TextField } from "../kit";
+import { CODE } from "@/core/text/limits";
 
 const HEX = /^#?[0-9a-f]{6}$/i;
 const asHex = (v: string) => `#${v.replace("#", "").toUpperCase()}`;
@@ -115,7 +116,7 @@ export function FabricDialog({ makers, fabrics, initial, editing, onSave, onDele
         </div>
         <div className={s.pair}>
           <Field size="md" label={t("colourCode")} optional={t("optional")}>
-            {(ids) => <TextField id={ids.id} autoComplete="off" value={v.code} onChange={text("code")} />}
+            {(ids) => <TextField id={ids.id} autoComplete="off" maxLength={CODE} value={v.code} onChange={text("code")} />}
           </Field>
           <Field size="md" label={t("colourName")} optional={t("optional")}>
             {(ids) => <TextField id={ids.id} autoComplete="off" value={v.colourName} onChange={text("colourName")} />}

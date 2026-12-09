@@ -2,6 +2,7 @@ import { skeinMetres } from "../calculator/skeins";
 import type { ColorEntry } from "../color/colorEntry";
 import { canonicalFabricId } from "../fabrics/fabrics";
 import { fields, keepUnknown } from "../items/unknown";
+import { NOTE, storedText, type Writing } from "../text/limits";
 
 /*
  * My stash (SPEC §15.70): what one has, one entry per floss colour, per bead colour (and Preciosa size), per piece of
@@ -96,16 +97,16 @@ function cleanOrdered<K extends string>(v: unknown, fields: Record<K, (x: unknow
 const STASH_FIELDS = fields("id", "what", "ref", "skeins", "metres", "scraps", "packs", "loose", "grams", "size", "w", "h", "ordered", "orderedAt", "note");
 
 /** A stash entry as stored, cleaned; null when it isn't one. Fields of a newer app are kept (B68 §7.5). */
-export function cleanStashItem(v: unknown): StashItem | null {
-  const item = cleanStashFields(v);
+export function cleanStashItem(v: unknown, write?: Writing): StashItem | null {
+  const item = cleanStashFields(v, write);
   return item && keepUnknown(v, item, STASH_FIELDS);
 }
 
-function cleanStashFields(v: unknown): StashItem | null {
+function cleanStashFields(v: unknown, write?: Writing): StashItem | null {
   const x = v as Record<string, unknown> | null;
   if (!x || typeof x !== "object" || typeof x.id !== "string" || !ID.test(x.id) || typeof x.ref !== "string" || !REF.test(x.ref)) return null;
   const note = {
-    ...(typeof x.note === "string" && x.note.trim() ? { note: x.note.trim().slice(0, 200) } : {}),
+    ...(typeof x.note === "string" && x.note.trim() ? { note: storedText(x.note, NOTE, write, "note") } : {}),
     ...(x.ordered && typeof x.orderedAt === "number" && Number.isFinite(x.orderedAt) && x.orderedAt > 0 ? { orderedAt: Math.round(x.orderedAt) } : {}),
   };
   if (x.what === "thread") {

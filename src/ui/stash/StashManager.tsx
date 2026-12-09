@@ -18,6 +18,7 @@ import { forget, goTo } from "./sitting";
 import { useWants } from "./useWants";
 import s from "./stashManager.module.css";
 import { Button, controlClass, Menu, Tag } from "../kit";
+import { CODE } from "@/core/text/limits";
 
 /*
  * The Stash manager (BACKLOG B61): Floss' and Beads' list as one amount field per colour, for typing a whole stash in
@@ -81,7 +82,7 @@ export function GoTo({ kind, shown, onMissing }: { kind: "thread" | "bead"; show
     field.focus();
   };
   return (
-    <input ref={input} className={cx(controlClass(), s.goToInput)} value={code} placeholder={t("goToPlaceholder")} aria-label={t("goTo")} title={t("goTo")} inputMode="text" enterKeyHint="go" autoComplete="off" spellCheck={false}
+    <input ref={input} className={cx(controlClass(), s.goToInput)} maxLength={CODE} value={code} placeholder={t("goToPlaceholder")} aria-label={t("goTo")} title={t("goTo")} inputMode="text" enterKeyHint="go" autoComplete="off" spellCheck={false}
       onChange={(e) => setCode(e.target.value)} onFocus={(e) => e.currentTarget.select()}
       onKeyDown={(e) => {
         if (e.key !== "Enter") return;

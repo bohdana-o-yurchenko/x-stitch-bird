@@ -4,6 +4,7 @@ import { patternStats } from "../pattern/stats";
 import type { Pattern } from "../pattern/types";
 import { canonicalFabricId } from "../fabrics/fabrics";
 import { fields, keepUnknown } from "../items/unknown";
+import { NAME, NOTE, storedText, type Writing } from "../text/limits";
 
 /*
  * Projects (SPEC §15.71): a pattern being stitched — its status, and where each material comes from: the kit or one's
@@ -312,10 +313,10 @@ const PROJECT_FIELDS = fields(
 );
 
 /** A project as stored, cleaned; null when it isn't one. Fields of a newer app are kept (B68 §7.5). */
-export function cleanProject(v: unknown): Project | null {
+export function cleanProject(v: unknown, write?: Writing): Project | null {
   const p = v as Record<string, unknown> | null;
   if (!p || typeof p !== "object" || typeof p.id !== "string" || !/^project:[a-z0-9]{4,24}$/.test(p.id)) return null;
-  const name = str(p.name), patternId = p.patternId === undefined ? undefined : str(p.patternId, 80);
+  const name = typeof p.name === "string" ? storedText(p.name, NAME, write, "name") : null, patternId = p.patternId === undefined ? undefined : str(p.patternId, 80);
   const image = p.image === undefined ? undefined : typeof p.image === "string" && /^img:[a-z0-9]{8,64}$/.test(p.image) ? p.image : null;
   const s = p.sources as Record<string, unknown> | null;
   if (!name?.trim() || patternId === null || patternId === "" || image === null || !(STATUSES as readonly unknown[]).includes(p.status) || !s || !CATEGORIES.every((c) => isSource(s[c]))) return null;
@@ -329,7 +330,7 @@ export function cleanProject(v: unknown): Project | null {
   const file = cleanFile(p.file), fabric = cleanFabric(p.fabric);
   const created = ms(p.created);
   if (!overrides || !extra || !pins || !subs || (p.needs && !needs) || created === null) return null;
-  const opt = (k: "kit" | "note" | "maker") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: (p[k] as string).trim().slice(0, TEXT) } : {});
+  const opt = (k: "kit" | "note" | "maker") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: storedText(p[k] as string, k === "maker" ? NAME : NOTE, write, k) } : {});
   const time = (k: "needsAt" | "started" | "finished") => (ms(p[k]) ? { [k]: p[k] as number } : {});
   return keepUnknown(p, {
     id: p.id, name: name.trim(), ...(patternId ? { patternId } : {}), ...(image ? { image } : {}), ...(file ? { file } : {}), ...(fabric ? { fabric } : {}), status: p.status as Status,

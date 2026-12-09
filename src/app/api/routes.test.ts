@@ -24,6 +24,7 @@ vi.mock("@/server/items", async (orig) => ({
   ...(await orig<typeof import("@/server/items")>()),
   listItems: vi.fn(async () => []),
   changeItems: vi.fn(async () => true),
+  storedItems: vi.fn(async () => new Map()),
 }));
 vi.mock("@/server/adminAccess", async (orig) => ({
   ...(await orig<typeof import("@/server/adminAccess")>()),

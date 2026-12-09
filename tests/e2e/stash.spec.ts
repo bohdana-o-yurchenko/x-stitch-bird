@@ -44,7 +44,7 @@ test("a stash save the server refuses is sent again until it's taken (0c)", asyn
 });
 
 test("closing the page right after a change still sends it (0c, keepalive)", async ({ page, context }) => {
-  const { puts, patches } = await signedIn(context);
+  const { patches } = await signedIn(context);
   await openBlack(page);
   await page.getByTestId("stash-section").getByTestId("add-skein").click();
   // the page is being closed within the 0.4 s before the save (Playwright can't route a request sent while a page

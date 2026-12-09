@@ -1901,3 +1901,15 @@ test("Real fabric: picked in Fabric & size, it sets the count over two and names
   await page.getByTestId("fabric-count").selectOption("14");
   await expect(page.getByTestId("real-fabric")).toHaveCount(0);
 });
+
+test("typing past a text's limit stops at it: a name 50, instructions 2000 (B68 §12)", async ({ page }) => {
+  const name = page.getByRole("textbox", { name: "Pattern name" });
+  await name.fill("N".repeat(70));
+  await expect(name).toHaveValue("N".repeat(50));
+  await page.getByTestId("rail-info").click();
+  const info = page.getByTestId("info-panel");
+  await info.getByLabel("Author (designer)").fill("D".repeat(80));
+  await expect(info.getByLabel("Author (designer)")).toHaveValue("D".repeat(50));
+  await info.getByLabel("Instructions").fill("I".repeat(2100));
+  await expect(info.getByLabel("Instructions")).toHaveValue("I".repeat(2000));
+});

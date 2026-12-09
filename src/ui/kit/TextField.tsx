@@ -2,14 +2,14 @@
 
 import { useRef, type InputHTMLAttributes } from "react";
 import { cx } from "./cx";
-import type { ControlSize } from "./control";
+import { TEXT_MAX, type ControlSize } from "./control";
 import s from "./field.module.css";
 
 type InputBase = Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "onChange" | "value"> & { testId?: string; error?: boolean };
 
 /** A one-line text input in the app's look. */
-export function TextField({ size = "sm", value, onChange, error, testId, className, ref, ...rest }: InputBase & { size?: ControlSize; value: string; onChange: (value: string) => void; ref?: React.Ref<HTMLInputElement> }) {
-  return <input ref={ref} className={cx(s.control, size === "md" && s.md, className)} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={error || undefined} data-testid={testId} {...rest} />;
+export function TextField({ size = "sm", value, onChange, error, testId, className, ref, maxLength = TEXT_MAX, ...rest }: InputBase & { size?: ControlSize; value: string; onChange: (value: string) => void; ref?: React.Ref<HTMLInputElement> }) {
+  return <input ref={ref} className={cx(s.control, size === "md" && s.md, className)} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={error || undefined} data-testid={testId} maxLength={maxLength} {...rest} />;
 }
 
 /**

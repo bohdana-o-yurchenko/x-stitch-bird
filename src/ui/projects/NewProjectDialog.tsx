@@ -29,6 +29,7 @@ import { Icon } from "../common/Icon";
 import { showToast } from "../common/PageToast";
 import { DateField } from "../common/DateField";
 import { BrandField } from "../common/BrandField";
+import { NAME } from "@/core/text/limits";
 
 type FileRead = NonNullable<Awaited<ReturnType<Library["readFile"]>>>;
 type Step = "how" | "pattern" | "about";
@@ -283,7 +284,7 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
             <div className={s.npMain}>
               <label className={fieldClass}>
                 {t("name")}
-                <input className={controlClass()} autoFocus={manual} placeholder={picked?.name ?? attached?.read.name ?? ""} value={name} onChange={(e) => setName(e.target.value)} data-testid="new-project-name" />
+                <input className={controlClass()} autoFocus={manual} maxLength={NAME} placeholder={picked?.name ?? attached?.read.name ?? ""} value={name} onChange={(e) => setName(e.target.value)} data-testid="new-project-name" />
                 {attached && <small className={ui.hint} data-testid="new-attached">{attached.file.name} · {t("crossesN", { n: (attached.read.needs.stitches ?? 0).toLocaleString(locale) })}</small>}
               </label>
               <div className={s.npPair}>

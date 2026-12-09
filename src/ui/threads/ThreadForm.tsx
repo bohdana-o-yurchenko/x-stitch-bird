@@ -8,6 +8,7 @@ import { cx, ui } from "../common/widgets";
 import { useBrandLabel } from "./brandLabel";
 import s from "./threads.module.css";
 import { Button, controlClass, fieldClass } from "../kit";
+import { CODE, NAME } from "@/core/text/limits";
 
 export interface ThreadFields {
   brand: string;
@@ -85,7 +86,7 @@ export function ThreadForm({ kind, brands, seriesOf, initial, saveLabel, onSave,
       <div className={s.formRow}>
         <label className={fieldClass} style={{ flex: 1 }}>
           {t(organizer ? "number" : "code")}
-          <input className={controlClass()} required autoFocus={choices.length > 0} value={f.code} onChange={(e) => set({ ...f, code: e.target.value })} />
+          <input className={controlClass()} required autoFocus={choices.length > 0} maxLength={CODE} value={f.code} onChange={(e) => set({ ...f, code: e.target.value })} />
         </label>
         <label className={cx(fieldClass, s.colourField)}>
           {t("colour")}
@@ -94,7 +95,7 @@ export function ThreadForm({ kind, brands, seriesOf, initial, saveLabel, onSave,
       </div>
       {!organizer && <label className={fieldClass}>
         {t("name")}
-        <input className={controlClass()} placeholder={t("optional")} value={f.name} onChange={(e) => set({ ...f, name: e.target.value })} />
+        <input className={controlClass()} placeholder={t("optional")} maxLength={NAME} value={f.name} onChange={(e) => set({ ...f, name: e.target.value })} />
       </label>}
       {error && <p className={ui.warn} role="alert">{error}</p>}
       <div className={s.formButtons}>

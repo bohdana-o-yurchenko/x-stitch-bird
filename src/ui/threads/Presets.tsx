@@ -7,6 +7,7 @@ import { dropPreset, renamePreset, savePreset } from "@/editor/presetsLibrary";
 import { cx } from "../common/widgets";
 import s from "./threads.module.css";
 import { Button, controlClass } from "../kit";
+import { NAME } from "@/core/text/limits";
 
 /*
  * Presets for what a pattern uses (SPEC §15.64): the built-in ones (Simple, Everything), Like this pattern (when one is
@@ -65,7 +66,7 @@ export function PresetList({ picked, mine, like, onPick, onMine }: {
 function NameInput({ initial = "", onDone }: { initial?: string; onDone: (name: string | null) => void }) {
   const t = useTranslations("patternUses");
   return (
-    <input className={cx(controlClass(), s.presetName)} autoFocus defaultValue={initial} placeholder={t("presetName")} aria-label={t("presetName")} maxLength={60}
+    <input className={cx(controlClass(), s.presetName)} autoFocus defaultValue={initial} placeholder={t("presetName")} aria-label={t("presetName")} maxLength={NAME}
       onFocus={(e) => e.currentTarget.select()}
       onKeyDown={(e) => {
         if (e.key === "Enter") {

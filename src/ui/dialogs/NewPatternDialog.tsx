@@ -14,6 +14,7 @@ import { NO_LOCKS, PatternUsesForm, brandChoices, locksOf, usesOf } from "../thr
 import { PresetList, SavePreset, presetOf } from "../threads/Presets";
 import s from "./newPattern.module.css";
 import { NumberField, controlClass } from "../kit";
+import { NAME } from "@/core/text/limits";
 
 /**
  * New pattern (SPEC §9.3, §15.63, §15.64, §15.67): wide, two columns. On the left the name and size (with the finished
@@ -86,7 +87,7 @@ export function NewPatternForm({ doc, inventory, signedIn, onCreate, onClose }: 
         <div className={s.left}>
           <label className={s.field}>
             <span className={s.label}>{t("name")}</span>
-            <input className={controlClass()} value={o.name} onChange={(e) => set({ ...o, name: e.target.value })} />
+            <input className={controlClass()} maxLength={NAME} value={o.name} onChange={(e) => set({ ...o, name: e.target.value })} />
           </label>
           <div className={s.field}>
             <span className={s.label}>{t("size")}</span>

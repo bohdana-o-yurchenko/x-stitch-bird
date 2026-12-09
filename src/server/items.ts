@@ -11,11 +11,28 @@ export async function listItems(userId: string, kind: ItemKindId, parent?: strin
   return rows.flatMap((r) => clean(typeof r.data === "string" ? JSON.parse(r.data) : r.data) ?? []);
 }
 
-/** Documents as sent, cleaned; null when any isn't one or there are too many changes at once. */
-export function cleanChanges(kind: ItemKindId, v: unknown): ItemChanges<{ id: string }> | null {
+/** The ids of the documents a change puts (as sent, not cleaned yet). */
+export function putIds(v: unknown): string[] {
+  const put = (v as Partial<ItemChanges> | null)?.put;
+  return Array.isArray(put) ? put.flatMap((x) => (x && typeof (x as { id?: unknown }).id === "string" ? [(x as { id: string }).id] : [])).slice(0, MAX_CHANGES) : [];
+}
+
+/** The stored documents of these ids, as they are — a write is cleaned over them (B68 §12: an old text kept as it is). */
+export async function storedItems(userId: string, kind: ItemKindId, ids: string[]): Promise<Map<string, Record<string, unknown>>> {
+  if (!ids.length) return new Map();
+  const rows = await sql`select id, data from user_items where user_id = ${userId} and kind = ${kind} and id = any(${ids}::text[])`;
+  return new Map(rows.map((r) => [r.id as string, (typeof r.data === "string" ? JSON.parse(r.data) : r.data) as Record<string, unknown>]));
+}
+
+/**
+ * Documents as sent, cleaned as new writes over what's stored (`prev`); null when any isn't one or there are too many
+ * changes at once.
+ */
+export function cleanChanges(kind: ItemKindId, v: unknown, prev: ReadonlyMap<string, Record<string, unknown>> = new Map()): ItemChanges<{ id: string }> | null {
   const c = v as Partial<ItemChanges> | null;
   if (!c || !Array.isArray(c.put ?? []) || !Array.isArray(c.remove ?? [])) return null;
-  const put = (c.put ?? []).map(itemKind(kind).clean), remove = c.remove ?? [];
+  const clean = itemKind(kind).clean;
+  const put = (c.put ?? []).map((x) => clean(x, { prev: prev.get((x as { id?: string } | null)?.id ?? "") ?? null })), remove = c.remove ?? [];
   if (put.length + remove.length > MAX_CHANGES || put.some((x) => !x) || remove.some((x) => typeof x !== "string")) return null;
   return { put: put as { id: string }[], remove: remove as string[] };
 }
