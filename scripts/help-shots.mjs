@@ -30,19 +30,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** The editor on the demo pattern, past the guide and the tips. */
 async function openEditor(page, lang) {
   await page.goto(`${BASE}/${lang}/editor`);
-  await page.waitForFunction(() => window.__stitchwork?.state.ready === true);
+  await page.waitForFunction(() => window.__xbird?.state.ready === true);
   await page.locator("[data-entry]").first().waitFor();
   // the demo's own name is "Untitled pattern"; the bird reads better in the pictures
-  await page.evaluate((name) => window.__stitchwork.commands.run("pattern.rename", name), lang === "uk" ? "Синичка" : "Great tit");
+  await page.evaluate((name) => window.__xbird.commands.run("pattern.rename", name), lang === "uk" ? "Синичка" : "Great tit");
   await sleep(400);
 }
 
-const run = (page, command, args) => page.evaluate(([c, a]) => window.__stitchwork.commands.run(c, a), [command, args]);
+const run = (page, command, args) => page.evaluate(([c, a]) => window.__xbird.commands.run(c, a), [command, args]);
 
 /** Page position of the middle of chart cell (x, y). */
 const cellPoint = (page, x, y) =>
   page.evaluate(([cx, cy]) => {
-    const { zoom, offX, offY } = window.__stitchwork.state.viewport;
+    const { zoom, offX, offY } = window.__xbird.state.viewport;
     const r = document.querySelector("[data-testid=chart]").getBoundingClientRect();
     return { x: r.left + 26 + offX + (cx + 0.5) * zoom, y: r.top + 26 + offY + (cy + 0.5) * zoom };
   }, [x, y]);

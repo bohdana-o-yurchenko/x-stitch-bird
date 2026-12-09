@@ -2,6 +2,26 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
 
+/**
+ * The editor as the page exposes it (`window.__xbird`, set in ui/EditorApp.tsx) — typed loosely, for what tests reach
+ * into; a test needing more casts it to its own shape.
+ */
+export interface XbirdHook {
+  doc: { id: string; w: number; h: number; spent: number; meta: Record<string, string | undefined>; key: ({ t: string } | null)[]; layers: { stitches: Uint16Array } };
+  state: { ready: boolean; tool: string; activeEntry: number; viewport: { zoom: number; offX: number; offY: number } };
+  viewport: { width: number; height: number; fit(): void };
+  store: { setState(s: object): void };
+  commands: { run(command: string, args?: unknown): Promise<unknown> };
+  underlay: { addFromFile(f: File): Promise<void> };
+  changed(): void;
+  setAccount(u: unknown): void;
+}
+declare global {
+  interface Window {
+    __xbird?: XbirdHook;
+  }
+}
+
 export const fixture = (name: string) => resolve(process.cwd(), "tests/fixtures", name);
 export const fixtureText = (name: string) => readFileSync(fixture(name), "utf8");
 export const fixtureDataUrl = (name: string) => `data:image/png;base64,${readFileSync(fixture(name)).toString("base64")}`;
@@ -13,7 +33,7 @@ export async function openEditor(page: Page, locale = "en", o: { firstVisit?: bo
   await page.goto(`/${locale}/editor`);
   // started up before storage is cleared: a page still starting would take the clearing for a first visit, open the
   // guide and mark it seen — and the page after the reload wouldn't show it
-  await page.waitForFunction(() => (window as unknown as { __stitchwork?: { state: { ready: boolean } } }).__stitchwork?.state.ready === true);
+  await page.waitForFunction(() => window.__xbird?.state.ready === true);
   await page.evaluate(async ([first, version]) => {
     localStorage.clear();
     // the quick-start guide, feature tips and "What's new" appear on their own; tests start past them unless they ask
@@ -32,7 +52,7 @@ export async function openEditor(page: Page, locale = "en", o: { firstVisit?: bo
 /** Screen position (page coordinates) of the centre of chart cell (x, y). */
 export async function cellPoint(page: Page, x: number, y: number) {
   return page.evaluate(([cx, cy]) => {
-    const ed = (window as unknown as { __stitchwork: { state: { viewport: { zoom: number; offX: number; offY: number } } } }).__stitchwork;
+    const ed = window.__xbird!;
     const r = document.querySelector("[data-testid=chart]")!.getBoundingClientRect();
     const { zoom, offX, offY } = ed.state.viewport;
     return { x: r.left + 26 + offX + (cx! + 0.5) * zoom, y: r.top + 26 + offY + (cy! + 0.5) * zoom };
@@ -40,7 +60,7 @@ export async function cellPoint(page: Page, x: number, y: number) {
 }
 
 export const editorState = <T>(page: Page, fn: string): Promise<T> =>
-  page.evaluate(`(() => { const ed = window.__stitchwork; return (${fn})(ed); })()`) as Promise<T>;
+  page.evaluate(`(() => { const ed = window.__xbird; return (${fn})(ed); })()`) as Promise<T>;
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -92,7 +112,7 @@ export async function dragCells(page: Page, a: [number, number], b: [number, num
  */
 export async function pretendSignedIn(page: Page, email = "e2e@example.com") {
   await expect.poll(() => editorState<boolean>(page, "(ed) => ed.state.accountKnown")).toBe(true);
-  await page.evaluate((e) => (window as unknown as { __stitchwork: { setAccount(u: unknown): void } }).__stitchwork.setAccount({ id: "e2e", email: e }), email);
+  await page.evaluate((e) => window.__xbird!.setAccount({ id: "e2e", email: e }), email);
 }
 
 /** Waits for a thing's animations (its entrance, B65) to end: its box is then the one it keeps. */

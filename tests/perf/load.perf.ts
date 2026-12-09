@@ -41,7 +41,7 @@ const TARGETS: Target[] = [
   { name: "Floss (stash)", path: "/en/threads", ready: flossReady, prefs: { "stitchwork.threadsView": "compact" } },
   { name: "Patterns", path: "/en/patterns", ready: `${noBusy} && ${hasText(patternName(0))}` },
   { name: "Ordering", path: "/en/shopping", ready: `${noBusy} && ${hasText(patternName(0))}` },
-  { name: "Editor 500×650", path: `/en/editor?open=${EDITOR_PATTERN}`, ready: `(window.__stitchwork?.doc?.id === ${JSON.stringify(EDITOR_PATTERN)}) && !!document.querySelector("[data-entry]")` },
+  { name: "Editor 500×650", path: `/en/editor?open=${EDITOR_PATTERN}`, ready: `(window.__xbird?.doc?.id === ${JSON.stringify(EDITOR_PATTERN)}) && !!document.querySelector("[data-entry]")` },
 ];
 
 /** Holds an answer as long as the network would take for its size, plus the server's own time. */

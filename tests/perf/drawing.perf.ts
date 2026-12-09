@@ -18,7 +18,7 @@ type Ed = {
 /** A w×h chart full of crosses of every thread colour of the demo, fitted to the window. */
 async function bigChart(page: Page, w: number, h: number) {
   await page.evaluate(([W, H]) => {
-    const ed = (window as unknown as { __stitchwork: Ed }).__stitchwork, d = ed.doc;
+    const ed = (window.__xbird as unknown as Ed), d = ed.doc;
     const keys = d.key.map((e, i) => (e?.t === "thread" ? i : 0)).filter(Boolean);
     const stitches = new Uint16Array(W! * H!);
     for (let i = 0; i < stitches.length; i++) stitches[i] = keys[(i * 7919 + ((i / 37) | 0)) % keys.length]!;

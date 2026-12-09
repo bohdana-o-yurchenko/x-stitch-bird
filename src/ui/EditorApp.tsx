@@ -124,8 +124,8 @@ export default function EditorApp() {
   // a new pattern given up before it was in: back to the patterns page it was started on
   useEffect(() => ed.arrival.onLeave(() => router.replace("/patterns")), [ed, router]);
   useEffect(() => ed.setTranslator(translate), [ed, translate]);
-  // debugging / end-to-end test hook: `window.__stitchwork` is the editor instance
-  useEffect(() => void ((window as unknown as { __stitchwork: Editor }).__stitchwork = ed), [ed]);
+  // debugging / end-to-end test hook: `window.__xbird` is the editor instance
+  useEffect(() => void ((window as unknown as { __xbird: Editor }).__xbird = ed), [ed]);
   useEffect(() => {
     // what to open is read once, before anything shows: the address's ?open= / ?new=, or a file picked
     void ed.init(takeStartIntent()).then(() => ed.snapshots.start());

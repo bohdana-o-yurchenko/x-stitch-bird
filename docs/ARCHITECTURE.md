@@ -1,4 +1,7 @@
-# Stitchwork — Next.js Architecture Plan
+# пташечка (xbird) — Next.js Architecture Plan
+
+> Internal name: **xbird** (package, debug hook `window.__xbird`, file marker). The earlier name `stitchwork` is still
+> read wherever it was ever stored — old files, browser keys, the IndexedDB database — see B68 §8.1 and RELEASING.md.
 
 > Status: **plan**, 2026-11-14; built since (v2.0.0). Source of truth for behaviour: [`SPEC.md`](./SPEC.md); what is
 > not built yet: [`BACKLOG.md`](./BACKLOG.md).
@@ -1051,7 +1054,7 @@ Decisions taken while implementing this plan. Each one lives in the single place
 - Versions in .xbird (SPEC §15.7): `patternFile()` in `editor/actions/importExport.ts` builds the whole file;
   `SnapshotService.exportFile`/`importFile`; `cleanVersions` in `core/formats/json/parse.ts`. Version times are
   kept unique per session (they are the storage key).
-- `window.__stitchwork` is the editor instance — a deliberate debugging / end-to-end test hook.
+- `window.__xbird` is the editor instance — a deliberate debugging / end-to-end test hook.
 - `cacheComponents` is off: the editor is client-only, so server caching adds nothing yet.
 - Golden outputs of the single-file app live in `tests/fixtures/legacy/` (recorded from `index.html` at commit
   `2d15ee4`); `src/core/formats/legacyParity.test.ts` compares against them.

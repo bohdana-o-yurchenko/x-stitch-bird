@@ -141,7 +141,7 @@ test("duplicates a key entry without changing the original or shrinking its text
 
 test("the time spent: in Versions, and small in Totals; read-only. Pattern info's fields are saved as you leave them", async ({ page }) => {
   await page.evaluate(() => {
-    const ed = (window as unknown as { __stitchwork: { doc: { spent: number }; changed(): void } }).__stitchwork;
+    const ed = window.__xbird!;
     ed.doc.spent = (2 * 60 + 5) * 60_000;
     ed.changed();
   });
@@ -628,7 +628,7 @@ test("puts a reference image behind the chart and keeps it after a reload", asyn
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   const r = doc.underlay.rect as { x: number; y: number; w: number; h: number };
   await page.evaluate(([cx, cy]) => {
-    const ed = (window as unknown as { __stitchwork: { viewport: { width: number; height: number }; store: { setState(s: object): void } } }).__stitchwork;
+    const ed = window.__xbird!;
     const z = 40;
     ed.store.setState({ viewport: { zoom: z, offX: (ed.viewport.width + 26) / 2 - 26 - cx! * z, offY: (ed.viewport.height + 26) / 2 - 26 - cy! * z } });
   }, [r.x + r.w / 2, r.y + r.h / 2]);
@@ -667,7 +667,7 @@ test("puts a reference image behind the chart and keeps it after a reload", asyn
   expect(await editorState<number>(page, "(ed) => ed.state.underlay.rotation")).toBe(0);
   // the photo's top-left corner in view, the rest beyond: its side handles are out of reach, so the frame is there
   const u = await editorState<{ x: number; y: number }>(page, "(ed) => ed.state.underlay.rect");
-  await page.evaluate(([x, y]) => (window as unknown as { __stitchwork: { store: { setState(s: object): void } } }).__stitchwork.store.setState({ viewport: { zoom: 40, offX: 40 - x! * 40, offY: 40 - y! * 40 } }), [u.x, u.y]);
+  await page.evaluate(([x, y]) => window.__xbird!.store.setState({ viewport: { zoom: 40, offX: 40 - x! * 40, offY: 40 - y! * 40 } }), [u.x, u.y]);
   expect(await editorState(page, "(ed) => ed.underlay.frame()")).not.toBeNull();
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
@@ -1163,7 +1163,7 @@ test("the side panel's bar: one section at a time below the key, folding under i
 
 test("chart checks are opt-in, run on demand, and their findings can be stepped through and ignored", async ({ page }) => {
   await page.evaluate(() => {
-    const ed = (window as unknown as { __stitchwork: { doc: { w: number; layers: { stitches: Uint16Array } }; changed(): void } }).__stitchwork;
+    const ed = window.__xbird!;
     ed.doc.layers.stitches[25 * ed.doc.w + 27] = 0; // a hole inside the heart
     ed.changed();
   });
@@ -1206,7 +1206,7 @@ async function autofillPhoto(page: Page): Promise<[number, number]> {
       closeDialog(): void;
       changed(): void;
     };
-    const ed = (window as unknown as { __stitchwork: Ed }).__stitchwork;
+    const ed = (window.__xbird as unknown as Ed);
     await ed.commands.run("file.create", { name: "Match", w: 20, h: 20, count: 14, keepKey: true });
     const [a = 0, b = 0] = ed.doc.key.flatMap((e, i) => (e?.t === "thread" ? [i] : []));
     const c = document.createElement("canvas");
@@ -1269,7 +1269,7 @@ test("finds symbols in one 10 × 10 block of the photo behind the chart, and fil
   expect(await editorState<boolean>(page, "(ed) => ed.state.matchPeek")).toBe(false);
   // the block moved to the far right of the chart: the bar stays whole, clear of the side panel
   await page.evaluate(() => {
-    const ed = (window as unknown as { __stitchwork: { viewport: { width: number }; state: { viewport: { zoom: number } }; store: { setState(s: object): void } } }).__stitchwork;
+    const ed = window.__xbird!;
     const z = ed.state.viewport.zoom;
     ed.store.setState({ viewport: { zoom: z, offX: ed.viewport.width - 26 - 10 * z, offY: 60 } });
   });
@@ -1365,7 +1365,7 @@ test("the key list keeps its place across the key form, and shows a new entry wh
   // a long key, so the list scrolls
   await page.evaluate(() => {
     type Ed = { doc: { key: unknown[] }; state: { symbols: string[] }; changed(o: object): void };
-    const ed = (window as unknown as { __stitchwork: Ed }).__stitchwork;
+    const ed = (window.__xbird as unknown as Ed);
     const codes = ["150", "151", "152", "153", "154", "155", "156", "157", "158", "159", "160", "161", "162", "163", "164", "165", "166", "167", "168", "169", "170", "171"];
     codes.forEach((c, i) => ed.doc.key.push({ t: "thread", src: `dmc:${c}`, n: 2, st: "full", sym: ed.state.symbols[40 + i] }));
     ed.changed({ keys: true });
@@ -1759,7 +1759,7 @@ test("a very large photo is kept as it is, after a word that the app may pause; 
       c.height = 4000;
       c.getContext("2d")!.fillRect(0, 0, 10, 10);
       const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), "image/png"));
-      const ed = (window as unknown as { __stitchwork: { underlay: { addFromFile(f: File): Promise<void> } } }).__stitchwork;
+      const ed = window.__xbird!;
       void ed.underlay.addFromFile(new File([blob], "big.png", { type: "image/png" }));
     });
   await add();

@@ -60,8 +60,9 @@ People keep their work in `.xbird` files and in the browser. Old files must keep
 - Files from a newer app are refused with a clear message ("made by a newer version — reload the page").
 - `tests/fixtures/xbird-v1.xbird` is a real version-1 file. **Never edit or regenerate it**;
   `src/core/formats/xbirdCompat.test.ts` makes sure it always opens.
-- The same care applies to what the browser stores (IndexedDB `stitchwork`, `stitchwork.*` localStorage keys):
-  read old shapes and upgrade them on load, as the image store already does for old data URLs.
+- The same care applies to what the browser stores (IndexedDB `stitchwork` → `xbird-*`, `xbird.*` localStorage keys,
+  and `stitchwork.*` — the old name — read once): read old shapes and upgrade them on load, as the image store already
+  does for old data URLs. The old name `stitchwork` (files' `app`, `.oxs` attributes, keys) is read for good (B68 §8.1).
 
 **For the assistant:** before making a change that breaks these rules, stop and tell the user what would break and
 what the migration would be — don't make it silently.

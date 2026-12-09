@@ -25,6 +25,7 @@ Playwright (port 3200, `channel: "chrome"`), eslint-plugin-boundaries.
   tests old code). The old "fails on page load" flake was a real bug (flush before start-up saved the blank
   placeholder over the draft), fixed 2026-11-16; stress check: `--repeat-each 8 --workers 12`.
 - e2e helper `openEditor(page, locale, { firstVisit })` sets `stitchwork.guideSeen` so the guide doesn't block tests.
+- The editor is `window.__xbird` in the page (type `XbirdHook` in `tests/e2e/helpers.ts`); internal name `xbird` since B68 R1.
 
 ## Code map (levels: core ← render/editor ← ui ← app; persistence, platform, workers on the side)
 - `src/core` pure TS: pattern model, layers, stitches/partials, transforms, calculator, formats (json v4 →
