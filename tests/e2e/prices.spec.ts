@@ -18,6 +18,8 @@ async function signedIn(page: Page) {
   await page.route("**/api/account/access", (r) => r.fulfill({ json: { plan: "pro", admin: true, roles: { design: "use", stitch: "use" } } }));
   await page.route("**/api/usage", (r) => r.fulfill({ json: { patterns: 3, maxPatterns: 500, photos: 1, maxPhotos: 2147483648, plan: "pro" } }));
   await page.route("**/api/items/project", (r) => r.fulfill({ json: [project] }));
+  // the records engine's pull (B68): nothing of the stash
+  await page.route("**/api/sync/pull*", (r) => r.fulfill({ json: { records: [], patterns: [], next: 0, more: false } }));
   await page.route("**/api/items/price**", (r) => {
     if (r.request().method() !== "PUT") return r.fulfill({ json: prices });
     prices = [r.request().postDataJSON()];

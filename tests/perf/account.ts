@@ -4,6 +4,7 @@ import { FABRICS } from "@/core/fabrics/fabrics";
 import { cleanOwnFabric } from "@/core/fabrics/own";
 import { shoppingList } from "@/core/calculator/shopping";
 import { serializePattern } from "@/core/formats/json/serialize";
+import { listingOf, patternHeader } from "@/core/pattern/header";
 import { createPattern } from "@/core/pattern/createPattern";
 import type { CustomColor, Pattern } from "@/core/pattern/types";
 import { cleanProgress, progressId } from "@/core/projects/progress";
@@ -70,6 +71,8 @@ function patternList() {
     return {
       id: patternId(i), name: patternName(i), w, h, designer: `Designer ${i % 12}`, updatedAt: updatedAt(i), hasPreview: true,
       details: { colours, stitches: Math.round(w * h * 0.88), beads: 0, backstitch: 0, count: 14, spent: 0, bytes: 60_000 + w * h, photos: { count: 0, bytes: 0 }, versions: 4 },
+      // the account keeps each pattern's header (B68 §15.10): what its colours use — no document read for that
+      header: listingOf(patternHeader(makePattern(i))),
     };
   });
 }
@@ -205,4 +208,11 @@ export function summary() {
     ...Object.fromEntries(Object.entries(ACCOUNT).map(([k, v]) => [k, { n: v.length, kbGz: Math.round(answer(v).wire / 1024) }])),
     documents: { n: docs.length, mb: Math.round(docs.reduce((a, d) => a + d.length, 0) / 1e5) / 10, mbGz: Math.round(docs.reduce((a, d) => a + answer(d).wire, 0) / 1e5) / 10, editorKbGz: Math.round(answer(docs[0]!).wire / 1024) },
   };
+}
+
+/** A pattern's whole header (the route /api/patterns/:id/header). */
+export function patternHeaderOf(id: string): string | null {
+  const i = Number(id.replace("perf-pattern-", ""));
+  if (!id.startsWith("perf-pattern-") || !(i >= 0 && i < PATTERN_COUNT)) return null;
+  return JSON.stringify(patternHeader(makePattern(i)));
 }

@@ -96,6 +96,7 @@ const routes: [string, () => Promise<Record<string, Handler>>, string[]][] = [
   ["/api/admin/backfill", () => import("./admin/backfill/route") as never, ["POST"]],
   ["/api/sync/pull", () => import("./sync/pull/route") as never, ["GET"]],
   ["/api/patterns/batch", () => import("./patterns/batch/route") as never, ["POST"]],
+  ["/api/patterns/[id]/header", () => import("./patterns/[id]/header/route") as never, ["GET"]],
   ["/api/sync/manifest", () => import("./sync/manifest/route") as never, ["GET"]],
   ["/api/admin/access/[id]", () => import("./admin/access/[id]/route") as never, ["PUT"]],
   ["/api/usage", () => import("./usage/route") as never, ["GET"]],

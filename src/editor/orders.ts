@@ -1,6 +1,6 @@
 import { libraryColor } from "@/core/catalog/catalog";
 import { skeinMetres } from "@/core/calculator/skeins";
-import { addHave, addOrdered, beadUnit, cancelOrder, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, newPieceId, PRECIOSA_SIZES, receive, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
+import { beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, newPieceId, PRECIOSA_SIZES, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
 import type { Project } from "@/core/projects/projects";
 import { projectsStore, snapshot } from "./projects";
 import { stashStore } from "./stash";
@@ -60,6 +60,9 @@ export async function getFabric(how: "order" | "buy", projectId: string | null, 
 /** A piece of fabric ordered for a project: on its way in the stash, and the project's. */
 export const orderFabric = (projectId: string, ref: string, w: number, h: number) => getFabric("order", projectId, ref, w, h);
 
+/** What a colour's entry is of, for its named changes (core/changes/stash.ts). */
+const ofEntry = (e: ThreadStash | BeadStash) => ({ what: e.what, ref: e.ref, ...(e.what === "bead" && e.size ? { size: e.size } : {}) });
+
 /** The colour's stash entry (a new, empty one when there's none). */
 function entryOf(ref: string, kind: "thread" | "bead"): ThreadStash | BeadStash {
   const items = stashStore.get().items;
@@ -84,7 +87,8 @@ export async function getColour(how: "order" | "buy", ref: string, kind: "thread
   const undo = snapshot({ stash: [entry.id], wants: listed, ...(forProject ? { projects: [forProject.id] } : {}) });
   const pin = forProject ? Math.min(forProject.short, amountOf(entry, amount)) : 0;
   return both(
-    stashStore.change([how === "order" ? addOrdered(entry, amount as never) : addHave(entry, amount as never)], []),
+    // relative (B68 §7.3): an order or a purchase on two devices counts twice, as it happened
+    stashStore.applyMany([{ id: entry.id, change: how === "order" ? "stash.order" : "stash.add", args: how === "order" ? [ofEntry(entry), amount, Date.now()] : [ofEntry(entry), amount] }]),
     forProject && pin > 0 ? forProject.id : null,
     (q) => ({ ...q, pins: { ...(q.pins ?? {}), [ref]: Math.round(((q.pins?.[ref] ?? 0) + pin) * 10) / 10 } }),
     undo,
@@ -126,7 +130,7 @@ export async function changeOrder(ref: string, kind: "thread" | "bead", unit: st
   if (n === was) return null;
   const undo = snapshot({ stash: [entry.id], ...(forProject ? { projects: [forProject.id] } : {}) });
   const by = amountOf(entry, { [unit]: n - was } as OrderAmount);
-  return both(stashStore.change([addOrdered(entry, { [unit]: n - was } as never)], []), forProject?.id ?? null, (q) => {
+  return both(stashStore.applyMany([{ id: entry.id, change: "stash.order", args: [ofEntry(entry), { [unit]: n - was }, Date.now()] }]), forProject?.id ?? null, (q) => {
     const pin = Math.round(Math.min(forProject!.want, Math.max(0, (q.pins?.[ref] ?? 0) + by)) * 10) / 10, pins = { ...(q.pins ?? {}) };
     if (pin > 0) pins[ref] = pin;
     else delete pins[ref];
@@ -146,7 +150,8 @@ export async function receiveOrders(ids: string[]): Promise<Undo | null> {
   const entries = ids.map((id) => items?.get(id)).filter((i): i is StashItem => !!i?.ordered);
   if (!entries.length) return null;
   const undo = snapshot({ stash: entries.map((i) => i.id) });
-  return (await stashStore.change(entries.map((i) => (i.what === "fabric" ? arrived(i) : receive(i))), [])) ? undo : null;
+  const came = entries.map((i) => (i.what === "fabric" ? { id: i.id, change: "stash.put", args: [arrived(i)] } : { id: i.id, change: "stash.receive", args: [] }));
+  return (await stashStore.applyMany(came)) ? undo : null;
 }
 
 /** The order is off: nothing on its way any more (pins stay — the project still wants the colour). */
@@ -160,7 +165,7 @@ export async function cancelOrderOf(id: string): Promise<Undo | null> {
     return both(stashStore.change([], [id]), p?.id ?? null, (q) => ({ ...q, piece: undefined }), undo);
   }
   const undo = snapshot({ stash: [id] });
-  return (await stashStore.change([cancelOrder(i)], [])) ? undo : null;
+  return (await stashStore.applyMany([{ id: i.id, change: "stash.cancelOrder", args: [] }])) ? undo : null;
 }
 
 /** A project's pin on a colour is taken off: the queue decides again. */

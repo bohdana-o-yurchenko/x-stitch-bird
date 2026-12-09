@@ -1,0 +1,64 @@
+/* The sync status (B68 §13.2): one slot in the bar, the same size in every state — nothing beside it moves. */
+.slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 34px;
+  justify-content: flex-end;
+}
+.word {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.syncing {
+  composes: pulse from "../kit/motion.module.css";
+}
+.panel {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+}
+.panel h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.problems {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.problem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+/* in the editor's status bar: the bar's own height */
+.compact {
+  min-width: 24px;
+}
+.compact button {
+  width: 24px;
+  height: 20px;
+}

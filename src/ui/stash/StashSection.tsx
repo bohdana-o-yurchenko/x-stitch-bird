@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { amountParts, beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, FABRIC_CUTS, newPieceId, PRECIOSA_SIZES, type BeadStash, type FabricStash, type PreciosaSize, type StashItem, type ThreadStash } from "@/core/stash/stash";
 import { stashOf, stashStore } from "@/editor/stash";
 import { Async } from "../common/Async";
-import { showToast } from "../common/PageToast";
 import { cx, ui } from "../common/widgets";
 import panel from "../threads/colourPanel.module.css";
 import s from "./stash.module.css";
@@ -49,11 +48,8 @@ export function useStashShort() {
  */
 export function StashSection({ refId, entry, kind }: { refId: string; entry?: ColorEntry; kind: "thread" | "bead" | "fabric" }) {
   const t = useTranslations("stash");
-  const { items, level, failed, notSaved } = useStash();
-  // changes that haven't reached the account after several tries (kept, tried again): said once, as every failed change is
-  useEffect(() => {
-    if (notSaved) showToast(t("notSaved"));
-  }, [notSaved, t]);
+  // (changes that haven't reached the account yet are the sync status's to say — B68 §13.2)
+  const { items, level, failed } = useStash();
   const amount = useAmount();
   const plan = usePlan();
   if (level === "none") return null;

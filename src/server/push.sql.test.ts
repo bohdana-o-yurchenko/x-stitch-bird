@@ -117,7 +117,7 @@ describe("the pull", () => {
     const seqs = [...all.records, ...all.patterns].map((r) => r.seq).sort((a, b) => a - b);
     expect(all.next).toBe(seqs[seqs.length - 1]);
     // nothing new since: empty, the cursor where it was
-    expect(await sync.pull(u, all.next)).toEqual({ records: [], patterns: [], next: all.next, more: false });
+    expect(await sync.pull(u, all.next)).toEqual({ records: [], patterns: [], next: all.next, more: false, devices: {} });
     // a row changed five times while away comes down once, in its latest state
     for (let i = 2; i <= 6; i++) await push("dmc:2", t("dmc:2", i), i - 1);
     const later = await sync.pull(u, all.next);

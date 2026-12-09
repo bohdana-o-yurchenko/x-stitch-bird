@@ -8,6 +8,7 @@ vi.mock("@/persistence", () => ({
 vi.mock("@/persistence/blobs", () => ({ imageId: async () => "img:x" }));
 vi.mock("@/platform/images", () => ({}));
 
+await import("../../tests/support/memoryAccount");
 const { stashStore } = await import("./stash");
 const { wantsStore } = await import("./wants");
 const { projectsStore } = await import("./projects");

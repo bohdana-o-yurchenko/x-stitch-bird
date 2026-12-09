@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test, type Browser, type BrowserContext, type Page, type Route } from "@playwright/test";
-import { ACCOUNT, EDITOR_PATTERN, summary, answer, patternDoc, patternName, preview } from "./account";
+import { ACCOUNT, EDITOR_PATTERN, summary, answer, patternDoc, patternHeaderOf, patternName, preview } from "./account";
 
 /*
  * How fast pages open (audit b68 §19.1): a production build, Chrome, CPU 4× slower, network "slow 4G". The account's
@@ -65,6 +65,12 @@ async function serveAccount(context: BrowserContext, server: () => number) {
     if (path === "/api/usage") return json(route, { patterns: ACCOUNT.patterns.length, maxPatterns: 500, photos: 0, maxPhotos: 2147483648, plan: "pro" });
     if (path === "/api/threads") return json(route, ACCOUNT.threads);
     if (path === "/api/patterns") return json(route, ACCOUNT.patterns);
+    // the records engine's pull (B68 step B): the kinds it keeps so far — the stash — as one page from 0, then nothing
+    if (path === "/api/sync/pull") {
+      const since = Number(url.searchParams.get("since") ?? 0);
+      const records = since ? [] : ACCOUNT.stash.map((data, n) => ({ kind: "stash", id: (data as { id: string }).id, v: 1, rev: 1, seq: n + 1, data, deleted: false }));
+      return json(route, { records, patterns: [], next: since || records.length, more: false });
+    }
     const items = path.match(/^\/api\/items\/(\w+)$/);
     if (items) return json(route, (ACCOUNT as Record<string, unknown[]>)[items[1]!] ?? []);
     const pic = path.match(/^\/api\/patterns\/([^/]+)\/preview$/);
@@ -72,6 +78,13 @@ async function serveAccount(context: BrowserContext, server: () => number) {
       const png = preview(decodeURIComponent(pic[1]!));
       await hold(png.length, server());
       return route.fulfill({ contentType: "image/png", body: png }).catch(() => {});
+    }
+    const header = path.match(/^\/api\/patterns\/([^/]+)\/header$/);
+    if (header) {
+      const body = patternHeaderOf(decodeURIComponent(header[1]!));
+      if (!body) return route.fulfill({ status: 404, body: "" });
+      await hold(answer(body).wire, server());
+      return route.fulfill({ contentType: "application/json", body }).catch(() => {});
     }
     const doc = path.match(/^\/api\/patterns\/([^/]+)$/);
     if (doc) {

@@ -1,7 +1,7 @@
 import { parsePattern } from "@/core/formats/json/parse";
 import type { PatternFile } from "@/core/formats/json/serialize";
 import { type PatternDetails, type PatternStats } from "@/core/pattern/stats";
-import { patternHeader, type PatternHeader } from "@/core/pattern/header";
+import { listingOf, patternHeader, type PatternHeader, type PatternListing } from "@/core/pattern/header";
 import { MAX_SIZE } from "@/core/pattern/createPattern";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import { sql } from "./db";
@@ -26,8 +26,8 @@ export interface CloudSummary {
   previewVersion?: string;
   /** The patterns list's figures (SPEC §15.36). */
   details?: PatternDetails;
-  /** Its header (B68 §15.10): what a project's needs and "in my patterns" are worked out from — no document. */
-  header?: PatternHeader;
+  /** Its header, light (B68 §15.10): its colours for "in my patterns"; the uses come on their own (`getHeader`). */
+  header?: PatternListing;
 }
 
 /** The header of a pattern file (its figures among it); null when it can't be read. */
@@ -54,7 +54,7 @@ export async function listPatterns(userId: string): Promise<CloudSummary[]> {
     id: r.id, name: r.name, w: r.w, h: r.h, ...(r.designer ? { designer: r.designer } : {}), updatedAt: new Date(r.updated_at).getTime(), hasPreview: !!r.preview_key,
     ...(r.preview_key && { previewVersion: previewVersion(r.preview_key as string) }),
     ...(r.stats && { details: { ...(r.stats as PatternStats), bytes: Number(r.bytes), photos: { count: Number(r.photo_count), bytes: Number(r.photo_bytes) }, versions: r.versions as number } }),
-    ...(r.header && { header: r.header as PatternHeader }),
+    ...(r.header && (r.header as PatternHeader).uses && { header: listingOf(r.header as PatternHeader) }),
   }));
 }
 
@@ -62,6 +62,13 @@ export async function listPatterns(userId: string): Promise<CloudSummary[]> {
 export async function getPattern(userId: string, id: string): Promise<{ doc: PatternFile; rev: number } | null> {
   const rows = await sql`select doc, rev from patterns where user_id = ${userId} and id = ${id} and deleted_at is null`;
   return rows[0] ? { doc: rows[0].doc as PatternFile, rev: rows[0].rev as number } : null;
+}
+
+/** A pattern's whole header (its colours' uses): a project's needs without the document (B68 §19 W2). */
+export async function getHeader(userId: string, id: string): Promise<PatternHeader | null> {
+  const rows = await sql`select header from patterns where user_id = ${userId} and id = ${id} and deleted_at is null`;
+  const h = rows[0]?.header as PatternHeader | null | undefined;
+  return h?.uses ? h : null;
 }
 
 /** A batch answer holds at most this much (B68 §15.8): well under a function's 4.5 MB. */

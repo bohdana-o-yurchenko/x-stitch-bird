@@ -25,6 +25,8 @@ const KEYS = {
   mode: "boot",
   modes: "boot",
   signedIn: "boot",
+  /** Who was signed in last: whose local database to open before the session is known (B68 §19 W1). */
+  lastUser: "boot",
 
   toolbar: "setting",
   sideWidth: "setting",
@@ -99,6 +101,12 @@ export function keyClass(name: string): KeyClass | null {
 
 /** Every registered name and family, with its class. */
 export const registeredKeys = (): [string, KeyClass][] => [...Object.entries(KEYS), ...Object.entries(FAMILIES).map(([f, c]) => [`${f}*`, c] as [string, KeyClass])];
+
+/** Signing out (§20.3): the account's cached keys go; settings stay — they're this device's. */
+export function forgetAccountKeys(storage: Storage = localStorage) {
+  for (const [name, c] of Object.entries(KEYS)) if (c === "cache") storage.removeItem(PREFIX + name);
+  storage.removeItem(PREFIX + "lastUser");
+}
 
 /** The stored key of a name. */
 export const storageKey = (name: KeyName): string => PREFIX + name;

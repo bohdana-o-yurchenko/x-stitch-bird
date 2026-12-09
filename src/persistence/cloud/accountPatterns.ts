@@ -1,6 +1,7 @@
 import type { PatternFile } from "@/core/formats/json/serialize";
 import type { PatternRepository, PatternSummary, PictureSync, SaveOptions } from "../ports";
 import { local } from "@/core/storageKey";
+import type { PatternHeader } from "@/core/pattern/header";
 
 /*
  * Patterns in the signed-in user's account (SPEC §15.23), through the app's own API (/api/patterns). Local-first:
@@ -148,6 +149,15 @@ export const accountPatternApi = {
   },
   async putPreview(id: string, png: Blob): Promise<boolean> {
     return !!(await call(`/${encodeURIComponent(id)}/preview`, { method: "PUT", headers: { "Content-Type": "image/png" }, body: png }));
+  },
+  /** A pattern's whole header (its colours' uses — B68 W2); null when it has none yet, or offline. */
+  async header(id: string): Promise<PatternHeader | null> {
+    try {
+      const res = await fetch(`/api/patterns/${encodeURIComponent(id)}/header`, { credentials: "same-origin" });
+      return res.ok ? ((await res.json()) as PatternHeader) : null;
+    } catch {
+      return null;
+    }
   },
   previewUrl: (id: string, version?: string) => `/api/patterns/${encodeURIComponent(id)}/preview${version ? `?v=${encodeURIComponent(version)}` : ""}`,
 };

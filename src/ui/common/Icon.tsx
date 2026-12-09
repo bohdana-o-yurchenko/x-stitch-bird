@@ -50,6 +50,12 @@ const ICONS: Record<string, ReactNode> = {
   // projects' materials (SPEC §15.73): in the stash · on its way · ordered for a project · a star
   copy: <g {...S}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></g>,
   check: <g {...S}><path d="M5 12.5l4.5 4.5L19 7.5" /></g>,
+  // the sync status (B68 §13.2): synced, syncing, offline, needs a look; a guest's: this device
+  cloudDone: <g {...S}><path d="M7 18.5h10a4 4 0 00.6-7.95A5.5 5.5 0 006.9 9.6 4.5 4.5 0 007 18.5z" /><path d="M9.5 13.8l1.8 1.8 3.4-3.6" /></g>,
+  cloudUp: <g {...S}><path d="M7 18.5h10a4 4 0 00.6-7.95A5.5 5.5 0 006.9 9.6 4.5 4.5 0 007 18.5z" /><path d="M12 16v-4.5M10 13.2l2-2 2 2" /></g>,
+  cloudOff: <g {...S}><path d="M7 18.5h10a4 4 0 00.6-7.95A5.5 5.5 0 006.9 9.6 4.5 4.5 0 007 18.5z" /><path d="M4 4l16 16" /></g>,
+  cloudAlert: <g {...S}><path d="M7 18.5h10a4 4 0 00.6-7.95A5.5 5.5 0 006.9 9.6 4.5 4.5 0 007 18.5z" /><path d="M12 11.3v2.6" /><path d="M12 16.2h.01" /></g>,
+  device: <g {...S}><rect x="4" y="5" width="16" height="11" rx="1.5" /><path d="M2.5 19h19" /></g>,
   truck: <g {...S}><path d="M3 6.5h11v9H3z" /><path d="M14 9.5h3.5l3 3.2v2.8H14" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></g>,
   cart: <g {...S}><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H6.4" /><circle cx="9" cy="19" r="1.5" /><circle cx="17" cy="19" r="1.5" /></g>,
   pin: <g {...S}><path d="M9 4h6l-1 6 3 3H7l3-3z" /><path d="M12 13v7" /></g>,

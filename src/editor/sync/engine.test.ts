@@ -3,7 +3,7 @@ import { backoff, classify } from "@/core/sync/classify";
 import type { Item } from "@/core/sync/rebase";
 import { SyncServer, type Fate } from "../../../tests/support/syncServer";
 import { SyncEngine, type SyncEvent } from "./engine";
-import { MemoryStore } from "./store";
+import { MemoryStore } from "@/core/sync/store";
 
 /* B68 §16.2 B: the engine — the §7.9 table, the notice check (§7.7), classify and back-off (§13.1). */
 

@@ -3,6 +3,7 @@ import { PULL_PAGE, type PullPage, type SyncPattern, type SyncRecord } from "@/c
 import type { SyncError } from "@/core/sync/errors";
 import { RECENT_CHANGES } from "@/core/sync/schema";
 import { sql } from "./db";
+import { listingOf, type PatternHeader } from "@/core/pattern/header";
 
 /*
  * The records engine's server side (B68 §6–§7): a dumb store of closed items. A push is stored only over the base rev
@@ -141,9 +142,11 @@ export async function pull(userId: string, since: number, limit = PULL_PAGE): Pr
       from patterns where user_id = ${userId} and seq > ${since} order by seq limit ${limit + 1})
     order by seq limit ${limit + 1}`;
   const more = rows.length > limit, page = rows.slice(0, limit);
+  const devices = await sql`select client_id, label from user_devices where user_id = ${userId} and label <> ''`;
   return {
+    devices: Object.fromEntries(devices.map((d) => [d.client_id as string, d.label as string])),
     records: page.filter((r) => r.t === "item").map(recordOf),
-    patterns: page.filter((r) => r.t === "pattern").map((r): SyncPattern => ({ id: r.id as string, rev: Number(r.rev), seq: Number(r.seq), deleted: !!r.deleted_at, header: r.deleted_at ? null : ((r.header as Record<string, unknown> | null) ?? null) })),
+    patterns: page.filter((r) => r.t === "pattern").map((r): SyncPattern => ({ id: r.id as string, rev: Number(r.rev), seq: Number(r.seq), deleted: !!r.deleted_at, header: r.deleted_at || !(r.header as PatternHeader | null)?.uses ? null : (listingOf(r.header as PatternHeader) as unknown as Record<string, unknown>) })),
     next: page.length ? Number(page[page.length - 1]!.seq) : since,
     more,
   };

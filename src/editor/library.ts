@@ -5,7 +5,7 @@ import { patternStats, type PatternDetails } from "@/core/pattern/stats";
 import { needsOf, onFabric, type Needs, type ProjectFabric } from "@/core/projects/projects";
 import { buildPalette } from "@/core/pattern/palette";
 import { usedColourIds } from "@/core/pattern/brands";
-import { headerColourIds, needsFromHeader, type PatternHeader } from "@/core/pattern/header";
+import { needsFromHeader } from "@/core/pattern/header";
 import { usedSpecials } from "@/core/specials/specials";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import type { CustomColor } from "@/core/pattern/types";
@@ -122,8 +122,8 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
     const uses = new Map<string, PatternSummary[]>();
     for (const p of await persistence.patterns.list().catch(() => [])) {
       // the account's header says which colours it uses (B68 §19 W6): no document is read for it
-      if (p.header && p.where !== "browser") {
-        for (const id of headerColourIds(p.header)) uses.set(id, [...(uses.get(id) ?? []), p]);
+      if (p.header?.colourIds && p.where !== "browser") {
+        for (const id of p.header.colourIds) uses.set(id, [...(uses.get(id) ?? []), p]);
         continue;
       }
       const doc = await fileOf(p.id);
@@ -358,9 +358,13 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
      * of it when there is one (no document read, B68 §19 W2), else its saved file (the draft when it's the one being
      * worked on: always that). Null when it can't be read.
      */
-    async needsOf(id: string, fabric?: ProjectFabric, header?: PatternHeader): Promise<Needs | null> {
+    async needsOf(id: string, fabric?: ProjectFabric, saved?: Pick<PatternSummary, "updatedAt" | "header" | "where">): Promise<Needs | null> {
       const draft = await draftOf(id);
-      if (!draft && header?.uses) return needsFromHeader(header, fabric);
+      // the account's header of it — its colours' uses, never the document (B68 §19 W2)
+      if (!draft && saved?.header && saved.where !== "browser") {
+        const header = await fetchCached(`header:${id}:${saved.updatedAt}`, () => accountPatternApi.header(id));
+        if (header) return needsFromHeader(header, fabric);
+      }
       const doc = draft ?? (await fileOf(id));
       if (!doc) return null;
       try {

@@ -1,7 +1,7 @@
 import type { PatternFile } from "@/core/formats/json/serialize";
 import type { UnderlayData } from "@/core/underlay/underlay";
 import type { PatternDetails } from "@/core/pattern/stats";
-import type { PatternHeader } from "@/core/pattern/header";
+import type { PatternListing } from "@/core/pattern/header";
 
 /*
  * Storage interfaces (ARCHITECTURE §13). The editor only knows these; `persistence/index.ts` picks the
@@ -24,7 +24,7 @@ export interface PatternSummary {
   /** The account's figures for it (SPEC §15.36); patterns here get theirs worked out in the browser. */
   details?: PatternDetails;
   /** The account's header of it (B68 §15.10): its colours' uses — "in my patterns" and a project's needs without the document. */
-  header?: PatternHeader;
+  header?: PatternListing;
 }
 
 /**

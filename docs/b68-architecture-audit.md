@@ -1451,6 +1451,29 @@ preview renderer some lists ask for comes back in part):
 Content times are unchanged within noise (one run); the requests in a row (W7) and the server's answers still
 decide them, until B (W1).
 
+**After B with the stash (2026-12-09, `96aa09e`, 1 run, the same set-up):**
+
+| Page | JS (KB gz) | content cold 0 / 1.5 s | content warm 0 / 1.5 s | long tasks before content (cold) |
+|---|---|---|---|---|
+| Projects | 480 | 5 262 / 9 090 | 4 224 / 7 045 | 4 · 252 ms |
+| A project's page | 515 | 5 201 / 10 559 | 4 876 / 8 949 | 4 · 222 ms |
+| Floss (stash) | 488 | 5 468 / 9 504 | 4 588 / 7 202 | 6 · 707 ms |
+| Patterns | 403 | 4 248 / 6 890 | 4 141 / 6 936 | 1 · 53 ms |
+| Ordering | 494 | 5 270 / 10 622 | 4 694 / 8 609 | 4 · 394 ms |
+| Editor, 500 × 650 | 557 | 6 420 / 7 987 | 5 391 / 5 435 | 3 · 303 ms |
+| *Background:* colour uses (W6) | — | **0 documents** (was 100 · 3.1 MB · 31 s) | — | 0 |
+
+- W6 done: "in my patterns" reads the colours from each pattern's light header — no document.
+- The JS figure counts every script loaded before content: the engine (and the stash's change functions) now load
+  with the first signed-in account, by `import()`, off the first script.
+- Headers: the full per-island uses are ~37 KB a pattern in this fixture (far above §19 W2's guess), so lists and the
+  pull carry a light header (figures, fabric, colour ids — < 4 KB); the uses come per pattern from
+  `/api/patterns/:id/header` when a project's needs are worked out.
+- I12 holds for the stash itself (e2e: every answer held, the stash shows from this device); the pages' content still
+  waits for the kinds not moved yet (own colours, projects, patterns' list) — the warm 0 / 1.5 s gap closes as they move.
+- Floss's long tasks before content grew (2 → 6): the first pull stores 3 000 records into the new database and the
+  page draws them in the same moment. To look at when the remaining kinds move (one write per page of 1 000 is in place).
+
 ---
 
 ## 20. Storage other than IndexedDB — what each one is for (2026-12-09)

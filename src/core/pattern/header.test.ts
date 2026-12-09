@@ -7,7 +7,7 @@ import { needsOf, onFabric, type ProjectFabric } from "../projects/projects";
 import { oxsSuite } from "../readerCheck/oxsSuite";
 import { ALL_SYMBOLS } from "../symbols/symbols";
 import { demoPattern } from "./demo";
-import { headerColourIds, needsFromHeader, patternHeader } from "./header";
+import { headerColourIds, listingOf, needsFromHeader, patternHeader } from "./header";
 import type { Pattern } from "./types";
 
 /*
@@ -48,6 +48,13 @@ describe("a pattern's header", () => {
     // the key's colours that the chart uses — each, with a blend's and a floss + bead's parts
     for (const u of patternHeader(p).uses) expect(ids.has(u.e.src)).toBe(true);
     for (const id of ids) expect(used.has(id) || [...used].some((src) => p.blends[src]?.parts.some((q) => q.id === id) || p.combos[src]?.thread === id || p.combos[src]?.bead === id)).toBe(true);
+  });
+
+  it.each(FIXTURES)("%s: its listing (lists, the pull) has the colours' ids and none of the uses", (_, make) => {
+    const h = patternHeader(make()), l = listingOf(h);
+    expect(l).not.toHaveProperty("uses");
+    expect(new Set(l.colourIds)).toEqual(headerColourIds(h));
+    expect(JSON.stringify(l).length).toBeLessThan(4_000);
   });
 
   it("is small next to the document", () => {

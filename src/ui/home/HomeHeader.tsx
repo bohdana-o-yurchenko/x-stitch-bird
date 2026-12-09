@@ -5,6 +5,7 @@ import { hrefOf, menu, onlyRole, TAB_PAGES, type PageId } from "@/core/nav/pages
 import { Link } from "@/i18n/navigation";
 import { stashStore } from "@/editor/stash";
 import { AccountMenu, AccountSkeleton } from "../account/AccountButton";
+import { SyncStatus } from "../common/SyncStatus";
 import { useEffect, useSyncExternalStore } from "react";
 import { homeOf, rememberBoth, setMode, useMode, useRoles, type Mode } from "../account/mode";
 import { useRouter } from "@/i18n/navigation";
@@ -132,6 +133,7 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
       {showToEditor && <EditorLink className={cx(pending && s.ifSignedOut)} />}
       <span className={s.spacer} />
       {(!!user || pending) && <StorageMeter signedIn={!!user} className={cx(s.barStorage, pending && s.ifSignedIn)} />}
+      <SyncStatus />
       <PagesMenu />
       {pending
         ? <AccountSkeleton />

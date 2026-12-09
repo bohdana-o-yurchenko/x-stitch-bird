@@ -40,6 +40,8 @@ export interface PullPage {
   more: boolean;
   /** The cursor is below the purge horizon (§7.6): read everything again from 0. */
   reset?: true;
+  /** The account's devices by client id, as they name themselves (§7.8): "Also renamed on iPhone · Safari". */
+  devices?: Record<string, string>;
 }
 
 /** A pull page holds at most this many rows. */

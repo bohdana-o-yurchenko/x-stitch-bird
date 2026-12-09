@@ -5,7 +5,7 @@ import { noticesFor, type Notice } from "@/core/sync/notice";
 import { baseOf, newChangeId, rebase, type Entry, type Item } from "@/core/sync/rebase";
 import type { PullPage, SyncRecord } from "@/core/sync/records";
 import { MAX_PUSH_CHANGES, SCHEMA } from "@/core/sync/schema";
-import { recKey, type LocalStore, type Meta, type Problem, type Rec } from "./store";
+import { recKey, type LocalStore, type Meta, type Problem, type Rec } from "@/core/sync/store";
 
 /*
  * The records engine on a device (B68 §7): the person's changes are written here at once — the item and its outbox
@@ -68,7 +68,7 @@ export class SyncEngine {
   private recs = new Map<string, Rec>();
   private outboxCache: Entry[] = [];
   private problemList: Problem[] = [];
-  private meta: Meta = { cursor: 0, clientId: "", kinds: [], lastSynced: null, persistAsked: false };
+  private meta: Meta = { cursor: 0, clientId: "", kinds: [], lastSynced: null, persistAsked: false, devices: {} };
   private listeners = new Set<Listener>();
   private eventListeners = new Set<(e: SyncEvent) => void>();
   private statusListeners = new Set<() => void>();
@@ -104,7 +104,7 @@ export class SyncEngine {
     for (const r of records) this.recs.set(recKey(r.kind, r.id), r);
     this.outboxCache = outbox;
     this.problemList = problems;
-    this.meta = { cursor: 0, clientId: "", kinds: [], lastSynced: null, persistAsked: false, ...meta };
+    this.meta = { cursor: 0, clientId: "", kinds: [], lastSynced: null, persistAsked: false, devices: {}, ...meta };
     // a kind not read in full yet (moved over since the last pull): everything is read again from 0
     const missing = [...this.kinds].filter((k) => !this.meta.kinds.includes(k));
     const fresh: Partial<Meta> = {};
@@ -130,14 +130,19 @@ export class SyncEngine {
     return this.meta.clientId;
   }
 
-  /** A kind's items as the person sees them (pending changes in). */
+  private itemsCache = new Map<ItemKindId, Map<string, Item>>();
+
+  /** A kind's items as the person sees them (pending changes in) — the same map until the kind changes (§19 W3). */
   items(kind: ItemKindId): Map<string, Item> {
+    const cached = this.itemsCache.get(kind);
+    if (cached) return cached;
     const out = new Map<string, Item>();
     for (const r of this.recs.values()) {
       if (r.kind !== kind) continue;
       const v = r.view !== undefined ? r.view : r.server;
       if (v) out.set(r.id, v);
     }
+    this.itemsCache.set(kind, out);
     return out;
   }
 
@@ -167,6 +172,7 @@ export class SyncEngine {
   }
 
   private changed(kinds: ReadonlySet<ItemKindId>) {
+    kinds.forEach((k) => this.itemsCache.delete(k));
     if (kinds.size) this.listeners.forEach((l) => l(kinds));
     this.statusChanged();
   }
@@ -340,7 +346,7 @@ export class SyncEngine {
             kinds.add(r.kind);
           }
       }
-      const meta: Partial<Meta> = { cursor: page.next, ...(done ? { kinds: [...new Set([...this.meta.kinds, ...this.kinds])] } : {}) };
+      const meta: Partial<Meta> = { cursor: page.next, ...(done ? { kinds: [...new Set([...this.meta.kinds, ...this.kinds])] } : {}), ...(page.devices ? { devices: page.devices } : {}) };
       await this.o.store.write({ put, updateEntries: update, removeEntries: remove, meta });
       for (const r of put) this.recs.set(recKey(r.kind, r.id), r);
       this.outboxCache = this.outboxCache.filter((e) => !remove.includes(e.key!)).map((e) => update.find((u) => u.key === e.key) ?? e);
@@ -561,6 +567,16 @@ export class SyncEngine {
     if (this.timer !== null) (this.o.clearTimeout ?? ((t: unknown) => clearTimeout(t as ReturnType<typeof setTimeout>)))(this.timer);
     this.unlisten?.();
     this.o.store.close();
+  }
+
+  /** What a device calls itself (for notices: "Also changed on iPhone · Safari"); null when it never said. */
+  deviceName(clientId: string | null): string | null {
+    return (clientId && this.meta.devices[clientId]) || null;
+  }
+
+  /** The browser went offline (or back): the status says so at once. */
+  poke() {
+    this.statusChanged();
   }
 
   /** Bookkeeping the device keeps (tests). */

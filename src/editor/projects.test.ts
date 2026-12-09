@@ -19,6 +19,7 @@ vi.mock("@/persistence", () => ({
 vi.mock("@/persistence/blobs", () => ({ imageId: async () => "img:x" }));
 vi.mock("@/platform/images", () => ({}));
 
+await import("../../tests/support/memoryAccount");
 const { projectsStore } = await import("./projects");
 
 describe("changing a project (SPEC §15.71)", () => {

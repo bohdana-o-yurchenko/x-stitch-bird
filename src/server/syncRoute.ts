@@ -36,7 +36,11 @@ export function baseRevOf(req: Request): number | null | "bad" {
 export function deviceOf(req: Request): { clientId: string; label: string; pending: number } | null {
   const { clientId } = tokenOf(req);
   if (!clientId) return null;
-  const label = (req.headers.get(H.deviceLabel) ?? "").replace(/[^\p{L}\p{N} ·.,()-]/gu, "").slice(0, 60), pending = Number(req.headers.get(H.pending) ?? 0);
+  let raw = req.headers.get(H.deviceLabel) ?? "";
+  try {
+    raw = decodeURIComponent(raw);
+  } catch {}
+  const label = raw.replace(/[^\p{L}\p{N} ·.,()-]/gu, "").slice(0, 60), pending = Number(req.headers.get(H.pending) ?? 0);
   return { clientId, label, pending: Number.isInteger(pending) && pending >= 0 ? Math.min(pending, 1e6) : 0 };
 }
 

@@ -16,11 +16,24 @@ export function restoreAccountMark() {
 }
 
 /** The session is known: remembered for next time. */
-export function rememberSignedIn(on: boolean) {
+export function rememberSignedIn(on: boolean, userId?: string) {
   try {
-    if (on) local.set(KEY, "1");
-    else local.remove(KEY);
+    // written only when it changes: every part of a page that asks the session lands here
+    if (on && local.get(KEY) !== "1") local.set(KEY, "1");
+    else if (!on && local.get(KEY) !== null) local.remove(KEY);
+    // whose local database to open at once next time, before the session is known (B68 §19 W1)
+    if (on && userId && local.get("lastUser") !== userId) local.set("lastUser", userId);
+    else if (!on && local.get("lastUser") !== null) local.remove("lastUser");
   } catch {}
   if (on) document.documentElement.dataset.account = "in";
   else delete document.documentElement.dataset.account;
+}
+
+/** Who was signed in on this browser last time (B68 §19 W1): their records are shown before the session is known. */
+export function lastUser(): string | null {
+  try {
+    return local.get("lastUser");
+  } catch {
+    return null;
+  }
 }

@@ -1,6 +1,6 @@
-import type { ItemKindId } from "@/core/items/items";
-import type { Entry, Item } from "@/core/sync/rebase";
-import type { SyncError } from "@/core/sync/errors";
+import type { ItemKindId } from "../items/items";
+import type { Entry, Item } from "./rebase";
+import type { SyncError } from "./errors";
 
 /*
  * What the device keeps of the account's records (B68 §7.1, §7.9): one row per item — the server's last confirmed copy
@@ -40,6 +40,8 @@ export interface Meta {
   lastSynced: number | null;
   /** navigator.storage.persist() asked (§20.4). */
   persistAsked: boolean;
+  /** The account's devices, as the last pull named them (client id → label). */
+  devices: Record<string, string>;
 }
 
 export interface Write {

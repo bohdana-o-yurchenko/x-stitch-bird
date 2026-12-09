@@ -65,3 +65,16 @@ export function headerColourIds(h: Pick<PatternHeader, "uses" | "colours">): Set
   h.uses.forEach((u) => add(u.e.src));
   return out;
 }
+
+/**
+ * The header as lists and the pull carry it: everything but the uses (tens of KB a pattern — they come on their own,
+ * when a project's needs are worked out), with the colours' ids for "in my patterns".
+ */
+export interface PatternListing extends Omit<PatternHeader, "uses" | "colours"> {
+  colourIds: string[];
+}
+
+export function listingOf(h: PatternHeader): PatternListing {
+  const { uses, colours, ...rest } = h;
+  return { ...rest, colourIds: [...headerColourIds({ uses, colours })].sort() };
+}

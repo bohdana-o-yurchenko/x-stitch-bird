@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { forgetAccountKeys } from "@/core/storageKey";
+import { accountSync } from "@/editor/sync/account";
+import { Modal } from "../common/widgets";
 import { forgetUsage, readUsage, useAccountUsage } from "../common/usage";
 import { hrefOf, menu, type PageId } from "@/core/nav/pages";
 import { useTranslations } from "next-intl";
@@ -94,6 +97,17 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
   // what the account holds against its limits (SPEC §15.35): read on sign-in, and again as the menu opens — the
   // same reading as the storage meter's
   const usage = useAccountUsage(!!user?.email);
+  const ts = useTranslations("sync");
+  const [waiting, setWaiting] = useState(0);
+  const signOut = async () => {
+    await beforeSignOut?.();
+    await authClient.signOut();
+    forgetUsage();
+    // the account's cached keys go, its records engine closes (its database stays, for the next sign-in here)
+    forgetAccountKeys();
+    void accountSync.use(null);
+    onSignedOut?.();
+  };
   if (!user)
     return (
       <>
@@ -117,9 +131,22 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
           "-",
           ...menu("account", who).map(item),
           "-",
-          { label: t("signOut"), onClick: async () => { await beforeSignOut?.(); await authClient.signOut(); forgetUsage(); onSignedOut?.(); } },
+          // changes not in the account yet: asked first (B68 §13.1)
+          { label: t("signOut"), onClick: () => {
+            const n = accountSync.get().engine?.pending() ?? 0;
+            if (n) setWaiting(n);
+            else void signOut();
+          } },
         ]}
       />
+      {waiting > 0 && (
+        <Modal title={ts("signOutTitle", { n: waiting })} narrow onClose={() => setWaiting(0)} buttons={[
+          { label: ts("waitForSync"), onClick: () => accountSync.get().engine?.wake() },
+          { label: ts("signOutAnyway"), danger: true, onClick: signOut },
+        ]}>
+          <p>{ts("signOutBody")}</p>
+        </Modal>
+      )}
     </span>
   );
 }

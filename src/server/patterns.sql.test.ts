@@ -163,7 +163,10 @@ describe("a pattern saved before figures were kept", () => {
     await patterns.putPattern(u1, file("a", "Old", 3));
     const [s] = await patterns.listPatterns(u1);
     expect(s!.details).toMatchObject({ stitches: 3 });
-    expect(s!.header).toMatchObject({ name: "Old", stats: { stitches: 3 } });
+    expect(s!.header).toMatchObject({ name: "Old", stats: { stitches: 3 }, colourIds: expect.any(Array) });
+    // light in the list; the uses on their own
+    expect(s!.header).not.toHaveProperty("uses");
+    expect(await patterns.getHeader(u1, "a")).toMatchObject({ name: "Old", uses: expect.any(Array) });
     await db.sql`update patterns set stats = null, header = null where id = 'a'`;
     const before = (await db.sql`select seq from patterns where id = 'a'`)[0]!.seq;
     expect((await patterns.listPatterns(u1))[0]!.details).toBeUndefined();

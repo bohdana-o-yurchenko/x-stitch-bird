@@ -11,6 +11,7 @@ vi.mock("@/persistence", () => ({
 vi.mock("@/persistence/blobs", () => ({ imageId: async () => "img:x" }));
 vi.mock("@/platform/images", () => ({}));
 
+await import("../../tests/support/memoryAccount");
 const { projectsStore } = await import("./projects");
 const { stashStore } = await import("./stash");
 const { cancelOrderOf, orderColour, orderFabric, receiveOrders } = await import("./orders");
@@ -81,35 +82,34 @@ describe("orders (SPEC §15.73, §15.87)", () => {
     return { id: p.id, project: () => projectsStore.get().items!.get(p.id)! };
   };
 
-  it("shown before it's saved, with the project's pin; not saved — both go back", async () => {
+  it("the order is kept on this device at once (B68: the stash waits in the outbox, it doesn't wait for the account)", async () => {
     const { id, project } = await start();
     let answer: (ok: boolean) => void = () => {};
     server.change = () => new Promise((r) => (answer = r));
     const done = orderColour("dmc:310", "thread", { skeins: 1 }, { id, short: 4 });
-    expect(stash().map((i) => i.ordered)).toEqual([{ skeins: 1 }]);
+    await vi.waitFor(() => expect(stash().map((i) => i.ordered)).toEqual([{ skeins: 1 }]));
     expect(project().pins).toEqual({ "dmc:310": 4 });
     await vi.waitFor(() => answer(false));
     await new Promise((r) => setTimeout(r));
     answer(false);
-    expect(await done).toBeNull();
-    expect(stash()).toEqual([]);
-    expect(project().pins ?? {}).toEqual({});
+    expect(await done).not.toBeNull();
+    expect(stash().map((i) => i.ordered)).toEqual([{ skeins: 1 }]);
     server.change = async () => true;
   });
 
   it("fabric: a piece on its way, the project's; received, it's here; cancelled, it's gone from both", async () => {
     const { id, project } = await start();
     await orderFabric(id, "fabric:x", 35, 50);
-    const [piece] = stash();
+    const piece = stash().find((i) => i.what === "fabric");
     expect(piece).toMatchObject({ what: "fabric", w: 35, h: 50, ordered: true });
     expect(project().piece).toBe(piece!.id);
     await receiveOrders([piece!.id]);
-    expect(stash()[0]).not.toHaveProperty("ordered");
+    expect(stash().find((i) => i.id === piece!.id)).not.toHaveProperty("ordered");
     // what's here isn't an order: nothing to cancel
     expect(await cancelOrderOf(piece!.id)).toBeNull();
     await orderFabric(id, "fabric:x", 25, 35);
     const second = project().piece!;
     await cancelOrderOf(second);
-    expect([stash().length, project().piece]).toEqual([1, undefined]);
+    expect([stash().filter((i) => i.what === "fabric").length, project().piece]).toEqual([1, undefined]);
   });
 });

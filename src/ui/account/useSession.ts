@@ -17,10 +17,10 @@ export function useSession() {
   const s = authClient.useSession();
   const answered = !s.isPending;
   const settled = answered && !s.error;
-  const signedIn = !!s.data?.user;
+  const signedIn = !!s.data?.user, userId = s.data?.user?.id;
   useEffect(() => {
     if (answered) known = true;
-    if (settled) rememberSignedIn(signedIn);
-  }, [answered, settled, signedIn]);
+    if (settled) rememberSignedIn(signedIn, userId);
+  }, [answered, settled, signedIn, userId]);
   return known && s.isPending ? { ...s, isPending: false } : s;
 }

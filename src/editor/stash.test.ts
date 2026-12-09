@@ -1,103 +1,87 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { MemoryStore } from "@/core/sync/store";
 import type { StashItem } from "@/core/stash/stash";
+import { SyncServer, type Fate } from "../../tests/support/syncServer";
 
-/* Step 0c (B68 §8, §16.2): a stash save that fails is never dropped — it's sent again, whole, until it's saved. */
+/*
+ * The stash on the records engine (B68 step B): a change is kept here at once and synced behind; a failed send is
+ * never dropped (what step 0c promised, now by the outbox); each account has its own copy.
+ */
 
-const server = vi.hoisted(() => ({
-  ok: true,
-  saved: [] as unknown[],
-  removed: [] as string[],
-  list: async (): Promise<unknown[] | null> => [],
-}));
-vi.mock("@/persistence", () => ({
-  account: { signedIn: true },
-  accountItems: () => ({
-    list: () => server.list(),
-    save: async (item: unknown) => (server.ok ? (server.saved.push(item), true) : false),
-    remove: async (id: string) => (server.ok ? (server.removed.push(id), true) : false),
-    change: async () => server.ok,
-  }),
-}));
+const { accountSync } = await import("./sync/account");
+const { stashStore } = await import("./stash");
 
-const { stashStore, TELL_AFTER } = await import("./stash");
-const thread = (ref: string, skeins: number): StashItem => ({ id: `stash:${ref}`, what: "thread", ref, skeins, metres: 0 });
-let n = 0;
+const server = new SyncServer();
+const stores = new Map<string, MemoryStore>();
+let fate: Fate = "ok";
+accountSync.useFactory(async (user) => {
+  if (!stores.has(user)) stores.set(user, new MemoryStore());
+  return { store: stores.get(user)!, transport: { pull: (s, o) => server.transport(accountSync.get().engine?.clientId ?? "", () => fate).pull(s, o), put: (...a) => server.transport(accountSync.get().engine!.clientId, () => fate).put(...a), del: (...a) => server.transport(accountSync.get().engine!.clientId, () => fate).del(...a) } };
+});
 
-async function signIn() {
-  stashStore.load(`u${++n}`);
+const t = (ref: string, skeins: number): StashItem => ({ id: `stash:${ref}`, what: "thread", ref, skeins, metres: 0 });
+const of = (ref: string) => ({ what: "thread", ref });
+const settle = async () => {
+  for (let i = 0; i < 3; i++) await accountSync.get().engine?.sync();
+};
+
+async function signIn(user: string) {
+  const seen = vi.fn();
+  const off = stashStore.subscribe(seen);
+  stashStore.load(user);
+  await vi.waitFor(() => expect(accountSync.get().engine).not.toBeNull());
+  await accountSync.get().engine!.ready;
+  await settle();
   await vi.waitFor(() => expect(stashStore.get().items).not.toBeNull());
+  return off;
 }
 
-describe("stash saves are retried, not dropped (step 0c)", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    server.ok = true;
-    server.saved = [];
-    server.removed = [];
-  });
-  afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  fate = "ok";
+});
 
-  it("two quick changes of one colour are one save, with the last state", async () => {
-    await signIn();
-    stashStore.put(thread("dmc:310", 1));
-    stashStore.put(thread("dmc:310", 2));
-    await vi.advanceTimersByTimeAsync(500);
-    expect(server.saved).toEqual([thread("dmc:310", 2)]);
-    expect(stashStore.pendingCount()).toBe(0);
+describe("the stash on the records engine", () => {
+  it("signed in: the account's stash; a step shown at once, then on the account", async () => {
+    const off = await signIn("u1");
+    await stashStore.apply("stash.step", "stash:dmc:310", [of("dmc:310"), "skein", 2, { brand: "DMC" }]);
+    expect(stashStore.get().items?.get("stash:dmc:310")).toMatchObject({ skeins: 2 });
+    await settle();
+    expect(server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 2 });
+    off();
   });
 
-  it("a failed save stays pending and is sent again — whole, as it is by then", async () => {
-    await signIn();
-    server.ok = false;
-    stashStore.put(thread("dmc:310", 1));
-    await vi.advanceTimersByTimeAsync(500);
-    expect(stashStore.pendingCount()).toBe(1);
-    stashStore.put(thread("dmc:310", 3));
-    server.ok = true;
-    await vi.advanceTimersByTimeAsync(2_000);
-    expect(server.saved).toEqual([thread("dmc:310", 3)]);
-    expect(stashStore.pendingCount()).toBe(0);
+  it("offline: the change is kept and goes up once back — never dropped (0c, now by the outbox)", async () => {
+    const off = await signIn("u1");
+    fate = "drop";
+    stashStore.put(t("dmc:321", 4));
+    await vi.waitFor(() => expect(stashStore.get().items?.get("stash:dmc:321")).toMatchObject({ skeins: 4 }));
+    await settle();
+    expect(server.items("stash").has("stash:dmc:321")).toBe(false);
+    expect(accountSync.get().engine!.pending()).toBe(1);
+    fate = "ok";
+    accountSync.get().engine!.wake();
+    await settle();
+    expect(server.items("stash").get("stash:dmc:321")).toMatchObject({ skeins: 4 });
+    off();
   });
 
-  it(`fails ${TELL_AFTER} times: still queued, "not saved" said; then it goes through and the word goes`, async () => {
-    await signIn();
-    server.ok = false;
-    stashStore.put(thread("anchor:403", 2));
-    stashStore.remove("stash:nothing"); // not there: nothing to do
-    await vi.advanceTimersByTimeAsync(500);
-    for (let i = 1; i < TELL_AFTER; i++) await vi.advanceTimersByTimeAsync(70_000);
-    expect(stashStore.get().notSaved).toBe(true);
-    expect(stashStore.pendingCount()).toBe(1);
-    expect(stashStore.get().items?.get("stash:anchor:403")).toEqual(thread("anchor:403", 2));
-    server.ok = true;
-    await vi.advanceTimersByTimeAsync(70_000);
-    expect(server.saved).toEqual([thread("anchor:403", 2)]);
-    expect(stashStore.get().notSaved).toBe(false);
-    expect(stashStore.pendingCount()).toBe(0);
+  it("many at once (an order, Undo): written together; removed ones go", async () => {
+    const off = await signIn("u1");
+    expect(await stashStore.change([t("dmc:1", 1), t("dmc:2", 2)], ["stash:dmc:310"])).toBe(true);
+    await settle();
+    expect([...server.items("stash").keys()].sort()).toEqual(["stash:dmc:1", "stash:dmc:2", "stash:dmc:321"]);
+    off();
   });
 
-  it("a removal that fails is retried as a removal", async () => {
-    server.list = async () => [thread("dmc:1", 1)];
-    await signIn();
-    server.ok = false;
-    stashStore.remove("stash:dmc:1");
-    await vi.advanceTimersByTimeAsync(10);
-    server.ok = true;
-    stashStore.retryNow();
-    await vi.advanceTimersByTimeAsync(10);
-    expect(server.removed).toEqual(["stash:dmc:1"]);
-    server.list = async () => [];
-  });
-
-  it("another account: what was pending for the last one is forgotten, not sent as theirs", async () => {
-    await signIn();
-    server.ok = false;
-    stashStore.put(thread("dmc:2", 1));
-    await vi.advanceTimersByTimeAsync(500);
-    await signIn();
-    expect(stashStore.pendingCount()).toBe(0);
-    server.ok = true;
-    await vi.advanceTimersByTimeAsync(120_000);
-    expect(server.saved).toEqual([]);
+  it("another account: its own copy, nothing of the last one's", async () => {
+    const off = await signIn("u1");
+    off();
+    const off2 = await signIn("u2");
+    // (the test server is one account: u2 pulls the same records — but from its own local copy, read anew)
+    expect(stores.get("u2")).not.toBe(stores.get("u1"));
+    expect(accountSync.get().user).toBe("u2");
+    off2();
+    stashStore.load(null);
+    await vi.waitFor(() => expect(stashStore.get().items).toBeNull());
   });
 });

@@ -1,23 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 import { emptyThread, type StashItem } from "@/core/stash/stash";
+import type { Item } from "@/core/sync/rebase";
 
-const calls = vi.hoisted(() => ({ sizes: [] as number[] }));
-vi.mock("@/persistence", () => ({
-  account: { signedIn: true },
-  accountItems: () => ({
-    list: async () => [
-      { ...emptyThread("dmc:310"), skeins: 2 },
-      { ...emptyThread("dmc:321"), skeins: 1, ordered: { skeins: 2 }, orderedAt: 5 },
-      { ...emptyThread("dmc:666"), skeins: 3 },
-      { id: "stash:fabric:a~1", what: "fabric", ref: "fabric:a", w: 35, h: 50 },
-      { id: "stash:fabric:a~2", what: "fabric", ref: "fabric:a", w: 50, h: 70 },
-    ],
-    save: async () => true,
-    remove: async () => true,
-    change: async (put: unknown[], remove: string[]) => (calls.sizes.push(put.length + remove.length), true),
-  }),
-}));
+vi.mock("@/persistence", () => ({ account: { signedIn: true }, accountItems: () => ({}) }));
 
+const { memoryServer } = await import("../../tests/support/memoryAccount");
+// the account's stash before the file comes
+for (const item of [
+  { ...emptyThread("dmc:310"), skeins: 2 },
+  { ...emptyThread("dmc:321"), skeins: 1, ordered: { skeins: 2 }, orderedAt: 5 },
+  { ...emptyThread("dmc:666"), skeins: 3 },
+  { id: "stash:fabric:a~1", what: "fabric", ref: "fabric:a", w: 35, h: 50 },
+  { id: "stash:fabric:a~2", what: "fabric", ref: "fabric:a", w: 50, h: 70 },
+] as StashItem[]) memoryServer.push("stash", item.id, item as unknown as Item, 0, [`seed-${item.id}`], "seed");
 const { stashStore } = await import("./stash");
 const { importStash } = await import("./stashFile");
 const get = (id: string) => stashStore.get().items!.get(id);
@@ -48,9 +43,9 @@ describe("a stash file read in (BACKLOG)", () => {
     expect(get("stash:dmc:666")).toMatchObject({ skeins: 3 });
     expect(get("stash:fabric:a~1")).toBeDefined();
 
-    calls.sizes = [];
+    // a big file: all of it kept here at once (in parts), synced behind
     const many = Array.from({ length: 700 }, (_, i) => ({ ...emptyThread(`dmc:x${i}`), skeins: 1 }));
     expect((await importStash(many, "add", ["thread"], new Set())).ok).toBe(true);
-    expect(calls.sizes).toEqual([250, 250, 200]);
+    expect(get("stash:dmc:x699")).toMatchObject({ skeins: 1 });
   });
 });

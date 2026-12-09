@@ -8,6 +8,7 @@ import { useCommand, useEditorState, useKeyNames } from "../hooks/editor";
 import { useEntryLabel } from "../i18n/labels";
 import s from "./status.module.css";
 import { Button } from "../kit";
+import { SyncStatus } from "../common/SyncStatus";
 
 /** Appears only when marks exist (SPEC §15.5: no footprint when unused). */
 function AmbiguousStatus() {
@@ -94,6 +95,7 @@ export function StatusBar() {
       {underlayEditing && <span className={s.hint}>{t("underlayHint", keys)}</span>}
       <span>{t("size", { w: p.w, h: p.h })}</span>
       <SaveStatus />
+      <SyncStatus compact />
     </div>
   );
 }

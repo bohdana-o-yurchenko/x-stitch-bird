@@ -41,6 +41,8 @@ async function signedIn(page: Page) {
   await page.route("**/api/account/access", async (r) => r.fulfill(await later({ plan: "pro", admin: true, roles: { design: "use", stitch: "use" } })));
   await page.route("**/api/usage", async (r) => r.fulfill(await later({ patterns: 3, maxPatterns: 500, photos: 1048576, maxPhotos: 2147483648, plan: "pro" })));
   await page.route("**/api/stats*", async (r) => r.fulfill(await later([])));
+  // the records engine's pull (B68), as late as the rest
+  await page.route("**/api/sync/pull*", async (r) => r.fulfill(await later({ records: [], patterns: [], next: 0, more: false })));
 }
 
 async function settle(page: Page) {
@@ -104,4 +106,27 @@ test("a menu and a dialog open and close over the page without moving it", async
   await page.waitForTimeout(400);
   const r = await shifts(page);
   expect(r.cls - before, r.list.join("\n")).toBeLessThanOrEqual(MAX);
+});
+
+// I10 (B68 §13.2): the sync status keeps its slot in the bar — from the first paint, through every state
+test("the sync status's slot doesn't move: guest, loading, synced, offline", async ({ page, context }) => {
+  await watchShifts(page);
+  await signedIn(page);
+  await page.addInitScript(() => localStorage.setItem("xbird.mode", "stitch"));
+  await page.goto("/en/threads");
+  const box = async () => (await page.getByTestId("sync-status").boundingBox())!;
+  const first = await box();
+  await settle(page);
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", /synced|syncing/);
+  const after = await box();
+  await context.setOffline(true);
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "offline");
+  const offline = await box();
+  await context.setOffline(false);
+  // the right edge is where it sits (a word may grow it leftwards, into the bar's spacer)
+  expect([after.x + after.width, after.y, after.height]).toEqual([first.x + first.width, first.y, first.height]);
+  expect([offline.x + offline.width, offline.y, offline.height]).toEqual([first.x + first.width, first.y, first.height]);
+  // nothing in the bar moved for it
+  const moved = (await shifts(page)).list.filter((l) => /_slot|barStorage|sections/.test(l) && !l.startsWith("0.000"));
+  expect(moved).toEqual([]);
 });

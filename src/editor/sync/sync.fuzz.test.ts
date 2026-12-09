@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { rebase, type Item } from "@/core/sync/rebase";
 import { SyncServer, type Fate } from "../../../tests/support/syncServer";
 import { SyncEngine } from "./engine";
-import { MemoryStore } from "./store";
+import { MemoryStore } from "@/core/sync/store";
 
 /*
  * I1 and I2 (B68 §16.1), seeded: changes on 2–3 simulated devices, random network failures (dropped, 500, the answer
