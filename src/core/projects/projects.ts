@@ -250,9 +250,14 @@ export function onFabric(pattern: Pattern, fabric: ProjectFabric | undefined): P
 
 /** What the pattern needs, from its shopping list (blends split into their threads, beads in their packs). */
 export function needsOf(pattern: Pattern, list: ShoppingList): Needs {
+  return needsFrom(pattern, list, patternStats(pattern).stitches);
+}
+
+/** The same, from the pattern's size and fabric and its count of stitches (a header has no layers to count). */
+export function needsFrom(pattern: Pick<Pattern, "w" | "h" | "count" | "base" | "margin" | "fabricRef">, list: ShoppingList, stitches: number): Needs {
   const size = fabricSizes(pattern), round = (n: number) => Math.round(n * 10) / 10;
   return {
-    stitches: patternStats(pattern).stitches,
+    stitches,
     threads: list.threads.map((l) => ({ ref: l.item.id, brand: l.item.brand, code: l.item.code, name: l.item.name, hex: l.item.hex, metres: round(l.metres) })),
     beads: list.beads.map((l) => ({ ref: l.item.id, brand: l.item.brand, code: l.item.code, name: l.item.name, hex: l.item.hex, beads: l.beads, ...(l.item.pack ? { pack: l.item.pack } : {}) })),
     fabric: { base: list.settings.base, count: list.settings.count, w: round(size.cut.w), h: round(size.cut.h), ...(pattern.fabricRef ? { ref: pattern.fabricRef.id, name: pattern.fabricRef.name } : {}) },

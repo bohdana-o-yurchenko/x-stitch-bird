@@ -130,9 +130,16 @@ describe("previews and deleting", () => {
     await patterns.putPattern(u1, file("a b"));
     expect(await patterns.previewUrl(u1, "a b")).toBeNull();
     expect(await patterns.putPreview(u1, "a b", new Uint8Array([137, 80, 78, 71]))).toBe(true);
-    expect([...bucket.files.keys()]).toEqual([`users/${u1}/previews/a%20b.png`]);
+    // named by its content (B68 §19 W4): a new picture, a new name — the old one goes
+    expect([...bucket.files.keys()]).toEqual([expect.stringMatching(new RegExp(`^users/${u1}/previews/a%20b\\.[0-9a-f]{12}\\.png$`))]);
     expect(await patterns.previewUrl(u1, "a b")).toContain(`users/${u1}/previews/`);
-    expect((await patterns.listPatterns(u1))[0]!.hasPreview).toBe(true);
+    const listed = (await patterns.listPatterns(u1))[0]!;
+    expect(listed.hasPreview).toBe(true);
+    expect(listed.previewVersion).toMatch(/^[0-9a-f]{12}$/);
+    expect(await patterns.previewOf(u1, "a b")).toEqual({ key: [...bucket.files.keys()][0], version: listed.previewVersion });
+    await patterns.putPreview(u1, "a b", new Uint8Array([137, 80, 78, 71, 1]));
+    expect(bucket.files.size).toBe(1);
+    expect((await patterns.listPatterns(u1))[0]!.previewVersion).not.toBe(listed.previewVersion);
   });
 
   it("deleting takes the row, its versions and its preview, and nobody else's", async () => {
@@ -152,19 +159,35 @@ describe("previews and deleting", () => {
 });
 
 describe("a pattern saved before figures were kept", () => {
-  it("gets them worked out once, on the first list", async () => {
+  it("a save keeps its figures and header; listing gives them and never writes", async () => {
     await patterns.putPattern(u1, file("a", "Old", 3));
-    await db.sql`update patterns set stats = null where id = 'a'`;
     const [s] = await patterns.listPatterns(u1);
     expect(s!.details).toMatchObject({ stitches: 3 });
-    expect((await db.sql`select stats from patterns where id = 'a'`)[0]!.stats).toMatchObject({ stitches: 3 });
+    expect(s!.header).toMatchObject({ name: "Old", stats: { stitches: 3 } });
+    await db.sql`update patterns set stats = null, header = null where id = 'a'`;
+    const before = (await db.sql`select seq from patterns where id = 'a'`)[0]!.seq;
+    expect((await patterns.listPatterns(u1))[0]!.details).toBeUndefined();
+    expect((await db.sql`select seq, stats from patterns where id = 'a'`)[0]).toEqual({ seq: before, stats: null });
   });
 
-  it("one that can't be read has no figures, and listing still works", async () => {
+  it("the one-off backfill fills them in, a batch at a time; run again, it changes nothing", async () => {
+    for (const id of ["a", "b", "c"]) await patterns.putPattern(u1, file(id, id, 2));
+    await db.sql`update patterns set stats = null, header = null`;
+    expect(await patterns.backfillHeaders(2)).toEqual({ filled: 2, left: 1 });
+    expect(await patterns.backfillHeaders(2)).toEqual({ filled: 1, left: 0 });
+    const filled = await db.sql`select id, seq, stats, header from patterns order by id`;
+    expect(filled.every((r) => (r.stats as { stitches: number }).stitches === 2 && (r.header as { name: string }).name === r.id)).toBe(true);
+    expect(await patterns.backfillHeaders(2)).toEqual({ filled: 0, left: 0 });
+    expect(await db.sql`select id, seq, stats, header from patterns order by id`).toEqual(filled);
+  });
+
+  it("one that can't be read has no figures, and listing still works; the backfill doesn't try it again", async () => {
     await patterns.putPattern(u1, file("a"));
-    await db.sql`update patterns set stats = null, doc = '{"app":"stitchwork","id":"a","name":"x","w":5,"h":5,"xbird":99}'::jsonb where id = 'a'`;
+    await db.sql`update patterns set stats = null, header = null, doc = '{"app":"stitchwork","id":"a","name":"x","w":5,"h":5,"xbird":99}'::jsonb where id = 'a'`;
     const [s] = await patterns.listPatterns(u1);
     expect(s).toMatchObject({ id: "a" });
     expect(s!.details).toBeUndefined();
+    expect(await patterns.backfillHeaders()).toEqual({ filled: 1, left: 0 });
+    expect(await patterns.backfillHeaders()).toEqual({ filled: 0, left: 0 });
   });
 });

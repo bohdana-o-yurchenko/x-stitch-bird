@@ -5,7 +5,7 @@ import type { UsageUnit } from "../layers/types";
 import { resolveColor } from "../pattern/resolve";
 import type { KeyEntry, KeyIndex, Pattern } from "../pattern/types";
 import { calcSettings, type CalcSettings } from "./fabric";
-import { islandSums } from "./islands";
+import { islandSumsOf } from "./islands";
 import { skeinsFor, STRANDS_PER_SKEIN } from "./skeins";
 import { crossPath, HALF, knotPath, linePath, PARTIAL_PATHS, strandMm, withBead, type StitchPath } from "./stitchPaths";
 import type { BeadLine, ShoppingList, ThreadLine } from "./types";
@@ -23,29 +23,51 @@ export const START_END_MM = 80;
 interface EntryTally {
   e: KeyEntry;
   kind: EntryKind;
-  /** Stitches on or in cells (one island sweep): where, and one strand's mm each. */
+  /** Stitches on or in cells (one island sweep): where, and one strand's path through each. */
   cells: number[];
+  pathCells: number[];
+  holes: number[];
   mm: number[];
-  /** Lines (backstitch, special stitches), one strand's mm: no islands, the tails % only. */
-  lines: number;
+  /** Lines (backstitch, special stitches), one strand's path summed: no islands, the tails % only. */
+  lines: [cells: number, holes: number, mm: number];
   stitches: number;
   beads: number;
 }
 
-/** What each key entry takes: one strand's floss (tails in), its stitches and beads. */
-export function entryNeeds(p: Pattern, s: CalcSettings = calcSettings(p)): Map<KeyIndex, { strandMm: number; stitches: number; beads: number }> {
+/**
+ * What one key entry uses, whatever the fabric (B68 §19 W2): one strand's path through its stitches — per island, its
+ * length in cells, its holes and any extra mm (a stitch's floss is cells × the cell's size + holes × the base's
+ * thickness + mm, so a sum stays a sum) — the lines', its stitches and beads. The needs on any fabric come from this
+ * alone, so a pattern's header can carry it instead of the whole document.
+ */
+export interface EntryUse {
+  k: KeyIndex;
+  e: Pick<KeyEntry, "t" | "src" | "n">;
+  /** The islands: [cells, holes, mm, how many alike] (one each, ungrouped, when worked out for one list). */
+  islands: [number, number, number, number][];
+  lines: [number, number, number];
+  stitches: number;
+  beads: number;
+}
+
+/**
+ * What each key entry uses: one strand's paths by island, the lines', the stitches and beads (fabric-free). `group`:
+ * islands alike counted together (a header keeps them small); else one each (quicker, for one list).
+ */
+export function entryUses(p: Pattern, group = true): EntryUse[] {
   const tallies = new Map<KeyIndex, EntryTally>();
-  const pathMm = (path: StitchPath) => strandMm(path, s);
   const sink = (k: KeyIndex, unit: UsageUnit, amount: number, at?: number) => {
     let t = tallies.get(k);
     if (!t) {
       const e = p.key[k];
       if (!e) return;
-      tallies.set(k, (t = { e, kind: entryKind(e.t), cells: [], mm: [], lines: 0, stitches: 0, beads: 0 }));
+      tallies.set(k, (t = { e, kind: entryKind(e.t), cells: [], pathCells: [], holes: [], mm: [], lines: [0, 0, 0], stitches: 0, beads: 0 }));
     }
     const place = (path: StitchPath) => {
       t.cells.push(at ?? 0);
-      t.mm.push(pathMm(path));
+      t.pathCells.push(path.cells);
+      t.holes.push(path.holes);
+      t.mm.push(path.mm ?? 0);
     };
     const { kind, e } = t;
     switch (unit) {
@@ -63,9 +85,11 @@ export function entryNeeds(p: Pattern, s: CalcSettings = calcSettings(p)): Map<K
       case "petite":
         t.stitches++;
         return place(PARTIAL_PATHS[unit]);
-      case "segmentLength":
-        t.lines += pathMm(linePath(amount));
+      case "segmentLength": {
+        const l = linePath(amount);
+        t.lines = [t.lines[0] + l.cells, t.lines[1] + l.holes, t.lines[2] + (l.mm ?? 0)];
         return;
+      }
       case "segment":
       case "special":
         t.stitches++;
@@ -73,13 +97,39 @@ export function entryNeeds(p: Pattern, s: CalcSettings = calcSettings(p)): Map<K
   };
   for (const l of LAYERS) l.usage(l.get(p.layers), sink, p);
 
-  const keep = 1 - s.tails / 100, scratch = new Int32Array(p.w * p.h), out = new Map<KeyIndex, { strandMm: number; stitches: number; beads: number }>();
+  const scratch = new Int32Array(p.w * p.h), out: EntryUse[] = [];
   for (const [k, t] of tallies) {
-    let strand = t.lines / keep;
-    for (const sum of islandSums(t.cells, t.mm, p.w, scratch)) strand += Math.max(sum / keep, sum + START_END_MM);
-    out.set(k, { strandMm: strand, stitches: t.stitches, beads: t.beads });
+    // one sweep, three sums per island: its length in cells, its holes and extra mm
+    const [a, b, c] = islandSumsOf(t.cells, [t.pathCells, t.holes, t.mm], p.w, scratch) as [number[], number[], number[]];
+    let islands: [number, number, number, number][];
+    if (group) {
+      const groups = new Map<string, [number, number, number, number]>();
+      a.forEach((cells, i) => {
+        const key = `${cells},${b[i]},${c[i]}`, g = groups.get(key);
+        if (g) g[3]++;
+        else groups.set(key, [cells, b[i]!, c[i]!, 1]);
+      });
+      islands = [...groups.values()];
+    } else islands = a.map((cells, i) => [cells, b[i]!, c[i]!, 1]);
+    out.push({ k, e: { t: t.e.t, src: t.e.src, ...(t.e.n !== undefined ? { n: t.e.n } : {}) }, islands, lines: t.lines, stitches: t.stitches, beads: t.beads });
   }
   return out;
+}
+
+/** One strand's floss for an entry's uses on a fabric (tails in): each island at least its start and end. */
+export function strandOf(u: Pick<EntryUse, "islands" | "lines">, s: Pick<CalcSettings, "cell" | "thickness" | "tails">): number {
+  const keep = 1 - s.tails / 100, mm = (cells: number, holes: number, extra: number) => cells * s.cell + holes * s.thickness + extra;
+  let strand = mm(...u.lines) / keep;
+  for (const [cells, holes, extra, n] of u.islands) {
+    const sum = mm(cells, holes, extra);
+    strand += n * Math.max(sum / keep, sum + START_END_MM);
+  }
+  return strand;
+}
+
+/** What each key entry takes: one strand's floss (tails in), its stitches and beads. */
+export function entryNeeds(p: Pattern, s: CalcSettings = calcSettings(p)): Map<KeyIndex, { strandMm: number; stitches: number; beads: number }> {
+  return new Map(entryUses(p, false).map((u) => [u.k, { strandMm: strandOf(u, s), stitches: u.stitches, beads: u.beads }]));
 }
 
 /** Floss off the skein, metres, for one whole cross in `strands` strands (tails and ease in): a bead stitched as a cross. */
@@ -89,7 +139,18 @@ export function crossMetres(s: CalcSettings, strands = 2): number {
 
 /** What to buy for the chart, with the pattern's own settings (base, thickness, ease, tails). */
 export function shoppingList(p: Pattern): ShoppingList {
-  const s = calcSettings(p), ease = 1 + s.ease / 100;
+  return shoppingFromUses(entryUses(p, false), p, calcSettings(p));
+}
+
+/** The colours a pattern's key names: its own, blends and floss + bead (the catalogue's need nothing). */
+export type ColourSource = Pick<Pattern, "customs" | "blends" | "combos">;
+
+/**
+ * What to buy for key entries' uses, their colours resolved from `colours`, on a fabric (`s`) — the pattern's own, or
+ * a project's (B68 §19 W2: a pattern's header carries the uses, so no document is read).
+ */
+export function shoppingFromUses(uses: readonly EntryUse[], colours: ColourSource, s: CalcSettings): ShoppingList {
+  const ease = 1 + s.ease / 100, p = colours as Pattern;
   const threads = new Map<string, { item: ColorEntry; mm: number; stitches: number }>();
   const beads = new Map<string, { item: ColorEntry; n: number }>();
   const thread = (item: ColorEntry | undefined, mm: number, stitches: number) => {
@@ -106,16 +167,16 @@ export function shoppingList(p: Pattern): ShoppingList {
     beads.set(item.id, b);
   };
 
-  for (const [k, need] of entryNeeds(p, s)) {
-    const e = p.key[k]!, c = resolveColor(p, e.src);
+  for (const u of uses) {
+    const e = u.e, c = resolveColor(p, e.src), strandMm = strandOf(u, s);
     if (!c) continue;
     const kind = entryKind(e.t), n = e.n ?? 1;
-    if (kind.beads === "only") bead(c, need.beads);
+    if (kind.beads === "only") bead(c, u.beads);
     else if (kind.beads === "withFloss") {
-      thread(c.thread, need.strandMm * n, need.stitches);
-      bead(c.bead, need.beads);
-    } else if (c.isBlend) c.parts?.forEach((q) => thread(q.entry, need.strandMm * q.n, need.stitches));
-    else thread(c, need.strandMm * n, need.stitches);
+      thread(c.thread, strandMm * n, u.stitches);
+      bead(c.bead, u.beads);
+    } else if (c.isBlend) c.parts?.forEach((q) => thread(q.entry, strandMm * q.n, u.stitches));
+    else thread(c, strandMm * n, u.stitches);
   }
 
   const byOrder = (a: { item: ColorEntry }, b: { item: ColorEntry }) => a.item.order - b.item.order;

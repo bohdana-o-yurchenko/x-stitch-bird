@@ -26,7 +26,7 @@ export function Preview({ src, alt = "", loading, fallback, children, ratio, fit
   return (
     <div className={cx(s.preview, fit === "cover" && s.cover, grow && fit === "contain" && s.grow, pixelated && s.pixelated, className)} style={{ aspectRatio: ratio, ...style }} data-testid={testId}>
       {/* eslint-disable-next-line @next/next/no-img-element -- blob: and data: URLs of the user's own pictures */}
-      {children ?? (src ? <img src={src} alt={alt} /> : loading ? <Skeleton className={s.wait} /> : fallback)}
+      {children ?? (src ? <img src={src} alt={alt} loading="lazy" /> : loading ? <Skeleton className={s.wait} /> : fallback)}
     </div>
   );
 }

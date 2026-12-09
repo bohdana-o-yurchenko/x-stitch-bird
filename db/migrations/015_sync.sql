@@ -30,6 +30,9 @@ alter table public.user_items add column if not exists seq bigint not null defau
 alter table public.user_items add column if not exists changed_by text;
 alter table public.user_items add column if not exists change_id text;
 alter table public.user_items add column if not exists app_version text;
+-- the last few changes applied to the row, by id: a resend whose answer was lost is "already saved" even after
+-- another device wrote over it (§13.1 A6)
+alter table public.user_items add column if not exists recent_changes text[] not null default '{}';
 alter table public.user_items add column if not exists deleted_at timestamptz;
 -- what a record is of (a stash entry's colour, a want's fabric): found without reading inside the documents
 alter table public.user_items add column if not exists ref text generated always as (data ->> 'ref') stored;
@@ -41,6 +44,9 @@ alter table public.patterns add column if not exists changed_by text;
 alter table public.patterns add column if not exists change_id text;
 alter table public.patterns add column if not exists app_version text;
 alter table public.patterns add column if not exists deleted_at timestamptz;
+-- the pattern's header (§15.10), derived from the document on every save: what lists, project cards and the pull
+-- carry instead of it — its figures, its fabric and each key entry's uses (§19 W2)
+alter table public.patterns add column if not exists header jsonb;
 create index if not exists patterns_by_seq on public.patterns (user_id, seq);
 
 -- Backfill, once: rows from before get a seq in the order they were last changed, per user (a second run finds none

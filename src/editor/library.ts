@@ -5,6 +5,7 @@ import { patternStats, type PatternDetails } from "@/core/pattern/stats";
 import { needsOf, onFabric, type Needs, type ProjectFabric } from "@/core/projects/projects";
 import { buildPalette } from "@/core/pattern/palette";
 import { usedColourIds } from "@/core/pattern/brands";
+import { headerColourIds, needsFromHeader, type PatternHeader } from "@/core/pattern/header";
 import { usedSpecials } from "@/core/specials/specials";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import type { CustomColor } from "@/core/pattern/types";
@@ -120,6 +121,11 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
   async function readColourUses(): Promise<Map<string, PatternSummary[]>> {
     const uses = new Map<string, PatternSummary[]>();
     for (const p of await persistence.patterns.list().catch(() => [])) {
+      // the account's header says which colours it uses (B68 §19 W6): no document is read for it
+      if (p.header && p.where !== "browser") {
+        for (const id of headerColourIds(p.header)) uses.set(id, [...(uses.get(id) ?? []), p]);
+        continue;
+      }
       const doc = await fileOf(p.id);
       if (!doc) continue;
       try {
@@ -338,7 +344,7 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
 
     /** An address for the pattern's preview: the account's picture when it has one, else drawn here. */
     async previewUrl(p: PatternSummary): Promise<string | null> {
-      if (p.where !== "browser" && p.hasPreview) return accountPatternApi.previewUrl(p.id);
+      if (p.where !== "browser" && p.hasPreview) return accountPatternApi.previewUrl(p.id, p.previewVersion);
       if (p.where === "account") return null;
       try {
         return (await drawPreview(p.id))?.toDataURL("image/png") ?? null;
@@ -348,11 +354,14 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
     },
 
     /**
-     * What a pattern needs for a project (SPEC §15.71): its floss in metres, beads, fabric — from its saved file (the
-     * draft when it's the one being worked on). Null when it can't be read.
+     * What a pattern needs for a project (SPEC §15.71): its floss in metres, beads, fabric — from the account's header
+     * of it when there is one (no document read, B68 §19 W2), else its saved file (the draft when it's the one being
+     * worked on: always that). Null when it can't be read.
      */
-    async needsOf(id: string, fabric?: ProjectFabric): Promise<Needs | null> {
-      const doc = (await draftOf(id)) ?? (await fileOf(id));
+    async needsOf(id: string, fabric?: ProjectFabric, header?: PatternHeader): Promise<Needs | null> {
+      const draft = await draftOf(id);
+      if (!draft && header?.uses) return needsFromHeader(header, fabric);
+      const doc = draft ?? (await fileOf(id));
       if (!doc) return null;
       try {
         const pattern = onFabric(parsePattern(doc, ALL_SYMBOLS).pattern, fabric);

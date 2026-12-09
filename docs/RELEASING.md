@@ -40,6 +40,9 @@ for people who used an older version; brand-new users get the quick-start guide 
    ```
    Optional GitHub release page: `gh release create v1.1.0 --title "v1.1.0" --notes "…"` (or from the tag on GitHub).
 6. Vercel deploys `main`. Open the site: **Menu ▸ What's new** shows the new version.
+7. One-offs after a deploy, when the release has them: **patterns' headers** (B68 step A, with migration 015) — signed
+   in as an admin, `fetch("/api/admin/backfill", { method: "POST" }).then((r) => r.json())` in the site's console,
+   again until `left` is 0 (a batch of 50 a call; running it more changes nothing).
 
 ## Compatibility rules (.xbird files and browser storage)
 

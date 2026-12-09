@@ -149,7 +149,7 @@ export const accountPatternApi = {
   async putPreview(id: string, png: Blob): Promise<boolean> {
     return !!(await call(`/${encodeURIComponent(id)}/preview`, { method: "PUT", headers: { "Content-Type": "image/png" }, body: png }));
   },
-  previewUrl: (id: string) => `/api/patterns/${encodeURIComponent(id)}/preview`,
+  previewUrl: (id: string, version?: string) => `/api/patterns/${encodeURIComponent(id)}/preview${version ? `?v=${encodeURIComponent(version)}` : ""}`,
 };
 
 /** Signed in, how many of the account's patterns this browser keeps as a cache (besides the open one). */
@@ -167,7 +167,7 @@ export function withAccount(local: PatternRepository, pictures?: Pick<PictureSyn
       const byId = new Map<string, PatternSummary>(mine.map((p) => [p.id, { ...p, where: "browser" }]));
       for (const c of theirs) {
         const here = byId.get(c.id);
-        byId.set(c.id, here ? { ...(here.updatedAt >= c.updatedAt ? here : c), where: "both", hasPreview: c.hasPreview, ...(c.details && { details: c.details }) } : { ...c, where: "account" });
+        byId.set(c.id, here ? { ...(here.updatedAt >= c.updatedAt ? here : c), where: "both", hasPreview: c.hasPreview, ...(c.previewVersion && { previewVersion: c.previewVersion }), ...(c.details && { details: c.details }), ...(c.header && { header: c.header }) } : { ...c, where: "account" });
       }
       return [...byId.values()].sort((a, b) => b.updatedAt - a.updatedAt);
     },

@@ -56,7 +56,7 @@ export function useFreshNeeds(lib: Library, projects: ReadonlyMap<string, Projec
     for (const p of projects.values()) {
       const pattern = p.patternId ? patterns.find((x) => x.id === p.patternId) : undefined;
       if (!isOpen(p.status) || !pattern || p.needs?.manual || !needsStale(p, pattern)) continue;
-      void lib.needsOf(pattern.id, p.fabric).then((needs) => needs && projectsStore.update(p.id, (q) => keepNeeded({ ...q, needs, needsAt: pattern.updatedAt })));
+      void lib.needsOf(pattern.id, p.fabric, pattern.header).then((needs) => needs && projectsStore.update(p.id, (q) => keepNeeded({ ...q, needs, needsAt: pattern.updatedAt })));
     }
   }, [projects, patterns, canEdit, lib]);
 }
@@ -126,7 +126,7 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
     <>
       <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: p.name })} label="⋯" items={items} />
       {dialog === "link" && patterns && <LinkPatternDialog lib={lib} patterns={patterns} onClose={() => setDialog(null)} onPick={async (pattern) => {
-        const needs = await lib.needsOf(pattern.id, p.fabric);
+        const needs = await lib.needsOf(pattern.id, p.fabric, pattern.header);
         await projectsStore.update(p.id, (q) => keepNeeded({ ...q, patternId: pattern.id, image: undefined, needs, ...(needs ? { needsAt: pattern.updatedAt } : {}) }));
       }} />}
       {dialog === "delete" && (

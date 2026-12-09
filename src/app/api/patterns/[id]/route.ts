@@ -8,8 +8,18 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/patterns/[i
   const user = await currentUserId();
   if (!user) return unauthorized();
   const found = await getPattern(user, (await ctx.params).id);
-  // the revision in a header: the body stays the pattern file, as older app versions read it
-  return found ? Response.json(found.doc, { headers: { "x-rev": String(found.rev) } }) : Response.json({ error: "Not found" }, { status: 404 });
+  if (!found) return Response.json({ error: "Not found" }, { status: 404 });
+  // the revision in a header: the body stays the pattern file, as older app versions read it. Streamed in pieces —
+  // a big pattern (up to 20 MB) is more than a function may answer at once (4.5 MB, B68 §15.8)
+  const text = JSON.stringify(found.doc), enc = new TextEncoder(), PIECE = 1 << 20;
+  let at = 0;
+  const body = new ReadableStream<Uint8Array>({
+    pull(c) {
+      if (at >= text.length) return c.close();
+      c.enqueue(enc.encode(text.slice(at, (at += PIECE))));
+    },
+  });
+  return new Response(body, { headers: { "content-type": "application/json", "x-rev": String(found.rev) } });
 }
 
 /**

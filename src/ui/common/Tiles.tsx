@@ -31,7 +31,7 @@ export function usePreview(lib: Library, p: PatternSummary | null | undefined) {
 function Picture({ src, photo }: { src: string | null; photo?: boolean }) {
   // a picture drawn here (data: URL) or a short-lived signed link: nothing for the image optimiser
   // eslint-disable-next-line @next/next/no-img-element
-  return src ? <img src={src} alt="" className={cx(photo && s.photo)} /> : null;
+  return src ? <img src={src} alt="" loading="lazy" className={cx(photo && s.photo)} /> : null;
 }
 
 /** A card: its picture (opens it), a name, a line under it, a menu. `onPick` instead of a link: a choice (a picker). */

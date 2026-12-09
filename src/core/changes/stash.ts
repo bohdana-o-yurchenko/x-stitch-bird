@@ -31,7 +31,7 @@ const AMOUNTS = { skeins: "relative", metres: "relative", packs: "relative", loo
 export const stashStep = change({
   kind: "stash",
   writes: AMOUNTS,
-  apply(item: StashItem | null, of: StashOf, s: StashStep, n: number, e?: Of) {
+  run(item: StashItem | null, of: StashOf, s: StashStep, n: number, e?: Of) {
     const from = colour(item, of);
     if (!from) return "nothing";
     // a take with nothing there to take it from (two devices used the last skein): the rule — never below 0 — keeps it
@@ -45,7 +45,7 @@ export const stashStep = change({
 export const stashAdd = change({
   kind: "stash",
   writes: AMOUNTS,
-  apply(item: StashItem | null, of: StashOf, more: Record<string, number>) {
+  run(item: StashItem | null, of: StashOf, more: Record<string, number>) {
     const from = colour(item, of);
     return from ? kept(addHave(from, more as never)) : "nothing";
   },
@@ -55,7 +55,7 @@ export const stashAdd = change({
 export const stashOrder = change({
   kind: "stash",
   writes: { ordered: "relative", orderedAt: "set" },
-  apply(item: StashItem | null, of: StashOf, more: Record<string, number>) {
+  run(item: StashItem | null, of: StashOf, more: Record<string, number>) {
     const from = colour(item, of);
     return from ? kept(addOrdered(from, more as never)) : "nothing";
   },
@@ -65,7 +65,7 @@ export const stashOrder = change({
 export const stashReceive = change({
   kind: "stash",
   writes: { ...AMOUNTS, ordered: "relative", orderedAt: "set" },
-  apply(item: StashItem | null) {
+  run(item: StashItem | null) {
     if (!item || item.what === "fabric" || !item.ordered) return "nothing";
     return kept(receive(item));
   },
@@ -75,7 +75,7 @@ export const stashReceive = change({
 export const stashCancelOrder = change({
   kind: "stash",
   writes: { ordered: "set", orderedAt: "set" },
-  apply(item: StashItem | null) {
+  run(item: StashItem | null) {
     if (!item || item.what === "fabric" || !item.ordered) return "nothing";
     return kept(cancelOrder(item));
   },
@@ -85,7 +85,7 @@ export const stashCancelOrder = change({
 export const stashNote = change({
   kind: "stash",
   writes: { note: "set" },
-  apply(item: StashItem | null, note: string) {
+  run(item: StashItem | null, note: string) {
     if (!item) return "nothing";
     const next = { ...item };
     if (note.trim()) next.note = note.trim();
@@ -98,7 +98,7 @@ export const stashNote = change({
 export const stashPut = change({
   kind: "stash",
   writes: { "*": "set" },
-  apply(_item: StashItem | null, next: StashItem) {
+  run(_item: StashItem | null, next: StashItem) {
     return kept(next);
   },
 });
@@ -107,7 +107,7 @@ export const stashPut = change({
 export const stashRemove = change({
   kind: "stash",
   writes: { "*": "set" },
-  apply(item: StashItem | null) {
+  run(item: StashItem | null) {
     return item ? { item: null } : "nothing";
   },
 });

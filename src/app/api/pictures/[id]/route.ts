@@ -12,7 +12,8 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/pictures/[i
   const { id } = await ctx.params;
   if (!isPictureId(id)) return badId();
   const url = await pictureUrl(user, id);
-  return url ? Response.json({ url }) : Response.json({ error: "Not found" }, { status: 404 });
+  // a picture never changes under its id (its content's hash): the link is kept while it's good (it lasts an hour)
+  return url ? Response.json({ url }, { headers: { "cache-control": "private, max-age=3000" } }) : Response.json({ error: "Not found" }, { status: 404 });
 }
 
 /** Where to upload the picture (`{ type, size }` in the body): a signed form straight to storage. */

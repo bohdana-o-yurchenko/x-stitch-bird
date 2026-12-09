@@ -20,7 +20,7 @@ export interface ChangeDef<T extends { id: string }, A extends unknown[] = unkno
   /** The fields it writes, and how. "*": every field (a whole new item, a removal). */
   writes: Readonly<Record<string, How>>;
   /** The change on an item (null: there's none — never made, or deleted). Pure: the input is never changed. */
-  apply(item: T | null, ...args: A): Outcome<T>;
+  run(item: T | null, ...args: A): Outcome<T>;
 }
 
 export const change = <T extends { id: string }, A extends unknown[]>(def: ChangeDef<T, A>) => def;

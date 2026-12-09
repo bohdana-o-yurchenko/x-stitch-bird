@@ -31,7 +31,7 @@ describe("stash changes", () => {
   it.each(SAMPLES)("%s is pure: the same input gives the same output, the input untouched", (name, item, args) => {
     const def = CHANGES[name] as unknown as ChangeDef<StashItem, unknown[]>;
     const before = JSON.stringify(item);
-    const a = def.apply(item ? structuredClone(item) : null, ...args), c = def.apply(item, ...args);
+    const a = def.run(item ? structuredClone(item) : null, ...args), c = def.run(item, ...args);
     expect(JSON.stringify(item)).toBe(before);
     expect(a).toEqual(c);
   });
@@ -39,47 +39,47 @@ describe("stash changes", () => {
   it.each(SAMPLES)("%s writes only what it declares", (name, item, args) => {
     const def = CHANGES[name] as unknown as ChangeDef<StashItem, unknown[]>;
     if (def.writes["*"]) return;
-    const out = itemOf(def.apply(item, ...args));
+    const out = itemOf(def.run(item, ...args));
     if (out === undefined || out === null || !item) return;
     const keys = new Set([...Object.keys(item), ...Object.keys(out)]);
-    const changed = [...keys].filter((k) => JSON.stringify((item as Record<string, unknown>)[k]) !== JSON.stringify((out as Record<string, unknown>)[k]));
+    const changed = [...keys].filter((k) => JSON.stringify((item as unknown as Record<string, unknown>)[k]) !== JSON.stringify((out as unknown as Record<string, unknown>)[k]));
     expect(changed.filter((k) => !(k in def.writes))).toEqual([]);
   });
 
   it("redone on a newer copy, both intents count: −1 and −1 are −2; an order and a take both stay", () => {
     const server = t(3);
-    const mine = itemOf(stashStep.apply(server, of, "skein", -1, DMC))!;
-    const theirs = itemOf(stashStep.apply(server, of, "skein", -1, DMC))!;
-    expect(itemOf(stashStep.apply(theirs, of, "skein", -1, DMC))).toEqual(t(1));
+    const mine = itemOf(stashStep.run(server, of, "skein", -1, DMC))!;
+    const theirs = itemOf(stashStep.run(server, of, "skein", -1, DMC))!;
+    expect(itemOf(stashStep.run(theirs, of, "skein", -1, DMC))).toEqual(t(1));
     expect(mine).toEqual(t(2));
-    const ordered = itemOf(stashOrder.apply(server, of, { skeins: 2 }))!;
-    expect(itemOf(stashStep.apply(ordered, of, "skein", -1, DMC))).toMatchObject({ skeins: 2, ordered: { skeins: 2 } });
+    const ordered = itemOf(stashOrder.run(server, of, { skeins: 2 }))!;
+    expect(itemOf(stashStep.run(ordered, of, "skein", -1, DMC))).toMatchObject({ skeins: 2, ordered: { skeins: 2 } });
   });
 
   it("clamps at 0 and says so: two devices used the last skein", () => {
     const last = t(1);
-    const afterTheirs = itemOf(stashStep.apply(last, of, "skein", -1, DMC));
+    const afterTheirs = itemOf(stashStep.run(last, of, "skein", -1, DMC));
     expect(afterTheirs).toBeNull(); // nothing left: the entry goes
-    expect(stashStep.apply(null, of, "skein", -1, DMC)).toEqual({ item: null, clamped: true });
-    expect(stashStep.apply(t(0, 0.5), of, "skein", -1, DMC)).toEqual({ item: t(0, 0.5), clamped: true });
+    expect(stashStep.run(null, of, "skein", -1, DMC)).toEqual({ item: null, clamped: true });
+    expect(stashStep.run(t(0, 0.5), of, "skein", -1, DMC)).toEqual({ item: t(0, 0.5), clamped: true });
   });
 
   it("on a missing item: a step or an addition starts one; the rest have nothing to do", () => {
-    expect(itemOf(stashStep.apply(null, of, "skein", 1, DMC))).toEqual(t(1));
-    expect(itemOf(stashAdd.apply(null, of, { skeins: 2 }))).toEqual(t(2));
-    expect(itemOf(stashOrder.apply(null, of, { skeins: 1 }))).toMatchObject({ skeins: 0, ordered: { skeins: 1 } });
-    expect(stashNote.apply(null, "x")).toBe("nothing");
-    expect(stashReceive.apply(null)).toBe("nothing");
-    expect(stashCancelOrder.apply(t(1))).toBe("nothing");
-    expect(stashRemove.apply(null)).toBe("nothing");
+    expect(itemOf(stashStep.run(null, of, "skein", 1, DMC))).toEqual(t(1));
+    expect(itemOf(stashAdd.run(null, of, { skeins: 2 }))).toEqual(t(2));
+    expect(itemOf(stashOrder.run(null, of, { skeins: 1 }))).toMatchObject({ skeins: 0, ordered: { skeins: 1 } });
+    expect(stashNote.run(null, "x")).toBe("nothing");
+    expect(stashReceive.run(null)).toBe("nothing");
+    expect(stashCancelOrder.run(t(1))).toBe("nothing");
+    expect(stashRemove.run(null)).toBe("nothing");
   });
 
   it("a note is set (and cleared); a whole entry put; nothing left: removed", () => {
-    expect(itemOf(stashNote.apply(t(1), "  for the owl "))).toEqual(t(1, 0, { note: "for the owl" }));
-    expect(itemOf(stashNote.apply(t(1, 0, { note: "x" }), ""))).toEqual(t(1));
-    expect(itemOf(stashPut.apply(t(1), t(4, 2)))).toEqual(t(4, 2));
-    expect(itemOf(stashPut.apply(t(1), t(0, 0)))).toBeNull();
-    expect(itemOf(stashReceive.apply(t(1, 0, { ordered: { skeins: 2 }, orderedAt: 5 })))).toEqual(t(3));
+    expect(itemOf(stashNote.run(t(1), "  for the owl "))).toEqual(t(1, 0, { note: "for the owl" }));
+    expect(itemOf(stashNote.run(t(1, 0, { note: "x" }), ""))).toEqual(t(1));
+    expect(itemOf(stashPut.run(t(1), t(4, 2)))).toEqual(t(4, 2));
+    expect(itemOf(stashPut.run(t(1), t(0, 0)))).toBeNull();
+    expect(itemOf(stashReceive.run(t(1, 0, { ordered: { skeins: 2 }, orderedAt: 5 })))).toEqual(t(3));
   });
 
   it("every stash change is in the registry, under its kind", () => {
