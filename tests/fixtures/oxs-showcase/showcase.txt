@@ -459,7 +459,7 @@ Palette, as written in the file (index, number, name)
 
 #62  DMC 3865 printed in red on the chart (line colour; only this app keeps it)
      box: cells 20–24,42–43
-     in the file: <backstitch>; the colour in the stitchwork attribute
+     in the file: <backstitch>; the colour in the xbird attribute
      · backstitch (19,42)–(22,42) DMC 3865, 1 strand, drawn #E6194B
      other apps · backstitch (19,42)–(22,42) DMC 3865, 1 strand
 
@@ -495,7 +495,7 @@ Palette, as written in the file (index, number, name)
 
 #68  DMC 321, 2 strands, 3 wraps (only this app keeps wraps)
      box: cells 30–34,45–46
-     in the file: knot; wraps in the stitchwork attribute
+     in the file: knot; wraps in the xbird attribute
      · French knot at point (30,45) DMC 321, 2 strands, 3 wraps
      other apps · French knot at point (30,45) DMC 321, 2 strands
 

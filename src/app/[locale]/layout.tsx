@@ -39,7 +39,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   return (
     <html lang={locale} className={`${dmSans.variable} ${fraunces.variable} ${nunito.variable}`} suppressHydrationWarning>
       <head>
-        {/* first: old `stitchwork.*` keys moved to `xbird.*` before anything reads one (B68 R2) */}
+        {/* first: keys under the app's old name moved to `xbird.*` before anything reads one (B68 R2) */}
         <script dangerouslySetInnerHTML={{ __html: MIGRATE_KEYS_BOOT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: INSTALL_BOOT_SCRIPT }} />

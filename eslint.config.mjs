@@ -24,6 +24,12 @@ const storageKeyLiterals = [
   { selector: "TemplateElement[value.raw=/^(stitchwork|xbird)\\./]", message: "Storage keys are names in core/storageKey.ts (storageKey, local, session) — not spelled out (B68 R2)." },
 ];
 
+// B68 R5: the old name only where it's still read — the files' names (brand.ts), the storage keys (storageKey.ts)
+const oldName = [
+  { selector: "Literal[value=/stitchwork/i]", message: "The app is xbird: the old name only in core/formats/brand.ts and core/storageKey.ts (B68 R5)." },
+  { selector: "TemplateElement[value.raw=/stitchwork/i]", message: "The app is xbird: the old name only in core/formats/brand.ts and core/storageKey.ts (B68 R5)." },
+];
+
 const frameworkImports = ["react", "react-dom", "react/*", "next", "next/*", "next-intl", "next-intl/*", "zustand/react"];
 
 const eslintConfig = defineConfig([
@@ -56,8 +62,13 @@ const eslintConfig = defineConfig([
     rules: {
       "no-restricted-globals": ["error", ...["localStorage", "sessionStorage"].map((name) => ({ name, message: "Use local / session from core/storageKey.ts: every key is registered there with its class (B68 §20)." }))],
       "no-restricted-properties": ["error", ...["localStorage", "sessionStorage"].map((property) => ({ object: "window", property, message: "Use local / session from core/storageKey.ts (B68 §20)." }))],
-      "no-restricted-syntax": ["error", ...storageKeyLiterals],
+      "no-restricted-syntax": ["error", ...storageKeyLiterals, ...oldName],
     },
+  },
+  {
+    // the files' old name, still read
+    files: ["src/core/formats/brand.ts"],
+    rules: { "no-restricted-syntax": ["error", ...storageKeyLiterals] },
   },
   {
     // the domain, drawing and application levels stay framework-free

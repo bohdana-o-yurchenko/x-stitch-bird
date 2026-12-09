@@ -1,3 +1,4 @@
+import { OLD_DB_NAME } from "@/core/formats/brand";
 import { local } from "@/core/storageKey";
 import { GUEST_DB, openIdb, ownerDbName, PATTERN_STORES } from "./ownerDb";
 
@@ -16,12 +17,12 @@ import { GUEST_DB, openIdb, ownerDbName, PATTERN_STORES } from "./ownerDb";
  *   synchronously from a copy loaded with the database (`books`), written through, told to other tabs.
  */
 
-export const OLD_DB = "stitchwork";
+export const OLD_DB = OLD_DB_NAME;
 /** The bookkeeping kept in `meta` (the names its localStorage keys had). */
 export const BOOK_KEYS = ["accountRevs", "pictureSync", "editedPattern"] as const;
 export type BookKey = (typeof BOOK_KEYS)[number];
 /** `meta` key recording that `stitchwork` was moved in (and what it held). */
-export const MOVED_KEY = "stitchworkMoved";
+export const MOVED_KEY = `${OLD_DB_NAME}Moved`;
 
 const nameOf = (owner: string | null) => (owner ? ownerDbName(owner) : GUEST_DB);
 const hint = (): string | null => {
@@ -160,7 +161,7 @@ async function moveOldIn(db: IDBDatabase) {
     const from = await dump(old);
     old.close();
     await copyInto(db, from, books, false);
-    if (!(await checked(db, from))) throw new Error("stitchwork: the copy isn't whole");
+    if (!(await checked(db, from))) throw new Error(`${OLD_DB}: the copy isn't whole`);
     const counts = Object.fromEntries([...from].map(([s, [keys]]) => [s, keys.length]));
     await copyInto(db, new Map(), {}, false, { [MOVED_KEY]: { at: Date.now(), counts } });
   } else if (Object.keys(books).length) await copyInto(db, new Map(), books, false);

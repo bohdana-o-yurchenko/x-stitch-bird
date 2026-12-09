@@ -87,7 +87,7 @@ function upgradeStamps(d: Partial<PatternFile> & { pal?: unknown[]; stamps?: unk
 
 /** Reads any Stitchwork JSON (v1–v4). `symbols` normalises chart symbols to this device's set. */
 export function parsePattern(raw: unknown, symbols: readonly string[]): { pattern: Pattern; refs: unknown[] | null; underlay: UnderlayData | null; versions: FileVersion[] } {
-  if (!isDoc(raw)) throw new PatternFormatError(raw && typeof raw === "object" && !fits(raw as PatternFile) ? `Chart is larger than ${MAX_SIZE} × ${MAX_SIZE}` : "Not a Stitchwork pattern file");
+  if (!isDoc(raw)) throw new PatternFormatError(raw && typeof raw === "object" && !fits(raw as PatternFile) ? `Chart is larger than ${MAX_SIZE} × ${MAX_SIZE}` : "Not an xbird pattern file");
   const d = upgradeFile(raw) as Partial<PatternFile> & PatternFile & { pal?: unknown[] };
   const p = createPattern(d.w, d.h, d.name || "Untitled pattern");
   if (d.id) p.id = d.id;

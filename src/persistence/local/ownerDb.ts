@@ -5,11 +5,11 @@ import type { LocalStore, Meta, Problem, Rec, Write } from "@/core/sync/store";
 /*
  * One IndexedDB database per owner (B68 §7.1, R3): `xbird-u-<userId>` holds everything of a signed-in person — the
  * records engine's `records`, `outbox`, `problems` and `meta`. Signing out closes it; nothing of two people is ever
- * mixed. Version 2 (step D) adds the pattern stores, moved here from the old `stitchwork` database (patternDb.ts).
+ * mixed. Version 2 (step D) adds the pattern stores, moved here from the database before it (patternDb.ts).
  */
 
 const VERSION = 2;
-/** The patterns' own stores (out-of-line keys, as in `stitchwork` v5): kept in the same database since step D. */
+/** The patterns' own stores (out-of-line keys, as in the old database's v5): kept in the same database since step D. */
 export const PATTERN_STORES = ["refs", "snaps", "underlays", "images", "patterns", "patternMeta", "drafts"] as const;
 export type PatternStore = (typeof PATTERN_STORES)[number];
 export const ownerDbName = (userId: string) => `xbird-u-${userId}`;
