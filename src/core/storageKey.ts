@@ -70,17 +70,23 @@ const KEYS = {
   projectsScroll: "tab",
   projectsReturn: "tab",
 
-  mySpecials: "legacy",
-  mySpecialsSynced: "legacy",
-  myPresets: "legacy",
-  myPresetsSynced: "legacy",
-  lastPreset: "legacy",
-  readerChecks: "legacy",
-  tips: "legacy",
+  /** The preset this device used last: an id to come back to (B68: a hint, not the person's data). */
+  lastPreset: "hint",
+
   accountRevs: "legacy",
   pictureSync: "legacy",
   editedPattern: "legacy",
 } as const satisfies Record<string, KeyClass>;
+
+/**
+ * Names that held the person's data before the records engine (B68 step B): read once into the local database by
+ * the import (editor/sync/adopt.ts), then removed. Nothing writes them any more.
+ */
+export const RETIRED = ["mySpecials", "mySpecialsSynced", "myPresets", "myPresetsSynced", "readerChecks", "tips"] as const;
+export type RetiredName = (typeof RETIRED)[number];
+export const retiredKey = (name: RetiredName): string => PREFIX + name;
+/** The storage the retired names are read from, by the import alone (null where there's none). */
+export const retiredStorage = (): Storage | null => (typeof localStorage === "undefined" ? null : localStorage);
 
 /** Names made of a family and an id: a folded card, a tip seen, an old reference window list. */
 const FAMILIES = {

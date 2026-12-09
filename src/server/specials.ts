@@ -15,7 +15,7 @@ export function validSpecial(v: unknown, id: string): v is SpecialDef {
 }
 
 export async function listSpecials(userId: string): Promise<SpecialDef[]> {
-  const rows = await sql`select data from user_items where user_id = ${userId} and kind = 'special' and deleted_at is null order by updated_at, id`;
+  const rows = await sql`select data from user_items where user_id = ${userId} and kind = 'special' and deleted_at is null order by updated_at, seq`;
   return rows.flatMap((r) => {
     const d = (typeof r.data === "string" ? JSON.parse(r.data) : r.data) as SpecialDef;
     return cleanSpecialDef({ id: d.id, name: d.name, w: d.w, h: d.h, lines: d.lines }) ?? [];

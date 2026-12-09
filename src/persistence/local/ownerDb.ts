@@ -10,6 +10,8 @@ import type { LocalStore, Meta, Problem, Rec, Write } from "@/core/sync/store";
 
 const VERSION = 1;
 export const ownerDbName = (userId: string) => `xbird-u-${userId}`;
+/** Signed out: what works without an account (§7.1) — specials, presets, checks, tips; adopted at sign-in, then deleted. */
+export const GUEST_DB = "xbird-guest";
 
 function open(name: string): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -49,9 +51,9 @@ const all = <T>(req: IDBRequest<T[]>) => new Promise<T[]>((resolve, reject) => {
   req.onerror = () => reject(req.error);
 });
 
-/** The owner's database; rejects when IndexedDB can't be had (private mode, a broken profile — §13.1 E3). */
-export async function openOwnerDb(userId: string): Promise<LocalStore> {
-  const db = await open(ownerDbName(userId));
+/** The owner's database (`null`: the guest's); rejects when IndexedDB can't be had (private mode, a broken profile — §13.1 E3). */
+export async function openOwnerDb(userId: string | null): Promise<LocalStore> {
+  const db = await open(userId ? ownerDbName(userId) : GUEST_DB);
   const read = async () => {
     const tx = db.transaction(["records", "outbox", "problems", "meta"], "readonly");
     const [records, outbox, problems, keys, values] = await Promise.all([
@@ -115,10 +117,10 @@ export async function openOwnerDb(userId: string): Promise<LocalStore> {
   };
 }
 
-/** Removes an owner's database (the account deleted on another device — §13.1 D3). */
-export function deleteOwnerDb(userId: string): Promise<void> {
+/** Removes an owner's database (`null`: the guest's, once adopted; an account deleted on another device — §13.1 D3). */
+export function deleteOwnerDb(userId: string | null): Promise<void> {
   return new Promise((resolve) => {
-    const req = indexedDB.deleteDatabase(ownerDbName(userId));
+    const req = indexedDB.deleteDatabase(userId ? ownerDbName(userId) : GUEST_DB);
     req.onsuccess = req.onerror = req.onblocked = () => resolve();
   });
 }

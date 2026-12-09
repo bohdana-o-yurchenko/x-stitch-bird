@@ -43,7 +43,7 @@ export async function openEditor(page: Page, locale = "en", o: { firstVisit?: bo
       // …and past the tip of the day (its own test turns it on)
       localStorage.setItem("xbird.tips", JSON.stringify({ v: 1, since: "2000-01-01", day: null, off: true, offAt: 0, shown: {}, used: {} }));
     }
-    await new Promise((r) => { const q = indexedDB.deleteDatabase("stitchwork"); q.onsuccess = q.onerror = q.onblocked = r; });
+    for (const name of ["stitchwork", "xbird-guest"]) await new Promise((r) => { const q = indexedDB.deleteDatabase(name); q.onsuccess = q.onerror = q.onblocked = r; });
   }, [!!o.firstVisit, APP_VERSION] as const);
   await page.reload();
   await expect(page.locator("[data-entry]").first()).toBeVisible();
@@ -118,4 +118,18 @@ export async function pretendSignedIn(page: Page, email = "e2e@example.com") {
 /** Waits for a thing's animations (its entrance, B65) to end: its box is then the one it keeps. */
 export async function settled(locator: Locator) {
   await locator.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))));
+}
+
+/** A kind's records in one of the page's local databases (B68: the guest's, signed out), as the person sees them. */
+export function localRecords<T = Record<string, unknown>>(page: Page, kind: string, db = "xbird-guest"): Promise<T[]> {
+  return page.evaluate(([k, name]) => new Promise<T[]>((resolve) => {
+    const open = indexedDB.open(name!);
+    open.onsuccess = () => {
+      const d = open.result;
+      if (!d.objectStoreNames.contains("records")) return resolve([]);
+      const all = d.transaction("records").objectStore("records").getAll();
+      all.onsuccess = () => resolve((all.result as { kind: string; server: T | null; view?: T | null }[]).filter((r) => r.kind === k).map((r) => (r.view !== undefined ? r.view : r.server)).filter((x): x is T => !!x));
+    };
+    open.onerror = () => resolve([]);
+  }), [kind, db] as const);
 }

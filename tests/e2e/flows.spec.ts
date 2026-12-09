@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { cellPoint, dragCells, editorState, fileAction, fixture, gridPoint, loadFixture, openAppMenu, openEditor, pretendSignedIn, exportAction, saveFile } from "./helpers";
+import { cellPoint, dragCells, editorState, fileAction, fixture, gridPoint, loadFixture, localRecords, openAppMenu, openEditor, pretendSignedIn, exportAction, saveFile } from "./helpers";
 import { pullPage, signedInAccount } from "./account";
 
 /*
@@ -508,7 +508,7 @@ test("special stitches (SPEC §15.58, §15.65): Special › slides in the picker
   expect(mine).toMatchObject({ w: 2, h: 1 });
   expect(mine.def).toMatch(/^own:/);
   // kept in this browser for other patterns
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("xbird.mySpecials") || "[]").map((d: { name: string }) => d.name))).toEqual(["Bar"]);
+  await expect.poll(async () => (await localRecords<{ name: string }>(page, "special")).map((d) => d.name)).toEqual(["Bar"]);
 });
 
 test("drawing a special stitch of one's own: one stitch at a time, as it's sewn; rows dragged to change the order (SPEC §15.58)", async ({ page }) => {
@@ -598,7 +598,7 @@ test("the Stitches page (SPEC §15.62), laid out as Floss and Beads: built-in on
   await groups.locator("[data-group='mine']").click();
   await expect(list.getByTestId("stitch-card")).toHaveCount(1);
   // kept for the editor too (signed out: in this browser)
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("xbird.mySpecials") || "[]").map((d: { name: string }) => d.name))).toEqual(["My heart"]);
+  await expect.poll(async () => (await localRecords<{ name: string }>(page, "special")).map((d) => d.name)).toEqual(["My heart"]);
   await expect(groups).toContainText("Signed out, your own are kept in this browser");
   // deleted, after asking
   await view.getByRole("button", { name: "Delete" }).click();

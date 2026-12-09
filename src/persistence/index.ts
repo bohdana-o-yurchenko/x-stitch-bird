@@ -28,7 +28,6 @@ export { accessApi, type MyAccess } from "./cloud/accountAccess";
 export { accountItems } from "./cloud/accountItems";
 export { accountCheckApi, type CheckSaved } from "./cloud/accountChecks";
 export { accountTipApi } from "./cloud/accountTips";
-export { localCheckStore } from "./local/localChecks";
 export { fetchUsageTotals, sendUsage } from "./cloud/usage";
 export { syncApi, deviceLabel, type SyncDevice } from "./cloud/syncApi";
 export { openOwnerDb, deleteOwnerDb, ownerDbName } from "./local/ownerDb";

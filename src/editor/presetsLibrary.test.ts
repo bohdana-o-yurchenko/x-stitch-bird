@@ -1,77 +1,57 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { BUILT_IN_PRESETS, type UsesPreset } from "@/core/presets/presets";
+import { describe, expect, it, vi } from "vitest";
+import { BUILT_IN_PRESETS } from "@/core/presets/presets";
 
-/** The account, in memory: what /api/presets keeps. */
-const cloud = vi.hoisted(() => ({ list: new Map<string, unknown>(), reachable: true }));
-vi.mock("@/persistence/cloud/accountPresets", () => ({
-  accountPresetApi: {
-    list: async () => (cloud.reachable ? [...cloud.list.values()] : null),
-    save: async (p: { id: string }) => (cloud.reachable ? (cloud.list.set(p.id, p), true) : false),
-    remove: async (id: string) => (cloud.reachable ? cloud.list.delete(id) || true : false),
-  },
-}));
-const { account } = await import("@/persistence/cloud/accountPatterns");
-const lib = await import("./presetsLibrary");
+/* One's own presets on the records (B68 step B): the guest's database signed out, the account's signed in; adopted. */
 
 function storage() {
   const data = new Map<string, string>();
-  return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), removeItem: (k: string) => void data.delete(k) };
+  return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), removeItem: (k: string) => void data.delete(k), get length() { return data.size; }, key: (i: number) => [...data.keys()][i] ?? null };
 }
-const settle = () => new Promise((r) => setTimeout(r, 0));
-const names = (list: UsesPreset[]) => list.map((p) => p.name).sort();
-const uses = BUILT_IN_PRESETS.everything;
+const local = storage();
+vi.stubGlobal("localStorage", local);
 
-beforeEach(() => {
-  vi.stubGlobal("localStorage", storage());
-  cloud.list.clear();
-  cloud.reachable = true;
-  account.signedIn = false;
-});
-afterEach(() => vi.unstubAllGlobals());
+const { memoryServer } = await import("../../tests/support/memoryAccount");
+const { accountSync } = await import("./sync/account");
+const lib = await import("./presetsLibrary");
+const uses = BUILT_IN_PRESETS.simple;
+const sync = async () => {
+  for (let i = 0; i < 3; i++) await accountSync.get().engine!.sync();
+};
 
-describe("your own presets, signed in and out (SPEC §15.64)", () => {
-  it("signed out: kept in this browser only; a name is needed", async () => {
-    expect(lib.savePreset(" ", uses)).toBeNull();
-    lib.savePreset("Mine", uses);
-    await settle();
-    expect(cloud.list.size).toBe(0);
-    expect(names(await lib.syncPresets())).toEqual(["Mine"]);
+describe("your own presets (SPEC §15.64, on the records)", () => {
+  it("signed out: kept in the guest's database; a name is needed; the old copy read once", async () => {
+    local.setItem("xbird.myPresets", JSON.stringify([{ id: "own:old", name: "Old", uses }]));
+    await accountSync.use(null);
+    expect((await lib.syncPresets()).map((p) => p.name)).toEqual(["Old"]);
+    expect(local.getItem("xbird.myPresets")).toBeNull();
+    expect(lib.savePreset("", uses)).toBeNull();
+    const p = lib.savePreset("Beaded", uses)!;
+    expect(lib.savedPresets().map((x) => x.name)).toEqual(["Old", "Beaded"]);
+    expect(lib.renamePreset(p.id, "Beads").map((x) => x.name)).toEqual(["Old", "Beads"]);
   });
 
-  it("signed in: the account's come down, ones saved here signed out go up; a rename and a delete go at once", async () => {
-    const here = lib.savePreset("Here", uses)!;
-    cloud.list.set("own:there", { id: "own:there", name: "There", uses });
-    account.signedIn = true;
-    expect(names(await lib.syncPresets())).toEqual(["Here", "There"]);
-    expect([...cloud.list.keys()].sort()).toEqual([here.id, "own:there"].sort());
-    lib.renamePreset(here.id, "Renamed");
-    await settle();
-    expect((cloud.list.get(here.id) as UsesPreset).name).toBe("Renamed");
-    lib.dropPreset("own:there");
-    await settle();
-    expect([...cloud.list.keys()]).toEqual([here.id]);
+  it("signing in: adopted into the account (the same preset not twice); a rename and a delete reach it", async () => {
+    memoryServer.push("preset", "own:acc", { id: "own:acc", name: "Old", uses } as never, 0, ["seed"], "seed");
+    await accountSync.use("u1");
+    await vi.waitFor(async () => {
+      await sync();
+      expect([...memoryServer.items("preset").values()].map((p) => (p as unknown as { name: string }).name).sort()).toEqual(["Beads", "Old"]);
+    });
+    const beads = lib.savedPresets().find((p) => p.name === "Beads")!;
+    lib.renamePreset(beads.id, "Beaded again");
+    lib.dropPreset("own:acc");
+    await vi.waitFor(async () => {
+      await sync();
+      expect([...memoryServer.items("preset").values()].map((p) => (p as unknown as { name: string }).name)).toEqual(["Beaded again"]);
+    });
   });
 
-  it("signing out: the account's leave this browser; ones never in the account stay", async () => {
-    account.signedIn = true;
-    cloud.list.set("own:there", { id: "own:there", name: "There", uses });
-    await lib.syncPresets();
-    account.signedIn = false;
-    lib.savePreset("Here", uses);
-    lib.forgetAccountPresets();
-    expect(names(lib.savedPresets())).toEqual(["Here"]);
-  });
-
-  it("the last used: a built-in or one of mine that's still there", () => {
-    expect(lib.lastPreset()).toBeNull();
-    lib.rememberPreset("everything");
-    expect(lib.lastPreset()).toBe("everything");
-    const p = lib.savePreset("Mine", uses)!;
-    lib.rememberPreset(p.id);
-    expect(lib.lastPreset()).toBe(p.id);
-    lib.dropPreset(p.id);
-    expect(lib.lastPreset()).toBeNull();
-    lib.rememberPreset("beads");
+  it("the last used: a built-in or one of mine that's still there (read as before, too)", () => {
+    lib.rememberPreset("simple");
+    expect(lib.lastPreset()).toBe("simple");
+    local.setItem("xbird.lastPreset", JSON.stringify("simple"));
+    expect(lib.lastPreset()).toBe("simple");
+    lib.rememberPreset("own:gone");
     expect(lib.lastPreset()).toBeNull();
   });
 });

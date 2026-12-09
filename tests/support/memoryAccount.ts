@@ -7,7 +7,11 @@ import { SyncServer } from "./syncServer";
  * the engine, in tests that don't care how it syncs. Import it before the stores load.
  */
 export const memoryServer = new SyncServer();
-accountSync.useFactory(async () => {
+/** Each person's local database (and the guest's, "guest"), kept while the test file runs. */
+export const memoryStores = new Map<string, MemoryStore>();
+accountSync.useFactory(async (user) => {
+  const key = user ?? "guest";
+  if (!memoryStores.has(key)) memoryStores.set(key, new MemoryStore());
   const t = () => memoryServer.transport(accountSync.get().engine?.clientId ?? "");
-  return { store: new MemoryStore(), transport: { pull: (s, o) => t().pull(s, o), put: (...a) => t().put(...a), del: (...a) => t().del(...a) } };
+  return { store: memoryStores.get(key)!, transport: { pull: (s, o) => t().pull(s, o), put: (...a) => t().put(...a), del: (...a) => t().del(...a) } };
 });

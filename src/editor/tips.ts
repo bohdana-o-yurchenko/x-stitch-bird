@@ -1,34 +1,32 @@
 import { countUse, mergeTipState, newTipState, today, validTipState, type TipState } from "@/core/tips/tips";
-import { accountTipApi } from "@/persistence";
 import { local } from "@/core/storageKey";
+import { applyWhenOpen, itemsWhenOpen } from "./sync/open";
 
-const KEY = "tips";
-/** This browser's copy is written this long after a change; the account's this long after (and when the page goes). */
-const LOCAL_MS = 2_000, ACCOUNT_MS = 60_000;
+/** Written into the open database this long after a change (and when the page goes, or tips go off). */
+const WRITE_MS = 10_000;
 
 /**
  * Tip of the day's memory (SPEC §15.60): tips seen, the day of the last one, on or off, and how often each feature
- * was used by click and by key. Kept in this browser always; signed in, also in the account — merged both ways on
- * sign-in and on every save, so another device's tips and uses are never lost.
+ * was used by click and by key — the record `tips` (B68 step B): the account's when signed in, the guest's database
+ * signed out. Every write merges (`tips.merge`), so another device's tips and uses are never lost.
  */
 export class TipsService {
   state: TipState;
-  private localTimer: ReturnType<typeof setTimeout> | null = null;
-  private accountTimer: ReturnType<typeof setTimeout> | null = null;
-  private signedIn = false;
-  private changedForAccount = false;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private dirty = false;
 
   constructor() {
-    this.state = TipsService.read() ?? TipsService.fresh();
+    this.state = TipsService.fresh();
+    void this.reread();
   }
 
-  private static read(): TipState | null {
-    try {
-      const v: unknown = JSON.parse(local.get(KEY) ?? "null");
-      return validTipState(v) ? v : null;
-    } catch {
-      return null;
-    }
+  /** What the open database has, merged into this one (on start and when the account changes). */
+  private async reread() {
+    const [stored] = await itemsWhenOpen<TipState & { id: string }>("tips").catch(() => []);
+    if (!stored) return;
+    const { id: _, ...s } = stored;
+    void _;
+    if (validTipState(s)) this.state = mergeTipState(this.state, s);
   }
 
   /** Someone who used the app before tips existed (the guide was seen) doesn't wait a day for the first one. */
@@ -66,58 +64,31 @@ export class TipsService {
   }
 
   private changed(soon = false) {
-    this.localTimer ??= setTimeout(() => this.writeLocal(), LOCAL_MS);
-    this.changedForAccount = true;
-    if (this.signedIn && (soon || !this.accountTimer)) {
-      if (this.accountTimer) clearTimeout(this.accountTimer);
-      this.accountTimer = setTimeout(() => void this.sendAccount(), soon ? LOCAL_MS : ACCOUNT_MS);
+    this.dirty = true;
+    if (soon && this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
     }
+    this.timer ??= setTimeout(() => void this.write(), soon ? 0 : WRITE_MS);
   }
 
-  /** Merged with what is there: another tab of the editor may have written its own since. */
-  private writeLocal() {
-    if (this.localTimer) clearTimeout(this.localTimer);
-    this.localTimer = null;
-    const there = TipsService.read();
-    if (there) this.state = mergeTipState(this.state, there);
-    try {
-      local.set(KEY, JSON.stringify(this.state));
-    } catch {
-      // private mode: remembered for this visit only
-    }
+  private async write() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    if (!this.dirty) return;
+    this.dirty = false;
+    if (!(await applyWhenOpen("tips", "tips", "tips.merge", [structuredClone(this.state)]))) this.dirty = true;
   }
 
-  private async sendAccount(keepalive = false) {
-    if (this.accountTimer) clearTimeout(this.accountTimer);
-    this.accountTimer = null;
-    if (!this.signedIn || !this.changedForAccount) return;
-    this.changedForAccount = false;
-    const merged = await accountTipApi.put(this.state, keepalive);
-    if (merged && !keepalive) this.adopt(merged);
-    else if (!merged) this.changedForAccount = true;
-  }
-
-  /** The merged state, plus anything that happened here meanwhile. */
-  private adopt(s: TipState) {
-    this.state = mergeTipState(this.state, s);
-    this.writeLocal();
-  }
-
-  /** Signed in: the account's state and this browser's become one, in both places. Signed out: this browser's alone. */
+  /** Signed in or out: the other database's state merged in (the guest's is adopted into the account's). */
   async setSignedIn(on: boolean) {
-    if (this.signedIn === on) return;
-    this.signedIn = on;
-    if (!on) return;
-    const theirs = await accountTipApi.get();
-    if (theirs === undefined) return;
-    if (theirs) this.adopt(theirs);
-    this.changedForAccount = true;
-    await this.sendAccount();
+    void on;
+    await this.write();
+    await this.reread();
   }
 
   /** The page is going: write everything now. */
   flush() {
-    this.writeLocal();
-    void this.sendAccount(true);
+    void this.write();
   }
 }

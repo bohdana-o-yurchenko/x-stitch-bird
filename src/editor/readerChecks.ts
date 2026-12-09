@@ -4,7 +4,11 @@ import { checkPatternKeeper, patternKeeperPdf } from "@/core/formats/pdf/pattern
 import type { Translate } from "@/core/labels/keyLabel";
 import { SUITES } from "@/core/readerCheck/suites";
 import type { CheckKind, CheckRun, CheckSuite } from "@/core/readerCheck/types";
-import { account, accountCheckApi, localCheckStore, type CheckSaved } from "@/persistence";
+import type { CheckSaved } from "@/persistence";
+import { applyWhenOpen, firstReadFailed, itemsNow, itemsWhenOpen, whenOpenFor } from "./sync/open";
+import { accountSync } from "./sync/account";
+
+export { firstReadFailed };
 import { downloadFile } from "@/platform/files";
 import { strokeLineStyle } from "@/render/primitives/lineStyles";
 import type { Ctx } from "@/render/primitives/cells";
@@ -34,9 +38,30 @@ export interface CheckStore {
   remove(id: string): Promise<boolean>;
 }
 
-export function checkStore(signedIn: boolean): CheckStore {
-  account.signedIn = signedIn;
-  return signedIn ? { many: true, ...accountCheckApi } : { many: false, ...localCheckStore };
+/**
+ * The checks (B68 step B): records of the kind `check` — the account's when signed in (several of a kind), the guest's
+ * database signed out (one per kind of file: saving one replaces the other; adopted at the next sign-in).
+ */
+export function checkStore(user: string | null): CheckStore {
+  const signedIn = !!user;
+  const list = async () => (await itemsWhenOpen<CheckRun>("check", { user, partial: true })).map((c) => ({ ...c, updated: c.updated ?? 0 })).sort((a, b) => b.updated - a.updated);
+  return {
+    many: signedIn,
+    list,
+    // written at once in one go (a page closing right after a mark still keeps it): signed out, the one of its kind replaced
+    async save(c) {
+      const run = { ...c, updated: Date.now() };
+      const others = signedIn ? [] : itemsNow<CheckRun>("check").filter((x) => x.kind === c.kind && x.id !== c.id);
+      const e = accountSync.get().engine ?? (await whenOpenFor(user));
+      try {
+        await e.applyMany([...others.map((x) => ({ kind: "check" as const, id: x.id, change: "check.remove", args: [] })), { kind: "check" as const, id: c.id, change: "check.put", args: [run] }]);
+        return "saved";
+      } catch {
+        return "failed";
+      }
+    },
+    remove: (id) => applyWhenOpen("check", id, "check.remove", []),
+  };
 }
 
 export const newCheckId = () => Math.random().toString(36).slice(2, 12);

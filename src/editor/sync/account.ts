@@ -1,6 +1,8 @@
 import type { ItemKindId } from "@/core/items/items";
 import { MemoryStore, type LocalStore } from "@/core/sync/store";
-import { deviceLabel, openOwnerDb, syncApi } from "@/persistence";
+import { deleteOwnerDb, deviceLabel, openOwnerDb, syncApi } from "@/persistence";
+import { bringIn, GUEST_KINDS, legacyItems } from "./adopt";
+import { retiredStorage } from "@/core/storageKey";
 import type { SyncEngine, Transport } from "./engine";
 
 /*
@@ -11,7 +13,7 @@ import type { SyncEngine, Transport } from "./engine";
  */
 
 /** The kinds kept by the records engine so far (they move over one at a time, §8 step B). */
-export const ENGINE_KINDS: readonly ItemKindId[] = ["stash", "want", "project", "progress", "price", "floss", "bead", "fabric"];
+export const ENGINE_KINDS: readonly ItemKindId[] = ["stash", "want", "project", "progress", "price", "floss", "bead", "fabric", "special", "preset", "check", "tips"];
 /** Worked out on each device, never synced (§7.4). */
 const LOCAL_FIELDS: Partial<Record<ItemKindId, readonly string[]>> = { project: ["needs", "needsAt"] };
 
@@ -24,7 +26,7 @@ export interface AccountSync {
   installed: boolean;
 }
 
-type Factory = (user: string) => Promise<{ store: LocalStore; transport: Transport; lock?: (lead: () => void) => void; channel?: ConstructorParameters<typeof SyncEngine>[0]["channel"] }>;
+type Factory = (user: string | null) => Promise<{ store: LocalStore; transport: Transport; lock?: (lead: () => void) => void; channel?: ConstructorParameters<typeof SyncEngine>[0]["channel"] }>;
 
 let state: AccountSync = { user: null, engine: null, onlineOnly: false, installed: false };
 const listeners = new Set<() => void>();
@@ -45,6 +47,8 @@ const browserFactory: Factory = async (user) => {
     onlineOnly = true;
   }
   set({ onlineOnly });
+  // a guest's database is this browser's only: no account to sync with
+  if (!user) return { store, transport: { pull: async () => ({ thrown: "offline" as const }), put: async () => ({ thrown: "offline" as const }), del: async () => ({ thrown: "offline" as const }) } };
   const device = { clientId: () => state.engine?.clientId ?? "", label: deviceLabel() };
   const waiting = new AbortController();
   const lock = typeof navigator !== "undefined" && navigator.locks
@@ -67,6 +71,7 @@ const browserFactory: Factory = async (user) => {
 };
 
 let factory: Factory = browserFactory;
+let openedFor: string | null | undefined = undefined;
 let opening = 0;
 
 export const accountSync = {
@@ -77,25 +82,104 @@ export const accountSync = {
   },
   /** The person signed in now (null: none): their engine opened, another's closed. */
   async use(user: string | null) {
-    if (user === state.user) return;
+    // (undefined: nothing opened yet — a guest's database opens for null too)
+    if (user === openedFor) return;
+    openedFor = user;
     const mine = ++opening;
     state.engine?.close();
     releaseLock?.();
     closeChannel?.();
     releaseLock = closeChannel = null;
     set({ user, engine: null, onlineOnly: false, installed: isInstalled() });
-    if (!user) return;
-    // the engine's code (the change functions, the merge) comes with the first account opened, not with every page
+    // the engine's code (the change functions, the merge) comes with the first database opened, not with every page
     const [parts, { SyncEngine }] = await Promise.all([factory(user), import("./engine")]);
     if (mine !== opening) return parts.store.close();
-    const engine = new SyncEngine({ ...parts, kinds: ENGINE_KINDS, localFields: LOCAL_FIELDS, online: () => (typeof navigator === "undefined" ? true : navigator.onLine) });
+    const engine = user
+      ? new SyncEngine({ ...parts, kinds: ENGINE_KINDS, localFields: LOCAL_FIELDS, online: () => (typeof navigator === "undefined" ? true : navigator.onLine) })
+      : new SyncEngine({ ...parts, kinds: GUEST_KINDS, localOnly: true });
     set({ engine });
+    await engine.ready;
+    if (mine !== opening) return;
+    await importLegacy(engine, !!user);
+    if (user && mine === opening) void adoptGuest(engine, () => mine === opening);
   },
   /** Tests: the parts an engine is made of. */
   useFactory(f: Factory | null) {
     factory = f ?? browserFactory;
   },
 };
+
+/** The person's things still in localStorage (before B68 B): read into the open database once, the keys then removed. */
+async function importLegacy(engine: SyncEngine, signedIn: boolean) {
+  const storage = retiredStorage();
+  if (!storage) return;
+  try {
+    const legacy = legacyItems(storage, signedIn);
+    if (!legacy.keys.length) return;
+    // signed in: the account's first read comes first, so nothing it has is put again
+    if (signedIn) await firstRead(engine);
+    await bringIn(engine, legacy.items);
+    legacy.keys.forEach((k) => storage.removeItem(k));
+  } catch {
+    // kept where they were: tried again on the next load
+  }
+}
+
+/** Resolves once the account's records are all here (its first read done). */
+function firstRead(engine: SyncEngine): Promise<void> {
+  return new Promise((resolve) => {
+    const check = () => {
+      if (GUEST_KINDS.every((k) => engine.hasKind(k))) {
+        off();
+        resolve();
+      }
+    };
+    const off = engine.subscribe(check);
+    check();
+  });
+}
+
+/**
+ * Signed in with a guest's things on this browser (§15.7): adopted into the account — after its first read, so what
+ * it has already isn't put twice — and the guest's database removed once the account has every one. Interrupted, it
+ * goes on at the next load (the guest's database is there until then).
+ */
+async function adoptGuest(engine: SyncEngine, current: () => boolean) {
+  let guest: LocalStore;
+  try {
+    guest = (await factory(null)).store;
+  } catch {
+    return;
+  }
+  try {
+    const { records } = await guest.load();
+    const items = records.flatMap((r) => {
+      const item = r.view !== undefined ? r.view : r.server;
+      return item ? [{ kind: r.kind, item }] : [];
+    });
+    if (!items.length) return;
+    await firstRead(engine);
+    if (!current()) return;
+    const keys = await bringIn(engine, items);
+    // the guest's copy goes once none of what was adopted waits for the account
+    await new Promise<void>((resolve) => {
+      const check = () => {
+        if (!engine.waiting(keys) || !current()) {
+          off();
+          resolve();
+        }
+      };
+      const off = engine.onStatus(check);
+      check();
+    });
+    if (!current()) return;
+    await guest.clear();
+    guest.close();
+    await deleteOwnerDb(null).catch(() => {});
+  } finally {
+    guest.close();
+  }
+}
 
 /** The installed app's own window (or iOS's home-screen app): offline allowed there (§14). */
 export function isInstalled(): boolean {

@@ -22,10 +22,12 @@ test("keys saved under the old name are moved on load: the theme and mode from t
   await expect(page.getByText("Old one").first()).toBeVisible();
   const keys = await page.evaluate(() => Object.keys(localStorage));
   expect(keys.filter((k) => k.startsWith("stitchwork."))).toEqual([]);
-  expect(keys).toEqual(expect.arrayContaining(["xbird.theme", "xbird.mode", "xbird.mySpecials"]));
+  expect(keys).toEqual(expect.arrayContaining(["xbird.theme", "xbird.mode"]));
+  // the person's data is read into the local database once (B68 step B), its key gone
+  expect(keys).not.toContain("xbird.mySpecials");
 });
 
-test("every key in localStorage is registered, and they're small (I13 — data keys still allowed as legacy until step B)", async ({ page, context }) => {
+test("every key in localStorage is registered, and they're small (I13 — only the patterns' bookkeeping still legacy, until step D)", async ({ page, context }) => {
   await context.route("**/api/**", (r) => r.fulfill({ json: [] }));
   await context.route("**/api/auth/get-session*", (r) => r.fulfill({ json: SESSION }));
   await context.route("**/api/account/access", (r) => r.fulfill({ json: { plan: "pro", admin: true, roles: { design: "use", stitch: "use" } } }));

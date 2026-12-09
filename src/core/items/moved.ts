@@ -43,15 +43,16 @@ export const cleanOwnPreset = (v: unknown): UsesPreset | null => {
   return p && keepUnknown(v, p, fields("id", "name", "uses"));
 };
 
-/** A reader check as `reader_checks` kept it (its time is the row's). */
-export type CheckRecord = Omit<CheckRun, "updated">;
+/** A reader check as `reader_checks` kept it (its time was the row's; a record keeps its own `updated`). */
+export type CheckRecord = Omit<CheckRun, "updated"> & { updated?: number };
 const validMarks = (v: unknown): v is Marks =>
   !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length <= 200 &&
   Object.entries(v).every(([k, m]) => k.length <= 60 && !!m && typeof m === "object" && (m.v === "ok" || m.v === "issue") && (m.note === undefined || (typeof m.note === "string" && m.note.length <= MAX_NOTE)) && Object.keys(m).every((f) => f === "v" || f === "note"));
 export function cleanCheck(v: unknown): CheckRecord | null {
   const c = v as Partial<CheckRun> | null;
   if (!c || typeof c !== "object" || typeof c.id !== "string" || !/^[a-z0-9-]{1,40}$/i.test(c.id) || !CHECK_KINDS.includes(c.kind!) || typeof c.app !== "string" || c.app.length > MAX_APP_NAME || !validMarks(c.marks)) return null;
-  return keepUnknown(c, { id: c.id, kind: c.kind!, app: c.app.trim(), marks: c.marks }, fields("id", "kind", "app", "marks", "updated"));
+  const updated = typeof c.updated === "number" && Number.isFinite(c.updated) && c.updated > 0 ? { updated: Math.round(c.updated) } : {};
+  return keepUnknown(c, { id: c.id, kind: c.kind!, app: c.app.trim(), marks: c.marks, ...updated }, fields("id", "kind", "app", "marks", "updated"));
 }
 
 /** The tips' state: one record, `tips`. */

@@ -11,7 +11,7 @@ export function validPreset(v: unknown, id: string): UsesPreset | null {
 }
 
 export async function listPresets(userId: string): Promise<UsesPreset[]> {
-  const rows = await sql`select data from user_items where user_id = ${userId} and kind = 'preset' and deleted_at is null order by updated_at, id`;
+  const rows = await sql`select data from user_items where user_id = ${userId} and kind = 'preset' and deleted_at is null order by updated_at, seq`;
   return rows.flatMap((r) => {
     const p = (typeof r.data === "string" ? JSON.parse(r.data) : r.data) as UsesPreset;
     return cleanPreset({ id: p.id, name: p.name, uses: p.uses }) ?? [];

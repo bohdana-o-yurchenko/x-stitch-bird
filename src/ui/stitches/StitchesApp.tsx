@@ -22,7 +22,7 @@ import { useWide } from "../threads/useWide";
 import { EmptyPanel } from "../threads/EmptyPanel";
 import s from "./stitches.module.css";
 import { Button, IconButton, SearchField, Switch, Tree, TreeFilters, treeFilterClass } from "../kit";
-import { storageKey } from "@/core/storageKey";
+import { onSpecials } from "@/editor/specialsLibrary";
 
 /** What the stitch editor is open for: a new one, one's own to change, or a new one starting from another. */
 type Editing = { def?: SpecialDef; asNew?: boolean } | null;
@@ -61,12 +61,8 @@ export default function StitchesApp() {
     void syncLibrary().then(setMine);
     void lib.specialUses().then(setUses);
   }, [isPending, u, lib]);
-  // drawn in the editor in another tab: shown here too
-  useEffect(() => {
-    const changed = (e: StorageEvent) => e.key === storageKey("mySpecials") && setMine(savedLibrary());
-    window.addEventListener("storage", changed);
-    return () => window.removeEventListener("storage", changed);
-  }, []);
+  // drawn in the editor in another tab (or synced from another device): shown here too
+  useEffect(() => onSpecials(() => setMine(savedLibrary())), []);
 
   const all = [...mine, ...BUILT_IN_SPECIALS];
   const inGroup = (d: SpecialDef) => group === "all" || (group === "builtIn") === isBuiltInSpecial(d.id);

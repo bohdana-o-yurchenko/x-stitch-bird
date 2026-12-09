@@ -44,6 +44,7 @@ import { createEditorStore, type DialogRequest, type EditorState, type Overlay, 
 import { ToolManager } from "./tools/ToolManager";
 import { UnderlayService } from "./underlay/UnderlayService";
 import { ViewportService } from "./viewport/viewport";
+import { accountSync } from "./sync/account";
 
 let toastId = 0;
 
@@ -340,7 +341,8 @@ export class Editor {
   /** Signed in or out (the account menu tells): while signed in, saved patterns also go to the account. */
   setAccount(user: EditorState["account"]) {
     account.signedIn = !!user;
-    void this.tips.setSignedIn(!!user);
+    // the person's records — the account's database, or the guest's (B68 §7.1)
+    void accountSync.use(user?.id ?? null).then(() => this.tips.setSignedIn(!!user));
     if (!this.state.accountKnown) this.store.setState({ accountKnown: true });
     this.markAccountReady();
     if (this.state.account?.id === user?.id) return;

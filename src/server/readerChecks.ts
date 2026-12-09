@@ -20,7 +20,7 @@ export function validCheck(v: unknown, id: string): v is Omit<CheckRun, "updated
 }
 
 export async function listChecks(userId: string): Promise<CheckRun[]> {
-  const rows = await sql`select data, updated_at from user_items where user_id = ${userId} and kind = 'check' and deleted_at is null order by updated_at desc`;
+  const rows = await sql`select data, updated_at from user_items where user_id = ${userId} and kind = 'check' and deleted_at is null order by updated_at desc, seq desc`;
   return rows.map((r) => {
     const c = (typeof r.data === "string" ? JSON.parse(r.data) : r.data) as CheckRun;
     return { id: c.id, kind: c.kind, app: c.app, marks: c.marks as Marks, updated: new Date(r.updated_at as string).getTime() };

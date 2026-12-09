@@ -62,6 +62,8 @@ export interface EngineOptions {
   lock?: (lead: () => void) => void;
   /** Fields of a kind only this device works out, never synced (a project's needs — §7.4). */
   localFields?: Partial<Record<ItemKindId, readonly string[]>>;
+  /** A guest's database (§7.1): kept here only, never synced — until it's adopted at sign-in. */
+  localOnly?: boolean;
 }
 
 type Listener = (kinds: ReadonlySet<ItemKindId>) => void;
@@ -116,8 +118,12 @@ export class SyncEngine {
       this.meta = { ...this.meta, ...fresh };
       await this.o.store.write({ meta: fresh });
     }
-    this.firstPullDone = !missing.length;
+    this.firstPullDone = !missing.length || !!this.o.localOnly;
     this.loaded = true;
+    if (this.o.localOnly) {
+      this.changed(new Set(this.kinds));
+      return;
+    }
     this.unlisten = this.o.channel?.listen((m) => void this.hear(m)) ?? null;
     if (this.o.lock)
       this.o.lock(() => {
@@ -155,6 +161,7 @@ export class SyncEngine {
 
   /** Whether a kind's list is whole here: read in full once (§17.2: until then, its skeleton). */
   hasKind(kind: ItemKindId): boolean {
+    if (this.o.localOnly) return this.loaded && this.kinds.has(kind);
     return this.loaded && (this.firstPullDone || this.meta.kinds.includes(kind));
   }
 
@@ -292,7 +299,7 @@ export class SyncEngine {
 
   /** Runs a cycle soon (after `ms`), unless one is already due sooner. */
   schedule(ms = 0) {
-    if (this.closed) return;
+    if (this.closed || this.o.localOnly) return;
     if (!this.leader) {
       if (ms === 0) this.o.channel?.post({ t: "sync" });
       return;
@@ -617,6 +624,25 @@ export class SyncEngine {
   /** The browser went offline (or back): the status says so at once. */
   poke() {
     this.statusChanged();
+  }
+
+  /** Everything kept of these kinds, as seen (adoption at sign-in reads the guest's). */
+  all(kinds: readonly ItemKindId[]): { kind: ItemKindId; item: Item }[] {
+    return kinds.flatMap((kind) => [...this.items(kind).values()].map((item) => ({ kind, item })));
+  }
+
+  /** Whether any of these items still wait for the account (adopted ones, before the guest's copy goes). */
+  waiting(keys: readonly [ItemKindId, string][]): boolean {
+    return this.outboxCache.some((e) => keys.some(([k, id]) => e.kind === k && e.id === id));
+  }
+
+  /** Forget all of it (the guest's database, once adopted). */
+  async clear() {
+    await this.o.store.clear();
+    this.recs.clear();
+    this.outboxCache = [];
+    this.itemsCache.clear();
+    this.changed(new Set(this.kinds));
   }
 
   /** Bookkeeping the device keeps (tests). */

@@ -7,6 +7,8 @@ import { account } from "@/persistence/cloud/accountPatterns";
 const files = vi.hoisted(() => ({ got: [] as { name: string; data: unknown }[] }));
 vi.mock("@/platform/files", async (orig) => ({ ...(await orig<object>()), downloadFile: (name: string, data: unknown) => void files.got.push({ name, data }) }));
 vi.mock("./actions/importExport", async (orig) => ({ ...(await orig<object>()), pdfFonts: async () => FONTS }));
+await import("../../tests/support/memoryAccount");
+const { accountSync } = await import("./sync/account");
 const { checkStore, checkSuite, downloadCheckFile, newCheckId } = await import("./readerChecks");
 
 afterEach(() => {
@@ -20,11 +22,21 @@ describe("the reader check's helpers", () => {
     expect(checkSuite("oxs").items).toHaveLength(75);
   });
 
-  it("checks are kept in this browser signed out (one per kind), in the account signed in (several)", () => {
-    expect(checkStore(false).many).toBe(false);
-    expect(account.signedIn).toBe(false);
-    expect(checkStore(true).many).toBe(true);
-    expect(account.signedIn).toBe(true);
+  it("checks are records: signed out one per kind (a new one replaces it), signed in several (B68)", async () => {
+    const check = (id: string, kind: "oxs" | "pk") => ({ id, kind, app: "App", marks: {}, updated: 1 });
+    await accountSync.use(null);
+    const guest = checkStore(null);
+    expect(guest.many).toBe(false);
+    await guest.save(check("a1", "oxs"));
+    await guest.save(check("a2", "oxs"));
+    await guest.save(check("b1", "pk"));
+    expect((await guest.list())!.map((c) => c.id).sort()).toEqual(["a2", "b1"]);
+    await accountSync.use("u1");
+    const mine = checkStore("u1");
+    expect(mine.many).toBe(true);
+    await mine.save(check("c1", "oxs"));
+    await mine.save(check("c2", "oxs"));
+    expect((await mine.list())!.map((c) => c.id)).toEqual(expect.arrayContaining(["c1", "c2"]));
     expect(newCheckId()).toMatch(/^[a-z0-9]{6,10}$/);
   });
 

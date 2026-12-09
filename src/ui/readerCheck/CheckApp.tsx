@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Translate } from "@/core/labels/keyLabel";
 import { summarize } from "@/core/readerCheck/summary";
 import { CHECK_KINDS, MAX_APP_NAME, type Mark, type Marks } from "@/core/readerCheck/types";
-import { checkStore, checkSuite, downloadCheckFile, newCheckId, type CheckKind, type CheckRun, type CheckStore } from "@/editor/readerChecks";
+import { checkStore, checkSuite, downloadCheckFile, firstReadFailed, newCheckId, type CheckKind, type CheckRun, type CheckStore } from "@/editor/readerChecks";
 import { useSession } from "../account/useSession";
 import { useOpenSignIn } from "../home/PagesShell";
 import { ConfirmDelete, Modal, cx } from "../common/widgets";
@@ -69,24 +69,14 @@ export default function CheckApp() {
     if (isPending) return;
     let gone = false;
     void (async () => {
-      const local = checkStore(false);
-      const mine = await local.list();
-      const use = (st: CheckStore, list: CheckRun[], failed: boolean) => {
-        if (gone) return;
-        setStore(st);
-        setRuns(list);
-        setProblem(failed ? "down" : null);
-      };
-      if (!u) return use(local, mine ?? [], false);
-      const remote = checkStore(true);
-      let list = await remote.list();
-      if (list) {
-        // checks made signed out go into the account, once
-        for (const c of mine ?? []) if (Object.keys(c.marks).length && !list.some((r) => r.id === c.id) && (await remote.save(c))) await local.remove(c.id);
-        if ((mine ?? []).length) list = (await remote.list()) ?? list;
-      }
-      if (list) use(remote, list, false);
-      else use(checkStore(false), (await local.list()) ?? [], true);
+      // the person's records (B68): the account's signed in — a guest's checks were adopted into it at sign-in —
+      // else this browser's guest database; the account not reached: what this device has, said so
+      const st = checkStore(u?.id ?? null);
+      const list = (await st.list()) ?? [];
+      if (gone) return;
+      setStore(st);
+      setRuns(list);
+      setProblem(u && firstReadFailed() ? "down" : null);
     })();
     return () => {
       gone = true;
@@ -130,7 +120,9 @@ export default function CheckApp() {
     if (next.id === draft.id) setDrafts((d) => ({ ...d, [kind]: blank(kind) }));
     pending.current = next;
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(flush, store?.many ? 700 : 0);
+    // kept on this device at once (B68: written as the mark is made); the account's several a moment after the last
+    if (store?.many) timer.current = setTimeout(flush, 700);
+    else flush();
     return next;
   };
 

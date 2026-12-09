@@ -14,7 +14,8 @@ const { stashStore } = await import("./stash");
 const server = new SyncServer();
 const stores = new Map<string, MemoryStore>();
 let fate: Fate = "ok";
-accountSync.useFactory(async (user) => {
+accountSync.useFactory(async (who) => {
+  const user = who ?? "guest";
   if (!stores.has(user)) stores.set(user, new MemoryStore());
   return { store: stores.get(user)!, transport: { pull: (s, o) => server.transport(accountSync.get().engine?.clientId ?? "", () => fate).pull(s, o), put: (...a) => server.transport(accountSync.get().engine!.clientId, () => fate).put(...a), del: (...a) => server.transport(accountSync.get().engine!.clientId, () => fate).del(...a) } };
 });

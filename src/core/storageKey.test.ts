@@ -92,7 +92,8 @@ describe("the key registry", () => {
 
   it("legacy names are only those that leave for the local database (step B) — no new one", () => {
     expect(registeredKeys().filter(([, c]) => c === "legacy").map(([n]) => n).sort()).toEqual(
-      ["accountRevs", "editedPattern", "lastPreset", "myPresets", "myPresetsSynced", "mySpecials", "mySpecialsSynced", "pictureSync", "readerChecks", "refs.*", "tips"].sort(),
+      // the person's data has moved to the local database (B68 step B); patterns' bookkeeping moves in step D
+      ["accountRevs", "editedPattern", "pictureSync", "refs.*"].sort(),
     );
   });
 

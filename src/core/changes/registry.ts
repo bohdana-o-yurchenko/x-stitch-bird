@@ -1,6 +1,7 @@
 import type { ChangeDef } from "./change";
 import { genericChanges } from "./generic";
 import { STASH_CHANGES } from "./stash";
+import { TIPS_CHANGES } from "./tips";
 import { ITEM_KINDS, type ItemKindId } from "../items/items";
 
 /*
@@ -12,6 +13,7 @@ export const CHANGES: Readonly<Record<string, ChangeDef<{ id: string }, never[]>
   // put, remove and patch for every kind; a kind's own changes over them (the stash's put keeps an empty entry out)
   ...Object.assign({}, ...(Object.keys(ITEM_KINDS) as ItemKindId[]).map((k) => genericChanges(k))),
   ...(STASH_CHANGES as unknown as Record<string, ChangeDef<{ id: string }, never[]>>),
+  ...(TIPS_CHANGES as unknown as Record<string, ChangeDef<{ id: string }, never[]>>),
 };
 
 export type ChangeName = keyof typeof STASH_CHANGES;
