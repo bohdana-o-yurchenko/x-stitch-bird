@@ -2,7 +2,7 @@ import type { ColorEntry } from "@/core/color/colorEntry";
 import { computeUsage, entryCount, partialCount } from "@/core/calculator/usage";
 import { entryKind, usesLineStyles } from "@/core/entryKinds/registry";
 import { LAYERS } from "@/core/layers/registry";
-import { addEntry, cleanEntry, findSameKey, nextLine, nextSymbol, sameSymbol } from "@/core/pattern/keyEntries";
+import { addEntry, cleanEntry, keepEntryFields, findSameKey, nextLine, nextSymbol, sameSymbol } from "@/core/pattern/keyEntries";
 import { makeBlendColor, makeComboColor, resolveColor, invalidateColors } from "@/core/pattern/resolve";
 import { shortId } from "@/core/pattern/createPattern";
 import { DEFAULT_LINE_INK } from "@/core/symbols/lineInks";
@@ -185,7 +185,7 @@ export function commitEntry(ed: Editor, d: KeyDraft, edit?: KeyIndex): KeyIndex 
         const oldFree = isLineStyle(before.sym) === isLineStyle(d.sym) && !p.key.some((e, i) => e && i !== edit && i !== other && sameSymbol(e, old));
         p.key[other] = { ...o, sym: oldFree ? before.sym : freeFor(other) };
       }
-      p.key[edit] = cleanEntry(entry, d.sym);
+      p.key[edit] = keepEntryFields(p.key[edit], cleanEntry(entry, d.sym));
       if (retarget) retargetSpecials(p, edit);
       if (entry.t === "special" && entry.special) turnSpecialOn(p, entry.special);
       const gone = moves ? moveCells(p, edit, edit) : 0;

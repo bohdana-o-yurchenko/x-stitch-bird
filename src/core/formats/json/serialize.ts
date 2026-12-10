@@ -81,10 +81,29 @@ export interface FileVersion {
 export const FORMAT_VERSION = 4;
 
 /**
- * The .xbird file format version (docs/RELEASING.md). Bump it only for a change older apps can't read correctly,
- * and add the matching step to XBIRD_MIGRATIONS in parse.ts so older files keep opening. Files without it are 1.
+ * The .xbird file format version (docs/RELEASING.md). Raise it only when older apps would draw the pattern wrong —
+ * they then refuse the file — and add the matching step to XBIRD_MIGRATIONS in parse.ts so older files keep opening.
+ * An optional field never raises it: apps keep what they don't know (`Pattern.extra`). Files without it are 1.
  */
 export const XBIRD_VERSION = 1;
+
+/** Every field of a file this app reads (typed so a new one can't be left out); anything else is kept as it came. */
+const KNOWN: Record<keyof PatternFile, true> = {
+  app: true, v: true, xbird: true, id: true, name: true, w: true, h: true, count: true, strands: true, fabric: true,
+  base: true, fabricRef: true, thickness: true, margin: true, ease: true, tails: true, pal: true, blends: true,
+  combos: true, customs: true, s: true, b: true, back: true, meta: true, brands: true, onlyBrand: true,
+  beadBrands: true, onlyBeadBrand: true, noBeads: true, grid: true, part: true, knots: true, amb: true, refs: true,
+  underlay: true, spent: true, samples: true, specialStitches: true, specialsOn: true, specialDefs: true,
+  noPartials: true, noKnots: true, noBack: true, versions: true, saved: true,
+};
+/** …and the names development builds of 2.4.0 used for special stitches. */
+const OLD_NAMES = ["stamps", "stampDefs"];
+
+/** The fields of a file this app doesn't know; undefined when none. */
+export function unknownFields(d: object): Record<string, unknown> | undefined {
+  const rest = Object.entries(d).filter(([k]) => !Object.hasOwn(KNOWN, k) && !OLD_NAMES.includes(k) && !LAYERS.some((l) => l.fileField === k));
+  return rest.length ? Object.fromEntries(rest) : undefined;
+}
 
 /** Layer fields written only when the layer has content (partials, knots, ambiguous marks, special stitches…): from the registry. */
 export const OPTIONAL_LAYER_FIELDS: readonly [string, LayerId][] = LAYERS.filter((l) => !l.alwaysWritten).map((l) => [l.fileField, l.id]);
@@ -104,6 +123,7 @@ export function serializePattern(p: Pattern): PatternFile {
     return h.serialize(h.get(p.layers), map);
   };
   const doc: PatternFile = {
+    ...p.extra,
     app: "xbird",
     v: FORMAT_VERSION,
     id: p.id,

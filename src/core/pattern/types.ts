@@ -191,6 +191,8 @@ export interface Pattern {
   /** No backstitch in this pattern: the key form offers none (SPEC §15.63). */
   noBack?: boolean;
   layers: Layers;
+  /** Fields of the file this app doesn't know (a newer app's): written back as they came (B69 M10). */
+  extra?: Record<string, unknown>;
   /** Active work time in ms (SPEC §15.17). Counted by the editor, never edited by hand, not part of undo. */
   spent: number;
   /**

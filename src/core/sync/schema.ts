@@ -1,6 +1,8 @@
 /*
- * The shape of the records, as one number for every kind (B68 §7.5): raised whenever any kind's shape changes, stamped
- * as `v` on every item written, and sent as `x-schema` with every request. The server refuses a write from an app
+ * The shape of the records, as one number for every kind (B68 §7.5, B69 M10). Raise it only when older apps would read
+ * the data wrongly (a field renamed, removed, or its meaning or units changed): an app that meets a newer number stops
+ * all sync until it's updated. An optional field never raises it — every cleaner keeps what it doesn't know
+ * (`core/items/unknown.ts`). Stamped as `v` on every item written, and sent as `x-schema` with every request. The server refuses a write from an app
  * whose schema is older than the stored item's `v` (`update_app`); a device that pulls an item with a newer `v` than
  * it knows doesn't save over it and asks for a reload.
  */
