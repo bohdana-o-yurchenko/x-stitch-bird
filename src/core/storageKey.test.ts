@@ -43,6 +43,17 @@ describe("migrateKeys", () => {
     expect(entries(s)).toEqual({ "xbird.mode": "stitch" });
   });
 
+  it("keeps the draft saved later, whichever name it has (a tab from before the move still drawing — B69 M1)", () => {
+    const s = memory(), draft = (savedAt: number, name: string) => JSON.stringify({ savedAt, doc: { name } });
+    s.setItem("xbird.current", draft(1, "moved"));
+    s.setItem("stitchwork.current", draft(2, "drawn since"));
+    migrateKeys(s);
+    expect(entries(s)).toEqual({ "xbird.current": draft(2, "drawn since") });
+    s.setItem("stitchwork.current", draft(1, "older"));
+    migrateKeys(s);
+    expect(entries(s)).toEqual({ "xbird.current": draft(2, "drawn since") });
+  });
+
   it("is idempotent", () => {
     const s = memory();
     s.setItem("stitchwork.sideWidth", "400");

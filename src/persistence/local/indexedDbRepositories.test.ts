@@ -217,7 +217,16 @@ describe("the old stitchwork database (B68 step D, R3)", () => {
   }
   const names = async (factory: IDBFactory) => (await factory.databases()).map((d) => d.name).sort();
 
-  it("is moved into the owner's database — version 1's reference windows too — checked, recorded, then deleted", async () => {
+  /** The next load, 31 days after the last copy. */
+  async function aMonthLater(factory: IDBFactory) {
+    const now = Date.now();
+    const spy = vi.spyOn(Date, "now").mockReturnValue(now + 31 * 24 * 3600 * 1000);
+    await fresh(factory);
+    await idb.openDb();
+    spy.mockRestore();
+  }
+
+  it("is moved into the owner's database — version 1's reference windows too — checked, recorded, deleted a month later", async () => {
     const factory = new IDBFactory();
     await oldDb(factory, 1, { refs: [["p1", [{ image: "img:keep", marks: null, x: 1, y: 2, w: 3, h: 4 }]]] });
     storage.setItem("xbird.accountRevs", JSON.stringify({ p1: { rev: 3 } }));
@@ -230,9 +239,11 @@ describe("the old stitchwork database (B68 step D, R3)", () => {
     const pdb = await import("./patternDb");
     expect(pdb.patternBooks.get("accountRevs")).toEqual({ p1: { rev: 3 } });
     expect(pdb.patternBooks.get("editedPattern")).toBe("p1");
-    // the old keys read once and removed; the old database gone
+    // the old keys read once and removed; the old database kept a month more
     expect(storage.getItem("xbird.accountRevs")).toBeNull();
     expect(storage.getItem("xbird.editedPattern")).toBeNull();
+    expect(await names(factory)).toEqual(["stitchwork", "xbird-guest"]);
+    await aMonthLater(factory);
     expect(await names(factory)).toEqual(["xbird-guest"]);
   });
 
@@ -244,6 +255,7 @@ describe("the old stitchwork database (B68 step D, R3)", () => {
     await fresh(factory);
     expect((await images.indexedDbImageRepository.get("img:1"))?.size).toBe(blob.size);
     expect((await idb.openDb()).name).toBe("xbird-u-u1");
+    await aMonthLater(factory);
     expect(await names(factory)).toEqual(["xbird-u-u1"]);
   });
 
@@ -271,7 +283,35 @@ describe("the old stitchwork database (B68 step D, R3)", () => {
     broken = false;
     await fresh(factory);
     expect(await idb.run("patterns", "readonly", (s) => s.get("p1"))).toEqual({ id: "p1" });
+    await aMonthLater(factory);
     expect(await names(factory)).toEqual(["xbird-guest"]);
+  });
+
+  it("what's written there after the move comes in, the newer winning; what was changed or deleted here stays so (B69 M1)", async () => {
+    const factory = new IDBFactory();
+    const entry = (id: string, name: string, updatedAt: number): [string, unknown] => [id, { id, name, updatedAt }];
+    await oldDb(factory, 5, { refs: [], snaps: [], underlays: [], images: [], patterns: [["a", { v: 1 }], ["b", { v: 1 }], ["c", { v: 1 }]], patternMeta: [entry("a", "a", 10), entry("b", "b", 10), entry("c", "c", 10)], drafts: [] });
+    await fresh(factory);
+    // here: b deleted, c drawn on
+    await idb.run("patterns", "readwrite", (s) => s.delete("b"));
+    await idb.run("patternMeta", "readwrite", (s) => s.delete("b"));
+    await idb.run("patterns", "readwrite", (s) => s.put({ v: "here" }, "c"));
+    await idb.run("patternMeta", "readwrite", (s) => s.put({ id: "c", updatedAt: 30 }, "c"));
+    // the old tab: a drawn on after the move, c too — but earlier than here
+    await new Promise<void>((resolve) => {
+      const r = factory.open("stitchwork");
+      r.onsuccess = () => {
+        const tx = r.result.transaction(["patterns", "patternMeta"], "readwrite");
+        for (const [id, at] of [["a", 20], ["c", 20]] as const) {
+          tx.objectStore("patterns").put({ v: "old tab" }, id);
+          tx.objectStore("patternMeta").put({ id, updatedAt: at }, id);
+        }
+        tx.oncomplete = () => (r.result.close(), resolve());
+      };
+    });
+    await fresh(factory);
+    const get = (id: string) => idb.run("patterns", "readonly", (s) => s.get(id));
+    expect([await get("a"), await get("b"), await get("c")]).toEqual([{ v: "old tab" }, undefined, { v: "here" }]);
   });
 
   it("the patterns follow who uses this browser: signing in takes the guest's along, signing out what's left", async () => {

@@ -149,8 +149,8 @@ export function storedNames(storage: Storage = localStorage): string[] {
 }
 
 /**
- * Moves every `stitchwork.<name>` key to `xbird.<name>`: copied when the new one isn't there (a newer twin is never
- * overwritten), then the old one removed. Runs on every load — a tab open from before may still write old keys —
+ * Moves every `stitchwork.<name>` key to `xbird.<name>`: copied when the new one isn't there, or when the old value
+ * says it was saved later (`savedAt`; a newer twin is never overwritten), then the old one removed. Runs on every load — a tab open from before may still write old keys —
  * and is idempotent. Self-contained (no names from outside): it's also the inline boot script, as its source.
  */
 export function migrateKeys(storage: Storage): void {
@@ -163,9 +163,19 @@ export function migrateKeys(storage: Storage): void {
   for (let i = 0; i < old.length; i++) {
     const k = old[i]!, v = storage.getItem(k), next = to + k.slice(from.length);
     if (v === null) continue;
-    if (storage.getItem(next) !== null) {
-      storage.removeItem(k);
-      continue;
+    const twin = storage.getItem(next);
+    if (twin !== null) {
+      // …unless the old one says it was saved later (the draft, written by a tab from before the move — B69 M1)
+      let later = false;
+      try {
+        later = JSON.parse(v).savedAt > JSON.parse(twin).savedAt;
+      } catch {
+        // not that kind of value: the new key's stays
+      }
+      if (!later) {
+        storage.removeItem(k);
+        continue;
+      }
     }
     // removed first: the new key is shorter, so a full quota has room for it
     storage.removeItem(k);

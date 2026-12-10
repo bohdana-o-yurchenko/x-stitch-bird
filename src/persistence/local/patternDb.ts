@@ -9,9 +9,11 @@ import { GUEST_DB, openIdb, ownerDbName, PATTERN_STORES } from "./ownerDb";
  * - The patterns follow the person using this browser, as they did in the one shared `stitchwork` database: when the
  *   owner changes (signing in, signing out — after the account's own patterns left, forgetAccountHere), what the
  *   previous owner's stores hold is moved into the new one's. Patterns only on this device stay with whoever is here.
- * - The old `stitchwork` database is moved in once, checked (every key there, each picture's size the same), the move
- *   recorded in `meta`, and only then deleted. Interrupted, it's done again on the next load (nothing is overwritten:
- *   what the new database has wins); the old database is read as long as it exists.
+ * - The old `stitchwork` database is copied in, checked (every key there, each picture's size the same) and the copy
+ *   recorded in `meta` — again on every load while it exists: a tab from before the move may still be writing to it
+ *   (B69 M1). What it wrote since the last copy comes in, the newer pattern or draft winning; what it hasn't touched
+ *   stays as it is here (edited or deleted since). It's deleted only after a month with nothing new in it: there's no
+ *   asking whether a tab still holds it, and a delete asked for while one does waits and takes what it wrote meanwhile.
  * - Their bookkeeping — the account revisions (`accountRevs`), the photo windows' sync (`pictureSync`), the pattern
  *   being edited (`editedPattern`) — lives in `meta` too: read once from localStorage, then those keys removed. Read
  *   synchronously from a copy loaded with the database (`books`), written through, told to other tabs.
@@ -21,7 +23,7 @@ export const OLD_DB = OLD_DB_NAME;
 /** The bookkeeping kept in `meta` (the names its localStorage keys had). */
 export const BOOK_KEYS = ["accountRevs", "pictureSync", "editedPattern"] as const;
 export type BookKey = (typeof BOOK_KEYS)[number];
-/** `meta` key recording that `stitchwork` was moved in (and what it held). */
+/** `meta` key recording that `stitchwork` was moved in: what it held, and a mark of each thing copied. */
 export const MOVED_KEY = `${OLD_DB_NAME}Moved`;
 
 const nameOf = (owner: string | null) => (owner ? ownerDbName(owner) : GUEST_DB);
@@ -106,25 +108,101 @@ function mergeBook(k: BookKey, here: unknown, coming: unknown, comingWins: boole
   return comingWins ? { ...a, ...b } : { ...b, ...a };
 }
 
-/** The old `stitchwork` database, if this browser has one (opened without making it). */
+/** Null when it isn't there — or can't be opened now (a delete of it waits for another tab to let go). */
 function openOld(): Promise<IDBDatabase | null> {
   return new Promise((resolve) => {
     const r = indexedDB.open(OLD_DB);
+    const timer = setTimeout(() => resolve(null), OPEN_WAIT);
+    const answer = (db: IDBDatabase | null) => {
+      clearTimeout(timer);
+      resolve(db);
+    };
     r.onupgradeneeded = (e) => {
       // it wasn't there: not made now either
       if (e.oldVersion === 0) r.transaction?.abort();
     };
-    r.onsuccess = () => resolve(r.result);
-    r.onerror = () => resolve(null);
-    r.onblocked = () => resolve(null);
+    r.onsuccess = () => answer(r.result);
+    r.onerror = () => answer(null);
+    r.onblocked = () => answer(null);
   });
 }
+const OPEN_WAIT = 1500;
+/** The old database goes once nothing new has been in it this long. */
+export const OLD_KEPT = 30 * 24 * 3600 * 1000;
 
 function deleteOld(): Promise<void> {
   return new Promise((resolve) => {
     const r = indexedDB.deleteDatabase(OLD_DB);
     r.onsuccess = r.onerror = r.onblocked = () => resolve();
   });
+}
+
+/** What's recorded of the move: per store, per key, a mark of the value copied. */
+interface Moved {
+  /** When something new of it was last copied (ms). */
+  at: number;
+  counts: Record<string, number>;
+  copied?: Record<string, Record<string, number>>;
+}
+
+/** Never rewritten under one key (a picture, a snapshot) or told by its list entry (a pattern's file): there or not. */
+const BY_KEY_ONLY: readonly string[] = ["images", "snaps", "patterns"];
+
+/** A short mark of a stored value (FNV-1a of its JSON): has the old tab written it again? */
+function mark(v: unknown): number {
+  const s = JSON.stringify(v) ?? "";
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+  return h >>> 0;
+}
+
+const marksOf = (from: Dump): NonNullable<Moved["copied"]> =>
+  Object.fromEntries([...from].map(([s, [keys, values]]) => [s, Object.fromEntries(keys.map((k, i) => [JSON.stringify(k), markIn(s, values[i])]))]));
+const markIn = (store: string, v: unknown) => (BY_KEY_ONLY.includes(store) ? 0 : mark(v));
+
+/** Whether the old database holds nothing the last copy didn't see. */
+const nothingNew = (from: Dump, copied: Moved["copied"]) =>
+  !!copied && [...from].every(([s, [keys, values]]) => keys.every((k, i) => copied[s]?.[JSON.stringify(k)] === markIn(s, values[i])));
+
+const time = (v: unknown, field: "updatedAt" | "savedAt") => {
+  const t = (v as Partial<Record<typeof field, unknown>> | undefined)?.[field];
+  return typeof t === "number" ? t : 0;
+};
+
+/**
+ * What of the old database comes in: nothing it hasn't written since the last copy; of what it has, a pattern or the
+ * draft when it's newer than what's here, windows and tracing pictures as written after the move (they carry no time),
+ * and what isn't here at all.
+ */
+function newer(from: Dump, here: Dump, copied: Moved["copied"]): Dump {
+  const at = (s: string) => {
+    const [keys, values] = here.get(s) ?? [[], []];
+    return new Map(keys.map((k, i) => [JSON.stringify(k), values[i]]));
+  };
+  const written = (s: string, k: string, v: unknown) => copied?.[s]?.[k] !== markIn(s, v);
+  const mine = at("patternMeta"), theirs = from.get("patternMeta") ?? [[], []];
+  // a pattern goes by its list entry's time: the file and the entry come together
+  const patterns = new Set(theirs[0].map((k, i) => [JSON.stringify(k), theirs[1][i]] as const)
+    .filter(([k, v]) => written("patternMeta", k, v) && (!mine.has(k) || time(v, "updatedAt") > time(mine.get(k), "updatedAt")))
+    .map(([k]) => k));
+  const out: Dump = new Map();
+  for (const [s, [keys, values]] of from) {
+    const has = at(s), take: [IDBValidKey[], unknown[]] = [[], []];
+    keys.forEach((key, i) => {
+      const k = JSON.stringify(key), v = values[i];
+      const yes = s === "patterns" || s === "patternMeta" ? patterns.has(k) || (!has.has(k) && written(s, k, v))
+        : !written(s, k, v) ? false
+        : !has.has(k) ? true
+        : s === "drafts" ? time(v, "savedAt") > time(has.get(k), "savedAt")
+        : (s === "refs" || s === "underlays") && copied?.[s]?.[k] !== undefined;
+      if (yes) {
+        take[0].push(key);
+        take[1].push(v);
+      }
+    });
+    out.set(s, take);
+  }
+  return out;
 }
 
 /** The bookkeeping still in localStorage (before step D). */
@@ -152,22 +230,28 @@ function forgetLegacyBooks() {
     } catch {}
 }
 
-/** `stitchwork` and the old keys, into this database (R3): copied, checked, recorded, then the old ones removed. */
+/** `stitchwork` and the old keys, into this database (R3): copied, checked, recorded; the old ones removed when safe. */
 async function moveOldIn(db: IDBDatabase) {
   const books = legacyBooks();
-  const moved = await req(db.transaction("meta", "readonly").objectStore("meta").get(MOVED_KEY));
-  const old = moved ? null : await openOld();
+  const old = await openOld();
   if (old) {
     const from = await dump(old);
     old.close();
-    await copyInto(db, from, books, false);
-    if (!(await checked(db, from))) throw new Error(`${OLD_DB}: the copy isn't whole`);
+    const moved = await req<Moved | undefined>(db.transaction("meta", "readonly").objectStore("meta").get(MOVED_KEY));
+    if (nothingNew(from, moved?.copied)) {
+      if (Object.keys(books).length) await copyInto(db, new Map(), books, false);
+      forgetLegacyBooks();
+      if (Date.now() - moved!.at > OLD_KEPT) await deleteOld();
+      return;
+    }
+    const take = newer(from, await dump(db), moved?.copied);
+    await copyInto(db, take, {}, true);
+    await copyInto(db, new Map(), books, false);
+    if (!(await checked(db, take))) throw new Error(`${OLD_DB}: the copy isn't whole`);
     const counts = Object.fromEntries([...from].map(([s, [keys]]) => [s, keys.length]));
-    await copyInto(db, new Map(), {}, false, { [MOVED_KEY]: { at: Date.now(), counts } });
+    await copyInto(db, new Map(), {}, false, { [MOVED_KEY]: { at: Date.now(), counts, copied: marksOf(from) } satisfies Moved });
   } else if (Object.keys(books).length) await copyInto(db, new Map(), books, false);
   forgetLegacyBooks();
-  // (already moved: an old tab may still have held it open — tried again)
-  await deleteOld();
 }
 
 /** Everything of one owner's pattern stores into another's (the owner changed), then the first's emptied. */
@@ -177,7 +261,8 @@ async function moveBetween(from: IDBDatabase, to: IDBDatabase) {
   const books = Object.fromEntries(await Promise.all(BOOK_KEYS.map(async (k) => [k, await req(metaFrom.get(k))] as const)));
   const any = [...stuff.values()].some(([keys]) => keys.length) || BOOK_KEYS.some((k) => books[k] !== undefined);
   if (!any) return;
-  await copyInto(to, stuff, books, true);
+  const moved = await req(from.transaction("meta", "readonly").objectStore("meta").get(MOVED_KEY));
+  await copyInto(to, stuff, books, true, moved ? { [MOVED_KEY]: moved } : {});
   if (!(await checked(to, stuff))) throw new Error("patterns: the copy isn't whole");
   const tx = from.transaction([...PATTERN_STORES, "meta"], "readwrite"), finished = done(tx);
   for (const s of PATTERN_STORES) tx.objectStore(s).clear();
