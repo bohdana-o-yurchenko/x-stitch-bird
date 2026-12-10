@@ -525,6 +525,8 @@ left in `src`; `persistence/cloud` has patterns, pictures, access, usage, sync o
     the coverage minimums (`pnpm test:coverage`) still pass.
 
 **Stage 4 — a new release can't hurt old installed apps (M10).** Before the first release that adds a field.
+**✓ Done 2026-12-10, but one check can't pass** — M10 (`B69 M10` commit). typecheck, lint, 1 715 unit, e2e 165 ✓.
+**Skew Protection is off** and the Vercel team is on the Hobby plan, which doesn't include it: not changed.
 - The `SCHEMA` and `XBIRD_VERSION` rules written down; pattern files keep unknown fields; the guard on change names;
   contract tests for the sync routes; Skew Protection checked.
 - Checks: `RELEASING.md` has both rules; a test — a `.xbird` with an unknown top-level field opens, is edited and saved
