@@ -555,6 +555,25 @@ download question and the no-room stop have a unit test for the decision only, n
   - The e2e with a raised `VERSION` raises it in the test only; the real `VERSION` stays 2.
 
 **Stage 6 — speed and tests (M5, M6, M7, T3–T5).**
+**✓ Done 2026-12-10, with the gaps below** — M5 + T5, M6, M7, T3, T4 (a commit each). typecheck, lint, e2e 170 ✓;
+10 full `pnpm test` runs, 1 766 ✓ each.
+- M6 (D3): the biggest pattern in the dev branch is 30 KB, a 500 × 500 chart about 1 MB → a limit and message, no
+  signed upload. Checked by a unit test, **not on a preview deployment**.
+- First paint **1.0–1.4 s** (was 3.3–3.7 s): ≤ 1.3 s on Projects, a project, Floss, the editor; **Patterns 1.39 s and
+  Ordering 1.38 s are just over**. Warm Patterns' content is ~0.25 s later than before the shell.
+- `layout.spec.ts`: the sync slot test now watches every frame from the first paint, with the "signed in last time"
+  mark set (without it, a first-ever visit's bar still shifts once the session answers, as before).
+
+`pnpm test:perf load`, 3 runs, ms (first paint · content cold 0 / 1.5 s · content warm 0 / 1.5 s):
+
+| Page | before (stages 1–5) | after M5 |
+|---|---|---|
+| Projects | 3 676 · 5 244 / 9 293 · 4 151 / 4 165 | 1 028 · 5 012 / 9 388 · 4 224 / 4 263 |
+| A project's page | 3 584 · 5 634 / 11 235 · 4 657 / 6 171 | 1 020 · 5 317 / 11 135 · 4 697 / 6 276 |
+| Floss (stash) | 3 608 · 5 650 / 9 876 · 4 566 / 5 415 | 1 256 · 5 237 / 9 856 · 4 682 / 5 413 |
+| Patterns | 3 704 · 4 161 / 7 164 · 3 681 / 3 684 | 1 388 · 4 280 / 6 995 · 3 961 / 3 922 |
+| Ordering | 3 568 · 5 208 / 9 447 · 4 257 / 4 277 | 1 380 · 5 207 / 9 561 · 4 364 / 4 310 |
+| Editor 500×650 | 3 544 · 6 576 / 8 192 · 5 326 / 5 309 | 1 260 · 6 605 / 8 066 · 5 366 / 5 364 |
 - The app shell drawn on the server; the upload size handled; fuzz with projects, wants, two tabs; perf budgets out of
   `pnpm test`.
 - Checks: `pnpm test:perf load` — first paint of app pages back to ≤ 1.3 s (as before F); a 6 MB pattern saves to the
@@ -567,6 +586,7 @@ download question and the no-room stop have a unit test for the decision only, n
   - Moving the time budgets out of `pnpm test` keeps every budget and its number; they still run in `pnpm test:perf`.
 
 **Stage 7 — 019** (after a release with no old clients): drop the old tables and routes, asked first.
+**Not started** (stopped after stage 6, as asked): it needs a release of this branch with no old clients first.
 - Guardrails: ask first, with the evidence that no old clients are left (no writes through the old routes for a full
   release). The migration runs on the dev branch first; production only at release, with the person. A MAJOR note in
   the release.
