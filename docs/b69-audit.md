@@ -509,6 +509,9 @@ route relies on (versioned, cached for good), so it isn't measurable there.
     whoever is here, as today.
 
 **Stage 3 — one path per kind (H4, L1).**
+**✓ Done 2026-12-10** — H4, L1 (`B69 H4, L1` commit). typecheck, lint, 1 701 unit, e2e 165 ✓; no `accountThreadApi`
+left in `src`; `persistence/cloud` has patterns, pictures, access, usage, sync only. `account.signedIn` stays until 019.
+`pnpm test:coverage` is below its minimums for `src/editor` and `src/persistence` — as already on `81e16f1`.
 - Editor inventory and Move to account on the engine; dead clients and no-ops removed; `stash.ts` on `recordStore`;
   `deleteOwnerDb` after account deletion.
 - Checks: `grep -r accountThreadApi src` → nothing outside the old route's own test; e2e — installed, offline, the
@@ -606,3 +609,4 @@ Nothing in Stages 1–6 changes the shape of stored data or `.xbird` files.
 - Stage 2: the sync toasts (notices, Problems) don't show in the editor — it has no `PageToast`; only the status word.
 - Stage 2: a pattern tombstone purged after 90 days never reaches a device offline that long: its copy stays, listed as
   only on this device.
+- Stage 3: `pnpm test:coverage` fails its minimums on `81e16f1` already (`src/editor/**` lines 84 % of 94 %, and more).
