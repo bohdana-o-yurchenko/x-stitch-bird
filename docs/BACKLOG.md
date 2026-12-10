@@ -60,6 +60,13 @@ shell we allow adding truly custom items under a project??
 
 ## 2. Quick wins
 
+add more image extentions!!! import TIF! not just png and jpg 
+when i install the app locally - actually i do not see the loading process and prgress. i do not see how many items are need to get loaded. 
+also i need a better install app locally menu. to do that from the page. not from the browser 
+if the pattern was not loaded properly. and i go offline 
+and click on the pattern - the default bird pattern gets openeed in editor. and i get error snackbar. expected result - i simly get error and am not navigated to editor 
+WTF. i deployed my offline first branch to vercel. installed the app. went offline. and it behaves as it's not installed at all 
+
 New:
 - **B70 Server next to the database — important, don't forget.** Check that Vercel's functions run in the same region
   as the Neon database (Vercel project settings → Functions → region; Neon project → region). Today it isn't set in

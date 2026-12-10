@@ -31,13 +31,24 @@ test("installed: the whole app is saved and opens offline — the editor, the pa
     return r?.active?.scriptURL.endsWith("/sw-app.js") && r.active.state === "activated";
   }), { timeout: 90_000 }).toBe(true);
   await context.setOffline(true);
+  const broken: string[] = [];
+  page.on("console", (m) => m.text().includes("worker bootstrap") && broken.push(m.text()));
   await page.reload();
   await expect(page.locator("[data-entry]").first()).toBeVisible();
   await page.goto("/uk/support");
   await expect(page.getByTestId("support")).toBeVisible();
   await page.goto("/en/stitches");
   await expect(page.getByTestId("stitch-list")).toBeVisible();
+  expect(broken).toEqual([]);
   await context.setOffline(false);
+});
+
+test("installed from the landing page: the app is saved all the same", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/en");
+  await tinyReady(page);
+  await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration("/"))?.active?.scriptURL ?? null), { timeout: 90_000 }).toMatch(/\/sw-app\.js$/);
 });
 
 test("a browser tab offline: the editor stays editable (§14)", async ({ page, context }) => {

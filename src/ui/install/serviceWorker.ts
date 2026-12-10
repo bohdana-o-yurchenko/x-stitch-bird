@@ -153,7 +153,9 @@ const appOf = (path) => APPS.find((a) => path.startsWith(a.slice(0, a.indexOf("/
 
 async function file(path, request) {
   const hit = await saved(path);
-  if (hit) return hit;
+  // a worker takes its address from the answer's, and a saved one has lost the settings after "?": without it, the
+  // address asked for stays
+  if (hit) return request.destination === "worker" ? new Response(hit.body, { status: hit.status, headers: hit.headers }) : hit;
   const res = await fetch(request);
   if (res.ok && path.startsWith(BUILD)) {
     const copy = res.clone();

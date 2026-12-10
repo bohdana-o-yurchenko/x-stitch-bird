@@ -39,8 +39,8 @@ export function Landing({ locale }: { locale: string }) {
   );
   return (
     <div className={s.page} data-testid="landing">
-      {/* the installed app opens at /start; one installed before the editor moved may still start here */}
-      <script dangerouslySetInnerHTML={{ __html: `if(matchMedia("(display-mode: standalone)").matches)location.replace("/${locale}/start")` }} />
+      {/* the installed app opens at /start; installed from this page, the tab becomes its window without a reload */}
+      <script dangerouslySetInnerHTML={{ __html: `(function(m){function go(){if(m.matches&&document.querySelector('[data-testid="landing"]'))location.replace("/${locale}/start")}go();m.addEventListener("change",go)})(matchMedia("(display-mode: standalone)"))` }} />
       <header className={s.top}>
         <span className={s.brand}>
           {/* eslint-disable-next-line @next/next/no-img-element -- the static logo, as in every page's bar */}

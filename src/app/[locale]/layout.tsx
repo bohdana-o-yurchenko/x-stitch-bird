@@ -11,6 +11,7 @@ import { MarksSync } from "@/ui/account/MarksSync";
 import { MODE_BOOT_SCRIPT } from "@/ui/account/modeBoot";
 import { BeadWordSync } from "@/ui/i18n/BeadWordSync";
 import { INSTALL_BOOT_SCRIPT } from "@/ui/install/install";
+import { OfflineStart } from "@/ui/install/OfflineStart";
 import { THEME_BOOT_SCRIPT } from "@/ui/theme/appTheme";
 import { MIGRATE_KEYS_BOOT_SCRIPT } from "@/ui/storageBoot";
 import { ThemeSync } from "@/ui/theme/ThemeSync";
@@ -49,6 +50,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body>
         <ThemeSync />
         <MarksSync />
+        <OfflineStart />
         <NextIntlClientProvider>
           <BeadWordSync />
           {children}

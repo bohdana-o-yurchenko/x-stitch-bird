@@ -15,7 +15,7 @@ import { backfill, type BackfillState } from "@/editor/sync/backfill";
 import { onStashNotSaved } from "@/editor/stash";
 import { dbState, patternEvents } from "@/editor/sync/patternOwner";
 import s from "./sync.module.css";
-import { applyUpdate, startOffline, updateReady, watchUpdate } from "../install/offline";
+import { applyUpdate, updateReady, watchUpdate } from "../install/offline";
 
 /*
  * The sync status (B68 §13.2): always in the bar, its slot there from the first paint and the same size in every state.
@@ -98,8 +98,6 @@ function lineOf(engine: SyncEngine, t: SyncT, p: Problem): { text: string; actio
 /** `compact`: in the editor's status bar (its header has no room): a smaller button, the same states. */
 export function SyncStatus({ compact }: { compact?: boolean } = {}) {
   const t = useTranslations("sync");
-  // the service workers (B68 step C) are started from here: in every bar of the app
-  useEffect(() => startOffline(), []);
   const user = useAccountUser();
   const { engine } = useAccountSync();
   const status = useStatus(engine);
