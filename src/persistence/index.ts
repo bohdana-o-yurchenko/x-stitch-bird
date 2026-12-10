@@ -20,7 +20,7 @@ export function createPersistence(): Persistence {
 }
 
 export type * from "./ports";
-export { account, accountApi, accountPatternApi, accountRevs, accountUsageApi, type AccountUsage } from "./cloud/accountPatterns";
+export { account, accountApi, accountList, accountPatternApi, accountRevs, accountUsageApi, type AccountUsage } from "./cloud/accountPatterns";
 export { liveApi, versionApi } from "./cloud/livePatterns";
 export { accountPictureApi, pictureIdsOf } from "./cloud/accountPictures";
 export { accountThreadApi } from "./cloud/accountThreads";
@@ -31,8 +31,9 @@ export { accountTipApi } from "./cloud/accountTips";
 export { fetchUsageTotals, sendUsage } from "./cloud/usage";
 export { syncApi, syncManifest, deviceLabel, type SyncDevice, type SyncManifest } from "./cloud/syncApi";
 export { openOwnerDb, deleteOwnerDb, ownerDbName } from "./local/ownerDb";
-export { setPatternOwner, patternsReady } from "./local/patternDb";
+export { setPatternOwner, patternsReady, patternOwnerNow } from "./local/patternDb";
 /** This browser's pictures by content id (a project's photo kept here for offline, B68 §15). */
 export { indexedDbImageRepository as localImages } from "./local/indexedDbImages";
 /** This browser's own pattern files, without the account's list (the full download compares the two, B68 §15). */
 export { indexedDbPatternRepository as localPatterns } from "./local/browserLibrary";
+export { patternEvents, type PatternEvent } from "./cloud/patternEvents";

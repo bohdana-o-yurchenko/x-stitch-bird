@@ -11,6 +11,7 @@ import type { Transport } from "../../src/editor/sync/engine";
  */
 
 type Row = SyncRecord & { recent: string[] };
+type PatternDoc = { id: string; name: string; w: number; h: number } & Record<string, unknown>;
 export type Fate = "ok" | "drop" | "lose" | "error";
 
 export class SyncServer {
@@ -19,12 +20,39 @@ export class SyncServer {
   /** The changes the server applied, by id (the fuzz test's "reflected"). */
   applied = new Set<string>();
 
+  /** Patterns as src/server/patterns.ts keeps them: their own rev per save and delete, a seq in the same counter. */
+  patterns = new Map<string, { id: string; rev: number; seq: number; deleted: boolean; doc: PatternDoc; updatedAt: number }>();
+
+  /** A save over `base` (none: regardless) — refused when the pattern had another save, or a delete, since. */
+  savePattern(doc: PatternDoc, base?: number): Answer {
+    const now = this.patterns.get(doc.id);
+    if (now && base !== undefined && now.rev !== base) return { status: 409, body: now.deleted ? { rev: now.rev, deleted: true } : { rev: now.rev, doc: now.doc } };
+    const row = { id: doc.id, rev: (now?.rev ?? 0) + 1, seq: ++this.seq, deleted: false, doc, updatedAt: Date.now() };
+    this.patterns.set(doc.id, row);
+    return { status: 200, body: { rev: row.rev, updatedAt: row.updatedAt } };
+  }
+
+  deletePattern(id: string) {
+    const now = this.patterns.get(id);
+    if (now && !now.deleted) this.patterns.set(id, { ...now, rev: now.rev + 1, seq: ++this.seq, deleted: true, updatedAt: Date.now() });
+  }
+
+  private summaryOf(p: { id: string; doc: PatternDoc; updatedAt: number }) {
+    return { id: p.id, name: p.doc.name, w: p.doc.w, h: p.doc.h, updatedAt: p.updatedAt, hasPreview: false };
+  }
+
+  listPatterns() {
+    return [...this.patterns.values()].filter((p) => !p.deleted).map((p) => this.summaryOf(p));
+  }
+
   private key = (k: string, id: string) => `${k}/${id}`;
 
   pull(since: number, limit = 1000): PullPage {
-    const all = [...this.rows.values()].filter((r) => r.seq > since).sort((a, b) => a.seq - b.seq);
+    const records = [...this.rows.values()].map((r) => ({ seq: r.seq, record: r, pattern: null }));
+    const patterns = [...this.patterns.values()].map((p) => ({ seq: p.seq, record: null, pattern: { id: p.id, rev: p.rev, seq: p.seq, deleted: p.deleted, header: null, ...(p.deleted ? {} : { summary: this.summaryOf(p) }) } }));
+    const all = [...records, ...patterns].filter((r) => r.seq > since).sort((a, b) => a.seq - b.seq);
     const page = all.slice(0, limit);
-    return { records: page.map((r) => ({ ...r })), patterns: [], next: page.length ? page[page.length - 1]!.seq : since, more: all.length > limit };
+    return { records: page.flatMap((r) => (r.record ? [{ ...r.record }] : [])), patterns: page.flatMap((r) => (r.pattern ? [r.pattern] : [])), next: page.length ? page[page.length - 1]!.seq : since, more: all.length > limit };
   }
 
   push(kind: ItemKindId, id: string, data: Item | null, baseRev: number, changeIds: string[], clientId: string): Answer {

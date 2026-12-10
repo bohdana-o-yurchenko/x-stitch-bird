@@ -11,7 +11,7 @@ import { usedSpecials } from "@/core/specials/specials";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import type { CustomColor } from "@/core/pattern/types";
 import { pictureIdsOf } from "@/persistence";
-import { account, accountApi, accountPatternApi, accountThreadApi, accountUsageApi, createPersistence, versionApi, type AccountUsage, type Persistence, type PatternSummary } from "@/persistence";
+import { account, accountApi, accountPatternApi, accountThreadApi, accountUsageApi, createPersistence, versionApi, type AccountUsage, type Persistence, type PatternSummary, accountList, patternEvents } from "@/persistence";
 import { downloadFile } from "@/platform/files";
 import type { Translate } from "@/core/labels/keyLabel";
 import type { ImageFormat } from "./actions/importExport";
@@ -79,6 +79,7 @@ export async function forgetAccountHere(persistence: Persistence): Promise<strin
   // the thumbnails the installed app kept (B68 §15)
   void globalThis.caches?.delete(THUMBS_CACHE).catch(() => {});
   const gone = (await persistence.patterns.trimCache?.({ all: true }).catch(() => [])) ?? [];
+  accountList.set(undefined);
   // their photo windows too — those the account surely has
   await persistence.pictures?.forget(gone).catch(() => {});
   const draft = await persistence.draft.load().catch(() => null);
@@ -154,6 +155,8 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
       account.signedIn = on;
     },
     list: (): Promise<PatternSummary[]> => persistence.patterns.list(),
+    /** The patterns changed behind the page (the account's list, a delete elsewhere): read `list` again. */
+    onList: (f: () => void) => patternEvents.subscribe((e) => (e.type === "list" || e.type === "gone") && f()),
     /**
      * Your own threads and beads in the account (SPEC §15.28) — the records engine's floss and beads (B68 step B):
      * from this device at once; null when no account is open or it can't be read.

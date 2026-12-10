@@ -41,14 +41,16 @@ export function headerOf(doc: unknown): PatternHeader | null {
 
 const MAX_DOC = 20_000_000;
 
-export async function listPatterns(userId: string): Promise<CloudSummary[]> {
+/** The account's patterns, newest first; `ids`: only these (the pull's rows). */
+export async function listPatterns(userId: string, ids?: string[]): Promise<CloudSummary[]> {
   const rows = await sql`
     select p.id, p.name, p.w, p.h, p.designer, p.preview_key, p.updated_at, p.stats, p.header, octet_length(p.doc::text) as bytes,
       coalesce(jsonb_array_length(p.refs), 0) + (case when p.underlay is null then 0 else 1 end) as photo_count,
       (select coalesce(sum(i.size), 0)::bigint from pictures i join picture_uses w on w.user_id = i.user_id and w.picture_id = i.id
         where i.user_id = p.user_id and w.owner_kind = 'pattern' and w.owner_id = p.id) as photo_bytes,
       (select count(*)::int from pattern_versions v where v.user_id = p.user_id and v.pattern_id = p.id) as versions
-    from patterns p where p.user_id = ${userId} and p.deleted_at is null order by p.updated_at desc`;
+    from patterns p where p.user_id = ${userId} and p.deleted_at is null and (${ids ?? null}::text[] is null or p.id = any(${ids ?? null}::text[]))
+    order by p.updated_at desc`;
   // (saved before figures and headers were kept: filled in once by backfillHeaders, never here)
   return rows.map((r) => ({
     id: r.id, name: r.name, w: r.w, h: r.h, ...(r.designer ? { designer: r.designer } : {}), updatedAt: new Date(r.updated_at).getTime(), hasPreview: !!r.preview_key,
@@ -107,7 +109,9 @@ export function validPattern(v: unknown, id: string): v is PatternFile {
 export type PutResult =
   | { ok: true; updatedAt: number; rev: number }
   | { ok: false; current: { doc: PatternFile; rev: number } }
-  | { ok: false; limit: number };
+  | { ok: false; limit: number }
+  /** Deleted since the revision the change was made over: `rev` is the delete's — a save over it brings it back. */
+  | { ok: false; deleted: { rev: number } };
 
 /**
  * Saves the pattern over revision `base` (SPEC §15.34): refused, with the account's copy, when it has had another save
@@ -134,8 +138,10 @@ export async function putPattern(userId: string, doc: PatternFile, base?: number
     returning updated_at, rev`;
   if (rows[0]) return { ok: true, updatedAt: new Date(rows[0].updated_at).getTime(), rev: rows[0].rev as number };
   const current = await getPattern(userId, doc.id);
-  // gone in between: saved as new
-  return current ? { ok: false, current } : putPattern(userId, doc, undefined, windowId);
+  if (current) return { ok: false, current };
+  const gone = await sql`select rev from patterns where user_id = ${userId} and id = ${doc.id} and deleted_at is not null`;
+  // (purged in between: saved as new)
+  return gone[0] ? { ok: false, deleted: { rev: gone[0].rev as number } } : putPattern(userId, doc, undefined, windowId);
 }
 
 /**
@@ -168,7 +174,7 @@ export async function deletePattern(userId: string, id: string): Promise<void> {
   // windows go now, the row itself with the 90-day purge
   const rows = await sql`
     with before as (select preview_key from patterns where user_id = ${userId} and id = ${id} and deleted_at is null)
-    update patterns set deleted_at = now(), updated_at = now(), doc = '{}'::jsonb, refs = null, underlay = null, stats = null, preview_key = null,
+    update patterns set deleted_at = now(), updated_at = now(), rev = rev + 1, doc = '{}'::jsonb, refs = null, underlay = null, stats = null, preview_key = null,
       editor = null, editor_at = null, handoff_from = null
     where user_id = ${userId} and id = ${id} and deleted_at is null
     returning (select preview_key from before) as preview_key`;

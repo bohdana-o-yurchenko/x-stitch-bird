@@ -66,3 +66,33 @@ export function pullPage(records: Partial<Record<ItemKindId, ({ id: string } & R
   const list = Object.entries(records).flatMap(([kind, items]) => items!.map((data) => ({ kind, id: data.id, v: 1, rev: 1, seq: ++seq, data, deleted: false })));
   return (since: number) => (since ? { records: [], patterns: [], next: since, more: false } : { records: list, patterns: [], next: seq, more: false });
 }
+
+/** The account's pattern routes over the same model of the server (call after `signedInAccount`). */
+export async function patternRoutes(context: BrowserContext, server: SyncServer) {
+  // what the installed app's full download asks (B68 §15)
+  await context.route("**/api/sync/manifest*", (r) => r.fulfill({ json: { seq: server.seq, records: { n: 0, bytes: 0 }, patterns: { n: server.listPatterns().length, bytes: 0 }, pictures: { n: 0, bytes: 0 }, inProgress: [], recent: [] } }));
+  await context.route("**/api/patterns/batch", (r) => {
+    const ids = (r.request().postDataJSON() as { ids: string[] }).ids;
+    const docs = ids.flatMap((id) => {
+      const p = server.patterns.get(id);
+      return p && !p.deleted ? [{ id, rev: p.rev, doc: p.doc }] : [];
+    });
+    return r.fulfill({ json: { docs, later: [], single: [], missing: ids.filter((id) => !docs.some((d) => d.id === id)) } });
+  });
+  await context.route(/\/api\/patterns(\/[^/?]+)?$/, async (r: Route) => {
+    const req = r.request(), id = /\/api\/patterns\/([^/?]+)$/.exec(new URL(req.url()).pathname)?.[1];
+    if (!id) return r.fulfill({ json: server.listPatterns() });
+    if (id === "batch") return r.fallback();
+    const row = server.patterns.get(decodeURIComponent(id));
+    if (req.method() === "DELETE") {
+      server.deletePattern(decodeURIComponent(id));
+      return r.fulfill({ status: 204 });
+    }
+    if (req.method() === "PUT") {
+      const base = req.headers()["x-base-rev"];
+      const a = server.savePattern(req.postDataJSON(), base === undefined ? undefined : Number(base));
+      return r.fulfill("thrown" in a ? { status: 500 } : { status: a.status, json: a.body });
+    }
+    return row && !row.deleted ? r.fulfill({ json: row.doc, headers: { "x-rev": String(row.rev) } }) : r.fulfill({ status: 404, json: {} });
+  });
+}

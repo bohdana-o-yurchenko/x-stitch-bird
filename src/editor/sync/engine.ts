@@ -3,7 +3,7 @@ import type { ItemKindId } from "@/core/items/items";
 import { backoff, classify, MAX_REDO, NOT_SYNCED_AFTER, OFFLINE_AFTER, type Answer, type Outcome } from "@/core/sync/classify";
 import { noticesFor, type Notice } from "@/core/sync/notice";
 import { baseOf, newChangeId, rebase, type Entry, type Item } from "@/core/sync/rebase";
-import type { PullPage, SyncRecord } from "@/core/sync/records";
+import type { PullPage, SyncPattern, SyncRecord } from "@/core/sync/records";
 import { MAX_PUSH_CHANGES, SCHEMA } from "@/core/sync/schema";
 import { recKey, type LocalStore, type Meta, type Problem, type Rec } from "@/core/sync/store";
 
@@ -64,6 +64,8 @@ export interface EngineOptions {
   localFields?: Partial<Record<ItemKindId, readonly string[]>>;
   /** A guest's database (§7.1): kept here only, never synced — until it's adopted at sign-in. */
   localOnly?: boolean;
+  /** The pull's pattern rows (their own protocol — the engine only passes them on). A throw: the page is read again. */
+  onPatterns?: (rows: SyncPattern[]) => Promise<unknown>;
 }
 
 type Listener = (kinds: ReadonlySet<ItemKindId>) => void;
@@ -393,6 +395,11 @@ export class SyncEngine {
         kept.remove.push(...merged.problems.remove);
         kinds.add(r.kind);
       }
+      if (page.patterns?.length && this.o.onPatterns)
+        await this.o.onPatterns(page.patterns).catch(() => {
+          // the cursor stays: they come again
+          throw new Transient(false);
+        });
       const done = !page.more;
       if (done && seen) {
         for (const [k, r] of this.recs)

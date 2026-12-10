@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PatternFile } from "@/core/formats/json/serialize";
 import type { PatternRepository, PatternSummary } from "../ports";
-import { account, accountApi, accountPatternApi, accountRevs, accountUsageApi, changed as forgetAccountReads, withAccount } from "./accountPatterns";
+import { account, accountApi, accountList, accountPatternApi, accountRevs, accountUsageApi, changed as forgetAccountReads, withAccount } from "./accountPatterns";
 import { accountThreadApi } from "./accountThreads";
+import { patternEvents } from "./patternEvents";
 import { liveApi, versionApi } from "./livePatterns";
 
 /* The browser's side of the account's API: what it sends, and what it does with each answer (SPEC §15.23, §15.34). */
@@ -12,6 +13,7 @@ let fetchMock: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   forgetAccountReads();
+  accountList.set(undefined);
   fetchMock = vi.fn(async () => json({}));
   vi.stubGlobal("fetch", fetchMock);
   account.signedIn = true;
@@ -50,6 +52,17 @@ describe("saving a pattern to the account", () => {
     fetchMock.mockImplementation(async () => json(theirs, 409));
     expect(await accountPatternApi.save(doc("p"))).toEqual({ ok: false, conflict: theirs });
     expect(accountRevs.get("p")?.pending).toBe(true);
+  });
+
+  it("deleted on another device since: the change wins — saved over the delete, and said (B69 H3, D2)", async () => {
+    const said: unknown[] = [];
+    const off = patternEvents.subscribe((e) => said.push(e.type));
+    accountRevs.set("p", { rev: 3 });
+    fetchMock.mockResolvedValueOnce(json({ rev: 4, deleted: true }, 409)).mockResolvedValueOnce(json({ rev: 5 }));
+    expect(await accountPatternApi.save(doc("p"))).toEqual({ ok: true, rev: 5 });
+    expect(fetchMock.mock.calls[1]![1].headers).toMatchObject({ "x-base-rev": "4" });
+    expect(said).toContain("revived");
+    off();
   });
 
   it("the account is full: says how many it keeps; unreachable or failing: not saved, to go up later", async () => {
@@ -153,6 +166,14 @@ describe("the list of patterns: this browser's and the account's together", () =
     fetchMock.mockRejectedValue(new Error("offline"));
     const list = await withAccount(local([s("a", 1)])).list();
     expect(list.map((p) => p.id)).toEqual(["a"]);
+  });
+
+  it("once read, the account's list comes from this device at once — the server asked behind (B69 M9)", async () => {
+    fetchMock.mockImplementation(async () => json([s("a", 1), s("b", 2)]));
+    await withAccount(local([])).list();
+    forgetAccountReads();
+    fetchMock.mockImplementation(() => new Promise<Response>(() => {}));
+    expect((await withAccount(local([])).list()).map((p) => p.id)).toEqual(["b", "a"]);
   });
 
   it("opens from this browser first, then from the account", async () => {

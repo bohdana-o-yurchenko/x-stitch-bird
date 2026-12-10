@@ -42,8 +42,8 @@ export default function HomeApp() {
   const lib = useMemo(() => createLibrary(), []);
   const { session, isPending, allowed } = useSignedInOnly();
   const u = session?.user;
-  const user = u ? { id: u.id, email: u.email, ...(u.name ? { name: u.name } : {}) } : null;
-  const signedIn = !!user;
+  // the session's person, or until it answers the one here last time: the list doesn't wait for it (B69 M9)
+  const signedIn = allowed;
   const [items, setItems] = useState<PatternSummary[] | null>(null);
   /** The one to continue; undefined until known (the page waits for it: its card would push the list down). */
   const [current, setCurrent] = useState<Current | null | undefined>(undefined);
@@ -72,10 +72,12 @@ export default function HomeApp() {
   };
   useEffect(() => {
     if (isPending) return;
-    lib.setSignedIn(!!u);
+    lib.setSignedIn(signedIn);
     refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lib, isPending, u?.id]);
+  }, [lib, isPending, signedIn, u?.id]);
+  // the account's list changed behind the page (asked again, or the sync brought news): read again
+  useEffect(() => lib.onList(() => void lib.list().then(setItems, () => {})), [lib]);
 
   const onlyHere = signedIn ? (items ?? []).filter((p) => p.where === "browser") : [];
   const move = async () => {

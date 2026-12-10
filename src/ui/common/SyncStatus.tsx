@@ -12,6 +12,7 @@ import { Modal } from "./widgets";
 import { showToast } from "./PageToast";
 import { Button, IconButton, Menu, Popover, Progress, Tag, cx } from "../kit";
 import { backfill, type BackfillState } from "@/editor/sync/backfill";
+import { patternEvents } from "@/editor/sync/patternOwner";
 import s from "./sync.module.css";
 import { applyUpdate, startOffline, updateReady, watchUpdate } from "../install/offline";
 
@@ -104,6 +105,8 @@ export function SyncStatus({ compact }: { compact?: boolean } = {}) {
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   useSyncToasts(engine);
+  // (the editor says these itself: it has its own toasts)
+  usePatternToasts(!compact);
   const down = useBackfill();
   if (!user || !status) {
     return (
@@ -203,6 +206,30 @@ function SyncPanel({ engine, status, down }: { engine: SyncEngine; status: Statu
       )}
     </div>
   );
+}
+
+/** A pattern deleted on another device (B69 H3, D2): said once the tab is looked at. */
+function usePatternToasts(on: boolean) {
+  const t = useTranslations("toasts");
+  useEffect(() => {
+    if (!on) return;
+    let waiting: string | null = null;
+    const say = () => {
+      if (!waiting || document.visibilityState === "hidden") return;
+      showToast(waiting);
+      waiting = null;
+    };
+    const off = patternEvents.subscribe((e) => {
+      if (e.type !== "gone" && e.type !== "revived") return;
+      waiting = t(e.type === "gone" ? "patternGone" : "patternBack", { name: e.name });
+      say();
+    });
+    document.addEventListener("visibilitychange", say);
+    return () => {
+      off();
+      document.removeEventListener("visibilitychange", say);
+    };
+  }, [on, t]);
 }
 
 const answer = (engine: SyncEngine, key: number, failed: string) => engine.answerProblem(key).catch(() => showToast(failed));

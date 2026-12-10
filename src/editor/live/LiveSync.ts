@@ -1,7 +1,8 @@
 import { parsePattern } from "@/core/formats/json/parse";
 import { serializePattern, type PatternFile } from "@/core/formats/json/serialize";
 import type { Pattern } from "@/core/pattern/types";
-import { accountPatternApi, accountRevs, liveApi, type SaveOptions } from "@/persistence";
+import { accountPatternApi, accountRevs, liveApi, patternEvents, type PatternEvent, type SaveOptions } from "@/persistence";
+import { demoPattern, loadPattern } from "../actions/pattern";
 import type { Editor } from "../createEditor";
 
 /**
@@ -62,6 +63,7 @@ export class LiveSync {
   private versionsSynced: string | null = null;
   /** This window's version was chosen over the account's: it goes up once this window edits. */
   private keeping = false;
+  private unlisten: (() => void) | null = null;
 
   constructor(private ed: Editor) {}
 
@@ -96,7 +98,21 @@ export class LiveSync {
     document.addEventListener("visibilitychange", this.onVisible);
     window.addEventListener("online", this.onOnline);
     window.addEventListener("pagehide", this.onPageHide);
+    this.unlisten = patternEvents.subscribe((e) => this.onPatterns(e));
     this.schedule(0);
+  }
+
+  /** News of the patterns from the sync (B69 H3, M2). */
+  private onPatterns(e: PatternEvent) {
+    const ed = this.ed;
+    if (e.type === "revived") return ed.toast("toasts.patternBack", { name: e.name });
+    const away = e.type === "left" ? e.ids.includes(ed.doc.id) : e.type === "gone" && e.id === ed.doc.id;
+    if (!away) return;
+    // deleted elsewhere with changes here still on their way: they win, saving brings it back (D2)
+    if (e.type === "gone" && (this.changedHere || ed.autosave.pending)) return ed.autosave.saveNow();
+    loadPattern(ed, demoPattern(ed.state.symbols));
+    ed.autosave.untouched();
+    if (e.type === "gone") ed.toast("toasts.patternGone", { name: e.name });
   }
 
   /**
@@ -112,6 +128,8 @@ export class LiveSync {
     document.removeEventListener("visibilitychange", this.onVisible);
     window.removeEventListener("online", this.onOnline);
     window.removeEventListener("pagehide", this.onPageHide);
+    this.unlisten?.();
+    this.unlisten = null;
     const id = this.patternId;
     // even before its first check-in: its saves may have made it the editor already
     if (!id || !this.ed.state.account) return;

@@ -97,7 +97,7 @@ export const accountSync = {
     const [parts, { SyncEngine }] = await Promise.all([factory(user), import("./engine")]);
     if (mine !== opening) return parts.store.close();
     const engine = user
-      ? new SyncEngine({ ...parts, kinds: ENGINE_KINDS, localFields: LOCAL_FIELDS, online: () => (typeof navigator === "undefined" ? true : navigator.onLine !== false) })
+      ? new SyncEngine({ ...parts, onPatterns: state.onlineOnly ? undefined : (rows) => patterns(user, rows), kinds: ENGINE_KINDS, localFields: LOCAL_FIELDS, online: () => (typeof navigator === "undefined" ? true : navigator.onLine !== false) })
       : new SyncEngine({ ...parts, kinds: GUEST_KINDS, localOnly: true });
     set({ engine });
     await engine.ready;
@@ -112,6 +112,14 @@ export const accountSync = {
     factory = f ?? browserFactory;
   },
 };
+
+/** The pull's pattern rows applied here; the installed app then fetches what's newer (B68 §15.10). */
+async function patterns(user: string, rows: Parameters<NonNullable<ConstructorParameters<typeof SyncEngine>[0]["onPatterns"]>>[0]) {
+  const { applyPatternRows } = await import("./patternRows");
+  if (!(await applyPatternRows(user, rows)) || !isInstalled()) return;
+  const { backfill } = await import("./backfill");
+  if (backfill.get().phase !== "running") backfill.resume();
+}
 
 /** The person's things still in localStorage (before B68 B): read into the open database once, the keys then removed. */
 async function importLegacy(engine: SyncEngine, signedIn: boolean) {

@@ -1,6 +1,7 @@
 import { OLD_DB_NAME } from "@/core/formats/brand";
 import { local } from "@/core/storageKey";
 import { GUEST_DB, openIdb, ownerDbName, PATTERN_STORES } from "./ownerDb";
+import { patternEvents } from "../cloud/patternEvents";
 
 /*
  * The patterns' stores in the per-owner database (B68 step D, finishes R3; §7.1).
@@ -8,7 +9,8 @@ import { GUEST_DB, openIdb, ownerDbName, PATTERN_STORES } from "./ownerDb";
  * - Whose: the person the session says (setPatternOwner); before it's known, the one signed in here last (W1).
  * - The patterns follow the person using this browser, as they did in the one shared `stitchwork` database: when the
  *   owner changes (signing in, signing out — after the account's own patterns left, forgetAccountHere), what the
- *   previous owner's stores hold is moved into the new one's. Patterns only on this device stay with whoever is here.
+ *   previous owner's stores hold is moved into the new one's. Patterns only on this device stay with whoever is here;
+ *   an account's (it has a revision of them) stay in its database, however the session ended (B69 M2).
  * - The old `stitchwork` database is copied in, checked (every key there, each picture's size the same) and the copy
  *   recorded in `meta` — again on every load while it exists: a tab from before the move may still be writing to it
  *   (B69 M1). What it wrote since the last copy comes in, the newer pattern or draft winning; what it hasn't touched
@@ -22,7 +24,9 @@ import { GUEST_DB, openIdb, ownerDbName, PATTERN_STORES } from "./ownerDb";
 export const OLD_DB = OLD_DB_NAME;
 /** The bookkeeping kept in `meta` (the names its localStorage keys had). */
 export const BOOK_KEYS = ["accountRevs", "pictureSync", "editedPattern"] as const;
-export type BookKey = (typeof BOOK_KEYS)[number];
+/** …and the account's list as last read (B69 M9): the account's alone — it never moves to another owner. */
+export type BookKey = (typeof BOOK_KEYS)[number] | "accountList";
+const LOADED: readonly BookKey[] = [...BOOK_KEYS, "accountList"];
 /** `meta` key recording that `stitchwork` was moved in: what it held, and a mark of each thing copied. */
 export const MOVED_KEY = `${OLD_DB_NAME}Moved`;
 
@@ -51,6 +55,7 @@ function locked<T>(f: () => Promise<T>): Promise<T> {
 }
 
 type Dump = Map<string, [IDBValidKey[], unknown[]]>;
+type Books = Partial<Record<(typeof BOOK_KEYS)[number], unknown>>;
 
 async function dump(db: IDBDatabase): Promise<Dump> {
   const stores = PATTERN_STORES.filter((s) => db.objectStoreNames.contains(s));
@@ -79,7 +84,7 @@ async function checked(db: IDBDatabase, from: Dump): Promise<boolean> {
 }
 
 /** Copies `from` into `db`: `overwrite` false — what `db` has wins (the old database moved in); true — `from` wins. */
-async function copyInto(db: IDBDatabase, from: Dump, books: Partial<Record<BookKey, unknown>>, overwrite: boolean, extraMeta: Record<string, unknown> = {}) {
+async function copyInto(db: IDBDatabase, from: Dump, books: Books, overwrite: boolean, extraMeta: Record<string, unknown> = {}) {
   const tx = db.transaction([...PATTERN_STORES, "meta"], "readwrite"), finished = done(tx);
   for (const [s, [keys, values]] of from) {
     const store = tx.objectStore(s);
@@ -102,7 +107,7 @@ async function copyInto(db: IDBDatabase, from: Dump, books: Partial<Record<BookK
 }
 
 /** Two copies of one bookkeeping key together: per pattern, the winner's entry. */
-function mergeBook(k: BookKey, here: unknown, coming: unknown, comingWins: boolean): unknown {
+function mergeBook(k: (typeof BOOK_KEYS)[number], here: unknown, coming: unknown, comingWins: boolean): unknown {
   if (k === "editedPattern") return comingWins ? coming : here ?? coming;
   const a = (here && typeof here === "object" ? here : {}) as object, b = (coming && typeof coming === "object" ? coming : {}) as object;
   return comingWins ? { ...a, ...b } : { ...b, ...a };
@@ -206,8 +211,8 @@ function newer(from: Dump, here: Dump, copied: Moved["copied"]): Dump {
 }
 
 /** The bookkeeping still in localStorage (before step D). */
-function legacyBooks(): Partial<Record<BookKey, unknown>> {
-  const out: Partial<Record<BookKey, unknown>> = {};
+function legacyBooks(): Books {
+  const out: Books = {};
   for (const k of BOOK_KEYS) {
     let raw: string | null = null;
     try {
@@ -254,20 +259,102 @@ async function moveOldIn(db: IDBDatabase) {
   forgetLegacyBooks();
 }
 
-/** Everything of one owner's pattern stores into another's (the owner changed), then the first's emptied. */
-async function moveBetween(from: IDBDatabase, to: IDBDatabase) {
+/** The pictures a stored record names. */
+const picturesIn = (v: unknown) => JSON.stringify(v)?.match(/img:[0-9a-zA-Z_-]+/g) ?? [];
+
+/** The localStorage copy of the draft, if any. */
+function smallDraft(): { savedAt: number; doc: { id?: string } } | null {
+  try {
+    const v = JSON.parse(local.get("current") ?? "null") as { savedAt?: number; doc?: { id?: string } } | null;
+    return v?.doc ? { savedAt: v.savedAt ?? 0, doc: v.doc } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * What leaves one owner's stores for another's. From an account (it ended without Sign out): only what the account
+ * doesn't have — a pattern it has a revision of stays in its owner's database, closed (B69 M2). From the guest: all.
+ */
+function leaving(stuff: Dump, books: Books, fromAccount: boolean): { move: Dump; drop: Dump; books: Books; kept: Books; stay: string[] } {
+  const revs = (books.accountRevs ?? {}) as Record<string, { rev: number | null }>;
+  const theirs = (id: unknown) => fromAccount && typeof id === "string" && revs[id]?.rev != null;
+  const ownerOf = (store: string, key: IDBValidKey, value: unknown) =>
+    store === "snaps" ? (key as unknown[])[0] : store === "drafts" ? (value as { doc?: { id?: string } }).doc?.id : key;
+  const move: Dump = new Map(), staying: unknown[] = [], going: unknown[] = [], stay = new Set<string>();
+  for (const [s, [keys, values]] of stuff) {
+    if (s === "images") continue;
+    const take: [IDBValidKey[], unknown[]] = [[], []];
+    keys.forEach((k, i) => {
+      const id = ownerOf(s, k, values[i]);
+      if (theirs(id)) {
+        staying.push(values[i]);
+        stay.add(id as string);
+      } else {
+        take[0].push(k);
+        take[1].push(values[i]);
+        going.push(values[i]);
+      }
+    });
+    move.set(s, take);
+  }
+  // pictures follow what names them; one both name is copied, not taken (an account's unnamed ones are its own)
+  const wanted = new Set(going.flatMap(picturesIn)), held = new Set(staying.flatMap(picturesIn));
+  const [imageKeys, imageValues] = stuff.get("images") ?? [[], []];
+  const images: [IDBValidKey[], unknown[]] = [[], []], drop: [IDBValidKey[], unknown[]] = [[], []];
+  imageKeys.forEach((k, i) => {
+    if (fromAccount && !wanted.has(k as string)) return;
+    images[0].push(k);
+    images[1].push(imageValues[i]);
+    if (!held.has(k as string)) drop[0].push(k);
+  });
+  move.set("images", images);
+  const dropped: Dump = new Map(move);
+  dropped.set("images", drop);
+  const split = (v: unknown, mine: boolean) =>
+    v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([id]) => theirs(id) !== mine)) : undefined;
+  const out: Books = {}, kept: Books = {};
+  for (const k of ["accountRevs", "pictureSync"] as const) {
+    if (books[k] === undefined) continue;
+    out[k] = split(books[k], true);
+    if (fromAccount) kept[k] = split(books[k], false);
+  }
+  if (books.editedPattern !== undefined) (theirs(books.editedPattern) ? kept : out).editedPattern = books.editedPattern;
+  return { move, drop: dropped, books: out, kept, stay: [...stay] };
+}
+
+/** One owner's pattern stores into another's (the owner changed), then what moved taken out of the first. */
+async function moveBetween(from: IDBDatabase, to: IDBDatabase, fromAccount: boolean) {
+  const meta = () => from.transaction("meta", "readonly").objectStore("meta");
+  const books = Object.fromEntries((await Promise.all(BOOK_KEYS.map(async (k) => [k, await req(meta().get(k))] as const))).filter(([, v]) => v !== undefined)) as Books;
+  // the draft's small copy belongs to nobody's database: an account's goes into its own, so it doesn't stay behind
+  const small = fromAccount ? smallDraft() : null;
+  if (small?.doc.id && (books.accountRevs as Record<string, { rev: number | null }> | undefined)?.[small.doc.id]?.rev != null) {
+    const had = await req<{ savedAt?: number } | undefined>(from.transaction("drafts", "readonly").objectStore("drafts").get("current"));
+    if (!had || (had.savedAt ?? 0) < small.savedAt) {
+      const tx = from.transaction("drafts", "readwrite");
+      tx.objectStore("drafts").put(small, "current");
+      await done(tx);
+    }
+    try {
+      local.remove("current");
+    } catch {}
+    patternEvents.emit({ type: "left", ids: [small.doc.id] });
+  }
   const stuff = await dump(from);
-  const metaFrom = from.transaction("meta", "readonly").objectStore("meta");
-  const books = Object.fromEntries(await Promise.all(BOOK_KEYS.map(async (k) => [k, await req(metaFrom.get(k))] as const)));
-  const any = [...stuff.values()].some(([keys]) => keys.length) || BOOK_KEYS.some((k) => books[k] !== undefined);
-  if (!any) return;
-  const moved = await req(from.transaction("meta", "readonly").objectStore("meta").get(MOVED_KEY));
-  await copyInto(to, stuff, books, true, moved ? { [MOVED_KEY]: moved } : {});
-  if (!(await checked(to, stuff))) throw new Error("patterns: the copy isn't whole");
+  if (![...stuff.values()].some(([keys]) => keys.length) && !Object.keys(books).length) return;
+  const plan = leaving(stuff, books, fromAccount);
+  const moved = await req(meta().get(MOVED_KEY));
+  await copyInto(to, plan.move, plan.books, true, moved ? { [MOVED_KEY]: moved } : {});
+  if (!(await checked(to, plan.move))) throw new Error("patterns: the copy isn't whole");
   const tx = from.transaction([...PATTERN_STORES, "meta"], "readwrite"), finished = done(tx);
-  for (const s of PATTERN_STORES) tx.objectStore(s).clear();
-  for (const k of BOOK_KEYS) tx.objectStore("meta").delete(k);
+  for (const [s, [keys]] of plan.drop) for (const k of keys) tx.objectStore(s).delete(k);
+  for (const k of BOOK_KEYS) {
+    if (plan.kept[k] === undefined) tx.objectStore("meta").delete(k);
+    else tx.objectStore("meta").put(plan.kept[k], k);
+  }
   await finished;
+  if (plan.stay.length) patternEvents.emit({ type: "left", ids: plan.stay });
 }
 
 /* ---------- whose, and the bookkeeping's copy ---------- */
@@ -298,7 +385,7 @@ function raw(who: string | null): Promise<IDBDatabase> {
 
 async function loadBooks(db: IDBDatabase, who: string | null) {
   const meta = db.transaction("meta", "readonly").objectStore("meta");
-  const got = await Promise.all(BOOK_KEYS.map(async (k) => [k, await req(meta.get(k))] as const));
+  const got = await Promise.all(LOADED.map(async (k) => [k, await req(meta.get(k))] as const));
   if (current?.owner !== who) return;
   books = Object.fromEntries(got.filter(([, v]) => v !== undefined));
 }
@@ -344,7 +431,7 @@ export function setPatternOwner(user: string | null, was?: string | null): Promi
     const to = await raw(user);
     if (fromOwner !== user) {
       const from = await (before ?? raw(fromOwner)).catch(() => null);
-      if (from) await locked(() => moveBetween(from, to)).catch(() => {});
+      if (from) await locked(() => moveBetween(from, to, fromOwner !== null)).catch(() => {});
     }
     await loadBooks(to, user);
     return to;
@@ -353,6 +440,9 @@ export function setPatternOwner(user: string | null, was?: string | null): Promi
   listen();
   return db.then(() => {});
 }
+
+/** Whose database the pattern stores are open on (null: the guest's; undefined: none yet). */
+export const patternOwnerNow = (): string | null | undefined => current?.owner;
 
 /** The bookkeeping, as loaded with the database (synchronous; empty until `patternsReady`). */
 export const patternBooks = {

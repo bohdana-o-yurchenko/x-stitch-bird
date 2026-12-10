@@ -18,6 +18,7 @@ vi.mock("./access", async (orig) => ({ ...(await orig<typeof import("./access")>
 
 const items = await import("./items");
 const patterns = await import("./patterns");
+const sync = await import("./sync");
 const live = await import("./live");
 let db: Awaited<ReturnType<typeof createTestDb>>, u1: string, u2: string;
 
@@ -109,6 +110,23 @@ describe("tombstones (§7.6)", () => {
     expect(new Set(seqs).size).toBe(3);
     expect(alive).toEqual([]);
     expect(await items.listItems(u1, "progress", "project:abcd1234")).toEqual([]);
+  });
+
+  it("a delete is the pattern's next revision: a save made over the one before is refused, not silently restored (B69 H3)", async () => {
+    await patterns.putPattern(u1, doc("p1") as never);
+    await patterns.deletePattern(u1, "p1");
+    expect(await patterns.putPattern(u1, doc("p1") as never, 1)).toEqual({ ok: false, deleted: { rev: 2 } });
+    expect(await patterns.listPatterns(u1)).toEqual([]);
+    // made over the delete: knowingly brought back
+    expect(await patterns.putPattern(u1, doc("p1") as never, 2)).toMatchObject({ ok: true, rev: 3 });
+  });
+
+  it("the pull carries a pattern's list entry, and a deleted one's tombstone", async () => {
+    await patterns.putPattern(u1, doc("p1") as never);
+    await patterns.putPattern(u1, doc("p2") as never);
+    await patterns.deletePattern(u1, "p2");
+    const page = await sync.pull(u1, 0);
+    expect(page.patterns).toMatchObject([{ id: "p1", deleted: false, summary: { id: "p1", w: expect.any(Number), updatedAt: expect.any(Number) } }, { id: "p2", deleted: true, rev: 2 }]);
   });
 
   it("a deleted pattern is a tombstone too: gone from lists, its document emptied, its versions gone; saved again, it's back", async () => {

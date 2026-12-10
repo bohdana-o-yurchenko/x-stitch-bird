@@ -334,6 +334,39 @@ describe("the old stitchwork database (B68 step D, R3)", () => {
   });
 });
 
+describe("the session ended without Sign out (B69 M2)", () => {
+  it("the account's patterns stay in its database; ones only here — and their pictures — go to whoever is here", async () => {
+    const factory = new IDBFactory();
+    await fresh(factory);
+    const pdb = await import("./patternDb");
+    await pdb.setPatternOwner("u1");
+    for (const id of ["theirs", "here"]) {
+      await idb.run("patterns", "readwrite", (s) => s.put({ id }, id));
+      await idb.run("patternMeta", "readwrite", (s) => s.put({ id }, id));
+      await idb.run("refs", "readwrite", (s) => s.put([{ image: `img:${id}` }], id));
+      await idb.run("images", "readwrite", (s) => s.put({ blob: new Blob([id]), created: 1 }, `img:${id}`));
+    }
+    pdb.patternBooks.set("accountRevs", { theirs: { rev: 2 }, here: { rev: null, pending: true } });
+    pdb.patternBooks.set("accountList", { theirs: { id: "theirs" } });
+    await idb.run("drafts", "readwrite", (s) => s.put({ savedAt: 1, doc: { id: "theirs" } }, "current"));
+    storage.setItem("xbird.current", JSON.stringify({ savedAt: 2, doc: { id: "theirs", name: "drawn last" } }));
+    const keys = async (store: "patterns" | "images" | "drafts") => idb.run("" + store as typeof store, "readonly", (s) => s.getAllKeys());
+
+    await pdb.setPatternOwner(null);
+    expect([await keys("patterns"), await keys("images"), await keys("drafts")]).toEqual([["here"], ["img:here"], []]);
+    expect(storage.getItem("xbird.current")).toBeNull();
+    expect(pdb.patternBooks.get("accountList")).toBeUndefined();
+
+    await pdb.setPatternOwner("u2");
+    expect(await keys("patterns")).toEqual(["here"]);
+    await pdb.setPatternOwner(null);
+    await pdb.setPatternOwner("u1");
+    expect(await idb.run("patterns", "readonly", (s) => s.get("theirs"))).toEqual({ id: "theirs" });
+    // nothing lost of it: the drawing saved last is its draft
+    expect(await idb.run("drafts", "readonly", (s) => s.get("current"))).toMatchObject({ doc: { name: "drawn last" } });
+  });
+});
+
 describe("the owner told by the session after the hint was overwritten", () => {
   it("moves from who was here before (the guest), not from the hint just written", async () => {
     const factory = new IDBFactory();

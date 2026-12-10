@@ -644,6 +644,8 @@
     "keyHeading": "{name}  —  key"
   },
   "toasts": {
+    "patternGone": "“{name}” was deleted on another device",
+    "patternBack": "“{name}” was deleted on another device — your changes brought it back",
     "needKeyEmpty": "Add something to your key first — click “+ Add to key”",
     "needKey": "Pick an entry in the key first",
     "fillBackstitch": "Fill doesn’t apply to backstitch or knots — use draw or line",

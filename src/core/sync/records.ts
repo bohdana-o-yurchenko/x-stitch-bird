@@ -28,6 +28,8 @@ export interface SyncPattern {
   seq: number;
   deleted: boolean;
   header: Record<string, unknown> | null;
+  /** The account's list entry of it (as GET /api/patterns gives them); none for a tombstone. */
+  summary?: Record<string, unknown> & { id: string };
 }
 
 /** One page of the pull: what changed since the cursor, in seq order (records and patterns together). */

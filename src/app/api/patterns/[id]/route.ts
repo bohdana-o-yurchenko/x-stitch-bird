@@ -24,7 +24,8 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/patterns/[i
 
 /**
  * Saves the whole pattern file (the same as a downloaded .xbird). Header `x-base-rev`: the revision the change was
- * made over — 409 `{ rev, doc }` with the account's copy when it has had another save since. `x-window`: the window.
+ * made over — 409 `{ rev, doc }` with the account's copy when it has had another save since, `{ rev, deleted }` when
+ * it was deleted since. `x-window`: the window.
  */
 export async function PUT(req: NextRequest, ctx: RouteContext<"/api/patterns/[id]">) {
   const user = await currentUserId();
@@ -38,6 +39,8 @@ export async function PUT(req: NextRequest, ctx: RouteContext<"/api/patterns/[id
   if (r.ok) return Response.json({ updatedAt: r.updatedAt, rev: r.rev });
   // the account is full (SPEC §15.35): the browser keeps it
   if ("limit" in r) return Response.json({ error: "patternLimit", max: r.limit }, { status: 403 });
+  // deleted since: no copy to hand back; a save over this revision brings it back
+  if ("deleted" in r) return Response.json({ rev: r.deleted.rev, deleted: true }, { status: 409 });
   return Response.json({ rev: r.current.rev, doc: r.current.doc }, { status: 409 });
 }
 

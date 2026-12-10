@@ -2,6 +2,7 @@ import { itemKind, type ItemKindId } from "@/core/items/items";
 import { PULL_PAGE, type PullPage, type SyncPattern, type SyncRecord } from "@/core/sync/records";
 import type { SyncError } from "@/core/sync/errors";
 import { RECENT_CHANGES } from "@/core/sync/schema";
+import { listPatterns } from "./patterns";
 import { sql } from "./db";
 import { listingOf, type PatternHeader } from "@/core/pattern/header";
 
@@ -143,10 +144,12 @@ export async function pull(userId: string, since: number, limit = PULL_PAGE): Pr
     order by seq limit ${limit + 1}`;
   const more = rows.length > limit, page = rows.slice(0, limit);
   const devices = await sql`select client_id, label from user_devices where user_id = ${userId} and label <> ''`;
+  const changed = page.filter((r) => r.t === "pattern" && !r.deleted_at).map((r) => r.id as string);
+  const listed = new Map(changed.length ? (await listPatterns(userId, changed)).map((s) => [s.id, s]) : []);
   return {
     devices: Object.fromEntries(devices.map((d) => [d.client_id as string, d.label as string])),
     records: page.filter((r) => r.t === "item").map(recordOf),
-    patterns: page.filter((r) => r.t === "pattern").map((r): SyncPattern => ({ id: r.id as string, rev: Number(r.rev), seq: Number(r.seq), deleted: !!r.deleted_at, header: r.deleted_at || !(r.header as PatternHeader | null)?.uses ? null : (listingOf(r.header as PatternHeader) as unknown as Record<string, unknown>) })),
+    patterns: page.filter((r) => r.t === "pattern").map((r): SyncPattern => ({ id: r.id as string, rev: Number(r.rev), seq: Number(r.seq), deleted: !!r.deleted_at, header: r.deleted_at || !(r.header as PatternHeader | null)?.uses ? null : (listingOf(r.header as PatternHeader) as unknown as Record<string, unknown>), ...(listed.has(r.id as string) ? { summary: listed.get(r.id as string) as unknown as SyncPattern["summary"] } : {}) })),
     next: page.length ? Number(page[page.length - 1]!.seq) : since,
     more,
   };

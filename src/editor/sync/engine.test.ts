@@ -387,3 +387,26 @@ describe("notices are kept until answered (B69 H1, H2)", () => {
     expect([a.e.pending(), a.e.problems()]).toEqual([0, []]);
   });
 });
+
+describe("pattern rows in the pull (B69 H3)", () => {
+  const doc = { id: "p1", name: "Bird", w: 5, h: 5 };
+
+  it("passed on, tombstones too; the cursor stays when they can't be applied", async () => {
+    const s = new SyncServer(), seen: unknown[] = [];
+    let broken = true;
+    const transport = s.transport("c");
+    const e = new SyncEngine({ store: new MemoryStore(), transport, kinds: ["stash"], setTimeout: () => null, clearTimeout: () => {}, random: () => 0.5, onPatterns: async (rows) => {
+      if (broken) throw new Error("not yet");
+      seen.push(...rows);
+    } });
+    await e.ready;
+    s.savePattern(doc);
+    s.deletePattern("p1");
+    await e.sync();
+    expect(e.metaNow().cursor).toBe(0);
+    broken = false;
+    await e.sync();
+    expect(seen).toMatchObject([{ id: "p1", deleted: true, rev: 2 }]);
+    expect(e.metaNow().cursor).toBe(2);
+  });
+});

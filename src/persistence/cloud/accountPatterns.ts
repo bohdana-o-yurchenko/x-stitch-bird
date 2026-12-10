@@ -2,6 +2,7 @@ import type { PatternFile } from "@/core/formats/json/serialize";
 import type { PatternRepository, PatternSummary, PictureSync, SaveOptions } from "../ports";
 import { patternBooks, patternsReady } from "../local/patternDb";
 import type { PatternHeader } from "@/core/pattern/header";
+import { patternEvents } from "./patternEvents";
 
 /*
  * Patterns in the signed-in user's account (SPEC §15.23), through the app's own API (/api/patterns). Local-first:
@@ -50,6 +51,34 @@ export const accountRevs = {
   /** This browser has changes the account didn't take. */
   markPending(id: string) {
     this.set(id, { rev: this.get(id)?.rev ?? null, pending: true });
+  },
+};
+
+/**
+ * The account's list as this device has it (B69 M9): from the last time it was asked and the pull's pattern rows, so
+ * the lists don't wait for the server. Undefined: never read here.
+ */
+export const accountList = {
+  get(): Record<string, CloudSummary> | undefined {
+    return patternBooks.get<Record<string, CloudSummary>>("accountList");
+  },
+  set(next: Record<string, CloudSummary> | undefined) {
+    // said only when it differs: the lists read again on it
+    if (JSON.stringify(next) === JSON.stringify(this.get())) return;
+    patternBooks.set("accountList", next);
+    patternEvents.emit({ type: "list" });
+  },
+  /** One entry as it is now — only in a list already read whole. */
+  put(entry: CloudSummary) {
+    const all = this.get();
+    if (all) this.set({ ...all, [entry.id]: entry });
+  },
+  remove(id: string) {
+    const all = this.get();
+    if (!all?.[id]) return;
+    const next = { ...all };
+    delete next[id];
+    this.set(next);
   },
 };
 
@@ -126,7 +155,11 @@ export const accountUsageApi = {
 
 const listRead = shared(async (): Promise<CloudSummary[] | null> => {
   const res = await call("");
-  return res ? ((await res.json()) as CloudSummary[]) : null;
+  if (!res) return null;
+  const list = (await res.json()) as CloudSummary[];
+  await patternsReady();
+  if (account.signedIn && Array.isArray(list)) accountList.set(Object.fromEntries(list.map((c) => [c.id, c])));
+  return list;
 });
 
 /** The account's patterns changed from here: the next reads ask the server. Exported for tests. */
@@ -181,11 +214,20 @@ export const accountPatternApi = {
       if (res.ok) {
         const { rev } = (await res.json()) as { rev: number };
         accountRevs.set(doc.id, { rev });
+        const had = accountList.get()?.[doc.id];
+        accountList.put({ ...had, id: doc.id, name: doc.name, w: doc.w, h: doc.h, updatedAt: Date.now(), hasPreview: had?.hasPreview ?? false, ...(doc.meta?.designer ? { designer: doc.meta.designer } : {}) });
         return { ok: true, rev };
       }
       accountRevs.markPending(doc.id);
       if (res.status === 403) return { ok: false, limit: ((await res.json().catch(() => ({}))) as { max?: number }).max ?? 0 };
-      return res.status === 409 ? { ok: false, conflict: (await res.json()) as { rev: number; doc: PatternFile } } : { ok: false };
+      if (res.status !== 409) return { ok: false };
+      const body = (await res.json()) as { rev: number; doc: PatternFile; deleted?: boolean };
+      if (!body.deleted) return { ok: false, conflict: { rev: body.rev, doc: body.doc } };
+      // deleted on another device since this change's revision: the change wins (B69 D2) — saved over the delete
+      if (o.base === body.rev) return { ok: false };
+      const again = await this.save(doc, { ...o, base: body.rev });
+      if (again.ok) patternEvents.emit({ type: "revived", id: doc.id, name: doc.name });
+      return again;
     } catch {
       // offline: the browser copy carries on, and goes up later
       accountRevs.markPending(doc.id);
@@ -193,7 +235,10 @@ export const accountPatternApi = {
     }
   },
   async remove(id: string): Promise<void> {
-    await call(`/${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (await call(`/${encodeURIComponent(id)}`, { method: "DELETE" })) {
+      accountRevs.set(id, null);
+      accountList.remove(id);
+    }
     changed();
   },
   async putPreview(id: string, png: Blob): Promise<boolean> {
@@ -232,7 +277,11 @@ const CLOCK_SLACK = 5_000;
 export function withAccount(local: PatternRepository, pictures?: Pick<PictureSync, "push" | "catchUp">): PatternRepository {
   return {
     async list() {
-      const [mine, theirs] = await Promise.all([local.list(), account.signedIn ? accountPatternApi.list() : Promise.resolve(null)]);
+      // the account's, as this device has it: shown at once, asked again behind (`patternEvents` says when it differs)
+      await patternsReady();
+      const kept = account.signedIn ? accountList.get() : undefined;
+      if (kept) void accountPatternApi.list().catch(() => null);
+      const [mine, theirs] = await Promise.all([local.list(), kept ? Object.values(kept) : account.signedIn ? accountPatternApi.list() : null]);
       if (!theirs) return mine;
       const byId = new Map<string, PatternSummary>(mine.map((p) => [p.id, { ...p, where: "browser" }]));
       for (const c of theirs) {
@@ -277,10 +326,11 @@ export function withAccount(local: PatternRepository, pictures?: Pick<PictureSyn
       // only patterns already in the account: moving the rest of this browser's library is the user's choice
       for (const p of await local.list()) {
         const at = there.get(p.id), known = accountRevs.get(p.id);
-        if (at === undefined) continue;
+        // not there, but changes made over a revision of it wait: deleted elsewhere meanwhile — they go up (B69 D2)
+        if (at === undefined && !(known?.pending && known.rev !== null)) continue;
         // known: over the revision it was made on (refused if the account's changed since — that is settled when
         // the pattern is opened); from before revisions: a clearly newer copy, as before
-        if (known ? !known.pending : p.updatedAt <= at + CLOCK_SLACK) continue;
+        if (known ? !known.pending : p.updatedAt <= at! + CLOCK_SLACK) continue;
         const doc = await local.load(p.id);
         if (doc) await accountPatternApi.save(doc, known ? {} : { base: null });
       }

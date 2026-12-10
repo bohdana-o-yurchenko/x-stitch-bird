@@ -26,6 +26,7 @@ export function useProjectsPage() {
     if (!allowed) return;
     lib.setSignedIn(true);
     void lib.list().then(setPatterns, () => setPatterns([]));
+    return lib.onList(() => void lib.list().then(setPatterns, () => {}));
   }, [lib, allowed]);
   useFreshNeeds(lib, projects.items, patterns, canEdit);
 

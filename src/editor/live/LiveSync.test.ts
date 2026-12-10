@@ -14,7 +14,7 @@ const api = vi.hoisted(() => ({
   patterns: { get: vi.fn() },
   revs: new Map<string, { rev: number; pending?: boolean }>(),
 }));
-vi.mock("@/persistence", () => ({ liveApi: api.live, accountPatternApi: api.patterns, accountRevs: api.revs }));
+vi.mock("@/persistence", () => ({ liveApi: api.live, accountPatternApi: api.patterns, accountRevs: api.revs, patternEvents: { subscribe: () => () => {} } }));
 
 const { LiveSync } = await import("./LiveSync");
 
