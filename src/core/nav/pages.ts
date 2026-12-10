@@ -46,7 +46,9 @@ export const PAGES = definePages({
   threads: { path: "/threads", needs: { signedIn: true }, in: "tabs", order: 20 },
   beads: { path: "/beads", needs: { signedIn: true }, in: "tabs", order: 30 },
   fabrics: { path: "/fabrics", needs: { signedIn: true }, in: "tabs", order: 40 },
-  shopping: { path: "/shopping", needs: { roles: ["stitch"] }, in: "tabs", order: 50 },
+  // hidden for now (no tab, nothing links to it — only its address opens it): shopping happens on a project and on
+  // Floss, Beads and Fabrics. What to do with it: BACKLOG §1, "The Shopping page"
+  shopping: { path: "/shopping", needs: { roles: ["stitch"] } },
   stitches: { path: "/stitches", needs: { roles: ["design"], orSignedOut: true }, in: "tabs", order: 60 },
   check: { path: "/check", needs: {}, in: "tabs", order: 70 },
   account: { path: "/account", needs: { signedIn: true }, in: "account", order: 10 },

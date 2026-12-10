@@ -14,9 +14,10 @@ import { Button, buttonClass } from "../kit";
 
 /**
  * One quiet line when orders have been on their way for over two weeks (BACKLOG B61): *2 orders on their way since
- * 18 Nov — arrived?* — All received, or Review (the Shopping page; not there when on it). Hidden for this visit on ✕.
+ * 18 Nov — arrived?* — All received, or Review (the Shopping page — off while that page is hidden). Hidden for this
+ * visit on ✕.
  */
-export function LateOrders({ review = true }: { review?: boolean }) {
+export function LateOrders({ review = false }: { review?: boolean }) {
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
   const locale = useLocale();

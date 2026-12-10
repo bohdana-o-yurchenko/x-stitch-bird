@@ -74,7 +74,7 @@ describe("who opens what", () => {
   it("a stitcher: with Pro, and to look without it; never the editor", () => {
     for (const [level, answer] of [["use", "yes"], ["read", "read"]] as const) {
       const who = me("none", level);
-      expect(menu("tabs", who, "stitch")).toEqual(["projects", "myStats", "threads", "beads", "fabrics", "shopping", "check"]);
+      expect(menu("tabs", who, "stitch")).toEqual(["projects", "myStats", "threads", "beads", "fabrics", "check"]);
       expect(canOpen("projects", who)).toBe(answer);
       expect(canOpen("editor", who)).toBe("no");
       expect([homeOf(who), startOf(who)]).toEqual(["projects", "projects"]);

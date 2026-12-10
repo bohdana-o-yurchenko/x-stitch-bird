@@ -43,6 +43,14 @@ These are in the stash / projects / shopping work that isn't released yet. Easie
   (the same set as the MIT-licensed `sharlagelfand/dmc` and CrossStitchCreator). For a clean record, re-measure it
   later from DMC's skein photos like the other lines.
 
+**Decide: the Shopping page** (hidden 2026-12-10)
+- The dedicated Shopping page (`/shopping`, `ui/projects/BuyPage.tsx`) is hidden, not deleted: no tab, and the
+  late-orders line on Floss / Fabrics no longer links to it (`LateOrders` `review`); its address still opens it.
+  Shopping happens on a project's page and in the Shopping view of Floss, Beads and Fabrics. Decide: bring it back
+  (as a tab, or reached from those places), fold what only it does into them, or delete it (the page, `BuyEntry`, its
+  texts, the e2e that open it: `layout`, `storage`, `prices`, perf "Ordering", the `/projects/buy` redirect). To show
+  it again: `in: "tabs", order: 50` on `shopping` in `core/nav/pages.ts`, and `review` back to true by default.
+
 GREAT FABric project rework !! 
 projects base / fabric and patern model. 
 at what level the abstraction lives. at what level the actual fabric is specificed. at what level the project allows to select a fabric from a stash. 
