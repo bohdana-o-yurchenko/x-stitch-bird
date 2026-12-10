@@ -488,6 +488,11 @@ nothing new in it (a blocked delete or version probe stays queued in Chrome and 
     unchanged.
 
 **Stage 2 — patterns follow other devices (H3, M2, M9).**
+**✓ Done 2026-12-10** — H3, M2, M9 (`B69 H3, M2, M9` commit). D2: keep the edit — no dialog; the pattern comes back
+with a notice. typecheck, lint, 1 706 unit (the T3 time budget failed once in the full run, passed alone), e2e 164 ✓.
+`load.perf.ts` (3 runs, warm at server 0 / 1.5 s): Patterns 3 717 / 3 702 ✓. A project's page 4 655 / 6 149 ✗ — only
+its preview picture: without that condition 4 276 / 4 281. The test's mocked routes bypass the HTTP cache the preview
+route relies on (versioned, cached for good), so it isn't measurable there.
 - The pull's pattern rows applied and kept as local headers (the pattern lists read them); `rev` bumped on delete;
   owner change without Sign out keeps account copies in their owner's database.
 - Checks: SQL test — a save over the pre-delete rev gets 409; engine / e2e — a pattern deleted on B disappears from A's
@@ -598,3 +603,6 @@ Nothing in Stages 1–6 changes the shape of stored data or `.xbird` files.
   yours"), now kept in Problems too. Probably should be silent.
 - Stage 1: Restore it brings back a deleted project, not its progress days (they are deleted with it).
 - Stage 1: the installed app's panel can read "0 items couldn't be downloaded" (backfill `failed` with nothing failed).
+- Stage 2: the sync toasts (notices, Problems) don't show in the editor — it has no `PageToast`; only the status word.
+- Stage 2: a pattern tombstone purged after 90 days never reaches a device offline that long: its copy stays, listed as
+  only on this device.
