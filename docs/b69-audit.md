@@ -150,6 +150,8 @@ Severity: **High** — a change the person made can be lost or misplaced, or dat
 
 ### M3. "Read-only offline in a browser tab" applies to the stash only — Medium (code) — needs a decision (D1)
 
+**✓ Done 2026-12-10** (D1: drop the lock — `B69 M3` commit).
+
 - **Evidence:** `locked` is computed for every record store (`src/editor/sync/recordStore.ts:36`), but only
   `src/ui/stash/StashControls.tsx:31` and `AmountField.tsx:28` use it. Projects, progress, wants, prices, own colours,
   fabrics, specials, presets stay editable offline in a tab.
@@ -635,3 +637,5 @@ Nothing in Stages 1–6 changes the shape of stored data or `.xbird` files.
 - Stage 2: a pattern tombstone purged after 90 days never reaches a device offline that long: its copy stays, listed as
   only on this device.
 - Stage 3: `pnpm test:coverage` fails its minimums on `81e16f1` already (`src/editor/**` lines 84 % of 94 %, and more).
+- `flows.spec.ts` "Floss: the whole catalogue…" fails now and then (the list counted before its rows are drawn):
+  2 of 120 on `81e16f1` too.
