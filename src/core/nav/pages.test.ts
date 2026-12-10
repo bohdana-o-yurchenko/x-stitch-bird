@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ROLE_IDS, type Level, type RoleId } from "../access/access";
-import { canOpen, homeOf, menu, opens, PAGE_IDS, PAGES, pageAt, parentOf, startOf, staysAfterSignIn, type Place, type Visitor } from "./pages";
+import { canOpen, homeOf, inApp, menu, opens, PAGE_IDS, PAGES, pageAt, parentOf, SERVER_PAGES, startOf, staysAfterSignIn, type Place, type Visitor } from "./pages";
 
 const LEVELS: Level[] = ["use", "read", "none"];
 /** Every mix of levels of every role: a new role joins by itself. */
@@ -20,10 +20,11 @@ function routes(dir: string, at = ""): string[] {
 }
 
 describe("the list of pages (docs/backlog/navigation.md)", () => {
-  it("has every page.tsx, and nothing else", () => {
-    // /projects/buy only forwards to /shopping; [...rest] is the 404
-    const there = routes(join(process.cwd(), "src/app/[locale]")).filter((r) => r !== "/projects/buy" && r !== "/[...rest]");
-    expect(PAGE_IDS.map((id) => PAGES[id].path).sort()).toEqual(there.sort());
+  it("the server draws its own pages; every other one is the app's one document ([...path], drawn in the browser)", () => {
+    const there = routes(join(process.cwd(), "src/app/[locale]"));
+    expect(there.sort()).toEqual([...SERVER_PAGES.map((id) => PAGES[id].path), "/[...path]"].sort());
+    expect(PAGE_IDS.filter((id) => !inApp(PAGES[id].path.replace(/\[\[?(\.\.\.)?[^\]]+\]\]?/g, "x")))).toEqual([...SERVER_PAGES]);
+    expect(["/editor?open=p1", "/projects/abc", "/nothing", "/help", "/help/draw", "/privacy"].map(inApp)).toEqual([true, true, true, false, false, false]);
   });
 
   it("finds the page at an address", () => {

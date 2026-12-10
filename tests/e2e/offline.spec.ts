@@ -51,7 +51,7 @@ test("a browser tab offline: the editor stays editable (§14)", async ({ page, c
   await context.setOffline(false);
 });
 
-test("installed, signed in: a project opens offline from the list — any project, in the page saved once for all", async ({ page, context }) => {
+test("installed, signed in, offline: one document for the whole app — a project, back, another tab: no page loads, nothing asked again", async ({ page, context }) => {
   test.setTimeout(120_000);
   const account = await signedInAccount(context);
   seed(account.server, "project", [{ id: "project:k7m2x9qa", name: "Storks", status: "planned", sources: { fabric: "stash", floss: "stash", beads: "stash" }, overrides: {}, extra: {}, created: 1 }]);
@@ -66,12 +66,30 @@ test("installed, signed in: a project opens offline from the list — any projec
   await context.unrouteAll({ behavior: "ignoreErrors" });
   await context.setOffline(true);
   await page.reload();
+  await expect(page.getByText("Storks").first()).toBeVisible();
+  // from here on, going from page to page: the same document (the mark stays), no page or its data asked of the server
+  await page.evaluate(() => ((window as Window & { stillHere?: boolean }).stillHere = true));
+  const asked: string[] = [];
+  page.on("request", (r) => {
+    if (r.isNavigationRequest() || r.url().includes("_rsc=") || r.url().includes("/api/auth/get-session")) asked.push(r.url());
+  });
   await page.getByText("Storks").first().click();
-  // offline, the click may become a whole-page load (the saved page): it can take a moment
-  await expect(page).toHaveURL(/\/en\/projects\/k7m2x9qa$/, { timeout: 15_000 });
+  await expect(page).toHaveURL(/\/en\/projects\/k7m2x9qa$/);
   await expect(page.getByTestId("project-name")).toContainText("Storks");
   await expect(page.getByTestId("offline-page")).toHaveCount(0);
-  // opened again from its address (a whole-page load)
+  await page.goBack();
+  await expect(page).toHaveURL(/\/en\/projects$/);
+  await expect(page.getByText("Storks").first()).toBeVisible();
+  await page.getByTestId("tab-threads").click();
+  await expect(page).toHaveURL(/\/en\/threads$/);
+  await page.goForward().catch(() => {});
+  await page.goBack();
+  await expect(page).toHaveURL(/\/en\/projects$/);
+  expect(await page.evaluate(() => (window as Window & { stillHere?: boolean }).stillHere)).toBe(true);
+  expect(asked).toEqual([]);
+  // opened from its address (a whole-page load): the app's one saved document draws it
+  await page.getByText("Storks").first().click();
+  await expect(page).toHaveURL(/\/en\/projects\/k7m2x9qa$/);
   await page.reload();
   await expect(page.getByTestId("project-name")).toContainText("Storks");
   await context.setOffline(false);

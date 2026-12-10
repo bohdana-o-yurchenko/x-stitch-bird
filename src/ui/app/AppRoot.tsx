@@ -1,0 +1,93 @@
+"use client";
+
+import { Fragment, useEffect, useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
+import { inApp, pageAt } from "@/core/nav/pages";
+import { InApp, usePathname, useRouter } from "@/i18n/navigation";
+import { AccessEntry } from "../admin/AccessEntry";
+import { AccountEntry } from "../account/AccountEntry";
+import { NotFound } from "../common/NotFound";
+import { EditorEntry } from "../EditorEntry";
+import { FabricsEntry } from "../fabrics/FabricsEntry";
+import { HomeEntry } from "../home/HomeEntry";
+import { PagesShell } from "../home/PagesShell";
+import { StartPage } from "../nav/StartPage";
+import { BuyEntry, ProjectEntry, ProjectsEntry, StatsEntry as MyStatsEntry } from "../projects/ProjectsEntry";
+import { CheckEntry } from "../readerCheck/CheckEntry";
+import { StatsEntry } from "../stats/StatsEntry";
+import { StitchesEntry } from "../stitches/StitchesEntry";
+import { ThreadsEntry } from "../threads/ThreadsEntry";
+import { TITLES, titleOf, type AppPageId } from "./titles";
+
+/** Each app page, from the parts of its address after the page's own (a project's id, the year). */
+const PAGE: Record<Exclude<AppPageId, "editor">, (rest: string[]) => React.ReactNode> = {
+  start: () => <StartPage />,
+  patterns: () => <HomeEntry />,
+  projects: () => <ProjectsEntry />,
+  project: ([id]) => <ProjectEntry id={decodeURIComponent(id ?? "")} />,
+  myStats: ([year]) => <MyStatsEntry year={year ?? null} />,
+  threads: () => <ThreadsEntry kind="thread" />,
+  beads: () => <ThreadsEntry kind="bead" />,
+  fabrics: () => <FabricsEntry />,
+  shopping: () => <BuyEntry />,
+  stitches: () => <StitchesEntry />,
+  check: () => <CheckEntry />,
+  account: () => <AccountEntry />,
+  usage: () => <StatsEntry />,
+  access: () => <AccessEntry />,
+};
+
+/** The parts of an address a page's own path doesn't name ("/projects/abc" → ["abc"]). */
+function restOf(path: string): string[] {
+  const parts = path.split("/").filter(Boolean);
+  return parts.slice(parts[0] === "projects" && parts.length > 1 ? (parts[1] === "stats" ? 2 : 1) : parts.length);
+}
+
+/** Old addresses that moved. */
+const MOVED: Record<string, string> = { "/projects/buy": "/shopping" };
+
+const never = () => () => {};
+
+/**
+ * The app (B68 §14): one document for every page of it — the page under the bar is chosen here, in the browser, from
+ * the address. Going from one page to another asks the server nothing (it works the same without the internet), and
+ * what lives for the whole visit — the session, the account's records, the sync status, the full download — is made
+ * once, not again on each page.
+ *
+ * Drawn only in the browser: the server's copy is the same for every address, so the installed app's one saved copy
+ * opens any of them.
+ */
+export function AppRoot() {
+  const here = useSyncExternalStore(never, () => true, () => false);
+  if (!here) return null;
+  return (
+    <InApp value={inApp}>
+      <AppPages />
+    </InApp>
+  );
+}
+
+function AppPages() {
+  const path = usePathname();
+  const router = useRouter();
+  const t = useTranslations();
+  const at = pageAt(path) as AppPageId | null;
+  const moved = MOVED[path.replace(/\/+$/, "")];
+  useEffect(() => {
+    if (moved) router.replace(moved);
+  }, [moved, router]);
+  const title = at ? TITLES[at] : null;
+  const name = title ? t(title) : null;
+  useEffect(() => {
+    document.title = name ? titleOf(name) : t("app.title");
+  }, [name, t]);
+  if (moved) return null;
+  if (at === "editor") return <EditorEntry />;
+  const page = at && at in PAGE ? PAGE[at as keyof typeof PAGE](restOf(path)) : <NotFound />;
+  return (
+    <PagesShell>
+      {/* each address its own page (a new project, another year: drawn afresh), under the same bar */}
+      <Fragment key={path}>{page}</Fragment>
+    </PagesShell>
+  );
+}

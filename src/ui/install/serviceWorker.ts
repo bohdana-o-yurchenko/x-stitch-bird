@@ -1,4 +1,5 @@
-import { PAGES } from "@/core/nav/pages";
+import { PAGES, SERVER_PAGES } from "@/core/nav/pages";
+import { HELP_PAGES } from "@/ui/help/help";
 import { THUMBS_CACHE } from "@/core/storageKey";
 
 /*
@@ -23,24 +24,25 @@ export interface OfflineConfig {
   home: string;
   /** Everything else saved ahead, from the site's root. */
   assets: string[];
-  /** Pages with an id, in every language, without it (`/uk/projects`): saved once at the stand-in id. */
-  shells?: string[];
+  /** The app's one document, in every language (`/uk/start`): saved once, it opens every page of the app. */
+  apps?: string[];
 }
 
-/** The app's pages that need no id (after the language), from the pages' list — each opens without the internet. */
-export const OFFLINE_PAGES = Object.values(PAGES).map((p) => p.path.replace(/\/\[\[\.\.\.[^\]]+\]\]$/, "")).filter((p) => !p.includes("[")).map((p) => (p === "/" ? "" : p));
+/**
+ * The pages the server draws (the landing, help, support, privacy), each a document of its own — saved one by one.
+ * Every other page is the app's: one document for all of them (ui/app/AppRoot), saved once (APP_SHELL).
+ */
+export const OFFLINE_PAGES = [
+  ...SERVER_PAGES.map((id) => PAGES[id].path).filter((p) => !p.includes("[")),
+  ...HELP_PAGES.map((p) => `${PAGES.help.path}/${p}`),
+].map((p) => (p === "/" ? "" : p));
 
 /** Every page in every language. */
 export const offlinePages = (locales: readonly string[]) => locales.flatMap((l) => OFFLINE_PAGES.map((p) => `/${l}${p}`));
 
-/**
- * Pages with an id whose content is drawn in the browser from this device's data (a project's): one copy, saved at
- * the stand-in id, opens any of them without the internet; the page reads the real id from the address.
- */
-export const OFFLINE_SHELLS = [PAGES.project.path].map((p) => p.replace(/\/\[[^\]]+\]$/, ""));
-/** The id the shells are saved at (no project has it: ids are random letters and digits). */
-export const STAND_IN_ID = "_";
-export const offlineShells = (locales: readonly string[]) => locales.flatMap((l) => OFFLINE_SHELLS.map((p) => `/${l}${p}`));
+/** The address the app's document is saved from (any page of the app would do: only the title differs). */
+export const APP_SHELL = PAGES.start.path;
+export const appShells = (locales: readonly string[]) => locales.map((l) => `/${l}${APP_SHELL}`);
 
 /** Saved copies' names start with this; the version follows. */
 export const CACHE_PREFIX = "xbird-";
@@ -86,8 +88,7 @@ const CACHE = PREFIX + ${JSON.stringify(c.version)};
 const HOME = ${JSON.stringify(c.home)};
 const PAGES = new Set(${JSON.stringify(c.pages)});
 const ASSETS = ${JSON.stringify(c.assets)};
-const SHELLS = ${JSON.stringify(c.shells ?? [])};
-const STAND_IN = ${JSON.stringify(STAND_IN_ID)};
+const APPS = ${JSON.stringify(c.apps ?? [])};
 const SAVED = new Set(ASSETS);
 const BUILD = "/_next/static/";
 const THUMBS = ${JSON.stringify(THUMBS_CACHE)};
@@ -108,7 +109,7 @@ self.addEventListener("install", (event) => {
     await Promise.all([
       ...ASSETS.map(async (url) => cache.put(url, (url.startsWith(BUILD) && (await caches.match(url))) || (await download(url)))),
       ...[...PAGES].map(async (url) => cache.put(url, await download(url))),
-      ...SHELLS.map(async (shell) => cache.put(shell + "/" + STAND_IN, await download(shell + "/" + STAND_IN))),
+      ...APPS.map(async (url) => cache.put(url, await download(url))),
     ]);
     // taking over from the tiny worker (just installed here) isn't an update: at once; a new version waits for Reload
     const active = self.registration && self.registration.active;
@@ -147,8 +148,8 @@ async function thumb(request) {
   return res;
 }
 
-// a page with an id (a project's): the shell it's drawn in, or null
-const shellOf = (path) => SHELLS.find((s) => path.startsWith(s + "/") && !path.slice(s.length + 1).includes("/")) || null;
+// a page of the app (any address in a language but the server's own pages): its language's one document, or null
+const appOf = (path) => APPS.find((a) => path.startsWith(a.slice(0, a.indexOf("/", 1) + 1))) || null;
 
 async function file(path, request) {
   const hit = await saved(path);
@@ -170,8 +171,8 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     if (path === "/") event.respondWith(fetch(request).catch(() => Response.redirect(new URL(HOME, url).href, 302)));
     else if (PAGES.has(path)) event.respondWith(page(path, request));
-    // a page with an id (a project's): the network; without it, the saved shell (it reads the id from the address)
-    else if (shellOf(path)) event.respondWith(fetch(request).catch(async () => (await saved(shellOf(path) + "/" + STAND_IN)) || offlinePage(path)));
+    // a page of the app: its one saved document (the page is chosen in it from the address); not saved, the network
+    else if (appOf(path)) event.respondWith(page(appOf(path), request).catch(() => offlinePage(path)));
     // any other page: the network, else the offline page
     else event.respondWith(fetch(request).catch(() => offlinePage(path)));
     return;

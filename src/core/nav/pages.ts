@@ -145,3 +145,16 @@ export const homeOf = (who: Visitor, role?: RoleId): PageId => (who.signedIn ? m
 export const startOf = (who: Visitor, role?: RoleId): PageId => (who.signedIn ? mainPage(who, role) : "editor");
 /** Where "back" leads: the page's own parent, else home. */
 export const parentOf = (id: PageId, who: Visitor, role?: RoleId): PageId => (PAGES[id].parent as PageId | undefined) ?? homeOf(who, role);
+
+/**
+ * Pages the server draws, each its own document (the landing, help, support, privacy: read by search engines too).
+ * Every other page is the app's: one document for all of them, the page chosen in the browser (B68 §14) — going from
+ * one to another asks the server nothing, and the account, its records and the status start once per open.
+ */
+export const SERVER_PAGES: readonly PageId[] = ["landing", "help", "helpPage", "support", "privacy"];
+
+/** An address (without its language) the app draws in the browser — a page of it, or none (its "not found"). */
+export const inApp = (path: string): boolean => {
+  const at = pageAt(path.split(/[?#]/)[0]!);
+  return !at || !SERVER_PAGES.includes(at);
+};

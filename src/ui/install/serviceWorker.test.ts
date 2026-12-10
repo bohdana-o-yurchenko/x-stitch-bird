@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CACHE_PREFIX, OFFLINE_PAGES, offlinePages, offlineShells, serviceWorkerScript, tinyServiceWorkerScript, type OfflineConfig } from "./serviceWorker";
+import { appShells, CACHE_PREFIX, OFFLINE_PAGES, offlinePages, serviceWorkerScript, tinyServiceWorkerScript, type OfflineConfig } from "./serviceWorker";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -81,7 +81,7 @@ const config = (version: string): OfflineConfig => ({
   pages: offlinePages(["en", "uk"]),
   home: "/uk",
   assets: ["/_next/static/chunks/app.js", "/_next/static/media/pdf.worker.min.mjs", "/fonts/symbols.ttf", "/en/manifest.webmanifest", "/icon.svg"],
-  shells: offlineShells(["en", "uk"]),
+  apps: appShells(["en", "uk"]),
 });
 
 let caches: Caches;
@@ -94,7 +94,7 @@ describe("the installed app's service worker (SPEC §15.53)", () => {
     const w = worker(config("b1"), caches, { offline: false });
     await w.install();
     const saved = [...caches.all.get(`${CACHE_PREFIX}b1`)!.files.keys()];
-    expect(saved).toEqual(expect.arrayContaining(["/en", "/uk", "/en/patterns", "/uk/support", "/_next/static/chunks/app.js", "/fonts/symbols.ttf", "/en/manifest.webmanifest", "/en/projects/_", "/uk/projects/_"]));
+    expect(saved).toEqual(expect.arrayContaining(["/en", "/uk", "/en/help/draw", "/uk/support", "/_next/static/chunks/app.js", "/fonts/symbols.ttf", "/en/manifest.webmanifest", "/en/start", "/uk/start"]));
     expect(saved).toHaveLength(OFFLINE_PAGES.length * 2 + 5 + 2);
   });
 
@@ -107,8 +107,10 @@ describe("the installed app's service worker (SPEC §15.53)", () => {
     await worker(config("b1"), caches, { offline: false }).install();
     const w = worker(config("b1"), caches, { offline: true });
     expect(await w.get("/en", { mode: "navigate" })).toBe("network /en");
-    expect(await w.get("/uk/patterns?open=p1", { mode: "navigate" })).toBe("network /uk/patterns");
-    expect(await w.get("/en/threads/", { mode: "navigate" })).toBe("network /en/threads");
+    // every page of the app is its language's one document: the page is chosen in it from the address
+    expect(await w.get("/uk/patterns?open=p1", { mode: "navigate" })).toBe("network /uk/start");
+    expect(await w.get("/en/threads/", { mode: "navigate" })).toBe("network /en/start");
+    expect(await w.get("/en/help/draw", { mode: "navigate" })).toBe("network /en/help/draw");
     expect(await w.get("/_next/static/chunks/app.js?dpl=x")).toBe("network /_next/static/chunks/app.js");
     expect(await w.get("/_next/static/media/pdf.worker.min.mjs")).toBe("network /_next/static/media/pdf.worker.min.mjs");
     // the root leads to the default language's editor
@@ -131,8 +133,8 @@ describe("the installed app's service worker (SPEC §15.53)", () => {
     expect(await w.get("/_vercel/insights/script.js")).toBeNull();
     expect(await w.get("https://example.com/en", { mode: "navigate" })).toBeNull();
     expect(await w.get("/api/patterns/p1", { method: "PUT" })).toBeNull();
-    // a page with an id (a project's): the network while it answers
-    expect(await w.get("/en/projects/abc", { mode: "navigate" })).toBe("network /en/projects/abc");
+    // the sign-in's return from Google: the network
+    expect(await w.get("/api/auth/callback/google?code=x", { mode: "navigate" })).toBe("network /api/auth/callback/google");
   });
 
   it("keeps a pattern's thumbnail at its version for good — offline too; without a version, the network's", async () => {
@@ -160,7 +162,7 @@ describe("the installed app's service worker (SPEC §15.53)", () => {
       const got = w.fetch.mock.calls.map(([r]) => pathOf(r as string));
       expect(got).toContain("/_next/static/chunks/new.js");
       expect(got).not.toContain("/_next/static/chunks/app.js");
-      expect(got).toEqual(expect.arrayContaining(["/fonts/symbols.ttf", "/icon.svg", "/en", "/uk/patterns"]));
+      expect(got).toEqual(expect.arrayContaining(["/fonts/symbols.ttf", "/icon.svg", "/en", "/uk/start"]));
     });
 
     it("waits for the page to ask (Reload) before taking over", async () => {
@@ -189,25 +191,26 @@ describe("the installed app's service worker (SPEC §15.53)", () => {
     });
   });
 
-  it("offline, any project opens in the page saved at the stand-in id (it reads its id from the address)", async () => {
+  it("offline, any page of the app opens in its language's one saved document (it reads the page from the address)", async () => {
     await worker(config("b1"), caches, { offline: false, body: (p) => `saved ${p}` }).install();
     const w = worker(config("b1"), caches, { offline: true });
-    expect(await w.get("/en/projects/abc", { mode: "navigate" })).toBe("saved /en/projects/_");
-    expect(await w.get("/uk/projects/x7k2/", { mode: "navigate" })).toBe("saved /uk/projects/_");
-    // pages of their own under it stay themselves; deeper addresses aren't a project's
-    expect(await w.get("/en/projects/stats", { mode: "navigate" })).toBe("saved /en/projects/stats");
-    expect(await w.get("/en/projects/stats/2025", { mode: "navigate" })).toContain("You're offline");
+    expect(await w.get("/en/projects/abc", { mode: "navigate" })).toBe("saved /en/start");
+    expect(await w.get("/uk/projects/x7k2/", { mode: "navigate" })).toBe("saved /uk/start");
+    expect(await w.get("/en/projects/stats/2025", { mode: "navigate" })).toBe("saved /en/start");
+    expect(await w.get("/uk/editor?open=p1", { mode: "navigate" })).toBe("saved /uk/start");
+    // the server's own pages are each their own
+    expect(await w.get("/uk/privacy", { mode: "navigate" })).toBe("saved /uk/privacy");
   });
 
-  it("offline, a page with an id that isn't saved gets the offline page, not the browser's error", async () => {
-    await worker({ ...config("b1"), shells: [] }, caches, { offline: false }).install();
-    const w = worker({ ...config("b1"), shells: [] }, caches, { offline: true });
+  it("offline, without the app's document saved, a page of it gets the offline page, not the browser's error", async () => {
+    await worker({ ...config("b1"), apps: [] }, caches, { offline: false }).install();
+    const w = worker({ ...config("b1"), apps: [] }, caches, { offline: true });
     expect(await w.get("/en/projects/abc", { mode: "navigate" })).toContain("You're offline");
   });
 
-  it("saves every page the app has that needs no id (from the pages' list)", () => {
-    const app = fileURLToPath(new URL("../../app/[locale]/(pages)/", import.meta.url));
-    const found = ["", "/editor", ...readdirSync(app).map((d) => `/${d}`).filter((p) => !p.includes("[") && existsSync(join(app, p, "page.tsx")))];
+  it("saves every page the server draws (the app's are one document)", () => {
+    const pages = fileURLToPath(new URL("../../app/[locale]/(pages)/", import.meta.url));
+    const found = ["", ...readdirSync(pages).map((d) => `/${d}`).filter((p) => !p.includes("[") && existsSync(join(pages, p, "page.tsx")))];
     for (const p of found) expect(OFFLINE_PAGES, p).toContain(p);
   });
 });
