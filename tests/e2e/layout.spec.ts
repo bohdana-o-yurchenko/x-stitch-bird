@@ -114,21 +114,48 @@ test("a menu and a dialog open and close over the page without moving it", async
 test("the sync status's slot doesn't move: guest, loading, synced, offline", async ({ page, context }) => {
   await watchShifts(page);
   await signedIn(page);
-  await page.addInitScript(() => localStorage.setItem("xbird.mode", "stitch"));
+  // signed in here last time: the boot mark the bar is drawn from before the session answers
+  await page.addInitScript(() => {
+    localStorage.setItem("xbird.mode", "stitch");
+    localStorage.setItem("xbird.signedIn", "1");
+  });
+  // where it is in every frame from the first paint on — the server's shell (B69 M5) and the app that takes its place
+  await page.addInitScript(() => {
+    const seen = ((window as unknown as { slots: Set<string> }).slots = new Set<string>());
+    const look = () => {
+      const r = document.querySelector("[data-testid=sync-status]")?.getBoundingClientRect();
+      // the right edge is where it sits (a word may grow it leftwards, into the bar's spacer)
+      if (r?.height) seen.add(`${Math.round(r.right)} ${Math.round(r.top)} ${Math.round(r.height)}`);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
   await page.goto("/en/threads");
-  const box = async () => (await page.getByTestId("sync-status").boundingBox())!;
-  const first = await box();
   await settle(page);
   await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", /synced|syncing/);
-  const after = await box();
   await context.setOffline(true);
   await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "offline");
-  const offline = await box();
   await context.setOffline(false);
-  // the right edge is where it sits (a word may grow it leftwards, into the bar's spacer)
-  expect([after.x + after.width, after.y, after.height]).toEqual([first.x + first.width, first.y, first.height]);
-  expect([offline.x + offline.width, offline.y, offline.height]).toEqual([first.x + first.width, first.y, first.height]);
+  expect(await page.evaluate(() => [...(window as unknown as { slots: Set<string> }).slots])).toHaveLength(1);
   // nothing in the bar moved for it
   const moved = (await shifts(page)).list.filter((l) => /_slot|barStorage|sections/.test(l) && !l.startsWith("0.000"));
   expect(moved).toEqual([]);
+});
+
+// B69 M5: the server draws the bar and a page's shape — seen before any script runs, the same for every address
+test("an app page paints before its scripts run: the bar and a skeleton, one document for every address", async ({ browser, request }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  for (const path of ["/en/projects", "/en/threads", "/uk/patterns"]) {
+    await page.goto(path);
+    await expect(page.getByTestId("pages-bar")).toBeVisible();
+    await expect(page.getByTestId("app-shell").locator("main")).toBeVisible();
+  }
+  await context.close();
+  // nothing of the address in it: only the title differs (the installed app saves one for all)
+  const body = async (path: string) => {
+    const html = await (await request.get(path)).text();
+    return /<body[^>]*>([\s\S]*?)<script/.exec(html)![1]!.replace(/_[A-Za-z]+_[0-9A-Za-z_]+_/g, "");
+  };
+  expect(await body("/en/threads")).toBe(await body("/en/projects"));
 });

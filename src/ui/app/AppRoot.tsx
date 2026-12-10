@@ -16,6 +16,7 @@ import { BuyEntry, ProjectEntry, ProjectsEntry, StatsEntry as MyStatsEntry } fro
 import { CheckEntry } from "../readerCheck/CheckEntry";
 import { StatsEntry } from "../stats/StatsEntry";
 import { StitchesEntry } from "../stitches/StitchesEntry";
+import { AppShell } from "./AppShell";
 import { ThreadsEntry } from "../threads/ThreadsEntry";
 import { TITLES, titleOf, type AppPageId } from "./titles";
 
@@ -54,17 +55,12 @@ const never = () => () => {};
  * what lives for the whole visit — the session, the account's records, the sync status, the full download — is made
  * once, not again on each page.
  *
- * Drawn only in the browser: the server's copy is the same for every address, so the installed app's one saved copy
- * opens any of them.
+ * The page is drawn only in the browser: the server's copy — the bar and an empty page (AppShell) — is the same for
+ * every address, so the installed app's one saved copy opens any of them, and it paints before the scripts run.
  */
 export function AppRoot() {
   const here = useSyncExternalStore(never, () => true, () => false);
-  if (!here) return null;
-  return (
-    <InApp value={inApp}>
-      <AppPages />
-    </InApp>
-  );
+  return <InApp value={inApp}>{here ? <AppPages /> : <AppShell />}</InApp>;
 }
 
 function AppPages() {
