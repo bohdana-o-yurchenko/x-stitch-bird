@@ -1,5 +1,6 @@
 /* The sync status (B68 §13.2): one slot in the bar, the same size in every state — nothing beside it moves. */
 .slot {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -61,4 +62,16 @@
 .compact button {
   width: 24px;
   height: 20px;
+}
+
+/* the full download's progress (B68 §15): under the icon, over nothing — the slot keeps its size */
+.under {
+  position: absolute;
+  right: 6px;
+  bottom: 1px;
+  width: 22px;
+}
+.device {
+  display: grid;
+  gap: 6px;
 }

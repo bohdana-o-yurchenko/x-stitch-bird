@@ -64,6 +64,8 @@ const KEYS = {
   largePhotoOk: "seen",
 
   access: "cache",
+  /** Who was signed in last (id, email, name, role): the account shown while the session can't be reached (offline). */
+  lastAccount: "cache",
 
   current: "draft",
 
@@ -113,6 +115,9 @@ export function forgetAccountKeys(storage: Storage = localStorage) {
   for (const [name, c] of Object.entries(KEYS)) if (c === "cache") storage.removeItem(PREFIX + name);
   storage.removeItem(PREFIX + "lastUser");
 }
+
+/** The service worker's cache of the patterns' thumbnails (B68 §15): the account's, gone on signing out (§20.3). */
+export const THUMBS_CACHE = "thumbs-xbird";
 
 /** The stored key of a name. */
 export const storageKey = (name: KeyName): string => PREFIX + name;

@@ -151,6 +151,23 @@ describe("transient failures (§13.1 A)", () => {
     await a.e.sync();
     expect(a.e.status().state).toBe("synced");
   });
+
+  it("the browser says offline: nothing is asked, the first pull counts as failed; back online, it syncs", async () => {
+    const s = new SyncServer();
+    let online = false, asked = 0;
+    const transport = s.transport("c");
+    const e = new SyncEngine({ store: new MemoryStore(), transport: { pull: (...a) => (asked++, transport.pull(...a)), put: (...a) => transport.put(...a), del: (...a) => transport.del(...a) }, kinds: ["stash"], online: () => online, setTimeout: () => null, clearTimeout: () => {}, random: () => 0.5 });
+    await e.ready;
+    await e.sync();
+    await e.sync();
+    expect(asked).toBe(0);
+    expect(e.status()).toMatchObject({ state: "offline", firstPullFailed: true });
+    online = true;
+    e.wake();
+    await e.sync();
+    expect(asked).toBeGreaterThan(0);
+    expect(e.status().state).toBe("synced");
+  });
 });
 
 describe("the notice check (§7.7)", () => {

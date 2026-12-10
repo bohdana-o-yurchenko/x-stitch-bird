@@ -8,7 +8,7 @@ import { progressStore, putProgress, replaceProgress, type ProgressState } from 
 import { projectsStore, snapshot } from "@/editor/projects";
 import { pickProgress } from "./progressFile";
 import { useRole } from "../account/useRole";
-import { useSession } from "../account/useSession";
+import { useAccountUser } from "../account/useAccountUser";
 import { Bars, ProgressLine } from "../charts/Charts";
 import { Modal, cx, ui } from "../common/widgets";
 import { useChange } from "./changes";
@@ -30,8 +30,9 @@ const NONE: ProgressState = { byProject: null, failed: false };
 /** Every project's logged days (stitching's — SPEC §15.79). */
 export function useProgress(): ProgressState {
   const level = useRole("stitch");
-  const { data } = useSession();
-  const user = level === "none" ? null : (data?.user?.id ?? null);
+  // the person signed in — or, before the session is known or offline, the one here last time (W1)
+  const account = useAccountUser();
+  const user = level === "none" ? null : account;
   useEffect(() => progressStore.load(user), [user]);
   const st = useSyncExternalStore(progressStore.subscribe, progressStore.get, () => NONE);
   return user ? st : NONE;
@@ -40,9 +41,9 @@ export function useProgress(): ProgressState {
 /** The days are in (or there are none to wait for: signed out). */
 export function useProgressReady(): boolean {
   const level = useRole("stitch");
-  const { data } = useSession();
+  const account = useAccountUser();
   const { byProject } = useProgress();
-  return level === "none" || !data?.user?.id || !!byProject;
+  return level === "none" || !account || !!byProject;
 }
 
 /** One's usual pace over all projects (B53); null until the days are in, or with too little to go on. */

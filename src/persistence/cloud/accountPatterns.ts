@@ -10,7 +10,17 @@ import type { PatternHeader } from "@/core/pattern/header";
  */
 
 /** Set by the editor when someone signs in or out. */
-export const account = { signedIn: false };
+let signedIn = false;
+export const account = {
+  get signedIn() {
+    return signedIn;
+  },
+  /** Signing in or out: the answers read for whoever was here before are forgotten. */
+  set signedIn(v: boolean) {
+    if (v !== signedIn) changed();
+    signedIn = v;
+  },
+};
 
 type CloudSummary = Omit<PatternSummary, "where">;
 
@@ -72,17 +82,58 @@ export const accountApi = {
   },
 };
 
+/**
+ * A read several pages ask for as they open (the patterns list, the usage): one request shared by everyone asking at
+ * the same time, and its answer reused for a few seconds — moving between pages (and React's dev double effects)
+ * would otherwise ask again on every click. Failed answers (null) aren't kept. Forgotten when this browser changes
+ * the account's patterns.
+ */
+const FRESH_MS = 10_000;
+function shared<T>(read: () => Promise<T | null>) {
+  let kept: { at: number; value: Promise<T | null> } | null = null;
+  return {
+    get(): Promise<T | null> {
+      if (kept && Date.now() - kept.at < FRESH_MS) return kept.value;
+      const value = read();
+      const mine = (kept = { at: Date.now(), value });
+      // a failure isn't an answer to keep: the next asker tries again
+      void value.then((v) => v === null && kept === mine && (kept = null), () => kept === mine && (kept = null));
+      return value;
+    },
+    forget() {
+      kept = null;
+    },
+  };
+}
+
+const usageRead = shared(async (): Promise<AccountUsage | null> => {
+  try {
+    const res = await fetch("/api/usage", { credentials: "same-origin" });
+    return res.ok ? ((await res.json()) as AccountUsage) : null;
+  } catch {
+    return null;
+  }
+});
+
 export const accountUsageApi = {
   async get(): Promise<AccountUsage | null> {
     if (!account.signedIn) return null;
-    try {
-      const res = await fetch("/api/usage", { credentials: "same-origin" });
-      return res.ok ? ((await res.json()) as AccountUsage) : null;
-    } catch {
-      return null;
-    }
+    return usageRead.get();
   },
+  /** Asks the server again next time (something counted in the usage changed). */
+  forget: () => usageRead.forget(),
 };
+
+const listRead = shared(async (): Promise<CloudSummary[] | null> => {
+  const res = await call("");
+  return res ? ((await res.json()) as CloudSummary[]) : null;
+});
+
+/** The account's patterns changed from here: the next reads ask the server. Exported for tests. */
+export function changed() {
+  listRead.forget();
+  usageRead.forget();
+}
 
 async function call(path: string, init?: RequestInit): Promise<Response | null> {
   if (!account.signedIn) return null;
@@ -98,8 +149,10 @@ async function call(path: string, init?: RequestInit): Promise<Response | null> 
 
 export const accountPatternApi = {
   async list(): Promise<CloudSummary[] | null> {
-    const res = await call("");
-    return res ? ((await res.json()) as CloudSummary[]) : null;
+    if (!account.signedIn) return null;
+    const list = await listRead.get();
+    // a copy each: the answer is shared
+    return list && list.map((c) => ({ ...c }));
   },
   /** The account's copy and its revision (which this browser now knows). */
   async get(id: string): Promise<{ doc: PatternFile; rev: number } | null> {
@@ -123,6 +176,7 @@ export const accountPatternApi = {
     if (o.window) headers["x-window"] = o.window;
     try {
       const res = await fetch(`/api/patterns/${encodeURIComponent(doc.id)}`, { method: "PUT", credentials: "same-origin", headers, body: JSON.stringify(doc) });
+      changed();
       if (res.status === 401) account.signedIn = false;
       if (res.ok) {
         const { rev } = (await res.json()) as { rev: number };
@@ -140,9 +194,21 @@ export const accountPatternApi = {
   },
   async remove(id: string): Promise<void> {
     await call(`/${encodeURIComponent(id)}`, { method: "DELETE" });
+    changed();
   },
   async putPreview(id: string, png: Blob): Promise<boolean> {
-    return !!(await call(`/${encodeURIComponent(id)}/preview`, { method: "PUT", headers: { "Content-Type": "image/png" }, body: png }));
+    const ok = !!(await call(`/${encodeURIComponent(id)}/preview`, { method: "PUT", headers: { "Content-Type": "image/png" }, body: png }));
+    // the list carries each preview's version
+    if (ok) changed();
+    return ok;
+  },
+  /**
+   * Several pattern files at once (B68 §15.8): `docs` with their revisions; `later` didn't fit in this answer (ask
+   * again), `single` are too big for one (ask alone), `missing` aren't in the account. Null: signed out or offline.
+   */
+  async batch(ids: string[]): Promise<{ docs: { id: string; rev: number; doc: PatternFile }[]; later: string[]; single: string[]; missing: string[] } | null> {
+    const res = await call("/batch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }) });
+    return res ? res.json() : null;
   },
   /** A pattern's whole header (its colours' uses — B68 W2); null when it has none yet, or offline. */
   async header(id: string): Promise<PatternHeader | null> {

@@ -51,3 +51,23 @@ export function deviceLabel(ua = typeof navigator === "undefined" ? "" : navigat
   const browser = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) && !/Chromium/.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Browser";
   return `${os} · ${browser}`;
 }
+
+/** What a full download brings (B68 §15.3): counts and bytes by kind. */
+export interface SyncManifest {
+  seq: number;
+  records: { n: number; bytes: number };
+  patterns: { n: number; bytes: number };
+  pictures: { n: number; bytes: number };
+  inProgress: string[];
+  recent: string[];
+}
+
+/** The account's manifest; null signed out or unreachable. */
+export async function syncManifest(): Promise<SyncManifest | null> {
+  try {
+    const res = await fetch("/api/sync/manifest", { credentials: "same-origin" });
+    return res.ok ? ((await res.json()) as SyncManifest) : null;
+  } catch {
+    return null;
+  }
+}

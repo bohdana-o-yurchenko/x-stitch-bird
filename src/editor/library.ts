@@ -1,3 +1,4 @@
+import { THUMBS_CACHE } from "@/core/storageKey";
 import { parsePattern } from "@/core/formats/json/parse";
 import { serializePattern, XBIRD_VERSION, type FileVersion, type PatternFile } from "@/core/formats/json/serialize";
 import { newPatternId } from "@/core/pattern/createPattern";
@@ -75,6 +76,8 @@ export async function forgetAccountHere(persistence: Persistence): Promise<strin
   forgetAccountSpecials();
   forgetAccountPresets();
   forgetCached();
+  // the thumbnails the installed app kept (B68 §15)
+  void globalThis.caches?.delete(THUMBS_CACHE).catch(() => {});
   const gone = (await persistence.patterns.trimCache?.({ all: true }).catch(() => [])) ?? [];
   // their photo windows too — those the account surely has
   await persistence.pictures?.forget(gone).catch(() => {});

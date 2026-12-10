@@ -14,18 +14,19 @@ import { usePlan, useProjects } from "./useProjects";
  */
 export function useProjectsPage() {
   const lib = useMemo(() => createLibrary(), []);
-  const { session, isPending, allowed } = useSignedInOnly();
+  const { allowed } = useSignedInOnly();
   const projects = useProjects();
   const stash = useStash();
   const plan = usePlan();
   const [patterns, setPatterns] = useState<PatternSummary[] | null>(null);
   const canEdit = projects.level === "use";
 
+  // signed in, or offline the one here last time (W1): this device's patterns, the account's too when reachable
   useEffect(() => {
-    if (isPending || !session?.user) return;
+    if (!allowed) return;
     lib.setSignedIn(true);
     void lib.list().then(setPatterns, () => setPatterns([]));
-  }, [lib, isPending, session?.user]);
+  }, [lib, allowed]);
   useFreshNeeds(lib, projects.items, patterns, canEdit);
 
   return { lib, allowed: allowed && projects.level !== "none", projects, stash, plan, patterns, canEdit, refreshPatterns: () => void lib.list().then(setPatterns) };

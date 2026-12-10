@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CACHE_PREFIX, OFFLINE_PAGES, offlinePages, serviceWorkerScript, tinyServiceWorkerScript, type OfflineConfig } from "./serviceWorker";
+import { CACHE_PREFIX, OFFLINE_PAGES, offlinePages, offlineShells, serviceWorkerScript, tinyServiceWorkerScript, type OfflineConfig } from "./serviceWorker";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -81,6 +81,7 @@ const config = (version: string): OfflineConfig => ({
   pages: offlinePages(["en", "uk"]),
   home: "/uk",
   assets: ["/_next/static/chunks/app.js", "/_next/static/media/pdf.worker.min.mjs", "/fonts/symbols.ttf", "/en/manifest.webmanifest", "/icon.svg"],
+  shells: offlineShells(["en", "uk"]),
 });
 
 let caches: Caches;
@@ -93,8 +94,8 @@ describe("the installed app's service worker (SPEC §15.53)", () => {
     const w = worker(config("b1"), caches, { offline: false });
     await w.install();
     const saved = [...caches.all.get(`${CACHE_PREFIX}b1`)!.files.keys()];
-    expect(saved).toEqual(expect.arrayContaining(["/en", "/uk", "/en/patterns", "/uk/support", "/_next/static/chunks/app.js", "/fonts/symbols.ttf", "/en/manifest.webmanifest"]));
-    expect(saved).toHaveLength(OFFLINE_PAGES.length * 2 + 5);
+    expect(saved).toEqual(expect.arrayContaining(["/en", "/uk", "/en/patterns", "/uk/support", "/_next/static/chunks/app.js", "/fonts/symbols.ttf", "/en/manifest.webmanifest", "/en/projects/_", "/uk/projects/_"]));
+    expect(saved).toHaveLength(OFFLINE_PAGES.length * 2 + 5 + 2);
   });
 
   it("doesn't take a version it couldn't save whole (the browser tries again later)", async () => {
@@ -130,8 +131,17 @@ describe("the installed app's service worker (SPEC §15.53)", () => {
     expect(await w.get("/_vercel/insights/script.js")).toBeNull();
     expect(await w.get("https://example.com/en", { mode: "navigate" })).toBeNull();
     expect(await w.get("/api/patterns/p1", { method: "PUT" })).toBeNull();
-    // a page of its own (a project's): the network
+    // a page with an id (a project's): the network while it answers
     expect(await w.get("/en/projects/abc", { mode: "navigate" })).toBe("network /en/projects/abc");
+  });
+
+  it("keeps a pattern's thumbnail at its version for good — offline too; without a version, the network's", async () => {
+    const w = worker(config("b1"), caches, { offline: false, body: () => "thumb" });
+    expect(await w.get("/api/patterns/p1/preview?v=3")).toBe("thumb");
+    await vi.waitFor(() => expect(caches.all.get("thumbs-xbird")?.files.has("/api/patterns/p1/preview")).toBe(true));
+    const off = worker(config("b1"), caches, { offline: true });
+    expect(await off.get("/api/patterns/p1/preview?v=3")).toBe("thumb");
+    expect(await off.get("/api/patterns/p1/preview")).toBeNull();
   });
 
   it("saves a build file it hadn't, as it goes by", async () => {
@@ -179,9 +189,19 @@ describe("the installed app's service worker (SPEC §15.53)", () => {
     });
   });
 
-  it("offline, a page of its own (a project's) gets the offline page, not the browser's error", async () => {
-    await worker(config("b1"), caches, { offline: false }).install();
+  it("offline, any project opens in the page saved at the stand-in id (it reads its id from the address)", async () => {
+    await worker(config("b1"), caches, { offline: false, body: (p) => `saved ${p}` }).install();
     const w = worker(config("b1"), caches, { offline: true });
+    expect(await w.get("/en/projects/abc", { mode: "navigate" })).toBe("saved /en/projects/_");
+    expect(await w.get("/uk/projects/x7k2/", { mode: "navigate" })).toBe("saved /uk/projects/_");
+    // pages of their own under it stay themselves; deeper addresses aren't a project's
+    expect(await w.get("/en/projects/stats", { mode: "navigate" })).toBe("saved /en/projects/stats");
+    expect(await w.get("/en/projects/stats/2025", { mode: "navigate" })).toContain("You're offline");
+  });
+
+  it("offline, a page with an id that isn't saved gets the offline page, not the browser's error", async () => {
+    await worker({ ...config("b1"), shells: [] }, caches, { offline: false }).install();
+    const w = worker({ ...config("b1"), shells: [] }, caches, { offline: true });
     expect(await w.get("/en/projects/abc", { mode: "navigate" })).toContain("You're offline");
   });
 

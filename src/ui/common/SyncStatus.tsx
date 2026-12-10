@@ -11,7 +11,8 @@ import { useAccountUser } from "../account/useAccountUser";
 import { Icon } from "./Icon";
 import { Modal } from "./widgets";
 import { showToast } from "./PageToast";
-import { Button, IconButton, Menu, Popover, Tag, cx } from "../kit";
+import { Button, IconButton, Menu, Popover, Progress, Tag, cx } from "../kit";
+import { backfill, type BackfillState } from "@/editor/sync/backfill";
 import s from "./sync.module.css";
 import { applyUpdate, startOffline, updateReady, watchUpdate } from "../install/offline";
 
@@ -32,6 +33,19 @@ export function useSyncState(): Status["state"] | null {
   const { engine } = useAccountSync();
   return useStatus(engine)?.state ?? null;
 }
+
+/** The installed app's full download (B68 §15): its progress, and one toast when everything is here. */
+function useBackfill(): BackfillState {
+  const t = useTranslations("sync");
+  const b = useSyncExternalStore(backfill.subscribe, backfill.get, backfill.get);
+  const was = useRef(b.phase);
+  useEffect(() => {
+    if (b.phase === "done" && was.current === "running" && b.fetched > 0) showToast(t("backfillDone"));
+    was.current = b.phase;
+  }, [b.phase, b.fetched, t]);
+  return b;
+}
+const downloading = (b: BackfillState) => (b.phase === "running" || b.phase === "paused") && b.total > 0 && b.done < b.total;
 
 function useStatus(engine: SyncEngine | null): Status | null {
   const [, tick] = useState(0);
@@ -60,6 +74,7 @@ export function SyncStatus({ compact }: { compact?: boolean } = {}) {
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   useSyncToasts(engine);
+  const down = useBackfill();
   if (!user || !status) {
     return (
       <span className={cx(s.slot, compact && s.compact)} data-testid="sync-status" data-state="guest">
@@ -75,21 +90,22 @@ export function SyncStatus({ compact }: { compact?: boolean } = {}) {
     : state === "notSynced" ? t("notSynced", { n: status.pending })
     : state === "attention" ? (status.stopped ? t(status.stopped === "session" ? "signInAgain" : "updateApp") : t("problemsN", { n: status.problems }))
     : null;
-  const label = word ?? (state === "syncing" ? t("syncing") : status.lastSynced ? t("syncedAt", { time: new Date(status.lastSynced).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }) : t("synced"));
+  const label = word ?? (downloading(down) ? t("downloading", { done: down.done, total: down.total }) : state === "syncing" ? t("syncing") : status.lastSynced ? t("syncedAt", { time: new Date(status.lastSynced).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }) : t("synced"));
   return (
     <span className={cx(s.slot, compact && s.compact)} data-testid="sync-status" data-state={state}>
       {word && <Tag tone={state === "attention" ? "danger" : "accent"} className={s.word} testId="sync-word">{word}</Tag>}
       <IconButton ref={anchor} label={label} testId="sync-button" onClick={() => setOpen((o) => !o)}>
         <Icon name={icon} size={compact ? 14 : 17} className={cx(state === "syncing" && s.syncing)} />
       </IconButton>
+      {downloading(down) && <Progress size="sm" value={down.done} max={down.total} label={t("downloading", { done: down.done, total: down.total })} className={s.under} testId="backfill-bar" />}
       <Popover anchor={anchor} open={open} onClose={() => setOpen(false)} label={t("title")} testId="sync-panel">
-        <SyncPanel engine={engine!} status={status} />
+        <SyncPanel engine={engine!} status={status} down={down} />
       </Popover>
     </span>
   );
 }
 
-function SyncPanel({ engine, status }: { engine: SyncEngine; status: Status }) {
+function SyncPanel({ engine, status, down }: { engine: SyncEngine; status: Status; down: BackfillState }) {
   const t = useTranslations("sync");
   const tc = useTranslations("common");
   const [asking, setAsking] = useState<null | "reset" | number>(null);
@@ -104,6 +120,19 @@ function SyncPanel({ engine, status }: { engine: SyncEngine; status: Status }) {
       </div>
       <p className={s.muted}>{status.lastSynced ? t("lastSynced", { when: new Date(status.lastSynced).toLocaleString() }) : t("neverSynced")}</p>
       {(status.stopped === "update_app" || update) && <Button size="sm" variant="primary" testId="sync-reload" onClick={() => applyUpdate()}>{t("reload")}</Button>}
+      {down.phase !== "idle" && (
+        <div className={s.device} data-testid="backfill" data-phase={down.phase}>
+          <h3>{t("backfillTitle")}</h3>
+          {downloading(down) && <Progress value={down.done} max={down.total} label={t("downloading", { done: down.done, total: down.total })} />}
+          <p className={s.muted}>
+            {down.phase === "running" ? t("backfillRunning", { done: down.done, total: down.total })
+              : down.phase === "paused" ? t("backfillPaused", { done: down.done, total: down.total })
+              : down.phase === "failed" ? t("backfillFailed", { n: down.failed })
+              : t("backfillReady")}
+          </p>
+          {down.phase === "failed" && <Button size="sm" testId="backfill-retry" onClick={() => backfill.resume()}>{tc("tryAgain")}</Button>}
+        </div>
+      )}
       {kinds.length > 0 && (
         <div className={s.kinds} data-testid="sync-waiting">
           {kinds.map(([k, n]) => <Tag key={k}>{t("waitingKind", { kind: t(`kinds.${k}`), n: n! })}</Tag>)}

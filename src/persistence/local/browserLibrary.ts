@@ -27,10 +27,10 @@ export const indexedDbPatternRepository: PatternRepository = {
   async load(id) {
     return (await run<PatternFile>("patterns", "readonly", (s) => s.get(id))) ?? null;
   },
-  async save(doc) {
+  async save(doc, o) {
     try {
       await run("patterns", "readwrite", (s) => s.put(doc, doc.id));
-      await run("patternMeta", "readwrite", (s) => s.put(summary(doc, Date.now()), doc.id));
+      await run("patternMeta", "readwrite", (s) => s.put(summary(doc, o?.at ?? Date.now()), doc.id));
       return { ok: true };
     } catch (e) {
       return { ok: false, reason: isQuota(e) ? "quota" : "error" };

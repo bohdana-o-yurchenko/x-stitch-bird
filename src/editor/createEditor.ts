@@ -44,7 +44,7 @@ import { createEditorStore, type DialogRequest, type EditorState, type Overlay, 
 import { ToolManager } from "./tools/ToolManager";
 import { UnderlayService } from "./underlay/UnderlayService";
 import { ViewportService } from "./viewport/viewport";
-import { accountSync } from "./sync/account";
+import { accountSync, isInstalled } from "./sync/account";
 
 let toastId = 0;
 
@@ -359,7 +359,8 @@ export class Editor {
     // then this browser keeps only the open pattern and the most recent few of the account's
     if (user)
       void (this.persistence.patterns.catchUp?.() ?? Promise.resolve())
-        .then(() => this.persistence.patterns.trimCache?.({ keep: [this.doc.id] }))
+        // the installed app keeps every pattern (B68 §15: it works offline); a tab, the open one and the recent few
+        .then(() => (isInstalled() ? undefined : this.persistence.patterns.trimCache?.({ keep: [this.doc.id] })))
         // the open pattern's photo windows as the account has them (another device may have added some)
         .then(() => this.persistence.pictures?.refresh(this.doc.id))
         .catch(() => {});

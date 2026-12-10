@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PatternFile } from "@/core/formats/json/serialize";
 import type { PatternRepository, PatternSummary } from "../ports";
-import { account, accountApi, accountPatternApi, accountRevs, accountUsageApi, withAccount } from "./accountPatterns";
+import { account, accountApi, accountPatternApi, accountRevs, accountUsageApi, changed as forgetAccountReads, withAccount } from "./accountPatterns";
 import { accountThreadApi } from "./accountThreads";
 import { liveApi, versionApi } from "./livePatterns";
 
@@ -11,6 +11,7 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
 let fetchMock: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
+  forgetAccountReads();
   fetchMock = vi.fn(async () => json({}));
   vi.stubGlobal("fetch", fetchMock);
   account.signedIn = true;
@@ -93,14 +94,24 @@ describe("reading from the account", () => {
   });
 
   it("usage: nothing signed out, the figures signed in, null when it fails", async () => {
-    fetchMock.mockResolvedValueOnce(json({ patterns: 2, maxPatterns: 20, photos: 5, maxPhotos: 100 }));
-    expect(await accountUsageApi.get()).toMatchObject({ patterns: 2 });
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 500 }));
     expect(await accountUsageApi.get()).toBeNull();
+    fetchMock.mockResolvedValueOnce(json({ patterns: 2, maxPatterns: 20, photos: 5, maxPhotos: 100 }));
+    expect(await accountUsageApi.get()).toMatchObject({ patterns: 2 });
     account.signedIn = false;
     fetchMock.mockClear();
     expect(await accountUsageApi.get()).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("the list and the usage: asked once while fresh, asked again after a change from here", async () => {
+    fetchMock.mockImplementation(async (url: string) => json(url === "/api/usage" ? { patterns: 1, maxPatterns: 20, photos: 0, maxPhotos: 100 } : [{ id: "a", name: "A", updatedAt: 1 }]));
+    await Promise.all([accountPatternApi.list(), accountPatternApi.list(), accountUsageApi.get(), accountUsageApi.get()]);
+    await accountPatternApi.list();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await accountPatternApi.remove("a");
+    await Promise.all([accountPatternApi.list(), accountUsageApi.get()]);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
   });
 
   it("deleting the account sends the email typed, and signs out only when it worked", async () => {

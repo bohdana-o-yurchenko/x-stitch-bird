@@ -91,17 +91,21 @@ export const accountSync = {
     closeChannel?.();
     releaseLock = closeChannel = null;
     set({ user, engine: null, onlineOnly: false, installed: isInstalled() });
+    // another person (or none): the last one's download stops
+    void import("./backfill").then((m) => m.backfill.start(null, null));
     // the engine's code (the change functions, the merge) comes with the first database opened, not with every page
     const [parts, { SyncEngine }] = await Promise.all([factory(user), import("./engine")]);
     if (mine !== opening) return parts.store.close();
     const engine = user
-      ? new SyncEngine({ ...parts, kinds: ENGINE_KINDS, localFields: LOCAL_FIELDS, online: () => (typeof navigator === "undefined" ? true : navigator.onLine) })
+      ? new SyncEngine({ ...parts, kinds: ENGINE_KINDS, localFields: LOCAL_FIELDS, online: () => (typeof navigator === "undefined" ? true : navigator.onLine !== false) })
       : new SyncEngine({ ...parts, kinds: GUEST_KINDS, localOnly: true });
     set({ engine });
     await engine.ready;
     if (mine !== opening) return;
     await importLegacy(engine, !!user);
     if (user && mine === opening) void adoptGuest(engine, () => mine === opening);
+    // the installed app keeps everything of the account on this device (B68 §15): its full download
+    if (user && mine === opening && isInstalled()) void import("./backfill").then((m) => mine === opening && m.backfill.start(user, engine));
   },
   /** Tests: the parts an engine is made of. */
   useFactory(f: Factory | null) {

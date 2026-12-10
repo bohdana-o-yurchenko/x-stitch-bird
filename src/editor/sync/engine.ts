@@ -322,6 +322,14 @@ export class SyncEngine {
       this.again = true;
       return;
     }
+    // the browser says it's offline: no request can go, so none is tried (and retried) — it wakes us when it's back
+    // ("online", wake()). Counted as a failed try, so what waits for the first pull knows it won't come yet.
+    if (this.o.online && !this.o.online()) {
+      this.failures = Math.max(this.failures, 1);
+      this.failingSince ??= this.now();
+      this.statusChanged();
+      return;
+    }
     this.running = true;
     this.statusChanged();
     let wait: number | null = null;

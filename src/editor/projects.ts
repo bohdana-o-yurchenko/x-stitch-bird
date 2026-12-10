@@ -6,7 +6,7 @@ import { today } from "@/core/projects/progress";
 import { stashStore } from "./stash";
 import { wantsStore } from "./wants";
 import type { PatternSummary } from "@/persistence";
-import { accountPictureApi } from "@/persistence";
+import { accountPictureApi, localImages } from "@/persistence";
 import { recordStore, type RecordState } from "./sync/recordStore";
 import { progressStore } from "./progress";
 import { imageId } from "@/persistence/blobs";
@@ -105,8 +105,13 @@ const urls = new Map<string, string>();
 export async function projectPhotoUrl(id: string): Promise<string | null> {
   const had = urls.get(id);
   if (had) return had;
-  const blob = await accountPictureApi.download(id);
-  if (!blob) return null;
+  // this device's copy first (the installed app keeps every one, B68 §15); a download is kept for next time
+  let blob = await localImages.get(id).catch(() => null);
+  if (!blob) {
+    blob = await accountPictureApi.download(id);
+    if (!blob) return null;
+    void localImages.put(blob, { kept: true }).catch(() => {});
+  }
   const url = URL.createObjectURL(blob);
   urls.set(id, url);
   return url;

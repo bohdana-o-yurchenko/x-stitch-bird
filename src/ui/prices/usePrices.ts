@@ -5,7 +5,7 @@ import { useLocale } from "next-intl";
 import type { Currency } from "@/core/stash/prices";
 import { pricesStore, type PricesState } from "@/editor/prices";
 import { useRole } from "../account/useRole";
-import { useSession } from "../account/useSession";
+import { useAccountUser } from "../account/useAccountUser";
 
 const NONE: PricesState = { prices: null, failed: false };
 
@@ -15,9 +15,10 @@ const currencyOf = (locale: string): Currency => (locale === "uk" ? "UAH" : "USD
 /** What one usually pays (BACKLOG B56), stitching's: read once per account. */
 export function usePrices(): PricesState {
   const level = useRole("stitch");
-  const { data } = useSession();
+  // the person signed in — or, before the session is known or offline, the one here last time (W1)
+  const account = useAccountUser();
   const locale = useLocale();
-  const user = level === "none" ? null : (data?.user?.id ?? null);
+  const user = level === "none" ? null : account;
   useEffect(() => pricesStore.load(user, currencyOf(locale)), [user, locale]);
   const s = useSyncExternalStore(pricesStore.subscribe, pricesStore.get, () => NONE);
   return user ? s : NONE;

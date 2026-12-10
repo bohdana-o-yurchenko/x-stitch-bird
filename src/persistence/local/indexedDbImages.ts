@@ -5,17 +5,29 @@ import { run } from "./indexedDb";
 interface StoredImage {
   blob: Blob;
   created: number;
+  /** A project's photo, downloaded for offline (B68 §15): nothing in the pattern records names it. */
+  kept?: boolean;
 }
 
 /** Pictures saved within this window are never collected: their record may not be saved yet. */
 const GRACE_MS = 60 * 60_000;
 
 export const indexedDbImageRepository: ImageRepository = {
-  async put(blob) {
+  async put(blob, o) {
     const id = await imageId(blob);
     const existing = await run<StoredImage>("images", "readonly", (s) => s.get(id));
-    if (!existing) await run("images", "readwrite", (s) => s.put({ blob, created: Date.now() } satisfies StoredImage, id));
+    if (!existing) await run("images", "readwrite", (s) => s.put({ blob, created: Date.now(), ...(o?.kept ? { kept: true } : {}) } satisfies StoredImage, id));
+    else if (o?.kept && !existing.kept) await run("images", "readwrite", (s) => s.put({ ...existing, kept: true } satisfies StoredImage, id));
     return id;
+  },
+  async keepOnly(ids) {
+    const keep = new Set(ids);
+    const keys = ((await run<IDBValidKey[]>("images", "readonly", (s) => s.getAllKeys())) ?? []) as string[];
+    for (const id of keys) {
+      if (keep.has(id)) continue;
+      const img = await run<StoredImage>("images", "readonly", (s) => s.get(id));
+      if (img?.kept) await run("images", "readwrite", (s) => s.put({ blob: img.blob, created: img.created } satisfies StoredImage, id));
+    }
   },
   async get(id) {
     return (await run<StoredImage>("images", "readonly", (s) => s.get(id)).catch(() => undefined))?.blob ?? null;
@@ -31,7 +43,7 @@ export const indexedDbImageRepository: ImageRepository = {
     for (const id of keys) {
       if (used.has(id)) continue;
       const img = await run<StoredImage>("images", "readonly", (s) => s.get(id));
-      if (img && now - img.created > GRACE_MS) await run("images", "readwrite", (s) => s.delete(id));
+      if (img && !img.kept && now - img.created > GRACE_MS) await run("images", "readwrite", (s) => s.delete(id));
     }
   },
 };

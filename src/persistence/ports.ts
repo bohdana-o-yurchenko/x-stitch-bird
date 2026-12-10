@@ -46,6 +46,8 @@ export interface SaveOptions {
   base?: number | null;
   window?: string;
   localOnly?: boolean;
+  /** This browser's copy is the account's, as of this time (a download, B68 §15): kept with that date, not now. */
+  at?: number;
 }
 
 export interface PatternRepository {
@@ -103,7 +105,10 @@ export interface PdfFile {
  * above — so moving a window or nudging an underlay never rewrites the picture itself.
  */
 export interface ImageRepository {
-  put(blob: Blob): Promise<string>;
+  /** `kept`: never collected while marked so (a project's photo: no pattern record names it). */
+  put(blob: Blob, o?: { kept?: boolean }): Promise<string>;
+  /** Only these stay marked kept (the photos the projects use now). */
+  keepOnly?(ids: readonly string[]): Promise<void>;
   get(id: string): Promise<Blob | null>;
   /** Removes pictures nothing refers to any more (keeps very recent ones that may not be saved yet). */
   collectGarbage(): Promise<void>;

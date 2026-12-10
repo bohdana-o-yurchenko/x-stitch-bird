@@ -3042,6 +3042,13 @@
     "signOutTitle": "{n, plural, one {# change hasn't} other {# changes haven't}} reached your account yet",
     "signOutBody": "They stay on this device and go up the next time you sign in here.",
     "signOutAnyway": "Sign out anyway",
-    "waitForSync": "Wait for sync"
+    "waitForSync": "Wait for sync",
+    "downloading": "Downloading for offline · {done} / {total}",
+    "backfillTitle": "On this device",
+    "backfillRunning": "Downloading everything to use offline: {done} of {total}.",
+    "backfillPaused": "Paused while offline: {done} of {total}. It goes on when you're back online.",
+    "backfillFailed": "{n, plural, one {# item couldn't be downloaded} other {# items couldn't be downloaded}}.",
+    "backfillReady": "Everything is on this device.",
+    "backfillDone": "Everything is on this device — it works offline now."
   }
 }

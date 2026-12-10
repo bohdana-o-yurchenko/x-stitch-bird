@@ -132,8 +132,8 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
       )}
       {showToEditor && <EditorLink className={cx(pending && s.ifSignedOut)} />}
       <span className={s.spacer} />
-      {(!!user || pending) && <StorageMeter signedIn={!!user} className={cx(s.barStorage, pending && s.ifSignedIn)} />}
       <SyncStatus />
+      {(!!user || pending) && <StorageMeter signedIn={!!user} className={cx(s.barStorage, pending && s.ifSignedIn)} />}
       <PagesMenu />
       {pending
         ? <AccountSkeleton />

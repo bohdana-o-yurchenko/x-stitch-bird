@@ -1,4 +1,5 @@
 import { PAGES } from "@/core/nav/pages";
+import { THUMBS_CACHE } from "@/core/storageKey";
 
 /*
  * The service workers (B68 step C, §14; ported from archive/offline-app, SPEC §15.53), made once while the app is built.
@@ -22,6 +23,8 @@ export interface OfflineConfig {
   home: string;
   /** Everything else saved ahead, from the site's root. */
   assets: string[];
+  /** Pages with an id, in every language, without it (`/uk/projects`): saved once at the stand-in id. */
+  shells?: string[];
 }
 
 /** The app's pages that need no id (after the language), from the pages' list — each opens without the internet. */
@@ -30,8 +33,19 @@ export const OFFLINE_PAGES = Object.values(PAGES).map((p) => p.path.replace(/\/\
 /** Every page in every language. */
 export const offlinePages = (locales: readonly string[]) => locales.flatMap((l) => OFFLINE_PAGES.map((p) => `/${l}${p}`));
 
+/**
+ * Pages with an id whose content is drawn in the browser from this device's data (a project's): one copy, saved at
+ * the stand-in id, opens any of them without the internet; the page reads the real id from the address.
+ */
+export const OFFLINE_SHELLS = [PAGES.project.path].map((p) => p.replace(/\/\[[^\]]+\]$/, ""));
+/** The id the shells are saved at (no project has it: ids are random letters and digits). */
+export const STAND_IN_ID = "_";
+export const offlineShells = (locales: readonly string[]) => locales.flatMap((l) => OFFLINE_SHELLS.map((p) => `/${l}${p}`));
+
 /** Saved copies' names start with this; the version follows. */
 export const CACHE_PREFIX = "xbird-";
+/** The patterns' thumbnails, kept across versions (each address names its picture's version: it never changes). */
+export { THUMBS_CACHE };
 
 /** The one page a tab gets offline when the app isn't installed (its texts in each language: no app files needed). */
 const OFFLINE_TEXT: Record<string, { title: string; body: string }> = {
@@ -72,8 +86,13 @@ const CACHE = PREFIX + ${JSON.stringify(c.version)};
 const HOME = ${JSON.stringify(c.home)};
 const PAGES = new Set(${JSON.stringify(c.pages)});
 const ASSETS = ${JSON.stringify(c.assets)};
+const SHELLS = ${JSON.stringify(c.shells ?? [])};
+const STAND_IN = ${JSON.stringify(STAND_IN_ID)};
 const SAVED = new Set(ASSETS);
 const BUILD = "/_next/static/";
+const THUMBS = ${JSON.stringify(THUMBS_CACHE)};
+// a pattern's thumbnail at its version (B68 §15): kept for good once seen
+const THUMB = (p) => p.startsWith("/api/patterns/") && p.endsWith("/preview") && p.split("/").length === 5;
 ${offlinePageScript()}
 
 // a page reached through a redirect can't answer a navigation as it is
@@ -89,6 +108,7 @@ self.addEventListener("install", (event) => {
     await Promise.all([
       ...ASSETS.map(async (url) => cache.put(url, (url.startsWith(BUILD) && (await caches.match(url))) || (await download(url)))),
       ...[...PAGES].map(async (url) => cache.put(url, await download(url))),
+      ...SHELLS.map(async (shell) => cache.put(shell + "/" + STAND_IN, await download(shell + "/" + STAND_IN))),
     ]);
     // taking over from the tiny worker (just installed here) isn't an update: at once; a new version waits for Reload
     const active = self.registration && self.registration.active;
@@ -117,6 +137,19 @@ async function page(path, request) {
   return (await saved(path)) || fetch(request);
 }
 
+async function thumb(request) {
+  const cache = await caches.open(THUMBS);
+  const hit = await cache.match(request.url);
+  if (hit) return hit;
+  const res = await fetch(request);
+  // only the picture itself (not a redirect to another one, not an error)
+  if (res.ok && !res.redirected) cache.put(request.url, res.clone()).catch(() => {});
+  return res;
+}
+
+// a page with an id (a project's): the shell it's drawn in, or null
+const shellOf = (path) => SHELLS.find((s) => path.startsWith(s + "/") && !path.slice(s.length + 1).includes("/")) || null;
+
 async function file(path, request) {
   const hit = await saved(path);
   if (hit) return hit;
@@ -137,11 +170,14 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     if (path === "/") event.respondWith(fetch(request).catch(() => Response.redirect(new URL(HOME, url).href, 302)));
     else if (PAGES.has(path)) event.respondWith(page(path, request));
-    // a page of its own (a project's): the network, else the offline page
+    // a page with an id (a project's): the network; without it, the saved shell (it reads the id from the address)
+    else if (shellOf(path)) event.respondWith(fetch(request).catch(async () => (await saved(shellOf(path) + "/" + STAND_IN)) || offlinePage(path)));
+    // any other page: the network, else the offline page
     else event.respondWith(fetch(request).catch(() => offlinePage(path)));
     return;
   }
   if (path.startsWith(BUILD) || SAVED.has(path)) event.respondWith(file(path, request));
+  else if (THUMB(path) && url.searchParams.get("v")) event.respondWith(thumb(request));
 });
 `;
 }

@@ -1,0 +1,20 @@
+/* A determinate bar (Progress): the track keeps its size; the fill grows by transform only. */
+.track {
+  display: block;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line2);
+}
+.sm {
+  height: 2px;
+}
+.md {
+  height: 6px;
+}
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--ease-out);
+}

@@ -1,7 +1,7 @@
 import type { UnderlayData } from "@/core/underlay/underlay";
 import { imageId } from "../blobs";
 import type { ImageRepository, PictureSync, ReferenceRepository, RefWindowData, UnderlayRepository } from "../ports";
-import { account } from "./accountPatterns";
+import { account, accountUsageApi } from "./accountPatterns";
 import { patternBooks, patternsReady } from "../local/patternDb";
 
 /*
@@ -95,6 +95,8 @@ export const accountPictureApi = {
       return false;
     }
     const done = await call(pictureUrl(id), { method: "PUT" });
+    // the photos' room changed
+    accountUsageApi.forget();
     if (done?.status === 413) return (await done.json()) as { used: number; max: number };
     return !!done?.ok;
   },
