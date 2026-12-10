@@ -10,7 +10,7 @@
 RELEASING.md's compatibility rules (optional fields only, or ask first).
 
 **How this file is ordered.** Open work goes from "do first" to "most out of scope":
-1. Before the next release — bugs found on the dev preview
+1. Before the next release — bugs found on the dev preview, and decisions
 2. Quick wins
 3. Bigger features
 4. Big reworks
@@ -112,25 +112,15 @@ Older (details below):
 - **B62 Billing** (the rest of B62; built: SPEC §15.95) — payments for Pro: the provider (UAH and foreign cards,
   recurring), the FOP setup, the pages to pay and cancel; payments only set the `account_plans` row (§15.68). A short
   pricing section on the landing page once Pro can be bought. Pro's longer version history (~3 months) still to do. — L
-- **B63 Audit of browser storage.** For signed-in users: what do we keep in the browser and why? Needed before B68. —
-  S–M
-
-  
-
+- **B68, what's left** (the rest is built — DONE.md; the plan is `docs/b68-architecture-audit.md` §8):
+  - **019** — after a release with no old clients left: drop `threads`, `user_specials`, `user_presets`,
+    `reader_checks`, `user_tips` and their wrapper routes. Breaks old tabs only — **ask first**; a MAJOR note.
+  - Describe it in SPEC (its own §15.x): the local database and sync, the sync status, offline when installed, the
+    app as one document. — S
 - **B66 Bird pictures.** A finished-project animation (a custom gif), a bird for empty pages, a bird for error
   pages. Needs the drawings first. — M
 - **B67 Test projects and the stash by real use.** It probably won't be very friendly at first; actual use will show
   what to change. — ongoing
-- **B21 Opening without the internet** — the old `offline-app` branch is archived (tag `archive/offline-app`); its
-  service worker is ported in B68 step C (audit §14.1). — M
-- **B68 Local-first app: fast, optimistic, works offline.**
-  - The app always reads and writes a local database in the browser (IndexedDB, or SQLite in the browser); a sync
-    engine sends changes to the server in the background. Every action shows at once.
-  - Should be doable: the server has one table for items plus users' JSON.
-  - Hard part: **merging** — whole stashes and whole projects changed on two devices, or offline and then online.
-  - Covers: "the whole app works offline", the installed local app, and bugs like B52. — XL
-  - **Speed** (audit §19): step **P** first — the load numbers (`tests/perf/load.perf.ts`, a baseline before B) and
-    the bundle check — done: baseline in audit §19.3; found 97 KB gz of export code on every page (W5) and every pattern document downloaded for colour uses (W6); then the cheap wins in steps A and B.
 
 ---
 
@@ -140,9 +130,9 @@ Older (details below):
   engine, same server. — XL
 
 **What it needs first**
-1. **B68** — the local-first data and sync engine. This is what makes the app "easy": same model, same engine, same
-   server.
-2. **B63** and **B21** — storage audited, offline working on the web.
+1. ~~B68~~ built (2026-12-10, `offline-first`): the local-first data and sync engine — same model, same engine, same
+   server (019 still to come).
+2. ~~B63, B21~~ built (2026-12-10): storage audited, offline working on the web.
 3. The model in `core/` (stash, projects, calculator, progress) usable outside the web app, with no browser-only parts.
 4. **B67** — projects and the stash settled by real use, so the app isn't built on something about to change.
 5. ~~B65~~ built (2026-12-08): the design is settled — one part per kind (B64), no layout shift, one way to wait, fail and change (B65).
@@ -315,12 +305,6 @@ other brands (conversion chart, else nearest by CIEDE2000), lighter / darker and
 From §15.25 ("later"). A link that shows a pattern read-only, without an account. **Decide first**: the privacy
 policy and the support page say today that the app can't publish or share patterns, and designers' copyright
 matters — would need the policy rewritten, links that can be revoked, and probably only for one's own designs.
-
-### B21. Opening without the internet — installed app, phase 2 (§15.50) — M · **part of B68 step C**
-First built on the `offline-app` branch (SPEC §15.53 there), which fell 114 commits behind and was deleted on
-2026-12-09. Its commit is kept as the tag **`archive/offline-app`**. What's ported and what isn't: audit
-`docs/b68-architecture-audit.md` §14.1 — the service worker, its registration and the remembered user are reused;
-its offline page states are replaced by B68's sync status and the "offline only when installed" policy.
 
 ### B22. PCStitch `.pat` import (§15.27, ranked 3rd) — M–L
 Older and needs more reverse engineering than `.xsd` (KXStitch reads it too). Same rules as the `.xsd` import

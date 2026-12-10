@@ -141,3 +141,22 @@
   takes its type, count and material (SPEC §15.103).
 - **Fabrics, simpler**: no material (the type says it), no article number in one's own fabrics — the catalogue keeps
   Zweigart's, for ordering; ids by maker, fabric and count (`fabric:zweigart-lugana-25/101`) (SPEC §15.69).
+
+**2026-12-09 – 10** (`offline-first` branch, not released; plan and decisions: `docs/b68-architecture-audit.md`)
+- **B68** Local-first: every page reads and writes a database in this browser (one per owner), and a sync engine sends
+  the changes behind — every action shows at once, nothing is lost offline or on a failed save. Merging: each change is
+  a named one, redone on the server's copy when the item changed elsewhere (tested with a fuzz of three devices). On
+  it: the stash, wants, projects and progress, prices (one record per key), one's own floss, beads and fabrics, special
+  stitches, presets, reader checks and tips; patterns' bookkeeping too. One sync status in the header. Server: a
+  per-user change counter, tombstones, pull / push by record, pattern headers with per-colour uses, `picture_uses`
+  (migrations 015–018). Left: 019 (dropping the old tables, after a release) — BACKLOG §4.
+- **B21** Works without the internet: a tiny service worker for any visit; the installed app downloads everything on
+  its first open and then works offline. The app is one document — its pages are chosen in the browser, nothing asked
+  of the server between them.
+- **B63** Browser storage audited (audit §20): every localStorage key registered with its class
+  (`core/storageKey.ts`); the person's data moved to the local database, old keys read once and removed.
+- Speed (audit §19): the load numbers and their baseline (`tests/perf/load.perf.ts`); export code off every page (W5).
+- Internal name `stitchwork` → **`xbird`**: package, storage keys, IndexedDB, files written as `.xbird` (old names
+  still read).
+- Safety before the release: stash saves retried, never dropped; record cleaners keep fields a newer app added; a
+  length limit on every text field.
