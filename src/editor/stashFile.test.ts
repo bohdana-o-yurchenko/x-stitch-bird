@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { emptyThread, type StashItem } from "@/core/stash/stash";
 import type { Item } from "@/core/sync/rebase";
 
-vi.mock("@/persistence", () => ({ account: { signedIn: true }, accountItems: () => ({}) }));
+vi.mock("@/persistence", () => ({ account: { signedIn: true } }));
 
 const { memoryServer } = await import("../../tests/support/memoryAccount");
 // the account's stash before the file comes

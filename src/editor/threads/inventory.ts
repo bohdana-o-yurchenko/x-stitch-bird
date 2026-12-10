@@ -2,11 +2,13 @@ import { ORGANIZER } from "@/core/pattern/brands";
 import { DEMO_KREINIK } from "@/core/pattern/demo";
 import type { CustomColor, Pattern } from "@/core/pattern/types";
 import { invalidateColors } from "@/core/pattern/resolve";
-import { accountPatternApi, accountThreadApi } from "@/persistence";
+import { accountPatternApi } from "@/persistence";
+import { OWN_COLOURS, readKinds, saveOwnColour } from "../sync/kinds";
 import type { Editor } from "../createEditor";
 
 /*
- * Your own threads and beads, signed in (SPEC §15.28): the inventory in the account, offered in every pattern.
+ * Your own threads and beads, signed in (SPEC §15.28): the inventory in the account, offered in every pattern — read
+ * from this device and written there (the records engine, B69 H4), so it's there offline too.
  * A pattern keeps a copy of each one it uses (`customs`), so files stay whole; the inventory's version is the one
  * kept up to date. Signed out there is no inventory: custom colours live in their pattern only. So do the colours of a
  * pattern's own palette (SPEC §15.52): they never join the inventory, whoever is signed in.
@@ -32,12 +34,12 @@ export class ThreadInventory {
     this.ed.store.setState({ inventory: list });
   }
 
-  /** Signed in: fetch the inventory, then take in the open pattern's own threads. Signed out: none. */
+  /** Signed in: read the inventory, then take in the open pattern's own threads. Signed out: none. */
   async load() {
     if (!this.ed.state.account) return this.set(null);
     // asked before the open pattern is saved to the account: work made signed out isn't there yet
     const p = this.ed.doc, known = this.mayJoin(p).length ? this.inAccount(p.id) : undefined;
-    const list = await accountThreadApi.list();
+    const list = await readKinds<CustomColor>(OWN_COLOURS);
     if (!list) return;
     this.set(list);
     await this.withPattern(this.ed.doc, this.ed.doc === p ? known : undefined);
@@ -78,7 +80,7 @@ export class ThreadInventory {
     }
     if (!join.length || (await (known ?? this.inAccount(p.id)))) return;
     const saved: CustomColor[] = [];
-    for (const c of join) if (await accountThreadApi.save(c)) saved.push(c);
+    for (const c of join) if (await saveOwnColour(c)) saved.push(c);
     this.set([...(this.list ?? []), ...saved]);
     // a file brought threads or beads of its own: they're in the account now, and the user is told (SPEC §15.42)
     if (saved.length) this.ed.toast("toasts.ownAdded", { count: saved.length, names: saved.map((c) => `${c.brand} ${c.code}`).join(", ") });
@@ -87,7 +89,7 @@ export class ThreadInventory {
   /** Created or changed in the editor: the inventory gets it too (signed in). */
   async save(c: CustomColor) {
     if (!this.list || isProjectColour(c)) return;
-    if (!(await accountThreadApi.save(c))) return;
+    if (!(await saveOwnColour(c))) return this.ed.toast("toasts.ownNotSaved", { name: `${c.brand} ${c.code}` });
     this.set([...this.list.filter((x) => x.id !== c.id), c]);
   }
 

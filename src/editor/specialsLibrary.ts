@@ -47,8 +47,6 @@ export async function syncLibrary(): Promise<SpecialDef[]> {
   return clean(await itemsWhenOpen("special"));
 }
 
-/** Signing out: nothing to do — the account's database closes, the guest's opens (B68 §7.1). */
-export function forgetAccountSpecials() {}
 
 /** Every special stitch there is to turn on: the built-in ones, then your own (SPEC §15.63 — on is all of them). */
 export const everySpecialId = (): string[] => [...BUILT_IN_SPECIALS.map((d) => d.id), ...savedLibrary().map((d) => d.id)];

@@ -46,8 +46,6 @@ export async function syncPresets(): Promise<UsesPreset[]> {
   return clean(await itemsWhenOpen("preset"));
 }
 
-/** Signing out: nothing to do — the account's database closes, the guest's opens (B68 §7.1). */
-export function forgetAccountPresets() {}
 
 /** The preset a new pattern was last made with (built in or mine), if it's still there. */
 export function lastPreset(): string | null {

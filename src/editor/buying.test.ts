@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/persistence", () => ({
   account: { signedIn: true },
   accountPictureApi: {},
-  accountItems: () => ({ list: async () => [], save: async () => true, remove: async () => true, change: async () => true }),
 }));
 vi.mock("@/persistence/blobs", () => ({ imageId: async () => "img:x" }));
 vi.mock("@/platform/images", () => ({}));

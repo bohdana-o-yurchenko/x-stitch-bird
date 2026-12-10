@@ -644,6 +644,7 @@
     "keyHeading": "{name}  —  key"
   },
   "toasts": {
+    "ownNotSaved": "Couldn’t keep {name} in your own colours — it’s in this pattern only",
     "patternGone": "“{name}” was deleted on another device",
     "patternBack": "“{name}” was deleted on another device — your changes brought it back",
     "needKeyEmpty": "Add something to your key first — click “+ Add to key”",

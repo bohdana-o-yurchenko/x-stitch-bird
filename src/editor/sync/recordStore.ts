@@ -49,7 +49,8 @@ export function recordStore<T extends { id: string }>(kind: ItemKindId, o: { loc
     if (!e) throw new Error("Not signed in");
     return e;
   };
-  const ok = (p: Promise<unknown>) => p.then(() => true, () => false);
+  // (async: no engine is a "not done" too, not a throw)
+  const ok = (p: () => Promise<unknown>) => Promise.resolve().then(p).then(() => true, () => false);
   const localOnly = (patch: Record<string, unknown>) => !!o.local && Object.keys(patch).every((k) => o.local!.includes(k));
 
   return {
@@ -69,7 +70,7 @@ export function recordStore<T extends { id: string }>(kind: ItemKindId, o: { loc
       accountSync.get().engine?.wake();
     },
     /** A new item, or one replaced whole. */
-    put: (item: T): Promise<boolean> => ok(engine().apply(kind, item.id, `${kind}.put`, [item])),
+    put: (item: T): Promise<boolean> => ok(() => engine().apply(kind, item.id, `${kind}.put`, [item])),
     /** An item changed: only what `change` changed goes up (a patch). */
     async update(id: string, change: Partial<T> | ((x: T) => T)): Promise<boolean> {
       const was = state.items?.get(id) ?? (engine().get(kind, id) as T | null);
@@ -77,16 +78,16 @@ export function recordStore<T extends { id: string }>(kind: ItemKindId, o: { loc
       const next = typeof change === "function" ? change(was) : { ...was, ...change };
       const patch = diffPatch(was as unknown as Item, next as unknown as Item);
       if (!Object.keys(patch).length) return true;
-      if (localOnly(patch)) return ok(engine().setLocal(kind, id, next as unknown as Item));
-      return ok(engine().apply(kind, id, `${kind}.patch`, [patch]));
+      if (localOnly(patch)) return ok(() => engine().setLocal(kind, id, next as unknown as Item));
+      return ok(() => engine().apply(kind, id, `${kind}.patch`, [patch]));
     },
-    remove: (id: string): Promise<boolean> => ok(engine().apply(kind, id, `${kind}.remove`, [])),
+    remove: (id: string): Promise<boolean> => ok(() => engine().apply(kind, id, `${kind}.remove`, [])),
     /** Many at once, written together. */
-    change: (put: T[], remove: string[]): Promise<boolean> => ok(engine().applyMany([
+    change: (put: T[], remove: string[]): Promise<boolean> => ok(() => engine().applyMany([
       ...put.map((item) => ({ kind, id: item.id, change: `${kind}.put`, args: [item] as unknown[] })),
       ...remove.map((id) => ({ kind, id, change: `${kind}.remove`, args: [] as unknown[] })),
     ])),
     /** Several named changes at once (other kinds' too). */
-    applyMany: (changes: { kind?: ItemKindId; id: string; change: string; args: unknown[] }[]) => ok(engine().applyMany(changes.map((c) => ({ kind, ...c })))),
+    applyMany: (changes: { kind?: ItemKindId; id: string; change: string; args: unknown[] }[]) => ok(() => engine().applyMany(changes.map((c) => ({ kind, ...c })))),
   };
 }

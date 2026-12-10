@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/persistence", () => ({ account: { signedIn: true }, accountItems: () => ({}) }));
+vi.mock("@/persistence", () => ({ account: { signedIn: true } }));
 
 const { memoryServer } = await import("../../tests/support/memoryAccount");
 const { accountSync } = await import("./sync/account");

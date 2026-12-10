@@ -12,6 +12,7 @@ import { Modal } from "./widgets";
 import { showToast } from "./PageToast";
 import { Button, IconButton, Menu, Popover, Progress, Tag, cx } from "../kit";
 import { backfill, type BackfillState } from "@/editor/sync/backfill";
+import { onStashNotSaved } from "@/editor/stash";
 import { patternEvents } from "@/editor/sync/patternOwner";
 import s from "./sync.module.css";
 import { applyUpdate, startOffline, updateReady, watchUpdate } from "../install/offline";
@@ -107,6 +108,8 @@ export function SyncStatus({ compact }: { compact?: boolean } = {}) {
   useSyncToasts(engine);
   // (the editor says these itself: it has its own toasts)
   usePatternToasts(!compact);
+  const tc = useTranslations("common");
+  useEffect(() => onStashNotSaved(() => showToast(tc("notSaved"))), [tc]);
   const down = useBackfill();
   if (!user || !status) {
     return (

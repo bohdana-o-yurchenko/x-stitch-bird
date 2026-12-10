@@ -6,7 +6,6 @@ const server = vi.hoisted(() => ({ change: async (): Promise<boolean> => true })
 vi.mock("@/persistence", () => ({
   account: { signedIn: true },
   accountPictureApi: {},
-  accountItems: () => ({ list: async () => [], save: async () => true, remove: async () => true, change: () => server.change() }),
 }));
 vi.mock("@/persistence/blobs", () => ({ imageId: async () => "img:x" }));
 vi.mock("@/platform/images", () => ({}));

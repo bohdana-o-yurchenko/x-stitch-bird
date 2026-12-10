@@ -4,7 +4,6 @@ import { checkPatternKeeper, patternKeeperPdf } from "@/core/formats/pdf/pattern
 import type { Translate } from "@/core/labels/keyLabel";
 import { SUITES } from "@/core/readerCheck/suites";
 import type { CheckKind, CheckRun, CheckSuite } from "@/core/readerCheck/types";
-import type { CheckSaved } from "@/persistence";
 import { applyWhenOpen, firstReadFailed, itemsNow, itemsWhenOpen, whenOpenFor } from "./sync/open";
 import { accountSync } from "./sync/account";
 
@@ -20,7 +19,9 @@ import { pdfFonts } from "./actions/importExport";
  * like, up to the account's limit).
  */
 
-export type { CheckKind, CheckRun, CheckSaved, CheckSuite };
+export type { CheckKind, CheckRun, CheckSuite };
+/** `full`: the account keeps its most. */
+export type CheckSaved = "saved" | "full" | "failed";
 
 const built = new Map<CheckKind, CheckSuite>();
 /** A kind's test chart, made once. */

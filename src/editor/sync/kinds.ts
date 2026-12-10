@@ -1,4 +1,5 @@
 import type { ItemKindId } from "@/core/items/items";
+import type { CustomColor } from "@/core/pattern/types";
 import type { Item } from "@/core/sync/rebase";
 import { accountSync } from "./account";
 
@@ -66,3 +67,10 @@ export async function removeItem(kinds: readonly ItemKindId[], id: string): Prom
     return false;
   }
 }
+
+/** One's own floss and beads (SPEC §15.28): two kinds, read together. */
+export const OWN_COLOURS = ["floss", "bead"] as const;
+
+/** One of them kept — the pages' and the editor's one way in; false only when this device couldn't keep it. */
+export const saveOwnColour = (c: CustomColor): Promise<boolean> =>
+  putItem(c.kind === "thread" ? "floss" : "bead", c as unknown as Item, c.kind === "thread" ? "bead" : "floss");

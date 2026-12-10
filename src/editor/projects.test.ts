@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { newProject, type Project } from "@/core/projects/projects";
 
-vi.mock("@/persistence", () => ({ account: { signedIn: true }, accountPictureApi: {}, accountItems: () => ({}) }));
+vi.mock("@/persistence", () => ({ account: { signedIn: true }, accountPictureApi: {} }));
 vi.mock("@/persistence/blobs", () => ({ imageId: async () => "img:x" }));
 vi.mock("@/platform/images", () => ({}));
 

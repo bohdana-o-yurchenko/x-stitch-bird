@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PatternFile } from "@/core/formats/json/serialize";
 import type { PatternRepository, PatternSummary } from "../ports";
 import { account, accountApi, accountList, accountPatternApi, accountRevs, accountUsageApi, changed as forgetAccountReads, withAccount } from "./accountPatterns";
-import { accountThreadApi } from "./accountThreads";
 import { patternEvents } from "./patternEvents";
 import { liveApi, versionApi } from "./livePatterns";
 
@@ -222,30 +221,6 @@ describe("the list of patterns: this browser's and the account's together", () =
     await repo.catchUp!();
     const puts = fetchMock.mock.calls.filter((c) => c[1]?.method === "PUT").map((c) => c[0]);
     expect(puts).toEqual(["/api/patterns/cut"]);
-  });
-});
-
-describe("the account's threads and beads", () => {
-  const c = { id: "custom:a", kind: "thread" as const, brand: "Anchor", code: "403", name: "Black", hex: "#111111" };
-
-  it("lists, saves only the fields the account keeps, and deletes", async () => {
-    fetchMock.mockResolvedValueOnce(json([c]));
-    expect(await accountThreadApi.list()).toEqual([c]);
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
-    expect(await accountThreadApi.save({ ...c, series: "Étoile", extra: 1 } as never)).toBe(true);
-    expect(JSON.parse(fetchMock.mock.calls[1]![1].body)).toEqual({ ...c, series: "Étoile" });
-    expect(fetchMock.mock.calls[1]![0]).toBe("/api/threads/custom%3Aa");
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
-    expect(await accountThreadApi.remove("custom:a")).toBe(true);
-  });
-
-  it("false or null when refused, offline or signed out — never a throw", async () => {
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 400 }));
-    expect(await accountThreadApi.save(c)).toBe(false);
-    fetchMock.mockRejectedValueOnce(new Error("offline"));
-    expect(await accountThreadApi.list()).toBeNull();
-    account.signedIn = false;
-    expect(await accountThreadApi.remove("x")).toBe(false);
   });
 });
 

@@ -11,21 +11,19 @@ import { usedSpecials } from "@/core/specials/specials";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import type { CustomColor } from "@/core/pattern/types";
 import { pictureIdsOf } from "@/persistence";
-import { account, accountApi, accountPatternApi, accountThreadApi, accountUsageApi, createPersistence, versionApi, type AccountUsage, type Persistence, type PatternSummary, accountList, patternEvents } from "@/persistence";
+import { account, accountApi, accountPatternApi, accountUsageApi, createPersistence, versionApi, type AccountUsage, type Persistence, type PatternSummary, accountList, deleteOwnerDb, patternEvents, setPatternOwner } from "@/persistence";
 import { downloadFile } from "@/platform/files";
 import type { Translate } from "@/core/labels/keyLabel";
 import type { ImageFormat } from "./actions/importExport";
 import { PATTERN_EXT, safeName } from "./actions/fileNames";
 import { shoppingList } from "@/core/calculator/shopping";
 import { ImageService } from "./images/ImageService";
-import { forgetAccountPresets } from "./presetsLibrary";
-import { forgetAccountSpecials } from "./specialsLibrary";
 import { isProjectColour, sameThread } from "./threads/inventory";
-import { fetchCached, forgetCached, forgetCachedKey, peek } from "./sessionCache";
-import { peekKinds, putItem, readKinds, removeItem } from "./sync/kinds";
+import { fetchCached, forgetCached, peek } from "./sessionCache";
+import { accountSync } from "./sync/account";
+import { OWN_COLOURS, peekKinds, readKinds, removeItem, saveOwnColour } from "./sync/kinds";
 
 /** One's own colours' kinds in the records (B68 016). */
-const OWN_COLOURS = ["floss", "bead"] as const;
 
 /*
  * What exports and reads files (every exporter, the chart renderer, the PDF and .oxs readers) comes by import() when
@@ -73,8 +71,6 @@ const PREVIEW_SIZE = 480;
  * them when it's one of those. Patterns only here stay; nothing goes if the account can't be reached. The ids gone.
  */
 export async function forgetAccountHere(persistence: Persistence): Promise<string[]> {
-  forgetAccountSpecials();
-  forgetAccountPresets();
   forgetCached();
   // the thumbnails the installed app kept (B68 §15)
   void globalThis.caches?.delete(THUMBS_CACHE).catch(() => {});
@@ -165,9 +161,7 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
     /** The own threads this device has (undefined: not yet) — to draw the page at once. */
     peekThreads: () => peekKinds<CustomColor>(OWN_COLOURS),
     /** Kept here at once, synced behind; false only when this device couldn't keep it. */
-    async saveThread(c: CustomColor): Promise<boolean> {
-      return putItem(c.kind === "thread" ? "floss" : "bead", c as never, c.kind === "thread" ? "bead" : "floss");
-    },
+    saveThread: saveOwnColour,
     async removeThread(id: string): Promise<boolean> {
       return removeItem(OWN_COLOURS, id);
     },
@@ -197,10 +191,17 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
      */
     async deleteAccount(email: string): Promise<boolean> {
       const theirs = (await persistence.patterns.list().catch(() => [])).filter((p) => p.where !== "browser").map((p) => p.id);
+      const user = accountSync.get().user;
       if (!(await accountApi.remove(email))) return false;
       for (const id of theirs) await persistence.patterns.remove(id).catch(() => {});
       const draft = await persistence.draft.load().catch(() => null);
       if (draft && theirs.includes(draft.id)) await persistence.draft.clear?.();
+      // its database goes too (B68 §13.1 D3) — what's only on this device moved out of it first
+      if (user) {
+        await setPatternOwner(null, user).catch(() => {});
+        await accountSync.use(null);
+        await deleteOwnerDb(user);
+      }
       return true;
     },
 
@@ -449,9 +450,8 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
         if (!up.ok && up.limit) return { moved: done, limit: up.limit };
         if (!up.ok) continue;
         // its own threads and beads come along (SPEC §15.28); opened later, it's one the account knows
-        const own = await accountThreadApi.list();
-        if (own) for (const c of Object.values(doc.customs ?? {})) if (!isProjectColour(c) && !own.some((x) => x.id === c.id || sameThread(x, c))) await accountThreadApi.save(c);
-        forgetCachedKey("threads");
+        const own = await readKinds<CustomColor>(OWN_COLOURS);
+        if (own) for (const c of Object.values(doc.customs ?? {})) if (!isProjectColour(c) && !own.some((x) => x.id === c.id || sameThread(x, c))) await saveOwnColour(c);
         persistence.pictures?.push(id);
         const canvas = await drawPreview(id).catch(() => null);
         if (canvas) await new Promise<void>((ok) => canvas.toBlob((b) => void (b ? accountPatternApi.putPreview(id, b) : Promise.resolve()).finally(ok), "image/png"));

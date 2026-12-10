@@ -124,3 +124,36 @@ test("installed, signed in: every pattern is downloaded on the first open, with 
   }
   await context.setOffline(false);
 });
+
+// B69 H4: the editor's own threads come from this device and are kept there
+test("installed, offline: the editor's key offers one's own floss; one added there is in the account once back", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  const account = await signedInAccount(context);
+  seed(account.server, "floss", [{ id: "custom:mine", kind: "thread", brand: "DMC", code: "310-old", name: "Old black", hex: "#111111" }]);
+  await asInstalled(context);
+  await openEditor(page);
+  await expect.poll(() => page.evaluate(async () => {
+    const r = await navigator.serviceWorker.getRegistration("/");
+    return r?.active?.scriptURL.endsWith("/sw-app.js") && r.active.state === "activated";
+  }), { timeout: 90_000 }).toBe(true);
+  await expect.poll(() => page.evaluate(() => ((window.__xbird!.state as unknown as { inventory: unknown[] | null }).inventory ?? []).length)).toBe(1);
+  await context.unrouteAll({ behavior: "ignoreErrors" });
+  await context.setOffline(true);
+  await page.reload();
+  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  const form = page.getByTestId("key-form");
+  await page.getByPlaceholder("Search DMC colours").fill("310-old");
+  await expect(form.locator("[data-id='custom:mine']")).toBeVisible();
+  await page.getByPlaceholder("Search DMC colours").fill("");
+  await form.getByRole("button", { name: "+ Custom thread" }).click();
+  await form.getByLabel("Code").fill("OFF-1");
+  await form.getByRole("button", { name: "Add", exact: true }).click();
+  // back: the account's routes answer again
+  const back = await signedInAccount(context, { server: account.server });
+  await context.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect.poll(() => [...back.server.items("floss").values()].map((c) => (c as { code?: string }).code).sort(), { timeout: 20_000 }).toEqual(["310-old", "OFF-1"]);
+  await page.goto("/en/threads");
+  await page.getByTestId("only-mine").click();
+  await expect(page.getByTestId("thread-list").locator("[data-colour]")).toHaveCount(2);
+});

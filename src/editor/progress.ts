@@ -87,8 +87,3 @@ export async function deleteProgress(entry: ProgressEntry): Promise<Undo | null>
   if (!(await put([], [entry.id]))) return null;
   return () => put([entry], []);
 }
-
-/** A project deleted: its days went with it (projectsStore.remove removes them too). */
-export function forgetProgress(project: string) {
-  void project;
-}

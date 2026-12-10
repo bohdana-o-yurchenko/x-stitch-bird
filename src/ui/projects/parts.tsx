@@ -12,7 +12,6 @@ import type { PatternSummary } from "@/editor/types";
 import { pickFile } from "@/platform/files";
 import { Modal, cx, ui, type MenuItem } from "../common/widgets";
 import { Icon } from "../common/Icon";
-import { forgetProgress } from "@/editor/progress";
 import home from "../home/home.module.css";
 import { usePreview } from "../common/Tiles";
 import { focused, setFocus } from "@/editor/queue";
@@ -131,10 +130,7 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
       }} />}
       {dialog === "delete" && (
         <Modal title={t("deleteTitle", { name: p.name })} onClose={() => setDialog(null)} buttons={[{ label: t("cancel") }, { label: t("delete"), danger: true, onClick: async () => {
-          if (await projectsStore.remove(p.id)) {
-            forgetProgress(p.id);
-            onDeleted?.();
-          }
+          if (await projectsStore.remove(p.id)) onDeleted?.();
         } }]}>
           <p>{t("deleteBody")}</p>
         </Modal>
