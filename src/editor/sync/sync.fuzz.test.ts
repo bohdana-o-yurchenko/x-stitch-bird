@@ -4,6 +4,8 @@ import { rebase, type Entry, type Item } from "@/core/sync/rebase";
 import { SyncServer, type Fate } from "../../../tests/support/syncServer";
 import { SyncEngine } from "./engine";
 import { MemoryStore, type Write } from "@/core/sync/store";
+import type { ItemKindId } from "@/core/items/items";
+import { progressId } from "@/core/projects/progress";
 
 /*
  * I1 and I2 (B68 §16.1), seeded: changes on 2–3 simulated devices, random network failures (dropped, 500, the answer
@@ -53,6 +55,8 @@ class WatchedStore extends MemoryStore {
     // …or what went up (or would) ends with the item taken away, and it's gone already: what was meant is so
     const endsGone = (e: Entry) => {
       const batch = removed.filter((x) => x.kind === e.kind && x.id === e.id), last = batch[batch.length - 1]!;
+      // (removed here after being changed here: the removal is what was meant)
+      if (last.change.endsWith(".remove")) return true;
       const out = changeOf(last.change)!.run(rebase(null, batch.slice(0, -1)).view, ...last.args);
       return out !== "nothing" && out.item === null;
     };
@@ -139,6 +143,124 @@ describe("sync fuzz (I1, I2)", () => {
   it.each(SEEDS)("any change, seed %i: every device agrees with the server", async (seed) => {
     try {
       await run(seed, "mixed");
+    } catch (e) {
+      throw new Error(`FUZZ_SEED=${seed}: ${(e as Error).message}`);
+    }
+  });
+});
+
+/*
+ * B69 M7: the other kinds — projects edited (`patch`) and removed with their progress days, wants — and two tabs of
+ * one browser sharing its database, the one that syncs changing.
+ */
+const KINDS = ["stash", "project", "progress", "want"] as const;
+const PROJECTS = ["project:aaaa1111", "project:bbbb2222"];
+const DAYS = ["2026-12-01", "2026-12-02"];
+
+type Change = { kind: ItemKindId; id: string; change: string; args: unknown[] };
+
+function anyChange(rand: () => number, stepNo: number): Change[] {
+  const pick = <T>(list: readonly T[]) => list[Math.floor(rand() * list.length)]!;
+  const what = pick(KINDS), r = rand();
+  if (what === "stash") {
+    const ref = pick(COLOURS), id = `stash:${ref}`;
+    return [r < 0.7 ? { kind: "stash", id, change: "stash.step", args: [{ what: "thread", ref }, "skein", r < 0.45 ? 1 : -1, DMC] } : { kind: "stash", id, change: "stash.note", args: [`note ${stepNo}`] }];
+  }
+  if (what === "want") {
+    const ref = pick(COLOURS), id = `want:${ref}`;
+    if (r < 0.4) return [{ kind: "want", id, change: "want.put", args: [{ id, what: "thread", ref, unit: "skeins", n: 1 + Math.floor(rand() * 5), at: 1 }] }];
+    return [r < 0.8 ? { kind: "want", id, change: "want.patch", args: [{ n: { set: 1 + Math.floor(rand() * 9) } }] } : { kind: "want", id, change: "want.remove", args: [] }];
+  }
+  const project = pick(PROJECTS), day = pick(DAYS), dayId = progressId(project, day);
+  if (what === "progress") {
+    if (r < 0.5) return [{ kind: "progress", id: dayId, change: "progress.put", args: [{ id: dayId, project, day, stitches: 1 + stepNo }] }];
+    return [r < 0.8 ? { kind: "progress", id: dayId, change: "progress.patch", args: [{ stitches: { set: stepNo } }] } : { kind: "progress", id: dayId, change: "progress.remove", args: [] }];
+  }
+  if (r < 0.35) return [{ kind: "project", id: project, change: "project.put", args: [{ id: project, name: `P${stepNo}`, status: "wish", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, created: 1 }] }];
+  if (r < 0.85) return [{ kind: "project", id: project, change: "project.patch", args: [rand() < 0.5 ? { name: { set: `N${stepNo}` } } : { extra: { map: { [pick(COLOURS)]: rand() < 0.5 ? 2 : null } } }] }];
+  // a project removed, its days with it — as the app does
+  return [{ kind: "project", id: project, change: "project.remove", args: [] }, ...DAYS.map((d): Change => ({ kind: "progress", id: progressId(project, d), change: "progress.remove", args: [] }))];
+}
+
+/** A BroadcastChannel between the tabs of one browser, in memory. */
+function hub() {
+  const tabs = new Map<number, (m: unknown) => void>();
+  return (tab: number) => ({
+    post: (m: unknown) => tabs.forEach((f, other) => other !== tab && f(structuredClone(m))),
+    listen: (f: (m: unknown) => void) => {
+      tabs.set(tab, f);
+      return () => void tabs.delete(tab);
+    },
+  });
+}
+/** What the tabs told each other is read. */
+const heard = () => new Promise((r) => setTimeout(r, 0));
+
+async function runKinds(seed: number, tabs: boolean) {
+  const rand = rng(seed), server = new SyncServer();
+  const browsers = Array.from({ length: 2 }, () => ({ store: Object.assign(new WatchedStore(), { server }), channel: hub(), fate: "ok" as Fate, open: [] as { engine: SyncEngine; lead: () => void; tab: number }[] }));
+  let tabNo = 0;
+  const openTab = async (b: (typeof browsers)[number]) => {
+    let lead = () => {};
+    const tab = tabNo++;
+    const net = () => (b.fate === "ok" ? (rand() < 0.15 ? (["drop", "lose", "error"] as const)[Math.floor(rand() * 3)]! : "ok") : b.fate);
+    let engine: SyncEngine | null = null;
+    const t = () => server.transport(engine!.clientId, net);
+    engine = new SyncEngine({ store: b.store, kinds: KINDS, setTimeout: () => null, clearTimeout: () => {}, random: rand, channel: b.channel(tab), lock: (f) => (lead = f),
+      transport: { pull: (s, o) => t().pull(s, o), put: (...a) => t().put(...a), del: (...a) => t().del(...a) } });
+    await engine.ready;
+    b.open.push({ engine, lead: () => lead(), tab });
+  };
+  for (const b of browsers) {
+    await openTab(b);
+    if (tabs) await openTab(b);
+    b.open[0]!.lead();
+  }
+  for (let stepNo = 0; stepNo < 150; stepNo++) {
+    const b = browsers[Math.floor(rand() * browsers.length)]!, tab = b.open[Math.floor(rand() * b.open.length)]!, roll = rand();
+    if (roll < 0.1) b.fate = b.fate === "ok" ? "drop" : "ok";
+    else if (roll < 0.17) {
+      // a tab closed and another opened: when it was the one syncing, another takes over
+      const gone = b.open.splice(Math.floor(rand() * b.open.length), 1)[0]!;
+      gone.engine.close();
+      await openTab(b);
+      // the lock goes to the oldest tab still open
+      b.open[0]!.lead();
+    } else if (roll < 0.45) await b.open[0]!.engine.sync().catch(() => {});
+    else for (const c of anyChange(rand, stepNo)) await tab.engine.apply(c.kind, c.id, c.change, c.args);
+    await heard();
+    await invariantI2({ store: b.store } as unknown as Device);
+  }
+  for (const b of browsers) {
+    b.fate = "ok";
+    b.open[0]!.engine.wake();
+  }
+  for (let round = 0; round < 8; round++)
+    for (const b of browsers) {
+      await b.open[0]!.engine.sync().catch(() => {});
+      await heard();
+    }
+  for (const [i, b] of browsers.entries()) {
+    expect(b.store.lost, `browser ${i}: every dropped change is in Problems`).toEqual([]);
+    expect(await b.store.outbox(), `browser ${i}: nothing left waiting`).toEqual([]);
+    for (const [n, tab] of b.open.entries())
+      for (const kind of KINDS) expect(tab.engine.items(kind), `browser ${i}, tab ${n}, ${kind}`).toEqual(server.items(kind));
+    expect(b.open[0]!.engine.problems().filter((p) => !p.notice)).toEqual([]);
+  }
+}
+
+describe("sync fuzz, every shape of change (B69 M7)", () => {
+  it.each(SEEDS)("projects, days, wants and the stash on two devices, seed %i", async (seed) => {
+    try {
+      await runKinds(seed, false);
+    } catch (e) {
+      throw new Error(`FUZZ_SEED=${seed}: ${(e as Error).message}`);
+    }
+  });
+
+  it.each(SEEDS)("two tabs of each browser sharing its database, seed %i", async (seed) => {
+    try {
+      await runKinds(seed, true);
     } catch (e) {
       throw new Error(`FUZZ_SEED=${seed}: ${(e as Error).message}`);
     }

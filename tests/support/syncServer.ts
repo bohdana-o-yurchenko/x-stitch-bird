@@ -69,6 +69,11 @@ export class SyncServer {
     };
     this.rows.set(this.key(kind, id), row);
     changeIds.forEach((c) => this.applied.add(c));
+    // what belonged to it goes with it (a project's progress days), each with its own rev and seq
+    const children: readonly string[] = data === null ? ((ITEM_KINDS[kind] as { children?: readonly string[] }).children ?? []) : [];
+    for (const [k, r] of this.rows)
+      if (children.includes(r.kind) && !r.deleted && (r.data as { project?: string }).project === id)
+        this.rows.set(k, { ...r, rev: r.rev + 1, seq: ++this.seq, deleted: true, changedBy: clientId });
     return { status: 200, body: plain(row) };
   }
 
