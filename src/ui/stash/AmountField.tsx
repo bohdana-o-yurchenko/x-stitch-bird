@@ -9,7 +9,6 @@ import type { BeadStash, StashItem, ThreadStash } from "@/core/stash/stash";
 import { beadFieldValue, formatThread, parseBeads, parseThread, withBeadField, type BeadField } from "@/core/stash/typed";
 import { wantUnitOf } from "@/core/stash/wants";
 import { stashStore } from "@/editor/stash";
-import { useStash } from "./useStash";
 import { cx } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import { showToast } from "../common/PageToast";
@@ -25,7 +24,6 @@ const beadField = (e: Pick<ColorEntry, "brand" | "pack"> | undefined): BeadField
  */
 export function AmountField({ item, entry, stored, words, canEdit }: { item: ThreadStash | BeadStash; entry: ColorEntry; stored: StashItem | undefined; words: string; canEdit: boolean }) {
   const t = useTranslations("stash");
-  const locked = !!useStash().locked;
   const m = t("metreMark");
   const label = `${entry.brand} ${entry.code}`;
   const field = item.what === "bead" ? beadField(libraryColor(entry.id) ?? entry) : null;
@@ -92,7 +90,7 @@ export function AmountField({ item, entry, stored, words, canEdit }: { item: Thr
   const empty = !value;
   return (
     <span className={cx(s.field, bad && s.bad)}>
-      <input className={cx(s.input, empty && draft === null && s.inputEmpty)} value={draft === null ? (empty ? "" : words) : draft} disabled={!canEdit || locked}
+      <input className={cx(s.input, empty && draft === null && s.inputEmpty)} value={draft === null ? (empty ? "" : words) : draft} disabled={!canEdit}
         inputMode="decimal" enterKeyHint="next" autoComplete="off" spellCheck={false}
         aria-label={t("fieldLabel", { code: label })} title={canEdit ? t("fieldTitle") : undefined} placeholder="—" data-amount={item.id} data-ref={entry.id} data-testid="row-amount"
         onFocus={(e) => {

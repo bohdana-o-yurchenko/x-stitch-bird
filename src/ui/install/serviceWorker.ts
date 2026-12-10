@@ -12,7 +12,7 @@ import { THUMBS_CACHE } from "@/core/storageKey";
  *   served at once with the internet or without; anything else (the account, sign-in, page data) to the network.
  *   A new build waits, saved, until the page asks (Reload) or every window has closed; the version before stays
  *   saved for windows still running it.
- * What may be done follows the window: the page checks `display-mode: standalone` (read-only offline in a tab).
+ * What may be done is the same in a tab and the app: changes are kept on the device and synced when back (B69 D1).
  */
 
 export interface OfflineConfig {

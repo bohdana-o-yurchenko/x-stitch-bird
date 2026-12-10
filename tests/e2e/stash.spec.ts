@@ -54,14 +54,18 @@ test("installed app, offline: the change is kept on this device, through a reloa
   await expect.poll(() => account.server.items("stash").get("stash:dmc:310"), { timeout: 15_000 }).toMatchObject({ skeins: 2 });
 });
 
-test("a browser tab offline: the stash reads, its controls stay where they are, disabled — and come back with the connection (§14)", async ({ page, context }) => {
-  await signedInAccount(context);
+test("a browser tab offline: the stash stays editable, told to install the app — and the change goes up with the connection (B69 D1)", async ({ page, context }) => {
+  const account = await signedInAccount(context);
   await openBlack(page);
-  const add = page.getByTestId("stash-section").getByTestId("add-skein");
-  await expect(add).toBeEnabled();
   await context.setOffline(true);
-  await expect(add).toBeDisabled();
   await expect(page.getByTestId("sync-word")).toContainText("Offline");
+  await expect(page.getByTestId("page-toast")).toContainText("Install the app");
+  // (a mocked route answers even "offline": the push must not get there yet)
+  await page.route(/\/api\/items\//, (r) => r.abort());
+  await page.getByTestId("stash-section").getByTestId("add-skein").click();
+  await expect(page.getByTestId("stash-section").getByTestId("stash-amount")).toContainText("1");
+  await page.unroute(/\/api\/items\//);
   await context.setOffline(false);
-  await expect(add).toBeEnabled();
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect.poll(() => account.server.items("stash").get("stash:dmc:310"), { timeout: 15_000 }).toMatchObject({ skeins: 1 });
 });

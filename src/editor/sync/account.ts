@@ -22,7 +22,7 @@ export interface AccountSync {
   engine: SyncEngine | null;
   /** IndexedDB couldn't be opened: changes go straight up, nothing kept here on reload (said once). */
   onlineOnly: boolean;
-  /** Opened in the installed app (offline allowed) or a browser tab (read-only while offline, §14). */
+  /** Opened in the installed app or a browser tab (offline, a tab is told to install the app; both keep changes — B69 D1). */
   installed: boolean;
 }
 

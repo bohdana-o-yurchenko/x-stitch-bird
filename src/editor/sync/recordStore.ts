@@ -15,8 +15,6 @@ export interface RecordState<T> {
   items: ReadonlyMap<string, T> | null;
   /** This device has no copy yet and couldn't read the account's (Try again). */
   failed: boolean;
-  /** Offline in a browser tab (§14): changes can't be made now; the controls stay, disabled. */
-  locked?: boolean;
 }
 
 export function recordStore<T extends { id: string }>(kind: ItemKindId, o: { local?: readonly string[] } = {}) {
@@ -26,15 +24,14 @@ export function recordStore<T extends { id: string }>(kind: ItemKindId, o: { loc
   let unhook: (() => void) | null = null;
 
   const set = (next: RecordState<T>) => {
-    if (next.items === state.items && next.failed === state.failed && next.locked === state.locked) return;
+    if (next.items === state.items && next.failed === state.failed) return;
     state = next;
     listeners.forEach((l) => l());
   };
   const recompute = () => {
-    const { engine, installed } = accountSync.get();
+    const { engine } = accountSync.get();
     if (!engine) return set(NONE);
-    const s = engine.status(), locked = !installed && s.state === "offline";
-    set({ items: engine.hasKind(kind) ? (engine.items(kind) as unknown as Map<string, T>) : null, failed: s.firstPullFailed, ...(locked ? { locked } : {}) });
+    set({ items: engine.hasKind(kind) ? (engine.items(kind) as unknown as Map<string, T>) : null, failed: engine.status().firstPullFailed });
   };
   const hook = () => {
     unhook?.();

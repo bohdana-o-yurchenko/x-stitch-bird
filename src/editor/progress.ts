@@ -14,7 +14,6 @@ export interface ProgressState {
   /** Entries by project id; null until this device has them (or signed out). */
   byProject: ReadonlyMap<string, readonly ProgressEntry[]> | null;
   failed: boolean;
-  locked?: boolean;
 }
 
 const grouped = new WeakMap<ReadonlyMap<string, ProgressEntry>, Map<string, ProgressEntry[]>>();
@@ -30,7 +29,7 @@ const group = (items: ReadonlyMap<string, ProgressEntry>) => {
 let state: ProgressState = { byProject: null, failed: false };
 const view = (): ProgressState => {
   const s = store.get(), byProject = s.items ? group(s.items) : null;
-  if (byProject !== state.byProject || s.failed !== state.failed || s.locked !== state.locked) state = { byProject, failed: s.failed, ...(s.locked ? { locked: true } : {}) };
+  if (byProject !== state.byProject || s.failed !== state.failed) state = { byProject, failed: s.failed };
   return state;
 };
 const all = () => [...(store.get().items?.values() ?? [])];
