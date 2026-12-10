@@ -378,6 +378,7 @@ export class SyncEngine {
       const outbox = await this.o.store.outbox();
       this.outboxCache = outbox;
       const put: Rec[] = [], update: Entry[] = [], remove: number[] = [], kinds = new Set<ItemKindId>(), notices: Notice[] = [];
+      const kept: Kept = { add: [], remove: [] };
       for (const r of page.records) {
         if (!this.kinds.has(r.kind)) continue;
         seen?.add(recKey(r.kind, r.id));
@@ -388,6 +389,8 @@ export class SyncEngine {
         update.push(...merged.update);
         remove.push(...merged.remove);
         notices.push(...merged.notices);
+        kept.add.push(...merged.problems.add);
+        kept.remove.push(...merged.problems.remove);
         kinds.add(r.kind);
       }
       const done = !page.more;
@@ -399,7 +402,8 @@ export class SyncEngine {
           }
       }
       const meta: Partial<Meta> = { cursor: page.next, ...(done ? { kinds: [...new Set([...this.meta.kinds, ...this.kinds])] } : {}), ...(page.devices ? { devices: page.devices } : {}) };
-      await this.o.store.write({ put, updateEntries: update, removeEntries: remove, meta });
+      await this.o.store.write({ put, updateEntries: update, removeEntries: remove, addProblems: kept.add, removeProblems: kept.remove, meta });
+      if (kept.add.length) this.problemList = await this.o.store.problems();
       for (const r of put) this.recs.set(recKey(r.kind, r.id), r);
       this.outboxCache = this.outboxCache.filter((e) => !remove.includes(e.key!)).map((e) => update.find((u) => u.key === e.key) ?? e);
       this.meta = { ...this.meta, ...meta };
@@ -413,11 +417,11 @@ export class SyncEngine {
   }
 
   /** A newer copy of an item meets what waits for it (§7.7 step 2, §7.9). Null: nothing to store. */
-  private merge(r: SyncRecord, entries: Entry[]): { rec: Rec; update: Entry[]; remove: number[]; notices: Notice[] } | null {
+  private merge(r: SyncRecord, entries: Entry[]): { rec: Rec; update: Entry[]; remove: number[]; notices: Notice[]; problems: Kept } | null {
     const local = this.recs.get(recKey(r.kind, r.id));
     const theirs = this.keepLocal(r.kind, r.id, r.deleted ? null : (r.data as Item | null));
     const rec: Rec = { kind: r.kind, id: r.id, rev: r.rev, server: theirs, changedBy: r.changedBy ?? null, v: r.v };
-    if (!entries.length) return { rec, update: [], remove: [], notices: [] };
+    if (!entries.length) return { rec, update: [], remove: [], notices: [], problems: { add: [], remove: [] } };
     // our own write coming back
     if (local && r.changedBy === this.meta.clientId && r.rev === local.rev) return null;
     // pushes of ours whose answers were lost: the entries they carried are in this copy already — confirmed here,
@@ -427,7 +431,7 @@ export class SyncEngine {
     if (confirmed.length) {
       const rest = entries.filter((e) => !inAlready.has(e.changeId));
       const after = this.merge(r, rest);
-      return after ? { ...after, remove: [...after.remove, ...confirmed.map((e) => e.key!)] } : { rec: { ...rec, ...(rest.length ? { view: rebase(theirs, rest).view } : {}) }, update: rest.map((e) => ({ ...e, baseRev: r.rev })), remove: confirmed.map((e) => e.key!), notices: [] };
+      return after ? { ...after, remove: [...after.remove, ...confirmed.map((e) => e.key!)] } : { rec: { ...rec, ...(rest.length ? { view: rebase(theirs, rest).view } : {}) }, update: rest.map((e) => ({ ...e, baseRev: r.rev })), remove: confirmed.map((e) => e.key!), notices: [], problems: { add: [], remove: [] } };
     }
     const before = local ? (local.view !== undefined ? local.view : local.server) : null;
     const rebased = rebase(theirs, entries);
@@ -439,7 +443,29 @@ export class SyncEngine {
       update: kept.map((e) => ({ ...e, baseRev: r.rev })),
       remove: [...dropped].filter((k): k is number => k !== undefined),
       notices,
+      problems: this.keptNotices(notices, entries, rebased.dropped),
     };
+  }
+
+  /**
+   * The notices that need an answer, as Problems (§13.1 B2–B4, B69 H2): written with the merge, so none is lost with a
+   * toast nobody saw. One per item and notice: a newer one takes the older one's place (with what that had dropped).
+   */
+  private keptNotices(notices: Notice[], entries: Entry[], dropped: Entry[]): Kept {
+    const out: Kept = { add: [], remove: [] };
+    for (const notice of notices) {
+      // nothing to answer: a rule clamped it, or it was removed here as well as there
+      if (notice.kind === "clamped" || (notice.kind === "deletedElsewhere" && !notice.ours)) continue;
+      const old = this.problemList.find((p) => p.notice?.kind === notice.kind && p.entry.kind === notice.itemKind && p.entry.id === notice.id);
+      const mine = notice.kind === "deletedElsewhere" ? dropped : notice.kind === "deletedChanged" ? entries.filter((e) => e.change.endsWith(".remove")) : entries;
+      const all = [...(old && notice.kind === "deletedElsewhere" ? [old.entry, ...(old.dropped ?? [])] : []), ...mine];
+      const [entry, ...rest] = all.filter((e, i) => all.findIndex((x) => x.changeId === e.changeId) === i);
+      if (!entry) continue;
+      if (old && JSON.stringify(old.notice) === JSON.stringify(notice) && (old.dropped?.length ?? 0) === rest.length) continue;
+      if (old) out.remove.push(old.key!);
+      out.add.push({ entry, error: "conflict", at: this.now(), notice, ...(notice.kind === "deletedElsewhere" && rest.length ? { dropped: rest } : {}) });
+    }
+    return out;
   }
 
   private async pushAll() {
@@ -487,8 +513,9 @@ export class SyncEngine {
           await this.o.store.write({ updateEntries: entries.map((e) => ({ ...e, baseRev: 0 })), put: [{ ...rec, rev: 0, server: null }] });
         } else {
           const theirs = r.deleted ? null : (r.data as Item | null);
-          const merged = this.merge(r, entries) ?? { rec: { kind, id, rev: r.rev, server: theirs, view: rebase(theirs, entries).view, changedBy: r.changedBy ?? null, v: r.v }, update: entries.map((e) => ({ ...e, baseRev: r.rev })), remove: [], notices: [] };
-          await this.o.store.write({ put: [merged.rec], updateEntries: merged.update, removeEntries: merged.remove });
+          const merged = this.merge(r, entries) ?? { rec: { kind, id, rev: r.rev, server: theirs, view: rebase(theirs, entries).view, changedBy: r.changedBy ?? null, v: r.v }, update: entries.map((e) => ({ ...e, baseRev: r.rev })), remove: [], notices: [], problems: { add: [], remove: [] } };
+          await this.o.store.write({ put: [merged.rec], updateEntries: merged.update, removeEntries: merged.remove, addProblems: merged.problems.add, removeProblems: merged.problems.remove });
+          if (merged.problems.add.length) this.problemList = await this.o.store.problems();
           this.recs.set(recKey(kind, id), merged.rec);
           merged.notices.forEach((n) => this.emit({ type: "notice", notice: n }));
           this.changed(new Set([kind]));
@@ -558,11 +585,30 @@ export class SyncEngine {
     this.schedule(0);
   }
 
+  /**
+   * A kept notice answered: Keep theirs (B2), Restore it (B3), Undo delete (B4) — a new change of the item's own kind.
+   * It throws when this device can't store it; the notice stays then.
+   */
+  async answerProblem(key: number) {
+    await this.ready;
+    const n = this.problemList.find((x) => x.key === key)?.notice;
+    if (!n || n.kind === "clamped") return;
+    let item = n.kind === "deletedElsewhere" ? n.ours : n.theirs;
+    // only the fields both set go back to theirs: what was done here since stays
+    if (n.kind === "overridden") {
+      const now = this.get(n.itemKind, n.id);
+      if (now) item = { ...now, ...Object.fromEntries(n.fields.map((f) => [f, n.theirs[f]])) } as Item;
+    }
+    if (item) await this.apply(n.itemKind, n.id, `${n.itemKind}.put`, [item]);
+    await this.discardProblem(key);
+  }
+
   /** A set-aside change dropped for good — the only way one ever is (asked first, in the UI). */
   async discardProblem(key: number) {
     await this.o.store.write({ removeProblems: [key] });
     this.problemList = await this.o.store.problems();
     this.statusChanged();
+    this.o.channel?.post({ t: "problems" });
   }
 
   /** Signed in again, or the app reloaded: the sync goes on. */
@@ -602,7 +648,7 @@ export class SyncEngine {
       await this.reloadFromStore(msg.keys);
       if (this.leader) this.schedule(this.o.syncAfter ?? 400);
     }
-    if (msg.t === "status" && !this.leader) {
+    if (msg.t === "problems" || (msg.t === "status" && !this.leader)) {
       this.outboxCache = await this.o.store.outbox();
       this.problemList = await this.o.store.problems();
       this.statusChanged();
@@ -658,6 +704,9 @@ export class SyncEngine {
     return this.meta;
   }
 }
+
+/** Kept notices to write with a merge: the new ones, and the older ones they replace. */
+type Kept = { add: Problem[]; remove: number[] };
 
 class Transient extends Error {
   constructor(readonly offline: boolean, readonly after?: number) {

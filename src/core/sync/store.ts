@@ -1,6 +1,7 @@
 import type { ItemKindId } from "../items/items";
 import type { Entry, Item } from "./rebase";
 import type { SyncError } from "./errors";
+import type { Notice } from "./notice";
 
 /*
  * What the device keeps of the account's records (B68 §7.1, §7.9): one row per item — the server's last confirmed copy
@@ -27,6 +28,10 @@ export interface Problem {
   entry: Entry;
   error: SyncError | "repeated";
   at: number;
+  /** A merge the person should answer (§13.1 B2–B4), with the copy to bring back; `error` is then "conflict". */
+  notice?: Notice;
+  /** B3: the changes after `entry` that weren't applied either — kept with it. */
+  dropped?: Entry[];
 }
 
 export interface Meta {

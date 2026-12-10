@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { backoff, classify } from "@/core/sync/classify";
 import type { Item } from "@/core/sync/rebase";
+import type { ItemKindId } from "@/core/items/items";
 import { SyncServer, type Fate } from "../../../tests/support/syncServer";
 import { SyncEngine, type SyncEvent } from "./engine";
 import { MemoryStore } from "@/core/sync/store";
@@ -11,10 +12,10 @@ const of = { what: "thread", ref: "dmc:310" };
 const ID = "stash:dmc:310";
 const DMC = { brand: "DMC" };
 
-function device(server: SyncServer, fate?: () => Fate, store = new MemoryStore()) {
+function device(server: SyncServer, fate?: () => Fate, store = new MemoryStore(), kinds: ItemKindId[] = ["stash"]) {
   let clientId = "";
   const events: SyncEvent[] = [];
-  const e = new SyncEngine({ store, transport: { pull: (s, o) => server.transport(clientId, fate).pull(s, o), put: (...a) => server.transport(clientId, fate).put(...a), del: (...a) => server.transport(clientId, fate).del(...a) }, kinds: ["stash"], setTimeout: () => null, clearTimeout: () => {}, random: () => 0.5 });
+  const e = new SyncEngine({ store, transport: { pull: (s, o) => server.transport(clientId, fate).pull(s, o), put: (...a) => server.transport(clientId, fate).put(...a), del: (...a) => server.transport(clientId, fate).del(...a) }, kinds, setTimeout: () => null, clearTimeout: () => {}, random: () => 0.5 });
   e.onEvent((x) => events.push(x));
   return { e, store, events, async ready() {
     await e.ready;
@@ -317,5 +318,72 @@ describe("changes in a row", () => {
     const { records, outbox } = await a.store.load();
     expect(records[0]!.view).toMatchObject({ skeins: 3 });
     expect(outbox).toHaveLength(2);
+  });
+});
+
+describe("notices are kept until answered (B69 H1, H2)", () => {
+  const W = "want:dmc:310";
+  const want = (n: number) => ({ id: W, what: "thread", ref: "dmc:310", unit: "skeins", n, at: 1 });
+
+  async function two() {
+    const s = new SyncServer(), a = device(s, undefined, new MemoryStore(), ["want"]), b = device(s, undefined, new MemoryStore(), ["want"]);
+    await a.ready();
+    await b.ready();
+    await a.e.apply("want", W, "want.put", [want(1)]);
+    await a.e.sync();
+    await b.e.sync();
+    return { s, a, b };
+  }
+  const patch = (n: number): [string, unknown[]] => ["want.patch", [{ n: { set: n } }]];
+
+  it("deleted elsewhere (B3): the dropped change is in Problems with the copy, after a reload too; Restore puts that kind back", async () => {
+    const { s, a, b } = await two();
+    await b.e.apply("want", W, "want.remove", []);
+    await b.e.sync();
+    await a.e.apply("want", W, ...patch(4));
+    await a.e.sync();
+    expect(a.e.pending()).toBe(0);
+    const stored = await a.store.problems();
+    expect(stored).toMatchObject([{ notice: { kind: "deletedElsewhere", itemKind: "want", ours: { n: 4 } }, entry: { kind: "want", change: "want.patch" } }]);
+    await a.e.answerProblem(stored[0]!.key!);
+    await a.e.sync();
+    await b.e.sync();
+    expect(a.e.problems()).toEqual([]);
+    expect(s.items("want").get(W)).toMatchObject({ n: 4 });
+    expect(b.e.get("want", W)).toMatchObject({ n: 4 });
+  });
+
+  it("changed on both (B2): Keep theirs puts back only their fields", async () => {
+    const { s, a, b } = await two();
+    await b.e.apply("want", W, ...patch(7));
+    await b.e.sync();
+    await a.e.apply("want", W, ...patch(2));
+    await a.e.sync();
+    expect(a.e.problems()).toMatchObject([{ notice: { kind: "overridden", itemKind: "want" } }]);
+    await a.e.answerProblem(a.e.problems()[0]!.key!);
+    await a.e.sync();
+    expect(a.e.problems()).toEqual([]);
+    expect(s.items("want").get(W)).toMatchObject({ n: 7 });
+  });
+
+  it("deleted here, changed elsewhere (B4): Undo delete brings their copy back", async () => {
+    const { s, a, b } = await two();
+    await b.e.apply("want", W, ...patch(7));
+    await b.e.sync();
+    await a.e.apply("want", W, "want.remove", []);
+    await a.e.sync();
+    expect(a.e.problems()).toMatchObject([{ notice: { kind: "deletedChanged", itemKind: "want" } }]);
+    await a.e.answerProblem(a.e.problems()[0]!.key!);
+    await a.e.sync();
+    expect(s.items("want").get(W)).toMatchObject({ n: 7 });
+  });
+
+  it("both removed it: nothing to answer, nothing kept", async () => {
+    const { a, b } = await two();
+    await b.e.apply("want", W, "want.remove", []);
+    await b.e.sync();
+    await a.e.apply("want", W, "want.remove", []);
+    await a.e.sync();
+    expect([a.e.pending(), a.e.problems()]).toEqual([0, []]);
   });
 });

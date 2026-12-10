@@ -3027,6 +3027,8 @@
       "session": "увійдіть знову",
       "conflict": "змінено деінде"
     },
+    "keepMine": "Лишити моє",
+    "keepDeleted": "Лишити видаленим",
     "anotherDevice": "іншому пристрої",
     "overridden": "{what} змінено й на {device} — лишено ваше",
     "keepTheirs": "Узяти їхнє",

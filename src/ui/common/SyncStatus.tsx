@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import type { Notice } from "@/core/sync/notice";
 import type { Item } from "@/core/sync/rebase";
 import type { Problem } from "@/core/sync/store";
 import { accountSync, type AccountSync } from "@/editor/sync/account";
@@ -56,11 +55,42 @@ function useStatus(engine: SyncEngine | null): Status | null {
 /** The catalogues' id prefixes, as their brands are said (no catalogue loaded for a toast — it's in every bar). */
 const BRANDS: Record<string, string> = { dmc: "DMC", anchor: "Anchor", madeira: "Madeira", dimensions: "Dimensions", avrora: "Avrora", cxc: "CXC", bead: "Mill Hill", preciosa: "Preciosa" };
 
-/** What an item is, said short: a colour's brand and number ("DMC 310"), else its id. */
-function nameOf(kind: string, id: string, item?: Item | null): string {
-  const ref = (item?.ref as string | undefined) ?? id.replace(/^[a-z]+:/, "").replace(/[@~].*$/, "");
-  const [prefix, code] = ref.split(":") as [string, string | undefined];
-  return code && BRANDS[prefix] ? `${BRANDS[prefix]} ${code.split("/")[0]}` : kind === "stash" ? ref : id;
+type SyncT = ReturnType<typeof useTranslations<"sync">>;
+
+/**
+ * What an item is, said short: its name (a project, a fabric of one's own, a stitch), a colour's brand and number
+ * ("DMC 310"), a day of progress by its project and date — else what kind of thing it is.
+ */
+function nameOf(engine: SyncEngine, t: SyncT, p: Problem): string {
+  const { kind, id, args } = p.entry, n = p.notice;
+  const copy = n?.kind === "deletedElsewhere" ? n.ours : n && n.kind !== "clamped" ? n.theirs : null;
+  const typed = args[0] && typeof args[0] === "object" && "id" in args[0] ? (args[0] as Item) : null;
+  const item = copy ?? engine.get(kind, id) ?? typed;
+  const text = (v: unknown) => (typeof v === "string" && v ? v : null);
+  if (kind === "progress") {
+    const project = text(item?.project), day = text(item?.day) ?? id.split(":").pop()!;
+    const name = project ? text(engine.get("project", project)?.name) : null;
+    return `${name ?? t("kinds.progress")} · ${day}`;
+  }
+  if (text(item?.name) && kind !== "floss" && kind !== "bead") return text(item?.name)!;
+  if (text(item?.brand) && text(item?.code)) return `${item!.brand as string} ${item!.code as string}`;
+  if (text(item?.maker)) return [item!.maker, item!.line, item!.colourName].filter(Boolean).join(" ");
+  if (kind === "stash" || kind === "want") {
+    const ref = text(item?.ref) ?? id.replace(/^[a-z]+:/, "").replace(/[@~].*$/, "");
+    const [prefix, code] = ref.split(":") as [string, string | undefined];
+    return code && BRANDS[prefix] ? `${BRANDS[prefix]} ${code.split("/")[0]}` : ref;
+  }
+  return t(`kinds.${kind}`);
+}
+
+/** A problem as said: what happened to what, and (a notice) the button that answers it. */
+function lineOf(engine: SyncEngine, t: SyncT, p: Problem): { text: string; action?: string } {
+  const what = nameOf(engine, t, p), n = p.notice;
+  if (!n || n.kind === "clamped") return { text: t("problemLine", { what, why: t(`errors.${p.error}`) }) };
+  const device = engine.deviceName(n.by) ?? t("anotherDevice");
+  if (n.kind === "overridden") return { text: t("overridden", { what, device }), action: t("keepTheirs") };
+  if (n.kind === "deletedElsewhere") return { text: t("deletedElsewhere", { what, device }), action: t("restore") };
+  return { text: t("deletedChanged", { what, device }), action: t("undoDelete") };
 }
 
 /** `compact`: in the editor's status bar (its header has no room): a smaller button, the same states. */
@@ -144,11 +174,16 @@ function SyncPanel({ engine, status, down }: { engine: SyncEngine; status: Statu
           <ul className={s.problems} data-testid="sync-problems">
             {problems.map((p) => (
               <li key={p.key} className={s.problem}>
-                <span>{t("problemLine", { what: nameOf(p.entry.kind, p.entry.id), why: t(`errors.${p.error}`) })}</span>
+                <span>{lineOf(engine, t, p).text}</span>
                 <Menu label="⋯" title={t("problemActions")} items={[
-                  { label: tc("tryAgain"), onClick: () => void engine.retryProblem(p.key!) },
+                  p.notice
+                    ? { label: lineOf(engine, t, p).action!, onClick: () => void answer(engine, p.key!, tc("notSaved")) }
+                    : { label: tc("tryAgain"), onClick: () => void engine.retryProblem(p.key!) },
                   { label: t("report"), onClick: () => void navigator.clipboard?.writeText(JSON.stringify(p)) },
-                  { label: t("discard"), onClick: () => setAsking(p.key!) },
+                  // dismissing a B2 or B4 loses nothing of what's here; a change that wasn't applied (B3) is asked about
+                  p.notice && p.notice.kind !== "deletedElsewhere"
+                    ? { label: t(p.notice.kind === "overridden" ? "keepMine" : "keepDeleted"), onClick: () => void engine.discardProblem(p.key!) }
+                    : { label: t("discard"), onClick: () => setAsking(p.key!) },
                 ]} />
               </li>
             ))}
@@ -170,46 +205,61 @@ function SyncPanel({ engine, status, down }: { engine: SyncEngine; status: Statu
   );
 }
 
-/** The moments, as toasts (§13.2): a notice with its action, a change set aside, going offline, back online. */
+const answer = (engine: SyncEngine, key: number, failed: string) => engine.answerProblem(key).catch(() => showToast(failed));
+
+/** The problems this page has said already (by engine): the toast is a view of the entry, said once per tab. */
+const said = new WeakMap<SyncEngine, Set<number>>();
+
+/**
+ * The moments, as toasts (§13.2): a notice with its action, a change set aside, going offline, back online. Problems
+ * are said from the list — kept there, so a hidden tab says them once it's looked at, and every tab can.
+ */
 function useSyncToasts(engine: SyncEngine | null) {
   const t = useTranslations("sync");
-  // `noticed`: a toast that asks something (Keep theirs, Restore) was shown since going offline — the "back online"
-  // word doesn't take its place
-  const said = useRef({ offline: false, waiting: 0, noticed: false });
+  const tc = useTranslations("common");
+  // `noticed`: a toast about a problem was shown since going offline — the "back online" word doesn't take its place
+  const net = useRef({ offline: false, waiting: 0, noticed: false });
   useEffect(() => {
     if (!engine) return;
-    const device = (id: string | null) => engine.deviceName(id) ?? t("anotherDevice");
-    const put = (n: { id: string }, item: Item | null) => async () => {
-      if (item) await engine.apply("stash", n.id, "stash.put", [item]);
+    const shown = said.get(engine) ?? new Set<number>();
+    said.set(engine, shown);
+    const sayProblems = () => {
+      if (document.visibilityState === "hidden") return;
+      for (const p of engine.problems()) {
+        // older than this page: in the list and the status word, not said again at every open
+        if (shown.has(p.key!) || p.at < performance.timeOrigin) continue;
+        shown.add(p.key!);
+        net.current.noticed = true;
+        const line = lineOf(engine, t, p);
+        showToast(line.text, line.action ? () => answer(engine, p.key!, tc("notSaved")) : undefined, line.action);
+      }
     };
     const offEvents = engine.onEvent((e: SyncEvent) => {
       if (document.visibilityState === "hidden") return;
-      if (e.type === "notice") {
-        said.current.noticed = true;
-        const n: Notice = e.notice, what = nameOf("stash", n.id, "theirs" in n ? n.theirs : null);
-        if (n.kind === "overridden") showToast(t("overridden", { what, device: device(n.by) }), put(n, n.theirs), t("keepTheirs"));
-        else if (n.kind === "deletedElsewhere") showToast(t("deletedElsewhere", { what, device: device(n.by) }), n.ours ? put(n, n.ours) : undefined, t("restore"));
-        else if (n.kind === "deletedChanged") showToast(t("deletedChanged", { what, device: device(n.by) }), put(n, n.theirs), t("undoDelete"));
-        else showToast(t("clamped", { what }));
-      } else if (e.type === "problem") {
-        const p: Problem = e.problem;
-        showToast(t("problemLine", { what: nameOf(p.entry.kind, p.entry.id), why: t(`errors.${p.error}`) }));
-      } else showToast(t(e.why === "session" ? "signInAgain" : "updateApp"));
+      if (e.type === "notice" && e.notice.kind === "clamped") {
+        net.current.noticed = true;
+        const entry = { kind: e.notice.itemKind, id: e.notice.id, args: [] } as unknown as Problem["entry"];
+        showToast(t("clamped", { what: nameOf(engine, t, { entry, error: "conflict", at: 0 }) }));
+      } else if (e.type === "stopped") showToast(t(e.why === "session" ? "signInAgain" : "updateApp"));
     });
     const offStatus = engine.onStatus(() => {
+      sayProblems();
       const st = engine.status();
-      if (st.state === "offline" && !said.current.offline) {
-        said.current = { offline: true, waiting: st.pending, noticed: false };
+      if (st.state === "offline" && !net.current.offline) {
+        net.current = { offline: true, waiting: st.pending, noticed: false };
         showToast(accountSync.get().installed ? t("wentOffline") : t("wentOfflineTab"));
-      } else if (st.state === "offline") said.current.waiting = Math.max(said.current.waiting, st.pending);
-      else if (said.current.offline && st.state === "synced" && !st.pending) {
-        if (said.current.waiting && !said.current.noticed) showToast(t("backOnline", { n: said.current.waiting }));
-        said.current = { offline: false, waiting: 0, noticed: false };
+      } else if (st.state === "offline") net.current.waiting = Math.max(net.current.waiting, st.pending);
+      else if (net.current.offline && st.state === "synced" && !st.pending) {
+        if (net.current.waiting && !net.current.noticed) showToast(t("backOnline", { n: net.current.waiting }));
+        net.current = { offline: false, waiting: 0, noticed: false };
       }
     });
+    document.addEventListener("visibilitychange", sayProblems);
+    sayProblems();
     return () => {
       offEvents();
       offStatus();
+      document.removeEventListener("visibilitychange", sayProblems);
     };
-  }, [engine, t]);
+  }, [engine, t, tc]);
 }

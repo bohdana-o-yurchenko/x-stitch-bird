@@ -1,6 +1,6 @@
 // B68 step B (§16.2): the records engine as a person meets it — the sync status, Problems, two tabs, two devices,
 // Reset this device, signing out with changes waiting, and a warm open that never waits for the server (I12).
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { SyncServer } from "../support/syncServer";
 import { asInstalled, seed, signedInAccount } from "./account";
 
@@ -126,4 +126,80 @@ test("a warm open never waits for the server: with every answer held, the stash 
   await context.route("**/api/**", () => new Promise(() => {}));
   await page.reload();
   await expect(page.getByTestId("stash-section").getByTestId("stash-amount")).toContainText("4");
+});
+
+// B69 H1, H2: a notice is kept in Problems until answered, and answered for the kind it's about
+
+const storks = { id: "project:k7m2x9qa", name: "Storks", status: "planned", sources: { fabric: "stash", floss: "stash", beads: "stash" }, overrides: {}, extra: {}, created: 1 };
+
+async function device(browser: Browser, server: SyncServer) {
+  const context = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  await asInstalled(context);
+  await prepare(context);
+  await signedInAccount(context, { server });
+  return { context, page: await context.newPage() };
+}
+const backOnline = async (d: { context: BrowserContext; page: Page }) => {
+  await d.context.setOffline(false);
+  await d.page.evaluate(() => window.dispatchEvent(new Event("online")));
+};
+
+test("a project deleted on another device while changed here, in a hidden tab: kept in Problems; Restore brings it back on both", async ({ browser }) => {
+  const server = new SyncServer();
+  seed(server, "project", [storks]);
+  const a = await device(browser, server), b = await device(browser, server);
+  await a.page.goto("/en/projects/k7m2x9qa");
+  await b.page.goto("/en/projects");
+  await expect(b.page.getByText("Storks")).toBeVisible();
+  await a.page.getByTestId("project-name").click();
+  await a.context.setOffline(true);
+  await a.page.getByTestId("project-name-input").fill("White storks");
+  await a.page.getByTestId("project-name-input").press("Enter");
+  // the tab goes to the background, and the other device deletes the project
+  await a.page.evaluate(() => {
+    let state = "hidden";
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+    (window as unknown as { show: () => void }).show = () => {
+      state = "visible";
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+  });
+  server.push("project", storks.id, null, server.rows.get(`project/${storks.id}`)!.rev, ["b-del"], "c-other");
+  await backOnline(a);
+  await expect(a.page.getByTestId("sync-word")).toContainText("1 problem", { timeout: 15_000 });
+  await expect(a.page.getByTestId("page-toast").filter({ hasText: "was removed" })).toHaveCount(0);
+  await a.page.evaluate(() => (window as unknown as { show: () => void }).show());
+  await expect(a.page.getByTestId("page-toast")).toContainText("White storks was removed");
+  // …and it's still there after the toast is gone and the page opened again
+  await a.page.reload();
+  await a.page.getByTestId("sync-button").click();
+  await expect(a.page.getByTestId("sync-problems")).toContainText("White storks was removed");
+  await a.page.getByTestId("sync-problems").getByRole("button", { name: "⋯" }).click();
+  await a.page.getByRole("menuitem", { name: "Restore it" }).click({ timeout: 5000 });
+  await expect.poll(() => server.items("project").get(storks.id)).toMatchObject({ name: "White storks" });
+  await expect(a.page.getByTestId("sync-word")).toHaveCount(0);
+  await b.page.reload();
+  await expect(b.page.getByText("White storks")).toBeVisible();
+  for (const d of [a, b]) await d.context.close();
+});
+
+test("Keep theirs on a colour to buy brings back the other device's amount — of the shopping list, not the stash", async ({ browser }) => {
+  const server = new SyncServer();
+  const want = { id: "want:dmc:310", what: "thread", ref: "dmc:310", unit: "skeins", n: 1, at: 1 };
+  seed(server, "want", [want]);
+  const a = await device(browser, server);
+  await a.page.goto("/en/threads");
+  await a.page.getByRole("button", { name: "Ordering" }).click();
+  const n = a.page.getByTestId("to-buy-n").first();
+  await expect(n).toHaveValue("1");
+  await a.context.setOffline(true);
+  await n.fill("5");
+  await n.press("Enter");
+  server.push("want", want.id, { ...want, n: 3 }, server.rows.get(`want/${want.id}`)!.rev, ["b-3"], "c-other");
+  await backOnline(a);
+  await a.page.getByTestId("page-toast").getByRole("button", { name: "Keep theirs" }).click({ timeout: 15_000 });
+  await expect.poll(() => server.items("want").get(want.id)).toMatchObject({ n: 3 });
+  await expect(n).toHaveValue("3");
+  expect(server.items("stash").size).toBe(0);
+  await a.context.close();
 });

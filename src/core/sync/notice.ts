@@ -1,5 +1,6 @@
 import { changeOf } from "../changes/registry";
 import { setFields } from "../changes/change";
+import type { ItemKindId } from "../items/items";
 import type { Entry, Item, Rebased } from "./rebase";
 
 /*
@@ -7,7 +8,7 @@ import type { Entry, Item, Rebased } from "./rebase";
  * the result differs from what they did here (B68 §7.7, decided 2026-12-09: a clean merge is silent).
  */
 
-export type Notice =
+export type Notice = { itemKind: ItemKindId } & (
   /** B2: the same field set on both — ours kept, with "Keep theirs". */
   | { kind: "overridden"; id: string; fields: string[]; by: string | null; theirs: Item }
   /** B3: deleted elsewhere — our change wasn't applied, with "Restore it". */
@@ -15,7 +16,7 @@ export type Notice =
   /** B4: deleted here, but it had been changed elsewhere — the delete wins, with "Undo delete". */
   | { kind: "deletedChanged"; id: string; by: string | null; theirs: Item }
   /** B5: a rule clamped the result (two devices took the last skein). */
-  | { kind: "clamped"; id: string };
+  | { kind: "clamped"; id: string });
 
 /** The copy that came: the item (null: deleted), its rev and who wrote it last. */
 export interface Theirs {
@@ -33,9 +34,9 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stri
 export function noticesFor(theirs: Theirs, entries: readonly Entry[], rebased: Rebased, me: string, before: Item | null): Notice[] {
   // our own write coming back, or nothing waiting: nothing to say
   if (!entries.length || theirs.changedBy === me) return [];
-  const id = entries[0]!.id, out: Notice[] = [];
+  const id = entries[0]!.id, itemKind = entries[0]!.kind, out: Notice[] = [];
   if (!theirs.item) {
-    if (rebased.dropped.length) out.push({ kind: "deletedElsewhere", id, by: theirs.changedBy, ours: before });
+    if (rebased.dropped.length) out.push({ kind: "deletedElsewhere", itemKind, id, by: theirs.changedBy, ours: before });
   } else {
     const fields = new Set<string>();
     let deleting = false;
@@ -50,9 +51,9 @@ export function noticesFor(theirs: Theirs, entries: readonly Entry[], rebased: R
       const set = def.fieldsOf ? def.fieldsOf(...(e.args as never[])) : def.writes["*"] ? Object.keys({ ...(e.base ?? {}), ...theirs.item }).filter((f) => f !== "id") : setFields(def);
       for (const f of set) if (e.base && !same(e.base[f], theirs.item[f])) fields.add(f);
     }
-    if (deleting) out.push({ kind: "deletedChanged", id, by: theirs.changedBy, theirs: theirs.item });
-    else if (fields.size) out.push({ kind: "overridden", id, fields: [...fields].sort(), by: theirs.changedBy, theirs: theirs.item });
+    if (deleting) out.push({ kind: "deletedChanged", itemKind, id, by: theirs.changedBy, theirs: theirs.item });
+    else if (fields.size) out.push({ kind: "overridden", itemKind, id, fields: [...fields].sort(), by: theirs.changedBy, theirs: theirs.item });
   }
-  if (rebased.clamped.length) out.push({ kind: "clamped", id });
+  if (rebased.clamped.length) out.push({ kind: "clamped", itemKind, id });
   return out;
 }

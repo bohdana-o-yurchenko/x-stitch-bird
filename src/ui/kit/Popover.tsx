@@ -24,7 +24,8 @@ export function Popover({ anchor, open, onClose, label, children, className, tes
   data?: Record<`data-${string}`, string | boolean | undefined>;
 }) {
   const id = useId();
-  const { pos, place } = usePopover(anchor, { open, onClose, inside: `[data-popover="${id}"]` });
+  // a menu opened from inside it is rendered into <body>, and a press there isn't a press outside
+  const { pos, place } = usePopover(anchor, { open, onClose, inside: `[data-popover="${id}"], [role=menu]` });
   useLayoutEffect(() => {
     if (open) place();
     // eslint-disable-next-line react-hooks/exhaustive-deps

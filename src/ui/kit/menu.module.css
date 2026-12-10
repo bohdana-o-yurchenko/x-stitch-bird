@@ -4,7 +4,8 @@
   border-radius: 10px;
   box-shadow: var(--shadow);
   padding: 4px;
-  z-index: 80;
+  /* above a popover: a menu can be opened from one (the sync panel's Problems) */
+  z-index: 86;
   min-width: 220px;
   max-height: calc(100vh - 70px);
   overflow-y: auto;

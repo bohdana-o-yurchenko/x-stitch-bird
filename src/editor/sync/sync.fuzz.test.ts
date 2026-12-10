@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { rebase, type Item } from "@/core/sync/rebase";
+import { changeOf } from "@/core/changes/registry";
+import { rebase, type Entry, type Item } from "@/core/sync/rebase";
 import { SyncServer, type Fate } from "../../../tests/support/syncServer";
 import { SyncEngine } from "./engine";
-import { MemoryStore } from "@/core/sync/store";
+import { MemoryStore, type Write } from "@/core/sync/store";
 
 /*
  * I1 and I2 (B68 §16.1), seeded: changes on 2–3 simulated devices, random network failures (dropped, 500, the answer
@@ -36,6 +37,30 @@ async function invariantI2(d: Device) {
   }
 }
 
+/*
+ * B69 H2: an entry leaves the outbox only when the account has it, it's in Problems, or nothing is lost by it — a
+ * removal (the item is gone either way) or an item made and removed here before it ever went up.
+ */
+class WatchedStore extends MemoryStore {
+  private had = new Map<number, Entry>();
+  lost: string[] = [];
+  server!: SyncServer;
+  override async write(w: Write) {
+    const removed = (w.removeEntries ?? []).flatMap((k) => (this.had.has(k) ? [this.had.get(k)!] : []));
+    await super.write(w);
+    const kept = new Set((await this.problems()).flatMap((p) => [p.entry, ...(p.dropped ?? [])]).map((e) => e.changeId));
+    const neverUp = (e: Entry) => (w.put ?? []).some((r) => r.kind === e.kind && r.id === e.id && r.rev === 0 && !r.server);
+    // …or what went up (or would) ends with the item taken away, and it's gone already: what was meant is so
+    const endsGone = (e: Entry) => {
+      const batch = removed.filter((x) => x.kind === e.kind && x.id === e.id), last = batch[batch.length - 1]!;
+      const out = changeOf(last.change)!.run(rebase(null, batch.slice(0, -1)).view, ...last.args);
+      return out !== "nothing" && out.item === null;
+    };
+    for (const e of removed) if (!this.server.applied.has(e.changeId) && !kept.has(e.changeId) && !e.change.endsWith(".remove") && !neverUp(e) && !endsGone(e)) this.lost.push(`${e.change} ${e.id}`);
+    for (const e of w.addEntries ?? []) this.had.set(e.key!, e);
+  }
+}
+
 const COLOURS = ["dmc:310", "dmc:321", "dmc:666", "anchor:403"];
 const DMC = { brand: "DMC" };
 
@@ -49,7 +74,7 @@ async function settle(server: SyncServer, devices: Device[]) {
 
 async function run(seed: number, mode: "add" | "mixed") {
   const rand = rng(seed), server = new SyncServer(), n = 2 + Math.floor(rand() * 2);
-  const devices = Array.from({ length: n }, (_, i) => makeDevice(server, new MemoryStore(), i, rand));
+  const devices = Array.from({ length: n }, (_, i) => makeDevice(server, Object.assign(new WatchedStore(), { server }), i, rand));
   for (const d of devices) await d.engine.ready;
   const added = new Map<string, number>(), ordered = new Map<string, number>();
   for (let stepNo = 0; stepNo < 120; stepNo++) {
@@ -88,6 +113,7 @@ async function run(seed: number, mode: "add" | "mixed") {
     expect(d.engine.pending(), `device ${d.id}: nothing left waiting`).toBe(0);
     expect(d.engine.items("stash"), `device ${d.id} sees what the server has`).toEqual(truth);
     await invariantI2(d);
+    expect((d.store as WatchedStore).lost, `device ${d.id}: every dropped change is in Problems`).toEqual([]);
   }
   if (mode === "add") {
     for (const ref of COLOURS) {
@@ -95,7 +121,7 @@ async function run(seed: number, mode: "add" | "mixed") {
       expect(item?.skeins ?? 0, `${ref}: every skein added counts once`).toBe(added.get(ref) ?? 0);
       expect(item?.ordered?.skeins ?? 0, `${ref}: every order counts once`).toBe(ordered.get(ref) ?? 0);
     }
-    for (const d of devices) expect(d.engine.problems()).toEqual([]);
+    for (const d of devices) expect(d.engine.problems().filter((p) => !p.notice)).toEqual([]);
   }
 }
 

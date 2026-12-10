@@ -3027,6 +3027,8 @@
       "session": "sign in again",
       "conflict": "changed elsewhere"
     },
+    "keepMine": "Keep mine",
+    "keepDeleted": "Keep it deleted",
     "anotherDevice": "another device",
     "overridden": "{what} was also changed on {device} — kept yours",
     "keepTheirs": "Keep theirs",
