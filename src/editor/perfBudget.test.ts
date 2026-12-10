@@ -10,10 +10,11 @@ import { ContentTracker } from "@/render/contentTracker";
 /**
  * Time budgets for what runs on every click or stroke step of a big chart (ARCHITECTURE-REVIEW §1, §4). Generous
  * (a slow CI machine passes): they catch a change that makes these grow with the size of the chart again, not
- * small slowdowns. The browser check with a slowed-down CPU is `pnpm test:perf`.
+ * small slowdowns. Run by `pnpm test:perf` — on their own, not in `pnpm test`, where the other tests beside them
+ * stretch the times (B69 T3) — along with the browser check with a slowed-down CPU.
  */
 const BIG = 1000;
-/** Under coverage everything runs instrumented, several times slower: the budgets stretch (vitest.config.mts). */
+/** For a slower machine: `PERF_SLACK=3` stretches every budget. */
 const SLACK = Number(process.env.PERF_SLACK ?? 1);
 
 function bigChart(): Pattern {

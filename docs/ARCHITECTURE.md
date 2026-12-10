@@ -1271,7 +1271,7 @@ shows only the bar, dialogs and toasts. `loadPattern` ends it; when no dialog is
   `editor/presetsLibrary.ts` (your presets: this browser, and the account via `/api/presets`).
 - **Contract suites**: `core/layers/layerContract.test.ts` (every layer) and `render/entryKindContract.test.ts`
   (every kind of entry and every placement rule: drawn, key icon, counted, bought, labelled, `.xbird` and `.oxs` round
-  trips). Time budgets on a 1000×1000 chart: `editor/perfBudget.test.ts`; in a real browser with the CPU slowed 4×:
+  trips). Time budgets on a 1000×1000 chart: `editor/perfBudget.test.ts` (run by `pnpm test:perf`, not `pnpm test`); in a real browser with the CPU slowed 4×:
   `pnpm test:perf` (`tests/perf/drawing.perf.ts`, against a server on :3200).
 - **The kit (B64)**: `src/ui/kit/` — one part for each kind of thing, plain (React, its CSS module, the tokens of
   `app/globals.css`; texts come in as props; a lint rule keeps out `@/…`, `../…`, Next and next-intl). Parts:
