@@ -65,7 +65,7 @@ function SaveStatus() {
   const state = useEditorState((st) => st.saveState);
   const sync = useSyncState();
   // signed out, the draft in this browser is written within a second of every change
-  const text = !signedIn ? "savedBrowser" : state === "saving" ? "saving" : state === "full" ? "accountFull" : state === "offline" || sync === "offline" ? "offline" : "savedAccount";
+  const text = !signedIn ? "savedBrowser" : state === "saving" ? "saving" : state === "full" ? "accountFull" : state === "tooBig" ? "tooBig" : state === "offline" || sync === "offline" ? "offline" : "savedAccount";
   return <span data-guide="saved" data-testid="save-status">{t(text)}</span>;
 }
 

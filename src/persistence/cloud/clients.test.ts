@@ -64,6 +64,13 @@ describe("saving a pattern to the account", () => {
     off();
   });
 
+  it("too big for a request to carry: not sent, said, and kept as changes the account doesn't have (B69 M6)", async () => {
+    const big = { ...doc("big"), name: "x".repeat(4_000_001) };
+    expect(await accountPatternApi.save(big)).toEqual({ ok: false, tooBig: true });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(accountRevs.get("big")?.pending).toBe(true);
+  });
+
   it("the account is full: says how many it keeps; unreachable or failing: not saved, to go up later", async () => {
     fetchMock.mockResolvedValueOnce(json({ error: "patternLimit", max: 20 }, 403));
     expect(await accountPatternApi.save(doc("a"))).toEqual({ ok: false, limit: 20 });

@@ -441,13 +441,14 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
      * Copies patterns kept only in this browser into the account, with their previews. How many went, and `limit`
      * when the account filled up on the way (the rest stay in this browser, SPEC §15.35).
      */
-    async moveToAccount(ids: string[], progress?: (done: number) => void): Promise<{ moved: number; limit?: number }> {
-      let done = 0;
+    async moveToAccount(ids: string[], progress?: (done: number) => void): Promise<{ moved: number; limit?: number; tooBig?: number }> {
+      let done = 0, tooBig = 0;
       for (const id of ids) {
         const doc = await persistence.patterns.load(id);
         if (!doc) continue;
         const up = await accountPatternApi.save(doc);
         if (!up.ok && up.limit) return { moved: done, limit: up.limit };
+        if (!up.ok && up.tooBig) tooBig++;
         if (!up.ok) continue;
         // its own threads and beads come along (SPEC §15.28); opened later, it's one the account knows
         const own = await readKinds<CustomColor>(OWN_COLOURS);
@@ -459,7 +460,7 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
         done++;
         progress?.(done);
       }
-      return { moved: done };
+      return { moved: done, ...(tooBig && { tooBig }) };
     },
   };
 }

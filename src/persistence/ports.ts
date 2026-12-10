@@ -30,11 +30,12 @@ export interface PatternSummary {
 /**
  * `limit`: refused — the account has its most patterns (SPEC §15.35); the browser keeps it.
  * `account`: while signed in, whether the account got it too (false: offline or refused — the browser copy has it).
+ * `tooBig`: too big for the account (it takes a few MB); the browser keeps it.
  * `rev`: the account's revision of it now. `conflict`: refused — the account's copy had another save since the one
  * this change was made over (SPEC §15.34); here it is.
  */
 export type SaveResult =
-  | { ok: true; account?: boolean; rev?: number; conflict?: { rev: number; doc: PatternFile }; limit?: number }
+  | { ok: true; account?: boolean; rev?: number; conflict?: { rev: number; doc: PatternFile }; limit?: number; tooBig?: boolean }
   | { ok: false; reason: "quota" | "conflict" | "error" };
 
 /**

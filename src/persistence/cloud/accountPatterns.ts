@@ -82,7 +82,14 @@ export const accountList = {
   },
 };
 
-export type AccountSave = { ok: true; rev: number } | { ok: false; conflict?: { rev: number; doc: PatternFile }; limit?: number };
+export type AccountSave = { ok: true; rev: number } | { ok: false; conflict?: { rev: number; doc: PatternFile }; limit?: number; tooBig?: boolean };
+
+/**
+ * The biggest pattern sent to the account (B69 M6): a function takes a request body of at most 4.5 MB, and a bigger
+ * one would be refused before reaching the app — so it isn't sent, and the person is told. (The biggest chart the app
+ * makes, 500 × 500, is about 1 MB.)
+ */
+export const MAX_UPLOAD = 4_000_000;
 
 /** What the account holds against its limits (SPEC §15.35). */
 export interface AccountUsage {
@@ -207,8 +214,14 @@ export const accountPatternApi = {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (base !== null) headers["x-base-rev"] = String(base);
     if (o.window) headers["x-window"] = o.window;
+    const body = JSON.stringify(doc);
+    if (new Blob([body]).size > MAX_UPLOAD) {
+      // kept as changes the account doesn't have: never trimmed from here
+      accountRevs.markPending(doc.id);
+      return { ok: false, tooBig: true };
+    }
     try {
-      const res = await fetch(`/api/patterns/${encodeURIComponent(doc.id)}`, { method: "PUT", credentials: "same-origin", headers, body: JSON.stringify(doc) });
+      const res = await fetch(`/api/patterns/${encodeURIComponent(doc.id)}`, { method: "PUT", credentials: "same-origin", headers, body });
       changed();
       if (res.status === 401) account.signedIn = false;
       if (res.ok) {
@@ -221,11 +234,11 @@ export const accountPatternApi = {
       accountRevs.markPending(doc.id);
       if (res.status === 403) return { ok: false, limit: ((await res.json().catch(() => ({}))) as { max?: number }).max ?? 0 };
       if (res.status !== 409) return { ok: false };
-      const body = (await res.json()) as { rev: number; doc: PatternFile; deleted?: boolean };
-      if (!body.deleted) return { ok: false, conflict: { rev: body.rev, doc: body.doc } };
+      const theirs = (await res.json()) as { rev: number; doc: PatternFile; deleted?: boolean };
+      if (!theirs.deleted) return { ok: false, conflict: { rev: theirs.rev, doc: theirs.doc } };
       // deleted on another device since this change's revision: the change wins (B69 D2) — saved over the delete
-      if (o.base === body.rev) return { ok: false };
-      const again = await this.save(doc, { ...o, base: body.rev });
+      if (o.base === theirs.rev) return { ok: false };
+      const again = await this.save(doc, { ...o, base: theirs.rev });
       if (again.ok) patternEvents.emit({ type: "revived", id: doc.id, name: doc.name });
       return again;
     } catch {
@@ -299,7 +312,7 @@ export function withAccount(local: PatternRepository, pictures?: Pick<PictureSyn
       const up = await accountPatternApi.save(doc, o);
       if (up.ok) pictures?.push(doc.id);
       if (!r.ok) return r;
-      return up.ok ? { ...r, account: true, rev: up.rev } : { ...r, account: false, ...(up.conflict && { conflict: up.conflict }), ...(up.limit && { limit: up.limit }) };
+      return up.ok ? { ...r, account: true, rev: up.rev } : { ...r, account: false, ...(up.conflict && { conflict: up.conflict }), ...(up.limit && { limit: up.limit }), ...(up.tooBig && { tooBig: true }) };
     },
     async remove(id) {
       await local.remove(id);

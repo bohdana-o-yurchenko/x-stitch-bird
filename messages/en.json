@@ -102,7 +102,8 @@
     "savedAccount": "✓ Saved to your account",
     "savedBrowser": "✓ Saved in this browser",
     "offline": "Saved in this browser — your account gets it once you’re back online",
-    "accountFull": "Saved in this browser — your account is full (delete a pattern to make room)"
+    "accountFull": "Saved in this browser — your account is full (delete a pattern to make room)",
+    "tooBig": "Saved in this browser — too big for your account"
   },
   "key": {
     "heading": "Key",
@@ -644,6 +645,7 @@
     "keyHeading": "{name}  —  key"
   },
   "toasts": {
+    "patternTooBig": "“{name}” is too big for your account — it’s saved in this browser",
     "ownNotSaved": "Couldn’t keep {name} in your own colours — it’s in this pattern only",
     "patternGone": "“{name}” was deleted on another device",
     "patternBack": "“{name}” was deleted on another device — your changes brought it back",
@@ -1340,6 +1342,7 @@
     "save": "Save",
     "copyName": "{name} (copy)",
     "copied": "“{name}” is made.",
+    "tooBigToMove": "{n, plural, one {# design is} other {# designs are}} too big for the account — kept in this browser",
     "copyNotInAccount": "The copy is in this browser only — your account holds {max} designs. Delete one to keep the copy there too.",
     "downloadFailed": "This design couldn’t be read — try again, or open it and download it from Pattern ▾.",
     "photosTitle": "References in “{name}”",

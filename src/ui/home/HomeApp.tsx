@@ -84,6 +84,7 @@ export default function HomeApp() {
     setMoving({ done: 0, count: onlyHere.length });
     const r = await lib.moveToAccount(onlyHere.map((p) => p.id), (done) => setMoving({ done, count: onlyHere.length }));
     setFull(r.limit ?? null);
+    if (r.tooBig) showToast(t("tooBigToMove", { n: r.tooBig }));
     setMoving(null);
     refresh();
   };

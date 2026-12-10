@@ -341,8 +341,12 @@ export async function saveToLibrary(ed: Editor, o: { quiet?: boolean } = {}) {
     limitSaid.add(doc.id);
     ed.toast("toasts.patternLimit", { max: r.limit });
   }
+  if (r.ok && r.tooBig && !limitSaid.has(doc.id)) {
+    limitSaid.add(doc.id);
+    ed.toast("toasts.patternTooBig", { name: doc.name });
+  }
   if (r.ok) {
-    ed.store.setState({ savedAt: Date.now(), saveState: r.limit ? "full" : r.account === false ? "offline" : "saved" });
+    ed.store.setState({ savedAt: Date.now(), saveState: r.limit ? "full" : r.tooBig ? "tooBig" : r.account === false ? "offline" : "saved" });
     if (!o.quiet) ed.toast(ed.state.account ? "toasts.savedAccount" : "toasts.savedLocal", { name: doc.name });
     // signed in: the account also gets a small colour preview, for the list of patterns — not on every save
     if (r.account && Date.now() - (previewAt.get(doc.id) ?? 0) > PREVIEW_EVERY) {
