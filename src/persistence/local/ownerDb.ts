@@ -16,6 +16,25 @@ export const ownerDbName = (userId: string) => `xbird-u-${userId}`;
 /** Signed out: what works without an account (§7.1) — specials, presets, checks, tips; adopted at sign-in, then deleted. */
 export const GUEST_DB = "xbird-guest";
 
+/**
+ * What another tab's database upgrade means here (B68 §13.1 E4, B69 L2): `outdated` — a newer version opened it, so
+ * this page's connection closed and nothing more is written until it reloads; `blocked` — this page waits for older
+ * tabs to close.
+ */
+export type DbState = "ok" | "outdated" | "blocked";
+let outdated = false;
+/** The databases being waited for, by name: one opening doesn't mean the others did. */
+const waiting = new Set<string>();
+const states = new Set<() => void>();
+const changed = () => states.forEach((f) => f());
+export const dbState = {
+  get: (): DbState => (outdated ? "outdated" : waiting.size ? "blocked" : "ok"),
+  subscribe(f: () => void): () => void {
+    states.add(f);
+    return () => states.delete(f);
+  },
+};
+
 /** An owner's database as it is (the engine's stores and the patterns'), made or brought up to this version. */
 export function openIdb(name: string): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -35,10 +54,21 @@ export function openIdb(name: string): Promise<IDBDatabase> {
       for (const s of PATTERN_STORES) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s);
     };
     // another tab has the database open on an older version (§13.1 E4): it's asked to close, and this waits
-    req.onblocked = () => {};
+    req.onblocked = () => {
+      waiting.add(name);
+      changed();
+    };
     req.onsuccess = () => {
       const db = req.result;
-      db.onversionchange = () => db.close();
+      if (waiting.delete(name)) changed();
+      db.onversionchange = (e) => {
+        db.close();
+        // (a delete — the account's, or a reset — has no new version: nothing to update to)
+        if (!e.newVersion) return;
+        // an outdated page stays so until it reloads
+        outdated = true;
+        changed();
+      };
       resolve(db);
     };
     req.onerror = () => reject(req.error);

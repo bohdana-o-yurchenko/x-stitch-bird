@@ -24,9 +24,12 @@ import { patternEvents } from "../cloud/patternEvents";
 export const OLD_DB = OLD_DB_NAME;
 /** The bookkeeping kept in `meta` (the names its localStorage keys had). */
 export const BOOK_KEYS = ["accountRevs", "pictureSync", "editedPattern"] as const;
-/** …and the account's list as last read (B69 M9): the account's alone — it never moves to another owner. */
-export type BookKey = (typeof BOOK_KEYS)[number] | "accountList";
-const LOADED: readonly BookKey[] = [...BOOK_KEYS, "accountList"];
+/**
+ * …and the account's alone, never moving to another owner: its list as last read (B69 M9), and what was answered
+ * about downloading its pictures here (M8).
+ */
+export type BookKey = (typeof BOOK_KEYS)[number] | "accountList" | "pictureChoice";
+const LOADED: readonly BookKey[] = [...BOOK_KEYS, "accountList", "pictureChoice"];
 /** `meta` key recording that `stitchwork` was moved in: what it held, and a mark of each thing copied. */
 export const MOVED_KEY = `${OLD_DB_NAME}Moved`;
 

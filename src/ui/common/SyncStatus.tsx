@@ -13,7 +13,7 @@ import { showToast } from "./PageToast";
 import { Button, IconButton, Menu, Popover, Progress, Tag, cx } from "../kit";
 import { backfill, type BackfillState } from "@/editor/sync/backfill";
 import { onStashNotSaved } from "@/editor/stash";
-import { patternEvents } from "@/editor/sync/patternOwner";
+import { dbState, patternEvents } from "@/editor/sync/patternOwner";
 import s from "./sync.module.css";
 import { applyUpdate, startOffline, updateReady, watchUpdate } from "../install/offline";
 
@@ -111,9 +111,11 @@ export function SyncStatus({ compact }: { compact?: boolean } = {}) {
   const tc = useTranslations("common");
   useEffect(() => onStashNotSaved(() => showToast(tc("notSaved"))), [tc]);
   const down = useBackfill();
+  const update = useSyncExternalStore(watchUpdate, updateReady, () => false);
   if (!user || !status) {
     return (
       <span className={cx(s.slot, compact && s.compact)} data-testid="sync-status" data-state="guest">
+        <DbNotice />
         <IconButton label={t("guest")} testId="sync-button" disabled={!user}>
           <Icon name="device" size={compact ? 14 : 17} />
         </IconButton>
@@ -125,10 +127,14 @@ export function SyncStatus({ compact }: { compact?: boolean } = {}) {
   const word = state === "offline" ? (status.pending ? t("offlineWaiting", { n: status.pending }) : t("offline"))
     : state === "notSynced" ? t("notSynced", { n: status.pending })
     : state === "attention" ? (status.stopped ? t(status.stopped === "session" ? "signInAgain" : "updateApp") : t("problemsN", { n: status.problems }))
+    // nothing wrong: a new version waiting, or a question about the download, still says so
+    : update ? t("update")
+    : down.asking !== undefined ? t("picturesAsk")
     : null;
   const label = word ?? (downloading(down) ? t("downloading", { done: down.done, total: down.total }) : state === "syncing" ? t("syncing") : status.lastSynced ? t("syncedAt", { time: new Date(status.lastSynced).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }) : t("synced"));
   return (
     <span className={cx(s.slot, compact && s.compact)} data-testid="sync-status" data-state={state}>
+      <DbNotice />
       {word && <Tag tone={state === "attention" ? "danger" : "accent"} className={s.word} testId="sync-word">{word}</Tag>}
       <IconButton ref={anchor} label={label} testId="sync-button" onClick={() => setOpen((o) => !o)}>
         <Icon name={icon} size={compact ? 14 : 17} className={cx(state === "syncing" && s.syncing)} />
@@ -147,6 +153,11 @@ function SyncPanel({ engine, status, down }: { engine: SyncEngine; status: Statu
   const [asking, setAsking] = useState<null | "reset" | number>(null);
   const problems = engine.problems();
   const update = useSyncExternalStore(watchUpdate, updateReady, () => false);
+  const [updating, setUpdating] = useState(false);
+  const reload = () => {
+    setUpdating(true);
+    void applyUpdate().catch(() => setUpdating(false));
+  };
   const kinds = Object.entries(status.pendingByKind);
   return (
     <div className={s.panel}>
@@ -155,7 +166,18 @@ function SyncPanel({ engine, status, down }: { engine: SyncEngine; status: Statu
         <Button size="sm" testId="sync-now" onClick={() => engine.wake()}>{t("syncNow")}</Button>
       </div>
       <p className={s.muted}>{status.lastSynced ? t("lastSynced", { when: new Date(status.lastSynced).toLocaleString() }) : t("neverSynced")}</p>
-      {(status.stopped === "update_app" || update) && <Button size="sm" variant="primary" testId="sync-reload" onClick={() => applyUpdate()}>{t("reload")}</Button>}
+      {(status.stopped === "update_app" || update) && <Button size="sm" variant="primary" testId="sync-reload" busy={updating} onClick={reload}>{t("reload")}</Button>}
+      {down.asking !== undefined && (
+        <div className={s.device} data-testid="pictures-ask">
+          <p>{t("picturesQuestion", { size: Math.max(1, Math.round(down.asking / 1048576)) })}</p>
+          <div className={s.row}>
+            <Button size="sm" variant="primary" testId="pictures-now" onClick={() => backfill.choosePictures("now")}>{t("picturesNow")}</Button>
+            <Button size="sm" testId="pictures-wifi" onClick={() => backfill.choosePictures("wifi")}>{t("picturesWifi")}</Button>
+            <Button size="sm" variant="ghost" testId="pictures-opened" onClick={() => backfill.choosePictures("opened")}>{t("picturesOpened")}</Button>
+          </div>
+        </div>
+      )}
+      {!!down.noRoom && <p className={s.muted} data-testid="pictures-no-room">{t("noRoom", { n: down.noRoom })}</p>}
       {down.phase !== "idle" && (
         <div className={s.device} data-testid="backfill" data-phase={down.phase}>
           <h3>{t("backfillTitle")}</h3>
@@ -208,6 +230,20 @@ function SyncPanel({ engine, status, down }: { engine: SyncEngine; status: Statu
         </Modal>
       )}
     </div>
+  );
+}
+
+/** Another tab and a database upgrade (B69 L2): said over the page — nothing here saves until it's dealt with. */
+function DbNotice() {
+  const t = useTranslations("sync");
+  const db = useSyncExternalStore(dbState.subscribe, dbState.get, () => "ok" as const);
+  if (db === "ok") return null;
+  const outdated = db === "outdated";
+  return (
+    <Modal title={t(outdated ? "outdatedTitle" : "blockedTitle")} narrow locked onClose={() => {}} testId={`db-${db}`}
+      buttons={outdated ? [{ label: t("reload"), primary: true, onClick: () => window.location.reload() }] : []}>
+      <p>{t(outdated ? "outdatedBody" : "blockedBody")}</p>
+    </Modal>
   );
 }
 

@@ -1,0 +1,110 @@
+// B69 M4, L2: a new version under a running installed app, and a database upgrade from another tab.
+import { createServer, request, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { expect, test, type Page } from "@playwright/test";
+import { asInstalled, signedInAccount, seed } from "./account";
+
+/** The app through a door of its own, where a "new build" can be deployed: the full service worker's script changes. */
+async function deployable(target: string) {
+  const state = { deployed: false };
+  const server: Server = createServer((req, res) => {
+    const out = request(new URL(req.url!, target), { method: req.method, headers: { ...req.headers, "accept-encoding": "identity" } }, (from) => {
+      if (!(state.deployed && req.url!.startsWith("/sw-app.js"))) {
+        res.writeHead(from.statusCode!, from.headers);
+        return void from.pipe(res);
+      }
+      let body = "";
+      from.on("data", (d) => (body += d));
+      from.on("end", () => {
+        const headers = { ...from.headers };
+        delete headers["content-length"];
+        res.writeHead(from.statusCode!, headers);
+        // another build: its own saved copy, and it says so when asked
+        res.end(body.replace(/const CACHE = PREFIX \+ "/, 'const CACHE = PREFIX + "next-') + '\nself.addEventListener("message", (e) => e.data === "which" && e.source.postMessage("next"));\n');
+      });
+    });
+    req.pipe(out);
+  });
+  await new Promise<void>((ok) => server.listen(0, ok));
+  return { url: `http://localhost:${(server.address() as AddressInfo).port}`, deploy: () => void (state.deployed = true), close: () => server.close() };
+}
+
+const fullWorker = (page: Page) => expect.poll(() => page.evaluate(async () => {
+  const r = await navigator.serviceWorker.getRegistration("/");
+  return !!r?.active?.scriptURL.endsWith("/sw-app.js") && r.active.state === "activated" && !!navigator.serviceWorker.controller;
+}), { timeout: 90_000 }).toBe(true);
+
+const which = (page: Page) => page.evaluate(() => new Promise<string>((ok) => {
+  navigator.serviceWorker.addEventListener("message", (e) => ok(e.data as string));
+  navigator.serviceWorker.startMessages();
+  navigator.serviceWorker.controller!.postMessage("which");
+  setTimeout(() => ok("first"), 1000);
+}));
+
+for (const found of ["saved already", "not looked for yet"] as const)
+  test(`installed: a new version (${found}) — one Reload brings it, served by the new worker`, async ({ context, page, baseURL }) => {
+    test.setTimeout(150_000);
+    const door = await deployable(baseURL!);
+    try {
+      const account = await signedInAccount(context);
+      await asInstalled(context);
+      await page.goto(`${door.url}/en/projects`);
+      await fullWorker(page);
+      await page.reload();
+      expect(await which(page)).toBe("first");
+      door.deploy();
+      if (found === "saved already") {
+        // coming back to the front, the app looks for a new version
+        await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+        await expect(page.getByTestId("sync-word")).toHaveText("Update", { timeout: 60_000 });
+      } else {
+        // the account has data of a newer app: sync stops until the app is updated
+        account.server.push("stash", "stash:dmc:310", { id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 1, metres: 0 } as never, 0, ["x"], "c-new");
+        account.server.rows.get("stash/stash:dmc:310")!.v = 99;
+        await page.getByTestId("sync-button").click();
+        await page.getByTestId("sync-now").click();
+        await expect(page.getByTestId("sync-word")).toContainText("A new version is ready");
+        await page.keyboard.press("Escape");
+        account.server.rows.get("stash/stash:dmc:310")!.v = 1;
+      }
+      await page.getByTestId("sync-button").click();
+      const loaded = page.waitForEvent("load", { timeout: 90_000 });
+      await page.getByTestId("sync-reload").click();
+      await loaded;
+      await fullWorker(page);
+      expect(await which(page)).toBe("next");
+    } finally {
+      door.close();
+    }
+  });
+
+test("a newer version opening the database in another tab: this one says to reload", async ({ context, page }) => {
+  const account = await signedInAccount(context);
+  seed(account.server, "stash", [{ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 1, metres: 0 }]);
+  await page.goto("/en/threads");
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced");
+  const other = await context.newPage();
+  await other.goto("/en/privacy");
+  // the test's own raised version: the app's stays what it is
+  await other.evaluate(() => new Promise((ok) => {
+    const r = indexedDB.open("xbird-u-u", 3);
+    r.onsuccess = () => ok(r.result.close());
+  }));
+  await expect(page.getByTestId("db-outdated")).toContainText("A new version is open in another tab");
+});
+
+test("waiting for an older tab to let go of the database: says to close the others", async ({ context, page }) => {
+  await signedInAccount(context);
+  const old = await context.newPage();
+  // a file of the site, not the app: nothing else opens the database here
+  await old.goto("/icon.svg");
+  // an older version's tab that doesn't close when asked
+  await old.evaluate(() => new Promise((ok) => {
+    const r = indexedDB.open("xbird-u-u", 1);
+    r.onsuccess = () => ok(((window as unknown as { held: IDBDatabase }).held = r.result) && true);
+  }));
+  await page.goto("/en/threads");
+  await expect(page.getByTestId("db-blocked")).toContainText("Close the other tabs");
+  await old.close();
+  await expect(page.getByTestId("db-blocked")).toHaveCount(0);
+});

@@ -26,8 +26,8 @@ export { accountPictureApi, pictureIdsOf } from "./cloud/accountPictures";
 export { accessApi, type MyAccess } from "./cloud/accountAccess";
 export { fetchUsageTotals, sendUsage } from "./cloud/usage";
 export { syncApi, syncManifest, deviceLabel, type SyncDevice, type SyncManifest } from "./cloud/syncApi";
-export { openOwnerDb, deleteOwnerDb, ownerDbName } from "./local/ownerDb";
-export { setPatternOwner, patternsReady, patternOwnerNow } from "./local/patternDb";
+export { openOwnerDb, deleteOwnerDb, ownerDbName, dbState, type DbState } from "./local/ownerDb";
+export { setPatternOwner, patternsReady, patternOwnerNow, patternBooks } from "./local/patternDb";
 /** This browser's pictures by content id (a project's photo kept here for offline, B68 §15). */
 export { indexedDbImageRepository as localImages } from "./local/indexedDbImages";
 /** This browser's own pattern files, without the account's list (the full download compares the two, B68 §15). */

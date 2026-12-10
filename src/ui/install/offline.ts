@@ -77,10 +77,37 @@ export function watchUpdate(changed: () => void) {
   return () => void listeners.delete(changed);
 }
 
-/** The new version takes over and this window reloads (the editor saves on the way out, as on any reload). */
-export function applyUpdate() {
+/** A worker found is waited for this long to be saved. */
+const INSTALL_WAIT = 120_000;
+
+/** Resolves once the new worker being saved is waiting (or there's none, or it failed). */
+function saved(reg: ServiceWorkerRegistration): Promise<void> {
+  const w = reg.installing;
+  if (!w) return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, INSTALL_WAIT);
+    w.addEventListener("statechange", () => {
+      if (w.state === "installing") return;
+      clearTimeout(timer);
+      resolve();
+    });
+  });
+}
+
+/**
+ * The new version takes over and this window reloads (the editor saves on the way out, as on any reload). With none
+ * saved yet, it's looked for and saved first: a bare reload would only get this version from the saved app again
+ * (B69 M4).
+ */
+export async function applyUpdate() {
   reloading = true;
-  const waiting = registration?.waiting;
+  const reg = registration;
+  if (reg && !reg.waiting) {
+    // unreachable: the reload below, as before
+    await reg.update().catch(() => {});
+    await saved(reg);
+  }
+  const waiting = reg?.waiting;
   if (waiting) waiting.postMessage({ type: "skip-waiting" });
   else window.location.reload();
 }
