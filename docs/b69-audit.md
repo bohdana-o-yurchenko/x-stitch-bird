@@ -540,6 +540,9 @@ left in `src`; `persistence/cloud` has patterns, pictures, access, usage, sync o
   - Skew Protection is a Vercel project setting: look, report, and ask before changing it.
 
 **Stage 5 — the installed app updates and downloads sensibly (M4, M8, L2).**
+**✓ Done 2026-12-10** — M4, M8, L2 (`B69 M4, M8, L2` commit). D4: ask over 200 MB, on Save-Data or cellular. The answer
+is kept in the owner database's `meta` (a new `pictureChoice` entry). typecheck, lint, 1 718 unit, e2e 169 ✓. The
+download question and the no-room stop have a unit test for the decision only, not an e2e.
 - Reload that really updates; a ready update in the status; space check and the big-download question; the two
   IndexedDB tab messages.
 - Checks: e2e — a new build deployed under a running installed app → the status says Update → one click → new version
