@@ -408,15 +408,84 @@ What it says:
 
 ## Staged plan
 
-Each stage ends with its checks green, plus `pnpm typecheck`, `pnpm lint`, `pnpm test` and the e2e that cover it.
+Each stage ends with its checks green, plus `pnpm typecheck`, `pnpm lint`, `pnpm test` and the e2e that cover it. The
+guardrails below apply to every stage; each stage adds its own.
+
+### Guardrails for the agent implementing this plan
+
+**Before starting**
+- Read this file's finding for each item of the stage, then the code it cites. The line numbers are from `81e16f1`;
+  find the code again by name if it moved. If what the code does differs from the finding, stop and say so — don't fix
+  a finding that isn't true any more.
+- Read `CLAUDE.md` (the UI rules) and `AGENTS.md` (this Next.js differs from what you know: read
+  `node_modules/next/dist/docs/` before touching routes, layouts or rendering — Stage 6's server-drawn shell above all).
+- One stage at a time, in order. Stage 1 before anything else. Don't start a stage while the last one's checks are red.
+
+**Stop and ask the person before**
+- Anything that changes the shape of stored data — records in `user_items`, the local databases' stores or `VERSION`,
+  `.xbird` files, localStorage keys — beyond what the stage's "What breaks stored data" line says. Raising `SCHEMA` or
+  `XBIRD_VERSION` is always asked.
+- Any SQL migration, and any script that writes to a database or the bucket. Local work uses the Neon **dev** branch
+  only: check `.env.local` names `br-purple-cloud…`, never `br-soft-king…` (production). Production is touched only at
+  release, with the person (`docs/RELEASING.md`).
+- Removing a route, a table, a named change, or a localStorage key that old apps read. Stage 7 (019) is asked as a
+  whole.
+- A decision listed under "Decisions for you" that hasn't been made (D1 before M3, D2 before H3's conflict case, D3
+  before M6, D4 before M8). Build the part that doesn't depend on it; leave the rest.
+- Anything outside the stage's findings. Note it at the end of this file under a new "Found while implementing"
+  heading instead of fixing it.
+
+**Never**
+- Lose or hide a change a person made to make a test pass. Every change is in the account, in the outbox, or in
+  Problems (I1) — after your change too. If a fix seems to need dropping something, stop.
+- Make a merge, a delete or a "newer wins" decision in only one place when there are two (the engine and the server, a
+  tab and the installed app). Write it once in `core/`, used by both.
+- Write a second path for the same data. A kind goes through the records engine; patterns through their own protocol.
+  No direct `fetch` to `/api/items`, `/api/threads` or the old routes from new code.
+- Edit `index.html`, the frozen fixtures (`tests/fixtures/legacy/*`, `xbird-v1*.xbird`, `1.oxs`, `1.json`) or the
+  contract recordings in `src/server/__contracts__/` to make a test pass.
+- `eslint-disable` a rule, loosen a lint rule, skip or `.only` a test, or raise a time budget to get green.
+- Kill processes by name (`pkill -f …`): stop only the server you started, by its PID. The person's own `next dev`
+  usually runs on :3000; e2e use :3200.
+- Commit files that aren't the stage's, or commit without being asked. One commit per finding where it fits, its
+  message naming the finding (`B69 H1: …`).
+
+**How to build**
+- Every UI change follows `CLAUDE.md`: kit parts only, `Async` for anything that comes later, busy → toast for actions,
+  nothing shifts, motion from the kit. New texts in `messages/en.json` and `messages/uk.json`, short.
+- Every bug fix starts with a test that fails on the code as it is (a unit, an engine test with `SyncServer`, or an e2e),
+  then the fix. Say in the commit which test proves it.
+- Teach `tests/support/syncServer.ts` whatever the real server does that a fix relies on (pattern rows in the pull,
+  `rev` on delete): the tests must meet the same rules as `src/server/sync.ts`.
+- Keep the old-client paths working until Stage 7: an older tab or installed app may write through them during the
+  release.
+
+**Before calling a stage done**
+- Its checks (below) green, plus `pnpm typecheck`, `pnpm lint`, `pnpm test`, and the e2e specs that touch what
+  changed — always `sync.spec.ts`, `stash.spec.ts`, `offline.spec.ts` and `layout.spec.ts` for anything in sync,
+  storage, the status or a page. The full e2e stress run (`--repeat-each`) only before a release.
+- Say what was checked and how, what wasn't, and any check that failed — with its output. Mark each finding done in
+  this file (✓ and the commit), or say why it isn't.
+
+### The stages
 
 **Stage 1 — nothing a person did gets lost (H1, H2, M1).** Before any release of this branch.
+**✓ Done 2026-12-10** — H1, H2 (`B69 H1, H2` commit), M1 (`B69 M1` commit). typecheck, lint, 1 700 unit, e2e sync /
+stash / offline / layout / patternDb / storage (43) green. M1: `stitchwork` is now deleted only after 30 days with
+nothing new in it (a blocked delete or version probe stays queued in Chrome and freezes every later open).
 - Notices carry the item's kind; actions write that kind; B2–B4 kept in `problems` with the item's copy, shown in
   every tab; `stitchwork` re-copied while it exists, newer wins.
 - Checks: e2e — a project deleted on device B while A changed it in a **hidden** tab → A's Problems shows it, Restore
   brings the project back on both devices; Keep theirs on a want restores the other device's value; fuzz invariant
   "every dropped entry is in problems" green over the fixed seeds; `patternDb.spec.ts` — write to `stitchwork` after the
   move, reload → the newer drawing is there.
+- Guardrails:
+  - Problems is a store of the local database: adding fields to its entries is fine; the stores themselves and
+    `VERSION` stay as they are. If a new store seems needed, ask.
+  - The `stitchwork` re-copy never deletes anything newer than what it copied, and deletes the old database only after
+    the check that nothing newer is left. Test it with a guest (signed out) — that's where it loses data today.
+  - Don't change what `merge` / `rebase` decide; only where their dropped entries go. The fuzz seeds must stay green
+    unchanged.
 
 **Stage 2 — patterns follow other devices (H3, M2, M9).**
 - The pull's pattern rows applied and kept as local headers (the pattern lists read them); `rev` bumped on delete;
@@ -425,6 +494,14 @@ Each stage ends with its checks green, plus `pnpm typecheck`, `pnpm lint`, `pnpm
   list, and from the installed app, unless it has unsent changes (then the dialog); `load.perf.ts` — warm Patterns and
   a project's page within 100 ms at server 0 and 1.5 s (I12); e2e — session ends (pull answers
   401, session null), another account signs in → none of the first account's patterns in its list.
+- Guardrails:
+  - Needs D2. A pattern with changes not sent yet is **never** removed by a pull — it goes to the conflict dialog.
+  - Patterns keep their own protocol (whole document, `rev`, the conflict dialog, live editing). Don't move them into
+    the records engine or its outbox; only read their rows from the same pull.
+  - The `rev`-on-delete change is in `putPattern` / `deletePattern` and their SQL tests; no migration. If one seems
+    needed, ask.
+  - The owner move must never delete a pattern the account doesn't have (`accountRevs` without a rev): those stay with
+    whoever is here, as today.
 
 **Stage 3 — one path per kind (H4, L1).**
 - Editor inventory and Move to account on the engine; dead clients and no-ops removed; `stash.ts` on `recordStore`;
@@ -432,6 +509,12 @@ Each stage ends with its checks green, plus `pnpm typecheck`, `pnpm lint`, `pnpm
 - Checks: `grep -r accountThreadApi src` → nothing outside the old route's own test; e2e — installed, offline, the
   editor's key offers own threads; a thread added in the editor offline appears on the Floss page after reconnecting;
   `src/persistence/cloud` has only patterns, pictures, access, usage, sync.
+- Guardrails:
+  - Delete only browser code. The old **routes** and **tables** stay (Stage 7); their contract tests stay green.
+  - `stash.ts` on `recordStore` keeps the stash's named changes (`stash.step` and the rest) — never replaced by
+    `patch`, or two devices' −1 skein stop adding up. The stash e2e and fuzz stay green unchanged.
+  - Before deleting a "dead" file, `grep` for it in `src`, `tests` and `scripts`; delete its tests with it, and check
+    the coverage minimums (`pnpm test:coverage`) still pass.
 
 **Stage 4 — a new release can't hurt old installed apps (M10).** Before the first release that adds a field.
 - The `SCHEMA` and `XBIRD_VERSION` rules written down; pattern files keep unknown fields; the guard on change names;
@@ -440,6 +523,11 @@ Each stage ends with its checks green, plus `pnpm typecheck`, `pnpm lint`, `pnpm
   through the editor's path, and the field is in the saved file (and in the account's copy); the change-names test fails
   when an entry is removed from the registry; the sync contract tests pass against a record without a newer optional
   field and a pull page of the current shape; the Vercel project shows Skew Protection on.
+- Guardrails:
+  - Don't raise `SCHEMA` or `XBIRD_VERSION` here: this stage writes the rules, it doesn't use them.
+  - Keeping unknown pattern fields must not change how known fields are read or written: every existing format test,
+    the frozen fixtures and the `.oxs` round trips stay green unchanged.
+  - Skew Protection is a Vercel project setting: look, report, and ask before changing it.
 
 **Stage 5 — the installed app updates and downloads sensibly (M4, M8, L2).**
 - Reload that really updates; a ready update in the status; space check and the big-download question; the two
@@ -447,14 +535,28 @@ Each stage ends with its checks green, plus `pnpm typecheck`, `pnpm lint`, `pnpm
 - Checks: e2e — a new build deployed under a running installed app → the status says Update → one click → new version
   (served by the new worker); unit — over 200 MB → asks, under → doesn't; e2e — two tabs, one on a raised `VERSION` →
   the other says reload.
+- Guardrails:
+  - Needs D4 for the threshold.
+  - The service worker never takes over a running window by itself: a new version waits for Reload or every window
+    closing, as today. Never cache `/api` answers other than the thumbnails it already keeps.
+  - The e2e with a raised `VERSION` raises it in the test only; the real `VERSION` stays 2.
 
 **Stage 6 — speed and tests (M5, M6, M7, T3–T5).**
 - The app shell drawn on the server; the upload size handled; fuzz with projects, wants, two tabs; perf budgets out of
   `pnpm test`.
 - Checks: `pnpm test:perf load` — first paint of app pages back to ≤ 1.3 s (as before F); a 6 MB pattern saves to the
   account on a preview deployment (or gets the clear "too big" message); 10 full `pnpm test` runs without a perf fail.
+- Guardrails:
+  - The server's shell is the same for every app address (the installed app serves one saved copy for all of them):
+    nothing in it may depend on the address, the session or any data. `offline.spec.ts` stays green.
+  - Needs D3 for the upload. A signed upload of pattern documents is a new path: ask before building it.
+  - Run `load.perf.ts` before and after with the same set-up (B68 §19.3) and add both tables here.
+  - Moving the time budgets out of `pnpm test` keeps every budget and its number; they still run in `pnpm test:perf`.
 
 **Stage 7 — 019** (after a release with no old clients): drop the old tables and routes, asked first.
+- Guardrails: ask first, with the evidence that no old clients are left (no writes through the old routes for a full
+  release). The migration runs on the dev branch first; production only at release, with the person. A MAJOR note in
+  the release.
 
 ---
 
@@ -487,3 +589,12 @@ Nothing in Stages 1–6 changes the shape of stored data or `.xbird` files.
   (memory rule), MAJOR note.
 - Raising `SCHEMA` (not planned here) stops sync on older installed apps until they update — only for incompatible
   changes (M10), and fix M4 before the first raise.
+
+---
+
+## Found while implementing
+
+- Stage 1: `stash.order` sets `orderedAt`, so two devices ordering the same colour raise B2 ("also changed — kept
+  yours"), now kept in Problems too. Probably should be silent.
+- Stage 1: Restore it brings back a deleted project, not its progress days (they are deleted with it).
+- Stage 1: the installed app's panel can read "0 items couldn't be downloaded" (backfill `failed` with nothing failed).
