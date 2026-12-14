@@ -115,9 +115,6 @@ Older (details below):
   recurring), the FOP setup, the pages to pay and cancel; payments only set the `account_plans` row (§15.68). A short
   pricing section on the landing page once Pro can be bought. Pro's longer version history (~3 months) still to do. — L
 - **B68, what's left** (the rest is built — DONE.md; the plan is `docs/b68-architecture-audit.md` §8):
-  - **The project fabric mirror** (premobile §4) — after the release that follows this one: stop writing `sources.fabric`
-    and `piece` beside `fabric.from` / `fabric.piece` (grep `LEGACY(premobile)`: `cleanProject` and `withFabric`), and
-    let `sources.fabric` go. Breaks old tabs only — **ask first**.
   - **019** — after a release with no old clients left: drop `threads`, `user_specials`, `user_presets`,
     `reader_checks`, `user_tips` and their wrapper routes. Breaks old tabs only — **ask first**; a MAJOR note.
   - Describe it in SPEC (its own §15.x): the local database and sync, the sync status, offline when installed, the

@@ -3093,7 +3093,7 @@ Design: `docs/backlog/projects-progress.md`. Code: `core/projects/progress.ts`, 
   days newest first (*+300 · 7 620 · 1,9 % · 95 хв · «дах»*, ✎ change, 🗑 delete with *Скасувати*), *+ Додати запис*;
   status changes among them: *Почато*, *На паузі*, *Відновлено*, *Завершено* (`Project.events`).
 - Stored: kind `progress` in `user_items`, one row a day (`progress:<project>:<day>`), `parent` = the project
-  (migration 013): one project's days read together, removed with it. `Project.starred`, `stitches`, `events`;
+  (migration 011): one project's days read together, removed with it. `Project.starred`, `stitches`, `events`;
   `Needs.stitches`.
 
 ### 15.75 My stats (2026-12-01)
@@ -3342,9 +3342,8 @@ The map and the plan: `docs/backlog/navigation.md`.
   description): a one-off goes *to get → ordered → got it* like a checklist item (§15.104), is listed on Shopping under
   its project until got, and goes to neither the stash nor Fabrics. Plastic and wood are never from the stash; cloth is
   never one's own (leftovers are real: they go through the stash).
-- **Stored** (premobile §4): a project in the old shape is read as the new (`readProject` on every device, `cleanProject`
-  on the account); until the release after this one a write also carries the mirror `sources.fabric` and `piece` for an
-  older tab (`LEGACY(premobile)`). Code: `core/projects/{projects,fabric,extras}.ts`, `ui/projects/useFabricLine.ts`,
+- **Stored** (premobile §4): `Project.fabric` alone says what it's stitched on and where from (`sources` holds floss
+  and beads only); no older shape is read — production never had projects. Code: `core/projects/{projects,fabric,extras}.ts`, `ui/projects/useFabricLine.ts`,
   `FabricLine.tsx`, the shared `ui/common/base/`.
 - **A pattern file** given to a project (`Project.file`) is kept as it came — not one of one's patterns. Stored with the
   account's pictures (no migration), counted in their room, gone with the project. It's read for its crosses and colours.
@@ -3591,8 +3590,8 @@ could be put in one.
   series filter) starts in it; **Duplicate** keeps the colour's series (a copy of C310 is in Étoile). A bead with none
   is listed in *Custom*, as before; a thread with none has none. A bead's series also gives its shape (a bead of one's
   own in Bugle Beads is drawn as a bugle).
-- **Stored**: in the account, `threads.series` (migration 014, optional — none is null; a bead's *Custom* is stored as
-  none); in a pattern, its own colours' `series` as before (no `.xbird` change).
+- **Stored**: in the account, the colour's record (`floss` / `bead` in `user_items`), `series` optional — none is
+  absent (a bead's *Custom* is stored as none); in a pattern, its own colours' `series` as before (no `.xbird` change).
 - **Fabrics**: *Fabric* (the line) is the same pick-or-type, from that maker's fabrics; picking one brings its type, and
   its count when it comes in one — a new colour needs only its own number, name and look. ＋ while a fabric is open in
   the tree starts in it (maker, fabric, count, type). One's own fabrics have no material or article number (§15.69).

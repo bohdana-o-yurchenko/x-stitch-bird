@@ -439,3 +439,121 @@ Consequences for whoever picks this up:
 - **If the mirror is kept** (the plan's default): remove it after the release that follows this one, as BACKLOG says.
 - **Not affected either way:** the checklist, the one-off base, `fabric.from`, the three named changes (they are in
   `SHIPPED`, never rename them once released).
+
+---
+
+## Legacy reads vs production — findings (2026-12-14, findings only: nothing changed yet)
+
+**Baseline.** Production = `main` = tag `v2.5.1` (`16ec48c`); `offline-first` is 129 commits ahead. Prod's schema is
+migrations **001–010** (`patterns` + `refs`/`underlay`/`pictures_rev`/`rev`/live columns/`stats`, `threads`, `pictures`,
+`pattern_windows`, `pattern_versions`, `reader_checks`, `feature_usage`, `user_tips`, `user_specials`, `user_presets`).
+Everything else is branch-only: migrations **011–018**, `user_items` and every record kind except the five moved ones,
+`/api/items`, `/api/sync`, `/api/account/access`, `/api/admin/*`, `/api/patterns/{batch,[id]/header}`, the access
+roles, fabrics (no `fabricRef` on main), prices, stash, projects. The v2.5.1 browser keeps its data under
+`stitchwork.*` localStorage keys and the `stitchwork` IndexedDB.
+
+Rule applied: a legacy read stays **only** if the shape it reads can exist in production (prod DB rows, prod routes
+called by an installed v2.5.1 app, a v2.5.1 browser's storage, `.xbird` files). A shape that only ever existed on a
+dev branch goes.
+
+### Keep — they read production data
+
+| Where | Reads | Why it stays |
+|---|---|---|
+| `db/migrations/016_records.sql`, `core/items/moved.ts`, `server/{threads,specials,presets,readerChecks,tips}.ts`, `src/server/__contracts__` | prod tables → records; the old routes answer from records | the five prod tables; v2.5.1 PWAs still call these routes |
+| 015 `patterns` seq backfill, `user_sync` seed; 018 `patterns` picture backfill; `/api/admin/backfill` (headers) | prod `patterns` rows | prod patterns |
+| `server/patterns.ts` save without `base`; `api/patterns/[id]` body as the file; `previewVersion` `"0"` | v2.5.1 requests, unhashed `preview_key` | prod clients / prod rows |
+| `core/storageKey.ts` `migrateKeys` (`stitchwork.` → `xbird.`), `RETIRED`, `editor/sync/adopt.ts` `legacyItems`, `editor/sync/account.ts` `importLegacy` | v2.5.1 localStorage | prod browsers |
+| `persistence/local/patternDb.ts` `moveOldIn` / `legacyBooks` (`accountRevs`, `pictureSync`, `editedPattern`), `indexedDbRepositories.ts` `refs.*` | v2.5.1 IndexedDB + keys | prod browsers |
+| `persistence/cloud/accountPatterns.ts`, `accountPictures.ts`, `editor/live/LiveSync.ts` "from before revisions / sync state" | v2.5.1 local patterns and pictures | prod browsers |
+| `proxy.ts` `?open` / `?new` → `/editor` | old links | harmless, links in the wild |
+| `LEGACY_FABRIC_COUNTS` (31) | prod `Pattern.count`, `.xbird` | on main too |
+| `core/items/unknown.ts` (`keepUnknown`), `SCHEMA` / `x-schema`, `levelIn` default | forward compatibility, not legacy | generic |
+
+### Drop — they read shapes that exist only in dev data
+
+| # | Where | Dev-only shape |
+|---|---|---|
+| L1 | `core/projects/projects.ts` `readProject`, `cleanFabric`'s `legacy` arg, the `redo` / `needsAt` drop, the write mirror (`sources.fabric`, `piece`), `CATEGORIES`' `fabric` kept for the mirror; `core/projects/fabric.ts` `withFabric` "mirror kept right"; `editor/projects.ts` `read: readProject` (`recordStore`'s `read` option stays, generic) | projects before premobile |
+| L2 | `Project.kit` ("no longer asked: an old one is shown as a note") and where it is shown | projects before the kit field went |
+| L3 | `core/stash/stash.ts`: floss `scraps` → half a metre; `lateOrders` counting an order without `orderedAt` | stash before those changes |
+| L4 | Prices as one record: `PRICES_ID`, `cleanPrices` of it, `splitPrices`/`foldPrices` of the old record (`core/stash/prices.ts`), `server/items.ts` `splitOldPrices`, `editor/prices.ts` line ~53; migration **017** | prices before B68 017 |
+| L5 | `/api/items/[kind]` `GET` + `PATCH`, and the no-`x-base-rev` path of `/api/items/[kind]/[id]` `PUT`/`DELETE` ("an app from before: the old protocol") | the records API before B68 step A — never in prod; the current client uses only `/api/sync/pull` + `PUT`/`DELETE` with a base rev (`persistence/cloud/syncApi.ts`). `listItems` goes with `GET` if nothing else uses it |
+| L6 | `core/fabrics/data/aliases.json` + `canonicalFabricId`'s alias step | catalogue ids before 2026-12-09; prod has no fabric refs. Keep `canonicalFabricId` as an identity only if callers are many; else remove the calls |
+| L7 | `editor/access.ts` `keptFor` "an answer from before roles" | the access cache of a pre-roles dev build (no access on main) |
+| L8 | migration **014** (`threads.series`) and the `series` column in 016's copy | prod `threads` has no `series` |
+| L9 | 015 `user_items` seq backfill; 018 project picture backfill | `user_items` is empty when prod migrates |
+| L10 | the BACKLOG line "The project fabric mirror" | moot after L1 |
+
+Tests that go or change with them: `projects.test.ts` ("a project's fabric in its old shape", "a device reads a stored
+project…"), `editor/projects.test.ts` ("a project stored before the fabric rework"), `stash.test.ts` (the leftovers and
+"since before dates were kept" parts), `core/stash/prices.test.ts` (the one-record split), `server/migration017.sql.test.ts`,
+the old-protocol cases in `app/api/syncRoutes*.test.ts` and `routes.test.ts`, `migration016.sql.test.ts` (no `series`),
+`fabrics.test.ts` (aliases). Kept (not legacy, despite the wording): the diary's "known" rows (`Diary.tsx`, `withDate` —
+also two changes on one day) and "a project from before the app" (`Progress.tsx`, `stats.ts` — a real finish date).
+
+### Squashed migrations
+
+Prod's `schema_migrations` names 001–010: those files stay byte-for-byte. 011–018 become **one** file,
+`011_records.sql`, written for a prod-shaped database (001–010 applied, `user_items` not there):
+
+1. `account_plans`, `feature_grants` (011).
+2. `user_items` created whole: 012 + `parent` (013) + 015's columns (`v`, `rev`, `seq`, `changed_by`, `change_id`,
+   `app_version`, `recent_changes`, `deleted_at`, generated `ref`) and the three indexes.
+3. `user_sync`, `user_devices`; `patterns` + `seq`, `changed_by`, `change_id`, `app_version`, `deleted_at`, `header`
+   and `patterns_by_seq`.
+4. Backfill `patterns.seq` per user and seed `user_sync` from it (015's second and third statements, no `user_items` part).
+5. `next_user_seq`, `stamp_user_item`, `stamp_pattern` and their triggers.
+6. 016's copies (without `series`) — the triggers stamp each with the next seq, above the patterns'.
+7. `picture_uses`, `picture_ids`, the three trigger functions and triggers, the `patterns` backfill (018 without the
+   projects part).
+
+Dropped: 013/015's `alter … if not exists` steps (folded in), 014, 015's `user_items` backfill, 017, 018's project
+backfill. `scripts/db/migrate.mjs` unchanged. The pglite test helper (`tests/support/pgliteDb.ts`, `before: "016"`) and
+the `*.sql.test.ts` that name a migration move to `before: "011"`. The old five tables stay (dropping them is the
+planned 019, asked first).
+
+**A check before writing it**: run the squashed file on a prod-shaped pglite (001–010 + rows in the five tables and
+`patterns`) and compare the result with 001–018 run the same way: same tables, columns, indexes, functions, triggers;
+same records.
+
+### The dev database (Neon project `still-rain-82314870`, branch `dev` = `br-purple-cloud-bahqn82r`, host `ep-muddy-dawn-bagh961s`)
+
+Has 001–018 applied and dev data in the new shapes. To make it clean (prod-shaped + the squashed 011), on the dev
+branch only:
+
+- **A (recommended)** — in one transaction: drop the branch-only objects (`picture_uses`, `user_devices`, `user_sync`,
+  `user_items`, `account_plans`, `feature_grants`, the functions and triggers of 015/018, `patterns`' 015 columns,
+  `threads.series`); delete `schema_migrations` rows 011–018; then `node scripts/db/migrate.mjs --target
+  ep-muddy-dawn-bagh961s.c-8.eu-central-1.aws.neon.tech`. Dev projects, stash, fabrics, prices go (fine: dev data);
+  the five old tables' rows come back as records. The dev browsers' local databases must be cleared too (Application →
+  Storage → Clear site data), or they push their old records back.
+- **B** — reset the dev branch from its parent (`production`) and migrate: the truest rehearsal, but it copies prod's
+  current users' data into dev. Only with the person's yes.
+
+### Order of work (after approval)
+
+1. Squash (`011_records.sql`), the equivalence check, the SQL tests moved. 2. Reset the dev DB (A or B), migrate,
+smoke the app signed in. 3. Code: L1–L7 one commit each with their tests, **T** green after each. 4. e2e:
+`projects`, `sync`, `layout`, `stash`, `prices`, `flows`. 5. BACKLOG (L10), SPEC where it describes the removed
+paths, this section marked.
+
+Needs the person's answer: **A or B** for the dev DB; and **L5** — remove the old `/api/items` protocol now (no
+installed app has ever used it outside dev) — recommended yes.
+
+### Done (2026-12-14) — A for the dev DB, L5 yes
+
+- `53d3857` squash: `011_records.sql` replaces 011–018. Checked against 001–018 on a prod-shaped pglite: same
+  tables, columns (but `threads.series`), indexes, functions, triggers, constraints and records; a second run changes no
+  row. Found: a rerun moves the counter (a BEFORE INSERT trigger fires for a copy that meets its row) — a gap, never a
+  skip; 016 did the same. The test says so.
+- Dev DB (`br-purple-cloud-bahqn82r` only): branch-only objects dropped, `schema_migrations` 011–018 removed, `011_records`
+  applied, pattern headers backfilled. Kept: `account_plans` / `feature_grants` (same shape; the plan and grants stay).
+  Records now: 10 floss, 1 preset, 1 special, tips. **Dev browsers: clear site data** (they'd push old records back).
+- `e9ad776` L1 · `aaf1c91` + `35048c0` L2–L3 · `44aff56` L4 · `de85ead` L5 · `1796515` L6–L7.
+- Kept on purpose: `lateOrders` counting an undated order (a guard, not a legacy read); `canonicalFabricId` with an empty
+  alias map (the way to retire a shipped id); `levelIn`'s default (forward compatibility).
+- SPEC §15.74 / §15.88 / §15.103 and BACKLOG (the mirror line) updated.
+- Checks: **T** green (1847 unit tests); e2e full run 191/192 — `offline.spec` "the app uninstalled…" failed once
+  (service worker timing), and with "installed, signed in…" once more alone; the third run of the spec: 12/12. Not
+  related to this work.
