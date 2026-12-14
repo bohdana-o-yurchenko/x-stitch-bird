@@ -65,6 +65,8 @@ shell we allow adding truly custom items under a project??
 
 ## 2. Quick wins
 
+rework the install app and sync menu features and the visual 
+
 add more image extentions!!! import TIF! not just png and jpg 
 when i install the app locally - actually i do not see the loading process and prgress. i do not see how many items are need to get loaded. 
 also i need a better install app locally menu. to do that from the page. not from the browser
