@@ -360,7 +360,7 @@ test("3.8: a progress file shared to the app is imported into a project — its 
   await page.getByTestId("pick-project-row").first().click();
   await expect(page).toHaveURL(/\/en\/projects\/k7m2x9qa$/);
   await expect(page.getByTestId("page-toast")).toContainText("Хрестики");
-  await expect.poll(() => [...server.items("progress").values()].map((p) => (p as { day: string }).day).sort(), { timeout: 15_000 }).toEqual(["2026-10-12", "2026-10-21"]);
+  await expect.poll(() => [...server.items("progress").values()].map((p) => (p as unknown as { day: string }).day).sort(), { timeout: 15_000 }).toEqual(["2026-10-12", "2026-10-21"]);
 });
 
 test("3.8: offline → a change on the phone → online → synced (the badge says Offline and what waits, then Synced)", async ({ page, context }) => {

@@ -332,7 +332,7 @@ storage state (1.11), install (in a browser) / app version (in the app).
 - Help: "the app on Android" (from 2.10) — what's kept on the phone, that "Clear Chrome data" clears it too, sharing
   files to it.
 
-### 3.8 Before calling it done · M · ✓ (the real-device pass is the person's)
+### 3.8 Before calling it done · M · ✓ `e2b8485` (the real-device pass is the person's)
 > **Detail** (written at build). Every mobile screen is in `layout.spec.ts` on phone and tablet (CLS ≤ 0.01): Projects, a project (base + checklist), Stats and a month, Floss, Beads, Fabrics, Account, Received. `mobile.spec.ts` has every flow of the list: the quick log's − / + with Undo (3.2), the skein − / + with Undo and the Shopping view's Ordered → Received (3.3), a new project from a shared `.oxs` (3.5), a progress file into a project (3.8), offline → change → online → synced (3.8), back closing a sheet first (2.4, 3.2). SPEC §15.105 written. The real-device pass is the person's — the list is in the final report.
 - Every mobile screen in `layout.spec.ts` (phone + tablet), CLS 0.
 - `mobile.spec.ts`: quick log, skein −/+ with Undo, mark ordered, new project from a shared `.oxs` (POST to `/share`
@@ -419,3 +419,8 @@ installed app runs the web app), B9 preferences in the account (nice on a second
 - 1.8 keeps the project's days as an optional `days` on the `deletedElsewhere` notice in the local Problems store (never synced, additive; an older copy simply restores without days).
 - 1.9 has no e2e: the test server model has no purge horizon / `reset`; covered by unit tests (`engine.test.ts`, `patternRows.test.ts`). To check on a device left alone 90+ days.
 - `flows.spec.ts` "Floss: the whole catalogue…" counted rows with a non-retrying `count()` and failed when run with the rest in parallel; now `expect.poll` (a test race, not an app bug).
+
+- **Open on purpose / small**: the Account screen has no list of the account's *devices* (the plan's 3.4 names it) — the sync badge's panel shows the other devices by name where they changed something, and there is no list endpoint worth a screen yet. The Received screen's progress file offers *New project from it* with its days and name, not its pattern (a progress file carries no chart). Fabrics' Shopping view orders the first lacking project's cut; the laptop's per-project buttons are richer. The stats' *finished / in progress / colours* lists are not on the phone's Stats (the numbers and the months' chart are).
+- **Bugs found and fixed on the way**: `editor/room.ts` lost the account's space reading when it arrived before the pattern database's books loaded (the room didn't show on a fast connection); the charts' hints were cut by the chart's area (BACKLOG §1) — now kept inside, and a tap shows them; the server's frame drew two sync badges (fixed: a place-holder).
+- **Flaky under a full parallel run, green alone** (not caused by this work; seen since Stage 1): `offline.spec` "going offline is said once…" and "installed, signed in: every pattern is downloaded…", `sync.spec` "Keep theirs on a colour to buy…". `flows.spec` Floss count was a non-retrying `count()` (fixed with `expect.poll`).
+- **Stage 2 / 3 decisions in code** worth knowing: the app's pages move into the phone's frame one at a time through `AppRoot`'s `MOBILE` registry (a page without a screen keeps the pages' frame); `Modal` is a sheet on phone / tablet by default (same props); the boundary test (`src/ui/mobile/boundary.test.ts`) lists the neutral names allowed from other folders — extend it deliberately.
