@@ -324,6 +324,8 @@ function useSyncToasts(engine: SyncEngine | null) {
   useEffect(() => {
     if (!engine) return;
     const net = netOf(engine);
+    // where the account already was reached when this page began (the editor has no earlier page to have seen it)
+    netMoment(net, engine.status());
     const shown = said.get(engine) ?? new Set<number>();
     said.set(engine, shown);
     const sayProblems = () => {

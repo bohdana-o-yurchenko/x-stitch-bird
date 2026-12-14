@@ -31,7 +31,8 @@ const hide = (id: number) => {
   emit();
 };
 
-export function PageToast() {
+/** `bottom` lifts it over a status bar (the editor). */
+export function PageToast({ bottom }: { bottom?: number } = {}) {
   const t = useTranslations("toastsPage");
   const toast = useSyncExternalStore(subscribe, () => current, () => null);
   useEffect(() => {
@@ -58,7 +59,7 @@ export function PageToast() {
   const shown = useLeavingList(list, (x) => x.id);
   if (!shown.length) return null;
   return (
-    <ToastStack>
+    <ToastStack bottom={bottom}>
       {shown.map(({ item: x, leaving }) => (
         <Toast
           key={x.id}

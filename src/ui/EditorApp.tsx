@@ -6,6 +6,7 @@ import { createEditor, type Editor } from "@/editor/createEditor";
 import { takeStartIntent } from "@/editor/startRequest";
 import { pastedImage } from "@/platform/files";
 import { Toasts } from "./common/widgets";
+import { PageToast } from "./common/PageToast";
 import { EditorShellSkeleton } from "./layout/EditorShellSkeleton";
 import { useRouter } from "@/i18n/navigation";
 import { DialogHost } from "./dialogs/DialogHost";
@@ -106,6 +107,8 @@ function Shell() {
           <ReferenceLayer />
           <DialogHost />
           <Toasts />
+          {/* the sync's moments (offline, back, a change set aside) — said in the editor as on the pages (mobile 1.5) */}
+          <PageToast bottom={92} />
           <Tooltips />
           <WhatsNewOnUpdate />
           <Guide />

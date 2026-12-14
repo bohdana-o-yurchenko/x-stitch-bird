@@ -62,6 +62,17 @@ test("changed offline, back online with the session ended: kept, a sign-in overl
   await expect.poll(() => account.server.items("stash").get("stash:dmc:310"), { timeout: 20_000 }).toMatchObject({ skeins: 1 });
 });
 
+test("the editor says the sync's moments too: offline, as a toast (mobile 1.5)", async ({ page, context }) => {
+  await prepare(context);
+  await signedInAccount(context);
+  await page.goto("/en/editor");
+  await page.waitForFunction(() => window.__xbird?.state.ready === true);
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced", { timeout: 15_000 });
+  await context.setOffline(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+  await expect(page.getByTestId("page-toast")).toContainText("Offline — changes wait until you're back");
+});
+
 test("a change the account refuses is set aside in Problems — toast, word, and the list — and the screen goes back", async ({ page, context }) => {
   await prepare(context);
   const account = await signedInAccount(context);
