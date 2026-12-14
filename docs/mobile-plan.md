@@ -116,9 +116,9 @@ and a data-loss bug on a phone.
 | 1.6 ✓ `9c494b6` | "0 items couldn't be downloaded" shown with nothing failed. | install / backfill panel | XS |
 | 1.7 ✓ `995948f` | Two devices ordering the same colour raise B2 noise (`stash.order` sets `orderedAt`) — make it silent. | `core/stash`, classify | XS–S |
 | 1.8 ✓ `b089770` | Restore it brings back a project but not its progress days. | engine Problems → restore | S |
-| 1.9 ✓ | A device offline > 90 days never gets a purged pattern tombstone: on its first pull after that, compare its account-pattern list with the server's and drop what the account no longer has (unless unsent changes → conflict dialog). | pull, `livePatterns.ts` | S |
+| 1.9 ✓ `402dc06` | A device offline > 90 days never gets a purged pattern tombstone: on its first pull after that, compare its account-pattern list with the server's and drop what the account no longer has (unless unsent changes → conflict dialog). | pull, `livePatterns.ts` | S |
 | 1.10 ✓ `85c2e0b` | **Long offline, session expired.** Offline the app keeps working on the device; when back online with an expired session: changes stay queued, a sign-in overlay (not a banner), then they send. e2e for it. | session, outbox | S |
-| 1.11 | **Storage that isn't cleared.** `persist()` is asked today (`meta.persistAsked`); make sure it's asked when installed (and on the first edit in a tab), show the answer in This device ("kept on this device" / "the browser may clear it — install the app"), and re-ask after install. | `core/sync/store.ts`, `install/InstallApp.tsx` | S |
+| 1.11 ✓ | **Storage that isn't cleared.** `persist()` is asked today (`meta.persistAsked`); make sure it's asked when installed (and on the first edit in a tab), show the answer in This device ("kept on this device" / "the browser may clear it — install the app"), and re-ask after install. | `core/sync/store.ts`, `install/InstallApp.tsx` | S |
 | 1.13 ✓ `c401e69` | **Delete the Shopping page** (decided 2026-12-14): the page and its route (`BuyPage.tsx`, `BuyEntry`, `shopping` in `core/nav/pages.ts`, the `/projects/buy` redirect), its texts (en + uk), the e2e that open it (`layout`, `storage`, `prices`), perf "Ordering", the `LateOrders` `review` link. **Keep** `BuyLists` (a project's *To buy* tab) and `toBuy` in `core/projects/plan.ts`. A checklist item or a one-off base is then listed on its project only — update SPEC §15.101 / §15.104 / §15.88 where they say "on Shopping". | `ui/projects`, `core/nav`, `messages`, `tests` | S |
 | 1.12 | **A real-phone offline pass** (not only Playwright on a laptop): Android Chrome, install, airplane mode, kill the app, reopen; every app page in both languages; a project change, a stash change, a photo — all synced after the network is back. Write the result here. | manual | S |
 
@@ -387,4 +387,7 @@ installed app runs the web app), B9 preferences in the account (nice on a second
 
 ## Found while implementing
 
-- (nothing yet)
+- 1.4 was already in place (QW5): the account page offline shows the last reading, "Counted on this device · last checked ‹time›".
+- 1.8 keeps the project's days as an optional `days` on the `deletedElsewhere` notice in the local Problems store (never synced, additive; an older copy simply restores without days).
+- 1.9 has no e2e: the test server model has no purge horizon / `reset`; covered by unit tests (`engine.test.ts`, `patternRows.test.ts`). To check on a device left alone 90+ days.
+- `flows.spec.ts` "Floss: the whole catalogue…" counted rows with a non-retrying `count()` and failed when run with the rest in parallel; now `expect.poll` (a test race, not an app bug).

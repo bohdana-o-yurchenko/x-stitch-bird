@@ -5,6 +5,7 @@ import { bringIn, GUEST_KINDS, legacyItems } from "./adopt";
 import { retiredStorage } from "@/core/storageKey";
 import type { SyncEngine, Transport } from "./engine";
 import { unsent } from "./unsent";
+import { storageKept } from "@/platform/storageKept";
 
 /*
  * The signed-in person's records engine in this tab (B68 §7, §13, §14): opened on their own database
@@ -66,8 +67,9 @@ const browserFactory: Factory = async (user) => {
     closeChannel = () => bc.close();
     channel = { post: (m) => bc.postMessage(m), listen: (f) => ((bc.onmessage = (e) => f(e.data)), () => (bc.onmessage = null)) };
   }
-  // keep this device's copy from being cleared under storage pressure (§20.4); a refusal is not an error
-  void navigator.storage?.persist?.().catch(() => false);
+  // keep this device's copy from being cleared under storage pressure (§20.4); a refusal is not an error. Asked again
+  // on the first change made in a tab and when the app is installed; the answer shows in This device (mobile 1.11)
+  void storageKept.ask();
   return { store, transport: syncApi(device), lock, channel };
 };
 
@@ -109,7 +111,17 @@ export const accountSync = {
     if (mine !== opening) return;
     // whether changes wait here for the account (a session that ends meanwhile asks to sign in again — mobile 1.10)
     if (user) {
-      const track = () => mine === opening && unsent.set(user, engine.status().pending > 0);
+      let asked = false;
+      const track = () => {
+        if (mine !== opening) return;
+        const waiting = engine.status().pending > 0;
+        unsent.set(user, waiting);
+        // the first change made in this tab: a good moment to ask the browser to keep the copy
+        if (waiting && !asked) {
+          asked = true;
+          void storageKept.ask();
+        }
+      };
       engine.onStatus(track);
       track();
     }

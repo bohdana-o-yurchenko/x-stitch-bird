@@ -823,7 +823,11 @@
     "safari": "In Safari: <b>File ▸ Add to Dock…</b>",
     "chromium": "Use the install button at the right end of the address bar, or the browser menu ▸ <b>Install…</b>",
     "shortcutNew": "New",
-    "shortcutHome": "Main page"
+    "shortcutHome": "Main page",
+    "storageKept": "Kept on this device — the browser won’t clear it when space runs low.",
+    "storageMayClear": "The browser may clear this device’s copy when space runs low — install the app to keep it.",
+    "storageMayClearApp": "The browser may clear this device’s copy when space runs low. Your account keeps everything.",
+    "storageUnknown": "This browser can’t say whether it keeps this device’s copy."
   },
   "toolNames": {
     "pencil": "Draw",

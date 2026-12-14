@@ -73,6 +73,30 @@ test("the editor says the sync's moments too: offline, as a toast (mobile 1.5)",
   await expect(page.getByTestId("page-toast")).toContainText("Offline — changes wait until you're back");
 });
 
+test("This device says whether the browser keeps its copy — and asks again once installed (mobile 1.11)", async ({ page, context }) => {
+  await prepare(context);
+  await context.addInitScript(() => {
+    let granted = false;
+    (window as unknown as { __asked: number }).__asked = 0;
+    Object.defineProperty(navigator, "storage", { configurable: true, value: { persisted: async () => granted, persist: async () => { (window as unknown as { __asked: number }).__asked++; return false; }, estimate: async () => ({}) } });
+    (window as unknown as { grant: () => void }).grant = () => { granted = true; };
+  });
+  await signedInAccount(context);
+  await page.goto("/en/threads");
+  await page.getByTestId("sync-button").click();
+  await expect(page.getByTestId("device-storage")).toHaveAttribute("data-kept", "mayClear");
+  await expect(page.getByTestId("device-storage")).toContainText("may clear");
+  expect(await page.evaluate(() => (window as unknown as { __asked: number }).__asked)).toBeGreaterThan(0);
+  // installed: the browser grants it now
+  await page.evaluate(() => {
+    (window as unknown as { grant: () => void }).grant();
+    window.dispatchEvent(new Event("appinstalled"));
+  });
+  await page.keyboard.press("Escape");
+  await page.getByTestId("sync-button").click();
+  await expect(page.getByTestId("device-storage")).toHaveAttribute("data-kept", "kept");
+});
+
 test("a change the account refuses is set aside in Problems — toast, word, and the list — and the screen goes back", async ({ page, context }) => {
   await prepare(context);
   const account = await signedInAccount(context);

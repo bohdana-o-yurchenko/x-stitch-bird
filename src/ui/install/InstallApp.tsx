@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Modal, ui, type MenuItem } from "../common/widgets";
 import { Button, Progress } from "../kit";
 import { inAppWindow, installWay, promptInstall, watchInstall, type InstallWay } from "./install";
 import { NO_COPY, offlineCopy, retrySave } from "./offline";
+import { storageKept } from "@/platform/storageKept";
 
 /**
  * ☰ ▸ Install the app… (SPEC §15.50), on laptops in a browser that can: the item, and the dialog it opens (kept out
@@ -61,6 +62,9 @@ export function DeviceSection({ className }: { className?: string }) {
   const copy = useSyncExternalStore(offlineCopy.subscribe, offlineCopy.get, () => NO_COPY);
   const [asking, setAsking] = useState(false);
   const installed = app || copy.phase !== "none";
+  const kept = useSyncExternalStore(storageKept.subscribe, storageKept.get, () => null);
+  // read when the panel is drawn (the answer may have changed: installed since)
+  useEffect(() => void storageKept.refresh(), []);
   const b = (c: ReactNode) => <b>{c}</b>;
   return (
     <section className={className} data-testid="device-section">
@@ -90,6 +94,10 @@ export function DeviceSection({ className }: { className?: string }) {
           )}
         </>
       )}
+      {/* its place is there from the start: the answer fills it */}
+      <p className={ui.hint} data-testid="device-storage" data-kept={kept ?? "pending"}>
+        {kept === null ? "\u00a0" : kept === "kept" ? t("storageKept") : kept === "mayClear" ? t(installed ? "storageMayClearApp" : "storageMayClear") : t("storageUnknown")}
+      </p>
     </section>
   );
 }

@@ -260,7 +260,7 @@ test("Floss: the whole catalogue with your own among it — Only mine, colour fa
   const panel = page.getByTestId("colour-panel");
   await expect(panel.getByRole("heading", { name: "DMC 01" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Close", exact: true })).toHaveCount(0);
-  expect(await list.locator("[data-colour]").count()).toBeGreaterThan(400);
+  await expect.poll(() => list.locator("[data-colour]").count()).toBeGreaterThan(400);
   await expect(list.locator('[data-colour="custom:mine"]').getByTestId("own-mark")).toBeVisible();
   // only mine
   await page.getByTestId("only-mine").click();
