@@ -1,6 +1,7 @@
 // The phone and tablet UI (docs/mobile-plan.md). Runs in the `phone` and `tablet` projects only (touch, narrow).
 import { expect, test } from "@playwright/test";
-import { signedInAccount } from "./account";
+import { SyncServer } from "../support/syncServer";
+import { patternRoutes, seed, signedInAccount } from "./account";
 
 test("2.4: a dialog is a sheet from the bottom; Android back closes it first, then goes back a page", async ({ page, context }) => {
   await context.addInitScript(() => localStorage.setItem("xbird.mode", "stitch"));
@@ -105,4 +106,67 @@ test("3.1: the shell — a bar with ☰ and the page's title; the drawer lists t
   await page.getByTestId("topbar-menu").click();
   await page.getByRole("radio", { name: "Українська" }).click();
   await expect(page).toHaveURL(/\/uk\/patterns$/);
+});
+
+// 3.2: Projects and a project
+const PROJECT = { id: "project:k7m2x9qa", name: "Storks", patternId: "", status: "active", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, created: 1, stitches: 1000, started: Date.now() - 864e5 };
+async function stitcher(context: import("@playwright/test").BrowserContext) {
+  const server = new SyncServer();
+  seed(server, "project", [{ ...PROJECT, patternId: undefined }]);
+  await context.addInitScript(() => localStorage.setItem("xbird.mode", "stitch"));
+  const account = await signedInAccount(context, { server });
+  await patternRoutes(context, server);
+  return { server, account };
+}
+
+test("3.2: Projects — grouped large rows; a project opens (a tablet keeps the list beside it); the quick log's − / + with its toast and Undo", async ({ page, context }, info) => {
+  await stitcher(context);
+  await page.goto("/en/projects");
+  await expect(page.getByTestId("mobile-bar")).toContainText("Projects");
+  await expect(page.getByTestId("group-active")).toContainText("Stitching");
+  const row = page.getByTestId("project-row").first();
+  await expect(row).toContainText("Storks");
+  expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(64);
+  await row.getByRole("link", { name: /Open “Storks”/ }).click();
+  await expect(page).toHaveURL(/\/en\/projects\/k7m2x9qa$/);
+  await expect(page.getByTestId("project-view")).toBeVisible();
+  // a tablet has the list beside the project, a phone the project alone
+  await expect(page.getByTestId("projects-page")).toHaveCount(info.project.name === "tablet" ? 1 : 0);
+  // today's crosses with a thumb: +10, Undo, +10 again
+  const stepper = page.getByTestId("quick-stepper");
+  await expect(stepper.locator("output")).toHaveText("0");
+  expect((await page.getByTestId("quick-stepper-inc").boundingBox())!.height).toBeGreaterThanOrEqual(47);
+  await page.getByTestId("quick-stepper-inc").click();
+  await expect(stepper.locator("output")).toHaveText("10");
+  await expect(page.getByTestId("page-toast")).toContainText("+10 logged for today");
+  await page.getByTestId("page-toast").getByRole("button", { name: /Undo/ }).click();
+  await expect(stepper.locator("output")).toHaveText("0");
+  await page.getByTestId("quick-step").getByRole("radio", { name: "50" }).click();
+  await page.getByTestId("quick-stepper-inc").click();
+  await expect(stepper.locator("output")).toHaveText("50");
+  await page.getByTestId("quick-stepper-dec").click();
+  await expect(stepper.locator("output")).toHaveText("0");
+});
+
+test("3.2: New project — ＋ in the bar opens it as a full-height sheet", async ({ page, context }) => {
+  await stitcher(context);
+  await page.goto("/en/projects");
+  await page.getByTestId("project-add").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const view = page.viewportSize()!;
+  await expect.poll(async () => Math.round((await dialog.boundingBox())!.width)).toBe(view.width);
+  await page.goBack();
+  await expect(dialog).toHaveCount(0);
+});
+
+test("3.2: Stats — the year's numbers and the months' chart at full width", async ({ page, context }) => {
+  await stitcher(context);
+  await page.goto("/en/projects/stats");
+  await expect(page.getByTestId("stats-page")).toBeVisible();
+  await expect(page.getByTestId("mobile-bar")).toContainText("My stats");
+  const view = page.viewportSize()!;
+  const box = (await page.getByTestId("stats-page").boundingBox())!;
+  expect(box.width).toBeLessThanOrEqual(view.width);
+  await expect(page.getByTestId("stats-year")).toBeVisible();
 });

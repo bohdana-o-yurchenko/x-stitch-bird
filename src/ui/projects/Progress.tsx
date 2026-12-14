@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { dayAtPace, daysBetween, daysLeft, DEFAULT_PACE, forecast as forecastOf, history, pace as paceOf, paceToFinishBy, pausedSpans, today, totalOf, usualPace, type HistoryDay, type ProgressEntry } from "@/core/projects/progress";
+import { dayAtPace, daysBetween, daysLeft, DEFAULT_PACE, paceToFinishBy, today, totalOf, type HistoryDay, type ProgressEntry } from "@/core/projects/progress";
 import type { Project } from "@/core/projects/projects";
-import { progressStore, putProgress, replaceProgress, type ProgressState } from "@/editor/progress";
+import { putProgress, replaceProgress } from "@/editor/progress";
 import { projectsStore, snapshot } from "@/editor/projects";
 import { pickProgress } from "./progressFile";
-import { useRole } from "../account/useRole";
-import { useAccountUser } from "../account/useAccountUser";
 import { Bars, ProgressLine } from "../charts/Charts";
 import { Modal, cx, ui } from "../common/widgets";
 import { useChange } from "./changes";
@@ -24,45 +22,6 @@ import { type KeyName, local } from "@/core/storageKey";
  * A project's progress (SPEC §15.74): the summary under its title, logging a day, and its history — the chart with
  * the forecast, and the days, each editable and removable.
  */
-
-const NONE: ProgressState = { byProject: null, failed: false };
-
-/** Every project's logged days (stitching's — SPEC §15.79). */
-export function useProgress(): ProgressState {
-  const level = useRole("stitch");
-  // the person signed in — or, before the session is known or offline, the one here last time (W1)
-  const account = useAccountUser();
-  const user = level === "none" ? null : account;
-  useEffect(() => progressStore.load(user), [user]);
-  const st = useSyncExternalStore(progressStore.subscribe, progressStore.get, () => NONE);
-  return user ? st : NONE;
-}
-
-/** The days are in (or there are none to wait for: signed out). */
-export function useProgressReady(): boolean {
-  const level = useRole("stitch");
-  const account = useAccountUser();
-  const { byProject } = useProgress();
-  return level === "none" || !account || !!byProject;
-}
-
-/** One's usual pace over all projects (B53); null until the days are in, or with too little to go on. */
-export function useUsualPace(): number | null {
-  const { byProject } = useProgress();
-  return byProject ? usualPace(byProject.values(), today()) : null;
-}
-
-/**
- * Without a forecast (not started, paused, too little logged): days of stitching left (B53) — at the project's own
- * pace when it has one, else one's usual, else DEFAULT_PACE. Null when the total isn't known or nothing's left.
- */
-export function useGuess(p: Project, g: ReturnType<typeof useProgressOf>): { days: number; perDay: number; why: "own" | "usual" | "first" } | null {
-  const usual = useUsualPace();
-  if (g.forecast || p.status === "done" || !g.total || g.left <= 0) return null;
-  const own = g.pace.recent || g.pace.overall;
-  const [perDay, why] = own ? [own, "own" as const] : usual ? [usual, "usual" as const] : [DEFAULT_PACE, "first" as const];
-  return { days: daysLeft(g.left, perDay), perDay: Math.round(perDay), why };
-}
 
 /**
  * *≈ N days* (B53) for any project not finished whose crosses are known — started or not: at its forecast's pace,
@@ -104,28 +63,10 @@ export function StitchesPlan({ p, className }: { p: Project; className?: string 
   );
 }
 
-/** Everything worked out from a project's days: the history, the pace, the forecast. */
-export function useProgressOf(p: Project) {
-  const { byProject } = useProgress();
-  const entries = byProject?.get(p.id) ?? [];
-  const total = totalOf(p);
-  const days = history(entries, total);
-  const until = today();
-  const paused = pausedSpans(p.events, until);
-  const done = days.length ? days[days.length - 1]!.total : 0;
-  const pace = paceOf(days, paused, until);
-  const left = total ? Math.max(0, total - done) : 0;
-  const fc = p.status === "active" && total ? forecastOf(left, pace, until) : null;
-  return { loaded: !!byProject, entries, days, total, done, share: days.length ? days[days.length - 1]!.done : null, pace, left, forecast: fc, paused, until };
-}
+export { percent, useGuess, useProgress, useProgressOf, useProgressReady, useUsualPace } from "./useProgress";
+import { percent, useGuess, useProgressOf, useProgressReady, useUsualPace } from "./useProgress";
 
 const nf = (locale: string) => (n: number) => n.toLocaleString(locale);
-/** The percent with as many decimals as it takes to show it moving (3 %, 0.3 %, 0.07 %). */
-export function percent(share: number, locale: string): string {
-  const v = share * 100, digits = v === 0 || v >= 10 ? 0 : v >= 1 ? 1 : v >= 0.1 ? 2 : 3;
-  return `${v.toLocaleString(locale, { maximumFractionDigits: digits, minimumFractionDigits: v && v < 10 ? Math.min(digits, 1) : 0 })} %`;
-}
-
 /**
  * A started project's progress, first on its page (SPEC §15.77, §15.92) — all of it in one card: the bar and how far;
  * the forecast, and beside it *what if* (at so many a day → done when); while it's being stitched, today's crosses

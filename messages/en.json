@@ -2941,7 +2941,15 @@
     "ready_unknown": "Materials not known yet",
     "readyHint_unknown": "no pattern read, nothing listed",
     "ready_done": "Finished",
-    "readyHint_done": ""
+    "readyHint_done": "",
+    "pickProject": "Pick a project to open it here.",
+    "loggedLessToast": "−{n} taken off {day}",
+    "logStep": "Step",
+    "logStepOf": "Today’s crosses",
+    "diaryEmpty": "Nothing logged yet.",
+    "showAllDays": "All {n} days",
+    "photoCamera": "Take a photo",
+    "tobuyNone": "Nothing to buy."
   },
   "toastsPage": {
     "undo": "Undo",

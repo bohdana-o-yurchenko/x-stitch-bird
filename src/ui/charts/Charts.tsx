@@ -4,6 +4,9 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { cx } from "../common/widgets";
 import s from "./charts.module.css";
 
+/** Where a hint at `left` sits so the chart doesn't cut it: its side near an edge (the hint is about 140 px wide). */
+const tipSide = (left: number, width: number): "start" | "mid" | "end" => (left < 80 ? "start" : left > width - 80 ? "end" : "mid");
+
 /*
  * Small SVG charts drawn by the app (SPEC §15.74), no library: thin marks, a recessive grid, a hover tooltip on every
  * chart. Days are "YYYY-MM-DD"; the x scale is calendar time.
@@ -109,7 +112,7 @@ export function ProgressLine({ points, forecast, target, paused = [], onPick, la
             onMouseEnter={() => setHover(i)} onClick={() => onPick?.(p.day)} />
         ))}
       </svg>
-      {h && <div className={s.tip} style={{ left: X(h.day), top: Y(h.value) }}>{h.tip}</div>}
+      {h && <div className={cx(s.tip, tipSide(X(h.day), w) === "start" && s.tipStart, tipSide(X(h.day), w) === "end" && s.tipEnd, Y(h.value) < 40 && s.tipBelow)} style={{ left: X(h.day), top: Y(h.value) }}>{h.tip}</div>}
     </div>
   );
 }
@@ -161,12 +164,16 @@ export function Bars({ bars, series, label }: { bars: Bar[]; series?: { key: str
                 return <rect key={p.series} x={cx0} y={y} width={bw} height={Math.max(0, hgt - 2)} rx={2} fill={colour(p.series)} />;
               })}
               {i % every === 0 && <text className={s.axis} x={cx0 + bw / 2} y={H - 6} textAnchor="middle">{b.label}</text>}
-              <rect className={s.hit} x={PAD.l + slot * i} y={PAD.t} width={slot} height={H - PAD.t - PAD.b} onMouseEnter={() => setHover(i)} />
+              <rect className={s.hit} x={PAD.l + slot * i} y={PAD.t} width={slot} height={H - PAD.t - PAD.b} onMouseEnter={() => setHover(i)} onClick={() => setHover(i)} />
             </g>
           );
         })}
       </svg>
-      {h && <div className={s.tip} style={{ left: PAD.l + slot * hover! + slot / 2, top: Y(h.parts.reduce((n, p) => n + p.value, 0)) }}>{h.tip}</div>}
+      {h && (() => {
+        const left = PAD.l + slot * hover! + slot / 2, top = Y(h.parts.reduce((n, p) => n + p.value, 0));
+        // kept inside the chart: its sides, and below a tall bar (a tap shows it on a phone too)
+        return <div className={cx(s.tip, tipSide(left, w) === "start" && s.tipStart, tipSide(left, w) === "end" && s.tipEnd, top < 40 && s.tipBelow)} style={{ left, top }}>{h.tip}</div>;
+      })()}
       {series && series.length > 1 && (
         <div className={s.legend}>
           {series.slice(0, 8).map((x, i) => <span key={x.key}><i style={{ background: `var(--series-${i + 1})` }} />{x.name}</span>)}

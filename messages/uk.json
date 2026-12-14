@@ -2941,7 +2941,15 @@
     "ready_unknown": "Матеріали ще невідомі",
     "readyHint_unknown": "схему не прочитано, нічого не вписано",
     "ready_done": "Завершено",
-    "readyHint_done": ""
+    "readyHint_done": "",
+    "pickProject": "Оберіть проєкт, щоб відкрити його тут.",
+    "loggedLessToast": "−{n} знято з дня {day}",
+    "logStep": "Крок",
+    "logStepOf": "Сьогоднішні хрестики",
+    "diaryEmpty": "Ще нічого не записано.",
+    "showAllDays": "Усі дні: {n}",
+    "photoCamera": "Зробити фото",
+    "tobuyNone": "Купувати нічого."
   },
   "toastsPage": {
     "undo": "Скасувати",

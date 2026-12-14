@@ -93,8 +93,11 @@ for (const path of ["/en/patterns", "/en/projects"])
     await page.route("**/api/sync/pull*", async (r) => r.fulfill(await later(pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)))));
     await page.goto(path);
     await settle(page);
-    await expect(page.locator("[data-list-head]")).toBeVisible();
-    await expect(page.getByTestId("home-usage")).toContainText("%");
+    // a phone or tablet has no list head: its Projects screen starts with the search (mobile plan 3.2)
+    if (info.project.name === "desktop") {
+      await expect(page.locator("[data-list-head]")).toBeVisible();
+      await expect(page.getByTestId("home-usage")).toContainText("%");
+    } else await expect(page.getByTestId("projects-search")).toBeVisible();
     const r = await shifts(page);
     expect(r.head, r.head.join("\n")).toEqual([]);
     expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);

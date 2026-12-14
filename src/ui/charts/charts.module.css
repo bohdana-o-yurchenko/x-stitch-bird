@@ -108,6 +108,22 @@
   white-space: nowrap;
   pointer-events: none;
 }
+/* kept inside the chart: near a side the hint grows inward, and below the point when it is tall */
+.tipStart {
+  transform: translate(-12px, calc(-100% - 10px));
+}
+.tipEnd {
+  transform: translate(calc(-100% + 12px), calc(-100% - 10px));
+}
+.tipBelow {
+  transform: translate(-50%, 14px);
+}
+.tipBelow.tipStart {
+  transform: translate(-12px, 14px);
+}
+.tipBelow.tipEnd {
+  transform: translate(calc(-100% + 12px), 14px);
+}
 .legend {
   display: flex;
   flex-wrap: wrap;

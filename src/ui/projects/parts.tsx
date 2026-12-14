@@ -79,12 +79,14 @@ type Dialog = "delete" | "link" | null;
  * ⋯ of a project (SPEC §15.77): what isn't edited where it shows — a kit's photo (and a chart from it), linking a
  * pattern, Delete… — the same menu on its card and its page.
  */
-export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, patterns }: {
+export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, patterns, touch }: {
   project: Project;
   lib: Library;
   /** The account's patterns, to link one to a project that has none. */
   patterns: PatternSummary[] | null;
   canEdit: boolean;
+  /** A touch target (phones and tablets): the ⋯ and its items at 48 px. */
+  touch?: boolean;
   onDeleted?: () => void;
   onNotice: (text: string) => void;
 }) {
@@ -125,7 +127,7 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
   ];
   return (
     <>
-      <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: p.name })} label="⋯" items={items} />
+      <Menu className={cx(iconButtonClass({ kind: "more" }), touch && s.moreTouch)} size={touch ? "lg" : undefined} title={t("moreFor", { name: p.name })} label="⋯" items={items} />
       {dialog === "link" && patterns && <LinkPatternDialog lib={lib} patterns={patterns} onClose={() => setDialog(null)} onPick={async (pattern) => {
         const needs = await lib.needsOf(pattern.id, p.fabric, pattern);
         await projectsStore.update(p.id, (q) => keepNeeded({ ...q, patternId: pattern.id, image: undefined, needs, ...(needs ? { needsAt: pattern.updatedAt } : {}) }));
