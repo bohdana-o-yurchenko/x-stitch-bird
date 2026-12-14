@@ -155,7 +155,7 @@ old version until Reload — the RELEASING.md rules (optional fields, `SCHEMA`) 
   check in a test).
 - `install.ts`: the `LAPTOP` gate becomes "every class" (phones and tablets may install); the install texts per class.
 
-### 2.3 Logic out of the desktop components · M–L · ✓
+### 2.3 Logic out of the desktop components · M–L · ✓ `20f0e8b`
 > **Detail — the audit and what moved** (written at build; a pure move, no behaviour change, no desktop e2e touched). Each page's state, derived lists and handlers went to `use*.ts` / plain modules next to it; the page keeps layout and its own dialogs.
 > | Page | Before | Now (both layouts use) |
 > |---|---|---|
@@ -179,7 +179,8 @@ into hooks or plain modules that both layouts use:
 - Lint boundary: `src/ui/mobile/**` may import kit, `ui/common` parts that are layout-neutral, hooks (`use*.ts`),
   stores, `core`, `persistence`, `platform` — **not** desktop page components. A test or ESLint rule enforces it.
 
-### 2.4 The kit, extended for touch · M
+### 2.4 The kit, extended for touch · M · ✓
+> **Detail** (written at build). **Tokens** (`globals.css`): `--control-lg` 48, `--space-touch` 12, `--safe-top|right|bottom|left` (`env(safe-area-inset-*)`), `--screen-h` (`100vh`, `100dvh` where supported). **Viewport** (`app/[locale]/layout.tsx` `viewport`): `width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content`; `lg` text is 16 px (no zoom on focus). **`size="lg"`** (`ControlSize` = sm | md | lg): `Button`/`buttonClass`, `IconButton` (`size`), `TextField`, `SearchField`, `NumberField`, `Select`, `Combobox`, `DateField`, `Checkbox`/`Radio`/`Switch`, `ButtonGroup`/`Tabs`/`groupClass`, `Chip`, `Tag` (via `tagClass`), `Menu` (`size` → item height). The old "large" look of `SearchField lg` (the help's search) became the touch size too; `HelpSearch` keeps its width through its own class. **New kit parts:** `overlays.ts` — `pushOverlay` / `useBackClose(open, onClose)`: an overlay pushes one `history` entry (Next copies its `__NA` state into it), Android back pops the top overlay first, closing it from the UI takes its entry off again (only when it is still the current one — never after a navigation); `Sheet` (a `Modal` as a bottom / full-height sheet: `sheet` prop of `Modal`, `full`); `Drawer` (side panel: `open`, `onClose`, `label`, `closeLabel`; focus trap, Esc, back, kit `fadeIn/Out` + `slideIn`); `TopBar` (`title`, `menuLabel` + `onMenu` burger, `action`, `trailing`); `Stepper` (`value`, `onStep(±)`, `labels`, `min`, `max`, `unit`, `disabled`; 48 px buttons, `tabular-nums`). `common/widgets` `Modal` passes `sheet` on phone and tablet (same props — every dialog is shared). `common/ListRow` `size="lg"`: the whole row is the link. **Tests:** `kit/overlays.test.ts` (the stack, ignoring own `back()`, never `back()` after a navigation); e2e on phone + tablet: a dialog is a sheet and Android back closes it first (`mobile.spec`); `motion.test.ts` stays green (no new keyframes).
 - Tokens: `--control-lg` 48 (Android's touch target; ≥ 44 for iOS), `--space-touch`, safe-area insets
   (`env(safe-area-inset-*)`), `100dvh`.
 - `size?: "sm" | "md" | "lg"` on every control part (`Button`, `IconButton`, `TextField`, `SearchField`,

@@ -230,7 +230,7 @@ export function DateField({ value, onChange, min, max, locale, texts, placeholde
       <button
         ref={setRef}
         type="button"
-        className={cx(f.control, size === "md" && f.md, s.field, className)}
+        className={cx(f.control, size !== "sm" && f[size], s.field, className)}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={label ? `${label}: ${shown}` : undefined}

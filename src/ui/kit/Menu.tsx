@@ -33,7 +33,7 @@ function moveFocus(list: HTMLElement, key: string) {
 }
 
 /** `reveal`: ids of submenus to open, outermost first (the guide pointing at an option deep in the menu). */
-function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leaving }: { items: MenuItem[]; pos: PopoverPos; onDone: (refocus: boolean) => void; onBack?: () => void; testId?: string; reveal?: string[]; focusFirst?: boolean; leaving?: boolean }) {
+function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leaving, size }: { items: MenuItem[]; pos: PopoverPos; onDone: (refocus: boolean) => void; onBack?: () => void; testId?: string; reveal?: string[]; focusFirst?: boolean; leaving?: boolean; size?: "md" | "lg" }) {
   const [sub, setSub] = useState<{ index: number; pos: PopoverPos; focus: boolean } | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const revealKey = reveal?.join("/");
@@ -68,7 +68,7 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leav
   };
   return (
     <>
-      <div ref={list} className={cx(s.menu, leaving ? motion.popOut : motion.popIn)} role="menu" data-testid={leaving ? undefined : testId} style={popoverStyle(pos)} onKeyDown={onKeyDown} inert={leaving || undefined} aria-hidden={leaving || undefined}>
+      <div ref={list} className={cx(s.menu, size === "lg" && s.lg, leaving ? motion.popOut : motion.popIn)} role="menu" data-testid={leaving ? undefined : testId} style={popoverStyle(pos)} onKeyDown={onKeyDown} inert={leaving || undefined} aria-hidden={leaving || undefined}>
         {items.map((i, n) =>
           i === "-" ? (
             <hr key={n} className={s.sep} />
@@ -115,6 +115,7 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leav
             at?.focus();
           }}
           reveal={reveal?.slice(1)}
+          size={size}
         />
       )}
     </>
@@ -129,7 +130,7 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leav
  *
  * `className`: the button's look (`buttonClass()`, `iconButtonClass({ kind: "more" })`…).
  */
-export function Menu({ label, title, items, className, reveal, testId, menuTestId }: { label: ReactNode; title?: string; className?: string; items: MenuItem[]; reveal?: string[] | null; testId?: string; menuTestId?: string }) {
+export function Menu({ label, title, items, className, reveal, testId, menuTestId, size }: { label: ReactNode; title?: string; className?: string; items: MenuItem[]; reveal?: string[] | null; testId?: string; menuTestId?: string; /** lg: every item a touch target. */ size?: "md" | "lg" }) {
   /** Opened by the user; the guide can also hold it open (`reveal`), and then outside clicks don't close it. */
   const [manual, setManual] = useState<false | "pointer" | "keys">(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -172,7 +173,7 @@ export function Menu({ label, title, items, className, reveal, testId, menuTestI
       </button>
       {shown && pos && createPortal(
         <div onKeyDown={(e) => e.key === "Escape" && done(true)} style={{ display: "contents" }}>
-          <MenuList key={revealKey ?? ""} items={items} pos={pos} onDone={done} testId={menuTestId} reveal={reveal ?? undefined} focusFirst={manual === "keys"} leaving={leaving} />
+          <MenuList key={revealKey ?? ""} items={items} pos={pos} onDone={done} testId={menuTestId} reveal={reveal ?? undefined} focusFirst={manual === "keys"} leaving={leaving} size={size} />
         </div>,
         document.body,
       )}

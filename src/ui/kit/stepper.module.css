@@ -1,0 +1,41 @@
+/* A big − / + around a number (mobile plan 2.4). */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.btn {
+  width: var(--control-lg);
+  height: var(--control-lg);
+  flex: none;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 1;
+}
+.btn:active:not(:disabled) {
+  background: var(--sel);
+}
+.btn:disabled {
+  opacity: 0.4;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.value {
+  min-width: 3.5ch;
+  padding: 0 4px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.value small {
+  margin-left: 3px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}

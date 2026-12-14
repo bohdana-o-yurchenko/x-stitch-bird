@@ -4,14 +4,14 @@ import { Spinner } from "./Spinner";
 import s from "./button.module.css";
 
 export type ButtonVariant = "default" | "primary" | "ghost" | "danger" | "dangerText";
-export type ButtonSize = "sm" | "md";
+export type ButtonSize = "sm" | "md" | "lg";
 
 /**
  * The look of a button, for what isn't a <button> but must look like one: a link (`<Link className={buttonClass()}>`)
  * or a file picker's <label>.
  */
 export function buttonClass({ variant = "default", size = "md", on }: { variant?: ButtonVariant; size?: ButtonSize; on?: boolean } = {}) {
-  return cx(s.btn, variant !== "default" && s[variant], size === "sm" && s.sm, on && s.on);
+  return cx(s.btn, variant !== "default" && s[variant], size !== "md" && s[size], on && s.on);
 }
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -25,7 +25,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children?: ReactNode;
 }
 
-/** The one button: default, primary, ghost, danger (confirms a delete), dangerText (red text); md or sm. */
+/** The one button: default, primary, ghost, danger (confirms a delete), dangerText (red text); sm, md, or lg (a touch target). */
 export function Button({ ref, variant, size, busy, pressed, testId, className, type = "button", disabled, children, ...rest }: ButtonProps & { ref?: Ref<HTMLButtonElement> }) {
   return (
     <button
@@ -59,14 +59,16 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   tone?: "danger";
   /** Pressed (a toolbar toggle): drawn "on", `aria-pressed` set. */
   pressed?: boolean;
+  /** lg: a touch target (phones and tablets). */
+  size?: "md" | "lg";
   testId?: string;
   children: ReactNode;
 }
 
 /** A button that shows only an icon or a sign; `label` names it. */
-export function IconButton({ ref, label, kind, tone, pressed, testId, className, type = "button", title, children, ...rest }: IconButtonProps & { ref?: Ref<HTMLButtonElement> }) {
+export function IconButton({ ref, label, kind, size, tone, pressed, testId, className, type = "button", title, children, ...rest }: IconButtonProps & { ref?: Ref<HTMLButtonElement> }) {
   return (
-    <button ref={ref} type={type} className={cx(iconButtonClass({ kind, tone, on: pressed }), className)} title={title ?? label} aria-label={label} aria-pressed={pressed} data-testid={testId} {...rest}>
+    <button ref={ref} type={type} className={cx(iconButtonClass({ kind, tone, on: pressed }), size === "lg" && s.lgIcon, className)} title={title ?? label} aria-label={label} aria-pressed={pressed} data-testid={testId} {...rest}>
       {children}
     </button>
   );

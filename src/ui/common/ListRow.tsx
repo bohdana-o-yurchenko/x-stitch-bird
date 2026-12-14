@@ -11,7 +11,7 @@ type Href = React.ComponentProps<typeof Link>["href"];
  * A row of a main page's list (SPEC §15.83), the same for a design and a project: what's before it (a project's handle
  * and place), the picture, the name, one line of what it is; its buttons on the right. All of the row opens it.
  */
-export function ListRow({ href, onOpen, name, label, src, photo, lead, facts, actions, className, testId, ...rest }: {
+export function ListRow({ href, onOpen, name, label, src, photo, lead, facts, actions, size, className, testId, ...rest }: {
   href: Href;
   /** Clicked on its link: may stop the opening (`preventDefault`) and open it later, or not at all. */
   onOpen?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
@@ -24,11 +24,13 @@ export function ListRow({ href, onOpen, name, label, src, photo, lead, facts, ac
   lead?: ReactNode;
   facts: ReactNode;
   actions: ReactNode;
+  /** lg: a touch row — all of it is the link (phones and tablets). */
+  size?: "md" | "lg";
   className?: string;
   testId?: string;
 } & Omit<HTMLAttributes<HTMLDivElement>, "className" | "children">) {
   return (
-    <div className={cx(s.row, className)} data-testid={testId} {...rest}>
+    <div className={cx(s.row, size === "lg" && s.lg, className)} data-testid={testId} {...rest}>
       {lead}
       <span className={s.thumb}>
         {/* eslint-disable-next-line @next/next/no-img-element */}

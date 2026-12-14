@@ -23,8 +23,8 @@ export interface GroupOption<T> {
 export type GroupLook = "seg" | "pill" | "icon" | "card" | "chip" | "bar" | "tray";
 
 /** The group's look, for a row of links (`<nav className={groupClass()}>`, the current one `aria-current`). */
-export function groupClass({ look = "seg", size = "md" }: { look?: GroupLook; size?: "sm" | "md" } = {}) {
-  return cx(s[look], size === "sm" && s.sm);
+export function groupClass({ look = "seg", size = "md" }: { look?: GroupLook; size?: "sm" | "md" | "lg" } = {}) {
+  return cx(s[look], size !== "md" && s[size]);
 }
 
 /** A chosen item's class, for a nav in the group's look whose items aren't GroupItems (links, a two-way switch). */
@@ -59,7 +59,7 @@ export function ButtonGroup<T extends string | number | boolean | null>({ option
   /** The group's name for screen readers. */
   label?: string;
   look?: GroupLook;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   mode?: "radio" | "pressed";
   className?: string;
   testId?: string;
@@ -74,7 +74,7 @@ export function ButtonGroup<T extends string | number | boolean | null>({ option
   return (
     <div
       ref={ref}
-      className={cx(s[look], size === "sm" && s.sm, className)}
+      className={cx(s[look], size !== "md" && s[size], className)}
       role={radio ? "radiogroup" : "group"}
       aria-label={label}
       data-testid={testId}
@@ -140,13 +140,13 @@ export function Tabs<T extends string | number>({ options, value, onChange, labe
   onChange: (value: T) => void;
   label?: string;
   look?: GroupLook;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   className?: string;
   testId?: string;
   children?: ReactNode;
 }) {
   return (
-    <div className={cx(s[look], size === "sm" && s.sm, className)} role="tablist" aria-label={label} data-testid={testId} onKeyDown={(e) => arrows(e, (el) => el.click())}>
+    <div className={cx(s[look], size !== "md" && s[size], className)} role="tablist" aria-label={label} data-testid={testId} onKeyDown={(e) => arrows(e, (el) => el.click())}>
       {options.map((o) => {
         const on = o.value === value;
         const tab = (

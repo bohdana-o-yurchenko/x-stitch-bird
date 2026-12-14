@@ -186,3 +186,18 @@
   background: var(--surface);
   color: var(--ink);
 }
+
+/* lg: a touch target — 48 px (phones and tablets) */
+.lg {
+  min-height: var(--control-lg);
+  padding: 0 20px;
+  font-size: 16px;
+  justify-content: center;
+}
+.lgIcon {
+  min-width: var(--control-lg);
+  min-height: var(--control-lg);
+  width: var(--control-lg);
+  height: var(--control-lg);
+  font-size: 22px;
+}

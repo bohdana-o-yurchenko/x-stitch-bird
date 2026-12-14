@@ -7,6 +7,7 @@ import type { PaletteSlot } from "@/core/pattern/palette";
 import type { ChartView } from "@/render/chart";
 import { drawKeyIcon } from "@/render/keyIcon";
 import { useEditor, useEditorState, useKeyNames } from "../hooks/editor";
+import { useFormFactor } from "../hooks/useFormFactor";
 import { HelpLink } from "./HelpLink";
 import { Icon } from "./Icon";
 import { cx, IconButton, Modal as KitModal, Toast, ToastStack, useLeavingList, type MenuItem, type ModalButton } from "../kit";
@@ -17,8 +18,10 @@ export { cx };
 export type { ModalButton };
 
 /** The one dialog (kit Modal); `help`: a "?" by the title — the help at this question (HelpLink). */
-export function Modal({ help, ...props }: Omit<ComponentProps<typeof KitModal>, "titleExtra"> & { help?: string }) {
-  return <KitModal {...props} titleExtra={help && <HelpLink to={help} />} />;
+export function Modal({ help, ...props }: Omit<ComponentProps<typeof KitModal>, "titleExtra" | "sheet"> & { help?: string }) {
+  // on a phone or tablet every dialog is a sheet (mobile plan 2.4): the same props, the same dialog
+  const sheet = useFormFactor() !== "laptop";
+  return <KitModal {...props} sheet={sheet} titleExtra={help && <HelpLink to={help} />} />;
 }
 
 /** The one delete button everywhere: a red bin. `label` says what it deletes (tooltip and screen readers). */

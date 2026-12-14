@@ -1,0 +1,18 @@
+/* The burger menu's panel (mobile plan 2.4). */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--backdrop);
+  z-index: 50;
+  display: flex;
+}
+.panel {
+  width: min(320px, calc(100% - 56px));
+  height: 100%;
+  background: var(--panel);
+  box-shadow: var(--shadow-lg);
+  padding: var(--safe-top) 0 var(--safe-bottom) var(--safe-left);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}

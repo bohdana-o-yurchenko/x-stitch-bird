@@ -114,3 +114,9 @@
 .create {
   color: var(--accent);
 }
+
+/* lg: every item a touch target */
+.menu.lg button {
+  min-height: var(--control-lg);
+  font-size: 16px;
+}

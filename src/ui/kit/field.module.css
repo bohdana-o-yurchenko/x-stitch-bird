@@ -14,11 +14,12 @@
   padding: 0 10px;
   border-radius: var(--radius);
 }
+/* a touch target (phones and tablets): 48 px, text of 16 px so a focused field isn't zoomed */
 .lg {
-  width: 100%;
-  padding: 11px 14px;
-  font-size: 15px;
-  border-radius: 10px;
+  height: var(--control-lg);
+  padding: 0 14px;
+  font-size: 16px;
+  border-radius: var(--radius);
 }
 .control:disabled {
   opacity: 0.55;
@@ -235,4 +236,29 @@ textarea.control {
 .unit {
   color: var(--muted);
   font-size: 12px;
+}
+
+/* lg: the whole line is a touch target (a checkbox, a radio, a switch) */
+.check.lg,
+.switch.lg {
+  min-height: var(--control-lg);
+  gap: var(--space-touch);
+  font-size: 16px;
+}
+.check.lg input {
+  width: 24px;
+  height: 24px;
+}
+.switch.lg input {
+  width: 46px;
+  height: 26px;
+}
+.switch.lg input::after {
+  width: 20px;
+  height: 20px;
+  top: 3px;
+  left: 3px;
+}
+.switch.lg input:checked::after {
+  transform: translateX(20px);
 }

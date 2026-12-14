@@ -76,7 +76,7 @@ export function Combobox({ value, onChange, options, createLabel, size = "sm", l
         aria-label={label}
         aria-invalid={error || undefined}
         autoComplete="off"
-        className={cx(f.control, size === "md" && f.md, className)}
+        className={cx(f.control, size !== "sm" && f[size], className)}
         value={value}
         maxLength={maxLength}
         data-testid={testId}

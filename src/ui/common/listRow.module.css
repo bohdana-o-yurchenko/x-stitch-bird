@@ -86,3 +86,19 @@
   position: relative;
   z-index: 1;
 }
+
+/* lg: a touch row — the link covers the whole row, its buttons stay above it */
+.row.lg {
+  position: relative;
+  min-height: 72px;
+  padding-block: 8px;
+}
+.row.lg .name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.row.lg .actions {
+  position: relative;
+  z-index: 1;
+}

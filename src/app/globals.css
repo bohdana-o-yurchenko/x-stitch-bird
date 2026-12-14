@@ -44,6 +44,13 @@
   --radius-lg: 12px; /* cards, popovers */
   --control-sm: 28px; /* height of a small control (side panel, rows) */
   --control-md: 32px; /* height of a control on the pages: search, select, button side by side */
+  --control-lg: 48px; /* a touch target (Android's 48 dp; iOS wants 44): phones and tablets */
+  --space-touch: 12px; /* the least gap between two touch targets */
+  --safe-top: env(safe-area-inset-top, 0px); /* a notch, a status bar, the gesture bar */
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --screen-h: 100vh; /* the visible height, under the browser's bars where 100dvh is known */
   /* motion (B64: defined; used by the kit's own parts; B65 rolls them out) */
   --dur-fast: 120ms;
   --dur-base: 200ms;
@@ -53,6 +60,12 @@
   --font-body: var(--font-sans), system-ui, sans-serif;
   --font-heading: var(--font-serif), serif;
   color-scheme: light;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --screen-h: 100dvh;
+  }
 }
 
 :root[data-theme="olive"] {

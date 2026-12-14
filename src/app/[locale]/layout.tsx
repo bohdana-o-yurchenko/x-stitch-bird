@@ -1,6 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces, Nunito } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -22,6 +22,9 @@ const dmSans = DM_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500",
 const fraunces = Fraunces({ subsets: ["latin", "latin-ext"], weight: ["500", "600"], variable: "--font-serif" });
 // the app name is Ukrainian, so the brand font needs Cyrillic
 const nunito = Nunito({ subsets: ["cyrillic", "latin"], weight: ["800"], variable: "--font-brand" });
+
+/** The phone's screen to its edges (the safe areas keep content clear), and the keyboard shrinks the page instead of covering a field. */
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content" };
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
