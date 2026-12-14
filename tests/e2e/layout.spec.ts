@@ -6,7 +6,10 @@ import { openEditor } from "./helpers";
 import { pullPage } from "./account";
 
 const MAX = 0.01;
-test.use({ viewport: { width: 1360, height: 860 } });
+// a laptop's window as the layout was measured; the phone and tablet projects bring their own screens (mobile plan 2.9)
+test.beforeEach(async ({ page }, info) => {
+  if (info.project.name === "desktop") await page.setViewportSize({ width: 1360, height: 860 });
+});
 
 async function watchShifts(page: Page) {
   await page.addInitScript(() => {
@@ -79,7 +82,9 @@ const day = Date.parse("2026-11-01");
 const designs = [1, 2, 3].map((i) => ({ id: `p${i}`, name: `Design ${i}`, w: 40, h: 40, updatedAt: day + i, designer: "Studio" }));
 const projects = [1, 2, 3].map((i) => ({ id: `project:x${i}`, name: `Project ${i}`, status: i === 1 ? "active" : "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: day + i }));
 for (const path of ["/en/patterns", "/en/projects"])
-  test(`signed in, ${path}: nothing in the list's head moves`, async ({ page }) => {
+  test(`signed in, ${path}: nothing in the list's head moves`, async ({ page }, info) => {
+    // Patterns is only on a laptop: a phone or tablet says so instead (mobile plan 2.2)
+    test.skip(path === "/en/patterns" && info.project.name !== "desktop", "laptop only");
     await watchShifts(page);
     await signedIn(page);
     const later = <T,>(body: T) => new Promise<{ json: T }>((r) => setTimeout(() => r({ json: body }), 900));
@@ -116,7 +121,8 @@ test("signed in, a project with a base of its own and a checklist doesn't shift 
   expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
 });
 
-test("a menu and a dialog open and close over the page without moving it", async ({ page }) => {
+test("a menu and a dialog open and close over the page without moving it", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "the editor is laptop only");
   await watchShifts(page);
   await openEditor(page);
   await settle(page);

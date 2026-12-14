@@ -216,6 +216,7 @@ Shape it once, shell-neutral:
 - Inbox entries older than a day, or taken, are deleted.
 
 ### 2.9 Tests for phones and tablets · S
+> **Detail** (written at build). `playwright.config.ts`: projects `desktop` (1600 × 900, all specs but `mobile.spec`), `phone` (Pixel 7, 412 × 915, touch) and `tablet` (800 × 1280, touch) — the last two run `layout.spec` and `mobile.spec` only (`EVERY_SCREEN`). `layout.spec.ts` sets its laptop window per project (`beforeEach`), skips what is laptop-only on the others (the Patterns list head, the editor's menu test) and keeps everything else on all three; the account page's card skeletons are as tall as the cards at each width (`accountPage.module.css`: `.skelUsage` / `.skelPlan`). `formFactor.spec.ts` (desktop project, sets its own screens): the class on `<html>`, laptop-only pages, a window crossing the line. `core/nav/formFactor.test.ts`: 599 / 600, rotated, coarse / fine (done in 2.2). Chrome features used by the mobile UI, all in the Chrome an Android 12 phone gets: `dvh`, `interactive-widget`, `env(safe-area-inset-*)`, `share_target`, `matchMedia` `change`, `navigator.storage.persist`; anything newer gets a fallback that keeps the layout.
 - `playwright.config`: projects `phone` (Pixel 7 emulation: 412×915, touch, `isMobile`) and `tablet` (~800×1280,
   touch); the desktop project stays default.
 - `layout.spec.ts` runs every page in all three; a `mobile.spec.ts` for the mobile flows (Stage 3).

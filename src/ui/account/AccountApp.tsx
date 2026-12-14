@@ -84,7 +84,7 @@ export default function AccountApp() {
                 </dl>
               </Card>
               <Async data={usage} failed={usageFailed} onRetry={() => readUsage(true)} errorTitle={t("usageFailed")} className={s.cards}
-                skeleton={<div className={s.cards}><CardSkeleton height={190} /><CardSkeleton height={230} /></div>}>
+                skeleton={<div className={s.cards}><CardSkeleton height={232} className={s.skelUsage} /><CardSkeleton height={217} className={s.skelPlan} /></div>}>
                 {(usage) => <><UsageCard usage={usage} /><PlanCard plan={usage.plan} /></>}
               </Async>
               <Card tone="danger" className={s.card}>
