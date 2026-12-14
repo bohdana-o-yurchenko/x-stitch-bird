@@ -3153,6 +3153,9 @@
     "coming": "У дорозі",
     "toBuyN": "Купити {n}",
     "addPiece": "Додати шматок",
-    "piecesN": "{n, plural, one {# шматок} few {# шматки} other {# шматків}}"
+    "piecesN": "{n, plural, one {# шматок} few {# шматки} other {# шматків}}",
+    "signOut": "Вийти",
+    "version": "Версія",
+    "versionIs": "пташечка {version}"
   }
 }

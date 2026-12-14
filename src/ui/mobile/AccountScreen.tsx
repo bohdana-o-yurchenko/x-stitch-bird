@@ -1,0 +1,68 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { Async } from "../common/Async";
+import { Modal } from "../common/widgets";
+import { Button, Card, CardSkeleton } from "../kit";
+import { APP_VERSION } from "../dialogs/ChangelogDialog";
+import { DeleteAccountDialog } from "../account/DeleteAccountDialog";
+import { PlanCard, UsageCard } from "../account/UsageCards";
+import { useAccountPage } from "../account/useAccountPage";
+import { useSignOut } from "../account/useSignOut";
+import { DeviceSection } from "../install/InstallApp";
+import { EditorLink } from "../nav/EditorLink";
+import s from "./mobile.module.css";
+
+/**
+ * Account and This device on a phone or tablet (mobile plan 3.4): one column of cards — who is signed in (and Sign out,
+ * asked about first while changes wait), the room in the account (the last reading, offline too), the plan, this device
+ * (installed or not, the copy kept for offline, whether the browser keeps it), the version, and deleting the account.
+ * The laptop's page's own logic (`useAccountPage`).
+ */
+export function AccountScreen() {
+  const t = useTranslations("accountPage");
+  const ts = useTranslations("sync");
+  const tm = useTranslations("mobile");
+  const a = useAccountPage();
+  const out = useSignOut();
+  if (!a.allowed && !a.deleted) return null;
+  if (a.deleted)
+    return (
+      <section className={s.screen} data-testid="account-deleted">
+        <Card><p>{t("deleted")}</p><EditorLink primary /></Card>
+      </section>
+    );
+  const { user } = a;
+  return (
+    <section className={s.screen} data-testid="account-page">
+      {user && (
+        <Card title={t("signedInAs")}>
+          <dl className={s.facts}>
+            <dt>{t("email")}</dt><dd data-testid="account-email">{user.email}</dd>
+            {user.name && <><dt>{t("name")}</dt><dd>{user.name}</dd></>}
+            {a.since && <><dt>{t("since")}</dt><dd>{a.since}</dd></>}
+          </dl>
+          <Button size="lg" onClick={out.ask} testId="sign-out">{tm("signOut")}</Button>
+        </Card>
+      )}
+      <Async data={a.usage} failed={a.usageFailed} onRetry={a.retryUsage} errorTitle={t("usageFailed")} skeleton={<><CardSkeleton height={286} className={s.skelUsage} /><CardSkeleton height={350} className={s.skelPlan} /></>}>
+        {(usage) => <><UsageCard usage={usage} /><PlanCard plan={usage.plan} /></>}
+      </Async>
+      <div id="device" data-testid="device-card"><Card><DeviceSection /></Card></div>
+      <Card title={tm("version")}><p className={s.none}>{tm("versionIs", { version: APP_VERSION })}</p></Card>
+      {user && (
+        <Card tone="danger" title={t("deleteTitle")}>
+          <p className={s.none}>{t("deleteHint")}</p>
+          <Button variant="danger" size="lg" onClick={() => a.setConfirming(true)} testId="account-delete">{t("deleteButton")}</Button>
+        </Card>
+      )}
+      {a.confirming && user && <DeleteAccountDialog email={user.email} onDelete={a.deleteAccount} onClose={() => a.setConfirming(false)} onDeleted={a.afterDeleted} />}
+      {out.waiting > 0 && (
+        <Modal title={ts("signOutTitle", { n: out.waiting })} narrow onClose={out.cancel} buttons={[
+          { label: ts("waitForSync"), onClick: out.waitForSync },
+          { label: ts("signOutAnyway"), danger: true, onClick: out.signOut },
+        ]}><p>{ts("signOutBody")}</p></Modal>
+      )}
+    </section>
+  );
+}

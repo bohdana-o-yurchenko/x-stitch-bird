@@ -283,3 +283,24 @@
   border-radius: 50%;
   border: 1px solid var(--line2);
 }
+
+/* account */
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0 0 var(--space-touch);
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* the account's space and plan cards while they come: as tall as they are at each width */
+@media (min-width: 600px) {
+  .skelUsage { height: 232px !important; }
+  .skelPlan { height: 217px !important; }
+}

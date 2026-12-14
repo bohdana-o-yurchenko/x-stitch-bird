@@ -90,6 +90,8 @@ async function read(): Promise<void> {
   if (!account.signedIn) return update();
   readFailed = !u;
   if (u) {
+    // the books are loaded with the database, replacing what's in memory: a reading kept before they are would be lost
+    await patternsReady();
     patternBooks.set("accountUsage", { ...u, at } satisfies Reading);
     // pictures the reading has now, and ones added here then dropped (never kept: nothing to send)
     const on = roomLedger.entries().filter((e) => !e.uploaded);

@@ -235,3 +235,25 @@ test("3.3: Filters — a sheet on a phone, a pane on a tablet; the brand narrows
   await expect(page.getByTestId("mobile-bar")).toContainText("Fabrics");
   await expect(page.getByTestId("fabrics-page")).toBeVisible();
 });
+
+// 3.4: Account and This device
+test("3.4: Account — one column of cards: who, the room, this device, the version; Sign out and Delete are touch-sized; This device is in the drawer too", async ({ page, context }) => {
+  await stitcher(context);
+  await context.route("**/api/usage", (r) => r.fulfill({ json: { patterns: 3, maxPatterns: 500, photos: 1048576, maxPhotos: 2147483648, plan: "pro" } }));
+  await page.goto("/en/account");
+  await expect(page.getByTestId("mobile-bar")).toContainText("Account");
+  await expect(page.getByTestId("account-email")).toHaveText("e2e@example.com");
+  await expect(page.getByTestId("account-space")).toBeVisible();
+  await expect(page.getByTestId("device-card")).toContainText("This device");
+  await expect(page.getByTestId("account-page")).toContainText("пташечка 2.5.1");
+  expect((await page.getByTestId("sign-out").boundingBox())!.height).toBeGreaterThanOrEqual(47);
+  // Delete asks first, in a sheet; back closes it
+  await page.getByTestId("account-delete").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // This device, from the drawer
+  await page.getByTestId("topbar-menu").click();
+  await page.getByTestId("nav-device").click();
+  await expect(page).toHaveURL(/\/en\/account#device$/);
+});

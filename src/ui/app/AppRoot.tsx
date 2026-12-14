@@ -19,6 +19,7 @@ import { StatsEntry } from "../stats/StatsEntry";
 import { StitchesEntry } from "../stitches/StitchesEntry";
 import { AppShell } from "./AppShell";
 import { MobileShell } from "../mobile/MobileShell";
+import { AccountScreen } from "../mobile/AccountScreen";
 import { FabricsScreen } from "../mobile/FabricsScreen";
 import { OnLaptop } from "../mobile/OnLaptop";
 import { StashScreen } from "../mobile/StashScreen";
@@ -49,6 +50,7 @@ const PAGE: Record<Exclude<AppPageId, "editor">, (rest: string[]) => React.React
 /** The pages that have a screen of their own on a phone or tablet (mobile plan Stage 3). */
 const MOBILE: Partial<Record<Exclude<AppPageId, "editor">, (rest: string[], tablet: boolean) => React.ReactNode>> = {
   projects: () => <ProjectsScreen />,
+  account: () => <AccountScreen />,
   threads: () => <StashScreen kind="thread" />,
   beads: () => <StashScreen kind="bead" />,
   fabrics: () => <FabricsScreen />,

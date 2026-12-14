@@ -3153,6 +3153,9 @@
     "coming": "On its way",
     "toBuyN": "To buy {n}",
     "addPiece": "Add a piece",
-    "piecesN": "{n, plural, one {# piece} other {# pieces}}"
+    "piecesN": "{n, plural, one {# piece} other {# pieces}}",
+    "signOut": "Sign out",
+    "version": "Version",
+    "versionIs": "пташечка {version}"
   }
 }
