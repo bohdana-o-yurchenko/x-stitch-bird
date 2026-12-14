@@ -6,11 +6,13 @@ import type { ItemKindId } from "../items/items";
  * Each declares the fields it writes and how:
  * - relative: combines with anything (a skein taken, an order added) — redone on a newer copy, both count;
  * - set: the last one wins (a note, a price) — redone, ours wins, and the person is told when the other device had
- *   changed the same field (§7.7, B2).
+ *   changed the same field (§7.7, B2);
+ * - derived: a field set along with the others (the time an order was placed): the last one wins, and it is never told
+ *   — two devices ordering the same colour is not a clash (mobile 1.7).
  * The server never runs them: it only checks revs and cleans items.
  */
 
-export type How = "relative" | "set";
+export type How = "relative" | "set" | "derived";
 
 /** What a change makes of an item: the item (null: removed), "nothing" when it doesn't apply, and whether a rule clamped it. */
 export type Outcome<T> = { item: T | null; clamped?: boolean } | "nothing";

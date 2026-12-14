@@ -86,3 +86,16 @@ describe("stash changes", () => {
     for (const [name, def] of Object.entries(CHANGES)) expect(name.startsWith(`${def.kind}.`)).toBe(true);
   });
 });
+
+describe("two devices ordering the same colour (mobile 1.7)", () => {
+  it("is silent: the time of the order is never told as a clash; the amounts still add", async () => {
+    const { rebase } = await import("../sync/rebase");
+    const { noticesFor } = await import("../sync/notice");
+    const before = t(1);
+    const theirs = t(1, 0, { ordered: { skeins: 2 }, orderedAt: 100 });
+    const entry = { kind: "stash" as const, id: before.id, change: "stash.order", args: [of, { skeins: 1 }, 200], baseRev: 1, base: { ordered: undefined, orderedAt: undefined }, changeId: "c", at: 200 };
+    const r = rebase(theirs as never, [entry]);
+    expect(r.view).toMatchObject({ ordered: { skeins: 3 }, orderedAt: 100 });
+    expect(noticesFor({ item: theirs as never, rev: 2, changedBy: "other" }, [entry], r, "me", before as never)).toEqual([]);
+  });
+});
