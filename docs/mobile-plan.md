@@ -198,7 +198,8 @@ into hooks or plain modules that both layouts use:
   cover the field); no zoom-on-focus (inputs ≥ 16 px).
 - `motion.test.ts` stays green: no new keyframes outside the kit.
 
-### 2.5 Manifest and the app's identity · S
+### 2.5 Manifest and the app's identity · S · ✓
+> **Detail** (written at build). `ui/install/manifest.ts`: `orientation: "any"`, `display_override: [standalone, minimal-ui]`, `categories`, `prefer_related_applications: false`; `share_target` comes with 2.8; **`screenshots`** (phone 412 × 915, tablet 800 × 1280, taken of the real mobile UI) are added in 3.7 — they can't be honest before Stage 3 exists (Chrome warns about missing files). Icons: the maskable icon's bird sits inside the 80 % safe circle (checked by eye on the 512 px file: the wing tips are 176 px from the centre, the circle's radius 205). Splash: Android builds it from the icon and `background_color` (= `theme_color`, the terracotta `--bg`). The status bar colour already follows the theme (`ui/theme/appTheme.ts` keeps `<meta name="theme-color">`); there is no offline look to follow (D2). Test: `manifest.test.ts`.
 - `orientation: "any"`, `display: "standalone"`, `display_override`, `screenshots` (phone + tablet: Chrome's richer
   install sheet), `categories`, `share_target` (2.8). `manifest.test.ts` updated.
 - Icons: maskable checked on Android's round / squircle masks; the splash (Android 12 builds it from the icon and

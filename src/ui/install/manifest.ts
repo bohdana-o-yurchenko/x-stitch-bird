@@ -23,6 +23,12 @@ export function appManifest(locale: string, t: ManifestTexts): MetadataRoute.Man
     start_url: `/${locale}/start`,
     scope: "/",
     display: "standalone",
+    // a phone turned sideways and a tablet's split screen are the app's too (mobile plan 2.5)
+    orientation: "any",
+    display_override: ["standalone", "minimal-ui"],
+    // the stores' kind of list: stitching is a hobby, the app a tool for it
+    categories: ["lifestyle", "productivity"],
+    prefer_related_applications: false,
     background_color: APP_BACKGROUND,
     theme_color: APP_BACKGROUND,
     icons: [
