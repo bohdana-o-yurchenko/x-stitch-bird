@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { skeinMetres } from "@/core/calculator/skeins";
-import { toBuyFor, type Line, type Plan, type ProjectPlan } from "@/core/projects/plan";
+import { lacksOf, toBuyFor, type Line, type Plan, type ProjectPlan } from "@/core/projects/plan";
 import { isOpen, keepNeeded, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
 import { withFabric } from "@/core/projects/fabric";
@@ -17,7 +17,7 @@ import home from "../home/home.module.css";
 import { AllSet, BuyLists } from "./BuyLists";
 import { FinishDialog } from "./FinishDialog";
 import { ColourRows } from "./ColourRows";
-import { keepProjectPhoto, lacksOf, pickProjectPhoto, projectHref, ProjectMenu, useProjectPicture } from "./parts";
+import { keepProjectPhoto, pickProjectPhoto, projectHref, ProjectMenu, useProjectPicture } from "./parts";
 import { useChange, useFlash } from "./changes";
 import { libraryColor } from "@/core/catalog/catalog";
 import { makeColor, type ColorEntry } from "@/core/color/colorEntry";

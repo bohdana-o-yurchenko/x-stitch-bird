@@ -30,6 +30,7 @@ describe("prices (BACKLOG B56)", () => {
         { need: { ref: "preciosa:x", brand: "Preciosa", code: "x", name: "", hex: "#000000", beads: 910 }, beads: 910, projects: [] },
       ],
       fabrics: [{ need: { base: "fabric", count: 14, w: 40, h: 30 }, project: "p" }, { need: { base: "fabric", count: 14, w: 90, h: 90 }, project: "q" }],
+      extras: [],
     };
     const c = costOf(toBuyLines(toBuy, new Set(["dmc:321"])), prices);
     const grams = Math.ceil(910 / PRECIOSA_SIZES[DEFAULT_PRECIOSA_SIZE]);

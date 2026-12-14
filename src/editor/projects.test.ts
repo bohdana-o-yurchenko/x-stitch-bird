@@ -37,3 +37,40 @@ describe("changing a project (SPEC §15.71, on the records engine)", () => {
     expect(projectsStore.get().items!.get(p.id)).toMatchObject({ name: "Bird 2", needs, needsAt: 5 });
   });
 });
+
+describe("a project's checklist (premobile §2)", () => {
+  it("add → Undo → gone; set → Undo → back; remove → Undo → back in place; saved with the project", async () => {
+    const { checklist } = await import("./projects");
+    projectsStore.load("u1");
+    await vi.waitFor(() => expect(projectsStore.get().items).not.toBeNull());
+    const p = newProject("pat2", "Owl");
+    await projectsStore.put(p);
+    const list = () => projectsStore.get().items!.get(p.id)!.checklist ?? [];
+    expect(await checklist.add(p.id, "   ")).toBeNull();
+    const undoAdd = (await checklist.add(p.id, " frame 20 × 25 "))!, second = (await checklist.add(p.id, "charm ×2"))!;
+    expect(list().map((i) => i.text)).toEqual(["frame 20 × 25", "charm ×2"]);
+    await second();
+    expect(list().map((i) => i.text)).toEqual(["frame 20 × 25"]);
+    const [first] = list(), undoSet = (await checklist.set(p.id, first!.id, { ordered: true }))!;
+    expect(list()[0]).toMatchObject({ ordered: true });
+    const undoGot = (await checklist.set(p.id, first!.id, { done: true }))!;
+    expect(list()[0]).toMatchObject({ done: true });
+    expect(list()[0]).not.toHaveProperty("ordered");
+    await undoGot(); // the Ordered comes back
+    expect(list()[0]).toMatchObject({ ordered: true });
+    expect(list()[0]).not.toHaveProperty("done");
+    await undoSet();
+    expect(list()[0]).toEqual(first);
+    const third = (await checklist.add(p.id, "bow"))!;
+    void third;
+    const undoRemove = (await checklist.remove(p.id, first!.id))!;
+    expect(list().map((i) => i.text)).toEqual(["bow"]);
+    await undoRemove();
+    expect(list().map((i) => i.text)).toEqual(["frame 20 × 25", "bow"]);
+    await undoAdd();
+    expect(list().map((i) => i.text)).toEqual(["bow"]);
+    expect(await checklist.set(p.id, "chk:nothere0", { done: true })).toBeNull();
+    await sync();
+    expect(memoryServer.items("project").get(p.id)).toMatchObject({ checklist: [{ text: "bow" }] });
+  });
+});

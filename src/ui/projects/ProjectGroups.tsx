@@ -15,7 +15,8 @@ import { ListRow, listRowAboveClass } from "../common/ListRow";
 import { useChange, useFlash } from "./changes";
 import { FinishDialog } from "./FinishDialog";
 import { DaysLeft, percent, useProgressOf } from "./Progress";
-import { lacksOf, NeedsDot, ProjectChips, projectHref, ProjectMenu, useProjectPicture } from "./parts";
+import { lacksOf } from "@/core/projects/plan";
+import { NeedsDot, ProjectChips, projectHref, ProjectMenu, useProjectPicture } from "./parts";
 import s from "./projects.module.css";
 import { Button, Card, IconButton } from "../kit";
 

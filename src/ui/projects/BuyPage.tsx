@@ -13,7 +13,7 @@ import home from "../home/home.module.css";
 import { MaterialsNav } from "../threads/MaterialsNav";
 import threads from "../threads/threads.module.css";
 import { BuyLists, BuyTools } from "./BuyLists";
-import { lacksOf } from "./parts";
+import { lacksOf } from "@/core/projects/plan";
 import { useProjectsPage } from "./useProjectsPage";
 import { LateOrders } from "../stash/LateOrders";
 import { TableSkeleton } from "../kit";

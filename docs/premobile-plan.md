@@ -304,7 +304,7 @@ Boundaries: everything in `core/` is pure and unit-tested; `editor/` stores appl
 Checks used below: **T** = `pnpm typecheck && pnpm lint && pnpm test`; e2e with `pnpm test:e2e <files>`
 (Playwright builds and starts the app on :3200, or reuses a running one).
 
-### P1 — the model in `core/` · M
+### P1 — the model in `core/` · M — ✓ `4a1c8b8` (T green; the e2e specs are P3's)
 Files: `core/projects/projects.ts`, `core/projects/fabric.ts` (new), `core/projects/extras.ts` (new),
 `core/changes/projects.ts` (new), `core/changes/registry.ts`, `core/pattern/header.ts` (only if `onFabric`'s call
 needs it).

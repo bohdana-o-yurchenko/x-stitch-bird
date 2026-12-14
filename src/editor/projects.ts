@@ -1,6 +1,7 @@
 import { libraryColor } from "@/core/catalog/catalog";
 import { plan, type Plan } from "@/core/projects/plan";
-import { withDate, withEvent, type Project, type ProjectFile, type Status } from "@/core/projects/projects";
+import { newCheckId } from "@/core/projects/extras";
+import { withDate, withEvent, type CheckItem, type Project, type ProjectFile, type Status } from "@/core/projects/projects";
 import type { Undo } from "./orders";
 import { today } from "@/core/projects/progress";
 import { stashStore } from "./stash";
@@ -27,6 +28,33 @@ export const projectsStore = {
   remove(id: string): Promise<boolean> {
     const days = [...(progressStore.get().byProject?.get(id) ?? [])];
     return store.applyMany([{ id, change: "project.remove", args: [] }, ...days.map((d) => ({ kind: "progress" as const, id: d.id, change: "progress.remove", args: [] }))]);
+  },
+};
+
+/**
+ * A project's checklist (premobile §2): each action is a named change on one item — two devices changing different
+ * items both keep theirs — and gives back its Undo: the inverse named change.
+ */
+const itemOf = (id: string, itemId: string) => projectsStore.get().items?.get(id)?.checklist?.find((x) => x.id === itemId);
+const apply = (id: string, change: string, ...args: unknown[]) => store.applyMany([{ id, change: `project.${change}`, args }]);
+export const checklist = {
+  /** An item added at the end (nothing for an empty text). */
+  async add(id: string, text: string): Promise<Undo | null> {
+    const item: CheckItem = { id: newCheckId(), text: text.trim() };
+    if (!item.text || !projectsStore.get().items?.has(id) || !(await apply(id, "checklistAdd", item))) return null;
+    return () => apply(id, "checklistRemove", item.id);
+  },
+  /** An item's text or marks (`done` takes `ordered` off). */
+  async set(id: string, itemId: string, fields: { text?: string; done?: boolean; ordered?: boolean }): Promise<Undo | null> {
+    const was = itemOf(id, itemId);
+    if (!was || !(await apply(id, "checklistSet", itemId, fields))) return null;
+    return () => apply(id, "checklistSet", itemId, { text: was.text, done: !!was.done, ordered: !!was.ordered });
+  },
+  /** An item taken out; its Undo puts it back where it was. */
+  async remove(id: string, itemId: string): Promise<Undo | null> {
+    const was = itemOf(id, itemId), at = projectsStore.get().items?.get(id)?.checklist?.findIndex((x) => x.id === itemId) ?? -1;
+    if (!was || !(await apply(id, "checklistRemove", itemId))) return null;
+    return () => apply(id, "checklistAdd", was, at);
   },
 };
 

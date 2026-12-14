@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { addOrdered, emptyThread, receive, type StashItem, type ThreadStash } from "../stash/stash";
 import { calcSettings } from "../calculator/fabric";
 import { crossMetres } from "../calculator/shopping";
-import { addLeftovers, kitLeftovers, plan, rankBetween, takeFromStash, toBuyFor } from "./plan";
+import { addLeftovers, kitLeftovers, lacksOf, plan, rankBetween, takeFromStash, toBuyFor } from "./plan";
 import { cleanProject, keepNeeded, newProject, type Needs, type Project } from "./projects";
 
 const t = (ref: string, metres: number) => ({ ref, brand: "DMC", code: ref.slice(4), name: "", hex: "#000000", metres });
@@ -105,6 +105,37 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
     const piece: StashItem = { id: "stash:fabric:x~1", what: "fabric", ref: "fabric:x", w: 50, h: 70, ordered: true };
     const one = plan([{ ...of("kitting", 1), fabric: { from: "stash", piece: piece.id } }], [piece], look);
     expect([one.projects[0]!.fabric!.short, one.projects[0]!.fabric!.piece?.ordered]).toEqual([false, true]);
+  });
+
+  it("a base got for this project alone (premobile §1.5): short until got — an extra to get, never a fabric to buy", () => {
+    const own = (state?: "ordered" | "got", status: Project["status"] = "planned") => project({ status, fabric: { from: "own", base: "wood", count: 16, label: "heart blank", ...(state ? { state } : {}) } }, needs([]));
+    const get = plan([own()], [], look), ordered = plan([own("ordered")], [], look), got = plan([own("got")], [], look);
+    expect([get, ordered, got].map((r) => r.projects[0]!.fabric!.short)).toEqual([true, true, false]);
+    expect(get.projects[0]!.fabric).toMatchObject({ source: "own", piece: null });
+    expect(get.toBuy.fabrics).toEqual([]);
+    expect(get.toBuy.extras.map((x) => [x.extra.kind, x.extra.text, x.extra.state])).toEqual([["base", "heart blank", "get"]]);
+    expect(ordered.toBuy.extras.map((x) => x.extra.state)).toEqual(["ordered"]);
+    expect(got.toBuy.extras).toEqual([]);
+    expect(got.pieces.size).toBe(0);
+    expect([get, got].map((r) => lacksOf(r.projects[0]))).toEqual([1, 0]);
+  });
+
+  it("checklist items not got: in the project's extras, to buy, and counted as lacking; a finished project's stays and lacks nothing", () => {
+    const items = [{ id: "chk:aaaaaaaa", text: "frame" }, { id: "chk:bbbbbbbb", text: "charm", ordered: true as const }, { id: "chk:cccccccc", text: "bow", done: true as const }];
+    const a = project({ checklist: items }, needs([t("dmc:310", 5)]), 1), done = project({ status: "done", checklist: items }, needs([]), 2);
+    const r = plan([a, done], [], look);
+    expect(r.projects.find((x) => x.project === a)!.extras.map((e) => e.state)).toEqual(["get", "ordered", "got"]);
+    expect(r.toBuy.extras.map((x) => [x.project, x.extra.text])).toEqual([[a.id, "frame"], [a.id, "charm"]]);
+    expect(r.projects.map((x) => lacksOf(x))).toEqual([2, 0]); // the kit's floss lacks nothing; two extras to get
+    expect(r.projects.find((x) => x.project === done)!.extras).toHaveLength(3);
+  });
+
+  it("a wished-for project's extras are what it would get: on its own list, not on the shopping list", () => {
+    const w = project({ status: "wish", fabric: { from: "own", base: "plastic", label: "blank" }, checklist: [{ id: "chk:aaaaaaaa", text: "frame" }] }, needs([]));
+    const r = plan([w], [], look);
+    expect(r.toBuy.extras).toEqual([]);
+    expect(toBuyFor(r.projects[0]!).extras.map((x) => x.extra.text)).toEqual(["blank", "frame"]);
+    expect(lacksOf(r.projects[0])).toBe(2);
   });
 
   it("finishing takes loose metres first, then opens skeins; beads from loose, then packs", () => {

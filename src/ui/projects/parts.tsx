@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import type { ProjectPlan } from "@/core/projects/plan";
+import { lacksOf, type ProjectPlan } from "@/core/projects/plan";
 import { inFocus, isOpen, keepNeeded, MAX_FOCUS, type Project } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import { needsStale, projectPhotoUrl, projectsStore, uploadProjectPhoto } from "@/editor/projects";
@@ -44,11 +44,6 @@ export function useProjectPicture(lib: Library, p: Project, pattern: PatternSumm
   if (p.image) return { src: photo?.id === p.image ? photo.url : null, photo: true };
   return { src: preview, photo: false };
 }
-
-/** How many colours (and a fabric) an open project still lacks. */
-export const lacksOf = (plan: ProjectPlan | undefined): number =>
-  !plan || !isOpen(plan.project.status) ? 0 : plan.threads.filter((l) => l.short).length + plan.beads.filter((l) => l.short).length + (plan.fabric?.short ? 1 : 0);
-/** (A wished-for project's are what it *would* lack: nothing is set aside for it.) */
 
 /** Open projects whose pattern changed since they read it: read again (only by someone who may change them). */
 export function useFreshNeeds(lib: Library, projects: ReadonlyMap<string, Project> | null, patterns: PatternSummary[] | null, canEdit: boolean) {
