@@ -321,6 +321,23 @@ describe("changes in a row", () => {
   });
 });
 
+describe("a whole read of the account's patterns (mobile 1.9)", () => {
+  it("the first pull names every pattern the account has now; a later one doesn't", async () => {
+    const s = new SyncServer(), seen: string[][] = [];
+    s.savePattern({ id: "owl", name: "Owl" } as never);
+    s.savePattern({ id: "bird", name: "Bird" } as never);
+    s.deletePattern("bird");
+    let clientId = "";
+    const e = new SyncEngine({ store: new MemoryStore(), transport: { pull: (c, o) => s.transport(clientId).pull(c, o), put: (...a) => s.transport(clientId).put(...a), del: (...a) => s.transport(clientId).del(...a) }, kinds: ["stash"], setTimeout: () => null, clearTimeout: () => {}, random: () => 0.5, onPatternsFull: async (live) => void seen.push(live) });
+    await e.ready;
+    clientId = e.clientId;
+    await e.sync();
+    expect(seen).toEqual([["owl"]]);
+    await e.sync();
+    expect(seen).toHaveLength(1);
+  });
+});
+
 describe("notices are kept until answered (B69 H1, H2)", () => {
   const W = "want:dmc:310";
   const want = (n: number) => ({ id: W, what: "thread", ref: "dmc:310", unit: "skeins", n, at: 1 });
@@ -353,23 +370,6 @@ describe("notices are kept until answered (B69 H1, H2)", () => {
     expect(b.e.get("want", W)).toMatchObject({ n: 4 });
   });
 
-  it("changed on both (B2): Keep theirs puts back only their fields", async () => {
-    const { s, a, b } = await two();
-    await b.e.apply("want", W, ...patch(7));
-    await b.e.sync();
-    await a.e.apply("want", W, ...patch(2));
-    await a.e.sync();
-    expect(a.e.problems()).toMatchObject([{ notice: { kind: "overridden", itemKind: "want" } }]);
-    await a.e.answerProblem(a.e.problems()[0]!.key!);
-    await a.e.sync();
-    expect(a.e.problems()).toEqual([]);
-    expect(s.items("want").get(W)).toMatchObject({ n: 7 });
-  });
-
-  it("deleted here, changed elsewhere (B4): Undo delete brings their copy back", async () => {
-    const { s, a, b } = await two();
-    await b.e.apply("want", W, ...patch(7));
-    await b.e.sync();
   it("a project deleted elsewhere (with its days), changed here: Restore it brings back the project and its days (mobile 1.8)", async () => {
     const P = "project:wood0001", D1 = "progress:wood0001:2026-12-01", D2 = "progress:wood0001:2026-12-02";
     const kinds: ItemKindId[] = ["project", "progress"];
@@ -398,6 +398,23 @@ describe("notices are kept until answered (B69 H1, H2)", () => {
     expect([...s.items("progress").keys()].sort()).toEqual([D1, D2]);
   });
 
+  it("changed on both (B2): Keep theirs puts back only their fields", async () => {
+    const { s, a, b } = await two();
+    await b.e.apply("want", W, ...patch(7));
+    await b.e.sync();
+    await a.e.apply("want", W, ...patch(2));
+    await a.e.sync();
+    expect(a.e.problems()).toMatchObject([{ notice: { kind: "overridden", itemKind: "want" } }]);
+    await a.e.answerProblem(a.e.problems()[0]!.key!);
+    await a.e.sync();
+    expect(a.e.problems()).toEqual([]);
+    expect(s.items("want").get(W)).toMatchObject({ n: 7 });
+  });
+
+  it("deleted here, changed elsewhere (B4): Undo delete brings their copy back", async () => {
+    const { s, a, b } = await two();
+    await b.e.apply("want", W, ...patch(7));
+    await b.e.sync();
     await a.e.apply("want", W, "want.remove", []);
     await a.e.sync();
     expect(a.e.problems()).toMatchObject([{ notice: { kind: "deletedChanged", itemKind: "want" } }]);

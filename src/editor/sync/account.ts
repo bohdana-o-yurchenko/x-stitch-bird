@@ -102,7 +102,7 @@ export const accountSync = {
     const [parts, { SyncEngine }] = await Promise.all([factory(user), import("./engine")]);
     if (mine !== opening) return parts.store.close();
     const engine = user
-      ? new SyncEngine({ ...parts, onPatterns: state.onlineOnly ? undefined : (rows) => patterns(user, rows), kinds: ENGINE_KINDS, localFields: LOCAL_FIELDS, online: () => (typeof navigator === "undefined" ? true : navigator.onLine !== false) })
+      ? new SyncEngine({ ...parts, onPatterns: state.onlineOnly ? undefined : (rows) => patterns(user, rows), onPatternsFull: state.onlineOnly || factory !== browserFactory ? undefined : (live) => patternsFull(user, live), kinds: ENGINE_KINDS, localFields: LOCAL_FIELDS, online: () => (typeof navigator === "undefined" ? true : navigator.onLine !== false) })
       : new SyncEngine({ ...parts, kinds: GUEST_KINDS, localOnly: true });
     set({ engine });
     await engine.ready;
@@ -130,6 +130,12 @@ async function patterns(user: string, rows: Parameters<NonNullable<ConstructorPa
   if (!(await applyPatternRows(user, rows)) || !isInstalled()) return;
   const { backfill } = await import("./backfill");
   if (backfill.get().phase !== "running") backfill.resume();
+}
+
+/** All the account's patterns read (first pull, or after its tombstones were purged): what it no longer has goes (1.9). */
+async function patternsFull(user: string, live: string[]) {
+  const { applyPatternsLive } = await import("./patternRows");
+  await applyPatternsLive(user, live);
 }
 
 /** The person's things still in localStorage (before B68 B): read into the open database once, the keys then removed. */

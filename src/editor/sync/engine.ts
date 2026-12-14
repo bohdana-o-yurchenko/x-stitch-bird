@@ -66,6 +66,11 @@ export interface EngineOptions {
   localOnly?: boolean;
   /** The pull's pattern rows (their own protocol — the engine only passes them on). A throw: the page is read again. */
   onPatterns?: (rows: SyncPattern[]) => Promise<unknown>;
+  /**
+   * A whole read of the account's patterns (the first pull, or after a reset — its tombstones may have been purged
+   * meanwhile): the ids it has now, to drop what it no longer has (mobile 1.9).
+   */
+  onPatternsFull?: (live: string[]) => Promise<unknown>;
 }
 
 type Listener = (kinds: ReadonlySet<ItemKindId>) => void;
@@ -369,11 +374,14 @@ export class SyncEngine {
     let cursor = this.meta.cursor;
     // a full read again (reset, or a kind moved over): what isn't in it goes, unless changes wait for it
     let seen: Set<string> | null = cursor === 0 && this.recs.size ? new Set() : null;
+    // the patterns the account has, when this pull reads them all
+    let live: Set<string> | null = cursor === 0 ? new Set() : null;
     for (;;) {
       const page = await this.call<PullPage>(() => this.o.transport.pull(cursor, { pending: this.outboxCache.length }));
       if (page.reset) {
         cursor = 0;
         seen = new Set();
+        live = new Set();
         continue;
       }
       if (!Array.isArray(page.records) || typeof page.next !== "number") throw new Transient(false);
@@ -398,6 +406,12 @@ export class SyncEngine {
       if (page.patterns?.length && this.o.onPatterns)
         await this.o.onPatterns(page.patterns).catch(() => {
           // the cursor stays: they come again
+          throw new Transient(false);
+        });
+      if (live) for (const row of page.patterns ?? []) if (!row.deleted) live.add(row.id);
+      if (!page.more && live && this.o.onPatternsFull)
+        await this.o.onPatternsFull([...live]).catch(() => {
+          // the cursor stays: asked again
           throw new Transient(false);
         });
       const done = !page.more;
@@ -456,6 +470,16 @@ export class SyncEngine {
     };
   }
 
+  /** A project's days of progress, as this device has them now. */
+  private daysOf(project: string): Item[] {
+    const out: Item[] = [];
+    for (const r of this.recs.values()) {
+      const item = r.kind === "progress" ? (r.view !== undefined ? r.view : r.server) : null;
+      if (item && item.project === project) out.push(item);
+    }
+    return out;
+  }
+
   /**
    * The notices that need an answer, as Problems (§13.1 B2–B4, B69 H2): written with the merge, so none is lost with a
    * toast nobody saw. One per item and notice: a newer one takes the older one's place (with what that had dropped).
@@ -470,16 +494,6 @@ export class SyncEngine {
       const all = [...(old && notice.kind === "deletedElsewhere" ? [old.entry, ...(old.dropped ?? [])] : []), ...mine];
       const [entry, ...rest] = all.filter((e, i) => all.findIndex((x) => x.changeId === e.changeId) === i);
       if (!entry) continue;
-  /** A project's days of progress, as this device has them now. */
-  private daysOf(project: string): Item[] {
-    const out: Item[] = [];
-    for (const r of this.recs.values()) {
-      const item = r.kind === "progress" ? (r.view !== undefined ? r.view : r.server) : null;
-      if (item && item.project === project) out.push(item);
-    }
-    return out;
-  }
-
       if (old && JSON.stringify(old.notice) === JSON.stringify(notice) && (old.dropped?.length ?? 0) === rest.length) continue;
       if (old) out.remove.push(old.key!);
       out.add.push({ entry, error: "conflict", at: this.now(), notice, ...(notice.kind === "deletedElsewhere" && rest.length ? { dropped: rest } : {}) });
@@ -619,6 +633,8 @@ export class SyncEngine {
       if (now) item = { ...now, ...Object.fromEntries(n.fields.map((f) => [f, n.theirs[f]])) } as Item;
     }
     if (item) await this.apply(n.itemKind, n.id, `${n.itemKind}.put`, [item]);
+    // a project comes back with its days of progress (mobile 1.8)
+    if (item && n.kind === "deletedElsewhere") for (const day of n.days ?? []) await this.apply("progress", day.id, "progress.put", [day]);
     await this.discardProblem(key);
   }
 
@@ -633,8 +649,6 @@ export class SyncEngine {
   /** Signed in again, or the app reloaded: the sync goes on. */
   resume() {
     this.stopped = null;
-    // a project comes back with its days of progress (mobile 1.8)
-    if (item && n.kind === "deletedElsewhere") for (const day of n.days ?? []) await this.apply("progress", day.id, "progress.put", [day]);
     this.statusChanged();
     this.schedule(0);
   }

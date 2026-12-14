@@ -11,6 +11,14 @@ import type { SyncPattern } from "@/core/sync/records";
 /** The same drawing (the time spent grows on its own). */
 const same = (a: PatternFile, b: PatternFile) => JSON.stringify({ ...a, spent: 0 }) === JSON.stringify({ ...b, spent: 0 });
 
+/**
+ * The patterns this device has taken from the account (it knows their revision) that the account no longer lists: its
+ * tombstone for them was purged while this device was away (90 days), so no delete ever came. Pure.
+ */
+export function goneFromAccount(known: Record<string, { rev: number | null }>, live: ReadonlySet<string>): { id: string; rev: number }[] {
+  return Object.entries(known).filter(([id, k]) => k.rev !== null && !live.has(id)).map(([id, k]) => ({ id, rev: k.rev! }));
+}
+
 let persistence: Persistence | null = null;
 
 /** True when some pattern here is now older than the account's. Throws when it can't be done now: asked again. */
@@ -58,4 +66,16 @@ export async function applyPatternRows(user: string, rows: readonly SyncPattern[
     patternEvents.emit({ type: "gone", id: row.id, name: doc.name });
   }
   return stale;
+}
+
+/**
+ * A whole read of the account's patterns: the ones it no longer has are dropped here as a delete from another device
+ * would — a copy with changes the account hasn't had is kept and goes up again (the conflict flow, B69 D2).
+ */
+export async function applyPatternsLive(user: string, live: readonly string[]): Promise<void> {
+  await patternsReady();
+  const gone = goneFromAccount(accountRevs.all(), new Set(live));
+  if (!gone.length) return;
+  if (patternOwnerNow() !== user) throw new Error("patterns: not this account's database yet");
+  await applyPatternRows(user, gone.map((g) => ({ id: g.id, rev: g.rev, seq: 0, deleted: true, header: null })));
 }
