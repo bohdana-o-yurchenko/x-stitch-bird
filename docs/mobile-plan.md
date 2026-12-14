@@ -4,7 +4,9 @@
 > Order: **Stage 1** close the offline gaps → **Stage 2** the prerequisites → **Stage 3** the mobile UI and the Android
 > app → **Stage 4** later (marking on the chart, "open with", iOS). Each stage is done when its checks are green.
 > Decided 2026-12-14: no editor and no Patterns page on phones or tablets (app or browser); billing isn't needed
-> before the mobile app; **no APK of our own** — the Android app is the one Chrome installs (WebAPK).
+> before the mobile app; **no APK of our own** — the Android app is the one Chrome installs (WebAPK). Also decided
+> 2026-12-14: the Shopping page is deleted; no blackout look; Hobby with strict release rules; taps only; the 600 px
+> line (see "Decisions").
 
 **Effort** as in BACKLOG: XS hours · S ~a day · M 2–4 days · L 1–2 weeks · XL several weeks.
 
@@ -26,7 +28,7 @@
   "Under ~10 inches" can't be measured in inches; Android's own split is 600 dp (phone / tablet), so we use it.
   The shortest side keeps a phone a phone when it's rotated. Phone and tablet differ only in layout width.
 - **Mobile shows the stitching side:** Projects (progress, quick log, diary, needs, files), Stash (floss, beads,
-  fabrics), Shopping, Stats, Account / This device, Help.
+  fabrics — each with its Shopping view), Stats, Account / This device, Help.
 - **Mobile never shows the editor or the Patterns page.** Patterns reach a phone only through projects: a new
   project picks from the patterns already on the device (edited on a laptop, synced) — the picker, not the list. A
   project shows its pattern's picture, never "Edit the chart". An editor address opened on a phone → "Open this on a
@@ -37,8 +39,8 @@
   version, not Android's: current Chrome supports Android 10+, and updates through Play on Android 12. The real limit
   on old phones is speed and memory (2–4 GB RAM): big project pictures, the
   offline download, long lists — tested on such a phone, not only on a new one.
-- **Offline first, same rules** as the web: saved on the device at once, synced behind; the offline look themed on the
-  blackout.
+- **Offline first, same rules** as the web: saved on the device at once, synced behind; offline is shown by the
+  existing sync status only (no special look — D2).
 - **Files shared to the app** (Android share sheet) open a "Received" screen with the actions that fit the file.
 
 ### How the app gets onto Android
@@ -86,6 +88,11 @@ storage ports (Stage 2) stay shell-neutral, so a native shell can be added later
 - Every new page / list head → an entry in `tests/e2e/layout.spec.ts`, now also in the phone and tablet projects.
 - When a step is done: ✓ here with the commit hash; anything found goes to "Found while implementing" at the end.
 
+- **For an implementing agent:** read `CLAUDE.md` and `AGENTS.md` first. One commit per item (`mobile S1 1.2: …`),
+  only files you changed, no push / PR / `vercel` deploys. Stop processes only by PID you started; reuse a running
+  server. Decisions below are taken — don't reopen them. Local bookkeeping in the existing IndexedDB stores (`meta`,
+  `images`) is approved for 1.2 / 1.3; anything else that changes stored or synced shapes: stop and ask.
+
 ---
 
 ## Stage 1 — offline gaps and bugs (before any mobile work) · L
@@ -95,8 +102,9 @@ and a data-loss bug on a phone.
 
 | # | What | Where | Effort |
 |---|---|---|---|
-| 1.2 | **Pattern deletes offline never reach the account** (`accountPatternApi.remove` called once). An outbox entry for pattern deletes, sent with the next sync; the pattern stays hidden locally meanwhile. Keeps the pattern protocol (no move into the records engine). | `persistence/cloud/accountPatterns.ts`, `withAccount.remove` | S–M |
-| 1.3 | **Project files and photos need the network to be added.** Keep the blob locally (IndexedDB, as pictures), create the project / attach at once, upload behind with retry; "Not saved" only if the upload finally fails. On a phone this is the camera → project photo path. | `uploadProjectFile`, `uploadProjectPhoto`, `persistence/blobs.ts` | M |
+| 1.0 | **B70** — Vercel functions' region = Neon's (`eu-central-1`, Frankfurt → Vercel `fra1`). Dashboard check by **the person** (Vercel → Settings → Functions → Region). Not an agent task. | Vercel settings | XS |
+| 1.2 | **Pattern deletes offline never reach the account** (`accountPatternApi.remove` called once). Pending deletes kept as a book in the owner database's `meta` store (`patternDb.ts` books, account-only like `accountList` — approved 2026-12-14), sent with the next sync / on reconnect; the pattern stays hidden locally meanwhile; a 404 counts as done. Keeps the pattern protocol (no move into the records engine). | `persistence/cloud/accountPatterns.ts`, `withAccount.remove`, `persistence/local/patternDb.ts` | S–M |
+| 1.3 | **Project files and photos need the network to be added.** Keep the blob in the existing `images` store (by its `img:` id — approved 2026-12-14; no new store), create the project / attach at once (shown from the local blob), upload behind with retry (on reconnect, as `accountPictures` does for patterns); the room check (`checkBytes`) still runs first; "Not saved" only if the upload finally fails. On a phone this is the camera → project photo path. | `editor/projects.ts` (`uploadProjectFile`, `uploadProjectPhoto`), `persistence/cloud/accountPictures.ts` | M |
 | 1.4 | **The account's memory (room) offline**: the This device / account panel shows the last known usage offline, marked "as of ‹time›", instead of nothing. | `roomLedger.ts`, `persistence/cloud/usage.ts`, account UI | S |
 | 1.5 | Sync toasts (notices, Problems) in the editor too (it has no `PageToast`). | editor toast host | S |
 | 1.6 | "0 items couldn't be downloaded" shown with nothing failed. | install / backfill panel | XS |
@@ -105,6 +113,7 @@ and a data-loss bug on a phone.
 | 1.9 | A device offline > 90 days never gets a purged pattern tombstone: on its first pull after that, compare its account-pattern list with the server's and drop what the account no longer has (unless unsent changes → conflict dialog). | pull, `livePatterns.ts` | S |
 | 1.10 | **Long offline, session expired.** Offline the app keeps working on the device; when back online with an expired session: changes stay queued, a sign-in overlay (not a banner), then they send. e2e for it. | session, outbox | S |
 | 1.11 | **Storage that isn't cleared.** `persist()` is asked today (`meta.persistAsked`); make sure it's asked when installed (and on the first edit in a tab), show the answer in This device ("kept on this device" / "the browser may clear it — install the app"), and re-ask after install. | `core/sync/store.ts`, `install/InstallApp.tsx` | S |
+| 1.13 | **Delete the Shopping page** (decided 2026-12-14): the page and its route (`BuyPage.tsx`, `BuyEntry`, `shopping` in `core/nav/pages.ts`, the `/projects/buy` redirect), its texts (en + uk), the e2e that open it (`layout`, `storage`, `prices`), perf "Ordering", the `LateOrders` `review` link. **Keep** `BuyLists` (a project's *To buy* tab) and `toBuy` in `core/projects/plan.ts`. A checklist item or a one-off base is then listed on its project only — update SPEC §15.101 / §15.104 / §15.88 where they say "on Shopping". | `ui/projects`, `core/nav`, `messages`, `tests` | S |
 | 1.12 | **A real-phone offline pass** (not only Playwright on a laptop): Android Chrome, install, airplane mode, kill the app, reopen; every app page in both languages; a project change, a stash change, a photo — all synced after the network is back. Write the result here. | manual | S |
 
 **Checks:** typecheck, lint, `pnpm test`; e2e `offline`, `sync`, `patternSync`, `patternDb`, `storage`, `room`,
@@ -153,7 +162,7 @@ If storage isn't kept there (`persisted()` false, or data lost), stop and decide
 ### 2.3 Logic out of the desktop components · M–L
 Today some pages mix data, actions and layout in one `.tsx`. For each page that mobile shows, move what isn't layout
 into hooks or plain modules that both layouts use:
-- Audit, page by page (Projects, a project, Stats, Floss / Beads / Fabrics, Shopping, Account, the New project
+- Audit, page by page (Projects, a project, Stats, Floss / Beads / Fabrics, Account, the New project
   pattern picker): list what a
   mobile screen would need that is inside a component (filters, sorting, derived lists, action handlers, `useChange`
   calls, dialogs' submit logic). Some is done already (`useProjectsPage`, `useProgress`, `changes.ts`).
@@ -235,7 +244,7 @@ from 2.3, `Async` for every wait, toasts for every action. Order = what a stitch
 
 ### 3.1 The shell · M
 - `TopBar` (☰, the page's title, its main action, sync badge) + `Drawer` (the pages: Projects, Floss, Beads, Fabrics,
-  Shopping, Stats, Account; language; theme; This device; Help). No Patterns, no editor.
+  Stats, Account; language; theme; This device; Help). No Patterns, no editor, no Shopping page.
 - Scroll positions kept per page (as `keptScroll.ts`); Android back closes overlays first.
 - Tablet: the same shell; lists and details side by side (list | detail) where the width allows.
 - `layout.spec.ts` entries.
@@ -243,17 +252,16 @@ from 2.3, `Async` for every wait, toasts for every action. Order = what a stitch
 ### 3.2 Projects and a project · L
 - Projects: groups as today (in progress, queue, finished), large rows with the picture, percent, days left.
 - A project: progress card, **quick log** with `Stepper` (today's crosses, one hand), the diary (days), needs (what's
-  in the stash, what to buy → Shopping), files and photos (camera via `<input capture>`; offline via 1.3), finish.
+  in the stash, what to buy — the project's *To buy*), files and photos (camera via `<input capture>`; offline via 1.3), finish.
 - New project: a full-height `Sheet`; its pattern picked from the patterns on the device (synced from a laptop) or
   from a shared file (3.5). A pattern the account has but the device doesn't yet → downloaded when picked (online),
   said when offline (as QW4). The pattern's picture shows on the project; no "Edit the chart", no pattern page.
 - Stats: the month view, scaled.
 
-### 3.3 Stash and Shopping · L
+### 3.3 Stash (with its Shopping views) · L
 - Floss / Beads / Fabrics: search at the top, filters in a `Sheet`, a row per colour with `Stepper` for skeins;
   gallery / stash / shopping views via `ButtonGroup` as on the web (same rules as QW2: the view sets the controls,
-  filters filter).
-- Shopping: the list grouped by shop / brand, tap to mark ordered / bought, Undo.
+  filters filter). The Shopping view: tap to mark ordered / bought, Undo.
 
 ### 3.4 Account and This device · S
 Sign in / out, plan, room (1.4), devices, the download for offline (D4 of B69: phones ask before downloading pictures),
@@ -269,14 +277,9 @@ storage state (1.11), install (in a browser) / app version (in the app).
 - **Unknown / unreadable**: said, nothing else. Several files: a list, each with its actions.
 - Works offline (the inbox is local; account saving follows the usual sync).
 
-### 3.6 The offline look — the blackout · S–M (texts and look need D2)
-- When offline (the existing sync status, not a new detector): the top bar goes dark ("lights out"), a small candle /
-  bird icon in the sync badge, the theme colour of the status bar follows. Dark also saves an OLED phone's battery —
-  the practical reason, not just the mood.
-- Texts, uk / en, short, calm, not alarming: *"Світла немає — пташечка працює. Все збережеться тут і полетить, коли
-  повернеться зв'язок."* / *"No power, no internet — still working. Everything is kept here and goes up when you're
-  back online."* (once per tab, as QW1; the sync panel says it in full).
-- Kit motion only; the theme swap is token values (`[data-offline]`), no new keyframes.
+### 3.6 Offline on mobile · XS
+- No special look (D2, 2026-12-14): the sync badge in the `TopBar` says it, as on the web; the once-per-tab offline note
+  as QW1.
 - While offline: no background retries that burn battery (backoff already in the engine — check it, cap it).
 
 ### 3.7 The installed app on Android · S
@@ -324,7 +327,7 @@ storage state (1.11), install (in a browser) / app version (in the app).
 | 2.6 sign-in, 2.8 inbox, 2.10 server pages | M | yes |
 | 3.1–3.4 shell and screens | L–XL | yes |
 | 3.5 received files | M | yes (it's what makes it an app) |
-| 3.6 blackout look | S–M | yes |
+| 3.6 offline on mobile | XS | yes |
 | 3.7 the installed app on Android | S | yes |
 | 3.8 tests, SPEC | M | yes |
 | 4.x | — | no |
@@ -336,11 +339,11 @@ go first (or are decided first):
 
 | Item | Why before mobile | When |
 |---|---|---|
-| **The fabric / project rework + B57 + B58** — planned in `docs/premobile-plan.md` (materials, a project's base, supplies) | changes the project model, the project page and Shopping — the main mobile screens | built before 3.2 / 3.3 |
-| **The Shopping page decision** (hidden 2026-12-10) | the mobile drawer lists Shopping — keep, fold into Floss / Beads / Fabrics, or delete | before 3.1 |
+| ~~**The fabric / project rework + B57 + B58**~~ — ✓ done 2026-12-14 (`docs/premobile-plan.md`, P1–P4 and the legacy cleanup; migrations squashed to `011_records`) | changes the project model, the project page and Shopping — the main mobile screens | done |
+| ~~**The Shopping page decision**~~ — ✓ decided 2026-12-14: **delete** (Stage 1, 1.13) | the mobile drawer listed Shopping | done |
 | **Chart hints cut by the chart's area** (BACKLOG §1) | the Stats charts are shown on mobile; fix once, and the hints need tap (no hover on touch) | Stage 2 (with 2.4) |
 | **B67** projects and the stash by real use | so Stage 3 isn't built on screens about to change | alongside Stages 1–2 |
-| **B70** functions in the database's region | every sync request pays the distance twice — worse on mobile networks | Stage 1 (XS, a settings check) |
+| **B70** functions in the database's region | every sync request pays the distance twice — worse on mobile networks | Stage 1, 1.0 (the person) |
 | **B7** `.xbird` / `.oxs` opened from the computer (`file_handlers`) | not required, but it's the desktop side of the inbox (2.8): same receive hook, cheap together | optional, with 2.8 |
 
 Not prerequisites: B62 billing (decided: not needed), BACKLOG §5's "core/ outside the web app" (not needed — the
@@ -349,20 +352,23 @@ installed app runs the web app), B9 preferences in the account (nice on a second
 
 ---
 
-## Decisions for the person
+## Decisions (taken 2026-12-14)
 
-- **D1 — decided 2026-12-14:** the app Chrome installs (WebAPK); no APK of our own, no React Native. Reopened only
-  if 2.1 finds the storage isn't kept.
-- **D2 — the blackout look**: how far (bar only, or the whole app dark while offline), the icon, the final texts.
-  *Recommendation:* bar + status bar + the sync badge; the rest keeps the person's theme.
-- **D5 — swipe actions on rows** (e.g. swipe to mark ordered) or taps only. *Recommendation:* taps only first; swipes
-  hide actions and conflict with the back gesture.
-- **D6 — old installed copies**: phones keep the app open for days on an old version. Skew Protection needs Vercel
-  Pro; without it, the RELEASING.md rules must hold strictly. Decide before the mobile release.
-- **D7 — the phone/tablet line**: 600 px shortest side, as Android. Confirm (a small 8" tablet would get the tablet
-  layout, a big phone held sideways stays a phone).
+- **D1:** the app Chrome installs (WebAPK); no APK of our own, no React Native. Reopened only if 2.1 finds the storage
+  isn't kept.
+- **D2 — no blackout look.** Offline is said by the sync status only.
+- **D5 — taps only**, no swipe actions on rows.
+- **D6 — Hobby, strict release rules.** No Skew Protection: every release keeps stored changes additive (RELEASING.md,
+  optional fields, `SCHEMA`); an old open copy meeting a newer schema stops and asks for an update (as today).
+- **D7 — the 600 px line:** shortest side < 600 = phone; ≥ 600 with `pointer: coarse` = tablet.
+- **Shopping page — deleted** (1.13). Shopping lives in a project's *To buy* and the Floss / Beads / Fabrics Shopping
+  views.
+- **1.2 / 1.3 local bookkeeping** in the existing `meta` / `images` stores — approved.
 
----
+### Still open (not for an agent)
+- **1.0 (B70)**, **1.12** and **2.1**: the person (dashboard; a real Android phone).
+- **Stage 2** is written at plan level; before handing it to an agent, detail 2.2, 2.4 and 2.8 (files, APIs, tests) the
+  way `premobile-plan.md` §5 did — after 2.1's answers.
 
 ## Found while implementing
 
