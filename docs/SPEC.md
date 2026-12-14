@@ -2984,7 +2984,8 @@ stitching role's (§15.68, §15.79).
 
 ### 15.71 Projects (2026-12-01; redesigned the same day)
 Designs: `docs/backlog/fabrics-stash-projects.md` (D), `docs/backlog/projects-redesign.md`. Code: `core/projects`,
-`editor/projects.ts`, `ui/projects`. The stitching role's (§15.68, §15.79). Laid out like My patterns.
+`editor/projects.ts`, `ui/projects`. The stitching role's (§15.68, §15.79). Laid out like My patterns. What a project is
+stitched on: §15.88 (one field, `fabric.from` says where it comes from); what else it has to get: §15.104.
 - **Projects page** (`/projects`, tab *Projects* after Patterns): the project being stitched as the big card
   (*Stitching now*, its picture, facts, *Open the project →*, ⋯); when something is missing, one line — *Your 2 open
   projects lack 3 colours* — with *Shopping list →*; then *All projects*: a status filter (*All · Planned ·
@@ -3317,15 +3318,34 @@ The map and the plan: `docs/backlog/navigation.md`.
   (`common/ColourCell.tsx`).
 - **Floss, Beads, Fabrics**: a click on a code copies it (in the list, the gallery and the panel).
 
-### 15.88 A project's own fabric and file (2026-12-03)
-- **Fabric** (`Project.fabric`): any real fabric, chosen for the project alone — the pattern says only a count and a type.
-  Another count: sizes and floss are worked out anew for the project (`ui/projects/needs.ts`); *As in the pattern* takes it
-  back. From the stash: pieces of that very fabric first, then similar ones (said so). A piece that doesn't fit any more is
-  let go; one on its way is asked about. Finishing asks what's left of the piece: it goes into the stash.
-- **Base** (B42, 2026-12-08): *Base…* beside *Choose fabric…* — fabric, a plastic canvas or a wooden blank, and its
-  count, for the project alone (a kit on wood can be stitched on 16 ct, or on fabric). `Project.fabric` is then
-  `{ base: "plastic" | "wood", count }`, or `{ count }` for any fabric of a count; a real fabric is `{ ref, name, count }`
-  as before (optional fields only — older projects read as they were).
+### 15.88 A project's own fabric and file (2026-12-03; reworked 2026-12-14)
+- **Fabric** — one field, `Project.fabric: ProjectFabric`, always there (`{ from: "kit" }` = as the pattern says, from the
+  kit): `from` (`"kit"` · `"stash"` · `"own"`), `base` (absent: fabric; `"plastic"` · `"wood"`), `ref` + `name` (a real
+  fabric, catalogue or one's own; the name stays when an own fabric is deleted), `count` (stitches per inch, over two
+  folded in; absent: the pattern's), `thickness` (mm; absent: the base's own — the pattern's only while the base is the
+  pattern's too), `piece` (the stash piece; `from: "stash"` only), `label` + `state` (a one-off, below). Before, three
+  fields could disagree (`fabric`, `sources.fabric`, `piece`) and a piece of another fabric could be chosen under a
+  fabric that said otherwise.
+- **A piece is its fabric.** Choosing a stash piece makes its fabric the project's (ref, name, count; the base and the
+  thickness go) and the floss is worked out again. The piece list has three groups — this fabric · the same count, another
+  look · other fabrics (*the floss is recounted*) — each piece big enough *at its own count* (`cutAt`), the smallest that
+  fits first; the pieces other projects have are left out. A piece that doesn't fit any more is let go; one on its way
+  is asked about. Finishing asks what's left of the piece: it goes into the stash.
+- **Another count or base changes the floss**: it scales with the cell and goes through the base's thickness (16 ct on
+  3 mm wood takes more than 0.6 mm Aida; 18 ct takes ~¾ of 14 ct's). Every change says so with Undo: *Now on Aida 18 ct —
+  floss 12.4 → 9.6 m*. The strands are the pattern's (said under the fabric when the count differs); a kit typed in by
+  hand is never recounted (said).
+- **Over one / over two** (linen and evenweave of 25 ct and finer): choosing such a piece of another fabric asks, over
+  two by default — over two halves the count (36 ct linen → 18).
+- **Base** (B42, 2026-12-08): *Base…* beside *Choose fabric…* — the editor's own controls (base, count, thickness) for
+  the project alone. Plastic and wood come *with the kit*, or **for this project alone** (`from: "own"`, with a short
+  description): a one-off goes *to get → ordered → got it* like a checklist item (§15.104), is listed on Shopping under
+  its project until got, and goes to neither the stash nor Fabrics. Plastic and wood are never from the stash; cloth is
+  never one's own (leftovers are real: they go through the stash).
+- **Stored** (premobile §4): a project in the old shape is read as the new (`readProject` on every device, `cleanProject`
+  on the account); until the release after this one a write also carries the mirror `sources.fabric` and `piece` for an
+  older tab (`LEGACY(premobile)`). Code: `core/projects/{projects,fabric,extras}.ts`, `ui/projects/useFabricLine.ts`,
+  `FabricLine.tsx`, the shared `ui/common/base/`.
 - **A pattern file** given to a project (`Project.file`) is kept as it came — not one of one's patterns. Stored with the
   account's pictures (no migration), counted in their room, gone with the project. It's read for its crosses and colours.
   The page has it as a card: *Download* (the very file); with the designing role *Open and edit*, which only then makes a
@@ -3578,6 +3598,22 @@ could be put in one.
   the tree starts in it (maker, fabric, count, type). One's own fabrics have no material or article number (§15.69).
 - Code: `core/catalog/colourInfo.ts` (`seriesChoices`), `ui/threads/ThreadForm.tsx` (`formSeries`, `savedSeries`),
   `ui/common/BrandField.tsx` (`what="series" | "line"`), `server/threads.ts`, `ui/fabrics/FabricDialog.tsx`.
+
+### 15.104 A project's checklist (2026-12-14; BACKLOG B57, B58)
+Anything a project needs besides floss, beads and fabric — a frame, a Mill Hill charm, a stand — and a base got for it
+alone (§15.88). Not amounts: nothing is shared between projects, so nothing is summed or booked.
+- **An item**: text (≤ 200; the quantity is part of it, "charm 12203 ×2"), *got it* (ticked), optionally *ordered* (a
+  reminder only). `Project.checklist` (≤ 200, in the order added, ids `chk:` + 8 of [a-z0-9]). *To get → ordered → got it*,
+  each undoable.
+- **The page**: a *To get* card after the materials — the one-off base first, then the items, then the add row (Enter
+  adds); the text is changed where it is, ⋯ has *Not ordered* and *Remove*. A finished project's stays as it was.
+  **Shopping** lists every item not got under its project (a wished-for project's only on its own list), ticked from
+  there too; the project's *lacks N* counts them.
+- **Two devices** changing different items both keep theirs: the changes are named and by item id —
+  `project.checklistAdd` (at the end, or in place for an Undo), `project.checklistSet`, `project.checklistRemove` —
+  never a patch of the whole array. Code: `core/projects/extras.ts`, `core/changes/projects.ts`, `editor/projects.ts`
+  (`checklist`), `ui/projects/{useExtras.ts,Extras.tsx}`.
+- Later (BACKLOG): custom lines on the shopping list itself, and a checklist on a pattern (`.xbird`).
 
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and

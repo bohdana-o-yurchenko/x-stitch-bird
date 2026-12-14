@@ -173,3 +173,11 @@
 - **QW7** Progress while the app is saved for offline and while an update downloads (6 files at a time, 3 tries).
 - **QW8** The installed app on Vercel works offline (it behaved as not installed).
 
+**2026-12-14** (`offline-first` branch, not released; plan: `docs/premobile-plan.md`)
+- **The fabric rework**: a project is stitched on one field — `fabric.from` says kit, stash or got for it alone; a stash
+  piece *is* its fabric; another count or base redoes the floss and says so with Undo; over one / over two for linen and
+  evenweave; the base's own thickness (SPEC §15.88).
+- **B57, a project's checklist**: anything besides floss, beads and fabric — *to get → ordered → got it*, on the project
+  and on Shopping (SPEC §15.104). Two devices' items never lose each other (named changes by item id).
+- **B58**, two points: what a project is really stitched on ("14 ct plastic in the pattern, 16 ct wood used"), and a
+  custom wooden base ordered for it, listed on Shopping like other orders.

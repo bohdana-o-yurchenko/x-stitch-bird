@@ -56,10 +56,6 @@ These are in the stash / projects / shopping work that isn't released yet. Easie
   texts, the e2e that open it: `layout`, `storage`, `prices`, perf "Ordering", the `/projects/buy` redirect). To show
   it again: `in: "tabs", order: 50` on `shopping` in `core/nav/pages.ts`, and `review` back to true by default.
 
-**The fabric / project rework** (with B57, B58) — planned in `docs/premobile-plan.md`: a project's fabric in one
-field (a stash piece is its fabric; another count redoes the floss, said with Undo), and a project's checklist for
-anything else (text, ticked, optionally ordered). Decisions D1–D5 there first.
-
 ---
 
 ## 2. Quick wins
@@ -87,12 +83,11 @@ Older (details below):
 ## 3. Bigger features
 
 New:
-- **B57** (projects' part planned: `docs/premobile-plan.md`, the checklist) A **checklist** under a project (and pattern) for anything. Mill Hill kits have one-off items; adding each as
-  its own bead isn't useful — they belong to that pattern alone. The shopping list gets the same: custom items. — M
-- **B58** (the model part planned: `docs/premobile-plan.md`) **Fabrics, next step** (the feature isn't ripe yet):
-  - fabrics need their colours; find the DMC match for each catalogue fabric by hand;
-  - a project can say what it's really stitched on: "the pattern calls for 14 ct plastic, I used 16 ct wood";
-  - a custom wooden base that I ordered (shows in shopping like other orders). — M
+- **B57** (the project's checklist is built: SPEC §15.104) A **checklist** under a **pattern** (`.xbird`, ask first) and
+  custom lines on the shopping list itself, for anything. Mill Hill kits have one-off items; adding each as its own
+  bead isn't useful — they belong to that pattern alone. — M
+- **B58** **Fabrics, next step** (the feature isn't ripe yet; the other two points are built: SPEC §15.88):
+  - fabrics need their colours; find the DMC match for each catalogue fabric by hand. — M
 - **B59** **More icons**, matching Pattern Maker; `.oxs` export that keeps them so other apps show them. — M
 - **B60** **Floss and bead matching rework**: use existing conversion tables between brands; for beads, draw the bead
   with its finish (matte, metallic, …) instead of a flat colour. — M–L
@@ -120,6 +115,9 @@ Older (details below):
   recurring), the FOP setup, the pages to pay and cancel; payments only set the `account_plans` row (§15.68). A short
   pricing section on the landing page once Pro can be bought. Pro's longer version history (~3 months) still to do. — L
 - **B68, what's left** (the rest is built — DONE.md; the plan is `docs/b68-architecture-audit.md` §8):
+  - **The project fabric mirror** (premobile §4) — after the release that follows this one: stop writing `sources.fabric`
+    and `piece` beside `fabric.from` / `fabric.piece` (grep `LEGACY(premobile)`: `cleanProject` and `withFabric`), and
+    let `sources.fabric` go. Breaks old tabs only — **ask first**.
   - **019** — after a release with no old clients left: drop `threads`, `user_specials`, `user_presets`,
     `reader_checks`, `user_tips` and their wrapper routes. Breaks old tabs only — **ask first**; a MAJOR note.
   - Describe it in SPEC (its own §15.x): the local database and sync, the sync status, offline when installed, the
@@ -139,7 +137,7 @@ Older (details below):
 The plan: **`docs/mobile-plan.md`** (stages, prerequisites, decisions) — the mobile UI for phones and tablets in the
 browser and in the app Chrome installs on Android (no APK of our own for now), no editor and no Patterns page on
 mobile, files shared to the app (a pattern → a new project or attach; a progress file → into a project). Before it:
-`docs/premobile-plan.md` (the project / fabric model), B67, and the items listed in mobile-plan "Before Stage 3".
+B67, and the items listed in mobile-plan "Before Stage 3".
 Decided 2026-12-14: React Native, an APK of our own and billing (B62) are not needed for it.
 
 

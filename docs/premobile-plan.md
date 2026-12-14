@@ -343,7 +343,7 @@ Tests:
   `fabric.piece` (adapt the existing tests, same expectations).
 Checks: **T**.
 
-### P3 — desktop UI · L
+### P3 — desktop UI · L — ✓ `419f281` (T green; e2e: flows, sync, layout, stash, prices, editor, projects — all green; the projects flows are `tests/e2e/projects.spec.ts`)
 Files: §5.3. Refactor first (shared base controls, `useFabricLine` out of `FabricLine.tsx`) with **no behaviour
 change** — run the e2e below once after the refactor, before the new features.
 e2e (`tests/e2e/flows.spec.ts`, the projects part, signed in with `signedInAccount` / `seed` / `patternRoutes` from `tests/e2e/account.ts`):
@@ -363,7 +363,7 @@ nothing in the head moves.
 Checks: **T**; `pnpm test:e2e tests/e2e/flows.spec.ts tests/e2e/sync.spec.ts tests/e2e/layout.spec.ts
 tests/e2e/stash.spec.ts tests/e2e/prices.spec.ts tests/e2e/editor.spec.ts` (editor: the moved base controls).
 
-### P4 — SPEC, BACKLOG, DONE · S
+### P4 — SPEC, BACKLOG, DONE · S — ✓ (the commit that has this mark)
 - `docs/SPEC.md`: §15.88 (a project's fabric: one field, a piece is its fabric, over two, one-off bases, thickness),
   §15.71 (projects), a new §15.x *A project's checklist*.
 - `docs/BACKLOG.md`: the fabric rework note and B57's projects part → `DONE.md` (2026-12-…); add "remove the
@@ -387,4 +387,29 @@ tests/e2e/stash.spec.ts tests/e2e/prices.spec.ts tests/e2e/editor.spec.ts` (edit
 
 ## Found while implementing
 
-- (nothing yet)
+- **The client reads stored rows raw.** §4 says "`cleanProject` turns the old shape into the new" on read, but only the
+  server's own reads and writes run the cleaner; a device (and the engine's pull) gets the stored JSON as it is, so every
+  project stored before this change had no `fabric.from` — or no `fabric` at all — and `p.fabric.…` crashed the page
+  (`layout.spec` caught it: "This page couldn't load"). Fixed: `readProject` (`core/projects/projects.ts`) brings a project
+  in the old shape up to date, applied by `recordStore`'s new `read` option on `projectsStore` (the same map while the
+  engine's is the same; `update` diffs against it). Tested in `projects.test.ts` and `editor/projects.test.ts`.
+- **Fabric is patched key by key.** `diffPatch` treats `fabric` (a map of plain values) like `extra` or `overrides`, so two
+  devices changing different keys of it merge; two changing it at once could meet in a mix (a `from` of one, a `ref` of the
+  other). `cleanFabric` normalises the impossible combinations (`own` without a base, a base `from: "stash"`), so the mix
+  is at worst a surprising but valid fabric. Not changed — a named `project.setFabric` would be the way if it shows up.
+- **A hand-typed kit from the kit has no way to Other base.** `ProjectPage` shows only *"all from the kit"* for a manual
+  project with nothing typed for fabric (`manual && source === "kit" && !need.w && as pattern`); Other base appears after
+  the fabric switch is moved to *stash* (the e2e does that). Left as it was; if it matters, show `FabricLine` there.
+- **`checklistAdd` takes an optional `at`.** §5.1 gives `checklistAdd(item)`; Undo of a removal has to put the item
+  back *in place* (P2's test: "remove → Undo → back in place"), so it takes an index as a second argument. The name is the
+  same; the argument is optional.
+- **The e2e flows are a new spec, not `flows.spec.ts`.** That file opens the editor before every test; the project flows
+  need a signed-in account and no editor. They are in `tests/e2e/projects.spec.ts` (five flows + the two-device one),
+  with the layout entry in `layout.spec.ts`.
+- **`WatchedStore` (sync fuzz) allows a drop for "nothing to do".** A tick on an item another device took out is redone
+  on the account's copy as `"nothing"` and its outbox entry goes — correct, but the fuzz's "every dropped change is in
+  Problems" check called it lost. It now also accepts an entry whose change returns `"nothing"` on the account's copy.
+- **B58's third point is done too** (a custom wooden base that I ordered), not only the second, since §1.5 builds it; both
+  moved to DONE.
+- **A flaky e2e**: `flows.spec.ts` "Floss: the whole catalogue…" (`list.locator("[data-colour]")` count 0) failed once in a
+  158-test run with 6 workers and passed alone and in the next full run. Not related to this work.
