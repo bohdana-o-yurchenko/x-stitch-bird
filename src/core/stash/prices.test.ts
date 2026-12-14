@@ -1,17 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { newProject, type Needs } from "../projects/projects";
 import type { ToBuy } from "../projects/plan";
-import { beadPriceKey, cleanPrices, costOf, cutFor, needsLines, noPrices, toBuyLines, wantLines, type Prices } from "./prices";
+import { beadPriceKey, cleanPriceRecord, costOf, cutFor, foldPrices, needsLines, noPrices, splitPrices, toBuyLines, wantLines, type Prices } from "./prices";
 import { PRECIOSA_SIZES, DEFAULT_PRECIOSA_SIZE } from "./stash";
 
 const prices: Prices = { ...noPrices("UAH"), floss: { DMC: 45 }, beads: { "Mill Hill/Glass Seed": 60, Preciosa: 4 }, fabric: { "35x50": 300 } };
 const thread = (ref: string, metres: number) => ({ ref, brand: "DMC", code: ref.slice(4), name: "", hex: "#000000", metres });
 
 describe("prices (BACKLOG B56)", () => {
-  it("only clean records are kept: one per account, a known currency, positive prices", () => {
-    expect(cleanPrices(prices)).toEqual(prices);
-    expect(cleanPrices({ ...prices, floss: { DMC: 45.678 } })!.floss.DMC).toBe(45.68);
-    for (const bad of [{ ...prices, id: "x" }, { ...prices, currency: "XYZ" }, { ...prices, floss: { DMC: -1 } }, { ...prices, beads: [] }]) expect(cleanPrices(bad)).toBeNull();
+  it("a record per key and one for the currency: only clean ones kept, folded back into the same prices", () => {
+    const records = splitPrices(prices);
+    expect(records.map((r) => cleanPriceRecord(r))).toEqual(records);
+    expect(foldPrices(records, "EUR")).toEqual(prices);
+    expect(foldPrices([], "EUR")).toEqual(noPrices("EUR"));
+    expect(cleanPriceRecord({ id: "price:floss:DMC", table: "floss", key: "DMC", value: 45.678 })).toMatchObject({ value: 45.68 });
+    for (const bad of [{ id: "prices", currency: "UAH", floss: {}, beads: {}, fabric: {} }, { id: "price:currency", currency: "XYZ" }, { id: "price:floss:DMC", table: "floss", key: "DMC", value: -1 }, { id: "price:floss:X", table: "floss", key: "DMC", value: 1 }])
+      expect(cleanPriceRecord(bad)).toBeNull();
   });
 
   it("a bead takes its series' price (Mill Hill) or its brand's (Preciosa, by the gram); fabric the smallest cut that fits", () => {

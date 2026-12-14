@@ -13,7 +13,7 @@ const samples: Record<ItemKindId, [item: Record<string, unknown>, change: (x: Re
   fabric: [{ id: "fabric:own-abcd1234", maker: "Zweigart", line: "Lugana", type: "evenweave", count: 25, code: "101", colourName: "Antique white", look: null }, (x) => ({ ...x, colourName: "White" })],
   stash: [{ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 0 }, (x) => ({ ...x, skeins: 3 })],
   want: [{ id: "want:dmc:310", what: "thread", ref: "dmc:310", unit: "skeins", n: 1, at: 5 }, (x) => ({ ...x, n: 2 })],
-  price: [{ id: "prices", currency: "UAH", floss: { DMC: 40 }, beads: {}, fabric: {} }, (x) => ({ ...x, floss: { DMC: 45 } })],
+  price: [{ id: "price:floss:DMC", table: "floss", key: "DMC", value: 40 }, (x) => ({ ...x, value: 45 })],
   project: [{ id: "project:abcd1234", name: "Owl", status: "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: 1 }, (x) => ({ ...x, status: "active" })],
   progress: [{ id: "progress:abcd1234:2026-12-01", project: "project:abcd1234", day: "2026-12-01", stitches: 120 }, (x) => ({ ...x, stitches: 150 })],
   floss: [{ id: "custom:a", kind: "thread", brand: "Kreinik", code: "032", name: "Pearl", hex: "#EEE8D5" }, (x) => ({ ...x, name: "Pearl 2" })],

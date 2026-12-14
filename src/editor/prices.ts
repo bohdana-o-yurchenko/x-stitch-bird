@@ -1,13 +1,13 @@
-import { CURRENCY_ID, foldPrices, priceId, PRICES_ID, splitPrices, type Currency, type PriceRecord, type Prices } from "@/core/stash/prices";
+import { CURRENCY_ID, foldPrices, priceId, type Currency, type PriceRecord, type Prices } from "@/core/stash/prices";
 import { recordStore } from "./sync/recordStore";
 
 /*
- * Prices (BACKLOG B56) on the records engine (B68 step B, with 017): a record per key — a floss brand's skein, a bead
+ * Prices (BACKLOG B56) on the records engine (B68 step B): a record per key — a floss brand's skein, a bead
  * series' pack, a cut, the currency — so two devices changing two prices both keep theirs. The page sees them folded
  * into one Prices; none yet is "no prices" in the currency of the page's language.
  */
 
-const store = recordStore<PriceRecord | Prices>("price");
+const store = recordStore<PriceRecord>("price");
 let fallback: Currency = "UAH";
 
 export interface PricesState {
@@ -49,8 +49,6 @@ export const pricesStore = {
       for (const [key, value] of Object.entries(next[t])) if (now[t][key] !== value) put.push({ id: priceId(t, key), table: t, key, value });
       for (const key of Object.keys(now[t])) if (next[t][key] === undefined) remove.push(priceId(t, key));
     }
-    // the one record of before goes once its keys are their own: all of them, written as keys
-    if (items.has(PRICES_ID)) return store.change(splitPrices(next), [...remove, PRICES_ID]);
     return !put.length && !remove.length ? true : store.change(put, remove);
   },
 };

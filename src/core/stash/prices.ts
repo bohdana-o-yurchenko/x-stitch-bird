@@ -15,8 +15,8 @@ import { fields, keepUnknown } from "../items/unknown";
 export const CURRENCIES = ["UAH", "EUR", "USD", "GBP", "PLN"] as const;
 export type Currency = (typeof CURRENCIES)[number];
 
+/** All of an account's prices, folded from their records (`foldPrices`): what the pages read and the dialog edits. */
 export interface Prices {
-  id: typeof PRICES_ID;
   currency: Currency;
   /** A skein, by floss brand ("DMC"). */
   floss: Record<string, number>;
@@ -26,34 +26,12 @@ export interface Prices {
   fabric: Record<string, number>;
 }
 
-/** One record per account. */
-export const PRICES_ID = "prices";
-export const noPrices = (currency: Currency): Prices => ({ id: PRICES_ID, currency, floss: {}, beads: {}, fabric: {} });
+export const noPrices = (currency: Currency): Prices => ({ currency, floss: {}, beads: {}, fabric: {} });
 
 const MAX_PRICE = 1_000_000;
 const KEY = /^[^\n]{1,120}$/;
 
-function cleanMap(v: unknown): Record<string, number> | null {
-  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
-  const out: Record<string, number> = {};
-  for (const [k, x] of Object.entries(v as Record<string, unknown>).slice(0, 500)) {
-    if (!KEY.test(k) || typeof x !== "number" || !Number.isFinite(x) || x <= 0 || x > MAX_PRICE) return null;
-    out[k] = Math.round(x * 100) / 100;
-  }
-  return out;
-}
-
-const PRICES_FIELDS = fields("id", "currency", "floss", "beads", "fabric");
-
-/** Prices as stored, cleaned; null when it isn't one. Fields of a newer app are kept (B68 §7.5). */
-export function cleanPrices(v: unknown): Prices | null {
-  const x = v as Record<string, unknown> | null;
-  if (!x || typeof x !== "object" || x.id !== PRICES_ID || !(CURRENCIES as readonly unknown[]).includes(x.currency)) return null;
-  const floss = cleanMap(x.floss), beads = cleanMap(x.beads), fabric = cleanMap(x.fabric);
-  return floss && beads && fabric ? keepUnknown<Prices>(x, { id: PRICES_ID, currency: x.currency as Currency, floss, beads, fabric }, PRICES_FIELDS) : null;
-}
-
-// ——— one record per key (B68 017) ———
+// ——— stored as one record per key: two devices changing two prices both keep theirs (B68 §4.3) ———
 
 /** A price as its own record: `price:<floss|beads|fabric>:<key>`, or the currency, `price:currency`. */
 export type PriceRecord = { id: "price:currency"; currency: Currency } | { id: string; table: "floss" | "beads" | "fabric"; key: string; value: number };
@@ -61,11 +39,10 @@ const TABLES = ["floss", "beads", "fabric"] as const;
 export const priceId = (table: (typeof TABLES)[number], key: string) => `price:${table}:${key}`;
 export const CURRENCY_ID = "price:currency";
 
-/** A price record as stored, cleaned: one key's, the currency's — or the one record of before 017 (`prices`). */
-export function cleanPriceRecord(v: unknown): PriceRecord | Prices | null {
+/** A price record as stored, cleaned: one key's or the currency's; null when it isn't one. Fields of a newer app are kept. */
+export function cleanPriceRecord(v: unknown): PriceRecord | null {
   const x = v as Record<string, unknown> | null;
   if (!x || typeof x !== "object") return null;
-  if (x.id === PRICES_ID) return cleanPrices(v);
   if (x.id === CURRENCY_ID) return (CURRENCIES as readonly unknown[]).includes(x.currency) ? keepUnknown<PriceRecord>(x, { id: CURRENCY_ID, currency: x.currency as Currency }, fields("id", "currency")) : null;
   const t = x.table as (typeof TABLES)[number];
   if (!TABLES.includes(t) || typeof x.key !== "string" || !KEY.test(x.key) || x.id !== priceId(t, x.key)) return null;
@@ -74,18 +51,15 @@ export function cleanPriceRecord(v: unknown): PriceRecord | Prices | null {
   return keepUnknown<PriceRecord>(x, { id: x.id, table: t, key: x.key, value: Math.round(value * 100) / 100 }, fields("id", "table", "key", "value"));
 }
 
-/** The one record of before split into its keys' (017): what the store and the server keep since. */
+/** Prices as their records: the currency, then one per key. */
 export function splitPrices(p: Prices): PriceRecord[] {
   return [{ id: CURRENCY_ID, currency: p.currency }, ...TABLES.flatMap((t) => Object.entries(p[t]).map(([key, value]) => ({ id: priceId(t, key), table: t, key, value })))];
 }
 
-/** All of an account's price records as one Prices (the old one first, the keys' over it); none: no prices yet. */
-export function foldPrices(records: Iterable<PriceRecord | Prices>, fallback: Currency): Prices {
-  const out = noPrices(fallback), list = [...records];
-  const old = list.find((r): r is Prices => r.id === PRICES_ID);
-  if (old) Object.assign(out, { currency: old.currency, floss: { ...old.floss }, beads: { ...old.beads }, fabric: { ...old.fabric } });
-  for (const r of list) {
-    if (r.id === PRICES_ID) continue;
+/** All of an account's price records as one Prices; none: no prices yet, in `fallback`. */
+export function foldPrices(records: Iterable<PriceRecord>, fallback: Currency): Prices {
+  const out = noPrices(fallback);
+  for (const r of records) {
     if ("currency" in r) out.currency = r.currency;
     else if ("table" in r) out[r.table][r.key] = r.value;
   }

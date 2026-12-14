@@ -9,7 +9,7 @@ import { createPattern } from "@/core/pattern/createPattern";
 import type { CustomColor, Pattern } from "@/core/pattern/types";
 import { cleanProgress, progressId } from "@/core/projects/progress";
 import { cleanProject, needsOf, type Project, type Status } from "@/core/projects/projects";
-import { cleanPrices } from "@/core/stash/prices";
+import { cleanPriceRecord, splitPrices } from "@/core/stash/prices";
 import { cleanStashItem } from "@/core/stash/stash";
 import { cleanWant } from "@/core/stash/wants";
 
@@ -146,7 +146,7 @@ const wants = () => {
   return Array.from({ length: 150 }, (_, n) => must(cleanWant({ id: `want:${threads[n * 3]!.id}`, what: "thread", ref: threads[n * 3]!.id, unit: "skeins", n: 1 + (n % 3), at: NOW - n * DAY }), `want ${n}`));
 };
 
-const prices = () => [must(cleanPrices({ id: "prices", currency: "UAH", floss: { DMC: 45, Anchor: 40, Madeira: 42 }, beads: { "Mill Hill/Glass Seed Beads": 95 }, fabric: { "35x50": 380 } }), "prices")];
+const prices = () => splitPrices({ currency: "UAH", floss: { DMC: 45, Anchor: 40, Madeira: 42 }, beads: { "Mill Hill/Glass Seed Beads": 95 }, fabric: { "35x50": 380 } }).map((r) => must(cleanPriceRecord(r), r.id));
 
 /** 40 projects on patterns 0…39: 6 being stitched, 4 paused, 10 in the queue, 10 wished for, 10 finished. */
 function projects() {
