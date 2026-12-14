@@ -387,11 +387,19 @@ function raw(who: string | null): Promise<IDBDatabase> {
   return p;
 }
 
+/** Keys written while the books were being loaded: the load must not overwrite them with what it read earlier. */
+let writtenWhileLoading = new Map<BookKey, unknown>();
+
 async function loadBooks(db: IDBDatabase, who: string | null) {
   const meta = db.transaction("meta", "readonly").objectStore("meta");
   const got = await Promise.all(LOADED.map(async (k) => [k, await req(meta.get(k))] as const));
   if (current?.owner !== who) return;
   books = Object.fromEntries(got.filter(([, v]) => v !== undefined));
+  for (const [k, v] of writtenWhileLoading) {
+    if (v === undefined) delete books[k];
+    else books[k] = v;
+  }
+  // (kept: a later load for this owner — the session answering — must not lose them either)
 }
 
 function listen() {
@@ -422,6 +430,7 @@ export const patternsReady = () => openPatternDb().then(() => {}, () => {});
  * before the session overwrote it) — where the patterns are when none was opened on this page yet.
  */
 export function setPatternOwner(user: string | null, was?: string | null): Promise<void> {
+  if (owner !== undefined && user !== owner) writtenWhileLoading = new Map();
   owner = user;
   // opened from the hint (before the session was known — maybe after it overwrote the hint): the patterns are where
   // `was` says, not necessarily there
@@ -456,6 +465,7 @@ export const patternBooks = {
   set(key: BookKey, value: unknown) {
     if (value === undefined) delete books[key];
     else books[key] = value;
+    writtenWhileLoading.set(key, value);
     const db = current?.db;
     if (!db) return;
     void db.then((d) => {
@@ -487,6 +497,7 @@ export function resetPatternDb() {
   opened.clear();
   current = null;
   owner = undefined;
+  writtenWhileLoading = new Map();
   books = {};
   channel?.close();
   channel = null;
