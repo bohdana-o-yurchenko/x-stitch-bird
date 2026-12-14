@@ -1,7 +1,7 @@
 import { fabricName, type Fabric } from "../fabrics/fabrics";
 import type { FabricStash, StashItem } from "../stash/stash";
 import { DEFAULT_MARGIN } from "../calculator/fabric";
-import type { FabricNeed, Project, ProjectFabric, Source } from "./projects";
+import type { FabricNeed, Project, ProjectFabric } from "./projects";
 
 /*
  * What a project is stitched on, as rules (premobile §1, §5.1): the cut at another count, a stash piece as the
@@ -72,8 +72,8 @@ export function piecesFor(
 }
 
 /**
- * The project with another fabric: needs to be worked out again (`needsAt` dropped), the legacy mirror kept right
- * (LEGACY(premobile)). Kit: no piece, no one-off; own: no piece; a piece: fabric only.
+ * The project with another fabric: needs to be worked out again (`needsAt` dropped). Kit: no piece, no one-off; own: no
+ * piece; a piece: fabric only.
  */
 export function withFabric(p: Project, next: ProjectFabric): Project {
   const fabric: ProjectFabric = { ...next };
@@ -86,7 +86,7 @@ export function withFabric(p: Project, next: ProjectFabric): Project {
     delete fabric.base;
     delete fabric.thickness;
   }
-  const out: Project = { ...p, fabric, sources: { ...p.sources, fabric: (fabric.from === "stash" ? "stash" : "kit") as Source } };
+  const out: Project = { ...p, fabric };
   delete out.needsAt;
   return out;
 }

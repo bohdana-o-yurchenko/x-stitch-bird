@@ -14,7 +14,7 @@ const skeins = (ref: string, n: number, metres = 0): StashItem => ({ ...emptyThr
 describe("projects and the stash (SPEC §15.71–15.72)", () => {
   it("from the kit: nothing booked, nothing to buy; from the stash: booked, and what's missing is bought in whole skeins", () => {
     const kit = project({}, needs([t("dmc:310", 5)]));
-    const mine = project({ sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 20), t("dmc:321", 3)]), 2);
+    const mine = project({ fabric: { from: "kit" }, sources: { floss: "stash", beads: "kit" } }, needs([t("dmc:310", 20), t("dmc:321", 3)]), 2);
     const r = plan([kit, mine], [skeins("dmc:310", 1, 2)], look);
     expect(r.projects.find((p) => p.project === kit)!.threads[0]).toMatchObject({ source: "kit", want: 0, booked: 0, short: 0 });
     expect(r.projects.find((p) => p.project === mine)!.threads.map((l) => [l.booked, l.short])).toEqual([[10, 10], [0, 3]]);
@@ -29,7 +29,7 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
   });
 
   it("a colour stitched with an equivalent takes that one from the stash; what's missing is bought as it", () => {
-    const p = project({ status: "planned", sources: { fabric: "kit", floss: "kit", beads: "kit" }, subs: { "dmc:310": "anchor:403" } }, needs([t("dmc:310", 12)]), 1);
+    const p = project({ status: "planned", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, subs: { "dmc:310": "anchor:403" } }, needs([t("dmc:310", 12)]), 1);
     const r = plan([p], [skeins("anchor:403", 1)], look);
     const l = r.projects[0]!.threads[0]!;
     expect([l.source, l.sub, l.fromStash, l.short]).toEqual(["stash", "anchor:403", 8, 4]);
@@ -64,14 +64,14 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
   });
 
   it("a wished-for project: in no shared list, but its own lists what it would lack", () => {
-    const wish = project({ status: "wish", sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 20)]), 1);
+    const wish = project({ status: "wish", fabric: { from: "kit" }, sources: { floss: "stash", beads: "kit" } }, needs([t("dmc:310", 20)]), 1);
     const r = plan([wish], [skeins("dmc:310", 1)], look);
     expect(r.toBuy.threads).toEqual([]);
     expect(toBuyFor(r.projects[0]!).threads.map((x) => [x.need.ref, x.metres])).toEqual([["dmc:310", 12]]);
   });
 
   it("stitching, paused, planned, gathered: in that order, whatever their ranks", () => {
-    const n = needs([t("dmc:310", 4)]), src = { fabric: "kit", floss: "stash", beads: "kit" } as const;
+    const n = needs([t("dmc:310", 4)]), src = { floss: "stash", beads: "kit" } as const;
     const gathered = project({ status: "gathered", rank: 1, sources: src }, n, 1);
     const planned = project({ status: "planned", rank: 2, sources: src }, n, 2);
     const paused = project({ status: "paused", rank: 3, sources: src }, n, 3);
@@ -81,24 +81,24 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
   });
 
   it("in progress takes first, then paused, then planned; finished ones book nothing", () => {
-    const planned = project({ sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 1);
-    const active = project({ status: "active", started: 5, sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 6)]), 2);
-    const done = project({ status: "done", sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 0);
+    const planned = project({ fabric: { from: "kit" }, sources: { floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 1);
+    const active = project({ status: "active", started: 5, fabric: { from: "kit" }, sources: { floss: "stash", beads: "kit" } }, needs([t("dmc:310", 6)]), 2);
+    const done = project({ status: "done", fabric: { from: "kit" }, sources: { floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 0);
     const r = plan([planned, done, active], [skeins("dmc:310", 1)], look);
     expect(r.projects.map((p) => [p.project.status, p.threads[0]!.booked, p.threads[0]!.short])).toEqual([["active", 6, 0], ["planned", 2, 6], ["done", 0, 0]]);
   });
 
   it("fabric from the stash: the chosen piece is booked once; without one, the project lacks fabric", () => {
     const piece: StashItem = { id: "stash:fabric:x~1", what: "fabric", ref: "fabric:x", w: 50, h: 70 };
-    const a = project({ fabric: { from: "stash", piece: piece.id }, sources: { fabric: "stash", floss: "kit", beads: "kit" } }, needs([]), 1);
-    const b = project({ fabric: { from: "stash", piece: piece.id }, sources: { fabric: "stash", floss: "kit", beads: "kit" } }, needs([]), 2);
+    const a = project({ fabric: { from: "stash", piece: piece.id }, sources: { floss: "kit", beads: "kit" } }, needs([]), 1);
+    const b = project({ fabric: { from: "stash", piece: piece.id }, sources: { floss: "kit", beads: "kit" } }, needs([]), 2);
     const r = plan([a, b], [piece], look);
     expect(r.projects.map((p) => [p.fabric!.piece?.id ?? null, p.fabric!.short])).toEqual([[piece.id, false], [null, true]]);
     expect(r.toBuy.fabrics).toHaveLength(1);
   });
 
   it("kitting (SPEC §15.87): booked and to buy, after the kitted; a piece on its way is the project's, nothing is lacking", () => {
-    const of = (status: Project["status"], created: number) => project({ status, id: `project:${status}`, fabric: { from: "stash" }, sources: { fabric: "stash", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 6)]), created);
+    const of = (status: Project["status"], created: number) => project({ status, id: `project:${status}`, fabric: { from: "stash" }, sources: { floss: "stash", beads: "kit" } }, needs([t("dmc:310", 6)]), created);
     const r = plan([of("wish", 1), of("kitting", 2), of("gathered", 3)], [skeins("dmc:310", 1)], look);
     expect(r.projects.map((p) => [p.project.status, p.threads[0]!.booked, p.threads[0]!.short])).toEqual([["gathered", 6, 0], ["kitting", 2, 4], ["wish", 0, 6]]);
     expect(r.toBuy.threads.map((x) => [x.need.ref, x.metres])).toEqual([["dmc:310", 4]]);
@@ -139,7 +139,7 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
   });
 
   it("finishing takes loose metres first, then opens skeins; beads from loose, then packs", () => {
-    const p = project({ sources: { fabric: "kit", floss: "stash", beads: "stash" } }, needs([t("dmc:310", 11)], [{ ref: "bead:00557", brand: "Mill Hill", code: "00557", name: "", hex: "#000000", beads: 520, pack: 500 }]));
+    const p = project({ fabric: { from: "kit" }, sources: { floss: "stash", beads: "stash" } }, needs([t("dmc:310", 11)], [{ ref: "bead:00557", brand: "Mill Hill", code: "00557", name: "", hex: "#000000", beads: 520, pack: 500 }]));
     const stash: StashItem[] = [skeins("dmc:310", 3, 2), { id: "stash:bead:00557", what: "bead", ref: "bead:00557", packs: 2, loose: 30, scraps: 0 }];
     const [r] = plan([p], stash, look).projects;
     const after = takeFromStash(r!, stash, look);
@@ -150,7 +150,7 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
   it("only well-formed projects are kept", () => {
     const ok = project({}, needs([t("dmc:310", 5)]));
     expect(cleanProject(JSON.parse(JSON.stringify(ok)))).toEqual(ok);
-    for (const bad of [{ ...ok, id: "x" }, { ...ok, status: "lost" }, { ...ok, sources: { fabric: "kit" } }, { ...ok, overrides: { "dmc:310": "shop" } }, { ...ok, name: " " }])
+    for (const bad of [{ ...ok, id: "x" }, { ...ok, status: "lost" }, { ...ok, sources: { floss: "kit" } }, { ...ok, overrides: { "dmc:310": "shop" } }, { ...ok, name: " " }])
       expect(cleanProject(bad)).toBeNull();
   });
 
@@ -165,8 +165,8 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
   });
 
   it("a project one wishes to stitch takes nothing: it says what it would lack of what's left, and isn't bought for", () => {
-    const planned = project({ sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 6)]), 1);
-    const wish = project({ status: "wish", sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 5)]), 0);
+    const planned = project({ fabric: { from: "kit" }, sources: { floss: "stash", beads: "kit" } }, needs([t("dmc:310", 6)]), 1);
+    const wish = project({ status: "wish", fabric: { from: "kit" }, sources: { floss: "stash", beads: "kit" } }, needs([t("dmc:310", 5)]), 0);
     const r = plan([wish, planned], [skeins("dmc:310", 1)], look);
     const w = r.projects.find((p) => p.project === wish)!;
     expect([w.place, w.threads[0]!.booked, w.threads[0]!.short, w.threads[0]!.would]).toEqual([null, 0, 3, true]);
@@ -175,9 +175,9 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
   });
 
   it("the queue: those being stitched first, then the rest as arranged; each project's place", () => {
-    const a = project({ rank: 5, sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 1);
-    const b = project({ rank: 1, sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 2);
-    const c = project({ status: "active", rank: 9, sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 4)]), 3);
+    const a = project({ rank: 5, fabric: { from: "kit" }, sources: { floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 1);
+    const b = project({ rank: 1, fabric: { from: "kit" }, sources: { floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 2);
+    const c = project({ status: "active", rank: 9, fabric: { from: "kit" }, sources: { floss: "stash", beads: "kit" } }, needs([t("dmc:310", 4)]), 3);
     const r = plan([a, b, c], [skeins("dmc:310", 1, 4)], look);
     expect(r.projects.map((p) => [p.project, p.place, p.threads[0]!.booked])).toEqual([[c, 1, 4], [b, 2, 8], [a, 3, 0]]);
     expect(r.held.get("dmc:310")!.by.map((x) => [x.project === c.id ? "c" : x.project === b.id ? "b" : "a", x.amount])).toEqual([["c", 4], ["b", 8]]);
@@ -186,7 +186,7 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
   });
 
   it("what's on its way counts as supply — after the stash; finishing takes only what's in the stash", () => {
-    const p = project({ sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 12)]));
+    const p = project({ fabric: { from: "kit" }, sources: { floss: "stash", beads: "kit" } }, needs([t("dmc:310", 12)]));
     const coming = addOrdered({ ...skeins("dmc:310", 1) } as ThreadStash, { skeins: 1 });
     const [r] = plan([p], [coming], look).projects;
     expect([r!.threads[0]!.fromStash, r!.threads[0]!.coming, r!.threads[0]!.short]).toEqual([8, 4, 0]);
@@ -195,14 +195,14 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
   });
 
   it("ordered for a project, it's that project's — even when an earlier one wants it", () => {
-    const first = project({ rank: 1, sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 1);
-    const second = project({ rank: 2, pins: { "dmc:310": 8 }, sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 2);
+    const first = project({ rank: 1, fabric: { from: "kit" }, sources: { floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 1);
+    const second = project({ rank: 2, pins: { "dmc:310": 8 }, fabric: { from: "kit" }, sources: { floss: "stash", beads: "kit" } }, needs([t("dmc:310", 8)]), 2);
     const r = plan([first, second], [addOrdered(emptyThread("dmc:310"), { skeins: 1 })], look);
     const [a, b] = [r.projects.find((x) => x.project === first)!, r.projects.find((x) => x.project === second)!];
     expect([a.threads[0]!.short, b.threads[0]!.coming, b.threads[0]!.pinned]).toEqual([8, 8, 8]);
     expect(r.toBuy.threads.map((x) => [x.skeins, x.projects])).toEqual([[1, [first.id]]]);
     // a project that got some both pinned and from the queue is one line
-    const both = project({ rank: 3, pins: { "dmc:310": 2 }, sources: { fabric: "kit", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 6)]), 3);
+    const both = project({ rank: 3, pins: { "dmc:310": 2 }, fabric: { from: "kit" }, sources: { floss: "stash", beads: "kit" } }, needs([t("dmc:310", 6)]), 3);
     expect(plan([both], [skeins("dmc:310", 1)], look).held.get("dmc:310")!.by).toEqual([{ project: both.id, amount: 6, pinned: true }]);
   });
 });

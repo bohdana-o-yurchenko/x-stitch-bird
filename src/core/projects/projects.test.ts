@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { shoppingList } from "../calculator/shopping";
 import { parsePattern } from "../formats/json/parse";
 import { ALL_SYMBOLS } from "../symbols/symbols";
-import { cleanProject, makerChoices, needsOf, newProject, onFabric, readProject, withDate, withEvent, type Project, type ProjectFabric } from "./projects";
+import { cleanProject, makerChoices, needsOf, newProject, onFabric, withDate, withEvent, type Project, type ProjectFabric } from "./projects";
 
 describe("a project's needs (SPEC §15.71)", () => {
   it("come from the pattern's shopping list — floss in metres, beads, the fabric to cut — and are stored as they are", () => {
@@ -60,43 +60,16 @@ describe("a project's needs (SPEC §15.71)", () => {
   });
 });
 
-describe("a project's fabric in its old shape (premobile §4)", () => {
-  const old = (o: Record<string, unknown>) => {
-    const { fabric: _, ...p } = newProject(undefined, "Bird");
+describe("a stored project", () => {
+  it("is only what the new shape says: no fabric is the kit's, a piece only from the stash, nothing mirrored", () => {
+    const { fabric: _, ...none } = newProject(undefined, "Bird");
     void _;
-    return { ...p, ...o };
-  };
-  it("sources.fabric and piece fold in; a base from the stash is a one-off; none is the kit", () => {
-    const s = (fabric: string) => ({ fabric, floss: "kit", beads: "kit" });
-    const a = cleanProject(old({ sources: s("stash"), piece: "stash:fabric:x~1", fabric: { ref: "fabric:own-abcd", name: "Mine", count: 16 } }))!;
-    expect(a.fabric).toEqual({ from: "stash", piece: "stash:fabric:x~1", ref: "fabric:own-abcd", name: "Mine", count: 16 });
-    expect(a.sources.fabric).toBe("stash");
-    expect(cleanProject(old({ sources: s("stash"), fabric: { base: "wood", count: 16 } }))!.fabric).toEqual({ from: "own", base: "wood", count: 16 });
-    expect(cleanProject(old({ sources: s("kit") }))!.fabric).toEqual({ from: "kit" });
-    expect(cleanProject(old({ sources: s("kit"), fabric: { count: 18 } }))!.fabric).toEqual({ from: "kit", count: 18 });
-    // a piece of another fabric than the project's: both kept as they are; its needs are worked out again
-    const other = cleanProject(old({ sources: s("stash"), piece: "stash:fabric:y~1", fabric: { ref: "fabric:own-abcd", name: "Mine", count: 16 }, needs: null, needsAt: 9 }))!;
-    expect(other.fabric.piece).toBe("stash:fabric:y~1");
-    expect(other).not.toHaveProperty("needsAt");
-  });
-  it("the mirror — sources.fabric always, piece on a write — keeps an older dev tab able to read it", () => {
-    const p = { ...newProject(undefined, "Bird"), fabric: { from: "stash" as const, piece: "stash:fabric:x~1" }, sources: { fabric: "kit" as const, floss: "kit" as const, beads: "kit" as const } };
-    const read = cleanProject(JSON.parse(JSON.stringify(p)))!, written = cleanProject(JSON.parse(JSON.stringify(p)), {})!;
-    expect(read.sources.fabric).toBe("stash");
-    expect(read).not.toHaveProperty("piece");
-    expect(written).toMatchObject({ piece: "stash:fabric:x~1", sources: { fabric: "stash" } });
-    expect(cleanProject({ ...p, fabric: { from: "own", base: "wood", piece: "x" } }, {})).not.toHaveProperty("piece");
-  });
-  it("a device reads a stored project in the new shape — the old one brought up to date, the new one untouched", () => {
-    const { fabric: _, ...old } = newProject(undefined, "Bird");
-    void _;
-    const wood = readProject({ ...old, sources: { fabric: "stash", floss: "kit", beads: "kit" }, fabric: { base: "wood", count: 16 } } as never);
-    expect(wood.fabric).toEqual({ from: "own", base: "wood", count: 16 });
-    expect(readProject(old as never).fabric).toEqual({ from: "kit" });
-    // not a project at all (it fails its cleaner): it still has a fabric
-    expect(readProject({ id: "x", sources: {} } as never).fabric).toEqual({ from: "kit" });
-    const now = { ...newProject(undefined, "Bird"), fabric: { from: "stash" as const, piece: "stash:q" } };
-    expect(readProject(now)).toBe(now);
+    expect(cleanProject(none)!.fabric).toEqual({ from: "kit" });
+    expect(cleanProject({ ...none, fabric: { from: "own", base: "wood", piece: "x" } }, {})!.fabric).toEqual({ from: "own", base: "wood" });
+    const p = cleanProject({ ...none, fabric: { from: "stash", piece: "stash:fabric:x~1" } }, {})!;
+    expect(p.fabric).toEqual({ from: "stash", piece: "stash:fabric:x~1" });
+    expect(p.sources).toEqual({ floss: "kit", beads: "kit" });
+    expect(p).not.toHaveProperty("piece");
   });
   it("unknown fields of a newer app stay", () => {
     expect(cleanProject({ ...newProject(undefined, "Bird"), future: { a: 1 } })).toMatchObject({ future: { a: 1 } });

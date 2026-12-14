@@ -47,7 +47,7 @@ describe("prices (BACKLOG B56)", () => {
     const needs: Needs = { threads: [thread("dmc:310", 17)], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 45 } };
     const p = { ...newProject(undefined, "Kit"), needs };
     expect(costOf(needsLines(p), prices).total).toBe(0);
-    const own = { ...p, fabric: { from: "stash" as const }, sources: { fabric: "stash" as const, floss: "stash" as const, beads: "kit" as const } };
+    const own = { ...p, fabric: { from: "stash" as const }, sources: { floss: "stash" as const, beads: "kit" as const } };
     expect(costOf(needsLines(own), prices).total).toBe(3 * 45 + 300);
   });
 });

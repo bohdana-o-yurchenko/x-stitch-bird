@@ -65,7 +65,7 @@ test("a browser tab offline: the editor stays editable (§14)", async ({ page, c
 test("installed, signed in, offline: one document for the whole app — a project, back, another tab: no page loads, nothing asked again", async ({ page, context }) => {
   test.setTimeout(120_000);
   const account = await signedInAccount(context);
-  seed(account.server, "project", [{ id: "project:k7m2x9qa", name: "Storks", status: "planned", sources: { fabric: "stash", floss: "stash", beads: "stash" }, overrides: {}, extra: {}, created: 1 }]);
+  seed(account.server, "project", [{ id: "project:k7m2x9qa", name: "Storks", status: "planned", fabric: { from: "stash" }, sources: { floss: "stash", beads: "stash" }, overrides: {}, extra: {}, created: 1 }]);
   await asInstalled(context);
   await page.goto("/en/projects");
   await expect(page.getByText("Storks").first()).toBeVisible();

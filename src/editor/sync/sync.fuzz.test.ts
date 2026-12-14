@@ -144,7 +144,7 @@ async function runChecklist(seed: number) {
   const make = (store: MemoryStore, id: number) => makeDevice(server, store, id, rand, ["project"]);
   const devices = Array.from({ length: n }, (_, i) => make(Object.assign(new WatchedStore(), { server }), i));
   for (const d of devices) await d.engine.ready;
-  await devices[0]!.engine.apply("project", P, "project.put", [{ id: P, name: "P", status: "wish", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, created: 1 }]);
+  await devices[0]!.engine.apply("project", P, "project.put", [{ id: P, name: "P", status: "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, created: 1 }]);
   await settle(server, devices);
   const added = new Map<string, number>(), removed = new Set<string>();
   let counter = 0;
@@ -237,7 +237,7 @@ function anyChange(rand: () => number, stepNo: number): Change[] {
     if (q < 0.8) return [{ kind: "project", id: project, change: "project.checklistSet", args: [id, rand() < 0.5 ? { done: rand() < 0.7 } : { ordered: rand() < 0.7, text: `t${stepNo}` }] }];
     return [{ kind: "project", id: project, change: "project.checklistRemove", args: [id] }];
   }
-  if (r < 0.35) return [{ kind: "project", id: project, change: "project.put", args: [{ id: project, name: `P${stepNo}`, status: "wish", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, created: 1 }] }];
+  if (r < 0.35) return [{ kind: "project", id: project, change: "project.put", args: [{ id: project, name: `P${stepNo}`, status: "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, created: 1 }] }];
   if (r < 0.85) return [{ kind: "project", id: project, change: "project.patch", args: [rand() < 0.5 ? { name: { set: `N${stepNo}` } } : { extra: { map: { [pick(COLOURS)]: rand() < 0.5 ? 2 : null } } }] }];
   // a project removed, its days with it — as the app does
   return [{ kind: "project", id: project, change: "project.remove", args: [] }, ...DAYS.map((d): Change => ({ kind: "progress", id: progressId(project, d), change: "progress.remove", args: [] }))];

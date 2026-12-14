@@ -38,7 +38,7 @@ const RECORDS = {
   stash: { id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 1, metres: 0 },
   want: { id: "want:dmc:310", what: "thread", ref: "dmc:310", unit: "skeins", n: 1, at: 1 },
   price: { id: "price:currency", currency: "EUR" },
-  project: { id: "project:k7m2x9qa", name: "Storks", status: "planned", sources: { fabric: "stash", floss: "stash", beads: "stash" }, overrides: {}, extra: {}, created: 1 },
+  project: { id: "project:k7m2x9qa", name: "Storks", status: "planned", fabric: { from: "stash" }, sources: { floss: "stash", beads: "stash" }, overrides: {}, extra: {}, created: 1 },
   progress: { id: "progress:k7m2x9qa:2026-12-01", project: "project:k7m2x9qa", day: "2026-12-01", stitches: 10 },
   floss: { id: "custom:a", kind: "thread", brand: "Anchor", code: "403", name: "Black", hex: "#000000" },
   bead: { id: "custom:b", kind: "bead", brand: "Toho", code: "21", name: "", hex: "#C0C0C0" },

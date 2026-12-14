@@ -1,7 +1,7 @@
 import { libraryColor } from "@/core/catalog/catalog";
 import { plan, type Plan } from "@/core/projects/plan";
 import { newCheckId } from "@/core/projects/extras";
-import { readProject, withDate, withEvent, type CheckItem, type Project, type ProjectFile, type Status } from "@/core/projects/projects";
+import { withDate, withEvent, type CheckItem, type Project, type ProjectFile, type Status } from "@/core/projects/projects";
 import type { Undo } from "./orders";
 import { today } from "@/core/projects/progress";
 import { stashStore } from "./stash";
@@ -21,7 +21,7 @@ import { checkBytes } from "./room";
 
 /** Projects on the records engine (B68 step B): an edit sends only what it changed; their needs stay on this device (§7.4). */
 export type ProjectsState = RecordState<Project>;
-const store = recordStore<Project>("project", { local: ["needs", "needsAt"], read: readProject });
+const store = recordStore<Project>("project", { local: ["needs", "needsAt"] });
 export const projectsStore = {
   ...store,
   /** Removes a project, and its days of progress with it (the account does the same). */

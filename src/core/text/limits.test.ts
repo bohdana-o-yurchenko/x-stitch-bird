@@ -18,7 +18,7 @@ describe("text limits when stored", () => {
     expect(storedText(long(500), NAME)).toHaveLength(readBound(NAME));
   });
 
-  const project = { id: "project:abcd1234", status: "wish", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: 1 };
+  const project = { id: "project:abcd1234", status: "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: 1 };
   const fabric = { id: "fabric:own-abcd1234", type: "aida", count: 14, look: null };
   const cases: [string, (v: unknown, w?: { prev?: Record<string, unknown> | null }) => Record<string, unknown> | null, Record<string, unknown>, string, number][] = [
     ["stash note", cleanStashItem as never, { id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 1, metres: 0 }, "note", NOTE],

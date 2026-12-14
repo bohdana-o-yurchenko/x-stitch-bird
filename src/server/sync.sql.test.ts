@@ -22,7 +22,7 @@ const sync = await import("./sync");
 const live = await import("./live");
 let db: Awaited<ReturnType<typeof createTestDb>>, u1: string, u2: string;
 
-const project = (id: string) => ({ id: `project:${id}`, name: "Owl", status: "wish", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: 1 });
+const project = (id: string) => ({ id: `project:${id}`, name: "Owl", status: "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: 1 });
 const day = (p: string, d: string) => ({ id: `progress:${p}:${d}`, project: `project:${p}`, day: d, stitches: 10 });
 const stash = (ref: string, skeins = 1) => ({ id: `stash:${ref}`, what: "thread", ref, skeins, metres: 0 });
 const doc = (id: string, name = "Bird") => ({ app: "xbird", id, name, w: 4, h: 4, pal: [], s: "" });

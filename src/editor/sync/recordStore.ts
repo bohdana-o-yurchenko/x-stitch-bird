@@ -17,22 +17,12 @@ export interface RecordState<T> {
   failed: boolean;
 }
 
-export function recordStore<T extends { id: string }>(kind: ItemKindId, o: { local?: readonly string[]; read?: (item: T) => T } = {}) {
+export function recordStore<T extends { id: string }>(kind: ItemKindId, o: { local?: readonly string[] } = {}) {
   const NONE: RecordState<T> = { items: null, failed: false };
   let state: RecordState<T> = NONE;
   const listeners = new Set<() => void>();
   let unhook: (() => void) | null = null;
 
-  /** What the items are as the app reads them (an old shape brought up to date); the same map while the engine's is. */
-  let rawMap: unknown = null, readMap: ReadonlyMap<string, T> | null = null;
-  const view = (items: Map<string, T>): Map<string, T> => {
-    if (!o.read) return items;
-    if (rawMap !== items) {
-      rawMap = items;
-      readMap = new Map([...items].map(([id, x]) => [id, o.read!(x)]));
-    }
-    return readMap as Map<string, T>;
-  };
   const set = (next: RecordState<T>) => {
     if (next.items === state.items && next.failed === state.failed) return;
     state = next;
@@ -41,7 +31,7 @@ export function recordStore<T extends { id: string }>(kind: ItemKindId, o: { loc
   const recompute = () => {
     const { engine } = accountSync.get();
     if (!engine) return set(NONE);
-    set({ items: engine.hasKind(kind) ? view(engine.items(kind) as unknown as Map<string, T>) : null, failed: engine.status().firstPullFailed });
+    set({ items: engine.hasKind(kind) ? (engine.items(kind) as unknown as Map<string, T>) : null, failed: engine.status().firstPullFailed });
   };
   const hook = () => {
     unhook?.();
@@ -80,7 +70,7 @@ export function recordStore<T extends { id: string }>(kind: ItemKindId, o: { loc
     put: (item: T): Promise<boolean> => ok(() => engine().apply(kind, item.id, `${kind}.put`, [item])),
     /** An item changed: only what `change` changed goes up (a patch). */
     async update(id: string, change: Partial<T> | ((x: T) => T)): Promise<boolean> {
-      const raw = engine().get(kind, id) as T | null, was = state.items?.get(id) ?? (raw && o.read ? o.read(raw) : raw);
+      const was = state.items?.get(id) ?? (engine().get(kind, id) as T | null);
       if (!was) return false;
       const next = typeof change === "function" ? change(was) : { ...was, ...change };
       const patch = diffPatch(was as unknown as Item, next as unknown as Item);

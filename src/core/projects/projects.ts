@@ -97,6 +97,8 @@ export type Source = "kit" | "stash";
 export const fabricFrom = (p: Pick<Project, "fabric">) => p.fabric.from;
 export const CATEGORIES = ["fabric", "floss", "beads"] as const;
 export type Category = (typeof CATEGORIES)[number];
+/** The categories whose source is a switch of its own (`sources`); the fabric's is `fabric.from`. */
+export type ColourCategory = Exclude<Category, "fabric">;
 
 export interface ThreadNeed {
   /** The colour's id (`dmc:310`, `custom:…`). */
@@ -160,7 +162,7 @@ export interface ProjectFile {
  * or wooden base — from the kit, or got for this project alone.
  */
 export interface ProjectFabric {
-  /** Where it comes from (was sources.fabric): the kit; a stash piece (fabric only); got for this project alone (plastic, wood). */
+  /** Where it comes from: the kit; a stash piece (fabric only); got for this project alone (plastic, wood). */
   from: "kit" | "stash" | "own";
   /** Absent: fabric. */
   base?: "plastic" | "wood";
@@ -172,7 +174,7 @@ export interface ProjectFabric {
   count?: number;
   /** mm (LIMITS.thickness). Absent: the base's own (BASES[base].thickness) — never the pattern's once the base differs. */
   thickness?: number;
-  /** The stash piece (was Project.piece) — from: "stash" only. */
+  /** The stash piece — from: "stash" only. */
   piece?: string;
   /** One-off (from: "own"): what it is — "heart blank 15 × 15 cm, ‹shop›". */
   label?: string;
@@ -203,8 +205,8 @@ export interface Project {
   /** Its photo (a picture of the account, `img:…`) — a project without a pattern. */
   image?: string;
   status: Status;
-  /** Where each category comes from by default. `fabric` is only the mirror of `fabric.from` (LEGACY(premobile)). */
-  sources: Record<Category, Source>;
+  /** Where floss and beads come from by default (the fabric: `fabric.from`). */
+  sources: Record<ColourCategory, Source>;
   /** A colour taken otherwise than its category's default. */
   overrides: Record<string, Source>;
   /** On top of a kit's: metres of floss / beads from the stash, by colour. */
@@ -241,7 +243,7 @@ export const newProjectId = () => `${PROJECT_PREFIX}${Math.random().toString(36)
 
 /** A new project: of a pattern in the account, or (no `patternId`) of a kit or chart not in the app. */
 export function newProject(patternId: string | undefined, name: string, now = Date.now()): Project {
-  return { id: newProjectId(), name, ...(patternId ? { patternId } : {}), status: "wish", fabric: { from: "kit" }, sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: now };
+  return { id: newProjectId(), name, ...(patternId ? { patternId } : {}), status: "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: now };
 }
 
 /** Floss and beads typed in by hand, with nothing worked out from a pattern. */
@@ -341,19 +343,18 @@ const FROMS = ["kit", "stash", "own"] as const;
 const isFrom = (v: unknown): v is ProjectFabric["from"] => (FROMS as readonly unknown[]).includes(v);
 
 /**
- * What a project is stitched on, cleaned (premobile §4). Reads the old shape too: `sources.fabric` and `piece` fold in
- * (`legacy`), and a plastic or wooden base from the stash is a one-off (`own`). Anything invalid drops that field —
- * a project is never lost over its fabric.
+ * What a project is stitched on, cleaned (premobile §1.3). Anything invalid drops that field — a project is never lost
+ * over its fabric (none at all: from the kit, as its pattern says).
  */
-function cleanFabric(v: unknown, legacy: { from?: Source; piece?: unknown }, write?: Writing): ProjectFabric {
+function cleanFabric(v: unknown, write?: Writing): ProjectFabric {
   const f = (v && typeof v === "object" && !Array.isArray(v) ? v : {}) as Record<string, unknown>;
   const base = f.base === "plastic" || f.base === "wood" ? f.base : undefined;
-  let from: ProjectFabric["from"] = isFrom(f.from) ? f.from : (legacy.from ?? "kit");
-  // plastic and wood are never from the stash; fabric (cloth) is never one's own — leftovers go through the stash
+  let from: ProjectFabric["from"] = isFrom(f.from) ? f.from : "kit";
+  // two devices' key-by-key patches may meet in an impossible mix: plastic and wood are never from the stash; fabric (cloth) is never one's own — leftovers go through the stash
   if (base && from === "stash") from = "own";
   else if (!base && from === "own") from = "kit";
   const named = !base && typeof f.ref === "string" && REF.test(f.ref) && f.ref.startsWith("fabric:") && typeof f.name === "string";
-  const piece = from === "stash" ? (typeof f.piece === "string" ? f.piece : legacy.piece) : undefined;
+  const piece = from === "stash" ? f.piece : undefined;
   const label = from === "own" && typeof f.label === "string" && f.label.trim() ? storedText(f.label, NAME, write && { prev: (write.prev?.fabric as Record<string, unknown> | undefined) ?? null }, "label") : "";
   const thickness = cleanSetting("thickness", f.thickness);
   return {
@@ -384,18 +385,9 @@ function cleanChecklist(v: unknown, write?: Writing): CheckItem[] {
   return out;
 }
 
-/**
- * A stored project as a device reads it (premobile §4): one in the old shape — no `fabric.from` — comes as the new one
- * (`cleanProject`'s legacy read); one already in the new shape as it is. A device never meets a project without `fabric`.
- */
-export function readProject(p: Project): Project {
-  if (isFrom(p.fabric?.from)) return p;
-  return cleanProject(p) ?? { ...p, fabric: { from: "kit" } };
-}
-
 const PROJECT_FIELDS = fields(
   "id", "name", "patternId", "file", "fabric", "image", "status", "sources", "overrides", "extra", "subs", "rank", "pins", "starred", "maker",
-  "stitches", "events", "piece", "checklist", "kit", "note", "needs", "needsAt", "created", "started", "finished",
+  "stitches", "events", "checklist", "kit", "note", "needs", "needsAt", "created", "started", "finished",
 );
 
 /** A project as stored, cleaned; null when it isn't one. Fields of a newer app are kept (B68 §7.5). */
@@ -405,7 +397,6 @@ export function cleanProject(v: unknown, write?: Writing): Project | null {
   const name = typeof p.name === "string" ? storedText(p.name, NAME, write, "name") : null, patternId = p.patternId === undefined ? undefined : str(p.patternId, 80);
   const image = p.image === undefined ? undefined : typeof p.image === "string" && /^img:[a-z0-9]{8,64}$/.test(p.image) ? p.image : null;
   const s = p.sources as Record<string, unknown> | null;
-  // the fabric's source may be missing: it's `fabric.from` now (an older dev tab still writes both)
   if (!name?.trim() || patternId === null || patternId === "" || image === null || !(STATUSES as readonly unknown[]).includes(p.status) || !s || !isSource(s.floss) || !isSource(s.beads)) return null;
   const overrides = record(p.overrides ?? {}, isSource), extra = record(p.extra ?? {}, (x): x is number => pos(x) !== null);
   const pins = p.pins === undefined ? {} : record(p.pins, (x): x is number => pos(x) !== null);
@@ -414,20 +405,17 @@ export function cleanProject(v: unknown, write?: Writing): Project | null {
   const stitches = pos(p.stitches) ? { stitches: Math.round(p.stitches as number) } : {};
   const events = Array.isArray(p.events) ? (p.events as { day?: unknown; status?: unknown }[]).filter((e) => e && typeof e.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.day) && (STATUSES as readonly unknown[]).includes(e.status)).slice(-500) : [];
   const needs = p.needs === null || p.needs === undefined ? null : cleanNeeds(p.needs);
-  const file = cleanFile(p.file), fabric = cleanFabric(p.fabric, { from: isSource(s.fabric) ? s.fabric : undefined, piece: p.piece }, write);
+  const file = cleanFile(p.file), fabric = cleanFabric(p.fabric, write);
   const checklist = cleanChecklist(p.checklist, write);
-  // an old shape with a piece: its needs may be of another fabric than the piece's — worked out again on the next open
-  const redo = !isFrom((p.fabric as { from?: unknown } | null | undefined)?.from) && typeof p.piece === "string";
   const created = ms(p.created);
   if (!overrides || !extra || !pins || !subs || (p.needs && !needs) || created === null) return null;
   const opt = (k: "kit" | "note" | "maker") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: storedText(p[k] as string, k === "maker" ? NAME : NOTE, write, k) } : {});
   const time = (k: "needsAt" | "started" | "finished") => (ms(p[k]) ? { [k]: p[k] as number } : {});
   return keepUnknown(p, {
     id: p.id, name: name.trim(), ...(patternId ? { patternId } : {}), ...(image ? { image } : {}), ...(file ? { file } : {}), fabric, status: p.status as Status,
-    // LEGACY(premobile): remove after the release that follows this one — the mirror of `fabric.from` and `fabric.piece`, so an older dev tab still reads them
-    sources: { fabric: (fabric.from === "stash" ? "stash" : "kit") as Source, floss: s.floss as Source, beads: s.beads as Source },
+    sources: { floss: s.floss as Source, beads: s.beads as Source },
     overrides, extra, ...(Object.keys(pins).length ? { pins } : {}), ...(Object.keys(subs).length ? { subs } : {}), ...rank, ...stitches,
-    ...(p.starred === true ? { starred: true } : {}), ...(events.length ? { events: events as { day: string; status: Status }[] } : {}), ...(write && fabric.piece ? { piece: fabric.piece } : {}), // LEGACY(premobile): see sources
-    ...(checklist.length ? { checklist } : {}), ...opt("kit"), ...opt("maker"), ...opt("note"), needs, ...(redo ? {} : time("needsAt")), created, ...time("started"), ...time("finished"),
+    ...(p.starred === true ? { starred: true } : {}), ...(events.length ? { events: events as { day: string; status: Status }[] } : {}),
+    ...(checklist.length ? { checklist } : {}), ...opt("kit"), ...opt("maker"), ...opt("note"), needs, ...time("needsAt"), created, ...time("started"), ...time("finished"),
   }, PROJECT_FIELDS);
 }

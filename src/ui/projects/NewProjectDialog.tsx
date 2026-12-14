@@ -129,7 +129,7 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
   const create = async () => {
     const crosses = Math.round(Number(stitches.replace(/\s/g, "")));
     // planned: into the queue, at its end (a rank after everyone's)
-    const p: Project = { ...newProject(picked?.id, (name.trim() || picked?.name || attached?.read.name || "").trim()), sources, fabric: { from: sources.fabric }, status, ...(status !== "wish" ? { rank: rankAtEnd() } : {}), ...(manual && crosses > 0 ? { stitches: crosses } : {}), ...(maker.trim() ? { maker: maker.trim() } : {}), ...(manual && image ? { image } : {}) };
+    const p: Project = { ...newProject(picked?.id, (name.trim() || picked?.name || attached?.read.name || "").trim()), sources: { floss: sources.floss, beads: sources.beads }, fabric: { from: sources.fabric }, status, ...(status !== "wish" ? { rank: rankAtEnd() } : {}), ...(manual && crosses > 0 ? { stitches: crosses } : {}), ...(maker.trim() ? { maker: maker.trim() } : {}), ...(manual && image ? { image } : {}) };
     if (!p.name) return false;
     if (attached) {
       // the file first: without room for it there's no project from it

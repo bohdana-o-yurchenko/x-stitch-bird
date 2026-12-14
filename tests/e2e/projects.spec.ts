@@ -12,7 +12,7 @@ import { fixture } from "./helpers";
 const { pattern } = parsePattern(JSON.parse(readFileSync(fixture("1.json"), "utf8")), ALL_SYMBOLS);
 const BIRD = { ...serializePattern(pattern), id: "bird", name: "Bird" };
 const ID = "project:wood0001", URL = "/en/projects/wood0001";
-const KIT = { fabric: "kit", floss: "kit", beads: "kit" };
+const KIT = { floss: "kit", beads: "kit" };
 const project = (o: Record<string, unknown> = {}) => ({ id: ID, name: "Bird", patternId: "bird", status: "planned", fabric: { from: "kit" }, sources: KIT, overrides: {}, extra: {}, created: 1, ...o });
 const piece = (id: string, ref: string, w: number, h: number): Rec => ({ id: `stash:${id}`, what: "fabric", ref, w, h });
 
@@ -81,7 +81,7 @@ test("a wooden base for this project alone: to get → ordered → got it, liste
 });
 
 test("a piece of another count from the stash: its fabric becomes the project's, the floss is counted again; Undo goes back", async ({ page, context }) => {
-  await account(context, { projects: [project({ fabric: { from: "stash" }, sources: { ...KIT, fabric: "stash" } })], stash: [piece("a18~1", "fabric:dmc-aida-18/White", 70, 70)] });
+  await account(context, { projects: [project({ fabric: { from: "stash" }, sources: KIT })], stash: [piece("a18~1", "fabric:dmc-aida-18/White", 70, 70)] });
   await page.goto(URL);
   await expect(page.getByTestId("project-piece")).toBeVisible();
   await expect(page.getByTestId("project-fabric")).toContainText("14 ct");
@@ -99,7 +99,7 @@ test("a piece of another count from the stash: its fabric becomes the project's,
 });
 
 test("linen over two: a 36 count piece asks, and over two it's stitched on 18", async ({ page, context }) => {
-  await account(context, { projects: [project({ fabric: { from: "stash" }, sources: { ...KIT, fabric: "stash" } })], stash: [piece("l36~1", "fabric:zweigart-3217/52", 80, 80)] });
+  await account(context, { projects: [project({ fabric: { from: "stash" }, sources: KIT })], stash: [piece("l36~1", "fabric:zweigart-3217/52", 80, 80)] });
   await page.goto(URL);
   await page.getByTestId("project-piece").selectOption("stash:l36~1");
   await expect(page.getByTestId("over-dialog")).toBeVisible();

@@ -130,7 +130,7 @@ test("a warm open never waits for the server: with every answer held, the stash 
 
 // B69 H1, H2: a notice is kept in Problems until answered, and answered for the kind it's about
 
-const storks = { id: "project:k7m2x9qa", name: "Storks", status: "planned", sources: { fabric: "stash", floss: "stash", beads: "stash" }, overrides: {}, extra: {}, created: 1 };
+const storks = { id: "project:k7m2x9qa", name: "Storks", status: "planned", fabric: { from: "stash" }, sources: { floss: "stash", beads: "stash" }, overrides: {}, extra: {}, created: 1 };
 
 async function device(browser: Browser, server: SyncServer) {
   const context = await browser.newContext({ viewport: { width: 1600, height: 900 } });

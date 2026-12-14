@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { seed, signedInAccount } from "./account";
 
 const project = {
-  id: "project:abcd1234", name: "Storks", status: "planned", sources: { fabric: "stash", floss: "stash", beads: "stash" }, overrides: {}, extra: {}, created: 1, stitches: 24000,
+  id: "project:abcd1234", name: "Storks", status: "planned", fabric: { from: "stash" }, sources: { floss: "stash", beads: "stash" }, overrides: {}, extra: {}, created: 1, stitches: 24000,
   needs: {
     threads: [{ ref: "dmc:310", brand: "DMC", code: "310", name: "Black", hex: "#000000", metres: 20 }, { ref: "dmc:321", brand: "DMC", code: "321", name: "Red", hex: "#C72B3B", metres: 6 }],
     beads: [{ ref: "bead:00020", brand: "Mill Hill", code: "00020", name: "Royal Blue", hex: "#2A3B8F", beads: 600, pack: 500 }],

@@ -73,7 +73,7 @@ describe("PUT /api/items/:kind/:id with a base rev", () => {
   });
 
   it("a project's needs are never stored from a push — each device works them out (§7.4)", async () => {
-    const p = { id: "project:abcd1234", name: "Owl", status: "wish", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, created: 1, needsAt: 5,
+    const p = { id: "project:abcd1234", name: "Owl", status: "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, created: 1, needsAt: 5,
       needs: { threads: [], beads: [], fabric: { base: "fabric", count: 14, w: 10, h: 10 } } };
     await route.PUT(req("PUT", p, H), ctx("project", p.id));
     const data = pushed.calls[0]![3] as Record<string, unknown>;

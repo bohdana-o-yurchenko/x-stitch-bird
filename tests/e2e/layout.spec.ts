@@ -77,7 +77,7 @@ for (const path of ["/en/patterns", "/en/threads", "/en/beads", "/en/fabrics", "
 // account come in (the storage meter, search and the order are there from the first paint)
 const day = Date.parse("2026-11-01");
 const designs = [1, 2, 3].map((i) => ({ id: `p${i}`, name: `Design ${i}`, w: 40, h: 40, updatedAt: day + i, designer: "Studio" }));
-const projects = [1, 2, 3].map((i) => ({ id: `project:x${i}`, name: `Project ${i}`, status: i === 1 ? "active" : "wish", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: day + i }));
+const projects = [1, 2, 3].map((i) => ({ id: `project:x${i}`, name: `Project ${i}`, status: i === 1 ? "active" : "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: day + i }));
 for (const path of ["/en/patterns", "/en/projects"])
   test(`signed in, ${path}: nothing in the list's head moves`, async ({ page }) => {
     await watchShifts(page);
@@ -101,7 +101,7 @@ test("signed in, a project with a base of its own and a checklist doesn't shift 
   await signedIn(page);
   const later = <T,>(body: T) => new Promise<{ json: T }>((r) => setTimeout(() => r({ json: body }), 900));
   const project = {
-    id: "project:lay00001", name: "Wooden heart", status: "planned", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, created: day,
+    id: "project:lay00001", name: "Wooden heart", status: "planned", sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, created: day,
     fabric: { from: "own", base: "wood", count: 16, label: "heart blank 15 × 15 cm", state: "ordered" },
     checklist: [{ id: "chk:aaaaaaaa", text: "frame 20 × 25" }, { id: "chk:bbbbbbbb", text: "charm ×2", ordered: true }, { id: "chk:cccccccc", text: "ribbon", done: true }],
     needs: { threads: [{ ref: "dmc:310", brand: "DMC", code: "310", name: "Black", hex: "#000000", metres: 20 }], beads: [], fabric: { base: "wood", count: 16, w: 15, h: 15 }, manual: true },

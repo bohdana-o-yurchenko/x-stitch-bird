@@ -57,7 +57,7 @@ describe("one's own things, a list per kind (SPEC §15.69)", () => {
   });
 
   it("a project's progress belongs to it: read by its parent, and removed with the project", async () => {
-    const project = { id: "project:abcd1234", name: "Bird", status: "planned", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: 1 };
+    const project = { id: "project:abcd1234", name: "Bird", status: "planned", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: 1 };
     const day = (d: string) => ({ id: `progress:abcd1234:${d}`, project: project.id, day: d, stitches: 10 });
     await items.changeItems(u1, "project", items.cleanChanges("project", { put: [project] })!);
     await items.changeItems(u1, "progress", items.cleanChanges("progress", { put: [day("2026-11-01"), day("2026-11-02")] })!);

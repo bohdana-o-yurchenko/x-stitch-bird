@@ -96,7 +96,7 @@ describe("a push over a base rev", () => {
   });
 
   it("removing a project tombstones its progress days with it", async () => {
-    const p = { id: "project:abcd1234", name: "Owl", status: "wish", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: 1 };
+    const p = { id: "project:abcd1234", name: "Owl", status: "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: 1 };
     await sync.pushItem(u, "project", p.id, p, 0, tok("p1"));
     await sync.pushItem(u, "progress", "progress:abcd1234:2026-12-01", { id: "progress:abcd1234:2026-12-01", project: p.id, day: "2026-12-01", stitches: 5 } as never, 0, tok("d1"));
     await sync.pushItem(u, "project", p.id, null, 1, tok("p2"));
@@ -165,7 +165,7 @@ describe("the manifest", () => {
   it("counts by phase, and the patterns of projects in progress", async () => {
     await push("dmc:1", t("dmc:1"), 0);
     await patterns.putPattern(u, { app: "xbird", id: "p1", name: "Bird", w: 4, h: 4, pal: [], s: "" } as never);
-    const p = { id: "project:abcd1234", name: "Owl", patternId: "p1", status: "active", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: 1 };
+    const p = { id: "project:abcd1234", name: "Owl", patternId: "p1", status: "active", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: 1 };
     await sync.pushItem(u, "project", p.id, p, 0, tok("p1"));
     const m = await sync.manifest(u);
     expect(m).toMatchObject({ records: { n: 2 }, patterns: { n: 1 }, pictures: { n: 0, bytes: 0 }, inProgress: ["p1"], recent: ["p1"] });

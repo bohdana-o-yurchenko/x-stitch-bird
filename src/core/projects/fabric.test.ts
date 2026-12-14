@@ -62,16 +62,14 @@ describe("the pieces a project could take", () => {
 
 describe("withFabric", () => {
   const p = { ...newProject("p", "Bird"), needsAt: 5 };
-  it("drops needsAt (the needs are worked out again) and keeps the mirror right", () => {
+  it("drops needsAt (the needs are worked out again)", () => {
     const a = withFabric(p, { from: "stash", piece: "stash:x", base: "wood", thickness: 2, label: "x", state: "got", ref: AIDA14.id, name: "Aida" });
     expect(a).not.toHaveProperty("needsAt");
     expect(a.fabric).toEqual({ from: "stash", piece: "stash:x", ref: AIDA14.id, name: "Aida" });
-    expect(a.sources.fabric).toBe("stash");
   });
   it("own: no piece; kit: no piece, label or state", () => {
     expect(withFabric(p, { from: "own", base: "wood", piece: "stash:x", label: "blank", state: "ordered" }).fabric).toEqual({ from: "own", base: "wood", label: "blank", state: "ordered" });
     const k = withFabric(p, { from: "kit", base: "wood", piece: "stash:x", label: "blank", state: "ordered" });
     expect(k.fabric).toEqual({ from: "kit", base: "wood" });
-    expect(k.sources.fabric).toBe("kit");
   });
 });

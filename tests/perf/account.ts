@@ -155,7 +155,7 @@ function projects() {
     const p = makePattern(n), needs = needsOf(p, shoppingList(p)), started = NOW - (720 - n * 15) * DAY;
     const begun = status === "active" || status === "paused" || status === "done";
     const raw: Project = {
-      id: `project:perf${String(n).padStart(4, "0")}`, name: patternName(n), patternId: p.id, status, fabric: { from: "stash" }, sources: { fabric: "stash", floss: n % 2 ? "stash" : "kit", beads: "kit" },
+      id: `project:perf${String(n).padStart(4, "0")}`, name: patternName(n), patternId: p.id, status, fabric: { from: "stash" }, sources: { floss: n % 2 ? "stash" : "kit", beads: "kit" },
       overrides: {}, extra: {}, rank: n, maker: `Designer ${n % 12}`, needs, needsAt: updatedAt(n) + 1, created: started - 30 * DAY,
       ...(begun ? { started, events: [{ day: day(started), status: "active" as Status }, ...(status === "done" ? [{ day: day(started + 200 * DAY), status: "done" as Status }] : [])] } : {}),
       ...(status === "done" ? { finished: started + 200 * DAY } : {}), ...(n < 3 ? { starred: true } : {}),
