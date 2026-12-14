@@ -3156,6 +3156,22 @@
     "piecesN": "{n, plural, one {# piece} other {# pieces}}",
     "signOut": "Sign out",
     "version": "Version",
-    "versionIs": "пташечка {version}"
+    "versionIs": "пташечка {version}",
+    "receivedTitle": "Received",
+    "receivedNone": "Nothing has arrived",
+    "receivedNoneHint": "Share a pattern, a progress file or a picture to this app from Files, Telegram or e-mail.",
+    "kind_pattern": "Pattern",
+    "kind_progress": "Progress",
+    "kind_picture": "Picture",
+    "kind_unknown": "Unknown",
+    "receivedUnknown": "The app can’t use this file: it isn’t a pattern, a progress file or a picture it knows.",
+    "progressHolds": "{days, plural, one {# day} other {# days}} stitched, {n} crosses",
+    "newFromIt": "New project from it",
+    "attachToProject": "Attach to a project",
+    "importInto": "Import into a project…",
+    "addAsPhoto": "Add as a project photo",
+    "pickProject": "Which project?",
+    "noProjectForIt": "No project to put it in — one without a pattern takes a pattern file or a photo.",
+    "attached": "Pattern attached to “{project}”."
   }
 }

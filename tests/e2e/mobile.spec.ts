@@ -257,3 +257,68 @@ test("3.4: Account — one column of cards: who, the room, this device, the vers
   await page.getByTestId("nav-device").click();
   await expect(page).toHaveURL(/\/en\/account#device$/);
 });
+
+// 3.5: Received files — what was shared to the app, from its inbox
+import { readFileSync } from "node:fs";
+import { fixture } from "./helpers";
+
+/** Puts a share in the page's inbox, as the worker does, and returns its id. */
+async function share(page: import("@playwright/test").Page, files: { name: string; type: string; text?: string; base64?: string }[]) {
+  return page.evaluate(async (list) => {
+    const id = `t${Date.now().toString(36)}`;
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const r = indexedDB.open("xbird-inbox", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("files", { keyPath: "id" });
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+    const blobs = list.map((f) => ({ name: f.name, type: f.type, blob: new Blob([f.base64 ? Uint8Array.from(atob(f.base64), (c) => c.charCodeAt(0)) : f.text ?? ""], { type: f.type }) }));
+    await new Promise<void>((resolve) => {
+      const tx = db.transaction("files", "readwrite");
+      tx.objectStore("files").put({ id, at: Date.now(), files: blobs });
+      tx.oncomplete = () => resolve();
+    });
+    db.close();
+    return id;
+  }, files);
+}
+
+test("3.5: Received — a shared .oxs becomes a new project (the dialog, a sheet, taken from the inbox once); a picture, an unknown file and an empty inbox are each said", async ({ page, context }) => {
+  const { server } = await stitcher(context);
+  await page.goto("/en/projects");
+  const oxs = readFileSync(fixture("1.oxs"), "utf8");
+  const id = await share(page, [{ name: "storks.oxs", type: "application/octet-stream", text: oxs }, { name: "photo", type: "", base64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" }, { name: "notes.csv", type: "text/csv", text: "a,b" }]);
+  await page.goto(`/en/receive?id=${id}`);
+  await expect(page.getByTestId("mobile-bar")).toContainText("Received");
+  const cards = page.getByTestId("received-file");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.filter({ hasText: "storks.oxs" })).toHaveAttribute("data-kind", "pattern");
+  await expect(cards.filter({ hasText: "photo" })).toHaveAttribute("data-kind", "picture");
+  await expect(cards.filter({ hasText: "notes.csv" }).getByTestId("received-unknown")).toBeVisible();
+  // a pattern: new project from it
+  await cards.filter({ hasText: "storks.oxs" }).getByTestId("received-new").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const view = page.viewportSize()!;
+  await expect.poll(async () => Math.round((await dialog.boundingBox())!.width)).toBe(view.width);
+  await dialog.getByRole("button", { name: /Create|Add|Save/ }).last().click();
+  await expect(page).toHaveURL(/\/en\/projects\/[a-z0-9]+$/, { timeout: 15_000 });
+  await expect.poll(() => [...server.items("project").values()].some((p) => (p as { file?: { name?: string } }).file?.name === "storks.oxs"), { timeout: 15_000 }).toBe(true);
+  // taken once: the same address again has nothing
+  await page.goto(`/en/receive?id=${id}`);
+  await expect(page.getByTestId("received-empty")).toBeVisible();
+  await page.goto("/en/receive");
+  await expect(page.getByTestId("received-empty")).toBeVisible();
+});
+
+test("3.5: Received — a shared picture is added as a project's photo (offline too)", async ({ page, context }) => {
+  const { server } = await stitcher(context);
+  await page.goto("/en/projects");
+  const id = await share(page, [{ name: "kit.png", type: "image/png", base64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" }]);
+  await page.goto(`/en/receive?id=${id}`);
+  await page.getByTestId("received-photo").click();
+  await expect(page.getByTestId("pick-project")).toBeVisible();
+  await page.getByTestId("pick-project-row").first().click();
+  await expect(page).toHaveURL(/\/en\/projects\/k7m2x9qa$/);
+  await expect.poll(() => String((server.items("project").get("project:k7m2x9qa") as { image?: string } | undefined)?.image ?? ""), { timeout: 15_000 }).toMatch(/^img:/);
+});

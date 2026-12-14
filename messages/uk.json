@@ -3156,6 +3156,22 @@
     "piecesN": "{n, plural, one {# шматок} few {# шматки} other {# шматків}}",
     "signOut": "Вийти",
     "version": "Версія",
-    "versionIs": "пташечка {version}"
+    "versionIs": "пташечка {version}",
+    "receivedTitle": "Отримано",
+    "receivedNone": "Нічого не надійшло",
+    "receivedNoneHint": "Поділіться схемою, файлом прогресу чи картинкою з цим застосунком у Файлах, Telegram або пошті.",
+    "kind_pattern": "Схема",
+    "kind_progress": "Прогрес",
+    "kind_picture": "Картинка",
+    "kind_unknown": "Невідомий",
+    "receivedUnknown": "Застосунок не може використати цей файл: це не схема, не файл прогресу і не картинка, яку він знає.",
+    "progressHolds": "{days, plural, one {# день} few {# дні} other {# днів}} вишивання, {n} хрестиків",
+    "newFromIt": "Новий проєкт із нього",
+    "attachToProject": "Додати до проєкту",
+    "importInto": "Імпортувати в проєкт…",
+    "addAsPhoto": "Додати як фото проєкту",
+    "pickProject": "До якого проєкту?",
+    "noProjectForIt": "Немає проєкту, куди це покласти — проєкт без схеми приймає файл схеми чи фото.",
+    "attached": "Схему додано до «{project}»."
   }
 }

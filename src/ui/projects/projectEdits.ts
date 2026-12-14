@@ -1,7 +1,8 @@
 import { withFabric } from "@/core/projects/fabric";
 import type { ProjectPlan } from "@/core/projects/plan";
 import { keepNeeded, type BeadNeed, type Category, type Needs, type Project, type ProjectFabric, type Source, type ThreadNeed } from "@/core/projects/projects";
-import { projectsStore } from "@/editor/projects";
+import type { Library } from "@/editor/library";
+import { projectsStore, uploadProjectFile, uploadProjectPhoto } from "@/editor/projects";
 
 /*
  * What is done to a project's materials — no layout (mobile plan 2.3). Every change applies to the project as it is by
@@ -61,4 +62,20 @@ export function takeFromStash(id: string, kind: "floss" | "beads", found: (Threa
     for (const f of found) overrides[f.ref] = "stash";
     return { ...q, needs, overrides };
   });
+}
+
+/**
+ * A pattern file kept with a project that has none (mobile plan 3.5, a file shared to the app): read to count it, kept as
+ * it came (on this device at once, sent behind), its picture the project's, its colours the project's needs. `unreadable`:
+ * not a pattern; `full`: no room for it (the room's words are the caller's); `failed`: not kept.
+ */
+export async function attachPatternFile(lib: Library, p: Project, file: File): Promise<"ok" | "unreadable" | { full: { used: number; max: number; size?: number } } | "failed"> {
+  const read = await lib.readFile(file, file.name, p.fabric);
+  if (!read) return "unreadable";
+  const kept = await uploadProjectFile(file);
+  if (!kept) return "failed";
+  if (!("id" in kept)) return { full: kept };
+  const picture = read.preview ? await uploadProjectPhoto(read.preview) : null;
+  const ok = await projectsStore.update(p.id, (q) => keepNeeded({ ...q, file: { id: kept.id, name: file.name, size: file.size, w: read.w, h: read.h }, ...(picture && "id" in picture ? { image: picture.id } : {}), needs: read.needs }));
+  return ok ? "ok" : "failed";
 }

@@ -304,3 +304,28 @@
   .skelUsage { height: 232px !important; }
   .skelPlan { height: 217px !important; }
 }
+
+/* received files */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-touch);
+  margin-top: var(--space-touch);
+}
+.pickList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pickList > li > button {
+  width: 100%;
+  justify-content: flex-start;
+}
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-lg);
+}

@@ -6,7 +6,7 @@ import { dayAtPace, daysBetween, daysLeft, DEFAULT_PACE, paceToFinishBy, today, 
 import type { Project } from "@/core/projects/projects";
 import { putProgress, replaceProgress } from "@/editor/progress";
 import { projectsStore, snapshot } from "@/editor/projects";
-import { pickProgress } from "./progressFile";
+import { pickProgress, readProgressFile } from "./progressFile";
 import { Bars, ProgressLine } from "../charts/Charts";
 import { Modal, cx, ui } from "../common/widgets";
 import { useChange } from "./changes";
@@ -291,8 +291,9 @@ export function useImportProgress() {
   const t = useTranslations("projectsPage");
   const locale = useLocale();
   const run = useChange();
-  return async (p: Project, onError: (text: string) => void) => {
-    const got = await pickProgress();
+  /** `file`: one already in hand (shared to the app); else the picker. */
+  return async (p: Project, onError: (text: string) => void, file?: File) => {
+    const got = file ? await readProgressFile(file).catch(() => "failed" as const) : await pickProgress();
     if (!got) return;
     if (got === "failed") return onError(t("progressFailed"));
     const first = got.days[0]?.day;

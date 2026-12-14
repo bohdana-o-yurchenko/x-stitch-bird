@@ -48,6 +48,8 @@ export const PAGES = definePages({
   threads: { path: "/threads", needs: { signedIn: true }, in: "tabs", order: 20 },
   beads: { path: "/beads", needs: { signedIn: true }, in: "tabs", order: 30 },
   fabrics: { path: "/fabrics", needs: { signedIn: true }, in: "tabs", order: 40 },
+  // files shared to the installed app (mobile plan 3.5): the share target's landing; a laptop shows it too, in its frame
+  receive: { path: "/receive", needs: { roles: ["stitch"] } },
   stitches: { path: "/stitches", needs: { roles: ["design"], orSignedOut: true }, in: "tabs", order: 60, laptop: true },
   check: { path: "/check", needs: {}, in: "tabs", order: 70, laptop: true },
   account: { path: "/account", needs: { signedIn: true }, in: "account", order: 10 },

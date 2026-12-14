@@ -22,6 +22,7 @@ import { MobileShell } from "../mobile/MobileShell";
 import { AccountScreen } from "../mobile/AccountScreen";
 import { FabricsScreen } from "../mobile/FabricsScreen";
 import { OnLaptop } from "../mobile/OnLaptop";
+import { ReceivedScreen } from "../mobile/ReceivedScreen";
 import { StashScreen } from "../mobile/StashScreen";
 import { ProjectsScreen } from "../mobile/ProjectsScreen";
 import { ProjectView } from "../mobile/ProjectView";
@@ -40,6 +41,7 @@ const PAGE: Record<Exclude<AppPageId, "editor">, (rest: string[]) => React.React
   threads: () => <ThreadsEntry kind="thread" />,
   beads: () => <ThreadsEntry kind="bead" />,
   fabrics: () => <FabricsEntry />,
+  receive: () => <ReceivedScreen />,
   stitches: () => <StitchesEntry />,
   check: () => <CheckEntry />,
   account: () => <AccountEntry />,
@@ -51,6 +53,7 @@ const PAGE: Record<Exclude<AppPageId, "editor">, (rest: string[]) => React.React
 const MOBILE: Partial<Record<Exclude<AppPageId, "editor">, (rest: string[], tablet: boolean) => React.ReactNode>> = {
   projects: () => <ProjectsScreen />,
   account: () => <AccountScreen />,
+  receive: () => <ReceivedScreen />,
   threads: () => <StashScreen kind="thread" />,
   beads: () => <StashScreen kind="bead" />,
   fabrics: () => <FabricsScreen />,

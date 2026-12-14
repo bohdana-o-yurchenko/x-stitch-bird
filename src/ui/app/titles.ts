@@ -14,6 +14,7 @@ export const TITLES: Record<AppPageId, string | null> = {
   threads: "threadsPage.title",
   beads: "threadsPage.titleBeads",
   fabrics: "fabricsPage.title",
+  receive: "mobile.receivedTitle",
   stitches: "stitchesPage.title",
   check: "readerCheck.title",
   account: "accountPage.account",
@@ -22,7 +23,7 @@ export const TITLES: Record<AppPageId, string | null> = {
 };
 
 /** Not for search engines: one person's own things, the admin's. */
-export const NOT_INDEXED: readonly AppPageId[] = ["start", "projects", "project", "myStats", "usage", "access"];
+export const NOT_INDEXED: readonly AppPageId[] = ["start", "projects", "project", "myStats", "receive", "usage", "access"];
 
 /** A page's title: its name and the app's. */
 export const titleOf = (name: string) => `${name} — пташечка`;

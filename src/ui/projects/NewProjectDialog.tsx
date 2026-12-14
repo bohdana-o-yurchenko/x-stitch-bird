@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { fabricName } from "@/core/fabrics/fabrics";
 import { emptyNeeds, newProject, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
@@ -47,28 +47,30 @@ const isStarted = (st: Status) => st === "active" || st === "paused" || st === "
  * pattern, a card from the stash takes what's needed: the fabric's count and cut, the colours (ColourRows).
  * `pattern`: started from a pattern; `status`: the one to begin with.
  */
-export function NewProjectDialog({ lib, patterns, makers, pattern: given, status: givenStatus, onCreate, onClose }: {
+export function NewProjectDialog({ lib, patterns, makers, pattern: given, status: givenStatus, file: givenFile, progress: givenProgress, onCreate, onClose }: {
   lib: Library;
   patterns: PatternSummary[];
   /** The manufacturer field's choices (`makerChoices`). */
   makers: readonly string[];
   pattern?: PatternSummary;
   status?: Status;
+  /** A pattern file already in hand (shared to the app, mobile plan 3.5): read and attached as if picked. */
+  file?: File;
+  /** Another app's progress already read (shared to the app): its days logged with the project. */
+  progress?: ImportedProgress;
   onCreate: (p: Project, needs: Needs | null, days?: { day: string; stitches: number }[]) => Promise<boolean>;
   onClose: () => void;
 }) {
   const t = useTranslations("projectsPage");
   const tc = useTranslations("common");
   const td = useTranslations("dialogs");
-  const [step, setStep] = useState<Step>(given ? "about" : "how");
+  const [step, setStep] = useState<Step>(given || givenProgress ? "about" : "how");
   const [picked, setPicked] = useState<PatternSummary | null>(given ?? null);
   const { query, setQuery, fromStash, setFromStash, coverage, shown } = usePatternPicker(lib, patterns);
   const [reading, setReading] = useState(false);
   // a pattern file (SPEC §15.88): read to count it, kept with the project as it came — not one of one's patterns
   const [attached, setAttached] = useState<{ file: File; read: FileRead; src: string | null } | null>(null);
-  const fromFile = async () => {
-    const file = await pickFile(".xbird,.json,.oxs,.xsd");
-    if (!file) return;
+  const attach = async (file: File) => {
     setReading(true);
     const read = await lib.readFile(file, file.name);
     setReading(false);
@@ -78,8 +80,12 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
     setMaker(read.designer ?? "");
     setStep("about");
   };
+  const fromFile = async () => {
+    const file = await pickFile(".xbird,.json,.oxs,.xsd");
+    if (file) await attach(file);
+  };
   // another app's progress (SPEC §15.81), on top of any start: its days, and what it says of the chart
-  const [imported, setImported] = useState<ImportedProgress | null>(null);
+  const [imported, setImported] = useState<ImportedProgress | null>(givenProgress ?? null);
   const addProgress = async () => {
     const p = await pickProgress();
     if (!p) return;
@@ -94,8 +100,8 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
   const dateOf = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
   // without the designing role a project isn't made from one's designs (SPEC §15.80)
   const fromDesigns = !roles || roles.design;
-  const [name, setName] = useState("");
-  const [maker, setMaker] = useState(given?.designer ?? "");
+  const [name, setName] = useState(givenProgress?.name ?? "");
+  const [maker, setMaker] = useState(given?.designer ?? givenProgress?.author ?? "");
   const [image, setImage] = useState<string | null>(null);
   const [needs, setNeeds] = useState<Needs>(emptyNeeds);
   const [picking, setPicking] = useState(false);
@@ -103,7 +109,7 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
   // where each comes from, as the project page's cards: the kit or my stash
   const [sources, setSources] = useState<Record<Category, Source>>({ fabric: "kit", floss: "kit", beads: "kit" });
   const own = useOwnColours(lib);
-  const [status, setStatus] = useState<Status>(givenStatus ?? "wish");
+  const [status, setStatus] = useState<Status>(givenStatus ?? (givenProgress ? "active" : "wish"));
   // started without a progress file: when (finished: the day it was, today by default)
   const [from, setFrom] = useState("");
   const [to, setTo] = useState(today());
@@ -114,6 +120,15 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
     const id = await keepProjectPhoto(file, setNotice, t);
     if (id) setImage(id);
   }, { on: step === "about" && manual && !picking, inDialog: true });
+
+  // a pattern file handed over (shared to the app, mobile plan 3.5): read and attached as if picked, once
+  const handed = useRef(false);
+  useEffect(() => {
+    if (handed.current || !givenFile) return;
+    handed.current = true;
+    void attach(givenFile);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const create = async () => {
     const crosses = Math.round(Number(stitches.replace(/\s/g, "")));
