@@ -1,5 +1,6 @@
 import type { UnderlayData } from "@/core/underlay/underlay";
 import { imageId } from "../blobs";
+import { indexedDbImageRepository } from "../local/indexedDbImages";
 import type { ImageRepository, PictureSync, ReferenceRepository, RefWindowData, UnderlayRepository } from "../ports";
 import { account, accountUsageApi } from "./accountPatterns";
 import { roomLedger } from "./roomLedger";
@@ -63,6 +64,40 @@ async function call(path: string, init: RequestInit = {}, timeout = CALL_TIMEOUT
 const json = (body: unknown): RequestInit => ({ headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const pictureUrl = (id: string) => `/api/pictures/${encodeURIComponent(id)}`;
 const recordsUrl = (patternId: string) => `/api/patterns/${encodeURIComponent(patternId)}/pictures`;
+
+const fullListeners = new Set<(room: { used: number; max: number }) => void>();
+let sending: Promise<void> | null = null;
+
+/**
+ * Pictures added on this device that the account hasn't got (a project's photo or file added offline; mobile plan
+ * 1.3): sent on reconnect and with every catch-up. The blob waits in the images store, marked pending. An upload that
+ * couldn't reach the account stays; one the account has no room for is said (`onFull`) and given up.
+ */
+export const pictureOutbox = {
+  send(images: Pick<ImageRepository, "get" | "pending" | "sent"> = indexedDbImageRepository): Promise<void> {
+    if (sending) return sending;
+    sending = (async () => {
+      await patternsReady();
+      if (!account.signedIn) return;
+      for (const id of (await images.pending?.()) ?? []) {
+        const blob = await images.get(id);
+        if (!blob) continue;
+        if (!(await accountPictureApi.has(id))) {
+          const sent = await accountPictureApi.upload(id, blob);
+          if (typeof sent === "object") {
+            fullListeners.forEach((fn) => fn(sent));
+            // no room: given up (it stays on this device as any picture, not waiting)
+            await images.sent?.(id);
+            continue;
+          }
+          if (!sent) continue;
+        } else roomLedger.uploaded(id);
+        await images.sent?.(id);
+      }
+    })().finally(() => (sending = null));
+    return sending;
+  },
+};
 
 export const accountPictureApi = {
   /** The account's records for the pattern; null when it doesn't have the pattern, undefined when unreachable. */
@@ -161,7 +196,6 @@ export function accountPictures(local: { references: ReferenceRepository; underl
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
   const pulls = new Map<string, Promise<boolean>>();
   const listeners = new Set<(patternId: string) => void>();
-  const fullListeners = new Set<(room: { used: number; max: number }) => void>();
   /** Saves into this browser under way: settling waits for them, as each marks a change to send. */
   const saving = new Set<Promise<unknown>>();
 
@@ -300,6 +334,7 @@ export function accountPictures(local: { references: ReferenceRepository; underl
   async function catchUp() {
     // the sync states come with the pattern stores (B68 step D)
     await patternsReady();
+    await pictureOutbox.send(local.images);
     const dirty = Object.entries(readStates()).filter(([, s]) => s.dirty).map(([id]) => id);
     await Promise.all(dirty.map((id) => serial(id, () => pushNow(id))));
   }

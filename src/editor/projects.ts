@@ -7,13 +7,13 @@ import { today } from "@/core/projects/progress";
 import { stashStore } from "./stash";
 import { wantsStore } from "./wants";
 import type { PatternSummary } from "@/persistence";
-import { accountPictureApi, localImages } from "@/persistence";
+import { account, accountPictureApi, localImages, pictureOutbox } from "@/persistence";
 import { recordStore, type RecordState } from "./sync/recordStore";
 import { progressStore } from "./progress";
 import { imageId } from "@/persistence/blobs";
 import { downscaleToBlob, loadImage } from "@/platform/images";
 import { decodablePicture } from "@/platform/pictures";
-import { checkBytes } from "./room";
+import { checkBytes, notePicture } from "./room";
 
 /*
  * Projects (SPEC §15.71). Their needs are worked out from the pattern when it has changed since (`needsAt`).
@@ -93,8 +93,27 @@ export const stashLook = {
 };
 
 /**
+ * Keeps a picture on this device at once (marked waiting for the account), counted in the room, and sends it behind
+ * (mobile plan 1.3): the project shows from the local copy; offline, it goes up on reconnect. False when it couldn't
+ * be kept here.
+ */
+async function keepForAccount(blob: Blob, id: string): Promise<boolean> {
+  if (!account.signedIn) return false;
+  try {
+    await localImages.put(blob, { kept: true, pending: true });
+  } catch {
+    return false;
+  }
+  notePicture(id, blob.size);
+  // behind: whatever it answers, the picture waits here until it is in the account
+  void pictureOutbox.send().catch(() => {});
+  return true;
+}
+
+/**
  * A kit's photo for a project without a pattern (SPEC §15.71): made at most 1200 px on its long side and kept in the
- * account like a pattern's photos (it counts toward their room). Its id, or why not.
+ * account like a pattern's photos (it counts toward their room). Its id, or why not. Added at once on this device,
+ * sent behind (offline too, 1.3).
  */
 export async function uploadProjectPhoto(file: Blob): Promise<{ id: string } | Full | null> {
   try {
@@ -104,12 +123,9 @@ export async function uploadProjectPhoto(file: Blob): Promise<{ id: string } | F
     // no room in the account: said before anything is sent (QW5), offline too
     const room = await checkBytes(blob.size, id);
     if (!room.ok) return { used: room.used, max: room.max, size: blob.size };
-    const done = await accountPictureApi.upload(id, blob);
-    if (done === true) {
-      urls.set(id, URL.createObjectURL(blob));
-      return { id };
-    }
-    return done || null;
+    if (!(await keepForAccount(blob, id))) return null;
+    urls.set(id, URL.createObjectURL(blob));
+    return { id };
   } catch {
     return null;
   }
@@ -118,23 +134,21 @@ export async function uploadProjectPhoto(file: Blob): Promise<{ id: string } | F
 /** No room in the account for it (SPEC §15.35): what it uses, its most, and what this needed. */
 export type Full = { used: number; max: number; size?: number };
 
-/** A pattern file kept for a project (SPEC §15.88), as it came. Its id, or why not: no room, or not sent. */
+/** A pattern file kept for a project (SPEC §15.88), as it came. Its id, or why not: no room, or not kept. Offline too (1.3). */
 export async function uploadProjectFile(file: Blob): Promise<{ id: string } | Full | null> {
   const blob = new Blob([file], { type: "application/octet-stream" }), id = await imageId(blob).catch(() => null);
   const room = await checkBytes(blob.size, id ?? undefined);
   if (!room.ok) return { used: room.used, max: room.max, size: blob.size };
-  const done = id ? await accountPictureApi.upload(id, blob).catch(() => false) : false;
-  if (done === true) {
-    files.set(id!, blob);
-    return { id: id! };
-  }
-  return done || null;
+  if (!id || !(await keepForAccount(blob, id))) return null;
+  files.set(id, blob);
+  return { id };
 }
 /** Project files read in this tab: not downloaded twice. */
 const files = new Map<string, Blob>();
 /** A project's file; null when the account can't be reached. */
 export async function projectFile(f: Pick<ProjectFile, "id">): Promise<Blob | null> {
-  const blob = files.get(f.id) ?? (await accountPictureApi.download(f.id));
+  // this device's copy first (added offline, or kept for offline), then the account's
+  const blob = files.get(f.id) ?? (await localImages.get(f.id).catch(() => null)) ?? (await accountPictureApi.download(f.id));
   if (blob) files.set(f.id, blob);
   return blob;
 }

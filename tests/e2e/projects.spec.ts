@@ -190,3 +190,38 @@ test("two devices tick different items offline: both ticks stay on both", async 
     await d.context.close();
   }
 });
+
+// mobile 1.3: a kit's photo added offline shows at once, waits on this device, goes up after reconnecting
+test("a project photo added offline is there at once and uploaded after reconnecting", async ({ page, context }) => {
+  const { server } = await account(context, { projects: [project({ patternId: undefined })] });
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  const uploaded: string[] = [];
+  let reachable = false;
+  await context.route("**/api/pictures/**", (r) => {
+    if (!reachable) return r.abort();
+    const id = decodeURIComponent(new globalThis.URL(r.request().url()).pathname.split("/").pop()!);
+    if (r.request().method() === "POST") return r.fulfill({ json: { method: "PUT", url: "https://storage.test/up", headers: {} } });
+    if (r.request().method() === "PUT") {
+      uploaded.push(id);
+      return r.fulfill({ status: 204 });
+    }
+    return r.fulfill({ status: 404, json: {} });
+  });
+  await context.route("https://storage.test/**", (r) => r.fulfill({ status: 200 }));
+  await page.goto(URL);
+  await expect(page.getByTestId("project-status")).toBeVisible();
+  await context.setOffline(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByTitle("More for “Bird”").click();
+  await page.getByRole("menuitem", { name: "Add a photo" }).click();
+  await (await chooser).setFiles({ name: "kit.png", mimeType: "image/png", buffer: png });
+  // there at once, from this device
+  await expect(page.locator("img[src^='blob:']").first()).toBeVisible({ timeout: 15_000 });
+  expect(uploaded).toEqual([]);
+  reachable = true;
+  await context.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect.poll(() => uploaded.length, { timeout: 15_000 }).toBe(1);
+  await expect.poll(() => String(server.items("project").get(ID)?.image ?? ""), { timeout: 15_000 }).toMatch(/^img:/);
+});

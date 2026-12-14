@@ -106,8 +106,15 @@ export interface PdfFile {
  * above — so moving a window or nudging an underlay never rewrites the picture itself.
  */
 export interface ImageRepository {
-  /** `kept`: never collected while marked so (a project's photo: no pattern record names it). */
-  put(blob: Blob, o?: { kept?: boolean }): Promise<string>;
+  /**
+   * `kept`: never collected while marked so (a project's photo: no pattern record names it). `pending`: not in the
+   * account yet — kept (and never collected) until `sent` says it arrived (mobile plan 1.3).
+   */
+  put(blob: Blob, o?: { kept?: boolean; pending?: boolean }): Promise<string>;
+  /** The ids of pictures added here and not yet in the account. */
+  pending?(): Promise<string[]>;
+  /** The account has this picture: it's no longer waiting to go up. */
+  sent?(id: string): Promise<void>;
   /** Only these stay marked kept (the photos the projects use now). */
   keepOnly?(ids: readonly string[]): Promise<void>;
   get(id: string): Promise<Blob | null>;

@@ -22,7 +22,7 @@ export function createPersistence(): Persistence {
 export type * from "./ports";
 export { account, accountApi, accountList, accountPatternApi, accountRevs, accountUsageApi, type AccountUsage } from "./cloud/accountPatterns";
 export { liveApi, versionApi } from "./cloud/livePatterns";
-export { accountPictureApi, pictureIdsOf } from "./cloud/accountPictures";
+export { accountPictureApi, pictureIdsOf, pictureOutbox } from "./cloud/accountPictures";
 export { roomLedger, type LedgerEntry } from "./cloud/roomLedger";
 export { accessApi, type MyAccess } from "./cloud/accountAccess";
 export { fetchUsageTotals, sendUsage } from "./cloud/usage";
