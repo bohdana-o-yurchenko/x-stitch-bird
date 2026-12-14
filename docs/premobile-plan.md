@@ -413,3 +413,29 @@ tests/e2e/stash.spec.ts tests/e2e/prices.spec.ts tests/e2e/editor.spec.ts` (edit
   moved to DONE.
 - **A flaky e2e**: `flows.spec.ts` "Floss: the whole catalogue…" (`list.locator("[data-colour]")` count 0) failed once in a
   158-test run with 6 workers and passed alone and in the next full run. Not related to this work.
+
+---
+
+## Follow-up: what the findings mean for production, and what can be dropped (2026-12-14)
+
+**Production has no projects and no fabrics** (it is v2.5.1: only `Pattern.base` / `.count`). So nothing under "Found
+while implementing" can fail anything there: no stored project exists for the old-shape read, the key-by-key `fabric`
+patch or the mirror to touch. Dev data may be broken freely (the person, 2026-12-14). Nothing in this work changed
+`.xbird`, `SCHEMA`, `XBIRD_VERSION` or SQL.
+
+Consequences for whoever picks this up:
+
+- **Optional cleanup, only if the person asks** — the old-shape support exists only for dev data:
+  - `readProject` (`core/projects/projects.ts`) and the `read: readProject` option on `projectsStore`
+    (`editor/projects.ts`, `editor/sync/recordStore.ts` — the `read` option itself can stay, it is generic);
+  - the legacy branch of `cleanFabric` (`legacy` argument: `sources.fabric`, old `piece`), the `redo` (`needsAt` drop) and
+    the mirror written on `write` (`sources.fabric`, `piece`) — every spot is marked `LEGACY(premobile)`;
+  - their tests: "a project's fabric in its old shape", "a device reads a stored project…" (`projects.test.ts`) and
+    "a project stored before the fabric rework" (`editor/projects.test.ts`);
+  - the BACKLOG line "The project fabric mirror" (§4), which would then be moot.
+  Before removing: reset or delete the dev projects (Neon dev branch and the dev browsers' local data), or they will
+  read without `fabric` and crash the project page. If `sources.fabric` goes, `cleanProject` must stop requiring it
+  (it already does not) and `ProjectPage`/`plan.ts`/`prices.ts` already read `fabric.from`.
+- **If the mirror is kept** (the plan's default): remove it after the release that follows this one, as BACKLOG says.
+- **Not affected either way:** the checklist, the one-off base, `fabric.from`, the three named changes (they are in
+  `SHIPPED`, never rename them once released).
