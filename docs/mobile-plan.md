@@ -324,7 +324,7 @@ storage state (1.11), install (in a browser) / app version (in the app).
   as QW1.
 - While offline: no background retries that burn battery (backoff already in the engine — check it, cap it).
 
-### 3.7 The installed app on Android · S · ✓
+### 3.7 The installed app on Android · S · ✓ `dff4381`
 > **Detail** (written at build). **Install**: Chrome's own prompt where it is offered (the *Install* button in This device), else the steps for the class — on a phone or tablet *Tap the browser menu ⋮ ▸ Install app (or Add to Home screen)* (`install.chromiumPhone`, 2.2), and a browser that can't install says so per class (`install.notHerePhone`: "Chrome on Android can"). **In the app's own window** no install offer is drawn (`DeviceSection` shows "Opened as the app." and now the **version**, `install.versionHere`), and there are no "open in the app" links anywhere (none were ever made); the Account screen has its Version card (3.4). **Install sheet**: the manifest lists **three real screenshots** (`public/screenshots/phone-projects.png`, `phone-stash.png` — 824 × 1830, `form_factor: narrow`; `tablet-projects.png` — 2560 × 1600, `wide`) with per-language captions (`install.shot*`), made of the real mobile screens with sample data by `SHOTS=1 pnpm exec playwright test shots --project=desktop` (`tests/e2e/shots.spec.ts`, skipped otherwise); `manifest.test.ts` checks each file exists with the size the manifest says. **Help**: "The app on your phone" (2.10) covers installing, what is kept (*Clear Chrome data* clears the copy), and sharing files. **Tests**: `mobile.spec` — the phone's install steps in a tab, the manifest's orientation / screenshots / share target and the screenshots' files, the version in the app's window; `manifest.test.ts`.
 - The install from the page (QW6's This device) for phones: Chrome's prompt where it's offered; else the steps (⋮ ▸
   Install app). The texts per class.
@@ -332,7 +332,8 @@ storage state (1.11), install (in a browser) / app version (in the app).
 - Help: "the app on Android" (from 2.10) — what's kept on the phone, that "Clear Chrome data" clears it too, sharing
   files to it.
 
-### 3.8 Before calling it done · M
+### 3.8 Before calling it done · M · ✓ (the real-device pass is the person's)
+> **Detail** (written at build). Every mobile screen is in `layout.spec.ts` on phone and tablet (CLS ≤ 0.01): Projects, a project (base + checklist), Stats and a month, Floss, Beads, Fabrics, Account, Received. `mobile.spec.ts` has every flow of the list: the quick log's − / + with Undo (3.2), the skein − / + with Undo and the Shopping view's Ordered → Received (3.3), a new project from a shared `.oxs` (3.5), a progress file into a project (3.8), offline → change → online → synced (3.8), back closing a sheet first (2.4, 3.2). SPEC §15.105 written. The real-device pass is the person's — the list is in the final report.
 - Every mobile screen in `layout.spec.ts` (phone + tablet), CLS 0.
 - `mobile.spec.ts`: quick log, skein −/+ with Undo, mark ordered, new project from a shared `.oxs` (POST to `/share`
   in the test), progress file into a project, offline → change → online → synced, back button closes a sheet first.

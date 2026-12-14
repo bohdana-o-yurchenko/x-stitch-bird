@@ -341,3 +341,44 @@ test("3.7: in a browser tab This device says how to install on a phone (⋮ ▸ 
   await expect(app.getByTestId("device-installed")).toContainText("Version");
   await expect(app.getByTestId("device-card").getByTestId("device-install")).toHaveCount(0);
 });
+
+// 3.8: the end-to-end flows of the whole
+import { gzipSync } from "node:zlib";
+
+test("3.8: a progress file shared to the app is imported into a project — its days logged, the project's start moved back", async ({ page, context }) => {
+  const { server } = await stitcher(context);
+  await page.goto("/en/projects");
+  const xml = `<?xml version="1.0"?><chart_progress xmlns="http://xrestyky.com/2025/chart_progress"><properties charttitle="Storks" chartwidth="40" chartheight="40" stitchesperinch="14"/><fullstitches>${
+    [["2026-10-12", 3], ["2026-10-21", 2]].map(([d, n]) => Array.from({ length: Number(n) }, (_, i) => `<stitch x="${i}" y="1" palindex="1" stitched_time="${d}T10:00:00"/>`).join("")).join("")
+  }</fullstitches></chart_progress>`;
+  const id = await share(page, [{ name: "storks.opgz", type: "application/octet-stream", base64: gzipSync(Buffer.from(xml)).toString("base64") }]);
+  await page.goto(`/en/receive?id=${id}`);
+  const card = page.getByTestId("received-file");
+  await expect(card).toHaveAttribute("data-kind", "progress");
+  await expect(card).toContainText("2 days stitched, 5 crosses");
+  await card.getByTestId("received-import").click();
+  await page.getByTestId("pick-project-row").first().click();
+  await expect(page).toHaveURL(/\/en\/projects\/k7m2x9qa$/);
+  await expect(page.getByTestId("page-toast")).toContainText("Хрестики");
+  await expect.poll(() => [...server.items("progress").values()].map((p) => (p as { day: string }).day).sort(), { timeout: 15_000 }).toEqual(["2026-10-12", "2026-10-21"]);
+});
+
+test("3.8: offline → a change on the phone → online → synced (the badge says Offline and what waits, then Synced)", async ({ page, context }) => {
+  const { server } = await stasher(context);
+  await page.goto("/en/threads");
+  await page.getByTestId("thread-search").fill("310");
+  await page.getByTestId("stash-view").getByRole("radio", { name: "Stash" }).click();
+  const row = page.locator('[data-testid=stash-row][data-colour="dmc:310"]');
+  await expect(row).toBeVisible();
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", /synced|syncing/, { timeout: 15_000 });
+  await context.setOffline(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+  await row.getByTestId("stepper-dmc:310-inc").click();
+  await expect(row.getByTestId("stepper-dmc:310").locator("output")).toHaveText("1");
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "offline");
+  expect(server.items("stash").has("stash:dmc:310")).toBe(false);
+  await context.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect.poll(() => server.items("stash").get("stash:dmc:310"), { timeout: 20_000 }).toMatchObject({ skeins: 1 });
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced", { timeout: 20_000 });
+});

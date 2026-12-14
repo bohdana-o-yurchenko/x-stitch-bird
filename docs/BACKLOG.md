@@ -31,7 +31,7 @@ publishes no colour lists at all — so the reply decides B25's Kreinik colours 
 
 audit of the libraries!!! 
 
-the hints inside all the charts are cut by the chart's area.  
+~~the hints inside all the charts are cut by the chart's area.~~ — fixed 2026-12-15 (mobile 3.2: a hint stays inside the chart; a tap shows it).  
 
 
 These are in the stash / projects / shopping work that isn't released yet. Easiest first within each group.
@@ -48,7 +48,7 @@ These are in the stash / projects / shopping work that isn't released yet. Easie
   (the same set as the MIT-licensed `sharlagelfand/dmc` and CrossStitchCreator). For a clean record, re-measure it
   later from DMC's skein photos like the other lines.
 
-**The Shopping page — delete it** (decided 2026-12-14): mobile-plan Stage 1, item 1.13.
+~~**The Shopping page — delete it**~~ — done 2026-12-14 (mobile-plan 1.13).
 
 ---
 

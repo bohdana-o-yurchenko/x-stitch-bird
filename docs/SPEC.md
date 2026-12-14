@@ -3611,6 +3611,43 @@ alone (§15.88). Not amounts: nothing is shared between projects, so nothing is 
   (`checklist`), `ui/projects/{useExtras.ts,Extras.tsx}`.
 - Later (BACKLOG): custom lines on the shopping list itself, and a checklist on a pattern (`.xbird`).
 
+### 15.105 The phone and tablet UI, the share target, the Android app (2026-12-15; docs/mobile-plan.md, B69 / QW9)
+- **One app, two layouts.** The device class is decided before the first paint by media queries (`core/nav/formFactor.ts`,
+  `<html data-form>`): **phone** — shortest side under 600 CSS px (a narrow window, or a short one on a touch screen);
+  **tablet** — touch, both sides ≥ 600; **laptop** — the rest. A phone and the installed Android app show the same UI —
+  it depends on the screen, never on "web or app". The server draws both bars, CSS shows one (no flip).
+- **What a phone has**: Projects (groups, large rows, ＋ New project as a full-height sheet), a project (picture, status,
+  progress card with the quick log — a big − / + for today's crosses —, To get, to buy, diary, camera photo), Stats,
+  Floss / Beads / Fabrics (search, gallery · stash · shopping, filters in a sheet or a tablet's left pane, a stepper per
+  colour with Undo, Ordered / Bought / Received), Account and This device, Received. A tablet adds the list beside the
+  open project. **Not on mobile**: the editor, Patterns, Special stitches, reader checks, usage, access — each says
+  "Open this on a laptop" (no editor code loaded). The Shopping page was deleted (1.13): shopping is a project's *To buy*
+  and the stash's Shopping views.
+- **Frame and parts**: `ui/mobile/` — `MobileShell` (TopBar, Drawer, sign-in, toasts), one screen per page, only kit parts
+  at `size="lg"` (48 px), the laptop's logic (`use*.ts`, `projectEdits.ts`, `useShopActions.ts`) and its dialogs (shared:
+  `Modal` is a sheet on a phone); `boundary.test.ts` keeps it off desktop page components. Android back closes the top
+  sheet / drawer / dialog first (`kit/overlays.ts`).
+- **Offline on a phone**: the same as the web (saved on the device at once, synced behind; no special look). Project
+  photos and files are kept on the device (images store, marked pending) and uploaded on reconnect; a pattern deleted
+  offline is sent on reconnect; a session that ended while offline asks to sign in again (an overlay) and the queued changes
+  go up after it; `navigator.storage.persist()` is asked on install and on the first change and This device says the
+  answer. While offline no timer retries; the wait between tries is capped at 5 minutes.
+- **The share target**: the installed app takes files from Android's share sheet (`manifest.share_target`: `POST /share`,
+  `multipart/form-data`, extensions **and** broad MIME types). The service worker answers it — offline too —, keeps the
+  files in `xbird-inbox` (a day), and goes on to `/<locale>/receive?id=…`; never through the server. The **Received**
+  screen takes the entry once and tells each file by its bytes: a pattern (*New project from it*, *Attach to a project*),
+  another app's progress (*Import into a project…*, *New project from it*), a picture (*Add as a project photo*), or says
+  it can't use it. Code: `core/inbox/inbox.ts`, `platform/{inbox,fileKind}.ts`, `ui/install/serviceWorker.ts`,
+  `ui/mobile/{useReceived,ReceivedScreen}`.
+- **The Android app is the one Chrome installs** (a WebAPK; no APK of our own, no Play listing): manifest with
+  `orientation: any`, `display_override`, `launch_handler`, categories and three real screenshots; install from Chrome's
+  prompt or *⋮ ▸ Install app*; Android 12 and newer. Google's sign-in is kept on this site so it returns into the app.
+  Help has "The app on your phone". Out of scope here: marking stitches on the chart, "open with…", iOS, a Play listing
+  (mobile plan Stage 4).
+- **Tests**: `tests/e2e/mobile.spec.ts` (phone + tablet projects), `layout.spec.ts` on all three screens (CLS 0),
+  `formFactor.spec.ts`, unit tests per part. Still by hand on a real phone: install, offline days, the share sheet, Google
+  sign-in in the app, rotate / split screen, low storage, Android 12 and a current one.
+
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
 locations in the stash's form (stored, not asked), other supplies (needles, hoops).
