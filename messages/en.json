@@ -3108,6 +3108,7 @@
     "backfillRunning": "Downloading everything to use offline: {done} of {total}.",
     "backfillPaused": "Paused while offline: {done} of {total}. It goes on when you're back online.",
     "backfillFailed": "{n, plural, one {# item couldn't be downloaded} other {# items couldn't be downloaded}}.",
+    "backfillFailedAny": "The download didn't finish.",
     "backfillReady": "Everything is on this device.",
     "backfillDone": "Everything is on this device — it works offline now."
   }

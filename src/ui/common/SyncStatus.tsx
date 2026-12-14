@@ -221,7 +221,7 @@ function SyncPanel({ engine, status, down }: { engine: SyncEngine; status: Statu
           <p className={s.muted}>
             {down.phase === "running" ? t("backfillRunning", { done: down.done, total: down.total })
               : down.phase === "paused" ? t("backfillPaused", { done: down.done, total: down.total })
-              : down.phase === "failed" ? t("backfillFailed", { n: down.failed })
+              : down.phase === "failed" ? t(down.failed ? "backfillFailed" : "backfillFailedAny", { n: down.failed })
               : t("backfillReady")}
           </p>
           {down.phase === "failed" && <Button size="sm" testId="backfill-retry" onClick={() => backfill.resume()}>{tc("tryAgain")}</Button>}
