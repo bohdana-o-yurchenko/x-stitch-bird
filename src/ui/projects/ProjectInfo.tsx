@@ -74,7 +74,6 @@ export function ProjectInfo({ p, pattern, canEdit, sums }: { p: Project; pattern
             ) : total ? t("stitchesN", { n: total }) : null}
           </Row>
         )}
-        {p.kit && <Row label={t("factKit")}>{p.kit}</Row>}
         {total ? <Row label={t("factTakes")}><StitchesPlan p={p} /></Row> : null}
         {p.started && <Row label={t("factStarted")}>{day(p.started)}</Row>}
         {p.finished && p.status === "done" && <Row label={t("factFinished")}>{day(p.finished)}</Row>}

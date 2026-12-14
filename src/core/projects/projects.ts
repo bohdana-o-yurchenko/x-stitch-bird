@@ -227,8 +227,6 @@ export interface Project {
   events?: { day: string; status: Status }[];
   /** Things to get for this project — a frame, a charm (premobile §2); order as added. */
   checklist?: CheckItem[];
-  /** The kit's name (no longer asked: an old one is shown as a note). */
-  kit?: string;
   note?: string;
   needs: Needs | null;
   /** When the needs were worked out: the pattern's last change then (ms). */
@@ -387,7 +385,7 @@ function cleanChecklist(v: unknown, write?: Writing): CheckItem[] {
 
 const PROJECT_FIELDS = fields(
   "id", "name", "patternId", "file", "fabric", "image", "status", "sources", "overrides", "extra", "subs", "rank", "pins", "starred", "maker",
-  "stitches", "events", "checklist", "kit", "note", "needs", "needsAt", "created", "started", "finished",
+  "stitches", "events", "checklist", "note", "needs", "needsAt", "created", "started", "finished",
 );
 
 /** A project as stored, cleaned; null when it isn't one. Fields of a newer app are kept (B68 §7.5). */
@@ -409,13 +407,13 @@ export function cleanProject(v: unknown, write?: Writing): Project | null {
   const checklist = cleanChecklist(p.checklist, write);
   const created = ms(p.created);
   if (!overrides || !extra || !pins || !subs || (p.needs && !needs) || created === null) return null;
-  const opt = (k: "kit" | "note" | "maker") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: storedText(p[k] as string, k === "maker" ? NAME : NOTE, write, k) } : {});
+  const opt = (k: "note" | "maker") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: storedText(p[k] as string, k === "maker" ? NAME : NOTE, write, k) } : {});
   const time = (k: "needsAt" | "started" | "finished") => (ms(p[k]) ? { [k]: p[k] as number } : {});
   return keepUnknown(p, {
     id: p.id, name: name.trim(), ...(patternId ? { patternId } : {}), ...(image ? { image } : {}), ...(file ? { file } : {}), fabric, status: p.status as Status,
     sources: { floss: s.floss as Source, beads: s.beads as Source },
     overrides, extra, ...(Object.keys(pins).length ? { pins } : {}), ...(Object.keys(subs).length ? { subs } : {}), ...rank, ...stitches,
     ...(p.starred === true ? { starred: true } : {}), ...(events.length ? { events: events as { day: string; status: Status }[] } : {}),
-    ...(checklist.length ? { checklist } : {}), ...opt("kit"), ...opt("maker"), ...opt("note"), needs, ...time("needsAt"), created, ...time("started"), ...time("finished"),
+    ...(checklist.length ? { checklist } : {}), ...opt("maker"), ...opt("note"), needs, ...time("needsAt"), created, ...time("started"), ...time("finished"),
   }, PROJECT_FIELDS);
 }

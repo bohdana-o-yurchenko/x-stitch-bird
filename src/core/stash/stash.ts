@@ -10,7 +10,7 @@ import { NOTE, storedText, type Writing } from "../text/limits";
  * size — and turned into usable metres / beads only for the sums. Pure: the editor stores, the pages show.
  */
 
-/** Floss has no "leftovers": a short length is added as half a metre (decided 2026-12-01); older leftovers read as this. */
+/** Floss has no "leftovers": a short length is added as half a metre (decided 2026-12-01). */
 export const HALF_METRE = 0.5;
 /** Seed bead leftovers ("залишки", usually 10–50 beads): counted as this many. */
 export const SCRAP_BEADS = 30;
@@ -110,9 +110,8 @@ function cleanStashFields(v: unknown, write?: Writing): StashItem | null {
     ...(x.ordered && typeof x.orderedAt === "number" && Number.isFinite(x.orderedAt) && x.orderedAt > 0 ? { orderedAt: Math.round(x.orderedAt) } : {}),
   };
   if (x.what === "thread") {
-    // leftovers saved before floss had only skeins and metres: half a metre each
-    const skeins = int(x.skeins), metres = num(x.metres), scraps = int(x.scraps ?? 0), ordered = cleanOrdered(x.ordered, { skeins: int, metres: num });
-    return skeins === null || metres === null || scraps === null || ordered === null ? null : { id: x.id, what: "thread", ref: x.ref, skeins, metres: metres + scraps * HALF_METRE, ...(ordered ? { ordered } : {}), ...note };
+    const skeins = int(x.skeins), metres = num(x.metres), ordered = cleanOrdered(x.ordered, { skeins: int, metres: num });
+    return skeins === null || metres === null || ordered === null ? null : { id: x.id, what: "thread", ref: x.ref, skeins, metres, ...(ordered ? { ordered } : {}), ...note };
   }
   if (x.what === "bead") {
     const packs = int(x.packs), loose = int(x.loose ?? 0), scraps = int(x.scraps ?? 0), grams = x.grams === undefined ? undefined : num(x.grams);
@@ -272,7 +271,7 @@ export function receive<T extends ThreadStash | BeadStash>(item: T): T {
 /** Orders on their way for longer than this are asked about (BACKLOG B61). */
 export const LATE_ORDER_DAYS = 14;
 
-/** Entries on their way since before `days` ago (those without a date — ordered before dates were kept — count). */
+/** Entries on their way since before `days` ago (one without a valid date counts: better asked than forgotten). */
 export const lateOrders = (items: Iterable<StashItem>, now: number, days = LATE_ORDER_DAYS): StashItem[] =>
   [...items].filter((i) => i.ordered && (i.orderedAt ?? 0) < now - days * 86_400_000);
 
