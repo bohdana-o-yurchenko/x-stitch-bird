@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createTestDb } from "../../tests/support/pgliteDb";
 
 /*
- * B68 016 (§16.2): the routes of before — own floss and beads, special stitches, presets, reader checks, tips — answer
+ * B68 (§16.2, migration 011): the routes of before — own floss and beads, special stitches, presets, reader checks, tips — answer
  * byte for byte what they answered before their data moved into the records. Each scenario's answers were recorded
  * from the code as it was (src/server/__contracts__/*.json, never edited by hand); after the move they must match.
  * Times (a check's `updated`) are the server's own: kept as "a number", not their value.
@@ -39,7 +39,7 @@ async function scenario(name: string, run: (u: string, other: string) => Promise
   await expect(JSON.stringify(answers, null, 1) + "\n").toMatchFileSnapshot(`./__contracts__/${name}.json`);
 }
 
-describe("the routes of before keep their answers (016)", () => {
+describe("the routes of before keep their answers (011)", () => {
   it("own floss and beads", () => scenario("threads", async (u, other) => {
     const a = { id: "custom:a", kind: "thread", brand: "Kreinik", code: "032", name: "Pearl", hex: "#eee8d5", series: "Blending Filament" } as const;
     const b = { id: "custom:b", kind: "bead", brand: "Toho", code: "11-21", name: "", hex: "#C0C0C0", series: "Custom" } as const;

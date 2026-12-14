@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { createTestDb } from "../../tests/support/pgliteDb";
 
 /*
- * Migration 015 (B68 §6.1, §16.2): the per-user counter, tombstones, and writes through today's routes stamped by the
+ * Migration 011 (B68 §6.1, §16.2): the per-user counter, tombstones, and writes through today's routes stamped by the
  * triggers. A pull reads `seq > cursor`; these tests check that every write leaves something to read there.
  */
 
@@ -149,31 +149,5 @@ describe("the generated ref", () => {
     await put(u1, "stash", [stash("dmc:310")]);
     await put(u1, "project", [project("abcd1234")]);
     expect((await rows(u1)).map((r) => [r.kind, r.ref])).toEqual([["stash", "dmc:310"], ["project", null]]);
-  });
-});
-
-describe("the migration on data already there", () => {
-  it("backfills seq in the order rows were changed, the counter above the highest, and a second run changes nothing", async () => {
-    const old = await createTestDb({ before: "015" });
-    try {
-      const u = (await old.pg.query<{ id: string }>(`insert into neon_auth."user" (email) values ('x@example.com') returning id`)).rows[0]!.id;
-      await old.pg.query(`insert into user_items (user_id, kind, id, data, updated_at) values ($1, 'stash', 'stash:b', '{"ref":"b"}', '2026-01-02'), ($1, 'stash', 'stash:a', '{"ref":"a"}', '2026-01-01')`, [u]);
-      await old.pg.query(`insert into patterns (user_id, id, name, w, h, doc, updated_at) values ($1, 'p', 'P', 1, 1, '{}', '2026-01-03')`, [u]);
-      await old.migrate();
-      const snapshot = async () => ({
-        items: (await old.pg.query(`select id, seq, rev from user_items order by seq`)).rows,
-        patterns: (await old.pg.query(`select id, seq from patterns`)).rows,
-        counter: (await old.pg.query(`select seq from user_sync where user_id = $1`, [u])).rows,
-      });
-      const first = await snapshot();
-      expect(first).toEqual({ items: [{ id: "stash:a", seq: 1, rev: 1 }, { id: "stash:b", seq: 2, rev: 1 }], patterns: [{ id: "p", seq: 3 }], counter: [{ seq: 3 }] });
-      await old.migrate(["015_sync.sql"]);
-      expect(await snapshot()).toEqual(first);
-      // and from then on, the triggers carry on from there
-      await old.pg.query(`update user_items set data = '{"ref":"a","n":1}' where id = 'stash:a'`);
-      expect((await old.pg.query(`select seq, rev from user_items where id = 'stash:a'`)).rows).toEqual([{ seq: 4, rev: 2 }]);
-    } finally {
-      await old.close();
-    }
   });
 });

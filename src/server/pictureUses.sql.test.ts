@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createTestDb } from "../../tests/support/pgliteDb";
 
 /*
- * B68 018 (§16.2): `picture_uses` kept by the triggers answers the picture accounting as the LIKE scans of before did,
+ * B68 (§16.2, migration 011): `picture_uses` kept by the triggers answers the picture accounting as the LIKE scans of before did,
  * on the same data — both are run here (the scans as they were), until the scans are gone for good.
  */
 
@@ -19,7 +19,7 @@ let db: Awaited<ReturnType<typeof createTestDb>>, u: string;
 
 const img = (n: number) => `img:${n.toString(16).padStart(32, "0")}`;
 
-/** The scans of before 018, as they were. */
+/** The scans of before `picture_uses`, as they were. */
 async function scanned(userId: string) {
   const inPatterns = `exists (select 1 from patterns p where p.user_id = $1 and (coalesce(p.refs::text, '') || coalesce(p.underlay::text, '')) like '%' || i.id || '%')`;
   const inProjects = `exists (select 1 from user_items u where u.user_id = $1 and u.kind = 'project' and u.deleted_at is null and (u.data ->> 'image' = i.id or u.data -> 'file' ->> 'id' = i.id))`;
@@ -41,7 +41,7 @@ beforeAll(async () => {
 });
 afterAll(() => db.close());
 
-describe("picture_uses (018)", () => {
+describe("picture_uses (011)", () => {
   it("the triggers keep a row for each picture a pattern or a project names — nothing else", async () => {
     const rows = (await db.pg.query<{ picture_id: string; owner_kind: string; owner_id: string }>(`select picture_id, owner_kind, owner_id from picture_uses order by picture_id, owner_id`)).rows;
     expect(rows.map((r) => [r.picture_id.slice(-1), r.owner_kind, r.owner_id])).toEqual([

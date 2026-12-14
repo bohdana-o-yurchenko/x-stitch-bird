@@ -9,7 +9,7 @@ import { listingOf, type PatternHeader } from "@/core/pattern/header";
 /*
  * The records engine's server side (B68 §6–§7): a dumb store of closed items. A push is stored only over the base rev
  * it was made on (409 with the server's copy otherwise); the device redoes its change and pushes again. The pull reads
- * every row changed since a cursor, by the user's counter (migration 015). The server never runs a change.
+ * every row changed since a cursor, by the user’s counter (migration 011). The server never runs a change.
  */
 
 /** Who's writing (§7.8): the device, the change, the app — kept on the row as the change token. */
