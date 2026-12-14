@@ -29,6 +29,8 @@ export function appManifest(locale: string, t: ManifestTexts): MetadataRoute.Man
     // the stores' kind of list: stitching is a hobby, the app a tool for it
     categories: ["lifestyle", "productivity"],
     prefer_related_applications: false,
+    // a link into the app (Google's return after signing in, a shared file) opens the window already there (mobile 2.6)
+    launch_handler: { client_mode: "navigate-existing" },
     background_color: APP_BACKGROUND,
     theme_color: APP_BACKGROUND,
     icons: [

@@ -20,6 +20,8 @@ describe("the installed app's manifest (SPEC §15.50)", () => {
     const m = appManifest("en", texts);
     expect([m.orientation, m.display, m.display_override, m.prefer_related_applications]).toEqual(["any", "standalone", ["standalone", "minimal-ui"], false]);
     expect(m.categories).toEqual(["lifestyle", "productivity"]);
+    // a link into the app (Google's return, a shared file) opens the window that is already there (2.6)
+    expect((m as { launch_handler?: unknown }).launch_handler).toEqual({ client_mode: "navigate-existing" });
     // Android 12 builds the splash from the icon and background_color: both there, and the status bar matches
     expect(m.background_color).toBe(m.theme_color);
     expect(m.icons!.some((i) => i.purpose === "maskable")).toBe(true);

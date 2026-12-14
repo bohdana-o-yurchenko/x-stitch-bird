@@ -206,7 +206,8 @@ into hooks or plain modules that both layouts use:
   `background_color`).
 - Theme colour follows the theme and the offline look (status bar colour).
 
-### 2.6 Sign-in in the app · S
+### 2.6 Sign-in in the app · S · ✓ (the device check is the person's)
+> **Detail** (written at build). What can be made right without a phone: the email code needs no redirect (it signs in inside the app; the field is `autocomplete=one-time-code`). Google leaves the window and must come back into it: `ui/account/signInReturn.ts` makes the callback an address on this site, never the API or another origin (the app's scope is `/`, so Android returns it to the app, not a Chrome tab), and the manifest has `launch_handler: { client_mode: "navigate-existing" }` so a link into the app reuses its window. Tests: `signInReturn.test.ts`, `manifest.test.ts`. **To check on a real Android phone (listed in the final report):** Google sign-in from the installed app returns into the app; the email code works; the session survives killing and reopening the app.
 Backlog prerequisite 7. Check Google and the email code work in the installed app and return into it (not into a
 Chrome tab); fix redirects if not.
 

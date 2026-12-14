@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { cx, Modal, ui } from "../common/widgets";
 import { authClient } from "./authClient";
+import { signInReturn } from "./signInReturn";
 import s from "./account.module.css";
 import { Button, fieldClass } from "../kit";
 
@@ -76,7 +77,7 @@ export function SignInDialog({ onClose, onSignedIn, returnTo, why }: { onClose: 
     onClose();
   };
   const google = async () => {
-    const e = await attempt(() => authClient.signIn.social({ provider: "google", callbackURL: returnTo ? new URL(returnTo, window.location.origin).href : window.location.href }), t("googleFailed"));
+    const e = await attempt(() => authClient.signIn.social({ provider: "google", callbackURL: signInReturn(returnTo, window.location.href) }), t("googleFailed"));
     if (e) setError(e);
   };
   const typeCode = (v: string) => {
