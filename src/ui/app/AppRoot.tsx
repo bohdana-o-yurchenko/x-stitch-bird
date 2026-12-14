@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { inApp, pageAt } from "@/core/nav/pages";
-import { InApp, usePathname, useRouter } from "@/i18n/navigation";
+import { InApp, usePathname } from "@/i18n/navigation";
 import { AccessEntry } from "../admin/AccessEntry";
 import { AccountEntry } from "../account/AccountEntry";
 import { SessionExpiredHost } from "../account/SessionExpiredHost";
@@ -13,7 +13,7 @@ import { FabricsEntry } from "../fabrics/FabricsEntry";
 import { HomeEntry } from "../home/HomeEntry";
 import { PagesShell } from "../home/PagesShell";
 import { StartPage } from "../nav/StartPage";
-import { BuyEntry, ProjectEntry, ProjectsEntry, StatsEntry as MyStatsEntry } from "../projects/ProjectsEntry";
+import { ProjectEntry, ProjectsEntry, StatsEntry as MyStatsEntry } from "../projects/ProjectsEntry";
 import { CheckEntry } from "../readerCheck/CheckEntry";
 import { StatsEntry } from "../stats/StatsEntry";
 import { StitchesEntry } from "../stitches/StitchesEntry";
@@ -31,7 +31,6 @@ const PAGE: Record<Exclude<AppPageId, "editor">, (rest: string[]) => React.React
   threads: () => <ThreadsEntry kind="thread" />,
   beads: () => <ThreadsEntry kind="bead" />,
   fabrics: () => <FabricsEntry />,
-  shopping: () => <BuyEntry />,
   stitches: () => <StitchesEntry />,
   check: () => <CheckEntry />,
   account: () => <AccountEntry />,
@@ -44,9 +43,6 @@ function restOf(path: string): string[] {
   const parts = path.split("/").filter(Boolean);
   return parts.slice(parts[0] === "projects" && parts.length > 1 ? (parts[1] === "stats" ? 2 : 1) : parts.length);
 }
-
-/** Old addresses that moved. */
-const MOVED: Record<string, string> = { "/projects/buy": "/shopping" };
 
 const never = () => () => {};
 
@@ -66,19 +62,13 @@ export function AppRoot() {
 
 function AppPages() {
   const path = usePathname();
-  const router = useRouter();
   const t = useTranslations();
   const at = pageAt(path) as AppPageId | null;
-  const moved = MOVED[path.replace(/\/+$/, "")];
-  useEffect(() => {
-    if (moved) router.replace(moved);
-  }, [moved, router]);
   const title = at ? TITLES[at] : null;
   const name = title ? t(title) : null;
   useEffect(() => {
     document.title = name ? titleOf(name) : t("app.title");
   }, [name, t]);
-  if (moved) return null;
   if (at === "editor") return <><EditorEntry /><SessionExpiredHost /></>;
   const page = at && at in PAGE ? PAGE[at as keyof typeof PAGE](restOf(path)) : <NotFound />;
   return (

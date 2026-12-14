@@ -3259,7 +3259,7 @@ as wanted), with Undo; a project not started yet is being stitched from the file
 - **⋯** in the same order: open first (a project: its pattern, designing only), what's done with it, Delete last.
 - **Empty**: the bird, a title, a line, the way to start.
 
-### 15.84 Shopping, a page of its own (2026-12-02)
+### 15.84 Shopping, a page of its own (2026-12-02) — *deleted 2026-12-14 (mobile plan 1.13): shopping lives in a project's *To buy* tab and the Floss / Beads / Fabrics Shopping views; the text below is history*
 - **Покупки** (`/shopping`; `/projects/buy` leads there) — a tab of stitching, laid out as Floss and Beads: the open
   projects on the left as the brands are (each with how many it lacks; *Усі відкриті* at the bottom), the head (*Що
   купити* and how many, Copy, CSV), the lists — each scrolling on its own.
@@ -3339,8 +3339,7 @@ The map and the plan: `docs/backlog/navigation.md`.
   two by default — over two halves the count (36 ct linen → 18).
 - **Base** (B42, 2026-12-08): *Base…* beside *Choose fabric…* — the editor's own controls (base, count, thickness) for
   the project alone. Plastic and wood come *with the kit*, or **for this project alone** (`from: "own"`, with a short
-  description): a one-off goes *to get → ordered → got it* like a checklist item (§15.104), is listed on Shopping under
-  its project until got, and goes to neither the stash nor Fabrics. Plastic and wood are never from the stash; cloth is
+  description): a one-off goes *to get → ordered → got it* like a checklist item (§15.104), is listed in the project's *To buy* tab until got, and goes to neither the stash nor Fabrics. Plastic and wood are never from the stash; cloth is
   never one's own (leftovers are real: they go through the stash).
 - **Stored** (premobile §4): `Project.fabric` alone says what it's stitched on and where from (`sources` holds floss
   and beads only); no older shape is read — production never had projects. Code: `core/projects/{projects,fabric,extras}.ts`, `ui/projects/useFabricLine.ts`,
@@ -3421,15 +3420,14 @@ One stash; buying is something done to a colour, not a place. Code: `core/stash/
   list).
 - **The shopping list by hand** (`want` items, a list of their own — nothing that sums the stash sees them): a colour
   in a shop unit, or a piece of fabric. From a colour's panel (*Додати до списку покупок*, *Замовлено 1 моток*), the
-  Shopping view's amount, a fabric's panel or Shopping row (a cut, then 🛒). On the Shopping page (all projects) they are rows
+  Shopping view's amount, a fabric's panel or Shopping row (a cut, then 🛒). On a project's *To buy* tab they are rows
   *у вашому списку* with Bought / Ordered and ⋯ *Прибрати зі списку*; bought or ordered, they leave the list. Pieces
   ordered for no project show there on their way.
 - **On its way, on the colour**: in the Stash view the 🚚 chip opens *Отримано · Скасувати замовлення*; the colour's
   panel has the same as buttons.
 - **Orders' dates**: a stash entry's `orderedAt` (the first order of those on their way; optional). Orders on their
-  way over 14 days (or from before dates were kept): one quiet line atop Floss, Beads, Fabrics and Shopping — *2
-  замовлення в дорозі з 18 лист. — прийшло?* *Усе отримано*, *Переглянути* (to Shopping), ✕ for this visit.
-- **The Shopping tab** shows how many orders are on their way.
+  way over 14 days (or from before dates were kept): one quiet line atop Floss, Beads and Fabrics (stitching) — *2
+  замовлення в дорозі з 18 лист. — прийшло?* *Усе отримано*, ✕ for this visit.
 - **Ctrl+Z** (⌘Z) takes back what the toast says was done, while it shows — not from a field being typed in.
 - **Views** of Floss, Beads and Fabrics, stitching: **Галерея · Запаси · Покупки** (designing: *Галерея · Стисло*).
 - **Запаси** (the Stash view; it was *Стисло*): each row's − and + as before (§15.86); the amount between them is typed
@@ -3446,8 +3444,7 @@ One stash; buying is something done to a colour, not a place. Code: `core/stash/
   (and how big), pieces on the list, pieces on their way; a size (the one a project needs first, then the usual cuts),
   🛒 on the list, Bought / Ordered (for the one project that lacks it). Nothing to buy: *Купувати нічого* and *Увесь
   каталог*.
-- **The Shopping page** stays the combined list (all materials, by project, Copy / CSV): its rows use the same
-  controls — the amount to buy as − [n] +, Bought / Ordered.
+- **The combined list** (all materials of every open project) is no page any more (mobile plan 1.13): a project's *To buy* tab has its own, the Shopping views the stash's.
 - **+ Piece** on Fabrics (with *У запасах* on, or in the compact view): fabric and colour (typed, from a list; the
   picked one at first), width × height, Enter — in the stash, with Undo; the size clears for the next.
 

@@ -33,7 +33,7 @@ test("every key in localStorage is registered, and they're small (I13 — only t
   await context.route("**/api/account/access", (r) => r.fulfill({ json: { plan: "pro", admin: true, roles: { design: "use", stitch: "use" } } }));
   await context.route("**/api/usage", (r) => r.fulfill({ json: { patterns: 0, maxPatterns: 500, photos: 0, maxPhotos: 2147483648, plan: "pro" } }));
   await context.route("**/api/sync/pull*", (r) => r.fulfill({ json: { records: [], patterns: [], next: 0, more: false } }));
-  for (const path of ["/en/editor", "/en/patterns", "/en/threads", "/en/beads", "/en/fabrics", "/en/stitches", "/en/projects", "/en/shopping", "/en/check"]) {
+  for (const path of ["/en/editor", "/en/patterns", "/en/threads", "/en/beads", "/en/fabrics", "/en/stitches", "/en/projects", "/en/check"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
   }

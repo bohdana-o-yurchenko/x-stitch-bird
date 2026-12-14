@@ -1,4 +1,4 @@
-// B56: prices — set once (by brand, bead series, cut of fabric), the total on the shopping list and on a project.
+// B56: prices — set once (by brand, bead series, cut of fabric), the total on a project.
 import { expect, test, type Page } from "@playwright/test";
 import { seed, signedInAccount } from "./account";
 
@@ -18,11 +18,11 @@ async function signedIn(page: Page) {
   await page.route("**/api/usage", (r) => r.fulfill({ json: { patterns: 3, maxPatterns: 500, photos: 1, maxPhotos: 2147483648, plan: "pro" } }));
 }
 
-test("prices are set once and summed: the shopping list, a project's to buy and all its materials (B56)", async ({ page }) => {
+test("prices are set once and summed: a project's to buy and all its materials (B56)", async ({ page }) => {
   await signedIn(page);
-  await page.goto("/en/shopping");
-  await expect(page.getByTestId("buy-cost")).toContainText("Set your prices");
-  await page.getByTestId("prices-open").click();
+  await page.goto("/en/projects/abcd1234");
+  await expect(page.getByTestId("project-prices")).toContainText("set prices");
+  await page.getByTestId("project-prices").click();
   await page.getByTestId("prices-currency").selectOption("UAH");
   await page.getByTestId("price-floss-DMC").fill("45");
   await page.getByTestId("price-beads-Mill Hill/Glass Seed").fill("60");
@@ -31,7 +31,6 @@ test("prices are set once and summed: the shopping list, a project's to buy and 
   // 3 + 1 skeins, 2 packs; the fabric (40 × 30 → a 35 × 50 piece) has no price yet
   await expect(page.getByTestId("cost-toBuy")).toContainText(`${4 * 45 + 2 * 60}`);
   await expect(page.getByTestId("cost-toBuy")).toContainText("1 without a price");
-  await page.goto("/en/projects/abcd1234");
   await expect(page.getByTestId("cost-all")).toContainText(`${4 * 45 + 2 * 60}`);
   await expect(page.getByTestId("stitches-plan")).toContainText(`${24000 / 400} days`);
 });

@@ -40,7 +40,6 @@ const TARGETS: Target[] = [
   // the stash's own count in the side list: there only once the stash came
   { name: "Floss (stash)", path: "/en/threads", ready: flossReady, prefs: { "xbird.threadsView": "compact" } },
   { name: "Patterns", path: "/en/patterns", ready: `${noBusy} && ${hasText(patternName(0))}` },
-  { name: "Ordering", path: "/en/shopping", ready: `${noBusy} && ${hasText(patternName(0))}` },
   { name: "Editor 500×650", path: `/en/editor?open=${EDITOR_PATTERN}`, ready: `(window.__xbird?.doc?.id === ${JSON.stringify(EDITOR_PATTERN)}) && !!document.querySelector("[data-entry]")` },
 ];
 

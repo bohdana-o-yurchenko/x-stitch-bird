@@ -38,7 +38,7 @@ const toast = (page: Page) => page.getByTestId("page-toast");
 const undo = (page: Page) => toast(page).getByRole("button", { name: /Undo/ }).click();
 const rows = (page: Page) => page.getByTestId("project-extras").getByTestId("extra-row");
 
-test("a wooden base for this project alone: to get → ordered → got it, listed on Shopping until then, nothing in Fabrics", async ({ page, context }) => {
+test("a wooden base for this project alone: to get → ordered → got it, listed in the project's To buy until then, nothing in Fabrics", async ({ page, context }) => {
   const { server } = await account(context);
   await page.goto(URL);
   await expect(page.getByTestId("project-fabric")).toBeVisible();
@@ -59,10 +59,10 @@ test("a wooden base for this project alone: to get → ordered → got it, liste
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page).first()).toContainText("heart blank");
   await expect(rows(page).first()).toHaveAttribute("data-state", "get");
-  // Shopping lists it under its project
-  await page.goto("/en/shopping");
+  // the project's To buy tab lists it
+  await page.getByTestId("tab-buy").click();
   await expect(page.getByTestId("buy-extras")).toContainText("heart blank");
-  await page.goto(URL);
+  await page.getByTestId("tab-materials").click();
   await rows(page).first().getByTestId("extra-order").click();
   await expect(rows(page).first()).toHaveAttribute("data-state", "ordered");
   await expect(page.getByTestId("fabric-state")).toHaveText("Ordered");
@@ -73,8 +73,8 @@ test("a wooden base for this project alone: to get → ordered → got it, liste
   await undo(page);
   await expect(rows(page).first()).toHaveAttribute("data-state", "ordered");
   await rows(page).first().getByTestId("extra-got").click();
-  await page.goto("/en/shopping");
-  await expect(page.getByTestId("buy-extras")).toHaveCount(0);
+  // got it: nothing left to buy, so no To buy tab
+  await expect(page.getByTestId("tab-buy")).toHaveCount(0);
   // nothing went to the stash or to Fabrics
   expect(server.items("fabric").size).toBe(0);
   expect([...server.items("stash").keys()]).toEqual([]);
