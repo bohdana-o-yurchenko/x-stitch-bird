@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { inApp, pageAt } from "@/core/nav/pages";
+import { inApp, laptopOnly, pageAt } from "@/core/nav/pages";
 import { InApp, usePathname } from "@/i18n/navigation";
 import { AccessEntry } from "../admin/AccessEntry";
 import { AccountEntry } from "../account/AccountEntry";
@@ -18,6 +18,8 @@ import { CheckEntry } from "../readerCheck/CheckEntry";
 import { StatsEntry } from "../stats/StatsEntry";
 import { StitchesEntry } from "../stitches/StitchesEntry";
 import { AppShell } from "./AppShell";
+import { OnLaptop } from "../mobile/OnLaptop";
+import { useFormFactor } from "../hooks/useFormFactor";
 import { ThreadsEntry } from "../threads/ThreadsEntry";
 import { TITLES, titleOf, type AppPageId } from "./titles";
 
@@ -64,15 +66,18 @@ function AppPages() {
   const path = usePathname();
   const t = useTranslations();
   const at = pageAt(path) as AppPageId | null;
+  const form = useFormFactor();
   const title = at ? TITLES[at] : null;
   const name = title ? t(title) : null;
   useEffect(() => {
     document.title = name ? titleOf(name) : t("app.title");
   }, [name, t]);
+  // crossing the line (a window resized, a tablet split) starts the tree again: dialogs close, the stores keep the state
+  if (form !== "laptop" && laptopOnly(at)) return <PagesShell key={form}><OnLaptop /></PagesShell>;
   if (at === "editor") return <><EditorEntry /><SessionExpiredHost /></>;
   const page = at && at in PAGE ? PAGE[at as keyof typeof PAGE](restOf(path)) : <NotFound />;
   return (
-    <PagesShell>
+    <PagesShell key={form}>
       {/* each address its own page (a new project, another year: drawn afresh), under the same bar */}
       <Fragment key={path}>{page}</Fragment>
       <SessionExpiredHost />

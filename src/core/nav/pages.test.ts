@@ -94,3 +94,12 @@ describe("who opens what", () => {
     expect(canOpen("access", me("use", "use"))).toBe("no");
   });
 });
+
+describe("what a phone or tablet doesn't have (mobile 2.2)", () => {
+  it("the editor, Patterns, Special stitches, reader checks, usage and access are laptop-only; the stitching pages are not", async () => {
+    const { laptopOnly, PAGE_IDS } = await import("./pages");
+    expect(PAGE_IDS.filter((id) => laptopOnly(id)).sort()).toEqual(["access", "check", "editor", "patterns", "stitches", "usage"]);
+    expect(laptopOnly(null)).toBe(false);
+    for (const id of ["projects", "project", "myStats", "threads", "beads", "fabrics", "account", "help", "start"] as const) expect(laptopOnly(id), id).toBe(false);
+  });
+});

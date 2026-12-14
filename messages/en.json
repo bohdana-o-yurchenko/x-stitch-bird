@@ -827,7 +827,8 @@
     "storageKept": "Kept on this device — the browser won’t clear it when space runs low.",
     "storageMayClear": "The browser may clear this device’s copy when space runs low — install the app to keep it.",
     "storageMayClearApp": "The browser may clear this device’s copy when space runs low. Your account keeps everything.",
-    "storageUnknown": "This browser can’t say whether it keeps this device’s copy."
+    "storageUnknown": "This browser can’t say whether it keeps this device’s copy.",
+    "chromiumPhone": "Tap the browser menu <b>⋮</b> ▸ <b>Install app</b> (or <b>Add to Home screen</b>)."
   },
   "toolNames": {
     "pencil": "Draw",
@@ -3115,5 +3116,10 @@
     "backfillFailedAny": "The download didn't finish.",
     "backfillReady": "Everything is on this device.",
     "backfillDone": "Everything is on this device — it works offline now."
+  },
+  "mobile": {
+    "onLaptopTitle": "Open this on a laptop",
+    "onLaptopBody": "The chart editor, your patterns, special stitches and reader checks are there. On a phone or tablet you stitch: projects, your stash and stats.",
+    "toProjects": "Go to Projects"
   }
 }

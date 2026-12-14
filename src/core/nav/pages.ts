@@ -31,6 +31,8 @@ export interface Page {
   order?: number;
   /** Where "back" leads. */
   parent?: string;
+  /** Only on a laptop: a phone or tablet is told so (mobile plan 2.2) — nothing of it is loaded there. */
+  laptop?: true;
 }
 
 const definePages = <T extends Record<string, Page>>(p: T): { readonly [K in keyof T]: Page } => p;
@@ -38,19 +40,19 @@ const definePages = <T extends Record<string, Page>>(p: T): { readonly [K in key
 export const PAGES = definePages({
   landing: { path: "/", needs: {} },
   start: { path: "/start", needs: {} },
-  editor: { path: "/editor", needs: { roles: ["design"], orSignedOut: true } },
-  patterns: { path: "/patterns", needs: { roles: ["design"] }, in: "tabs", order: 10 },
+  editor: { path: "/editor", needs: { roles: ["design"], orSignedOut: true }, laptop: true },
+  patterns: { path: "/patterns", needs: { roles: ["design"] }, in: "tabs", order: 10, laptop: true },
   projects: { path: "/projects", needs: { roles: ["stitch"] }, in: "tabs", order: 10 },
   project: { path: "/projects/[id]", needs: { roles: ["stitch"] }, parent: "projects" },
   myStats: { path: "/projects/stats/[[...year]]", needs: { roles: ["stitch"] }, in: "tabs", order: 15 },
   threads: { path: "/threads", needs: { signedIn: true }, in: "tabs", order: 20 },
   beads: { path: "/beads", needs: { signedIn: true }, in: "tabs", order: 30 },
   fabrics: { path: "/fabrics", needs: { signedIn: true }, in: "tabs", order: 40 },
-  stitches: { path: "/stitches", needs: { roles: ["design"], orSignedOut: true }, in: "tabs", order: 60 },
-  check: { path: "/check", needs: {}, in: "tabs", order: 70 },
+  stitches: { path: "/stitches", needs: { roles: ["design"], orSignedOut: true }, in: "tabs", order: 60, laptop: true },
+  check: { path: "/check", needs: {}, in: "tabs", order: 70, laptop: true },
   account: { path: "/account", needs: { signedIn: true }, in: "account", order: 10 },
-  usage: { path: "/stats", needs: { admin: true }, in: "account", order: 20 },
-  access: { path: "/access", needs: { admin: true }, in: "account", order: 30 },
+  usage: { path: "/stats", needs: { admin: true }, in: "account", order: 20, laptop: true },
+  access: { path: "/access", needs: { admin: true }, in: "account", order: 30, laptop: true },
   help: { path: "/help", needs: {}, in: "app", order: 10 },
   helpPage: { path: "/help/[page]", needs: {}, parent: "help" },
   support: { path: "/support", needs: {}, in: "app", order: 20 },
@@ -60,6 +62,8 @@ export type PageId = keyof typeof PAGES;
 /** Where a page is opened from a menu: its path without an optional rest ("/projects/stats/[[...year]]" → "/projects/stats"). */
 export const hrefOf = (id: PageId): string => PAGES[id].path.replace(/\/\[\[\.\.\.[^\]]+\]\]$/, "");
 export const PAGE_IDS = Object.keys(PAGES) as PageId[];
+/** Only on a laptop (the editor, Patterns, Special stitches, reader checks, usage, access): phones and tablets don't have it. */
+export const laptopOnly = (id: PageId | null): boolean => !!id && !!(PAGES[id] as Page).laptop;
 
 /** The person, as the pages see them. `roles` null: not known yet. */
 export interface Visitor {

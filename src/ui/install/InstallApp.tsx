@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Modal, ui, type MenuItem } from "../common/widgets";
 import { Button, Progress } from "../kit";
 import { inAppWindow, installWay, promptInstall, watchInstall, type InstallWay } from "./install";
+import { useFormFactor } from "../hooks/useFormFactor";
 import { NO_COPY, offlineCopy, retrySave } from "./offline";
 import { storageKept } from "@/platform/storageKept";
 
@@ -37,12 +38,13 @@ function InstallDialog({ way, onClose }: { way: InstallWay; onClose: () => void 
 /** What installing gives, and — without the browser's prompt — how to do it in this browser. */
 function InstallWords({ way }: { way: InstallWay | null }) {
   const t = useTranslations("install");
+  const form = useFormFactor();
   const b = (c: ReactNode) => <b>{c}</b>;
   return (
     <div data-testid="install-app">
       <p>{t("what")}</p>
       <p>{t.rich("internet", { b })}</p>
-      {way && way !== "prompt" && <p className={ui.hint}>{t.rich(way, { b })}</p>}
+      {way && way !== "prompt" && <p className={ui.hint}>{t.rich(way === "chromium" && form !== "laptop" ? "chromiumPhone" : way, { b })}</p>}
       {!way && <p className={ui.hint}>{t("notHere")}</p>}
     </div>
   );
@@ -62,6 +64,7 @@ export function DeviceSection({ className }: { className?: string }) {
   const copy = useSyncExternalStore(offlineCopy.subscribe, offlineCopy.get, () => NO_COPY);
   const [asking, setAsking] = useState(false);
   const installed = app || copy.phase !== "none";
+  const form = useFormFactor();
   const kept = useSyncExternalStore(storageKept.subscribe, storageKept.get, () => null);
   // read when the panel is drawn (the answer may have changed: installed since)
   useEffect(() => void storageKept.refresh(), []);
@@ -82,7 +85,7 @@ export function DeviceSection({ className }: { className?: string }) {
       ) : (
         <>
           <p className={ui.hint}>{way ? t("offlineIfInstalled") : t("notHere")}</p>
-          {way && way !== "prompt" && <p className={ui.hint}>{t.rich(way, { b })}</p>}
+          {way && way !== "prompt" && <p className={ui.hint}>{t.rich(way === "chromium" && form !== "laptop" ? "chromiumPhone" : way, { b })}</p>}
           {way !== null && way !== "safari" && (
             <Button size="sm" busy={asking} disabled={way !== "prompt"} testId="device-install"
               onClick={() => {

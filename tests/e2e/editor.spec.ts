@@ -524,7 +524,7 @@ test("the installed app: each language's manifest opens in that language, with i
   }
 });
 
-test("☰ ▸ Install the app… on a laptop: what it gives, that it opens offline too; Install shows the browser's prompt — none on a narrow screen (SPEC §15.50)", async ({ page }) => {
+test("☰ ▸ Install the app… on a laptop: what it gives, that it opens offline too; Install shows the browser's prompt — on every screen size now (SPEC §15.50, mobile 2.2)", async ({ page }) => {
   const install = page.getByRole("menuitem", { name: /^Install the app…/ });
   const dialog = page.getByTestId("install-app");
   // Chrome before it offers its prompt: its own install button
@@ -552,7 +552,8 @@ test("☰ ▸ Install the app… on a laptop: what it gives, that it opens offli
   await page.setViewportSize({ width: 900, height: 900 });
   await openAppMenu(page);
   await expect(page.getByRole("menuitem", { name: /^Source code/ })).toBeVisible();
-  await expect(install).toHaveCount(0);
+  // phones and tablets may install too (mobile 2.2): the item is there on a narrow screen as well
+  await expect(install).toBeVisible();
 });
 
 test("the status bar shows the colour being drawn with; the view switch sits with the zoom", async ({ page }) => {
