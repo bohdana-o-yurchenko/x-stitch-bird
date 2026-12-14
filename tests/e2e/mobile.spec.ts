@@ -70,3 +70,16 @@ test("2.8: a file shared to the installed app is kept on the device by its worke
   expect(entries).toEqual([[{ name: "storks.oxs", type: "application/octet-stream" }, { name: "photo.jpg", type: "image/jpeg" }]]);
   await context.setOffline(false);
 });
+
+// 2.10: the server's text pages (landing, help, privacy, support) fit a phone: nothing sideways, nothing cut off
+for (const path of ["/en", "/uk", "/en/help", "/en/help/draw", "/en/privacy", "/en/support", "/uk/help"])
+  test(`2.10: ${path} fits the screen — no sideways scroll`, async ({ page }) => {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    const over = await page.evaluate(() => {
+      const w = document.documentElement.clientWidth;
+      const wide = [...document.querySelectorAll<HTMLElement>("body *")].filter((e) => e.getBoundingClientRect().right > w + 1 && getComputedStyle(e).position !== "fixed" && !e.closest("[data-allow-overflow]")).slice(0, 5).map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().right)}>${w}`);
+      return { scroll: document.documentElement.scrollWidth - w, wide };
+    });
+    expect(over.scroll, over.wide.join("\n")).toBeLessThanOrEqual(0);
+  });

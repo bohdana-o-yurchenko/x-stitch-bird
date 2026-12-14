@@ -1143,5 +1143,76 @@ export const HELP_EN: HelpTexts = {
         },
       ],
     },
+    {
+      id: "phone",
+      title: "The app on your phone",
+      intro: "What’s there on a phone or tablet, how to install it, what stays on the device, and sharing files to it.",
+      groups: [
+        {
+          title: "What’s there",
+          qs: [
+            {
+              id: "phone-what",
+              q: "What can I do on a phone or tablet?",
+              a: [
+                "Stitch: **Projects** — progress, today’s crosses, the diary, what to get and what to buy, files and photos — and **Floss**, **Beads** and **Fabrics** with your stash and its **Shopping** view, **Stats**, your account.",
+                "It’s the same app and the same account as on a laptop: what you change on one is on the other once it’s online.",
+              ],
+            },
+            {
+              id: "phone-not",
+              q: "Why is there no editor on a phone?",
+              a: [
+                "The chart editor, your patterns, special stitches and reader checks are for a laptop: drawing a chart needs a mouse and room. Open one of them on a phone and it says so.",
+                "A pattern made on a laptop is on your phone through its **project**: **Projects ▸ ＋ ▸** pick it — its picture shows, and what it needs is worked out.",
+              ],
+            },
+          ],
+        },
+        {
+          title: "Install and keep",
+          qs: [
+            {
+              id: "phone-install",
+              q: "How do I install the app on Android?",
+              a: [
+                "In Chrome: **⋮ ▸ Install app** (or **Add to Home screen**) — or **Install** in the sync button’s panel, **This device**. It gets an icon and a window of its own, no browser bar.",
+                "It updates itself with every release: the sync button says when a new version is ready — tap **Reload**.",
+              ],
+            },
+            {
+              id: "phone-offline",
+              q: "Does it work without the internet?",
+              a: [
+                "Installed, it opens and works with no internet at all: changes are kept on the phone and go up to your account when you’re back online. The sync button shows **Offline** and how many changes wait.",
+                "Pictures of projects come down only when you say so — the app asks before downloading them on mobile data.",
+              ],
+            },
+            {
+              id: "phone-keep",
+              q: "Is my work kept on the phone?",
+              a: [
+                "Your account keeps everything; the phone keeps a copy so the app works offline. **This device** in the sync button’s panel says whether the browser will keep that copy.",
+                "**Clear Chrome data** (or uninstalling the app) clears the copy on the phone too. Anything not yet sent is lost then — go online first and wait for **Synced**.",
+              ],
+            },
+          ],
+        },
+        {
+          title: "Sharing files to the app",
+          qs: [
+            {
+              id: "phone-share",
+              q: "How do I send a file to the app from my phone?",
+              a: [
+                "In **Files**, Telegram, e-mail… choose the file ▸ **Share** ▸ **пташечка**. The app opens a **Received** screen with what can be done with it.",
+                "A **pattern** (.oxs, .xsd, .xbird, a chart PDF): **New project from it**, or **Attach to a project**. A **progress file** (Хрестики’s .opgz, Pattern Keeper’s .pk_progress): **Import into a project…**. A **picture**: **Add as a project photo**.",
+                "It works offline too — the file waits on the phone and is saved to your account when you’re back online. A file that isn’t one of these is just said so.",
+              ],
+            },
+          ],
+        },
+      ],
+    },
   ],
 };

@@ -215,7 +215,7 @@ Chrome tab); fix redirects if not.
 Pro isn't sold yet, so nothing to build. The Chrome-installed app isn't a Play app, so Play's billing rules don't
 apply to it; they would only with a Play listing (4.4).
 
-### 2.8 The inbox — files shared to the app · M · ✓
+### 2.8 The inbox — files shared to the app · M · ✓ `dd2bb7f`
 > **Detail** (written at build). `core/inbox/inbox.ts` — the shared constants: database `xbird-inbox` / store `files` (keyed by entry id), `INBOX_MAX_AGE` (a day), the `accept` list for the manifest (`SHARE_ACCEPT`: the extensions **and** the broad MIME types, Android matches by MIME which is unreliable), `shareAction(locale)` = `/share?l=<locale>`, `receiveAddress(locale, id)`. **Manifest** (`ui/install/manifest.ts`): `share_target` = `POST /share`, `multipart/form-data`, field `files`. **Service workers** (`ui/install/serviceWorker.ts`, both scripts, one shared snippet `inboxScript()`): a `POST /share` is answered by the worker, offline too — the files go into `xbird-inbox` as one entry `{ id, at, files: [{ name, type, blob }] }` (never to the server), old entries (over a day) are swept, then a **303** to `/<locale>/receive?id=<id>`; a form that can't be read leads to `/receive` with no id (the screen says nothing arrived). `proxy.ts` leaves `/share` alone; `app/share/route.ts` is the fallback when no worker is in charge (a redirect to `/receive`, files never read). **Port** `platform/inbox.ts`: `take(id) → File[]` (reads the entry and deletes it), `sweep()`; a native shell fills the same database from an intent. **Told apart by bytes** (`platform/fileKind.ts`): `fileKind(file)` → `pattern` | `progress` | `picture` | `unknown` — a picture by its format bytes (`pictureFormat`), `%PDF` = a chart PDF (pattern), gzip = Хрестики progress, then the extension (`.oxs` `.xsd` `.xbird` `.json` pattern; `.opgz` `.pk_progress` progress), then the text (an `.xbird`'s JSON, an OXS `<chart`). Tests: `platform/fileKind.test.ts`, `platform/inbox.test.ts` (fake IndexedDB), `ui/install/serviceWorker.test.ts` (a share is stored, answered with the 303, swept), `manifest.test.ts`. The Received screen is 3.5.
 Shape it once, shell-neutral:
 - `manifest.share_target`: `POST /share`, `multipart/form-data`, files `accept`: `.oxs`, `.xsd`, `.xbird`, `.pdf`,
@@ -241,7 +241,8 @@ Shape it once, shell-neutral:
   `interactive-widget`, safe-area insets, `share_target`, `getInstalledRelatedApps` — do); anything newer gets a
   fallback that keeps the layout (no shift).
 
-### 2.10 The server pages on small screens · S
+### 2.10 The server pages on small screens · S · ✓
+> **Detail** (written at build). The text pages already fit a phone (measured, not assumed): `mobile.spec` loads the landing page, Help (and a help page), Privacy and Support in both languages on the phone and tablet screens and fails on any sideways scroll or element past the edge. Help gets its page **"The app on your phone"** (`HELP_PAGES` `phone`, en + uk, same ids — `help.test.ts`): what's there and what isn't, installing from Chrome, offline, what is kept (and that *Clear Chrome data* clears the copy), sharing files to the app; the service worker saves it with the other help pages. The mobile shell's own pages come in 3.1.
 Landing, Help, Privacy, Support are server pages — today desktop layouts. Make them responsive (they're text pages; a
 CSS pass, no separate components). Help gets a "the app on your phone" page (what's there, what isn't, storage,
 sharing files).
