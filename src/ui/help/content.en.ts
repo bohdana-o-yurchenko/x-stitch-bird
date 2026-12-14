@@ -1155,7 +1155,7 @@ export const HELP_EN: HelpTexts = {
               id: "phone-what",
               q: "What can I do on a phone or tablet?",
               a: [
-                "Stitch: **Projects** — progress, today’s crosses, the diary, what to get and what to buy, files and photos — and **Floss**, **Beads** and **Fabrics** with your stash and its **Shopping** view, **Stats**, your account.",
+                "Stitch: **Projects** — progress, today’s crosses, the diary, what to get and what to buy, files and photos — and **Floss**, **Beads** and **Fabrics** with your stash and its **Shopping** view, **My stats**, your account.",
                 "It’s the same app and the same account as on a laptop: what you change on one is on the other once it’s online.",
               ],
             },

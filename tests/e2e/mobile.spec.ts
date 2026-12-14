@@ -83,3 +83,26 @@ for (const path of ["/en", "/uk", "/en/help", "/en/help/draw", "/en/privacy", "/
     });
     expect(over.scroll, over.wide.join("\n")).toBeLessThanOrEqual(0);
   });
+
+test("3.1: the shell — a bar with ☰ and the page's title; the drawer lists the stitching pages only, marks the current one, closes on Android back first", async ({ page, context }) => {
+  await context.addInitScript(() => localStorage.setItem("xbird.mode", "design"));
+  await signedInAccount(context);
+  // a laptop-only page: said inside the phone's frame (the stitching pages come into it in 3.2 – 3.5)
+  await page.goto("/en/patterns");
+  await expect(page.getByTestId("mobile-bar")).toContainText("My designs");
+  await page.getByTestId("topbar-menu").click();
+  const nav = page.getByTestId("mobile-nav");
+  await expect(nav).toBeVisible();
+  // the pages a phone has: no Patterns, no editor, no Shopping
+  await expect(nav.getByRole("link")).toHaveText(["Projects", "Floss", "Beads", "Fabrics", "My stats", "Account", "This device", "Help"]);
+  await expect(nav.getByTestId("nav-projects")).not.toHaveAttribute("aria-current", "page");
+  expect((await nav.getByTestId("nav-projects").boundingBox())!.height).toBeGreaterThanOrEqual(47);
+  // Android back closes the drawer first
+  await page.goBack();
+  await expect(page.getByTestId("mobile-drawer")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/en\/patterns$/);
+  // the language keeps the page
+  await page.getByTestId("topbar-menu").click();
+  await page.getByRole("radio", { name: "Українська" }).click();
+  await expect(page).toHaveURL(/\/uk\/patterns$/);
+});

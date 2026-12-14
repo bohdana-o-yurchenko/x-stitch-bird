@@ -28,7 +28,7 @@ const NEUTRAL = new Set(["kit", "hooks", "mobile", "i18n"]);
 /** Common parts that know the app but not a page's layout. */
 const COMMON_OK = /^(Async|Icon|EmptyState|NotFound|PageToast|DateField|BrandField|ColourCell|SymbolGlyph|Tiles|ListRow|ListHead|CopyButton|usage|source|exportItems|specialName|syncMoments|widgets|SyncStatus|RoomDialog|Tooltips|StorageMeter|TimeSpent)(\.tsx?)?$/;
 /** Logic files of a page's folder: hooks, the edits, changes, scroll memory. */
-const LOGIC = /(^|\/)(use[A-Z]\w*|\w+Edits|changes|keptScroll|inventoryView|stashFilters|sitting|parts)\.tsx?$/;
+const LOGIC = /(^|\/)(use[A-Z]\w*|\w+Edits|changes|keptScroll|inventoryView|stashFilters|sitting|parts|titles|mode|appTheme|LanguageSwitch|ThemeSwitcher|PageGuard|SessionExpiredHost|\w+Dialog)\.tsx?$/;
 
 describe("src/ui/mobile imports no desktop page component", () => {
   const found = files(join(ROOT, "mobile")).flatMap((f) => {

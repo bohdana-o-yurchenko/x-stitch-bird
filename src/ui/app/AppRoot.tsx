@@ -18,6 +18,7 @@ import { CheckEntry } from "../readerCheck/CheckEntry";
 import { StatsEntry } from "../stats/StatsEntry";
 import { StitchesEntry } from "../stitches/StitchesEntry";
 import { AppShell } from "./AppShell";
+import { MobileShell } from "../mobile/MobileShell";
 import { OnLaptop } from "../mobile/OnLaptop";
 import { useFormFactor } from "../hooks/useFormFactor";
 import { ThreadsEntry } from "../threads/ThreadsEntry";
@@ -39,6 +40,9 @@ const PAGE: Record<Exclude<AppPageId, "editor">, (rest: string[]) => React.React
   usage: () => <StatsEntry />,
   access: () => <AccessEntry />,
 };
+
+/** The pages that have a screen of their own on a phone or tablet (mobile plan Stage 3). */
+const MOBILE: Partial<Record<Exclude<AppPageId, "editor">, (rest: string[]) => React.ReactNode>> = {};
 
 /** The parts of an address a page's own path doesn't name ("/projects/abc" → ["abc"]). */
 function restOf(path: string): string[] {
@@ -73,9 +77,13 @@ function AppPages() {
     document.title = name ? titleOf(name) : t("app.title");
   }, [name, t]);
   // crossing the line (a window resized, a tablet split) starts the tree again: dialogs close, the stores keep the state
-  if (form !== "laptop" && laptopOnly(at)) return <PagesShell key={form}><OnLaptop /></PagesShell>;
+  if (form !== "laptop" && laptopOnly(at)) return <MobileShell key={form}><OnLaptop /></MobileShell>;
   if (at === "editor") return <><EditorEntry /><SessionExpiredHost /></>;
   const page = at && at in PAGE ? PAGE[at as keyof typeof PAGE](restOf(path)) : <NotFound />;
+  // a phone or tablet: a page that has its mobile screen (3.2 – 3.5) is drawn in the phone's frame; one that hasn't yet
+  // keeps the pages' frame until it does
+  const screen = at && at in MOBILE ? MOBILE[at as keyof typeof MOBILE]!(restOf(path)) : null;
+  if (form !== "laptop" && screen) return <MobileShell key={form}><Fragment key={path}>{screen}</Fragment></MobileShell>;
   return (
     <PagesShell key={form}>
       {/* each address its own page (a new project, another year: drawn afresh), under the same bar */}

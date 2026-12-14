@@ -3,5 +3,78 @@
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  padding: var(--space-4, 16px);
+  padding: var(--space-touch);
+}
+
+/* the frame: the bar on top, the page scrolling under it */
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: var(--screen-h);
+  background: var(--bg);
+}
+.scroller {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+/* the main action's place in the bar: there from the first paint */
+.slot {
+  display: inline-flex;
+  min-width: var(--control-lg);
+  min-height: var(--control-lg);
+  align-items: center;
+  justify-content: center;
+}
+
+/* the drawer's content */
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-touch);
+  padding: var(--space-touch);
+}
+.navHead {
+  min-height: var(--control-lg);
+  display: flex;
+  align-items: center;
+}
+.navUser {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.navList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.navRow {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-lg);
+  padding: 0 12px;
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 16px;
+}
+.navRow[aria-current="page"] {
+  background: var(--chosen);
+  color: var(--on-chosen);
+  font-weight: 600;
+}
+.navTools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-touch);
+  padding: var(--space-touch) 12px;
+  border-block: 1px solid var(--line);
 }

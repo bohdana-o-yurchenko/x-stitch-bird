@@ -3120,6 +3120,15 @@
   "mobile": {
     "onLaptopTitle": "Open this on a laptop",
     "onLaptopBody": "The chart editor, your patterns, special stitches and reader checks are there. On a phone or tablet you stitch: projects, your stash and stats.",
-    "toProjects": "Go to Projects"
+    "toProjects": "Go to Projects",
+    "menu": "Menu",
+    "pages": "Pages",
+    "language": "Language",
+    "theme": "Colours",
+    "thisDevice": "This device",
+    "help": "Help",
+    "signIn": "Sign in",
+    "signedInAs": "Signed in as {email}",
+    "close": "Close"
   }
 }
