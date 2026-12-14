@@ -160,3 +160,16 @@
   still read).
 - Safety before the release: stash saves retried, never dropped; record cleaners keep fields a newer app added; a
   length limit on every text field.
+
+**2026-12-14** (`offline-first` branch, not released; plan: `docs/quick-wins-plan.md`)
+- **QW1** *You're offline* said once per tab, only when going from online to offline — no longer after every
+  navigation.
+- **QW2** Shopping view of Floss / Beads / Fabrics: anything can be marked ordered, not only what's needed (the view
+  sets the controls, the filters filter).
+- **QW3** More picture formats, TIFF included (and HEIC where the browser reads it), told apart by their bytes.
+- **QW4** A pattern not on this device, offline: said on the list, the editor isn't opened (no demo pattern).
+- **QW5** The account's limits known and kept everywhere, offline too (SPEC §15.35).
+- **QW6** Install the app from the page: **This device** at the foot of the sync panel; the sync button a round badge.
+- **QW7** Progress while the app is saved for offline and while an update downloads (6 files at a time, 3 tries).
+- **QW8** The installed app on Vercel works offline (it behaved as not installed).
+

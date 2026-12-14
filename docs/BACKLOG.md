@@ -56,38 +56,16 @@ These are in the stash / projects / shopping work that isn't released yet. Easie
   texts, the e2e that open it: `layout`, `storage`, `prices`, perf "Ordering", the `/projects/buy` redirect). To show
   it again: `in: "tabs", order: 50` on `shopping` in `core/nav/pages.ts`, and `review` back to true by default.
 
-GREAT FABric project rework !! 
-projects base / fabric and patern model. 
-at what level the abstraction lives. at what level the actual fabric is specificed. at what level the project allows to select a fabric from a stash. 
-shell we allow adding truly custom items under a project?? 
+**The fabric / project rework** (with B57, B58) — planned in `docs/premobile-plan.md`: a project's fabric in one
+field (a stash piece is its fabric; another count redoes the floss, said with Undo), and a project's checklist for
+anything else (text, ticked, optionally ordered). Decisions D1–D5 there first.
 
 ---
 
 ## 2. Quick wins
 
-rework the install app and sync menu features and the visual 
-
-add more image extentions!!! import TIF! not just png and jpg 
-when i install the app locally - actually i do not see the loading process and prgress. i do not see how many items are need to get loaded. 
-also i need a better install app locally menu. to do that from the page. not from the browser
-if i already have app instlleed locally (via the broswer) and new version appears and is being downlaoded- i also wanna see a notification and loading progress
-if the pattern was not loaded properly. and i go offline 
-and click on the pattern - the default bird pattern gets openeed in editor. and i get error snackbar. expected result - i simly get error and am not navigated to editor 
-WTF. i deployed my offline first branch to vercel. installed the app. went offline. and it behaves as it's not installed at all 
-
-on beads and floss when i swtithc to shopping mode, i expect thtat i would be able to mark everything as 'ordered'. but in reality i cannto unless it'f needed or i manually added it into the shop list
-logic: the view mode (gallery, stash, shoppin) controls the controls. and the filters on the side control the filters!! when i switch to 'shopping' it's nice that 'to buy ' filter gets auto applied. but i shall be able to turn it off and order ANYTHING
-
-i recieve 'you are offline' snackbar notification way too often. i feel it appears after every navigation@@ 
-
-before the release : a proper mobile view!! 
-this will need a separate set of components actually. rearranged web view layout is not ok to use on a mobile device. all the buttons are too small. 
-also the editor shall be hidden from the mobile. 
-but patters - loadded into the memory. so users can edit them on their laptop. sync with the mobile and then track their progress. 
-the offline ui shall revolve around the blackout. very relevant to the ukrainians and revealing to the foreigners 
-
-
-also: the account memory info is not awailable in offline. it SHOULD be. 
+Mobile — planned in `docs/mobile-plan.md` (the phone UI, the installed app on Android, the offline gaps first —
+the account's memory info offline is its 1.4).
 
 New:
 - **B70 Server next to the database — important, don't forget.** Check that Vercel's functions run in the same region
@@ -109,9 +87,9 @@ Older (details below):
 ## 3. Bigger features
 
 New:
-- **B57** A **checklist** under a project (and pattern) for anything. Mill Hill kits have one-off items; adding each as
+- **B57** (projects' part planned: `docs/premobile-plan.md`, the checklist) A **checklist** under a project (and pattern) for anything. Mill Hill kits have one-off items; adding each as
   its own bead isn't useful — they belong to that pattern alone. The shopping list gets the same: custom items. — M
-- **B58** **Fabrics, next step** (the feature isn't ripe yet):
+- **B58** (the model part planned: `docs/premobile-plan.md`) **Fabrics, next step** (the feature isn't ripe yet):
   - fabrics need their colours; find the DMC match for each catalogue fabric by hand;
   - a project can say what it's really stitched on: "the pattern calls for 14 ct plastic, I used 16 ct wood";
   - a custom wooden base that I ordered (shows in shopping like other orders). — M
@@ -158,19 +136,11 @@ Older (details below):
 - **B69 A mobile app for the stitching side** — projects, progress, the stash, shopping. Same data model, same sync
   engine, same server. — XL
 
-**What it needs first**
-1. ~~B68~~ built (2026-12-10, `offline-first`): the local-first data and sync engine — same model, same engine, same
-   server (019 still to come).
-2. ~~B63, B21~~ built (2026-12-10): storage audited, offline working on the web.
-3. The model in `core/` (stash, projects, calculator, progress) usable outside the web app, with no browser-only parts.
-4. **B67** — projects and the stash settled by real use, so the app isn't built on something about to change.
-5. ~~B65~~ built (2026-12-08): the design is settled — one part per kind (B64), no layout shift, one way to wait, fail and change (B65).
-6. **B62** — plans decided: what's free and what's Pro on mobile, and how app stores take payments.
-7. Sign-in that works in an app (Google, email code).
-
-features: 
-app appears when a usrs tries to share a oxs and or xsd and or pdf : there are difernt screens like 'create new project, attach to existing project'
-sharing a progress file also shows 'attach to existing project'
+The plan: **`docs/mobile-plan.md`** (stages, prerequisites, decisions) — the mobile UI for phones and tablets in the
+browser and in the app Chrome installs on Android (no APK of our own for now), no editor and no Patterns page on
+mobile, files shared to the app (a pattern → a new project or attach; a progress file → into a project). Before it:
+`docs/premobile-plan.md` (the project / fabric model), B67, and the items listed in mobile-plan "Before Stage 3".
+Decided 2026-12-14: React Native, an APK of our own and billing (B62) are not needed for it.
 
 
 

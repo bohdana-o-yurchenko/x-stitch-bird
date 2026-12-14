@@ -1,0 +1,369 @@
+# Mobile — the phone and tablet UI, and the app installed on Android (B69 / QW9)
+
+> Written 2026-12-14 on `offline-first`. Replaces QW9's Step 0 (`quick-wins-plan.md`). Nothing here is built yet.
+> Order: **Stage 1** close the offline gaps → **Stage 2** the prerequisites → **Stage 3** the mobile UI and the Android
+> app → **Stage 4** later (marking on the chart, "open with", iOS). Each stage is done when its checks are green.
+> Decided 2026-12-14: no editor and no Patterns page on phones or tablets (app or browser); billing isn't needed
+> before the mobile app; **no APK of our own** — the Android app is the one Chrome installs (WebAPK).
+
+**Effort** as in BACKLOG: XS hours · S ~a day · M 2–4 days · L 1–2 weeks · XL several weeks.
+
+---
+
+## 0. What we're building — in one page
+
+- **One app, two layouts.** Same core, stores, records engine, pattern protocol, sync, service worker, texts. Only the
+  screens, the layout and the touch-sized parts are new. A phone browser and the installed Android app show **the
+  same** mobile UI — the layout depends on the screen, never on "web or app".
+- **Device classes**, decided by a media query before the first paint (no user-agent sniffing, no flip):
+
+  | Class | Rule (CSS px) | UI | Editor |
+  |---|---|---|---|
+  | **phone** | shortest side < 600 | mobile | no |
+  | **tablet** | shortest side ≥ 600, `pointer: coarse` | mobile (wider: two panes) | no |
+  | **laptop** | everything else (today's `pointer: fine` ≥ 1024 and the rest) | today's desktop | yes |
+
+  "Under ~10 inches" can't be measured in inches; Android's own split is 600 dp (phone / tablet), so we use it.
+  The shortest side keeps a phone a phone when it's rotated. Phone and tablet differ only in layout width.
+- **Mobile shows the stitching side:** Projects (progress, quick log, diary, needs, files), Stash (floss, beads,
+  fabrics), Shopping, Stats, Account / This device, Help.
+- **Mobile never shows the editor or the Patterns page.** Patterns reach a phone only through projects: a new
+  project picks from the patterns already on the device (edited on a laptop, synced) — the picker, not the list. A
+  project shows its pattern's picture, never "Edit the chart". An editor address opened on a phone → "Open this on a
+  laptop" (no editor code loaded).
+- **Android: the app Chrome installs** ("Install app" → a WebAPK). No APK of our own, no Play Store listing for now.
+  It must install, work offline and look right as an app (icon, splash, status bar, no browser UI). iOS later.
+- **Android 12 (API 31) and newer** must work. The installed app runs in Chrome, so what matters is the Chrome
+  version, not Android's: current Chrome supports Android 10+, and updates through Play on Android 12. The real limit
+  on old phones is speed and memory (2–4 GB RAM): big project pictures, the
+  offline download, long lists — tested on such a phone, not only on a new one.
+- **Offline first, same rules** as the web: saved on the device at once, synced behind; the offline look themed on the
+  blackout.
+- **Files shared to the app** (Android share sheet) open a "Received" screen with the actions that fit the file.
+
+### How the app gets onto Android
+
+- **"Install app" in Chrome on Android** makes a **WebAPK**: Google builds a real Android package for the site on the
+  fly. It has an icon, its own window, a place in the share sheet (`share_target`), Chrome's storage for the site, and
+  updates with every deploy. Nothing for us to build, sign or publish.
+- **Later, if a Play listing is wanted** (4.4): a Trusted Web Activity — the same app at runtime, packaged by us. Not
+  now (2026-12-14).
+
+| | WebAPK (chosen) | Capacitor (WebView + local bundle) | React Native |
+|---|---|---|---|
+| UI code | the same React DOM, kit, CSS — one mobile UI for web and app | the same, but a second build target (static export; the server shell; SW in a WebView differs) | **all new**: RN has no DOM or CSS — the kit, every screen, the chart renderer rewritten; plus the same mobile UI again for the small-screen web |
+| Data / offline | the same IndexedDB, records engine, service worker | mostly the same | storage rewritten (SQLite / MMKV), sync re-wired; only `core/` TS reusable (after making it browser-free) |
+| Google sign-in | works (it's Chrome) | **Google blocks OAuth in embedded WebViews** — native plugin | native SDK |
+| Updates | every deploy | through the store (or live-update) | through the store (or OTA) |
+| Share sheet → app | `share_target` in the manifest | intent filters | intent filters |
+| "Open with…" (file manager) | no | yes | yes |
+| Storage | Chrome's for the site; kept once `persist()` is granted; wiped by "Clear Chrome data" or uninstall | the app's own; gone on uninstall / "Clear storage" | the app's own |
+| iOS later | not possible → a native shell then | same shell | same code |
+
+**Why not React Native:** you asked for the mobile view to be the same in the app and in a phone browser — RN can't
+give that: it would be a second mobile UI next to the web one, in a different component system, with the offline
+layer rewritten. That's months for what the web app already does, and every feature after it built twice. It wins
+only on native feel and iOS reach; neither is the goal now.
+
+**Why the WebAPK over Capacitor:** same reuse, but no second build, sign-in works, updates ship with the site, nothing
+to publish. Its weak points — no "Open with…", storage inside Chrome — are checked on a real phone (2.1). The inbox and
+storage ports (Stage 2) stay shell-neutral, so a native shell can be added later without touching the screens.
+
+---
+
+## Guardrails (every stage)
+
+- **No second data path.** Mobile screens use the same stores, hooks, `core/`, records engine (`useChange`, outbox),
+  pattern protocol (`rev`, conflict dialog). If a screen needs logic a desktop component holds, move the logic out
+  (2.3) — never copy it.
+- **CLAUDE.md UI rules apply in full**: kit parts only, `Async` for every wait, busy → toast, no layout shift, kit motion
+  only. Mobile parts that don't exist yet are **added to the kit** (2.4), with the kit's API conventions.
+- **Consistent with the web and with itself**: same words (same message keys where the meaning is the same), same
+  tokens, same icons, same order of actions, same toasts and Undo.
+- **Stored data and `.xbird`**: nothing in Stages 1–3 changes their shape, except where marked ⚠ — those follow
+  RELEASING.md (optional fields only) and are **asked first** (memory rule).
+- Neon **dev branch only**; never production.
+- Every new page / list head → an entry in `tests/e2e/layout.spec.ts`, now also in the phone and tablet projects.
+- When a step is done: ✓ here with the commit hash; anything found goes to "Found while implementing" at the end.
+
+---
+
+## Stage 1 — offline gaps and bugs (before any mobile work) · L
+
+A phone goes offline far more often than a laptop, and a blackout can last days. Everything here is a web bug today
+and a data-loss bug on a phone.
+
+| # | What | Where | Effort |
+|---|---|---|---|
+| 1.2 | **Pattern deletes offline never reach the account** (`accountPatternApi.remove` called once). An outbox entry for pattern deletes, sent with the next sync; the pattern stays hidden locally meanwhile. Keeps the pattern protocol (no move into the records engine). | `persistence/cloud/accountPatterns.ts`, `withAccount.remove` | S–M |
+| 1.3 | **Project files and photos need the network to be added.** Keep the blob locally (IndexedDB, as pictures), create the project / attach at once, upload behind with retry; "Not saved" only if the upload finally fails. On a phone this is the camera → project photo path. | `uploadProjectFile`, `uploadProjectPhoto`, `persistence/blobs.ts` | M |
+| 1.4 | **The account's memory (room) offline**: the This device / account panel shows the last known usage offline, marked "as of ‹time›", instead of nothing. | `roomLedger.ts`, `persistence/cloud/usage.ts`, account UI | S |
+| 1.5 | Sync toasts (notices, Problems) in the editor too (it has no `PageToast`). | editor toast host | S |
+| 1.6 | "0 items couldn't be downloaded" shown with nothing failed. | install / backfill panel | XS |
+| 1.7 | Two devices ordering the same colour raise B2 noise (`stash.order` sets `orderedAt`) — make it silent. | `core/stash`, classify | XS–S |
+| 1.8 | Restore it brings back a project but not its progress days. | engine Problems → restore | S |
+| 1.9 | A device offline > 90 days never gets a purged pattern tombstone: on its first pull after that, compare its account-pattern list with the server's and drop what the account no longer has (unless unsent changes → conflict dialog). | pull, `livePatterns.ts` | S |
+| 1.10 | **Long offline, session expired.** Offline the app keeps working on the device; when back online with an expired session: changes stay queued, a sign-in overlay (not a banner), then they send. e2e for it. | session, outbox | S |
+| 1.11 | **Storage that isn't cleared.** `persist()` is asked today (`meta.persistAsked`); make sure it's asked when installed (and on the first edit in a tab), show the answer in This device ("kept on this device" / "the browser may clear it — install the app"), and re-ask after install. | `core/sync/store.ts`, `install/InstallApp.tsx` | S |
+| 1.12 | **A real-phone offline pass** (not only Playwright on a laptop): Android Chrome, install, airplane mode, kill the app, reopen; every app page in both languages; a project change, a stash change, a photo — all synced after the network is back. Write the result here. | manual | S |
+
+**Checks:** typecheck, lint, `pnpm test`; e2e `offline`, `sync`, `patternSync`, `patternDb`, `storage`, `room`,
+`update`, `layout`; new e2e for 1.2 (delete offline → reconnect → gone on device B), 1.3 (photo offline → project
+there at once → uploaded after reconnect), 1.10.
+
+**Note:** Skew Protection is off (Hobby plan, B69 Stage 4). Installed apps on phones stay open for days and run an
+old version until Reload — the RELEASING.md rules (optional fields, `SCHEMA`) must hold strictly (D6).
+
+---
+
+## Stage 2 — the prerequisites · L–XL
+
+### 2.1 Spike: the installed app on a real Android phone · S
+Install the `offline-first` preview from Chrome on a real phone (and a tablet if there is one). Answer, in writing,
+here:
+- Does it open offline? Cold start time?
+- `navigator.storage.persisted()` → true? Does data survive: low storage pressure, a week idle, an app update, a Chrome
+  update? (It doesn't survive "Clear Chrome data" — say so in Help.)
+- Share target: share an `.oxs` / `.xsd` / `.opgz` / `.pk_progress` / photo from Files, Telegram, Gmail, Drive → does
+  the app appear, and what MIME type arrives? (Android matches by MIME; these files usually arrive as
+  `application/octet-stream` or `application/xml` — see 2.8.)
+- Google sign-in and the email code inside the installed app.
+- It looks like an app: no address bar, the icon (maskable) and name right, the splash, the status bar colour, the
+  back gesture, the app in Recents with its own name.
+- All of the above also on an **Android 12** phone (or emulator, API 31, Chrome updated), ideally a low-end one:
+  install, offline, share target, the splash screen (Android 12's system splash), cold start, scrolling a long Floss
+  list.
+
+If storage isn't kept there (`persisted()` false, or data lost), stop and decide (D1) before Stage 3.
+
+### 2.2 One rule for the device class · S
+- `core/nav` or `ui/app`: `formFactor()` — `"phone" | "tablet" | "laptop"` from `matchMedia` (2.1 table), and
+  `useFormFactor()` (`useSyncExternalStore`, `change` listeners).
+- The server shell (`AppShell`) is one copy for every address (B69 Stage 6 guardrail) — so it renders **both** shells'
+  skeletons and CSS shows one (`@media` with the same rule; the query string lives in one place and is shared by CSS
+  via a custom media or a generated class). The client tree (`AppPages`) reads `formFactor()` synchronously on its
+  first render (`AppRoot` already renders pages only in the browser) → no flip.
+- Crossing the line (a tablet split screen, a window resized) swaps the tree; state lives in stores, so nothing is lost;
+  an open dialog closes.
+- Pages mobile doesn't have (`editor`, `patterns`, `stitches`, `check`, `usage`, `access`) → a mobile "Open this on a
+  laptop" screen (kit `Placeholder`, link to Projects). The editor's code is never loaded on phone/tablet (bundle
+  check in a test).
+- `install.ts`: the `LAPTOP` gate becomes "every class" (phones and tablets may install); the install texts per class.
+
+### 2.3 Logic out of the desktop components · M–L
+Today some pages mix data, actions and layout in one `.tsx`. For each page that mobile shows, move what isn't layout
+into hooks or plain modules that both layouts use:
+- Audit, page by page (Projects, a project, Stats, Floss / Beads / Fabrics, Shopping, Account, the New project
+  pattern picker): list what a
+  mobile screen would need that is inside a component (filters, sorting, derived lists, action handlers, `useChange`
+  calls, dialogs' submit logic). Some is done already (`useProjectsPage`, `useProgress`, `changes.ts`).
+- Move it to `use*.ts` next to the page (no JSX). Desktop components then only lay out. No behaviour change — the
+  existing e2e stay green unchanged.
+- Lint boundary: `src/ui/mobile/**` may import kit, `ui/common` parts that are layout-neutral, hooks (`use*.ts`),
+  stores, `core`, `persistence`, `platform` — **not** desktop page components. A test or ESLint rule enforces it.
+
+### 2.4 The kit, extended for touch · M
+- Tokens: `--control-lg` 48 (Android's touch target; ≥ 44 for iOS), `--space-touch`, safe-area insets
+  (`env(safe-area-inset-*)`), `100dvh`.
+- `size?: "sm" | "md" | "lg"` on every control part (`Button`, `IconButton`, `TextField`, `SearchField`,
+  `NumberField`, `Select`, `Checkbox`, `Switch`, `Radio`, `ButtonGroup`, `Chip`, `Tag`, `Menu` items, `DateField`).
+  `lg` = mobile. No copies.
+- New kit parts (added once, used by every mobile screen):
+  - `Drawer` — the burger menu panel (from the side, focus trap, swipe / back to close, kit `slideIn/Back`).
+  - `Sheet` — a bottom sheet (filters, actions, a short form); full-height variant replaces `Modal` on a phone.
+    `common/widgets` `Modal` renders as `Sheet` on phone/tablet — same props, so dialogs are shared, not rewritten.
+  - `TopBar` — burger, title, one primary action, the sync badge.
+  - `ListRow` touch variant (`common/ListRow` `size="lg"`): whole row tappable, swipe actions optional (D5).
+  - `Stepper` — the big −/+ for skeins and today's crosses (one-handed while stitching).
+- Android **back** = close the top sheet / drawer / dialog first, then go back (`history` entries for open overlays).
+- `viewport`: `width=device-width, viewport-fit=cover, interactive-widget=resizes-content` (the keyboard must not
+  cover the field); no zoom-on-focus (inputs ≥ 16 px).
+- `motion.test.ts` stays green: no new keyframes outside the kit.
+
+### 2.5 Manifest and the app's identity · S
+- `orientation: "any"`, `display: "standalone"`, `display_override`, `screenshots` (phone + tablet: Chrome's richer
+  install sheet), `categories`, `share_target` (2.8). `manifest.test.ts` updated.
+- Icons: maskable checked on Android's round / squircle masks; the splash (Android 12 builds it from the icon and
+  `background_color`).
+- Theme colour follows the theme and the offline look (status bar colour).
+
+### 2.6 Sign-in in the app · S
+Backlog prerequisite 7. Check Google and the email code work in the installed app and return into it (not into a
+Chrome tab); fix redirects if not.
+
+### 2.7 Billing — not now
+Pro isn't sold yet, so nothing to build. The Chrome-installed app isn't a Play app, so Play's billing rules don't
+apply to it; they would only with a Play listing (4.4).
+
+### 2.8 The inbox — files shared to the app · M
+Shape it once, shell-neutral:
+- `manifest.share_target`: `POST /share`, `multipart/form-data`, files `accept`: `.oxs`, `.xsd`, `.xbird`, `.pdf`,
+  `.opgz`, `.pk_progress`, images, **and** `application/octet-stream`, `application/xml`, `text/xml`,
+  `application/pdf`, `image/*` (Android matches by MIME, which for these formats is unreliable; the app reads the
+  bytes anyway).
+- The service worker answers `POST /share` (offline too): the files go into an `inbox` store in IndexedDB, then a
+  303 to `/{locale}/receive?id=…`. Never through the server. ⚠ a new IndexedDB store → ask (B69 guardrail), or reuse
+  an existing blobs store with a kind.
+- `platform/inbox.ts` — a port: `take(id) → File[]`; the service worker fills it, a future native shell from an intent.
+- Each file is told apart **by its bytes** (as `readProgressFile` and `platform/pictures.ts` already do): pattern
+  (`.oxs`, `.xsd`, `.xbird`, chart PDF), progress (`.opgz`, `.pk_progress`), picture, unknown.
+- Inbox entries older than a day, or taken, are deleted.
+
+### 2.9 Tests for phones and tablets · S
+- `playwright.config`: projects `phone` (Pixel 7 emulation: 412×915, touch, `isMobile`) and `tablet` (~800×1280,
+  touch); the desktop project stays default.
+- `layout.spec.ts` runs every page in all three; a `mobile.spec.ts` for the mobile flows (Stage 3).
+- A small test for `formFactor()` boundaries (599/600, rotated, coarse/fine).
+- Web features used on mobile must exist in the Chrome an Android 12 phone gets (all of 2.4's — `dvh`,
+  `interactive-widget`, safe-area insets, `share_target`, `getInstalledRelatedApps` — do); anything newer gets a
+  fallback that keeps the layout (no shift).
+
+### 2.10 The server pages on small screens · S
+Landing, Help, Privacy, Support are server pages — today desktop layouts. Make them responsive (they're text pages; a
+CSS pass, no separate components). Help gets a "the app on your phone" page (what's there, what isn't, storage,
+sharing files).
+
+**Stage 2 checks:** typecheck, lint, `pnpm test`, e2e all three projects for `layout`; every existing desktop e2e
+green unchanged (2.3 is a pure move).
+
+---
+
+## Stage 3 — the mobile UI and the Android app · XL
+
+Folder: `src/ui/mobile/` — one screen per app page, plus `MobileShell`. Each screen: kit parts at `size="lg"`, hooks
+from 2.3, `Async` for every wait, toasts for every action. Order = what a stitcher uses most.
+
+### 3.1 The shell · M
+- `TopBar` (☰, the page's title, its main action, sync badge) + `Drawer` (the pages: Projects, Floss, Beads, Fabrics,
+  Shopping, Stats, Account; language; theme; This device; Help). No Patterns, no editor.
+- Scroll positions kept per page (as `keptScroll.ts`); Android back closes overlays first.
+- Tablet: the same shell; lists and details side by side (list | detail) where the width allows.
+- `layout.spec.ts` entries.
+
+### 3.2 Projects and a project · L
+- Projects: groups as today (in progress, queue, finished), large rows with the picture, percent, days left.
+- A project: progress card, **quick log** with `Stepper` (today's crosses, one hand), the diary (days), needs (what's
+  in the stash, what to buy → Shopping), files and photos (camera via `<input capture>`; offline via 1.3), finish.
+- New project: a full-height `Sheet`; its pattern picked from the patterns on the device (synced from a laptop) or
+  from a shared file (3.5). A pattern the account has but the device doesn't yet → downloaded when picked (online),
+  said when offline (as QW4). The pattern's picture shows on the project; no "Edit the chart", no pattern page.
+- Stats: the month view, scaled.
+
+### 3.3 Stash and Shopping · L
+- Floss / Beads / Fabrics: search at the top, filters in a `Sheet`, a row per colour with `Stepper` for skeins;
+  gallery / stash / shopping views via `ButtonGroup` as on the web (same rules as QW2: the view sets the controls,
+  filters filter).
+- Shopping: the list grouped by shop / brand, tap to mark ordered / bought, Undo.
+
+### 3.4 Account and This device · S
+Sign in / out, plan, room (1.4), devices, the download for offline (D4 of B69: phones ask before downloading pictures),
+storage state (1.11), install (in a browser) / app version (in the app).
+
+### 3.5 Received files (the share sheet) · M
+`/receive?id=` — a mobile screen (the hook shared with a desktop one, if laptops ever get "open with"). Per file:
+- **Pattern** (`.oxs`, `.xsd`, `.xbird`, chart PDF): *New project from it* · *Attach to a project* (a project
+  without a pattern). The pattern is saved like any project's pattern (synced; on a laptop it's in Patterns).
+- **Progress** (`.opgz`, `.pk_progress`): *Import into a project…* (pick one; the existing import, SPEC §15.81) ·
+  *New project from it* when it carries its pattern.
+- **Picture**: *Add as a project photo* (pick the project).
+- **Unknown / unreadable**: said, nothing else. Several files: a list, each with its actions.
+- Works offline (the inbox is local; account saving follows the usual sync).
+
+### 3.6 The offline look — the blackout · S–M (texts and look need D2)
+- When offline (the existing sync status, not a new detector): the top bar goes dark ("lights out"), a small candle /
+  bird icon in the sync badge, the theme colour of the status bar follows. Dark also saves an OLED phone's battery —
+  the practical reason, not just the mood.
+- Texts, uk / en, short, calm, not alarming: *"Світла немає — пташечка працює. Все збережеться тут і полетить, коли
+  повернеться зв'язок."* / *"No power, no internet — still working. Everything is kept here and goes up when you're
+  back online."* (once per tab, as QW1; the sync panel says it in full).
+- Kit motion only; the theme swap is token values (`[data-offline]`), no new keyframes.
+- While offline: no background retries that burn battery (backoff already in the engine — check it, cap it).
+
+### 3.7 The installed app on Android · S
+- The install from the page (QW6's This device) for phones: Chrome's prompt where it's offered; else the steps (⋮ ▸
+  Install app). The texts per class.
+- In the app: no browser-only things (no "install" offers, no "open in the app" links); the version in This device.
+- Help: "the app on Android" (from 2.10) — what's kept on the phone, that "Clear Chrome data" clears it too, sharing
+  files to it.
+
+### 3.8 Before calling it done · M
+- Every mobile screen in `layout.spec.ts` (phone + tablet), CLS 0.
+- `mobile.spec.ts`: quick log, skein −/+ with Undo, mark ordered, new project from a shared `.oxs` (POST to `/share`
+  in the test), progress file into a project, offline → change → online → synced, back button closes a sheet first.
+- Real-device pass (as 1.12) on an Android 12 phone and a current one, the app installed from Chrome: install,
+  looks like an app (2.1 list), offline days (simulated), share from Files and Telegram, rotate, split screen, low
+  storage.
+- SPEC: a §15.x for the mobile UI, the share target, the Android app.
+
+---
+
+## Stage 4 — later (each needs a go)
+
+- **4.1 Marking stitches on the chart** (cells done, like Pattern Keeper) · L — ⚠ new project data (marked cells,
+  synced). Progress today is crosses per day; marking is a new model → ask first, optional fields, its own plan.
+- **4.2 "Open with…" from a file manager** · M — needs an APK of our own (4.4): a small native activity (intent filters
+  by extension / MIME) feeding the same inbox (2.8).
+- **4.3 iOS** · L — no TWA and no share target in Safari PWAs → a native shell (Capacitor) using the same inbox and
+  storage ports; App Store rules for payments.
+- **4.4 A Play Store app** · S–M — a Trusted Web Activity (Bubblewrap): the same app at runtime, our package and
+  signing key, `assetlinks.json`, a listing. Then: Play Billing rules for Pro (B62), and the double install (the
+  Chrome app + the Play app: two icons, one data — `related_applications` + `prefer_related_applications`,
+  `getInstalledRelatedApps()` to hide "Install"; uninstalling one may offer to clear the shared data).
+- **4.5 `core/` usable outside the web app** (backlog prerequisite 3) — only for a native shell that stops running the
+  web app as is.
+
+---
+
+## Order and effort
+
+| Stage | Effort | Before the release of mobile? |
+|---|---|---|
+| 1 Offline gaps | L | yes, all |
+| 2.1 real-phone spike | S | yes, first in Stage 2 |
+| 2.2–2.5, 2.9 class, logic out, kit, manifest, tests | L–XL | yes |
+| 2.6 sign-in, 2.8 inbox, 2.10 server pages | M | yes |
+| 3.1–3.4 shell and screens | L–XL | yes |
+| 3.5 received files | M | yes (it's what makes it an app) |
+| 3.6 blackout look | S–M | yes |
+| 3.7 the installed app on Android | S | yes |
+| 3.8 tests, SPEC | M | yes |
+| 4.x | — | no |
+
+### Before Stage 3 — from BACKLOG (checked 2026-12-14)
+
+Mobile screens are built on the projects / stash / shopping model; these change that model or those screens, so they
+go first (or are decided first):
+
+| Item | Why before mobile | When |
+|---|---|---|
+| **The fabric / project rework + B57 + B58** — planned in `docs/premobile-plan.md` (materials, a project's base, supplies) | changes the project model, the project page and Shopping — the main mobile screens | built before 3.2 / 3.3 |
+| **The Shopping page decision** (hidden 2026-12-10) | the mobile drawer lists Shopping — keep, fold into Floss / Beads / Fabrics, or delete | before 3.1 |
+| **Chart hints cut by the chart's area** (BACKLOG §1) | the Stats charts are shown on mobile; fix once, and the hints need tap (no hover on touch) | Stage 2 (with 2.4) |
+| **B67** projects and the stash by real use | so Stage 3 isn't built on screens about to change | alongside Stages 1–2 |
+| **B70** functions in the database's region | every sync request pays the distance twice — worse on mobile networks | Stage 1 (XS, a settings check) |
+| **B7** `.xbird` / `.oxs` opened from the computer (`file_handlers`) | not required, but it's the desktop side of the inbox (2.8): same receive hook, cheap together | optional, with 2.8 |
+
+Not prerequisites: B62 billing (decided: not needed), BACKLOG §5's "core/ outside the web app" (not needed — the
+installed app runs the web app), B9 preferences in the account (nice on a second device, not required), B66 birds
+(`EmptyState` works without them), 019, the editor items (B8, B12–B31: the editor isn't on mobile).
+
+---
+
+## Decisions for the person
+
+- **D1 — decided 2026-12-14:** the app Chrome installs (WebAPK); no APK of our own, no React Native. Reopened only
+  if 2.1 finds the storage isn't kept.
+- **D2 — the blackout look**: how far (bar only, or the whole app dark while offline), the icon, the final texts.
+  *Recommendation:* bar + status bar + the sync badge; the rest keeps the person's theme.
+- **D5 — swipe actions on rows** (e.g. swipe to mark ordered) or taps only. *Recommendation:* taps only first; swipes
+  hide actions and conflict with the back gesture.
+- **D6 — old installed copies**: phones keep the app open for days on an old version. Skew Protection needs Vercel
+  Pro; without it, the RELEASING.md rules must hold strictly. Decide before the mobile release.
+- **D7 — the phone/tablet line**: 600 px shortest side, as Android. Confirm (a small 8" tablet would get the tablet
+  layout, a big phone held sideways stays a phone).
+
+---
+
+## Found while implementing
+
+- (nothing yet)

@@ -19,8 +19,8 @@ Implemented, not committed. Checks: `pnpm typecheck`, `pnpm lint`, `pnpm test` (
 | QW5 limits everywhere, offline | ✓ done — `core/access/room.ts` (rule, 5 MB overshoot), `editor/room.ts` (room on the device), `persistence/cloud/roomLedger.ts`, `ui/common/RoomDialog.tsx`; SPEC §15.35 rewritten |
 | QW6 install from the page | ✓ done — **This device** at the foot of the sync panel (`DeviceSection` in `install/InstallApp.tsx`; moved from the Account page, 2026-12-14). The sync button is now a round badge (kit `IconButton kind="badge"`), the storage pill's height and line |
 | QW7 save / update progress | ✓ done — the worker saves 6 at a time, tries a file 3 times, tells every window; bar + toasts in the sync status |
-| QW8 Vercel offline bug | ✗ not started — needs a preview deploy and DevTools on it (Step 1). QW7's pool + retries remove one suspect |
-| QW9 mobile | ✗ not to be done now (2026-12-14) |
+| QW8 Vercel offline bug | ✓ resolved (2026-12-14, said by the person) |
+| QW9 mobile | → `docs/mobile-plan.md` (and `docs/premobile-plan.md` before it) |
 
 Deviations from the plan, on purpose:
 - QW7: every file stays required (no "optional" help pages / fonts): the fonts are needed for PDFs offline, and the
