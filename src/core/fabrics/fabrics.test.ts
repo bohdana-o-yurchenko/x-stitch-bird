@@ -13,10 +13,9 @@ describe("real fabrics (SPEC §15.69)", () => {
     expect(lugana).not.toHaveProperty("material");
   });
 
-  it("ids from before the keys were frozen (names, 2026-12-09) still find their fabric; others are kept as they are", () => {
-    expect(canonicalFabricId("fabric:zweigart-lugana-25/101")).toBe("fabric:zweigart-3835/101");
-    expect(catalogueFabric("fabric:zweigart-fein-aida-18/Ecru")?.id ?? null).toBe(null);
-    expect(catalogueFabric("fabric:zweigart-fein-aida-18/100")).toMatchObject({ article: "3793", code: "100" });
+  it("an id finds its fabric; one that isn't the catalogue's is kept as it is", () => {
+    expect(catalogueFabric("fabric:zweigart-3793/100")).toMatchObject({ article: "3793", code: "100" });
+    expect(catalogueFabric("fabric:zweigart-3793/Ecru")?.id ?? null).toBe(null);
     for (const id of ["fabric:zweigart-3835/101", "fabric:own-abcd1234", "fabric:dmc-aida-14/712"]) expect(canonicalFabricId(id)).toBe(id);
   });
 

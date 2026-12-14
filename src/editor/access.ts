@@ -20,8 +20,7 @@ function keptFor(user: string): MyAccess | null {
       kept = null;
     }
   }
-  // an answer from before roles (its features) isn't one
-  return kept?.user === user && kept.access?.roles ? kept.access : null;
+  return kept?.user === user ? kept.access : null;
 }
 function keep(user: string, access: MyAccess) {
   kept = { user, access };

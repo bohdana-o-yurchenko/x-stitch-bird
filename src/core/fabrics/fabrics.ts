@@ -54,7 +54,7 @@ export const FABRICS: readonly Fabric[] = (data as Row[]).flatMap(({ maker, colo
     }));
 });
 
-/** Keys retired from the catalogue → the key now (`zweigart-lugana-25` → `zweigart-3835`, ids of 2026-12-09). */
+/** Keys retired from the catalogue after they shipped → the key now (`data/aliases.json`; none yet). */
 const ALIASES: Readonly<Record<string, string>> = aliases;
 
 /**
