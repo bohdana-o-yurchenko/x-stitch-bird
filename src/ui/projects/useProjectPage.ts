@@ -1,0 +1,73 @@
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { lacksOf } from "@/core/projects/plan";
+import { isOpen, type Project, type Status } from "@/core/projects/projects";
+import { projectsStore } from "@/editor/projects";
+import { changeStatus } from "@/editor/queue";
+import { showToast } from "../common/PageToast";
+import { usePastedImage } from "../hooks/usePastedImage";
+import { useChoice } from "../threads/useChoice";
+import { useChange } from "./changes";
+import { useReturnToList } from "./keptScroll";
+import { keepProjectPhoto, pickProjectPhoto, useProjectPicture } from "./parts";
+import { useProjectsPage } from "./useProjectsPage";
+
+/** Started: stitching, paused or finished — its progress comes first. */
+export const isStarted = (st: Status) => st === "active" || st === "paused" || st === "done";
+
+/**
+ * One project's page without its layout (mobile plan 2.3): the project, its plan, what is left to get, its status and
+ * what is done with it (a status change, finishing, the photo), and the tab / fold choices. The laptop's and the
+ * phone's project screens both lay this out.
+ */
+export function useProjectPage(id: string) {
+  const t = useTranslations("projectsPage");
+  const tc = useTranslations("common");
+  const page = useProjectsPage();
+  const { lib, projects, stash, plan, patterns, canEdit } = page;
+  const [tab, setTab] = useState<"materials" | "buy">("materials");
+  const [materialsOpen, setShowMaterials] = useChoice("projectMaterials", ["closed", "open"] as const, "closed");
+  const [finishing, setFinishing] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
+  const run = useChange();
+  // a word after an action: a toast, over the page (nothing pushed down)
+  const setNotice = (text: string) => showToast(text);
+  const p = projects.items?.get(`project:${id}`) ?? null;
+  const pattern = p?.patternId ? patterns?.find((x) => x.id === p.patternId) : undefined;
+  const pic = useProjectPicture(lib, p ?? ({} as Project), pattern);
+  useReturnToList();
+  // a kit's photo pasted (B54): where it has one (no pattern, no file), as Add / Change the photo — with Undo
+  usePastedImage(async (file) => {
+    if (!p) return;
+    const before = p.image;
+    const image = await keepProjectPhoto(file, setNotice, t);
+    if (!image) return;
+    if (!(await projectsStore.update(p.id, { image }))) return showToast(tc("notSaved"));
+    showToast(t(before ? "photoChanged" : "photoAdded"), () => projectsStore.update(p.id, { image: before }));
+  }, { on: !!p && canEdit && !p.patternId && !p.file });
+
+  const pp = p ? plan?.projects.find((x) => x.project.id === p.id) : undefined;
+  const stashList = [...(stash.items?.values() ?? [])];
+  const open = !!p && isOpen(p.status);
+  const started = !!p && isStarted(p.status);
+  /** Finished asks first (the finish dialog); any other status is a change with Undo. */
+  const setStatus = (st: Status) => (st === "done" ? setFinishing(true) : void run(() => changeStatus(p!.id, st), undefined, { smooth: true }));
+  /** A kit's photo picked and kept (the person says why not). */
+  const photo = async () => {
+    const image = await pickProjectPhoto(setNotice, t);
+    if (image) await projectsStore.update(p!.id, { image });
+  };
+  const buyCount = pp ? lacksOf(pp) : 0;
+  const edit = canEdit && open;
+  // something to buy: missing, or on its way — only then has it a "What to buy" tab
+  const toGet = !!pp && open && (lacksOf(pp) > 0 || [...pp.threads, ...pp.beads].some((l) => l.coming > 0) || !!pp.fabric?.piece?.ordered);
+  // everything gathered: kitting is over
+  const arrived = !!p && p.status === "kitting" && edit && !!pp && !!p.needs && !toGet;
+
+  return {
+    ...page, p, pp, pattern, pic, stashList, open, started, edit, tab, setTab, showMaterials: materialsOpen === "open", setShowMaterials,
+    finishing, setFinishing, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived,
+  };
+}

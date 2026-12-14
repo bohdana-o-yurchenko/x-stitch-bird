@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { fabricName } from "@/core/fabrics/fabrics";
 import { emptyNeeds, newProject, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
@@ -20,7 +20,7 @@ import { useRoles } from "../account/mode";
 import { pickProgress } from "./progressFile";
 import { uploadProjectFile, uploadProjectPhoto } from "@/editor/projects";
 import { pickFile } from "@/platform/files";
-import { useCoverage } from "../stash/useCoverage";
+import { usePatternPicker } from "./usePatternPicker";
 import { keepProjectPhoto, pickProjectPhoto, useProjectPicture } from "./parts";
 import { usePastedImage } from "../hooks/usePastedImage";
 import s from "./projects.module.css";
@@ -62,8 +62,7 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
   const td = useTranslations("dialogs");
   const [step, setStep] = useState<Step>(given ? "about" : "how");
   const [picked, setPicked] = useState<PatternSummary | null>(given ?? null);
-  const [query, setQuery] = useState("");
-  const [fromStash, setFromStash] = useState(false);
+  const { query, setQuery, fromStash, setFromStash, coverage, shown } = usePatternPicker(lib, patterns);
   const [reading, setReading] = useState(false);
   // a pattern file (SPEC §15.88): read to count it, kept with the project as it came — not one of one's patterns
   const [attached, setAttached] = useState<{ file: File; read: FileRead; src: string | null } | null>(null);
@@ -115,16 +114,6 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
     const id = await keepProjectPhoto(file, setNotice, t);
     if (id) setImage(id);
   }, { on: step === "about" && manual && !picking, inDialog: true });
-  const coverage = useCoverage(lib);
-  // most of it in the stash first (as known), then the latest
-  const share = (id: string) => {
-    const c = coverage?.get(id);
-    return c?.all ? c.have / c.all : 0;
-  };
-  const sorted = useMemo(() => [...patterns].sort((a, b) => (fromStash ? share(b.id) - share(a.id) : 0) || b.updatedAt - a.updatedAt),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [patterns, coverage, fromStash]);
-  const shown = sorted.filter((p) => !query.trim() || p.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   const create = async () => {
     const crosses = Math.round(Number(stitches.replace(/\s/g, "")));

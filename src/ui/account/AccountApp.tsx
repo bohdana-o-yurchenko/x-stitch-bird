@@ -1,18 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { PLAN_LIMITS } from "@/core/access/access";
-import { createLibrary } from "@/editor/library";
-import { readUsage, useAccountUsage, type RoomNow } from "../common/usage";
+import { type RoomNow } from "../common/usage";
 import { Async } from "../common/Async";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
-import { useHoldPage } from "../nav/PageGuard";
 import { EditorLink } from "../nav/EditorLink";
-import { authClient } from "./authClient";
-import { useSignedInOnly } from "./useSignedInOnly";
+import { useAccountPage } from "./useAccountPage";
 import home from "../home/home.module.css";
 import s from "./accountPage.module.css";
 import { Button, Card, CardSkeleton, Field, TextField } from "../kit";
@@ -28,23 +25,7 @@ const SECTIONS = ["account"] as const;
  */
 export default function AccountApp() {
   const t = useTranslations("accountPage");
-  const locale = useLocale();
-  const router = useRouter();
-  const lib = useMemo(() => createLibrary(), []);
-  const [deleted, setDeleted] = useState(false);
-  const { session, allowed } = useSignedInOnly();
-  const hold = useHoldPage();
-  const u = session?.user;
-  const user = u ? { id: u.id, email: u.email, ...(u.name ? { name: u.name } : {}) } : null;
-  const [confirming, setConfirming] = useState(false);
-  const signedIn = !!u;
-  useEffect(() => lib.setSignedIn(signedIn), [lib, signedIn]);
-  // the room as this device knows it (quick wins QW5): the last reading kept here, offline too; never read here and
-  // offline — said, with Try again
-  const room = useAccountUsage(signedIn);
-  const usage = room && room.checked !== null ? room : null;
-  const usageFailed = !!room && room.checked === null && room.readFailed;
-  const since = u?.createdAt ? new Date(u.createdAt).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" }) : null;
+  const { user, allowed, deleted, confirming, setConfirming, usage, usageFailed, retryUsage, since, afterDeleted, deleteAccount } = useAccountPage();
 
   if (!allowed && !deleted) return null;
   return (
@@ -83,7 +64,7 @@ export default function AccountApp() {
                   )}
                 </dl>
               </Card>
-              <Async data={usage} failed={usageFailed} onRetry={() => readUsage(true)} errorTitle={t("usageFailed")} className={s.cards}
+              <Async data={usage} failed={usageFailed} onRetry={retryUsage} errorTitle={t("usageFailed")} className={s.cards}
                 skeleton={<div className={s.cards}><CardSkeleton height={232} className={s.skelUsage} /><CardSkeleton height={217} className={s.skelPlan} /></div>}>
                 {(usage) => <><UsageCard usage={usage} /><PlanCard plan={usage.plan} /></>}
               </Async>
@@ -100,16 +81,9 @@ export default function AccountApp() {
       {confirming && user && (
         <DeleteAccountDialog
           email={user.email}
-          onDelete={(typed) => lib.deleteAccount(typed)}
+          onDelete={deleteAccount}
           onClose={() => setConfirming(false)}
-          onDeleted={() => {
-            setConfirming(false);
-            setDeleted(true);
-            // signed out now, the page stays to say so
-            hold();
-            // the session went with the account; the page and its bar learn it
-            void authClient.signOut().catch(() => {}).finally(() => router.refresh());
-          }}
+          onDeleted={afterDeleted}
         />
       )}
     </div>

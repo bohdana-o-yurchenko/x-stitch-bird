@@ -140,7 +140,7 @@ old version until Reload — the RELEASING.md rules (optional fields, `SCHEMA`) 
   arrive (2.8 accepts broadly and reads bytes, so it doesn't depend on them), sign-in inside the app (2.6), the
   Android 12 / low-end pass. These go into 3.8's real-device pass.
 
-### 2.2 One rule for the device class · S
+### 2.2 One rule for the device class · S · ✓ `4653cad`
 > **Detail** (written at build). Files: `core/nav/formFactor.ts` — pure: `PHONE` / `TABLET` queries and `formFactorFrom(matches)`; phone = `(max-width: 599px)` **or** (`(max-height: 599px)` and `(pointer: coarse)`), tablet = coarse and both sides ≥ 600, else laptop (a short laptop window stays a laptop). `platform/formFactor.ts` — `formFactor()` (matchMedia), `watchFormFactor(cb)`, `FORM_BOOT_SCRIPT` (inlined in `<head>` next to the account mark: sets `<html data-form>` before the first paint and keeps it on `change`; CSS shows one shell with `html[data-form=…]`). `ui/hooks/useFormFactor.ts` — `useSyncExternalStore`. `core/nav/pages.ts` — `laptop: true` on editor, patterns, stitches, check, usage, access; `laptopOnly(id)`. `ui/mobile/OnLaptop.tsx` — kit `Placeholder` + link to Projects (texts `mobile.onLaptop*`, en + uk). `ui/app/AppRoot.tsx` — `AppPages` reads the class, renders `OnLaptop` for a laptop-only page on phone/tablet (the editor's code is behind `next/dynamic`, so it never loads), and keys the tree by class (a crossing remounts: dialogs close, stores keep the state). `ui/install/install.ts` — the `LAPTOP` gate is gone (every class may install); `InstallWords` says the Chrome-menu steps on phones (`install.chromiumPhone`). Tests: `core/nav/formFactor.test.ts` (599/600, rotated, coarse/fine), `core/nav/pages.test.ts` (laptop-only list), `ui/mobile/bundle.test.ts` (the editor is only ever imported dynamically).
 - `core/nav` or `ui/app`: `formFactor()` — `"phone" | "tablet" | "laptop"` from `matchMedia` (2.1 table), and
   `useFormFactor()` (`useSyncExternalStore`, `change` listeners).
@@ -155,7 +155,19 @@ old version until Reload — the RELEASING.md rules (optional fields, `SCHEMA`) 
   check in a test).
 - `install.ts`: the `LAPTOP` gate becomes "every class" (phones and tablets may install); the install texts per class.
 
-### 2.3 Logic out of the desktop components · M–L
+### 2.3 Logic out of the desktop components · M–L · ✓
+> **Detail — the audit and what moved** (written at build; a pure move, no behaviour change, no desktop e2e touched). Each page's state, derived lists and handlers went to `use*.ts` / plain modules next to it; the page keeps layout and its own dialogs.
+> | Page | Before | Now (both layouts use) |
+> |---|---|---|
+> | Projects | `ProjectsApp` held the list, search, grouping, view, focus, plan, `?new=`, creating a project | `projects/useProjectsList.ts` (over `useProjectsPage`) |
+> | A project | `ProjectPage` held the project, plan, tab / fold, status change, finishing, photo; materials edits inline | `projects/useProjectPage.ts`; `projects/projectEdits.ts` (`setSource`, `flipSource`, `setSub`, `setExtra`, `saveNeeds`, `takeFromStash`) |
+> | Stats | `StatsPage` worked out the year / month and figures | `projects/useStatsPage.ts` |
+> | Floss / Beads | `ThreadsApp` held filters, sort, view, stash by colour, buy lists, picked colour, editing own colours | `threads/useInventoryPage.ts` |
+> | Fabrics | `FabricsApp`, the same for fabrics | `fabrics/useFabricsPage.ts` |
+> | Account | `AccountApp` held the user, usage reading, deleting the account | `account/useAccountPage.ts` |
+> | New project (pattern picker) | search, "most in stash first", sorting inside the dialog | `projects/usePatternPicker.ts` (the dialog itself is shared: on a phone `Modal` becomes a `Sheet`, 2.4) |
+>
+> Already shared before: `useProjectsPage`, `useProgress` / `useProgressOf` / `useGuess`, `useChange` (`changes.ts`), `useStash`, `usePlan`, `useWants`, `queue.ts`, `orders.ts` (editor level). **Boundary:** `src/ui/mobile/boundary.test.ts` fails if a file in `src/ui/mobile/**` imports a desktop page component (anything in another `ui/` folder that isn't the kit, a hook / logic file or a layout-neutral common part). `OnLaptop` was made standalone for it.
 Today some pages mix data, actions and layout in one `.tsx`. For each page that mobile shows, move what isn't layout
 into hooks or plain modules that both layouts use:
 - Audit, page by page (Projects, a project, Stats, Floss / Beads / Fabrics, Account, the New project
@@ -215,7 +227,7 @@ Shape it once, shell-neutral:
   (`.oxs`, `.xsd`, `.xbird`, chart PDF), progress (`.opgz`, `.pk_progress`), picture, unknown.
 - Inbox entries older than a day, or taken, are deleted.
 
-### 2.9 Tests for phones and tablets · S
+### 2.9 Tests for phones and tablets · S · ✓ `17d2930`
 > **Detail** (written at build). `playwright.config.ts`: projects `desktop` (1600 × 900, all specs but `mobile.spec`), `phone` (Pixel 7, 412 × 915, touch) and `tablet` (800 × 1280, touch) — the last two run `layout.spec` and `mobile.spec` only (`EVERY_SCREEN`). `layout.spec.ts` sets its laptop window per project (`beforeEach`), skips what is laptop-only on the others (the Patterns list head, the editor's menu test) and keeps everything else on all three; the account page's card skeletons are as tall as the cards at each width (`accountPage.module.css`: `.skelUsage` / `.skelPlan`). `formFactor.spec.ts` (desktop project, sets its own screens): the class on `<html>`, laptop-only pages, a window crossing the line. `core/nav/formFactor.test.ts`: 599 / 600, rotated, coarse / fine (done in 2.2). Chrome features used by the mobile UI, all in the Chrome an Android 12 phone gets: `dvh`, `interactive-widget`, `env(safe-area-inset-*)`, `share_target`, `matchMedia` `change`, `navigator.storage.persist`; anything newer gets a fallback that keeps the layout.
 - `playwright.config`: projects `phone` (Pixel 7 emulation: 412×915, touch, `isMobile`) and `tablet` (~800×1280,
   touch); the desktop project stays default.

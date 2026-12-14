@@ -1,0 +1,7 @@
+/* the phone and tablet screens (mobile plan Stage 3); tokens from globals.css, nothing of the laptop's pages */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: var(--space-4, 16px);
+}

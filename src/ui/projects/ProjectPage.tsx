@@ -3,21 +3,19 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { skeinMetres } from "@/core/calculator/skeins";
-import { lacksOf, toBuyFor, type Line, type Plan, type ProjectPlan } from "@/core/projects/plan";
-import { isOpen, keepNeeded, STATUSES, type BeadNeed, type Category, type Needs, type Project, type ProjectFabric, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
+import { toBuyFor, type Line, type Plan, type ProjectPlan } from "@/core/projects/plan";
+import { STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type ThreadNeed } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
-import { withFabric } from "@/core/projects/fabric";
 import { projectsStore } from "@/editor/projects";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
-import { showToast } from "../common/PageToast";
 import { Async } from "../common/Async";
 import home from "../home/home.module.css";
 import { AllSet, BuyLists } from "./BuyLists";
 import { FinishDialog } from "./FinishDialog";
 import { ColourRows } from "./ColourRows";
-import { keepProjectPhoto, pickProjectPhoto, projectHref, ProjectMenu, useProjectPicture } from "./parts";
+import { projectHref, ProjectMenu } from "./parts";
 import { useChange, useFlash } from "./changes";
 import { libraryColor } from "@/core/catalog/catalog";
 import { makeColor, type ColorEntry } from "@/core/color/colorEntry";
@@ -34,15 +32,12 @@ import { ColourCell } from "../common/ColourCell";
 import { SubDialog } from "./SubDialog";
 import { Celebration } from "./Celebration";
 import { Diary } from "./Diary";
-import { useReturnToList } from "./keptScroll";
 import { useOwnColours } from "./useOwnColours";
+import { flipSource, saveNeeds, setExtra, setSource, setSub, takeFromStash } from "./projectEdits";
 import { Icon } from "../common/Icon";
-import { changeStatus } from "@/editor/queue";
 import { onItsWay, unpin } from "@/editor/orders";
-import { useProjectsPage } from "./useProjectsPage";
-import { useChoice } from "../threads/useChoice";
+import { useProjectPage } from "./useProjectPage";
 import { useStitchOnly } from "../account/mode";
-import { usePastedImage } from "../hooks/usePastedImage";
 import s from "./projects.module.css";
 import { Button, buttonClass, ButtonGroup, Card, CardSkeleton, fieldClass, GroupItem, iconButtonClass, Loading, Menu, NumberField, numClass, Placeholder, Skeleton, Table, TableSkeleton, Tabs } from "../kit";
 
@@ -58,33 +53,11 @@ const skeinsOf = (metres: number, brand: string) => (metres > 0 ? Math.ceil(metr
  */
 export default function ProjectPage({ id }: { id: string }) {
   const t = useTranslations("projectsPage");
-  const tc = useTranslations("common");
   const tr = useTranslations("roles");
   const router = useRouter();
   // stitching only (SPEC §15.80): the pattern isn't opened in the editor — said plainly
   const stitchOnly = !!useStitchOnly();
-  const { lib, allowed, projects, stash, plan, patterns, canEdit, refreshPatterns } = useProjectsPage();
-  const [tab, setTab] = useState<"materials" | "buy">("materials");
-  const [materialsOpen, setShowMaterials] = useChoice("projectMaterials", ["closed", "open"] as const, "closed");
-  const showMaterials = materialsOpen === "open";
-  // a word after an action: a toast, over the page (nothing pushed down)
-  const setNotice = (text: string) => showToast(text);
-  const [finishing, setFinishing] = useState(false);
-  const [celebrating, setCelebrating] = useState(false);
-  const run = useChange();
-  const p = projects.items?.get(`project:${id}`) ?? null;
-  const pattern = p?.patternId ? patterns?.find((x) => x.id === p.patternId) : undefined;
-  const pic = useProjectPicture(lib, p ?? ({} as Project), pattern);
-  useReturnToList();
-  // a kit's photo pasted (B54): where it has one (no pattern, no file), as Add / Change the photo — with Undo
-  usePastedImage(async (file) => {
-    if (!p) return;
-    const before = p.image;
-    const image = await keepProjectPhoto(file, setNotice, t);
-    if (!image) return;
-    if (!(await projectsStore.update(p.id, { image }))) return showToast(tc("notSaved"));
-    showToast(t(before ? "photoChanged" : "photoAdded"), () => projectsStore.update(p.id, { image: before }));
-  }, { on: !!p && canEdit && !p.patternId && !p.file });
+  const { lib, allowed, projects, stash, plan, patterns, canEdit, refreshPatterns, p, pp, pattern, pic, stashList, open, started, edit, tab, setTab, showMaterials, setShowMaterials, finishing, setFinishing, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived } = useProjectPage(id);
   if (!allowed) return null;
 
   const back = <Link href="/projects" className={s.back}>{t("backToProjects")}</Link>;
@@ -101,23 +74,6 @@ export default function ProjectPage({ id }: { id: string }) {
       </div>
     );
 
-  const pp = plan?.projects.find((x) => x.project.id === p.id);
-  const stashList = [...(stash.items?.values() ?? [])];
-  const open = isOpen(p.status);
-  const started = isStarted(p.status);
-  const setStatus = (st: Status) => (st === "done" ? setFinishing(true) : void run(() => changeStatus(p.id, st), undefined, { smooth: true }));
-  const photo = async () => {
-    const image = await pickProjectPhoto(setNotice, t);
-    if (image) await projectsStore.update(p.id, { image });
-  };
-
-  const buyCount = pp ? lacksOf(pp) : 0;
-  const edit = canEdit && open;
-
-  // something to buy: missing, or on its way — only then has it a "What to buy" tab
-  const toGet = !!pp && open && (lacksOf(pp) > 0 || [...pp.threads, ...pp.beads].some((l) => l.coming > 0) || !!pp.fabric?.piece?.ordered);
-  // everything gathered: kitting is over
-  const arrived = p.status === "kitting" && edit && !!pp && !!p.needs && !toGet;
   // the pattern is read (its needs worked out) after the page: its place keeps the table's shape until then
   const materials = (
     <Async data={p.needs && pp && plan ? { pp, plan } : null} failed={projects.failed} onRetry={projectsStore.reload} errorTitle={t("unreachable")}
@@ -234,22 +190,14 @@ export default function ProjectPage({ id }: { id: string }) {
 /** The project is on a fabric, count or base of its own (not as its pattern says). */
 const isChanged = (p: Project) => !!(p.fabric.ref || p.fabric.base || p.fabric.count !== undefined || p.fabric.thickness !== undefined);
 
-/** Started: stitching, paused or finished — its progress comes first. */
-const isStarted = (st: Status) => st === "active" || st === "paused" || st === "done";
-
 /** Where a category comes from, in its card's head: kit | stash (switching it resets its colours' own switches). */
 function SourceSwitch({ pp, c, canEdit }: { pp: ProjectPlan; c: Category; canEdit: boolean }) {
   const t = useTranslations("projectsPage");
   const p = pp.project;
-  const setSource = (v: Source | "own") => {
-    const refs = c === "floss" ? pp.threads.map((l) => l.need.ref) : c === "beads" ? pp.beads.map((l) => l.need.ref) : [];
-    if (c === "fabric") return void projectsStore.update(p.id, (q) => withFabric(q, { ...q.fabric, from: v as ProjectFabric["from"] }));
-    void projectsStore.update(p.id, (q) => ({ ...q, sources: { ...q.sources, [c]: v as Source }, overrides: Object.fromEntries(Object.entries(q.overrides).filter(([k]) => !refs.includes(k))) }));
-  };
   return (
     <ButtonGroup className={s.sourceSeg} label={t("sourceOf", { what: t(`cat_${c}`) })}>
       {(c === "fabric" && p.fabric.base ? (["kit", "own"] as const) : (["kit", "stash"] as const)).map((v) => (
-        <GroupItem key={v} on={c === "fabric" ? p.fabric.from === v : p.sources[c] === v} disabled={!canEdit} onClick={() => setSource(v)} testId={`source-${c}-${v}`}>{t(`src_${v}`)}</GroupItem>
+        <GroupItem key={v} on={c === "fabric" ? p.fabric.from === v : p.sources[c] === v} disabled={!canEdit} onClick={() => setSource(pp, c, v)} testId={`source-${c}-${v}`}>{t(`src_${v}`)}</GroupItem>
       ))}
     </ButtonGroup>
   );
@@ -262,17 +210,6 @@ function Materials({ lib, pp, all, stash, canEdit, onNotice, patternCount }: { l
   const [extraFor, setExtraFor] = useState<{ ref: string; kind: "floss" | "beads"; now: number } | null>(null);
   const [taking, setTaking] = useState<"floss" | "beads" | null>(null);
   const own = useOwnColours(lib);
-  // every change applies to the project as it is by then (two clicks in a row never undo each other)
-  const save = (change: (q: Project) => Project) => void projectsStore.update(p.id, change);
-  const flip = (c: "floss" | "beads", ref: string, now: Source) => {
-    const next: Source = now === "kit" ? "stash" : "kit";
-    save((q) => {
-      const overrides = { ...q.overrides };
-      if (next === q.sources[c]) delete overrides[ref];
-      else overrides[ref] = next;
-      return { ...q, overrides };
-    });
-  };
   const summary = (lines: Line<ThreadNeed | BeadNeed>[]) => {
     const fromStash = lines.filter((l) => l.source === "stash").length, short = lines.filter((l) => l.short).length;
     return [t("coloursN", { n: lines.length }), fromStash ? t("fromStashN", { n: fromStash }) : null, short ? t("lacksN", { n: short }) : null].filter(Boolean).join(" · ");
@@ -299,35 +236,19 @@ function Materials({ lib, pp, all, stash, canEdit, onNotice, patternCount }: { l
                 : <Button size="sm" onClick={() => setEditing(true)}>{t("editColours")}</Button>)}
               <SourceSwitch pp={pp} c={c} canEdit={canEdit} />
             </>}>
-            {lines.length > 0 ? <ColourTable lib={lib} kind={c} project={p} lines={lines} all={all} canEdit={canEdit} onFlip={(ref, now) => flip(c, ref, now)} onExtra={(ref, now) => setExtraFor({ ref, kind: c, now })}
-              onSub={(ref, to) => save((q) => {
-                const subs = { ...(q.subs ?? {}) };
-                if (to) subs[ref] = to;
-                else delete subs[ref];
-                return { ...q, subs: Object.keys(subs).length ? subs : undefined };
-              })} />
+            {lines.length > 0 ? <ColourTable lib={lib} kind={c} project={p} lines={lines} all={all} canEdit={canEdit} onFlip={(ref, now) => flipSource(p.id, c, ref, now)} onExtra={(ref, now) => setExtraFor({ ref, kind: c, now })}
+              onSub={(ref, to) => setSub(p.id, ref, to)} />
               : <p className={ui.hint}>{allKit ? t("allFromKit") : t("noColoursYet")}</p>}
           </Card>
         );
       })}
       <Extras pp={pp} canEdit={canEdit} />
-      {editing && p.needs && <EditColours own={own} needs={p.needs} onClose={() => setEditing(false)} onSave={(needs) => save((q) => keepNeeded({ ...q, needs }))} />}
+      {editing && p.needs && <EditColours own={own} needs={p.needs} onClose={() => setEditing(false)} onSave={(needs) => saveNeeds(p.id, needs)} />}
       {taking && p.needs && (
-        <TakeDialog own={own} kind={taking} onClose={() => setTaking(null)} onSave={(found) => save((q) => {
-          const needs = { ...q.needs! }, overrides = { ...q.overrides };
-          if (taking === "floss") needs.threads = [...needs.threads.filter((x) => !found.some((f) => f.ref === x.ref)), ...(found as ThreadNeed[])];
-          else needs.beads = [...needs.beads.filter((x) => !found.some((f) => f.ref === x.ref)), ...(found as BeadNeed[])];
-          for (const f of found) overrides[f.ref] = "stash";
-          return { ...q, needs, overrides };
-        })} />
+        <TakeDialog own={own} kind={taking} onClose={() => setTaking(null)} onSave={(found) => takeFromStash(p.id, taking, found)} />
       )}
       {extraFor && (
-        <ExtraDialog kind={extraFor.kind} now={extraFor.now} onClose={() => setExtraFor(null)} onSave={(n) => save((q) => {
-          const extra = { ...q.extra };
-          if (n > 0) extra[extraFor.ref] = n;
-          else delete extra[extraFor.ref];
-          return { ...q, extra };
-        })} />
+        <ExtraDialog kind={extraFor.kind} now={extraFor.now} onClose={() => setExtraFor(null)} onSave={(n) => setExtra(p.id, extraFor.ref, n)} />
       )}
     </div>
   );

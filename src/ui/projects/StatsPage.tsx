@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { today, totalOf } from "@/core/projects/progress";
 import type { Project } from "@/core/projects/projects";
-import { monthStats, yearStats } from "@/core/projects/stats";
+import { monthStats } from "@/core/projects/stats";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { Link } from "@/i18n/navigation";
@@ -14,9 +14,10 @@ import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { Tile } from "../common/Tiles";
 import { projectHref, useProjectPicture } from "./parts";
-import { percent, useProgress, useProgressOf } from "./Progress";
+import { percent, useProgressOf } from "./Progress";
 import { ShareDialog } from "./Share";
 import { MonthCalendar, monthName } from "./StatsMonth";
+import { useStatsPage } from "./useStatsPage";
 import { useProjectsPage } from "./useProjectsPage";
 import s from "./projects.module.css";
 import { AsyncView, Button, IconButton, buttonClass, Card, CardSkeleton, groupClass, iconButtonClass, Skeleton, TileGridSkeleton } from "../kit";
@@ -30,15 +31,11 @@ import { AsyncView, Button, IconButton, buttonClass, Card, CardSkeleton, groupCl
 export default function StatsPage({ year: param }: { year: string | null }) {
   const t = useTranslations("projectsPage");
   const locale = useLocale();
-  const { lib, allowed, projects, patterns, canEdit } = useProjectsPage();
-  const { byProject } = useProgress();
+  const st = useStatsPage(param);
+  const { lib, allowed, canEdit, patterns, now, month, year, patternOf } = st;
   const [sharing, setSharing] = useState(false);
   if (!allowed) return null;
-  const list = projects.items ? [...projects.items.values()] : null;
-  const now = today();
-  const month = param && /^\d{4}-(0[1-9]|1[0-2])$/.test(param) && param <= now.slice(0, 7) ? param : null;
-  const year = month ? Number(month.slice(0, 4)) : param === "all" ? null : Number(param) || Number(now.slice(0, 4));
-  if (!list || !byProject)
+  if (!st.ready)
     return (
       <div className={home.page}>
         <main className={home.main}>
@@ -53,17 +50,10 @@ export default function StatsPage({ year: param }: { year: string | null }) {
         </main>
       </div>
     );
-  const y = yearStats(list, byProject, year, now);
+  const { y, years, at, used, active, list, byProject } = st;
   if (month) return <MonthView month={month} list={list} byProject={byProject} years={y.years} />;
-  const years = y.years.length ? y.years : [Number(now.slice(0, 4))];
-  const at = year === null ? -1 : years.indexOf(year);
   const n = (v: number) => v.toLocaleString(locale);
-  // a project keeps its colour across years: the series in the order projects were made
-  const order = [...list].sort((a, b) => a.created - b.created);
-  const used = order.filter((p) => y.months.some((m) => m.byProject.get(p.id)));
   const monthLabel = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString(locale, { month: "short", ...(year === null ? { year: "2-digit" } : {}) });
-  const active = list.filter((p) => p.status === "active");
-  const patternOf = (p: Project) => (p.patternId ? patterns?.find((x) => x.id === p.patternId) : undefined);
 
   return (
     <div className={home.page}>
