@@ -322,3 +322,22 @@ test("3.5: Received — a shared picture is added as a project's photo (offline 
   await expect(page).toHaveURL(/\/en\/projects\/k7m2x9qa$/);
   await expect.poll(() => String((server.items("project").get("project:k7m2x9qa") as { image?: string } | undefined)?.image ?? ""), { timeout: 15_000 }).toMatch(/^img:/);
 });
+
+// 3.7: the installed app on Android
+import { asInstalled } from "./account";
+
+test("3.7: in a browser tab This device says how to install on a phone (⋮ ▸ Install app); in the app's own window it says so, with the version", async ({ page, context }) => {
+  await stitcher(context);
+  await page.goto("/en/account");
+  await expect(page.getByTestId("device-card")).toContainText("Tap the browser menu");
+  await expect(page.getByTestId("device-card")).toContainText("Install app");
+  // the manifest the phone's install sheet reads: any orientation, the real screens, a share target
+  const m = await (await page.request.get("/en/manifest.webmanifest")).json();
+  expect([m.orientation, m.display, m.screenshots.length, m.share_target.method]).toEqual(["any", "standalone", 3, "POST"]);
+  for (const s of m.screenshots) expect((await page.request.get(s.src)).headers()["content-type"]).toBe("image/png");
+  const app = await context.newPage();
+  await asInstalled(context);
+  await app.goto("/en/account");
+  await expect(app.getByTestId("device-installed")).toContainText("Version");
+  await expect(app.getByTestId("device-card").getByTestId("device-install")).toHaveCount(0);
+});

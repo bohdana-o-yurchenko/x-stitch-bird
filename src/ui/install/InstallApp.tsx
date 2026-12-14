@@ -8,6 +8,7 @@ import { inAppWindow, installWay, promptInstall, watchInstall, type InstallWay }
 import { useFormFactor } from "../hooks/useFormFactor";
 import { NO_COPY, offlineCopy, retrySave } from "./offline";
 import { storageKept } from "@/platform/storageKept";
+import { APP_VERSION } from "../dialogs/ChangelogDialog";
 
 /**
  * ☰ ▸ Install the app… (SPEC §15.50), on laptops in a browser that can: the item, and the dialog it opens (kept out
@@ -45,7 +46,7 @@ function InstallWords({ way }: { way: InstallWay | null }) {
       <p>{t("what")}</p>
       <p>{t.rich("internet", { b })}</p>
       {way && way !== "prompt" && <p className={ui.hint}>{t.rich(way === "chromium" && form !== "laptop" ? "chromiumPhone" : way, { b })}</p>}
-      {!way && <p className={ui.hint}>{t("notHere")}</p>}
+      {!way && <p className={ui.hint}>{t(form === "laptop" ? "notHere" : "notHerePhone")}</p>}
     </div>
   );
 }
@@ -80,11 +81,11 @@ export function DeviceSection({ className }: { className?: string }) {
             {ts("appSaveFailed")} <Button size="sm" variant="ghost" onClick={() => retrySave()} testId="device-retry">{tc("tryAgain")}</Button>
           </p>
         ) : (
-          <p className={ui.hint} data-testid="device-installed">{t(copy.phase === "saved" ? "savedHere" : "openedAsApp")}</p>
+          <p className={ui.hint} data-testid="device-installed">{t(copy.phase === "saved" ? "savedHere" : "openedAsApp")}{app && ` ${t("versionHere", { version: APP_VERSION })}`}</p>
         )
       ) : (
         <>
-          <p className={ui.hint}>{way ? t("offlineIfInstalled") : t("notHere")}</p>
+          <p className={ui.hint}>{way ? t("offlineIfInstalled") : t(form === "laptop" ? "notHere" : "notHerePhone")}</p>
           {way && way !== "prompt" && <p className={ui.hint}>{t.rich(way === "chromium" && form !== "laptop" ? "chromiumPhone" : way, { b })}</p>}
           {way !== null && way !== "safari" && (
             <Button size="sm" busy={asking} disabled={way !== "prompt"} testId="device-install"

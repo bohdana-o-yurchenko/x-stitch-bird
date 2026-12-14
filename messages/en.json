@@ -828,7 +828,12 @@
     "storageMayClear": "The browser may clear this device’s copy when space runs low — install the app to keep it.",
     "storageMayClearApp": "The browser may clear this device’s copy when space runs low. Your account keeps everything.",
     "storageUnknown": "This browser can’t say whether it keeps this device’s copy.",
-    "chromiumPhone": "Tap the browser menu <b>⋮</b> ▸ <b>Install app</b> (or <b>Add to Home screen</b>)."
+    "chromiumPhone": "Tap the browser menu <b>⋮</b> ▸ <b>Install app</b> (or <b>Add to Home screen</b>).",
+    "notHerePhone": "This browser can’t install the app — Chrome on Android can.",
+    "versionHere": "Version {version}",
+    "shotProjects": "Your projects, how far each is",
+    "shotStash": "Your floss, a skein at a time",
+    "shotTablet": "A project and the list beside it"
   },
   "toolNames": {
     "pencil": "Draw",

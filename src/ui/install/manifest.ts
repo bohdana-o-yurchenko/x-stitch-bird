@@ -8,6 +8,9 @@ export interface ManifestTexts {
   description: string;
   shortcutNew: string;
   shortcutHome: string;
+  shotProjects: string;
+  shotStash: string;
+  shotTablet: string;
 }
 
 /**
@@ -30,6 +33,12 @@ export function appManifest(locale: string, t: ManifestTexts): MetadataRoute.Man
     // the stores' kind of list: stitching is a hobby, the app a tool for it
     categories: ["lifestyle", "productivity"],
     prefer_related_applications: false,
+    // Chrome's richer install sheet (mobile plan 3.7): the real screens, with sample data (tests/e2e/shots.spec.ts)
+    screenshots: [
+      { src: "/screenshots/phone-projects.png", sizes: "824x1830", type: "image/png", form_factor: "narrow", label: t.shotProjects },
+      { src: "/screenshots/phone-stash.png", sizes: "824x1830", type: "image/png", form_factor: "narrow", label: t.shotStash },
+      { src: "/screenshots/tablet-projects.png", sizes: "2560x1600", type: "image/png", form_factor: "wide", label: t.shotTablet },
+    ],
     // a link into the app (Google's return after signing in, a shared file) opens the window already there (mobile 2.6)
     // files shared from Android's share sheet: the worker keeps them for the Received screen (mobile plan 2.8)
     share_target: { action: shareAction(locale), method: "POST", enctype: "multipart/form-data", params: { files: [{ name: "files", accept: SHARE_ACCEPT }] } },
