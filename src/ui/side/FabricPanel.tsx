@@ -5,8 +5,8 @@ import { Section } from "./Section";
 import { useTranslations } from "next-intl";
 
 import { useCommand, useEditorState } from "../hooks/editor";
-import { BaseSwitch, CountSelect } from "../threads/FabricPick";
-import { NumberSetting } from "./NumberSetting";
+import { BaseSwitch, CountSelect } from "../common/base";
+import { NumberSetting } from "../common/base";
 import { useState } from "react";
 import { fabricName } from "@/core/fabrics/fabrics";
 import { perInch } from "@/core/pattern/createPattern";

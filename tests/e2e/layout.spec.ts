@@ -95,6 +95,27 @@ for (const path of ["/en/patterns", "/en/projects"])
     expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
   });
 
+// premobile P3: a project's page with a base for it alone and a checklist — the "To get" rows have their places from the first paint
+test("signed in, a project with a base of its own and a checklist doesn't shift while it loads", async ({ page }) => {
+  await watchShifts(page);
+  await signedIn(page);
+  const later = <T,>(body: T) => new Promise<{ json: T }>((r) => setTimeout(() => r({ json: body }), 900));
+  const project = {
+    id: "project:lay00001", name: "Wooden heart", status: "planned", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, created: day,
+    fabric: { from: "own", base: "wood", count: 16, label: "heart blank 15 × 15 cm", state: "ordered" },
+    checklist: [{ id: "chk:aaaaaaaa", text: "frame 20 × 25" }, { id: "chk:bbbbbbbb", text: "charm ×2", ordered: true }, { id: "chk:cccccccc", text: "ribbon", done: true }],
+    needs: { threads: [{ ref: "dmc:310", brand: "DMC", code: "310", name: "Black", hex: "#000000", metres: 20 }], beads: [], fabric: { base: "wood", count: 16, w: 15, h: 15 }, manual: true },
+  };
+  const pull = pullPage({ project: [project] });
+  await page.route("**/api/sync/pull*", async (r) => r.fulfill(await later(pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)))));
+  await page.goto("/en/projects/lay00001");
+  await settle(page);
+  await expect(page.getByTestId("project-extras")).toContainText("frame 20 × 25");
+  await expect(page.getByTestId("fabric-state")).toHaveText("Ordered");
+  const r = await shifts(page);
+  expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
+});
+
 test("a menu and a dialog open and close over the page without moving it", async ({ page }) => {
   await watchShifts(page);
   await openEditor(page);

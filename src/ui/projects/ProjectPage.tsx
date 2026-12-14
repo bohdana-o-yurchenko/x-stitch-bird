@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { skeinMetres } from "@/core/calculator/skeins";
 import { lacksOf, toBuyFor, type Line, type Plan, type ProjectPlan } from "@/core/projects/plan";
-import { isOpen, keepNeeded, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
+import { isOpen, keepNeeded, STATUSES, type BeadNeed, type Category, type Needs, type Project, type ProjectFabric, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
 import { withFabric } from "@/core/projects/fabric";
 import { projectsStore } from "@/editor/projects";
@@ -26,6 +26,7 @@ import { ProgressCard } from "./Progress";
 import { InlineText, ProjectInfo } from "./ProjectInfo";
 import { needsLines, toBuyLines } from "@/core/stash/prices";
 import { StarButton } from "./parts";
+import { Extras } from "./Extras";
 import { FabricLine } from "./FabricLine";
 import { ProjectFiles } from "./ProjectFiles";
 import type { Library } from "@/editor/library";
@@ -137,7 +138,7 @@ export default function ProjectPage({ id }: { id: string }) {
           action={canEdit && p.status !== "kitting" ? <Button variant="primary" size="sm" onClick={() => setStatus("active")} testId="start-stitching">{t("startStitching")}</Button> : undefined} />
       ) : null}
       {tab === "buy" && toGet ? <BuyLists toBuy={toBuyFor(pp)} plan={plan} project={pp} stash={stash.items} fileName={p.name} onStart={canEdit && !started && p.status !== "kitting" ? () => setStatus("active") : undefined} />
-        : <Materials lib={lib} pp={pp} all={plan} stash={stashList} canEdit={edit} onNotice={setNotice} />}
+        : <Materials lib={lib} pp={pp} all={plan} stash={stashList} canEdit={edit} onNotice={setNotice} patternCount={pattern?.header?.fabric.count} />}
     </div>
       )}
     </Async>
@@ -230,6 +231,9 @@ export default function ProjectPage({ id }: { id: string }) {
   );
 }
 
+/** The project is on a fabric, count or base of its own (not as its pattern says). */
+const isChanged = (p: Project) => !!(p.fabric.ref || p.fabric.base || p.fabric.count !== undefined || p.fabric.thickness !== undefined);
+
 /** Started: stitching, paused or finished — its progress comes first. */
 const isStarted = (st: Status) => st === "active" || st === "paused" || st === "done";
 
@@ -237,21 +241,21 @@ const isStarted = (st: Status) => st === "active" || st === "paused" || st === "
 function SourceSwitch({ pp, c, canEdit }: { pp: ProjectPlan; c: Category; canEdit: boolean }) {
   const t = useTranslations("projectsPage");
   const p = pp.project;
-  const setSource = (v: Source) => {
+  const setSource = (v: Source | "own") => {
     const refs = c === "floss" ? pp.threads.map((l) => l.need.ref) : c === "beads" ? pp.beads.map((l) => l.need.ref) : [];
-    if (c === "fabric") return void projectsStore.update(p.id, (q) => withFabric(q, { ...q.fabric, from: v }));
-    void projectsStore.update(p.id, (q) => ({ ...q, sources: { ...q.sources, [c]: v }, overrides: Object.fromEntries(Object.entries(q.overrides).filter(([k]) => !refs.includes(k))) }));
+    if (c === "fabric") return void projectsStore.update(p.id, (q) => withFabric(q, { ...q.fabric, from: v as ProjectFabric["from"] }));
+    void projectsStore.update(p.id, (q) => ({ ...q, sources: { ...q.sources, [c]: v as Source }, overrides: Object.fromEntries(Object.entries(q.overrides).filter(([k]) => !refs.includes(k))) }));
   };
   return (
     <ButtonGroup className={s.sourceSeg} label={t("sourceOf", { what: t(`cat_${c}`) })}>
-      {(["kit", "stash"] as const).map((v) => (
-        <GroupItem key={v} on={p.sources[c] === v} disabled={!canEdit} onClick={() => setSource(v)} testId={`source-${c}-${v}`}>{t(`src_${v}`)}</GroupItem>
+      {(c === "fabric" && p.fabric.base ? (["kit", "own"] as const) : (["kit", "stash"] as const)).map((v) => (
+        <GroupItem key={v} on={c === "fabric" ? p.fabric.from === v : p.sources[c] === v} disabled={!canEdit} onClick={() => setSource(v)} testId={`source-${c}-${v}`}>{t(`src_${v}`)}</GroupItem>
       ))}
     </ButtonGroup>
   );
 }
 
-function Materials({ lib, pp, all, stash, canEdit, onNotice }: { lib: Library; pp: ProjectPlan; all: Plan; stash: StashItem[]; canEdit: boolean; onNotice: (text: string) => void }) {
+function Materials({ lib, pp, all, stash, canEdit, onNotice, patternCount }: { lib: Library; pp: ProjectPlan; all: Plan; stash: StashItem[]; canEdit: boolean; onNotice: (text: string) => void; patternCount?: number }) {
   const t = useTranslations("projectsPage");
   const p = pp.project;
   const [editing, setEditing] = useState(false);
@@ -279,7 +283,7 @@ function Materials({ lib, pp, all, stash, canEdit, onNotice }: { lib: Library; p
     <div className={s.materials}>
       {pp.fabric && (
         <Card title={t("cat_fabric")} testId="project-fabric" actions={<SourceSwitch pp={pp} c="fabric" canEdit={canEdit} />}>
-          {manual && pp.fabric.source === "kit" && !pp.fabric.need.w && !p.fabric ? <p className={ui.hint}>{t("allFromKit")}</p> : <FabricLine lib={lib} pp={pp} all={all} stash={stash} canEdit={canEdit} onNotice={onNotice} />}
+          {manual && pp.fabric.source === "kit" && !pp.fabric.need.w && !isChanged(p) ? <p className={ui.hint}>{t("allFromKit")}</p> : <FabricLine lib={lib} pp={pp} all={all} stash={stash} canEdit={canEdit} onNotice={onNotice} patternCount={patternCount} />}
         </Card>
       )}
       {(["floss", "beads"] as const).map((c) => {
@@ -306,6 +310,7 @@ function Materials({ lib, pp, all, stash, canEdit, onNotice }: { lib: Library; p
           </Card>
         );
       })}
+      <Extras pp={pp} canEdit={canEdit} />
       {editing && p.needs && <EditColours own={own} needs={p.needs} onClose={() => setEditing(false)} onSave={(needs) => save((q) => keepNeeded({ ...q, needs }))} />}
       {taking && p.needs && (
         <TakeDialog own={own} kind={taking} onClose={() => setTaking(null)} onSave={(found) => save((q) => {

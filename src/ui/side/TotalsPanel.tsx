@@ -10,7 +10,7 @@ import type { ShoppingList } from "@/core/calculator/types";
 import { cx } from "../common/widgets";
 import { useCommand, useEditorShallow, useEditorState } from "../hooks/editor";
 import s from "./side.module.css";
-import { NumberSetting } from "./NumberSetting";
+import { NumberSetting } from "../common/base";
 import { useShopping, useUsage } from "./useUsage";
 import { TimeSpent } from "../common/TimeSpent";
 import { AsyncView, Disclosure, TableSkeleton } from "../kit";

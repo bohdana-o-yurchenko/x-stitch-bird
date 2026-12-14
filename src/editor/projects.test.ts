@@ -38,6 +38,24 @@ describe("changing a project (SPEC §15.71, on the records engine)", () => {
   });
 });
 
+describe("a project stored before the fabric rework (premobile §4)", () => {
+  it("is read in the new shape, and a change to it is written over it", async () => {
+    const { fabric: _, ...old } = newProject("pat3", "Heron");
+    void _;
+    const legacy = { ...old, sources: { fabric: "stash", floss: "kit", beads: "kit" }, piece: "stash:fabric:x~1", fabric: { ref: "fabric:own-abcd", name: "Mine", count: 16 } };
+    memoryServer.push("project", old.id, legacy as never, 0, ["seed-legacy"], "seed");
+    projectsStore.load("u1");
+    await vi.waitFor(() => expect(projectsStore.get().items).not.toBeNull());
+    await sync();
+    await vi.waitFor(() => expect(projectsStore.get().items!.get(old.id)).toBeDefined());
+    expect(projectsStore.get().items!.get(old.id)!.fabric).toEqual({ from: "stash", piece: "stash:fabric:x~1", ref: "fabric:own-abcd", name: "Mine", count: 16 });
+    expect(await projectsStore.update(old.id, { name: "Heron 2" })).toBe(true);
+    await sync();
+    // the account's copy, cleaned on the write: the new shape and the mirror for an older tab
+    expect(memoryServer.items("project").get(old.id)).toMatchObject({ name: "Heron 2", fabric: { from: "stash", piece: "stash:fabric:x~1" }, piece: "stash:fabric:x~1", sources: { fabric: "stash" } });
+  });
+});
+
 describe("a project's checklist (premobile §2)", () => {
   it("add → Undo → gone; set → Undo → back; remove → Undo → back in place; saved with the project", async () => {
     const { checklist } = await import("./projects");

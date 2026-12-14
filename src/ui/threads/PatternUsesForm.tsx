@@ -9,7 +9,7 @@ import type { BaseId, CustomColor, Pattern } from "@/core/pattern/types";
 import { BASES } from "@/core/calculator/fabric";
 import { cx, ui } from "../common/widgets";
 import { useBrandLabel } from "./brandLabel";
-import { BaseSwitch, CountSelect } from "./FabricPick";
+import { BaseSwitch, CountSelect } from "../common/base";
 import side from "../side/side.module.css";
 import s from "./threads.module.css";
 import { ButtonGroup, Chip, controlClass, GroupItem, Switch } from "../kit";

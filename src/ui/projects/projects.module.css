@@ -2313,3 +2313,68 @@ a.mday:focus-visible {
     font-size: 10.5px;
   }
 }
+
+/* a project's things to get (premobile §2): a checkbox, the text, its state, ⋯ — each in a slot of its own */
+.extras {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.extraRows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.extraRow {
+  display: grid;
+  grid-template-columns: auto 1fr 96px 28px;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.extraRow:last-child {
+  border-bottom: 0;
+}
+.extraText {
+  min-width: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.extraGot .extraText {
+  color: var(--muted);
+}
+.extraState {
+  display: flex;
+  justify-content: flex-end;
+}
+.extraMenu {
+  display: flex;
+  justify-content: center;
+}
+.extraAdd {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.extraAdd > input {
+  flex: 1;
+  min-width: 0;
+}
+.extraGroups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.extraGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.extraProject {
+  font-size: 14px;
+  font-weight: 600;
+}

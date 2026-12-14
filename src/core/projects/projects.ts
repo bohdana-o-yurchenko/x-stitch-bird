@@ -384,6 +384,15 @@ function cleanChecklist(v: unknown, write?: Writing): CheckItem[] {
   return out;
 }
 
+/**
+ * A stored project as a device reads it (premobile §4): one in the old shape — no `fabric.from` — comes as the new one
+ * (`cleanProject`'s legacy read); one already in the new shape as it is. A device never meets a project without `fabric`.
+ */
+export function readProject(p: Project): Project {
+  if (isFrom(p.fabric?.from)) return p;
+  return cleanProject(p) ?? { ...p, fabric: { from: "kit" } };
+}
+
 const PROJECT_FIELDS = fields(
   "id", "name", "patternId", "file", "fabric", "image", "status", "sources", "overrides", "extra", "subs", "rank", "pins", "starred", "maker",
   "stitches", "events", "piece", "checklist", "kit", "note", "needs", "needsAt", "created", "started", "finished",

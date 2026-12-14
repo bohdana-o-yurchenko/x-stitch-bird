@@ -327,7 +327,7 @@ Unit tests (vitest, next to the files):
   devices converge, and every item added and not removed is there. Fixed seeds unchanged and green.
 Checks: **T**.
 
-### P2 — the plan, the needs, the stores · M
+### P2 — the plan, the needs, the stores · M — ✓ `e65f711` (T green)
 Files: `core/projects/plan.ts` (+ `lacksOf` moved from `ui/projects/parts.tsx`), `core/projects/projects.ts`
 (`needsFrom` + `sw/sh/margin`), `editor/projects.ts`, `editor/orders.ts`, `editor/library.ts` (if needed).
 Tests:

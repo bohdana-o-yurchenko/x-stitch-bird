@@ -23,6 +23,7 @@ import { fabricTitle, lookHex } from "@/core/fabrics/fabrics";
 import { fabricById, ownFabrics } from "@/editor/fabrics";
 import type { FabricStash } from "@/core/stash/stash";
 import { FoldCard } from "./Card";
+import { ExtraRows } from "./Extras";
 import s from "./projects.module.css";
 import { Button, Menu, Select, iconButtonClass } from "../kit";
 
@@ -76,6 +77,7 @@ export function BuyTools({ toBuy, stash, fileName }: { toBuy: ToBuy | null; stas
     ...(toBuy?.threads ?? []).filter((x) => !coming.has(x.need.ref)).map((x) => [`${x.need.brand} ${x.need.code}`, x.need.name, t("skeinsN", { n: x.skeins }), t("shortM", { n: x.metres })]),
     ...(toBuy?.beads ?? []).filter((x) => !coming.has(x.need.ref)).map((x) => [`${x.need.brand} ${x.need.code}`, x.need.name, x.packs ? t("packsN", { n: x.packs }) : t("beadsN", { n: x.beads }), ""]),
     ...(toBuy?.fabrics ?? []).map((x) => [x.need.name ?? t("fabric"), "", t("fabricCut", { w: Math.ceil(x.need.w), h: Math.ceil(x.need.h), count: x.need.count }), ""]),
+    ...(toBuy?.extras ?? []).map((x) => [x.extra.text || t("fabric"), "", t(x.extra.state === "ordered" ? "checkOrdered" : "toGetTitle"), ""]),
   ];
   const text = lines.map((l) => l.filter(Boolean).join(" — ")).join("\n");
   const csv = lines.map((l) => l.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -267,7 +269,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
   }
 
   const toBuyNow = sorted.filter((i) => (i.short > 0 || i.want) && !i.coming);
-  const nothing = !toBuyNow.length && !toBuy.fabrics.length && !listed.length;
+  const nothing = !toBuyNow.length && !toBuy.fabrics.length && !toBuy.extras.length && !listed.length;
   const flashed = (ref: string) => [...flash].some((k) => k.endsWith(`|${ref}`));
 
   const row = (i: Item): ColourRow => {
@@ -318,6 +320,12 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
     );
   };
 
+  // what a project has to get besides: its one-off base and checklist, under the project (ticked from here too)
+  const extraGroups = plan.projects.flatMap((pp) => {
+    const list = toBuy.extras.filter((x) => x.project === pp.project.id).map((x) => x.extra);
+    return list.length ? [{ pp, list }] : [];
+  });
+
   if (nothing && !floss.length && !beads.length && !fabrics.length)
     return (
       <AllSet title={project ? t("allSetTitle") : t("allSetAllTitle")} hint={t("allSetHint")} testId="to-buy"
@@ -341,6 +349,18 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
       )}
       {floss.length > 0 && table(floss, "thread")}
       {beads.length > 0 && table(beads, "bead")}
+      {extraGroups.length > 0 && (
+        <FoldCard fold="buyExtras" title={t("toGetTitle")} meta={t("buyMeta", { buy: toBuy.extras.filter((x) => x.extra.state === "get").length, coming: toBuy.extras.filter((x) => x.extra.state === "ordered").length })} testId="buy-extras">
+          <div className={s.extraGroups}>
+            {extraGroups.map(({ pp, list }) => (
+              <div key={pp.project.id} className={s.extraGroup} data-testid="buy-extras-project">
+                {names && <b className={s.extraProject}><ProjectLinks of={[pp.project]} /></b>}
+                <ExtraRows p={pp.project} extras={list} canEdit={canEdit} />
+              </div>
+            ))}
+          </div>
+        </FoldCard>
+      )}
     </div>
   );
 }

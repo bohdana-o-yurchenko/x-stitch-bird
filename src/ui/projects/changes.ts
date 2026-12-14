@@ -21,7 +21,7 @@ function subscribe(l: () => void) {
   listeners.add(l);
   return () => listeners.delete(l);
 }
-function flash(keys: Set<string>) {
+export function flash(keys: Set<string>) {
   flashing = keys;
   listeners.forEach((l) => l());
   setTimeout(() => {

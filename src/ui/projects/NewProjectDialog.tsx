@@ -12,7 +12,7 @@ import { useOwnColours } from "./useOwnColours";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import home from "../home/home.module.css";
 import { usePreview } from "../common/Tiles";
-import { CountSelect } from "../threads/FabricPick";
+import { CountSelect } from "../common/base";
 import { PatternPick } from "./PatternPick";
 import type { ImportedProgress } from "@/core/projects/progressFiles";
 import { today } from "@/core/projects/progress";

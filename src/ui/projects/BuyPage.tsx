@@ -39,7 +39,7 @@ export default function BuyPage() {
   const listed = open.filter((p) => p.project.id === only || lacksOf(p) > 0 || [...p.threads, ...p.beads].some((l) => !l.would && (l.short > 0 || l.coming > 0)) || !!p.fabric?.piece?.ordered);
   const one = open.find((p) => p.project.id === only);
   const toBuy = plan ? (one ? toBuyFor(one) : plan.toBuy) : null;
-  const count = toBuy ? toBuy.threads.length + toBuy.beads.length + toBuy.fabrics.length : 0;
+  const count = toBuy ? toBuy.threads.length + toBuy.beads.length + toBuy.fabrics.length + toBuy.extras.length : 0;
   // what it costs (B56): what's to buy (not what's on its way — paid), and on the whole list what's on it by hand
   const toBuyRefs = new Set([...(toBuy?.threads ?? []), ...(toBuy?.beads ?? [])].map((x) => x.need.ref));
   const byHand = one || !wants.items ? [] : [...wants.items.values()].filter((w) => w.what === "fabric" || !toBuyRefs.has(w.ref));
@@ -49,7 +49,7 @@ export default function BuyPage() {
       <main className={cx(home.main, threads.main)} data-testid="buy-page">
         <div className={threads.layout}>
           <MaterialsNav quick={[]} testId="buy-projects" brands={listed.map((p) => [p.project.id, lacksOf(p)] as const)} brand={one ? only : null} onBrand={setOnly}
-            labelOf={(id) => names.get(id) ?? ""} all={{ label: t("allOpenShort"), count: plan ? plan.toBuy.threads.length + plan.toBuy.beads.length + plan.toBuy.fabrics.length : 0 }}
+            labelOf={(id) => names.get(id) ?? ""} all={{ label: t("allOpenShort"), count: plan ? plan.toBuy.threads.length + plan.toBuy.beads.length + plan.toBuy.fabrics.length + plan.toBuy.extras.length : 0 }}
             series={null} onSeries={() => {}} filtering={false} />
           <section className={threads.listSide}>
             {/* as Floss' head: the title and how many, what's done with it */}

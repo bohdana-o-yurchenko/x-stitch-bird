@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { shoppingList } from "../calculator/shopping";
 import { parsePattern } from "../formats/json/parse";
 import { ALL_SYMBOLS } from "../symbols/symbols";
-import { cleanProject, makerChoices, needsOf, newProject, onFabric, withDate, withEvent, type Project, type ProjectFabric } from "./projects";
+import { cleanProject, makerChoices, needsOf, newProject, onFabric, readProject, withDate, withEvent, type Project, type ProjectFabric } from "./projects";
 
 describe("a project's needs (SPEC §15.71)", () => {
   it("come from the pattern's shopping list — floss in metres, beads, the fabric to cut — and are stored as they are", () => {
@@ -86,6 +86,17 @@ describe("a project's fabric in its old shape (premobile §4)", () => {
     expect(read).not.toHaveProperty("piece");
     expect(written).toMatchObject({ piece: "stash:fabric:x~1", sources: { fabric: "stash" } });
     expect(cleanProject({ ...p, fabric: { from: "own", base: "wood", piece: "x" } }, {})).not.toHaveProperty("piece");
+  });
+  it("a device reads a stored project in the new shape — the old one brought up to date, the new one untouched", () => {
+    const { fabric: _, ...old } = newProject(undefined, "Bird");
+    void _;
+    const wood = readProject({ ...old, sources: { fabric: "stash", floss: "kit", beads: "kit" }, fabric: { base: "wood", count: 16 } } as never);
+    expect(wood.fabric).toEqual({ from: "own", base: "wood", count: 16 });
+    expect(readProject(old as never).fabric).toEqual({ from: "kit" });
+    // not a project at all (it fails its cleaner): it still has a fabric
+    expect(readProject({ id: "x", sources: {} } as never).fabric).toEqual({ from: "kit" });
+    const now = { ...newProject(undefined, "Bird"), fabric: { from: "stash" as const, piece: "stash:q" } };
+    expect(readProject(now)).toBe(now);
   });
   it("unknown fields of a newer app stay", () => {
     expect(cleanProject({ ...newProject(undefined, "Bird"), future: { a: 1 } })).toMatchObject({ future: { a: 1 } });

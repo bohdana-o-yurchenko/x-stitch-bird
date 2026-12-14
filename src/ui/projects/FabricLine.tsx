@@ -3,122 +3,131 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { fabricName, fabricTitle } from "@/core/fabrics/fabrics";
-import { bigEnough, piecesFor, type Plan, type ProjectPlan } from "@/core/projects/plan";
-import { withFabric } from "@/core/projects/fabric";
+import { BASES, LIMITS } from "@/core/calculator/fabric";
+import { bigEnough, type Plan, type ProjectPlan } from "@/core/projects/plan";
+import { NAME } from "@/core/text/limits";
 import type { ProjectFabric } from "@/core/projects/projects";
 import type { FabricStash, StashItem } from "@/core/stash/stash";
-import { fabricById, ownFabrics } from "@/editor/fabrics";
+import type { BaseId } from "@/core/pattern/types";
 import type { Library } from "@/editor/library";
-import { projectsStore } from "@/editor/projects";
 import { Icon } from "../common/Icon";
 import { Modal, cx, ui } from "../common/widgets";
-import { BASES, countsFor } from "@/core/calculator/fabric";
-import type { BaseId } from "@/core/pattern/types";
-import { BaseSwitch, CountSelect } from "../threads/FabricPick";
+import { BaseSwitch, CountSelect, NumberSetting } from "../common/base";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
-import { projectNeeds } from "./needs";
 import s from "./projects.module.css";
-import { Button, Select } from "../kit";
+import { Button, ButtonGroup, GroupItem, Select, Tag, TextField } from "../kit";
+import { fabricOf, useFabricLine, useFabricTitle, type BaseChoice } from "./useFabricLine";
 
-const fabricOf = (ref: string) => fabricById(ref, ownFabrics.peek() ?? []);
-
-/**
- * A project's fabric (SPEC §15.88): which one is needed — any real one, for this project alone; another count and what
- * it needs is worked out anew — and, from the stash, the piece: of that very fabric first, then similar ones.
- */
-/** What a project is stitched on, for it alone (B42): fabric, a plastic canvas or a wooden blank, and its count. */
-function BaseDialog({ base: was, count: wasCount, onSave, onClose }: { base: BaseId; count: number; onSave: (base: BaseId, count: number) => unknown; onClose: () => void }) {
+/** What a project is stitched on, for it alone (B42): fabric, a plastic canvas or a wooden blank, its count and thickness. */
+function BaseDialog({ fabric, base: was, count: wasCount, onSave, onClose }: { fabric: ProjectFabric; base: BaseId; count: number; onSave: (b: BaseChoice) => unknown; onClose: () => void }) {
   const t = useTranslations("projectsPage");
   const [base, setBase] = useState(was);
   const [count, setCount] = useState(wasCount);
+  const [thickness, setThickness] = useState<number | null>(fabric.thickness ?? null);
+  const [from, setFrom] = useState<"kit" | "own">(fabric.from === "own" ? "own" : "kit");
+  const [label, setLabel] = useState(fabric.label ?? "");
+  const blank = base !== "fabric";
+  const changed = base !== was || count !== wasCount || thickness !== (fabric.thickness ?? null) || (blank && (from !== (fabric.from === "own" ? "own" : "kit") || (from === "own" && label.trim() !== (fabric.label ?? ""))));
   return (
     <Modal title={t("baseTitle")} narrow onClose={onClose} testId="base-dialog" buttons={[
       { label: t("cancel") },
-      { label: t("useBase"), primary: true, disabled: base === was && count === wasCount, onClick: async () => void (await onSave(base, count)) },
+      { label: t("useBase"), primary: true, disabled: !changed, onClick: async () => void (await onSave({ base, count, ...(thickness !== null ? { thickness } : {}), from: blank ? from : "kit", ...(blank && from === "own" ? { label } : {}) })) },
     ]}>
       <div className={s.baseForm}>
-        <BaseSwitch value={base} onChange={(b) => {
+        <BaseSwitch size="md" value={base} onChange={(b) => {
           setBase(b);
-          if (!countsFor(b).includes(count)) setCount(BASES[b].counts[0]!);
+          setThickness(null);
+          if (!BASES[b].counts.includes(count)) setCount(BASES[b].counts[0]!);
         }} />
-        <CountSelect base={base} value={count} onChange={setCount} />
+        <CountSelect size="md" base={base} value={count} onChange={setCount} />
+        <NumberSetting size="md" label={t("baseThickness")} unit="mm" value={thickness ?? BASES[base].thickness} step={0.1} limits={LIMITS.thickness} testId="base-thickness" onChange={setThickness} />
+        {blank && (
+          <>
+            <ButtonGroup label={t("baseFrom")} testId="base-from">
+              <GroupItem on={from === "kit"} onClick={() => setFrom("kit")} testId="base-kit">{t("baseKit")}</GroupItem>
+              <GroupItem on={from === "own"} onClick={() => setFrom("own")} testId="base-own">{t("baseOwn")}</GroupItem>
+            </ButtonGroup>
+            {from === "own" && <TextField size="md" aria-label={t("baseLabel")} placeholder={t("baseLabel")} maxLength={NAME} value={label} onChange={setLabel} testId="base-label" />}
+          </>
+        )}
         <p className={ui.hint}>{t("baseHint")}</p>
       </div>
     </Modal>
   );
 }
 
-export function FabricLine({ lib, pp, all, stash, canEdit, onNotice }: { lib: Library; pp: ProjectPlan; all: Plan; stash: StashItem[]; canEdit: boolean; onNotice: (text: string) => void }) {
+/**
+ * A project's fabric (SPEC §15.88): which one is needed — any real one, for this project alone; another count or base,
+ * and what it needs is worked out anew — and, from the stash, the piece: it *is* its fabric (premobile §1.3).
+ */
+export function FabricLine({ lib, pp, all, stash, canEdit, onNotice, patternCount }: {
+  lib: Library; pp: ProjectPlan; all: Plan; stash: StashItem[]; canEdit: boolean; onNotice: (text: string) => void;
+  /** The pattern's own count: where the project's differs, its strands are the pattern's (D1). */
+  patternCount?: number;
+}) {
   const t = useTranslations("projectsPage");
   const tf = useTranslations("fabric");
-  const p = pp.project, f = pp.fabric!, n = f.need;
-  // the piece chosen: booked — or only chosen (a wished-for project books nothing), unless another project has it
-  const chosen = f.piece ?? (p.fabric.piece && !all.pieces.has(p.fabric.piece) ? stash.find((x): x is FabricStash => x.id === p.fabric.piece && x.what === "fabric") : undefined) ?? null;
+  const line = useFabricLine({ lib, pp, all, stash, onNotice });
+  const { p, f, n, chosen, choices, busy } = line;
+  const titleOf = useFabricTitle();
   const [picking, setPicking] = useState(false);
-  const [busy, setBusy] = useState(false);
-  /** Chosen while a piece of another fabric is on its way for it: asked what to do with that piece. */
-  const [asking, setAsking] = useState<{ fabric: Partial<ProjectFabric> | undefined } | null>(null);
-  // (premobile P1: the old choices, written in the new shape — the page is reworked in P3)
-  const asFabric = (f: Partial<ProjectFabric> | undefined): ProjectFabric => ({ ...(f ?? {}), from: f?.base ? "kit" : p.fabric.from === "own" ? "kit" : p.fabric.from });
-  const change = async (chosenFabric: Partial<ProjectFabric> | undefined, keepPiece = false) => {
-    const fabric = asFabric(chosenFabric);
-    setBusy(true);
-    const needs = await projectNeeds(lib, p, fabric);
-    setBusy(false);
-    if (!needs) return onNotice(t("needsFailed"));
-    const piece = chosen, count = piece ? fabricOf(piece.ref)?.count : undefined;
-    // a piece that doesn't fit any more is let go; a similar one stays, and it's said
-    const fits = !!piece && (keepPiece || (bigEnough(needs.fabric, piece) && (piece.ref === needs.fabric.ref || count === needs.fabric.count || count === needs.fabric.count * 2)));
-    await projectsStore.update(p.id, (q) => ({ ...withFabric(q, { ...fabric, ...(fits && q.fabric.piece ? { piece: q.fabric.piece } : {}) }), needs, ...(q.needsAt ? { needsAt: q.needsAt } : {}) }));
-  };
-  const choose = (fabric: Partial<ProjectFabric> | undefined) => (chosen?.ordered && chosen.ref !== fabric?.ref ? setAsking({ fabric }) : change(fabric));
   const [basing, setBasing] = useState(false);
-
-  const same = (ref: string) => !n.ref || ref === n.ref;
-  const fits = (ref: string) => ref === n.ref || [fabricOf(ref)?.count].some((c) => !!c && (c === n.count || c === n.count * 2));
-  const free = piecesFor(n, stash, fits).filter((x) => !all.pieces.has(x.id) || all.pieces.get(x.id) === p.id);
-  // the one chosen is always among them, whatever it is
-  const pieces = chosen && !free.some((x) => x.id === chosen!.id) ? [chosen, ...free] : free;
-  const exact = pieces.filter((x) => same(x.ref)), similar = pieces.filter((x) => !same(x.ref));
   const label = (x: FabricStash) => {
     const fabric = fabricOf(x.ref);
     return `${fabric ? fabricTitle(fabric) : ""} ${x.w} × ${x.h} ${t("cm")}`.trim();
   };
-  const title = n.name ?? (n.base === "fabric" ? t("anyFabric", { count: n.count }) : t("baseCount", { base: tf(`base_${n.base}`), count: n.count }));
+  const option = (x: FabricStash) => <option key={x.id} value={x.id}>{label(x)}</option>;
+  const changed = !!(p.fabric.ref || p.fabric.base || p.fabric.count !== undefined || p.fabric.thickness !== undefined);
   const what = n.base !== "fabric" ? t("blank", { w: n.w, h: n.h }) : n.w ? t("fabricCut", { w: Math.ceil(n.w), h: Math.ceil(n.h), count: n.count }) : t("fabricCount", { count: n.count });
+  const ownState = f.source === "own" ? (p.fabric.state ?? "get") : null;
+  const hint = p.needs?.manual && changed ? t("notRecounted") : p.fabric.count !== undefined && patternCount !== undefined && p.fabric.count !== patternCount ? t("patternStrands") : null;
   return (
     <div className={s.fabricLine}>
-      <span className={s.fabricWhat}><b>{title}</b><span>{busy ? t("recounting") : what}</span></span>
+      <span className={s.fabricWhat}>
+        <b>{p.fabric.label ?? titleOf(n)}</b>
+        <span>{busy ? t("recounting") : what}</span>
+        {hint && <span className={ui.hint} data-testid="fabric-hint">{hint}</span>}
+      </span>
+      {ownState && <Tag tone={ownState === "got" ? "success" : ownState === "ordered" ? "accent" : "danger"} testId="fabric-state">{t(ownState === "got" ? "checkGot" : ownState === "ordered" ? "checkOrdered" : "toGetTitle")}</Tag>}
       {canEdit && (
         <span className={s.fileButtons}>
           <Button size="sm" disabled={busy} onClick={() => setPicking(true)} testId="project-fabric-pick">{t(n.ref ? "changeFabric" : "chooseFabric")}</Button>
           <Button size="sm" disabled={busy} onClick={() => setBasing(true)} testId="project-base">{t("otherBase")}</Button>
-          {(p.fabric.ref || p.fabric.base || p.fabric.count !== undefined) && <Button variant="ghost" size="sm" disabled={busy} onClick={() => choose(undefined)} testId="project-fabric-reset">{t("fabricAsPattern")}</Button>}
+          {changed && <Button variant="ghost" size="sm" disabled={busy} onClick={() => void line.reset()} testId="project-fabric-reset">{t("fabricAsPattern")}</Button>}
         </span>
       )}
       {f.source === "stash" && (
         <>
-          <Select label={t("piece")} value={chosen?.id ?? ""} disabled={!canEdit || busy} onChange={(v) => void projectsStore.update(p.id, (q) => ({ ...q, fabric: { ...q.fabric, piece: v || undefined } }))} testId="project-piece">
+          <Select label={t("piece")} value={chosen?.id ?? ""} disabled={!canEdit || busy} onChange={(v) => void line.pick(v)} testId="project-piece">
             <option value="">{t("noPiece")}</option>
-            {exact.map((x) => <option key={x.id} value={x.id}>{label(x)}</option>)}
-            {similar.length > 0 && <optgroup label={t("similarPieces")}>{similar.map((x) => <option key={x.id} value={x.id}>{label(x)}</option>)}</optgroup>}
+            {choices.same.map(option)}
+            {choices.sameCount.length > 0 && <optgroup label={t("piecesSameCount")}>{choices.sameCount.map(option)}</optgroup>}
+            {choices.other.length > 0 && <optgroup label={t("piecesOther")}>{choices.other.map(option)}</optgroup>}
           </Select>
           {chosen?.ordered && <span className={cx(s.word, s.wordComing)}><Icon name="truck" size={13} />{t("onItsWayWord")}</span>}
-          {chosen && !same(chosen.ref) && <span className={cx(s.word, s.wordShort)} data-testid="other-fabric">{t("otherFabric")}</span>}
           {chosen && n.w > 0 && !bigEnough(n, chosen) && <span className={cx(s.word, s.wordShort)}>{t("pieceTooSmall")}</span>}
-          {f.short && <span className={cx(s.word, s.wordShort)}>{free.length ? t("pickPiece") : t("noFittingPiece")}</span>}
+          {f.short && <span className={cx(s.word, s.wordShort)}>{line.free ? t("pickPiece") : t("noFittingPiece")}</span>}
         </>
       )}
-      {picking && <FabricPickDialog count={n.count} current={n.ref} onClose={() => setPicking(false)} onPick={({ fabric, count }) => choose({ ref: fabric.id, name: fabricName(fabric), count })} />}
-      {basing && <BaseDialog base={n.base} count={n.count} onClose={() => setBasing(false)}
-        onSave={(base, count) => choose(base === "fabric" ? (count === n.count && n.ref && n.base === "fabric" ? p.fabric : { count }) : { base, count })} />}
-      {asking && (
-        <Modal title={t("orderedOther")} onClose={() => setAsking(null)} buttons={[
+      {picking && <FabricPickDialog count={n.count} current={n.ref} onClose={() => setPicking(false)} onPick={({ fabric, count }) => void line.choose({ ref: fabric.id, name: fabricName(fabric), count })} />}
+      {basing && <BaseDialog fabric={p.fabric} base={n.base} count={n.count} onClose={() => setBasing(false)} onSave={line.setBase} />}
+      {line.over && (
+        <Modal title={t("overTitle")} narrow onClose={line.dismiss} testId="over-dialog" buttons={[
           { label: t("cancel") },
-          { label: t("freePiece"), onClick: () => change(asking.fabric) },
-          { label: t("keepPiece"), primary: true, onClick: () => change(asking.fabric, true) },
+          { label: t("overOne"), onClick: () => line.pickOver(false), testId: "over-one" },
+          { label: t("overTwo"), primary: true, onClick: () => line.pickOver(true), testId: "over-two" },
         ]}>
-          <p>{t("orderedOtherBody", { piece: label(chosen!) })}</p>
+          <p>{label(line.over.piece)} — {tf("count")}: {line.over.fabric.count} → {line.over.fabric.count / 2}</p>
+          <p className={ui.hint}>{t("overHint")}</p>
+        </Modal>
+      )}
+      {line.asking && chosen && (
+        <Modal title={t("orderedOther")} onClose={line.dismiss} buttons={[
+          { label: t("cancel") },
+          { label: t("freePiece"), onClick: () => line.answer(false) },
+          { label: t("keepPiece"), primary: true, onClick: () => line.answer(true) },
+        ]}>
+          <p>{t("orderedOtherBody", { piece: label(chosen) })}</p>
         </Modal>
       )}
     </div>

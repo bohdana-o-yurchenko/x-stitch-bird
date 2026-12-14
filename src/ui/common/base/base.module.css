@@ -1,0 +1,25 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-size: 13.5px;
+}
+.label {
+  flex: none;
+  width: 104px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.row > input:not([type="checkbox"]):not([type="range"]):not([type="color"]) {
+  flex: 1;
+  min-width: 0;
+}
+.row input[type="number"] {
+  max-width: 96px;
+}
+.unit {
+  flex: none;
+  color: var(--muted);
+  font-size: 12.5px;
+}
