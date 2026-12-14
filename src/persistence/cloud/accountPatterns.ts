@@ -26,6 +26,24 @@ export const account = {
 type CloudSummary = Omit<PatternSummary, "where">;
 
 /**
+ * Deletes made here that the account hasn't heard of (offline, or the request failed): the pattern is gone from this
+ * device and from every list meanwhile, and the delete goes up on reconnect / with the next catch-up. A 404 counts as
+ * done. Kept in the owner's database with the other account-only books (mobile plan 1.2).
+ */
+export const pendingDeletes = {
+  all(): string[] {
+    return patternBooks.get<string[]>("pendingDeletes") ?? [];
+  },
+  add(id: string) {
+    if (!this.all().includes(id)) patternBooks.set("pendingDeletes", [...this.all(), id]);
+  },
+  drop(id: string) {
+    const rest = this.all().filter((x) => x !== id);
+    if (rest.length !== this.all().length) patternBooks.set("pendingDeletes", rest.length ? rest : undefined);
+  },
+};
+
+/**
  * Per pattern, what this browser knows of the account's copy (SPEC §15.34): its revision (null: not known), and
  * whether this browser's copy has changes the account hasn't taken (offline, or refused as made over an older one).
  */
@@ -163,8 +181,10 @@ export const accountUsageApi = {
 const listRead = shared(async (): Promise<CloudSummary[] | null> => {
   const res = await call("");
   if (!res) return null;
-  const list = (await res.json()) as CloudSummary[];
   await patternsReady();
+  // what was deleted here and not yet told stays hidden
+  const gone = new Set(pendingDeletes.all());
+  const list = ((await res.json()) as CloudSummary[]).filter((c) => !gone.has(c.id));
   if (account.signedIn && Array.isArray(list)) accountList.set(Object.fromEntries(list.map((c) => [c.id, c])));
   return list;
 });
@@ -210,6 +230,8 @@ export const accountPatternApi = {
   async save(doc: PatternFile, o: SaveOptions = {}): Promise<AccountSave> {
     if (!account.signedIn) return { ok: false };
     await patternsReady();
+    // saved again after a delete not yet told: the save wins (the pattern is back)
+    pendingDeletes.drop(doc.id);
     const base = o.base === undefined ? accountRevs.get(doc.id)?.rev ?? null : o.base;
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (base !== null) headers["x-base-rev"] = String(base);
@@ -247,10 +269,34 @@ export const accountPatternApi = {
       return { ok: false };
     }
   },
+  /** Deletes in the account; offline or refused, it is kept and sent later (`sendDeletes`). */
   async remove(id: string): Promise<void> {
-    if (await call(`/${encodeURIComponent(id)}`, { method: "DELETE" })) {
-      accountRevs.set(id, null);
-      accountList.remove(id);
+    if (!account.signedIn) return;
+    await patternsReady();
+    // gone from the lists at once, whatever the account answers
+    pendingDeletes.add(id);
+    accountList.remove(id);
+    changed();
+    await this.sendDeletes();
+  },
+  /** Sends the deletes the account hasn't heard of; a 404 (already gone) counts as done. */
+  async sendDeletes(): Promise<void> {
+    if (!account.signedIn) return;
+    await patternsReady();
+    for (const id of pendingDeletes.all()) {
+      try {
+        const res = await fetch(`/api/patterns/${encodeURIComponent(id)}`, { method: "DELETE", credentials: "same-origin" });
+        if (res.status === 401) {
+          account.signedIn = false;
+          return;
+        }
+        if (!res.ok && res.status !== 404) continue;
+        accountRevs.set(id, null);
+        pendingDeletes.drop(id);
+      } catch {
+        // offline: kept, tried again on reconnect
+        return;
+      }
     }
     changed();
   },
@@ -279,6 +325,8 @@ export const accountPatternApi = {
   },
   previewUrl: (id: string, version?: string) => `/api/patterns/${encodeURIComponent(id)}/preview${version ? `?v=${encodeURIComponent(version)}` : ""}`,
 };
+
+if (typeof window !== "undefined") window.addEventListener("online", () => void accountPatternApi.sendDeletes());
 
 /** Signed in, how many of the account's patterns this browser keeps as a cache (besides the open one). */
 export const CACHE_SIZE = 10;
@@ -332,6 +380,7 @@ export function withAccount(local: PatternRepository, pictures?: Pick<PictureSyn
       return gone;
     },
     async catchUp() {
+      await accountPatternApi.sendDeletes();
       const theirs = account.signedIn ? await accountPatternApi.list() : null;
       if (!theirs) return;
       await patternsReady();

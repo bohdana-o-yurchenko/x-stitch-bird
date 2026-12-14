@@ -107,3 +107,29 @@ test("offline, a pattern this device doesn't have: said, and the list stays — 
   await expect(page).toHaveURL(/\/en\/patterns$/, { timeout: 15_000 });
   await expect(page.getByTestId("page-toast").filter({ hasText: "Couldn’t open that pattern" })).toBeVisible();
 });
+
+test("a pattern deleted offline reaches the account after reconnecting — gone on another device (mobile 1.2)", async ({ context }) => {
+  const server = new SyncServer();
+  server.savePattern(file("owl", "Owl"));
+  server.savePattern(file("bird", "Bird"));
+  const page = await installed(context, server);
+  await expect.poll(() => stored(page)).toEqual(["bird", "owl"]);
+  await context.setOffline(true);
+  // (a mocked route still answers while the browser is "offline": the delete must not get there)
+  await page.route(/\/api\/patterns\/owl$/, (r) => r.abort());
+  await page.getByTitle("More for “Owl”").click();
+  await page.getByRole("menuitem", { name: "Delete…" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByText("Owl", { exact: true })).toHaveCount(0);
+  await expect.poll(() => stored(page)).toEqual(["bird"]);
+  expect(server.listPatterns().map((p) => p.id).sort()).toEqual(["bird", "owl"]);
+  await page.unroute(/\/api\/patterns\/owl$/);
+  await context.setOffline(false);
+  await wake(page);
+  await expect.poll(() => server.listPatterns().map((p) => p.id), { timeout: 15_000 }).toEqual(["bird"]);
+  // another device
+  const other = await context.newPage();
+  await other.goto("/en/patterns");
+  await expect(other.getByText("Bird", { exact: true })).toBeVisible();
+  await expect(other.getByText("Owl", { exact: true })).toHaveCount(0);
+});
