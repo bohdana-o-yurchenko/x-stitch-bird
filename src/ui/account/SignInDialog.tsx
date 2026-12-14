@@ -19,7 +19,7 @@ const RESEND_AFTER = 30;
  * and Continue with email. Step 2: the code from the email — it signs in by itself once all its digits are in; the
  * email can be changed, a new code asked for after a while. The first sign-in makes the account.
  */
-export function SignInDialog({ onClose, onSignedIn, returnTo }: { onClose: () => void; onSignedIn?: (email: string) => void; /** Where Google leads back to; none: here. */ returnTo?: string }) {
+export function SignInDialog({ onClose, onSignedIn, returnTo, why }: { onClose: () => void; onSignedIn?: (email: string) => void; /** Where Google leads back to; none: here. */ returnTo?: string; /** Said instead of the usual reason (a session that ended). */ why?: string }) {
   const t = useTranslations("account");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -91,7 +91,7 @@ export function SignInDialog({ onClose, onSignedIn, returnTo }: { onClose: () =>
         <div className={s.signInHead}>
           <Image src="/icon.svg" alt="" width={44} height={44} unoptimized />
           <h2>{sent ? t("checkEmail") : t("title")}</h2>
-          <p className={ui.hint}>{sent ? t.rich("codeSent", { email: email.trim(), b: (c) => <b>{c}</b> }) : t("why")}</p>
+          <p className={ui.hint}>{sent ? t.rich("codeSent", { email: email.trim(), b: (c) => <b>{c}</b> }) : why ?? t("why")}</p>
         </div>
         {!sent ? (
           <>

@@ -4,6 +4,7 @@ import { deviceLabel, openOwnerDb, syncApi } from "@/persistence";
 import { bringIn, GUEST_KINDS, legacyItems } from "./adopt";
 import { retiredStorage } from "@/core/storageKey";
 import type { SyncEngine, Transport } from "./engine";
+import { unsent } from "./unsent";
 
 /*
  * The signed-in person's records engine in this tab (B68 §7, §13, §14): opened on their own database
@@ -83,7 +84,11 @@ export const accountSync = {
   /** The person signed in now (null: none): their engine opened, another's closed. */
   async use(user: string | null) {
     // (undefined: nothing opened yet — a guest's database opens for null too)
-    if (user === openedFor) return;
+    if (user === openedFor) {
+      // signed in again after the session ended: what waited goes up (mobile 1.10)
+      if (user && state.engine?.status().stopped === "session") state.engine.resume();
+      return;
+    }
     openedFor = user;
     const mine = ++opening;
     state.engine?.close();
@@ -102,6 +107,12 @@ export const accountSync = {
     set({ engine });
     await engine.ready;
     if (mine !== opening) return;
+    // whether changes wait here for the account (a session that ends meanwhile asks to sign in again — mobile 1.10)
+    if (user) {
+      const track = () => mine === opening && unsent.set(user, engine.status().pending > 0);
+      engine.onStatus(track);
+      track();
+    }
     await importLegacy(engine, !!user);
     if (user && mine === opening) void adoptGuest(engine, () => mine === opening);
     // the installed app keeps everything of the account on this device (B68 §15): its full download

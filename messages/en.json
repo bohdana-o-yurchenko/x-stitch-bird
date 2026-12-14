@@ -1244,6 +1244,7 @@
     "tipStitch": "Stitch a few more cells by hand. Autofill learns from what you mark — it gets better as you go."
   },
   "account": {
+    "expiredWhy": "Your session ended. Sign in again — your changes are kept on this device and go up as soon as you do.",
     "signIn": "Sign in",
     "title": "Sign in to пташечка",
     "why": "Your patterns are kept in your account, on any device. Without an account you work on one pattern, in this browser.",

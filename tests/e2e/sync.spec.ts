@@ -1,6 +1,6 @@
 // B68 step B (§16.2): the records engine as a person meets it — the sync status, Problems, two tabs, two devices,
 // Reset this device, signing out with changes waiting, and a warm open that never waits for the server (I12).
-import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext, type Page, type Route } from "@playwright/test";
 import { SyncServer } from "../support/syncServer";
 import { asInstalled, seed, signedInAccount } from "./account";
 
@@ -29,6 +29,37 @@ test("the session ended: the status says sign in again; the change is kept", asy
   await expect(page.getByTestId("sync-word")).toContainText("Sign in again to sync");
   await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "attention");
   expect(account.server.items("stash").has("stash:dmc:310")).toBe(false);
+});
+
+test("changed offline, back online with the session ended: kept, a sign-in overlay (not a banner), then it goes up (mobile 1.10)", async ({ page, context }) => {
+  await prepare(context);
+  const account = await signedInAccount(context);
+  await openBlack(page);
+  await context.setOffline(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+  await page.getByTestId("stash-section").getByTestId("add-skein").click();
+  await expect(page.getByTestId("sync-word")).toContainText("Offline · 1 waiting");
+  expect(account.server.items("stash").has("stash:dmc:310")).toBe(false);
+  // days later: the network is back, the session is over
+  const signedOut = (r: Route) => r.fulfill({ json: null });
+  await context.route("**/api/auth/get-session*", signedOut);
+  const refused = (r: Route) => r.fulfill({ status: 401, json: { error: "session" } });
+  await context.route("**/api/sync/pull*", refused);
+  await context.setOffline(false);
+  await page.reload();
+  const overlay = page.getByTestId("sign-in-dialog");
+  await expect(overlay).toBeVisible();
+  await expect(overlay).toContainText("Your session ended");
+  // still the person's own data, not a guest's: the change is there and waits
+  await page.getByTestId("sign-in-dialog").getByRole("button", { name: /close/i }).click();
+  await expect(page.getByTestId("sync-word")).toContainText("Sign in again to sync");
+  await expect(page.getByTestId("account")).toBeVisible();
+  expect(account.server.items("stash").has("stash:dmc:310")).toBe(false);
+  // signed in again
+  await context.unroute("**/api/auth/get-session*", signedOut);
+  await context.unroute("**/api/sync/pull*", refused);
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect.poll(() => account.server.items("stash").get("stash:dmc:310"), { timeout: 20_000 }).toMatchObject({ skeins: 1 });
 });
 
 test("a change the account refuses is set aside in Problems — toast, word, and the list — and the screen goes back", async ({ page, context }) => {

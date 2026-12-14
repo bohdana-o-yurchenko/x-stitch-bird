@@ -6,6 +6,7 @@ import { inApp, pageAt } from "@/core/nav/pages";
 import { InApp, usePathname, useRouter } from "@/i18n/navigation";
 import { AccessEntry } from "../admin/AccessEntry";
 import { AccountEntry } from "../account/AccountEntry";
+import { SessionExpiredHost } from "../account/SessionExpiredHost";
 import { NotFound } from "../common/NotFound";
 import { EditorEntry } from "../EditorEntry";
 import { FabricsEntry } from "../fabrics/FabricsEntry";
@@ -78,12 +79,13 @@ function AppPages() {
     document.title = name ? titleOf(name) : t("app.title");
   }, [name, t]);
   if (moved) return null;
-  if (at === "editor") return <EditorEntry />;
+  if (at === "editor") return <><EditorEntry /><SessionExpiredHost /></>;
   const page = at && at in PAGE ? PAGE[at as keyof typeof PAGE](restOf(path)) : <NotFound />;
   return (
     <PagesShell>
       {/* each address its own page (a new project, another year: drawn afresh), under the same bar */}
       <Fragment key={path}>{page}</Fragment>
+      <SessionExpiredHost />
     </PagesShell>
   );
 }

@@ -3,6 +3,8 @@
 import { useEffect, useMemo } from "react";
 import { lastAccount, rememberSignedIn, type LastAccount } from "./accountHint";
 import { authClient } from "./authClient";
+import { unsent } from "@/editor/sync/unsent";
+import { setSessionExpired } from "./sessionExpired";
 
 /** Set once the browser has had its first answer about the session. */
 let known = false;
@@ -30,12 +32,18 @@ export function useSession(): Session {
   const settled = answered && !s.error;
   const user = s.data?.user as (SessionData["user"] & { role?: string | null }) | undefined;
   const signedIn = !!user, userId = user?.id, email = user?.email, name = user?.name, role = user?.role ?? undefined;
+  // the session ended while changes still wait here for the account: the person stays on their data, asked to sign in
+  // again (mobile 1.10) — not turned into a guest
+  const waiting = unsent.get(), kept = lastAccount();
+  const expired = settled && !signedIn && !!waiting && waiting === kept?.id;
   useEffect(() => {
     if (answered) known = true;
+    setSessionExpired(expired);
+    if (expired) return;
     if (settled) rememberSignedIn(signedIn, userId, userId && email ? { id: userId, email, ...(name ? { name } : {}), ...(role ? { role } : {}) } : undefined);
-  }, [answered, settled, signedIn, userId, email, name, role]);
+  }, [answered, settled, signedIn, userId, email, name, role, expired]);
   const unreachable = !!s.error && !s.data;
-  const last = unreachable ? lastAccount() : null;
+  const last = unreachable || expired ? kept : null;
   const offline = useMemo(() => (last ? standIn(last) : null), [last]);
   if (offline) return { ...s, data: offline, isPending: false };
   return known && s.isPending ? { ...s, isPending: false } : s;

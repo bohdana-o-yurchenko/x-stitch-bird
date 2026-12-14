@@ -66,6 +66,8 @@ const KEYS = {
   access: "cache",
   /** Who was signed in last (id, email, name, role): the account shown while the session can't be reached (offline). */
   lastAccount: "cache",
+  /** Whose changes wait on this device for the account (a user id): a session that ended meanwhile asks to sign in again, not to forget them (mobile 1.10). */
+  unsent: "cache",
 
   current: "draft",
 
