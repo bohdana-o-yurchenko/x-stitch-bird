@@ -370,6 +370,34 @@ describe("notices are kept until answered (B69 H1, H2)", () => {
     const { s, a, b } = await two();
     await b.e.apply("want", W, ...patch(7));
     await b.e.sync();
+  it("a project deleted elsewhere (with its days), changed here: Restore it brings back the project and its days (mobile 1.8)", async () => {
+    const P = "project:wood0001", D1 = "progress:wood0001:2026-12-01", D2 = "progress:wood0001:2026-12-02";
+    const kinds: ItemKindId[] = ["project", "progress"];
+    const s = new SyncServer(), a = device(s, undefined, new MemoryStore(), kinds), b = device(s, undefined, new MemoryStore(), kinds);
+    await a.ready();
+    await b.ready();
+    const day = (id: string, d: string) => ({ id, project: P, day: d, stitches: 10 });
+    await a.e.apply("project", P, "project.put", [{ id: P, name: "Storks", status: "active", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, created: 1 }]);
+    await a.e.apply("progress", D1, "progress.put", [day(D1, "2026-12-01")]);
+    await a.e.apply("progress", D2, "progress.put", [day(D2, "2026-12-02")]);
+    await a.e.sync();
+    await b.e.sync();
+    // B deletes the project and its days; A, meanwhile, renamed it
+    await b.e.apply("project", P, "project.remove", []);
+    await b.e.apply("progress", D1, "progress.remove", []);
+    await b.e.apply("progress", D2, "progress.remove", []);
+    await b.e.sync();
+    await a.e.apply("project", P, "project.patch", [{ name: { set: "White storks" } }]);
+    await a.e.sync();
+    expect(a.e.get("progress", D1)).toBeNull();
+    const [problem] = a.e.problems();
+    expect(problem).toMatchObject({ notice: { kind: "deletedElsewhere", itemKind: "project" } });
+    await a.e.answerProblem(problem!.key!);
+    await a.e.sync();
+    expect(s.items("project").get(P)).toMatchObject({ name: "White storks" });
+    expect([...s.items("progress").keys()].sort()).toEqual([D1, D2]);
+  });
+
     await a.e.apply("want", W, "want.remove", []);
     await a.e.sync();
     expect(a.e.problems()).toMatchObject([{ notice: { kind: "deletedChanged", itemKind: "want" } }]);

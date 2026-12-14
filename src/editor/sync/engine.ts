@@ -442,7 +442,9 @@ export class SyncEngine {
     }
     const before = local ? (local.view !== undefined ? local.view : local.server) : null;
     const rebased = rebase(theirs, entries);
-    const notices = noticesFor({ item: theirs, rev: r.rev, changedBy: r.changedBy ?? null }, entries, rebased, this.meta.clientId, before);
+    // a project deleted elsewhere takes its days of progress with it: kept with the notice, for Restore it (mobile 1.8)
+    const notices = noticesFor({ item: theirs, rev: r.rev, changedBy: r.changedBy ?? null }, entries, rebased, this.meta.clientId, before)
+      .map((n) => (n.kind === "deletedElsewhere" && n.itemKind === "project" && n.ours && this.daysOf(n.id).length ? { ...n, days: this.daysOf(n.id) } : n));
     const dropped = new Set(rebased.dropped.map((e) => e.key));
     const kept = entries.filter((e) => !dropped.has(e.key));
     return {
@@ -468,6 +470,16 @@ export class SyncEngine {
       const all = [...(old && notice.kind === "deletedElsewhere" ? [old.entry, ...(old.dropped ?? [])] : []), ...mine];
       const [entry, ...rest] = all.filter((e, i) => all.findIndex((x) => x.changeId === e.changeId) === i);
       if (!entry) continue;
+  /** A project's days of progress, as this device has them now. */
+  private daysOf(project: string): Item[] {
+    const out: Item[] = [];
+    for (const r of this.recs.values()) {
+      const item = r.kind === "progress" ? (r.view !== undefined ? r.view : r.server) : null;
+      if (item && item.project === project) out.push(item);
+    }
+    return out;
+  }
+
       if (old && JSON.stringify(old.notice) === JSON.stringify(notice) && (old.dropped?.length ?? 0) === rest.length) continue;
       if (old) out.remove.push(old.key!);
       out.add.push({ entry, error: "conflict", at: this.now(), notice, ...(notice.kind === "deletedElsewhere" && rest.length ? { dropped: rest } : {}) });
@@ -621,6 +633,8 @@ export class SyncEngine {
   /** Signed in again, or the app reloaded: the sync goes on. */
   resume() {
     this.stopped = null;
+    // a project comes back with its days of progress (mobile 1.8)
+    if (item && n.kind === "deletedElsewhere") for (const day of n.days ?? []) await this.apply("progress", day.id, "progress.put", [day]);
     this.statusChanged();
     this.schedule(0);
   }

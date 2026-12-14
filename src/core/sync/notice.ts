@@ -12,7 +12,7 @@ export type Notice = { itemKind: ItemKindId } & (
   /** B2: the same field set on both — ours kept, with "Keep theirs". */
   | { kind: "overridden"; id: string; fields: string[]; by: string | null; theirs: Item }
   /** B3: deleted elsewhere — our change wasn't applied, with "Restore it". */
-  | { kind: "deletedElsewhere"; id: string; by: string | null; ours: Item | null }
+  | { kind: "deletedElsewhere"; id: string; by: string | null; ours: Item | null; /** A project: its days of progress as this device had them — deleted with it, brought back with it (mobile 1.8). */ days?: Item[] }
   /** B4: deleted here, but it had been changed elsewhere — the delete wins, with "Undo delete". */
   | { kind: "deletedChanged"; id: string; by: string | null; theirs: Item }
   /** B5: a rule clamped the result (two devices took the last skein). */
