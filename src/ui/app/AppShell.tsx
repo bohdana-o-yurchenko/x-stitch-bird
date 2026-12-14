@@ -1,6 +1,5 @@
 "use client";
 
-import { SyncStatus } from "../common/SyncStatus";
 import { HomeHeader } from "../home/HomeHeader";
 import { RowsSkeleton, Skeleton, TopBar } from "../kit";
 import s from "../home/home.module.css";
@@ -30,7 +29,7 @@ export function AppShell() {
       </div>
       <div className={`${shell.phone}`} aria-busy="true">
         <TopBar title={<Skeleton shape="line" width={120} height={20} />} menuLabel="☰" onMenu={nothing}
-          action={<span className={shell.slot} />} trailing={<SyncStatus compact />} />
+          action={<span className={shell.slot} />} trailing={<span className={shell.badge} aria-hidden />} />
         <div className={shell.body}>
           <RowsSkeleton rows={6} thumb={52} height={72} />
         </div>

@@ -25,3 +25,9 @@
   flex: 1;
   padding: var(--space-touch);
 }
+/* the sync badge's place (its own is drawn once the app has taken over): same size, same corner, so nothing moves */
+.badge {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+}
