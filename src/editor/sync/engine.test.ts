@@ -171,6 +171,29 @@ describe("transient failures (§13.1 A)", () => {
   });
 });
 
+describe("offline on a phone (mobile 3.6)", () => {
+  it("while the browser says offline no request goes and no timer is set to try again — it wakes on 'online'; the longest wait between tries is five minutes", async () => {
+    const s = new SyncServer();
+    let online = false, asked = 0;
+    const timers: number[] = [];
+    const transport = s.transport("c");
+    const e = new SyncEngine({ store: new MemoryStore(), transport: { pull: (...a) => (asked++, transport.pull(...a)), put: (...a) => transport.put(...a), del: (...a) => transport.del(...a) }, kinds: ["stash"], online: () => online, setTimeout: ((_f: unknown, ms: number) => (timers.push(ms), null)) as never, clearTimeout: () => {}, random: () => 0.5 });
+    await e.ready;
+    const before = timers.length;
+    await e.apply("stash", ID, ...step(1));
+    await e.sync();
+    await e.sync();
+    expect(asked).toBe(0);
+    // (the change itself asks for a sync soon; nothing is scheduled to retry while offline)
+    expect(timers.slice(before).filter((ms) => ms > 1000)).toEqual([]);
+    expect(Math.max(...[1, 2, 5, 10, 50, 500].map((n) => backoff(n, 1)))).toBeLessThanOrEqual(300_000 * 1.2);
+    online = true;
+    e.wake();
+    await e.sync();
+    expect(e.status().state).toBe("synced");
+  });
+});
+
 describe("the notice check (§7.7)", () => {
   async function two() {
     const s = new SyncServer(), a = device(s), b = device(s);
