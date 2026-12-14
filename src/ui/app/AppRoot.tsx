@@ -19,7 +19,9 @@ import { StatsEntry } from "../stats/StatsEntry";
 import { StitchesEntry } from "../stitches/StitchesEntry";
 import { AppShell } from "./AppShell";
 import { MobileShell } from "../mobile/MobileShell";
+import { FabricsScreen } from "../mobile/FabricsScreen";
 import { OnLaptop } from "../mobile/OnLaptop";
+import { StashScreen } from "../mobile/StashScreen";
 import { ProjectsScreen } from "../mobile/ProjectsScreen";
 import { ProjectView } from "../mobile/ProjectView";
 import { StatsScreen } from "../mobile/StatsScreen";
@@ -47,6 +49,9 @@ const PAGE: Record<Exclude<AppPageId, "editor">, (rest: string[]) => React.React
 /** The pages that have a screen of their own on a phone or tablet (mobile plan Stage 3). */
 const MOBILE: Partial<Record<Exclude<AppPageId, "editor">, (rest: string[], tablet: boolean) => React.ReactNode>> = {
   projects: () => <ProjectsScreen />,
+  threads: () => <StashScreen kind="thread" />,
+  beads: () => <StashScreen kind="bead" />,
+  fabrics: () => <FabricsScreen />,
   // a tablet keeps the list beside the project; a phone has the project alone
   myStats: ([year]) => <StatsScreen year={year ?? null} />,
   project: ([id], tablet) => (tablet ? <ProjectsScreen selected={decodeURIComponent(id ?? "")} /> : <ProjectView id={decodeURIComponent(id ?? "")} />),

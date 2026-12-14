@@ -2355,7 +2355,9 @@
     "importReplace": "Замінити",
     "cancel": "Скасувати",
     "imported": "Імпортовано: {what}.",
-    "importPartly": "Збереглася лише частина — перевірте зʼєднання й імпортуйте ще раз."
+    "importPartly": "Збереглася лише частина — перевірте зʼєднання й імпортуйте ще раз.",
+    "addedToast": "+{what} — {colour}",
+    "tookToast": "−{what} — {colour}"
   },
   "projectsPage": {
     "toGetTitle": "Що роздобути",
@@ -3137,6 +3139,20 @@
     "help": "Довідка",
     "signIn": "Увійти",
     "signedInAs": "Ви увійшли як {email}",
-    "close": "Закрити"
+    "close": "Закрити",
+    "filters": "Фільтри",
+    "filtersTitle": "Фільтр",
+    "filtersDone": "Показати",
+    "allBrands": "Усі бренди",
+    "brandLabel": "Бренд",
+    "showMore": "Показати ще",
+    "view_gallery": "Галерея",
+    "view_stash": "Запаси",
+    "view_shopping": "Покупки",
+    "noneLeft": "Тут нічого.",
+    "coming": "У дорозі",
+    "toBuyN": "Купити {n}",
+    "addPiece": "Додати шматок",
+    "piecesN": "{n, plural, one {# шматок} few {# шматки} other {# шматків}}"
   }
 }

@@ -24,7 +24,7 @@ export function TopBar({ title, menuLabel, onMenu, action, trailing, className, 
       <IconButton label={menuLabel} size="lg" onClick={onMenu} testId="topbar-menu">☰</IconButton>
       <h1 className={s.title}>{title}</h1>
       {action}
-      {trailing}
+      {trailing && <span className={s.trailing}>{trailing}</span>}
     </header>
   );
 }

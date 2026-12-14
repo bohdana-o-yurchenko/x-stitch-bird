@@ -2355,7 +2355,9 @@
     "importReplace": "Replace",
     "cancel": "Cancel",
     "imported": "Imported: {what}.",
-    "importPartly": "Only part of it was saved — check the connection and import again."
+    "importPartly": "Only part of it was saved — check the connection and import again.",
+    "addedToast": "+{what} — {colour}",
+    "tookToast": "−{what} — {colour}"
   },
   "projectsPage": {
     "toGetTitle": "To get",
@@ -3137,6 +3139,20 @@
     "help": "Help",
     "signIn": "Sign in",
     "signedInAs": "Signed in as {email}",
-    "close": "Close"
+    "close": "Close",
+    "filters": "Filters",
+    "filtersTitle": "Filter",
+    "filtersDone": "Show",
+    "allBrands": "All brands",
+    "brandLabel": "Brand",
+    "showMore": "Show more",
+    "view_gallery": "Gallery",
+    "view_stash": "Stash",
+    "view_shopping": "Shopping",
+    "noneLeft": "Nothing here.",
+    "coming": "On its way",
+    "toBuyN": "To buy {n}",
+    "addPiece": "Add a piece",
+    "piecesN": "{n, plural, one {# piece} other {# pieces}}"
   }
 }

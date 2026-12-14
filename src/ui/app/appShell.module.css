@@ -1,0 +1,27 @@
+/* the server's frame: the laptop's bar or the phone's, whichever <html data-form> says (set before the first paint) */
+.both {
+  display: contents;
+}
+.phone {
+  display: none;
+  flex-direction: column;
+  height: var(--screen-h);
+  background: var(--bg);
+}
+:global(html[data-form="phone"]) .laptop,
+:global(html[data-form="tablet"]) .laptop {
+  display: none;
+}
+:global(html[data-form="phone"]) .phone,
+:global(html[data-form="tablet"]) .phone {
+  display: flex;
+}
+.slot {
+  display: inline-flex;
+  min-width: var(--control-lg);
+  min-height: var(--control-lg);
+}
+.body {
+  flex: 1;
+  padding: var(--space-touch);
+}

@@ -1,0 +1,59 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import type { ColorEntry } from "@/core/color/colorEntry";
+import { stepsFor, stashId, type BeadStash, type StashItem, type StashStep, type ThreadStash } from "@/core/stash/stash";
+import { wantUnitOf, type WantUnit } from "@/core/stash/wants";
+import { getColour, receiveOrders } from "@/editor/orders";
+import { snapshot } from "@/editor/projects";
+import { stashStore } from "@/editor/stash";
+import { useChange } from "../projects/changes";
+
+/*
+ * What is done to the stash from a row — no layout (mobile plan 3.3): a step (− / +), Bought, Ordered, Received. Each is
+ * a change through `useChange` — shown at once, saved behind, a toast with Undo, "Not saved" on failure. The phone's rows
+ * take these hooks; the laptop's rows have their own controls.
+ */
+
+/** A colour's step as the row shows it: which amount it counts, its size, and the number now. */
+export function stepOf(item: StashItem | undefined, entry: ColorEntry, kind: "thread" | "bead"): { step: StashStep; by: number; value: number; unit: "skein" | "pack" | "bead" | "gram" } {
+  const probe = item && item.what !== "fabric" ? item : ({ what: kind } as ThreadStash | BeadStash);
+  const step = stepsFor(probe as StashItem, entry)[0] ?? "skein";
+  if (step === "skein") return { step, by: 1, value: (item as ThreadStash | undefined)?.skeins ?? 0, unit: "skein" };
+  if (step === "pack") return { step, by: 1, value: (item as BeadStash | undefined)?.packs ?? 0, unit: "pack" };
+  if (step === "piece") return { step, by: 1, value: (item as BeadStash | undefined)?.loose ?? 0, unit: "bead" };
+  return { step, by: 5, value: (item as BeadStash | undefined)?.grams ?? 0, unit: "gram" };
+}
+
+/** − / + of a colour's stash. `d` is 1 or −1; the row's Stepper asks for ±`by`. */
+export function useStashStep() {
+  const t = useTranslations("stash");
+  const run = useChange();
+  return (entry: ColorEntry, kind: "thread" | "bead", item: StashItem | undefined, d: 1 | -1) => {
+    const id = item?.id ?? stashId(entry.id);
+    const { step, by, unit } = stepOf(item, entry, kind);
+    const what = t(`amount_${unit === "bead" ? "bead" : unit === "gram" ? "grams" : unit}`, { n: by });
+    return run(async () => {
+      const undo = snapshot({ stash: [id] });
+      const ok = await stashStore.apply("stash.step", id, [{ what: kind, ref: entry.id }, step, d, { brand: entry.brand, ...(entry.pack !== undefined ? { pack: entry.pack } : {}) }]);
+      return ok ? undo : null;
+    }, () => t(d > 0 ? "addedToast" : "tookToast", { what, colour: `${entry.brand} ${entry.code}` }));
+  };
+}
+
+/** Bought (into the stash) or Ordered (on its way) of a colour to buy, the amount the row shows. */
+export function useGetColour() {
+  const tp = useTranslations("projectsPage");
+  const run = useChange();
+  return (how: "buy" | "order", entry: ColorEntry, kind: "thread" | "bead", n: number) => {
+    const unit: WantUnit = wantUnitOf(kind, entry);
+    return run(() => getColour(how, entry.id, kind, { [unit]: n }), () => tp(how === "order" ? "orderedToast" : "boughtToast", { what: tp(`unit_${unit}`, { n }), colour: `${entry.brand} ${entry.code}` }));
+  };
+}
+
+/** What was on its way came: into the stash. */
+export function useReceive() {
+  const tp = useTranslations("projectsPage");
+  const run = useChange();
+  return (ids: string[]) => run(() => receiveOrders(ids), () => tp("receivedAllToast", { n: ids.length }));
+}

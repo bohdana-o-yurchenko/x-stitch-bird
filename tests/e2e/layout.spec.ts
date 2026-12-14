@@ -166,7 +166,8 @@ test("the sync status's slot doesn't move: guest, loading, synced, offline", asy
   await context.setOffline(true);
   await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "offline");
   await context.setOffline(false);
-  expect(await page.evaluate(() => [...(window as unknown as { slots: Set<string> }).slots])).toHaveLength(1);
+  const slots = await page.evaluate(() => [...(window as unknown as { slots: Set<string> }).slots]);
+  expect(slots, slots.join(" | ")).toHaveLength(1);
   // nothing in the bar moved for it
   const moved = (await shifts(page)).list.filter((l) => /_slot|barStorage|sections/.test(l) && !l.startsWith("0.000"));
   expect(moved).toEqual([]);

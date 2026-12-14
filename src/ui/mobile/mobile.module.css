@@ -230,3 +230,56 @@
 .addRow > :first-child {
   flex: 1;
 }
+
+/* floss, beads, fabrics */
+.viewRow {
+  display: flex;
+  gap: var(--space-touch);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.stashRows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.stashRow,
+.shopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-touch);
+  min-height: 64px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+.shopRow {
+  flex-wrap: wrap;
+}
+.shopActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.toBuy {
+  color: var(--muted);
+}
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-touch);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--line2);
+}

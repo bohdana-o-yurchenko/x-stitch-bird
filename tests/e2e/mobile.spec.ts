@@ -7,7 +7,6 @@ test("2.4: a dialog is a sheet from the bottom; Android back closes it first, th
   await context.addInitScript(() => localStorage.setItem("xbird.mode", "stitch"));
   await signedInAccount(context);
   await page.goto("/en/projects");
-  await page.getByTestId("tab-projects").waitFor({ state: "attached" }).catch(() => {});
   await page.goto("/en/account");
   await page.getByTestId("account-delete").click();
   const dialog = page.getByRole("dialog");
@@ -169,4 +168,70 @@ test("3.2: Stats — the year's numbers and the months' chart at full width", as
   const box = (await page.getByTestId("stats-page").boundingBox())!;
   expect(box.width).toBeLessThanOrEqual(view.width);
   await expect(page.getByTestId("stats-year")).toBeVisible();
+});
+
+// 3.3: Floss / Beads / Fabrics with their Shopping views
+const NEEDY = {
+  id: "project:need0001", name: "Owls", status: "planned", fabric: { from: "kit" }, sources: { floss: "stash", beads: "kit" }, overrides: {}, extra: {}, created: 1, stitches: 1000,
+  needs: { threads: [{ ref: "dmc:310", brand: "DMC", code: "310", name: "Black", hex: "#000000", metres: 20 }], beads: [], fabric: { base: "fabric", count: 14, w: 40, h: 30 } },
+};
+async function stasher(context: import("@playwright/test").BrowserContext) {
+  const server = new SyncServer();
+  seed(server, "project", [NEEDY]);
+  await context.addInitScript(() => localStorage.setItem("xbird.mode", "stitch"));
+  const account = await signedInAccount(context, { server });
+  await patternRoutes(context, server);
+  return { server, account };
+}
+
+test("3.3: Floss — the stash view's big − / + for skeins, each with its toast and Undo", async ({ page, context }) => {
+  const { server } = await stasher(context);
+  await page.goto("/en/threads");
+  await expect(page.getByTestId("mobile-bar")).toContainText("Floss");
+  await page.getByTestId("thread-search").fill("310");
+  await page.getByTestId("stash-view").getByRole("radio", { name: "Stash" }).click();
+  const row = page.locator('[data-testid=stash-row][data-colour="dmc:310"]');
+  await expect(row).toBeVisible();
+  const stepper = row.getByTestId("stepper-dmc:310");
+  await expect(stepper.locator("output")).toHaveText("0");
+  expect((await row.getByTestId("stepper-dmc:310-inc").boundingBox())!.height).toBeGreaterThanOrEqual(47);
+  await row.getByTestId("stepper-dmc:310-inc").click();
+  await expect(stepper.locator("output")).toHaveText("1");
+  await expect(page.getByTestId("page-toast")).toContainText("DMC 310");
+  await expect.poll(() => server.items("stash").get("stash:dmc:310"), { timeout: 15_000 }).toMatchObject({ skeins: 1 });
+  await page.getByTestId("page-toast").getByRole("button", { name: /Undo/ }).click();
+  await expect(stepper.locator("output")).toHaveText("0");
+});
+
+test("3.3: Floss — the Shopping view lists what is to buy; Ordered puts it on its way, Received brings it into the stash", async ({ page, context }, info) => {
+  const { server } = await stasher(context);
+  await page.goto("/en/threads");
+  await page.getByTestId("stash-view").getByRole("radio", { name: "Shopping" }).click();
+  const row = page.locator('[data-testid=shop-row][data-colour="dmc:310"]');
+  await expect(row).toBeVisible({ timeout: 15_000 });
+  await row.getByTestId("order").click();
+  await expect(page.getByTestId("page-toast")).toContainText("Ordered");
+  await expect.poll(() => (server.items("stash").get("stash:dmc:310") as { ordered?: unknown } | undefined)?.ordered, { timeout: 15_000 }).toBeTruthy();
+  // it left "to buy"; on its way it is under that filter, with Received
+  if (info.project.name === "phone") await page.getByTestId("stash-filters").click();
+  await page.getByTestId("stash-coming").click();
+  if (info.project.name === "phone") await page.getByRole("dialog").getByRole("button", { name: "Show" }).click();
+  await expect(row.getByTestId("received")).toBeVisible();
+  await row.getByTestId("received").click();
+  await expect.poll(() => (server.items("stash").get("stash:dmc:310") as { skeins?: number } | undefined)?.skeins ?? 0, { timeout: 15_000 }).toBeGreaterThan(0);
+});
+
+test("3.3: Filters — a sheet on a phone, a pane on a tablet; the brand narrows the list; Beads and Fabrics have the same screen", async ({ page, context }, info) => {
+  await stasher(context);
+  await page.goto("/en/beads");
+  await expect(page.getByTestId("mobile-bar")).toContainText("Beads");
+  if (info.project.name === "phone") {
+    await page.getByTestId("stash-filters").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  } else await expect(page.getByTestId("stash-filter-panel")).toBeVisible();
+  await page.goto("/en/fabrics");
+  await expect(page.getByTestId("mobile-bar")).toContainText("Fabrics");
+  await expect(page.getByTestId("fabrics-page")).toBeVisible();
 });

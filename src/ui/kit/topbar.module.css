@@ -22,3 +22,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* what sits at the bar's right (the sync badge) keeps one height whatever it says: nothing in the bar moves */
+.trailing {
+  display: inline-flex;
+  align-items: center;
+}
+.trailing > * {
+  min-height: 24px;
+}
