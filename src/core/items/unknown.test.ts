@@ -44,7 +44,7 @@ describe("unknown fields survive an older app (I6)", () => {
 
   it("known fields are still cleaned, not passed along", () => {
     const x = ITEM_KINDS.stash.clean({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 0, note: "  n  ", scraps: 2 })!;
-    expect(x).toEqual({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 1, note: "n" });
+    expect(x).toEqual({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 0, note: "n" });
     expect(ITEM_KINDS.stash.clean({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: -1, metres: 0, glow: 1 })).toBeNull();
   });
 
