@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/* B68 step A: the item routes with a base rev (the records engine) answer with codes (§13.3); without one, as before. */
+/* B68 step A: the item routes take a base rev (the records engine) and answer with codes (§13.3). */
 
 const session = vi.hoisted(() => ({ user: { id: "u1", email: "e@example.com" } as { id: string; email: string } | null }));
 vi.mock("@/server/auth", () => ({ currentUserId: async () => session.user?.id ?? null, currentUser: async () => session.user }));
@@ -14,7 +14,6 @@ vi.mock("@/server/access", async (orig) => ({
 }));
 vi.mock("@/server/items", async (orig) => ({
   ...(await orig<typeof import("@/server/items")>()),
-  changeItems: vi.fn(async () => true),
   storedItems: vi.fn(async () => new Map()),
 }));
 const pushed = vi.hoisted(() => ({ calls: [] as unknown[][], answer: null as unknown }));
@@ -27,6 +26,7 @@ const route = await import("./items/[kind]/[id]/route");
 const ctx = (kind: string, id: string) => ({ params: Promise.resolve({ kind, id }) }) as never;
 const req = (method: string, body: unknown, headers: Record<string, string> = {}) =>
   new Request("http://x/api", { method, headers: { "content-type": "application/json", ...headers }, ...(body === undefined ? {} : { body: typeof body === "string" ? body : JSON.stringify(body) }) }) as never;
+const code = async (r: Response) => [r.status, (await r.json()).error];
 const t = { id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 1, metres: 0 };
 const record = { kind: "stash", id: t.id, v: 1, rev: 1, seq: 9, data: t, deleted: false };
 const H = { "x-base-rev": "0", "x-client-id": "laptop", "x-change-id": "c1", "x-schema": "1", "x-app-version": "2.6.0" };
@@ -59,7 +59,6 @@ describe("PUT /api/items/:kind/:id with a base rev", () => {
   });
 
   it("refused before the store: invalid (not one, another id, a bad rev), too_large, session, forbidden", async () => {
-    const code = async (r: Response) => [r.status, (await r.json()).error];
     expect(await code(await route.PUT(req("PUT", { ...t, skeins: -1 }, H), ctx("stash", t.id)))).toEqual([400, "invalid"]);
     expect(await code(await route.PUT(req("PUT", t, H), ctx("stash", "stash:dmc:1")))).toEqual([400, "invalid"]);
     expect(await code(await route.PUT(req("PUT", t, { ...H, "x-base-rev": "x" }), ctx("stash", t.id)))).toEqual([400, "invalid"]);
@@ -90,14 +89,11 @@ describe("PUT /api/items/:kind/:id with a base rev", () => {
   });
 });
 
-describe("without a base rev (an app from before)", () => {
-  it("saved and removed as always: 204, nothing pushed", async () => {
-    expect((await route.PUT(req("PUT", t), ctx("stash", t.id))).status).toBe(204);
-    expect((await route.DELETE(req("DELETE", undefined), ctx("stash", t.id))).status).toBe(204);
+describe("without a base rev", () => {
+  it("nothing is written: invalid", async () => {
+    expect(await code(await route.PUT(req("PUT", t), ctx("stash", t.id)))).toEqual([400, "invalid"]);
+    expect(await code(await route.DELETE(req("DELETE", undefined), ctx("stash", t.id)))).toEqual([400, "invalid"]);
     expect(pushed.calls).toEqual([]);
-    session.user = null;
-    const res = await route.PUT(req("PUT", t), ctx("stash", t.id));
-    expect([res.status, await res.json()]).toEqual([401, { error: "Sign in first" }]);
   });
 });
 

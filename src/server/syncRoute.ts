@@ -25,11 +25,10 @@ export function tokenOf(req: Request): Token {
   };
 }
 
-/** The base rev of a push: a whole number, or null when none was sent (an app from before: the old protocol). */
-export function baseRevOf(req: Request): number | null | "bad" {
+/** The base rev of a push: a whole number; null when none was sent or it isn't one. */
+export function baseRevOf(req: Request): number | null {
   const v = req.headers.get(H.baseRev);
-  if (v === null) return null;
-  return /^\d{1,9}$/.test(v) ? Number(v) : "bad";
+  return v !== null && /^\d{1,9}$/.test(v) ? Number(v) : null;
 }
 
 /** The device a pull names (`x-client-id`, `x-device-label`, `x-pending`); null when it doesn't say. */

@@ -31,6 +31,13 @@ const rows = (u: string) => db.sql`select kind, id, rev, seq, deleted_at is not 
 const counter = async (u: string) => Number((await db.sql`select seq from user_sync where user_id = ${u}`)[0]?.seq ?? 0);
 const patternSeq = async (u: string, id: string) => Number((await db.sql`select seq from patterns where user_id = ${u} and id = ${id}`)[0]!.seq);
 
+/** What the account holds of a kind now (not deleted), as stored; `parent`: only what belongs to that one. */
+const listed = async (u: string, kind: string, parent?: string) =>
+  (parent
+    ? await db.sql`select data from user_items where user_id = ${u} and kind = ${kind} and parent = ${parent} and deleted_at is null order by id`
+    : await db.sql`select data from user_items where user_id = ${u} and kind = ${kind} and deleted_at is null order by updated_at, id`
+  ).map((r) => (typeof r.data === "string" ? JSON.parse(r.data) : r.data) as { id: string } & Record<string, unknown>);
+
 beforeAll(async () => {
   db = await createTestDb();
   h.db = db;
@@ -94,10 +101,10 @@ describe("tombstones (§7.6)", () => {
   it("a removal is a tombstone: lists don't show it, caps don't count it, putting it again brings it back", async () => {
     await put(u1, "stash", [stash("dmc:310"), stash("dmc:321")]);
     await put(u1, "stash", [], ["stash:dmc:310"]);
-    expect((await items.listItems(u1, "stash")).map((x) => x.id)).toEqual(["stash:dmc:321"]);
+    expect((await listed(u1, "stash")).map((x) => x.id)).toEqual(["stash:dmc:321"]);
     expect((await db.sql`select count(*)::int as n from user_items where user_id = ${u1}`)[0]!.n).toBe(2);
     await put(u1, "stash", [stash("dmc:310", 3)]);
-    expect((await items.listItems(u1, "stash")).map((x) => x.id).sort()).toEqual(["stash:dmc:310", "stash:dmc:321"]);
+    expect((await listed(u1, "stash")).map((x) => x.id).sort()).toEqual(["stash:dmc:310", "stash:dmc:321"]);
   });
 
   it("removing a project tombstones its progress days with it, each with its own seq", async () => {
@@ -109,7 +116,7 @@ describe("tombstones (§7.6)", () => {
     const seqs = r.filter((x) => x.gone).map((x) => Number(x.seq)), alive = r.filter((x) => !x.gone).map((x) => Number(x.seq));
     expect(new Set(seqs).size).toBe(3);
     expect(alive).toEqual([]);
-    expect(await items.listItems(u1, "progress", "project:abcd1234")).toEqual([]);
+    expect(await listed(u1, "progress", "project:abcd1234")).toEqual([]);
   });
 
   it("a delete is the pattern's next revision: a save made over the one before is refused, not silently restored (B69 H3)", async () => {

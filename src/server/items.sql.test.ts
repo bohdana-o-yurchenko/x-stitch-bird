@@ -17,6 +17,13 @@ const items = await import("./items");
 let db: Awaited<ReturnType<typeof createTestDb>>, u1: string, u2: string;
 const fabric = (id: string, o: Record<string, unknown> = {}) => ({ id: `fabric:own-${id}`, maker: "Mine", line: "Aida", type: "aida", count: 14, code: "1", colourName: "", look: { dmc: ["3865"] }, ...o });
 
+/** What the account holds of a kind now (not deleted), as stored; `parent`: only what belongs to that one. */
+const listed = async (u: string, kind: string, parent?: string) =>
+  (parent
+    ? await db.sql`select data from user_items where user_id = ${u} and kind = ${kind} and parent = ${parent} and deleted_at is null order by id`
+    : await db.sql`select data from user_items where user_id = ${u} and kind = ${kind} and deleted_at is null order by updated_at, id`
+  ).map((r) => (typeof r.data === "string" ? JSON.parse(r.data) : r.data) as { id: string } & Record<string, unknown>);
+
 beforeAll(async () => {
   db = await createTestDb();
   h.db = db;
@@ -33,9 +40,9 @@ describe("one's own things, a list per kind (SPEC §15.69)", () => {
     await items.changeItems(u1, "fabric", items.cleanChanges("fabric", { put: [fabric("aaaa", { maker: "  Mine  " })] })!);
     await items.changeItems(u1, "fabric", items.cleanChanges("fabric", { put: [fabric("aaaa", { code: "2" })] })!);
     await items.changeItems(u2, "fabric", items.cleanChanges("fabric", { put: [fabric("bbbb")] })!);
-    const mine = await items.listItems(u1, "fabric");
+    const mine = await listed(u1, "fabric");
     expect(mine).toEqual([expect.objectContaining({ id: "fabric:own-aaaa", maker: "Mine", code: "2", own: true })]);
-    expect((await items.listItems(u2, "fabric")).map((f) => f.id)).toEqual(["fabric:own-bbbb"]);
+    expect((await listed(u2, "fabric")).map((f) => f.id)).toEqual(["fabric:own-bbbb"]);
   });
 
   it("many at once; refused as a whole when the account would hold too many", async () => {
@@ -44,16 +51,14 @@ describe("one's own things, a list per kind (SPEC §15.69)", () => {
     expect(await items.changeItems(u1, "fabric", items.cleanChanges("fabric", { put: [fabric("dddd")] })!)).toBe(false);
     // one out, one in: fits
     expect(await items.changeItems(u1, "fabric", items.cleanChanges("fabric", { put: [fabric("dddd")], remove: ["fabric:own-aaaa"] })!)).toBe(true);
-    expect((await items.listItems(u1, "fabric")).map((f) => f.id).sort()).toEqual(["fabric:own-bbbb", "fabric:own-cccc", "fabric:own-dddd"]);
+    expect((await listed(u1, "fabric")).map((f) => f.id).sort()).toEqual(["fabric:own-bbbb", "fabric:own-cccc", "fabric:own-dddd"]);
   });
 
-  it("refuses what isn't one; a stored one that no longer cleans is left out", async () => {
+  it("refuses what isn't one", async () => {
     expect(items.cleanChanges("fabric", { put: [fabric("aaaa", { type: "silk" })] })).toBeNull();
     expect(items.cleanChanges("fabric", { put: [fabric("aaaa", { look: { dmc: ["nope"] } })] })).toBeNull();
     expect(items.cleanChanges("fabric", { put: "x" })).toBeNull();
     expect(items.cleanChanges("fabric", { remove: [5] })).toBeNull();
-    await db.sql`insert into user_items (user_id, kind, id, data) values (${u1}, 'fabric', 'x', '{"id":"x"}')`;
-    expect(await items.listItems(u1, "fabric")).toEqual([]);
   });
 
   it("a project's progress belongs to it: read by its parent, and removed with the project", async () => {
@@ -61,9 +66,9 @@ describe("one's own things, a list per kind (SPEC §15.69)", () => {
     const day = (d: string) => ({ id: `progress:abcd1234:${d}`, project: project.id, day: d, stitches: 10 });
     await items.changeItems(u1, "project", items.cleanChanges("project", { put: [project] })!);
     await items.changeItems(u1, "progress", items.cleanChanges("progress", { put: [day("2026-11-01"), day("2026-11-02")] })!);
-    expect((await items.listItems(u1, "progress", project.id)).map((x) => x.id)).toEqual(["progress:abcd1234:2026-11-01", "progress:abcd1234:2026-11-02"]);
-    expect(await items.listItems(u1, "progress", "project:other")).toEqual([]);
+    expect((await listed(u1, "progress", project.id)).map((x) => x.id)).toEqual(["progress:abcd1234:2026-11-01", "progress:abcd1234:2026-11-02"]);
+    expect(await listed(u1, "progress", "project:other")).toEqual([]);
     await items.changeItems(u1, "project", { put: [], remove: [project.id] });
-    expect(await items.listItems(u1, "progress")).toEqual([]);
+    expect(await listed(u1, "progress")).toEqual([]);
   });
 });

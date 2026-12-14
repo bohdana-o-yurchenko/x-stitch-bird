@@ -3,20 +3,6 @@ import { sql, transaction } from "./db";
 
 /* One user's own things (SPEC §15.69–15.71), a list per kind, in `user_items`. Every query is scoped to the user. */
 
-export async function listItems(userId: string, kind: ItemKindId, parent?: string): Promise<{ id: string }[]> {
-  const rows = parent
-    ? await sql`select data from user_items where user_id = ${userId} and kind = ${kind} and parent = ${parent} and deleted_at is null order by id`
-    : await sql`select data from user_items where user_id = ${userId} and kind = ${kind} and deleted_at is null order by updated_at, id`;
-  const clean = itemKind(kind).clean;
-  return rows.flatMap((r) => clean(typeof r.data === "string" ? JSON.parse(r.data) : r.data) ?? []);
-}
-
-/** The ids of the documents a change puts (as sent, not cleaned yet). */
-export function putIds(v: unknown): string[] {
-  const put = (v as Partial<ItemChanges> | null)?.put;
-  return Array.isArray(put) ? put.flatMap((x) => (x && typeof (x as { id?: unknown }).id === "string" ? [(x as { id: string }).id] : [])).slice(0, MAX_CHANGES) : [];
-}
-
 /** The stored documents of these ids, as they are — a write is cleaned over them (B68 §12: an old text kept as it is). */
 export async function storedItems(userId: string, kind: ItemKindId, ids: string[]): Promise<Map<string, Record<string, unknown>>> {
   if (!ids.length) return new Map();
