@@ -20,6 +20,10 @@ describe("the installed app's manifest (SPEC §15.50)", () => {
     const m = appManifest("en", texts);
     expect([m.orientation, m.display, m.display_override, m.prefer_related_applications]).toEqual(["any", "standalone", ["standalone", "minimal-ui"], false]);
     expect(m.categories).toEqual(["lifestyle", "productivity"]);
+    // files shared from Android's share sheet go to the worker (2.8): every pattern, progress and picture format
+    const target = (m as { share_target?: { action: string; method: string; enctype: string; params: { files: { name: string; accept: string[] }[] } } }).share_target!;
+    expect([target.action, target.method, target.enctype, target.params.files[0]!.name]).toEqual(["/share?l=en", "POST", "multipart/form-data", "files"]);
+    expect(target.params.files[0]!.accept).toEqual(expect.arrayContaining([".oxs", ".xsd", ".xbird", ".pdf", ".opgz", ".pk_progress", "image/*", "application/octet-stream"]));
     // a link into the app (Google's return, a shared file) opens the window that is already there (2.6)
     expect((m as { launch_handler?: unknown }).launch_handler).toEqual({ client_mode: "navigate-existing" });
     // Android 12 builds the splash from the icon and background_color: both there, and the status bar matches

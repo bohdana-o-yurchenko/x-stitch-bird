@@ -1,6 +1,8 @@
 import { PAGES, SERVER_PAGES } from "@/core/nav/pages";
 import { HELP_PAGES } from "@/ui/help/help";
 import { CACHE_PREFIX, THUMBS_CACHE } from "@/core/storageKey";
+import { INBOX_DB, INBOX_MAX_AGE, INBOX_STORE } from "@/core/inbox/inbox";
+import { routing } from "@/i18n/routing";
 
 /*
  * The service workers (B68 step C, §14; ported from archive/offline-app, SPEC §15.53), made once while the app is built.
@@ -65,6 +67,63 @@ function offlinePage(path) {
   return new Response(html, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }`;
 
+/**
+ * Files shared to the installed app (mobile plan 2.8): the worker answers `POST /share` — offline too — by keeping the
+ * files in a small database of its own (`xbird-inbox`, one entry per share, never sent anywhere) and sending the window
+ * on to the Received screen with the entry's id. Entries over a day old are swept as a new one comes.
+ */
+const inboxScript = () => `
+const INBOX_DB = ${JSON.stringify(INBOX_DB)}, INBOX_STORE = ${JSON.stringify(INBOX_STORE)}, INBOX_AGE = ${INBOX_MAX_AGE};
+const LOCALES = ${JSON.stringify(routing.locales)}, DEFAULT_LOCALE = ${JSON.stringify(routing.defaultLocale)};
+function inboxOpen() {
+  return new Promise((resolve, reject) => {
+    const r = indexedDB.open(INBOX_DB, 1);
+    r.onupgradeneeded = () => {
+      if (!r.result.objectStoreNames.contains(INBOX_STORE)) r.result.createObjectStore(INBOX_STORE, { keyPath: "id" });
+    };
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+async function inboxKeep(files) {
+  const db = await inboxOpen();
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10), now = Date.now();
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(INBOX_STORE, "readwrite"), store = tx.objectStore(INBOX_STORE), all = store.getAll();
+      all.onsuccess = () => {
+        for (const e of all.result) if (now - e.at > INBOX_AGE) store.delete(e.id);
+        store.put({ id, at: now, files: files.map((f) => ({ name: f.name, type: f.type, blob: f })) });
+      };
+      tx.oncomplete = resolve;
+      tx.onerror = tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
+  return id;
+}
+async function receive(request, url) {
+  const asked = url.searchParams.get("l"), lang = LOCALES.includes(asked) ? asked : DEFAULT_LOCALE;
+  let id = "";
+  try {
+    const files = (await request.formData()).getAll("files").filter((f) => typeof f !== "string");
+    if (files.length) id = await inboxKeep(files);
+  } catch (e) {
+    // nothing readable: the screen says so
+  }
+  return Response.redirect(url.origin + "/" + lang + "/receive" + (id ? "?id=" + encodeURIComponent(id) : ""), 303);
+}
+// a share, from Android's share sheet: answered here, before anything else
+function share(event) {
+  const request = event.request;
+  if (request.method !== "POST") return false;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || url.pathname !== "/share") return false;
+  event.respondWith(receive(request, url));
+  return true;
+}`;
+
 /** For any visit: nothing saved; offline, one page saying so and to install the app. */
 export function tinyServiceWorkerScript(): string {
   return `// пташечка — offline in a browser tab (B68 §14).
@@ -75,7 +134,9 @@ self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim(
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "skip-waiting") self.skipWaiting();
 });
+${inboxScript()}
 self.addEventListener("fetch", (event) => {
+  if (share(event)) return;
   const request = event.request;
   if (request.method !== "GET" || request.mode !== "navigate") return;
   const url = new URL(request.url);
@@ -106,6 +167,7 @@ const THUMBS = ${JSON.stringify(THUMBS_CACHE)};
 // a pattern's thumbnail at its version (B68 §15): kept for good once seen
 const THUMB = (p) => p.startsWith("/api/patterns/") && p.endsWith("/preview") && p.split("/").length === 5;
 ${offlinePageScript()}
+${inboxScript()}
 
 // a page reached through a redirect can't answer a navigation as it is; a file that fails is tried again twice (a
 // blip on a phone's network, a busy server) before the whole save gives up (quick wins QW7, QW8)
@@ -220,6 +282,7 @@ async function file(path, request) {
 }
 
 self.addEventListener("fetch", (event) => {
+  if (share(event)) return;
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);

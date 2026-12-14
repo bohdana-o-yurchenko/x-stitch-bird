@@ -1,4 +1,7 @@
+import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { INBOX_DB, INBOX_MAX_AGE, INBOX_STORE, type ShareEntry } from "@/core/inbox/inbox";
+import { take } from "@/platform/inbox";
 import { appShells, CACHE_PREFIX, OFFLINE_PAGES, offlinePages, POOL, serviceWorkerScript, tinyServiceWorkerScript, TRIES, type OfflineConfig } from "./serviceWorker";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -82,6 +85,16 @@ function worker(config: OfflineConfig | null, caches: Caches, net: { offline: bo
     install: () => lifecycle("install"),
     activate: () => lifecycle("activate"),
     message: (data: unknown) => on.message!({ data }),
+    /** A share from Android's share sheet: the worker's answer, a redirect's address (null: let go to the network). */
+    async share(files: File[], url = "/share?l=en"): Promise<string | null> {
+      const form = new FormData();
+      for (const f of files) form.append("files", f);
+      let answer: Promise<Response> | null = null;
+      on.fetch!({ request: { url: new URL(url, ORIGIN).href, method: "POST", mode: "navigate", formData: async () => form }, respondWith: (p: Promise<Response>) => (answer = p) });
+      if (!answer) return null;
+      const res: Response = await answer;
+      return `${res.status} → ${res.headers.get("location")}`;
+    },
     /** What the page gets: the worker's answer as text (a redirect's address), or null when it lets the request go. */
     async get(url: string, o: Omit<Req, "url"> = {}): Promise<string | null> {
       let answer: Promise<Response> | null = null;
@@ -286,5 +299,48 @@ describe("the scripts as shipped", () => {
   it("parse (a slip in an escape breaks the whole worker)", () => {
     expect(() => new Function(serviceWorkerScript(config("b1")))).not.toThrow();
     expect(() => new Function(tinyServiceWorkerScript())).not.toThrow();
+  });
+});
+
+describe("files shared to the installed app (mobile 2.8)", () => {
+  const wipe = () => new Promise<void>((r) => { const q = indexedDB.deleteDatabase(INBOX_DB); q.onsuccess = q.onerror = () => r(); });
+  beforeEach(wipe);
+
+  it("a share is kept on the device, offline too, and the window goes on to the Received screen with its id", async () => {
+    for (const w of [worker(config("b1"), caches, { offline: true }), worker(null, caches, { offline: true })]) {
+      const answer = (await w.share([new File(["<chart/>"], "storks.oxs", { type: "application/octet-stream" }), new File(["x"], "photo.jpg", { type: "image/jpeg" })]))!;
+      const id = /\/en\/receive\?id=([^&]+)$/.exec(answer)?.[1];
+      expect(answer).toMatch(/^303 → https:\/\/www\.x-stitch-bird\.app\/en\/receive\?id=/);
+      const files = await take(decodeURIComponent(id!));
+      expect(files.map((f) => [f.name, f.type])).toEqual([["storks.oxs", "application/octet-stream"], ["photo.jpg", "image/jpeg"]]);
+    }
+    // nothing went to the network
+  });
+
+  it("nothing readable, or no files: the Received screen with no id; an unknown language: the default one", async () => {
+    const w = worker(config("b1"), caches, { offline: true });
+    expect(await w.share([])).toBe("303 → https://www.x-stitch-bird.app/en/receive");
+    expect(await w.share([], "/share?l=xx")).toMatch(/^303 → https:\/\/www\.x-stitch-bird\.app\/uk\/receive$/);
+  });
+
+  it("an entry over a day old is swept when another arrives; other posts and other addresses are let go", async () => {
+    const w = worker(config("b1"), caches, { offline: false });
+    // an old entry, as an earlier share left it
+    await new Promise<void>((resolve) => {
+      const r = indexedDB.open(INBOX_DB, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(INBOX_STORE, { keyPath: "id" });
+      r.onsuccess = () => {
+        const tx = r.result.transaction(INBOX_STORE, "readwrite");
+        tx.objectStore(INBOX_STORE).put({ id: "old", at: Date.now() - INBOX_MAX_AGE - 1000, files: [] } satisfies ShareEntry);
+        tx.oncomplete = () => (r.result.close(), resolve());
+      };
+    });
+    await w.share([new File(["x"], "a.oxs")]);
+    const db = await new Promise<IDBDatabase>((resolve) => { const r = indexedDB.open(INBOX_DB, 1); r.onsuccess = () => resolve(r.result); });
+    const keys = await new Promise<IDBValidKey[]>((resolve) => { const q = db.transaction(INBOX_STORE).objectStore(INBOX_STORE).getAllKeys(); q.onsuccess = () => resolve(q.result); });
+    db.close();
+    expect(keys).toHaveLength(1);
+    expect(keys).not.toContain("old");
+    expect(await w.share([], "/api/other")).toBeNull();
   });
 });

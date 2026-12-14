@@ -38,3 +38,35 @@ test("2.4: closing a sheet from the screen leaves the history as it was", async 
   await expect(page).toHaveURL(/\/en\/projects$/);
   expect(before).toBeGreaterThan(0);
 });
+
+test("2.8: a file shared to the installed app is kept on the device by its worker, offline too — and the window goes on to /receive", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await context.addInitScript(() => localStorage.setItem("xbird.mode", "stitch"));
+  await signedInAccount(context);
+  await page.goto("/en/help");
+  // the tiny worker serves any visit; installing the app brings the full one
+  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration("/"))?.active?.scriptURL ?? ""), { timeout: 30_000 }).toMatch(/\/sw\.js$/);
+  await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration("/"))?.active?.scriptURL ?? ""), { timeout: 90_000 }).toMatch(/\/sw-app\.js$/);
+  await page.reload();
+  await context.setOffline(true);
+  const sent = await page.evaluate(async () => {
+    const form = new FormData();
+    form.append("files", new File(["<chart/>"], "storks.oxs", { type: "application/octet-stream" }));
+    form.append("files", new File(["x"], "photo.jpg", { type: "image/jpeg" }));
+    // the share sheet's POST, as Chrome makes it (the worker answers with a redirect to the Received screen)
+    const res = await fetch("/share?l=en", { method: "POST", body: form, redirect: "manual" });
+    return { type: res.type, status: res.status };
+  });
+  // a manual redirect is opaque to a page; the entry is what matters
+  expect(sent.type).toBe("opaqueredirect");
+  const entries = await page.evaluate(() => new Promise<{ name: string; type: string }[][]>((resolve) => {
+    const r = indexedDB.open("xbird-inbox", 1);
+    r.onsuccess = () => {
+      const q = r.result.transaction("files").objectStore("files").getAll();
+      q.onsuccess = () => resolve((q.result as { files: { name: string; type: string }[] }[]).map((e) => e.files.map((f) => ({ name: f.name, type: f.type }))));
+    };
+  }));
+  expect(entries).toEqual([[{ name: "storks.oxs", type: "application/octet-stream" }, { name: "photo.jpg", type: "image/jpeg" }]]);
+  await context.setOffline(false);
+});
