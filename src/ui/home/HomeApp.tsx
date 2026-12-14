@@ -6,6 +6,7 @@ import { createLibrary, type AttachedPhoto, type Library } from "@/editor/librar
 import type { PatternDetails } from "@/core/pattern/stats";
 import type { CustomColor } from "@/core/pattern/types";
 import { requestStart, takeHandedBack } from "@/editor/startRequest";
+import { PICTURE_ACCEPT } from "@/platform/pictures";
 import type { PatternSummary } from "@/editor/types";
 import { EDITOR, Link, useRouter } from "@/i18n/navigation";
 import { pickFile } from "@/platform/files";
@@ -14,6 +15,7 @@ import { EmptyState } from "../common/EmptyState";
 import { ListHead, listSearchClass, ViewSwitch } from "../common/ListHead";
 import { ListRow, listRowsClass } from "../common/ListRow";
 import { showToast } from "../common/PageToast";
+import { ensurePatternRoomNow, ensureRoom } from "../common/RoomDialog";
 import { readUsage } from "../common/usage";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import { useRole } from "../account/useRole";
@@ -221,24 +223,29 @@ function useStarts(lib: Library) {
     ) : null;
   return {
     dialog,
+    // a new pattern: only while the account has room for one (QW5) — said before anything is picked
     blank: () => {
+      if (!ensurePatternRoomNow()) return;
       // your own brands offered too, as in the editor
       void lib.threads().then(setInventory);
       setAsking("blank");
     },
-    pdf: () => setAsking("pdf"),
+    pdf: () => ensurePatternRoomNow() && setAsking("pdf"),
     oxs: async () => {
+      if (!ensurePatternRoomNow()) return;
       const f = await pickFile(".oxs,.xsd");
       if (!f) return;
       requestStart({ kind: "file", file: f });
       router.push(EDITOR);
     },
     picture: async () => {
-      const f = await pickFile("image/*");
+      if (!ensurePatternRoomNow()) return;
+      const f = await pickFile(PICTURE_ACCEPT);
       if (!f) return;
       requestStart({ kind: "image", file: f });
       router.push(EDITOR);
     },
+    // a work file may be a pattern the account has already: the editor asks once it has read which
     file: async () => {
       const f = await pickFile(".xbird");
       if (!f) return;
@@ -289,6 +296,23 @@ type ItemProps = Actions & { p: PatternSummary; onlyHere: boolean };
 
 const openHref = (p: PatternSummary) => ({ pathname: EDITOR, query: { open: p.id } });
 
+/**
+ * Opening a pattern (quick wins QW4): offline, one not on this device isn't opened — the editor would have nothing to
+ * show — it's said instead, and the list stays. Online, the link as it is. `e`: the link's click (none: a menu item).
+ */
+function useOpenPattern(lib: Library) {
+  const router = useRouter();
+  const t = useTranslations("home");
+  return (p: PatternSummary) => (e?: React.MouseEvent<HTMLAnchorElement>) => {
+    if (navigator.onLine) {
+      if (!e) router.push(openHref(p));
+      return;
+    }
+    e?.preventDefault();
+    void lib.openable(p.id).then((ok) => (ok ? router.push(openHref(p)) : showToast(t("notOnDevice"))));
+  };
+}
+
 /** Its figures (SPEC §15.36), worked out once shown. */
 function useDetails(lib: Library, p: PatternSummary) {
   const [d, setD] = useState<PatternDetails | null>(null);
@@ -326,11 +350,13 @@ function PatternMenu({ p, lib, signedIn, onlyHere, isCurrent = false, onChanged,
   const stitch = useRole("stitch");
   const t = useTranslations("home");
   const router = useRouter();
+  const open = useOpenPattern(lib);
   const [dialog, setDialog] = useState<null | "rename" | "photos" | "delete">(null);
   const download = async () => {
     if (!(await lib.downloadXbird(p))) onNotice(t("downloadFailed"));
   };
   const duplicate = async () => {
+    if (signedIn && !(await ensureRoom("pattern"))) return;
     const name = t("copyName", { name: p.name });
     const r = await lib.duplicate(p, name);
     if (!r) return onNotice(t("downloadFailed"));
@@ -343,7 +369,7 @@ function PatternMenu({ p, lib, signedIn, onlyHere, isCurrent = false, onChanged,
     onChanged();
   };
   const items: MenuItem[] = [
-    ...(isCurrent ? [] : [{ label: t("openIt"), onClick: () => router.push(openHref(p)) }, "-" as const]),
+    ...(isCurrent ? [] : [{ label: t("openIt"), onClick: () => open(p)() }, "-" as const]),
     ...(stitch === "use" ? [{ label: t("startProject"), onClick: () => router.push(`/projects?new=${encodeURIComponent(p.id)}`) }, "-" as const] : []),
     { label: t("download"), onClick: () => void download() },
     { label: t("rename"), onClick: () => setDialog("rename") },
@@ -462,8 +488,9 @@ function PatternCard(props: ItemProps) {
   const t = useTranslations("home");
   const src = usePreview(lib, p);
   const ago = useAgo(p.updatedAt);
+  const open = useOpenPattern(lib);
   return (
-    <Tile href={openHref(p)} src={src} overlay={t("size", { w: p.w, h: p.h })} title={p.name} label={t("open", { name: p.name })} testId="home-pattern"
+    <Tile href={openHref(p)} onOpen={open(p)} src={src} overlay={t("size", { w: p.w, h: p.h })} title={p.name} label={t("open", { name: p.name })} testId="home-pattern"
       sub={onlyHere ? <span className={s.warn}>{t("onlyHereChip")}</span> : ago}
       menu={<PatternMenu {...props} />} />
   );
@@ -474,8 +501,9 @@ function PatternRow(props: ItemProps) {
   const { p, lib, onlyHere } = props;
   const t = useTranslations("home");
   const src = usePreview(lib, p);
+  const open = useOpenPattern(lib);
   return (
-    <ListRow href={openHref(p)} name={p.name} label={t("open", { name: p.name })} src={src} testId="home-pattern"
+    <ListRow href={openHref(p)} onOpen={open(p)} name={p.name} label={t("open", { name: p.name })} src={src} testId="home-pattern"
       facts={<>{onlyHere && <span className={s.warn}>{t("onlyHereChip")}</span>}<PatternLine p={p} lib={lib} /></>}
       actions={<PatternMenu {...props} />} />
   );

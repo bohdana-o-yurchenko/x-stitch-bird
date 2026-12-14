@@ -10,6 +10,8 @@ import { requestStart } from "@/editor/startRequest";
 import { EDITOR, useRouter } from "@/i18n/navigation";
 import type { PatternSummary } from "@/editor/types";
 import { pickFile } from "@/platform/files";
+import { PICTURE_ACCEPT } from "@/platform/pictures";
+import { ensureRoom, showRoom } from "../common/RoomDialog";
 import { Modal, cx, ui, type MenuItem } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import home from "../home/home.module.css";
@@ -62,7 +64,7 @@ export function useFreshNeeds(lib: Library, projects: ReadonlyMap<string, Projec
 
 /** A kit's photo picked and kept in the account; its id, or null (said why with `onError`). */
 export async function pickProjectPhoto(onError: (text: string) => void, t: (k: string, v?: Record<string, number>) => string): Promise<string | null> {
-  const file = await pickFile("image/*");
+  const file = await pickFile(PICTURE_ACCEPT);
   return file ? keepProjectPhoto(file, onError, t) : null;
 }
 
@@ -70,7 +72,9 @@ export async function pickProjectPhoto(onError: (text: string) => void, t: (k: s
 export async function keepProjectPhoto(file: File, onError: (text: string) => void, t: (k: string, v?: Record<string, number>) => string): Promise<string | null> {
   const r = await uploadProjectPhoto(file);
   if (r && "id" in r) return r.id;
-  onError(r ? t("photoFull", { used: Math.round(r.used / 1048576), max: Math.round(r.max / 1048576) }) : t("photoFailed"));
+  // no room: the same dialog as everywhere (QW5)
+  if (r) showRoom({ ok: false, reason: "space", used: r.used, max: r.max, size: r.size ?? file.size });
+  else onError(t("photoFailed"));
   return null;
 }
 
@@ -90,6 +94,7 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
   onNotice: (text: string) => void;
 }) {
   const t = useTranslations("projectsPage");
+  const tAll = useTranslations();
   const router = useRouter();
   const [dialog, setDialog] = useState<Dialog>(null);
   // stitching only (SPEC §15.80): no chart made from the kit's photo (that's the editor)
@@ -101,6 +106,8 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
   };
   // a kit's photo → the editor's "From a photo" start (SPEC §15.71); the pattern made is then linked here
   const chart = async () => {
+    // a new pattern: only while the account has room for one (QW5)
+    if (!(await ensureRoom("pattern"))) return;
     const url = p.image ? await projectPhotoUrl(p.image) : null;
     if (!url) return;
     const blob = await (await fetch(url)).blob();
@@ -111,7 +118,7 @@ export function ProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, pat
   const remove: MenuItem = { label: t("delete"), onClick: () => setDialog("delete") };
   // without Pro a project is only looked at — or deleted: one's own data is never stuck (SPEC §15.68)
   const items: MenuItem[] = !canEdit ? [remove] : [
-    ...(p.patternId && !stitchOnly && patterns?.some((x) => x.id === p.patternId) ? [{ label: t("openPatternButton"), onClick: () => router.push({ pathname: EDITOR, query: { open: p.patternId! } }) }, "-" as const] : []),
+    ...(p.patternId && !stitchOnly && patterns?.some((x) => x.id === p.patternId) ? [{ label: t("openPatternButton"), onClick: () => void lib.openable(p.patternId!).then((ok) => (ok ? router.push({ pathname: EDITOR, query: { open: p.patternId! } }) : onNotice(tAll("home.notOnDevice")))) }, "-" as const] : []),
     { label: t("progressFromFile"), onClick: () => void importProgress(p, onNotice) },
     ...(!p.patternId && !p.file ? [
       { label: p.image ? t("changePhoto") : t("addPhoto"), onClick: () => void photo() },

@@ -253,6 +253,15 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
     },
 
     /**
+     * Whether the pattern can be opened now (quick wins QW4): online, always (the account has it); offline, only when
+     * this device has its file (the draft, or its copy here) — else opening it would land in the editor with nothing.
+     */
+    async openable(id: string): Promise<boolean> {
+      if (typeof navigator === "undefined" || navigator.onLine) return true;
+      return !!((await draftOf(id)) ?? (await fileOf(id)));
+    },
+
+    /**
      * A copy, "<name> (copy)", with its photo windows and underlay (the pictures are shared, not stored twice); not
      * its versions. `limit`: the account is full — the copy is in this browser only.
      */

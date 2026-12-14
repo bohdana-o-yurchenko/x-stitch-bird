@@ -59,6 +59,7 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
 }) {
   const t = useTranslations("projectsPage");
   const tc = useTranslations("common");
+  const td = useTranslations("dialogs");
   const [step, setStep] = useState<Step>(given ? "about" : "how");
   const [picked, setPicked] = useState<PatternSummary | null>(given ?? null);
   const [query, setQuery] = useState("");
@@ -136,7 +137,9 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
       const kept = await uploadProjectFile(attached.file);
       if (!kept || !("id" in kept)) {
         setReading(false);
-        setNotice(kept ? t("fileFull", { used: Math.round(kept.used / 1048576), max: Math.round(kept.max / 1048576) }) : t("fileNotSaved"));
+        // no room (QW5): the room dialog's words, said in this dialog (not a dialog over a dialog)
+        const mb = (n: number) => Math.max(1, Math.ceil(n / 1048576));
+        setNotice(kept ? td("roomSpaceBody", { used: mb(kept.used), max: mb(kept.max), size: mb(kept.size ?? attached.file.size) }) : t("fileNotSaved"));
         return false;
       }
       p.file = { id: kept.id, name: attached.file.name, size: attached.file.size, w: attached.read.w, h: attached.read.h };

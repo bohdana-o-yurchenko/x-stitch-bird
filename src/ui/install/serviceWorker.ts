@@ -1,6 +1,6 @@
 import { PAGES, SERVER_PAGES } from "@/core/nav/pages";
 import { HELP_PAGES } from "@/ui/help/help";
-import { THUMBS_CACHE } from "@/core/storageKey";
+import { CACHE_PREFIX, THUMBS_CACHE } from "@/core/storageKey";
 
 /*
  * The service workers (B68 step C, §14; ported from archive/offline-app, SPEC §15.53), made once while the app is built.
@@ -45,7 +45,7 @@ export const APP_SHELL = PAGES.start.path;
 export const appShells = (locales: readonly string[]) => locales.map((l) => `/${l}${APP_SHELL}`);
 
 /** Saved copies' names start with this; the version follows. */
-export const CACHE_PREFIX = "xbird-";
+export { CACHE_PREFIX };
 /** The patterns' thumbnails, kept across versions (each address names its picture's version: it never changes). */
 export { THUMBS_CACHE };
 
@@ -71,6 +71,10 @@ export function tinyServiceWorkerScript(): string {
 ${offlinePageScript()}
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+// taking over from the full one when the app was uninstalled: the page asks, in case it's left waiting
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "skip-waiting") self.skipWaiting();
+});
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET" || request.mode !== "navigate") return;
@@ -80,6 +84,13 @@ self.addEventListener("fetch", (event) => {
 });
 `;
 }
+
+/** How long to wait before each try again of a file that failed (ms): two tries more. */
+export const TRIES = [500, 1500];
+/** Files downloaded at the same time. */
+export const POOL = 6;
+/** Progress told at most this often (ms). */
+const TELL_EVERY = 250;
 
 export function serviceWorkerScript(c: OfflineConfig): string {
   return `// пташечка — the installed app, opening without the internet (B68 §14). Made while building; version ${c.version}.
@@ -96,21 +107,65 @@ const THUMBS = ${JSON.stringify(THUMBS_CACHE)};
 const THUMB = (p) => p.startsWith("/api/patterns/") && p.endsWith("/preview") && p.split("/").length === 5;
 ${offlinePageScript()}
 
-// a page reached through a redirect can't answer a navigation as it is
+// a page reached through a redirect can't answer a navigation as it is; a file that fails is tried again twice (a
+// blip on a phone's network, a busy server) before the whole save gives up (quick wins QW7, QW8)
+const TRIES = ${JSON.stringify(TRIES)};
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function download(url) {
-  const res = await fetch(url, { cache: "no-cache" });
-  if (!res.ok) throw new Error(url + ": " + res.status);
-  return res.redirected ? new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers: res.headers }) : res;
+  for (let i = 0; ; i++) {
+    try {
+      const res = await fetch(url, { cache: "no-cache" });
+      if (!res.ok) throw new Error(url + ": " + res.status);
+      return res.redirected ? new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers: res.headers }) : res;
+    } catch (e) {
+      if (i + 1 >= TRIES.length + 1) throw e;
+      await pause(TRIES[i]);
+    }
+  }
+}
+
+// how saving goes, told to every window of the site (installing from a tab, or the app's own): n of all, then saved
+// or failed — the page shows it (quick wins QW7)
+let told = 0;
+async function tell(message, now) {
+  if (!now && Date.now() - told < ${TELL_EVERY}) return;
+  told = Date.now();
+  const all = self.clients && self.clients.matchAll ? await self.clients.matchAll({ includeUncontrolled: true, type: "window" }).catch(() => []) : [];
+  for (const c of all) c.postMessage({ ...message, version: ${JSON.stringify(c.version)} });
+}
+
+// a few at a time: hundreds of requests at once can fail on their own (a browser's limit, a server's)
+async function inPool(jobs, size) {
+  let next = 0;
+  const run = async () => {
+    while (next < jobs.length) await jobs[next++]();
+  };
+  await Promise.all(Array.from({ length: Math.min(size, jobs.length) }, run));
 }
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await Promise.all([
-      ...ASSETS.map(async (url) => cache.put(url, (url.startsWith(BUILD) && (await caches.match(url))) || (await download(url)))),
-      ...[...PAGES].map(async (url) => cache.put(url, await download(url))),
-      ...APPS.map(async (url) => cache.put(url, await download(url))),
-    ]);
+    const update = !!(self.registration && self.registration.active && self.registration.active.scriptURL.endsWith("/sw-app.js"));
+    const jobs = [
+      ...ASSETS.map((url) => async () => cache.put(url, (url.startsWith(BUILD) && (await caches.match(url))) || (await download(url)))),
+      ...[...PAGES].map((url) => async () => cache.put(url, await download(url))),
+      ...APPS.map((url) => async () => cache.put(url, await download(url))),
+    ];
+    const total = jobs.length;
+    let done = 0;
+    await tell({ type: "sw-progress", update, done, total }, true);
+    try {
+      await inPool(jobs.map((job) => async () => {
+        await job();
+        done++;
+        await tell({ type: "sw-progress", update, done, total }, done === total);
+      }), ${POOL});
+    } catch (e) {
+      await tell({ type: "sw-failed", update, done, total, error: String(e && e.message || e) }, true);
+      throw e;
+    }
+    await tell({ type: "sw-saved", update, done, total }, true);
     // taking over from the tiny worker (just installed here) isn't an update: at once; a new version waits for Reload
     const active = self.registration && self.registration.active;
     if (!active || active.scriptURL.endsWith("/sw.js")) self.skipWaiting();

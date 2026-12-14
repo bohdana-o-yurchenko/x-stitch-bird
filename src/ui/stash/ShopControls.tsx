@@ -190,6 +190,14 @@ export function FabricWanted({ want, label, canEdit }: { want: FabricWant; label
   );
 }
 
+/**
+ * The amount a Shopping row offers to order: what's needed — else, for a colour nothing needs (the "To buy" filter
+ * turned off), one step of its unit, so any colour can be ordered (quick wins QW2). Read-only rows show no amount.
+ */
+export function orderable(kind: "thread" | "bead", refId: string, need: number, canEdit: boolean): number {
+  return need > 0 || !canEdit ? need : WANT_STEP[wantUnitOf(kind, libraryColor(refId))];
+}
+
 /** A Shopping view's row: what it says about the colour (lacks, on the list) on the left, the controls on the right. */
 export function ShopLine({ info, children }: { info: ReactNode; children: ReactNode }) {
   return (
@@ -228,7 +236,7 @@ export function ShopRow({ refId, kind, lacks, need, projects, coming, canEdit }:
       {listed && <span>{tp("onYourList")}</span>}
     </>}>
       {coming && <Coming item={coming} label={label} canEdit={canEdit} />}
-      <ColourToOrder refId={refId} kind={kind} need={need} canEdit={canEdit} />
+      <ColourToOrder refId={refId} kind={kind} need={orderable(kind, refId, need, canEdit)} canEdit={canEdit} />
     </ShopLine>
   );
 }

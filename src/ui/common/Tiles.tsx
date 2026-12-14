@@ -35,8 +35,10 @@ function Picture({ src, photo }: { src: string | null; photo?: boolean }) {
 }
 
 /** A card: its picture (opens it), a name, a line under it, a menu. `onPick` instead of a link: a choice (a picker). */
-export function Tile({ href, onPick, picked, src, photo, overlay, bar, barLabel, title, sub, menu, label, testId, noDrag }: {
+export function Tile({ href, onOpen, onPick, picked, src, photo, overlay, bar, barLabel, title, sub, menu, label, testId, noDrag }: {
   href?: Href;
+  /** Clicked on its link: may stop the opening (`preventDefault`) and open it later, or not at all. */
+  onOpen?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   onPick?: () => void;
   picked?: boolean;
   src: string | null;
@@ -65,13 +67,13 @@ export function Tile({ href, onPick, picked, src, photo, overlay, bar, barLabel,
   return (
     <div className={cx(s.card, picked && s.picked, href && s.linkCard)} data-testid={testId}>
       {href ? (
-        <Link href={href} className={s.preview} tabIndex={-1} aria-hidden draggable={noDrag ? false : undefined}>{picture}</Link>
+        <Link href={href} className={s.preview} tabIndex={-1} aria-hidden draggable={noDrag ? false : undefined} onClick={onOpen}>{picture}</Link>
       ) : (
         <button type="button" className={s.preview} aria-label={label} aria-pressed={picked} onClick={onPick}>{picture}</button>
       )}
       <div className={s.cardFoot}>
         <div className={s.cardText}>
-          {href ? <Link href={href} className={s.name} aria-label={label} draggable={noDrag ? false : undefined}>{title}</Link> : <button type="button" className={cx(s.name, s.nameButton)} onClick={onPick}>{title}</button>}
+          {href ? <Link href={href} className={s.name} aria-label={label} draggable={noDrag ? false : undefined} onClick={onOpen}>{title}</Link> : <button type="button" className={cx(s.name, s.nameButton)} onClick={onPick}>{title}</button>}
           {sub && <span className={s.cardSub}>{sub}</span>}
         </div>
         {menu}

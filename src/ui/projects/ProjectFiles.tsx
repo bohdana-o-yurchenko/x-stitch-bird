@@ -13,6 +13,7 @@ import { useRoles } from "../account/mode";
 import { cx, ui } from "../common/widgets";
 import { exportItems } from "../common/exportItems";
 import { usePreview } from "../common/Tiles";
+import { ensureRoom } from "../common/RoomDialog";
 import { projectNeeds } from "./needs";
 import s from "./projects.module.css";
 import { Button, buttonClass, Card, Menu } from "../kit";
@@ -32,17 +33,8 @@ export function ProjectFiles({ p, lib, pattern, canEdit, onPatterns, onNotice }:
   const roles = useRoles();
   const designer = !!roles?.design;
   const [busy, setBusy] = useState<string | null>(null);
-  // how many patterns the account still takes: asked when a file could become one
-  const [room, setRoom] = useState<{ used: number; max: number } | null>(null);
   const couldOpen = designer && canEdit && !!p.file && !pattern;
-  useEffect(() => {
-    if (!couldOpen) return;
-    let live = true;
-    void lib.usage().then((u) => live && u && setRoom({ used: u.patterns, max: u.maxPatterns }));
-    return () => void (live = false);
-  }, [couldOpen, lib]);
   if (!p.file && !pattern) return null;
-  const full = !!room && room.used >= room.max;
   /** One thing at a time; what couldn't be done is said. */
   const doing = async (what: string, act: () => Promise<boolean>) => {
     setBusy(what);
@@ -56,7 +48,11 @@ export function ProjectFiles({ p, lib, pattern, canEdit, onPatterns, onNotice }:
     downloadFile(p.file!.name, blob);
     return true;
   });
-  const open = () => doing("open", async () => {
+  const open = async () => {
+    // the file becomes a pattern: only while the account has room for one (QW5, offline too) — else the dialog says so
+    if (await ensureRoom("pattern")) await openIt();
+  };
+  const openIt = () => doing("open", async () => {
     const blob = await projectFile(p.file!);
     const made = blob && (await lib.addFile(new File([blob], p.file!.name)));
     if (!made) return false;
@@ -80,7 +76,7 @@ export function ProjectFiles({ p, lib, pattern, canEdit, onPatterns, onNotice }:
       {p.file && (
         <Card title={t("originalFile")} testId="project-file"
           actions={<>
-            {couldOpen && <Button size="sm" disabled={!!busy || full || !room} title={full ? t("patternsFull", { max: room!.max }) : t("openAndEditHint")} onClick={() => void open()} testId="file-open">{t(busy === "open" ? "openingFile" : "openAndEdit")}</Button>}
+            {couldOpen && <Button size="sm" disabled={!!busy} title={t("openAndEditHint")} onClick={() => void open()} testId="file-open">{t(busy === "open" ? "openingFile" : "openAndEdit")}</Button>}
             <Button size="sm" disabled={!!busy} onClick={() => void download()} testId="file-download">{t("downloadFile")}</Button>
           </>}>
           <div className={s.fileRow}>

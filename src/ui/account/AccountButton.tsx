@@ -124,7 +124,7 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
         label={<span className={s.avatar} title={user.email} aria-label={t("menu", { email: user.email })} onPointerDown={() => readUsage(true)}>{initial}</span>}
         items={[
           { label: user.email, hint: t("signedInHint"), onClick: () => {} },
-          ...(usage ? [{ id: "usage", node: <span className={s.usage} data-testid="account-usage">{t("usage", { patterns: usage.patterns, maxPatterns: usage.maxPatterns, photos: Math.ceil(usage.photos / 1048576), maxPhotos: Math.round(usage.maxPhotos / 1048576) })}</span> }] : []),
+          ...(usage ? [{ id: "usage", node: <span className={s.usage} data-testid="account-usage">{t("usage", { patterns: usage.patterns, maxPatterns: usage.maxPatterns, photos: Math.ceil(usage.bytes / 1048576), maxPhotos: Math.round(usage.maxBytes / 1048576) })}</span> }] : []),
           "-",
           // every page this person has, from the pages' list (core/nav): the tabs', then the account's own
           ...menu("tabs", who).map(item),

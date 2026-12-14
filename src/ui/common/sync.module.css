@@ -64,14 +64,30 @@
   height: 20px;
 }
 
-/* the full download's progress (B68 §15): under the icon, over nothing — the slot keeps its size */
+/* the download's progress (B68 §15, QW7): just under the round button, over nothing — the slot keeps its size */
 .under {
   position: absolute;
-  right: 6px;
-  bottom: 1px;
-  width: 22px;
+  right: 2px;
+  bottom: -5px;
+  width: 20px;
+}
+.compact .under {
+  right: 2px;
+  bottom: 0;
 }
 .device {
   display: grid;
   gap: 6px;
+}
+
+/* This device (QW6): the panel's last part, under a line */
+.thisDevice {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.thisDevice p {
+  margin: 0;
 }

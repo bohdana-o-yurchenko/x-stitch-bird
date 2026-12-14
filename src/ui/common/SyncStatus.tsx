@@ -15,7 +15,9 @@ import { backfill, type BackfillState } from "@/editor/sync/backfill";
 import { onStashNotSaved } from "@/editor/stash";
 import { dbState, patternEvents } from "@/editor/sync/patternOwner";
 import s from "./sync.module.css";
-import { applyUpdate, updateReady, watchUpdate } from "../install/offline";
+import { DeviceSection } from "../install/InstallApp";
+import { applyUpdate, NO_COPY, offlineCopy, retrySave, updateReady, watchUpdate, type OfflineCopy } from "../install/offline";
+import { netMoment, netOf } from "./syncMoments";
 
 /*
  * The sync status (B68 §13.2): always in the bar, its slot there from the first paint and the same size in every state.
@@ -46,6 +48,40 @@ function useBackfill(): BackfillState {
   }, [b.phase, b.fetched, t]);
   return b;
 }
+/**
+ * The app being saved here for offline use (QW7): its progress, and one toast as it ends — saved (the first time:
+ * works offline now; a new version: Reload), or failed (Try again). Said once per tab, however many bars are drawn.
+ */
+const copySaid = new Set<string>();
+function useOfflineCopy(): OfflineCopy {
+  const t = useTranslations("sync");
+  const tc = useTranslations("common");
+  const c = useSyncExternalStore(offlineCopy.subscribe, offlineCopy.get, () => NO_COPY);
+  useEffect(() => {
+    if (c.phase !== "saved" && c.phase !== "failed") return;
+    const key = `${c.phase}:${c.update}:${c.total}`;
+    // only an end this tab saw coming (not "saved" found at start)
+    if (copySaid.has(key) || !c.total) return;
+    copySaid.add(key);
+    if (c.phase === "failed") showToast(t("appSaveFailed"), () => retrySave(), tc("tryAgain"));
+    else if (c.update) showToast(t("updateSaved"), () => applyUpdate(), t("reload"));
+    else showToast(t("appSaved"));
+  }, [c, t, tc]);
+  return c;
+}
+const saving = (c: OfflineCopy) => c.phase === "saving" && c.total > 0;
+
+/** The bar under the icon while the app is saved, or (else) the account's full download. */
+function SaveBar({ copy, down }: { copy: OfflineCopy; down: BackfillState | null }) {
+  const t = useTranslations("sync");
+  if (saving(copy)) {
+    const label = t(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total });
+    return <Progress size="sm" value={copy.done} max={copy.total} label={label} className={s.under} testId="app-save-bar" />;
+  }
+  if (down && downloading(down)) return <Progress size="sm" value={down.done} max={down.total} label={t("downloading", { done: down.done, total: down.total })} className={s.under} testId="backfill-bar" />;
+  return null;
+}
+
 const downloading = (b: BackfillState) => (b.phase === "running" || b.phase === "paused") && b.total > 0 && b.done < b.total;
 
 function useStatus(engine: SyncEngine | null): Status | null {
@@ -109,14 +145,16 @@ export function SyncStatus({ compact }: { compact?: boolean } = {}) {
   const tc = useTranslations("common");
   useEffect(() => onStashNotSaved(() => showToast(tc("notSaved"))), [tc]);
   const down = useBackfill();
+  const copy = useOfflineCopy();
   const update = useSyncExternalStore(watchUpdate, updateReady, () => false);
   if (!user || !status) {
     return (
       <span className={cx(s.slot, compact && s.compact)} data-testid="sync-status" data-state="guest">
         <DbNotice />
-        <IconButton label={t("guest")} testId="sync-button" disabled={!user}>
-          <Icon name="device" size={compact ? 14 : 17} />
+        <IconButton kind={compact ? "icon" : "badge"} label={saving(copy) ? t(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total }) : t("guest")} testId="sync-button" disabled={!user}>
+          <Icon name="device" size={14} />
         </IconButton>
+        <SaveBar copy={copy} down={null} />
       </span>
     );
   }
@@ -129,15 +167,15 @@ export function SyncStatus({ compact }: { compact?: boolean } = {}) {
     : update ? t("update")
     : down.asking !== undefined ? t("picturesAsk")
     : null;
-  const label = word ?? (downloading(down) ? t("downloading", { done: down.done, total: down.total }) : state === "syncing" ? t("syncing") : status.lastSynced ? t("syncedAt", { time: new Date(status.lastSynced).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }) : t("synced"));
+  const label = word ?? (saving(copy) ? t(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total }) : downloading(down) ? t("downloading", { done: down.done, total: down.total }) : state === "syncing" ? t("syncing") : status.lastSynced ? t("syncedAt", { time: new Date(status.lastSynced).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }) : t("synced"));
   return (
     <span className={cx(s.slot, compact && s.compact)} data-testid="sync-status" data-state={state}>
       <DbNotice />
       {word && <Tag tone={state === "attention" ? "danger" : "accent"} className={s.word} testId="sync-word">{word}</Tag>}
-      <IconButton ref={anchor} label={label} testId="sync-button" onClick={() => setOpen((o) => !o)}>
-        <Icon name={icon} size={compact ? 14 : 17} className={cx(state === "syncing" && s.syncing)} />
+      <IconButton ref={anchor} kind={compact ? "icon" : "badge"} label={label} testId="sync-button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <Icon name={icon} size={14} className={cx(state === "syncing" && s.syncing)} />
       </IconButton>
-      {downloading(down) && <Progress size="sm" value={down.done} max={down.total} label={t("downloading", { done: down.done, total: down.total })} className={s.under} testId="backfill-bar" />}
+      <SaveBar copy={copy} down={down} />
       <Popover anchor={anchor} open={open} onClose={() => setOpen(false)} label={t("title")} testId="sync-panel">
         <SyncPanel engine={engine!} status={status} down={down} />
       </Popover>
@@ -217,6 +255,7 @@ function SyncPanel({ engine, status, down }: { engine: SyncEngine; status: Statu
         </>
       )}
       <Button size="sm" variant="ghost" testId="sync-reset" onClick={() => setAsking("reset")}>{t("reset")}</Button>
+      <DeviceSection className={s.thisDevice} />
       {asking === "reset" && (
         <Modal title={t("resetTitle")} narrow onClose={() => setAsking(null)} buttons={[{ label: tc("cancel") }, { label: t("resetConfirm"), danger: true, onClick: () => engine.reset() }]}>
           <p>{status.pending ? t("resetBodyWaiting", { n: status.pending }) : t("resetBody")}</p>
@@ -274,6 +313,7 @@ const answer = (engine: SyncEngine, key: number, failed: string) => engine.answe
 /** The problems this page has said already (by engine): the toast is a view of the entry, said once per tab. */
 const said = new WeakMap<SyncEngine, Set<number>>();
 
+
 /**
  * The moments, as toasts (§13.2): a notice with its action, a change set aside, going offline, back online. Problems
  * are said from the list — kept there, so a hidden tab says them once it's looked at, and every tab can.
@@ -281,10 +321,9 @@ const said = new WeakMap<SyncEngine, Set<number>>();
 function useSyncToasts(engine: SyncEngine | null) {
   const t = useTranslations("sync");
   const tc = useTranslations("common");
-  // `noticed`: a toast about a problem was shown since going offline — the "back online" word doesn't take its place
-  const net = useRef({ offline: false, waiting: 0, noticed: false });
   useEffect(() => {
     if (!engine) return;
+    const net = netOf(engine);
     const shown = said.get(engine) ?? new Set<number>();
     said.set(engine, shown);
     const sayProblems = () => {
@@ -293,7 +332,7 @@ function useSyncToasts(engine: SyncEngine | null) {
         // older than this page: in the list and the status word, not said again at every open
         if (shown.has(p.key!) || p.at < performance.timeOrigin) continue;
         shown.add(p.key!);
-        net.current.noticed = true;
+        net.noticed = true;
         const line = lineOf(engine, t, p);
         showToast(line.text, line.action ? () => answer(engine, p.key!, tc("notSaved")) : undefined, line.action);
       }
@@ -301,22 +340,16 @@ function useSyncToasts(engine: SyncEngine | null) {
     const offEvents = engine.onEvent((e: SyncEvent) => {
       if (document.visibilityState === "hidden") return;
       if (e.type === "notice" && e.notice.kind === "clamped") {
-        net.current.noticed = true;
+        net.noticed = true;
         const entry = { kind: e.notice.itemKind, id: e.notice.id, args: [] } as unknown as Problem["entry"];
         showToast(t("clamped", { what: nameOf(engine, t, { entry, error: "conflict", at: 0 }) }));
       } else if (e.type === "stopped") showToast(t(e.why === "session" ? "signInAgain" : "updateApp"));
     });
     const offStatus = engine.onStatus(() => {
       sayProblems();
-      const st = engine.status();
-      if (st.state === "offline" && !net.current.offline) {
-        net.current = { offline: true, waiting: st.pending, noticed: false };
-        showToast(accountSync.get().installed ? t("wentOffline") : t("wentOfflineTab"));
-      } else if (st.state === "offline") net.current.waiting = Math.max(net.current.waiting, st.pending);
-      else if (net.current.offline && st.state === "synced" && !st.pending) {
-        if (net.current.waiting && !net.current.noticed) showToast(t("backOnline", { n: net.current.waiting }));
-        net.current = { offline: false, waiting: 0, noticed: false };
-      }
+      const said = netMoment(net, engine.status());
+      if (said === "wentOffline") showToast(accountSync.get().installed ? t("wentOffline") : t("wentOfflineTab"));
+      else if (said) showToast(t("backOnline", { n: said.backOnline }));
     });
     document.addEventListener("visibilitychange", sayProblems);
     sayProblems();

@@ -5,6 +5,8 @@
  * site on this device. A new version, once saved, is offered in the sync status (Reload). (No React here.)
  */
 
+import { CACHE_PREFIX } from "@/core/storageKey";
+
 const IN_APP = "(display-mode: standalone)";
 /** The installed app stays open for days: it looks for a new version this often, and on coming back to the front. */
 const CHECK_EVERY = 60 * 60 * 1000;
@@ -16,6 +18,51 @@ let ready = false;
 let reloading = false;
 const listeners = new Set<() => void>();
 
+/**
+ * The app being saved on this device for offline use (quick wins QW7), as the full worker tells it: saving n of all,
+ * saved, or failed — the first time, or a new version (`update`). `none`: nothing saved here (a browser tab).
+ */
+export interface OfflineCopy {
+  phase: "none" | "saving" | "saved" | "failed";
+  update: boolean;
+  done: number;
+  total: number;
+}
+/** Nothing saved: also what the server draws with (the page's first paint must match it — hydration). */
+export const NO_COPY: OfflineCopy = { phase: "none", update: false, done: 0, total: 0 };
+let copy: OfflineCopy = NO_COPY;
+const copyListeners = new Set<() => void>();
+function setCopy(next: OfflineCopy) {
+  if (JSON.stringify(next) === JSON.stringify(copy)) return;
+  copy = next;
+  copyListeners.forEach((l) => l());
+}
+
+/** What the worker said, as the page keeps it (exported for tests). */
+export function heard(now: OfflineCopy, m: { type?: string; update?: boolean; done?: number; total?: number }): OfflineCopy {
+  const counts = { update: !!m.update, done: m.done ?? 0, total: m.total ?? 0 };
+  if (m.type === "sw-progress") return { phase: "saving", ...counts };
+  if (m.type === "sw-saved") return { phase: "saved", ...counts };
+  if (m.type === "sw-failed") return { phase: "failed", ...counts };
+  return now;
+}
+
+export const offlineCopy = {
+  get: () => copy,
+  subscribe(l: () => void) {
+    copyListeners.add(l);
+    return () => void copyListeners.delete(l);
+  },
+};
+
+/** Saving failed: try again (the browser looks for the worker anew and saves it). */
+export async function retrySave() {
+  const reg = registration ?? (await navigator.serviceWorker?.getRegistration("/").catch(() => undefined)) ?? null;
+  setCopy({ ...copy, phase: "saving", done: 0 });
+  if (reg?.active?.scriptURL.endsWith("/sw-app.js") || reg?.installing || reg?.waiting) await reg.update().catch(() => setCopy({ ...copy, phase: "failed" }));
+  else await navigator.serviceWorker.register("/sw-app.js", { scope: "/", updateViaCache: "none" }).then(watch, () => setCopy({ ...copy, phase: "failed" }));
+}
+
 function setReady() {
   if (ready) return;
   ready = true;
@@ -25,6 +72,8 @@ function setReady() {
 function watch(reg: ServiceWorkerRegistration) {
   if (registration) return;
   registration = reg;
+  // the full worker serves here: the app is saved (unless it says it's saving a first copy right now)
+  if (reg.active?.scriptURL.endsWith("/sw-app.js") && copy.phase === "none") setCopy({ ...copy, phase: "saved" });
   // the saved app and the patterns in this browser aren't cleared when the disk runs low (granted quietly to an
   // installed app)
   void navigator.storage?.persist?.().catch(() => {});
@@ -51,6 +100,11 @@ export function startOffline() {
     void sw.getRegistrations().then((all) => all.forEach((r) => void r.unregister()));
     return;
   }
+  // what the full worker tells while it saves the app (QW7)
+  sw.addEventListener("message", (e: MessageEvent) => {
+    const m = e.data as { type?: string } | null;
+    if (m && typeof m.type === "string" && m.type.startsWith("sw-")) setCopy(heard(copy, m));
+  });
   // a version already runs here: another taking over is an update (the first one isn't)
   const updating = !!sw.controller;
   sw.addEventListener("controllerchange", () => {
@@ -67,6 +121,35 @@ export function startOffline() {
       else void register("/sw.js").catch(() => {});
     }, () => {});
   window.addEventListener("appinstalled", full);
+  // the app uninstalled: the browser keeps its worker, but offers to install it again — back to the tiny one
+  if (!matchMedia(IN_APP).matches) {
+    const check = () => window.__installPrompt && void uninstalled();
+    window.addEventListener("installchange", check);
+    check();
+  }
+}
+
+/**
+ * The browser offers to install the app (Chrome, Edge: only while it isn't installed), yet the full worker still
+ * serves here — left from an app since uninstalled. The tab goes back to the tiny worker, and the saved copy goes:
+ * nothing is downloaded for an app that isn't there (the patterns' thumbnails stay).
+ */
+async function uninstalled() {
+  const sw = navigator.serviceWorker;
+  const reg = await sw.getRegistration("/").catch(() => undefined);
+  if (!reg?.active?.scriptURL.endsWith("/sw-app.js")) return;
+  const tiny = await sw.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => null);
+  // left waiting behind the full one: told to take over
+  const w = tiny?.installing ?? tiny?.waiting;
+  if (w) {
+    const go = () => w.state === "installed" && w.postMessage({ type: "skip-waiting" });
+    w.addEventListener("statechange", go);
+    go();
+  }
+  registration = null;
+  setCopy(NO_COPY);
+  const names = (await globalThis.caches?.keys().catch(() => [])) ?? [];
+  await Promise.all(names.filter((n) => n.startsWith(CACHE_PREFIX)).map((n) => caches.delete(n).catch(() => false)));
 }
 
 /** A new version is saved and waiting (or has taken over another window): Reload brings it here. */

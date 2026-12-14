@@ -69,3 +69,22 @@ test("a browser tab offline: the stash stays editable, told to install the app â
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect.poll(() => account.server.items("stash").get("stash:dmc:310"), { timeout: 15_000 }).toMatchObject({ skeins: 1 });
 });
+
+test("Ordering view, the To buy filter turned off: any colour can be ordered â€” not only what's needed or listed (quick wins QW2)", async ({ page, context }) => {
+  const account = await signedInAccount(context);
+  await page.goto("/en/threads");
+  await page.getByRole("button", { name: "Ordering" }).click();
+  // the view turns "To buy" on once; the filters stay the person's to change
+  const toBuy = page.getByTestId("stash-filters").getByRole("switch", { name: /To buy/ });
+  await expect(toBuy).toBeChecked();
+  await page.getByTestId("stash-buy").click();
+  await expect(toBuy).not.toBeChecked();
+  await page.getByTestId("thread-search").fill("310");
+  const row = page.getByTestId("shop-row").first();
+  await expect(row.getByTestId("to-buy-n")).toHaveValue("1");
+  await row.getByTestId("order").click();
+  await expect(page.getByTestId("page-toast")).toBeVisible();
+  await expect.poll(() => account.server.items("stash").get("stash:dmc:310"), { timeout: 15_000 }).toMatchObject({ ordered: { skeins: 1 } });
+  // ordering doesn't put it on the shopping list
+  expect(account.server.items("want").size).toBe(0);
+});

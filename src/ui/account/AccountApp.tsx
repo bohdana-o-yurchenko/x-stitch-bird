@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { PLAN_LIMITS } from "@/core/access/access";
-import { accountUsage, createLibrary, type AccountUsage } from "@/editor/library";
+import { createLibrary } from "@/editor/library";
+import { readUsage, useAccountUsage, type RoomNow } from "../common/usage";
+import { Async } from "../common/Async";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
@@ -13,7 +15,7 @@ import { authClient } from "./authClient";
 import { useSignedInOnly } from "./useSignedInOnly";
 import home from "../home/home.module.css";
 import s from "./accountPage.module.css";
-import { AsyncView, Button, Card, CardSkeleton, Field, TextField } from "../kit";
+import { Button, Card, CardSkeleton, Field, TextField } from "../kit";
 import { showToast } from "../common/PageToast";
 
 /** The page's sections, in the side navigation (more to come: preferences, profile…). */
@@ -37,10 +39,11 @@ export default function AccountApp() {
   const [confirming, setConfirming] = useState(false);
   const signedIn = !!u;
   useEffect(() => lib.setSignedIn(signedIn), [lib, signedIn]);
-  const [usage, setUsage] = useState<AccountUsage | null>(null);
-  useEffect(() => {
-    if (signedIn) void accountUsage().then(setUsage);
-  }, [signedIn]);
+  // the room as this device knows it (quick wins QW5): the last reading kept here, offline too; never read here and
+  // offline — said, with Try again
+  const room = useAccountUsage(signedIn);
+  const usage = room && room.checked !== null ? room : null;
+  const usageFailed = !!room && room.checked === null && room.readFailed;
   const since = u?.createdAt ? new Date(u.createdAt).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" }) : null;
 
   if (!allowed && !deleted) return null;
@@ -80,9 +83,10 @@ export default function AccountApp() {
                   )}
                 </dl>
               </Card>
-              <AsyncView data={usage} className={s.cards} skeleton={<div className={s.cards}><CardSkeleton height={190} /><CardSkeleton height={230} /></div>}>
-                {(usage) => <><UsageCard usage={usage} /><PlanCard plan={usage.plan ?? "free"} /></>}
-              </AsyncView>
+              <Async data={usage} failed={usageFailed} onRetry={() => readUsage(true)} errorTitle={t("usageFailed")} className={s.cards}
+                skeleton={<div className={s.cards}><CardSkeleton height={190} /><CardSkeleton height={230} /></div>}>
+                {(usage) => <><UsageCard usage={usage} /><PlanCard plan={usage.plan} /></>}
+              </Async>
               <Card tone="danger" className={s.card}>
                 <h2>{t("deleteTitle")}</h2>
                 <p className={ui.hint}>{t("deleteHint")}</p>
@@ -150,24 +154,31 @@ const mb = (bytes: number) => (bytes ? Math.max(0.1, Math.round(bytes / 104857.6
  * bar split by what takes it — references, then projects' photos and pattern files. Amber from 80 %, red when full,
  * with what to do about it — and, near full, more room with Pro.
  */
-function UsageCard({ usage }: { usage: AccountUsage }) {
+function UsageCard({ usage }: { usage: RoomNow }) {
   const t = useTranslations("accountPage");
-  const maxMb = Math.round(usage.maxPhotos / 1048576);
-  const refs = usage.references ?? usage.photos, files = usage.projectFiles ?? 0;
-  const patternShare = Math.min(1, usage.patterns / usage.maxPatterns), spaceShare = Math.min(1, usage.photos / usage.maxPhotos);
+  const locale = useLocale();
+  const maxMb = Math.round(usage.maxBytes / 1048576);
+  // what only projects take, as last read; the rest is the patterns' — with what's on its way from here
+  const files = Math.min(usage.projectFiles ?? 0, usage.bytes), refs = usage.bytes - files;
+  const patternShare = Math.min(1, usage.patterns / usage.maxPatterns), spaceShare = Math.min(1, usage.bytes / usage.maxBytes);
+  const time = usage.checked ? new Date(usage.checked).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
   const level = (share: number) => (share >= 1 ? "full" : share >= NEARLY_FULL ? "high" : "ok");
   const nearlyFull = patternShare >= NEARLY_FULL || spaceShare >= NEARLY_FULL;
-  const width = (bytes: number) => `${Math.max((bytes / usage.maxPhotos) * 100, bytes ? 1 : 0)}%`;
-  const spaceText = t("usageOfMb", { n: mb(usage.photos), max: maxMb });
+  const width = (bytes: number) => `${Math.min(100, Math.max((bytes / usage.maxBytes) * 100, bytes ? 1 : 0))}%`;
+  const spaceText = t("usageOfMb", { n: mb(usage.bytes), max: maxMb });
   return (
     <Card className={s.card} testId="account-space">
-      <h2>{t("usageTitle")}</h2>
+      {/* when it was read, beside the title: going offline changes its words, not the card's height (B65) */}
+      <div className={s.cardHead}>
+        <h2>{t("usageTitle")}</h2>
+        <span className={cx(ui.hint, s.checked)} data-testid="account-space-checked">{usage.local ? t("usageLocal", { time }) : t("usageChecked", { time })}</span>
+      </div>
       <div className={s.meter} data-level={level(spaceShare)} data-testid="account-space-photos">
         <div className={s.meterHead}>
           <span>{t("usageSpace")}</span>
           <span className={s.meterValue}>{spaceText}</span>
         </div>
-        <div className={cx(s.meterTrack, s.meterSplit)} role="progressbar" aria-label={t("usageSpace")} aria-valuemin={0} aria-valuemax={usage.maxPhotos} aria-valuenow={usage.photos} aria-valuetext={spaceText}>
+        <div className={cx(s.meterTrack, s.meterSplit)} role="progressbar" aria-label={t("usageSpace")} aria-valuemin={0} aria-valuemax={usage.maxBytes} aria-valuenow={usage.bytes} aria-valuetext={spaceText}>
           <div className={s.meterFill} style={{ width: width(refs) }} />
           {files > 0 && <div className={cx(s.meterFill, s.meterFill2)} style={{ width: width(files) }} />}
         </div>

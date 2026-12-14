@@ -57,6 +57,8 @@ for (const found of ["saved already", "not looked for yet"] as const)
         // coming back to the front, the app looks for a new version
         await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
         await expect(page.getByTestId("sync-word")).toHaveText("Update", { timeout: 60_000 });
+        // the download was told, and its end said with a Reload (quick wins QW7)
+        await expect(page.getByTestId("page-toast")).toContainText("A new version is downloaded");
       } else {
         // the account has data of a newer app: sync stops until the app is updated
         account.server.push("stash", "stash:dmc:310", { id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 1, metres: 0 } as never, 0, ["x"], "c-new");

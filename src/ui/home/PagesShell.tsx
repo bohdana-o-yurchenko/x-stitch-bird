@@ -1,5 +1,6 @@
 "use client";
 
+import { RoomDialogHost } from "../common/RoomDialog";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { pageAt, PAGE_IDS, PAGES, staysAfterSignIn } from "@/core/nav/pages";
 import { useLocale } from "next-intl";
@@ -80,6 +81,7 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
           <PageGuard onSignIn={openSignIn}>{children}</PageGuard>
         </div>
         <PageToast />
+        <RoomDialogHost />
       </div>
     </OpenSignIn>
   );

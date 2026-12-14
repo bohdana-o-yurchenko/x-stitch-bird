@@ -6,6 +6,7 @@ import { MAX_SIZE } from "@/core/pattern/createPattern";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import { sql } from "./db";
 import { PLAN_LIMITS } from "@/core/access/access";
+import { canAddPattern } from "@/core/access/room";
 import { planOf } from "./access";
 import { collectPictures } from "./pictures";
 import { assets } from "./storage";
@@ -125,7 +126,7 @@ export async function putPattern(userId: string, doc: PatternFile, base?: number
       (select count(*)::int from patterns where user_id = ${userId} and deleted_at is null) as n`;
   if (!room[0]!.has) {
     const max = PLAN_LIMITS[await planOf(userId)].patterns;
-    if ((room[0]!.n as number) >= max) return { ok: false, limit: max };
+    if (!canAddPattern({ patterns: room[0]!.n as number, maxPatterns: max }).ok) return { ok: false, limit: max };
   }
   const header = headerOf(doc), stats = header?.stats ?? null;
   const rows = await sql`

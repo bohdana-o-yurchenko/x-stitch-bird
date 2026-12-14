@@ -10,6 +10,7 @@ import { PICKING } from "../matching/matching";
 import { confirmLargePhoto } from "../images/largePhoto";
 import { addPdf, drawPdfPage, type DrawnPage } from "../images/pdfPages";
 import { photoFits } from "../images/photoRoom";
+import { pictureIn } from "../images/pictureIn";
 
 const SAVE_DELAY = 700;
 /** Grab distance for the image's own handles, in screen pixels. */
@@ -150,8 +151,11 @@ export class UnderlayService {
    * Stores the photo as it is, however large (SPEC §15.33: a very large one after a word about freezes), fits it to the chart in edit mode and opens
    * the straighten dialog. `keepPlacement`: replacing keeps where the old one was.
    */
-  async addFromFile(f: File, keepPlacement = false) {
-    if (isPdf(f)) return this.addPdfFile(f);
+  async addFromFile(picked: File, keepPlacement = false) {
+    if (isPdf(picked)) return this.addPdfFile(picked);
+    // a TIFF or HEIC kept as a PNG every browser shows (quick wins QW3)
+    const f = await pictureIn(this.ed, picked);
+    if (!f) return;
     const img = await loadImage(f).catch(() => null);
     if (!img) return this.ed.toast("toasts.badImage");
     if (!(await photoFits(this.ed, f)) || !(await confirmLargePhoto(this.ed, img))) return;

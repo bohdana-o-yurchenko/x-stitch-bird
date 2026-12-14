@@ -761,3 +761,22 @@ test("Pattern ▸ Open… leads to the patterns page (SPEC §15.36)", async ({ p
   await page.waitForURL(/\/patterns$/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("a TIFF opens as any picture — Chrome can't read it, the app does (quick wins QW3)", async ({ page }) => {
+  const tiff = [...readFileSync("tests/fixtures/tiny-2x2.tif")];
+  await page.evaluate((bytes) => {
+    const file = new File([new Uint8Array(bytes)], "scan.tif", { type: "" });
+    void (window as unknown as { __xbird: { commands: { run(id: string, a?: unknown): unknown } } }).__xbird.commands.run("image.open", file);
+  }, tiff);
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByText("TIFF pictures don’t open")).toHaveCount(0);
+});
+
+test("a HEIC in a browser that can't read it: said which format, nothing half-opened (quick wins QW3)", async ({ page }) => {
+  await page.evaluate(() => {
+    const heic = new File([new Uint8Array([0, 0, 0, 0x18, ...[..."ftypheic"].map((c) => c.charCodeAt(0)), 0, 0, 0, 0])], "photo.heic", { type: "" });
+    void (window as unknown as { __xbird: { commands: { run(id: string, a?: unknown): unknown } } }).__xbird.commands.run("image.open", heic);
+  });
+  await expect(page.getByText("HEIC pictures don’t open in this browser — JPG or PNG do")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

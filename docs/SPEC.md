@@ -2070,19 +2070,30 @@ replaced unseen by another.
 Sized to the Neon free plan (1 GB Postgres for the whole project, production and `dev` together; 5 GB object storage;
 5 GB of network transfer a month). Signed out nothing is limited: everything stays in the user's own browser. Over a
 limit nothing is lost — the work stays in the browser, and the app says what to remove (`src/server/limits.ts`).
-- **20 patterns** in the account. Saving a 21st (a new pattern) is refused: it is saved in this browser, a toast says
-  so once ("Your account holds 20 patterns — … Delete a pattern to keep it in your account too"), and the status bar
-  reads "Saved in this browser — your account is full". Changes to the 20 always go. My patterns ▸ Move to my account
-  stops when the account fills ("…the rest stay in this browser").
-- **100 MB of photos**: photos, their marks, images behind the chart (and their straighten source) that the account's
-  patterns use, each counted once (the same photo in two patterns: once); pictures uploaded within the hour count too
-  (on their way). Old marks and removed photos don't. Signed in, adding a photo that doesn't fit is stopped before
-  it's added — "No room for this photo: … use 97 of 100 MB, and this one needs 12 MB. Remove a photo from a pattern …
-  or delete a pattern"; one that reaches the account without room anyway (made offline) stays in this browser, with
-  a notice. The account checks again on every upload (413 `{ error: "quota", used, max }`).
+- **20 patterns** in the account (pro: 500). A new pattern is **stopped before it's made** wherever it starts — the
+  editor (New, From a picture, From a PDF chart, opening a file the account doesn't have), the patterns page (New ▾,
+  Duplicate), a project (a file → Open and edit, a chart from the kit's photo) — with the room dialog: "No room for a
+  new pattern — Your account holds 20 patterns. Delete one to make room.", **OK** and **Manage patterns** (2026-12-14,
+  quick wins QW5). Changes to the 20 always go. The account checks again on every save: a pattern that reaches it
+  without room anyway (made on two devices offline) is kept in this browser, a toast says so once, and the status bar
+  reads "Saved in this browser — your account is full". My patterns ▸ Move to my account stops when it fills.
+- **150 MB of space** (pro: 2 GB), one pool (B62): photos, their marks, images behind the chart (and their straighten
+  source) that the account's patterns use, and projects' photos and pattern files — each counted once; pictures
+  uploaded within the hour count too (on their way). Old marks and removed photos don't. **Soft, capped** (D3): while
+  the space is under its limit, the last picture or file may take it over by at most **5 MB** (`OVERSHOOT`); once at or
+  over the limit nothing new goes in. A picture or file that doesn't fit is stopped before it's added, with the room
+  dialog: "No room for this file — Your account uses 148 of 150 MB, and this needs 12 MB. Remove a reference or delete a
+  pattern to make room." The account checks again on every upload (413 `{ error: "quota", used, max }`); one that
+  reaches it without room anyway stays in this browser, with a notice. The rule is written once, in
+  `core/access/room.ts`, for the server and the app.
+- **Offline too** (QW5): the app knows the room on this device — the account's last reading, kept with the account's
+  data here, plus the new patterns waiting to go up and the pictures on their way (`editor/room.ts`) — so every stop
+  above works offline, and the meter, the account menu and the Account page show the numbers offline ("Counted on this
+  device · last checked 14 Dec, 10:20"). Never read on this device and offline: the Account page says so, with Try
+  again. Deleting a pattern offline frees no room until the account has the delete.
 - **Versions**: at most **30 per pattern** everywhere (was 50; latest 10, hourly for a day, daily for two weeks), and
   at most **25 MB per account**: past it, the oldest versions of the least recently changed patterns go first.
-- The account menu shows the use: "Patterns: 3 of 20 · Photos: 42 of 100 MB" (`GET /api/usage`).
+- The account menu shows the use: "Patterns: 3 of 20 · Photos: 42 of 150 MB" (`GET /api/usage`, kept on the device).
 - Room at the limits: about 26 accounts all at the maximum, a few hundred in realistic use; past that the Launch plan
   (Postgres $0.35/GB-month, object storage $0.023/GB-month).
 

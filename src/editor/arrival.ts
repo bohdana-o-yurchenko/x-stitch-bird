@@ -23,6 +23,18 @@ export class Arrival {
     this.ed.store.setState({ arriving: true });
   }
 
+  /**
+   * Back where the user came from at once, with `note` said there — a pattern picked there that can't be opened here
+   * (offline and not on this device, quick wins QW4): no other pattern shows instead. False: no page to go back to.
+   */
+  back(note: { key: string; values?: Record<string, string | number> }): boolean {
+    if (!this.leave) return false;
+    this.begin();
+    handBack(note);
+    this.leave();
+    return true;
+  }
+
   /** Once the first step has started. */
   watch() {
     if (!this.ed.state.arriving) return;

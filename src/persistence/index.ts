@@ -23,6 +23,7 @@ export type * from "./ports";
 export { account, accountApi, accountList, accountPatternApi, accountRevs, accountUsageApi, type AccountUsage } from "./cloud/accountPatterns";
 export { liveApi, versionApi } from "./cloud/livePatterns";
 export { accountPictureApi, pictureIdsOf } from "./cloud/accountPictures";
+export { roomLedger, type LedgerEntry } from "./cloud/roomLedger";
 export { accessApi, type MyAccess } from "./cloud/accountAccess";
 export { fetchUsageTotals, sendUsage } from "./cloud/usage";
 export { syncApi, syncManifest, deviceLabel, type SyncDevice, type SyncManifest } from "./cloud/syncApi";

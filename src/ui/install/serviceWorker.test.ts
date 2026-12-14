@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { appShells, CACHE_PREFIX, OFFLINE_PAGES, offlinePages, serviceWorkerScript, tinyServiceWorkerScript, type OfflineConfig } from "./serviceWorker";
+import { appShells, CACHE_PREFIX, OFFLINE_PAGES, offlinePages, POOL, serviceWorkerScript, tinyServiceWorkerScript, TRIES, type OfflineConfig } from "./serviceWorker";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,14 +45,29 @@ class Caches {
 
 type Req = { url: string; method?: string; mode?: string };
 
-function worker(config: OfflineConfig | null, caches: Caches, net: { offline: boolean; body?: (path: string) => string; fail?: string }) {
+function worker(config: OfflineConfig | null, caches: Caches, net: { offline: boolean; body?: (path: string) => string; fail?: string; flaky?: Map<string, number> }) {
+  let inFlight = 0;
+  const seen = { most: 0 };
   const fetch = vi.fn(async (r: string | Req) => {
     const path = pathOf(r);
     if (net.offline) throw new TypeError("Failed to fetch");
+    inFlight++;
+    seen.most = Math.max(seen.most, inFlight);
+    await Promise.resolve();
+    inFlight--;
+    // fails this many times more, then answers
+    const left = net.flaky?.get(path) ?? 0;
+    if (left > 0) {
+      net.flaky!.set(path, left - 1);
+      throw new TypeError("Failed to fetch");
+    }
     return new Response(net.body?.(path) ?? `network ${path}`, { status: path === net.fail ? 500 : 200 });
   });
   const on: Record<string, (e: object) => void> = {};
-  const self = { location: new URL(ORIGIN), addEventListener: (type: string, f: (e: object) => void) => (on[type] = f), skipWaiting: vi.fn(), clients: { claim: vi.fn(async () => {}) } };
+  /** What the windows were told. */
+  const told: { type: string; done: number; total: number; update: boolean; version: string }[] = [];
+  const window = { postMessage: (m: (typeof told)[number]) => told.push(m) };
+  const self = { location: new URL(ORIGIN), addEventListener: (type: string, f: (e: object) => void) => (on[type] = f), skipWaiting: vi.fn(), clients: { claim: vi.fn(async () => {}), matchAll: vi.fn(async () => [window]) } };
   new Function("self", "caches", "fetch", config ? serviceWorkerScript(config) : tinyServiceWorkerScript())(self, caches, fetch);
   const lifecycle = async (type: string) => {
     const waits: Promise<unknown>[] = [];
@@ -62,6 +77,8 @@ function worker(config: OfflineConfig | null, caches: Caches, net: { offline: bo
   return {
     self,
     fetch,
+    told,
+    seen,
     install: () => lifecycle("install"),
     activate: () => lifecycle("activate"),
     message: (data: unknown) => on.message!({ data }),
@@ -96,6 +113,40 @@ describe("the installed app's service worker (SPEC §15.53)", () => {
     const saved = [...caches.all.get(`${CACHE_PREFIX}b1`)!.files.keys()];
     expect(saved).toEqual(expect.arrayContaining(["/en", "/uk", "/en/help/draw", "/uk/support", "/_next/static/chunks/app.js", "/fonts/symbols.ttf", "/en/manifest.webmanifest", "/en/start", "/uk/start"]));
     expect(saved).toHaveLength(OFFLINE_PAGES.length * 2 + 5 + 2);
+  });
+
+  it("saves a few files at a time, and a file that fails once or twice is tried again (QW7, QW8)", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    try {
+      const w = worker(config("b1"), caches, { offline: false, flaky: new Map([["/fonts/symbols.ttf", 2], ["/en/start", 1]]) });
+      const done = w.install();
+      await vi.runAllTimersAsync();
+      await done;
+      expect(w.seen.most).toBeLessThanOrEqual(POOL);
+      expect(await caches.all.get(`${CACHE_PREFIX}b1`)!.match("/fonts/symbols.ttf")).toBeDefined();
+      expect(TRIES).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("tells every window how saving goes: n of all, then saved — or failed (QW7)", async () => {
+    const w = worker(config("b1"), caches, { offline: false });
+    await w.install();
+    const total = OFFLINE_PAGES.length * 2 + 5 + 2;
+    expect(w.told[0]).toMatchObject({ type: "sw-progress", done: 0, total, update: false, version: "b1" });
+    expect(w.told.at(-2)).toMatchObject({ type: "sw-progress", done: total, total });
+    expect(w.told.at(-1)).toMatchObject({ type: "sw-saved", done: total, total });
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    try {
+      const bad = worker(config("b2"), new Caches(), { offline: false, fail: "/fonts/symbols.ttf" });
+      const going = bad.install().catch(() => "failed");
+      await vi.runAllTimersAsync();
+      expect(await going).toBe("failed");
+      expect(bad.told.at(-1)).toMatchObject({ type: "sw-failed", version: "b2" });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("doesn't take a version it couldn't save whole (the browser tries again later)", async () => {

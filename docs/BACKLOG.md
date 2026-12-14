@@ -29,6 +29,11 @@ publishes no colour lists at all — so the reply decides B25's Kreinik colours 
 
 ## 1. Before the next release — bugs on the dev preview
 
+audit of the libraries!!! 
+
+the hints inside all the charts are cut by the chart's area.  
+
+
 These are in the stash / projects / shopping work that isn't released yet. Easiest first within each group.
 
 **Editor**
@@ -62,10 +67,25 @@ shell we allow adding truly custom items under a project??
 
 add more image extentions!!! import TIF! not just png and jpg 
 when i install the app locally - actually i do not see the loading process and prgress. i do not see how many items are need to get loaded. 
-also i need a better install app locally menu. to do that from the page. not from the browser 
+also i need a better install app locally menu. to do that from the page. not from the browser
+if i already have app instlleed locally (via the broswer) and new version appears and is being downlaoded- i also wanna see a notification and loading progress
 if the pattern was not loaded properly. and i go offline 
 and click on the pattern - the default bird pattern gets openeed in editor. and i get error snackbar. expected result - i simly get error and am not navigated to editor 
 WTF. i deployed my offline first branch to vercel. installed the app. went offline. and it behaves as it's not installed at all 
+
+on beads and floss when i swtithc to shopping mode, i expect thtat i would be able to mark everything as 'ordered'. but in reality i cannto unless it'f needed or i manually added it into the shop list
+logic: the view mode (gallery, stash, shoppin) controls the controls. and the filters on the side control the filters!! when i switch to 'shopping' it's nice that 'to buy ' filter gets auto applied. but i shall be able to turn it off and order ANYTHING
+
+i recieve 'you are offline' snackbar notification way too often. i feel it appears after every navigation@@ 
+
+before the release : a proper mobile view!! 
+this will need a separate set of components actually. rearranged web view layout is not ok to use on a mobile device. all the buttons are too small. 
+also the editor shall be hidden from the mobile. 
+but patters - loadded into the memory. so users can edit them on their laptop. sync with the mobile and then track their progress. 
+the offline ui shall revolve around the blackout. very relevant to the ukrainians and revealing to the foreigners 
+
+
+also: the account memory info is not awailable in offline. it SHOULD be. 
 
 New:
 - **B70 Server next to the database — important, don't forget.** Check that Vercel's functions run in the same region

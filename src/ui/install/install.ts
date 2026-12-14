@@ -52,6 +52,9 @@ export function watchInstall(changed: () => void) {
   };
 }
 
+/** In the app's own window (installed, and opened as the app). */
+export const inAppWindow = () => typeof matchMedia !== "undefined" && matchMedia(IN_APP).matches;
+
 /** Chrome's or Edge's prompt; it can be shown once — after that, the browser's own button. */
 export async function promptInstall() {
   const p = window.__installPrompt;

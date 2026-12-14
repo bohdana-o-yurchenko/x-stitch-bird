@@ -15,6 +15,7 @@ import { SerializedPattern } from "./serialized";
 import { loadImage } from "@/platform/images";
 import { confirmLargePhoto } from "./images/largePhoto";
 import { photoFits } from "./images/photoRoom";
+import { pictureIn } from "./images/pictureIn";
 import { addPdf } from "./images/pdfPages";
 import { isPdf } from "@/platform/pdf";
 import { bodyFontFamily, usableSymbols } from "@/platform/fontProbe";
@@ -175,7 +176,19 @@ export class Editor {
         console.warn(e);
       }
     // the pattern asked for, straight away: the one worked on last isn't shown first (SPEC §15.37)
-    const first = await this.openFirst(intent, pattern);
+    const opened = await this.openFirst(intent, pattern);
+    const first = opened === true;
+    // the pattern picked can't be opened (offline, not on this device): back to the list, saying so — never the draft
+    // or the demo in its place (quick wins QW4)
+    if (opened === "failed") {
+      loadPattern(this, emptyPattern());
+      this.autosave.untouched();
+      if (this.arrival.back({ key: "toasts.openFailed" })) {
+        this.store.setState({ ready: true });
+        return;
+      }
+      this.toast("toasts.openFailed");
+    }
     const starting = intent.kind !== "resume" && intent.kind !== "open";
     // signed in, something new is started from the patterns page: no pattern shows till it's in — only its steps.
     // Signed out the editor is the only page: the draft shows, and replacing it asks first if it's work (keepPattern)
@@ -227,7 +240,7 @@ export class Editor {
    * Opens the pattern picked on the patterns page as the first one; false when there's none to open, or the draft
    * is that pattern.
    */
-  private async openFirst(intent: StartIntent, draft: Pattern | null): Promise<boolean> {
+  private async openFirst(intent: StartIntent, draft: Pattern | null): Promise<boolean | "failed"> {
     if (intent.kind === "open" && intent.id !== draft?.id) {
       // in this browser, or — once the session is known — in the account
       let doc = await this.persistence.patterns.load(intent.id).catch(() => null);
@@ -235,17 +248,13 @@ export class Editor {
         await this.sessionKnown();
         doc = await this.persistence.patterns.load(intent.id).catch(() => null);
       }
-      if (!doc) {
-        this.toast("toasts.openFailed");
-        return false;
-      }
+      if (!doc) return "failed";
       try {
         loadPattern(this, parsePattern(doc, this.state.symbols).pattern);
         this.autosave.markSaved();
         return true;
       } catch {
-        this.toast("toasts.openFailed");
-        return false;
+        return "failed";
       }
     }
     return false;
@@ -453,13 +462,16 @@ export class Editor {
     createFromImage(this, result, image, keepReference);
   }
 
-  async addReferenceFromFile(f: File) {
+  async addReferenceFromFile(picked: File) {
     // a PDF: the page picked (SPEC §15.44), the others a click away in the window (§15.41)
-    if (isPdf(f)) {
-      const added = await addPdf(this, f, "window");
-      if (added) this.references.add({ image: added.drawn.image, name: f.name.replace(/\.[^.]+$/, ""), pdf: { source: added.source, page: added.page, pages: added.pages } });
+    if (isPdf(picked)) {
+      const added = await addPdf(this, picked, "window");
+      if (added) this.references.add({ image: added.drawn.image, name: picked.name.replace(/\.[^.]+$/, ""), pdf: { source: added.source, page: added.page, pages: added.pages } });
       return;
     }
+    // a TIFF or HEIC kept as a PNG every browser shows (quick wins QW3)
+    const f = await pictureIn(this, picked);
+    if (!f) return;
     try {
       // kept as it came, never scaled down (SPEC §15.33); a very large one after a word about freezes
       const img = await loadImage(f);

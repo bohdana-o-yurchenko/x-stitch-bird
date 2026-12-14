@@ -168,3 +168,95 @@ test("installed, offline: the editor's key offers one's own floss; one added the
   await page.getByTestId("only-mine").click();
   await expect(page.getByTestId("thread-list").locator("[data-colour]")).toHaveCount(2);
 });
+
+test("going offline is said once — not again on every page after it (quick wins QW1)", async ({ page, context }) => {
+  await signedInAccount(context);
+  // every "Offline" toast that appears, counted as it's added (a toast leaves after a while)
+  await context.addInitScript(() => {
+    const w = window as Window & { offlineSaid?: number };
+    w.offlineSaid = 0;
+    new MutationObserver((list) => {
+      for (const m of list)
+        for (const n of m.addedNodes)
+          if (n instanceof HTMLElement) {
+            const t = n.matches("[data-testid=page-toast]") ? n : n.querySelector("[data-testid=page-toast]");
+            if (t?.textContent?.includes("Offline")) w.offlineSaid!++;
+          }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto("/en/projects");
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced", { timeout: 15_000 });
+  await context.setOffline(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "offline", { timeout: 15_000 });
+  await expect.poll(() => page.evaluate(() => (window as Window & { offlineSaid?: number }).offlineSaid)).toBe(1);
+  // from page to page in the same document: the bar is drawn again on each, the toast isn't
+  for (const tab of ["tab-threads", "tab-projects", "tab-threads"]) {
+    await page.getByTestId(tab).click();
+    await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "offline");
+  }
+  await page.waitForTimeout(1000);
+  expect(await page.evaluate(() => (window as Window & { offlineSaid?: number }).offlineSaid)).toBe(1);
+  await context.setOffline(false);
+});
+
+test("installing: saving the app for offline is shown, its end said; the sync panel's This device says saved (quick wins QW6, QW7)", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await signedInAccount(context);
+  await asInstalled(context);
+  // every count the worker tells, as the page hears it
+  await context.addInitScript(() => {
+    const w = window as Window & { saving?: number[] };
+    w.saving = [];
+    navigator.serviceWorker?.addEventListener("message", (e) => {
+      const m = e.data as { type?: string; done?: number };
+      if (m?.type === "sw-progress") w.saving!.push(m.done ?? 0);
+    });
+  });
+  await page.goto("/en/projects");
+  await expect(page.getByTestId("page-toast")).toContainText("The app is saved — it works offline now.", { timeout: 90_000 });
+  expect((await page.evaluate(() => (window as Window & { saving?: number[] }).saving!)).length).toBeGreaterThan(0);
+  await page.getByTestId("sync-button").click();
+  await expect(page.getByTestId("device-section")).toContainText("Saved here — it opens without the internet.");
+});
+
+test("a browser tab: the sync panel's This device says how to install the app (quick wins QW6)", async ({ page, context }) => {
+  await signedInAccount(context);
+  await page.goto("/en/projects");
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced", { timeout: 15_000 });
+  await page.getByTestId("sync-button").click();
+  await expect(page.getByTestId("device-section")).toContainText("Installed, the app opens without the internet.");
+  // Chrome without its prompt yet: the button is there, waiting for it
+  await expect(page.getByTestId("device-install")).toBeVisible();
+});
+
+test("the app uninstalled: the browser offers to install it again — the tab goes back to the tiny worker, the saved copy goes", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/en/help");
+  await tinyReady(page);
+  // installed from this tab before: the full worker, its copy saved
+  await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration("/"))?.active?.scriptURL ?? ""), { timeout: 90_000 }).toMatch(/\/sw-app\.js$/);
+  await page.reload();
+  expect((await page.evaluate(() => caches.keys())).some((k) => k.startsWith("xbird-"))).toBe(true);
+  // Chrome offers its prompt only while the app isn't installed
+  await page.evaluate(() => {
+    const e = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), { prompt: async () => {}, userChoice: Promise.resolve({ outcome: "dismissed" }) });
+    window.dispatchEvent(e);
+  });
+  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration("/"))?.active?.scriptURL ?? ""), { timeout: 30_000 }).toMatch(/\/sw\.js$/);
+  await expect.poll(() => page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith("xbird-")))).toEqual([]);
+});
+
+test("a page with the app saved here hydrates without a mismatch (the sync button's words)", async ({ page, context }) => {
+  await signedInAccount(context);
+  await asInstalled(context);
+  await page.goto("/en/projects");
+  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration("/"))?.active?.scriptURL ?? ""), { timeout: 90_000 }).toMatch(/\/sw-app\.js$/);
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.reload();
+  await expect(page.getByTestId("sync-status")).toBeVisible();
+  await page.waitForTimeout(1000);
+  expect(errors.filter((e) => /hydrat|didn't match/i.test(e))).toEqual([]);
+});

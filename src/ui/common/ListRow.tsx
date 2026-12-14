@@ -11,8 +11,10 @@ type Href = React.ComponentProps<typeof Link>["href"];
  * A row of a main page's list (SPEC §15.83), the same for a design and a project: what's before it (a project's handle
  * and place), the picture, the name, one line of what it is; its buttons on the right. All of the row opens it.
  */
-export function ListRow({ href, name, label, src, photo, lead, facts, actions, className, testId, ...rest }: {
+export function ListRow({ href, onOpen, name, label, src, photo, lead, facts, actions, className, testId, ...rest }: {
   href: Href;
+  /** Clicked on its link: may stop the opening (`preventDefault`) and open it later, or not at all. */
+  onOpen?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   name: string;
   /** The link's name for screen readers ("Open …"). */
   label: string;
@@ -33,7 +35,7 @@ export function ListRow({ href, name, label, src, photo, lead, facts, actions, c
         {src ? <img src={src} alt="" className={photo ? s.photo : undefined} /> : null}
       </span>
       <span className={s.text}>
-        <Link href={href} className={s.name} draggable={false} aria-label={label}>{name}</Link>
+        <Link href={href} className={s.name} draggable={false} aria-label={label} onClick={onOpen}>{name}</Link>
         <span className={s.facts}>{facts}</span>
       </span>
       <span className={s.actions}>{actions}</span>

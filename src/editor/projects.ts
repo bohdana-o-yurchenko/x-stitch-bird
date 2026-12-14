@@ -11,6 +11,8 @@ import { recordStore, type RecordState } from "./sync/recordStore";
 import { progressStore } from "./progress";
 import { imageId } from "@/persistence/blobs";
 import { downscaleToBlob, loadImage } from "@/platform/images";
+import { decodablePicture } from "@/platform/pictures";
+import { checkBytes } from "./room";
 
 /*
  * Projects (SPEC §15.71). Their needs are worked out from the pattern when it has changed since (`needsAt`).
@@ -66,10 +68,14 @@ export const stashLook = {
  * A kit's photo for a project without a pattern (SPEC §15.71): made at most 1200 px on its long side and kept in the
  * account like a pattern's photos (it counts toward their room). Its id, or why not.
  */
-export async function uploadProjectPhoto(file: Blob): Promise<{ id: string } | { used: number; max: number } | null> {
+export async function uploadProjectPhoto(file: Blob): Promise<{ id: string } | Full | null> {
   try {
-    const blob = await downscaleToBlob(await loadImage(file), 1200, 0.85);
+    // a TIFF or HEIC drawn by this browser first, where it can (quick wins QW3)
+    const blob = await downscaleToBlob(await loadImage(await decodablePicture(file)), 1200, 0.85);
     const id = await imageId(blob);
+    // no room in the account: said before anything is sent (QW5), offline too
+    const room = await checkBytes(blob.size, id);
+    if (!room.ok) return { used: room.used, max: room.max, size: blob.size };
     const done = await accountPictureApi.upload(id, blob);
     if (done === true) {
       urls.set(id, URL.createObjectURL(blob));
@@ -81,9 +87,14 @@ export async function uploadProjectPhoto(file: Blob): Promise<{ id: string } | {
   }
 }
 
+/** No room in the account for it (SPEC §15.35): what it uses, its most, and what this needed. */
+export type Full = { used: number; max: number; size?: number };
+
 /** A pattern file kept for a project (SPEC §15.88), as it came. Its id, or why not: no room, or not sent. */
-export async function uploadProjectFile(file: Blob): Promise<{ id: string } | { used: number; max: number } | null> {
+export async function uploadProjectFile(file: Blob): Promise<{ id: string } | Full | null> {
   const blob = new Blob([file], { type: "application/octet-stream" }), id = await imageId(blob).catch(() => null);
+  const room = await checkBytes(blob.size, id ?? undefined);
+  if (!room.ok) return { used: room.used, max: room.max, size: blob.size };
   const done = id ? await accountPictureApi.upload(id, blob).catch(() => false) : false;
   if (done === true) {
     files.set(id!, blob);

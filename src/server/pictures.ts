@@ -1,6 +1,7 @@
 import { sql } from "./db";
 import { limitsOf } from "./access";
 import { MAX_PICTURE } from "./limits";
+import { canAddBytes } from "@/core/access/room";
 import { assets } from "./storage";
 
 /*
@@ -106,10 +107,10 @@ export async function spaceParts(userId: string): Promise<{ references: number; 
 
 export type Room = { ok: true } | { ok: false; used: number; max: number };
 
-/** Whether a picture of `size` bytes still fits in the account's room for photos. */
+/** Whether a picture of `size` bytes still fits in the account's room (the rule in core/access/room: QW5). */
 export async function photoRoom(userId: string, size: number, except?: string): Promise<Room> {
   const [used, max] = await Promise.all([photoUsage(userId, except), limitsOf(userId).then((l) => l.photos)]);
-  return used + size <= max ? { ok: true } : { ok: false, used, max };
+  return canAddBytes({ bytes: used, maxBytes: max }, size).ok ? { ok: true } : { ok: false, used, max };
 }
 
 /** Where the browser sends a picture: a signed form, valid for a while, that takes at most MAX_PICTURE bytes. */

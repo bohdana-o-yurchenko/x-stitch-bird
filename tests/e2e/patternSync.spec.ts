@@ -86,3 +86,24 @@ test("the session ends without Sign out, and another account signs in: none of t
   expect(await stored(page, "xbird-u-v")).toEqual([]);
   expect(await stored(page, "xbird-u-u")).toEqual(["owl"]);
 });
+
+test("offline, a pattern this device doesn't have: said, and the list stays — no editor with another pattern (quick wins QW4)", async ({ context, page }) => {
+  const server = new SyncServer();
+  server.savePattern(file("owl", "Owl"));
+  await context.addInitScript(() => localStorage.setItem("xbird.mode", "design"));
+  await signedInAccount(context, { server });
+  await patternRoutes(context, server);
+  // its file never reaches this tab
+  await context.route(/\/api\/patterns\/(owl|batch)$/, (r) => r.abort());
+  await page.goto("/en/patterns");
+  await expect(page.getByText("Owl", { exact: true })).toBeVisible();
+  await context.setOffline(true);
+  await page.getByText("Owl", { exact: true }).click();
+  await expect(page.getByTestId("page-toast")).toContainText("isn’t on this device yet");
+  await expect(page).toHaveURL(/\/en\/patterns$/);
+  await context.setOffline(false);
+  // reached by its address when its file can't be had: back on the list, said there — never the demo in its place
+  await page.goto("/en/editor?open=owl");
+  await expect(page).toHaveURL(/\/en\/patterns$/, { timeout: 15_000 });
+  await expect(page.getByTestId("page-toast").filter({ hasText: "Couldn’t open that pattern" })).toBeVisible();
+});

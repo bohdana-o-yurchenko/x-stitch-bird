@@ -2,6 +2,7 @@ import type { UnderlayData } from "@/core/underlay/underlay";
 import { imageId } from "../blobs";
 import type { ImageRepository, PictureSync, ReferenceRepository, RefWindowData, UnderlayRepository } from "../ports";
 import { account, accountUsageApi } from "./accountPatterns";
+import { roomLedger } from "./roomLedger";
 import { patternBooks, patternsReady } from "../local/patternDb";
 
 /*
@@ -98,6 +99,7 @@ export const accountPictureApi = {
     // the photos' room changed
     accountUsageApi.forget();
     if (done?.status === 413) return (await done.json()) as { used: number; max: number };
+    if (done?.ok) roomLedger.uploaded(id);
     return !!done?.ok;
   },
   /** The account has this picture already. */

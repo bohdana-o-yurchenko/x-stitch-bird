@@ -118,6 +118,8 @@ export function forgetAccountKeys(storage: Storage = localStorage) {
 
 /** The service worker's cache of the patterns' thumbnails (B68 §15): the account's, gone on signing out (§20.3). */
 export const THUMBS_CACHE = "thumbs-xbird";
+/** The installed app's saved copies (B68 §14): this, then the build's version. Never renamed — apps in the wild use it. */
+export const CACHE_PREFIX = "xbird-";
 
 /** The stored key of a name. */
 export const storageKey = (name: KeyName): string => PREFIX + name;

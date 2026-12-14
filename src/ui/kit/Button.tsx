@@ -44,7 +44,7 @@ export function Button({ ref, variant, size, busy, pressed, testId, className, t
   );
 }
 
-export type IconButtonKind = "icon" | "tool" | "pager" | "more";
+export type IconButtonKind = "icon" | "tool" | "pager" | "more" | "badge";
 
 /** The look of an icon button, for a trigger rendered by something else (a Menu's button). */
 export function iconButtonClass({ kind = "icon", tone, on }: { kind?: IconButtonKind; tone?: "danger"; on?: boolean } = {}) {
@@ -54,7 +54,7 @@ export function iconButtonClass({ kind = "icon", tone, on }: { kind?: IconButton
 export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-label"> {
   /** What it does: the tooltip and the name screen readers say. */
   label: string;
-  /** icon: quiet square · tool: the editor's toolbar · pager: ‹ › between pages · more: ⋯ */
+  /** icon: quiet square · tool: the editor's toolbar · pager: ‹ › between pages · more: ⋯ · badge: a round one, as a bar's pills (the sync status by the storage meter) */
   kind?: IconButtonKind;
   tone?: "danger";
   /** Pressed (a toolbar toggle): drawn "on", `aria-pressed` set. */

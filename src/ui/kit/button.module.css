@@ -93,6 +93,33 @@
   background: var(--danger-bg);
   color: var(--danger);
 }
+/* a round one in a bar, the same height, line and look as the bar's pills (the storage meter beside it) */
+.badge {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid var(--line2);
+  border-radius: 99px;
+  background: var(--panel);
+  color: var(--muted);
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.badge:hover,
+.badge[aria-expanded="true"] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.badge:disabled {
+  color: var(--muted);
+  border-color: var(--line2);
+}
+.badge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
 /* the editor's toolbar */
 .tool {
   width: 34px;
