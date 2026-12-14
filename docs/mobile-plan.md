@@ -90,8 +90,14 @@ storage ports (Stage 2) stay shell-neutral, so a native shell can be added later
 
 - **For an implementing agent:** read `CLAUDE.md` and `AGENTS.md` first. One commit per item (`mobile S1 1.2: …`),
   only files you changed, no push / PR / `vercel` deploys. Stop processes only by PID you started; reuse a running
-  server. Decisions below are taken — don't reopen them. Local bookkeeping in the existing IndexedDB stores (`meta`,
-  `images`) is approved for 1.2 / 1.3; anything else that changes stored or synced shapes: stop and ask.
+  server. Decisions below are taken — don't reopen them. **Approved stored changes:** the `meta` / `images`
+  bookkeeping of 1.2 / 1.3 and the inbox database of 2.8 (all local, never synced); anything else that changes stored
+  or synced shapes, `.xbird`, `SCHEMA`, `XBIRD_VERSION` or SQL: stop and ask.
+- **Detail, then build.** Stages 2 and 3 are written at plan level. Before building an item, write its detail into
+  this file under the item (files, functions / hooks, kit props, texts, tests) the way `premobile-plan.md` §3 / §5 did,
+  in the same commit as the code. No stop for approval — the decisions and guardrails here are the approval.
+- **The person's checks** (1.0, 1.12, a real-phone pass in 3.8, the long-term storage part of 2.1) never block: build
+  on, and list them in the final report.
 
 ---
 
@@ -127,23 +133,12 @@ old version until Reload — the RELEASING.md rules (optional fields, `SCHEMA`) 
 
 ## Stage 2 — the prerequisites · L–XL
 
-### 2.1 Spike: the installed app on a real Android phone · S
-Install the `offline-first` preview from Chrome on a real phone (and a tablet if there is one). Answer, in writing,
-here:
-- Does it open offline? Cold start time?
-- `navigator.storage.persisted()` → true? Does data survive: low storage pressure, a week idle, an app update, a Chrome
-  update? (It doesn't survive "Clear Chrome data" — say so in Help.)
-- Share target: share an `.oxs` / `.xsd` / `.opgz` / `.pk_progress` / photo from Files, Telegram, Gmail, Drive → does
-  the app appear, and what MIME type arrives? (Android matches by MIME; these files usually arrive as
-  `application/octet-stream` or `application/xml` — see 2.8.)
-- Google sign-in and the email code inside the installed app.
-- It looks like an app: no address bar, the icon (maskable) and name right, the splash, the status bar colour, the
-  back gesture, the app in Recents with its own name.
-- All of the above also on an **Android 12** phone (or emulator, API 31, Chrome updated), ideally a low-end one:
-  install, offline, share target, the splash screen (Android 12's system splash), cold start, scrolling a long Floss
-  list.
-
-If storage isn't kept there (`persisted()` false, or data lost), stop and decide (D1) before Stage 3.
+### 2.1 The installed app on a real Android phone · ✓ (the person, 2026-12-14)
+- **Installs** from Chrome and **opens offline**. ✓
+- Not yet known — checked after the build, never blocking: whether data is kept for long (`persisted()`, a week idle,
+  an app or Chrome update; "Clear Chrome data" clears it — Help says so), the share sheet and the MIME types that
+  arrive (2.8 accepts broadly and reads bytes, so it doesn't depend on them), sign-in inside the app (2.6), the
+  Android 12 / low-end pass. These go into 3.8's real-device pass.
 
 ### 2.2 One rule for the device class · S
 - `core/nav` or `ui/app`: `formFactor()` — `"phone" | "tablet" | "laptop"` from `matchMedia` (2.1 table), and
@@ -210,9 +205,10 @@ Shape it once, shell-neutral:
   `.opgz`, `.pk_progress`, images, **and** `application/octet-stream`, `application/xml`, `text/xml`,
   `application/pdf`, `image/*` (Android matches by MIME, which for these formats is unreliable; the app reads the
   bytes anyway).
-- The service worker answers `POST /share` (offline too): the files go into an `inbox` store in IndexedDB, then a
-  303 to `/{locale}/receive?id=…`. Never through the server. ⚠ a new IndexedDB store → ask (B69 guardrail), or reuse
-  an existing blobs store with a kind.
+- The service worker answers `POST /share` (offline too): the files go into a small database of its own,
+  `xbird-inbox` (one store, `files`, keyed by entry id — approved 2026-12-14: transient, local, never synced; the
+  service worker doesn't know whose database to open), then a 303 to `/{locale}/receive?id=…`. Never through the
+  server.
 - `platform/inbox.ts` — a port: `take(id) → File[]`; the service worker fills it, a future native shell from an intent.
 - Each file is told apart **by its bytes** (as `readProgressFile` and `platform/pictures.ts` already do): pattern
   (`.oxs`, `.xsd`, `.xbird`, chart PDF), progress (`.opgz`, `.pk_progress`), picture, unknown.
@@ -241,6 +237,26 @@ green unchanged (2.3 is a pure move).
 
 Folder: `src/ui/mobile/` — one screen per app page, plus `MobileShell`. Each screen: kit parts at `size="lg"`, hooks
 from 2.3, `Async` for every wait, toasts for every action. Order = what a stitcher uses most.
+
+### 3.0 The layouts at a glance (phone; tablet = the same with two panes where it says so)
+- **Everywhere:** one column, a `TopBar` (☰ · the page's title · its one main action · the sync badge) and the `Drawer`
+  for the pages. Controls 48 px (`size="lg"`). Dialogs open as full-height `Sheet`s, menus and filters as bottom
+  `Sheet`s. Android back closes the top sheet first. Laptop layouts don't change.
+- **Projects:** the groups as today (in progress · queue · finished), each project a large row — picture, name,
+  percent, days left; ＋ in the bar → New project (a full-height sheet: pick a pattern on the device or a shared file).
+  Tablet: the list on the left, the open project on the right.
+- **A project:** the picture and status on top; the progress card with the **quick log** (`Stepper` for today's
+  crosses, reachable with a thumb); then the same tabs as on the web stacked as sections — materials (floss, beads,
+  fabric; kit / stash), *To get* (checklist, one-off base), *To buy*, the diary, files and photos (camera). Finish and
+  the rest in the ⋯ menu. No "Edit the chart".
+- **Floss / Beads / Fabrics:** search on top; the view switch (gallery · stash · shopping) under it; the brand / series
+  tree and the filters move into a bottom sheet; a row per colour with a `Stepper` (skeins, packs, pieces). Tablet:
+  the filters as a left pane.
+- **Stats:** the month view, one chart per row, full width; hints on tap.
+- **Account / This device:** one column of cards (sign-in, plan, room, devices, offline download, storage, version).
+- **Received** (shared files): a list, one card per file with the actions that fit it.
+- **Help, Landing, Privacy, Support:** the same pages, made responsive (2.10).
+- **Not on mobile:** the editor, Patterns, Special stitches, reader checks, usage, access → "Open this on a laptop".
 
 ### 3.1 The shell · M
 - `TopBar` (☰, the page's title, its main action, sync badge) + `Drawer` (the pages: Projects, Floss, Beads, Fabrics,
@@ -365,10 +381,9 @@ installed app runs the web app), B9 preferences in the account (nice on a second
   views.
 - **1.2 / 1.3 local bookkeeping** in the existing `meta` / `images` stores — approved.
 
-### Still open (not for an agent)
-- **1.0 (B70)**, **1.12** and **2.1**: the person (dashboard; a real Android phone).
-- **Stage 2** is written at plan level; before handing it to an agent, detail 2.2, 2.4 and 2.8 (files, APIs, tests) the
-  way `premobile-plan.md` §5 did — after 2.1's answers.
+### The person's (never blocking the build)
+- **1.0 (B70)** — the Vercel region (dashboard). **1.12** and the real-device pass of **3.8** — a real Android phone,
+  including what 2.1 left open (data kept for long, the share sheet, sign-in in the app, Android 12).
 
 ## Found while implementing
 
