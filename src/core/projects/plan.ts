@@ -36,7 +36,7 @@ export interface Line<N> {
 
 export interface FabricLine {
   need: FabricNeed;
-  source: "kit" | "stash";
+  source: "kit" | "stash" | "own";
   /** The piece it's on (booked), if one is chosen and still there and free. */
   piece: FabricStash | null;
   /** From the stash but no piece yet (or the chosen one is gone, or taken by an earlier project). */
@@ -219,13 +219,13 @@ export function plan(projects: readonly Project[], stash: readonly StashItem[], 
     const stitched = needsOf.get(p.id)!;
     const threads = stitched.threads.map((t) => line("floss", t, t.metres));
     const beads = stitched.beads.map((b) => line("beads", b, b.beads));
-    const source = p.sources.fabric;
+    const source = p.fabric.from, id = p.fabric.piece;
     let piece: FabricStash | null = null;
-    if (queuedNow && source === "stash" && p.piece && stashPieces.has(p.piece) && !pieces.has(p.piece)) {
-      piece = stashPieces.get(p.piece)!;
-      pieces.set(p.piece, p.id);
+    if (queuedNow && source === "stash" && id && stashPieces.has(id) && !pieces.has(id)) {
+      piece = stashPieces.get(id)!;
+      pieces.set(id, p.id);
     }
-    return { project: p, place: queuedNow ? ++place : null, threads, beads, fabric: { need: n.fabric, source, piece, short: queuedNow && source === "stash" && !piece } };
+    return { project: p, place: queuedNow ? ++place : null, threads, beads, fabric: { need: n.fabric, source, piece, short: queuedNow && ((source === "stash" && !piece) || (source === "own" && p.fabric.state !== "got")) } };
   });
 
   const held = new Map<string, Held>();

@@ -25,9 +25,12 @@ const FIXTURES: [string, () => Pattern][] = [
 ];
 const FABRICS: [string, ProjectFabric | undefined][] = [
   ["its own fabric", undefined],
-  ["18 count", { count: 18 }],
-  ["plastic canvas", { base: "plastic", count: 14 }],
-  ["a real fabric", { ref: "fabric:zweigart-3835/101", name: "Lugana", count: 12.5 }],
+  ["as the pattern", { from: "kit" }],
+  ["18 count", { from: "kit", count: 18 }],
+  ["plastic canvas", { from: "kit", base: "plastic", count: 14 }],
+  ["a real fabric", { from: "stash", ref: "fabric:zweigart-3835/101", name: "Lugana", count: 12.5 }],
+  ["a wooden base, its own thickness", { from: "own", base: "wood", count: 16 }],
+  ["a thicker one on fabric", { from: "kit", count: 16, thickness: 1.5 }],
 ];
 
 describe("a pattern's header", () => {

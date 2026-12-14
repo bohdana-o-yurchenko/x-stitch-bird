@@ -90,20 +90,20 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
 
   it("fabric from the stash: the chosen piece is booked once; without one, the project lacks fabric", () => {
     const piece: StashItem = { id: "stash:fabric:x~1", what: "fabric", ref: "fabric:x", w: 50, h: 70 };
-    const a = project({ sources: { fabric: "stash", floss: "kit", beads: "kit" }, piece: piece.id }, needs([]), 1);
-    const b = project({ sources: { fabric: "stash", floss: "kit", beads: "kit" }, piece: piece.id }, needs([]), 2);
+    const a = project({ fabric: { from: "stash", piece: piece.id }, sources: { fabric: "stash", floss: "kit", beads: "kit" } }, needs([]), 1);
+    const b = project({ fabric: { from: "stash", piece: piece.id }, sources: { fabric: "stash", floss: "kit", beads: "kit" } }, needs([]), 2);
     const r = plan([a, b], [piece], look);
     expect(r.projects.map((p) => [p.fabric!.piece?.id ?? null, p.fabric!.short])).toEqual([[piece.id, false], [null, true]]);
     expect(r.toBuy.fabrics).toHaveLength(1);
   });
 
   it("kitting (SPEC §15.87): booked and to buy, after the kitted; a piece on its way is the project's, nothing is lacking", () => {
-    const of = (status: Project["status"], created: number) => project({ status, id: `project:${status}`, sources: { fabric: "stash", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 6)]), created);
+    const of = (status: Project["status"], created: number) => project({ status, id: `project:${status}`, fabric: { from: "stash" }, sources: { fabric: "stash", floss: "stash", beads: "kit" } }, needs([t("dmc:310", 6)]), created);
     const r = plan([of("wish", 1), of("kitting", 2), of("gathered", 3)], [skeins("dmc:310", 1)], look);
     expect(r.projects.map((p) => [p.project.status, p.threads[0]!.booked, p.threads[0]!.short])).toEqual([["gathered", 6, 0], ["kitting", 2, 4], ["wish", 0, 6]]);
     expect(r.toBuy.threads.map((x) => [x.need.ref, x.metres])).toEqual([["dmc:310", 4]]);
     const piece: StashItem = { id: "stash:fabric:x~1", what: "fabric", ref: "fabric:x", w: 50, h: 70, ordered: true };
-    const one = plan([{ ...of("kitting", 1), piece: piece.id }], [piece], look);
+    const one = plan([{ ...of("kitting", 1), fabric: { from: "stash", piece: piece.id } }], [piece], look);
     expect([one.projects[0]!.fabric!.short, one.projects[0]!.fabric!.piece?.ordered]).toEqual([false, true]);
   });
 

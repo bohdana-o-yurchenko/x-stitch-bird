@@ -1,7 +1,9 @@
 import { libraryColor } from "@/core/catalog/catalog";
 import { skeinMetres } from "@/core/calculator/skeins";
 import { beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, newPieceId, PRECIOSA_SIZES, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
+import { canBeOverTwo, fabricFromPiece, withFabric } from "@/core/projects/fabric";
 import type { Project } from "@/core/projects/projects";
+import { fabricById, ownFabrics } from "./fabrics";
 import { projectsStore, snapshot } from "./projects";
 import { stashStore } from "./stash";
 import { newFabricWantId, wantId, type Want, type WantUnit } from "@/core/stash/wants";
@@ -54,7 +56,11 @@ async function both(stash: Promise<boolean>, projectId: string | null, change: (
 export async function getFabric(how: "order" | "buy", projectId: string | null, ref: string, w: number, h: number, want?: string): Promise<Undo | null> {
   const piece: FabricStash = { id: newPieceId(ref), what: "fabric", ref, w, h, ...(how === "order" ? { ordered: true as const, orderedAt: Date.now() } : {}) };
   const undo = snapshot({ stash: [piece.id], ...(projectId ? { projects: [projectId] } : {}), ...(want ? { wants: [want] } : {}) });
-  return both(stashStore.change([piece], []), projectId, (q) => ({ ...q, piece: piece.id }), undo, want ? [want] : []);
+  return both(stashStore.change([piece], []), projectId, (q) => {
+    // a piece is its fabric: the project goes on it (its count kept when that was over two)
+    const f = fabricById(piece.ref, ownFabrics.peek() ?? []), overTwo = !!f && canBeOverTwo(f) && q.fabric.count === f.count / 2;
+    return withFabric(q, fabricFromPiece(piece, f, overTwo, q.fabric));
+  }, undo, want ? [want] : []);
 }
 
 /** A piece of fabric ordered for a project: on its way in the stash, and the project's. */
@@ -160,9 +166,9 @@ export async function cancelOrderOf(id: string): Promise<Undo | null> {
   if (!i?.ordered) return null;
   if (i.what === "fabric") {
     // the piece goes, and the project it was for lacks one again
-    const p = [...(projectsStore.get().items?.values() ?? [])].find((x) => x.piece === id);
+    const p = [...(projectsStore.get().items?.values() ?? [])].find((x) => x.fabric.piece === id);
     const undo = snapshot({ stash: [id], ...(p ? { projects: [p.id] } : {}) });
-    return both(stashStore.change([], [id]), p?.id ?? null, (q) => ({ ...q, piece: undefined }), undo);
+    return both(stashStore.change([], [id]), p?.id ?? null, (q) => withFabric(q, { ...q.fabric, piece: undefined }), undo);
   }
   const undo = snapshot({ stash: [id] });
   return (await stashStore.applyMany([{ id: i.id, change: "stash.cancelOrder", args: [] }])) ? undo : null;

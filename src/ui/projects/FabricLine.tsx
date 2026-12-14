@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { fabricName, fabricTitle } from "@/core/fabrics/fabrics";
 import { bigEnough, piecesFor, type Plan, type ProjectPlan } from "@/core/projects/plan";
+import { withFabric } from "@/core/projects/fabric";
 import type { ProjectFabric } from "@/core/projects/projects";
 import type { FabricStash, StashItem } from "@/core/stash/stash";
 import { fabricById, ownFabrics } from "@/editor/fabrics";
@@ -52,12 +53,15 @@ export function FabricLine({ lib, pp, all, stash, canEdit, onNotice }: { lib: Li
   const tf = useTranslations("fabric");
   const p = pp.project, f = pp.fabric!, n = f.need;
   // the piece chosen: booked — or only chosen (a wished-for project books nothing), unless another project has it
-  const chosen = f.piece ?? (p.piece && !all.pieces.has(p.piece) ? stash.find((x): x is FabricStash => x.id === p.piece && x.what === "fabric") : undefined) ?? null;
+  const chosen = f.piece ?? (p.fabric.piece && !all.pieces.has(p.fabric.piece) ? stash.find((x): x is FabricStash => x.id === p.fabric.piece && x.what === "fabric") : undefined) ?? null;
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   /** Chosen while a piece of another fabric is on its way for it: asked what to do with that piece. */
-  const [asking, setAsking] = useState<{ fabric: ProjectFabric | undefined } | null>(null);
-  const change = async (fabric: ProjectFabric | undefined, keepPiece = false) => {
+  const [asking, setAsking] = useState<{ fabric: Partial<ProjectFabric> | undefined } | null>(null);
+  // (premobile P1: the old choices, written in the new shape — the page is reworked in P3)
+  const asFabric = (f: Partial<ProjectFabric> | undefined): ProjectFabric => ({ ...(f ?? {}), from: f?.base ? "kit" : p.fabric.from === "own" ? "kit" : p.fabric.from });
+  const change = async (chosenFabric: Partial<ProjectFabric> | undefined, keepPiece = false) => {
+    const fabric = asFabric(chosenFabric);
     setBusy(true);
     const needs = await projectNeeds(lib, p, fabric);
     setBusy(false);
@@ -65,9 +69,9 @@ export function FabricLine({ lib, pp, all, stash, canEdit, onNotice }: { lib: Li
     const piece = chosen, count = piece ? fabricOf(piece.ref)?.count : undefined;
     // a piece that doesn't fit any more is let go; a similar one stays, and it's said
     const fits = !!piece && (keepPiece || (bigEnough(needs.fabric, piece) && (piece.ref === needs.fabric.ref || count === needs.fabric.count || count === needs.fabric.count * 2)));
-    await projectsStore.update(p.id, (q) => ({ ...q, fabric, needs, ...(q.piece && !fits ? { piece: undefined } : {}) }));
+    await projectsStore.update(p.id, (q) => ({ ...withFabric(q, { ...fabric, ...(fits && q.fabric.piece ? { piece: q.fabric.piece } : {}) }), needs, ...(q.needsAt ? { needsAt: q.needsAt } : {}) }));
   };
-  const choose = (fabric: ProjectFabric | undefined) => (chosen?.ordered && chosen.ref !== fabric?.ref ? setAsking({ fabric }) : change(fabric));
+  const choose = (fabric: Partial<ProjectFabric> | undefined) => (chosen?.ordered && chosen.ref !== fabric?.ref ? setAsking({ fabric }) : change(fabric));
   const [basing, setBasing] = useState(false);
 
   const same = (ref: string) => !n.ref || ref === n.ref;
@@ -89,12 +93,12 @@ export function FabricLine({ lib, pp, all, stash, canEdit, onNotice }: { lib: Li
         <span className={s.fileButtons}>
           <Button size="sm" disabled={busy} onClick={() => setPicking(true)} testId="project-fabric-pick">{t(n.ref ? "changeFabric" : "chooseFabric")}</Button>
           <Button size="sm" disabled={busy} onClick={() => setBasing(true)} testId="project-base">{t("otherBase")}</Button>
-          {p.fabric && <Button variant="ghost" size="sm" disabled={busy} onClick={() => choose(undefined)} testId="project-fabric-reset">{t("fabricAsPattern")}</Button>}
+          {(p.fabric.ref || p.fabric.base || p.fabric.count !== undefined) && <Button variant="ghost" size="sm" disabled={busy} onClick={() => choose(undefined)} testId="project-fabric-reset">{t("fabricAsPattern")}</Button>}
         </span>
       )}
       {f.source === "stash" && (
         <>
-          <Select label={t("piece")} value={chosen?.id ?? ""} disabled={!canEdit || busy} onChange={(v) => void projectsStore.update(p.id, { piece: v || undefined })} testId="project-piece">
+          <Select label={t("piece")} value={chosen?.id ?? ""} disabled={!canEdit || busy} onChange={(v) => void projectsStore.update(p.id, (q) => ({ ...q, fabric: { ...q.fabric, piece: v || undefined } }))} testId="project-piece">
             <option value="">{t("noPiece")}</option>
             {exact.map((x) => <option key={x.id} value={x.id}>{label(x)}</option>)}
             {similar.length > 0 && <optgroup label={t("similarPieces")}>{similar.map((x) => <option key={x.id} value={x.id}>{label(x)}</option>)}</optgroup>}

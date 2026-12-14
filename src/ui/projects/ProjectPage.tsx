@@ -6,6 +6,7 @@ import { skeinMetres } from "@/core/calculator/skeins";
 import { toBuyFor, type Line, type Plan, type ProjectPlan } from "@/core/projects/plan";
 import { isOpen, keepNeeded, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
+import { withFabric } from "@/core/projects/fabric";
 import { projectsStore } from "@/editor/projects";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Modal, cx, ui } from "../common/widgets";
@@ -238,6 +239,7 @@ function SourceSwitch({ pp, c, canEdit }: { pp: ProjectPlan; c: Category; canEdi
   const p = pp.project;
   const setSource = (v: Source) => {
     const refs = c === "floss" ? pp.threads.map((l) => l.need.ref) : c === "beads" ? pp.beads.map((l) => l.need.ref) : [];
+    if (c === "fabric") return void projectsStore.update(p.id, (q) => withFabric(q, { ...q.fabric, from: v }));
     void projectsStore.update(p.id, (q) => ({ ...q, sources: { ...q.sources, [c]: v }, overrides: Object.fromEntries(Object.entries(q.overrides).filter(([k]) => !refs.includes(k))) }));
   };
   return (

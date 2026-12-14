@@ -9,6 +9,7 @@ const SHIPPED = [
   ...["stash", "want", "price", "project", "progress", "fabric", "floss", "bead", "special", "preset", "check", "tips"].flatMap((k) => [`${k}.put`, `${k}.remove`, `${k}.patch`]),
   "stash.step", "stash.add", "stash.order", "stash.receive", "stash.cancelOrder", "stash.note",
   "tips.merge",
+  "project.checklistAdd", "project.checklistSet", "project.checklistRemove",
 ];
 
 describe("named changes", () => {

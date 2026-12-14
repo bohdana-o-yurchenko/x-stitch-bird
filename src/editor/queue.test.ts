@@ -101,14 +101,14 @@ describe("orders (SPEC §15.73, §15.87)", () => {
     await orderFabric(id, "fabric:x", 35, 50);
     const piece = stash().find((i) => i.what === "fabric");
     expect(piece).toMatchObject({ what: "fabric", w: 35, h: 50, ordered: true });
-    expect(project().piece).toBe(piece!.id);
+    expect(project().fabric.piece).toBe(piece!.id);
     await receiveOrders([piece!.id]);
     expect(stash().find((i) => i.id === piece!.id)).not.toHaveProperty("ordered");
     // what's here isn't an order: nothing to cancel
     expect(await cancelOrderOf(piece!.id)).toBeNull();
     await orderFabric(id, "fabric:x", 25, 35);
-    const second = project().piece!;
+    const second = project().fabric.piece!;
     await cancelOrderOf(second);
-    expect([stash().filter((i) => i.what === "fabric").length, project().piece]).toEqual([1, undefined]);
+    expect([stash().filter((i) => i.what === "fabric").length, project().fabric.piece]).toEqual([1, undefined]);
   });
 });

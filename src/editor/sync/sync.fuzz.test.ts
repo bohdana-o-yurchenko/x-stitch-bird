@@ -21,11 +21,11 @@ function rng(seed: number) {
 
 interface Device { store: MemoryStore; engine: SyncEngine; fate: Fate; id: number }
 
-function makeDevice(server: SyncServer, store: MemoryStore, id: number, rand: () => number): Device {
+function makeDevice(server: SyncServer, store: MemoryStore, id: number, rand: () => number, kinds: ItemKindId[] = ["stash"]): Device {
   const d = { store, fate: "ok" as Fate, id } as Device;
   const net = () => (d.fate === "ok" ? (rand() < 0.15 ? (["drop", "lose", "error"] as const)[Math.floor(rand() * 3)]! : "ok") : d.fate);
   const t = () => server.transport(d.engine.clientId, net);
-  d.engine = new SyncEngine({ store, kinds: ["stash"], setTimeout: () => null, clearTimeout: () => {}, random: rand,
+  d.engine = new SyncEngine({ store, kinds, setTimeout: () => null, clearTimeout: () => {}, random: rand,
     transport: { pull: (s, o) => t().pull(s, o), put: (...a) => t().put(...a), del: (...a) => t().del(...a) } });
   return d;
 }
@@ -60,7 +60,12 @@ class WatchedStore extends MemoryStore {
       const out = changeOf(last.change)!.run(rebase(null, batch.slice(0, -1)).view, ...last.args);
       return out !== "nothing" && out.item === null;
     };
-    for (const e of removed) if (!this.server.applied.has(e.changeId) && !kept.has(e.changeId) && !e.change.endsWith(".remove") && !neverUp(e) && !endsGone(e)) this.lost.push(`${e.change} ${e.id}`);
+    // …or it found nothing to do on the account's copy (a tick on an item another device took out): nothing is lost by it
+    const nothingToDo = (e: Entry) => {
+      const row = this.server.rows.get(`${e.kind}/${e.id}`);
+      return changeOf(e.change)!.run((row && !row.deleted ? row.data : null) as never, ...e.args) === "nothing";
+    };
+    for (const e of removed) if (!this.server.applied.has(e.changeId) && !kept.has(e.changeId) && !e.change.endsWith(".remove") && !neverUp(e) && !endsGone(e) && !nothingToDo(e)) this.lost.push(`${e.change} ${e.id}`);
     for (const e of w.addEntries ?? []) this.had.set(e.key!, e);
   }
 }
@@ -129,6 +134,56 @@ async function run(seed: number, mode: "add" | "mixed") {
   }
 }
 
+/*
+ * premobile P1: a project's checklist on 2–3 devices — adds, ticks, orders and removals (each device removes only what it
+ * added) through failures and reloads. At the end every device agrees with the server, and every item added and not
+ * removed is there (two devices' items never lose each other).
+ */
+async function runChecklist(seed: number) {
+  const rand = rng(seed), server = new SyncServer(), n = 2 + Math.floor(rand() * 2), P = "project:aaaa1111";
+  const make = (store: MemoryStore, id: number) => makeDevice(server, store, id, rand, ["project"]);
+  const devices = Array.from({ length: n }, (_, i) => make(Object.assign(new WatchedStore(), { server }), i));
+  for (const d of devices) await d.engine.ready;
+  await devices[0]!.engine.apply("project", P, "project.put", [{ id: P, name: "P", status: "wish", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, created: 1 }]);
+  await settle(server, devices);
+  const added = new Map<string, number>(), removed = new Set<string>();
+  let counter = 0;
+  for (let stepNo = 0; stepNo < 120; stepNo++) {
+    const d = devices[Math.floor(rand() * n)]!, roll = rand();
+    if (roll < 0.1) d.fate = d.fate === "ok" ? "drop" : "ok";
+    else if (roll < 0.15) {
+      d.engine.close();
+      const again = make(d.store, d.id);
+      again.fate = d.fate;
+      devices[devices.indexOf(d)] = again;
+      await again.engine.ready;
+    } else if (roll < 0.4) await d.engine.sync().catch(() => {});
+    else {
+      const mine = [...added].filter(([id, by]) => by === d.id && !removed.has(id)).map(([id]) => id), any = [...added.keys()], r = rand();
+      if (r < 0.45 || !any.length) {
+        const id = `chk:${String(++counter).padStart(8, "0")}`;
+        added.set(id, d.id);
+        await d.engine.apply("project", P, "project.checklistAdd", [{ id, text: `item ${counter}` }]);
+      } else if (r < 0.8) await d.engine.apply("project", P, "project.checklistSet", [any[Math.floor(rand() * any.length)]!, rand() < 0.5 ? { done: rand() < 0.7 } : { ordered: true }]);
+      else if (mine.length) {
+        const id = mine[Math.floor(rand() * mine.length)]!;
+        removed.add(id);
+        await d.engine.apply("project", P, "project.checklistRemove", [id]);
+      }
+    }
+    for (const x of devices) await invariantI2(x);
+  }
+  await settle(server, devices);
+  const truth = server.items("project");
+  for (const d of devices) {
+    expect(d.engine.pending(), `device ${d.id}: nothing left waiting`).toBe(0);
+    expect(d.engine.items("project"), `device ${d.id} sees what the server has`).toEqual(truth);
+    expect((d.store as WatchedStore).lost, `device ${d.id}: every dropped change is in Problems`).toEqual([]);
+  }
+  const have = ((truth.get(P) as { checklist?: { id: string }[] } | undefined)?.checklist ?? []).map((i) => i.id).sort();
+  expect(have, "every item added and not removed is there, and nothing else").toEqual([...added.keys()].filter((id) => !removed.has(id)).sort());
+}
+
 const SEEDS = process.env.FUZZ_SEED ? [Number(process.env.FUZZ_SEED)] : Array.from({ length: 25 }, (_, i) => 1000 + i * 7919);
 
 describe("sync fuzz (I1, I2)", () => {
@@ -175,6 +230,12 @@ function anyChange(rand: () => number, stepNo: number): Change[] {
   if (what === "progress") {
     if (r < 0.5) return [{ kind: "progress", id: dayId, change: "progress.put", args: [{ id: dayId, project, day, stitches: 1 + stepNo }] }];
     return [r < 0.8 ? { kind: "progress", id: dayId, change: "progress.patch", args: [{ stitches: { set: stepNo } }] } : { kind: "progress", id: dayId, change: "progress.remove", args: [] }];
+  }
+  if (r < 0.2) {
+    const id = `chk:${pick(["aaaaaaaa", "bbbbbbbb", "cccccccc"])}`, q = rand();
+    if (q < 0.4) return [{ kind: "project", id: project, change: "project.checklistAdd", args: [{ id, text: `item ${stepNo}` }] }];
+    if (q < 0.8) return [{ kind: "project", id: project, change: "project.checklistSet", args: [id, rand() < 0.5 ? { done: rand() < 0.7 } : { ordered: rand() < 0.7, text: `t${stepNo}` }] }];
+    return [{ kind: "project", id: project, change: "project.checklistRemove", args: [id] }];
   }
   if (r < 0.35) return [{ kind: "project", id: project, change: "project.put", args: [{ id: project, name: `P${stepNo}`, status: "wish", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, created: 1 }] }];
   if (r < 0.85) return [{ kind: "project", id: project, change: "project.patch", args: [rand() < 0.5 ? { name: { set: `N${stepNo}` } } : { extra: { map: { [pick(COLOURS)]: rand() < 0.5 ? 2 : null } } }] }];
@@ -248,6 +309,16 @@ async function runKinds(seed: number, tabs: boolean) {
     expect(b.open[0]!.engine.problems().filter((p) => !p.notice)).toEqual([]);
   }
 }
+
+describe("sync fuzz, a project's checklist (premobile P1)", () => {
+  it.each(SEEDS)("adds, ticks and removals on two or three devices, seed %i", async (seed) => {
+    try {
+      await runChecklist(seed);
+    } catch (e) {
+      throw new Error(`FUZZ_SEED=${seed}: ${(e as Error).message}`);
+    }
+  });
+});
 
 describe("sync fuzz, every shape of change (B69 M7)", () => {
   it.each(SEEDS)("projects, days, wants and the stash on two devices, seed %i", async (seed) => {

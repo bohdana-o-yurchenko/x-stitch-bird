@@ -185,7 +185,7 @@ export function needsLines(p: Project): PriceLine[] {
   return [
     ...needs.threads.filter((n) => sourceOf(p, "floss", n.ref) === "stash").map((n): PriceLine => ({ kind: "floss", key: n.brand, units: Math.ceil(n.metres / skeinMetres(n)) })),
     ...needs.beads.filter((n) => sourceOf(p, "beads", n.ref) === "stash").map((n) => beadLine(n.ref, n.brand, n.beads)),
-    ...(p.sources.fabric === "stash" && f.base === "fabric" && f.w > 0 && f.h > 0 ? [{ kind: "fabric" as const, key: cutFor(f), units: 1 }] : []),
+    ...(p.fabric.from === "stash" && f.base === "fabric" && f.w > 0 && f.h > 0 ? [{ kind: "fabric" as const, key: cutFor(f), units: 1 }] : []),
   ];
 }
 
