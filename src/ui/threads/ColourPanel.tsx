@@ -7,7 +7,7 @@ import type { PatternSummary } from "@/editor/types";
 import { BEAD_CATALOGUES, THREAD_CATALOGUES, closeness, type Closeness, familyOf, flossFor, inOtherBrands, seriesOf, shades, similar as similarIn, type Match } from "@/core/catalog/colourInfo";
 import { EDITOR, Link } from "@/i18n/navigation";
 import { copyText } from "@/platform/files";
-import { showToast } from "../common/PageToast";
+import { useCopyCode } from "../common/useCopyCode";
 import { cx, ui } from "../common/widgets";
 import type { Item } from "./inventoryView";
 import { useChoice } from "./useChoice";
@@ -155,7 +155,8 @@ export function MoreFold({ title, testId, children }: { title: string; testId?: 
 /** A code that copies itself when clicked (as the precise colour does): says so for a moment. */
 export function CopyCode({ text, show = text }: { text: string; show?: string }) {
   const t = useTranslations("projectsPage");
-  return <button type="button" className={s.copyCode} title={t("copyCode", { code: text })} onClick={() => void copyText(text).then((ok) => ok && showToast(t("codeCopied", { code: text })))} data-testid="copy-code">{show}</button>;
+  const copy = useCopyCode();
+  return <button type="button" className={s.copyCode} title={t("copyCode", { code: text })} onClick={() => copy(text)} data-testid="copy-code">{show}</button>;
 }
 
 /**

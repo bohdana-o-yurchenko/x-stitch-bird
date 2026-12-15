@@ -29,7 +29,6 @@ import { ThreadDialog } from "./ThreadDialog";
 import { useInventoryPage } from "./useInventoryPage";
 import { formSeries } from "./ThreadForm";
 import { ThreadList } from "./ThreadList";
-import { stashOf } from "@/editor/stash";
 import { ColourProjects, StashNote, StashSection } from "../stash/StashSection";
 import { STASH_FILTERS } from "../stash/stashFilters";
 import s from "./threads.module.css";
@@ -53,7 +52,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const t = useTranslations("threadsPage");
   const tc = useTranslations("common");
   const ts = useTranslations("stash");
-  const { lib, allowed, threads, failed, setFailed, builtIn, brand, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, plan, stash, stashShort, missing, stashByRef, family, setFamily, setSeries, uses, stashSets, stitching, byPatterns, ownOnly, shownView, manager, shopping, buyByRef, editing, setEditing, deleting, setDeleting, brandAction, setBrandAction, loadOwn, mine, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickedItem, pool, wide, patternOf, setSheetOpen, panelShown, show, pickBrand, clearFilters, ownOf, save, remove, renameBrand, deleteBrand, brandChoices, byStash } = useInventoryPage(kind);
+  const { lib, allowed, threads, failed, setFailed, builtIn, brand, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, plan, stash, stashWords, missing, stashByRef, family, setFamily, setSeries, uses, stashSets, stitching, byPatterns, ownOnly, shownView, manager, shopping, buyByRef, editing, setEditing, deleting, setDeleting, brandAction, setBrandAction, loadOwn, mine, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickedItem, pool, wide, patternOf, setSheetOpen, panelShown, show, pickBrand, clearFilters, ownOf, save, remove, renameBrand, deleteBrand, brandChoices, byStash } = useInventoryPage(kind);
   // signed out there is only the editor (SPEC §15.39)
   if (!allowed) return null;
   return (
@@ -146,7 +145,7 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
               )}
               {/* a first visit: the list waits for your own colours, so it doesn't reorder when they come */}
               {(threads || failed) && shown.length > 0 && <ThreadList items={shown} view={shownView === "shopping" ? "compact" : shownView} picked={pickedItem?.entry.id ?? null} onPick={(i) => show(i.entry)} onDuplicate={(i) => setEditing({ kind, copyOf: ownOf(i.own) ?? asCustom(i.entry) })}
-                stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.entry.id)) : undefined}
+                stash={stash.items ? (i) => stashWords(i.entry.id) : undefined}
                 controls={shopping ? (i) => {
                   const b = buyByRef.get(i.entry.id), e = libraryColor(i.entry.id) ?? i.entry;
                   const coming = (stashByRef.get(i.entry.id) ?? NONE).find((x) => x.what === kind && x.ordered) as ThreadStash | BeadStash | undefined;

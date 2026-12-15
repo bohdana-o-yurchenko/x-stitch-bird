@@ -1,39 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { lateOrders } from "@/core/stash/stash";
-import { useOrders } from "./useOrders";
+import { LateOrdersView } from "./LateOrdersView";
+import { useLateOrders } from "./useLateOrders";
 
-import { Icon } from "../common/Icon";
-import { useStash } from "./useStash";
-import s from "./stashManager.module.css";
-import { Button, formatDate } from "../kit";
-
-/**
- * One quiet line when orders have been on their way for over two weeks (BACKLOG B61): *2 orders on their way since
- * 18 Nov — arrived?* — All received, or Review (the Shopping page — off while that page is hidden). Hidden for this
- * visit on ✕.
- */
+/** One quiet line when orders have been on their way for over two weeks (BACKLOG B61). */
 export function LateOrders() {
-  const t = useTranslations("stash");
-  const tp = useTranslations("projectsPage");
-  const locale = useLocale();
-  const { items, level } = useStash();
-  const orders = useOrders();
-  const [now] = useState(() => Date.now());
-  const [hidden, setHidden] = useState(false);
-  if (hidden || level !== "use" || !items) return null;
-  const late = lateOrders(items.values(), now);
-  if (!late.length) return null;
-  const since = Math.min(...late.map((i) => i.orderedAt ?? now));
-  const date = since < now ? formatDate(since, "dayShort", locale) : null;
-  return (
-    <div className={s.late} role="status" data-testid="late-orders">
-      <Icon name="truck" size={14} />
-      <span>{date ? t("lateSince", { n: late.length, date }) : t("late", { n: late.length })}</span>
-      <Button size="sm" onClick={() => void orders.receive(late.map((i) => i.id), () => tp("receivedAllToast", { n: late.length }))} testId="late-received">{tp("receivedAll")}</Button>
-      <button type="button" className={s.lateClose} onClick={() => setHidden(true)} aria-label={t("later")} title={t("later")}>✕</button>
-    </div>
-  );
+  const l = useLateOrders();
+  return l ? <LateOrdersView n={l.n} since={l.since} onReceiveAll={l.receiveAll} onHide={l.hide} /> : null;
 }

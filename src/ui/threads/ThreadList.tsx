@@ -2,8 +2,7 @@
 
 import { useMemo, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { copyText } from "@/platform/files";
-import { showToast } from "../common/PageToast";
+import { useCopyCode } from "../common/useCopyCode";
 import { Icon } from "../common/Icon";
 import { cx } from "../common/widgets";
 import { Tag } from "../kit";
@@ -40,10 +39,11 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
 }) {
   const t = useTranslations("threadsPage");
   const tp = useTranslations("projectsPage");
+  const copyCode = useCopyCode();
   const codeOf = (i: I) => copy?.(i) ?? `${i.entry.brand} ${i.entry.code}`;
   // the code clicked: copied too (the row is shown as by any click)
   const pick = (ev: MouseEvent, i: I) => {
-    if ((ev.target as Element).closest("[data-copy]")) void copyText(codeOf(i)).then((ok) => ok && showToast(tp("codeCopied", { code: codeOf(i) })));
+    if ((ev.target as Element).closest("[data-copy]")) copyCode(codeOf(i));
     onPick(i);
   };
   const withControls = view === "compact" && !!controls;

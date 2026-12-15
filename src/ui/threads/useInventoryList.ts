@@ -20,6 +20,7 @@ import { useMode } from "../account/mode";
 import { stashFilters, type StashFilter } from "../stash/stashFilters";
 import { usePlan } from "../projects/useProjects";
 import { useStash } from "../stash/useStash";
+import { stashOf } from "@/editor/stash";
 
 /** The form: a colour of one's own changed, a copy, or a new one — in the brand and series being looked at. */
 export type Editing = { kind: "thread" | "bead"; thread?: CustomColor; brand?: string; series?: string; copyOf?: CustomColor } | null;
@@ -133,7 +134,10 @@ export function useInventoryList(kind: "thread" | "bead") {
     setStashFilter(null);
   };
 
-  return { tc, lib, session, isPending, allowed, u, threads, setThreads, failed, setFailed, catalogues, builtIn, brand, setBrand, view, setView, sort, setSort, query, setQuery, onlyMine, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, plan, stash, stashShort, missing, stashByRef, family, setFamily, series, setSeries, uses, setUses, wants, wantsList, stashSets, mode, stitching, byPatterns, byStash, ownOnly, shownView, manager, shopping, buyByRef, keep, loadOwn, mine, items, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickBrand, clearFilters };
+  /** How much of a colour is in the stash, in words (none: not there). */
+  const stashWords = (id: string) => stashShort(stashOf(stash.items, id));
+
+  return { tc, lib, session, isPending, allowed, u, threads, setThreads, failed, setFailed, catalogues, builtIn, brand, setBrand, view, setView, sort, setSort, query, setQuery, onlyMine, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, plan, stash, stashShort, stashWords, missing, stashByRef, family, setFamily, series, setSeries, uses, setUses, wants, wantsList, stashSets, mode, stitching, byPatterns, byStash, ownOnly, shownView, manager, shopping, buyByRef, keep, loadOwn, mine, items, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickBrand, clearFilters };
 }
 
 export type InventoryList = ReturnType<typeof useInventoryList>;
