@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { projectOrder } from "@/core/projects/plan";
 import { inFocus, MAX_FOCUS, type Needs, type Project, type Status } from "@/core/projects/projects";
 import { projectsStore } from "@/editor/projects";
+import { showToast } from "../common/PageToast";
 import { replaceProgress } from "@/editor/progress";
 import type { PatternSummary } from "@/editor/types";
 import { useRouter } from "@/i18n/navigation";
@@ -64,5 +65,8 @@ export function useProjectsList() {
     return true;
   };
 
-  return { ...page, view, setView, by, setBy, adding, setAdding, query, setQuery, q, ready, list, shown, plans, patternOf, stashList, focus, create };
+  // a word after an action: a toast, over the page (nothing pushed down)
+  const setNotice = (text: string) => showToast(text);
+
+  return { ...page, reloadProjects: projectsStore.reload, setNotice, view, setView, by, setBy, adding, setAdding, query, setQuery, q, ready, list, shown, plans, patternOf, stashList, focus, create };
 }

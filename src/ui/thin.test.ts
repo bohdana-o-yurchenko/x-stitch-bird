@@ -25,8 +25,6 @@ const SMART_DIALOGS = new Set([
 
 /** Markers per file at the baseline (98fa287). Each task lowers its files' numbers; a file not listed has none. */
 const FAT: Record<string, number> = {
-  "projects/ProjectGroups.tsx": 6,
-  "projects/ProjectsApp.tsx": 4,
   "stash/AmountField.tsx": 4,
   "stash/StashControls.tsx": 4,
   "stash/StashFile.tsx": 6,
