@@ -24,7 +24,7 @@ import { Icon } from "../common/Icon";
 
 import { LateOrders } from "../stash/LateOrders";
 import { StashFileMenu } from "../stash/StashFile";
-import type { useFabricsPage } from "./useFabricsPage";
+import type { FabricsPage } from "./useOwnFabricEdits";
 import { AsyncView, Button, ButtonGroup, GroupItem, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
 
 const NONE: FabricStash[] = [];
@@ -37,7 +37,7 @@ const NONE: FabricStash[] = [];
 /** No fabrics of one's own (they couldn't be read): the catalogue still shows. */
 const NONE_OWN: readonly Fabric[] = [];
 
-export function FabricsAppView({ fab }: { fab: ReturnType<typeof useFabricsPage> }) {
+export function FabricsAppView({ fab }: { fab: FabricsPage }) {
   const t = useTranslations("fabricsPage");
   const tt = useTranslations("threadsPage");
   const tc = useTranslations("common");

@@ -6,6 +6,8 @@ import type { StashItem } from "@/core/stash/stash";
 import { AllSetView } from "./AllSetView";
 import { BuyListsView } from "./BuyListsView";
 import { BuyToolsView } from "./BuyToolsView";
+import { ExtraBuyButtons, ExtraBuyMenu } from "./Extras";
+import { ToBuyButtons, ToBuyStepper } from "../stash/ShopControls";
 import { useBuyList } from "./useBuyList";
 import { useBuyTools } from "./useBuyTools";
 
@@ -23,7 +25,8 @@ export function BuyListSection({ toBuy, plan, project, stash, names, fileName, h
   bar?: boolean;
 }) {
   const b = useBuyList({ toBuy, plan, project, stash });
-  return <BuyListsView b={b} plan={plan} project={project} names={names} hint={hint} onStart={onStart} bar={bar}
+  const parts = { ToBuyStepper, ToBuyButtons, ExtraBuyButtons, ExtraBuyMenu };
+  return <BuyListsView b={b} parts={parts} plan={plan} project={project} names={names} hint={hint} onStart={onStart} bar={bar}
     tools={<BuyToolsSection toBuy={toBuy} stash={stash} fileName={fileName} />} />;
 }
 

@@ -26,7 +26,7 @@ import { ColourPanel } from "./ColourPanel";
 import { MaterialsNav } from "./MaterialsNav";
 import { SORTS, VIEWS, type InventorySort } from "./inventoryView";
 import { ThreadDialog } from "./ThreadDialog";
-import type { useInventoryPage } from "./useInventoryPage";
+import type { InventoryPage } from "./useOwnColourEdits";
 import { formSeries } from "./ThreadForm";
 import { ThreadList } from "./ThreadList";
 import { ColourProjects, StashNote, StashSection } from "../stash/StashSection";
@@ -48,7 +48,7 @@ const NONE: StashItem[] = [];
  * series), sorted. Any colour can be duplicated into one of your own; your own are changed or deleted. Picking one
  * shows its panel. Your own brands can be renamed or deleted.
  */
-export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: ReturnType<typeof useInventoryPage> }) {
+export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: InventoryPage }) {
   const t = useTranslations("threadsPage");
   const tc = useTranslations("common");
   const ts = useTranslations("stash");

@@ -13,7 +13,9 @@ import { useFormFactor } from "../hooks/useFormFactor";
 import { Button, ButtonGroup, Chip, RowsSkeleton, SearchField, Select, Sheet, Stepper, Tag } from "../kit";
 import { STASH_FILTERS } from "../stash/stashFilters";
 import { stepOf, useGetColour, useReceive, useStashStep } from "../stash/useShopActions";
-import { useInventoryPage } from "../threads/useInventoryPage";
+import { useColourPanel } from "../threads/useColourPanel";
+import { useInventoryList } from "../threads/useInventoryList";
+import { useOwnColourEdits, type InventoryPage } from "../threads/useOwnColourEdits";
 import s from "./mobile.module.css";
 
 const PAGE = 60;
@@ -24,14 +26,16 @@ const NONE: StashItem[] = [];
  * the brand, series, colour family and stash filters in a bottom sheet (a tablet: a pane on the left), and a row per
  * colour: in the stash view a big − / + for its skeins (packs, beads, grams); in the shopping view what is to buy with
  * Ordered / Bought, and Received for what is on its way. Everything is the laptop's page's own logic
- * (`useInventoryPage`, the stash's named changes), each change with its toast and Undo.
+ * (the inventory hooks, the stash's named changes), each change with its toast and Undo.
  */
 export function StashScreen({ kind }: { kind: "thread" | "bead" }) {
   const t = useTranslations("threadsPage");
   const tc = useTranslations("common");
   const tm = useTranslations("mobile");
   const tablet = useFormFactor() === "tablet";
-  const inv = useInventoryPage(kind);
+  const parts = useInventoryList(kind);
+  const shownPanel = useColourPanel(kind, parts);
+  const inv = { ...parts, ...shownPanel, ...useOwnColourEdits(kind, parts, shownPanel) };
   const { allowed, query, setQuery, stitching, shown, shownView, setView, stashFilter, setStashFilter, threads, failed, reload } = { ...inv, reload: () => inv.loadOwn() };
   const [filters, setFilters] = useState(false);
   const [limit, setLimit] = useState(PAGE);
@@ -79,7 +83,7 @@ export function StashScreen({ kind }: { kind: "thread" | "bead" }) {
   );
 }
 
-type Inv = ReturnType<typeof useInventoryPage>;
+type Inv = InventoryPage;
 
 /** Brand, series, colour family and the stash's filters. */
 function Filters({ inv, stitching }: { inv: Inv; stitching: boolean }) {

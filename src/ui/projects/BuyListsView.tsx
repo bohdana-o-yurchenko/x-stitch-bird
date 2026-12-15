@@ -4,6 +4,7 @@ import { Fragment, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { colourNameIn, fabricTitle, lookHex } from "@/core/fabrics/fabrics";
 import type { Extra } from "@/core/projects/extras";
+import type { Project } from "@/core/projects/projects";
 import type { Plan, ProjectPlan } from "@/core/projects/plan";
 import type { FabricStash } from "@/core/stash/stash";
 import type { FabricWant } from "@/core/stash/wants";
@@ -11,15 +12,22 @@ import { CopyButton } from "../common/CopyButton";
 import { ColourTable, type ColourRow } from "../common/ColourTable";
 import { cx, ui } from "../common/widgets";
 import { Icon } from "../common/Icon";
-import { cutsFor, GetButtons, needIn, ToBuyButtons, ToBuyStepper } from "../stash/ShopControls";
+import { GetButtonsView as GetButtons } from "../stash/ShopControlsView";
+import { cutsFor, needIn } from "../stash/shopMath";
 import { FoldCard } from "./Card";
-import { ExtraBuyButtons, ExtraBuyMenu } from "./Extras";
 import s from "./projects.module.css";
 import { Button, Menu, Select, Table, iconButtonClass, formatNumber } from "../kit";
 import { AllSetView } from "./AllSetView";
 import { ProjectLinksView as ProjectLinks } from "./ProjectLinksView";
 import { STEP, type FabricRow, type Item, type Kind } from "./buyList";
 import type { useBuyList } from "./useBuyList";
+
+export interface BuyListParts {
+  ToBuyStepper: (p: { refId: string; kind: "thread" | "bead"; need: number; canEdit: boolean; bare?: boolean }) => ReactNode;
+  ToBuyButtons: (p: { refId: string; kind: "thread" | "bead"; need: number; forProject?: { id: string; short: number }; onGot?: (how: "buy" | "order", ok: boolean) => void }) => ReactNode;
+  ExtraBuyButtons: (p: { p: Project; extra: Extra; onGot: () => void }) => ReactNode;
+  ExtraBuyMenu: (p: { p: Project; extra: Extra; name: string }) => ReactNode;
+}
 
 const one = (n: number) => Math.round(n * 10) / 10;
 
@@ -33,7 +41,7 @@ const withCopy = (code: string | null, action: ReactNode) => <span className={s.
  * page is left. Fabric pieces to cut; copy and CSV of what's to buy. Nothing to buy and nothing on its way: a win.
  * What it shows and does comes in `b` (useBuyList).
  */
-export function BuyListsView({ b, plan, project, names, tools, hint = true, onStart, bar = true }: {
+export function BuyListsView({ b, plan, project, names, tools, parts, hint = true, onStart, bar = true }: {
   b: ReturnType<typeof useBuyList>;
   plan: Plan;
   /** The list is this project's. */
@@ -41,6 +49,8 @@ export function BuyListsView({ b, plan, project, names, tools, hint = true, onSt
   names?: ReadonlyMap<string, string>;
   /** Copy and CSV (connected part). */
   tools: ReactNode;
+  /** The connected parts a row uses: the amount to buy and its buttons, a thing to get's buttons and menu. */
+  parts: BuyListParts;
   /** Say what ordering and receiving do (the page says it itself otherwise). */
   hint?: boolean;
   /** Nothing to buy for a project not started: start stitching it. */
@@ -94,8 +104,8 @@ export function BuyListsView({ b, plan, project, names, tools, hint = true, onSt
           : e.state === "ordered" ? <span className={cx(s.word, s.wordComing)}><Icon name="truck" size={13} />{t("onItsWayWord")}</span>
           : <span title={t("blank", { w: n.w, h: n.h })}>{`${n.w} × ${n.h} ${t("cm")}`}</span>,
         <small key="what" className={ui.hint}>{t("blankWord")}</small>,
-        withCopy(null, canEdit ? <ExtraBuyButtons p={q} extra={e} onGot={gotHere(q, e)} /> : null),
-        canEdit && !got ? <ExtraBuyMenu p={q} extra={e} name={label} /> : null,
+        withCopy(null, canEdit ? <parts.ExtraBuyButtons p={q} extra={e} onGot={gotHere(q, e)} /> : null),
+        canEdit && !got ? <parts.ExtraBuyMenu p={q} extra={e} name={label} /> : null,
       ],
     };
   }
@@ -136,7 +146,7 @@ export function BuyListsView({ b, plan, project, names, tools, hint = true, onSt
       : byHand ? <span className={ui.hint}>{t("onYourList")}</span>
       : i.kind === "thread" ? t("metresOnly", { n: one(i.short) }) : t("beadsN", { n: Math.ceil(i.short) });
     const need = byHand ? 0 : needIn(u, { skeins: i.units, packs: i.units, beads: Math.ceil(i.short) });
-    const units: ReactNode = got || !i.coming ? (got ? "" : <ToBuyStepper refId={i.ref} kind={i.kind} need={need} canEdit={canEdit} bare />) : (
+    const units: ReactNode = got || !i.coming ? (got ? "" : <parts.ToBuyStepper refId={i.ref} kind={i.kind} need={need} canEdit={canEdit} bare />) : (
       <span className={s.stepper} data-testid="order-stepper">
         {canEdit && <Button size="sm" className={s.stepBtn} onClick={() => (ordered > STEP[u] ? setAmount(i, u, ordered - STEP[u]) : other.length ? setAmount(i, u, 0) : cancel(i))} aria-label={ordered > STEP[u] ? t("less", { code: i.label }) : `${t("cancelOrder")}: ${i.label}`} title={ordered > STEP[u] ? undefined : t("cancelOrder")}>−</Button>}
         <b className={s.stepperN}>{t(`unit_${u}`, { n: ordered })}</b>
@@ -147,7 +157,7 @@ export function BuyListsView({ b, plan, project, names, tools, hint = true, onSt
     // the button in one place whatever the state (Ordered → Received), the menu in a column of its own
     const action: ReactNode = got || !canEdit ? null : i.coming
       ? <Button size="sm" className={s.rowAction} onClick={() => receive([i])} testId="received">{t("received")}</Button>
-      : <ToBuyButtons refId={i.ref} kind={i.kind} need={need} forProject={project ? { id: project.project.id, short: lineOf(i.ref)?.short ?? i.short } : undefined}
+      : <parts.ToBuyButtons refId={i.ref} kind={i.kind} need={need} forProject={project ? { id: project.project.id, short: lineOf(i.ref)?.short ?? i.short } : undefined}
         onGot={(how, ok) => ok && how === "buy" && markReceived(i)} />;
     const menu: ReactNode = !canEdit || got ? null
       : i.coming ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: i.label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => cancel(i) }]} />
@@ -182,8 +192,8 @@ export function BuyListsView({ b, plan, project, names, tools, hint = true, onSt
         <td>{got ? <span className={cx(s.word, s.wordGot)}><Icon name="check" size={12} />{t("checkGot")}</span>
           : e.state === "ordered" ? <span className={cx(s.word, s.wordComing)}><Icon name="truck" size={13} />{t("onItsWayWord")}</span> : null}</td>
         <td />
-        <td>{withCopy(null, canEdit ? <ExtraBuyButtons p={pp.project} extra={e} onGot={gotHere(pp.project, e)} /> : null)}</td>
-        <td className={s.rowMenu}>{canEdit && !got ? <ExtraBuyMenu p={pp.project} extra={e} name={e.text} /> : null}</td>
+        <td>{withCopy(null, canEdit ? <parts.ExtraBuyButtons p={pp.project} extra={e} onGot={gotHere(pp.project, e)} /> : null)}</td>
+        <td className={s.rowMenu}>{canEdit && !got ? <parts.ExtraBuyMenu p={pp.project} extra={e} name={e.text} /> : null}</td>
       </tr>
     );
   };

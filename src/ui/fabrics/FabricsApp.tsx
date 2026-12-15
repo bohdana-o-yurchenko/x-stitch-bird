@@ -1,11 +1,15 @@
 "use client";
 
 import { FabricsAppView } from "./FabricsAppView";
-import { useFabricsPage } from "./useFabricsPage";
+import { useFabricList } from "./useFabricList";
+import { useFabricPanel } from "./useFabricPanel";
+import { useOwnFabricEdits } from "./useOwnFabricEdits";
 
-/** Fabrics, signed in: a layout over `useFabricsPage` — its looks are `FabricsAppView`. */
+/** Fabrics, signed in: a layout over the fabric hooks — its looks are `FabricsAppView`. */
 export default function FabricsApp() {
-  const fab = useFabricsPage();
+  const parts = useFabricList();
+  const panel = useFabricPanel(parts);
+  const fab = { ...parts, ...panel, ...useOwnFabricEdits(parts, panel) };
   if (!fab.allowed) return null;
   return <FabricsAppView fab={fab} />;
 }

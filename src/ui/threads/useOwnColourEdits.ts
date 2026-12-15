@@ -74,3 +74,6 @@ export function useOwnColourEdits(kind: "thread" | "bead", list: InventoryList, 
 
   return { editing, setEditing, deleting, setDeleting, brandAction, setBrandAction, ownOf, save, remove, renameBrand, deleteBrand, brandChoices };
 }
+
+/** What the Floss and Beads page reads: the list, the colour looked at and the edits of one's own colours, together. */
+export type InventoryPage = InventoryList & ColourPanelState & ReturnType<typeof useOwnColourEdits>;

@@ -10,7 +10,9 @@ import { Async } from "../common/Async";
 import { ColourCell } from "../common/ColourCell";
 import { EmptyState } from "../common/EmptyState";
 import { useFormFactor } from "../hooks/useFormFactor";
-import { useFabricsPage, type FabricItem } from "../fabrics/useFabricsPage";
+import { useFabricList, type FabricItem } from "../fabrics/useFabricList";
+import { useFabricPanel } from "../fabrics/useFabricPanel";
+import { useOwnFabricEdits, type FabricsPage } from "../fabrics/useOwnFabricEdits";
 import { Button, ButtonGroup, Chip, RowsSkeleton, SearchField, Select, Sheet, Stepper, Tag } from "../kit";
 import { useChange } from "../projects/changes";
 import { STASH_FILTERS } from "../stash/stashFilters";
@@ -24,7 +26,7 @@ const NONE: FabricStash[] = [];
  * Fabrics on a phone or tablet (mobile plan 3.3): the same screen as Floss and Beads — search, gallery · stash · shopping,
  * the maker, article and stash filters in a sheet (a tablet: a pane) — a row per fabric: in the stash view its pieces
  * with a big − (one free piece) and + (a cut, chosen in a sheet), in the shopping view what projects lack of it, Ordered
- * and Received. The laptop page's own logic (`useFabricsPage`), each change with its toast and Undo.
+ * and Received. The laptop page's own logic (the fabric hooks), each change with its toast and Undo.
  */
 export function FabricsScreen() {
   const t = useTranslations("fabricsPage");
@@ -32,7 +34,9 @@ export function FabricsScreen() {
   const tc = useTranslations("common");
   const tm = useTranslations("mobile");
   const tablet = useFormFactor() === "tablet";
-  const f = useFabricsPage();
+  const parts = useFabricList();
+  const shownPanel = useFabricPanel(parts);
+  const f = { ...parts, ...shownPanel, ...useOwnFabricEdits(parts, shownPanel) };
   const [filters, setFilters] = useState(false);
   const [limit, setLimit] = useState(PAGE);
   const [shownFor, setShownFor] = useState("");
@@ -96,7 +100,7 @@ export function FabricsScreen() {
   );
 }
 
-type F = ReturnType<typeof useFabricsPage>;
+type F = FabricsPage;
 
 function Row({ item, f }: { item: FabricItem; f: F }) {
   const tm = useTranslations("mobile");
