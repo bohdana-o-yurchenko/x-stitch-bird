@@ -117,6 +117,26 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    // Stage 0: a view is dumb — props in, callbacks out (docs/stage0-thin-views-plan.md)
+    files: ["src/ui/**/*View.tsx"],
+    ignores: ["src/ui/mobile/**"], // the phone's screens (mobile/ProjectView is a screen, not a view) — rebuilt in the next stage
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [{ name: "@/i18n/navigation", importNames: ["useRouter", "usePathname", "redirect"], message: "A view is dumb: props in, callbacks out (docs/stage0-thin-views-plan.md)." }],
+          patterns: [
+            {
+              group: ["@/editor/*", "@/persistence/*", "**/persistence/*", "**/changes", "**/PageToast", "**/use[A-Z]*", "!**/kit/**"],
+              allowTypeImports: true,
+              message: "A view is dumb: props in, callbacks out (docs/stage0-thin-views-plan.md).",
+            },
+          ],
+        },
+      ],
+    },
+  },
   globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts", "index.html", "playwright-report/**", "test-results/**"]),
 ]);
 
