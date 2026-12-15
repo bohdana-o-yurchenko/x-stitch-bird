@@ -45,7 +45,7 @@ export function markers(src: string): number {
 
 const files = [...FOLDERS.flatMap((f) => tsx(join(UI, f))), ...SINGLE].filter((f) => !OUT_OF_SCOPE.has(f));
 const views = files.filter((f) => /View\.tsx$/.test(f));
-const scanned = files.filter((f) => !/(View|Section)\.tsx$/.test(f) && !SMART_DIALOGS.has(f));
+const scanned = files.filter((f) => !/View\.tsx$/.test(f) && !SMART_DIALOGS.has(f));
 const counts = (list: string[]) => Object.fromEntries(list.map((f) => [f, markers(readFileSync(join(UI, f), "utf8"))] as const).filter(([, n]) => n > 0));
 
 describe("the stitching side is thin (stage 0)", () => {

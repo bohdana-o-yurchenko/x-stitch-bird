@@ -258,3 +258,5 @@ _(the agent appends per group: commits, e2e numbers)_
 **Bugs found while moving logic (reported, not fixed):** none.
 
 **Follow-up (after the report):** `ThreadsApp.tsx` and `FabricsApp.tsx` are now layouts (hook → `ThreadsAppView` / `FabricsAppView`). Full e2e again 294 / 2 / 7. Still left: `StashSection` views, `*View` renames of the shared panels, deleting the two composition hooks (mobile screens use them), and slots in `BuyListsView`. `mobile/ProjectView.tsx` and the desktop↔mobile parity test are outside Stage 0's scope (§1) — they belong to the next stage.
+
+**Follow-up 2:** `StashSection` → `useStashSection` + `StashSectionView` (it was hidden from the ratchet by its name — the ratchet now scans `*Section.tsx` too and is still empty); `ThreadList` → `useThreadList` + `ThreadListView`; `ColourPanel` → `ColourPanelView` + `PanelParts`; `MaterialsNav` → `MaterialsNavView`; `FabricPanel` → `FabricPanelView` (old paths re-export). Full e2e 294 / 2 / 7. Still left: deleting the two composition hooks (mobile screens use them), slots in `BuyListsView`.
