@@ -11,7 +11,7 @@ import { useChange } from "../projects/changes";
 import { Icon } from "../common/Icon";
 import { useWants } from "./useWants";
 import s from "./shopControls.module.css";
-import { Button, Menu, Select, iconButtonClass } from "../kit";
+import { Button, Menu, Select, iconButtonClass, formatDate } from "../kit";
 
 /*
  * Buying, the same everywhere (BACKLOG B61): the Shopping view of Floss, Beads and Fabrics (for ordering: what's bought
@@ -24,7 +24,7 @@ import { Button, Menu, Select, iconButtonClass } from "../kit";
 function useSince() {
   const t = useTranslations("stash");
   const locale = useLocale();
-  return (at: number | undefined) => (at ? t("since", { date: new Date(at).toLocaleDateString(locale, { day: "numeric", month: "short" }) }) : null);
+  return (at: number | undefined) => (at ? t("since", { date: formatDate(at, "dayShort", locale) }) : null);
 }
 
 /** The number to buy: − [n] + and the unit; typed into, Enter or leaving it saves. */

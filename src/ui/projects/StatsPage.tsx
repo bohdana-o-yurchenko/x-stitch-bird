@@ -20,7 +20,7 @@ import { MonthCalendar, monthName } from "./StatsMonth";
 import { useStatsPage } from "./useStatsPage";
 import { useProjectsPage } from "./useProjectsPage";
 import s from "./projects.module.css";
-import { AsyncView, Button, IconButton, buttonClass, Card, CardSkeleton, groupClass, iconButtonClass, Skeleton, TileGridSkeleton } from "../kit";
+import { AsyncView, Button, IconButton, buttonClass, Card, CardSkeleton, groupClass, iconButtonClass, Skeleton, TileGridSkeleton, formatDate, formatNumber } from "../kit";
 
 /**
  * My stats (SPEC §15.75): a year of stitching, or all of it — the switch keeps it in the address. Headline numbers,
@@ -52,8 +52,8 @@ export default function StatsPage({ year: param }: { year: string | null }) {
     );
   const { y, years, at, used, active, list, byProject } = st;
   if (month) return <MonthView month={month} list={list} byProject={byProject} years={y.years} />;
-  const n = (v: number) => v.toLocaleString(locale);
-  const monthLabel = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString(locale, { month: "short", ...(year === null ? { year: "2-digit" } : {}) });
+  const n = (v: number) => formatNumber(v, locale);
+  const monthLabel = (m: string) => formatDate(m.slice(0, 7), "monthShort", locale, { year: year === null });
 
   return (
     <div className={home.page}>
@@ -156,13 +156,13 @@ function MonthView({ month, list, byProject, years }: { month: string; list: Pro
   const [sharing, setSharing] = useState(false);
   const now = today();
   const m = monthStats(list, byProject, month, now);
-  const n = (v: number) => v.toLocaleString(locale);
+  const n = (v: number) => formatNumber(v, locale);
   const first = years.length ? `${Math.min(...years)}-01` : now.slice(0, 7);
   const prev = month > first ? shiftMonth(month, -1) : null;
   const next = month < now.slice(0, 7) ? shiftMonth(month, 1) : null;
   const name = monthName(month, locale);
   const title = t("statsMonth", { month: name, year: month.slice(0, 4) });
-  const bestDay = m.best ? new Date(`${m.best.day}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" }) : null;
+  const bestDay = m.best ? formatDate(m.best.day, "dayShort", locale) : null;
   const patternOf = (p: Project) => (p.patternId ? patterns?.find((x) => x.id === p.patternId) : undefined);
   return (
     <div className={home.page}>
@@ -233,6 +233,6 @@ function FinishedCard({ lib, p, pattern }: { lib: Library; p: Project; pattern: 
   const pic = useProjectPicture(lib, p, pattern);
   const total = totalOf(p);
   return <Tile href={projectHref(p)} src={pic.src} photo={pic.photo} title={p.name} label={p.name}
-    sub={[p.finished ? new Date(p.finished).toLocaleDateString(locale) : null, total ? total.toLocaleString(locale) : null].filter(Boolean).join(" · ")} />;
+    sub={[p.finished ? formatDate(p.finished, "day", locale) : null, total ? formatNumber(total, locale) : null].filter(Boolean).join(" · ")} />;
 }
 

@@ -21,7 +21,7 @@ import { projectHref, StarButton, useProjectPicture } from "./parts";
 import { percent, QuickLog, useGuess, useProgressOf } from "./Progress";
 import { useProjectsList } from "./useProjectsList";
 import s from "./projects.module.css";
-import { Button, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
+import { Button, RowsSkeleton, SearchField, Select, TileGridSkeleton, formatDate, formatNumber } from "../kit";
 import { Async } from "../common/Async";
 
 /**
@@ -97,8 +97,8 @@ function FocusCard({ lib, p, pattern, plan, canEdit, onNotice }: { lib: Library;
   const pic = useProjectPicture(lib, p, pattern);
   const g = useProgressOf(p);
   const guess = useGuess(p, g);
-  const n = (x: number) => x.toLocaleString(locale);
-  const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+  const n = (x: number) => formatNumber(x, locale);
+  const date = (d: string) => formatDate(d, "day", locale);
   // the pace, then when it'd be done: short, each kept whole — a narrow card puts the date on a line of its own
   const line = [g.pace.recent ? t("paceShort", { n: n(Math.round(g.pace.recent)) }) : null, g.forecast ? t("forecastShort", { date: date(g.forecast.day) }) : guess ? t("daysLeftShort", { days: guess.days }) : null].filter(Boolean);
   return (

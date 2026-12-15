@@ -11,7 +11,7 @@ import { projectsStore } from "@/editor/projects";
 import { Link } from "@/i18n/navigation";
 import { Async } from "../common/Async";
 import { ColourCell } from "../common/ColourCell";
-import { Placeholder, Preview, Select, ButtonGroup, Button, Checkbox, Disclosure, Stepper, Tag, TextField, CardSkeleton, Card, Skeleton } from "../kit";
+import { Placeholder, Preview, Select, ButtonGroup, Button, Checkbox, Disclosure, Stepper, Tag, TextField, CardSkeleton, Card, Skeleton, formatDate, formatNumber } from "../kit";
 import { FinishDialog } from "../projects/FinishDialog";
 import { Celebration } from "../projects/Celebration";
 import { useChange } from "../projects/changes";
@@ -85,7 +85,7 @@ function Progress({ p, canEdit }: { p: Project; canEdit: boolean }) {
     void run(() => putProgress({ project: p.id, day, ...(was?.minutes ? { minutes: was.minutes } : {}), ...(was?.note ? { note: was.note } : {}), stitches: (was?.stitches ?? 0) + n }, was),
       () => t(n > 0 ? "loggedToast" : "loggedLessToast", { n: String(Math.abs(n)), day: t("todayWord") }));
   };
-  const n = (v: number) => v.toLocaleString(locale);
+  const n = (v: number) => formatNumber(v, locale);
   return (
     <Card title={t("progressTitle")} testId="progress-card">
       <div className={s.bar} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((g.share ?? 0) * 100)}><span style={{ width: `${Math.min(100, (g.share ?? 0) * 100)}%` }} /></div>
@@ -126,7 +126,7 @@ function Diary({ p }: { p: Project }) {
   const locale = useLocale();
   const g = useProgressOf(p);
   const days = [...g.days].reverse();
-  const row = (d: (typeof days)[number]) => <li key={d.entry.day}><span>{new Date(`${d.entry.day}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short" })}</span><b>{d.stitches.toLocaleString(locale)}</b></li>;
+  const row = (d: (typeof days)[number]) => <li key={d.entry.day}><span>{formatDate(d.entry.day, "dayShort", locale)}</span><b>{formatNumber(d.stitches, locale)}</b></li>;
   return (
     <Disclosure look="section" summary={<>{t("diaryTitle")} {days.length > 0 && <Tag>{t("daysStitched", { n: days.length })}</Tag>}</>} testId="project-diary">
       {days.length ? <ul className={s.lines}>{days.slice(0, 7).map(row)}</ul> : <p className={s.none}>{t("diaryEmpty")}</p>}

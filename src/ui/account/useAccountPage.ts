@@ -8,6 +8,7 @@ import { readUsage, useAccountUsage } from "../common/usage";
 import { useHoldPage } from "../nav/PageGuard";
 import { authClient } from "./authClient";
 import { useSignedInOnly } from "./useSignedInOnly";
+import { formatDate } from "../kit";
 
 /**
  * The account page without its layout (mobile plan 2.3): who is signed in, the room as this device knows it (the last
@@ -31,7 +32,7 @@ export function useAccountPage() {
   const room = useAccountUsage(signedIn);
   const usage = room && room.checked !== null ? room : null;
   const usageFailed = !!room && room.checked === null && room.readFailed;
-  const since = u?.createdAt ? new Date(u.createdAt).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" }) : null;
+  const since = u?.createdAt ? formatDate(new Date(u.createdAt), "dayLong", locale) : null;
 
   /** The account is gone: the page stays to say so, the session goes, the bar learns it. */
   const afterDeleted = () => {

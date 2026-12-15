@@ -6,6 +6,7 @@ import { CHANGELOG, compareVersions, releasesSince } from "@/core/release/change
 import { Modal, ui } from "../common/widgets";
 import { useEditor, useEditorState } from "../hooks/editor";
 import { local } from "@/core/storageKey";
+import { formatDate } from "../kit";
 
 export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? CHANGELOG[0]!.version;
 
@@ -17,7 +18,7 @@ export function ChangelogDialog({ since, onClose }: { since?: string | null; onC
   const t = useTranslations("changelog");
   const locale = useLocale();
   const list = since !== undefined ? releasesSince(since) : [...CHANGELOG];
-  const date = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+  const date = (d: string) => formatDate(d, "dayLong", locale);
   return (
     <Modal title={t("title")} onClose={onClose} buttons={[{ label: t("close"), primary: true }]}>
       <p className={ui.hint} style={{ margin: "0 0 14px" }}>{t("current", { version: APP_VERSION })}</p>

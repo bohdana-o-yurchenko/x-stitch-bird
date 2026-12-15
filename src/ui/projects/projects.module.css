@@ -1066,6 +1066,10 @@
 .inlineEmpty {
   color: var(--muted);
 }
+/* opens a dialog, not a field: a pointer */
+.opens {
+  cursor: pointer;
+}
 .inlineInput {
   width: 100%;
   font: inherit;

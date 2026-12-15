@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { FAMILIES, FAMILY_HEX } from "@/core/catalog/colourInfo";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { wantUnitOf } from "@/core/stash/wants";
@@ -109,6 +109,7 @@ function Filters({ inv, stitching }: { inv: Inv; stitching: boolean }) {
 
 /** One colour: the swatch and name, and what the view does with it. */
 function Row({ kind, entry, view, inv }: { kind: "thread" | "bead"; entry: ColorEntry; view: string; inv: Inv }) {
+  const locale = useLocale();
   const ts = useTranslations("stash");
   const tp = useTranslations("projectsPage");
   const tm = useTranslations("mobile");
@@ -124,7 +125,7 @@ function Row({ kind, entry, view, inv }: { kind: "thread" | "bead"; entry: Color
     return (
       <li className={s.stashRow} data-colour={entry.id} data-testid="stash-row">
         {cell}
-        <Stepper value={st.value} step={st.by} min={0} disabled={!canEdit} onStep={(d) => void step(entry, kind, item, d > 0 ? 1 : -1)} label={label}
+        <Stepper value={st.value} step={st.by} min={0} locale={locale} disabled={!canEdit} onStep={(d) => void step(entry, kind, item, d > 0 ? 1 : -1)} label={label}
           labels={{ dec: ts("takeFrom", { code: label, what: "" }).trim(), inc: ts("addTo", { code: label, what: "" }).trim() }} testId={`stepper-${entry.id}`} />
       </li>
     );

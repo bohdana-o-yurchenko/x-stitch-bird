@@ -1,0 +1,65 @@
+/* This device and the account's other devices (the sync panel, the phone's Account): a round icon, a name, a line. */
+.section {
+  display: grid;
+}
+.row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 99px;
+  background: var(--sel);
+  color: var(--ink);
+}
+.text {
+  display: grid;
+  min-width: 0;
+}
+.name {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.label {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.end {
+  justify-self: end;
+}
+/* under the head: the words, Install, the storage line — in line with the name, not the icon */
+.body {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-top: 10px;
+}
+.body p {
+  margin: 0;
+}
+.install {
+  justify-content: center;
+  width: 100%;
+}
+.steps {
+  font-size: 12px;
+}
+/* what the place adds at its foot (the sync panel: Reset this device) */
+.footer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}

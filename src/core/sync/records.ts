@@ -42,8 +42,17 @@ export interface PullPage {
   more: boolean;
   /** The cursor is below the purge horizon (§7.6): read everything again from 0. */
   reset?: true;
+  /** A full read (since 0): how many rows it brings in all — its progress on the device. */
+  total?: number;
   /** The account's devices by client id, as they name themselves (§7.8): "Also renamed on iPhone · Safari". */
   devices?: Record<string, string>;
+  /** When each of them last pulled, and what it had not sent then (the sync panel's Other devices). */
+  seen?: Record<string, DeviceSeen>;
+}
+
+export interface DeviceSeen {
+  at: number;
+  pending: number;
 }
 
 /** A pull page holds at most this many rows. */

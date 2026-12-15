@@ -143,15 +143,21 @@ export async function pull(userId: string, since: number, limit = PULL_PAGE): Pr
       from patterns where user_id = ${userId} and seq > ${since} order by seq limit ${limit + 1})
     order by seq limit ${limit + 1}`;
   const more = rows.length > limit, page = rows.slice(0, limit);
-  const devices = await sql`select client_id, label from user_devices where user_id = ${userId} and label <> ''`;
+  // a full read: its size, for the device's progress
+  const total = since === 0
+    ? Number((await sql`select (select count(*) from user_items where user_id = ${userId}) + (select count(*) from patterns where user_id = ${userId}) as n`)[0]?.n ?? 0)
+    : undefined;
+  const devices = await sql`select client_id, label, last_pull_at, pending from user_devices where user_id = ${userId} and label <> ''`;
   const changed = page.filter((r) => r.t === "pattern" && !r.deleted_at).map((r) => r.id as string);
   const listed = new Map(changed.length ? (await listPatterns(userId, changed)).map((s) => [s.id, s]) : []);
   return {
     devices: Object.fromEntries(devices.map((d) => [d.client_id as string, d.label as string])),
+    seen: Object.fromEntries(devices.map((d) => [d.client_id as string, { at: new Date(d.last_pull_at as string | Date).getTime(), pending: Number(d.pending) }])),
     records: page.filter((r) => r.t === "item").map(recordOf),
     patterns: page.filter((r) => r.t === "pattern").map((r): SyncPattern => ({ id: r.id as string, rev: Number(r.rev), seq: Number(r.seq), deleted: !!r.deleted_at, header: r.deleted_at || !(r.header as PatternHeader | null)?.uses ? null : (listingOf(r.header as PatternHeader) as unknown as Record<string, unknown>), ...(listed.has(r.id as string) ? { summary: listed.get(r.id as string) as unknown as SyncPattern["summary"] } : {}) })),
     next: page.length ? Number(page[page.length - 1]!.seq) : since,
     more,
+    ...(total !== undefined ? { total } : {}),
   };
 }
 

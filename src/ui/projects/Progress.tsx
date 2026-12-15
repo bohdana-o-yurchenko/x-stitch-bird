@@ -12,7 +12,7 @@ import { Modal, cx, ui } from "../common/widgets";
 import { useChange } from "./changes";
 import { ShareDialog } from "./Share";
 import s from "./projects.module.css";
-import { Button, ButtonGroup, Card, Checkbox, GroupItem, Menu, NumberField, controlClass, fieldClass, iconButtonClass } from "../kit";
+import { Button, ButtonGroup, Card, Checkbox, GroupItem, Menu, NumberField, controlClass, fieldClass, iconButtonClass, formatDate, formatNumber } from "../kit";
 import { DateField } from "../common/DateField";
 import { showToast } from "../common/PageToast";
 import { NOTE } from "@/core/text/limits";
@@ -37,7 +37,7 @@ export function DaysLeft({ p, className }: { p: Project; className?: string }) {
   const at = g.forecast && own ? { days: daysLeft(g.left, own), perDay: Math.round(own), why: "own" as const } : guess;
   if (g.loaded && !at) return null;
   return (
-    <span className={className} title={at ? t("forecastGuess", { days: at.days, n: at.perDay.toLocaleString(locale), why: at.why }) : undefined} data-testid="days-left">
+    <span className={className} title={at ? t("forecastGuess", { days: at.days, n: formatNumber(at.perDay, locale), why: at.why }) : undefined} data-testid="days-left">
       {at ? t("daysLeftShort", { days: at.days }) : "\u00a0"}
     </span>
   );
@@ -58,7 +58,7 @@ export function StitchesPlan({ p, className }: { p: Project; className?: string 
   const perDay = usual ?? DEFAULT_PACE;
   return (
     <span className={className} title={t("stitchesPlanTitle")} data-testid="stitches-plan">
-      {ready ? t("stitchesPlan", { days: daysLeft(total, perDay), n: Math.round(perDay).toLocaleString(locale), why: usual ? "usual" : "first" }) : "\u00a0"}
+      {ready ? t("stitchesPlan", { days: daysLeft(total, perDay), n: formatNumber(Math.round(perDay), locale), why: usual ? "usual" : "first" }) : "\u00a0"}
     </span>
   );
 }
@@ -66,7 +66,7 @@ export function StitchesPlan({ p, className }: { p: Project; className?: string 
 export { percent, useGuess, useProgress, useProgressOf, useProgressReady, useUsualPace } from "./useProgress";
 import { percent, useGuess, useProgressOf, useProgressReady, useUsualPace } from "./useProgress";
 
-const nf = (locale: string) => (n: number) => n.toLocaleString(locale);
+const nf = (locale: string) => (n: number) => formatNumber(n, locale);
 /**
  * A started project's progress, first on its page (SPEC §15.77, §15.92) — all of it in one card: the bar and how far;
  * the forecast, and beside it *what if* (at so many a day → done when); while it's being stitched, today's crosses
@@ -200,8 +200,8 @@ export function QuickLog({ p, compact }: { p: Project; compact?: boolean }) {
   );
 }
 
-const longDate = (d: string, locale: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
-const monthOf = (d: string, locale: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { month: "long", year: "numeric" });
+const longDate = (d: string, locale: string) => formatDate(d, "dayLong", locale);
+const monthOf = (d: string, locale: string) => formatDate(d, "month", locale);
 
 type Mode = "today" | "total" | "percent";
 const MODE_KEY = "progressMode", TIME_KEY = "logTime";
@@ -310,7 +310,7 @@ export function useImportProgress() {
         });
       }
       return async () => (await undo()) && (await before());
-    }, () => t("progressReplaced", { app: got.app === "xrestyky" ? "Хрестики" : "Pattern Keeper", days: got.days.length, n: got.stitched.toLocaleString(locale) }));
+    }, () => t("progressReplaced", { app: got.app === "xrestyky" ? "Хрестики" : "Pattern Keeper", days: got.days.length, n: formatNumber(got.stitched, locale) }));
   };
 }
 
@@ -322,7 +322,7 @@ function weekly(days: readonly HistoryDay[], locale: string) {
     weeks.set(monday, (weeks.get(monday) ?? 0) + d.stitches);
   }
   return [...weeks].sort(([a], [b]) => a.localeCompare(b)).map(([monday, value]) => {
-    const label = new Date(`${monday}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short" });
-    return { key: monday, label, parts: [{ series: "x", value }], tip: <>{label}: <b>{value.toLocaleString(locale)}</b></> };
+    const label = formatDate(monday, "dayShort", locale);
+    return { key: monday, label, parts: [{ series: "x", value }], tip: <>{label}: <b>{formatNumber(value, locale)}</b></> };
   });
 }

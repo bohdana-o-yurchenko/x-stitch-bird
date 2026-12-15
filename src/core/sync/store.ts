@@ -2,6 +2,7 @@ import type { ItemKindId } from "../items/items";
 import type { Entry, Item } from "./rebase";
 import type { SyncError } from "./errors";
 import type { Notice } from "./notice";
+import type { DeviceSeen } from "./records";
 
 /*
  * What the device keeps of the account's records (B68 §7.1, §7.9): one row per item — the server's last confirmed copy
@@ -47,6 +48,10 @@ export interface Meta {
   persistAsked: boolean;
   /** The account's devices, as the last pull named them (client id → label). */
   devices: Record<string, string>;
+  /** When each last pulled, and what it had not sent (absent in a database from before it). */
+  seen?: Record<string, DeviceSeen>;
+  /** A full read under way (the first, or after a reset): rows read of all it brings — kept over a reload. */
+  reading?: { done: number; total: number | null } | null;
 }
 
 export interface Write {

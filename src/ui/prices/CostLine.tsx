@@ -1,12 +1,18 @@
 "use client";
 
-import { costOf, keysOf, type PriceLine } from "@/core/stash/prices";
-import { usePrices } from "./usePrices";
+import { costOf, type PriceLine } from "@/core/stash/prices";
+import type { Currency, ProjectPrices } from "@/core/projects/projectPrices";
+import type { Project } from "@/core/projects/projects";
 
-/** What each sum costs, the prices and what they price — null while the prices (or the sums) load. */
-export function useCost(sums: { label: "toBuy" | "all"; lines: PriceLine[] }[] | null) {
-  const { prices } = usePrices();
-  if (!prices || !sums) return null;
-  const set = !!(Object.keys(prices.floss).length + Object.keys(prices.beads).length + Object.keys(prices.fabric).length);
-  return { prices, set, costs: sums.map((x) => ({ ...x, cost: costOf(x.lines, prices) })), keys: keysOf(sums.flatMap((x) => x.lines)) };
+/** Until one is chosen: hryvnia, whatever the page's language. */
+export const DEFAULT_CURRENCY: Currency = "UAH";
+
+/** Any price set at all. */
+const anySet = (p: ProjectPrices | undefined) => !!p && (p.fabric !== undefined || !!(Object.keys(p.floss ?? {}).length + Object.keys(p.beads ?? {}).length + Object.keys(p.own ?? {}).length + Object.keys(p.items ?? {}).length));
+
+/** What each of a project's sums costs at its prices — null while the sums are worked out. */
+export function useCost(p: Project, sums: { label: "toBuy" | "all"; lines: PriceLine[] }[] | null) {
+  if (!sums) return null;
+  const prices: ProjectPrices = p.prices ?? { currency: DEFAULT_CURRENCY };
+  return { prices, set: anySet(p.prices), costs: sums.map((x) => ({ ...x, cost: costOf(x.lines, p.prices) })), lines: sums.flatMap((x) => x.lines) };
 }

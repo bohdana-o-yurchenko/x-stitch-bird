@@ -14,6 +14,7 @@ import { isPointBead } from "@/core/entryKinds/registry";
 import { HelpLink } from "../common/HelpLink";
 import { Button, IconButton, SearchField, Select } from "../kit";
 import { local } from "@/core/storageKey";
+import { useFormat } from "../common/useFormat";
 
 const UNIT = { thread: "cell", combo: "cell", bead: "bead", back: "segment", knot: "knot", special: "special" } as const;
 
@@ -75,6 +76,7 @@ function useListScroll(count: number, active: number) {
 }
 
 export function KeyPanel() {
+  const f = useFormat();
   const t = useTranslations("key");
   const tc = useTranslations("common");
   const run = useCommand();
@@ -122,7 +124,7 @@ export function KeyPanel() {
           <div className={s.sub}>{sub}</div>
         </div>
         <div className={s.num}>
-          {n || parts ? n.toLocaleString() : "—"}
+          {n || parts ? f.number(n) : "—"}
           {parts > 0 && <div className={s.sub}>{t("partials", { count: parts })}</div>}
           <div className={s.sub}>{t(`unit.${isPointBead(e) ? "bead" : UNIT[e.t]}`, { count: n })}</div>
         </div>

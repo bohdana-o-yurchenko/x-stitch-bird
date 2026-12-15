@@ -32,6 +32,13 @@ const oldName = [
 
 const frameworkImports = ["react", "react-dom", "react/*", "next", "next/*", "next-intl", "next-intl/*", "zustand/react"];
 
+const storageProps = ["localStorage", "sessionStorage"].map((property) => ({ object: "window", property, message: "Use local / session from core/storageKey.ts (B68 §20)." }));
+/** Dates and numbers shown are written in one place: the page's language, English read the British way ("15 Dec 2026"). */
+const localeFormats = [
+  ...["toLocaleString", "toLocaleDateString", "toLocaleTimeString"].map((property) => ({ property, message: "Use formatDate / formatNumber (src/ui/kit/format.ts, or useFormat in the app)." })),
+  ...["DateTimeFormat", "NumberFormat", "RelativeTimeFormat"].map((property) => ({ object: "Intl", property, message: "Use formatDate / formatNumber / formatAgo (src/ui/kit/format.ts)." })),
+];
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -61,9 +68,14 @@ const eslintConfig = defineConfig([
     ignores: ["**/*.test.ts", "**/*.test.tsx", "src/core/storageKey.ts"],
     rules: {
       "no-restricted-globals": ["error", ...["localStorage", "sessionStorage"].map((name) => ({ name, message: "Use local / session from core/storageKey.ts: every key is registered there with its class (B68 §20)." }))],
-      "no-restricted-properties": ["error", ...["localStorage", "sessionStorage"].map((property) => ({ object: "window", property, message: "Use local / session from core/storageKey.ts (B68 §20)." }))],
+      "no-restricted-properties": ["error", ...storageProps, ...localeFormats],
       "no-restricted-syntax": ["error", ...storageKeyLiterals, ...oldName],
     },
+  },
+  {
+    // the one place dates and numbers are written for people
+    files: ["src/ui/kit/format.ts"],
+    rules: { "no-restricted-properties": ["error", ...storageProps] },
   },
   {
     // the files' old name, still read

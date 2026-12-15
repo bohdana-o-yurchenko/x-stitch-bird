@@ -8,6 +8,7 @@ import { useCommand, useEditorState } from "../hooks/editor";
 import { NumberSetting } from "../common/base";
 import s from "./side.module.css";
 import { Button, NumberField, Select, Switch } from "../kit";
+import { useFormat } from "../common/useFormat";
 
 /**
  * Grid & size (SPEC §7.3, §15.32, §15.67): the design's size and, on fabric, the margins and what to cut (on a blank:
@@ -19,7 +20,7 @@ export function GridPanel() {
   useEditorState((st) => st.docRevision);
   const p = useEditorState((st) => st.doc);
   const set = calcSettings(p), size = fabricSizes(p), base = BASES[set.base];
-  const cm = (n: number) => n.toFixed(1), inch = (n: number) => (n / 2.54).toFixed(1);
+  const fmt = useFormat(), cm = (n: number) => fmt.number(n, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), inch = (n: number) => fmt.number(n / 2.54, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const b = (chunks: React.ReactNode) => <b>{chunks}</b>;
   const grid = p.grid;
   return (

@@ -55,6 +55,8 @@ const ICONS: Record<string, ReactNode> = {
   cloudUp: <g {...S}><path d="M7 18.5h10a4 4 0 00.6-7.95A5.5 5.5 0 006.9 9.6 4.5 4.5 0 007 18.5z" /><path d="M12 16v-4.5M10 13.2l2-2 2 2" /></g>,
   cloudOff: <g {...S}><path d="M7 18.5h10a4 4 0 00.6-7.95A5.5 5.5 0 006.9 9.6 4.5 4.5 0 007 18.5z" /><path d="M4 4l16 16" /></g>,
   cloudAlert: <g {...S}><path d="M7 18.5h10a4 4 0 00.6-7.95A5.5 5.5 0 006.9 9.6 4.5 4.5 0 007 18.5z" /><path d="M12 11.3v2.6" /><path d="M12 16.2h.01" /></g>,
+  phone: <g {...S}><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M11 17.5h2" /></g>,
+  download: <g {...S}><path d="M12 4v10M8 10.5l4 4 4-4" /><path d="M5 16.5V19a1 1 0 001 1h12a1 1 0 001-1v-2.5" /></g>,
   device: <g {...S}><rect x="4" y="5" width="16" height="11" rx="1.5" /><path d="M2.5 19h19" /></g>,
   truck: <g {...S}><path d="M3 6.5h11v9H3z" /><path d="M14 9.5h3.5l3 3.2v2.8H14" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></g>,
   cart: <g {...S}><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H6.4" /><circle cx="9" cy="19" r="1.5" /><circle cx="17" cy="19" r="1.5" /></g>,

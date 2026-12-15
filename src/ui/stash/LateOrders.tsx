@@ -9,7 +9,7 @@ import { useChange } from "../projects/changes";
 import { Icon } from "../common/Icon";
 import { useStash } from "./useStash";
 import s from "./stashManager.module.css";
-import { Button } from "../kit";
+import { Button, formatDate } from "../kit";
 
 /**
  * One quiet line when orders have been on their way for over two weeks (BACKLOG B61): *2 orders on their way since
@@ -28,7 +28,7 @@ export function LateOrders() {
   const late = lateOrders(items.values(), now);
   if (!late.length) return null;
   const since = Math.min(...late.map((i) => i.orderedAt ?? now));
-  const date = since < now ? new Date(since).toLocaleDateString(locale, { day: "numeric", month: "short" }) : null;
+  const date = since < now ? formatDate(since, "dayShort", locale) : null;
   return (
     <div className={s.late} role="status" data-testid="late-orders">
       <Icon name="truck" size={14} />

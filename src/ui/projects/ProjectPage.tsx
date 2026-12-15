@@ -123,7 +123,7 @@ export default function ProjectPage({ id }: { id: string }) {
               </p>
               {/* what it is, how long it'd take, what it costs: one list, labels left (B53, B56) */}
               <ProjectInfo p={p} pattern={pattern} canEdit={canEdit}
-                sums={!open || !p.needs ? undefined : pp ? [{ label: "toBuy", lines: toBuyLines(toBuyFor(pp), new Set(onItsWay(stash.items).map((i) => i.ref))) }, { label: "all", lines: needsLines(p) }] : null} />
+                sums={!open || (!p.needs && !p.checklist?.length) ? undefined : pp ? [{ label: "toBuy", lines: toBuyLines(toBuyFor(pp), new Set(onItsWay(stash.items).map((i) => i.ref))) }, { label: "all", lines: needsLines(p) }] : null} />
             </div>
             {/* its status, one button (as StoryGraph's): the menu has all six, each with what it means */}
             <div className={s.statusPick}>

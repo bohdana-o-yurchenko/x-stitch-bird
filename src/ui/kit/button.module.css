@@ -120,6 +120,36 @@
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+/* a badge with a word (the sync status: Offline, 2 problems): the same height, grown into a pill */
+.badge.badgeWide {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  padding: 0 9px 0 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.badgeWord {
+  font-variant-numeric: tabular-nums;
+}
+.badge.badgeAccent,
+.badge.badgeAccent:hover,
+.badge.badgeAccent[aria-expanded="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.badge.badgeDanger,
+.badge.badgeDanger:hover,
+.badge.badgeDanger[aria-expanded="true"] {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: var(--danger-bg);
+}
+.badge.badgeAccent:hover,
+.badge.badgeAccent[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+}
 /* the editor's toolbar */
 .tool {
   width: 34px;

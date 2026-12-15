@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
+import { useFormat } from "./useFormat";
 import type { Item } from "@/core/sync/rebase";
 import type { Problem } from "@/core/sync/store";
 import { accountSync, type AccountSync } from "@/editor/sync/account";
@@ -10,20 +11,36 @@ import { useAccountUser } from "../account/useAccountUser";
 import { Icon } from "./Icon";
 import { Modal } from "./widgets";
 import { showToast } from "./PageToast";
-import { Button, IconButton, Menu, Popover, Progress, Tag, cx } from "../kit";
+import { Button, Card, IconButton, Menu, Popover, Progress, Tag, cx } from "../kit";
 import { backfill, type BackfillState } from "@/editor/sync/backfill";
 import { onStashNotSaved } from "@/editor/stash";
 import { dbState, patternEvents } from "@/editor/sync/patternOwner";
 import s from "./sync.module.css";
-import { DeviceSection } from "../install/InstallApp";
+import { DeviceRow, DeviceSection } from "../install/InstallApp";
 import { applyUpdate, NO_COPY, offlineCopy, retrySave, updateReady, watchUpdate, type OfflineCopy } from "../install/offline";
 import { netMoment, netOf } from "./syncMoments";
 
 /*
- * The sync status (B68 §13.2): always in the bar, its slot there from the first paint and the same size in every state.
- * An icon; a word only when something needs a look (Offline, Not synced, N problems). A click: when it last synced,
- * what's waiting, Sync now, the Problems with their actions, Reset this device. Toasts tell the moments (§13.2).
+ * The sync status (B68 §13.2): always in the bar, its slot there from the first paint. One button, always clickable:
+ * an icon, grown into a pill with a word when something needs a look (Offline, Not synced, N problems). A click: when it last synced,
+ * what's waiting, Try again (only when something is stuck), the Problems with their actions, this device (Reset this
+ * device under it) and the account's other devices. Toasts tell the moments (§13.2).
  */
+
+/** Syncing only pulses once it has taken a while: the quick check on coming back to the app shows nothing. */
+const SLOW_SYNC = 600;
+function useLate(on: boolean, ms: number): boolean {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    const timer = setTimeout(() => setLate(true), ms);
+    return () => {
+      clearTimeout(timer);
+      setLate(false);
+    };
+  }, [on, ms]);
+  return on && late;
+}
 
 const NO_SYNC: AccountSync = { user: null, engine: null, onlineOnly: false, installed: false };
 
@@ -71,16 +88,21 @@ function useOfflineCopy(): OfflineCopy {
 }
 const saving = (c: OfflineCopy) => c.phase === "saving" && c.total > 0;
 
-/** The bar under the icon while the app is saved, or (else) the account's full download. */
-function SaveBar({ copy, down }: { copy: OfflineCopy; down: BackfillState | null }) {
+/** The bar under the icon while the app is saved, the account is read in full (first, or after a reset), or the full download runs. */
+function SaveBar({ copy, down, loading }: { copy: OfflineCopy; down: BackfillState | null; loading?: Status["loading"] }) {
   const t = useTranslations("sync");
   if (saving(copy)) {
     const label = t(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total });
     return <Progress size="sm" value={copy.done} max={copy.total} label={label} className={s.under} testId="app-save-bar" />;
   }
+  if (loading) return <Progress size="sm" value={loading.done} max={loading.total ?? 0} label={loadingLabel(t, loading)} className={s.under} testId="loading-bar" />;
   if (down && downloading(down)) return <Progress size="sm" value={down.done} max={down.total} label={t("downloading", { done: down.done, total: down.total })} className={s.under} testId="backfill-bar" />;
   return null;
 }
+
+/** The account's full read, said: how far it has come. */
+const loadingLabel = (t: SyncT, l: NonNullable<Status["loading"]>) =>
+  l.total ? t("loadingLabel", { done: Math.min(l.done, l.total), total: l.total }) : t("loading");
 
 const downloading = (b: BackfillState) => (b.phase === "running" || b.phase === "paused") && b.total > 0 && b.done < b.total;
 
@@ -134,11 +156,15 @@ function lineOf(engine: SyncEngine, t: SyncT, p: Problem): { text: string; actio
 /** `compact`: in the editor's status bar (its header has no room): a smaller button, the same states. */
 export function SyncStatus({ compact }: { compact?: boolean } = {}) {
   const t = useTranslations("sync");
+  const f = useFormat();
   const user = useAccountUser();
   const { engine } = useAccountSync();
   const status = useStatus(engine);
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  // a dialog asked from the panel: drawn outside it (a press in a dialog is outside the popover, and would close both)
+  const [asking, setAsking] = useState<null | "reset" | number>(null);
+  const slow = useLate(status?.state === "syncing", SLOW_SYNC);
   useSyncToasts(engine);
   // (the editor says these itself: it has its own toasts)
   usePatternToasts(!compact);
@@ -160,6 +186,9 @@ export function SyncStatus({ compact }: { compact?: boolean } = {}) {
   }
   const state = status.state;
   const icon = state === "offline" ? "cloudOff" : state === "attention" || state === "notSynced" ? "cloudAlert" : state === "syncing" || state === "loading" ? "cloudUp" : "cloudDone";
+  // the account being read in full (first, or after a reset): nothing shows on the pages until it's here — its bar under
+  // the icon (no word: the slot never grows for it) and the label say how far it has come
+  const reading = state !== "offline" && state !== "notSynced" && state !== "attention" ? status.loading : null;
   const word = state === "offline" ? (status.pending ? t("offlineWaiting", { n: status.pending }) : t("offline"))
     : state === "notSynced" ? t("notSynced", { n: status.pending })
     : state === "attention" ? (status.stopped ? t(status.stopped === "session" ? "signInAgain" : "updateApp") : t("problemsN", { n: status.problems }))
@@ -167,26 +196,49 @@ export function SyncStatus({ compact }: { compact?: boolean } = {}) {
     : update ? t("update")
     : down.asking !== undefined ? t("picturesAsk")
     : null;
-  const label = word ?? (saving(copy) ? t(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total }) : downloading(down) ? t("downloading", { done: down.done, total: down.total }) : state === "syncing" ? t("syncing") : status.lastSynced ? t("syncedAt", { time: new Date(status.lastSynced).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }) : t("synced"));
+  const label = word ?? (reading ? loadingLabel(t, reading) : saving(copy) ? t(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total }) : downloading(down) ? t("downloading", { done: down.done, total: down.total }) : state === "syncing" ? t("syncing") : status.lastSynced ? t("syncedAt", { time: f.date(status.lastSynced, "time") }) : t("synced"));
   return (
     <span className={cx(s.slot, compact && s.compact)} data-testid="sync-status" data-state={state}>
       <DbNotice />
-      {word && <Tag tone={state === "attention" ? "danger" : "accent"} className={s.word} testId="sync-word">{word}</Tag>}
-      <IconButton ref={anchor} kind={compact ? "icon" : "badge"} label={label} testId="sync-button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <Icon name={icon} size={14} className={cx(state === "syncing" && s.syncing)} />
+      <IconButton ref={anchor} kind={compact && !word ? "icon" : "badge"} label={label}
+        tone={word ? (state === "attention" ? "danger" : "accent") : undefined} word={word ? <span data-testid="sync-word">{word}</span> : undefined} testId="sync-button" aria-expanded={open} className={cx(slow && s.syncing)} onClick={() => setOpen((o) => !o)}>
+        <Icon name={icon} size={14} />
       </IconButton>
-      <SaveBar copy={copy} down={down} />
+      <SaveBar copy={copy} down={down} loading={status.loading} />
       <Popover anchor={anchor} open={open} onClose={() => setOpen(false)} label={t("title")} testId="sync-panel">
-        <SyncPanel engine={engine!} status={status} down={down} />
+        <SyncPanel engine={engine!} status={status} down={down} onAsk={(a) => {
+          setOpen(false);
+          setAsking(a);
+        }} />
       </Popover>
+      {asking === "reset" && (
+        <Modal title={t("resetTitle")} narrow onClose={() => setAsking(null)} testId="sync-reset-dialog" buttons={[{ label: tc("cancel") }, {
+          label: t("resetConfirm"), danger: true, onClick: async () => {
+            try {
+              await engine!.reset();
+              resetting.add(engine!);
+              showToast(t("resetDone"));
+            } catch {
+              showToast(tc("notSaved"));
+            }
+          },
+        }]}>
+          <p>{status.pending ? t("resetBodyWaiting", { n: status.pending }) : t("resetBody")}</p>
+        </Modal>
+      )}
+      {typeof asking === "number" && (
+        <Modal title={t("discardTitle")} narrow onClose={() => setAsking(null)} buttons={[{ label: tc("cancel") }, { label: t("discardConfirm"), danger: true, onClick: () => engine!.discardProblem(asking) }]}>
+          <p>{t("discardBody")}</p>
+        </Modal>
+      )}
     </span>
   );
 }
 
-function SyncPanel({ engine, status, down }: { engine: SyncEngine; status: Status; down: BackfillState }) {
+function SyncPanel({ engine, status, down, onAsk }: { engine: SyncEngine; status: Status; down: BackfillState; onAsk: (what: "reset" | number) => void }) {
   const t = useTranslations("sync");
+  const f = useFormat();
   const tc = useTranslations("common");
-  const [asking, setAsking] = useState<null | "reset" | number>(null);
   const problems = engine.problems();
   const update = useSyncExternalStore(watchUpdate, updateReady, () => false);
   const [updating, setUpdating] = useState(false);
@@ -195,13 +247,22 @@ function SyncPanel({ engine, status, down }: { engine: SyncEngine; status: Statu
     void applyUpdate().catch(() => setUpdating(false));
   };
   const kinds = Object.entries(status.pendingByKind);
+  // syncing goes by itself: the button only when something is stuck (and trying again could help)
+  const stuck = status.state === "offline" || status.state === "notSynced" || (status.state === "attention" && !status.stopped);
   return (
     <div className={s.panel}>
       <div className={s.row}>
         <h3>{t("title")}</h3>
-        <Button size="sm" testId="sync-now" onClick={() => engine.wake()}>{t("syncNow")}</Button>
+        {stuck && <Button size="sm" testId="sync-now" onClick={() => engine.wake()}>{tc("tryAgain")}</Button>}
       </div>
-      <p className={s.muted}>{status.lastSynced ? t("lastSynced", { when: new Date(status.lastSynced).toLocaleString() }) : t("neverSynced")}</p>
+      <p className={s.muted}>{status.lastSynced ? t("lastSynced", { when: f.date(status.lastSynced, "dateTime") }) : t("neverSynced")}</p>
+      {status.loading && (
+        <div className={s.device} data-testid="sync-loading">
+          <h3>{t("loadingTitle")}</h3>
+          <Progress value={status.loading.done} max={status.loading.total ?? 0} label={loadingLabel(t, status.loading)} />
+          <p className={s.muted}>{status.loading.total ? t("loadingCount", { done: Math.min(status.loading.done, status.loading.total), total: status.loading.total }) : t("loadingStart")}</p>
+        </div>
+      )}
       {(status.stopped === "update_app" || update) && <Button size="sm" variant="primary" testId="sync-reload" busy={updating} onClick={reload}>{t("reload")}</Button>}
       {down.asking !== undefined && (
         <div className={s.device} data-testid="pictures-ask">
@@ -247,26 +308,46 @@ function SyncPanel({ engine, status, down }: { engine: SyncEngine; status: Statu
                   // dismissing a B2 or B4 loses nothing of what's here; a change that wasn't applied (B3) is asked about
                   p.notice && p.notice.kind !== "deletedElsewhere"
                     ? { label: t(p.notice.kind === "overridden" ? "keepMine" : "keepDeleted"), onClick: () => void engine.discardProblem(p.key!) }
-                    : { label: t("discard"), onClick: () => setAsking(p.key!) },
+                    : { label: t("discard"), onClick: () => onAsk(p.key!) },
                 ]} />
               </li>
             ))}
           </ul>
         </>
       )}
-      <Button size="sm" variant="ghost" testId="sync-reset" onClick={() => setAsking("reset")}>{t("reset")}</Button>
-      <DeviceSection className={s.thisDevice} />
-      {asking === "reset" && (
-        <Modal title={t("resetTitle")} narrow onClose={() => setAsking(null)} buttons={[{ label: tc("cancel") }, { label: t("resetConfirm"), danger: true, onClick: () => engine.reset() }]}>
-          <p>{status.pending ? t("resetBodyWaiting", { n: status.pending }) : t("resetBody")}</p>
-        </Modal>
-      )}
-      {typeof asking === "number" && (
-        <Modal title={t("discardTitle")} narrow onClose={() => setAsking(null)} buttons={[{ label: tc("cancel") }, { label: t("discardConfirm"), danger: true, onClick: () => engine.discardProblem(asking) }]}>
-          <p>{t("discardBody")}</p>
-        </Modal>
-      )}
+      <Card className={s.card}>
+        <DeviceSection footer={
+          <div className={s.reset}>
+            {/* it reads everything again from the account: not while offline */}
+            <Button size="sm" testId="sync-reset" disabled={status.state === "offline"} onClick={() => onAsk("reset")}><Icon name="rotate" size={14} />{t("reset")}</Button>
+            <p className={s.muted} data-testid="sync-reset-hint">{t(status.state === "offline" ? "resetOffline" : "resetHint")}</p>
+          </div>
+        } />
+      </Card>
+      <OtherDevices engine={engine} />
     </div>
+  );
+}
+
+/** The account's other devices (when there are any): what each calls itself, when it last synced, what it holds back. */
+function OtherDevices({ engine }: { engine: SyncEngine }) {
+  const t = useTranslations("sync");
+  const f = useFormat();
+  // "now" as the panel opened: a time shown doesn't change under the reader
+  const [now] = useState(Date.now);
+  const devices = engine.otherDevices();
+  if (!devices.length) return null;
+  return (
+    <Card title={t("otherDevices")} flush testId="other-devices" className={s.card}>
+      <ul className={s.devices}>
+        {devices.map((d) => (
+          <li key={d.id}>
+            <DeviceRow name={d.label} label={d.at ? t("deviceSeen", { when: f.ago(Math.min(d.at, now), now) }) : t("deviceNever")}
+              end={d.pending > 0 ? <Tag tone="accent">{t("deviceWaiting", { n: d.pending })}</Tag> : undefined} />
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 
@@ -310,6 +391,9 @@ function usePatternToasts(on: boolean) {
 
 const answer = (engine: SyncEngine, key: number, failed: string) => engine.answerProblem(key).catch(() => showToast(failed));
 
+/** Engines reset from this tab whose read hasn't finished: told once it has. */
+const resetting = new WeakSet<SyncEngine>();
+
 /** The problems this page has said already (by engine): the toast is a view of the entry, said once per tab. */
 const said = new WeakMap<SyncEngine, Set<number>>();
 
@@ -349,6 +433,10 @@ function useSyncToasts(engine: SyncEngine | null) {
     });
     const offStatus = engine.onStatus(() => {
       sayProblems();
+      if (resetting.has(engine) && !engine.status().loading) {
+        resetting.delete(engine);
+        showToast(t("resetLoaded"));
+      }
       const said = netMoment(net, engine.status());
       if (said === "wentOffline") showToast(accountSync.get().installed ? t("wentOffline") : t("wentOfflineTab"));
       else if (said) showToast(t("backOnline", { n: said.backOnline }));

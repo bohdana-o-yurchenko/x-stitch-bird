@@ -8,9 +8,11 @@ import type { KeyDraft } from "@/editor/actions/keyEntries";
 import { runFindBlends, type BlendSuggestionView } from "@/editor/heavy";
 import { Swatch, ui } from "../../common/widgets";
 import { Button, Disclosure } from "../../kit";
+import { useFormat } from "../../common/useFormat";
 
 /** Suggests two DMC threads whose blend matches a colour (SPEC §8); folded away until wanted. */
 export function BlendFinder({ onPick }: { onPick: (slots: KeyDraft["slots"]) => void }) {
+  const fmt = useFormat();
   const t = useTranslations("keyDialog");
   const [target, setTarget] = useState("#8E6FA8");
   const [found, setFound] = useState<BlendSuggestionView[] | null>(null);
@@ -27,7 +29,7 @@ export function BlendFinder({ onPick }: { onPick: (slots: KeyDraft["slots"]) => 
           <span className={ui.swatch} style={{ background: target }} />
           <Swatch entry={makeBlendColor(scratch, "blend:tmp", { parts: [{ id: f.a.id, n: 1 }, { id: f.b.id, n: 1 }] })} />
           <b>{`${f.a.code} + ${f.b.code}`}</b>
-          <span className={ui.hint} style={{ marginLeft: "auto" }}>{`ΔE ${f.deltaE.toFixed(1)}`}</span>
+          <span className={ui.hint} style={{ marginLeft: "auto" }}>{`ΔE ${fmt.number(f.deltaE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`}</span>
         </button>
       ))}
     </Disclosure>

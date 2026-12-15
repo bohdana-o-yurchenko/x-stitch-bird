@@ -1,6 +1,9 @@
 import type { ItemKindId } from "@/core/items/items";
 import { MemoryStore, type LocalStore } from "@/core/sync/store";
 import { deviceLabel, openOwnerDb, syncApi } from "@/persistence";
+
+/** What this browser calls itself ("Mac · Chrome"): the sync panel names this device with it. */
+export { deviceLabel };
 import { bringIn, GUEST_KINDS, legacyItems } from "./adopt";
 import { retiredStorage } from "@/core/storageKey";
 import type { SyncEngine, Transport } from "./engine";

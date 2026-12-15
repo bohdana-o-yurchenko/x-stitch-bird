@@ -11,10 +11,9 @@ import { cx } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import { useCost } from "../prices/CostLine";
 import { PricesDialog } from "../prices/PricesDialog";
-import { money } from "../prices/usePrices";
 import { StitchesPlan } from "./Progress";
 import s from "./projects.module.css";
-import { controlClass } from "../kit";
+import { Button, controlClass, formatDate, formatMoney, formatNumber } from "../kit";
 import { NAME } from "@/core/text/limits";
 
 type Sums = { label: "toBuy" | "all"; lines: PriceLine[] }[];
@@ -40,18 +39,18 @@ export function ProjectInfo({ p, pattern, canEdit, sums }: { p: Project; pattern
   const th = useTranslations("home");
   const tp = useTranslations("prices");
   const locale = useLocale();
-  const cost = useCost(sums ?? null);
+  const cost = useCost(p, sums ?? null);
   const [pricing, setPricing] = useState(false);
-  const n = (v: number) => v.toLocaleString(locale);
-  const day = (ms: number) => new Date(ms).toLocaleDateString(locale);
+  const n = (v: number) => formatNumber(v, locale);
+  const day = (ms: number) => formatDate(ms, "day", locale);
   const total = totalOf(p);
   const typed = !p.patternId && !p.file;
   const size = pattern ?? p.file;
   const price = (label: "toBuy" | "all") => {
     if (!cost) return "\u00a0";
-    if (!cost.set) return label === "toBuy" && canEdit ? <Edit onClick={() => setPricing(true)} empty testId="project-prices">{tp("setPrices")}</Edit> : <span className={s.factsMuted}>—</span>;
+    if (!cost.set) return label === "toBuy" && canEdit ? <Button size="sm" onClick={() => setPricing(true)} testId="project-prices">{tp("setPrices")}</Button> : <span className={s.factsMuted}>—</span>;
     const c = cost.costs.find((x) => x.label === label)!.cost;
-    const text = <>≈ {money(c.total, cost.prices.currency, locale)}{c.unpriced > 0 && <span className={s.factsMuted}> · {tp("unpriced", { n: c.unpriced })}</span>}</>;
+    const text = <>≈ {formatMoney(c.total, cost.prices.currency, locale)}{c.unpriced > 0 && <span className={s.factsMuted}> · {tp("unpriced", { n: c.unpriced })}</span>}</>;
     return canEdit ? <Edit onClick={() => setPricing(true)} title={tp("open")} testId={label === "toBuy" ? "project-prices" : undefined}>{text}</Edit> : text;
   };
   return (
@@ -84,15 +83,15 @@ export function ProjectInfo({ p, pattern, canEdit, sums }: { p: Project; pattern
           </>
         )}
       </dl>
-      {pricing && cost && <PricesDialog prices={cost.prices} keys={cost.keys} onClose={() => setPricing(false)} />}
+      {pricing && cost && <PricesDialog project={p} lines={cost.lines} onClose={() => setPricing(false)} />}
     </>
   );
 }
 
 /** A value that opens what changes it (a click), ✎ on hover — as InlineText. */
-function Edit({ onClick, title, empty, testId, children }: { onClick: () => void; title?: string; empty?: boolean; testId?: string; children: ReactNode }) {
+function Edit({ onClick, title, testId, children }: { onClick: () => void; title?: string; testId?: string; children: ReactNode }) {
   return (
-    <button type="button" className={cx(s.inline, empty && s.inlineEmpty)} title={title} onClick={onClick} data-testid={testId}>
+    <button type="button" className={cx(s.inline, s.opens)} title={title} onClick={onClick} data-testid={testId}>
       <span>{children}</span>
       <Icon name="pencil" size={13} />
     </button>

@@ -26,7 +26,7 @@ import { HomeFooter } from "./HomeHeader";
 import { Tile, TopCard, TopCards, usePreview } from "../common/Tiles";
 import { useChoice } from "../threads/useChoice";
 import s from "./home.module.css";
-import { Button, buttonClass, Card, cx, controlClass, fieldClass, iconButtonClass, Menu, Preview, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
+import { Button, buttonClass, Card, cx, controlClass, fieldClass, iconButtonClass, Menu, Preview, RowsSkeleton, SearchField, Select, TileGridSkeleton, formatAgo, formatNumber } from "../kit";
 import { NAME } from "@/core/text/limits";
 
 type Current = NonNullable<Awaited<ReturnType<Library["current"]>>>;
@@ -183,11 +183,7 @@ function useAgo(time: number): string {
   const locale = useLocale();
   // "now" as the page was opened: a time shown doesn't change under the reader
   const [now] = useState(Date.now);
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-  const s = (time - now) / 1000;
-  for (const [unit, size] of [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]] as const)
-    if (Math.abs(s) >= size) return rtf.format(Math.round(s / size), unit);
-  return rtf.format(0, "minute");
+  return formatAgo(time, now, locale);
 }
 
 /**
@@ -332,7 +328,7 @@ function PatternLine({ p, lib }: { p: PatternSummary; lib: Library }) {
   const locale = useLocale();
   const d = useDetails(lib, p);
   const ago = useAgo(p.updatedAt);
-  const n = (v: number) => v.toLocaleString(locale);
+  const n = (v: number) => formatNumber(v, locale);
   return <span className={s.lineFact} data-testid="home-facts">{[p.designer, t("size", { w: p.w, h: p.h }), d && t("factColours", { colours: d.colours, stitches: n(d.stitches) }), t("factEdited", { when: ago })].filter(Boolean).join(" · ")}</span>;
 }
 

@@ -73,10 +73,13 @@ describe("the sync routes' contract", () => {
     await send("PUT", "stash", RECORDS.stash.id, 0, RECORDS.stash);
     await patterns.putPattern(h.user, { app: "xbird", v: 4, id: "p1", name: "Bird", w: 5, h: 5, count: 14, strands: 2, fabric: "#ffffff", pal: [], blends: {}, combos: {}, customs: {}, s: "", b: "", back: [] } as never);
     const page = await pulled();
-    expect(Object.keys(page).sort()).toEqual(["devices", "more", "next", "patterns", "records"]);
+    expect(Object.keys(page).sort()).toEqual(["devices", "more", "next", "patterns", "records", "seen", "total"]);
+    // a full read says its size (the device's progress); a later pull doesn't
+    expect(page.total).toBe(2);
     expect(Object.keys(page.records[0]).sort()).toEqual(RECORD_KEYS);
     expect(Object.keys(page.patterns[0]).sort()).toEqual(["deleted", "header", "id", "rev", "seq", "summary"]);
     expect([page.next, page.more]).toEqual([2, false]);
     expect(await pulled(2)).toMatchObject({ records: [], patterns: [], next: 2, more: false });
+    expect(await pulled(2)).not.toHaveProperty("total");
   });
 });

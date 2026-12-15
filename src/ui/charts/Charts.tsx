@@ -2,7 +2,9 @@
 
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { cx } from "../common/widgets";
+import { useFormat } from "../common/useFormat";
 import s from "./charts.module.css";
+import { formatDate, formatNumber } from "../kit";
 
 /** Where a hint at `left` sits so the chart doesn't cut it: its side near an edge (the hint is about 140 px wide). */
 const tipSide = (left: number, width: number): "start" | "mid" | "end" => (left < 80 ? "start" : left > width - 80 ? "end" : "mid");
@@ -21,7 +23,7 @@ function ticks(max: number, n = 4): number[] {
   const raw = max / n, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= raw)!;
   return Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
 }
-const short = (n: number) => (n >= 10_000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(Math.round(n)));
+const short = (n: number, locale: string) => (n >= 10_000 ? `${formatNumber(Math.round(n / 1000), locale)}k` : n >= 1000 ? `${formatNumber(n / 1000, locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}k` : formatNumber(Math.round(n), locale));
 
 /** The chart's width, kept up to date as its box changes. */
 function useWidth() {
@@ -91,10 +93,10 @@ export function ProgressLine({ points, forecast, target, paused = [], onPick, la
         {ys.map((v) => (
           <g key={v}>
             <line className={s.grid} x1={PAD.l} x2={w - PAD.r} y1={Y(v)} y2={Y(v)} />
-            <text className={s.axis} x={PAD.l - 8} y={Y(v) + 4} textAnchor="end">{short(v)}</text>
+            <text className={s.axis} x={PAD.l - 8} y={Y(v) + 4} textAnchor="end">{short(v, locale)}</text>
           </g>
         ))}
-        {xTicks.map((d) => <text key={d} className={s.axis} x={X(d)} y={H - 6} textAnchor="middle">{new Date(ms(d)).toLocaleDateString(locale, { month: "short", ...(x1 - x0 > 330 * 86_400_000 ? { year: "2-digit" } : {}) })}</text>)}
+        {xTicks.map((d) => <text key={d} className={s.axis} x={X(d)} y={H - 6} textAnchor="middle">{formatDate(d, "monthShort", locale, { year: x1 - x0 > 330 * 86_400_000 })}</text>)}
         {paused.map(([a, b]) => <rect key={a} className={s.paused} x={X(a)} y={PAD.t} width={Math.max(1, X(b) - X(a))} height={H - PAD.t - PAD.b} />)}
         {forecast && last && target && (clipped ? (
           <line className={s.forecast} x1={X(last.day)} y1={Y(last.value)} x2={w - PAD.r} y2={Y(atEdge)} />
@@ -131,6 +133,7 @@ export interface Bar {
  * "other").
  */
 export function Bars({ bars, series, label }: { bars: Bar[]; series?: { key: string; name: string }[]; label: string }) {
+  const { locale } = useFormat();
   const { ref, w } = useWidth();
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(1, ...bars.map((b) => b.parts.reduce((n, p) => n + p.value, 0)));
@@ -149,7 +152,7 @@ export function Bars({ bars, series, label }: { bars: Bar[]; series?: { key: str
         {ys.map((v) => (
           <g key={v}>
             <line className={s.grid} x1={PAD.l} x2={w - PAD.r} y1={Y(v)} y2={Y(v)} />
-            <text className={s.axis} x={PAD.l - 8} y={Y(v) + 4} textAnchor="end">{short(v)}</text>
+            <text className={s.axis} x={PAD.l - 8} y={Y(v) + 4} textAnchor="end">{short(v, locale)}</text>
           </g>
         ))}
         {bars.map((b, i) => {

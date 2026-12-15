@@ -478,3 +478,69 @@ describe("pattern rows in the pull (B69 H3)", () => {
     expect(e.metaNow().cursor).toBe(2);
   });
 });
+
+describe("reset and the full read (§11.3)", () => {
+  /** A BroadcastChannel between one browser's tabs, in memory. */
+  function hub() {
+    const tabs = new Map<number, (m: unknown) => void>();
+    return (tab: number) => ({
+      post: (m: unknown) => tabs.forEach((f, other) => other !== tab && f(structuredClone(m))),
+      listen: (f: (m: unknown) => void) => {
+        tabs.set(tab, f);
+        return () => void tabs.delete(tab);
+      },
+    });
+  }
+  const heard = () => new Promise((r) => setTimeout(r, 0));
+
+  it("reset from a tab that doesn't sync: the syncing tab wipes and reads it all again; both wait, then both have it", async () => {
+    const s = new SyncServer(), a = device(s);
+    await a.ready();
+    for (let i = 0; i < 3; i++) await a.e.apply("stash", `stash:dmc:${i}`, "stash.step", [{ what: "thread", ref: `dmc:${i}` }, "skein", 1, DMC]);
+    await a.e.sync();
+
+    const store = new MemoryStore(), channel = hub();
+    let lead = () => {};
+    const tab = (n: number, lock: (f: () => void) => void) => {
+      let e: SyncEngine | null = null;
+      const t = () => s.transport(e!.clientId);
+      e = new SyncEngine({ store, kinds: ["stash"], setTimeout: () => null, clearTimeout: () => {}, random: () => 0.5, channel: channel(n), lock,
+        transport: { pull: (x, o) => t().pull(x, o), put: (...x) => t().put(...x), del: (...x) => t().del(...x) } });
+      return e;
+    };
+    const leader = tab(0, (f) => (lead = f)), other = tab(1, () => {});
+    await Promise.all([leader.ready, other.ready]);
+    lead();
+    expect(other.status().loading).toEqual({ done: 0, total: null });
+    await leader.sync();
+    await heard();
+    expect([leader.items("stash").size, other.hasKind("stash"), other.items("stash").size]).toEqual([3, true, 3]);
+    expect(other.status().loading).toBeNull();
+
+    await other.reset();
+    expect([leader.hasKind("stash"), other.hasKind("stash")]).toEqual([false, false]);
+    expect(leader.status().loading).toEqual({ done: 0, total: null });
+    await leader.sync();
+    await heard();
+    expect([leader.items("stash").size, other.hasKind("stash"), other.items("stash").size]).toEqual([3, true, 3]);
+    expect([leader.status().loading, other.status().loading]).toEqual([null, null]);
+    // the cursor read again from 0: nothing left behind in the store
+    expect((await store.load()).records).toHaveLength(3);
+  });
+
+  it("the full read's progress: rows read of the total, kept page by page", async () => {
+    const s = new SyncServer(), a = device(s);
+    await a.ready();
+    for (let i = 0; i < 3; i++) await a.e.apply("stash", `stash:dmc:${i}`, "stash.step", [{ what: "thread", ref: `dmc:${i}` }, "skein", 1, DMC]);
+    await a.e.sync();
+    s.page = 1;
+    const b = device(s);
+    await b.ready();
+    const seen: unknown[] = [];
+    b.e.onStatus(() => seen.push(b.e.status().loading));
+    await b.e.sync();
+    expect(seen).toContainEqual({ done: 1, total: 3 });
+    expect(seen).toContainEqual({ done: 2, total: 3 });
+    expect(b.e.status().loading).toBeNull();
+  });
+});

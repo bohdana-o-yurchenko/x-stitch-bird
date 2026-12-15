@@ -13,6 +13,7 @@ import { useEntryLabel } from "../i18n/labels";
 import side from "../side/side.module.css";
 import s from "./replaceKey.module.css";
 import { SearchField } from "../kit";
+import { useFormat } from "../common/useFormat";
 
 const UNIT = { thread: "cell", combo: "cell", bead: "bead", back: "segment", knot: "knot", special: "special" } as const;
 /** From this many entries on, a list gets its search box and kind groups (as the key does). */
@@ -88,6 +89,7 @@ function EntryList({ heading, entries, value, onChange, counts, onConfirm, autoF
   testId: string;
   empty?: string;
 }) {
+  const f = useFormat();
   const t = useTranslations("key");
   const tc = useTranslations("common");
   const ed = useEditor();
@@ -154,7 +156,7 @@ function EntryList({ heading, entries, value, onChange, counts, onConfirm, autoF
         </div>
         {n !== undefined && (
           <div className={side.num}>
-            {n.toLocaleString()}
+            {f.number(n)}
             <div className={side.sub}>{t(`unit.${isPointBead(e) ? "bead" : UNIT[e.t]}`, { count: n })}</div>
           </div>
         )}

@@ -2,54 +2,72 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { byGram, CURRENCIES, CUT_KEYS, keyLabel, type Currency, type Prices } from "@/core/stash/prices";
-import { pricesStore } from "@/editor/prices";
+import { keysOf, priceOf, type PriceLine, type PricePer } from "@/core/stash/prices";
+import { CURRENCIES, PRICE_TABLES, type Currency, type PriceTable, type ProjectPrices } from "@/core/projects/projectPrices";
+import type { Project } from "@/core/projects/projects";
+import { projectsStore } from "@/editor/projects";
 import { Modal, ui } from "../common/widgets";
 import { showToast } from "../common/PageToast";
-import { NumberField, Select } from "../kit";
-import { currencySign } from "./usePrices";
+import { currencySign, NumberField, Select } from "../kit";
+import { DEFAULT_CURRENCY } from "./CostLine";
 import s from "./prices.module.css";
 
-type Table = "floss" | "beads" | "fabric";
+type Table = PriceTable | "fabric";
+const SECTIONS: readonly Table[] = ["floss", "beads", "own", "fabric", "items"];
+const rowKey = (l: Pick<PriceLine, "table" | "key">) => `${l.table}|${l.key}`;
 
-/** A table as typed: "" for no price. */
-const typed = (t: Record<string, number>) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, String(v)]));
-function kept(t: Record<string, string>): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const [k, v] of Object.entries(t)) {
-    const n = Number(v.replace(",", "."));
-    if (n > 0) out[k] = Math.round(n * 100) / 100;
-  }
-  return out;
+/** A price as typed: "" for none; a kept number: over 0, to the cent. */
+function kept(v: string | undefined): number | undefined {
+  const n = Number((v ?? "").replace(",", "."));
+  return n > 0 ? Math.round(n * 100) / 100 : undefined;
 }
 
 /**
- * Prices (BACKLOG B56), one dialog: the currency; a skein of each floss brand, a pack of each bead series (a gram of
- * Preciosa), a piece of each usual cut of fabric. Shown: the brands and series that what's being priced uses (`keys`),
- * and any already priced; DMC always. Empty: no price.
+ * A project's prices (BACKLOG B56), one dialog: its currency; a skein of each library floss brand it uses, a pack of
+ * each bead series (a gram of Preciosa); each own colour and each checklist thing on its own; one price for its
+ * fabric or blank. Only what the project uses (`lines`) is shown. Empty: no price.
  */
-export function PricesDialog({ prices, keys, onClose }: { prices: Prices; keys: { floss: string[]; beads: string[] }; onClose: () => void }) {
+export function PricesDialog({ project, lines, onClose }: { project: Project; lines: readonly PriceLine[]; onClose: () => void }) {
   const t = useTranslations("prices");
   const locale = useLocale();
-  const [currency, setCurrency] = useState<Currency>(prices.currency);
-  const [draft, setDraft] = useState<Record<Table, Record<string, string>>>({ floss: typed(prices.floss), beads: typed(prices.beads), fabric: typed(prices.fabric) });
-  const shown = (table: "floss" | "beads", always: string[]) => [...new Set([...always, ...keys[table], ...Object.keys(prices[table])])].sort((a, b) => a.localeCompare(b));
-  const unit = (per: string) => t("unit", { currency: currencySign(currency, locale), per });
-  const set = (table: Table, key: string) => (v: string) => setDraft((d) => ({ ...d, [table]: { ...d[table], [key]: v } }));
-  const row = (table: Table, key: string, label: string, per: string) => (
-    <label key={key} className={s.row}>
-      <span className={s.name}>{label}</span>
-      <NumberField size="md" min={0} step="any" inputMode="decimal" value={draft[table][key] ?? ""} onChange={set(table, key)} label={`${label}, ${unit(per)}`} testId={`price-${table}-${key}`} />
-      <span className={s.per}>{unit(per)}</span>
-    </label>
-  );
+  const now = project.prices;
+  const [currency, setCurrency] = useState<Currency>(now?.currency ?? DEFAULT_CURRENCY);
+  const rows = keysOf(lines);
+  const [draft, setDraft] = useState<Record<string, string>>(() =>
+    Object.fromEntries(SECTIONS.flatMap((table) => rows[table].map((l) => [rowKey(l), String(priceOf(now, l) ?? "")]))));
+  const unit = (per?: PricePer) => (per ? t("unit", { currency: currencySign(currency, locale), per: t(`per_${per}`) }) : currencySign(currency, locale));
+
+  const row = (l: PriceLine) => {
+    const label = l.table === "fabric" ? t("fabricPiece") : l.label;
+    const k = rowKey(l);
+    return (
+      <label key={k} className={s.row}>
+        <span className={s.name} title={label}>{label}</span>
+        <NumberField size="md" min={0} step="any" inputMode="decimal" value={draft[k] ?? ""} onChange={(v) => setDraft((d) => ({ ...d, [k]: v }))}
+          label={`${label}, ${unit(l.per)}`} testId={`price-${l.table}-${l.key || "piece"}`} />
+        <span className={s.per}>{unit(l.per)}</span>
+      </label>
+    );
+  };
+
   const save = async () => {
-    const next: Prices = { ...prices, currency, floss: kept(draft.floss), beads: kept(draft.beads), fabric: kept(draft.fabric) };
-    const ok = await pricesStore.set(next);
+    // what it uses now, as typed; prices of things it no longer uses are kept (they come back with them)
+    const next: ProjectPrices = { currency };
+    for (const table of PRICE_TABLES) {
+      const m: Record<string, number> = { ...now?.[table] };
+      for (const l of rows[table]) {
+        const v = kept(draft[rowKey(l)]);
+        if (v === undefined) delete m[l.key];
+        else m[l.key] = v;
+      }
+      if (Object.keys(m).length) next[table] = m;
+    }
+    const fabric = rows.fabric.length ? kept(draft[rowKey(rows.fabric[0]!)]) : now?.fabric;
+    if (fabric !== undefined) next.fabric = fabric;
+    const ok = await projectsStore.update(project.id, { prices: next });
     showToast(ok ? t("saved") : t("notSaved"));
     return ok;
   };
-  const beads = shown("beads", []);
 
   return (
     <Modal title={t("title")} onClose={onClose} testId="prices-dialog"
@@ -60,18 +78,12 @@ export function PricesDialog({ prices, keys, onClose }: { prices: Prices; keys: 
         <Select size="md" className={s.wide} value={currency} onChange={(v) => setCurrency(v as Currency)} testId="prices-currency"
           options={CURRENCIES.map((c) => ({ value: c, label: `${currencySign(c, locale)} · ${c}` }))} />
       </label>
-
-      <h3 className={s.head}>{t("floss")}</h3>
-      {shown("floss", ["DMC"]).map((k) => row("floss", k, k, t("perSkein")))}
-
-      <h3 className={s.head}>{t("beads")}</h3>
-      {beads.length ? beads.map((k) => row("beads", k, keyLabel(k), t(byGram(k) ? "perGram" : "perPack"))) : <p className={ui.hint}>{t("noBeads")}</p>}
-
-      <h3 className={s.head}>{t("fabric")}</h3>
-      {CUT_KEYS.map((k) => {
-        const [w, h] = k.split("x");
-        return row("fabric", k, t("cut", { w: w!, h: h! }), t("perPiece"));
-      })}
+      {SECTIONS.map((table) => rows[table].length > 0 && (
+        <section key={table}>
+          <h3 className={s.head}>{t(`section_${table}`)}</h3>
+          {rows[table].map(row)}
+        </section>
+      ))}
     </Modal>
   );
 }

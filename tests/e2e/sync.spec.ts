@@ -15,6 +15,7 @@ async function prepare(context: BrowserContext, view?: string) {
 
 async function openBlack(page: Page) {
   await page.goto("/en/threads");
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^DMC\b/ }).click();
   await page.getByTestId("thread-search").fill("310");
   await page.getByTestId("thread-list").getByText("310", { exact: true }).first().click();
   await expect(page.getByTestId("stash-section")).toBeVisible();
@@ -73,28 +74,31 @@ test("the editor says the sync's moments too: offline, as a toast (mobile 1.5)",
   await expect(page.getByTestId("page-toast")).toContainText("Offline — changes wait until you're back");
 });
 
-test("This device says whether the browser keeps its copy — and asks again once installed (mobile 1.11)", async ({ page, context }) => {
+test("the browser is asked to keep this device's copy — and asked again once installed (mobile 1.11)", async ({ page, context }) => {
   await prepare(context);
   await context.addInitScript(() => {
-    let granted = false;
     (window as unknown as { __asked: number }).__asked = 0;
-    Object.defineProperty(navigator, "storage", { configurable: true, value: { persisted: async () => granted, persist: async () => { (window as unknown as { __asked: number }).__asked++; return false; }, estimate: async () => ({}) } });
-    (window as unknown as { grant: () => void }).grant = () => { granted = true; };
+    Object.defineProperty(navigator, "storage", { configurable: true, value: { persisted: async () => false, persist: async () => { (window as unknown as { __asked: number }).__asked++; return false; }, estimate: async () => ({}) } });
   });
   await signedInAccount(context);
   await page.goto("/en/threads");
+  const asked = () => page.evaluate(() => (window as unknown as { __asked: number }).__asked);
+  await expect.poll(asked).toBeGreaterThan(0);
+  const before = await asked();
+  // installed: the browser may grant now what it refused in a tab
+  await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+  await expect.poll(asked).toBeGreaterThan(before);
+});
+
+test("Reset this device waits for the internet: off while offline, and says why", async ({ page, context }) => {
+  await prepare(context);
+  await signedInAccount(context);
+  await openBlack(page);
+  await context.setOffline(true);
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "offline");
   await page.getByTestId("sync-button").click();
-  await expect(page.getByTestId("device-storage")).toHaveAttribute("data-kept", "mayClear");
-  await expect(page.getByTestId("device-storage")).toContainText("may clear");
-  expect(await page.evaluate(() => (window as unknown as { __asked: number }).__asked)).toBeGreaterThan(0);
-  // installed: the browser grants it now
-  await page.evaluate(() => {
-    (window as unknown as { grant: () => void }).grant();
-    window.dispatchEvent(new Event("appinstalled"));
-  });
-  await page.keyboard.press("Escape");
-  await page.getByTestId("sync-button").click();
-  await expect(page.getByTestId("device-storage")).toHaveAttribute("data-kept", "kept");
+  await expect(page.getByTestId("sync-reset")).toBeDisabled();
+  await expect(page.getByTestId("sync-reset-hint")).toContainText("offline");
 });
 
 test("a change the account refuses is set aside in Problems — toast, word, and the list — and the screen goes back", async ({ page, context }) => {
@@ -166,7 +170,27 @@ test("Reset this device: read again from the account", async ({ page, context })
   await expect(page.getByTestId("stash-section").getByTestId("stash-amount")).toContainText("4");
   await page.getByTestId("sync-button").click();
   await page.getByTestId("sync-reset").click();
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  // the dialog stands on its own: a press in it doesn't close it with the panel
+  const dialog = page.getByTestId("sync-reset-dialog");
+  await dialog.getByRole("heading").click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toBeVisible();
+  // the read again held: its progress shows on the status icon and in its panel
+  let release = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await page.route(/\/api\/sync\/pull/, async (r) => {
+    await held;
+    await r.fallback();
+  });
+  await dialog.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(page.getByTestId("page-toast")).toContainText("This device is reset");
+  await expect(page.getByTestId("loading-bar")).toBeVisible();
+  await expect(page.getByTestId("sync-button")).toHaveAccessibleName(/Reading your account|Loading/);
+  await page.getByTestId("sync-button").click();
+  await expect(page.getByTestId("sync-loading")).toBeVisible();
+  release();
+  await expect(page.getByTestId("page-toast")).toContainText("Everything is back on this device", { timeout: 15_000 });
+  await expect(page.getByTestId("loading-bar")).toHaveCount(0);
   await expect(page.getByTestId("stash-section").getByTestId("stash-amount")).toContainText("4");
 });
 

@@ -10,9 +10,11 @@ import { Section } from "./Section";
 import s from "./side.module.css";
 import { Button, Preview, RowsSkeleton } from "../kit";
 import { Async } from "../common/Async";
+import { useFormat } from "../common/useFormat";
 
 /** Versions (SPEC §15.7, §15.17, §15.32): the time spent on the pattern, then its automatic copies, newest first, each with Restore. */
 export function VersionsPanel() {
+  const f = useFormat();
   const t = useTranslations();
   const run = useCommand();
   const ed = useEditor();
@@ -41,7 +43,7 @@ export function VersionsPanel() {
           <div key={sn.time} className={s.version}>
             {sn.thumb && <Preview className={s.versionThumb} src={sn.thumb} pixelated />}
             <span className={ui.hint} style={{ flex: 1 }}>
-              {t("snapshots.row", { time: new Date(sn.time).toLocaleString(), reason: t(`snapshots.reason.${sn.reason}`), w: sn.w, h: sn.h })}
+              {t("snapshots.row", { time: f.date(sn.time, "dateTime"), reason: t(`snapshots.reason.${sn.reason}`), w: sn.w, h: sn.h })}
             </span>
             <Button size="sm" onClick={() => run("snapshot.restore", sn.time)}>{t("dialogs.restore")}</Button>
           </div>

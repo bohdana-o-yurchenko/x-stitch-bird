@@ -1,4 +1,4 @@
-import { ITEM_KINDS, type ItemKindId } from "../../src/core/items/items";
+import { isItemId, ITEM_KINDS, type ItemKindId } from "../../src/core/items/items";
 import type { Answer } from "../../src/core/sync/classify";
 import type { PullPage, SyncRecord } from "../../src/core/sync/records";
 import type { Item } from "../../src/core/sync/rebase";
@@ -15,6 +15,8 @@ type PatternDoc = { id: string; name: string; w: number; h: number } & Record<st
 export type Fate = "ok" | "drop" | "lose" | "error";
 
 export class SyncServer {
+  /** Rows a pull page holds (tests of a read over several pages make it small). */
+  page = 1000;
   rows = new Map<string, Row>();
   seq = 0;
   /** The changes the server applied, by id (the fuzz test's "reflected"). */
@@ -47,15 +49,17 @@ export class SyncServer {
 
   private key = (k: string, id: string) => `${k}/${id}`;
 
-  pull(since: number, limit = 1000): PullPage {
+  pull(since: number, limit = this.page): PullPage {
     const records = [...this.rows.values()].map((r) => ({ seq: r.seq, record: r, pattern: null }));
     const patterns = [...this.patterns.values()].map((p) => ({ seq: p.seq, record: null, pattern: { id: p.id, rev: p.rev, seq: p.seq, deleted: p.deleted, header: null, ...(p.deleted ? {} : { summary: this.summaryOf(p) }) } }));
     const all = [...records, ...patterns].filter((r) => r.seq > since).sort((a, b) => a.seq - b.seq);
     const page = all.slice(0, limit);
-    return { records: page.flatMap((r) => (r.record ? [{ ...r.record }] : [])), patterns: page.flatMap((r) => (r.pattern ? [r.pattern] : [])), next: page.length ? page[page.length - 1]!.seq : since, more: all.length > limit };
+    return { records: page.flatMap((r) => (r.record ? [{ ...r.record }] : [])), patterns: page.flatMap((r) => (r.pattern ? [r.pattern] : [])), next: page.length ? page[page.length - 1]!.seq : since, more: all.length > limit, ...(since === 0 ? { total: all.length } : {}) };
   }
 
   push(kind: ItemKindId, id: string, data: Item | null, baseRev: number, changeIds: string[], clientId: string): Answer {
+    // as the real route (`badId`): an id it can't store is refused
+    if (!isItemId(id)) return { status: 400, body: { error: "invalid" } };
     const now = this.rows.get(this.key(kind, id)), changeId = changeIds[changeIds.length - 1]!;
     const plain = (r: Row): SyncRecord => ({ ...r });
     if (now && now.recent.includes(changeId)) return { status: 200, body: plain(now) };

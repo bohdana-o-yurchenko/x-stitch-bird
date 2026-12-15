@@ -5,6 +5,7 @@ import type { Pattern } from "../pattern/types";
 import { canonicalFabricId } from "../fabrics/fabrics";
 import { fields, keepUnknown } from "../items/unknown";
 import { NAME, NOTE, storedText, type Writing } from "../text/limits";
+import { cleanProjectPrices, type ProjectPrices } from "./projectPrices";
 
 /*
  * Projects (SPEC §15.71): a pattern being stitched — its status, and where each material comes from: the kit or one's
@@ -228,6 +229,8 @@ export interface Project {
   /** Things to get for this project — a frame, a charm (premobile §2); order as added. */
   checklist?: CheckItem[];
   note?: string;
+  /** What its things cost (B56): its own currency, only what it uses. */
+  prices?: ProjectPrices;
   needs: Needs | null;
   /** When the needs were worked out: the pattern's last change then (ms). */
   needsAt?: number;
@@ -386,7 +389,7 @@ function cleanChecklist(v: unknown, write?: Writing): CheckItem[] {
 
 const PROJECT_FIELDS = fields(
   "id", "name", "patternId", "file", "fabric", "image", "status", "sources", "overrides", "extra", "subs", "rank", "pins", "starred", "maker",
-  "stitches", "events", "checklist", "note", "needs", "needsAt", "created", "started", "finished",
+  "stitches", "events", "checklist", "note", "prices", "needs", "needsAt", "created", "started", "finished",
 );
 
 /** A project as stored, cleaned; null when it isn't one. Fields of a newer app are kept (B68 §7.5). */
@@ -406,6 +409,7 @@ export function cleanProject(v: unknown, write?: Writing): Project | null {
   const needs = p.needs === null || p.needs === undefined ? null : cleanNeeds(p.needs);
   const file = cleanFile(p.file), fabric = cleanFabric(p.fabric, write);
   const checklist = cleanChecklist(p.checklist, write);
+  const prices = cleanProjectPrices(p.prices);
   const created = ms(p.created);
   if (!overrides || !extra || !pins || !subs || (p.needs && !needs) || created === null) return null;
   const opt = (k: "note" | "maker") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: storedText(p[k] as string, k === "maker" ? NAME : NOTE, write, k) } : {});
@@ -415,6 +419,6 @@ export function cleanProject(v: unknown, write?: Writing): Project | null {
     sources: { floss: s.floss as Source, beads: s.beads as Source },
     overrides, extra, ...(Object.keys(pins).length ? { pins } : {}), ...(Object.keys(subs).length ? { subs } : {}), ...rank, ...stitches,
     ...(p.starred === true ? { starred: true } : {}), ...(events.length ? { events: events as { day: string; status: Status }[] } : {}),
-    ...(checklist.length ? { checklist } : {}), ...opt("maker"), ...opt("note"), needs, ...time("needsAt"), created, ...time("started"), ...time("finished"),
+    ...(checklist.length ? { checklist } : {}), ...opt("maker"), ...opt("note"), ...(prices ? { prices } : {}), needs, ...time("needsAt"), created, ...time("started"), ...time("finished"),
   }, PROJECT_FIELDS);
 }

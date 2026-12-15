@@ -8,7 +8,7 @@ import type { Project } from "@/core/projects/projects";
 import { useProgressOf } from "./Progress";
 import { ShareDialog } from "./Share";
 import s from "./projects.module.css";
-import { Button } from "../kit";
+import { Button, formatDate, formatNumber } from "../kit";
 
 /**
  * A project just finished (SPEC §15.91): its picture, what went into it — crosses, days, from when to when, hours —
@@ -29,8 +29,8 @@ export function Celebration({ p, picture, onClose }: { p: Project; picture: { sr
   // (the confetti stops when the share dialog takes the congratulations' place)
   useEffect(() => (canvas.current && !sharing ? confetti(canvas.current) : undefined), [sharing]);
 
-  const n = (x: number) => x.toLocaleString(locale);
-  const date = (ms: number) => new Date(ms).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+  const n = (x: number) => formatNumber(x, locale);
+  const date = (ms: number) => formatDate(ms, "dayLong", locale);
   const crosses = g.total ?? g.done;
   const minutes = g.entries.reduce((a, e) => a + (e.minutes ?? 0), 0);
   const facts = [

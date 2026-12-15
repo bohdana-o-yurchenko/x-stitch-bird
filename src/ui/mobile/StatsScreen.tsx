@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Bars } from "../charts/Charts";
-import { Card, CardSkeleton, Select, Skeleton, TileGridSkeleton } from "../kit";
+import { Card, CardSkeleton, Select, Skeleton, TileGridSkeleton, formatDate, formatNumber } from "../kit";
 import { useStatsPage } from "../projects/useStatsPage";
 import s from "./mobile.module.css";
 
@@ -28,8 +28,8 @@ export function StatsScreen({ year: param }: { year: string | null }) {
       </section>
     );
   const { y, years, used, year } = st;
-  const n = (v: number) => v.toLocaleString(locale);
-  const monthLabel = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString(locale, { month: "short", ...(year === null ? { year: "2-digit" } : {}) });
+  const n = (v: number) => formatNumber(v, locale);
+  const monthLabel = (m: string) => formatDate(m.slice(0, 7), "monthShort", locale, { year: year === null });
   const figures: [string, number | null][] = [[t("figCrosses"), y.crosses], [t("figFinished"), y.finished.length], [t("figDays"), y.daysStitched], [t("figStreak"), y.longestStreak], [t("figPerDay"), y.perDay], [t("figPerHour"), y.perHour]];
   return (
     <section className={s.screen} data-testid="stats-page">

@@ -3579,6 +3579,13 @@ Code: `ui/kit/Async.tsx` (`AsyncView`), `ui/kit/Skeletons.tsx`, `ui/kit/motion.t
   sum that misses some; no prices at all: a word that they can be set. *Prices…* by it. Its place kept while it loads.
 - Code: `core/stash/prices.ts` (`costOf`, `toBuyLines`, `wantLines`, `needsLines`, `cutFor`), `editor/prices.ts`,
   `ui/prices/` (`PricesDialog`, `CostLine`, `usePrices`).
+- **Per project since 2026-12-15** (replaces the above where they differ): prices live in the project
+  (`Project.prices`: its own currency, ₴ until one is chosen in either language; `floss` by library brand, `beads` by Mill Hill series / Preciosa's gram, `own`
+  by own colour `custom:…`, `fabric` one price for its piece or blank, `items` by checklist id) and sync and merge with
+  it. The dialog shows only what the project uses; *All materials* also counts its blank and every checklist thing,
+  *To buy* those not got or ordered. Only the project page shows costs. The account's old `price` records stay a kind
+  the server keeps (old devices, no migration) but nothing reads them. Code: `core/projects/projectPrices.ts`,
+  `core/stash/prices.ts` (`costOf`, `toBuyLines`, `needsLines`, `keysOf`), `ui/prices/` (`PricesDialog`, `useCost`).
 
 ### 15.102 DMC's lines: Étoile, Light Effects, Satin (2026-12-09; BACKLOG B25)
 - **DMC is one brand with lines** (`series`): *Mouliné Spécial* (stranded cotton, `DMC_STRANDED`), *Étoile* (35, C310),

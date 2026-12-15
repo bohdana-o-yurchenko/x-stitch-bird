@@ -13,7 +13,7 @@ import { today } from "@/core/projects/progress";
 import { percent } from "./Progress";
 import { dayProjects, daySlots, monthName, monthWeeks } from "./StatsMonth";
 import s from "./projects.module.css";
-import { AsyncView, ButtonGroup, Checkbox, Field, GroupItem, Skeleton, cx } from "../kit";
+import { AsyncView, ButtonGroup, Checkbox, Field, GroupItem, Skeleton, cx, formatDate, formatNumber } from "../kit";
 
 /*
  * Pictures to share (SPEC §15.76): *My year in stitching*, *My month in stitching* (its calendar, a picture a day) and a
@@ -208,7 +208,7 @@ function draw(c: HTMLCanvasElement, size: Size, d: ShareData, parts: Parts, pict
   c.height = H;
   const g = c.getContext("2d")!;
   const f = fonts(), P = palette();
-  const n = (v: number) => v.toLocaleString(locale);
+  const n = (v: number) => formatNumber(v, locale);
   const M = story ? 96 : 80;
   g.textBaseline = "alphabetic";
 
@@ -849,7 +849,7 @@ export function ShareDialog(props: ShareData & { onClose: () => void }) {
   useEffect(() => {
     const c = canvas.current;
     if (!c || !pictures) return;
-    const n = (v: number) => v.toLocaleString(locale);
+    const n = (v: number) => formatNumber(v, locale);
     const tx: Texts = {
       title: props.kind === "year" ? (props.year === null ? t("shareAllTitle") : t("shareYearTitle", { year: props.year }))
         : props.kind === "month" ? t("shareMonthTitle", { month: `${monthName(props.stats.month, locale)} ${props.stats.month.slice(0, 4)}` }) : "",
@@ -865,14 +865,14 @@ export function ShareDialog(props: ShareData & { onClose: () => void }) {
       crossesWord: (k) => t("shareStatCrosses", { n: k }),
       daysTakenLabel: (k) => t("shareStatDaysTaken", { n: k }),
       doneOf: props.kind === "project" ? (props.total ? t("shareDoneOf", { done: n(props.done), total: n(props.total) }) : t("shareDone", { done: n(props.done) })) : "",
-      forecast: props.kind === "project" && props.forecast ? t("shareForecast", { date: new Date(`${props.forecast}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) }) : null,
+      forecast: props.kind === "project" && props.forecast ? t("shareForecast", { date: formatDate(props.forecast, "dayLong", locale) }) : null,
       monthsLabel: t("shareMonthsLabel"),
       soFar: t("shareSoFar"),
       howItWent: t("shareHowItWent"),
       historyLine: props.kind === "project" ? t("shareHistoryLine", { days: props.history.length, best: n(props.best) }) : "",
-      date: new Date().toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }),
-      month: (m) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString(locale, { month: "short" }).replace(/\.$/, ""),
-      day: (d, year) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", ...(year && { year: "numeric" }) }),
+      date: formatDate(Date.now(), "dayLong", locale),
+      month: (m) => formatDate(m.slice(0, 7), "monthShort", locale).replace(/\.$/, ""),
+      day: (d, year) => formatDate(d, "dayShort", locale, { year: !!year }),
       bestLabel: t("shareStatBest"),
       today: today(),
       brand: t("shareBrand"),

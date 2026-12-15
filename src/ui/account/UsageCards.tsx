@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { PLAN_LIMITS } from "@/core/access/access";
 import type { RoomNow } from "../common/usage";
 import { cx, ui } from "../common/widgets";
-import { Card } from "../kit";
+import { Card, formatDate } from "../kit";
 import s from "./accountPage.module.css";
 
 const NEARLY_FULL = 0.8;
@@ -22,7 +22,7 @@ export function UsageCard({ usage }: { usage: RoomNow }) {
   // what only projects take, as last read; the rest is the patterns' — with what's on its way from here
   const files = Math.min(usage.projectFiles ?? 0, usage.bytes), refs = usage.bytes - files;
   const patternShare = Math.min(1, usage.patterns / usage.maxPatterns), spaceShare = Math.min(1, usage.bytes / usage.maxBytes);
-  const time = usage.checked ? new Date(usage.checked).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  const time = usage.checked ? formatDate(usage.checked, "dateTime", locale, { year: false }) : "";
   const level = (share: number) => (share >= 1 ? "full" : share >= NEARLY_FULL ? "high" : "ok");
   const nearlyFull = patternShare >= NEARLY_FULL || spaceShare >= NEARLY_FULL;
   const width = (bytes: number) => `${Math.min(100, Math.max((bytes / usage.maxBytes) * 100, bytes ? 1 : 0))}%`;

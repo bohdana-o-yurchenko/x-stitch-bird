@@ -14,6 +14,7 @@ export async function signedInAccount(context: BrowserContext, o: { stitch?: boo
   const pushes: { method: string; id: string; base: string | null }[] = [];
   // the account's devices are the server's, whichever browser asks
   const devices = ((server as SyncServer & { devices?: Record<string, string> }).devices ??= {});
+  const seen = ((server as SyncServer & { seen?: Record<string, { at: number; pending: number }> }).seen ??= {});
   /** The next pushes answer this instead (a status and a body), once each. */
   const answers: { status: number; json: unknown }[] = [];
   await context.route("**/api/**", (r) => r.fulfill({ json: [] }));
@@ -22,8 +23,11 @@ export async function signedInAccount(context: BrowserContext, o: { stitch?: boo
   await context.route("**/api/usage", (r) => r.fulfill({ json: { patterns: 0, maxPatterns: 500, photos: 0, maxPhotos: 2147483648, plan: "pro" } }));
   await context.route("**/api/sync/pull*", (r) => {
     const h = r.request().headers();
-    if (h[H.clientId] && h[H.deviceLabel]) devices[h[H.clientId]!] = decodeURIComponent(h[H.deviceLabel]!);
-    return r.fulfill({ json: { ...server.pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)), devices } });
+    if (h[H.clientId] && h[H.deviceLabel]) {
+      devices[h[H.clientId]!] = decodeURIComponent(h[H.deviceLabel]!);
+      seen[h[H.clientId]!] = { at: Date.now(), pending: 0 };
+    }
+    return r.fulfill({ json: { ...server.pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)), devices, seen } });
   });
   await context.route(/\/api\/items\/[a-z]+\/[^/?]+$/, async (r: Route) => {
     const req = r.request(), base = req.headers()[H.baseRev] ?? null;

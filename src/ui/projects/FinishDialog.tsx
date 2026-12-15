@@ -10,7 +10,7 @@ import { stashStore } from "@/editor/stash";
 import { Modal, ui } from "../common/widgets";
 import { ColourTable } from "../common/ColourTable";
 import s from "./projects.module.css";
-import { Button, Card, Checkbox, NumberField } from "../kit";
+import { Button, Card, Checkbox, NumberField, formatNumber } from "../kit";
 import { showToast } from "../common/PageToast";
 
 const round = (n: number) => Math.round(n * 10) / 10;
@@ -57,7 +57,7 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose, onFinish
   /** What's left of the used piece, cm. */
   const [rest, setRest] = useState({ w: "", h: "" });
   const restOk = Number(rest.w) > 0 && Number(rest.h) > 0 && Number(rest.w) <= 1000 && Number(rest.h) <= 1000;
-  const n = (v: number) => v.toLocaleString(locale);
+  const n = (v: number) => formatNumber(v, locale);
   const unit = (r: Row) => t(r.kind === "floss" ? "unitM" : "unitBeads");
 
   const setUsed = (ref: string, used: number) => setRows((list) => list.map((r) => (r.ref === ref ? { ...r, used: round(Math.min(r.have, Math.max(0, used))) } : r)));

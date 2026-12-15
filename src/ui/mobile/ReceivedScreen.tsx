@@ -19,6 +19,7 @@ import { useImportProgress } from "../projects/Progress";
 import { useProjectsList } from "../projects/useProjectsList";
 import { useReceived, type Received } from "./useReceived";
 import s from "./mobile.module.css";
+import { useFormat } from "../common/useFormat";
 
 /**
  * Files shared to the app (mobile plan 3.5), from Android's share sheet or any shell's inbox: a card per file with what
@@ -49,6 +50,7 @@ const CardSkeletons = () => <div aria-busy="true" className={s.screen}><Card tit
 type List = ReturnType<typeof useProjectsList>;
 
 function FileCard({ r, list }: { r: Received; list: List }) {
+  const f = useFormat();
   const t = useTranslations("mobile");
   const tp = useTranslations("projectsPage");
   const router = useRouter();
@@ -106,7 +108,7 @@ function FileCard({ r, list }: { r: Received; list: List }) {
     <Card title={r.file.name} meta={<Tag>{kind}</Tag>}>
       {r.kind === "unknown" && <p className={s.none} data-testid="received-unknown">{t("receivedUnknown")}</p>}
       {r.kind === "progress" && progress === "failed" && <p className={s.none}>{tp("progressFailed")}</p>}
-      {r.kind === "progress" && progress && progress !== "failed" && <p className={s.none}>{t("progressHolds", { days: progress.days.length, n: progress.stitched.toLocaleString() })}</p>}
+      {r.kind === "progress" && progress && progress !== "failed" && <p className={s.none}>{t("progressHolds", { days: progress.days.length, n: f.number(progress.stitched) })}</p>}
       <div className={s.actions}>
         {r.kind === "pattern" && canEdit && <>
           <Button size="lg" variant="primary" onClick={() => setDialog("new")} testId="received-new">{t("newFromIt")}</Button>

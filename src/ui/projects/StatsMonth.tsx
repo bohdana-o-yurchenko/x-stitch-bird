@@ -8,14 +8,13 @@ import type { PatternSummary } from "@/editor/types";
 import { Link } from "@/i18n/navigation";
 import { projectHref, useProjectPicture } from "./parts";
 import s from "./projects.module.css";
-import { Preview, weekStart } from "../kit";
+import { Preview, weekStart, formatDate, formatNumber } from "../kit";
 
 const DAY = 86_400_000;
 
 /** "December" and "2026" of a month "2026-12", as the language says them (the month on its own: uk "грудень"). */
 export function monthName(month: string, locale: string) {
-  const d = Date.UTC(+month.slice(0, 4), +month.slice(5, 7) - 1, 15);
-  return new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(d);
+  return formatDate(month.slice(0, 7), "monthName", locale);
 }
 
 /** The month's weeks: the days in their places, `null` before the 1st (Monday or Sunday first, as the language has it). */
@@ -24,9 +23,8 @@ export function monthWeeks(month: string, locale: string): { weekdays: string[];
   const start = Date.UTC(+month.slice(0, 4), +month.slice(5, 7) - 1, 1);
   const count = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7), 0)).getUTCDate();
   const lead = (new Date(start).getUTCDay() - first + 7) % 7;
-  const fmt = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
   // 4 Jan 1970 was a Sunday
-  const weekdays = Array.from({ length: 7 }, (_, i) => fmt.format((3 + ((first + i) % 7)) * DAY));
+  const weekdays = Array.from({ length: 7 }, (_, i) => formatDate(new Date((3 + ((first + i) % 7)) * DAY).toISOString().slice(0, 10), "weekdayShort", locale));
   const cells = [...Array<null>(lead).fill(null), ...Array.from({ length: count }, (_, i) => new Date(start + i * DAY).toISOString().slice(0, 10))];
   return { weekdays, cells };
 }
@@ -73,10 +71,10 @@ export function MonthCalendar({ stats, today, lib, patterns }: { stats: MonthSta
 
 function DayCell({ day, data, today, future, lib, patternOf, locale }: { day: string; data: MonthDay | undefined; today: boolean; future: boolean; lib: Library; patternOf: (p: Project) => PatternSummary | undefined; locale: string }) {
   const t = useTranslations("projectsPage");
-  const n = (v: number) => v.toLocaleString(locale);
+  const n = (v: number) => formatNumber(v, locale);
   const { shown, more } = dayProjects(data);
   const top = shown[0];
-  const label = new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" });
+  const label = formatDate(day, "dayMonth", locale);
   const tip = data ? [label, ...data.projects.map((x) => `${x.project.name}: ${t("crossesN", { n: n(x.stitches) })}`), ...data.finished.map((p) => `✓ ${p.name}`)].join("\n") : label;
   const body = (
     <>

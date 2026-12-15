@@ -26,7 +26,7 @@ import { FoldCard } from "./Card";
 import { ExtraBuyButtons, ExtraBuyMenu } from "./Extras";
 import type { Extra } from "@/core/projects/extras";
 import s from "./projects.module.css";
-import { Button, Menu, Select, Table, iconButtonClass } from "../kit";
+import { Button, Menu, Select, Table, iconButtonClass, formatNumber } from "../kit";
 
 const one = (n: number) => Math.round(n * 10) / 10;
 type Kind = "thread" | "bead";
@@ -350,7 +350,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
         actions={canEdit && coming.length > 1 ? <Button size="sm" onClick={() => receive(coming)} testId="received-all">{t("receivedAll")}</Button> : null}>
         <ColourTable testId={kind === "thread" ? "buy-floss" : "buy-beads"} edge="card" className={s.buyRows} head={[t("colour"), t("lacking"), t(kind === "thread" ? "skeins" : "packs"), "", ""]}
           rows={list.map(row)}
-          foot={kind === "thread" && list.length > 1 ? [t("together"), one(buying.reduce((a, x) => a + x.short, 0)).toLocaleString(), <b key="s">{buying.reduce((a, x) => a + x.units, 0)}</b>, "", ""] : undefined} />
+          foot={kind === "thread" && list.length > 1 ? [t("together"), formatNumber(one(buying.reduce((a, x) => a + x.short, 0)), locale), <b key="s">{buying.reduce((a, x) => a + x.units, 0)}</b>, "", ""] : undefined} />
       </FoldCard>
     );
   };

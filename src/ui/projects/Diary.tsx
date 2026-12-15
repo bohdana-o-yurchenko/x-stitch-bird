@@ -13,7 +13,7 @@ import { Icon } from "../common/Icon";
 import { useChange } from "./changes";
 import { LogDialog, percent, useProgressOf } from "./Progress";
 import s from "./projects.module.css";
-import { buttonClass, ButtonGroup, Card, controlClass, fieldClass, GroupItem, IconButton, Menu } from "../kit";
+import { buttonClass, ButtonGroup, Card, controlClass, fieldClass, GroupItem, IconButton, Menu, formatDate, formatNumber } from "../kit";
 import { DateField } from "../common/DateField";
 
 const dayOf = (ms: number) => today(new Date(ms));
@@ -41,9 +41,9 @@ export function Diary({ p, canEdit }: { p: Project; canEdit: boolean }) {
   /** The row whose date is being put right: `event:<index>`, `created`, `known:<status>`. */
   const [dating, setDating] = useState<string | null>(null);
   const [adding, setAdding] = useState<"one" | "several" | null>(null);
-  const n = (x: number) => x.toLocaleString(locale);
-  const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "long", year: d.slice(0, 4) === today().slice(0, 4) ? undefined : "numeric" });
-  const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+  const n = (x: number) => formatNumber(x, locale);
+  const date = (d: string) => formatDate(d, "weekday", locale, { year: d.slice(0, 4) !== today().slice(0, 4) });
+  const longDate = (d: string) => formatDate(d, "dayLong", locale);
 
   const events = p.events ?? [];
   const resumed = (day: string, status: string) => status === "active" && events.some((e) => e.day < day && e.status === "paused");
@@ -148,7 +148,7 @@ function DaysDialog({ p, logged, onClose }: { p: Project; logged: ReadonlySet<st
   const skipped = span && span <= MAX_RUN ? [...logged].filter((d) => d >= from && d <= to).length : 0;
   const first = days[0]?.day;
   const moves = !!first && (!isStarted(p) || !p.started || dayOf(p.started) > first);
-  const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+  const longDate = (d: string) => formatDate(d, "dayLong", locale);
   const save = async () => {
     if (!days.length) return false;
     await run(async () => {
@@ -191,7 +191,7 @@ function DaysDialog({ p, logged, onClose }: { p: Project; logged: ReadonlySet<st
         {span > MAX_RUN ? <p className={ui.warn}>{t("bulkTooMany", { n: MAX_RUN })}</p>
           : days.length ? (
             <p className={ui.hint} data-testid="days-summary">
-              <b>{t("bulkSummary", { days: days.length, n: days.reduce((a, d) => a + d.stitches, 0).toLocaleString(locale) })}</b>
+              <b>{t("bulkSummary", { days: days.length, n: formatNumber(days.reduce((a, d) => a + d.stitches, 0), locale) })}</b>
               {skipped > 0 && <> · {t("bulkSkipped", { n: skipped })}</>}
               {moves && <> {t("bulkStarts", { date: longDate(first!) })}</>}
             </p>

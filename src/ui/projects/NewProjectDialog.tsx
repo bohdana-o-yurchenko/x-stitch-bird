@@ -24,7 +24,7 @@ import { usePatternPicker } from "./usePatternPicker";
 import { keepProjectPhoto, pickProjectPhoto, useProjectPicture } from "./parts";
 import { usePastedImage } from "../hooks/usePastedImage";
 import s from "./projects.module.css";
-import { Button, ButtonGroup, Card, Checkbox, Choices, GroupItem, Menu, NumberField, SearchField, buttonClass, controlClass, fieldClass } from "../kit";
+import { Button, ButtonGroup, Card, Checkbox, Choices, GroupItem, Menu, NumberField, SearchField, buttonClass, controlClass, fieldClass, formatDate, formatNumber } from "../kit";
 import { Icon } from "../common/Icon";
 import { showToast } from "../common/PageToast";
 import { DateField } from "../common/DateField";
@@ -97,7 +97,7 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
   };
   const roles = useRoles();
   const locale = useLocale();
-  const dateOf = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+  const dateOf = (d: string) => formatDate(d, "dayLong", locale);
   // without the designing role a project isn't made from one's designs (SPEC §15.80)
   const fromDesigns = !roles || roles.design;
   const [name, setName] = useState(givenProgress?.name ?? "");
@@ -277,7 +277,7 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
                 {imported ? (
                   <>
                     <span className={s.chartPicked} data-testid="progress-added">✓ {appName}</span>
-                    <span className={ui.hint}>{t("importedDone", { n: imported.stitched.toLocaleString(locale), days: imported.days.length })}{imported.days.length ? ` · ${t("importedSpan", { from: dateOf(imported.days[0]!.day), to: dateOf(imported.days[imported.days.length - 1]!.day) })}` : ""}</span>
+                    <span className={ui.hint}>{t("importedDone", { n: formatNumber(imported.stitched, locale), days: imported.days.length })}{imported.days.length ? ` · ${t("importedSpan", { from: dateOf(imported.days[0]!.day), to: dateOf(imported.days[imported.days.length - 1]!.day) })}` : ""}</span>
                     <Button variant="ghost" size="sm" onClick={() => setImported(null)}>{t("removeIt")}</Button>
                   </>
                 ) : (
@@ -292,7 +292,7 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
               <label className={fieldClass}>
                 {t("name")}
                 <input className={controlClass()} autoFocus={manual} maxLength={NAME} placeholder={picked?.name ?? attached?.read.name ?? ""} value={name} onChange={(e) => setName(e.target.value)} data-testid="new-project-name" />
-                {attached && <small className={ui.hint} data-testid="new-attached">{attached.file.name} · {t("crossesN", { n: (attached.read.needs.stitches ?? 0).toLocaleString(locale) })}</small>}
+                {attached && <small className={ui.hint} data-testid="new-attached">{attached.file.name} · {t("crossesN", { n: formatNumber(attached.read.needs.stitches ?? 0, locale) })}</small>}
               </label>
               <div className={s.npPair}>
                 <label className={fieldClass}>

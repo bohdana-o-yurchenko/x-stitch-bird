@@ -63,10 +63,9 @@ for (const found of ["saved already", "not looked for yet"] as const)
         // the account has data of a newer app: sync stops until the app is updated
         account.server.push("stash", "stash:dmc:310", { id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 1, metres: 0 } as never, 0, ["x"], "c-new");
         account.server.rows.get("stash/stash:dmc:310")!.v = 99;
-        await page.getByTestId("sync-button").click();
-        await page.getByTestId("sync-now").click();
+        // coming back to the front syncs (Sync now shows only when something is stuck)
+        await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
         await expect(page.getByTestId("sync-word")).toContainText("A new version is ready");
-        await page.keyboard.press("Escape");
         account.server.rows.get("stash/stash:dmc:310")!.v = 1;
       }
       await page.getByTestId("sync-button").click();

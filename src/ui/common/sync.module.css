@@ -7,10 +7,6 @@
   min-width: 34px;
   justify-content: flex-end;
 }
-.word {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .syncing {
   composes: pulse from "../kit/motion.module.css";
 }
@@ -18,7 +14,7 @@
   display: grid;
   gap: 10px;
   padding: 12px;
-  width: 300px;
+  width: 320px;
   max-width: calc(100vw - 24px);
 }
 .panel h3 {
@@ -60,7 +56,7 @@
   min-width: 24px;
 }
 .compact button {
-  width: 24px;
+  min-width: 24px;
   height: 20px;
 }
 
@@ -80,14 +76,27 @@
   gap: 6px;
 }
 
-/* This device (QW6): the panel's last part, under a line */
-.thisDevice {
+/* This device and the other devices: cards at the panel's foot */
+.card {
+  margin-top: 4px;
+}
+/* Reset this device: the device card's foot — the button, then what it's for */
+.reset {
   display: grid;
   gap: 6px;
   justify-items: start;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
 }
-.thisDevice p {
+.reset p {
   margin: 0;
+}
+.devices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.devices li {
+  padding: 10px 12px;
+}
+.devices li + li {
+  border-top: 1px solid var(--line);
 }

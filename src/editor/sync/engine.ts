@@ -37,6 +37,8 @@ export interface SyncStatus {
   firstPull: boolean;
   /** …and the last try at it failed: the page says so, with Try again (§17.2). */
   firstPullFailed: boolean;
+  /** That full read (the first, or after a reset): rows read so far of all it brings (null: not known yet). */
+  loading: { done: number; total: number | null } | null;
 }
 
 /** Something the person should hear of (a toast, and the Problems list). */
@@ -98,6 +100,14 @@ export class SyncEngine {
   private readonly kinds: Set<ItemKindId>;
   private statusCache: SyncStatus | null = null;
   private unlisten: (() => void) | null = null;
+  /** A reset under way: no cycle starts. */
+  private resetting = false;
+  /** Resolved when no cycle runs. */
+  private idle: Promise<void> = Promise.resolve();
+  /** Resets this tab asked the leader for, by id. */
+  private resetWaits = new Map<string, () => void>();
+  /** What the other tabs say is heard in order (a page's records before the word that the read is whole). */
+  private hearing: Promise<unknown> = Promise.resolve();
   /** Resolved once the local database is read. */
   readonly ready: Promise<void>;
 
@@ -131,7 +141,9 @@ export class SyncEngine {
       this.changed(new Set(this.kinds));
       return;
     }
-    this.unlisten = this.o.channel?.listen((m) => void this.hear(m)) ?? null;
+    this.unlisten = this.o.channel?.listen((m) => {
+      this.hearing = this.hearing.then(() => this.hear(m)).catch(() => {});
+    }) ?? null;
     if (this.o.lock)
       this.o.lock(() => {
         this.leader = true;
@@ -213,7 +225,8 @@ export class SyncEngine {
       : this.failingSince !== null && this.now() - this.failingSince > NOT_SYNCED_AFTER ? "notSynced"
       : this.running ? "syncing"
       : "synced";
-    return (this.statusCache = { state, pending: this.outboxCache.length, pendingByKind, problems: this.problemList.length, lastSynced: this.meta.lastSynced, stopped: this.stopped, firstPull: !this.firstPullDone, firstPullFailed: !this.firstPullDone && (this.failures > 0 || !!this.stopped) });
+    return (this.statusCache = { state, pending: this.outboxCache.length, pendingByKind, problems: this.problemList.length, lastSynced: this.meta.lastSynced, stopped: this.stopped, firstPull: !this.firstPullDone, firstPullFailed: !this.firstPullDone && (this.failures > 0 || !!this.stopped),
+      loading: !this.loaded || this.firstPullDone ? null : (this.meta.reading ?? { done: 0, total: null }) });
   }
 
   problems(): readonly Problem[] {
@@ -324,7 +337,7 @@ export class SyncEngine {
   async sync(): Promise<void> {
     await this.ready;
     if (this.closed || !this.leader) return;
-    if (this.stopped) return;
+    if (this.stopped || this.resetting) return;
     if (this.running) {
       this.again = true;
       return;
@@ -338,6 +351,8 @@ export class SyncEngine {
       return;
     }
     this.running = true;
+    let end = () => {};
+    this.idle = new Promise((r) => (end = r));
     this.statusChanged();
     let wait: number | null = null;
     try {
@@ -360,8 +375,9 @@ export class SyncEngine {
       } else throw e;
     } finally {
       this.running = false;
+      end();
       this.statusChanged();
-      this.o.channel?.post({ t: "status" });
+      this.postStatus();
     }
     if (this.again) {
       this.again = false;
@@ -376,15 +392,19 @@ export class SyncEngine {
     let seen: Set<string> | null = cursor === 0 && this.recs.size ? new Set() : null;
     // the patterns the account has, when this pull reads them all
     let live: Set<string> | null = cursor === 0 ? new Set() : null;
+    // a full read's progress (one begun before a reload goes on from where it was)
+    let reading = cursor === 0 ? { done: 0, total: null as number | null } : !this.firstPullDone ? (this.meta.reading ?? null) : null;
     for (;;) {
       const page = await this.call<PullPage>(() => this.o.transport.pull(cursor, { pending: this.outboxCache.length }));
       if (page.reset) {
         cursor = 0;
         seen = new Set();
         live = new Set();
+        reading = { done: 0, total: null };
         continue;
       }
       if (!Array.isArray(page.records) || typeof page.next !== "number") throw new Transient(false);
+      if (reading) reading = { done: reading.done + page.records.length + (page.patterns?.length ?? 0), total: reading.total ?? (typeof page.total === "number" ? page.total : null) };
       const outbox = await this.o.store.outbox();
       this.outboxCache = outbox;
       const put: Rec[] = [], update: Entry[] = [], remove: number[] = [], kinds = new Set<ItemKindId>(), notices: Notice[] = [];
@@ -422,7 +442,7 @@ export class SyncEngine {
             kinds.add(r.kind);
           }
       }
-      const meta: Partial<Meta> = { cursor: page.next, ...(done ? { kinds: [...new Set([...this.meta.kinds, ...this.kinds])] } : {}), ...(page.devices ? { devices: page.devices } : {}) };
+      const meta: Partial<Meta> = { cursor: page.next, ...(done ? { kinds: [...new Set([...this.meta.kinds, ...this.kinds])] } : {}), ...(page.devices ? { devices: page.devices } : {}), ...(page.seen ? { seen: page.seen } : {}), ...(reading ? { reading: done ? null : reading } : {}) };
       await this.o.store.write({ put, updateEntries: update, removeEntries: remove, addProblems: kept.add, removeProblems: kept.remove, meta });
       if (kept.add.length) this.problemList = await this.o.store.problems();
       for (const r of put) this.recs.set(recKey(r.kind, r.id), r);
@@ -433,6 +453,7 @@ export class SyncEngine {
       this.changed(kinds);
       if (put.length) this.o.channel?.post({ t: "changed", keys: put.map((r) => [r.kind, r.id]) });
       notices.forEach((n) => this.emit({ type: "notice", notice: n }));
+      if (reading) this.postStatus();
       if (done) return;
     }
   }
@@ -661,23 +682,73 @@ export class SyncEngine {
     this.schedule(0);
   }
 
-  /** Reset this device (§11.3): the local copy wiped and read again; nothing waiting is kept (the UI asks first). */
+  /**
+   * Reset this device (§11.3): the local copy wiped and read again; nothing waiting is kept (the UI asks first). Done by
+   * the tab that syncs (another one's cycle would write its cursor over the wiped copy): asked over the channel from
+   * any other, and every tab forgets what it held. Resolves once the copy is wiped; the read shows in `status().loading`.
+   */
   async reset() {
-    await this.o.store.clear();
+    await this.ready;
+    if (this.leader || !this.o.channel) return this.resetHere();
+    const id = newChangeId(), channel = this.o.channel;
+    return new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.resetWaits.delete(id);
+        reject(new Error("No tab answered the reset"));
+      }, 30_000);
+      this.resetWaits.set(id, () => {
+        clearTimeout(timer);
+        resolve();
+      });
+      channel.post({ t: "reset", id });
+    });
+  }
+
+  private async resetHere(id?: string) {
+    this.resetting = true;
+    try {
+      // what's being written, and the cycle under way, end first
+      await this.applying;
+      await this.idle;
+      await this.o.store.clear();
+      await this.o.store.write({ meta: { clientId: this.meta.clientId, cursor: 0, kinds: [], reading: { done: 0, total: null } } });
+    } finally {
+      this.resetting = false;
+    }
+    this.failures = 0;
+    this.connectFailures = 0;
+    this.failingSince = null;
+    this.forget();
+    this.o.channel?.post({ t: "wiped", id });
+    this.schedule(0);
+  }
+
+  /** The copy in memory dropped (the store was wiped): every list waits for the read again. */
+  private forget() {
     this.recs.clear();
     this.outboxCache = [];
     this.problemList = [];
-    this.meta = { ...this.meta, cursor: 0, kinds: [], lastSynced: null };
-    await this.o.store.write({ meta: { clientId: this.meta.clientId, cursor: 0, kinds: [] } });
+    this.meta = { ...this.meta, cursor: 0, kinds: [], lastSynced: null, reading: { done: 0, total: null } };
     this.firstPullDone = false;
     this.changed(new Set(this.kinds));
-    this.schedule(0);
+  }
+
+  /** What the other tabs keep in step with: how far the account is read, when it last synced. */
+  private postStatus() {
+    const { cursor, kinds, lastSynced, reading, devices, seen } = this.meta;
+    this.o.channel?.post({ t: "status", meta: { cursor, kinds, lastSynced, reading, devices, seen }, firstPullDone: this.firstPullDone });
   }
 
   // ——— other tabs ———
 
   private async hear(m: unknown) {
-    const msg = m as { t?: string; keys?: [ItemKindId, string][] };
+    const msg = m as { t?: string; keys?: [ItemKindId, string][]; id?: string; meta?: Partial<Meta>; firstPullDone?: boolean };
+    if (msg.t === "reset" && this.leader) return this.resetHere(msg.id);
+    if (msg.t === "wiped") {
+      if (!this.leader) this.forget();
+      if (msg.id) this.resetWaits.get(msg.id)?.();
+      return;
+    }
     if (msg.t === "sync" && this.leader) this.schedule(this.o.syncAfter ?? 400);
     if (msg.t === "changed" && msg.keys) {
       await this.reloadFromStore(msg.keys);
@@ -686,6 +757,13 @@ export class SyncEngine {
     if (msg.t === "problems" || (msg.t === "status" && !this.leader)) {
       this.outboxCache = await this.o.store.outbox();
       this.problemList = await this.o.store.problems();
+      // how far the leader has read: a list becomes whole here when it's whole there
+      if (msg.t === "status" && msg.meta) {
+        const was = this.firstPullDone;
+        this.meta = { ...this.meta, ...msg.meta };
+        this.firstPullDone = !!msg.firstPullDone;
+        if (was !== this.firstPullDone) return this.changed(new Set(this.kinds));
+      }
       this.statusChanged();
     }
   }
@@ -708,6 +786,14 @@ export class SyncEngine {
   /** What a device calls itself (for notices: "Also changed on iPhone · Safari"); null when it never said. */
   deviceName(clientId: string | null): string | null {
     return (clientId && this.meta.devices[clientId]) || null;
+  }
+
+  /** The account's other devices worth showing (see `shownDevices`), as the last pull saw them: newest first. */
+  otherDevices(now = Date.now()): OtherDevice[] {
+    const seen = this.meta.seen ?? {};
+    return shownDevices(Object.entries(this.meta.devices)
+      .filter(([id]) => id !== this.meta.clientId)
+      .map(([id, label]) => ({ id, label, at: seen[id]?.at ?? null, pending: seen[id]?.pending ?? 0 })), now);
   }
 
   /** The browser went offline (or back): the status says so at once. */
@@ -753,4 +839,34 @@ class Stop extends Error {
   constructor(readonly why: "session" | "update_app") {
     super(why);
   }
+}
+
+export interface OtherDevice {
+  id: string;
+  label: string;
+  /** When it last pulled (null: not known — a pull from before this was sent). */
+  at: number | null;
+  /** What it had not sent then. */
+  pending: number;
+}
+
+/** A device not seen for this long is left out of the list (it's most likely a browser copy cleared since). */
+export const DEVICE_STALE = 30 * 864e5;
+
+/**
+ * The devices worth showing: a "device" is one browser's storage at one address, so the same computer becomes a new one
+ * after its site data is cleared or at another address — and the old one never says it's gone. Left out: not seen for
+ * 30 days, and an older one with the same name as a newer one. One with changes waiting always stays (they'd be lost).
+ * Newest first.
+ */
+export function shownDevices(list: OtherDevice[], now: number): OtherDevice[] {
+  const newest = new Set<string>();
+  const sorted = [...list].sort((a, b) => (b.at ?? 0) - (a.at ?? 0));
+  return sorted.filter((d) => {
+    if (d.pending > 0) return true;
+    if (d.at !== null && now - d.at > DEVICE_STALE) return false;
+    if (newest.has(d.label)) return false;
+    newest.add(d.label);
+    return true;
+  });
 }

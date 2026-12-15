@@ -9,7 +9,6 @@ import { createPattern } from "@/core/pattern/createPattern";
 import type { CustomColor, Pattern } from "@/core/pattern/types";
 import { cleanProgress, progressId } from "@/core/projects/progress";
 import { cleanProject, needsOf, type Project, type Status } from "@/core/projects/projects";
-import { cleanPriceRecord, splitPrices } from "@/core/stash/prices";
 import { cleanStashItem } from "@/core/stash/stash";
 import { cleanWant } from "@/core/stash/wants";
 
@@ -146,8 +145,6 @@ const wants = () => {
   return Array.from({ length: 150 }, (_, n) => must(cleanWant({ id: `want:${threads[n * 3]!.id}`, what: "thread", ref: threads[n * 3]!.id, unit: "skeins", n: 1 + (n % 3), at: NOW - n * DAY }), `want ${n}`));
 };
 
-const prices = () => splitPrices({ currency: "UAH", floss: { DMC: 45, Anchor: 40, Madeira: 42 }, beads: { "Mill Hill/Glass Seed Beads": 95 }, fabric: { "35x50": 380 } }).map((r) => must(cleanPriceRecord(r), r.id));
-
 /** 40 projects on patterns 0…39: 6 being stitched, 4 paused, 10 in the queue, 10 wished for, 10 finished. */
 function projects() {
   const statuses: Status[] = [...Array(6).fill("active"), ...Array(4).fill("paused"), "planned", "planned", "planned", "gathered", "gathered", "gathered", "kitting", "kitting", "kitting", "kitting", ...Array(10).fill("wish"), ...Array(10).fill("done")];
@@ -156,7 +153,7 @@ function projects() {
     const begun = status === "active" || status === "paused" || status === "done";
     const raw: Project = {
       id: `project:perf${String(n).padStart(4, "0")}`, name: patternName(n), patternId: p.id, status, fabric: { from: "stash" }, sources: { floss: n % 2 ? "stash" : "kit", beads: "kit" },
-      overrides: {}, extra: {}, rank: n, maker: `Designer ${n % 12}`, needs, needsAt: updatedAt(n) + 1, created: started - 30 * DAY,
+      overrides: {}, extra: {}, rank: n, prices: { currency: "UAH", floss: { DMC: 45 }, beads: { "Mill Hill/Glass Seed Beads": 95 }, fabric: 380 }, maker: `Designer ${n % 12}`, needs, needsAt: updatedAt(n) + 1, created: started - 30 * DAY,
       ...(begun ? { started, events: [{ day: day(started), status: "active" as Status }, ...(status === "done" ? [{ day: day(started + 200 * DAY), status: "done" as Status }] : [])] } : {}),
       ...(status === "done" ? { finished: started + 200 * DAY } : {}), ...(n < 3 ? { starred: true } : {}),
     };
@@ -183,7 +180,6 @@ const projectList = projects();
 export const ACCOUNT = {
   stash: stash(),
   want: wants(),
-  price: prices(),
   fabric: ownFabrics(),
   project: projectList,
   progress: progress(projectList),
