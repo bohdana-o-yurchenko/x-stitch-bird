@@ -235,3 +235,25 @@ _(the agent appends per group: commits, e2e numbers)_
 **Group D** (`stage0 D1-D2` in one commit) — `StatsMonth.tsx` → `StatsMonthView.tsx` (re-exported); `StatsYearView`, `StatsMonthPageView`, `StatsFiguresView`, `StatsViewSwitchView`, `InProgressView`, `FinishedCardView` over `useStatsPage` / `useStatsMonth`; `StatsSection`, `StatsSections`; `StatsPage.tsx` is a layout. Full e2e: 294 passed, 2 failed (the baseline reds), 7 skipped.
 
 **Group E** (E1 `8e29446`; E2–E5 in one commit) — `useInventoryPage` is the composition of `useInventoryList`, `useColourPanel`, `useOwnColourEdits` (same return shape; kept, so `ThreadsApp` and `mobile/StashScreen` still compile — not deleted, see "left"). Stash rows: `useAmountField` + `AmountFieldView`; `useStashSteps` / `useFabricStashSteps` + `StashControlsView`; `useStashManager` (`useComingChip`, `useGoTo`, `useBuyActions`) + `StashManagerView`; `useStashFile` + `StashFileView`; `useLateOrders` + `LateOrdersView`; `usePresetEdits` + `PresetsView`; `common/useCopyCode` (ThreadList, ColourPanel). `ThreadsApp.tsx` has no store import. Full e2e: 293 passed, 3 failed (the two baseline reds + `offline.spec:233`, a known parallel-run flake that passes alone), 7 skipped.
+
+**Group F** (F1 `fac52c3`, F2 `e6ca5f5`, F3 `1232e68` + the lint fixup) — `useFabricsPage` is the composition of `useFabricList`, `useFabricPanel`, `useOwnFabricEdits`; `AccountApp` → `AccountView` + `UsageCardsView`; `common/SyncStatus.tsx` (452 lines) → `common/useSync.ts` (all hooks and the words), `SyncStatusView.tsx` (`SyncBadgeView`, `SyncPanelView`, `OtherDevicesView`, `DbNoticeView`, `SaveBarView`, the two dialogs), `SyncStatus.tsx` the connected part with the same props (the editor's `useSyncState` is re-exported). E3 `501e989`: `ShopControls` → `useShopControls` + `ShopControlsView` + `shopMath`.
+
+## Report (2026-12-15)
+
+**Baseline vs final e2e (desktop + phone + tablet, one run each, same machine):** baseline 303 tests = 294 passed, 2 failed, 7 skipped. Final: 294 passed, 2 failed (the same two reds: `flows.spec:246`, `flows.spec:358`), 7 skipped. One earlier full run during the work showed 289 passed / 7 failed — five `flows.spec` tests at the end of the file (718–771) failed under load, all passed alone, and the next full run was back to 294; `offline.spec:233` failed once in a parallel run and passed alone (known flake class). `pnpm typecheck`, `pnpm lint`, `pnpm test` (1898 passed) are green. `git diff --name-only 98fa287 -- tests playwright.config.ts` is empty.
+
+**Thinness:** `FAT` in `src/ui/thin.test.ts` is empty (every in-scope non-view, non-section, non-dialog file has no logic markers); no `*View.tsx` has any; `git grep -l "projectsStore\|stashStore\|useChange\|showToast" -- 'src/ui/**/*View.tsx'` prints only `src/ui/mobile/ProjectView.tsx` — the phone's screen, out of scope (its name predates the rule; the lint rule excludes `src/ui/mobile/**`).
+
+**Deviations (with why):**
+- C1–C3 and D1–D2 are one commit each pair (the tasks touch the same files); E2–E5 one commit. C2 needed no change (`useProjectsList.create` already holds the write).
+- The lint rule also allows `useFormat` (a formatting helper like `useTranslations`, used by the sync views) and excludes `src/ui/mobile/**`.
+- `Capsule`, `Value`, `Line`, `StepperView`, … keep their previous exports through re-export files (`parts.tsx`, `Progress.tsx`, `Diary.tsx`, `BuyLists.tsx`, `FabricLine.tsx`, `ProjectFiles.tsx`, `StashControls.tsx`, `StashManager.tsx`, …) — importers were not rewritten.
+
+**Left undone (structure only — behaviour and markers are done):**
+- `useInventoryPage` and `useFabricsPage` still exist as compositions of the split hooks (the plan says delete at E5/F1 after moving `ThreadsApp`, `FabricsApp` and `mobile/StashScreen` / `FabricsScreen` over to the pieces).
+- `ThreadsApp.tsx` (236 lines) and `FabricsApp.tsx` (185) are still one big JSX each, not yet split into view + section parts; `ColourPanel` / `FabricPanel` / `ThreadList` / `MaterialsNav` are not renamed to `*View` (they are shared with the designer side and the stitches page; they already take props and callbacks, and now call no store).
+- `StashSection.tsx` (`StashSection`, `ColourProjects`, `FabricProjects`, `Steps`, `PreciosaSizes`, `FabricPieces`, `Booked`, …) still mixes its hooks (`useStash`, `usePlan`, `useAmount`) into the components — no `StashSectionView` / `ColourProjectsView` yet.
+- `BuyListsView` embeds the connected `ExtraBuyButtons` / `ExtraBuyMenu` and `ShopControls` parts rather than taking them as slots.
+- The parity test (every desktop view also used by its mobile screen) is stage 1+ work, not part of this stage.
+
+**Bugs found while moving logic (reported, not fixed):** none.
