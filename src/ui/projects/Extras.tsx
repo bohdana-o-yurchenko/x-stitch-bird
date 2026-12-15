@@ -9,7 +9,7 @@ import type { Project } from "@/core/projects/projects";
 import { cx, ui } from "../common/widgets";
 import { Button, Card, Checkbox, Menu, Table, Tag, TextField, iconButtonClass, type MenuItem } from "../kit";
 import { useFlash } from "./changes";
-import { InlineText } from "./ProjectInfo";
+import { InlineText } from "./InlineTextView";
 import s from "./projects.module.css";
 import { extraKey, useExtras } from "./useExtras";
 import { GetButtons } from "../stash/ShopControls";

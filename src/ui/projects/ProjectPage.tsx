@@ -4,10 +4,10 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { skeinMetres } from "@/core/calculator/skeins";
 import { toBuyFor, type Line, type Plan, type ProjectPlan } from "@/core/projects/plan";
-import { STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type ThreadNeed } from "@/core/projects/projects";
+import { type BeadNeed, type Category, type Needs, type Project, type Source, type ThreadNeed } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
 import { projectsStore } from "@/editor/projects";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { Async } from "../common/Async";
@@ -15,15 +15,13 @@ import home from "../home/home.module.css";
 import { AllSet, BuyLists } from "./BuyLists";
 import { FinishDialog } from "./FinishDialog";
 import { ColourRows } from "./ColourRows";
-import { projectHref, ProjectMenu } from "./parts";
+import { projectHref } from "./parts";
 import { useChange, useFlash } from "./changes";
 import { libraryColor } from "@/core/catalog/catalog";
 import { makeColor, type ColorEntry } from "@/core/color/colorEntry";
 import type { CustomColor } from "@/core/pattern/types";
 import { ProgressCard } from "./Progress";
-import { InlineText, ProjectInfo } from "./ProjectInfo";
-import { needsLines, toBuyLines } from "@/core/stash/prices";
-import { StarButton } from "./parts";
+import { ProjectHeadSection } from "./ProjectHeadSection";
 import { Extras } from "./Extras";
 import { FabricLine } from "./FabricLine";
 import { ProjectFiles } from "./ProjectFiles";
@@ -35,11 +33,10 @@ import { Diary } from "./Diary";
 import { useOwnColours } from "./useOwnColours";
 import { flipSource, saveNeeds, setExtra, setSource, setSub, takeFromStash } from "./projectEdits";
 import { Icon } from "../common/Icon";
-import { onItsWay, unpin } from "@/editor/orders";
+import { unpin } from "@/editor/orders";
 import { useProjectPage } from "./useProjectPage";
-import { useStitchOnly } from "../account/mode";
 import s from "./projects.module.css";
-import { Button, buttonClass, ButtonGroup, Card, CardSkeleton, fieldClass, GroupItem, iconButtonClass, Loading, Menu, NumberField, numClass, Placeholder, Skeleton, Table, TableSkeleton, Tabs } from "../kit";
+import { Button, ButtonGroup, Card, CardSkeleton, fieldClass, GroupItem, iconButtonClass, Loading, Menu, NumberField, numClass, Placeholder, Skeleton, Table, TableSkeleton, Tabs } from "../kit";
 
 const one = (n: number) => Math.round(n * 10) / 10;
 const skeinsOf = (metres: number, brand: string) => (metres > 0 ? Math.ceil(metres / skeinMetres({ brand }) - 1e-9) : 0);
@@ -53,10 +50,6 @@ const skeinsOf = (metres: number, brand: string) => (metres > 0 ? Math.ceil(metr
  */
 export default function ProjectPage({ id }: { id: string }) {
   const t = useTranslations("projectsPage");
-  const tr = useTranslations("roles");
-  const router = useRouter();
-  // stitching only (SPEC §15.80): the pattern isn't opened in the editor — said plainly
-  const stitchOnly = !!useStitchOnly();
   const { lib, allowed, projects, stash, plan, patterns, canEdit, refreshPatterns, p, pp, pattern, pic, stashList, open, started, edit, tab, setTab, showMaterials, setShowMaterials, finishing, setFinishing, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived } = useProjectPage(id);
   if (!allowed) return null;
 
@@ -108,49 +101,8 @@ export default function ProjectPage({ id }: { id: string }) {
         <div className={s.workspace}>
           {/* the project itself: like the print dialog's settings, a column of labelled groups — staying in view (with
               the way back) while the rest scrolls */}
-          <aside className={s.side}>
-            <div className={s.picture}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {pic.src ? <img src={pic.src} alt="" className={cx(pic.photo && s.pictureFill)} /> : !p.patternId && canEdit ? <Button size="sm" title={t("pastePhotoHint")} onClick={() => void photo()}>{t("addPhoto")}</Button> : null}
-            </div>
-            <div className={s.titleBlock}>
-              <Link href="/projects" className={cx(s.back, s.backSide)}>{t("backToProjects")}</Link>
-              <h1 className={s.projectName}>
-                <InlineText value={p.name} label={t("name")} canEdit={canEdit} required testId="project-name" onSave={(name) => projectsStore.update(p.id, { name })} />
-              </h1>
-              <p className={s.maker}>
-                <InlineText value={p.maker ?? ""} label={t("maker")} placeholder={t("addMaker")} canEdit={canEdit} testId="project-maker" onSave={(maker) => projectsStore.update(p.id, { maker: maker || undefined })} />
-              </p>
-              {/* what it is, how long it'd take, what it costs: one list, labels left (B53, B56) */}
-              <ProjectInfo p={p} pattern={pattern} canEdit={canEdit}
-                sums={!open || (!p.needs && !p.checklist?.length) ? undefined : pp ? [{ label: "toBuy", lines: toBuyLines(toBuyFor(pp), new Set(onItsWay(stash.items).map((i) => i.ref))) }, { label: "all", lines: needsLines(p) }] : null} />
-            </div>
-            {/* its status, one button (as StoryGraph's): the menu has all six, each with what it means */}
-            <div className={s.statusPick}>
-              {/* its status, ★ and ⋯ in one row: what's done with the project, together */}
-              <div className={s.statusRow}>
-                {canEdit ? (
-                  <Menu className={cx(buttonClass(), s.statusBtn)} title={t("status")} testId="project-status"
-                    label={<><span className={s.statusDot} data-status={p.status} aria-hidden /><span>{t(`status_${p.status}`)}</span><span className={s.statusCaret} aria-hidden>▾</span></>}
-                    items={STATUSES.map((st) => ({ label: t(`status_${st}`), checked: p.status === st, testId: `status-${st}`, onClick: () => p.status !== st && setStatus(st) }))} />
-                ) : (
-                  <span className={cx(buttonClass(), s.statusBtn)} data-testid="project-status"><span className={s.statusDot} data-status={p.status} aria-hidden /><span>{t(`status_${p.status}`)}</span></span>
-                )}
-                <StarButton p={p} canEdit={canEdit} onNotice={setNotice} />
-                <ProjectMenu project={p} canEdit={canEdit} onNotice={setNotice} onDeleted={() => router.replace("/projects")} lib={lib} patterns={patterns} />
-              </div>
-              <p className={s.statusHint} data-testid="status-hint">{pp?.place ? <b>{t("placeTitle", { n: pp.place })}. </b> : null}{t(`statusHint_${p.status}`)}</p>
-            </div>
-            {!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
-            {!p.patternId && !p.file && canEdit && p.image && (
-              <div className={s.sideActions}>
-                <Button className={s.mainAction} title={t("pastePhotoHint")} onClick={() => void photo()}>{t("changePhoto")}</Button>
-              </div>
-            )}
-
-            {pattern && stitchOnly && <p className={cx(ui.hint, s.roleNote)} data-testid="pattern-not-editable">{tr("patternNote")}</p>}
-
-          </aside>
+          <ProjectHeadSection p={p} pp={pp} pattern={pattern} picture={pic} canEdit={canEdit} open={open} stash={stash.items} lib={lib} patterns={patterns}
+            onNotice={setNotice} onPhoto={() => void photo()} onSetStatus={setStatus} />
 
           <section className={s.content}>
             <ProjectFiles p={p} lib={lib} pattern={pattern} canEdit={canEdit} onPatterns={refreshPatterns} onNotice={setNotice} />

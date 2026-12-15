@@ -1,0 +1,34 @@
+"use client";
+
+import type { Project, Status } from "@/core/projects/projects";
+import type { ProjectPlan } from "@/core/projects/plan";
+import type { StashItem } from "@/core/stash/stash";
+import type { Library } from "@/editor/library";
+import type { PatternSummary } from "@/editor/types";
+import { ProjectHeadView } from "./ProjectHeadView";
+import { ProjectInfoSection } from "./ProjectInfoSection";
+import { ProjectMenu, StarButton } from "./parts";
+import { useProjectHead } from "./useProjectHead";
+
+/** The left column of a project's page. */
+export function ProjectHeadSection({ p, pp, pattern, picture, canEdit, open, stash, lib, patterns, onNotice, onPhoto, onSetStatus }: {
+  p: Project;
+  pp: ProjectPlan | undefined;
+  pattern: PatternSummary | undefined;
+  picture: { src: string | null; photo: boolean };
+  canEdit: boolean;
+  open: boolean;
+  stash: ReadonlyMap<string, StashItem> | null;
+  lib: Library;
+  patterns: PatternSummary[] | null;
+  onNotice: (text: string) => void;
+  onPhoto: () => void;
+  onSetStatus: (st: Status) => void;
+}) {
+  const h = useProjectHead({ p, pp, open, stash });
+  return <ProjectHeadView p={p} picture={picture} canEdit={canEdit} place={pp?.place} patternNote={!!pattern && h.stitchOnly}
+    info={<ProjectInfoSection p={p} pattern={pattern} canEdit={canEdit} sums={h.sums} />}
+    star={<StarButton p={p} canEdit={canEdit} onNotice={onNotice} />}
+    menu={<ProjectMenu project={p} canEdit={canEdit} onNotice={onNotice} onDeleted={h.afterDelete} lib={lib} patterns={patterns} />}
+    onPhoto={onPhoto} onSetStatus={onSetStatus} onRename={h.rename} onMaker={h.setMaker} />;
+}
