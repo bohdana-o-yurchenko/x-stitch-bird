@@ -1,45 +1,24 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { skeinMetres } from "@/core/calculator/skeins";
-import { toBuyFor, type Line, type Plan, type ProjectPlan } from "@/core/projects/plan";
-import { type BeadNeed, type Category, type Needs, type Project, type Source, type ThreadNeed } from "@/core/projects/projects";
-import type { StashItem } from "@/core/stash/stash";
+import { toBuyFor } from "@/core/projects/plan";
 import { projectsStore } from "@/editor/projects";
 import { Link } from "@/i18n/navigation";
-import { Modal, cx, ui } from "../common/widgets";
+import { cx } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { Async } from "../common/Async";
 import home from "../home/home.module.css";
 import { AllSet, BuyLists } from "./BuyLists";
 import { FinishDialog } from "./FinishDialog";
-import { ColourRows } from "./ColourRows";
-import { projectHref } from "./parts";
-import { useChange, useFlash } from "./changes";
-import { libraryColor } from "@/core/catalog/catalog";
-import { makeColor, type ColorEntry } from "@/core/color/colorEntry";
-import type { CustomColor } from "@/core/pattern/types";
 import { ProgressCard } from "./Progress";
 import { ProjectHeadSection } from "./ProjectHeadSection";
-import { Extras } from "./Extras";
-import { FabricLine } from "./FabricLine";
+import { MaterialsSection } from "./MaterialsSection";
 import { ProjectFiles } from "./ProjectFiles";
-import type { Library } from "@/editor/library";
-import { ColourCell } from "../common/ColourCell";
-import { SubDialog } from "./SubDialog";
 import { Celebration } from "./Celebration";
 import { Diary } from "./Diary";
-import { useOwnColours } from "./useOwnColours";
-import { flipSource, saveNeeds, setExtra, setSource, setSub, takeFromStash } from "./projectEdits";
-import { Icon } from "../common/Icon";
-import { unpin } from "@/editor/orders";
 import { useProjectPage } from "./useProjectPage";
 import s from "./projects.module.css";
-import { Button, ButtonGroup, Card, CardSkeleton, fieldClass, GroupItem, iconButtonClass, Loading, Menu, NumberField, numClass, Placeholder, Skeleton, Table, TableSkeleton, Tabs } from "../kit";
-
-const one = (n: number) => Math.round(n * 10) / 10;
-const skeinsOf = (metres: number, brand: string) => (metres > 0 ? Math.ceil(metres / skeinMetres({ brand }) - 1e-9) : 0);
+import { Button, CardSkeleton, Loading, Placeholder, Skeleton, TableSkeleton, Tabs } from "../kit";
 
 /**
  * A project's own page (SPEC §15.71, §15.77), like the print dialog: on the left the project itself — its picture,
@@ -87,7 +66,7 @@ export default function ProjectPage({ id }: { id: string }) {
           action={canEdit && p.status !== "kitting" ? <Button variant="primary" size="sm" onClick={() => setStatus("active")} testId="start-stitching">{t("startStitching")}</Button> : undefined} />
       ) : null}
       {tab === "buy" && toGet ? <BuyLists toBuy={toBuyFor(pp)} plan={plan} project={pp} stash={stash.items} fileName={p.name} onStart={canEdit && !started && p.status !== "kitting" ? () => setStatus("active") : undefined} />
-        : <Materials lib={lib} pp={pp} all={plan} stash={stashList} canEdit={edit} onNotice={setNotice} patternCount={pattern?.header?.fabric.count} />}
+        : <MaterialsSection lib={lib} pp={pp} all={plan} stash={stashList} canEdit={edit} onNotice={setNotice} patternCount={pattern?.header?.fabric.count} />}
     </div>
       )}
     </Async>
@@ -136,224 +115,6 @@ export default function ProjectPage({ id }: { id: string }) {
       {finishing && pp && <FinishDialog plan={pp} stash={stashList} onClose={() => setFinishing(false)} onFinished={() => setCelebrating(true)} />}
       {celebrating && <Celebration p={p} picture={pic} onClose={() => setCelebrating(false)} />}
     </div>
-  );
-}
-
-/** The project is on a fabric, count or base of its own (not as its pattern says). */
-const isChanged = (p: Project) => !!(p.fabric.ref || p.fabric.base || p.fabric.count !== undefined || p.fabric.thickness !== undefined);
-
-/** Where a category comes from, in its card's head: kit | stash (switching it resets its colours' own switches). */
-function SourceSwitch({ pp, c, canEdit }: { pp: ProjectPlan; c: Category; canEdit: boolean }) {
-  const t = useTranslations("projectsPage");
-  const p = pp.project;
-  return (
-    <ButtonGroup className={s.sourceSeg} label={t("sourceOf", { what: t(`cat_${c}`) })}>
-      {(c === "fabric" && p.fabric.base ? (["kit", "own"] as const) : (["kit", "stash"] as const)).map((v) => (
-        <GroupItem key={v} on={c === "fabric" ? p.fabric.from === v : p.sources[c] === v} disabled={!canEdit} onClick={() => setSource(pp, c, v)} testId={`source-${c}-${v}`}>{t(`src_${v}`)}</GroupItem>
-      ))}
-    </ButtonGroup>
-  );
-}
-
-function Materials({ lib, pp, all, stash, canEdit, onNotice, patternCount }: { lib: Library; pp: ProjectPlan; all: Plan; stash: StashItem[]; canEdit: boolean; onNotice: (text: string) => void; patternCount?: number }) {
-  const t = useTranslations("projectsPage");
-  const p = pp.project;
-  const [editing, setEditing] = useState(false);
-  const [extraFor, setExtraFor] = useState<{ ref: string; kind: "floss" | "beads"; now: number } | null>(null);
-  const [taking, setTaking] = useState<"floss" | "beads" | null>(null);
-  const own = useOwnColours(lib);
-  const summary = (lines: Line<ThreadNeed | BeadNeed>[]) => {
-    const fromStash = lines.filter((l) => l.source === "stash").length, short = lines.filter((l) => l.short).length;
-    return [t("coloursN", { n: lines.length }), fromStash ? t("fromStashN", { n: fromStash }) : null, short ? t("lacksN", { n: short }) : null].filter(Boolean).join(" · ");
-  };
-
-  const manual = !!p.needs?.manual;
-  return (
-    <div className={s.materials}>
-      {pp.fabric && (
-        <Card title={t("cat_fabric")} testId="project-fabric" flush={!(manual && pp.fabric.source === "kit" && !pp.fabric.need.w && !isChanged(p))} actions={<SourceSwitch pp={pp} c="fabric" canEdit={canEdit} />}>
-          {manual && pp.fabric.source === "kit" && !pp.fabric.need.w && !isChanged(p) ? <p className={ui.hint}>{t("allFromKit")}</p> : <FabricLine lib={lib} pp={pp} all={all} stash={stash} canEdit={canEdit} onNotice={onNotice} patternCount={patternCount} />}
-        </Card>
-      )}
-      {(["floss", "beads"] as const).map((c) => {
-        const lines = (c === "floss" ? pp.threads : pp.beads) as Line<ThreadNeed | BeadNeed>[];
-        if (!lines.length && !manual) return null;
-        // a kit with nothing typed: it brings everything; one colour can still be taken from the stash
-        const allKit = !lines.length && p.sources[c] === "kit";
-        return (
-          <Card key={c} title={t(`cat_${c}`)} meta={lines.length ? summary(lines) : null} flush={lines.length > 0} testId={`card-${c}`}
-            actions={<>
-              {manual && canEdit && (p.sources[c] === "kit"
-                ? <Button size="sm" onClick={() => setTaking(c)} testId={`take-${c}`}>{t("takeFromStash")}</Button>
-                : <Button size="sm" onClick={() => setEditing(true)}>{t("editColours")}</Button>)}
-              <SourceSwitch pp={pp} c={c} canEdit={canEdit} />
-            </>}>
-            {lines.length > 0 ? <ColourTable lib={lib} kind={c} project={p} lines={lines} all={all} canEdit={canEdit} onFlip={(ref, now) => flipSource(p.id, c, ref, now)} onExtra={(ref, now) => setExtraFor({ ref, kind: c, now })}
-              onSub={(ref, to) => setSub(p.id, ref, to)} />
-              : <p className={ui.hint}>{allKit ? t("allFromKit") : t("noColoursYet")}</p>}
-          </Card>
-        );
-      })}
-      <Extras pp={pp} canEdit={canEdit} />
-      {editing && p.needs && <EditColours own={own} needs={p.needs} onClose={() => setEditing(false)} onSave={(needs) => saveNeeds(p.id, needs)} />}
-      {taking && p.needs && (
-        <TakeDialog own={own} kind={taking} onClose={() => setTaking(null)} onSave={(found) => takeFromStash(p.id, taking, found)} />
-      )}
-      {extraFor && (
-        <ExtraDialog kind={extraFor.kind} now={extraFor.now} onClose={() => setExtraFor(null)} onSave={(n) => setExtra(p.id, extraFor.ref, n)} />
-      )}
-    </div>
-  );
-}
-
-/** One or a few colours of a kit's taken from the stash instead (typed: code and amount). */
-function TakeDialog({ kind, own, onSave, onClose }: { kind: "floss" | "beads"; own: readonly CustomColor[]; onSave: (found: (ThreadNeed | BeadNeed)[]) => void; onClose: () => void }) {
-  const t = useTranslations("projectsPage");
-  const [items, setItems] = useState<(ThreadNeed | BeadNeed)[]>([]);
-  return (
-    <Modal title={t("takeFromStash")} wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, disabled: !items.length, onClick: () => onSave(items) }]}>
-      <p className={ui.hint}>{t("takeHint")}</p>
-      <ColourRows kind={kind} items={items} own={own} onChange={setItems} />
-    </Modal>
-  );
-}
-
-function ColourTable({ lib, kind, project, lines, all, canEdit, onFlip, onExtra, onSub }: {
-  lib: Library;
-  kind: "floss" | "beads";
-  project: Project;
-  lines: Line<ThreadNeed | BeadNeed>[];
-  all: Plan;
-  canEdit: boolean;
-  onFlip: (ref: string, now: Source) => void;
-  onExtra: (ref: string, now: number) => void;
-  /** Another colour of the stash stands in (an equivalent), or none (back to the pattern's). */
-  onSub: (ref: string, to: string | null) => void;
-}) {
-  const [subFor, setSubFor] = useState<ThreadNeed | BeadNeed | null>(null);
-  const own = useOwnColours(lib);
-  const t = useTranslations("projectsPage");
-  const run = useChange();
-  const flash = useFlash();
-  const amount = (n: number, need: ThreadNeed | BeadNeed) => (kind === "floss" ? (n ? t("metres", { n: one(n), skeins: skeinsOf(n, need.brand) }) : "—") : n ? t("beadsN", { n: Math.ceil(n) }) : "—");
-  return (
-    <>
-    <Table edge="card" className={s.needsTable} testId={`project-${kind}`} columns={[{ label: t("colour") }, { label: t("needs"), num: true }, { label: t("from") }, { label: t("stash") }, {}]}>
-        {lines.map((l) => {
-          const n = l.need, need = "metres" in n ? n.metres : n.beads;
-          return (
-            <tr key={n.ref} className={cx(flash.has(`${project.id}|${n.ref}`) && s.flash)}>
-              <td>
-                <ColourCell hex={n.hex} label={`${n.brand} ${n.code}`} name={n.name !== n.code ? n.name : undefined} round={kind === "beads"} title={n.name} />
-                {l.sub && <span className={s.subChip} data-testid="sub-chip">→ {labelOf(l.sub, own)}</span>}
-              </td>
-              <td className={numClass}>{amount(need, n)}</td>
-              <td>
-                <button type="button" className={cx(s.from, l.source === "stash" && s.fromStash)} disabled={!canEdit || !!l.sub} onClick={() => onFlip(n.ref, l.source)} title={t("flip")}>
-                  {t(`from_${l.source}`)}{l.source === "kit" && l.want > 0 ? ` + ${kind === "floss" ? t("metresOnly", { n: one(l.want) }) : t("beadsN", { n: Math.ceil(l.want) })}` : ""}
-                </button>
-              </td>
-              <td><LineState kind={kind} line={l} project={project} all={all} /></td>
-              <td className={s.rowMenu}>
-                {canEdit && (
-                  <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: `${n.brand} ${n.code}` })} label="⋯" items={[
-                    ...(l.source === "kit" && !l.sub ? [{ label: l.want ? t("changeExtra") : t("addExtra"), onClick: () => onExtra(n.ref, l.want) }] : []),
-                    // any colour, the pattern's own (an organizer's number, one's own) too: another from the stash
-                    { label: t("subWith"), onClick: () => setSubFor(n) },
-                    ...(l.sub ? [{ label: t("subBack", { colour: `${n.brand} ${n.code}` }), onClick: () => onSub(n.ref, null) }] : []),
-                    ...(l.pinned > 0 ? [{ label: t("unpin"), onClick: () => void run(() => unpin(project.id, n.ref)) }] : []),
-                  ]} />
-                )}
-              </td>
-            </tr>
-          );
-        })}
-    </Table>
-    {subFor && <SubDialog kind={kind} need={subFor} all={all} own={own} onClose={() => setSubFor(null)} onPick={(to) => onSub(subFor.ref, to)} />}
-    </>
-  );
-}
-
-/** A colour of the catalogue or one's own, by its id. */
-const colourOf = (ref: string, own: readonly CustomColor[]): ColorEntry | undefined => {
-  const e = libraryColor(ref);
-  if (e) return e;
-  const c = own.find((x) => x.id === ref);
-  return c ? makeColor({ id: c.id, kind: c.kind, brand: c.brand, code: c.code, name: c.name, hex: c.hex, order: 0 }) : undefined;
-};
-
-const labelOf = (ref: string, own: readonly CustomColor[]) => {
-  const e = colourOf(ref, own);
-  return e ? `${e.brand} ${e.code}` : ref;
-};
-
-
-/**
- * A colour's state in a project (SPEC §15.73), in the five words used everywhere: ✓ in the stash, 🚚 on its way,
- * 📌 ordered for it, missing (and who has it, when an earlier project took it), would lack (a wished-for one).
- */
-export function LineState({ kind, line: l, project, all }: { kind: "floss" | "beads"; line: Line<ThreadNeed | BeadNeed>; project: Project; all: Plan }) {
-  const t = useTranslations("projectsPage");
-  const q = (v: number) => (kind === "floss" ? t("metresOnly", { n: one(v) }) : t("beadsN", { n: Math.ceil(v) }));
-  if (l.want <= 0) return null;
-  if (l.would)
-    return (
-      <span className={s.state}>
-        {l.short > 0 ? <span className={cx(s.word, s.wordWould)}>{t("wouldLack", { n: q(l.short) })}</span> : <span className={cx(s.word, s.wordWould)}><Icon name="check" size={12} />{t("wouldHaveIt")}</span>}
-      </span>
-    );
-  const held = all.held.get(l.sub ?? l.need.ref);
-  // who got it before this one: the projects earlier in the queue (or pinned) that took this colour
-  const takers = l.short > 0 ? (held?.by ?? []).filter((x) => x.project !== project.id) : [];
-  const nameOf = (id: string) => all.projects.find((x) => x.project.id === id);
-  return (
-    <span className={s.state}>
-      {l.fromStash > 0 && <span className={s.word}><Icon name="check" size={12} />{t("inStash")}</span>}
-      {l.coming > 0 && <span className={s.word}><Icon name="truck" size={13} />{t("comingN", { n: q(l.coming) })}</span>}
-      {l.pinned > 0 && <span className={s.word} title={t("pinnedTitle")}><Icon name="pin" size={12} />{t("pinnedHere")}</span>}
-      {l.short > 0 && <span className={cx(s.word, s.wordShort)}>{t("shortN", { n: q(l.short) })}</span>}
-      {/* who got it first: one line — the first of them, the rest as +N (all of them on hover) */}
-      {takers.length > 0 && (() => {
-        const named = takers.map((x) => nameOf(x.project)).filter((o): o is NonNullable<typeof o> => !!o);
-        const all = named.map((o) => `«${o.project.name}»${o.place ? ` (№${o.place})` : ""}`).join(", ");
-        const first = named[0];
-        if (!first) return null;
-        return (
-          <span className={s.why} title={`${t("takenBy")} ${all}`} data-testid="taken-by">
-            <span className={s.whyLead}>{t("takenBy")}</span>
-            <Link href={projectHref(first.project)} className={s.whyName}>«{first.project.name}»</Link>
-            {named.length > 1 && <span className={s.whyMore}>+{named.length - 1}</span>}
-          </span>
-        );
-      })()}
-    </span>
-  );
-}
-
-function ExtraDialog({ kind, now, onSave, onClose }: { kind: "floss" | "beads"; now: number; onSave: (n: number) => void; onClose: () => void }) {
-  const t = useTranslations("projectsPage");
-  const [v, setV] = useState(now ? String(now) : "");
-  return (
-    <Modal title={t("extraTitle")} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(Math.max(0, Number(v.replace(",", ".")) || 0)) }]}>
-      <p className={ui.hint}>{t("extraHint")}</p>
-      <label className={fieldClass}>
-        {t(kind === "floss" ? "extraMetres" : "extraBeads")}
-        <NumberField min={0} step={kind === "floss" ? 0.5 : 10} autoFocus value={v} onChange={(v) => setV(v)} />
-      </label>
-    </Modal>
-  );
-}
-
-function EditColours({ needs, own, onSave, onClose }: { needs: Needs; own: readonly CustomColor[]; onSave: (n: Needs) => void; onClose: () => void }) {
-  const t = useTranslations("projectsPage");
-  const [n, setN] = useState(needs);
-  return (
-    <Modal title={t("editColours")} wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(n) }]}>
-      <div className={s.npCards}>
-        <Card title={t("cat_floss")}><ColourRows kind="floss" items={n.threads} own={own} onChange={(threads: ThreadNeed[]) => setN({ ...n, threads })} /></Card>
-        <Card title={t("cat_beads")}><ColourRows kind="beads" items={n.beads} own={own} onChange={(beads: BeadNeed[]) => setN({ ...n, beads })} /></Card>
-      </div>
-    </Modal>
   );
 }
 
