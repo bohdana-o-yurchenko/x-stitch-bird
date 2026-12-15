@@ -12,7 +12,6 @@ import { FabricStashControls } from "../stash/StashControls";
 import { EmptyPanel } from "../threads/EmptyPanel";
 import { EmptyState } from "../common/EmptyState";
 import { MaterialsNav } from "../threads/MaterialsNav";
-import { stashOf } from "@/editor/stash";
 import { FabricProjects, StashNote, StashSection } from "../stash/StashSection";
 import { FABRIC_FILTERS } from "../stash/stashFilters";
 import { SORTS, VIEWS, type InventorySort } from "../threads/inventoryView";
@@ -43,7 +42,7 @@ export default function FabricsApp() {
   const tt = useTranslations("threadsPage");
   const tc = useTranslations("common");
   const ts = useTranslations("stash");
-  const { allowed, own, failed, setFailed, maker, setMaker, setArticle, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, usedCount, usedIds, patternOf, lib, stashFilter, setStashFilter, plan, stash, stashShort, missing, piecesByRef, family, setFamily, editing, setEditing, deleting, setDeleting, wide, setSheetOpen, loadOwn, all, stashSets, stitching, byStash, ownOnly, shownView, shopping, shopBy, quickOn, makers, articlesOf, inArticle, shown, pickedItem, panelShown, show, clearFilters, save, remove, fieldsOf, blank } = useFabricsPage();
+  const { allowed, own, failed, setFailed, maker, setMaker, setArticle, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, usedCount, usedIds, patternOf, lib, stashFilter, setStashFilter, plan, stash, stashWords, missing, piecesByRef, family, setFamily, editing, setEditing, deleting, setDeleting, wide, setSheetOpen, loadOwn, all, stashSets, stitching, byStash, ownOnly, shownView, shopping, shopBy, quickOn, makers, articlesOf, inArticle, shown, pickedItem, panelShown, show, clearFilters, save, remove, fieldsOf, blank } = useFabricsPage();
   if (!allowed) return null;
   return (
     <div className={cx(home.page, s.page)}>
@@ -128,7 +127,7 @@ export default function FabricsApp() {
                 tag={(i) => (i.fabric.discontinued ? t("discontinued") : null)}
                 copy={(i) => fabricTitle(i.fabric)}
                 swatchClass={(i) => (i.fabric.look ? undefined : UNKNOWN_SWATCH)}
-                stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.fabric.id)) : undefined}
+                stash={stash.items ? (i) => stashWords(i.fabric.id) : undefined}
                 controls={shopping ? (i) => {
                   const b = shopBy.get(i.fabric.id);
                   return <FabricShopRow refId={i.fabric.id} label={fabricTitle(i.fabric)} lacking={b?.lacking ?? []} wanted={b?.wanted ?? []} coming={b?.coming ?? []} canEdit={stash.level === "use"} />;

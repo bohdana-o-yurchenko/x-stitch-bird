@@ -25,7 +25,6 @@ const SMART_DIALOGS = new Set([
 
 /** Markers per file at the baseline (98fa287). Each task lowers its files' numbers; a file not listed has none. */
 const FAT: Record<string, number> = {
-  "fabrics/FabricsApp.tsx": 1,
   "common/SyncStatus.tsx": 20,
 };
 
