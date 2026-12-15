@@ -181,3 +181,12 @@
   and on Shopping (SPEC §15.104). Two devices' items never lose each other (named changes by item id).
 - **B58**, two points: what a project is really stitched on ("14 ct plastic in the pattern, 16 ct wood used"), and a
   custom wooden base ordered for it, listed on Shopping like other orders.
+
+**2026-12-14 – 15** (`offline-first` branch, not released)
+- **The Shopping page deleted** (mobile-plan 1.13); a project's To buy and the stash Shopping views stay.
+- **Chart hints** stay inside the chart; a tap shows them (mobile 3.2).
+- **The editor's fabric, either / or**: the side panel's Fabric is Generic *or* From the catalogue, never both; a real
+  fabric sets base, count, colour and thickness; `xbird_fabric` in `.oxs` (SPEC §15.88, 2026-12-15).
+- **B58, the last point**: every catalogue fabric has its DMC match (`scripts/catalog/fabrics/colours.csv`), so a real
+  fabric in the editor shows its colour.
+- **B57**: the checklist looks like the other tables on the project page; the fabric row of a custom item fixed.

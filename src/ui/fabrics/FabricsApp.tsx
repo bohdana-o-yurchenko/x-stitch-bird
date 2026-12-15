@@ -13,7 +13,7 @@ import { EmptyPanel } from "../threads/EmptyPanel";
 import { EmptyState } from "../common/EmptyState";
 import { MaterialsNav } from "../threads/MaterialsNav";
 import { stashOf } from "@/editor/stash";
-import { StashNote, StashSection } from "../stash/StashSection";
+import { FabricProjects, StashNote, StashSection } from "../stash/StashSection";
 import { FABRIC_FILTERS } from "../stash/stashFilters";
 import { SORTS, VIEWS, type InventorySort } from "../threads/inventoryView";
 import { ThreadList, UNKNOWN_SWATCH } from "../threads/ThreadList";
@@ -43,7 +43,7 @@ export default function FabricsApp() {
   const tt = useTranslations("threadsPage");
   const tc = useTranslations("common");
   const ts = useTranslations("stash");
-  const { allowed, own, failed, setFailed, maker, setMaker, setArticle, setView, sort, setSort, query, setQuery, setOnlyMine, stashFilter, setStashFilter, plan, stash, stashShort, missing, piecesByRef, family, setFamily, editing, setEditing, deleting, setDeleting, wide, setSheetOpen, loadOwn, all, stashSets, stitching, byStash, ownOnly, shownView, shopping, shopBy, quickOn, makers, articlesOf, inArticle, shown, pickedItem, panelShown, show, clearFilters, save, remove, fieldsOf, blank } = useFabricsPage();
+  const { allowed, own, failed, setFailed, maker, setMaker, setArticle, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, usedCount, usedIds, patternOf, lib, stashFilter, setStashFilter, plan, stash, stashShort, missing, piecesByRef, family, setFamily, editing, setEditing, deleting, setDeleting, wide, setSheetOpen, loadOwn, all, stashSets, stitching, byStash, ownOnly, shownView, shopping, shopBy, quickOn, makers, articlesOf, inArticle, shown, pickedItem, panelShown, show, clearFilters, save, remove, fieldsOf, blank } = useFabricsPage();
   if (!allowed) return null;
   return (
     <div className={cx(home.page, s.page)}>
@@ -53,6 +53,7 @@ export default function FabricsApp() {
             testId="fabric-makers"
             quick={stitching ? [] : [
               { id: "only-mine", label: tt("onlyMine"), on: ownOnly, set: setOnlyMine, count: own?.length ?? "" },
+              { id: "in-patterns", label: tt("inMyPatterns"), on: inPatterns, set: setInPatterns, count: usedCount ?? (inPatterns ? "…" : "") },
             ]}
             stash={!stitching ? undefined : {
               title: ts("filtersTitle"),
@@ -144,6 +145,9 @@ export default function FabricsApp() {
               fabric={pickedItem.fabric}
               sheet={!wide}
               all={all}
+              uses={usedIds}
+              preview={lib.previewUrl}
+              projects={stitching ? <FabricProjects refId={pickedItem.fabric.id} lib={lib} patternOf={patternOf} /> : undefined}
               onPick={show}
               onClose={() => setSheetOpen(false)}
               onDuplicate={() => setEditing({ copyOf: pickedItem.fabric })}

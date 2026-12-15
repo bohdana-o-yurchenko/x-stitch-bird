@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
+import { useMemo, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { copyText } from "@/platform/files";
 import { showToast } from "../common/PageToast";
@@ -9,10 +9,12 @@ import { cx } from "../common/widgets";
 import { Tag } from "../kit";
 import type { InventoryView, Item } from "./inventoryView";
 import s from "./threadList.module.css";
+import { useWindowed } from "./useWindowed";
 
 /**
  * Colours in one of two views: a gallery of big swatches, or a compact list (one line each). A bead's swatch is
- * round; your own have a dot. Picking one shows it (its panel).
+ * round; your own have a dot. Picking one shows it (its panel). Only the rows in view are drawn (`useWindowed`): a
+ * whole catalogue is thousands.
  */
 export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, controls, copy }: {
   items: readonly I[];
@@ -44,23 +46,27 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
     if ((ev.target as Element).closest("[data-copy]")) void copyText(codeOf(i)).then((ok) => ok && showToast(tp("codeCopied", { code: codeOf(i) })));
     onPick(i);
   };
+  const withControls = view === "compact" && !!controls;
+  const list = useRef<HTMLUListElement>(null);
+  const ids = useMemo(() => items.map((i) => i.entry.id), [items]);
+  const { from, to, cols, padding, reveal } = useWindowed(list, ids, `${view}${withControls}`);
   // the arrows move the pick round the grid (up and down by a row of the gallery)
   const move = (ev: KeyboardEvent<HTMLUListElement>) => {
-    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns(ev.currentTarget), ArrowDown: columns(ev.currentTarget) }[ev.key];
-    const at = items.findIndex((i) => i.entry.id === picked);
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[ev.key];
+    const at = picked ? ids.indexOf(picked) : -1;
     if (!step || at < 0) return;
     const next = items[at + step];
     if (!next) return;
     ev.preventDefault();
     onPick(next);
+    reveal(at + step);
     ev.currentTarget.querySelector<HTMLElement>(`[data-colour="${CSS.escape(next.entry.id)}"]`)?.focus();
   };
-  const withControls = view === "compact" && !!controls;
   // of one brand only, its name in every row says nothing
   const showBrand = items.some((i) => i.entry.brand !== items[0]!.entry.brand);
   return (
-    <ul className={cx(s.list, s[view])} data-testid="thread-list" data-view={view} onKeyDown={move}>
-      {items.map((i) => {
+    <ul ref={list} className={cx(s.list, s[view])} style={padding} data-testid="thread-list" data-view={view} onKeyDown={move}>
+      {items.slice(from, to).map((i) => {
         const e = i.entry, has = stash?.(i) ?? null;
         return (
           <li key={e.id} className={cx(s.row, withControls && s.withControls)}
@@ -75,7 +81,9 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
                   {!!i.own && <span className={s.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" />}
                   {tag?.(i) && <Tag className={s.tag} testId="item-tag">{tag(i)}</Tag>}
                 </b>
-                {e.name && e.name !== e.code && <span className={s.name} title={withControls ? e.name : undefined}>{e.name}</span>}
+                {e.name && e.name !== e.code ? <span className={s.name} title={withControls ? e.name : undefined}>{e.name}</span>
+                  // in the gallery the line stays, empty: every card the same height
+                  : view === "gallery" && <span className={s.name} aria-hidden>{"\u00a0"}</span>}
                 {has && view === "compact" && !withControls && <small className={s.stashAmount} title={t("inStash", { amount: has })} data-testid="stash-mark">{has}</small>}
                 {!title && (!withControls || showBrand) && <small className={s.brand}>{e.brand}</small>}
               </span>
@@ -87,12 +95,6 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
       })}
     </ul>
   );
-}
-
-/** How many items a row of the list holds: those level with the first. */
-function columns(list: HTMLElement): number {
-  const rows = [...list.children] as HTMLElement[], top = rows[0]?.offsetTop;
-  return Math.max(1, rows.filter((r) => r.offsetTop === top).length);
 }
 
 /** The hatched look of a swatch whose colour isn't known yet. */

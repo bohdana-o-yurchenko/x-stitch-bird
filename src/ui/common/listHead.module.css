@@ -1,12 +1,10 @@
-/* the head of a main page's list (SPEC §15.83) */
+/* the head of a main page's list (SPEC §15.83); ruled off from what's above it only when something is (home.module.css) */
 .head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   margin-bottom: 14px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
 }
 .head h2 {
   font-family: var(--font-serif), serif;

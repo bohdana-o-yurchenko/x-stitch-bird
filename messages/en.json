@@ -2081,9 +2081,7 @@
     "deleteText": "“{name}” goes from your stitches. Designs that use it keep their copy.",
     "groups": "Groups",
     "inMyPatterns": "In my designs",
-    "group_mine": "Your own",
-    "group_builtIn": "Built in",
-    "group_all": "All stitches",
+    "allStitches": "All stitches",
     "noteAccount": "Your own are kept in your account — in every design, on every device.",
     "noteBrowser": "Signed out, your own are kept in this browser; sign in and they go to your account.",
     "noteOver2": "Drawn over 2: a chart cell is two threads each way.",
@@ -2093,7 +2091,7 @@
     "yours": "yours",
     "over2": "over 2",
     "order": "Sewing order",
-    "inPatterns": "In designs",
+    "inPatterns": "In my designs",
     "notInPatterns": "Not in any of your designs yet."
   },
   "patternUses": {

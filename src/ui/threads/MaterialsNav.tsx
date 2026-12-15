@@ -17,7 +17,7 @@ export interface QuickFilter {
 /**
  * The left column of the Floss, Beads and Fabrics pages (SPEC §15.57): the quick filters, then the brands (makers)
  * with how many each holds — a brand's series (articles) as branches under it, folded away unless it's the one
- * chosen — and All. Your own brands can be renamed or deleted (`tools`).
+ * chosen — with All on top. Your own brands can be renamed or deleted (`tools`).
  */
 export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, series, onSeries, filtering, tools, testId = "thread-brands", labelOf, all }: {
   quick: readonly QuickFilter[];
@@ -66,7 +66,7 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
       ),
     };
   });
-  nodes.push({ key: "\u0000all", label: all?.label ?? t("allBrands"), count: all?.count ?? brands.reduce((n, [, c]) => n + c, 0), current: !brand, onSelect: () => onBrand(null) });
+  nodes.unshift({ key: "\u0000all", label: all?.label ?? t("allBrands"), count: all?.count ?? brands.reduce((n, [, c]) => n + c, 0), current: !brand, onSelect: () => onBrand(null) });
   return (
     <Tree
       className={s.brandList}

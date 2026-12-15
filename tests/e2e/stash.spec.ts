@@ -4,6 +4,7 @@ import { signedInAccount } from "./account";
 
 async function openBlack(page: Page) {
   await page.goto("/en/threads");
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^DMC\b/ }).click();
   await page.getByTestId("thread-search").fill("310");
   await page.getByTestId("thread-list").getByText("310", { exact: true }).first().click();
   await expect(page.getByTestId("stash-section")).toBeVisible();
@@ -79,6 +80,7 @@ test("Ordering view, the To buy filter turned off: any colour can be ordered —
   await expect(toBuy).toBeChecked();
   await page.getByTestId("stash-buy").click();
   await expect(toBuy).not.toBeChecked();
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^DMC\b/ }).click();
   await page.getByTestId("thread-search").fill("310");
   const row = page.getByTestId("shop-row").first();
   await expect(row.getByTestId("to-buy-n")).toHaveValue("1");
@@ -87,4 +89,12 @@ test("Ordering view, the To buy filter turned off: any colour can be ordered —
   await expect.poll(() => account.server.items("stash").get("stash:dmc:310"), { timeout: 15_000 }).toMatchObject({ ordered: { skeins: 1 } });
   // ordering doesn't put it on the shopping list
   expect(account.server.items("want").size).toBe(0);
+});
+
+test("a fabric's panel, stitching: In my projects instead of In my designs, as Floss and Beads", async ({ page, context }) => {
+  await signedInAccount(context);
+  await page.goto("/en/fabrics");
+  const section = page.getByTestId("fabric-patterns");
+  await expect(section.getByRole("heading", { name: "In my projects" })).toBeVisible();
+  await expect(section).toContainText("Not in any of my projects yet.");
 });

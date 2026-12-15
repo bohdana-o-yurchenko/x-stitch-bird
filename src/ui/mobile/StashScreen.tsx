@@ -44,7 +44,7 @@ export function StashScreen({ kind }: { kind: "thread" | "bead" }) {
     setLimit(PAGE);
   }
   const views: readonly ("gallery" | "compact" | "shopping")[] = stitching ? ["gallery", "compact", "shopping"] : ["gallery", "compact"];
-  const active = [inv.family, inv.inSeries, stashFilter, inv.brand && inv.brand !== inv.brands[0]?.[0] ? inv.brand : null].filter(Boolean).length;
+  const active = [inv.family, inv.inSeries, stashFilter, inv.brand].filter(Boolean).length;
   const panel = <Filters inv={inv} stitching={stitching} />;
   const list = (
     <section className={s.screen} data-testid={`stash-page-${kind}`}>
@@ -89,7 +89,7 @@ function Filters({ inv, stitching }: { inv: Inv; stitching: boolean }) {
   return (
     <div className={s.filters} data-testid="stash-filter-panel">
       <Select size="lg" label={tm("brandLabel")} value={inv.brand ?? ""} onChange={(v: string) => { inv.pickBrand(v || null); }} testId="filter-brand"
-        options={inv.brands.map(([b, n]) => ({ value: b, label: `${b} (${n})` }))} />
+        options={[{ value: "", label: t("allBrands") }, ...inv.brands.map(([b, n]) => ({ value: b, label: `${b} (${n})` }))]} />
       {inv.branches.length > 0 && (
         <Select size="lg" label={t("series")} value={inv.inSeries ?? ""} onChange={(v: string) => inv.setSeries(v || null)}
           options={[{ value: "", label: t("allSeries") }, ...inv.branches.map(([x, c]) => ({ value: x, label: `${x} (${c})` }))]} />

@@ -25,6 +25,7 @@ import { stashFilters, type StashFilter } from "../stash/stashFilters";
 import { usePlan } from "../projects/useProjects";
 import { useStash } from "../stash/useStash";
 import { local } from "@/core/storageKey";
+import { revealRow } from "./useWindowed";
 
 /** The form: a colour of one's own changed, a copy, or a new one — in the brand and series being looked at. */
 export type Editing = { kind: "thread" | "bead"; thread?: CustomColor; brand?: string; series?: string; copyOf?: CustomColor } | null;
@@ -46,7 +47,7 @@ export function useInventoryPage(kind: "thread" | "bead") {
   const [failed, setFailed] = useState(false);
   const catalogues = kind === "thread" ? THREAD_CATALOGUES : BEAD_CATALOGUES;
   const builtIn = Object.keys(catalogues);
-  const [brand, setBrand] = useState<string | null>(builtIn[0]!);
+  const [brand, setBrand] = useState<string | null>(null);
   const [view, setView] = useChoice<InventoryView>(`${kind}sView`, VIEWS, "gallery");
   const [sort, setSort] = useChoice<InventorySort>(`${kind}sSort`, SORTS, "code");
   const [query, setQuery] = useState("");
@@ -191,7 +192,8 @@ export function useInventoryPage(kind: "thread" | "bead") {
     try {
       local.set(`${kind}sPicked`, c.id);
     } catch {}
-    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-colour="${CSS.escape(c.id)}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" })));
+    // once the list shows it (filters cleared): scrolled to — drawn first, as the list draws only what's in view
+    requestAnimationFrame(() => requestAnimationFrame(() => revealRow(c.id)));
   };
   const remove = async (c: CustomColor) => {
     if (!(await lib.removeThread(c.id))) {
@@ -214,7 +216,7 @@ export function useInventoryPage(kind: "thread" | "bead") {
     const gone = await Promise.all(mine.filter((x) => x.brand === b).map((c) => lib.removeThread(c.id)));
     if (gone.some((ok) => !ok)) showToast(tc("notSaved"));
     setThreads((list) => (list ?? []).filter((c) => !(c.kind === kind && c.brand === b)));
-    if (brand === b) setBrand(builtIn[0]!);
+    if (brand === b) setBrand(null);
   };
 
   const brandChoices = (k: "thread" | "bead") => [...new Set([...(brand && k === kind ? [brand] : []), ...(k === "thread" ? BUILT_IN_THREAD_BRANDS : Object.keys(BEAD_CATALOGUES)), ...(threads ?? []).filter((c) => c.kind === k).map((c) => c.brand)])];

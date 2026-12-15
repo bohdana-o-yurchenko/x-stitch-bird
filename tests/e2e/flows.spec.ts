@@ -254,6 +254,8 @@ test("Floss: the whole catalogue with your own among it — Only mine, colour fa
   await expect.poll(() => editorState<number>(page, "(ed) => ed.persistence.patterns.list().then((l) => l.length)")).toBeGreaterThan(0);
   await page.goto("/en/threads");
   const list = page.getByTestId("thread-list");
+  // All brands at first; DMC picked
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^DMC\b/ }).click();
   // DMC, whole: hundreds of colours, yours among them with its dot
   await expect(page.getByRole("heading", { name: "DMC", exact: true })).toBeVisible();
   // a wide screen: the panel is always there, on the list's first colour, with nothing to close
@@ -314,6 +316,7 @@ test("Floss: the whole catalogue with your own among it — Only mine, colour fa
   await expect(list.locator('[data-colour="dmc:C310"]')).toBeVisible();
   // Beads: a brand's series one level under it
   await page.goto("/en/beads");
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^Mill Hill\b/ }).click();
   await page.getByTestId("bead-series").getByRole("button", { name: /Antique Glass/ }).click();
   await expect(page.getByRole("heading", { name: /Mill Hill · Antique Glass/ })).toBeVisible();
   await expect(list.locator("[data-colour]")).toHaveCount(73);
@@ -326,6 +329,7 @@ test("series (SPEC §15.103): + adds into the series being looked at; a fabric o
 
   // Floss: DMC ▸ Étoile open, + Floss: the dialog is in Étoile; the new one is listed there
   await page.goto("/en/threads");
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^DMC\b/ }).click();
   await page.getByTestId("bead-series").getByRole("button", { name: /Étoile/ }).click();
   await page.getByRole("button", { name: "+ Floss" }).click();
   const dialog = page.getByTestId("thread-dialog");
@@ -349,6 +353,27 @@ test("series (SPEC §15.103): + adds into the series being looked at; a fabric o
   await fabric.getByTestId("fabric-line").fill("Belfast");
   await expect(fabric.getByLabel("Count")).toHaveValue("32");
   await expect(fabric.getByRole("radio", { name: "Linen" })).toBeChecked();
+});
+
+test("Fabrics, In my designs (SPEC §15.69): only the fabrics saved designs are set to; brands without one go", async ({ page, context }) => {
+  await signedInAccount(context);
+  await context.addCookies([{ name: "neon-auth.session_token", value: "x", domain: "localhost", path: "/" }]);
+  // the demo pattern set to a real fabric, saved
+  await editorState(page, `(ed) => (ed.doc.fabricRef = { id: "fabric:zweigart-3835/101", name: "Lugana 25 ct" }, ed.changed({}), 0)`);
+  await editorState(page, `(ed) => (ed.commands.run("file.save"), 0)`);
+  await expect.poll(() => editorState<number>(page, "(ed) => ed.state.savedAt ?? 0")).toBeGreaterThan(0);
+  await page.goto("/en/fabrics");
+  const used = page.getByTestId("in-patterns");
+  await expect(used).toContainText("1");
+  await used.locator("input").check();
+  await expect(page.getByTestId("thread-list").locator("[data-colour]")).toHaveCount(1);
+  await expect(page.getByTestId("thread-list").locator('[data-colour="fabric:zweigart-3835/101"]')).toBeVisible();
+  await expect(page.getByTestId("fabric-makers").getByRole("button", { name: /^Zweigart\b/ })).toBeVisible();
+  await expect(page.getByTestId("fabric-makers").getByRole("button", { name: /^DMC\b/ })).toHaveCount(0);  // its panel: the design set to it, as Floss and Beads list theirs
+  await expect(page.getByTestId("fabric-patterns").locator("li")).toHaveCount(1);
+  await page.getByTestId("in-patterns").locator("input").uncheck();
+  await page.getByTestId("thread-list").locator('[data-colour="fabric:zweigart-3835/100"]').click();
+  await expect(page.getByTestId("fabric-patterns")).toContainText("Not in any of my designs yet.");
 });
 
 test("Versions brings back the pattern as it was before a risky change", async ({ page }) => {
@@ -575,13 +600,12 @@ test("drawing a special stitch of one's own: one stitch at a time, as it's sewn;
 
 test("the Stitches page (SPEC §15.62), laid out as Floss and Beads: built-in ones to look at; your own made from one, changed, deleted", async ({ page }) => {
   await page.goto("/en/stitches");
-  const groups = page.getByTestId("stitch-groups"), list = page.getByTestId("stitch-list");
-  await groups.locator("[data-group='builtIn']").click();
+  const groups = page.getByTestId("stitch-groups"), list = page.getByTestId("stitch-list"), onlyMine = page.getByTestId("only-mine").locator("input");
   await expect(list.getByTestId("stitch-card")).toHaveCount(7);
-  await groups.locator("[data-group='mine']").click();
+  await onlyMine.check();
   await expect(list.getByTestId("stitch-card")).toHaveCount(0);
   // a built-in one in the panel beside the list: large, numbered, its steps; your own made from it
-  await groups.locator("[data-group='all']").click();
+  await onlyMine.uncheck();
   await list.locator("[data-special='rhodesHeartSmall']").click();
   const view = page.getByTestId("stitch-view");
   await expect(view).toContainText("3 × 3 cells · 8 stitches");
@@ -595,7 +619,7 @@ test("the Stitches page (SPEC §15.62), laid out as Floss and Beads: built-in on
   await editor.getByTestId("special-save").click();
   await expect(view).toContainText("My heart");
   await expect(view).toContainText("yours");
-  await groups.locator("[data-group='mine']").click();
+  await onlyMine.check();
   await expect(list.getByTestId("stitch-card")).toHaveCount(1);
   // kept for the editor too (signed out: in this browser)
   await expect.poll(async () => (await localRecords<{ name: string }>(page, "special")).map((d) => d.name)).toEqual(["My heart"]);
@@ -607,7 +631,7 @@ test("the Stitches page (SPEC §15.62), laid out as Floss and Beads: built-in on
   await expect(list.getByTestId("stitch-card")).toHaveCount(0);
 });
 
-test("Stitches page, In my patterns: the list and the groups' counts alike — only what saved patterns use; empty groups go", async ({ page }) => {
+test("Stitches page, In my patterns: the list and Only mine's count alike — only what saved patterns use", async ({ page }) => {
   // a saved pattern with one Smyrna cross over 4 cells; one stitch of your own, used nowhere
   await page.evaluate(() => localStorage.setItem("xbird.mySpecials", JSON.stringify([{ id: "own:a", name: "Mine", w: 1, h: 1, lines: [{ x1: 0, y1: 0, x2: 1, y2: 1 }] }])));
   await editorState(page, `(ed) => {
@@ -620,18 +644,13 @@ test("Stitches page, In my patterns: the list and the groups' counts alike — o
   await editorState(page, `(ed) => (ed.commands.run("file.save"), 0)`);
   await expect.poll(() => editorState<number>(page, "(ed) => ed.state.savedAt ?? 0")).toBeGreaterThan(0);
   await page.goto("/en/stitches");
-  const groups = page.getByTestId("stitch-groups"), list = page.getByTestId("stitch-list");
-  const count = (g: string) => groups.locator(`[data-group='${g}'] small`);
-  await expect(count("mine")).toHaveText("1");
-  await expect(count("builtIn")).toHaveText("7");
-  await expect(count("all")).toHaveText("8");
+  const list = page.getByTestId("stitch-list");
+  await expect(page.getByTestId("only-mine")).toContainText("1");
   await expect(list.getByTestId("stitch-card")).toHaveCount(8);
   await page.getByTestId("only-used").locator("input").check();
   await expect(page.getByTestId("only-used")).toContainText("1");
   await expect(list.getByTestId("stitch-card")).toHaveCount(1);
-  await expect(count("builtIn")).toHaveText("1");
-  await expect(count("all")).toHaveText("1");
-  await expect(groups.locator("[data-group='mine']")).toHaveCount(0);
+  await expect(page.getByTestId("only-mine")).toContainText("0");
 });
 
 test("an entry on the chart changes kind only within its placing: a cross becomes a bead in place; knot and backstitch are greyed (SPEC §15.61)", async ({ page }) => {

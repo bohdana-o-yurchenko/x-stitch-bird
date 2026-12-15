@@ -45,6 +45,19 @@
 .code {
   cursor: pointer;
 }
+/* a long name (a fabric's) is cut, its own mark stays in sight */
+.text > b {
+  display: flex;
+  align-items: center;
+}
+.text > b > .code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.text > b > :not(.code) {
+  flex: none;
+}
 .code:hover {
   color: var(--accent);
 }
@@ -239,8 +252,6 @@
   display: flex;
   align-items: center;
   cursor: pointer;
-  content-visibility: auto;
-  contain-intrinsic-height: auto 52px;
 }
 .withControls .item {
   flex: 1;
@@ -280,6 +291,5 @@
   .withControls {
     flex-direction: column;
     align-items: stretch;
-    contain-intrinsic-height: auto 130px;
   }
 }

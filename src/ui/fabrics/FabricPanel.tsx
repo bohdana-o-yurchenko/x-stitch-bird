@@ -6,21 +6,28 @@ import { closeness } from "@/core/catalog/colourInfo";
 import { DMC_BY_CODE, dmcLabel } from "@/core/catalog/catalog";
 import { articleName, colourNameIn, fabricEntry, lookAlikes, lookHex, type Fabric, fabricTitle } from "@/core/fabrics/fabrics";
 import { cx, ui } from "../common/widgets";
-import { CopyCode, MoreFold, PanelShell } from "../threads/ColourPanel";
+import type { PatternSummary } from "@/editor/types";
+import { Async } from "../common/Async";
+import { CopyCode, MoreFold, PanelShell, PatternRow } from "../threads/ColourPanel";
 import { UNKNOWN_SWATCH } from "../threads/ThreadList";
 import s from "../threads/colourPanel.module.css";
-import { Button, MatchMeter, Tag } from "../kit";
+import { Button, MatchMeter, RowsSkeleton, Tag } from "../kit";
 
 /**
  * One fabric (SPEC §15.69), beside the list or as a sheet: its swatch (drawn through DMC), maker, fabric, count,
  * article number (for ordering); the DMC it looks like; this colour in other fabrics — the exact ones (the same DMC) and
  * similar ones, each can be picked. `extra`: what other features add (the stash's amounts).
  */
-export function FabricPanel({ fabric, sheet, all, onPick, onClose, onDuplicate, onEdit, onDelete, extra }: {
+export function FabricPanel({ fabric, sheet, all, uses, preview, projects, onPick, onClose, onDuplicate, onEdit, onDelete, extra }: {
   fabric: Fabric;
   sheet: boolean;
   /** Every fabric of the page (catalogue and own), for the related ones. */
   all: readonly Fabric[];
+  /** Which designs are set to each fabric (null: not read yet). */
+  uses: Map<string, PatternSummary[]> | null;
+  preview: (p: PatternSummary) => Promise<string | null>;
+  /** The projects it's on (SPEC §15.78), stitching (§15.79): shown instead of the designs. */
+  projects?: React.ReactNode;
   onPick: (f: Fabric) => void;
   onClose: () => void;
   onDuplicate: () => void;
@@ -34,6 +41,7 @@ export function FabricPanel({ fabric, sheet, all, onPick, onClose, onDuplicate, 
   const tt = useTranslations("threadsPage");
   const facts = [t(`type_${f.type}`), t("perCm", { ct: f.count, cm: Math.round((f.count / 2.54) * 10) / 10 })].join(" · ");
 
+  const patterns = uses?.get(f.id) ?? [];
   const alikes = useMemo(() => lookAlikes(f, all), [f, all]);
   const chip = (x: Fabric, meter: React.ReactNode) => {
     const name = x.colourName && x.colourName !== x.code ? ` ${colourNameIn(x, locale)}` : "";
@@ -115,6 +123,15 @@ export function FabricPanel({ fabric, sheet, all, onPick, onClose, onDuplicate, 
         </MoreFold>
       )}
       {!f.look && <p className={ui.hint}>{t("lookUnknown")}</p>}
+      <section className={s.section} data-testid="fabric-patterns">
+        <h3>{projects ? tt("inProjects") : tt("inPatterns")}</h3>
+        {projects ? projects : (
+          <Async data={uses && patterns} skeleton={<RowsSkeleton rows={3} thumb={44} height={56} />}
+            isEmpty={(l) => !l.length} empty={<p className={ui.hint}>{tt("notInPatterns")}</p>}>
+            {(patterns) => <ul className={s.patterns}>{patterns.map((p) => <PatternRow key={p.id} p={p} preview={preview} />)}</ul>}
+          </Async>
+        )}
+      </section>
     </PanelShell>
   );
 }

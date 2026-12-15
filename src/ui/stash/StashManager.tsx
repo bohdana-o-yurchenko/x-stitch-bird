@@ -19,6 +19,7 @@ import { useWants } from "./useWants";
 import s from "./stashManager.module.css";
 import { Button, controlClass, Menu, Tag } from "../kit";
 import { CODE } from "@/core/text/limits";
+import { revealRow } from "../threads/useWindowed";
 
 /*
  * The Stash manager (BACKLOG B61): Floss' and Beads' list as one amount field per colour, for typing a whole stash in
@@ -75,6 +76,8 @@ export function GoTo({ kind, shown, onMissing }: { kind: "thread" | "bead"; show
       showToast(t("goToNone", { code: code.trim() }));
       return;
     }
+    // the list draws only what's in view: the row brought in first
+    revealRow(hit.entry.id);
     const field = document.querySelector<HTMLInputElement>(`input[data-ref="${CSS.escape(hit.entry.id)}"]`);
     if (!field) return;
     field.scrollIntoView({ block: "center" });

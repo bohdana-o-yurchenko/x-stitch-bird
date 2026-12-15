@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { seriesOf, type Family } from "@/core/catalog/colourInfo";
-import { FABRIC_MAKERS, FABRICS, fabricEntry, type Fabric } from "@/core/fabrics/fabrics";
+import { canonicalFabricId, FABRIC_MAKERS, FABRICS, fabricEntry, type Fabric } from "@/core/fabrics/fabrics";
 import { newOwnFabricId } from "@/core/fabrics/own";
 import { ownFabrics } from "@/editor/fabrics";
 import { createLibrary } from "@/editor/library";
+import type { PatternSummary } from "@/editor/types";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import type { FabricStash } from "@/core/stash/stash";
 import { missingByRef } from "@/core/projects/plan";
@@ -42,12 +43,15 @@ export function useFabricsPage() {
   const u = session?.user;
   const [own, setOwn] = useState<Fabric[] | null>(() => ownFabrics.peek() ?? null);
   const [failed, setFailed] = useState(false);
-  const [maker, setMaker] = useState<string | null>(FABRIC_MAKERS[0] ?? null);
+  const [maker, setMaker] = useState<string | null>(null);
   const [article, setArticle] = useState<string | null>(null);
   const [view, setView] = useChoice<InventoryView>("fabricsView", VIEWS, "gallery");
   const [sort, setSort] = useChoice<InventorySort>("fabricsSort", SORTS, "code");
   const [query, setQuery] = useState("");
   const [onlyMine, setOnlyMine] = useState(false);
+  const [inPatterns, setInPatterns] = useState(false);
+  /** Which designs are set to each fabric (In my designs); null: not read yet. */
+  const [uses, setUses] = useState<Map<string, PatternSummary[]> | null>(() => lib.peekFabricUses() ?? null);
   /** One of my stash's filters (SPEC §15.78): in it, to buy, set aside, free — the Shopping view opens on "to buy". */
   const [stashFilter, setStashFilter] = useState<FabricFilter | null>(() => (view === "shopping" ? "buy" : null));
   const plan = usePlan();
@@ -75,6 +79,7 @@ export function useFabricsPage() {
     lib.setSignedIn(!!u);
     if (!u) return;
     loadOwn();
+    void lib.fabricUses().then(setUses);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lib, isPending, u?.id]);
 
@@ -87,6 +92,17 @@ export function useFabricsPage() {
   const byStash = stitching ? stashFilter : null;
   // "Only mine" is designing's: stitching, one's own colours are simply in the stash (BACKLOG, dev preview)
   const ownOnly = onlyMine && !stitching;
+  const byPatterns = inPatterns && !stitching;
+  // a design names its fabric by the id it had then: an old maker's name is read as today's
+  const usedIds = useMemo(() => {
+    if (!uses) return null;
+    const by = new Map<string, PatternSummary[]>();
+    for (const [id, list] of uses) {
+      const now = canonicalFabricId(id);
+      by.set(now, [...(by.get(now) ?? []), ...list]);
+    }
+    return by;
+  }, [uses]);
   /** Shopping is stitching's (BACKLOG B61): designing, that view is the compact list. */
   const shownView: InventoryView = view === "shopping" && !stitching ? "compact" : view;
   const shopping = stitching && shownView === "shopping" && !!stash.items;
@@ -99,9 +115,15 @@ export function useFabricsPage() {
     for (const i of stash.items?.values() ?? []) if (i.what === "fabric" && i.ordered) of(i.ref).coming.push(i);
     return by;
   }, [plan, wants.items, stash.items]);
-  const keep = (i: FabricItem) => (!ownOnly || !!i.own) && (!byStash || stashSets[byStash].has(i.fabric.id));
+  const keep = (i: FabricItem) => (!ownOnly || !!i.own) && (!byPatterns || !!usedIds?.has(i.fabric.id)) && (!byStash || stashSets[byStash].has(i.fabric.id));
   const kept = items.filter(keep);
-  const quickOn = ownOnly || !!byStash;
+  const quickOn = ownOnly || byPatterns || !!byStash;
+  /** A design by its id, among those set to a fabric (a project's picture on the fabric's panel). */
+  const patternOf = (id: string) => {
+    for (const list of usedIds?.values() ?? []) for (const p of list) if (p.id === id) return p;
+    return undefined;
+  };
+  const usedCount = usedIds ? items.filter((i) => usedIds.has(i.fabric.id)).length : null;
   const makers = useMemo(() => {
     const counts = new Map<string, number>(FABRIC_MAKERS.map((m) => [m, 0]));
     for (const [m, n] of countBy(kept, (i) => i.fabric.maker)) counts.set(m, n);
@@ -127,6 +149,7 @@ export function useFabricsPage() {
     setFamily(null);
     setArticle(null);
     setOnlyMine(false);
+    setInPatterns(false);
     setStashFilter(null);
   };
   const save = async (fields: FabricFields) => {
@@ -152,5 +175,5 @@ export function useFabricsPage() {
   const blank: FabricFields = inThis ? { ...fieldsOf(inThis), code: "", colourName: "", look: null }
     : { maker: maker ?? "", line: "", type: "aida", count: 14, code: "", colourName: "", look: null };
 
-  return { tc, lib, session, isPending, allowed, u, own, setOwn, failed, setFailed, maker, setMaker, article, setArticle, view, setView, sort, setSort, query, setQuery, onlyMine, setOnlyMine, stashFilter, setStashFilter, plan, stash, stashShort, missing, piecesByRef, family, setFamily, picked, setPicked, editing, setEditing, deleting, setDeleting, wide, sheetOpen, setSheetOpen, loadOwn, all, items, wants, stashSets, stitching, byStash, ownOnly, shownView, shopping, shopBy, keep, kept, quickOn, makers, articlesOf, inArticle, filtered, shown, pickedItem, panelShown, show, clearFilters, save, remove, fieldsOf, inThis, blank };
+  return { tc, lib, session, isPending, allowed, u, own, setOwn, failed, setFailed, maker, setMaker, article, setArticle, view, setView, sort, setSort, query, setQuery, onlyMine, setOnlyMine, inPatterns, setInPatterns, usedCount, usedIds, patternOf, stashFilter, setStashFilter, plan, stash, stashShort, missing, piecesByRef, family, setFamily, picked, setPicked, editing, setEditing, deleting, setDeleting, wide, sheetOpen, setSheetOpen, loadOwn, all, items, wants, stashSets, stitching, byStash, ownOnly, shownView, shopping, shopBy, keep, kept, quickOn, makers, articlesOf, inArticle, filtered, shown, pickedItem, panelShown, show, clearFilters, save, remove, fieldsOf, inThis, blank };
 }

@@ -29,19 +29,9 @@ publishes no colour lists at all — so the reply decides B25's Kreinik colours 
 
 ## 1. Before the next release — bugs on the dev preview
 
-audit of the libraries!!! 
-
-~~the hints inside all the charts are cut by the chart's area.~~ — fixed 2026-12-15 (mobile 3.2: a hint stays inside the chart; a tap shows it).  
-
-
-DONE todo bohdana rework the fabrics in editor : OR gereric OR real fabric. not in between 
+audit of the libraries that we use in app. check for no russians !!! 
 
 These are in the stash / projects / shopping work that isn't released yet. Easiest first within each group.
-
-**Editor** DONE 
-- Real fabrics in the editor show their colour once each catalogue fabric has its DMC match (B58, first point — 109
-  Zweigart colours to match by hand). Picking a real fabric in the side panel's Fabric section is built; it sets the
-  chart's colour only for fabrics with a match (today the 4 DMC ones).
 
 **NOTICE.md** (before the release)
 - Credit **Dimensions, Avrora and CXC**: the lists were given by a contributor (ask her name or handle), with her
@@ -49,8 +39,6 @@ These are in the stash / projects / shopping work that isn't released yet. Easie
 - Write down where the base **`dmc.json`** comes from: not recorded. Its colours are the widely shared stranded list
   (the same set as the MIT-licensed `sharlagelfand/dmc` and CrossStitchCreator). For a clean record, re-measure it
   later from DMC's skein photos like the other lines.
-
-~~**The Shopping page — delete it**~~ — done 2026-12-14 (mobile-plan 1.13).
 
 ---
 
@@ -86,16 +74,7 @@ Older (details below):
 
 ## 3. Bigger features
 
-DONE New:
-- **B57** (the project's checklist is built: SPEC §15.104) A **checklist** under a **pattern** (`.xbird`, ask first) and
-  custom lines on the shopping list itself, for anything. Mill Hill kits have one-off items; adding each as its own
-  bead isn't useful — they belong to that pattern alone. — M
-DONE - todo bohdana the cheklist componetn is ugly. not the same as the other tables on the page. align with the tables
-DONE the fabric table under project looks off when it's a custom item 
-
-
-DONE - **B58** **Fabrics, next step** (the feature isn't ripe yet; the other two points are built: SPEC §15.88):
-  - fabrics need their colours; find the DMC match for each catalogue fabric by hand. — M
+New:
 - **B59** **More icons**, matching Pattern Maker; `.oxs` export that keeps them so other apps show them. — M
 - **B60** **Floss and bead matching rework**: use existing conversion tables between brands; for beads, draw the bead
   with its finish (matte, metallic, …) instead of a flat colour. — M–L

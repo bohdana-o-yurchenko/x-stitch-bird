@@ -145,6 +145,27 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
     return uses;
   }
 
+  /** Which saved patterns are set to each real fabric (SPEC §15.69): fabric id → patterns, every pattern read once. */
+  async function readFabricUses(): Promise<Map<string, PatternSummary[]>> {
+    const uses = new Map<string, PatternSummary[]>();
+    const add = (id: string | undefined, p: PatternSummary) => id && uses.set(id, [...(uses.get(id) ?? []), p]);
+    for (const p of await persistence.patterns.list().catch(() => [])) {
+      // the account's header names its fabric: no document is read for it
+      if (p.header && p.where !== "browser") {
+        add(p.header.fabric.fabricRef?.id, p);
+        continue;
+      }
+      const doc = await fileOf(p.id);
+      if (!doc) continue;
+      try {
+        add(parsePattern(doc, ALL_SYMBOLS).pattern.fabricRef?.id, p);
+      } catch {
+        // a pattern that can't be read uses no fabric here
+      }
+    }
+    return uses;
+  }
+
   return {
     /** Tell storage who is signed in (from the session). */
     setSignedIn(on: boolean) {
@@ -169,6 +190,10 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
     peekColourUses: () => peek<Map<string, PatternSummary[]>>("colourUses"),
     /** Which saved patterns use each thread and bead (SPEC §15.57), kept for this tab and read again on each ask. */
     colourUses: (): Promise<Map<string, PatternSummary[]>> => fetchCached("colourUses", readColourUses).then((m) => m ?? new Map()),
+    /** Which patterns are set to each fabric, as read last in this tab (undefined: not yet). */
+    peekFabricUses: () => peek<Map<string, PatternSummary[]>>("fabricUses"),
+    /** Which saved patterns are set to each real fabric (SPEC §15.69), kept for this tab and read again on each ask. */
+    fabricUses: (): Promise<Map<string, PatternSummary[]>> => fetchCached("fabricUses", readFabricUses).then((m) => m ?? new Map()),
     /** Which saved patterns use each special stitch (SPEC §15.62): stitch id → patterns, every pattern read once. */
     async specialUses(): Promise<Map<string, PatternSummary[]>> {
       const uses = new Map<string, PatternSummary[]>();

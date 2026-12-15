@@ -78,6 +78,13 @@
   flex-direction: column;
   gap: 28px;
 }
+/* a main page's list ruled off from what's stacked above it (the card to continue, those in focus, a notice); a list
+   with nothing above it (beside the brands: Floss, Beads, Fabrics, Stitches) has neither the line nor its room — its
+   head level with the columns beside it */
+.main > * + section > [data-list-head] {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
 
 /*
  * The picture fits inside the box whatever either's shape — whole, centred both ways, crisp stitches. Placed

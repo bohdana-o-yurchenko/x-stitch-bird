@@ -16,7 +16,7 @@ import { BuyActions } from "./StashManager";
 import { FabricToBuy } from "./ShopControls";
 import { usePlan } from "../projects/useProjects";
 import { useProjectPicture } from "../projects/parts";
-import type { Line, ProjectPlan } from "@/core/projects/plan";
+import type { FabricLine, Line, ProjectPlan } from "@/core/projects/plan";
 import type { BeadNeed, ThreadNeed } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
@@ -242,6 +242,62 @@ function ColourProjectsOf({ refId, kind, lib, patternOf, plan }: { refId: string
       )}
       {used.length > 0 && <p className={cx(ui.hint, s.used)} data-testid="colour-used">{t("usedIn", { list: used.map(({ pp, l }) => `«${pp.project.name}»${pp.project.finished ? ` (${new Date(pp.project.finished).getFullYear()})` : ""} — ${n("metres" in l.need ? l.need.metres : l.need.beads)}`).join(", ") })}</p>}
     </>
+  );
+}
+
+/** The projects a fabric is on (SPEC §15.78), stitching: the fabric's panel lists them as Floss and Beads do. */
+export function FabricProjects(props: { refId: string; lib: Library; patternOf: (id: string) => PatternSummary | undefined }) {
+  const t = useTranslations("stash");
+  const plan = usePlan();
+  const { failed } = useStash();
+  return (
+    <Async data={plan} failed={failed} onRetry={stashStore.reload} errorTitle={t("unreachable")} skeleton={<RowsSkeleton rows={3} height={44} />}>
+      {(plan) => <FabricProjectsOf {...props} plan={plan} />}
+    </Async>
+  );
+}
+
+function FabricProjectsOf({ refId, lib, patternOf, plan }: { refId: string; lib: Library; patternOf: (id: string) => PatternSummary | undefined; plan: NonNullable<ReturnType<typeof usePlan>> }) {
+  const t = useTranslations("stash");
+  const rows = plan.projects.flatMap((pp) => (pp.fabric && (pp.fabric.need.ref === refId || pp.fabric.piece?.ref === refId) ? [{ pp, l: pp.fabric }] : []));
+  const open = rows.filter((r) => r.pp.project.status !== "done"), used = rows.filter((r) => r.pp.project.status === "done" && r.l.source === "stash");
+  if (!rows.length) return <p className={ui.hint}>{t("inNoProject")}</p>;
+  const size = (l: FabricLine) => t("piece", { w: l.need.w, h: l.need.h });
+  return (
+    <>
+      {open.length > 0 && (
+        <ul className={panel.patterns} data-testid="colour-projects">
+          {open.map(({ pp, l }) => <FabricProjectUse key={pp.project.id} pp={pp} l={l} size={size(l)} lib={lib} pattern={pp.project.patternId ? patternOf(pp.project.patternId) : undefined} />)}
+        </ul>
+      )}
+      {used.length > 0 && <p className={cx(ui.hint, s.used)} data-testid="colour-used">{t("usedIn", { list: used.map(({ pp, l }) => `«${pp.project.name}»${pp.project.finished ? ` (${new Date(pp.project.finished).getFullYear()})` : ""} — ${size(l)}`).join(", ") })}</p>}
+    </>
+  );
+}
+
+function FabricProjectUse({ pp, l, size, lib, pattern }: { pp: ProjectPlan; l: FabricLine; size: string; lib: Library; pattern: PatternSummary | undefined }) {
+  const t = useTranslations("stash");
+  const tp = useTranslations("projectsPage");
+  const pic = useProjectPicture(lib, pp.project, pattern);
+  const chips = [
+    l.source === "kit" ? <span key="kit" className={s.word}>{tp("from_kit")}</span> : null,
+    l.piece ? <span key="set" className={s.word}><Icon name="check" size={12} />{t("setAsideN", { n: t("piece", { w: l.piece.w, h: l.piece.h }) })}</span> : null,
+    l.short ? <span key="short" className={cx(s.word, s.wordShort)}>{t("pieceToBuy")}</span> : null,
+  ].filter(Boolean);
+  return (
+    <li>
+      <Link className={panel.pattern} href={`/projects/${pp.project.id.slice("project:".length)}`}>
+        {/* the pattern's preview or the kit's photo */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {pic.src ? <img className={cx(panel.thumb, pic.photo && s.thumbPhoto)} src={pic.src} alt="" /> : <span className={panel.thumb} />}
+        <span className={panel.patternText}>
+          <b>{pp.project.name}</b>
+          <small>{[tp(`status_${pp.project.status}`), size].join(" · ")}</small>
+          {chips.length > 0 && <span className={s.useChips}>{chips}</span>}
+        </span>
+        <span className={panel.go} aria-hidden>→</span>
+      </Link>
+    </li>
   );
 }
 

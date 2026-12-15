@@ -17,6 +17,7 @@ import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { PatternRow } from "../threads/ColourPanel";
 import panel from "../threads/colourPanel.module.css";
+import list from "../threads/threadList.module.css";
 import th from "../threads/threads.module.css";
 import { useWide } from "../threads/useWide";
 import { EmptyPanel } from "../threads/EmptyPanel";
@@ -26,11 +27,10 @@ import { onSpecials } from "@/editor/specialsLibrary";
 
 /** What the stitch editor is open for: a new one, one's own to change, or a new one starting from another. */
 type Editing = { def?: SpecialDef; asNew?: boolean } | null;
-type Group = "mine" | "builtIn" | "all";
 
 /**
- * Special stitches (`/stitches`, SPEC §15.62), laid out as Floss and Beads: the groups on the left (your own, built in,
- * all — and only those your patterns use), the stitches as charts in the middle, the one picked in a panel beside them
+ * Special stitches (`/stitches`, SPEC §15.62), laid out as Floss and Beads: the quick filters on the left (only your
+ * own, only those your patterns use), the stitches as charts in the middle, the one picked in a panel beside them
  * (a sheet on a narrow screen): large, numbered, played; its steps; the patterns that use it. Your own — the
  * account's when signed in, this browser's when not — are drawn, changed, copied and deleted here.
  */
@@ -38,12 +38,13 @@ export default function StitchesApp() {
   const t = useTranslations("stitchesPage");
   const tc = useTranslations("common");
   const ts = useTranslations("specials");
+  const tt = useTranslations("threadsPage");
   const lib = useMemo(() => createLibrary(), []);
   const { data: session, isPending } = useSession();
   const u = session?.user;
   const user = u ? { email: u.email, ...(u.name ? { name: u.name } : {}) } : null;
   const [mine, setMine] = useState<SpecialDef[]>(() => savedLibrary());
-  const [group, setGroup] = useState<Group>("all");
+  const [onlyMine, setOnlyMine] = useState(false);
   const [onlyUsed, setOnlyUsed] = useState(false);
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
@@ -65,11 +66,11 @@ export default function StitchesApp() {
   useEffect(() => onSpecials(() => setMine(savedLibrary())), []);
 
   const all = [...mine, ...BUILT_IN_SPECIALS];
-  const inGroup = (d: SpecialDef) => group === "all" || (group === "builtIn") === isBuiltInSpecial(d.id);
+  const own = (d: SpecialDef) => !onlyMine || !isBuiltInSpecial(d.id);
   const q = query.trim().toLowerCase();
-  // In my patterns: only the stitches saved patterns use — in the list and in the groups' counts alike
+  // In my patterns: only the stitches saved patterns use — in the list and in Only mine's count alike
   const used = (d: SpecialDef) => !onlyUsed || !!uses?.get(d.id)?.length;
-  const shown = all.filter((d) => inGroup(d) && used(d) && (!q || name(d).toLowerCase().includes(q)));
+  const shown = all.filter((d) => own(d) && used(d) && (!q || name(d).toLowerCase().includes(q)));
   const usedCount = uses ? all.filter((d) => uses.get(d.id)?.length).length : null;
   const current = all.find((d) => d.id === picked) ?? shown[0] ?? null;
   const panelShown = !!current && (wide || sheetOpen);
@@ -78,8 +79,6 @@ export default function StitchesApp() {
     setSheetOpen(true);
   };
 
-  // the counts follow the quick filter, as Floss and Beads' brands do
-  const groups: [Group, number][] = [["mine", mine.filter(used).length], ["builtIn", BUILT_IN_SPECIALS.filter(used).length], ["all", all.filter(used).length]];
   return (
     <div className={home.page}>
       <main className={cx(home.main, th.main)} data-testid="stitches-page">
@@ -87,23 +86,23 @@ export default function StitchesApp() {
           <Tree className={th.brandList} label={t("groups")} testId="stitch-groups"
             filters={
               <TreeFilters>
+                <Switch className={treeFilterClass()} labelTestId="only-mine" checked={onlyMine} onChange={setOnlyMine} count={mine.filter(used).length}>{tt("onlyMine")}</Switch>
                 <Switch className={treeFilterClass()} labelTestId="only-used" checked={onlyUsed} onChange={setOnlyUsed} count={usedCount ?? (onlyUsed ? "…" : "")}>{t("inMyPatterns")}</Switch>
               </TreeFilters>
             }
-            // with the quick filter on, a group with nothing in it goes (the one shown stays)
-            nodes={groups.filter(([g, n]) => !onlyUsed || n > 0 || group === g).map(([g, n]) => ({ key: g, label: t(`group_${g}`), count: n, current: group === g, onSelect: () => setGroup(g), data: { "data-group": g } }))}>
+            nodes={[]}>
             <p className={cx(ui.hint, s.note)}>{user ? t("noteAccount") : t("noteBrowser")}</p>
             <p className={cx(ui.hint, s.note)}>{t("noteOver2")}</p>
           </Tree>
 
           <section className={th.listSide}>
-            <ListHead title={t(`group_${group}`)} count={shown.length} className={th.listHead}>
+            <ListHead title={t("allStitches")} count={shown.length} className={th.listHead}>
               <Button variant="primary" testId="stitch-new" onClick={() => setEditing({})}>＋ {t("drawNew")}</Button>
             </ListHead>
             <div className={th.tools}>
               <SearchField size="md" label={tc("searchFor.stitches")} className={th.search} value={query} onChange={(v) => setQuery(v)} testId="stitch-search" />
             </div>
-            {group === "mine" && !mine.length && <p className={ui.hint}>{t("noneMine")}</p>}
+            {onlyMine && !mine.length && <p className={ui.hint}>{t("noneMine")}</p>}
             {onlyUsed && uses && !shown.length && <p className={ui.hint}>{t("noneUsed")}</p>}
             {onlyUsed && !uses && <p className={ui.hint}>{t("reading")}</p>}
             <ul className={s.grid} data-testid="stitch-list">
@@ -111,11 +110,11 @@ export default function StitchesApp() {
                 <li key={d.id}>
                   <button type="button" className={cx(s.tile, current?.id === d.id && s.on)} aria-pressed={current?.id === d.id} data-testid="stitch-card" data-special={d.id} onClick={() => pick(d)}>
                     <span className={s.tileChart}><SpecialDiagram w={d.w} h={d.h} lines={d.lines} room={132} maxCell={56} numbers={false} /></span>
-                    <b className={s.tileName}>{name(d)}</b>
-                    <span className={s.tileInfo}>
-                      {t("info", { w: d.w, h: d.h, n: d.lines.length })}
-                      {!isBuiltInSpecial(d.id) && <span className={panel.yours}>{t("yours")}</span>}
-                    </span>
+                    <b className={s.tileName}>
+                      <span className={s.tileNameText} title={name(d)}>{name(d)}</span>
+                      {!isBuiltInSpecial(d.id) && <span className={list.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" />}
+                    </b>
+                    <span className={s.tileInfo}>{t("info", { w: d.w, h: d.h, n: d.lines.length })}</span>
                   </button>
                 </li>
               ))}
@@ -150,7 +149,6 @@ export default function StitchesApp() {
             const kept = saveInLibrary(d);
             if (!kept) return false;
             setMine(savedLibrary());
-            setGroup((g) => (g === "builtIn" ? "mine" : g));
             setPicked(kept.id);
             return true;
           }}

@@ -37,20 +37,25 @@ export function FabricsScreen() {
   const [limit, setLimit] = useState(PAGE);
   const [shownFor, setShownFor] = useState("");
   if (!f.allowed) return null;
-  const key = `${f.query}|${f.maker}|${f.inArticle}|${f.shownView}|${f.stashFilter}`;
+  const key = `${f.query}|${f.maker}|${f.inArticle}|${f.shownView}|${f.stashFilter}|${f.inPatterns}`;
   if (shownFor !== key) {
     setShownFor(key);
     setLimit(PAGE);
   }
   const views: readonly ("gallery" | "compact" | "shopping")[] = f.stitching ? ["gallery", "compact", "shopping"] : ["gallery", "compact"];
-  const active = [f.inArticle, f.stashFilter].filter(Boolean).length + (f.maker && f.maker !== f.makers[0]?.[0] ? 1 : 0);
+  const active = [f.inArticle, f.stashFilter].filter(Boolean).length + (f.maker ? 1 : 0) + (f.inPatterns && !f.stitching ? 1 : 0);
   const panel = (
     <div className={s.filters} data-testid="stash-filter-panel">
       <Select size="lg" label={tm("brandLabel")} value={f.maker ?? ""} onChange={(v: string) => { f.setMaker(v || null); f.setArticle(null); }}
-        options={f.makers.map(([m, n]) => ({ value: m, label: `${m} (${n})` }))} />
+        options={[{ value: "", label: tt("allBrands") }, ...f.makers.map(([m, n]) => ({ value: m, label: `${m} (${n})` }))]} />
       {f.maker && f.articlesOf(f.maker).length > 1 && (
         <Select size="lg" label={tt("series")} value={f.inArticle ?? ""} onChange={(v: string) => f.setArticle(v || null)}
           options={[{ value: "", label: tt("allSeries") }, ...f.articlesOf(f.maker).map(([x, c]) => ({ value: x, label: `${x} (${c})` }))]} />
+      )}
+      {!f.stitching && (
+        <div className={s.chips}>
+          <Chip size="lg" pressed={f.inPatterns} onClick={() => f.setInPatterns(!f.inPatterns)} testId="in-patterns">{tt("inMyPatterns")}{f.usedCount != null && ` (${f.usedCount})`}</Chip>
+        </div>
       )}
       {f.stitching && (
         <div className={s.chips} role="group">
