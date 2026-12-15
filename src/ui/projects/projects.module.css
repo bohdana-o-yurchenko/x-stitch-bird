@@ -853,25 +853,63 @@
   align-items: center;
   gap: 6px;
 }
-.fabricLine {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 12px;
-}
-.fabricLine select {
-  margin-left: auto;
-  max-width: 260px;
-}
-.fabricWhat {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 14px;
-}
-.fabricWhat > span {
+/* a project's fabric: one row of the colours' table — where it comes from in words (the card's head switches it) */
+.fabricFrom {
   color: var(--muted);
   font-size: 13px;
+  white-space: nowrap;
+}
+/* the piece and what's said of it, under each other: the column keeps the card's width */
+.fabricPiece {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding-block: 6px;
+}
+.pieceSelect {
+  width: 100%;
+  max-width: 160px;
+}
+/* a project's fabric: a woven swatch (a piece of cloth, not a box to tick), the name with its colour and count under it */
+.fabricCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+[data-card-flush] td:first-child .fabricSwatch,
+.fabricSwatch {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface2);
+  background-image:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.07) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.07) 0 1px, transparent 1px 4px);
+}
+/* a blank: wood or plastic, its grain in place of the weave */
+[data-card-flush] td:first-child .fabricBlank {
+  background-image: repeating-linear-gradient(100deg, rgb(0 0 0 / 0.06) 0 2px, transparent 2px 7px);
+}
+.fabricNames {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.fabricName {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.fabricSub {
+  color: var(--muted);
+  font-size: 12px;
+}
+.fabricPiece > span {
+  white-space: normal;
 }
 .dayNote {
   color: var(--muted);
@@ -1643,6 +1681,34 @@
   height: 54px;
   box-sizing: border-box;
 }
+/* the first column keeps to its width: a long name ends in "…" (whole on hover) instead of running under the next */
+.buyRows td:first-child {
+  overflow: hidden;
+}
+.buyRows td:first-child > span {
+  display: flex;
+  max-width: 100%;
+}
+/* fabric to buy: an article's long name wraps (in place of "…") — it's the one thing the row is about */
+.buyFabric td:first-child span,
+.buyFabric td:first-child small {
+  flex-wrap: wrap;
+  max-width: none;
+  overflow: visible;
+  white-space: normal;
+}
+.buyFabric td:first-child > span {
+  flex-wrap: nowrap;
+}
+/* a thing to get, in the same table: its words, and (Shopping) the project under them */
+.extraName {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.extraNote {
+  display: block;
+}
 .buyRows th:nth-child(2),
 .buyRows td:nth-child(2) {
   width: 118px;
@@ -1905,12 +1971,45 @@
   align-items: flex-start;
   gap: 4px;
 }
-/* a project's own base (B42): the switch, the count, what it means */
+/* a project's own base (B42): a label beside each control, as the side panel's rows; what it means under them */
 .baseForm {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 10px;
+}
+/* every control fills the right column: their edges line up on both sides */
+.baseForm > [role="radiogroup"],
+.baseForm > [role="group"] {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
+  width: 100%;
+}
+.baseForm > [role="radiogroup"] > button,
+.baseForm > [role="group"] > button {
+  flex: 1 1 0;
+  justify-content: center;
+  white-space: normal;
+}
+.baseLabel {
+  color: var(--muted);
+  font-size: 13px;
+}
+.baseControl {
+  width: 100%;
+}
+.baseWide {
+  grid-column: 1 / -1;
+}
+.baseForm .baseWide input[type="number"] {
+  flex: 1;
+  max-width: none;
+}
+/* the unit is in the label ("Thickness, mm"): the field ends where the others do */
+.baseWide span:empty {
+  display: none;
+}
+.baseHint {
+  margin: 16px 0 0;
 }
 /* another app's progress: a real button, the whole column wide, its words wrapping */
 .npProgressBtn {
@@ -2315,29 +2414,15 @@ a.mday:focus-visible {
 }
 
 /* a project's things to get (premobile §2): a checkbox, the text, its state, ⋯ — each in a slot of its own */
-.extras {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+/* a project's things to get: a table like its materials (a row flashes as theirs do), the add row under it */
+.extraTable td {
+  height: 46px;
 }
-.extraRows {
+.extraCell {
   display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.extraRow {
-  display: grid;
-  grid-template-columns: auto 1fr 96px 28px;
   align-items: center;
   gap: 10px;
-  min-height: 40px;
-  padding-block: 4px;
-  border-bottom: 1px solid var(--line);
-}
-.extraRow:last-child {
-  border-bottom: 0;
+  min-width: 0;
 }
 .extraText {
   min-width: 0;
@@ -2346,14 +2431,16 @@ a.mday:focus-visible {
 }
 .extraGot .extraText {
   color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--line2);
 }
 .extraState {
-  display: flex;
-  justify-content: flex-end;
+  width: 1%;
+  white-space: nowrap;
 }
-.extraMenu {
-  display: flex;
-  justify-content: center;
+.extrasPad {
+  margin: 0;
+  padding: 12px 16px;
 }
 .extraAdd {
   display: flex;

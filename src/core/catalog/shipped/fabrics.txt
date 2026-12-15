@@ -34,12 +34,10 @@ fabric:zweigart-3706/4018
 fabric:zweigart-3706/4110
 fabric:zweigart-3706/5050
 fabric:zweigart-3706/5130
-fabric:zweigart-3706/5146
 fabric:zweigart-3706/6037
 fabric:zweigart-3706/6122
 fabric:zweigart-3706/7011
 fabric:zweigart-3706/7107
-fabric:zweigart-3251/11
 fabric:zweigart-3251/100
 fabric:zweigart-3251/101
 fabric:zweigart-3251/264
@@ -54,7 +52,6 @@ fabric:zweigart-3251/770
 fabric:zweigart-3251/3740
 fabric:zweigart-3251/4110
 fabric:zweigart-3251/6083
-fabric:zweigart-3793/11
 fabric:zweigart-3793/13
 fabric:zweigart-3793/100
 fabric:zweigart-3793/101
@@ -70,7 +67,6 @@ fabric:zweigart-3793/718
 fabric:zweigart-3793/720
 fabric:zweigart-3793/770
 fabric:zweigart-3793/954
-fabric:zweigart-3793/1079
 fabric:zweigart-3793/3021
 fabric:zweigart-3793/3040
 fabric:zweigart-3793/3740
@@ -95,7 +91,6 @@ fabric:zweigart-3326/6016
 fabric:zweigart-3326/6083
 fabric:zweigart-3326/7026
 fabric:zweigart-3326/7036
-fabric:zweigart-3835/11
 fabric:zweigart-3835/99
 fabric:zweigart-3835/100
 fabric:zweigart-3835/101
@@ -122,13 +117,11 @@ fabric:zweigart-3835/4018
 fabric:zweigart-3835/4094
 fabric:zweigart-3835/5045
 fabric:zweigart-3835/5116
-fabric:zweigart-3835/6136
 fabric:zweigart-3835/6140
 fabric:zweigart-3835/7011
 fabric:zweigart-3835/7025
 fabric:zweigart-3835/7026
 fabric:zweigart-3835/7036
-fabric:zweigart-3270/11
 fabric:zweigart-3270/100
 fabric:zweigart-3270/101
 fabric:zweigart-3270/264
@@ -138,7 +131,6 @@ fabric:zweigart-3270/589
 fabric:zweigart-3270/779
 fabric:zweigart-3270/786
 fabric:zweigart-3270/7095
-fabric:zweigart-3984/11
 fabric:zweigart-3984/99
 fabric:zweigart-3984/100
 fabric:zweigart-3984/101
@@ -170,7 +162,6 @@ fabric:zweigart-3984/7011
 fabric:zweigart-3984/7025
 fabric:zweigart-3984/7026
 fabric:zweigart-3984/7107
-fabric:zweigart-3984/7211
 fabric:zweigart-3984/9033
 fabric:zweigart-3984/9060
 fabric:zweigart-3604/52
@@ -196,11 +187,8 @@ fabric:zweigart-3281/720
 fabric:zweigart-3281/769
 fabric:zweigart-3281/770
 fabric:zweigart-3281/778
-fabric:zweigart-3281/1111
 fabric:zweigart-3281/6125
 fabric:zweigart-3281/6130
-fabric:zweigart-3609/11
-fabric:zweigart-3609/17
 fabric:zweigart-3609/52
 fabric:zweigart-3609/53
 fabric:zweigart-3609/99
@@ -220,7 +208,6 @@ fabric:zweigart-3609/720
 fabric:zweigart-3609/770
 fabric:zweigart-3609/778
 fabric:zweigart-3609/786
-fabric:zweigart-3609/1111
 fabric:zweigart-3609/2055
 fabric:zweigart-3609/3131
 fabric:zweigart-3609/4030
@@ -246,7 +233,6 @@ fabric:zweigart-3217/323
 fabric:zweigart-3217/562
 fabric:zweigart-3217/705
 fabric:zweigart-3217/770
-fabric:zweigart-3217/1111
 fabric:zweigart-3217/4028
 fabric:zweigart-3217/6018
 fabric:zweigart-3217/7011
@@ -268,8 +254,6 @@ fabric:zweigart-3348/4094
 fabric:zweigart-3348/4115
 fabric:zweigart-3348/6133
 fabric:zweigart-3348/6134
-fabric:zweigart-3348/6135
-fabric:zweigart-3348/6136
 fabric:zweigart-3348/7011
 fabric:zweigart-3348/7106
 fabric:zweigart-3348/7107

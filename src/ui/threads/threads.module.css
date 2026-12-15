@@ -531,7 +531,7 @@
 .pick:not(.pickCompact) > .pickBody {
   margin-left: 64px;
 }
-/* the base, its count and colour: on one line when there's room */
+/* the base and its count: on one line when there's room */
 .fabricRow.fabricRow {
   flex-wrap: wrap;
 }
@@ -548,19 +548,6 @@
 .fabricCount select {
   flex: 1;
   min-width: 0;
-}
-.fabricColour {
-  flex: none;
-  width: 32px;
-  height: 30px;
-  padding: 2px;
-  border: 1px solid var(--line2);
-  border-radius: 7px;
-  background: var(--surface);
-  cursor: pointer;
-}
-.pickCompact .fabricColour {
-  height: 26px;
 }
 /* stitches: two by two, a switch and a short line each; cross stitch, always there, in the heading */
 .useGrid {

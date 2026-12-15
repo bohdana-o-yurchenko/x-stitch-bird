@@ -2961,6 +2961,22 @@ Design: `docs/backlog/fabrics-stash-projects.md` (B). Code: `core/fabrics`, `ui/
   (`fabricRef`: id and name, optional in `.xbird`). Changing the count, colour or base by hand drops it; *Clear* too.
   The PDF's Materials names it before the fabric line. Not in the New dialog (nobody picks it when starting).
 - **Counts**: any count now works exactly (12.5); only the legacy codes 14.01 / 16.01 mean 14 / 16 (`perInch`).
+- **Either / or (2026-12-15)**: the side panel's *Fabric & size* is split in two — **Fabric** (`ui/side/FabricPanel`)
+  and **Grid & size** (`ui/side/GridPanel`: design size, margins / cut or a blank's holes, grid size, numbering — as
+  before). Fabric is one of two, never both: **Generic** (base fabric / plastic / wood, count, thickness, colour) or
+  **From the catalogue** (a real fabric: its name, swatch and count; *Change…*). Choosing the catalogue opens the
+  picker first; picking sets base fabric, the count, the colour and the usual thickness (the pattern's own dropped).
+  Back to Generic lets the fabric go and keeps its count and colour. The side panel's *This pattern uses* no longer
+  shows the base row (the New dialog still does). In `.oxs`: `xbird_fabric` on `<properties>` (JSON: exact count,
+  base, thickness, margin, `fabricRef`) — `stitchesperinch` stays the whole count for other apps; a broken or missing
+  attribute leaves the plain OXS reading. A project (§15.88) may take any real fabric or any blank whatever the
+  pattern names; a real fabric there also takes the usual thickness, and *Other base* ▸ Fabric on a named fabric means
+  any fabric of that count (the name let go).
+  Later the same day: the New dialog no longer picks the colour (base and count only); its left column says the colour
+  or a real fabric is chosen in the side panel ▸ Fabric. One count list for fabric, plastic and wood (`CountSelect`,
+  no "Aida" in the names: "14 ct", "28 ct over 1"); switching the base keeps the count. 7 and 10 ct are no longer
+  offered (a pattern or file with them keeps its count). Fabric has its own icon (a piece of cloth with a cross); the
+  Generic / From the catalogue switch is a tray (`look="pill"`).
 
 ### 15.70 My stash (2026-12-01)
 Design: `docs/backlog/fabrics-stash-projects.md` (C). Code: `core/stash`, `editor/stash.ts`, `ui/stash`. The

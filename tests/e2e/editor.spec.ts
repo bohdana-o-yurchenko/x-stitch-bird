@@ -1687,14 +1687,14 @@ test("New pattern: the whole dialog fits a 1280 × 720 window with any built-in 
   }
   await dialog.getByTestId("presets").locator("[data-preset='simple']").click();
   await form.getByTestId("base").locator("[data-base='wood']").click();
-  // wood offers its own counts first
-  await expect(form.getByTestId("fabric-count").locator("option").first()).toHaveText("14 ct");
+  // wood offers the same counts as fabric
+  await expect(form.getByTestId("fabric-count").locator("option").first()).toHaveText("11 ct");
   await form.getByTestId("fabric-count").selectOption("16");
   await expect(dialog).toContainText("on 16 ct");
   await dialog.getByRole("button", { name: "Create", exact: true }).click();
   expect(await editorState<[string, number]>(page, "(ed) => [ed.doc.base, ed.doc.count]")).toEqual(["wood", 16]);
-  // Fabric & size: a blank is used as it is — its holes, no margins
-  await page.getByTestId("rail-fabric").click();
+  // Grid & size: a blank is used as it is — its holes, no margins
+  await page.getByTestId("rail-grid").click();
   await expect(page.getByTestId("fabric-sizes")).toContainText("A blank of at least 81 × 81 holes");
   await expect(page.getByTestId("margin")).toHaveCount(0);
 });
@@ -1889,18 +1889,34 @@ test("tip of the day: once the editor is calm, a tip new to this person; Show me
   await expect(card).toHaveAttribute("data-tip", "ambiguous");
 });
 
-test("Real fabric: picked in Fabric & size, it sets the count over two and names the fabric; changing the count drops it (SPEC §15.69)", async ({ page }) => {
+test("Fabric: either a generic base or a real fabric from the catalogue — never both; the grid has its own section (SPEC §15.69)", async ({ page }) => {
   await openEditor(page);
   await page.getByTestId("rail-fabric").click();
-  await page.getByTestId("real-fabric-pick").click();
+  const panel = page.locator("[data-section=fabric]");
+  // generic to start with: base, count, thickness, colour
+  await expect(panel.getByTestId("fabric-generic")).toHaveAttribute("aria-checked", "true");
+  await expect(panel.getByTestId("base")).toBeVisible();
+  await expect(panel.getByTestId("fabric-sizes")).toHaveCount(0);
+  // the catalogue: its fabric picked first
+  await panel.getByTestId("fabric-catalogue").click();
   await page.getByTestId("fabric-pick-search").fill("lugana");
   await page.getByTestId("fabric-pick-list").getByRole("option", { name: /Lugana 25 ct · 101/ }).click();
   await page.getByRole("radio", { name: "over two (12.5 ct)" }).click();
   await page.getByRole("button", { name: "Use this fabric" }).click();
-  await expect(page.getByTestId("real-fabric")).toHaveText("Zweigart Lugana 25 ct · 101");
+  await expect(panel.getByTestId("real-fabric")).toContainText("Zweigart Lugana 25 ct · 101");
+  await expect(panel.getByTestId("real-fabric-count")).toHaveText("Count: 12.5 ct");
+  await expect(panel.getByTestId("base")).toHaveCount(0);
+  await expect(panel.getByTestId("thickness")).toHaveCount(0);
   expect(await editorState<[number, string]>(page, "(ed) => [ed.doc.count, ed.doc.fabricRef.id]")).toEqual([12.5, "fabric:zweigart-3835/101"]);
-  await page.getByTestId("fabric-count").selectOption("14");
-  await expect(page.getByTestId("real-fabric")).toHaveCount(0);
+  // back to generic: the real fabric let go, its count kept
+  await panel.getByTestId("fabric-generic").click();
+  await expect(panel.getByTestId("real-fabric")).toHaveCount(0);
+  await expect(panel.getByTestId("fabric-count")).toHaveValue("12.5");
+  expect(await editorState<unknown>(page, "(ed) => ed.doc.fabricRef ?? null")).toBeNull();
+  // the grid, the size and the numbering: a section of their own
+  await page.getByTestId("rail-grid").click();
+  await expect(page.getByTestId("fabric-sizes")).toBeVisible();
+  await expect(page.locator("[data-section=grid]").getByRole("button", { name: "Resize…" })).toBeVisible();
 });
 
 test("typing past a text's limit stops at it: a name 50, instructions 2000 (B68 §12)", async ({ page }) => {

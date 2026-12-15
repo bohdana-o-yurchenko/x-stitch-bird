@@ -6,6 +6,7 @@ import { copyText } from "@/platform/files";
 import { showToast } from "../common/PageToast";
 import { Icon } from "../common/Icon";
 import { cx } from "../common/widgets";
+import { Tag } from "../kit";
 import type { InventoryView, Item } from "./inventoryView";
 import s from "./threadList.module.css";
 
@@ -13,7 +14,7 @@ import s from "./threadList.module.css";
  * Colours in one of two views: a gallery of big swatches, or a compact list (one line each). A bead's swatch is
  * round; your own have a dot. Picking one shows it (its panel).
  */
-export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, stash, controls, copy }: {
+export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, controls, copy }: {
   items: readonly I[];
   view: InventoryView;
   picked?: string | null;
@@ -26,6 +27,8 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
   swatchClass?: (i: I) => string | undefined;
   /** The bold name, where it's more than the code (a fabric: its article and colour) — then no brand under it. */
   title?: (i: I) => string;
+  /** A word beside the name, where the item has one ("Discontinued"). */
+  tag?: (i: I) => string | null;
   /** How much of it is in the stash, in words (none: not there) — a mark on the card, a column in the list. */
   stash?: (i: I) => string | null;
   /** What a click on the code copies (default: brand and code). */
@@ -70,6 +73,7 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
                 <b>
                   <span data-copy className={s.code} title={tp("copyCode", { code: codeOf(i) })}>{title ? title(i) : e.code}</span>
                   {!!i.own && <span className={s.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" />}
+                  {tag?.(i) && <Tag className={s.tag} testId="item-tag">{tag(i)}</Tag>}
                 </b>
                 {e.name && e.name !== e.code && <span className={s.name} title={withControls ? e.name : undefined}>{e.name}</span>}
                 {has && view === "compact" && !withControls && <small className={s.stashAmount} title={t("inStash", { amount: has })} data-testid="stash-mark">{has}</small>}

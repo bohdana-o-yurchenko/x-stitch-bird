@@ -10,6 +10,7 @@ import { useEditor, useEditorState } from "../hooks/editor";
 import { ChecksPanel } from "./ChecksPanel";
 import { CurrentTool } from "./CurrentTool";
 import { FabricPanel } from "./FabricPanel";
+import { GridPanel } from "./GridPanel";
 import { KeyPanel } from "./KeyPanel";
 import { MaterialsPanel } from "./MaterialsPanel";
 import { SECTION_HEIGHT, saveHeight, savedHeight } from "@/editor/panelSections";
@@ -28,7 +29,8 @@ const SECTIONS: { id: string; icon: string; title: string; group: "work" | "patt
   { id: "checks", icon: "checks", title: "checks.heading", group: "work", help: "check#chart-checks", panel: () => <ChecksPanel /> },
   { id: "totals", icon: "totals", title: "totals.heading", group: "work", help: "check#totals", panel: () => <TotalsPanel /> },
   // about the pattern, set now and then
-  { id: "fabric", icon: "fabric", title: "fabric.heading", group: "pattern", help: "start#size", panel: () => <FabricPanel /> },
+  { id: "fabric", icon: "fabric", title: "fabric.fabricHeading", group: "pattern", help: "start#base", panel: () => <FabricPanel /> },
+  { id: "grid", icon: "grid", title: "fabric.gridHeading", group: "pattern", help: "start#size", panel: () => <GridPanel /> },
   { id: "materials", icon: "spool", title: "materials.heading", group: "pattern", help: "start#brands", panel: () => <MaterialsPanel /> },
   { id: "info", icon: "info", title: "side.info", group: "pattern", help: "start#pattern-info", panel: () => <PatternInfoPanel /> },
   { id: "versions", icon: "history", title: "side.versions", group: "pattern", help: "fix#versions", panel: () => <VersionsPanel /> },

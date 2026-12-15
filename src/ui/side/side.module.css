@@ -597,6 +597,18 @@
   gap: 6px;
 }
 
+.fabricSwatch {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-sm);
+}
+.fabricName {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
 .colourSwatch {
   width: 64px;
   height: 30px;

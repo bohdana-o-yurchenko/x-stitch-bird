@@ -311,7 +311,7 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
               <div className={s.npCards}>
                 {card("fabric", sources.fabric === "stash" && manual ? (
                   <div className={s.npFabric}>
-                    <CountSelect base="fabric" value={needs.fabric.count} onChange={(count) => setNeeds({ ...needs, fabric: { ...needs.fabric, count, ref: undefined, name: undefined } })} />
+                    <CountSelect value={needs.fabric.count} onChange={(count) => setNeeds({ ...needs, fabric: { ...needs.fabric, count, ref: undefined, name: undefined } })} />
                     <span className={s.npSize}>
                       <NumberField className={s.extra} min={0} value={needs.fabric.w || ""} label={t("width")} placeholder={t("width")} onChange={(v) => setNeeds({ ...needs, fabric: { ...needs.fabric, w: Number(v) || 0 } })} />
                       <span>×</span>

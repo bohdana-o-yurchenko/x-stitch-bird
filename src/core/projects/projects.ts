@@ -271,14 +271,15 @@ export const supplyOf = (p: Project, ref: string): string => p.subs?.[ref] ?? re
 
 /**
  * The pattern as it's stitched on the project's own fabric: another count or base — other sizes and other floss. The
- * thickness is the project's, else the base's own — the pattern's only while the base is the pattern's too.
+ * thickness is the project's, else the base's own — the pattern's only while the base is the pattern's too and no real
+ * fabric is chosen instead (a real fabric is of the usual thickness, as in the editor).
  */
 export function onFabric(pattern: Pattern, fabric: ProjectFabric | undefined): Pattern {
   if (!fabric || (!fabric.base && !fabric.ref && fabric.count === undefined && fabric.thickness === undefined)) return pattern;
   const rest = { ...pattern };
   delete rest.fabricRef;
   delete rest.thickness;
-  const base = fabric.base ?? "fabric", thickness = fabric.thickness ?? (base !== (pattern.base ?? "fabric") ? undefined : pattern.thickness);
+  const base = fabric.base ?? "fabric", thickness = fabric.thickness ?? (base !== (pattern.base ?? "fabric") || (fabric.ref && !fabric.base) ? undefined : pattern.thickness);
   return { ...rest, base, count: fabric.count ?? pattern.count, ...(thickness !== undefined ? { thickness } : {}), ...(fabric.ref && !fabric.base ? { fabricRef: { id: fabric.ref, name: fabric.name ?? "" } } : {}) };
 }
 

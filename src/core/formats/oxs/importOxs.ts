@@ -9,6 +9,7 @@ import { cornerAt } from "./partials";
 import { parseXml, type XmlElement } from "./xml";
 import { nameImported } from "../../pattern/meta";
 import { ours } from "../brand";
+import { readFabricAttr } from "./fabric";
 
 export class OxsFormatError extends Error {}
 
@@ -131,6 +132,8 @@ export function importOxs(text: string, symbols: readonly string[], opts: OxsImp
   if (pr.attrs.charttitle) nameImported(p, pr.attrs.charttitle);
   const spi = Number(pr.attrs.stitchesperinch);
   p.count = importedCount(spi);
+  // this app's own: the exact count, the base, the real fabric (SPEC §15.69)
+  readFabricAttr(ours(pr.attrs, "fabric"), p);
   if (pr.attrs.author) p.meta.designer = pr.attrs.author;
   if (pr.attrs.copyright) p.meta.copyright = pr.attrs.copyright;
   if (pr.attrs.instructions) p.meta.instructions = pr.attrs.instructions;

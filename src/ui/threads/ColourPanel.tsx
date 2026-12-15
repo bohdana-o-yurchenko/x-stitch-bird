@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import type { PatternSummary } from "@/editor/types";
-import { BEAD_CATALOGUES, THREAD_CATALOGUES, closeness, familyOf, flossFor, inOtherBrands, seriesOf, shades, similar as similarIn, type Match } from "@/core/catalog/colourInfo";
+import { BEAD_CATALOGUES, THREAD_CATALOGUES, closeness, type Closeness, familyOf, flossFor, inOtherBrands, seriesOf, shades, similar as similarIn, type Match } from "@/core/catalog/colourInfo";
 import { EDITOR, Link } from "@/i18n/navigation";
 import { copyText } from "@/platform/files";
 import { showToast } from "../common/PageToast";
@@ -12,7 +12,7 @@ import { cx, ui } from "../common/widgets";
 import type { Item } from "./inventoryView";
 import { useChoice } from "./useChoice";
 import s from "./colourPanel.module.css";
-import { Button, IconButton, motion, Preview, RowsSkeleton } from "../kit";
+import { Button, IconButton, MatchMeter, motion, Preview, RowsSkeleton } from "../kit";
 import { Async } from "../common/Async";
 
 /**
@@ -52,14 +52,17 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
   const series = bead ? seriesOf(e) : null;
   const facts = [t(`family_${familyOf(e)}`), series, e.pack ? t("perPack", { n: e.pack }) : null, `RGB ${e.rgb.join(", ")}`].filter(Boolean).join(" · ");
 
-  const chip = (x: ColorEntry, tag?: string) => (
+  const LEVEL = { veryClose: 3, close: 2, rough: 1 } as const;
+  /** How close a colour is: a meter, its words in the tooltip. */
+  const near = (how: Closeness | "chart") => <MatchMeter level={how === "chart" ? "chart" : LEVEL[how]} label={how === "chart" ? t("how_chart") : t(`close_${how}`)} />;
+  const chip = (x: ColorEntry, tag?: React.ReactNode) => (
     <button key={x.id} type="button" className={s.chip} onClick={() => onPick(x)} title={`${x.brand} ${x.code} — ${x.name}`}>
       <span className={cx(s.dot, x.kind === "bead" && s.round)} style={{ background: x.hex }} />
       <span className={s.chipText}>
         <b>{x.code}</b>
         <small>{x.brand}</small>
       </span>
-      {tag && <span className={s.tag}>{tag}</span>}
+      {tag}
     </button>
   );
 
@@ -90,7 +93,7 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
       {others.length > 0 && (
         <section className={s.section} data-testid="colour-other-brands">
           <h3>{bead ? t("matches") : t("inOtherBrands")}</h3>
-          <div className={s.chips}>{others.map((m) => chip(m.entry, m.how === "chart" ? t("how_chart") : t(`close_${closeness(m.d)}`)))}</div>
+          <div className={s.chips}>{others.map((m) => chip(m.entry, near(m.how === "chart" ? "chart" : closeness(m.d))))}</div>
         </section>
       )}
       {ladder.length > 1 && (
@@ -110,7 +113,7 @@ export function ColourPanel({ item, sheet, pool, uses, preview, onPick, onClose,
           <h3>{t("similarIn", { brand: e.brand })}</h3>
           {/* only colours that look close, said how close; none: said so, with the one nearest */}
           {!similar.close.length && <p className={cx(ui.hint, s.alone)}>{t("nothingClose", { brand: e.brand })}</p>}
-          <div className={s.chips}>{(similar.close.length ? similar.close : [similar.alone!]).map((x) => chip(x.entry, t(`close_${closeness(x.d)}`)))}</div>
+          <div className={s.chips}>{(similar.close.length ? similar.close : [similar.alone!]).map((x) => chip(x.entry, near(closeness(x.d))))}</div>
         </section>
       )}
         </MoreFold>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DMC_BY_CODE } from "../catalog/catalog";
 import { mixHex } from "../color/colorEntry";
-import { canonicalFabricId, catalogueFabric, fabricEntry, fabricName, FABRICS, lookHex, lookLabel, UNKNOWN_LOOK } from "./fabrics";
+import { canonicalFabricId, catalogueFabric, colourNameIn, fabricEntry, fabricName, FABRICS, lookAlikes, lookHex, lookLabel, UNKNOWN_LOOK } from "./fabrics";
 import { cleanOwnFabric } from "./own";
 
 describe("real fabrics (SPEC §15.69)", () => {
@@ -11,6 +11,17 @@ describe("real fabrics (SPEC §15.69)", () => {
     expect(catalogueFabric("fabric:dmc-aida-14/712")).toMatchObject({ maker: "DMC", line: "Aida", count: 14, look: { dmc: ["712"] } });
     expect(new Set(FABRICS.map((f) => f.id)).size).toBe(FABRICS.length);
     expect(lugana).not.toHaveProperty("material");
+  });
+
+  it("the maker's colour name in English with its Ukrainian translation, and the fabrics no longer made", () => {
+    const f = catalogueFabric("fabric:zweigart-3984/101")!;
+    expect(f).toMatchObject({ colourName: "Antique White", look: { dmc: ["3865"] } });
+    expect(colourNameIn(f, "uk")).toBe("Античний білий");
+    expect(colourNameIn(f, "en")).toBe("Antique White");
+    expect(fabricEntry(f, 0, "uk").name).toBe("Античний білий");
+    expect(catalogueFabric("fabric:zweigart-3984/5120")?.discontinued).toBe(true);
+    expect(catalogueFabric("fabric:zweigart-3609/5120")).toBeUndefined();
+    expect(catalogueFabric("fabric:zweigart-3984/101")?.discontinued).toBeUndefined();
   });
 
   it("an id finds its fabric; one that isn't the catalogue's is kept as it is", () => {
@@ -40,5 +51,21 @@ describe("real fabrics (SPEC §15.69)", () => {
     expect(fabricEntry({ ...f, look: null }).hex).toBe(UNKNOWN_LOOK);
     expect(fabricName(f)).toBe("DMC Aida 18 ct · Ecru");
     expect(fabricName(catalogueFabric("fabric:dmc-aida-14/712")!)).toBe("DMC Aida 14 ct · 712 Cream");
+  });
+});
+
+describe("lookAlikes", () => {
+  it("finds the same DMC in other fabrics, then similar ones — never its own article's colours", () => {
+    const f = FABRICS.find((x) => x.look && "dmc" in x.look && x.look.dmc.join() === "3865" && x.maker === "DMC")!;
+    const { exact, similar } = lookAlikes(f, FABRICS);
+    expect(exact.length).toBeGreaterThan(0);
+    for (const x of exact) expect(lookHex(x.look)).toBe(lookHex(f.look));
+    const article = (x: typeof f) => `${x.maker}|${x.line}|${x.count}`;
+    for (const x of [...exact, ...similar.map((s) => s.fabric)]) expect(article(x)).not.toBe(article(f));
+    expect(similar.map((s) => s.d)).toEqual([...similar.map((s) => s.d)].sort((a, b) => a - b));
+    for (const s of similar) expect(s.d).toBeLessThan(6);
+  });
+  it("is empty when the look isn't known", () => {
+    expect(lookAlikes({ ...FABRICS[0]!, look: null }, FABRICS)).toEqual({ exact: [], similar: [] });
   });
 });

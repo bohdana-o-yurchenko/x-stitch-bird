@@ -219,7 +219,7 @@ function Materials({ lib, pp, all, stash, canEdit, onNotice, patternCount }: { l
   return (
     <div className={s.materials}>
       {pp.fabric && (
-        <Card title={t("cat_fabric")} testId="project-fabric" actions={<SourceSwitch pp={pp} c="fabric" canEdit={canEdit} />}>
+        <Card title={t("cat_fabric")} testId="project-fabric" flush={!(manual && pp.fabric.source === "kit" && !pp.fabric.need.w && !isChanged(p))} actions={<SourceSwitch pp={pp} c="fabric" canEdit={canEdit} />}>
           {manual && pp.fabric.source === "kit" && !pp.fabric.need.w && !isChanged(p) ? <p className={ui.hint}>{t("allFromKit")}</p> : <FabricLine lib={lib} pp={pp} all={all} stash={stash} canEdit={canEdit} onNotice={onNotice} patternCount={patternCount} />}
         </Card>
       )}

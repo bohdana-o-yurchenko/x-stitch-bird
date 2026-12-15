@@ -42,6 +42,7 @@ test("a wooden base for this project alone: to get → ordered → got it, liste
   const { server } = await account(context);
   await page.goto(URL);
   await expect(page.getByTestId("project-fabric")).toBeVisible();
+  await page.getByTestId("project-fabric-menu").click();
   await page.getByTestId("project-base").click();
   const dialog = page.getByTestId("base-dialog");
   await dialog.locator("[data-base=wood]").click();
@@ -59,11 +60,16 @@ test("a wooden base for this project alone: to get → ordered → got it, liste
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page).first()).toContainText("heart blank");
   await expect(rows(page).first()).toHaveAttribute("data-state", "get");
-  // the project's To buy tab lists it
+  // the project's To buy tab lists it with the fabric, as a blank — not again under To get
   await page.getByTestId("tab-buy").click();
-  await expect(page.getByTestId("buy-extras")).toContainText("heart blank");
+  await expect(page.getByTestId("buy-fabric")).toContainText("heart blank");
+  await expect(page.getByTestId("buy-fabric")).toContainText("Wood, 16 ct");
+  await expect(page.getByTestId("buy-extras")).toHaveCount(0);
+  // ordered from What to buy (the materials' To get has no Ordered button)
+  await page.getByTestId("buy-fabric").getByTestId("order").click();
+  await expect(page.getByTestId("buy-fabric")).toContainText("on its way");
   await page.getByTestId("tab-materials").click();
-  await rows(page).first().getByTestId("extra-order").click();
+  await expect(rows(page).first().getByTestId("extra-order")).toHaveCount(0);
   await expect(rows(page).first()).toHaveAttribute("data-state", "ordered");
   await expect(page.getByTestId("fabric-state")).toHaveText("Ordered");
   await rows(page).first().getByTestId("extra-got").click();
@@ -80,26 +86,30 @@ test("a wooden base for this project alone: to get → ordered → got it, liste
   expect([...server.items("stash").keys()]).toEqual([]);
 });
 
-test("a piece of another count from the stash: its fabric becomes the project's, the floss is counted again; Undo goes back", async ({ page, context }) => {
-  await account(context, { projects: [project({ fabric: { from: "stash" }, sources: KIT })], stash: [piece("a18~1", "fabric:dmc-aida-18/White", 70, 70)] });
+test("the stash's pieces: only those of the project's kind are offered — none, only that it's to buy; one picked, Undo goes back", async ({ page, context }) => {
+  const aida14 = "fabric:dmc-aida-14/White";
+  await account(context, { projects: [project({ fabric: { from: "stash", ref: aida14, name: "DMC Aida 14 ct · White" } })], stash: [piece("a18~1", "fabric:dmc-aida-18/White", 70, 70)] });
   await page.goto(URL);
-  await expect(page.getByTestId("project-piece")).toBeVisible();
-  await expect(page.getByTestId("project-fabric")).toContainText("14 ct");
-  // another fabric than the project's: in the group of the others
-  await expect(page.getByTestId("project-piece").locator("optgroup")).toHaveCount(1);
-  await page.getByTestId("project-piece").selectOption("stash:a18~1");
-  await expect(toast(page)).toContainText(/Now on .*18/);
-  await expect(page.getByTestId("project-piece")).toHaveValue("stash:a18~1");
-  const floss = flossOf((await toast(page).textContent()) ?? "");
-  expect(floss!.to).toBeLessThan(floss!.from);
-  await expect(page.getByTestId("project-fabric")).toContainText("18 ct");
-  await undo(page);
-  await expect(page.getByTestId("project-piece")).toHaveValue("");
-  await expect(page.getByTestId("project-fabric")).toContainText("14 ct");
+  // an 18 ct piece is another fabric: not offered — nothing to choose, so no dropdown
+  await expect(page.getByTestId("fabric-short")).toHaveText("No piece big enough in the stash — to buy");
+  await expect(page.getByTestId("project-piece")).toHaveCount(0);
 });
 
-test("linen over two: a 36 count piece asks, and over two it's stitched on 18", async ({ page, context }) => {
-  await account(context, { projects: [project({ fabric: { from: "stash" }, sources: KIT })], stash: [piece("l36~1", "fabric:zweigart-3217/52", 80, 80)] });
+test("a piece of the project's fabric: picked by its size; Undo goes back", async ({ page, context }) => {
+  const aida14 = "fabric:dmc-aida-14/White";
+  await account(context, { projects: [project({ fabric: { from: "stash", ref: aida14, name: "DMC Aida 14 ct · White" } })], stash: [piece("a14~1", aida14, 70, 70), piece("a18~1", "fabric:dmc-aida-18/White", 70, 70)] });
+  await page.goto(URL);
+  const pick = page.getByTestId("project-piece");
+  await expect(pick.locator("option")).toHaveText(["Buy a new piece", "70 × 70 cm"]);
+  await pick.selectOption("stash:a14~1");
+  await expect(toast(page)).toContainText("Now on");
+  await expect(pick).toHaveValue("stash:a14~1");
+  await undo(page);
+  await expect(pick).toHaveValue("");
+});
+
+test("linen over two: any 18 ct fabric takes a 36 count piece, which asks, and over two it's stitched on 18", async ({ page, context }) => {
+  await account(context, { projects: [project({ fabric: { from: "stash", count: 18 }, sources: KIT })], stash: [piece("l36~1", "fabric:zweigart-3217/52", 80, 80)] });
   await page.goto(URL);
   await page.getByTestId("project-piece").selectOption("stash:l36~1");
   await expect(page.getByTestId("over-dialog")).toBeVisible();
@@ -122,7 +132,11 @@ test("a checklist: add two (Enter), tick one, order the other, change its text, 
   await expect(input).toHaveValue("");
   await rows(page).nth(0).getByTestId("extra-got").click();
   await expect(rows(page).nth(0)).toHaveAttribute("data-state", "got");
-  await rows(page).nth(1).getByTestId("extra-order").click();
+  // ordered in What to buy; the materials' row says so
+  await expect(rows(page).nth(1).getByTestId("extra-order")).toHaveCount(0);
+  await page.getByTestId("tab-buy").click();
+  await page.getByTestId("buy-extras-table").getByTestId("extra-row").filter({ hasText: "charm ×2" }).getByTestId("order").click();
+  await page.getByTestId("tab-materials").click();
   await expect(rows(page).nth(1).getByTestId("extra-ordered-tag")).toBeVisible();
   await rows(page).nth(1).getByTestId("extra-text").click();
   await rows(page).nth(1).getByTestId("extra-text-input").fill("charm 12203 ×2");
@@ -142,6 +156,25 @@ test("a checklist: add two (Enter), tick one, order the other, change its text, 
   await expect(rows(page).nth(1)).toHaveAttribute("data-state", "ordered");
 });
 
+test("What to buy: a blank and a thing to get have Bought / Ordered as the other rows — ordered, then received, ticked in place", async ({ page, context }) => {
+  await account(context, { projects: [project({ fabric: { from: "own", base: "wood", count: 16, label: "heart blank" }, checklist: [{ id: "chk:aaaaaaaa", text: "frame 20 × 25" }] })] });
+  await page.goto(URL);
+  await page.getByTestId("tab-buy").click();
+  const item = page.getByTestId("buy-extras-table").getByTestId("extra-row");
+  await expect(item).toContainText("frame 20 × 25");
+  await item.getByTestId("bought").click();
+  await expect(item).toHaveAttribute("data-state", "got");
+  await expect(item).toContainText("Got it");
+  const blank = page.getByTestId("buy-fabric").locator("tbody tr");
+  await blank.getByTestId("order").click();
+  await expect(blank).toContainText("on its way");
+  // received: nothing left to buy, so the tab goes and the materials show
+  await blank.getByTestId("extra-received").click();
+  await expect(page.getByTestId("tab-buy")).toHaveCount(0);
+  await expect(page.getByTestId("fabric-state")).toHaveText("Got it");
+  await expect(rows(page).filter({ hasText: "frame" })).toHaveAttribute("data-state", "got");
+});
+
 test("a kit typed in by hand: another base changes the base line, never the floss — and says so", async ({ page, context }) => {
   const manual = project({
     patternId: undefined, name: "Kit", sources: { ...KIT, floss: "stash" },
@@ -151,6 +184,7 @@ test("a kit typed in by hand: another base changes the base line, never the flos
   await page.goto(URL);
   // from the kit nothing is asked of the fabric: Other base is reached from the stash side
   await page.getByTestId("source-fabric-stash").click();
+  await page.getByTestId("project-fabric-menu").click();
   await page.getByTestId("project-base").click();
   const dialog = page.getByTestId("base-dialog");
   await dialog.locator("[data-base=wood]").click();

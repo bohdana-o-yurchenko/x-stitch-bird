@@ -37,6 +37,27 @@ describe("a project's needs (SPEC §15.71)", () => {
     expect(withRef.fabricRef).toBeDefined();
   });
 
+  it("whatever the pattern names — a generic base or a real fabric — the project may take any real fabric or any blank instead, its floss worked out anew", () => {
+    const { pattern } = parsePattern(JSON.parse(readFileSync(new URL("../../../tests/fixtures/1.json", import.meta.url), "utf8")), ALL_SYMBOLS);
+    const metres = (q: typeof pattern) => needsOf(q, shoppingList(q)).threads.reduce((a, t) => a + t.metres, 0);
+    const generic = { ...pattern, base: "wood" as const, count: 14, thickness: 2.5 };
+    const real = { ...pattern, count: 12.5, fabricRef: { id: "fabric:zweigart-3835/101", name: "Zweigart Lugana 25 ct · 101" } };
+    const aida = { from: "kit" as const, ref: "fabric:dmc-aida-14/White", name: "DMC Aida 14 ct · White", count: 14 };
+    for (const q of [generic, real]) {
+      // a real fabric: fabric of its count, the usual thickness — the same floss whichever the pattern was
+      const on = onFabric(q, aida);
+      expect([on.base, on.count, on.thickness, on.fabricRef?.id]).toEqual(["fabric", 14, undefined, aida.ref]);
+      expect(needsOf(on, shoppingList(on)).fabric).toMatchObject({ base: "fabric", count: 14, ref: aida.ref });
+      expect(metres(on)).toBeCloseTo(metres({ ...pattern, count: 14 }), 5);
+      // a blank of its own
+      const blank = onFabric(q, { from: "kit", base: "plastic", count: 10 });
+      expect([blank.base, blank.count, blank.fabricRef]).toEqual(["plastic", 10, undefined]);
+      expect(needsOf(blank, shoppingList(blank)).fabric).toMatchObject({ base: "plastic", count: 10 });
+    }
+    // a wooden pattern's thickness never follows it onto fabric
+    expect(metres(onFabric(generic, aida))).toBeLessThan(metres(generic));
+  });
+
   it("a base is kept as stored; a blank never keeps a fabric's name, a piece or a stash source", () => {
     for (const fabric of [{ from: "kit" as const, base: "plastic" as const, count: 7 }, { from: "own" as const, base: "wood" as const, count: 14, thickness: 2.5, label: "heart blank", state: "ordered" as const }, { from: "kit" as const, count: 16 }]) {
       const p = { ...newProject(undefined, "Bird"), fabric };

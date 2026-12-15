@@ -10,6 +10,7 @@ import { cornerOffset } from "./partials";
 import { isPointBead } from "../../entryKinds/registry";
 import { isBuiltInSpecial, specialDef, specialLines, specialName } from "../../specials/specials";
 import { APP_VERSION } from "../../release/version";
+import { fabricAttr } from "./fabric";
 
 /*
  * Open Cross Stitch export (SPEC §10.3, §15.42). Each used key entry becomes its own palette item; beads are
@@ -154,7 +155,7 @@ export function exportOxs(p: Pattern): string {
   const ct = Math.round(perInch(p.count));
   const L: string[] = ['<?xml version="1.0" encoding="UTF-8"?>', "<chart>", FORMAT_LINE];
   L.push(
-    `<properties oxsversion="1.0" software="xbird" software_version="${APP_VERSION}" chartheight="${p.h}" chartwidth="${p.w}" charttitle="${xmlEscape(p.name)}" author="${xmlEscape(p.meta.designer)}" copyright="${xmlEscape(p.meta.copyright)}" instructions="${xmlEscape(p.meta.instructions)}" stitchesperinch="${ct}" stitchesperinch_y="${ct}" palettecount="${items.length}" xbird_materials="${xmlEscape(JSON.stringify(materialsOf(p)))}"${ownSpecials(p)}/>`,
+    `<properties oxsversion="1.0" software="xbird" software_version="${APP_VERSION}" chartheight="${p.h}" chartwidth="${p.w}" charttitle="${xmlEscape(p.name)}" author="${xmlEscape(p.meta.designer)}" copyright="${xmlEscape(p.meta.copyright)}" instructions="${xmlEscape(p.meta.instructions)}" stitchesperinch="${ct}" stitchesperinch_y="${ct}" palettecount="${items.length}" xbird_materials="${xmlEscape(JSON.stringify(materialsOf(p)))}" xbird_fabric="${xmlEscape(fabricAttr(p))}"${ownSpecials(p)}/>`,
   );
   L.push("<palette>");
   L.push(`<palette_item index="0" number="cloth" name="cloth" color="${hx(p.fabric)}" printcolor="${hx(p.fabric)}" blendcolor="nil" comments="aida" strands="2" symbol="0" dashpattern="" bsstrands="1" bscolor="000000"/>`);

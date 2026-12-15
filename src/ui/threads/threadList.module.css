@@ -171,6 +171,22 @@
   border-color: var(--ink);
 }
 
+/* a word on the item ("Discontinued"): after the code in a row; on a card, in the swatch's top right (the ⧉ there while pointing) */
+.tag {
+  margin-left: 8px;
+  vertical-align: 1px;
+  font-weight: 400;
+}
+.gallery .tag {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  margin: 0;
+}
+.gallery .row:hover .tag {
+  opacity: 0;
+}
+
 /* the colour shown in the panel */
 .item.on {
   border-color: var(--accent);

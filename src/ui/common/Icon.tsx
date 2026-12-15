@@ -29,7 +29,7 @@ const ICONS: Record<string, ReactNode> = {
   mirror: <g {...S}><path d="M12 3v18" strokeDasharray="2 2" /><path d="M9 7L4 17h5zM15 7l5 10h-5z" /></g>,
   totals: <g {...S}><path d="M17 5H7l6 7-6 7h10" /></g>,
   checks: <g {...S}><path d="M4 7l2 2 3-3.5M4 15l2 2 3-3.5" /><path d="M12 8h8M12 16h8" /></g>,
-  fabric: <g {...S}><rect x="4" y="4" width="16" height="16" rx="1.5" /><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16" strokeWidth="1.2" /></g>,
+  fabric: <g {...S}><path d="M4 6.5c2.7-1.4 5.3 1.4 8 0s5.3-1.4 8 0v11c-2.7 1.4-5.3-1.4-8 0s-5.3 1.4-8 0z" /><path d="M9.5 9.5l5 5M14.5 9.5l-5 5" strokeWidth="1.6" /></g>,
   spool: <g {...S}><path d="M7 4h10M7 20h10" /><path d="M8.5 4v16M15.5 4v16" strokeWidth="1.4" /><path d="M8.5 8l7 2M8.5 11l7 2M8.5 14l7 2" strokeWidth="1.4" /></g>,
   image: <g {...S}><rect x="3.5" y="5" width="17" height="14" rx="1.5" /><circle cx="9" cy="10" r="1.6" /><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4" /></g>,
   info: <g {...S}><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5" /><circle cx="12" cy="7.8" r="0.6" fill="currentColor" /></g>,

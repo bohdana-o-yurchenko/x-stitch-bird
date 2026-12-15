@@ -24,7 +24,7 @@ export const HELP_EN: HelpTexts = {
               a: [
                 "**Pattern ▾ ▸ New ▸ Blank pattern…**",
                 "Give it a name and the size in stitches (width × height). The finished size in cm is shown as you type.",
-                "Pick a **preset** — **Simple** (cross & backstitch, DMC), **Everything**, **Like this pattern**, or one of yours — or set it up on the right. The **Materials**: the **Base** — fabric, plastic canvas or a wooden blank — with its count and colour; how the floss comes (**One brand**, **Several brands**, **Numbered organizer**) and which brand; beads the same, or **No beads**. Then switch the other stitches on or off: backstitch, French knots, partial stitches, special stitches.",
+                "Pick a **preset** — **Simple** (cross & backstitch, DMC), **Everything**, **Like this pattern**, or one of yours — or set it up on the right. The **Materials**: the **Base** — fabric, plastic canvas or a wooden blank — with its count (the colour, or a real fabric from the catalogue, later in the side panel ▸ **Fabric**); how the floss comes (**One brand**, **Several brands**, **Numbered organizer**) and which brand; beads the same, or **No beads**. Then switch the other stitches on or off: backstitch, French knots, partial stitches, special stitches.",
                 "Set up something you'll use again? **＋ Save as preset…** and give it a name; signed in, it's kept in your account. Point at one of yours: ✕ deletes it, a double-click renames it. A new pattern opens on the preset you used last.",
                 "Everything can change later in the side panel ▸ **This pattern uses** — which can save it as a preset too.",
               ],
@@ -60,7 +60,7 @@ export const HELP_EN: HelpTexts = {
               id: "size",
               q: "How do I change the size later?",
               a: [
-                "Side panel ▸ **Fabric & size** ▸ **Grid size**:",
+                "Side panel ▸ **Grid & size** ▸ **Grid size**:",
                 "**Resize…** — a new width and height, the design centred or kept at the top-left.",
                 "**Extend canvas…** — add cells on any side. **Crop to content** — cut the empty edges off.",
                 "All of them can be undone, and a version is saved first.",
@@ -72,15 +72,16 @@ export const HELP_EN: HelpTexts = {
               q: "Plastic canvas or a wooden blank?",
               a: [
                 "Pick the **Base** — **Fabric**, **Plastic** or **Wood** — and its count in the **New** dialog or the side panel ▸ **This pattern uses**. Presets keep it.",
-                "Side panel ▸ **Fabric & size** ▸ **Thickness** (wood 3 mm, plastic 1.2 mm to start with): the floss goes through it at every hole, so the shopping list counts more.",
-                "On fabric: the **Margins** you leave on each side, and how much fabric to **cut**. A blank is used as it is: it says how many holes it needs.",
+                "Side panel ▸ **Fabric** ▸ **Generic** ▸ **Thickness** (wood 3 mm, plastic 1.2 mm to start with): the floss goes through it at every hole, so the shopping list counts more.",
+                "Or **From the catalogue**: a real fabric (Zweigart Lugana 25 ct · 101) — its count and colour come with it. One or the other, never both.",
+                "**Grid & size**, on fabric: the **Margins** you leave on each side, and how much fabric to **cut**. A blank is used as it is: it says how many holes it needs.",
               ],
             },
             {
               id: "numbering",
               q: "My paper chart numbers its rows and columns differently",
               a: [
-                "Side panel ▸ **Fabric & size** ▸ **Numbering**: the first column and row, labels every 5 or 10, or **Number from centre**.",
+                "Side panel ▸ **Grid & size** ▸ **Numbering**: the first column and row, labels every 5 or 10, or **Number from centre**.",
                 "The rulers, the status bar, Go to cell, the checks and the printed PDF all follow it.",
               ],
             },
@@ -727,7 +728,7 @@ export const HELP_EN: HelpTexts = {
               a: [
                 "Side panel ▸ **Totals & shopping list**: counts by kind of stitch, then each thread with its stitches, metres and skeins, and each bead with its packs.",
                 "Every stitch is measured as worked on its own, through the base at every hole — a wooden blank takes far more floss than Aida. Each length you cut loses its start and end (**Tails**, under **More**), and a lone stitch costs at least 8 cm a strand. **Ease** adds your own spare.",
-                "**Fabric & size**: the base's thickness, the margins you leave on each side and the fabric to cut — or, on a blank, how many holes it needs.",
+                "**Fabric** and **Grid & size**: the base's thickness, the margins you leave on each side and the fabric to cut — or, on a blank, how many holes it needs.",
               ],
             },
           ],
@@ -800,7 +801,7 @@ export const HELP_EN: HelpTexts = {
               id: "resize",
               q: "Too big, too small, or I need a margin",
               a: [
-                "**Fabric & size** ▸ **Resize…**, **Extend canvas…**, **Crop to content** — or select and **Crop to selection**.",
+                "**Grid & size** ▸ **Resize…**, **Extend canvas…**, **Crop to content** — or select and **Crop to selection**.",
               ],
             },
             {
@@ -1120,7 +1121,7 @@ export const HELP_EN: HelpTexts = {
               id: "side-panel",
               q: "The side panel’s sections",
               a: [
-                "The icons along its bottom: References, Chart checks, Totals | Fabric & size, This pattern uses, Pattern info, Versions.",
+                "The icons along its bottom: References, Chart checks, Totals | Fabric, Grid & size, This pattern uses, Pattern info, Versions.",
                 "One opens at a time under the key; drag the line above it to give it more room, double-click for the usual height.",
               ],
               shot: true,

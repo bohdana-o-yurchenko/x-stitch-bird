@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useState, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { libraryColor } from "@/core/catalog/catalog";
 import type { Plan, ProjectPlan, ToBuy } from "@/core/projects/plan";
 import { beadUnit, type BeadStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
@@ -19,13 +19,14 @@ import { ColourTable, type ColourRow } from "../common/ColourTable";
 import { cx, ui } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import { useChange, useFlash } from "./changes";
-import { fabricTitle, lookHex } from "@/core/fabrics/fabrics";
+import { colourNameIn, fabricTitle, lookHex } from "@/core/fabrics/fabrics";
 import { fabricById, ownFabrics } from "@/editor/fabrics";
 import type { FabricStash } from "@/core/stash/stash";
 import { FoldCard } from "./Card";
-import { ExtraRows } from "./Extras";
+import { ExtraBuyButtons, ExtraBuyMenu } from "./Extras";
+import type { Extra } from "@/core/projects/extras";
 import s from "./projects.module.css";
-import { Button, Menu, Select, iconButtonClass } from "../kit";
+import { Button, Menu, Select, Table, iconButtonClass } from "../kit";
 
 const one = (n: number) => Math.round(n * 10) / 10;
 type Kind = "thread" | "bead";
@@ -63,6 +64,8 @@ interface FabricRow {
   want?: FabricWant;
   /** The piece ordered for it (on its way, or just come); null: to buy. */
   piece: FabricStash | null;
+  /** A plastic or wooden blank got for this project alone: its to get → ordered → got it. */
+  blank?: Extra;
 }
 
 /**
@@ -124,7 +127,8 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
   /** Its own bar (the hint, Copy, CSV); off where the page has them in its head (`BuyTools`). */
   bar?: boolean;
 }) {
-  const t = useTranslations("projectsPage");
+  const t = useTranslations("projectsPage"), tf = useTranslations("fabric");
+  const locale = useLocale();
   const run = useChange();
   // without Pro the list is only looked at: nothing is ordered or received
   const canEdit = useRole("stitch") === "use";
@@ -134,6 +138,10 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
   // received here: shown green until the page is left
   const [received, setReceived] = useState<Item[]>([]);
   const [receivedFabric, setReceivedFabric] = useState<ReadonlySet<string>>(new Set());
+  /** Things to get (a blank, a checklist item) got here: shown ticked until the page is left. */
+  const [gotExtras, setGotExtras] = useState<ReadonlyMap<string, { project: Project; extra: Extra }>>(new Map());
+  const keyOf = (q: Project, e: Extra) => `${q.id}|${e.id}`;
+  const gotHere = (q: Project, e: Extra) => () => setGotExtras((m) => new Map(m).set(keyOf(q, e), { project: q, extra: { ...e, state: "got" } }));
   /** The piece to order, by project ("35x50"). */
   const [sizes, setSizes] = useState<Record<string, string>>({});
   /** The projects a colour is bought for: those that lack it or wait for it — the same whatever the row's state. */
@@ -193,6 +201,13 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
   for (const pp of project ? [project] : plan.projects) {
     const f = pp.fabric;
     if (!f) continue;
+    // a blank got for this project alone: its row here, as the fabric is (not under To get)
+    const base = pp.extras.find((e) => e.kind === "base");
+    if (f.source === "own" && base) {
+      const got = gotExtras.get(keyOf(pp.project, base));
+      if (f.short || got) fabrics.push({ project: pp, piece: null, blank: got?.extra ?? base });
+      continue;
+    }
     if (f.short) fabrics.push({ project: pp, piece: null });
     else if (f.piece && (f.piece.ordered || receivedFabric.has(f.piece.id))) fabrics.push({ project: pp, piece: f.piece });
   }
@@ -209,8 +224,9 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
       if (!ok) setReceivedFabric((r) => new Set([...r].filter((x) => x !== id)));
     });
   };
-  const fabricRow = ({ project: pp, piece, want }: FabricRow): ColourRow => {
+  const fabricRow = ({ project: pp, piece, want, blank }: FabricRow): ColourRow => {
     if (!pp) return handFabricRow(piece, want);
+    if (blank) return blankRow(pp, blank);
     const n = pp.fabric!.need, known = n.ref ? fabricById(n.ref, ownFabrics.peek() ?? []) : undefined, label = n.name ?? t(`base_${n.base}`);
     const cuts = cutsFor(n.w, n.h), size = sizes[pp.project.id] ?? cuts[0]!;
     const got = !!piece && !piece.ordered;
@@ -224,7 +240,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
     };
     return {
       key: pp.project.id, hex: (known && lookHex(known.look)) ?? "var(--surface2)", label: known ? fabricTitle(known) : label,
-      name: known && known.colourName !== known.code ? known.colourName : undefined,
+      name: known && known.colourName !== known.code ? colourNameIn(known, locale) : undefined,
       note: names ? <ProjectLinks of={[pp.project]} /> : undefined,
       className: cx(got && s.rowGot),
       cells: [
@@ -242,13 +258,32 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
     };
   };
 
+  /** A plastic or wooden blank: its size, then Bought / Ordered — or on its way and Received — as a piece of fabric. */
+  function blankRow(pp: ProjectPlan, e: Extra): ColourRow {
+    const n = pp.fabric!.need, q = pp.project, kind = t("baseCount", { base: tf(`base_${n.base}`), count: n.count });
+    const label = e.text || kind, got = e.state === "got";
+    return {
+      key: q.id, hex: "var(--surface2)", label, name: e.text ? kind : undefined,
+      note: names ? <ProjectLinks of={[q]} /> : undefined,
+      className: cx(got && s.rowGot),
+      cells: [
+        got ? <span className={cx(s.word, s.wordGot)}><Icon name="check" size={12} />{t("checkGot")}</span>
+          : e.state === "ordered" ? <span className={cx(s.word, s.wordComing)}><Icon name="truck" size={13} />{t("onItsWayWord")}</span>
+          : <span title={t("blank", { w: n.w, h: n.h })}>{`${n.w} × ${n.h} ${t("cm")}`}</span>,
+        <small key="what" className={ui.hint}>{t("blankWord")}</small>,
+        withCopy(null, canEdit ? <ExtraBuyButtons p={q} extra={e} onGot={gotHere(q, e)} /> : null),
+        canEdit && !got ? <ExtraBuyMenu p={q} extra={e} name={label} /> : null,
+      ],
+    };
+  }
+
   /** A piece put on the list by hand, or ordered for no project: as a project's, without the project. */
   function handFabricRow(piece: FabricStash | null, want: FabricWant | undefined): ColourRow {
     const ref = (want ?? piece)!.ref, known = fabricById(ref, ownFabrics.peek() ?? []), label = known ? fabricTitle(known) : t("fabric");
     const w = (want ?? piece)!.w, h = (want ?? piece)!.h, got = !!piece && !piece.ordered;
     const getIt = (how: "order" | "buy") => void run(() => getFabric(how, null, ref, w, h, want!.id), () => t(how === "order" ? "orderedToast" : "boughtToast", { what: `${w} × ${h} ${t("cm")}`, colour: label }));
     return {
-      key: (want ?? piece)!.id, hex: (known && lookHex(known.look)) ?? "var(--surface2)", label, name: known && known.colourName !== known.code ? known.colourName : undefined,
+      key: (want ?? piece)!.id, hex: (known && lookHex(known.look)) ?? "var(--surface2)", label, name: known && known.colourName !== known.code ? colourNameIn(known, locale) : undefined,
       note: want ? <span className={ui.hint}>{t("onYourList")}</span> : undefined,
       className: cx(got && s.rowGot),
       cells: [
@@ -321,12 +356,30 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
   };
 
   // what a project has to get besides: its one-off base and checklist, under the project (ticked from here too)
-  const extraGroups = plan.projects.flatMap((pp) => {
-    const list = toBuy.extras.filter((x) => x.project === pp.project.id).map((x) => x.extra);
-    return list.length ? [{ pp, list }] : [];
+  // (a blank is a row of Fabric); one got here stays, ticked, until the page is left
+  const extraRows = plan.projects.flatMap((pp) => {
+    const list = toBuy.extras.filter((x) => x.project === pp.project.id && x.extra.kind === "item").map((x) => x.extra);
+    const got = [...gotExtras.values()].filter((g) => g.project.id === pp.project.id && g.extra.kind === "item" && !list.some((e) => e.id === g.extra.id)).map((g) => g.extra);
+    return [...list, ...got].map((extra) => ({ pp, extra }));
   });
+  const extraRow = ({ pp, extra: e }: { pp: ProjectPlan; extra: Extra }) => {
+    const got = e.state === "got";
+    return (
+      <tr key={keyOf(pp.project, e)} className={cx(got && s.rowGot, flash.has(keyOf(pp.project, e)) && s.flash)} data-testid="extra-row" data-state={e.state}>
+        <td>
+          <span className={s.extraName}>{e.text}</span>
+          {names && <small className={cx(ui.hint, s.extraNote)}><ProjectLinks of={[pp.project]} /></small>}
+        </td>
+        <td>{got ? <span className={cx(s.word, s.wordGot)}><Icon name="check" size={12} />{t("checkGot")}</span>
+          : e.state === "ordered" ? <span className={cx(s.word, s.wordComing)}><Icon name="truck" size={13} />{t("onItsWayWord")}</span> : null}</td>
+        <td />
+        <td>{withCopy(null, canEdit ? <ExtraBuyButtons p={pp.project} extra={e} onGot={gotHere(pp.project, e)} /> : null)}</td>
+        <td className={s.rowMenu}>{canEdit && !got ? <ExtraBuyMenu p={pp.project} extra={e} name={e.text} /> : null}</td>
+      </tr>
+    );
+  };
 
-  if (nothing && !floss.length && !beads.length && !fabrics.length)
+  if (nothing && !floss.length && !beads.length && !fabrics.length && !extraRows.length)
     return (
       <AllSet title={project ? t("allSetTitle") : t("allSetAllTitle")} hint={t("allSetHint")} testId="to-buy"
         action={onStart && <Button variant="primary" size="sm" onClick={onStart} testId="start-stitching">{t("startStitching")}</Button>} />
@@ -343,22 +396,17 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
         </div>
       )}
       {fabrics.length > 0 && (
-        <FoldCard fold="buyFabric" title={t("fabric")} meta={t("buyMeta", { buy: fabrics.filter((f) => !f.piece).length, coming: fabrics.filter((f) => f.piece?.ordered).length })} flush>
-          <ColourTable testId="buy-fabric" edge="card" className={s.buyRows} head={[t("fabric"), t("lacking"), t("pieceSize"), "", ""]} rows={fabrics.map(fabricRow)} />
+        <FoldCard fold="buyFabric" title={t("fabric")} meta={t("buyMeta", { buy: fabrics.filter((f) => (f.blank ? f.blank.state === "get" : !f.piece)).length, coming: fabrics.filter((f) => (f.blank ? f.blank.state === "ordered" : f.piece?.ordered)).length })} flush>
+          <ColourTable testId="buy-fabric" edge="card" className={cx(s.buyRows, s.buyFabric)} head={[t("fabric"), t("lacking"), t("pieceSize"), "", ""]} rows={fabrics.map(fabricRow)} />
         </FoldCard>
       )}
       {floss.length > 0 && table(floss, "thread")}
       {beads.length > 0 && table(beads, "bead")}
-      {extraGroups.length > 0 && (
-        <FoldCard fold="buyExtras" title={t("toGetTitle")} meta={t("buyMeta", { buy: toBuy.extras.filter((x) => x.extra.state === "get").length, coming: toBuy.extras.filter((x) => x.extra.state === "ordered").length })} testId="buy-extras">
-          <div className={s.extraGroups}>
-            {extraGroups.map(({ pp, list }) => (
-              <div key={pp.project.id} className={s.extraGroup} data-testid="buy-extras-project">
-                {names && <b className={s.extraProject}><ProjectLinks of={[pp.project]} /></b>}
-                <ExtraRows p={pp.project} extras={list} canEdit={canEdit} />
-              </div>
-            ))}
-          </div>
+      {extraRows.length > 0 && (
+        <FoldCard fold="buyExtras" title={t("toGetTitle")} meta={t("buyMeta", { buy: extraRows.filter((x) => x.extra.state === "get").length, coming: extraRows.filter((x) => x.extra.state === "ordered").length })} flush testId="buy-extras">
+          <Table density="sm" edge="card" className={s.buyRows} testId="buy-extras-table" columns={[{ label: t("toGetItem") }, { label: "" }, { label: "" }, {}, {}]}>
+            {extraRows.map(extraRow)}
+          </Table>
         </FoldCard>
       )}
     </div>

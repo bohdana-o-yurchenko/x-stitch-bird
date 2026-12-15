@@ -110,11 +110,8 @@ export function useFabricLine({ lib, pp, all, stash, onNotice }: { lib: Library;
 
   /** The base dialog's choice. */
   const setBase = (b: BaseChoice) => {
-    if (b.base === "fabric") {
-      // fabric again: as it was when nothing changed but the count
-      const same = b.count === n.count && n.ref && n.base === "fabric" && b.thickness === undefined;
-      return choose(same ? p.fabric : { count: b.count, ...(b.thickness !== undefined ? { thickness: b.thickness } : {}) });
-    }
+    // any fabric of the count: a real one (the pattern's or the project's) is let go
+    if (b.base === "fabric") return choose({ count: b.count, ...(b.thickness !== undefined ? { thickness: b.thickness } : {}) });
     return choose({ from: b.from, base: b.base, count: b.count, ...(b.thickness !== undefined ? { thickness: b.thickness } : {}), ...(b.from === "own" && b.label?.trim() ? { label: b.label.trim() } : {}) });
   };
 

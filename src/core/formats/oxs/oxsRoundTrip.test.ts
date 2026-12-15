@@ -211,6 +211,22 @@ describe("OXS: this app's own file comes back as it was (SPEC §15.42)", () => {
     expect([...q.layers.knots].sort((a, b) => a.x - b.x)).toEqual([...p.layers.knots].sort((a, b) => a.x - b.x));
   });
 
+  it("what it's stitched on (SPEC §15.69): a generic base with its count, thickness and margins, or a real fabric of the catalogue — either comes back as it was", () => {
+    const generic = everything();
+    Object.assign(generic, { base: "plastic", count: 7, thickness: 1.5, margin: 2 });
+    const g = importOxs(exportOxs(generic), ALL_SYMBOLS).pattern;
+    expect([g.base, g.count, g.thickness, g.margin, g.fabricRef, g.fabric]).toEqual(["plastic", 7, 1.5, 2, undefined, generic.fabric]);
+    const real = everything();
+    Object.assign(real, { count: 12.5, fabric: "#F0EADA", fabricRef: { id: "fabric:zweigart-3835/101", name: "Zweigart Lugana 25 ct · 101" } });
+    const xml = exportOxs(real), r = importOxs(xml, ALL_SYMBOLS).pattern;
+    // other apps read a whole count
+    expect(xml).toContain('stitchesperinch="13"');
+    expect([r.base, r.count, r.thickness, r.fabricRef, r.fabric]).toEqual([undefined, 12.5, undefined, real.fabricRef, "#F0EADA"]);
+    // someone else's file, or a broken attribute: as plain OXS says
+    expect(importOxs(xml.replace(/ xbird_fabric="[^"]*"/, ""), ALL_SYMBOLS).pattern).toMatchObject({ count: 14, fabric: "#F0EADA" });
+    expect(importOxs(xml.replace(/ xbird_fabric="[^"]*"/, ' xbird_fabric="{oops"'), ALL_SYMBOLS).pattern.fabricRef).toBeUndefined();
+  });
+
   it("this app's own attributes are read under both names: xbird_* (B68 R4b) and stitchwork_* (before)", () => {
     const xml = exportOxs(everything());
     const asOld = xml.replace(/ xbird(_\w+)?=/g, " stitchwork$1=");

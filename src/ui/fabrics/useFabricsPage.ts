@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { seriesOf, type Family } from "@/core/catalog/colourInfo";
 import { FABRIC_MAKERS, FABRICS, fabricEntry, type Fabric } from "@/core/fabrics/fabrics";
 import { newOwnFabricId } from "@/core/fabrics/own";
@@ -27,7 +27,7 @@ import { local } from "@/core/storageKey";
 
 export type FabricItem = Item<Fabric> & { fabric: Fabric };
 
-export const asItem = (fabric: Fabric, order: number): FabricItem => ({ entry: fabricEntry(fabric, order), own: fabric.own ? fabric : null, fabric });
+export const asItem = (fabric: Fabric, order: number, locale?: string): FabricItem => ({ entry: fabricEntry(fabric, order, locale), own: fabric.own ? fabric : null, fabric });
 
 /**
  * Fabrics without their layout (mobile plan 2.3): every maker's fabric with one's own among it, filtered (maker,
@@ -36,6 +36,7 @@ export const asItem = (fabric: Fabric, order: number): FabricItem => ({ entry: f
  */
 export function useFabricsPage() {
   const tc = useTranslations("common");
+  const locale = useLocale();
   const lib = useMemo(() => createLibrary(), []);
   const { session, isPending, allowed } = useSignedInOnly();
   const u = session?.user;
@@ -78,7 +79,7 @@ export function useFabricsPage() {
   }, [lib, isPending, u?.id]);
 
   const all = useMemo(() => [...FABRICS, ...(own ?? [])], [own]);
-  const items = useMemo(() => all.map((f, i) => asItem(f, i)), [all]);
+  const items = useMemo(() => all.map((f, i) => asItem(f, i, locale)), [all, locale]);
   const wants = useWants();
   const stashSets = useMemo(() => fabricFilters(stash.items, plan, wants.items?.values()), [stash.items, plan, wants.items]);
   // the stash only while stitching (SPEC §15.79)

@@ -33,6 +33,7 @@ export { Placeholder } from "./Placeholder";
 export { Preview } from "./Preview";
 export { Toast, ToastStack } from "./Toast";
 export { Tag, Chip, tagClass, type TagTone } from "./Chip";
+export { MatchMeter } from "./MatchMeter";
 export { AsyncView } from "./Async";
 export { TileGridSkeleton, RowsSkeleton, TableSkeleton, CardSkeleton } from "./Skeletons";
 export { motion, usePresence, useLeavingList, smoothly, exitMs } from "./motion";

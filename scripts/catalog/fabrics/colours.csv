@@ -1,114 +1,106 @@
-maker,code,name,look,checked,note
-DMC,712,Cream,712,yes,DMC fabrics carry the DMC floss number of their colour
-DMC,3865,Winter White,3865,yes,DMC fabrics carry the DMC floss number of their colour
-DMC,Ecru,Ecru,Ecru,yes,DMC fabrics carry the DMC floss number of their colour
-DMC,White,White,White,yes,DMC fabrics carry the DMC floss number of their colour
-Zweigart,1,,,,
-Zweigart,11,,,,
-Zweigart,13,,,,
-Zweigart,17,,,,
-Zweigart,52,,,,
-Zweigart,53,,,,
-Zweigart,99,,,,
-Zweigart,100,,,,
-Zweigart,101,,,,
-Zweigart,222,,,,
-Zweigart,233,,,,
-Zweigart,252,,,,
-Zweigart,253,,,,
-Zweigart,264,,,,
-Zweigart,300,,,,
-Zweigart,305,,,,
-Zweigart,306,,,,
-Zweigart,309,,,,
-Zweigart,322,,,,
-Zweigart,323,,,,
-Zweigart,326,,,,
-Zweigart,344,,,,
-Zweigart,359,,,,
-Zweigart,403,,,,
-Zweigart,443,,,,
-Zweigart,501,,,,
-Zweigart,503,,,,
-Zweigart,513,,,,
-Zweigart,522,,,,
-Zweigart,550,,,,
-Zweigart,558,,,,
-Zweigart,562,,,,
-Zweigart,567,,,,
-Zweigart,578,,,,
-Zweigart,589,,,,
-Zweigart,594,,,,
-Zweigart,611,,,,
-Zweigart,618,,,,
-Zweigart,647,,,,
-Zweigart,705,,,,
-Zweigart,713,,,,
-Zweigart,718,,,,
-Zweigart,720,,,,
-Zweigart,769,,,,
-Zweigart,770,,,,
-Zweigart,778,,,,
-Zweigart,779,,,,
-Zweigart,786,,,,
-Zweigart,899,,,,
-Zweigart,906,,,,
-Zweigart,954,,,,
-Zweigart,1079,,,,
-Zweigart,1111,,,,
-Zweigart,2030,,,,
-Zweigart,2055,,,,
-Zweigart,3018,,,,
-Zweigart,3021,,,,
-Zweigart,3040,,,,
-Zweigart,3077,,,,
-Zweigart,3130,,,,
-Zweigart,3131,,,,
-Zweigart,3740,,,,
-Zweigart,4010,,,,
-Zweigart,4018,,,,
-Zweigart,4028,,,,
-Zweigart,4030,,,,
-Zweigart,4042,,,,
-Zweigart,4094,,,,
-Zweigart,4110,,,,
-Zweigart,4115,,,,
-Zweigart,5018,,,,
-Zweigart,5020,,,,
-Zweigart,5038,,,,
-Zweigart,5045,,,,
-Zweigart,5050,,,,
-Zweigart,5106,,,,
-Zweigart,5116,,,,
-Zweigart,5120,,,,
-Zweigart,5130,,,,
-Zweigart,5146,,,,
-Zweigart,5152,,,,
-Zweigart,5153,,,,
-Zweigart,6016,,,,
-Zweigart,6018,,,,
-Zweigart,6028,,,,
-Zweigart,6037,,,,
-Zweigart,6047,,,,
-Zweigart,6083,,,,
-Zweigart,6122,,,,
-Zweigart,6125,,,,
-Zweigart,6130,,,,
-Zweigart,6133,,,,
-Zweigart,6134,,,,
-Zweigart,6135,,,,
-Zweigart,6136,,,,
-Zweigart,6140,,,,
-Zweigart,7011,,,,
-Zweigart,7025,,,,
-Zweigart,7026,,,,
-Zweigart,7036,,,,
-Zweigart,7094,,,,
-Zweigart,7095,,,,
-Zweigart,7106,,,,
-Zweigart,7107,,,,
-Zweigart,7211,,,,
-Zweigart,9010,,,,
-Zweigart,9024,,,,
-Zweigart,9033,,,,
-Zweigart,9060,,,,
+maker,code,name,name_uk,look,checked,note
+DMC,712,Cream,Кремовий,712,yes,DMC fabrics carry the DMC floss number of their colour
+DMC,3865,Winter White,Зимовий білий,3865,yes,DMC fabrics carry the DMC floss number of their colour
+DMC,Ecru,Ecru,Екрю,Ecru,yes,DMC fabrics carry the DMC floss number of their colour
+DMC,White,White,Білий,White,yes,DMC fabrics carry the DMC floss number of their colour
+Zweigart,1,White,Білий,B5200,,from your notes
+Zweigart,13,Beige,Бежевий,739,,"from your notes — Beige, drawn as 306 Beige (739)"
+Zweigart,52,Flax,Льон,3782+712,,"notes give it as 520 (Flax, DMC 3782 & 712); Belfast lists Flax as 52"
+Zweigart,53,Raw Linen,Сирий льон,3782+Ecru,,"variegated; from your notes, matched by code"
+Zweigart,99,Soft Cream,Ніжний кремовий,712,,from your notes
+Zweigart,100,White,Білий,White,,"from your notes, matched by code"
+Zweigart,101,Antique White,Античний білий,3865,,"from your notes, matched by code"
+Zweigart,222,Cream,Кремовий,712,,"from your notes, matched by code"
+Zweigart,233,Antique Ivory,Антична слонова кістка,739+3865,,notes: paler than DMC 739 — drawn as 739 + 3865
+Zweigart,252,Cream,Кремовий,712,,from your notes
+Zweigart,253,Bone,Кістка,3033,,from your notes
+Zweigart,264,Ivory,Слонова кістка,712,,from the colour-to-DMC list in your notes
+Zweigart,300,Dirty,Брудний,3782,,from your notes
+Zweigart,305,Fairy Dust,Чарівний пил,746,,from your notes
+Zweigart,306,Beige,Бежевий,739,,from the colour-to-DMC list in your notes
+Zweigart,309,Light Mocha,Світлий мокко,842+3865,,notes: paler than DMC 842 — drawn as 842 + 3865
+Zweigart,322,Sand,Пісочний,739,,"from your notes, matched by code"
+Zweigart,323,Summer Khaki,Літній хакі,642,,from your notes
+Zweigart,326,Dirty Linen,Брудний льон,3032,,"from your notes, matched by code (the name list has 3782)"
+Zweigart,344,Mocha Mousse,Мус мокко,3772,,from your notes
+Zweigart,359,Cookie,Печиво,3864,,from your notes
+Zweigart,403,Ash Rose,Попеляста троянда,778,,from your notes
+Zweigart,443,Pale Rose,Блідо-рожевий,151,,from your notes
+Zweigart,501,Light Blue,Світло-блакитний,341,,from your notes
+Zweigart,503,Sky Blue,Небесно-блакитний,800,,from the colour-to-DMC list in your notes (Light Blue)
+Zweigart,513,Pastel Blue,Пастельний блакитний,3747,,from your notes
+Zweigart,522,Colonial Blue,Колоніальний синій,334,,from your notes
+Zweigart,550,Ice Blue,Крижаний блакитний,162,,from your notes
+Zweigart,558,Lilac,Бузковий,3042,,from your notes
+Zweigart,562,Ice Blue,Крижаний блакитний,3841,,"from your notes, matched by code (the name list has 3756)"
+Zweigart,567,Blue,Синій,796,,from your notes
+Zweigart,578,Blue Spruce,Блакитна ялина,930,,from your notes
+Zweigart,589,Navy,Темно-синій,823,,from the colour-to-DMC list in your notes
+Zweigart,594,Misty Blue,Туманний блакитний,932,,from the colour-to-DMC list in your notes
+Zweigart,611,Celadon,Селадон,524,,from your notes
+Zweigart,618,Moss Green,Зелений мох,524,,"from your notes, matched by code"
+Zweigart,647,Forest Green,Лісовий зелений,3847,,from your notes
+Zweigart,705,Pearl Grey,Перлинний сірий,415,,"from your notes, matched by code"
+Zweigart,713,Pewter,Олов'яний,168,,from your notes
+Zweigart,718,Mystic Grey,Містичний сірий,928,,"from your notes, matched by code"
+Zweigart,720,Black,Чорний,310,,"from your notes, matched by code"
+Zweigart,769,Platinum Grey,Платиновий сірий,03,,"from your notes, matched by code"
+Zweigart,770,Platinum,Платиновий,3033,,"from your notes, matched by code (the name list has 3866)"
+Zweigart,778,Smokey Pearl,Димчаста перлина,413+White+White,,notes: paler than DMC 413 — drawn as 413 + White + White
+Zweigart,779,Light Taupe,Світлий тауп,3033,,from your notes
+Zweigart,786,Light Ash Grey,Світлий попелястий,02,,from your notes
+Zweigart,899,Potato,Картопляний,3865,,from your notes
+Zweigart,906,Victorian Red,Вікторіанський червоний,815,,from your notes
+Zweigart,954,Christmas Red,Різдвяний червоний,321,,from the colour-to-DMC list in your notes
+Zweigart,2030,Mimosa,Мімоза,3078,,from your notes
+Zweigart,2055,Pearl,Перлинний,01,,from your notes
+Zweigart,3018,Chinchilla,Шиншила,3023,,from your notes
+Zweigart,3021,Nougat,Нуга,453,,from the colour-to-DMC list in your notes
+Zweigart,3040,Olive Sand,Оливковий пісок,372,,from your notes
+Zweigart,3077,Wet Sand,Мокрий пісок,3033,,from your notes
+Zweigart,3130,Light Beige,Світло-бежевий,739,,from your notes
+Zweigart,3131,Copper Metallic,Мідний металік,436,,from your notes
+Zweigart,3740,Parchment,Пергамент,3033,,from your notes
+Zweigart,4010,Pumpkin,Гарбузовий,921,,from your notes
+Zweigart,4018,Coral,Кораловий,3706,,from your notes
+Zweigart,4028,Sahara,Сахара,783,,from your notes
+Zweigart,4030,Terracotta,Теракотовий,356,,from your notes
+Zweigart,4042,Ash Rose,Попеляста троянда,778,,from your notes
+Zweigart,4094,Apricot,Абрикосовий,754,,from your notes
+Zweigart,4110,Rose,Рожевий,819,,from your notes
+Zweigart,4115,Blush,Рум'янець,23,,from the colour-to-DMC list in your notes
+Zweigart,5018,Very Light Pewter,Дуже світлий олов'яний,3752,,from your notes
+Zweigart,5020,Dove Dark Blue,Темний сизо-синій,931,,from your notes
+Zweigart,5038,Orchid,Орхідея,554,,from your notes
+Zweigart,5045,Antique Violet,Антична фіалка,3042,,from your notes
+Zweigart,5050,Lavender Bliss,Лавандова насолода,211,,from your notes
+Zweigart,5106,Blue Grey,Сіро-блакитний,3752,,from your notes
+Zweigart,5116,Steel Blue,Сталевий синій,932,,from your notes
+Zweigart,5120,Lavender,Лавандовий,210,,"from your notes, matched by code"
+Zweigart,5130,Pale Blue,Блідо-блакитний,157,,from your notes
+Zweigart,5152,Azure Blue,Лазурний,334,,from your notes
+Zweigart,5153,Petrol,Петрольний,3809,,"from your notes, matched by code"
+Zweigart,6016,Olive,Оливковий,3053,,from your notes
+Zweigart,6018,Agave,Агава,3052,,from your notes
+Zweigart,6028,Sahara Dust,Пил Сахари,3023,,from your notes
+Zweigart,6037,Green,Зелений,319,,from your notes
+Zweigart,6047,Limestone,Вапняк,524,,from your notes
+Zweigart,6083,Sage Green,Шавлієвий,369,,from your notes
+Zweigart,6122,Lime,Лаймовий,15,,from the colour-to-DMC list in your notes
+Zweigart,6125,Sapphire Green,Сапфірово-зелений,927,,"from your notes, matched by code"
+Zweigart,6130,Grass Green,Трав'яний зелений,703,,from your notes
+Zweigart,6133,Sage,Шавлія,3815,,from your notes
+Zweigart,6134,Lagoon,Лагуна,3810,,from your notes
+Zweigart,6140,Lime Green,Лаймово-зелений,369,,from your notes
+Zweigart,7011,Silvery Moon,Сріблястий місяць,762,,from the colour-to-DMC list in your notes
+Zweigart,7025,Granite,Гранітний,646,,from your notes
+Zweigart,7026,Charcoal Grey,Вугільно-сірий,413,,from the colour-to-DMC list in your notes
+Zweigart,7036,Zinc Grey,Цинковий сірий,169,,from your notes
+Zweigart,7094,Smoke Blue,Димчастий синій,926,,from your notes
+Zweigart,7095,Fayence Grey,Фаянсовий сірий,647,,from your notes
+Zweigart,7106,Blue Grey,Сіро-блакитний,775,,"from your notes, matched by code"
+Zweigart,7107,Anthracite,Антрацит,413,,from the colour-to-DMC list in your notes
+Zweigart,9010,Chocolate,Шоколадний,898,,from your notes
+Zweigart,9024,Dark Chocolate,Темний шоколад,938,,from your notes
+Zweigart,9033,Plum,Сливовий,3740,,from your notes
+Zweigart,9060,Ruby Wine,Рубінове вино,816,,from your notes

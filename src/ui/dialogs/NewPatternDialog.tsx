@@ -110,6 +110,8 @@ export function NewPatternForm({ doc, inventory, signedIn, onCreate, onClose }: 
               ed.toast("patternUses.presetSaved", { name: p.name });
             }} />
             <p className={cx(ui.hint, s.later)} data-testid="new-later">{tu("changeLater")}</p>
+            {/* the colour and a real fabric are chosen in the editor (SPEC §15.69): said here so it's known they exist */}
+            <p className={cx(ui.hint, s.later)} data-testid="new-fabric-later">{tu.rich("fabricLater", { b: (c) => <b>{c}</b> })}</p>
           </div>
           {/* signed out, one pattern at a time: said before it replaces the open one */}
           {!signedIn && <p className={cx(ui.hint, s.foot)}>{t("newHintSignedOut")}</p>}

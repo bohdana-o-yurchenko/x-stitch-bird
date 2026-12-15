@@ -123,6 +123,7 @@ export default function FabricsApp() {
                 onPick={(i) => show(i.fabric)}
                 onDuplicate={(i) => setEditing({ copyOf: i.fabric })}
                 title={(i) => (maker ? `${i.entry.series} ${i.fabric.code}` : fabricTitle(i.fabric))}
+                tag={(i) => (i.fabric.discontinued ? t("discontinued") : null)}
                 copy={(i) => fabricTitle(i.fabric)}
                 swatchClass={(i) => (i.fabric.look ? undefined : UNKNOWN_SWATCH)}
                 stash={stash.items ? (i) => stashShort(stashOf(stash.items, i.fabric.id)) : undefined}
@@ -148,7 +149,7 @@ export default function FabricsApp() {
               onDuplicate={() => setEditing({ copyOf: pickedItem.fabric })}
               onEdit={pickedItem.fabric.own ? () => setEditing({ fabric: pickedItem.fabric }) : undefined}
               onDelete={pickedItem.fabric.own ? () => setDeleting(pickedItem.fabric) : undefined}
-              extra={stitching ? <StashSection refId={pickedItem.fabric.id} kind="fabric" /> : <StashNote refId={pickedItem.fabric.id} kind="fabric" />}
+              extra={stitching ? <StashSection refId={pickedItem.fabric.id} kind="fabric" label={fabricTitle(pickedItem.fabric)} /> : <StashNote refId={pickedItem.fabric.id} kind="fabric" />}
             />
           )}
         </div>

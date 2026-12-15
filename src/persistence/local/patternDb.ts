@@ -457,6 +457,7 @@ export function setPatternOwner(user: string | null, was?: string | null): Promi
 /** Whose database the pattern stores are open on (null: the guest's; undefined: none yet). */
 export const patternOwnerNow = (): string | null | undefined => current?.owner;
 
+// todo bohdana what books?????
 /** The bookkeeping, as loaded with the database (synchronous; empty until `patternsReady`). */
 export const patternBooks = {
   get<T>(key: BookKey): T | undefined {
