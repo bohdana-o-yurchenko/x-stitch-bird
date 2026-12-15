@@ -25,7 +25,7 @@ import { OnLaptop } from "../mobile/OnLaptop";
 import { ReceivedScreen } from "../mobile/ReceivedScreen";
 import { StashScreen } from "../mobile/StashScreen";
 import { ProjectsScreen } from "../mobile/ProjectsScreen";
-import { ProjectView } from "../mobile/ProjectView";
+import { ProjectView } from "../mobile/ProjectScreen";
 import { StatsScreen } from "../mobile/StatsScreen";
 import { useFormFactor } from "../hooks/useFormFactor";
 import { ThreadsEntry } from "../threads/ThreadsEntry";

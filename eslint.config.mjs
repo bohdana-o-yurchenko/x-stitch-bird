@@ -120,7 +120,6 @@ const eslintConfig = defineConfig([
   {
     // Stage 0: a view is dumb — props in, callbacks out (docs/stage0-thin-views-plan.md)
     files: ["src/ui/**/*View.tsx"],
-    ignores: ["src/ui/mobile/**"], // the phone's screens (mobile/ProjectView is a screen, not a view) — rebuilt in the next stage
     rules: {
       "no-restricted-imports": [
         "error",

@@ -16,7 +16,7 @@ import { projectHref, useProjectPicture } from "../projects/parts";
 import { percent, useGuess, useProgressOf } from "../projects/useProgress";
 import { useProjectsList } from "../projects/useProjectsList";
 import { BarAction } from "./BarAction";
-import { ProjectView } from "./ProjectView";
+import { ProjectView } from "./ProjectScreen";
 import s from "./mobile.module.css";
 
 /**
