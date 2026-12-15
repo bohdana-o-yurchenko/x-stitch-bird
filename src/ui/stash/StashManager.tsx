@@ -7,9 +7,8 @@ import type { ColorEntry } from "@/core/color/colorEntry";
 import type { Held } from "@/core/projects/plan";
 import type { BeadStash, StashItem, ThreadStash } from "@/core/stash/stash";
 import { wantId, wantUnitOf, type WantUnit } from "@/core/stash/wants";
-import { cancelOrderOf, getColour, receiveOrders, unwant, wantColour } from "@/editor/orders";
 import { stashStore } from "@/editor/stash";
-import { useChange } from "../projects/changes";
+import { useOrders } from "./useOrders";
 import { cx } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import { showToast } from "../common/PageToast";
@@ -31,15 +30,15 @@ import { revealRow } from "../threads/useWindowed";
 export function ComingChip({ coming, label, canEdit }: { coming: ThreadStash | BeadStash; label: string; canEdit: boolean }) {
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
-  const run = useChange();
+  const orders = useOrders();
   const what = Object.entries(coming.ordered ?? {}).map(([k, v]) => tp(`unit_${k}`, { n: v })).join(" + ");
   const chip = <Tag tone="accent"><Icon name="truck" size={13} />{what}</Tag>;
   if (!canEdit) return chip;
   return (
     <Menu className={s.chipMenu} title={t("comingTitle", { colour: label })} testId="coming-chip" label={chip}
       items={[
-        { label: tp("received"), onClick: () => void run(() => receiveOrders([coming.id]), () => tp("receivedToast", { colour: label })) },
-        { label: tp("cancelOrder"), onClick: () => void run(() => cancelOrderOf(coming.id), () => tp("cancelledToast", { colour: label })) },
+        { label: tp("received"), onClick: () => void orders.receive([coming.id], () => tp("receivedToast", { colour: label })) },
+        { label: tp("cancelOrder"), onClick: () => void orders.cancel(coming.id, () => tp("cancelledToast", { colour: label })) },
       ]} />
   );
 }
@@ -102,7 +101,7 @@ export function GoTo({ kind, shown, onMissing }: { kind: "thread" | "bead"; show
 export function BuyActions({ entry, kind }: { entry: ColorEntry; kind: "thread" | "bead" }) {
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
-  const run = useChange();
+  const orders = useOrders();
   const wants = useWants();
   const items = useSyncExternalStore(stashStore.subscribe, stashStore.get, stashStore.get).items;
   const label = `${entry.brand} ${entry.code}`;
@@ -116,15 +115,15 @@ export function BuyActions({ entry, kind }: { entry: ColorEntry; kind: "thread" 
       {coming && (
         <span className={s.actionsLine}>
           <Tag tone="accent"><Icon name="truck" size={13} />{Object.entries(coming.ordered ?? {}).map(([k, v]) => tp(`unit_${k}`, { n: v })).join(" + ")}</Tag>
-          <Button size="sm" onClick={() => void run(() => receiveOrders([coming.id]), () => tp("receivedToast", { colour: label }))}>{tp("received")}</Button>
-          <Button variant="ghost" size="sm" onClick={() => void run(() => cancelOrderOf(coming.id), () => tp("cancelledToast", { colour: label }))}>{tp("cancelOrder")}</Button>
+          <Button size="sm" onClick={() => void orders.receive([coming.id], () => tp("receivedToast", { colour: label }))}>{tp("received")}</Button>
+          <Button variant="ghost" size="sm" onClick={() => void orders.cancel(coming.id, () => tp("cancelledToast", { colour: label }))}>{tp("cancelOrder")}</Button>
         </span>
       )}
       <span className={s.actionsLine}>
         {listed
-          ? <Button variant="ghost" size="sm" onClick={() => void run(() => unwant(listed.id), () => t("unlistedToast", { colour: label }))} testId="unlist"><Icon name="cart" size={13} />{t("removeFromList")}</Button>
-          : <Button variant="ghost" size="sm" onClick={() => void run(() => wantColour(entry.id, kind, unit, one), () => t("listedToast", { colour: label }))} testId="list"><Icon name="cart" size={13} />{t("addToList")}</Button>}
-        <Button variant="ghost" size="sm" onClick={() => void run(() => getColour("order", entry.id, kind, { [unit]: one }), () => tp("orderedToast", { what: tp(`unit_${unit}`, { n: one }), colour: label }))} testId="ordered-one"><Icon name="truck" size={13} />{t("orderedOne", { what: tp(`unit_${unit}`, { n: one }) })}</Button>
+          ? <Button variant="ghost" size="sm" onClick={() => void orders.unwant(listed.id, () => t("unlistedToast", { colour: label }))} testId="unlist"><Icon name="cart" size={13} />{t("removeFromList")}</Button>
+          : <Button variant="ghost" size="sm" onClick={() => void orders.wantColour(entry.id, kind, unit, one, () => t("listedToast", { colour: label }))} testId="list"><Icon name="cart" size={13} />{t("addToList")}</Button>}
+        <Button variant="ghost" size="sm" onClick={() => void orders.getColour("order", entry.id, kind, { [unit]: one }, () => tp("orderedToast", { what: tp(`unit_${unit}`, { n: one }), colour: label }))} testId="ordered-one"><Icon name="truck" size={13} />{t("orderedOne", { what: tp(`unit_${unit}`, { n: one }) })}</Button>
       </span>
     </div>
   );

@@ -5,8 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { libraryColor } from "@/core/catalog/catalog";
 import { DEFAULT_PRECIOSA_SIZE, FABRIC_CUTS, PRECIOSA_SIZES, type BeadStash, type FabricStash, type ThreadStash } from "@/core/stash/stash";
 import { WANT_STEP, wantId, wantUnitOf, type FabricWant, type WantUnit } from "@/core/stash/wants";
-import { cancelOrderOf, getColour, getFabric, receiveOrders, unwant, wantColour, wantFabric } from "@/editor/orders";
-import { useChange } from "../projects/changes";
+import { useOrders } from "./useOrders";
 
 import { Icon } from "../common/Icon";
 import { useWants } from "./useWants";
@@ -75,7 +74,7 @@ export function GetButtons({ onBuy, onOrder, disabled }: { onBuy?: () => void; o
 function useToBuy(refId: string, kind: "thread" | "bead", need: number) {
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
-  const run = useChange();
+  const orders = useOrders();
   const wants = useWants();
   const e = libraryColor(refId);
   const label = e ? `${e.brand} ${e.code}` : refId;
@@ -83,11 +82,11 @@ function useToBuy(refId: string, kind: "thread" | "bead", need: number) {
   const n = listed && listed.what !== "fabric" ? listed.n : need;
   // the amount changed: on the list with it (quietly — the row shows it); none: off the list
   const change = (next: number) => {
-    if (next > 0) void wantColour(refId, kind, unit, next);
-    else if (listed) void run(() => unwant(listed.id), () => t("unlistedToast", { colour: label }));
+    if (next > 0) void orders.wantColour(refId, kind, unit, next);
+    else if (listed) void orders.unwant(listed.id, () => t("unlistedToast", { colour: label }));
   };
   const get = (how: "buy" | "order", forProject?: { id: string; short: number }) =>
-    run(() => getColour(how, refId, kind, { [unit]: n }, forProject), () => tp(how === "order" ? "orderedToast" : "boughtToast", { what: tp(`unit_${unit}`, { n }), colour: label }));
+    orders.getColour(how, refId, kind, { [unit]: n }, () => tp(how === "order" ? "orderedToast" : "boughtToast", { what: tp(`unit_${unit}`, { n }), colour: label }), forProject);
   return { label, unit, n, change, get };
 }
 
@@ -123,7 +122,7 @@ function ColourToOrder({ refId, kind, need, canEdit }: { refId: string; kind: "t
 export function Coming({ item, label, canEdit, onReceived }: { item: ThreadStash | BeadStash | FabricStash; label: string; canEdit: boolean; onReceived?: (ok: boolean) => void }) {
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
-  const run = useChange();
+  const orders = useOrders();
   const since = useSince();
   const what = item.what === "fabric" ? `${item.w} × ${item.h} ${t("cm")}` : Object.entries(item.ordered ?? {}).map(([k, v]) => tp(`unit_${k}`, { n: v })).join(" + ");
   return (
@@ -131,8 +130,8 @@ export function Coming({ item, label, canEdit, onReceived }: { item: ThreadStash
       <span className={s.comingText}><Icon name="truck" size={13} />{[what, since(item.orderedAt)].filter(Boolean).join(" · ")}</span>
       {canEdit && (
         <>
-          <Button size="sm" className={s.bought} onClick={() => void run(() => receiveOrders([item.id]), () => tp("receivedToast", { colour: label })).then((ok) => onReceived?.(ok))} testId="received">{tp("received")}</Button>
-          <Menu className={iconButtonClass({ kind: "more" })} title={tp("moreFor", { name: label })} label="⋯" items={[{ label: tp("cancelOrder"), onClick: () => void run(() => cancelOrderOf(item.id), () => tp("cancelledToast", { colour: label })) }]} />
+          <Button size="sm" className={s.bought} onClick={() => void orders.receive([item.id], () => tp("receivedToast", { colour: label })).then((ok) => onReceived?.(ok))} testId="received">{tp("received")}</Button>
+          <Menu className={iconButtonClass({ kind: "more" })} title={tp("moreFor", { name: label })} label="⋯" items={[{ label: tp("cancelOrder"), onClick: () => void orders.cancel(item.id, () => tp("cancelledToast", { colour: label })) }]} />
         </>
       )}
     </span>
@@ -156,19 +155,19 @@ export function cutsFor(w: number, h: number): string[] {
 export function FabricToBuy({ refId, label, size: first, forProject, canEdit, list = true }: { refId: string; label: string; size?: string; forProject?: string; canEdit: boolean; list?: boolean }) {
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
-  const run = useChange();
+  const orders = useOrders();
   const choices = cutChoices(first);
   const [size, setSize] = useState(choices[0]!);
   if (!canEdit) return null;
   const [w, h] = size.split("x").map(Number) as [number, number];
   const what = `${w} × ${h} ${t("cm")}`;
-  const order = () => void run(() => getFabric("order", forProject ?? null, refId, w, h), () => tp("orderedToast", { what, colour: label }));
+  const order = () => void orders.getFabric("order", forProject ?? null, refId, w, h, () => tp("orderedToast", { what, colour: label }));
   return (
     <span className={s.buy}>
       <Select className={s.size} label={t("pieceToBuy")} value={size} onChange={(v) => setSize(v)} testId="piece-size">
         {choices.map((c) => <option key={c} value={c}>{c.replace("x", " × ")} {t("cm")}</option>)}
       </Select>
-      {list && <Button variant="ghost" size="sm" onClick={() => void run(() => wantFabric(refId, w, h), () => t("listedToast", { colour: `${label}, ${what}` }))} title={t("listPiece")} aria-label={t("listPiece")} testId="fabric-list"><Icon name="cart" size={14} /></Button>}
+      {list && <Button variant="ghost" size="sm" onClick={() => void orders.wantFabric(refId, w, h, () => t("listedToast", { colour: `${label}, ${what}` }))} title={t("listPiece")} aria-label={t("listPiece")} testId="fabric-list"><Icon name="cart" size={14} /></Button>}
       <GetButtons onOrder={order} />
     </span>
   );
@@ -178,14 +177,14 @@ export function FabricToBuy({ refId, label, size: first, forProject, canEdit, li
 export function FabricWanted({ want, label, canEdit }: { want: FabricWant; label: string; canEdit: boolean }) {
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
-  const run = useChange();
+  const orders = useOrders();
   const what = `${want.w} × ${want.h} ${t("cm")}`;
-  const order = () => void run(() => getFabric("order", null, want.ref, want.w, want.h, want.id), () => tp("orderedToast", { what, colour: label }));
+  const order = () => void orders.getFabric("order", null, want.ref, want.w, want.h, () => tp("orderedToast", { what, colour: label }), want.id);
   return (
     <span className={s.buy}>
       <span className={s.wanted}><Icon name="cart" size={13} />{what}</span>
       {canEdit && <GetButtons onOrder={order} />}
-      {canEdit && <Menu className={iconButtonClass({ kind: "more" })} title={tp("moreFor", { name: label })} label="⋯" items={[{ label: tp("removeFromList"), onClick: () => void run(() => unwant(want.id), () => t("unlistedToast", { colour: label })) }]} />}
+      {canEdit && <Menu className={iconButtonClass({ kind: "more" })} title={tp("moreFor", { name: label })} label="⋯" items={[{ label: tp("removeFromList"), onClick: () => void orders.unwant(want.id, () => t("unlistedToast", { colour: label })) }]} />}
     </span>
   );
 }

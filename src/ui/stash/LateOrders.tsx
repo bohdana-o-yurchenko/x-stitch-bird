@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { lateOrders } from "@/core/stash/stash";
-import { receiveOrders } from "@/editor/orders";
-import { useChange } from "../projects/changes";
+import { useOrders } from "./useOrders";
 
 import { Icon } from "../common/Icon";
 import { useStash } from "./useStash";
@@ -21,7 +20,7 @@ export function LateOrders() {
   const tp = useTranslations("projectsPage");
   const locale = useLocale();
   const { items, level } = useStash();
-  const run = useChange();
+  const orders = useOrders();
   const [now] = useState(() => Date.now());
   const [hidden, setHidden] = useState(false);
   if (hidden || level !== "use" || !items) return null;
@@ -33,7 +32,7 @@ export function LateOrders() {
     <div className={s.late} role="status" data-testid="late-orders">
       <Icon name="truck" size={14} />
       <span>{date ? t("lateSince", { n: late.length, date }) : t("late", { n: late.length })}</span>
-      <Button size="sm" onClick={() => void run(() => receiveOrders(late.map((i) => i.id)), () => tp("receivedAllToast", { n: late.length }))} testId="late-received">{tp("receivedAll")}</Button>
+      <Button size="sm" onClick={() => void orders.receive(late.map((i) => i.id), () => tp("receivedAllToast", { n: late.length }))} testId="late-received">{tp("receivedAll")}</Button>
       <button type="button" className={s.lateClose} onClick={() => setHidden(true)} aria-label={t("later")} title={t("later")}>✕</button>
     </div>
   );

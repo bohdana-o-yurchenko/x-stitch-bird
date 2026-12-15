@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { libraryColor } from "@/core/catalog/catalog";
 import type { Plan, ProjectPlan, ToBuy } from "@/core/projects/plan";
 import { beadUnit, type BeadStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
-import { cancelOrderOf, changeOrder, getFabric, onItsWay, receiveOrders, unwant } from "@/editor/orders";
+import { changeOrder, onItsWay } from "@/editor/orders";
 import type { ColourWant, FabricWant } from "@/core/stash/wants";
 import { useWants } from "../stash/useWants";
 import { cutsFor, GetButtons, needIn, ToBuyButtons, ToBuyStepper } from "../stash/ShopControls";
@@ -18,7 +18,8 @@ import { CopyButton } from "../common/CopyButton";
 import { ColourTable, type ColourRow } from "../common/ColourTable";
 import { cx, ui } from "../common/widgets";
 import { Icon } from "../common/Icon";
-import { useChange, useFlash } from "./changes";
+import { useFlash } from "./changes";
+import { useOrders } from "../stash/useOrders";
 import { colourNameIn, fabricTitle, lookHex } from "@/core/fabrics/fabrics";
 import { fabricById, ownFabrics } from "@/editor/fabrics";
 import type { FabricStash } from "@/core/stash/stash";
@@ -129,7 +130,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
 }) {
   const t = useTranslations("projectsPage"), tf = useTranslations("fabric");
   const locale = useLocale();
-  const run = useChange();
+  const orders = useOrders();
   // without Pro the list is only looked at: nothing is ordered or received
   const canEdit = useRole("stitch") === "use";
   const flash = useFlash();
@@ -186,12 +187,12 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
     const l = lineOf(i.ref);
     void changeOrder(i.ref, i.kind, u, n, project && l ? { id: project.project.id, want: l.want } : undefined);
   };
-  const cancel = (i: Item) => void run(() => cancelOrderOf(i.coming!.id), () => t("cancelledToast", { colour: i.label }));
+  const cancel = (i: Item) => void orders.cancel(i.coming!.id, () => t("cancelledToast", { colour: i.label }));
   const receive = (list: Item[]) => {
     const ids = list.map((i) => i.coming!.id), refs = new Set(list.map((i) => i.ref));
     // shown at once; not saved — not received
     setReceived((r) => [...r.filter((x) => !refs.has(x.ref)), ...list]);
-    void run(() => receiveOrders(ids), () => (list.length === 1 ? t("receivedToast", { colour: list[0]!.label }) : t("receivedAllToast", { n: list.length }))).then((ok) => {
+    void orders.receive(ids, () => (list.length === 1 ? t("receivedToast", { colour: list[0]!.label }) : t("receivedAllToast", { n: list.length }))).then((ok) => {
       if (!ok) setReceived((r) => r.filter((x) => !refs.has(x.ref)));
     });
   };
@@ -220,7 +221,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
   const receiveFabric = (row: FabricRow, label: string) => {
     const id = row.piece!.id;
     setReceivedFabric((r) => new Set(r).add(id));
-    void run(() => receiveOrders([id]), () => t("receivedToast", { colour: label })).then((ok) => {
+    void orders.receive([id], () => t("receivedToast", { colour: label })).then((ok) => {
       if (!ok) setReceivedFabric((r) => new Set([...r].filter((x) => x !== id)));
     });
   };
@@ -232,7 +233,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
     const got = !!piece && !piece.ordered;
     const getIt = (how: "order" | "buy") => {
       const [w, h] = size.split("x").map(Number) as [number, number];
-      void run(() => getFabric(how, pp.project.id, n.ref!, w, h), () => t(how === "order" ? "orderedToast" : "boughtToast", { what: `${w} × ${h} ${t("cm")}`, colour: label })).then((ok) => {
+      void orders.getFabric(how, pp.project.id, n.ref!, w, h, () => t(how === "order" ? "orderedToast" : "boughtToast", { what: `${w} × ${h} ${t("cm")}`, colour: label })).then((ok) => {
         if (!ok || how !== "buy") return;
         const p = [...(stash?.values() ?? [])].find((x) => x.what === "fabric" && x.ref === n.ref && x.w === w && x.h === h && !x.ordered);
         if (p) setReceivedFabric((r) => new Set(r).add(p.id));
@@ -253,7 +254,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
         withCopy(known ? fabricTitle(known) : null, got || !canEdit || (!piece && !n.ref) ? null
           : piece ? <Button size="sm" className={s.rowAction} onClick={() => receiveFabric({ project: pp, piece }, label)} testId="fabric-received">{t("received")}</Button>
           : <GetButtons onBuy={() => getIt("buy")} onOrder={() => getIt("order")} />),
-        piece?.ordered && canEdit ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => void run(() => cancelOrderOf(piece.id), () => t("cancelledToast", { colour: label })) }]} /> : null,
+        piece?.ordered && canEdit ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => void orders.cancel(piece.id, () => t("cancelledToast", { colour: label })) }]} /> : null,
       ],
     };
   };
@@ -281,7 +282,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
   function handFabricRow(piece: FabricStash | null, want: FabricWant | undefined): ColourRow {
     const ref = (want ?? piece)!.ref, known = fabricById(ref, ownFabrics.peek() ?? []), label = known ? fabricTitle(known) : t("fabric");
     const w = (want ?? piece)!.w, h = (want ?? piece)!.h, got = !!piece && !piece.ordered;
-    const getIt = (how: "order" | "buy") => void run(() => getFabric(how, null, ref, w, h, want!.id), () => t(how === "order" ? "orderedToast" : "boughtToast", { what: `${w} × ${h} ${t("cm")}`, colour: label }));
+    const getIt = (how: "order" | "buy") => void orders.getFabric(how, null, ref, w, h, () => t(how === "order" ? "orderedToast" : "boughtToast", { what: `${w} × ${h} ${t("cm")}`, colour: label }), want!.id);
     return {
       key: (want ?? piece)!.id, hex: (known && lookHex(known.look)) ?? "var(--surface2)", label, name: known && known.colourName !== known.code ? colourNameIn(known, locale) : undefined,
       note: want ? <span className={ui.hint}>{t("onYourList")}</span> : undefined,
@@ -293,12 +294,12 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
         withCopy(label, got || !canEdit ? null
           : piece ? <Button size="sm" className={s.rowAction} onClick={() => {
             setReceivedFabric((r) => new Set(r).add(piece.id));
-            void run(() => receiveOrders([piece.id]), () => t("receivedToast", { colour: label }));
+            void orders.receive([piece.id], () => t("receivedToast", { colour: label }));
           }} testId="fabric-received">{t("received")}</Button>
           : <GetButtons onBuy={() => getIt("buy")} onOrder={() => getIt("order")} />),
         canEdit && (want || piece?.ordered) ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: label })} label="⋯" items={[want
-          ? { label: t("removeFromList"), onClick: () => void run(() => unwant(want.id), () => t("unlistedToast", { colour: label })) }
-          : { label: t("cancelOrder"), onClick: () => void run(() => cancelOrderOf(piece!.id), () => t("cancelledToast", { colour: label })) }]} /> : null,
+          ? { label: t("removeFromList"), onClick: () => void orders.unwant(want.id, () => t("unlistedToast", { colour: label })) }
+          : { label: t("cancelOrder"), onClick: () => void orders.cancel(piece!.id, () => t("cancelledToast", { colour: label })) }]} /> : null,
       ],
     };
   }
@@ -335,7 +336,7 @@ export function BuyLists({ toBuy, plan, project, stash, names, fileName, hint = 
         onGot={(how, ok) => ok && how === "buy" && setReceived((r) => [...r.filter((x) => x.ref !== i.ref), i])} />;
     const menu: ReactNode = !canEdit || got ? null
       : i.coming ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: i.label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => cancel(i) }]} />
-      : i.want ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: i.label })} label="⋯" items={[{ label: t("removeFromList"), onClick: () => void run(() => unwant(i.want!.id), () => t("unlistedToast", { colour: i.label })) }]} />
+      : i.want ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: i.label })} label="⋯" items={[{ label: t("removeFromList"), onClick: () => void orders.unwant(i.want!.id, () => t("unlistedToast", { colour: i.label })) }]} />
       : null;
     return {
       key: i.ref, hex: i.hex, label: i.label, name: i.name !== i.label ? i.name : undefined, title: i.name, round: i.kind === "bead", note,
