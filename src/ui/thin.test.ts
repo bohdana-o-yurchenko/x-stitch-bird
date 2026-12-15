@@ -27,7 +27,6 @@ const SMART_DIALOGS = new Set([
 const FAT: Record<string, number> = {
   "projects/BuyLists.tsx": 2,
   "projects/Diary.tsx": 11,
-  "projects/Progress.tsx": 12,
   "projects/ProjectFiles.tsx": 2,
   "projects/ProjectGroups.tsx": 6,
   "projects/ProjectPage.tsx": 7,

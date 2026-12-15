@@ -10,7 +10,7 @@ import type { PatternSummary } from "@/editor/types";
 import { downloadFile } from "@/platform/files";
 import { Modal, ui } from "../common/widgets";
 import { today } from "@/core/projects/progress";
-import { percent } from "./Progress";
+import { percent } from "./progressFormat";
 import { dayProjects, daySlots, monthName, monthWeeks } from "./StatsMonth";
 import s from "./projects.module.css";
 import { AsyncView, ButtonGroup, Checkbox, Field, GroupItem, Skeleton, cx, formatDate, formatNumber } from "../kit";

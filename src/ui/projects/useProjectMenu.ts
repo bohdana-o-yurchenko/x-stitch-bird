@@ -11,7 +11,7 @@ import { EDITOR, useRouter } from "@/i18n/navigation";
 import { useStitchOnly } from "../account/mode";
 import { ensureRoom } from "../common/RoomDialog";
 import type { MenuItem } from "../common/widgets";
-import { useImportProgress } from "./Progress";
+import { useImportProgress } from "./useImportProgress";
 import { pickProjectPhoto } from "./projectPhoto";
 
 export type ProjectMenuDialog = "delete" | "link" | null;
