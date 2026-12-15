@@ -70,7 +70,7 @@ export function FabricsScreen() {
       <SearchField size="lg" label={tc("searchFor.fabrics")} value={f.query} onChange={f.setQuery} testId="thread-search" />
       <div className={s.viewRow}>
         <ButtonGroup size="lg" label={tt("view")} value={f.shownView} testId="stash-view"
-          onChange={(v: "gallery" | "compact" | "shopping") => { f.setView(v); if (v === "shopping" && !f.stashFilter) f.setStashFilter("buy"); }}
+          onChange={(v: "gallery" | "compact" | "shopping") => { f.setView(v); if (v === "shopping" && !f.stashFilter) f.setStashFilter("buy"); else if (v !== "shopping" && f.stashFilter === "buy") f.setStashFilter(null); }}
           options={views.map((v) => ({ value: v, label: tm(v === "gallery" ? "view_gallery" : v === "compact" ? "view_stash" : "view_shopping") }))} />
         {!tablet && <Button size="lg" onClick={() => setFilters(true)} testId="stash-filters">{tm("filters")}{active > 0 && <Tag>{active}</Tag>}</Button>}
       </div>

@@ -51,7 +51,7 @@ export function StashScreen({ kind }: { kind: "thread" | "bead" }) {
       <SearchField size="lg" label={tc(kind === "thread" ? "searchFor.floss" : "searchFor.beads")} value={query} onChange={setQuery} testId="thread-search" />
       <div className={s.viewRow}>
         <ButtonGroup size="lg" label={t("view")} value={shownView} testId="stash-view"
-          onChange={(v: "gallery" | "compact" | "shopping") => { setView(v); if (v === "shopping" && !stashFilter) setStashFilter("buy"); }}
+          onChange={(v: "gallery" | "compact" | "shopping") => { setView(v); if (v === "shopping" && !stashFilter) setStashFilter("buy"); else if (v !== "shopping" && stashFilter === "buy") setStashFilter(null); }}
           options={views.map((v) => ({ value: v, label: tm(v === "gallery" ? "view_gallery" : v === "compact" ? "view_stash" : "view_shopping") }))} />
         {!tablet && <Button size="lg" onClick={() => setFilters(true)} testId="stash-filters">{tm("filters")}{active > 0 && <Tag>{active}</Tag>}</Button>}
       </div>

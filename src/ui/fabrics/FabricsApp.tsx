@@ -81,6 +81,7 @@ export default function FabricsApp() {
                   <GroupItem key={v} on={shownView === v} onClick={() => {
                     setView(v);
                     if (v === "shopping" && !stashFilter) setStashFilter("buy");
+                    else if (v !== "shopping" && stashFilter === "buy") setStashFilter(null);
                   }} testId={`view-${v}`}>
                     {v === "shopping" && <Icon name="cart" size={13} className={s.viewIcon} />}
                     {tt(v === "compact" && stitching ? "view_manager" : `view_${v}`)}

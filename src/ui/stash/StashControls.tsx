@@ -68,7 +68,7 @@ function Value({ amount, empty, set, all, words, missing, field }: { amount: str
 /** A row of the list: − on the left, the value in the middle, + on the right. */
 function Line({ take, value, add, canEdit, none }: { take: CapsuleOption[]; value: ReactNode; add: CapsuleOption[]; canEdit: boolean; none: boolean }) {
   return (
-    <div className={cx(s.line, !canEdit && s.readOnly, none && s.noneYet)}>
+    <div className={cx(s.line, !canEdit && s.readOnly)}>
       {canEdit && <span className={cx(s.side, s.left)}><Capsule sign="−" options={take} hidden={none} /></span>}
       {value}
       {canEdit && <span className={s.side}><Capsule sign="+" options={add} /></span>}
