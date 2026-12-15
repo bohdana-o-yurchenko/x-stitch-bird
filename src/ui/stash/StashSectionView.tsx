@@ -201,7 +201,7 @@ export function FabricProjectUseView({ pp, l, size, pic }: { pp: ProjectPlan; l:
   const chips = [
     l.source === "kit" ? <span key="kit" className={s.word}>{tp("from_kit")}</span> : null,
     l.piece ? <span key="set" className={s.word}><Icon name="check" size={12} />{t("setAsideN", { n: t("piece", { w: l.piece.w, h: l.piece.h }) })}</span> : null,
-    l.short ? <span key="short" className={cx(s.word, s.wordShort)}>{t("pieceToBuy")}</span> : null,
+    l.short ? <span key="short" className={cx(s.word, l.would ? s.wordWould : s.wordShort)}>{t("pieceToBuy")}</span> : null,
   ].filter(Boolean);
   return (
     <li key={pp.project.id}>

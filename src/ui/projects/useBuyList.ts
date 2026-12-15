@@ -98,7 +98,8 @@ export function useBuyList({ toBuy, plan, project, stash }: {
   const fabrics: FabricRow[] = [];
   for (const pp of project ? [project] : plan.projects) {
     const f = pp.fabric;
-    if (!f) continue;
+    // a wished-for project's fabric is on its own list only, as its floss is
+    if (!f || (f.would && !project)) continue;
     // a blank got for this project alone: its row here, as the fabric is (not under To get)
     const base = pp.extras.find((e) => e.kind === "base");
     if (f.source === "own" && base) {

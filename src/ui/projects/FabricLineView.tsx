@@ -138,6 +138,7 @@ export function FabricLineView({ line, canEdit, patternCount, titleOf, fabricOf 
           <td><span className={s.fabricFrom}>{t(`fabricFrom_${f.source}`)}</span></td>
           {last && (
             <td>
+              {/* a blank of its own: its state only — it is ordered and got in What to buy, as the fabric is */}
               {ownState && <Tag tone={ownState === "got" ? "success" : ownState === "ordered" ? "accent" : "danger"} testId="fabric-state">{t(ownState === "got" ? "checkGot" : ownState === "ordered" ? "checkOrdered" : "toGetTitle")}</Tag>}
               {f.source === "stash" && (
                 <span className={s.fabricPiece}>
@@ -150,7 +151,7 @@ export function FabricLineView({ line, canEdit, patternCount, titleOf, fabricOf 
                   )}
                   {chosen?.ordered && <span className={cx(s.word, s.wordComing)}><Icon name="truck" size={13} />{t("onItsWayWord")}</span>}
                   {chosen && n.w > 0 && !bigEnough(n, chosen) && <span className={cx(s.word, s.wordShort)}>{t("pieceTooSmall")}</span>}
-                  {f.short && <span className={cx(s.word, s.wordShort)} data-testid="fabric-short">{pieces.length ? t("pickPiece") : t("noFittingPiece")}</span>}
+                  {f.short && <span className={cx(s.word, f.would ? s.wordWould : s.wordShort)} data-testid="fabric-short">{pieces.length ? t("pickPiece") : t("noFittingPiece")}</span>}
                 </span>
               )}
             </td>

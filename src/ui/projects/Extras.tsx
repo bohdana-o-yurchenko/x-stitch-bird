@@ -35,10 +35,11 @@ function AddRow({ p }: { p: Project }) {
   return <AddExtraView text={a.text} busy={a.busy} onText={a.setText} onAdd={() => void a.add()} />;
 }
 
-/** A project's "To get" card (after its materials). */
+/** A project's "To get" card (after its materials): its checklist — a blank of its own is a row of its fabric. */
 export function Extras({ pp, canEdit }: { pp: ProjectPlan; canEdit: boolean }) {
   const p = pp.project;
+  const items = pp.extras.filter((e) => e.kind === "item");
   // read only with nothing in it: nothing to show
-  if (!canEdit && !pp.extras.length) return null;
-  return <ExtrasView empty={!pp.extras.length} rows={<ExtraRows p={p} extras={pp.extras} canEdit={canEdit} />} addRow={canEdit ? <AddRow p={p} /> : null} />;
+  if (!canEdit && !items.length) return null;
+  return <ExtrasView empty={!items.length} rows={<ExtraRows p={p} extras={items} canEdit={canEdit} />} addRow={canEdit ? <AddRow p={p} /> : null} />;
 }

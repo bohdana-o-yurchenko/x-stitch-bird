@@ -56,10 +56,11 @@ test("a wooden base for this project alone: to get → ordered → got it, liste
   const floss = flossOf((await toast(page).textContent()) ?? "");
   expect(floss).not.toBeNull();
   expect(floss!.to).toBeGreaterThan(floss!.from);
+  // the blank is a row of its fabric only — not again under To get
+  const fabric = page.getByTestId("project-fabric-table");
   await expect(page.getByTestId("fabric-state")).toHaveText("To get");
-  await expect(rows(page)).toHaveCount(1);
-  await expect(rows(page).first()).toContainText("heart blank");
-  await expect(rows(page).first()).toHaveAttribute("data-state", "get");
+  await expect(fabric).toContainText("heart blank");
+  await expect(rows(page)).toHaveCount(0);
   // the project's To buy tab lists it with the fabric, as a blank — not again under To get
   await page.getByTestId("tab-buy").click();
   await expect(page.getByTestId("buy-fabric")).toContainText("heart blank");
@@ -68,17 +69,14 @@ test("a wooden base for this project alone: to get → ordered → got it, liste
   // ordered from What to buy (the materials' To get has no Ordered button)
   await page.getByTestId("buy-fabric").getByTestId("order").click();
   await expect(page.getByTestId("buy-fabric")).toContainText("on its way");
+  // Materials only says its state: ordered and got in What to buy alone
   await page.getByTestId("tab-materials").click();
-  await expect(rows(page).first().getByTestId("extra-order")).toHaveCount(0);
-  await expect(rows(page).first()).toHaveAttribute("data-state", "ordered");
   await expect(page.getByTestId("fabric-state")).toHaveText("Ordered");
-  await rows(page).first().getByTestId("extra-got").click();
-  await expect(rows(page).first()).toHaveAttribute("data-state", "got");
+  await expect(fabric.getByRole("checkbox")).toHaveCount(0);
+  await expect(rows(page)).toHaveCount(0);
+  await page.getByTestId("tab-buy").click();
+  await page.getByTestId("buy-fabric").getByTestId("extra-received").click();
   await expect(page.getByTestId("fabric-state")).toHaveText("Got it");
-  // Undo of Got it brings Ordered back
-  await undo(page);
-  await expect(rows(page).first()).toHaveAttribute("data-state", "ordered");
-  await rows(page).first().getByTestId("extra-got").click();
   // got it: nothing left to buy, so no To buy tab
   await expect(page.getByTestId("tab-buy")).toHaveCount(0);
   // nothing went to the stash or to Fabrics
@@ -172,7 +170,21 @@ test("What to buy: a blank and a thing to get have Bought / Ordered as the other
   await blank.getByTestId("extra-received").click();
   await expect(page.getByTestId("tab-buy")).toHaveCount(0);
   await expect(page.getByTestId("fabric-state")).toHaveText("Got it");
+  await expect(rows(page)).toHaveCount(1);
   await expect(rows(page).filter({ hasText: "frame" })).toHaveAttribute("data-state", "got");
+});
+
+test("Want to stitch: its To buy lists the blank and the fabric to find, as Kitting does — the blank in Fabric only", async ({ page, context }) => {
+  await account(context, { projects: [project({ status: "wish", fabric: { from: "own", base: "wood", count: 16, label: "heart blank" }, checklist: [{ id: "chk:aaaaaaaa", text: "frame 20 × 25" }] })] });
+  await page.goto(URL);
+  await page.getByTestId("tab-buy").click();
+  await expect(page.getByTestId("wish-note")).toBeVisible();
+  await expect(page.getByTestId("buy-fabric")).toContainText("heart blank");
+  await expect(page.getByTestId("buy-extras-table")).toContainText("frame 20 × 25");
+  await expect(page.getByTestId("buy-extras-table")).not.toContainText("heart blank");
+  const blank = page.getByTestId("buy-fabric").locator("tbody tr");
+  await blank.getByTestId("order").click();
+  await expect(blank).toContainText("on its way");
 });
 
 test("a kit typed in by hand: another base changes the base line, never the floss — and says so", async ({ page, context }) => {

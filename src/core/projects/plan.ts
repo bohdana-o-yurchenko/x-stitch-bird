@@ -40,8 +40,13 @@ export interface FabricLine {
   source: "kit" | "stash" | "own";
   /** The piece it's on (booked), if one is chosen and still there and free. */
   piece: FabricStash | null;
-  /** From the stash but no piece yet (or the chosen one is gone, or taken by an earlier project). */
+  /**
+   * To get: from the stash but no piece yet (or the chosen one is gone, or taken by an earlier project); one's own
+   * blank not got yet. A wished-for project's: what it would lack (nothing is booked for it).
+   */
   short: boolean;
+  /** A wished-for project: nothing is booked — `short` is what it would lack. */
+  would: boolean;
 }
 
 export interface ProjectPlan {
@@ -230,7 +235,11 @@ export function plan(projects: readonly Project[], stash: readonly StashItem[], 
       piece = stashPieces.get(id)!;
       pieces.set(id, p.id);
     }
-    return { project: p, place: queuedNow ? ++place : null, threads, beads, extras: extrasOf(p), fabric: { need: n.fabric, source, piece, short: queuedNow && ((source === "stash" && !piece) || (source === "own" && p.fabric.state !== "got")) } };
+    const would = p.status === "wish";
+    // a wished-for project books no piece: it would lack one when none is chosen, or the chosen one is gone or taken
+    const chosenFree = would && source === "stash" && !!id && stashPieces.has(id) && !pieces.has(id);
+    const short = (queuedNow || would) && ((source === "stash" && !piece && !chosenFree) || (source === "own" && p.fabric.state !== "got"));
+    return { project: p, place: queuedNow ? ++place : null, threads, beads, extras: extrasOf(p), fabric: { need: n.fabric, source, piece, short, would } };
   });
 
   const held = new Map<string, Held>();
@@ -276,7 +285,7 @@ function toBuy(plans: readonly ProjectPlan[], would = false): ToBuy {
       beads.set(need.ref, b);
     }
     // a base got for this project alone is one of its extras, not a fabric to buy
-    if (p.fabric?.short && p.fabric.source !== "own") fabrics.push({ need: p.fabric.need, project: p.project.id });
+    if (p.fabric?.short && p.fabric.source !== "own" && (!p.fabric.would || would)) fabrics.push({ need: p.fabric.need, project: p.project.id });
     const st = p.project.status;
     if (inQueue(st) || (would && st === "wish")) for (const extra of p.extras) if (extra.state !== "got") extras.push({ project: p.project.id, extra });
   }

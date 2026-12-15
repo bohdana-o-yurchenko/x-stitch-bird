@@ -138,6 +138,33 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
     expect(lacksOf(r.projects[0])).toBe(2);
   });
 
+  it("a wished-for project's fabric is what it would lack: on its own list, books nothing, not on the shopping list", () => {
+    const piece: StashItem = { id: "stash:fabric:x~1", what: "fabric", ref: "fabric:x", w: 50, h: 70 };
+    const none = project({ status: "wish", fabric: { from: "stash" } }, needs([]));
+    const r = plan([none], [piece], look);
+    expect(r.projects[0]!.fabric).toMatchObject({ short: true, would: true, piece: null });
+    expect(r.toBuy.fabrics).toEqual([]);
+    expect(toBuyFor(r.projects[0]!).fabrics.map((f) => f.project)).toEqual([none.id]);
+    expect(lacksOf(r.projects[0])).toBe(1);
+    // the chosen piece is free: it would have it, but books nothing
+    const chosen = project({ status: "wish", fabric: { from: "stash", piece: piece.id } }, needs([]));
+    const c = plan([chosen], [piece], look);
+    expect(c.projects[0]!.fabric).toMatchObject({ short: false, would: true, piece: null });
+    expect(c.pieces.size).toBe(0);
+    // taken by a project in the queue: it would lack one
+    const planned = project({ fabric: { from: "stash", piece: piece.id } }, needs([]), 2);
+    const both = plan([chosen, planned], [piece], look);
+    expect(both.projects.find((p) => p.project === chosen)!.fabric).toMatchObject({ short: true, would: true });
+  });
+
+  it("a wished-for project's own blank: to get, a row of its fabric (not a fabric to buy)", () => {
+    const w = project({ status: "wish", fabric: { from: "own", base: "wood", label: "blank" } }, needs([]));
+    const r = plan([w], [], look);
+    expect(r.projects[0]!.fabric).toMatchObject({ short: true, would: true });
+    expect(toBuyFor(r.projects[0]!).fabrics).toEqual([]);
+    expect(lacksOf(r.projects[0])).toBe(1);
+  });
+
   it("finishing takes loose metres first, then opens skeins; beads from loose, then packs", () => {
     const p = project({ fabric: { from: "kit" }, sources: { floss: "stash", beads: "stash" } }, needs([t("dmc:310", 11)], [{ ref: "bead:00557", brand: "Mill Hill", code: "00557", name: "", hex: "#000000", beads: 520, pack: 500 }]));
     const stash: StashItem[] = [skeins("dmc:310", 3, 2), { id: "stash:bead:00557", what: "bead", ref: "bead:00557", packs: 2, loose: 30, scraps: 0 }];
