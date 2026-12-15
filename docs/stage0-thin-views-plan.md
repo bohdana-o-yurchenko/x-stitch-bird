@@ -223,3 +223,7 @@ At `98fa287` (branch `offline-first`, 2026-12-15):
 ## Done
 
 _(the agent appends per group: commits, e2e numbers)_
+
+**S0.1** — `eslint.config.mjs` block for `src/ui/**/*View.tsx` (`src/ui/mobile/**` is excluded: `mobile/ProjectView.tsx` is a screen, not a view); `src/ui/thin.test.ts` ratchet.
+
+**Group A** (A1 `84e1e77`, A2 `a6263d1`) — `stash/useOrders.ts`; `parts.tsx` split into `useProjectPicture`, `useFreshNeeds`, `projectPhoto`, `useProjectMenu` / `ProjectMenuView` / `ProjectMenuSection`, `useFocus` / `StarButtonView` / `StarButtonSection`, `ProjectChipsView` / `ProjectChipsSection`, `NeedsDotView` (`parts.tsx` only re-exports). Full e2e: 294 passed, 2 failed (the two baseline reds), 7 skipped — same as the baseline.

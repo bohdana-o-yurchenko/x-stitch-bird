@@ -57,6 +57,8 @@ The stash / projects / shopping work and the mobile view (`dev` after v2.5.1, no
   - features: barebone — hardly anything can be done in the app;
   - visuals: ugly; menus: ugly;
   - the layout is malformed.
+  - Audit and plan (2026-12-15): `docs/mobile-parity-audit.md`, `docs/mobile-parity-plan.md`; Stage 0 first: `docs/stage0-thin-views-plan.md` — 100 % parity with the
+    web's stitching side through shared dumb views; bottom tab bar; gestures.
 - The person's real-phone checks (mobile-plan 1.12, 3.8).
 
 ---
