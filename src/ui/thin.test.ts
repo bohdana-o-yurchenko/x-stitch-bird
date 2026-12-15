@@ -33,7 +33,6 @@ const FAT: Record<string, number> = {
   "projects/ProjectInfo.tsx": 2,
   "projects/ProjectPage.tsx": 9,
   "projects/ProjectsApp.tsx": 4,
-  "projects/parts.tsx": 10,
   "stash/AmountField.tsx": 4,
   "stash/StashControls.tsx": 4,
   "stash/StashFile.tsx": 6,
