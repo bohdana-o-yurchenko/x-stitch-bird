@@ -67,7 +67,7 @@ export function useProjectPage(id: string) {
   const arrived = !!p && p.status === "kitting" && edit && !!pp && !!p.needs && !toGet;
 
   return {
-    ...page, p, pp, pattern, pic, stashList, open, started, edit, tab, setTab, showMaterials: materialsOpen === "open", setShowMaterials,
+    ...page, reloadProjects: projectsStore.reload, p, pp, pattern, pic, stashList, open, started, edit, tab, setTab, showMaterials: materialsOpen === "open", setShowMaterials,
     finishing, setFinishing, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived,
   };
 }

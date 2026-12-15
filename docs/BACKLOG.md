@@ -26,6 +26,17 @@ publishes no colour lists at all — so the reply decides B25's Kreinik colours 
 
 ## 1. Before the next release
 
+
+BUG : 
+the 'one off' items for the project do not appear on the project 'to buy ' page 
+AND the 'fabric' table when i chose a wooden / plastic blank for the base doesn't appear there too
+when i cretae a custom floss..... in a new series in a new brand i defff must specify the number of strands in a thread 
+when i choose a wood blank for the fabric - we probably do not need to add it as an item in the 'to get' table. 
+yes. the one off wood / plastic blank MUSt FUNCTION like a one off item to buy. BUt it shall not live outside of the fabric table 
+OOOHH : this was just in 'WANT TO STITCH' status. in 'kitting' all ppeared where needed 
+
+
+
 The stash / projects / shopping work and the mobile view (`dev` after v2.5.1, not released yet). The plan:
 **`docs/mobile-plan.md`**.
 
