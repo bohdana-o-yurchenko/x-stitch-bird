@@ -28,7 +28,7 @@ export function useProjectsPage() {
     void lib.list().then(setPatterns, () => setPatterns([]));
     return lib.onList(() => void lib.list().then(setPatterns, () => {}));
   }, [lib, allowed]);
-  useFreshNeeds(lib, projects.items, patterns, canEdit);
+  const { needsFailed, retryNeeds } = useFreshNeeds(lib, projects.items, patterns, canEdit);
 
-  return { lib, allowed: allowed && projects.level !== "none", projects, stash, plan, patterns, canEdit, refreshPatterns: () => void lib.list().then(setPatterns) };
+  return { lib, allowed: allowed && projects.level !== "none", projects, stash, plan, patterns, canEdit, needsFailed, retryNeeds, refreshPatterns: () => void lib.list().then(setPatterns) };
 }

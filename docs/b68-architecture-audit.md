@@ -337,7 +337,13 @@ patterns' route, and the phone needs nothing different. No third-party engine is
 same table if wanted later.
 
 ### 7.4 Derived data is not synced
-**Decided 2026-12-09: never synced.** `project.needs` / `needsAt` is worked out on each device from the pattern and the
+**Changed 2026-12-16: `needs` / `needsAt` are synced** with the project (they're the pattern's, not the stash's: what is
+had or missing is still worked out on each device, `plan()`). Kept on one device only, a project typed by hand or made
+from a file lost its needs everywhere else, and a finished one never got them — its page waited forever. A device that
+sees the pattern changed reads them again as `project.needsRead`: redone on the server's copy, an older read never wins
+over a newer one (`needsAt`), and what's kept per colour (subs, pins, switches) only for colours still in it.
+
+*Was (2026-12-09): never synced.* `project.needs` / `needsAt` is worked out on each device from the pattern and the
 fabric, and cached in the local DB only. `clean` drops it from what goes up, so a stale device can't overwrite fresh
 needs (§4.4). It's worked out from the pattern's **header** (its per-colour uses, §19 W2) and the stash, so it needs
 no pattern document: the needs dot shows from P1 on (§15.3).
@@ -628,7 +634,7 @@ The list in BACKLOG §5 "what it needs first" becomes: B68 done ⇒ items 1–3 
 8. **Tell the person when edits from two devices merge cleanly?** **Decided: no** — only when the result differs from
    what they did here (§7.7).
 9. **Text limits in the current release?** **Decided: yes**, as step 0d, its own commit after 0b and 0c (§8).
-10. **Is `project.needs` synced?** **Decided: no** — worked out on each device (§7.4).
+10. **Is `project.needs` synced?** **Decided: no** — worked out on each device (§7.4). **Changed 2026-12-16: yes** (§7.4).
 11. **§4.8 leftovers.** **Decided:** the missing-`stats` backfill becomes a one-off script in step A (with
     `patternHeader`), and the code in `listPatterns` goes; `pattern_windows` cleanup stays as it is.
 

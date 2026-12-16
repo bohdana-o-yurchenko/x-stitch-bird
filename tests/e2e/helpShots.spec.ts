@@ -1,14 +1,14 @@
-// The help's screenshots of the stitching pages (public/help/<locale>/<id>.png; the editor's are scripts/help-shots.mjs):
+// The help’s screenshots of the stitching and sync pages (public/help/<locale>/<id>.png; the editor's are scripts/help-shots.mjs):
 // the real pages over a sample account answered in the test (no database), each cropped to the place it shows.
 // Skipped unless asked: `HELP_SHOTS=1 pnpm exec playwright test helpShots --project=desktop`
 // (against a running dev server: `PW_BASE=http://localhost:3000`). `HELP_SHOTS=explore` saves whole pages instead.
 import { mkdirSync, readFileSync } from "node:fs";
-import { test, type BrowserContext, type Locator, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { serializePattern } from "../../src/core/formats/json/serialize";
 import { parsePattern } from "../../src/core/formats/json/parse";
 import { ALL_SYMBOLS } from "../../src/core/symbols/symbols";
 import { SyncServer } from "../support/syncServer";
-import { patternRoutes, seed, signedInAccount } from "./account";
+import { asInstalled, patternRoutes, seed, signedInAccount } from "./account";
 import { fixture } from "./helpers";
 
 test.skip(!process.env.HELP_SHOTS, "only when the help's screenshots are remade");
@@ -28,8 +28,7 @@ const days = (id: string, per: number[]) =>
   per.map((n, i) => ({ id: `progress:${id}:${day(per.length - i)}`, project: `project:${id}`, day: day(per.length - i), stitches: n }));
 const thread = (code: string, skeins: number, metres = 0, o: Record<string, unknown> = {}): Rec => ({ id: `stash:dmc:${code}`, what: "thread", ref: `dmc:${code}`, skeins, metres, ...o });
 
-async function account(context: BrowserContext, lang: string, mode = "stitch") {
-  const server = new SyncServer();
+async function account(context: BrowserContext, lang: string, mode = "stitch", server = new SyncServer()) {
   const name = lang === "uk" ? "Синичка" : "Great tit";
   server.savePattern({ ...serializePattern(pattern), id: "bird", name });
   const n = (en: string, uk: string) => (lang === "uk" ? uk : en);
@@ -59,7 +58,30 @@ async function account(context: BrowserContext, lang: string, mode = "stitch") {
   }, [lang, mode]);
   await signedInAccount(context, { server });
   await patternRoutes(context, server);
+  return server;
 }
+
+/** A second device of the account, as the sync panel lists it. */
+function otherDevice(server: SyncServer) {
+  const any = server as SyncServer & { devices?: Record<string, string>; seen?: Record<string, { at: number; pending: number }> };
+  (any.devices ??= {})["help-phone"] = "iPhone · Safari";
+  (any.seen ??= {})["help-phone"] = { at: Date.now() - 3 * 3600e3, pending: 2 };
+}
+
+/** DMC 310 opened on the floss page, its stash section showing. */
+async function openBlack(page: Page) {
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^DMC\b/ }).click();
+  await page.getByTestId("thread-search").fill("310");
+  await page.getByTestId("thread-list").getByText("310", { exact: true }).first().click();
+  await page.getByTestId("stash-section").waitFor();
+}
+
+const syncPanel = async (page: Page) => {
+  await page.getByTestId("sync-button").click();
+  await page.getByTestId("sync-panel").waitFor();
+  await page.waitForTimeout(400);
+  return page.getByTestId("sync-panel");
+};
 
 const settle = (page: Page) => page.waitForTimeout(1200);
 
@@ -105,6 +127,23 @@ const SHOTS: Record<string, { path: string; mode?: string; run: (page: Page) => 
     const main = page.locator("main").first();
     return [[main], { maxHeight: 600 }];
   } },
+  // offline and sync (help page "offline")
+  installed: { path: "/threads", run: async (page) => {
+    await syncPanel(page);
+    return [[page.getByTestId("device-section")]];
+  } },
+  sync: { path: "/threads", run: async (page) => [[page.getByTestId("sync-button"), await syncPanel(page)]] },
+  offline: { path: "/threads", run: async (page) => {
+    await openBlack(page);
+    await page.context().setOffline(true);
+    await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+    await page.waitForTimeout(500);
+    await page.getByTestId("stash-section").getByTestId("add-skein").click();
+    await page.getByTestId("sync-word").waitFor();
+    await page.waitForTimeout(800);
+    const panel = await syncPanel(page);
+    return [[page.getByTestId("sync-button"), panel.getByTestId("sync-waiting")]];
+  } },
   "fabric-catalogue": { path: "/fabrics", mode: "design", run: async (page) => {
     await page.getByRole("searchbox").first().fill("lugana");
     await page.waitForTimeout(800);
@@ -130,7 +169,9 @@ for (const lang of ["en", "uk"]) {
       test(`help shot ${lang}/${id}`, async ({ browser }) => {
         test.setTimeout(120_000);
         const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 2 });
-        await account(context, lang, mode);
+        const server = new SyncServer();
+        if (id === "sync") otherDevice(server);
+        await account(context, lang, mode, server);
         const page = await context.newPage();
         await page.goto(`/${lang}${path}`);
         await page.waitForTimeout(3000);
@@ -138,6 +179,41 @@ for (const lang of ["en", "uk"]) {
         await shot(page, lang, id, boxes, o);
         await context.close();
       });
+  if (!EXPLORE)
+    test(`help shot ${lang}/conflicts`, async ({ browser }) => {
+      // two devices change the same skein, the second offline: back online it keeps its own and says so
+      test.setTimeout(120_000);
+      const server = new SyncServer();
+      const devices = await Promise.all([1, 2].map(async () => {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 2 });
+        await asInstalled(context);
+        await context.addInitScript(() => localStorage.setItem("xbird.threadsView", "compact"));
+        await account(context, lang, "stitch", server);
+        const page = await context.newPage();
+        await page.goto(`/${lang}/threads`);
+        await page.getByTestId("thread-search").fill("310");
+        await page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first().waitFor();
+        await page.waitForTimeout(2000);
+        return { context, page };
+      }));
+      const [one, two] = devices as [typeof devices[0], typeof devices[0]];
+      const type = async (page: Page, v: string) => {
+        const field = page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first();
+        await field.click();
+        await field.fill(v);
+        await field.press("Enter");
+      };
+      await two.context.setOffline(true);
+      await type(one.page, "4");
+      await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 4 });
+      await type(two.page, "5");
+      await two.context.setOffline(false);
+      await two.page.evaluate(() => window.dispatchEvent(new Event("online")));
+      const toast = two.page.getByTestId("page-toast").filter({ has: two.page.getByRole("button", { name: lang === "uk" ? "Узяти їхнє" : "Keep theirs" }) });
+      await toast.waitFor({ timeout: 15_000 });
+      await shot(two.page, lang, "conflicts", [toast]);
+      for (const d of devices) await d.context.close();
+    });
   if (EXPLORE) {
     test(`explore ${lang}`, async ({ browser }) => {
       test.setTimeout(240_000);

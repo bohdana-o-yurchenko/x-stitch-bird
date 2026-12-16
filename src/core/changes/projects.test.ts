@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { newProject, type CheckItem, type Project } from "../projects/projects";
+import { newProject, type CheckItem, type Needs, type Project } from "../projects/projects";
 import type { ChangeDef, Outcome } from "./change";
 import { CHANGES } from "./registry";
-import { checklistAdd, checklistRemove, checklistSet } from "./projects";
+import { checklistAdd, checklistRemove, checklistSet, needsRead } from "./projects";
 
 /* premobile §5.1: a project's checklist changes — pure, one item each, both devices' items kept when redone. */
 
@@ -73,5 +73,26 @@ describe("checklist changes", () => {
     expect(both.checklist!.map((i) => i.id)).toEqual([it1.id, it2.id]);
     const gone = itemOf(checklistRemove.run(both, it1.id))!;
     expect(checklistRemove.run(gone, it1.id)).toBe("nothing");
+  });
+});
+
+describe("needs read again (project.needsRead)", () => {
+  const thread = (ref: string) => ({ ref, brand: "DMC", code: ref.slice(4), name: "", hex: "#000000", metres: 2 });
+  const needs = (...refs: string[]): Needs => ({ threads: refs.map(thread), beads: [], fabric: { base: "fabric", count: 14, w: 10, h: 10 } });
+  const base: Project = { ...newProject("p", "Bird", 1), needs: needs("dmc:310", "dmc:666"), needsAt: 100, subs: { "dmc:310": "dmc:3371", "dmc:666": "dmc:321" } };
+
+  it("keeps an equivalent while its colour is still in the pattern, drops it once the colour is gone", () => {
+    const out = itemOf(needsRead.run(base, needs("dmc:310", "dmc:700"), 200));
+    expect(out).toMatchObject({ needsAt: 200, subs: { "dmc:310": "dmc:3371" } });
+    expect(out?.subs).not.toHaveProperty("dmc:666");
+  });
+
+  it("an older read never wins over a newer one", () => {
+    expect(needsRead.run(base, needs("dmc:1"), 50)).toBe("nothing");
+  });
+
+  it("leaves finished and typed-by-hand projects alone", () => {
+    expect(needsRead.run({ ...base, status: "done" }, needs("dmc:1"), 200)).toBe("nothing");
+    expect(needsRead.run({ ...base, needs: { ...base.needs!, manual: true } }, needs("dmc:1"), 200)).toBe("nothing");
   });
 });

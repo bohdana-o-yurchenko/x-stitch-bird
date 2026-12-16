@@ -2470,6 +2470,8 @@
     "status_done": "Завершено",
     "patternGone": "Її схеми вже немає в акаунті.",
     "readingPattern": "Читаю схему…",
+    "patternUnread": "Не вдалося прочитати схему.",
+    "materialsUnknown": "Її матеріали не вдається визначити.",
     "cat_fabric": "Тканина",
     "cat_floss": "Муліне",
     "cat_beads": "Бісер",

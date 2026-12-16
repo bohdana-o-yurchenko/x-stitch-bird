@@ -19,8 +19,6 @@ import { storageKept } from "@/platform/storageKept";
 
 /** The kinds kept by the records engine so far (they move over one at a time, §8 step B). */
 export const ENGINE_KINDS: readonly ItemKindId[] = ["stash", "want", "note", "project", "progress", "price", "floss", "bead", "fabric", "special", "preset", "check", "tips"];
-/** Worked out on each device, never synced (§7.4). */
-const LOCAL_FIELDS: Partial<Record<ItemKindId, readonly string[]>> = { project: ["needs", "needsAt"] };
 
 export interface AccountSync {
   user: string | null;
@@ -107,7 +105,7 @@ export const accountSync = {
     const [parts, { SyncEngine }] = await Promise.all([factory(user), import("./engine")]);
     if (mine !== opening) return parts.store.close();
     const engine = user
-      ? new SyncEngine({ ...parts, onPatterns: state.onlineOnly ? undefined : (rows) => patterns(user, rows), onPatternsFull: state.onlineOnly || factory !== browserFactory ? undefined : (live) => patternsFull(user, live), kinds: ENGINE_KINDS, localFields: LOCAL_FIELDS, online: () => (typeof navigator === "undefined" ? true : navigator.onLine !== false) })
+      ? new SyncEngine({ ...parts, onPatterns: state.onlineOnly ? undefined : (rows) => patterns(user, rows), onPatternsFull: state.onlineOnly || factory !== browserFactory ? undefined : (live) => patternsFull(user, live), kinds: ENGINE_KINDS, online: () => (typeof navigator === "undefined" ? true : navigator.onLine !== false) })
       : new SyncEngine({ ...parts, kinds: GUEST_KINDS, localOnly: true });
     set({ engine });
     await engine.ready;

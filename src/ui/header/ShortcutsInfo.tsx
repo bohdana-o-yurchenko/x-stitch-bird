@@ -100,7 +100,7 @@ export function ShortcutsPanel() {
         <Icon name="keyboard" size={18} />
       </IconButton>
       <Popover anchor={button} open={open} onClose={close} label={t("title")} className={s.shortcuts} testId="shortcuts" data={{ "data-shortcuts": true }}>
-            <h3>{t("title")}<HelpLink to="app#shortcuts" /></h3>
+            <h3>{t("title")}<HelpLink to="draw#shortcuts" /></h3>
             <div className={s.shortcutGroups}>
               {groups.map((g) => (
                 <section key={g.title}>

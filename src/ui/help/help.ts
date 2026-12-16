@@ -45,14 +45,14 @@ export type HelpLocale = "en" | "uk";
 export const helpLocale = (locale: string): HelpLocale => (locale === "uk" ? "uk" : "en");
 
 /** The pages: designing in the order a pattern is made, then stitching, then the app. */
-export const HELP_PAGES = ["start", "import", "key", "draw", "check", "fix", "export", "patterns", "floss", "projects", "project", "stash", "stats", "app"] as const;
+export const HELP_PAGES = ["start", "import", "key", "draw", "check", "fix", "export", "patterns", "floss", "projects", "project", "stash", "stats", "app", "offline"] as const;
 export type HelpPageId = (typeof HELP_PAGES)[number];
 
 /** The pages in parts: the designer's, the stitcher's, everyone's. */
 export const HELP_PARTS = {
   design: ["start", "import", "key", "draw", "check", "fix", "export", "patterns", "floss"],
   stitch: ["projects", "project", "stash", "stats"],
-  everyone: ["app"],
+  everyone: ["app", "offline"],
 } as const satisfies Record<string, readonly HelpPageId[]>;
 export type HelpPart = keyof typeof HELP_PARTS;
 

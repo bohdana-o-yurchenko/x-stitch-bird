@@ -25,7 +25,7 @@ import { CardSkeleton, Loading, Placeholder, Skeleton, TableSkeleton } from "../
  */
 export default function ProjectPage({ id }: { id: string }) {
   const t = useTranslations("projectsPage");
-  const { lib, allowed, projects, reloadProjects, stash, plan, patterns, canEdit, refreshPatterns, p, pp, pattern, pic, stashList, open, started, edit, showMaterials, setShowMaterials, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived } = useProjectPage(id);
+  const { lib, allowed, projects, reloadProjects, needsFailed, retryNeeds, stash, plan, patterns, canEdit, refreshPatterns, p, pp, pattern, pic, stashList, open, started, edit, showMaterials, setShowMaterials, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived } = useProjectPage(id);
   if (!allowed) return null;
 
   const back = <Link href="/projects" className={s.back}>{t("backToProjects")}</Link>;
@@ -42,12 +42,18 @@ export default function ProjectPage({ id }: { id: string }) {
       </div>
     );
 
-  // the pattern is read (its needs worked out) after the page: its place keeps the table's shape until then
+  // the pattern is read (its needs worked out) after the page: its place keeps the table's shape until then. Never read
+  // and nothing to read them from (its pattern gone, a finished one never read here): said, not waited for
+  const gone = !p.needs && patterns !== null && (p.patternId ? !pattern : !p.file);
+  const unread = gone || (!p.needs && !open);
+  const readFailed = needsFailed.has(p.id);
   const materials = (
-    <Async data={p.needs && pp && plan ? { pp, plan } : null} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachable")}
+    <Async data={unread ? ("unread" as const) : p.needs && pp && plan ? { pp, plan } : null} failed={projects.failed || readFailed}
+      onRetry={readFailed ? retryNeeds : reloadProjects} errorTitle={t(readFailed ? "patternUnread" : "unreachable")}
+      isEmpty={(d) => d === "unread"} empty={<Placeholder kind="empty" size="sm" title={t(gone ? "patternGone" : "materialsUnknown")} />}
       skeleton={<><Loading>{t("readingPattern")}</Loading><Skeleton shape="box" height={66} /><TableSkeleton rows={8} cols={4} rowHeight={56} /></>}>
-      {({ pp, plan }) => (
-        <MaterialsSection lib={lib} pp={pp} all={plan} stash={stashList} canEdit={edit} onNotice={setNotice} patternCount={pattern?.header?.fabric.count}
+      {(d) => d !== "unread" && (
+        <MaterialsSection lib={lib} pp={d.pp} all={d.plan} stash={stashList} canEdit={edit} onNotice={setNotice} patternCount={pattern?.header?.fabric.count}
           onKitted={arrived ? () => setStatus("gathered") : undefined}
           onStart={!toGet && open && !started && canEdit && p.status !== "kitting" ? () => setStatus("active") : undefined} />
       )}

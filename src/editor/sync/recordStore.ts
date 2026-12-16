@@ -6,9 +6,7 @@ import { accountSync } from "./account";
 /*
  * A kind's items on the records engine (B68 step B), with the API the module stores had: read once, shown at once,
  * changed here and synced behind. `update(id, fn)` becomes a patch of what it changed (only those fields; a map key by
- * key), so edits made on two devices merge (§7.3). `local` fields are worked out on each device and never synced
- * (a project's needs, §7.4): changing only those writes nothing to the outbox.
- */
+ * key), so edits made on two devices merge (§7.3). */
 
 export interface RecordState<T> {
   /** By id; null until this device has the account's (signed out: null). */
@@ -17,7 +15,7 @@ export interface RecordState<T> {
   failed: boolean;
 }
 
-export function recordStore<T extends { id: string }>(kind: ItemKindId, o: { local?: readonly string[] } = {}) {
+export function recordStore<T extends { id: string }>(kind: ItemKindId) {
   const NONE: RecordState<T> = { items: null, failed: false };
   let state: RecordState<T> = NONE;
   const listeners = new Set<() => void>();
@@ -48,7 +46,6 @@ export function recordStore<T extends { id: string }>(kind: ItemKindId, o: { loc
   };
   // (async: no engine is a "not done" too, not a throw)
   const ok = (p: () => Promise<unknown>) => Promise.resolve().then(p).then(() => true, () => false);
-  const localOnly = (patch: Record<string, unknown>) => !!o.local && Object.keys(patch).every((k) => o.local!.includes(k));
 
   return {
     subscribe(l: () => void): () => void {
@@ -75,7 +72,6 @@ export function recordStore<T extends { id: string }>(kind: ItemKindId, o: { loc
       const next = typeof change === "function" ? change(was) : { ...was, ...change };
       const patch = diffPatch(was as unknown as Item, next as unknown as Item);
       if (!Object.keys(patch).length) return true;
-      if (localOnly(patch)) return ok(() => engine().setLocal(kind, id, next as unknown as Item));
       return ok(() => engine().apply(kind, id, `${kind}.patch`, [patch]));
     },
     remove: (id: string): Promise<boolean> => ok(() => engine().apply(kind, id, `${kind}.remove`, [])),

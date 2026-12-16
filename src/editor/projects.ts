@@ -16,12 +16,13 @@ import { decodablePicture } from "@/platform/pictures";
 import { checkBytes, notePicture } from "./room";
 
 /*
- * Projects (SPEC §15.71). Their needs are worked out from the pattern when it has changed since (`needsAt`).
+ * Projects (SPEC §15.71). Their needs are stored with them, and worked out again from the pattern when it has changed
+ * since (`needsAt`): the newest pattern's wins (`project.needsRead`).
  */
 
-/** Projects on the records engine (B68 step B): an edit sends only what it changed; their needs stay on this device (§7.4). */
+/** Projects on the records engine (B68 step B): an edit sends only what it changed. */
 export type ProjectsState = RecordState<Project>;
-const store = recordStore<Project>("project", { local: ["needs", "needsAt"] });
+const store = recordStore<Project>("project");
 export const projectsStore = {
   ...store,
   /**
@@ -29,13 +30,9 @@ export const projectsStore = {
    * project and every one of its days put back as they were — or null when it wasn't removed.
    */
   async remove(id: string): Promise<Undo | null> {
-    const full = store.get().items?.get(id);
-    // the needs stay on this device (§7.4): worked out again when the project is back
-    const { needs, needsAt, ...was } = full ?? ({} as Project);
-    void needs;
-    void needsAt;
+    const was = store.get().items?.get(id);
     const days = [...(progressStore.get().byProject?.get(id) ?? [])];
-    if (!full) return null;
+    if (!was) return null;
     if (!(await store.applyMany([{ id, change: "project.remove", args: [] }, ...days.map((d) => ({ kind: "progress" as const, id: d.id, change: "progress.remove", args: [] }))]))) return null;
     return () => store.applyMany([{ id, change: "project.put", args: [was] }, ...days.map((d) => ({ kind: "progress" as const, id: d.id, change: "progress.put", args: [d] }))]);
   },

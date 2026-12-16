@@ -35,7 +35,9 @@ it now; leave it off or as placeholders, no half-built UI shipped). In this orde
 3. ~~**Seen tips saved in the account**, not only the browser (reappearing tips are jarring).~~ done (2026-12-16), `DONE.md`
 1. DONE  **Test offline-first thoroughly** — 2 laptops + a tablet. Start with B69's "found while implementing" list (a false
    conflict when two devices order the same colour; a tombstone purged after 90 days never reaching a long-offline device).
-4. **Help page and guides** — last, once the screens are final (the tables, notes, finishing and deletes changed)._
+4. DONE **Help page and guides** — last, once the screens are final (the tables, notes, finishing and deletes changed)._
+5. DONE floating bug: sometimes when i open an existing project it says 'reading the pattern' and no info shows up related to the materials. why??? 
+i could not figure out the STR 
 
 Done 2026-12-16 (`DONE.md`): order dates and the late-orders notice removed · the tables redesign (SPEC §15.106) ·
 notes on colours and fabrics · deletes with Undo · finishing at once with kit leftovers (SPEC §15.107).

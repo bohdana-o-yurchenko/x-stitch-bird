@@ -26,11 +26,6 @@ export async function PUT(req: NextRequest, ctx: RouteContext<"/api/items/[kind]
   const changes = cleanChanges(g.kind, { put: [body] }, await storedItems(g.user, g.kind, [id]));
   if (!changes || changes.put[0]!.id !== id) return syncError("invalid");
   const data = changes.put[0]! as Record<string, unknown> & { id: string };
-  // worked out on each device, never synced (§7.4): a project's needs aren't stored from a push
-  if (g.kind === "project") {
-    delete data.needs;
-    delete data.needsAt;
-  }
   const r = await pushItem(g.user, g.kind, id, data, base, tokenOf(req));
   return r.ok ? Response.json(r.record) : syncError(r.error, r.record ? { record: r.record } : {});
 }

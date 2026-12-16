@@ -2470,6 +2470,8 @@
     "status_done": "Finished",
     "patternGone": "Its pattern is no longer in your account.",
     "readingPattern": "Reading the pattern…",
+    "patternUnread": "The pattern couldn’t be read.",
+    "materialsUnknown": "Its materials can’t be worked out.",
     "cat_fabric": "Fabric",
     "cat_floss": "Floss",
     "cat_beads": "Beads",

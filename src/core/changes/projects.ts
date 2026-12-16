@@ -1,4 +1,4 @@
-import { MAX_CHECKLIST, type CheckItem, type Project } from "../projects/projects";
+import { keepNeeded, MAX_CHECKLIST, type CheckItem, type Needs, type Project } from "../projects/projects";
 import { change } from "./change";
 
 /*
@@ -55,7 +55,22 @@ export const checklistRemove = change({
   },
 });
 
+/**
+ * Its needs read again from its pattern as it was at `at` (its last change, ms) — what it keeps per colour (own
+ * switches, pins, equivalents) only for colours still in it. A device that read an older pattern doesn't win over a
+ * newer read; finished and typed-by-hand projects aren't read again.
+ */
+export const needsRead = change({
+  kind: "project",
+  writes: { needs: "derived", needsAt: "derived", overrides: "derived", extra: "derived", pins: "derived", subs: "derived" },
+  run(item: Project | null, needs: Needs, at: number) {
+    if (!item || item.status === "done" || item.needs?.manual || (item.needsAt ?? 0) > at) return "nothing";
+    return { item: keepNeeded({ ...item, needs, needsAt: at }) };
+  },
+});
+
 export const PROJECT_CHANGES = {
+  "project.needsRead": needsRead,
   "project.checklistAdd": checklistAdd,
   "project.checklistSet": checklistSet,
   "project.checklistRemove": checklistRemove,

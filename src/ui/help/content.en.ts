@@ -9,7 +9,7 @@ export const HELP_EN: HelpTexts = {
   contents: "All help",
   onThisPage: "On this page",
   next: "Next",
-  parts: { design: "Designing", stitch: "Stitching", everyone: "The app" },
+  parts: { design: "Designing", stitch: "Stitching", everyone: "Account and devices" },
   pages: [
     {
       id: "start",
@@ -163,8 +163,7 @@ export const HELP_EN: HelpTexts = {
               id: "install",
               q: "Can I install it like an app?",
               a: [
-                "On a laptop: **☰ ▸ Install the app…** — its own window and icon, the same patterns and account.",
-                "It still needs the internet to open.",
+                "Yes — it opens without the internet then: [Install the app](offline#installed).",
               ],
             },
           ],
@@ -681,6 +680,48 @@ export const HELP_EN: HelpTexts = {
                 "Partial stitches are only there when the pattern uses them — side panel ▸ **This pattern uses**.",
                 "Their keys still work.",
               ],
+            },
+          ],
+        },
+        {
+          title: "Around the chart",
+          qs: [
+            {
+              id: "shortcuts",
+              q: "Every keyboard shortcut",
+              a: [
+                "The keyboard button ⌨ at the top right lists them all.",
+                "On a Mac `⌘` and `⌥`; elsewhere `Ctrl` and `Alt` — the help writes `Ctrl/⌘`.",
+              ],
+              shot: true,
+            },
+            {
+              id: "layouts",
+              q: "Shortcuts with a Ukrainian keyboard",
+              a: ["They work without switching to English: the key is read by where it is, so `P` is also З."],
+            },
+            {
+              id: "side-panel",
+              q: "The side panel’s sections",
+              a: [
+                "The icons along its bottom: References, Chart checks, Totals | Fabric, Grid & size, This pattern uses, Pattern info, Versions.",
+                "One opens at a time under the key; drag the line above it to give it more room, double-click for the usual height.",
+              ],
+              shot: true,
+            },
+            {
+              id: "tips",
+              q: "Tip of the day",
+              a: [
+                "Once a day the editor shows a small tip in its corner: a shortcut for something you do, or a feature you haven’t found yet. It picks ones that are new to you.",
+                "**Show me** points at the place; **Read more** opens its help; ‹ › show the others.",
+                "**☰ ▸ Tip of the day** brings it any time; untick **Show a tip each day** to stop it coming by itself.",
+              ],
+            },
+            {
+              id: "guide",
+              q: "The quick start guide again, and what’s new",
+              a: ["**☰ ▸ Quick start guide** and **☰ ▸ What’s new**."],
             },
           ],
         },
@@ -1575,8 +1616,8 @@ export const HELP_EN: HelpTexts = {
     },
     {
       id: "app",
-      title: "The app",
-      intro: "Designing or stitching, plans, shortcuts, looks and small comforts.",
+      title: "Account and settings",
+      intro: "Designing or stitching, plans, colours and language.",
       groups: [
         {
           title: "Design or stitch",
@@ -1598,52 +1639,82 @@ export const HELP_EN: HelpTexts = {
                 "Account menu ▸ **Account** ▸ **Plan**.",
               ],
             },
-          ],
-        },
-        {
-          title: "Keys and looks",
-          qs: [
-            {
-              id: "shortcuts",
-              q: "Every keyboard shortcut",
-              a: [
-                "The keyboard button ⌨ at the top right lists them all.",
-                "On a Mac `⌘` and `⌥`; elsewhere `Ctrl` and `Alt` — the help writes `Ctrl/⌘`.",
-              ],
-              shot: true,
-            },
-            {
-              id: "layouts",
-              q: "Shortcuts with a Ukrainian keyboard",
-              a: ["They work without switching to English: the key is read by where it is, so `P` is also З."],
-            },
             {
               id: "themes",
               q: "Colours and language",
               a: ["**☰** ▸ the theme dots (named after DMC floss) and the language. The chart itself never changes colour."],
             },
+          ],
+        },
+      ],
+    },
+    {
+      id: "offline",
+      title: "Offline and sync",
+      intro: "Installing the app, working without the internet, and how your devices stay in step.",
+      groups: [
+        {
+          title: "The installed app",
+          qs: [
             {
-              id: "side-panel",
-              q: "The side panel’s sections",
+              id: "installed",
+              q: "Install the app",
               a: [
-                "The icons along its bottom: References, Chart checks, Totals | Fabric, Grid & size, This pattern uses, Pattern info, Versions.",
-                "One opens at a time under the key; drag the line above it to give it more room, double-click for the usual height.",
+                "The sync button at the top right ▸ **This device** ▸ **Install the app**. Works in Chrome, Edge or Safari on a computer, Chrome on Android.",
+                "It gets its own window and icon and opens without the internet — the same patterns, projects and account.",
+                "In a browser tab пташечка works too, but needs the internet to open.",
               ],
               shot: true,
             },
             {
-              id: "tips",
-              q: "Tip of the day",
+              id: "pictures-offline",
+              q: "Pictures for offline",
               a: [
-                "Once a day the editor shows a small tip in its corner: a shortcut for something you do, or a feature you haven’t found yet. It picks ones that are new to you.",
-                "**Show me** points at the place; **Read more** opens its help; ‹ › show the others.",
-                "**☰ ▸ Tip of the day** brings it any time; untick **Show a tip each day** to stop it coming by itself.",
+                "References and scans can be large, so the sync panel asks once: download them **Now**, **On Wi-Fi** or **Only when opened**.",
               ],
             },
             {
-              id: "guide",
-              q: "The quick start guide again, and what’s new",
-              a: ["**☰ ▸ Quick start guide** and **☰ ▸ What’s new**."],
+              id: "update",
+              q: "A new version of the app",
+              a: [
+                "It downloads by itself. When it’s ready the sync button says **A new version is ready — reload**: click **Reload**. Nothing is lost.",
+              ],
+            },
+          ],
+        },
+        {
+          title: "Offline and sync",
+          qs: [
+            {
+              id: "offline",
+              q: "Working without the internet",
+              a: [
+                "пташечка works offline first: every change is saved on this device at once and goes to your account behind it.",
+                "Offline, work as usual. Changes wait on this device; once you’re back they go up by themselves and your other devices get them.",
+                "Signed out, everything stays in this browser only.",
+              ],
+              shot: true,
+            },
+            {
+              id: "sync",
+              q: "The sync panel",
+              a: [
+                "The button at the top right says how it goes: **Synced**, **Syncing…**, **Offline · 3 waiting**. Click it for the panel.",
+                "There: when it last synced, what is still waiting, and **Problems** — each with ⋯ for what to do.",
+                "**This device**: installing the app, and what is downloaded here. **Other devices**: when each last synced and what it still holds.",
+                "**Reset this device…** downloads everything again from your account, if something here looks wrong. Changes that haven’t gone up are lost.",
+              ],
+              shot: true,
+            },
+            {
+              id: "conflicts",
+              q: "The same thing changed on two devices",
+              a: [
+                "Better not: while offline, change a pattern, a project or a skein on one device only.",
+                "If it happens, a pattern asks **Changed in two places** — choose which version to go on with; the other is kept in **Versions**.",
+                "Anything else keeps your change and a message says so: **Keep theirs** takes the other one; **Restore it** brings back what was removed on the other device.",
+              ],
+              shot: true,
             },
           ],
         },
