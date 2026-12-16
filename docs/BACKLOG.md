@@ -54,6 +54,8 @@ notes on colours and fabrics · deletes with Undo · finishing at once with kit 
 6. **Roles**: every account has *design*; you too — give yourself *stitch* on the admin page (admins no longer get it
    by default), then to whoever else should have it.
 7. **Check**: sign in on two devices, edit something, see it arrive.
+8. **Later**, once rollback to v2.5.1 is off the table: move `db/later/013_drop_old_tables.sql` into `db/migrations/`
+   and run step 2's command (it refuses while an old row isn't copied — re-run 011 then).
 
 Rollback: redeploy v2.5.1 — the schema change only adds, so it runs; what was saved in the new app meanwhile (floss,
 presets…) stays in `user_items`, unseen by it until the next deploy.
@@ -74,6 +76,7 @@ Done: finished plans moved to `docs/archive/`.
 7. there is an issue with syncing. i have 2 devices. i do some chnages in each of them offline. then go online. each device clearely sees the changes to be synced (it mentions them in the list of devices)
 8. but they are not laoded yet. and i do not have the sync button to force the sync. maybe it's just the progress bar issue. 
 
+test logging out and in into a different account on the same device. will any data get corrupted?
 
 
 The stash / projects / shopping work and the mobile view (`dev` after v2.5.1, not released yet). The plan:
