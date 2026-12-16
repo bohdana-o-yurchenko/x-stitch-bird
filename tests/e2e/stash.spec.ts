@@ -104,7 +104,7 @@ test("a fabric's note is the fabric's, not a piece's: one field, with or without
   const panel = page.getByTestId("stash-section");
   await expect(panel.getByTestId("stash-note-input")).toHaveCount(1);
   await panel.getByTestId("stash-note-input").fill("blue box");
-  await panel.getByTestId("stash-note-input").press("Enter");
+  await panel.getByTestId("stash-note-input").press("ControlOrMeta+Enter");
   await expect.poll(() => [...account.server.items("note").values()]).toMatchObject([{ what: "fabric", text: "blue box" }]);
   expect(account.server.items("stash").size).toBe(0);
 });
@@ -122,7 +122,7 @@ test("a note is the colour's, in the stash or not: kept through a reload and a s
   await openBlack(page);
   const panel = page.getByTestId("stash-section");
   await panel.getByTestId("stash-note-input").fill("for the owl");
-  await panel.getByTestId("stash-note-input").press("Enter");
+  await panel.getByTestId("stash-note-input").press("ControlOrMeta+Enter");
   await expect.poll(() => account.server.items("note").get("note:dmc:310")).toMatchObject({ what: "thread", ref: "dmc:310", text: "for the owl" });
   expect(account.server.items("stash").size).toBe(0);
   // a skein in: the note stays the colour's

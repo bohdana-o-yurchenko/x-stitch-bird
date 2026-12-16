@@ -141,6 +141,7 @@
 
 /* the stash in a line (designing) */
 .note {
+  white-space: pre-line;
   margin: 12px 0 0;
   padding: 6px 10px;
   border-radius: 8px;

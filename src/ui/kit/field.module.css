@@ -35,6 +35,13 @@ textarea.control {
   min-height: 70px;
   resize: vertical;
 }
+/* TextArea: as tall as its text (two lines at least), measured in the part */
+textarea.grow {
+  min-height: 0;
+  resize: none;
+  overflow: hidden;
+  line-height: 1.4;
+}
 
 /* label over the control, hint and error under it — sm: a dense column (side panel, small dialogs) */
 .field {

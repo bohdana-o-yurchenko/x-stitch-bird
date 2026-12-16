@@ -16,7 +16,7 @@ function Row({ r, kind }: { r: MaterialRow; kind: "floss" | "beads" }) {
   return (
     <tr className={cx(r.flash && s.flash)} data-testid={`row-${kind}`}>
       <td>
-        <ColourCell hex={r.hex} label={r.label} name={r.name} round={r.round} large note={r.insteadOf && (
+        <ColourCell hex={r.hex} label={r.label} name={r.name} round={r.round} large stacked note={r.insteadOf && (
           <span data-testid="sub-chip">
             {t("insteadOf")} <s>{r.insteadOf.code}</s>
             {r.insteadOf.undo && <> · <button type="button" className={s.link} onClick={r.insteadOf.undo}>{t("undoSwap")}</button></>}
