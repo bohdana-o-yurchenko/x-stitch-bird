@@ -10,12 +10,12 @@ import s from "./menu.module.css";
 
 /**
  * A menu entry: an action, a submenu (`items`), "-" for a separator, a group's `heading`, or a ready-made row (`node`,
- * such as the theme switcher). `hint` is a second, muted line; `id` names it for the quick-start guide
+ * such as the theme switcher). `hint` is a second, muted line, `aside` a muted word at the right; `id` names it for the quick-start guide
  * (`data-guide="menu:<id>"`), which can open the menu on it. `checked`: one of a choice (a ✓ by the one chosen; the
  * menu is then a list of radios). `danger`: removes something.
  */
 export type MenuItem =
-  | { label: string; hint?: string; onClick?: () => void; disabled?: boolean; items?: MenuItem[]; id?: string; checked?: boolean; danger?: boolean; testId?: string }
+  | { label: string; hint?: string; aside?: string; onClick?: () => void; disabled?: boolean; items?: MenuItem[]; id?: string; checked?: boolean; danger?: boolean; testId?: string }
   | { node: ReactNode; id: string }
   | { heading: string; id: string }
   | "-";
@@ -98,6 +98,7 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leav
               }}
             >
               <span>{i.label}</span>
+              {i.aside && <span className={s.aside}>{i.aside}</span>}
               {i.hint && <small>{i.hint}</small>}
             </button>
           ),

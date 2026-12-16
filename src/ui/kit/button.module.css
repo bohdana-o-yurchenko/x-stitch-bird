@@ -40,6 +40,16 @@
   font-size: 12.5px;
   border-radius: var(--radius-sm);
 }
+/* quietly tinted: what was on its way has come */
+.soft,
+.soft:hover {
+  background: color-mix(in srgb, var(--accent2) 14%, var(--surface));
+  border-color: transparent;
+  color: var(--accent2);
+}
+.soft:hover {
+  filter: brightness(0.96);
+}
 /* the confirming button of a delete */
 .danger,
 .danger:hover {

@@ -3,7 +3,7 @@ import { cx } from "./cx";
 import { Spinner } from "./Spinner";
 import s from "./button.module.css";
 
-export type ButtonVariant = "default" | "primary" | "ghost" | "danger" | "dangerText";
+export type ButtonVariant = "default" | "primary" | "ghost" | "danger" | "dangerText" | "soft";
 export type ButtonSize = "sm" | "md" | "lg";
 
 /**
@@ -25,7 +25,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children?: ReactNode;
 }
 
-/** The one button: default, primary, ghost, danger (confirms a delete), dangerText (red text); sm, md, or lg (a touch target). */
+/** The one button: default, primary, ghost, danger (confirms a delete), dangerText (red text), soft (tinted: something arrived); sm, md, or lg (a touch target). */
 export function Button({ ref, variant, size, busy, pressed, testId, className, type = "button", disabled, children, ...rest }: ButtonProps & { ref?: Ref<HTMLButtonElement> }) {
   return (
     <button

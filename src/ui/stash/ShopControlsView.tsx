@@ -75,7 +75,7 @@ export function ComingView({ text, label, canEdit, onReceive, onCancel }: { text
       <span className={s.comingText}><Icon name="truck" size={13} />{text}</span>
       {canEdit && (
         <>
-          <Button size="sm" className={s.bought} onClick={onReceive} testId="received">{tp("received")}</Button>
+          <Button size="sm" variant="soft" onClick={onReceive} testId="received">{tp("received")}</Button>
           <Menu className={iconButtonClass({ kind: "more" })} title={tp("moreFor", { name: label })} label="⋯" items={[{ label: tp("cancelOrder"), onClick: onCancel }]} />
         </>
       )}

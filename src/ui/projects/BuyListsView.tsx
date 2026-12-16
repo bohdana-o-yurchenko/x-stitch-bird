@@ -85,7 +85,7 @@ export function BuyListsView({ b, plan, project, names, tools, parts, hint = tru
           : canEdit ? <Select className={s.cutPick} label={t("pieceSize")} value={size} onChange={(v) => setSizes({ ...sizes, [pp.project.id]: v })}>{cuts.map((c) => <option key={c} value={c}>{c.replace("x", " × ")} {t("cm")}</option>)}</Select> : "",
         <Fragment key="action">
           {withCopy(known ? fabricTitle(known) : null, got || !canEdit || (!piece && !n.ref) ? null
-            : piece ? <Button size="sm" className={s.rowAction} onClick={() => receiveFabric(piece.id, label)} testId="fabric-received">{t("received")}</Button>
+            : piece ? <Button size="sm" variant="soft" className={s.rowAction} onClick={() => receiveFabric(piece.id, label)} testId="fabric-received">{t("received")}</Button>
             : <GetButtons onBuy={() => getIt("buy")} onOrder={() => getIt("order")} />)}
           {piece?.ordered && canEdit && <RowMenu title={t("moreFor", { name: label })} items={[{ label: t("cancelOrder"), onClick: () => cancelPiece(piece.id, label) }]} />}
         </Fragment>,
@@ -129,7 +129,7 @@ export function BuyListsView({ b, plan, project, names, tools, parts, hint = tru
         <b key="size">{`${w} × ${h} ${t("cm")}`}</b>,
         <Fragment key="action">
           {withCopy(label, got || !canEdit ? null
-            : piece ? <Button size="sm" className={s.rowAction} onClick={() => receiveHandPiece(piece.id, label)} testId="fabric-received">{t("received")}</Button>
+            : piece ? <Button size="sm" variant="soft" className={s.rowAction} onClick={() => receiveHandPiece(piece.id, label)} testId="fabric-received">{t("received")}</Button>
             : <GetButtons onBuy={() => getIt("buy")} onOrder={() => getIt("order")} />)}
           {canEdit && (want || piece?.ordered) && <RowMenu title={t("moreFor", { name: label })} items={[want
             ? { label: t("removeFromList"), onClick: () => unlist(want.id, label) }
@@ -162,7 +162,7 @@ export function BuyListsView({ b, plan, project, names, tools, parts, hint = tru
     );
     // the button in one place whatever the state (Ordered → Received), the menu in the strip at the right
     const action: ReactNode = got || !canEdit ? null : i.coming
-      ? <Button size="sm" className={s.rowAction} onClick={() => receive(i)} testId="received">{t("received")}</Button>
+      ? <Button size="sm" variant="soft" className={s.rowAction} onClick={() => receive(i)} testId="received">{t("received")}</Button>
       : <parts.ToBuyButtons refId={i.ref} kind={i.kind} need={need} forProject={project ? { id: project.project.id, short: lineOf(i.ref)?.short ?? i.short } : undefined}
         onGot={(how, ok) => ok && how === "buy" && markReceived(i)} />;
     const more = !canEdit || got ? [] : i.coming ? [{ label: t("cancelOrder"), onClick: () => cancel(i) }]

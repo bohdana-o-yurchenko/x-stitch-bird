@@ -64,7 +64,7 @@ export function ExtraRowsView({ extras, canEdit, nameOf, flashing, onState, onRe
 export function ExtraBuyButtonsView({ state, onGot, onOrder }: { state: Extra["state"]; onGot: () => void; onOrder: () => void }) {
   const t = useTranslations("projectsPage");
   if (state === "got") return null;
-  if (state === "ordered") return <Button size="sm" className={s.rowAction} onClick={onGot} testId="extra-received">{t("received")}</Button>;
+  if (state === "ordered") return <Button size="sm" variant="soft" className={s.rowAction} onClick={onGot} testId="extra-received">{t("received")}</Button>;
   return <GetButtons onBuy={onGot} onOrder={onOrder} />;
 }
 
