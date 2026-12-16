@@ -7,7 +7,8 @@
 > the language (stash file) before and while implementing. The older `*-tables.html` files are superseded — ignore them.
 > The mockups are **design, not code**: never copy their HTML/CSS; rebuild every part from the kit (CLAUDE.md §1).
 >
-> For one implementer (Sonnet) working through the phases in order, in one go. Date: 2026-12-16.
+> For one implementer (Sonnet), in **four goals** (§4), phases in order, each phase committed locally. Date: 2026-12-16.
+> Progress, deviations and open questions live in `docs/REDESIGN-TABLES-PROGRESS.md` (§1, Process rules).
 
 ## Design index
 Every item below links to its approved state. The mockups have anchors — open the link and the page scrolls there.
@@ -51,9 +52,16 @@ Every item below links to its approved state. The mockups have anchors — open 
   the Stash). **No prices, no dates, no "late orders" banner, no "Received all"**; *Received* stays per row. Prices exist
   only in projects. Design: [F-O](mockups/stash-tables-2.html#f-o) · [B-O](mockups/stash-tables-2.html#b-o) · [T-O](mockups/stash-tables-2.html#t-o) · [X](mockups/stash-tables-2.html#x).
 - Swap-instead-of-buy exists **only in the project view**. Design: [MF-9](mockups/project-tables-2.html#mf-9) · [SEC-C](mockups/project-tables-2.html#sec-c).
-- **Mobile is out of scope** — do not touch `src/ui/mobile/**` beyond keeping it compiling. UK via the language setting (real
-  i18n, not the mockup's switcher).
-- **No fabric leftovers**: remove that feature from the finish flow. Design: [SEC-L](mockups/project-tables-2.html#sec-l).
+- **Mobile is out of scope and may break** (decided 2026-12-16; it is rebuilt later). Don't touch `src/ui/mobile/**`; its
+  `tsc` / lint / test failures are ignored — "green" below means green **outside** `src/ui/mobile/**`. List what broke in
+  the progress file once. UK via the language setting (real i18n, not the mockup's switcher).
+- **No fabric leftovers** (decided 2026-12-16): a fabric piece chosen for a project is **used up** when the project is
+  finished; whoever wants the remainder adds it to the stash by hand. Remove the feature from the finish flow outright —
+  nothing to stop and report. Design: [SEC-L](mockups/project-tables-2.html#sec-l).
+- **Fabrics, projects (and the stash records) are not on production** — only patterns, threads, specials, presets are.
+  Their stored shapes may change freely (no migration, no legacy reads). `.xbird`, `XBIRD_VERSION`, `SCHEMA` and the
+  production tables stay untouched.
+- **Thin UI** (premobile-plan §3, `ui/thin.test.ts`): see §1 — components are layout only; features live in their own places.
 
 **Project-level (what is new there)**
 1. **Readiness strip** above the materials: "9 of 23 ready · 6 on its way · 8 short" + the meter bar + two chips: **All** /
@@ -82,6 +90,19 @@ Every item below links to its approved state. The mockups have anchors — open 
 
 ## 1. Guardrails (hard rules)
 
+**Thin, dumb UI — the features live in their own places** (the boundaries of `docs/archive/premobile-plan.md` §3, enforced
+by the `ui/thin.test.ts` ratchet — logic markers in a component may only go down). Applies to **every** phase:
+- `core/` — pure rules and maths (what is short, on its way, ready; reservations; shop units; the kit-first split; the
+  linked used/left maths; which pieces fit). Unit-tested; no React, no stores.
+- `editor/` — stores and actions: apply a named change and return an `Undo`.
+- `ui/**/use*.ts` — one hook per screen or part: its state, derived rows, handlers (`useChange`, toasts). A mobile screen
+  will import these hooks, never the components.
+- `*View.tsx` / components — **layout only**: props in, kit parts out. No store or `editor/` call, no `useChange`, no
+  `showToast`, no calculation, no `if`-ladders over domain states: the hook hands over ready rows (`{ dot, lines, actions }`).
+- New kit/common parts take plain props and know nothing of stores. A component that grows logic → move it into the
+  hook or `core/` first. If a rule exists in two places, it belongs in `core/`.
+- Each phase's Done includes: no new logic markers in components (`ui/thin.test.ts` green), new pure logic has unit tests.
+
 **Repo rules** — `CLAUDE.md` §1–§6 apply in full. Short list:
 - Use kit/common parts only: `Table`, `Menu`, `Tag`, `Chip`, `Button`/`IconButton`, `ButtonGroup`/`GroupItem`, `Modal` (from
   `common/widgets`), `Select`, `Combobox`, `Placeholder`/`EmptyState`, `Async`/`AsyncView` + skeletons, `Card`, `Preview`.
@@ -102,26 +123,36 @@ Every item below links to its approved state. The mockups have anchors — open 
 - Dark and Black themes must work: take colours from existing tokens (`globals.css`); add `--meter` / `--meter-soft` there
   (derived from `--accent` + `--ink`, as in the mockups) rather than hard-coding.
 
-**Data safety** — see `RELEASING.md`. **No change to `.xbird` files or stored data** except the **optional** notes field of Phase 8b:
-optional fields only, no `SCHEMA` change, no migration. If anything seems to need one → **stop and write the question** in the final report, don't improvise.
-`orderedAt` is simply no longer read or written (old values stay untouched).
+**Data safety** — see `RELEASING.md`. Projects, fabrics and stash records are not on production (§0): change their stored
+shapes as needed, no migration, no legacy reads. **Never** change `.xbird` files, `XBIRD_VERSION`, `SCHEMA` or the
+production tables (patterns, threads, specials, presets) — if something seems to need that → **stop and write the
+question** in the progress file. `orderedAt` is simply no longer read or written; the cleaner may drop it.
 
 **Process rules**
-- Don't edit `index.html` (the repo's original app). Don't touch unrelated code. Don't touch `src/ui/mobile/**` except to keep it compiling.
+- Don't edit `index.html` (the repo's original app). Don't touch unrelated code. Don't touch `src/ui/mobile/**` (§0: it may break).
 - Local work only on the dev DB branch; never migrate/test against production. Don't use broad `pkill`; stop only your own processes by PID.
-- **Don't commit or push** — leave the work in the tree; the owner commits. (Commit only your own files if asked later.)
-- Verify in the **smallest relevant set**: after each phase `pnpm tsc --noEmit`, `pnpm lint`, the unit tests of what you touched.
-  Full `pnpm test` + the e2e specs named in Phase 9 only at the end. No stress e2e (that is before a release only).
+  A `next dev` / Playwright server already running is the person's: reuse it, don't kill it.
+- **Commits:** one local commit per green phase on this branch (`tables P3: …`), only the files you changed (never the
+  regenerated `AGENTS.md`/`CLAUDE.md`), **no push, no PR**.
+- **Progress file** `docs/REDESIGN-TABLES-PROGRESS.md`: create it in goal 1; re-read it at the start of every phase and
+  goal. Per phase: ✓ + commit hash + checks run; "Found while implementing" (deviations from the mockups, one line each);
+  "Open questions"; what broke in mobile. This is how work survives context compaction.
+- A part, file or helper this plan names that doesn't exist → create or extend it by the kit rules and note it there.
+- Verify in the **smallest relevant set**: after each phase `pnpm tsc --noEmit`, `pnpm lint`, `ui/thin.test.ts`, the unit
+  tests of what you touched, and one **screenshot** of the phase's main state against its mockup in Sand and Dark
+  (Playwright, `chromium.launch({channel:"chrome"})`; scratchpad only, not committed). Full `pnpm test` + the named e2e
+  specs once at the end of each goal (§4). No stress e2e (that is before a release only).
 - Delete code that becomes dead (old BuyLists parts, late-order parts, old texts) — don't leave it commented or unused.
 - Anything the mockups don't show or that conflicts with the code: pick the smallest reasonable behaviour, note it in the
-  final report (one line), keep going. Ask only if a data-format change is required.
+  progress file (one line), keep going. Ask only for a change to `.xbird` / production data.
 
 ---
 
 ## 2. Phases
 
-Each phase ends **green** (`tsc`, `lint`, touched unit tests) before the next starts. Phase order matters: 1 removes what the
-mockups assume gone; 2 builds the parts 3–7 use; 8b adds notes once the rows are final.
+Each phase ends **green** (`tsc`, `lint`, `ui/thin.test.ts`, touched unit tests — outside `src/ui/mobile/**`) and committed
+before the next starts. **Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9** — 1 removes what the mockups assume gone; 2 builds the
+parts 3–7 use; 8b adds notes once the rows are final; 8 (texts, SPEC) then describes everything including notes.
 
 ### Phase 1 — Remove order dates and the late-orders notice (BACKLOG item 5, decided 2026-12-15, `mobile-parity-plan.md`)
 **Design:** none (a removal) — the mockups assume it gone: [F-O](mockups/stash-tables-2.html#f-o).
@@ -131,18 +162,19 @@ Before the tables — their mockups assume it. No "orders are late — arrived?"
   `since` in `useShopControls.ts`; `lateOrders` / `LATE_ORDER_DAYS` and the writing of `orderedAt` (`core/stash/stash.ts`,
   `core/changes/stash.ts`, `editor/orders.ts`, `editor/stashFile.ts`); the *Received all* buttons (`BuyListsView` /
   `useBuyList`, `useShopActions`).
-- **Stored data:** `orderedAt` is an optional field — just no longer read or written; older copies keep working, no
-  migration, no `SCHEMA` change; an old value stays in the record untouched (check the cleaner doesn't choke on it). Also
-  drops B69's "two devices ordering the same colour" noise at its source.
+- **Stored data:** `orderedAt` is no longer read or written (the cleaner may drop it; stash records aren't on production,
+  no migration). Also drops B69's "two devices ordering the same colour" noise at its source.
+- **Mobile** uses these helpers and will break — expected (§0); don't fix it, don't grep for it; note it in the progress file.
 - **Texts:** `late`, `lateSince`, `later`, `since`, `receivedAll*` out of en + uk.
 - **Tests:** update `stash.test`, `changes/stash.test`, `buying.test`, `stashFile.test`; e2e that click *Received all* or look
   for the banner (`layout`, `offline`, `sync`); SPEC where it describes late orders / dates.
-- Done when: `pnpm tsc --noEmit`, `lint`, `test`, e2e `layout` + the stash / shopping specs are green; grep finds no
-  `lateOrders|LATE_ORDER|receivedAll` and no `orderedAt` writes.
+- Done when: `pnpm tsc --noEmit`, `lint`, the touched unit tests and the e2e specs you edited are green (outside mobile);
+  grep (excluding `src/ui/mobile`) finds no `lateOrders|LATE_ORDER|receivedAll` and no `orderedAt` writes.
 
 ### Phase 2 — Shared parts and tokens (kit first)
 **Design:** dots [F-G](mockups/stash-tables-2.html#f-g) · meter [M](mockups/stash-tables-2.html#m) · row actions [A](mockups/stash-tables-2.html#a) · From chip and swap [SEC-C](mockups/project-tables-2.html#sec-c) · strip [RS-1](mockups/project-tables-2.html#rs-1) · state cell [MF](mockups/project-tables-2.html#mf).
 Build once, used everywhere after. Put plain parts in `src/ui/kit/` (+ CSS module, exported from `kit/index.ts`), app-aware ones in `src/ui/common/`.
+**Thin:** every part is props-in/markup-out; the rules (dot kind, meter parts, readiness counts, state lines) are pure functions in `core/` (e.g. `core/stash/coverage.ts`, `core/projects/readiness.ts`) with unit tests — parts and hooks only call them.
 1. **Tokens** in `src/app/globals.css`: `--meter`, `--meter-soft` (per theme through the accent; check Dark/Black contrast).
 2. **`StatusDot`** (kit): kinds `ok | way | miss | free` with the glyphs above; used by tiles, rows, strip, tags. Replace the
    existing dot/tag usages in `stash/CoverageChip.tsx`, `NeedsDotView.tsx`, `LineStateView.tsx`, the gallery tiles.
@@ -169,6 +201,7 @@ Files: `ui/threads/ThreadsAppView.tsx`, `ThreadList.tsx`, `ThreadListView.tsx`, 
 - Row actions (A1–A7) via the Phase-2 `Table` row actions: Add to shopping list · Remove from my stash (dimmed when nothing) in Stash; Remove from the list for by-hand rows.
 - **No default filters** in the Stash view (remove the `view === "shopping" ? "buy"` default for it; keep the filter chips themselves unchanged).
 - Product-neutral: keep the existing per-colour panel (`ColourPanelView`), notes/projects-using lists as they are unless they show the old dots/tags — only restyle those.
+- **Thin:** the dot kind, meter numbers/lines and shop-unit wording come from `core/` + `useStashSection`/`useCoverage`; `*View.tsx` only lays out.
 - Done: G/S states of the mockup reproduced for all three kinds (compare side by side, default + Dark); `stash.spec`, `layout.spec` for the stash pages pass.
 
 ### Phase 4 — Ordering view (Shopping)
@@ -180,6 +213,7 @@ Files: `ui/stash/{ShopControls,ShopControlsView,useShopControls,useShopActions,u
 - ⋯: On its way → Change the amount… · Cancel the order; by hand → Remove from the list; needed-by-a-project rows have **no** ⋯.
 - Frames O1–O3 / R1–R3 (busy → ✓ Ordered → row moves; Received → row leaves → amount lands in the stash) via `useChange` + the kit's `useLeavingList` / `smoothly`; toast with Undo.
 - No prices, dates, late banner, Received all.
+- **Thin:** which rows are in To order / On its way, their lines and the footer totals come from one `core/` function + `useShopControls`; Ordered/Received go through `useShopActions` (shared with Phase 5).
 - Done: O states reproduced for Floss, Beads, Fabric; ordering e2e green; CLS 0 when a row moves between sections (the section counts and footer never jump the page).
 
 ### Phase 5 — Project page: Materials
@@ -190,10 +224,11 @@ Files: `ui/projects/{MaterialsSection,MaterialsView,useMaterials,ColourTableSect
    - States: kit; stash enough; stash enough + shared ("also needed by «Fox» (№3)"); stash not enough (Bought · Ordered); stash none; 1 order / many orders (stepper + Received, "3 orders"); kit + extra wanted; swap (stand-in row, "instead of 310 · Undo"); set aside + on its way; taken by an earlier project ("there is some, for «Owl» (№2)").
    - Bought / Ordered / Received here use the **same** actions as Phase 4 (one implementation: reuse `useShopActions`/`useOrders`; do not fork).
 3. **To buy mode**: chip filters to short + on its way; column 2 → "To buy" (missing amounts); "Together ≈ N skeins/packs" footer row; ready rows hidden.
-4. **Phase view**: by the project's status — Planning: problem rows first (short → on its way), the ready rows folded into one "▸ N ready colours" row (expand on click; expanded state is local); Stitching: compact strip (no bar), only still-open rows + the folded row; Finishing: the leftovers (Phase 6). Folded/expanded must not shift the page on load (reserve; render once data is there).
+4. **Phase view**: by the project's status (`Status`: `wish, kitting, gathered, planned, active, paused, done`) — **Planning** = `kitting`, `gathered`, `planned`; **Stitching** = `active`, `paused`; `wish` shows the Planning view but books nothing ("would"); `done` shows no strip (leftovers only in the finish dialog). Check against [P1](mockups/project-tables-2.html#p1)–[P4](mockups/project-tables-2.html#p4) and note any deviation. Planning: problem rows first (short → on its way), the ready rows folded into one "▸ N ready colours" row (expand on click; expanded state is local); Stitching: compact strip (no bar), only still-open rows + the folded row; Finishing: the leftovers (Phase 6). Folded/expanded must not shift the page on load (reserve; render once data is there).
 5. **Fabric card** replaces `FabricLineView`'s table: swatch, name, Needs, `SourceChip`, `StateCell`; states MT-1…10; Phase-2 row actions (⋯); the Base dialog/Source logic stays.
 6. **Delete the old To buy section** on the project page (`BuyListSection`, project-scoped parts of `BuyListsView`) after confirming with grep where `BuyLists*`/`BuyTools*` are used: the cross-project shopping list lives in the Ordering view (Phase 4); anything still used outside the project page (e.g. the Projects page tools) stays but is restyled with the same parts. "Added by hand to the shopping list" is a global-list item, not a project state.
 7. Empty `Y-0` ("All there — nothing to buy" with `EmptyState`'s bird) when nothing is to buy.
+8. **Thin:** readiness counts, reservation lines (`held.by`, `place`), the row's state, From-menu options and "Together ≈ N" come from `core/projects/*` + `useMaterials`/`useColourTable`/`useFabricLine`; the views get ready rows.
 - Done: P1–P3 and MF/MB/MT states reproduced; no row/state from the old To buy tables lost except by design (§0); `projects.spec`, `layout.spec` project page pass; CLS 0 switching All ↔ To buy and expanding the folded row.
 
 ### Phase 6 — Finish dialog: leftovers
@@ -201,7 +236,8 @@ Files: `ui/projects/{MaterialsSection,MaterialsView,useMaterials,ColourTableSect
 Files: `ui/projects/FinishDialog.tsx` (+ its `projects.module.css` rules), `core/projects/*` helpers if the kit-first rule needs one.
 - One `ColourTable`: **Colour · Had · Used · Will be left → stash**, one row per colour; LS-1…10 (stash only, kit only, kit + stash, stand-in, beads).
 - Used and left **linked** steppers (Stepper kit part); kit's floss used first, then stash; left → stash as one amount per colour; 0 adds nothing; stand-in row shows the stand-in's code.
-- Remove the fabric-leftover feature from the dialog (and its texts). If a leftover fabric path writes stored data in a way that can't just be dropped, **stop and report**.
+- Remove the fabric-leftover feature from the dialog, its code and texts, outright (§0): the chosen piece is used up on finish; the remainder is added to the stash by hand. No stop-and-report.
+- **Thin:** the kit-first split and the linked used/left maths are pure `core/projects/` functions (unit-tested); `FinishDialog` keeps only its draft and layout.
 - Empty state L-0: "Nothing was used from the stash or the kit" (no list).
 - Done: the finish flow still saves the same stash amounts as before for the same inputs (add a unit test for the kit-first split and the linked math in `core/` or the hook), `projects.spec` finish flow green.
 
@@ -209,27 +245,29 @@ Files: `ui/projects/FinishDialog.tsx` (+ its `projects.module.css` rules), `core
 **Design:** [D1](mockups/project-tables-2.html#d1) · [D2](mockups/project-tables-2.html#d2) · [D3](mockups/project-tables-2.html#d3) · [D4](mockups/project-tables-2.html#d4) · [D5](mockups/project-tables-2.html#d5).
 Files: `ui/projects/SubDialog.tsx` (`SubDialog`, `ColourPickDialog`), `usePatternPicker.ts`/`PatternPick.tsx` only if shared.
 - D1–D5 as approved: header card for the replaced colour (swatch, needs, in my stash, short); segmented Floss | Beads (+ search); "Closest to DMC 310 · stash first" list (swatch, code/name, closeness, "✓ 4 m free" / "to buy"); the two filters; the full list sorted by nearest colour; footer line "Stitch with DMC 3799 — 4 m in stash, still short 8 m" + Cancel + one primary **Use DMC 3799** (disabled "Pick a colour" before a pick); empty "Nothing matches. Clear the filters"; floss ↔ beads note.
+- **Thin:** the closest-first ordering, stash-first, filters and the footer sentence's numbers come from `core/` + a hook (`usePatternPicker` or a new one); `SubDialog` is layout.
 - Other uses of `ColourPickDialog` (own-colour/take dialogs) keep working: add props for the new header/filters, don't fork.
 - Done: D1–D5 reproduced; swap writes the same `sub` data as before; Undo toast.
 
-### Phase 8 — Texts, SPEC, docs
+### Phase 8 — Texts, SPEC, docs (runs after 8b)
 **Design:** UK wording seed — switch the language in `stash-tables-2.html` (top bar) and read the strings there; project-page UK is yours to write.
 - `messages/en.json` + `messages/uk.json` complete and consistent (plurals for skein/pack/piece in uk: 3 forms, as the mockup's `plu`); remove unused keys.
-- `docs/SPEC.md`: describe the new tables as new §15.x (stash tables, ordering, project materials, leftovers, replace dialog; the removed late-orders/dates; "no fabric leftovers"). `docs/BACKLOG.md`: tick items 5 and 6 → move to `DONE.md` (dated); note the Help page/guides (item 7) is still to do. `docs/ARCHITECTURE.md`: new kit/common parts.
+- `docs/SPEC.md`: describe the new tables as new §15.x (stash tables, ordering, project materials, leftovers, replace dialog; the removed late-orders/dates; "no fabric leftovers"). `docs/BACKLOG.md`: tick items **4 (the notes part; "Assess the models" only if it was done), 5 and 6** → move to `DONE.md` (dated); item 7 (Help page and guides) is still to do. `docs/ARCHITECTURE.md`: new kit/common parts.
 - Add the new pages/list heads to `tests/e2e/layout.spec.ts` where missing.
 
 ### Phase 8b — Notes under the entities (BACKLOG item 4; after the tables, so they sit in the final rows)
-**Design:** none approved — the mockups don't show notes. Smallest UI that fits the rules below; list it in the final report so it can be reviewed.
+**Design:** none approved — the mockups don't show notes. Smallest UI that fits the rules below; list it in the progress file so it can be reviewed.
 Add a free-text **note** to the entities — at least a stash entry per colour/piece (floss, bead,
 fabric); a project line only if it fits without extra UI. Look first at the existing `StashNoteView` (`ui/stash/StashSectionView.tsx`) and
 the colour panels (`ColourPanelView`, `FabricPanelView`) — extend what is there rather than adding a second notes UI.
-- **Data**: one **optional** field (e.g. `note?: string`) per entity, limited in `core/text/limits.ts`; no `SCHEMA` change, no
+- **Data**: one **optional** field `note?: string` per entity, limited in `core/text/limits.ts`; no `SCHEMA` change, no
   migration; older copies and `.xbird` files stay valid; goes through the change registry/sync like the other stash fields
-  (`core/changes/stash.ts`, `registry`), with merge behaviour covered by a test. If this can't be optional → stop and report.
+  (`core/changes/stash.ts`, `registry`), with merge behaviour covered by a test. (stash records aren't on production, §0 — but keep it optional anyway.)
 - **UI**: edited in the entity's panel/dialog (kit `TextField`/textarea part, autosave through `useChange` + toast); in the
   tables a set note shows as **one grey truncated line under the colour name, only when it exists** — the row height is fixed,
   so it must fit the existing two-line colour cell or be a tooltip/icon instead; it must never change row height or shift the
   layout. No notes column, no new actions column.
+- **Thin:** set/clear/merge live in `core/` + a change in the registry; the panel calls one hook.
 - Texts en + uk; tests: core (set/clear/merge), one e2e path (add a note, reload, it is there).
 - Done: a note survives reload and sync; tables with and without notes have identical row heights (CLS 0).
 
@@ -238,31 +276,55 @@ the colour panels (`ColourPanelView`, `FabricPanelView`) — extend what is ther
 - `pnpm tsc --noEmit`, `pnpm lint`, `pnpm test` all green.
 - e2e (only these): `layout.spec.ts`, `stash.spec.ts`, `projects.spec.ts`, plus `offline.spec.ts` / `sync.spec.ts` only if Phase 1 touched what they cover. Fix real failures; update selectors/testIds that changed by design.
 - Visual check with Playwright (`chromium.launch({channel:"chrome"})`) against the mockups for: Floss Stash + Ordering, Beads Ordering, Fabric Stash, a project page in Planning / To buy / Stitching, the finish dialog, the replace dialog — in **Sand and Dark** (and spot-check Royal). Screenshots go to the scratchpad, temp scripts deleted afterwards.
-- Final report (short): changed areas, what was deleted, any deviation from the mockups + why, open questions (data-format only).
+- Final report (short): changed areas, what was deleted, deviations from the mockups + why (from the progress file), what broke in mobile, open questions.
 
 ---
 
 ## 3. Acceptance checklist (tick all)
-- [ ] No `lateOrders`, `orderedAt` writes, "Received all", order dates anywhere; old data still loads.
+- [ ] No `lateOrders`, `orderedAt` writes, "Received all", order dates anywhere (outside mobile).
+- [ ] UI is thin: components are layout only, logic in `core/` + `use*.ts`; `ui/thin.test.ts` green; new pure logic unit-tested.
 - [ ] Notes under the entities work, optional field only, no layout shift (8b).
 - [ ] One dot language (`StatusDot`) and one meter (`StockMeter`) used in Gallery, Stash, Ordering, project page, dialogs.
 - [ ] Row ⋯ is hover/focus-only at the right edge in every table; no actions column; keyboard reachable.
 - [ ] Stash view has no default filter; Ordering has To order / On its way only; no prices.
 - [ ] Project page: strip, one materials table per kind with From chip + State actions, To buy chip mode with total, phase-aware, fabric card, reservation line, swap row + Undo.
-- [ ] Leftovers: one table, linked steppers, kit first; no fabric leftovers.
+- [ ] Leftovers: one table, linked steppers, kit first; no fabric leftovers (the piece is used up).
 - [ ] Replace dialog D1–D5 as approved.
-- [ ] en + uk texts complete; 6 themes look right; CLS 0; tsc/lint/test + the named e2e green; no stored-data change except the optional notes field.
+- [ ] en + uk texts complete; 6 themes look right; CLS 0; tsc/lint/test + the named e2e green; no change to `.xbird` or production tables. Each goal committed per phase; progress file complete.
 
 ---
 
-## 4. The `/goal` prompt (paste as is)
+## 4. The `/goal` prompts (four goals, one after another; paste as is)
 
+Common to all four (already in the text of each): read `CLAUDE.md`, §0–§1 of this plan and `docs/REDESIGN-TABLES-PROGRESS.md`
+first; mockups are design only; UI is thin; commit each green phase locally, no push; never touch `src/ui/mobile` or `index.html`.
+
+**Goal 1 — removal and shared parts (Phases 1, 2)**
 ```
-/goal Implement docs/REDESIGN-TABLES-PLAN.md end to end, in one go, phases 1, 2→8, 8b, 9 in order. Source of truth for every look/state:
-docs/mockups/stash-tables-2.html and docs/mockups/project-tables-2.html (design only — rebuild with the kit, never copy their
-HTML/CSS). Obey CLAUDE.md and the plan's §1 guardrails: kit parts only, layout never shifts, busy→toast via useChange, kit
-motion only, en+uk texts, no stored-data change beyond the optional notes field (stop and report if another seems needed), don't touch src/ui/mobile or
-index.html, don't commit. After each phase run tsc + lint + the touched unit tests and fix before moving on; run the full
-suite and the named e2e specs only in Phase 9. Finish with a short report: what changed, what was deleted, deviations from
-the mockups, open questions.
+/goal Implement docs/REDESIGN-TABLES-PLAN.md Phases 1 and 2. First read CLAUDE.md, the plan's §0–§1 and create
+docs/REDESIGN-TABLES-PROGRESS.md. Design source: docs/mockups/stash-tables-2.html and project-tables-2.html (design only — rebuild
+with the kit, never copy their HTML/CSS). Thin UI: components are layout only; logic in core/ and use*.ts hooks. Mobile may break;
+ignore it. After each phase: tsc + lint + ui/thin.test.ts + touched unit tests green, one screenshot vs the mockup, commit locally
+(no push), update the progress file. At the end run full `pnpm test` and the e2e specs named in the plan for these phases.
+Finish with a short report.
+```
+**Goal 2 — stash and ordering (Phases 3, 4)**
+```
+/goal Implement docs/REDESIGN-TABLES-PLAN.md Phases 3 and 4 (Phases 1–2 are done; check the progress file). Same rules as Goal 1:
+mockups are design only, thin UI (core/ + hooks, layout-only components), kit parts only, layout never shifts, busy→toast via
+useChange, kit motion only, en+uk texts, mobile may break (ignore), commit each green phase locally, no push, update the progress
+file. End: full `pnpm test` + e2e layout, stash. Short report.
+```
+**Goal 3 — project page, leftovers, replace dialog (Phases 5, 6, 7)**
+```
+/goal Implement docs/REDESIGN-TABLES-PLAN.md Phases 5, 6 and 7 (earlier phases are done; check the progress file). Same rules as
+Goal 2. Fabric leftovers are removed outright (the chosen piece is used up). End: full `pnpm test` + e2e layout, projects, stash.
+Short report.
+```
+**Goal 4 — notes, texts/docs, final check (Phases 8b, 8, 9)**
+```
+/goal Implement docs/REDESIGN-TABLES-PLAN.md Phases 8b, then 8, then 9 (earlier phases are done; check the progress file). Same rules
+as Goal 2. Notes: optional `note` field only; no change to .xbird or production tables (stop and write the question otherwise).
+Phase 9: full tsc, lint, test, the named e2e, the visual comparison in Sand and Dark. Final short report: changed areas, deleted
+code, deviations from the mockups, what broke in mobile, open questions.
 ```
