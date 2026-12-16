@@ -38,6 +38,15 @@ it now; leave it off or as placeholders, no half-built UI shipped). In this orde
 4. DONE **Help page and guides** — last, once the screens are final (the tables, notes, finishing and deletes changed)._
 5. DONE floating bug: sometimes when i open an existing project it says 'reading the pattern' and no info shows up related to the materials. why??? 
 i could not figure out the STR 
+6. **Check in Safari: Ordering's rows drawn over the toolbar** (found after v3.0.1) — on Floss / Beads / Fabrics,
+   Ordering, pressing Ordered: while the rows slide, the list flickers above the list head and the tools (search,
+   filters). Fixed in Chrome only: the rows are clipped to the list (`.scroll` in `threads/threads.module.css` with
+   `view-transition-group: contain`, its name inline `LIST_SLIDES`, `::view-transition-group-children(materials-list)
+   { overflow: clip }`) — Safari doesn't nest view-transition groups, so nothing clips them there. Options: slide only
+   where `CSS.supports("view-transition-group: contain")` (else move at once, `useSlidingList` in `kit/motion.ts`), or
+   lift the head and tools above the rows as Projects does with its bars. Related: CSS modules rename
+   `view-transition-name`, so `globals.css`' `app-bar` / `status-rail` / `page-footer` rules match nothing in a build —
+   check Projects in Safari and in a production build too. — XS–S
 
 Done 2026-12-16 (`DONE.md`): order dates and the late-orders notice removed · the tables redesign (SPEC §15.106) ·
 notes on colours and fabrics · deletes with Undo · finishing at once with kit leftovers (SPEC §15.107).
