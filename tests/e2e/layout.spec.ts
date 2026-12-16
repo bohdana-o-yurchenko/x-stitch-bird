@@ -125,7 +125,8 @@ test("signed in, a project with a base of its own and a checklist doesn't shift 
 });
 
 // tables redesign: the strip's All / To buy and the folded ready colours move nothing around them
-test("signed in, a project's materials: All / To buy and the ready colours don't shift the page", async ({ page }) => {
+test("signed in, a project's materials: All / To buy and the ready colours don't shift the page", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "phones and tablets have screens of their own");
   await watchShifts(page);
   await signedIn(page);
   const th = (code: string, metres: number) => ({ ref: `dmc:${code}`, brand: "DMC", code, name: code, hex: "#000000", metres });
