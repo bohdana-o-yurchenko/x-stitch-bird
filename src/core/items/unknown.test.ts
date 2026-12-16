@@ -13,6 +13,7 @@ const samples: Record<ItemKindId, [item: Record<string, unknown>, change: (x: Re
   fabric: [{ id: "fabric:own-abcd1234", maker: "Zweigart", line: "Lugana", type: "evenweave", count: 25, code: "101", colourName: "Antique white", look: null }, (x) => ({ ...x, colourName: "White" })],
   stash: [{ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 0 }, (x) => ({ ...x, skeins: 3 })],
   want: [{ id: "want:dmc:310", what: "thread", ref: "dmc:310", unit: "skeins", n: 1, at: 5 }, (x) => ({ ...x, n: 2 })],
+  note: [{ id: "note:dmc:310", what: "thread", ref: "dmc:310", text: "for the owl" }, (x) => ({ ...x, text: "for the fox" })],
   price: [{ id: "price:floss:DMC", table: "floss", key: "DMC", value: 40 }, (x) => ({ ...x, value: 45 })],
   project: [{ id: "project:abcd1234", name: "Owl", status: "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: 1 }, (x) => ({ ...x, status: "active" })],
   progress: [{ id: "progress:abcd1234:2026-12-01", project: "project:abcd1234", day: "2026-12-01", stitches: 120 }, (x) => ({ ...x, stitches: 150 })],
@@ -43,8 +44,10 @@ describe("unknown fields survive an older app (I6)", () => {
   });
 
   it("known fields are still cleaned, not passed along", () => {
+    // a stash entry's note: a note of its own now (core/notes) — dropped, as the fields a thread has no use for
     const x = ITEM_KINDS.stash.clean({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 0, note: "  n  ", scraps: 2 })!;
-    expect(x).toEqual({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 0, note: "n" });
+    expect(x).toEqual({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 0 });
+    expect(ITEM_KINDS.note.clean({ id: "note:dmc:310", what: "thread", ref: "dmc:310", text: "  n  " })).toEqual({ id: "note:dmc:310", what: "thread", ref: "dmc:310", text: "n" });
     expect(ITEM_KINDS.stash.clean({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: -1, metres: 0, glow: 1 })).toBeNull();
   });
 

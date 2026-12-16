@@ -5,6 +5,7 @@ import { cleanProgress } from "../projects/progress";
 import { cleanProject } from "../projects/projects";
 import { cleanStashItem } from "../stash/stash";
 import { cleanWant } from "../stash/wants";
+import { cleanNote } from "../notes/notes";
 import { cleanPriceRecord } from "../stash/prices";
 import { cleanCheck, cleanOwnColour, cleanOwnPreset, cleanOwnSpecial, cleanTips } from "./moved";
 
@@ -34,6 +35,8 @@ export const ITEM_KINDS = {
   stash: kind({ clean: cleanStashItem, max: 5000, role: "stitch" }),
   /** The shopping list by hand: colours and fabric one means to buy (BACKLOG B61). */
   want: kind({ clean: cleanWant, max: 2000, role: "stitch" }),
+  /** A note on a floss or bead colour or a fabric, as a whole — in the stash or not (BACKLOG 4). */
+  note: kind({ clean: cleanNote, max: 5000, role: "stitch" }),
   /** What one usually pays (BACKLOG B56): a record per key — a brand's skein, a series' pack, a cut, the currency (B68 017). */
   price: kind({ clean: cleanPriceRecord, max: 2000, role: "stitch" }),
   /** Projects: a pattern being stitched, its materials and status (SPEC §15.71). */

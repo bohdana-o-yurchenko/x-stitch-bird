@@ -160,6 +160,22 @@ test("a blank and a thing to get have Bought / Ordered — ordered, then receive
   await expect(page.getByTestId("fabric-state")).toHaveText("Got it");
 });
 
+test("the manufacturer is picked from the list, as in the new project dialog, or typed new", async ({ page, context }) => {
+  const { server } = await account(context, { projects: [project({ id: "project:other001", name: "Owl", maker: "Lanarte" }), project()] });
+  await page.goto(URL);
+  await page.getByTestId("project-maker").click();
+  const field = page.getByTestId("project-maker-input");
+  await field.fill("lana");
+  await page.getByRole("option", { name: "Lanarte" }).click();
+  await expect(page.getByTestId("project-maker")).toHaveText("Lanarte");
+  await expect.poll(() => (server.items("project").get(ID) as unknown as { maker?: string }).maker).toBe("Lanarte");
+  await page.getByTestId("project-maker").click();
+  await field.fill("Snowbird");
+  await field.press("Enter");
+  await expect(page.getByTestId("project-maker")).toHaveText("Snowbird");
+  await expect.poll(() => (server.items("project").get(ID) as unknown as { maker?: string }).maker).toBe("Snowbird");
+});
+
 test("Want to stitch: To buy lists the blank and the fabric to find, as Kitting does — the blank in Fabric only", async ({ page, context }) => {
   await account(context, { projects: [project({ status: "wish", fabric: { from: "own", base: "wood", count: 16, label: "heart blank" }, checklist: [{ id: "chk:aaaaaaaa", text: "frame 20 × 25" }] })] });
   await page.goto(URL);

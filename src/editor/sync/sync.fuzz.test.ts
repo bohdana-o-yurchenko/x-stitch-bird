@@ -110,7 +110,7 @@ async function run(seed: number, mode: "add" | "mixed") {
       const r = rand();
       if (r < 0.45) await d.engine.apply("stash", id, "stash.step", [of, "skein", rand() < 0.6 ? 1 : -1, DMC]);
       else if (r < 0.65) await d.engine.apply("stash", id, "stash.step", [of, "metre", rand() < 0.5 ? 1 : -1, DMC]);
-      else if (r < 0.8) await d.engine.apply("stash", id, "stash.note", [rand() < 0.5 ? `note ${stepNo}` : ""]);
+      else if (r < 0.8) await d.engine.apply("stash", id, "stash.patch", [{ metres: { set: Math.floor(rand() * 5) } }]);
       else if (r < 0.9) await d.engine.apply("stash", id, "stash.remove", []);
       else await d.engine.apply("stash", id, "stash.put", [{ id, what: "thread", ref, skeins: Math.floor(rand() * 4), metres: 0 }]);
     }
@@ -208,7 +208,7 @@ describe("sync fuzz (I1, I2)", () => {
  * B69 M7: the other kinds — projects edited (`patch`) and removed with their progress days, wants — and two tabs of
  * one browser sharing its database, the one that syncs changing.
  */
-const KINDS = ["stash", "project", "progress", "want"] as const;
+const KINDS = ["stash", "project", "progress", "want", "note"] as const;
 const PROJECTS = ["project:aaaa1111", "project:bbbb2222"];
 const DAYS = ["2026-12-01", "2026-12-02"];
 
@@ -219,7 +219,11 @@ function anyChange(rand: () => number, stepNo: number): Change[] {
   const what = pick(KINDS), r = rand();
   if (what === "stash") {
     const ref = pick(COLOURS), id = `stash:${ref}`;
-    return [r < 0.7 ? { kind: "stash", id, change: "stash.step", args: [{ what: "thread", ref }, "skein", r < 0.45 ? 1 : -1, DMC] } : { kind: "stash", id, change: "stash.note", args: [`note ${stepNo}`] }];
+    return [r < 0.7 ? { kind: "stash", id, change: "stash.step", args: [{ what: "thread", ref }, "skein", r < 0.45 ? 1 : -1, DMC] } : { kind: "stash", id, change: "stash.patch", args: [{ metres: { set: stepNo % 5 } }] }];
+  }
+  if (what === "note") {
+    const ref = pick(COLOURS), id = `note:${ref}`;
+    return [r < 0.7 ? { kind: "note", id, change: "note.put", args: [{ id, what: "thread", ref, text: `note ${stepNo}` }] } : { kind: "note", id, change: "note.remove", args: [] }];
   }
   if (what === "want") {
     const ref = pick(COLOURS), id = `want:${ref}`;

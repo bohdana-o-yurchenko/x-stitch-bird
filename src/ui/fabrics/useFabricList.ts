@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useNotes } from "../stash/useNotes";
 import { useLocale, useTranslations } from "next-intl";
 import { seriesOf, type Family } from "@/core/catalog/colourInfo";
 import { canonicalFabricId, FABRIC_MAKERS, FABRICS, fabricEntry, type Fabric } from "@/core/fabrics/fabrics";
@@ -55,6 +56,7 @@ export function useFabricList() {
   const plan = usePlan();
   const stash = useStash();
   const stashShort = useStashShort();
+  const notes = useNotes();
   /** The stash's pieces by fabric: looked up for every row of the list. */
   const piecesByRef = useMemo(() => {
     const by = new Map<string, FabricStash[]>();
@@ -148,7 +150,9 @@ export function useFabricList() {
   /** A tile's status against the projects. */
   const dot = (id: string) => stockDot(stocks.get(id) ?? noFabricStock(), stashWords(id));
 
-  return { tc, lib, session, isPending, allowed, u, own, setOwn, failed, setFailed, maker, setMaker, article, setArticle, view, setView, sort, setSort, query, setQuery, onlyMine, setOnlyMine, inPatterns, setInPatterns, usedCount, usedIds, patternOf, stashFilter, setStashFilter, plan, stash, stashShort, stashWords, dot, piecesByRef, stocks, projectNames, family, setFamily, loadOwn, all, items, wants, stashSets, stitching, byStash, ownOnly, shownView, shopping, orderReady, stashComing, shopBy, keep, kept, quickOn, makers, articlesOf, inArticle, filtered, shown, clearFilters };
+  /** A fabric's note (core/notes): the fabric as a whole, in the stash or not. */
+  const noteFor = (id: string) => notes.byRef.get(id) ?? "";
+  return { tc, lib, session, isPending, allowed, u, own, setOwn, failed, setFailed, maker, setMaker, article, setArticle, view, setView, sort, setSort, query, setQuery, onlyMine, setOnlyMine, inPatterns, setInPatterns, usedCount, usedIds, patternOf, stashFilter, setStashFilter, plan, stash, stashShort, stashWords, noteFor, dot, piecesByRef, stocks, projectNames, family, setFamily, loadOwn, all, items, wants, stashSets, stitching, byStash, ownOnly, shownView, shopping, orderReady, stashComing, shopBy, keep, kept, quickOn, makers, articlesOf, inArticle, filtered, shown, clearFilters };
 }
 
 export type FabricList = ReturnType<typeof useFabricList>;

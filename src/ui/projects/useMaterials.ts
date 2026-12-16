@@ -24,11 +24,13 @@ export function useMaterials(lib: Library, pp: ProjectPlan) {
   const own = useOwnColours(lib);
   const mode = pageMode(p.status);
   const r = readiness(pp);
-  const buying = mode !== "done" && filter === "buy";
+  // stitching with nothing to get: the strip would only say "all ready" — none, and no To buy filter without its chips
+  const strip = mode !== "done" && r.total > 0 && !(mode === "stitch" && r.coming + r.short === 0);
+  const buying = strip && filter === "buy";
   const toGet = { floss: splitRows(pp.threads, mode, "buy").shown.length, beads: splitRows(pp.beads, mode, "buy").shown.length };
   return {
     own, editing, setEditing, extraFor, setExtraFor, taking, setTaking,
-    mode, readiness: r, filter: buying ? filter : ("all" as const), setFilter, buying,
+    mode, readiness: r, strip, filter: buying ? filter : ("all" as const), setFilter, buying,
     /** While only what's to buy is shown: whether a part has anything. */
     has: { fabric: !!pp.fabric && (pp.fabric.short || !!pp.fabric.piece?.ordered), floss: toGet.floss > 0, beads: toGet.beads > 0 },
     /** Only what's to buy is shown, and there's nothing. */

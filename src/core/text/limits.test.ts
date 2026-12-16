@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanStashItem } from "../stash/stash";
+import { cleanNote } from "../notes/notes";
 import { cleanProgress } from "../projects/progress";
 import { cleanProject } from "../projects/projects";
 import { cleanOwnFabric } from "../fabrics/own";
@@ -21,7 +21,7 @@ describe("text limits when stored", () => {
   const project = { id: "project:abcd1234", status: "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: 1 };
   const fabric = { id: "fabric:own-abcd1234", type: "aida", count: 14, look: null };
   const cases: [string, (v: unknown, w?: { prev?: Record<string, unknown> | null }) => Record<string, unknown> | null, Record<string, unknown>, string, number][] = [
-    ["stash note", cleanStashItem as never, { id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 1, metres: 0 }, "note", NOTE],
+    ["a colour's note", cleanNote as never, { id: "note:dmc:310", what: "thread", ref: "dmc:310" }, "text", NOTE],
     ["progress note", cleanProgress as never, { id: "progress:abcd1234:2026-12-01", project: "project:abcd1234", day: "2026-12-01", stitches: 5 }, "note", NOTE],
     ["project name", cleanProject as never, project, "name", NAME],
     ["project maker", cleanProject as never, { ...project, name: "P" }, "maker", NAME],

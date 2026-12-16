@@ -29,9 +29,11 @@ export interface ComboOption {
  * a choice fills it in. `createLabel(text)`: when what's typed is none of the choices, a last row says what Enter will
  * do ("Add brand «…»"). Keyboard: ↓ ↑ move, Enter picks, Esc closes.
  */
-export function Combobox({ value, onChange, options, createLabel, size = "sm", label, testId, className, error, onBlur, onKeyDown, maxLength = TEXT_MAX, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "size"> & {
+export function Combobox({ value, onChange, onPick, options, createLabel, size = "sm", label, testId, className, error, onBlur, onKeyDown, maxLength = TEXT_MAX, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "size"> & {
   value: string;
   onChange: (value: string) => void;
+  /** A choice was picked from the list (or the "Add …" row): after onChange, for a field that saves on it. */
+  onPick?: (value: string) => void;
   options: readonly (string | ComboOption)[];
   createLabel?: (text: string) => string;
   size?: ControlSize;
@@ -57,6 +59,7 @@ export function Combobox({ value, onChange, options, createLabel, size = "sm", l
     onChange(v);
     setOpen(false);
     setTyped(false);
+    onPick?.(v);
   };
   const optId = (i: number) => `${id}-o${i}`;
   // moved to with the arrows: kept in sight in the scrolling list

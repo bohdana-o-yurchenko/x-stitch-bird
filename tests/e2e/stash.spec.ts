@@ -98,6 +98,17 @@ test("a colour put on the list from the Stash view is in Ordering, and Ordered m
   await expect.poll(() => account.server.items("want").size).toBe(0);
 });
 
+test("a fabric's note is the fabric's, not a piece's: one field, with or without pieces", async ({ page, context }) => {
+  const account = await signedInAccount(context);
+  await page.goto("/en/fabrics");
+  const panel = page.getByTestId("stash-section");
+  await expect(panel.getByTestId("stash-note-input")).toHaveCount(1);
+  await panel.getByTestId("stash-note-input").fill("blue box");
+  await panel.getByTestId("stash-note-input").press("Enter");
+  await expect.poll(() => [...account.server.items("note").values()]).toMatchObject([{ what: "fabric", text: "blue box" }]);
+  expect(account.server.items("stash").size).toBe(0);
+});
+
 test("a fabric's panel, stitching: In my projects instead of In my designs, as Floss and Beads", async ({ page, context }) => {
   await signedInAccount(context);
   await page.goto("/en/fabrics");
@@ -106,15 +117,17 @@ test("a fabric's panel, stitching: In my projects instead of In my designs, as F
   await expect(section).toContainText("Not in any of my projects yet.");
 });
 
-test("a note on a colour in the stash is kept through a reload, and shows under its name in the Stash view", async ({ page, context }) => {
+test("a note is the colour's, in the stash or not: kept through a reload and a skein added, under its name in the Stash view", async ({ page, context }) => {
   const account = await signedInAccount(context);
   await openBlack(page);
   const panel = page.getByTestId("stash-section");
-  await expect(panel.getByTestId("stash-note-input")).toBeDisabled();
-  await panel.getByTestId("add-skein").click();
   await panel.getByTestId("stash-note-input").fill("for the owl");
   await panel.getByTestId("stash-note-input").press("Enter");
-  await expect.poll(() => account.server.items("stash").get("stash:dmc:310")).toMatchObject({ note: "for the owl" });
+  await expect.poll(() => account.server.items("note").get("note:dmc:310")).toMatchObject({ what: "thread", ref: "dmc:310", text: "for the owl" });
+  expect(account.server.items("stash").size).toBe(0);
+  // a skein in: the note stays the colour's
+  await panel.getByTestId("add-skein").click();
+  await expect.poll(() => account.server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 1 });
   await page.reload();
   await expect(panel.getByTestId("stash-note-input")).toHaveValue("for the owl");
   await page.getByTestId("view-compact").click();
@@ -130,3 +143,21 @@ test("a note on a colour in the stash is kept through a reload, and shows under 
   expect(new Set(heights.map(Math.round)).size).toBe(1);
 });
 
+
+test("the Stash view's − / + open their amounts anywhere over the row's height, and close when the pointer leaves — after a click too", async ({ page, context }) => {
+  await signedInAccount(context);
+  await page.goto("/en/threads");
+  await page.getByTestId("view-compact").click();
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^DMC\b/ }).click();
+  await page.getByTestId("thread-search").fill("310");
+  const row = page.getByTestId("thread-list").locator("li").first();
+  const add = row.getByTestId("add-skein");
+  const opts = add.locator("xpath=..");
+  const box = (await row.boundingBox())!, control = (await row.getByTestId("row-stash").boundingBox())!;
+  // the row's top edge, over the + side
+  await page.mouse.move(control.x + control.width - 60, box.y + 2);
+  await expect(opts).toHaveCSS("opacity", "1");
+  await add.click();
+  await page.mouse.move(5, 5);
+  await expect(opts).toHaveCSS("opacity", "0");
+});

@@ -195,6 +195,8 @@ describe("offline on a phone (mobile 3.6)", () => {
 });
 
 describe("the notice check (§7.7)", () => {
+  /** The loose metres typed in: a field set, not added to. */
+  const metres = (n: number): [string, unknown[]] => ["stash.patch", [{ metres: { set: n } }]];
   async function two() {
     const s = new SyncServer(), a = device(s), b = device(s);
     await a.ready();
@@ -207,22 +209,22 @@ describe("the notice check (§7.7)", () => {
 
   it("set, a field the other device didn't touch: both apply, silent", async () => {
     const { a, b } = await two();
-    await a.e.apply("stash", ID, "stash.note", ["mine"]);
+    await a.e.apply("stash", ID, ...metres(5));
     await b.e.apply("stash", ID, ...step(1));
     await b.e.sync();
     await a.e.sync();
-    expect(a.e.get("stash", ID)).toMatchObject({ skeins: 3, note: "mine" });
+    expect(a.e.get("stash", ID)).toMatchObject({ skeins: 3, metres: 5 });
     expect(a.events).toEqual([]);
   });
 
   it("set, the same field changed on both: ours wins, and we're told — with their copy, for Keep theirs (B2)", async () => {
     const { a, b } = await two();
-    await b.e.apply("stash", ID, "stash.note", ["theirs"]);
+    await b.e.apply("stash", ID, ...metres(4));
     await b.e.sync();
-    await a.e.apply("stash", ID, "stash.note", ["mine"]);
+    await a.e.apply("stash", ID, ...metres(5));
     await a.e.sync();
-    expect(a.e.get("stash", ID)).toMatchObject({ note: "mine" });
-    expect(a.events).toEqual([{ type: "notice", notice: expect.objectContaining({ kind: "overridden", fields: ["note"], by: b.e.clientId, theirs: expect.objectContaining({ note: "theirs" }) }) }]);
+    expect(a.e.get("stash", ID)).toMatchObject({ metres: 5 });
+    expect(a.events).toEqual([{ type: "notice", notice: expect.objectContaining({ kind: "overridden", fields: ["metres"], by: b.e.clientId, theirs: expect.objectContaining({ metres: 4 }) }) }]);
     expect(b.events).toEqual([]);
   });
 
@@ -230,7 +232,7 @@ describe("the notice check (§7.7)", () => {
     const { a, b } = await two();
     await b.e.apply("stash", ID, "stash.remove", []);
     await b.e.sync();
-    await a.e.apply("stash", ID, "stash.note", ["mine"]);
+    await a.e.apply("stash", ID, ...metres(5));
     await a.e.sync();
     expect(a.e.get("stash", ID)).toBeNull();
     expect(a.events.map((x) => x.type === "notice" && x.notice.kind)).toEqual(["deletedElsewhere"]);

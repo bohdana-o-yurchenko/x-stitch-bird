@@ -18,7 +18,7 @@ import { storageKept } from "@/platform/storageKept";
  */
 
 /** The kinds kept by the records engine so far (they move over one at a time, §8 step B). */
-export const ENGINE_KINDS: readonly ItemKindId[] = ["stash", "want", "project", "progress", "price", "floss", "bead", "fabric", "special", "preset", "check", "tips"];
+export const ENGINE_KINDS: readonly ItemKindId[] = ["stash", "want", "note", "project", "progress", "price", "floss", "bead", "fabric", "special", "preset", "check", "tips"];
 /** Worked out on each device, never synced (§7.4). */
 const LOCAL_FIELDS: Partial<Record<ItemKindId, readonly string[]>> = { project: ["needs", "needsAt"] };
 

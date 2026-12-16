@@ -56,7 +56,7 @@ describe("my stash (SPEC §15.70)", () => {
   });
 
   it("only well-formed entries are kept", () => {
-    expect(cleanStashItem({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 1.5, note: "  box 3 " })).toEqual({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 1.5, note: "box 3" });
+    expect(cleanStashItem({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 1.5, note: "  box 3 " })).toEqual({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 1.5 });
     expect(cleanStashItem({ id: "stash:p", what: "fabric", ref: "fabric:zweigart-3835/101", w: 50, h: 70 })).toMatchObject({ w: 50, h: 70 });
     expect(cleanStashItem({ id: "stash:p", what: "fabric", ref: "fabric:a", w: 50, h: 70, ordered: true })).toMatchObject({ ordered: true });
     expect(cleanStashItem({ id: "stash:p", what: "fabric", ref: "fabric:a", w: 50, h: 70, ordered: "x" })).not.toHaveProperty("ordered");

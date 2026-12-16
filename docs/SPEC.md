@@ -3707,9 +3707,12 @@ short); **Closest to …, the stash first** (4); filters *All brands* and *Only 
 line saying what the pick gives, Cancel and one **Use …** (double click picks). Across kinds: a bead is a cross in 2
 strands. Undo in the toast.
 
-**Notes.** Each stash entry (a colour, a Preciosa size, a fabric piece) may have a note (≤ `NOTE`): typed in the panel's
-*My stash*, saved on Enter or leaving, with Undo; a grey line under the name in the Stash rows and Ordering, only when
-there is one. It goes with its entry: an emptied entry is removed, note and all. In the CSV file, not in `.xbird`.
+**Notes.** A floss colour, a bead colour and a fabric may each have one note (≤ `NOTE`) — the thing as a whole, not a
+stash entry: a Preciosa colour's sizes and a fabric's pieces share it, and it's there whether any of it is in the stash or
+not. Its own kind of record (`note`, id `note:‹ref›`, `core/notes/notes.ts`), synced as the shopping list is; the stash's
+sums never see it. Typed in the panel's *My stash* (one field), saved on Enter or leaving, with Undo; a grey line under
+the name in the Stash rows and Ordering, only when there is one. Emptying the stash keeps it; clearing the text removes
+it. In the stash's CSV file (the `note` column of each of the thing's rows; read back as the thing's note), not in `.xbird`.
 
 Code: `core/stash/{coverage,views,shop}.ts`, `core/projects/{readiness,materials,leftovers,swap}.ts`;
 `ui/stash/{useStockRows,useOrdering}.ts`, `ui/projects/{useMaterials,useColourTable,useFabricCard,useColourPick}.ts`,

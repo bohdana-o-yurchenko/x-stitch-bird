@@ -25,10 +25,10 @@ export function ProjectHeadSection({ p, pp, pattern, picture, canEdit, open, sta
   onPhoto: () => void;
   onSetStatus: (st: Status) => void;
 }) {
-  const h = useProjectHead({ p, pp, open, stash });
+  const h = useProjectHead({ p, pp, open, stash, patterns });
   return <ProjectHeadView p={p} picture={picture} canEdit={canEdit} place={pp?.place} patternNote={!!pattern && h.stitchOnly}
     info={<ProjectInfoSection p={p} pattern={pattern} canEdit={canEdit} sums={h.sums} />}
     star={<StarButton p={p} canEdit={canEdit} onNotice={onNotice} />}
     menu={<ProjectMenu project={p} canEdit={canEdit} onNotice={onNotice} onDeleted={h.afterDelete} lib={lib} patterns={patterns} />}
-    onPhoto={onPhoto} onSetStatus={onSetStatus} onRename={h.rename} onMaker={h.setMaker} />;
+    onPhoto={onPhoto} onSetStatus={onSetStatus} onRename={h.rename} onMaker={h.setMaker} makers={h.makers} />;
 }

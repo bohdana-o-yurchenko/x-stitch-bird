@@ -13,7 +13,7 @@ import s from "./projects.module.css";
  * The project itself, in the left column (SPEC §15.71): its picture, its name and manufacturer (edited where they are),
  * its facts, its status as the path it follows (the current one says what it means), ★ and ⋯.
  */
-export function ProjectHeadView({ p, picture, canEdit, place, patternNote, info, star, menu, onPhoto, onSetStatus, onRename, onMaker }: {
+export function ProjectHeadView({ p, picture, canEdit, place, patternNote, info, star, menu, onPhoto, onSetStatus, onRename, onMaker, makers }: {
   p: Project;
   picture: { src: string | null; photo: boolean };
   canEdit: boolean;
@@ -29,6 +29,8 @@ export function ProjectHeadView({ p, picture, canEdit, place, patternNote, info,
   onSetStatus: (st: Status) => void;
   onRename: (name: string) => Promise<unknown>;
   onMaker: (maker: string) => Promise<unknown>;
+  /** The maker field's choices. */
+  makers: readonly string[];
 }) {
   const t = useTranslations("projectsPage");
   const tr = useTranslations("roles");
@@ -44,7 +46,7 @@ export function ProjectHeadView({ p, picture, canEdit, place, patternNote, info,
           <InlineText value={p.name} label={t("name")} canEdit={canEdit} required testId="project-name" onSave={onRename} />
         </h1>
         <p className={s.maker}>
-          <InlineText value={p.maker ?? ""} label={t("maker")} placeholder={t("addMaker")} canEdit={canEdit} testId="project-maker" onSave={onMaker} />
+          <InlineText value={p.maker ?? ""} label={t("maker")} placeholder={t("addMaker")} canEdit={canEdit} testId="project-maker" choices={{ list: makers, what: "maker" }} onSave={onMaker} />
         </p>
         {/* what it is, how long it'd take, what it costs: one list, labels left (B53, B56) */}
         {info}

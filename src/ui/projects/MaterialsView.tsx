@@ -52,7 +52,7 @@ export function MaterialsView({ pp, canEdit, m, fabricLine, renderTable, extras,
   const { buying, has, setSource: onSource, setTaking: onTake } = m;
   return (
     <div>
-      {m.mode !== "done" && m.readiness.total > 0 && (
+      {m.strip && (
         <ReadinessStrip r={m.readiness} filter={m.filter} onFilter={m.setFilter} compact={m.mode === "stitch"}
           action={onKitted ? <Button variant="primary" size="sm" onClick={onKitted} title={t("kittedHint")} testId="mark-kitted">{t("markKitted")}</Button>
             : onStart ? <Button variant="primary" size="sm" onClick={onStart} testId="start-stitching">{t("startStitching")}</Button> : null} />

@@ -3113,6 +3113,7 @@
     "kinds": {
       "stash": "Stash",
       "want": "To buy",
+      "note": "Notes",
       "price": "Prices",
       "project": "Projects",
       "progress": "Progress",

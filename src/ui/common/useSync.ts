@@ -107,7 +107,7 @@ export function nameOf(engine: SyncEngine, t: SyncT, p: Problem): string {
   if (text(item?.name) && kind !== "floss" && kind !== "bead") return text(item?.name)!;
   if (text(item?.brand) && text(item?.code)) return `${item!.brand as string} ${item!.code as string}`;
   if (text(item?.maker)) return [item!.maker, item!.line, item!.colourName].filter(Boolean).join(" ");
-  if (kind === "stash" || kind === "want") {
+  if (kind === "stash" || kind === "want" || kind === "note") {
     const ref = text(item?.ref) ?? id.replace(/^[a-z]+:/, "").replace(/[@~].*$/, "");
     const [prefix, code] = ref.split(":") as [string, string | undefined];
     return code && BRANDS[prefix] ? `${BRANDS[prefix]} ${code.split("/")[0]}` : ref;

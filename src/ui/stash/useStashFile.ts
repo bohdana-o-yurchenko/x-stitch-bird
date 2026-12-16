@@ -11,6 +11,7 @@ import { downloadFile } from "@/platform/files";
 import { showToast } from "../common/PageToast";
 import { usePlan } from "../projects/useProjects";
 import { useRoleKnown } from "../account/useRole";
+import { useNotes } from "./useNotes";
 import { useStash } from "./useStash";
 import { undoAll, useSitting } from "./sitting";
 
@@ -32,6 +33,7 @@ export type StashRead = ReadStash & { name: string };
 export function useStashFile(kind: StashKind) {
   const t = useTranslations("stash");
   const { items, level } = useStash();
+  const notes = useNotes();
   const known = useRoleKnown("stitch");
   const plan = usePlan();
   // what this sitting changed in the Stash view: undone all at once
@@ -39,7 +41,7 @@ export function useStashFile(kind: StashKind) {
   const file = useRef<HTMLInputElement>(null);
   const [read, setRead] = useState<StashRead | null>(null);
   const save = async (kinds: StashKind[], part: string) => {
-    const csv = stashToCsv(items!.values(), await knownNow(), kinds);
+    const csv = stashToCsv(items!.values(), await knownNow(), kinds, notes.byRef);
     downloadFile(`ptashechka-${part}-${today()}.csv`, new Blob(["﻿", csv], { type: "text/csv;charset=utf-8" }));
   };
   return {
@@ -72,7 +74,7 @@ export function useImportDialog(read: StashRead, booked: ReadonlySet<string>) {
   return {
     mode, setMode, kinds, found,
     go: async () => {
-      const { ok, undo } = await importStash(read.items, mode, kinds, booked);
+      const { ok, undo } = await importStash(read.items, mode, kinds, booked, read.notes);
       showToast(ok ? t("imported", { what: found }) : t("importPartly"), undo ?? undefined);
       return true;
     },

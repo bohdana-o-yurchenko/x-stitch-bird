@@ -11,7 +11,7 @@ import type { CustomColor } from "@/core/pattern/types";
 import { Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
-import { noteOf, type StashItem } from "@/core/stash/stash";
+import type { StashItem } from "@/core/stash/stash";
 import { EmptyPanel } from "./EmptyPanel";
 import { EmptyState } from "../common/EmptyState";
 import { GoTo } from "../stash/StashManager";
@@ -51,7 +51,7 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
   const t = useTranslations("threadsPage");
   const tc = useTranslations("common");
   const ts = useTranslations("stash");
-  const { lib, threads, failed, setFailed, builtIn, brand, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, stash, stashWords, dot, stashByRef, stocks, wants, family, setFamily, setSeries, uses, stashSets, stitching, byPatterns, ownOnly, shownView, manager, shopping, orderReady, stashComing, editing, setEditing, brandAction, setBrandAction, loadOwn, mine, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickedItem, pool, wide, patternOf, setSheetOpen, panelShown, show, pickBrand, clearFilters, ownOf, save, remove, renameBrand, deleteBrand, brandChoices, byStash } = inv;
+  const { lib, threads, failed, setFailed, builtIn, brand, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, stash, stashWords, noteFor, dot, stashByRef, stocks, wants, family, setFamily, setSeries, uses, stashSets, stitching, byPatterns, ownOnly, shownView, manager, shopping, orderReady, stashComing, editing, setEditing, brandAction, setBrandAction, loadOwn, mine, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickedItem, pool, wide, patternOf, setSheetOpen, panelShown, show, pickBrand, clearFilters, ownOf, save, remove, renameBrand, deleteBrand, brandChoices, byStash } = inv;
   return (
     <div className={cx(home.page, s.page)}>
       <main className={cx(home.main, s.main)}>
@@ -137,14 +137,14 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
               )}
               {/* a first visit: the list waits for your own colours, so it doesn't reorder when they come */}
               {shopping && (threads || failed) && (orderReady
-                ? <ColourOrdering kind={kind} items={shown.map((i) => ({ id: i.entry.id, note: noteOf(stashByRef.get(i.entry.id)), code: i.entry.code, name: i.entry.name, hex: i.entry.hex, round: i.entry.kind === "bead", label: `${i.entry.brand} ${i.entry.code}` }))} stocks={stocks} wants={wants.items} canEdit={stash.level === "use"} />
+                ? <ColourOrdering kind={kind} items={shown.map((i) => ({ id: i.entry.id, note: noteFor(i.entry.id), code: i.entry.code, name: i.entry.name, hex: i.entry.hex, round: i.entry.kind === "bead", label: `${i.entry.brand} ${i.entry.code}` }))} stocks={stocks} wants={wants.items} canEdit={stash.level === "use"} />
                 : <OrderingSkeleton />)}
               {stashComing && <RowsSkeleton rows={14} thumb={36} height={56} />}
               {!shopping && !stashComing && (threads || failed) && shown.length > 0 && <ThreadList items={shown} view={shownView === "shopping" ? "compact" : shownView} picked={pickedItem?.entry.id ?? null} onPick={(i) => show(i.entry)} onDuplicate={(i) => setEditing({ kind, copyOf: ownOf(i.own) ?? asCustom(i.entry) })}
                 stash={stash.items ? (i) => stashWords(i.entry.id) : undefined}
                 dot={stitching && stash.items ? (i) => dot(i.entry.id) : undefined}
                 head={manager ? <StockHead what={ts(`what_${kind}`)} /> : undefined}
-                note={manager ? (i) => noteOf(stashByRef.get(i.entry.id)) : undefined}
+                note={manager ? (i) => noteFor(i.entry.id) : undefined}
                 controls={manager ? (i) => <ColourStockRow entry={i.entry} kind={kind} items={stashByRef.get(i.entry.id) ?? NONE} stock={stocks.get(i.entry.id) ?? noStock()} want={wants.items?.get(wantId(i.entry.id))} canEdit={stash.level === "use"} /> : undefined} />}
                   </>
                 )}

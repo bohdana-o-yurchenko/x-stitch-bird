@@ -3,15 +3,14 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { colourNameIn, fabricTitle, lookHex } from "@/core/fabrics/fabrics";
-import { fabricState, hasKit, type PageMode } from "@/core/projects/materials";
+import { fabricState, type PageMode } from "@/core/projects/materials";
 import { bigEnough, type Plan, type ProjectPlan } from "@/core/projects/plan";
 import { cutsFor } from "@/core/stash/shop";
 import type { FabricStash, StashItem } from "@/core/stash/stash";
 import type { Library } from "@/editor/library";
-import type { DotKind, MenuItem, SourceTone } from "../kit";
+import type { DotKind, MenuItem } from "../kit";
 import { useConfirmFirst, type RowButton } from "../stash/useConfirmFirst";
 import { useOrders } from "../stash/useOrders";
-import { setSource } from "./projectEdits";
 import { projectHref } from "./projectHref";
 import { fabricOf, useFabricLine, useFabricTitle } from "./useFabricLine";
 import type { Note } from "./useColourTable";
@@ -30,7 +29,6 @@ export interface FabricCardVM {
   menuName: string;
   size: string;
   full: string;
-  from: { tone: SourceTone; label: string; items?: MenuItem[] };
   lines: { key: string; dot: DotKind; text: string }[];
   /** Under the lines; `short`: why it's to buy. */
   sub?: { text: string; short?: boolean; own?: boolean };
@@ -106,17 +104,6 @@ export function useFabricCard({ lib, pp, all, stash, canEdit, mode, onNotice, pa
     }
   }
 
-  const tone: SourceTone = f.source === "stash" ? (chosen ? "stash" : "buy") : "kit";
-  const fromItems: MenuItem[] | undefined = !act ? undefined : [
-    { label: t("fromKit"), checked: f.source === "kit", disabled: busy || !hasKit(p), onClick: () => void (f.source !== "kit" && setSource(pp, "fabric", "kit")), testId: "from-kit" },
-    ...(p.fabric.base ? [{ label: t("fabricFrom_own"), checked: f.source === "own", disabled: busy, onClick: () => void (f.source !== "own" && setSource(pp, "fabric", "own")) }] : [
-      { label: t("fromStash"), checked: f.source === "stash" && !!chosen, disabled: busy, onClick: () => void (f.source !== "stash" && setSource(pp, "fabric", "stash")), testId: "from-stash" },
-      // to buy: from the stash, on no piece
-      { label: t("fromBuy"), checked: f.source === "stash" && !chosen, disabled: busy, onClick: () => void (f.source !== "stash" ? setSource(pp, "fabric", "stash") : chosen && line.pick("")), testId: "from-buy" },
-    ]),
-    "-",
-    { label: t("changeFabricItem"), onClick: () => setPicking(true) },
-  ];
   const menu: MenuItem[] = !canEdit || mode === "done" ? [] : ([
     { label: t(n.ref ? "changeFabricItem" : "chooseFabric"), onClick: () => setPicking(true), testId: "project-fabric-pick" },
     { label: t("otherBaseItem"), onClick: () => setBasing(true), testId: "project-base" },
@@ -140,7 +127,6 @@ export function useFabricCard({ lib, pp, all, stash, canEdit, mode, onNotice, pa
     menuName: name,
     size: busy ? t("recounting") : size,
     full: blank ? t("blank", { w: n.w, h: n.h }) : n.w ? t("fabricCut", { w: Math.ceil(n.w), h: Math.ceil(n.h), count: n.count }) : t("fabricCount", { count: n.count }),
-    from: { tone, label: f.source === "own" ? t("fabricFrom_own") : f.source === "kit" ? t("fromKit") : chosen ? t("fromStash") : t("fromBuy"), items: fromItems },
     lines,
     sub,
     note,

@@ -27,6 +27,8 @@
 .rest {
   display: flex;
   flex: 1;
+  /* the row's whole height: the control's hover area is too (C2) */
+  align-self: stretch;
   align-items: center;
   gap: 12px;
   min-width: 0;
@@ -55,6 +57,7 @@
 .control {
   display: flex;
   flex-direction: column;
+  align-self: stretch;
   gap: 4px;
 }
 .control.readOnly,
@@ -62,6 +65,7 @@
   width: 112px;
 }
 .line {
+  flex: 1;
   display: grid;
   grid-template-columns: var(--take) 112px 170px;
   align-items: center;
@@ -125,17 +129,18 @@
   pointer-events: none;
   transition: opacity var(--dur-fast) var(--ease-out);
 }
+/* the pointer or the keyboard: a click leaves a button focused, and moving away must still close it */
 .line:hover .pill:not(.off),
-.line:focus-within .pill:not(.off) {
+.line:has(:focus-visible) .pill:not(.off) {
   z-index: 2;
   background: var(--surface2);
 }
 .line:hover .pill.add,
-.line:focus-within .pill.add {
+.line:has(:focus-visible) .pill.add {
   background: color-mix(in srgb, var(--accent) 14%, var(--panel));
 }
 .line:hover .pill:not(.off) .opts,
-.line:focus-within .pill:not(.off) .opts {
+.line:has(:focus-visible) .pill:not(.off) .opts {
   opacity: 1;
   pointer-events: auto;
 }

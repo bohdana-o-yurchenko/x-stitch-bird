@@ -2,7 +2,6 @@ import { skeinMetres } from "../calculator/skeins";
 import type { ColorEntry } from "../color/colorEntry";
 import { canonicalFabricId } from "../fabrics/fabrics";
 import { fields, keepUnknown } from "../items/unknown";
-import { NOTE, storedText, type Writing } from "../text/limits";
 
 /*
  * My stash (SPEC §15.70): what one has, one entry per floss colour, per bead colour (and Preciosa size), per piece of
@@ -36,8 +35,6 @@ export interface ThreadStash {
   metres: number;
   /** Ordered, not arrived yet (SPEC §15.73): skeins, or metres (rarely). */
   ordered?: { skeins?: number; metres?: number };
-  /** When it was ordered (ms; the first order of those on their way). */
-  note?: string;
 }
 
 export interface BeadStash {
@@ -54,7 +51,6 @@ export interface BeadStash {
   size?: PreciosaSize;
   /** Ordered, not arrived yet: packs, beads (big ones), grams (Preciosa). */
   ordered?: { packs?: number; loose?: number; grams?: number };
-  note?: string;
 }
 
 export interface FabricStash {
@@ -67,7 +63,6 @@ export interface FabricStash {
   h: number;
   /** Ordered, not arrived yet. */
   ordered?: true;
-  note?: string;
 }
 
 export type StashItem = ThreadStash | BeadStash | FabricStash;
@@ -91,34 +86,31 @@ function cleanOrdered<K extends string>(v: unknown, fields: Record<K, (x: unknow
   return Object.keys(out).length ? out : undefined;
 }
 
-// `orderedAt`: an order's date, no longer kept — named here so that the cleaner drops it
+// `orderedAt`: an order's date, `note`: now a note of its own (core/notes) — no longer kept, named so the cleaner drops them
 const STASH_FIELDS = fields("id", "what", "ref", "skeins", "metres", "scraps", "packs", "loose", "grams", "size", "w", "h", "ordered", "orderedAt", "note");
 
 /** A stash entry as stored, cleaned; null when it isn't one. Fields of a newer app are kept (B68 §7.5). */
-export function cleanStashItem(v: unknown, write?: Writing): StashItem | null {
-  const item = cleanStashFields(v, write);
+export function cleanStashItem(v: unknown): StashItem | null {
+  const item = cleanStashFields(v);
   return item && keepUnknown(v, item, STASH_FIELDS);
 }
 
-function cleanStashFields(v: unknown, write?: Writing): StashItem | null {
+function cleanStashFields(v: unknown): StashItem | null {
   const x = v as Record<string, unknown> | null;
   if (!x || typeof x !== "object" || typeof x.id !== "string" || !ID.test(x.id) || typeof x.ref !== "string" || !REF.test(x.ref)) return null;
-  const note = {
-    ...(typeof x.note === "string" && x.note.trim() ? { note: storedText(x.note, NOTE, write, "note") } : {}),
-  };
   if (x.what === "thread") {
     const skeins = int(x.skeins), metres = num(x.metres), ordered = cleanOrdered(x.ordered, { skeins: int, metres: num });
-    return skeins === null || metres === null || ordered === null ? null : { id: x.id, what: "thread", ref: x.ref, skeins, metres, ...(ordered ? { ordered } : {}), ...note };
+    return skeins === null || metres === null || ordered === null ? null : { id: x.id, what: "thread", ref: x.ref, skeins, metres, ...(ordered ? { ordered } : {}) };
   }
   if (x.what === "bead") {
     const packs = int(x.packs), loose = int(x.loose ?? 0), scraps = int(x.scraps ?? 0), grams = x.grams === undefined ? undefined : num(x.grams);
     const ordered = cleanOrdered(x.ordered, { packs: int, loose: int, grams: num });
     if (packs === null || loose === null || scraps === null || grams === null || ordered === null || (x.size !== undefined && !isPreciosaSize(x.size))) return null;
-    return { id: x.id, what: "bead", ref: x.ref, packs, loose, scraps, ...(grams !== undefined ? { grams } : {}), ...(isPreciosaSize(x.size) ? { size: x.size } : {}), ...(ordered ? { ordered } : {}), ...note };
+    return { id: x.id, what: "bead", ref: x.ref, packs, loose, scraps, ...(grams !== undefined ? { grams } : {}), ...(isPreciosaSize(x.size) ? { size: x.size } : {}), ...(ordered ? { ordered } : {}) };
   }
   if (x.what === "fabric") {
     const w = num(x.w, 1000), h = num(x.h, 1000);
-    return !w || !h ? null : { id: x.id, what: "fabric", ref: canonicalFabricId(x.ref), w, h, ...(x.ordered === true ? { ordered: true as const } : {}), ...note };
+    return !w || !h ? null : { id: x.id, what: "fabric", ref: canonicalFabricId(x.ref), w, h, ...(x.ordered === true ? { ordered: true as const } : {}) };
   }
   return null;
 }
@@ -267,5 +259,3 @@ export function receive<T extends ThreadStash | BeadStash>(item: T): T {
 /** Nothing on its way any more (the order was cancelled). */
 export const cancelOrder = <T extends ThreadStash | BeadStash>(item: T): T => withoutOrder(item);
 
-/** The notes of a colour's or fabric's entries, in one line; "" when there's none. */
-export const noteOf = (entries: readonly StashItem[] | undefined): string => [...new Set((entries ?? []).flatMap((i) => (i.note ? [i.note] : [])))].join(" · ");

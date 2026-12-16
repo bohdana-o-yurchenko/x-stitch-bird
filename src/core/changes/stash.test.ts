@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { StashItem } from "../stash/stash";
 import type { ChangeDef, Outcome } from "./change";
 import { CHANGES } from "./registry";
-import { stashAdd, stashCancelOrder, stashNote, stashOrder, stashPut, stashReceive, stashRemove, stashStep } from "./stash";
+import { stashAdd, stashCancelOrder, stashOrder, stashPut, stashReceive, stashRemove, stashStep } from "./stash";
 
 /* B68 §16.2 A: the change functions — pure, honest about what they write, and both intents kept when redone. */
 
@@ -22,7 +22,6 @@ const SAMPLES: [string, StashItem | null, unknown[]][] = [
   ["stash.order", t(1), [of, { skeins: 3 }]],
   ["stash.receive", t(1, 0, { ordered: { skeins: 2 } }), []],
   ["stash.cancelOrder", t(1, 0, { ordered: { skeins: 2 } }), []],
-  ["stash.note", t(1), ["for the owl"]],
   ["stash.put", t(1), [t(4, 2)]],
   ["stash.remove", t(1), []],
 ];
@@ -68,15 +67,12 @@ describe("stash changes", () => {
     expect(itemOf(stashStep.run(null, of, "skein", 1, DMC))).toEqual(t(1));
     expect(itemOf(stashAdd.run(null, of, { skeins: 2 }))).toEqual(t(2));
     expect(itemOf(stashOrder.run(null, of, { skeins: 1 }))).toMatchObject({ skeins: 0, ordered: { skeins: 1 } });
-    expect(stashNote.run(null, "x")).toBe("nothing");
     expect(stashReceive.run(null)).toBe("nothing");
     expect(stashCancelOrder.run(t(1))).toBe("nothing");
     expect(stashRemove.run(null)).toBe("nothing");
   });
 
-  it("a note is set (and cleared); a whole entry put; nothing left: removed", () => {
-    expect(itemOf(stashNote.run(t(1), "  for the owl "))).toEqual(t(1, 0, { note: "for the owl" }));
-    expect(itemOf(stashNote.run(t(1, 0, { note: "x" }), ""))).toEqual(t(1));
+  it("a whole entry put; nothing left: removed", () => {
     expect(itemOf(stashPut.run(t(1), t(4, 2)))).toEqual(t(4, 2));
     expect(itemOf(stashPut.run(t(1), t(0, 0)))).toBeNull();
     expect(itemOf(stashReceive.run(t(1, 0, { ordered: { skeins: 2 } })))).toEqual(t(3));
@@ -84,16 +80,6 @@ describe("stash changes", () => {
 
   it("every stash change is in the registry, under its kind", () => {
     for (const [name, def] of Object.entries(CHANGES)) expect(name.startsWith(`${def.kind}.`)).toBe(true);
-  });
-});
-
-describe("a note on two devices (tables 8b)", () => {
-  it("a note and a take both stay; the note written last is the one kept", async () => {
-    const { rebase } = await import("../sync/rebase");
-    const entry = (change: string, args: unknown[], at: number) => ({ kind: "stash" as const, id: "stash:dmc:310", change, args, baseRev: 1, base: {}, changeId: `c${at}`, at });
-    const theirs = t(1, 0, { note: "theirs" });
-    expect(rebase(theirs as never, [entry("stash.step", [of, "skein", 1, DMC], 1)]).view).toMatchObject({ skeins: 2, note: "theirs" });
-    expect(rebase(theirs as never, [entry("stash.note", ["mine"], 2)]).view).toMatchObject({ skeins: 1, note: "mine" });
   });
 });
 

@@ -7,7 +7,7 @@ import { change } from "./change";
 
 /*
  * The stash's changes (B68 §7.3, stash first): one entry per floss colour, bead colour (and Preciosa size), fabric
- * piece. Amounts are relative — two devices each taking a skein offline take two —, a note is set. An entry with
+ * piece. Amounts are relative — two devices each taking a skein offline take two. An entry with
  * nothing left (and nothing on its way) is removed.
  */
 
@@ -81,16 +81,12 @@ export const stashCancelOrder = change({
   },
 });
 
-/** Its note (empty: none). */
+/** A note was the stash's once: notes are their own kind now (core/notes) — such a change still waiting does nothing. */
 export const stashNote = change({
   kind: "stash",
-  writes: { note: "set" },
-  run(item: StashItem | null, note: string) {
-    if (!item) return "nothing";
-    const next = { ...item };
-    if (note.trim()) next.note = note.trim();
-    else delete next.note;
-    return { item: next };
+  writes: {},
+  run() {
+    return "nothing";
   },
 });
 

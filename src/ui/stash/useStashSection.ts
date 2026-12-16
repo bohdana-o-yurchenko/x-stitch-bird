@@ -9,8 +9,6 @@ import { usePlan } from "../projects/useProjects";
 import { useStash } from "./useStash";
 import { useStashSteps } from "./useStashSteps";
 import { showToast } from "../common/PageToast";
-import { snapshot } from "@/editor/projects";
-import { useChange } from "../projects/changes";
 
 /** An entry taken out of the stash with no question: the toast says so, and Undo puts it back as it was. */
 function useTakeOut() {
@@ -47,16 +45,6 @@ export function useStashSection(refId: string) {
 export function useStashPlan() {
   const { items, level, failed } = useStash();
   return { items, level, failed, plan: usePlan(), reload: stashStore.reload };
-}
-
-/** An entry's note, saved: a toast with Undo ("Not saved" when this device couldn't). */
-export function useStashNote(id: string) {
-  const t = useTranslations("stash");
-  const run = useChange();
-  return (note: string) => void run(async () => {
-    const undo = snapshot({ stash: [id] });
-    return (await stashStore.apply("stash.note", id, [note])) ? undo : null;
-  }, () => t(note.trim() ? "noteSaved" : "noteRemoved"));
 }
 
 /** A colour's − and + (and removing all of it when read-only). */

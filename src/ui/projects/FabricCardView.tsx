@@ -14,7 +14,7 @@ import { BaseSwitch, CountSelect, NumberSetting } from "../common/base";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import s from "./projects.module.css";
 import m from "./materials.module.css";
-import { Button, ButtonGroup, GroupItem, RowMenu, Select, SourceChip, TextField } from "../kit";
+import { Button, ButtonGroup, GroupItem, RowMenu, Select, TextField } from "../kit";
 import type { BaseChoice } from "./useFabricLine";
 import type { useFabricCard } from "./useFabricCard";
 
@@ -97,7 +97,6 @@ export function FabricCardView({ card, canEdit, blankActions }: { card: ReturnTy
                 {vm.hint && <>{vm.detail && " · "}<span data-testid="fabric-hint">{vm.hint}</span></>}
               </small>
             </div>
-            <SourceChip tone={vm.from.tone} label={vm.from.label} items={vm.from.items} title={t("from")} testId="from-fabric" />
           </div>
           <div className={m.need} title={vm.full}>{t("needs")} <b>{vm.size}</b></div>
           {vm.unnamed && <small className={ui.hint}>{t("chooseToSee")}</small>}
