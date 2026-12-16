@@ -84,3 +84,10 @@
 .swatch.large.round {
   border-radius: 50%;
 }
+/* a list's row: a long name (a fabric's) wraps once, so two of them don't read the same */
+.swatch.large + .label .codeLine > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}

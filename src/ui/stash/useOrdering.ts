@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirmFirst, type RowButton } from "./useConfirmFirst";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { libraryColor } from "@/core/catalog/catalog";
@@ -36,8 +37,8 @@ export interface OrderRowVM {
   spare?: string;
   stepper?: { n: number; unit: WantUnit; step: number; label: string; onChange: (n: number) => void };
   size?: { value: string; choices: string[]; onChange: (v: string) => void };
-  order?: () => Promise<unknown>;
-  receive?: () => Promise<unknown>;
+  /** Ordered / Received. */
+  buttons: { order?: RowButton; receive?: RowButton };
   menu: { label: string; danger?: boolean; onClick: () => void }[];
 }
 
@@ -71,6 +72,7 @@ export function useColourOrdering(kind: "thread" | "bead", items: readonly Order
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
   const orders = useOrders();
+  const button = useConfirmFirst();
   const say = useAmounts();
   const forWhom = useFor();
   const copy = useCopyText();
@@ -86,7 +88,7 @@ export function useColourOrdering(kind: "thread" | "bead", items: readonly Order
       return {
         key: `way:${r.ref}`, section: "way", item, dot: "way", line1: t("wayLine", { a: amount }),
         line2: [forWhom(s.projects), covers ? t("covers", { a: say.measure(kind, s.need - s.have) }) : ""].filter(Boolean),
-        receive: () => orders.receive(s.orderIds, () => tp("receivedToast", { colour: label })),
+        buttons: { receive: button(`way:${r.ref}`, () => orders.receive(s.orderIds, () => tp("receivedToast", { colour: label }))) },
         menu: [
           ...Object.entries(s.ordered).slice(0, 1).map(([u, n]) => ({ label: t("changeAmount"), onClick: () => setChanging({ row: r, unit: u as WantUnit, value: String(n), label }) })),
           { label: tp("cancelOrder"), danger: true, onClick: () => void orders.cancelAll(s.orderIds, () => tp("cancelledToast", { colour: label })) },
@@ -111,7 +113,7 @@ export function useColourOrdering(kind: "thread" | "bead", items: readonly Order
         if (n > 0) void orders.wantColour(r.ref, kind, unit, n);
         else if (r.listed) void orders.unwant(`want:${r.ref}`, () => t("unlistedToast", { colour: label }));
       } },
-      order: () => orders.getColour("order", r.ref, kind, { [unit]: r.n }, () => tp("orderedToast", { what: say.shop(unit, r.n), colour: label })),
+      buttons: { order: button(`todo:${r.ref}`, () => orders.getColour("order", r.ref, kind, { [unit]: r.n }, () => tp("orderedToast", { what: say.shop(unit, r.n), colour: label })), true) },
       menu: r.byHand ? [{ label: t("removeFromList"), onClick: () => void orders.unwant(`want:${r.ref}`, () => t("unlistedToast", { colour: label })) }] : [],
     };
   });
@@ -137,6 +139,7 @@ export function useFabricOrdering(items: readonly OrderItem[], stocks: ReadonlyM
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
   const orders = useOrders();
+  const button = useConfirmFirst();
   const forWhom = useFor();
   const copy = useCopyText();
   const [sizes, setSizes] = useState<Record<string, string>>({});
@@ -155,7 +158,7 @@ export function useFabricOrdering(items: readonly OrderItem[], stocks: ReadonlyM
       return {
         key: r.key, section: "way", item, dot: "way", line1: t("wayLine", { a: pieces(n) }),
         line2: [forWhom(s.projects), s.coming && s.have < s.need && s.have + s.coming >= s.need ? t("covers", { a: pieces(s.need - s.have) }) : ""].filter(Boolean),
-        receive: () => orders.receive(s.orderIds, () => tp("receivedToast", { colour: label })),
+        buttons: { receive: button(r.key, () => orders.receive(s.orderIds, () => tp("receivedToast", { colour: label }))) },
         menu: [{ label: tp("cancelOrder"), danger: true, onClick: () => void orders.cancelAll(s.orderIds, () => tp("cancelledToast", { colour: label })) }],
       };
     }
@@ -168,7 +171,7 @@ export function useFabricOrdering(items: readonly OrderItem[], stocks: ReadonlyM
       line1: r.want ? t("onListLine") : t("missingOne", { a: pieces(s.lacking.length) }),
       line2: r.want ? [t("byHand")] : [t("needsLow", { a: t("piece", { w: Math.ceil(first!.w), h: Math.ceil(first!.h) }) }), s.smallComing ? t("smallWay") : "", forWhom(s.lacking.map((l) => l.name))].filter(Boolean),
       size: { ...size, onChange: (v) => setSizes((all) => ({ ...all, [r.key]: v })) },
-      order: () => orders.getFabric("order", r.want ? null : first!.project, r.ref, w, h, () => tp("orderedToast", { what, colour: label }), r.want?.id),
+      buttons: { order: button(r.key, () => orders.getFabric("order", r.want ? null : first!.project, r.ref, w, h, () => tp("orderedToast", { what, colour: label }), r.want?.id), true) },
       menu: r.want ? [{ label: t("removeFromList"), onClick: () => void orders.unwant(r.want!.id, () => t("unlistedToast", { colour: label })) }] : [],
     };
   });

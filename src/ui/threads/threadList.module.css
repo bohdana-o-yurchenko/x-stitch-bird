@@ -317,6 +317,13 @@
 .compact .withControls .item {
   flex: 0 0 170px;
 }
+/* a fabric's long name wraps here rather than being cut: two fabrics mustn't read the same */
+.compact .withControls .text > b > .code {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
 @container (max-width: 660px) {
   .compact .withControls .item {
     flex: 1 1 auto;

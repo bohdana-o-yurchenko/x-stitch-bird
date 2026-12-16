@@ -34,11 +34,13 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - P3: no default "To buy" filter in any view (Ordering needs every colour).
 - P4: Ordering rows are their own list (`OrderingView`, `useOrdering`, `core/stash/views.ts`), with the page's brand, search and stash filters applied.
 - P4: only short, listed and on-its-way rows: ordering any other colour is Stash ⋯ → Add to shopping list (replaces quick wins QW2 in this view; `stash.spec` rewritten).
-- P4: no separate "✓ Ordered" frame (O2): the change shows at once, the row fades in under On its way with the toast.
+- P4: O1–O3 frames: the button is busy, then "✓ Ordered", then the row moves and the toast shows (`useConfirmFirst`).
 - P4: *Change the amount…* opens a small dialog; an order of several units changes the first.
 - P4: a by-hand row says what the order leaves over too (O10).
 - P4 (end of goal 2): `stitching` counts the role as granted until the account answers, so the list head has its controls from the first paint; `layout.spec` got Floss Stash + Ordering entries. `RowMenu` now has `aria-label`.
 - End of goal 2: `pnpm test` green; e2e `layout.spec` + `stash.spec` 75 passed, 8 skipped.
+- P3–P4: cut and unit logic lives in `core/stash/shop.ts` (core can't import `ui/`); `shopMath.ts` re-exports it, constants come from `core/stash/stash.ts`.
+- Checked against F/B/T Stash and Ordering mockups with seeded data, Sand + Dark; long names and meter lines wrap instead of being cut.
 
 ## Open questions
 

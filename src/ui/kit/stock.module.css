@@ -33,12 +33,18 @@
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
 }
-.words b,
-.words small {
+.words b {
   display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* the second line wraps before it's cut: its words are the row's point */
+.words small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
 }
 .words b {
   font-weight: 600;

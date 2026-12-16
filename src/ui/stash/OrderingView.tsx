@@ -15,6 +15,7 @@ function Row({ row, leaving, canEdit }: { row: OrderRowVM; leaving: boolean; can
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
   const { item, stepper, size } = row;
+  const { order, receive } = row.buttons;
   return (
     <li className={cx(s.row, leaving ? motion.fadeOut : motion.fadeIn)} data-row data-testid="order-row" data-section={row.section} data-ref={item.id} inert={leaving || undefined}>
       <ColourCell hex={item.hex ?? "transparent"} round={item.round} label={item.code} note={item.name} large />
@@ -35,8 +36,8 @@ function Row({ row, leaving, canEdit }: { row: OrderRowVM; leaving: boolean; can
             {size.choices.map((c) => <option key={c} value={c}>{c.replace("x", " × ")} {t("cm")}</option>)}
           </Select>
         )}
-        {canEdit && row.order && <Button variant="primary" size="sm" onClick={() => void row.order!()} testId="order">{tp("orderIt")}</Button>}
-        {canEdit && row.receive && <Button variant="soft" size="sm" onClick={() => void row.receive!()} testId="received">{tp("received")}</Button>}
+        {canEdit && order && <Button variant="primary" size="sm" className={s.order} busy={order.busy} onClick={order.press} testId="order">{order.done && "✓ "}{tp("orderIt")}</Button>}
+        {canEdit && receive && <Button variant="soft" size="sm" className={s.order} busy={receive.busy} onClick={receive.press} testId="received">{tp("received")}</Button>}
       </span>
       {canEdit && <RowMenu title={t("moreFor", { colour: item.label })} items={row.menu} />}
     </li>

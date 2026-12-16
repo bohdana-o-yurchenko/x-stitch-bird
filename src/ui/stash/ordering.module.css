@@ -81,6 +81,11 @@ section:first-child .head {
   gap: 8px;
   white-space: nowrap;
 }
+/* the same width busy, pressed or done: nothing beside it moves */
+.order {
+  justify-content: center;
+  min-width: 100px;
+}
 .foot {
   display: flex;
   align-items: center;
