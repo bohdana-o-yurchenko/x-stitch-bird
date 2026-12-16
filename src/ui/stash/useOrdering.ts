@@ -110,7 +110,7 @@ export function useColourOrdering(kind: "thread" | "bead", items: readonly Order
       ].filter(Boolean),
       spare,
       stepper: { n: r.n, unit, step: WANT_STEP[unit], label, onChange: (n) => {
-        if (n > 0) void orders.wantColour(r.ref, kind, unit, n);
+        if (n > 0) void orders.wantColour(r.ref, kind, unit, n, () => t("listedToast", { colour: label }));
         else if (r.listed) void orders.unwant(`want:${r.ref}`, () => t("unlistedToast", { colour: label }));
       } },
       buttons: { order: button(`todo:${r.ref}`, () => orders.getColour("order", r.ref, kind, { [unit]: r.n }, () => tp("orderedToast", { what: say.shop(unit, r.n), colour: label })), true) },

@@ -42,6 +42,7 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - P3–P4: cut and unit logic lives in `core/stash/shop.ts` (core can't import `ui/`); `shopMath.ts` re-exports it, constants come from `core/stash/stash.ts`.
 - Checked against F/B/T Stash and Ordering mockups with seeded data, Sand + Dark; long names and meter lines wrap instead of being cut.
 - Checked against the mockup's own Dark theme too. StatusDot: free is "–" (mockup `GL`; was "•"), new `listed` "+" for by-hand rows. Locked chip and "the piece on its way is too small" confirmed with seeded data.
+- Every Ordering and Stash write goes through `useChange`, the Ordering row's amount stepper included (it saved quietly before: a failed save said nothing). The side panel's stepper (`useShopControls`) is as it was.
 
 ## Open questions
 
