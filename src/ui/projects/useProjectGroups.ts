@@ -4,18 +4,20 @@ import { useState, type DragEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { ProjectPlan } from "@/core/projects/plan";
 import { QUEUE_ORDER, type Project, type Status } from "@/core/projects/projects";
+import type { StashItem } from "@/core/stash/stash";
 import { changeStatus, moveProject, nudge } from "@/editor/queue";
 import { useChange, useFlash } from "./changes";
 import { readiness, type GroupBy } from "./queueGroups";
+import { useFinish } from "./useFinish";
 
 export type ProjectGroup = { key: string; title: string; meta?: ReactNode; status?: Status; items: Project[] };
 
 /**
  * Every project in groups, without its layout (SPEC §15.73, §15.77): by status in the queue's order — a project is
  * dragged (or moved with ↑ ↓) within its group, or dropped on another status (said with Undo; onto Finished: the Finish
- * dialog); by manufacturer; by readiness (B55). Nothing moves in the last two.
+ * finished at once, then the congratulations); by manufacturer; by readiness (B55). Nothing moves in the last two.
  */
-export function useProjectGroups({ list, plans, by, canEdit }: { list: Project[]; plans: ReadonlyMap<string, ProjectPlan>; by: GroupBy; canEdit: boolean }) {
+export function useProjectGroups({ list, plans, stash, by, canEdit }: { list: Project[]; plans: ReadonlyMap<string, ProjectPlan>; stash: readonly StashItem[]; by: GroupBy; canEdit: boolean }) {
   const t = useTranslations("projectsPage");
   const run = useChange();
   const flash = useFlash();
@@ -23,7 +25,9 @@ export function useProjectGroups({ list, plans, by, canEdit }: { list: Project[]
   const [over, setOver] = useState<string | null>(null);
   const [target, setTarget] = useState<Status | null>(null);
   const [showDone, setShowDone] = useState(false);
-  const [finishing, setFinishing] = useState<string | null>(null);
+  /** Just finished: the congratulations, with its plan as it was (what came from the kit). */
+  const [celebrating, setCelebrating] = useState<{ id: string; plan?: ProjectPlan } | null>(null);
+  const finish = useFinish();
 
   const stop = () => {
     setDragging(null);
@@ -33,7 +37,10 @@ export function useProjectGroups({ list, plans, by, canEdit }: { list: Project[]
   const moveTo = (p: Project, st: Status) => {
     stop();
     if (st === p.status) return;
-    if (st === "done") return setFinishing(p.id);
+    if (st === "done") {
+      const plan = plans.get(p.id);
+      return void finish(p, plan, stash).then((ok) => ok && setCelebrating({ id: p.id, plan }));
+    }
     void run(() => changeStatus(p.id, st), () => t("movedTo", { name: p.name, status: t(`status_${st}`) }), { smooth: true });
   };
   const dropBefore = (before: string | null) => {
@@ -67,7 +74,7 @@ export function useProjectGroups({ list, plans, by, canEdit }: { list: Project[]
     : [...new Set(list.map((p) => p.maker?.trim() ?? ""))].sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b))).map((m) => ({ key: `m:${m}`, title: m || t("noMaker"), items: list.filter((p) => (p.maker?.trim() ?? "") === m) }));
 
   return {
-    groups, dragging, over, target, showDone, setShowDone, finishing, closeFinish: () => setFinishing(null),
+    groups, dragging, over, target, showDone, setShowDone, celebrating, closeCelebration: () => setCelebrating(null),
     /** Dragging over the queue, away from a status: no target. */
     queueDragOver: () => target && setTarget(null),
     /** A status chip of the bar: where a dragged project can go. */

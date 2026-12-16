@@ -6,7 +6,6 @@ import { cx } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { Async } from "../common/Async";
 import home from "../home/home.module.css";
-import { FinishDialog } from "./FinishDialog";
 import { ProgressCard } from "./Progress";
 import { ProjectHeadSection } from "./ProjectHeadSection";
 import { MaterialsSection } from "./MaterialsSection";
@@ -26,7 +25,7 @@ import { CardSkeleton, Loading, Placeholder, Skeleton, TableSkeleton } from "../
  */
 export default function ProjectPage({ id }: { id: string }) {
   const t = useTranslations("projectsPage");
-  const { lib, allowed, projects, reloadProjects, stash, plan, patterns, canEdit, refreshPatterns, p, pp, pattern, pic, stashList, open, started, edit, showMaterials, setShowMaterials, finishing, setFinishing, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived } = useProjectPage(id);
+  const { lib, allowed, projects, reloadProjects, stash, plan, patterns, canEdit, refreshPatterns, p, pp, pattern, pic, stashList, open, started, edit, showMaterials, setShowMaterials, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived } = useProjectPage(id);
   if (!allowed) return null;
 
   const back = <Link href="/projects" className={s.back}>{t("backToProjects")}</Link>;
@@ -95,8 +94,7 @@ export default function ProjectPage({ id }: { id: string }) {
         </div>
       </main>
       <HomeFooter />
-      {finishing && pp && <FinishDialog plan={pp} stash={stashList} onClose={() => setFinishing(false)} onFinished={() => setCelebrating(true)} />}
-      {celebrating && <Celebration p={p} picture={pic} onClose={() => setCelebrating(false)} />}
+      {celebrating && <Celebration p={p} plan={celebrating.plan} picture={pic} onClose={() => setCelebrating(null)} />}
     </div>
   );
 }

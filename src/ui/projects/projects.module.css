@@ -1265,7 +1265,7 @@
   font-weight: 600;
 }
 
-/* finishing (SPEC §15.82): one row per colour — what there was, used, left */
+/* the kit's leftovers (SPEC §15.107): one row per colour, what's left */
 .finish {
   display: flex;
   flex-direction: column;
@@ -1273,11 +1273,6 @@
 }
 .finishRows td {
   vertical-align: middle;
-}
-.finishHad small {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
 }
 
 /* the quick log: one height for all; crosses or percent */

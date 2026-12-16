@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { materialsShown } from "@/core/projects/materials";
-import { lacksOf } from "@/core/projects/plan";
+import { lacksOf, type ProjectPlan } from "@/core/projects/plan";
 import { isOpen, type Project, type Status } from "@/core/projects/projects";
 import { projectsStore } from "@/editor/projects";
 import { changeStatus } from "@/editor/queue";
@@ -11,6 +11,7 @@ import { showToast } from "../common/PageToast";
 import { usePastedImage } from "../hooks/usePastedImage";
 import { useChoice } from "../threads/useChoice";
 import { useChange } from "./changes";
+import { useFinish } from "./useFinish";
 import { useReturnToList } from "./keptScroll";
 import { keepProjectPhoto, pickProjectPhoto, useProjectPicture } from "./parts";
 import { useProjectsPage } from "./useProjectsPage";
@@ -29,9 +30,10 @@ export function useProjectPage(id: string) {
   const page = useProjectsPage();
   const { lib, projects, stash, plan, patterns, canEdit } = page;
   const [materialsOpen, setShowMaterials] = useChoice("projectMaterials", ["auto", "closed", "open"] as const, "auto");
-  const [finishing, setFinishing] = useState(false);
-  const [celebrating, setCelebrating] = useState(false);
+  /** Just finished: the congratulations, with the plan as it was (what came from the kit). */
+  const [celebrating, setCelebrating] = useState<{ plan?: ProjectPlan } | null>(null);
   const run = useChange();
+  const finish = useFinish();
   // a word after an action: a toast, over the page (nothing pushed down)
   const setNotice = (text: string) => showToast(text);
   const p = projects.items?.get(`project:${id}`) ?? null;
@@ -52,8 +54,10 @@ export function useProjectPage(id: string) {
   const stashList = [...(stash.items?.values() ?? [])];
   const open = !!p && isOpen(p.status);
   const started = !!p && isStarted(p.status);
-  /** Finished asks first (the finish dialog); any other status is a change with Undo. */
-  const setStatus = (st: Status) => (st === "done" ? setFinishing(true) : void run(() => changeStatus(p!.id, st), undefined, { smooth: true }));
+  /** Finished: at once, then the congratulations; any other status is a change with Undo. */
+  const setStatus = (st: Status) => void (st === "done"
+    ? finish(p!, pp, stashList).then((ok) => ok && setCelebrating({ plan: pp }))
+    : run(() => changeStatus(p!.id, st), undefined, { smooth: true }));
   /** A kit's photo picked and kept (the person says why not). */
   const photo = async () => {
     const image = await pickProjectPhoto(setNotice, t);
@@ -72,6 +76,6 @@ export function useProjectPage(id: string) {
 
   return {
     ...page, reloadProjects: projectsStore.reload, p, pp, pattern, pic, stashList, open, started, edit, showMaterials, setShowMaterials,
-    finishing, setFinishing, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived,
+    celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived,
   };
 }

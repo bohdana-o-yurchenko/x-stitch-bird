@@ -6,7 +6,7 @@ import type { StashItem } from "@/core/stash/stash";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { DaysLeft } from "./Progress";
-import { FinishDialog } from "./FinishDialog";
+import { Celebration } from "./Celebration";
 import { NeedsDot, ProjectChips, ProjectMenu, useProjectPicture } from "./parts";
 import { ProjectCardView } from "./ProjectCardView";
 import { ProjectGroupsView } from "./ProjectGroupsView";
@@ -40,13 +40,19 @@ export function ProjectGroupsSection({ lib, list, plans, patternOf, patterns, st
   canEdit: boolean;
   onNotice: (t: string) => void;
 }) {
-  const q = useProjectGroups({ list, plans, by, canEdit });
+  const q = useProjectGroups({ list, plans, stash, by, canEdit });
+  const done = q.celebrating && list.find((p) => p.id === q.celebrating!.id);
   const item = (p: Project, i: number, items: Project[], movable: boolean) => {
     const props = { ...q.itemProps(p, i, items, movable), lib, p, plan: plans.get(p.id), pattern: patternOf(p), patterns, canEdit, onNotice };
     return view === "list" ? <ProjectLineSection key={p.id} {...props} /> : <ProjectCardSection key={p.id} {...props} />;
   };
   return <ProjectGroupsView q={q} list={list} view={view} by={by} item={item}
-    dialogs={q.finishing && plans.get(q.finishing) && <FinishDialog plan={plans.get(q.finishing)!} stash={stash} onClose={q.closeFinish} />} />;
+    dialogs={done && <Celebrating lib={lib} p={done} plan={q.celebrating!.plan} pattern={patternOf(done)} onClose={q.closeCelebration} />} />;
+}
+
+/** A project just finished from the list: the congratulations, with its picture. */
+function Celebrating({ lib, p, plan, pattern, onClose }: { lib: Library; p: Project; plan?: ProjectPlan; pattern: PatternSummary | undefined; onClose: () => void }) {
+  return <Celebration p={p} plan={plan} picture={useProjectPicture(lib, p, pattern)} onClose={onClose} />;
 }
 
 type SectionProps = ItemProps & { lib: Library; p: Project; plan: ProjectPlan | undefined; pattern: PatternSummary | undefined; patterns: PatternSummary[] | null; canEdit: boolean; onNotice: (t: string) => void };

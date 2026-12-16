@@ -3405,7 +3405,7 @@ chart not in the app) is one page, laid out as the project's own:
 - **+ Several days…** (the diary's head): from, to (today), crosses **each day** or **in all** (spread evenly, the odd
   ones first, `daysRun`); days already logged stay as they are, at most 550 days at once. A project not being
   stitched yet is from then on, and its start moves back to the first of the days. One Undo takes all of it back.
-- **Finished**: once the Finish dialog has saved, a card over the page — the picture, *Готово!*, its crosses, days
+- **Finished**: once finishing has saved (§15.107), a card over the page — the picture, *Готово!*, its crosses, days
   stitched, from when to when, hours (when logged) — with confetti (drawn by the app, no library; none with reduced
   motion); *Поділитися…* opens the share card, *Ура!* closes it. The facts under the name say when it was finished.
 - Statuses: any can be picked for any project (Kitting too, for a kit whose fabric comes from the stash); kit | stash
@@ -3699,8 +3699,7 @@ says what to buy, "Together ≈ N skeins", Copy / CSV). The project that got a s
 strip. Once started, the materials sit under the progress, open while something is still to get (until closed by
 hand; then as last left). Switching moves nothing else on the page.
 
-**Finishing.** One row per colour used: **Had** (and from where: kit, stash) · **Used** − / + · **Will be left → stash**
-− / +, the two linked. The kit is used up first, then the stash; what's left goes to the stash as one amount per colour.
+**Finishing** (replaced by §15.107). ~~One row per colour used: Had · Used · Will be left → stash, the two linked.~~
 **No fabric leftovers**: the chosen piece is used up (whoever wants the rest adds it by hand).
 
 **Replacing a colour** ("Instead of DMC 310"): Floss / Beads and a search; the colour's figures (needs, in my stash,
@@ -3714,7 +3713,19 @@ there is one. It goes with its entry: an emptied entry is removed, note and all.
 
 Code: `core/stash/{coverage,views,shop}.ts`, `core/projects/{readiness,materials,leftovers,swap}.ts`;
 `ui/stash/{useStockRows,useOrdering}.ts`, `ui/projects/{useMaterials,useColourTable,useFabricCard,useColourPick}.ts`,
-`FinishDialog.tsx`; the kit's `StatusDot`, `StockMeter`, `RowMenu`, `Stepper`.
+`LeftoversDialog.tsx`; the kit's `StatusDot`, `StockMeter`, `RowMenu`, `Stepper`.
+
+### 15.107 Finishing first, the kit's leftovers after (2026-12-16)
+A kit brings more than the pattern needs, and how much is unknown: the finish dialog's *Had · Used · Left* read the
+pattern's need as the kit's amount, and was wrong for every kit colour.
+- **Finished** (the status menu, or a project dropped on Finished in the list) happens at once, with Undo: what was set
+  aside leaves the stash (`takeFromStash`), the fabric piece in hand is used up. No dialog first.
+- Then the congratulations (§15.91) — from the list too. When floss or beads came from the kit it has **Add kit
+  leftovers…**: a dialog in its place, one row per kit colour (never fabric, never the stash's colours) and one amount,
+  **Left**, from 0: floss in metres (no skeins), beads by count, Preciosa's in grams. **Add to stash** adds them to the
+  colour's entry (a new one when there's none), with Undo; 0 everywhere adds nothing (the button is off).
+Code: `core/projects/leftovers.ts` (`finishStash`, `kitLeftovers`, `addLeftovers`), `ui/projects/{useFinish.ts,
+LeftoversDialog.tsx,Celebration.tsx}`.
 
 
 ## 16. Stash management — built: §15.70–15.72

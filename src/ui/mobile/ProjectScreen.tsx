@@ -12,7 +12,6 @@ import { Link } from "@/i18n/navigation";
 import { Async } from "../common/Async";
 import { ColourCell } from "../common/ColourCell";
 import { Placeholder, Preview, Select, ButtonGroup, Button, Checkbox, Disclosure, Stepper, Tag, TextField, CardSkeleton, Card, Skeleton, formatDate, formatNumber } from "../kit";
-import { FinishDialog } from "../projects/FinishDialog";
 import { Celebration } from "../projects/Celebration";
 import { useChange } from "../projects/changes";
 import { keepProjectPhoto, ProjectMenu } from "../projects/parts";
@@ -33,7 +32,7 @@ const one = (n: number) => Math.round(n * 10) / 10;
 export function ProjectView({ id, embedded }: { id: string; embedded?: boolean }) {
   const t = useTranslations("projectsPage");
   const page = useProjectPage(id);
-  const { lib, allowed, projects, patterns, canEdit, p, pp, pattern, pic, setStatus, setNotice, finishing, setFinishing, celebrating, setCelebrating, stashList, toGet, buyCount, edit } = page;
+  const { lib, allowed, projects, patterns, canEdit, p, pp, pattern, pic, setStatus, setNotice, celebrating, setCelebrating, toGet, buyCount, edit } = page;
   if (!allowed) return null;
   const back = !embedded && <Link href="/projects" className={s.back} data-testid="back-to-projects">{t("backToProjects")}</Link>;
   if (!p)
@@ -62,8 +61,7 @@ export function ProjectView({ id, embedded }: { id: string; embedded?: boolean }
       <Materials p={p} toGet={toGet} buyCount={buyCount} toBuy={pp ? toBuyFor(pp) : null} />
       <Diary p={p} />
       {edit && !p.patternId && !p.file && <Photo p={p} />}
-      {finishing && pp && <FinishDialog plan={pp} stash={stashList} onClose={() => setFinishing(false)} onFinished={() => setCelebrating(true)} />}
-      {celebrating && <Celebration p={p} picture={pic} onClose={() => setCelebrating(false)} />}
+      {celebrating && <Celebration p={p} plan={celebrating.plan} picture={pic} onClose={() => setCelebrating(null)} />}
       <span hidden>{pattern?.id}</span>
     </section>
   );

@@ -3,31 +3,37 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
+import { kitLeftovers } from "@/core/projects/leftovers";
+import type { ProjectPlan } from "@/core/projects/plan";
 import type { Project } from "@/core/projects/projects";
 
 import { useProgressOf } from "./Progress";
+import { LeftoversDialog } from "./LeftoversDialog";
 import { ShareDialog } from "./Share";
 import s from "./projects.module.css";
 import { Button, formatDate, formatNumber } from "../kit";
 
 /**
  * A project just finished (SPEC §15.91): its picture, what went into it — crosses, days, from when to when, hours —
- * and confetti (drawn here: no library; none when the system asks for less motion). *Поділитися…* (the share card) or
- * *Ура!*.
+ * and confetti (drawn here: no library; none when the system asks for less motion). *Поділитися…* (the share card),
+ * *Додати залишки з набору…* (when floss or beads came from its kit: the plan as it was before finishing) or *Ура!*.
  */
-export function Celebration({ p, picture, onClose }: { p: Project; picture: { src: string | null; photo: boolean }; onClose: () => void }) {
+export function Celebration({ p, plan, picture, onClose }: { p: Project; plan?: ProjectPlan; picture: { src: string | null; photo: boolean }; onClose: () => void }) {
   const t = useTranslations("projectsPage");
   const locale = useLocale();
   const g = useProgressOf(p);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [sharing, setSharing] = useState(false);
+  const [leftovers, setLeftovers] = useState(false);
+  const fromKit = !!plan && kitLeftovers(plan).length > 0;
+  const away = sharing || leftovers;
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !sharing && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !away && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, sharing]);
-  // (the confetti stops when the share dialog takes the congratulations' place)
-  useEffect(() => (canvas.current && !sharing ? confetti(canvas.current) : undefined), [sharing]);
+  }, [onClose, away]);
+  // (the confetti stops when a dialog takes the congratulations' place)
+  useEffect(() => (canvas.current && !away ? confetti(canvas.current) : undefined), [away]);
 
   const n = (x: number) => formatNumber(x, locale);
   const date = (ms: number) => formatDate(ms, "dayLong", locale);
@@ -53,12 +59,15 @@ export function Celebration({ p, picture, onClose }: { p: Project; picture: { sr
         <p className={s.celebrateName}>{t("celebrateBody", { name: p.name })}</p>
         {facts.length > 0 && <ul className={s.celebrateFacts}>{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
         <div className={s.celebrateButtons}>
+          {fromKit && <Button onClick={() => setLeftovers(true)} testId="celebrate-leftovers">{t("leftoversAdd")}</Button>}
           <Button onClick={() => setSharing(true)} testId="celebrate-share">{t("share")}</Button>
           <Button variant="primary" autoFocus onClick={onClose} testId="celebrate-close">{t("celebrateClose")}</Button>
         </div>
       </div>
     </div>
   );
+  // the kit's leftovers: their dialog takes the congratulations' place; closing it closes both
+  if (leftovers && plan) return <LeftoversDialog plan={plan} onClose={onClose} />;
   // Share: the share dialog takes the congratulations' place; closing it closes both
   if (sharing)
     return <ShareDialog kind="project" project={p} picture={picture.src} photo={picture.photo} done={crosses} total={g.total} share={1} forecast={null} history={g.days.map((d) => ({ day: d.entry.day, total: d.total }))} best={g.days.reduce((a, d) => Math.max(a, d.stitches), 0)}
