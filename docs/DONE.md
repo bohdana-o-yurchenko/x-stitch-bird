@@ -192,9 +192,16 @@
 - **B57**: the checklist looks like the other tables on the project page; the fabric row of a custom item fixed.
 
 **2026-12-16** (`offline-first` branch, not released; plan: `REDESIGN-TABLES-PLAN.md`, SPEC §15.106)
-- **Notes on stash entries** (release plan 4, its notes half): a colour's or a fabric piece's note, in the panel and in
-  the Stash and Ordering rows.
+- **Notes** (release plan 4, its notes half): one note per floss colour, bead colour or fabric — its own record, kept
+  when the stash is emptied, synced, in the stash CSV (not in `.xbird`); in the panel, above *More about*, and in the
+  Stash and Ordering rows.
 - **Order dates and the late-orders notice removed** (release plan 5): no "arrived?", no "since", no *Received all*.
 - **The tables redesigned** (release plan 6): Gallery / Stash / Ordering for floss, beads and fabrics; a project's
   materials with a readiness strip; one finishing table; a new replace-colour dialog; no fabric leftovers.
-
+- **Deletes**: a toast with Undo everywhere (fabrics, own colours and brands, special stitches, presets, reader checks,
+  stash pieces); only projects and patterns still ask first. A project's Undo brings back its progress days, a
+  pattern's its photo windows and underlay.
+- **Finishing** (SPEC §15.107): Finished happens at once, with Undo; the congratulations offers *Add kit leftovers…* —
+  what's left of each kit colour, added to the stash with Undo.
+- A project's maker picked from the list saves at once; the fabric card has no source chip.
+- Stash view: no table heads; the + amounts biggest first.

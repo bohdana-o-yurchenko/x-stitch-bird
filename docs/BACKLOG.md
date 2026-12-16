@@ -37,12 +37,15 @@ it now; leave it off or as placeholders, no half-built UI shipped). In this orde
 3. **Seen tips saved in the account**, not only the browser (reappearing tips are jarring).
 
 **Quality**
-4. **Assess the models** (the notes half is done, 2026-12-16).
-5. ~~Order dates and the late-orders notice~~ — done 2026-12-16 (`DONE.md`).
-6. ~~Tables~~ — done 2026-12-16 (`DONE.md`, SPEC §15.106).
-7. **Help page and guides** — last, once the screens are final.
+4. **Assess the models** — the notes half is done (2026-12-16); what's left of it.
+5. **Use it for real once more** (B67) — projects, stash, ordering and finishing after the tables redesign; fix what
+   gets in the way.
+6. **Help page and guides** — last, once the screens are final (the tables, notes, finishing and deletes changed).
 
-**Cheap, if time allows**: B68's SPEC description · NOTICE.md credits · ~~library audit~~.
+Done 2026-12-16 (`DONE.md`): order dates and the late-orders notice removed · the tables redesign (SPEC §15.106) ·
+notes on colours and fabrics · deletes with Undo · finishing at once with kit leftovers (SPEC §15.107).
+
+**Cheap, if time allows**: B68's SPEC description · NOTICE.md credits. (Library audit done.)
 
 **Next week**: the mobile view, tested perfectly (`mobile-parity-*`).
 Done: finished plans moved to `docs/archive/`.
