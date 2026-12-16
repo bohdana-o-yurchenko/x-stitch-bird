@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { exportAction, openEditor } from "./helpers";
+import { exportAction, localRecords, openEditor } from "./helpers";
+import { signedInAccount } from "./account";
 
 /* "Does your app read it?" (SPEC §15.51): the page, signed out, and the tip after the first .oxs export. */
 
 test("the check page: a file per tab, the chart and the list pick each other, marks kept, results after the last", async ({ page }) => {
   await page.goto("/en/check?file=pk");
-  await page.evaluate(() => localStorage.removeItem("stitchwork.readerChecks"));
+  await page.evaluate(() => localStorage.removeItem("xbird.readerChecks"));
   await page.reload();
   await expect(page.getByTestId("check-tab-pk")).toHaveAttribute("aria-selected", "true");
   // signed out, ☰ holds the pages open to everyone
@@ -32,7 +33,8 @@ test("the check page: a file per tab, the chart and the list pick each other, ma
   await page.getByTestId("check-item-1").click();
   await page.getByTestId("check-ok").click();
   await expect(page.getByTestId("check-item-2")).toHaveAttribute("aria-expanded", "true");
-  // kept in this browser
+  // kept in this browser (its local database — written a moment after the tap, B68)
+  await expect.poll(async () => Object.keys((await localRecords<{ marks: object }>(page, "check"))[0]?.marks ?? {}).length).toBe(2);
   await page.reload();
   await expect(page.getByTestId("check-app")).toHaveValue("Pattern Keeper (Android)");
   await expect(page.getByText("2 of 26 checked")).toBeVisible();
@@ -54,7 +56,7 @@ test("the check page: a file per tab, the chart and the list pick each other, ma
 
 test("the first .oxs export: a tip on checking your app, once; ☰ leads to the check", async ({ page }) => {
   await openEditor(page);
-  await page.evaluate(() => localStorage.removeItem("stitchwork.tipSeen.oxsCheck"));
+  await page.evaluate(() => localStorage.removeItem("xbird.tipSeen.oxsCheck"));
   const save = async () => {
     const download = page.waitForEvent("download");
     await exportAction(page, "Open Cross Stitch file (.oxs)");
@@ -83,21 +85,8 @@ test("the editor menu opens the check page in the same tab", async ({ page }) =>
   expect(page.context().pages()).toHaveLength(1);
 });
 
-/** Signed in, as far as the page can tell: the session and the account's checks answered here (`checks`: null — the account can't be reached). */
-async function signedInWith(page: import("@playwright/test").Page, checks: { list: unknown[] | null; saved: unknown[] }) {
-  // the rest of the account: empty (the real server would say nobody is signed in, and the app would believe it)
-  await page.route("**/api/**", (r) => r.fulfill({ json: [] }));
-  await page.route("**/api/auth/get-session*", (r) => r.fulfill({ json: { session: { id: "s", userId: "u", expiresAt: new Date(Date.now() + 864e5).toISOString() }, user: { id: "u", email: "e2e@example.com", name: "", emailVerified: true } } }));
-  await page.route("**/api/checks", (r) => (checks.list ? r.fulfill({ json: checks.list }) : r.fulfill({ status: 500, body: "" })));
-  await page.route("**/api/checks/*", (r) => {
-    if (r.request().method() === "PUT") checks.saved.push(r.request().postDataJSON());
-    return r.fulfill({ status: 204 });
-  });
-}
-
 test("signed in: the page is a tab of the top bar; the .oxs can be checked in several apps, kept in the account", async ({ page }) => {
-  const checks = { list: [] as unknown[], saved: [] as unknown[] };
-  await signedInWith(page, checks);
+  const account = await signedInAccount(page.context());
   await page.goto("/en/check?file=oxs");
   await expect(page.getByRole("link", { name: "App check" })).toHaveAttribute("aria-current", "page");
   // no "sign in to keep several" — and no suggestions on the app's name
@@ -106,8 +95,7 @@ test("signed in: the page is a tab of the top bar; the .oxs can be checked in se
   await page.getByTestId("check-app").fill("Хрестики");
   await page.getByTestId("check-item-1").click();
   await page.getByTestId("check-ok").click();
-  await expect.poll(() => checks.saved.length).toBeGreaterThan(0);
-  expect(checks.saved.at(-1)).toMatchObject({ kind: "oxs", app: "Хрестики", marks: { dmc310: { v: "ok" } } });
+  await expect.poll(() => [...account.server.items("check").values()].at(-1)).toMatchObject({ kind: "oxs", app: "Хрестики", marks: { dmc310: { v: "ok" } } });
   // another app, alongside
   await page.getByTestId("check-new").click();
   await page.getByTestId("check-app").fill("Ruta Stitch");
@@ -117,13 +105,16 @@ test("signed in: the page is a tab of the top bar; the .oxs can be checked in se
   await expect(page.getByTestId("check-problem")).toHaveCount(0);
 });
 
-test("signed in, the account can't be reached: said so, marks kept in this browser — not asked to sign in", async ({ page }) => {
-  await signedInWith(page, { list: null, saved: [] });
+test("signed in, the account can't be reached: said so, marks kept on this device — not asked to sign in", async ({ page }) => {
+  await signedInAccount(page.context());
+  await page.route("**/api/sync/pull*", (r) => r.fulfill({ status: 500, body: "" }));
   await page.goto("/en/check?file=oxs");
   await expect(page.getByTestId("check-problem")).toContainText("can't be reached in your account");
   await expect(page.getByText(/Sign in.*to keep checks of several apps/)).toHaveCount(0);
   await page.getByTestId("check-item-2").click();
   await page.getByTestId("check-ok").click();
+  // on this device (the account's database here) before the reload
+  await expect.poll(async () => Object.keys((await localRecords<{ marks: object }>(page, "check", "xbird-u-u"))[0]?.marks ?? {}).length).toBe(1);
   await page.reload();
   await expect(page.getByText("1 of 75 checked")).toBeVisible();
 });

@@ -27,7 +27,7 @@ export function Select(props: Base & { children: ReactNode; value: string | numb
 export function Select<T extends string | number>({ size = "sm", label, error, testId, className, options, value, onChange, children, ...rest }: Base & { options?: readonly SelectOption<T>[]; value: T | string | number; onChange: (value: never) => void; children?: ReactNode }) {
   return (
     <select
-      className={cx(s.control, size === "md" && s.md, className)}
+      className={cx(s.control, size !== "sm" && s[size], className)}
       aria-label={label}
       aria-invalid={error || undefined}
       data-testid={testId}

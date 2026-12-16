@@ -40,12 +40,20 @@ export function TipOfTheDay() {
 
   useEffect(() => {
     if (!ready || busy || open) return;
+    let cancelled = false;
     const t = setTimeout(() => {
-      if (!tipDue(ed.tips.state, today()) || ed.state.tipCard) return;
-      if (!tipsInOrder(ed.tips.state, !!ed.state.account).length) return;
-      ed.store.setState({ tipCard: "auto" });
+      // another device's seen tips may have come in since the start
+      void ed.tips.refresh().then(() => {
+        if (cancelled) return;
+        if (!tipDue(ed.tips.state, today()) || ed.state.tipCard) return;
+        if (!tipsInOrder(ed.tips.state, !!ed.state.account).length) return;
+        ed.store.setState({ tipCard: "auto" });
+      });
     }, SETTLE_MS);
-    return () => clearTimeout(t);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [ed, ready, busy, open]);
 
   if (!open) return null;

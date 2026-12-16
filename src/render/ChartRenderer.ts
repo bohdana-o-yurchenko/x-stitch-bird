@@ -99,7 +99,7 @@ const reachCells = (z: number) => Math.ceil(Math.max(3 * z, 12) / z);
  * The chart on screen. The stitched chart (fabric, image behind, stitches, grid, lines) is kept in an offscreen
  * image and redrawn only where the pattern changed — tiles of cells after an edit, the uncovered strip after
  * panning, all of it after zooming or a change of view. Every frame copies it and draws what moves on top: hover,
- * previews, selection, underlay handles, rulers (ARCHITECTURE-REVIEW §1).
+ * previews, selection, underlay handles, rulers (archive/ARCHITECTURE-REVIEW §1).
  */
 export class ChartRenderer {
   private g: CanvasRenderingContext2D;

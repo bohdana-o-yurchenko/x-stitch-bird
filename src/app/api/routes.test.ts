@@ -22,8 +22,11 @@ vi.mock("@/server/access", async (orig) => ({
 }));
 vi.mock("@/server/items", async (orig) => ({
   ...(await orig<typeof import("@/server/items")>()),
-  listItems: vi.fn(async () => []),
-  changeItems: vi.fn(async () => true),
+  storedItems: vi.fn(async () => new Map()),
+}));
+vi.mock("@/server/sync", async (orig) => ({
+  ...(await orig<typeof import("@/server/sync")>()),
+  pushItem: vi.fn(async () => ({ ok: true, record: {} })),
 }));
 vi.mock("@/server/adminAccess", async (orig) => ({
   ...(await orig<typeof import("@/server/adminAccess")>()),
@@ -92,6 +95,11 @@ const routes: [string, () => Promise<Record<string, Handler>>, string[]][] = [
   ["/api/account", () => import("./account/route") as never, ["DELETE"]],
   ["/api/account/access", () => import("./account/access/route") as never, ["GET"]],
   ["/api/admin/access", () => import("./admin/access/route") as never, ["GET"]],
+  ["/api/admin/backfill", () => import("./admin/backfill/route") as never, ["POST"]],
+  ["/api/sync/pull", () => import("./sync/pull/route") as never, ["GET"]],
+  ["/api/patterns/batch", () => import("./patterns/batch/route") as never, ["POST"]],
+  ["/api/patterns/[id]/header", () => import("./patterns/[id]/header/route") as never, ["GET"]],
+  ["/api/sync/manifest", () => import("./sync/manifest/route") as never, ["GET"]],
   ["/api/admin/access/[id]", () => import("./admin/access/[id]/route") as never, ["PUT"]],
   ["/api/usage", () => import("./usage/route") as never, ["GET"]],
   ["/api/patterns", () => import("./patterns/route") as never, ["GET"]],
@@ -110,7 +118,6 @@ const routes: [string, () => Promise<Record<string, Handler>>, string[]][] = [
   ["/api/checks", () => import("./checks/route") as never, ["GET"]],
   ["/api/checks/[id]", () => import("./checks/[id]/route") as never, ["PUT", "DELETE"]],
   ["/api/tips", () => import("./tips/route") as never, ["GET", "PUT", "POST"]],
-  ["/api/items/[kind]", () => import("./items/[kind]/route") as never, ["GET", "PATCH"]],
   ["/api/items/[kind]/[id]", () => import("./items/[kind]/[id]/route") as never, ["PUT", "DELETE"]],
 ];
 
@@ -418,32 +425,26 @@ describe("access (SPEC §15.68): the user's own levels; plans and grants for adm
   });
 });
 
-describe("/api/items: one's own things by kind, behind the kind's role (SPEC §15.69, §15.79)", () => {
+describe("/api/items/[kind]/[id]: one's own things by kind, behind the kind's role (SPEC §15.69, §15.79)", () => {
   const own = { id: "fabric:own-abcd", maker: "Mine", line: "Aida", type: "aida", count: 14, code: "1", colourName: "", look: { hex: "#EEEEEE" } };
+  const base = { "x-base-rev": "0" };
   beforeEach(() => {
     session.user = { id: "u1", email: "a@b.c" };
   });
 
-  it("an unknown kind is 404; one's own fabrics need only a session", async () => {
-    const list = (await import("./items/[kind]/route")) as unknown as Record<string, Handler>;
-    expect((await list.GET!(req("GET"), ctx({ kind: "secrets" }))).status).toBe(404);
-    expect((await list.GET!(req("GET"), ctx({ kind: "fabric" }))).status).toBe(200);
-  });
-
-  it("saves only a clean one under its own id", async () => {
+  it("an unknown kind is refused; one's own fabrics need only a session — and only a clean one under its own id is pushed", async () => {
     const one = (await import("./items/[kind]/[id]/route")) as unknown as Record<string, Handler>;
-    const { changeItems } = await import("@/server/items");
-    expect((await one.PUT!(req("PUT", own), ctx({ kind: "fabric", id: "fabric:own-other" }))).status).toBe(400);
-    expect((await one.PUT!(req("PUT", { ...own, type: "silk" }), ctx({ kind: "fabric", id: own.id }))).status).toBe(400);
-    expect(changeItems).not.toHaveBeenCalled();
-    expect((await one.PUT!(req("PUT", own), ctx({ kind: "fabric", id: own.id }))).status).toBe(204);
-    expect(changeItems).toHaveBeenCalledWith("u1", "fabric", { put: [expect.objectContaining({ id: own.id, own: true })], remove: [] });
-    vi.mocked(changeItems).mockResolvedValueOnce(false);
-    expect((await one.PUT!(req("PUT", own), ctx({ kind: "fabric", id: own.id }))).status).toBe(409);
+    const { pushItem } = await import("@/server/sync");
+    expect((await one.PUT!(req("PUT", own, base), ctx({ kind: "secrets", id: own.id }))).status).toBe(400);
+    expect((await one.PUT!(req("PUT", own, base), ctx({ kind: "fabric", id: "fabric:own-other" }))).status).toBe(400);
+    expect((await one.PUT!(req("PUT", { ...own, type: "silk" }, base), ctx({ kind: "fabric", id: own.id }))).status).toBe(400);
+    expect((await one.PUT!(req("PUT", own), ctx({ kind: "fabric", id: own.id }))).status).toBe(400);
+    expect(pushItem).not.toHaveBeenCalled();
+    expect((await one.PUT!(req("PUT", own, base), ctx({ kind: "fabric", id: own.id }))).status).toBe(200);
+    expect(pushItem).toHaveBeenCalledWith("u1", "fabric", own.id, expect.objectContaining({ id: own.id, own: true }), 0, expect.anything());
   });
 
   it("the stash, the shopping list, projects and progress are stitching's: nothing without the role, all with it — Pro or not (BACKLOG B62)", async () => {
-    const list = (await import("./items/[kind]/route")) as unknown as Record<string, Handler>;
     const one = (await import("./items/[kind]/[id]/route")) as unknown as Record<string, Handler>;
     const { whoIs } = await import("@/server/access");
     const as = (grants: ("design" | "stitch")[], admin = false) => vi.mocked(whoIs).mockResolvedValue({ signedIn: true, admin, plan, grants });
@@ -451,14 +452,12 @@ describe("/api/items: one's own things by kind, behind the kind's role (SPEC §1
     try {
       for (const p of ["free", "pro"] as const) {
         plan = p;
-        for (const [grants, admin, allowed] of [[[], false, false], [["design"], false, false], [["design"], true, false], [["stitch"], false, true], [[], true, true]] as [("design" | "stitch")[], boolean, boolean][]) {
+        for (const [grants, admin, allowed] of [[[], false, false], [["design"], false, false], [["design"], true, false], [["stitch"], false, true], [[], true, false], [["design", "stitch"], true, true]] as [("design" | "stitch")[], boolean, boolean][]) {
           as(grants, admin);
           for (const kind of ["stash", "want", "project", "progress"]) {
-            expect([kind, (await list.GET!(req("GET"), ctx({ kind }))).status]).toEqual([kind, allowed ? 200 : 403]);
             // past the gate — on to what's sent (nothing that's one: refused as such)
-            expect([kind, (await one.PUT!(req("PUT", {}), ctx({ kind, id: "x" }))).status]).toEqual([kind, allowed ? 400 : 403]);
-            expect([kind, (await one.DELETE!(req("DELETE"), ctx({ kind, id: "x" }))).status]).toEqual([kind, allowed ? 204 : 403]);
-            expect([kind, (await list.PATCH!(req("PATCH", { put: [], remove: ["x"] }), ctx({ kind }))).status]).toEqual([kind, allowed ? 204 : 403]);
+            expect([kind, (await one.PUT!(req("PUT", {}, base), ctx({ kind, id: "x" }))).status]).toEqual([kind, allowed ? 400 : 403]);
+            expect([kind, (await one.DELETE!(req("DELETE", undefined, base), ctx({ kind, id: "x" }))).status]).toEqual([kind, allowed ? 200 : 403]);
           }
         }
       }

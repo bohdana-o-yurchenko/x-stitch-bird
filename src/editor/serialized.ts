@@ -12,7 +12,7 @@ interface Made {
 /**
  * The open pattern as its JSON document, made once per change however many savers want it (draft, saved patterns,
  * versions, live editing): `now()` on this thread, when it's needed at once (the page closing); `later()` off it
- * (ARCHITECTURE-REVIEW §1). The time spent grows without a new revision, so it's part of what's compared.
+ * (archive/ARCHITECTURE-REVIEW §1). The time spent grows without a new revision, so it's part of what's compared.
  */
 export class SerializedPattern {
   private made: Made | null = null;

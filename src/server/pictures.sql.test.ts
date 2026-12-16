@@ -1,3 +1,4 @@
+import { OVERSHOOT } from "@/core/access/room";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { serializePattern, type PatternFile } from "@/core/formats/json/serialize";
 import { createPattern } from "@/core/pattern/createPattern";
@@ -64,10 +65,13 @@ describe("what an account holds in photos (limit 1000 bytes here)", () => {
     expect(await pics.photoUsage(u1)).toBe(0);
   });
 
-  it("room: a picture fits up to the limit exactly, not a byte over", async () => {
+  it("room (D3): under the limit, the last picture may go over by at most 5 MB; once over, nothing more", async () => {
     await have(u1, A, 600, { ageHours: 0 });
     expect(await pics.photoRoom(u1, 400)).toEqual({ ok: true });
-    expect(await pics.photoRoom(u1, 401)).toEqual({ ok: false, used: 600, max: 1000 });
+    expect(await pics.photoRoom(u1, 400 + OVERSHOOT)).toEqual({ ok: true });
+    expect(await pics.photoRoom(u1, 401 + OVERSHOOT)).toEqual({ ok: false, used: 600, max: 1000 });
+    await have(u1, B, 400, { ageHours: 0 });
+    expect(await pics.photoRoom(u1, 1)).toEqual({ ok: false, used: 1000, max: 1000 });
   });
 });
 
@@ -84,7 +88,8 @@ describe("after the browser uploaded a picture", () => {
 
   it("one that doesn't fit is taken out of the bucket again, and not recorded", async () => {
     await have(u1, A, 800, { ageHours: 0 });
-    bucket.files.set(key(u1, B), { size: 300, contentType: "image/png" });
+    // past the 5 MB the last one may go over (D3)
+    bucket.files.set(key(u1, B), { size: 201 + OVERSHOOT, contentType: "image/png" });
     expect(await pics.confirmPicture(u1, B)).toEqual({ ok: false, used: 800, max: 1000 });
     expect(bucket.files.has(key(u1, B))).toBe(false);
     expect(await db.sql`select id from pictures`).toEqual([{ id: A }]);

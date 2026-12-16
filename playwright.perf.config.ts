@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 /**
- * Drawing speed in a real browser with the CPU slowed down (docs/ARCHITECTURE-REVIEW.md §1). Runs against a server
+ * Drawing speed in a real browser with the CPU slowed down (docs/archive/ARCHITECTURE-REVIEW.md §1). Runs against a server
  * already started on PERF_URL (default: the e2e port), e.g. `pnpm build && pnpm start --port 3200`, then
  * `pnpm test:perf`. Not part of `pnpm test` or the e2e run: timings depend on the machine.
  */

@@ -1,78 +1,76 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { SpecialDef } from "@/core/pattern/types";
 
-/** The account, in memory: what /api/specials keeps. */
-const cloud = vi.hoisted(() => ({ list: new Map<string, unknown>(), reachable: true }));
-vi.mock("@/persistence/cloud/accountSpecials", () => ({
-  accountSpecialApi: {
-    list: async () => (cloud.reachable ? [...cloud.list.values()] : null),
-    save: async (d: { id: string }) => (cloud.reachable ? (cloud.list.set(d.id, d), true) : false),
-    remove: async (id: string) => (cloud.reachable ? cloud.list.delete(id) || true : false),
-  },
-}));
-const { account } = await import("@/persistence/cloud/accountPatterns");
-const lib = await import("./specialsLibrary");
+/*
+ * One's own special stitches on the records (B68 step B, §7.1, §15.7): the guest's database signed out, the account's
+ * signed in; the old localStorage copy read once; a guest's adopted at sign-in — the same drawing not twice — and the
+ * guest's database emptied once the account has them.
+ */
 
 function storage() {
   const data = new Map<string, string>();
-  return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), removeItem: (k: string) => void data.delete(k) };
+  return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), removeItem: (k: string) => void data.delete(k), get length() { return data.size; }, key: (i: number) => [...data.keys()][i] ?? null, data };
 }
+const local = storage();
+vi.stubGlobal("localStorage", local);
+
+const { memoryServer, memoryStores } = await import("../../tests/support/memoryAccount");
+const { accountSync } = await import("./sync/account");
+const lib = await import("./specialsLibrary");
+
 const tick = (id: string, x = 0): SpecialDef => ({ id, name: `Tick ${id}`, w: 1, h: 1, lines: [{ x1: x, y1: 0.5, x2: 0.5, y2: 1 }] });
-const settle = () => new Promise((r) => setTimeout(r, 0));
-const names = (list: SpecialDef[]) => list.map((d) => d.id).sort();
+const ids = (list: SpecialDef[]) => list.map((d) => d.id).sort();
+const sync = async () => {
+  for (let i = 0; i < 3; i++) await accountSync.get().engine!.sync();
+};
 
-beforeEach(() => {
-  vi.stubGlobal("localStorage", storage());
-  cloud.list.clear();
-  cloud.reachable = true;
-  account.signedIn = false;
-});
-afterEach(() => vi.unstubAllGlobals());
-
-describe("your own special stitches, signed in and out (SPEC §15.62)", () => {
-  it("signed out: kept in this browser only", async () => {
-    lib.keepInLibrary(tick("own:a"));
-    await settle();
-    expect(cloud.list.size).toBe(0);
-    expect(names(await lib.syncLibrary())).toEqual(["own:a"]);
+describe("your own special stitches (SPEC §15.62, on the records)", () => {
+  it("signed out: the old copy in this browser is read once into the guest's database, the key removed; new ones kept there", async () => {
+    local.setItem("xbird.mySpecials", JSON.stringify([tick("own:old")]));
+    await accountSync.use(null);
+    expect(ids(await lib.syncLibrary())).toEqual(["own:old"]);
+    expect(local.getItem("xbird.mySpecials")).toBeNull();
+    lib.keepInLibrary(tick("own:a", 0.5));
+    expect(ids(lib.savedLibrary())).toEqual(["own:a", "own:old"]);
+    await vi.waitFor(async () => expect((await memoryStores.get("guest")!.load()).records).toHaveLength(2));
+    expect(memoryServer.items("special").size).toBe(0);
   });
 
-  it("signed in: the account's come down; ones drawn here signed out go up", async () => {
-    lib.keepInLibrary(tick("own:here"));
-    cloud.list.set("own:there", tick("own:there", 0.5));
-    account.signedIn = true;
-    expect(names(await lib.syncLibrary())).toEqual(["own:here", "own:there"]);
-    expect([...cloud.list.keys()].sort()).toEqual(["own:here", "own:there"]);
+  it("signing in: the guest's are adopted — one the account has (the same drawing) isn't copied — and the guest's copy goes", async () => {
+    memoryServer.push("special", "own:theirs", tick("own:theirs") as never, 0, ["seed"], "seed");
+    // the guest's "own:old" is the same drawing as the account's: that one
+    memoryServer.push("special", "own:same", { ...tick("own:same"), lines: tick("own:old").lines } as never, 0, ["seed2"], "seed");
+    await accountSync.use("u1");
+    await vi.waitFor(async () => {
+      await sync();
+      expect([...memoryServer.items("special").keys()].sort()).toEqual(["own:a", "own:same", "own:theirs"]);
+    });
+    await vi.waitFor(async () => expect((await memoryStores.get("guest")!.load()).records).toEqual([]));
+    expect(ids(lib.savedLibrary())).toEqual(["own:a", "own:same", "own:theirs"]);
   });
 
-  it("signed in, a change or a delete goes to the account at once; one deleted on another device goes here too", async () => {
-    account.signedIn = true;
-    lib.keepInLibrary(tick("own:a"));
-    lib.keepInLibrary(tick("own:b", 0.5));
-    await settle();
-    expect(cloud.list.size).toBe(2);
-    lib.dropFromLibrary("own:a");
-    await settle();
-    expect([...cloud.list.keys()]).toEqual(["own:b"]);
-    // deleted elsewhere
-    cloud.list.delete("own:b");
-    expect(await lib.syncLibrary()).toEqual([]);
+  it("signed in: a change and a delete go to the account; one deleted on another device goes here too", async () => {
+    lib.keepInLibrary({ ...tick("own:a"), name: "Renamed" });
+    lib.dropFromLibrary("own:theirs");
+    await vi.waitFor(async () => {
+      await sync();
+      expect(memoryServer.items("special").get("own:a")).toMatchObject({ name: "Renamed" });
+      expect(memoryServer.items("special").has("own:theirs")).toBe(false);
+    });
+    memoryServer.push("special", "own:same", null, memoryServer.rows.get("special/own:same")!.rev, ["elsewhere"], "phone");
+    await sync();
+    expect(ids(lib.savedLibrary())).toEqual(["own:a"]);
   });
 
-  it("the account out of reach: this browser's copy, untouched", async () => {
-    lib.keepInLibrary(tick("own:a"));
-    account.signedIn = true;
-    cloud.reachable = false;
-    expect(names(await lib.syncLibrary())).toEqual(["own:a"]);
-  });
-
-  it("signing out: the account's leave this browser; ones never in the account stay", async () => {
-    account.signedIn = true;
-    cloud.list.set("own:there", tick("own:there"));
-    await lib.syncLibrary();
-    account.signedIn = false;
-    lib.keepInLibrary(tick("own:here", 0.5));
-    lib.forgetAccountSpecials();
-    expect(names(lib.savedLibrary())).toEqual(["own:here"]);
+  it("signed in, an old copy's stitches the account already had (the synced list) aren't put again", async () => {
+    local.setItem("xbird.mySpecials", JSON.stringify([tick("own:a"), tick("own:fresh", 1)]));
+    local.setItem("xbird.mySpecialsSynced", JSON.stringify(["own:a"]));
+    await accountSync.use("u2");
+    await vi.waitFor(async () => {
+      await sync();
+      expect(local.getItem("xbird.mySpecials")).toBeNull();
+      expect(memoryServer.items("special").get("own:a")).toMatchObject({ name: "Renamed" });
+      expect(memoryServer.items("special").has("own:fresh")).toBe(true);
+    });
   });
 });

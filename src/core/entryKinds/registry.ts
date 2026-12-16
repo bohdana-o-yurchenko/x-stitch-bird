@@ -55,7 +55,7 @@ export const isPointBead = (e: Pick<KeyEntry, "t" | "st">): boolean => hasBeads(
 type EntryLike = Pick<KeyEntry, "t" | "st">;
 
 /**
- * Entries placed unlike the rest of their kind, first match wins (ARCHITECTURE-REVIEW §2). A new way of placing an
+ * Entries placed unlike the rest of their kind, first match wins (archive/ARCHITECTURE-REVIEW §2). A new way of placing an
  * existing kind is one more rule here, its layer and its tool (editor/tools/registry PLACEMENT_TOOLS).
  */
 export const PLACEMENT_RULES: readonly { when: (e: EntryLike) => boolean; placement: Placement; layer: LayerId }[] = [

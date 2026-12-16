@@ -1,98 +1,70 @@
 import { libraryColor } from "@/core/catalog/catalog";
 import { plan, type Plan } from "@/core/projects/plan";
-import { withDate, withEvent, type Project, type ProjectFile, type Status } from "@/core/projects/projects";
+import { newCheckId } from "@/core/projects/extras";
+import { withDate, withEvent, type CheckItem, type Project, type ProjectFile, type Status } from "@/core/projects/projects";
 import type { Undo } from "./orders";
 import { today } from "@/core/projects/progress";
 import { stashStore } from "./stash";
 import { wantsStore } from "./wants";
 import type { PatternSummary } from "@/persistence";
-import { account, accountItems, accountPictureApi } from "@/persistence";
+import { account, accountPictureApi, localImages, pictureOutbox } from "@/persistence";
+import { recordStore, type RecordState } from "./sync/recordStore";
+import { progressStore } from "./progress";
 import { imageId } from "@/persistence/blobs";
 import { downscaleToBlob, loadImage } from "@/platform/images";
+import { decodablePicture } from "@/platform/pictures";
+import { checkBytes, notePicture } from "./room";
 
 /*
- * Projects in this page (SPEC §15.71): read once per account; a change is saved at once (projects change seldom).
- * Their needs are worked out from the pattern when it has changed since (`needsAt`).
+ * Projects (SPEC §15.71). Their needs are worked out from the pattern when it has changed since (`needsAt`).
  */
 
-const api = accountItems("project");
-type Listener = () => void;
-
-export interface ProjectsState {
-  items: ReadonlyMap<string, Project> | null;
-  failed: boolean;
-}
-
-let state: ProjectsState = { items: null, failed: false };
-/** One save at a time per project, each sending the latest: a change while one is on its way follows it. */
-const saving = new Map<string, Promise<boolean>>();
-function save(id: string): Promise<boolean> {
-  const before = saving.get(id) ?? Promise.resolve(true);
-  const done = before.then(async () => {
-    const p = state.items?.get(id);
-    if (!p) return false;
-    const ok = await api.save(p);
-    if (!ok) emit({ failed: true });
-    return ok;
-  });
-  saving.set(id, done);
-  return done;
-}
-let user: string | null = null;
-const listeners = new Set<Listener>();
-const emit = (next: Partial<ProjectsState>) => {
-  state = { ...state, ...next };
-  listeners.forEach((l) => l());
+/** Projects on the records engine (B68 step B): an edit sends only what it changed; their needs stay on this device (§7.4). */
+export type ProjectsState = RecordState<Project>;
+const store = recordStore<Project>("project", { local: ["needs", "needsAt"] });
+export const projectsStore = {
+  ...store,
+  /**
+   * Removes a project, and its days of progress with it (the account does the same). Gives back its Undo — the
+   * project and every one of its days put back as they were — or null when it wasn't removed.
+   */
+  async remove(id: string): Promise<Undo | null> {
+    const full = store.get().items?.get(id);
+    // the needs stay on this device (§7.4): worked out again when the project is back
+    const { needs, needsAt, ...was } = full ?? ({} as Project);
+    void needs;
+    void needsAt;
+    const days = [...(progressStore.get().byProject?.get(id) ?? [])];
+    if (!full) return null;
+    if (!(await store.applyMany([{ id, change: "project.remove", args: [] }, ...days.map((d) => ({ kind: "progress" as const, id: d.id, change: "progress.remove", args: [] }))]))) return null;
+    return () => store.applyMany([{ id, change: "project.put", args: [was] }, ...days.map((d) => ({ kind: "progress" as const, id: d.id, change: "progress.put", args: [d] }))]);
+  },
 };
 
-export const projectsStore = {
-  subscribe(l: Listener): () => void {
-    listeners.add(l);
-    return () => listeners.delete(l);
+/**
+ * A project's checklist (premobile §2): each action is a named change on one item — two devices changing different
+ * items both keep theirs — and gives back its Undo: the inverse named change.
+ */
+const itemOf = (id: string, itemId: string) => projectsStore.get().items?.get(id)?.checklist?.find((x) => x.id === itemId);
+const apply = (id: string, change: string, ...args: unknown[]) => store.applyMany([{ id, change: `project.${change}`, args }]);
+export const checklist = {
+  /** An item added at the end (nothing for an empty text). */
+  async add(id: string, text: string): Promise<Undo | null> {
+    const item: CheckItem = { id: newCheckId(), text: text.trim() };
+    if (!item.text || !projectsStore.get().items?.has(id) || !(await apply(id, "checklistAdd", item))) return null;
+    return () => apply(id, "checklistRemove", item.id);
   },
-  get: (): ProjectsState => state,
-  /** Reads again after it couldn't be read (Try again). */
-  reload() {
-    if (!state.failed || !user) return;
-    const who = user;
-    user = null;
-    projectsStore.load(who);
+  /** An item's text or marks (`done` takes `ordered` off). */
+  async set(id: string, itemId: string, fields: { text?: string; done?: boolean; ordered?: boolean }): Promise<Undo | null> {
+    const was = itemOf(id, itemId);
+    if (!was || !(await apply(id, "checklistSet", itemId, fields))) return null;
+    return () => apply(id, "checklistSet", itemId, { text: was.text, done: !!was.done, ordered: !!was.ordered });
   },
-  load(next: string | null) {
-    if (next === user) return;
-    user = next;
-    emit({ items: null, failed: false });
-    if (!next) return;
-    // the session says who is signed in: storage may not have been told yet by the page
-    account.signedIn = true;
-    void api.list().then((list) => {
-      if (user !== next) return;
-      emit(list ? { items: new Map(list.map((p) => [p.id, p])) } : { failed: true });
-    });
-  },
-  /** Saves a new project (or one replaced whole); false when it couldn't be. */
-  async put(p: Project): Promise<boolean> {
-    if (!state.items) return false;
-    emit({ items: new Map(state.items).set(p.id, p) });
-    return save(p.id);
-  },
-  /**
-   * Changes a project: `change` applies to the latest one here (two changes in a row never undo each other), shown at
-   * once, saved in order. Resolves when its save is done: false when it couldn't be.
-   */
-  update(id: string, change: Partial<Project> | ((p: Project) => Project)): Promise<boolean> {
-    const was = state.items?.get(id);
-    if (!was) return Promise.resolve(false);
-    const next = typeof change === "function" ? change(was) : { ...was, ...change };
-    emit({ items: new Map(state.items!).set(id, next) });
-    return save(id);
-  },
-  async remove(id: string): Promise<boolean> {
-    if (!state.items || !(await api.remove(id))) return false;
-    const items = new Map(state.items);
-    items.delete(id);
-    emit({ items });
-    return true;
+  /** An item taken out; its Undo puts it back where it was. */
+  async remove(id: string, itemId: string): Promise<Undo | null> {
+    const was = itemOf(id, itemId), at = projectsStore.get().items?.get(id)?.checklist?.findIndex((x) => x.id === itemId) ?? -1;
+    if (!was || !(await apply(id, "checklistRemove", itemId))) return null;
+    return () => apply(id, "checklistAdd", was, at);
   },
 };
 
@@ -131,39 +103,62 @@ export const stashLook = {
 };
 
 /**
- * A kit's photo for a project without a pattern (SPEC §15.71): made at most 1200 px on its long side and kept in the
- * account like a pattern's photos (it counts toward their room). Its id, or why not.
+ * Keeps a picture on this device at once (marked waiting for the account), counted in the room, and sends it behind
+ * (mobile plan 1.3): the project shows from the local copy; offline, it goes up on reconnect. False when it couldn't
+ * be kept here.
  */
-export async function uploadProjectPhoto(file: Blob): Promise<{ id: string } | { used: number; max: number } | null> {
+async function keepForAccount(blob: Blob, id: string): Promise<boolean> {
+  if (!account.signedIn) return false;
   try {
-    const blob = await downscaleToBlob(await loadImage(file), 1200, 0.85);
+    await localImages.put(blob, { kept: true, pending: true });
+  } catch {
+    return false;
+  }
+  notePicture(id, blob.size);
+  // behind: whatever it answers, the picture waits here until it is in the account
+  void pictureOutbox.send().catch(() => {});
+  return true;
+}
+
+/**
+ * A kit's photo for a project without a pattern (SPEC §15.71): made at most 1200 px on its long side and kept in the
+ * account like a pattern's photos (it counts toward their room). Its id, or why not. Added at once on this device,
+ * sent behind (offline too, 1.3).
+ */
+export async function uploadProjectPhoto(file: Blob): Promise<{ id: string } | Full | null> {
+  try {
+    // a TIFF or HEIC drawn by this browser first, where it can (quick wins QW3)
+    const blob = await downscaleToBlob(await loadImage(await decodablePicture(file)), 1200, 0.85);
     const id = await imageId(blob);
-    const done = await accountPictureApi.upload(id, blob);
-    if (done === true) {
-      urls.set(id, URL.createObjectURL(blob));
-      return { id };
-    }
-    return done || null;
+    // no room in the account: said before anything is sent (QW5), offline too
+    const room = await checkBytes(blob.size, id);
+    if (!room.ok) return { used: room.used, max: room.max, size: blob.size };
+    if (!(await keepForAccount(blob, id))) return null;
+    urls.set(id, URL.createObjectURL(blob));
+    return { id };
   } catch {
     return null;
   }
 }
 
-/** A pattern file kept for a project (SPEC §15.88), as it came. Its id, or why not: no room, or not sent. */
-export async function uploadProjectFile(file: Blob): Promise<{ id: string } | { used: number; max: number } | null> {
+/** No room in the account for it (SPEC §15.35): what it uses, its most, and what this needed. */
+export type Full = { used: number; max: number; size?: number };
+
+/** A pattern file kept for a project (SPEC §15.88), as it came. Its id, or why not: no room, or not kept. Offline too (1.3). */
+export async function uploadProjectFile(file: Blob): Promise<{ id: string } | Full | null> {
   const blob = new Blob([file], { type: "application/octet-stream" }), id = await imageId(blob).catch(() => null);
-  const done = id ? await accountPictureApi.upload(id, blob).catch(() => false) : false;
-  if (done === true) {
-    files.set(id!, blob);
-    return { id: id! };
-  }
-  return done || null;
+  const room = await checkBytes(blob.size, id ?? undefined);
+  if (!room.ok) return { used: room.used, max: room.max, size: blob.size };
+  if (!id || !(await keepForAccount(blob, id))) return null;
+  files.set(id, blob);
+  return { id };
 }
 /** Project files read in this tab: not downloaded twice. */
 const files = new Map<string, Blob>();
 /** A project's file; null when the account can't be reached. */
 export async function projectFile(f: Pick<ProjectFile, "id">): Promise<Blob | null> {
-  const blob = files.get(f.id) ?? (await accountPictureApi.download(f.id));
+  // this device's copy first (added offline, or kept for offline), then the account's
+  const blob = files.get(f.id) ?? (await localImages.get(f.id).catch(() => null)) ?? (await accountPictureApi.download(f.id));
   if (blob) files.set(f.id, blob);
   return blob;
 }
@@ -173,8 +168,13 @@ const urls = new Map<string, string>();
 export async function projectPhotoUrl(id: string): Promise<string | null> {
   const had = urls.get(id);
   if (had) return had;
-  const blob = await accountPictureApi.download(id);
-  if (!blob) return null;
+  // this device's copy first (the installed app keeps every one, B68 §15); a download is kept for next time
+  let blob = await localImages.get(id).catch(() => null);
+  if (!blob) {
+    blob = await accountPictureApi.download(id);
+    if (!blob) return null;
+    void localImages.put(blob, { kept: true }).catch(() => {});
+  }
   const url = URL.createObjectURL(blob);
   urls.set(id, url);
   return url;

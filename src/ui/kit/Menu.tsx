@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { buttonClass } from "./Button";
 import { cx } from "./cx";
@@ -10,12 +10,12 @@ import s from "./menu.module.css";
 
 /**
  * A menu entry: an action, a submenu (`items`), "-" for a separator, a group's `heading`, or a ready-made row (`node`,
- * such as the theme switcher). `hint` is a second, muted line; `id` names it for the quick-start guide
+ * such as the theme switcher). `hint` is a second, muted line, `aside` a muted word at the right; `id` names it for the quick-start guide
  * (`data-guide="menu:<id>"`), which can open the menu on it. `checked`: one of a choice (a ✓ by the one chosen; the
- * menu is then a list of radios).
+ * menu is then a list of radios). `danger`: removes something.
  */
 export type MenuItem =
-  | { label: string; hint?: string; onClick?: () => void; disabled?: boolean; items?: MenuItem[]; id?: string; checked?: boolean; testId?: string }
+  | { label: string; hint?: string; aside?: string; onClick?: () => void; disabled?: boolean; items?: MenuItem[]; id?: string; checked?: boolean; danger?: boolean; testId?: string }
   | { node: ReactNode; id: string }
   | { heading: string; id: string }
   | "-";
@@ -33,7 +33,7 @@ function moveFocus(list: HTMLElement, key: string) {
 }
 
 /** `reveal`: ids of submenus to open, outermost first (the guide pointing at an option deep in the menu). */
-function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leaving }: { items: MenuItem[]; pos: PopoverPos; onDone: (refocus: boolean) => void; onBack?: () => void; testId?: string; reveal?: string[]; focusFirst?: boolean; leaving?: boolean }) {
+function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leaving, size }: { items: MenuItem[]; pos: PopoverPos; onDone: (refocus: boolean) => void; onBack?: () => void; testId?: string; reveal?: string[]; focusFirst?: boolean; leaving?: boolean; size?: "md" | "lg" }) {
   const [sub, setSub] = useState<{ index: number; pos: PopoverPos; focus: boolean } | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const revealKey = reveal?.join("/");
@@ -68,7 +68,7 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leav
   };
   return (
     <>
-      <div ref={list} className={cx(s.menu, leaving ? motion.popOut : motion.popIn)} role="menu" data-testid={leaving ? undefined : testId} style={popoverStyle(pos)} onKeyDown={onKeyDown} inert={leaving || undefined} aria-hidden={leaving || undefined}>
+      <div ref={list} className={cx(s.menu, size === "lg" && s.lg, leaving ? motion.popOut : motion.popIn)} role="menu" data-testid={leaving ? undefined : testId} style={popoverStyle(pos)} onKeyDown={onKeyDown} inert={leaving || undefined} aria-hidden={leaving || undefined}>
         {items.map((i, n) =>
           i === "-" ? (
             <hr key={n} className={s.sep} />
@@ -89,7 +89,7 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leav
               aria-expanded={i.items ? sub?.index === n : undefined}
               disabled={i.disabled}
               data-guide={i.id && `menu:${i.id}`}
-              className={cx(i.items && s.hasSub, sub?.index === n && s.subOpen)}
+              className={cx(i.items && s.hasSub, sub?.index === n && s.subOpen, i.danger && s.danger)}
               onPointerEnter={(e) => (i.items ? openSub(n, e.currentTarget) : setSub(null))}
               onClick={(e) => {
                 if (i.items) return openSub(n, e.currentTarget, e.detail === 0);
@@ -98,6 +98,7 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leav
               }}
             >
               <span>{i.label}</span>
+              {i.aside && <span className={s.aside}>{i.aside}</span>}
               {i.hint && <small>{i.hint}</small>}
             </button>
           ),
@@ -115,6 +116,7 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leav
             at?.focus();
           }}
           reveal={reveal?.slice(1)}
+          size={size}
         />
       )}
     </>
@@ -127,9 +129,10 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leav
  * scroll and resize; closes on outside click or Esc. Keyboard: Enter / ↓ open it on the first item, ↑ ↓ Home End move,
  * → opens a submenu, ← goes back, Esc closes and returns to the button.
  *
- * `className`: the button's look (`buttonClass()`, `iconButtonClass({ kind: "more" })`…).
+ * `className`: the button's look (`buttonClass()`, `iconButtonClass({ kind: "more" })`…). `context`: a right-click or long
+ * press on the button's row (`tr`, `[data-row]`) opens it too.
  */
-export function Menu({ label, title, items, className, reveal, testId, menuTestId }: { label: ReactNode; title?: string; className?: string; items: MenuItem[]; reveal?: string[] | null; testId?: string; menuTestId?: string }) {
+export function Menu({ label, title, items, className, reveal, testId, menuTestId, size, context, name }: { label: ReactNode; /** The button's name, where its label is a sign (⋯). */ name?: string; title?: string; className?: string; items: MenuItem[]; reveal?: string[] | null; testId?: string; menuTestId?: string; /** lg: every item a touch target. */ size?: "md" | "lg"; context?: boolean }) {
   /** Opened by the user; the guide can also hold it open (`reveal`), and then outside clicks don't close it. */
   const [manual, setManual] = useState<false | "pointer" | "keys">(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -146,6 +149,19 @@ export function Menu({ label, title, items, className, reveal, testId, menuTestI
     place();
     setManual(how);
   };
+  useEffect(() => {
+    const row = context ? button.current?.closest<HTMLElement>("tr, [data-row]") : null;
+    if (!row) return;
+    const onContext = (e: MouseEvent) => {
+      // a field or a link keeps the browser's own menu
+      if ((e.target as Element).closest("input, textarea, select, a, [contenteditable=true]")) return;
+      e.preventDefault();
+      place();
+      setManual("pointer");
+    };
+    row.addEventListener("contextmenu", onContext);
+    return () => row.removeEventListener("contextmenu", onContext);
+  }, [context, place]);
   const done = (refocus: boolean) => {
     setManual(false);
     if (refocus) button.current?.focus({ preventScroll: true });
@@ -157,6 +173,7 @@ export function Menu({ label, title, items, className, reveal, testId, menuTestI
         type="button"
         className={className ?? buttonClass()}
         title={title}
+        aria-label={name}
         aria-haspopup="menu"
         aria-expanded={open}
         data-testid={testId}
@@ -172,7 +189,7 @@ export function Menu({ label, title, items, className, reveal, testId, menuTestI
       </button>
       {shown && pos && createPortal(
         <div onKeyDown={(e) => e.key === "Escape" && done(true)} style={{ display: "contents" }}>
-          <MenuList key={revealKey ?? ""} items={items} pos={pos} onDone={done} testId={menuTestId} reveal={reveal ?? undefined} focusFirst={manual === "keys"} leaving={leaving} />
+          <MenuList key={revealKey ?? ""} items={items} pos={pos} onDone={done} testId={menuTestId} reveal={reveal ?? undefined} focusFirst={manual === "keys"} leaving={leaving} size={size} />
         </div>,
         document.body,
       )}

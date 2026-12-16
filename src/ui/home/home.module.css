@@ -51,21 +51,6 @@
   background: var(--surface);
   font-weight: 600;
 }
-/* the Shopping tab's count of orders on their way (BACKLOG B61) */
-.tabCount {
-  display: inline-block;
-  min-width: 17px;
-  margin-left: 5px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: var(--sel);
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 17px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
 .spacer {
   flex: 1;
 }
@@ -92,6 +77,13 @@
   display: flex;
   flex-direction: column;
   gap: 28px;
+}
+/* a main page's list ruled off from what's stacked above it (the card to continue, those in focus, a notice); a list
+   with nothing above it (beside the brands: Floss, Beads, Fabrics, Stitches) has neither the line nor its room — its
+   head level with the columns beside it */
+.main > * + section > [data-list-head] {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }
 
 /*

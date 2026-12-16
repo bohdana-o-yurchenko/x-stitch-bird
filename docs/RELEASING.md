@@ -40,6 +40,9 @@ for people who used an older version; brand-new users get the quick-start guide 
    ```
    Optional GitHub release page: `gh release create v1.1.0 --title "v1.1.0" --notes "…"` (or from the tag on GitHub).
 6. Vercel deploys `main`. Open the site: **Menu ▸ What's new** shows the new version.
+7. One-offs after a deploy, when the release has them: **patterns' headers** (B68 step A, with migration 015) — signed
+   in as an admin, `fetch("/api/admin/backfill", { method: "POST" }).then((r) => r.json())` in the site's console,
+   again until `left` is 0 (a batch of 50 a call; running it more changes nothing).
 
 ## Compatibility rules (.xbird files and browser storage)
 
@@ -60,8 +63,24 @@ People keep their work in `.xbird` files and in the browser. Old files must keep
 - Files from a newer app are refused with a clear message ("made by a newer version — reload the page").
 - `tests/fixtures/xbird-v1.xbird` is a real version-1 file. **Never edit or regenerate it**;
   `src/core/formats/xbirdCompat.test.ts` makes sure it always opens.
-- The same care applies to what the browser stores (IndexedDB `stitchwork`, `stitchwork.*` localStorage keys):
-  read old shapes and upgrade them on load, as the image store already does for old data URLs.
+- The same care applies to what the browser stores (IndexedDB `stitchwork` → `xbird-*`, `xbird.*` localStorage keys,
+  and `stitchwork.*` — the old name — read once): read old shapes and upgrade them on load, as the image store already
+  does for old data URLs. The old name `stitchwork` (files' `app`, `.oxs` attributes, keys) is read for good (B68 §8.1).
+
+## Compatibility rules (apps not updated yet)
+
+After a release an installed app opens on its old build and **sends its waiting changes with the old code first**; a
+reloaded tab sends them with the new code. Both must work.
+
+- **`SCHEMA`** (`src/core/sync/schema.ts`): raise it only when old apps would read the data wrongly. An app that pulls
+  a newer number stops all sync until it's updated. An optional field never raises it (cleaners keep unknown fields).
+- **`XBIRD_VERSION`**: raise it only when old apps would draw the pattern wrong (they then refuse the file). An optional
+  field never raises it: pattern files keep unknown fields, at the top and in key entries.
+- **Named changes** (`src/core/changes/`): never rename or remove one — a new app redoes an old app's waiting entries by
+  name. `registry.test.ts` fails if a name goes.
+- **Sync routes**: their requests and answers keep their shape (`src/app/api/syncRoutes.contract.sql.test.ts`).
+- **Vercel Skew Protection** is off (checked 2026-12-10: not on the Hobby plan). Until it can be on, a tab left open
+  across a deploy may fail to load a page's script it hasn't loaded yet; a reload fixes it.
 
 **For the assistant:** before making a change that breaks these rules, stop and tell the user what would break and
 what the migration would be — don't make it silently.

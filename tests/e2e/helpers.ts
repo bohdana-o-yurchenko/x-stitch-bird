@@ -2,6 +2,26 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
 
+/**
+ * The editor as the page exposes it (`window.__xbird`, set in ui/EditorApp.tsx) — typed loosely, for what tests reach
+ * into; a test needing more casts it to its own shape.
+ */
+export interface XbirdHook {
+  doc: { id: string; w: number; h: number; spent: number; meta: Record<string, string | undefined>; key: ({ t: string } | null)[]; layers: { stitches: Uint16Array } };
+  state: { ready: boolean; tool: string; activeEntry: number; viewport: { zoom: number; offX: number; offY: number } };
+  viewport: { width: number; height: number; fit(): void };
+  store: { setState(s: object): void };
+  commands: { run(command: string, args?: unknown): Promise<unknown> };
+  underlay: { addFromFile(f: File): Promise<void> };
+  changed(): void;
+  setAccount(u: unknown): void;
+}
+declare global {
+  interface Window {
+    __xbird?: XbirdHook;
+  }
+}
+
 export const fixture = (name: string) => resolve(process.cwd(), "tests/fixtures", name);
 export const fixtureText = (name: string) => readFileSync(fixture(name), "utf8");
 export const fixtureDataUrl = (name: string) => `data:image/png;base64,${readFileSync(fixture(name)).toString("base64")}`;
@@ -13,17 +33,17 @@ export async function openEditor(page: Page, locale = "en", o: { firstVisit?: bo
   await page.goto(`/${locale}/editor`);
   // started up before storage is cleared: a page still starting would take the clearing for a first visit, open the
   // guide and mark it seen — and the page after the reload wouldn't show it
-  await page.waitForFunction(() => (window as unknown as { __stitchwork?: { state: { ready: boolean } } }).__stitchwork?.state.ready === true);
+  await page.waitForFunction(() => window.__xbird?.state.ready === true);
   await page.evaluate(async ([first, version]) => {
     localStorage.clear();
     // the quick-start guide, feature tips and "What's new" appear on their own; tests start past them unless they ask
     if (!first) {
-      for (const tour of ["guideSeen", "tipSeen.underlay", "tipSeen.reference", "tipSeen.autofill", "tipSeen.autofillReview", "tipSeen.keyEntry", "tipSeen.ownColours", "tipSeen.oxsCheck"]) localStorage.setItem(`stitchwork.${tour}`, "1");
-      localStorage.setItem("stitchwork.seenVersion", version);
+      for (const tour of ["guideSeen", "tipSeen.underlay", "tipSeen.reference", "tipSeen.autofill", "tipSeen.autofillReview", "tipSeen.keyEntry", "tipSeen.ownColours", "tipSeen.oxsCheck"]) localStorage.setItem(`xbird.${tour}`, "1");
+      localStorage.setItem("xbird.seenVersion", version);
       // …and past the tip of the day (its own test turns it on)
-      localStorage.setItem("stitchwork.tips", JSON.stringify({ v: 1, since: "2000-01-01", day: null, off: true, offAt: 0, shown: {}, used: {} }));
+      localStorage.setItem("xbird.tips", JSON.stringify({ v: 1, since: "2000-01-01", day: null, off: true, offAt: 0, shown: {}, used: {} }));
     }
-    await new Promise((r) => { const q = indexedDB.deleteDatabase("stitchwork"); q.onsuccess = q.onerror = q.onblocked = r; });
+    for (const name of ["stitchwork", "xbird-guest"]) await new Promise((r) => { const q = indexedDB.deleteDatabase(name); q.onsuccess = q.onerror = q.onblocked = r; });
   }, [!!o.firstVisit, APP_VERSION] as const);
   await page.reload();
   await expect(page.locator("[data-entry]").first()).toBeVisible();
@@ -32,7 +52,7 @@ export async function openEditor(page: Page, locale = "en", o: { firstVisit?: bo
 /** Screen position (page coordinates) of the centre of chart cell (x, y). */
 export async function cellPoint(page: Page, x: number, y: number) {
   return page.evaluate(([cx, cy]) => {
-    const ed = (window as unknown as { __stitchwork: { state: { viewport: { zoom: number; offX: number; offY: number } } } }).__stitchwork;
+    const ed = window.__xbird!;
     const r = document.querySelector("[data-testid=chart]")!.getBoundingClientRect();
     const { zoom, offX, offY } = ed.state.viewport;
     return { x: r.left + 26 + offX + (cx! + 0.5) * zoom, y: r.top + 26 + offY + (cy! + 0.5) * zoom };
@@ -40,7 +60,7 @@ export async function cellPoint(page: Page, x: number, y: number) {
 }
 
 export const editorState = <T>(page: Page, fn: string): Promise<T> =>
-  page.evaluate(`(() => { const ed = window.__stitchwork; return (${fn})(ed); })()`) as Promise<T>;
+  page.evaluate(`(() => { const ed = window.__xbird; return (${fn})(ed); })()`) as Promise<T>;
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -92,10 +112,24 @@ export async function dragCells(page: Page, a: [number, number], b: [number, num
  */
 export async function pretendSignedIn(page: Page, email = "e2e@example.com") {
   await expect.poll(() => editorState<boolean>(page, "(ed) => ed.state.accountKnown")).toBe(true);
-  await page.evaluate((e) => (window as unknown as { __stitchwork: { setAccount(u: unknown): void } }).__stitchwork.setAccount({ id: "e2e", email: e }), email);
+  await page.evaluate((e) => window.__xbird!.setAccount({ id: "e2e", email: e }), email);
 }
 
 /** Waits for a thing's animations (its entrance, B65) to end: its box is then the one it keeps. */
 export async function settled(locator: Locator) {
   await locator.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))));
+}
+
+/** A kind's records in one of the page's local databases (B68: the guest's, signed out), as the person sees them. */
+export function localRecords<T = Record<string, unknown>>(page: Page, kind: string, db = "xbird-guest"): Promise<T[]> {
+  return page.evaluate(([k, name]) => new Promise<T[]>((resolve) => {
+    const open = indexedDB.open(name!);
+    open.onsuccess = () => {
+      const d = open.result;
+      if (!d.objectStoreNames.contains("records")) return resolve([]);
+      const all = d.transaction("records").objectStore("records").getAll();
+      all.onsuccess = () => resolve((all.result as { kind: string; server: T | null; view?: T | null }[]).filter((r) => r.kind === k).map((r) => (r.view !== undefined ? r.view : r.server)).filter((x): x is T => !!x));
+    };
+    open.onerror = () => resolve([]);
+  }), [kind, db] as const);
 }

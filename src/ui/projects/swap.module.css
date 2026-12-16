@@ -1,0 +1,100 @@
+/* replacing a colour (tables redesign, D1–D5) */
+.replaced {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.replaced small,
+.figures,
+.how,
+.name small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.figures {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.big,
+.dot {
+  flex: none;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line2);
+}
+.big {
+  width: 40px;
+  height: 40px;
+}
+.dot {
+  width: 24px;
+  height: 24px;
+}
+.as {
+  margin: 10px 0 0;
+  font-weight: 600;
+  font-size: 13px;
+}
+.title {
+  margin: 14px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.closest {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.option {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 90px 120px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.option:hover,
+.on {
+  background: var(--sel);
+}
+.name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.free {
+  justify-self: end;
+}
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 14px 0 8px;
+}
+/* its own scroll: the dialog keeps its height while filtering */
+.all {
+  height: 260px;
+  overflow: auto;
+}
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 24px;
+}
+.summary {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 13px;
+}

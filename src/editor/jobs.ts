@@ -4,7 +4,7 @@ type Pending = { resolve: (v: unknown) => void; reject: (e: Error) => void; req:
 
 /**
  * Runs the jobs of `workers/jobs` in one long-lived worker, in the order asked for; on the main thread where workers
- * aren't available (tests, old browsers) or the worker failed (ARCHITECTURE-REVIEW §1).
+ * aren't available (tests, old browsers) or the worker failed (archive/ARCHITECTURE-REVIEW §1).
  */
 export class JobRunner {
   private worker: Worker | null | undefined;

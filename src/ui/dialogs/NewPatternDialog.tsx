@@ -14,6 +14,8 @@ import { NO_LOCKS, PatternUsesForm, brandChoices, locksOf, usesOf } from "../thr
 import { PresetList, SavePreset, presetOf } from "../threads/Presets";
 import s from "./newPattern.module.css";
 import { NumberField, controlClass } from "../kit";
+import { NAME } from "@/core/text/limits";
+import { useFormat } from "../common/useFormat";
 
 /**
  * New pattern (SPEC §9.3, §15.63, §15.64, §15.67): wide, two columns. On the left the name and size (with the finished
@@ -39,6 +41,7 @@ export function NewPatternForm({ doc, inventory, signedIn, onCreate, onClose }: 
   onCreate: (o: NewPatternOptions) => void;
   onClose: () => void;
 }) {
+  const fmt = useFormat();
   const t = useTranslations("dialogs");
   const ed = useEditor();
   const tu = useTranslations("patternUses");
@@ -63,7 +66,7 @@ export function NewPatternForm({ doc, inventory, signedIn, onCreate, onClose }: 
     setUses(isBuiltInPreset(id) ? BUILT_IN_PRESETS[id] : mine.find((p) => p.id === id)?.uses ?? uses);
   };
   const choices = brandChoices(doc ?? { customs: {} }, inventory);
-  const ct = perInch(uses.fabric.count) || 14, cm = (n: number) => ((n / ct) * 2.54).toFixed(1);
+  const ct = perInch(uses.fabric.count) || 14, cm = (n: number) => fmt.number((n / ct) * 2.54, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const create = () => {
     // the next new pattern opens on it (not on Like this pattern: that's this one's)
     if (picked && picked !== "like") rememberPreset(picked);
@@ -86,7 +89,7 @@ export function NewPatternForm({ doc, inventory, signedIn, onCreate, onClose }: 
         <div className={s.left}>
           <label className={s.field}>
             <span className={s.label}>{t("name")}</span>
-            <input className={controlClass()} value={o.name} onChange={(e) => set({ ...o, name: e.target.value })} />
+            <input className={controlClass()} maxLength={NAME} value={o.name} onChange={(e) => set({ ...o, name: e.target.value })} />
           </label>
           <div className={s.field}>
             <span className={s.label}>{t("size")}</span>
@@ -109,6 +112,8 @@ export function NewPatternForm({ doc, inventory, signedIn, onCreate, onClose }: 
               ed.toast("patternUses.presetSaved", { name: p.name });
             }} />
             <p className={cx(ui.hint, s.later)} data-testid="new-later">{tu("changeLater")}</p>
+            {/* the colour and a real fabric are chosen in the editor (SPEC §15.69): said here so it's known they exist */}
+            <p className={cx(ui.hint, s.later)} data-testid="new-fabric-later">{tu.rich("fabricLater", { b: (c) => <b>{c}</b> })}</p>
           </div>
           {/* signed out, one pattern at a time: said before it replaces the open one */}
           {!signedIn && <p className={cx(ui.hint, s.foot)}>{t("newHintSignedOut")}</p>}

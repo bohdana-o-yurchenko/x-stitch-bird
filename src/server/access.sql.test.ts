@@ -21,17 +21,27 @@ beforeEach(async () => {
 });
 
 describe("who someone is, as the database says (SPEC §15.68)", () => {
-  it("a new account: free, no roles, not an admin — designing", async () => {
-    expect(await access.whoIs(u1)).toEqual({ signedIn: true, admin: false, plan: "free", grants: [] });
+  it("a new account: free, not an admin — given designing as a row the first time it's seen, never stitching", async () => {
+    expect(await db.sql`select feature from feature_grants where user_id = ${u1}`).toEqual([]);
+    expect(await access.whoIs(u1)).toEqual({ signedIn: true, admin: false, plan: "free", grants: ["design"] });
+    expect(await db.sql`select feature, until from feature_grants where user_id = ${u1}`).toEqual([{ feature: "design", until: null }]);
     expect((await access.accessOf(u1)).roles).toEqual({ design: "use", stitch: "none" });
   });
 
-  it("the admin role, among others, counts: both roles while none is given, else the ones given", async () => {
+  it("every role taken away or ended: designing again, as a row", async () => {
+    await admin.setAccess(u1, { plan: "free", grants: [] });
+    expect((await access.whoIs(u1)).grants).toEqual(["design"]);
+    await admin.setAccess(u1, { plan: "free", grants: [{ role: "design", until: "2020-01-01T00:00:00.000Z" }] });
+    expect((await access.whoIs(u1)).grants).toEqual(["design"]);
+    expect(await db.sql`select until from feature_grants where user_id = ${u1}`).toEqual([{ until: null }]);
+  });
+
+  it("the admin role, among others, counts — and gives no role: an admin has the ones given, as anyone", async () => {
     await db.sql`update neon_auth."user" set role = 'user, admin' where id = ${u1}`;
     expect((await access.whoIs(u1)).admin).toBe(true);
-    expect((await access.accessOf(u1)).roles).toEqual({ design: "use", stitch: "use" });
-    await admin.setAccess(u1, { plan: "free", grants: [{ role: "design" }] });
     expect((await access.accessOf(u1)).roles).toEqual({ design: "use", stitch: "none" });
+    await admin.setAccess(u1, { plan: "free", grants: [{ role: "design" }, { role: "stitch" }] });
+    expect((await access.accessOf(u1)).roles).toEqual({ design: "use", stitch: "use" });
   });
 
   it("a role is that person's only, until it ends; what is no role (the old features, anything) is ignored", async () => {

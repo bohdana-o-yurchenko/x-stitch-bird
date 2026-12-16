@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { resetPatternDb } from "../local/patternDb";
+import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 import type { PatternFile } from "@/core/formats/json/serialize";
 import type { PatternRepository, PatternSummary } from "../ports";
-import { account, accountRevs, withAccount } from "./accountPatterns";
+import { account, accountRevs, pendingDeletes, withAccount } from "./accountPatterns";
 
 const file = (id: string) => ({ app: "stitchwork", id, name: id }) as unknown as PatternFile;
 const summary = (id: string, updatedAt: number): PatternSummary => ({ id, name: id, w: 10, h: 10, updatedAt });
@@ -31,6 +32,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
   account.signedIn = false;
 });
+
+beforeEach(() => resetPatternDb());
 
 describe("patterns in the account", () => {
   it("a save says whether the account got it too; signed out it doesn't ask", async () => {
@@ -109,5 +112,28 @@ describe("this browser as the account's cache", () => {
     const repo = withAccount({ ...localWith([summary("a", 1)]), remove: async (id: string) => void removed.push(id) });
     expect(await repo.trimCache!({ all: true })).toEqual([]);
     expect(removed).toEqual([]);
+  });
+
+  it("a delete made offline is kept, hidden meanwhile, and sent on the next catch-up; a 404 counts as done (mobile 1.2)", async () => {
+    account.signedIn = true;
+    let online = false;
+    const deleted: string[] = [];
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      if (init?.method === "DELETE") {
+        if (!online) throw new TypeError("offline");
+        deleted.push(decodeURIComponent(url.split("/").pop()!));
+        return new Response(null, { status: deleted.length === 1 ? 404 : 204 });
+      }
+      return new Response(JSON.stringify([summary("a", 1), summary("b", 1)]), { status: 200 });
+    });
+    const repo = withAccount(localWith([]));
+    await repo.remove("a");
+    await repo.remove("b");
+    expect(pendingDeletes.all()).toEqual(["a", "b"]);
+    expect((await repo.list()).map((p) => p.id)).toEqual([]);
+    online = true;
+    await repo.catchUp!();
+    expect(deleted).toEqual(["a", "b"]);
+    expect(pendingDeletes.all()).toEqual([]);
   });
 });

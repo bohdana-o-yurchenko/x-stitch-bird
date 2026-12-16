@@ -45,6 +45,19 @@
 .code {
   cursor: pointer;
 }
+/* a long name (a fabric's) is cut, its own mark stays in sight */
+.text > b {
+  display: flex;
+  align-items: center;
+}
+.text > b > .code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.text > b > :not(.code) {
+  flex: none;
+}
 .code:hover {
   color: var(--accent);
 }
@@ -171,6 +184,22 @@
   border-color: var(--ink);
 }
 
+/* a word on the item ("Discontinued"): after the code in a row; on a card, in the swatch's top right (the ⧉ there while pointing) */
+.tag {
+  margin-left: 8px;
+  vertical-align: 1px;
+  font-weight: 400;
+}
+.gallery .tag {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  margin: 0;
+}
+.gallery .row:hover .tag {
+  opacity: 0;
+}
+
 /* the colour shown in the panel */
 .item.on {
   border-color: var(--accent);
@@ -223,8 +252,6 @@
   display: flex;
   align-items: center;
   cursor: pointer;
-  content-visibility: auto;
-  contain-intrinsic-height: auto 52px;
 }
 .withControls .item {
   flex: 1;
@@ -260,10 +287,68 @@
 .withControls .duplicate {
   display: none;
 }
-@container (max-width: 600px) {
+@container (max-width: 660px) {
   .withControls {
     flex-direction: column;
     align-items: stretch;
-    contain-intrinsic-height: auto 130px;
+  }
+}
+
+/* the Stash view's head sits on the list */
+.compact.headed {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+/* a tile's status dot, beside its name */
+.dot {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+}
+.gallery .item {
+  position: relative;
+}
+.gallery .text {
+  padding-right: 24px;
+}
+/* the Stash view: the name in its column, the meter and the control after it, the ⋯'s strip at the right */
+.withControls {
+  padding-right: 46px;
+}
+.compact .withControls .item {
+  flex: 0 0 170px;
+}
+/* a fabric's long name wraps here rather than being cut: two fabrics mustn't read the same */
+.compact .withControls .text > b > .code {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+@container (max-width: 660px) {
+  .compact .withControls .item {
+    flex: 1 1 auto;
+  }
+}
+/* a stash note: in the name column, at the row's foot — out of the flow, so the row is as tall without it */
+.withControls {
+  position: relative;
+}
+.rowNote {
+  position: absolute;
+  left: 52px;
+  bottom: 1px;
+  width: 118px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 13px;
+}
+@container (max-width: 660px) {
+  .rowNote {
+    position: static;
+    width: auto;
+    padding: 0 12px;
   }
 }

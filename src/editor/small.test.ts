@@ -35,10 +35,10 @@ describe("the side panel's remembered section", () => {
   });
 
   it("junk in storage gives the starting values", () => {
-    localStorage.setItem("stitchwork.panelSections", "{broken");
-    localStorage.setItem("stitchwork.sectionHeight", "abc");
+    localStorage.setItem("xbird.panelSections", "{broken");
+    localStorage.setItem("xbird.sectionHeight", "abc");
     expect([savedSections(), savedHeight()]).toEqual([["totals"], SECTION_HEIGHT]);
-    localStorage.setItem("stitchwork.panelSections", JSON.stringify([1, "x", null]));
+    localStorage.setItem("xbird.panelSections", JSON.stringify([1, "x", null]));
     expect(savedSections()).toEqual(["x"]);
   });
 

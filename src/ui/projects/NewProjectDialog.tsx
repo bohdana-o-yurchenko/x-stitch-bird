@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { fabricName } from "@/core/fabrics/fabrics";
 import { emptyNeeds, newProject, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
@@ -12,7 +12,7 @@ import { useOwnColours } from "./useOwnColours";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import home from "../home/home.module.css";
 import { usePreview } from "../common/Tiles";
-import { CountSelect } from "../threads/FabricPick";
+import { CountSelect } from "../common/base";
 import { PatternPick } from "./PatternPick";
 import type { ImportedProgress } from "@/core/projects/progressFiles";
 import { today } from "@/core/projects/progress";
@@ -20,15 +20,16 @@ import { useRoles } from "../account/mode";
 import { pickProgress } from "./progressFile";
 import { uploadProjectFile, uploadProjectPhoto } from "@/editor/projects";
 import { pickFile } from "@/platform/files";
-import { useCoverage } from "../stash/useCoverage";
+import { usePatternPicker } from "./usePatternPicker";
 import { keepProjectPhoto, pickProjectPhoto, useProjectPicture } from "./parts";
 import { usePastedImage } from "../hooks/usePastedImage";
 import s from "./projects.module.css";
-import { Button, ButtonGroup, Card, Checkbox, Choices, GroupItem, Menu, NumberField, SearchField, buttonClass, controlClass, fieldClass } from "../kit";
+import { Button, ButtonGroup, Card, Checkbox, Choices, GroupItem, Menu, NumberField, SearchField, buttonClass, controlClass, fieldClass, formatDate, formatNumber } from "../kit";
 import { Icon } from "../common/Icon";
 import { showToast } from "../common/PageToast";
 import { DateField } from "../common/DateField";
 import { BrandField } from "../common/BrandField";
+import { NAME } from "@/core/text/limits";
 
 type FileRead = NonNullable<Awaited<ReturnType<Library["readFile"]>>>;
 type Step = "how" | "pattern" | "about";
@@ -46,28 +47,30 @@ const isStarted = (st: Status) => st === "active" || st === "paused" || st === "
  * pattern, a card from the stash takes what's needed: the fabric's count and cut, the colours (ColourRows).
  * `pattern`: started from a pattern; `status`: the one to begin with.
  */
-export function NewProjectDialog({ lib, patterns, makers, pattern: given, status: givenStatus, onCreate, onClose }: {
+export function NewProjectDialog({ lib, patterns, makers, pattern: given, status: givenStatus, file: givenFile, progress: givenProgress, onCreate, onClose }: {
   lib: Library;
   patterns: PatternSummary[];
   /** The manufacturer field's choices (`makerChoices`). */
   makers: readonly string[];
   pattern?: PatternSummary;
   status?: Status;
+  /** A pattern file already in hand (shared to the app, mobile plan 3.5): read and attached as if picked. */
+  file?: File;
+  /** Another app's progress already read (shared to the app): its days logged with the project. */
+  progress?: ImportedProgress;
   onCreate: (p: Project, needs: Needs | null, days?: { day: string; stitches: number }[]) => Promise<boolean>;
   onClose: () => void;
 }) {
   const t = useTranslations("projectsPage");
   const tc = useTranslations("common");
-  const [step, setStep] = useState<Step>(given ? "about" : "how");
+  const td = useTranslations("dialogs");
+  const [step, setStep] = useState<Step>(given || givenProgress ? "about" : "how");
   const [picked, setPicked] = useState<PatternSummary | null>(given ?? null);
-  const [query, setQuery] = useState("");
-  const [fromStash, setFromStash] = useState(false);
+  const { query, setQuery, fromStash, setFromStash, coverage, shown } = usePatternPicker(lib, patterns);
   const [reading, setReading] = useState(false);
   // a pattern file (SPEC §15.88): read to count it, kept with the project as it came — not one of one's patterns
   const [attached, setAttached] = useState<{ file: File; read: FileRead; src: string | null } | null>(null);
-  const fromFile = async () => {
-    const file = await pickFile(".xbird,.json,.oxs,.xsd");
-    if (!file) return;
+  const attach = async (file: File) => {
     setReading(true);
     const read = await lib.readFile(file, file.name);
     setReading(false);
@@ -77,8 +80,12 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
     setMaker(read.designer ?? "");
     setStep("about");
   };
+  const fromFile = async () => {
+    const file = await pickFile(".xbird,.json,.oxs,.xsd");
+    if (file) await attach(file);
+  };
   // another app's progress (SPEC §15.81), on top of any start: its days, and what it says of the chart
-  const [imported, setImported] = useState<ImportedProgress | null>(null);
+  const [imported, setImported] = useState<ImportedProgress | null>(givenProgress ?? null);
   const addProgress = async () => {
     const p = await pickProgress();
     if (!p) return;
@@ -90,11 +97,11 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
   };
   const roles = useRoles();
   const locale = useLocale();
-  const dateOf = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+  const dateOf = (d: string) => formatDate(d, "dayLong", locale);
   // without the designing role a project isn't made from one's designs (SPEC §15.80)
   const fromDesigns = !roles || roles.design;
-  const [name, setName] = useState("");
-  const [maker, setMaker] = useState(given?.designer ?? "");
+  const [name, setName] = useState(givenProgress?.name ?? "");
+  const [maker, setMaker] = useState(given?.designer ?? givenProgress?.author ?? "");
   const [image, setImage] = useState<string | null>(null);
   const [needs, setNeeds] = useState<Needs>(emptyNeeds);
   const [picking, setPicking] = useState(false);
@@ -102,7 +109,7 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
   // where each comes from, as the project page's cards: the kit or my stash
   const [sources, setSources] = useState<Record<Category, Source>>({ fabric: "kit", floss: "kit", beads: "kit" });
   const own = useOwnColours(lib);
-  const [status, setStatus] = useState<Status>(givenStatus ?? "wish");
+  const [status, setStatus] = useState<Status>(givenStatus ?? (givenProgress ? "active" : "wish"));
   // started without a progress file: when (finished: the day it was, today by default)
   const [from, setFrom] = useState("");
   const [to, setTo] = useState(today());
@@ -113,21 +120,20 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
     const id = await keepProjectPhoto(file, setNotice, t);
     if (id) setImage(id);
   }, { on: step === "about" && manual && !picking, inDialog: true });
-  const coverage = useCoverage(lib);
-  // most of it in the stash first (as known), then the latest
-  const share = (id: string) => {
-    const c = coverage?.get(id);
-    return c?.all ? c.have / c.all : 0;
-  };
-  const sorted = useMemo(() => [...patterns].sort((a, b) => (fromStash ? share(b.id) - share(a.id) : 0) || b.updatedAt - a.updatedAt),
+
+  // a pattern file handed over (shared to the app, mobile plan 3.5): read and attached as if picked, once
+  const handed = useRef(false);
+  useEffect(() => {
+    if (handed.current || !givenFile) return;
+    handed.current = true;
+    void attach(givenFile);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [patterns, coverage, fromStash]);
-  const shown = sorted.filter((p) => !query.trim() || p.name.toLowerCase().includes(query.trim().toLowerCase()));
+  }, []);
 
   const create = async () => {
     const crosses = Math.round(Number(stitches.replace(/\s/g, "")));
     // planned: into the queue, at its end (a rank after everyone's)
-    const p: Project = { ...newProject(picked?.id, (name.trim() || picked?.name || attached?.read.name || "").trim()), sources, status, ...(status !== "wish" ? { rank: rankAtEnd() } : {}), ...(manual && crosses > 0 ? { stitches: crosses } : {}), ...(maker.trim() ? { maker: maker.trim() } : {}), ...(manual && image ? { image } : {}) };
+    const p: Project = { ...newProject(picked?.id, (name.trim() || picked?.name || attached?.read.name || "").trim()), sources: { floss: sources.floss, beads: sources.beads }, fabric: { from: sources.fabric }, status, ...(status !== "wish" ? { rank: rankAtEnd() } : {}), ...(manual && crosses > 0 ? { stitches: crosses } : {}), ...(maker.trim() ? { maker: maker.trim() } : {}), ...(manual && image ? { image } : {}) };
     if (!p.name) return false;
     if (attached) {
       // the file first: without room for it there's no project from it
@@ -135,7 +141,9 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
       const kept = await uploadProjectFile(attached.file);
       if (!kept || !("id" in kept)) {
         setReading(false);
-        setNotice(kept ? t("fileFull", { used: Math.round(kept.used / 1048576), max: Math.round(kept.max / 1048576) }) : t("fileNotSaved"));
+        // no room (QW5): the room dialog's words, said in this dialog (not a dialog over a dialog)
+        const mb = (n: number) => Math.max(1, Math.ceil(n / 1048576));
+        setNotice(kept ? td("roomSpaceBody", { used: mb(kept.used), max: mb(kept.max), size: mb(kept.size ?? attached.file.size) }) : t("fileNotSaved"));
         return false;
       }
       p.file = { id: kept.id, name: attached.file.name, size: attached.file.size, w: attached.read.w, h: attached.read.h };
@@ -269,7 +277,7 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
                 {imported ? (
                   <>
                     <span className={s.chartPicked} data-testid="progress-added">✓ {appName}</span>
-                    <span className={ui.hint}>{t("importedDone", { n: imported.stitched.toLocaleString(locale), days: imported.days.length })}{imported.days.length ? ` · ${t("importedSpan", { from: dateOf(imported.days[0]!.day), to: dateOf(imported.days[imported.days.length - 1]!.day) })}` : ""}</span>
+                    <span className={ui.hint}>{t("importedDone", { n: formatNumber(imported.stitched, locale), days: imported.days.length })}{imported.days.length ? ` · ${t("importedSpan", { from: dateOf(imported.days[0]!.day), to: dateOf(imported.days[imported.days.length - 1]!.day) })}` : ""}</span>
                     <Button variant="ghost" size="sm" onClick={() => setImported(null)}>{t("removeIt")}</Button>
                   </>
                 ) : (
@@ -283,8 +291,8 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
             <div className={s.npMain}>
               <label className={fieldClass}>
                 {t("name")}
-                <input className={controlClass()} autoFocus={manual} placeholder={picked?.name ?? attached?.read.name ?? ""} value={name} onChange={(e) => setName(e.target.value)} data-testid="new-project-name" />
-                {attached && <small className={ui.hint} data-testid="new-attached">{attached.file.name} · {t("crossesN", { n: (attached.read.needs.stitches ?? 0).toLocaleString(locale) })}</small>}
+                <input className={controlClass()} autoFocus={manual} maxLength={NAME} placeholder={picked?.name ?? attached?.read.name ?? ""} value={name} onChange={(e) => setName(e.target.value)} data-testid="new-project-name" />
+                {attached && <small className={ui.hint} data-testid="new-attached">{attached.file.name} · {t("crossesN", { n: formatNumber(attached.read.needs.stitches ?? 0, locale) })}</small>}
               </label>
               <div className={s.npPair}>
                 <label className={fieldClass}>
@@ -303,7 +311,7 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
               <div className={s.npCards}>
                 {card("fabric", sources.fabric === "stash" && manual ? (
                   <div className={s.npFabric}>
-                    <CountSelect base="fabric" value={needs.fabric.count} onChange={(count) => setNeeds({ ...needs, fabric: { ...needs.fabric, count, ref: undefined, name: undefined } })} />
+                    <CountSelect value={needs.fabric.count} onChange={(count) => setNeeds({ ...needs, fabric: { ...needs.fabric, count, ref: undefined, name: undefined } })} />
                     <span className={s.npSize}>
                       <NumberField className={s.extra} min={0} value={needs.fabric.w || ""} label={t("width")} placeholder={t("width")} onChange={(v) => setNeeds({ ...needs, fabric: { ...needs.fabric, w: Number(v) || 0 } })} />
                       <span>×</span>

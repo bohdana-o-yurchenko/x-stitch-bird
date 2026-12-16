@@ -2070,19 +2070,30 @@ replaced unseen by another.
 Sized to the Neon free plan (1 GB Postgres for the whole project, production and `dev` together; 5 GB object storage;
 5 GB of network transfer a month). Signed out nothing is limited: everything stays in the user's own browser. Over a
 limit nothing is lost — the work stays in the browser, and the app says what to remove (`src/server/limits.ts`).
-- **20 patterns** in the account. Saving a 21st (a new pattern) is refused: it is saved in this browser, a toast says
-  so once ("Your account holds 20 patterns — … Delete a pattern to keep it in your account too"), and the status bar
-  reads "Saved in this browser — your account is full". Changes to the 20 always go. My patterns ▸ Move to my account
-  stops when the account fills ("…the rest stay in this browser").
-- **100 MB of photos**: photos, their marks, images behind the chart (and their straighten source) that the account's
-  patterns use, each counted once (the same photo in two patterns: once); pictures uploaded within the hour count too
-  (on their way). Old marks and removed photos don't. Signed in, adding a photo that doesn't fit is stopped before
-  it's added — "No room for this photo: … use 97 of 100 MB, and this one needs 12 MB. Remove a photo from a pattern …
-  or delete a pattern"; one that reaches the account without room anyway (made offline) stays in this browser, with
-  a notice. The account checks again on every upload (413 `{ error: "quota", used, max }`).
+- **20 patterns** in the account (pro: 500). A new pattern is **stopped before it's made** wherever it starts — the
+  editor (New, From a picture, From a PDF chart, opening a file the account doesn't have), the patterns page (New ▾,
+  Duplicate), a project (a file → Open and edit, a chart from the kit's photo) — with the room dialog: "No room for a
+  new pattern — Your account holds 20 patterns. Delete one to make room.", **OK** and **Manage patterns** (2026-12-14,
+  quick wins QW5). Changes to the 20 always go. The account checks again on every save: a pattern that reaches it
+  without room anyway (made on two devices offline) is kept in this browser, a toast says so once, and the status bar
+  reads "Saved in this browser — your account is full". My patterns ▸ Move to my account stops when it fills.
+- **150 MB of space** (pro: 2 GB), one pool (B62): photos, their marks, images behind the chart (and their straighten
+  source) that the account's patterns use, and projects' photos and pattern files — each counted once; pictures
+  uploaded within the hour count too (on their way). Old marks and removed photos don't. **Soft, capped** (D3): while
+  the space is under its limit, the last picture or file may take it over by at most **5 MB** (`OVERSHOOT`); once at or
+  over the limit nothing new goes in. A picture or file that doesn't fit is stopped before it's added, with the room
+  dialog: "No room for this file — Your account uses 148 of 150 MB, and this needs 12 MB. Remove a reference or delete a
+  pattern to make room." The account checks again on every upload (413 `{ error: "quota", used, max }`); one that
+  reaches it without room anyway stays in this browser, with a notice. The rule is written once, in
+  `core/access/room.ts`, for the server and the app.
+- **Offline too** (QW5): the app knows the room on this device — the account's last reading, kept with the account's
+  data here, plus the new patterns waiting to go up and the pictures on their way (`editor/room.ts`) — so every stop
+  above works offline, and the meter, the account menu and the Account page show the numbers offline ("Counted on this
+  device · last checked 14 Dec, 10:20"). Never read on this device and offline: the Account page says so, with Try
+  again. Deleting a pattern offline frees no room until the account has the delete.
 - **Versions**: at most **30 per pattern** everywhere (was 50; latest 10, hourly for a day, daily for two weeks), and
   at most **25 MB per account**: past it, the oldest versions of the least recently changed patterns go first.
-- The account menu shows the use: "Patterns: 3 of 20 · Photos: 42 of 100 MB" (`GET /api/usage`).
+- The account menu shows the use: "Patterns: 3 of 20 · Photos: 42 of 150 MB" (`GET /api/usage`, kept on the device).
 - Room at the limits: about 26 accounts all at the maximum, a few hundred in realistic use; past that the Launch plan
   (Postgres $0.35/GB-month, object storage $0.023/GB-month).
 
@@ -2681,7 +2692,7 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   window doesn't scroll: the pages, the text and its contents each scroll on their own between the bar and the footer
   (as Floss and Beads); on a phone the window scrolls as a whole.
 - **Questions are anchors** (`/uk/help/draw#replace-in-selection`) and their ids **never change once released**: the
-  app's "?" links point at them, and a future *tip of the day* will too (docs/HELP-PLAN.md). The texts are
+  app's "?" links point at them, and a future *tip of the day* will too (docs/archive/HELP-PLAN.md). The texts are
   `content.en.ts` / `content.uk.ts` (not the messages), with the same pages, ids and screenshots in both
   (`help.test.ts`, which also checks every link and screenshot).
 - **Screenshots**, cropped to the place with a little around it, at 2×, per language: `public/help/<locale>/<id>.png`,
@@ -2720,7 +2731,7 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   other's), and **signed in, in the account** too: table `user_tips` (migration 008, one row per user, gone with the
   account), `GET` / `PUT` (and `POST`) `/api/tips`. The browser's and the account's merge on sign-in and on every
   save — tips seen and uses are never lost (the larger count of each, not the sum); saved a minute after a change,
-  a couple of seconds after on/off, and when the page goes.
+  a couple of seconds after on/off, and when the page goes. The stored state is read again before the daily tip.
 - **Privacy policy**: says the account keeps tips seen and feature use for the tip of the day, never added to the
   shared counts.
 - Added for 2.5.0: **R** turns a special stitch (turned with ↺ ↻, never with R), Totals' **Ease** and **Tails** (never
@@ -2853,7 +2864,7 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   row is as tall as its longest note; as many rows to a page as fit.
 
 ### 15.67 The floss, bead and fabric calculator; plastic and wooden bases (2026-11-30)
-Design and its reasoning: `docs/backlog/totals-calculator.md`. Code: `core/calculator` (its own module, no UI).
+Design and its reasoning: `docs/archive/backlog/totals-calculator.md`. Code: `core/calculator` (its own module, no UI).
 - **Base** (`Pattern.base`, absent = fabric): **Fabric** (Aida, evenweave, linen), **Plastic** canvas, **Wood**en
   blank. Each has a thickness (0.6 / 1.2 / 3 mm; `thickness` overrides, 0.1–10) and its counts first: fabric today's
   list; plastic 7, 10, 14; wood 14, 16 — then the fabric list (an unusual count is allowed). 7 and 10 are new count
@@ -2898,7 +2909,7 @@ Design and its reasoning: `docs/backlog/totals-calculator.md`. Code: `core/calcu
   reading. OXS keeps only the count.
 
 ### 15.68 Who may use what: plans and roles (2026-12-01; roles only since 2026-12-02)
-Design: `docs/backlog/fabrics-stash-projects.md` (A). Code: `core/access` (the rules), `server/access.ts` + `gate.ts`.
+Design: `docs/archive/backlog/fabrics-stash-projects.md` (A). Code: `core/access` (the rules), `server/access.ts` + `gate.ts`.
 - **Roles** (§15.79), one line each in `ROLES` (`core/access/access.ts`): `design`, `stitch`, each with what it gives without Pro (`free`).
   Given by hand on the admin page. `rolesOf(who)`: the ones given; none given — designing; an admin with none given —
   both (an admin given some has just those, as anyone — so an admin can try one role on themselves).
@@ -2922,7 +2933,7 @@ Design: `docs/backlog/fabrics-stash-projects.md` (A). Code: `core/access` (the r
 - Payments, when they come, only set the plan row.
 
 ### 15.69 Real fabrics; one's own fabrics; a pattern's fabric (2026-12-01)
-Design: `docs/backlog/fabrics-stash-projects.md` (B). Code: `core/fabrics`, `ui/fabrics`.
+Design: `docs/archive/backlog/fabrics-stash-projects.md` (B). Code: `core/fabrics`, `ui/fabrics`.
 - **Catalogue**: a maker's fabric of one count — its series, "Lugana 25 ct" — in each of its colours (`Fabric`: maker,
   fabric name, type Aida / evenweave / linen, count, colour number and name; the maker's article number, for
   ordering, when known). Ids `fabric:<maker>-<fabric>-<count>/<colour>` (*since 2026-12-09 — material dropped, the
@@ -2950,9 +2961,25 @@ Design: `docs/backlog/fabrics-stash-projects.md` (B). Code: `core/fabrics`, `ui/
   (`fabricRef`: id and name, optional in `.xbird`). Changing the count, colour or base by hand drops it; *Clear* too.
   The PDF's Materials names it before the fabric line. Not in the New dialog (nobody picks it when starting).
 - **Counts**: any count now works exactly (12.5); only the legacy codes 14.01 / 16.01 mean 14 / 16 (`perInch`).
+- **Either / or (2026-12-15)**: the side panel's *Fabric & size* is split in two — **Fabric** (`ui/side/FabricPanel`)
+  and **Grid & size** (`ui/side/GridPanel`: design size, margins / cut or a blank's holes, grid size, numbering — as
+  before). Fabric is one of two, never both: **Generic** (base fabric / plastic / wood, count, thickness, colour) or
+  **From the catalogue** (a real fabric: its name, swatch and count; *Change…*). Choosing the catalogue opens the
+  picker first; picking sets base fabric, the count, the colour and the usual thickness (the pattern's own dropped).
+  Back to Generic lets the fabric go and keeps its count and colour. The side panel's *This pattern uses* no longer
+  shows the base row (the New dialog still does). In `.oxs`: `xbird_fabric` on `<properties>` (JSON: exact count,
+  base, thickness, margin, `fabricRef`) — `stitchesperinch` stays the whole count for other apps; a broken or missing
+  attribute leaves the plain OXS reading. A project (§15.88) may take any real fabric or any blank whatever the
+  pattern names; a real fabric there also takes the usual thickness, and *Other base* ▸ Fabric on a named fabric means
+  any fabric of that count (the name let go).
+  Later the same day: the New dialog no longer picks the colour (base and count only); its left column says the colour
+  or a real fabric is chosen in the side panel ▸ Fabric. One count list for fabric, plastic and wood (`CountSelect`,
+  no "Aida" in the names: "14 ct", "28 ct over 1"); switching the base keeps the count. 7 and 10 ct are no longer
+  offered (a pattern or file with them keeps its count). Fabric has its own icon (a piece of cloth with a cross); the
+  Generic / From the catalogue switch is a tray (`look="pill"`).
 
 ### 15.70 My stash (2026-12-01)
-Design: `docs/backlog/fabrics-stash-projects.md` (C). Code: `core/stash`, `editor/stash.ts`, `ui/stash`. The
+Design: `docs/archive/backlog/fabrics-stash-projects.md` (C). Code: `core/stash`, `editor/stash.ts`, `ui/stash`. The
 stitching role's (§15.68, §15.79).
 - On **Floss, Beads, Fabrics**: the quick filter **My stash** (how many colours / fabrics), a small spool in the
   corner of each card that has some (the amount on hover; in the compact list the amount as a column), and a **My
@@ -2972,8 +2999,10 @@ stitching role's (§15.68, §15.79).
   with nothing is removed. Without the role any more: the server lets one read and remove one's own only.
 
 ### 15.71 Projects (2026-12-01; redesigned the same day)
-Designs: `docs/backlog/fabrics-stash-projects.md` (D), `docs/backlog/projects-redesign.md`. Code: `core/projects`,
-`editor/projects.ts`, `ui/projects`. The stitching role's (§15.68, §15.79). Laid out like My patterns.
+*Tables, finishing and replacing redrawn 2026-12-16: §15.106 holds where this differs.*
+Designs: `docs/archive/backlog/fabrics-stash-projects.md` (D), `docs/archive/backlog/projects-redesign.md`. Code: `core/projects`,
+`editor/projects.ts`, `ui/projects`. The stitching role's (§15.68, §15.79). Laid out like My patterns. What a project is
+stitched on: §15.88 (one field, `fabric.from` says where it comes from); what else it has to get: §15.104.
 - **Projects page** (`/projects`, tab *Projects* after Patterns): the project being stitched as the big card
   (*Stitching now*, its picture, facts, *Open the project →*, ⋯); when something is missing, one line — *Your 2 open
   projects lack 3 colours* — with *Shopping list →*; then *All projects*: a status filter (*All · Planned ·
@@ -3026,6 +3055,7 @@ Designs: `docs/backlog/fabrics-stash-projects.md` (D), `docs/backlog/projects-re
   card, a cell each; the years a segmented switch).
 
 ### 15.72 What to buy (2026-12-01)
+*Tables, finishing and replacing redrawn 2026-12-16: §15.106 holds where this differs.*
 - **Shopping list** (`/projects/buy`; and each project's *What to buy* tab): the Totals section's tables, one shared
   component — *Floss · Short, m · Skeins* with a total line, *Beads · Beads · Packs*, then *Fabric* (what to cut); each
   row says which projects it's for; *All N open projects* or one of them. **Copy the list** (text) and **Download
@@ -3033,7 +3063,7 @@ Designs: `docs/backlog/fabrics-stash-projects.md` (D), `docs/backlog/projects-re
 - An equivalent in the stash (Anchor 403 for DMC 310) doesn't count as having it (decided 2026-12-01).
 
 ### 15.73 The queue, orders, «Хочу вишити» (2026-12-01)
-Designs: `docs/backlog/queue-and-orders.md` (the logic), `queue-ux.md` (how it shows). Code: `core/projects/plan.ts`,
+Designs: `docs/archive/backlog/queue-and-orders.md` (the logic), `queue-ux.md` (how it shows). Code: `core/projects/plan.ts`,
 `editor/queue.ts`, `editor/orders.ts`, `ui/projects/QueueView.tsx`, `changes.ts`, `BuyLists.tsx`.
 - **Statuses**: *Хочу вишити* → *Заплановано* → *Вишиваю* ⇄ *На паузі* → *Завершено*. A new project is *Хочу
   вишити* unless *Заплановано* is picked in the dialog's last step. *Хочу вишити* sets nothing aside and isn't
@@ -3048,7 +3078,7 @@ Designs: `docs/backlog/queue-and-orders.md` (the logic), `queue-ux.md` (how it s
   earlier project has it, *є, але для «Маки» (№1)* (a link). ⋯ *Відкріпити* (a pin off: the queue decides).
 - **Ordering** (every shopping list): *Замовлено…* opens in the row — the amount preset to what's to buy, − / +,
   skeins or *в метрах*; beads in packs, beads (big ones) or grams (Preciosa); *OK*. It goes **В дорозі** (a table
-  under the list: *Отримано* → into the stash, *Усе отримано*, ⋯ *Скасувати замовлення*). Ordered from one project's
+  under the list: *Отримано* → into the stash, ⋯ *Скасувати замовлення*). Ordered from one project's
   list, what it lacked is pinned to it (📌 *«Ялинка»*); from the all-projects list, the queue decides.
 - **Every change says what it did**, in a toast with *Скасувати* (8 s): *«Маки» — № 1 у черзі · DMC 310 тепер для
   «Маки» (було для «Ялинка»)*, *Замовлено 1 моток DMC 310*, *DMC 310 — у запасах*; the rows that changed flash once;
@@ -3060,7 +3090,7 @@ Designs: `docs/backlog/queue-and-orders.md` (the logic), `queue-ux.md` (how it s
   (skeins / metres; packs / beads / grams) — all optional.
 
 ### 15.74 Stars, crosses, progress and its history (2026-12-01)
-Design: `docs/backlog/projects-progress.md`. Code: `core/projects/progress.ts`, `editor/progress.ts`,
+Design: `docs/archive/backlog/projects-progress.md`. Code: `core/projects/progress.ts`, `editor/progress.ts`,
 `ui/projects/Progress.tsx`, `ui/charts`.
 - **★** on a project's page and in its ⋯; *★ Обрані* on the Projects page shows only those; a ★ chip on its cards.
 - **Crosses in all**: a pattern's own count (every kind of cross, kept with its needs); a project without one: typed
@@ -3081,7 +3111,7 @@ Design: `docs/backlog/projects-progress.md`. Code: `core/projects/progress.ts`, 
   days newest first (*+300 · 7 620 · 1,9 % · 95 хв · «дах»*, ✎ change, 🗑 delete with *Скасувати*), *+ Додати запис*;
   status changes among them: *Почато*, *На паузі*, *Відновлено*, *Завершено* (`Project.events`).
 - Stored: kind `progress` in `user_items`, one row a day (`progress:<project>:<day>`), `parent` = the project
-  (migration 013): one project's days read together, removed with it. `Project.starred`, `stitches`, `events`;
+  (migration 011): one project's days read together, removed with it. `Project.starred`, `stitches`, `events`;
   `Needs.stitches`.
 
 ### 15.75 My stats (2026-12-01)
@@ -3105,7 +3135,7 @@ Design: `docs/backlog/projects-progress.md`. Code: `core/projects/progress.ts`, 
   **Поділитися** (the share sheet). Nothing is published; only the picture leaves the app.
 
 ### 15.77 Projects the way stitchers use them (2026-12-02)
-Design: `docs/backlog/projects-v3.md`.
+Design: `docs/archive/backlog/projects-v3.md`.
 - **Clickable cards**: a card or a row (My patterns and Projects) opens what it shows from anywhere on it — its name
   stretched over it, the border darker on hover; no *Відкрити* button. ⋯, ↑ ↓ and the handle stay on top.
 - **Statuses**: *Хочу вишити → Зібрано → Заплановано → Вишиваю ⇄ На паузі → Завершено*. *Зібрано* (gathered) sets
@@ -3132,6 +3162,7 @@ Design: `docs/backlog/projects-v3.md`.
   and the colours are typed — floss in skeins or metres, the amount final (nothing added).
 
 ### 15.78 The stash, projects and patterns together (2026-12-02)
+*Tables, finishing and replacing redrawn 2026-12-16: §15.106 holds where this differs.*
 - **A colour's card** (Floss, Beads): under *Мої запаси* a bar — set aside | free — and what's on its way; when an
   open project lacks the colour, *Бракує для «X»* (lowering the amount below what's set aside shows there at once).
   The projects (§15.79: while stitching; designing, the patterns) in the queue's order, each
@@ -3221,6 +3252,7 @@ New project has three ways in — **my designs** (the designing role only, §15.
 as wanted), with Undo; a project not started yet is being stitched from the file's first day.
 
 ### 15.82 Projects, smoothed (2026-12-02)
+*Tables, finishing and replacing redrawn 2026-12-16: §15.106 holds where this differs.*
 - **Projects page**: no title (the tab says it) — Stats and + New project on the right.
 - **A project's page**: its column (with *← Проєкти* on top) stays in view while the rest scrolls (wide screens).
   *Прогрес з файлу…* is in the *Вишито* card's head (and ⋯). The forecast is a line of its own, **Прогноз**, said even
@@ -3247,7 +3279,7 @@ as wanted), with Undo; a project not started yet is being stitched from the file
 - **⋯** in the same order: open first (a project: its pattern, designing only), what's done with it, Delete last.
 - **Empty**: the bird, a title, a line, the way to start.
 
-### 15.84 Shopping, a page of its own (2026-12-02)
+### 15.84 Shopping, a page of its own (2026-12-02) — *deleted 2026-12-14 (mobile plan 1.13): shopping lives in a project's *To buy* tab and the Floss / Beads / Fabrics Shopping views; the text below is history*
 - **Покупки** (`/shopping`; `/projects/buy` leads there) — a tab of stitching, laid out as Floss and Beads: the open
   projects on the left as the brands are (each with how many it lacks; *Усі відкриті* at the bottom), the head (*Що
   купити* and how many, Copy, CSV), the lists — each scrolling on its own.
@@ -3280,7 +3312,7 @@ Support too.
   installed app's shortcuts, New and Main page, go through `/start?to=…` by role. Another language keeps the whole address.
 - **The bar on a narrow screen** (under 960 px): logo, ☰ and 👤 on the first row, the tabs on a second, scrolled sideways.
 
-The map and the plan: `docs/backlog/navigation.md`.
+The map and the plan: `docs/archive/backlog/navigation.md`.
 
 ### 15.86 Floss, Beads, Fabrics: the list works (2026-12-03)
 - **The list** of Floss and Beads, stitching: a row has its stash — what can be taken on the left, the amount in the
@@ -3306,15 +3338,32 @@ The map and the plan: `docs/backlog/navigation.md`.
   (`common/ColourCell.tsx`).
 - **Floss, Beads, Fabrics**: a click on a code copies it (in the list, the gallery and the panel).
 
-### 15.88 A project's own fabric and file (2026-12-03)
-- **Fabric** (`Project.fabric`): any real fabric, chosen for the project alone — the pattern says only a count and a type.
-  Another count: sizes and floss are worked out anew for the project (`ui/projects/needs.ts`); *As in the pattern* takes it
-  back. From the stash: pieces of that very fabric first, then similar ones (said so). A piece that doesn't fit any more is
-  let go; one on its way is asked about. Finishing asks what's left of the piece: it goes into the stash.
-- **Base** (B42, 2026-12-08): *Base…* beside *Choose fabric…* — fabric, a plastic canvas or a wooden blank, and its
-  count, for the project alone (a kit on wood can be stitched on 16 ct, or on fabric). `Project.fabric` is then
-  `{ base: "plastic" | "wood", count }`, or `{ count }` for any fabric of a count; a real fabric is `{ ref, name, count }`
-  as before (optional fields only — older projects read as they were).
+### 15.88 A project's own fabric and file (2026-12-03; reworked 2026-12-14)
+- **Fabric** — one field, `Project.fabric: ProjectFabric`, always there (`{ from: "kit" }` = as the pattern says, from the
+  kit): `from` (`"kit"` · `"stash"` · `"own"`), `base` (absent: fabric; `"plastic"` · `"wood"`), `ref` + `name` (a real
+  fabric, catalogue or one's own; the name stays when an own fabric is deleted), `count` (stitches per inch, over two
+  folded in; absent: the pattern's), `thickness` (mm; absent: the base's own — the pattern's only while the base is the
+  pattern's too), `piece` (the stash piece; `from: "stash"` only), `label` + `state` (a one-off, below). Before, three
+  fields could disagree (`fabric`, `sources.fabric`, `piece`) and a piece of another fabric could be chosen under a
+  fabric that said otherwise.
+- **A piece is its fabric.** Choosing a stash piece makes its fabric the project's (ref, name, count; the base and the
+  thickness go) and the floss is worked out again. The piece list has three groups — this fabric · the same count, another
+  look · other fabrics (*the floss is recounted*) — each piece big enough *at its own count* (`cutAt`), the smallest that
+  fits first; the pieces other projects have are left out. A piece that doesn't fit any more is let go; one on its way
+  is asked about. Finishing asks what's left of the piece: it goes into the stash.
+- **Another count or base changes the floss**: it scales with the cell and goes through the base's thickness (16 ct on
+  3 mm wood takes more than 0.6 mm Aida; 18 ct takes ~¾ of 14 ct's). Every change says so with Undo: *Now on Aida 18 ct —
+  floss 12.4 → 9.6 m*. The strands are the pattern's (said under the fabric when the count differs); a kit typed in by
+  hand is never recounted (said).
+- **Over one / over two** (linen and evenweave of 25 ct and finer): choosing such a piece of another fabric asks, over
+  two by default — over two halves the count (36 ct linen → 18).
+- **Base** (B42, 2026-12-08): *Base…* beside *Choose fabric…* — the editor's own controls (base, count, thickness) for
+  the project alone. Plastic and wood come *with the kit*, or **for this project alone** (`from: "own"`, with a short
+  description): a one-off goes *to get → ordered → got it* like a checklist item (§15.104), is listed in the project's *To buy* tab until got, and goes to neither the stash nor Fabrics. Plastic and wood are never from the stash; cloth is
+  never one's own (leftovers are real: they go through the stash).
+- **Stored** (premobile §4): `Project.fabric` alone says what it's stitched on and where from (`sources` holds floss
+  and beads only); no older shape is read — production never had projects. Code: `core/projects/{projects,fabric,extras}.ts`, `ui/projects/useFabricLine.ts`,
+  `FabricLine.tsx`, the shared `ui/common/base/`.
 - **A pattern file** given to a project (`Project.file`) is kept as it came — not one of one's patterns. Stored with the
   account's pictures (no migration), counted in their room, gone with the project. It's read for its crosses and colours.
   The page has it as a card: *Download* (the very file); with the designing role *Open and edit*, which only then makes a
@@ -3356,7 +3405,7 @@ chart not in the app) is one page, laid out as the project's own:
 - **+ Several days…** (the diary's head): from, to (today), crosses **each day** or **in all** (spread evenly, the odd
   ones first, `daysRun`); days already logged stay as they are, at most 550 days at once. A project not being
   stitched yet is from then on, and its start moves back to the first of the days. One Undo takes all of it back.
-- **Finished**: once the Finish dialog has saved, a card over the page — the picture, *Готово!*, its crosses, days
+- **Finished**: once finishing has saved (§15.107), a card over the page — the picture, *Готово!*, its crosses, days
   stitched, from when to when, hours (when logged) — with confetti (drawn by the app, no library; none with reduced
   motion); *Поділитися…* opens the share card, *Ура!* closes it. The facts under the name say when it was finished.
 - Statuses: any can be picked for any project (Kitting too, for a kit whose fabric comes from the stash); kit | stash
@@ -3383,23 +3432,21 @@ one, then the diary (§15.91):
   says so.
 
 ### 15.94 Buying from the stash; the Stash and Shopping views (2026-12-09; BACKLOG B61, B45)
+*Tables, finishing and replacing redrawn 2026-12-16: §15.106 holds where this differs.*
 One stash; buying is something done to a colour, not a place. Code: `core/stash/wants.ts`, `core/stash/typed.ts`,
 `editor/wants.ts`, `editor/orders.ts` (`getColour`, `getFabric`, `wantColour`, `wantFabric`, `unwant`),
-`ui/stash/StashManager.tsx`, `ui/stash/LateOrders.tsx`, `ui/fabrics/QuickPiece.tsx`.
+`ui/stash/StashManager.tsx`, `ui/fabrics/QuickPiece.tsx`.
 - **Bought or Ordered**: every to-buy row of a shopping list has **Куплено** (straight into the stash — a shop) and
   **Замовлено** (on its way, as before). Fabric too: a bought piece is in the stash at once (the project's, from its
   list).
 - **The shopping list by hand** (`want` items, a list of their own — nothing that sums the stash sees them): a colour
   in a shop unit, or a piece of fabric. From a colour's panel (*Додати до списку покупок*, *Замовлено 1 моток*), the
-  Shopping view's amount, a fabric's panel or Shopping row (a cut, then 🛒). On the Shopping page (all projects) they are rows
+  Shopping view's amount, a fabric's panel or Shopping row (a cut, then 🛒). On a project's *To buy* tab they are rows
   *у вашому списку* with Bought / Ordered and ⋯ *Прибрати зі списку*; bought or ordered, they leave the list. Pieces
   ordered for no project show there on their way.
 - **On its way, on the colour**: in the Stash view the 🚚 chip opens *Отримано · Скасувати замовлення*; the colour's
   panel has the same as buttons.
-- **Orders' dates**: a stash entry's `orderedAt` (the first order of those on their way; optional). Orders on their
-  way over 14 days (or from before dates were kept): one quiet line atop Floss, Beads, Fabrics and Shopping — *2
-  замовлення в дорозі з 18 лист. — прийшло?* *Усе отримано*, *Переглянути* (to Shopping), ✕ for this visit.
-- **The Shopping tab** shows how many orders are on their way.
+- **No order dates** (removed 2026-12-16): no *since ‹date›*, no *arrived?* line, no *Received all*; *Received* is per row.
 - **Ctrl+Z** (⌘Z) takes back what the toast says was done, while it shows — not from a field being typed in.
 - **Views** of Floss, Beads and Fabrics, stitching: **Галерея · Запаси · Покупки** (designing: *Галерея · Стисло*).
 - **Запаси** (the Stash view; it was *Стисло*): each row's − and + as before (§15.86); the amount between them is typed
@@ -3410,14 +3457,13 @@ One stash; buying is something done to a colour, not a place. Code: `core/stash/
   *Змінено N кольорів · Скасувати все*. On its way: the 🚚 chip opens *Отримано · Скасувати замовлення*.
 - **Покупки** (the Shopping view; `ui/stash/ShopControls.tsx`): a tinted line says the amounts are what's bought, not
   what's there; by default only what matters — what projects lack, what's on the list, what's on its way (*Купити й в
-  дорозі (N)* · *Увесь каталог*). A row: *бракує 2 м · для «Маки»* or *у вашому списку*; 🚚 *2 мотки · з 3 груд.* with
+  дорозі (N)* · *Увесь каталог*). A row: *бракує 2 м · для «Маки»* or *у вашому списку*; 🚚 *2 мотки* with
   **Отримано** and ⋯ *Скасувати*; then *купити − [1] + мот.* and **Куплено** / **Замовлено**. The amount starts at what
   projects lack; changing it puts the colour on the shopping list (0 takes it off). Fabric: projects that lack a piece
   (and how big), pieces on the list, pieces on their way; a size (the one a project needs first, then the usual cuts),
   🛒 on the list, Bought / Ordered (for the one project that lacks it). Nothing to buy: *Купувати нічого* and *Увесь
   каталог*.
-- **The Shopping page** stays the combined list (all materials, by project, Copy / CSV): its rows use the same
-  controls — the amount to buy as − [n] +, Bought / Ordered.
+- **The combined list** (all materials of every open project) is no page any more (mobile plan 1.13): a project's *To buy* tab has its own, the Shopping views the stash's.
 - **+ Piece** on Fabrics (with *У запасах* on, or in the compact view): fabric and colour (typed, from a list; the
   picked one at first), width × height, Enter — in the stash, with Undo; the size clears for the next.
 
@@ -3536,6 +3582,13 @@ Code: `ui/kit/Async.tsx` (`AsyncView`), `ui/kit/Skeletons.tsx`, `ui/kit/motion.t
   sum that misses some; no prices at all: a word that they can be set. *Prices…* by it. Its place kept while it loads.
 - Code: `core/stash/prices.ts` (`costOf`, `toBuyLines`, `wantLines`, `needsLines`, `cutFor`), `editor/prices.ts`,
   `ui/prices/` (`PricesDialog`, `CostLine`, `usePrices`).
+- **Per project since 2026-12-15** (replaces the above where they differ): prices live in the project
+  (`Project.prices`: its own currency, ₴ until one is chosen in either language; `floss` by library brand, `beads` by Mill Hill series / Preciosa's gram, `own`
+  by own colour `custom:…`, `fabric` one price for its piece or blank, `items` by checklist id) and sync and merge with
+  it. The dialog shows only what the project uses; *All materials* also counts its blank and every checklist thing,
+  *To buy* those not got or ordered. Only the project page shows costs. The account's old `price` records stay a kind
+  the server keeps (old devices, no migration) but nothing reads them. Code: `core/projects/projectPrices.ts`,
+  `core/stash/prices.ts` (`costOf`, `toBuyLines`, `needsLines`, `keysOf`), `ui/prices/` (`PricesDialog`, `useCost`).
 
 ### 15.102 DMC's lines: Étoile, Light Effects, Satin (2026-12-09; BACKLOG B25)
 - **DMC is one brand with lines** (`series`): *Mouliné Spécial* (stranded cotton, `DMC_STRANDED`), *Étoile* (35, C310),
@@ -3560,14 +3613,123 @@ could be put in one.
   series filter) starts in it; **Duplicate** keeps the colour's series (a copy of C310 is in Étoile). A bead with none
   is listed in *Custom*, as before; a thread with none has none. A bead's series also gives its shape (a bead of one's
   own in Bugle Beads is drawn as a bugle).
-- **Stored**: in the account, `threads.series` (migration 014, optional — none is null; a bead's *Custom* is stored as
-  none); in a pattern, its own colours' `series` as before (no `.xbird` change).
+- **Stored**: in the account, the colour's record (`floss` / `bead` in `user_items`), `series` optional — none is
+  absent (a bead's *Custom* is stored as none); in a pattern, its own colours' `series` as before (no `.xbird` change).
 - **Fabrics**: *Fabric* (the line) is the same pick-or-type, from that maker's fabrics; picking one brings its type, and
   its count when it comes in one — a new colour needs only its own number, name and look. ＋ while a fabric is open in
   the tree starts in it (maker, fabric, count, type). One's own fabrics have no material or article number (§15.69).
 - Code: `core/catalog/colourInfo.ts` (`seriesChoices`), `ui/threads/ThreadForm.tsx` (`formSeries`, `savedSeries`),
   `ui/common/BrandField.tsx` (`what="series" | "line"`), `server/threads.ts`, `ui/fabrics/FabricDialog.tsx`.
 
+### 15.104 A project's checklist (2026-12-14; BACKLOG B57, B58)
+Anything a project needs besides floss, beads and fabric — a frame, a Mill Hill charm, a stand — and a base got for it
+alone (§15.88). Not amounts: nothing is shared between projects, so nothing is summed or booked.
+- **An item**: text (≤ 200; the quantity is part of it, "charm 12203 ×2"), *got it* (ticked), optionally *ordered* (a
+  reminder only). `Project.checklist` (≤ 200, in the order added, ids `chk:` + 8 of [a-z0-9]). *To get → ordered → got it*,
+  each undoable.
+- **The page**: a *To get* card after the materials — the one-off base first, then the items, then the add row (Enter
+  adds); the text is changed where it is, ⋯ has *Not ordered* and *Remove*. A finished project's stays as it was.
+  **Shopping** lists every item not got under its project (a wished-for project's only on its own list), ticked from
+  there too; the project's *lacks N* counts them.
+- **Two devices** changing different items both keep theirs: the changes are named and by item id —
+  `project.checklistAdd` (at the end, or in place for an Undo), `project.checklistSet`, `project.checklistRemove` —
+  never a patch of the whole array. Code: `core/projects/extras.ts`, `core/changes/projects.ts`, `editor/projects.ts`
+  (`checklist`), `ui/projects/{useExtras.ts,Extras.tsx}`.
+- Later (BACKLOG): custom lines on the shopping list itself, and a checklist on a pattern (`.xbird`).
+
+### 15.105 The phone and tablet UI, the share target, the Android app (2026-12-15; docs/mobile-plan.md, B69 / QW9)
+- **One app, two layouts.** The device class is decided before the first paint by media queries (`core/nav/formFactor.ts`,
+  `<html data-form>`): **phone** — shortest side under 600 CSS px (a narrow window, or a short one on a touch screen);
+  **tablet** — touch, both sides ≥ 600; **laptop** — the rest. A phone and the installed Android app show the same UI —
+  it depends on the screen, never on "web or app". The server draws both bars, CSS shows one (no flip).
+- **What a phone has**: Projects (groups, large rows, ＋ New project as a full-height sheet), a project (picture, status,
+  progress card with the quick log — a big − / + for today's crosses —, To get, to buy, diary, camera photo), Stats,
+  Floss / Beads / Fabrics (search, gallery · stash · shopping, filters in a sheet or a tablet's left pane, a stepper per
+  colour with Undo, Ordered / Bought / Received), Account and This device, Received. A tablet adds the list beside the
+  open project. **Not on mobile**: the editor, Patterns, Special stitches, reader checks, usage, access — each says
+  "Open this on a laptop" (no editor code loaded). The Shopping page was deleted (1.13): shopping is a project's *To buy*
+  and the stash's Shopping views.
+- **Frame and parts**: `ui/mobile/` — `MobileShell` (TopBar, Drawer, sign-in, toasts), one screen per page, only kit parts
+  at `size="lg"` (48 px), the laptop's logic (`use*.ts`, `projectEdits.ts`, `useShopActions.ts`) and its dialogs (shared:
+  `Modal` is a sheet on a phone); `boundary.test.ts` keeps it off desktop page components. Android back closes the top
+  sheet / drawer / dialog first (`kit/overlays.ts`).
+- **Offline on a phone**: the same as the web (saved on the device at once, synced behind; no special look). Project
+  photos and files are kept on the device (images store, marked pending) and uploaded on reconnect; a pattern deleted
+  offline is sent on reconnect; a session that ended while offline asks to sign in again (an overlay) and the queued changes
+  go up after it; `navigator.storage.persist()` is asked on install and on the first change and This device says the
+  answer. While offline no timer retries; the wait between tries is capped at 5 minutes.
+- **The share target**: the installed app takes files from Android's share sheet (`manifest.share_target`: `POST /share`,
+  `multipart/form-data`, extensions **and** broad MIME types). The service worker answers it — offline too —, keeps the
+  files in `xbird-inbox` (a day), and goes on to `/<locale>/receive?id=…`; never through the server. The **Received**
+  screen takes the entry once and tells each file by its bytes: a pattern (*New project from it*, *Attach to a project*),
+  another app's progress (*Import into a project…*, *New project from it*), a picture (*Add as a project photo*), or says
+  it can't use it. Code: `core/inbox/inbox.ts`, `platform/{inbox,fileKind}.ts`, `ui/install/serviceWorker.ts`,
+  `ui/mobile/{useReceived,ReceivedScreen}`.
+- **The Android app is the one Chrome installs** (a WebAPK; no APK of our own, no Play listing): manifest with
+  `orientation: any`, `display_override`, `launch_handler`, categories and three real screenshots; install from Chrome's
+  prompt or *⋮ ▸ Install app*; Android 12 and newer. Google's sign-in is kept on this site so it returns into the app.
+  Help has "The app on your phone". Out of scope here: marking stitches on the chart, "open with…", iOS, a Play listing
+  (mobile plan Stage 4).
+- **Tests**: `tests/e2e/mobile.spec.ts` (phone + tablet projects), `layout.spec.ts` on all three screens (CLS 0),
+  `formFactor.spec.ts`, unit tests per part. Still by hand on a real phone: install, offline days, the share sheet, Google
+  sign-in in the app, rotate / split screen, low storage, Android 12 and a current one.
+
+### 15.106 The tables redesign: stash, ordering, project materials, finishing, replacing (2026-12-16; BACKLOG, release plan 4–6)
+One table language everywhere. Where it says otherwise than §15.70–15.105, this section holds. Plan and mockups:
+`REDESIGN-TABLES-PLAN.md`, `mockups/*-tables-2.html`; deviations: `REDESIGN-TABLES-PROGRESS.md`.
+
+**Shared.** One dot (`✓` in hand · `→` on its way · `!` short · `–` free · `+` listed by hand; theme colours, never red /
+green) and one meter (in hand solid, on its way hatched, the whole bar = what open projects need: stitching, paused,
+planned, kitting / kitted; wished-for and finished ones don't count). Amounts as a shop sells them, under the exact one.
+A row's **⋯** shows on hover / focus at the right edge, its place always kept; right-click / long-press opens it.
+**No order dates**, no late-orders notice, no *Received all*.
+
+**Floss, Beads, Fabrics** have **Gallery · Stash · Ordering** (stitching). Gallery tiles carry the dot. *Stash*: every
+colour the Gallery lists, no default filter — the meter with its words, then − amount + (fabric: its pieces, a set-aside
+one locked), ⋯ (add to / take off the shopping list, remove all). *Ordering*: **To order** (short, or listed by hand) and
+**On its way** only, skeins / packs / pieces, no prices; the amount's stepper, **Ordered**, **Received**; totals and *Copy
+list*.
+
+**A project's materials.** A **readiness strip** ("9 of 23 ready · 6 on its way · 8 short", the bar, chips **All** / **To
+buy**), one table per kind (Colour · Needs · From · State) and the **fabric as a card**. **From** is a chip with a menu:
+Kit · Stash · Replace with another colour… (the fabric's: Kit · Stash / To buy · got separately). **State** holds what to
+do: Bought / Ordered, the order's stepper, Received; Cancel the order is in ⋯. *To buy* filters the same tables (column 2
+says what to buy, "Together ≈ N skeins", Copy / CSV). The project that got a short colour shows "also needed by «Fox»
+(№3)". Planning folds the ready colours into "▸ N ready colours"; stitching shows only what's still open under a compact
+strip. Once started, the materials sit under the progress, open while something is still to get (until closed by
+hand; then as last left). Switching moves nothing else on the page.
+
+**Finishing** (replaced by §15.107). ~~One row per colour used: Had · Used · Will be left → stash, the two linked.~~
+**No fabric leftovers**: the chosen piece is used up (whoever wants the rest adds it by hand).
+
+**Replacing a colour** ("Instead of DMC 310"): Floss / Beads and a search; the colour's figures (needs, in my stash,
+short); **Closest to …, the stash first** (4); filters *All brands* and *Only my stash*; the whole list nearest first; a
+line saying what the pick gives, Cancel and one **Use …** (double click picks). Across kinds: a bead is a cross in 2
+strands. Undo in the toast.
+
+**Notes.** A floss colour, a bead colour and a fabric may each have one note (≤ `NOTE`) — the thing as a whole, not a
+stash entry: a Preciosa colour's sizes and a fabric's pieces share it, and it's there whether any of it is in the stash or
+not. Its own kind of record (`note`, id `note:‹ref›`, `core/notes/notes.ts`), synced as the shopping list is; the stash's
+sums never see it. Typed in the panel's *My stash* (one field), saved on Enter or leaving, with Undo; a grey line under
+the name in the Stash rows and Ordering, only when there is one. Emptying the stash keeps it; clearing the text removes
+it. In the stash's CSV file (the `note` column of each of the thing's rows; read back as the thing's note), not in `.xbird`.
+
+Code: `core/stash/{coverage,views,shop}.ts`, `core/projects/{readiness,materials,leftovers,swap}.ts`;
+`ui/stash/{useStockRows,useOrdering}.ts`, `ui/projects/{useMaterials,useColourTable,useFabricCard,useColourPick}.ts`,
+`LeftoversDialog.tsx`; the kit's `StatusDot`, `StockMeter`, `RowMenu`, `Stepper`.
+
+### 15.107 Finishing first, the kit's leftovers after (2026-12-16)
+A kit brings more than the pattern needs, and how much is unknown: the finish dialog's *Had · Used · Left* read the
+pattern's need as the kit's amount, and was wrong for every kit colour.
+- **Finished** (the status menu, or a project dropped on Finished in the list) happens at once, with Undo: what was set
+  aside leaves the stash (`takeFromStash`), the fabric piece in hand is used up. No dialog first.
+- Then the congratulations (§15.91) — from the list too. When floss or beads came from the kit it has **Add kit
+  leftovers…**: a dialog in its place, one row per kit colour (never fabric, never the stash's colours) and one amount,
+  **Left**, from 0: floss in metres (no skeins), beads by count, Preciosa's in grams. **Add to stash** adds them to the
+  colour's entry (a new one when there's none), with Undo; 0 everywhere adds nothing (the button is off).
+Code: `core/projects/leftovers.ts` (`finishStash`, `kitLeftovers`, `addLeftovers`), `ui/projects/{useFinish.ts,
+LeftoversDialog.tsx,Celebration.tsx}`.
+
+
 ## 16. Stash management — built: §15.70–15.72
-Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
-locations in the stash's form (stored, not asked), other supplies (needles, hoops).
+Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, locations (stored, not asked; notes: §15.106), other supplies (needles, hoops).

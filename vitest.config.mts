@@ -1,19 +1,21 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
+
+/** Time budgets: measured on their own, never beside the rest (`pnpm test:perf`, vitest.budgets.config.mts). */
+const BUDGETS = "src/editor/perfBudget.test.ts";
 
 export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
     include: ["src/**/*.test.ts"],
+    exclude: [...configDefaults.exclude, BUDGETS],
     environment: "node",
-    // time budgets (editor/perfBudget.test.ts) stretch when coverage instruments the code
-    env: { PERF_SLACK: process.argv.some((a) => a.startsWith("--coverage")) ? "3" : "1" },
     coverage: {
       provider: "v8",
       include: ["src/core/**", "src/editor/**", "src/persistence/**", "src/render/**"],
       exclude: ["**/*.test.ts", "src/core/catalog/data/**", "src/editor/store/**", "src/editor/createEditor.ts"],
       // ARCHITECTURE §12.2: minimums only where unit tests pay off; raised 2026-11-30 to just under what there is
-      // (docs/ARCHITECTURE-REVIEW.md, second review) so coverage can't slip before a release
+      // (docs/archive/ARCHITECTURE-REVIEW.md, second review) so coverage can't slip before a release
       thresholds: {
         "src/core/**": { lines: 95, branches: 85 },
         "src/editor/**": { lines: 94, branches: 84 },

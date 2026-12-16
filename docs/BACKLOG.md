@@ -2,21 +2,18 @@
 
 > What is **not built yet**. What *is* built is in `SPEC.md`; where it lives in the code, in `ARCHITECTURE.md`.
 > When an item is built: describe it in SPEC (its own §15.x), then move it out of here to `DONE.md`.
-> Rearranged 2026-12-07 (`dev` after v2.5.1: the stash, projects and shopping work is not released yet). Section
+> Rearranged 2026-12-15 into before / after the next release (`dev` after v2.5.1 is not released yet). Section
 > numbers (§15.x) are SPEC's.
 
 **Effort** (one person with the assistant, tests included): **XS** a few hours · **S** about a day · **M** 2–4 days ·
 **L** 1–2 weeks · **XL** several weeks. **Files**: anything that changes `.xbird` files or stored data follows
 RELEASING.md's compatibility rules (optional fields only, or ask first).
 
-**How this file is ordered.** Open work goes from "do first" to "most out of scope":
-1. Before the next release — bugs found on the dev preview
-2. Quick wins
-3. Bigger features
-4. Big reworks
-5. The mobile app (last), with what it needs first
+**How this file is ordered.** Two lists:
+1. **Before the next release** — what the mobile view needs first, and the mobile view itself.
+2. **After the next release** — everything else, roughly from "do first" to "most out of scope".
 
-Then the details of the older items (B1–B31). What's built is in `DONE.md`, oldest first.
+Then the details of the older items. What's built is in `DONE.md`, oldest first.
 
 Not code, but don't forget: **write to Yulia** — special stitches are released (v2.5.0).
 
@@ -27,117 +24,125 @@ publishes no colour lists at all — so the reply decides B25's Kreinik colours 
 
 ---
 
-## 1. Before the next release — bugs on the dev preview
+## 1. Before the next release
 
-These are in the stash / projects / shopping work that isn't released yet. Easiest first within each group.
+### Release plan (decided 2026-12-16)
+Release the **web**: fabrics, projects, stash, offline-first. The mobile view is **next week** (not enough budget to finish
+it now; leave it off or as placeholders, no half-built UI shipped). In this order:
 
-**Editor**
-- Real fabrics in the editor show their colour once each catalogue fabric has its DMC match (B58, first point — 109
-  Zweigart colours to match by hand). Picking a real fabric in the side panel's Fabric section is built; it sets the
-  chart's colour only for fabrics with a match (today the 4 DMC ones).
+**Must (data safety, trust)**
+2. DONE **B70** — Vercel functions region = Neon region (XS, free; sync makes more requests).
+3. ~~**Seen tips saved in the account**, not only the browser (reappearing tips are jarring).~~ done (2026-12-16), `DONE.md`
+1. **Test offline-first thoroughly** — 2 laptops + a tablet. Start with B69's "found while implementing" list (a false
+   conflict when two devices order the same colour; a tombstone purged after 90 days never reaching a long-offline device).
+4. **Help page and guides** — last, once the screens are final (the tables, notes, finishing and deletes changed)._
 
-**NOTICE.md** (before the release)
-- Credit **Dimensions, Avrora and CXC**: the lists were given by a contributor (ask her name or handle), with her
-  consent to use them.
-- Write down where the base **`dmc.json`** comes from: not recorded. Its colours are the widely shared stranded list
-  (the same set as the MIT-licensed `sharlagelfand/dmc` and CrossStitchCreator). For a clean record, re-measure it
-  later from DMC's skein photos like the other lines.
+Done 2026-12-16 (`DONE.md`): order dates and the late-orders notice removed · the tables redesign (SPEC §15.106) ·
+notes on colours and fabrics · deletes with Undo · finishing at once with kit leftovers (SPEC §15.107).
 
-GREAT FABric project rework !! 
-projects base / fabric and patern model. 
-at what level the abstraction lives. at what level the actual fabric is specificed. at what level the project allows to select a fabric from a stash. 
-shell we allow adding truly custom items under a project?? 
+### Prod deploy order (migrations 011–012)
+1. **Rehearse** on a Neon branch made from production: run the migrations there, open the app against it, check your
+   patterns, floss, presets and tips are all there.
+2. **Migrate production**, with production's env loaded: `node scripts/db/migrate.mjs --target <prod host>` → applies
+   `011_records.sql` and `012_roles.sql` (one transaction each; a failure changes nothing).
+3. **Deploy** the app right after (merge to the production branch). The old app works on the new schema meanwhile.
+4. **Re-run 011** to catch what the old app saved between steps 2 and 3:
+   `delete from schema_migrations where name = '011_records.sql';` then step 2's command again (the newer wins).
+5. **Backfill headers**: signed in as admin, `POST /api/admin/backfill` until `left` is 0.
+6. **Roles**: every account has *design*; you too — give yourself *stitch* on the admin page (admins no longer get it
+   by default), then to whoever else should have it.
+7. **Check**: sign in on two devices, edit something, see it arrive.
+
+Rollback: redeploy v2.5.1 — the schema change only adds, so it runs; what was saved in the new app meanwhile (floss,
+presets…) stays in `user_items`, unseen by it until the next deploy.
+
+**Cheap, if time allows**: B68's SPEC description · NOTICE.md credits. (Library audit done.)
+
+**Next week**: the mobile view, tested perfectly (`mobile-parity-*`).
+Done: finished plans moved to `docs/archive/`.
 
 ---
 
-## 2. Quick wins
+**Older list (kept for reference)**
 
-Older (details below):
+The stash / projects / shopping work and the mobile view (`dev` after v2.5.1, not released yet). The plan:
+**`docs/mobile-plan.md`**.
+
+**Before the mobile view**
+- ~~**Library audit** — check the libraries the app uses: no Russian ones !!!~~ Done 2026-12-16: none found, see `docs/library-audit.md`.
+- **B70 Server next to the database — important, don't forget.** Check that Vercel's functions run in the same region
+  as the Neon database (Vercel project settings → Functions → region; Neon project → region). Today it isn't set in
+  the code (no `regions` / `preferredRegion`). Every account request pays the distance twice — and B68's sync makes
+  more of them. Free to check; if they differ, move the functions' region (audit §19; mobile-plan 1.0). — XS
+- **NOTICE.md**
+  - Credit **Dimensions, Avrora and CXC**: the lists were given by a contributor (ask her name or handle), with her
+    consent to use them.
+  - Write down where the base **`dmc.json`** comes from: not recorded. Its colours are the widely shared stranded list
+    (the same set as the MIT-licensed `sharlagelfand/dmc` and CrossStitchCreator). For a clean record, re-measure it
+    later from DMC's skein photos like the other lines.
+- **B68, the description** — describe it in SPEC (its own §15.x): the local database and sync, the sync status,
+  offline when installed, the app as one document. — S
+- **B67 Test projects and the stash by real use.** It probably won't be very friendly at first; actual use will show
+  what to change. — ongoing
+- **B7** The installed app opens `.xbird` / `.oxs` files from the computer — optional, the desktop side of the inbox
+  (mobile-plan 2.8) — S
+
+**The mobile view — B69** (projects, progress, the stash, shopping; same data model, sync engine and server)
+- The mobile UI for phones and tablets in the browser and in the app Chrome installs on Android (no APK of our own for
+  now), no editor and no Patterns page on mobile, files shared to the app (a pattern → a new project or attach; a
+  progress file → into a project). Decided 2026-12-14: React Native, an APK of our own and billing (B62) are not
+  needed for it.
+- **Rework the generated mobile UI** — as built it isn't usable:
+  - features: barebone — hardly anything can be done in the app;
+  - visuals: ugly; menus: ugly;
+  - the layout is malformed.
+  - Audit and plan (2026-12-15): `docs/mobile-parity-audit.md`, `docs/mobile-parity-plan.md`; Stage 0 first: `docs/archive/stage0-thin-views-plan.md` — 100 % parity with the
+    web's stitching side through shared dumb views; bottom tab bar; gestures.
+- The person's real-phone checks (mobile-plan 1.12, 3.8).
+
+---
+
+## 2. After the next release
+
+**easier**
 - **B1** Bug: Pattern Keeper doesn't read our blends — S
 - **B2** Finished size for several counts in the print PDF — S
-- **B7** The installed app opens `.xbird` / `.oxs` files from the computer — S
-- **B6** Charm-shaped icons for Mill Hill Treasures — S
-- **B8** More chart checks — S–M
 - **B30** Zooming without redrawing the whole chart each step — S–M
 - **B9** More sections on the account page — S–M
 
----
-
-## 3. Bigger features
-
-New:
-- **B57** A **checklist** under a project (and pattern) for anything. Mill Hill kits have one-off items; adding each as
-  its own bead isn't useful — they belong to that pattern alone. The shopping list gets the same: custom items. — M
-- **B58** **Fabrics, next step** (the feature isn't ripe yet):
-  - fabrics need their colours; find the DMC match for each catalogue fabric by hand;
-  - a project can say what it's really stitched on: "the pattern calls for 14 ct plastic, I used 16 ct wood";
-  - a custom wooden base that I ordered (shows in shopping like other orders). — M
+**Bigger features**
+- **B8** More chart checks — S–M
+- **B6** Charm-shaped icons for Mill Hill Treasures — S
 - **B59** **More icons**, matching Pattern Maker; `.oxs` export that keeps them so other apps show them. — M
 - **B60** **Floss and bead matching rework**: use existing conversion tables between brands; for beads, draw the bead
   with its finish (matte, metallic, …) instead of a flat colour. — M–L
 - **B25** More thread brands — now asked for: **all Kreinik lines and every DMC type** (details below). — L in total
-
-Older (details below):
-- **B27** Stash: what's left from the plan (fast entry, "have equivalent", notes) — M
-- **B12** Autofill on colour-block charts — M
+- **B27** Stash: what's left from the plan (fast entry, "have equivalent", locations) — M
 - **B17** Backstitch outline between colours — M
 - **B18** Text / alphabet tool — M
-- **B20** Symbols from uploaded pictures — M
-- **B15** Second-screen window — M
 - **B29** Each stitch kind as one "card" (code only) — M
 - **B31** Opening a big pattern without a pause (code only) — M
-- **B22** PCStitch `.pat` import — M–L
-- **B23** Other apps' PDFs: part stitches, knots, beads; more apps — M–L
 - **B26** Specialty stitches beyond fixed blocks — L
+- **B71** **Fancy fabrics**: patterned fabrics, vintage fabrics and opalescent fabrics; also
+  **Thieffry** and **Permin** fabrics — L
 - **B19** Read-only share links — M, but needs a privacy decision first
 
----
-
-## 4. Big reworks
-
+**Big reworks**
 - **B62 Billing** (the rest of B62; built: SPEC §15.95) — payments for Pro: the provider (UAH and foreign cards,
   recurring), the FOP setup, the pages to pay and cancel; payments only set the `account_plans` row (§15.68). A short
   pricing section on the landing page once Pro can be bought. Pro's longer version history (~3 months) still to do. — L
-- **B63 Audit of browser storage.** For signed-in users: what do we keep in the browser and why? Needed before B68. —
-  S–M
-
-  
-
+- **B68 019** (the plan is `docs/b68-architecture-audit.md` §8) — after a release with no old clients left: drop
+  `threads`, `user_specials`, `user_presets`, `reader_checks`, `user_tips` and their wrapper routes. Breaks old tabs
+  only — **ask first**; a MAJOR note.
 - **B66 Bird pictures.** A finished-project animation (a custom gif), a bird for empty pages, a bird for error
   pages. Needs the drawings first. — M
-- **B67 Test projects and the stash by real use.** It probably won't be very friendly at first; actual use will show
-  what to change. — ongoing
-- **B21 Opening without the internet** — built on the `offline-app` branch, not merged (details below). Merge it
-  before or as part of B68. — M–L
-- **B68 Local-first app: fast, optimistic, works offline.**
-  - The app always reads and writes a local database in the browser (IndexedDB, or SQLite in the browser); a sync
-    engine sends changes to the server in the background. Every action shows at once.
-  - Should be doable: the server has one table for items plus users' JSON.
-  - Hard part: **merging** — whole stashes and whole projects changed on two devices, or offline and then online.
-  - Covers: "the whole app works offline", the installed local app, and bugs like B52. — XL
+
+**Mobile, later** — mobile-plan Stage 4 (each needs a go): an APK of our own, Play Billing, `core/` outside the web
+app.
 
 ---
 
-## 5. The mobile app (last)
-
-- **B69 A mobile app for the stitching side** — projects, progress, the stash, shopping. Same data model, same sync
-  engine, same server. — XL
-
-**What it needs first**
-1. **B68** — the local-first data and sync engine. This is what makes the app "easy": same model, same engine, same
-   server.
-2. **B63** and **B21** — storage audited, offline working on the web.
-3. The model in `core/` (stash, projects, calculator, progress) usable outside the web app, with no browser-only parts.
-4. **B67** — projects and the stash settled by real use, so the app isn't built on something about to change.
-5. ~~B65~~ built (2026-12-08): the design is settled — one part per kind (B64), no layout shift, one way to wait, fail and change (B65).
-6. **B62** — plans decided: what's free and what's Pro on mobile, and how app stores take payments.
-7. Sign-in that works in an app (Google, email code).
-
-features: 
-app appears when a usrs tries to share a oxs and or xsd and or pdf : there are difernt screens like 'create new project, attach to existing project'
-sharing a progress file also shows 'attach to existing project'
-
-
+## Details
 
 ### B2. Finished size for several counts in the print PDF (§15.21) — S
 The cover shows the size on the pattern's own count only (`chartPdf.ts`, the cover block).
@@ -145,10 +150,7 @@ The cover shows the size on the pattern's own count only (`chartPdf.ts`, the cov
 - Optionally the fabric to buy, with a margin (the calculator's margin, §15.67).
 - Both languages. The real fabric's name (§15.69) can go beside it.
 
-
-
-
-### B29. Each stitch kind as one "card" — M · code only (ARCHITECTURE-REVIEW, second review §2)
+### B29. Each stitch kind as one "card" — M · code only (archive/ARCHITECTURE-REVIEW, second review §2)
 No visible change; makes the next kind of stitch (B26) mostly new code instead of edits all over. Adding special
 stitches needed new files *and* edits in about 15 others, because many places ask "is it a backstitch? a knot? a
 bead?" (116 such places, 2026-11-30).
@@ -179,8 +181,6 @@ it isn't hovering. A CPU profile shows what it is:
   Fix: the counts in the worker that already serializes for autosave (`workers/jobs.worker.ts`), the panel showing the
   last figures until they come; the first drawing in tiles over a few frames, the visible part first. Small gain (once
   per opening), some risk.
-
----
 
 ### B25. More thread brands — data (§15.8) — L in total, S–M per brand
 Built in: DMC, Anchor (445), Madeira (369), Dimensions, Avrora (123, no colour names), CXC, from openly licensed data
@@ -216,10 +216,6 @@ vintage lines on old paper charts (J&P Coats). Asked for 2026-12: **all Kreinik 
   approximates (perhaps a sheen in the key).
 - Ids `brand:code`, resolved like `dmc:`; old files unaffected; blends may mix brands. OXS: brand prefixes as §15.42.
 
-
----
-
-
 ### B17. Backstitch outline between colours — M
 Draw backstitch along the borders of a colour area (or between all colours in a selection) automatically, in a
 chosen thread. Idea offered 2026-11-14, not discussed further.
@@ -227,9 +223,6 @@ chosen thread. Idea offered 2026-11-14, not discussed further.
 ### B18. Text / alphabet tool — M
 Type text and put it on the chart in a stitch alphabet (a few built-in sizes). Needs alphabets we may use (drawn
 ourselves or openly licensed). Idea offered 2026-11-14.
-
-
-## Details of the older items
 
 ### B1. Bug: Pattern Keeper doesn't read our blends — S
 **Found 2026-11-19** (checked in the app): in the PDF for Pattern Keeper (§15.10) the blend rows aren't recognised —
@@ -281,39 +274,12 @@ There is one section, **Account**. Possible ones:
 - **Profile picture** (S).
 - Password — **not needed** while sign-in is Google or an email code; drop unless a password sign-in is added.
 
-### B13. Brand tools (rest of §15.8) — M
-Built: brands per pattern, DMC / Anchor / Madeira / Dimensions / Avrora / CXC catalogues, Anchor's "≈ DMC …", own
-threads in any brand, OXS brand prefixes (§15.28, §15.42); the Floss / Beads colour panel shows each colour in the
-other brands (conversion chart, else nearest by CIEDE2000), lighter / darker and similar colours. Still open:
-- **Convert key to brand…** — replaces every thread with its equivalent, keeps symbols and chart; a version is
-  taken first (§15.7).
-- **Show equivalents as**: none | DMC | Anchor | … — a second line in the key ("≈ DMC 310"): the official table
-  first, else the nearest colour (ΔE76), labelled "≈ by colour".
-- **Discontinued / renumbered DMC** codes with their replacements; flagged in the picker ("discontinued — use 3xxx").
-  The same for beads helps B50.
-- **Shopping list grouped by brand**, with skein length per brand.
-- Picker search across all brands ("403" → hits in every brand, with a brand tag).
-
-
 ### B19. Read-only share links — M
 From §15.25 ("later"). A link that shows a pattern read-only, without an account. **Decide first**: the privacy
 policy and the support page say today that the app can't publish or share patterns, and designers' copyright
 matters — would need the policy rewritten, links that can be revoked, and probably only for one's own designs.
 
-### B21. Opening without the internet — installed app, phase 2 (§15.50) — M–L · **built, not merged**
-Built on the **`offline-app`** branch (one commit, `51735bd`, SPEC §15.53 there): a service worker that saves every
-page and file of the build ahead, a "new version — Reload" prompt, a start that doesn't wait for the sign-in check,
-calm offline account pages. **Left**: merge into `dev` (it branched off before v2.2, so expect conflicts — and
-§15.53 is now the landing page, so the section needs a new number), check offline in the installed app, release.
-Then move this item to Done. See B68: the local-first rework builds on it.
-
-### B22. PCStitch `.pat` import (§15.27, ranked 3rd) — M–L
-Older and needs more reverse engineering than `.xsd` (KXStitch reads it too). Same rules as the `.xsd` import
-(§15.56): import only, real samples, simplified and reported.
-
 ### B26. Specialty stitches beyond fixed blocks — L
 **Built (2026-11-29 – 30, released in v2.5.0):** special stitches that are a fixed block of straight stitches —
 Smyrna crosses, upright cross, Rhodes, Rhodes hearts, Algerian eye, and your own drawn in the app (SPEC §15.58,
 §15.62, §15.65, How to stitch §15.66). **Still open:** lazy daisies (a loop) !!!
-
-

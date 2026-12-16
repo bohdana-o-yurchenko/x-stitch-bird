@@ -8,6 +8,7 @@ import { readXsd, XsdFormatError, type XsdCell, type XsdCorner, type XsdPaletteI
 import { BUILT_IN_SPECIALS, cleanSpecialDef, MAX_SPECIAL, OWN_SPECIAL, placeSpecialAt, sameShape } from "../../specials/specials";
 import type { SpecialDef } from "../../pattern/types";
 import { XSD_ANCHOR, XSD_BLEND, XSD_BRANDS, XSD_DIMENSIONS, XSD_DMC, XSD_MADEIRA, XSD_MILL_HILL, XSD_PRECIOSA } from "./threadBrands";
+import { nameImported } from "../../pattern/meta";
 
 export { XsdFormatError };
 
@@ -28,7 +29,8 @@ export function importXsd(data: Uint8Array, symbols: readonly string[], opts: Ox
   const x = readXsd(data);
   if (x.width > MAX_SIZE || x.height > MAX_SIZE) throw new XsdFormatError(`larger than ${MAX_SIZE} × ${MAX_SIZE}`);
   const w = x.width, h = x.height;
-  const p = createPattern(w, h, x.info.title || opts.name || "Imported pattern");
+  const p = createPattern(w, h, "Imported pattern");
+  if (x.info.title || opts.name) nameImported(p, x.info.title || opts.name!);
   p.count = importedCount(x.count);
   if (/^[0-9A-F]{6}$/.test(x.fabric.color)) p.fabric = "#" + x.fabric.color;
   const meta = p.meta;

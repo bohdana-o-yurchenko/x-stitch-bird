@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { cellPoint, dragCells, editorState, fileAction, fixture, gridPoint, loadFixture, openAppMenu, openEditor, pretendSignedIn, exportAction, saveFile } from "./helpers";
+import { cellPoint, dragCells, editorState, fileAction, fixture, gridPoint, loadFixture, localRecords, openAppMenu, openEditor, pretendSignedIn, exportAction, saveFile } from "./helpers";
+import { pullPage, signedInAccount } from "./account";
 
 /*
  * The main things people do, start to finish: make a pattern, draw it, keep it, open it again, bring in pictures
@@ -138,7 +139,7 @@ for (const signedIn of [false, true]) {
     const later = new Date(Date.now() + 86_400_000).toISOString();
     const session = signedIn ? { session: { id: "s", userId: "e2e", token: "t", expiresAt: later, createdAt: now, updatedAt: now }, user: { id: "e2e", email: "e2e@example.com", name: "", emailVerified: true, createdAt: now, updatedAt: now } } : null;
     // what this browser remembers from last time; the answer itself slow to come
-    await page.addInitScript((on) => (on ? localStorage.setItem("stitchwork.signedIn", "1") : localStorage.removeItem("stitchwork.signedIn")), signedIn);
+    await page.addInitScript((on) => (on ? localStorage.setItem("xbird.signedIn", "1") : localStorage.removeItem("xbird.signedIn")), signedIn);
     await page.route("**/api/auth/get-session*", async (r) => {
       await new Promise((done) => setTimeout(done, 2500));
       await r.fulfill({ json: session });
@@ -244,20 +245,24 @@ test("signed in, New ▾ on the patterns page: the editor shows only once the ne
 
 test("Floss: the whole catalogue with your own among it — Only mine, colour families, search; a colour's panel: other brands, shades, similar (SPEC §15.57)", async ({ page, context }) => {
   await page.route("**/api/auth/get-session*", (r) => r.fulfill({ json: { session: { id: "s", userId: "u", expiresAt: new Date(Date.now() + 864e5).toISOString() }, user: { id: "u", email: "e2e@example.com", name: "", emailVerified: true } } }));
-  await page.route("**/api/threads", (r) => r.fulfill({ json: [{ id: "custom:mine", kind: "thread", brand: "DMC", code: "310-old", name: "Old black", hex: "#111111" }] }));
+  // one's own floss: a record of the account (B68 016), by the pull
+  const pull = pullPage({ floss: [{ id: "custom:mine", kind: "thread", brand: "DMC", code: "310-old", name: "Old black", hex: "#111111" }] });
+  await page.route("**/api/sync/pull*", (r) => r.fulfill({ json: pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)) }));
   await context.addCookies([{ name: "neon-auth.session_token", value: "x", domain: "localhost", path: "/" }]);
   // the demo pattern saved in this browser: one of "your patterns"
   await page.keyboard.press("ControlOrMeta+s");
   await expect.poll(() => editorState<number>(page, "(ed) => ed.persistence.patterns.list().then((l) => l.length)")).toBeGreaterThan(0);
   await page.goto("/en/threads");
   const list = page.getByTestId("thread-list");
+  // All brands at first; DMC picked
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^DMC\b/ }).click();
   // DMC, whole: hundreds of colours, yours among them with its dot
   await expect(page.getByRole("heading", { name: "DMC", exact: true })).toBeVisible();
   // a wide screen: the panel is always there, on the list's first colour, with nothing to close
   const panel = page.getByTestId("colour-panel");
   await expect(panel.getByRole("heading", { name: "DMC 01" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Close", exact: true })).toHaveCount(0);
-  expect(await list.locator("[data-colour]").count()).toBeGreaterThan(400);
+  await expect.poll(() => list.locator("[data-colour]").count()).toBeGreaterThan(400);
   await expect(list.locator('[data-colour="custom:mine"]').getByTestId("own-mark")).toBeVisible();
   // only mine
   await page.getByTestId("only-mine").click();
@@ -285,7 +290,7 @@ test("Floss: the whole catalogue with your own among it — Only mine, colour fa
   // equivalents and shades are folded away at first (SPEC §15.79)
   await panel.getByTestId("colour-more-toggle").click();
   await expect(panel.getByTestId("colour-other-brands")).toContainText("403");
-  await expect(panel.getByTestId("colour-other-brands")).toContainText("chart");
+  await expect(panel.getByTestId("colour-other-brands").getByRole("button", { name: /403.*chart/ })).toBeVisible();
   await expect(panel.getByTestId("colour-shades").getByRole("button", { name: "DMC 310", exact: true })).toHaveAttribute("aria-current", "true");
   await expect(panel.getByTestId("colour-patterns")).toContainText("Not in any of my designs yet.");
   // hop to Anchor 403
@@ -311,28 +316,20 @@ test("Floss: the whole catalogue with your own among it — Only mine, colour fa
   await expect(list.locator('[data-colour="dmc:C310"]')).toBeVisible();
   // Beads: a brand's series one level under it
   await page.goto("/en/beads");
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^Mill Hill\b/ }).click();
   await page.getByTestId("bead-series").getByRole("button", { name: /Antique Glass/ }).click();
   await expect(page.getByRole("heading", { name: /Mill Hill · Antique Glass/ })).toBeVisible();
   await expect(list.locator("[data-colour]")).toHaveCount(73);
 });
 
 test("series (SPEC §15.103): + adds into the series being looked at; a fabric of the maker's picked brings its article", async ({ page, context }) => {
-  // anything else the pages ask the account: nothing there (a real 401 would sign the page out)
-  await page.route("**/api/**", (r) => r.fulfill({ json: [] }));
-  await page.route("**/api/auth/get-session*", (r) => r.fulfill({ json: { session: { id: "s", userId: "u", expiresAt: new Date(Date.now() + 864e5).toISOString() }, user: { id: "u", email: "e2e@example.com", name: "", emailVerified: true } } }));
-  await page.route("**/api/account/access", (r) => r.fulfill({ json: { plan: "pro", admin: false, roles: { design: "use", stitch: "use" } } }));
-  await page.route("**/api/threads", (r) => r.fulfill({ json: [] }));
-  const saved: Record<string, unknown>[] = [];
-  await page.route("**/api/threads/*", (r) => {
-    saved.push(r.request().postDataJSON());
-    return r.fulfill({ status: 204 });
-  });
-  await page.route("**/api/items/fabric", (r) => r.fulfill({ json: [] }));
-  await page.route("**/api/items/fabric/*", (r) => r.fulfill({ status: 204 }));
+  // own floss and fabrics are records on the account (B68 016): the model account keeps them
+  const account = await signedInAccount(context);
   await context.addCookies([{ name: "neon-auth.session_token", value: "x", domain: "localhost", path: "/" }]);
 
   // Floss: DMC ▸ Étoile open, + Floss: the dialog is in Étoile; the new one is listed there
   await page.goto("/en/threads");
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^DMC\b/ }).click();
   await page.getByTestId("bead-series").getByRole("button", { name: /Étoile/ }).click();
   await page.getByRole("button", { name: "+ Floss" }).click();
   const dialog = page.getByTestId("thread-dialog");
@@ -340,7 +337,7 @@ test("series (SPEC §15.103): + adds into the series being looked at; a fabric o
   await dialog.getByLabel("Code").fill("C5555");
   await dialog.getByRole("button", { name: "Add", exact: true }).click();
   await expect(dialog).toHaveCount(0);
-  expect(saved.at(-1)).toMatchObject({ brand: "DMC", code: "C5555", series: "Étoile" });
+  await expect.poll(() => [...account.server.items("floss").values()].at(-1)).toMatchObject({ brand: "DMC", code: "C5555", series: "Étoile" });
   await expect(page.getByRole("heading", { name: /DMC · Étoile/ })).toBeVisible();
   await expect(page.getByTestId("thread-list").locator("[data-colour]")).toHaveCount(36);
 
@@ -356,6 +353,27 @@ test("series (SPEC §15.103): + adds into the series being looked at; a fabric o
   await fabric.getByTestId("fabric-line").fill("Belfast");
   await expect(fabric.getByLabel("Count")).toHaveValue("32");
   await expect(fabric.getByRole("radio", { name: "Linen" })).toBeChecked();
+});
+
+test("Fabrics, In my designs (SPEC §15.69): only the fabrics saved designs are set to; brands without one go", async ({ page, context }) => {
+  await signedInAccount(context);
+  await context.addCookies([{ name: "neon-auth.session_token", value: "x", domain: "localhost", path: "/" }]);
+  // the demo pattern set to a real fabric, saved
+  await editorState(page, `(ed) => (ed.doc.fabricRef = { id: "fabric:zweigart-3835/101", name: "Lugana 25 ct" }, ed.changed({}), 0)`);
+  await editorState(page, `(ed) => (ed.commands.run("file.save"), 0)`);
+  await expect.poll(() => editorState<number>(page, "(ed) => ed.state.savedAt ?? 0")).toBeGreaterThan(0);
+  await page.goto("/en/fabrics");
+  const used = page.getByTestId("in-patterns");
+  await expect(used).toContainText("1");
+  await used.locator("input").check();
+  await expect(page.getByTestId("thread-list").locator("[data-colour]")).toHaveCount(1);
+  await expect(page.getByTestId("thread-list").locator('[data-colour="fabric:zweigart-3835/101"]')).toBeVisible();
+  await expect(page.getByTestId("fabric-makers").getByRole("button", { name: /^Zweigart\b/ })).toBeVisible();
+  await expect(page.getByTestId("fabric-makers").getByRole("button", { name: /^DMC\b/ })).toHaveCount(0);  // its panel: the design set to it, as Floss and Beads list theirs
+  await expect(page.getByTestId("fabric-patterns").locator("li")).toHaveCount(1);
+  await page.getByTestId("in-patterns").locator("input").uncheck();
+  await page.getByTestId("thread-list").locator('[data-colour="fabric:zweigart-3835/100"]').click();
+  await expect(page.getByTestId("fabric-patterns")).toContainText("Not in any of my designs yet.");
 });
 
 test("Versions brings back the pattern as it was before a risky change", async ({ page }) => {
@@ -515,7 +533,7 @@ test("special stitches (SPEC §15.58, §15.65): Special › slides in the picker
   expect(mine).toMatchObject({ w: 2, h: 1 });
   expect(mine.def).toMatch(/^own:/);
   // kept in this browser for other patterns
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("stitchwork.mySpecials") || "[]").map((d: { name: string }) => d.name))).toEqual(["Bar"]);
+  await expect.poll(async () => (await localRecords<{ name: string }>(page, "special")).map((d) => d.name)).toEqual(["Bar"]);
 });
 
 test("drawing a special stitch of one's own: one stitch at a time, as it's sewn; rows dragged to change the order (SPEC §15.58)", async ({ page }) => {
@@ -582,13 +600,12 @@ test("drawing a special stitch of one's own: one stitch at a time, as it's sewn;
 
 test("the Stitches page (SPEC §15.62), laid out as Floss and Beads: built-in ones to look at; your own made from one, changed, deleted", async ({ page }) => {
   await page.goto("/en/stitches");
-  const groups = page.getByTestId("stitch-groups"), list = page.getByTestId("stitch-list");
-  await groups.locator("[data-group='builtIn']").click();
+  const groups = page.getByTestId("stitch-groups"), list = page.getByTestId("stitch-list"), onlyMine = page.getByTestId("only-mine").locator("input");
   await expect(list.getByTestId("stitch-card")).toHaveCount(7);
-  await groups.locator("[data-group='mine']").click();
+  await onlyMine.check();
   await expect(list.getByTestId("stitch-card")).toHaveCount(0);
   // a built-in one in the panel beside the list: large, numbered, its steps; your own made from it
-  await groups.locator("[data-group='all']").click();
+  await onlyMine.uncheck();
   await list.locator("[data-special='rhodesHeartSmall']").click();
   const view = page.getByTestId("stitch-view");
   await expect(view).toContainText("3 × 3 cells · 8 stitches");
@@ -602,21 +619,23 @@ test("the Stitches page (SPEC §15.62), laid out as Floss and Beads: built-in on
   await editor.getByTestId("special-save").click();
   await expect(view).toContainText("My heart");
   await expect(view).toContainText("yours");
-  await groups.locator("[data-group='mine']").click();
+  await onlyMine.check();
   await expect(list.getByTestId("stitch-card")).toHaveCount(1);
   // kept for the editor too (signed out: in this browser)
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("stitchwork.mySpecials") || "[]").map((d: { name: string }) => d.name))).toEqual(["My heart"]);
+  await expect.poll(async () => (await localRecords<{ name: string }>(page, "special")).map((d) => d.name)).toEqual(["My heart"]);
   await expect(groups).toContainText("Signed out, your own are kept in this browser");
-  // deleted, after asking
+  // deleted with no question: a toast says so, and Undo brings it back
   await view.getByRole("button", { name: "Delete" }).click();
-  await page.getByTestId("confirm-delete").waitFor();
-  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(list.getByTestId("stitch-card")).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(list.getByTestId("stitch-card")).toHaveCount(1);
+  await view.getByRole("button", { name: "Delete" }).click();
   await expect(list.getByTestId("stitch-card")).toHaveCount(0);
 });
 
-test("Stitches page, In my patterns: the list and the groups' counts alike — only what saved patterns use; empty groups go", async ({ page }) => {
+test("Stitches page, In my patterns: the list and Only mine's count alike — only what saved patterns use", async ({ page }) => {
   // a saved pattern with one Smyrna cross over 4 cells; one stitch of your own, used nowhere
-  await page.evaluate(() => localStorage.setItem("stitchwork.mySpecials", JSON.stringify([{ id: "own:a", name: "Mine", w: 1, h: 1, lines: [{ x1: 0, y1: 0, x2: 1, y2: 1 }] }])));
+  await page.evaluate(() => localStorage.setItem("xbird.mySpecials", JSON.stringify([{ id: "own:a", name: "Mine", w: 1, h: 1, lines: [{ x1: 0, y1: 0, x2: 1, y2: 1 }] }])));
   await editorState(page, `(ed) => {
     const k = ed.doc.key.push({ t: "special", src: "dmc:321", n: 2, sym: "line:solid", special: "smyrna2" }) - 1;
     ed.doc.specialsOn = ["smyrna2"];
@@ -627,18 +646,13 @@ test("Stitches page, In my patterns: the list and the groups' counts alike — o
   await editorState(page, `(ed) => (ed.commands.run("file.save"), 0)`);
   await expect.poll(() => editorState<number>(page, "(ed) => ed.state.savedAt ?? 0")).toBeGreaterThan(0);
   await page.goto("/en/stitches");
-  const groups = page.getByTestId("stitch-groups"), list = page.getByTestId("stitch-list");
-  const count = (g: string) => groups.locator(`[data-group='${g}'] small`);
-  await expect(count("mine")).toHaveText("1");
-  await expect(count("builtIn")).toHaveText("7");
-  await expect(count("all")).toHaveText("8");
+  const list = page.getByTestId("stitch-list");
+  await expect(page.getByTestId("only-mine")).toContainText("1");
   await expect(list.getByTestId("stitch-card")).toHaveCount(8);
   await page.getByTestId("only-used").locator("input").check();
   await expect(page.getByTestId("only-used")).toContainText("1");
   await expect(list.getByTestId("stitch-card")).toHaveCount(1);
-  await expect(count("builtIn")).toHaveText("1");
-  await expect(count("all")).toHaveText("1");
-  await expect(groups.locator("[data-group='mine']")).toHaveCount(0);
+  await expect(page.getByTestId("only-mine")).toContainText("0");
 });
 
 test("an entry on the chart changes kind only within its placing: a cross becomes a bead in place; knot and backstitch are greyed (SPEC §15.61)", async ({ page }) => {
@@ -766,5 +780,24 @@ test("Pattern ▸ Open… leads to the patterns page (SPEC §15.36)", async ({ p
   await page.keyboard.press("ControlOrMeta+s");
   await fileAction(page, "Open…");
   await page.waitForURL(/\/patterns$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("a TIFF opens as any picture — Chrome can't read it, the app does (quick wins QW3)", async ({ page }) => {
+  const tiff = [...readFileSync("tests/fixtures/tiny-2x2.tif")];
+  await page.evaluate((bytes) => {
+    const file = new File([new Uint8Array(bytes)], "scan.tif", { type: "" });
+    void (window as unknown as { __xbird: { commands: { run(id: string, a?: unknown): unknown } } }).__xbird.commands.run("image.open", file);
+  }, tiff);
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByText("TIFF pictures don’t open")).toHaveCount(0);
+});
+
+test("a HEIC in a browser that can't read it: said which format, nothing half-opened (quick wins QW3)", async ({ page }) => {
+  await page.evaluate(() => {
+    const heic = new File([new Uint8Array([0, 0, 0, 0x18, ...[..."ftypheic"].map((c) => c.charCodeAt(0)), 0, 0, 0, 0])], "photo.heic", { type: "" });
+    void (window as unknown as { __xbird: { commands: { run(id: string, a?: unknown): unknown } } }).__xbird.commands.run("image.open", heic);
+  });
+  await expect(page.getByText("HEIC pictures don’t open in this browser — JPG or PNG do")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });

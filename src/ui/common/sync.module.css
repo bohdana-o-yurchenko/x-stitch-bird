@@ -1,0 +1,102 @@
+/* The sync status (B68 §13.2): one slot in the bar, the same size in every state — nothing beside it moves. */
+.slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 34px;
+  justify-content: flex-end;
+}
+.syncing {
+  composes: pulse from "../kit/motion.module.css";
+}
+.panel {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+}
+.panel h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.problems {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.problem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+/* in the editor's status bar: the bar's own height */
+.compact {
+  min-width: 24px;
+}
+.compact button {
+  min-width: 24px;
+  height: 20px;
+}
+
+/* the download's progress (B68 §15, QW7): just under the round button, over nothing — the slot keeps its size */
+.under {
+  position: absolute;
+  right: 2px;
+  bottom: -5px;
+  width: 20px;
+}
+.compact .under {
+  right: 2px;
+  bottom: 0;
+}
+.device {
+  display: grid;
+  gap: 6px;
+}
+
+/* This device and the other devices: cards at the panel's foot */
+.card {
+  margin-top: 4px;
+}
+/* Reset this device: the device card's foot — the button, then what it's for */
+.reset {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.reset p {
+  margin: 0;
+}
+.devices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.devices li {
+  padding: 10px 12px;
+}
+.devices li + li {
+  border-top: 1px solid var(--line);
+}

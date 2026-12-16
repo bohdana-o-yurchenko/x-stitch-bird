@@ -1,6 +1,7 @@
 import type { PatternFile } from "@/core/formats/json/serialize";
 import type { UnderlayData } from "@/core/underlay/underlay";
 import type { PatternDetails } from "@/core/pattern/stats";
+import type { PatternListing } from "@/core/pattern/header";
 
 /*
  * Storage interfaces (ARCHITECTURE §13). The editor only knows these; `persistence/index.ts` picks the
@@ -18,18 +19,23 @@ export interface PatternSummary {
   where?: "browser" | "account" | "both";
   /** The account has a preview picture of it. */
   hasPreview?: boolean;
+  /** Which one (B68 §19 W4): its link is cached for good under it. */
+  previewVersion?: string;
   /** The account's figures for it (SPEC §15.36); patterns here get theirs worked out in the browser. */
   details?: PatternDetails;
+  /** The account's header of it (B68 §15.10): its colours' uses — "in my patterns" and a project's needs without the document. */
+  header?: PatternListing;
 }
 
 /**
  * `limit`: refused — the account has its most patterns (SPEC §15.35); the browser keeps it.
  * `account`: while signed in, whether the account got it too (false: offline or refused — the browser copy has it).
+ * `tooBig`: too big for the account (it takes a few MB); the browser keeps it.
  * `rev`: the account's revision of it now. `conflict`: refused — the account's copy had another save since the one
  * this change was made over (SPEC §15.34); here it is.
  */
 export type SaveResult =
-  | { ok: true; account?: boolean; rev?: number; conflict?: { rev: number; doc: PatternFile }; limit?: number }
+  | { ok: true; account?: boolean; rev?: number; conflict?: { rev: number; doc: PatternFile }; limit?: number; tooBig?: boolean }
   | { ok: false; reason: "quota" | "conflict" | "error" };
 
 /**
@@ -41,6 +47,8 @@ export interface SaveOptions {
   base?: number | null;
   window?: string;
   localOnly?: boolean;
+  /** This browser's copy is the account's, as of this time (a download, B68 §15): kept with that date, not now. */
+  at?: number;
 }
 
 export interface PatternRepository {
@@ -98,7 +106,17 @@ export interface PdfFile {
  * above — so moving a window or nudging an underlay never rewrites the picture itself.
  */
 export interface ImageRepository {
-  put(blob: Blob): Promise<string>;
+  /**
+   * `kept`: never collected while marked so (a project's photo: no pattern record names it). `pending`: not in the
+   * account yet — kept (and never collected) until `sent` says it arrived (mobile plan 1.3).
+   */
+  put(blob: Blob, o?: { kept?: boolean; pending?: boolean }): Promise<string>;
+  /** The ids of pictures added here and not yet in the account. */
+  pending?(): Promise<string[]>;
+  /** The account has this picture: it's no longer waiting to go up. */
+  sent?(id: string): Promise<void>;
+  /** Only these stay marked kept (the photos the projects use now). */
+  keepOnly?(ids: readonly string[]): Promise<void>;
   get(id: string): Promise<Blob | null>;
   /** Removes pictures nothing refers to any more (keeps very recent ones that may not be saved yet). */
   collectGarbage(): Promise<void>;

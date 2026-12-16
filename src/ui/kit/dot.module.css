@@ -1,0 +1,35 @@
+/* The status dots: the meter's language, in the theme's accent — never red or green. */
+.dot {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ok {
+  background: var(--meter);
+  color: var(--on-accent);
+}
+.way {
+  background: color-mix(in srgb, var(--meter) 16%, var(--surface));
+  color: var(--meter);
+  box-shadow: inset 0 0 0 1.5px var(--meter);
+  font-size: 12px;
+}
+.miss {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 50%, transparent);
+}
+.free,
+.listed {
+  background: var(--surface2);
+  color: var(--muted);
+}

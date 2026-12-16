@@ -179,6 +179,13 @@ describe("Pattern Maker (.xsd) files", () => {
     expect(load({ w: 1, h: 1, count: 13, palette: [] }, "Stable Mates").pattern).toMatchObject({ name: "Stable Mates", count: 14 });
   });
 
+  it("a name over 50 is cut, the full one kept in the notes (B68 §12)", () => {
+    const long = "Stable Mates in the Evening Light, a Sampler of Forty Small Motifs";
+    const p = load({ w: 1, h: 1, count: 14, palette: [] }, long).pattern;
+    expect(p.name).toHaveLength(50);
+    expect(p.meta.notes).toBe(long);
+  });
+
   it("read text saved in the Cyrillic code page", () => {
     // "Лера" in Windows-1251
     expect(load({ w: 1, h: 1, palette: [], titleBytes: [0xcb, 0xe5, 0xf0, 0xe0] }).pattern.name).toBe("Лера");

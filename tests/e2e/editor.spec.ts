@@ -141,7 +141,7 @@ test("duplicates a key entry without changing the original or shrinking its text
 
 test("the time spent: in Versions, and small in Totals; read-only. Pattern info's fields are saved as you leave them", async ({ page }) => {
   await page.evaluate(() => {
-    const ed = (window as unknown as { __stitchwork: { doc: { spent: number }; changed(): void } }).__stitchwork;
+    const ed = window.__xbird!;
     ed.doc.spent = (2 * 60 + 5) * 60_000;
     ed.changed();
   });
@@ -175,7 +175,7 @@ test("downloads a .xbird pattern file that loads back", async ({ page }) => {
   expect((await download).suggestedFilename()).toMatch(/\.xbird$/);
   const file = await (await download).path();
   const doc = JSON.parse(readFileSync(file, "utf8"));
-  expect(doc).toMatchObject({ app: "stitchwork", v: 4, w: 60, h: 60 });
+  expect(doc).toMatchObject({ app: "xbird", v: 4, w: 60, h: 60 });
 });
 
 test("the work file asks first, saying what the .oxs is and where the PDFs are; the .oxs, picked in Export, saves at once (SPEC §15.45)", async ({ page }) => {
@@ -325,7 +325,7 @@ test("moves pictures stored the old way (inline data URLs) into the image store"
   const id = await editorState<string>(page, "(ed) => ed.doc.id");
   const png = fixtureDataUrl("underlay.png");
   await page.evaluate(async ([pid, src]) => {
-    const db = await new Promise<IDBDatabase>((ok, ko) => { const r = indexedDB.open("stitchwork"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+    const db = await new Promise<IDBDatabase>((ok, ko) => { const r = indexedDB.open("xbird-guest"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
     await new Promise((ok) => {
       const tx = db.transaction("underlays", "readwrite");
       tx.objectStore("underlays").put({ src, imageW: 40, imageH: 20, crop: { x: 0, y: 0, w: 40, h: 20 }, rect: { x: 1, y: 1, w: 40, h: 20 }, opacity: 0.5, behind: true, visible: true, tool: "move" }, pid);
@@ -415,7 +415,7 @@ test("the quick-start guide opens on the first visit only, highlights what it ex
 });
 
 test("feature tips: once after the first image behind the chart, and for the first photo window", async ({ page }) => {
-  await page.evaluate(() => ["underlay", "reference"].forEach((t) => localStorage.removeItem(`stitchwork.tipSeen.${t}`)));
+  await page.evaluate(() => ["underlay", "reference"].forEach((t) => localStorage.removeItem(`xbird.tipSeen.${t}`)));
   const guide = page.getByTestId("guide");
   let chooser = page.waitForEvent("filechooser");
   await page.getByTestId("rail-references").click();
@@ -440,7 +440,7 @@ test("feature tips: once after the first image behind the chart, and for the fir
 });
 
 test("“What’s new” opens once after an update, never for a brand-new user", async ({ page }) => {
-  await page.evaluate(() => localStorage.setItem("stitchwork.seenVersion", "0.9.0"));
+  await page.evaluate(() => localStorage.setItem("xbird.seenVersion", "0.9.0"));
   await page.reload();
   const dialog = page.getByRole("dialog", { name: "What’s new in пташечка" });
   await expect(dialog).toBeVisible();
@@ -524,13 +524,13 @@ test("the installed app: each language's manifest opens in that language, with i
   }
 });
 
-test("☰ ▸ Install the app… on a laptop: what it gives, that it still needs the internet; Install shows the browser's prompt — none on a narrow screen (SPEC §15.50)", async ({ page }) => {
+test("☰ ▸ Install the app… on a laptop: what it gives, that it opens offline too; Install shows the browser's prompt — on every screen size now (SPEC §15.50, mobile 2.2)", async ({ page }) => {
   const install = page.getByRole("menuitem", { name: /^Install the app…/ });
   const dialog = page.getByTestId("install-app");
   // Chrome before it offers its prompt: its own install button
   await openAppMenu(page);
   await install.click();
-  await expect(dialog).toContainText("It still needs the internet to open.");
+  await expect(dialog).toContainText("Installed, it opens without the internet too.");
   await expect(dialog).toContainText("install button at the right end of the address bar");
   await page.getByRole("button", { name: "Close", exact: true }).click();
 
@@ -552,7 +552,8 @@ test("☰ ▸ Install the app… on a laptop: what it gives, that it still needs
   await page.setViewportSize({ width: 900, height: 900 });
   await openAppMenu(page);
   await expect(page.getByRole("menuitem", { name: /^Source code/ })).toBeVisible();
-  await expect(install).toHaveCount(0);
+  // phones and tablets may install too (mobile 2.2): the item is there on a narrow screen as well
+  await expect(install).toBeVisible();
 });
 
 test("the status bar shows the colour being drawn with; the view switch sits with the zoom", async ({ page }) => {
@@ -628,7 +629,7 @@ test("puts a reference image behind the chart and keeps it after a reload", asyn
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   const r = doc.underlay.rect as { x: number; y: number; w: number; h: number };
   await page.evaluate(([cx, cy]) => {
-    const ed = (window as unknown as { __stitchwork: { viewport: { width: number; height: number }; store: { setState(s: object): void } } }).__stitchwork;
+    const ed = window.__xbird!;
     const z = 40;
     ed.store.setState({ viewport: { zoom: z, offX: (ed.viewport.width + 26) / 2 - 26 - cx! * z, offY: (ed.viewport.height + 26) / 2 - 26 - cy! * z } });
   }, [r.x + r.w / 2, r.y + r.h / 2]);
@@ -667,7 +668,7 @@ test("puts a reference image behind the chart and keeps it after a reload", asyn
   expect(await editorState<number>(page, "(ed) => ed.state.underlay.rotation")).toBe(0);
   // the photo's top-left corner in view, the rest beyond: its side handles are out of reach, so the frame is there
   const u = await editorState<{ x: number; y: number }>(page, "(ed) => ed.state.underlay.rect");
-  await page.evaluate(([x, y]) => (window as unknown as { __stitchwork: { store: { setState(s: object): void } } }).__stitchwork.store.setState({ viewport: { zoom: 40, offX: 40 - x! * 40, offY: 40 - y! * 40 } }), [u.x, u.y]);
+  await page.evaluate(([x, y]) => window.__xbird!.store.setState({ viewport: { zoom: 40, offX: 40 - x! * 40, offY: 40 - y! * 40 } }), [u.x, u.y]);
   expect(await editorState(page, "(ed) => ed.underlay.frame()")).not.toBeNull();
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
@@ -964,8 +965,8 @@ test("New ▸ has a blank pattern, a photo, an .oxs and a PDF chart; My patterns
   // cleared away from the editor (leaving, it would save one)
   await page.goto("/en/privacy");
   await page.evaluate(async () => {
-    localStorage.removeItem("stitchwork.current");
-    await new Promise((r) => { const q = indexedDB.deleteDatabase("stitchwork"); q.onsuccess = q.onerror = q.onblocked = r; });
+    localStorage.removeItem("xbird.current");
+    for (const name of ["stitchwork", "xbird-guest"]) await new Promise((r) => { const q = indexedDB.deleteDatabase(name); q.onsuccess = q.onerror = q.onblocked = r; });
   });
   await page.goto("/en/editor?new=pdf");
   await expect(page.getByTestId("pdf-pattern-intro")).toBeVisible();
@@ -1163,7 +1164,7 @@ test("the side panel's bar: one section at a time below the key, folding under i
 
 test("chart checks are opt-in, run on demand, and their findings can be stepped through and ignored", async ({ page }) => {
   await page.evaluate(() => {
-    const ed = (window as unknown as { __stitchwork: { doc: { w: number; layers: { stitches: Uint16Array } }; changed(): void } }).__stitchwork;
+    const ed = window.__xbird!;
     ed.doc.layers.stitches[25 * ed.doc.w + 27] = 0; // a hole inside the heart
     ed.changed();
   });
@@ -1193,7 +1194,7 @@ test("chart checks are opt-in, run on demand, and their findings can be stepped 
   await expect(checksPanel.getByLabel("Group size")).toHaveValue("1");
   await expect(checksPanel.getByRole("checkbox", { name: "Also when it stands alone on empty fabric" })).toBeChecked();
   await checksPanel.getByLabel("None of its colour").selectOption({ label: "within 3 cells" });
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("stitchwork.checks")!).lone.reach)).toBe(3);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("xbird.checks")!).lone.reach)).toBe(3);
 });
 
 /** A 10 × 10 block printed at 30 px a cell: crosses and rings in the top row, the first of each already stitched. */
@@ -1206,7 +1207,7 @@ async function autofillPhoto(page: Page): Promise<[number, number]> {
       closeDialog(): void;
       changed(): void;
     };
-    const ed = (window as unknown as { __stitchwork: Ed }).__stitchwork;
+    const ed = (window.__xbird as unknown as Ed);
     await ed.commands.run("file.create", { name: "Match", w: 20, h: 20, count: 14, keepKey: true });
     const [a = 0, b = 0] = ed.doc.key.flatMap((e, i) => (e?.t === "thread" ? [i] : []));
     const c = document.createElement("canvas");
@@ -1258,7 +1259,7 @@ test("finds symbols in one 10 × 10 block of the photo behind the chart, and fil
   await expect(viewBtn).toHaveAttribute("aria-pressed", "false");
   await viewBtn.click();
   await expect(viewBtn).toHaveAttribute("aria-pressed", "true");
-  expect(await page.evaluate(() => localStorage.getItem("stitchwork.autofillView"))).toBe("symbols");
+  expect(await page.evaluate(() => localStorage.getItem("xbird.autofillView"))).toBe("symbols");
   expect(await editorState<string>(page, "(ed) => ed.state.view")).toBe("both");
   // held down, the proposals step aside to show the photo
   const peek = (await page.getByTestId("match-peek").boundingBox())!;
@@ -1269,7 +1270,7 @@ test("finds symbols in one 10 × 10 block of the photo behind the chart, and fil
   expect(await editorState<boolean>(page, "(ed) => ed.state.matchPeek")).toBe(false);
   // the block moved to the far right of the chart: the bar stays whole, clear of the side panel
   await page.evaluate(() => {
-    const ed = (window as unknown as { __stitchwork: { viewport: { width: number }; state: { viewport: { zoom: number } }; store: { setState(s: object): void } } }).__stitchwork;
+    const ed = window.__xbird!;
     const z = ed.state.viewport.zoom;
     ed.store.setState({ viewport: { zoom: z, offX: ed.viewport.width - 26 - 10 * z, offY: 60 } });
   });
@@ -1365,7 +1366,7 @@ test("the key list keeps its place across the key form, and shows a new entry wh
   // a long key, so the list scrolls
   await page.evaluate(() => {
     type Ed = { doc: { key: unknown[] }; state: { symbols: string[] }; changed(o: object): void };
-    const ed = (window as unknown as { __stitchwork: Ed }).__stitchwork;
+    const ed = (window.__xbird as unknown as Ed);
     const codes = ["150", "151", "152", "153", "154", "155", "156", "157", "158", "159", "160", "161", "162", "163", "164", "165", "166", "167", "168", "169", "170", "171"];
     codes.forEach((c, i) => ed.doc.key.push({ t: "thread", src: `dmc:${c}`, n: 2, st: "full", sym: ed.state.symbols[40 + i] }));
     ed.changed({ keys: true });
@@ -1451,7 +1452,7 @@ test("two fingers sideways move the chart, never the browser back or forward", a
 });
 
 test("Autofill's guides: what it needs the first time it's picked, and its buttons with the first results", async ({ page }) => {
-  await page.evaluate(() => ["autofill", "autofillReview"].forEach((t) => localStorage.removeItem(`stitchwork.tipSeen.${t}`)));
+  await page.evaluate(() => ["autofill", "autofillReview"].forEach((t) => localStorage.removeItem(`xbird.tipSeen.${t}`)));
   await autofillPhoto(page);
   const guide = page.getByTestId("guide");
   await page.keyboard.press("Shift+F");
@@ -1481,7 +1482,7 @@ test("Autofill's guides: what it needs the first time it's picked, and its butto
 });
 
 test("the first time an entry is added, a tip on symbols: draw your own, as on the paper chart — most useful with Autofill", async ({ page }) => {
-  await page.evaluate(() => localStorage.removeItem("stitchwork.tipSeen.keyEntry"));
+  await page.evaluate(() => localStorage.removeItem("xbird.tipSeen.keyEntry"));
   const guide = page.getByTestId("guide");
   // editing an entry doesn't bring it up
   const row = page.locator("[data-entry]").first();
@@ -1686,14 +1687,14 @@ test("New pattern: the whole dialog fits a 1280 × 720 window with any built-in 
   }
   await dialog.getByTestId("presets").locator("[data-preset='simple']").click();
   await form.getByTestId("base").locator("[data-base='wood']").click();
-  // wood offers its own counts first
-  await expect(form.getByTestId("fabric-count").locator("option").first()).toHaveText("14 ct");
+  // wood offers the same counts as fabric
+  await expect(form.getByTestId("fabric-count").locator("option").first()).toHaveText("11 ct");
   await form.getByTestId("fabric-count").selectOption("16");
   await expect(dialog).toContainText("on 16 ct");
   await dialog.getByRole("button", { name: "Create", exact: true }).click();
   expect(await editorState<[string, number]>(page, "(ed) => [ed.doc.base, ed.doc.count]")).toEqual(["wood", 16]);
-  // Fabric & size: a blank is used as it is — its holes, no margins
-  await page.getByTestId("rail-fabric").click();
+  // Grid & size: a blank is used as it is — its holes, no margins
+  await page.getByTestId("rail-grid").click();
   await expect(page.getByTestId("fabric-sizes")).toContainText("A blank of at least 81 × 81 holes");
   await expect(page.getByTestId("margin")).toHaveCount(0);
 });
@@ -1759,7 +1760,7 @@ test("a very large photo is kept as it is, after a word that the app may pause; 
       c.height = 4000;
       c.getContext("2d")!.fillRect(0, 0, 10, 10);
       const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), "image/png"));
-      const ed = (window as unknown as { __stitchwork: { underlay: { addFromFile(f: File): Promise<void> } } }).__stitchwork;
+      const ed = window.__xbird!;
       void ed.underlay.addFromFile(new File([blob], "big.png", { type: "image/png" }));
     });
   await add();
@@ -1780,7 +1781,7 @@ test("a very large photo is kept as it is, after a word that the app may pause; 
 });
 
 test("signed out, the first own thread: a tip on where it's kept, and what an account adds (SPEC §15.39)", async ({ page }) => {
-  await page.evaluate(() => localStorage.removeItem("stitchwork.tipSeen.ownColours"));
+  await page.evaluate(() => localStorage.removeItem("xbird.tipSeen.ownColours"));
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   await page.getByRole("button", { name: "+ Custom thread" }).click();
   const guide = page.getByTestId("guide");
@@ -1865,7 +1866,7 @@ test("a PDF behind the chart: its pages one at a time, each where it was placed;
 });
 
 test("tip of the day: once the editor is calm, a tip new to this person; Show me points at the place; ☰ brings it back (SPEC §15.60)", async ({ page }) => {
-  await page.evaluate(() => localStorage.setItem("stitchwork.tips", JSON.stringify({ v: 1, since: "2000-01-01", day: null, off: false, offAt: Date.now(), shown: {}, used: { "draw.toggleOverride": [1, 0] } })));
+  await page.evaluate(() => localStorage.setItem("xbird.tips", JSON.stringify({ v: 1, since: "2000-01-01", day: null, off: false, offAt: Date.now(), shown: {}, used: { "draw.toggleOverride": [1, 0] } })));
   await page.reload();
   const card = page.getByTestId("tip-card");
   await expect(card).toBeVisible({ timeout: 15_000 });
@@ -1888,16 +1889,44 @@ test("tip of the day: once the editor is calm, a tip new to this person; Show me
   await expect(card).toHaveAttribute("data-tip", "ambiguous");
 });
 
-test("Real fabric: picked in Fabric & size, it sets the count over two and names the fabric; changing the count drops it (SPEC §15.69)", async ({ page }) => {
+test("Fabric: either a generic base or a real fabric from the catalogue — never both; the grid has its own section (SPEC §15.69)", async ({ page }) => {
   await openEditor(page);
   await page.getByTestId("rail-fabric").click();
-  await page.getByTestId("real-fabric-pick").click();
+  const panel = page.locator("[data-section=fabric]");
+  // generic to start with: base, count, thickness, colour
+  await expect(panel.getByTestId("fabric-generic")).toHaveAttribute("aria-checked", "true");
+  await expect(panel.getByTestId("base")).toBeVisible();
+  await expect(panel.getByTestId("fabric-sizes")).toHaveCount(0);
+  // the catalogue: its fabric picked first
+  await panel.getByTestId("fabric-catalogue").click();
   await page.getByTestId("fabric-pick-search").fill("lugana");
   await page.getByTestId("fabric-pick-list").getByRole("option", { name: /Lugana 25 ct · 101/ }).click();
   await page.getByRole("radio", { name: "over two (12.5 ct)" }).click();
   await page.getByRole("button", { name: "Use this fabric" }).click();
-  await expect(page.getByTestId("real-fabric")).toHaveText("Zweigart Lugana 25 ct · 101");
-  expect(await editorState<[number, string]>(page, "(ed) => [ed.doc.count, ed.doc.fabricRef.id]")).toEqual([12.5, "fabric:zweigart-lugana-25/101"]);
-  await page.getByTestId("fabric-count").selectOption("14");
-  await expect(page.getByTestId("real-fabric")).toHaveCount(0);
+  await expect(panel.getByTestId("real-fabric")).toContainText("Zweigart Lugana 25 ct · 101");
+  await expect(panel.getByTestId("real-fabric-count")).toHaveText("Count: 12.5 ct");
+  await expect(panel.getByTestId("base")).toHaveCount(0);
+  await expect(panel.getByTestId("thickness")).toHaveCount(0);
+  expect(await editorState<[number, string]>(page, "(ed) => [ed.doc.count, ed.doc.fabricRef.id]")).toEqual([12.5, "fabric:zweigart-3835/101"]);
+  // back to generic: the real fabric let go, its count kept
+  await panel.getByTestId("fabric-generic").click();
+  await expect(panel.getByTestId("real-fabric")).toHaveCount(0);
+  await expect(panel.getByTestId("fabric-count")).toHaveValue("12.5");
+  expect(await editorState<unknown>(page, "(ed) => ed.doc.fabricRef ?? null")).toBeNull();
+  // the grid, the size and the numbering: a section of their own
+  await page.getByTestId("rail-grid").click();
+  await expect(page.getByTestId("fabric-sizes")).toBeVisible();
+  await expect(page.locator("[data-section=grid]").getByRole("button", { name: "Resize…" })).toBeVisible();
+});
+
+test("typing past a text's limit stops at it: a name 50, instructions 2000 (B68 §12)", async ({ page }) => {
+  const name = page.getByRole("textbox", { name: "Pattern name" });
+  await name.fill("N".repeat(70));
+  await expect(name).toHaveValue("N".repeat(50));
+  await page.getByTestId("rail-info").click();
+  const info = page.getByTestId("info-panel");
+  await info.getByLabel("Author (designer)").fill("D".repeat(80));
+  await expect(info.getByLabel("Author (designer)")).toHaveValue("D".repeat(50));
+  await info.getByLabel("Instructions").fill("I".repeat(2100));
+  await expect(info.getByLabel("Instructions")).toHaveValue("I".repeat(2000));
 });

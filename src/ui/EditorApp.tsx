@@ -6,6 +6,7 @@ import { createEditor, type Editor } from "@/editor/createEditor";
 import { takeStartIntent } from "@/editor/startRequest";
 import { pastedImage } from "@/platform/files";
 import { Toasts } from "./common/widgets";
+import { PageToast } from "./common/PageToast";
 import { EditorShellSkeleton } from "./layout/EditorShellSkeleton";
 import { useRouter } from "@/i18n/navigation";
 import { DialogHost } from "./dialogs/DialogHost";
@@ -106,6 +107,8 @@ function Shell() {
           <ReferenceLayer />
           <DialogHost />
           <Toasts />
+          {/* the sync's moments (offline, back, a change set aside) — said in the editor as on the pages (mobile 1.5) */}
+          <PageToast bottom={92} />
           <Tooltips />
           <WhatsNewOnUpdate />
           <Guide />
@@ -124,8 +127,8 @@ export default function EditorApp() {
   // a new pattern given up before it was in: back to the patterns page it was started on
   useEffect(() => ed.arrival.onLeave(() => router.replace("/patterns")), [ed, router]);
   useEffect(() => ed.setTranslator(translate), [ed, translate]);
-  // debugging / end-to-end test hook: `window.__stitchwork` is the editor instance
-  useEffect(() => void ((window as unknown as { __stitchwork: Editor }).__stitchwork = ed), [ed]);
+  // debugging / end-to-end test hook: `window.__xbird` is the editor instance
+  useEffect(() => void ((window as unknown as { __xbird: Editor }).__xbird = ed), [ed]);
   useEffect(() => {
     // what to open is read once, before anything shows: the address's ?open= / ?new=, or a file picked
     void ed.init(takeStartIntent()).then(() => ed.snapshots.start());

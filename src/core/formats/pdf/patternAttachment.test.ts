@@ -65,5 +65,8 @@ describe("this app's PDFs carry the pattern itself (SPEC §15.46)", () => {
     expect(patternFromAttachments([])).toBeNull();
     expect(patternFromAttachments([enc("%PDF not json"), enc(JSON.stringify({ app: "other", pal: [] }))])).toBeNull();
     expect(patternFromAttachments([enc("{}"), ours])?.name).toBe("Своя пташка");
+    // under either of the app's names (B68 R4a)
+    const doc = patternForPdf(ownPattern());
+    for (const app of ["xbird", "stitchwork"]) expect(patternFromAttachments([enc(JSON.stringify({ ...doc, app }))])?.name).toBe("Своя пташка");
   });
 });

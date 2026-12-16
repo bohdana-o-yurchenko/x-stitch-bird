@@ -20,13 +20,17 @@ export function createPersistence(): Persistence {
 }
 
 export type * from "./ports";
-export { account, accountApi, accountPatternApi, accountRevs, accountUsageApi, type AccountUsage } from "./cloud/accountPatterns";
+export { account, accountApi, accountList, accountPatternApi, accountRevs, accountUsageApi, type AccountUsage } from "./cloud/accountPatterns";
 export { liveApi, versionApi } from "./cloud/livePatterns";
-export { accountPictureApi, pictureIdsOf } from "./cloud/accountPictures";
-export { accountThreadApi } from "./cloud/accountThreads";
+export { accountPictureApi, pictureIdsOf, pictureOutbox } from "./cloud/accountPictures";
+export { roomLedger, type LedgerEntry } from "./cloud/roomLedger";
 export { accessApi, type MyAccess } from "./cloud/accountAccess";
-export { accountItems } from "./cloud/accountItems";
-export { accountCheckApi, type CheckSaved } from "./cloud/accountChecks";
-export { accountTipApi } from "./cloud/accountTips";
-export { localCheckStore } from "./local/localChecks";
 export { fetchUsageTotals, sendUsage } from "./cloud/usage";
+export { syncApi, syncManifest, deviceLabel, type SyncDevice, type SyncManifest } from "./cloud/syncApi";
+export { openOwnerDb, deleteOwnerDb, ownerDbName, dbState, type DbState } from "./local/ownerDb";
+export { setPatternOwner, patternsReady, patternOwnerNow, patternBooks } from "./local/patternDb";
+/** This browser's pictures by content id (a project's photo kept here for offline, B68 §15). */
+export { indexedDbImageRepository as localImages } from "./local/indexedDbImages";
+/** This browser's own pattern files, without the account's list (the full download compares the two, B68 §15). */
+export { indexedDbPatternRepository as localPatterns } from "./local/browserLibrary";
+export { patternEvents, type PatternEvent } from "./cloud/patternEvents";

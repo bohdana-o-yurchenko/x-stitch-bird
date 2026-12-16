@@ -15,6 +15,7 @@ import { SerializedPattern } from "./serialized";
 import { loadImage } from "@/platform/images";
 import { confirmLargePhoto } from "./images/largePhoto";
 import { photoFits } from "./images/photoRoom";
+import { pictureIn } from "./images/pictureIn";
 import { addPdf } from "./images/pdfPages";
 import { isPdf } from "@/platform/pdf";
 import { bodyFontFamily, usableSymbols } from "@/platform/fontProbe";
@@ -44,6 +45,7 @@ import { createEditorStore, type DialogRequest, type EditorState, type Overlay, 
 import { ToolManager } from "./tools/ToolManager";
 import { UnderlayService } from "./underlay/UnderlayService";
 import { ViewportService } from "./viewport/viewport";
+import { accountSync, isInstalled } from "./sync/account";
 
 let toastId = 0;
 
@@ -86,7 +88,7 @@ export class Editor {
   /** Tip of the day's memory: tips seen, feature use per person (SPEC §15.60). */
   readonly tips = new TipsService();
   readonly usage = new UsageCounter(() => !!this.state.account, sendUsage, (f, via) => this.tips.count(f, via));
-  /** Whole-pattern values, once per revision (ARCHITECTURE-REVIEW §1). */
+  /** Whole-pattern values, once per revision (archive/ARCHITECTURE-REVIEW §1). */
   readonly derived = new Derived(() => this.state);
   private settleTimer: ReturnType<typeof setTimeout> | null = null;
   /** Heavy work off the main thread (workers/jobs). */
@@ -174,7 +176,19 @@ export class Editor {
         console.warn(e);
       }
     // the pattern asked for, straight away: the one worked on last isn't shown first (SPEC §15.37)
-    const first = await this.openFirst(intent, pattern);
+    const opened = await this.openFirst(intent, pattern);
+    const first = opened === true;
+    // the pattern picked can't be opened (offline, not on this device): back to the list, saying so — never the draft
+    // or the demo in its place (quick wins QW4)
+    if (opened === "failed") {
+      loadPattern(this, emptyPattern());
+      this.autosave.untouched();
+      if (this.arrival.back({ key: "toasts.openFailed" })) {
+        this.store.setState({ ready: true });
+        return;
+      }
+      this.toast("toasts.openFailed");
+    }
     const starting = intent.kind !== "resume" && intent.kind !== "open";
     // signed in, something new is started from the patterns page: no pattern shows till it's in — only its steps.
     // Signed out the editor is the only page: the draft shows, and replacing it asks first if it's work (keepPattern)
@@ -226,7 +240,7 @@ export class Editor {
    * Opens the pattern picked on the patterns page as the first one; false when there's none to open, or the draft
    * is that pattern.
    */
-  private async openFirst(intent: StartIntent, draft: Pattern | null): Promise<boolean> {
+  private async openFirst(intent: StartIntent, draft: Pattern | null): Promise<boolean | "failed"> {
     if (intent.kind === "open" && intent.id !== draft?.id) {
       // in this browser, or — once the session is known — in the account
       let doc = await this.persistence.patterns.load(intent.id).catch(() => null);
@@ -234,17 +248,13 @@ export class Editor {
         await this.sessionKnown();
         doc = await this.persistence.patterns.load(intent.id).catch(() => null);
       }
-      if (!doc) {
-        this.toast("toasts.openFailed");
-        return false;
-      }
+      if (!doc) return "failed";
       try {
         loadPattern(this, parsePattern(doc, this.state.symbols).pattern);
         this.autosave.markSaved();
         return true;
       } catch {
-        this.toast("toasts.openFailed");
-        return false;
+        return "failed";
       }
     }
     return false;
@@ -340,7 +350,8 @@ export class Editor {
   /** Signed in or out (the account menu tells): while signed in, saved patterns also go to the account. */
   setAccount(user: EditorState["account"]) {
     account.signedIn = !!user;
-    void this.tips.setSignedIn(!!user);
+    // the person's records — the account's database, or the guest's (B68 §7.1)
+    void accountSync.use(user?.id ?? null).then(() => this.tips.setSignedIn(!!user));
     if (!this.state.accountKnown) this.store.setState({ accountKnown: true });
     this.markAccountReady();
     if (this.state.account?.id === user?.id) return;
@@ -357,7 +368,8 @@ export class Editor {
     // then this browser keeps only the open pattern and the most recent few of the account's
     if (user)
       void (this.persistence.patterns.catchUp?.() ?? Promise.resolve())
-        .then(() => this.persistence.patterns.trimCache?.({ keep: [this.doc.id] }))
+        // the installed app keeps every pattern (B68 §15: it works offline); a tab, the open one and the recent few
+        .then(() => (isInstalled() ? undefined : this.persistence.patterns.trimCache?.({ keep: [this.doc.id] })))
         // the open pattern's photo windows as the account has them (another device may have added some)
         .then(() => this.persistence.pictures?.refresh(this.doc.id))
         .catch(() => {});
@@ -450,13 +462,16 @@ export class Editor {
     createFromImage(this, result, image, keepReference);
   }
 
-  async addReferenceFromFile(f: File) {
+  async addReferenceFromFile(picked: File) {
     // a PDF: the page picked (SPEC §15.44), the others a click away in the window (§15.41)
-    if (isPdf(f)) {
-      const added = await addPdf(this, f, "window");
-      if (added) this.references.add({ image: added.drawn.image, name: f.name.replace(/\.[^.]+$/, ""), pdf: { source: added.source, page: added.page, pages: added.pages } });
+    if (isPdf(picked)) {
+      const added = await addPdf(this, picked, "window");
+      if (added) this.references.add({ image: added.drawn.image, name: picked.name.replace(/\.[^.]+$/, ""), pdf: { source: added.source, page: added.page, pages: added.pages } });
       return;
     }
+    // a TIFF or HEIC kept as a PNG every browser shows (quick wins QW3)
+    const f = await pictureIn(this, picked);
+    if (!f) return;
     try {
       // kept as it came, never scaled down (SPEC §15.33); a very large one after a word about freezes
       const img = await loadImage(f);

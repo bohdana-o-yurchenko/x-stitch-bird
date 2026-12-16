@@ -1,0 +1,36 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-sm);
+  padding: 0 9px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+}
+button.chip {
+  cursor: pointer;
+}
+button.chip:hover {
+  border-color: var(--accent);
+}
+.kit {
+  background: var(--surface);
+}
+.chip.stash {
+  background: color-mix(in srgb, var(--meter) 14%, var(--surface));
+  border-color: var(--meter);
+  color: var(--meter);
+}
+.chip.buy {
+  border-style: dashed;
+  color: var(--muted);
+}
+.caret {
+  color: var(--muted);
+  font-size: 10px;
+}

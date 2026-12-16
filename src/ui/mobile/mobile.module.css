@@ -1,0 +1,331 @@
+/* the phone and tablet screens (mobile plan Stage 3); tokens from globals.css, nothing of the laptop's pages */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: var(--space-touch);
+}
+
+/* the frame: the bar on top, the page scrolling under it */
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: var(--screen-h);
+  background: var(--bg);
+}
+.scroller {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+/* the main action's place in the bar: there from the first paint */
+.slot {
+  display: inline-flex;
+  min-width: var(--control-lg);
+  min-height: var(--control-lg);
+  align-items: center;
+  justify-content: center;
+}
+
+/* the drawer's content */
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-touch);
+  padding: var(--space-touch);
+}
+.navHead {
+  min-height: var(--control-lg);
+  display: flex;
+  align-items: center;
+}
+.navUser {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.navList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.navRow {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-lg);
+  padding: 0 12px;
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 16px;
+}
+.navRow[aria-current="page"] {
+  background: var(--chosen);
+  color: var(--on-chosen);
+  font-weight: 600;
+}
+.navTools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-touch);
+  padding: var(--space-touch) 12px;
+  border-block: 1px solid var(--line);
+}
+
+/* a screen: one column, room to breathe */
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-touch);
+  padding: var(--space-touch);
+}
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+}
+.rowOn {
+  background: var(--sel);
+}
+
+/* a tablet: the list on the left, the open one on the right */
+.split {
+  display: grid;
+  grid-template-columns: minmax(280px, 38%) 1fr;
+  flex: 1;
+  min-height: 0;
+}
+.splitList,
+.splitDetail {
+  min-height: 0;
+  overflow-y: auto;
+}
+.splitList {
+  border-right: 1px solid var(--line);
+}
+
+/* a project */
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-lg);
+  color: var(--muted);
+  text-decoration: none;
+}
+.cover {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--surface);
+}
+.projectName {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.maker {
+  margin: -8px 0 0;
+  color: var(--muted);
+}
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-touch);
+}
+.statusRow > :first-child {
+  flex: 1;
+}
+.bar {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--surface2);
+  overflow: hidden;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.figures {
+  margin: 8px 0;
+  font-variant-numeric: tabular-nums;
+}
+.quickLog {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-touch);
+}
+.quickLabel {
+  color: var(--muted);
+  font-size: 14px;
+}
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lines > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-touch);
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+}
+.none {
+  color: var(--muted);
+}
+
+/* the stats' numbers */
+.figureGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-touch);
+}
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+.figure b {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.figure span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* an add row: a text and its button */
+.addRow {
+  display: flex;
+  gap: var(--space-touch);
+  margin-top: var(--space-touch);
+}
+.addRow > :first-child {
+  flex: 1;
+}
+
+/* floss, beads, fabrics */
+.viewRow {
+  display: flex;
+  gap: var(--space-touch);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.stashRows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.stashRow,
+.shopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-touch);
+  min-height: 64px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+.shopRow {
+  flex-wrap: wrap;
+}
+.shopActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.toBuy {
+  color: var(--muted);
+}
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-touch);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--line2);
+}
+
+/* account */
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0 0 var(--space-touch);
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* the account's space and plan cards while they come: as tall as they are at each width */
+@media (min-width: 600px) {
+  .skelUsage { height: 232px !important; }
+  .skelPlan { height: 217px !important; }
+}
+
+/* received files */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-touch);
+  margin-top: var(--space-touch);
+}
+.pickList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pickList > li > button {
+  width: 100%;
+  justify-content: flex-start;
+}
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-lg);
+}

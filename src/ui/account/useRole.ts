@@ -3,12 +3,14 @@
 import { useEffect, useSyncExternalStore } from "react";
 import type { Level, RoleId } from "@/core/access/access";
 import { accessStore, levelOf } from "@/editor/access";
-import { useSession } from "./useSession";
+import { useAccountUser } from "./useAccountUser";
 
-/** The account's answer (SPEC §15.68): asked once per account, kept for the page's life. */
+/**
+ * The account's answer (SPEC §15.68): asked once per account, kept for the page's life — for the person signed in, or,
+ * before the session is known or while it can't be reached, the one here last time (its answer kept here, B68 W1).
+ */
 export function useAccess() {
-  const { data } = useSession();
-  const user = data?.user?.id ?? null;
+  const user = useAccountUser();
   useEffect(() => accessStore.load(user), [user]);
   return useSyncExternalStore(accessStore.subscribe, () => accessStore.get(user), () => null);
 }

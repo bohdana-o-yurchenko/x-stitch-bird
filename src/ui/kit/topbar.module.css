@@ -1,0 +1,32 @@
+/* The phone's bar (mobile plan 2.4). */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-touch);
+  min-height: calc(var(--control-lg) + 8px + var(--safe-top));
+  padding: calc(4px + var(--safe-top)) calc(8px + var(--safe-right)) 4px calc(8px + var(--safe-left));
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* what sits at the bar's right (the sync badge) keeps one height whatever it says: nothing in the bar moves */
+.trailing {
+  display: inline-flex;
+  align-items: center;
+}
+.trailing > * {
+  min-height: 24px;
+}

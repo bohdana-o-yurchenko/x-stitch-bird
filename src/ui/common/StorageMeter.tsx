@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { roomShare } from "@/core/access/room";
 import { cx } from "../kit";
 import { useAccountUsage } from "./usage";
 import s from "./storage.module.css";
@@ -25,10 +26,11 @@ export function StorageMeter({ signedIn, className }: { /** False while the sess
         <span className={s.pct} />
       </Link>
     );
-  const share = Math.min(1, Math.max(usage.patterns / usage.maxPatterns, usage.photos / usage.maxPhotos));
+  const share = roomShare(usage);
   const level = share >= 1 ? "full" : share >= 0.8 ? "high" : "ok";
   const percent = Math.round(share * 100);
-  const details = t("storageHint", { patterns: usage.patterns, maxPatterns: usage.maxPatterns, photos: mb(usage.photos), maxPhotos: Math.round(usage.maxPhotos / 1048576) });
+  // offline (or never read here): counted on this device, checked again once back (quick wins QW5)
+  const details = t("storageHint", { patterns: usage.patterns, maxPatterns: usage.maxPatterns, photos: mb(usage.bytes), maxPhotos: Math.round(usage.maxBytes / 1048576) }) + (usage.local ? ` ${t("storageLocal")}` : "");
   return (
     <Link href="/account" className={cx(s.storage, className)} data-level={level} title={details} aria-label={`${t("storage", { percent })} — ${details}`} data-testid="home-usage">
       <span className={s.bar}><span style={{ width: `${Math.max(share * 100, 3)}%` }} /></span>

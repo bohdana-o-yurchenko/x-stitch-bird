@@ -1,119 +1,64 @@
 import type { StashItem } from "@/core/stash/stash";
-import { isEmpty } from "@/core/stash/stash";
-import { account, accountItems } from "@/persistence";
+import { accountSync } from "./sync/account";
+import { recordStore, type RecordState } from "./sync/recordStore";
 
 /*
- * My stash in this page (SPEC §15.70): read once per account, shared by the Floss, Beads, Fabrics and Projects pages.
- * A change shows at once and is saved a moment later — taps on + in a row are one save, in order. An entry with
- * nothing left is removed.
+ * My stash (SPEC §15.70), on the records engine (B68 step B, the first kind): kept on this device and synced behind —
+ * a change is written here at once (shown at once, never lost when the tab closes), the outbox sends it, a newer copy
+ * from another device is merged by redoing the change (§7.3). Shared by the Floss, Beads, Fabrics and Projects pages.
+ * The steps are named changes (relative: two devices each taking a skein take two); a value typed whole, an undo, a
+ * new piece are put whole (`stash.put`, the last one wins) — never a patch.
  */
 
-const api = accountItems("stash");
-const SAVE_AFTER = 400;
+export type StashState = RecordState<StashItem>;
 
-type Listener = () => void;
+const store = recordStore<StashItem>("stash");
 
-export interface StashState {
-  /** By id; null while it's read (or signed out). */
-  items: ReadonlyMap<string, StashItem> | null;
-  /** The account couldn't be reached, or a change couldn't be saved. */
-  failed: boolean;
+const failures = new Set<() => void>();
+/** Told when this device couldn't keep a change (its storage full — §13.1 E1): it's said, never silent. */
+export function onStashNotSaved(f: () => void): () => void {
+  failures.add(f);
+  return () => failures.delete(f);
 }
-
-let state: StashState = { items: null, failed: false };
-let user: string | null = null;
-const timers = new Map<string, ReturnType<typeof setTimeout>>();
-const listeners = new Set<Listener>();
-const emit = (next: Partial<StashState>) => {
-  state = { ...state, ...next };
-  listeners.forEach((l) => l());
-};
-
-/** One save at a time, in the order the changes were made: two in a row never overtake each other. */
-let saving: Promise<unknown> = Promise.resolve();
-function queued<T>(save: () => Promise<T>): Promise<T> {
-  const done = saving.then(save);
-  saving = done.catch(() => {});
-  return done;
-}
-
-async function flush(id: string) {
-  timers.delete(id);
-  const ok = await queued(() => {
-    const item = state.items?.get(id);
-    return item && !isEmpty(item) ? api.save(item) : api.remove(id);
-  });
-  if (!ok) emit({ failed: true });
-}
+const said = (p: Promise<boolean>) => p.then((ok) => {
+  if (!ok) failures.forEach((f) => f());
+  return ok;
+});
 
 export const stashStore = {
-  subscribe(l: Listener): () => void {
-    listeners.add(l);
-    return () => listeners.delete(l);
+  subscribe: store.subscribe,
+  get: store.get,
+  /** The account signed in now (null: none). */
+  load(user: string | null) {
+    void accountSync.use(user);
+    store.load(user);
   },
-  get: (): StashState => state,
-  /** Reads the account's stash once (again for another account); signed out (null), forgets it. */
-  /** Reads again after it couldn't be read (Try again). */
-  reload() {
-    if (!state.failed || !user) return;
-    const who = user;
-    user = null;
-    stashStore.load(who);
-  },
-  load(next: string | null) {
-    if (next === user) return;
-    user = next;
-    emit({ items: null, failed: false });
-    if (!next) return;
-    // the session says who is signed in: storage may not have been told yet by the page
-    account.signedIn = true;
-    void api.list().then((list) => {
-      if (user !== next) return;
-      emit(list ? { items: new Map(list.map((i) => [i.id, i])) } : { failed: true });
-    });
-  },
-  /** Puts an entry (new or changed): shown now, saved shortly. Nothing left in it: removed. */
-  put(item: StashItem) {
-    if (!state.items) return;
-    const items = new Map(state.items);
-    if (isEmpty(item)) items.delete(item.id);
-    else items.set(item.id, item);
-    emit({ items });
-    clearTimeout(timers.get(item.id));
-    timers.set(item.id, setTimeout(() => void flush(item.id), SAVE_AFTER));
-  },
-  remove(id: string) {
-    if (!state.items?.has(id)) return;
-    const items = new Map(state.items);
-    items.delete(id);
-    emit({ items });
-    clearTimeout(timers.get(id));
-    timers.set(id, setTimeout(() => void flush(id), 0));
-  },
+  reload: store.reload,
+  /** A named change of one entry (a step, an order, a note — core/changes/stash.ts): shown now, synced behind. */
+  apply: (change: string, id: string, args: unknown[]) => said(store.applyMany([{ id, change, args }])),
+  /** An entry put whole (typed in, a new piece, put back by Undo); nothing left in it: removed. */
+  put: (item: StashItem) => said(store.put(item)),
+  remove: (id: string) => said(store.remove(id)),
   /**
-   * Many at once, saved together (an order, a finished project's materials): all or none. Shown at once; not saved, what
-   * wasn't changed again since goes back as it was.
+   * Many at once (an order, a finished project's materials, Undo): written here together, in one go. False only when
+   * this device couldn't store them — said by whoever asked.
    */
-  async change(put: StashItem[], remove: string[]): Promise<boolean> {
-    if (!state.items) return false;
-    const keep = put.filter((i) => !isEmpty(i)), drop = [...remove, ...put.filter(isEmpty).map((i) => i.id)];
-    const before = state.items, mine = user, items = new Map(before);
-    for (const id of drop) items.delete(id);
-    for (const i of keep) items.set(i.id, i);
-    emit({ items });
-    if (await queued(() => api.change(keep, drop))) return true;
-    if (user !== mine || !state.items) return false;
-    const back = new Map(state.items);
-    for (const id of [...drop, ...keep.map((i) => i.id)]) {
-      if (back.get(id) !== items.get(id)) continue;
-      const was = before.get(id);
-      if (was) back.set(id, was);
-      else back.delete(id);
-    }
-    emit({ items: back });
-    return false;
-  },
+  change: store.change,
+  /** Several named changes at once. */
+  applyMany: (changes: { id: string; change: string; args: unknown[] }[]) => store.applyMany(changes),
 };
 
+/** The stash by colour or fabric, worked out once per stash (a list asks it for every row). */
+const byRef = new WeakMap<ReadonlyMap<string, StashItem>, Map<string, StashItem[]>>();
+
 /** Entries for one colour or fabric (a fabric can have several pieces; Preciosa a size each). */
-export const stashOf = (items: ReadonlyMap<string, StashItem> | null, ref: string): StashItem[] => (items ? [...items.values()].filter((i) => i.ref === ref) : []);
+export function stashOf(items: ReadonlyMap<string, StashItem> | null, ref: string): StashItem[] {
+  if (!items) return [];
+  let index = byRef.get(items);
+  if (!index) {
+    index = new Map();
+    for (const i of items.values()) index.set(i.ref, [...(index.get(i.ref) ?? []), i]);
+    byRef.set(items, index);
+  }
+  return index.get(ref) ?? [];
+}

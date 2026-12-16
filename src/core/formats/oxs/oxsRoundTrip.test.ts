@@ -7,6 +7,7 @@ import { ALL_SYMBOLS } from "../../symbols/symbols";
 import { placeSpecialAt, specialDef, turnOf } from "../../specials/specials";
 import { exportOxs } from "./exportOxs";
 import { importOxs } from "./importOxs";
+import { withoutOurs } from "../../../../tests/support/oxsExtras";
 
 describe("OXS round trip", () => {
   it("special stitches (SPEC §15.58): plain backstitch lines to other apps; this app reads them back as special stitches, turned, own ones with their drawing", () => {
@@ -29,7 +30,7 @@ describe("OXS round trip", () => {
     expect(q.layers.segments).toHaveLength(1);
     expect(q.key[q.layers.segments[0]!.k]?.t).toBe("back");
     // someone else's reading of the same file (our attributes ignored): the lines, as backstitch
-    const theirs = importOxs(xml.replace(/ stitchwork[_a-z]*="[^"]*"/g, ""), ALL_SYMBOLS).pattern;
+    const theirs = importOxs(withoutOurs(xml), ALL_SYMBOLS).pattern;
     expect(theirs.layers.specials).toHaveLength(0);
     expect(theirs.layers.segments).toHaveLength(7);
     expect(theirs.layers.segments.every((l) => theirs.key[l.k]?.t === "back")).toBe(true);
@@ -70,7 +71,7 @@ describe("OXS round trip", () => {
     expect(xml).toContain('number="1+Bead 3"');
     expect(xml).toContain('number="1+2"');
     expect(xml).toMatch(/<palette_item index="3" number="1\+Bead 3" name="1 \+ Bead 3"[^>]*comments="bead"/);
-    expect(xml).toContain('<object x1="1" y1="1" palindex="3" objecttype="bead" stitchwork_x="1" stitchwork_y="1"/>');
+    expect(xml).toContain('<object x1="1" y1="1" palindex="3" objecttype="bead" xbird_x="1" xbird_y="1"/>');
     const { pattern: q } = importOxs(xml, ALL_SYMBOLS);
     expect(q.key).toEqual(p.key);
     expect(q.layers.knots).toEqual(p.layers.knots);
@@ -115,8 +116,8 @@ describe("OXS round trip", () => {
     const xml = exportOxs(p);
     // floss + bead between cells: a bead palette item with both codes visible to other apps
     expect(xml).toMatch(/<palette_item index="1" number="00557\+321" name="00557 \+ 321"[^>]*comments="bead Glass Seed"/);
-    expect(xml).toContain('<object x1="2" y1="2" palindex="1" objecttype="bead" stitchwork_x="2" stitchwork_y="2"/>');
-    expect(xml).toContain('<object x1="0" y1="3" palindex="1" objecttype="bead" stitchwork_x="0" stitchwork_y="3"/>');
+    expect(xml).toContain('<object x1="2" y1="2" palindex="1" objecttype="bead" xbird_x="2" xbird_y="2"/>');
+    expect(xml).toContain('<object x1="0" y1="3" palindex="1" objecttype="bead" xbird_x="0" xbird_y="3"/>');
     expect(xml).not.toContain('palindex="1" objecttype="backstitch"');
     // a plain bead: a bead at its point; only the real knot is a knot
     expect(xml).toMatch(/<object x1="4" y1="4" palindex="\d+" objecttype="bead"[^>]*\/>/);
@@ -210,6 +211,34 @@ describe("OXS: this app's own file comes back as it was (SPEC §15.42)", () => {
     expect([...q.layers.knots].sort((a, b) => a.x - b.x)).toEqual([...p.layers.knots].sort((a, b) => a.x - b.x));
   });
 
+  it("what it's stitched on (SPEC §15.69): a generic base with its count, thickness and margins, or a real fabric of the catalogue — either comes back as it was", () => {
+    const generic = everything();
+    Object.assign(generic, { base: "plastic", count: 7, thickness: 1.5, margin: 2 });
+    const g = importOxs(exportOxs(generic), ALL_SYMBOLS).pattern;
+    expect([g.base, g.count, g.thickness, g.margin, g.fabricRef, g.fabric]).toEqual(["plastic", 7, 1.5, 2, undefined, generic.fabric]);
+    const real = everything();
+    Object.assign(real, { count: 12.5, fabric: "#F0EADA", fabricRef: { id: "fabric:zweigart-3835/101", name: "Zweigart Lugana 25 ct · 101" } });
+    const xml = exportOxs(real), r = importOxs(xml, ALL_SYMBOLS).pattern;
+    // other apps read a whole count
+    expect(xml).toContain('stitchesperinch="13"');
+    expect([r.base, r.count, r.thickness, r.fabricRef, r.fabric]).toEqual([undefined, 12.5, undefined, real.fabricRef, "#F0EADA"]);
+    // someone else's file, or a broken attribute: as plain OXS says
+    expect(importOxs(xml.replace(/ xbird_fabric="[^"]*"/, ""), ALL_SYMBOLS).pattern).toMatchObject({ count: 14, fabric: "#F0EADA" });
+    expect(importOxs(xml.replace(/ xbird_fabric="[^"]*"/, ' xbird_fabric="{oops"'), ALL_SYMBOLS).pattern.fabricRef).toBeUndefined();
+  });
+
+  it("this app's own attributes are read under both names: xbird_* (B68 R4b) and stitchwork_* (before)", () => {
+    const xml = exportOxs(everything());
+    const asOld = xml.replace(/ xbird(_\w+)?=/g, " stitchwork$1=");
+    const asNew = xml.replace(/ stitchwork(_\w+)?=/g, " xbird$1=");
+    expect(asOld).toMatch(/ stitchwork_materials=/);
+    expect(asNew).toMatch(/ xbird_materials=/);
+    expect(asNew).not.toMatch(/ stitchwork(_\w+)?=/);
+    const a = importOxs(asOld, ALL_SYMBOLS).pattern, b = importOxs(asNew, ALL_SYMBOLS).pattern;
+    const same = (p: typeof a) => ({ key: p.key, customs: p.customs, specialDefs: p.specialDefs, brands: p.brands, beads: [...p.layers.beads], partials: [...p.layers.partials], segments: p.layers.segments, knots: p.layers.knots, specials: p.layers.specials });
+    expect(same(b)).toEqual(same(a));
+  });
+
   it("names colours by brand when the pattern has several, or one other apps don't assume; by code alone otherwise", () => {
     const xml = exportOxs(everything());
     expect(xml).toContain('number="DMC 310"');
@@ -230,7 +259,7 @@ describe("OXS: this app's own file comes back as it was (SPEC §15.42)", () => {
   });
 
   it("another app's file (no details of this app's): brands read off the numbers; an unknown brand becomes one's own", () => {
-    const theirs = exportOxs(everything()).replace(/ stitchwork(_\w+)?="[^"]*"/g, "");
+    const theirs = withoutOurs(exportOxs(everything()));
     const { pattern: q } = importOxs(theirs, ALL_SYMBOLS);
     const srcs = q.key.filter(Boolean).map((e) => e!.src);
     expect(srcs).toEqual(expect.arrayContaining(["dmc:310", "anchor:403", "bead:00557", "preciosa:00050"]));

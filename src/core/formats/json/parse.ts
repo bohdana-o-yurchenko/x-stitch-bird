@@ -1,16 +1,17 @@
 import { libraryColor } from "../../catalog/catalog";
 import { cleanSamples } from "../../matching/match";
 import { LAYERS } from "../../layers/registry";
-import { cleanEntry, fixEntrySymbols } from "../../pattern/keyEntries";
+import { cleanEntry, fixEntrySymbols, keepEntryFields } from "../../pattern/keyEntries";
 import { cleanMeta } from "../../pattern/meta";
 import { createPattern, DEFAULT_FABRIC, DEFAULT_GRID, MAX_SIZE } from "../../pattern/createPattern";
 import type { CustomColor, GridNumbering, KeyEntry, Pattern, SpecialDef } from "../../pattern/types";
 import { upgradeSymbol } from "../../symbols/symbols";
 import { cleanUnderlay, type UnderlayData } from "../../underlay/underlay";
 import { cleanSpecialDef, cleanSpecialsOn } from "../../specials/specials";
-import { XBIRD_VERSION, type FileVersion, type PatternFile } from "./serialize";
+import { unknownFields, XBIRD_VERSION, type FileVersion, type PatternFile } from "./serialize";
 import { cleanSetting, isBaseId, SETTING_IDS } from "../../calculator/fabric";
 import { cleanFabricRef } from "../../fabrics/ref";
+import { isAppId } from "../brand";
 
 export class PatternFormatError extends Error {}
 
@@ -54,7 +55,7 @@ function cleanGrid(raw: unknown): GridNumbering {
 
 /** A chart can't be bigger than the app makes one (SPEC: 5..500): a file claiming more would only exhaust memory. */
 const fits = (d: PatternFile) => d.w <= MAX_SIZE && d.h <= MAX_SIZE;
-const isDoc = (d: unknown): d is PatternFile => !!d && typeof d === "object" && (d as PatternFile).app === "stitchwork" && !!(d as PatternFile).w && !!(d as PatternFile).h && fits(d as PatternFile);
+const isDoc = (d: unknown): d is PatternFile => !!d && typeof d === "object" && isAppId((d as PatternFile).app) && !!(d as PatternFile).w && !!(d as PatternFile).h && fits(d as PatternFile);
 
 /** The versions a .xbird file carries, oldest first; anything malformed is skipped. */
 export function cleanVersions(raw: unknown): FileVersion[] {
@@ -86,7 +87,7 @@ function upgradeStamps(d: Partial<PatternFile> & { pal?: unknown[]; stamps?: unk
 
 /** Reads any Stitchwork JSON (v1–v4). `symbols` normalises chart symbols to this device's set. */
 export function parsePattern(raw: unknown, symbols: readonly string[]): { pattern: Pattern; refs: unknown[] | null; underlay: UnderlayData | null; versions: FileVersion[] } {
-  if (!isDoc(raw)) throw new PatternFormatError(raw && typeof raw === "object" && !fits(raw as PatternFile) ? `Chart is larger than ${MAX_SIZE} × ${MAX_SIZE}` : "Not a Stitchwork pattern file");
+  if (!isDoc(raw)) throw new PatternFormatError(raw && typeof raw === "object" && !fits(raw as PatternFile) ? `Chart is larger than ${MAX_SIZE} × ${MAX_SIZE}` : "Not an xbird pattern file");
   const d = upgradeFile(raw) as Partial<PatternFile> & PatternFile & { pal?: unknown[] };
   const p = createPattern(d.w, d.h, d.name || "Untitled pattern");
   if (d.id) p.id = d.id;
@@ -127,11 +128,13 @@ export function parsePattern(raw: unknown, symbols: readonly string[]): { patter
   const pal = (d.pal ?? []).map((e) => {
     if (!e) return null;
     const entry = v < 2 ? migrateV1Key(e as unknown as { id: string; sym: string }, d.strands || 2) : (e as KeyEntry);
-    return cleanEntry(entry, upgradeSymbol(entry.sym));
+    return keepEntryFields(entry, cleanEntry(entry, upgradeSymbol(entry.sym)));
   });
   p.key = [null, ...pal];
   fixEntrySymbols(p, symbols);
   const size = { w: p.w, h: p.h };
   for (const l of LAYERS) l.set(p.layers, l.parse((d as unknown as Record<string, unknown>)[LAYER_FIELD[l.id]!], size));
+  const extra = unknownFields(d);
+  if (extra) p.extra = extra;
   return { pattern: p, refs: Array.isArray(d.refs) ? d.refs : null, underlay: cleanUnderlay(d.underlay), versions: cleanVersions(d.versions) };
 }

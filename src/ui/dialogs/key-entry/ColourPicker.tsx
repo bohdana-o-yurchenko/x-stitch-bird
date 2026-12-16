@@ -14,6 +14,7 @@ import { useBrandLabel } from "../../threads/brandLabel";
 import { formSeries, savedSeries, ThreadForm, type ThreadFields } from "../../threads/ThreadForm";
 import s from "./keyEntry.module.css";
 import { Button, controlClass, Select, Tabs } from "../../kit";
+import { NAME } from "@/core/text/limits";
 
 /** The thread form: closed, adding one, or changing your own thread `id`. */
 type FormState = { mode: "closed" } | { mode: "add" } | { mode: "edit"; id: string } | { mode: "copy"; id: string; from: { brand: string; name: string; hex: string; series?: string } };
@@ -150,6 +151,7 @@ export function ColourPicker({ kind, selected, onPick, height = 240, autoFocus }
           {naming ? (
             <input
               className={cx(controlClass(), s.brandName)}
+              maxLength={NAME}
               autoFocus
               placeholder={t("newBrandName")}
               aria-label={t("newBrandName")}
@@ -174,7 +176,7 @@ export function ColourPicker({ kind, selected, onPick, height = 240, autoFocus }
         </Tabs>
       )}
       <div className={ui.row}>
-        <input className={cx(controlClass(), s.search)} autoFocus={autoFocus} placeholder={inOrganizer ? t("searchNumber") : kind === "bead" && brand === "Mill Hill" ? t("searchBead") : t("searchIn", { brand: label(brand) })} value={query} onChange={(e) => setQuery(e.target.value)}
+        <input className={cx(controlClass(), s.search)} maxLength={NAME} autoFocus={autoFocus} placeholder={inOrganizer ? t("searchNumber") : kind === "bead" && brand === "Mill Hill" ? t("searchBead") : t("searchIn", { brand: label(brand) })} value={query} onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             const q = query.trim().toLowerCase(), top = items.find((i) => i.code.toLowerCase() === q) ?? items[0];
             if (e.key !== "Enter" || !q || !top) return;

@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PatternFile } from "@/core/formats/json/serialize";
 import type { PatternRepository, PatternSummary } from "../ports";
-import { account, accountApi, accountPatternApi, accountRevs, accountUsageApi, withAccount } from "./accountPatterns";
-import { accountThreadApi } from "./accountThreads";
+import { account, accountApi, accountList, accountPatternApi, accountRevs, accountUsageApi, changed as forgetAccountReads, withAccount } from "./accountPatterns";
+import { patternEvents } from "./patternEvents";
 import { liveApi, versionApi } from "./livePatterns";
 
 /* The browser's side of the account's API: what it sends, and what it does with each answer (SPEC §15.23, §15.34). */
@@ -11,6 +11,8 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
 let fetchMock: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
+  forgetAccountReads();
+  accountList.set(undefined);
   fetchMock = vi.fn(async () => json({}));
   vi.stubGlobal("fetch", fetchMock);
   account.signedIn = true;
@@ -49,6 +51,24 @@ describe("saving a pattern to the account", () => {
     fetchMock.mockImplementation(async () => json(theirs, 409));
     expect(await accountPatternApi.save(doc("p"))).toEqual({ ok: false, conflict: theirs });
     expect(accountRevs.get("p")?.pending).toBe(true);
+  });
+
+  it("deleted on another device since: the change wins — saved over the delete, and said (B69 H3, D2)", async () => {
+    const said: unknown[] = [];
+    const off = patternEvents.subscribe((e) => said.push(e.type));
+    accountRevs.set("p", { rev: 3 });
+    fetchMock.mockResolvedValueOnce(json({ rev: 4, deleted: true }, 409)).mockResolvedValueOnce(json({ rev: 5 }));
+    expect(await accountPatternApi.save(doc("p"))).toEqual({ ok: true, rev: 5 });
+    expect(fetchMock.mock.calls[1]![1].headers).toMatchObject({ "x-base-rev": "4" });
+    expect(said).toContain("revived");
+    off();
+  });
+
+  it("too big for a request to carry: not sent, said, and kept as changes the account doesn't have (B69 M6)", async () => {
+    const big = { ...doc("big"), name: "x".repeat(4_000_001) };
+    expect(await accountPatternApi.save(big)).toEqual({ ok: false, tooBig: true });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(accountRevs.get("big")?.pending).toBe(true);
   });
 
   it("the account is full: says how many it keeps; unreachable or failing: not saved, to go up later", async () => {
@@ -93,14 +113,24 @@ describe("reading from the account", () => {
   });
 
   it("usage: nothing signed out, the figures signed in, null when it fails", async () => {
-    fetchMock.mockResolvedValueOnce(json({ patterns: 2, maxPatterns: 20, photos: 5, maxPhotos: 100 }));
-    expect(await accountUsageApi.get()).toMatchObject({ patterns: 2 });
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 500 }));
     expect(await accountUsageApi.get()).toBeNull();
+    fetchMock.mockResolvedValueOnce(json({ patterns: 2, maxPatterns: 20, photos: 5, maxPhotos: 100 }));
+    expect(await accountUsageApi.get()).toMatchObject({ patterns: 2 });
     account.signedIn = false;
     fetchMock.mockClear();
     expect(await accountUsageApi.get()).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("the list and the usage: asked once while fresh, asked again after a change from here", async () => {
+    fetchMock.mockImplementation(async (url: string) => json(url === "/api/usage" ? { patterns: 1, maxPatterns: 20, photos: 0, maxPhotos: 100 } : [{ id: "a", name: "A", updatedAt: 1 }]));
+    await Promise.all([accountPatternApi.list(), accountPatternApi.list(), accountUsageApi.get(), accountUsageApi.get()]);
+    await accountPatternApi.list();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await accountPatternApi.remove("a");
+    await Promise.all([accountPatternApi.list(), accountUsageApi.get()]);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
   });
 
   it("deleting the account sends the email typed, and signs out only when it worked", async () => {
@@ -142,6 +172,14 @@ describe("the list of patterns: this browser's and the account's together", () =
     fetchMock.mockRejectedValue(new Error("offline"));
     const list = await withAccount(local([s("a", 1)])).list();
     expect(list.map((p) => p.id)).toEqual(["a"]);
+  });
+
+  it("once read, the account's list comes from this device at once — the server asked behind (B69 M9)", async () => {
+    fetchMock.mockImplementation(async () => json([s("a", 1), s("b", 2)]));
+    await withAccount(local([])).list();
+    forgetAccountReads();
+    fetchMock.mockImplementation(() => new Promise<Response>(() => {}));
+    expect((await withAccount(local([])).list()).map((p) => p.id)).toEqual(["b", "a"]);
   });
 
   it("opens from this browser first, then from the account", async () => {
@@ -190,30 +228,6 @@ describe("the list of patterns: this browser's and the account's together", () =
     await repo.catchUp!();
     const puts = fetchMock.mock.calls.filter((c) => c[1]?.method === "PUT").map((c) => c[0]);
     expect(puts).toEqual(["/api/patterns/cut"]);
-  });
-});
-
-describe("the account's threads and beads", () => {
-  const c = { id: "custom:a", kind: "thread" as const, brand: "Anchor", code: "403", name: "Black", hex: "#111111" };
-
-  it("lists, saves only the fields the account keeps, and deletes", async () => {
-    fetchMock.mockResolvedValueOnce(json([c]));
-    expect(await accountThreadApi.list()).toEqual([c]);
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
-    expect(await accountThreadApi.save({ ...c, series: "Étoile", extra: 1 } as never)).toBe(true);
-    expect(JSON.parse(fetchMock.mock.calls[1]![1].body)).toEqual({ ...c, series: "Étoile" });
-    expect(fetchMock.mock.calls[1]![0]).toBe("/api/threads/custom%3Aa");
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
-    expect(await accountThreadApi.remove("custom:a")).toBe(true);
-  });
-
-  it("false or null when refused, offline or signed out — never a throw", async () => {
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 400 }));
-    expect(await accountThreadApi.save(c)).toBe(false);
-    fetchMock.mockRejectedValueOnce(new Error("offline"));
-    expect(await accountThreadApi.list()).toBeNull();
-    account.signedIn = false;
-    expect(await accountThreadApi.remove("x")).toBe(false);
   });
 });
 

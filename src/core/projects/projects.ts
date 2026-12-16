@@ -1,7 +1,11 @@
 import type { ShoppingList } from "../calculator/types";
-import { fabricSizes } from "../calculator/fabric";
+import { cleanSetting, fabricSizes } from "../calculator/fabric";
 import { patternStats } from "../pattern/stats";
 import type { Pattern } from "../pattern/types";
+import { canonicalFabricId } from "../fabrics/fabrics";
+import { fields, keepUnknown } from "../items/unknown";
+import { NAME, NOTE, storedText, type Writing } from "../text/limits";
+import { cleanProjectPrices, type ProjectPrices } from "./projectPrices";
 
 /*
  * Projects (SPEC §15.71): a pattern being stitched — its status, and where each material comes from: the kit or one's
@@ -90,8 +94,12 @@ export function makerChoices(own: readonly (string | undefined)[]): string[] {
 export const inFocus = (p: Project) => !!p.starred && p.status === "active";
 
 export type Source = "kit" | "stash";
+/** Where a project's fabric comes from (fabric.from). */
+export const fabricFrom = (p: Pick<Project, "fabric">) => p.fabric.from;
 export const CATEGORIES = ["fabric", "floss", "beads"] as const;
 export type Category = (typeof CATEGORIES)[number];
+/** The categories whose source is a switch of its own (`sources`); the fabric's is `fabric.from`. */
+export type ColourCategory = Exclude<Category, "fabric">;
 
 export interface ThreadNeed {
   /** The colour's id (`dmc:310`, `custom:…`). */
@@ -121,6 +129,10 @@ export interface FabricNeed {
   /** The real fabric the pattern names (SPEC §15.69). */
   ref?: string;
   name?: string;
+  /** The chart in stitches, and the margin (cm, 0 on a blank): a cut at another count is worked out from these (`cutAt`). */
+  sw?: number;
+  sh?: number;
+  margin?: number;
 }
 
 /** What the pattern needs, as worked out when the project last read it. */
@@ -146,18 +158,41 @@ export interface ProjectFile {
 }
 
 /**
- * What a project is stitched on, its own (B42): a real fabric (its name kept, so a fabric of one's own that's deleted is
- * still named), any fabric of a count, or a plastic or wooden blank of a count.
+ * What a project is stitched on (SPEC §15.88, premobile §1.3) — one field: a real fabric (its name kept, so a fabric of
+ * one's own that's deleted is still named), a stash piece (which *is* its fabric), any fabric of a count, or a plastic
+ * or wooden base — from the kit, or got for this project alone.
  */
 export interface ProjectFabric {
+  /** Where it comes from: the kit; a stash piece (fabric only); got for this project alone (plastic, wood). */
+  from: "kit" | "stash" | "own";
   /** Absent: fabric. */
   base?: "plastic" | "wood";
-  /** A real fabric (fabric only). */
+  /** A real fabric (catalogue or own) — fabric only. */
   ref?: string;
+  /** Its name then (a deleted own fabric is still named). */
   name?: string;
-  /** Stitches per inch on it (over two threads already folded in). */
-  count: number;
+  /** Stitches per inch (perInch: 12.5 = 25 ct over two). Absent: the pattern's. */
+  count?: number;
+  /** mm (LIMITS.thickness). Absent: the base's own (BASES[base].thickness) — never the pattern's once the base differs. */
+  thickness?: number;
+  /** The stash piece — from: "stash" only. */
+  piece?: string;
+  /** One-off (from: "own"): what it is — "heart blank 15 × 15 cm, ‹shop›". */
+  label?: string;
+  /** One-off: how far it got; absent = to get. */
+  state?: "ordered" | "got";
 }
+
+/** A thing to get for this project that isn't floss, beads or fabric (premobile §2): text, ticked, maybe ordered. */
+export interface CheckItem {
+  /** `chk:` + 8 random [a-z0-9]. */
+  id: string;
+  /** Anything, ≤ NOTE length: "Mill Hill charm 12203 ×2", "frame 20 × 25". */
+  text: string;
+  done?: true;
+  ordered?: true;
+}
+export const MAX_CHECKLIST = 200;
 
 export interface Project {
   id: string;
@@ -166,13 +201,13 @@ export interface Project {
   patternId?: string;
   /** The pattern file it was made from, kept as it came (SPEC §15.88) — not one of one's patterns. */
   file?: ProjectFile;
-  /** The fabric chosen for this project (SPEC §15.88); none: as its pattern says (a count and a type). */
-  fabric?: ProjectFabric;
+  /** What it's stitched on (SPEC §15.88): `{ from: "kit" }` = as its pattern says, from the kit. */
+  fabric: ProjectFabric;
   /** Its photo (a picture of the account, `img:…`) — a project without a pattern. */
   image?: string;
   status: Status;
-  /** Where each category comes from by default. */
-  sources: Record<Category, Source>;
+  /** Where floss and beads come from by default (the fabric: `fabric.from`). */
+  sources: Record<ColourCategory, Source>;
   /** A colour taken otherwise than its category's default. */
   overrides: Record<string, Source>;
   /** On top of a kit's: metres of floss / beads from the stash, by colour. */
@@ -191,11 +226,11 @@ export interface Project {
   stitches?: number;
   /** Its status changes, by day — started, paused, resumed, finished (the history's marks, the pace's pauses). */
   events?: { day: string; status: Status }[];
-  /** The stash's fabric piece it's stitched on (fabric from the stash). */
-  piece?: string;
-  /** The kit's name (no longer asked: an old one is shown as a note). */
-  kit?: string;
+  /** Things to get for this project — a frame, a charm (premobile §2); order as added. */
+  checklist?: CheckItem[];
   note?: string;
+  /** What its things cost (B56): its own currency, only what it uses. */
+  prices?: ProjectPrices;
   needs: Needs | null;
   /** When the needs were worked out: the pattern's last change then (ms). */
   needsAt?: number;
@@ -209,7 +244,7 @@ export const newProjectId = () => `${PROJECT_PREFIX}${Math.random().toString(36)
 
 /** A new project: of a pattern in the account, or (no `patternId`) of a kit or chart not in the app. */
 export function newProject(patternId: string | undefined, name: string, now = Date.now()): Project {
-  return { id: newProjectId(), name, ...(patternId ? { patternId } : {}), status: "wish", sources: { fabric: "kit", floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: now };
+  return { id: newProjectId(), name, ...(patternId ? { patternId } : {}), status: "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: now };
 }
 
 /** Floss and beads typed in by hand, with nothing worked out from a pattern. */
@@ -237,22 +272,33 @@ export function keepNeeded(p: Project): Project {
 /** The stash colour a need takes: its equivalent when one stands in for it, else itself. */
 export const supplyOf = (p: Project, ref: string): string => p.subs?.[ref] ?? ref;
 
-/** The pattern as it's stitched on the project's own fabric: another count — other sizes and other floss. */
+/**
+ * The pattern as it's stitched on the project's own fabric: another count or base — other sizes and other floss. The
+ * thickness is the project's, else the base's own — the pattern's only while the base is the pattern's too and no real
+ * fabric is chosen instead (a real fabric is of the usual thickness, as in the editor).
+ */
 export function onFabric(pattern: Pattern, fabric: ProjectFabric | undefined): Pattern {
-  if (!fabric) return pattern;
+  if (!fabric || (!fabric.base && !fabric.ref && fabric.count === undefined && fabric.thickness === undefined)) return pattern;
   const rest = { ...pattern };
   delete rest.fabricRef;
-  return { ...rest, base: fabric.base ?? "fabric", count: fabric.count, ...(fabric.ref && !fabric.base ? { fabricRef: { id: fabric.ref, name: fabric.name ?? "" } } : {}) };
+  delete rest.thickness;
+  const base = fabric.base ?? "fabric", thickness = fabric.thickness ?? (base !== (pattern.base ?? "fabric") || (fabric.ref && !fabric.base) ? undefined : pattern.thickness);
+  return { ...rest, base, count: fabric.count ?? pattern.count, ...(thickness !== undefined ? { thickness } : {}), ...(fabric.ref && !fabric.base ? { fabricRef: { id: fabric.ref, name: fabric.name ?? "" } } : {}) };
 }
 
 /** What the pattern needs, from its shopping list (blends split into their threads, beads in their packs). */
 export function needsOf(pattern: Pattern, list: ShoppingList): Needs {
+  return needsFrom(pattern, list, patternStats(pattern).stitches);
+}
+
+/** The same, from the pattern's size and fabric and its count of stitches (a header has no layers to count). */
+export function needsFrom(pattern: Pick<Pattern, "w" | "h" | "count" | "base" | "margin" | "fabricRef">, list: ShoppingList, stitches: number): Needs {
   const size = fabricSizes(pattern), round = (n: number) => Math.round(n * 10) / 10;
   return {
-    stitches: patternStats(pattern).stitches,
+    stitches,
     threads: list.threads.map((l) => ({ ref: l.item.id, brand: l.item.brand, code: l.item.code, name: l.item.name, hex: l.item.hex, metres: round(l.metres) })),
     beads: list.beads.map((l) => ({ ref: l.item.id, brand: l.item.brand, code: l.item.code, name: l.item.name, hex: l.item.hex, beads: l.beads, ...(l.item.pack ? { pack: l.item.pack } : {}) })),
-    fabric: { base: list.settings.base, count: list.settings.count, w: round(size.cut.w), h: round(size.cut.h), ...(pattern.fabricRef ? { ref: pattern.fabricRef.id, name: pattern.fabricRef.name } : {}) },
+    fabric: { base: list.settings.base, count: list.settings.count, w: round(size.cut.w), h: round(size.cut.h), sw: pattern.w, sh: pattern.h, margin: list.settings.margin, ...(pattern.fabricRef ? { ref: pattern.fabricRef.id, name: pattern.fabricRef.name } : {}) },
   };
 }
 
@@ -277,7 +323,7 @@ function cleanNeeds(v: unknown): Needs | null {
   return {
     threads: threads.map((x) => ({ ref: x.ref, brand: str(x.brand, 60), code: str(x.code, 40), name: str(x.name, 120), hex: x.hex, metres: x.metres }) as ThreadNeed),
     beads: beads.map((x) => ({ ref: x.ref, brand: str(x.brand, 60), code: str(x.code, 40), name: str(x.name, 120), hex: x.hex, beads: x.beads, ...(x.pack ? { pack: x.pack } : {}) }) as BeadNeed),
-    fabric: { base: f.base as FabricNeed["base"], count: f.count as number, w: f.w as number, h: f.h as number, ...(typeof f.ref === "string" && f.ref.length <= 120 ? { ref: f.ref } : {}), ...(typeof f.name === "string" ? { name: f.name.slice(0, TEXT) } : {}) },
+    fabric: { base: f.base as FabricNeed["base"], count: f.count as number, w: f.w as number, h: f.h as number, ...(typeof f.ref === "string" && f.ref.length <= 120 ? { ref: canonicalFabricId(f.ref) } : {}), ...(typeof f.name === "string" ? { name: f.name.slice(0, TEXT) } : {}), ...(pos(f.sw) !== null && pos(f.sh) !== null && pos(f.margin) !== null ? { sw: f.sw as number, sh: f.sh as number, margin: f.margin as number } : {}) },
     ...(n.manual === true ? { manual: true } : {}),
     ...(pos(n.stitches) ? { stitches: Math.round(n.stitches as number) } : {}),
   };
@@ -295,23 +341,65 @@ function cleanFile(v: unknown): ProjectFile | undefined {
   if (!f || typeof f !== "object" || typeof f.id !== "string" || !/^img:[0-9a-f]{32}$/.test(f.id) || typeof f.name !== "string" || !f.name.trim() || !pos(f.size) || !pos(f.w) || !pos(f.h)) return undefined;
   return { id: f.id, name: f.name.trim().slice(0, TEXT), size: Math.round(f.size as number), w: Math.round(f.w as number), h: Math.round(f.h as number) };
 }
-function cleanFabric(v: unknown): ProjectFabric | undefined {
-  const f = v as Partial<Record<keyof ProjectFabric, unknown>> | null;
-  if (!f || typeof f !== "object" || typeof f.count !== "number" || !(f.count >= 2 && f.count <= 80)) return undefined;
-  if (f.base === "plastic" || f.base === "wood") return { base: f.base, count: f.count };
-  if (f.ref === undefined) return { count: f.count };
-  if (typeof f.ref !== "string" || !REF.test(f.ref) || !f.ref.startsWith("fabric:") || typeof f.name !== "string") return undefined;
-  return { ref: f.ref, name: f.name.slice(0, TEXT), count: f.count };
+const FROMS = ["kit", "stash", "own"] as const;
+const isFrom = (v: unknown): v is ProjectFabric["from"] => (FROMS as readonly unknown[]).includes(v);
+
+/**
+ * What a project is stitched on, cleaned (premobile §1.3). Anything invalid drops that field — a project is never lost
+ * over its fabric (none at all: from the kit, as its pattern says).
+ */
+function cleanFabric(v: unknown, write?: Writing): ProjectFabric {
+  const f = (v && typeof v === "object" && !Array.isArray(v) ? v : {}) as Record<string, unknown>;
+  const base = f.base === "plastic" || f.base === "wood" ? f.base : undefined;
+  let from: ProjectFabric["from"] = isFrom(f.from) ? f.from : "kit";
+  // two devices' key-by-key patches may meet in an impossible mix: plastic and wood are never from the stash; fabric (cloth) is never one's own — leftovers go through the stash
+  if (base && from === "stash") from = "own";
+  else if (!base && from === "own") from = "kit";
+  const named = !base && typeof f.ref === "string" && REF.test(f.ref) && f.ref.startsWith("fabric:") && typeof f.name === "string";
+  const piece = from === "stash" ? f.piece : undefined;
+  const label = from === "own" && typeof f.label === "string" && f.label.trim() ? storedText(f.label, NAME, write && { prev: (write.prev?.fabric as Record<string, unknown> | undefined) ?? null }, "label") : "";
+  const thickness = cleanSetting("thickness", f.thickness);
+  return {
+    from,
+    ...(base ? { base } : {}),
+    ...(named ? { ref: canonicalFabricId(f.ref as string), name: (f.name as string).slice(0, TEXT) } : {}),
+    ...(typeof f.count === "number" && f.count >= 2 && f.count <= 80 ? { count: f.count } : {}),
+    ...(thickness !== undefined ? { thickness } : {}),
+    ...(typeof piece === "string" && REF.test(piece.replace(/^stash:/, "")) ? { piece } : {}),
+    ...(label ? { label } : {}),
+    ...(from === "own" && (f.state === "ordered" || f.state === "got") ? { state: f.state } : {}),
+  };
 }
 
-/** A project as stored, cleaned; null when it isn't one. */
-export function cleanProject(v: unknown): Project | null {
+const CHECK_ID = /^chk:[a-z0-9]{8}$/;
+/** The checklist, cleaned: ≤ MAX_CHECKLIST, unique ids (the first wins), text trimmed and not empty, flags only `true`. */
+function cleanChecklist(v: unknown, write?: Writing): CheckItem[] {
+  if (!Array.isArray(v)) return [];
+  const seen = new Set<string>(), out: CheckItem[] = [];
+  const prev = (write?.prev?.checklist as { id?: unknown; text?: unknown }[] | undefined) ?? [];
+  for (const x of v as Record<string, unknown>[]) {
+    if (out.length >= MAX_CHECKLIST) break;
+    if (!x || typeof x !== "object" || typeof x.id !== "string" || !CHECK_ID.test(x.id) || seen.has(x.id) || typeof x.text !== "string" || !x.text.trim()) continue;
+    seen.add(x.id);
+    const was = prev.find((q) => q?.id === x.id);
+    out.push({ id: x.id, text: storedText(x.text, NOTE, write && { prev: was as Record<string, unknown> | undefined }, "text"), ...(x.done === true ? { done: true as const } : {}), ...(x.ordered === true && x.done !== true ? { ordered: true as const } : {}) });
+  }
+  return out;
+}
+
+const PROJECT_FIELDS = fields(
+  "id", "name", "patternId", "file", "fabric", "image", "status", "sources", "overrides", "extra", "subs", "rank", "pins", "starred", "maker",
+  "stitches", "events", "checklist", "note", "prices", "needs", "needsAt", "created", "started", "finished",
+);
+
+/** A project as stored, cleaned; null when it isn't one. Fields of a newer app are kept (B68 §7.5). */
+export function cleanProject(v: unknown, write?: Writing): Project | null {
   const p = v as Record<string, unknown> | null;
   if (!p || typeof p !== "object" || typeof p.id !== "string" || !/^project:[a-z0-9]{4,24}$/.test(p.id)) return null;
-  const name = str(p.name), patternId = p.patternId === undefined ? undefined : str(p.patternId, 80);
+  const name = typeof p.name === "string" ? storedText(p.name, NAME, write, "name") : null, patternId = p.patternId === undefined ? undefined : str(p.patternId, 80);
   const image = p.image === undefined ? undefined : typeof p.image === "string" && /^img:[a-z0-9]{8,64}$/.test(p.image) ? p.image : null;
   const s = p.sources as Record<string, unknown> | null;
-  if (!name?.trim() || patternId === null || patternId === "" || image === null || !(STATUSES as readonly unknown[]).includes(p.status) || !s || !CATEGORIES.every((c) => isSource(s[c]))) return null;
+  if (!name?.trim() || patternId === null || patternId === "" || image === null || !(STATUSES as readonly unknown[]).includes(p.status) || !s || !isSource(s.floss) || !isSource(s.beads)) return null;
   const overrides = record(p.overrides ?? {}, isSource), extra = record(p.extra ?? {}, (x): x is number => pos(x) !== null);
   const pins = p.pins === undefined ? {} : record(p.pins, (x): x is number => pos(x) !== null);
   const subs = p.subs === undefined ? {} : record(p.subs, (x): x is string => typeof x === "string" && REF.test(x));
@@ -319,16 +407,18 @@ export function cleanProject(v: unknown): Project | null {
   const stitches = pos(p.stitches) ? { stitches: Math.round(p.stitches as number) } : {};
   const events = Array.isArray(p.events) ? (p.events as { day?: unknown; status?: unknown }[]).filter((e) => e && typeof e.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.day) && (STATUSES as readonly unknown[]).includes(e.status)).slice(-500) : [];
   const needs = p.needs === null || p.needs === undefined ? null : cleanNeeds(p.needs);
-  const file = cleanFile(p.file), fabric = cleanFabric(p.fabric);
+  const file = cleanFile(p.file), fabric = cleanFabric(p.fabric, write);
+  const checklist = cleanChecklist(p.checklist, write);
+  const prices = cleanProjectPrices(p.prices);
   const created = ms(p.created);
   if (!overrides || !extra || !pins || !subs || (p.needs && !needs) || created === null) return null;
-  const opt = (k: "kit" | "note" | "maker") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: (p[k] as string).trim().slice(0, TEXT) } : {});
+  const opt = (k: "note" | "maker") => (typeof p[k] === "string" && (p[k] as string).trim() ? { [k]: storedText(p[k] as string, k === "maker" ? NAME : NOTE, write, k) } : {});
   const time = (k: "needsAt" | "started" | "finished") => (ms(p[k]) ? { [k]: p[k] as number } : {});
-  return {
-    id: p.id, name: name.trim(), ...(patternId ? { patternId } : {}), ...(image ? { image } : {}), ...(file ? { file } : {}), ...(fabric ? { fabric } : {}), status: p.status as Status,
-    sources: { fabric: s.fabric as Source, floss: s.floss as Source, beads: s.beads as Source },
+  return keepUnknown(p, {
+    id: p.id, name: name.trim(), ...(patternId ? { patternId } : {}), ...(image ? { image } : {}), ...(file ? { file } : {}), fabric, status: p.status as Status,
+    sources: { floss: s.floss as Source, beads: s.beads as Source },
     overrides, extra, ...(Object.keys(pins).length ? { pins } : {}), ...(Object.keys(subs).length ? { subs } : {}), ...rank, ...stitches,
-    ...(p.starred === true ? { starred: true } : {}), ...(events.length ? { events: events as { day: string; status: Status }[] } : {}), ...(typeof p.piece === "string" && REF.test(p.piece.replace(/^stash:/, "")) ? { piece: p.piece } : {}),
-    ...opt("kit"), ...opt("maker"), ...opt("note"), needs, ...time("needsAt"), created, ...time("started"), ...time("finished"),
-  };
+    ...(p.starred === true ? { starred: true } : {}), ...(events.length ? { events: events as { day: string; status: Status }[] } : {}),
+    ...(checklist.length ? { checklist } : {}), ...opt("maker"), ...opt("note"), ...(prices ? { prices } : {}), needs, ...time("needsAt"), created, ...time("started"), ...time("finished"),
+  }, PROJECT_FIELDS);
 }

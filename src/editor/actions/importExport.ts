@@ -28,8 +28,11 @@ import type { Ctx } from "@/render/primitives/cells";
 import { strokeLineStyle } from "@/render/primitives/lineStyles";
 import { downloadFile, isImageFile, isPatternFile, isPdfFile, readText } from "@/platform/files";
 import { pdfAttachments, pdfContent } from "@/platform/pdf";
+import { PATTERN_EXT, safeName } from "./fileNames";
+export { PATTERN_EXT, safeName };
 import { canvasToBlob, downscaleToBlob, loadImage } from "@/platform/images";
-import { photoFits } from "../images/photoRoom";
+import { patternFits, photoFits } from "../images/photoRoom";
+import { pictureIn } from "../images/pictureIn";
 import { accountPatternApi } from "@/persistence";
 import type { Editor } from "../createEditor";
 import type { SamePatternChoice, UnmatchedChoice } from "../store/editorStore";
@@ -40,9 +43,7 @@ import { loadPrintOptions, savePrintOptions } from "../printOptions";
 export type ExportFormat = "png-both" | "png-symbols" | "png-symbols-ink" | "png-color" | "png-stitched" | "csv" | "oxs" | "pattern";
 
 /** Extension of our own pattern files. Older files ended in `.json`; they hold the same text and still open. */
-export const PATTERN_EXT = "xbird";
 
-export const safeName = (p: Pick<Pattern, "name">) => (p.name || "pattern").replace(/[^\p{L}\p{N}\- ]+/gu, "").trim().replace(/\s+/g, "-") || "pattern";
 
 function offer(ed: Editor, filename: string, data: string | Blob, ext: string) {
   try {
@@ -239,6 +240,9 @@ export async function loadFile(ed: Editor, file: File) {
       if (where === "project") read = await readPatternFile(ed, file, { unmatched: "project" });
     }
     const { pattern, refs, underlay, versions, simplified, saved, xbird } = read;
+    // a pattern the account (or this device) doesn't have yet is a new one: only while there's room (QW5)
+    const known = pattern.id && (await ed.persistence.patterns.list().catch(() => [])).some((p) => p.id === pattern.id);
+    if (!known && !(await patternFits(ed))) return;
     if (xbird && ed.state.account && !(await settleSamePattern(ed, pattern, saved))) return;
     loadPattern(ed, pattern, refs as never, underlay);
     // straight into the library, like a pattern opened from it: listed under Open saved right away
@@ -258,6 +262,7 @@ export async function loadFile(ed: Editor, file: File) {
  * pattern. Nothing read: said, with the way to trace it instead.
  */
 export async function loadPdfPattern(ed: Editor, file: File) {
+  if (!(await patternFits(ed))) return;
   let pattern: Pattern;
   try {
     const doc = patternFromAttachments(await pdfAttachments(file));
@@ -283,7 +288,11 @@ export async function loadPdfPattern(ed: Editor, file: File) {
 /** The file each opened photo came from: kept as the reference window's photo, as it came. */
 const sourceFiles = new WeakMap<HTMLImageElement, Blob>();
 
-export async function openImageDialog(ed: Editor, file: File) {
+export async function openImageDialog(ed: Editor, picked: File) {
+  // a picture becomes a new pattern: only while the account has room for one (QW5)
+  if (!(await patternFits(ed))) return;
+  const file = await pictureIn(ed, picked);
+  if (!file) return;
   try {
     const image = await loadImage(file);
     sourceFiles.set(image, file);
@@ -341,8 +350,12 @@ export async function saveToLibrary(ed: Editor, o: { quiet?: boolean } = {}) {
     limitSaid.add(doc.id);
     ed.toast("toasts.patternLimit", { max: r.limit });
   }
+  if (r.ok && r.tooBig && !limitSaid.has(doc.id)) {
+    limitSaid.add(doc.id);
+    ed.toast("toasts.patternTooBig", { name: doc.name });
+  }
   if (r.ok) {
-    ed.store.setState({ savedAt: Date.now(), saveState: r.limit ? "full" : r.account === false ? "offline" : "saved" });
+    ed.store.setState({ savedAt: Date.now(), saveState: r.limit ? "full" : r.tooBig ? "tooBig" : r.account === false ? "offline" : "saved" });
     if (!o.quiet) ed.toast(ed.state.account ? "toasts.savedAccount" : "toasts.savedLocal", { name: doc.name });
     // signed in: the account also gets a small colour preview, for the list of patterns — not on every save
     if (r.account && Date.now() - (previewAt.get(doc.id) ?? 0) > PREVIEW_EVERY) {

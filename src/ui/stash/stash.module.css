@@ -32,6 +32,7 @@
 }
 .pieces li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -146,4 +147,13 @@
   background: var(--surface2);
   color: var(--muted);
   font-size: 12.5px;
+}
+/* an entry's note: under its amount (a fabric: under its piece) */
+.noteField {
+  width: 100%;
+}
+.noteOwn {
+  display: block;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }

@@ -1,3 +1,4 @@
+import type { RoomCheck } from "@/core/access/room";
 import { createStore } from "zustand/vanilla";
 import type { PdfContent } from "@/core/formats/pdfChart/content";
 import type { ChartRead } from "@/core/formats/pdfChart/read";
@@ -48,7 +49,7 @@ export type DialogRequest =
   | { type: "specials" }
   | { type: "dropChoice"; file: File }
   /** Signed in, a photo that doesn't fit in the account's room for photos (SPEC §15.35). */
-  | { type: "photoRoom"; used: number; max: number; size: number }
+  | { type: "room"; check: Extract<RoomCheck, { ok: false }>; local: boolean }
   /** A photo above LARGE_PHOTO_PX: use it as it is (it may freeze the app for a moment), or not. */
   | { type: "largePhoto"; w: number; h: number; answer: (use: boolean) => void }
   | { type: "pdfPage"; source: string; pages: number; name: string; to: "underlay" | "window"; answer: (page: number | null) => void }
@@ -128,7 +129,7 @@ export interface EditorState {
   savedAt: number | null;
   /** Saving to the saved patterns (and the account, signed in): under way, done, or the account didn't get it. */
   /** `full`: saved in this browser only — the account has its most patterns (SPEC §15.35). */
-  saveState: "saving" | "saved" | "offline" | "full" | null;
+  saveState: "saving" | "saved" | "offline" | "full" | "tooBig" | null;
   /** Your own threads and beads in the account (SPEC §15.28); null signed out, or not loaded yet. */
   inventory: CustomColor[] | null;
   /** The session has been checked (signed in or not): the account's patterns can be asked for. */

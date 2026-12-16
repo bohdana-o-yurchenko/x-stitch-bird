@@ -1,7 +1,10 @@
 import type { UnderlayData } from "@/core/underlay/underlay";
 import { imageId } from "../blobs";
+import { indexedDbImageRepository } from "../local/indexedDbImages";
 import type { ImageRepository, PictureSync, ReferenceRepository, RefWindowData, UnderlayRepository } from "../ports";
-import { account } from "./accountPatterns";
+import { account, accountUsageApi } from "./accountPatterns";
+import { roomLedger } from "./roomLedger";
+import { patternBooks, patternsReady } from "../local/patternDb";
 
 /*
  * A pattern's pictures in the account (SPEC §15.33): its photo windows (photo + marks) and the image behind the
@@ -25,18 +28,14 @@ interface Remote {
 
 type SignedUpload = { method: "PUT"; url: string; headers?: Record<string, string> } | { method: "POST"; url: string; fields: Record<string, string> };
 
-const STATE_KEY = "stitchwork.pictureSync";
+// kept in the owner's database with the patterns (B68 step D; was localStorage `pictureSync`)
 /** Changes come in bursts (a marker stroke, a window dragged): they go up once things settle. */
 const PUSH_DELAY = 2_000;
 const CALL_TIMEOUT = 30_000;
 const TRANSFER_TIMEOUT = 15 * 60_000;
 
 function readStates(): Record<string, SyncState> {
-  try {
-    return JSON.parse(localStorage.getItem(STATE_KEY) || "{}") as Record<string, SyncState>;
-  } catch {
-    return {};
-  }
+  return { ...(patternBooks.get<Record<string, SyncState>>("pictureSync") ?? {}) };
 }
 
 function stateOf(id: string): SyncState | null {
@@ -47,9 +46,7 @@ function setState(id: string, s: SyncState | null) {
   const all = readStates();
   if (s) all[id] = s;
   else delete all[id];
-  try {
-    localStorage.setItem(STATE_KEY, JSON.stringify(all));
-  } catch {}
+  patternBooks.set("pictureSync", all);
 }
 
 /** The app's own API, signed in only. Null: signed out or unreachable — nothing is assumed, nothing is lost. */
@@ -67,6 +64,40 @@ async function call(path: string, init: RequestInit = {}, timeout = CALL_TIMEOUT
 const json = (body: unknown): RequestInit => ({ headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const pictureUrl = (id: string) => `/api/pictures/${encodeURIComponent(id)}`;
 const recordsUrl = (patternId: string) => `/api/patterns/${encodeURIComponent(patternId)}/pictures`;
+
+const fullListeners = new Set<(room: { used: number; max: number }) => void>();
+let sending: Promise<void> | null = null;
+
+/**
+ * Pictures added on this device that the account hasn't got (a project's photo or file added offline; mobile plan
+ * 1.3): sent on reconnect and with every catch-up. The blob waits in the images store, marked pending. An upload that
+ * couldn't reach the account stays; one the account has no room for is said (`onFull`) and given up.
+ */
+export const pictureOutbox = {
+  send(images: Pick<ImageRepository, "get" | "pending" | "sent"> = indexedDbImageRepository): Promise<void> {
+    if (sending) return sending;
+    sending = (async () => {
+      await patternsReady();
+      if (!account.signedIn) return;
+      for (const id of (await images.pending?.()) ?? []) {
+        const blob = await images.get(id);
+        if (!blob) continue;
+        if (!(await accountPictureApi.has(id))) {
+          const sent = await accountPictureApi.upload(id, blob);
+          if (typeof sent === "object") {
+            fullListeners.forEach((fn) => fn(sent));
+            // no room: given up (it stays on this device as any picture, not waiting)
+            await images.sent?.(id);
+            continue;
+          }
+          if (!sent) continue;
+        } else roomLedger.uploaded(id);
+        await images.sent?.(id);
+      }
+    })().finally(() => (sending = null));
+    return sending;
+  },
+};
 
 export const accountPictureApi = {
   /** The account's records for the pattern; null when it doesn't have the pattern, undefined when unreachable. */
@@ -100,7 +131,10 @@ export const accountPictureApi = {
       return false;
     }
     const done = await call(pictureUrl(id), { method: "PUT" });
+    // the photos' room changed
+    accountUsageApi.forget();
     if (done?.status === 413) return (await done.json()) as { used: number; max: number };
+    if (done?.ok) roomLedger.uploaded(id);
     return !!done?.ok;
   },
   /** The account has this picture already. */
@@ -162,7 +196,6 @@ export function accountPictures(local: { references: ReferenceRepository; underl
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
   const pulls = new Map<string, Promise<boolean>>();
   const listeners = new Set<(patternId: string) => void>();
-  const fullListeners = new Set<(room: { used: number; max: number }) => void>();
   /** Saves into this browser under way: settling waits for them, as each marks a change to send. */
   const saving = new Set<Promise<unknown>>();
 
@@ -197,6 +230,8 @@ export function accountPictures(local: { references: ReferenceRepository; underl
 
   /** The records of a pattern that has no sync state yet: ones here from before count as not sent. */
   async function current(id: string): Promise<SyncState | null> {
+    // the sync states come with the pattern stores (B68 step D)
+    await patternsReady();
     const s = stateOf(id);
     if (s || !(await hasLocal(id))) return s;
     const fresh = { rev: 0, dirty: 1 };
@@ -205,6 +240,8 @@ export function accountPictures(local: { references: ReferenceRepository; underl
   }
 
   async function pushNow(id: string) {
+    // the sync states come with the pattern stores (B68 step D)
+    await patternsReady();
     if (!account.signedIn) return;
     const s = await current(id);
     if (!s?.dirty) return;
@@ -250,6 +287,8 @@ export function accountPictures(local: { references: ReferenceRepository; underl
 
   /** The account's newer records into this browser. True when something here changed. */
   async function pullNow(id: string): Promise<boolean> {
+    // the sync states come with the pattern stores (B68 step D)
+    await patternsReady();
     if (!account.signedIn) return false;
     const s = await current(id);
     if (s?.dirty) {
@@ -293,6 +332,9 @@ export function accountPictures(local: { references: ReferenceRepository; underl
   }
 
   async function catchUp() {
+    // the sync states come with the pattern stores (B68 step D)
+    await patternsReady();
+    await pictureOutbox.send(local.images);
     const dirty = Object.entries(readStates()).filter(([, s]) => s.dirty).map(([id]) => id);
     await Promise.all(dirty.map((id) => serial(id, () => pushNow(id))));
   }

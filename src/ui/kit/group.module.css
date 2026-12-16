@@ -124,6 +124,31 @@
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
+/* separate round filters, the chosen one filled */
+.round {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.round > button {
+  padding: 3px 12px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.round > button:hover:not(.on):not(:disabled) {
+  background: var(--sel2);
+}
+.round > button.on {
+  border-color: var(--chosen);
+  background: var(--chosen);
+  color: var(--on-chosen);
+}
+
 /* chips in a row, the chosen one outlined (a pattern's brands); a chip may hold a button of its own (×) */
 .chip {
   display: flex;
@@ -241,4 +266,16 @@
 .card > button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
+}
+
+/* lg: every button a touch target */
+.seg.lg > button,
+.seg.lg > a,
+.pill.lg > button {
+  min-height: var(--control-lg);
+  padding: 0 16px;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }

@@ -3,11 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/persistence", () => ({
   account: { signedIn: true },
   accountPictureApi: {},
-  accountItems: () => ({ list: async () => [], save: async () => true, remove: async () => true, change: async () => true }),
 }));
 vi.mock("@/persistence/blobs", () => ({ imageId: async () => "img:x" }));
 vi.mock("@/platform/images", () => ({}));
 
+await import("../../tests/support/memoryAccount");
 const { stashStore } = await import("./stash");
 const { wantsStore } = await import("./wants");
 const { projectsStore } = await import("./projects");
@@ -38,10 +38,8 @@ describe("bought or ordered; the shopping list by hand (BACKLOG B61)", () => {
     expect(stash()).toEqual([]);
     expect(wants()).toHaveLength(1);
 
-    const before = Date.now();
     await getColour("order", "dmc:310", "thread", { skeins: 1 });
     expect(stash()[0]).toMatchObject({ skeins: 0, ordered: { skeins: 1 } });
-    expect(stash()[0]!.orderedAt).toBeGreaterThanOrEqual(before);
     expect(wants()).toEqual([]);
   });
 
@@ -66,7 +64,7 @@ describe("bought or ordered; the shopping list by hand (BACKLOG B61)", () => {
     await getColour("buy", "dmc:666", "thread", { skeins: 1 }, { id, short: 3 });
     expect(projectsStore.get().items!.get(id)!.pins).toEqual({ "dmc:666": 3 });
     await orderFabric(id, "fabric:q", 50, 70);
-    const piece = projectsStore.get().items!.get(id)!.piece!;
+    const piece = projectsStore.get().items!.get(id)!.fabric.piece!;
     expect(stashStore.get().items!.get(piece)).toMatchObject({ ordered: true, w: 50, h: 70 });
     expect(await unwant("want:nothing")).toBeNull();
   });

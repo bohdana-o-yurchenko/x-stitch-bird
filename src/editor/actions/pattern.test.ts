@@ -52,7 +52,7 @@ describe("pattern actions", () => {
 
   it("a real fabric comes with its count and colour; changing either by hand drops it; it survives the file (SPEC §15.69)", () => {
     const { ed } = testEditor();
-    const fabricRef = { id: "fabric:zweigart-lugana-25/101", name: "Zweigart Lugana 25 ct · 101" };
+    const fabricRef = { id: "fabric:zweigart-3835/101", name: "Zweigart Lugana 25 ct · 101" };
     setPatternSettings(ed, { count: 12.5, fabric: "#F0EADA", base: "fabric", fabricRef });
     expect([ed.doc.count, ed.doc.fabricRef]).toEqual([12.5, fabricRef]);
     const file = parsePattern(JSON.parse(JSON.stringify(serializePattern(ed.doc))), ALL_SYMBOLS).pattern;
@@ -64,6 +64,21 @@ describe("pattern actions", () => {
     setPatternSettings(ed, { fabricRef });
     setPatternSettings(ed, { fabric: "#000000" });
     expect(ed.doc.fabricRef).toBeUndefined();
+  });
+
+  it("either a generic base or a real fabric (SPEC §15.69): a real one takes the usual thickness; letting it go keeps its count and colour; both survive the file", () => {
+    const { ed } = testEditor();
+    setPatternSettings(ed, { base: "wood", count: 16, thickness: 2.5 });
+    const fabricRef = { id: "fabric:zweigart-3835/101", name: "Zweigart Lugana 25 ct · 101" };
+    setPatternSettings(ed, { base: "fabric", count: 12.5, thickness: null, fabric: "#F0EADA", fabricRef });
+    expect([ed.doc.base, ed.doc.count, ed.doc.thickness, ed.doc.fabric, ed.doc.fabricRef]).toEqual([undefined, 12.5, undefined, "#F0EADA", fabricRef]);
+    const real = parsePattern(JSON.parse(JSON.stringify(serializePattern(ed.doc))), ALL_SYMBOLS).pattern;
+    expect([real.base, real.count, real.thickness, real.fabricRef]).toEqual([undefined, 12.5, undefined, fabricRef]);
+    setPatternSettings(ed, { fabricRef: null });
+    expect([ed.doc.count, ed.doc.fabric, ed.doc.fabricRef]).toEqual([12.5, "#F0EADA", undefined]);
+    setPatternSettings(ed, { base: "plastic", count: 7, thickness: 1.5 });
+    const generic = parsePattern(JSON.parse(JSON.stringify(serializePattern(ed.doc))), ALL_SYMBOLS).pattern;
+    expect([generic.base, generic.count, generic.thickness, generic.fabricRef]).toEqual(["plastic", 7, 1.5, undefined]);
   });
 
   it("partial stitches off and on; not off while the chart has some", () => {

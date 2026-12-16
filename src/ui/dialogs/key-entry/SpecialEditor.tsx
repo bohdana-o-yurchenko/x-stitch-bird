@@ -9,6 +9,7 @@ import { cx, Modal, ui } from "../../common/widgets";
 import { SpecialDiagram, arrowHead, diagramScale, threadWidth } from "../../common/SpecialDiagram";
 import s from "./keyEntry.module.css";
 import { Button, controlClass, IconButton, ModalClose, ModalFoot, NumberField, Select } from "../../kit";
+import { NAME } from "@/core/text/limits";
 
 type Pt = { x: number; y: number };
 
@@ -158,7 +159,7 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
                 <h3>{t("aboutIt")}</h3>
                 <label className={s.edField}>
                   <span>{t("name")}</span>
-                  <input className={controlClass()} value={name} maxLength={40} placeholder={t("namePlaceholder")} data-testid="special-name" onChange={(e) => setName(e.target.value)} />
+                  <input className={controlClass()} value={name} maxLength={NAME} placeholder={t("namePlaceholder")} data-testid="special-name" onChange={(e) => setName(e.target.value)} />
                 </label>
                 <div className={s.edField} title={sizeLocked ? t("sizeLocked") : undefined}>
                   <span>{t("size")}</span>

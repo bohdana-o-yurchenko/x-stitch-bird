@@ -1,7 +1,9 @@
 import { libraryColor } from "@/core/catalog/catalog";
 import { skeinMetres } from "@/core/calculator/skeins";
-import { addHave, addOrdered, beadUnit, cancelOrder, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, newPieceId, PRECIOSA_SIZES, receive, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
+import { beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, newPieceId, PRECIOSA_SIZES, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
+import { canBeOverTwo, fabricFromPiece, withFabric } from "@/core/projects/fabric";
 import type { Project } from "@/core/projects/projects";
+import { fabricById, ownFabrics } from "./fabrics";
 import { projectsStore, snapshot } from "./projects";
 import { stashStore } from "./stash";
 import { newFabricWantId, wantId, type Want, type WantUnit } from "@/core/stash/wants";
@@ -52,13 +54,20 @@ async function both(stash: Promise<boolean>, projectId: string | null, change: (
  * `want`: the list's entry it was bought from, off the list.
  */
 export async function getFabric(how: "order" | "buy", projectId: string | null, ref: string, w: number, h: number, want?: string): Promise<Undo | null> {
-  const piece: FabricStash = { id: newPieceId(ref), what: "fabric", ref, w, h, ...(how === "order" ? { ordered: true as const, orderedAt: Date.now() } : {}) };
+  const piece: FabricStash = { id: newPieceId(ref), what: "fabric", ref, w, h, ...(how === "order" ? { ordered: true as const } : {}) };
   const undo = snapshot({ stash: [piece.id], ...(projectId ? { projects: [projectId] } : {}), ...(want ? { wants: [want] } : {}) });
-  return both(stashStore.change([piece], []), projectId, (q) => ({ ...q, piece: piece.id }), undo, want ? [want] : []);
+  return both(stashStore.change([piece], []), projectId, (q) => {
+    // a piece is its fabric: the project goes on it (its count kept when that was over two)
+    const f = fabricById(piece.ref, ownFabrics.peek() ?? []), overTwo = !!f && canBeOverTwo(f) && q.fabric.count === f.count / 2;
+    return withFabric(q, fabricFromPiece(piece, f, overTwo, q.fabric));
+  }, undo, want ? [want] : []);
 }
 
 /** A piece of fabric ordered for a project: on its way in the stash, and the project's. */
 export const orderFabric = (projectId: string, ref: string, w: number, h: number) => getFabric("order", projectId, ref, w, h);
+
+/** What a colour's entry is of, for its named changes (core/changes/stash.ts). */
+const ofEntry = (e: ThreadStash | BeadStash) => ({ what: e.what, ref: e.ref, ...(e.what === "bead" && e.size ? { size: e.size } : {}) });
 
 /** The colour's stash entry (a new, empty one when there's none). */
 function entryOf(ref: string, kind: "thread" | "bead"): ThreadStash | BeadStash {
@@ -84,7 +93,8 @@ export async function getColour(how: "order" | "buy", ref: string, kind: "thread
   const undo = snapshot({ stash: [entry.id], wants: listed, ...(forProject ? { projects: [forProject.id] } : {}) });
   const pin = forProject ? Math.min(forProject.short, amountOf(entry, amount)) : 0;
   return both(
-    stashStore.change([how === "order" ? addOrdered(entry, amount as never) : addHave(entry, amount as never)], []),
+    // relative (B68 §7.3): an order or a purchase on two devices counts twice, as it happened
+    stashStore.applyMany([{ id: entry.id, change: how === "order" ? "stash.order" : "stash.add", args: [ofEntry(entry), amount] }]),
     forProject && pin > 0 ? forProject.id : null,
     (q) => ({ ...q, pins: { ...(q.pins ?? {}), [ref]: Math.round(((q.pins?.[ref] ?? 0) + pin) * 10) / 10 } }),
     undo,
@@ -109,11 +119,26 @@ export async function wantFabric(ref: string, w: number, h: number): Promise<Und
   return (await wantsStore.change([{ id, what: "fabric", ref, w, h, at: Date.now() }], [])) ? undo : null;
 }
 
-/** Off the list. */
-export async function unwant(id: string): Promise<Undo | null> {
-  if (!wantsStore.get().items?.has(id)) return null;
-  const undo = snapshot({ wants: [id] });
-  return (await wantsStore.change([], [id])) ? undo : null;
+/** Off the list (one entry, or a fabric's several). */
+export async function unwant(id: string | readonly string[]): Promise<Undo | null> {
+  const ids = [id].flat().filter((x) => wantsStore.get().items?.has(x));
+  if (!ids.length) return null;
+  const undo = snapshot({ wants: ids });
+  return (await wantsStore.change([], ids)) ? undo : null;
+}
+
+/** A colour's or a fabric's entries out of the stash. What's on its way stays on its way. */
+export async function takeOut(ref: string): Promise<Undo | null> {
+  const mine = [...(stashStore.get().items?.values() ?? [])].filter((i) => i.ref === ref);
+  const put: StashItem[] = [], gone: string[] = [];
+  for (const i of mine) {
+    if (i.what === "fabric") { if (!i.ordered) gone.push(i.id); }
+    else if (!i.ordered) gone.push(i.id);
+    else put.push(i.what === "thread" ? { ...i, skeins: 0, metres: 0 } : { ...i, packs: 0, loose: 0, scraps: 0, ...(i.grams !== undefined ? { grams: 0 } : {}) });
+  }
+  if (!put.length && !gone.length) return null;
+  const undo = snapshot({ stash: [...gone, ...put.map((i) => i.id)] });
+  return (await stashStore.change(put, gone)) ? undo : null;
 }
 
 /**
@@ -126,7 +151,7 @@ export async function changeOrder(ref: string, kind: "thread" | "bead", unit: st
   if (n === was) return null;
   const undo = snapshot({ stash: [entry.id], ...(forProject ? { projects: [forProject.id] } : {}) });
   const by = amountOf(entry, { [unit]: n - was } as OrderAmount);
-  return both(stashStore.change([addOrdered(entry, { [unit]: n - was } as never)], []), forProject?.id ?? null, (q) => {
+  return both(stashStore.applyMany([{ id: entry.id, change: "stash.order", args: [ofEntry(entry), { [unit]: n - was }] }]), forProject?.id ?? null, (q) => {
     const pin = Math.round(Math.min(forProject!.want, Math.max(0, (q.pins?.[ref] ?? 0) + by)) * 10) / 10, pins = { ...(q.pins ?? {}) };
     if (pin > 0) pins[ref] = pin;
     else delete pins[ref];
@@ -146,7 +171,8 @@ export async function receiveOrders(ids: string[]): Promise<Undo | null> {
   const entries = ids.map((id) => items?.get(id)).filter((i): i is StashItem => !!i?.ordered);
   if (!entries.length) return null;
   const undo = snapshot({ stash: entries.map((i) => i.id) });
-  return (await stashStore.change(entries.map((i) => (i.what === "fabric" ? arrived(i) : receive(i))), [])) ? undo : null;
+  const came = entries.map((i) => (i.what === "fabric" ? { id: i.id, change: "stash.put", args: [arrived(i)] } : { id: i.id, change: "stash.receive", args: [] }));
+  return (await stashStore.applyMany(came)) ? undo : null;
 }
 
 /** The order is off: nothing on its way any more (pins stay — the project still wants the colour). */
@@ -155,12 +181,18 @@ export async function cancelOrderOf(id: string): Promise<Undo | null> {
   if (!i?.ordered) return null;
   if (i.what === "fabric") {
     // the piece goes, and the project it was for lacks one again
-    const p = [...(projectsStore.get().items?.values() ?? [])].find((x) => x.piece === id);
+    const p = [...(projectsStore.get().items?.values() ?? [])].find((x) => x.fabric.piece === id);
     const undo = snapshot({ stash: [id], ...(p ? { projects: [p.id] } : {}) });
-    return both(stashStore.change([], [id]), p?.id ?? null, (q) => ({ ...q, piece: undefined }), undo);
+    return both(stashStore.change([], [id]), p?.id ?? null, (q) => withFabric(q, { ...q.fabric, piece: undefined }), undo);
   }
   const undo = snapshot({ stash: [id] });
-  return (await stashStore.change([cancelOrder(i)], [])) ? undo : null;
+  return (await stashStore.applyMany([{ id: i.id, change: "stash.cancelOrder", args: [] }])) ? undo : null;
+}
+
+/** Several orders off at once (a colour's sizes, a fabric's pieces), one Undo for all. */
+export async function cancelOrders(ids: readonly string[]): Promise<Undo | null> {
+  const undos = (await Promise.all(ids.map(cancelOrderOf))).filter((u): u is Undo => !!u);
+  return undos.length ? async () => (await Promise.all(undos.map((u) => u()))).every(Boolean) : null;
 }
 
 /** A project's pin on a colour is taken off: the queue decides again. */

@@ -1,3 +1,4 @@
+import { FABRICS } from "@/core/fabrics/fabrics";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { serializePattern, type PatternFile } from "@/core/formats/json/serialize";
 import { createPattern } from "@/core/pattern/createPattern";
@@ -217,7 +218,7 @@ describe("Download .xbird from the list", () => {
     const [name, blob] = downloaded.calls[0]!;
     expect(name).toBe("My-bird.xbird");
     const file = JSON.parse(await (blob as Blob).text()) as PatternFile;
-    expect(file).toMatchObject({ app: "stitchwork", id: a.doc.id, xbird: 1 });
+    expect(file).toMatchObject({ app: "xbird", id: a.doc.id, xbird: 1 });
     expect(file.refs).toHaveLength(1);
     expect(JSON.stringify(file.refs)).toContain("data:image/png");
     expect(file.versions!.map((v) => v.time)).toEqual([5]);
@@ -309,5 +310,23 @@ describe("which saved patterns use a colour or a special stitch (SPEC ยง15.57, ย
     const lib = createLibrary(w.p);
     expect((await lib.colourUses()).size).toBe(0);
     expect((await lib.specialUses()).size).toBe(0);
+    expect((await lib.fabricUses()).size).toBe(0);
+  });
+
+  it("each real fabric maps to the patterns set to it: the account's by its header, this browser's by the document", async () => {
+    const w = world();
+    const FAB = FABRICS[0]!.id;
+    const here = createPattern(5, 5, "Here");
+    here.fabricRef = { id: FAB, name: "Lugana 25 White" };
+    const doc = serializePattern(here);
+    w.files.set(doc.id, doc);
+    add(w, "No fabric");
+    const listed = w.p.patterns.list;
+    const header = { fabric: { count: 14, fabricRef: { id: FAB, name: "Lugana 25 White" } } } as PatternSummary["header"];
+    // in the account only: its document is never read
+    w.p.patterns.list = async () => [...(await listed()), { id: "acc", name: "Account", w: 5, h: 5, updatedAt: 1, where: "account", header }];
+    const uses = await createLibrary(w.p).fabricUses();
+    expect([...uses.keys()]).toEqual([FAB]);
+    expect(uses.get(FAB)!.map((p) => p.name).sort()).toEqual(["Account", "Here"]);
   });
 });

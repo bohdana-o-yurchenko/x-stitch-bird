@@ -7,6 +7,7 @@ import { cx, Modal } from "../common/widgets";
 import type { ThreadFields } from "./ThreadForm";
 import s from "./threadDialog.module.css";
 import { Button, Field, ModalClose, ModalFoot, TextField } from "../kit";
+import { CODE } from "@/core/text/limits";
 
 const HEX = /^#?[0-9a-f]{6}$/i;
 const asHex = (v: string) => `#${v.replace("#", "").toUpperCase()}`;
@@ -96,7 +97,7 @@ export function ThreadDialog({ kind, brands, seriesOf, initial, editing, onSave,
 
         <div className={s.pair}>
           <Field size="md" label={f("code")} required error={err("code")}>
-            {(ids) => <TextField ref={first} id={ids.id} aria-required="true" error={ids.invalid} aria-describedby={ids.describedBy} autoComplete="off" value={v.code} onChange={(code) => set({ ...v, code })} />}
+            {(ids) => <TextField ref={first} id={ids.id} aria-required="true" error={ids.invalid} aria-describedby={ids.describedBy} autoComplete="off" maxLength={CODE} value={v.code} onChange={(code) => set({ ...v, code })} />}
           </Field>
           <Field size="md" label={f("colour")} required error={err("hex")}>
             {(ids) => (

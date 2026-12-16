@@ -29,7 +29,7 @@ const ICONS: Record<string, ReactNode> = {
   mirror: <g {...S}><path d="M12 3v18" strokeDasharray="2 2" /><path d="M9 7L4 17h5zM15 7l5 10h-5z" /></g>,
   totals: <g {...S}><path d="M17 5H7l6 7-6 7h10" /></g>,
   checks: <g {...S}><path d="M4 7l2 2 3-3.5M4 15l2 2 3-3.5" /><path d="M12 8h8M12 16h8" /></g>,
-  fabric: <g {...S}><rect x="4" y="4" width="16" height="16" rx="1.5" /><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16" strokeWidth="1.2" /></g>,
+  fabric: <g {...S}><path d="M4 6.5c2.7-1.4 5.3 1.4 8 0s5.3-1.4 8 0v11c-2.7 1.4-5.3-1.4-8 0s-5.3 1.4-8 0z" /><path d="M9.5 9.5l5 5M14.5 9.5l-5 5" strokeWidth="1.6" /></g>,
   spool: <g {...S}><path d="M7 4h10M7 20h10" /><path d="M8.5 4v16M15.5 4v16" strokeWidth="1.4" /><path d="M8.5 8l7 2M8.5 11l7 2M8.5 14l7 2" strokeWidth="1.4" /></g>,
   image: <g {...S}><rect x="3.5" y="5" width="17" height="14" rx="1.5" /><circle cx="9" cy="10" r="1.6" /><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4" /></g>,
   info: <g {...S}><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5" /><circle cx="12" cy="7.8" r="0.6" fill="currentColor" /></g>,
@@ -50,6 +50,14 @@ const ICONS: Record<string, ReactNode> = {
   // projects' materials (SPEC §15.73): in the stash · on its way · ordered for a project · a star
   copy: <g {...S}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></g>,
   check: <g {...S}><path d="M5 12.5l4.5 4.5L19 7.5" /></g>,
+  // the sync status (B68 §13.2): synced, syncing, offline, needs a look; a guest's: this device
+  cloudDone: <g {...S}><path d="M7 18.5h10a4 4 0 00.6-7.95A5.5 5.5 0 006.9 9.6 4.5 4.5 0 007 18.5z" /><path d="M9.5 13.8l1.8 1.8 3.4-3.6" /></g>,
+  cloudUp: <g {...S}><path d="M7 18.5h10a4 4 0 00.6-7.95A5.5 5.5 0 006.9 9.6 4.5 4.5 0 007 18.5z" /><path d="M12 16v-4.5M10 13.2l2-2 2 2" /></g>,
+  cloudOff: <g {...S}><path d="M7 18.5h10a4 4 0 00.6-7.95A5.5 5.5 0 006.9 9.6 4.5 4.5 0 007 18.5z" /><path d="M4 4l16 16" /></g>,
+  cloudAlert: <g {...S}><path d="M7 18.5h10a4 4 0 00.6-7.95A5.5 5.5 0 006.9 9.6 4.5 4.5 0 007 18.5z" /><path d="M12 11.3v2.6" /><path d="M12 16.2h.01" /></g>,
+  phone: <g {...S}><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M11 17.5h2" /></g>,
+  download: <g {...S}><path d="M12 4v10M8 10.5l4 4 4-4" /><path d="M5 16.5V19a1 1 0 001 1h12a1 1 0 001-1v-2.5" /></g>,
+  device: <g {...S}><rect x="4" y="5" width="16" height="11" rx="1.5" /><path d="M2.5 19h19" /></g>,
   truck: <g {...S}><path d="M3 6.5h11v9H3z" /><path d="M14 9.5h3.5l3 3.2v2.8H14" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></g>,
   cart: <g {...S}><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H6.4" /><circle cx="9" cy="19" r="1.5" /><circle cx="17" cy="19" r="1.5" /></g>,
   pin: <g {...S}><path d="M9 4h6l-1 6 3 3H7l3-3z" /><path d="M12 13v7" /></g>,

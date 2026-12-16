@@ -15,8 +15,10 @@ const ID3 = `img:${"c".repeat(32)}`;
 describe("validPattern: what the account accepts as a pattern file", () => {
   const ok = { app: "stitchwork", id: "p1", name: "Bird", w: 10, h: 8 };
 
-  it("takes a file written by the app, for its own id", () => {
+  it("takes a file written by the app, for its own id — under its name now and its old one (B68 R4a)", () => {
     expect(validPattern(ok, "p1")).toBe(true);
+    expect(validPattern({ ...ok, app: "xbird" }, "p1")).toBe(true);
+    expect(validPattern({ ...ok, app: "other" }, "p1")).toBe(false);
   });
 
   it.each([

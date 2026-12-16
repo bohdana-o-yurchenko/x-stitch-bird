@@ -141,3 +141,68 @@
   takes its type, count and material (SPEC §15.103).
 - **Fabrics, simpler**: no material (the type says it), no article number in one's own fabrics — the catalogue keeps
   Zweigart's, for ordering; ids by maker, fabric and count (`fabric:zweigart-lugana-25/101`) (SPEC §15.69).
+
+**2026-12-09 – 10** (`offline-first` branch, not released; plan and decisions: `docs/b68-architecture-audit.md`)
+- **B68** Local-first: every page reads and writes a database in this browser (one per owner), and a sync engine sends
+  the changes behind — every action shows at once, nothing is lost offline or on a failed save. Merging: each change is
+  a named one, redone on the server's copy when the item changed elsewhere (tested with a fuzz of three devices). On
+  it: the stash, wants, projects and progress, prices (one record per key), one's own floss, beads and fabrics, special
+  stitches, presets, reader checks and tips; patterns' bookkeeping too. One sync status in the header. Server: a
+  per-user change counter, tombstones, pull / push by record, pattern headers with per-colour uses, `picture_uses`
+  (migrations 015–018). Left: 019 (dropping the old tables, after a release) — BACKLOG §4.
+- **B21** Works without the internet: a tiny service worker for any visit; the installed app downloads everything on
+  its first open and then works offline. The app is one document — its pages are chosen in the browser, nothing asked
+  of the server between them.
+- **B63** Browser storage audited (audit §20): every localStorage key registered with its class
+  (`core/storageKey.ts`); the person's data moved to the local database, old keys read once and removed.
+- Speed (audit §19): the load numbers and their baseline (`tests/perf/load.perf.ts`); export code off every page (W5).
+- Internal name `stitchwork` → **`xbird`**: package, storage keys, IndexedDB, files written as `.xbird` (old names
+  still read).
+- Safety before the release: stash saves retried, never dropped; record cleaners keep fields a newer app added; a
+  length limit on every text field.
+
+**2026-12-14** (`offline-first` branch, not released; plan: `docs/archive/quick-wins-plan.md`)
+- **QW1** *You're offline* said once per tab, only when going from online to offline — no longer after every
+  navigation.
+- **QW2** Shopping view of Floss / Beads / Fabrics: anything can be marked ordered, not only what's needed (the view
+  sets the controls, the filters filter).
+- **QW3** More picture formats, TIFF included (and HEIC where the browser reads it), told apart by their bytes.
+- **QW4** A pattern not on this device, offline: said on the list, the editor isn't opened (no demo pattern).
+- **QW5** The account's limits known and kept everywhere, offline too (SPEC §15.35).
+- **QW6** Install the app from the page: **This device** at the foot of the sync panel; the sync button a round badge.
+- **QW7** Progress while the app is saved for offline and while an update downloads (6 files at a time, 3 tries).
+- **QW8** The installed app on Vercel works offline (it behaved as not installed).
+
+**2026-12-14** (`offline-first` branch, not released; plan: `docs/archive/premobile-plan.md`)
+- **The fabric rework**: a project is stitched on one field — `fabric.from` says kit, stash or got for it alone; a stash
+  piece *is* its fabric; another count or base redoes the floss and says so with Undo; over one / over two for linen and
+  evenweave; the base's own thickness (SPEC §15.88).
+- **B57, a project's checklist**: anything besides floss, beads and fabric — *to get → ordered → got it*, on the project
+  and on Shopping (SPEC §15.104). Two devices' items never lose each other (named changes by item id).
+- **B58**, two points: what a project is really stitched on ("14 ct plastic in the pattern, 16 ct wood used"), and a
+  custom wooden base ordered for it, listed on Shopping like other orders.
+
+**2026-12-14 – 15** (`offline-first` branch, not released)
+- **The Shopping page deleted** (mobile-plan 1.13); a project's To buy and the stash Shopping views stay.
+- **Chart hints** stay inside the chart; a tap shows them (mobile 3.2).
+- **The editor's fabric, either / or**: the side panel's Fabric is Generic *or* From the catalogue, never both; a real
+  fabric sets base, count, colour and thickness; `xbird_fabric` in `.oxs` (SPEC §15.88, 2026-12-15).
+- **B58, the last point**: every catalogue fabric has its DMC match (`scripts/catalog/fabrics/colours.csv`), so a real
+  fabric in the editor shows its colour.
+- **B57**: the checklist looks like the other tables on the project page; the fabric row of a custom item fixed.
+
+**2026-12-16** (`offline-first` branch, not released; plan: `REDESIGN-TABLES-PLAN.md`, SPEC §15.106)
+- **Notes** (release plan 4, its notes half): one note per floss colour, bead colour or fabric — its own record, kept
+  when the stash is emptied, synced, in the stash CSV (not in `.xbird`); in the panel, above *More about*, and in the
+  Stash and Ordering rows.
+- **Order dates and the late-orders notice removed** (release plan 5): no "arrived?", no "since", no *Received all*.
+- **The tables redesigned** (release plan 6): Gallery / Stash / Ordering for floss, beads and fabrics; a project's
+  materials with a readiness strip; one finishing table; a new replace-colour dialog; no fabric leftovers.
+- **Deletes**: a toast with Undo everywhere (fabrics, own colours and brands, special stitches, presets, reader checks,
+  stash pieces); only projects and patterns still ask first. A project's Undo brings back its progress days, a
+  pattern's its photo windows and underlay.
+- **Finishing** (SPEC §15.107): Finished happens at once, with Undo; the congratulations offers *Add kit leftovers…* —
+  what's left of each kit colour, added to the stash with Undo.
+- A project's maker picked from the list saves at once; the fabric card has no source chip.
+- Stash view: no table heads; the + amounts biggest first.
+- Seen tips re-read before the daily tip: none shown again after a slow start or one seen on another device.

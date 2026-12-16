@@ -19,7 +19,7 @@ import { drawKeyIcon } from "./keyIcon";
 import { defaultCanvasTheme as theme } from "./theme";
 
 /*
- * One suite every kind of key entry must pass (ARCHITECTURE-REVIEW §4), and every way of placing one (a bead between
+ * One suite every kind of key entry must pass (archive/ARCHITECTURE-REVIEW §4), and every way of placing one (a bead between
  * cells): drawn, counted, labelled, bought, saved and exported. A new kind or placement is covered by the
  * registry; it needs a sample entry below and, for a new layer, a way to put one item in it.
  */

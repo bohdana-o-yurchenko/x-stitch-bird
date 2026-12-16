@@ -90,6 +90,9 @@ Installed from npm under their own licences (MIT, Apache-2.0, BSD, ISC, and LGPL
 the build) — `pnpm licenses list` shows each. Among them:
 - **PDF.js** (`pdfjs-dist`) — Copyright Mozilla Foundation and contributors (https://github.com/mozilla/pdf.js),
   Apache License 2.0. Draws the pages of PDFs added as references; its worker is served with the app.
+- **UTIF** (`utif2`, a maintained fork of Photopea's UTIF.js) — Copyright Photopea and contributors
+  (https://github.com/photopea/UTIF.js), MIT License. Reads TIFF pictures in browsers that can't
+  (`src/platform/tiff.ts`, the only place that uses it).
 
 ## Trademarks
 DMC, Anchor, Madeira, CXC, Mill Hill, Kreinik, Pattern Keeper, Pattern Maker and the other brand and product names are trademarks of

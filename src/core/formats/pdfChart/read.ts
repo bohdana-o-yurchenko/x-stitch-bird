@@ -7,6 +7,7 @@ import { centre, type PdfContent, type Word } from "./content";
 import { findGrids, type MarkId, type PageGrid } from "./grids";
 import { brandWord, threadOf, type KeyThread } from "./key";
 import { parsePaletteId } from "./palette";
+import { nameImported } from "../../pattern/meta";
 
 /*
  * Another app's PDF chart → a pattern (SPEC §15.47). Grids found on every page are placed in the whole chart by the
@@ -350,7 +351,8 @@ export const chartComplete = (r: ChartRead) => r.symbols.every((s) => s.thread) 
  * are left empty when `fadedEmpty`. Symbols or lines without a thread are left out.
  */
 export function chartToPattern(r: ChartRead, symbols: readonly string[], o: { fadedEmpty?: boolean; strands?: number } = {}): Pattern {
-  const p = createPattern(r.w, r.h, r.name);
+  const p = createPattern(r.w, r.h, "Imported pattern");
+  nameImported(p, r.name);
   if (r.count) p.count = r.count;
   const strands = o.strands ?? p.strands;
   // colours named for the project's own palette (SPEC §15.52): one colour per number, made when first met

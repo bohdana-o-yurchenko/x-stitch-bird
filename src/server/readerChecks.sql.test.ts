@@ -2,7 +2,12 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { createTestDb } from "../../tests/support/pgliteDb";
 
 const h = vi.hoisted(() => ({ db: null as null | { sql: (s: TemplateStringsArray, ...v: unknown[]) => Promise<Record<string, unknown>[]> } }));
-vi.mock("./db", () => ({ sql: (s: TemplateStringsArray, ...v: unknown[]) => h.db!.sql(s, ...v) }));
+vi.mock("./db", () => ({
+  sql: (s: TemplateStringsArray, ...v: unknown[]) => h.db!.sql(s, ...v),
+  transaction: async (qs: Promise<unknown>[]) => {
+    for (const q of qs) await q;
+  },
+}));
 
 const checks = await import("./readerChecks");
 

@@ -1,5 +1,7 @@
 import type { ColorEntry } from "../color/colorEntry";
 import { beadUnit } from "./stash";
+import { canonicalFabricId } from "../fabrics/fabrics";
+import { fields, keepUnknown } from "../items/unknown";
 
 /*
  * The shopping list by hand (BACKLOG B61): a colour or a fabric one means to buy, whether a project needs it or not —
@@ -50,8 +52,15 @@ const pos = (v: unknown, max: number) => (typeof v === "number" && Number.isFini
 export const wantId = (ref: string) => `want:${ref}`;
 export const newFabricWantId = (ref: string) => `want:${ref}~${Math.random().toString(36).slice(2, 8)}`;
 
-/** A list entry as stored, cleaned; null when it isn't one. */
+const WANT_FIELDS = fields("id", "what", "ref", "unit", "n", "w", "h", "at");
+
+/** A list entry as stored, cleaned; null when it isn't one. Fields of a newer app are kept (B68 §7.5). */
 export function cleanWant(v: unknown): Want | null {
+  const want = cleanWantFields(v);
+  return want && keepUnknown(v, want, WANT_FIELDS);
+}
+
+function cleanWantFields(v: unknown): Want | null {
   const x = v as Record<string, unknown> | null;
   if (!x || typeof x !== "object" || typeof x.id !== "string" || !ID.test(x.id) || typeof x.ref !== "string" || !REF.test(x.ref)) return null;
   const at = typeof x.at === "number" && Number.isFinite(x.at) && x.at > 0 ? Math.round(x.at) : null;
@@ -62,7 +71,7 @@ export function cleanWant(v: unknown): Want | null {
   }
   if (x.what === "fabric") {
     const w = pos(x.w, 1000), h = pos(x.h, 1000);
-    return w === null || h === null ? null : { id: x.id, what: "fabric", ref: x.ref, w, h, at };
+    return w === null || h === null ? null : { id: x.id, what: "fabric", ref: canonicalFabricId(x.ref), w, h, at };
   }
   return null;
 }

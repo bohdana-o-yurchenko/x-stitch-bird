@@ -14,6 +14,7 @@ import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { useEntryLabel } from "../i18n/labels";
 import { Checkbox, Choices, NumberField, Radio, Select, controlClass, fieldClass } from "../kit";
 import { Icon } from "../common/Icon";
+import { NAME } from "@/core/text/limits";
 
 type Close = { onClose: () => void };
 
@@ -75,7 +76,7 @@ export function GoToCellDialog({ onClose }: Close) {
   };
   return (
     <Modal title={t("gotoTitle")} help="check#go-to-cell" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("go"), primary: true, onClick: go }]}>
-      <input className={controlClass()} autoFocus value={text} placeholder="12, 40" onChange={(e) => { setText(e.target.value); setError(false); }} onKeyDown={(e) => { if (e.key === "Enter" && go() !== false) onClose(); }} />
+      <input className={controlClass()} autoFocus maxLength={NAME} value={text} placeholder="12, 40" onChange={(e) => { setText(e.target.value); setError(false); }} onKeyDown={(e) => { if (e.key === "Enter" && go() !== false) onClose(); }} />
       <p className={ui.hint}>{error ? t("badCell") : t("gotoHint")}</p>
     </Modal>
   );
@@ -136,17 +137,6 @@ export function DropChoiceDialog({ file, onClose }: Close & { file: File }) {
   );
 }
 
-const mb = (bytes: number) => Math.max(1, Math.ceil(bytes / 1048576));
-
-/** Signed in, a photo that doesn't fit in the account's room for photos (SPEC §15.35): what to remove first. */
-export function PhotoRoomDialog({ used, max, size, onClose }: Close & { used: number; max: number; size: number }) {
-  const t = useTranslations("dialogs");
-  return (
-    <Modal title={t("photoRoomTitle")} onClose={onClose} buttons={[{ label: t("ok"), primary: true }]}>
-      <p className={ui.hint} data-testid="photo-room">{t("photoRoomBody", { used: mb(used), max: mb(max), size: mb(size) })}</p>
-    </Modal>
-  );
-}
 
 /** A very large photo (SPEC §15.33): kept at full quality, after a word that the app may pause with it. */
 export function LargePhotoDialog({ w, h, answer, onClose }: Close & { w: number; h: number; answer: (use: boolean) => void }) {

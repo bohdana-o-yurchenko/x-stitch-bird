@@ -13,7 +13,12 @@ function storage() {
   const data = new Map<string, string>();
   return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), removeItem: (k: string) => void data.delete(k) };
 }
-beforeEach(() => vi.stubGlobal("localStorage", storage()));
+beforeEach(async () => {
+  vi.stubGlobal("localStorage", storage());
+  // the library lives in the open database (the guest's here, B68): each test starts with it empty
+  const { whenOpen } = await import("../sync/open");
+  await (await whenOpen()).clear();
+});
 afterEach(() => vi.unstubAllGlobals());
 
 describe("special stitches in the key", () => {

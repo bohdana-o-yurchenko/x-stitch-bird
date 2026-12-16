@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ROLE_IDS, type Level, type RoleId } from "../access/access";
-import { canOpen, homeOf, menu, opens, PAGE_IDS, PAGES, pageAt, parentOf, startOf, staysAfterSignIn, type Place, type Visitor } from "./pages";
+import { canOpen, homeOf, inApp, menu, opens, PAGE_IDS, PAGES, pageAt, parentOf, SERVER_PAGES, startOf, staysAfterSignIn, type Place, type Visitor } from "./pages";
 
 const LEVELS: Level[] = ["use", "read", "none"];
 /** Every mix of levels of every role: a new role joins by itself. */
@@ -19,11 +19,12 @@ function routes(dir: string, at = ""): string[] {
     e.isDirectory() ? routes(join(dir, e.name), e.name.startsWith("(") ? at : `${at}/${e.name}`) : e.name === "page.tsx" ? [at || "/"] : []);
 }
 
-describe("the list of pages (docs/backlog/navigation.md)", () => {
-  it("has every page.tsx, and nothing else", () => {
-    // /projects/buy only forwards to /shopping; [...rest] is the 404
-    const there = routes(join(process.cwd(), "src/app/[locale]")).filter((r) => r !== "/projects/buy" && r !== "/[...rest]");
-    expect(PAGE_IDS.map((id) => PAGES[id].path).sort()).toEqual(there.sort());
+describe("the list of pages (docs/archive/backlog/navigation.md)", () => {
+  it("the server draws its own pages; every other one is the app's one document ([...path], drawn in the browser)", () => {
+    const there = routes(join(process.cwd(), "src/app/[locale]"));
+    expect(there.sort()).toEqual([...SERVER_PAGES.map((id) => PAGES[id].path), "/[...path]"].sort());
+    expect(PAGE_IDS.filter((id) => !inApp(PAGES[id].path.replace(/\[\[?(\.\.\.)?[^\]]+\]\]?/g, "x")))).toEqual([...SERVER_PAGES]);
+    expect(["/editor?open=p1", "/projects/abc", "/nothing", "/help", "/help/draw", "/privacy"].map(inApp)).toEqual([true, true, true, false, false, false]);
   });
 
   it("finds the page at an address", () => {
@@ -73,7 +74,7 @@ describe("who opens what", () => {
   it("a stitcher: with Pro, and to look without it; never the editor", () => {
     for (const [level, answer] of [["use", "yes"], ["read", "read"]] as const) {
       const who = me("none", level);
-      expect(menu("tabs", who, "stitch")).toEqual(["projects", "myStats", "threads", "beads", "fabrics", "shopping", "check"]);
+      expect(menu("tabs", who, "stitch")).toEqual(["projects", "myStats", "threads", "beads", "fabrics", "check"]);
       expect(canOpen("projects", who)).toBe(answer);
       expect(canOpen("editor", who)).toBe("no");
       expect([homeOf(who), startOf(who)]).toEqual(["projects", "projects"]);
@@ -91,5 +92,14 @@ describe("who opens what", () => {
     expect(menu("account", me("use", "none", true))).toEqual(["account", "usage", "access"]);
     expect(menu("account", me("use", "use"))).toEqual(["account"]);
     expect(canOpen("access", me("use", "use"))).toBe("no");
+  });
+});
+
+describe("what a phone or tablet doesn't have (mobile 2.2)", () => {
+  it("the editor, Patterns, Special stitches, reader checks, usage and access are laptop-only; the stitching pages are not", async () => {
+    const { laptopOnly, PAGE_IDS } = await import("./pages");
+    expect(PAGE_IDS.filter((id) => laptopOnly(id)).sort()).toEqual(["access", "check", "editor", "patterns", "stitches", "usage"]);
+    expect(laptopOnly(null)).toBe(false);
+    for (const id of ["projects", "project", "myStats", "threads", "beads", "fabrics", "account", "help", "start"] as const) expect(laptopOnly(id), id).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { testEditor } from "../../../tests/support/editorHarness";
 import type { Editor } from "../createEditor";
+import { PICTURE_ACCEPT } from "@/platform/pictures";
 
 /*
  * Each button, menu item and shortcut reaches the part of the editor that does the work, with what it was given
@@ -89,7 +90,9 @@ describe("commands hand their work on", () => {
     await ed.commands.run("reference.pick");
     expect(add.mock.calls).toEqual([[file], [file, true]]);
     expect(ref).toHaveBeenCalledWith(file);
-    expect(picker.accept).toEqual(Array(3).fill("image/*,application/pdf,.pdf"));
+    // every picture format the app takes (a .tif too: QW3), and PDFs
+    expect(picker.accept).toEqual(Array(3).fill(`${PICTURE_ACCEPT},application/pdf,.pdf`));
+    expect(picker.accept[0]).toContain(".tif,");
   });
 
   it("the image behind: in front or behind, and straightening, only when there is one", async () => {

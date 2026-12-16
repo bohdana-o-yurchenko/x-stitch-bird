@@ -1,3 +1,4 @@
+import { THUMBS_CACHE } from "@/core/storageKey";
 import { parsePattern } from "@/core/formats/json/parse";
 import { serializePattern, XBIRD_VERSION, type FileVersion, type PatternFile } from "@/core/formats/json/serialize";
 import { newPatternId } from "@/core/pattern/createPattern";
@@ -5,25 +6,31 @@ import { patternStats, type PatternDetails } from "@/core/pattern/stats";
 import { needsOf, onFabric, type Needs, type ProjectFabric } from "@/core/projects/projects";
 import { buildPalette } from "@/core/pattern/palette";
 import { usedColourIds } from "@/core/pattern/brands";
+import { needsFromHeader } from "@/core/pattern/header";
 import { usedSpecials } from "@/core/specials/specials";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import type { CustomColor } from "@/core/pattern/types";
 import { pictureIdsOf } from "@/persistence";
-import { account, accountApi, accountPatternApi, accountThreadApi, accountUsageApi, createPersistence, versionApi, type AccountUsage, type Persistence, type PatternSummary } from "@/persistence";
+import { account, accountApi, accountPatternApi, accountUsageApi, createPersistence, versionApi, type AccountUsage, type Persistence, type PatternSummary, accountList, deleteOwnerDb, patternEvents, setPatternOwner } from "@/persistence";
 import { downloadFile } from "@/platform/files";
-import { exportOxs } from "@/core/formats/oxs/exportOxs";
 import type { Translate } from "@/core/labels/keyLabel";
-import { chartImageOf, chartPdfOf, pdfFonts, PATTERN_EXT, readPatternFileWith, safeName, type ImageFormat } from "./actions/importExport";
-import { exportCsv } from "@/core/formats/csv/exportCsv";
-import { checkPatternKeeper, patternKeeperPdf } from "@/core/formats/pdf/patternKeeper";
+import type { ImageFormat } from "./actions/importExport";
+import { PATTERN_EXT, safeName } from "./actions/fileNames";
 import { shoppingList } from "@/core/calculator/shopping";
 import { ImageService } from "./images/ImageService";
-import { renderChartImage } from "@/render/exportChart";
-import { defaultCanvasTheme } from "@/render/theme";
-import { forgetAccountPresets } from "./presetsLibrary";
-import { forgetAccountSpecials } from "./specialsLibrary";
 import { isProjectColour, sameThread } from "./threads/inventory";
-import { fetchCached, forgetCached, forgetCachedKey, peek, updateCached } from "./sessionCache";
+import { fetchCached, forgetCached, peek } from "./sessionCache";
+import { accountSync } from "./sync/account";
+import { OWN_COLOURS, peekKinds, readKinds, removeItem, saveOwnColour } from "./sync/kinds";
+
+/** One's own colours' kinds in the records (B68 016). */
+
+/*
+ * What exports and reads files (every exporter, the chart renderer, the PDF and .oxs readers) comes by import() when
+ * it's used — never with this module, which every page loads for its lists (B68 §19 W5).
+ */
+const files = () => import("./actions/importExport");
+const readPatternFileWith: typeof import("./actions/importExport").readPatternFileWith = async (...a) => (await files()).readPatternFileWith(...a);
 
 /*
  * Saved patterns outside the editor (SPEC §15.26, the My patterns page): this browser's and, signed in, the
@@ -64,10 +71,11 @@ const PREVIEW_SIZE = 480;
  * them when it's one of those. Patterns only here stay; nothing goes if the account can't be reached. The ids gone.
  */
 export async function forgetAccountHere(persistence: Persistence): Promise<string[]> {
-  forgetAccountSpecials();
-  forgetAccountPresets();
   forgetCached();
+  // the thumbnails the installed app kept (B68 §15)
+  void globalThis.caches?.delete(THUMBS_CACHE).catch(() => {});
   const gone = (await persistence.patterns.trimCache?.({ all: true }).catch(() => [])) ?? [];
+  accountList.set(undefined);
   // their photo windows too — those the account surely has
   await persistence.pictures?.forget(gone).catch(() => {});
   const draft = await persistence.draft.load().catch(() => null);
@@ -77,7 +85,8 @@ export async function forgetAccountHere(persistence: Persistence): Promise<strin
 
 export function createLibrary(persistence: Persistence = createPersistence()) {
   /** A colour picture of a pattern file, its long side about PREVIEW_SIZE pixels. */
-  function draw(doc: unknown): HTMLCanvasElement {
+  async function draw(doc: unknown): Promise<HTMLCanvasElement> {
+    const [{ renderChartImage }, { defaultCanvasTheme }] = await Promise.all([import("@/render/exportChart"), import("@/render/theme")]);
     const { pattern } = parsePattern(doc, ALL_SYMBOLS);
     const cell = Math.max(1, Math.floor(PREVIEW_SIZE / Math.max(pattern.w, pattern.h)));
     return renderChartImage(pattern, buildPalette(pattern), "color", defaultCanvasTheme, { heading: "", key: [] }, cell);
@@ -86,7 +95,7 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
   /** …of a pattern kept in this browser. */
   async function drawPreview(id: string): Promise<HTMLCanvasElement | null> {
     const doc = await persistence.patterns.load(id);
-    return doc ? draw(doc) : null;
+    return doc ? await draw(doc) : null;
   }
 
   const images = new ImageService(persistence.images);
@@ -116,6 +125,11 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
   async function readColourUses(): Promise<Map<string, PatternSummary[]>> {
     const uses = new Map<string, PatternSummary[]>();
     for (const p of await persistence.patterns.list().catch(() => [])) {
+      // the account's header says which colours it uses (B68 §19 W6): no document is read for it
+      if (p.header?.colourIds && p.where !== "browser") {
+        for (const id of p.header.colourIds) uses.set(id, [...(uses.get(id) ?? []), p]);
+        continue;
+      }
       const doc = await fileOf(p.id);
       if (!doc) continue;
       try {
@@ -131,30 +145,55 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
     return uses;
   }
 
+  /** Which saved patterns are set to each real fabric (SPEC §15.69): fabric id → patterns, every pattern read once. */
+  async function readFabricUses(): Promise<Map<string, PatternSummary[]>> {
+    const uses = new Map<string, PatternSummary[]>();
+    const add = (id: string | undefined, p: PatternSummary) => id && uses.set(id, [...(uses.get(id) ?? []), p]);
+    for (const p of await persistence.patterns.list().catch(() => [])) {
+      // the account's header names its fabric: no document is read for it
+      if (p.header && p.where !== "browser") {
+        add(p.header.fabric.fabricRef?.id, p);
+        continue;
+      }
+      const doc = await fileOf(p.id);
+      if (!doc) continue;
+      try {
+        add(parsePattern(doc, ALL_SYMBOLS).pattern.fabricRef?.id, p);
+      } catch {
+        // a pattern that can't be read uses no fabric here
+      }
+    }
+    return uses;
+  }
+
   return {
     /** Tell storage who is signed in (from the session). */
     setSignedIn(on: boolean) {
       account.signedIn = on;
     },
     list: (): Promise<PatternSummary[]> => persistence.patterns.list(),
-    /** Your own threads and beads in the account (SPEC §15.28); null when it can't be reached. */
-    threads: (): Promise<CustomColor[] | null> => fetchCached("threads", () => accountThreadApi.list()),
-    /** The own threads read last in this tab (undefined: not yet) — to draw the page at once. */
-    peekThreads: () => peek<CustomColor[]>("threads"),
-    async saveThread(c: CustomColor): Promise<boolean> {
-      const ok = await accountThreadApi.save(c);
-      if (ok) updateCached<CustomColor[]>("threads", (list) => [...list.filter((x) => x.id !== c.id), c]);
-      return ok;
-    },
+    /** The patterns changed behind the page (the account's list, a delete elsewhere): read `list` again. */
+    onList: (f: () => void) => patternEvents.subscribe((e) => (e.type === "list" || e.type === "gone") && f()),
+    /**
+     * Your own threads and beads in the account (SPEC §15.28) — the records engine's floss and beads (B68 step B):
+     * from this device at once; null when no account is open or it can't be read.
+     */
+    threads: (): Promise<CustomColor[] | null> => readKinds<CustomColor>(OWN_COLOURS),
+    /** The own threads this device has (undefined: not yet) — to draw the page at once. */
+    peekThreads: () => peekKinds<CustomColor>(OWN_COLOURS),
+    /** Kept here at once, synced behind; false only when this device couldn't keep it. */
+    saveThread: saveOwnColour,
     async removeThread(id: string): Promise<boolean> {
-      const ok = await accountThreadApi.remove(id);
-      if (ok) updateCached<CustomColor[]>("threads", (list) => list.filter((x) => x.id !== id));
-      return ok;
+      return removeItem(OWN_COLOURS, id);
     },
     /** Which patterns use each colour, as read last in this tab (undefined: not yet). */
     peekColourUses: () => peek<Map<string, PatternSummary[]>>("colourUses"),
     /** Which saved patterns use each thread and bead (SPEC §15.57), kept for this tab and read again on each ask. */
     colourUses: (): Promise<Map<string, PatternSummary[]>> => fetchCached("colourUses", readColourUses).then((m) => m ?? new Map()),
+    /** Which patterns are set to each fabric, as read last in this tab (undefined: not yet). */
+    peekFabricUses: () => peek<Map<string, PatternSummary[]>>("fabricUses"),
+    /** Which saved patterns are set to each real fabric (SPEC §15.69), kept for this tab and read again on each ask. */
+    fabricUses: (): Promise<Map<string, PatternSummary[]>> => fetchCached("fabricUses", readFabricUses).then((m) => m ?? new Map()),
     /** Which saved patterns use each special stitch (SPEC §15.62): stitch id → patterns, every pattern read once. */
     async specialUses(): Promise<Map<string, PatternSummary[]>> {
       const uses = new Map<string, PatternSummary[]>();
@@ -177,17 +216,34 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
      */
     async deleteAccount(email: string): Promise<boolean> {
       const theirs = (await persistence.patterns.list().catch(() => [])).filter((p) => p.where !== "browser").map((p) => p.id);
+      const user = accountSync.get().user;
       if (!(await accountApi.remove(email))) return false;
       for (const id of theirs) await persistence.patterns.remove(id).catch(() => {});
       const draft = await persistence.draft.load().catch(() => null);
       if (draft && theirs.includes(draft.id)) await persistence.draft.clear?.();
+      // its database goes too (B68 §13.1 D3) — what's only on this device moved out of it first
+      if (user) {
+        await setPatternOwner(null, user).catch(() => {});
+        await accountSync.use(null);
+        await deleteOwnerDb(user);
+      }
       return true;
     },
 
     /** Deleted here and from the account; when it's the pattern last worked on, the editor starts afresh. */
-    async remove(id: string) {
+    async remove(id: string): Promise<(() => Promise<boolean>) | null> {
+      // what comes back with Undo: the pattern, its photo windows and underlay (its older versions don't)
+      const doc = (await draftOf(id)) ?? (await fileOf(id));
+      const { refs, underlay } = await records(id);
       await persistence.patterns.remove(id);
       if (await draftOf(id)) await persistence.draft.clear?.();
+      if (!doc) return null;
+      return async () => {
+        if (!(await persistence.patterns.save(doc, { base: null })).ok) return false;
+        if (refs.length) await persistence.references.save(id, refs);
+        if (underlay) await persistence.underlays.save(id, underlay);
+        return true;
+      };
     },
 
     /**
@@ -229,6 +285,15 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
       const renamed = { ...doc, name: clean };
       if (await draftOf(p.id)) persistence.draft.save(renamed);
       return (await persistence.patterns.save(renamed)).ok;
+    },
+
+    /**
+     * Whether the pattern can be opened now (quick wins QW4): online, always (the account has it); offline, only when
+     * this device has its file (the draft, or its copy here) — else opening it would land in the editor with nothing.
+     */
+    async openable(id: string): Promise<boolean> {
+      if (typeof navigator === "undefined" || navigator.onLine) return true;
+      return !!((await draftOf(id)) ?? (await fileOf(id)));
     },
 
     /**
@@ -298,7 +363,7 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
         const { pattern } = parsePattern(doc, ALL_SYMBOLS);
         let preview: string | null = null;
         try {
-          preview = draw(doc).toDataURL("image/png");
+          preview = (await draw(doc)).toDataURL("image/png");
         } catch {
           // no canvas: the card shows without a picture
         }
@@ -334,7 +399,7 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
 
     /** An address for the pattern's preview: the account's picture when it has one, else drawn here. */
     async previewUrl(p: PatternSummary): Promise<string | null> {
-      if (p.where !== "browser" && p.hasPreview) return accountPatternApi.previewUrl(p.id);
+      if (p.where !== "browser" && p.hasPreview) return accountPatternApi.previewUrl(p.id, p.previewVersion);
       if (p.where === "account") return null;
       try {
         return (await drawPreview(p.id))?.toDataURL("image/png") ?? null;
@@ -344,11 +409,18 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
     },
 
     /**
-     * What a pattern needs for a project (SPEC §15.71): its floss in metres, beads, fabric — from its saved file (the
-     * draft when it's the one being worked on). Null when it can't be read.
+     * What a pattern needs for a project (SPEC §15.71): its floss in metres, beads, fabric — from the account's header
+     * of it when there is one (no document read, B68 §19 W2), else its saved file (the draft when it's the one being
+     * worked on: always that). Null when it can't be read.
      */
-    async needsOf(id: string, fabric?: ProjectFabric): Promise<Needs | null> {
-      const doc = (await draftOf(id)) ?? (await fileOf(id));
+    async needsOf(id: string, fabric?: ProjectFabric, saved?: Pick<PatternSummary, "updatedAt" | "header" | "where">): Promise<Needs | null> {
+      const draft = await draftOf(id);
+      // the account's header of it — its colours' uses, never the document (B68 §19 W2)
+      if (!draft && saved?.header && saved.where !== "browser") {
+        const header = await fetchCached(`header:${id}:${saved.updatedAt}`, () => accountPatternApi.header(id));
+        if (header) return needsFromHeader(header, fabric);
+      }
+      const doc = draft ?? (await fileOf(id));
       if (!doc) return null;
       try {
         const pattern = onFabric(parsePattern(doc, ALL_SYMBOLS).pattern, fabric);
@@ -366,7 +438,7 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
       try {
         const { pattern: read } = await readPatternFileWith(ALL_SYMBOLS, new File([file], name), { unmatched: "project" });
         const pattern = onFabric(read, fabric), title = pattern.name && !/^(Untitled|Imported) pattern$/.test(pattern.name) ? pattern.name : name.replace(/\.[^.]+$/, "");
-        const preview = fabric ? null : await new Promise<Blob | null>((ok) => draw(serializePattern(read)).toBlob(ok, "image/png")).catch(() => null);
+        const preview = fabric ? null : await draw(serializePattern(read)).then((c) => new Promise<Blob | null>((ok) => c.toBlob(ok, "image/png"))).catch(() => null);
         return { name: title, ...(read.meta.designer ? { designer: read.meta.designer } : {}), w: read.w, h: read.h, needs: needsOf(pattern, shoppingList(pattern)), preview };
       } catch {
         return null;
@@ -384,6 +456,9 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
       if (!doc) return "failed";
       try {
         const { pattern } = parsePattern(doc, ALL_SYMBOLS), base = safeName(doc);
+        const [{ exportOxs }, { exportCsv }, { checkPatternKeeper, patternKeeperPdf }, { chartImageOf, chartPdfOf, pdfFonts }, { defaultCanvasTheme }] = await Promise.all([
+          import("@/core/formats/oxs/exportOxs"), import("@/core/formats/csv/exportCsv"), import("@/core/formats/pdf/patternKeeper"), files(), import("@/render/theme"),
+        ]);
         if (as === "oxs") downloadFile(`${base}.oxs`, exportOxs(pattern));
         else if (as === "csv") downloadFile(`${base}-shopping-list.csv`, exportCsv(pattern, shoppingList(pattern), t));
         else if (as === "pdfChart") downloadFile(`${base}-chart.pdf`, await chartPdfOf(pattern, t));
@@ -410,18 +485,18 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
      * Copies patterns kept only in this browser into the account, with their previews. How many went, and `limit`
      * when the account filled up on the way (the rest stay in this browser, SPEC §15.35).
      */
-    async moveToAccount(ids: string[], progress?: (done: number) => void): Promise<{ moved: number; limit?: number }> {
-      let done = 0;
+    async moveToAccount(ids: string[], progress?: (done: number) => void): Promise<{ moved: number; limit?: number; tooBig?: number }> {
+      let done = 0, tooBig = 0;
       for (const id of ids) {
         const doc = await persistence.patterns.load(id);
         if (!doc) continue;
         const up = await accountPatternApi.save(doc);
         if (!up.ok && up.limit) return { moved: done, limit: up.limit };
+        if (!up.ok && up.tooBig) tooBig++;
         if (!up.ok) continue;
         // its own threads and beads come along (SPEC §15.28); opened later, it's one the account knows
-        const own = await accountThreadApi.list();
-        if (own) for (const c of Object.values(doc.customs ?? {})) if (!isProjectColour(c) && !own.some((x) => x.id === c.id || sameThread(x, c))) await accountThreadApi.save(c);
-        forgetCachedKey("threads");
+        const own = await readKinds<CustomColor>(OWN_COLOURS);
+        if (own) for (const c of Object.values(doc.customs ?? {})) if (!isProjectColour(c) && !own.some((x) => x.id === c.id || sameThread(x, c))) await saveOwnColour(c);
         persistence.pictures?.push(id);
         const canvas = await drawPreview(id).catch(() => null);
         if (canvas) await new Promise<void>((ok) => canvas.toBlob((b) => void (b ? accountPatternApi.putPreview(id, b) : Promise.resolve()).finally(ok), "image/png"));
@@ -429,7 +504,7 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
         done++;
         progress?.(done);
       }
-      return { moved: done };
+      return { moved: done, ...(tooBig && { tooBig }) };
     },
   };
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import type { InputHTMLAttributes } from "react";
 import { useTranslations } from "next-intl";
 import { Combobox } from "../kit";
 
@@ -10,9 +11,11 @@ import { Combobox } from "../kit";
  */
 const CREATE = { brand: "createBrand", maker: "createMaker", series: "createSeries", line: "createLine" } as const;
 
-export function BrandField({ value, onChange, brands, what = "brand", label, placeholder, id, invalid, describedBy, required, autoFocus, size, testId }: {
+export function BrandField({ value, onChange, onPick, brands, what = "brand", label, placeholder, id, invalid, describedBy, required, autoFocus, size, testId, ...rest }: {
   value: string;
   onChange: (brand: string) => void;
+  /** Picked from the list: a field that saves on it. */
+  onPick?: (brand: string) => void;
   brands: readonly string[];
   /** What a new one is called in "Add … «…»": a brand, a kit's manufacturer, a brand's series, a maker's fabric. */
   what?: "brand" | "maker" | "series" | "line";
@@ -26,13 +29,14 @@ export function BrandField({ value, onChange, brands, what = "brand", label, pla
   autoFocus?: boolean;
   size?: "sm" | "md";
   testId?: string;
-}) {
+} & Pick<InputHTMLAttributes<HTMLInputElement>, "onBlur" | "onKeyDown" | "maxLength" | "className">) {
   const t = useTranslations("threadForm");
   return (
     <Combobox
       id={id}
       value={value}
       onChange={onChange}
+      onPick={onPick}
       options={brands}
       createLabel={(name) => t(CREATE[what], { name })}
       label={label}
@@ -43,6 +47,7 @@ export function BrandField({ value, onChange, brands, what = "brand", label, pla
       autoFocus={autoFocus}
       size={size}
       testId={testId}
+      {...rest}
     />
   );
 }

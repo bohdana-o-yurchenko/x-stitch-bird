@@ -4,7 +4,8 @@
   border-radius: 10px;
   box-shadow: var(--shadow);
   padding: 4px;
-  z-index: 80;
+  /* above a popover: a menu can be opened from one (the sync panel's Problems) */
+  z-index: 86;
   min-width: 220px;
   max-height: calc(100vh - 70px);
   overflow-y: auto;
@@ -68,6 +69,16 @@
   top: 8px;
   color: var(--muted);
 }
+.aside {
+  float: right;
+  margin-left: 24px;
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.menu button.danger {
+  color: var(--danger);
+}
 .sep {
   border: 0;
   border-top: 1px solid var(--line);
@@ -112,4 +123,10 @@
 }
 .create {
   color: var(--accent);
+}
+
+/* lg: every item a touch target */
+.menu.lg button {
+  min-height: var(--control-lg);
+  font-size: 16px;
 }

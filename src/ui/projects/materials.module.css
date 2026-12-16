@@ -1,0 +1,106 @@
+/* A project's materials (tables redesign): fixed columns, so All / To buy and the fold never move them. */
+.table {
+  table-layout: fixed;
+}
+.table th:nth-child(1) {
+  width: 27%;
+}
+.table th:nth-child(2) {
+  width: 92px;
+}
+.table th:nth-child(3) {
+  width: 104px;
+}
+.table td {
+  height: 56px;
+  overflow-wrap: anywhere;
+}
+/* the amount's unit stays on the stepper's line */
+.table td [data-testid="to-buy"] {
+  white-space: nowrap;
+}
+.table tfoot td {
+  height: 44px;
+  color: var(--ink);
+}
+.amount {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.under {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.flash {
+  composes: flash from "../kit/motion.module.css";
+}
+.link {
+  all: unset;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.link:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.note a {
+  color: inherit;
+}
+.fold td {
+  height: 44px;
+  background: var(--panel);
+}
+.table .fold td {
+  padding: 0 16px;
+}
+.fold button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  cursor: pointer;
+}
+.fold button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.fold small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* the fabric: a card — the cloth, its name and where from, what it needs, its state */
+.fab {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 46px 14px 16px;
+  max-width: 720px;
+}
+.swatch {
+  width: 64px;
+  height: 64px;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+}
+.head small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.need {
+  font-size: 13px;
+}

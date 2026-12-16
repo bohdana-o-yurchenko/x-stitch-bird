@@ -52,6 +52,22 @@
 .card p {
   margin: 0;
 }
+
+/* a card's title with a word on its right — when the space was last read, or that it's counted here offline (QW5) */
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.checked {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
 .facts {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -221,4 +237,16 @@
   display: flex;
   flex-direction: column;
   gap: inherit;
+}
+
+/* the space and plan cards' skeletons: as tall as the cards are at each width (the text wraps more on a narrow screen) */
+.skelUsage { height: 232px !important; }
+.skelPlan { height: 217px !important; }
+@media (max-width: 899px) {
+  .skelUsage { height: 249px !important; }
+  .skelPlan { height: 260px !important; }
+}
+@media (max-width: 599px) {
+  .skelUsage { height: 286px !important; }
+  .skelPlan { height: 350px !important; }
 }

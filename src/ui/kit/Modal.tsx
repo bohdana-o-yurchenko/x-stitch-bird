@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Button } from "./Button";
 import { exitMs, motion } from "./motion";
 import { openPopovers } from "./usePopover";
+import { useBackClose } from "./overlays";
 import { cx } from "./cx";
 import s from "./modal.module.css";
 
@@ -44,12 +45,14 @@ const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:
  * The foot: `buttons` (a slow one — a Promise — spins and every button waits), or a foot of its own (`foot`).
  * `titleExtra`: beside the title (the "?" to the help).
  */
-export function Modal({ title, narrow, wide, full, children, buttons, foot, onClose, titleExtra, closeLabel, hideTitle, onSubmit, locked, className, testId, dialogProps }: {
+export function Modal({ title, narrow, wide, full, sheet, children, buttons, foot, onClose, titleExtra, closeLabel, hideTitle, onSubmit, locked, className, testId, dialogProps }: {
   title: string;
   /** A short form (add a thread). */
   narrow?: boolean;
   wide?: boolean;
   full?: boolean;
+  /** A bottom sheet, not a box in the middle (phones and tablets): the same dialog, touch-sized; Android back closes it. */
+  sheet?: boolean;
   /** A ✕ in the head that closes it (its name). */
   closeLabel?: string;
   /** The title only for screen readers: the body has a head of its own (sign in). */
@@ -105,6 +108,8 @@ export function Modal({ title, narrow, wide, full, children, buttons, foot, onCl
     }
     onClose();
   }, [onClose]);
+  // Android back closes it (a sheet only: a laptop's dialog has no back)
+  useBackClose(!!sheet && !locked, close);
   useEffect(() => {
     open.push(me);
     return () => {
@@ -141,10 +146,10 @@ export function Modal({ title, narrow, wide, full, children, buttons, foot, onCl
   );
   const Box = onSubmit ? "form" : "div";
   const dialog = (
-    <div ref={backdrop} className={cx(s.backdrop, motion.fadeIn)} onPointerDown={(e) => e.target === e.currentTarget && !locked && close()} onClick={stop} onDoubleClick={stop} onDragStart={stop}>
+    <div ref={backdrop} className={cx(s.backdrop, sheet && s.sheetBackdrop, motion.fadeIn)} onPointerDown={(e) => e.target === e.currentTarget && !locked && close()} onClick={stop} onDoubleClick={stop} onDragStart={stop}>
       <Box
         ref={box as React.RefObject<never>}
-        className={cx(s.modal, narrow && s.narrow, wide && s.wide, full && s.full, motion.riseIn, className)}
+        className={cx(s.modal, narrow && s.narrow, wide && s.wide, full && s.full, sheet && s.sheet, motion.riseIn, className)}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -166,6 +171,7 @@ export function Modal({ title, narrow, wide, full, children, buttons, foot, onCl
               <Button
                 key={b.label}
                 variant={b.danger ? "danger" : b.primary ? "primary" : "default"}
+                size={sheet ? "lg" : undefined}
                 autoFocus={b.danger}
                 disabled={b.disabled || (pending !== null && pending !== b.label)}
                 busy={pending === b.label}

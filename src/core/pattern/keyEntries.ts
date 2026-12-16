@@ -97,6 +97,15 @@ export function cleanEntry(k: Omit<KeyEntry, "sym"> & { sym?: string }, sym: str
   return e;
 }
 
+/** Every field a key entry has here (and the colour's id of a version-1 file). */
+const ENTRY_FIELDS: Record<keyof KeyEntry, true> & { id: true } = { t: true, src: true, sym: true, n: true, st: true, wraps: true, ink: true, special: true, id: true };
+
+/** `entry` with the fields of `from` this app doesn't know (a newer app's, B69 M10): kept through a read or an edit. */
+export function keepEntryFields(from: object | null | undefined, entry: KeyEntry): KeyEntry {
+  const rest = Object.entries(from ?? {}).filter(([k]) => !Object.hasOwn(ENTRY_FIELDS, k));
+  return rest.length ? { ...entry, ...Object.fromEntries(rest) } : entry;
+}
+
 export function addEntry(p: Pattern, k: Omit<KeyEntry, "sym"> & { sym?: string }, symbols: readonly string[]): KeyIndex {
   p.key.push(cleanEntry(k, k.sym ?? nextSymbol(p, symbols, undefined, k.t, k.ink)));
   return p.key.length - 1;

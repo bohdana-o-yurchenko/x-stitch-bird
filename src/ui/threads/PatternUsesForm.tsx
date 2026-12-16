@@ -5,14 +5,14 @@ import { useTranslations } from "next-intl";
 import { BUILT_IN_BEAD_BRANDS, BUILT_IN_THREAD_BRANDS, ORGANIZER, materialsOf, usedBeadBrands, usedThreadBrands, usesBeads, type Materials } from "@/core/pattern/brands";
 import type { PatternUses } from "@/core/presets/presets";
 import { hasSpecials, usedSpecials } from "@/core/specials/specials";
-import type { BaseId, CustomColor, Pattern } from "@/core/pattern/types";
-import { BASES } from "@/core/calculator/fabric";
+import type { CustomColor, Pattern } from "@/core/pattern/types";
 import { cx, ui } from "../common/widgets";
 import { useBrandLabel } from "./brandLabel";
-import { BaseSwitch, CountSelect } from "./FabricPick";
+import { BaseSwitch, CountSelect } from "../common/base";
 import side from "../side/side.module.css";
 import s from "./threads.module.css";
 import { ButtonGroup, Chip, controlClass, GroupItem, Switch } from "../kit";
+import { NAME } from "@/core/text/limits";
 
 /*
  * What a pattern uses (SPEC §15.63): its kinds of stitches and its materials — the base and count it's stitched on
@@ -93,16 +93,16 @@ export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoic
   const setF = (patch: Partial<PatternUses["fabric"]>) => onChange({ ...value, fabric: { ...f, ...patch } });
   const materials = (
     <>
-      <div className={cx(s.pick, compact && s.pickCompact)} data-testid="uses-fabric">
+      {/* the side panel has Fabric for it (a generic base or a real fabric, SPEC §15.69) */}
+      {!compact && <div className={s.pick} data-testid="uses-fabric">
         <div className={cx(s.pickRow, s.fabricRow)}>
           <span className={s.pickLabel}>{t("base")}</span>
-          <BaseSwitch className={s.modes} value={f.base} onChange={(base) => setF({ base, count: f.base === base ? f.count : countsForBase(base, f.count) })} />
+          <BaseSwitch className={s.modes} value={f.base} onChange={(base) => setF({ base })} />
           <span className={s.fabricCount}>
-            <CountSelect base={f.base} value={f.count} onChange={(count) => setF({ count })} />
-            <input type="color" className={s.fabricColour} aria-label={t("fabricColour")} title={t("fabricColour")} value={f.colour} onChange={(e) => setF({ colour: e.target.value })} />
+            <CountSelect value={f.count} onChange={(count) => setF({ count })} />
           </span>
         </div>
-      </div>
+      </div>}
       <MaterialPick kind="threads" compact={compact} brands={m.brands} choices={threadChoices} defaults={BUILT_IN_THREAD_BRANDS} locked={locks.threads}
         onChange={(brands, only) => setM({ brands, onlyBrand: only })} />
       <MaterialPick kind="beads" compact={compact} brands={m.beadBrands} choices={beadChoices} defaults={BUILT_IN_BEAD_BRANDS} locked={locks.beadBrands}
@@ -154,8 +154,6 @@ export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoic
   );
 }
 
-/** Another base: the count stays when the base offers it among its own (any count on fabric), else 14. */
-const countsForBase = (base: BaseId, count: number): number => (base === "fabric" || BASES[base].counts.includes(count) ? count : 14);
 
 type Mode = "none" | "one" | "several" | "organizer";
 
@@ -242,7 +240,7 @@ function MaterialPick({ kind, compact, brands, choices, defaults, locked, none, 
               );
             })}
             {naming ? (
-              <input className={cx(controlClass(), s.chipNew)} autoFocus placeholder={t("brandName")} aria-label={t("brandName")}
+              <input className={cx(controlClass(), s.chipNew)} autoFocus maxLength={NAME} placeholder={t("brandName")} aria-label={t("brandName")}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();

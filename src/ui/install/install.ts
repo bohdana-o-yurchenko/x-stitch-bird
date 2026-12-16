@@ -20,20 +20,21 @@ export const INSTALL_BOOT_SCRIPT = `addEventListener("beforeinstallprompt",funct
 
 /**
  * How this browser installs the app (SPEC §15.50): its own prompt (Chrome, Edge), its own button only (Chrome, Edge
- * when the prompt has been used or isn't offered yet), Safari's File ▸ Add to Dock — or not at all: on phones and
- * tablets (laptops only), in Firefox, or already in the app's own window.
+ * when the prompt has been used or isn't offered yet), Safari's File ▸ Add to Dock — or not at all: in Firefox, or
+ * already in the app's own window. Phones and tablets too (mobile plan 2.2).
  */
 export type InstallWay = "prompt" | "chromium" | "safari";
 
-const LAPTOP = "(pointer: fine) and (hover: hover) and (min-width: 1024px)";
 const IN_APP = "(display-mode: standalone)";
 
 export function installWay(): InstallWay | null {
-  if (!matchMedia(LAPTOP).matches || matchMedia(IN_APP).matches) return null;
+  // every class may install (mobile plan 2.2); only the app's own window is left out
+  if (matchMedia(IN_APP).matches) return null;
   if (window.__installPrompt) return "prompt";
   if ("onbeforeinstallprompt" in window) return "chromium";
   const ua = navigator.userAgent;
   // Add to Dock: Safari 17 on a Mac (an iPad's Safari says Macintosh too, but has a touch screen)
+  // (no Add to Dock on a phone or tablet: Chrome's own button and menu there)
   const safari = /Macintosh/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua) && Number(/Version\/(\d+)/.exec(ua)?.[1]) >= 17;
   return safari && navigator.maxTouchPoints === 0 ? "safari" : null;
 }
@@ -43,7 +44,7 @@ export function installWay(): InstallWay | null {
  * inlines its boot script.)
  */
 export function watchInstall(changed: () => void) {
-  const media = [matchMedia(LAPTOP), matchMedia(IN_APP)];
+  const media = [matchMedia(IN_APP)];
   window.addEventListener(CHANGED, changed);
   for (const m of media) m.addEventListener("change", changed);
   return () => {
@@ -51,6 +52,9 @@ export function watchInstall(changed: () => void) {
     for (const m of media) m.removeEventListener("change", changed);
   };
 }
+
+/** In the app's own window (installed, and opened as the app). */
+export const inAppWindow = () => typeof matchMedia !== "undefined" && matchMedia(IN_APP).matches;
 
 /** Chrome's or Edge's prompt; it can be shown once — after that, the browser's own button. */
 export async function promptInstall() {

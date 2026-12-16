@@ -2,7 +2,12 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { createTestDb } from "../../tests/support/pgliteDb";
 
 const h = vi.hoisted(() => ({ db: null as null | { sql: (s: TemplateStringsArray, ...v: unknown[]) => Promise<Record<string, unknown>[]> } }));
-vi.mock("./db", () => ({ sql: (s: TemplateStringsArray, ...v: unknown[]) => h.db!.sql(s, ...v) }));
+vi.mock("./db", () => ({
+  sql: (s: TemplateStringsArray, ...v: unknown[]) => h.db!.sql(s, ...v),
+  transaction: async (qs: Promise<unknown>[]) => {
+    for (const q of qs) await q;
+  },
+}));
 
 const specials = await import("./specials");
 
@@ -33,7 +38,8 @@ describe("an account's own special stitches (SPEC §15.62)", () => {
   });
 
   it("are refused past the most one account keeps; changing one still works", async () => {
-    for (let i = 0; i < specials.MAX_SPECIALS; i++) await db.sql`insert into user_specials (user_id, id, name, w, h, lines) values (${u1}, ${`own:${i}`}, ${"x"}, 1, 1, ${"[]"}::jsonb)`;
+    // (records since B68 016)
+    for (let i = 0; i < specials.MAX_SPECIALS; i++) await db.sql`insert into user_items (user_id, kind, id, data) values (${u1}, 'special', ${`own:${i}`}, ${JSON.stringify({ id: `own:${i}`, name: "x", w: 1, h: 1, lines: [] })}::jsonb)`;
     expect(await specials.putSpecial(u1, tick("own:new"))).toBe(false);
     expect(await specials.putSpecial(u1, tick("own:3"))).toBe(true);
   });

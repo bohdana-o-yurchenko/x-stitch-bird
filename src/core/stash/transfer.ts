@@ -3,6 +3,7 @@ import type { ColorEntry } from "../color/colorEntry";
 import { catalogueFabric, FABRICS, fabricTitle, type Fabric } from "../fabrics/fabrics";
 import type { CustomColor } from "../pattern/types";
 import { skeinMetres } from "../calculator/skeins";
+import { NOTE } from "../text/limits";
 import { beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, isEmpty, newPieceId, PRECIOSA_SIZES, stashId, type BeadStash, type PreciosaSize, type StashItem, type ThreadStash } from "./stash";
 
 /*
@@ -51,8 +52,11 @@ const cell = (v: string | number | undefined) => {
   return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-/** The stash as CSV (what one has; orders left out), `kinds` of it, sorted by kind, brand and number. */
-export function stashToCsv(items: Iterable<StashItem>, known: Known, kinds: readonly StashKind[] = ["thread", "bead", "fabric"]): string {
+/**
+ * The stash as CSV (what one has; orders left out), `kinds` of it, sorted by kind, brand and number. `notes`: the notes
+ * on the colours and fabrics (core/notes) by their id — in each of their rows.
+ */
+export function stashToCsv(items: Iterable<StashItem>, known: Known, kinds: readonly StashKind[] = ["thread", "bead", "fabric"], notes: ReadonlyMap<string, string> = new Map()): string {
   const own = new Map(known.threads.map((c) => [c.id, c]));
   const ownFabric = new Map(known.fabrics.map((f) => [f.id, f]));
   const rows: { sort: string; cells: Partial<Record<Column, string | number>> }[] = [];
@@ -61,12 +65,12 @@ export function stashToCsv(items: Iterable<StashItem>, known: Known, kinds: read
     if (i.what === "fabric") {
       if (i.ordered) continue;
       const f = catalogueFabric(i.ref) ?? ownFabric.get(i.ref);
-      rows.push({ sort: `3 ${f ? fabricTitle(f) : i.ref}`, cells: { kind: "fabric", brand: f?.maker, code: f?.code, name: f ? fabricTitle(f) : "", width_cm: i.w, height_cm: i.h, note: i.note, id: i.ref } });
+      rows.push({ sort: `3 ${f ? fabricTitle(f) : i.ref}`, cells: { kind: "fabric", brand: f?.maker, code: f?.code, name: f ? fabricTitle(f) : "", width_cm: i.w, height_cm: i.h, note: notes.get(i.ref), id: i.ref } });
       continue;
     }
     const e: Pick<ColorEntry, "brand" | "code" | "name"> | undefined = libraryColor(i.ref) ?? own.get(i.ref);
     const code = e?.code ?? "";
-    const base = { kind: i.what, brand: e?.brand, code, name: e?.name !== code ? e?.name : "", note: i.note, id: i.ref };
+    const base = { kind: i.what, brand: e?.brand, code, name: e?.name !== code ? e?.name : "", note: notes.get(i.ref), id: i.ref };
     const sort = `${i.what === "thread" ? 1 : 2} ${e?.brand ?? ""} ${code.padStart(8, "0")}`;
     if (i.what === "thread") {
       if (i.skeins || i.metres) rows.push({ sort, cells: { ...base, skeins: i.skeins, metres: i.metres } });
@@ -139,6 +143,8 @@ const findFabric = (name: string, all: readonly Fabric[]) => all.find((f) => nor
 export interface ReadStash {
   /** The entries read, one per colour (amounts of the same colour added up), a piece each. */
   items: StashItem[];
+  /** The notes read: one per colour or fabric (the last row's that has one). */
+  notes: { what: StashKind; ref: string; text: string }[];
   /** Lines that couldn't be read: their number in the file (1 is the header) and why. */
   skipped: { line: number; why: "colour" | "amount" | "kind" }[];
 }
@@ -155,6 +161,8 @@ export function parseStashCsv(text: string, known: Known, fallback: StashKind): 
   const allFabrics = [...FABRICS, ...known.fabrics];
   const ownFabrics = new Set(known.fabrics.map((f) => f.id));
   const entries = new Map<string, StashItem>();
+  const notes = new Map<string, ReadStash["notes"][number]>();
+  const noted = (what: StashKind, ref: string, text: string) => void (text && notes.set(ref, { what, ref, text: text.slice(0, NOTE) }));
   const skipped: ReadStash["skipped"] = [];
   rows.slice(1).forEach((r, n) => {
     const line = n + 2;
@@ -162,14 +170,15 @@ export function parseStashCsv(text: string, known: Known, fallback: StashKind): 
     const kind = k ? (Object.entries(KIND_WORDS).find(([, words]) => words.includes(k))?.[0] as StashKind | undefined) : fallback;
     if (!kind) return void skipped.push({ line, why: "kind" });
     const id = get(r, "id");
-    const note = get(r, "note") ? { note: get(r, "note").slice(0, 200) } : {};
+    const note = get(r, "note");
     if (kind === "fabric") {
       const ref = (id && (catalogueFabric(id) || ownFabrics.has(id)) ? id : null) ?? findFabric(get(r, "name"), allFabrics);
       if (!ref) return void skipped.push({ line, why: "colour" });
       const w = amount(get(r, "width_cm")), h = amount(get(r, "height_cm"));
       if (!w || !h || w > 1000 || h > 1000) return void skipped.push({ line, why: "amount" });
-      const piece = { id: newPieceId(ref), what: "fabric" as const, ref, w, h, ...note };
+      const piece = { id: newPieceId(ref), what: "fabric" as const, ref, w, h };
       entries.set(piece.id, piece);
+      noted("fabric", ref, note);
       return;
     }
     const ownIds = new Set(known.threads.filter((c) => c.kind === kind).map((c) => c.id));
@@ -183,7 +192,8 @@ export function parseStashCsv(text: string, known: Known, fallback: StashKind): 
       const was = (entries.get(stashId(ref)) as ThreadStash | undefined) ?? emptyThread(ref);
       // a part of a skein: its metres
       const whole = Math.floor(skeins!), brand = libraryColor(ref)?.brand ?? known.threads.find((c) => c.id === ref)?.brand ?? "";
-      entries.set(was.id, { ...was, skeins: was.skeins + whole, metres: Math.round((was.metres + metres! + (skeins! - whole) * skeinMetres({ brand })) * 100) / 100, ...note });
+      entries.set(was.id, { ...was, skeins: was.skeins + whole, metres: Math.round((was.metres + metres! + (skeins! - whole) * skeinMetres({ brand })) * 100) / 100 });
+      noted("thread", ref, note);
       return;
     }
     const e = libraryColor(ref);
@@ -193,11 +203,12 @@ export function parseStashCsv(text: string, known: Known, fallback: StashKind): 
     const was = (entries.get(stashId(ref, size)) as BeadStash | undefined) ?? emptyBead(ref, size);
     entries.set(was.id, {
       ...was, packs: was.packs + Math.round(packs!), loose: was.loose + Math.round(beads!), scraps: was.scraps + Math.round(leftovers!),
-      ...(grams || was.grams !== undefined ? { grams: Math.round(((was.grams ?? 0) + grams!) * 100) / 100 } : {}), ...note,
+      ...(grams || was.grams !== undefined ? { grams: Math.round(((was.grams ?? 0) + grams!) * 100) / 100 } : {}),
     });
+    noted("bead", ref, note);
   });
   const items = [...entries.values()].filter((i) => !isEmpty(i));
-  return { items, skipped };
+  return { items, notes: [...notes.values()], skipped };
 }
 
 /** What a read file holds, by kind. */

@@ -18,7 +18,7 @@ chart, the same on the page. "Ours" = what our exporter writes; "Theirs" = what 
 | 41 vs 42 | ¼ (`objecttype="quarter" petit="false"`) vs petite (`objecttype="petite"`) | ⚠️ both shown as petites (small squares) | The app follows Ursa: a "quarter" object is a miniature cross; it ignores XSPro's `petit="false"`. OXS has no other way to write a quarter (one leg, corner to centre). |
 | 46 vs 47 | four ¼ in one cell vs four petites | ⚠️ both the same small squares | as #41/#42 |
 | 64 | French knot, DMC 310, 2 strands | ⚠️ strands not shown | The file says `strands="2"` on the palette item "DMC 310 · Black (French knot)". Probably the app shows no strands for knots. |
-| 68 | French knot, 2 strands, 3 wraps | ⚠️ strands and wraps lost | Wraps: expected (only in our `stitchwork` attribute). Strands: as #64. |
+| 68 | French knot, 2 strands, 3 wraps | ⚠️ strands and wraps lost | Wraps: expected (only in our `xbird` attribute — `stitchwork` in files before B68 R4b). Strands: as #64. |
 
 Other samples: no issues reported.
 

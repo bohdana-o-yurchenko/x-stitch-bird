@@ -1,3 +1,5 @@
+import { patternFits, patternFitsNow } from "../images/photoRoom";
+import { PICTURE_ACCEPT } from "@/platform/pictures";
 import { CHART_GROUPS, type ChartGroup } from "@/core/pattern/groups";
 import { PARTIAL_KINDS } from "@/core/stitches/partialKinds";
 import { toolById } from "../tools/registry";
@@ -87,8 +89,8 @@ export const COMMANDS: readonly Command[] = [
   { id: "key.requestDelete", run: (ed, i) => ed.doc.key[i as KeyIndex] && ed.openDialog({ type: "deleteEntry", index: i as KeyIndex, count: usageCount(ed, i as KeyIndex) }) },
   { id: "key.delete", run: (ed, i) => deleteEntry(ed, i as KeyIndex), destructive: "deleteKey" },
   // pattern & files
-  { id: "file.new", run: (ed) => ed.openDialog({ type: "newPattern" }) },
-  { id: "file.create", run: (ed, o) => newPattern(ed, o as Parameters<typeof newPattern>[1]), destructive: "new", replacesPattern: true },
+  { id: "file.new", run: async (ed) => (await patternFits(ed)) && ed.openDialog({ type: "newPattern" }) },
+  { id: "file.create", run: async (ed, o) => (await patternFits(ed)) && newPattern(ed, o as Parameters<typeof newPattern>[1]), destructive: "new", replacesPattern: true },
   { id: "file.openSaved", run: (ed, id) => openFromLibrary(ed, id as string), destructive: "open", replacesPattern: true },
   { id: "file.save", run: (ed) => saveToLibrary(ed) },
   { id: "file.versions", run: (ed) => ed.showSection("versions") },
@@ -102,13 +104,13 @@ export const COMMANDS: readonly Command[] = [
   { id: "file.load", run: (ed, f) => loadFile(ed, f as File), destructive: "import", replacesPattern: true },
   // New ▸ From an .oxs file… / From a PDF chart… (SPEC §15.46): the PDF one says first what it is — and isn't
   { id: "file.newFromOxs", run: async (ed) => { const f = await pickFile(".oxs,.xsd"); if (f) await ed.commands.run("file.load", f); } },
-  { id: "file.newFromPdf", run: (ed) => ed.openDialog({ type: "pdfPatternIntro" }) },
-  { id: "file.pickPdfPattern", run: async (ed) => { const f = await pickFile(".pdf,application/pdf"); if (f) await ed.commands.run("file.loadPdf", f); } },
+  { id: "file.newFromPdf", run: async (ed) => (await patternFits(ed)) && ed.openDialog({ type: "pdfPatternIntro" }) },
+  { id: "file.pickPdfPattern", run: async (ed) => { if (!patternFitsNow(ed)) return; const f = await pickFile(".pdf,application/pdf"); if (f) await ed.commands.run("file.loadPdf", f); } },
   { id: "file.loadPdf", run: (ed, f) => loadPdfPattern(ed, f as File), destructive: "import", replacesPattern: true },
   // the read chart, settled in its steps (SPEC §15.48); replacing the open pattern was asked about before reading
   { id: "file.openReadChart", run: (ed, o) => openReadChart(ed, o as ReadChartOpen) },
   { id: "file.drop", run: (ed, files) => handleDrop(ed, files as File[]) },
-  { id: "image.pick", run: async (ed) => { const f = await pickFile("image/*"); if (f) await openImageDialog(ed, f); } },
+  { id: "image.pick", run: async (ed) => { if (!patternFitsNow(ed)) return; const f = await pickFile(PICTURE_ACCEPT); if (f) await openImageDialog(ed, f); } },
   { id: "image.open", run: (ed, f) => openImageDialog(ed, f as File) },
   { id: "image.create", run: (ed, a) => { const { result, image, keepReference } = a as never; ed.createFromImage(result, image, keepReference); }, destructive: "image", replacesPattern: true },
   { id: "reference.pick", run: async (ed) => { const f = await pickFile(PICTURES); if (f) await ed.addReferenceFromFile(f); } },
@@ -194,7 +196,7 @@ function copied(ok: boolean) {
  * pattern, the view, the photos and exports stay free.
  */
 /** What a reference can be: a photo, or a PDF (SPEC §15.41). */
-const PICTURES = "image/*,application/pdf,.pdf";
+const PICTURES = `${PICTURE_ACCEPT},application/pdf,.pdf`;
 
 const EDITS = new Set([
   "history.undo", "history.redo", "key.add", "key.edit", "key.duplicate", "key.requestDelete", "key.delete",

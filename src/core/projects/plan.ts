@@ -3,7 +3,8 @@ import { beadCount, DEFAULT_PRECIOSA_SIZE, orderedBeads, orderedMetres, PRECIOSA
 import { libraryColor } from "../catalog/catalog";
 import { calcSettings } from "../calculator/fabric";
 import { crossMetres } from "../calculator/shopping";
-import { inQueue, QUEUE_ORDER, sourceOf, supplyOf, type BeadNeed, type FabricNeed, type Project, type ThreadNeed } from "./projects";
+import { extrasOf, type Extra } from "./extras";
+import { inQueue, isOpen, QUEUE_ORDER, sourceOf, supplyOf, type BeadNeed, type FabricNeed, type Project, type ThreadNeed } from "./projects";
 
 /*
  * Who gets what (SPEC §15.71–15.73, §15.77). Each colour's supply is what the stash has plus what's on its way.
@@ -36,11 +37,16 @@ export interface Line<N> {
 
 export interface FabricLine {
   need: FabricNeed;
-  source: "kit" | "stash";
+  source: "kit" | "stash" | "own";
   /** The piece it's on (booked), if one is chosen and still there and free. */
   piece: FabricStash | null;
-  /** From the stash but no piece yet (or the chosen one is gone, or taken by an earlier project). */
+  /**
+   * To get: from the stash but no piece yet (or the chosen one is gone, or taken by an earlier project); one's own
+   * blank not got yet. A wished-for project's: what it would lack (nothing is booked for it).
+   */
   short: boolean;
+  /** A wished-for project: nothing is booked — `short` is what it would lack. */
+  would: boolean;
 }
 
 export interface ProjectPlan {
@@ -50,6 +56,8 @@ export interface ProjectPlan {
   threads: Line<ThreadNeed>[];
   beads: Line<BeadNeed>[];
   fabric: FabricLine | null;
+  /** What it has to get besides: a base got for this project alone, the checklist (premobile §2) — in every status. */
+  extras: Extra[];
 }
 
 /** One colour: what the stash has, what's on its way, and who got how much of it. */
@@ -64,6 +72,8 @@ export interface ToBuy {
   threads: { need: ThreadNeed; metres: number; skeins: number; projects: string[] }[];
   beads: { need: BeadNeed; beads: number; packs?: number; projects: string[] }[];
   fabrics: { need: FabricNeed; project: string }[];
+  /** A project's one-off base and checklist items not got yet (a wished-for project's: only `toBuyFor`). */
+  extras: { project: string; extra: Extra }[];
 }
 
 export interface Plan {
@@ -204,7 +214,7 @@ export function plan(projects: readonly Project[], stash: readonly StashItem[], 
   const plans = ordered.map((p): ProjectPlan => {
     const queuedNow = inQueue(p.status) && !!p.needs;
     const n = p.needs;
-    if (!n) return { project: p, place: inQueue(p.status) ? ++place : null, threads: [], beads: [], fabric: null };
+    if (!n) return { project: p, place: inQueue(p.status) ? ++place : null, threads: [], beads: [], fabric: null, extras: extrasOf(p) };
     const line = <N extends ThreadNeed | BeadNeed>(category: "floss" | "beads", need: N, amount: number): Line<N> => {
       const source = sourceOf(p, category, need.ref), want = wantOf(p, category, need.ref, amount);
       const sub = p.subs?.[need.ref] ? { sub: p.subs[need.ref] } : {};
@@ -219,13 +229,17 @@ export function plan(projects: readonly Project[], stash: readonly StashItem[], 
     const stitched = needsOf.get(p.id)!;
     const threads = stitched.threads.map((t) => line("floss", t, t.metres));
     const beads = stitched.beads.map((b) => line("beads", b, b.beads));
-    const source = p.sources.fabric;
+    const source = p.fabric.from, id = p.fabric.piece;
     let piece: FabricStash | null = null;
-    if (queuedNow && source === "stash" && p.piece && stashPieces.has(p.piece) && !pieces.has(p.piece)) {
-      piece = stashPieces.get(p.piece)!;
-      pieces.set(p.piece, p.id);
+    if (queuedNow && source === "stash" && id && stashPieces.has(id) && !pieces.has(id)) {
+      piece = stashPieces.get(id)!;
+      pieces.set(id, p.id);
     }
-    return { project: p, place: queuedNow ? ++place : null, threads, beads, fabric: { need: n.fabric, source, piece, short: queuedNow && source === "stash" && !piece } };
+    const would = p.status === "wish";
+    // a wished-for project books no piece: it would lack one when none is chosen, or the chosen one is gone or taken
+    const chosenFree = would && source === "stash" && !!id && stashPieces.has(id) && !pieces.has(id);
+    const short = (queuedNow || would) && ((source === "stash" && !piece && !chosenFree) || (source === "own" && p.fabric.state !== "got"));
+    return { project: p, place: queuedNow ? ++place : null, threads, beads, extras: extrasOf(p), fabric: { need: n.fabric, source, piece, short, would } };
   });
 
   const held = new Map<string, Held>();
@@ -252,7 +266,7 @@ export function missingByRef(plan: Plan | null): Map<string, number> {
 function toBuy(plans: readonly ProjectPlan[], would = false): ToBuy {
   const threads = new Map<string, ToBuy["threads"][number]>();
   const beads = new Map<string, ToBuy["beads"][number]>();
-  const fabrics: ToBuy["fabrics"] = [];
+  const fabrics: ToBuy["fabrics"] = [], extras: ToBuy["extras"] = [];
   for (const p of plans) {
     for (const l of p.threads) {
       if (!l.short || (l.would && !would)) continue;
@@ -270,11 +284,14 @@ function toBuy(plans: readonly ProjectPlan[], would = false): ToBuy {
       b.projects.push(p.project.id);
       beads.set(need.ref, b);
     }
-    if (p.fabric?.short) fabrics.push({ need: p.fabric.need, project: p.project.id });
+    // a base got for this project alone is one of its extras, not a fabric to buy
+    if (p.fabric?.short && p.fabric.source !== "own" && (!p.fabric.would || would)) fabrics.push({ need: p.fabric.need, project: p.project.id });
+    const st = p.project.status;
+    if (inQueue(st) || (would && st === "wish")) for (const extra of p.extras) if (extra.state !== "got") extras.push({ project: p.project.id, extra });
   }
   for (const t of threads.values()) t.skeins = Math.ceil(t.metres / skeinMetres(t.need) - 1e-9);
   for (const b of beads.values()) if (b.need.pack) b.packs = Math.ceil(b.beads / b.need.pack);
-  return { threads: [...threads.values()], beads: [...beads.values()], fabrics };
+  return { threads: [...threads.values()], beads: [...beads.values()], fabrics, extras };
 }
 
 /** The equivalent that stands in for a need, as a need (what's bought is it). */
@@ -285,6 +302,15 @@ function asNeed<N extends ThreadNeed | BeadNeed>(ref: string, of: N): N {
 
 /** What a project lacks, alone: as `toBuy`, for one. */
 export const toBuyFor = (p: ProjectPlan): ToBuy => toBuy([p], true);
+
+/**
+ * How many things a project still lacks (its page's, its card's number): floss and beads short, fabric to find, extras
+ * not got — a finished project lacks nothing.
+ */
+export const lacksOf = (plan: ProjectPlan | undefined): number =>
+  !plan || !isOpen(plan.project.status)
+    ? 0
+    : plan.threads.filter((l) => l.short).length + plan.beads.filter((l) => l.short).length + (plan.fabric?.short && plan.fabric.source !== "own" ? 1 : 0) + plan.extras.filter((e) => e.state !== "got").length;
 
 /** The piece is big enough for the need (either way round). */
 export const bigEnough = (need: FabricNeed, p: Pick<FabricStash, "w" | "h">): boolean => (p.w >= need.w && p.h >= need.h) || (p.w >= need.h && p.h >= need.w);
@@ -349,26 +375,4 @@ export function takeFromStash(p: ProjectPlan, stash: readonly StashItem[], look:
     }
   }
   return changed;
-}
-
-/**
- * The kit's floss colours, to say what's left of each when a project is finished — from zero: a kit's floss isn't the
- * pattern's totals, so nothing is guessed (decided 2026-12-01).
- */
-export const kitLeftovers = (p: ProjectPlan): { need: ThreadNeed; metres: number }[] =>
-  p.threads.filter((l) => l.source === "kit").map((l) => ({ need: l.need, metres: 0 }));
-
-/**
- * The stash entries after adding leftovers (metres per colour) — on top of `changed` (what finishing already took),
- * else the stash's own entry, else a new one. Colours with nothing to add are left alone.
- */
-export function addLeftovers(changed: readonly StashItem[], stash: readonly StashItem[], leftovers: readonly { need: ThreadNeed; metres: number }[]): StashItem[] {
-  const out = new Map(changed.map((i) => [i.id, i]));
-  for (const { need, metres } of leftovers) {
-    if (metres <= 0) continue;
-    const id = `stash:${need.ref}`;
-    const was = (out.get(id) ?? stash.find((i) => i.id === id) ?? { id, what: "thread", ref: need.ref, skeins: 0, metres: 0 }) as ThreadStash;
-    out.set(id, { ...was, metres: round(was.metres + metres) });
-  }
-  return [...out.values()];
 }

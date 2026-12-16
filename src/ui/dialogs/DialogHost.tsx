@@ -1,5 +1,6 @@
 "use client";
 
+import { RoomDialog } from "../common/RoomDialog";
 import { useEditor, useEditorState } from "../hooks/editor";
 import { ImageImportDialog } from "./ImageImportDialog";
 import { ChangelogDialog } from "./ChangelogDialog";
@@ -13,7 +14,7 @@ import { ReplaceKeyDialog } from "./ReplaceKeyDialog";
 import { PrintDialog } from "./PrintDialog";
 import { SpecialDrawDialog } from "./SpecialDrawDialog";
 import {
-  DeleteEntryDialog, DropChoiceDialog, ExtendCanvasDialog, GoToCellDialog, LargePhotoDialog, SamePatternDialog, UnmatchedColoursDialog, FileChoiceDialog, PdfPatternIntroDialog, PdfUnreadableDialog, MirrorFromCentreDialog, PhotoRoomDialog,
+  DeleteEntryDialog, DropChoiceDialog, ExtendCanvasDialog, GoToCellDialog, LargePhotoDialog, SamePatternDialog, UnmatchedColoursDialog, FileChoiceDialog, PdfPatternIntroDialog, PdfUnreadableDialog, MirrorFromCentreDialog,
   PatternKeeperDialog, ResizeDialog, TextFallbackDialog,
 } from "./simpleDialogs";
 
@@ -40,7 +41,7 @@ export function DialogHost() {
     case "dropChoice": return <DropChoiceDialog file={d.file} onClose={close} />;
     case "patternKeeper": return <PatternKeeperDialog issues={d.issues} onClose={close} />;
     case "textFallback": return <TextFallbackDialog ext={d.ext} text={d.text} onClose={close} />;
-    case "photoRoom": return <PhotoRoomDialog used={d.used} max={d.max} size={d.size} onClose={close} />;
+    case "room": return <RoomDialog check={d.check} local={d.local} onClose={close} />;
     case "largePhoto": return <LargePhotoDialog w={d.w} h={d.h} answer={d.answer} onClose={close} />;
     case "pdfPage": return <PdfPageDialog source={d.source} pages={d.pages} name={d.name} to={d.to} answer={d.answer} onClose={close} />;
     case "pdfChart": return <PdfChartDialog file={d.file} content={d.content} read={d.read} onClose={close} />;

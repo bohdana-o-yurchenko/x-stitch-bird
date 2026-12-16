@@ -1,10 +1,13 @@
 import type { RoleId } from "../access/access";
+import type { Writing } from "../text/limits";
 import { cleanOwnFabric } from "../fabrics/own";
 import { cleanProgress } from "../projects/progress";
 import { cleanProject } from "../projects/projects";
 import { cleanStashItem } from "../stash/stash";
 import { cleanWant } from "../stash/wants";
-import { cleanPrices } from "../stash/prices";
+import { cleanNote } from "../notes/notes";
+import { cleanPriceRecord } from "../stash/prices";
+import { cleanCheck, cleanOwnColour, cleanOwnPreset, cleanOwnSpecial, cleanTips } from "./moved";
 
 /*
  * A signed-in user's own things kept as small documents in one store, a list per kind (SPEC §15.69–15.71). A kind is
@@ -13,7 +16,8 @@ import { cleanPrices } from "../stash/prices";
  */
 
 export interface ItemKind<T extends { id: string } = { id: string }> {
-  clean: (v: unknown) => T | null;
+  /** `write`: a new write (texts cut to their limits, B68 §12) over the stored record; none: reading what's stored. */
+  clean: (v: unknown, write?: Writing) => T | null;
   max: number;
   role: RoleId | null;
   /** The thing it belongs to (a project's progress: the project's id). */
@@ -31,12 +35,27 @@ export const ITEM_KINDS = {
   stash: kind({ clean: cleanStashItem, max: 5000, role: "stitch" }),
   /** The shopping list by hand: colours and fabric one means to buy (BACKLOG B61). */
   want: kind({ clean: cleanWant, max: 2000, role: "stitch" }),
-  /** What one usually pays: one record, prices by brand, series and cut (BACKLOG B56). */
-  price: kind({ clean: cleanPrices, max: 1, role: "stitch" }),
+  /** A note on a floss or bead colour or a fabric, as a whole — in the stash or not (BACKLOG 4). */
+  note: kind({ clean: cleanNote, max: 5000, role: "stitch" }),
+  /** What one usually pays (BACKLOG B56): a record per key — a brand's skein, a series' pack, a cut, the currency (B68 017). */
+  price: kind({ clean: cleanPriceRecord, max: 2000, role: "stitch" }),
   /** Projects: a pattern being stitched, its materials and status (SPEC §15.71). */
   project: kind({ clean: cleanProject, max: 300, role: "stitch", children: ["progress"] }),
   /** A project's progress, one row per day (SPEC §15.74). */
   progress: kind({ clean: cleanProgress, max: 100_000, role: "stitch", parentOf: (e) => e.project }),
+  // ——— moved from tables of their own (B68 016) ———
+  /** One's own floss (SPEC §15.28). */
+  floss: kind({ clean: cleanOwnColour("thread"), max: 5000, role: null }),
+  /** One's own beads. */
+  bead: kind({ clean: cleanOwnColour("bead"), max: 5000, role: null }),
+  /** One's own special stitches (SPEC §15.62). */
+  special: kind({ clean: cleanOwnSpecial, max: 200, role: null }),
+  /** One's own presets for a new pattern (SPEC §15.64). */
+  preset: kind({ clean: cleanOwnPreset, max: 30, role: null }),
+  /** Checks of reader apps (SPEC §15.51). */
+  check: kind({ clean: cleanCheck, max: 30, role: null }),
+  /** The tip of the day's state (SPEC §15.60): one record. */
+  tips: kind({ clean: cleanTips, max: 1, role: null }),
 } as const;
 
 export type ItemKindId = keyof typeof ITEM_KINDS;

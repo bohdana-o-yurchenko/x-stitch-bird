@@ -1,0 +1,187 @@
+[
+ true,
+ false,
+ true,
+ true,
+ [
+  {
+   "id": "x2",
+   "kind": "oxs",
+   "app": "Ruta",
+   "marks": {
+    "a1": {
+     "v": "ok"
+    },
+    "b2": {
+     "v": "issue",
+     "note": "lost"
+    }
+   },
+   "updated": "a number"
+  },
+  {
+   "id": "x1",
+   "kind": "oxs",
+   "app": "Хрестики",
+   "marks": {
+    "a1": {
+     "v": "ok"
+    },
+    "b2": {
+     "v": "issue",
+     "note": "lost"
+    }
+   },
+   "updated": "a number"
+  }
+ ],
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ true,
+ false,
+ 30,
+ true,
+ [
+  [
+   "x10",
+   "App 10"
+  ],
+  [
+   "x11",
+   "App 11"
+  ],
+  [
+   "x12",
+   "App 12"
+  ],
+  [
+   "x13",
+   "App 13"
+  ],
+  [
+   "x14",
+   "App 14"
+  ],
+  [
+   "x15",
+   "App 15"
+  ],
+  [
+   "x16",
+   "App 16"
+  ],
+  [
+   "x17",
+   "App 17"
+  ],
+  [
+   "x18",
+   "App 18"
+  ],
+  [
+   "x19",
+   "App 19"
+  ],
+  [
+   "x2",
+   "Ruta Stitch"
+  ],
+  [
+   "x20",
+   "App 20"
+  ],
+  [
+   "x21",
+   "App 21"
+  ],
+  [
+   "x22",
+   "App 22"
+  ],
+  [
+   "x23",
+   "App 23"
+  ],
+  [
+   "x24",
+   "App 24"
+  ],
+  [
+   "x25",
+   "App 25"
+  ],
+  [
+   "x26",
+   "App 26"
+  ],
+  [
+   "x27",
+   "App 27"
+  ],
+  [
+   "x28",
+   "App 28"
+  ],
+  [
+   "x29",
+   "App 29"
+  ],
+  [
+   "x3",
+   "App 3"
+  ],
+  [
+   "x30",
+   "App 30"
+  ],
+  [
+   "x4",
+   "App 4"
+  ],
+  [
+   "x5",
+   "App 5"
+  ],
+  [
+   "x6",
+   "App 6"
+  ],
+  [
+   "x7",
+   "App 7"
+  ],
+  [
+   "x8",
+   "App 8"
+  ],
+  [
+   "x9",
+   "App 9"
+  ]
+ ]
+]

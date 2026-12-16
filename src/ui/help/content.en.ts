@@ -24,7 +24,7 @@ export const HELP_EN: HelpTexts = {
               a: [
                 "**Pattern ▾ ▸ New ▸ Blank pattern…**",
                 "Give it a name and the size in stitches (width × height). The finished size in cm is shown as you type.",
-                "Pick a **preset** — **Simple** (cross & backstitch, DMC), **Everything**, **Like this pattern**, or one of yours — or set it up on the right. The **Materials**: the **Base** — fabric, plastic canvas or a wooden blank — with its count and colour; how the floss comes (**One brand**, **Several brands**, **Numbered organizer**) and which brand; beads the same, or **No beads**. Then switch the other stitches on or off: backstitch, French knots, partial stitches, special stitches.",
+                "Pick a **preset** — **Simple** (cross & backstitch, DMC), **Everything**, **Like this pattern**, or one of yours — or set it up on the right. The **Materials**: the **Base** — fabric, plastic canvas or a wooden blank — with its count (the colour, or a real fabric from the catalogue, later in the side panel ▸ **Fabric**); how the floss comes (**One brand**, **Several brands**, **Numbered organizer**) and which brand; beads the same, or **No beads**. Then switch the other stitches on or off: backstitch, French knots, partial stitches, special stitches.",
                 "Set up something you'll use again? **＋ Save as preset…** and give it a name; signed in, it's kept in your account. Point at one of yours: ✕ deletes it, a double-click renames it. A new pattern opens on the preset you used last.",
                 "Everything can change later in the side panel ▸ **This pattern uses** — which can save it as a preset too.",
               ],
@@ -60,7 +60,7 @@ export const HELP_EN: HelpTexts = {
               id: "size",
               q: "How do I change the size later?",
               a: [
-                "Side panel ▸ **Fabric & size** ▸ **Grid size**:",
+                "Side panel ▸ **Grid & size** ▸ **Grid size**:",
                 "**Resize…** — a new width and height, the design centred or kept at the top-left.",
                 "**Extend canvas…** — add cells on any side. **Crop to content** — cut the empty edges off.",
                 "All of them can be undone, and a version is saved first.",
@@ -72,15 +72,16 @@ export const HELP_EN: HelpTexts = {
               q: "Plastic canvas or a wooden blank?",
               a: [
                 "Pick the **Base** — **Fabric**, **Plastic** or **Wood** — and its count in the **New** dialog or the side panel ▸ **This pattern uses**. Presets keep it.",
-                "Side panel ▸ **Fabric & size** ▸ **Thickness** (wood 3 mm, plastic 1.2 mm to start with): the floss goes through it at every hole, so the shopping list counts more.",
-                "On fabric: the **Margins** you leave on each side, and how much fabric to **cut**. A blank is used as it is: it says how many holes it needs.",
+                "Side panel ▸ **Fabric** ▸ **Generic** ▸ **Thickness** (wood 3 mm, plastic 1.2 mm to start with): the floss goes through it at every hole, so the shopping list counts more.",
+                "Or **From the catalogue**: a real fabric (Zweigart Lugana 25 ct · 101) — its count and colour come with it. One or the other, never both.",
+                "**Grid & size**, on fabric: the **Margins** you leave on each side, and how much fabric to **cut**. A blank is used as it is: it says how many holes it needs.",
               ],
             },
             {
               id: "numbering",
               q: "My paper chart numbers its rows and columns differently",
               a: [
-                "Side panel ▸ **Fabric & size** ▸ **Numbering**: the first column and row, labels every 5 or 10, or **Number from centre**.",
+                "Side panel ▸ **Grid & size** ▸ **Numbering**: the first column and row, labels every 5 or 10, or **Number from centre**.",
                 "The rulers, the status bar, Go to cell, the checks and the printed PDF all follow it.",
               ],
             },
@@ -727,7 +728,7 @@ export const HELP_EN: HelpTexts = {
               a: [
                 "Side panel ▸ **Totals & shopping list**: counts by kind of stitch, then each thread with its stitches, metres and skeins, and each bead with its packs.",
                 "Every stitch is measured as worked on its own, through the base at every hole — a wooden blank takes far more floss than Aida. Each length you cut loses its start and end (**Tails**, under **More**), and a lone stitch costs at least 8 cm a strand. **Ease** adds your own spare.",
-                "**Fabric & size**: the base's thickness, the margins you leave on each side and the fabric to cut — or, on a blank, how many holes it needs.",
+                "**Fabric** and **Grid & size**: the base's thickness, the margins you leave on each side and the fabric to cut — or, on a blank, how many holes it needs.",
               ],
             },
           ],
@@ -800,7 +801,7 @@ export const HELP_EN: HelpTexts = {
               id: "resize",
               q: "Too big, too small, or I need a margin",
               a: [
-                "**Fabric & size** ▸ **Resize…**, **Extend canvas…**, **Crop to content** — or select and **Crop to selection**.",
+                "**Grid & size** ▸ **Resize…**, **Extend canvas…**, **Crop to content** — or select and **Crop to selection**.",
               ],
             },
             {
@@ -1120,7 +1121,7 @@ export const HELP_EN: HelpTexts = {
               id: "side-panel",
               q: "The side panel’s sections",
               a: [
-                "The icons along its bottom: References, Chart checks, Totals | Fabric & size, This pattern uses, Pattern info, Versions.",
+                "The icons along its bottom: References, Chart checks, Totals | Fabric, Grid & size, This pattern uses, Pattern info, Versions.",
                 "One opens at a time under the key; drag the line above it to give it more room, double-click for the usual height.",
               ],
               shot: true,
@@ -1138,6 +1139,77 @@ export const HELP_EN: HelpTexts = {
               id: "guide",
               q: "The quick start guide again, and what’s new",
               a: ["**☰ ▸ Quick start guide** and **☰ ▸ What’s new**."],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "phone",
+      title: "The app on your phone",
+      intro: "What’s there on a phone or tablet, how to install it, what stays on the device, and sharing files to it.",
+      groups: [
+        {
+          title: "What’s there",
+          qs: [
+            {
+              id: "phone-what",
+              q: "What can I do on a phone or tablet?",
+              a: [
+                "Stitch: **Projects** — progress, today’s crosses, the diary, what to get and what to buy, files and photos — and **Floss**, **Beads** and **Fabrics** with your stash and its **Shopping** view, **My stats**, your account.",
+                "It’s the same app and the same account as on a laptop: what you change on one is on the other once it’s online.",
+              ],
+            },
+            {
+              id: "phone-not",
+              q: "Why is there no editor on a phone?",
+              a: [
+                "The chart editor, your patterns, special stitches and reader checks are for a laptop: drawing a chart needs a mouse and room. Open one of them on a phone and it says so.",
+                "A pattern made on a laptop is on your phone through its **project**: **Projects ▸ ＋ ▸** pick it — its picture shows, and what it needs is worked out.",
+              ],
+            },
+          ],
+        },
+        {
+          title: "Install and keep",
+          qs: [
+            {
+              id: "phone-install",
+              q: "How do I install the app on Android?",
+              a: [
+                "In Chrome: **⋮ ▸ Install app** (or **Add to Home screen**) — or **Install** in the sync button’s panel, **This device**. It gets an icon and a window of its own, no browser bar.",
+                "It updates itself with every release: the sync button says when a new version is ready — tap **Reload**.",
+              ],
+            },
+            {
+              id: "phone-offline",
+              q: "Does it work without the internet?",
+              a: [
+                "Installed, it opens and works with no internet at all: changes are kept on the phone and go up to your account when you’re back online. The sync button shows **Offline** and how many changes wait.",
+                "Pictures of projects come down only when you say so — the app asks before downloading them on mobile data.",
+              ],
+            },
+            {
+              id: "phone-keep",
+              q: "Is my work kept on the phone?",
+              a: [
+                "Your account keeps everything; the phone keeps a copy so the app works offline. **This device** in the sync button’s panel says whether the browser will keep that copy.",
+                "**Clear Chrome data** (or uninstalling the app) clears the copy on the phone too. Anything not yet sent is lost then — go online first and wait for **Synced**.",
+              ],
+            },
+          ],
+        },
+        {
+          title: "Sharing files to the app",
+          qs: [
+            {
+              id: "phone-share",
+              q: "How do I send a file to the app from my phone?",
+              a: [
+                "In **Files**, Telegram, e-mail… choose the file ▸ **Share** ▸ **пташечка**. The app opens a **Received** screen with what can be done with it.",
+                "A **pattern** (.oxs, .xsd, .xbird, a chart PDF): **New project from it**, or **Attach to a project**. A **progress file** (Хрестики’s .opgz, Pattern Keeper’s .pk_progress): **Import into a project…**. A **picture**: **Add as a project photo**.",
+                "It works offline too — the file waits on the phone and is saved to your account when you’re back online. A file that isn’t one of these is just said so.",
+              ],
             },
           ],
         },

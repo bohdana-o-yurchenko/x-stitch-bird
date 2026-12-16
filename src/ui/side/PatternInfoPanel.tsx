@@ -35,9 +35,9 @@ function InfoFields({ save }: { save: (m: PatternMeta) => void }) {
     <label key={f.id} className={fieldClass}>
       {t(`meta.${f.id}`)}
       {f.multiline ? (
-        <textarea value={m[f.id] ?? ""} onChange={(e) => set({ ...m, [f.id]: e.target.value })} onBlur={() => commit(m)} />
+        <textarea maxLength={f.max} value={m[f.id] ?? ""} onChange={(e) => set({ ...m, [f.id]: e.target.value })} onBlur={() => commit(m)} />
       ) : (
-        <input value={m[f.id] ?? ""} onChange={(e) => set({ ...m, [f.id]: e.target.value })} onBlur={() => commit(m)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
+        <input maxLength={f.max} value={m[f.id] ?? ""} onChange={(e) => set({ ...m, [f.id]: e.target.value })} onBlur={() => commit(m)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
       )}
     </label>
   );

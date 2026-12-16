@@ -1,5 +1,7 @@
 import { skeinMetres } from "../calculator/skeins";
 import type { ColorEntry } from "../color/colorEntry";
+import { canonicalFabricId } from "../fabrics/fabrics";
+import { fields, keepUnknown } from "../items/unknown";
 
 /*
  * My stash (SPEC §15.70): what one has, one entry per floss colour, per bead colour (and Preciosa size), per piece of
@@ -7,7 +9,7 @@ import type { ColorEntry } from "../color/colorEntry";
  * size — and turned into usable metres / beads only for the sums. Pure: the editor stores, the pages show.
  */
 
-/** Floss has no "leftovers": a short length is added as half a metre (decided 2026-12-01); older leftovers read as this. */
+/** Floss has no "leftovers": a short length is added as half a metre (decided 2026-12-01). */
 export const HALF_METRE = 0.5;
 /** Seed bead leftovers ("залишки", usually 10–50 beads): counted as this many. */
 export const SCRAP_BEADS = 30;
@@ -33,9 +35,6 @@ export interface ThreadStash {
   metres: number;
   /** Ordered, not arrived yet (SPEC §15.73): skeins, or metres (rarely). */
   ordered?: { skeins?: number; metres?: number };
-  /** When it was ordered (ms; the first order of those on their way). */
-  orderedAt?: number;
-  note?: string;
 }
 
 export interface BeadStash {
@@ -52,8 +51,6 @@ export interface BeadStash {
   size?: PreciosaSize;
   /** Ordered, not arrived yet: packs, beads (big ones), grams (Preciosa). */
   ordered?: { packs?: number; loose?: number; grams?: number };
-  orderedAt?: number;
-  note?: string;
 }
 
 export interface FabricStash {
@@ -66,8 +63,6 @@ export interface FabricStash {
   h: number;
   /** Ordered, not arrived yet. */
   ordered?: true;
-  orderedAt?: number;
-  note?: string;
 }
 
 export type StashItem = ThreadStash | BeadStash | FabricStash;
@@ -91,28 +86,31 @@ function cleanOrdered<K extends string>(v: unknown, fields: Record<K, (x: unknow
   return Object.keys(out).length ? out : undefined;
 }
 
-/** A stash entry as stored, cleaned; null when it isn't one. */
+// `orderedAt`: an order's date, `note`: now a note of its own (core/notes) — no longer kept, named so the cleaner drops them
+const STASH_FIELDS = fields("id", "what", "ref", "skeins", "metres", "scraps", "packs", "loose", "grams", "size", "w", "h", "ordered", "orderedAt", "note");
+
+/** A stash entry as stored, cleaned; null when it isn't one. Fields of a newer app are kept (B68 §7.5). */
 export function cleanStashItem(v: unknown): StashItem | null {
+  const item = cleanStashFields(v);
+  return item && keepUnknown(v, item, STASH_FIELDS);
+}
+
+function cleanStashFields(v: unknown): StashItem | null {
   const x = v as Record<string, unknown> | null;
   if (!x || typeof x !== "object" || typeof x.id !== "string" || !ID.test(x.id) || typeof x.ref !== "string" || !REF.test(x.ref)) return null;
-  const note = {
-    ...(typeof x.note === "string" && x.note.trim() ? { note: x.note.trim().slice(0, 200) } : {}),
-    ...(x.ordered && typeof x.orderedAt === "number" && Number.isFinite(x.orderedAt) && x.orderedAt > 0 ? { orderedAt: Math.round(x.orderedAt) } : {}),
-  };
   if (x.what === "thread") {
-    // leftovers saved before floss had only skeins and metres: half a metre each
-    const skeins = int(x.skeins), metres = num(x.metres), scraps = int(x.scraps ?? 0), ordered = cleanOrdered(x.ordered, { skeins: int, metres: num });
-    return skeins === null || metres === null || scraps === null || ordered === null ? null : { id: x.id, what: "thread", ref: x.ref, skeins, metres: metres + scraps * HALF_METRE, ...(ordered ? { ordered } : {}), ...note };
+    const skeins = int(x.skeins), metres = num(x.metres), ordered = cleanOrdered(x.ordered, { skeins: int, metres: num });
+    return skeins === null || metres === null || ordered === null ? null : { id: x.id, what: "thread", ref: x.ref, skeins, metres, ...(ordered ? { ordered } : {}) };
   }
   if (x.what === "bead") {
     const packs = int(x.packs), loose = int(x.loose ?? 0), scraps = int(x.scraps ?? 0), grams = x.grams === undefined ? undefined : num(x.grams);
     const ordered = cleanOrdered(x.ordered, { packs: int, loose: int, grams: num });
     if (packs === null || loose === null || scraps === null || grams === null || ordered === null || (x.size !== undefined && !isPreciosaSize(x.size))) return null;
-    return { id: x.id, what: "bead", ref: x.ref, packs, loose, scraps, ...(grams !== undefined ? { grams } : {}), ...(isPreciosaSize(x.size) ? { size: x.size } : {}), ...(ordered ? { ordered } : {}), ...note };
+    return { id: x.id, what: "bead", ref: x.ref, packs, loose, scraps, ...(grams !== undefined ? { grams } : {}), ...(isPreciosaSize(x.size) ? { size: x.size } : {}), ...(ordered ? { ordered } : {}) };
   }
   if (x.what === "fabric") {
     const w = num(x.w, 1000), h = num(x.h, 1000);
-    return !w || !h ? null : { id: x.id, what: "fabric", ref: x.ref, w, h, ...(x.ordered === true ? { ordered: true as const } : {}), ...note };
+    return !w || !h ? null : { id: x.id, what: "fabric", ref: canonicalFabricId(x.ref), w, h, ...(x.ordered === true ? { ordered: true as const } : {}) };
   }
   return null;
 }
@@ -220,10 +218,9 @@ export function amountParts(item: StashItem): [StashStep | "grams" | "bead", num
 
 // ——— on its way (SPEC §15.73) ———
 
-const withoutOrder = <T extends { ordered?: unknown; orderedAt?: number }>(item: T): T => {
+const withoutOrder = <T extends { ordered?: unknown }>(item: T): T => {
   const copy = { ...item };
   delete copy.ordered;
-  delete copy.orderedAt;
   return copy;
 };
 
@@ -240,7 +237,7 @@ export function addOrdered<T extends ThreadStash | BeadStash>(item: T, more: Non
   const ordered: Record<string, number> = { ...(item.ordered ?? {}) };
   for (const [k, n] of Object.entries(more as Record<string, number>)) ordered[k] = Math.round(((ordered[k] ?? 0) + n) * 100) / 100;
   const kept = Object.fromEntries(Object.entries(ordered).filter(([, n]) => n > 0));
-  return Object.keys(kept).length ? { ...item, ordered: kept, orderedAt: item.ordered ? (item.orderedAt ?? Date.now()) : Date.now() } : withoutOrder(item);
+  return Object.keys(kept).length ? { ...item, ordered: kept } : withoutOrder(item);
 }
 
 /** The entry with more of it there (bought, or come): in the units shops sell. */
@@ -259,12 +256,6 @@ export function receive<T extends ThreadStash | BeadStash>(item: T): T {
   return o ? addHave(withoutOrder(item), o as NonNullable<T["ordered"]>) : item;
 }
 
-/** Orders on their way for longer than this are asked about (BACKLOG B61). */
-export const LATE_ORDER_DAYS = 14;
-
-/** Entries on their way since before `days` ago (those without a date — ordered before dates were kept — count). */
-export const lateOrders = (items: Iterable<StashItem>, now: number, days = LATE_ORDER_DAYS): StashItem[] =>
-  [...items].filter((i) => i.ordered && (i.orderedAt ?? 0) < now - days * 86_400_000);
-
 /** Nothing on its way any more (the order was cancelled). */
 export const cancelOrder = <T extends ThreadStash | BeadStash>(item: T): T => withoutOrder(item);
+

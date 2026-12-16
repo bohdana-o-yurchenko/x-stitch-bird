@@ -1,5 +1,5 @@
 /**
- * The help pages (`/[locale]/help`, docs/HELP-PLAN.md): one page per step of making a pattern, each a list of
+ * The help pages (`/[locale]/help`, docs/archive/HELP-PLAN.md): one page per step of making a pattern, each a list of
  * questions as a stitcher would ask them. Question ids are anchors (`/uk/help/draw#replace-in-selection`): the "?"
  * links in the app and the tips point at them, so **an id never changes once released** — add new ones instead.
  *
@@ -43,7 +43,7 @@ export type HelpLocale = "en" | "uk";
 export const helpLocale = (locale: string): HelpLocale => (locale === "uk" ? "uk" : "en");
 
 /** The pages in the order a pattern is made. */
-export const HELP_PAGES = ["start", "import", "key", "draw", "check", "fix", "export", "patterns", "floss", "app"] as const;
+export const HELP_PAGES = ["start", "import", "key", "draw", "check", "fix", "export", "patterns", "floss", "app", "phone"] as const;
 export type HelpPageId = (typeof HELP_PAGES)[number];
 
 /** Link to a question: `helpHref("uk", "draw#replace-in-selection")`. */

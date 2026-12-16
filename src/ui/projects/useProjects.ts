@@ -5,7 +5,7 @@ import type { Level } from "@/core/access/access";
 import { plan, type Plan } from "@/core/projects/plan";
 import { projectsStore, stashLook, type ProjectsState } from "@/editor/projects";
 import { useRole } from "../account/useRole";
-import { useSession } from "../account/useSession";
+import { useAccountUser } from "../account/useAccountUser";
 import { useStash } from "../stash/useStash";
 
 const NONE: ProjectsState = { items: null, failed: false };
@@ -13,8 +13,9 @@ const NONE: ProjectsState = { items: null, failed: false };
 /** The signed-in user's projects (SPEC §15.71), stitching's (§15.79). */
 export function useProjects(): ProjectsState & { level: Level } {
   const level = useRole("stitch");
-  const { data } = useSession();
-  const user = level === "none" ? null : (data?.user?.id ?? null);
+  // the person signed in — or, before the session is known or offline, the one here last time (W1)
+  const account = useAccountUser();
+  const user = level === "none" ? null : account;
   useEffect(() => projectsStore.load(user), [user]);
   const s = useSyncExternalStore(projectsStore.subscribe, projectsStore.get, () => NONE);
   return { ...(user ? s : NONE), level };

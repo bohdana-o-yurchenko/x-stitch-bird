@@ -1,0 +1,85 @@
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { keepNeeded, type Project } from "@/core/projects/projects";
+import type { Library } from "@/editor/library";
+import { projectPhotoUrl, projectsStore } from "@/editor/projects";
+import { requestStart } from "@/editor/startRequest";
+import type { PatternSummary } from "@/editor/types";
+import { EDITOR, useRouter } from "@/i18n/navigation";
+import { useStitchOnly } from "../account/mode";
+import { showToast } from "../common/PageToast";
+import { ensureRoom } from "../common/RoomDialog";
+import type { MenuItem } from "../common/widgets";
+import { useImportProgress } from "./useImportProgress";
+import { pickProjectPhoto } from "./projectPhoto";
+
+export type ProjectMenuDialog = "delete" | "link" | null;
+
+/**
+ * ⋯ of a project (SPEC §15.77): what isn't edited where it shows — a kit's photo (and a chart from it), linking a
+ * pattern, Delete… — the same menu on its card and its page: its items and the dialogs they open.
+ */
+export function useProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, patterns }: {
+  project: Project;
+  lib: Library;
+  /** The account's patterns, to link one to a project that has none. */
+  patterns: PatternSummary[] | null;
+  canEdit: boolean;
+  onDeleted?: () => void;
+  onNotice: (text: string) => void;
+}) {
+  const t = useTranslations("projectsPage");
+  const tAll = useTranslations();
+  const router = useRouter();
+  const [dialog, setDialog] = useState<ProjectMenuDialog>(null);
+  // stitching only (SPEC §15.80): no chart made from the kit's photo (that's the editor)
+  const stitchOnly = !!useStitchOnly();
+  const importProgress = useImportProgress();
+  const photo = async () => {
+    const image = await pickProjectPhoto(onNotice, t);
+    if (image) await projectsStore.update(p.id, { image });
+  };
+  // a kit's photo → the editor's "From a photo" start (SPEC §15.71); the pattern made is then linked here
+  const chart = async () => {
+    // a new pattern: only while the account has room for one (QW5)
+    if (!(await ensureRoom("pattern"))) return;
+    const url = p.image ? await projectPhotoUrl(p.image) : null;
+    if (!url) return;
+    const blob = await (await fetch(url)).blob();
+    requestStart({ kind: "image", file: new File([blob], `${p.name}.jpg`, { type: blob.type || "image/jpeg" }) });
+    router.push(EDITOR);
+  };
+  // as a design's ⋯ (SPEC §15.83): open first, what's done with it, Delete last
+  const remove: MenuItem = { label: t("delete"), onClick: () => setDialog("delete") };
+  // without Pro a project is only looked at — or deleted: one's own data is never stuck (SPEC §15.68)
+  const items: MenuItem[] = !canEdit ? [remove] : [
+    ...(p.patternId && !stitchOnly && patterns?.some((x) => x.id === p.patternId) ? [{ label: t("openPatternButton"), onClick: () => void lib.openable(p.patternId!).then((ok) => (ok ? router.push({ pathname: EDITOR, query: { open: p.patternId! } }) : onNotice(tAll("home.notOnDevice")))) }, "-" as const] : []),
+    { label: t("progressFromFile"), onClick: () => void importProgress(p, onNotice) },
+    ...(!p.patternId && !p.file ? [
+      { label: p.image ? t("changePhoto") : t("addPhoto"), onClick: () => void photo() },
+      ...(p.image && !stitchOnly ? [{ label: t("chartFromPhoto"), onClick: () => void chart() }] : []),
+      ...(patterns?.length ? [{ label: t("linkPattern"), onClick: () => setDialog("link") }] : []),
+      "-" as const,
+    ] : []),
+    remove,
+  ];
+  return {
+    items,
+    dialog,
+    closeDialog: () => setDialog(null),
+    /** Link a pattern of the account to this project: its needs come from the pattern from then on. */
+    link: async (pattern: PatternSummary) => {
+      const needs = await lib.needsOf(pattern.id, p.fabric, pattern);
+      await projectsStore.update(p.id, (q) => keepNeeded({ ...q, patternId: pattern.id, image: undefined, needs, ...(needs ? { needsAt: pattern.updatedAt } : {}) }));
+    },
+    remove: async () => {
+      const undo = await projectsStore.remove(p.id);
+      if (!undo) return showToast(t("notSaved"));
+      onDeleted?.();
+      // Undo puts back the project and every day of its progress
+      showToast(t("deletedToast", { name: p.name }), undo);
+    },
+  };
+}

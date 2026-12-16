@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type Ref } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from "react";
 import { Button, IconButton } from "./Button";
 import type { ControlSize } from "./control";
 import { cx } from "./cx";
+import { formatDate, formatLocale } from "./format";
 import { Popover } from "./Popover";
 import f from "./field.module.css";
 import s from "./date.module.css";
@@ -37,21 +38,21 @@ const addMonths = (iso: IsoDay, n: number) => {
 const clamp = (iso: IsoDay, min?: IsoDay, max?: IsoDay) => (min && iso < min ? min : max && iso > max ? max : iso);
 const cap = (t: string) => t.charAt(0).toLocaleUpperCase() + t.slice(1);
 
-/** Monday or Sunday first, as the language has it (uk, en-GB: Monday; en-US: Sunday). */
+/** Monday or Sunday first, as the language has it (uk, and English read the British way: Monday; en-US: Sunday). */
 export function weekStart(locale: string) {
   try {
-    const l = new Intl.Locale(locale) as Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } };
+    const l = new Intl.Locale(formatLocale(locale)) as Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } };
     const day = (l.getWeekInfo?.() ?? l.weekInfo)?.firstDay;
     if (day) return day % 7;
   } catch {
     // an unknown locale: Monday, as most of the world
   }
-  return locale.toLowerCase() === "en-us" ? 0 : 1;
+  return formatLocale(locale).toLowerCase() === "en-us" ? 0 : 1;
 }
 
 /** A day the way people read it: "8 Dec 2026" / "8 груд. 2026 р.". */
 export function formatDay(iso: IsoDay, locale: string) {
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(toTime(iso));
+  return formatDate(iso, "day", locale);
 }
 
 /**
@@ -81,17 +82,12 @@ export function Calendar({ value, onChange, min, max, locale, texts, autoFocus, 
     grid.current?.querySelector<HTMLButtonElement>("[tabindex='0']")?.focus({ preventScroll: true });
   });
 
-  const fmt = useMemo(() => ({
-    month: new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }),
-    weekday: new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }),
-    full: new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: "UTC" }),
-  }), [locale]);
   const first = weekStart(locale);
   const start = toTime(`${view}-01`);
   const lead = (new Date(start).getUTCDay() - first + 7) % 7;
   const days = Array.from({ length: 42 }, (_, i) => toIso(start + (i - lead) * DAY));
   // 4 Jan 1970 was a Sunday
-  const weekdays = Array.from({ length: 7 }, (_, i) => fmt.weekday.format((3 + ((first + i) % 7)) * DAY));
+  const weekdays = Array.from({ length: 7 }, (_, i) => formatDate(toIso((3 + ((first + i) % 7)) * DAY), "weekdayShort", locale));
   const out = (iso: IsoDay) => (!!min && iso < min) || (!!max && iso > max);
 
   const go = (iso: IsoDay, focus = true) => {
@@ -133,7 +129,7 @@ export function Calendar({ value, onChange, min, max, locale, texts, autoFocus, 
         <IconButton label={texts.prev} className={s.arrow} disabled={prevOff} onClick={() => shift(-1)} testId="calendar-prev">
           <Chevron left />
         </IconButton>
-        <b className={s.month} aria-live="polite">{cap(fmt.month.format(start))}</b>
+        <b className={s.month} aria-live="polite">{cap(formatDate(view, "month", locale))}</b>
         <IconButton label={texts.next} className={s.arrow} disabled={nextOff} onClick={() => shift(1)} testId="calendar-next">
           <Chevron />
         </IconButton>
@@ -149,7 +145,7 @@ export function Calendar({ value, onChange, min, max, locale, texts, autoFocus, 
             className={s.day}
             tabIndex={iso === active ? 0 : -1}
             disabled={out(iso)}
-            aria-label={cap(fmt.full.format(toTime(iso)))}
+            aria-label={cap(formatDate(iso, "dayFull", locale))}
             aria-pressed={iso === value}
             aria-current={iso === today ? "date" : undefined}
             data-outside={monthOf(iso) !== view || undefined}
@@ -230,7 +226,7 @@ export function DateField({ value, onChange, min, max, locale, texts, placeholde
       <button
         ref={setRef}
         type="button"
-        className={cx(f.control, size === "md" && f.md, s.field, className)}
+        className={cx(f.control, size !== "sm" && f[size], s.field, className)}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={label ? `${label}: ${shown}` : undefined}

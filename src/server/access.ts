@@ -16,12 +16,16 @@ export async function whoIs(userId: string): Promise<Who> {
       coalesce((select array_agg(g.feature) from feature_grants g where g.user_id = u.id and (g.until is null or g.until > now())), '{}') as grants
     from neon_auth."user" u where u.id = ${userId}`;
   const r = rows[0];
-  return {
-    signedIn: true,
-    admin: hasRole(r?.role, "admin"),
-    plan: isPlan(r?.plan) ? r.plan : "free",
-    grants: ((r?.grants as unknown[] | undefined) ?? []).filter(isRoleId),
-  };
+  let grants = ((r?.grants as unknown[] | undefined) ?? []).filter(isRoleId);
+  // an account with no role (new, or every one taken away or ended) is given designing — as a row, as 012 gave
+  // everyone before it; never stitching, which is only given by hand
+  if (r && !grants.length) {
+    await sql`
+      insert into feature_grants (user_id, feature) values (${userId}, 'design')
+      on conflict (user_id, feature) do update set until = null`;
+    grants = ["design"];
+  }
+  return { signedIn: true, admin: hasRole(r?.role, "admin"), plan: isPlan(r?.plan) ? r.plan : "free", grants };
 }
 
 export const planOf = async (userId: string): Promise<Plan> => (await whoIs(userId)).plan;

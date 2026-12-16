@@ -5,18 +5,20 @@ import { useLocale, useTranslations } from "next-intl";
 import { CHANGELOG, compareVersions, releasesSince } from "@/core/release/changelog";
 import { Modal, ui } from "../common/widgets";
 import { useEditor, useEditorState } from "../hooks/editor";
+import { local } from "@/core/storageKey";
+import { formatDate } from "../kit";
 
 export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? CHANGELOG[0]!.version;
 
 /** The version whose notes this browser has seen; "What's new" opens once after an update (docs/RELEASING.md). */
-const SEEN_KEY = "stitchwork.seenVersion";
+const SEEN_KEY = "seenVersion";
 
 /** Release notes, newest first; `since`: only what is new after that version (shown after an update). */
 export function ChangelogDialog({ since, onClose }: { since?: string | null; onClose: () => void }) {
   const t = useTranslations("changelog");
   const locale = useLocale();
   const list = since !== undefined ? releasesSince(since) : [...CHANGELOG];
-  const date = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+  const date = (d: string) => formatDate(d, "dayLong", locale);
   return (
     <Modal title={t("title")} onClose={onClose} buttons={[{ label: t("close"), primary: true }]}>
       <p className={ui.hint} style={{ margin: "0 0 14px" }}>{t("current", { version: APP_VERSION })}</p>
@@ -45,7 +47,7 @@ export function WhatsNewOnUpdate() {
   // read before the guide marks its first visit
   const [newUser] = useState(() => {
     try {
-      return !localStorage.getItem("stitchwork.guideSeen");
+      return !local.get("guideSeen");
     } catch {
       return false;
     }
@@ -56,8 +58,8 @@ export function WhatsNewOnUpdate() {
     done.current = true;
     let seen: string | null;
     try {
-      seen = localStorage.getItem(SEEN_KEY);
-      localStorage.setItem(SEEN_KEY, APP_VERSION);
+      seen = local.get(SEEN_KEY);
+      local.set(SEEN_KEY, APP_VERSION);
     } catch {
       return;
     }

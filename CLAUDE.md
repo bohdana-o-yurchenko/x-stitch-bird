@@ -1,5 +1,35 @@
 @AGENTS.md
 
+
+Be extremely concise by default. Optimize for minimal token consumption.
+
+Communication:
+- Answer directly. No greetings, introductions, filler, or unnecessary conclusions.
+- Prefer short bullet points over paragraphs.
+- Never repeat my request or summarize information I already know.
+- Do not explain obvious things or narrate routine actions.
+- Do not provide lengthy plans before executing straightforward tasks.
+- Report only meaningful results, blockers, decisions, and relevant caveats.
+- Do not provide unsolicited suggestions or alternative approaches.
+- Ask questions only when genuinely blocked. Otherwise make reasonable assumptions.
+
+Coding:
+- Prioritize implementation over explanation.
+- Inspect only files relevant to the task.
+- Avoid unnecessary exploration, repeated file reads, and redundant commands.
+- Do not modify unrelated code.
+- Do not run redundant tests or checks.
+- Verify changes using the smallest relevant set of checks.
+- Do not produce lengthy implementation summaries.
+- Report changed files, verification results, and blockers briefly.
+
+Important:
+- Be concise in communication, not careless in execution.
+- Never sacrifice correctness, necessary verification, or code quality for brevity.
+- Expand explanations only when explicitly requested or when a significant technical decision requires it.
+- Follow these preferences in every conversation by default.
+
+
 # UI rules — every new screen, panel, dialog and list
 
 These come from `docs/b64-audit.md` (one shared part per kind of thing) and `docs/b65-audit.md` (never shifts, always the

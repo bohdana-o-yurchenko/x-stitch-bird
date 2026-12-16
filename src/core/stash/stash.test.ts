@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { DMC_BY_CODE, libraryColor } from "../catalog/catalog";
-import { addOrdered, amountParts, beadCount, cancelOrder, lateOrders, receive, beadUnit, canTake, cleanStashItem, emptyBead, emptyThread, isEmpty, SCRAP_BEADS, step, stepsFor, threadMetres, type BeadStash, type ThreadStash } from "./stash";
+import { addOrdered, amountParts, beadCount, cancelOrder, receive, beadUnit, canTake, cleanStashItem, emptyBead, emptyThread, isEmpty, SCRAP_BEADS, step, stepsFor, threadMetres, type BeadStash, type ThreadStash } from "./stash";
 
 const dmc310 = DMC_BY_CODE.get("310")!;
 
 describe("my stash (SPEC §15.70)", () => {
-  it("floss: + skein, + 1 m, + 0.5 m; usable metres by the brand's skein; older leftovers read as half a metre", () => {
+  it("floss: + skein, + 1 m, + 0.5 m; usable metres by the brand's skein", () => {
     let t: ThreadStash = emptyThread("dmc:310");
     t = step(step(step(step(t, "skein"), "skein"), "metre"), "half") as ThreadStash;
     expect([t.skeins, t.metres]).toEqual([2, 1.5]);
@@ -13,7 +13,6 @@ describe("my stash (SPEC §15.70)", () => {
     expect(threadMetres({ ...t, skeins: 1, metres: 0 }, libraryColor("madeira:0101") ?? { brand: "Madeira" })).toBe(10);
     expect(amountParts(t)).toEqual([["skein", 2], ["metre", 1.5]]);
     expect(stepsFor(t, dmc310)).toEqual(["skein", "metre", "half"]);
-    expect(cleanStashItem({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 1, metres: 1, scraps: 2 })).toEqual({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 1, metres: 2 });
     expect(step(t, "skein", -5)).toMatchObject({ skeins: 0 });
   });
 
@@ -57,8 +56,8 @@ describe("my stash (SPEC §15.70)", () => {
   });
 
   it("only well-formed entries are kept", () => {
-    expect(cleanStashItem({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 1.5, note: "  box 3 " })).toEqual({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 1.5, note: "box 3" });
-    expect(cleanStashItem({ id: "stash:p", what: "fabric", ref: "fabric:zweigart-lugana-25/101", w: 50, h: 70 })).toMatchObject({ w: 50, h: 70 });
+    expect(cleanStashItem({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 1.5, note: "  box 3 " })).toEqual({ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 2, metres: 1.5 });
+    expect(cleanStashItem({ id: "stash:p", what: "fabric", ref: "fabric:zweigart-3835/101", w: 50, h: 70 })).toMatchObject({ w: 50, h: 70 });
     expect(cleanStashItem({ id: "stash:p", what: "fabric", ref: "fabric:a", w: 50, h: 70, ordered: true })).toMatchObject({ ordered: true });
     expect(cleanStashItem({ id: "stash:p", what: "fabric", ref: "fabric:a", w: 50, h: 70, ordered: "x" })).not.toHaveProperty("ordered");
     for (const bad of [{ id: "x", what: "thread", ref: "dmc:310", skeins: 1, metres: 0, scraps: 0 }, { id: "stash:a", what: "thread", ref: "dmc:310", skeins: -1, metres: 0, scraps: 0 }, { id: "stash:a", what: "bead", ref: "b", packs: 1, size: "99/0" }, { id: "stash:a", what: "fabric", ref: "f", w: 0, h: 10 }, { id: "stash:a", what: "needle", ref: "n" }])
@@ -66,22 +65,13 @@ describe("my stash (SPEC §15.70)", () => {
   });
 });
 
-describe("orders' dates and late orders (BACKLOG B61)", () => {
-  it("an order keeps its first date while more is added; received or cancelled, the date goes", () => {
-    const a = addOrdered(emptyThread("dmc:310"), { skeins: 1 });
-    expect(a.orderedAt).toBeTypeOf("number");
-    const b = addOrdered({ ...a, orderedAt: 5 }, { skeins: 1 });
-    expect(b).toMatchObject({ ordered: { skeins: 2 }, orderedAt: 5 });
-    expect(receive(b)).not.toHaveProperty("orderedAt");
-    expect(cancelOrder(b)).not.toHaveProperty("orderedAt");
-    expect(cleanStashItem({ ...b })).toMatchObject({ orderedAt: 5 });
-    expect(cleanStashItem({ ...emptyThread("dmc:1"), skeins: 1, orderedAt: 5 })).not.toHaveProperty("orderedAt");
-  });
-  it("late: on its way for over two weeks (or since before dates were kept)", () => {
-    const day = 86_400_000, now = 100 * day;
-    const fresh = { ...addOrdered(emptyThread("dmc:1"), { skeins: 1 }), orderedAt: now - 3 * day };
-    const old = { ...addOrdered(emptyThread("dmc:2"), { skeins: 1 }), orderedAt: now - 20 * day };
-    const undated = { ...emptyThread("dmc:3"), ordered: { skeins: 1 } };
-    expect(lateOrders([fresh, old, undated, emptyThread("dmc:4")], now).map((i) => i.ref)).toEqual(["dmc:2", "dmc:3"]);
+describe("orders on their way", () => {
+  it("adds to what is already coming; received or cancelled, nothing is on its way", () => {
+    const b = addOrdered(addOrdered(emptyThread("dmc:310"), { skeins: 1 }), { skeins: 1 });
+    expect(b).toMatchObject({ ordered: { skeins: 2 } });
+    expect(receive(b)).toMatchObject({ skeins: 2 });
+    expect(receive(b)).not.toHaveProperty("ordered");
+    expect(cancelOrder(b)).not.toHaveProperty("ordered");
+    expect(cleanStashItem({ ...b, orderedAt: 5 })).not.toHaveProperty("orderedAt");
   });
 });

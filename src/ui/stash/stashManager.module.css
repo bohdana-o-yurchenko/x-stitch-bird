@@ -1,12 +1,4 @@
-/* The Stash manager (BACKLOG B61): one amount field per row, chips after it, ⋯ last */
-.row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: none;
-  padding-right: 8px;
-}
-
+/* The Stash manager (BACKLOG B61): the amount field, Go to, buying in a colour's panel */
 .field {
   position: relative;
   display: inline-flex;
@@ -64,24 +56,6 @@
   translate: 0 -50%;
   color: #2f8a52;
 }
-.chips {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
-  min-width: 0;
-}
-/* the on-its-way chip opens Received · Cancel: no button look of its own */
-.chipMenu {
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.chipMenu:hover > span {
-  background: var(--sel);
-}
-
 /* Go to a number, in the list's head */
 .goToInput {
   width: 120px;
@@ -114,33 +88,4 @@
 }
 .actionsLine :global(svg) {
   margin-right: 4px;
-}
-
-/* orders on their way for long: one quiet line (BACKLOG B61) */
-.late {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 10px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--surface2);
-  color: var(--ink);
-  font-size: 13px;
-}
-.late > span {
-  flex: 1;
-  min-width: 180px;
-}
-.lateClose {
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  cursor: pointer;
-  padding: 2px 6px;
-}
-.lateClose:hover {
-  color: var(--ink);
 }

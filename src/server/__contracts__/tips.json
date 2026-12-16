@@ -1,0 +1,40 @@
+[
+ null,
+ true,
+ false,
+ {
+  "v": 1,
+  "since": "2026-01-01",
+  "day": null,
+  "off": false,
+  "offAt": 0,
+  "shown": {
+   "a": 5
+  },
+  "used": {}
+ },
+ {
+  "v": 1,
+  "since": "2026-01-01",
+  "day": null,
+  "off": false,
+  "offAt": 0,
+  "shown": {
+   "a": 5,
+   "b": 7
+  },
+  "used": {}
+ },
+ {
+  "v": 1,
+  "day": null,
+  "off": false,
+  "used": {},
+  "offAt": 0,
+  "shown": {
+   "a": 5,
+   "b": 7
+  },
+  "since": "2026-01-01"
+ }
+]

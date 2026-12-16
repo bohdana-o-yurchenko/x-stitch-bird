@@ -40,6 +40,16 @@
   font-size: 12.5px;
   border-radius: var(--radius-sm);
 }
+/* quietly tinted: what was on its way has come */
+.soft,
+.soft:hover {
+  background: color-mix(in srgb, var(--accent2) 14%, var(--surface));
+  border-color: transparent;
+  color: var(--accent2);
+}
+.soft:hover {
+  filter: brightness(0.96);
+}
 /* the confirming button of a delete */
 .danger,
 .danger:hover {
@@ -92,6 +102,63 @@
 .icon.dangerIcon:hover {
   background: var(--danger-bg);
   color: var(--danger);
+}
+/* a round one in a bar, the same height, line and look as the bar's pills (the storage meter beside it) */
+.badge {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid var(--line2);
+  border-radius: 99px;
+  background: var(--panel);
+  color: var(--muted);
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.badge:hover,
+.badge[aria-expanded="true"] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.badge:disabled {
+  color: var(--muted);
+  border-color: var(--line2);
+}
+.badge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* a badge with a word (the sync status: Offline, 2 problems): the same height, grown into a pill */
+.badge.badgeWide {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  padding: 0 9px 0 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.badgeWord {
+  font-variant-numeric: tabular-nums;
+}
+.badge.badgeAccent,
+.badge.badgeAccent:hover,
+.badge.badgeAccent[aria-expanded="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.badge.badgeDanger,
+.badge.badgeDanger:hover,
+.badge.badgeDanger[aria-expanded="true"] {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: var(--danger-bg);
+}
+.badge.badgeAccent:hover,
+.badge.badgeAccent[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
 }
 /* the editor's toolbar */
 .tool {
@@ -158,4 +225,19 @@
 .more[aria-expanded="true"] {
   background: var(--surface);
   color: var(--ink);
+}
+
+/* lg: a touch target — 48 px (phones and tablets) */
+.lg {
+  min-height: var(--control-lg);
+  padding: 0 20px;
+  font-size: 16px;
+  justify-content: center;
+}
+.lgIcon {
+  min-width: var(--control-lg);
+  min-height: var(--control-lg);
+  width: var(--control-lg);
+  height: var(--control-lg);
+  font-size: 22px;
 }

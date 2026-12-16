@@ -10,7 +10,7 @@ import { useIsAdmin } from "../account/useIsAdmin";
 import { Async } from "../common/Async";
 import home from "../home/home.module.css";
 import s from "./stats.module.css";
-import { ButtonGroup, GroupItem, numClass, SearchField, Table, TableSkeleton, type Column } from "../kit";
+import { ButtonGroup, GroupItem, numClass, SearchField, Table, TableSkeleton, type Column, formatNumber } from "../kit";
 import { DateField } from "../common/DateField";
 
 const RANGES = ["all", "7", "30", "90", "custom"] as const;
@@ -85,7 +85,7 @@ export default function StatsApp() {
   }, [totals, who, search, sort]);
   const sum = rows.reduce((acc, r) => ({ clicks: acc.clicks + r.clicks, keys: acc.keys + r.keys }), { clicks: 0, keys: 0 });
   const most = Math.max(1, ...rows.map((r) => r.total));
-  const n = (v: number) => v.toLocaleString(locale);
+  const n = (v: number) => formatNumber(v, locale);
 
   if (!allowed || !admin) return null;
   const head = (key: SortKey, label: string, num = true): Column => ({

@@ -1,4 +1,4 @@
-import { CANVAS_COUNTS, FABRIC_COUNTS, perInch } from "../pattern/createPattern";
+import { perInch } from "../pattern/createPattern";
 import type { BaseId, Pattern } from "../pattern/types";
 
 /*
@@ -11,22 +11,18 @@ export interface Base {
   id: BaseId;
   /** Thickness in mm, unless the pattern says otherwise. */
   thickness: number;
-  /** The counts offered first; the fabric list follows (an unusual count is allowed). */
-  counts: readonly number[];
-  /** Cut from a piece, with spare on each side (fabric), or used as it is (a blank). */
+    /** Cut from a piece, with spare on each side (fabric), or used as it is (a blank). */
   cut: boolean;
 }
 
 export const BASES: Readonly<Record<BaseId, Base>> = {
-  fabric: { id: "fabric", thickness: 0.6, counts: FABRIC_COUNTS, cut: true },
-  plastic: { id: "plastic", thickness: 1.2, counts: [...CANVAS_COUNTS, 14], cut: false },
-  wood: { id: "wood", thickness: 3, counts: [14, 16], cut: false },
+  fabric: { id: "fabric", thickness: 0.6, cut: true },
+  plastic: { id: "plastic", thickness: 1.2, cut: false },
+  wood: { id: "wood", thickness: 3, cut: false },
 };
 export const BASE_IDS = Object.keys(BASES) as BaseId[];
 export const isBaseId = (v: unknown): v is BaseId => typeof v === "string" && v in BASES;
 
-/** The counts to offer for a base: its own first, then the fabric list. */
-export const countsFor = (base: BaseId): number[] => [...new Set([...BASES[base].counts, ...FABRIC_COUNTS])];
 
 export const DEFAULT_MARGIN = 5;
 export const DEFAULT_EASE = 10;

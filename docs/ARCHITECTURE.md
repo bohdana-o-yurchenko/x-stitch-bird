@@ -1,4 +1,7 @@
-# Stitchwork — Next.js Architecture Plan
+# пташечка (xbird) — Next.js Architecture Plan
+
+> Internal name: **xbird** (package, debug hook `window.__xbird`, file marker). The earlier name `stitchwork` is still
+> read wherever it was ever stored — old files, browser keys, the IndexedDB database — see B68 §8.1 and RELEASING.md.
 
 > Status: **plan**, 2026-11-14; built since (v2.0.0). Source of truth for behaviour: [`SPEC.md`](./SPEC.md); what is
 > not built yet: [`BACKLOG.md`](./BACKLOG.md).
@@ -1051,7 +1054,7 @@ Decisions taken while implementing this plan. Each one lives in the single place
 - Versions in .xbird (SPEC §15.7): `patternFile()` in `editor/actions/importExport.ts` builds the whole file;
   `SnapshotService.exportFile`/`importFile`; `cleanVersions` in `core/formats/json/parse.ts`. Version times are
   kept unique per session (they are the storage key).
-- `window.__stitchwork` is the editor instance — a deliberate debugging / end-to-end test hook.
+- `window.__xbird` is the editor instance — a deliberate debugging / end-to-end test hook.
 - `cacheComponents` is off: the editor is client-only, so server caching adds nothing yet.
 - Golden outputs of the single-file app live in `tests/fixtures/legacy/` (recorded from `index.html` at commit
   `2d15ee4`); `src/core/formats/legacyParity.test.ts` compares against them.
@@ -1180,7 +1183,7 @@ colour's pack and brand); `library.needsOf(patternId)`. `ui/stash` (`useStash`, 
 `ui/projects` (`useProjects`, `usePlan`, `useProjectsPage` — what both pages need; `ProjectsApp` — the list (focus
 cards; `ProjectGroups` — groups by status or manufacturer, drag within and to another status, the drop strip),
 `ProjectPage` — `/projects/<id>`, `BuyPage` — `/projects/buy`, `NewProjectDialog`, `ManualColours`, `PatternPick`,
-`BuyLists`, `parts.tsx` — picture, ⋯ menu, fresh needs; `FinishDialog`). `core/projects/typed.ts` reads typed colour
+`parts.tsx` — picture, ⋯ menu, fresh needs; `FinishDialog`). `core/projects/typed.ts` reads typed colour
 lists. `projectsStore.update(id, change)` applies a change to the latest copy and saves one at a time per project.
 Shared with My patterns: `ui/home/Tiles.tsx` (`Tile`, `Hero`, `usePreview`); with Totals: `ui/common/BuyTable.tsx`.
 The queue and orders (SPEC §15.73): `plan()` — supply (stash + on its way), pins first, then the queue
@@ -1204,6 +1207,13 @@ the Floss / Beads / Fabrics stash filters, from the plan), `ui/stash/useCoverage
 has free, from `library.colourUses()`), `CoverageChip`; `StashSection`'s bar and `ColourProjects` (a colour's projects,
 behind the card's *Проєкти | Схеми* switch in `ColourPanel`). `Project.subs` (an equivalent stands in: `supplyOf`;
 `Line.sub`), `keepNeeded` (per-colour data only for colours still needed).
+
+The tables redesign (SPEC §15.106): what a table shows is worked out in `core/` — `stash/coverage.ts` (dot, meter),
+`stash/views.ts` (Stash and Ordering rows), `projects/readiness.ts`, `projects/materials.ts` (the page's modes, rows,
+reservations, the fabric's state), `projects/leftovers.ts` (finishing), `projects/swap.ts` (replacing) — and put into
+rows by hooks (`ui/stash/useStockRows.ts`, `useOrdering.ts`, `ui/projects/useColourTable.ts`, `useFabricCard.ts`,
+`useColourPick.ts`); the `*View.tsx` files only lay out. Shared: the kit's `StatusDot`, `StockMeter`, `RowMenu`,
+`Stepper`, `SourceChip`; `common/ColourCell`, `ColourTable`, `ReadinessStrip`, `StateCell`.
 
 Progress, stats, sharing (SPEC §15.74–15.76): `core/projects/progress.ts` (an entry = that day's crosses; `history`
 — running totals; `pace`, `forecast`, `pausedSpans`, `streaks`), `core/projects/stats.ts` (`yearStats`). Kinds in
@@ -1230,7 +1240,7 @@ shows only the bar, dialogs and toasts. `loadPattern` ends it; when no dialog is
 (`CommandRegistry.busy`) it's given up — the last toast handed back (`startRequest.handBack`) and the page goes to
 `/patterns`. No version is taken of the placeholder.
 
-## Speed and extension points (2026-11-24, docs/ARCHITECTURE-REVIEW.md)
+## Speed and extension points (2026-11-24, docs/archive/ARCHITECTURE-REVIEW.md)
 
 - **Chart drawing** (`render/ChartRenderer.ts`): the stitched chart is kept in an offscreen image and redrawn only
   where it changed — tiles of 16×16 cells found by `render/contentTracker.ts` (it compares the layers themselves, so
@@ -1268,7 +1278,7 @@ shows only the bar, dialogs and toasts. `loadPattern` ends it; when no dialog is
   `editor/presetsLibrary.ts` (your presets: this browser, and the account via `/api/presets`).
 - **Contract suites**: `core/layers/layerContract.test.ts` (every layer) and `render/entryKindContract.test.ts`
   (every kind of entry and every placement rule: drawn, key icon, counted, bought, labelled, `.xbird` and `.oxs` round
-  trips). Time budgets on a 1000×1000 chart: `editor/perfBudget.test.ts`; in a real browser with the CPU slowed 4×:
+  trips). Time budgets on a 1000×1000 chart: `editor/perfBudget.test.ts` (run by `pnpm test:perf`, not `pnpm test`); in a real browser with the CPU slowed 4×:
   `pnpm test:perf` (`tests/perf/drawing.perf.ts`, against a server on :3200).
 - **The kit (B64)**: `src/ui/kit/` — one part for each kind of thing, plain (React, its CSS module, the tokens of
   `app/globals.css`; texts come in as props; a lint rule keeps out `@/…`, `../…`, Next and next-intl). Parts:

@@ -10,6 +10,7 @@ import { ConfirmDelete, cx, ui } from "../common/widgets";
 import { useEditor, useEditorState } from "../hooks/editor";
 import s from "./references.module.css";
 import { IconButton, Select } from "../kit";
+import { NAME } from "@/core/text/limits";
 
 let topZ = 31;
 const MAX_UNDO = 6;
@@ -266,7 +267,7 @@ export function ReferenceWindow({ data }: { data: RefWindowData }) {
       <div className={s.head} onPointerDown={dragHead}>
         <span style={{ opacity: 0.5 }}>⠿</span>
         {renaming ? (
-          <input className={s.titleInput} autoFocus defaultValue={data.name} onBlur={(e) => { update({ name: e.target.value.trim() || t("references.default") }); setRenaming(false); }} onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") setRenaming(false); }} />
+          <input className={s.titleInput} autoFocus maxLength={NAME} defaultValue={data.name} onBlur={(e) => { update({ name: e.target.value.trim() || t("references.default") }); setRenaming(false); }} onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") setRenaming(false); }} />
         ) : (
           <span className={s.title} title={t("references.rename")} onDoubleClick={() => setRenaming(true)}>{data.name}</span>
         )}

@@ -24,6 +24,7 @@ import { Glory } from "./Glory";
 import appBar from "../common/appBar.module.css";
 import s from "./header.module.css";
 import { buttonClass, Checkbox, IconButton, iconButtonClass, Menu } from "../kit";
+import { NAME } from "@/core/text/limits";
 
 function PatternName() {
   const name = useEditorState((st) => st.doc.name);
@@ -34,7 +35,7 @@ function PatternNameInput({ name }: { name: string }) {
   const t = useTranslations("header");
   const run = useCommand();
   const [value, setValue] = useState(name);
-  return <input className={s.name} aria-label={t("patternName")} value={value} onChange={(e) => setValue(e.target.value)} onBlur={() => run("pattern.rename", value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />;
+  return <input className={s.name} maxLength={NAME} aria-label={t("patternName")} value={value} onChange={(e) => setValue(e.target.value)} onBlur={() => run("pattern.rename", value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />;
 }
 
 /** ☰ ▸ Toolbar: hide the groups this person never uses. */

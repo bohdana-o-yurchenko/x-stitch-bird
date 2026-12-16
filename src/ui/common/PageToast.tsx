@@ -9,7 +9,7 @@ import { Toast, ToastStack, useLeavingList } from "../kit";
  * A new one replaces the last; it goes after 8 s, or on ✕.
  */
 
-type Toast = { id: number; text: string; undo?: () => Promise<unknown> };
+type Toast = { id: number; text: string; undo?: () => Promise<unknown>; action?: string };
 let current: Toast | null = null;
 let n = 0;
 const listeners = new Set<() => void>();
@@ -20,8 +20,9 @@ function subscribe(l: () => void) {
   return () => listeners.delete(l);
 }
 
-export function showToast(text: string, undo?: () => Promise<unknown>) {
-  current = { id: ++n, text, ...(undo ? { undo } : {}) };
+/** A message after an action; `undo` takes it back (its button says `action`, else Undo — "Keep theirs", "Restore it"). */
+export function showToast(text: string, undo?: () => Promise<unknown>, action?: string) {
+  current = { id: ++n, text, ...(undo ? { undo } : {}), ...(action ? { action } : {}) };
   emit();
 }
 const hide = (id: number) => {
@@ -30,7 +31,8 @@ const hide = (id: number) => {
   emit();
 };
 
-export function PageToast() {
+/** `bottom` lifts it over a status bar (the editor). */
+export function PageToast({ bottom }: { bottom?: number } = {}) {
   const t = useTranslations("toastsPage");
   const toast = useSyncExternalStore(subscribe, () => current, () => null);
   useEffect(() => {
@@ -57,7 +59,7 @@ export function PageToast() {
   const shown = useLeavingList(list, (x) => x.id);
   if (!shown.length) return null;
   return (
-    <ToastStack>
+    <ToastStack bottom={bottom}>
       {shown.map(({ item: x, leaving }) => (
         <Toast
           key={x.id}
@@ -65,7 +67,7 @@ export function PageToast() {
           testId="page-toast"
           closeLabel={t("close")}
           onClose={() => hide(x.id)}
-          action={x.undo && { label: t("undo"), onClick: () => {
+          action={x.undo && { label: x.action ?? t("undo"), onClick: () => {
             hide(x.id);
             void x.undo!();
           } }}

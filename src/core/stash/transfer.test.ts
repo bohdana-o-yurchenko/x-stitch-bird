@@ -11,7 +11,7 @@ const preciosa = BEAD_CATALOGUES.Preciosa![0]!;
 describe("the stash as a file (BACKLOG)", () => {
   it("reads back what it wrote: floss, beads (Preciosa by size), own colours, fabric pieces — orders left out", () => {
     const items = [
-      { ...emptyThread("dmc:310"), skeins: 2, metres: 1.5, note: "box 3, \"top\"" },
+      { ...emptyThread("dmc:310"), skeins: 2, metres: 1.5 },
       { ...emptyThread("dmc:White"), skeins: 1 },
       { ...emptyThread("custom:a1"), skeins: 4 },
       { ...emptyThread("dmc:321"), ordered: { skeins: 2 } },
@@ -19,13 +19,15 @@ describe("the stash as a file (BACKLOG)", () => {
       { id: "stash:p1", what: "fabric" as const, ref: fabric.id, w: 35, h: 50 },
       { id: "stash:p2", what: "fabric" as const, ref: fabric.id, w: 50, h: 70, ordered: true as const },
     ];
-    const csv = stashToCsv(items, known);
+    const csv = stashToCsv(items, known, undefined, new Map([["dmc:310", "box 3, \"top\""], [fabric.id, "blue box"], ["dmc:999", "not in the stash"]]));
     expect(csv.split("\n")[0]).toBe("kind,brand,code,name,skeins,metres,packs,beads,leftovers,grams,size,width_cm,height_cm,note,id");
     expect(csv).not.toContain("dmc:321");
     const back = parseStashCsv(csv, known, "thread");
     expect(back.skipped).toEqual([]);
     expect(countByKind(back.items)).toEqual({ thread: 3, bead: 1, fabric: 1 });
-    expect(back.items.find((i) => i.ref === "dmc:310")).toMatchObject({ skeins: 2, metres: 1.5, note: "box 3, \"top\"" });
+    expect(back.items.find((i) => i.ref === "dmc:310")).toMatchObject({ skeins: 2, metres: 1.5 });
+    // the notes: the colour's and the fabric's, apart from the stash; one not in the stash isn't in its file
+    expect(back.notes).toEqual([{ what: "thread", ref: "dmc:310", text: "box 3, \"top\"" }, { what: "fabric", ref: fabric.id, text: "blue box" }]);
     expect(back.items.find((i) => i.ref === "dmc:White")).toMatchObject({ skeins: 1 });
     expect(back.items.find((i) => i.ref === "custom:a1")).toMatchObject({ skeins: 4 });
     expect(back.items.find((i) => i.what === "bead")).toMatchObject({ id: stashId(preciosa.id, "8/0"), grams: 7.5, size: "8/0" });

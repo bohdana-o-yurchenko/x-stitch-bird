@@ -1,5 +1,7 @@
 import type { ReactNode, Ref } from "react";
+import { iconButtonClass } from "./Button";
 import { cx } from "./cx";
+import { Menu, type MenuItem } from "./Menu";
 import s from "./table.module.css";
 
 export interface Column {
@@ -21,11 +23,20 @@ export const numClass = s.num;
 export const afterRowClass = s.after;
 
 /**
+ * A row's ⋯, in the last cell of a row of a `Table actions` (or of any `[data-row]` with a free right strip): shown on
+ * hover and focus, at the right edge; a right-click or long press on the row opens the same menu. No items: no button.
+ */
+export function RowMenu({ title, items, testId }: { title: string; items: MenuItem[]; testId?: string }) {
+  if (!items.length) return null;
+  return <Menu context className={cx(iconButtonClass({ kind: "more" }), s.rowMore)} title={title} name={title} label="⋯" items={items} testId={testId} />;
+}
+
+/**
  * The one table (B64). `density`: sm — compact lists in a panel or a card (dashed lines, numbers right) · md — a
  * page's table. `edge`: card — edge to edge in a card's body · inset — a framed table of its own (Stats). The rows
- * are the children (<tr>s); `foot`: the total line's cells.
+ * are the children (<tr>s); `foot`: the total line's cells. `actions`: a strip at the right of every row for `RowMenu`.
  */
-export function Table({ columns, children, foot, density = "md", edge, stickyHead, hover, testId, className, bodyRef }: {
+export function Table({ columns, children, foot, density = "md", edge, stickyHead, hover, actions, testId, className, bodyRef }: {
   columns: readonly Column[];
   children: ReactNode;
   foot?: readonly ReactNode[];
@@ -33,12 +44,13 @@ export function Table({ columns, children, foot, density = "md", edge, stickyHea
   edge?: "card" | "inset";
   stickyHead?: boolean;
   hover?: boolean;
+  actions?: boolean;
   testId?: string;
   className?: string;
   bodyRef?: Ref<HTMLTableSectionElement>;
 }) {
   const table = (
-    <table className={cx(s.table, s[density], edge && s[edge], stickyHead && s.sticky, hover && s.hover, className)} data-testid={testId}>
+    <table className={cx(s.table, s[density], edge && s[edge], stickyHead && s.sticky, hover && s.hover, actions && s.actions, className)} data-testid={testId}>
       <thead>
         <tr>
           {columns.map((c, i) => (

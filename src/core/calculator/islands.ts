@@ -12,6 +12,11 @@ export const CARRY_CELLS = 2;
  * a zeroed array of w · h, handed back zeroed — one for all the entries of a chart.
  */
 export function islandSums(cells: ArrayLike<number>, amount: ArrayLike<number>, w: number, scratch: Int32Array, reach = CARRY_CELLS): number[] {
+  return islandSumsOf(cells, [amount], w, scratch, reach)[0]!;
+}
+
+/** The same for several amounts at once (one sweep): a list of island sums per amount, islands in the same order. */
+export function islandSumsOf(cells: ArrayLike<number>, amounts: readonly ArrayLike<number>[], w: number, scratch: Int32Array, reach = CARRY_CELLS): number[][] {
   const n = cells.length, parent = new Int32Array(n);
   for (let i = 0; i < n; i++) parent[i] = i;
   const find = (i: number) => {
@@ -41,14 +46,14 @@ export function islandSums(cells: ArrayLike<number>, amount: ArrayLike<number>, 
         if (other) join(i, other - 1);
       }
   }
-  const sums = new Float64Array(n);
+  const sums = amounts.map(() => new Float64Array(n));
   for (let i = 0; i < n; i++) {
     const r = find(i);
-    sums[r] = sums[r]! + amount[i]!;
+    for (let a = 0; a < amounts.length; a++) sums[a]![r] = sums[a]![r]! + amounts[a]![i]!;
   }
-  const out: number[] = [];
+  const out: number[][] = amounts.map(() => []);
   for (let i = 0; i < n; i++) {
-    if (parent[i] === i) out.push(sums[i]!);
+    if (parent[i] === i) for (let a = 0; a < amounts.length; a++) out[a]!.push(sums[a]![i]!);
     scratch[cells[i]!] = 0;
   }
   return out;

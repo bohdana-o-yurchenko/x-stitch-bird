@@ -2,7 +2,7 @@ import type { Pattern } from "@/core/pattern/types";
 
 /**
  * Values worked out from the whole pattern (usage, the kinds of stitches in it…), computed once per document
- * revision however many parts of the screen ask for them (ARCHITECTURE-REVIEW §1). Ask with the same function each
+ * revision however many parts of the screen ask for them (archive/ARCHITECTURE-REVIEW §1). Ask with the same function each
  * time: it is the cache key.
  */
 export class Derived {

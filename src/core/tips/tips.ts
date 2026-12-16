@@ -1,5 +1,5 @@
 /**
- * Tip of the day (docs/HELP-PLAN.md, SPEC §15.60): which tip to show, from what this person has used. Pure: the
+ * Tip of the day (docs/archive/HELP-PLAN.md, SPEC §15.60): which tip to show, from what this person has used. Pure: the
  * editor keeps the state (this browser, and the account when signed in) and shows the card.
  *
  * A tip either names a shortcut for something ("Hold ⌥ and click a stitch…") or says where a feature is ("Select an
@@ -63,7 +63,7 @@ export const TIPS: readonly Tip[] = [
   { id: "versions", kind: "where", help: "fix#versions", when: { unused: ["snapshot.restore"] }, show: { targets: ["side-versions"], section: "versions" } },
   { id: "drop", kind: "where", help: "import#drop", when: { unused: ["file.drop"] } },
   { id: "own-pdf", kind: "where", help: "import#own-pdf", when: { unused: ["file.newFromPdf"] }, show: { targets: ["menu", "menu:newFromPdf"], menu: "pattern", reveal: ["new"] } },
-  { id: "numbering", kind: "where", help: "start#numbering", when: { unused: ["pattern.setGrid"] }, show: { targets: ["side-fabric"], section: "fabric" } },
+  { id: "numbering", kind: "where", help: "start#numbering", when: { unused: ["pattern.setGrid"] }, show: { targets: ["side-grid"], section: "grid" } },
   { id: "base", kind: "where", help: "start#base", when: { unused: ["pattern.setFabric"] }, show: { targets: ["side-fabric"], section: "fabric" } },
   { id: "presets", kind: "where", help: "start#new", when: {}, show: { targets: ["side-materials"], section: "materials" } },
   { id: "paste-other-pattern", kind: "where", help: "draw#paste-other-pattern", when: { used: ["clipboard.copy"] } },

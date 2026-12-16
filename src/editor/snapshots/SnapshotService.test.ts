@@ -28,7 +28,7 @@ describe("versions", () => {
     snaps.push({ ...snaps[0]!, projectId: "other", time: 1 });
     const list = await ed.snapshots.list();
     expect(list.map((s) => [s.reason, s.w, s.h])).toEqual([["timer", 10, 10]]);
-    expect(JSON.parse(snaps[0]!.data)).toMatchObject({ app: "stitchwork", name: "Rose", id: ed.doc.id });
+    expect(JSON.parse(snaps[0]!.data)).toMatchObject({ app: "xbird", name: "Rose", id: ed.doc.id });
   });
 
   it("restoring keeps the pattern id and first saves the current state as a version", async () => {
@@ -59,7 +59,7 @@ describe("versions in .xbird files", () => {
     await ed.snapshots.take("timer");
     const file = JSON.parse(JSON.stringify(await patternFile(ed)));
     expect(file.versions.map((v: { reason: string }) => v.reason)).toEqual(["resize", "timer"]);
-    expect(file.versions[0].doc).toMatchObject({ app: "stitchwork", id: ed.doc.id });
+    expect(file.versions[0].doc).toMatchObject({ app: "xbird", id: ed.doc.id });
 
     const elsewhere: Snapshot[] = [];
     const other = new Editor(memoryPersistence(elsewhere), false);

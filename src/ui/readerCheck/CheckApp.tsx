@@ -5,10 +5,11 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Translate } from "@/core/labels/keyLabel";
 import { summarize } from "@/core/readerCheck/summary";
 import { CHECK_KINDS, MAX_APP_NAME, type Mark, type Marks } from "@/core/readerCheck/types";
-import { checkStore, checkSuite, downloadCheckFile, newCheckId, type CheckKind, type CheckRun, type CheckStore } from "@/editor/readerChecks";
+import { checkStore, checkSuite, downloadCheckFile, firstReadFailed, newCheckId, type CheckKind, type CheckRun, type CheckStore } from "@/editor/readerChecks";
 import { useSession } from "../account/useSession";
 import { useOpenSignIn } from "../home/PagesShell";
-import { ConfirmDelete, Modal, cx } from "../common/widgets";
+import { showToast } from "../common/PageToast";
+import { Modal, cx } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { CheckChart } from "./CheckChart";
@@ -16,13 +17,14 @@ import { CheckList } from "./CheckList";
 import { CheckResults } from "./CheckResults";
 import s from "./check.module.css";
 import { AsyncView, Button, controlClass, Tabs } from "../kit";
+import { local } from "@/core/storageKey";
 
 /** The tab and each kind's check last open, remembered in this browser. */
-const PREFS = "stitchwork.checkPage";
+const PREFS = "checkPage";
 function readPrefs(): { kind: CheckKind; current: Partial<Record<CheckKind, string>> } {
   const fromUrl = new URLSearchParams(window.location.search).get("file") as CheckKind | null;
   try {
-    const v = JSON.parse(localStorage.getItem(PREFS) ?? "{}") as { kind?: CheckKind; current?: Partial<Record<CheckKind, string>> };
+    const v = JSON.parse(local.get(PREFS) ?? "{}") as { kind?: CheckKind; current?: Partial<Record<CheckKind, string>> };
     return { kind: fromUrl && CHECK_KINDS.includes(fromUrl) ? fromUrl : v.kind && CHECK_KINDS.includes(v.kind) ? v.kind : "oxs", current: v.current ?? {} };
   } catch {
     return { kind: fromUrl && CHECK_KINDS.includes(fromUrl) ? fromUrl : "oxs", current: {} };
@@ -60,7 +62,7 @@ export default function CheckApp() {
   const [drafts, setDrafts] = useState<Record<CheckKind, CheckRun>>(() => ({ oxs: blank("oxs"), pk: blank("pk"), pdf: blank("pdf") }));
   const [selected, setSelected] = useState<string | null>(null);
   const [resultsOpen, setResultsOpen] = useState(false);
-  const [confirm, setConfirm] = useState<"clear" | "delete" | null>(null);
+  const [confirm, setConfirm] = useState<"clear" | null>(null);
   const [downloading, setDownloading] = useState(false);
 
   // the store: the account signed in (this browser's checks move into it), else this browser
@@ -68,24 +70,14 @@ export default function CheckApp() {
     if (isPending) return;
     let gone = false;
     void (async () => {
-      const local = checkStore(false);
-      const mine = await local.list();
-      const use = (st: CheckStore, list: CheckRun[], failed: boolean) => {
-        if (gone) return;
-        setStore(st);
-        setRuns(list);
-        setProblem(failed ? "down" : null);
-      };
-      if (!u) return use(local, mine ?? [], false);
-      const remote = checkStore(true);
-      let list = await remote.list();
-      if (list) {
-        // checks made signed out go into the account, once
-        for (const c of mine ?? []) if (Object.keys(c.marks).length && !list.some((r) => r.id === c.id) && (await remote.save(c))) await local.remove(c.id);
-        if ((mine ?? []).length) list = (await remote.list()) ?? list;
-      }
-      if (list) use(remote, list, false);
-      else use(checkStore(false), (await local.list()) ?? [], true);
+      // the person's records (B68): the account's signed in — a guest's checks were adopted into it at sign-in —
+      // else this browser's guest database; the account not reached: what this device has, said so
+      const st = checkStore(u?.id ?? null);
+      const list = (await st.list()) ?? [];
+      if (gone) return;
+      setStore(st);
+      setRuns(list);
+      setProblem(u && firstReadFailed() ? "down" : null);
     })();
     return () => {
       gone = true;
@@ -94,7 +86,7 @@ export default function CheckApp() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(PREFS, JSON.stringify({ kind, current: currentIds }));
+      local.set(PREFS, JSON.stringify({ kind, current: currentIds }));
     } catch {}
     const url = new URL(window.location.href);
     url.searchParams.set("file", kind);
@@ -129,7 +121,8 @@ export default function CheckApp() {
     if (next.id === draft.id) setDrafts((d) => ({ ...d, [kind]: blank(kind) }));
     pending.current = next;
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(flush, store?.many ? 700 : 0);
+    // kept on this device at once (B68: written as the mark is made); the records engine sends it to the account behind
+    flush();
     return next;
   };
 
@@ -168,6 +161,13 @@ export default function CheckApp() {
     setRuns((list) => (list ?? []).filter((r) => r.id !== run.id));
     setCurrentIds((ids) => ({ ...ids, [kind]: undefined }));
     setSelected(null);
+    // no question asked: the toast takes it back
+    const gone = run;
+    showToast(t("deletedToast"), async () => {
+      if (store) await store.save(gone);
+      setRuns((list) => [gone, ...(list ?? []).filter((r) => r.id !== gone.id)]);
+      setCurrentIds((ids) => ({ ...ids, [gone.kind]: gone.id }));
+    });
   };
   const download = async () => {
     setDownloading(true);
@@ -242,7 +242,7 @@ export default function CheckApp() {
             <span className={home.spacer} />
             <Button disabled={!done} onClick={() => setResultsOpen(true)} testId="check-results">{t("results")}</Button>
             <Button variant="ghost" disabled={!done} onClick={() => setConfirm("clear")} testId="check-clear">{t("clear")}</Button>
-            {store?.many && saved && <Button variant="dangerText" onClick={() => setConfirm("delete")}>{t("delete")}</Button>}
+            {store?.many && saved && <Button variant="dangerText" onClick={() => void remove()}>{t("delete")}</Button>}
           </div>
           {!u && kind === "oxs" && !isPending && <p className={s.hint}>{t.rich("oneOnly", { a: (c) => <button type="button" className={s.linkBtn} onClick={openSignIn}>{c}</button> })}</p>}
         </section>
@@ -259,11 +259,6 @@ export default function CheckApp() {
         <Modal title={t("clearTitle")} onClose={() => setConfirm(null)} buttons={[{ label: t("cancel") }, { label: t("clearConfirm"), danger: true, onClick: clear }]}>
           <p>{t("clearText", { app: run.app || t("unnamed") })}</p>
         </Modal>
-      )}
-      {confirm === "delete" && (
-        <ConfirmDelete title={t("deleteTitle")} confirm={t("delete")} onConfirm={remove} onClose={() => setConfirm(null)}>
-          <p>{t("deleteText", { app: run.app || t("unnamed") })}</p>
-        </ConfirmDelete>
       )}
     </div>
   );
