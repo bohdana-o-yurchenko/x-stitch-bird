@@ -12,7 +12,7 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - [x] 7 — Replace dialog — `tables P7` (tsc, lint, thin, unit, replace e2e added to projects.spec; screenshots Sand + Dark)
 - [x] 8b — Notes under the entities — `tables P8b` (tsc, lint, thin, unit, note e2e in stash.spec; screenshots)
 - [x] 8 — Texts, SPEC, docs — `tables P8` (tsc, lint, unit)
-- [ ] 9 — Final verification
+- [x] 9 — Final verification — `tables P9`: tsc, lint, `pnpm test` (1924), e2e layout/projects/stash 90 passed + 10 skipped, mobile 46/46; screenshots Sand + Dark, Royal spot check
 
 ## Found while implementing
 - P1: `orderedAt` stays named in the cleaner's known fields, so old entries drop it.
@@ -58,11 +58,14 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - P8b: the data was already there (`note?` on every stash entry, `NOTE` = 200, `stash.note` change, cleaner, CSV file); added the UI and a two-device merge test. No `.xbird` / `SCHEMA` / table change.
 - P8b UI to review: a *Note* field in the panel's *My stash* (per entry; fabric: per piece), saved on Enter or leaving, toast with Undo; disabled until there's something in the stash. Designing: the note under the "in my stash" line. Stash rows: one grey line at the foot of the name column; Ordering: after the colour's name. No note on a project line.
 - P8: en / uk keys match; uk plurals have one / few / other (other serves "many"); ~40 unused keys removed (the `mobile` namespace left alone). `layout.spec` already had the new heads (P4, P5) — no new pages.
+- P9: once a project is started its materials stay folded under progress (SPEC §15.82, remembered per browser), so P3's compact strip and open colours show when the fold is opened — unlike the mockup.
 
 ## Open questions
 
 - A note lives with its stash entry: an entry emptied to nothing is removed, and the note with it. Keep such entries instead?
+- Should a started project's materials open by themselves while something is still missing (mockup P3)?
 
 ## Broken in mobile
 - P3–P4: `useInventoryList.buyByRef` and `useFabricList.shopBy` are kept only for mobile (tsc stays green); drop them with the mobile rebuild.
 - Nothing fails (tsc, lint, `mobile.spec` 46/46 after P2). Only change there: *Received* says "‹colour› is in the stash" (the first one's name when a fabric had several orders).
+- End (P9): `mobile.spec` 46/46, nothing seen broken; the phone screens don't have the new notes.
