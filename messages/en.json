@@ -1401,7 +1401,8 @@
     "noDesigner": "No designer",
     "account": "Account",
     "toEditor": "Open the editor",
-    "listFailed": "Your designs couldn’t be read."
+    "listFailed": "Your designs couldn’t be read.",
+    "deletedToast": "“{name}” deleted"
   },
   "threadForm": {
     "brand": "Brand",
@@ -1514,7 +1515,8 @@
     "panelEmpty": "Nothing picked",
     "panelEmptyHint": "Pick something in the list to see its details here.",
     "view_manager": "Stash",
-    "view_shopping": "Ordering"
+    "view_shopping": "Ordering",
+    "deletedToast": "{what} deleted"
   },
   "materials": {
     "heading": "This pattern uses",
@@ -1774,7 +1776,8 @@
     "clearText": "Every mark of {app} is removed; the app's name stays. Then check again — or check another app.",
     "clearConfirm": "Clear",
     "deleteTitle": "Delete this check?",
-    "deleteText": "The check of {app}, with its marks, is deleted from your account."
+    "deleteText": "The check of {app}, with its marks, is deleted from your account.",
+    "deletedToast": "Check deleted"
   },
   "landing": {
     "metaTitle": "пташечка — cross stitch & bead pattern editor in your browser",
@@ -2091,7 +2094,8 @@
     "over2": "over 2",
     "order": "Sewing order",
     "inPatterns": "In my designs",
-    "notInPatterns": "Not in any of your designs yet."
+    "notInPatterns": "Not in any of your designs yet.",
+    "deletedToast": "“{name}” deleted"
   },
   "patternUses": {
     "stitches": "Stitches",
@@ -2146,7 +2150,8 @@
     "knotsShort": "A Knot tab in the key",
     "partialsShort": "¾, ¼ and petite",
     "specialsShort": "Smyrna, Rhodes, your own",
-    "fabricLater": "The fabric’s colour, or a real fabric from the catalogue: once the pattern is open, side panel ▸ <b>Fabric</b>."
+    "fabricLater": "The fabric’s colour, or a real fabric from the catalogue: once the pattern is open, side panel ▸ <b>Fabric</b>.",
+    "deletedToast": "“{name}” deleted"
   },
   "accessPage": {
     "title": "Access",
@@ -2236,7 +2241,8 @@
     "none": "none",
     "clear": "Clear",
     "moreAbout": "Equivalents and similar colours",
-    "emptyOwnTitle": "No fabrics of your own yet"
+    "emptyOwnTitle": "No fabrics of your own yet",
+    "deletedToast": "“{name}” deleted"
   },
   "stash": {
     "title": "My stash",
@@ -2369,7 +2375,8 @@
     "imported": "Imported: {what}.",
     "importPartly": "Only part of it was saved — check the connection and import again.",
     "addedToast": "+{what} — {colour}",
-    "tookToast": "−{what} — {colour}"
+    "tookToast": "−{what} — {colour}",
+    "deletedToast": "Removed from your stash: {what}"
   },
   "projectsPage": {
     "toGetTitle": "To get",
@@ -2972,7 +2979,8 @@
     "blankWord": "used as it is",
     "toGetItem": "Item",
     "stateCol": "Status",
-    "baseThicknessMm": "Thickness, mm"
+    "baseThicknessMm": "Thickness, mm",
+    "deletedToast": "“{name}” deleted"
   },
   "toastsPage": {
     "undo": "Undo",

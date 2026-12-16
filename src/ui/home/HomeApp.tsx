@@ -460,8 +460,9 @@ function DeleteDialog({ p, lib, onClose, onDone }: DialogProps) {
   const t = useTranslations("home");
   const td = useTranslations("dialogs");
   const remove = async () => {
-    await lib.remove(p.id);
+    const undo = await lib.remove(p.id);
     onDone();
+    showToast(t("deletedToast", { name: p.name }), undo ? async () => { const ok = await undo(); onDone(); return ok; } : undefined);
   };
   return (
     <Modal

@@ -9,6 +9,7 @@ import { requestStart } from "@/editor/startRequest";
 import type { PatternSummary } from "@/editor/types";
 import { EDITOR, useRouter } from "@/i18n/navigation";
 import { useStitchOnly } from "../account/mode";
+import { showToast } from "../common/PageToast";
 import { ensureRoom } from "../common/RoomDialog";
 import type { MenuItem } from "../common/widgets";
 import { useImportProgress } from "./useImportProgress";
@@ -74,7 +75,11 @@ export function useProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, 
       await projectsStore.update(p.id, (q) => keepNeeded({ ...q, patternId: pattern.id, image: undefined, needs, ...(needs ? { needsAt: pattern.updatedAt } : {}) }));
     },
     remove: async () => {
-      if (await projectsStore.remove(p.id)) onDeleted?.();
+      const undo = await projectsStore.remove(p.id);
+      if (!undo) return showToast(t("notSaved"));
+      onDeleted?.();
+      // Undo puts back the project and every day of its progress
+      showToast(t("deletedToast", { name: p.name }), undo);
     },
   };
 }

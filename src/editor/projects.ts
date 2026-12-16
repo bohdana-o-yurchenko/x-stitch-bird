@@ -24,10 +24,20 @@ export type ProjectsState = RecordState<Project>;
 const store = recordStore<Project>("project", { local: ["needs", "needsAt"] });
 export const projectsStore = {
   ...store,
-  /** Removes a project, and its days of progress with it (the account does the same). */
-  remove(id: string): Promise<boolean> {
+  /**
+   * Removes a project, and its days of progress with it (the account does the same). Gives back its Undo — the
+   * project and every one of its days put back as they were — or null when it wasn't removed.
+   */
+  async remove(id: string): Promise<Undo | null> {
+    const full = store.get().items?.get(id);
+    // the needs stay on this device (§7.4): worked out again when the project is back
+    const { needs, needsAt, ...was } = full ?? ({} as Project);
+    void needs;
+    void needsAt;
     const days = [...(progressStore.get().byProject?.get(id) ?? [])];
-    return store.applyMany([{ id, change: "project.remove", args: [] }, ...days.map((d) => ({ kind: "progress" as const, id: d.id, change: "progress.remove", args: [] }))]);
+    if (!full) return null;
+    if (!(await store.applyMany([{ id, change: "project.remove", args: [] }, ...days.map((d) => ({ kind: "progress" as const, id: d.id, change: "progress.remove", args: [] }))]))) return null;
+    return () => store.applyMany([{ id, change: "project.put", args: [was] }, ...days.map((d) => ({ kind: "progress" as const, id: d.id, change: "progress.put", args: [d] }))]);
   },
 };
 

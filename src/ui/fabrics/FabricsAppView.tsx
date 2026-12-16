@@ -3,8 +3,8 @@
 import { ListHead, viewSwitchClass } from "../common/ListHead";
 import { useTranslations } from "next-intl";
 import { FAMILIES, FAMILY_HEX } from "@/core/catalog/colourInfo";
-import { articleName, fabricTitle, FABRIC_MAKERS, type Fabric } from "@/core/fabrics/fabrics";
-import { Modal, cx } from "../common/widgets";
+import { fabricTitle, FABRIC_MAKERS, type Fabric } from "@/core/fabrics/fabrics";
+import { cx } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import type { FabricStash } from "@/core/stash/stash";
@@ -42,7 +42,7 @@ export function FabricsAppView({ fab }: { fab: FabricsPage }) {
   const tt = useTranslations("threadsPage");
   const tc = useTranslations("common");
   const ts = useTranslations("stash");
-  const { own, failed, setFailed, maker, setMaker, setArticle, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, usedCount, usedIds, patternOf, lib, stashFilter, setStashFilter, plan, stash, stashWords, missing, piecesByRef, family, setFamily, editing, setEditing, deleting, setDeleting, wide, setSheetOpen, loadOwn, all, stashSets, stitching, byStash, ownOnly, shownView, shopping, shopBy, quickOn, makers, articlesOf, inArticle, shown, pickedItem, panelShown, show, clearFilters, save, remove, fieldsOf, blank } = fab;
+  const { own, failed, setFailed, maker, setMaker, setArticle, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, usedCount, usedIds, patternOf, lib, stashFilter, setStashFilter, plan, stash, stashWords, missing, piecesByRef, family, setFamily, editing, setEditing, wide, setSheetOpen, loadOwn, all, stashSets, stitching, byStash, ownOnly, shownView, shopping, shopBy, quickOn, makers, articlesOf, inArticle, shown, pickedItem, panelShown, show, clearFilters, save, remove, fieldsOf, blank } = fab;
   return (
     <div className={cx(home.page, s.page)}>
       <main className={cx(home.main, s.main)}>
@@ -151,7 +151,7 @@ export function FabricsAppView({ fab }: { fab: FabricsPage }) {
               onClose={() => setSheetOpen(false)}
               onDuplicate={() => setEditing({ copyOf: pickedItem.fabric })}
               onEdit={pickedItem.fabric.own ? () => setEditing({ fabric: pickedItem.fabric }) : undefined}
-              onDelete={pickedItem.fabric.own ? () => setDeleting(pickedItem.fabric) : undefined}
+              onDelete={pickedItem.fabric.own ? () => void remove(pickedItem.fabric) : undefined}
               extra={stitching ? <StashSection refId={pickedItem.fabric.id} kind="fabric" label={fabricTitle(pickedItem.fabric)} /> : <StashNote refId={pickedItem.fabric.id} kind="fabric" />}
             />
           )}
@@ -168,16 +168,11 @@ export function FabricsAppView({ fab }: { fab: FabricsPage }) {
           editing={!!editing.fabric}
           onSave={save}
           onDelete={editing.fabric ? () => {
-            setDeleting(editing.fabric!);
+            void remove(editing.fabric!);
             setEditing(null);
           } : undefined}
           onClose={() => setEditing(null)}
         />
-      )}
-      {deleting && (
-        <Modal title={t("deleteTitle", { name: articleName(deleting) })} onClose={() => setDeleting(null)} buttons={[{ label: t("cancel") }, { label: t("delete"), danger: true, onClick: () => remove(deleting) }]}>
-          <p>{t("deleteBody")}</p>
-        </Modal>
       )}
     </div>
   );

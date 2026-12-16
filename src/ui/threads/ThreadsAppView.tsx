@@ -52,7 +52,7 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
   const t = useTranslations("threadsPage");
   const tc = useTranslations("common");
   const ts = useTranslations("stash");
-  const { lib, threads, failed, setFailed, builtIn, brand, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, plan, stash, stashWords, missing, stashByRef, family, setFamily, setSeries, uses, stashSets, stitching, byPatterns, ownOnly, shownView, manager, shopping, buyByRef, editing, setEditing, deleting, setDeleting, brandAction, setBrandAction, loadOwn, mine, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickedItem, pool, wide, patternOf, setSheetOpen, panelShown, show, pickBrand, clearFilters, ownOf, save, remove, renameBrand, deleteBrand, brandChoices, byStash } = inv;
+  const { lib, threads, failed, setFailed, builtIn, brand, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, plan, stash, stashWords, missing, stashByRef, family, setFamily, setSeries, uses, stashSets, stitching, byPatterns, ownOnly, shownView, manager, shopping, buyByRef, editing, setEditing, brandAction, setBrandAction, loadOwn, mine, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickedItem, pool, wide, patternOf, setSheetOpen, panelShown, show, pickBrand, clearFilters, ownOf, save, remove, renameBrand, deleteBrand, brandChoices, byStash } = inv;
   return (
     <div className={cx(home.page, s.page)}>
       <main className={cx(home.main, s.main)}>
@@ -78,7 +78,7 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
               series={inSeries}
               onSeries={setSeries}
               filtering={ownOnly || byPatterns || !!byStash}
-              tools={(b) => (BUILT_IN.has(b) ? null : { rename: () => setBrandAction({ kind: "rename", brand: b }), remove: () => setBrandAction({ kind: "delete", brand: b }) })}
+              tools={(b) => (BUILT_IN.has(b) ? null : { rename: () => setBrandAction({ kind: "rename", brand: b }), remove: () => void deleteBrand(b) })}
             />
             <section className={s.listSide}>
               <ListHead title={<>{brand ?? t("allBrands")}{inSeries && <span className={s.subtitle}> · {inSeries}</span>}</>} count={shown.length} className={s.listHead}>
@@ -168,7 +168,7 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
                 onClose={() => setSheetOpen(false)}
                 onDuplicate={() => setEditing({ kind, copyOf: pickedItem.own ?? asCustom(pickedItem.entry) })}
                 onEdit={pickedItem.own ? () => setEditing({ kind, thread: pickedItem.own! }) : undefined}
-                onDelete={pickedItem.own ? () => setDeleting(pickedItem.own) : undefined}
+                onDelete={pickedItem.own ? () => void remove(pickedItem.own!) : undefined}
                 extra={stitching ? <StashSection refId={pickedItem.entry.id} entry={pickedItem.entry} kind={kind} /> : <StashNote refId={pickedItem.entry.id} kind={kind} />}
                 projects={stitching ? <ColourProjects refId={pickedItem.entry.id} kind={kind} lib={lib} patternOf={patternOf} /> : undefined}
               />
@@ -189,24 +189,14 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
           editing={!!editing.thread}
           onSave={(f) => save(f)}
           onDelete={editing.thread ? () => {
-            setDeleting(editing.thread!);
+            void remove(editing.thread!);
             setEditing(null);
           } : undefined}
           onDuplicate={editing.thread ? () => setEditing({ kind: editing.kind, copyOf: editing.thread }) : undefined}
           onClose={() => setEditing(null)}
         />
       )}
-      {deleting && (
-        <Modal title={t("deleteTitle", { brand: deleting.brand, code: deleting.code })} onClose={() => setDeleting(null)} buttons={[{ label: t("cancel") }, { label: t("delete"), danger: true, onClick: () => remove(deleting) }]}>
-          <p>{t("deleteBody")}</p>
-        </Modal>
-      )}
       {brandAction?.kind === "rename" && <RenameBrand from={brandAction.brand} onClose={() => setBrandAction(null)} onRename={(to) => renameBrand(brandAction.brand, to)} />}
-      {brandAction?.kind === "delete" && (
-        <Modal title={t("deleteBrandTitle", { brand: brandAction.brand })} onClose={() => setBrandAction(null)} buttons={[{ label: t("cancel") }, { label: t("delete"), danger: true, onClick: () => deleteBrand(brandAction.brand) }]}>
-          <p>{t("deleteBrandBody", { count: mine.filter((c) => c.brand === brandAction.brand).length })}</p>
-        </Modal>
-      )}
     </div>
   );
 }

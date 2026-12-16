@@ -8,7 +8,8 @@ import { CHECK_KINDS, MAX_APP_NAME, type Mark, type Marks } from "@/core/readerC
 import { checkStore, checkSuite, downloadCheckFile, firstReadFailed, newCheckId, type CheckKind, type CheckRun, type CheckStore } from "@/editor/readerChecks";
 import { useSession } from "../account/useSession";
 import { useOpenSignIn } from "../home/PagesShell";
-import { ConfirmDelete, Modal, cx } from "../common/widgets";
+import { showToast } from "../common/PageToast";
+import { Modal, cx } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import { CheckChart } from "./CheckChart";
@@ -61,7 +62,7 @@ export default function CheckApp() {
   const [drafts, setDrafts] = useState<Record<CheckKind, CheckRun>>(() => ({ oxs: blank("oxs"), pk: blank("pk"), pdf: blank("pdf") }));
   const [selected, setSelected] = useState<string | null>(null);
   const [resultsOpen, setResultsOpen] = useState(false);
-  const [confirm, setConfirm] = useState<"clear" | "delete" | null>(null);
+  const [confirm, setConfirm] = useState<"clear" | null>(null);
   const [downloading, setDownloading] = useState(false);
 
   // the store: the account signed in (this browser's checks move into it), else this browser
@@ -160,6 +161,13 @@ export default function CheckApp() {
     setRuns((list) => (list ?? []).filter((r) => r.id !== run.id));
     setCurrentIds((ids) => ({ ...ids, [kind]: undefined }));
     setSelected(null);
+    // no question asked: the toast takes it back
+    const gone = run;
+    showToast(t("deletedToast"), async () => {
+      if (store) await store.save(gone);
+      setRuns((list) => [gone, ...(list ?? []).filter((r) => r.id !== gone.id)]);
+      setCurrentIds((ids) => ({ ...ids, [gone.kind]: gone.id }));
+    });
   };
   const download = async () => {
     setDownloading(true);
@@ -234,7 +242,7 @@ export default function CheckApp() {
             <span className={home.spacer} />
             <Button disabled={!done} onClick={() => setResultsOpen(true)} testId="check-results">{t("results")}</Button>
             <Button variant="ghost" disabled={!done} onClick={() => setConfirm("clear")} testId="check-clear">{t("clear")}</Button>
-            {store?.many && saved && <Button variant="dangerText" onClick={() => setConfirm("delete")}>{t("delete")}</Button>}
+            {store?.many && saved && <Button variant="dangerText" onClick={() => void remove()}>{t("delete")}</Button>}
           </div>
           {!u && kind === "oxs" && !isPending && <p className={s.hint}>{t.rich("oneOnly", { a: (c) => <button type="button" className={s.linkBtn} onClick={openSignIn}>{c}</button> })}</p>}
         </section>
@@ -251,11 +259,6 @@ export default function CheckApp() {
         <Modal title={t("clearTitle")} onClose={() => setConfirm(null)} buttons={[{ label: t("cancel") }, { label: t("clearConfirm"), danger: true, onClick: clear }]}>
           <p>{t("clearText", { app: run.app || t("unnamed") })}</p>
         </Modal>
-      )}
-      {confirm === "delete" && (
-        <ConfirmDelete title={t("deleteTitle")} confirm={t("delete")} onConfirm={remove} onClose={() => setConfirm(null)}>
-          <p>{t("deleteText", { app: run.app || t("unnamed") })}</p>
-        </ConfirmDelete>
       )}
     </div>
   );

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { seriesOf } from "@/core/catalog/colourInfo";
-import { fabricEntry, type Fabric } from "@/core/fabrics/fabrics";
+import { articleName, fabricEntry, type Fabric } from "@/core/fabrics/fabrics";
 import { newOwnFabricId } from "@/core/fabrics/own";
 import { ownFabrics } from "@/editor/fabrics";
 import { showToast } from "../common/PageToast";
@@ -15,8 +16,8 @@ import type { FabricPanelState } from "./useFabricPanel";
 export function useOwnFabricEdits(list: FabricList, panel: FabricPanelState) {
   const { tc, setOwn, setMaker, setArticle, maker, inArticle, kept } = list;
   const { picked, setPicked } = panel;
+  const t = useTranslations("fabricsPage");
   const [editing, setEditing] = useState<{ fabric?: Fabric; copyOf?: Fabric } | null>(null);
-  const [deleting, setDeleting] = useState<Fabric | null>(null);
   const save = async (fields: FabricFields) => {
     const f: Fabric = { ...fields, id: editing?.fabric?.id ?? newOwnFabricId(), checked: false, own: true };
     if (!(await ownFabrics.save(f))) return void showToast(tc("notSaved"));
@@ -33,6 +34,11 @@ export function useOwnFabricEdits(list: FabricList, panel: FabricPanelState) {
     }
     setOwn((list) => (list ?? []).filter((x) => x.id !== f.id));
     if (picked === f.id) setPicked(null);
+    // no question asked: the toast takes it back
+    showToast(t("deletedToast", { name: articleName(f) }), async () => {
+      if (!(await ownFabrics.save(f))) return showToast(tc("notSaved"));
+      setOwn((list) => [...(list ?? []).filter((x) => x.id !== f.id), f]);
+    });
   };
   const fieldsOf = (f: Fabric): FabricFields => ({ maker: f.maker, line: f.line, type: f.type, count: f.count, code: f.code, colourName: f.colourName, look: f.look });
   // a new one: in the maker being looked at — and in its article, when one is open (a colour of its own to fill in)
@@ -40,7 +46,7 @@ export function useOwnFabricEdits(list: FabricList, panel: FabricPanelState) {
   const blank: FabricFields = inThis ? { ...fieldsOf(inThis), code: "", colourName: "", look: null }
     : { maker: maker ?? "", line: "", type: "aida", count: 14, code: "", colourName: "", look: null };
 
-  return { editing, setEditing, deleting, setDeleting, save, remove, fieldsOf, inThis, blank };
+  return { editing, setEditing, save, remove, fieldsOf, inThis, blank };
 }
 
 /** What the Fabrics page reads: the list, the fabric looked at and the edits of one's own, together. */

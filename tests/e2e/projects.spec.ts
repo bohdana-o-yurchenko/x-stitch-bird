@@ -271,3 +271,25 @@ test("a project photo added offline is there at once and uploaded after reconnec
   await expect.poll(() => uploaded.length, { timeout: 15_000 }).toBe(1);
   await expect.poll(() => String(server.items("project").get(ID)?.image ?? ""), { timeout: 15_000 }).toMatch(/^img:/);
 });
+
+test("deleting a project asks first, says so in a toast, and Undo brings it back with every day of its progress", async ({ page, context }) => {
+  const server = new SyncServer();
+  server.savePattern(BIRD);
+  seed(server, "project", [project()]);
+  seed(server, "progress", [
+    { id: "progress:wood0001:2026-12-01", project: ID, day: "2026-12-01", stitches: 120 },
+    { id: "progress:wood0001:2026-12-02", project: ID, day: "2026-12-02", stitches: 80, note: "evening" },
+  ]);
+  await account(context, { server });
+  await page.goto(URL);
+  await page.getByTitle("More for “Bird”").click();
+  await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(toast(page)).toContainText("deleted");
+  await expect.poll(() => server.items("project").has(ID)).toBe(false);
+  await expect.poll(() => server.items("progress").size).toBe(0);
+  await undo(page);
+  await expect.poll(() => server.items("project").has(ID)).toBe(true);
+  await expect.poll(() => [...server.items("progress").values()].map((e) => (e as unknown as { stitches?: number; note?: string }).stitches).sort()).toEqual([120, 80].sort());
+  expect((server.items("progress").get("progress:wood0001:2026-12-02") as unknown as { note?: string }).note).toBe("evening");
+});

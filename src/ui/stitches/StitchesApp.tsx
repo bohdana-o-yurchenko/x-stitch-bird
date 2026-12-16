@@ -8,10 +8,11 @@ import type { SpecialDef } from "@/core/pattern/types";
 import { BUILT_IN_SPECIALS, isBuiltInSpecial } from "@/core/specials/specials";
 import { createLibrary } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
-import { dropFromLibrary, saveInLibrary, savedLibrary, syncLibrary } from "@/editor/specialsLibrary";
+import { dropFromLibrary, keepInLibrary, saveInLibrary, savedLibrary, syncLibrary } from "@/editor/specialsLibrary";
 import { useSession } from "../account/useSession";
+import { showToast } from "../common/PageToast";
 import { SpecialDiagram } from "../common/SpecialDiagram";
-import { ConfirmDelete, cx, ui } from "../common/widgets";
+import { cx, ui } from "../common/widgets";
 import { SpecialEditor } from "../dialogs/key-entry/SpecialEditor";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
@@ -51,7 +52,12 @@ export default function StitchesApp() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [uses, setUses] = useState<Map<string, PatternSummary[]> | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
-  const [deleting, setDeleting] = useState<SpecialDef | null>(null);
+  // no question asked: the toast takes it back
+  const remove = (d: SpecialDef) => {
+    setMine(dropFromLibrary(d.id));
+    setPicked(null);
+    showToast(t("deletedToast", { name: name(d) }), async () => setMine(keepInLibrary(d)));
+  };
   const wide = useWide();
   const name = (d: Pick<SpecialDef, "id" | "name">) => (isBuiltInSpecial(d.id) ? ts(d.id) : d.name || ts("own"));
 
@@ -133,7 +139,7 @@ export default function StitchesApp() {
               onClose={() => setSheetOpen(false)}
               onEdit={() => setEditing({ def: current })}
               onCopy={() => setEditing({ def: { ...current, name: isBuiltInSpecial(current.id) ? name(current) : t("copyName", { name: name(current) }) }, asNew: true })}
-              onDelete={() => setDeleting(current)}
+              onDelete={() => remove(current)}
             />
           )}
         </div>
@@ -155,15 +161,6 @@ export default function StitchesApp() {
           onClose={() => setEditing(null)}
         />,
         document.body,
-      )}
-      {deleting && (
-        <ConfirmDelete title={t("deleteTitle")} confirm={t("delete")} onClose={() => setDeleting(null)}
-          onConfirm={() => {
-            setMine(dropFromLibrary(deleting.id));
-            setPicked(null);
-          }}>
-          <p>{t("deleteText", { name: name(deleting) })}</p>
-        </ConfirmDelete>
       )}
     </div>
   );

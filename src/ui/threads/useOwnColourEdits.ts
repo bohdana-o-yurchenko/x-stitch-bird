@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { BEAD_CATALOGUES } from "@/core/catalog/catalog";
 import { BUILT_IN_THREAD_BRANDS } from "@/core/pattern/brands";
 import type { CustomColor } from "@/core/pattern/types";
@@ -18,8 +19,8 @@ const newId = () => `custom:${Math.random().toString(36).slice(2, 10)}`;
 export function useOwnColourEdits(kind: "thread" | "bead", list: InventoryList, panel: ColourPanelState) {
   const { tc, lib, threads, setThreads, brand, setBrand, mine, pickBrand, clearFilters, setSeries } = list;
   const { picked, setPicked, setSheetOpen } = panel;
+  const t = useTranslations("threadsPage");
   const [editing, setEditing] = useState<Editing>(null);
-  const [deleting, setDeleting] = useState<CustomColor | null>(null);
   const [brandAction, setBrandAction] = useState<{ kind: "rename" | "delete"; brand: string } | null>(null);
   const ownOf = (c: CustomColor | null) => c ?? undefined;
 
@@ -52,6 +53,11 @@ export function useOwnColourEdits(kind: "thread" | "bead", list: InventoryList, 
     }
     setThreads((list) => (list ?? []).filter((x) => x.id !== c.id));
     if (picked === c.id) setPicked(null);
+    // no question asked: the toast takes it back
+    showToast(t("deletedToast", { what: `${c.brand} ${c.code}` }), async () => {
+      if (!(await lib.saveThread(c))) return showToast(tc("notSaved"));
+      setThreads((list) => [...(list ?? []).filter((x) => x.id !== c.id), c]);
+    });
   };
   const renameBrand = async (from: string, to: string) => {
     const name = to.trim();
@@ -63,16 +69,23 @@ export function useOwnColourEdits(kind: "thread" | "bead", list: InventoryList, 
     if (brand === from) setBrand(name);
   };
   const deleteBrand = async (b: string) => {
-    const gone = await Promise.all(mine.filter((x) => x.brand === b).map((c) => lib.removeThread(c.id)));
+    const had = mine.filter((x) => x.brand === b);
+    const gone = await Promise.all(had.map((c) => lib.removeThread(c.id)));
     if (gone.some((ok) => !ok)) showToast(tc("notSaved"));
     setThreads((list) => (list ?? []).filter((c) => !(c.kind === kind && c.brand === b)));
     if (brand === b) setBrand(null);
+    // no question asked: the toast puts every colour of the brand back
+    showToast(t("deletedToast", { what: b }), async () => {
+      const kept = await Promise.all(had.map((c) => lib.saveThread(c)));
+      if (kept.some((ok) => !ok)) showToast(tc("notSaved"));
+      setThreads((list) => [...(list ?? []).filter((x) => !had.some((c) => c.id === x.id)), ...had]);
+    });
   };
 
   const brandChoices = (k: "thread" | "bead") => [...new Set([...(brand && k === kind ? [brand] : []), ...(k === "thread" ? BUILT_IN_THREAD_BRANDS : Object.keys(BEAD_CATALOGUES)), ...(threads ?? []).filter((c) => c.kind === k).map((c) => c.brand)])];
 
 
-  return { editing, setEditing, deleting, setDeleting, brandAction, setBrandAction, ownOf, save, remove, renameBrand, deleteBrand, brandChoices };
+  return { editing, setEditing, brandAction, setBrandAction, ownOf, save, remove, renameBrand, deleteBrand, brandChoices };
 }
 
 /** What the Floss and Beads page reads: the list, the colour looked at and the edits of one's own colours, together. */

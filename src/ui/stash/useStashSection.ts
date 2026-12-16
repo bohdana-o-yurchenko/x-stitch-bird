@@ -8,6 +8,17 @@ import { stashOf, stashStore } from "@/editor/stash";
 import { usePlan } from "../projects/useProjects";
 import { useStash } from "./useStash";
 import { useStashSteps } from "./useStashSteps";
+import { showToast } from "../common/PageToast";
+
+/** An entry taken out of the stash with no question: the toast says so, and Undo puts it back as it was. */
+function useTakeOut() {
+  const t = useTranslations("stash");
+  const amount = useAmount();
+  return (item: StashItem, what?: string) => {
+    void stashStore.remove(item.id);
+    showToast(t("deletedToast", { what: what ? `${what} (${amount(item)})` : amount(item) }), () => stashStore.put(item));
+  };
+}
 
 /** "2 skeins · 1 m" — an entry's amount in words. */
 export function useAmount() {
@@ -39,7 +50,8 @@ export function useStashPlan() {
 /** A colour's − and + (and removing all of it when read-only). */
 export function useColourSteps(entry: ColorEntry | undefined, item: Parameters<ReturnType<typeof useStashSteps>>[0]) {
   const steps = useStashSteps(entry?.code ?? "", entry);
-  return { ...steps(item), removeAll: () => stashStore.remove(item.id) };
+  const takeOut = useTakeOut();
+  return { ...steps(item), removeAll: () => takeOut(item, entry?.code ?? item.ref) };
 }
 
 /** Preciosa: the size being added, and what + does for it. */
@@ -55,5 +67,7 @@ export function useFabricPieces(refId: string, plan: ReturnType<typeof usePlan>)
   const [own, setOwn] = useState<{ w: string; h: string } | null>(null);
   const add = (w: number, h: number) => stashStore.put({ id: newPieceId(refId), what: "fabric", ref: refId, w, h });
   const ok = !!own && Number(own.w) > 0 && Number(own.h) > 0 && Number(own.w) <= 1000 && Number(own.h) <= 1000;
-  return { nameOf, lacking, own, setOwn, add, ok, remove: (id: string) => stashStore.remove(id) };
+  const takeOut = useTakeOut();
+  const { items } = useStash();
+  return { nameOf, lacking, own, setOwn, add, ok, remove: (id: string) => { const piece = items?.get(id); if (piece) takeOut(piece); } };
 }

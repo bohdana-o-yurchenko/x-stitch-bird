@@ -231,9 +231,19 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
     },
 
     /** Deleted here and from the account; when it's the pattern last worked on, the editor starts afresh. */
-    async remove(id: string) {
+    async remove(id: string): Promise<(() => Promise<boolean>) | null> {
+      // what comes back with Undo: the pattern, its photo windows and underlay (its older versions don't)
+      const doc = (await draftOf(id)) ?? (await fileOf(id));
+      const { refs, underlay } = await records(id);
       await persistence.patterns.remove(id);
       if (await draftOf(id)) await persistence.draft.clear?.();
+      if (!doc) return null;
+      return async () => {
+        if (!(await persistence.patterns.save(doc, { base: null })).ok) return false;
+        if (refs.length) await persistence.references.save(id, refs);
+        if (underlay) await persistence.underlays.save(id, underlay);
+        return true;
+      };
     },
 
     /**

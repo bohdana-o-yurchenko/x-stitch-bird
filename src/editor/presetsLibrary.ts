@@ -41,6 +41,12 @@ export function dropPreset(id: string): UsesPreset[] {
   return savedPresets();
 }
 
+/** A preset deleted a moment ago, put back as it was; the list as it then is. */
+export function restorePreset(p: UsesPreset): UsesPreset[] {
+  presets.put(p);
+  return savedPresets();
+}
+
 /** My presets once the open database has them (the account's after its first read). */
 export async function syncPresets(): Promise<UsesPreset[]> {
   return clean(await itemsWhenOpen("preset"));

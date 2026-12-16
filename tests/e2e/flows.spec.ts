@@ -624,10 +624,12 @@ test("the Stitches page (SPEC §15.62), laid out as Floss and Beads: built-in on
   // kept for the editor too (signed out: in this browser)
   await expect.poll(async () => (await localRecords<{ name: string }>(page, "special")).map((d) => d.name)).toEqual(["My heart"]);
   await expect(groups).toContainText("Signed out, your own are kept in this browser");
-  // deleted, after asking
+  // deleted with no question: a toast says so, and Undo brings it back
   await view.getByRole("button", { name: "Delete" }).click();
-  await page.getByTestId("confirm-delete").waitFor();
-  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(list.getByTestId("stitch-card")).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(list.getByTestId("stitch-card")).toHaveCount(1);
+  await view.getByRole("button", { name: "Delete" }).click();
   await expect(list.getByTestId("stitch-card")).toHaveCount(0);
 });
 

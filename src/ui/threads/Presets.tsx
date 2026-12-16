@@ -17,7 +17,7 @@ export function PresetList({ picked, mine, like, onPick, onMine }: {
   onMine: (list: UsesPreset[]) => void;
 }) {
   const edits = usePresetEdits();
-  return <PresetListView picked={picked} mine={mine} like={like} onPick={onPick} onRename={(id, name) => onMine(edits.rename(id, name))} onDrop={(id) => onMine(edits.drop(id))} />;
+  return <PresetListView picked={picked} mine={mine} like={like} onPick={onPick} onRename={(id, name) => onMine(edits.rename(id, name))} onDrop={(id) => edits.dropSaid(id, mine, onMine)} />;
 }
 
 /** Save as preset…: a name typed in place, then kept (in the account too, signed in). */
