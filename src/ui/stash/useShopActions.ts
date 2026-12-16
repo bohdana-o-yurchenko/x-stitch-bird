@@ -1,9 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { libraryColor } from "@/core/catalog/catalog";
 import type { ColorEntry } from "@/core/color/colorEntry";
+import { fabricTitle } from "@/core/fabrics/fabrics";
 import { stepsFor, stashId, type BeadStash, type StashItem, type StashStep, type ThreadStash } from "@/core/stash/stash";
 import { wantUnitOf, type WantUnit } from "@/core/stash/wants";
+import { fabricById, ownFabrics } from "@/editor/fabrics";
 import { getColour, receiveOrders } from "@/editor/orders";
 import { snapshot } from "@/editor/projects";
 import { stashStore } from "@/editor/stash";
@@ -51,9 +54,13 @@ export function useGetColour() {
   };
 }
 
-/** What was on its way came: into the stash. */
+/** What was on its way of one colour or fabric came: into the stash. */
 export function useReceive() {
   const tp = useTranslations("projectsPage");
   const run = useChange();
-  return (ids: string[]) => run(() => receiveOrders(ids), () => tp("receivedAllToast", { n: ids.length }));
+  return (ids: string[]) => {
+    const ref = stashStore.get().items?.get(ids[0]!)?.ref ?? "";
+    const e = libraryColor(ref), f = e ? undefined : fabricById(ref, ownFabrics.peek() ?? []);
+    return run(() => receiveOrders(ids), () => tp("receivedToast", { colour: e ? `${e.brand} ${e.code}` : (f ? fabricTitle(f) : ref) }));
+  };
 }

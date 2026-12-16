@@ -156,7 +156,7 @@ export function BuyListsView({ b, plan, project, names, tools, parts, hint = tru
     );
     // the button in one place whatever the state (Ordered → Received), the menu in a column of its own
     const action: ReactNode = got || !canEdit ? null : i.coming
-      ? <Button size="sm" className={s.rowAction} onClick={() => receive([i])} testId="received">{t("received")}</Button>
+      ? <Button size="sm" className={s.rowAction} onClick={() => receive(i)} testId="received">{t("received")}</Button>
       : <parts.ToBuyButtons refId={i.ref} kind={i.kind} need={need} forProject={project ? { id: project.project.id, short: lineOf(i.ref)?.short ?? i.short } : undefined}
         onGot={(how, ok) => ok && how === "buy" && markReceived(i)} />;
     const menu: ReactNode = !canEdit || got ? null
@@ -172,8 +172,7 @@ export function BuyListsView({ b, plan, project, names, tools, parts, hint = tru
   const table = (list: Item[], kind: Kind) => {
     const coming = list.filter((i) => i.coming), buying = list.filter((i) => (i.short > 0 || i.want) && !i.coming);
     return (
-      <FoldCard fold={kind === "thread" ? "buyFloss" : "buyBeads"} title={t(kind === "thread" ? "floss" : "beads")} meta={t("buyMeta", { buy: buying.length, coming: coming.length })} flush
-        actions={canEdit && coming.length > 1 ? <Button size="sm" onClick={() => receive(coming)} testId="received-all">{t("receivedAll")}</Button> : null}>
+      <FoldCard fold={kind === "thread" ? "buyFloss" : "buyBeads"} title={t(kind === "thread" ? "floss" : "beads")} meta={t("buyMeta", { buy: buying.length, coming: coming.length })} flush>
         <ColourTable testId={kind === "thread" ? "buy-floss" : "buy-beads"} edge="card" className={s.buyRows} head={[t("colour"), t("lacking"), t(kind === "thread" ? "skeins" : "packs"), "", ""]}
           rows={list.map(row)}
           foot={kind === "thread" && list.length > 1 ? [t("together"), formatNumber(one(buying.reduce((a, x) => a + x.short, 0)), locale), <b key="s">{buying.reduce((a, x) => a + x.units, 0)}</b>, "", ""] : undefined} />

@@ -67,7 +67,7 @@ export function ColourToOrderView({ stepper, buttons }: { stepper: ReactNode; bu
   );
 }
 
-/** What's on its way of a colour or a piece: 🚚 how much · since when, Received, ⋯ Cancel the order. */
+/** What's on its way of a colour or a piece: 🚚 how much, Received, ⋯ Cancel the order. */
 export function ComingView({ text, label, canEdit, onReceive, onCancel }: { text: string; label: string; canEdit: boolean; onReceive: () => void; onCancel: () => void }) {
   const tp = useTranslations("projectsPage");
   return (

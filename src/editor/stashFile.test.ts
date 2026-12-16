@@ -8,7 +8,7 @@ const { memoryServer } = await import("../../tests/support/memoryAccount");
 // the account's stash before the file comes
 for (const item of [
   { ...emptyThread("dmc:310"), skeins: 2 },
-  { ...emptyThread("dmc:321"), skeins: 1, ordered: { skeins: 2 }, orderedAt: 5 },
+  { ...emptyThread("dmc:321"), skeins: 1, ordered: { skeins: 2 } },
   { ...emptyThread("dmc:666"), skeins: 3 },
   { id: "stash:fabric:a~1", what: "fabric", ref: "fabric:a", w: 35, h: 50 },
   { id: "stash:fabric:a~2", what: "fabric", ref: "fabric:a", w: 50, h: 70 },
@@ -35,7 +35,7 @@ describe("a stash file read in (BACKLOG)", () => {
     const rep = await importStash([...file, piece], "replace", ["thread", "fabric"], new Set(["stash:fabric:a~2"]));
     expect(get("stash:dmc:310")).toMatchObject({ skeins: 1, metres: 2 });
     expect(get("stash:dmc:666")).toBeUndefined();
-    expect(get("stash:dmc:321")).toMatchObject({ skeins: 0, ordered: { skeins: 2 }, orderedAt: 5 });
+    expect(get("stash:dmc:321")).toMatchObject({ skeins: 0, ordered: { skeins: 2 } });
     expect(get("stash:fabric:a~1")).toBeUndefined();
     expect(get("stash:fabric:a~2")).toBeDefined();
     expect(get("stash:fabric:b~9")).toBeDefined();

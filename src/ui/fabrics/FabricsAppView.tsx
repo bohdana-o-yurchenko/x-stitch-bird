@@ -22,7 +22,6 @@ import { FabricPanel } from "./FabricPanel";
 import { FabricShopRow } from "../stash/ShopControls";
 import { Icon } from "../common/Icon";
 
-import { LateOrders } from "../stash/LateOrders";
 import { StashFileMenu } from "../stash/StashFile";
 import type { FabricsPage } from "./useOwnFabricEdits";
 import { AsyncView, Button, ButtonGroup, GroupItem, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
@@ -101,7 +100,6 @@ export function FabricsAppView({ fab }: { fab: FabricsPage }) {
                 {SORTS.map((o) => <option key={o} value={o}>{tt(`sort_${o}`)}</option>)}
               </Select>
             </div>
-            {stitching && <LateOrders />}
             <div className={s.scroll}>
               <AsyncView data={own} failed={failed} fallback={NONE_OWN} errorTitle={tt("unreachable")} retryLabel={tc("tryAgain")} onRetry={() => { setFailed(false); loadOwn(); }}
                 skeleton={shownView === "gallery" ? <TileGridSkeleton min={130} count={24} /> : <RowsSkeleton rows={14} thumb={26} height={44} lines={1} />}>

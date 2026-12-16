@@ -85,12 +85,11 @@ export function useBuyList({ toBuy, plan, project, stash }: {
     void changeOrder(i.ref, i.kind, u, n, project && l ? { id: project.project.id, want: l.want } : undefined);
   };
   const cancel = (i: Item) => void orders.cancel(i.coming!.id, () => t("cancelledToast", { colour: i.label }));
-  const receive = (list: Item[]) => {
-    const ids = list.map((i) => i.coming!.id), refs = new Set(list.map((i) => i.ref));
+  const receive = (i: Item) => {
     // shown at once; not saved — not received
-    setReceived((r) => [...r.filter((x) => !refs.has(x.ref)), ...list]);
-    void orders.receive(ids, () => (list.length === 1 ? t("receivedToast", { colour: list[0]!.label }) : t("receivedAllToast", { n: list.length }))).then((ok) => {
-      if (!ok) setReceived((r) => r.filter((x) => !refs.has(x.ref)));
+    setReceived((r) => [...r.filter((x) => x.ref !== i.ref), i]);
+    void orders.receive([i.coming!.id], () => t("receivedToast", { colour: i.label })).then((ok) => {
+      if (!ok) setReceived((r) => r.filter((x) => x.ref !== i.ref));
     });
   };
 

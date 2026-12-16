@@ -16,7 +16,6 @@ import { EmptyPanel } from "./EmptyPanel";
 import { EmptyState } from "../common/EmptyState";
 import { StashControls } from "../stash/StashControls";
 import { GoTo, ManagerRow } from "../stash/StashManager";
-import { LateOrders } from "../stash/LateOrders";
 import { StashFileMenu } from "../stash/StashFile";
 import { needIn, ShopRow } from "../stash/ShopControls";
 import { Icon } from "../common/Icon";
@@ -124,7 +123,6 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
                   {SORTS.map((o) => <option key={o} value={o}>{t(`sort_${o}`)}</option>)}
                 </Select>
               </div>
-              {stitching && <LateOrders />}
               <div className={s.scroll} data-testid="thread-scroll">
               {/* one's own colours, then the list: the list's place while they come (and while the patterns are read) */}
               <AsyncView data={byPatterns && !uses ? null : threads} failed={failed && !(byPatterns && !uses)} fallback={NONE_OWN}

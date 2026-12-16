@@ -3076,7 +3076,7 @@ Designs: `docs/archive/backlog/queue-and-orders.md` (the logic), `queue-ux.md` (
   earlier project has it, *є, але для «Маки» (№1)* (a link). ⋯ *Відкріпити* (a pin off: the queue decides).
 - **Ordering** (every shopping list): *Замовлено…* opens in the row — the amount preset to what's to buy, − / +,
   skeins or *в метрах*; beads in packs, beads (big ones) or grams (Preciosa); *OK*. It goes **В дорозі** (a table
-  under the list: *Отримано* → into the stash, *Усе отримано*, ⋯ *Скасувати замовлення*). Ordered from one project's
+  under the list: *Отримано* → into the stash, ⋯ *Скасувати замовлення*). Ordered from one project's
   list, what it lacked is pinned to it (📌 *«Ялинка»*); from the all-projects list, the queue decides.
 - **Every change says what it did**, in a toast with *Скасувати* (8 s): *«Маки» — № 1 у черзі · DMC 310 тепер для
   «Маки» (було для «Ялинка»)*, *Замовлено 1 моток DMC 310*, *DMC 310 — у запасах*; the rows that changed flash once;
@@ -3430,7 +3430,7 @@ one, then the diary (§15.91):
 ### 15.94 Buying from the stash; the Stash and Shopping views (2026-12-09; BACKLOG B61, B45)
 One stash; buying is something done to a colour, not a place. Code: `core/stash/wants.ts`, `core/stash/typed.ts`,
 `editor/wants.ts`, `editor/orders.ts` (`getColour`, `getFabric`, `wantColour`, `wantFabric`, `unwant`),
-`ui/stash/StashManager.tsx`, `ui/stash/LateOrders.tsx`, `ui/fabrics/QuickPiece.tsx`.
+`ui/stash/StashManager.tsx`, `ui/fabrics/QuickPiece.tsx`.
 - **Bought or Ordered**: every to-buy row of a shopping list has **Куплено** (straight into the stash — a shop) and
   **Замовлено** (on its way, as before). Fabric too: a bought piece is in the stash at once (the project's, from its
   list).
@@ -3441,9 +3441,7 @@ One stash; buying is something done to a colour, not a place. Code: `core/stash/
   ordered for no project show there on their way.
 - **On its way, on the colour**: in the Stash view the 🚚 chip opens *Отримано · Скасувати замовлення*; the colour's
   panel has the same as buttons.
-- **Orders' dates**: a stash entry's `orderedAt` (the first order of those on their way; optional). Orders on their
-  way over 14 days (or from before dates were kept): one quiet line atop Floss, Beads and Fabrics (stitching) — *2
-  замовлення в дорозі з 18 лист. — прийшло?* *Усе отримано*, ✕ for this visit.
+- **No order dates** (removed 2026-12-16): no *since ‹date›*, no *arrived?* line, no *Received all*; *Received* is per row.
 - **Ctrl+Z** (⌘Z) takes back what the toast says was done, while it shows — not from a field being typed in.
 - **Views** of Floss, Beads and Fabrics, stitching: **Галерея · Запаси · Покупки** (designing: *Галерея · Стисло*).
 - **Запаси** (the Stash view; it was *Стисло*): each row's − and + as before (§15.86); the amount between them is typed
@@ -3454,7 +3452,7 @@ One stash; buying is something done to a colour, not a place. Code: `core/stash/
   *Змінено N кольорів · Скасувати все*. On its way: the 🚚 chip opens *Отримано · Скасувати замовлення*.
 - **Покупки** (the Shopping view; `ui/stash/ShopControls.tsx`): a tinted line says the amounts are what's bought, not
   what's there; by default only what matters — what projects lack, what's on the list, what's on its way (*Купити й в
-  дорозі (N)* · *Увесь каталог*). A row: *бракує 2 м · для «Маки»* or *у вашому списку*; 🚚 *2 мотки · з 3 груд.* with
+  дорозі (N)* · *Увесь каталог*). A row: *бракує 2 м · для «Маки»* or *у вашому списку*; 🚚 *2 мотки* with
   **Отримано** and ⋯ *Скасувати*; then *купити − [1] + мот.* and **Куплено** / **Замовлено**. The amount starts at what
   projects lack; changing it puts the colour on the shopping list (0 takes it off). Fabric: projects that lack a piece
   (and how big), pieces on the list, pieces on their way; a size (the one a project needs first, then the usual cuts),

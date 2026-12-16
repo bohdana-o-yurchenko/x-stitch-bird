@@ -38,10 +38,8 @@ describe("bought or ordered; the shopping list by hand (BACKLOG B61)", () => {
     expect(stash()).toEqual([]);
     expect(wants()).toHaveLength(1);
 
-    const before = Date.now();
     await getColour("order", "dmc:310", "thread", { skeins: 1 });
     expect(stash()[0]).toMatchObject({ skeins: 0, ordered: { skeins: 1 } });
-    expect(stash()[0]!.orderedAt).toBeGreaterThanOrEqual(before);
     expect(wants()).toEqual([]);
   });
 

@@ -38,7 +38,7 @@ function ColourToOrder({ refId, kind, need, canEdit }: { refId: string; kind: "t
   return <ColourToOrderView stepper={<ToBuyStepper refId={refId} kind={kind} need={need} canEdit={canEdit} />} buttons={canEdit && <ToBuyButtons refId={refId} kind={kind} need={need} orderOnly />} />;
 }
 
-/** What's on its way of a colour or a piece: 🚚 how much · since when, Received, ⋯ Cancel the order. */
+/** What's on its way of a colour or a piece: 🚚 how much, Received, ⋯ Cancel the order. */
 export function Coming({ item, label, canEdit, onReceived }: { item: ThreadStash | BeadStash | FabricStash; label: string; canEdit: boolean; onReceived?: (ok: boolean) => void }) {
   const c = useComing(item, label, onReceived);
   return <ComingView text={c.text} label={label} canEdit={canEdit} onReceive={c.receive} onCancel={c.cancel} />;

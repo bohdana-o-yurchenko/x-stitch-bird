@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { libraryColor } from "@/core/catalog/catalog";
 import type { BeadStash, FabricStash, ThreadStash } from "@/core/stash/stash";
 import type { FabricWant } from "@/core/stash/wants";
 import { wantId, wantUnitOf } from "@/core/stash/wants";
-import { formatDate } from "../kit";
 import { cutChoices } from "./shopMath";
 import { useOrders } from "./useOrders";
 import { useWants } from "./useWants";
@@ -36,16 +35,14 @@ export function useToBuy(refId: string, kind: "thread" | "bead", need: number) {
   return { label, unit, n, change, get };
 }
 
-/** What's on its way of a colour or a piece: how much · since when, Received, Cancel the order. */
+/** What's on its way of a colour or a piece: how much, Received, Cancel the order. */
 export function useComing(item: ThreadStash | BeadStash | FabricStash, label: string, onReceived?: (ok: boolean) => void) {
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
-  const locale = useLocale();
   const orders = useOrders();
   const what = item.what === "fabric" ? `${item.w} × ${item.h} ${t("cm")}` : Object.entries(item.ordered ?? {}).map(([k, v]) => tp(`unit_${k}`, { n: v })).join(" + ");
-  const since = item.orderedAt ? t("since", { date: formatDate(item.orderedAt, "dayShort", locale) }) : null;
   return {
-    text: [what, since].filter(Boolean).join(" · "),
+    text: what,
     receive: () => void orders.receive([item.id], () => tp("receivedToast", { colour: label })).then((ok) => onReceived?.(ok)),
     cancel: () => void orders.cancel(item.id, () => tp("cancelledToast", { colour: label })),
   };

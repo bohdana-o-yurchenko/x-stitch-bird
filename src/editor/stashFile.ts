@@ -27,7 +27,7 @@ function added(a: ThreadStash | BeadStash, b: ThreadStash | BeadStash): StashIte
 
 /** The amounts of `b` in `a` (its order kept; the file's note, else the one there). */
 function replaced(a: ThreadStash | BeadStash, b: ThreadStash | BeadStash): StashItem {
-  const keep = { ...(a.ordered ? { ordered: a.ordered, ...(a.orderedAt ? { orderedAt: a.orderedAt } : {}) } : {}), ...(b.note ?? a.note ? { note: b.note ?? a.note } : {}) };
+  const keep = { ...(a.ordered ? { ordered: a.ordered } : {}), ...(b.note ?? a.note ? { note: b.note ?? a.note } : {}) };
   return { ...b, ...keep } as StashItem;
 }
 

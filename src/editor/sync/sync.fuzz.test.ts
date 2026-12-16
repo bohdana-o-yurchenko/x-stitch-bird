@@ -103,7 +103,7 @@ async function run(seed: number, mode: "add" | "mixed") {
         await d.engine.apply("stash", id, "stash.step", [of, "skein", k, DMC]);
         added.set(ref, (added.get(ref) ?? 0) + k);
       } else {
-        await d.engine.apply("stash", id, "stash.order", [of, { skeins: 1 }, 1_000]);
+        await d.engine.apply("stash", id, "stash.order", [of, { skeins: 1 }]);
         ordered.set(ref, (ordered.get(ref) ?? 0) + 1);
       }
     } else {

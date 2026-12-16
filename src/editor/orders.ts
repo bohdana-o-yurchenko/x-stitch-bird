@@ -54,7 +54,7 @@ async function both(stash: Promise<boolean>, projectId: string | null, change: (
  * `want`: the list's entry it was bought from, off the list.
  */
 export async function getFabric(how: "order" | "buy", projectId: string | null, ref: string, w: number, h: number, want?: string): Promise<Undo | null> {
-  const piece: FabricStash = { id: newPieceId(ref), what: "fabric", ref, w, h, ...(how === "order" ? { ordered: true as const, orderedAt: Date.now() } : {}) };
+  const piece: FabricStash = { id: newPieceId(ref), what: "fabric", ref, w, h, ...(how === "order" ? { ordered: true as const } : {}) };
   const undo = snapshot({ stash: [piece.id], ...(projectId ? { projects: [projectId] } : {}), ...(want ? { wants: [want] } : {}) });
   return both(stashStore.change([piece], []), projectId, (q) => {
     // a piece is its fabric: the project goes on it (its count kept when that was over two)
@@ -94,7 +94,7 @@ export async function getColour(how: "order" | "buy", ref: string, kind: "thread
   const pin = forProject ? Math.min(forProject.short, amountOf(entry, amount)) : 0;
   return both(
     // relative (B68 §7.3): an order or a purchase on two devices counts twice, as it happened
-    stashStore.applyMany([{ id: entry.id, change: how === "order" ? "stash.order" : "stash.add", args: how === "order" ? [ofEntry(entry), amount, Date.now()] : [ofEntry(entry), amount] }]),
+    stashStore.applyMany([{ id: entry.id, change: how === "order" ? "stash.order" : "stash.add", args: [ofEntry(entry), amount] }]),
     forProject && pin > 0 ? forProject.id : null,
     (q) => ({ ...q, pins: { ...(q.pins ?? {}), [ref]: Math.round(((q.pins?.[ref] ?? 0) + pin) * 10) / 10 } }),
     undo,
@@ -136,7 +136,7 @@ export async function changeOrder(ref: string, kind: "thread" | "bead", unit: st
   if (n === was) return null;
   const undo = snapshot({ stash: [entry.id], ...(forProject ? { projects: [forProject.id] } : {}) });
   const by = amountOf(entry, { [unit]: n - was } as OrderAmount);
-  return both(stashStore.applyMany([{ id: entry.id, change: "stash.order", args: [ofEntry(entry), { [unit]: n - was }, Date.now()] }]), forProject?.id ?? null, (q) => {
+  return both(stashStore.applyMany([{ id: entry.id, change: "stash.order", args: [ofEntry(entry), { [unit]: n - was }] }]), forProject?.id ?? null, (q) => {
     const pin = Math.round(Math.min(forProject!.want, Math.max(0, (q.pins?.[ref] ?? 0) + by)) * 10) / 10, pins = { ...(q.pins ?? {}) };
     if (pin > 0) pins[ref] = pin;
     else delete pins[ref];

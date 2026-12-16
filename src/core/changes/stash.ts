@@ -51,20 +51,20 @@ export const stashAdd = change({
   },
 });
 
-/** More on its way (ordered) — `at`: when (made once with the change, so redoing it gives the same). */
+/** More on its way (ordered). */
 export const stashOrder = change({
   kind: "stash",
-  writes: { ordered: "relative", orderedAt: "derived" },
-  run(item: StashItem | null, of: StashOf, more: Record<string, number>, at: number) {
+  writes: { ordered: "relative" },
+  run(item: StashItem | null, of: StashOf, more: Record<string, number>) {
     const from = colour(item, of);
-    return from ? kept(addOrdered(from, more as never, at)) : "nothing";
+    return from ? kept(addOrdered(from, more as never)) : "nothing";
   },
 });
 
 /** What was on its way came: into the stash. */
 export const stashReceive = change({
   kind: "stash",
-  writes: { ...AMOUNTS, ordered: "relative", orderedAt: "derived" },
+  writes: { ...AMOUNTS, ordered: "relative" },
   run(item: StashItem | null) {
     if (!item || item.what === "fabric" || !item.ordered) return "nothing";
     return kept(receive(item));
@@ -74,7 +74,7 @@ export const stashReceive = change({
 /** The order was cancelled: nothing on its way any more. */
 export const stashCancelOrder = change({
   kind: "stash",
-  writes: { ordered: "set", orderedAt: "derived" },
+  writes: { ordered: "set" },
   run(item: StashItem | null) {
     if (!item || item.what === "fabric" || !item.ordered) return "nothing";
     return kept(cancelOrder(item));
