@@ -49,14 +49,14 @@
   bases (§15.67) — this also closed the old **B3** (bead packs in the shopping list) and **B24** (floss usage
   rework, plastic and wooden bases).
 
-**2026-12-01 – 03** (v2.5.1 and dev, not released)
+**2026-12-01 – 03** (v2.5.1; the rest released in v3.0.0)
 - Login on the preview environment fixed.
 - Fabrics: each catalogue fabric has its DMC colour (§15.69) — this also closed the old **B4** (a pattern's fabric
   name and type).
 - My stash and Projects: kits, what's in the stash, what to buy (§15.70–15.89) — the main part of the old **B27**.
 - Focusing the search bar on Floss, Beads or Fabrics selects its text, so typing replaces it.
 
-**2026-12-08** (dev, not released)
+**2026-12-08** (released in v3.0.0)
 - **B32** A cut of fabric is «відріз» in Ukrainian everywhere, not «шматок».
 - **B33** Projects: «Статус», grouping «за статусом».
 - **B34** Beads page: the search hint is "Code or name" (no DMC).
@@ -142,7 +142,7 @@
 - **Fabrics, simpler**: no material (the type says it), no article number in one's own fabrics — the catalogue keeps
   Zweigart's, for ordering; ids by maker, fabric and count (`fabric:zweigart-lugana-25/101`) (SPEC §15.69).
 
-**2026-12-09 – 10** (`offline-first` branch, not released; plan and decisions: `docs/b68-architecture-audit.md`)
+**2026-12-09 – 10** (released in v3.0.0; plan and decisions: `docs/b68-architecture-audit.md`)
 - **B68** Local-first: every page reads and writes a database in this browser (one per owner), and a sync engine sends
   the changes behind — every action shows at once, nothing is lost offline or on a failed save. Merging: each change is
   a named one, redone on the server's copy when the item changed elsewhere (tested with a fuzz of three devices). On
@@ -161,7 +161,7 @@
 - Safety before the release: stash saves retried, never dropped; record cleaners keep fields a newer app added; a
   length limit on every text field.
 
-**2026-12-14** (`offline-first` branch, not released; plan: `docs/archive/quick-wins-plan.md`)
+**2026-12-14** (released in v3.0.0; plan: `docs/archive/quick-wins-plan.md`)
 - **QW1** *You're offline* said once per tab, only when going from online to offline — no longer after every
   navigation.
 - **QW2** Shopping view of Floss / Beads / Fabrics: anything can be marked ordered, not only what's needed (the view
@@ -173,7 +173,7 @@
 - **QW7** Progress while the app is saved for offline and while an update downloads (6 files at a time, 3 tries).
 - **QW8** The installed app on Vercel works offline (it behaved as not installed).
 
-**2026-12-14** (`offline-first` branch, not released; plan: `docs/archive/premobile-plan.md`)
+**2026-12-14** (released in v3.0.0; plan: `docs/archive/premobile-plan.md`)
 - **The fabric rework**: a project is stitched on one field — `fabric.from` says kit, stash or got for it alone; a stash
   piece *is* its fabric; another count or base redoes the floss and says so with Undo; over one / over two for linen and
   evenweave; the base's own thickness (SPEC §15.88).
@@ -182,7 +182,7 @@
 - **B58**, two points: what a project is really stitched on ("14 ct plastic in the pattern, 16 ct wood used"), and a
   custom wooden base ordered for it, listed on Shopping like other orders.
 
-**2026-12-14 – 15** (`offline-first` branch, not released)
+**2026-12-14 – 15** (released in v3.0.0)
 - **The Shopping page deleted** (mobile-plan 1.13); a project's To buy and the stash Shopping views stay.
 - **Chart hints** stay inside the chart; a tap shows them (mobile 3.2).
 - **The editor's fabric, either / or**: the side panel's Fabric is Generic *or* From the catalogue, never both; a real
@@ -191,7 +191,7 @@
   fabric in the editor shows its colour.
 - **B57**: the checklist looks like the other tables on the project page; the fabric row of a custom item fixed.
 
-**2026-12-16** (`offline-first` branch, not released; plan: `REDESIGN-TABLES-PLAN.md`, SPEC §15.106)
+**2026-12-16** (released in v3.0.0; plan: `REDESIGN-TABLES-PLAN.md`, SPEC §15.106)
 - **Notes** (release plan 4, its notes half): one note per floss colour, bead colour or fabric — its own record, kept
   when the stash is emptied, synced, in the stash CSV (not in `.xbird`); in the panel, above *More about*, and in the
   Stash and Ordering rows.
@@ -206,3 +206,13 @@
 - A project's maker picked from the list saves at once; the fabric card has no source chip.
 - Stash view: no table heads; the + amounts biggest first.
 - Seen tips re-read before the daily tip: none shown again after a slow start or one seen on another device.
+
+**2026-12-16** (v3.0.0 – v3.0.1, released)
+- **B70** Vercel's functions run in the Neon database's region.
+- **Offline-first tested** on two laptops and a tablet.
+- **Help and guides** brought up to the final screens: stitcher mode, sync, offline, the installed app, conflicts;
+  the help pages read offline.
+- A project sometimes stuck on *Reading the pattern* with no materials — fixed (`useFreshNeeds`).
+- **Library audit**: no Russian libraries (`docs/library-audit.md`).
+- v3.0.1: on Ordering, an ordered row moves to *On its way* with a stash filter on; the rows slide to their places,
+  clipped to the list (Chrome; Safari is BACKLOG §1).

@@ -2,15 +2,15 @@
 
 > What is **not built yet**. What *is* built is in `SPEC.md`; where it lives in the code, in `ARCHITECTURE.md`.
 > When an item is built: describe it in SPEC (its own §15.x), then move it out of here to `DONE.md`.
-> Rearranged 2026-12-15 into before / after the next release (`dev` after v2.5.1 is not released yet). Section
-> numbers (§15.x) are SPEC's.
+> Rearranged 2026-12-16 after v3.0.1 into the next release (v3.1, the mobile view) and after it. Section numbers
+> (§15.x) are SPEC's.
 
 **Effort** (one person with the assistant, tests included): **XS** a few hours · **S** about a day · **M** 2–4 days ·
 **L** 1–2 weeks · **XL** several weeks. **Files**: anything that changes `.xbird` files or stored data follows
 RELEASING.md's compatibility rules (optional fields only, or ask first).
 
 **How this file is ordered.** Two lists:
-1. **Before the next release** — what the mobile view needs first, and the mobile view itself.
+1. **Next release** — the bugs that must make it, and the mobile view.
 2. **After the next release** — everything else, roughly from "do first" to "most out of scope".
 
 Then the details of the older items. What's built is in `DONE.md`, oldest first.
@@ -24,21 +24,23 @@ publishes no colour lists at all — so the reply decides B25's Kreinik colours 
 
 ---
 
-## 1. Before the next release
+## 1. Next release — v3.1: the mobile view
 
-### Release plan (decided 2026-12-16)
-Release the **web**: fabrics, projects, stash, offline-first. The mobile view is **next week** (not enough budget to finish
-it now; leave it off or as placeholders, no half-built UI shipped). In this order:
+Decided 2026-12-16, after v3.0.1. The bugs below **must** make it; the mobile view is the release's main feature.
 
-**Must (data safety, trust)**
-2. DONE **B70** — Vercel functions region = Neon region (XS, free; sync makes more requests).
-3. ~~**Seen tips saved in the account**, not only the browser (reappearing tips are jarring).~~ done (2026-12-16), `DONE.md`
-1. DONE  **Test offline-first thoroughly** — 2 laptops + a tablet. Start with B69's "found while implementing" list (a false
-   conflict when two devices order the same colour; a tombstone purged after 90 days never reaching a long-offline device).
-4. DONE **Help page and guides** — last, once the screens are final (the tables, notes, finishing and deletes changed)._
-5. DONE floating bug: sometimes when i open an existing project it says 'reading the pattern' and no info shows up related to the materials. why??? 
-i could not figure out the STR 
-6. **Check in Safari: Ordering's rows drawn over the toolbar** (found after v3.0.1) — on Floss / Beads / Fabrics,
+### Must: bugs found after v3.0
+1. **Sync after two devices worked offline** (found 2026-12-16) — two devices change things offline, then go online.
+   Each lists the other's changes as waiting (the sync panel's device list), but they don't arrive, and there is no
+   button to push it along. First find out which it is: they really don't arrive (no pull on reconnect, a stuck cursor
+   or outbox, a conflict that never settles) or only the status / progress bar is wrong. Then: **Sync now** in the
+   sync panel (the mobile view needs it too: pull to refresh and Me's Sync now → `recordStore.reload()` →
+   `engine.wake()`), and a two-device e2e that goes offline on both (`sync.spec`). — S–M
+2. **Sign out, then in as another account on the same device** — does any data get mixed or corrupted? Check: the
+   per-owner databases (`xbird-u-<id>`, `xbird-guest` and its adoption — patterns follow the person across sign-in /
+   out), localStorage keys (`core/storageKey.ts`), the sync engine's cursor and outbox, the service worker's caches,
+   the account hint. Above all: changes from account A still waiting offline must never be pushed as B's. Result: an
+   e2e (A → out → B → out → A, with changes waiting) and a fix if anything is wrong. — S
+3. **Check in Safari: Ordering's rows drawn over the toolbar** (found after v3.0.1) — on Floss / Beads / Fabrics,
    Ordering, pressing Ordered: while the rows slide, the list flickers above the list head and the tools (search,
    filters). Fixed in Chrome only: the rows are clipped to the list (`.scroll` in `threads/threads.module.css` with
    `view-transition-group: contain`, its name inline `LIST_SLIDES`, `::view-transition-group-children(materials-list)
@@ -47,81 +49,52 @@ i could not figure out the STR
    lift the head and tools above the rows as Projects does with its bars. Related: CSS modules rename
    `view-transition-name`, so `globals.css`' `app-bar` / `status-rail` / `page-footer` rules match nothing in a build —
    check Projects in Safari and in a production build too. — XS–S
+4. **Help screenshots smaller** — `public/help` is 8.5 MB of PNGs (39 per language). Since the help reads offline,
+   every browser tab saves one language's pictures (~4 MB) and the installed app all of them — on a phone too. Convert
+   to WebP (or compress the PNGs) in `scripts/help-shots.mjs`; `HelpPages` reads the size from the PNG header
+   (`shotSize`) and `help.test.ts` checks `.png` — both follow the new format. — S
+5. **The e2e failing since v3.0.0** — `flows.spec` "Floss: the whole catalogue…" (expects > 400 rows; the list is
+   windowed at 50), "Fabrics, In my designs" (the click times out); `sync.spec` "Keep theirs on a colour to buy"
+   (flaky). Fix or rewrite them before the mobile work, so they don't hide its regressions. — XS–S
+6. when i iimport xsd file (or oxs) and some floss is of unknown brand right now it shows me a dialog for me to chose: own custom brand or numbered organizer. 
+   the issue is. the app doesn't tell me what exact floss is unknown. so i am forced to make the decision blindly. it's not user frieldly. 
+7. also i am forced to mark the note on the project statuses on every new device. so the tips are not properly saved after all. 
+8. lol. the patterns page has the same layout as projects (3 items 'in focus') yet it never shows more than one
 
-Done 2026-12-16 (`DONE.md`): order dates and the late-orders notice removed · the tables redesign (SPEC §15.106) ·
-notes on colours and fabrics · deletes with Undo · finishing at once with kit leftovers (SPEC §15.107).
+### Left from the v3.0 deploy (RELEASING, migrations 011–012)
+- If not done yet: **5** backfill headers (`POST /api/admin/backfill` as admin until `left` is 0) · **6** roles (give
+  yourself *stitch* on the admin page, then whoever else should have it) · **7** sign in on two devices, edit, see it
+  arrive.
+- **Later**, once rollback to v2.5.1 is off the table: move `db/later/013_drop_old_tables.sql` into `db/migrations/`
+  and run the migrate command against production (it refuses while an old row isn't copied — re-run 011 then).
 
-### Prod deploy order (migrations 011–012)
-1. **Rehearse** on a Neon branch made from production: run the migrations there, open the app against it, check your
-   patterns, floss, presets and tips are all there.
-2. **Migrate production**, with production's env loaded: `node scripts/db/migrate.mjs --target <prod host>` → applies
-   `011_records.sql` and `012_roles.sql` (one transaction each; a failure changes nothing).
-3. **Deploy** the app right after (merge to the production branch). The old app works on the new schema meanwhile.
-4. **Re-run 011** to catch what the old app saved between steps 2 and 3:
-   `delete from schema_migrations where name = '011_records.sql';` then step 2's command again (the newer wins).
-5. **Backfill headers**: signed in as admin, `POST /api/admin/backfill` until `left` is 0.
-6. **Roles**: every account has *design*; you too — give yourself *stitch* on the admin page (admins no longer get it
-   by default), then to whoever else should have it.
-7. **Check**: sign in on two devices, edit something, see it arrive.
-8. **Later**, once rollback to v2.5.1 is off the table: move `db/later/013_drop_old_tables.sql` into `db/migrations/`
-   and run step 2's command (it refuses while an old row isn't copied — re-run 011 then).
+### The main feature: the mobile view — B69
+Projects, progress, the stash and ordering on phones and tablets, in the browser and in the app Chrome installs on
+Android — same data, sync and server; no editor and no Patterns page on mobile. The why and the inventory:
+`docs/mobile-parity-audit.md`; the how, step by step: **`docs/mobile-parity-plan.md`** (Stage 0 done).
+1. **D — refresh the mockups**, then approve them. The canvas predates the tables redesign (SPEC §15.106–107):
+   Gallery / Stash / Ordering, a project's readiness strip, the finishing table, notes, deletes with Undo — redraw
+   those screens to match. — S
+2. **P0** guardrails → **P1** the kit adapts to touch (sheets, action sheets, stacked tables, swipes, pull to
+   refresh, bottom bar) → **P2.5** → **P4** the shell → **P5** the screens → **P6** gestures, layout, speed. — L
+3. **The person's real-phone checks** (mobile-plan 1.12, 3.8): install, offline days, the share sheet, Google sign-in
+   in the app, rotate / split screen, low storage.
 
-Rollback: redeploy v2.5.1 — the schema change only adds, so it runs; what was saved in the new app meanwhile (floss,
-presets…) stays in `user_items`, unseen by it until the next deploy.
+Done when: `parity.test.ts` has every pair, the specs are green on desktop, phone and tablet, and every row of the
+audit's §2 is ticked.
 
-**Cheap, if time allows**: B68's SPEC description · NOTICE.md credits. (Library audit done.)
-
-**Next week**: the mobile view, tested perfectly (`mobile-parity-*`).
-Done: finished plans moved to `docs/archive/`.
-
----
-
-**Older list (kept for reference)**
-
-6. **Help screenshots smaller** (S) — `public/help` is 8.5 MB of PNGs (39 per language). Since the help reads offline,
-   every browser tab saves one language's pictures (~4 MB) and the installed app all of them. Convert to WebP (or
-   compress the PNGs) in `scripts/help-shots.mjs`; `HelpPages` reads the size from the PNG header (`shotSize`) and
-   `help.test.ts` checks `.png` — both follow the new format.
-7. there is an issue with syncing. i have 2 devices. i do some chnages in each of them offline. then go online. each device clearely sees the changes to be synced (it mentions them in the list of devices)
-8. but they are not laoded yet. and i do not have the sync button to force the sync. maybe it's just the progress bar issue. 
-
-test logging out and in into a different account on the same device. will any data get corrupted?
-
-
-The stash / projects / shopping work and the mobile view (`dev` after v2.5.1, not released yet). The plan:
-**`docs/mobile-plan.md`**.
-
-**Before the mobile view**
-- ~~**Library audit** — check the libraries the app uses: no Russian ones !!!~~ Done 2026-12-16: none found, see `docs/library-audit.md`.
-- DONE **B70 Server next to the database — important, don't forget.** Check that Vercel's functions run in the same region
-  as the Neon database (Vercel project settings → Functions → region; Neon project → region). Today it isn't set in
-  the code (no `regions` / `preferredRegion`). Every account request pays the distance twice — and B68's sync makes
-  more of them. Free to check; if they differ, move the functions' region (audit §19; mobile-plan 1.0). — XS
+### If time allows
+- **B68, the description** — describe it in SPEC (its own §15.x): the local database and sync, the sync status,
+  offline when installed, the app as one document. — S
 - **NOTICE.md**
   - Credit **Dimensions, Avrora and CXC**: the lists were given by a contributor (ask her name or handle), with her
     consent to use them.
   - Write down where the base **`dmc.json`** comes from: not recorded. Its colours are the widely shared stranded list
     (the same set as the MIT-licensed `sharlagelfand/dmc` and CrossStitchCreator). For a clean record, re-measure it
     later from DMC's skein photos like the other lines.
-- **B68, the description** — describe it in SPEC (its own §15.x): the local database and sync, the sync status,
-  offline when installed, the app as one document. — S
-- DONE **B67 Test projects and the stash by real use.** It probably won't be very friendly at first; actual use will show
-  what to change. — ongoing
-- **B7** The installed app opens `.xbird` / `.oxs` files from the computer — optional, the desktop side of the inbox
+- **B7** The installed app opens `.xbird` / `.oxs` files from the computer — the desktop side of the inbox
   (mobile-plan 2.8) — S
-
-**The mobile view — B69** (projects, progress, the stash, shopping; same data model, sync engine and server)
-- The mobile UI for phones and tablets in the browser and in the app Chrome installs on Android (no APK of our own for
-  now), no editor and no Patterns page on mobile, files shared to the app (a pattern → a new project or attach; a
-  progress file → into a project). Decided 2026-12-14: React Native, an APK of our own and billing (B62) are not
-  needed for it.
-- **Rework the generated mobile UI** — as built it isn't usable:
-  - features: barebone — hardly anything can be done in the app;
-  - visuals: ugly; menus: ugly;
-  - the layout is malformed.
-  - Audit and plan (2026-12-15): `docs/mobile-parity-audit.md`, `docs/mobile-parity-plan.md`; Stage 0 first: `docs/archive/stage0-thin-views-plan.md` — 100 % parity with the
-    web's stitching side through shared dumb views; bottom tab bar; gestures.
-- The person's real-phone checks (mobile-plan 1.12, 3.8).
+- **B67** Test projects and the stash by real use — ongoing.
 
 ---
 
