@@ -245,7 +245,7 @@ test("3.4: Account — one column of cards: who, the room, this device, the vers
   await expect(page.getByTestId("account-email")).toHaveText("e2e@example.com");
   await expect(page.getByTestId("account-space")).toBeVisible();
   await expect(page.getByTestId("device-card")).toContainText("This device");
-  await expect(page.getByTestId("account-page")).toContainText("пташечка 2.5.1");
+  await expect(page.getByTestId("account-page")).toContainText("пташечка 3.0.0");
   expect((await page.getByTestId("sign-out").boundingBox())!.height).toBeGreaterThanOrEqual(47);
   // Delete asks first, in a sheet; back closes it
   await page.getByTestId("account-delete").click();

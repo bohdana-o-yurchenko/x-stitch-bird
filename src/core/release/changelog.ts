@@ -12,6 +12,30 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: "3.0.0",
+    date: "2026-12-16",
+    uk: [
+      "Працює без інтернету: усе зберігається одразу й синхронізується між пристроями у фоні.",
+      "Застосунок можна встановити: «Цей пристрій» у панелі синхронізації.",
+      "Нова сторінка «Тканини»; у редакторі можна обрати справжню тканину з каталогу.",
+      "DMC Étoile, Light Effects, Satin і муліне CXC; свої нитки й бісер — у серіях.",
+      "Нотатки до кольорів і тканин.",
+      "Схеми тепер «Дизайни».",
+      "Видалення — з «Скасувати»; картинку можна вставити через Ctrl/⌘+V; відкриваються TIFF і HEIC.",
+      "Режим вишивальниці — бета-перегляд.",
+    ],
+    en: [
+      "Works offline: everything is saved at once and synced across your devices in the background.",
+      "Install the app: This device, in the sync panel.",
+      "New Fabrics page; in the editor you can pick a real fabric from the catalogue.",
+      "DMC Étoile, Light Effects, Satin and CXC floss; your own floss and beads in series.",
+      "Notes on colours and fabrics.",
+      "Patterns are now Designs.",
+      "Deletes come with Undo; paste a picture with Ctrl/⌘+V; TIFF and HEIC open.",
+      "Stitcher mode in beta preview.",
+    ],
+  },
+  {
     version: "2.5.1",
     date: "2026-12-01",
     uk: [
