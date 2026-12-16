@@ -30,7 +30,7 @@ export interface OrderRowVM {
   key: string;
   section: "todo" | "way";
   item: OrderItem;
-  dot: "miss" | "way" | "free";
+  dot: "miss" | "way" | "listed";
   line1: string;
   line2: string[];
   /** The part of line 2 about what the order leaves over. */
@@ -101,7 +101,7 @@ export function useColourOrdering(kind: "thread" | "bead", items: readonly Order
     const spare = !r.n || !size ? "" : r.spare > 0 ? t("orderSpare", { a: say.shop(unit, r.n), b: say.measure(kind, r.spare) }) : t("orderNone", { a: say.shop(unit, r.n) });
     const need = say.measure(kind, s.need);
     return {
-      key: `todo:${r.ref}`, section: "todo", item, dot: r.byHand ? "free" : "miss",
+      key: `todo:${r.ref}`, section: "todo", item, dot: r.byHand ? "listed" : "miss",
       line1: r.byHand ? t("onListLine") : whole && size ? t("missingEq", { a: say.measure(kind, r.missing), b: shopped(r.missing) }) : t("missingOne", { a: say.measure(kind, r.missing) }),
       line2: r.byHand ? [t("byHand")] : [
         t("needsLow", { a: kind === "thread" && size ? `${need} · ${shopped(s.need)}` : need }),
@@ -167,7 +167,7 @@ export function useFabricOrdering(items: readonly OrderItem[], stocks: ReadonlyM
     const first = r.stock.lacking[0];
     const what = `${w} × ${h} ${t("cm")}`;
     return {
-      key: r.key, section: "todo", item, dot: r.want ? "free" : "miss",
+      key: r.key, section: "todo", item, dot: r.want ? "listed" : "miss",
       line1: r.want ? t("onListLine") : t("missingOne", { a: pieces(s.lacking.length) }),
       line2: r.want ? [t("byHand")] : [t("needsLow", { a: t("piece", { w: Math.ceil(first!.w), h: Math.ceil(first!.h) }) }), s.smallComing ? t("smallWay") : "", forWhom(s.lacking.map((l) => l.name))].filter(Boolean),
       size: { ...size, onChange: (v) => setSizes((all) => ({ ...all, [r.key]: v })) },
