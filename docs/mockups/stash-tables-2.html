@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Stash and Ordering tables (mockup v3)</title>
+<style>
+:root{--bg:#f4efe6;--panel:#fbf8f2;--surface:#fff;--surface2:#f3ece0;--ink:#2b2620;--muted:#7a7064;--line:#e2d9ca;--line2:#cfc3b0;--accent:#b5452f;--on-accent:#fff;--accent2:#2f5d62;--warn-bg:#fff4d6;--warn-line:#ebd28e;--warn:#e0a526;--danger:#b3261e;--danger-bg:#fbe8e6;--success:#2f8a52;--strong:#2b2620;--on-strong:#fff;--r:8px;--rl:12px;
+ --sel:color-mix(in srgb,var(--accent) 11%,var(--panel));--meter:color-mix(in srgb,var(--accent) 82%,var(--ink));--meter-soft:color-mix(in srgb,var(--meter) 40%,var(--surface))}
+:root[data-theme="olive"]{--bg: #eef0e5;--panel: #f7f8f0;--surface2: #e8ebdb;--ink: #252a1d;--muted: #6a705b;--line: #dce0cc;--line2: #c4cab0;--accent: #56682a;--accent2: #7a4a2a;}
+:root[data-theme="royal"]{--bg: #eceff5;--panel: #f6f8fc;--surface2: #e3e8f2;--ink: #1e2330;--muted: #626a7e;--line: #d8deea;--line2: #bec7d9;--accent: #2a4c9c;--accent2: #2f6b62;}
+:root[data-theme="rose"]{--bg: #f6edf0;--panel: #fcf7f9;--surface2: #f1e3e8;--ink: #2d2228;--muted: #7b6770;--line: #ebd9e0;--line2: #d8c0ca;--accent: #b03a6c;--accent2: #2f5d62;}
+:root[data-theme="dark"]{--bg: #21222c;--panel: #282a36;--surface: #323445;--surface2: #2f3140;--ink: #f2f2ec;--muted: #9aa1c4;--line: #3a3d50;--line2: #4e5270;--accent: #bd93f9;--on-accent: #1d1e27;--strong: #6272a4;--on-strong: #fff;--accent2: #8be9fd;--sel: color-mix(in srgb, var(--accent) 16%, var(--panel));--warn: #f1c453;--danger: #ff6e6e;--success: #50fa7b;}
+:root[data-theme="black"]{--bg: #000000;--panel: #0b0b0b;--surface: #161616;--surface2: #121212;--ink: #f5f5f5;--muted: #9c9c9c;--line: #262626;--line2: #3d3d3d;--accent: #f5f5f5;--on-accent: #000000;--strong: #5a5a5a;--on-strong: #fff;--accent2: #d0d0d0;--sel: color-mix(in srgb, var(--accent) 14%, var(--panel));--warn: #e8c15a;--danger: #ff6e6e;--success: #4ade80;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif;padding:0 32px 80px}
+.topbar{position:sticky;top:0;z-index:50;display:flex;gap:14px;align-items:center;padding:10px 0;margin:0 -32px 14px;padding-left:32px;padding-right:32px;background:var(--bg);border-bottom:1px solid var(--line)}.topbar b{font:600 18px Georgia,serif;margin-right:auto}.topbar label{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}.topbar select{height:30px;border:1px solid var(--line2);border-radius:6px;background:var(--surface);color:var(--ink);padding:0 8px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}.seg button{padding:5px 14px;font-size:13px;background:var(--surface);color:var(--ink);border:0;cursor:pointer}.seg button.on{background:var(--accent);color:var(--on-accent)}
+h2{font:600 22px Georgia,serif;margin:44px 0 2px;border-top:2px solid var(--line2);padding-top:18px}h3{margin:26px 0 8px;font-size:15px}
+.lead{color:var(--muted);margin:0 0 10px;max-width:110ch}.callout{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:8px 12px;margin:0 0 10px;max-width:110ch;font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin:8px 0 0}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--rl);overflow:hidden}
+.row{position:relative;display:grid;align-items:center;gap:12px;padding:0 46px 0 14px;height:56px;border-top:1px solid var(--line)}.row.head{height:34px;background:var(--surface2);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.row:first-child{border-top:0}
+.stashgrid{grid-template-columns:200px minmax(280px,1fr) 400px}.stashgrid.head span:last-child{text-align:right}.stashgrid .sg{justify-self:end;align-self:stretch;align-content:center}.stashgrid .pcs{align-self:stretch}
+.nw{white-space:nowrap}.empty{color:var(--muted)}.muted{color:var(--muted);font-size:12px}
+.sw{width:36px;height:36px;border-radius:6px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);flex:none}.sw.round{border-radius:50%}
+.who{display:flex;gap:10px;align-items:center;min-width:0}.who b{display:block}.who small{color:var(--muted);font-size:12px}
+.mb{display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);color:var(--muted);place-items:center;font-size:15px;line-height:1;cursor:pointer;z-index:3}.mb:hover{background:var(--surface);color:var(--ink);border-color:var(--line2)}.row:hover .mb,.lc:hover .mb,.row:focus-within .mb,.lc:focus-within .mb,.hov .mb{display:grid}
+.id{font:600 11px ui-monospace,monospace;background:var(--ink);color:var(--bg);border-radius:4px;padding:1px 5px;white-space:nowrap}
+.note{font-size:12px;color:var(--muted);display:flex;gap:7px;align-items:center;height:57px;overflow:hidden}.notes{display:flex;flex-direction:column}.notes .nh{height:34px}
+.tag{display:inline-flex;gap:4px;align-items:center;font-size:12px;border-radius:99px;padding:2px 9px;background:var(--surface2);white-space:nowrap}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:6px;height:28px;background:var(--surface);box-sizing:border-box}.step i{font-style:normal;width:26px;text-align:center;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;height:100%}.step b{min-width:54px;text-align:center;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;justify-content:center;height:100%}
+.btn{height:28px;padding:0 11px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:6px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;line-height:1;box-sizing:border-box;white-space:nowrap}.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.btn.soft{background:color-mix(in srgb,var(--accent2) 14%,var(--surface));border-color:transparent;color:var(--accent2)}.btn.pr{transform:scale(.95);filter:brightness(.9)}.btn.done{background:var(--meter);border-color:var(--meter);color:var(--on-accent)}
+/* dots: same language as the meter */
+.dt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;font:700 11px/1 system-ui;font-style:normal;vertical-align:middle;color:var(--on-accent)}
+.dt.ok{background:var(--meter)}.dt.way{background:color-mix(in srgb,var(--meter) 16%,var(--surface));color:var(--meter);box-shadow:inset 0 0 0 1.5px var(--meter);font-size:12px}.dt.miss{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 50%,transparent)}.dt.free{background:var(--surface2);color:var(--muted)}
+/* the meter */
+.mc2{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center}.trk2{display:flex;gap:2px;width:150px;height:8px;border-radius:4px;overflow:hidden;flex:none}.trk2 i{display:block;height:100%}.s-have{background:var(--meter)}.s-way{background:repeating-linear-gradient(45deg,var(--meter) 0 3px,var(--meter-soft) 3px 6px)}.s-miss{background:color-mix(in srgb,var(--ink) 12%,var(--surface))}
+.ml{font-size:12.5px;line-height:1.25;white-space:nowrap}.ml b{font-weight:600}.ml small{display:block;color:var(--muted);font-size:11.5px}
+/* the stash control */
+.sg{display:grid;grid-template-columns:170px 112px 170px;align-items:center;gap:6px}
+.cap{display:inline-flex;align-items:center;border-radius:99px;padding:3px;gap:0;white-space:nowrap}.cap .sgn{font-style:normal;font-weight:700;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;flex:none;font-size:16px;line-height:1}
+.cap.take{background:var(--surface2);justify-self:end}.cap.take .sgn{color:var(--muted)}.cap.add{background:color-mix(in srgb,var(--accent) 12%,var(--panel));justify-self:start}.cap.add .sgn{color:var(--accent)}.cap.off{opacity:.3}
+.cap .opts{display:inline-flex;gap:1px;max-width:0;opacity:0;overflow:hidden;transition:max-width .2s cubic-bezier(.2,.8,.2,1),opacity .12s}.cap.take .opts{margin-right:2px}.cap.add .opts{margin-left:2px}
+.sg:hover .cap:not(.off) .opts,.cap.open:not(.off) .opts{max-width:170px;opacity:1}
+.cap .o{padding:4px 9px;border-radius:99px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink);transition:background .12s,transform .12s;cursor:pointer}.cap .o:hover,.cap .o.hv{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.2);transform:translateY(-1px)}.cap.add .o.hv{color:var(--accent)}.cap .o.pr{background:var(--accent);color:var(--on-accent);transform:scale(.94);box-shadow:none}.cap.take .o.pr{background:var(--ink);color:var(--bg)}
+.mid{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}.amt{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:650;cursor:text}.amt .n{font-size:22px;letter-spacing:-.01em}.amt .un{font-size:12px;font-weight:500;color:var(--muted)}.amt .l1{display:inline-flex;align-items:baseline;gap:4px}.amt.two{display:flex;flex-direction:column;align-items:center;line-height:1.1}.amt .ex{font-size:11.5px;color:var(--muted);font-weight:500}.amt.mt .n{color:var(--line2)}.amt.up .n,.amt.up .ex{color:var(--accent)}.amt:hover .n{text-decoration:underline dotted;text-underline-offset:5px}
+.delta{position:absolute;top:-14px;right:-8px;font-size:11px;font-weight:700;color:var(--on-accent);background:var(--accent);border-radius:99px;padding:1px 7px;box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:nowrap;z-index:2}
+.flashrow,.flashrow2{background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.pcs{display:flex;gap:6px;align-items:center;justify-content:flex-end}.pw{position:relative;display:inline-flex}
+.pc{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);border-radius:8px;padding:4px 8px;background:var(--surface);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}.pc .x{font-style:normal;font-size:11px;color:var(--line2);margin-left:2px}.pcs:hover .pc .x,.pc.hvx .x{color:var(--muted)}.pc.hvx .x{color:var(--danger)}
+.pc.lk{background:var(--surface2);border-color:transparent}.pc.sm{color:var(--muted);border-style:dashed}.pc.more{background:var(--surface2);border-color:transparent;color:var(--muted)}.pc.new{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.pcadd{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:4px 11px;font-size:13px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--accent);font-weight:600;white-space:nowrap}.pcadd.hv{background:var(--accent);color:var(--on-accent)}
+.pop{position:absolute;right:0;top:34px;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:4px;min-width:190px}.pop div{padding:6px 10px;border-radius:6px;font-size:13px;display:flex;justify-content:space-between;gap:12px;white-space:nowrap}.pop div.hv{background:var(--sel)}.pop div.dis{opacity:.4}.pop div.danger{color:var(--danger)}.pop small{color:var(--muted)}.pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}.pop.static{position:static;display:inline-block}
+/* ordering */
+.owrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:18px;align-items:stretch}.owrap.nonotes{grid-template-columns:minmax(0,1fr)}
+.lc{background:var(--surface);border-left:1px solid var(--line);border-right:1px solid var(--line);border-top:1px solid var(--line)}.lc.first{border-top-left-radius:12px;border-top-right-radius:12px}.lc.last{border-bottom:1px solid var(--line);border-bottom-left-radius:12px;border-bottom-right-radius:12px}
+.rc{font-size:12px;color:var(--muted);display:flex;gap:7px;align-items:center;padding:0 2px;overflow:hidden}
+.lc.r2{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:14px;align-items:center;padding:0 46px 0 14px;height:60px}.lc.sec{height:36px;display:flex;align-items:center;gap:8px;padding:0 46px 0 14px;background:var(--surface2);font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}.lc.sec .cnt{background:var(--surface);border-radius:99px;padding:0 8px;font-size:11px;color:var(--ink)}.lc.sec .hint{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400}
+.st1{font-weight:650}.st2{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st2 .sp{color:var(--meter)}
+.act{display:flex;gap:8px;align-items:center;justify-content:flex-end;white-space:nowrap}
+.lc.foot2{display:flex;align-items:center;gap:14px;padding:0 46px 0 14px;height:52px;background:var(--panel);box-shadow:0 -6px 10px -8px rgba(0,0,0,.25)}.lc.foot2 b{font-size:14px}.lc.foot2 .grow{flex:1;color:var(--muted);font-size:12px}
+.lc.flash{background:color-mix(in srgb,var(--accent) 8%,var(--surface))}.lc.leaving{opacity:.4}
+/* gallery */
+.gl{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);align-items:center}.gl span{display:inline-flex;gap:6px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,169px);gap:10px;padding:14px}
+.tile{width:169px;height:196px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--rl);padding:8px;position:relative;background:var(--panel)}.tile .big{flex:1;min-height:0;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}.tile .big.round{flex:none;width:96px;height:96px;border-radius:50%;margin:20px auto 0}.tile .big.round+.foot{margin-top:auto}
+.tile b{display:block}.tile small{color:var(--muted);font-size:12.5px;display:block}.tile .id{position:absolute;top:6px;left:6px}.foot{padding:8px 2px 0;display:flex;align-items:center;gap:6px}.ft{flex:1;min-width:0}.foot b{margin:0;font-size:14px}
+.notelist{padding:12px 14px;margin:0;list-style:none;display:grid;gap:6px;font-size:12px;color:var(--muted)}.notelist li{display:flex;gap:7px;align-items:center}
+/* anatomy cards */
+.anat2{display:grid;grid-template-columns:1fr;gap:6px 40px;padding:16px 18px}.anat2>div{display:grid;grid-template-columns:480px minmax(0,60ch);gap:16px;align-items:center;min-height:62px}.anat2 small{color:var(--muted);font-size:12px}.anat2 .box{position:relative;display:flex;justify-content:flex-end}.anat2 h4{grid-column:1/-1;margin:6px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.mx{display:grid;grid-template-columns:160px 220px 420px 1fr;gap:10px 18px;align-items:center;padding:6px 18px 16px}.mx .hd{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:10px 0 2px;border-bottom:1px solid var(--line)}.mx>div{min-height:44px;display:flex;align-items:center}.mx .why{font-size:12px;color:var(--muted)}.mx .raw{font-size:12px;line-height:1.35}
+.lg{display:flex;flex-wrap:wrap;gap:8px 22px;padding:12px 18px;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}.lg i.sw2{display:inline-block;width:22px;height:7px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.frames{display:grid;gap:14px;padding:14px 18px}.frm{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:start}.frm .cap2{font-size:12px;color:var(--muted)}.frm .cap2 b{color:var(--ink);display:block;margin-bottom:2px}.frm .body{position:relative}.frm h4{margin:4px 0 0;grid-column:1/-1;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.toast{display:inline-flex;gap:14px;align-items:center;background:var(--strong);color:var(--on-strong);border-radius:10px;padding:10px 16px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.3);margin-top:10px}.toast u{font-weight:700;cursor:pointer}
+.ctxs{display:flex;flex-wrap:wrap;gap:18px 26px;padding:14px 18px}.ctx{display:grid;gap:8px;align-content:start;min-width:230px}.ctx small{color:var(--muted);font-size:12px;max-width:260px}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid color-mix(in srgb,var(--on-accent) 40%,transparent);border-top-color:var(--on-accent);border-radius:50%}
+</style></head><body>
+<div class="topbar"><b>Stash and Ordering — v3</b>
+<label>Language <span class="seg" id="langSeg"><button data-l="en" class="on">EN</button><button data-l="uk">UK</button></span></label>
+<label>Theme <select id="themeSel"></select></label></div>
+<div id="app"></div>
+<script>
+let lang="en";
+/* ---------- words ---------- */
+const FORMS={skein:{en:["skein","skeins"],uk:["моток","мотки","мотків"]},pack:{en:["pack","packs"],uk:["пакет","пакети","пакетів"]},piece:{en:["piece","pieces"],uk:["відріз","відрізи","відрізів"]}};
+function plu(n,f){if(lang==="uk"){const a=n%10,b=n%100;if(Number.isInteger(n)){if(a===1&&b!==11)return f[0];if(a>=2&&a<=4&&!(b>=12&&b<=14))return f[1]}return f[2]}return n===1?f[0]:f[1]}
+const num=n=>lang==="uk"?String(n).replace(".",","):String(n);
+const uw=(u,n)=>plu(n,FORMS[u][lang]);
+const Q=(u,n)=>num(n)+" "+uw(u,n);
+const Mm=n=>num(n)+(lang==="uk"?" м":" m");
+const Bd=n=>lang==="uk"?n+" шт":n+(n===1?" bead":" beads");
+const Gr=n=>num(n)+(lang==="uk"?" г":" g");
+const D={
+en:{floss:"Floss",beads:"Beads",fabric:"Fabric",stockHead:"Stock vs. projects",stashHead:"In my stash",
+ sec_todo:"To order",sec_todo_h:"Short, or put on the list by hand",sec_way:"On its way",sec_way_h:"Orders on their way — Received when they arrive",
+ ordered:"Ordered",received:"Received",copy:"Copy list",
+ missing_eq:"Missing {a} ≈ {b}",missing_one:"Missing {a}",on_list:"On my shopping list",by_hand:"added by hand",
+ needs:"needs {a}",Needs:"Needs {a}",after_way:"after the {a} on its way",small_way:"the piece on its way is too small",
+ order_spare:"order {a} → {b} spare",order_none:"order {a} → no spare",way:"{a} on its way",plus_way:"+{a} on its way",covers:"covers the {a} missing",
+ for:"for «{a}»",no_need:"No project needs it",covered:"covered",covered_spare:"covered · {a} spare",small_have:"the piece you have is too small",
+ miss_eq:"missing {a} ≈ {b}",miss_one:"missing {a}",foot_to:"{n} to order · {a}",foot_way:"{n} on their way",
+ m_add:"Add to shopping list",m_rm:"Remove from the list",m_stash:"Remove from my stash",m_change:"Change the amount…",m_cancel:"Cancel the order",
+ t_ordered:"Ordered {a} — {b}",t_received:"Added {a} to {b}",undo:"Undo",add_piece:"+ piece ▾",cm:"cm",other:"Other size…",typecm:"type cm",
+ tip_aside:"set aside for {a}",tip_small:"too small for the project",tip_free:"free piece — ✕ takes it out",tip_menu:"Actions"},
+uk:{floss:"Муліне",beads:"Бісер",fabric:"Тканина",stockHead:"Запас і потреба",stashHead:"У запасах",
+ sec_todo:"Замовити",sec_todo_h:"Бракує або додано вручну",sec_way:"В дорозі",sec_way_h:"Замовлення в дорозі — натисніть «Отримано», коли прийдуть",
+ ordered:"Замовлено",received:"Отримано",copy:"Копіювати список",
+ missing_eq:"Бракує {a} ≈ {b}",missing_one:"Бракує {a}",on_list:"У моєму списку покупок",by_hand:"додано вручну",
+ needs:"треба {a}",Needs:"Треба {a}",after_way:"після {a} в дорозі",small_way:"відріз у дорозі замалий",
+ order_spare:"замовити {a} → запас {b}",order_none:"замовити {a} → без запасу",way:"{a} в дорозі",plus_way:"+{a} в дорозі",covers:"закриває те, чого бракувало: {a}",
+ for:"для «{a}»",no_need:"Жоден проєкт цього не потребує",covered:"вистачає",covered_spare:"вистачає · запас {a}",small_have:"наявний відріз замалий",
+ miss_eq:"бракує {a} ≈ {b}",miss_one:"бракує {a}",foot_to:"{n} замовити · {a}",foot_way:"{n} в дорозі",
+ m_add:"Додати до списку покупок",m_rm:"Прибрати зі списку",m_stash:"Прибрати із запасів",m_change:"Змінити кількість…",m_cancel:"Скасувати замовлення",
+ t_ordered:"Замовлено {a} — {b}",t_received:"Додано {a} до {b}",undo:"Скасувати",add_piece:"+ відріз ▾",cm:"см",other:"Інший розмір…",typecm:"введіть см",
+ tip_aside:"відкладено для {a}",tip_small:"замалий для проєкту",tip_free:"вільний відріз — ✕ прибирає його",tip_menu:"Дії"}
+};
+const t=(k,v)=>(D[lang][k]||k).replace(/\{(\w+)\}/g,(_,x)=>v[x]);
+const CN={"Black":"Чорний","Red":"Червоний","Navy blue":"Темно-синій","Medium brown":"Коричневий","Very dark violet":"Темно-фіолетовий","Bright red":"Яскраво-червоний","Bright green":"Яскраво-зелений","Delft blue dark":"Делфтський синій","White":"Білий","Pewter gray VD":"Темно-сірий","Crystal":"Кришталевий","Gold":"Золотий","Lt. sage green":"Світлий шавлієвий","Rose":"Рожевий","Opal blue":"Опалово-синій","Matte brown":"Матовий коричневий","Bronze":"Бронзовий","Cream":"Кремовий","Silver":"Срібний","Antique white":"Античний білий","Ivory":"Слонова кістка","Natural":"Натуральний","Dark brown":"Темно-коричневий","Light blue":"Світло-блакитний","Dusty pink":"Пудровий рожевий"};
+const nm=s=>lang==="uk"&&CN[s]?CN[s]:s;
+const PN={fox:{en:"Winter fox",uk:"Зимова лисиця"},sampler:{en:"Sampler",uk:"Семплер"},owl:{en:"Owl",uk:"Сова"}};
+const pn=k=>PN[k][lang];
+const cmx=s=>s+" "+t("cm");
+
+/* ---------- the data: ten states, three kinds ---------- */
+const STATES=[
+ ["1","No stash, not needed","Nothing in the stash, no project needs it, no orders."],
+ ["2","Stash only","In the stash, no open project uses it. No orders."],
+ ["3","Stash covers projects","In the stash; enough for the projects. No orders."],
+ ["4","Stash, not enough","Some stash, projects need more. Nothing ordered yet."],
+ ["5","No stash, needed","Nothing in the stash; a project needs it. Nothing ordered yet."],
+ ["6","No stash, 1 order","Nothing in the stash; one order on its way covers it."],
+ ["7","No stash, many orders","Nothing in the stash; 3 separate orders on their way."],
+ ["8","Stash + order covers","Some stash, not enough alone; the order on its way makes up the rest."],
+ ["9","Stash + order, still short","Some stash and an order on its way, and still not enough."],
+ ["10","On the list by hand","Put on the shopping list by hand; no project needs it, nothing in stash, no orders."]
+];
+const USE=[[],[],["fox"],["fox","sampler"],["fox"],["sampler"],["fox","sampler","owl"],["owl"],["fox","owl"],[]];
+const K={
+F:{round:0,size:8,prim:"skein",key:"floss",
+ items:[["310","Black","#1b1b1b"],["321","Red","#b8232b"],["336","Navy blue","#253e63"],["433","Medium brown","#7a4a2a"],["550","Very dark violet","#5b2a6a"],["666","Bright red","#e31d3c"],["700","Bright green","#0f7a3a"],["798","Delft blue dark","#4a65a8"],["blanc","White","#ffffff"],["3799","Pewter gray VD","#3d4244"]],
+ hv:[[0,0],[3,2.5],[2,0],[0,4],[0,0],[0,0],[0,0],[0,4],[0,3],[0,0]],need:[0,0,8,12,14,14,30,12,60,0],ord:[0,0,0,0,0,16,32,8,8,0],use:USE},
+B:{round:1,size:500,prim:"pack",key:"beads",
+ items:[["00030","Black","#222222"],["00050","Crystal","#e8e8f0"],["03105","Gold","#c9a24a"],["10020","Lt. sage green","#a9b99a"],["16A","Rose","#d98c9b"],["20150","Opal blue","#8fb4d8"],["30019","Matte brown","#6b4a35"],["40557","Bronze","#8a5a2b"],["50010","Cream","#efe3c8"],["60080","Silver","#b9bcc2"]],
+ hv:[[0,0],[2,0],[4,30],[0,40],[0,0],[0,0],[0,0],[0,40],[1,0],[0,0]],need:[0,0,1000,220,500,500,2400,220,6000,0],ord:[0,0,0,0,0,500,2500,500,500,0],use:USE},
+T:{round:0,size:1,prim:"piece",key:"fabric",
+ items:[["Aida 14","White","#fbfaf6"],["Aida 14","Antique white","#efe6d2"],["Aida 16","Cream","#f1e8cf"],["Aida 18","Black","#262626"],["Evenweave 28","Ivory","#f2ecdc"],["Linen 32","Natural","#d9c9a8"],["Linen 32","Dark brown","#5a4333"],["Lugana 25","Light blue","#cfdde9"],["Belfast 32","White","#fdfdfb"],["Aida 14","Dusty pink","#e5c3c8"]],
+ need:[0,0,1,1,1,1,1,1,1,0],ord:[0,0,0,0,0,1,3,1,1,0],nl:["","","40 × 40","45 × 45","40 × 40","40 × 40","60 × 60","45 × 45","70 × 70",""],
+ use:[[],[],["fox"],["fox"],["sampler"],["sampler"],["fox","owl"],["owl"],["owl"],[]]}
+};
+const PCS={1:[["50 × 55"]],2:[["40 × 40","fox"],["50 × 55"]],3:[["30 × 30",0,1]],7:[["30 × 30",0,1]],8:[["30 × 30",0,1]]};
+const pcsOf=i=>PCS[i]||[];
+function haveBase(kc,i){return kc==="T"?pcsOf(i).filter(c=>!c[2]).length:K[kc].hv[i][0]*K[kc].size+K[kc].hv[i][1]}
+function smallOnly(kc,i){return kc==="T"&&pcsOf(i).length>0&&pcsOf(i).every(c=>c[2])}
+function status(kc,i){const n=K[kc].need[i],h=haveBase(kc,i),o=K[kc].ord[i];if(!n)return h?"free":null;return h>=n?"ok":(h+o>=n?"way":"miss")}
+const GL={ok:"✓",way:"→",miss:"!",free:"–"};
+const buyTxt=(kc,x)=>kc==="F"?Q("skein",Math.ceil(x/8)):kc==="B"?Q("pack",Math.ceil(x/500)):Q("piece",x);
+const wayTxt=(kc,o)=>kc==="T"?Q("piece",o):kc==="B"?(o%500?Bd(o):Q("pack",o/500)):(o%8?Mm(o):Q("skein",o/8));
+const looseTxt=(kc,n)=>kc==="F"?Mm(n):Bd(n);
+
+/* ---------- the stock meter ---------- */
+function meterRaw(kc,h,n,o,small,needLbl){
+ if(!h&&!n&&!o)return `<span class="empty">—</span>`;
+ if(!n)return `<span class="ml"><b style="color:var(--muted);font-weight:500">${t("no_need")}</b></span>`;
+ const eff=small?0:h,have=Math.min(eff,n),way=Math.min(o,n-have),miss=n-have-way,w=x=>x/n*100;
+ const bar=`<span class="trk2">${have?`<i class="s-have" style="width:${w(have)}%"></i>`:""}${way?`<i class="s-way" style="width:${w(way)}%"></i>`:""}${miss?`<i class="s-miss" style="width:${w(miss)}%"></i>`:""}</span>`;
+ const l1=t("Needs",{a:kc==="F"?Mm(n)+" · "+Q("skein",Math.ceil(n/8)):kc==="B"?Bd(n):(needLbl?cmx(needLbl):Q("piece",n))});
+ const l2=[];
+ if(small)l2.push(t("small_have"));
+ if(o)l2.push(t("plus_way",{a:wayTxt(kc,o)}));
+ if(miss)l2.push(kc==="T"?t("miss_one",{a:buyTxt(kc,miss)}):t("miss_eq",{a:looseTxt(kc,miss),b:buyTxt(kc,miss)}));
+ else if(!o)l2.push(h>n?(kc==="B"&&Math.floor((h-n)/500)?t("covered_spare",{a:Q("pack",Math.floor((h-n)/500))}):kc==="T"?t("covered_spare",{a:Q("piece",h-n)}):t("covered_spare",{a:looseTxt(kc,h-n)})):t("covered"));
+ return `<span class="mc2">${bar}<span class="ml"><b>${l1}</b><small>${l2.join(" · ")}</small></span></span>`;
+}
+const meterRow=(kc,i,ov)=>{ov=ov||{};return meterRaw(kc,ov.have!=null?ov.have:haveBase(kc,i),K[kc].need[i],ov.ord!=null?ov.ord:K[kc].ord[i],ov.small!=null?ov.small:smallOnly(kc,i),K[kc].nl&&K[kc].nl[i])};
+
+/* ---------- the stash control ---------- */
+const UNITS={F:{en:["½ m","1 m","skein"],uk:["½ м","1 м","моток"]},B:{en:["30 beads","pack"],uk:["30 шт","пакет"]},Bp:{en:["1 bead","pack"],uk:["1 шт","пакет"]},Bg:{en:["5 g","10 g","30 beads"],uk:["5 г","10 г","30 шт"]}};
+const DELTA={F:{en:"+1 m",uk:"+1 м"},B:{en:"+1 pack",uk:"+1 пакет"}};
+function capX(sign,o){o=o||{};const ops=UNITS[o.units||o.kc][lang].map((x,i)=>`<span class="o${o.hv===i?" hv":""}${o.pr===i?" pr":""}">${x}</span>`).join("");const opts=`<span class="opts">${ops}</span>`;return `<span class="cap ${sign==="−"?"take":"add"}${o.open?" open":""}${o.off?" off":""}">${sign==="−"?opts+`<i class="sgn">−</i>`:`<i class="sgn">+</i>`+opts}</span>`}
+function hero(n,unit,extra,cls){return `<b class="amt ${cls||""}${extra?" two":""}"><span class="l1"><span class="n">${n}</span><span class="un">${unit||""}</span></span>${extra?`<span class="ex">+ ${extra}</span>`:""}</b>`}
+function heroOf(kc,a,b,cls){const K0=K[kc];if(!a&&!b)return hero("0","","","mt "+(cls||""));if(a>0)return hero(num(a),uw(K0.prim,a),b?looseTxt(kc,b):"",cls);return hero(num(b),kc==="F"?(lang==="uk"?"м":"m"):(lang==="uk"?"шт":"beads"),"",cls)}
+function ctlX(kc,o){o=o||{};const u=o.units||kc;return `<div class="sg"><span style="justify-self:end">${capX("−",{kc,units:u,...(o.take||{}),off:o.empty})}</span><span class="mid">${o.delta?`<span class="delta">${o.delta}</span>`:""}${o.hero}</span><span>${capX("+",{kc,units:u,...(o.add||{})})}</span></div>`}
+function chip(c,o){o=o||{};return `<span class="pc${c[1]?" lk":""}${c[2]?" sm":""}${o.nw?" new":""}${o.hvx?" hvx":""}" title="${c[1]?t("tip_aside",{a:pn(c[1])}):c[2]?t("tip_small"):t("tip_free")}">${cmx(c[0])}${c[1]?" 🔒":`<i class="x">✕</i>`}</span>`}
+function pieceCtl(list,o){o=o||{};const shown=list.slice(0,3),more=list.length-3;
+ const chips=shown.map((c,i)=>{const h=chip(c,{nw:o.nw&&i===o.nw-1,hvx:o.hvx===i});return o.delta&&o.nw&&i===o.nw-1?`<span class="pw"><span class="delta">${o.delta}</span>${h}</span>`:h}).join("")+(more>0?`<span class="pc more" title="${list.slice(3).map(c=>c[0]).join(", ")}">+${more}</span>`:"");
+ return `<div class="pcs">${chips}<span class="pw"><span class="pcadd${o.add?" hv":""}">${t("add_piece")}</span>${o.pop?`<div class="pop">${["30 × 30","40 × 40","50 × 55","60 × 60"].map((x,i)=>`<div class="${i===0?"hv":""}">${cmx(x)}</div>`).join("")}<hr><div>${t("other")} <small>${t("typecm")}</small></div></div>`:""}</span></div>`}
+function stashCtl(kc,i,o){o=o||{};
+ if(kc==="T")return pieceCtl(o.pcs||pcsOf(i),o.just?{nw:1,delta:"+30 × 30"}:{});
+ const hv=o.hv||K[kc].hv[i];return ctlX(kc,{empty:!hv[0]&&!hv[1],hero:heroOf(kc,hv[0],hv[1],o.just?"up":""),delta:o.just?DELTA[kc][lang]:o.delta})}
+
+/* ---------- a colour's cell, with the hidden ⋯ ---------- */
+const who=(kc,i,badge)=>{const it=K[kc].items[i];return `<span class="who"><span class="sw ${K[kc].round?"round":""}" style="background:${it[2]}"></span><span><b>${it[0]}</b><small>${nm(it[1])}</small></span>${badge?`<span class="mb" title="${t("tip_menu")}">⋯</span>`:""}</span>`};
+
+/* ---------- stash view ---------- */
+function stashRow(kc,i,o){o=o||{};
+ const ov=o.ov||{};
+ return `<div class="row stashgrid ${o.flash?"flashrow":""}${o.hov?" hov":""}">${who(kc,i,1)}<div>${meterRow(kc,i,ov)}</div>${stashCtl(kc,i,o)}</div>`}
+function stashTable(kc){
+ const head=`<div class="row head stashgrid"><span>${t(K[kc].key)}</span><span>${t("stockHead")}</span><span>${t("stashHead")}</span></div>`;
+ const rows=K[kc].items.map((_,i)=>stashRow(kc,i,{flash:i===3,just:i===3})).join("");
+ const notes=`<div class="notes"><div class="nh"></div>`+STATES.map((s,i)=>`<div class="note"><span class="id">${kc}-S${i+1}</span><span><b style="color:var(--ink)">${s[1]}.</b> ${s[2]}</span></div>`).join("")+`</div>`;
+ return `<div class="wrap"><div class="card">${head}${rows}</div>${notes}</div>`}
+
+/* ---------- ordering view ---------- */
+const stepper=v=>`<span class="step"><i>−</i><b>${v}</b><i>+</i></span>`;
+function ordLeft(kc,i,sec,o){o=o||{};
+ const K0=K[kc],it=K0.items[i],n=K0.need[i],h=haveBase(kc,i),oo=o.ord!=null?o.ord:K0.ord[i];
+ const listed=i===9,use=K0.use[i];
+ const proj=use.length?t("for",{a:pn(use[0])})+(use.length>1?" +"+(use.length-1):""):"";
+ let rem=Math.max(0,n-h-oo);if(kc==="T")rem=Math.max(1,rem);
+ const units=Math.max(1,Math.ceil(rem/K0.size));
+ let dot,t1,t2=[],act="",badge=0;
+ if(sec==="todo"){
+  if(listed){dot=`<i class="dt free">+</i>`;t1=t("on_list");t2.push(t("by_hand"));badge=1}
+  else{dot=`<i class="dt miss">!</i>`;t1=kc==="T"?t("missing_one",{a:buyTxt(kc,rem)}):t("missing_eq",{a:looseTxt(kc,rem),b:buyTxt(kc,rem)});
+   t2.push(t("needs",{a:kc==="F"?Mm(n)+" · "+Q("skein",Math.ceil(n/8)):kc==="B"?Bd(n):cmx(K0.nl[i])}));
+   if(oo)t2.push(kc==="T"?t("small_way"):t("after_way",{a:wayTxt(kc,oo)}));if(proj)t2.push(proj)}
+  if(kc!=="T"){const spare=units*K0.size-rem;t2.push(`<span class="sp">${spare>0?t("order_spare",{a:Q(K0.prim,units),b:kc==="B"&&spare>=500?Q("pack",Math.floor(spare/500)):looseTxt(kc,spare)}):t("order_none",{a:Q(K0.prim,units)})}</span>`)}
+  const amount=kc==="T"?`<span class="step"><b style="min-width:100px">${cmx("50 × 55")} ▾</b></span>`:stepper(Q(K0.prim,units));
+  act=`${amount}<span class="btn pri${o.pressed?" pr":""}${o.done?" done":""}">${o.busy?`<span class="spin"></span>`:o.done?"✓ "+t("ordered"):t("ordered")}</span>`;
+ }else{
+  dot=`<i class="dt way">→</i>`;t1=t("way",{a:wayTxt(kc,oo)});if(proj)t2.push(proj);if(status(kc,i)==="way"&&i===7)t2.push(t("covers",{a:kc==="T"?buyTxt(kc,n):looseTxt(kc,n-h)}));badge=1;
+  act=`<span class="btn soft${o.pressed?" pr":""}">${o.busy?`<span class="spin" style="border-color:rgba(0,0,0,.2);border-top-color:var(--accent2)"></span>`:t("received")}</span>`;
+ }
+ return `<div class="lc r2${o.cls?" "+o.cls:""}${o.hov?" hov":""}">${who(kc,i,badge)}<span style="min-width:0;display:flex;gap:10px;align-items:center">${dot}<span style="min-width:0"><div class="st1">${t1}</div><div class="st2">${t2.join(" · ")}</div></span></span><div class="act">${act}</div></div>`}
+function secHead(sec,count){return `<div class="lc sec"><span>${t("sec_"+sec)}</span><span class="cnt">${count}</span><span class="hint">${t("sec_"+sec+"_h")}</span></div>`}
+function unitsTodo(kc,i){const K0=K[kc],n=K0.need[i],h=haveBase(kc,i),oo=K0.ord[i];let rem=Math.max(0,n-h-oo);if(kc==="T")rem=Math.max(1,rem);return Math.max(1,Math.ceil(rem/K0.size))}
+function footer(kc,todo,wayN){const sum=todo.reduce((a,i)=>a+unitsTodo(kc,i),0);return `<div class="lc foot2"><b>${t("foot_to",{n:todo.length,a:Q(K[kc].prim,sum)})}</b><span class="grow">${t("foot_way",{n:wayN})}</span><span class="btn">${t("copy")}</span></div>`}
+function compose(cells,notes){const out=cells.map((c,n)=>c.replace('class="lc ',`class="lc ${n===0?"first ":""}${n===cells.length-1?"last ":""}`));
+ return notes?`<div class="owrap">${out.map((c,n)=>c+notes[n]).join("")}</div>`:`<div class="owrap nonotes">${out.join("")}</div>`}
+function ordTable(kc){
+ const TODO=[3,4,8,9],WAY=[5,6,7,8],cells=[],notes=[];
+ const note=(id,i,extra)=>`<div class="rc"><span class="id">${id}</span><span><b style="color:var(--ink)">${STATES[i][1]}.</b> ${STATES[i][2]}${extra||""}</span></div>`;
+ cells.push(secHead("todo",TODO.length));notes.push(`<div class="rc"></div>`);
+ TODO.forEach(i=>{cells.push(ordLeft(kc,i,"todo"));notes.push(note(kc+"-O"+(i+1)+(i===8?"a":""),i))});
+ cells.push(secHead("way",WAY.length));notes.push(`<div class="rc"></div>`);
+ WAY.forEach(i=>{cells.push(ordLeft(kc,i,"way"));notes.push(note(kc+"-O"+(i+1)+(i===8?"b":""),i))});
+ cells.push(footer(kc,TODO,WAY.length));notes.push(`<div class="rc"><span class="id">${kc}-OF</span><span><b style="color:var(--ink)">Footer.</b> What is left to order and its size. Copy list puts "310 ×2, 321 ×1" on the clipboard. No prices here — those exist only in projects.</span></div>`);
+ return `<p class="muted" style="margin:0 0 8px">Not listed in Ordering: states 1–3 (nothing to order, nothing on its way). State 9 is two rows: the part still to order, and the order on its way.</p>`+compose(cells,notes)}
+
+/* ---------- gallery (layout unchanged; dots now speak the meter's language) ---------- */
+function gallery(kc){const K0=K[kc];
+ let h=`<div class="card"><div class="gl"><span><i class="dt ok">✓</i>stash covers the projects</span><span><i class="dt way">→</i>covered once the orders arrive</span><span><i class="dt miss">!</i>still missing</span><span><i class="dt free">–</i>in stash, no project needs it</span><span>no dot — not in stash, not needed</span></div><div class="grid">`;
+ K0.items.forEach((it,i)=>{const s=status(kc,i);h+=`<div class="tile"><span class="id">${kc}-G${i+1}</span><div class="big ${K0.round?"round":""}" style="background:${it[2]}"></div><div class="foot"><span class="ft"><b>${it[0]}</b><small>${nm(it[1])}</small></span>${s?`<i class="dt ${s}" title="${s}">${GL[s]}</i>`:""}</div></div>`});
+ h+=`</div><ul class="notelist">`+STATES.map((s,i)=>{const st=status(kc,i);return `<li><span class="id">${kc}-G${i+1}</span>${s[1]} → ${st?`<i class="dt ${st}">${GL[st]}</i>`:"no dot"}. ${s[2]}</li>`}).join("")+`</ul></div>`;return h}
+
+/* ---------- anatomy: the stash control ---------- */
+function anatControl(){const box=h=>`<span class="box">${h}</span>`;
+ return `<div class="card anat2">
+<h4>Floss and beads — rest shows only − amount +, the units open when the pointer is over the control</h4>
+<div>${box(ctlX("F",{hero:heroOf("F",3,0)}))}<small><b>C1 rest.</b> Round − and +, the amount between. Nothing faded.</small></div>
+<div>${box(ctlX("F",{hero:heroOf("F",3,2.5)}))}<small><b>C1b mixed.</b> Skeins are the big number; loose metres sit under it, small. One part only when the other is 0.</small></div>
+<div>${box(ctlX("F",{hero:heroOf("F",0,3),take:{open:1},add:{open:1}}))}<small><b>C2 hover.</b> The pill is the whole row's height, so the units open even near the buttons, not only on them.</small></div>
+<div>${box(ctlX("F",{hero:heroOf("F",0,3),take:{open:1},add:{open:1,hv:1}}))}<small><b>C3 pointing at a unit.</b> The unit lifts into a chip with a soft shadow.</small></div>
+<div>${box(ctlX("F",{hero:heroOf("F",0,3),take:{open:1},add:{open:1,pr:1}}))}<small><b>C4 pressed.</b> The chip fills with the accent and shrinks a little.</small></div>
+<div>${box(ctlX("F",{hero:heroOf("F",0,4,"up"),delta:DELTA.F[lang]}))}<small><b>C5 just changed.</b> The badge flies from the pressed chip to the amount (~0.4 s), the number rolls and turns accent, then settles. Row tint + toast with Undo as before.</small></div>
+<div>${box(ctlX("F",{empty:1,hero:heroOf("F",0,0)}))}<small><b>C6 empty.</b> The − circle dims and does not open; + works.</small></div>
+<div>${box(`<span class="sg" style="grid-template-columns:auto"><span class="mid">${heroOf("F",0,3)}</span></span>`)}<small><b>C8 read only.</b> No Pro plan: only the amount.</small></div>
+<div>${box(ctlX("B",{hero:heroOf("B",4,30),take:{open:1},add:{open:1}}))}<small><b>C9 beads, by the pack.</b> Packs big, the leftover scrap (30 beads) under it. Units 30 beads · pack. Taking 30 beads with no scrap opens a pack.</small></div>
+<div>${box(ctlX("B",{units:"Bp",hero:heroOf("B",0,40),take:{open:1},add:{open:1}}))}<small><b>C9b big beads.</b> Counted by the piece. Units 1 bead · pack.</small></div>
+<div>${box(ctlX("B",{units:"Bg",hero:hero("12",lang==="uk"?"г":"g"),take:{open:1},add:{open:1}}))}<small><b>C9c sold by weight (Preciosa).</b> Grams. Units 5 g · 10 g · 30 beads.</small></div>
+<h4>Fabric — a piece is an object with a size, so the control shows the pieces</h4>
+<div>${box(pieceCtl([["50 × 55"]]))}<small><b>C10 one free piece.</b></small></div>
+<div>${box(pieceCtl([["40 × 40","fox"],["50 × 55"]],{hvx:1}))}<small><b>C11 locked and free.</b> 🔒 = set aside for a project (tooltip names it). The ✕ of the free one darkens on hover.</small></div>
+<div>${box(pieceCtl([["30 × 30",0,1]]))}<small><b>C12 too small.</b> Dashed, muted: it is there but too small for the project (matches the meter).</small></div>
+<div>${box(pieceCtl([["30 × 30"],["40 × 40"],["50 × 55"],["60 × 60"],["70 × 70"]]))}<small><b>C13 many.</b> Three chips, then +2 (tooltip lists the sizes).</small></div>
+<div><span class="box" style="min-height:240px;align-items:flex-start">${pieceCtl([["50 × 55"]],{add:1,pop:1})}</span><small><b>C14 adding.</b> The usual cuts and Other size…</small></div>
+<div>${box(pieceCtl([["30 × 30"],["50 × 55"]],{nw:2,delta:"+50 × 55"}))}<small><b>C15 just added.</b> The new chip pops with an accent ring and a badge; fades after ~1.5 s.</small></div>
+<div>${box(pieceCtl([]))}<small><b>C16 empty.</b></small></div>
+</div>`}
+
+/* ---------- anatomy: the stock meter ---------- */
+function anatMeter(){
+ const cases=[["M1","Nothing, not needed",0,0,0,"No bar, just a dash."],["M2","Have it, no project needs it",26.5,0,0,"Nothing to measure against: no bar. What I have is in the control."],["M3","Have more than needed",16,8,0,"All solid: everything needed is in my hands. The label says how much is spare."],["M4","Have some, not enough",4,12,0,"Solid = in my hands, empty = still missing. The two add up to the need."],["M5","Have nothing, need it",0,14,0,"All empty: all of it is missing."],["M6","Order will cover it",0,14,16,"All hatched: none in hand, the order covers it."],["M7","Stash + order will cover it",4,12,8,"Solid + hatched fill the bar. Nothing empty."],["M8","Still short even with the order",3,60,8,"Solid, hatched, then a long empty part: that much is still missing."]];
+ let h=`<div class="card"><div style="padding:14px 18px 0;font-size:13px;max-width:115ch"><b>Rule.</b> The whole bar is what open projects need, cut into parts by kind; each part's length is its amount. <b>Solid</b> = in my hands. <b>Hatched</b> = on its way. <b>Empty</b> = still missing. Colour is the theme's accent (a notch darker), never red or green, so it follows the theme and never says the same thing twice. Line 1 = what projects need, as the project tables say it; line 2 = what is left to do, in what a shop sells. What I have is not repeated — it is the big number beside it.<br><b>"Need" counts</b> projects that are stitching, paused, planned, kitting or kitted. <i>Want to stitch</i> and <i>finished</i> are ignored.</div><div class="mx"><div class="hd">Case</div><div class="hd">Numbers (m)</div><div class="hd">Meter</div><div class="hd">Says</div>`;
+ for(const [id,name,hv,nv,ov,why] of cases)h+=`<div><span class="id">${id}</span>&nbsp;<b class="raw">${name}</b></div><div><span class="raw">have <b>${hv}</b> · need <b>${nv}</b> · on its way <b>${ov}</b></span></div><div>${meterRaw("F",hv,nv,ov,false)}</div><div class="why">${why}</div>`;
+ h+=`</div><div class="lg"><span><i class="sw2 s-have" style="display:inline-block"></i>in my hands</span><span><i class="sw2 s-way" style="display:inline-block"></i>on its way</span><span><i class="sw2 s-miss" style="display:inline-block"></i>still missing</span><span>The whole bar = what projects need.</span></div></div>`;return h}
+
+/* ---------- anatomy: row actions ---------- */
+function menu(items,hv){return `<div class="pop static">${items.map((x,i)=>x==="-"?"<hr>":`<div class="${i===hv?"hv":""}${x[1]==="dis"?" dis":""}${x[1]==="danger"?" danger":""}">${x[0]}</div>`).join("")}</div>`}
+function anatActions(){
+ const ctx=(row,m,cap)=>`<div class="ctx"><div class="card" style="width:430px">${row}</div>${m||""}<small>${cap}</small></div>`;
+ const mini=(kc,i,hov)=>`<div class="row" style="grid-template-columns:1fr;border:0">${who(kc,i,1).replace('<span class="who">','<span class="who'+(hov?" hov":"")+'">')}</div>`;
+ const A={add:[t("m_add")],rm:[t("m_rm")],stash:[t("m_stash"),"danger"],change:[t("m_change")],cancel:[t("m_cancel"),"danger"]};
+ return `<div class="card"><div style="padding:12px 18px 0;font-size:13px;max-width:115ch"><b>No column, no layout shift.</b> The ⋯ is a small button at the right end of the row that appears only while the row is hovered or focused; the row keeps a 46 px strip for it, so it never covers a control and nothing moves, and the same menu opens on right-click or a long press anywhere on the row. A row with nothing to do has no badge at all.</div><div class="ctxs">
+${ctx(mini("F",3,0),"","<b>A1 rest.</b> Nothing but the colour.")}
+${ctx(mini("F",3,1),"","<b>A2 row hovered.</b> The ⋯ appears at the right end; nothing moves.")}
+${ctx(mini("F",3,1),menu([A.add,"-",["Remove from my stash","dis"]],0),"<b>A3 Stash row, not on the list.</b> Add to shopping list · Remove from my stash (dimmed when there is nothing in the stash).")}
+${ctx(mini("F",2,1),menu([A.rm,"-",A.stash],0),"<b>A4 Stash row, on the list by hand.</b>")}
+${ctx(mini("F",5,1),menu([A.change,A.cancel],0),"<b>A5 Ordering, On its way.</b> Change the amount… · Cancel the order. This is how a mistaken Ordered is undone (the toast's Undo covers the first seconds).")}
+${ctx(mini("F",9,1),menu([A.rm],0),"<b>A6 Ordering, added by hand.</b> Remove from the list.")}
+${ctx(mini("F",4,0),"","<b>A7 Ordering, needed by a project.</b> No badge: nothing to do here — the need comes from the project.")}
+</div></div>`}
+
+/* ---------- anatomy: what happens after a click ---------- */
+const toast=(txt)=>`<div class="toast"><span>${txt}</span><u>${t("undo")}</u></div>`;
+function anatFlow(){
+ const kc="F",f=(title,desc,body)=>`<div class="frm"><div class="cap2"><b>${title}</b>${desc}</div><div class="body">${body}</div></div>`;
+ const frag=(cells)=>compose(cells);
+ const todoLeft=(extra)=>[secHead("todo",extra.count),...extra.rows];
+ let h=`<div class="card"><div style="padding:12px 18px 0;font-size:13px;max-width:115ch"><b>Two flows, drawn frame by frame.</b> Times are the kit's <i>fast</i>/<i>base</i> durations; reduce-motion makes them instant. Both end in a toast with Undo.</div><div class="frames">
+<h4 style="grid-column:1/-1;margin:4px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px">Ordered — a row moves from To order to On its way</h4>`;
+ h+=f("O1 · press","The button is busy (spinner) while the change is saved. Nothing else moves.",frag([secHead("todo",4),ordLeft(kc,3,"todo",{pressed:1,busy:1}),ordLeft(kc,4,"todo"),footer(kc,[3,4,8,9],4)]));
+ h+=f("O2 · confirm (~0.2 s)","The button turns into ✓ Ordered and the row gets the soft tint.",frag([secHead("todo",4),ordLeft(kc,3,"todo",{done:1,cls:"flash"}),ordLeft(kc,4,"todo"),footer(kc,[3,4,8,9],4)]));
+ h+=f("O3 · moved (~0.3 s)","The row slides into On its way (tinted, then settles); both counts and the footer update; the toast appears.",frag([secHead("todo",3),ordLeft(kc,4,"todo"),secHead("way",5),ordLeft(kc,3,"way",{ord:8,cls:"flash"}),ordLeft(kc,5,"way"),footer(kc,[4,8,9],5)])+toast(t("t_ordered",{a:Q("skein",1),b:"433"})));
+ h+=`<h4 style="grid-column:1/-1;margin:14px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px">Received — the row leaves Ordering, the amount lands in the stash</h4>`;
+ h+=f("R1 · press","Received is busy while saving.",frag([secHead("way",2),ordLeft(kc,5,"way",{pressed:1,busy:1}),ordLeft(kc,6,"way")]));
+ h+=f("R2 · it leaves (~0.2 s)","The row fades and collapses; the section's count drops.",frag([secHead("way",2),ordLeft(kc,5,"way",{cls:"leaving"}),ordLeft(kc,6,"way")]));
+ h+=f("R3 · lands in the stash","In the Stash view the amount rolls up, gets the badge and the row tint; the meter fills. The toast says what was added.",`<div class="card">${stashRow(kc,5,{flash:1,hv:[2,0],delta:"+2",ov:{have:16,ord:0},just:0}).replace('class="row stashgrid flashrow"','class="row stashgrid flashrow"')}</div>`+toast(t("t_received",{a:Q("skein",2),b:"666"})));
+ h+=`</div></div>`;return h}
+
+/* ---------- the page ---------- */
+function render(){
+ let out=`<p class="lead"><b>v3.</b> Gallery · Stash · Ordering for Floss, Beads and Fabric, ten states each. IDs: <span class="id">F-S4</span> = Floss · Stash · state 4 (G gallery, S stash, O ordering). Switch the language and the theme above — every view, control and menu re-renders; descriptions beside the rows stay in English.</p>
+<div class="callout"><b>Scope.</b> Stash lists everything the gallery lists — no default filters. Ordering lists only what needs action. "Need" counts projects that are stitching, paused, planned, kitting or kitted; <i>Want to stitch</i> and <i>Finished</i> are ignored in both. Mobile is out of scope.</div>`;
+ for(const kc of ["F","B","T"]){
+  out+=`<h2>${t(K[kc].key)}</h2><h3>Gallery <span class="id">${kc}-G</span></h3>`+gallery(kc);
+  if(kc==="F")out+=`<h3>Stash control, anatomy <span class="id">C</span></h3>`+anatControl()+`<h3>Stock meter, anatomy <span class="id">M</span></h3>`+anatMeter()+`<h3>Row actions, anatomy <span class="id">A</span></h3>`+anatActions()+`<h3>After a click, frame by frame <span class="id">X</span></h3>`+anatFlow();
+  out+=`<h3>Stash <span class="id">${kc}-S</span></h3>`+stashTable(kc);
+  out+=`<h3>Ordering <span class="id">${kc}-O</span></h3>`+ordTable(kc);
+ }
+ $("app").innerHTML=out;
+ anchors();
+}
+
+function anchors(){const seen=new Set();document.querySelectorAll("#app .id").forEach(e=>{const id=e.textContent.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"");if(!id||seen.has(id))return;seen.add(id);const h=e.closest("h2,h3,.cid,.note,.rc,li,.tile,.frm,.ctx")||e;if(!h.id)h.id=id;h.style.scrollMarginTop="60px"});document.querySelectorAll("#app h2").forEach((h,i)=>{const k="sec-"+["floss","beads","fabric"][i];h.id=k;h.style.scrollMarginTop="60px"})}
+
+const $=id=>document.getElementById(id);
+const THEMES=[["","Sand (default)"],["olive","Olive"],["royal","Royal"],["rose","Rose"],["dark","Dark"],["black","Black"]];
+$("themeSel").innerHTML=THEMES.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");
+$("themeSel").onchange=e=>{if(e.target.value)document.documentElement.dataset.theme=e.target.value;else delete document.documentElement.dataset.theme};
+document.querySelectorAll("#langSeg button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;document.documentElement.lang=lang;document.querySelectorAll("#langSeg button").forEach(x=>x.classList.toggle("on",x===b));render()});
+render();
+</script></body></html>

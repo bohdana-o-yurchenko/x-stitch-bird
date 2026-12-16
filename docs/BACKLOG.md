@@ -38,9 +38,23 @@ it now; leave it off or as placeholders, no half-built UI shipped). In this orde
 
 **Quality**
 4. **Assess the models** (before the tables), then **add notes under the entities** (optional fields only).
-5. **Tables**: draw the designs for every state first. Floss, Beads, Fabrics lists and the tables under the project
+5. **Remove order dates and the late-orders notice** (decided 2026-12-15, `mobile-parity-plan.md`; before the tables —
+   their mockups assume it). No "orders are late — arrived?" banner, no "since ‹date›" on ordered rows, no
+   "Received all"; *Received* stays per row.
+   - **Remove (web):** `stash/LateOrders*.tsx`, `useLateOrders.ts` and their use in `ThreadsAppView` / `FabricsAppView`;
+     `since` in `useShopControls.ts`; `lateOrders` / `LATE_ORDER_DAYS` and the writing of `orderedAt` (`core/stash/stash.ts`,
+     `core/changes/stash.ts`, `editor/orders.ts`, `editor/stashFile.ts`); the *Received all* buttons (`BuyListsView` /
+     `useBuyList`, `useShopActions`).
+   - **Stored data:** `orderedAt` is an optional field — just no longer read or written; older copies keep working, no
+     migration, no `SCHEMA` change; an old value stays in the record untouched (check the cleaner doesn't choke on it).
+     Also drops B69's "two devices ordering the same colour" noise at its source.
+   - **Texts:** `late`, `lateSince`, `later`, `since`, `receivedAll*` out of en + uk.
+   - **Tests:** update `stash.test`, `changes/stash.test`, `buying.test`, `stashFile.test`; e2e that click *Received all*
+     or look for the banner (`layout`, `offline`, `sync`); SPEC where it describes late orders / dates.
+   - Done when: `pnpm tsc --noEmit`, `lint`, `test`, e2e `layout` + the stash / shopping specs are green.
+6. **Tables**: draw the designs for every state first. Floss, Beads, Fabrics lists and the tables under the project
    table; Shopping and Stash modes; the projects tables must not jump (CLS 0). Rework the leftover-floss dialog.
-6. **Help page and guides** — last, once the screens are final.
+7. **Help page and guides** — last, once the screens are final.
 
 **Cheap, if time allows**: B68's SPEC description · NOTICE.md credits · ~~library audit~~.
 
