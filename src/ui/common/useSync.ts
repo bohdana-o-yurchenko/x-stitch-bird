@@ -8,7 +8,7 @@ import { accountSync, type AccountSync } from "@/editor/sync/account";
 import type { SyncEngine, SyncEvent, SyncStatus as Status } from "@/editor/sync/engine";
 import { backfill, type BackfillState } from "@/editor/sync/backfill";
 import { onStashNotSaved } from "@/editor/stash";
-import { dbState, patternEvents } from "@/editor/sync/patternOwner";
+import { dbState, patternEvents, patternsWaiting } from "@/editor/sync/patternOwner";
 import { applyUpdate, NO_COPY, offlineCopy, retrySave, updateReady, watchUpdate, type OfflineCopy } from "../install/offline";
 import { useAccountUser } from "../account/useAccountUser";
 import { useFormat } from "./useFormat";
@@ -244,8 +244,10 @@ export function useSyncStatus(compact?: boolean) {
   // the account being read in full (first, or after a reset): nothing shows on the pages until it's here — its bar under
   // the icon (no word: the slot never grows for it) and the label say how far it has come
   const reading = state !== "offline" && state !== "notSynced" && state !== "attention" ? status.loading : null;
-  const word = state === "offline" ? (status.pending ? t("offlineWaiting", { n: status.pending }) : t("offline"))
-    : state === "notSynced" ? t("notSynced", { n: status.pending })
+  // patterns go up by their own path (not the outbox): counted with it while it can't reach the account
+  const waiting = status.pending + (state === "offline" || state === "notSynced" ? patternsWaiting() : 0);
+  const word = state === "offline" ? (waiting ? t("offlineWaiting", { n: waiting }) : t("offline"))
+    : state === "notSynced" ? t("notSynced", { n: waiting })
     : state === "attention" ? (status.stopped ? t(status.stopped === "session" ? "signInAgain" : "updateApp") : t("problemsN", { n: status.problems }))
     // nothing wrong: a new version waiting, or a question about the download, still says so
     : update ? t("update")
@@ -268,6 +270,13 @@ export function useSyncStatus(compact?: boolean) {
   };
 }
 
+/** What waits, by kind; patterns (their own path, not the outbox) while the account can't be reached. */
+function kindsWaiting(status: Status): [string, number | undefined][] {
+  const kinds: [string, number | undefined][] = Object.entries(status.pendingByKind);
+  const patterns = status.state === "offline" || status.state === "notSynced" ? patternsWaiting() : 0;
+  return patterns ? [["pattern", patterns], ...kinds] : kinds;
+}
+
 /** The panel's state: the problems, a new version waiting, the Reload button, what's stuck. */
 export function useSyncPanel(engine: SyncEngine, status: Status) {
   const problems = engine.problems();
@@ -281,7 +290,7 @@ export function useSyncPanel(engine: SyncEngine, status: Status) {
       setUpdating(true);
       void applyUpdate().catch(() => setUpdating(false));
     },
-    kinds: Object.entries(status.pendingByKind),
+    kinds: kindsWaiting(status),
     // syncing goes by itself: the button only when something is stuck (and trying again could help)
     stuck: status.state === "offline" || status.state === "notSynced" || (status.state === "attention" && !status.stopped),
     wake: () => engine.wake(),

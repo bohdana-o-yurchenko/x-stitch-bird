@@ -3106,6 +3106,7 @@
     "neverSynced": "Ще не синхронізовано",
     "waitingKind": "{kind}: очікує {n}",
     "kinds": {
+      "pattern": "Схеми",
       "stash": "Запаси",
       "want": "Купити",
       "note": "Нотатки",

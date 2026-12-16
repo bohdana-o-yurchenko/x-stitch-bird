@@ -3106,6 +3106,7 @@
     "neverSynced": "Not synced yet",
     "waitingKind": "{kind}: {n} waiting",
     "kinds": {
+      "pattern": "Patterns",
       "stash": "Stash",
       "want": "To buy",
       "note": "Notes",

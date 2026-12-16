@@ -14,7 +14,7 @@ import { cx, ui } from "../common/widgets";
 import panel from "../threads/colourPanel.module.css";
 import s from "./stash.module.css";
 import c from "./stashControls.module.css";
-import { Button, controlClass, RowsSkeleton, Select, TextField } from "../kit";
+import { Button, controlClass, RowsSkeleton, Select, TextArea } from "../kit";
 import { Capsule, type CapsuleOption } from "./StashControlsView";
 import type { useFabricPieces } from "./useStashSection";
 
@@ -47,10 +47,10 @@ export function NoteFieldView({ note, ready, canEdit, onSave }: { note: string; 
     setDraft(null);
   };
   return (
-    <TextField className={s.noteField} maxLength={NOTE} disabled={!ready} aria-label={t("note")} placeholder={t("note")} value={draft ?? note} testId="stash-note-input"
+    <TextArea className={s.noteField} maxLength={NOTE} disabled={!ready} aria-label={t("note")} placeholder={t("note")} value={draft ?? note} testId="stash-note-input"
       onChange={setDraft} onBlur={commit}
       onKeyDown={(e) => {
-        if (e.key === "Enter") e.currentTarget.blur();
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) e.currentTarget.blur();
         else if (e.key === "Escape" && draft !== null) {
           e.stopPropagation();
           setDraft(null);

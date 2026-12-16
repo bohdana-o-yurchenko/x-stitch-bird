@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type InputHTMLAttributes } from "react";
+import { useLayoutEffect, useRef, type InputHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cx } from "./cx";
 import { TEXT_MAX, type ControlSize } from "./control";
 import s from "./field.module.css";
@@ -51,4 +51,21 @@ export function SearchField({ size = "sm", label, placeholder, value, onChange, 
       )}
     </span>
   );
+}
+
+/** A text of several lines (Enter = a new line) that grows to show all of it; measured before paint. */
+export function TextArea({ size = "sm", value, onChange, error, testId, className, ref, maxLength = TEXT_MAX, ...rest }: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange" | "value"> & { testId?: string; error?: boolean; size?: ControlSize; value: string; onChange: (value: string) => void; ref?: React.Ref<HTMLTextAreaElement> }) {
+  const own = useRef<HTMLTextAreaElement>(null);
+  const el = (n: HTMLTextAreaElement | null) => {
+    own.current = n;
+    if (typeof ref === "function") ref(n);
+    else if (ref) (ref as React.RefObject<HTMLTextAreaElement | null>).current = n;
+  };
+  useLayoutEffect(() => {
+    const n = own.current;
+    if (!n) return;
+    n.style.height = "auto";
+    n.style.height = `${n.scrollHeight + n.offsetHeight - n.clientHeight}px`;
+  }, [value]);
+  return <textarea ref={el} rows={2} className={cx(s.control, s.grow, size !== "sm" && s[size], className)} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={error || undefined} data-testid={testId} maxLength={maxLength} {...rest} />;
 }

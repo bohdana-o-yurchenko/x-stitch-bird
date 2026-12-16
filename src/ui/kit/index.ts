@@ -9,7 +9,7 @@ export { Progress } from "./Progress";
 export { Field, FieldLabel } from "./Field";
 export { controlClass, fieldClass, type ControlSize } from "./control";
 export { Select, type SelectOption } from "./Select";
-export { TextField, SearchField } from "./TextField";
+export { TextField, SearchField, TextArea } from "./TextField";
 export { NumberField } from "./NumberField";
 export { DateField, Calendar, formatDay, weekStart, type IsoDay, type CalendarTexts } from "./DateField";
 export { formatDate, formatAgo, formatNumber, formatMoney, currencySign, formatLocale, type DateStyle, type DateValue, type DateOptions } from "./format";

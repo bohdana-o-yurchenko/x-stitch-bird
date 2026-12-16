@@ -72,6 +72,13 @@ export const accountRevs = {
   },
 };
 
+/** Patterns whose changes (or delete) the account hasn't taken yet: for the sync panel. */
+export function patternsWaiting(): number {
+  const ids = new Set(pendingDeletes.all());
+  for (const [id, r] of Object.entries(accountRevs.all())) if (r.pending) ids.add(id);
+  return ids.size;
+}
+
 /**
  * The account's list as this device has it (B69 M9): from the last time it was asked and the pull's pattern rows, so
  * the lists don't wait for the server. Undefined: never read here.
