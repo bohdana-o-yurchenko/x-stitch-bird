@@ -275,10 +275,6 @@
   white-space: nowrap;
 }
 
-.wordWould {
-  color: var(--muted);
-  border-style: dashed;
-}
 /* who got it first (B46): one line — "there is some, for «A» +2", the rest on hover */
 
 /* ordering, in the row (SPEC §15.77): on its way tinted, received green */
@@ -1231,21 +1227,6 @@
 
 /* a colour stitched with another (SPEC §15.78) */
 
-.subList {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-.subList li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-  border-top: 1px solid var(--line);
-}
 
 .pickBar {
   display: flex;
@@ -1621,18 +1602,6 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px 16px;
-}
-.subBest h4,
-.subBrowse h4 {
-  margin: 14px 0 0;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.subBest .subList {
-  margin-top: 4px;
 }
 .subBrowse {
   margin-top: 16px;

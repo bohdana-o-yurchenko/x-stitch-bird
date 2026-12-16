@@ -9,7 +9,7 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - [x] 4 — Ordering view — `tables P4` (tsc, lint, thin, unit; screenshots Sand + Dark)
 - [x] 5 — Project page: materials — `tables P5` (tsc, lint, thin, unit, projects.spec; screenshots Sand + Dark)
 - [x] 6 — Finish dialog: leftovers — `tables P6` (tsc, lint, thin, unit, finish e2e added to projects.spec; screenshots Sand + Dark)
-- [ ] 7 — Replace dialog
+- [x] 7 — Replace dialog — `tables P7` (tsc, lint, thin, unit, replace e2e added to projects.spec; screenshots Sand + Dark)
 - [ ] 8b — Notes under the entities
 - [ ] 8 — Texts, SPEC, docs
 - [ ] 9 — Final verification
@@ -53,6 +53,8 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - P6: `core/projects/leftovers.ts`; beads from a kit are rows too (the old leftovers were floss only). Two needs on one colour are one row (the old code could take it twice).
 - P6: the kit `Stepper` got `size="sm"`, `clamp` and `onValue` (the number can still be typed); beads step by 10.
 - P6: the dialog's finish goes through `useChange` — toast "“Bird” is finished" with Undo (restores the stash and the status).
+- P7: `core/projects/swap.ts` + `useColourPick`; the closest list is 4, those with a free amount first (the makers' charts, close ones, near ones in the stash). Free = the stash less what other projects set aside.
+- P7: the new layout is for any dialog with a colour to replace (also the typed projects' swap); adding a colour keeps the brands' tree and series.
 
 ## Open questions
 

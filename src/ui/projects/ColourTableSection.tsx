@@ -23,7 +23,7 @@ export function ColourTableSection({ lib, kind, pp, all, stash, canEdit, filter,
   return (
     <>
       <ColourTableView kind={kind} vm={c.vm} buying={filter === "buy"} />
-      {c.subFor && <SubDialog kind={kind} need={c.subFor} all={all} own={c.own} onClose={c.closeSub} onPick={c.pickSub} />}
+      {c.subFor && <SubDialog kind={kind} need={c.subFor} all={all} project={pp.project} own={c.own} onClose={c.closeSub} onPick={c.pickSub} />}
     </>
   );
 }

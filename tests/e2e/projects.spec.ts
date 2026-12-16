@@ -286,6 +286,32 @@ test("finishing: one row per colour, used and left linked — the kit first; the
   await expect.poll(() => server.items("stash").has("stash:a14~1")).toBe(false);
 });
 
+test("replacing a colour: its figures, the closest the stash has first, a filtered list, one button — the same swap, with Undo", async ({ page, context }) => {
+  const th = { ref: "dmc:310", brand: "DMC", code: "310", name: "Black", hex: "#000000", metres: 12 };
+  const { server } = await account(context, {
+    projects: [project({ patternId: undefined, sources: { floss: "stash", beads: "stash" }, needs: { threads: [th], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true } })],
+    stash: [{ id: "stash:anchor:403", what: "thread", ref: "anchor:403", skeins: 0, metres: 4 }],
+  });
+  await page.goto(URL);
+  await page.getByTestId("row-floss").getByTestId("from").click();
+  await page.getByRole("menuitem", { name: "Replace with another colour…" }).click();
+  await expect(page.getByTestId("sub-replaced")).toContainText("needs 12 m · 2 skeins · in my stash 0 m · short 12 m");
+  const closest = page.getByTestId("sub-pick");
+  await expect(closest.first()).toContainText("Anchor 403");
+  await expect(closest.first()).toContainText("4 m free");
+  await expect(page.getByTestId("sub-use")).toBeDisabled();
+  await page.getByTestId("sub-search").fill("zzzz");
+  await page.getByTestId("sub-clear").click();
+  await page.getByTestId("sub-in-stash").check();
+  await expect(page.getByTestId("sub-all").locator("[data-row]")).toHaveCount(1);
+  await closest.first().click();
+  await expect(page.getByTestId("sub-summary")).toHaveText("Stitch with Anchor 403 — 4 m in stash, still short 8 m");
+  await page.getByTestId("sub-use").click();
+  await expect.poll(() => (server.items("project").get(ID) as { subs?: object })?.subs).toEqual({ "dmc:310": "anchor:403" });
+  await toast(page).getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => (server.items("project").get(ID) as { subs?: object })?.subs ?? null).toBeNull();
+});
+
 test("deleting a project asks first, says so in a toast, and Undo brings it back with every day of its progress", async ({ page, context }) => {
   const server = new SyncServer();
   server.savePattern(BIRD);
