@@ -124,12 +124,119 @@ function share(event) {
   return true;
 }`;
 
-/** For any visit: nothing saved; offline, one page saying so and to install the app. */
-export function tinyServiceWorkerScript(): string {
-  return `// пташечка — offline in a browser tab (B68 §14).
+/** Downloading ahead, the same in both workers. */
+const downloadScript = () => `
+// a page reached through a redirect can't answer a navigation as it is; a file that fails is tried again twice (a
+// blip on a phone's network, a busy server) before the whole save gives up (quick wins QW7, QW8)
+const TRIES = ${JSON.stringify(TRIES)};
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function download(url) {
+  for (let i = 0; ; i++) {
+    try {
+      const res = await fetch(url, { cache: "no-cache" });
+      if (!res.ok) throw new Error(url + ": " + res.status);
+      return res.redirected ? new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers: res.headers }) : res;
+    } catch (e) {
+      if (i + 1 >= TRIES.length + 1) throw e;
+      await pause(TRIES[i]);
+    }
+  }
+}
+
+// a few at a time: hundreds of requests at once can fail on their own (a browser's limit, a server's)
+async function inPool(jobs, size) {
+  let next = 0;
+  const run = async () => {
+    while (next < jobs.length) await jobs[next++]();
+  };
+  await Promise.all(Array.from({ length: Math.min(size, jobs.length) }, run));
+}
+`;
+
+/** What a browser tab keeps of the help to read it offline (its pages, the files they use, their pictures). */
+export interface HelpCopy {
+  /** The build's id: names the saved copy. */
+  version: string;
+  /** Each language's help pages (`/en/help`, `/en/help/draw`, …). */
+  pages: Record<string, string[]>;
+  /** Each language's screenshots (`/help/en/draw.png`, …). */
+  pictures: Record<string, string[]>;
+}
+
+/** The help pages in a language: the contents, then every page. */
+export const helpPagesIn = (locale: string) => [`/${locale}${PAGES.help.path}`, ...HELP_PAGES.map((p) => `/${locale}${PAGES.help.path}/${p}`)];
+
+/** A tab's saved help is named this, then the version (not CACHE_PREFIX: that's the installed app's, swept with it). */
+export const HELP_CACHE_PREFIX = "help-xbird-";
+
+/**
+ * For any visit: the help, saved for offline in the languages of the windows open as the worker installs (any other
+ * offline: the network); any other page offline: one page saying so and to install the app.
+ */
+export function tinyServiceWorkerScript(help?: HelpCopy): string {
+  return `// пташечка — offline in a browser tab (B68 §14)${help ? `; version ${help.version}` : ""}.
 ${offlinePageScript()}
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+${downloadScript()}
+const HELP = ${JSON.stringify(help ?? { version: "", pages: {}, pictures: {} })};
+const HELP_PREFIX = ${JSON.stringify(HELP_CACHE_PREFIX)};
+const HELP_CACHE = HELP_PREFIX + HELP.version;
+const HELP_PAGES = new Set(Object.values(HELP.pages).flat());
+const BUILD = "/_next/static/";
+// the build's files a page or a style names (in a page's data too, where quotes come escaped)
+const named = (text) => text.match(/\\/_next\\/static\\/[^"'\\\\\\s)?#]+/g) || [];
+
+// the languages to save: those of the windows open now (the one that brought the worker), else every one
+async function helpLanguages() {
+  const all = self.clients && self.clients.matchAll ? await self.clients.matchAll({ includeUncontrolled: true, type: "window" }).catch(() => []) : [];
+  const open = Object.keys(HELP.pages).filter((l) => all.some((c) => c.url && new URL(c.url).pathname.split("/")[1] === l));
+  return open.length ? open : Object.keys(HELP.pages);
+}
+
+// whatever can be saved is: a file that fails is left out (the help reads without it), never the worker
+async function saveHelp() {
+  const languages = await helpLanguages();
+  if (!languages.length) return;
+  const cache = await caches.open(HELP_CACHE);
+  const files = new Set(languages.flatMap((l) => HELP.pictures[l] || []));
+  await inPool(languages.flatMap((l) => HELP.pages[l]).map((url) => async () => {
+    try {
+      const res = await download(url);
+      for (const f of named(await res.clone().text())) files.add(f);
+      await cache.put(url, res);
+    } catch (e) {
+      // left out
+    }
+  }), ${POOL});
+  const styles = new Set();
+  const save = (list) => inPool(list.map((url) => async () => {
+    try {
+      const res = await download(url);
+      if (url.endsWith(".css")) for (const f of named(await res.clone().text())) if (!files.has(f)) styles.add(f);
+      await cache.put(url, res);
+    } catch (e) {
+      // left out
+    }
+  }), ${POOL});
+  await save([...files]);
+  // the fonts the styles name
+  await save([...styles]);
+}
+
+async function helpSaved(path) {
+  return (await (await caches.open(HELP_CACHE)).match(path, { ignoreVary: true })) || null;
+}
+
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
+  event.waitUntil(saveHelp().catch(() => {}));
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const older = (await caches.keys()).filter((k) => k.startsWith(HELP_PREFIX) && k !== HELP_CACHE);
+    await Promise.all(older.map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
 // taking over from the full one when the app was uninstalled: the page asks, in case it's left waiting
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "skip-waiting") self.skipWaiting();
@@ -138,10 +245,18 @@ ${inboxScript()}
 self.addEventListener("fetch", (event) => {
   if (share(event)) return;
   const request = event.request;
-  if (request.method !== "GET" || request.mode !== "navigate") return;
+  if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  event.respondWith(fetch(request).catch(() => offlinePage(url.pathname)));
+  const path = url.pathname.length > 1 ? url.pathname.replace(/\\/+$/, "") : url.pathname;
+  if (request.mode === "navigate") {
+    // the help: the network's (the newest), else the saved one
+    if (HELP_PAGES.has(path)) event.respondWith(fetch(request).catch(async () => (await helpSaved(path)) || offlinePage(path)));
+    else event.respondWith(fetch(request).catch(() => offlinePage(path)));
+    return;
+  }
+  // the files a saved help page uses, offline
+  if (HELP.version && (path.startsWith(BUILD) || path.startsWith("/help/"))) event.respondWith(fetch(request).catch(async () => (await helpSaved(path)) || Response.error()));
 });
 `;
 }
@@ -169,22 +284,7 @@ const THUMB = (p) => p.startsWith("/api/patterns/") && p.endsWith("/preview") &&
 ${offlinePageScript()}
 ${inboxScript()}
 
-// a page reached through a redirect can't answer a navigation as it is; a file that fails is tried again twice (a
-// blip on a phone's network, a busy server) before the whole save gives up (quick wins QW7, QW8)
-const TRIES = ${JSON.stringify(TRIES)};
-const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-async function download(url) {
-  for (let i = 0; ; i++) {
-    try {
-      const res = await fetch(url, { cache: "no-cache" });
-      if (!res.ok) throw new Error(url + ": " + res.status);
-      return res.redirected ? new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers: res.headers }) : res;
-    } catch (e) {
-      if (i + 1 >= TRIES.length + 1) throw e;
-      await pause(TRIES[i]);
-    }
-  }
-}
+${downloadScript()}
 
 // how saving goes, told to every window of the site (installing from a tab, or the app's own): n of all, then saved
 // or failed — the page shows it (quick wins QW7)
@@ -194,15 +294,6 @@ async function tell(message, now) {
   told = Date.now();
   const all = self.clients && self.clients.matchAll ? await self.clients.matchAll({ includeUncontrolled: true, type: "window" }).catch(() => []) : [];
   for (const c of all) c.postMessage({ ...message, version: ${JSON.stringify(c.version)} });
-}
-
-// a few at a time: hundreds of requests at once can fail on their own (a browser's limit, a server's)
-async function inPool(jobs, size) {
-  let next = 0;
-  const run = async () => {
-    while (next < jobs.length) await jobs[next++]();
-  };
-  await Promise.all(Array.from({ length: Math.min(size, jobs.length) }, run));
 }
 
 self.addEventListener("install", (event) => {
@@ -236,8 +327,11 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
-    const older = (await caches.keys()).filter((k) => k.startsWith(PREFIX) && k !== CACHE);
+    const all = await caches.keys();
+    const older = all.filter((k) => k.startsWith(PREFIX) && k !== CACHE);
     await Promise.all(older.slice(0, -1).map((k) => caches.delete(k)));
+    // the help a tab saved: this copy has it all
+    await Promise.all(all.filter((k) => k.startsWith(${JSON.stringify(HELP_CACHE_PREFIX)})).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });

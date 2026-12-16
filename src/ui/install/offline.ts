@@ -139,15 +139,20 @@ async function uninstalled() {
   const reg = await sw.getRegistration("/").catch(() => undefined);
   if (!reg?.active?.scriptURL.endsWith("/sw-app.js")) return;
   const tiny = await sw.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => null);
-  // left waiting behind the full one: told to take over
-  const w = tiny?.installing ?? tiny?.waiting;
-  if (w) {
-    const go = () => w.state === "installed" && w.postMessage({ type: "skip-waiting" });
-    w.addEventListener("statechange", go);
-    go();
-  }
   registration = null;
   setCopy(NO_COPY);
+  // left waiting behind the full one: told to take over; the copy goes once it has (till then the full one serves
+  // here, and saves build files as they go by)
+  const w = tiny?.installing ?? tiny?.waiting;
+  if (w)
+    await new Promise<void>((resolve) => {
+      const go = () => {
+        if (w.state === "installed") w.postMessage({ type: "skip-waiting" });
+        if (w.state === "activated" || w.state === "redundant") resolve();
+      };
+      w.addEventListener("statechange", go);
+      go();
+    });
   const names = (await globalThis.caches?.keys().catch(() => [])) ?? [];
   await Promise.all(names.filter((n) => n.startsWith(CACHE_PREFIX)).map((n) => caches.delete(n).catch(() => false)));
 }

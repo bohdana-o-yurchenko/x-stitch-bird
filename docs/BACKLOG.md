@@ -67,6 +67,13 @@ Done: finished plans moved to `docs/archive/`.
 
 **Older list (kept for reference)**
 
+6. **Help screenshots smaller** (S) — `public/help` is 8.5 MB of PNGs (39 per language). Since the help reads offline,
+   every browser tab saves one language's pictures (~4 MB) and the installed app all of them. Convert to WebP (or
+   compress the PNGs) in `scripts/help-shots.mjs`; `HelpPages` reads the size from the PNG header (`shotSize`) and
+   `help.test.ts` checks `.png` — both follow the new format.
+
+
+
 The stash / projects / shopping work and the mobile view (`dev` after v2.5.1, not released yet). The plan:
 **`docs/mobile-plan.md`**.
 

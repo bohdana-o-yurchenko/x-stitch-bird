@@ -21,6 +21,20 @@ test("never installed: offline, a page says to install the app — not the brows
   await context.setOffline(false);
 });
 
+test("never installed: the help is saved and reads offline — its pictures too", async ({ page, context }) => {
+  await page.goto("/en/patterns");
+  await tinyReady(page);
+  await context.setOffline(true);
+  await page.goto("/en/help/draw");
+  await expect(page.getByRole("heading", { level: 1, name: "Draw" })).toBeVisible();
+  const shot = page.locator("figure img").first();
+  await shot.scrollIntoViewIfNeeded();
+  await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  await page.goto("/en/help");
+  await expect(page.getByRole("heading", { level: 1, name: "Help" })).toBeVisible();
+  await context.setOffline(false);
+});
+
 test("installed: the whole app is saved and opens offline — the editor, the pages, the other language", async ({ page, context }) => {
   test.setTimeout(120_000);
   await openEditor(page);

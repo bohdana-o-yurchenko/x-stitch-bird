@@ -1662,7 +1662,7 @@ export const HELP_EN: HelpTexts = {
               a: [
                 "The sync button at the top right ▸ **This device** ▸ **Install the app**. Works in Chrome, Edge or Safari on a computer, Chrome on Android.",
                 "It gets its own window and icon and opens without the internet — the same patterns, projects and account.",
-                "In a browser tab пташечка works too, but needs the internet to open.",
+                "In a browser tab пташечка works too, but needs the internet to open — only this help reads without it.",
               ],
               shot: true,
             },

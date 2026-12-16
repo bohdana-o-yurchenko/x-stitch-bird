@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { INBOX_DB, INBOX_MAX_AGE, INBOX_STORE, type ShareEntry } from "@/core/inbox/inbox";
 import { take } from "@/platform/inbox";
-import { appShells, CACHE_PREFIX, OFFLINE_PAGES, offlinePages, POOL, serviceWorkerScript, tinyServiceWorkerScript, TRIES, type OfflineConfig } from "./serviceWorker";
+import { appShells, CACHE_PREFIX, HELP_CACHE_PREFIX, helpPagesIn, OFFLINE_PAGES, offlinePages, POOL, serviceWorkerScript, tinyServiceWorkerScript, TRIES, type HelpCopy, type OfflineConfig } from "./serviceWorker";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,7 +48,7 @@ class Caches {
 
 type Req = { url: string; method?: string; mode?: string };
 
-function worker(config: OfflineConfig | null, caches: Caches, net: { offline: boolean; body?: (path: string) => string; fail?: string; flaky?: Map<string, number> }) {
+function worker(config: OfflineConfig | null, caches: Caches, net: { offline: boolean; body?: (path: string) => string; fail?: string; flaky?: Map<string, number> }, tiny?: { help?: HelpCopy; windows?: string[] }) {
   let inFlight = 0;
   const seen = { most: 0 };
   const fetch = vi.fn(async (r: string | Req) => {
@@ -69,9 +69,10 @@ function worker(config: OfflineConfig | null, caches: Caches, net: { offline: bo
   const on: Record<string, (e: object) => void> = {};
   /** What the windows were told. */
   const told: { type: string; done: number; total: number; update: boolean; version: string }[] = [];
-  const window = { postMessage: (m: (typeof told)[number]) => told.push(m) };
-  const self = { location: new URL(ORIGIN), addEventListener: (type: string, f: (e: object) => void) => (on[type] = f), skipWaiting: vi.fn(), clients: { claim: vi.fn(async () => {}), matchAll: vi.fn(async () => [window]) } };
-  new Function("self", "caches", "fetch", config ? serviceWorkerScript(config) : tinyServiceWorkerScript())(self, caches, fetch);
+  const window = { url: `${ORIGIN}/en`, postMessage: (m: (typeof told)[number]) => told.push(m) };
+  const windows = tiny?.windows ? tiny.windows.map((p) => ({ ...window, url: ORIGIN + p })) : [window];
+  const self = { location: new URL(ORIGIN), addEventListener: (type: string, f: (e: object) => void) => (on[type] = f), skipWaiting: vi.fn(), clients: { claim: vi.fn(async () => {}), matchAll: vi.fn(async () => windows) } };
+  new Function("self", "caches", "fetch", config ? serviceWorkerScript(config) : tinyServiceWorkerScript(tiny?.help))(self, caches, fetch);
   const lifecycle = async (type: string) => {
     const waits: Promise<unknown>[] = [];
     on[type]!({ waitUntil: (p: Promise<unknown>) => waits.push(p) });
@@ -279,13 +280,26 @@ describe("the installed app's service worker (SPEC §15.53)", () => {
   });
 });
 
+const help: HelpCopy = {
+  version: "b1",
+  pages: { en: helpPagesIn("en"), uk: helpPagesIn("uk") },
+  pictures: { en: ["/help/en/draw.png"], uk: ["/help/uk/draw.png"] },
+};
+/** A help page names its build's files (as the real one, also escaped in its data); a style names its fonts. */
+const helpBody = (p: string) =>
+  p.endsWith(".css") ? "@font-face{src:url(/_next/static/media/font.woff2)}" : /^\/[a-z]{2}\/help/.test(p) ? `<link href="/_next/static/chunks/help.css"><script src="/_next/static/chunks/help.js?dpl=1"></script>{\\"/_next/static/chunks/data.js\\"} ${p}` : `network ${p}`;
+
 describe("the tiny service worker, for any visit (§14)", () => {
-  it("saves nothing; with the internet, pages from the network", async () => {
+  it("with the internet, pages and files from the network", async () => {
     const w = worker(null, caches, { offline: false });
     await w.install();
     expect([...caches.all.keys()]).toEqual([]);
     expect(await w.get("/uk/patterns", { mode: "navigate" })).toBe("network /uk/patterns");
     expect(await w.get("/_next/static/chunks/app.js")).toBeNull();
+    const h = worker(null, caches, { offline: false, body: helpBody }, { help });
+    await h.install();
+    expect(await h.get("/en/help/draw", { mode: "navigate" })).toContain("</script>");
+    expect(await h.get("/_next/static/chunks/app.js")).toBe("network /_next/static/chunks/app.js");
   });
 
   it("offline: one page, in the address's language, saying to install the app", async () => {
@@ -293,12 +307,54 @@ describe("the tiny service worker, for any visit (§14)", () => {
     expect(await w.get("/en/patterns", { mode: "navigate" })).toContain("Install the app to use it without the internet");
     expect(await w.get("/uk", { mode: "navigate" })).toContain("Встановіть застосунок");
   });
+
+  it("saves the help in the open windows' language — its pages, the files they name, the fonts their styles name, the pictures", async () => {
+    const w = worker(null, caches, { offline: false, body: helpBody }, { help, windows: ["/en/editor"] });
+    await w.install();
+    expect([...caches.all.keys()]).toEqual([`${HELP_CACHE_PREFIX}b1`]);
+    const saved = [...caches.all.get(`${HELP_CACHE_PREFIX}b1`)!.files.keys()].sort();
+    expect(saved).toEqual([...helpPagesIn("en"), "/_next/static/chunks/data.js", "/_next/static/chunks/help.css", "/_next/static/chunks/help.js", "/_next/static/media/font.woff2", "/help/en/draw.png"].sort());
+  });
+
+  it("no window in a language it knows: every language's help", async () => {
+    await worker(null, caches, { offline: false, body: helpBody }, { help, windows: [] }).install();
+    const saved = [...caches.all.get(`${HELP_CACHE_PREFIX}b1`)!.files.keys()];
+    expect(saved).toEqual(expect.arrayContaining(["/en/help", "/uk/help/draw", "/help/uk/draw.png"]));
+  });
+
+  it("offline: the saved help opens with its files; the help not saved, and other pages, get the offline page", async () => {
+    await worker(null, caches, { offline: false, body: helpBody }, { help, windows: ["/en"] }).install();
+    const w = worker(null, caches, { offline: true }, { help });
+    expect(await w.get("/en/help/draw/", { mode: "navigate" })).toContain("/en/help/draw");
+    expect(await w.get("/en/help", { mode: "navigate" })).toContain("/en/help");
+    expect(await w.get("/_next/static/chunks/help.js?dpl=1")).toContain("network /_next/static/chunks/help.js");
+    expect(await w.get("/help/en/draw.png")).toBe("network /help/en/draw.png");
+    expect(await w.get("/uk/help/draw", { mode: "navigate" })).toContain("Встановіть застосунок");
+    expect(await w.get("/en/patterns", { mode: "navigate" })).toContain("Install the app");
+  });
+
+  it("a new version drops the help saved by the one before; a file that won't download is left out, not the worker", async () => {
+    await worker(null, caches, { offline: false, body: helpBody }, { help, windows: ["/en"] }).install();
+    const w = worker(null, caches, { offline: false, body: helpBody, fail: "/help/en/draw.png" }, { help: { ...help, version: "b2" }, windows: ["/en"] });
+    await w.install();
+    await w.activate();
+    expect(await caches.keys()).toEqual([`${HELP_CACHE_PREFIX}b2`]);
+    expect(await caches.all.get(`${HELP_CACHE_PREFIX}b2`)!.match("/help/en/draw.png")).toBeUndefined();
+    expect(await caches.all.get(`${HELP_CACHE_PREFIX}b2`)!.match("/en/help/draw")).toBeDefined();
+  });
+
+  it("the installed app's worker, once it serves, sweeps a tab's saved help (it has it all)", async () => {
+    await worker(null, caches, { offline: false, body: helpBody }, { help, windows: ["/en"] }).install();
+    await worker(config("b1"), caches, { offline: false }).activate();
+    expect(await caches.keys()).toEqual([]);
+  });
 });
 
 describe("the scripts as shipped", () => {
   it("parse (a slip in an escape breaks the whole worker)", () => {
     expect(() => new Function(serviceWorkerScript(config("b1")))).not.toThrow();
     expect(() => new Function(tinyServiceWorkerScript())).not.toThrow();
+    expect(() => new Function(tinyServiceWorkerScript(help))).not.toThrow();
   });
 });
 

@@ -46,12 +46,13 @@ function shotSize(file: string): { width: number; height: number } | null {
   }
 }
 
-/** The list of pages beside every help page (the bar is the main pages'); `toc`: the page's own contents, on the right. */
+/** The list of pages beside every help page (the bar is the main pages'); `toc`: the page's own contents, on the right (none: the column stays, empty). */
 function Shell({ locale, current, children, toc }: { locale: string; current: string | null; children: ReactNode; toc?: ReactNode }) {
   const texts = helpTexts(locale);
   return (
     <div className={s.page}>
-      <div className={cx(s.layout, toc ? s.withToc : undefined)}>
+      {/* the contents page too: the same columns as a page, the right one empty (the same width throughout) */}
+      <div className={cx(s.layout, s.withToc)}>
         <nav className={s.nav} aria-label={texts.title}>
           <a className={cx(s.navItem, s.navAll)} href={`/${helpLocale(locale)}/help`} aria-current={current === null ? "page" : undefined}>{texts.contents}</a>
           {partsOf(texts).map(({ part, title, pages }) => (
@@ -66,7 +67,7 @@ function Shell({ locale, current, children, toc }: { locale: string; current: st
         <div className={s.scroll} data-help-scroll>
           <main className={s.content} data-testid="help">{children}</main>
         </div>
-        {toc}
+        {toc ?? <div className={s.toc} aria-hidden />}
       </div>
       <HomeFooter />
     </div>
