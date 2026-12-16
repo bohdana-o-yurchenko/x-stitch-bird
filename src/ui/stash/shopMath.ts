@@ -1,16 +1,9 @@
 import { libraryColor } from "@/core/catalog/catalog";
-import { DEFAULT_PRECIOSA_SIZE, FABRIC_CUTS, PRECIOSA_SIZES } from "@/core/stash/stash";
+import { DEFAULT_PRECIOSA_SIZE, PRECIOSA_SIZES } from "@/core/stash/stash";
+import { cutChoices, cutsFor } from "@/core/stash/shop";
 import { WANT_STEP, wantUnitOf, type WantUnit } from "@/core/stash/wants";
 
-/** The usual cuts and, when given, one's own size first ("35x50"). */
-export const cutChoices = (own?: string) => [...new Set([...(own ? [own] : []), ...FABRIC_CUTS.map(([w, h]) => `${w}x${h}`)])];
-
-/** The pieces to order for a need, the smallest first: the usual cuts it fits on (either way round), and its very size. */
-export function cutsFor(w: number, h: number): string[] {
-  const a = Math.ceil(w), b = Math.ceil(h);
-  const cuts = FABRIC_CUTS.filter(([x, y]) => (x >= a && y >= b) || (x >= b && y >= a)).map(([x, y]) => `${x}x${y}`);
-  return [...new Set([...cuts, `${Math.max(1, a)}x${Math.max(1, b)}`])];
-}
+export { cutChoices, cutsFor };
 
 /**
  * The amount a Shopping row offers to order: what's needed — else, for a colour nothing needs (the "To buy" filter

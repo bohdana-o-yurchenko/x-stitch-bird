@@ -62,77 +62,6 @@
   cursor: default;
 }
 
-/* a list's row: in columns, so the same thing is under the same thing */
-.controls {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 6px 10px 6px 0;
-}
-.line {
-  display: grid;
-  grid-template-columns: var(--side, 144px) var(--mid, 124px) var(--side, 144px);
-  align-items: center;
-  gap: 6px;
-}
-.beads {
-  --side: 152px;
-  --mid: 124px;
-}
-.fabric {
-  --side: 168px;
-  --mid: 120px;
-}
-.line.readOnly {
-  grid-template-columns: 168px;
-}
-.side {
-  display: flex;
-  min-width: 0;
-}
-.left {
-  justify-content: flex-end;
-}
-.value {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  min-width: 0;
-}
-.amount {
-  composes: popIn from "../kit/motion.module.css";
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-}
-.empty {
-  color: var(--muted);
-  font-weight: 400;
-}
-/* set aside of all there is */
-.bar {
-  width: 72px;
-  height: 3px;
-  margin-top: 3px;
-  border-radius: 2px;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--accent) 22%, var(--surface2));
-}
-.bar > span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-}
-.missing {
-  color: var(--accent);
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
 /* a panel: the amount large, − and + side by side (one under the other when they don't fit) */
 .card {
   display: flex;
@@ -162,33 +91,9 @@
   gap: 0 18px;
 }
 
-/* narrow: the value on top, − and + under it, each in its half */
-@container (max-width: 600px) {
-  .controls {
-    padding: 0 8px 10px;
-  }
-  .line {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .line > .value {
-    flex: 1 0 100%;
-    order: -1;
-  }
-  .line .hidden {
-    display: none;
-  }
-}
 /* a finger needs more */
 @media (pointer: coarse) {
   .option {
     padding: 12px 8px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .amount {
-    animation: none;
   }
 }

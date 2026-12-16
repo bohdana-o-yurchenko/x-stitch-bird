@@ -287,9 +287,38 @@
 .withControls .duplicate {
   display: none;
 }
-@container (max-width: 600px) {
+@container (max-width: 660px) {
   .withControls {
     flex-direction: column;
     align-items: stretch;
+  }
+}
+
+/* the Stash view's head sits on the list */
+.compact.headed {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+/* a tile's status dot, beside its name */
+.dot {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+}
+.gallery .item {
+  position: relative;
+}
+.gallery .text {
+  padding-right: 24px;
+}
+/* the Stash view: the name in its column, the meter and the control after it, the ⋯'s strip at the right */
+.withControls {
+  padding-right: 46px;
+}
+.compact .withControls .item {
+  flex: 0 0 170px;
+}
+@container (max-width: 660px) {
+  .compact .withControls .item {
+    flex: 1 1 auto;
   }
 }

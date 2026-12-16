@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { BEAD_CATALOGUES, THREAD_CATALOGUES } from "@/core/catalog/catalog";
+import { BEAD_CATALOGUES, libraryColor, THREAD_CATALOGUES } from "@/core/catalog/catalog";
+import { useStockDot } from "../stash/useStockWords";
+import { noStock, colourStocks } from "@/core/stash/views";
 import { seriesOf, type Family } from "@/core/catalog/colourInfo";
 import { makeColor } from "@/core/color/colorEntry";
 import type { CustomColor } from "@/core/pattern/types";
@@ -10,7 +12,6 @@ import type { PatternSummary } from "@/editor/types";
 import { createLibrary } from "@/editor/library";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import type { StashItem } from "@/core/stash/stash";
-import { missingByRef } from "@/core/projects/plan";
 import { useWants } from "../stash/useWants";
 import { countBy } from "./MaterialsNav";
 import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type InventoryView, type Item } from "./inventoryView";
@@ -48,12 +49,10 @@ export function useInventoryList(kind: "thread" | "bead") {
   const [onlyMine, setOnlyMine] = useState(false);
   const [inPatterns, setInPatterns] = useState(false);
   /** One of my stash's filters (SPEC §15.78): in it, to buy, on its way, set aside, free, used up. */
-  // the Shopping view opens on "to buy" (the side panel's filter; off: the whole catalogue)
-  const [stashFilter, setStashFilter] = useState<StashFilter | null>(() => (view === "shopping" ? "buy" : null));
+  const [stashFilter, setStashFilter] = useState<StashFilter | null>(null);
   const plan = usePlan();
   const stash = useStash();
   const stashShort = useStashShort();
-  const missing = useMemo(() => missingByRef(plan), [plan]);
   /** The stash by colour: looked up for every row of the list. */
   const stashByRef = useMemo(() => {
     const by = new Map<string, StashItem[]>();
@@ -105,6 +104,11 @@ export function useInventoryList(kind: "thread" | "bead") {
     ...Object.values(catalogues).flat().map((entry) => ({ entry, own: null })),
     ...mine.map((c, i) => ({ entry: makeColor({ id: c.id, kind: c.kind, brand: c.brand, code: c.code, name: c.name, hex: c.hex, order: 1e6 + i, ...(c.series ? { series: c.series } : {}) }), own: c })),
   ], [catalogues, mine]);
+  /** Each colour's stash against what the queue's projects need. */
+  const stocks = useMemo(() => {
+    const own = new Map(mine.map((c) => [c.id, c]));
+    return colourStocks(kind, plan, stash.items?.values() ?? [], (ref) => libraryColor(ref) ?? own.get(ref));
+  }, [kind, plan, stash.items, mine]);
   const brands = useMemo(() => {
     const counts = new Map<string, number>(builtIn.map((b) => [b, 0]));
     for (const i of items) if (keep(i)) counts.set(i.entry.brand, (counts.get(i.entry.brand) ?? 0) + 1);
@@ -136,8 +140,11 @@ export function useInventoryList(kind: "thread" | "bead") {
 
   /** How much of a colour is in the stash, in words (none: not there). */
   const stashWords = (id: string) => stashShort(stashOf(stash.items, id));
+  const stockDot = useStockDot();
+  /** A tile's status against the projects. */
+  const dot = (id: string) => stockDot(stocks.get(id) ?? noStock(), stashWords(id));
 
-  return { tc, lib, session, isPending, allowed, u, threads, setThreads, failed, setFailed, catalogues, builtIn, brand, setBrand, view, setView, sort, setSort, query, setQuery, onlyMine, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, plan, stash, stashShort, stashWords, missing, stashByRef, family, setFamily, series, setSeries, uses, setUses, wants, wantsList, stashSets, mode, stitching, byPatterns, byStash, ownOnly, shownView, manager, shopping, buyByRef, keep, loadOwn, mine, items, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickBrand, clearFilters };
+  return { tc, lib, session, isPending, allowed, u, threads, setThreads, failed, setFailed, catalogues, builtIn, brand, setBrand, view, setView, sort, setSort, query, setQuery, onlyMine, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, plan, stash, stashShort, stashWords, dot, stashByRef, stocks, family, setFamily, series, setSeries, uses, setUses, wants, wantsList, stashSets, mode, stitching, byPatterns, byStash, ownOnly, shownView, manager, shopping, buyByRef, keep, loadOwn, mine, items, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickBrand, clearFilters };
 }
 
 export type InventoryList = ReturnType<typeof useInventoryList>;

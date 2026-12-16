@@ -9,7 +9,8 @@ import { createLibrary } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import type { FabricStash } from "@/core/stash/stash";
-import { missingByRef } from "@/core/projects/plan";
+import { useStockDot } from "../stash/useStockWords";
+import { noFabricStock, fabricStocks } from "@/core/stash/views";
 import { countBy } from "../threads/MaterialsNav";
 import { useStashShort } from "../stash/StashSection";
 import { useMode } from "../account/mode";
@@ -48,18 +49,21 @@ export function useFabricList() {
   const [inPatterns, setInPatterns] = useState(false);
   /** Which designs are set to each fabric (In my designs); null: not read yet. */
   const [uses, setUses] = useState<Map<string, PatternSummary[]> | null>(() => lib.peekFabricUses() ?? null);
-  /** One of my stash's filters (SPEC §15.78): in it, to buy, set aside, free — the Shopping view opens on "to buy". */
-  const [stashFilter, setStashFilter] = useState<FabricFilter | null>(() => (view === "shopping" ? "buy" : null));
+  /** One of my stash's filters (SPEC §15.78): in it, to buy, set aside, free. */
+  const [stashFilter, setStashFilter] = useState<FabricFilter | null>(null);
   const plan = usePlan();
   const stash = useStash();
   const stashShort = useStashShort();
-  const missing = useMemo(() => missingByRef(plan), [plan]);
   /** The stash's pieces by fabric: looked up for every row of the list. */
   const piecesByRef = useMemo(() => {
     const by = new Map<string, FabricStash[]>();
     for (const i of stash.items?.values() ?? []) if (i.what === "fabric" && !i.ordered) by.set(i.ref, [...(by.get(i.ref) ?? []), i]);
     return by;
   }, [stash.items]);
+  /** Each fabric's pieces against what the queue's projects need. */
+  const stocks = useMemo(() => fabricStocks(plan, stash.items?.values() ?? []), [plan, stash.items]);
+  /** Who a set-aside piece is for. */
+  const projectNames = useMemo(() => new Map((plan?.projects ?? []).map((p) => [p.project.id, p.project.name])), [plan]);
   const [family, setFamily] = useState<Family | null>(null);
   const loadOwn = () => {
     void ownFabrics.list().then((list) => (list ? setOwn(list) : setFailed(true)));
@@ -134,8 +138,11 @@ export function useFabricList() {
   };
   /** How much of a fabric is in the stash, in words (none: not there). */
   const stashWords = (id: string) => stashShort(stashOf(stash.items, id));
+  const stockDot = useStockDot();
+  /** A tile's status against the projects. */
+  const dot = (id: string) => stockDot(stocks.get(id) ?? noFabricStock(), stashWords(id));
 
-  return { tc, lib, session, isPending, allowed, u, own, setOwn, failed, setFailed, maker, setMaker, article, setArticle, view, setView, sort, setSort, query, setQuery, onlyMine, setOnlyMine, inPatterns, setInPatterns, usedCount, usedIds, patternOf, stashFilter, setStashFilter, plan, stash, stashShort, stashWords, missing, piecesByRef, family, setFamily, loadOwn, all, items, wants, stashSets, stitching, byStash, ownOnly, shownView, shopping, shopBy, keep, kept, quickOn, makers, articlesOf, inArticle, filtered, shown, clearFilters };
+  return { tc, lib, session, isPending, allowed, u, own, setOwn, failed, setFailed, maker, setMaker, article, setArticle, view, setView, sort, setSort, query, setQuery, onlyMine, setOnlyMine, inPatterns, setInPatterns, usedCount, usedIds, patternOf, stashFilter, setStashFilter, plan, stash, stashShort, stashWords, dot, piecesByRef, stocks, projectNames, family, setFamily, loadOwn, all, items, wants, stashSets, stitching, byStash, ownOnly, shownView, shopping, shopBy, keep, kept, quickOn, makers, articlesOf, inArticle, filtered, shown, clearFilters };
 }
 
 export type FabricList = ReturnType<typeof useFabricList>;

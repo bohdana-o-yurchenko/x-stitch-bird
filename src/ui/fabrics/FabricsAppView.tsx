@@ -8,7 +8,8 @@ import { cx } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import type { FabricStash } from "@/core/stash/stash";
-import { FabricStashControls } from "../stash/StashControls";
+import { FabricStockRow, StockHead } from "../stash/StockRows";
+import { noFabricStock } from "@/core/stash/views";
 import { EmptyPanel } from "../threads/EmptyPanel";
 import { EmptyState } from "../common/EmptyState";
 import { MaterialsNav } from "../threads/MaterialsNav";
@@ -41,7 +42,7 @@ export function FabricsAppView({ fab }: { fab: FabricsPage }) {
   const tt = useTranslations("threadsPage");
   const tc = useTranslations("common");
   const ts = useTranslations("stash");
-  const { own, failed, setFailed, maker, setMaker, setArticle, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, usedCount, usedIds, patternOf, lib, stashFilter, setStashFilter, plan, stash, stashWords, missing, piecesByRef, family, setFamily, editing, setEditing, wide, setSheetOpen, loadOwn, all, stashSets, stitching, byStash, ownOnly, shownView, shopping, shopBy, quickOn, makers, articlesOf, inArticle, shown, pickedItem, panelShown, show, clearFilters, save, remove, fieldsOf, blank } = fab;
+  const { own, failed, setFailed, maker, setMaker, setArticle, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, usedCount, usedIds, patternOf, lib, stashFilter, setStashFilter, plan, stash, stashWords, dot, piecesByRef, stocks, projectNames, wants, family, setFamily, editing, setEditing, wide, setSheetOpen, loadOwn, all, stashSets, stitching, byStash, ownOnly, shownView, shopping, shopBy, quickOn, makers, articlesOf, inArticle, shown, pickedItem, panelShown, show, clearFilters, save, remove, fieldsOf, blank } = fab;
   return (
     <div className={cx(home.page, s.page)}>
       <main className={cx(home.main, s.main)}>
@@ -75,11 +76,7 @@ export function FabricsAppView({ fab }: { fab: FabricsPage }) {
             <ListHead title={<>{maker ?? tt("allBrands")}{inArticle && <span className={s.subtitle}> · {inArticle}</span>}</>} count={shown.length} className={s.listHead}>
               <ButtonGroup mode="pressed" className={viewSwitchClass} label={tt("view")}>
                 {VIEWS.filter((v) => v !== "shopping" || stitching).map((v) => (
-                  <GroupItem key={v} on={shownView === v} onClick={() => {
-                    setView(v);
-                    if (v === "shopping" && !stashFilter) setStashFilter("buy");
-                    else if (v !== "shopping" && stashFilter === "buy") setStashFilter(null);
-                  }} testId={`view-${v}`}>
+                  <GroupItem key={v} on={shownView === v} onClick={() => setView(v)} testId={`view-${v}`}>
                     {v === "shopping" && <Icon name="cart" size={13} className={s.viewIcon} />}
                     {tt(v === "compact" && stitching ? "view_manager" : `view_${v}`)}
                   </GroupItem>
@@ -125,11 +122,14 @@ export function FabricsAppView({ fab }: { fab: FabricsPage }) {
                 copy={(i) => fabricTitle(i.fabric)}
                 swatchClass={(i) => (i.fabric.look ? undefined : UNKNOWN_SWATCH)}
                 stash={stash.items ? (i) => stashWords(i.fabric.id) : undefined}
+                dot={stitching && stash.items ? (i) => dot(i.fabric.id) : undefined}
+                head={stitching && shownView === "compact" && stash.items ? <StockHead what={ts("what_fabric")} /> : undefined}
                 controls={shopping ? (i) => {
                   const b = shopBy.get(i.fabric.id);
                   return <FabricShopRow refId={i.fabric.id} label={fabricTitle(i.fabric)} lacking={b?.lacking ?? []} wanted={b?.wanted ?? []} coming={b?.coming ?? []} canEdit={stash.level === "use"} />;
                 }
-                  : stitching && stash.items ? (i) => <FabricStashControls refId={i.fabric.id} code={i.fabric.code} pieces={piecesByRef.get(i.fabric.id) ?? NONE} booked={plan?.pieces} missing={missing.get(i.fabric.id)} canEdit={stash.level === "use"} /> : undefined}
+                  : stitching && stash.items ? (i) => <FabricStockRow refId={i.fabric.id} label={fabricTitle(i.fabric)} pieces={piecesByRef.get(i.fabric.id) ?? NONE} stock={stocks.get(i.fabric.id) ?? noFabricStock()} booked={plan?.pieces} names={projectNames}
+                    wanted={[...(wants.items?.values() ?? [])].filter((w) => w.what === "fabric" && w.ref === i.fabric.id).map((w) => w.id)} canEdit={stash.level === "use"} /> : undefined}
               />}
                   </>
                 )}

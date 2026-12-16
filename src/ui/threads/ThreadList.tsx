@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import type { DotKind } from "../kit";
 import { ThreadListView, UNKNOWN_SWATCH } from "./ThreadListView";
 import type { InventoryView, Item } from "./inventoryView";
 import { useThreadList } from "./useThreadList";
@@ -8,7 +9,7 @@ import { useThreadList } from "./useThreadList";
 export { UNKNOWN_SWATCH };
 
 /** Colours in one of two views (gallery, compact list): the behaviour is `useThreadList`, the looks `ThreadListView`. */
-export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, controls, copy }: {
+export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, dot, head, controls, copy }: {
   items: readonly I[];
   view: InventoryView;
   picked?: string | null;
@@ -25,11 +26,15 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
   tag?: (i: I) => string | null;
   /** How much of it is in the stash, in words (none: not there). */
   stash?: (i: I) => string | null;
+  /** Its status against the projects (stitching); else the stash mark. */
+  dot?: (i: I) => { kind: DotKind; label: string } | null;
+  /** A head over the compact list's rows. */
+  head?: ReactNode;
   /** What a click on the code copies (default: brand and code). */
   copy?: (i: I) => string;
   /** In the list: the item's stash, with its buttons, beside its name. */
   controls?: (i: I) => ReactNode;
 }) {
   const behaviour = useThreadList({ items, view, withControls: view === "compact" && !!controls, picked, onPick, copy });
-  return <ThreadListView items={items} view={view} picked={picked} onPick={onPick} onOpen={onOpen} onDuplicate={onDuplicate} swatchClass={swatchClass} title={title} tag={tag} stash={stash} controls={controls} behaviour={behaviour} />;
+  return <ThreadListView items={items} view={view} picked={picked} onPick={onPick} onOpen={onOpen} onDuplicate={onDuplicate} swatchClass={swatchClass} title={title} tag={tag} stash={stash} dot={dot} head={head} controls={controls} behaviour={behaviour} />;
 }

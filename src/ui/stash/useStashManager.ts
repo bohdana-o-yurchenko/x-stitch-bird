@@ -18,17 +18,6 @@ import { revealRow } from "../threads/useWindowed";
  * one sitting — a number and Enter, the next row. Each field is saved as typed; Ctrl+Z takes back the last one.
  */
 
-/** What's on its way of a colour: the words for it, and Received · Cancel. */
-export function useComingChip(coming: ThreadStash | BeadStash, label: string) {
-  const tp = useTranslations("projectsPage");
-  const orders = useOrders();
-  return {
-    what: Object.entries(coming.ordered ?? {}).map(([k, v]) => tp(`unit_${k}`, { n: v })).join(" + "),
-    receive: () => void orders.receive([coming.id], () => tp("receivedToast", { colour: label })),
-    cancel: () => void orders.cancel(coming.id, () => tp("cancelledToast", { colour: label })),
-  };
-}
-
 /** Go to a code (the Stash view, by the sort): its amount focused, typed into at once. */
 export function useGoTo(kind: "thread" | "bead", shown: readonly { entry: ColorEntry }[], onMissing?: (code: string) => void) {
   const t = useTranslations("stash");

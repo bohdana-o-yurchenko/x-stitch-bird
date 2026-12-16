@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
-import { canTake, FABRIC_CUTS, newPieceId, SCRAP_BEADS, stepsFor, type BeadStash, type FabricStash, type ThreadStash } from "@/core/stash/stash";
+import { canTake, SCRAP_BEADS, stepsFor, type BeadStash, type ThreadStash } from "@/core/stash/stash";
 import { stashStore } from "@/editor/stash";
 import type { CapsuleOption } from "./StashControlsView";
 
@@ -17,18 +17,4 @@ export function useStashSteps(code: string, entry: ColorEntry | undefined) {
     };
     return { take: [...steps].reverse().map((k) => option(k, -1)), add: steps.map((k) => option(k, 1)) };
   };
-}
-
-/** Fabric in a list's row: − a piece there is (a free one first), + one of the usual cuts. */
-export function useFabricStashSteps(refId: string, code: string, pieces: readonly FabricStash[], booked: ReadonlyMap<string, string> | undefined) {
-  const t = useTranslations("stash");
-  const sizes = new Map<string, FabricStash[]>();
-  for (const p of pieces) sizes.set(`${p.w}×${p.h}`, [...(sizes.get(`${p.w}×${p.h}`) ?? []), p]);
-  // three fit; the rest are in the fabric's panel
-  const take = [...sizes].slice(0, 3).map(([size, list]): CapsuleOption => ({
-    id: size, label: list.length > 1 ? `${size} (${list.length})` : size, title: t("takeFrom", { what: size, code }),
-    onClick: () => stashStore.remove((list.find((p) => !booked?.has(p.id)) ?? list[0]!).id),
-  }));
-  const add = FABRIC_CUTS.map(([w, h]): CapsuleOption => ({ id: `${w}x${h}`, label: `${w}×${h}`, title: t("addTo", { what: `${w}×${h}`, code }), onClick: () => stashStore.put({ id: newPieceId(refId), what: "fabric", ref: refId, w, h }) }));
-  return { take, add };
 }

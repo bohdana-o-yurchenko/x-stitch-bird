@@ -5,7 +5,7 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 ## Phases
 - [x] 1 — Remove order dates and the late-orders notice — `4bd2e63` (tsc, lint, thin, touched unit tests)
 - [x] 2 — Shared parts and tokens — `9e8f083` + `d79d7b2` (mockup fixes) (tsc, lint, thin, unit; end of goal 1: `pnpm test`, e2e layout/offline/sync/projects/stash and mobile green)
-- [ ] 3 — Stash views (Gallery + Stash)
+- [x] 3 — Stash views (Gallery + Stash) — `tables P3` (tsc, lint, thin, unit; screenshots Sand + Dark)
 - [ ] 4 — Ordering view
 - [ ] 5 — Project page: materials
 - [ ] 6 — Finish dialog: leftovers
@@ -27,6 +27,11 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - P2: compared side by side with the mockups (Sand, Dark; parts also in Olive, Royal, Rose, Black). Added `ButtonGroup look="round"` and `MenuItem.danger`.
 - P2: From menu amounts (`MenuItem.aside`) and the tinted *Received* (`Button variant="soft"`) match too; the swap row is P5.
 - P1: the Ordering view matches F-O only in what was removed; its layout is P4.
+- P3: the Stash rows stay the windowed list (`ThreadList`), not a `Table`: a head row, then meter + control per row; `RowMenu` through `data-row`. `StashControls.tsx` and the row's coming chip are gone (Received is in Ordering and the panel).
+- P3: rows and lines from `core/stash/views.ts` + `ui/stash/useStockRows.ts`; `editor/orders.takeOut` (Remove from my stash keeps what's on its way).
+- P3: fabric needs are matched to free pieces big enough (a chosen piece first), so a fabric can read "covered" while the plan/panel still says a project has no piece chosen.
+- P3: narrow list (panel open): the + units keep their place, the − units open over the meter; two piece chips then "+N" (three when wide).
+- P3: no default "To buy" filter in any view (Ordering needs every colour).
 
 ## Open questions
 

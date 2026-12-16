@@ -1,0 +1,349 @@
+/* The Stash view's row (tables redesign): the stock meter, then − amount + (fabric: its pieces). */
+.head {
+  display: flex;
+  gap: 12px;
+  padding: 8px 46px 8px 14px;
+  border: 1px solid var(--line2);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface2);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.headWhat {
+  flex: 0 0 170px;
+}
+.headMeter {
+  flex: 1;
+  min-width: 0;
+}
+.headMine {
+  flex: none;
+}
+
+.rest {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 56px;
+}
+.meter {
+  flex: 1;
+  min-width: 0;
+}
+/* the bar gives its room to the words when the list is narrow */
+.meter.barred {
+  grid-template-columns: minmax(48px, 150px) minmax(132px, 1fr);
+}
+.tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.control,
+.pieces {
+  --take: 30px;
+  flex: none;
+  width: 312px;
+}
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.control.readOnly,
+.pieces.readOnly {
+  width: 112px;
+}
+.line {
+  display: grid;
+  grid-template-columns: var(--take) 112px 170px;
+  align-items: center;
+}
+.readOnly .line {
+  grid-template-columns: 112px;
+}
+@container (min-width: 900px) {
+  .control,
+  .pieces {
+    --take: 170px;
+    width: 452px;
+  }
+}
+
+.side {
+  position: relative;
+  height: 30px;
+}
+.pill {
+  position: absolute;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 4px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.take {
+  right: -4px;
+}
+.add {
+  left: -4px;
+}
+.sign {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface2);
+  color: var(--muted);
+  font-style: normal;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+.add .sign {
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  color: var(--accent);
+}
+.off {
+  opacity: 0.35;
+}
+.opts {
+  display: inline-flex;
+  gap: 1px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.line:hover .pill:not(.off),
+.line:focus-within .pill:not(.off) {
+  z-index: 2;
+  background: var(--surface2);
+}
+.line:hover .pill.add,
+.line:focus-within .pill.add {
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+}
+.line:hover .pill:not(.off) .opts,
+.line:focus-within .pill:not(.off) .opts {
+  opacity: 1;
+  pointer-events: auto;
+}
+.option {
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.option:hover:not(:disabled),
+.option:focus-visible {
+  background: var(--surface);
+  color: var(--accent);
+}
+.option:active:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+  transform: scale(0.95);
+}
+.option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.option:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+@media (hover: none) {
+  .opts {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.value {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.size {
+  color: var(--muted);
+  font-size: 11px;
+}
+.delta {
+  composes: done from "../kit/motion.module.css";
+  position: absolute;
+  top: -10px;
+  right: -4px;
+  z-index: 3;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.typed {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+}
+/* the field under the big number: its own words show only while it's typed in */
+.typed input {
+  height: 36px;
+}
+.typed input:not(:focus),
+.typed input:not(:focus)::placeholder {
+  color: transparent;
+}
+.over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.typed:focus-within .over {
+  visibility: hidden;
+}
+.amount {
+  composes: popIn from "../kit/motion.module.css";
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.n {
+  font-size: 20px;
+}
+.unit {
+  font-size: 12px;
+  font-weight: 500;
+}
+.extra {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.emptyAmount {
+  color: var(--muted);
+  opacity: 0.5;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pieces {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.pieces.readOnly {
+  width: auto;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.locked,
+.more {
+  border-color: transparent;
+  background: var(--surface2);
+}
+.small {
+  border-style: dashed;
+  color: var(--muted);
+}
+.more {
+  color: var(--muted);
+}
+.x {
+  border: 0;
+  padding: 0 2px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.x:hover {
+  color: var(--accent);
+}
+.addPiece {
+  white-space: nowrap;
+}
+.wideOnly {
+  display: none;
+}
+@container (min-width: 900px) {
+  .wideOnly {
+    display: inline-flex;
+  }
+  .narrowOnly {
+    display: none;
+  }
+}
+.own {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+}
+.cm {
+  width: 76px;
+}
+
+/* narrow: the meter over the control */
+@container (max-width: 660px) {
+  .head {
+    display: none;
+  }
+  .rest {
+    flex-wrap: wrap;
+    padding: 0 8px 8px;
+  }
+  .meter {
+    flex: 1 0 100%;
+  }
+}

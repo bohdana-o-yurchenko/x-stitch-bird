@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Icon } from "../common/Icon";
 import { cx } from "../common/widgets";
-import { Tag } from "../kit";
+import { StatusDot, Tag, type DotKind } from "../kit";
 import type { useThreadList } from "./useThreadList";
 import type { InventoryView, Item } from "./inventoryView";
 import s from "./threadList.module.css";
@@ -14,7 +14,7 @@ import s from "./threadList.module.css";
  * round; your own have a dot. Picking one shows it (its panel). Only the rows in view are drawn (`useWindowed`): a
  * whole catalogue is thousands.
  */
-export function ThreadListView<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, controls, behaviour: b }: {
+export function ThreadListView<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, dot, head, controls, behaviour: b }: {
   items: readonly I[];
   view: InventoryView;
   picked?: string | null;
@@ -31,6 +31,10 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
   tag?: (i: I) => string | null;
   /** How much of it is in the stash, in words (none: not there) — a mark on the card, a column in the list. */
   stash?: (i: I) => string | null;
+  /** Its status against the projects (stitching); else the stash mark. */
+  dot?: (i: I) => { kind: DotKind; label: string } | null;
+  /** A head over the compact list's rows. */
+  head?: ReactNode;
   /** What the list does (useThreadList). */
   behaviour: ReturnType<typeof useThreadList<I>>;
   /** In the list: the item's stash, with its buttons, beside its name (instead of the words). */
@@ -43,16 +47,19 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
   // of one brand only, its name in every row says nothing
   const showBrand = items.some((i) => i.entry.brand !== items[0]!.entry.brand);
   return (
-    <ul ref={list} className={cx(s.list, s[view])} style={padding} data-testid="thread-list" data-view={view} onKeyDown={move}>
+    <>
+    {withControls && head}
+    <ul ref={list} className={cx(s.list, s[view], withControls && head !== undefined && s.headed)} style={padding} data-testid="thread-list" data-view={view} onKeyDown={move}>
       {items.slice(from, to).map((i) => {
-        const e = i.entry, has = stash?.(i) ?? null;
+        const e = i.entry, has = stash?.(i) ?? null, mark = view === "gallery" ? dot?.(i) : null;
         return (
-          <li key={e.id} className={cx(s.row, withControls && s.withControls)}
+          <li key={e.id} className={cx(s.row, withControls && s.withControls)} data-row
             // anywhere on the row shows it — but on − and + (and just beside them)
             onClick={withControls ? (ev) => !(ev.target as Element).closest("button, [role=group], input, label") && onPick(i) : undefined}>
             <button type="button" className={cx(s.item, picked === e.id && s.on)} onClick={(ev) => pick(ev, i)} onDoubleClick={onOpen ? () => onOpen(i) : undefined} aria-label={t("show", { brand: e.brand, code: e.code })} aria-current={picked === e.id || undefined} data-colour={e.id}>
               <span className={cx(s.swatch, e.kind === "bead" && s.round, swatchClass?.(i))} style={{ backgroundColor: e.hex }} />
-              {has && view === "gallery" && <span className={s.stashMark} title={t("inStash", { amount: has })} data-testid="stash-mark"><Icon name="spool" size={13} /></span>}
+              {view === "gallery" && (mark ? <StatusDot kind={mark.kind} label={mark.label} className={s.dot} testId="stash-mark" />
+                : !dot && has && <span className={s.stashMark} title={t("inStash", { amount: has })} data-testid="stash-mark"><Icon name="spool" size={13} /></span>)}
               <span className={s.text}>
                 <b>
                   <span data-copy className={s.code} title={tp("copyCode", { code: codeOf(i) })}>{title ? title(i) : e.code}</span>
@@ -72,6 +79,7 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
         );
       })}
     </ul>
+    </>
   );
 }
 

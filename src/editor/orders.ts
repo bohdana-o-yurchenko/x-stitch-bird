@@ -119,11 +119,26 @@ export async function wantFabric(ref: string, w: number, h: number): Promise<Und
   return (await wantsStore.change([{ id, what: "fabric", ref, w, h, at: Date.now() }], [])) ? undo : null;
 }
 
-/** Off the list. */
-export async function unwant(id: string): Promise<Undo | null> {
-  if (!wantsStore.get().items?.has(id)) return null;
-  const undo = snapshot({ wants: [id] });
-  return (await wantsStore.change([], [id])) ? undo : null;
+/** Off the list (one entry, or a fabric's several). */
+export async function unwant(id: string | readonly string[]): Promise<Undo | null> {
+  const ids = [id].flat().filter((x) => wantsStore.get().items?.has(x));
+  if (!ids.length) return null;
+  const undo = snapshot({ wants: ids });
+  return (await wantsStore.change([], ids)) ? undo : null;
+}
+
+/** A colour's or a fabric's entries out of the stash. What's on its way stays on its way. */
+export async function takeOut(ref: string): Promise<Undo | null> {
+  const mine = [...(stashStore.get().items?.values() ?? [])].filter((i) => i.ref === ref);
+  const put: StashItem[] = [], gone: string[] = [];
+  for (const i of mine) {
+    if (i.what === "fabric") { if (!i.ordered) gone.push(i.id); }
+    else if (!i.ordered) gone.push(i.id);
+    else put.push(i.what === "thread" ? { ...i, skeins: 0, metres: 0 } : { ...i, packs: 0, loose: 0, scraps: 0, ...(i.grams !== undefined ? { grams: 0 } : {}) });
+  }
+  if (!put.length && !gone.length) return null;
+  const undo = snapshot({ stash: [...gone, ...put.map((i) => i.id)] });
+  return (await stashStore.change(put, gone)) ? undo : null;
 }
 
 /**
