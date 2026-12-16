@@ -1,0 +1,28 @@
+/* "mobile is coming" (MobileSoon): the whole screen, the bird in the middle */
+.soon {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--screen-h);
+  padding: var(--space-touch);
+  background: var(--bg);
+}
+.links {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+}
+
+/* PhoneGate: the page everywhere but on a phone, the placeholder only there */
+.rest {
+  display: contents;
+}
+.soon.gate {
+  display: none;
+}
+:global(html[data-form="phone"]) .rest {
+  display: none;
+}
+:global(html[data-form="phone"]) .soon.gate {
+  display: flex;
+}

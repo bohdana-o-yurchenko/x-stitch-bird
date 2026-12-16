@@ -1,9 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
+import { MOBILE_SCREENS } from "./src/core/nav/formFactor";
 
 const port = 3200;
 
-/** The specs every screen runs (docs/mobile-plan.md 2.9): the layout never shifts, and the mobile flows. */
-const EVERY_SCREEN = /(layout|mobile)\.spec\.ts$/;
+/** The specs every screen runs (docs/mobile-plan.md 2.9): the layout never shifts, and the mobile flows — once the phone
+ * screens are released (`MOBILE_SCREENS`); till then a phone shows only "mobile is coming" (formFactor.spec) and a tablet is a laptop. */
+const EVERY_SCREEN = MOBILE_SCREENS ? /(layout|mobile)\.spec\.ts$/ : /^$/;
 
 export default defineConfig({
   testDir: "tests/e2e",

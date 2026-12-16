@@ -1,7 +1,7 @@
 "use client";
 
 import { RoomDialogHost } from "../common/RoomDialog";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, Fragment, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { pageAt, PAGE_IDS, PAGES, staysAfterSignIn } from "@/core/nav/pages";
 import { useLocale } from "next-intl";
 import { createLibrary } from "@/editor/library";
@@ -10,6 +10,7 @@ import { useSession } from "../account/useSession";
 import { PageGuard } from "../nav/PageGuard";
 import { HomeHeader, type Section } from "./HomeHeader";
 import { PageToast } from "../common/PageToast";
+import { PhoneGate } from "../mobile/MobileSoon";
 import { useWarmAccount } from "./useWarmAccount";
 import s from "./home.module.css";
 
@@ -61,7 +62,10 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
     if (!window.location.hash) scroller.current?.scrollTo(0, 0);
   }, [path]);
 
+  // the privacy policy and support open on a phone too (the "mobile is coming" placeholder links to them)
+  const Gate = at === "privacy" || at === "support" ? Fragment : PhoneGate;
   return (
+    <Gate>
     <OpenSignIn value={openSignIn}>
       <div className={s.shell}>
         <HomeHeader
@@ -84,5 +88,6 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
         <RoomDialogHost />
       </div>
     </OpenSignIn>
+    </Gate>
   );
 }

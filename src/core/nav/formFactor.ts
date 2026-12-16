@@ -8,6 +8,12 @@
  */
 export type FormFactor = "phone" | "tablet" | "laptop";
 
+/**
+ * Whether the phone and tablet screens (mobile plan Stage 3) are released. Until they are: a tablet is a laptop (the
+ * pages as on a laptop), and a phone shows only "mobile is coming" (ui/mobile/MobileSoon).
+ */
+export const MOBILE_SCREENS = false;
+
 /** The line between phones and tablets (Android's own 600 dp). */
 export const PHONE_SIDE = 600;
 
@@ -17,11 +23,11 @@ export const TABLET_QUERY = `(pointer: coarse) and (min-width: ${PHONE_SIDE}px) 
 /** The class, from whatever answers media queries. */
 export function formFactorFrom(matches: (query: string) => boolean): FormFactor {
   if (matches(PHONE_QUERY)) return "phone";
-  return matches(TABLET_QUERY) ? "tablet" : "laptop";
+  return MOBILE_SCREENS && matches(TABLET_QUERY) ? "tablet" : "laptop";
 }
 
 /**
  * Runs before the first paint (inlined in the page head): `<html data-form="phone|tablet|laptop">`, kept up to date.
  * The server draws one copy for every device; CSS shows the part that fits with `html[data-form=…]`.
  */
-export const FORM_BOOT_SCRIPT = `try{var P=matchMedia(${JSON.stringify(PHONE_QUERY)}),T=matchMedia(${JSON.stringify(TABLET_QUERY)}),set=function(){document.documentElement.dataset.form=P.matches?"phone":T.matches?"tablet":"laptop"};set();P.addEventListener("change",set);T.addEventListener("change",set)}catch(e){}`;
+export const FORM_BOOT_SCRIPT = `try{var P=matchMedia(${JSON.stringify(PHONE_QUERY)}),T=matchMedia(${JSON.stringify(TABLET_QUERY)}),set=function(){document.documentElement.dataset.form=P.matches?"phone":${MOBILE_SCREENS}&&T.matches?"tablet":"laptop"};set();P.addEventListener("change",set);T.addEventListener("change",set)}catch(e){}`;

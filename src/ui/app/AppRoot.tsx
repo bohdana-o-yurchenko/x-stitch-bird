@@ -19,6 +19,8 @@ import { StatsEntry } from "../stats/StatsEntry";
 import { StitchesEntry } from "../stitches/StitchesEntry";
 import { AppShell } from "./AppShell";
 import { MobileShell } from "../mobile/MobileShell";
+import { MobileSoon } from "../mobile/MobileSoon";
+import { MOBILE_SCREENS } from "@/core/nav/formFactor";
 import { AccountScreen } from "../mobile/AccountScreen";
 import { FabricsScreen } from "../mobile/FabricsScreen";
 import { OnLaptop } from "../mobile/OnLaptop";
@@ -94,6 +96,8 @@ function AppPages() {
   useEffect(() => {
     document.title = name ? titleOf(name) : t("app.title");
   }, [name, t]);
+  // until the phone screens are released, a phone has only "mobile is coming": nothing of the app is loaded
+  if (form === "phone" && !MOBILE_SCREENS) return <MobileSoon />;
   // crossing the line (a window resized, a tablet split) starts the tree again: dialogs close, the stores keep the state
   if (form !== "laptop" && laptopOnly(at)) return <MobileShell key={form}><OnLaptop /></MobileShell>;
   if (at === "editor") return <><EditorEntry /><SessionExpiredHost /></>;

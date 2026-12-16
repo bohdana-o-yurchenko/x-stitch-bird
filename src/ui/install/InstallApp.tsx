@@ -2,56 +2,15 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Modal, ui, type MenuItem } from "../common/widgets";
+import { ui } from "../common/widgets";
 import { Button, Progress, Tag, cx } from "../kit";
 import { Icon } from "../common/Icon";
 import { deviceLabel } from "@/editor/sync/account";
 import d from "./device.module.css";
-import { inAppWindow, installWay, promptInstall, watchInstall, type InstallWay } from "./install";
+import { inAppWindow, installWay, promptInstall, watchInstall } from "./install";
 import { useFormFactor } from "../hooks/useFormFactor";
 import { NO_COPY, offlineCopy, retrySave } from "./offline";
 import { APP_VERSION } from "../dialogs/ChangelogDialog";
-
-/**
- * ☰ ▸ Install the app… (SPEC §15.50), on laptops in a browser that can: the item, and the dialog it opens (kept out
- * of the menu, which closes). Neither on phones and tablets, nor in the app's own window.
- */
-export function useInstallApp(): [MenuItem | null, ReactNode] {
-  const t = useTranslations("install");
-  const way = useSyncExternalStore(watchInstall, installWay, () => null);
-  const [open, setOpen] = useState(false);
-  const item: MenuItem | null = way && { id: "install", label: t("menu"), hint: t("menuHint"), onClick: () => setOpen(true) };
-  return [item, open && way ? <InstallDialog way={way} onClose={() => setOpen(false)} /> : null];
-}
-
-function InstallDialog({ way, onClose }: { way: InstallWay; onClose: () => void }) {
-  const t = useTranslations("install");
-  const d = useTranslations("dialogs");
-  const buttons =
-    way === "prompt"
-      ? [{ label: d("cancel") }, { label: t("install"), primary: true, onClick: () => promptInstall() }]
-      : [{ label: d("close"), primary: true }];
-  return (
-    <Modal title={t("title")} onClose={onClose} buttons={buttons}>
-      <InstallWords way={way} />
-    </Modal>
-  );
-}
-
-/** What installing gives, and — without the browser's prompt — how to do it in this browser. */
-function InstallWords({ way }: { way: InstallWay | null }) {
-  const t = useTranslations("install");
-  const form = useFormFactor();
-  const b = (c: ReactNode) => <b>{c}</b>;
-  return (
-    <div data-testid="install-app">
-      <p>{t("what")}</p>
-      <p>{t.rich("internet", { b })}</p>
-      {way && way !== "prompt" && <p className={ui.hint}>{t.rich(way === "chromium" && form !== "laptop" ? "chromiumPhone" : way, { b })}</p>}
-      {!way && <p className={ui.hint}>{t(form === "laptop" ? "notHere" : "notHerePhone")}</p>}
-    </div>
-  );
-}
 
 /**
  * This device (quick wins QW6), at the foot of the sync panel: the app installed here or not — installed, the copy kept

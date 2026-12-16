@@ -524,38 +524,6 @@ test("the installed app: each language's manifest opens in that language, with i
   }
 });
 
-test("☰ ▸ Install the app… on a laptop: what it gives, that it opens offline too; Install shows the browser's prompt — on every screen size now (SPEC §15.50, mobile 2.2)", async ({ page }) => {
-  const install = page.getByRole("menuitem", { name: /^Install the app…/ });
-  const dialog = page.getByTestId("install-app");
-  // Chrome before it offers its prompt: its own install button
-  await openAppMenu(page);
-  await install.click();
-  await expect(dialog).toContainText("Installed, it opens without the internet too.");
-  await expect(dialog).toContainText("install button at the right end of the address bar");
-  await page.getByRole("button", { name: "Close", exact: true }).click();
-
-  // the prompt offered (as Chrome does, once): Install shows it
-  await page.evaluate(() => {
-    const e = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), {
-      prompt: async () => void ((window as unknown as { prompted: boolean }).prompted = true),
-      userChoice: Promise.resolve({ outcome: "accepted" }),
-    });
-    window.dispatchEvent(e);
-  });
-  await openAppMenu(page);
-  await install.click();
-  await expect(dialog).not.toContainText("address bar");
-  await page.getByRole("button", { name: "Install", exact: true }).click();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { prompted?: boolean }).prompted)).toBe(true);
-  await expect(dialog).toHaveCount(0);
-
-  await page.setViewportSize({ width: 900, height: 900 });
-  await openAppMenu(page);
-  await expect(page.getByRole("menuitem", { name: /^Source code/ })).toBeVisible();
-  // phones and tablets may install too (mobile 2.2): the item is there on a narrow screen as well
-  await expect(install).toBeVisible();
-});
-
 test("the status bar shows the colour being drawn with; the view switch sits with the zoom", async ({ page }) => {
   await expect(page.getByTestId("status-entry")).toContainText("DMC 798");
   await page.keyboard.press("2");

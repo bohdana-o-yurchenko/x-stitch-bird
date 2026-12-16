@@ -820,12 +820,6 @@
     "savedHere": "Saved here — it opens without the internet.",
     "openedAsApp": "Opened as the app.",
     "notHere": "This browser can’t install the app — Chrome, Edge or Safari on a computer can.",
-    "menu": "Install the app…",
-    "menuHint": "пташечка in a window of its own",
-    "title": "Install пташечка",
-    "what": "пташечка gets a window of its own and an icon in the Dock or taskbar — no browser bar, more room for the chart. Your patterns and account stay as they are.",
-    "internet": "<b>Installed, it opens without the internet too.</b>",
-    "install": "Install",
     "safari": "In Safari: <b>File ▸ Add to Dock…</b>",
     "chromium": "Use the install button at the right end of the address bar, or the browser menu ▸ <b>Install…</b>",
     "shortcutNew": "New",
@@ -2012,7 +2006,7 @@
       "key-search": "From 10 entries on, the key has a search, an order and <b>Group by type</b>.",
       "png": "<b>Pattern ▾ ▸ Preview images ▸ stitched</b> looks like real embroidery — nice to show off.",
       "print-presets": "In the print window, <b>Large print</b> or <b>Black & white</b> sets everything in one click.",
-      "equivalents": "On the <b>Floss</b> page, click a colour: it shows its match in Anchor, Madeira and other brands.",
+      "equivalents": "On the <b>Floss</b> page, click a colour ▸ <b>Equivalents and similar colours</b>: its match in Anchor, Madeira and other brands.",
       "toolbar": "☰ ▸ <b>Toolbar</b> hides the line, rectangle and fill tools if you never use them.",
       "panel": "<k>K</k> hides and shows the side panel.",
       "navigate": "Hold <k>Space</k> and drag to move around the chart, whatever tool is picked.",
@@ -2020,7 +2014,8 @@
       "reader-check": "<b>App check</b> (in the account menu, or in ☰ when signed out) checks how your app reads .oxs files.",
       "turn-special": "<k>R</k> turns the next special stitch a quarter, <k>{shift}R</k> the other way.",
       "totals": "Side panel ▸ <b>Totals</b>: <b>Ease</b> adds spare floss; under <b>More</b>, <b>Tails</b> — what each length loses at its start and end.",
-      "base": "Stitching on plastic canvas or a wooden blank? Side panel ▸ <b>Fabric</b> ▸ <b>Base</b> — the floss is counted through its thickness.",
+      "base": "Stitching on plastic canvas or a wooden blank? Side panel ▸ <b>Fabric</b> ▸ <b>Generic</b> ▸ <b>Base</b> — the floss is counted through its thickness.",
+      "real-fabric": "Designing for a real fabric? Side panel ▸ <b>Fabric</b> ▸ <b>From the catalogue</b>: Zweigart, DMC or your own — its count and colour come with it, and the chart is drawn in its colour.",
       "presets": "Making the same kind of pattern again? Side panel ▸ <b>This pattern uses</b> ▸ <b>Save as preset</b> — a new pattern can start from it."
     }
   },
@@ -3198,6 +3193,10 @@
     "resetOffline": "You're offline — Reset needs the internet to download everything again."
   },
   "mobile": {
+    "soonTitle": "Mobile is coming!",
+    "soonBody": "пташечка for phones is almost ready. Meanwhile, open it on a laptop or a tablet — your projects and stash are all there.",
+    "soonSupport": "Write to us",
+    "soonPrivacy": "Privacy policy",
     "onLaptopTitle": "Open this on a laptop",
     "onLaptopBody": "The chart editor, your patterns, special stitches and reader checks are there. On a phone or tablet you stitch: projects, your stash and stats.",
     "toProjects": "Go to Projects",

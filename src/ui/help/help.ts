@@ -1,6 +1,6 @@
 /**
- * The help pages (`/[locale]/help`, docs/archive/HELP-PLAN.md): one page per step of making a pattern, each a list of
- * questions as a stitcher would ask them. Question ids are anchors (`/uk/help/draw#replace-in-selection`): the "?"
+ * The help pages (`/[locale]/help`, docs/archive/HELP-PLAN.md): designing — one page per step of making a pattern —
+ * then stitching, then the app; each a list of questions as one would ask them. Question ids are anchors (`/uk/help/draw#replace-in-selection`): the "?"
  * links in the app and the tips point at them, so **an id never changes once released** — add new ones instead.
  *
  * Answer text is plain, with three marks: `**Name**` — a button or menu item as the app names it; `` `K` `` — a key;
@@ -36,15 +36,25 @@ export interface HelpTexts {
   contents: string;
   onThisPage: string;
   next: string;
+  /** The parts' headings, in the list of pages and on the index. */
+  parts: Record<HelpPart, string>;
   pages: HelpPage[];
 }
 
 export type HelpLocale = "en" | "uk";
 export const helpLocale = (locale: string): HelpLocale => (locale === "uk" ? "uk" : "en");
 
-/** The pages in the order a pattern is made. */
-export const HELP_PAGES = ["start", "import", "key", "draw", "check", "fix", "export", "patterns", "floss", "app", "phone"] as const;
+/** The pages: designing in the order a pattern is made, then stitching, then the app. */
+export const HELP_PAGES = ["start", "import", "key", "draw", "check", "fix", "export", "patterns", "floss", "projects", "project", "stash", "stats", "app"] as const;
 export type HelpPageId = (typeof HELP_PAGES)[number];
+
+/** The pages in parts: the designer's, the stitcher's, everyone's. */
+export const HELP_PARTS = {
+  design: ["start", "import", "key", "draw", "check", "fix", "export", "patterns", "floss"],
+  stitch: ["projects", "project", "stash", "stats"],
+  everyone: ["app"],
+} as const satisfies Record<string, readonly HelpPageId[]>;
+export type HelpPart = keyof typeof HELP_PARTS;
 
 /** Link to a question: `helpHref("uk", "draw#replace-in-selection")`. */
 export const helpHref = (locale: string, to: string) => {

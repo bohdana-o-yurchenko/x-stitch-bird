@@ -33,7 +33,7 @@ it now; leave it off or as placeholders, no half-built UI shipped). In this orde
 **Must (data safety, trust)**
 2. DONE **B70** — Vercel functions region = Neon region (XS, free; sync makes more requests).
 3. ~~**Seen tips saved in the account**, not only the browser (reappearing tips are jarring).~~ done (2026-12-16), `DONE.md`
-1. **Test offline-first thoroughly** — 2 laptops + a tablet. Start with B69's "found while implementing" list (a false
+1. DONE  **Test offline-first thoroughly** — 2 laptops + a tablet. Start with B69's "found while implementing" list (a false
    conflict when two devices order the same colour; a tombstone purged after 90 days never reaching a long-offline device).
 4. **Help page and guides** — last, once the screens are final (the tables, notes, finishing and deletes changed)._
 

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { HomeFooter } from "../home/HomeHeader";
 import { HELP_EN } from "./content.en";
 import { HELP_UK } from "./content.uk";
-import { allQuestions, helpHref, helpLocale, parseInline, type HelpPage, type HelpTexts } from "./help";
+import { allQuestions, HELP_PARTS, helpHref, helpLocale, parseInline, type HelpPage, type HelpPart, type HelpTexts } from "./help";
 import { HelpSearch } from "./HelpSearch";
 import { HelpToc } from "./HelpToc";
 import s from "./help.module.css";
@@ -13,6 +13,14 @@ import { Card } from "../kit";
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
 export const helpTexts = (locale: string): HelpTexts => (helpLocale(locale) === "uk" ? HELP_UK : HELP_EN);
+
+/** The pages of each part, in order (designing, stitching, everyone's). */
+const partsOf = (texts: HelpTexts) =>
+  (Object.keys(HELP_PARTS) as HelpPart[]).map((part) => ({
+    part,
+    title: texts.parts[part],
+    pages: texts.pages.filter((p) => (HELP_PARTS[part] as readonly string[]).includes(p.id)),
+  }));
 
 /** The text of an answer line: names highlighted, keys as keys, links to other questions. */
 function Line({ locale, text }: { locale: string; text: string }) {
@@ -46,8 +54,13 @@ function Shell({ locale, current, children, toc }: { locale: string; current: st
       <div className={cx(s.layout, toc ? s.withToc : undefined)}>
         <nav className={s.nav} aria-label={texts.title}>
           <a className={cx(s.navItem, s.navAll)} href={`/${helpLocale(locale)}/help`} aria-current={current === null ? "page" : undefined}>{texts.contents}</a>
-          {texts.pages.map((p) => (
-            <a key={p.id} className={s.navItem} href={helpHref(locale, p.id)} aria-current={p.id === current ? "page" : undefined}>{p.title}</a>
+          {partsOf(texts).map(({ part, title, pages }) => (
+            <div key={part} className={s.navPart}>
+              <p className={s.navPartTitle}>{title}</p>
+              {pages.map((p) => (
+                <a key={p.id} className={s.navItem} href={helpHref(locale, p.id)} aria-current={p.id === current ? "page" : undefined}>{p.title}</a>
+              ))}
+            </div>
           ))}
         </nav>
         <div className={s.scroll} data-help-scroll>
@@ -69,20 +82,25 @@ export function HelpIndex({ locale }: { locale: string }) {
       <h1 className={s.title}>{texts.title}</h1>
       <p className={s.intro}>{texts.intro}</p>
       <HelpSearch items={items} placeholder={texts.search} noMatch={texts.noMatch} />
-      <div className={s.cards}>
-        {texts.pages.map((p, n) => (
-          <Card key={p.id} className={s.card}>
-            <span className={s.cardNum}>{n + 1}</span>
-            <h2><a href={helpHref(locale, p.id)}>{p.title}</a></h2>
-            <p>{p.intro}</p>
-            <ul>
-              {p.groups.flatMap((g) => g.qs).map((q) => (
-                <li key={q.id}><a href={helpHref(locale, `${p.id}#${q.id}`)}>{q.q}</a></li>
-              ))}
-            </ul>
-          </Card>
-        ))}
-      </div>
+      {partsOf(texts).map(({ part, title, pages }) => (
+        <section key={part} className={s.part}>
+          <h2 className={s.partTitle}>{title}</h2>
+          <div className={s.cards}>
+            {pages.map((p, n) => (
+              <Card key={p.id} className={s.card}>
+                <span className={s.cardNum}>{n + 1}</span>
+                <h3><a href={helpHref(locale, p.id)}>{p.title}</a></h3>
+                <p>{p.intro}</p>
+                <ul>
+                  {p.groups.flatMap((g) => g.qs).map((q) => (
+                    <li key={q.id}><a href={helpHref(locale, `${p.id}#${q.id}`)}>{q.q}</a></li>
+                  ))}
+                </ul>
+              </Card>
+            ))}
+          </div>
+        </section>
+      ))}
     </Shell>
   );
 }
@@ -93,9 +111,10 @@ export function HelpPageView({ locale, page }: { locale: string; page: HelpPage 
   const lang = helpLocale(locale);
   const n = texts.pages.findIndex((p) => p.id === page.id);
   const next = texts.pages[n + 1];
+  const part = partsOf(texts).find((x) => x.pages.some((p) => p.id === page.id))!;
   return (
     <Shell locale={locale} current={page.id} toc={<HelpToc title={texts.onThisPage} groups={page.groups.map((g) => ({ title: g.title, qs: g.qs.map((q) => ({ id: q.id, q: q.q })) }))} />}>
-      <p className={s.kicker}>{n + 1} / {texts.pages.length}</p>
+      <p className={s.kicker}>{part.title} · {part.pages.findIndex((p) => p.id === page.id) + 1} / {part.pages.length}</p>
       <h1 className={s.title}>{page.title}</h1>
       <p className={s.intro}>{page.intro}</p>
       {page.groups.map((g) => (

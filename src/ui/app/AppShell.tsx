@@ -2,6 +2,7 @@
 
 import { HomeHeader } from "../home/HomeHeader";
 import { RowsSkeleton, Skeleton, TopBar } from "../kit";
+import { PhoneGate } from "../mobile/MobileSoon";
 import s from "../home/home.module.css";
 import shell from "./appShell.module.css";
 
@@ -17,6 +18,7 @@ const nothing = () => {};
  */
 export function AppShell() {
   return (
+    <PhoneGate>
     <div data-testid="app-shell" className={shell.both}>
       <div className={`${s.shell} ${shell.laptop}`}>
         <HomeHeader section={null} user={null} pending signInOpen={false} setSignInOpen={nothing} />
@@ -35,5 +37,6 @@ export function AppShell() {
         </div>
       </div>
     </div>
+    </PhoneGate>
   );
 }

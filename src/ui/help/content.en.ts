@@ -3,12 +3,13 @@ import type { HelpTexts } from "./help";
 /** The help pages in English (ids shared with content.uk.ts — see help.ts). */
 export const HELP_EN: HelpTexts = {
   title: "Help",
-  intro: "How to do things in пташечка, in the order a pattern is made. Can’t find it? Search all questions.",
+  intro: "How to do things in пташечка: designing a pattern, stitching one, and the app itself. Can’t find it? Search all questions.",
   search: "Search help",
   noMatch: "Nothing found. Try another word, or write to us: ☰ ▸ Something went wrong?",
   contents: "All help",
   onThisPage: "On this page",
   next: "Next",
+  parts: { design: "Designing", stitch: "Stitching", everyone: "The app" },
   pages: [
     {
       id: "start",
@@ -68,16 +69,6 @@ export const HELP_EN: HelpTexts = {
               shot: true,
             },
             {
-              id: "base",
-              q: "Plastic canvas or a wooden blank?",
-              a: [
-                "Pick the **Base** — **Fabric**, **Plastic** or **Wood** — and its count in the **New** dialog or the side panel ▸ **This pattern uses**. Presets keep it.",
-                "Side panel ▸ **Fabric** ▸ **Generic** ▸ **Thickness** (wood 3 mm, plastic 1.2 mm to start with): the floss goes through it at every hole, so the shopping list counts more.",
-                "Or **From the catalogue**: a real fabric (Zweigart Lugana 25 ct · 101) — its count and colour come with it. One or the other, never both.",
-                "**Grid & size**, on fabric: the **Margins** you leave on each side, and how much fabric to **cut**. A blank is used as it is: it says how many holes it needs.",
-              ],
-            },
-            {
               id: "numbering",
               q: "My paper chart numbers its rows and columns differently",
               a: [
@@ -112,6 +103,39 @@ export const HELP_EN: HelpTexts = {
                 "**Instructions** are printed on their own pages of the PDF chart.",
               ],
               shot: true,
+            },
+          ],
+        },
+        {
+          title: "Fabric",
+          qs: [
+            {
+              id: "base",
+              q: "Plastic canvas or a wooden blank?",
+              a: [
+                "Side panel ▸ **Fabric** ▸ **Generic** ▸ **Base**: **Fabric**, **Plastic** or **Wood**, and its count — also in the **New** dialog; presets keep it.",
+                "**Thickness** (wood 3 mm, plastic 1.2 mm to start with): the floss goes through it at every hole, so the shopping list counts more.",
+                "A blank is used as it is: **Grid & size** says how many holes it needs.",
+              ],
+            },
+            {
+              id: "real-fabric",
+              q: "Designing for a real fabric",
+              a: [
+                "Side panel ▸ **Fabric** ▸ **From the catalogue**: pick one — Zweigart Lugana 25 ct · 101 — and **Use this fabric**. Its count and colour come with it, and the chart is drawn in its colour.",
+                "Linen and evenweave: over one thread, or **over two** (25 ct over two is 12.5 stitches per inch).",
+                "**Change…** picks another; **Generic** lets it go and keeps its count and colour.",
+                "The PDF names it in its materials; .oxs files keep it. Not in the catalogue? [Add your own](floss#own-fabric).",
+              ],
+              shot: true,
+            },
+            {
+              id: "margins",
+              q: "How much fabric to cut?",
+              a: [
+                "Side panel ▸ **Grid & size**: the design’s size in cm, the **Margins** you leave on each side, and the piece to **Cut**.",
+                "The shopping list and the PDF go by the same size.",
+              ],
             },
           ],
         },
@@ -957,8 +981,8 @@ export const HELP_EN: HelpTexts = {
     },
     {
       id: "patterns",
-      title: "Your patterns",
-      intro: "Saving, finding your patterns, and your account.",
+      title: "Your designs",
+      intro: "Saving, finding your designs, stitching one yourself, and your account.",
       groups: [
         {
           title: "Saving",
@@ -990,23 +1014,31 @@ export const HELP_EN: HelpTexts = {
           qs: [
             {
               id: "my-patterns",
-              q: "Where are all my patterns?",
+              q: "Where are all my designs?",
               a: [
-                "Click the logo, or **My patterns** in the account menu (top right).",
-                "Gallery or list; the list shows size, stitches, time and space for each.",
+                "Click the logo, or **My designs** in the account menu (top right).",
+                "Gallery or list; the list shows size, stitches, time and space for each. Search by name or designer; sort by designer to see them a card per designer.",
               ],
             },
             {
               id: "pattern-actions",
-              q: "Rename, duplicate, download or delete a pattern",
+              q: "Rename, duplicate, download or delete a design",
               a: ["**⋯** on its card: Open · Download .xbird · Rename… · Duplicate · References… · Delete…"],
+            },
+            {
+              id: "start-project",
+              q: "Stitching one of my designs myself",
+              a: [
+                "**⋯ ▸ Start a project…** on its card, or **Pattern ▾ ▸ Start a project…** in the editor.",
+                "Its colours, amounts and crosses are worked out; then it’s one of [your projects](projects#new-project). Needs the stitcher role too ([Designer or stitcher](app#modes)).",
+              ],
             },
             {
               id: "limits",
               q: "My account is full",
               a: [
-                "An account holds 20 patterns and 100 MB of photos. Nothing is lost past it — the work stays in this browser.",
-                "To make room: **⋯ ▸ References…** removes a pattern’s photos, or delete a pattern (download it first).",
+                "Free holds 20 designs and 150 MB of pictures (references, images behind the chart, projects’ photos and files together). Nothing is lost past it — the work stays in this browser.",
+                "To make room: **⋯ ▸ References…** removes a design’s photos, or delete a design (download it first). Account ▸ **Plan** shows what Pro will give.",
               ],
             },
             {
@@ -1019,7 +1051,7 @@ export const HELP_EN: HelpTexts = {
             {
               id: "move-to-account",
               q: "Patterns that are only in this browser",
-              a: ["My patterns marks them; **Move to my account** (or **⋯ ▸ Keep in my account**) puts them in."],
+              a: ["My designs marks them; **Move to my account** (or **⋯ ▸ Keep in my account**) puts them in."],
             },
             {
               id: "delete-account",
@@ -1032,8 +1064,8 @@ export const HELP_EN: HelpTexts = {
     },
     {
       id: "floss",
-      title: "Floss and beads",
-      intro: "Every colour of every brand, equivalents, and your own threads and beads.",
+      title: "Floss, beads and fabrics",
+      intro: "Every colour of every brand, real fabrics, equivalents, and your own threads, beads and fabrics.",
       groups: [
         {
           title: "The catalogue",
@@ -1041,32 +1073,59 @@ export const HELP_EN: HelpTexts = {
             {
               id: "catalogue",
               q: "Looking up any colour of any brand",
-              a: ["Signed in: **Floss** and **Beads** at the top of My patterns (and in the account menu)."],
+              a: [
+                "The **Floss**, **Beads** and **Fabrics** tabs at the top. Brands and their series on the left — DMC’s Étoile, Light Effects and Satin are under DMC.",
+                "While designing, **Only mine** and **In my designs** narrow the list.",
+              ],
             },
             {
               id: "find-colour",
               q: "Finding a colour by number, name, code or family",
               a: [
                 "The search takes a number, a name, `dmc 310` or a colour code like `#7A9CC6`.",
-                "The dots pick a colour family; sort by colour or light to dark.",
+                "The dots pick a colour family; sort by colour or light to dark. A click on a code copies it.",
               ],
             },
             {
               id: "equivalents",
               q: "The same colour in another brand",
               a: [
-                "Click a colour: its panel shows **In other brands** — from the maker’s chart where there is one, else the nearest by colour.",
+                "Click a colour: its panel ▸ **Equivalents and similar colours** — from the maker’s chart where there is one, else the nearest by colour.",
               ],
             },
             {
               id: "shades",
               q: "A shade lighter or darker, or something similar",
-              a: ["The colour’s panel: **Lighter & darker** and **Similar in** a brand."],
+              a: ["The colour’s panel ▸ **Equivalents and similar colours**: lighter and darker, and similar ones in a brand."],
             },
             {
               id: "used-in",
-              q: "Which of my patterns use this colour?",
-              a: ["The colour’s panel ▸ **In your patterns**. **In my patterns** at the top shows only colours you’ve used."],
+              q: "Which of my designs use this colour?",
+              a: ["The colour’s panel ▸ **In my designs**. **In my designs** on the left shows only colours you’ve used. (While stitching it says which projects.)"],
+            },
+          ],
+        },
+        {
+          title: "Fabrics",
+          qs: [
+            {
+              id: "fabric-catalogue",
+              q: "Real fabrics: Zweigart, DMC",
+              a: [
+                "**Fabrics**: each maker’s fabrics (Lugana, Stern-Aida, Belfast…) with every colour they come in; the tree on the left goes by maker, fabric and count.",
+                "A fabric’s panel: its type and count (and per cm), the maker’s article number to order by, the same colour in its other fabrics.",
+                "**Looks like**: each fabric is drawn as a DMC floss, or a blend of two or three — the colour the chart shows it in. Not yet compared with every real fabric, so take it as close.",
+              ],
+              shot: true,
+            },
+            {
+              id: "own-fabric",
+              q: "My fabric isn’t in the catalogue",
+              a: [
+                "**+ Add fabric**, or **Duplicate…** one that’s close: maker, fabric, type, count, colour number and name.",
+                "**Looks like**: **Like DMC** (a number; **+ blend** for up to three) or **Own colour** when no DMC fits.",
+                "It’s in your account, ready for [a design’s fabric](start#real-fabric) and your stash.",
+              ],
             },
           ],
         },
@@ -1082,6 +1141,14 @@ export const HELP_EN: HelpTexts = {
               ],
             },
             {
+              id: "series",
+              q: "A series of my own",
+              a: [
+                "In the floss or bead form, **Series** under the brand: one of the brand’s, or type a new one.",
+                "**+** while a series is open on the left starts in it; **Duplicate** keeps the colour’s series.",
+              ],
+            },
+            {
               id: "missing-brands",
               q: "My brand isn’t built in",
               a: ["Add the colours you use as your own — they keep their brand’s name and go into .oxs files with it."],
@@ -1091,10 +1158,448 @@ export const HELP_EN: HelpTexts = {
       ],
     },
     {
+      id: "projects",
+      title: "Your projects",
+      intro: "A project is a pattern you stitch: where its materials come from, what’s next in the queue, how far you’ve got.",
+      groups: [
+        {
+          title: "Starting",
+          qs: [
+            {
+              id: "what-project",
+              q: "What is a project?",
+              a: [
+                "A pattern you stitch: its materials — from the kit or your stash — what’s still to buy, and your progress day by day.",
+                "Projects, your stash and stats are the stitcher’s side of пташечка ([Designer or stitcher](app#modes)).",
+              ],
+            },
+            {
+              id: "new-project",
+              q: "Starting a new project",
+              a: [
+                "**Projects ▸ + New project**, then where it comes from:",
+                "**From my designs** — a pattern you made here; **From a pattern file** — .xbird, .oxs or .xsd, kept with the project as it came. Its colours, amounts and crosses are counted.",
+                "**Not in пташечка** — a kit or a paper chart: its photo (or paste one, `Ctrl/⌘+V`), and the fabric, floss and beads typed in.",
+                "Then its name, manufacturer, status, and for **Fabric**, **Floss** and **Beads** each: **kit** or **stash**. Everything can be changed later on its page.",
+              ],
+              shot: true,
+            },
+            {
+              id: "other-app-progress",
+              q: "I’ve been stitching it in Хрестики or Pattern Keeper",
+              a: [
+                "In the New project dialog: **Progress from Хрестики or Pattern Keeper…** — a .opgz or .pk_progress file. Every day you stitched becomes a day in the diary.",
+                "Later: **⋯ ▸ Progress from a file…** on the project replaces its whole progress with the file’s (with Undo).",
+              ],
+            },
+            {
+              id: "finished-before",
+              q: "Adding a project I finished long ago",
+              a: [
+                "**Stats ▸ Add a finished project…**, or **+ New project** with the status **Finished**: its dates, crosses and photo.",
+                "It counts in that year’s [stats](stats#stats-what).",
+              ],
+            },
+          ],
+        },
+        {
+          title: "Statuses and the queue",
+          qs: [
+            {
+              id: "statuses",
+              q: "What do the statuses mean?",
+              a: [
+                "**Want to stitch** — an idea for later: nothing is set aside, it only shows what would be missing.",
+                "**Kitting** — gathering materials: the stash is set aside, what’s missing goes on the shopping list. **Kitted** — all gathered (**Mark as kitted** when nothing’s missing).",
+                "**Planned** — next to start. **Stitching** — first to get materials; progress is logged by day. **Paused** — its materials stay with it.",
+                "**Finished** — what was set aside leaves the stash ([Finishing](project#finish)).",
+                "The status button under a project’s name changes it; what each means is said under it.",
+              ],
+            },
+            {
+              id: "queue",
+              q: "Who gets my stash first?",
+              a: [
+                "The queue: projects being stitched first, then paused, planned, kitted and kitting — and within each, as you arrange them. **№ 2 in the queue** says where one is.",
+                "Drag a project (or ↑ ↓) to move it; drop it into another group to change its status, with Undo.",
+                "What you order from one project’s list is pinned to it: nobody earlier in the queue takes it. **Unpin — let the queue decide** gives it back.",
+              ],
+              shot: true,
+            },
+            {
+              id: "in-focus",
+              q: "Projects in focus",
+              a: [
+                "★ **Put in focus** on a project being stitched: up to three sit on top of Projects with their progress, the days left and **+ today**.",
+                "None starred: the ones you stitched last.",
+              ],
+            },
+            {
+              id: "find-project",
+              q: "Finding a project",
+              a: [
+                "Search by name, manufacturer or pattern. The chips above the list jump to a status.",
+                "**Group by**: **By status** (the queue), **By manufacturer**, or **By readiness** — **Everything here**, **Missing something** (fewest missing first), **Materials not known yet**.",
+              ],
+            },
+          ],
+        },
+        {
+          title: "Changing a project",
+          qs: [
+            {
+              id: "project-menu",
+              q: "Rename, a new photo, another pattern, delete",
+              a: [
+                "The name and manufacturer are changed where they are, on the project’s page.",
+                "**⋯** (its card, row or page): **Progress from a file…**, **Change the photo…**, **Link a pattern…**, **Delete**.",
+                "Deleting a project leaves its pattern and your stash as they are.",
+              ],
+            },
+            {
+              id: "stitcher-only",
+              q: "Why can’t I open the pattern to edit it?",
+              a: [
+                "With only the stitcher role, patterns aren’t edited here — the project’s colours and crosses are already counted from it.",
+                "Its file can still be downloaded from the project’s page.",
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "project",
+      title: "A project’s page",
+      intro: "Its materials and what to buy, its fabric, your progress and diary, and finishing.",
+      groups: [
+        {
+          title: "Materials",
+          qs: [
+            {
+              id: "readiness",
+              q: "Is everything there?",
+              a: [
+                "The strip on top: **N of M ready**, what’s on its way and what’s short. **To buy** shows only what’s still to get.",
+                "Each colour’s **Status**: ✓ in hand · → on its way · ! short — and what to do about it, right in the row.",
+                "The ready colours fold into one line; click to show them. Nothing left to get: **All there — nothing to buy.**",
+                "Once it’s started, the materials sit under the progress, open while something is still to get.",
+              ],
+              shot: true,
+            },
+            {
+              id: "kit-or-stash",
+              q: "From the kit or from my stash",
+              a: [
+                "**Fabric**, **Floss** and **Beads** each have **kit** | **stash** in their head.",
+                "One colour otherwise: its **From** chip ▸ **Kit** or **Stash**.",
+                "From the stash: what you have is set aside for it (in the [queue](projects#queue)’s order), what’s missing goes on the shopping list.",
+                "A kit that was short: the colour’s ⋯ ▸ **Add from my stash…** — on top of the kit.",
+              ],
+            },
+            {
+              id: "replace-colour",
+              q: "Stitching with another colour",
+              a: [
+                "The colour’s **From ▸ Replace with another colour…**: the closest ones first, your stash first; **Only my stash** narrows it.",
+                "Pick one, **Use …**: that colour is set aside and bought instead. Undo in the toast.",
+                "A bead for floss works too: each bead becomes a cross in 2 strands (and the other way round).",
+              ],
+            },
+            {
+              id: "buy",
+              q: "Buying what’s missing",
+              a: [
+                "In a short row: **Bought** — got it in a shop, straight into the stash; **Ordered** — on its way until it comes (− / + its amount).",
+                "When it arrives: **Received**. Not coming after all: ⋯ ▸ **Cancel the order**.",
+                "Every open project’s together: [the Ordering view](stash#ordering).",
+              ],
+            },
+            {
+              id: "to-get",
+              q: "A frame, a charm, a stand",
+              a: [
+                "The **To get** card: type what it needs besides floss, beads and fabric — “charm 12203 ×2” — and Enter.",
+                "Tick **Got it** when you have it; ⋯ has **Not ordered** and remove.",
+              ],
+            },
+            {
+              id: "prices",
+              q: "What will it cost?",
+              a: [
+                "**Set prices** under its facts: what you usually pay for a skein, a pack, the fabric — for this project.",
+                "Then **To buy** and **All materials** show a sum; **N without a price** if some are missing.",
+              ],
+            },
+          ],
+        },
+        {
+          title: "Fabric",
+          qs: [
+            {
+              id: "project-fabric",
+              q: "Which piece of fabric?",
+              a: [
+                "The **Fabric** card says what it needs (“Any 14 ct fabric · Needs 24 × 24 cm”). From the stash: **Choose fabric…** — your pieces big enough: this fabric, the same count, then others.",
+                "A piece of another count or base recounts the floss; the toast says by how much, with Undo.",
+                "No piece? **Buy a new piece** — it’s on the shopping list in the size it needs.",
+              ],
+            },
+            {
+              id: "over-two",
+              q: "Linen or evenweave over two",
+              a: [
+                "A piece of 25 ct or finer asks: **Over two** (the usual) or over one. Over two halves the count — 36 ct linen is 18 stitches per inch.",
+              ],
+            },
+            {
+              id: "other-base",
+              q: "Plastic canvas or wood, for one project",
+              a: [
+                "The fabric card ▸ **Other base…**: fabric, plastic or wood and its count, for this project only.",
+                "Plastic and wood come with the kit or are **got separately** — then they wait on **To get** until you have them.",
+              ],
+            },
+          ],
+        },
+        {
+          title: "Progress",
+          qs: [
+            {
+              id: "log-crosses",
+              q: "Logging today’s crosses",
+              a: [
+                "**+ today** on the project (or on its card in focus): crosses, or **%** — where it’s at now.",
+                "Another day: **Diary ▸ + Add ▸ One day…**, with time and a note if you like.",
+                "Many days at once: **+ Add ▸ Several days…** — so many each day, or in all, spread evenly.",
+              ],
+              shot: true,
+            },
+            {
+              id: "forecast",
+              q: "When will it be done?",
+              a: [
+                "**Forecast**: the date at your pace of the last weeks, and in how many days.",
+                "**At [ ] a day**: what if you stitched more (empty, it shows what it takes to finish by the year’s end).",
+                "Not started or paused: **≈ N days** at your usual pace — or 400 a day as a first guess.",
+                "**By day** | **By week** under the chart.",
+              ],
+            },
+            {
+              id: "diary",
+              q: "The diary",
+              a: [
+                "Every day stitched and every change of status, newest first.",
+                "✎ puts a day or a date right; the bin takes it out, with Undo.",
+                "The first **Started** is the project’s start, the last **Finished** its finish.",
+              ],
+            },
+            {
+              id: "share-project",
+              q: "A picture to share",
+              a: [
+                "**Share…** in the progress card: **Story** or **Square**, leave out any part; save the picture or share it.",
+                "Only the picture leaves the app.",
+              ],
+            },
+          ],
+        },
+        {
+          title: "Finishing",
+          qs: [
+            {
+              id: "finish",
+              q: "Finishing a project",
+              a: [
+                "Status ▸ **Finished** (or drop it on Finished in the list): what was set aside leaves the stash, the fabric piece is used up. Undo in the toast.",
+                "Then a small celebration: **Share…** or **Hooray!**",
+              ],
+            },
+            {
+              id: "leftovers",
+              q: "Putting the kit’s leftovers in my stash",
+              a: [
+                "In the celebration: **Add kit leftovers…** — how much is left of each kit colour (floss in metres, beads by count), then **Add to stash**.",
+                "Fabric isn’t counted: a big enough leftover piece goes in by hand on Fabrics.",
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "stash",
+      title: "Your stash",
+      intro: "Floss, beads and fabric you have: amounts, what’s set aside for projects, and buying what’s missing.",
+      groups: [
+        {
+          title: "What you have",
+          qs: [
+            {
+              id: "stash-where",
+              q: "Where’s my stash?",
+              a: [
+                "**Floss**, **Beads** and **Fabrics** while stitching, each in three views: **Gallery**, **Stash** (amounts) and **Ordering** (what to buy).",
+                "On the left: **In my stash**, **To buy**, **On its way**, **Set aside**, **Free**, **Used up** — one at a time, with how many.",
+              ],
+              shot: true,
+            },
+            {
+              id: "amounts",
+              q: "Adding and taking",
+              a: [
+                "The **Stash** view: − and + by each colour. A colour’s panel: + **skein** · **1 m** · **0.5 m**.",
+                "Or click an amount and type: `2` skeins, `½` half a skein, `3m` metres, `2 + 3m`. Enter goes to the next row; Esc puts it back.",
+                "**Go to no.** jumps to a number. ⋯ in the list’s head undoes this session’s changes.",
+              ],
+            },
+            {
+              id: "bead-amounts",
+              q: "Beads: packs, single beads, grams",
+              a: [
+                "Seed beads by the pack; a few loose are counted as 30. Big beads (Treasures, bugles) by piece.",
+                "Preciosa by weight, per size: + 5 g, + 10 g — about 91 beads a gram for 10/0, 130 for 11/0.",
+              ],
+            },
+            {
+              id: "fabric-pieces",
+              q: "Fabric pieces",
+              a: [
+                "Each piece is its own: **+ piece** ▸ 25 × 35, 35 × 50, 50 × 70 cm or **Other size…**; ✕ takes one out.",
+                "A piece set aside for a project is locked; the row says who it’s for.",
+              ],
+            },
+            {
+              id: "set-aside",
+              q: "Set aside, free, missing",
+              a: [
+                "The bar by an amount: solid — in hand, hatched — on its way; the whole bar is what your open projects need.",
+                "The dot: ✓ the stash covers it · → covered once orders arrive · ! still missing · – free, no project needs it.",
+                "A colour’s panel ▸ **In my projects**: who it’s for, in the queue’s order, and what finished ones used.",
+              ],
+            },
+            {
+              id: "notes",
+              q: "A note on a colour or a fabric",
+              a: [
+                "Its panel ▸ **Note** — which box, a dye lot. Saved on Enter, with Undo.",
+                "It shows under the name in the Stash and Ordering views, and stays even when none is left.",
+              ],
+            },
+          ],
+        },
+        {
+          title: "Buying",
+          qs: [
+            {
+              id: "ordering",
+              q: "What do I need to buy?",
+              a: [
+                "The **Ordering** view: **To order** — what your projects are short of, and what you put on the list yourself — then **On its way**.",
+                "Each row: what’s missing, for which project, how much to order; set the amount, then **Ordered**.",
+                "**Copy list** at the bottom — to paste into a shop’s order or a message.",
+              ],
+              shot: true,
+            },
+            {
+              id: "on-its-way",
+              q: "When an order arrives",
+              a: [
+                "**Received**: it’s in the stash. Not coming: ⋯ ▸ **Cancel the order**.",
+                "Ordered from one project’s list, it stays with that project; from Ordering, the [queue](projects#queue) decides.",
+              ],
+            },
+            {
+              id: "shopping-list",
+              q: "Putting something on the list myself",
+              a: [
+                "A colour’s panel ▸ **Add to shopping list**; on Fabrics, a size and 🛒.",
+                "Changing the amount to buy in Ordering puts it on the list too; 0 takes it off.",
+              ],
+            },
+          ],
+        },
+        {
+          title: "Files",
+          qs: [
+            {
+              id: "stash-csv",
+              q: "My stash in a spreadsheet",
+              a: [
+                "⋯ in the list’s head: **Export my floss (CSV)** (beads, fabric likewise) or **Export the whole stash (CSV)**.",
+                "**Import from a file…** reads a CSV, ours or another app’s: **Add to what I have**, or replace — orders on their way and pieces set aside stay.",
+                "It needs a header row: brand, code and amounts (skeins, metres…).",
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "stats",
+      title: "My stats",
+      intro: "Your stitching by year or by month — and a picture to share.",
+      groups: [
+        {
+          title: "Stats",
+          qs: [
+            {
+              id: "stats-where",
+              q: "Where are my stats?",
+              a: [
+                "**Stats** at the top while stitching.",
+                "**Year** or **Month**; a year, or **All time**.",
+              ],
+              shot: true,
+            },
+            {
+              id: "stats-what",
+              q: "What’s counted?",
+              a: [
+                "Crosses, finished projects, days stitched, the most days in a row, crosses a day on average — and an hour, when you log time.",
+                "**Crosses a month**, by project; **Stitching now**; **Finished**, with the fastest one; the colours and fabrics used most.",
+                "A year has the crosses of its days; finished projects, their colours and fabrics count by the finish date.",
+              ],
+            },
+            {
+              id: "stats-share",
+              q: "My year in a picture",
+              a: [
+                "**Share…**: **Story** or **Square**, leave out what you like; save the picture or share it.",
+                "In **Month**, the month’s picture.",
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
       id: "app",
       title: "The app",
-      intro: "Shortcuts, looks, and small comforts.",
+      intro: "Designing or stitching, plans, shortcuts, looks and small comforts.",
       groups: [
+        {
+          title: "Design or stitch",
+          qs: [
+            {
+              id: "modes",
+              q: "Designer or stitcher",
+              a: [
+                "пташечка has two sides: **designer** — your designs, the editor, floss, fabrics and stitches; **stitcher** — projects, your stash and stats.",
+                "With both roles, click the word beside the logo (⇅) to switch: the tabs change, your data stays.",
+                "A link to a page of the other side switches to it.",
+              ],
+            },
+            {
+              id: "plans",
+              q: "Free and Pro",
+              a: [
+                "Free can do everything. Pro will give more room: 500 designs and 2 GB instead of 20 and 150 MB.",
+                "Account menu ▸ **Account** ▸ **Plan**.",
+              ],
+            },
+          ],
+        },
         {
           title: "Keys and looks",
           qs: [
@@ -1139,77 +1644,6 @@ export const HELP_EN: HelpTexts = {
               id: "guide",
               q: "The quick start guide again, and what’s new",
               a: ["**☰ ▸ Quick start guide** and **☰ ▸ What’s new**."],
-            },
-          ],
-        },
-      ],
-    },
-    {
-      id: "phone",
-      title: "The app on your phone",
-      intro: "What’s there on a phone or tablet, how to install it, what stays on the device, and sharing files to it.",
-      groups: [
-        {
-          title: "What’s there",
-          qs: [
-            {
-              id: "phone-what",
-              q: "What can I do on a phone or tablet?",
-              a: [
-                "Stitch: **Projects** — progress, today’s crosses, the diary, what to get and what to buy, files and photos — and **Floss**, **Beads** and **Fabrics** with your stash and its **Shopping** view, **My stats**, your account.",
-                "It’s the same app and the same account as on a laptop: what you change on one is on the other once it’s online.",
-              ],
-            },
-            {
-              id: "phone-not",
-              q: "Why is there no editor on a phone?",
-              a: [
-                "The chart editor, your patterns, special stitches and reader checks are for a laptop: drawing a chart needs a mouse and room. Open one of them on a phone and it says so.",
-                "A pattern made on a laptop is on your phone through its **project**: **Projects ▸ ＋ ▸** pick it — its picture shows, and what it needs is worked out.",
-              ],
-            },
-          ],
-        },
-        {
-          title: "Install and keep",
-          qs: [
-            {
-              id: "phone-install",
-              q: "How do I install the app on Android?",
-              a: [
-                "In Chrome: **⋮ ▸ Install app** (or **Add to Home screen**) — or **Install** in the sync button’s panel, **This device**. It gets an icon and a window of its own, no browser bar.",
-                "It updates itself with every release: the sync button says when a new version is ready — tap **Reload**.",
-              ],
-            },
-            {
-              id: "phone-offline",
-              q: "Does it work without the internet?",
-              a: [
-                "Installed, it opens and works with no internet at all: changes are kept on the phone and go up to your account when you’re back online. The sync button shows **Offline** and how many changes wait.",
-                "Pictures of projects come down only when you say so — the app asks before downloading them on mobile data.",
-              ],
-            },
-            {
-              id: "phone-keep",
-              q: "Is my work kept on the phone?",
-              a: [
-                "Your account keeps everything; the phone keeps a copy so the app works offline. **This device** in the sync button’s panel says whether the browser will keep that copy.",
-                "**Clear Chrome data** (or uninstalling the app) clears the copy on the phone too. Anything not yet sent is lost then — go online first and wait for **Synced**.",
-              ],
-            },
-          ],
-        },
-        {
-          title: "Sharing files to the app",
-          qs: [
-            {
-              id: "phone-share",
-              q: "How do I send a file to the app from my phone?",
-              a: [
-                "In **Files**, Telegram, e-mail… choose the file ▸ **Share** ▸ **пташечка**. The app opens a **Received** screen with what can be done with it.",
-                "A **pattern** (.oxs, .xsd, .xbird, a chart PDF): **New project from it**, or **Attach to a project**. A **progress file** (Хрестики’s .opgz, Pattern Keeper’s .pk_progress): **Import into a project…**. A **picture**: **Add as a project photo**.",
-                "It works offline too — the file waits on the phone and is saved to your account when you’re back online. A file that isn’t one of these is just said so.",
-              ],
             },
           ],
         },

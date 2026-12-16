@@ -127,6 +127,18 @@ const SHOTS = {
     await sleep(200);
     return shot;
   },
+  async "real-fabric"(page) {
+    const shot = await section(page, "fabric");
+    // From the catalogue opens the picker: Lugana 25 ct, its first colour, Use this fabric
+    await page.getByTestId("fabric-catalogue").click();
+    await page.getByTestId("fabric-pick-search").fill("lugana");
+    await sleep(300);
+    await page.getByTestId("fabric-pick-list").getByRole("option").first().click();
+    await page.getByRole("dialog").getByRole("button").last().click();
+    await page.getByTestId("real-fabric").waitFor();
+    await sleep(400);
+    return shot;
+  },
   async brands(page) {
     return section(page, "materials");
   },
