@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tables: every state (mockup)</title>
+<style>
+:root{--bg:#f4efe6;--panel:#fbf8f2;--surface:#fff;--surface2:#f3ece0;--ink:#2b2620;--muted:#7a7064;--line:#e2d9ca;--line2:#cfc3b0;--accent:#b5452f;--accent2:#2f5d62;--warn-bg:#fff4d6;--warn-line:#ebd28e;--warn:#e0a526;--danger:#b3261e;--danger-bg:#fbe8e6;--success:#2f8a52;--r:8px;--rl:12px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif;padding:24px 32px 80px}
+h1{font:600 26px Georgia,serif;margin:0 0 4px}h2{font:600 22px Georgia,serif;margin:44px 0 2px;border-top:2px solid var(--line2);padding-top:18px}h3{margin:26px 0 8px;font-size:15px}
+.lead{color:var(--muted);margin:0 0 12px;max-width:80ch}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin:8px 0 0}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--rl);overflow:hidden}
+.row{display:grid;align-items:center;gap:12px;padding:0 14px;min-height:60px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}.head{min-height:34px;background:var(--surface2);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.wy{display:grid;grid-template-columns:96px auto;gap:8px;align-items:center;justify-content:start}.wy .tag{justify-content:flex-start;white-space:nowrap}.stashgrid{grid-template-columns:200px minmax(170px,1fr) 400px}.stashgrid .sg{justify-self:end}.stashgrid.head span:last-child{text-align:right;padding-right:0}.shopgrid{grid-template-columns:200px 90px 120px 190px 1fr}.row{height:56px;min-height:56px}.row.head{height:34px;min-height:34px}.nw{white-space:nowrap}.r{display:flex;justify-content:flex-end}.neg{color:var(--danger)}.pl{display:inline-flex;align-items:center;white-space:nowrap}.pl .dt{margin-right:7px}.qks{display:inline-flex;gap:4px;margin-left:8px}.qk{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:var(--panel)}.step.dim b{color:var(--muted)}.step b{font-variant-numeric:tabular-nums}.dt.amber{background:var(--accent2)}.sg{display:grid;grid-template-columns:150px 104px 150px;align-items:center;gap:6px}.cap{display:inline-flex;align-items:center;border-radius:99px;padding:3px;gap:1px;white-space:nowrap}.cap .sgn{font-style:normal;font-weight:700;width:20px;text-align:center;font-size:15px;line-height:1}.cap .o{padding:4px 9px;border-radius:99px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink);transition:background .12s,transform .12s;cursor:pointer}.cap.take{background:var(--surface2);justify-self:end}.cap.take .sgn{color:var(--muted)}.cap.add{background:color-mix(in srgb,var(--accent) 11%,var(--panel));justify-self:start}.cap.add .sgn{color:var(--accent)}.cap.off{opacity:.35}.cap .o:hover,.cap .o.hv{background:#fff;box-shadow:0 1px 3px rgba(60,40,20,.18);transform:translateY(-1px)}.cap.add .o.hv{color:var(--accent)}.cap .o.pr{background:var(--accent);color:#fff;transform:scale(.94);box-shadow:none}.cap.take .o.pr{background:var(--ink)}
+.mid{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}.amt{white-space:nowrap;font-size:16px;font-variant-numeric:tabular-nums;font-weight:650;transition:color .2s}.amt.mt{color:var(--line2)}.amt.up{color:var(--accent)}.fb{width:44px;height:4px;border-radius:2px;background:var(--surface2);overflow:hidden}.fb.off{background:transparent}.fb span{display:block;height:100%;background:var(--success);border-radius:2px}.delta{position:absolute;top:-13px;right:-6px;font-size:11px;font-weight:700;color:#fff;background:var(--accent);border-radius:99px;padding:1px 7px;box-shadow:0 2px 6px rgba(181,69,47,.35)}
+.flashrow{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}.anat{display:flex;flex-wrap:wrap;gap:22px 34px;padding:16px 18px}.anat>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.anat small{color:var(--muted);font-size:12px;max-width:190px}.anat .sg{grid-template-columns:auto auto auto}
+
+.sw{width:36px;height:36px;border-radius:6px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);flex:none}.sw.round{border-radius:50%}
+.who{display:flex;gap:10px;align-items:center;min-width:0}.who b{display:block}.who small{color:var(--muted);font-size:12px}
+.id{font:600 11px ui-monospace,monospace;background:var(--ink);color:#fff;border-radius:4px;padding:1px 5px;white-space:nowrap}
+.note{font-size:12px;color:var(--muted);display:flex;gap:7px;align-items:flex-start;min-height:60px;padding-top:10px}.notes{display:flex;flex-direction:column}
+.notes .note{height:57px;min-height:0;overflow:hidden}.notes .nh{height:34px}
+.tag{display:inline-flex;gap:4px;align-items:center;font-size:12px;border-radius:99px;padding:2px 9px;background:var(--surface2);white-space:nowrap}
+.tag.short{background:var(--danger-bg);color:var(--danger)}.tag.warn{background:var(--warn-bg);border:1px solid var(--warn-line)}.tag.ok{background:#e4f2e9;color:var(--success)}.tag.truck{background:#e3eef0;color:var(--accent2)}.tag.mute{color:var(--muted);background:transparent;border:1px dashed var(--line2)}
+.stack{display:flex;flex-direction:column;gap:3px;align-items:flex-start}.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:6px;height:28px;background:#fff}.step i{font-style:normal;width:26px;text-align:center;color:var(--muted)}.step b{min-width:54px;text-align:center;font-weight:600;font-size:13px}
+.btn{height:28px;padding:0 11px;border:1px solid var(--line2);background:#fff;border-radius:6px;font-size:13px}.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}.btn.ghost{border-color:transparent;color:var(--accent2)}.btn[disabled]{opacity:.4}
+.empty{color:var(--muted)}.muted{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,169px);gap:10px;padding:14px}
+.tile{width:169px;height:196px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--rl);padding:8px;position:relative;background:var(--panel)}.tile .big{flex:1;min-height:0;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}.tile .big.round{flex:none;width:96px;height:96px;border-radius:50%;margin:20px auto 0}.tile .big.round+.foot{margin-top:auto}
+.tile b{display:block;margin-top:6px}.tile small{color:var(--muted);font-size:12px;display:block}.tile .tags{display:flex;flex-direction:column;gap:3px;margin-top:6px;align-items:flex-start;min-height:20px}.tile .id{position:absolute;top:6px;left:6px}
+.notelist{padding:12px 14px;margin:0;list-style:none;display:grid;gap:6px;font-size:12px;color:var(--muted)}.notelist li{display:flex;gap:7px}
+.bar{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}.seg span{padding:5px 14px;font-size:13px;background:#fff}.seg .on{background:var(--accent);color:#fff}
+.dt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;font:700 11px/1 system-ui;font-style:normal;margin-right:6px;vertical-align:middle;color:#fff}.dt.green{background:var(--success)}.dt.amber{background:var(--accent2)}.dt.red{background:var(--danger)}.dt.grey{background:var(--surface2);color:var(--muted)}.foot{padding:8px 2px 0;display:flex;align-items:center;gap:6px}.ft{flex:1;min-width:0}.foot .dt{margin:0;flex:none}.foot b{margin:0;font-size:14px}.foot small{font-size:12.5px}.corner{position:absolute;top:10px;right:10px;margin:0;width:13px;height:13px}.gl{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}.k{margin-top:10px;font-size:12px;color:var(--muted)}
+</style></head><body>
+<h1>Tables: every state</h1>
+<p class="lead">Floss, Beads, Fabric × Gallery, Stash, Shopping. Each table has 10 rows (or tiles), one per state. IDs: <span class="id">F-S4</span> = Floss · Stash mode · state 4. Letters: F floss, B beads, T fabric (textile); modes G gallery, S stash, O shopping (ordering). The state number is the same in all modes and tables, so <b>x-4</b> is always "stash, but not enough, no orders".</p>
+<div class="legend" id="legend"></div>
+<div id="app"></div>
+<script>
+// ---- the ten states, shared by every table ----
+const STATES=[
+ ["1","No stash, not needed","Nothing in the stash, no project needs it, no orders."],
+ ["2","Stash only","In the stash, no project uses it. No orders."],
+ ["3","Stash covers projects","In the stash; set aside for a project; enough. No orders."],
+ ["4","Stash, not enough","Some stash, projects need more. Nothing ordered yet."],
+ ["5","No stash, needed","Nothing in the stash; a project needs it. Nothing ordered yet."],
+ ["6","No stash, 1 order","Nothing in the stash; one order on its way covers it."],
+ ["7","No stash, many orders","Nothing in the stash; 3 separate orders on their way (different shops/days)."],
+ ["8","Stash + order covers","Some stash, not enough alone; the order on its way makes up the rest."],
+ ["9","Stash + order, still short","Some stash and an order on its way, and still not enough."],
+ ["10","On the list by hand","Put on the shopping list by hand; no project needs it, nothing in stash, no orders."]
+];
+// ---- per kind: unit words, ten items, ten situations (stash/need/orders) ----
+const KINDS={
+F:{name:"Floss",round:false,unit:"skein",
+ items:[["310","Black","#1b1b1b"],["321","Red","#b8232b"],["336","Navy blue","#253e63"],["433","Medium brown","#7a4a2a"],["550","Very dark violet","#5b2a6a"],["666","Bright red","#e31d3c"],["700","Bright green","#0f7a3a"],["798","Delft blue dark","#4a65a8"],["blanc","White","#ffffff"],["3799","Pewter gray VD","#3d4244"]],
+ s:[{},{st:"3 skeins"},{st:"2 skeins",aside:"1 skein",free:"1 skein",use:["Winter fox"]},{st:"4 m",need:"12 m",short:"8 m",use:["Winter fox","Sampler"]},{need:"14 m",short:"14 m",use:["Winter fox"]},{need:"14 m",short:"14 m",use:["Sampler"],ord:["2 skeins"],cover:true},{need:"30 m",short:"30 m",use:["Winter fox","Sampler","Owl"],ord:["2 skeins","1 skein","5 m"],cover:true},{st:"4 m",need:"12 m",short:"8 m",use:["Owl"],ord:["1 skein"],cover:true},{st:"3 m",need:"60 m",short:"57 m",use:["Winter fox","Owl"],ord:["1 skein"],cover:false},{listed:true}]},
+B:{name:"Beads",round:true,unit:"pack",
+ items:[["00030","Black","#222222"],["00050","Crystal","#e8e8f0"],["03105","Gold","#c9a24a"],["10020","Lt. sage green","#a9b99a"],["16A","Rose","#d98c9b"],["20150","Opal blue","#8fb4d8"],["30019","Matte brown","#6b4a35"],["40557","Bronze","#8a5a2b"],["50010","Cream","#efe3c8"],["60080","Silver","#b9bcc2"]],
+ s:[{},{st:"2 packs"},{st:"3 packs",aside:"1 pack",free:"2 packs",use:["Winter fox"]},{st:"40 beads",need:"220 beads",short:"180 beads",use:["Winter fox","Sampler"]},{need:"500 beads",short:"500 beads",use:["Winter fox"]},{need:"500 beads",short:"500 beads",use:["Sampler"],ord:["500 beads"],cover:true},{need:"2400 beads",short:"2400 beads",use:["Winter fox","Sampler","Owl"],ord:["1000 beads","1000 beads","400 beads"],cover:true},{st:"40 beads",need:"220 beads",short:"180 beads",use:["Owl"],ord:["500 beads"],cover:true},{st:"1 pack",need:"6000 beads",short:"5000 beads",use:["Winter fox","Owl"],ord:["500 beads"],cover:false},{listed:true}]},
+T:{name:"Fabric",round:false,unit:"piece",
+ items:[["Aida 14","White","#fbfaf6"],["Aida 14","Antique white","#efe6d2"],["Aida 16","Cream","#f1e8cf"],["Aida 18","Black","#262626"],["Evenweave 28","Ivory","#f2ecdc"],["Linen 32","Natural","#d9c9a8"],["Linen 32","Dark brown","#5a4333"],["Lugana 25","Light blue","#cfdde9"],["Belfast 32","White","#fdfdfb"],["Aida 14","Dusty pink","#e5c3c8"]],
+ s:[{},{st:"1 piece 50 × 55"},{st:"2 pieces",aside:"1 piece 40 × 40",free:"50 × 55",use:["Winter fox"]},{st:"1 piece 30 × 30",need:"45 × 45",short:"1 piece 45 × 45",use:["Winter fox"]},{need:"40 × 40",short:"1 piece 40 × 40",use:["Sampler"]},{need:"40 × 40",short:"1 piece 40 × 40",use:["Sampler"],ord:["50 × 55"],cover:true},{need:"60 × 60",short:"1 piece 60 × 60",use:["Winter fox","Owl"],ord:["30 × 30","30 × 30","40 × 40"],cover:true},{st:"1 piece 30 × 30",need:"45 × 45",short:"1 piece 45 × 45",use:["Owl"],ord:["50 × 55"],cover:true},{st:"1 piece 30 × 30",need:"70 × 70",short:"1 piece 70 × 70",use:["Owl"],ord:["40 × 40"],cover:false},{listed:true}]}
+};
+const $=(h)=>{const d=document.createElement("div");d.innerHTML=h.trim();return d.firstChild};
+const sw=(k,hex)=>`<span class="sw ${k.round?"round":""}" style="background:${hex}"></span>`;
+const who=(k,it)=>`<span class="who">${sw(k,it[2])}<span><b>${it[0]}</b><small>${it[1]}</small></span></span>`;
+const sumOrd=(s)=>s.ord?`${s.ord.length} order${s.ord.length>1?"s":""}`:"";
+const truck="🚚 ";
+function tags(s,k){ // gallery tags
+ const t=[];
+ if(s.st)t.push(`<span class="tag">● ${s.st}</span>`);
+ if(s.short&&!(s.cover))t.push(`<span class="tag short">short ${s.short}</span>`);
+ if(s.short&&s.cover===true)t.push(`<span class="tag warn">needs ${s.short}</span>`);
+ if(s.short&&s.cover===false)t.push(`<span class="tag short">short ${s.short}</span>`);
+ if(s.ord)t.push(`<span class="tag truck">${truck}${s.ord.length>1?s.ord.length+" orders":"on its way"}</span>`);
+ if(s.listed)t.push(`<span class="tag mute">🛒 on list</span>`);
+ 
+ return t.join("");
+}
+const GL={green:"✓",amber:"→",red:"!",grey:"–"};
+function dot(s){
+ if(s.short&&s.cover===true)return ["amber","Short, but orders on their way cover it"];
+ if(s.short)return ["red","Need to buy for my projects"];
+ if(s.st&&s.use)return ["green","In stock, covers my projects"];
+ if(s.st)return ["grey","In stock, no project needs it"];
+ return null;
+}
+function gallery(kc,k){
+ let h=`<div class="card"><div class="gl"><span><i class="dt green">✓</i>all set — stash covers the projects</span><span><i class="dt amber">→</i>covered by orders on their way</span><span><i class="dt red">!</i>need to buy for projects</span><span><i class="dt grey">–</i>in stash, no project needs it</span><span>no dot — not in stash, not needed</span></div><div class="grid">`;
+ k.items.forEach((it,i)=>{const s=k.s[i],d=dot(s);h+=`<div class="tile"><span class="id">${kc}-G${i+1}</span><div class="big ${k.round?"round":""}" style="background:${it[2]}"></div><div class="foot"><span class="ft"><b>${it[0]}</b><small>${it[1]}</small></span>${d?`<i class="dt ${d[0]}" title="${d[1]}">${GL[d[0]]}</i>`:""}</div></div>`});
+ h+=`</div><ul class="notelist">`+k.s.map((s,i)=>{const d=dot(s);return `<li><span class="id">${kc}-G${i+1}</span>${STATES[i][1]} → ${d?`<i class="dt ${d[0]}">${GL[d[0]]}</i>${d[0]}`:"no dot"}. ${STATES[i][2]}</li>`}).join("")+`</ul></div>`;
+ return h;
+}
+function stepper(val,dim){return `<span class="step${dim?" dim":""}"><i>−</i><b>${val}</b><i>+</i></span>`}
+const QUICK={F:["+½ m","+1 m","+ skein"],B:["+10","+ pack"],T:["+ piece ▾"]};
+const GL2={green:"✓",teal:"→",red:"!",grey:"–"};
+const pill=(c,t,tip)=>`<span class="pl" title="${tip||""}"><i class="dt ${c}">${GL2[c==="amber"?"teal":c]}</i>${t}</span>`;
+const nProj=(s)=>s.use?s.use.length:0;
+const plural=(n,w)=>n+" "+w+(n>1?"s":"");
+function projCell(s){
+ if(s.short&&s.cover===true)return pill("amber","short "+s.short+", ordered",s.st?"in stash "+s.st:"");
+ if(s.short)return pill("red","short "+s.short,s.st?"in stash "+s.st+" · not enough":"nothing in the stash");
+ if(s.st&&s.use)return pill("green","covers "+plural(nProj(s),"project"),s.aside?"set aside "+s.aside+" · free "+s.free:"");
+ if(s.st)return pill("grey","no project needs it");
+ return `<span class="empty">—</span>`;
+}
+function onWay(s,short){ // the stash view: only that some orders exist
+ if(!s.ord)return `<span class="empty">—</span>`;
+ return `<span class="tag truck">🚚 on its way</span>`;
+}
+const OPTS={F:["½ m","1 m","skein"],B:["10","pack"],T:["piece"]};
+const DELTA={F:"+1 m",B:"+1 pack",T:"+1 piece"};
+const FILL={2:.5,3:1,7:1,8:1};
+function cap(kc,sign,cls,extra){return `<span class="cap ${cls}${extra||""}"><i class="sgn">${sign}</i>${OPTS[kc].map(o=>`<span class="o">${o}</span>`).join("")}</span>`}
+function stashCtl(kc,k,i,force){
+ const s=k.s[i],none=!s.st,fl=force||(i==3?"just":"");
+ const amt=none?`<b class="amt mt">—</b>`:`<b class="amt${fl=="just"?" up":""}">${s.st.replace(/^1 piece /,"1 piece ")}</b>`;
+ const bar=FILL[i]?`<span class="fb"><span style="width:${FILL[i]*100}%"></span></span>`:`<span class="fb off"></span>`;
+ const delta=fl=="just"?`<span class="delta">${DELTA[kc]}</span>`:"";
+ return `<div class="sg ${fl=="just"?"just":""}">${cap(kc,"−","take",none?" off":"")}<span class="mid">${delta}${amt}${bar}</span>${cap(kc,"+","add")}</div>`;
+}
+function stashRow(kc,k,i){
+ const s=k.s[i],it=k.items[i];
+ return `<div class="row stashgrid ${i==3?"flashrow":""}">${who(k,it)}<div>${projCell(s)}</div>${stashCtl(kc,k,i)}</div>`;
+}
+function unitsOf(s,k){ // what to order, in the shop's units
+ if(!s.short)return "1 "+k.unit;
+ const n=parseFloat(s.short);
+ if(k.name=="Floss")return plural(Math.max(1,Math.ceil(n/8)),"skein");
+ if(k.name=="Beads")return plural(Math.max(1,Math.ceil(n/500)),"pack");
+ return "1 piece";
+}
+function ordTotal(ord,k){
+ if(ord.length<2)return ord[0];
+ if(k.name=="Fabric")return plural(ord.length,"piece");
+ let n=0;for(const o of ord){const m=o.match(/^([\d.]+) (skeins?|m|beads)/);n+=+m[1]*(m[2].startsWith("skein")?8:1)}
+ return k.name=="Floss"?n+" m":n+" beads";
+}
+function shopRow(kc,k,i){
+ const s=k.s[i],it=k.items[i];
+ const none=!s.short&&!s.listed;
+ const miss=s.short?`<b class="${s.cover===true?"":"neg"}">${s.short}</b>`:(s.listed?`<span class="muted">on my list</span>`:`<span class="empty">—</span>`);
+ const forP=s.use?`<span class="muted nw" title="${s.use.map(n=>"«"+n+"»").join(", ")}">«${s.use[0]}»${s.use.length>1?` <span class="tag">+${s.use.length-1}</span>`:""}</span>`:`<span class="empty">—</span>`;
+ const way=s.ord?`<span class="wy"><span class="tag truck">🚚 ${ordTotal(s.ord,k)}</span><span class="btn">Received</span></span>`:`<span class="empty">—</span>`;
+ const needMore=(s.short&&s.cover!==true)||s.listed;
+ const ctrl=!needMore?`<span class="empty">—</span>`:`<div class="line nw">${k.name=="Fabric"?`<span class="step"><b style="min-width:92px">50 × 55 cm ▾</b></span>`:stepper(unitsOf(s,k))}<span class="btn">Bought</span><span class="btn pri">Ordered</span></div>`;
+ return `<div class="row shopgrid" ${none?'style="opacity:.5"':""}>${who(k,it)}<div class="nw">${miss}</div><div>${forP}</div><div>${way}</div><div class="r">${ctrl}</div></div>`;
+}
+function table(kc,k,mode){
+ const head=mode=="S"?`<div class="row head stashgrid"><span>${k.name}</span><span>Projects</span><span>In my stash</span></div>`:`<div class="row head shopgrid"><span>${k.name}</span><span>Missing</span><span>For</span><span>On its way</span><span class="r">To order</span></div>`;
+ const rows=k.items.map((_,i)=>mode=="S"?stashRow(kc,k,i):shopRow(kc,k,i)).join("");
+ const notes=`<div class="notes"><div class="nh"></div>`+k.items.map((_,i)=>`<div class="note"><span class="id">${kc}-${mode}${i+1}</span><span><b style="color:var(--ink)">${STATES[i][1]}.</b> ${STATES[i][2]}</span></div>`).join("")+`</div>`;
+ return `<div class="wrap"><div class="card">${head}${rows}</div>${notes}</div>`;
+}
+let out="";
+for(const kc of ["F","B","T"]){const k=KINDS[kc];
+ out+=`<h2>${k.name}</h2>`;
+ out+=`<h3>Gallery <span class="id">${kc}-G</span></h3>`+gallery(kc,k);
+ if(kc=="F")out+=`<h3>Stash control, anatomy <span class="id">C</span></h3><div class="card anat">
+ <div>${stashCtl("F",k,1,"idle")}<small><b>C1 idle.</b> Left: take (neutral pill). Centre: amount + a thin bar of how much is set aside. Right: add (warm pill). One click = one amount.</small></div>
+ <div><span class="sg"><span class="cap take"><i class="sgn">−</i><span class="o">½ m</span><span class="o hv">1 m</span><span class="o">skein</span></span><span class="mid"><b class="amt">3 m</b></span><span class="cap add"><i class="sgn">+</i><span class="o">½ m</span><span class="o">1 m</span><span class="o">skein</span></span></span><small><b>C2 hover.</b> The amount lifts into a white chip with a soft shadow.</small></div>
+ <div><span class="sg"><span class="cap take"><i class="sgn">−</i><span class="o">½ m</span><span class="o">1 m</span><span class="o">skein</span></span><span class="mid"><b class="amt">3 m</b></span><span class="cap add"><i class="sgn">+</i><span class="o">½ m</span><span class="o pr">1 m</span><span class="o">skein</span></span></span><small><b>C3 pressed.</b> The chip fills with the accent and shrinks a little.</small></div>
+ <div><span class="sg just"><span class="cap take"><i class="sgn">−</i><span class="o">½ m</span><span class="o">1 m</span><span class="o">skein</span></span><span class="mid"><span class="delta">+1 m</span><b class="amt up">4 m</b><span class="fb"><span style="width:100%"></span></span></span><span class="cap add"><i class="sgn">+</i><span class="o">½ m</span><span class="o">1 m</span><span class="o">skein</span></span></span><small><b>C4 just changed.</b> A "+1 m" badge pops over the amount, the amount turns accent, the row gets a soft tint; both fade after ~1.5 s (kit <code>flash</code>). The toast with Undo comes as always.</small></div>
+ <div><span class="sg"><span class="cap take off"><i class="sgn">−</i><span class="o">½ m</span><span class="o">1 m</span><span class="o">skein</span></span><span class="mid"><b class="amt mt">—</b></span><span class="cap add"><i class="sgn">+</i><span class="o">½ m</span><span class="o">1 m</span><span class="o">skein</span></span></span><small><b>C5 empty.</b> Nothing to take: the − pill dims but keeps its place.</small></div>
+ <div><span class="sg"><span class="mid" style="grid-column:2"><b class="amt">3 m</b></span></span><small><b>C6 read only.</b> No Pro plan: only the amount, no pills.</small></div>
+</div>`;
+out+=`<h3>Stash <span class="id">${kc}-S</span></h3>`+table(kc,k,"S");
+ out+=`<h3>Shopping <span class="id">${kc}-O</span></h3>`+table(kc,k,"O");
+}
+document.getElementById("app").innerHTML=out;
+document.getElementById("legend").innerHTML=STATES.map(s=>`<span><b>${s[0]}</b> ${s[1]}</span>`).join("");
+</script></body></html>
