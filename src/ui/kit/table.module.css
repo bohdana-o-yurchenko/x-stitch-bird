@@ -132,3 +132,29 @@ th[aria-sort] .sort {
   padding: 2px 0 10px;
   text-align: left;
 }
+
+/* a row's ⋯: a strip every row keeps at its right, so the button covers nothing and nothing moves */
+.table.actions tr > :last-child {
+  position: relative;
+  padding-right: 46px;
+}
+.rowMore {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+}
+tr:hover .rowMore,
+tr:focus-within .rowMore,
+[data-row]:hover .rowMore,
+[data-row]:focus-within .rowMore,
+.rowMore[aria-expanded="true"] {
+  opacity: 1;
+}
+/* nothing to hover with: always there */
+@media (hover: none) {
+  .rowMore {
+    opacity: 1;
+  }
+}

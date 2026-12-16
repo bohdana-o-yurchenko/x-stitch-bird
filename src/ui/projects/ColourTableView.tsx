@@ -8,7 +8,7 @@ import type { BeadNeed, Project, Source, ThreadNeed } from "@/core/projects/proj
 import { ColourCell } from "../common/ColourCell";
 import { cx } from "../common/widgets";
 import s from "./projects.module.css";
-import { iconButtonClass, Menu, numClass, Table, type MenuItem } from "../kit";
+import { numClass, RowMenu, Table, type MenuItem } from "../kit";
 import { LineStateView } from "./LineStateView";
 
 const one = (n: number) => Math.round(n * 10) / 10;
@@ -35,7 +35,7 @@ export function ColourTableView({ kind, project, lines, all, canEdit, flash, lab
   const amount = (n: number, need: ThreadNeed | BeadNeed) => (kind === "floss" ? (n ? t("metres", { n: one(n), skeins: skeinsOf(n, need.brand) }) : "—") : n ? t("beadsN", { n: Math.ceil(n) }) : "—");
   return (
     <>
-    <Table edge="card" className={s.needsTable} testId={`project-${kind}`} columns={[{ label: t("colour") }, { label: t("needs"), num: true }, { label: t("from") }, { label: t("stash") }, {}]}>
+    <Table edge="card" actions className={s.needsTable} testId={`project-${kind}`} columns={[{ label: t("colour") }, { label: t("needs"), num: true }, { label: t("from") }, { label: t("stash") }]}>
         {lines.map((l) => {
           const n = l.need, need = "metres" in n ? n.metres : n.beads;
           return (
@@ -50,11 +50,9 @@ export function ColourTableView({ kind, project, lines, all, canEdit, flash, lab
                   {t(`from_${l.source}`)}{l.source === "kit" && l.want > 0 ? ` + ${kind === "floss" ? t("metresOnly", { n: one(l.want) }) : t("beadsN", { n: Math.ceil(l.want) })}` : ""}
                 </button>
               </td>
-              <td><LineStateView kind={kind} line={l} project={project} all={all} /></td>
-              <td className={s.rowMenu}>
-                {canEdit && (
-                  <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: `${n.brand} ${n.code}` })} label="⋯" items={rowActions(l)} />
-                )}
+              <td>
+                <LineStateView kind={kind} line={l} project={project} all={all} />
+                {canEdit && <RowMenu title={t("moreFor", { name: `${n.brand} ${n.code}` })} items={rowActions(l)} />}
               </td>
             </tr>
           );

@@ -17,6 +17,9 @@
   --edge: color-mix(in srgb, var(--ink) 22%, transparent); /* outline of colour swatches and key icons: visible around white and around black, in any theme */
   --accent: #b5452f;
   --on-accent: #fff;
+  /* the stock meter and the status dots: the theme's accent, towards ink */
+  --meter: color-mix(in srgb, var(--accent) 82%, var(--ink));
+  --meter-soft: color-mix(in srgb, var(--meter) 40%, var(--surface));
   --strong: var(--ink); /* toasts, tooltips: dark on a light page */
   --on-strong: #fff;
   --chosen: var(--accent); /* the chosen one of a view switch / bar, a pressed toggle, the current tool */

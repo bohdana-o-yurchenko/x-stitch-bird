@@ -1,0 +1,41 @@
+.strip {
+  display: grid;
+  grid-template-columns: minmax(180px, auto) minmax(120px, 320px) 1fr;
+  align-items: center;
+  gap: 8px 20px;
+  box-sizing: border-box;
+  min-height: 66px;
+  margin-bottom: 12px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+.compact {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 54px;
+}
+.head b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+.head small {
+  display: block;
+  min-height: 17px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.filter {
+  justify-self: end;
+}
+@media (max-width: 720px) {
+  .strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filter {
+    justify-self: start;
+  }
+}

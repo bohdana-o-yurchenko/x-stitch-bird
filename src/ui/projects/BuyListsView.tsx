@@ -16,7 +16,7 @@ import { GetButtonsView as GetButtons } from "../stash/ShopControlsView";
 import { cutsFor, needIn } from "../stash/shopMath";
 import { FoldCard } from "./Card";
 import s from "./projects.module.css";
-import { Button, Menu, Select, Table, iconButtonClass, formatNumber } from "../kit";
+import { Button, RowMenu, Select, Table, formatNumber } from "../kit";
 import { AllSetView } from "./AllSetView";
 import { ProjectLinksView as ProjectLinks } from "./ProjectLinksView";
 import { STEP, type FabricRow, type Item, type Kind } from "./buyList";
@@ -83,10 +83,12 @@ export function BuyListsView({ b, plan, project, names, tools, parts, hint = tru
         piece ? <b>{`${piece.w} × ${piece.h} ${t("cm")}`}</b>
           : !n.ref ? <small className={ui.hint}>{t("orderNoFabric")}</small>
           : canEdit ? <Select className={s.cutPick} label={t("pieceSize")} value={size} onChange={(v) => setSizes({ ...sizes, [pp.project.id]: v })}>{cuts.map((c) => <option key={c} value={c}>{c.replace("x", " × ")} {t("cm")}</option>)}</Select> : "",
-        withCopy(known ? fabricTitle(known) : null, got || !canEdit || (!piece && !n.ref) ? null
-          : piece ? <Button size="sm" className={s.rowAction} onClick={() => receiveFabric(piece.id, label)} testId="fabric-received">{t("received")}</Button>
-          : <GetButtons onBuy={() => getIt("buy")} onOrder={() => getIt("order")} />),
-        piece?.ordered && canEdit ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => cancelPiece(piece.id, label) }]} /> : null,
+        <Fragment key="action">
+          {withCopy(known ? fabricTitle(known) : null, got || !canEdit || (!piece && !n.ref) ? null
+            : piece ? <Button size="sm" className={s.rowAction} onClick={() => receiveFabric(piece.id, label)} testId="fabric-received">{t("received")}</Button>
+            : <GetButtons onBuy={() => getIt("buy")} onOrder={() => getIt("order")} />)}
+          {piece?.ordered && canEdit && <RowMenu title={t("moreFor", { name: label })} items={[{ label: t("cancelOrder"), onClick: () => cancelPiece(piece.id, label) }]} />}
+        </Fragment>,
       ],
     };
   };
@@ -104,8 +106,10 @@ export function BuyListsView({ b, plan, project, names, tools, parts, hint = tru
           : e.state === "ordered" ? <span className={cx(s.word, s.wordComing)}><Icon name="truck" size={13} />{t("onItsWayWord")}</span>
           : <span title={t("blank", { w: n.w, h: n.h })}>{`${n.w} × ${n.h} ${t("cm")}`}</span>,
         <small key="what" className={ui.hint}>{t("blankWord")}</small>,
-        withCopy(null, canEdit ? <parts.ExtraBuyButtons p={q} extra={e} onGot={gotHere(q, e)} /> : null),
-        canEdit && !got ? <parts.ExtraBuyMenu p={q} extra={e} name={label} /> : null,
+        <Fragment key="action">
+          {withCopy(null, canEdit ? <parts.ExtraBuyButtons p={q} extra={e} onGot={gotHere(q, e)} /> : null)}
+          {canEdit && !got && <parts.ExtraBuyMenu p={q} extra={e} name={label} />}
+        </Fragment>,
       ],
     };
   }
@@ -123,12 +127,14 @@ export function BuyListsView({ b, plan, project, names, tools, parts, hint = tru
         got ? <span className={cx(s.word, s.wordGot)}><Icon name="check" size={12} />{t("inStashNow")}</span>
           : piece ? <span className={cx(s.word, s.wordComing)}><Icon name="truck" size={13} />{t("onItsWayWord")}</span> : "",
         <b key="size">{`${w} × ${h} ${t("cm")}`}</b>,
-        withCopy(label, got || !canEdit ? null
-          : piece ? <Button size="sm" className={s.rowAction} onClick={() => receiveHandPiece(piece.id, label)} testId="fabric-received">{t("received")}</Button>
-          : <GetButtons onBuy={() => getIt("buy")} onOrder={() => getIt("order")} />),
-        canEdit && (want || piece?.ordered) ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: label })} label="⋯" items={[want
-          ? { label: t("removeFromList"), onClick: () => unlist(want.id, label) }
-          : { label: t("cancelOrder"), onClick: () => cancelPiece(piece!.id, label) }]} /> : null,
+        <Fragment key="action">
+          {withCopy(label, got || !canEdit ? null
+            : piece ? <Button size="sm" className={s.rowAction} onClick={() => receiveHandPiece(piece.id, label)} testId="fabric-received">{t("received")}</Button>
+            : <GetButtons onBuy={() => getIt("buy")} onOrder={() => getIt("order")} />)}
+          {canEdit && (want || piece?.ordered) && <RowMenu title={t("moreFor", { name: label })} items={[want
+            ? { label: t("removeFromList"), onClick: () => unlist(want.id, label) }
+            : { label: t("cancelOrder"), onClick: () => cancelPiece(piece!.id, label) }]} />}
+        </Fragment>,
       ],
     };
   }
@@ -154,28 +160,26 @@ export function BuyListsView({ b, plan, project, names, tools, parts, hint = tru
         {other.map(([k, n]) => <small key={k} className={ui.hint}>+ {t(`unit_${k}`, { n })}</small>)}
       </span>
     );
-    // the button in one place whatever the state (Ordered → Received), the menu in a column of its own
+    // the button in one place whatever the state (Ordered → Received), the menu in the strip at the right
     const action: ReactNode = got || !canEdit ? null : i.coming
       ? <Button size="sm" className={s.rowAction} onClick={() => receive(i)} testId="received">{t("received")}</Button>
       : <parts.ToBuyButtons refId={i.ref} kind={i.kind} need={need} forProject={project ? { id: project.project.id, short: lineOf(i.ref)?.short ?? i.short } : undefined}
         onGot={(how, ok) => ok && how === "buy" && markReceived(i)} />;
-    const menu: ReactNode = !canEdit || got ? null
-      : i.coming ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: i.label })} label="⋯" items={[{ label: t("cancelOrder"), onClick: () => cancel(i) }]} />
-      : i.want ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: i.label })} label="⋯" items={[{ label: t("removeFromList"), onClick: () => unlist(i.want!.id, i.label) }]} />
-      : null;
+    const more = !canEdit || got ? [] : i.coming ? [{ label: t("cancelOrder"), onClick: () => cancel(i) }]
+      : i.want ? [{ label: t("removeFromList"), onClick: () => unlist(i.want!.id, i.label) }] : [];
     return {
       key: i.ref, hex: i.hex, label: i.label, name: i.name !== i.label ? i.name : undefined, title: i.name, round: i.kind === "bead", note,
       className: cx(got && s.rowGot, flashed(i.ref) && s.flash),
-      cells: [amount, units, withCopy(i.label, action), menu],
+      cells: [amount, units, <Fragment key="action">{withCopy(i.label, action)}<RowMenu title={t("moreFor", { name: i.label })} items={more} /></Fragment>],
     };
   };
   const table = (list: Item[], kind: Kind) => {
     const coming = list.filter((i) => i.coming), buying = list.filter((i) => (i.short > 0 || i.want) && !i.coming);
     return (
       <FoldCard fold={kind === "thread" ? "buyFloss" : "buyBeads"} title={t(kind === "thread" ? "floss" : "beads")} meta={t("buyMeta", { buy: buying.length, coming: coming.length })} flush>
-        <ColourTable testId={kind === "thread" ? "buy-floss" : "buy-beads"} edge="card" className={s.buyRows} head={[t("colour"), t("lacking"), t(kind === "thread" ? "skeins" : "packs"), "", ""]}
+        <ColourTable testId={kind === "thread" ? "buy-floss" : "buy-beads"} edge="card" actions className={s.buyRows} head={[t("colour"), t("lacking"), t(kind === "thread" ? "skeins" : "packs"), ""]}
           rows={list.map(row)}
-          foot={kind === "thread" && list.length > 1 ? [t("together"), formatNumber(one(buying.reduce((a, x) => a + x.short, 0)), locale), <b key="s">{buying.reduce((a, x) => a + x.units, 0)}</b>, "", ""] : undefined} />
+          foot={kind === "thread" && list.length > 1 ? [t("together"), formatNumber(one(buying.reduce((a, x) => a + x.short, 0)), locale), <b key="s">{buying.reduce((a, x) => a + x.units, 0)}</b>, ""] : undefined} />
       </FoldCard>
     );
   };
@@ -191,8 +195,10 @@ export function BuyListsView({ b, plan, project, names, tools, parts, hint = tru
         <td>{got ? <span className={cx(s.word, s.wordGot)}><Icon name="check" size={12} />{t("checkGot")}</span>
           : e.state === "ordered" ? <span className={cx(s.word, s.wordComing)}><Icon name="truck" size={13} />{t("onItsWayWord")}</span> : null}</td>
         <td />
-        <td>{withCopy(null, canEdit ? <parts.ExtraBuyButtons p={pp.project} extra={e} onGot={gotHere(pp.project, e)} /> : null)}</td>
-        <td className={s.rowMenu}>{canEdit && !got ? <parts.ExtraBuyMenu p={pp.project} extra={e} name={e.text} /> : null}</td>
+        <td>
+          {withCopy(null, canEdit ? <parts.ExtraBuyButtons p={pp.project} extra={e} onGot={gotHere(pp.project, e)} /> : null)}
+          {canEdit && !got && <parts.ExtraBuyMenu p={pp.project} extra={e} name={e.text} />}
+        </td>
       </tr>
     );
   };
@@ -215,14 +221,14 @@ export function BuyListsView({ b, plan, project, names, tools, parts, hint = tru
       )}
       {fabrics.length > 0 && (
         <FoldCard fold="buyFabric" title={t("fabric")} meta={t("buyMeta", { buy: fabrics.filter((f) => (f.blank ? f.blank.state === "get" : !f.piece)).length, coming: fabrics.filter((f) => (f.blank ? f.blank.state === "ordered" : f.piece?.ordered)).length })} flush>
-          <ColourTable testId="buy-fabric" edge="card" className={cx(s.buyRows, s.buyFabric)} head={[t("fabric"), t("lacking"), t("pieceSize"), "", ""]} rows={fabrics.map(fabricRow)} />
+          <ColourTable testId="buy-fabric" edge="card" actions className={cx(s.buyRows, s.buyFabric)} head={[t("fabric"), t("lacking"), t("pieceSize"), ""]} rows={fabrics.map(fabricRow)} />
         </FoldCard>
       )}
       {floss.length > 0 && table(floss, "thread")}
       {beads.length > 0 && table(beads, "bead")}
       {extraRows.length > 0 && (
         <FoldCard fold="buyExtras" title={t("toGetTitle")} meta={t("buyMeta", { buy: extraRows.filter((x) => x.extra.state === "get").length, coming: extraRows.filter((x) => x.extra.state === "ordered").length })} flush testId="buy-extras">
-          <Table density="sm" edge="card" className={s.buyRows} testId="buy-extras-table" columns={[{ label: t("toGetItem") }, { label: "" }, { label: "" }, {}, {}]}>
+          <Table density="sm" edge="card" actions className={s.buyRows} testId="buy-extras-table" columns={[{ label: t("toGetItem") }, { label: "" }, { label: "" }, {}]}>
             {extraRows.map(extraRow)}
           </Table>
         </FoldCard>

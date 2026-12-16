@@ -2374,6 +2374,16 @@
     "tookToast": "−{what} — {colour}",
     "deletedToast": "Прибрано із запасів: {what}"
   },
+  "readiness": {
+    "readyOf": "Готово {ready} з {total}",
+    "allReady": "Усе готово: {n}",
+    "good": "можна вишивати",
+    "coming": "{n} в дорозі",
+    "short": "бракує: {n}",
+    "all": "Усі {n}",
+    "buy": "Купити {n}",
+    "show": "Які матеріали показати"
+  },
   "projectsPage": {
     "toGetTitle": "Що роздобути",
     "checkAdd": "Додати",

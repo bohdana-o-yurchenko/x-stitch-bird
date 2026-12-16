@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { buttonClass } from "./Button";
 import { cx } from "./cx";
@@ -128,9 +128,10 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leav
  * scroll and resize; closes on outside click or Esc. Keyboard: Enter / ↓ open it on the first item, ↑ ↓ Home End move,
  * → opens a submenu, ← goes back, Esc closes and returns to the button.
  *
- * `className`: the button's look (`buttonClass()`, `iconButtonClass({ kind: "more" })`…).
+ * `className`: the button's look (`buttonClass()`, `iconButtonClass({ kind: "more" })`…). `context`: a right-click or long
+ * press on the button's row (`tr`, `[data-row]`) opens it too.
  */
-export function Menu({ label, title, items, className, reveal, testId, menuTestId, size }: { label: ReactNode; title?: string; className?: string; items: MenuItem[]; reveal?: string[] | null; testId?: string; menuTestId?: string; /** lg: every item a touch target. */ size?: "md" | "lg" }) {
+export function Menu({ label, title, items, className, reveal, testId, menuTestId, size, context }: { label: ReactNode; title?: string; className?: string; items: MenuItem[]; reveal?: string[] | null; testId?: string; menuTestId?: string; /** lg: every item a touch target. */ size?: "md" | "lg"; context?: boolean }) {
   /** Opened by the user; the guide can also hold it open (`reveal`), and then outside clicks don't close it. */
   const [manual, setManual] = useState<false | "pointer" | "keys">(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -147,6 +148,19 @@ export function Menu({ label, title, items, className, reveal, testId, menuTestI
     place();
     setManual(how);
   };
+  useEffect(() => {
+    const row = context ? button.current?.closest<HTMLElement>("tr, [data-row]") : null;
+    if (!row) return;
+    const onContext = (e: MouseEvent) => {
+      // a field or a link keeps the browser's own menu
+      if ((e.target as Element).closest("input, textarea, select, a, [contenteditable=true]")) return;
+      e.preventDefault();
+      place();
+      setManual("pointer");
+    };
+    row.addEventListener("contextmenu", onContext);
+    return () => row.removeEventListener("contextmenu", onContext);
+  }, [context, place]);
   const done = (refocus: boolean) => {
     setManual(false);
     if (refocus) button.current?.focus({ preventScroll: true });

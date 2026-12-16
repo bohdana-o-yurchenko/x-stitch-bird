@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { Extra } from "@/core/projects/extras";
 import { NOTE } from "@/core/text/limits";
 import { cx, ui } from "../common/widgets";
-import { Button, Card, Checkbox, Menu, Table, Tag, TextField, iconButtonClass, type MenuItem } from "../kit";
+import { Button, Card, Checkbox, RowMenu, Table, Tag, TextField, type MenuItem } from "../kit";
 import { InlineText } from "./InlineTextView";
 import s from "./projects.module.css";
 import { GetButtons } from "../stash/ShopControls";
@@ -27,7 +27,7 @@ export function ExtraRowsView({ extras, canEdit, nameOf, flashing, onState, onRe
 }) {
   const t = useTranslations("projectsPage");
   return (
-    <Table edge="card" className={s.extraTable} testId="extra-rows" columns={[{ label: t("toGetItem") }, { label: "" }, {}]}>
+    <Table edge="card" actions className={s.extraTable} testId="extra-rows" columns={[{ label: t("toGetItem") }, { label: "" }]}>
       {extras.map((e) => {
         const name = nameOf(e), got = e.state === "got";
         const items: MenuItem[] = [
@@ -46,9 +46,9 @@ export function ExtraRowsView({ extras, canEdit, nameOf, flashing, onState, onRe
                 </span>
               </span>
             </td>
-            <td className={s.extraState}>{e.state === "ordered" && <Tag tone="accent" testId="extra-ordered-tag">{t("checkOrdered")}</Tag>}</td>
-            <td className={s.rowMenu}>
-              {canEdit && items.length > 0 && <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name })} label="⋯" items={items} />}
+            <td className={s.extraState}>
+              {e.state === "ordered" && <Tag tone="accent" testId="extra-ordered-tag">{t("checkOrdered")}</Tag>}
+              {canEdit && <RowMenu title={t("moreFor", { name })} items={items} />}
             </td>
           </tr>
         );
@@ -75,7 +75,7 @@ export function ExtraBuyMenuView({ extra: e, name, onNotOrdered, onRemove }: { e
     ...(e.state === "ordered" ? [{ label: t("cancelOrder"), onClick: onNotOrdered, testId: "extra-not-ordered" }] : []),
     ...(e.kind === "item" && e.state !== "got" ? [{ label: t("checkRemove"), onClick: onRemove, testId: "extra-remove" }] : []),
   ];
-  return items.length ? <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name })} label="⋯" items={items} /> : null;
+  return <RowMenu title={t("moreFor", { name })} items={items} />;
 }
 
 /** The add row: a text and Add (Enter does it). */

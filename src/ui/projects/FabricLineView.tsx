@@ -14,7 +14,7 @@ import { Modal, cx, ui } from "../common/widgets";
 import { BaseSwitch, CountSelect, NumberSetting } from "../common/base";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import s from "./projects.module.css";
-import { ButtonGroup, GroupItem, iconButtonClass, Menu, numClass, Select, Table, Tag, TextField, type MenuItem } from "../kit";
+import { ButtonGroup, GroupItem, numClass, RowMenu, Select, Table, Tag, TextField, type MenuItem } from "../kit";
 import type { BaseChoice, useFabricLine } from "./useFabricLine";
 
 /**
@@ -117,9 +117,10 @@ export function FabricLineView({ line, canEdit, patternCount, titleOf, fabricOf 
     { label: t("otherBaseItem"), onClick: () => setBasing(true), testId: "project-base" },
     ...(changed ? ["-" as const, { label: t("fabricAsPattern"), onClick: () => void line.reset(), testId: "project-fabric-reset" }] : []),
   ];
+  const menu = canEdit && <RowMenu title={t("moreFor", { name })} items={items.map((x) => (typeof x === "object" && "onClick" in x ? { ...x, disabled: busy } : x))} testId="project-fabric-menu" />;
   return (
     <>
-      <Table edge="card" className={s.needsTable} testId="project-fabric-table" columns={[{ label: t("fabric") }, { label: t("needs"), num: true }, { label: t("from") }, ...(last ? [{ label: last }] : []), {}]}>
+      <Table edge="card" actions className={s.needsTable} testId="project-fabric-table" columns={[{ label: t("fabric") }, { label: t("needs"), num: true }, { label: t("from") }, ...(last ? [{ label: last }] : [])]}>
         <tr>
           <td>
             {/* a piece of cloth, not a colour chip: bigger, woven; the name, then its colour and count under it */}
@@ -135,7 +136,10 @@ export function FabricLineView({ line, canEdit, patternCount, titleOf, fabricOf 
             </span>
           </td>
           <td className={numClass} title={full}>{busy ? t("recounting") : size}</td>
-          <td><span className={s.fabricFrom}>{t(`fabricFrom_${f.source}`)}</span></td>
+          <td>
+            <span className={s.fabricFrom}>{t(`fabricFrom_${f.source}`)}</span>
+            {!last && menu}
+          </td>
           {last && (
             <td>
               {/* a blank of its own: its state only — it is ordered and got in What to buy, as the fabric is */}
@@ -154,11 +158,9 @@ export function FabricLineView({ line, canEdit, patternCount, titleOf, fabricOf 
                   {f.short && <span className={cx(s.word, f.would ? s.wordWould : s.wordShort)} data-testid="fabric-short">{pieces.length ? t("pickPiece") : t("noFittingPiece")}</span>}
                 </span>
               )}
+              {menu}
             </td>
           )}
-          <td className={s.rowMenu}>
-            {canEdit && <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name })} label="⋯" items={items.map((x) => (typeof x === "object" && "onClick" in x ? { ...x, disabled: busy } : x))} testId="project-fabric-menu" />}
-          </td>
         </tr>
       </Table>
       {picking && <FabricPickDialog count={n.count} current={n.ref} onClose={() => setPicking(false)} onPick={({ fabric, count }) => void line.choose({ ref: fabric.id, name: fabricName(fabric), count })} />}

@@ -2374,6 +2374,16 @@
     "tookToast": "−{what} — {colour}",
     "deletedToast": "Removed from your stash: {what}"
   },
+  "readiness": {
+    "readyOf": "{ready} of {total} ready",
+    "allReady": "All {n} ready",
+    "good": "good to stitch",
+    "coming": "{n} on its way",
+    "short": "{n} short",
+    "all": "All {n}",
+    "buy": "To buy {n}",
+    "show": "Materials shown"
+  },
   "projectsPage": {
     "toGetTitle": "To get",
     "checkAdd": "Add",
