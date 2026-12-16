@@ -1183,7 +1183,7 @@ colour's pack and brand); `library.needsOf(patternId)`. `ui/stash` (`useStash`, 
 `ui/projects` (`useProjects`, `usePlan`, `useProjectsPage` — what both pages need; `ProjectsApp` — the list (focus
 cards; `ProjectGroups` — groups by status or manufacturer, drag within and to another status, the drop strip),
 `ProjectPage` — `/projects/<id>`, `BuyPage` — `/projects/buy`, `NewProjectDialog`, `ManualColours`, `PatternPick`,
-`BuyLists`, `parts.tsx` — picture, ⋯ menu, fresh needs; `FinishDialog`). `core/projects/typed.ts` reads typed colour
+`parts.tsx` — picture, ⋯ menu, fresh needs; `FinishDialog`). `core/projects/typed.ts` reads typed colour
 lists. `projectsStore.update(id, change)` applies a change to the latest copy and saves one at a time per project.
 Shared with My patterns: `ui/home/Tiles.tsx` (`Tile`, `Hero`, `usePreview`); with Totals: `ui/common/BuyTable.tsx`.
 The queue and orders (SPEC §15.73): `plan()` — supply (stash + on its way), pins first, then the queue
@@ -1207,6 +1207,13 @@ the Floss / Beads / Fabrics stash filters, from the plan), `ui/stash/useCoverage
 has free, from `library.colourUses()`), `CoverageChip`; `StashSection`'s bar and `ColourProjects` (a colour's projects,
 behind the card's *Проєкти | Схеми* switch in `ColourPanel`). `Project.subs` (an equivalent stands in: `supplyOf`;
 `Line.sub`), `keepNeeded` (per-colour data only for colours still needed).
+
+The tables redesign (SPEC §15.106): what a table shows is worked out in `core/` — `stash/coverage.ts` (dot, meter),
+`stash/views.ts` (Stash and Ordering rows), `projects/readiness.ts`, `projects/materials.ts` (the page's modes, rows,
+reservations, the fabric's state), `projects/leftovers.ts` (finishing), `projects/swap.ts` (replacing) — and put into
+rows by hooks (`ui/stash/useStockRows.ts`, `useOrdering.ts`, `ui/projects/useColourTable.ts`, `useFabricCard.ts`,
+`useColourPick.ts`); the `*View.tsx` files only lay out. Shared: the kit's `StatusDot`, `StockMeter`, `RowMenu`,
+`Stepper`, `SourceChip`; `common/ColourCell`, `ColourTable`, `ReadinessStrip`, `StateCell`.
 
 Progress, stats, sharing (SPEC §15.74–15.76): `core/projects/progress.ts` (an entry = that day's crosses; `history`
 — running totals; `pace`, `forecast`, `pausedSpans`, `streaks`), `core/projects/stats.ts` (`yearStats`). Kinds in

@@ -37,23 +37,9 @@ it now; leave it off or as placeholders, no half-built UI shipped). In this orde
 3. **Seen tips saved in the account**, not only the browser (reappearing tips are jarring).
 
 **Quality**
-4. **Assess the models** (before the tables), then **add notes under the entities** (optional fields only).
-5. **Remove order dates and the late-orders notice** (decided 2026-12-15, `mobile-parity-plan.md`; before the tables —
-   their mockups assume it). No "orders are late — arrived?" banner, no "since ‹date›" on ordered rows, no
-   "Received all"; *Received* stays per row.
-   - **Remove (web):** `stash/LateOrders*.tsx`, `useLateOrders.ts` and their use in `ThreadsAppView` / `FabricsAppView`;
-     `since` in `useShopControls.ts`; `lateOrders` / `LATE_ORDER_DAYS` and the writing of `orderedAt` (`core/stash/stash.ts`,
-     `core/changes/stash.ts`, `editor/orders.ts`, `editor/stashFile.ts`); the *Received all* buttons (`BuyListsView` /
-     `useBuyList`, `useShopActions`).
-   - **Stored data:** `orderedAt` is an optional field — just no longer read or written; older copies keep working, no
-     migration, no `SCHEMA` change; an old value stays in the record untouched (check the cleaner doesn't choke on it).
-     Also drops B69's "two devices ordering the same colour" noise at its source.
-   - **Texts:** `late`, `lateSince`, `later`, `since`, `receivedAll*` out of en + uk.
-   - **Tests:** update `stash.test`, `changes/stash.test`, `buying.test`, `stashFile.test`; e2e that click *Received all*
-     or look for the banner (`layout`, `offline`, `sync`); SPEC where it describes late orders / dates.
-   - Done when: `pnpm tsc --noEmit`, `lint`, `test`, e2e `layout` + the stash / shopping specs are green.
-6. **Tables**: draw the designs for every state first. Floss, Beads, Fabrics lists and the tables under the project
-   table; Shopping and Stash modes; the projects tables must not jump (CLS 0). Rework the leftover-floss dialog.
+4. **Assess the models** (the notes half is done, 2026-12-16).
+5. ~~Order dates and the late-orders notice~~ — done 2026-12-16 (`DONE.md`).
+6. ~~Tables~~ — done 2026-12-16 (`DONE.md`, SPEC §15.106).
 7. **Help page and guides** — last, once the screens are final.
 
 **Cheap, if time allows**: B68's SPEC description · NOTICE.md credits · ~~library audit~~.
@@ -117,7 +103,7 @@ The stash / projects / shopping work and the mobile view (`dev` after v2.5.1, no
 - **B60** **Floss and bead matching rework**: use existing conversion tables between brands; for beads, draw the bead
   with its finish (matte, metallic, …) instead of a flat colour. — M–L
 - **B25** More thread brands — now asked for: **all Kreinik lines and every DMC type** (details below). — L in total
-- **B27** Stash: what's left from the plan (fast entry, "have equivalent", notes) — M
+- **B27** Stash: what's left from the plan (fast entry, "have equivalent", locations) — M
 - **B17** Backstitch outline between colours — M
 - **B18** Text / alphabet tool — M
 - **B29** Each stitch kind as one "card" (code only) — M

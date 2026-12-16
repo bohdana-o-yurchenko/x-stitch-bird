@@ -28,7 +28,7 @@ export function MaterialsSection({ lib, pp, all, stash, canEdit, onNotice, patte
   const m = useMaterials(lib, pp);
   const p = pp.project;
   return <MaterialsView pp={pp} canEdit={canEdit} m={m} onStart={onStart} onKitted={onKitted}
-    fabricLine={<FabricLineSection lib={lib} pp={pp} all={all} stash={stash} canEdit={canEdit} mode={m.mode} filter={m.filter} onNotice={onNotice} patternCount={patternCount} />}
+    fabricLine={<FabricLineSection lib={lib} pp={pp} all={all} stash={stash} canEdit={canEdit} mode={m.mode} onNotice={onNotice} patternCount={patternCount} />}
     renderTable={(kind, lines) => <ColourTableSection lib={lib} kind={kind} pp={{ ...pp, [kind === "floss" ? "threads" : "beads"]: lines }} all={all} stash={stash} canEdit={canEdit} filter={m.filter} onExtra={(ref, now) => m.setExtraFor({ ref, kind, now })} />}
     extras={<Extras pp={pp} canEdit={canEdit} />}
     tools={m.toBuy && <BuyTools toBuy={m.toBuy} stash={stash} fileName={p.name} />}

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { colourNameIn, fabricTitle, lookHex } from "@/core/fabrics/fabrics";
-import { fabricState, hasKit, type MaterialsFilter, type PageMode } from "@/core/projects/materials";
+import { fabricState, hasKit, type PageMode } from "@/core/projects/materials";
 import { bigEnough, type Plan, type ProjectPlan } from "@/core/projects/plan";
 import { cutsFor } from "@/core/stash/shop";
 import type { FabricStash, StashItem } from "@/core/stash/stash";
@@ -46,11 +46,10 @@ export interface FabricCardVM {
   ownBlank: boolean;
   menu: MenuItem[];
   /** Nothing left to get of it. */
-  ready: boolean;
 }
 
-export function useFabricCard({ lib, pp, all, stash, canEdit, mode, filter, onNotice, patternCount }: {
-  lib: Library; pp: ProjectPlan; all: Plan; stash: StashItem[]; canEdit: boolean; mode: PageMode; filter: MaterialsFilter; onNotice: (text: string) => void;
+export function useFabricCard({ lib, pp, all, stash, canEdit, mode, onNotice, patternCount }: {
+  lib: Library; pp: ProjectPlan; all: Plan; stash: StashItem[]; canEdit: boolean; mode: PageMode; onNotice: (text: string) => void;
   /** The pattern's own count: where the project's differs, its strands are the pattern's (D1). */
   patternCount?: number;
 }) {
@@ -157,7 +156,6 @@ export function useFabricCard({ lib, pp, all, stash, canEdit, mode, filter, onNo
     receive: act && state.is === "coming" && chosen ? button("receive", () => orders.receive([chosen.id], () => t("receivedToast", { colour: name }))) : undefined,
     ownBlank: state.is === "own",
     menu,
-    ready: state.is === "kit" || state.is === "piece" || (state.is === "own" && state.state === "got"),
   };
   return {
     vm, line, picking, basing, pieceLabel,
@@ -165,6 +163,5 @@ export function useFabricCard({ lib, pp, all, stash, canEdit, mode, filter, onNo
     closeBase: () => setBasing(false),
     choose: () => setPicking(true),
     /** Shown: always, but while only what's to buy is — then not when nothing of it is. */
-    hidden: filter === "buy" && mode !== "done" && vm.ready,
   };
 }

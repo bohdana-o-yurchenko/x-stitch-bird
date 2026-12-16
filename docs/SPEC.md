@@ -2999,6 +2999,7 @@ stitching role's (§15.68, §15.79).
   with nothing is removed. Without the role any more: the server lets one read and remove one's own only.
 
 ### 15.71 Projects (2026-12-01; redesigned the same day)
+*Tables, finishing and replacing redrawn 2026-12-16: §15.106 holds where this differs.*
 Designs: `docs/archive/backlog/fabrics-stash-projects.md` (D), `docs/archive/backlog/projects-redesign.md`. Code: `core/projects`,
 `editor/projects.ts`, `ui/projects`. The stitching role's (§15.68, §15.79). Laid out like My patterns. What a project is
 stitched on: §15.88 (one field, `fabric.from` says where it comes from); what else it has to get: §15.104.
@@ -3054,6 +3055,7 @@ stitched on: §15.88 (one field, `fabric.from` says where it comes from); what e
   card, a cell each; the years a segmented switch).
 
 ### 15.72 What to buy (2026-12-01)
+*Tables, finishing and replacing redrawn 2026-12-16: §15.106 holds where this differs.*
 - **Shopping list** (`/projects/buy`; and each project's *What to buy* tab): the Totals section's tables, one shared
   component — *Floss · Short, m · Skeins* with a total line, *Beads · Beads · Packs*, then *Fabric* (what to cut); each
   row says which projects it's for; *All N open projects* or one of them. **Copy the list** (text) and **Download
@@ -3160,6 +3162,7 @@ Design: `docs/archive/backlog/projects-v3.md`.
   and the colours are typed — floss in skeins or metres, the amount final (nothing added).
 
 ### 15.78 The stash, projects and patterns together (2026-12-02)
+*Tables, finishing and replacing redrawn 2026-12-16: §15.106 holds where this differs.*
 - **A colour's card** (Floss, Beads): under *Мої запаси* a bar — set aside | free — and what's on its way; when an
   open project lacks the colour, *Бракує для «X»* (lowering the amount below what's set aside shows there at once).
   The projects (§15.79: while stitching; designing, the patterns) in the queue's order, each
@@ -3249,6 +3252,7 @@ New project has three ways in — **my designs** (the designing role only, §15.
 as wanted), with Undo; a project not started yet is being stitched from the file's first day.
 
 ### 15.82 Projects, smoothed (2026-12-02)
+*Tables, finishing and replacing redrawn 2026-12-16: §15.106 holds where this differs.*
 - **Projects page**: no title (the tab says it) — Stats and + New project on the right.
 - **A project's page**: its column (with *← Проєкти* on top) stays in view while the rest scrolls (wide screens).
   *Прогрес з файлу…* is in the *Вишито* card's head (and ⋯). The forecast is a line of its own, **Прогноз**, said even
@@ -3428,6 +3432,7 @@ one, then the diary (§15.91):
   says so.
 
 ### 15.94 Buying from the stash; the Stash and Shopping views (2026-12-09; BACKLOG B61, B45)
+*Tables, finishing and replacing redrawn 2026-12-16: §15.106 holds where this differs.*
 One stash; buying is something done to a colour, not a place. Code: `core/stash/wants.ts`, `core/stash/typed.ts`,
 `editor/wants.ts`, `editor/orders.ts` (`getColour`, `getFabric`, `wantColour`, `wantFabric`, `unwant`),
 `ui/stash/StashManager.tsx`, `ui/fabrics/QuickPiece.tsx`.
@@ -3669,6 +3674,47 @@ alone (§15.88). Not amounts: nothing is shared between projects, so nothing is 
   `formFactor.spec.ts`, unit tests per part. Still by hand on a real phone: install, offline days, the share sheet, Google
   sign-in in the app, rotate / split screen, low storage, Android 12 and a current one.
 
+### 15.106 The tables redesign: stash, ordering, project materials, finishing, replacing (2026-12-16; BACKLOG, release plan 4–6)
+One table language everywhere. Where it says otherwise than §15.70–15.105, this section holds. Plan and mockups:
+`REDESIGN-TABLES-PLAN.md`, `mockups/*-tables-2.html`; deviations: `REDESIGN-TABLES-PROGRESS.md`.
+
+**Shared.** One dot (`✓` in hand · `→` on its way · `!` short · `–` free · `+` listed by hand; theme colours, never red /
+green) and one meter (in hand solid, on its way hatched, the whole bar = what open projects need: stitching, paused,
+planned, kitting / kitted; wished-for and finished ones don't count). Amounts as a shop sells them, under the exact one.
+A row's **⋯** shows on hover / focus at the right edge, its place always kept; right-click / long-press opens it.
+**No order dates**, no late-orders notice, no *Received all*.
+
+**Floss, Beads, Fabrics** have **Gallery · Stash · Ordering** (stitching). Gallery tiles carry the dot. *Stash*: every
+colour the Gallery lists, no default filter — the meter with its words, then − amount + (fabric: its pieces, a set-aside
+one locked), ⋯ (add to / take off the shopping list, remove all). *Ordering*: **To order** (short, or listed by hand) and
+**On its way** only, skeins / packs / pieces, no prices; the amount's stepper, **Ordered**, **Received**; totals and *Copy
+list*.
+
+**A project's materials.** A **readiness strip** ("9 of 23 ready · 6 on its way · 8 short", the bar, chips **All** / **To
+buy**), one table per kind (Colour · Needs · From · State) and the **fabric as a card**. **From** is a chip with a menu:
+Kit · Stash · Replace with another colour… (the fabric's: Kit · Stash / To buy · got separately). **State** holds what to
+do: Bought / Ordered, the order's stepper, Received; Cancel the order is in ⋯. *To buy* filters the same tables (column 2
+says what to buy, "Together ≈ N skeins", Copy / CSV). The project that got a short colour shows "also needed by «Fox»
+(№3)". Planning folds the ready colours into "▸ N ready colours"; stitching shows only what's still open under a compact
+strip. Switching moves nothing else on the page.
+
+**Finishing.** One row per colour used: **Had** (and from where: kit, stash) · **Used** − / + · **Will be left → stash**
+− / +, the two linked. The kit is used up first, then the stash; what's left goes to the stash as one amount per colour.
+**No fabric leftovers**: the chosen piece is used up (whoever wants the rest adds it by hand).
+
+**Replacing a colour** ("Instead of DMC 310"): Floss / Beads and a search; the colour's figures (needs, in my stash,
+short); **Closest to …, the stash first** (4); filters *All brands* and *Only my stash*; the whole list nearest first; a
+line saying what the pick gives, Cancel and one **Use …** (double click picks). Across kinds: a bead is a cross in 2
+strands. Undo in the toast.
+
+**Notes.** Each stash entry (a colour, a Preciosa size, a fabric piece) may have a note (≤ `NOTE`): typed in the panel's
+*My stash*, saved on Enter or leaving, with Undo; a grey line under the name in the Stash rows and Ordering, only when
+there is one. It goes with its entry: an emptied entry is removed, note and all. In the CSV file, not in `.xbird`.
+
+Code: `core/stash/{coverage,views,shop}.ts`, `core/projects/{readiness,materials,leftovers,swap}.ts`;
+`ui/stash/{useStockRows,useOrdering}.ts`, `ui/projects/{useMaterials,useColourTable,useFabricCard,useColourPick}.ts`,
+`FinishDialog.tsx`; the kit's `StatusDot`, `StockMeter`, `RowMenu`, `Stepper`.
+
+
 ## 16. Stash management — built: §15.70–15.72
-Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, notes and
-locations in the stash's form (stored, not asked), other supplies (needles, hoops).
+Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, locations (stored, not asked; notes: §15.106), other supplies (needles, hoops).

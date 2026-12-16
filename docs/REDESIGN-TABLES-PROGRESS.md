@@ -11,7 +11,7 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - [x] 6 — Finish dialog: leftovers — `tables P6` (tsc, lint, thin, unit, finish e2e added to projects.spec; screenshots Sand + Dark)
 - [x] 7 — Replace dialog — `tables P7` (tsc, lint, thin, unit, replace e2e added to projects.spec; screenshots Sand + Dark)
 - [x] 8b — Notes under the entities — `tables P8b` (tsc, lint, thin, unit, note e2e in stash.spec; screenshots)
-- [ ] 8 — Texts, SPEC, docs
+- [x] 8 — Texts, SPEC, docs — `tables P8` (tsc, lint, unit)
 - [ ] 9 — Final verification
 
 ## Found while implementing
@@ -57,6 +57,7 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - P7: the new layout is for any dialog with a colour to replace (also the typed projects' swap); adding a colour keeps the brands' tree and series.
 - P8b: the data was already there (`note?` on every stash entry, `NOTE` = 200, `stash.note` change, cleaner, CSV file); added the UI and a two-device merge test. No `.xbird` / `SCHEMA` / table change.
 - P8b UI to review: a *Note* field in the panel's *My stash* (per entry; fabric: per piece), saved on Enter or leaving, toast with Undo; disabled until there's something in the stash. Designing: the note under the "in my stash" line. Stash rows: one grey line at the foot of the name column; Ordering: after the colour's name. No note on a project line.
+- P8: en / uk keys match; uk plurals have one / few / other (other serves "many"); ~40 unused keys removed (the `mobile` namespace left alone). `layout.spec` already had the new heads (P4, P5) — no new pages.
 
 ## Open questions
 

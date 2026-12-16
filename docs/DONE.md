@@ -190,3 +190,11 @@
 - **B58, the last point**: every catalogue fabric has its DMC match (`scripts/catalog/fabrics/colours.csv`), so a real
   fabric in the editor shows its colour.
 - **B57**: the checklist looks like the other tables on the project page; the fabric row of a custom item fixed.
+
+**2026-12-16** (`offline-first` branch, not released; plan: `REDESIGN-TABLES-PLAN.md`, SPEC §15.106)
+- **Notes on stash entries** (release plan 4, its notes half): a colour's or a fabric piece's note, in the panel and in
+  the Stash and Ordering rows.
+- **Order dates and the late-orders notice removed** (release plan 5): no "arrived?", no "since", no *Received all*.
+- **The tables redesigned** (release plan 6): Gallery / Stash / Ordering for floss, beads and fabrics; a project's
+  materials with a readiness strip; one finishing table; a new replace-colour dialog; no fabric leftovers.
+
