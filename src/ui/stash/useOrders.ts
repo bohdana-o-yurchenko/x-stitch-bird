@@ -19,7 +19,7 @@ export function useOrders() {
     receive: (ids: string[], say: Say) => run(() => receiveOrders(ids), say),
     cancel: (id: string, say: Say) => run(() => cancelOrderOf(id), say),
     cancelAll: (ids: readonly string[], say: Say) => run(() => cancelOrders(ids), say),
-    change: (ref: string, kind: "thread" | "bead", unit: string, n: number, say: Say) => run(() => changeOrder(ref, kind, unit, n), say),
+    change: (ref: string, kind: "thread" | "bead", unit: string, n: number, say: Say, forProject?: { id: string; want: number }) => run(() => changeOrder(ref, kind, unit, n, forProject), say),
     getColour: (how: "order" | "buy", ref: string, kind: "thread" | "bead", amount: OrderAmount, say: Say, forProject?: { id: string; short: number }) =>
       run(() => getColour(how, ref, kind, amount, forProject), say),
     getFabric: (how: "order" | "buy", projectId: string | null, ref: string, w: number, h: number, say: Say, want?: string) =>

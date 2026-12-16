@@ -1,13 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { toBuyFor } from "@/core/projects/plan";
 import { Link } from "@/i18n/navigation";
 import { cx } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { Async } from "../common/Async";
 import home from "../home/home.module.css";
-import { AllSet, BuyLists } from "./BuyLists";
 import { FinishDialog } from "./FinishDialog";
 import { ProgressCard } from "./Progress";
 import { ProjectHeadSection } from "./ProjectHeadSection";
@@ -17,7 +15,7 @@ import { Celebration } from "./Celebration";
 import { Diary } from "./Diary";
 import { useProjectPage } from "./useProjectPage";
 import s from "./projects.module.css";
-import { Button, CardSkeleton, Loading, Placeholder, Skeleton, TableSkeleton, Tabs } from "../kit";
+import { CardSkeleton, Loading, Placeholder, Skeleton, TableSkeleton } from "../kit";
 
 /**
  * A project's own page (SPEC §15.71, §15.77), like the print dialog: on the left the project itself — its picture,
@@ -28,7 +26,7 @@ import { Button, CardSkeleton, Loading, Placeholder, Skeleton, TableSkeleton, Ta
  */
 export default function ProjectPage({ id }: { id: string }) {
   const t = useTranslations("projectsPage");
-  const { lib, allowed, projects, reloadProjects, stash, plan, patterns, canEdit, refreshPatterns, p, pp, pattern, pic, stashList, open, started, edit, tab, setTab, showMaterials, setShowMaterials, finishing, setFinishing, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived } = useProjectPage(id);
+  const { lib, allowed, projects, reloadProjects, stash, plan, patterns, canEdit, refreshPatterns, p, pp, pattern, pic, stashList, open, started, edit, showMaterials, setShowMaterials, finishing, setFinishing, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived } = useProjectPage(id);
   if (!allowed) return null;
 
   const back = <Link href="/projects" className={s.back}>{t("backToProjects")}</Link>;
@@ -48,25 +46,11 @@ export default function ProjectPage({ id }: { id: string }) {
   // the pattern is read (its needs worked out) after the page: its place keeps the table's shape until then
   const materials = (
     <Async data={p.needs && pp && plan ? { pp, plan } : null} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachable")}
-      skeleton={<><Loading>{t("readingPattern")}</Loading><TableSkeleton rows={8} cols={4} rowHeight={46} /></>}>
+      skeleton={<><Loading>{t("readingPattern")}</Loading><Skeleton shape="box" height={66} /><TableSkeleton rows={8} cols={4} rowHeight={56} /></>}>
       {({ pp, plan }) => (
-    <div className={s.matStack}>
-      {/* nothing to buy: no tab that opens on nothing — before it's started, the good news in its place */}
-      {toGet ? (
-        <Tabs className={s.tabs} value={tab} onChange={setTab} options={[
-          { value: "materials" as const, label: t("materials"), testId: "tab-materials" },
-          { value: "buy" as const, label: buyCount ? t("toBuyTabN", { n: buyCount }) : t("toBuyTab"), testId: "tab-buy" },
-        ]} />
-      ) : arrived ? (
-        <AllSet title={t("kittedTitle")} hint={t("kittedHint")} testId="kitted-offer"
-          action={<Button variant="primary" size="sm" onClick={() => setStatus("gathered")} testId="mark-kitted">{t("markKitted")}</Button>} />
-      ) : open && !started ? (
-        <AllSet title={t("allSetTitle")} hint={t("allSetHint")} testId="all-set"
-          action={canEdit && p.status !== "kitting" ? <Button variant="primary" size="sm" onClick={() => setStatus("active")} testId="start-stitching">{t("startStitching")}</Button> : undefined} />
-      ) : null}
-      {tab === "buy" && toGet ? <BuyLists toBuy={toBuyFor(pp)} plan={plan} project={pp} stash={stash.items} fileName={p.name} onStart={canEdit && !started && p.status !== "kitting" ? () => setStatus("active") : undefined} />
-        : <MaterialsSection lib={lib} pp={pp} all={plan} stash={stashList} canEdit={edit} onNotice={setNotice} patternCount={pattern?.header?.fabric.count} />}
-    </div>
+        <MaterialsSection lib={lib} pp={pp} all={plan} stash={stashList} canEdit={edit} onNotice={setNotice} patternCount={pattern?.header?.fabric.count}
+          onKitted={arrived ? () => setStatus("gathered") : undefined}
+          onStart={!toGet && open && !started && canEdit && p.status !== "kitting" ? () => setStatus("active") : undefined} />
       )}
     </Async>
   );

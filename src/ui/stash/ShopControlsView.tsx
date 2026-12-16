@@ -51,12 +51,6 @@ export function GetButtonsView({ onBuy, onOrder, disabled }: { onBuy?: () => voi
   );
 }
 
-/** The amount to buy of a colour (read-only: the amount, or nothing). */
-export function ToBuyReadOnlyView({ n, unit }: { n: number; unit: WantUnit }) {
-  const tp = useTranslations("projectsPage");
-  return n ? <b className={s.readOnly}>{tp(`unit_${unit}`, { n })}</b> : null;
-}
-
 /** A fabric to order: a size, then Ordered — or on the list. */
 export function FabricToBuyView({ choices, size, onSize, list, onList, onOrder }: { choices: string[]; size: string; onSize: (v: string) => void; list: boolean; onList: () => void; onOrder: () => void }) {
   const t = useTranslations("stash");

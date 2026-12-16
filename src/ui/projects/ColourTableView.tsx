@@ -1,64 +1,79 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { skeinMetres } from "@/core/calculator/skeins";
-import type { Line, Plan } from "@/core/projects/plan";
-import type { BeadNeed, Project, Source, ThreadNeed } from "@/core/projects/projects";
+import { Link } from "@/i18n/navigation";
 import { ColourCell } from "../common/ColourCell";
+import { StateCell } from "../common/StateCell";
 import { cx } from "../common/widgets";
-import s from "./projects.module.css";
-import { numClass, RowMenu, Table, type MenuItem } from "../kit";
-import { LineStateView } from "./LineStateView";
+import { Button, RowMenu, SourceChip, Table } from "../kit";
+import { StepperView } from "../stash/ShopControlsView";
+import s from "./materials.module.css";
+import type { ColourTableVM, MaterialRow } from "./useColourTable";
 
-const one = (n: number) => Math.round(n * 10) / 10;
-const skeinsOf = (metres: number, brand: string) => (metres > 0 ? Math.ceil(metres / skeinMetres({ brand }) - 1e-9) : 0);
-
-/** A project's floss or beads: each colour with what it needs, where from, its state in the project. */
-export function ColourTableView({ kind, project, lines, all, canEdit, flash, labelOf, rowActions, subDialog, onFlip }: {
-  kind: "floss" | "beads";
-  project: Project;
-  lines: Line<ThreadNeed | BeadNeed>[];
-  all: Plan;
-  canEdit: boolean;
-  /** `project|colour` keys flashing now. */
-  flash: ReadonlySet<string>;
-  /** A colour's name by its id (a stand-in). */
-  labelOf: (ref: string) => string;
-  /** The ⋯ menu of a colour's row. */
-  rowActions: (l: Line<ThreadNeed | BeadNeed>) => MenuItem[];
-  /** The stand-in dialog, while it's open. */
-  subDialog: ReactNode;
-  onFlip: (ref: string, now: Source) => void;
-}) {
+function Row({ r, kind }: { r: MaterialRow; kind: "floss" | "beads" }) {
   const t = useTranslations("projectsPage");
-  const amount = (n: number, need: ThreadNeed | BeadNeed) => (kind === "floss" ? (n ? t("metres", { n: one(n), skeins: skeinsOf(n, need.brand) }) : "—") : n ? t("beadsN", { n: Math.ceil(n) }) : "—");
+  const actions = r.stepper || r.bought || r.order || r.receive;
   return (
-    <>
-    <Table edge="card" actions className={s.needsTable} testId={`project-${kind}`} columns={[{ label: t("colour") }, { label: t("needs"), num: true }, { label: t("from") }, { label: t("stash") }]}>
-        {lines.map((l) => {
-          const n = l.need, need = "metres" in n ? n.metres : n.beads;
-          return (
-            <tr key={n.ref} className={cx(flash.has(`${project.id}|${n.ref}`) && s.flash)}>
-              <td>
-                <ColourCell hex={n.hex} label={`${n.brand} ${n.code}`} name={n.name !== n.code ? n.name : undefined} round={kind === "beads"} title={n.name} />
-                {l.sub && <span className={s.subChip} data-testid="sub-chip">→ {labelOf(l.sub)}</span>}
-              </td>
-              <td className={numClass}>{amount(need, n)}</td>
-              <td>
-                <button type="button" className={cx(s.from, l.source === "stash" && s.fromStash)} disabled={!canEdit || !!l.sub} onClick={() => onFlip(n.ref, l.source)} title={t("flip")}>
-                  {t(`from_${l.source}`)}{l.source === "kit" && l.want > 0 ? ` + ${kind === "floss" ? t("metresOnly", { n: one(l.want) }) : t("beadsN", { n: Math.ceil(l.want) })}` : ""}
-                </button>
-              </td>
-              <td>
-                <LineStateView kind={kind} line={l} project={project} all={all} />
-                {canEdit && <RowMenu title={t("moreFor", { name: `${n.brand} ${n.code}` })} items={rowActions(l)} />}
-              </td>
-            </tr>
-          );
-        })}
+    <tr className={cx(r.flash && s.flash)} data-testid={`row-${kind}`}>
+      <td>
+        <ColourCell hex={r.hex} label={r.label} name={r.name} round={r.round} large note={r.insteadOf && (
+          <span data-testid="sub-chip">
+            {t("insteadOf")} <s>{r.insteadOf.code}</s>
+            {r.insteadOf.undo && <> · <button type="button" className={s.link} onClick={r.insteadOf.undo}>{t("undoSwap")}</button></>}
+          </span>
+        )} />
+      </td>
+      <td>
+        <b className={s.amount}>{r.needs.main}</b>
+        <small className={s.under}>{r.needs.sub}</small>
+      </td>
+      <td>
+        <SourceChip tone={r.from.tone} label={r.from.label} items={r.from.items} title={t("from")} testId="from" />
+        {r.from.sub && <small className={s.under}>{r.from.sub}</small>}
+      </td>
+      <td>
+        <StateCell
+          testId="state"
+          lines={r.lines}
+          sub={r.note ? (
+            <span className={s.note} title={r.note.title} data-testid="taken-by">
+              {r.note.words} <Link href={r.note.href}>«{r.note.name}»</Link>{r.note.place ? ` (№${r.note.place})` : ""}{r.note.more > 0 ? ` +${r.note.more}` : ""}
+            </span>
+          ) : r.orders}
+          actions={actions ? (
+            <>
+              {r.stepper && <StepperView n={r.stepper.n} unit={r.stepper.unit} step={r.stepper.step} label={r.stepper.label} disabled={false} onChange={r.stepper.onChange} bare boxed />}
+              {r.bought && <Button size="sm" busy={r.bought.busy} onClick={r.bought.press} title={t("boughtTitle")} testId="bought">{r.bought.done && "✓ "}{t("bought")}</Button>}
+              {r.order && <Button size="sm" variant="primary" busy={r.order.busy} onClick={r.order.press} title={t("orderedTitle")} testId="order">{r.order.done && "✓ "}{t("orderIt")}</Button>}
+              {r.receive && <Button size="sm" variant="soft" busy={r.receive.busy} onClick={r.receive.press} testId="received">{t("received")}</Button>}
+            </>
+          ) : undefined}
+        />
+        <RowMenu title={t("moreFor", { name: r.label })} items={r.menu} />
+      </td>
+    </tr>
+  );
+}
+
+/** A project's floss or beads: the rows to see to, then the ready ones folded into one line. */
+export function ColourTableView({ kind, vm, buying }: { kind: "floss" | "beads"; vm: ColourTableVM; /** Only what's to buy. */ buying: boolean }) {
+  const t = useTranslations("projectsPage");
+  return (
+    <Table edge="card" actions className={s.table} testId={`project-${kind}`} columns={[{ label: t("colour") }, { label: t(buying ? "toBuyCol" : "needs") }, { label: t("from") }, { label: t("stateCol") }]}
+      foot={vm.total ? [<b key="t">{t("together")}</b>, <b key="n" data-testid="together">{vm.total}</b>, "", ""] : undefined}>
+      {vm.rows.map((r) => <Row key={r.key} r={r} kind={kind} />)}
+      {vm.folded.length > 0 && (
+        <tr className={s.fold}>
+          <td colSpan={4}>
+            <button type="button" aria-expanded={vm.open} onClick={vm.toggle} data-testid={`ready-${kind}`}>
+              <span aria-hidden>{vm.open ? "▾" : "▸"}</span>
+              <b>{t("readyColours", { n: vm.folded.length })}</b>
+              <small>{t("readyColoursHint")}</small>
+            </button>
+          </td>
+        </tr>
+      )}
+      {vm.open && vm.folded.map((r) => <Row key={r.key} r={r} kind={kind} />)}
     </Table>
-    {subDialog}
-    </>
   );
 }

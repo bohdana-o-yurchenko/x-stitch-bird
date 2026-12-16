@@ -1,23 +1,29 @@
 "use client";
 
-import type { Line, Plan } from "@/core/projects/plan";
-import type { BeadNeed, Project, ThreadNeed } from "@/core/projects/projects";
+import type { MaterialsFilter } from "@/core/projects/materials";
+import type { Plan, ProjectPlan } from "@/core/projects/plan";
+import type { StashItem } from "@/core/stash/stash";
 import type { Library } from "@/editor/library";
 import { ColourTableView } from "./ColourTableView";
 import { SubDialog } from "./SubDialog";
 import { useColourTable } from "./useColourTable";
 
 /** A project's floss or beads table, and the stand-in dialog of its rows. */
-export function ColourTableSection({ lib, kind, project, lines, all, canEdit, onExtra }: {
+export function ColourTableSection({ lib, kind, pp, all, stash, canEdit, filter, onExtra }: {
   lib: Library;
   kind: "floss" | "beads";
-  project: Project;
-  lines: Line<ThreadNeed | BeadNeed>[];
+  pp: ProjectPlan;
   all: Plan;
+  stash: readonly StashItem[];
   canEdit: boolean;
+  filter: MaterialsFilter;
   onExtra: (ref: string, now: number) => void;
 }) {
-  const c = useColourTable({ lib, kind, project, onExtra });
-  return <ColourTableView kind={kind} project={project} lines={lines} all={all} canEdit={canEdit} flash={c.flash} labelOf={c.labelOf} rowActions={c.rowActions} onFlip={c.flip}
-    subDialog={c.subFor && <SubDialog kind={kind} need={c.subFor} all={all} own={c.own} onClose={c.closeSub} onPick={c.pickSub} />} />;
+  const c = useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onExtra });
+  return (
+    <>
+      <ColourTableView kind={kind} vm={c.vm} buying={filter === "buy"} />
+      {c.subFor && <SubDialog kind={kind} need={c.subFor} all={all} own={c.own} onClose={c.closeSub} onPick={c.pickSub} />}
+    </>
+  );
 }

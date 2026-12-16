@@ -124,6 +124,32 @@ test("signed in, a project with a base of its own and a checklist doesn't shift 
   expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
 });
 
+// tables redesign: the strip's All / To buy and the folded ready colours move nothing around them
+test("signed in, a project's materials: All / To buy and the ready colours don't shift the page", async ({ page }) => {
+  await watchShifts(page);
+  await signedIn(page);
+  const th = (code: string, metres: number) => ({ ref: `dmc:${code}`, brand: "DMC", code, name: code, hex: "#000000", metres });
+  const project = {
+    id: "project:lay00002", name: "Owl", status: "planned", sources: { floss: "stash", beads: "stash" }, overrides: {}, extra: {}, created: day, fabric: { from: "kit" },
+    needs: { threads: [th("310", 20), th("321", 8)], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true },
+  };
+  const pull = pullPage({ project: [project], stash: [{ id: "stash:dmc:321", what: "thread", ref: "dmc:321", skeins: 2, metres: 0 }] });
+  await page.route("**/api/sync/pull*", (r) => r.fulfill({ json: pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)) }));
+  await page.goto("/en/projects/lay00002");
+  await settle(page);
+  const strip = page.getByTestId("readiness");
+  const at = await strip.boundingBox();
+  await page.getByTestId("ready-floss").click();
+  await expect(page.getByTestId("row-floss")).toHaveCount(2);
+  await page.getByTestId("filter-buy").click();
+  await expect(page.getByTestId("together")).toBeVisible();
+  await page.getByTestId("filter-all").click();
+  await expect(page.getByTestId("ready-floss")).toBeVisible();
+  expect(await strip.boundingBox()).toEqual(at);
+  const r = await shifts(page);
+  expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
+});
+
 test("a menu and a dialog open and close over the page without moving it", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "the editor is laptop only");
   await watchShifts(page);

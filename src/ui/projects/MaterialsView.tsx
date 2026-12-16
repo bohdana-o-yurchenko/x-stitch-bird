@@ -9,6 +9,9 @@ import { Modal, ui } from "../common/widgets";
 import s from "./projects.module.css";
 import { Button, ButtonGroup, Card, fieldClass, GroupItem, NumberField } from "../kit";
 import { ColourRows } from "./ColourRows";
+import { EmptyState } from "../common/EmptyState";
+import { ReadinessStrip } from "../common/ReadinessStrip";
+import type { useMaterials } from "./useMaterials";
 
 /** The project is on a fabric, count or base of its own (not as its pattern says). */
 const isChanged = (p: Project) => !!(p.fabric.ref || p.fabric.base || p.fabric.count !== undefined || p.fabric.thickness !== undefined);
@@ -27,52 +30,63 @@ function SourceSwitch({ pp, c, canEdit, onSource }: { pp: ProjectPlan; c: Catego
 }
 
 
-export function MaterialsView({ pp, canEdit, summary, fabricLine, renderTable, extras, dialogs, onSource, onTake, onEditColours }: {
+export function MaterialsView({ pp, canEdit, m, fabricLine, renderTable, extras, tools, dialogs, onStart, onKitted }: {
   pp: ProjectPlan;
   canEdit: boolean;
-  /** A card's meta line: how many colours, from the stash, lacking. */
-  summary: (lines: Line<ThreadNeed | BeadNeed>[]) => string;
-  /** The fabric's table (connected part). */
+  m: ReturnType<typeof useMaterials>;
+  /** The fabric's card (connected part). */
   fabricLine: ReactNode;
   /** A colour table (connected part). */
   renderTable: (kind: "floss" | "beads", lines: Line<ThreadNeed | BeadNeed>[]) => ReactNode;
   extras: ReactNode;
+  /** Copy and CSV, while only what's to buy is shown. */
+  tools: ReactNode;
   /** The dialogs, while one is open. */
   dialogs: ReactNode;
-  onSource: (c: Category, v: Source | "own") => void;
-  onTake: (kind: "floss" | "beads") => void;
-  onEditColours: () => void;
+  onStart?: () => void;
+  onKitted?: () => void;
 }) {
   const t = useTranslations("projectsPage");
   const p = pp.project;
   const manual = !!p.needs?.manual;
+  const { buying, has, setSource: onSource, setTaking: onTake } = m;
   return (
-    <div className={s.materials}>
-      {pp.fabric && (
-        <Card title={t("cat_fabric")} testId="project-fabric" flush={!(manual && pp.fabric.source === "kit" && !pp.fabric.need.w && !isChanged(p))} actions={<SourceSwitch pp={pp} c="fabric" canEdit={canEdit} onSource={onSource} />}>
-          {manual && pp.fabric.source === "kit" && !pp.fabric.need.w && !isChanged(p) ? <p className={ui.hint}>{t("allFromKit")}</p> : fabricLine}
-        </Card>
+    <div>
+      {m.mode !== "done" && m.readiness.total > 0 && (
+        <ReadinessStrip r={m.readiness} filter={m.filter} onFilter={m.setFilter} compact={m.mode === "stitch"}
+          action={onKitted ? <Button variant="primary" size="sm" onClick={onKitted} title={t("kittedHint")} testId="mark-kitted">{t("markKitted")}</Button>
+            : onStart ? <Button variant="primary" size="sm" onClick={onStart} testId="start-stitching">{t("startStitching")}</Button> : null} />
       )}
-      {(["floss", "beads"] as const).map((c) => {
-        const lines = (c === "floss" ? pp.threads : pp.beads) as Line<ThreadNeed | BeadNeed>[];
-        if (!lines.length && !manual) return null;
-        // a kit with nothing typed: it brings everything; one colour can still be taken from the stash
-        const allKit = !lines.length && p.sources[c] === "kit";
-        return (
-          <Card key={c} title={t(`cat_${c}`)} meta={lines.length ? summary(lines) : null} flush={lines.length > 0} testId={`card-${c}`}
-            actions={<>
-              {manual && canEdit && (p.sources[c] === "kit"
-                ? <Button size="sm" onClick={() => onTake(c)} testId={`take-${c}`}>{t("takeFromStash")}</Button>
-                : <Button size="sm" onClick={onEditColours}>{t("editColours")}</Button>)}
-              <SourceSwitch pp={pp} c={c} canEdit={canEdit} onSource={onSource} />
-            </>}>
-            {lines.length > 0 ? renderTable(c, lines)
-              : <p className={ui.hint}>{allKit ? t("allFromKit") : t("noColoursYet")}</p>}
+      {buying && p.status === "wish" && <p className={s.wishNote} data-testid="wish-note">{t("wishBuyHint")}</p>}
+      <div className={s.materials}>
+        {m.nothing && <EmptyState testId="nothing-to-buy" title={t("allSetAllTitle")} hint={t("allSetHint")} />}
+        {pp.fabric && (!buying || has.fabric) && (
+          <Card title={t("cat_fabric")} testId="project-fabric" flush={!(manual && pp.fabric.source === "kit" && !pp.fabric.need.w && !isChanged(p))} actions={<SourceSwitch pp={pp} c="fabric" canEdit={canEdit} onSource={onSource} />}>
+            {manual && pp.fabric.source === "kit" && !pp.fabric.need.w && !isChanged(p) ? <p className={ui.hint}>{t("allFromKit")}</p> : fabricLine}
           </Card>
-        );
-      })}
-      {extras}
-      {dialogs}
+        )}
+        {(["floss", "beads"] as const).map((c) => {
+          const lines = (c === "floss" ? pp.threads : pp.beads) as Line<ThreadNeed | BeadNeed>[];
+          if (buying ? !has[c] : !lines.length && !manual) return null;
+          // a kit with nothing typed: it brings everything; one colour can still be taken from the stash
+          const allKit = !lines.length && p.sources[c] === "kit";
+          return (
+            <Card key={c} title={t(`cat_${c}`)} meta={lines.length ? m.summary(lines) : null} flush={lines.length > 0} testId={`card-${c}`}
+              actions={<>
+                {manual && canEdit && (p.sources[c] === "kit"
+                  ? <Button size="sm" onClick={() => onTake(c)} testId={`take-${c}`}>{t("takeFromStash")}</Button>
+                  : <Button size="sm" onClick={() => m.setEditing(true)}>{t("editColours")}</Button>)}
+                <SourceSwitch pp={pp} c={c} canEdit={canEdit} onSource={onSource} />
+              </>}>
+              {lines.length > 0 ? renderTable(c, lines)
+                : <p className={ui.hint}>{allKit ? t("allFromKit") : t("noColoursYet")}</p>}
+            </Card>
+          );
+        })}
+        {extras}
+        {tools && <div className={s.buyBar}>{tools}</div>}
+        {dialogs}
+      </div>
     </div>
   );
 }

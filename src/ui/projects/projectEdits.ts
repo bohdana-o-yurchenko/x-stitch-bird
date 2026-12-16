@@ -2,7 +2,8 @@ import { withFabric } from "@/core/projects/fabric";
 import type { ProjectPlan } from "@/core/projects/plan";
 import { keepNeeded, type BeadNeed, type Category, type Needs, type Project, type ProjectFabric, type Source, type ThreadNeed } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
-import { projectsStore, uploadProjectFile, uploadProjectPhoto } from "@/editor/projects";
+import type { Undo } from "@/editor/orders";
+import { projectsStore, snapshot, uploadProjectFile, uploadProjectPhoto } from "@/editor/projects";
 
 /*
  * What is done to a project's materials — no layout (mobile plan 2.3). Every change applies to the project as it is by
@@ -19,24 +20,39 @@ export function setSource(pp: ProjectPlan, c: Category, v: Source | "own") {
   save(p.id, (q) => ({ ...q, sources: { ...q.sources, [c]: v as Source }, overrides: Object.fromEntries(Object.entries(q.overrides).filter(([k]) => !refs.includes(k))) }));
 }
 
-/** One colour's own switch, kit ⇄ stash (an override of its category's source, dropped when it agrees again). */
-export function flipSource(id: string, c: "floss" | "beads", ref: string, now: Source) {
-  const next: Source = now === "kit" ? "stash" : "kit";
-  save(id, (q) => {
+/** A change to the project that can be taken back (null: not saved). */
+async function undoable(id: string, change: (q: Project) => Project): Promise<Undo | null> {
+  const undo = snapshot({ projects: [id] });
+  return (await projectsStore.update(id, change)) ? undo : null;
+}
+
+/** One colour's own source, kit or stash (an override of its category's source, dropped when it agrees again). */
+export function chooseSource(id: string, c: "floss" | "beads", ref: string, source: Source) {
+  return undoable(id, (q) => {
     const overrides = { ...q.overrides };
-    if (next === q.sources[c]) delete overrides[ref];
-    else overrides[ref] = next;
+    if (source === q.sources[c]) delete overrides[ref];
+    else overrides[ref] = source;
     return { ...q, overrides };
   });
 }
 
 /** Another colour of the stash stands in for one (an equivalent), or none (`to` null: back to the pattern's). */
 export function setSub(id: string, ref: string, to: string | null) {
-  save(id, (q) => {
+  return undoable(id, (q) => {
     const subs = { ...(q.subs ?? {}) };
     if (to) subs[ref] = to;
     else delete subs[ref];
     return { ...q, subs: Object.keys(subs).length ? subs : undefined };
+  });
+}
+
+/** A colour of a project typed in by hand taken out of its materials. */
+export function removeColour(id: string, c: "floss" | "beads", ref: string) {
+  return undoable(id, (q) => {
+    const needs = { ...q.needs! };
+    if (c === "floss") needs.threads = needs.threads.filter((x) => x.ref !== ref);
+    else needs.beads = needs.beads.filter((x) => x.ref !== ref);
+    return keepNeeded({ ...q, needs });
   });
 }
 

@@ -7,7 +7,7 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - [x] 2 — Shared parts and tokens — `9e8f083` + `d79d7b2` (mockup fixes) (tsc, lint, thin, unit; end of goal 1: `pnpm test`, e2e layout/offline/sync/projects/stash and mobile green)
 - [x] 3 — Stash views (Gallery + Stash) — `tables P3` (tsc, lint, thin, unit; screenshots Sand + Dark)
 - [x] 4 — Ordering view — `tables P4` (tsc, lint, thin, unit; screenshots Sand + Dark)
-- [ ] 5 — Project page: materials
+- [x] 5 — Project page: materials — `tables P5` (tsc, lint, thin, unit, projects.spec; screenshots Sand + Dark)
 - [ ] 6 — Finish dialog: leftovers
 - [ ] 7 — Replace dialog
 - [ ] 8b — Notes under the entities
@@ -43,6 +43,13 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - Checked against F/B/T Stash and Ordering mockups with seeded data, Sand + Dark; long names and meter lines wrap instead of being cut.
 - Checked against the mockup's own Dark theme too. StatusDot: free is "–" (mockup `GL`; was "•"), new `listed` "+" for by-hand rows. Locked chip and "the piece on its way is too small" confirmed with seeded data.
 - Every Ordering and Stash write goes through `useChange`, the Ordering row's amount stepper included (it saved quietly before: a failed save said nothing). The side panel's stepper (`useShopControls`) is as it was.
+- P5: rules in `core/projects/materials.ts`; rows from `useColourTable` / `useFabricCard`; the old To buy tab (`BuyLists*`, `useBuyList`) is deleted, Copy / CSV stay under the materials in To buy.
+- P5: a colour's From menu is Kit · Stash · Replace — no "To buy" (there is no such source for a colour; "stash" already buys what's missing). The fabric card has it (stash, no piece).
+- P5: "Remove from the project" only for hand-typed materials (a pattern's colours are counted again).
+- P5: the stepper stays on an order made for this project too (with "Set aside for this"); "Add from my stash…" and Unpin stay in ⋯.
+- P5: Bought / Ordered / Received of things to get moved into the To get card; the category's kit/stash switch stays in the card head.
+- P5: the fabric card has no "two orders" or "on the list by hand" states (a project holds one piece; the list is global).
+- P5: the start stitching / mark as kitted offers are buttons in the strip (nothing inserted above).
 
 ## Open questions
 

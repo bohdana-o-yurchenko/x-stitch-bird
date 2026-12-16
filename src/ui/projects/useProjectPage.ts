@@ -27,7 +27,6 @@ export function useProjectPage(id: string) {
   const tc = useTranslations("common");
   const page = useProjectsPage();
   const { lib, projects, stash, plan, patterns, canEdit } = page;
-  const [tab, setTab] = useState<"materials" | "buy">("materials");
   const [materialsOpen, setShowMaterials] = useChoice("projectMaterials", ["closed", "open"] as const, "closed");
   const [finishing, setFinishing] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
@@ -61,13 +60,13 @@ export function useProjectPage(id: string) {
   };
   const buyCount = pp ? lacksOf(pp) : 0;
   const edit = canEdit && open;
-  // something to buy: missing, or on its way — only then has it a "What to buy" tab
+  // something still to get: missing, or on its way
   const toGet = !!pp && open && (lacksOf(pp) > 0 || [...pp.threads, ...pp.beads].some((l) => l.coming > 0) || !!pp.fabric?.piece?.ordered);
   // everything gathered: kitting is over
   const arrived = !!p && p.status === "kitting" && edit && !!pp && !!p.needs && !toGet;
 
   return {
-    ...page, reloadProjects: projectsStore.reload, p, pp, pattern, pic, stashList, open, started, edit, tab, setTab, showMaterials: materialsOpen === "open", setShowMaterials,
+    ...page, reloadProjects: projectsStore.reload, p, pp, pattern, pic, stashList, open, started, edit, showMaterials: materialsOpen === "open", setShowMaterials,
     finishing, setFinishing, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived,
   };
 }

@@ -11,10 +11,10 @@ import s from "./projects.module.css";
 import { GetButtons } from "../stash/ShopControls";
 
 /**
- * A project's things to get (premobile §2), as a table like its materials: ticked when got, *Ordered* said when it is
- * (ordering is done in What to buy), the text changed where it is, ⋯ for the rest.
+ * A project's things to get (premobile §2), as a table like its materials: ticked when got, bought or ordered, the text
+ * changed where it is, ⋯ for the rest.
  */
-export function ExtraRowsView({ extras, canEdit, nameOf, flashing, onState, onRename, onRemove }: {
+export function ExtraRowsView({ extras, canEdit, nameOf, actions, flashing, onState, onRename, onRemove }: {
   extras: readonly Extra[];
   canEdit: boolean;
   /** What a row says. */
@@ -24,6 +24,8 @@ export function ExtraRowsView({ extras, canEdit, nameOf, flashing, onState, onRe
   onState: (e: Extra, state: Extra["state"]) => void;
   onRename: (e: Extra, text: string) => Promise<unknown>;
   onRemove: (e: Extra) => void;
+  /** Bought / Ordered / Received of one not got yet. */
+  actions?: (e: Extra) => ReactNode;
 }) {
   const t = useTranslations("projectsPage");
   return (
@@ -47,7 +49,10 @@ export function ExtraRowsView({ extras, canEdit, nameOf, flashing, onState, onRe
               </span>
             </td>
             <td className={s.extraState}>
-              {e.state === "ordered" && <Tag tone="accent" testId="extra-ordered-tag">{t("checkOrdered")}</Tag>}
+              <span className={s.extraActions}>
+                {e.state === "ordered" && <Tag tone="accent" testId="extra-ordered-tag">{t("checkOrdered")}</Tag>}
+                {canEdit && !got && actions?.(e)}
+              </span>
               {canEdit && <RowMenu title={t("moreFor", { name })} items={items} />}
             </td>
           </tr>
@@ -58,24 +63,13 @@ export function ExtraRowsView({ extras, canEdit, nameOf, flashing, onState, onRe
 }
 
 /**
- * What to buy (one project's or Shopping): a thing to get as the other rows there are — *Bought* (got it) and *Ordered*
- * while to get, *Received* while on its way.
+ * A thing to get's buttons: *Bought* (got it) and *Ordered* while to get, *Received* while on its way.
  */
 export function ExtraBuyButtonsView({ state, onGot, onOrder }: { state: Extra["state"]; onGot: () => void; onOrder: () => void }) {
   const t = useTranslations("projectsPage");
   if (state === "got") return null;
   if (state === "ordered") return <Button size="sm" variant="soft" className={s.rowAction} onClick={onGot} testId="extra-received">{t("received")}</Button>;
   return <GetButtons onBuy={onGot} onOrder={onOrder} />;
-}
-
-/** Its ⋯ there: not ordered after all; a checklist item removed. */
-export function ExtraBuyMenuView({ extra: e, name, onNotOrdered, onRemove }: { extra: Extra; name: string; onNotOrdered: () => void; onRemove: () => void }) {
-  const t = useTranslations("projectsPage");
-  const items: MenuItem[] = [
-    ...(e.state === "ordered" ? [{ label: t("cancelOrder"), onClick: onNotOrdered, testId: "extra-not-ordered" }] : []),
-    ...(e.kind === "item" && e.state !== "got" ? [{ label: t("checkRemove"), onClick: onRemove, testId: "extra-remove" }] : []),
-  ];
-  return <RowMenu title={t("moreFor", { name })} items={items} />;
 }
 
 /** The add row: a text and Add (Enter does it). */

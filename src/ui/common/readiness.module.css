@@ -28,14 +28,20 @@
   color: var(--muted);
   font-size: 12px;
 }
-.filter {
-  justify-self: end;
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  grid-column: -2;
 }
 @media (max-width: 720px) {
   .strip {
     grid-template-columns: minmax(0, 1fr);
   }
-  .filter {
-    justify-self: start;
+  .end {
+    grid-column: 1;
+    justify-content: flex-start;
   }
 }

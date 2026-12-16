@@ -2,36 +2,13 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { libraryColor } from "@/core/catalog/catalog";
-import { wantId, wantUnitOf } from "@/core/stash/wants";
-import { cutChoices } from "./shopMath";
+import { cutChoices } from "@/core/stash/shop";
 import { useOrders } from "./useOrders";
-import { useWants } from "./useWants";
 
 /*
  * Buying, the same everywhere (BACKLOG B61): the Shopping view of Floss, Beads and Fabrics, and the Shopping page.
- * What each part does — the amount to buy, Bought / Ordered, Received, Cancel — through `useOrders`.
+ * Through `useOrders`.
  */
-
-/** A colour to buy, read from the shopping list: its unit, the amount (the list's, else `need`), and what changes it. */
-export function useToBuy(refId: string, kind: "thread" | "bead", need: number) {
-  const t = useTranslations("stash");
-  const tp = useTranslations("projectsPage");
-  const orders = useOrders();
-  const wants = useWants();
-  const e = libraryColor(refId);
-  const label = e ? `${e.brand} ${e.code}` : refId;
-  const unit = wantUnitOf(kind, e), listed = wants.items?.get(wantId(refId));
-  const n = listed && listed.what !== "fabric" ? listed.n : need;
-  // the amount changed: on the list with it (quietly — the row shows it); none: off the list
-  const change = (next: number) => {
-    if (next > 0) void orders.wantColour(refId, kind, unit, next);
-    else if (listed) void orders.unwant(listed.id, () => t("unlistedToast", { colour: label }));
-  };
-  const get = (how: "buy" | "order", forProject?: { id: string; short: number }) =>
-    orders.getColour(how, refId, kind, { [unit]: n }, () => tp(how === "order" ? "orderedToast" : "boughtToast", { what: tp(`unit_${unit}`, { n }), colour: label }), forProject);
-  return { label, unit, n, change, get };
-}
 
 /** A fabric to order: the size chosen (the cut a project needs, else the usual ones), Ordered — or on the list. */
 export function useFabricToBuy(refId: string, label: string, first: string | undefined, forProject: string | undefined) {
