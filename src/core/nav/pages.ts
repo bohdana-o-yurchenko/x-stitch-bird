@@ -1,7 +1,7 @@
 import { levelIn, ROLE_IDS, ROLES, type Level, type RoleId } from "../access/access";
 
 /*
- * Every page of the app, once (docs/backlog/navigation.md): who may open it and which menu holds it. Menus, guards and
+ * Every page of the app, once (docs/archive/backlog/navigation.md): who may open it and which menu holds it. Menus, guards and
  * "home" are all worked out from this list — adding a page is one entry here, its page.tsx and its name.
  */
 

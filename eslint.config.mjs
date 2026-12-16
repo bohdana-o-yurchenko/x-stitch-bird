@@ -118,18 +118,18 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // Stage 0: a view is dumb — props in, callbacks out (docs/stage0-thin-views-plan.md)
+    // Stage 0: a view is dumb — props in, callbacks out (docs/archive/stage0-thin-views-plan.md)
     files: ["src/ui/**/*View.tsx"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
-          paths: [{ name: "@/i18n/navigation", importNames: ["useRouter", "usePathname", "redirect"], message: "A view is dumb: props in, callbacks out (docs/stage0-thin-views-plan.md)." }],
+          paths: [{ name: "@/i18n/navigation", importNames: ["useRouter", "usePathname", "redirect"], message: "A view is dumb: props in, callbacks out (docs/archive/stage0-thin-views-plan.md)." }],
           patterns: [
             {
               group: ["@/editor/*", "@/persistence/*", "**/persistence/*", "**/changes", "**/PageToast", "**/use[A-Z]*", "!**/kit/**", "!**/useFormat"],
               allowTypeImports: true,
-              message: "A view is dumb: props in, callbacks out (docs/stage0-thin-views-plan.md).",
+              message: "A view is dumb: props in, callbacks out (docs/archive/stage0-thin-views-plan.md).",
             },
           ],
         },

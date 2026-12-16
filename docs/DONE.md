@@ -161,7 +161,7 @@
 - Safety before the release: stash saves retried, never dropped; record cleaners keep fields a newer app added; a
   length limit on every text field.
 
-**2026-12-14** (`offline-first` branch, not released; plan: `docs/quick-wins-plan.md`)
+**2026-12-14** (`offline-first` branch, not released; plan: `docs/archive/quick-wins-plan.md`)
 - **QW1** *You're offline* said once per tab, only when going from online to offline — no longer after every
   navigation.
 - **QW2** Shopping view of Floss / Beads / Fabrics: anything can be marked ordered, not only what's needed (the view
@@ -173,7 +173,7 @@
 - **QW7** Progress while the app is saved for offline and while an update downloads (6 files at a time, 3 tries).
 - **QW8** The installed app on Vercel works offline (it behaved as not installed).
 
-**2026-12-14** (`offline-first` branch, not released; plan: `docs/premobile-plan.md`)
+**2026-12-14** (`offline-first` branch, not released; plan: `docs/archive/premobile-plan.md`)
 - **The fabric rework**: a project is stitched on one field — `fabric.from` says kit, stash or got for it alone; a stash
   piece *is* its fabric; another count or base redoes the floss and says so with Undo; over one / over two for linen and
   evenweave; the base's own thickness (SPEC §15.88).

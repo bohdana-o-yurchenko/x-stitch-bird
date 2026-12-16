@@ -1,5 +1,5 @@
 /**
- * Tip of the day (docs/HELP-PLAN.md, SPEC §15.60): which tip to show, from what this person has used. Pure: the
+ * Tip of the day (docs/archive/HELP-PLAN.md, SPEC §15.60): which tip to show, from what this person has used. Pure: the
  * editor keeps the state (this browser, and the account when signed in) and shows the card.
  *
  * A tip either names a shortcut for something ("Hold ⌥ and click a stitch…") or says where a feature is ("Select an

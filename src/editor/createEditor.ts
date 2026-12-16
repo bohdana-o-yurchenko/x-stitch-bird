@@ -88,7 +88,7 @@ export class Editor {
   /** Tip of the day's memory: tips seen, feature use per person (SPEC §15.60). */
   readonly tips = new TipsService();
   readonly usage = new UsageCounter(() => !!this.state.account, sendUsage, (f, via) => this.tips.count(f, via));
-  /** Whole-pattern values, once per revision (ARCHITECTURE-REVIEW §1). */
+  /** Whole-pattern values, once per revision (archive/ARCHITECTURE-REVIEW §1). */
   readonly derived = new Derived(() => this.state);
   private settleTimer: ReturnType<typeof setTimeout> | null = null;
   /** Heavy work off the main thread (workers/jobs). */

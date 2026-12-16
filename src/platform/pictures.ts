@@ -4,7 +4,7 @@
  * keeps what it returns: a picture every browser shows. PNG, JPEG, GIF, WebP, AVIF, BMP and SVG pass as they are.
  * TIFF and HEIC are turned into a PNG here — by the browser when it can read them (Safari) — so a reference made on
  * a Mac still shows in Chrome on another device. Where the browser can't, a TIFF is read by our own decoder
- * (`./tiff`, a library behind our own API — docs/quick-wins-plan.md); HEIC there is said to be unreadable.
+ * (`./tiff`, a library behind our own API — docs/archive/quick-wins-plan.md); HEIC there is said to be unreadable.
  */
 
 export type PictureFormat = "png" | "jpeg" | "gif" | "webp" | "avif" | "bmp" | "svg" | "tiff" | "heic";

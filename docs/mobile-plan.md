@@ -1,6 +1,6 @@
 # Mobile — the phone and tablet UI, and the app installed on Android (B69 / QW9)
 
-> Written 2026-12-14 on `offline-first`. Replaces QW9's Step 0 (`quick-wins-plan.md`). Nothing here is built yet.
+> Written 2026-12-14 on `offline-first`. Replaces QW9's Step 0 (`archive/quick-wins-plan.md`). Nothing here is built yet.
 > Order: **Stage 1** close the offline gaps → **Stage 2** the prerequisites → **Stage 3** the mobile UI and the Android
 > app → **Stage 4** later (marking on the chart, "open with", iOS). Each stage is done when its checks are green.
 > Decided 2026-12-14: no editor and no Patterns page on phones or tablets (app or browser); billing isn't needed
@@ -94,7 +94,7 @@ storage ports (Stage 2) stay shell-neutral, so a native shell can be added later
   bookkeeping of 1.2 / 1.3 and the inbox database of 2.8 (all local, never synced); anything else that changes stored
   or synced shapes, `.xbird`, `SCHEMA`, `XBIRD_VERSION` or SQL: stop and ask.
 - **Detail, then build.** Stages 2 and 3 are written at plan level. Before building an item, write its detail into
-  this file under the item (files, functions / hooks, kit props, texts, tests) the way `premobile-plan.md` §3 / §5 did,
+  this file under the item (files, functions / hooks, kit props, texts, tests) the way `archive/premobile-plan.md` §3 / §5 did,
   in the same commit as the code. No stop for approval — the decisions and guardrails here are the approval.
 - **The person's checks** (1.0, 1.12, a real-phone pass in 3.8, the long-term storage part of 2.1) never block: build
   on, and list them in the final report.
@@ -383,7 +383,7 @@ go first (or are decided first):
 
 | Item | Why before mobile | When |
 |---|---|---|
-| ~~**The fabric / project rework + B57 + B58**~~ — ✓ done 2026-12-14 (`docs/premobile-plan.md`, P1–P4 and the legacy cleanup; migrations squashed to `011_records`) | changes the project model, the project page and Shopping — the main mobile screens | done |
+| ~~**The fabric / project rework + B57 + B58**~~ — ✓ done 2026-12-14 (`docs/archive/premobile-plan.md`, P1–P4 and the legacy cleanup; migrations squashed to `011_records`) | changes the project model, the project page and Shopping — the main mobile screens | done |
 | ~~**The Shopping page decision**~~ — ✓ decided 2026-12-14: **delete** (Stage 1, 1.13) | the mobile drawer listed Shopping | done |
 | **Chart hints cut by the chart's area** (BACKLOG §1) | the Stats charts are shown on mobile; fix once, and the hints need tap (no hover on touch) | Stage 2 (with 2.4) |
 | **B67** projects and the stash by real use | so Stage 3 isn't built on screens about to change | alongside Stages 1–2 |

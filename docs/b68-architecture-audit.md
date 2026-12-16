@@ -1310,7 +1310,7 @@ A missing look or variant is added **to the kit part** (a prop), not copied.
 
 "Fast" and "no install" are what the app is sold on. Local-first makes opening faster by itself: pages stop waiting
 for the server (§1.3), and the extra work on the device is small — a few thousand records, a few hundred KB (§15.1);
-a rebase replays a handful of changes on one item. Drawing is already measured and fast (ARCHITECTURE-REVIEW §1: 15–22
+a rebase replays a handful of changes on one item. Drawing is already measured and fast (archive/ARCHITECTURE-REVIEW §1: 15–22
 ms a frame with the CPU 4× slower). **Opening is not measured at all.** This section adds the numbers, and the few
 places where a small cost buys a big win.
 

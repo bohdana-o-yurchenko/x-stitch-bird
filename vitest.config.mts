@@ -15,7 +15,7 @@ export default defineConfig({
       include: ["src/core/**", "src/editor/**", "src/persistence/**", "src/render/**"],
       exclude: ["**/*.test.ts", "src/core/catalog/data/**", "src/editor/store/**", "src/editor/createEditor.ts"],
       // ARCHITECTURE §12.2: minimums only where unit tests pay off; raised 2026-11-30 to just under what there is
-      // (docs/ARCHITECTURE-REVIEW.md, second review) so coverage can't slip before a release
+      // (docs/archive/ARCHITECTURE-REVIEW.md, second review) so coverage can't slip before a release
       thresholds: {
         "src/core/**": { lines: 95, branches: 85 },
         "src/editor/**": { lines: 94, branches: 84 },

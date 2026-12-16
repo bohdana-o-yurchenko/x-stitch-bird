@@ -1233,7 +1233,7 @@ shows only the bar, dialogs and toasts. `loadPattern` ends it; when no dialog is
 (`CommandRegistry.busy`) it's given up — the last toast handed back (`startRequest.handBack`) and the page goes to
 `/patterns`. No version is taken of the placeholder.
 
-## Speed and extension points (2026-11-24, docs/ARCHITECTURE-REVIEW.md)
+## Speed and extension points (2026-11-24, docs/archive/ARCHITECTURE-REVIEW.md)
 
 - **Chart drawing** (`render/ChartRenderer.ts`): the stitched chart is kept in an offscreen image and redrawn only
   where it changed — tiles of 16×16 cells found by `render/contentTracker.ts` (it compares the layers themselves, so

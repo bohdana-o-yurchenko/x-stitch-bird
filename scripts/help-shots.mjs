@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Screenshots for the help pages (src/ui/help, docs/HELP-PLAN.md): each one cropped to the place it shows, with a
+ * Screenshots for the help pages (src/ui/help, docs/archive/HELP-PLAN.md): each one cropped to the place it shows, with a
  * little around it so it can be found in the app. Taken at 2× in both languages into `public/help/<locale>/<id>.png`.
  *
  *   node scripts/help-shots.mjs                 # every shot, against http://localhost:3000

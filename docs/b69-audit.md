@@ -632,6 +632,7 @@ Nothing in Stages 1–6 changes the shape of stored data or `.xbird` files.
 - Stage 1: `stash.order` sets `orderedAt`, so two devices ordering the same colour raise B2 ("also changed — kept
   yours"), now kept in Problems too. Probably should be silent.
 - Stage 1: Restore it brings back a deleted project, not its progress days (they are deleted with it).
+- there is no restore oppotrunity for the projects in the first place 
 - Stage 1: the installed app's panel can read "0 items couldn't be downloaded" (backfill `failed` with nothing failed).
 - Stage 2: the sync toasts (notices, Problems) don't show in the editor — it has no `PageToast`; only the status word.
 - Stage 2: a pattern tombstone purged after 90 days never reaches a device offline that long: its copy stays, listed as

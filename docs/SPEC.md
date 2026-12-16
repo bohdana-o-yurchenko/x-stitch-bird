@@ -2692,7 +2692,7 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   window doesn't scroll: the pages, the text and its contents each scroll on their own between the bar and the footer
   (as Floss and Beads); on a phone the window scrolls as a whole.
 - **Questions are anchors** (`/uk/help/draw#replace-in-selection`) and their ids **never change once released**: the
-  app's "?" links point at them, and a future *tip of the day* will too (docs/HELP-PLAN.md). The texts are
+  app's "?" links point at them, and a future *tip of the day* will too (docs/archive/HELP-PLAN.md). The texts are
   `content.en.ts` / `content.uk.ts` (not the messages), with the same pages, ids and screenshots in both
   (`help.test.ts`, which also checks every link and screenshot).
 - **Screenshots**, cropped to the place with a little around it, at 2×, per language: `public/help/<locale>/<id>.png`,
@@ -2864,7 +2864,7 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   row is as tall as its longest note; as many rows to a page as fit.
 
 ### 15.67 The floss, bead and fabric calculator; plastic and wooden bases (2026-11-30)
-Design and its reasoning: `docs/backlog/totals-calculator.md`. Code: `core/calculator` (its own module, no UI).
+Design and its reasoning: `docs/archive/backlog/totals-calculator.md`. Code: `core/calculator` (its own module, no UI).
 - **Base** (`Pattern.base`, absent = fabric): **Fabric** (Aida, evenweave, linen), **Plastic** canvas, **Wood**en
   blank. Each has a thickness (0.6 / 1.2 / 3 mm; `thickness` overrides, 0.1–10) and its counts first: fabric today's
   list; plastic 7, 10, 14; wood 14, 16 — then the fabric list (an unusual count is allowed). 7 and 10 are new count
@@ -2909,7 +2909,7 @@ Design and its reasoning: `docs/backlog/totals-calculator.md`. Code: `core/calcu
   reading. OXS keeps only the count.
 
 ### 15.68 Who may use what: plans and roles (2026-12-01; roles only since 2026-12-02)
-Design: `docs/backlog/fabrics-stash-projects.md` (A). Code: `core/access` (the rules), `server/access.ts` + `gate.ts`.
+Design: `docs/archive/backlog/fabrics-stash-projects.md` (A). Code: `core/access` (the rules), `server/access.ts` + `gate.ts`.
 - **Roles** (§15.79), one line each in `ROLES` (`core/access/access.ts`): `design`, `stitch`, each with what it gives without Pro (`free`).
   Given by hand on the admin page. `rolesOf(who)`: the ones given; none given — designing; an admin with none given —
   both (an admin given some has just those, as anyone — so an admin can try one role on themselves).
@@ -2933,7 +2933,7 @@ Design: `docs/backlog/fabrics-stash-projects.md` (A). Code: `core/access` (the r
 - Payments, when they come, only set the plan row.
 
 ### 15.69 Real fabrics; one's own fabrics; a pattern's fabric (2026-12-01)
-Design: `docs/backlog/fabrics-stash-projects.md` (B). Code: `core/fabrics`, `ui/fabrics`.
+Design: `docs/archive/backlog/fabrics-stash-projects.md` (B). Code: `core/fabrics`, `ui/fabrics`.
 - **Catalogue**: a maker's fabric of one count — its series, "Lugana 25 ct" — in each of its colours (`Fabric`: maker,
   fabric name, type Aida / evenweave / linen, count, colour number and name; the maker's article number, for
   ordering, when known). Ids `fabric:<maker>-<fabric>-<count>/<colour>` (*since 2026-12-09 — material dropped, the
@@ -2979,7 +2979,7 @@ Design: `docs/backlog/fabrics-stash-projects.md` (B). Code: `core/fabrics`, `ui/
   Generic / From the catalogue switch is a tray (`look="pill"`).
 
 ### 15.70 My stash (2026-12-01)
-Design: `docs/backlog/fabrics-stash-projects.md` (C). Code: `core/stash`, `editor/stash.ts`, `ui/stash`. The
+Design: `docs/archive/backlog/fabrics-stash-projects.md` (C). Code: `core/stash`, `editor/stash.ts`, `ui/stash`. The
 stitching role's (§15.68, §15.79).
 - On **Floss, Beads, Fabrics**: the quick filter **My stash** (how many colours / fabrics), a small spool in the
   corner of each card that has some (the amount on hover; in the compact list the amount as a column), and a **My
@@ -2999,7 +2999,7 @@ stitching role's (§15.68, §15.79).
   with nothing is removed. Without the role any more: the server lets one read and remove one's own only.
 
 ### 15.71 Projects (2026-12-01; redesigned the same day)
-Designs: `docs/backlog/fabrics-stash-projects.md` (D), `docs/backlog/projects-redesign.md`. Code: `core/projects`,
+Designs: `docs/archive/backlog/fabrics-stash-projects.md` (D), `docs/archive/backlog/projects-redesign.md`. Code: `core/projects`,
 `editor/projects.ts`, `ui/projects`. The stitching role's (§15.68, §15.79). Laid out like My patterns. What a project is
 stitched on: §15.88 (one field, `fabric.from` says where it comes from); what else it has to get: §15.104.
 - **Projects page** (`/projects`, tab *Projects* after Patterns): the project being stitched as the big card
@@ -3061,7 +3061,7 @@ stitched on: §15.88 (one field, `fabric.from` says where it comes from); what e
 - An equivalent in the stash (Anchor 403 for DMC 310) doesn't count as having it (decided 2026-12-01).
 
 ### 15.73 The queue, orders, «Хочу вишити» (2026-12-01)
-Designs: `docs/backlog/queue-and-orders.md` (the logic), `queue-ux.md` (how it shows). Code: `core/projects/plan.ts`,
+Designs: `docs/archive/backlog/queue-and-orders.md` (the logic), `queue-ux.md` (how it shows). Code: `core/projects/plan.ts`,
 `editor/queue.ts`, `editor/orders.ts`, `ui/projects/QueueView.tsx`, `changes.ts`, `BuyLists.tsx`.
 - **Statuses**: *Хочу вишити* → *Заплановано* → *Вишиваю* ⇄ *На паузі* → *Завершено*. A new project is *Хочу
   вишити* unless *Заплановано* is picked in the dialog's last step. *Хочу вишити* sets nothing aside and isn't
@@ -3088,7 +3088,7 @@ Designs: `docs/backlog/queue-and-orders.md` (the logic), `queue-ux.md` (how it s
   (skeins / metres; packs / beads / grams) — all optional.
 
 ### 15.74 Stars, crosses, progress and its history (2026-12-01)
-Design: `docs/backlog/projects-progress.md`. Code: `core/projects/progress.ts`, `editor/progress.ts`,
+Design: `docs/archive/backlog/projects-progress.md`. Code: `core/projects/progress.ts`, `editor/progress.ts`,
 `ui/projects/Progress.tsx`, `ui/charts`.
 - **★** on a project's page and in its ⋯; *★ Обрані* on the Projects page shows only those; a ★ chip on its cards.
 - **Crosses in all**: a pattern's own count (every kind of cross, kept with its needs); a project without one: typed
@@ -3133,7 +3133,7 @@ Design: `docs/backlog/projects-progress.md`. Code: `core/projects/progress.ts`, 
   **Поділитися** (the share sheet). Nothing is published; only the picture leaves the app.
 
 ### 15.77 Projects the way stitchers use them (2026-12-02)
-Design: `docs/backlog/projects-v3.md`.
+Design: `docs/archive/backlog/projects-v3.md`.
 - **Clickable cards**: a card or a row (My patterns and Projects) opens what it shows from anywhere on it — its name
   stretched over it, the border darker on hover; no *Відкрити* button. ⋯, ↑ ↓ and the handle stay on top.
 - **Statuses**: *Хочу вишити → Зібрано → Заплановано → Вишиваю ⇄ На паузі → Завершено*. *Зібрано* (gathered) sets
@@ -3308,7 +3308,7 @@ Support too.
   installed app's shortcuts, New and Main page, go through `/start?to=…` by role. Another language keeps the whole address.
 - **The bar on a narrow screen** (under 960 px): logo, ☰ and 👤 on the first row, the tabs on a second, scrolled sideways.
 
-The map and the plan: `docs/backlog/navigation.md`.
+The map and the plan: `docs/archive/backlog/navigation.md`.
 
 ### 15.86 Floss, Beads, Fabrics: the list works (2026-12-03)
 - **The list** of Floss and Beads, stitching: a row has its stash — what can be taken on the left, the amount in the

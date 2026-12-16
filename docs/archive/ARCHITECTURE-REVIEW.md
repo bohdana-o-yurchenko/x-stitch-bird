@@ -89,7 +89,7 @@ for special stitches (checked against Ursa's format page and XSPro's additions).
 
 > Status: **built 2026-11-24** (see *What was done* below). Written at commit `3a1fe3b` (branch `dev`, v2.3.1).
 > Goals: no freezes; new features need new code rather than edits to existing code; more tests;
-> an extension point for specialty stitches ([`BACKLOG.md`](./BACKLOG.md) item 7: Smyrna in 1 cell and in 4 cells,
+> an extension point for specialty stitches ([`BACKLOG.md`](../BACKLOG.md) item 7: Smyrna in 1 cell and in 4 cells,
 > plus your own stitches).
 
 **In short:** the layered structure (core ← render/editor ← ui ← app) is sound, and the 946 unit tests cover 91% of

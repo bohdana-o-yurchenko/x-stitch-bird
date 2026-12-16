@@ -1,4 +1,4 @@
-// Stage 0 (docs/stage0-thin-views-plan.md): the stitching side's components are thin views over logic hooks.
+// Stage 0 (docs/archive/stage0-thin-views-plan.md): the stitching side's components are thin views over logic hooks.
 // A ratchet: a file's "logic markers" (store / editor calls, useChange, showToast, run(…)) may only go down.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";

@@ -82,7 +82,7 @@ The stash / projects / shopping work and the mobile view (`dev` after v2.5.1, no
   - features: barebone — hardly anything can be done in the app;
   - visuals: ugly; menus: ugly;
   - the layout is malformed.
-  - Audit and plan (2026-12-15): `docs/mobile-parity-audit.md`, `docs/mobile-parity-plan.md`; Stage 0 first: `docs/stage0-thin-views-plan.md` — 100 % parity with the
+  - Audit and plan (2026-12-15): `docs/mobile-parity-audit.md`, `docs/mobile-parity-plan.md`; Stage 0 first: `docs/archive/stage0-thin-views-plan.md` — 100 % parity with the
     web's stitching side through shared dumb views; bottom tab bar; gestures.
 - The person's real-phone checks (mobile-plan 1.12, 3.8).
 
@@ -136,7 +136,7 @@ The cover shows the size on the pattern's own count only (`chartPdf.ts`, the cov
 - Optionally the fabric to buy, with a margin (the calculator's margin, §15.67).
 - Both languages. The real fabric's name (§15.69) can go beside it.
 
-### B29. Each stitch kind as one "card" — M · code only (ARCHITECTURE-REVIEW, second review §2)
+### B29. Each stitch kind as one "card" — M · code only (archive/ARCHITECTURE-REVIEW, second review §2)
 No visible change; makes the next kind of stitch (B26) mostly new code instead of edits all over. Adding special
 stitches needed new files *and* edits in about 15 others, because many places ask "is it a backstitch? a knot? a
 bead?" (116 such places, 2026-11-30).

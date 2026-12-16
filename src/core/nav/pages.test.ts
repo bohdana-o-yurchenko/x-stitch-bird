@@ -19,7 +19,7 @@ function routes(dir: string, at = ""): string[] {
     e.isDirectory() ? routes(join(dir, e.name), e.name.startsWith("(") ? at : `${at}/${e.name}`) : e.name === "page.tsx" ? [at || "/"] : []);
 }
 
-describe("the list of pages (docs/backlog/navigation.md)", () => {
+describe("the list of pages (docs/archive/backlog/navigation.md)", () => {
   it("the server draws its own pages; every other one is the app's one document ([...path], drawn in the browser)", () => {
     const there = routes(join(process.cwd(), "src/app/[locale]"));
     expect(there.sort()).toEqual([...SERVER_PAGES.map((id) => PAGES[id].path), "/[...path]"].sort());

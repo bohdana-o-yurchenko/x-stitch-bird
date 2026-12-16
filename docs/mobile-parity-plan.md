@@ -5,7 +5,7 @@
 > It replaces `mobile-plan.md` Stage 3's UI (3.1–3.4). The shell's device classes (`useFormFactor`), offline, the
 > WebAPK, Received (3.5), install (3.7) stay as they are.
 >
-> **Status (2026-12-15, at `eab384e`):** Stage 0 is done (`docs/stage0-thin-views-plan.md`, report at its end).
+> **Status (2026-12-15, at `eab384e`):** Stage 0 is done (`docs/archive/stage0-thin-views-plan.md`, report at its end).
 > Order from here: **D** (mockups, approved by the person) → **P0** → **P1** → **P2.5** (what Stage 0 left for
 > mobile) → **P4** → **P5** → **P6**. Where `mobile-plan.md` says otherwise (D5 "taps only", the burger drawer,
 > 3.0's layouts), this file wins.
@@ -145,7 +145,7 @@ as swipe actions and long-press — the same list, so nothing exists in one plac
 
 ## P0 — Guardrails first
 
-**Stage 0 comes before everything here:** `docs/stage0-thin-views-plan.md` — the web's stitching-side components made
+**Stage 0 comes before everything here:** `docs/archive/stage0-thin-views-plan.md` — the web's stitching-side components made
 thin and dumb (hooks / views / sections, the view lint rule, the thinness ratchet), with no e2e test changed or
 failing. P0.1, P0.2 (the view lint rule), P2 and P3 below are done there. Start this file only after Stage 0's
 "Done when" holds. The parity test (`src/ui/parity.test.ts`, pairs of desktop layout ↔ mobile screen by the
@@ -262,7 +262,7 @@ projects; desktop looks unchanged (the existing desktop specs pass: `projects`, 
 
 ## P2, P3 — done in Stage 0
 
-See `docs/stage0-thin-views-plan.md` (groups A–F). The names of the hooks, views and sections used by P5 are the
+See `docs/archive/stage0-thin-views-plan.md` (groups A–F). The names of the hooks, views and sections used by P5 are the
 ones made there.
 
 ## P2.5 — What Stage 0 left for mobile (checked 2026-12-15)

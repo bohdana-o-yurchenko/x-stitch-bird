@@ -1,5 +1,5 @@
 /**
- * The help pages (`/[locale]/help`, docs/HELP-PLAN.md): one page per step of making a pattern, each a list of
+ * The help pages (`/[locale]/help`, docs/archive/HELP-PLAN.md): one page per step of making a pattern, each a list of
  * questions as a stitcher would ask them. Question ids are anchors (`/uk/help/draw#replace-in-selection`): the "?"
  * links in the app and the tips point at them, so **an id never changes once released** — add new ones instead.
  *
