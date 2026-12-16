@@ -4,16 +4,16 @@ import { isRoleId, NOBODY, roleLevel, roleLevels, rolesOf, type Who } from "./ac
 const who = (o: Partial<Who> = {}): Who => ({ signedIn: true, admin: false, plan: "free", grants: [], ...o });
 
 describe("roles (SPEC §15.68, §15.79)", () => {
-  it("given by hand: each one only to whom it's given; none given — designing; signed out, none", () => {
+  it("the ones given, nothing more — none given, none (the server gives designing as a row); signed out, none", () => {
     expect(rolesOf(who({ grants: ["stitch"] }))).toEqual(["stitch"]);
     expect(rolesOf(who({ grants: ["design", "stitch"] }))).toEqual(["design", "stitch"]);
-    expect(rolesOf(who())).toEqual(["design"]);
-    expect(rolesOf(who({ plan: "pro" }))).toEqual(["design"]);
+    expect(rolesOf(who())).toEqual([]);
+    expect(rolesOf(who({ plan: "pro" }))).toEqual([]);
     expect(rolesOf(NOBODY)).toEqual([]);
   });
 
-  it("an admin: both when none is given — just the ones given otherwise, as anyone", () => {
-    expect(rolesOf(who({ admin: true }))).toEqual(["design", "stitch"]);
+  it("an admin: just the ones given, as anyone", () => {
+    expect(rolesOf(who({ admin: true }))).toEqual([]);
     expect(rolesOf(who({ admin: true, grants: ["design"] }))).toEqual(["design"]);
     expect(rolesOf(who({ admin: true, grants: ["stitch"] }))).toEqual(["stitch"]);
   });
@@ -30,9 +30,9 @@ describe("roles (SPEC §15.68, §15.79)", () => {
 
   it("the browser gets every role's level", () => {
     expect(roleLevels(who({ grants: ["stitch"], plan: "pro" }))).toEqual({ design: "none", stitch: "use" });
-    expect(roleLevels(who())).toEqual({ design: "use", stitch: "none" });
-    expect(roleLevels(who({ admin: true }))).toEqual({ design: "use", stitch: "use" });
-    expect(roleLevels(who({ admin: true, plan: "pro" }))).toEqual({ design: "use", stitch: "use" });
+    expect(roleLevels(who({ grants: ["design"] }))).toEqual({ design: "use", stitch: "none" });
+    expect(roleLevels(who({ admin: true, grants: ["design"] }))).toEqual({ design: "use", stitch: "none" });
+    expect(roleLevels(who({ admin: true, grants: ["design", "stitch"], plan: "pro" }))).toEqual({ design: "use", stitch: "use" });
   });
 
   it("the old features (My stash, Projects) are no roles", () => {

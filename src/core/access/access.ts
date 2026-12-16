@@ -44,14 +44,10 @@ export interface Who {
 export const NOBODY: Who = { signedIn: false, admin: false, plan: "free", grants: [] };
 
 /**
- * The roles one has: those given. None given — designing, as the app always was; an admin with none given has both
- * (an admin given some has just those, as anyone).
+ * The roles one has: those given, admins too. Every account has designing given as a row (migration 012, and
+ * server/access `whoIs` for those made since); stitching only by hand.
  */
-export function rolesOf(who: Who): readonly RoleId[] {
-  if (!who.signedIn) return [];
-  if (who.grants.length) return who.grants;
-  return who.admin ? ROLE_IDS : ["design"];
-}
+export const rolesOf = (who: Who): readonly RoleId[] => (who.signedIn ? who.grants : []);
 
 export function roleLevel(r: RoleId, who: Who): Level {
   if (!rolesOf(who).includes(r)) return "none";

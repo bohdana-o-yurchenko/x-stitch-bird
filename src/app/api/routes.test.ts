@@ -452,7 +452,7 @@ describe("/api/items/[kind]/[id]: one's own things by kind, behind the kind's ro
     try {
       for (const p of ["free", "pro"] as const) {
         plan = p;
-        for (const [grants, admin, allowed] of [[[], false, false], [["design"], false, false], [["design"], true, false], [["stitch"], false, true], [[], true, true]] as [("design" | "stitch")[], boolean, boolean][]) {
+        for (const [grants, admin, allowed] of [[[], false, false], [["design"], false, false], [["design"], true, false], [["stitch"], false, true], [[], true, false], [["design", "stitch"], true, true]] as [("design" | "stitch")[], boolean, boolean][]) {
           as(grants, admin);
           for (const kind of ["stash", "want", "project", "progress"]) {
             // past the gate — on to what's sent (nothing that's one: refused as such)

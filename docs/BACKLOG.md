@@ -31,19 +31,30 @@ Release the **web**: fabrics, projects, stash, offline-first. The mobile view is
 it now; leave it off or as placeholders, no half-built UI shipped). In this order:
 
 **Must (data safety, trust)**
+2. DONE **B70** — Vercel functions region = Neon region (XS, free; sync makes more requests).
+3. ~~**Seen tips saved in the account**, not only the browser (reappearing tips are jarring).~~ done (2026-12-16), `DONE.md`
 1. **Test offline-first thoroughly** — 2 laptops + a tablet. Start with B69's "found while implementing" list (a false
    conflict when two devices order the same colour; a tombstone purged after 90 days never reaching a long-offline device).
-2. **B70** — Vercel functions region = Neon region (XS, free; sync makes more requests).
-3. ~~**Seen tips saved in the account**, not only the browser (reappearing tips are jarring).~~ done (2026-12-16), `DONE.md`
-
-**Quality**
-4. **Assess the models** — the notes half is done (2026-12-16); what's left of it.
-5. **Use it for real once more** (B67) — projects, stash, ordering and finishing after the tables redesign; fix what
-   gets in the way.
-6. **Help page and guides** — last, once the screens are final (the tables, notes, finishing and deletes changed).
+4. **Help page and guides** — last, once the screens are final (the tables, notes, finishing and deletes changed)._
 
 Done 2026-12-16 (`DONE.md`): order dates and the late-orders notice removed · the tables redesign (SPEC §15.106) ·
 notes on colours and fabrics · deletes with Undo · finishing at once with kit leftovers (SPEC §15.107).
+
+### Prod deploy order (migrations 011–012)
+1. **Rehearse** on a Neon branch made from production: run the migrations there, open the app against it, check your
+   patterns, floss, presets and tips are all there.
+2. **Migrate production**, with production's env loaded: `node scripts/db/migrate.mjs --target <prod host>` → applies
+   `011_records.sql` and `012_roles.sql` (one transaction each; a failure changes nothing).
+3. **Deploy** the app right after (merge to the production branch). The old app works on the new schema meanwhile.
+4. **Re-run 011** to catch what the old app saved between steps 2 and 3:
+   `delete from schema_migrations where name = '011_records.sql';` then step 2's command again (the newer wins).
+5. **Backfill headers**: signed in as admin, `POST /api/admin/backfill` until `left` is 0.
+6. **Roles**: every account has *design*; you too — give yourself *stitch* on the admin page (admins no longer get it
+   by default), then to whoever else should have it.
+7. **Check**: sign in on two devices, edit something, see it arrive.
+
+Rollback: redeploy v2.5.1 — the schema change only adds, so it runs; what was saved in the new app meanwhile (floss,
+presets…) stays in `user_items`, unseen by it until the next deploy.
 
 **Cheap, if time allows**: B68's SPEC description · NOTICE.md credits. (Library audit done.)
 
