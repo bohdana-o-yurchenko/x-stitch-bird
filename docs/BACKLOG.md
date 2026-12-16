@@ -26,30 +26,30 @@ publishes no colour lists at all — so the reply decides B25's Kreinik colours 
 
 ## 1. Before the next release
 
-hmmm..... is it even worth it to try release the mobile view in the next release? i only have 40% of week limit left. i doubt it's anought for the mobile app. 
-better to perform thorought testing of the web and release that 
+### Release plan (decided 2026-12-16)
+Release the **web**: fabrics, projects, stash, offline-first. The mobile view is **next week** (not enough budget to finish
+it now; leave it off or as placeholders, no half-built UI shipped). In this order:
 
+**Must (data safety, trust)**
+1. **Test offline-first thoroughly** — 2 laptops + a tablet. Start with B69's "found while implementing" list (a false
+   conflict when two devices order the same colour; a tombstone purged after 90 days never reaching a long-offline device).
+2. **B70** — Vercel functions region = Neon region (XS, free; sync makes more requests).
+3. **Seen tips saved in the account**, not only the browser (reappearing tips are jarring).
 
-plan before next release : close the mobile view with plachodlers. 
-add notes under the entities. 
-assess the models. and improve some tables (i do not like how the tables in the projects jump)
-test the offline first features THOUGHTLY. with 2 laptops. and a tabled. 
-write the help page. and guides. 
-also need to save the seen tips in the account . not just in browser. cus the reappearing tips are jarring!!!!! 
+**Quality**
+4. **Assess the models** (before the tables), then **add notes under the entities** (optional fields only).
+5. **Tables**: draw the designs for every state first. Floss, Beads, Fabrics lists and the tables under the project
+   table; Shopping and Stash modes; the projects tables must not jump (CLS 0). Rework the leftover-floss dialog.
+6. **Help page and guides** — last, once the screens are final.
 
-yep. the tables in shopping and stash mode need A LOT OF IMPROVEMENT. even in web. need to draw the designs first for all the states. 
-target the floss, beads, fabrics pages (lists) 
-and the same tables under the project table. 
+**Cheap, if time allows**: B68's SPEC description · NOTICE.md credits · library audit.
 
-and probably the dialog for the leftover project floss need rework 
+**Next week**: the mobile view, tested perfectly (`mobile-parity-*`).
+Done: finished plans moved to `docs/archive/`.
 
+---
 
-and release the fabrics, projects and offline-first mode. 
-and next week - perfectly tested mobile view. 
-
-
-also need to clean up the docs. hide the irrelevant plans somwhere. 
-
+**Older list (kept for reference)**
 
 The stash / projects / shopping work and the mobile view (`dev` after v2.5.1, not released yet). The plan:
 **`docs/mobile-plan.md`**.
