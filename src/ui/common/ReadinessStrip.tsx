@@ -19,7 +19,7 @@ export function ReadinessStrip({ r, filter, onFilter, compact }: { r: Readiness;
         <small>{all ? t("good") : rest}</small>
       </div>
       {!compact && <MeterBar className={s.bar} parts={{ have: r.ready, coming: r.coming, missing: r.short }} />}
-      <ButtonGroup<ReadinessFilter> className={s.filter} label={t("show")} value={filter} onChange={onFilter}
+      <ButtonGroup<ReadinessFilter> look="round" className={s.filter} label={t("show")} value={filter} onChange={onFilter}
         options={[{ value: "all", label: t("all", { n: r.total }) }, { value: "buy", label: t("buy", { n: r.coming + r.short }), testId: "filter-buy" }]} />
     </div>
   );

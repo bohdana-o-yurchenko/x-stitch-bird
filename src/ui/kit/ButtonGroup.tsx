@@ -20,7 +20,7 @@ export interface GroupOption<T> {
   extra?: ReactNode;
 }
 
-export type GroupLook = "seg" | "pill" | "icon" | "card" | "chip" | "bar" | "tray";
+export type GroupLook = "seg" | "pill" | "icon" | "card" | "chip" | "bar" | "tray" | "round";
 
 /** The group's look, for a row of links (`<nav className={groupClass()}>`, the current one `aria-current`). */
 export function groupClass({ look = "seg", size = "md" }: { look?: GroupLook; size?: "sm" | "md" | "lg" } = {}) {
@@ -49,7 +49,7 @@ function arrows(e: KeyboardEvent<HTMLElement>, select: (el: HTMLElement) => void
  * - "radio" (default): a choice — one is always chosen; ← → move between them (a radio group).
  * - "pressed": buttons that show which one is on (`aria-pressed`) — for a choice where none may be on, or a row of
  *   views; each button is its own Tab stop.
- * Looks: seg (joined, filled), pill (a tray, raised), icon (tiles, ringed).
+ * Looks: seg (joined, filled), pill (a tray, raised), icon (tiles, ringed), round (separate filters).
  */
 export function ButtonGroup<T extends string | number | boolean | null>({ options = [], value, onChange, label, look = "seg", size = "md", mode = "radio", className, testId, data, children }: {
   /** The choices; or `GroupItem`s as children. */

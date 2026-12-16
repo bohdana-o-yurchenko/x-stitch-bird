@@ -69,6 +69,9 @@
   top: 8px;
   color: var(--muted);
 }
+.menu button.danger {
+  color: var(--danger);
+}
 .sep {
   border: 0;
   border-top: 1px solid var(--line);

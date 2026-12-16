@@ -124,6 +124,31 @@
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
+/* separate round filters, the chosen one filled */
+.round {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.round > button {
+  padding: 3px 12px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.round > button:hover:not(.on):not(:disabled) {
+  background: var(--sel2);
+}
+.round > button.on {
+  border-color: var(--chosen);
+  background: var(--chosen);
+  color: var(--on-chosen);
+}
+
 /* chips in a row, the chosen one outlined (a pattern's brands); a chip may hold a button of its own (×) */
 .chip {
   display: flex;
