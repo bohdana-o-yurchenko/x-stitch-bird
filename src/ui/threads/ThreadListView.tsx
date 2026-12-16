@@ -14,7 +14,7 @@ import s from "./threadList.module.css";
  * round; your own have a dot. Picking one shows it (its panel). Only the rows in view are drawn (`useWindowed`): a
  * whole catalogue is thousands.
  */
-export function ThreadListView<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, dot, head, controls, behaviour: b }: {
+export function ThreadListView<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, dot, head, controls, note, behaviour: b }: {
   items: readonly I[];
   view: InventoryView;
   picked?: string | null;
@@ -39,6 +39,7 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
   behaviour: ReturnType<typeof useThreadList<I>>;
   /** In the list: the item's stash, with its buttons, beside its name (instead of the words). */
   controls?: (i: I) => ReactNode;
+  note?: (i: I) => string;
 }) {
   const t = useTranslations("threadsPage");
   const tp = useTranslations("projectsPage");
@@ -73,6 +74,7 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
                 {!title && (!withControls || showBrand) && <small className={s.brand}>{e.brand}</small>}
               </span>
             </button>
+            {withControls && note?.(i) && <small className={s.rowNote} title={note(i)} data-testid="row-note">{note(i)}</small>}
             {withControls && controls!(i)}
             {onDuplicate && <button type="button" className={s.duplicate} onClick={() => onDuplicate(i)} title={t("duplicateOne", { code: e.code })} aria-label={t("duplicateOne", { code: e.code })}>⧉</button>}
           </li>

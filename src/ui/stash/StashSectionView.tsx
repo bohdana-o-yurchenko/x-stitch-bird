@@ -1,11 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { FabricLine, Line, Plan, ProjectPlan } from "@/core/projects/plan";
 import type { BeadNeed, ThreadNeed } from "@/core/projects/projects";
-import { FABRIC_CUTS, type BeadStash, type FabricStash, type PreciosaSize, PRECIOSA_SIZES, type StashItem } from "@/core/stash/stash";
+import { noteOf, FABRIC_CUTS, type BeadStash, type FabricStash, type PreciosaSize, PRECIOSA_SIZES, type StashItem } from "@/core/stash/stash";
 import { libraryColor } from "@/core/catalog/catalog";
+import { NOTE } from "@/core/text/limits";
 import { Link } from "@/i18n/navigation";
 import { Async } from "../common/Async";
 import { Icon } from "../common/Icon";
@@ -13,7 +14,7 @@ import { cx, ui } from "../common/widgets";
 import panel from "../threads/colourPanel.module.css";
 import s from "./stash.module.css";
 import c from "./stashControls.module.css";
-import { Button, controlClass, RowsSkeleton, Select } from "../kit";
+import { Button, controlClass, RowsSkeleton, Select, TextField } from "../kit";
 import { Capsule, type CapsuleOption } from "./StashControlsView";
 import type { useFabricPieces } from "./useStashSection";
 
@@ -32,6 +33,28 @@ export function StashSectionView({ canEdit, items, failed, onRetry, body, booked
       {buy}
       {!canEdit && <p className={ui.hint} data-testid="stash-read-only">{t("readOnly")}</p>}
     </section>
+  );
+}
+
+/** An entry's note (stash records' `note`): read when it can't be changed, nothing when there's none. */
+export function NoteFieldView({ note, stored, canEdit, onSave }: { note: string; /** There's an entry to note: else the field waits. */ stored: boolean; canEdit: boolean; onSave: (v: string) => void }) {
+  const t = useTranslations("stash");
+  const [draft, setDraft] = useState<string | null>(null);
+  if (!canEdit) return note ? <p className={s.note} data-testid="stash-note-text">{note}</p> : null;
+  const commit = () => {
+    if (draft !== null && draft.trim() !== note) onSave(draft);
+    setDraft(null);
+  };
+  return (
+    <TextField className={s.noteField} maxLength={NOTE} disabled={!stored} aria-label={t("note")} placeholder={t("note")} value={draft ?? note} testId="stash-note-input"
+      onChange={setDraft} onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+        else if (e.key === "Escape" && draft !== null) {
+          e.stopPropagation();
+          setDraft(null);
+        }
+      }} />
   );
 }
 
@@ -70,7 +93,7 @@ export function PreciosaSizesView({ entries, size, onSize, canEdit, add, renderS
   );
 }
 
-export function FabricPiecesView({ pieces, canEdit, plan, f, toBuy }: { pieces: FabricStash[]; canEdit: boolean; plan: Plan | null; f: ReturnType<typeof useFabricPieces>; toBuy: ReactNode }) {
+export function FabricPiecesView({ pieces, canEdit, plan, f, toBuy, note }: { pieces: FabricStash[]; canEdit: boolean; plan: Plan | null; f: ReturnType<typeof useFabricPieces>; toBuy: ReactNode; note: (p: FabricStash) => ReactNode }) {
   const t = useTranslations("stash");
   const { nameOf, lacking, own, setOwn, add, ok } = f;
   return (
@@ -83,6 +106,7 @@ export function FabricPiecesView({ pieces, canEdit, plan, f, toBuy }: { pieces: 
               {p.ordered && <span className={s.word}><Icon name="truck" size={13} />{t("comingWord")}</span>}
               {plan?.pieces.has(p.id) ? <span className={s.word}>{t("forName", { name: nameOf(plan.pieces.get(p.id)!) ?? "" })}</span> : plan ? <span className={cx(s.word, s.wordWould)}>{t("freeWord")}</span> : null}
               <Button variant="ghost" size="sm" onClick={() => f.remove(p.id)} aria-label={t("removePiece", { w: p.w, h: p.h })} title={t("removePiece", { w: p.w, h: p.h })}>✕</Button>
+              {note(p)}
             </li>
           ))}
         </ul>
@@ -130,7 +154,13 @@ export function StashNoteView({ refId, kind, mine, plan, amount }: { refId: stri
     const n = (v: number) => (kind === "thread" ? t("amount_metre", { n: Math.round(v * 10) / 10 }) : t("amount_bead", { n: Math.ceil(v) }));
     if (h && h.booked > 0) parts.push(t("setAsideN", { n: n(Math.min(h.booked, h.have + h.coming)) }), t("freeN", { n: n(Math.max(0, h.have + h.coming - h.booked)) }));
   }
-  return <p className={s.note} data-testid="stash-note">{t("noteIn", { what: parts.join(" · ") })}</p>;
+  const note = noteOf(mine);
+  return (
+    <p className={s.note} data-testid="stash-note">
+      {t("noteIn", { what: parts.join(" · ") })}
+      {note && <span className={s.noteOwn}>{note}</span>}
+    </p>
+  );
 }
 
 /**

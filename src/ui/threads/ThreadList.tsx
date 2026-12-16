@@ -9,7 +9,7 @@ import { useThreadList } from "./useThreadList";
 export { UNKNOWN_SWATCH };
 
 /** Colours in one of two views (gallery, compact list): the behaviour is `useThreadList`, the looks `ThreadListView`. */
-export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, dot, head, controls, copy }: {
+export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, dot, head, controls, copy, note }: {
   items: readonly I[];
   view: InventoryView;
   picked?: string | null;
@@ -34,7 +34,9 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
   copy?: (i: I) => string;
   /** In the list: the item's stash, with its buttons, beside its name. */
   controls?: (i: I) => ReactNode;
+  /** With controls: the stash's note, a line under the name. */
+  note?: (i: I) => string;
 }) {
   const behaviour = useThreadList({ items, view, withControls: view === "compact" && !!controls, picked, onPick, copy });
-  return <ThreadListView items={items} view={view} picked={picked} onPick={onPick} onOpen={onOpen} onDuplicate={onDuplicate} swatchClass={swatchClass} title={title} tag={tag} stash={stash} dot={dot} head={head} controls={controls} behaviour={behaviour} />;
+  return <ThreadListView items={items} view={view} picked={picked} onPick={onPick} onOpen={onOpen} onDuplicate={onDuplicate} swatchClass={swatchClass} title={title} tag={tag} stash={stash} dot={dot} head={head} controls={controls} note={note} behaviour={behaviour} />;
 }

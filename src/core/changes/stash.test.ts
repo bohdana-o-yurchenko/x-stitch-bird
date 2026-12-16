@@ -87,6 +87,16 @@ describe("stash changes", () => {
   });
 });
 
+describe("a note on two devices (tables 8b)", () => {
+  it("a note and a take both stay; the note written last is the one kept", async () => {
+    const { rebase } = await import("../sync/rebase");
+    const entry = (change: string, args: unknown[], at: number) => ({ kind: "stash" as const, id: "stash:dmc:310", change, args, baseRev: 1, base: {}, changeId: `c${at}`, at });
+    const theirs = t(1, 0, { note: "theirs" });
+    expect(rebase(theirs as never, [entry("stash.step", [of, "skein", 1, DMC], 1)]).view).toMatchObject({ skeins: 2, note: "theirs" });
+    expect(rebase(theirs as never, [entry("stash.note", ["mine"], 2)]).view).toMatchObject({ skeins: 1, note: "mine" });
+  });
+});
+
 describe("two devices ordering the same colour (mobile 1.7)", () => {
   it("is silent: the time of the order is never told as a clash; the amounts still add", async () => {
     const { rebase } = await import("../sync/rebase");

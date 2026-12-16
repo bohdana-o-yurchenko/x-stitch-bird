@@ -18,7 +18,7 @@ function Row({ row, leaving, canEdit }: { row: OrderRowVM; leaving: boolean; can
   const { order, receive } = row.buttons;
   return (
     <li className={cx(s.row, leaving ? motion.fadeOut : motion.fadeIn)} data-row data-testid="order-row" data-section={row.section} data-ref={item.id} inert={leaving || undefined}>
-      <ColourCell hex={item.hex ?? "transparent"} round={item.round} label={item.code} note={item.name} large />
+      <ColourCell hex={item.hex ?? "transparent"} round={item.round} label={item.code} note={[item.name, item.note].filter(Boolean).join(" · ")} title={item.note ? `${item.code} · ${item.name} · ${item.note}` : undefined} large />
       <span className={s.status}>
         <StatusDot kind={row.dot} />
         <span className={s.words}>

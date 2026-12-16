@@ -24,6 +24,8 @@ export interface OrderItem {
   round?: boolean;
   /** Said in the copied list and toasts ("DMC 310"). */
   label: string;
+  /** The stash entries' note. */
+  note?: string;
 }
 
 export interface OrderRowVM {

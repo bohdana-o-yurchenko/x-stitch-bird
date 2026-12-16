@@ -10,7 +10,7 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - [x] 5 — Project page: materials — `tables P5` (tsc, lint, thin, unit, projects.spec; screenshots Sand + Dark)
 - [x] 6 — Finish dialog: leftovers — `tables P6` (tsc, lint, thin, unit, finish e2e added to projects.spec; screenshots Sand + Dark)
 - [x] 7 — Replace dialog — `tables P7` (tsc, lint, thin, unit, replace e2e added to projects.spec; screenshots Sand + Dark)
-- [ ] 8b — Notes under the entities
+- [x] 8b — Notes under the entities — `tables P8b` (tsc, lint, thin, unit, note e2e in stash.spec; screenshots)
 - [ ] 8 — Texts, SPEC, docs
 - [ ] 9 — Final verification
 
@@ -55,10 +55,12 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - P6: the dialog's finish goes through `useChange` — toast "“Bird” is finished" with Undo (restores the stash and the status).
 - P7: `core/projects/swap.ts` + `useColourPick`; the closest list is 4, those with a free amount first (the makers' charts, close ones, near ones in the stash). Free = the stash less what other projects set aside.
 - P7: the new layout is for any dialog with a colour to replace (also the typed projects' swap); adding a colour keeps the brands' tree and series.
+- P8b: the data was already there (`note?` on every stash entry, `NOTE` = 200, `stash.note` change, cleaner, CSV file); added the UI and a two-device merge test. No `.xbird` / `SCHEMA` / table change.
+- P8b UI to review: a *Note* field in the panel's *My stash* (per entry; fabric: per piece), saved on Enter or leaving, toast with Undo; disabled until there's something in the stash. Designing: the note under the "in my stash" line. Stash rows: one grey line at the foot of the name column; Ordering: after the colour's name. No note on a project line.
 
 ## Open questions
 
-- None.
+- A note lives with its stash entry: an entry emptied to nothing is removed, and the note with it. Keep such entries instead?
 
 ## Broken in mobile
 - P3–P4: `useInventoryList.buyByRef` and `useFabricList.shopBy` are kept only for mobile (tsc stays green); drop them with the mobile rebuild.

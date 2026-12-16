@@ -329,3 +329,26 @@
     flex: 1 1 auto;
   }
 }
+/* a stash note: in the name column, at the row's foot — out of the flow, so the row is as tall without it */
+.withControls {
+  position: relative;
+}
+.rowNote {
+  position: absolute;
+  left: 52px;
+  bottom: 1px;
+  width: 118px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 13px;
+}
+@container (max-width: 660px) {
+  .rowNote {
+    position: static;
+    width: auto;
+    padding: 0 12px;
+  }
+}

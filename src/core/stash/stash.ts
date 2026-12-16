@@ -266,3 +266,6 @@ export function receive<T extends ThreadStash | BeadStash>(item: T): T {
 
 /** Nothing on its way any more (the order was cancelled). */
 export const cancelOrder = <T extends ThreadStash | BeadStash>(item: T): T => withoutOrder(item);
+
+/** The notes of a colour's or fabric's entries, in one line; "" when there's none. */
+export const noteOf = (entries: readonly StashItem[] | undefined): string => [...new Set((entries ?? []).flatMap((i) => (i.note ? [i.note] : [])))].join(" · ");

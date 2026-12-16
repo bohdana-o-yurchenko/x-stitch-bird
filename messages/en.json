@@ -2421,7 +2421,10 @@
     "copyList": "Copy list",
     "listCopied": "The list is copied.",
     "orderEmpty": "Nothing to order",
-    "orderEmptyHint": "The stash covers the projects and nothing is on its way."
+    "orderEmptyHint": "The stash covers the projects and nothing is on its way.",
+    "note": "Note",
+    "noteSaved": "Note saved",
+    "noteRemoved": "Note removed"
   },
   "readiness": {
     "readyOf": "{ready} of {total} ready",

@@ -105,3 +105,28 @@ test("a fabric's panel, stitching: In my projects instead of In my designs, as F
   await expect(section.getByRole("heading", { name: "In my projects" })).toBeVisible();
   await expect(section).toContainText("Not in any of my projects yet.");
 });
+
+test("a note on a colour in the stash is kept through a reload, and shows under its name in the Stash view", async ({ page, context }) => {
+  const account = await signedInAccount(context);
+  await openBlack(page);
+  const panel = page.getByTestId("stash-section");
+  await expect(panel.getByTestId("stash-note-input")).toBeDisabled();
+  await panel.getByTestId("add-skein").click();
+  await panel.getByTestId("stash-note-input").fill("for the owl");
+  await panel.getByTestId("stash-note-input").press("Enter");
+  await expect.poll(() => account.server.items("stash").get("stash:dmc:310")).toMatchObject({ note: "for the owl" });
+  await page.reload();
+  await expect(panel.getByTestId("stash-note-input")).toHaveValue("for the owl");
+  await page.getByTestId("view-compact").click();
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^DMC\b/ }).click();
+  await page.getByTestId("thread-search").fill("310");
+  const row = page.getByTestId("thread-list").locator("li").first();
+  await expect(row.getByTestId("row-note")).toHaveText("for the owl");
+  // the row is as tall as one without a note
+  const rows = page.getByTestId("thread-list").locator("li");
+  await page.getByTestId("thread-search").fill("31");
+  await expect(rows.nth(1)).toBeVisible();
+  const heights = await rows.evaluateAll((all) => all.slice(1, 5).map((r) => r.getBoundingClientRect().height));
+  expect(new Set(heights.map(Math.round)).size).toBe(1);
+});
+
