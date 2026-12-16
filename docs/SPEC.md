@@ -3696,7 +3696,8 @@ Kit · Stash · Replace with another colour… (the fabric's: Kit · Stash / To 
 do: Bought / Ordered, the order's stepper, Received; Cancel the order is in ⋯. *To buy* filters the same tables (column 2
 says what to buy, "Together ≈ N skeins", Copy / CSV). The project that got a short colour shows "also needed by «Fox»
 (№3)". Planning folds the ready colours into "▸ N ready colours"; stitching shows only what's still open under a compact
-strip. Switching moves nothing else on the page.
+strip. Once started, the materials sit under the progress, open while something is still to get (until closed by
+hand; then as last left). Switching moves nothing else on the page.
 
 **Finishing.** One row per colour used: **Had** (and from where: kit, stash) · **Used** − / + · **Will be left → stash**
 − / +, the two linked. The kit is used up first, then the stash; what's left goes to the stash as one amount per colour.

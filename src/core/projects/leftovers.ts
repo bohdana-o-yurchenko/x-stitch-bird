@@ -13,6 +13,7 @@ export interface Leftover {
   kind: "floss" | "beads";
   brand: string;
   code: string;
+  name: string;
   hex: string;
   /** What the kit brought, and what the stash has of it. */
   kit: number;
@@ -43,7 +44,7 @@ export function leftoverRows(p: ProjectPlan, stash: readonly StashItem[], look: 
       const kit = l.source === "kit" ? ("metres" in l.need ? l.need.metres : l.need.beads) : 0;
       if (kit <= 0 && l.fromStash <= 0) continue;
       const ref = l.sub ?? l.need.ref, key = `${kind}|${ref}`, e = l.sub ? libraryColor(l.sub) : undefined;
-      const r = out.get(key) ?? { ref, kind, brand: e?.brand ?? l.need.brand, code: e?.code ?? l.need.code, hex: e?.hex ?? l.need.hex, kit: 0, stash: 0, used: 0, took: 0 };
+      const r = out.get(key) ?? { ref, kind, brand: e?.brand ?? l.need.brand, code: e?.code ?? l.need.code, name: e?.name ?? l.need.name, hex: e?.hex ?? l.need.hex, kit: 0, stash: 0, used: 0, took: 0 };
       out.set(key, { ...r, kit: round(r.kit + kit), took: round(r.took + l.fromStash) });
     }
   }

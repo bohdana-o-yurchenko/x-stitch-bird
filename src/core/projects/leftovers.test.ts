@@ -8,7 +8,7 @@ const look = { packOf: () => 500, brandOf: () => "DMC" };
 const t = (code: string, metres: number) => ({ ref: `dmc:${code}`, brand: "DMC", code, name: "", hex: "#000000", metres });
 const project = (o: Partial<Project>, threads: ReturnType<typeof t>[]): Project => ({ ...newProject("p1", "Bird", 1), status: "active", ...o, needs: { threads, beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 } } });
 const skeins = (code: string, n: number, metres = 0): StashItem => ({ ...emptyThread(`dmc:${code}`), skeins: n, metres });
-const row = (o: Partial<Leftover>): Leftover => ({ ref: "dmc:310", kind: "floss", brand: "DMC", code: "310", hex: "#000", kit: 0, stash: 0, used: 0, ...o });
+const row = (o: Partial<Leftover>): Leftover => ({ ref: "dmc:310", kind: "floss", brand: "DMC", code: "310", name: "", hex: "#000", kit: 0, stash: 0, used: 0, ...o });
 
 describe("used and left", () => {
   it("are linked, within what there was", () => {

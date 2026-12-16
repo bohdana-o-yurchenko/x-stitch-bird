@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { materialsShown } from "@/core/projects/materials";
 import { lacksOf } from "@/core/projects/plan";
 import { isOpen, type Project, type Status } from "@/core/projects/projects";
 import { projectsStore } from "@/editor/projects";
@@ -27,7 +28,7 @@ export function useProjectPage(id: string) {
   const tc = useTranslations("common");
   const page = useProjectsPage();
   const { lib, projects, stash, plan, patterns, canEdit } = page;
-  const [materialsOpen, setShowMaterials] = useChoice("projectMaterials", ["closed", "open"] as const, "closed");
+  const [materialsOpen, setShowMaterials] = useChoice("projectMaterials", ["auto", "closed", "open"] as const, "auto");
   const [finishing, setFinishing] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
   const run = useChange();
@@ -62,11 +63,15 @@ export function useProjectPage(id: string) {
   const edit = canEdit && open;
   // something still to get: missing, or on its way
   const toGet = !!pp && open && (lacksOf(pp) > 0 || [...pp.threads, ...pp.beads].some((l) => l.coming > 0) || !!pp.fabric?.piece?.ordered);
+  // decided once, as the project's plan arrives: getting the last thing mustn't fold the table under the hand
+  const [first, setFirst] = useState<{ id: string; toGet: boolean } | null>(null);
+  if (pp && first?.id !== pp.project.id) setFirst({ id: pp.project.id, toGet });
+  const showMaterials = materialsShown(materialsOpen, first ? first.toGet : toGet);
   // everything gathered: kitting is over
   const arrived = !!p && p.status === "kitting" && edit && !!pp && !!p.needs && !toGet;
 
   return {
-    ...page, reloadProjects: projectsStore.reload, p, pp, pattern, pic, stashList, open, started, edit, showMaterials: materialsOpen === "open", setShowMaterials,
+    ...page, reloadProjects: projectsStore.reload, p, pp, pattern, pic, stashList, open, started, edit, showMaterials, setShowMaterials,
     finishing, setFinishing, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived,
   };
 }

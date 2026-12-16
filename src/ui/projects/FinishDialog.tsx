@@ -60,7 +60,7 @@ export function FinishDialog({ plan: given, stash: givenStash, onClose, onFinish
         {rows.length > 0 && (
           <ColourTable className={s.finishRows} testId="finish-rows" head={[t("colour"), t("finishHad"), t("finishUsed"), t("finishLeft")]}
             rows={rows.map((r) => ({
-              key: `${r.kind}:${r.ref}`, hex: r.hex, label: `${r.brand} ${r.code}`, round: r.kind === "beads",
+              key: `${r.kind}:${r.ref}`, hex: r.hex, label: `${r.brand} ${r.code}`, name: r.name === r.code ? undefined : r.name, round: r.kind === "beads",
               cells: [
                 <span key="had" className={s.finishHad}><b>{`${n(hadOf(r))} ${unit(r)}`}</b><small>{from(r)}</small></span>,
                 amount(r, r.used, hadOf(r), "Used", (v) => change(withUsed(r, v))),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { plan } from "./plan";
 import { newProject, type Project } from "./projects";
-import { fabricState, freeFor, pageMode, reservation, rowParts, shopAmount, splitRows, together } from "./materials";
+import { fabricState, freeFor, materialsShown, pageMode, reservation, rowParts, shopAmount, splitRows, together } from "./materials";
 
 const look = { packOf: () => 500, brandOf: () => "DMC" };
 const project = (id: string, name: string, metres: number, o: Partial<Project> = {}): Project => ({
@@ -22,6 +22,12 @@ describe("the page by phase", () => {
     expect(splitRows(lines, "plan", "all").folded.map((l) => l.ref)).toEqual(["ready"]);
     expect(splitRows(lines, "stitch", "buy").folded).toEqual([]);
     expect(splitRows(lines, "done", "all").shown.map((l) => l.ref)).toEqual(["ready", "way", "short"]);
+  });
+});
+
+describe("the materials of a started project", () => {
+  it("open while something is to get, unless closed by hand", () => {
+    expect([materialsShown("auto", true), materialsShown("auto", false), materialsShown("closed", true), materialsShown("open", false)]).toEqual([true, false, false, true]);
   });
 });
 

@@ -120,7 +120,7 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
                         <span className={cx(sw.dot, kind === "bead" && s.round)} style={{ backgroundColor: x.entry.hex }} />
                         <span className={sw.name}><b>{label(x.entry)}</b> <small>{x.entry.name}</small></span>
                         <small className={sw.how}>{x.how === "chart" ? tt("how_chart") : tt(`close_${x.how}`)}</small>
-                        <span className={sw.free}><Tag tone={free ? "success" : "default"}>{free ? t("subFree", { a: free }) : t("subToBuy")}</Tag></span>
+                        <span className={sw.free}><Tag tone={free ? "accent" : "default"}>{free ? t("subFree", { a: free }) : t("subToBuy")}</Tag></span>
                       </button>
                     </li>
                   );

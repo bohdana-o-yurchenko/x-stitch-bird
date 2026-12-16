@@ -106,3 +106,9 @@ export function fabricState(plan: Plan, pp: ProjectPlan, chosen: { ordered?: boo
   if (taken) return { is: "buy", taken };
   return f.need.ref ? { is: "buy" } : { is: "unnamed" };
 }
+
+/**
+ * A started project's materials under its progress: open as last left; with no choice yet, open when something was
+ * still to get as the page opened (mockup P3).
+ */
+export const materialsShown = (choice: "auto" | "closed" | "open", toGetAtFirst: boolean): boolean => choice === "open" || (choice === "auto" && toGetAtFirst);
