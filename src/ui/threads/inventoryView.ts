@@ -12,6 +12,9 @@ import type { CustomColor } from "@/core/pattern/types";
 export const VIEWS = ["gallery", "compact", "shopping"] as const;
 export type InventoryView = (typeof VIEWS)[number];
 
+/** The list's view-transition name (Ordering's rows slide inside it, clipped to it: threads.module.css `.scroll`). */
+export const LIST_SLIDES = { viewTransitionName: "materials-list" } as const;
+
 export const SORTS = ["code", "name", "colour", "light"] as const;
 export type InventorySort = (typeof SORTS)[number];
 

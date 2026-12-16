@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import s from "./motion.module.css";
 
 /** The motion set's classes (B65): `motion.popIn`, `motion.riseOut`, `motion.flash`… */
@@ -67,3 +68,30 @@ export function useLeavingList<T>(items: readonly T[], key: (item: T) => string 
   for (const g of gone) out.splice(Math.min(g.at, out.length), 0, { item: g.item, leaving: true });
   return out;
 }
+
+/** Whether `smoothly` slides things here (a browser with view transitions, motion welcome). */
+const canSlide = () => typeof document !== "undefined" && "startViewTransition" in document && exitMs() > 0;
+
+/**
+ * A list whose rows slide to their new places when rows come, go or move (a row going from one section to another):
+ * while its keys change, the rows shown last stay, and the new ones come in a view transition. Give each row
+ * `style={{ viewTransitionName: transitionName(…) }}`. Without view transitions: at once.
+ */
+export function useSlidingList<T>(items: readonly T[], key: (item: T) => string): readonly T[] {
+  const keys = items.map(key).join("\n");
+  const [shownKeys, setShownKeys] = useState(keys);
+  const last = useRef(items);
+  const settled = keys === shownKeys || !canSlide();
+  useLayoutEffect(() => {
+    if (settled) last.current = items;
+  });
+  useEffect(() => {
+    if (keys === shownKeys || !canSlide()) return;
+    void smoothly(() => flushSync(() => setShownKeys(keys)));
+  }, [keys, shownKeys]);
+  // eslint-disable-next-line react-hooks/refs -- the rows as last painted, kept only for the moment before the transition
+  return settled ? items : last.current;
+}
+
+/** A `view-transition-name` from any id (one per element on the page). */
+export const transitionName = (id: string) => `vt-${id.replace(/[^a-zA-Z0-9-]/g, (c) => `_${c.charCodeAt(0).toString(16)}_`)}`;

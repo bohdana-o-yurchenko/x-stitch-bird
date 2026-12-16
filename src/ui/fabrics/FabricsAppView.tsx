@@ -15,7 +15,7 @@ import { EmptyState } from "../common/EmptyState";
 import { MaterialsNav } from "../threads/MaterialsNav";
 import { FabricProjects, StashNote, StashSection } from "../stash/StashSection";
 import { FABRIC_FILTERS } from "../stash/stashFilters";
-import { SORTS, VIEWS, type InventorySort } from "../threads/inventoryView";
+import { LIST_SLIDES, SORTS, VIEWS, type InventorySort } from "../threads/inventoryView";
 import { ThreadList, UNKNOWN_SWATCH } from "../threads/ThreadList";
 import s from "../threads/threads.module.css";
 import { FabricDialog } from "./FabricDialog";
@@ -97,7 +97,7 @@ export function FabricsAppView({ fab }: { fab: FabricsPage }) {
                 {SORTS.map((o) => <option key={o} value={o}>{tt(`sort_${o}`)}</option>)}
               </Select>
             </div>
-            <div className={s.scroll}>
+            <div className={s.scroll} style={LIST_SLIDES}>
               <AsyncView data={own} failed={failed} fallback={NONE_OWN} errorTitle={tt("unreachable")} retryLabel={tc("tryAgain")} onRetry={() => { setFailed(false); loadOwn(); }}
                 skeleton={shownView === "gallery" ? <TileGridSkeleton min={130} count={24} /> : <RowsSkeleton rows={14} thumb={26} height={44} lines={1} />}>
                 {() => (

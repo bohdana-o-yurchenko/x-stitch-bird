@@ -20,7 +20,7 @@ import { useChoice } from "./useChoice";
 import { useStashShort } from "../stash/StashSection";
 import { useMode } from "../account/mode";
 import { useRoleKnown } from "../account/useRole";
-import { stashFilters, type StashFilter } from "../stash/stashFilters";
+import { stashFilters, useHeld, type StashFilter } from "../stash/stashFilters";
 import { usePlan } from "../projects/useProjects";
 import { useStash } from "../stash/useStash";
 import { stashOf } from "@/editor/stash";
@@ -95,7 +95,8 @@ export function useInventoryList(kind: "thread" | "bead") {
     else for (const x of plan?.toBuy.beads ?? []) by.set(x.need.ref, { short: x.beads, packs: x.packs, beads: x.beads, projects: x.projects.map(name) });
     return by;
   }, [plan, kind]);
-  const keep = (i: Item) => (!ownOnly || !!i.own) && (!byPatterns || !!uses?.has(i.entry.id)) && (!byStash || stashSets[byStash].has(i.entry.id));
+  const held = useHeld(shopping ? byStash : null, byStash ? stashSets[byStash] : null);
+  const keep = (i: Item) => (!ownOnly || !!i.own) && (!byPatterns || !!uses?.has(i.entry.id)) && (!byStash || stashSets[byStash].has(i.entry.id) || held.has(i.entry.id));
   const loadOwn = () => {
     void lib.threads().then((list) => (list ? setThreads(list) : setFailed(true)));
   };
@@ -123,7 +124,7 @@ export function useInventoryList(kind: "thread" | "bead") {
     for (const i of items) if (keep(i)) counts.set(i.entry.brand, (counts.get(i.entry.brand) ?? 0) + 1);
     return [...counts].sort(([a], [b]) => (builtIn.includes(a) ? builtIn.indexOf(a) : 99) - (builtIn.includes(b) ? builtIn.indexOf(b) : 99) || a.localeCompare(b));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, ownOnly, byPatterns, uses, builtIn, byStash, stashSets]);
+  }, [items, ownOnly, byPatterns, uses, builtIn, byStash, stashSets, held]);
   // a bead brand's series (Mill Hill's series, Preciosa's glass): its branches in the brand list
   const seriesOfBrand = (b: string) => {
     const list = countBy(items, (i) => (i.entry.brand === b && keep(i) ? seriesOf(i.entry) : null));

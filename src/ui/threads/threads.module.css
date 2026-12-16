@@ -237,6 +237,17 @@
 }
 
 /*
+ * The list (Ordering's rows sliding, view transitions): its rows slide inside it and are clipped to it, as on the page
+ * — not drawn over the head and the tools above it.
+ */
+.scroll {
+  /* its name is set inline (LIST_SLIDES): a module would rename it, and the rule below wouldn't find it */
+  view-transition-group: contain;
+}
+::view-transition-group-children(materials-list) {
+  overflow: clip;
+}
+/*
  * From 720 px the page itself doesn't scroll: it takes just the room under the bar, and the brands, the list and the
  * panel each scroll on their own.
  * `.page.page` / `.main.main`: these override home.module.css's .page and .main on the same elements, whichever

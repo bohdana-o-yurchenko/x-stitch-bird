@@ -17,7 +17,7 @@ import { useStashShort } from "../stash/StashSection";
 import { useMode } from "../account/mode";
 import { useRoleKnown } from "../account/useRole";
 import { useStash } from "../stash/useStash";
-import { fabricFilters, type FabricFilter } from "../stash/stashFilters";
+import { fabricFilters, useHeld, type FabricFilter } from "../stash/stashFilters";
 import { usePlan } from "../projects/useProjects";
 import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type InventoryView, type Item } from "../threads/inventoryView";
 import { useChoice } from "../threads/useChoice";
@@ -117,7 +117,8 @@ export function useFabricList() {
     for (const i of stash.items?.values() ?? []) if (i.what === "fabric" && i.ordered) of(i.ref).coming.push(i);
     return by;
   }, [plan, wants.items, stash.items]);
-  const keep = (i: FabricItem) => (!ownOnly || !!i.own) && (!byPatterns || !!usedIds?.has(i.fabric.id)) && (!byStash || stashSets[byStash].has(i.fabric.id));
+  const held = useHeld(shopping ? byStash : null, byStash ? stashSets[byStash] : null);
+  const keep = (i: FabricItem) => (!ownOnly || !!i.own) && (!byPatterns || !!usedIds?.has(i.fabric.id)) && (!byStash || stashSets[byStash].has(i.fabric.id) || held.has(i.fabric.id));
   const kept = items.filter(keep);
   const quickOn = ownOnly || byPatterns || !!byStash;
   /** A design by its id, among those set to a fabric (a project's picture on the fabric's panel). */

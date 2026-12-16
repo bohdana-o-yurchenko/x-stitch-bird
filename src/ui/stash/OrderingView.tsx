@@ -4,20 +4,21 @@ import { useTranslations } from "next-intl";
 import { Modal, cx } from "../common/widgets";
 import { ColourCell } from "../common/ColourCell";
 import { EmptyState } from "../common/EmptyState";
-import { Button, fieldClass, motion, NumberField, RowMenu, Select, StatusDot, Tag, useLeavingList } from "../kit";
+import { Button, fieldClass, motion, NumberField, RowMenu, Select, StatusDot, Tag, transitionName, useSlidingList } from "../kit";
 import { StepperView } from "./ShopControlsView";
 import type { OrderingVM, OrderRowVM } from "./useOrdering";
 import s from "./ordering.module.css";
 
 const key = (r: OrderRowVM) => r.key;
 
-function Row({ row, leaving, canEdit }: { row: OrderRowVM; leaving: boolean; canEdit: boolean }) {
+/** `slide`: its view-transition name — its colour's when it is the colour's one row, so a row ordered moves to On its way. */
+function Row({ row, slide, canEdit }: { row: OrderRowVM; slide: string; canEdit: boolean }) {
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
   const { item, stepper, size } = row;
   const { order, receive } = row.buttons;
   return (
-    <li className={cx(s.row, leaving ? motion.fadeOut : motion.fadeIn)} data-row data-testid="order-row" data-section={row.section} data-ref={item.id} inert={leaving || undefined}>
+    <li className={s.row} style={{ viewTransitionName: transitionName(slide) }} data-row data-testid="order-row" data-section={row.section} data-ref={item.id}>
       <ColourCell hex={item.hex ?? "transparent"} round={item.round} label={item.code} note={[item.name, item.note].filter(Boolean).join(" · ")} title={item.note ? `${item.code} · ${item.name} · ${item.note}` : undefined} large />
       <span className={s.status}>
         <StatusDot kind={row.dot} />
@@ -48,7 +49,9 @@ function Row({ row, leaving, canEdit }: { row: OrderRowVM; leaving: boolean; can
 export function OrderingView({ vm, canEdit }: { vm: OrderingVM; canEdit: boolean }) {
   const t = useTranslations("stash");
   const tc = useTranslations("common");
-  const shown = useLeavingList(vm.rows, key);
+  const shown = useSlidingList(vm.rows, key);
+  const perColour = new Map<string, number>();
+  for (const r of shown) perColour.set(r.item.id, (perColour.get(r.item.id) ?? 0) + 1);
   if (!shown.length) return <EmptyState testId="ordering-empty" title={t("orderEmpty")} hint={t("orderEmptyHint")} />;
   const section = (id: "todo" | "way", count: number) => (
     <section aria-label={t(`sec_${id}`)} data-testid={`order-${id}`}>
@@ -58,12 +61,12 @@ export function OrderingView({ vm, canEdit }: { vm: OrderingVM; canEdit: boolean
         <small>{t(`sec_${id}_hint`)}</small>
       </h3>
       <ul className={s.rows}>
-        {shown.filter((x) => x.item.section === id).map((x) => <Row key={x.item.key} row={x.item} leaving={x.leaving} canEdit={canEdit} />)}
+        {shown.filter((r) => r.section === id).map((r) => <Row key={r.key} row={r} slide={`order-${perColour.get(r.item.id)! > 1 ? r.key : r.item.id}`} canEdit={canEdit} />)}
       </ul>
     </section>
   );
   return (
-    <div className={s.ordering} data-testid="ordering">
+    <div className={cx(s.ordering, motion.fadeIn)} data-testid="ordering">
       {section("todo", vm.todo)}
       {section("way", vm.way)}
       <div className={s.foot}>

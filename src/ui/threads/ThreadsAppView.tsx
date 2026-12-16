@@ -23,7 +23,7 @@ import { Icon } from "../common/Icon";
 import { wantId } from "@/core/stash/wants";
 import { ColourPanel } from "./ColourPanel";
 import { MaterialsNav } from "./MaterialsNav";
-import { SORTS, VIEWS, type InventorySort } from "./inventoryView";
+import { LIST_SLIDES, SORTS, VIEWS, type InventorySort } from "./inventoryView";
 import { ThreadDialog } from "./ThreadDialog";
 import type { InventoryPage } from "./useOwnColourEdits";
 import { formSeries } from "./ThreadForm";
@@ -119,7 +119,7 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
                   {SORTS.map((o) => <option key={o} value={o}>{t(`sort_${o}`)}</option>)}
                 </Select>
               </div>
-              <div className={s.scroll} data-testid="thread-scroll">
+              <div className={s.scroll} style={LIST_SLIDES} data-testid="thread-scroll">
               {/* one's own colours, then the list: the list's place while they come (and while the patterns are read) */}
               <AsyncView data={byPatterns && !uses ? null : threads} failed={failed && !(byPatterns && !uses)} fallback={NONE_OWN}
                 errorTitle={t("unreachable")} retryLabel={tc("tryAgain")} onRetry={() => { setFailed(false); loadOwn(); }}

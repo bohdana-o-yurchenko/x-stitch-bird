@@ -71,7 +71,7 @@ test("a browser tab offline: the stash stays editable, told to install the app â
   await expect.poll(() => account.server.items("stash").get("stash:dmc:310"), { timeout: 15_000 }).toMatchObject({ skeins: 1 });
 });
 
-test("a colour put on the list from the Stash view is in Ordering, and Ordered moves it to On its way", async ({ page, context }) => {
+test("a colour put on the list from the Stash view is in Ordering, and Ordered moves it to On its way (To buy on)", async ({ page, context }) => {
   const account = await signedInAccount(context);
   await page.goto("/en/threads");
   await page.getByTestId("view-compact").click();
@@ -82,6 +82,8 @@ test("a colour put on the list from the Stash view is in Ordering, and Ordered m
   await row.getByRole("button", { name: "More for DMC 310" }).click();
   await page.getByRole("menuitem", { name: "Add to shopping list" }).click();
   await page.getByTestId("view-shopping").click();
+  // the To buy filter on: ordered, the colour leaves it, and still moves (it used to vanish from both)
+  await page.getByTestId("stash-buy").click();
   const todo = page.getByTestId("order-todo").getByTestId("order-row");
   await expect(todo.getByTestId("to-buy-n")).toHaveValue("1");
   // the amount changed: saved, and said
