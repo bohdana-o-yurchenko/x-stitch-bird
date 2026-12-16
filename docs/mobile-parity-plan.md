@@ -4,6 +4,68 @@
 > (read it first). This file is the **how**: tasks in order, each with its files, steps and a "done when".
 > It replaces `mobile-plan.md` Stage 3's UI (3.1–3.4). The shell's device classes (`useFormFactor`), offline, the
 > WebAPK, Received (3.5), install (3.7) stay as they are.
+>
+> **Status (2026-12-15, at `eab384e`):** Stage 0 is done (`docs/stage0-thin-views-plan.md`, report at its end).
+> Order from here: **D** (mockups, approved by the person) → **P0** → **P1** → **P2.5** (what Stage 0 left for
+> mobile) → **P4** → **P5** → **P6**. Where `mobile-plan.md` says otherwise (D5 "taps only", the burger drawer,
+> 3.0's layouts), this file wins.
+
+---
+
+## D — Design first: mockups approved before any screen is built
+
+The goal is parity **and** a phone UI that is beautiful and easy with a thumb. Parity is checked by tests; the look
+is not — so it is fixed in mockups first, and P4 / P5 build to them.
+
+- **Canvas:** https://claude.ai/artifact/MCAo5yDbRrXiXF8umBxG88 — every phone screen, the sheets, the gestures, and the
+  tablet two-pane layout, drawn in the app's own tokens (terracotta theme, DM Sans / Fraunces).
+- **Screens drawn** (each one maps to the audit's §2 rows):
+  - Projects: the list (focus card, groups by status, search, ＋), group / view sheet, a row swiped / long-pressed,
+    New project (full sheet).
+  - A project: the head (collapsing) + panes **Progress · Materials · To buy · Diary · About**; Log a day sheet; the
+    ⋯ action sheet.
+  - Stash: Floss (Stash view), Floss (Shopping view), Filters sheet (brand → series drill-down, families, presets),
+    the colour sheet; Fabrics list and the fabric sheet.
+  - Stats: year, month (calendar). Me: account, sync, This device, language, theme, help.
+  - Tablet: projects list beside the project.
+- **The visual rules** the mockups fix (P1 / P4 / P5 follow them; change them only with the person):
+  - one column, 16 px side margins, cards `--radius-lg` on `--bg`; section titles in the serif;
+  - every tap target ≥ 48 px; the main action of a screen sits in the thumb zone (bottom half) or the bar's ＋;
+  - the bottom bar (4 tabs) is the only navigation; pushed screens get ‹ back in the top bar;
+  - **on every screen, scrolling down hides what is above the content** (top bar, tabs, a project's head, search and
+    view switches) and the bottom bar; a small scroll up (8 px dead zone) brings them back — transform only, no
+    layout shift (P4 shell + `useScrollDirection`); sheets keep their head;
+  - rows: picture / colour on the left, two lines of text, one trailing control (stepper, tag or ⋯) — never more;
+  - tables become stacked cards; menus become action sheets; dialogs become sheets with a grab handle;
+  - every pick-or-create field of the web (`Combobox` / `common/BrandField`: brand, series, maker, fabric) opens a
+    pick-or-create sheet on touch — search, matches, and a last row "Create …"; nothing the web can create is
+    pick-only on a phone;
+  - numbers in `tabular-nums`; status as a coloured tag, same words as the laptop.
+- Decided in review: the "how many" stepper (`ToBuyStepper`) stays on the shopping rows — Floss / Beads Shopping
+  and a project's To buy — as on the web; the colour sheet has none (only "Add to shopping list" / "Ordered 1 skein").
+- Decided in review: ★ is called **In focus** everywhere (one name, one icon). Project rows keep their swipes
+  (left: Pause / Finish / More; right: ★ In focus) — always also in ⋯ and long-press.
+- **Done when** the person approves the canvas (comments resolved). Record the approval date here; then P0.
+
+- **New feature, approved 2026-12-15 (web and mobile):** one free-form note per floss, bead and fabric **as a whole**
+  (one note = one catalogue / own item, by its `ref`; inline editing, autosave). Shown **only** in the item's side info
+  card (the web's colour / fabric panel, the phone's colour / fabric sheet) — **never** on a project's pages, rows or
+  lists. **Stored shape — approved 2026-12-15:** the existing `note` on stash entries can't hold it (a fabric has
+  one entry per piece, Preciosa beads one per size, and an entry goes when the stash is used up), so the note gets its
+  own synced record, one per item: `{ id: "note:<ref>", ref, text }` (new record kind, last-write-wins per item, text ≤
+  `NOTE`, empty text = deleted). Additive; no migration; the unused entry `note` stays as it is. Tests: the cleaner, two
+  devices noting different items both kept, the note surviving "used up". Built as its own task before P5.
+- **Decided 2026-12-15: no order dates, no bulk "Received".** Remove from the web (and never build on the phone):
+  the late-orders banner (`stash/LateOrders*.tsx`, `useLateOrders.ts`, its use in `ThreadsAppView` / `FabricsAppView`),
+  the "since ‹date›" on ordered rows (`useShopControls.ts`), `lateOrders` / `LATE_ORDER_DAYS` and the writing of
+  `orderedAt` (`core/stash/stash.ts`, `core/changes/stash.ts`, `editor/orders.ts`, `editor/stashFile.ts`), and the
+  "Received all" buttons (`BuyListsView` / `useBuyList`, `useShopActions`). Received stays per row. Stored data: an
+  existing `orderedAt` is simply no longer read or written (an optional field — older copies keep working; no
+  migration). Texts `late`, `lateSince`, `later`, `since`, `receivedAll*` go from en + uk. Unit tests that pin them are
+  updated in the same commit (`stash.test`, `changes/stash.test`, `buying.test`, `stashFile.test`). Its own task before
+  P5.
+
+**D Done:** _(append: approval date, changes asked for)_
 
 ---
 
@@ -203,6 +265,36 @@ projects; desktop looks unchanged (the existing desktop specs pass: `projects`, 
 See `docs/stage0-thin-views-plan.md` (groups A–F). The names of the hooks, views and sections used by P5 are the
 ones made there.
 
+## P2.5 — What Stage 0 left for mobile (checked 2026-12-15)
+
+Stage 0 made the **project** side composable (≈ 20 `*Section.tsx` in `src/ui/projects/`). The rest is not yet:
+
+### 2.5.1 Sections for Floss / Beads / Fabrics / Me
+- `ThreadsAppView` and `FabricsAppView` are one page-sized view each — a phone can't take a piece of them. Split each
+  into sections the desktop page then arranges (desktop DOM unchanged, as in Stage 0):
+  `InventoryHeadSection` (search, Stash / Shopping / Gallery switch), `FiltersSection` (tree, families, stash filters,
+  presets), `InventoryListSection` (the windowed list; rows from `StashSectionView` / `ShopControlsView`),
+  `ColourPanelSection`, `FabricPanelSection`, `LateOrdersSection`, `StashFileSection`.
+- Account: `AccountSection` (over `useAccountPage`), `SyncPanelSection` (over `common/useSync`), `DeviceSection`
+  (already a part — make it a section).
+### 2.5.2 One place for a project's page-level data
+- Sections take page plumbing (`MaterialsSection` needs `lib`, `pp`, `all`, `stash`, `canEdit`, `onNotice`,
+  `patternCount`). Add `projects/useProjectContext(id)` returning that bundle (built today in `useProjectPage`), so
+  `ProjectPage` and `ProjectScreen` each call it once and pass `ctx` — no copied wiring.
+### 2.5.3 Views that fit a phone
+- Only 3 CSS modules use `@container`. Each view in the D mockups gets `container-type: inline-size` on its root and
+  the narrow rules the mockup shows (desktop at ≥ 560 px unchanged — `layout.spec` + the desktop specs prove it).
+### 2.5.4 Housekeeping
+- Drop the re-export shims (`parts`, `Progress`, `Diary`, `BuyLists`, `FabricLine`, `ProjectFiles`, `StashControls`,
+  `StashManager`) by updating importers; `BuyListsView`'s `parts` prop stays.
+- Today `ProjectScreen`, `ProjectsScreen`, `FabricsScreen`, `ReceivedScreen` import stores / `@/editor` directly and
+  use no section — expected (they are replaced in P5); don't extend them meanwhile.
+
+**Done when**: `thin.test.ts` still empty; desktop specs (`stash`, `flows`, `room`, `sync`, `layout`) unchanged and
+green; every section named in P5 exists.
+
+**P2.5 Done:** _(append)_
+
 ---
 
 ## P4 — The mobile shell
@@ -243,13 +335,15 @@ For every screen: compose **sections only**; add its pair to `PAIRS` in `parity.
 `MOBILE_READY` in `playwright.config.ts` and make them pass on phone + tablet **without** changing what they check (if
 a step can't work on touch, use the 0.3 helpers; if it still can't, stop and report). Delete the old screen file.
 
-### 5.1 A project — `src/ui/mobile/ProjectScreen.tsx` (replaces `ProjectView.tsx`)
+Every screen is built **to its approved mockup** (phase D); a deviation is reported, not decided alone.
+
+### 5.1 A project — `src/ui/mobile/ProjectScreen.tsx` (rewritten from sections)
 - Top: `ProjectHeadSection` (picture collapses to a 56 px strip on scroll — transform / opacity only).
 - Then `SwipePanes`:
-  - started (`isStarted`): **Progress** (`ProgressSection`) · **Materials** (`MaterialsSection`) · **To buy**
-    (`BuyListSection` + `ExtrasSection`) · **Diary** (`DiarySection`) · **About** (`ProjectInfoSection` +
-    `ProjectFilesSection`);
-  - not started: **Materials** · **To buy** · **Diary** · **About**.
+  - started (`isStarted`): **Progress** (`ProgressSection` + `DiarySection` below it — merged, decided 2026-12-15) ·
+    **Materials** (`MaterialsSection`, with `ExtrasSection`) · **To buy** (`BuyListSection`) · **About**
+    (`ProjectInfoSection` + `ProjectFilesSection`);
+  - not started: **Materials** · **To buy** · **Progress** (the diary, for imported or added days) · **About**.
   - The chosen pane is kept per project for the visit (`useChoice` / the store), first visit = Progress or Materials.
 - `FinishDialog`, `Celebration`, `ShareDialog` as on desktop.
 - Tablet: list beside the project (as today) — the right pane is the same `ProjectScreen` with `embedded`.

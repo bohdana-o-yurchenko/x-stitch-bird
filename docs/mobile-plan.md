@@ -401,7 +401,8 @@ installed app runs the web app), B9 preferences in the account (nice on a second
 - **D1:** the app Chrome installs (WebAPK); no APK of our own, no React Native. Reopened only if 2.1 finds the storage
   isn't kept.
 - **D2 — no blackout look.** Offline is said by the sync status only.
-- **D5 — taps only**, no swipe actions on rows.
+- ~~**D5 — taps only**, no swipe actions on rows.~~ Superseded 2026-12-15 by `docs/mobile-parity-plan.md` §3
+  (gestures everywhere, each with a visible equivalent; bottom bar instead of the drawer).
 - **D6 — Hobby, strict release rules.** No Skew Protection: every release keeps stored changes additive (RELEASING.md,
   optional fields, `SCHEMA`); an old open copy meeting a newer schema stops and asks for an update (as today).
 - **D7 — the 600 px line:** shortest side < 600 = phone; ≥ 600 with `pointer: coarse` = tablet.

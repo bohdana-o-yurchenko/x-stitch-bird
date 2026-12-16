@@ -26,6 +26,30 @@ publishes no colour lists at all — so the reply decides B25's Kreinik colours 
 
 ## 1. Before the next release
 
+hmmm..... is it even worth it to try release the mobile view in the next release? i only have 40% of week limit left. i doubt it's anought for the mobile app. 
+better to perform thorought testing of the web and release that 
+
+
+plan before next release : close the mobile view with plachodlers. 
+add notes under the entities. 
+assess the models. and improve some tables (i do not like how the tables in the projects jump)
+test the offline first features THOUGHTLY. with 2 laptops. and a tabled. 
+write the help page. and guides. 
+also need to save the seen tips in the account . not just in browser. cus the reappearing tips are jarring!!!!! 
+
+yep. the tables in shopping and stash mode need A LOT OF IMPROVEMENT. even in web. need to draw the designs first for all the states. 
+target the floss, beads, fabrics pages (lists) 
+and the same tables under the project table. 
+
+and probably the dialog for the leftover project floss need rework 
+
+
+and release the fabrics, projects and offline-first mode. 
+and next week - perfectly tested mobile view. 
+
+
+also need to clean up the docs. hide the irrelevant plans somwhere. 
+
 
 The stash / projects / shopping work and the mobile view (`dev` after v2.5.1, not released yet). The plan:
 **`docs/mobile-plan.md`**.
