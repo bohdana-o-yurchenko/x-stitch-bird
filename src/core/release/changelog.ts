@@ -12,6 +12,16 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: "3.0.1",
+    date: "2026-12-16",
+    uk: [
+      "Виправлено: у «Замовленні» замовлене зникало замість перейти в «В дорозі».",
+    ],
+    en: [
+      "Fixed: in Ordering, ordered items vanished instead of moving to On its way.",
+    ],
+  },
+  {
     version: "3.0.0",
     date: "2026-12-16",
     uk: [
