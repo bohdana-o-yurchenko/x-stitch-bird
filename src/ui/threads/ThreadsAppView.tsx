@@ -15,7 +15,7 @@ import type { StashItem } from "@/core/stash/stash";
 import { EmptyPanel } from "./EmptyPanel";
 import { EmptyState } from "../common/EmptyState";
 import { GoTo } from "../stash/StashManager";
-import { ColourStockRow, StockHead } from "../stash/StockRows";
+import { ColourStockRow } from "../stash/StockRows";
 import { noStock } from "@/core/stash/views";
 import { StashFileMenu } from "../stash/StashFile";
 import { ColourOrdering, OrderingSkeleton } from "../stash/Ordering";
@@ -143,7 +143,6 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
               {!shopping && !stashComing && (threads || failed) && shown.length > 0 && <ThreadList items={shown} view={shownView === "shopping" ? "compact" : shownView} picked={pickedItem?.entry.id ?? null} onPick={(i) => show(i.entry)} onDuplicate={(i) => setEditing({ kind, copyOf: ownOf(i.own) ?? asCustom(i.entry) })}
                 stash={stash.items ? (i) => stashWords(i.entry.id) : undefined}
                 dot={stitching && stash.items ? (i) => dot(i.entry.id) : undefined}
-                head={manager ? <StockHead what={ts(`what_${kind}`)} /> : undefined}
                 note={manager ? (i) => noteFor(i.entry.id) : undefined}
                 controls={manager ? (i) => <ColourStockRow entry={i.entry} kind={kind} items={stashByRef.get(i.entry.id) ?? NONE} stock={stocks.get(i.entry.id) ?? noStock()} want={wants.items?.get(wantId(i.entry.id))} canEdit={stash.level === "use"} /> : undefined} />}
                   </>

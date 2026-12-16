@@ -8,7 +8,7 @@ import { cx } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
 import type { FabricStash } from "@/core/stash/stash";
-import { FabricStockRow, StockHead } from "../stash/StockRows";
+import { FabricStockRow } from "../stash/StockRows";
 import { noFabricStock } from "@/core/stash/views";
 import { EmptyPanel } from "../threads/EmptyPanel";
 import { EmptyState } from "../common/EmptyState";
@@ -127,7 +127,6 @@ export function FabricsAppView({ fab }: { fab: FabricsPage }) {
                 swatchClass={(i) => (i.fabric.look ? undefined : UNKNOWN_SWATCH)}
                 stash={stash.items ? (i) => stashWords(i.fabric.id) : undefined}
                 dot={stitching && stash.items ? (i) => dot(i.fabric.id) : undefined}
-                head={stitching && shownView === "compact" && stash.items ? <StockHead what={ts("what_fabric")} /> : undefined}
                 note={stitching && stash.items ? (i) => noteFor(i.fabric.id) : undefined}
                 controls={stitching && stash.items ? (i) => <FabricStockRow refId={i.fabric.id} label={fabricTitle(i.fabric)} pieces={piecesByRef.get(i.fabric.id) ?? NONE} stock={stocks.get(i.fabric.id) ?? noFabricStock()} booked={plan?.pieces} names={projectNames}
                     wanted={[...(wants.items?.values() ?? [])].filter((w) => w.what === "fabric" && w.ref === i.fabric.id).map((w) => w.id)} canEdit={stash.level === "use"} /> : undefined}

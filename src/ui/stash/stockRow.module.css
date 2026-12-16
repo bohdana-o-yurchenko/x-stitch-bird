@@ -1,29 +1,4 @@
 /* The Stash view's row (tables redesign): the stock meter, then − amount + (fabric: its pieces). */
-.head {
-  display: flex;
-  gap: 12px;
-  padding: 8px 46px 8px 14px;
-  border: 1px solid var(--line2);
-  border-bottom: 0;
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: var(--surface2);
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.headWhat {
-  flex: 0 0 170px;
-}
-.headMeter {
-  flex: 1;
-  min-width: 0;
-}
-.headMine {
-  flex: none;
-}
-
 .rest {
   display: flex;
   flex: 1;
@@ -341,9 +316,6 @@
 
 /* narrow: the meter over the control */
 @container (max-width: 660px) {
-  .head {
-    display: none;
-  }
   .rest {
     flex-wrap: wrap;
     padding: 0 8px 8px;

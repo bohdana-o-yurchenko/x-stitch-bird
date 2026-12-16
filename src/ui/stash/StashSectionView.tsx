@@ -29,9 +29,9 @@ export function StashSectionView({ canEdit, items, failed, onRetry, body, note, 
       <Async data={items} failed={failed} onRetry={onRetry} errorTitle={t("unreachable")} skeleton={<RowsSkeleton rows={2} lines={1} height={36} />}>
         {() => body}
       </Async>
-      {note}
       {booked}
       {buy}
+      {note}
       {!canEdit && <p className={ui.hint} data-testid="stash-read-only">{t("readOnly")}</p>}
     </section>
   );

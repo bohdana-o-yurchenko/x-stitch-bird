@@ -10,18 +10,6 @@ import s from "./stockRow.module.css";
 
 type Just = { n: number; key: string; text: string } | null;
 
-/** The head over the Stash view's rows. */
-export function StockHeadView({ what }: { what: string }) {
-  const t = useTranslations("stash");
-  return (
-    <div className={s.head} aria-hidden>
-      <span className={s.headWhat}>{what}</span>
-      <span className={s.headMeter}>{t("stockHead")}</span>
-      <span className={s.headMine}>{t("stashHead")}</span>
-    </div>
-  );
-}
-
 function MeterCell({ meter }: { meter: Meter }) {
   return <StockMeter parts={meter.parts} line1={<span title={meter.line1}>{meter.line1}</span>} line2={meter.line2 ? <span title={meter.line2}>{meter.line2}</span> : undefined} className={cx(s.meter, meter.parts ? s.barred : undefined)} testId="stock-meter" />;
 }

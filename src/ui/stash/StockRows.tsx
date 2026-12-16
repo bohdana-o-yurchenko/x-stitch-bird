@@ -11,8 +11,6 @@ import { useColourStockRow, useFabricStockRow } from "./useStockRows";
 
 /* The Stash view's rows: the logic is in `useStockRows.ts`, the looks in `StockRowView.tsx`. */
 
-export { StockHeadView as StockHead } from "./StockRowView";
-
 export function ColourStockRow({ entry, kind, items, stock, want, canEdit }: { entry: ColorEntry; kind: "thread" | "bead"; items: readonly StashItem[]; stock: Stock; want: Want | undefined; canEdit: boolean }) {
   const t = useTranslations("stash");
   const r = useColourStockRow({ entry, kind, items, stock, want });

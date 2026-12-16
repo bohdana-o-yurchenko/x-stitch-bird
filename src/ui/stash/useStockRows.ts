@@ -100,12 +100,12 @@ export function useColourStockRow({ entry, kind, items, stock, want }: { entry: 
         },
       };
     };
-    const steps = [...stepsFor(item, entry)].reverse();
+    const order = stepsFor(item, entry), steps = [...order].reverse();
     const size = item.what === "bead" && item.size && list.length > 1 ? `${item.size}: ` : "";
     return {
       item, stored: items.find((x) => x.id === item.id), size,
       words: size + (amountParts(item).map(([k, n]) => t(`amount_${k}`, { n })).join(" · ") || t("none")),
-      hero: hero(item), take: steps.map((k) => option(k, -1)), add: steps.map((k) => option(k, 1)), empty: !amountParts(item).length,
+      hero: hero(item), take: steps.map((k) => option(k, -1)), add: order.map((k) => option(k, 1)), empty: !amountParts(item).length,
     };
   });
   const listed = !!want;
