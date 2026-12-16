@@ -71,6 +71,8 @@ Done: finished plans moved to `docs/archive/`.
    every browser tab saves one language's pictures (~4 MB) and the installed app all of them. Convert to WebP (or
    compress the PNGs) in `scripts/help-shots.mjs`; `HelpPages` reads the size from the PNG header (`shotSize`) and
    `help.test.ts` checks `.png` — both follow the new format.
+7. there is an issue with syncing. i have 2 devices. i do some chnages in each of them offline. then go online. each device clearely sees the changes to be synced (it mentions them in the list of devices)
+8. but they are not laoded yet. and i do not have the sync button to force the sync. maybe it's just the progress bar issue. 
 
 
 
