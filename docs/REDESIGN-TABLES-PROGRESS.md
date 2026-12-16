@@ -4,7 +4,7 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 
 ## Phases
 - [x] 1 — Remove order dates and the late-orders notice — `4bd2e63` (tsc, lint, thin, touched unit tests)
-- [ ] 2 — Shared parts and tokens
+- [x] 2 — Shared parts and tokens — `9e8f083` (tsc, lint, thin, unit; end of goal 1: `pnpm test`, e2e layout/offline/sync/projects/stash and mobile green)
 - [ ] 3 — Stash views (Gallery + Stash)
 - [ ] 4 — Ordering view
 - [ ] 5 — Project page: materials
@@ -19,6 +19,15 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - P1: `src/ui/mobile` is bundled into the web app, so it can't miss an export: `useReceive` stays (mobile only), its toast is per colour ("… is in the stash").
 - P1: no e2e spec clicked *Received all* or looked for the banner — none edited.
 
+- P2: rules in `core/stash/coverage.ts` (dot, meter parts) and `core/projects/readiness.ts` (colour state, strip counts, card dot). `supplyDot`/`meterParts`, `SourceChip`, `ReadinessStrip`, `StateCell`, `StockMeter` get their first users in P3–P5.
+- P2: ⋯ is `RowMenu` + `Table actions`; moved in the Table views (materials, fabric, to-get, To buy). The stash grid rows (`ShopControlsView`, `StashManagerView`, `ThreadList`) have no table row ⋯ yet — done with their rewrite in P3–P4.
+- P2: gallery tiles of Floss/Beads/Fabric keep the spool mark until P3 (G states); project cards use `StatusDot` now.
+- P2: a project colour's state is dot + text that wraps (the pills overflowed the column with dots); replaced by `StateCell` in P5.
+- P2: a finished "all from stash" coverage chip is marked by a ✓ dot, no longer green.
+
 ## Open questions
 
+- None.
+
 ## Broken in mobile
+- Nothing fails (tsc, lint, `mobile.spec` 46/46 after P2). Only change there: *Received* says "‹colour› is in the stash" (the first one's name when a fabric had several orders).
