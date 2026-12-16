@@ -376,25 +376,3 @@ export function takeFromStash(p: ProjectPlan, stash: readonly StashItem[], look:
   }
   return changed;
 }
-
-/**
- * The kit's floss colours, to say what's left of each when a project is finished — from zero: a kit's floss isn't the
- * pattern's totals, so nothing is guessed (decided 2026-12-01).
- */
-export const kitLeftovers = (p: ProjectPlan): { need: ThreadNeed; metres: number }[] =>
-  p.threads.filter((l) => l.source === "kit").map((l) => ({ need: l.need, metres: 0 }));
-
-/**
- * The stash entries after adding leftovers (metres per colour) — on top of `changed` (what finishing already took),
- * else the stash's own entry, else a new one. Colours with nothing to add are left alone.
- */
-export function addLeftovers(changed: readonly StashItem[], stash: readonly StashItem[], leftovers: readonly { need: ThreadNeed; metres: number }[]): StashItem[] {
-  const out = new Map(changed.map((i) => [i.id, i]));
-  for (const { need, metres } of leftovers) {
-    if (metres <= 0) continue;
-    const id = `stash:${need.ref}`;
-    const was = (out.get(id) ?? stash.find((i) => i.id === id) ?? { id, what: "thread", ref: need.ref, skeins: 0, metres: 0 }) as ThreadStash;
-    out.set(id, { ...was, metres: round(was.metres + metres) });
-  }
-  return [...out.values()];
-}

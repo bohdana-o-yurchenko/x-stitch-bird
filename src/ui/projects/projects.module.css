@@ -1284,22 +1284,19 @@
   font-weight: 600;
 }
 
-/* finishing (SPEC §15.82): what the stash gives, changeable either way; the kit's leftovers; the piece */
+/* finishing (SPEC §15.82): one row per colour — what there was, used, left */
 .finish {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
-.finishInput {
-  width: 92px;
-  text-align: right;
-}
-/* the finishing tables: the inputs and the stepper sit in the row's height */
 .finishRows td {
   vertical-align: middle;
 }
-.finishRows td:not(:first-child) {
-  width: 140px;
+.finishHad small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 /* the quick log: one height for all; crosses or percent */

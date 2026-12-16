@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { addOrdered, emptyThread, receive, type StashItem, type ThreadStash } from "../stash/stash";
 import { calcSettings } from "../calculator/fabric";
 import { crossMetres } from "../calculator/shopping";
-import { addLeftovers, kitLeftovers, lacksOf, plan, rankBetween, takeFromStash, toBuyFor } from "./plan";
+import { lacksOf, plan, rankBetween, takeFromStash, toBuyFor } from "./plan";
 import { cleanProject, keepNeeded, newProject, type Needs, type Project } from "./projects";
 
 const t = (ref: string, metres: number) => ({ ref, brand: "DMC", code: ref.slice(4), name: "", hex: "#000000", metres });
@@ -179,16 +179,6 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
     expect(cleanProject(JSON.parse(JSON.stringify(ok)))).toEqual(ok);
     for (const bad of [{ ...ok, id: "x" }, { ...ok, status: "lost" }, { ...ok, sources: { floss: "kit" } }, { ...ok, overrides: { "dmc:310": "shop" } }, { ...ok, name: " " }])
       expect(cleanProject(bad)).toBeNull();
-  });
-
-  it("a kit's leftovers: every kit colour from zero; what's set is added to the stash on top of what was taken", () => {
-    const p = project({ overrides: { "dmc:321": "stash" } }, needs([t("dmc:310", 10), t("dmc:321", 3), t("dmc:666", 1)]));
-    const [r] = plan([p], [skeins("dmc:310", 1), skeins("dmc:321", 1)], look).projects;
-    expect(kitLeftovers(r!).map((l) => [l.need.ref, l.metres])).toEqual([["dmc:310", 0], ["dmc:666", 0]]);
-    const left = kitLeftovers(r!).map((l) => (l.need.ref === "dmc:310" ? { ...l, metres: 1.5 } : l));
-    const stash = [skeins("dmc:310", 1), skeins("dmc:321", 1)];
-    const after = addLeftovers(takeFromStash(r!, stash, look), stash, left);
-    expect(after.map((i) => [i.id, (i as { skeins: number }).skeins, (i as { metres: number }).metres])).toEqual([["stash:dmc:321", 0, 5], ["stash:dmc:310", 1, 1.5]]);
   });
 
   it("a project one wishes to stitch takes nothing: it says what it would lack of what's left, and isn't bought for", () => {

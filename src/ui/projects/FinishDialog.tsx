@@ -2,138 +2,71 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { libraryColor } from "@/core/catalog/catalog";
-import { addLeftovers, kitLeftovers, takeFromStash, type ProjectPlan } from "@/core/projects/plan";
-import { beadCount, HALF_METRE, threadMetres, type BeadStash, type StashItem, type ThreadStash, newPieceId } from "@/core/stash/stash";
-import { projectsStore, stashLook, withStatus } from "@/editor/projects";
+import { finishStash, hadOf, leftoverRows, leftOf, withLeft, withUsed, type Leftover } from "@/core/projects/leftovers";
+import type { ProjectPlan } from "@/core/projects/plan";
+import type { StashItem } from "@/core/stash/stash";
+import { projectsStore, snapshot, stashLook, withStatus } from "@/editor/projects";
 import { stashStore } from "@/editor/stash";
 import { Modal, ui } from "../common/widgets";
 import { ColourTable } from "../common/ColourTable";
 import s from "./projects.module.css";
-import { Button, Card, Checkbox, NumberField, formatNumber } from "../kit";
-import { showToast } from "../common/PageToast";
+import { Stepper, formatNumber } from "../kit";
+import { useChange } from "./changes";
 
-const round = (n: number) => Math.round(n * 10) / 10;
-
-/** One colour of the stash the project used: what there was, what it took (changeable), so what's left. */
-interface Row {
-  ref: string;
-  kind: "floss" | "beads";
-  label: string;
-  hex: string;
-  have: number;
-  used: number;
-}
+/** Beads are counted by tens, floss by half metres (any number can be typed). */
+const STEP = { floss: 0.5, beads: 10 };
 
 /**
- * Finishing a project (SPEC §15.71, §15.82), on one page — read once, when it opens (nothing on it changes while it
- * finishes). Each colour it took from the stash: what there was, what went into it and what will be left — either
- * changed, the other follows (one knows "10 beads are left" better than "130 were used"). Then, when floss came from
- * the kit, its leftovers to add to the stash (each from 0, by half metres); and its fabric piece, used up or not.
+ * Finishing a project (SPEC §15.71, §15.82): one row per colour it used, from the kit or the stash — what there was,
+ * what went into it and what will be left in the stash; the last two are linked (core/projects/leftovers). Its fabric
+ * piece is used up. Read once, when it opens (nothing on it changes while it finishes).
  */
 export function FinishDialog({ plan: given, stash: givenStash, onClose, onFinished }: { plan: ProjectPlan; stash: StashItem[]; onClose: () => void; /** Finished (and saved): the celebration. */ onFinished?: () => void }) {
   const t = useTranslations("projectsPage");
   const locale = useLocale();
+  const run = useChange();
   // as it was when opened: finishing changes the stash, and the page's plan with it
   const [plan] = useState(given);
   const [stash] = useState(givenStash);
   const p = plan.project;
-  const [rows, setRows] = useState<Row[]>(() => {
-    const have = (ref: string, kind: "floss" | "beads") => stash.reduce((n, i) => n + (i.ref !== ref ? 0
-      : kind === "floss" && i.what === "thread" ? threadMetres(i as ThreadStash, { brand: stashLook.brandOf(ref) ?? "" })
-      : kind === "beads" && i.what === "bead" ? beadCount(i as BeadStash, { pack: stashLook.packOf(ref) }) : 0), 0);
-    const of = (kind: "floss" | "beads") => (kind === "floss" ? plan.threads : plan.beads)
-      .filter((l) => l.fromStash > 0)
-      .map((l): Row => {
-        const ref = l.sub ?? l.need.ref, e = libraryColor(ref), h = round(have(ref, kind));
-        return { ref, kind, label: e ? `${e.brand} ${e.code}` : `${l.need.brand} ${l.need.code}`, hex: e?.hex ?? l.need.hex, have: h, used: Math.min(h, round(l.fromStash)) };
-      });
-    return [...of("floss"), ...of("beads")];
-  });
-  const [left, setLeft] = useState(() => kitLeftovers(plan));
-  // a piece still on its way isn't used up
-  const piece = plan.fabric?.piece && !plan.fabric.piece.ordered ? plan.fabric.piece : null;
-  const [pieceUsed, setPieceUsed] = useState(true);
-  /** What's left of the used piece, cm. */
-  const [rest, setRest] = useState({ w: "", h: "" });
-  const restOk = Number(rest.w) > 0 && Number(rest.h) > 0 && Number(rest.w) <= 1000 && Number(rest.h) <= 1000;
+  const [rows, setRows] = useState<Leftover[]>(() => leftoverRows(plan, stash, stashLook));
+  const unit = (r: Leftover) => t(r.kind === "floss" ? "unitM" : "unitBeads");
   const n = (v: number) => formatNumber(v, locale);
-  const unit = (r: Row) => t(r.kind === "floss" ? "unitM" : "unitBeads");
+  const change = (next: Leftover) => setRows((list) => list.map((r) => (r.ref === next.ref && r.kind === next.kind ? next : r)));
+  /** "kit 6 m + stash 14 m". */
+  const from = (r: Leftover) => [r.kit > 0 && t("hadKit", { a: `${n(r.kit)} ${unit(r)}` }), r.stash > 0 && t("hadStash", { a: `${n(r.stash)} ${unit(r)}` })].filter(Boolean).join(" + ");
 
-  const setUsed = (ref: string, used: number) => setRows((list) => list.map((r) => (r.ref === ref ? { ...r, used: round(Math.min(r.have, Math.max(0, used))) } : r)));
   const finish = async () => {
-    // what the stash gives: as set here, colour by colour
-    const usedOf = new Map(rows.map((r) => [r.ref, r.used]));
-    const taken = { ...plan, threads: plan.threads.map((l) => ({ ...l, fromStash: usedOf.get(l.sub ?? l.need.ref) ?? 0 })), beads: plan.beads.map((l) => ({ ...l, fromStash: usedOf.get(l.sub ?? l.need.ref) ?? 0 })) };
-    const changed = takeFromStash(taken, stash, stashLook);
-    const put = [...(left.some((l) => l.metres > 0) ? addLeftovers(changed, stash, left) : changed)];
-    const remove = piece && pieceUsed ? [piece.id] : [];
-    if (piece && pieceUsed && restOk) put.push({ id: newPieceId(piece.ref), what: "fabric", ref: piece.ref, w: Number(rest.w), h: Number(rest.h) });
-    if ((put.length || remove.length) && !(await stashStore.change(put, remove))) {
-      showToast(t("notSaved"));
-      return false;
-    }
-    if (!(await projectsStore.update(p.id, (q) => withStatus(q, "done")))) {
-      showToast(t("notSaved"));
-      return false;
-    }
+    const { put, remove } = finishStash(plan, rows, stash, stashLook);
+    const ok = await run(async () => {
+      const undo = snapshot({ stash: [...put.map((i) => i.id), ...remove], projects: [p.id] });
+      if ((put.length || remove.length) && !(await stashStore.change(put, remove))) return null;
+      return (await projectsStore.update(p.id, (q) => withStatus(q, "done"))) ? undo : null;
+    }, () => t("finishedToast", { name: p.name }));
+    if (!ok) return false;
     onFinished?.();
   };
-  const changeLeft = (i: number, by: number) => setLeft((list) => list.map((l, j) => (j === i ? { ...l, metres: Math.max(0, Math.round((l.metres + by) * 2) / 2) } : l)));
-  const nothing = !rows.length && !left.length && !piece;
+
+  const amount = (r: Leftover, value: number, max: number, what: "Used" | "Left", set: (v: number) => void) => (
+    <Stepper size="sm" value={value} step={STEP[r.kind]} max={max} clamp unit={unit(r)} locale={locale} testId={`finish-${what.toLowerCase()}`}
+      label={`${t(`finish${what}`)} ${r.brand} ${r.code}`} labels={{ dec: t("less", { code: r.code }), inc: t("more", { code: r.code }) }}
+      onStep={(d) => set(value + d)} onValue={set} />
+  );
 
   return (
     <Modal title={t("finishTitle", { name: p.name })} wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("finishConfirm"), primary: true, onClick: finish }]}>
       <div className={s.finish} data-testid="finish-dialog">
-        {nothing && <p className={ui.hint}>{t("finishNothing")}</p>}
-
-        {/* the same cards and colour tables as every list of materials */}
+        {!rows.length && <p className={ui.hint} data-testid="finish-nothing">{t("finishNothing")}</p>}
         {rows.length > 0 && (
-          <Card title={t("finishFromStash")} meta={t("finishFromStashHint")} flush testId="finish-take">
-            <ColourTable edge="card" className={s.finishRows} head={[t("colour"), t("finishHad"), t("finishUsed"), t("finishLeft")]}
-              rows={rows.map((r) => {
-                const step = r.kind === "floss" ? 0.5 : 1;
-                return {
-                  key: r.ref, hex: r.hex, label: r.label, round: r.kind === "beads",
-                  cells: [
-                    `${n(r.have)} ${unit(r)}`,
-                    <NumberField key="u" className={s.finishInput} min={0} max={r.have} step={step} value={r.used} label={`${t("finishUsed")} ${r.label}`} onChange={(v) => setUsed(r.ref, Number(v) || 0)} testId="finish-used" />,
-                    <NumberField key="l" className={s.finishInput} min={0} max={r.have} step={step} value={round(r.have - r.used)} label={`${t("finishLeft")} ${r.label}`} onChange={(v) => setUsed(r.ref, r.have - (Number(v) || 0))} testId="finish-left" />,
-                  ],
-                };
-              })} />
-          </Card>
-        )}
-
-        {left.length > 0 && (
-          <Card title={t("leftoversTitle")} meta={t("leftoversHint")} flush testId="finish-leftovers">
-            <ColourTable edge="card" className={s.finishRows} head={[t("colour"), t("finishLeftover")]}
-              rows={left.map((l, i) => ({
-                key: l.need.ref, hex: l.need.hex, label: `${l.need.brand} ${l.need.code}`, name: l.need.name, title: l.need.name,
-                cells: [
-                  <span key="s" className={s.stepper}>
-                    <Button size="sm" className={s.stepBtn} disabled={!l.metres} onClick={() => changeLeft(i, -HALF_METRE)} aria-label={t("less", { code: l.need.code })}>−</Button>
-                    <b className={s.stepperN} data-testid="leftover-amount">{t("metresOnly", { n: l.metres })}</b>
-                    <Button size="sm" className={s.stepBtn} onClick={() => changeLeft(i, HALF_METRE)} aria-label={t("more", { code: l.need.code })}>+</Button>
-                  </span>,
-                ],
-              }))} />
-          </Card>
-        )}
-
-        {piece && (
-          <Checkbox onChange={(v) => setPieceUsed(v)} checked={pieceUsed} testId="finish-piece">
-            {t("finishPieceUsed", { w: piece.w, h: piece.h })}
-          </Checkbox>
-        )}
-        {piece && pieceUsed && (
-          <div className={s.row} data-testid="finish-rest">
-            <span className={ui.hint}>{t("finishPieceRest")}</span>
-            <NumberField className={s.extra} min={0} value={rest.w} label={t("width")} placeholder={t("width")} onChange={(v) => setRest({ ...rest, w: v })} testId="finish-rest-w" />
-            <span>×</span>
-            <NumberField className={s.extra} min={0} value={rest.h} label={t("height")} placeholder={t("height")} onChange={(v) => setRest({ ...rest, h: v })} testId="finish-rest-h" />
-            <span>{t("cm")}</span>
-          </div>
+          <ColourTable className={s.finishRows} testId="finish-rows" head={[t("colour"), t("finishHad"), t("finishUsed"), t("finishLeft")]}
+            rows={rows.map((r) => ({
+              key: `${r.kind}:${r.ref}`, hex: r.hex, label: `${r.brand} ${r.code}`, round: r.kind === "beads",
+              cells: [
+                <span key="had" className={s.finishHad}><b>{`${n(hadOf(r))} ${unit(r)}`}</b><small>{from(r)}</small></span>,
+                amount(r, r.used, hadOf(r), "Used", (v) => change(withUsed(r, v))),
+                amount(r, leftOf(r), hadOf(r), "Left", (v) => change(withLeft(r, v))),
+              ],
+            }))} />
         )}
       </div>
     </Modal>

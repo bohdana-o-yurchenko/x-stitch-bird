@@ -258,6 +258,34 @@ test("a project photo added offline is there at once and uploaded after reconnec
   await expect.poll(() => String(server.items("project").get(ID)?.image ?? ""), { timeout: 15_000 }).toMatch(/^img:/);
 });
 
+test("finishing: one row per colour, used and left linked — the kit first; the stash gets what's left, the piece is used up", async ({ page, context }) => {
+  const th = (code: string, metres: number) => ({ ref: `dmc:${code}`, brand: "DMC", code, name: code, hex: "#000000", metres });
+  const aida14 = "fabric:dmc-aida-14/White";
+  const { server } = await account(context, {
+    projects: [project({
+      patternId: undefined, status: "active", sources: KIT, overrides: { "dmc:321": "stash" }, fabric: { from: "stash", ref: aida14, name: "DMC Aida 14 ct · White", piece: "stash:a14~1" },
+      needs: { threads: [th("310", 6), th("321", 3)], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true },
+    })],
+    stash: [{ id: "stash:dmc:321", what: "thread", ref: "dmc:321", skeins: 1, metres: 0 }, piece("a14~1", aida14, 70, 70)],
+  });
+  await page.goto(URL);
+  await page.getByTestId("project-status").click();
+  await page.getByRole("menuitemradio", { name: "Finished" }).click();
+  const dialog = page.getByTestId("finish-dialog");
+  const kit = dialog.locator("tbody tr").filter({ hasText: "DMC 310" });
+  await expect(kit).toContainText("kit 6 m");
+  // used 6 of 6: one half metre less used is one more left
+  await kit.getByTestId("finish-used-dec").click();
+  await expect(kit.getByTestId("finish-left-value")).toHaveValue("0.5");
+  const mine = dialog.locator("tbody tr").filter({ hasText: "DMC 321" });
+  await expect(mine.getByTestId("finish-left-value")).toHaveValue("5");
+  await page.getByRole("dialog").getByRole("button", { name: "Finish" }).click();
+  await expect(toast(page)).toContainText("is finished");
+  await expect.poll(() => server.items("stash").get("stash:dmc:321")).toMatchObject({ skeins: 0, metres: 5 });
+  await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ metres: 0.5 });
+  await expect.poll(() => server.items("stash").has("stash:a14~1")).toBe(false);
+});
+
 test("deleting a project asks first, says so in a toast, and Undo brings it back with every day of its progress", async ({ page, context }) => {
   const server = new SyncServer();
   server.savePattern(BIRD);
