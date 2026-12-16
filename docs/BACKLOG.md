@@ -42,7 +42,7 @@ it now; leave it off or as placeholders, no half-built UI shipped). In this orde
    table; Shopping and Stash modes; the projects tables must not jump (CLS 0). Rework the leftover-floss dialog.
 6. **Help page and guides** — last, once the screens are final.
 
-**Cheap, if time allows**: B68's SPEC description · NOTICE.md credits · library audit.
+**Cheap, if time allows**: B68's SPEC description · NOTICE.md credits · ~~library audit~~.
 
 **Next week**: the mobile view, tested perfectly (`mobile-parity-*`).
 Done: finished plans moved to `docs/archive/`.
@@ -55,7 +55,7 @@ The stash / projects / shopping work and the mobile view (`dev` after v2.5.1, no
 **`docs/mobile-plan.md`**.
 
 **Before the mobile view**
-- **Library audit** — check the libraries the app uses: no Russian ones !!!
+- ~~**Library audit** — check the libraries the app uses: no Russian ones !!!~~ Done 2026-12-16: none found, see `docs/library-audit.md`.
 - **B70 Server next to the database — important, don't forget.** Check that Vercel's functions run in the same region
   as the Neon database (Vercel project settings → Functions → region; Neon project → region). Today it isn't set in
   the code (no `regions` / `preferredRegion`). Every account request pays the distance twice — and B68's sync makes
