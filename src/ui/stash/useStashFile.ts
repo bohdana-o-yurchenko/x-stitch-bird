@@ -10,6 +10,7 @@ import { importStash } from "@/editor/stashFile";
 import { downloadFile } from "@/platform/files";
 import { showToast } from "../common/PageToast";
 import { usePlan } from "../projects/useProjects";
+import { useRoleKnown } from "../account/useRole";
 import { useStash } from "./useStash";
 import { undoAll, useSitting } from "./sitting";
 
@@ -31,6 +32,7 @@ export type StashRead = ReadStash & { name: string };
 export function useStashFile(kind: StashKind) {
   const t = useTranslations("stash");
   const { items, level } = useStash();
+  const known = useRoleKnown("stitch");
   const plan = usePlan();
   // what this sitting changed in the Stash view: undone all at once
   const changed = useSitting();
@@ -41,8 +43,9 @@ export function useStashFile(kind: StashKind) {
     downloadFile(`ptashechka-${part}-${today()}.csv`, new Blob(["﻿", csv], { type: "text/csv;charset=utf-8" }));
   };
   return {
-    /** Nothing to offer: no access, or the stash isn't here yet. */
-    hidden: level === "none" || !items,
+    /** Nothing to offer: no access. Until the stash is here, its place is kept and nothing is offered to export. */
+    hidden: known === "none",
+    ready: !!items,
     canEdit: level === "use",
     changed, file, read,
     closeRead: () => setRead(null),

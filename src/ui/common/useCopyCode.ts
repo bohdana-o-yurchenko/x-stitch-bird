@@ -9,3 +9,9 @@ export function useCopyCode() {
   const tp = useTranslations("projectsPage");
   return (code: string) => void copyText(code).then((ok) => ok && showToast(tp("codeCopied", { code })));
 }
+
+/** A list copied (the Ordering view): said once it is. */
+export function useCopyText() {
+  const t = useTranslations("stash");
+  return (text: string) => void copyText(text).then((ok) => ok && showToast(t("listCopied")));
+}

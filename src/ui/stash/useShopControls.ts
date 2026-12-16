@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { libraryColor } from "@/core/catalog/catalog";
-import type { BeadStash, FabricStash, ThreadStash } from "@/core/stash/stash";
-import type { FabricWant } from "@/core/stash/wants";
 import { wantId, wantUnitOf } from "@/core/stash/wants";
 import { cutChoices } from "./shopMath";
 import { useOrders } from "./useOrders";
@@ -35,19 +33,6 @@ export function useToBuy(refId: string, kind: "thread" | "bead", need: number) {
   return { label, unit, n, change, get };
 }
 
-/** What's on its way of a colour or a piece: how much, Received, Cancel the order. */
-export function useComing(item: ThreadStash | BeadStash | FabricStash, label: string, onReceived?: (ok: boolean) => void) {
-  const t = useTranslations("stash");
-  const tp = useTranslations("projectsPage");
-  const orders = useOrders();
-  const what = item.what === "fabric" ? `${item.w} × ${item.h} ${t("cm")}` : Object.entries(item.ordered ?? {}).map(([k, v]) => tp(`unit_${k}`, { n: v })).join(" + ");
-  return {
-    text: what,
-    receive: () => void orders.receive([item.id], () => tp("receivedToast", { colour: label })).then((ok) => onReceived?.(ok)),
-    cancel: () => void orders.cancel(item.id, () => tp("cancelledToast", { colour: label })),
-  };
-}
-
 /** A fabric to order: the size chosen (the cut a project needs, else the usual ones), Ordered — or on the list. */
 export function useFabricToBuy(refId: string, label: string, first: string | undefined, forProject: string | undefined) {
   const t = useTranslations("stash");
@@ -62,23 +47,4 @@ export function useFabricToBuy(refId: string, label: string, first: string | und
     order: () => void orders.getFabric("order", forProject ?? null, refId, w, h, () => tp("orderedToast", { what, colour: label })),
     list: () => void orders.wantFabric(refId, w, h, () => t("listedToast", { colour: `${label}, ${what}` })),
   };
-}
-
-/** A piece on the list by hand: Ordered, or off the list. */
-export function useFabricWanted(want: FabricWant, label: string) {
-  const t = useTranslations("stash");
-  const tp = useTranslations("projectsPage");
-  const orders = useOrders();
-  return {
-    what: `${want.w} × ${want.h} ${t("cm")}`,
-    order: () => void orders.getFabric("order", null, want.ref, want.w, want.h, () => tp("orderedToast", { what: `${want.w} × ${want.h} ${t("cm")}`, colour: label }), want.id),
-    unlist: () => void orders.unwant(want.id, () => t("unlistedToast", { colour: label })),
-  };
-}
-
-/** A colour's row in the Shopping view: its label, whether it's on the list by hand. */
-export function useShopRow(refId: string) {
-  const wants = useWants();
-  const e = libraryColor(refId);
-  return { label: e ? `${e.brand} ${e.code}` : refId, listed: !!wants.items?.has(wantId(refId)) };
 }

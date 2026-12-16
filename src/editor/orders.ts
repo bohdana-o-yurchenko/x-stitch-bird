@@ -189,6 +189,12 @@ export async function cancelOrderOf(id: string): Promise<Undo | null> {
   return (await stashStore.applyMany([{ id: i.id, change: "stash.cancelOrder", args: [] }])) ? undo : null;
 }
 
+/** Several orders off at once (a colour's sizes, a fabric's pieces), one Undo for all. */
+export async function cancelOrders(ids: readonly string[]): Promise<Undo | null> {
+  const undos = (await Promise.all(ids.map(cancelOrderOf))).filter((u): u is Undo => !!u);
+  return undos.length ? async () => (await Promise.all(undos.map((u) => u()))).every(Boolean) : null;
+}
+
 /** A project's pin on a colour is taken off: the queue decides again. */
 export async function unpin(projectId: string, ref: string): Promise<Undo | null> {
   const undo = snapshot({ projects: [projectId] });

@@ -190,3 +190,26 @@ test("an app page paints before its scripts run: the bar and a skeleton, one doc
   };
   expect(await body("/en/threads")).toBe(await body("/en/projects"));
 });
+
+// tables redesign: the Stash and Ordering views wait in their places while the stash, projects and list come
+for (const view of ["compact", "shopping"])
+  test(`signed in, stitching, Floss in the ${view} view doesn't shift while it loads`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "laptop only");
+    await watchShifts(page);
+    await page.addInitScript((v) => {
+      localStorage.setItem("xbird.mode", "stitch");
+      localStorage.setItem("xbird.threadsView", v);
+    }, view);
+    await signedIn(page);
+    const later = <T,>(body: T) => new Promise<{ json: T }>((r) => setTimeout(() => r({ json: body }), 900));
+    const stash = [{ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 1, metres: 2, ordered: { skeins: 2 } }];
+    const want = [{ id: "want:dmc:321", what: "thread", ref: "dmc:321", unit: "skeins", n: 1, at: day }];
+    const pull = pullPage({ stash, want });
+    await page.route("**/api/sync/pull*", async (r) => r.fulfill(await later(pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)))));
+    await page.goto("/en/threads");
+    await settle(page);
+    await expect(page.getByTestId(view === "compact" ? "manager-row" : "order-row").first()).toBeVisible();
+    const r = await shifts(page);
+    expect(r.head, r.head.join("\n")).toEqual([]);
+    expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
+  });

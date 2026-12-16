@@ -71,24 +71,26 @@ test("a browser tab offline: the stash stays editable, told to install the app â
   await expect.poll(() => account.server.items("stash").get("stash:dmc:310"), { timeout: 15_000 }).toMatchObject({ skeins: 1 });
 });
 
-test("Ordering view, the To buy filter turned off: any colour can be ordered â€” not only what's needed or listed (quick wins QW2)", async ({ page, context }) => {
+test("a colour put on the list from the Stash view is in Ordering, and Ordered moves it to On its way", async ({ page, context }) => {
   const account = await signedInAccount(context);
   await page.goto("/en/threads");
-  await page.getByRole("button", { name: "Ordering" }).click();
-  // the view turns "To buy" on once; the filters stay the person's to change
-  const toBuy = page.getByTestId("stash-filters").getByRole("switch", { name: /To buy/ });
-  await expect(toBuy).toBeChecked();
-  await page.getByTestId("stash-buy").click();
-  await expect(toBuy).not.toBeChecked();
+  await page.getByTestId("view-compact").click();
   await page.getByTestId("thread-brands").getByRole("button", { name: /^DMC\b/ }).click();
   await page.getByTestId("thread-search").fill("310");
-  const row = page.getByTestId("shop-row").first();
-  await expect(row.getByTestId("to-buy-n")).toHaveValue("1");
-  await row.getByTestId("order").click();
-  await expect(page.getByTestId("page-toast")).toBeVisible();
+  const row = page.getByTestId("thread-list").locator("li").first();
+  await row.hover();
+  await row.getByRole("button", { name: "More for DMC 310" }).click();
+  await page.getByRole("menuitem", { name: "Add to shopping list" }).click();
+  await page.getByTestId("view-shopping").click();
+  const todo = page.getByTestId("order-todo").getByTestId("order-row");
+  await expect(todo.getByTestId("to-buy-n")).toHaveValue("1");
+  await todo.getByTestId("order").click();
+  await expect(page.getByTestId("page-toast")).toContainText("310");
+  await expect(page.getByTestId("order-way").getByTestId("order-row")).toHaveCount(1);
+  await expect(todo).toHaveCount(0);
   await expect.poll(() => account.server.items("stash").get("stash:dmc:310"), { timeout: 15_000 }).toMatchObject({ ordered: { skeins: 1 } });
-  // ordering doesn't put it on the shopping list
-  expect(account.server.items("want").size).toBe(0);
+  // ordered: off the list by hand
+  await expect.poll(() => account.server.items("want").size).toBe(0);
 });
 
 test("a fabric's panel, stitching: In my projects instead of In my designs, as Floss and Beads", async ({ page, context }) => {

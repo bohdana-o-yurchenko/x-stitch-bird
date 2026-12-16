@@ -6,7 +6,7 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - [x] 1 — Remove order dates and the late-orders notice — `4bd2e63` (tsc, lint, thin, touched unit tests)
 - [x] 2 — Shared parts and tokens — `9e8f083` + `d79d7b2` (mockup fixes) (tsc, lint, thin, unit; end of goal 1: `pnpm test`, e2e layout/offline/sync/projects/stash and mobile green)
 - [x] 3 — Stash views (Gallery + Stash) — `tables P3` (tsc, lint, thin, unit; screenshots Sand + Dark)
-- [ ] 4 — Ordering view
+- [x] 4 — Ordering view — `tables P4` (tsc, lint, thin, unit; screenshots Sand + Dark)
 - [ ] 5 — Project page: materials
 - [ ] 6 — Finish dialog: leftovers
 - [ ] 7 — Replace dialog
@@ -32,10 +32,18 @@ Plan: `REDESIGN-TABLES-PLAN.md`. Order: 1, 2, 3, 4, 5, 6, 7, 8b, 8, 9.
 - P3: fabric needs are matched to free pieces big enough (a chosen piece first), so a fabric can read "covered" while the plan/panel still says a project has no piece chosen.
 - P3: narrow list (panel open): the + units keep their place, the − units open over the meter; two piece chips then "+N" (three when wide).
 - P3: no default "To buy" filter in any view (Ordering needs every colour).
+- P4: Ordering rows are their own list (`OrderingView`, `useOrdering`, `core/stash/views.ts`), with the page's brand, search and stash filters applied.
+- P4: only short, listed and on-its-way rows: ordering any other colour is Stash ⋯ → Add to shopping list (replaces quick wins QW2 in this view; `stash.spec` rewritten).
+- P4: no separate "✓ Ordered" frame (O2): the change shows at once, the row fades in under On its way with the toast.
+- P4: *Change the amount…* opens a small dialog; an order of several units changes the first.
+- P4: a by-hand row says what the order leaves over too (O10).
+- P4 (end of goal 2): `stitching` counts the role as granted until the account answers, so the list head has its controls from the first paint; `layout.spec` got Floss Stash + Ordering entries. `RowMenu` now has `aria-label`.
+- End of goal 2: `pnpm test` green; e2e `layout.spec` + `stash.spec` 75 passed, 8 skipped.
 
 ## Open questions
 
 - None.
 
 ## Broken in mobile
+- P3–P4: `useInventoryList.buyByRef` and `useFabricList.shopBy` are kept only for mobile (tsc stays green); drop them with the mobile rebuild.
 - Nothing fails (tsc, lint, `mobile.spec` 46/46 after P2). Only change there: *Received* says "‹colour› is in the stash" (the first one's name when a fabric had several orders).

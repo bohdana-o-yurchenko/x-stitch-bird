@@ -28,7 +28,7 @@ export const afterRowClass = s.after;
  */
 export function RowMenu({ title, items, testId }: { title: string; items: MenuItem[]; testId?: string }) {
   if (!items.length) return null;
-  return <Menu context className={cx(iconButtonClass({ kind: "more" }), s.rowMore)} title={title} label="⋯" items={items} testId={testId} />;
+  return <Menu context className={cx(iconButtonClass({ kind: "more" }), s.rowMore)} title={title} name={title} label="⋯" items={items} testId={testId} />;
 }
 
 /**

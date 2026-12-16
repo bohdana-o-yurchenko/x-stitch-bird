@@ -149,7 +149,7 @@ export function colourOrderRows(kind: Kind, refs: readonly string[], stocks: Rea
     const base = { ref, stock, unit, listed: !!listed, missing };
     if (missing > 0 || listed) {
       const n = listed && listed.what !== "fabric" ? listed.n : shopCount(unit, missing, e);
-      todo.push({ ...base, section: "todo", byHand: missing <= 0, n, spare: missing > 0 ? Math.max(0, round(n * unitSize(unit, e) - missing)) : 0 });
+      todo.push({ ...base, section: "todo", byHand: missing <= 0, n, spare: Math.max(0, round(n * unitSize(unit, e) - missing)) });
     }
     if (stock.orderIds.length) way.push({ ...base, section: "way", byHand: false, n: 0, spare: 0 });
   }

@@ -1,0 +1,112 @@
+/* The Ordering view (tables redesign): two sections of rows and the totals. */
+.ordering {
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  container-type: inline-size;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin: 0;
+  padding: 0 46px 0 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface2);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+section:first-child .head {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.count {
+  min-width: 2ch;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.head small {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 0 46px 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.words b {
+  font-size: 13.5px;
+}
+.words small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spare {
+  color: var(--meter);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  white-space: nowrap;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 46px 0 14px;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--panel);
+  font-variant-numeric: tabular-nums;
+}
+.foot span {
+  flex: 1;
+  color: var(--muted);
+  font-size: 12px;
+}
+@container (max-width: 640px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .actions {
+    justify-content: flex-start;
+  }
+  .head small {
+    display: none;
+  }
+}

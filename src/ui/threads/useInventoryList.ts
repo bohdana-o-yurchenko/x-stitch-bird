@@ -18,6 +18,7 @@ import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type Inventor
 import { useChoice } from "./useChoice";
 import { useStashShort } from "../stash/StashSection";
 import { useMode } from "../account/mode";
+import { useRoleKnown } from "../account/useRole";
 import { stashFilters, type StashFilter } from "../stash/stashFilters";
 import { usePlan } from "../projects/useProjects";
 import { useStash } from "../stash/useStash";
@@ -68,7 +69,9 @@ export function useInventoryList(kind: "thread" | "bead") {
   const stashSets = useMemo(() => stashFilters(kind, stash.items, plan, wantsList), [kind, stash.items, plan, wantsList]);
   // design: which patterns use what; stitching: the stash (SPEC §15.79)
   const mode = useMode();
-  const stitching = mode === "stitch" && stash.level !== "none";
+  // (the role not known yet: taken as stitching, so the head has its controls from the first paint)
+  const known = useRoleKnown("stitch");
+  const stitching = mode === "stitch" && known !== "none";
   const byPatterns = inPatterns && !stitching, byStash = stitching ? stashFilter : null;
   // "Only mine" is designing's: stitching, one's own colours are simply in the stash (BACKLOG, dev preview)
   const ownOnly = onlyMine && !stitching;
@@ -76,8 +79,12 @@ export function useInventoryList(kind: "thread" | "bead") {
   const shownView: InventoryView = view === "shopping" && !stitching ? "compact" : view;
   /** The Stash view (BACKLOG B61): stitching, − / + and the amount typed into. */
   const manager = stitching && shownView === "compact" && !!stash.items;
-  /** The Shopping view (BACKLOG B61): what's to buy, on the list, on its way — or the whole catalogue. */
-  const shopping = stitching && shownView === "shopping" && !!stash.items;
+  /** The Ordering view: what's to order and what's on its way. */
+  const shopping = stitching && shownView === "shopping";
+  /** Its rows need the stash, the projects and the list. */
+  const orderReady = !!stash.items && !!plan && !!wants.items;
+  /** The Stash view waits for the stash in its place. */
+  const stashComing = stitching && shownView === "compact" && !stash.items && !stash.failed;
   /** What's to buy of each colour of this kind, for all open projects. */
   const buyByRef = useMemo(() => {
     const by = new Map<string, { short: number; skeins?: number; packs?: number; beads?: number; projects: string[] }>();
@@ -144,7 +151,7 @@ export function useInventoryList(kind: "thread" | "bead") {
   /** A tile's status against the projects. */
   const dot = (id: string) => stockDot(stocks.get(id) ?? noStock(), stashWords(id));
 
-  return { tc, lib, session, isPending, allowed, u, threads, setThreads, failed, setFailed, catalogues, builtIn, brand, setBrand, view, setView, sort, setSort, query, setQuery, onlyMine, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, plan, stash, stashShort, stashWords, dot, stashByRef, stocks, family, setFamily, series, setSeries, uses, setUses, wants, wantsList, stashSets, mode, stitching, byPatterns, byStash, ownOnly, shownView, manager, shopping, buyByRef, keep, loadOwn, mine, items, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickBrand, clearFilters };
+  return { tc, lib, session, isPending, allowed, u, threads, setThreads, failed, setFailed, catalogues, builtIn, brand, setBrand, view, setView, sort, setSort, query, setQuery, onlyMine, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, plan, stash, stashShort, stashWords, dot, stashByRef, stocks, family, setFamily, series, setSeries, uses, setUses, wants, wantsList, stashSets, mode, stitching, byPatterns, byStash, ownOnly, shownView, manager, shopping, orderReady, stashComing, buyByRef, keep, loadOwn, mine, items, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickBrand, clearFilters };
 }
 
 export type InventoryList = ReturnType<typeof useInventoryList>;

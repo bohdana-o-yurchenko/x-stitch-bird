@@ -8,7 +8,7 @@ import { useImportDialog, useStashFile, type StashRead } from "./useStashFile";
 export function StashFileMenu({ kind }: { kind: StashKind }) {
   const f = useStashFile(kind);
   if (f.hidden) return null;
-  return <StashFileMenuView kind={kind} canEdit={f.canEdit} changed={f.changed} file={f.file}
+  return <StashFileMenuView ready={f.ready} kind={kind} canEdit={f.canEdit} changed={f.changed} file={f.file}
     importDialog={f.read && <ImportDialogSection read={f.read} booked={f.booked} onClose={f.closeRead} />}
     onExportPart={f.exportPart} onExportAll={f.exportAll} onPickFile={f.pickFile} onFile={(file) => void f.open(file)} onUndoSitting={f.undoSitting} />;
 }

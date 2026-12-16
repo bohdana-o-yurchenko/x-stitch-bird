@@ -9,8 +9,9 @@ import { ButtonGroup, iconButtonClass, Menu } from "../kit";
 import type { StashRead } from "./useStashFile";
 
 /** ⋯ ▸ this page's part or all of the stash as a CSV; ⋯ ▸ Import; ⋯ ▸ take back the sitting's changes. */
-export function StashFileMenuView({ kind, canEdit, changed, file, importDialog, onExportPart, onExportAll, onPickFile, onFile, onUndoSitting }: {
+export function StashFileMenuView({ ready, kind, canEdit, changed, file, importDialog, onExportPart, onExportAll, onPickFile, onFile, onUndoSitting }: {
   kind: StashKind;
+  ready: boolean;
   canEdit: boolean;
   /** What this sitting changed. */
   changed: number;
@@ -27,8 +28,8 @@ export function StashFileMenuView({ kind, canEdit, changed, file, importDialog, 
   return (
     <>
       <Menu className={iconButtonClass({ kind: "more" })} title={t("fileTitle")} label="⋯" testId="stash-file" items={[
-        { label: t(`export_${kind}`), onClick: onExportPart },
-        { label: t("exportAll"), onClick: onExportAll },
+        { label: t(`export_${kind}`), disabled: !ready, onClick: onExportPart },
+        { label: t("exportAll"), disabled: !ready, onClick: onExportAll },
         ...(canEdit ? [{ label: t("import"), onClick: onPickFile }] : []),
         ...(changed > 0 ? ["-" as const, { label: t("undoSitting", { n: changed }), testId: "undo-sitting", onClick: onUndoSitting }] : []),
       ]} />

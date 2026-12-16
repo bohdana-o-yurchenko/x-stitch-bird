@@ -2,7 +2,7 @@
 
 import type { Plan } from "@/core/projects/plan";
 import type { WantUnit } from "@/core/stash/wants";
-import { cancelOrderOf, getColour, getFabric, receiveOrders, unwant, wantColour, wantFabric, type OrderAmount } from "@/editor/orders";
+import { cancelOrderOf, cancelOrders, changeOrder, getColour, getFabric, receiveOrders, unwant, wantColour, wantFabric, type OrderAmount } from "@/editor/orders";
 import { useChange } from "../projects/changes";
 
 /** The toast of a change: its words (each call site words its own), given the plan after it. */
@@ -18,6 +18,8 @@ export function useOrders() {
   return {
     receive: (ids: string[], say: Say) => run(() => receiveOrders(ids), say),
     cancel: (id: string, say: Say) => run(() => cancelOrderOf(id), say),
+    cancelAll: (ids: readonly string[], say: Say) => run(() => cancelOrders(ids), say),
+    change: (ref: string, kind: "thread" | "bead", unit: string, n: number, say: Say) => run(() => changeOrder(ref, kind, unit, n), say),
     getColour: (how: "order" | "buy", ref: string, kind: "thread" | "bead", amount: OrderAmount, say: Say, forProject?: { id: string; short: number }) =>
       run(() => getColour(how, ref, kind, amount, forProject), say),
     getFabric: (how: "order" | "buy", projectId: string | null, ref: string, w: number, h: number, say: Say, want?: string) =>

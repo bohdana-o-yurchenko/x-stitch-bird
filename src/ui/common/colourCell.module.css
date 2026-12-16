@@ -76,3 +76,11 @@
 .copied {
   color: #2f8a52;
 }
+.swatch.large {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+}
+.swatch.large.round {
+  border-radius: 50%;
+}

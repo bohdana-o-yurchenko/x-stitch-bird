@@ -14,6 +14,7 @@ import { noFabricStock, fabricStocks } from "@/core/stash/views";
 import { countBy } from "../threads/MaterialsNav";
 import { useStashShort } from "../stash/StashSection";
 import { useMode } from "../account/mode";
+import { useRoleKnown } from "../account/useRole";
 import { useStash } from "../stash/useStash";
 import { fabricFilters, type FabricFilter } from "../stash/stashFilters";
 import { usePlan } from "../projects/useProjects";
@@ -82,7 +83,9 @@ export function useFabricList() {
   const wants = useWants();
   const stashSets = useMemo(() => fabricFilters(stash.items, plan, wants.items?.values()), [stash.items, plan, wants.items]);
   // the stash only while stitching (SPEC §15.79)
-  const stitching = useMode() === "stitch" && stash.level !== "none";
+  // (the role not known yet: taken as stitching, so the head has its controls from the first paint)
+  const known = useRoleKnown("stitch");
+  const stitching = useMode() === "stitch" && known !== "none";
   const byStash = stitching ? stashFilter : null;
   // "Only mine" is designing's: stitching, one's own colours are simply in the stash (BACKLOG, dev preview)
   const ownOnly = onlyMine && !stitching;
@@ -99,7 +102,10 @@ export function useFabricList() {
   }, [uses]);
   /** Shopping is stitching's (BACKLOG B61): designing, that view is the compact list. */
   const shownView: InventoryView = view === "shopping" && !stitching ? "compact" : view;
-  const shopping = stitching && shownView === "shopping" && !!stash.items;
+  const shopping = stitching && shownView === "shopping";
+  const orderReady = !!stash.items && !!plan && !!wants.items;
+  /** The Stash view waits for the stash in its place. */
+  const stashComing = stitching && shownView === "compact" && !stash.items && !stash.failed;
   /** By fabric: the projects that lack a piece of it, pieces on the list, pieces on their way. */
   const shopBy = useMemo(() => {
     const by = new Map<string, { lacking: { project: string; name: string; w: number; h: number }[]; wanted: FabricWant[]; coming: FabricStash[] }>();
@@ -142,7 +148,7 @@ export function useFabricList() {
   /** A tile's status against the projects. */
   const dot = (id: string) => stockDot(stocks.get(id) ?? noFabricStock(), stashWords(id));
 
-  return { tc, lib, session, isPending, allowed, u, own, setOwn, failed, setFailed, maker, setMaker, article, setArticle, view, setView, sort, setSort, query, setQuery, onlyMine, setOnlyMine, inPatterns, setInPatterns, usedCount, usedIds, patternOf, stashFilter, setStashFilter, plan, stash, stashShort, stashWords, dot, piecesByRef, stocks, projectNames, family, setFamily, loadOwn, all, items, wants, stashSets, stitching, byStash, ownOnly, shownView, shopping, shopBy, keep, kept, quickOn, makers, articlesOf, inArticle, filtered, shown, clearFilters };
+  return { tc, lib, session, isPending, allowed, u, own, setOwn, failed, setFailed, maker, setMaker, article, setArticle, view, setView, sort, setSort, query, setQuery, onlyMine, setOnlyMine, inPatterns, setInPatterns, usedCount, usedIds, patternOf, stashFilter, setStashFilter, plan, stash, stashShort, stashWords, dot, piecesByRef, stocks, projectNames, family, setFamily, loadOwn, all, items, wants, stashSets, stitching, byStash, ownOnly, shownView, shopping, orderReady, stashComing, shopBy, keep, kept, quickOn, makers, articlesOf, inArticle, filtered, shown, clearFilters };
 }
 
 export type FabricList = ReturnType<typeof useFabricList>;

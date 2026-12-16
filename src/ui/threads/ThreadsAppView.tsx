@@ -11,17 +11,16 @@ import type { CustomColor } from "@/core/pattern/types";
 import { Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import home from "../home/home.module.css";
-import type { BeadStash, StashItem, ThreadStash } from "@/core/stash/stash";
+import type { StashItem } from "@/core/stash/stash";
 import { EmptyPanel } from "./EmptyPanel";
 import { EmptyState } from "../common/EmptyState";
 import { GoTo } from "../stash/StashManager";
 import { ColourStockRow, StockHead } from "../stash/StockRows";
 import { noStock } from "@/core/stash/views";
 import { StashFileMenu } from "../stash/StashFile";
-import { needIn, ShopRow } from "../stash/ShopControls";
+import { ColourOrdering, OrderingSkeleton } from "../stash/Ordering";
 import { Icon } from "../common/Icon";
-import { libraryColor } from "@/core/catalog/catalog";
-import { wantId, wantUnitOf } from "@/core/stash/wants";
+import { wantId } from "@/core/stash/wants";
 import { ColourPanel } from "./ColourPanel";
 import { MaterialsNav } from "./MaterialsNav";
 import { SORTS, VIEWS, type InventorySort } from "./inventoryView";
@@ -52,7 +51,7 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
   const t = useTranslations("threadsPage");
   const tc = useTranslations("common");
   const ts = useTranslations("stash");
-  const { lib, threads, failed, setFailed, builtIn, brand, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, stash, stashWords, dot, stashByRef, stocks, wants, family, setFamily, setSeries, uses, stashSets, stitching, byPatterns, ownOnly, shownView, manager, shopping, buyByRef, editing, setEditing, brandAction, setBrandAction, loadOwn, mine, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickedItem, pool, wide, patternOf, setSheetOpen, panelShown, show, pickBrand, clearFilters, ownOf, save, remove, renameBrand, deleteBrand, brandChoices, byStash } = inv;
+  const { lib, threads, failed, setFailed, builtIn, brand, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, stash, stashWords, dot, stashByRef, stocks, wants, family, setFamily, setSeries, uses, stashSets, stitching, byPatterns, ownOnly, shownView, manager, shopping, orderReady, stashComing, editing, setEditing, brandAction, setBrandAction, loadOwn, mine, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickedItem, pool, wide, patternOf, setSheetOpen, panelShown, show, pickBrand, clearFilters, ownOf, save, remove, renameBrand, deleteBrand, brandChoices, byStash } = inv;
   return (
     <div className={cx(home.page, s.page)}>
       <main className={cx(home.main, s.main)}>
@@ -83,7 +82,7 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
             <section className={s.listSide}>
               <ListHead title={<>{brand ?? t("allBrands")}{inSeries && <span className={s.subtitle}> · {inSeries}</span>}</>} count={shown.length} className={s.listHead}>
                 {/* the Stash view: Go to a number, in the head's free room */}
-                {manager && <GoTo kind={kind} shown={shown} />}
+                {stitching && shownView === "compact" && <GoTo kind={kind} shown={shown} />}
                 <ButtonGroup mode="pressed" className={viewSwitchClass} label={t("view")}>
                   {VIEWS.filter((v) => v !== "shopping" || stitching).map((v) => (
                     <GroupItem key={v} on={shownView === v} onClick={() => setView(v)} testId={`view-${v}`}>
@@ -127,7 +126,7 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
                 skeleton={<>{byPatterns && threads && <Loading>{t("readingPatterns")}</Loading>}{shownView === "gallery" ? <TileGridSkeleton min={130} count={24} /> : <RowsSkeleton rows={14} thumb={26} height={44} lines={1} />}</>}>
                 {() => (
                   <>
-              {(threads || failed) && !shown.length && !(byPatterns && !uses) && (
+              {!shopping && (threads || failed) && !shown.length && !(byPatterns && !uses) && (
                 <EmptyState testId="list-empty"
                   title={ownOnly && threads && !mine.length ? t("emptyTitle") : byPatterns && !usedCount ? t("noneInPatterns") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : t("noMatch")}
                   hint={ownOnly && threads && !mine.length ? t(kind === "thread" ? "empty" : "emptyBeads") : t("noMatchHint")}>
@@ -137,16 +136,15 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
                 </EmptyState>
               )}
               {/* a first visit: the list waits for your own colours, so it doesn't reorder when they come */}
-              {(threads || failed) && shown.length > 0 && <ThreadList items={shown} view={shownView === "shopping" ? "compact" : shownView} picked={pickedItem?.entry.id ?? null} onPick={(i) => show(i.entry)} onDuplicate={(i) => setEditing({ kind, copyOf: ownOf(i.own) ?? asCustom(i.entry) })}
+              {shopping && (threads || failed) && (orderReady
+                ? <ColourOrdering kind={kind} items={shown.map((i) => ({ id: i.entry.id, code: i.entry.code, name: i.entry.name, hex: i.entry.hex, round: i.entry.kind === "bead", label: `${i.entry.brand} ${i.entry.code}` }))} stocks={stocks} wants={wants.items} canEdit={stash.level === "use"} />
+                : <OrderingSkeleton />)}
+              {stashComing && <RowsSkeleton rows={14} thumb={36} height={56} />}
+              {!shopping && !stashComing && (threads || failed) && shown.length > 0 && <ThreadList items={shown} view={shownView === "shopping" ? "compact" : shownView} picked={pickedItem?.entry.id ?? null} onPick={(i) => show(i.entry)} onDuplicate={(i) => setEditing({ kind, copyOf: ownOf(i.own) ?? asCustom(i.entry) })}
                 stash={stash.items ? (i) => stashWords(i.entry.id) : undefined}
                 dot={stitching && stash.items ? (i) => dot(i.entry.id) : undefined}
                 head={manager ? <StockHead what={ts(`what_${kind}`)} /> : undefined}
-                controls={shopping ? (i) => {
-                  const b = buyByRef.get(i.entry.id), e = libraryColor(i.entry.id) ?? i.entry;
-                  const coming = (stashByRef.get(i.entry.id) ?? NONE).find((x) => x.what === kind && x.ordered) as ThreadStash | BeadStash | undefined;
-                  return <ShopRow refId={i.entry.id} kind={kind} lacks={b?.short ?? 0} need={needIn(wantUnitOf(kind, e), b)} projects={b?.projects ?? []} coming={coming} canEdit={stash.level === "use"} />;
-                }
-                  : manager ? (i) => <ColourStockRow entry={i.entry} kind={kind} items={stashByRef.get(i.entry.id) ?? NONE} stock={stocks.get(i.entry.id) ?? noStock()} want={wants.items?.get(wantId(i.entry.id))} canEdit={stash.level === "use"} /> : undefined} />}
+                controls={manager ? (i) => <ColourStockRow entry={i.entry} kind={kind} items={stashByRef.get(i.entry.id) ?? NONE} stock={stocks.get(i.entry.id) ?? noStock()} want={wants.items?.get(wantId(i.entry.id))} canEdit={stash.level === "use"} /> : undefined} />}
                   </>
                 )}
               </AsyncView>

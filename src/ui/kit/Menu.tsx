@@ -132,7 +132,7 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leav
  * `className`: the button's look (`buttonClass()`, `iconButtonClass({ kind: "more" })`…). `context`: a right-click or long
  * press on the button's row (`tr`, `[data-row]`) opens it too.
  */
-export function Menu({ label, title, items, className, reveal, testId, menuTestId, size, context }: { label: ReactNode; title?: string; className?: string; items: MenuItem[]; reveal?: string[] | null; testId?: string; menuTestId?: string; /** lg: every item a touch target. */ size?: "md" | "lg"; context?: boolean }) {
+export function Menu({ label, title, items, className, reveal, testId, menuTestId, size, context, name }: { label: ReactNode; /** The button's name, where its label is a sign (⋯). */ name?: string; title?: string; className?: string; items: MenuItem[]; reveal?: string[] | null; testId?: string; menuTestId?: string; /** lg: every item a touch target. */ size?: "md" | "lg"; context?: boolean }) {
   /** Opened by the user; the guide can also hold it open (`reveal`), and then outside clicks don't close it. */
   const [manual, setManual] = useState<false | "pointer" | "keys">(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -173,6 +173,7 @@ export function Menu({ label, title, items, className, reveal, testId, menuTestI
         type="button"
         className={className ?? buttonClass()}
         title={title}
+        aria-label={name}
         aria-haspopup="menu"
         aria-expanded={open}
         data-testid={testId}

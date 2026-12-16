@@ -92,7 +92,7 @@
   font-weight: 400;
 }
 .unit {
-  width: 34px;
+  min-width: 34px;
   margin-left: 4px;
   color: var(--muted);
   font-size: 12px;
@@ -179,4 +179,25 @@
   color: var(--ink);
   font-size: 11.5px;
   cursor: default;
+}
+
+/* Ordering: the stepper in one frame */
+.boxed {
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  height: var(--control-sm);
+  box-sizing: border-box;
+}
+.boxed .n {
+  border: 0;
+  background: none;
+  padding: 0;
+  width: 34px;
+}
+.boxed .unit {
+  margin: 0 2px 0 0;
+}
+.boxed .step {
+  height: 26px;
 }
