@@ -17,11 +17,14 @@ export class TipsService {
 
   constructor() {
     this.state = TipsService.fresh();
-    void this.reread();
+    void this.refresh();
   }
 
-  /** What the open database has, merged into this one (on start and when the account changes). */
-  private async reread() {
+  /**
+   * What the open database has, merged into this one — on start, on sign-in / out, and before the daily tip (sync may
+   * have brought another device's).
+   */
+  async refresh() {
     const [stored] = await itemsWhenOpen<TipState & { id: string }>("tips").catch(() => []);
     if (!stored) return;
     const { id: _, ...s } = stored;
@@ -84,7 +87,7 @@ export class TipsService {
   async setSignedIn(on: boolean) {
     void on;
     await this.write();
-    await this.reread();
+    await this.refresh();
   }
 
   /** The page is going: write everything now. */

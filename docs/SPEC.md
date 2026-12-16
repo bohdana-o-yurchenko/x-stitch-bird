@@ -2731,7 +2731,7 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   other's), and **signed in, in the account** too: table `user_tips` (migration 008, one row per user, gone with the
   account), `GET` / `PUT` (and `POST`) `/api/tips`. The browser's and the account's merge on sign-in and on every
   save — tips seen and uses are never lost (the larger count of each, not the sum); saved a minute after a change,
-  a couple of seconds after on/off, and when the page goes.
+  a couple of seconds after on/off, and when the page goes. The stored state is read again before the daily tip.
 - **Privacy policy**: says the account keeps tips seen and feature use for the tip of the day, never added to the
   shared counts.
 - Added for 2.5.0: **R** turns a special stitch (turned with ↺ ↻, never with R), Totals' **Ease** and **Tails** (never

@@ -205,3 +205,4 @@
   what's left of each kit colour, added to the stash with Undo.
 - A project's maker picked from the list saves at once; the fabric card has no source chip.
 - Stash view: no table heads; the + amounts biggest first.
+- Seen tips re-read before the daily tip: none shown again after a slow start or one seen on another device.

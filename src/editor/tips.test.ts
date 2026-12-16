@@ -50,4 +50,17 @@ describe("tip of the day's memory", () => {
     });
     expect(tips.state.shown).toMatchObject({ c: 9 });
   });
+
+  it("a tip seen on another device is known after a refresh", async () => {
+    await accountSync.use("u1");
+    const tips = new TipsService();
+    await tips.refresh();
+    await sync();
+    const now = memoryServer.pull(0, 1000).records.find((r) => r.id === "tips")!;
+    const theirs = now.data as unknown as { shown: Record<string, number> };
+    memoryServer.push("tips", "tips", { ...theirs, id: "tips", shown: { ...theirs.shown, d: 7 } } as never, now.rev, ["other"], "other");
+    await sync();
+    await tips.refresh();
+    expect(tips.state.shown).toMatchObject({ a: 5, c: 9, d: 7 });
+  });
 });
