@@ -70,7 +70,7 @@ The stash / projects / shopping work and the mobile view (`dev` after v2.5.1, no
 
 **Before the mobile view**
 - ~~**Library audit** — check the libraries the app uses: no Russian ones !!!~~ Done 2026-12-16: none found, see `docs/library-audit.md`.
-- **B70 Server next to the database — important, don't forget.** Check that Vercel's functions run in the same region
+- DONE **B70 Server next to the database — important, don't forget.** Check that Vercel's functions run in the same region
   as the Neon database (Vercel project settings → Functions → region; Neon project → region). Today it isn't set in
   the code (no `regions` / `preferredRegion`). Every account request pays the distance twice — and B68's sync makes
   more of them. Free to check; if they differ, move the functions' region (audit §19; mobile-plan 1.0). — XS
@@ -82,7 +82,7 @@ The stash / projects / shopping work and the mobile view (`dev` after v2.5.1, no
     later from DMC's skein photos like the other lines.
 - **B68, the description** — describe it in SPEC (its own §15.x): the local database and sync, the sync status,
   offline when installed, the app as one document. — S
-- **B67 Test projects and the stash by real use.** It probably won't be very friendly at first; actual use will show
+- DONE **B67 Test projects and the stash by real use.** It probably won't be very friendly at first; actual use will show
   what to change. — ongoing
 - **B7** The installed app opens `.xbird` / `.oxs` files from the computer — optional, the desktop side of the inbox
   (mobile-plan 2.8) — S

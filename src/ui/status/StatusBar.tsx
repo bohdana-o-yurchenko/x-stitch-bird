@@ -66,8 +66,8 @@ function SaveStatus() {
   const sync = useSyncState();
   // signed out, the draft in this browser is written within a second of every change
   const text = !signedIn ? "savedBrowser" : state === "saving" ? "saving" : state === "full" ? "accountFull" : state === "tooBig" ? "tooBig" : state === "offline" || sync === "offline" ? "offline" : "savedAccount";
-  // offline: the short word (the sync badge beside it says offline and what waits); the whole sentence on hover
-  if (text === "offline") return <span data-guide="saved" data-testid="save-status" title={t("offline")}>{t("savedBrowser")}</span>;
+  // in this browser (signed out, or offline): no word — the sync status beside it says so
+  if (text === "savedBrowser" || text === "offline") return null;
   return <span data-guide="saved" data-testid="save-status">{t(text)}</span>;
 }
 
