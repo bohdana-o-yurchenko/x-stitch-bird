@@ -12,6 +12,20 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: "3.0.2",
+    date: "2026-12-18",
+    uk: [
+      "Виправлено синхронізацію: зміни з інших пристроїв з’являються самі, без перемикання вікон.",
+      "Повідомлення «Усе є на цьому пристрої» більше не з’являється після кожного збереження.",
+      "Safari: схема більше не ламається під час прокручування.",
+    ],
+    en: [
+      "Fixed sync: changes from your other devices now show up on their own, without switching windows.",
+      "The “Everything is on this device” message no longer appears after every save.",
+      "Safari: the chart no longer garbles while panning.",
+    ],
+  },
+  {
     version: "3.0.1",
     date: "2026-12-16",
     uk: [
