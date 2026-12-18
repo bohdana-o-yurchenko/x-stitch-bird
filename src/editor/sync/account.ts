@@ -228,8 +228,17 @@ export function isInstalled(): boolean {
   return window.matchMedia?.("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
 }
 
+/**
+ * While a window is in view it looks for other devices' changes this often (§7.7): two windows side by side (another
+ * browser, the app) never come back into view, so they'd only hear of them on their own next change.
+ */
+export const POLL_EVERY = 60_000;
+
 if (typeof window !== "undefined") {
   window.addEventListener("online", () => state.engine?.wake());
   window.addEventListener("offline", () => state.engine?.poke());
   document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && state.engine?.wake());
+  // a window already in view, clicked into (on a Mac that isn't coming into view): a look at once
+  window.addEventListener("focus", () => state.engine?.poll());
+  setInterval(() => document.visibilityState === "visible" && state.engine?.poll(), POLL_EVERY);
 }

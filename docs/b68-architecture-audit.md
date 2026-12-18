@@ -368,7 +368,9 @@ Tombstones **don't count** toward a kind's `max`, and list routes filter them ou
 
 ### 7.7 The sync cycle — pull, merge, push
 Run by the one tab that holds the Web Lock `xbird-sync` (§13.1 E6): on start, on the `online` event, when the tab comes
-back into view, on **Sync now**, on a back-off timer, and right after a local change (debounced ~0.4 s).
+back into view, on **Sync now**, on a back-off timer, and right after a local change (debounced ~0.4 s); also every
+60 s while a window is in view and when a window gets focus (`poll()`: never cuts a back-off short) — two windows side
+by side never come back into view (2026-12-18).
 
 1. **Pull.** `GET /api/sync/pull?since=<cursor>` → every row of the user with `seq > cursor` (tombstones too), in
    `seq` order, pages of ~1000. The device doesn't work out what changed; the cursor does. While kinds move over one at

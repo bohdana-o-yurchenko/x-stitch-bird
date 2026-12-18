@@ -768,6 +768,18 @@ export class SyncEngine {
       .map(([id, label]) => ({ id, label, at: seen[id]?.at ?? null, pending: seen[id]?.pending ?? 0 })), now);
   }
 
+  /**
+   * The regular look for what other devices changed (§7.7): a cycle now, unless one runs or is already due. Never cuts
+   * a back-off short, nor runs while stopped, offline or resetting (those wait for their own wake). Another tab asks
+   * the one that syncs.
+   */
+  poll() {
+    if (this.closed || this.o.localOnly || this.stopped || this.resetting) return;
+    if (this.running || this.timer !== null || this.failures > 0) return;
+    if (this.o.online && !this.o.online()) return;
+    this.schedule(0);
+  }
+
   /** The browser went offline (or back): the status says so at once. */
   poke() {
     this.statusChanged();
