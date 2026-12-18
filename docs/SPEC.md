@@ -3497,7 +3497,7 @@ Code: `core/stash/transfer.ts`, `editor/stashFile.ts`, `ui/stash/StashFile.tsx`.
 
 ### 15.97 One part for each kind of thing (2026-12-08; BACKLOG B64, B48)
 Code: `src/ui/kit/` (plain parts), `src/ui/common/` (parts that know the app's data). Audit and the list of what each
-part replaced: `docs/b64-audit.md`.
+part replaced: `docs/archive/b64-audit.md`.
 - **The same look and behaviour everywhere**: buttons (default, primary, ghost, danger; md and sm), icon buttons
   (quiet, toolbar, ‹ › pager, ⋯), dropdowns (the browser's own list, the app's look; sm in panels and dialogs, md in a
   page's toolbar), search boxes (focus selects what's typed, ✕ and Esc clear), checkboxes, switches (a setting that
@@ -3517,7 +3517,7 @@ part replaced: `docs/b64-audit.md`.
 
 ### 15.98 Never shifts, always the same (2026-12-08; BACKLOG B65)
 Code: `ui/kit/Async.tsx` (`AsyncView`), `ui/kit/Skeletons.tsx`, `ui/kit/motion.ts` + `motion.module.css`,
-`ui/common/Async.tsx`; test `tests/e2e/layout.spec.ts`, `src/ui/motion.test.ts`. Audit: `docs/b65-audit.md`.
+`ui/common/Async.tsx`; test `tests/e2e/layout.spec.ts`, `src/ui/motion.test.ts`. Audit: `docs/archive/b65-audit.md`.
 - **Nothing moves when something comes**: while a list, a page or a panel loads, its place shows grey shapes of what's
   coming (tiles, rows, a table, cards) at their size; the content fades in over them. The editor draws its whole bar
   (with the toolbar's second row when needed) before its first paint. Pages keep the scrollbar's lane.
@@ -3676,7 +3676,7 @@ alone (§15.88). Not amounts: nothing is shared between projects, so nothing is 
 
 ### 15.106 The tables redesign: stash, ordering, project materials, finishing, replacing (2026-12-16; BACKLOG, release plan 4–6)
 One table language everywhere. Where it says otherwise than §15.70–15.105, this section holds. Plan and mockups:
-`REDESIGN-TABLES-PLAN.md`, `mockups/*-tables-2.html`; deviations: `REDESIGN-TABLES-PROGRESS.md`.
+`archive/REDESIGN-TABLES-PLAN.md`, `mockups/*-tables-2.html`; deviations: `archive/REDESIGN-TABLES-PROGRESS.md`.
 
 **Shared.** One dot (`✓` in hand · `→` on its way · `!` short · `–` free · `+` listed by hand; theme colours, never red /
 green) and one meter (in hand solid, on its way hatched, the whole bar = what open projects need: stitching, paused,

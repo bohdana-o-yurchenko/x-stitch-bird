@@ -5,7 +5,7 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const UI = join(__dirname);
-/** Kept on purpose (docs/b65-audit.md): the finished project's celebration — a one-off, its own bounce. */
+/** Kept on purpose (docs/archive/b65-audit.md): the finished project's celebration — a one-off, its own bounce. */
 const ALLOWED_KEYFRAMES = new Set(["projects/projects.module.css:celebrateIn", "projects/projects.module.css:celebratePop"]);
 
 function cssFiles(dir: string): string[] {

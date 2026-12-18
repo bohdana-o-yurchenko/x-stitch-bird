@@ -108,10 +108,10 @@
 - **B64 / B48** One part for each kind of thing (SPEC §15.97): buttons, dropdowns, pick-or-type fields (the brand
   field everywhere — B48), search boxes, checkboxes and switches, button groups and tabs, menus, dialogs, folds, cards,
   tables, the brands' column, placeholders, loaders, previews, toasts and tags come from `src/ui/kit/`; menus and
-  dialogs work from the keyboard; motion tokens defined for B65. Audit: `docs/b64-audit.md`.
+  dialogs work from the keyboard; motion tokens defined for B65. Audit: `docs/archive/b64-audit.md`.
 - **B65** Never shifts, always the same (SPEC §15.98): every page keeps its shape while it loads (skeletons of what's
   coming), says when it couldn't load with Try again, and every dialog, menu, popover, toast and fold comes and goes
-  with the one set of animations; layout shift measured 0 on every page (an e2e test). Audit: `docs/b65-audit.md`.
+  with the one set of animations; layout shift measured 0 on every page (an e2e test). Audit: `docs/archive/b65-audit.md`.
 - One **date field**: a calendar of the app's own on every date (Log a day, New project, Diary, Admin); My stats by
   month — a calendar with each day's pictures; the toast's Undo readable on light themes.
 - New project's first step as one list of ways (kit `Choices`); a project with nothing to buy has no empty *What to buy*
@@ -191,7 +191,7 @@
   fabric in the editor shows its colour.
 - **B57**: the checklist looks like the other tables on the project page; the fabric row of a custom item fixed.
 
-**2026-12-16** (released in v3.0.0; plan: `REDESIGN-TABLES-PLAN.md`, SPEC §15.106)
+**2026-12-16** (released in v3.0.0; plan: `archive/REDESIGN-TABLES-PLAN.md`, SPEC §15.106)
 - **Notes** (release plan 4, its notes half): one note per floss colour, bead colour or fabric — its own record, kept
   when the stash is emptied, synced, in the stash CSV (not in `.xbird`); in the panel, above *More about*, and in the
   Stash and Ordering rows.

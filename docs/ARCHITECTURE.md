@@ -1292,7 +1292,7 @@ shows only the bar, dialogs and toasts. `loadPattern` ends it; when no dialog is
   `Tile`/`TopCard` (`common/Tiles.tsx`), `EmptyState` + `Bird`, `NotFound`, `PageToast`, `Toasts`; `threads/MaterialsNav.tsx` on `Tree`. A lint rule
   (`no-restricted-syntax`, `eslint.config.mjs`) refuses raw `<select>`, `<table>`, `<details>`, `<datalist>`,
   checkbox / radio / search / number inputs and the roles switch, menu, tablist, tree, combobox outside the kit (no
-  exceptions today; one would need an `eslint-disable` comment saying why, and a line in `docs/b64-audit.md`).
+  exceptions today; one would need an `eslint-disable` comment saying why, and a line in `docs/archive/b64-audit.md`).
 - **Waiting, failing, moving (B65)**: `AsyncView` (kit) / `Async` (common, with "Try again") is the one way to show
   something loaded: skeleton → error with retry → empty → content (fades in). Skeleton shapes in `kit/Skeletons.tsx`;
   stores that load from the account have `reload()` (projects, stash, wants). Motion: `kit/motion.module.css` (popIn/Out,

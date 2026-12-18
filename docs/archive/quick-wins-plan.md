@@ -35,7 +35,7 @@ Deviations from the plan, on purpose:
 **Read before coding**
 - `CLAUDE.md` (UI rules §1–§6) and `AGENTS.md`: this Next.js (16.4) differs from what you know — read
   `node_modules/next/dist/docs/` before touching routes, layouts, route handlers or rendering.
-- `docs/b69-audit.md` → "Guardrails for the agent implementing this plan" and "Offline and the installed app". Those
+- `docs/archive/b69-audit.md` → "Guardrails for the agent implementing this plan" and "Offline and the installed app". Those
   rules hold here too (no second data path, no `eslint-disable`, no `.only`/skip, no raised time budgets, frozen
   fixtures stay frozen, never edit `index.html`).
 - SPEC sections cited per item. When an item changes behaviour, update its SPEC section in the same commit.
@@ -471,7 +471,7 @@ it in RELEASING.md: install from the production domain only).
 
 **Step 3 — verify on a fresh preview deploy** (ask before deploying if it's not the `offline-first` preview):
 install → wait for "works offline now" (QW7) → offline → every page opens, both languages, the editor edits.
-Write the result in `docs/b69-audit.md` "Found while implementing" and here.
+Write the result in `docs/archive/b69-audit.md` "Found while implementing" and here.
 
 **Files:** `src/app/sw-app.js/route.ts`, `src/server/offlineAssets.ts`, `src/ui/install/serviceWorker.ts`,
 `src/ui/install/offline.ts`, `src/proxy.ts` (matcher already skips dotted paths — confirm), `next.config.*`,

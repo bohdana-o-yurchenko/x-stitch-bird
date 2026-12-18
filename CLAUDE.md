@@ -44,7 +44,7 @@ Important:
 
 # UI rules — every new screen, panel, dialog and list
 
-These come from `docs/b64-audit.md` (one shared part per kind of thing) and `docs/b65-audit.md` (never shifts, always the
+These come from `docs/archive/b64-audit.md` (one shared part per kind of thing) and `docs/archive/b65-audit.md` (never shifts, always the
 same, every wait handled one way). Follow them in new code and when touching old code. The why and the history are in
 those audits and SPEC §15.97–15.99.
 

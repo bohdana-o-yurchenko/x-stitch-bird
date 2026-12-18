@@ -47,6 +47,28 @@ ALSO show the change dialog NOT ONLY in the editor
 
 Decided 2026-12-16, after v3.0.1. The bugs below **must** make it; the mobile view is the release's main feature.
 
+### First: B72. Rewrite `ARCHITECTURE.md` as the map of the code today — S
+Checked 2026-12-18: about half of it is out of date. Rewrite it as a short map of the code as it is now, about 400
+lines instead of 1,300. The old text stays in git history.
+- **Still accurate (check against the code, then carry over):** §5 (the editor's store and history), §6.1–6.7
+  (extension points), §7–§11 (domain notes, canvas look, stitch types, calculator, i18n), §14 (where each editor
+  feature lives), "Speed and extension points".
+- **Outdated, write again:**
+  - The intro still calls it a "plan, 2026-11-14".
+  - §3 folder tree (from 2026-11-30) is missing:
+    - in `core/`: `changes`, `sync`, `stash`, `projects`, `fabrics`, `items`, `inbox`, `notes`, `access`, `nav`, `text`
+    - in `ui/`: `kit`, `mobile`, `projects`, `stash`, `fabrics`, `admin`, `charts`
+    - the service workers (`app/sw.js`, `sw-app.js`) and `proxy.ts`
+    - the new `persistence/` and `server/` files: `ownerDb`, `syncApi`, `items`, `sync`, `access`, `push`, `gate`
+  - §2 levels and import rules: take them from `eslint.config.mjs`, including the kit rule.
+  - §6.8 and §13 describe the old browser + `/api` setup. Since B68 it is local-first: one local database per owner,
+    the change registry (`core/changes`), the sync engine and its routes, the offline service worker.
+  - The UI rules are missing: the `ui/kit` / `ui/common` split (B64); thin UI, with one `use*.ts` hook per screen and
+    layout-only `*View.tsx` components, checked by `ui/thin.test.ts`; the mobile view and `useFormFactor`.
+- **Drop:** the plan framing, §15 (migration plan), §17 (build log, about 170 lines).
+- Done when the README, the head of this file, `.claude/HANDOFF.md` and the comment in `eslint.config.mjs` point to
+  `docs/ARCHITECTURE.md` and describe what is there.
+
 ### Must: bugs found after v3.0
 0. in editor i get bombarded with 'everything is loaded. the app works offline' snackbars. the whole update and load process needs testing and rework. 
 the upload looks like it takes 3 different reloads. and it sjould only be one. remove the snackbar after each update with the server. 
