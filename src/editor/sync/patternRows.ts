@@ -1,6 +1,7 @@
 import { account, accountList, accountPatternApi, accountRevs, createPersistence, localPatterns, patternEvents, patternOwnerNow, patternsReady, type Persistence } from "@/persistence";
 import type { PatternFile } from "@/core/formats/json/serialize";
 import type { SyncPattern } from "@/core/sync/records";
+import { accountNewer } from "./accountNewer";
 
 /*
  * The pull's pattern rows on this device (B69 H3). Patterns keep their own protocol — whole documents, revisions, the
@@ -34,8 +35,7 @@ export async function applyPatternRows(user: string, rows: readonly SyncPattern[
       const entry = row.summary as Parameters<typeof accountList.put>[0] | undefined;
       if (!entry) continue;
       accountList.put(entry);
-      const at = here.get(row.id);
-      if (!accountRevs.get(row.id)?.pending && (at === undefined || at < entry.updatedAt)) stale = true;
+      if (accountNewer(here.get(row.id), accountRevs.get(row.id), { rev: row.rev, updatedAt: entry.updatedAt })) stale = true;
       continue;
     }
     accountList.remove(row.id);

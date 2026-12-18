@@ -48,15 +48,18 @@ export function useSyncState(): Status["state"] | null {
   return useStatus(engine)?.state ?? null;
 }
 
-/** The installed app's full download (B68 §15): its progress, and one toast when everything is here. */
+/**
+ * The installed app's full download (B68 §15): its progress, and one toast when everything is here the first time —
+ * never for the catch-ups after a sync or a start.
+ */
 export function useBackfill(): BackfillState {
   const t = useTranslations("sync");
   const b = useSyncExternalStore(backfill.subscribe, backfill.get, backfill.get);
   const was = useRef(b.phase);
   useEffect(() => {
-    if (b.phase === "done" && was.current === "running" && b.fetched > 0) showToast(t("backfillDone"));
+    if (b.phase === "done" && was.current === "running" && b.first) showToast(t("backfillDone"));
     was.current = b.phase;
-  }, [b.phase, b.fetched, t]);
+  }, [b.phase, b.first, t]);
   return b;
 }
 /**

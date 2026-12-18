@@ -22,6 +22,8 @@ export interface CloudSummary {
   h: number;
   designer?: string;
   updatedAt: number;
+  /** The account's revision of it: a device that has this one (its own save, come back) doesn't fetch it again. */
+  rev?: number;
   hasPreview: boolean;
   /** Which preview it has (its content's hash): its link is cached for good under it (B68 §19 W4). */
   previewVersion?: string;
@@ -45,7 +47,7 @@ const MAX_DOC = 20_000_000;
 /** The account's patterns, newest first; `ids`: only these (the pull's rows). */
 export async function listPatterns(userId: string, ids?: string[]): Promise<CloudSummary[]> {
   const rows = await sql`
-    select p.id, p.name, p.w, p.h, p.designer, p.preview_key, p.updated_at, p.stats, p.header, octet_length(p.doc::text) as bytes,
+    select p.id, p.name, p.w, p.h, p.designer, p.preview_key, p.updated_at, p.rev, p.stats, p.header, octet_length(p.doc::text) as bytes,
       coalesce(jsonb_array_length(p.refs), 0) + (case when p.underlay is null then 0 else 1 end) as photo_count,
       (select coalesce(sum(i.size), 0)::bigint from pictures i join picture_uses w on w.user_id = i.user_id and w.picture_id = i.id
         where i.user_id = p.user_id and w.owner_kind = 'pattern' and w.owner_id = p.id) as photo_bytes,
@@ -54,7 +56,7 @@ export async function listPatterns(userId: string, ids?: string[]): Promise<Clou
     order by p.updated_at desc`;
   // (saved before figures and headers were kept: filled in once by backfillHeaders, never here)
   return rows.map((r) => ({
-    id: r.id, name: r.name, w: r.w, h: r.h, ...(r.designer ? { designer: r.designer } : {}), updatedAt: new Date(r.updated_at).getTime(), hasPreview: !!r.preview_key,
+    id: r.id, name: r.name, w: r.w, h: r.h, ...(r.designer ? { designer: r.designer } : {}), updatedAt: new Date(r.updated_at).getTime(), rev: Number(r.rev), hasPreview: !!r.preview_key,
     ...(r.preview_key && { previewVersion: previewVersion(r.preview_key as string) }),
     ...(r.stats && { details: { ...(r.stats as PatternStats), bytes: Number(r.bytes), photos: { count: Number(r.photo_count), bytes: Number(r.photo_bytes) }, versions: r.versions as number } }),
     ...(r.header && (r.header as PatternHeader).uses && { header: listingOf(r.header as PatternHeader) }),

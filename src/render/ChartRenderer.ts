@@ -111,6 +111,12 @@ export class ChartRenderer {
   private tickTimer: ReturnType<typeof setTimeout> | null = null;
   private layer: LayerCanvas;
   private lg: CanvasRenderingContext2D;
+  /**
+   * The other copy of the cached chart: panning copies the chart into it, moved, and the two swap. Never a canvas drawn
+   * onto itself — Safari garbles that (the chart broke while panning until a zoom drew it all again).
+   */
+  private spare: LayerCanvas;
+  private sg: CanvasRenderingContext2D;
   private key: ContentKey | null = null;
   private tracker = new ContentTracker();
 
@@ -118,14 +124,16 @@ export class ChartRenderer {
     this.g = canvas.getContext("2d")!;
     this.layer = makeLayer();
     this.lg = this.layer.getContext("2d") as CanvasRenderingContext2D;
+    this.spare = makeLayer();
+    this.sg = this.spare.getContext("2d") as CanvasRenderingContext2D;
   }
 
   resize(width: number, height: number, dpr: number) {
     this.width = width;
     this.height = height;
     this.dpr = dpr;
-    this.canvas.width = this.layer.width = Math.round(width * dpr);
-    this.canvas.height = this.layer.height = Math.round(height * dpr);
+    this.canvas.width = this.layer.width = this.spare.width = Math.round(width * dpr);
+    this.canvas.height = this.layer.height = this.spare.height = Math.round(height * dpr);
     this.key = null;
     this.draw();
   }
@@ -185,12 +193,13 @@ export class ChartRenderer {
         this.tracker.reset(s.pattern);
         return this.paint(s, all);
       }
-      const lg = this.lg;
-      lg.save();
-      lg.setTransform(1, 0, 0, 1, 0, 0);
-      lg.globalCompositeOperation = "copy";
-      lg.drawImage(this.layer as CanvasImageSource, Math.round(ddx), Math.round(ddy));
-      lg.restore();
+      const sg = this.sg;
+      sg.save();
+      sg.setTransform(1, 0, 0, 1, 0, 0);
+      sg.globalCompositeOperation = "copy";
+      sg.drawImage(this.layer as CanvasImageSource, Math.round(ddx), Math.round(ddy));
+      sg.restore();
+      [this.layer, this.spare, this.lg, this.sg] = [this.spare, this.layer, sg, this.lg];
       // under the rulers the image holds no chart (they cover it): moved into view, it's drawn with the strip
       const R = this.theme.rulers.size;
       if (dx > 0) this.paint(s, { x: 0, y: 0, w: R + dx, h: this.height });

@@ -2,6 +2,8 @@ import { account, accountPatternApi, accountPictureApi, accountRevs, createPersi
 import { connection, metered, pictureStep, room, type PictureChoice } from "./pictureChoice";
 import type { PatternFile } from "@/core/formats/json/serialize";
 import type { SyncEngine } from "./engine";
+import { accountNewer } from "./accountNewer";
+import { THUMBS_CACHE } from "@/core/storageKey";
 
 /*
  * The installed app's full download (B68 §15.3, P0–P4): everything of the account on this device, so it works offline
@@ -23,6 +25,8 @@ export interface BackfillState {
   failed: number;
   /** Something was downloaded in this run (the first time on this device, or changes since). */
   fetched: number;
+  /** This run finished the first full download on this device (said once: the later runs only catch up). */
+  first?: boolean;
   /** The pictures wait for an answer (this many bytes of them aren't here): Now, On Wi-Fi, Only when opened. */
   asking?: number;
   /** Pictures left online because this device has no room for them. */
@@ -36,6 +40,9 @@ const set = (next: Partial<BackfillState>) => {
   state = { ...state, ...next };
   listeners.forEach((l) => l());
 };
+
+/** Set once everything of the account has been on this device (patternBooks: per account). */
+const COMPLETE = "backfillComplete";
 
 /** At most this many downloads at once. */
 const PARALLEL = 3;
@@ -86,11 +93,22 @@ function firstPull(engine: SyncEngine, mine: number): Promise<void> {
   });
 }
 
+/** A pattern's thumbnail the service worker has kept (sw-app.js keeps them by their full address). */
+async function thumbKept(url: string): Promise<boolean> {
+  try {
+    const cache = await globalThis.caches?.open(THUMBS_CACHE);
+    return !!(await cache?.match(new URL(url, location.href).href));
+  } catch {
+    // (no saved copies to look in: fetched, as before)
+    return false;
+  }
+}
+
 async function go(mine: number, engine: SyncEngine) {
   const p = (persistence ??= createPersistence());
   // the account's routes answer only once this page knows it's signed in (the engine's person is)
   account.signedIn = true;
-  set({ phase: "running", done: 0, total: 0, failed: 0, fetched: 0, asking: undefined, noRoom: undefined });
+  set({ phase: "running", done: 0, total: 0, failed: 0, fetched: 0, first: undefined, asking: undefined, noRoom: undefined });
   let done = 0, failed = 0, fetched = 0;
   const step = (got: "here" | "fetched" | "failed") => {
     // a run stopped (offline, a new one): what's still finishing doesn't move this one's count
@@ -118,11 +136,7 @@ async function go(mine: number, engine: SyncEngine) {
   });
 
   // P2 + P3: every pattern file not here, or older here than the account's (never over changes not sent yet)
-  const stale = (x: { id: string; updatedAt: number }) => {
-    const mineAt = here.get(x.id);
-    if (accountRevs.get(x.id)?.pending) return false;
-    return mineAt === undefined || mineAt < x.updatedAt;
-  };
+  const stale = (x: { id: string; rev?: number; updatedAt: number }) => accountNewer(here.get(x.id), accountRevs.get(x.id), x);
   const byId = new Map(list.map((x) => [x.id, x]));
   const inUse = new Set([...manifest.inProgress, ...manifest.recent]);
   // what's in use first (§15.3 P2), then the newest
@@ -159,7 +173,10 @@ async function go(mine: number, engine: SyncEngine) {
   // P3: thumbnails — asked through the service worker, which keeps them (sw-app.js)
   const thumbs = pool(withPreview, async (x) => {
     if (!navigator.serviceWorker?.controller) return step("here");
-    const ok = await tries(mine, async () => ((await fetch(accountPatternApi.previewUrl(x.id, x.previewVersion))).ok ? true : null));
+    const url = accountPatternApi.previewUrl(x.id, x.previewVersion);
+    // kept already (each address names its picture's version): here, not fetched again
+    if (await thumbKept(url)) return step("here");
+    const ok = await tries(mine, async () => ((await fetch(url)).ok ? true : null));
     step(ok ? "fetched" : "failed");
   });
 
@@ -219,7 +236,10 @@ async function go(mine: number, engine: SyncEngine) {
 
   await Promise.all([records, docs, thumbs, pics]);
   if (mine !== run) return;
-  set({ phase: failed ? "failed" : "done", done: total(), total: total(), failed, fetched });
+  // the first whole download here, kept per account on this device (a device that had it all before: nothing fetched)
+  const first = !failed && fetched > 0 && !patternBooks.get<boolean>(COMPLETE);
+  if (!failed) patternBooks.set(COMPLETE, true);
+  set({ phase: failed ? "failed" : "done", done: total(), total: total(), failed, fetched, first });
 }
 
 export const backfill = {

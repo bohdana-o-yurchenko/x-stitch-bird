@@ -27,10 +27,11 @@ export const BOOK_KEYS = ["accountRevs", "pictureSync", "editedPattern"] as cons
 /**
  * …and the account's alone, never moving to another owner: its list as last read (B69 M9), what was answered about
  * downloading its pictures here (M8), its room as last read and the pictures on their way to it (quick wins QW5), and
- * the deletes the account hasn't heard of yet (mobile plan 1.2).
+ * the deletes the account hasn't heard of yet (mobile plan 1.2), and that all of it has been here once (its full
+ * download, B68 §15: said only that first time).
  */
-export type BookKey = (typeof BOOK_KEYS)[number] | "accountList" | "pictureChoice" | "accountUsage" | "roomLedger" | "pendingDeletes";
-const LOADED: readonly BookKey[] = [...BOOK_KEYS, "accountList", "pictureChoice", "accountUsage", "roomLedger", "pendingDeletes"];
+export type BookKey = (typeof BOOK_KEYS)[number] | "accountList" | "pictureChoice" | "accountUsage" | "roomLedger" | "pendingDeletes" | "backfillComplete";
+const LOADED: readonly BookKey[] = [...BOOK_KEYS, "accountList", "pictureChoice", "accountUsage", "roomLedger", "pendingDeletes", "backfillComplete"];
 /** `meta` key recording that `stitchwork` was moved in: what it held, and a mark of each thing copied. */
 export const MOVED_KEY = `${OLD_DB_NAME}Moved`;
 

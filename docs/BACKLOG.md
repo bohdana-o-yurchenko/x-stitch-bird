@@ -29,6 +29,21 @@ publishes no colour lists at all — so the reply decides B25's Kreinik colours 
 Decided 2026-12-16, after v3.0.1. The bugs below **must** make it; the mobile view is the release's main feature.
 
 ### Must: bugs found after v3.0
+0. in editor i get bombarded with 'everything is loaded. the app works offline' snackbars. the whole update and load process needs testing and rework. 
+the upload looks like it takes 3 different reloads. and it sjould only be one. remove the snackbar after each update with the server. 
+1. one more : in safari. in downloaeed app. when i tried adding some 1-cell smyrna - after changes the whole pattern got broken. it is a glitch in rendereing. cus the pattern got fixed after a couple of secconds by itself. but it's a concerning bug
+update : the zoom-in zoom out fixes the bug. the bug happens even when i simply navigate around the grid. even when the schema has no specifal stithes. the artifacts get fixed by zomm in zoom out . seems like it reproduces in safari only. 
+2. also the app mistakenly sais that new version of app got downloaded. there was no new version of app. nothing to update or download. reproduces in safari.
+   **Findings (2026-12-18, not fixed yet):** the toast is `sync.updateSaved` (`useSync.ts` `useOfflineCopy`), shown on
+   the full worker's `sw-saved` with `update: true`. That flag means only "a full worker was already active" when this
+   one installed (`serviceWorker.ts`, the install handler) — never "a version other than the one running". The worker
+   already sends its `version` in every message (`tell`); the page doesn't compare it (it doesn't know its own build id).
+   Likely causes: (a) any deploy is a new build — docs-only commits too (new `BUILD_ID`) — and the Safari Dock app keeps
+   its own copy, apart from Chrome's, so it fetches each deploy itself (e.g. v3.0.0 → v3.0.1 on 12-16): true, but feels
+   false; (b) Safari installing the same build again — unconfirmed. To pin it: when it showed, and whether a deploy had
+   just gone out. Fix: give the page its build id (next.config `env`); same version → no toast, the new copy takes over
+   quietly; a different one → as now. Maybe also skip docs-only deploys (Vercel ignored build step).
+2. when i select a special stitch in key - the 'size' selector changes for the 'rotation' selector. but if i choose an eraser - i expect the size be back. instead it's still the rotation 
 1. **Sync after two devices worked offline** (found 2026-12-16) — two devices change things offline, then go online.
    Each lists the other's changes as waiting (the sync panel's device list), but they don't arrive, and there is no
    button to push it along. First find out which it is: they really don't arrive (no pull on reconnect, a stuck cursor
@@ -61,6 +76,10 @@ Decided 2026-12-16, after v3.0.1. The bugs below **must** make it; the mobile vi
 7. also i am forced to mark the note on the project statuses on every new device. so the tips are not properly saved after all. 
 8. lol. the patterns page has the same layout as projects (3 items 'in focus') yet it never shows more than one
 
+- **B68 019** (the plan is `docs/b68-architecture-audit.md` §8) — after a release with no old clients left: drop
+  `threads`, `user_specials`, `user_presets`, `reader_checks`, `user_tips` and their wrapper routes. Breaks old tabs
+  only — **ask first**; a MAJOR note.
+- 
 ### Left from the v3.0 deploy (RELEASING, migrations 011–012)
 - If not done yet: **5** backfill headers (`POST /api/admin/backfill` as admin until `left` is 0) · **6** roles (give
   yourself *stitch* on the admin page, then whoever else should have it) · **7** sign in on two devices, edit, see it
@@ -107,29 +126,26 @@ audit's §2 is ticked.
 - **B9** More sections on the account page — S–M
 
 **Bigger features**
+- **B25** More thread brands — now asked for: **all Kreinik lines and every DMC type** (details below). — L in total
+- **B59** **More icons**, matching Pattern Maker; `.oxs` export that keeps them so other apps show them. — M
+- **B29** Each stitch kind as one "card" (code only) — M
+- **B71** **Fancy fabrics**: patterned fabrics, vintage fabrics and opalescent fabrics; also **Thieffry** and **Permin** fabrics — L
+- 
 - **B8** More chart checks — S–M
 - **B6** Charm-shaped icons for Mill Hill Treasures — S
-- **B59** **More icons**, matching Pattern Maker; `.oxs` export that keeps them so other apps show them. — M
+- **B26** Specialty stitches beyond fixed blocks — L
 - **B60** **Floss and bead matching rework**: use existing conversion tables between brands; for beads, draw the bead
   with its finish (matte, metallic, …) instead of a flat colour. — M–L
-- **B25** More thread brands — now asked for: **all Kreinik lines and every DMC type** (details below). — L in total
 - **B27** Stash: what's left from the plan (fast entry, "have equivalent", locations) — M
 - **B17** Backstitch outline between colours — M
 - **B18** Text / alphabet tool — M
-- **B29** Each stitch kind as one "card" (code only) — M
 - **B31** Opening a big pattern without a pause (code only) — M
-- **B26** Specialty stitches beyond fixed blocks — L
-- **B71** **Fancy fabrics**: patterned fabrics, vintage fabrics and opalescent fabrics; also
-  **Thieffry** and **Permin** fabrics — L
 - **B19** Read-only share links — M, but needs a privacy decision first
 
 **Big reworks**
 - **B62 Billing** (the rest of B62; built: SPEC §15.95) — payments for Pro: the provider (UAH and foreign cards,
   recurring), the FOP setup, the pages to pay and cancel; payments only set the `account_plans` row (§15.68). A short
   pricing section on the landing page once Pro can be bought. Pro's longer version history (~3 months) still to do. — L
-- **B68 019** (the plan is `docs/b68-architecture-audit.md` §8) — after a release with no old clients left: drop
-  `threads`, `user_specials`, `user_presets`, `reader_checks`, `user_tips` and their wrapper routes. Breaks old tabs
-  only — **ask first**; a MAJOR note.
 - **B66 Bird pictures.** A finished-project animation (a custom gif), a bird for empty pages, a bird for error
   pages. Needs the drawings first. — M
 
