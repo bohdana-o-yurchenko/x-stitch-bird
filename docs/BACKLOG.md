@@ -22,6 +22,25 @@ Rainbow Gallery"), so one email for both. Ask to use their colour lists and scre
 NOTICE.md). Kreinik's site terms forbid reusing its content commercially without written consent, and Rainbow Gallery
 publishes no colour lists at all — so the reply decides B25's Kreinik colours and all of Rainbow Gallery.
 
+
+
+audit :
+audit the sync and async model 
+the tips still do not get saved in my account. 
+i need to skip them every time open the app on new device even when i'm logged in. 
+need to write the full design for the web also. 
+
+define the repeating ui elements. create a lib of elements. 
+elevate the design for BOTH web and mobile. 
+
+aligh the code with the shared lib of componetns. 
+align the ui with new design. 
+
+audit the ui / core split once again. 
+
+
+ALSO show the change dialog NOT ONLY in the editor 
+
 ---
 
 ## 1. Next release — v3.1: the mobile view
