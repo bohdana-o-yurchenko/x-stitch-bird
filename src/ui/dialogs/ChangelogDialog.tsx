@@ -10,7 +10,7 @@ import { formatDate } from "../kit";
 
 export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? CHANGELOG[0]!.version;
 
-/** The version whose notes this browser has seen; "What's new" opens once after an update (docs/RELEASING.md). */
+/** The version whose notes this browser has seen; "What's new" opens once after an update (.claude/skills/release/RELEASING.md). */
 const SEEN_KEY = "seenVersion";
 
 /** Release notes, newest first; `since`: only what is new after that version (shown after an update). */

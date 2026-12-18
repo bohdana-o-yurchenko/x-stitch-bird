@@ -831,10 +831,10 @@ from **☰ ▸ Quick start guide** (uk: "Як зробити перенабір"
 - **App version** = `package.json` `version` (semver). **☰ ▸ What's new** lists the user-facing release notes
   (`src/core/release/changelog.ts`, uk + en). It opens by itself once after an update (`stitchwork.seenVersion` older
   than the app's version); brand-new users don't get it (the intro guide instead). Release steps:
-  `docs/RELEASING.md`.
+  `.claude/skills/release/RELEASING.md`.
 - **.xbird format version** — every downloaded file has `"xbird": 1` (`XBIRD_VERSION`); files without it are 1. A file
   with a higher number (from a newer app) is refused with "made by a newer version — reload the page". Breaking
-  changes need a version bump plus a migration step — see `docs/RELEASING.md` "Compatibility rules".
+  changes need a version bump plus a migration step — see `.claude/skills/release/RELEASING.md` "Compatibility rules".
 
 ### 9.6 Image store (new app, 2026-11-14)
 The single-file app kept pictures as base64 data URLs inside its records (reference windows: photo and marks), so

@@ -18,31 +18,15 @@ for people who used an older version; brand-new users get the quick-start guide 
 
 ## Steps
 
-1. On `dev`, finish and check: `pnpm check` (types, lint, unit tests) and `pnpm test:e2e`.
-   If the places the help pictures show have changed, retake them against a running app:
-   `HELP_BASE=http://localhost:3000 node scripts/help-shots.mjs` (or only some: `… help-shots.mjs new types`).
-2. Bump `version` in `package.json`.
-3. Add the release notes at the **top** of `src/core/release/changelog.ts`: the same version, today's date
-   (YYYY-MM-DD), and short user-facing lines in **both** `uk` and `en` (same number of lines). Write for stitchers —
-   what they can do now — not how it was built. A unit test fails if the newest entry doesn't match `package.json`.
-4. Commit: `git commit -am "Release v1.1.0"`.
-   New database migrations (`db/migrations/*.sql`) go to production **before** the push: with the production
-   connection string from Vercel in the environment (never in a file),
-   `DATABASE_URL_UNPOOLED='…' node scripts/db/migrate.mjs` — it names the host, then rerun with `--target <that host>`.
-   Day to day, `.env.local` holds the Neon `dev` branch only (`.env.example`).
-5. Publish:
-   ```sh
-   git push origin dev
-   git checkout main && git merge --ff-only dev
-   git tag -a v1.1.0 -m "v1.1.0"
-   git push origin main --follow-tags
-   git checkout dev
-   ```
-   Optional GitHub release page: `gh release create v1.1.0 --title "v1.1.0" --notes "…"` (or from the tag on GitHub).
-6. Vercel deploys `main`. Open the site: **Menu ▸ What's new** shows the new version.
-7. One-offs after a deploy, when the release has them: **patterns' headers** (B68 step A, with migration 015) — signed
-   in as an admin, `fetch("/api/admin/backfill", { method: "POST" }).then((r) => r.json())` in the site's console,
-   again until `left` is 0 (a batch of 50 a call; running it more changes nothing).
+The release itself is the `release` skill (`SKILL.md` next to this file; `/release` in Claude Code). This file keeps
+what the skill and day-to-day work both need: versions, one-offs, compatibility rules.
+
+## One-offs after a deploy
+
+When the release has them:
+- **Patterns' headers** (B68 step A, with migration 015) — signed in as an admin,
+  `fetch("/api/admin/backfill", { method: "POST" }).then((r) => r.json())` in the site's console, again until `left`
+  is 0 (a batch of 50 a call; running it more changes nothing).
 
 ## Compatibility rules (.xbird files and browser storage)
 

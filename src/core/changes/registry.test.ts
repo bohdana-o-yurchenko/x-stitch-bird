@@ -3,7 +3,7 @@ import { CHANGES, changeOf } from "./registry";
 
 /*
  * Every named change ever shipped (B69 M10): an app updated with changes waiting redoes them by name, so a name that
- * goes would set them aside as broken. Add new ones here; never remove or rename one (docs/RELEASING.md).
+ * goes would set them aside as broken. Add new ones here; never remove or rename one (.claude/skills/release/RELEASING.md).
  */
 const SHIPPED = [
   ...["stash", "want", "note", "price", "project", "progress", "fabric", "floss", "bead", "special", "preset", "check", "tips"].flatMap((k) => [`${k}.put`, `${k}.remove`, `${k}.patch`]),

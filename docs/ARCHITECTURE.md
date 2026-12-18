@@ -1018,7 +1018,7 @@ Decisions taken while implementing this plan. Each one lives in the single place
 - Releases: `src/core/release/changelog.ts` (notes + `compareVersions`), `ui/dialogs/ChangelogDialog.tsx`
   (`WhatsNewOnUpdate`), version via `NEXT_PUBLIC_APP_VERSION` from package.json (`next.config.ts`).
   .xbird format: `XBIRD_VERSION` (serialize.ts), `upgradeFile` + `XBIRD_MIGRATIONS` (parse.ts), fixture guard
-  `tests/fixtures/xbird-v1.xbird`. Procedure and compatibility rules: `docs/RELEASING.md`.
+  `tests/fixtures/xbird-v1.xbird`. Procedure and compatibility rules: `.claude/skills/release/RELEASING.md`.
 - Side panel width: `ui/layout/EditorLayout.tsx` (`--side-w`, drag handle, `localStorage`).
 - Shortcut help: `ui/header/ShortcutsInfo.tsx` builds its list from `KEYMAP` via `shortcutLabels`/`formatKeys`, so
   a new binding only needs a row there.

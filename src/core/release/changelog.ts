@@ -1,5 +1,5 @@
 /**
- * User-facing release notes (docs/RELEASING.md). The newest release goes first and its `version` must equal the
+ * User-facing release notes (.claude/skills/release/RELEASING.md). The newest release goes first and its `version` must equal the
  * one in package.json (a unit test checks). Write for stitchers: what they can now do, not how it was built.
  */
 export interface Release {

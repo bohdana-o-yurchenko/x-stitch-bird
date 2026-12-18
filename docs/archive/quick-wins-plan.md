@@ -438,7 +438,7 @@ file in one `Promise.all` in `install` (line ~108) — all at once, all-or-nothi
 `src/ui/common/SyncStatus.tsx`, `src/ui/common/sync.module.css`, `src/ui/install/InstallApp.tsx` (card from QW6),
 `messages/*.json` (`sync.*` / `install.*`). SPEC §15.53, B68 §14 notes in the file headers.
 **Never:** change cache names (`CACHE_PREFIX`, `THUMBS_CACHE`) or the `/sw.js` / `/sw-app.js` addresses — installed
-apps in the wild depend on them (B69 M10, `docs/RELEASING.md`).
+apps in the wild depend on them (B69 M10, `.claude/skills/release/RELEASING.md`).
 **Test:** unit in `serviceWorker.test.ts` (pool limit, retry, optional vs required, messages sent — the tests already
 run the script in a fake worker scope); e2e `update.spec.ts` (an update shows progress, then Reload) and
 `offline.spec.ts` (first install shows progress, then works offline).
@@ -475,7 +475,7 @@ Write the result in `docs/b69-audit.md` "Found while implementing" and here.
 
 **Files:** `src/app/sw-app.js/route.ts`, `src/server/offlineAssets.ts`, `src/ui/install/serviceWorker.ts`,
 `src/ui/install/offline.ts`, `src/proxy.ts` (matcher already skips dotted paths — confirm), `next.config.*`,
-`docs/RELEASING.md`.
+`.claude/skills/release/RELEASING.md`.
 **Checks:** `offline.spec.ts`, `update.spec.ts`, plus the manual Vercel run above (report it step by step).
 
 ## QW9 — Mobile · XL (not a quick win — Step 0 only unless the person says go)

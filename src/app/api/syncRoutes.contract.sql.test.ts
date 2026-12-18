@@ -4,7 +4,7 @@ import { createTestDb } from "../../../tests/support/pgliteDb";
 /*
  * B69 M10: what the sync routes take and answer, held still — an installed app from before a release goes on sending
  * and reading these. Records as the first synced app writes them (no newer optional field) are accepted, and the
- * answers keep their shape. A change that fails here breaks older apps (docs/RELEASING.md).
+ * answers keep their shape. A change that fails here breaks older apps (.claude/skills/release/RELEASING.md).
  */
 
 const h = vi.hoisted(() => ({ user: "", db: null as null | { sql: (s: TemplateStringsArray, ...v: unknown[]) => Promise<Record<string, unknown>[]> } }));

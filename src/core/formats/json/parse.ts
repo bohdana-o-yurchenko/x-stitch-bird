@@ -20,7 +20,7 @@ export class NewerFileError extends PatternFormatError {}
 
 /**
  * Upgrades for older .xbird files: XBIRD_MIGRATIONS[n] turns a version-n file into version n + 1. Empty while the
- * format is at version 1; every XBIRD_VERSION bump adds one step here (docs/RELEASING.md).
+ * format is at version 1; every XBIRD_VERSION bump adds one step here (.claude/skills/release/RELEASING.md).
  */
 const XBIRD_MIGRATIONS: Record<number, (d: PatternFile) => PatternFile> = {};
 

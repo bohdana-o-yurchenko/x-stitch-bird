@@ -81,7 +81,7 @@ export interface FileVersion {
 export const FORMAT_VERSION = 4;
 
 /**
- * The .xbird file format version (docs/RELEASING.md). Raise it only when older apps would draw the pattern wrong —
+ * The .xbird file format version (.claude/skills/release/RELEASING.md). Raise it only when older apps would draw the pattern wrong —
  * they then refuse the file — and add the matching step to XBIRD_MIGRATIONS in parse.ts so older files keep opening.
  * An optional field never raises it: apps keep what they don't know (`Pattern.extra`). Files without it are 1.
  */

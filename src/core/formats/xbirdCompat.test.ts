@@ -5,7 +5,7 @@ import { NewerFileError, parsePattern, upgradeFile } from "./json/parse";
 import { serializePattern, XBIRD_VERSION, type PatternFile } from "./json/serialize";
 
 // tests/fixtures/xbird-v1.xbird is a real file saved by version 1 of the app. Never regenerate or edit it: every
-// later app must keep opening it (docs/RELEASING.md, "Compatibility rules").
+// later app must keep opening it (.claude/skills/release/RELEASING.md, "Compatibility rules").
 const v1 = () => fixtureJson<PatternFile>("xbird-v1.xbird");
 
 describe(".xbird files stay readable", () => {

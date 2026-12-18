@@ -23,6 +23,18 @@ Coding:
 - Do not produce lengthy implementation summaries.
 - Report changed files, verification results, and blockers briefly.
 
+Commits (release notes are built from these, without reading diffs):
+- Subject: what changed for the person using the app, not "fix" / "sync fix". Backlog id first if any (`B71 …`).
+- Body: `- ` bullets — each user-visible change and its cause in one line; then internal notes a release check
+  needs: new migration, `SCHEMA` / `XBIRD_VERSION` raised, a named change / sync route / API route / stored key
+  added, changed or removed, service-worker change. Write "no migration, no compat change" when none.
+
+Backlog → Done:
+- After fixing or building an item of `docs/BACKLOG.md`, ask once: "Move B‹n› to DONE?". If yes: remove it from
+  BACKLOG, add it to `docs/DONE.md` under a heading `**YYYY-MM-DD** (not released)` (today; reuse it if it exists),
+  rewritten as what it does now for the person (as the other DONE entries), with the SPEC § if one.
+- The release turns `(not released)` into the version.
+
 Important:
 - Be concise in communication, not careless in execution.
 - Never sacrifice correctness, necessary verification, or code quality for brevity.

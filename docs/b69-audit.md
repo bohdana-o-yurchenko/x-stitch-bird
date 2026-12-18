@@ -200,7 +200,7 @@ version sends those changes after the update. What's missing are the rules that 
 - **Impact:** today nothing breaks; the first release that adds a field can stop sync on every installed app (`SCHEMA`)
   or lose a pattern field (old app saves).
 - **Fix — the actions:**
-  1. The `SCHEMA` rule, in `schema.ts`'s comment and `docs/RELEASING.md`: raise it only when old apps would read the
+  1. The `SCHEMA` rule, in `schema.ts`'s comment and `.claude/skills/release/RELEASING.md`: raise it only when old apps would read the
      data wrongly; an optional field never raises it.
   2. Pattern files keep unknown fields through read and save (top level, and inside key entries and layers if any are
      added later); a test like I6: a file with an unknown field opens, is edited, is saved, and the field is still there.
@@ -429,7 +429,7 @@ guardrails below apply to every stage; each stage adds its own.
   `XBIRD_VERSION` is always asked.
 - Any SQL migration, and any script that writes to a database or the bucket. Local work uses the Neon **dev** branch
   only: check `.env.local` names `br-purple-cloud…`, never `br-soft-king…` (production). Production is touched only at
-  release, with the person (`docs/RELEASING.md`).
+  release, with the person (`.claude/skills/release/RELEASING.md`).
 - Removing a route, a table, a named change, or a localStorage key that old apps read. Stage 7 (019) is asked as a
   whole.
 - A decision listed under "Decisions for you" that hasn't been made (D1 before M3, D2 before H3's conflict case, D3

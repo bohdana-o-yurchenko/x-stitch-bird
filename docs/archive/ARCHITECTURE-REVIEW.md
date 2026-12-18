@@ -231,7 +231,7 @@ interface StampDef { id: string; name: string; w: number; h: number;      // siz
 
 ⚠️ **This changes the file format — decision needed before building.** `stamps` would be a new optional field in
 `.xbird` files. Older app versions would open such a file and silently drop the stamps. Under the `XBIRD_VERSION`
-rule (`core/formats/json/serialize.ts`, `docs/RELEASING.md`) that probably means bumping the version and adding a
+rule (`core/formats/json/serialize.ts`, `.claude/skills/release/RELEASING.md`) that probably means bumping the version and adding a
 migration step.
 
 note: the app is not being installed now. it's a pure web. so old version won't be opening any new files. but the new version must open old files
