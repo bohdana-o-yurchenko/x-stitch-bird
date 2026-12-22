@@ -41,6 +41,11 @@ audit the ui / core split once again.
 
 ALSO show the change dialog NOT ONLY in the editor 
 
+right now the navigation is a mess
+i do not get autonavigated to the main page when i reload the landing when i logged in.it's not clear what are the exact faulty paths. but they are many 
+also need to do a proper navigation after log in. and display the change log on the my patterns and my projects pages 
+
+
 ---
 
 ## 1. Next release — v3.1: the mobile view
