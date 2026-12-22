@@ -396,7 +396,7 @@ Each is a bug task (recipe R3). 1.1 can go out alone as 3.0.3 (D1).
 
 | Task | What | Size · model | Commit | Done | Notes |
 |---|---|---|---|---|---|
-| 1.1 | [bug] My designs ▸ New ▸ Blank design crashes (L1) | S · sonnet-medium | | | |
+| 1.1 | [bug] My designs ▸ New ▸ Blank design crashes (L1) | S · sonnet-medium | this commit | 2026-12-22 | test failed on the crash before the fix, 3 of 3 after; whole e2e 220 passed, 27 skipped, 0 failed. Done before phase 0 (D1) |
 | 1.2 | [bug] Versions are read again on every stroke (L9) | S · sonnet-medium | | | |
 | 1.3 | [bug] The organizer's reserved name in both own-colour forms (L10) | S · sonnet-medium | | | |
 | 1.4 | [bug] Phone: Preciosa beads to buy (L3) | S · sonnet-medium | | | |

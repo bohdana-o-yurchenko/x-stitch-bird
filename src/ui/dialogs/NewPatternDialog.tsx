@@ -26,24 +26,26 @@ import { useFormat } from "../common/useFormat";
  * last used.
  */
 export function NewPatternDialog({ onClose }: { onClose: () => void }) {
+  const ed = useEditor();
   const signedIn = useEditorState((st) => !!st.account);
   const run = useCommand();
   const doc = useEditorState((st) => st.doc);
   const inventory = useEditorState((st) => st.inventory);
-  return <NewPatternForm doc={doc} inventory={inventory} signedIn={signedIn} onCreate={(o) => run("file.create", o)} onClose={onClose} />;
+  return <NewPatternForm doc={doc} inventory={inventory} signedIn={signedIn} onCreate={(o) => run("file.create", o)} onPresetSaved={(name) => ed.toast("patternUses.presetSaved", { name })} onClose={onClose} />;
 }
 
-/** The same, on the patterns page: no pattern open, so no key of its own to start from. */
-export function NewPatternForm({ doc, inventory, signedIn, onCreate, onClose }: {
+/** The same, on the patterns page: no pattern open, so no key of its own to start from — and no editor around it. */
+export function NewPatternForm({ doc, inventory, signedIn, onCreate, onPresetSaved, onClose }: {
   doc?: Pattern;
   inventory: readonly CustomColor[] | null;
   signedIn: boolean;
   onCreate: (o: NewPatternOptions) => void;
+  /** Said by a toast: the editor has its own, the page another. */
+  onPresetSaved: (name: string) => void;
   onClose: () => void;
 }) {
   const fmt = useFormat();
   const t = useTranslations("dialogs");
-  const ed = useEditor();
   const tu = useTranslations("patternUses");
   const [o, set] = useState({ name: "Untitled pattern", w: 80, h: 80, keepKey: false });
   const [mine, setMine] = useState<UsesPreset[]>(savedPresets);
@@ -109,7 +111,7 @@ export function NewPatternForm({ doc, inventory, signedIn, onCreate, onClose }: 
             <PresetList picked={picked} mine={mine} like={!!doc} onPick={pick} onMine={setMine} />
             <SavePreset uses={uses} mine={mine} onSaved={(p, list) => {
               setMine(list);
-              ed.toast("patternUses.presetSaved", { name: p.name });
+              onPresetSaved(p.name);
             }} />
             <p className={cx(ui.hint, s.later)} data-testid="new-later">{tu("changeLater")}</p>
             {/* the colour and a real fabric are chosen in the editor (SPEC §15.69): said here so it's known they exist */}

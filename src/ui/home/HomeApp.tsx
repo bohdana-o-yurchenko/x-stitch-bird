@@ -192,6 +192,7 @@ function useAgo(time: number): string {
  */
 function useStarts(lib: Library) {
   const router = useRouter();
+  const tu = useTranslations("patternUses");
   const [asking, setAsking] = useState<null | "blank" | "pdf">(null);
   const [inventory, setInventory] = useState<CustomColor[] | null>(null);
   const close = () => setAsking(null);
@@ -204,6 +205,7 @@ function useStarts(lib: Library) {
           requestStart({ kind: "create", options });
           router.push(EDITOR);
         }}
+        onPresetSaved={(name) => showToast(tu("presetSaved", { name }))}
         onClose={close}
       />
     ) : asking === "pdf" ? (
