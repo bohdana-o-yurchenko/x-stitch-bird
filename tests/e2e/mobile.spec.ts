@@ -257,6 +257,63 @@ test("3.3: Filters — a sheet on a phone, a pane on a tablet; the brand narrows
   await expect(page.getByTestId("fabrics-page")).toBeVisible();
 });
 
+// 3.3: Fabrics — the pieces and what projects lack of them
+const LINEN = "fabric:zweigart-3835/100";
+const [HELD, FREE] = [`stash:${LINEN}~held`, `stash:${LINEN}~free`];
+/** A project on 40 × 30 cm of the linen: with `piece` that piece of the stash is set aside for it, without it lacks one. */
+const onLinen = (piece?: string) => ({ ...NEEDY, id: "project:linen001", sources: { floss: "kit", beads: "kit" }, fabric: piece ? { from: "stash", piece } : { from: "stash" },
+  needs: { threads: [], beads: [], fabric: { base: "fabric", count: 25, w: 40, h: 30, ref: LINEN } } });
+async function linen(context: import("@playwright/test").BrowserContext, project: ReturnType<typeof onLinen>, pieces: string[] = []) {
+  const server = new SyncServer();
+  seed(server, "project", [project]);
+  seed(server, "stash", pieces.map((id, i) => ({ id, what: "fabric", ref: LINEN, w: 35 + 15 * i, h: 50 + 20 * i })));
+  await context.addInitScript(() => localStorage.setItem("xbird.mode", "stitch"));
+  await signedInAccount(context, { server });
+  return server;
+}
+async function fabricRow(page: import("@playwright/test").Page, view: "Stash" | "Shopping") {
+  await page.goto("/en/fabrics");
+  await page.getByTestId("stash-view").getByRole("radio", { name: view }).click();
+  if (view === "Stash") await page.getByTestId("thread-search").fill("100");
+  return page.locator(`[data-testid=${view === "Stash" ? "stash" : "shop"}-row][data-colour="${LINEN}"]`);
+}
+
+test("3.3: Fabrics — the stash filters are named as on a laptop", async ({ page, context }, info) => {
+  await linen(context, onLinen());
+  await page.goto("/en/fabrics");
+  await expect(page.getByTestId("fabrics-page")).toBeVisible();
+  if (info.project.name === "phone") await page.getByTestId("stash-filters").click();
+  await expect(page.getByTestId("stash-filter-panel").getByRole("group").last().getByRole("button")).toHaveText(["In my stash", "To buy", "On its way", "Set aside", "Free"]);
+});
+
+test("3.3: Fabrics — the sheet for a new piece has a Close button", async ({ page, context }) => {
+  await linen(context, onLinen());
+  await (await fabricRow(page, "Stash")).getByTestId(`stepper-${LINEN}-inc`).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("3.3: Fabrics — − takes a free piece, never one set aside for a project", async ({ page, context }) => {
+  const server = await linen(context, onLinen(HELD), [HELD, FREE]);
+  const row = await fabricRow(page, "Stash");
+  const stepper = row.getByTestId(`stepper-${LINEN}`);
+  await expect(stepper.locator("output")).toHaveText("2");
+  await row.getByTestId(`stepper-${LINEN}-dec`).click();
+  await expect(stepper.locator("output")).toHaveText("1");
+  await expect.poll(() => [...server.items("stash").keys()], { timeout: 15_000 }).toEqual([HELD]);
+  // only the set-aside one is left
+  await expect(row.getByTestId(`stepper-${LINEN}-dec`)).toBeDisabled();
+  await expect(row.getByTestId(`stepper-${LINEN}-inc`)).toBeEnabled();
+});
+
+test("3.3: Fabrics — Order asks for a cut the chart fits on, not its very size", async ({ page, context }) => {
+  const server = await linen(context, onLinen());
+  const row = await fabricRow(page, "Shopping");
+  await row.getByTestId("order").click({ timeout: 15_000 });
+  await expect(page.getByTestId("page-toast")).toContainText("35×50");
+  await expect.poll(() => [...server.items("stash").values()], { timeout: 15_000 }).toMatchObject([{ ref: LINEN, w: 35, h: 50, ordered: true }]);
+});
+
 // 3.4: Account and This device
 test("3.4: Account — one column of cards: who, the room, this device, the version; Sign out and Delete are touch-sized; This device is in the drawer too", async ({ page, context }) => {
   await stitcher(context);

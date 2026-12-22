@@ -399,8 +399,8 @@ Each is a bug task (recipe R3). 1.1 can go out alone as 3.0.3 (D1).
 | 1.1 | [bug] My designs ▸ New ▸ Blank design crashes (L1) | S · sonnet-medium | b526e3f | 2026-12-22 | test failed on the crash before the fix, 3 of 3 after; whole e2e 220 passed, 27 skipped, 0 failed. Done before phase 0 (D1) |
 | 1.2 | [bug] Versions are read again on every stroke (L9) | S · sonnet-medium | 181435f | 2026-12-22 | new test: 10 reads for 10 changes before, 1 after; editor + flows 115 passed; `grep -c docRevision` 0 |
 | 1.3 | [bug] The organizer's reserved name in both own-colour forms (L10) | S · sonnet-medium | 439e8c6 | 2026-12-22 | D7 yes. New test failed before, passes after; projectBasics + flows 37 passed. Seen, not in the task: *Rename brand* on Floss / Beads still takes the reserved name |
-| 1.4 | [bug] Phone: Preciosa beads to buy (L3) | S · sonnet-medium | this commit | 2026-12-22 | D7 yes. New test: phone and tablet said 500 g for 500 beads before, 10 g after, as the laptop's Ordering row; `test:e2e:mobile` 92 passed, 10 skipped by the specs' own rules |
-| 1.5 | [bug] Phone: the Fabrics screen's faults (L4) | S · sonnet-high | | | |
+| 1.4 | [bug] Phone: Preciosa beads to buy (L3) | S · sonnet-medium | 30099a6 | 2026-12-22 | D7 yes. New test: phone and tablet said 500 g for 500 beads before, 10 g after, as the laptop's Ordering row; `test:e2e:mobile` 92 passed, 10 skipped by the specs' own rules |
+| 1.5 | [bug] Phone: the Fabrics screen's faults (L4) | S · sonnet-high | this commit | 2026-12-22 | D7 yes. Four new tests failed on phone and tablet before (8), 8 pass after; `test:e2e:mobile` 100 passed, 10 skipped. The step says `cutChoices(first)[0]`, which gives back the very size: used `cutsFor(w, h)[0]`, the laptop's Ordering rule |
 | 1.6 | [bug] PDF chart: Next while the chart is read again (L7, suspected) | S · sonnet-high | | | |
 
 Ready to paste after `/goal `:
