@@ -334,21 +334,25 @@ export class SyncEngine {
       await this.pullAll();
       // what went up is read again: the other device's changes made meanwhile, and that nothing waits here any more
       if (await this.pushAll()) await this.pullAll();
+      const lastSynced = this.now();
+      await this.o.store.write({ meta: { lastSynced } });
+      this.meta.lastSynced = lastSynced;
       this.failures = 0;
       this.connectFailures = 0;
       this.failingSince = null;
-      this.meta.lastSynced = this.now();
-      await this.o.store.write({ meta: { lastSynced: this.meta.lastSynced } });
     } catch (e) {
-      if (e instanceof Transient) {
-        this.failures++;
-        if (e.offline) this.connectFailures++;
-        this.failingSince ??= this.now();
-        wait = e.after ?? backoff(this.failures, this.o.random?.() ?? Math.random());
-      } else if (e instanceof Stop) {
+      if (e instanceof Stop) {
         this.stopped = e.why;
         this.emit({ type: "stopped", why: e.why });
-      } else throw e;
+      } else {
+        // anything else (a full disk) is a failed try too: nothing here is waited for, so nothing would catch it
+        if (!(e instanceof Transient)) console.error(e);
+        const transient = e instanceof Transient ? e : new Transient(false);
+        this.failures++;
+        if (transient.offline) this.connectFailures++;
+        this.failingSince ??= this.now();
+        wait = transient.after ?? backoff(this.failures, this.o.random?.() ?? Math.random());
+      }
     } finally {
       this.running = false;
       end();
