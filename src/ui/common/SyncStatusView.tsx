@@ -113,7 +113,7 @@ export function DbNoticeView({ db }: { db: "ok" | "blocked" | "outdated" }) {
   );
 }
 
-/** The panel: when it last synced, what's waiting, Try again, the problems with their actions, this device, the others. */
+/** The panel: when it last synced, what's waiting, Sync now (Try again when stuck), the problems with their actions, this device, the others. */
 export function SyncPanelView({ status, down, panel, otherDevices, onAsk }: {
   status: Status;
   down: BackfillState;
@@ -134,7 +134,7 @@ export function SyncPanelView({ status, down, panel, otherDevices, onAsk }: {
     <div className={s.panel}>
       <div className={s.row}>
         <h3>{t("title")}</h3>
-        {stuck && <Button size="sm" testId="sync-now" onClick={panel.wake}>{tc("tryAgain")}</Button>}
+        {!status.stopped && <Button size="sm" testId="sync-now" busy={status.state === "syncing"} onClick={panel.wake}>{stuck ? tc("tryAgain") : t("syncNow")}</Button>}
       </div>
       <p className={s.muted}>{status.lastSynced ? t("lastSynced", { when: f.date(status.lastSynced, "dateTime") }) : t("neverSynced")}</p>
       {status.loading && (

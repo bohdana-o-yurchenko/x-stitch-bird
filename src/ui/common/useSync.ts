@@ -280,7 +280,7 @@ function kindsWaiting(status: Status): [string, number | undefined][] {
   return patterns ? [["pattern", patterns], ...kinds] : kinds;
 }
 
-/** The panel's state: the problems, a new version waiting, the Reload button, what's stuck. */
+/** The panel's state: the problems, a new version waiting, the Reload button, whether it's stuck. */
 export function useSyncPanel(engine: SyncEngine, status: Status) {
   const problems = engine.problems();
   const update = useSyncExternalStore(watchUpdate, updateReady, () => false);
@@ -294,7 +294,7 @@ export function useSyncPanel(engine: SyncEngine, status: Status) {
       void applyUpdate().catch(() => setUpdating(false));
     },
     kinds: kindsWaiting(status),
-    // syncing goes by itself: the button only when something is stuck (and trying again could help)
+    // the sync button says Try again when something is stuck (and trying again could help), else Sync now
     stuck: status.state === "offline" || status.state === "notSynced" || (status.state === "attention" && !status.stopped),
     wake: () => engine.wake(),
     line: (p: Problem) => lineOf(engine, t, p),

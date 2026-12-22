@@ -339,3 +339,14 @@ test("two devices offline, a colour each, back online together: both show both w
   }
   for (const d of [a, b]) await d.context.close();
 });
+
+test("Sync now is there when all is synced, and brings the other device's change", async ({ page, context }) => {
+  await prepare(context);
+  const account = await signedInAccount(context);
+  await openBlack(page);
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced", { timeout: 15_000 });
+  seed(account.server, "stash", [black(4)]);
+  await page.getByTestId("sync-button").click();
+  await page.getByTestId("sync-now").click();
+  await expect(page.getByTestId("stash-section").getByTestId("stash-amount")).toContainText("4 skeins");
+});
