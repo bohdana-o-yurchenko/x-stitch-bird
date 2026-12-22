@@ -293,3 +293,49 @@ test("Keep theirs on a colour to buy brings back the other device's amount — o
   expect(server.items("stash").size).toBe(0);
   await a.context.close();
 });
+
+/** A colour of the floss list opened by its code: its panel with the amount. */
+async function openColour(page: Page, code: string) {
+  await page.getByTestId("thread-search").fill(code);
+  await page.getByTestId("thread-list").getByText(code, { exact: true }).first().click();
+  await expect(page.getByTestId("colour-panel").getByRole("heading", { name: `DMC ${code}` })).toBeVisible();
+}
+
+test("two devices offline, a colour each, back online together: both show both without a reload", async ({ browser }) => {
+  test.setTimeout(60_000);
+  const server = new SyncServer();
+  const a = await device(browser, server), b = await device(browser, server);
+  const amount = (page: Page) => page.getByTestId("stash-section").getByTestId("stash-amount");
+  for (const [d, code] of [[a, "310"], [b, "321"]] as const) {
+    await openBlack(d.page);
+    await openColour(d.page, code);
+    await d.context.setOffline(true);
+    await d.page.getByTestId("stash-section").getByTestId("add-skein").click();
+    await expect(amount(d.page)).toContainText("1 skein");
+  }
+  // both look before either has sent (the slow line of a phone): the case one look can't finish
+  let asked = 0;
+  let release = () => {};
+  const both = new Promise<void>((r) => (release = r));
+  for (const d of [a, b]) {
+    let first = true;
+    await d.page.route(/\/api\/sync\/pull/, async (r) => {
+      if (first) {
+        first = false;
+        if (++asked === 2) release();
+        await both;
+      }
+      await r.fallback();
+    });
+  }
+  // (the browser says "online" itself: a second event from here would hide the fault with a second cycle)
+  await Promise.all([a.context.setOffline(false), b.context.setOffline(false)]);
+  await expect.poll(() => [...server.items("stash").keys()].sort(), { timeout: 15_000 }).toEqual(["stash:dmc:310", "stash:dmc:321"]);
+  // each looks at the other's colour: it arrives by itself
+  for (const [d, code] of [[a, "321"], [b, "310"]] as const) {
+    await openColour(d.page, code);
+    await expect(amount(d.page)).toContainText("1 skein", { timeout: 30_000 });
+    await expect(d.page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced");
+  }
+  for (const d of [a, b]) await d.context.close();
+});

@@ -234,8 +234,16 @@ export function isInstalled(): boolean {
  */
 export const POLL_EVERY = 60_000;
 
+/** Back online, it looks again after these: a slower device sends what it did offline after this one's cycle. */
+const LOOK_AGAIN = [5_000, 20_000];
+
 if (typeof window !== "undefined") {
-  window.addEventListener("online", () => state.engine?.wake());
+  let looks: ReturnType<typeof setTimeout>[] = [];
+  window.addEventListener("online", () => {
+    state.engine?.wake();
+    looks.forEach(clearTimeout);
+    looks = LOOK_AGAIN.map((ms) => setTimeout(() => state.engine?.poll(), ms));
+  });
   window.addEventListener("offline", () => state.engine?.poke());
   document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && state.engine?.wake());
   // a window already in view, clicked into (on a Mac that isn't coming into view): a look at once

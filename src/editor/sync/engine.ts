@@ -329,7 +329,8 @@ export class SyncEngine {
     let wait: number | null = null;
     try {
       await this.pullAll();
-      await this.pushAll();
+      // what went up is read again: the other device's changes made meanwhile, and that nothing waits here any more
+      if (await this.pushAll()) await this.pullAll();
       this.failures = 0;
       this.connectFailures = 0;
       this.failingSince = null;
@@ -496,14 +497,16 @@ export class SyncEngine {
     return out;
   }
 
-  private async pushAll() {
+  /** True when something went up. */
+  private async pushAll(): Promise<boolean> {
     for (let guard = 0; guard < 10_000; guard++) {
       const outbox = await this.o.store.outbox();
       this.outboxCache = outbox;
       const first = outbox[0];
-      if (!first) return;
+      if (!first) return guard > 0;
       await this.pushItem(first.kind, first.id);
     }
+    return true;
   }
 
   /** The waiting changes of one item go up as the item they make, over the first one's base rev (§7.7 step 3). */
