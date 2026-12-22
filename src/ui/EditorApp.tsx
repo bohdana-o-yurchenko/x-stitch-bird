@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { createEditor, type Editor } from "@/editor/createEditor";
 import { takeStartIntent } from "@/editor/startRequest";
 import { pastedImage } from "@/platform/files";
-import { Toasts } from "./common/widgets";
+import { EditorToasts } from "./common/EditorToasts";
 import { PageToast } from "./common/PageToast";
 import { EditorShellSkeleton } from "./layout/EditorShellSkeleton";
 import { useRouter } from "@/i18n/navigation";
@@ -91,7 +91,7 @@ function Shell() {
       <div data-testid="editor-arriving">
         <EditorShellSkeleton />
         <DialogHost />
-        <Toasts />
+        <EditorToasts />
         <Tooltips />
       </div>
     );
@@ -106,7 +106,7 @@ function Shell() {
         <>
           <ReferenceLayer />
           <DialogHost />
-          <Toasts />
+          <EditorToasts />
           {/* the sync's moments (offline, back, a change set aside) — said in the editor as on the pages (mobile 1.5) */}
           <PageToast bottom={92} />
           <Tooltips />

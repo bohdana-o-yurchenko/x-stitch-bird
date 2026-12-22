@@ -9,7 +9,8 @@ import { mirrorTargetHasContent, type MirrorFromCentre } from "@/core/transform/
 import { stopAskingLargePhoto } from "@/editor/images/largePhoto";
 import type { SamePatternChoice, UnmatchedChoice } from "@/editor/store/editorStore";
 import { copyText, isPdfFile } from "@/platform/files";
-import { ConfirmDelete, KeyIcon, Modal, ui } from "../common/widgets";
+import { ConfirmDelete, Modal, ui } from "../common/widgets";
+import { KeyIcon } from "../common/KeyIcon";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { useEntryLabel } from "../i18n/labels";
 import { Checkbox, Choices, NumberField, Radio, Select, controlClass, fieldClass } from "../kit";
@@ -136,7 +137,6 @@ export function DropChoiceDialog({ file, onClose }: Close & { file: File }) {
     </Modal>
   );
 }
-
 
 /** A very large photo (SPEC §15.33): kept at full quality, after a word that the app may pause with it. */
 export function LargePhotoDialog({ w, h, answer, onClose }: Close & { w: number; h: number; answer: (use: boolean) => void }) {

@@ -800,7 +800,7 @@ Pure moves and small shared parts everything later builds on.
 
 | Task | What | Size · model | Commit | Done | Notes |
 |---|---|---|---|---|---|
-| 3.1 | `common/widgets.tsx` no longer pulls in the editor (A5) | S · sonnet-medium | | | |
+| 3.1 | `common/widgets.tsx` no longer pulls in the editor (A5) | S · sonnet-medium | | 2026-12-23 | check: 2052 pass; editor 83, looks 92 (0 pixels); Done when: 0. Moving the two parts made Turbopack merge the CSS another way (kit styles after the app's on `(pages)` routes, 15+ pictures differed): `next.config.ts` has `cssChunking: "graph"` (the person chose it, 2026-12-23). Two long files may not grow by the new import: two type imports merged, a doubled blank line dropped |
 | 3.2 | Stored choices in one place | S · sonnet-medium | | | |
 | 3.3 | Rules without React leave `ui/` (A6) | M · sonnet-medium | | | |
 | 3.4 | One copy of each small rule (A3) | S · sonnet-medium | | | |

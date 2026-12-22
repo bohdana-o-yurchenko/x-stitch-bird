@@ -10,6 +10,8 @@ const { version } = JSON.parse(readFileSync("package.json", "utf8")) as { versio
 // build's worker processes read this file again
 const buildId = (process.env.XBIRD_BUILD_ID ||= process.env.VERCEL_GIT_COMMIT_SHA || Date.now().toString(36));
 
-const nextConfig: NextConfig = { generateBuildId: () => buildId, env: { NEXT_PUBLIC_APP_VERSION: version, NEXT_PUBLIC_BUILD_ID: buildId } };
+// CSS is grouped by what imports what (`graph`), not by size: by size, a moved file could make a page load the kit's
+// styles after the app's, and the many overrides that win only by coming later stopped applying (refactor task 3.1)
+const nextConfig: NextConfig = { experimental: { cssChunking: "graph" }, generateBuildId: () => buildId, env: { NEXT_PUBLIC_APP_VERSION: version, NEXT_PUBLIC_BUILD_ID: buildId } };
 
 export default createNextIntlPlugin("./src/i18n/request.ts")(nextConfig);

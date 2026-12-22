@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { cellLabel } from "@/core/grid/numbering";
-import { ConfirmDelete, KeyIcon, cx, ui } from "../common/widgets";
+import { ConfirmDelete, cx, ui } from "../common/widgets";
+import { KeyIcon } from "../common/KeyIcon";
 import { useCommand, useEditorState, useKeyNames } from "../hooks/editor";
 import { useEntryLabel } from "../i18n/labels";
 import s from "./status.module.css";

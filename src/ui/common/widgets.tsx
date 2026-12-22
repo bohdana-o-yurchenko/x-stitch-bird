@@ -1,16 +1,12 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
-import type { PaletteSlot } from "@/core/pattern/palette";
-import type { ChartView } from "@/render/chart";
-import { drawKeyIcon } from "@/render/keyIcon";
-import { useEditor, useEditorState, useKeyNames } from "../hooks/editor";
 import { useFormFactor } from "../hooks/useFormFactor";
 import { HelpLink } from "./HelpLink";
 import { Icon } from "./Icon";
-import { cx, IconButton, Modal as KitModal, Toast, ToastStack, useLeavingList, type MenuItem, type ModalButton } from "../kit";
+import { cx, IconButton, Modal as KitModal, type MenuItem, type ModalButton } from "../kit";
 import s from "./common.module.css";
 
 export { cx };
@@ -62,39 +58,6 @@ export function Swatch({ entry }: { entry: ColorEntry | undefined }) {
     );
   }
   return <div className={cx(s.swatch, entry.kind === "bead" && s.bead)} style={{ background: entry.hex }} />;
-}
-
-/** Canvas icon of a key entry in the current chart view (SPEC §7.1). */
-export function KeyIcon({ slot, size = 30, view }: { slot: PaletteSlot; size?: number; view?: ChartView }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const ed = useEditor();
-  const current = useEditorState((st) => st.view);
-  const fabric = useEditorState((st) => st.doc.fabric);
-  useLayoutEffect(() => {
-    const c = ref.current;
-    if (!c) return;
-    const dpr = window.devicePixelRatio || 1;
-    c.width = c.height = Math.round(size * dpr);
-    const g = c.getContext("2d")!;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawKeyIcon(g, slot, size, view ?? current, ed.theme, fabric);
-  }, [slot, size, view, current, fabric, ed.theme]);
-  return <canvas ref={ref} style={{ width: size, height: size, borderRadius: 5, border: "1px solid var(--edge)", flex: "none" }} />;
-}
-
-/** The editor's messages: a stack over the status bar, each going by itself. */
-export function Toasts() {
-  const toasts = useEditorState((st) => st.toasts);
-  const t = useTranslations();
-  const keys = useKeyNames();
-  const shown = useLeavingList(toasts, (x) => x.id);
-  return (
-    <ToastStack bottom={44}>
-      {shown.map(({ item: x, leaving }) => (
-        <Toast key={x.id} leaving={leaving}>{t.has(x.key) ? t(x.key, { ...keys, ...x.values } as never) : x.key}</Toast>
-      ))}
-    </ToastStack>
-  );
 }
 
 export type { MenuItem };
