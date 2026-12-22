@@ -6,6 +6,8 @@
 export type PatternEvent =
   /** The account's list, as this device has it, changed. */
   | { type: "list" }
+  /** How many wait for the account (`patternsWaiting`) changed. */
+  | { type: "waiting" }
   /** Deleted on another device: gone from here too. */
   | { type: "gone"; id: string; name: string }
   /** Deleted on another device while changed here: brought back with the changes (B69 D2). */

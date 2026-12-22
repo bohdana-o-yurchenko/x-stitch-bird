@@ -4,9 +4,13 @@ import { useState } from "react";
 import { forgetAccountKeys } from "@/core/storageKey";
 import { createLibrary } from "@/editor/library";
 import { accountSync } from "@/editor/sync/account";
+import { patternsWaiting } from "@/editor/sync/patternOwner";
 import { useRouter } from "@/i18n/navigation";
 import { forgetUsage } from "../common/usage";
 import { authClient } from "./authClient";
+
+/** What the account hasn't had yet: the records' changes and the designs. Asked about before signing out. */
+export const waitingForAccount = () => (accountSync.get().engine?.pending() ?? 0) + patternsWaiting();
 
 /**
  * Signing out of a page without the editor (mobile plan 3.4): changes not in the account yet are asked about first
@@ -28,7 +32,7 @@ export function useSignOut() {
     waiting,
     /** Sign out — or ask about what is waiting first. */
     ask: () => {
-      const n = accountSync.get().engine?.pending() ?? 0;
+      const n = waitingForAccount();
       if (n) setWaiting(n);
       else void signOut();
     },

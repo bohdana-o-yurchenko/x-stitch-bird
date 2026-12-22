@@ -15,6 +15,7 @@ import { signedInGuess, useVisitor } from "../nav/useVisitor";
 import { authClient } from "./authClient";
 import { useMode } from "./mode";
 import { useSession } from "./useSession";
+import { waitingForAccount } from "./useSignOut";
 import s from "./account.module.css";
 import { Button, buttonClass, Menu, Skeleton } from "../kit";
 
@@ -133,7 +134,7 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
           "-",
           // changes not in the account yet: asked first (B68 §13.1)
           { label: t("signOut"), onClick: () => {
-            const n = accountSync.get().engine?.pending() ?? 0;
+            const n = waitingForAccount();
             if (n) setWaiting(n);
             else void signOut();
           } },

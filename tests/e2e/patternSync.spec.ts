@@ -177,3 +177,29 @@ test("a design changed offline reaches the account from a page without designs t
   await context.setOffline(false);
   await expect.poll(() => nameThere(server), { timeout: 10_000 }).toBe("Barn owl");
 });
+
+test("a design the account can't take yet: never “Synced”, listed as waiting, and Sign out asks first", async ({ context }) => {
+  const server = new SyncServer();
+  server.savePattern(file("owl", "Owl"));
+  const page = await installed(context, server);
+  await expect.poll(() => stored(page)).toEqual(["owl"]);
+  const status = page.getByTestId("sync-status");
+  await expect(status).toHaveAttribute("data-state", "synced", { timeout: 15_000 });
+  await renameOffline(context, page, "Barn owl");
+  // back online, the upload still blocked
+  const tried = page.waitForEvent("requestfailed", (r) => r.method() === "PUT" && r.url().endsWith("/api/patterns/owl"));
+  await context.setOffline(false);
+  await tried;
+  await expect(status).toHaveAttribute("data-state", "syncing");
+  await expect(page.getByTestId("sync-button")).toHaveAccessibleName(/Syncing/);
+  // (the records' cycle is long over by now: it stays so while the design waits)
+  await page.waitForTimeout(2000);
+  await expect(status).toHaveAttribute("data-state", "syncing");
+  await page.getByTestId("sync-button").click();
+  await expect(page.getByTestId("sync-waiting")).toContainText("1");
+  await page.getByTestId("sync-button").click();
+  await page.getByTestId("account").getByRole("button").click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page.getByRole("dialog")).toContainText(/1 change hasn.t reached your account yet/);
+  expect(nameThere(server)).toBe("Owl");
+});

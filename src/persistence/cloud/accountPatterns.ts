@@ -35,11 +35,11 @@ export const pendingDeletes = {
     return patternBooks.get<string[]>("pendingDeletes") ?? [];
   },
   add(id: string) {
-    if (!this.all().includes(id)) patternBooks.set("pendingDeletes", [...this.all(), id]);
+    if (!this.all().includes(id)) counting(() => patternBooks.set("pendingDeletes", [...this.all(), id]));
   },
   drop(id: string) {
     const rest = this.all().filter((x) => x !== id);
-    if (rest.length !== this.all().length) patternBooks.set("pendingDeletes", rest.length ? rest : undefined);
+    if (rest.length !== this.all().length) counting(() => patternBooks.set("pendingDeletes", rest.length ? rest : undefined));
   },
 };
 
@@ -64,7 +64,7 @@ export const accountRevs = {
     const all = this.all();
     if (r) all[id] = r;
     else delete all[id];
-    patternBooks.set("accountRevs", all);
+    counting(() => patternBooks.set("accountRevs", all));
   },
   /** This browser has changes the account didn't take. */
   markPending(id: string) {
@@ -77,6 +77,13 @@ export function patternsWaiting(): number {
   const ids = new Set(pendingDeletes.all());
   for (const [id, r] of Object.entries(accountRevs.all())) if (r.pending) ids.add(id);
   return ids.size;
+}
+
+/** Says it when the number of patterns waiting for the account changes: the status and sign-out count them. */
+function counting(write: () => void) {
+  const before = patternsWaiting();
+  write();
+  if (patternsWaiting() !== before) patternEvents.emit({ type: "waiting" });
 }
 
 /**

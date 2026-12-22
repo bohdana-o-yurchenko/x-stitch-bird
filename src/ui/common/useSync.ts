@@ -8,7 +8,8 @@ import { accountSync, type AccountSync } from "@/editor/sync/account";
 import type { SyncEngine, SyncEvent, SyncStatus as Status } from "@/editor/sync/engine";
 import { backfill, type BackfillState } from "@/editor/sync/backfill";
 import { onStashNotSaved } from "@/editor/stash";
-import { dbState, patternEvents, patternsWaiting } from "@/editor/sync/patternOwner";
+import { dbState, patternEvents } from "@/editor/sync/patternOwner";
+import { kindsWaiting, useWaitingPatterns } from "./useWaitingPatterns";
 import { applyUpdate, NO_COPY, offlineCopy, retrySave, updateReady, watchUpdate, type OfflineCopy } from "../install/offline";
 import { useAccountUser } from "../account/useAccountUser";
 import { useFormat } from "./useFormat";
@@ -230,7 +231,10 @@ export function useSyncStatus(compact?: boolean) {
   const [open, setOpen] = useState(false);
   // a dialog asked from the panel: drawn outside it (a press in a dialog is outside the popover, and would close both)
   const [asking, setAsking] = useState<null | "reset" | number>(null);
-  const slow = useLate(status?.state === "syncing", SLOW_SYNC);
+  const patterns = useWaitingPatterns();
+  // all sent but a design: not "synced" yet
+  const drawn = status?.state === "synced" && patterns ? "syncing" : status?.state;
+  const slow = useLate(drawn === "syncing", SLOW_SYNC);
   useSyncToasts(engine);
   // (the editor says these itself: it has its own toasts)
   usePatternToasts(!compact);
@@ -242,13 +246,12 @@ export function useSyncStatus(compact?: boolean) {
   if (!user || !status) {
     return { ...base, guest: true as const, label: saving(copy) ? t(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total }) : t("guest") };
   }
-  const state = status.state;
+  const state = drawn!;
   const icon = state === "offline" ? "cloudOff" : state === "attention" || state === "notSynced" ? "cloudAlert" : state === "syncing" || state === "loading" ? "cloudUp" : "cloudDone";
   // the account being read in full (first, or after a reset): nothing shows on the pages until it's here — its bar under
   // the icon (no word: the slot never grows for it) and the label say how far it has come
   const reading = state !== "offline" && state !== "notSynced" && state !== "attention" ? status.loading : null;
-  // patterns go up by their own path (not the outbox): counted with it while it can't reach the account
-  const waiting = status.pending + (state === "offline" || state === "notSynced" ? patternsWaiting() : 0);
+  const waiting = status.pending + patterns;
   const word = state === "offline" ? (waiting ? t("offlineWaiting", { n: waiting }) : t("offline"))
     : state === "notSynced" ? t("notSynced", { n: waiting })
     : state === "attention" ? (status.stopped ? t(status.stopped === "session" ? "signInAgain" : "updateApp") : t("problemsN", { n: status.problems }))
@@ -273,16 +276,10 @@ export function useSyncStatus(compact?: boolean) {
   };
 }
 
-/** What waits, by kind; patterns (their own path, not the outbox) while the account can't be reached. */
-function kindsWaiting(status: Status): [string, number | undefined][] {
-  const kinds: [string, number | undefined][] = Object.entries(status.pendingByKind);
-  const patterns = status.state === "offline" || status.state === "notSynced" ? patternsWaiting() : 0;
-  return patterns ? [["pattern", patterns], ...kinds] : kinds;
-}
-
 /** The panel's state: the problems, a new version waiting, the Reload button, whether it's stuck. */
 export function useSyncPanel(engine: SyncEngine, status: Status) {
   const problems = engine.problems();
+  const patterns = useWaitingPatterns();
   const update = useSyncExternalStore(watchUpdate, updateReady, () => false);
   const [updating, setUpdating] = useState(false);
   const tc = useTranslations("common");
@@ -293,7 +290,7 @@ export function useSyncPanel(engine: SyncEngine, status: Status) {
       setUpdating(true);
       void applyUpdate().catch(() => setUpdating(false));
     },
-    kinds: kindsWaiting(status),
+    kinds: kindsWaiting(status, patterns),
     // the sync button says Try again when something is stuck (and trying again could help), else Sync now
     stuck: status.state === "offline" || status.state === "notSynced" || (status.state === "attention" && !status.stopped),
     wake: () => engine.wake(),

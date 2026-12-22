@@ -407,7 +407,10 @@ function listen() {
   if (channel || typeof BroadcastChannel === "undefined") return;
   channel = new BroadcastChannel("xbird-books");
   channel.onmessage = (e: MessageEvent<{ db: string; key: BookKey; value: unknown }>) => {
-    if (current && nameOf(current.owner) === e.data.db) books[e.data.key] = e.data.value;
+    if (!current || nameOf(current.owner) !== e.data.db) return;
+    books[e.data.key] = e.data.value;
+    // another tab wrote what waits for the account: counted again (its own event can arrive before this)
+    if (e.data.key === "accountRevs" || e.data.key === "pendingDeletes") patternEvents.emit({ type: "waiting" });
   };
 }
 
