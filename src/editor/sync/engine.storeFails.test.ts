@@ -1,5 +1,7 @@
 // A cycle that can't store here (a full disk) is a failed try, not the end of syncing (docs/refactor-audit.md C7).
 import { expect, it, vi } from "vitest";
+import { serializePattern } from "@/core/formats/json/serialize";
+import { createPattern } from "@/core/pattern/createPattern";
 import { NOT_SYNCED_AFTER } from "@/core/sync/classify";
 import { MemoryStore, type Write } from "@/core/sync/store";
 import { SyncServer } from "../../../tests/support/syncServer";
@@ -51,4 +53,20 @@ it("a change that can't be stored still rejects: the app says “Not saved”", 
   store.fail = 1;
   await expect(add()).rejects.toThrow("full");
   expect(e.pending()).toBe(0);
+});
+
+it("a design row that can't be taken in doesn't stop the records: the change goes up, the same page is asked again", async () => {
+  const onPatterns = vi.fn(async () => {
+    throw new Error("no room");
+  });
+  const { e, server, asked, waits, add } = await device({ onPatterns });
+  server.savePattern({ ...serializePattern(createPattern(10, 10, "Owl")), id: "owl", name: "Owl" });
+  await add();
+  await e.sync();
+  expect(server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 1 });
+  // still a failed try, and the cursor stays
+  expect(e.status()).toMatchObject({ pending: 0, lastSynced: null });
+  expect(waits.at(-1)).toBe(1000);
+  await e.sync();
+  expect(asked).toEqual([0, 0]);
 });

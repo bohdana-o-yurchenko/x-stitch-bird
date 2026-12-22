@@ -331,9 +331,14 @@ export class SyncEngine {
     this.statusChanged();
     let wait: number | null = null;
     try {
-      await this.pullAll();
+      // a design row that can't be taken in ends the pull, but what waits here still goes up
+      const rows = await this.pullAll().then(() => null, (e: unknown) => {
+        if (e instanceof RowsFailed) return e;
+        throw e;
+      });
       // what went up is read again: the other device's changes made meanwhile, and that nothing waits here any more
-      if (await this.pushAll()) await this.pullAll();
+      if ((await this.pushAll()) && !rows) await this.pullAll();
+      if (rows) throw rows;
       const lastSynced = this.now();
       await this.o.store.write({ meta: { lastSynced } });
       this.meta.lastSynced = lastSynced;
@@ -406,13 +411,13 @@ export class SyncEngine {
       if (page.patterns?.length && this.o.onPatterns)
         await this.o.onPatterns(page.patterns).catch(() => {
           // the cursor stays: they come again
-          throw new Transient(false);
+          throw new RowsFailed(false);
         });
       if (live) for (const row of page.patterns ?? []) if (!row.deleted) live.add(row.id);
       if (!page.more && live && this.o.onPatternsFull)
         await this.o.onPatternsFull([...live]).catch(() => {
           // the cursor stays: asked again
-          throw new Transient(false);
+          throw new RowsFailed(false);
         });
       const done = !page.more;
       if (done && seen) {
@@ -868,6 +873,9 @@ class Transient extends Error {
     super("transient");
   }
 }
+
+/** The designs' rows of a pull couldn't be taken in here (`onPatterns`, `onPatternsFull`). */
+class RowsFailed extends Transient {}
 
 class Stop extends Error {
   constructor(readonly why: "session" | "update_app") {
