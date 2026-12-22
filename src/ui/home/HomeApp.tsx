@@ -28,6 +28,7 @@ import { useChoice } from "../hooks/useChoice";
 import s from "./home.module.css";
 import { Button, buttonClass, Card, cx, controlClass, fieldClass, iconButtonClass, Menu, Preview, RowsSkeleton, SearchField, Select, TileGridSkeleton, formatAgo, formatNumber } from "../kit";
 import { NAME } from "@/core/text/limits";
+import { mbOneDecimal } from "@/core/text/bytes";
 
 type Current = NonNullable<Awaited<ReturnType<Library["current"]>>>;
 
@@ -176,7 +177,6 @@ export default function HomeApp() {
 
 const VIEWS = ["gallery", "list"] as const;
 
-const mb = (bytes: number) => (bytes ? Math.max(0.1, Math.round(bytes / 104857.6) / 10) : 0);
 
 /** "2 hours ago", in the page's language. */
 function useAgo(time: number): string {
@@ -429,7 +429,7 @@ function PhotosDialog({ p, lib, onClose, onDone }: DialogProps) {
       title={t("photosTitle", { name: p.name })}
       onClose={onClose}
       buttons={[
-        ...(list?.length ? [{ label: t("photosRemoveAll", { mb: mb(total) }), danger: true, onClick: async () => { await remove(list.map((x) => x.key)); return false as const; } }] : []),
+        ...(list?.length ? [{ label: t("photosRemoveAll", { mb: mbOneDecimal(total) }), danger: true, onClick: async () => { await remove(list.map((x) => x.key)); return false as const; } }] : []),
         { label: t("ok"), primary: true },
       ]}
     >
@@ -444,7 +444,7 @@ function PhotosDialog({ p, lib, onClose, onDone }: DialogProps) {
                 <Preview className={s.photoThumb} src={x.url} fit="cover" loading={!x.url} />
                 <span className={s.photoName}>
                   <b>{x.kind === "underlay" ? t("photoUnderlay") : x.name || t("photoWindow")}</b>
-                  <span className={ui.hint}>{mb(x.bytes)} MB</span>
+                  <span className={ui.hint}>{mbOneDecimal(x.bytes)} MB</span>
                 </span>
                 <Button size="sm" onClick={() => void remove([x.key])}>{t("photoRemove")}</Button>
               </li>

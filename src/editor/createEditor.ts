@@ -47,13 +47,13 @@ import { UnderlayService } from "./underlay/UnderlayService";
 import { ViewportService } from "./viewport/viewport";
 import { accountSync, isInstalled } from "./sync/account";
 import { sendWaitingPatterns } from "./sync/patternCatchUp";
+import { mbCeil } from "@/core/text/bytes";
 
 let toastId = 0;
 
 /** How long editing must pause before whole-pattern values (totals…) are worked out again. */
 export const SETTLE_MS = 300;
 
-const mb = (bytes: number) => Math.ceil(bytes / 1048576);
 
 /** The canvas theme with the stage, rulers and accent taken from the interface theme. */
 function withChrome(theme: CanvasTheme): CanvasTheme {
@@ -210,7 +210,7 @@ export class Editor {
     this.persistence.pictures?.onFull((room) => {
       if (this.photosFullSaid) return;
       this.photosFullSaid = true;
-      this.toast("toasts.photosFull", { used: mb(room.used), max: mb(room.max) });
+      this.toast("toasts.photosFull", { used: mbCeil(room.used), max: mbCeil(room.max) });
     });
     // the account's newer windows (or ones merged in from another device) replace the open pattern's on screen
     this.persistence.pictures?.onChange((id) => {

@@ -65,6 +65,8 @@ export function withDate(p: Project, what: "started" | "finished", day: string |
 }
 
 export const isOpen = (s: Status) => s !== "done";
+/** Stitching has begun: stitching, paused or finished. */
+export const isStarted = (s: Status) => s === "active" || s === "paused" || s === "done";
 /** In the queue: its materials are set aside for it, what it lacks is to buy (kitting, kitted, planned, stitching, paused). */
 export const inQueue = (s: Status) => s === "kitting" || s === "gathered" || s === "planned" || s === "active" || s === "paused";
 /** Who gets the stash first: stitching, paused, planned, kitted, kitting (then the rest, which take nothing). */

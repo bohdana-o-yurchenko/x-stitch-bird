@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { materialsShown } from "@/core/projects/materials";
 import { lacksOf, type ProjectPlan } from "@/core/projects/plan";
-import { isOpen, type Project, type Status } from "@/core/projects/projects";
+import { isOpen, isStarted, type Project, type Status } from "@/core/projects/projects";
 import { projectsStore } from "@/editor/projects";
 import { changeStatus } from "@/editor/queue";
 import { showToast } from "../common/PageToast";
@@ -17,7 +17,6 @@ import { keepProjectPhoto, pickProjectPhoto, useProjectPicture } from "./parts";
 import { useProjectsPage } from "./useProjectsPage";
 
 /** Started: stitching, paused or finished — its progress comes first. */
-export const isStarted = (st: Status) => st === "active" || st === "paused" || st === "done";
 
 /**
  * One project's page without its layout (mobile plan 2.3): the project, its plan, what is left to get, its status and

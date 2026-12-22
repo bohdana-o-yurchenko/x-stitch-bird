@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { fabricName } from "@/core/fabrics/fabrics";
-import { emptyNeeds, newProject, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
+import { emptyNeeds, isStarted, newProject, STATUSES, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { Modal, cx, ui } from "../common/widgets";
@@ -30,13 +30,13 @@ import { showToast } from "../common/PageToast";
 import { DateField } from "../common/DateField";
 import { BrandField } from "../common/BrandField";
 import { NAME } from "@/core/text/limits";
+import { mbUp } from "@/core/text/bytes";
 
 type FileRead = NonNullable<Awaited<ReturnType<Library["readFile"]>>>;
 type Step = "how" | "pattern" | "about";
 /** A rank after everyone's (made now: later than any made before). */
 const rankAtEnd = () => Date.now();
 /** Started: the days it was stitched matter. */
-const isStarted = (st: Status) => st === "active" || st === "paused" || st === "done";
 
 /**
  * A new project (SPEC §15.71, §15.77, §15.81): how — from one of my designs (picked from their pictures; the designing
@@ -142,8 +142,7 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
       if (!kept || !("id" in kept)) {
         setReading(false);
         // no room (QW5): the room dialog's words, said in this dialog (not a dialog over a dialog)
-        const mb = (n: number) => Math.max(1, Math.ceil(n / 1048576));
-        setNotice(kept ? td("roomSpaceBody", { used: mb(kept.used), max: mb(kept.max), size: mb(kept.size ?? attached.file.size) }) : t("fileNotSaved"));
+        setNotice(kept ? td("roomSpaceBody", { used: mbUp(kept.used), max: mbUp(kept.max), size: mbUp(kept.size ?? attached.file.size) }) : t("fileNotSaved"));
         return false;
       }
       p.file = { id: kept.id, name: attached.file.name, size: attached.file.size, w: attached.read.w, h: attached.read.h };

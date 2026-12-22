@@ -13,6 +13,7 @@ import { Button, Card, IconButton, Menu, Popover, Progress, Tag, cx } from "../k
 import { useFormat } from "./useFormat";
 import { downloading, loadingLabel, saving } from "./syncWords";
 import s from "./sync.module.css";
+import { mbRound } from "@/core/text/bytes";
 
 /** The bar under the icon while the app is saved, the account is read in full (first, or after a reset), or the full download runs. */
 export function SaveBarView({ copy, down, loading }: { copy: OfflineCopy; down: BackfillState | null; loading?: Status["loading"] }) {
@@ -147,7 +148,7 @@ export function SyncPanelView({ status, down, panel, otherDevices, onAsk }: {
       {(status.stopped === "update_app" || update) && <Button size="sm" variant="primary" testId="sync-reload" busy={updating} onClick={reload}>{t("reload")}</Button>}
       {down.asking !== undefined && (
         <div className={s.device} data-testid="pictures-ask">
-          <p>{t("picturesQuestion", { size: Math.max(1, Math.round(down.asking / 1048576)) })}</p>
+          <p>{t("picturesQuestion", { size: Math.max(1, mbRound(down.asking)) })}</p>
           <div className={s.row}>
             <Button size="sm" variant="primary" testId="pictures-now" onClick={() => panel.choosePictures("now")}>{t("picturesNow")}</Button>
             <Button size="sm" testId="pictures-wifi" onClick={() => panel.choosePictures("wifi")}>{t("picturesWifi")}</Button>

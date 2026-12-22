@@ -10,6 +10,7 @@ import { useEntryLabel } from "../i18n/labels";
 import s from "./status.module.css";
 import { Button } from "../kit";
 import { SyncStatus, useSyncState } from "../common/SyncStatus";
+import { isEditingPhoto } from "@/core/underlay/underlay";
 
 /** Appears only when marks exist (SPEC §15.5: no footprint when unused). */
 function AmbiguousStatus() {
@@ -79,7 +80,7 @@ export function StatusBar() {
   const hover = useEditorState((st) => st.hoverCell);
   useEditorState((st) => st.docRevision);
   const p = useEditorState((st) => st.doc);
-  const underlayEditing = useEditorState((st) => !!st.underlay && st.underlay.visible && !st.underlay.behind);
+  const underlayEditing = useEditorState((st) => isEditingPhoto(st.underlay));
   const label = useEntryLabel();
   const inside = hover && hover.x >= 0 && hover.y >= 0 && hover.x < p.w && hover.y < p.h;
   const i = inside ? hover.y * p.w + hover.x : -1;

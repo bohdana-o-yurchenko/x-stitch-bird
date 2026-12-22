@@ -6,6 +6,7 @@ import { canAddPattern, type RoomCheck } from "@/core/access/room";
 import { checkBytes, checkPattern, room } from "@/editor/room";
 import { useRouter } from "@/i18n/navigation";
 import { Modal, ui } from "./widgets";
+import { mbUp } from "@/core/text/bytes";
 
 /*
  * No room in the account (SPEC §15.35, quick wins QW5): one dialog wherever something new was about to be added — a
@@ -15,7 +16,6 @@ import { Modal, ui } from "./widgets";
 
 export type RoomRefusal = Extract<RoomCheck, { ok: false }>;
 
-const mb = (bytes: number) => Math.max(1, Math.ceil(bytes / 1048576));
 
 export function RoomDialog({ check, local, onClose }: { check: RoomRefusal; local: boolean; onClose: () => void }) {
   const t = useTranslations("dialogs");
@@ -25,7 +25,7 @@ export function RoomDialog({ check, local, onClose }: { check: RoomRefusal; loca
     <Modal narrow title={t(patterns ? "roomPatternsTitle" : "roomSpaceTitle")} onClose={onClose} testId="room-dialog"
       buttons={[{ label: t("roomManage"), onClick: () => router.push("/patterns") }, { label: t("ok"), primary: true }]}>
       <p data-testid="room-reason" data-reason={check.reason}>
-        {patterns ? t("roomPatternsBody", { max: check.max }) : t("roomSpaceBody", { used: mb(check.used), max: mb(check.max), size: mb(check.size ?? 0) })}
+        {patterns ? t("roomPatternsBody", { max: check.max }) : t("roomSpaceBody", { used: mbUp(check.used), max: mbUp(check.max), size: mbUp(check.size ?? 0) })}
       </p>
       {local && <p className={ui.hint}>{t("roomLocal")}</p>}
     </Modal>

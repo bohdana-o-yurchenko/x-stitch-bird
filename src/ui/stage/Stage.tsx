@@ -13,6 +13,7 @@ import s from "./stage.module.css";
 import { HelpLink } from "../common/HelpLink";
 import { Button, ButtonGroup, Checkbox, Popover } from "../kit";
 import { local } from "@/core/storageKey";
+import { isEditingPhoto } from "@/core/underlay/underlay";
 
 /** Colour / Both / Symbols — how the chart is drawn; sits with the zoom. */
 function ViewSwitch() {
@@ -73,7 +74,7 @@ function UnderlayEditToggle() {
   const t = useTranslations("underlay");
   const run = useCommand();
   const has = useEditorState((st) => !!st.underlay);
-  const editing = useEditorState((st) => !!st.underlay && st.underlay.visible && !st.underlay.behind);
+  const editing = useEditorState((st) => isEditingPhoto(st.underlay));
   if (!has) return null;
   const label = editing ? t("editOff") : t("editOn");
   return (

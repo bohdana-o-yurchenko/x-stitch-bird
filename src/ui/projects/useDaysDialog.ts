@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { daysRun, MAX_RUN, today } from "@/core/projects/progress";
-import type { Project } from "@/core/projects/projects";
+import { isStarted, type Project } from "@/core/projects/projects";
 import { addProgressDays } from "@/editor/progress";
 import { startedBy } from "@/editor/projects";
 import { changeStatus } from "@/editor/queue";
@@ -11,7 +11,6 @@ import type { Undo } from "@/editor/orders";
 import { useChange } from "./changes";
 import { dayOf } from "./useDiary";
 
-const isStarted = (p: Project) => p.status === "active" || p.status === "paused" || p.status === "done";
 
 /**
  * Days stitched before, said at once (SPEC §15.91): "from last Wednesday, 300 a day" — from, to (today by default), the
@@ -31,13 +30,13 @@ export function useDaysDialog(p: Project, logged: ReadonlySet<string>) {
   // the days of these already logged: left as they are
   const skipped = span && span <= MAX_RUN ? [...logged].filter((d) => d >= from && d <= to).length : 0;
   const first = days[0]?.day;
-  const moves = !!first && (!isStarted(p) || !p.started || dayOf(p.started) > first);
+  const moves = !!first && (!isStarted(p.status) || !p.started || dayOf(p.started) > first);
   const save = async () => {
     if (!days.length) return false;
     await run(async () => {
       const undos: Undo[] = [];
       // not being stitched yet: it is now (and since the first of these days)
-      if (!isStarted(p)) {
+      if (!isStarted(p.status)) {
         const u = await changeStatus(p.id, "active");
         if (u) undos.push(u);
       }

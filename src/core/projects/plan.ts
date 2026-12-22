@@ -5,6 +5,7 @@ import { calcSettings } from "../calculator/fabric";
 import { crossMetres } from "../calculator/shopping";
 import { extrasOf, type Extra } from "./extras";
 import { inQueue, isOpen, QUEUE_ORDER, sourceOf, supplyOf, type BeadNeed, type FabricNeed, type Project, type ThreadNeed } from "./projects";
+import { fits } from "./fabric";
 
 /*
  * Who gets what (SPEC §15.71–15.73, §15.77). Each colour's supply is what the stash has plus what's on its way.
@@ -313,7 +314,7 @@ export const lacksOf = (plan: ProjectPlan | undefined): number =>
     : plan.threads.filter((l) => l.short).length + plan.beads.filter((l) => l.short).length + (plan.fabric?.short && plan.fabric.source !== "own" ? 1 : 0) + plan.extras.filter((e) => e.state !== "got").length;
 
 /** The piece is big enough for the need (either way round). */
-export const bigEnough = (need: FabricNeed, p: Pick<FabricStash, "w" | "h">): boolean => (p.w >= need.w && p.h >= need.h) || (p.w >= need.h && p.h >= need.w);
+export const bigEnough = (need: FabricNeed, p: Pick<FabricStash, "w" | "h">): boolean => fits(need, p);
 
 /** Fabric pieces of the stash big enough for a need (either way round). */
 export const piecesFor = (need: FabricNeed, stash: readonly StashItem[], fits: (ref: string) => boolean): FabricStash[] =>

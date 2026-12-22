@@ -14,6 +14,7 @@ import { stashStore } from "@/editor/stash";
 import { useChange } from "../projects/changes";
 import { STEP_WORDS, useStashStep } from "./useShopActions";
 import { useColourMeter, useFabricMeter } from "./useStockWords";
+import { fits } from "@/core/projects/fabric";
 
 /* A row of the Stash view (tables redesign): its meter, its amount and − / +, its ⋯. Layout: StockRowView. */
 
@@ -139,13 +140,13 @@ export function useFabricStockRow({ refId, label, pieces, stock, booked, names, 
   const run = useChange();
   const meter = useFabricMeter();
   const { just, say } = useJust();
-  const fits = (p: FabricStash) => !stock.needs.length || stock.needs.some((n) => (p.w >= n.w && p.h >= n.h) || (p.w >= n.h && p.h >= n.w));
+  const enough = (p: FabricStash) => !stock.needs.length || stock.needs.some((n) => fits(n, p));
   const remove = (p: FabricStash) => void run(async () => {
     const undo = snapshot({ stash: [p.id] });
     return (await stashStore.remove(p.id)) ? undo : null;
   }, () => t("deletedToast", { what: `${label} (${t("piece", { w: p.w, h: p.h })})` }));
   const chips = pieces.map((p): PieceChip => {
-    const project = booked?.get(p.id), small = !project && !fits(p);
+    const project = booked?.get(p.id), small = !project && !enough(p);
     return {
       id: p.id, label: t("piece", { w: p.w, h: p.h }), locked: !!project, small, fresh: just?.key === p.id,
       title: project ? t("setAsideFor", { name: names.get(project) ?? "" }) : small ? t("tooSmall") : t("freePiece"),

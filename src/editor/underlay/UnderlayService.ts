@@ -1,5 +1,5 @@
 import type { Point, Rect } from "@/core/pattern/types";
-import { defaultCorners, dragUnderlay, fitToChart, frameHandleAt, frameNeeded, handleAt, imageToGrid, newUnderlay, placeOf, resetCrop, resizeRect, rotateUnderlay, ROTATION_STEP, straightenedSize, toLocal, turnedBounds, type Handle, type PagePlace, type Straighten, type UnderlayData } from "@/core/underlay/underlay";
+import { defaultCorners, dragUnderlay, fitToChart, frameHandleAt, frameNeeded, handleAt, imageToGrid, isEditingPhoto, newUnderlay, placeOf, resetCrop, resizeRect, rotateUnderlay, ROTATION_STEP, straightenedSize, toLocal, turnedBounds, type Handle, type PagePlace, type Straighten, type UnderlayData } from "@/core/underlay/underlay";
 import { loadImage } from "@/platform/images";
 import { isPdf } from "@/platform/pdf";
 import { RULER_SIZE } from "@/render/ChartRenderer";
@@ -61,8 +61,7 @@ export class UnderlayService {
 
   /** Edit mode is on: the pointer edits the image instead of the chart. */
   get editing(): boolean {
-    const u = this.data;
-    return !!u && u.visible && !u.behind;
+    return isEditingPhoto(this.data);
   }
 
   private set(u: UnderlayData | null, save = true) {

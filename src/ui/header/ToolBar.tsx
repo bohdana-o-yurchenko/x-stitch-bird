@@ -10,6 +10,7 @@ import { cx } from "../common/widgets";
 import { useCommand, useEditor, useEditorState, useKeyNames } from "../hooks/editor";
 import s from "./header.module.css";
 import { ButtonGroup, groupClass, IconButton } from "../kit";
+import { isEditingPhoto } from "@/core/underlay/underlay";
 
 const MIRROR_LABEL = { off: "mirrorOff", vertical: "mirrorVertical", horizontal: "mirrorHorizontal", quad: "mirrorQuad" } as const;
 
@@ -34,7 +35,7 @@ export function ToolBar() {
   const usesBrush = toolById(tool).usesBrush;
   const hide = useEditorState((st) => st.toolbarHide);
   // while the image behind the chart is edited, the pointer moves the image: no tool works
-  const paused = useEditorState((st) => !!st.underlay && st.underlay.visible && !st.underlay.behind);
+  const paused = useEditorState((st) => isEditingPhoto(st.underlay));
   const toolButton = (id: ToolId) => (
     <IconButton key={id} kind="tool" label={t(id, keys)} pressed={shown === id} data-guide={`tool-${id}`} onClick={() => run("tool.select", id)}>
       <Icon name={toolById(id).icon} size={18} />

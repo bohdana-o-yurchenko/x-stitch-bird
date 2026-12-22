@@ -63,6 +63,9 @@ export interface UnderlayData {
   pdf?: PdfPages;
 }
 
+/** The photo behind the chart is being edited: it's shown, and in front of the pointer. */
+export const isEditingPhoto = (u: UnderlayData | null | undefined): boolean => !!u && u.visible && !u.behind;
+
 /** The placement of the page shown, to keep while another page is (SPEC §15.41). */
 export function placeOf(u: UnderlayData): PagePlace {
   const { imageW, imageH, crop, rect, rotation, straighten } = u;
