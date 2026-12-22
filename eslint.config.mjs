@@ -114,6 +114,7 @@ const eslintConfig = defineConfig([
         ...["checkbox", "radio", "search", "number", "date", "datetime-local", "month", "week"].map((type) => ({ selector: `JSXOpeningElement[name.name="input"] > JSXAttribute[name.name="type"][value.value="${type}"]`, message: `Use the kit's Checkbox / Switch / Radio / SearchField / NumberField / DateField instead of <input type="${type}"> (B64).` })),
         ...["switch", "menu", "tablist", "tree", "combobox"].map((role) => ({ selector: `JSXAttribute[name.name="role"][value.value="${role}"]`, message: `role="${role}" is the kit's (Switch, Menu, Tabs, Tree, Combobox, ButtonGroup — B64).` })),
         ...storageKeyLiterals,
+        ...oldName,
       ],
     },
   },
