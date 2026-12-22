@@ -6,7 +6,7 @@ import { roomShare } from "@/core/access/room";
 import { cx } from "../kit";
 import { useAccountUsage } from "./usage";
 import s from "./storage.module.css";
-import { mbOneDecimal, mbRound } from "@/core/text/bytes";
+import { mb } from "@/core/text/bytes";
 
 
 /**
@@ -30,7 +30,7 @@ export function StorageMeter({ signedIn, className }: { /** False while the sess
   const level = share >= 1 ? "full" : share >= 0.8 ? "high" : "ok";
   const percent = Math.round(share * 100);
   // offline (or never read here): counted on this device, checked again once back (quick wins QW5)
-  const details = t("storageHint", { patterns: usage.patterns, maxPatterns: usage.maxPatterns, photos: mbOneDecimal(usage.bytes), maxPhotos: mbRound(usage.maxBytes) }) + (usage.local ? ` ${t("storageLocal")}` : "");
+  const details = t("storageHint", { patterns: usage.patterns, maxPatterns: usage.maxPatterns, photos: mb(usage.bytes), maxPhotos: mb(usage.maxBytes) }) + (usage.local ? ` ${t("storageLocal")}` : "");
   return (
     <Link href="/account" className={cx(s.storage, className)} data-level={level} title={details} aria-label={`${t("storage", { percent })} — ${details}`} data-testid="home-usage">
       <span className={s.bar}><span style={{ width: `${Math.max(share * 100, 3)}%` }} /></span>

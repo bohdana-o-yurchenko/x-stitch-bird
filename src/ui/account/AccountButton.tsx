@@ -15,7 +15,7 @@ import { useSession } from "./useSession";
 import { useSignOut } from "./useSignOut";
 import s from "./account.module.css";
 import { Button, buttonClass, Menu, Skeleton } from "../kit";
-import { mbCeil, mbRound } from "@/core/text/bytes";
+import { mb } from "@/core/text/bytes";
 
 /**
  * The account, in the header (SPEC §15.23): "Sign in" opens the sign-in dialog — Google, or a code sent by email
@@ -114,7 +114,7 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
         label={<span className={s.avatar} title={user.email} aria-label={t("menu", { email: user.email })} onPointerDown={() => readUsage(true)}>{initial}</span>}
         items={[
           { label: user.email, hint: t("signedInHint"), onClick: () => {} },
-          ...(usage ? [{ id: "usage", node: <span className={s.usage} data-testid="account-usage">{t("usage", { patterns: usage.patterns, maxPatterns: usage.maxPatterns, photos: mbCeil(usage.bytes), maxPhotos: mbRound(usage.maxBytes) })}</span> }] : []),
+          ...(usage ? [{ id: "usage", node: <span className={s.usage} data-testid="account-usage">{t("usage", { patterns: usage.patterns, maxPatterns: usage.maxPatterns, photos: mb(usage.bytes), maxPhotos: mb(usage.maxBytes) })}</span> }] : []),
           "-",
           // every page this person has, from the pages' list (core/nav): the tabs', then the account's own
           ...menu("tabs", who).map(item),

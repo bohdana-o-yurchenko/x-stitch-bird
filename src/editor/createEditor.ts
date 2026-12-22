@@ -47,7 +47,7 @@ import { UnderlayService } from "./underlay/UnderlayService";
 import { ViewportService } from "./viewport/viewport";
 import { accountSync, isInstalled } from "./sync/account";
 import { sendWaitingPatterns } from "./sync/patternCatchUp";
-import { mbCeil } from "@/core/text/bytes";
+import { mbUp } from "@/core/text/bytes";
 
 let toastId = 0;
 
@@ -210,7 +210,7 @@ export class Editor {
     this.persistence.pictures?.onFull((room) => {
       if (this.photosFullSaid) return;
       this.photosFullSaid = true;
-      this.toast("toasts.photosFull", { used: mbCeil(room.used), max: mbCeil(room.max) });
+      this.toast("toasts.photosFull", { used: mbUp(room.used), max: mbUp(room.max) });
     });
     // the account's newer windows (or ones merged in from another device) replace the open pattern's on screen
     this.persistence.pictures?.onChange((id) => {

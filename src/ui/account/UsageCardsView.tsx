@@ -6,7 +6,7 @@ import type { RoomNow } from "../common/usage";
 import { cx, ui } from "../common/widgets";
 import { Card, formatDate } from "../kit";
 import s from "./accountPage.module.css";
-import { mbOneDecimal, mbRound } from "@/core/text/bytes";
+import { mb } from "@/core/text/bytes";
 
 const NEARLY_FULL = 0.8;
 
@@ -18,7 +18,7 @@ const NEARLY_FULL = 0.8;
 export function UsageCard({ usage }: { usage: RoomNow }) {
   const t = useTranslations("accountPage");
   const locale = useLocale();
-  const maxMb = mbRound(usage.maxBytes);
+  const maxMb = mb(usage.maxBytes);
   // what only projects take, as last read; the rest is the patterns' — with what's on its way from here
   const files = Math.min(usage.projectFiles ?? 0, usage.bytes), refs = usage.bytes - files;
   const patternShare = Math.min(1, usage.patterns / usage.maxPatterns), spaceShare = Math.min(1, usage.bytes / usage.maxBytes);
@@ -26,7 +26,7 @@ export function UsageCard({ usage }: { usage: RoomNow }) {
   const level = (share: number) => (share >= 1 ? "full" : share >= NEARLY_FULL ? "high" : "ok");
   const nearlyFull = patternShare >= NEARLY_FULL || spaceShare >= NEARLY_FULL;
   const width = (bytes: number) => `${Math.min(100, Math.max((bytes / usage.maxBytes) * 100, bytes ? 1 : 0))}%`;
-  const spaceText = t("usageOfMb", { n: mbOneDecimal(usage.bytes), max: maxMb });
+  const spaceText = t("usageOfMb", { n: mb(usage.bytes), max: maxMb });
   return (
     <Card className={s.card} testId="account-space">
       {/* when it was read, beside the title: going offline changes its words, not the card's height (B65) */}
@@ -44,8 +44,8 @@ export function UsageCard({ usage }: { usage: RoomNow }) {
           {files > 0 && <div className={cx(s.meterFill, s.meterFill2)} style={{ width: width(files) }} />}
         </div>
         <div className={s.legend}>
-          <span><i className={s.key} />{t("usageReferences", { n: mbOneDecimal(refs) })}</span>
-          <span><i className={cx(s.key, s.key2)} />{t("usageProjectFiles", { n: mbOneDecimal(files) })}</span>
+          <span><i className={s.key} />{t("usageReferences", { n: mb(refs) })}</span>
+          <span><i className={cx(s.key, s.key2)} />{t("usageProjectFiles", { n: mb(files) })}</span>
         </div>
       </div>
       <div className={s.meter} data-level={level(patternShare)} data-testid="account-space-patterns">
@@ -70,7 +70,7 @@ export function UsageCard({ usage }: { usage: RoomNow }) {
 export function PlanCard({ plan }: { plan: "free" | "pro" }) {
   const t = useTranslations("accountPage");
   const plans = [
-    { id: "free", lines: [t("planPatterns", { n: PLAN_LIMITS.free.patterns }), t("planSpace", { n: mbRound(PLAN_LIMITS.free.photos) }), t("planEverything")] },
+    { id: "free", lines: [t("planPatterns", { n: PLAN_LIMITS.free.patterns }), t("planSpace", { n: mb(PLAN_LIMITS.free.photos) }), t("planEverything")] },
     { id: "pro", lines: [t("planPatterns", { n: PLAN_LIMITS.pro.patterns }), t("planSpaceGb", { n: Math.round(PLAN_LIMITS.pro.photos / 1073741824) }), t("planEverything")] },
   ] as const;
   return (
