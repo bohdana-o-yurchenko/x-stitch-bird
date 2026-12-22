@@ -485,11 +485,13 @@ export class SyncEngine {
       const old = this.problemList.find((p) => p.notice?.kind === notice.kind && p.entry.kind === notice.itemKind && p.entry.id === notice.id);
       const mine = notice.kind === "deletedElsewhere" ? dropped : notice.kind === "deletedChanged" ? entries.filter((e) => e.change.endsWith(".remove")) : entries;
       const all = [...(old && notice.kind === "deletedElsewhere" ? [old.entry, ...(old.dropped ?? [])] : []), ...mine];
-      const [entry, ...rest] = all.filter((e, i) => all.findIndex((x) => x.changeId === e.changeId) === i);
+      const [entry, ...others] = all.filter((e, i) => all.findIndex((x) => x.changeId === e.changeId) === i);
+      // an overridden item: with it, the changes that found nothing to do on the newer copy (B69 H2)
+      const rest = notice.kind === "deletedElsewhere" ? others : others.filter((e) => dropped.includes(e));
       if (!entry) continue;
       if (old && JSON.stringify(old.notice) === JSON.stringify(notice) && (old.dropped?.length ?? 0) === rest.length) continue;
       if (old) out.remove.push(old.key!);
-      out.add.push({ entry, error: "conflict", at: this.now(), notice, ...(notice.kind === "deletedElsewhere" && rest.length ? { dropped: rest } : {}) });
+      out.add.push({ entry, error: "conflict", at: this.now(), notice, ...(rest.length ? { dropped: rest } : {}) });
     }
     return out;
   }

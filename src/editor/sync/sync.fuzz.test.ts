@@ -195,7 +195,8 @@ describe("sync fuzz (I1, I2)", () => {
     }
   });
 
-  it.each(SEEDS)("any change, seed %i: every device agrees with the server", async (seed) => {
+  // seeds that lost a change once (refactor-audit C3): kept beside the fixed ones
+  it.each(process.env.FUZZ_SEED ? SEEDS : [...SEEDS, 262327, 1204688, 1735261, 1782775, 3121086])("any change, seed %i: every device agrees with the server", async (seed) => {
     try {
       await run(seed, "mixed");
     } catch (e) {

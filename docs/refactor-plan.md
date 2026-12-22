@@ -606,7 +606,7 @@ toasts.
 
 | Task | What | Size · model | Commit | Done | Notes |
 |---|---|---|---|---|---|
-| 2.1 | [bug] A dropped change is kept in Problems (C3) | S · sonnet-high | | | |
+| 2.1 | [bug] A dropped change is kept in Problems (C3) | S · sonnet-high | this commit | 2026-12-22 | baseline e2e at the phase's start: 332 passed, 27 skipped. The five seeds failed before the fix (a `stash.patch` lost), the fuzz file passes after (130) |
 | 2.2 | [bug] Two devices back online exchange their changes at once (C2) | S · sonnet-high | | | |
 | 2.3 | [bug] *Sync now* is always there (C2) | S · sonnet-medium | | | |
 | 2.4 | [bug] Designs changed offline go up on reconnect, whichever page is open (C1) | M · opus-high | | | |
