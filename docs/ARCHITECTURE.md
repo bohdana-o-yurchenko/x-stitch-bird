@@ -1,5 +1,9 @@
 # пташечка (xbird) — Next.js Architecture Plan
 
+> **Partly outdated** (B72: to be rewritten as the last step of [`refactor-plan.md`](./refactor-plan.md), task 9.4).
+> The layers the code is moving to, and what each may import: [`refactor-audit.md`](./refactor-audit.md) §6.
+> Where this file and the code disagree, the code wins.
+
 > Internal name: **xbird** (package, debug hook `window.__xbird`, file marker). The earlier name `stitchwork` is still
 > read wherever it was ever stored — old files, browser keys, the IndexedDB database — see B68 §8.1 and RELEASING.md.
 
