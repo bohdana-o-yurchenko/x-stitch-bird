@@ -25,7 +25,7 @@ export function StepperView({ n, unit, step, label, disabled, onChange, bare, bo
         onFocus={(e) => {
           setDraft(n ? String(n) : "");
           const el = e.currentTarget;
-          requestAnimationFrame(() => el.select());
+          requestAnimationFrame(() => document.activeElement === el && el.select());
         }}
         onChange={(e) => setDraft(e.target.value)} onBlur={commit}
         onKeyDown={(e) => {

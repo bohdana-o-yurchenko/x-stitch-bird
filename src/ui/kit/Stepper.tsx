@@ -51,7 +51,7 @@ export function Stepper({ value, onStep, step = 1, min = 0, max, unit, labels, l
             onFocus={(e) => {
               setDraft(String(value));
               const el = e.currentTarget;
-              requestAnimationFrame(() => el.select());
+              requestAnimationFrame(() => document.activeElement === el && el.select());
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
