@@ -1,10 +1,163 @@
-// My designs (SPEC §15.46): starting something new from the page itself, with no editor open around it.
-import { expect, test } from "@playwright/test";
+// My designs (SPEC §15.46): starting something new from the page itself, with no editor open around it — and what the
+// list does with the designs there (§15.37): delete, duplicate, rename, continue, order, views, move to the account.
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { serializePattern } from "../../src/core/formats/json/serialize";
 import { createPattern } from "../../src/core/pattern/createPattern";
 import { SyncServer } from "../support/syncServer";
-import { patternRoutes, signedInAccount } from "./account";
-import { editorState } from "./helpers";
+import { asInstalled, patternRoutes, signedInAccount } from "./account";
+import { editorState, openEditor } from "./helpers";
+
+const file = (id: string, name: string, designer?: string) => {
+  const doc = { ...serializePattern(createPattern(10, 10, name)), id, name };
+  return designer ? { ...doc, meta: { ...doc.meta, designer } } : doc;
+};
+
+async function installed(context: BrowserContext, server: SyncServer) {
+  await asInstalled(context);
+  await context.addInitScript(() => localStorage.setItem("xbird.mode", "design"));
+  await signedInAccount(context, { server });
+  await patternRoutes(context, server);
+  const page = await context.newPage();
+  await page.goto("/en/patterns");
+  return page;
+}
+const stored = (page: Page, db = "xbird-u-u") => page.evaluate(async (name) => {
+  // not there yet: not made by looking
+  const idb = await new Promise<IDBDatabase | null>((ok) => { const r = indexedDB.open(name); r.onupgradeneeded = () => r.transaction!.abort(); r.onsuccess = () => ok(r.result); r.onerror = (e) => (e.preventDefault(), ok(null)); });
+  if (!idb) return [];
+  const keys = await new Promise<IDBValidKey[]>((ok) => { const q = idb.transaction("patterns").objectStore("patterns").getAllKeys(); q.onsuccess = () => ok(q.result); });
+  idb.close();
+  return keys.sort();
+}, db);
+
+const inAccount = (server: SyncServer) => server.listPatterns().map((p) => p.name).sort();
+const tile = (page: Page, name: string) => page.getByTestId("home-pattern").filter({ hasText: name });
+const action = async (page: Page, name: string, item: string) => {
+  await page.getByTitle(`More for “${name}”`).click();
+  await page.getByRole("menuitem", { name: item }).click();
+};
+
+/**
+ * A browser tab of the account with these designs — for what's said in a toast: the installed app says its own there
+ * too (its first download), over whichever one is up.
+ */
+async function inTab(context: BrowserContext, ...docs: ReturnType<typeof file>[]) {
+  const server = new SyncServer();
+  for (const d of docs) server.savePattern(d);
+  await context.addInitScript(() => localStorage.setItem("xbird.mode", "design"));
+  await signedInAccount(context, { server });
+  await patternRoutes(context, server);
+  const page = await context.newPage();
+  await page.goto("/en/patterns");
+  await expect(page.getByTestId("home-pattern")).toHaveCount(docs.length);
+  return { server, page };
+}
+
+/** The installed app with these designs, all of them downloaded to it. */
+async function designs(context: BrowserContext, ...docs: ReturnType<typeof file>[]) {
+  const server = new SyncServer();
+  for (const d of docs) server.savePattern(d);
+  const page = await installed(context, server);
+  await expect.poll(() => stored(page)).toEqual(docs.map((d) => d.id).sort());
+  await expect(page.getByTestId("home-pattern")).toHaveCount(docs.length);
+  return { server, page };
+}
+
+test("Delete from a design's ⋯: asked first, gone from the list and the account, said with Undo — which brings it back", async ({ context }) => {
+  const { server, page } = await inTab(context, file("bird", "Bird"), file("owl", "Owl"));
+  await action(page, "Owl", "Delete…");
+  await expect(page.getByTestId("confirm-delete")).toContainText("Owl");
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(tile(page, "Owl")).toHaveCount(0);
+  await expect.poll(() => inAccount(server)).toEqual(["Bird"]);
+  await expect(page.getByTestId("page-toast")).toContainText("“Owl” deleted");
+  await page.getByTestId("page-toast").getByRole("button", { name: "Undo" }).click();
+  await expect(tile(page, "Owl")).toHaveCount(1);
+  await expect.poll(() => inAccount(server)).toEqual(["Bird", "Owl"]);
+});
+
+test("Duplicate makes a second one, here and in the account", async ({ context }) => {
+  const { server, page } = await inTab(context, file("owl", "Owl"));
+  await action(page, "Owl", "Duplicate");
+  await expect(page.getByTestId("page-toast")).toContainText("“Owl (copy)” is made.");
+  await expect(page.getByTestId("home-pattern")).toHaveCount(2);
+  await expect(tile(page, "Owl (copy)")).toHaveCount(1);
+  await expect.poll(() => inAccount(server)).toEqual(["Owl", "Owl (copy)"]);
+});
+
+test("Rename: the new name in the list and in the account", async ({ context }) => {
+  const { server, page } = await inTab(context, file("owl", "Owl"));
+  await action(page, "Owl", "Rename…");
+  await page.getByTestId("rename-input").fill("Barn owl");
+  await page.getByTestId("rename-input").press("Enter");
+  await expect(tile(page, "Barn owl")).toHaveCount(1);
+  await expect.poll(() => inAccount(server)).toEqual(["Barn owl"]);
+});
+
+test("Continue opens the design worked on last", async ({ context }) => {
+  const { page } = await inTab(context, file("bird", "Bird"), file("owl", "Owl"));
+  await expect(page.getByTestId("home-continue")).toHaveCount(0);
+  await tile(page, "Owl").getByRole("link").first().click();
+  await expect.poll(() => editorState<string>(page, "(ed) => ed.doc.name").catch(() => "")).toBe("Owl");
+  await page.goto("/en/patterns");
+  const card = page.getByTestId("home-continue");
+  await expect(card).toContainText("Owl");
+  // not listed again below
+  await expect(page.getByTestId("home-pattern")).toHaveCount(1);
+  await card.getByRole("link", { name: "Continue →" }).click();
+  await expect(page).toHaveURL(/\/en\/editor/);
+  await expect.poll(() => editorState<string>(page, "(ed) => ed.doc.name").catch(() => "")).toBe("Owl");
+});
+
+test("the order: by name, or in groups by designer", async ({ context }) => {
+  // saved in this order, so the newest — first as the page opens — is Crane
+  const { page } = await designs(context, file("bird", "Bird", "Zoe"), file("ant", "Ant"), file("crane", "Crane", "Ann"));
+  const names = () => page.getByTestId("home-pattern").allInnerTexts().then((all) => all.map((x) => x.match(/Ant|Bird|Crane/)?.[0]));
+  await page.getByTestId("home-sort").selectOption("name");
+  await expect.poll(names).toEqual(["Ant", "Bird", "Crane"]);
+  await page.getByTestId("home-sort").selectOption("designer");
+  const groups = page.getByTestId("designer-group");
+  await expect(groups).toHaveCount(3);
+  // A–Z, those with no designer last
+  await expect(groups.nth(0)).toContainText("Ann");
+  await expect(groups.nth(0).getByTestId("home-pattern")).toContainText("Crane");
+  await expect(groups.nth(1)).toContainText("Zoe");
+  await expect(groups.nth(1).getByTestId("home-pattern")).toContainText("Bird");
+  await expect(groups.nth(2)).toContainText("No designer");
+  await expect(groups.nth(2).getByTestId("home-pattern")).toContainText("Ant");
+});
+
+test("Gallery or list, remembered after a reload", async ({ context }) => {
+  const { page } = await designs(context, file("owl", "Owl"));
+  await expect(page.getByTestId("home-view-gallery")).toHaveAttribute("aria-pressed", "true");
+  // a list's row says what the design is in one line; a gallery's tile doesn't
+  await expect(page.getByTestId("home-facts")).toHaveCount(0);
+  await page.getByTestId("home-view-list").click();
+  await expect(page.getByTestId("home-facts")).toContainText("W 10 × H 10");
+  await page.reload();
+  await expect(page.getByTestId("home-view-list")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("home-facts")).toContainText("W 10 × H 10");
+});
+
+test("a design made signed out, then signed in: said to be only in this browser, and moved to the account", async ({ page, context }) => {
+  const server = new SyncServer();
+  await context.addInitScript(() => localStorage.setItem("xbird.mode", "design"));
+  await context.route("**/api/**", (r) => r.fulfill({ json: [] }));
+  await context.route("**/api/auth/get-session*", (r) => r.fulfill({ json: null }));
+  await openEditor(page);
+  await page.keyboard.press("ControlOrMeta+s");
+  await expect.poll(() => editorState<number>(page, "(ed) => ed.persistence.patterns.list().then((l) => l.length)")).toBe(1);
+  const id = await editorState<string>(page, "(ed) => ed.doc.id");
+  await signedInAccount(context, { server });
+  await patternRoutes(context, server);
+  await page.goto("/en/patterns");
+  const move = page.getByTestId("home-move");
+  await expect(move).toContainText("1 design is only in this browser");
+  expect(server.patterns.has(id)).toBe(false);
+  await move.getByRole("button", { name: "Move to my account" }).click();
+  await expect.poll(() => server.patterns.has(id)).toBe(true);
+  await expect(move).toHaveCount(0);
+});
 
 test("New ▸ Blank design: the form opens on the page, a preset is saved, Create opens the editor on it", async ({ page, context }) => {
   const server = new SyncServer();

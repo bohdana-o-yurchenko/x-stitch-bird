@@ -307,8 +307,8 @@ Nothing in the app changes, except 0.3.
 | 0.5 | The old-name ban works in components again | S · sonnet-medium | 7bab71f | 2026-12-22 | `grep -c '\.\.\.oldName'` 1 → 2; lint clean; a probe file showed the rule fires in a component |
 | 0.6 | Mobile tests can run while the phone screens are hidden | S · sonnet-medium | a3e2eea | 2026-12-22 | D4 yes. `test:e2e:mobile`: 90 passed, 10 skipped by the specs' own rules, 0 failed; formFactor (desktop, no variable) 5 pass; rebuilt without the variable |
 | 0.7 | Pictures of the main screens | M · sonnet-high | 219811d | 2026-12-22 | D5 yes. 92 pictures (46 screens, light + the Dark theme), two runs in a row 0 different pixels, none left out. No *Print & share* menu exists: the shortcuts panel is pictured instead. Dark = the app's theme (☰ ▸ Theme), not only `colorScheme`. On a fresh checkout record them first, else looks fails as missing. Seen: `ui/charts/charts.module.css:19` turns the chart dark under a light theme when the system is dark, left |
-| 0.8 | Unit tests for the pure code that will move | M · sonnet-medium | this commit | 2026-12-22 | 9 new files, 40 tests, all pass; nothing left out. Kept as they are: `lastAccount()` caches by the stored text, so a change of last user alone isn't seen; `shiftMonth("")` gives 1900-01 |
-| 0.9 | e2e: My designs | M · sonnet-high | | | |
+| 0.8 | Unit tests for the pure code that will move | M · sonnet-medium | 4d37de8 | 2026-12-22 | 9 new files, 40 tests, all pass; nothing left out. Kept as they are: `lastAccount()` caches by the stored text, so a change of last user alone isn't seen; `shiftMonth("")` gives 1900-01 |
+| 0.9 | e2e: My designs | M · sonnet-high | this commit | 2026-12-22 | home: 8 tests (7 new beside the one from `b526e3f`, the file already existed), 24 of 24 with --repeat-each=3. Toast tests run in a browser tab: in the installed app its "Everything is on this device" toast can replace a Delete's Undo, left as is |
 | 0.10 | e2e: two devices on one design, a stash file, the Stash view's undo | M · sonnet-high | | | |
 | 0.11 | e2e: a project by hand, a day of work, own colour and fabric | M · sonnet-high | | | |
 
