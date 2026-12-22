@@ -12,6 +12,16 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: "3.0.3",
+    date: "2026-12-22",
+    uk: [
+      "Виправлено: «Дизайни ▸ + Новий ▸ Порожній дизайн» знову відкривається, а не показує помилку.",
+    ],
+    en: [
+      "Fixed: Designs ▸ + New ▸ Blank design opens again instead of showing an error.",
+    ],
+  },
+  {
     version: "3.0.2",
     date: "2026-12-18",
     uk: [
