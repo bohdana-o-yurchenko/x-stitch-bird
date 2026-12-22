@@ -8,6 +8,7 @@ import { StatusDot, Tag, type DotKind } from "../kit";
 import type { useThreadList } from "./useThreadList";
 import type { InventoryView, Item } from "@/core/catalog/inventoryView";
 import s from "./threadList.module.css";
+import { shownName } from "@/core/labels/colourLabel";
 
 /**
  * Colours in one of two views: a gallery of big swatches, or a compact list (one line each). A bead's swatch is
@@ -67,7 +68,7 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
                   {!!i.own && <span className={s.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" />}
                   {tag?.(i) && <Tag className={s.tag} testId="item-tag">{tag(i)}</Tag>}
                 </b>
-                {e.name && e.name !== e.code ? <span className={s.name} title={withControls ? e.name : undefined}>{e.name}</span>
+                {shownName(e) ? <span className={s.name} title={withControls ? e.name : undefined}>{e.name}</span>
                   // in the gallery the line stays, empty: every card the same height
                   : view === "gallery" && <span className={s.name} aria-hidden>{"\u00a0"}</span>}
                 {has && view === "compact" && !withControls && <small className={s.stashAmount} title={t("inStash", { amount: has })} data-testid="stash-mark">{has}</small>}

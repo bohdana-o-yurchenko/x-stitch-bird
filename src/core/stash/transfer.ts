@@ -5,6 +5,7 @@ import type { CustomColor } from "../pattern/types";
 import { skeinMetres } from "../calculator/skeins";
 import { NOTE } from "../text/limits";
 import { beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, isEmpty, newPieceId, PRECIOSA_SIZES, stashId, type BeadStash, type PreciosaSize, type StashItem, type ThreadStash } from "./stash";
+import { shownName } from "../labels/colourLabel";
 
 /*
  * The whole stash out and in as a CSV file (BACKLOG): one row per floss colour, bead colour (and Preciosa size), piece
@@ -70,7 +71,7 @@ export function stashToCsv(items: Iterable<StashItem>, known: Known, kinds: read
     }
     const e: Pick<ColorEntry, "brand" | "code" | "name"> | undefined = libraryColor(i.ref) ?? own.get(i.ref);
     const code = e?.code ?? "";
-    const base = { kind: i.what, brand: e?.brand, code, name: e?.name !== code ? e?.name : "", note: notes.get(i.ref), id: i.ref };
+    const base = { kind: i.what, brand: e?.brand, code, name: e && (shownName(e) ?? ""), note: notes.get(i.ref), id: i.ref };
     const sort = `${i.what === "thread" ? 1 : 2} ${e?.brand ?? ""} ${code.padStart(8, "0")}`;
     if (i.what === "thread") {
       if (i.skeins || i.metres) rows.push({ sort, cells: { ...base, skeins: i.skeins, metres: i.metres } });

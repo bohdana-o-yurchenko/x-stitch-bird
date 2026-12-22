@@ -18,6 +18,7 @@ import { useColourPanel } from "../threads/useColourPanel";
 import { useInventoryList } from "../threads/useInventoryList";
 import { useOwnColourEdits, type InventoryPage } from "../threads/useOwnColourEdits";
 import s from "./mobile.module.css";
+import { colourLabel } from "@/core/labels/colourLabel";
 
 const PAGE = 60;
 const NONE: StashItem[] = [];
@@ -122,8 +123,7 @@ function Row({ kind, entry, view, inv }: { kind: "thread" | "bead"; entry: Color
   const items = inv.stashByRef.get(entry.id) ?? NONE;
   const item = items.find((x) => x.what === kind) as ThreadStash | BeadStash | undefined;
   const canEdit = inv.stash.level === "use";
-  const label = `${entry.brand} ${entry.code}`;
-  const name = entry.name !== entry.code ? entry.name : undefined;
+  const { label, name } = colourLabel(entry);
   const cell = <ColourCell hex={entry.hex} label={label} name={name} round={kind === "bead"} />;
   if (view === "compact" && inv.stitching && inv.stash.items) {
     const st = stepOf(item, entry, kind);

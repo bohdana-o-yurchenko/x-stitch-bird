@@ -19,6 +19,7 @@ import { useChange } from "../projects/changes";
 import { STASH_FILTERS } from "@/core/stash/filters";
 import { useReceive } from "../stash/useShopActions";
 import s from "./mobile.module.css";
+import { colourLabel } from "@/core/labels/colourLabel";
 
 const PAGE = 60;
 const NONE: FabricStash[] = [];
@@ -113,8 +114,8 @@ function Row({ item, f }: { item: FabricItem; f: F }) {
   const receive = useReceive();
   const [adding, setAdding] = useState(false);
   const entry = item.entry, ref = entry.id;
-  const label = `${entry.brand} ${entry.code}`;
-  const cell = <ColourCell hex={entry.hex} label={label} name={entry.name !== entry.code ? entry.name : undefined} />;
+  const { label, name } = colourLabel(entry);
+  const cell = <ColourCell hex={entry.hex} label={label} name={name} />;
   const canEdit = f.stash.level === "use";
   const pieces = f.piecesByRef.get(ref) ?? NONE;
   if (f.shownView === "compact" && f.stitching && f.stash.items) {

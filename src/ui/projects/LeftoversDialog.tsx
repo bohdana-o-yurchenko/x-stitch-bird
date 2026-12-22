@@ -11,6 +11,7 @@ import { ColourTable } from "../common/ColourTable";
 import { Stepper } from "../kit";
 import { useChange } from "./changes";
 import s from "./projects.module.css";
+import { colourLabel } from "@/core/labels/colourLabel";
 
 /** Floss by half metres, beads by tens, grams one by one (any number can be typed). */
 const STEP = { m: 0.5, beads: 10, g: 1 };
@@ -46,7 +47,7 @@ export function LeftoversDialog({ plan, onClose }: { plan: ProjectPlan; onClose:
         <p className={ui.hint}>{t("leftoversHint")}</p>
         <ColourTable className={s.finishRows} testId="leftovers-rows" head={[t("colour"), t("leftoversLeft")]}
           rows={rows.map((r) => ({
-            key: `${r.kind}:${r.ref}`, hex: r.hex, label: `${r.brand} ${r.code}`, name: r.name === r.code ? undefined : r.name, round: r.kind === "beads",
+            key: `${r.kind}:${r.ref}`, ...colourLabel(r), round: r.kind === "beads",
             cells: [
               <Stepper key="left" size="sm" value={r.left} step={STEP[r.unit]} min={0} clamp unit={t(UNIT[r.unit])} locale={locale} testId="leftovers-left"
                 label={`${t("leftoversLeft")} ${r.brand} ${r.code}`} labels={{ dec: t("less", { code: r.code }), inc: t("more", { code: r.code }) }}

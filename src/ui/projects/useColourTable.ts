@@ -23,6 +23,7 @@ import { useChange, useFlash } from "./changes";
 import { chooseSource, removeColour, setSub } from "@/editor/projectEdits";
 import { projectHref } from "./projectHref";
 import { useOwnColours } from "./useOwnColours";
+import { colourLabel } from "@/core/labels/colourLabel";
 
 /*
  * A project's floss or beads table as ready rows (tables redesign): what each colour needs, where from, its state and
@@ -130,7 +131,7 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
   const row = (l: Line<Need>): MaterialRow => {
     const n = l.need, { ref, unit, e } = unitFor(l), need = "metres" in n ? n.metres : n.beads;
     const stand = l.sub ? colourOf(l.sub, own) : undefined;
-    const label = l.sub ? labelOf(l.sub) : `${n.brand} ${n.code}`, original = `${n.brand} ${n.code}`;
+    const named = colourLabel(n), label = l.sub ? labelOf(l.sub) : named.label, original = named.label;
     const stock = stocks.get(ref);
     // a wished-for project takes nothing: what's ordered of the colour is still to receive here
     const coming = l.coming > 0 || (l.would && !!stock?.orderIds.length);
@@ -175,7 +176,7 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
       hex: stand?.hex ?? n.hex,
       round: kind === "beads",
       label,
-      name: l.sub ? undefined : n.name !== n.code ? n.name : undefined,
+      name: l.sub ? undefined : named.name,
       insteadOf: l.sub ? { code: n.code, undo: canEdit && mode !== "done" ? back : undefined } : undefined,
       needs: { main: amount ? q(amount) : "—", sub: inShop ? shop(inShop.unit, inShop.n) : undefined },
       from: {

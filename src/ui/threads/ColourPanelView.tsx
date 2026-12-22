@@ -13,6 +13,7 @@ import { CopyCode, MoreFold, PanelShell, PatternRow } from "./PanelParts";
 
 import { Button, MatchMeter, RowsSkeleton } from "../kit";
 import { Async } from "../common/Async";
+import { shownName } from "@/core/labels/colourLabel";
 
 /**
  * One colour (SPEC §15.57): on a wide screen a column of its own beside the list, always there; narrower, a sheet
@@ -73,7 +74,7 @@ export function ColourPanelView({ item, sheet, pool, uses, preview, onPick, onCl
           <CopyCode text={`${e.brand} ${e.code}`} />
           {item.own && <span className={s.yours}>{t("yours")}</span>}
         </h2>
-        {e.name && e.name !== e.code && <p className={s.name}>{e.name}</p>}
+        {shownName(e) && <p className={s.name}>{e.name}</p>}
         <p className={s.facts}>
           <button type="button" className={s.hex} onClick={() => void copyText(e.hex).then((ok) => setCopied(ok ? e.id : null))} title={t("copyHex")}>{copied === e.id ? t("copied") : e.hex}</button>
           <span>{facts}</span>

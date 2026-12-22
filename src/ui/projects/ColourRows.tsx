@@ -13,6 +13,7 @@ import { ColourPickDialog } from "./SubDialog";
 import s from "./projects.module.css";
 import { Button, ButtonGroup, GroupItem, NumberField, Table, controlClass } from "../kit";
 import { NOTE } from "@/core/text/limits";
+import { colourLabel } from "@/core/labels/colourLabel";
 
 type Need = ThreadNeed | BeadNeed;
 type Unit = "skeins" | "metres";
@@ -87,7 +88,7 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange }: { kin
               <tr key={n.ref}>
                 <td>
                   <button type="button" className={s.swapColour} onClick={() => setPicking({ swap: n })} title={t("swapColour", { colour: `${n.brand} ${n.code}` })}>
-                    <ColourCell hex={n.hex} label={`${n.brand} ${n.code}`} name={n.name !== n.code ? n.name : undefined} round={!floss} />
+                    <ColourCell {...colourLabel(n)} round={!floss} />
                   </button>
                 </td>
                 <td>

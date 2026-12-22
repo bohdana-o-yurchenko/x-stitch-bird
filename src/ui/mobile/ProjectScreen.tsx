@@ -19,6 +19,7 @@ import { percent, useProgressOf } from "../projects/useProgress";
 import { useExtras } from "../projects/useExtras";
 import { useProjectPage } from "../projects/useProjectPage";
 import s from "./mobile.module.css";
+import { colourLabel } from "@/core/labels/colourLabel";
 
 const one = (n: number) => Math.round(n * 10) / 10;
 
@@ -110,8 +111,8 @@ function Materials({ p, toGet, buyCount, toBuy }: { p: Project; toGet: boolean; 
   return (
     <Disclosure look="section" summary={head} defaultOpen={toGet} testId="project-materials">
       <ul className={s.lines}>
-        {toBuy?.threads.map((x) => <li key={x.need.ref}><ColourCell hex={x.need.hex} label={`${x.need.brand} ${x.need.code}`} name={x.need.name !== x.need.code ? x.need.name : undefined} /><span>{t("metres", { n: one(x.metres), skeins: x.skeins })}</span></li>)}
-        {toBuy?.beads.map((x) => <li key={x.need.ref}><ColourCell hex={x.need.hex} label={`${x.need.brand} ${x.need.code}`} name={x.need.name !== x.need.code ? x.need.name : undefined} round /><span>{t("beadsN", { n: Math.ceil(x.beads) })}</span></li>)}
+        {toBuy?.threads.map((x) => <li key={x.need.ref}><ColourCell {...colourLabel(x.need)} /><span>{t("metres", { n: one(x.metres), skeins: x.skeins })}</span></li>)}
+        {toBuy?.beads.map((x) => <li key={x.need.ref}><ColourCell {...colourLabel(x.need)} round /><span>{t("beadsN", { n: Math.ceil(x.beads) })}</span></li>)}
         {toBuy && !toBuy.threads.length && !toBuy.beads.length && <li className={s.none}>{t("tobuyNone")}</li>}
       </ul>
     </Disclosure>
