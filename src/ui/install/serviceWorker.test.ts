@@ -85,7 +85,7 @@ function worker(config: OfflineConfig | null, caches: Caches, net: { offline: bo
     seen,
     install: () => lifecycle("install"),
     activate: () => lifecycle("activate"),
-    message: (data: unknown) => on.message!({ data }),
+    message: (data: unknown, ports: { postMessage: (m: unknown) => void }[] = []) => on.message!({ data, ports }),
     /** A share from Android's share sheet: the worker's answer, a redirect's address (null: let go to the network). */
     async share(files: File[], url = "/share?l=en"): Promise<string | null> {
       const form = new FormData();
@@ -236,6 +236,13 @@ describe("the installed app's service worker (SPEC §15.53)", () => {
       expect(w.self.skipWaiting).not.toHaveBeenCalled();
       w.message({ type: "skip-waiting" });
       expect(w.self.skipWaiting).toHaveBeenCalled();
+    });
+
+    it("says which build it is when a page asks (C6)", () => {
+      const w = worker(config("b2"), caches, { offline: false }), port = { postMessage: vi.fn() };
+      w.message({ type: "which-version" }, [port]);
+      expect(port.postMessage).toHaveBeenCalledWith({ version: "b2" });
+      expect(w.self.skipWaiting).not.toHaveBeenCalled();
     });
 
     it("serves its own pages, not the version before's", async () => {

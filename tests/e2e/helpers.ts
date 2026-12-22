@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type BrowserContext, type Locator, type Page } from "@playwright/test";
 
 /**
  * The editor as the page exposes it (`window.__xbird`, set in ui/EditorApp.tsx) — typed loosely, for what tests reach
@@ -133,3 +133,20 @@ export function localRecords<T = Record<string, unknown>>(page: Page, kind: stri
     open.onerror = () => resolve([]);
   }), [kind, db] as const);
 }
+
+/** Counts, from each page's start, the toasts with these words — as they're added (a toast leaves after a while). */
+export async function countToasts(context: BrowserContext, words: string) {
+  await context.addInitScript((w) => {
+    const page = window as Window & { toastsSaid?: number };
+    page.toastsSaid = 0;
+    new MutationObserver((list) => {
+      for (const m of list)
+        for (const n of m.addedNodes)
+          if (n instanceof HTMLElement) {
+            const t = n.matches("[data-testid=page-toast]") ? n : n.querySelector("[data-testid=page-toast]");
+            if (t?.textContent?.includes(w)) page.toastsSaid!++;
+          }
+    }).observe(document, { childList: true, subtree: true });
+  }, words);
+}
+export const toastsSaid = (page: Page) => page.evaluate(() => (window as Window & { toastsSaid?: number }).toastsSaid);

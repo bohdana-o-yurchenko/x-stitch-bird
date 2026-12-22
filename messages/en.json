@@ -3179,7 +3179,6 @@
     "backfillFailed": "{n, plural, one {# item couldn't be downloaded} other {# items couldn't be downloaded}}.",
     "backfillFailedAny": "The download didn't finish.",
     "backfillReady": "Everything is on this device.",
-    "backfillDone": "Everything is on this device — it works offline now.",
     "resetHint": "If something here looks wrong: download everything again from your account.",
     "resetDone": "This device is reset — reading everything again from your account.",
     "otherDevices": "Other devices",

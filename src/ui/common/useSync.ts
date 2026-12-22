@@ -10,7 +10,7 @@ import { backfill, type BackfillState } from "@/editor/sync/backfill";
 import { onStashNotSaved } from "@/editor/stash";
 import { dbState, patternEvents } from "@/editor/sync/patternOwner";
 import { kindsWaiting, useWaitingPatterns } from "./useWaitingPatterns";
-import { applyUpdate, NO_COPY, offlineCopy, retrySave, updateReady, watchUpdate, type OfflineCopy } from "../install/offline";
+import { applyUpdate, NO_COPY, offlineCopy, otherBuild, retrySave, updateReady, watchUpdate, worksOffline, type OfflineCopy } from "../install/offline";
 import { useAccountUser } from "../account/useAccountUser";
 import { useFormat } from "./useFormat";
 import { showToast } from "./PageToast";
@@ -49,39 +49,29 @@ export function useSyncState(): Status["state"] | null {
   return useStatus(engine)?.state ?? null;
 }
 
+/** The installed app's full download (B68 §15): its progress (its first end is said with the app's, below). */
+export const useBackfill = (): BackfillState => useSyncExternalStore(backfill.subscribe, backfill.get, backfill.get);
 /**
- * The installed app's full download (B68 §15): its progress, and one toast when everything is here the first time —
- * never for the catch-ups after a sync or a start.
- */
-export function useBackfill(): BackfillState {
-  const t = useTranslations("sync");
-  const b = useSyncExternalStore(backfill.subscribe, backfill.get, backfill.get);
-  const was = useRef(b.phase);
-  useEffect(() => {
-    if (b.phase === "done" && was.current === "running" && b.first) showToast(t("backfillDone"));
-    was.current = b.phase;
-  }, [b.phase, b.first, t]);
-  return b;
-}
-/**
- * The app being saved here for offline use (QW7): its progress, and one toast as it ends — saved (the first time:
- * works offline now; a new version: Reload), or failed (Try again). Said once per tab, however many bars are drawn.
+ * The app being saved here for offline use (QW7): its progress, and its moments as toasts — works offline now (the app
+ * and the account's first download, `down`, both here; null: nothing to download), a new version saved (Reload), or
+ * failed (Try again). Each said once per tab (a version's, once per version), however many bars are drawn.
  */
 const copySaid = new Set<string>();
-export function useOfflineCopy(): OfflineCopy {
+export function useOfflineCopy(down: BackfillState | null): OfflineCopy {
   const t = useTranslations("sync");
   const tc = useTranslations("common");
   const c = useSyncExternalStore(offlineCopy.subscribe, offlineCopy.get, () => NO_COPY);
   useEffect(() => {
-    if (c.phase !== "saved" && c.phase !== "failed") return;
-    const key = `${c.phase}:${c.update}:${c.total}`;
-    // only an end this tab saw coming (not "saved" found at start)
-    if (copySaid.has(key) || !c.total) return;
-    copySaid.add(key);
-    if (c.phase === "failed") showToast(t("appSaveFailed"), () => retrySave(), tc("tryAgain"));
-    else if (c.update) showToast(t("updateSaved"), () => applyUpdate(), t("reload"));
-    else showToast(t("appSaved"));
-  }, [c, t, tc]);
+    const once = (key: string, say: () => void) => {
+      if (copySaid.has(key)) return;
+      copySaid.add(key);
+      say();
+    };
+    if (worksOffline(c, down)) once("offline", () => showToast(t("appSaved")));
+    if (c.phase === "failed" && c.total) once(`failed:${c.version}`, () => showToast(t("appSaveFailed"), () => retrySave(), tc("tryAgain")));
+    // (this build saved once more isn't a new version)
+    if (c.phase === "saved" && c.update && otherBuild(c.version)) once(`update:${c.version}`, () => showToast(t("updateSaved"), () => applyUpdate(), t("reload")));
+  }, [c, down, t, tc]);
   return c;
 }
 export function useStatus(engine: SyncEngine | null): Status | null {
@@ -225,7 +215,7 @@ export function useSyncStatus(compact?: boolean) {
   const tc = useTranslations("common");
   const f = useFormat();
   const user = useAccountUser();
-  const { engine } = useAccountSync();
+  const { engine, user: owner, installed } = useAccountSync();
   const status = useStatus(engine);
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -240,7 +230,8 @@ export function useSyncStatus(compact?: boolean) {
   usePatternToasts(!compact);
   useEffect(() => onStashNotSaved(() => showToast(tc("notSaved"))), [tc]);
   const down = useBackfill();
-  const copy = useOfflineCopy();
+  // (only the installed app's own window, signed in, downloads the account)
+  const copy = useOfflineCopy(owner && installed ? down : null);
   const update = useSyncExternalStore(watchUpdate, updateReady, () => false);
   const base = { user, engine, status, anchor, open, setOpen, asking, setAsking, slow, down, copy, update };
   if (!user || !status) {

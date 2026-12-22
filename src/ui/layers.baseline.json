@@ -146,7 +146,7 @@
   "tips/TipOfTheDay.tsx": 1
  },
  "long": {
-  "common/useSync.ts": 316,
+  "common/useSync.ts": 307,
   "dialogs/PdfChartDialog.tsx": 446,
   "dialogs/PrintDialog.tsx": 283,
   "dialogs/StraightenDialog.tsx": 259,

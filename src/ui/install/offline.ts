@@ -6,10 +6,13 @@
  */
 
 import { CACHE_PREFIX } from "@/core/storageKey";
+import type { BackfillState } from "@/editor/sync/backfill";
 
 const IN_APP = "(display-mode: standalone)";
 /** The installed app stays open for days: it looks for a new version this often, and on coming back to the front. */
 const CHECK_EVERY = 60 * 60 * 1000;
+/** A worker asked which build it is is waited for this long: one made before it could answer never does. */
+const ASK_WAIT = 3000;
 
 let started = false;
 let registration: ServiceWorkerRegistration | null = null;
@@ -27,6 +30,8 @@ export interface OfflineCopy {
   update: boolean;
   done: number;
   total: number;
+  /** The build being saved, as the worker says it (none: found saved already). */
+  version?: string;
 }
 /** Nothing saved: also what the server draws with (the page's first paint must match it — hydration). */
 export const NO_COPY: OfflineCopy = { phase: "none", update: false, done: 0, total: 0 };
@@ -39,12 +44,25 @@ function setCopy(next: OfflineCopy) {
 }
 
 /** What the worker said, as the page keeps it (exported for tests). */
-export function heard(now: OfflineCopy, m: { type?: string; update?: boolean; done?: number; total?: number }): OfflineCopy {
-  const counts = { update: !!m.update, done: m.done ?? 0, total: m.total ?? 0 };
+export function heard(now: OfflineCopy, m: { type?: string; update?: boolean; done?: number; total?: number; version?: string }): OfflineCopy {
+  const counts = { update: !!m.update, done: m.done ?? 0, total: m.total ?? 0, version: m.version };
   if (m.type === "sw-progress") return { phase: "saving", ...counts };
   if (m.type === "sw-saved") return { phase: "saved", ...counts };
   if (m.type === "sw-failed") return { phase: "failed", ...counts };
   return now;
+}
+
+/** A build known, and not the one this page runs (next.config.ts gives both the same id). */
+export const otherBuild = (version?: string) => !!version && version !== process.env.NEXT_PUBLIC_BUILD_ID;
+
+/**
+ * "It works offline now", worth saying: the app is saved and the account's first download (`down`; null: none here —
+ * a tab, signed out) is done, and one of the two has just ended in this page.
+ */
+export function worksOffline(c: OfflineCopy, down: Pick<BackfillState, "phase" | "first"> | null): boolean {
+  // (a new version being saved: the app was here before it)
+  if ((c.phase !== "saved" && !c.update) || (down && down.phase !== "done")) return false;
+  return !!down?.first || (!c.update && c.total > 0);
 }
 
 export const offlineCopy = {
@@ -69,6 +87,22 @@ function setReady() {
   listeners.forEach((l) => l());
 }
 
+const isFull = (w: ServiceWorker | null) => !!w?.scriptURL.endsWith("/sw-app.js");
+
+/** A full worker waits, or took over: an update if it's another build than this page's — it's asked. */
+function offer(w: ServiceWorker) {
+  const say = (version?: string) => otherBuild(version) && setReady();
+  const { port1, port2 } = new MessageChannel();
+  // no answer: what was heard as it was saved
+  const timer = setTimeout(() => say(copy.version), ASK_WAIT);
+  port1.onmessage = (e: MessageEvent<{ version: string }>) => {
+    clearTimeout(timer);
+    port1.close();
+    say(e.data.version);
+  };
+  w.postMessage({ type: "which-version" }, [port2]);
+}
+
 function watch(reg: ServiceWorkerRegistration) {
   if (registration) return;
   registration = reg;
@@ -79,7 +113,7 @@ function watch(reg: ServiceWorkerRegistration) {
   void navigator.storage?.persist?.().catch(() => {});
   const sw = navigator.serviceWorker;
   // saved and waiting while an older version runs here
-  const check = () => reg.waiting && sw.controller && setReady();
+  const check = () => isFull(reg.waiting) && isFull(sw.controller) && offer(reg.waiting!);
   check();
   reg.addEventListener("updatefound", () => {
     const w = reg.installing;
@@ -105,11 +139,13 @@ export function startOffline() {
     const m = e.data as { type?: string } | null;
     if (m && typeof m.type === "string" && m.type.startsWith("sw-")) setCopy(heard(copy, m));
   });
-  // a version already runs here: another taking over is an update (the first one isn't)
-  const updating = !!sw.controller;
+  // the full worker serves here already: another build of it taking over is an update (the first one, after the tiny
+  // worker, isn't)
+  let before = sw.controller;
   sw.addEventListener("controllerchange", () => {
-    if (reloading) window.location.reload();
-    else if (updating) setReady();
+    if (reloading) return window.location.reload();
+    if (isFull(before) && isFull(sw.controller)) offer(sw.controller!);
+    before = sw.controller;
   });
   const register = (script: string) => sw.register(script, { scope: "/", updateViaCache: "none" });
   const full = () => void register("/sw-app.js").then(watch, () => {});

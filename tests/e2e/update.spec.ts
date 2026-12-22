@@ -3,10 +3,14 @@ import { createServer, request, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test, type Page } from "@playwright/test";
 import { asInstalled, signedInAccount, seed } from "./account";
+import { countToasts, toastsSaid } from "./helpers";
 
-/** The app through a door of its own, where a "new build" can be deployed: the full service worker's script changes. */
+/**
+ * The app through a door of its own, where a "new build" can be deployed: the full service worker's script changes.
+ * `deploy(true)`: the same build once more — another script, the same version.
+ */
 async function deployable(target: string) {
-  const state = { deployed: false };
+  const state = { deployed: false, same: false };
   const server: Server = createServer((req, res) => {
     const out = request(new URL(req.url!, target), { method: req.method, headers: { ...req.headers, "accept-encoding": "identity" } }, (from) => {
       if (!(state.deployed && req.url!.startsWith("/sw-app.js"))) {
@@ -19,14 +23,15 @@ async function deployable(target: string) {
         const headers = { ...from.headers };
         delete headers["content-length"];
         res.writeHead(from.statusCode!, headers);
-        // another build: its own saved copy, and it says so when asked
-        res.end(body.replace(/const CACHE = PREFIX \+ "/, 'const CACHE = PREFIX + "next-') + '\nself.addEventListener("message", (e) => e.data === "which" && e.source.postMessage("next"));\n');
+        if (state.same) return void res.end(`${body}\n// again\n`);
+        // another build: its own saved copy and version, and it says so when asked
+        res.end(body.replace(/const CACHE = PREFIX \+ "/, 'const CACHE = PREFIX + "next-').replace(/version: "/g, 'version: "next-') + '\nself.addEventListener("message", (e) => e.data === "which" && e.source.postMessage("next"));\n');
       });
     });
     req.pipe(out);
   });
   await new Promise<void>((ok) => server.listen(0, ok));
-  return { url: `http://localhost:${(server.address() as AddressInfo).port}`, deploy: () => void (state.deployed = true), close: () => server.close() };
+  return { url: `http://localhost:${(server.address() as AddressInfo).port}`, deploy: (same = false) => void Object.assign(state, { deployed: true, same }), close: () => server.close() };
 }
 
 const fullWorker = (page: Page) => expect.poll(() => page.evaluate(async () => {
@@ -78,6 +83,29 @@ for (const found of ["saved already", "not looked for yet"] as const)
       door.close();
     }
   });
+
+test("installed: the same build saved once more isn't a new version — nothing said, no Update", async ({ context, page, baseURL }) => {
+  test.setTimeout(150_000);
+  const door = await deployable(baseURL!);
+  try {
+    await signedInAccount(context);
+    await asInstalled(context);
+    await countToasts(context, "A new version");
+    await page.goto(`${door.url}/en/projects`);
+    await fullWorker(page);
+    await page.reload();
+    door.deploy(true);
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect.poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration("/"))?.waiting), { timeout: 60_000 }).toBe(true);
+    await page.waitForTimeout(1000);
+    expect(await toastsSaid(page)).toBe(0);
+    await page.getByTestId("sync-button").click();
+    await expect(page.getByTestId("device-section")).toBeVisible();
+    await expect(page.getByTestId("sync-reload")).toHaveCount(0);
+  } finally {
+    door.close();
+  }
+});
 
 test("a newer version opening the database in another tab: this one says to reload", async ({ context, page }) => {
   const account = await signedInAccount(context);

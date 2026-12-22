@@ -338,6 +338,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "skip-waiting") self.skipWaiting();
+  // a page asks which build this is: an update only if it's another than its own
+  if (event.data && event.data.type === "which-version") event.ports[0].postMessage({ version: ${JSON.stringify(c.version)} });
 });
 
 // this version's copy first (pages and public files keep their names between versions), then any saved one

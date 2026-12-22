@@ -1,8 +1,8 @@
 // B68 step C (§14; ported from archive/offline-app): opening without the internet. Never installed: one page saying
 // to install the app. Installed here: the whole app saved, opening offline. A tab: the editor stays editable.
 import { expect, test, type Page } from "@playwright/test";
-import { openEditor } from "./helpers";
-import { asInstalled, seed, signedInAccount } from "./account";
+import { countToasts, openEditor, toastsSaid } from "./helpers";
+import { asInstalled, patternRoutes, seed, signedInAccount } from "./account";
 import { createPattern } from "../../src/core/pattern/createPattern";
 import { serializePattern } from "../../src/core/formats/json/serialize";
 
@@ -136,11 +136,15 @@ test("installed, signed in: every pattern is downloaded on the first open, with 
   });
   await context.route(/\/api\/patterns\/[^/]+\/pictures$/, (r) => r.fulfill({ json: { refs: [], underlay: null, rev: 0 } }));
   await asInstalled(context);
+  await countToasts(context, "works offline");
   await page.goto("/en/patterns");
   await expect(page.getByTestId("backfill-bar")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("backfill-bar")).toBeHidden({ timeout: 60_000 });
-  await expect(page.getByText("Everything is on this device")).toBeVisible();
+  await expect(page.getByText("The app is saved — it works offline now.")).toBeVisible({ timeout: 90_000 });
   await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration("/"))?.active?.scriptURL.endsWith("/sw-app.js")), { timeout: 90_000 }).toBe(true);
+  // the app and the designs, both here: said once (C6)
+  await page.waitForTimeout(1000);
+  expect(await toastsSaid(page)).toBe(1);
   await context.unrouteAll({ behavior: "ignoreErrors" });
   await context.setOffline(true);
   for (const id of ["pat01", "pat12"]) {
@@ -216,7 +220,9 @@ test("going offline is said once — not again on every page after it (quick win
 
 test("installing: saving the app for offline is shown, its end said; the sync panel's This device says saved (quick wins QW6, QW7)", async ({ page, context }) => {
   test.setTimeout(120_000);
-  await signedInAccount(context);
+  // (the end is said once the account's download is done too)
+  const account = await signedInAccount(context);
+  await patternRoutes(context, account.server);
   await asInstalled(context);
   // every count the worker tells, as the page hears it
   await context.addInitScript(() => {
@@ -232,6 +238,17 @@ test("installing: saving the app for offline is shown, its end said; the sync pa
   expect((await page.evaluate(() => (window as Window & { saving?: number[] }).saving!)).length).toBeGreaterThan(0);
   await page.getByTestId("sync-button").click();
   await expect(page.getByTestId("device-section")).toContainText("Saved here — it opens without the internet.");
+});
+
+test("installing from a tab, signed out: \"works offline\" is said once (C6)", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await countToasts(context, "works offline");
+  await page.goto("/en/patterns");
+  await tinyReady(page);
+  await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+  await expect.poll(() => toastsSaid(page), { timeout: 90_000 }).toBe(1);
+  await page.waitForTimeout(2000);
+  expect(await toastsSaid(page)).toBe(1);
 });
 
 test("a browser tab: the sync panel's This device says how to install the app (quick wins QW6)", async ({ page, context }) => {
