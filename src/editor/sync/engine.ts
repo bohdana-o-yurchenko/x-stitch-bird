@@ -1,6 +1,7 @@
 import { changeOf } from "@/core/changes/registry";
 import type { ItemKindId } from "@/core/items/items";
-import { backoff, classify, MAX_REDO, NOT_SYNCED_AFTER, OFFLINE_AFTER, type Answer, type Outcome } from "@/core/sync/classify";
+import { progressId } from "@/core/projects/progress";
+import { backoff, classify, MAX_REDO, MAX_SAME_FAILURE, NOT_SYNCED_AFTER, OFFLINE_AFTER, type Answer, type Outcome } from "@/core/sync/classify";
 import { noticesFor, type Notice } from "@/core/sync/notice";
 import { baseOf, newChangeId, rebase, type Entry, type Item } from "@/core/sync/rebase";
 import type { PullPage, SyncPattern, SyncRecord } from "@/core/sync/records";
@@ -89,6 +90,8 @@ export class SyncEngine {
   private failures = 0;
   private connectFailures = 0;
   private failingSince: number | null = null;
+  /** Cycles in which the server failed on an item (a 5xx), in a row, by its key. */
+  private itemFailures = new Map<string, number>();
   private stopped: SyncStatus["stopped"] = null;
   private leader: boolean;
   private closed = false;
@@ -497,24 +500,50 @@ export class SyncEngine {
     return out;
   }
 
-  /** True when something went up. */
+  /**
+   * Every item in turn; true when something went up. One the server fails on is left for the next cycle and the others
+   * go on (then the cycle ends as failed); failing again and again while others get through, it's set aside (E5).
+   */
   private async pushAll(): Promise<boolean> {
+    const failed = new Map<string, Entry[]>(), accepted = new Set<string>();
     for (let guard = 0; guard < 10_000; guard++) {
       const outbox = await this.o.store.outbox();
       this.outboxCache = outbox;
-      const first = outbox[0];
-      if (!first) return guard > 0;
-      await this.pushItem(first.kind, first.id);
+      const next = outbox.find((e) => !failed.has(recKey(e.kind, e.id)) && !waitsForProject(e, failed));
+      if (next) {
+        const key = recKey(next.kind, next.id), out = await this.pushItem(next.kind, next.id);
+        if (typeof out === "object") {
+          failed.set(key, out.failed);
+          this.itemFailures.set(key, (this.itemFailures.get(key) ?? 0) + 1);
+        } else {
+          this.itemFailures.delete(key);
+          if (out === "accepted") accepted.add(key);
+        }
+        continue;
+      }
+      const stuck = [...failed].find(([key]) => this.itemFailures.get(key)! >= MAX_SAME_FAILURE && [...accepted].some((k) => k !== key));
+      if (!stuck) {
+        if (failed.size) throw new Transient(false);
+        return guard > 0;
+      }
+      const [key, entries] = stuck, { kind, id } = entries[0]!;
+      const [rec = { kind, id, rev: 0, server: null } as Rec] = await this.o.store.records([[kind, id]]);
+      await this.setAside(rec, entries, "repeated");
+      failed.delete(key);
+      this.itemFailures.delete(key);
     }
     return true;
   }
 
-  /** The waiting changes of one item go up as the item they make, over the first one's base rev (§7.7 step 3). */
-  private async pushItem(kind: ItemKindId, id: string) {
+  /**
+   * The waiting changes of one item go up as the item they make, over the first one's base rev (§7.7 step 3).
+   * `failed`: the server's own error (a 5xx), with what was sent.
+   */
+  private async pushItem(kind: ItemKindId, id: string): Promise<"accepted" | "done" | { failed: Entry[] }> {
     for (let redo = 0; ; redo++) {
       const [rec = { kind, id, rev: 0, server: null } as Rec] = await this.o.store.records([[kind, id]]);
       const entries = (await this.o.store.outbox()).filter((e) => e.kind === kind && e.id === id).slice(0, MAX_PUSH_CHANGES);
-      if (!entries.length) return;
+      if (!entries.length) return "done";
       const rebased = rebase(rec.server, entries);
       if (rebased.broken.length) {
         const problems: Problem[] = rebased.broken.map((entry) => ({ entry, error: "repeated", at: this.now() }));
@@ -527,15 +556,16 @@ export class SyncEngine {
       // nothing left to do (made and removed here before it ever went up, or every change dropped)
       if (!last || (rebased.view === null && rec.server === null && rec.rev === 0)) {
         await this.finish(rec, rec.server, rec.rev, entries.map((e) => e.key!), []);
-        return;
+        return "done";
       }
       const baseRev = entries[0]!.baseRev;
       const ids = sent.map((e) => e.changeId);
       const answer = await this.send(() => (rebased.view === null ? this.o.transport.del(kind, id, baseRev, ids) : this.o.transport.put(kind, id, rebased.view, baseRev, ids)));
+      if (answer.do === "retry") return { failed: entries };
       if (answer.do === "ok") {
         const r = answer.record;
         await this.finish({ ...rec, changedBy: r.changedBy ?? null, v: r.v }, r.deleted ? null : (r.data as Item), r.rev, entries.map((e) => e.key!), []);
-        return;
+        return "accepted";
       }
       if (answer.do === "conflict") {
         const r = answer.record;
@@ -558,14 +588,19 @@ export class SyncEngine {
         // deleting what the server never had: done
         if (answer.error === "gone" && rebased.view === null) {
           await this.finish(rec, null, rec.rev, entries.map((e) => e.key!), []);
-          return;
+          return "done";
         }
-        const problems: Problem[] = entries.map((entry) => ({ entry, error: answer.error, at: this.now() }));
-        await this.finish(rec, rec.server, rec.rev, entries.map((e) => e.key!), problems);
-        problems.forEach((p) => this.emit({ type: "problem", problem: p }));
-        return;
+        await this.setAside(rec, entries, answer.error);
+        return "done";
       }
     }
+  }
+
+  /** Changes of an item that can't go up: kept in Problems, the item back to the server's copy (§13.1 C, E5). */
+  private async setAside(rec: Rec, entries: Entry[], error: Problem["error"]) {
+    const problems: Problem[] = entries.map((entry) => ({ entry, error, at: this.now() }));
+    await this.finish(rec, rec.server, rec.rev, entries.map((e) => e.key!), problems);
+    problems.forEach((p) => this.emit({ type: "problem", problem: p }));
   }
 
   /** An item's entries are dealt with: the server's copy stored, entries made after them redone on it (§7.9). */
@@ -582,10 +617,11 @@ export class SyncEngine {
     this.o.channel?.post({ t: "changed", keys: [[rec.kind, rec.id]] });
   }
 
-  /** A request, sorted: transient ones and stops are thrown (they end the cycle). */
-  private async send(req: () => Promise<Answer>): Promise<Exclude<Outcome, { do: "retry" } | { do: "stop" }>> {
+  /** A push, sorted: transient failures and stops are thrown (they end the cycle) — but the server's own error is the item's: "retry". */
+  private async send(req: () => Promise<Answer>): Promise<Exclude<Outcome, { do: "retry" } | { do: "stop" }> | { do: "retry" }> {
     const a = await req().catch((): Answer => ({ thrown: "offline" }));
     const o = classify(a);
+    if (o.do === "retry" && o.why === "server") return { do: "retry" };
     if (o.do === "retry") throw new Transient(o.why === "offline" || o.why === "timeout", o.after);
     if (o.do === "stop") throw new Stop(o.error);
     // a 2xx without the stored record (a proxy, an older server's page) isn't an answer to go on: tried again
@@ -705,6 +741,7 @@ export class SyncEngine {
     this.recs.clear();
     this.outboxCache = [];
     this.problemList = [];
+    this.itemFailures.clear();
     this.meta = { ...this.meta, cursor: 0, kinds: [], lastSynced: null, reading: { done: 0, total: null } };
     this.firstPullDone = false;
     this.changed(new Set(this.kinds));
@@ -817,6 +854,10 @@ export class SyncEngine {
 
 /** Kept notices to write with a merge: the new ones, and the older ones they replace. */
 type Kept = { add: Problem[]; remove: number[] };
+
+/** A day of progress whose project failed in this cycle: it goes after it (the server keeps a day by its project). */
+const waitsForProject = (e: Entry, failed: ReadonlyMap<string, Entry[]>) =>
+  e.kind === "progress" && [...failed.values()].some(([f]) => f!.kind === "project" && e.id.startsWith(progressId(f!.id, "")));
 
 class Transient extends Error {
   constructor(readonly offline: boolean, readonly after?: number) {
