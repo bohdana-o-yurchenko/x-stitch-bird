@@ -8,8 +8,9 @@ import { SyncServer } from "../support/syncServer";
  * routes — the pull and the pushes — kept by the same model of the server the unit tests use. `fail(n)` makes the next
  * n pushes answer 500. Anything else under /api answers [].
  */
-export async function signedInAccount(context: BrowserContext, o: { stitch?: boolean; server?: SyncServer } = {}) {
+export async function signedInAccount(context: BrowserContext, o: { stitch?: boolean; server?: SyncServer; user?: { id: string; email: string } } = {}) {
   const server = o.server ?? new SyncServer();
+  const user = o.user ?? { id: "u", email: "e2e@example.com" };
   let failing = 0;
   const pushes: { method: string; id: string; base: string | null }[] = [];
   // the account's devices are the server's, whichever browser asks
@@ -18,7 +19,7 @@ export async function signedInAccount(context: BrowserContext, o: { stitch?: boo
   /** The next pushes answer this instead (a status and a body), once each. */
   const answers: { status: number; json: unknown }[] = [];
   await context.route("**/api/**", (r) => r.fulfill({ json: [] }));
-  await context.route("**/api/auth/get-session*", (r) => r.fulfill({ json: { session: { id: "s", userId: "u", expiresAt: new Date(Date.now() + 864e5).toISOString() }, user: { id: "u", email: "e2e@example.com", name: "", emailVerified: true } } }));
+  await context.route("**/api/auth/get-session*", (r) => r.fulfill({ json: { session: { id: "s", userId: user.id, expiresAt: new Date(Date.now() + 864e5).toISOString() }, user: { ...user, name: "", emailVerified: true } } }));
   await context.route("**/api/account/access", (r) => r.fulfill({ json: { plan: "pro", admin: true, roles: { design: "use", stitch: o.stitch === false ? "none" : "use" } } }));
   await context.route("**/api/usage", (r) => r.fulfill({ json: { patterns: 0, maxPatterns: 500, photos: 0, maxPhotos: 2147483648, plan: "pro" } }));
   await context.route("**/api/sync/pull*", (r) => {
