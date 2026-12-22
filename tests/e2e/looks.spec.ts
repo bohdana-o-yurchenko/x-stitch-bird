@@ -98,6 +98,10 @@ const railSection = async (page: Page, id: string) => {
   await expect(head).toHaveAttribute("aria-expanded", "true");
 };
 
+// Chrome repaints only what changed, and the edge of a rounded corner then comes out a shade off from a whole paint:
+// two pixels that differ from run to run. Painted whole here, always.
+test.use({ launchOptions: { args: ["--disable-partial-raster"] } });
+
 const keyIndex = (page: Page, kind: string) => editorState<number>(page, `(ed) => ed.doc.key.findIndex((e) => e && e.t === "${kind}")`);
 
 const openColour = async (page: Page) => {
