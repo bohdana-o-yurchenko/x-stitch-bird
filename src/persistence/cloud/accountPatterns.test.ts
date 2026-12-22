@@ -2,7 +2,7 @@ import { resetPatternDb } from "../local/patternDb";
 import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 import type { PatternFile } from "@/core/formats/json/serialize";
 import type { PatternRepository, PatternSummary } from "../ports";
-import { account, accountRevs, pendingDeletes, withAccount } from "./accountPatterns";
+import { account, accountPatternApi, accountRevs, pendingDeletes, withAccount } from "./accountPatterns";
 
 const file = (id: string) => ({ app: "stitchwork", id, name: id }) as unknown as PatternFile;
 const summary = (id: string, updatedAt: number): PatternSummary => ({ id, name: id, w: 10, h: 10, updatedAt });
@@ -86,6 +86,78 @@ describe("patterns in the account", () => {
     const put = serverWith([summary("cut-off", now - 60_000), summary("same", now - 1_000)]);
     await repo.catchUp!();
     expect(put).toEqual(["cut-off"]);
+  });
+});
+
+describe("saves of one pattern, one at a time (refactor audit C1)", () => {
+  const named = (name: string) => ({ ...file("a"), name }) as PatternFile;
+  /** The account with a copy at revision 3; answers when told, a tick later. */
+  function account3() {
+    account.signedIn = true;
+    accountRevs.set("a", { rev: 3 });
+    const puts: { name: string; base: string | null }[] = [];
+    let now = { rev: 3, doc: named("theirs") }, busy = 0, most = 0;
+    vi.stubGlobal("fetch", async (_url: string, init?: RequestInit) => {
+      if (init?.method !== "PUT") return new Response(JSON.stringify([summary("a", 1)]), { status: 200 });
+      const doc = JSON.parse(init.body as string) as PatternFile, base = new Headers(init.headers).get("x-base-rev");
+      puts.push({ name: doc.name, base });
+      most = Math.max(most, ++busy);
+      await new Promise((r) => setTimeout(r, 5));
+      busy--;
+      if (base !== null && Number(base) !== now.rev) return new Response(JSON.stringify(now), { status: 409 });
+      now = { rev: now.rev + 1, doc };
+      return new Response(JSON.stringify({ rev: now.rev }), { status: 200 });
+    });
+    return { puts, now: () => now, most: () => most, saveElsewhere: () => (now = { rev: now.rev + 1, doc: named("elsewhere") }) };
+  }
+
+  it("two overlapping saves: two requests in order, the second over the revision the first made", async () => {
+    const there = account3();
+    const [one, two] = await Promise.all([accountPatternApi.save(named("one")), accountPatternApi.save(named("two"))]);
+    expect([one, two]).toEqual([{ ok: true, rev: 4 }, { ok: true, rev: 5 }]);
+    expect(there.puts).toEqual([{ name: "one", base: "3" }, { name: "two", base: "4" }]);
+    expect(there.most()).toBe(1);
+    expect(accountRevs.get("a")).toEqual({ rev: 5 });
+  });
+
+  it("the open design: the editor still on the revision before the catch-up's isn't in conflict with its own change", async () => {
+    const there = account3();
+    let here = named("one");
+    const repo = withAccount({ ...localWith([summary("a", 1)]), load: async () => here });
+    // drawn offline: the save didn't get there
+    const answers = globalThis.fetch;
+    vi.stubGlobal("fetch", async () => Promise.reject(new TypeError("offline")));
+    expect(await accountPatternApi.save(here, { base: 3 })).toEqual({ ok: false });
+    vi.stubGlobal("fetch", answers);
+    const up = repo.catchUp!();
+    await vi.waitFor(() => expect(there.puts).toHaveLength(1));
+    here = named("two");
+    expect(await accountPatternApi.save(here, { base: 3 })).toEqual({ ok: true, rev: 5 });
+    await up;
+    expect(there.now()).toEqual({ rev: 5, doc: named("two") });
+    expect(accountRevs.get("a")).toEqual({ rev: 5 });
+  });
+
+  it("a catch-up whose turn comes after a newer save sends nothing older", async () => {
+    const there = account3();
+    accountRevs.markPending("a");
+    const saved = accountPatternApi.save(named("newer"));
+    await accountPatternApi.sendWaiting("a", async () => named("older"));
+    await saved;
+    expect(there.puts.map((p) => p.name)).toEqual(["newer"]);
+  });
+
+  it("changed elsewhere meanwhile: a conflict as before — kept waiting, and not sent again over the same revision", async () => {
+    const there = account3();
+    accountRevs.markPending("a");
+    there.saveElsewhere();
+    const repo = withAccount(localWith([summary("a", 1)]));
+    await repo.catchUp!();
+    await repo.catchUp!();
+    expect(there.puts).toHaveLength(1);
+    expect(there.now().doc.name).toBe("elsewhere");
+    expect(accountRevs.get("a")).toEqual({ rev: 3, pending: true });
+    expect(await accountPatternApi.save(named("mine"), { base: 3 })).toMatchObject({ ok: false, conflict: { rev: 4 } });
   });
 });
 

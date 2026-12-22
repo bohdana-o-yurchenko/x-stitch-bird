@@ -1,6 +1,6 @@
 import type { ItemKindId } from "@/core/items/items";
 import { MemoryStore, type LocalStore } from "@/core/sync/store";
-import { deviceLabel, openOwnerDb, syncApi } from "@/persistence";
+import { account, deviceLabel, openOwnerDb, patternOwnerNow, patternsReady, syncApi } from "@/persistence";
 
 /** What this browser calls itself ("Mac · Chrome"): the sync panel names this device with it. */
 export { deviceLabel };
@@ -104,17 +104,30 @@ export const accountSync = {
     // the engine's code (the change functions, the merge) comes with the first database opened, not with every page
     const [parts, { SyncEngine }] = await Promise.all([factory(user), import("./engine")]);
     if (mine !== opening) return parts.store.close();
+    const sendsPatterns = !state.onlineOnly && factory === browserFactory;
+    // only the tab that syncs sends the designs that wait (without a lock, every tab is one)
+    let leads = !parts.lock;
+    const lock = parts.lock && ((lead: () => void) => parts.lock!(() => {
+      leads = true;
+      lead();
+    }));
     const engine = user
-      ? new SyncEngine({ ...parts, onPatterns: state.onlineOnly ? undefined : (rows) => patterns(user, rows), onPatternsFull: state.onlineOnly || factory !== browserFactory ? undefined : (live) => patternsFull(user, live), kinds: ENGINE_KINDS, online: () => (typeof navigator === "undefined" ? true : navigator.onLine !== false) })
+      ? new SyncEngine({ ...parts, lock, onPatterns: state.onlineOnly ? undefined : (rows) => patterns(user, rows), onPatternsFull: state.onlineOnly || factory !== browserFactory ? undefined : (live) => patternsFull(user, live), kinds: ENGINE_KINDS, online: () => (typeof navigator === "undefined" ? true : navigator.onLine !== false) })
       : new SyncEngine({ ...parts, kinds: GUEST_KINDS, localOnly: true });
     set({ engine });
     await engine.ready;
     if (mine !== opening) return;
     // whether changes wait here for the account (a session that ends meanwhile asks to sign in again — mobile 1.10)
     if (user) {
-      let asked = false;
+      let asked = false, synced = engine.status().lastSynced;
       const track = () => {
         if (mine !== opening) return;
+        // a cycle finished: the account answers, so the designs changed here go up too
+        const at = engine.status().lastSynced;
+        if (at && at !== synced && leads && sendsPatterns) void patternsUp(user, () => mine === opening).catch(() => {
+          // they stay marked: sent after the next cycle
+        });
+        synced = at;
         const waiting = engine.status().pending > 0;
         unsent.set(user, waiting);
         // the first change made in this tab: a good moment to ask the browser to keep the copy
@@ -143,6 +156,16 @@ async function patterns(user: string, rows: Parameters<NonNullable<ConstructorPa
   if (!(await applyPatternRows(user, rows)) || !isInstalled()) return;
   const { backfill } = await import("./backfill");
   if (backfill.get().phase !== "running") backfill.resume();
+}
+
+/** The designs changed here go up, whichever page is open (docs/refactor-audit.md C1). */
+async function patternsUp(user: string, current: () => boolean) {
+  await patternsReady();
+  // the pattern stores still on someone else (the session just changed): not theirs into this account
+  if (!current() || patternOwnerNow() !== user) return;
+  account.signedIn = true;
+  const { sendWaitingPatterns } = await import("./patternCatchUp");
+  await sendWaitingPatterns();
 }
 
 /** All the account's patterns read (first pull, or after its tombstones were purged): what it no longer has goes (1.9). */

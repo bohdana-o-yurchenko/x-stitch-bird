@@ -24,6 +24,20 @@ const stored = (page: Page, db = "xbird-u-u") => page.evaluate(async (name) => {
   idb.close();
   return keys.sort();
 }, db);
+/** Renames “Owl” here while offline: the account doesn't hear of it. */
+async function renameOffline(context: BrowserContext, page: Page, name: string) {
+  await context.setOffline(true);
+  // (a mocked route still answers while the browser is "offline": the save must not get there)
+  await context.route(/\/api\/patterns\/owl$/, (r) => r.abort());
+  await page.getByTitle("More for “Owl”").click();
+  await page.getByRole("menuitem", { name: "Rename…" }).click();
+  await page.getByTestId("rename-input").fill(name);
+  const tried = page.waitForEvent("requestfailed", (r) => r.method() === "PUT" && r.url().endsWith("/api/patterns/owl"));
+  await page.getByTestId("rename-input").press("Enter");
+  await expect(page.getByText(name, { exact: true })).toBeVisible();
+  await tried;
+}
+const nameThere = (server: SyncServer) => server.listPatterns().find((p) => p.id === "owl")?.name;
 const wake = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event("online")));
 
 test("a pattern deleted on another device leaves the list and this device — said once", async ({ context }) => {
@@ -132,4 +146,34 @@ test("a pattern deleted offline reaches the account after reconnecting — gone 
   await other.goto("/en/patterns");
   await expect(other.getByText("Bird", { exact: true })).toBeVisible();
   await expect(other.getByText("Owl", { exact: true })).toHaveCount(0);
+});
+
+test("a design changed offline reaches the account once back online, from My designs — the editor isn't opened", async ({ context }) => {
+  const server = new SyncServer();
+  server.savePattern(file("owl", "Owl"));
+  const page = await installed(context, server);
+  await expect.poll(() => stored(page)).toEqual(["owl"]);
+  await renameOffline(context, page, "Barn owl");
+  expect(nameThere(server)).toBe("Owl");
+  await context.unroute(/\/api\/patterns\/owl$/);
+  await context.setOffline(false);
+  await expect.poll(() => nameThere(server), { timeout: 10_000 }).toBe("Barn owl");
+  await expect(page).toHaveURL(/\/en\/patterns$/);
+});
+
+test("a design changed offline reaches the account from a page without designs too (Floss)", async ({ context }) => {
+  const server = new SyncServer();
+  server.savePattern(file("owl", "Owl"));
+  const page = await installed(context, server);
+  await expect.poll(() => stored(page)).toEqual(["owl"]);
+  await renameOffline(context, page, "Barn owl");
+  // the account's patterns can't be reached yet as the other page opens
+  await context.setOffline(false);
+  await page.goto("/en/threads");
+  await expect(page.getByTestId("account")).toBeVisible();
+  await context.setOffline(true);
+  expect(nameThere(server)).toBe("Owl");
+  await context.unroute(/\/api\/patterns\/owl$/);
+  await context.setOffline(false);
+  await expect.poll(() => nameThere(server), { timeout: 10_000 }).toBe("Barn owl");
 });

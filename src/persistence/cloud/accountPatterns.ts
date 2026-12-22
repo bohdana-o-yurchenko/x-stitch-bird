@@ -214,6 +214,79 @@ async function call(path: string, init?: RequestInit): Promise<Response | null> 
   }
 }
 
+/** One request at a time per pattern: the next save starts, and reads its base, once the one before has ended. */
+const saves = new Map<string, Promise<unknown>>();
+function inTurn<T>(id: string, f: () => Promise<T>): Promise<T> {
+  const run = (saves.get(id) ?? Promise.resolve()).then(f, f);
+  saves.set(id, run);
+  const end = () => void (saves.get(id) === run && saves.delete(id));
+  run.then(end, end);
+  return run;
+}
+
+/**
+ * The last copy this page tried to save. Met in the account over a newer revision than the page knows, it is this
+ * browser's own change, gone up by the catch-up (maybe another tab's) or by a save still on its way: nobody else's work.
+ */
+let tried: PatternFile | null = null;
+/** The same drawing: keys in one order (the database keeps its own), the time spent left out. */
+function sameDoc(a: PatternFile, b: PatternFile): boolean {
+  const text = (d: PatternFile) => JSON.stringify({ ...d, spent: 0 }, (_k, v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0))) : v));
+  return text(a) === text(b);
+}
+
+/** Per pattern, the revision a save was refused over: the catch-up doesn't send it over that one again (always refused). */
+const refusedOver = new Map<string, number>();
+
+/** One save, in its turn; `before`: the copy this page tried to save before it. */
+async function send(doc: PatternFile, o: SaveOptions, before: PatternFile | null): Promise<AccountSave> {
+  if (!account.signedIn) return { ok: false };
+  await patternsReady();
+  // saved again after a delete not yet told: the save wins (the pattern is back)
+  pendingDeletes.drop(doc.id);
+  const base = o.base === undefined ? accountRevs.get(doc.id)?.rev ?? null : o.base;
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (base !== null) headers["x-base-rev"] = String(base);
+  if (o.window) headers["x-window"] = o.window;
+  const body = JSON.stringify(doc);
+  if (new Blob([body]).size > MAX_UPLOAD) {
+    // kept as changes the account doesn't have: never trimmed from here
+    accountRevs.markPending(doc.id);
+    return { ok: false, tooBig: true };
+  }
+  try {
+    const res = await fetch(`/api/patterns/${encodeURIComponent(doc.id)}`, { method: "PUT", credentials: "same-origin", headers, body });
+    changed();
+    if (res.status === 401) account.signedIn = false;
+    if (res.ok) {
+      const { rev } = (await res.json()) as { rev: number };
+      accountRevs.set(doc.id, { rev });
+      const had = accountList.get()?.[doc.id];
+      accountList.put({ ...had, id: doc.id, name: doc.name, w: doc.w, h: doc.h, updatedAt: Date.now(), hasPreview: had?.hasPreview ?? false, ...(doc.meta?.designer ? { designer: doc.meta.designer } : {}) });
+      return { ok: true, rev };
+    }
+    accountRevs.markPending(doc.id);
+    if (res.status === 403) return { ok: false, limit: ((await res.json().catch(() => ({}))) as { max?: number }).max ?? 0 };
+    if (res.status !== 409) return { ok: false };
+    const theirs = (await res.json()) as { rev: number; doc: PatternFile; deleted?: boolean };
+    if (!theirs.deleted) {
+      // this page's own change before this one: over it (the same as this one: the editor settles it, nothing to send)
+      if (before && o.base !== theirs.rev && sameDoc(theirs.doc, before) && !sameDoc(theirs.doc, doc)) return await send(doc, { ...o, base: theirs.rev }, null);
+      if (base !== null) refusedOver.set(doc.id, base);
+      return { ok: false, conflict: { rev: theirs.rev, doc: theirs.doc } };
+    }
+    // deleted on another device since this change's revision: the change wins (B69 D2) — saved over the delete
+    if (o.base === theirs.rev) return { ok: false };
+    const again = await send(doc, { ...o, base: theirs.rev }, null);
+    if (again.ok) patternEvents.emit({ type: "revived", id: doc.id, name: doc.name });
+    return again;
+  } catch {
+    // offline: the browser copy carries on, and goes up later
+    accountRevs.markPending(doc.id);
+    return { ok: false };
+  }
+}
+
 export const accountPatternApi = {
   async list(): Promise<CloudSummary[] | null> {
     if (!account.signedIn) return null;
@@ -236,45 +309,20 @@ export const accountPatternApi = {
   /** Saves over `o.base` (default: the revision this browser last had). Refused with the account's copy when stale. */
   async save(doc: PatternFile, o: SaveOptions = {}): Promise<AccountSave> {
     if (!account.signedIn) return { ok: false };
-    await patternsReady();
-    // saved again after a delete not yet told: the save wins (the pattern is back)
-    pendingDeletes.drop(doc.id);
-    const base = o.base === undefined ? accountRevs.get(doc.id)?.rev ?? null : o.base;
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (base !== null) headers["x-base-rev"] = String(base);
-    if (o.window) headers["x-window"] = o.window;
-    const body = JSON.stringify(doc);
-    if (new Blob([body]).size > MAX_UPLOAD) {
-      // kept as changes the account doesn't have: never trimmed from here
-      accountRevs.markPending(doc.id);
-      return { ok: false, tooBig: true };
-    }
-    try {
-      const res = await fetch(`/api/patterns/${encodeURIComponent(doc.id)}`, { method: "PUT", credentials: "same-origin", headers, body });
-      changed();
-      if (res.status === 401) account.signedIn = false;
-      if (res.ok) {
-        const { rev } = (await res.json()) as { rev: number };
-        accountRevs.set(doc.id, { rev });
-        const had = accountList.get()?.[doc.id];
-        accountList.put({ ...had, id: doc.id, name: doc.name, w: doc.w, h: doc.h, updatedAt: Date.now(), hasPreview: had?.hasPreview ?? false, ...(doc.meta?.designer ? { designer: doc.meta.designer } : {}) });
-        return { ok: true, rev };
-      }
-      accountRevs.markPending(doc.id);
-      if (res.status === 403) return { ok: false, limit: ((await res.json().catch(() => ({}))) as { max?: number }).max ?? 0 };
-      if (res.status !== 409) return { ok: false };
-      const theirs = (await res.json()) as { rev: number; doc: PatternFile; deleted?: boolean };
-      if (!theirs.deleted) return { ok: false, conflict: { rev: theirs.rev, doc: theirs.doc } };
-      // deleted on another device since this change's revision: the change wins (B69 D2) — saved over the delete
-      if (o.base === theirs.rev) return { ok: false };
-      const again = await this.save(doc, { ...o, base: theirs.rev });
-      if (again.ok) patternEvents.emit({ type: "revived", id: doc.id, name: doc.name });
-      return again;
-    } catch {
-      // offline: the browser copy carries on, and goes up later
-      accountRevs.markPending(doc.id);
-      return { ok: false };
-    }
+    return inTurn(doc.id, () => {
+      const before = tried?.id === doc.id ? tried : null;
+      tried = doc;
+      return send(doc, o, before);
+    });
+  },
+  /** The catch-up's save: this browser's copy as it is once its turn comes — nothing when a save before it took it up. */
+  async sendWaiting(id: string, load: () => Promise<PatternFile | null>): Promise<void> {
+    await inTurn(id, async () => {
+      const known = accountRevs.get(id);
+      if (known && (!known.pending || (known.rev !== null && refusedOver.get(id) === known.rev))) return;
+      const doc = await load();
+      if (doc) await send(doc, known ? {} : { base: null }, null);
+    });
   },
   /** Deletes in the account; offline or refused, it is kept and sent later (`sendDeletes`). */
   async remove(id: string): Promise<void> {
@@ -400,8 +448,7 @@ export function withAccount(local: PatternRepository, pictures?: Pick<PictureSyn
         // known: over the revision it was made on (refused if the account's changed since — that is settled when
         // the pattern is opened); from before revisions: a clearly newer copy, as before
         if (known ? !known.pending : p.updatedAt <= at! + CLOCK_SLACK) continue;
-        const doc = await local.load(p.id);
-        if (doc) await accountPatternApi.save(doc, known ? {} : { base: null });
+        await accountPatternApi.sendWaiting(p.id, () => local.load(p.id));
       }
       await pictures?.catchUp();
     },

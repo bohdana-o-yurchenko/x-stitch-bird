@@ -46,6 +46,7 @@ import { ToolManager } from "./tools/ToolManager";
 import { UnderlayService } from "./underlay/UnderlayService";
 import { ViewportService } from "./viewport/viewport";
 import { accountSync, isInstalled } from "./sync/account";
+import { sendWaitingPatterns } from "./sync/patternCatchUp";
 
 let toastId = 0;
 
@@ -367,7 +368,7 @@ export class Editor {
     // an upload cut off last time (tab closed mid-save): the browser copy is newer, so it goes up now
     // then this browser keeps only the open pattern and the most recent few of the account's
     if (user)
-      void (this.persistence.patterns.catchUp?.() ?? Promise.resolve())
+      void sendWaitingPatterns(this.persistence.patterns)
         // the installed app keeps every pattern (B68 §15: it works offline); a tab, the open one and the recent few
         .then(() => (isInstalled() ? undefined : this.persistence.patterns.trimCache?.({ keep: [this.doc.id] })))
         // the open pattern's photo windows as the account has them (another device may have added some)
