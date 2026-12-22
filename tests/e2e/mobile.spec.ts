@@ -221,6 +221,27 @@ test("3.3: Floss — the Shopping view lists what is to buy; Ordered puts it on 
   await expect.poll(() => (server.items("stash").get("stash:dmc:310") as { skeins?: number } | undefined)?.skeins ?? 0, { timeout: 15_000 }).toBeGreaterThan(0);
 });
 
+test("3.3: Beads — Preciosa to buy is said in grams on the phone, the same number as on a laptop", async ({ page, context, browser }) => {
+  const server = new SyncServer();
+  // 500 beads of 10/0, about 91 a gram: 10 g by fives
+  seed(server, "project", [{ ...NEEDY, id: "project:beads001", sources: { floss: "kit", beads: "stash" },
+    needs: { threads: [], beads: [{ ref: "preciosa:10020", brand: "Preciosa", code: "10020", name: "Natural Transparent", hex: "#CDC173", beads: 500 }], fabric: NEEDY.needs.fabric } }]);
+  await context.addInitScript(() => localStorage.setItem("xbird.mode", "stitch"));
+  await signedInAccount(context, { server });
+  await page.goto("/en/beads");
+  await page.getByTestId("stash-view").getByRole("radio", { name: "Shopping" }).click();
+  const row = page.locator('[data-testid=shop-row][data-colour="preciosa:10020"]');
+  await expect(row).toContainText("To buy 10 g", { timeout: 15_000 });
+  const laptop = await browser.newContext({ viewport: { width: 1600, height: 900 }, hasTouch: false, isMobile: false, deviceScaleFactor: 1 });
+  await laptop.addInitScript(() => localStorage.setItem("xbird.mode", "stitch"));
+  await signedInAccount(laptop, { server });
+  const desk = await laptop.newPage();
+  await desk.goto("/en/beads");
+  await desk.getByTestId("view-shopping").click();
+  await expect(desk.locator('[data-testid=order-row][data-ref="preciosa:10020"]')).toContainText("10 g", { timeout: 15_000 });
+  await laptop.close();
+});
+
 test("3.3: Filters — a sheet on a phone, a pane on a tablet; the brand narrows the list; Beads and Fabrics have the same screen", async ({ page, context }, info) => {
   await stasher(context);
   await page.goto("/en/beads");

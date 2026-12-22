@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { FAMILIES, FAMILY_HEX } from "@/core/catalog/colourInfo";
 import type { ColorEntry } from "@/core/color/colorEntry";
+import { shopCount } from "@/core/stash/shop";
 import { wantUnitOf } from "@/core/stash/wants";
 import type { BeadStash, StashItem, ThreadStash } from "@/core/stash/stash";
 import { Async } from "../common/Async";
@@ -137,7 +138,7 @@ function Row({ kind, entry, view, inv }: { kind: "thread" | "bead"; entry: Color
   if (view === "shopping" && inv.stitching && inv.stash.items) {
     const b = inv.buyByRef.get(entry.id);
     const unit = wantUnitOf(kind, entry);
-    const need = unit === "skeins" ? b?.skeins ?? 0 : unit === "packs" ? b?.packs ?? 0 : unit === "loose" ? Math.ceil((b?.beads ?? 0) / 10) * 10 : Math.ceil((b?.beads ?? 0) / 5) * 5;
+    const need = shopCount(unit, b?.short ?? 0, entry);
     const coming = items.find((x) => x.what === kind && x.ordered);
     return (
       <li className={s.shopRow} data-colour={entry.id} data-testid="shop-row">
