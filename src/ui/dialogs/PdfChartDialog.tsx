@@ -91,16 +91,16 @@ export function PdfChartDialog({ file, content, read: first, onClose }: { file: 
   const run = useCommand();
   const [use, setUse] = useState<boolean[]>(() => first.grids.map((g) => g.use));
   const ed = useEditor();
-  // grids taken in or out: the chart read again, off the main thread; the last reading shows meanwhile
+  // grids taken in or out: the chart read again, off the main thread; the last reading shows meanwhile, with no step on
   const original = use.every((u, i) => u === first.grids[i]!.use);
-  const [reread, setReread] = useState<ChartRead | null>(null);
+  const [reread, setReread] = useState<{ use: boolean[]; read: ChartRead } | null>(null);
   useEffect(() => {
     if (original) return;
     let alive = true;
-    void ed.jobs.run("readChart", { content, use }).then((r) => alive && setReread(r));
+    void ed.jobs.run("readChart", { content, use }).then((r) => alive && setReread({ use, read: r }));
     return () => void (alive = false);
   }, [ed, use, original, content]);
-  const read = original ? first : (reread ?? first);
+  const read = original ? first : (reread?.read ?? first), reading = !original && reread?.use !== use;
   const [symbols, setSymbols] = useState<Record<string, ChartChoice<KeyThread>>>({});
   const [lines, setLines] = useState<Record<number, ChartChoice<string>>>({});
   const [fadedEmpty, setFadedEmpty] = useState(true);
@@ -131,8 +131,8 @@ export function PdfChartDialog({ file, content, read: first, onClose }: { file: 
   const back = trail.length > 1 ? [{ label: t("back"), onClick: () => (setTrail(trail.slice(0, -1)), false as const) }] : [];
   const buttons =
     step === "done"
-      ? [...back, { label: t("cancel") }, { label: t("open"), primary: true, onClick: open }]
-      : [...back, { label: t("cancel") }, { label: t("next"), primary: true, disabled: step === "key" ? !settled : !read.symbols.length, onClick: () => (next(), false as const) }];
+      ? [...back, { label: t("cancel") }, { label: t("open"), primary: true, disabled: reading, onClick: open }]
+      : [...back, { label: t("cancel") }, { label: t("next"), primary: true, disabled: reading || (step === "key" ? !settled : !read.symbols.length), onClick: () => (next(), false as const) }];
 
   return (
     <Modal wide full={step === "key"} title={t(`title_${step}`)} help={step === "key" ? "import#pdf-key" : "import#pdf-chart"} onClose={onClose} buttons={buttons}>

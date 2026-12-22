@@ -427,6 +427,27 @@ test("Versions reads its list once editing pauses, not on every stroke; a new ve
   await expect(panel.getByText(/Before deleting a key entry/)).toBeVisible();
 });
 
+test("PDF chart: Next waits while the chart is read again, so the step after is the new reading's", async ({ page }) => {
+  await fileAction(page, "New", "From a PDF chart…");
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Choose a PDF…" }).click();
+  await (await chooser).setFiles(fixture("other-app-chart-messy.pdf"));
+  const grids = page.getByTestId("pdf-chart-grids").getByRole("checkbox");
+  await expect(grids).toHaveCount(2);
+  // reading the chart again takes a while
+  await page.evaluate(() => {
+    const post = Worker.prototype.postMessage as (this: Worker, message: unknown) => void;
+    Worker.prototype.postMessage = function (this: Worker, message: unknown) {
+      if ((message as { kind?: string }).kind === "readChart") setTimeout(() => post.call(this, message), 1500);
+      else post.call(this, message);
+    } as typeof Worker.prototype.postMessage;
+  });
+  // without the second page there are no faded cells to ask about: the key is next
+  await grids.nth(1).uncheck();
+  await page.getByRole("dialog").getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByTestId("pdf-chart-key")).toBeVisible();
+});
+
 test("a selection is copied, pasted where the pointer is and placed; undo takes the copy away", async ({ page }) => {
   // the bird's head: 11 × 10 cells from column 18, row 20
   const heart = (x: number, y: number) => `Array.from({ length: 110 }, (_, i) => ed.doc.layers.stitches[(${y} + ((i / 11) | 0)) * 60 + ${x} + (i % 11)])`;
