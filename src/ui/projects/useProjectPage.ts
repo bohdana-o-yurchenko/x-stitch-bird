@@ -9,7 +9,7 @@ import { projectsStore } from "@/editor/projects";
 import { changeStatus } from "@/editor/queue";
 import { showToast } from "../common/PageToast";
 import { usePastedImage } from "../hooks/usePastedImage";
-import { useChoice } from "../threads/useChoice";
+import { useChoice } from "../hooks/useChoice";
 import { useChange } from "./changes";
 import { useFinish } from "./useFinish";
 import { useReturnToList } from "./keptScroll";

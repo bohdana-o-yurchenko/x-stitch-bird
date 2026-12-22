@@ -6,7 +6,7 @@ import type { PatternSummary } from "@/editor/types";
 import { EDITOR, Link } from "@/i18n/navigation";
 import { useCopyCode } from "../common/useCopyCode";
 import { cx } from "../common/widgets";
-import { useChoice } from "./useChoice";
+import { useChoice } from "../hooks/useChoice";
 import s from "./colourPanel.module.css";
 import { IconButton, motion, Preview } from "../kit";
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { type ColorEntry } from "@/core/color/colorEntry";
 import { useWide } from "./useWide";
-import { remembered } from "./useChoice";
+import { remembered } from "../hooks/useChoice";
 import { local } from "@/core/storageKey";
 
 import type { InventoryList } from "./useInventoryList";

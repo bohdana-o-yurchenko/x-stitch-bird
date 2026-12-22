@@ -14,7 +14,7 @@ import { useUsage } from "./useUsage";
 import { isPointBead } from "@/core/entryKinds/registry";
 import { HelpLink } from "../common/HelpLink";
 import { Button, IconButton, SearchField, Select } from "../kit";
-import { local } from "@/core/storageKey";
+import { readStored, writeStored } from "@/core/storedJson";
 import { useFormat } from "../common/useFormat";
 
 const UNIT = { thread: "cell", combo: "cell", bead: "bead", back: "segment", knot: "knot", special: "special" } as const;
@@ -24,14 +24,11 @@ const VIEW_KEY = "keyView";
 const LONG_KEY = 10;
 const SORTS: readonly KeySort[] = ["added", "number", "used"];
 
-function savedView(): { sort: KeySort; grouped: boolean } {
-  try {
-    const v = JSON.parse(local.get(VIEW_KEY) || "{}") as { sort?: KeySort; grouped?: boolean };
+const savedView = (): { sort: KeySort; grouped: boolean } =>
+  readStored(VIEW_KEY, (stored) => {
+    const v = (stored ?? {}) as { sort?: KeySort; grouped?: boolean };
     return { sort: SORTS.includes(v.sort as KeySort) ? v.sort! : "added", grouped: v.grouped !== false };
-  } catch {
-    return { sort: "added", grouped: true };
-  }
-}
+  });
 
 /**
  * Where the key list (and the side panel) were scrolled to. The key form takes the whole panel, so the list is
@@ -103,11 +100,7 @@ export function KeyPanel() {
   const change = (patch: Partial<typeof view>) => {
     const next = { ...view, ...patch };
     setView(next);
-    try {
-      local.set(VIEW_KEY, JSON.stringify(next));
-    } catch {
-      // private mode: the view just isn't remembered
-    }
+    writeStored(VIEW_KEY, next);
   };
   const toggle = (kind: string) => setClosed((c) => new Set(c.has(kind) ? [...c].filter((k) => k !== kind) : [...c, kind]));
   const row = (i: number) => {

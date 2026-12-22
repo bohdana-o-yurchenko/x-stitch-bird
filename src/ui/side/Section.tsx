@@ -2,17 +2,11 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Disclosure } from "../kit";
-import { local } from "@/core/storageKey";
+import { readStored, writeStored } from "@/core/storedJson";
 
 const KEY = "sections";
 
-function read(): Record<string, boolean> {
-  try {
-    return JSON.parse(local.get(KEY) || "{}") as Record<string, boolean>;
-  } catch {
-    return {};
-  }
-}
+const read = () => readStored(KEY, (v) => (v ?? {}) as Record<string, boolean>);
 
 /** In the side panel the panel draws the header and folds it (SPEC §15.32): a section is then just its content. */
 export const InSidePanel = createContext(false);
@@ -29,11 +23,7 @@ export function Section({ id, title, defaultOpen = false, testId, children }: { 
     );
   const toggle = (now: boolean) => {
     setOpen(now);
-    try {
-      local.set(KEY, JSON.stringify({ ...read(), [id]: now }));
-    } catch {
-      // private mode: the state just isn't remembered
-    }
+    writeStored(KEY, { ...read(), [id]: now });
   };
   return (
     <Disclosure look="section" summary={title} open={open} onToggle={toggle} testId={testId} data={{ "data-section": id }}>

@@ -20,7 +20,7 @@ import { useStash } from "../stash/useStash";
 import { fabricFilters, useHeld, type FabricFilter } from "../stash/stashFilters";
 import { usePlan } from "../projects/useProjects";
 import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type InventoryView, type Item } from "../threads/inventoryView";
-import { useChoice } from "../threads/useChoice";
+import { useChoice } from "../hooks/useChoice";
 import { useWants } from "../stash/useWants";
 import type { FabricWant } from "@/core/stash/wants";
 import { stashOf } from "@/editor/stash";

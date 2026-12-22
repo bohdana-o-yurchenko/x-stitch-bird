@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { type Fabric } from "@/core/fabrics/fabrics";
-import { remembered } from "../threads/useChoice";
+import { remembered } from "../hooks/useChoice";
 import { useWide } from "../threads/useWide";
 import { local } from "@/core/storageKey";
 

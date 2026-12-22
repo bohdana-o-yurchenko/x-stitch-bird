@@ -8,7 +8,7 @@ import { showToast } from "../common/PageToast";
 import { replaceProgress } from "@/editor/progress";
 import type { PatternSummary } from "@/editor/types";
 import { useRouter } from "@/i18n/navigation";
-import { useChoice } from "../threads/useChoice";
+import { useChoice } from "../hooks/useChoice";
 import { useProgress } from "./Progress";
 import { useProjectsPage } from "./useProjectsPage";
 import { useKeptScroll } from "./keptScroll";

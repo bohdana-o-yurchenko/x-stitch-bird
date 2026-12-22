@@ -1,5 +1,6 @@
 import { OLD_DB_NAME } from "@/core/formats/brand";
 import { local } from "@/core/storageKey";
+import { readStored } from "@/core/storedJson";
 import { GUEST_DB, openIdb, ownerDbName, PATTERN_STORES } from "./ownerDb";
 import { patternEvents } from "../cloud/patternEvents";
 
@@ -269,12 +270,10 @@ const picturesIn = (v: unknown) => JSON.stringify(v)?.match(/img:[0-9a-zA-Z_-]+/
 
 /** The localStorage copy of the draft, if any. */
 function smallDraft(): { savedAt: number; doc: { id?: string } } | null {
-  try {
-    const v = JSON.parse(local.get("current") ?? "null") as { savedAt?: number; doc?: { id?: string } } | null;
+  return readStored("current", (stored) => {
+    const v = stored as { savedAt?: number; doc?: { id?: string } } | null;
     return v?.doc ? { savedAt: v.savedAt ?? 0, doc: v.doc } : null;
-  } catch {
-    return null;
-  }
+  });
 }
 
 /**

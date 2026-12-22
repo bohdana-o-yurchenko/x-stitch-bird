@@ -10,20 +10,17 @@ import { useCommand, useEditorState } from "../hooks/editor";
 import { Section } from "./Section";
 import s from "./side.module.css";
 import { Button, Checkbox, IconButton, Select } from "../kit";
-import { local } from "@/core/storageKey";
+import { readStored, writeStored } from "@/core/storedJson";
 
 const OPTIONS_KEY = "checks";
 /** Lines shown per group; the rest are reached with ‹ ›. */
 const SHOWN = 100;
 
-function savedOptions(): CheckOptions {
-  try {
-    const v = JSON.parse(local.get(OPTIONS_KEY) || "{}") as Partial<CheckOptions>;
+const savedOptions = (): CheckOptions =>
+  readStored(OPTIONS_KEY, (stored) => {
+    const v = (stored ?? {}) as Partial<CheckOptions>;
     return { holes: { ...DEFAULT_CHECKS.holes, ...v.holes }, lone: { ...DEFAULT_CHECKS.lone, ...v.lone }, symmetry: { ...DEFAULT_CHECKS.symmetry, ...v.symmetry } };
-  } catch {
-    return DEFAULT_CHECKS;
-  }
-}
+  });
 
 /** A finding's group: its check, and for near symmetry the axis too. */
 const groupOf = (f: Finding) => (f.check === "symmetry" ? `symmetry-${f.axis}` : f.check);
@@ -51,11 +48,7 @@ export function ChecksPanel() {
 
   const change = (next: CheckOptions) => {
     setO(next);
-    try {
-      local.set(OPTIONS_KEY, JSON.stringify(next));
-    } catch {
-      // private mode: the choice just isn't remembered
-    }
+    writeStored(OPTIONS_KEY, next);
   };
   const where = (i: number) => t("at", { x: cellLabel(p.grid, "x", i % p.w, p), y: cellLabel(p.grid, "y", (i / p.w) | 0, p) });
   const line = (f: Finding) =>

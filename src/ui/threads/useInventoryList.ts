@@ -16,7 +16,7 @@ import type { StashItem } from "@/core/stash/stash";
 import { useWants } from "../stash/useWants";
 import { countBy } from "./MaterialsNav";
 import { SORTS, VIEWS, filterItems, sortItems, type InventorySort, type InventoryView, type Item } from "./inventoryView";
-import { useChoice } from "./useChoice";
+import { useChoice } from "../hooks/useChoice";
 import { useStashShort } from "../stash/StashSection";
 import { useMode } from "../account/mode";
 import { useRoleKnown } from "../account/useRole";

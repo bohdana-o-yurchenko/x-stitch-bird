@@ -24,7 +24,7 @@ import { NewPatternForm } from "../dialogs/NewPatternDialog";
 import { PdfPatternIntro } from "../dialogs/simpleDialogs";
 import { HomeFooter } from "./HomeHeader";
 import { Tile, TopCard, TopCards, usePreview } from "../common/Tiles";
-import { useChoice } from "../threads/useChoice";
+import { useChoice } from "../hooks/useChoice";
 import s from "./home.module.css";
 import { Button, buttonClass, Card, cx, controlClass, fieldClass, iconButtonClass, Menu, Preview, RowsSkeleton, SearchField, Select, TileGridSkeleton, formatAgo, formatNumber } from "../kit";
 import { NAME } from "@/core/text/limits";

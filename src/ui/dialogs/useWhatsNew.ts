@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { compareVersions } from "@/core/release/changelog";
 import { seenMarks } from "@/editor/seenMarks";
 import { useEditor, useEditorState } from "../hooks/editor";
-import { remembered } from "../threads/useChoice";
+import { remembered } from "../hooks/useChoice";
 
 /**
  * Opens "What's new" once after an update to `version`, when nothing else is on screen — signed in, unless another

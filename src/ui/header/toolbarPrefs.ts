@@ -1,5 +1,5 @@
 import type { Editor } from "@/editor/createEditor";
-import { local } from "@/core/storageKey";
+import { readStored, writeStored } from "@/core/storedJson";
 
 /*
  * ☰ ▸ Toolbar (SPEC §15.25): groups of the toolbar each person can hide, remembered in this browser. Only the
@@ -14,20 +14,10 @@ export interface ToolbarHide {
 export const SHOW_ALL: ToolbarHide = { shapes: false };
 const KEY = "toolbar";
 
-export function savedToolbarHide(): ToolbarHide {
-  try {
-    const v = JSON.parse(local.get(KEY) || "{}") as Partial<ToolbarHide>;
-    return { shapes: v.shapes === true };
-  } catch {
-    return SHOW_ALL;
-  }
-}
+export const savedToolbarHide = (): ToolbarHide =>
+  readStored(KEY, (v) => ({ shapes: (v as Partial<ToolbarHide> | null)?.shapes === true }));
 
 export function setToolbarHide(ed: Editor, next: ToolbarHide) {
   ed.store.setState({ toolbarHide: next });
-  try {
-    local.set(KEY, JSON.stringify(next));
-  } catch {
-    // private mode: the choice just isn't remembered
-  }
+  writeStored(KEY, next);
 }

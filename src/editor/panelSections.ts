@@ -1,4 +1,5 @@
 import { local } from "@/core/storageKey";
+import { readStored, writeStored } from "@/core/storedJson";
 /*
  * The side panel's section (SPEC §15.32): the one shown below the key (picked in the bar along its bottom), whether
  * it's unfolded, and its height. Both are per-browser preferences, kept in localStorage; the editor holds the shown list so a
@@ -13,22 +14,10 @@ const HEIGHT_KEY = "sectionHeight";
 export const SECTION_HEIGHT = 320;
 
 /** The section shown (at most one: SPEC §15.32). */
-export function savedSections(): string[] {
-  try {
-    const v = JSON.parse(local.get(SHOWN_KEY) || "null") as unknown;
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(-1) : ["totals"];
-  } catch {
-    return ["totals"];
-  }
-}
+export const savedSections = (): string[] =>
+  readStored(SHOWN_KEY, (v) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(-1) : ["totals"]));
 
-export function saveSections(list: string[]) {
-  try {
-    local.set(SHOWN_KEY, JSON.stringify(list));
-  } catch {
-    // private mode: not remembered
-  }
-}
+export const saveSections = (list: string[]) => writeStored(SHOWN_KEY, list);
 
 /** The one unfolded section (null: all folded). */
 export function savedOpen(): string | null {

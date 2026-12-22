@@ -17,18 +17,16 @@ import { CheckList } from "./CheckList";
 import { CheckResults } from "./CheckResults";
 import s from "./check.module.css";
 import { AsyncView, Button, controlClass, Tabs } from "../kit";
-import { local } from "@/core/storageKey";
+import { readStored, writeStored } from "@/core/storedJson";
 
 /** The tab and each kind's check last open, remembered in this browser. */
 const PREFS = "checkPage";
 function readPrefs(): { kind: CheckKind; current: Partial<Record<CheckKind, string>> } {
   const fromUrl = new URLSearchParams(window.location.search).get("file") as CheckKind | null;
-  try {
-    const v = JSON.parse(local.get(PREFS) ?? "{}") as { kind?: CheckKind; current?: Partial<Record<CheckKind, string>> };
+  return readStored(PREFS, (stored) => {
+    const v = (stored ?? {}) as { kind?: CheckKind; current?: Partial<Record<CheckKind, string>> };
     return { kind: fromUrl && CHECK_KINDS.includes(fromUrl) ? fromUrl : v.kind && CHECK_KINDS.includes(v.kind) ? v.kind : "oxs", current: v.current ?? {} };
-  } catch {
-    return { kind: fromUrl && CHECK_KINDS.includes(fromUrl) ? fromUrl : "oxs", current: {} };
-  }
+  });
 }
 
 const blank = (kind: CheckKind): CheckRun => ({ id: newCheckId(), kind, app: kind === "pk" ? "Pattern Keeper" : "", marks: {}, updated: Date.now() });
@@ -85,9 +83,7 @@ export default function CheckApp() {
   }, [isPending, u?.id, tries]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    try {
-      local.set(PREFS, JSON.stringify({ kind, current: currentIds }));
-    } catch {}
+    writeStored(PREFS, { kind, current: currentIds });
     const url = new URL(window.location.href);
     url.searchParams.set("file", kind);
     window.history.replaceState(null, "", url);

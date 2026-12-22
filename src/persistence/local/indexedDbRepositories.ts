@@ -4,6 +4,7 @@ import { isDataUrl } from "../blobs";
 import { run } from "./indexedDb";
 import { storeIfDataUrl } from "./indexedDbImages";
 import { type KeyName, local } from "@/core/storageKey";
+import { readStored } from "@/core/storedJson";
 
 const legacyRefsKey = (patternId: string): KeyName => `refs.${patternId}`;
 
@@ -31,13 +32,10 @@ export const indexedDbReferenceRepository: ReferenceRepository = {
   async load(patternId) {
     let stored = await run<StoredRef[]>("refs", "readonly", (s) => s.get(patternId)).catch(() => undefined);
     let fromLegacy = false;
-    if (!stored)
-      try {
-        stored = JSON.parse(local.get(legacyRefsKey(patternId)) || "[]") as StoredRef[];
-        fromLegacy = stored.length > 0;
-      } catch {
-        stored = [];
-      }
+    if (!stored) {
+      stored = readStored(legacyRefsKey(patternId), (v) => (v ?? []) as StoredRef[]);
+      fromLegacy = stored.length > 0;
+    }
     const { refs, changed } = await upgradeRefs(stored);
     if (changed || fromLegacy) await this.save(patternId, refs);
     return refs;
