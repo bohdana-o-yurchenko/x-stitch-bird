@@ -3734,6 +3734,22 @@ pattern's need as the kit's amount, and was wrong for every kit colour.
 Code: `core/projects/leftovers.ts` (`finishStash`, `kitLeftovers`, `addLeftovers`), `ui/projects/{useFinish.ts,
 LeftoversDialog.tsx,Celebration.tsx}`.
 
+### 15.108 Sync and what it says (2026-12-23; refactor plan phase 2)
+- **Two devices back online** show each other's offline changes without a reload: after sending, the app looks again,
+  and 5 s and 20 s after coming back online.
+- ***Sync now*** is always in the sync panel (*Try again* when something is stuck); it spins while syncing.
+- **Designs changed offline** go up after the next sync from any page, not only the editor. While one waits, the status
+  doesn't say *Synced*, the panel counts it, and **Sign out** asks first.
+- **One failing change doesn't block the rest.** One the server keeps failing on while others get through is set aside
+  in Problems. A write that fails on this device, or a design's news that can't be taken in, is tried again, and what
+  waits here still goes up. A change that found nothing to do on another device's newer copy is kept in Problems.
+- **Seen once:** signed in, the guide, the feature tips, the queue's card and What's new are remembered in the account
+  (§9.8, §9.9).
+- **A new version** is announced only when the saved build isn't the one the page runs, once per version. **"Works
+  offline"** is said once, when the app is saved and the account's first download (installed, signed in) is done.
+Code: `editor/sync/{engine,account,patternCatchUp}.ts`, `editor/seenMarks.ts`, `ui/install/offline.ts`,
+`ui/common/{useSync,useWaitingPatterns}.ts`.
+
 
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, locations (stored, not asked; notes: §15.106), other supplies (needles, hoops).

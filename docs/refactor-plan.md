@@ -617,7 +617,22 @@ toasts.
 | 2.9 | [bug] Tips and notes seen on one device stay seen on the next (C5) | M · opus-high | 6aee454 | 2026-12-23 | D2 yes. The new e2e failed before (guide and queue card again on B, no marks in the account), passes after, ×5 too; all of e2e 338 passed, 27 skipped. `firstRead` never resolved for an empty account (its read changes no kind), so a new account would have waited the full 4 s: it now hears the status too. To keep the ratchet, the opening logic is in `guide/useFirstTours.ts` and `dialogs/useWhatsNew.ts`. Open: a device that already has the account's records answers from them, without waiting for the news of this visit |
 | 2.10 | [bug] One "new version" toast per version, one "works offline" (C6) | M · opus-high | 63de2ce | 2026-12-23 | D10 yes. After a build `cat .next/BUILD_ID` was found in `.next/static` (the page's chunk) and in `/sw-app.js`. The new tests failed before (tiny → full and the same build again read as an update; two "works offline" toasts), pass after; update + offline ×3: 57 passed; all of e2e 340 passed, 27 skipped. A worker found waiting as the page opens tells no version by itself, so the full worker now answers `which-version` (`install/serviceWorker.ts`, not in the task's files). Existing e2e changed: the fake new build has its own version, *works offline* has the one text (`backfillDone` removed), and the install test's account answers the download. A download that fails holds the toast until it's done. SPEC doesn't describe these toasts |
 | 2.11 | One way to sign out (C8) | S · sonnet-high | 5d26eaf | 2026-12-23 | `authClient.signOut()` is in `useSignOut.ts` only; sync + patternSync + flows 57 passed; AccountButton logic 12 → 11. The pages still pass their own `before` / `after`. Account deletion (`useAccountPage`) only ends the session, as before, through `endSession` |
-| 2.12 | e2e: A → out → B → out → A | M · sonnet-high | this commit | 2026-12-23 | accountSwitch + sync ×5: 90 passed. No app code changed. A signs out back online with the push still blocked (signing out offline hit the browser's offline page before the worker was ready). The second tab shows nothing of A's; B's things come after a reload (the mocked sign-in can't signal it). **Open, ask (C9):** a throwaway probe: a design A makes that never reached the account, then *Sign out anyway*, shows on B's *My designs* (not uploaded to B's account in the probe), though the dialog says it goes up at A's next sign-in |
+| 2.12 | e2e: A → out → B → out → A | M · sonnet-high | e7251e6 | 2026-12-23 | accountSwitch + sync ×5: 90 passed. No app code changed. A signs out back online with the push still blocked (signing out offline hit the browser's offline page before the worker was ready). The second tab shows nothing of A's; B's things come after a reload (the mocked sign-in can't signal it). **Open, ask (C9):** a throwaway probe: a design A makes that never reached the account, then *Sign out anyway*, shows on B's *My designs* (not uploaded to B's account in the probe), though the dialog says it goes up at A's next sign-in |
+
+**"Releasable when", checked 2026-12-23:**
+
+| Line | State |
+|---|---|
+| All of e2e passes twice in a row | done: 342 passed, 27 skipped, 0 failed, both times (phone and tablet: 100 passed, 10 skipped) |
+| Real devices: offline changes on both, back online | **open — the person** (e2e only: `sync.spec`) |
+| Real devices: a design renamed offline | **open — the person** (e2e only: `patternSync.spec`) |
+| Real devices: a fresh sign-in shows no guide | **open — the person** (e2e only: `sync.spec`) |
+| SPEC where it describes the sync cycle, seen marks, toasts | done: §9.8, §9.9, the queue's card, new §15.108 |
+
+**Open, not part of the phase's tasks:** the C9 case in 2.12's row · a `stash.patch` still lost in the random histories of
+2.6's row (before this phase too) · `SnapshotService.test.ts` *thins old versions out* failed once under `pnpm check`
+(2.6), passed since · 2.10 changes the build id and the service worker (release with care; not tried in Safari or a real
+installed app).
 
 Ready to paste after `/goal `:
 
