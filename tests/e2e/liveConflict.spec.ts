@@ -1,0 +1,47 @@
+// Two devices on one design (SPEC §15.34): changed here and elsewhere since the same revision — one of the two is gone on
+// with, the other kept in Versions. The question is opened through the editor, as LiveSync opens it.
+import { expect, test, type Page } from "@playwright/test";
+import { serializePattern } from "../../src/core/formats/json/serialize";
+import { createPattern } from "../../src/core/pattern/createPattern";
+import { editorState, openEditor } from "./helpers";
+
+const name = (page: Page) => editorState<string>(page, "(ed) => ed.doc.name");
+/** The names the kept versions have, by why each was kept. */
+const versions = (page: Page) => editorState<[string, string][]>(page, "(ed) => ed.snapshots.list().then((l) => Promise.all(l.map(async (v) => [v.reason, JSON.parse((await ed.persistence.snapshots.get(ed.doc.id, v.time)).data).name])))");
+
+async function conflict(page: Page) {
+  await page.route("**/api/**", (r) => r.fulfill({ json: [] }));
+  await page.route("**/api/auth/get-session*", (r) => r.fulfill({ json: null }));
+  await openEditor(page);
+  await editorState(page, `(ed) => (ed.commands.run("pattern.rename", "Mine"), 0)`);
+  const theirs = { ...serializePattern(createPattern(20, 30, "Theirs")), id: await editorState<string>(page, "(ed) => ed.doc.id") };
+  await page.evaluate((doc) => (window.__xbird as unknown as { openDialog(d: object): void }).openDialog({ type: "liveConflict", theirs: { rev: 2, doc } }), theirs);
+  const dialog = page.getByTestId("live-conflict");
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+test("Use theirs: the other device's design comes into the editor, mine is kept in Versions", async ({ page }) => {
+  const dialog = await conflict(page);
+  await page.getByTestId("live-use-theirs").click();
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(() => name(page)).toBe("Theirs");
+  expect(await editorState<number[]>(page, "(ed) => [ed.doc.w, ed.doc.h]")).toEqual([20, 30]);
+  await expect.poll(() => versions(page)).toContainEqual(["thisDevice", "Mine"]);
+});
+
+test("Keep mine: the design stays, theirs is kept in Versions", async ({ page }) => {
+  const dialog = await conflict(page);
+  await page.getByTestId("live-keep-mine").click();
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(() => versions(page)).toContainEqual(["otherDevice", "Theirs"]);
+  expect(await name(page)).toBe("Mine");
+});
+
+test("Escape and the backdrop don't close it: only a choice does", async ({ page }) => {
+  const dialog = await conflict(page);
+  await page.keyboard.press("Escape");
+  await page.mouse.click(5, 5);
+  await expect(dialog).toBeVisible();
+  expect(await name(page)).toBe("Mine");
+});
