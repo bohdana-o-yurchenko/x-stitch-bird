@@ -24,6 +24,9 @@ async function addFloss(page: Page, code: string, type?: string) {
   await expect(form).toHaveCount(0);
 }
 
+/** How many the list has: it draws only the rows in view, so its head says it. */
+const total = (page: Page) => page.locator("[data-list-head] h2 + span").innerText().then((x) => Number(x.replace(/\D/g, "")));
+
 test("a blank pattern: build the key, draw with line, rectangles and fill, save, and find it again after a reload", async ({ page }) => {
   await fileAction(page, "New", "Blank pattern…");
   const dialog = page.getByRole("dialog");
@@ -262,11 +265,11 @@ test("Floss: the whole catalogue with your own among it — Only mine, colour fa
   const panel = page.getByTestId("colour-panel");
   await expect(panel.getByRole("heading", { name: "DMC 01" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Close", exact: true })).toHaveCount(0);
-  await expect.poll(() => list.locator("[data-colour]").count()).toBeGreaterThan(400);
-  await expect(list.locator('[data-colour="custom:mine"]').getByTestId("own-mark")).toBeVisible();
+  await expect.poll(() => total(page)).toBeGreaterThan(400);
   // only mine
   await page.getByTestId("only-mine").click();
   await expect(list.locator("[data-colour]")).toHaveCount(1);
+  await expect(list.locator('[data-colour="custom:mine"]').getByTestId("own-mark")).toBeVisible();
   await page.getByTestId("only-mine").click();
   // the arrows move the pick
   await list.locator('[data-colour="dmc:01"]').click();
@@ -279,9 +282,8 @@ test("Floss: the whole catalogue with your own among it — Only mine, colour fa
   await page.getByTestId("in-patterns").click();
   // a colour family, then a search within it
   await page.locator("[data-family=blue]").click();
-  const blues = await list.locator("[data-colour]").count();
-  expect(blues).toBeGreaterThan(20);
-  expect(blues).toBeLessThan(120);
+  await expect.poll(() => total(page)).toBeLessThan(120);
+  expect(await total(page)).toBeGreaterThan(20);
   await page.locator("[data-family=blue]").click();
   await page.getByTestId("thread-search").fill("310");
   await list.locator('[data-colour="dmc:310"]').click();
@@ -308,7 +310,7 @@ test("Floss: the whole catalogue with your own among it — Only mine, colour fa
   await page.mouse.wheel(0, 800);
   await expect.poll(() => page.getByTestId("thread-scroll").evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   expect([await top("thread-brands"), await top("colour-panel")]).toEqual(before);
-  expect(await page.evaluate(() => [...document.querySelectorAll("main")].map((m) => m.parentElement!.scrollTop))).toEqual([0]);
+  expect(await page.evaluate(() => [...document.querySelectorAll("main")].every((m) => m.parentElement!.scrollTop === 0))).toBe(true);
   // DMC's lines one level under it (SPEC §15.102)
   await page.getByTestId("bead-series").getByRole("button", { name: /Étoile/ }).click();
   await expect(page.getByRole("heading", { name: /DMC · Étoile/ })).toBeVisible();
@@ -319,7 +321,7 @@ test("Floss: the whole catalogue with your own among it — Only mine, colour fa
   await page.getByTestId("thread-brands").getByRole("button", { name: /^Mill Hill\b/ }).click();
   await page.getByTestId("bead-series").getByRole("button", { name: /Antique Glass/ }).click();
   await expect(page.getByRole("heading", { name: /Mill Hill · Antique Glass/ })).toBeVisible();
-  await expect(list.locator("[data-colour]")).toHaveCount(73);
+  await expect.poll(() => total(page)).toBe(73);
 });
 
 test("series (SPEC §15.103): + adds into the series being looked at; a fabric of the maker's picked brings its article", async ({ page, context }) => {
@@ -372,6 +374,8 @@ test("Fabrics, In my designs (SPEC §15.69): only the fabrics saved designs are 
   await expect(page.getByTestId("fabric-makers").getByRole("button", { name: /^DMC\b/ })).toHaveCount(0);  // its panel: the design set to it, as Floss and Beads list theirs
   await expect(page.getByTestId("fabric-patterns").locator("li")).toHaveCount(1);
   await page.getByTestId("in-patterns").locator("input").uncheck();
+  await page.getByTestId("fabric-makers").getByRole("button", { name: /Zweigart/ }).click();
+  await page.getByTestId("bead-series").getByRole("button", { name: /Lugana 25 ct/ }).click();
   await page.getByTestId("thread-list").locator('[data-colour="fabric:zweigart-3835/100"]').click();
   await expect(page.getByTestId("fabric-patterns")).toContainText("Not in any of my designs yet.");
 });

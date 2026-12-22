@@ -301,7 +301,7 @@ Nothing in the app changes, except 0.3.
 | Task | What | Size · model | Commit | Done | Notes |
 |---|---|---|---|---|---|
 | 0.1 | A safe test environment, and `pnpm check` on a clean checkout | S · sonnet-medium | this commit | 2026-12-22 | check: 1956 unit tests pass |
-| 0.2 | Two outdated e2e tests | S · sonnet-medium | | | |
+| 0.2 | Two outdated e2e tests | S · sonnet-medium | this commit | 2026-12-22 | flows 93 of 93 with --repeat-each=3 |
 | 0.3 | [bug] A number typed right after a click can be put back (L2) | S · sonnet-medium | | | |
 | 0.4 | Guards for the whole `ui` folder | S · sonnet-medium | | | |
 | 0.5 | The old-name ban works in components again | S · sonnet-medium | | | |
