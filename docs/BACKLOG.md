@@ -121,6 +121,13 @@ update : the zoom-in zoom out fixes the bug. the bug happens even when i simply 
    the issue is. the app doesn't tell me what exact floss is unknown. so i am forced to make the decision blindly. it's not user frieldly. 
 7. also i am forced to mark the note on the project statuses on every new device. so the tips are not properly saved after all. 
 8. lol. the patterns page has the same layout as projects (3 items 'in focus') yet it never shows more than one
+9. **A design that never reached the account follows to the next account** (found 2026-12-23) — signed in as A, make a
+   design that doesn't get to the account (offline), *Sign out* → *Sign out anyway*, sign in as B: it shows on B's
+   *My designs* (not seen uploaded to B's account, but B can open and save it). The dialog says it "stays on this
+   device and goes up the next time you sign in here". Cause: it has no account revision, so it counts as this
+   browser's own, moves to the guest database and is adopted by B (`leaving` in `persistence/local/patternDb.ts`).
+   Fix: keep it with A until A signs in again, told apart from a design made signed out (that one stays with whoever
+   is here); e2e in `accountSwitch.spec`. — S–M
 
 - **B68 019** (the plan is `docs/b68-architecture-audit.md` §8) — after a release with no old clients left: drop
   `threads`, `user_specials`, `user_presets`, `reader_checks`, `user_tips` and their wrapper routes. Breaks old tabs
