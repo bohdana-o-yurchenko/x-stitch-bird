@@ -12,21 +12,26 @@ import { authClient } from "./authClient";
 /** What the account hasn't had yet: the records' changes and the designs. Asked about before signing out. */
 export const waitingForAccount = () => (accountSync.get().engine?.pending() ?? 0) + patternsWaiting();
 
+/** The session ends; nothing else (an account just deleted needs no more). */
+export const endSession = () => authClient.signOut();
+
 /**
- * Signing out of a page without the editor (mobile plan 3.4): changes not in the account yet are asked about first
- * (`waiting` > 0 — the screen asks, with *Wait for sync* and *Sign out anyway*), then the account's patterns leave this
- * browser, the session ends, its cached keys go and its records engine closes (its database stays, for the next sign-in).
+ * Signing out, from wherever it's asked: changes not in the account yet are asked about first (`waiting` > 0 — the
+ * screen asks, with *Wait for sync* and *Sign out anyway*), then `before` (the account's patterns leave this browser),
+ * the session ends, its cached keys go and its records engine closes (its database stays, for the next sign-in),
+ * then `after`. A page needs neither; the editor passes its own.
  */
-export function useSignOut() {
+export function useSignOut({ before, after }: { before?: () => Promise<unknown>; after?: () => void } = {}) {
   const router = useRouter();
   const [waiting, setWaiting] = useState(0);
   const signOut = async () => {
-    await createLibrary().forgetAccountHere();
-    await authClient.signOut();
+    await (before ? before() : createLibrary().forgetAccountHere());
+    await endSession();
     forgetUsage();
     forgetAccountKeys();
     void accountSync.use(null);
-    router.refresh();
+    if (after) after();
+    else router.refresh();
   };
   return {
     waiting,

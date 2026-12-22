@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { forgetAccountKeys } from "@/core/storageKey";
-import { accountSync } from "@/editor/sync/account";
+import { useEffect } from "react";
 import { Modal } from "../common/widgets";
-import { forgetUsage, readUsage, useAccountUsage } from "../common/usage";
+import { readUsage, useAccountUsage } from "../common/usage";
 import { hrefOf, menu, type PageId } from "@/core/nav/pages";
 import { useTranslations } from "next-intl";
 import { cx } from "../common/widgets";
@@ -12,10 +10,9 @@ import { SignInDialog } from "./SignInDialog";
 import { useEditor, useEditorState } from "../hooks/editor";
 import { useRouter } from "@/i18n/navigation";
 import { signedInGuess, useVisitor } from "../nav/useVisitor";
-import { authClient } from "./authClient";
 import { useMode } from "./mode";
 import { useSession } from "./useSession";
-import { waitingForAccount } from "./useSignOut";
+import { useSignOut } from "./useSignOut";
 import s from "./account.module.css";
 import { Button, buttonClass, Menu, Skeleton } from "../kit";
 
@@ -99,16 +96,7 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
   // same reading as the storage meter's
   const usage = useAccountUsage(!!user?.email);
   const ts = useTranslations("sync");
-  const [waiting, setWaiting] = useState(0);
-  const signOut = async () => {
-    await beforeSignOut?.();
-    await authClient.signOut();
-    forgetUsage();
-    // the account's cached keys go, its records engine closes (its database stays, for the next sign-in here)
-    forgetAccountKeys();
-    void accountSync.use(null);
-    onSignedOut?.();
-  };
+  const out = useSignOut({ before: beforeSignOut, after: onSignedOut });
   if (!user)
     return (
       <>
@@ -133,17 +121,13 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
           ...menu("account", who).map(item),
           "-",
           // changes not in the account yet: asked first (B68 §13.1)
-          { label: t("signOut"), onClick: () => {
-            const n = waitingForAccount();
-            if (n) setWaiting(n);
-            else void signOut();
-          } },
+          { label: t("signOut"), onClick: out.ask },
         ]}
       />
-      {waiting > 0 && (
-        <Modal title={ts("signOutTitle", { n: waiting })} narrow onClose={() => setWaiting(0)} buttons={[
-          { label: ts("waitForSync"), onClick: () => accountSync.get().engine?.wake() },
-          { label: ts("signOutAnyway"), danger: true, onClick: signOut },
+      {out.waiting > 0 && (
+        <Modal title={ts("signOutTitle", { n: out.waiting })} narrow onClose={out.cancel} buttons={[
+          { label: ts("waitForSync"), onClick: out.waitForSync },
+          { label: ts("signOutAnyway"), danger: true, onClick: out.signOut },
         ]}>
           <p>{ts("signOutBody")}</p>
         </Modal>

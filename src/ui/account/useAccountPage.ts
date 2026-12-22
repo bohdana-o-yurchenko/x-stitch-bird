@@ -6,7 +6,7 @@ import { createLibrary } from "@/editor/library";
 import { useRouter } from "@/i18n/navigation";
 import { readUsage, useAccountUsage } from "../common/usage";
 import { useHoldPage } from "../nav/PageGuard";
-import { authClient } from "./authClient";
+import { endSession } from "./useSignOut";
 import { useSignedInOnly } from "./useSignedInOnly";
 import { formatDate } from "../kit";
 
@@ -39,7 +39,7 @@ export function useAccountPage() {
     setConfirming(false);
     setDeleted(true);
     hold();
-    void authClient.signOut().catch(() => {}).finally(() => router.refresh());
+    void endSession().catch(() => {}).finally(() => router.refresh());
   };
   return { lib, user, signedIn, allowed, deleted, confirming, setConfirming, usage, usageFailed, retryUsage: () => readUsage(true), since, afterDeleted, deleteAccount: (typed: string) => lib.deleteAccount(typed) };
 }
