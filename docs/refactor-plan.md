@@ -304,8 +304,8 @@ Nothing in the app changes, except 0.3.
 | 0.2 | Two outdated e2e tests | S · sonnet-medium | fadd1bb | 2026-12-22 | flows 93 of 93 with --repeat-each=3 |
 | 0.3 | [bug] A number typed right after a click can be put back (L2) | S · sonnet-medium | 3bbe93d | 2026-12-22 | Keep theirs: 8 of 15 failed before, 15 of 15 pass; sync + stash 26 pass. `ui/stash/useAmountField.ts:92` has the same select-a-frame-later line, not in the task, left |
 | 0.4 | Guards for the whole `ui` folder | S · sonnet-medium | 0fa18bd | 2026-12-22 | baseline `486 7 21 33 40 15` (logic, viewLeaks, storeWrites, foreignCss, disables, long files); logic 1 above the plan's 485: `b526e3f` landed after it was written. check: 1964 pass |
-| 0.5 | The old-name ban works in components again | S · sonnet-medium | this commit | 2026-12-22 | `grep -c '\.\.\.oldName'` 1 → 2; lint clean; a probe file showed the rule fires in a component |
-| 0.6 | Mobile tests can run while the phone screens are hidden | S · sonnet-medium | | | |
+| 0.5 | The old-name ban works in components again | S · sonnet-medium | 7bab71f | 2026-12-22 | `grep -c '\.\.\.oldName'` 1 → 2; lint clean; a probe file showed the rule fires in a component |
+| 0.6 | Mobile tests can run while the phone screens are hidden | S · sonnet-medium | this commit | 2026-12-22 | D4 yes. `test:e2e:mobile`: 90 passed, 10 skipped by the specs' own rules, 0 failed; formFactor (desktop, no variable) 5 pass; rebuilt without the variable |
 | 0.7 | Pictures of the main screens | M · sonnet-high | | | |
 | 0.8 | Unit tests for the pure code that will move | M · sonnet-medium | | | |
 | 0.9 | e2e: My designs | M · sonnet-high | | | |

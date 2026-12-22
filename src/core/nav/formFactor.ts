@@ -12,7 +12,8 @@ export type FormFactor = "phone" | "tablet" | "laptop";
  * Whether the phone and tablet screens (mobile plan Stage 3) are released. Until they are: a tablet is a laptop (the
  * pages as on a laptop), and a phone shows only "mobile is coming" (ui/mobile/MobileSoon).
  */
-export const MOBILE_SCREENS = false;
+// The variable is set only for a test build (`pnpm test:e2e:mobile`); the release changes this to `true`.
+export const MOBILE_SCREENS = process.env.NEXT_PUBLIC_MOBILE_SCREENS === "1";
 
 /** The line between phones and tablets (Android's own 600 dp). */
 export const PHONE_SIDE = 600;

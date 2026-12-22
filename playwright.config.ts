@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 import { MOBILE_SCREENS } from "./src/core/nav/formFactor";
 
-const port = 3200;
+// the mobile test build has its own port, so a server of one build is never reused for the other
+const port = MOBILE_SCREENS ? 3201 : 3200;
 
 /** The specs every screen runs (docs/mobile-plan.md 2.9): the layout never shifts, and the mobile flows — once the phone
  * screens are released (`MOBILE_SCREENS`); till then a phone shows only "mobile is coming" (formFactor.spec) and a tablet is a laptop. */
