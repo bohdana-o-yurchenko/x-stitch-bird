@@ -7,7 +7,7 @@ import type { HeaderMenu } from "@/editor/store/editorStore";
 import { useEditor, useEditorState, useKeyNames } from "../hooks/editor";
 import s from "./guide.module.css";
 import { Button } from "../kit";
-import { type KeyName, local } from "@/core/storageKey";
+import { useFirstTours } from "./useFirstTours";
 
 type Step = { id: string; targets: string[]; menu?: HeaderMenu; reveal?: string[]; tip?: boolean; link?: string };
 
@@ -56,20 +56,6 @@ export const TOURS: Record<string, Step[]> = {
   ],
 };
 
-/** The intro opens by itself on the very first visit; each tip once, the first time its feature is used. */
-const seenKey = (tour: string): KeyName => (tour === "intro" ? "guideSeen" : `tipSeen.${tour}`);
-
-/** Marks a tour as seen; false if it already was (or storage is unavailable — then tips stay quiet). */
-function firstTime(tour: string): boolean {
-  try {
-    if (local.get(seenKey(tour))) return false;
-    local.set(seenKey(tour), "1");
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 const PAD = 6, GAP = 18, CARD_W = 460;
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -86,20 +72,8 @@ const measure = (names: string[]) => names.flatMap((n) => boxesOf(`[data-guide="
 /** Hosts the tours: the intro on the first visit or from the menu, a feature tip once its feature is on screen. */
 export function Guide() {
   const ed = useEditor();
-  const ready = useEditorState((st) => st.ready);
   const tour = useEditorState((st) => st.guide);
-  const pending = useEditorState((st) => st.pendingTip);
-  // a tip waits until nothing else is in the way: no dialog (e.g. straightening), no other tour, picture loaded
-  const blocked = useEditorState((st) => !!st.dialog || !!st.guide || (st.pendingTip === "underlay" && !st.underlayImage));
-
-  useEffect(() => {
-    if (ready && firstTime("intro")) ed.store.setState({ guide: "intro" });
-  }, [ed, ready]);
-
-  useEffect(() => {
-    if (!pending || blocked) return;
-    ed.store.setState({ pendingTip: null, ...(firstTime(pending) && TOURS[pending] ? { guide: pending } : {}) });
-  }, [ed, pending, blocked]);
+  useFirstTours(TOURS);
 
   if (!tour || !TOURS[tour]) return null;
   return <GuideTour key={tour} steps={TOURS[tour]} onClose={() => ed.store.setState({ guide: null })} />;

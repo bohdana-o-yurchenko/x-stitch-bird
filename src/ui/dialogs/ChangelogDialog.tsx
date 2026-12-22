@@ -1,17 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CHANGELOG, compareVersions, releasesSince } from "@/core/release/changelog";
+import { CHANGELOG, releasesSince } from "@/core/release/changelog";
 import { Modal, ui } from "../common/widgets";
-import { useEditor, useEditorState } from "../hooks/editor";
-import { local } from "@/core/storageKey";
 import { formatDate } from "../kit";
+import { useWhatsNew } from "./useWhatsNew";
 
 export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? CHANGELOG[0]!.version;
-
-/** The version whose notes this browser has seen; "What's new" opens once after an update (.claude/skills/release/RELEASING.md). */
-const SEEN_KEY = "seenVersion";
 
 /** Release notes, newest first; `since`: only what is new after that version (shown after an update). */
 export function ChangelogDialog({ since, onClose }: { since?: string | null; onClose: () => void }) {
@@ -41,31 +36,6 @@ export function ChangelogDialog({ since, onClose }: { since?: string | null; onC
  * instead (they only start counting from the current version).
  */
 export function WhatsNewOnUpdate() {
-  const ed = useEditor();
-  const ready = useEditorState((st) => st.ready);
-  const free = useEditorState((st) => !st.dialog && !st.guide);
-  // read before the guide marks its first visit
-  const [newUser] = useState(() => {
-    try {
-      return !local.get("guideSeen");
-    } catch {
-      return false;
-    }
-  });
-  const done = useRef(false);
-  useEffect(() => {
-    if (!ready || !free || done.current) return;
-    done.current = true;
-    let seen: string | null;
-    try {
-      seen = local.get(SEEN_KEY);
-      local.set(SEEN_KEY, APP_VERSION);
-    } catch {
-      return;
-    }
-    if (newUser && !seen) return;
-    if (seen && compareVersions(APP_VERSION, seen) <= 0) return;
-    ed.openDialog({ type: "changelog", since: seen });
-  }, [ed, ready, free, newUser]);
+  useWhatsNew(APP_VERSION);
   return null;
 }

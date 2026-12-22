@@ -191,15 +191,16 @@ async function importLegacy(engine: SyncEngine, signedIn: boolean) {
 }
 
 /** Resolves once the account's records are all here (its first read done). */
-function firstRead(engine: SyncEngine): Promise<void> {
+export function firstRead(engine: SyncEngine): Promise<void> {
   return new Promise((resolve) => {
     const check = () => {
       if (GUEST_KINDS.every((k) => engine.hasKind(k))) {
-        off();
+        offs.forEach((off) => off());
         resolve();
       }
     };
-    const off = engine.subscribe(check);
+    // (an empty account's read changes no kind: only the status says it's done)
+    const offs = [engine.subscribe(check), engine.onStatus(check)];
     check();
   });
 }

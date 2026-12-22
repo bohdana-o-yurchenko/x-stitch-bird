@@ -789,7 +789,8 @@ list below is the old app.
 ### 9.8 Quick-start guide (new app, 2026-11-14)
 A guided tour for making a **перенабір** (an e-copy of a paper chart). It opens by itself on the **first visit only**
 (flag `stitchwork.guideSeen` in localStorage, set as soon as it opens, so a reload never shows it again) and any time
-from **☰ ▸ Quick start guide** (uk: "Як зробити перенабір").
+from **☰ ▸ Quick start guide** (uk: "Як зробити перенабір"). Signed in, that it was seen is remembered in the account
+too (2026-12-23), so it doesn't open again on another device.
 - The screen is dimmed except for the elements the step talks about (pulsing outline). When a step is about a menu
   option, the guide **opens the menu (and its submenu) itself** and outlines that option; open menus stay undimmed.
   The card (460 px, roomy) sits beside the highlights — right, left, below or above, never on top of them — with the
@@ -810,7 +811,8 @@ from **☰ ▸ Quick start guide** (uk: "Як зробити перенабір"
 
 ### 9.9 Feature tips, app versions, "What's new", .xbird format version (2026-11-15)
 - **Feature tips** — one-step or two-step tours (same look as the guide, labelled "Tip"), each shown **once**, right
-  after the feature is first used and only when nothing else is open (key `stitchwork.tipSeen.<tour>`):
+  after the feature is first used and only when nothing else is open (key `stitchwork.tipSeen.<tour>`;
+  signed in, remembered in the account too):
   - *Image behind the chart* — after the first one is added and the straighten dialog is closed: highlights the
     edit toggle in the zoom box (frame, ↺ ↻, Ctrl/⌘+Z).
   - *Photo window* — after the first window is opened: what to put there (the key, or the chart scan instead of the
@@ -830,7 +832,8 @@ from **☰ ▸ Quick start guide** (uk: "Як зробити перенабір"
     .oxs?* (after the first .oxs export — §15.51).
 - **App version** = `package.json` `version` (semver). **☰ ▸ What's new** lists the user-facing release notes
   (`src/core/release/changelog.ts`, uk + en). It opens by itself once after an update (`stitchwork.seenVersion` older
-  than the app's version); brand-new users don't get it (the intro guide instead). Release steps:
+  than the app's version); brand-new users don't get it (the intro guide instead); signed in, the version seen is
+  remembered in the account too. Release steps:
   `.claude/skills/release/RELEASING.md`.
 - **.xbird format version** — every downloaded file has `"xbird": 1` (`XBIRD_VERSION`); files without it are 1. A file
   with a higher number (from a newer app) is refused with "made by a newer version — reload the page". Breaking
@@ -3085,7 +3088,8 @@ Designs: `docs/archive/backlog/queue-and-orders.md` (the logic), `queue-ux.md` (
   where the browser can, rows slide to their new places (view transitions; not with reduced motion).
 - **The stash panel** (Floss, Beads): who each colour is for — *📌 4 м для «Ялинка»*, *6 м для «Маки»*, *вільно 4 м*,
   *в дорозі 1 моток*.
-- First visit after this: a card *Як працює черга* (four lines with the marks), *Зрозуміло* (once per browser).
+- First visit after this: a card *Як працює черга* (four lines with the marks), *Зрозуміло* (once; signed in,
+  remembered in the account).
 - Stored: `Project.rank`, `Project.pins` (metres / beads per colour), status `wish`; a stash entry's `ordered`
   (skeins / metres; packs / beads / grams) — all optional.
 

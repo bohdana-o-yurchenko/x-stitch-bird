@@ -350,3 +350,28 @@ test("Sync now is there when all is synced, and brings the other device's change
   await page.getByTestId("sync-now").click();
   await expect(page.getByTestId("stash-section").getByTestId("stash-amount")).toContainText("4 skeins");
 });
+
+test("what was seen on one device doesn't come again on the next: the guide, What's new, how the queue works (C5)", async ({ browser }) => {
+  test.setTimeout(60_000);
+  const server = new SyncServer();
+  const shown = () => (server.items("tips").get("tips") as unknown as { shown: Record<string, number> } | undefined)?.shown ?? {};
+  const a = await device(browser, server), b = await device(browser, server);
+  // a new account: the guide opens
+  await a.page.goto("/en/editor");
+  await expect(a.page.getByTestId("guide")).toBeVisible({ timeout: 15_000 });
+  await a.page.getByTestId("guide").getByRole("button", { name: "Skip" }).click();
+  await a.page.goto("/en/projects");
+  await a.page.getByTestId("queue-intro").getByRole("button", { name: "Got it" }).click();
+  await expect(a.page.getByTestId("queue-intro")).toHaveCount(0);
+  await expect.poll(shown, { timeout: 15_000 }).toMatchObject({ "seen-guide": expect.any(Number), "seen-queue-intro": expect.any(Number), "seen-version": expect.any(Number) });
+  // another device, nothing stored in it: none of it comes
+  await b.page.goto("/en/editor");
+  await b.page.waitForFunction(() => window.__xbird?.state.ready === true);
+  await b.page.waitForTimeout(6_000);
+  await expect(b.page.getByTestId("guide")).toHaveCount(0);
+  await expect(b.page.getByRole("dialog", { name: /What.s new/ })).toHaveCount(0);
+  await b.page.goto("/en/projects");
+  await expect(b.page.getByTestId("projects-empty")).toBeVisible();
+  await expect(b.page.getByTestId("queue-intro")).toHaveCount(0);
+  for (const d of [a, b]) await d.context.close();
+});

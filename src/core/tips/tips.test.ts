@@ -43,6 +43,15 @@ describe("which tip is worth showing", () => {
     expect(worthShowing(tip({}, { signedIn: true }), {}, true)).toBe(true);
   });
 
+  it("marks of what was seen once (seen-*) aren't tips: kept, and nothing else changes", () => {
+    const s = newTipState("2026-11-20"), marked = { ...s, shown: { "seen-guide": 1, "seen-tip-autofill-review": 2, "seen-version": 3_000_003 } };
+    expect(validTipState(marked)).toBe(true);
+    expect(tipsInOrder(marked, true)).toEqual(tipsInOrder(s, true));
+    expect(tipDue(marked, "2026-11-21")).toBe(true);
+    expect(mergeTipState(marked, s).shown).toEqual(marked.shown);
+    expect(TIPS.some((t) => t.id.startsWith("seen-"))).toBe(false);
+  });
+
   it("unseen ones first in list order, then the seen ones, longest ago first — none repeats before all are seen", () => {
     const list: Tip[] = ["a", "b", "c"].map((id) => tip({}, { id }));
     const s = newTipState("2026-11-20");

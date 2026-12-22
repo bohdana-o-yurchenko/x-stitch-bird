@@ -1,22 +1,25 @@
 "use client";
 
-import { useState } from "react";
-import { local } from "@/core/storageKey";
-import { remembered } from "../threads/useChoice";
+import { useEffect, useState } from "react";
+import { seenMarks } from "@/editor/seenMarks";
 
 const KEY = "queueIntroSeen";
 
-/** How the queue works (SPEC §15.73), shown once. */
+/** How the queue works (SPEC §15.73), shown once — on this device or, signed in, on any. */
 export function useQueueIntro() {
-  // read on the first render (the Projects pages render in the browser only)
-  const [shown, setShown] = useState(() => !remembered(KEY));
+  // answered on the first render (the Projects pages render in the browser only, once the account's records are here);
+  // still waiting for them (the account can't be reached): nothing yet
+  const [shown, setShown] = useState(() => seenMarks.now(KEY) === false);
+  useEffect(() => {
+    let gone = false;
+    void seenMarks.has(KEY).then((seen) => !gone && setShown(!seen));
+    return () => void (gone = true);
+  }, []);
   return {
     shown,
     close: () => {
       setShown(false);
-      try {
-        local.set(KEY, "1");
-      } catch {}
+      seenMarks.mark(KEY);
     },
   };
 }
