@@ -128,3 +128,20 @@ test("a floss colour of one's own is kept with its series", async ({ page, conte
   await expect(dialog).toHaveCount(0);
   await expect.poll(() => stored(server, "floss")).toMatchObject([{ brand: "Silk Road", series: "Gilded", code: "SR-7" }]);
 });
+
+test("the numbered organizer's name can't be typed as a brand of one's own", async ({ page, context }) => {
+  const server = await account(context);
+  await page.goto("/en/threads");
+  await page.getByRole("button", { name: "+ Floss" }).click();
+  const dialog = page.getByTestId("thread-dialog");
+  await dialog.getByLabel("Brand").fill("numbered organizer");
+  await dialog.getByLabel("Code").fill("7");
+  await dialog.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(dialog).toContainText("This name is reserved for the numbered organizer. Pick another brand name.");
+  expect(stored(server, "floss")).toEqual([]);
+  // another name goes through, and is the only colour kept
+  await dialog.getByLabel("Brand").fill("Silk Road");
+  await dialog.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(() => stored(server, "floss")).toMatchObject([{ brand: "Silk Road", code: "7" }]);
+});

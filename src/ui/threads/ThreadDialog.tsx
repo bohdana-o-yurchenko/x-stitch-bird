@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { ORGANIZER } from "@/core/catalog/catalog";
 import { BrandField } from "../common/BrandField";
 import { cx, Modal } from "../common/widgets";
+import { useBrandLabel } from "./brandLabel";
 import type { ThreadFields } from "./ThreadForm";
 import s from "./threadDialog.module.css";
 import { Button, Field, ModalClose, ModalFoot, TextField } from "../kit";
@@ -36,6 +38,7 @@ export function ThreadDialog({ kind, brands, seriesOf, initial, editing, onSave,
 }) {
   const t = useTranslations("threadsPage");
   const f = useTranslations("threadForm");
+  const label = useBrandLabel();
   const [v, set] = useState(initial);
   const [hex, setHex] = useState(initial.hex);
   const [tried, setTried] = useState(false);
@@ -44,8 +47,10 @@ export function ThreadDialog({ kind, brands, seriesOf, initial, editing, onSave,
 
   useEffect(() => first.current?.focus(), []);
 
+  // the organizer's name is reserved: it's a mode, not a brand to type
+  const reserved = [ORGANIZER, label(ORGANIZER)].some((r) => r.toLowerCase() === v.brand.trim().toLowerCase());
   const errors = {
-    brand: v.brand.trim() ? null : f("needBrand"),
+    brand: !v.brand.trim() ? f("needBrand") : reserved ? f("reservedBrand") : null,
     code: v.code.trim() ? null : f("needCode"),
     hex: HEX.test(hex) ? null : t("needColour"),
   };
