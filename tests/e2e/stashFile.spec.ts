@@ -44,25 +44,51 @@ test("the app's own export, changed and read back in place of what's there: what
   await expect.poll(() => [skeins(server, "310"), skeins(server, "321")]).toEqual([7, undefined]);
 });
 
-test("two amounts typed, Ctrl+Z twice: both go back, the last first", async ({ page, context }) => {
+test("two amounts typed, Ctrl+Z twice: both go back, the last first — and stay back", async ({ page, context }) => {
   const { server, amount } = await stashView(page, context);
-  // A field selects its number a frame after it takes the focus. Enter sooner than that and two rows pass the focus
-  // back and forth, saving without end (refactor-plan.md, the note on 0.10): typed here once the number is selected.
-  const ready = (code: string) => expect.poll(() => amount(code).evaluate((el: HTMLInputElement) => document.activeElement === el && el.selectionEnd === el.value.length && el.selectionStart === 0)).toBe(true);
-  await amount("310").click();
-  await ready("310");
-  await page.keyboard.type("5");
-  await page.keyboard.press("Enter");
-  await ready("321");
-  await page.keyboard.type("6");
-  await page.keyboard.press("Enter");
+  const type = async (code: string, v: string) => {
+    await amount(code).click();
+    await amount(code).fill(v);
+    await amount(code).press("Enter");
+  };
+  await type("310", "5");
+  await type("321", "6");
   await expect.poll(() => [skeins(server, "310"), skeins(server, "321")]).toEqual([5, 6]);
   await page.keyboard.press("ControlOrMeta+z");
   await expect(amount("321")).toHaveValue(/^2\b/);
   await expect(amount("310")).toHaveValue(/^5\b/);
-  await expect.poll(() => [skeins(server, "310"), skeins(server, "321")]).toEqual([5, 2]);
-  // What the stash holds, not what field 310 says: undo moves the focus there before the stash has the old number, so
-  // the field still says 5, and leaving it saves 5 again (refactor-plan.md, the note on 0.10). Kept as it is.
   await page.keyboard.press("ControlOrMeta+z");
+  await expect(amount("310")).toHaveValue(/^3\b/);
   await expect.poll(() => [skeins(server, "310"), skeins(server, "321")]).toEqual([3, 2]);
+  // the number that came back is selected: typing replaces it
+  await expect(amount("310")).toBeFocused();
+  await page.keyboard.type("4");
+  await expect(amount("310")).toHaveValue("4");
+  // left as it came back, nothing is saved again
+  await page.keyboard.press("Escape");
+  await page.getByTestId("view-compact").focus();
+  await expect(amount("310")).toHaveValue(/^3\b/);
+  await expect.poll(() => [skeins(server, "310"), skeins(server, "321")]).toEqual([3, 2]);
+});
+
+test("Enter as soon as a field has the focus: saved once, and the next row keeps the focus", async ({ page, context }) => {
+  const { server, amount } = await stashView(page, context);
+  // how often a field takes the focus: once each, not to and fro
+  await page.evaluate(() => {
+    const w = window as unknown as { focused: number };
+    w.focused = 0;
+    document.addEventListener("focusin", (e) => (e.target as HTMLElement).dataset.amount && w.focused++);
+  });
+  // focus, the number and Enter all before the next frame: a held key, or a slow device
+  await amount("310").evaluate((el: HTMLInputElement) => {
+    el.focus();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(el, "5");
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  });
+  await expect.poll(() => skeins(server, "310")).toBe(5);
+  await expect(amount("321")).toBeFocused();
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (window as unknown as { focused: number }).focused)).toBe(2);
+  expect(skeins(server, "321")).toBe(2);
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import { libraryColor } from "@/core/catalog/catalog";
 import { skeinMetres } from "@/core/calculator/skeins";
@@ -24,9 +24,22 @@ export function useAmountField({ item, entry, stored }: { item: ThreadStash | Be
   const m = t("metreMark");
   const field = item.what === "bead" ? beadField(libraryColor(entry.id) ?? entry) : null;
   const value = item.what === "thread" ? formatThread(item, m) : beadFieldValue(item, field!);
-  /** What's typed, while the field is in use; else it shows the words for what's stored (changed elsewhere too). */
+  /**
+   * What's typed, and whether the field is in use. In use with nothing typed it shows what's stored, as it changes
+   * (undo, another device); not in use, the words for it.
+   */
   const [draft, setDraft] = useState<string | null>(null);
+  const [inUse, setInUse] = useState(false);
   const text = draft ?? value;
+  const input = useRef<HTMLInputElement | null>(null);
+  // the number changed under the field in use: selected again, so typing replaces it
+  const was = useRef(value);
+  useLayoutEffect(() => {
+    if (was.current === value) return;
+    was.current = value;
+    const el = input.current;
+    if (inUse && draft === null && el && el === document.activeElement) el.select();
+  }, [value, inUse, draft]);
   const [bad, setBad] = useState(false);
   const [saved, setSaved] = useState(0);
   /** What was saved last from this field: leaving it right after Enter doesn't save it twice. */
@@ -54,6 +67,7 @@ export function useAmountField({ item, entry, stored }: { item: ThreadStash | Be
     stashStore.put(next);
     setSaved((n) => n + 1);
     setDraft(null);
+    setInUse(false);
     return true;
   };
   function fail() {
@@ -74,7 +88,7 @@ export function useAmountField({ item, entry, stored }: { item: ThreadStash | Be
       }
       focusNext(el, e.key === "ArrowUp" || e.shiftKey ? -1 : 1);
     } else if (e.key === "Escape") {
-      setDraft(value);
+      setDraft(null);
       setBad(false);
     } else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "z" && text.trim() === value) {
       // nothing typed here: the sitting's last change goes back
@@ -84,17 +98,20 @@ export function useAmountField({ item, entry, stored }: { item: ThreadStash | Be
     }
   };
   return {
-    value, draft, bad, saved,
+    value, draft: draft ?? (inUse ? value : null), bad, saved,
     onFocus: (e: { currentTarget: HTMLInputElement }) => {
       done.current = null;
-      setDraft(value);
+      setInUse(true);
       const el = e.currentTarget;
-      requestAnimationFrame(() => el.select());
+      input.current = el;
+      // not if it's been left since: selecting would take the focus back
+      requestAnimationFrame(() => document.activeElement === el && el.select());
     },
     onBlur: () => {
       commit();
       setBad(false);
       setDraft(null);
+      setInUse(false);
     },
     onChange: (v: string) => setDraft(v),
     onKeyDown: onKey,
