@@ -8,7 +8,8 @@ import type { BeadStash, ThreadStash } from "@/core/stash/stash";
 import { wantId, wantUnitOf, type WantUnit } from "@/core/stash/wants";
 import { stashStore } from "@/editor/stash";
 import { showToast } from "../common/PageToast";
-import { forget, goTo } from "./sitting";
+import { forget } from "@/editor/stashSitting";
+import { goTo } from "./useSitting";
 import { useOrders } from "./useOrders";
 import { useWants } from "./useWants";
 import { revealRow } from "../threads/useWindowed";
@@ -27,6 +28,7 @@ export function useGoTo(kind: "thread" | "bead", shown: readonly { entry: ColorE
     goTo.input = input.current;
     return () => {
       goTo.input = null;
+      goTo.from = null;
       forget();
     };
   }, [kind]);

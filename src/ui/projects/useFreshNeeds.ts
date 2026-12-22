@@ -5,7 +5,7 @@ import { isOpen, type Project } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import { needsStale, projectsStore } from "@/editor/projects";
 import type { PatternSummary } from "@/editor/types";
-import { projectNeeds } from "./needs";
+import { projectNeeds } from "@/editor/projectNeeds";
 
 /**
  * Open projects whose pattern changed since they read it, or never read (its pattern, else its file): read again

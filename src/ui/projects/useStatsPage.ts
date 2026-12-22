@@ -5,7 +5,7 @@ import type { Project } from "@/core/projects/projects";
 import { monthStats, yearStats } from "@/core/projects/stats";
 import { useState } from "react";
 import { useProgress } from "./useProgress";
-import { shiftMonth } from "./statsMonths";
+import { shiftMonth } from "@/core/projects/statsMonths";
 import { useProjectsPage } from "./useProjectsPage";
 
 /**

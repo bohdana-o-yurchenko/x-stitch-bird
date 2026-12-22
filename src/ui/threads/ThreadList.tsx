@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import type { DotKind } from "../kit";
 import { ThreadListView, UNKNOWN_SWATCH } from "./ThreadListView";
-import type { InventoryView, Item } from "./inventoryView";
+import type { InventoryView, Item } from "@/core/catalog/inventoryView";
 import { useThreadList } from "./useThreadList";
 
 export { UNKNOWN_SWATCH };

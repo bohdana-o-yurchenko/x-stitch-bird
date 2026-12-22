@@ -20,7 +20,7 @@ import { useConfirmFirst, type RowButton } from "../stash/useConfirmFirst";
 import { useOrders } from "../stash/useOrders";
 import { useWants } from "../stash/useWants";
 import { useChange, useFlash } from "./changes";
-import { chooseSource, removeColour, setSub } from "./projectEdits";
+import { chooseSource, removeColour, setSub } from "@/editor/projectEdits";
 import { projectHref } from "./projectHref";
 import { useOwnColours } from "./useOwnColours";
 

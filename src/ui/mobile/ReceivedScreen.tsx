@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ImportedProgress } from "@/core/projects/progressFiles";
 import { makerChoices, type Project } from "@/core/projects/projects";
 import { Link, useRouter } from "@/i18n/navigation";
-import { projectsStore } from "@/editor/projects";
+import { attachPatternFile, setPhoto } from "@/editor/projectEdits";
 import { Async } from "../common/Async";
 import { EmptyState } from "../common/EmptyState";
 import { showToast } from "../common/PageToast";
@@ -13,7 +13,6 @@ import { showRoom } from "../common/RoomDialog";
 import { Button, Card, Sheet, Tag } from "../kit";
 import { NewProjectDialog } from "../projects/NewProjectDialog";
 import { readProgressFile } from "../projects/progressFile";
-import { attachPatternFile } from "../projects/projectEdits";
 import { keepProjectPhoto } from "../projects/parts";
 import { useImportProgress } from "../projects/Progress";
 import { useProjectsList } from "../projects/useProjectsList";
@@ -26,7 +25,7 @@ import { useFormat } from "../common/useFormat";
  * fits it — a pattern: *New project from it* or *Attach to a project*; another app's progress: *Import into a project…*
  * or *New project from it*; a picture: *Add as a project photo*; anything else is said, nothing more. Offline too: the
  * inbox is on this device, and what is made follows the usual sync. The laptop's own logic throughout (the New project
- * dialog, `projectsStore`, `useImportProgress`).
+ * dialog, `projectEdits`, `useImportProgress`).
  */
 export function ReceivedScreen() {
   const t = useTranslations("mobile");
@@ -90,7 +89,7 @@ function FileCard({ r, list }: { r: Received; list: List }) {
         open(p);
       } else if (what === "photo") {
         const image = await keepProjectPhoto(r.file, say, tp);
-        if (image && (await projectsStore.update(p.id, { image }))) {
+        if (image && (await setPhoto(p.id, image))) {
           say(tp("photoAdded"));
           open(p);
         }

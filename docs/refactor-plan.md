@@ -802,7 +802,7 @@ Pure moves and small shared parts everything later builds on.
 |---|---|---|---|---|---|
 | 3.1 | `common/widgets.tsx` no longer pulls in the editor (A5) | S · sonnet-medium | | 2026-12-23 | check: 2052 pass; editor 83, looks 92 (0 pixels); Done when: 0. Moving the two parts made Turbopack merge the CSS another way (kit styles after the app's on `(pages)` routes, 15+ pictures differed): `next.config.ts` has `cssChunking: "graph"` (the person chose it, 2026-12-23). Two long files may not grow by the new import: two type imports merged, a doubled blank line dropped |
 | 3.2 | Stored choices in one place | S · sonnet-medium | | 2026-12-23 | check: 2058 pass; editor + readerCheck + looks 180 pass; Done when: only `editor/access.ts`. The two reads in `persistence/local` (not in the task's files) use `readStored` too, else *Done when* could not hold. CheckApp 265 → 261 lines |
-| 3.3 | Rules without React leave `ui/` (A6) | M · sonnet-medium | | | |
+| 3.3 | Rules without React leave `ui/` (A6) | M · sonnet-medium | | 2026-12-23 | check: 2058 pass; stash, stashFile, projects, flows: 59 pass; Done when: gone. `useHeld`'s and the sitting's tests moved with them. `ReceivedScreen` would have gained a counted import, so its one store write became `projectEdits.setPhoto` (3 → 2). `core/stash/filters` is the new name of `stashFilters` |
 | 3.4 | One copy of each small rule (A3) | S · sonnet-medium | | | |
 | 3.5 | [bug] One rounding for megabytes | S · sonnet-medium | | | |
 | 3.6 | A colour's label in one place | S · sonnet-medium | | | |

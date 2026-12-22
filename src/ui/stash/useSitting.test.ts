@@ -6,7 +6,8 @@ import { memoryServer } from "../../../tests/support/memoryAccount";
 
 const { accountSync } = await import("@/editor/sync/account");
 const { stashStore } = await import("@/editor/stash");
-const { focusNext, forget, record, undoAll, undoLast, useSitting } = await import("./sitting");
+const { forget, record, undoAll, undoLast } = await import("@/editor/stashSitting");
+const { focusNext, useSitting } = await import("./useSitting");
 
 const t = (ref: string, skeins: number): StashItem => ({ id: `stash:${ref}`, what: "thread", ref, skeins, metres: 0 });
 const skeins = (ref: string) => (stashStore.get().items?.get(`stash:${ref}`) as { skeins?: number } | undefined)?.skeins;

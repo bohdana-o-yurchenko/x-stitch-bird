@@ -7,7 +7,7 @@ import type { PatternSummary } from "@/editor/types";
 import { BEAD_CATALOGUES, THREAD_CATALOGUES, closeness, type Closeness, familyOf, flossFor, inOtherBrands, seriesOf, shades, similar as similarIn, type Match } from "@/core/catalog/colourInfo";
 import { copyText } from "@/platform/files";
 import { cx, ui } from "../common/widgets";
-import type { Item } from "./inventoryView";
+import type { Item } from "@/core/catalog/inventoryView";
 import s from "./colourPanel.module.css";
 import { CopyCode, MoreFold, PanelShell, PatternRow } from "./PanelParts";
 

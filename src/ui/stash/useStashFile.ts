@@ -13,7 +13,8 @@ import { usePlan } from "../projects/useProjects";
 import { useRoleKnown } from "../account/useRole";
 import { useNotes } from "./useNotes";
 import { useStash } from "./useStash";
-import { undoAll, useSitting } from "./sitting";
+import { undoAll } from "@/editor/stashSitting";
+import { useSitting } from "./useSitting";
 
 /*
  * The whole stash out and in (BACKLOG), from Floss, Beads and Fabrics: this page's part or all of it as a CSV (it opens

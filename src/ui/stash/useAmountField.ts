@@ -10,7 +10,8 @@ import { beadFieldValue, formatThread, parseBeads, parseThread, withBeadField, t
 import { wantUnitOf } from "@/core/stash/wants";
 import { stashStore } from "@/editor/stash";
 import { showToast } from "../common/PageToast";
-import { focusNext, goTo, record, undoLast } from "./sitting";
+import { record, undoLast } from "@/editor/stashSitting";
+import { focusNext, goTo } from "./useSitting";
 
 /** The bead field's unit: packs, beads (big ones) or grams (Preciosa). */
 const beadField = (e: Pick<ColorEntry, "brand" | "pack"> | undefined): BeadField => wantUnitOf("bead", e) as BeadField;

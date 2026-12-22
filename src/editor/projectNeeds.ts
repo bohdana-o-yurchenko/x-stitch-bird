@@ -1,6 +1,6 @@
 import type { Needs, Project, ProjectFabric } from "@/core/projects/projects";
-import type { Library } from "@/editor/library";
-import { projectFile } from "@/editor/projects";
+import type { Library } from "./library";
+import { projectFile } from "./projects";
 
 /**
  * What a project needs on a fabric ({ from: "kit" }: as its pattern says), worked out anew (SPEC §15.88): from its pattern, else the

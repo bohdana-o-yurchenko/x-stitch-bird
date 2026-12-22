@@ -12,9 +12,6 @@ import type { CustomColor } from "@/core/pattern/types";
 export const VIEWS = ["gallery", "compact", "shopping"] as const;
 export type InventoryView = (typeof VIEWS)[number];
 
-/** The list's view-transition name (Ordering's rows slide inside it, clipped to it: threads.module.css `.scroll`). */
-export const LIST_SLIDES = { viewTransitionName: "materials-list" } as const;
-
 export const SORTS = ["code", "name", "colour", "light"] as const;
 export type InventorySort = (typeof SORTS)[number];
 
@@ -57,3 +54,13 @@ export const filterItems = <I extends Item<unknown>>(list: readonly I[], f: Item
     (!f.family || familyOf(e) === f.family) &&
     (!f.series || seriesOf(e) === f.series) &&
     (!f.query.trim() || matches(e, f.query.trim())));
+
+/** Counts of `key(item)` over the items, in first-seen order — a brand's series, a page's brands. */
+export function countBy<T>(items: Iterable<T>, key: (i: T) => string | null): [string, number][] {
+  const counts = new Map<string, number>();
+  for (const i of items) {
+    const k = key(i);
+    if (k) counts.set(k, (counts.get(k) ?? 0) + 1);
+  }
+  return [...counts];
+}

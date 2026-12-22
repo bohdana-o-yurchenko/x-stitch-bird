@@ -7,7 +7,7 @@ import { toBuyFor, type Line, type ProjectPlan } from "@/core/projects/plan";
 import type { BeadNeed, Category, Needs, Source, ThreadNeed } from "@/core/projects/projects";
 import { readiness } from "@/core/projects/readiness";
 import type { Library } from "@/editor/library";
-import { saveNeeds, setExtra, setSource, takeFromStash } from "./projectEdits";
+import { saveNeeds, setExtra, setSource, takeFromStash } from "@/editor/projectEdits";
 import { useOwnColours } from "./useOwnColours";
 
 /**

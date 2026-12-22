@@ -12,7 +12,7 @@ import { ColourCell } from "../common/ColourCell";
 import { EmptyState } from "../common/EmptyState";
 import { useFormFactor } from "../hooks/useFormFactor";
 import { Button, ButtonGroup, Chip, RowsSkeleton, SearchField, Select, Sheet, Stepper, Tag } from "../kit";
-import { STASH_FILTERS } from "../stash/stashFilters";
+import { STASH_FILTERS } from "@/core/stash/filters";
 import { stepOf, useGetColour, useReceive, useStashStep } from "../stash/useShopActions";
 import { useColourPanel } from "../threads/useColourPanel";
 import { useInventoryList } from "../threads/useInventoryList";

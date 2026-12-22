@@ -1,10 +1,9 @@
-import { stashStore } from "@/editor/stash";
 import type { StashItem } from "@/core/stash/stash";
-import { useSyncExternalStore } from "react";
+import { stashStore } from "./stash";
 
 /*
  * The Stash view's sitting (BACKLOG B61): what each colour typed in was before, in the order of the changes — Ctrl+Z
- * takes back the last, *Undo all* the lot; and Go to's field, where Enter in the field it led to goes back.
+ * takes back the last, *Undo all* the lot.
  */
 
 // ——— the sitting: what each changed colour was before, and the order of the changes ———
@@ -17,12 +16,14 @@ const emit = () => {
   version++;
   listeners.forEach((l) => l());
 };
-const subscribe = (l: () => void) => {
+export const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
-/** The last field left by Go to: Enter there goes back to Go to. */
-export const goTo: { from: string | null; input: HTMLInputElement | null } = { from: null, input: null };
+/** Goes up with every change to the sitting. */
+export const sittingVersion = () => version;
+/** How many colours the sitting has changed. */
+export const sittingSize = () => first.size;
 
 export function record(id: string, was: StashItem | undefined) {
   if (!first.has(id)) first.set(id, was);
@@ -57,21 +58,5 @@ export async function undoAll(): Promise<boolean> {
 export function forget() {
   first = new Map();
   stack = [];
-  goTo.from = null;
   emit();
 }
-
-export const useSitting = () => {
-  useSyncExternalStore(subscribe, () => version, () => 0);
-  return first.size;
-};
-
-/** The fields in the page's order; the one after (or before) this one. */
-export function focusNext(from: HTMLElement, by: 1 | -1) {
-  const all = [...document.querySelectorAll<HTMLInputElement>("input[data-amount]")];
-  const next = all[all.indexOf(from as HTMLInputElement) + by];
-  if (!next) return;
-  next.focus();
-  next.scrollIntoView({ block: "nearest" });
-}
-

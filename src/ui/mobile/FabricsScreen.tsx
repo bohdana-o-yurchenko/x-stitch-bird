@@ -16,7 +16,7 @@ import { useFabricPanel } from "../fabrics/useFabricPanel";
 import { useOwnFabricEdits, type FabricsPage } from "../fabrics/useOwnFabricEdits";
 import { Button, ButtonGroup, Chip, RowsSkeleton, SearchField, Select, Sheet, Stepper, Tag } from "../kit";
 import { useChange } from "../projects/changes";
-import { STASH_FILTERS } from "../stash/stashFilters";
+import { STASH_FILTERS } from "@/core/stash/filters";
 import { useReceive } from "../stash/useShopActions";
 import s from "./mobile.module.css";
 

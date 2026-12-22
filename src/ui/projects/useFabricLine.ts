@@ -11,7 +11,7 @@ import { fabricById, ownFabrics } from "@/editor/fabrics";
 import type { Library } from "@/editor/library";
 import { projectsStore, snapshot } from "@/editor/projects";
 import { useChange } from "./changes";
-import { projectNeeds } from "./needs";
+import { projectNeeds } from "@/editor/projectNeeds";
 
 /*
  * A project's fabric, as the page uses it (premobile §5.3): what's chosen, which stash pieces fit, and every way to

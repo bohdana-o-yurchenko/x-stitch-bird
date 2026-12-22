@@ -6,7 +6,7 @@ import { Icon } from "../common/Icon";
 import { cx } from "../common/widgets";
 import { StatusDot, Tag, type DotKind } from "../kit";
 import type { useThreadList } from "./useThreadList";
-import type { InventoryView, Item } from "./inventoryView";
+import type { InventoryView, Item } from "@/core/catalog/inventoryView";
 import s from "./threadList.module.css";
 
 /**

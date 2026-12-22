@@ -1,9 +1,9 @@
 import { withFabric } from "@/core/projects/fabric";
 import type { ProjectPlan } from "@/core/projects/plan";
 import { keepNeeded, type BeadNeed, type Category, type Needs, type Project, type ProjectFabric, type Source, type ThreadNeed } from "@/core/projects/projects";
-import type { Library } from "@/editor/library";
-import type { Undo } from "@/editor/orders";
-import { projectsStore, snapshot, uploadProjectFile, uploadProjectPhoto } from "@/editor/projects";
+import type { Library } from "./library";
+import type { Undo } from "./orders";
+import { projectsStore, snapshot, uploadProjectFile, uploadProjectPhoto } from "./projects";
 
 /*
  * What is done to a project's materials — no layout (mobile plan 2.3). Every change applies to the project as it is by
@@ -65,6 +65,9 @@ export function setExtra(id: string, ref: string, n: number) {
     return { ...q, extra };
   });
 }
+
+/** The project's photo (already kept; `image`: its id). False: not saved. */
+export const setPhoto = (id: string, image: string) => projectsStore.update(id, { image });
 
 /** The colours typed in whole (a project without a pattern). */
 export const saveNeeds = (id: string, needs: Needs) => save(id, (q) => keepNeeded({ ...q, needs }));

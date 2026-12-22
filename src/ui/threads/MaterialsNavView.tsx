@@ -83,13 +83,3 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
     />
   );
 }
-
-/** Counts of `key(item)` over the items, in first-seen order — a brand's series, a page's brands. */
-export function countBy<T>(items: Iterable<T>, key: (i: T) => string | null): [string, number][] {
-  const counts = new Map<string, number>();
-  for (const i of items) {
-    const k = key(i);
-    if (k) counts.set(k, (counts.get(k) ?? 0) + 1);
-  }
-  return [...counts];
-}

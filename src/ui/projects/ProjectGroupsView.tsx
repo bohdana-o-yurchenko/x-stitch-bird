@@ -7,7 +7,7 @@ import { cx } from "../common/widgets";
 import home from "../home/home.module.css";
 import s from "./projects.module.css";
 import { Button, Card } from "../kit";
-import type { View, GroupBy } from "./queueGroups";
+import type { View, GroupBy } from "@/core/projects/queueGroups";
 import type { useProjectGroups } from "./useProjectGroups";
 
 /**

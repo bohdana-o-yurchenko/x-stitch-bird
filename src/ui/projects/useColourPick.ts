@@ -14,8 +14,7 @@ import { colourStocks } from "@/core/stash/views";
 import { BUILT_IN_THREAD_BRANDS } from "@/core/pattern/brands";
 import { formatNumber } from "../kit";
 import { useStash } from "../stash/useStash";
-import { countBy } from "../threads/MaterialsNav";
-import { filterItems, type Item } from "../threads/inventoryView";
+import { countBy, filterItems, type Item } from "@/core/catalog/inventoryView";
 
 export type PickKind = "thread" | "bead";
 

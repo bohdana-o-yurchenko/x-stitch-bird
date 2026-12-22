@@ -7,7 +7,7 @@ import { QUEUE_ORDER, type Project, type Status } from "@/core/projects/projects
 import type { StashItem } from "@/core/stash/stash";
 import { changeStatus, moveProject, nudge } from "@/editor/queue";
 import { useChange, useFlash } from "./changes";
-import { readiness, type GroupBy } from "./queueGroups";
+import { readiness, type GroupBy } from "@/core/projects/queueGroups";
 import { useFinish } from "./useFinish";
 
 export type ProjectGroup = { key: string; title: string; meta?: ReactNode; status?: Status; items: Project[] };

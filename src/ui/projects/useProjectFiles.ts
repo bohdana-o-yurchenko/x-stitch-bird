@@ -12,7 +12,7 @@ import { downloadFile } from "@/platform/files";
 import { useRoles } from "../account/mode";
 import { usePreview } from "../common/Tiles";
 import { ensureRoom } from "../common/RoomDialog";
-import { projectNeeds } from "./needs";
+import { projectNeeds } from "@/editor/projectNeeds";
 
 /**
  * A project's files without their layout (SPEC §15.88, §15.92): the file it was made from, downloaded any time and

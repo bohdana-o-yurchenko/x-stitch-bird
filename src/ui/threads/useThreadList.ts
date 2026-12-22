@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, type KeyboardEvent, type MouseEvent } from "react";
 import { useCopyCode } from "../common/useCopyCode";
-import type { Item } from "./inventoryView";
+import type { Item } from "@/core/catalog/inventoryView";
 import { useWindowed } from "./useWindowed";
 
 /**
