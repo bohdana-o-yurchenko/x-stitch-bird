@@ -396,6 +396,37 @@ test("Versions brings back the pattern as it was before a risky change", async (
   await expect(page.getByTestId("totals")).toContainText("451 full");
 });
 
+test("Versions reads its list once editing pauses, not on every stroke; a new version still appears by itself", async ({ page }) => {
+  await page.getByTestId("rail-versions").click();
+  const panel = page.getByTestId("versions-panel");
+  await expect(panel).toBeVisible();
+  // counts the reads of the versions' store
+  await page.evaluate(() => {
+    const w = window as unknown as { snapReads: number };
+    w.snapReads = 0;
+    const getAll = IDBObjectStore.prototype.getAll;
+    IDBObjectStore.prototype.getAll = function (this: IDBObjectStore, ...args: Parameters<typeof getAll>) {
+      if (this.name === "snaps") w.snapReads++;
+      return getAll.apply(this, args);
+    };
+  });
+  // ten changes, closer together than the pause that ends editing
+  await page.evaluate(async () => {
+    for (let i = 0; i < 10; i++) {
+      window.__xbird!.changed();
+      await new Promise((r) => setTimeout(r, 30));
+    }
+  });
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => (window as unknown as { snapReads: number }).snapReads)).toBe(1);
+  // the version made before a risky change shows up in the open panel
+  const used = page.locator("[data-entry]").first();
+  await used.hover();
+  await used.getByRole("button", { name: "Delete entry" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(panel.getByText(/Before deleting a key entry/)).toBeVisible();
+});
+
 test("a selection is copied, pasted where the pointer is and placed; undo takes the copy away", async ({ page }) => {
   // the bird's head: 11 × 10 cells from column 18, row 20
   const heart = (x: number, y: number) => `Array.from({ length: 110 }, (_, i) => ed.doc.layers.stitches[(${y} + ((i / 11) | 0)) * 60 + ${x} + (i % 11)])`;

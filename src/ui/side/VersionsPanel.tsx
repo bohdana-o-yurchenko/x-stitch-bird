@@ -19,12 +19,12 @@ export function VersionsPanel() {
   const run = useCommand();
   const ed = useEditor();
   const id = useEditorState((st) => st.doc.id);
-  const revision = useEditorState((st) => st.docRevision);
+  const revision = useEditorState((st) => st.settledRevision);
   const arrived = useEditorState((st) => st.versionsRevision);
   // signed in: the versions from other devices join these (SPEC §15.34)
   useEffect(() => void ed.snapshots.sync(id), [ed, id]);
   const [snaps, setSnaps] = useState<SnapshotSummary[] | null>(null);
-  // copies are taken before risky changes: look again when the pattern changes
+  // copies are taken before risky changes: look again once editing pauses, not on every stroke
   useEffect(() => {
     let live = true;
     void ed.snapshots.list().then((list) => live && setSnaps(list));
