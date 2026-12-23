@@ -1,14 +1,34 @@
 "use client";
 
+import { useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { CODE, NAME } from "@/core/text/limits";
 import { ui } from "../../common/widgets";
+import { useWindowed } from "../../hooks/useWindowed";
 import { Button, Chip, controlClass } from "../../kit";
 import { useThreadSearch, type ThreadSearchProps } from "./useThreadSearch";
 import s from "./threadSearch.module.css";
 
 const label = (e: ColorEntry) => `${e.brand} ${e.code}`;
+
+/** The catalogue's rows, only those in view drawn: a brand has hundreds. */
+function Results({ items, onPick }: { items: readonly ColorEntry[]; onPick: (e: ColorEntry) => void }) {
+  const list = useRef<HTMLDivElement>(null);
+  const ids = useMemo(() => items.map((e) => e.id), [items]);
+  const { from, to, padding } = useWindowed(list, ids, "threads");
+  return (
+    <div className={s.results}>
+      <div ref={list} style={padding} role="listbox">
+        {items.slice(from, to).map((e) => (
+          <button key={e.id} type="button" role="option" aria-selected={false} className={s.result} onClick={() => onPick(e)}>
+            <i style={{ background: e.hex }} /> <b>{label(e)}</b> <span>{e.name}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /**
  * Threads or beads to choose from: a brand's catalogue, searched by number or name — or, for floss that is in no brand
@@ -47,21 +67,13 @@ export function ThreadSearch(props: ThreadSearchProps) {
           </div>
         </form>
       )}
-      {!v.own && <input className={controlClass()} autoFocus maxLength={NAME} placeholder={t("searchPlaceholder")} value={v.query} onChange={(e) => v.setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && v.shown[0] && v.pick(v.shown[0])} aria-label={t("searchPlaceholder")} />}
+      {!v.own && <input className={controlClass()} autoFocus maxLength={NAME} placeholder={t("searchPlaceholder")} value={v.query} onChange={(e) => v.setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && v.pickTop()} aria-label={t("searchPlaceholder")} />}
       {!v.own && v.closest && (
         <button type="button" className={s.closest} onClick={() => v.pick(v.closest!)}>
           <i style={{ background: v.near! }} /> {t("closest")} <i style={{ background: v.closest.hex }} /> <b>{label(v.closest)}</b> {v.closest.name}
         </button>
       )}
-      {!v.own && (
-        <div className={s.results} role="listbox">
-          {v.shown.map((e) => (
-            <button key={e.id} type="button" role="option" aria-selected={false} className={s.result} onClick={() => v.pick(e)}>
-              <i style={{ background: e.hex }} /> <b>{label(e)}</b> <span>{e.name}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      {!v.own && <Results items={v.shown} onPick={v.pick} />}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { makeColor } from "../color/colorEntry";
 import type { CustomColor } from "../pattern/types";
 import { BEAD_CATALOGUES, libraryColor, THREAD_CATALOGUES } from "./catalog";
-import { brandCounts, catalogueWithOwn, closestTo, makerSeries, nearestFirst, ofBrand } from "./pick";
+import { brandCounts, catalogueWithOwn, closestTo, makerSeries, nearestFirst, ofBrand, topPick } from "./pick";
 
 const mine: CustomColor = { id: "custom:mine", kind: "thread", brand: "Silk", code: "1", name: "Night", hex: "#000001" } as CustomColor;
 const black = libraryColor("dmc:310")!;
@@ -57,6 +57,22 @@ describe("a brand's own list", () => {
     expect(ofBrand(beads, { brand: "Preciosa", series: finish, query: "" })).toHaveLength(count);
     expect(ofBrand(threads, { brand: "DMC", series: null, query: "310" }).map((i) => i.entry.id)).toContain("dmc:310");
     expect(ofBrand(threads, { brand: "DMC", series: null, query: "#000000" })).toEqual([]);
+  });
+});
+
+describe("topPick", () => {
+  const colour = (code: string) => makeColor({ id: code, kind: "thread", brand: "DMC", code, name: "", hex: "#000000", order: 0 });
+  const listed = [colour("310"), colour("31"), colour("White")];
+  it("takes the exact code, whatever is listed first — letters' case and spaces aside", () => {
+    expect(topPick(listed, "31")!.code).toBe("31");
+    expect(topPick(listed, " white ")!.code).toBe("White");
+  });
+  it("else takes the first listed", () => {
+    expect(topPick(listed, "3")!.code).toBe("310");
+  });
+  it("takes nothing with nothing typed, or nothing listed", () => {
+    expect(topPick(listed, "  ")).toBeUndefined();
+    expect(topPick([], "31")).toBeUndefined();
   });
 });
 

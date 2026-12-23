@@ -77,6 +77,10 @@
   height: 30px;
   padding: 0;
 }
+/* one line each: the rows not drawn stand in the list's padding (useWindowed) */
+.result b {
+  white-space: nowrap;
+}
 .result span {
   color: var(--muted);
   overflow: hidden;

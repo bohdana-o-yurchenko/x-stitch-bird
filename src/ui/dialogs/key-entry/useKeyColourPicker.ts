@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BEAD_CATALOGUES, THREAD_CATALOGUES, byNumber } from "@/core/catalog/catalog";
 import { byColour, seriesChoices, seriesOf } from "@/core/catalog/colourInfo";
+import { topPick } from "@/core/catalog/pick";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { BUILT_IN_BEAD_BRANDS, BUILT_IN_THREAD_BRANDS, ORGANIZER, canRemoveBeadBrand, canRemoveBrand, materials, materialsOf, nextOrganizerCode, organizerCodeTaken } from "@/core/pattern/brands";
 import { resolveColor } from "@/core/pattern/resolve";
@@ -140,8 +141,8 @@ export function useKeyColourPicker({ kind, selected, onPick }: KeyColourPick) {
     toggleSort: () => setSort(sort === "num" ? "hue" : "num"),
     /** Enter in the search: the exact number, else the first shown. False: nothing to pick. */
     pickTop: () => {
-      const q = query.trim().toLowerCase(), top = items.find((i) => i.code.toLowerCase() === q) ?? items[0];
-      if (!q || !top) return false;
+      const top = topPick(items, query);
+      if (!top) return false;
       pick(top.id);
       setQuery("");
       return true;

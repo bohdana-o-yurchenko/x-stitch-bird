@@ -44,6 +44,12 @@ export function makerSeries(items: readonly Item<unknown>[], brand: string): [st
 export const ofBrand = <I extends Item<unknown>>(items: readonly I[], { brand, series, query }: { brand: string; series: string | null; query: string }): I[] =>
   items.filter(({ entry: e }) => e.brand === brand && (series === null || e.series === series) && matchesQuery(e, query));
 
+/** What Enter takes in a picker's search: the colour with that very number, else the first listed; nothing typed: nothing. */
+export function topPick(items: readonly ColorEntry[], query: string): ColorEntry | undefined {
+  const q = query.trim().toLowerCase();
+  return q ? (items.find((e) => e.code.toLowerCase() === q) ?? items[0]) : undefined;
+}
+
 export interface Closest {
   entry: ColorEntry;
   d: number;

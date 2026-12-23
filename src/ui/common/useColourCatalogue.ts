@@ -33,10 +33,15 @@ export function useColourCatalogue({ kind, own, near = null, keep, tab }: { kind
     setBrand(b);
     setSeries(null);
   };
+  // the same list until what it's made of changes: a windowed one measures again only then
+  const items = useMemo(
+    () => (tab !== undefined ? ofBrand(kept, { brand: tab, series: inSeries, query }) : filterItems(kept, { brand, onlyMine: false, family: null, series: inSeries, query })),
+    [kept, tab, brand, inSeries, query],
+  );
   return {
     /** Everything, in order; `items`: what the filters leave. */
     all,
-    items: tab !== undefined ? ofBrand(kept, { brand: tab, series: inSeries, query }) : filterItems(kept, { brand, onlyMine: false, family: null, series: inSeries, query }),
+    items,
     brands: brandCounts(kept, builtIn),
     brand, setBrand: pickBrand,
     branches, seriesOfBrand, series: inSeries, setSeries,
