@@ -2,15 +2,12 @@
 
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { isPointBead } from "@/core/entryKinds/registry";
-import { keyView, UNIT } from "@/core/pattern/keyView";
+import { keyView, LONG_KEY, UNIT } from "@/core/pattern/keyView";
 import { swapPlacement } from "@/core/pattern/swap";
 import type { KeyEntry, KeyIndex } from "@/core/pattern/types";
 import { specialDef } from "@/core/specials/specials";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { useEntryLabel } from "../i18n/labels";
-
-/** From this many entries on, a list gets its search box and kind groups (as the key does). */
-const LONG = 8;
 
 /** What Replace key in selection is about: what the selection has, what the chosen one can become, and doing it. */
 export function useReplaceKey(onClose: () => void) {
@@ -68,7 +65,7 @@ export function useEntryList({ entries, value, onChange, counts, onConfirm, auto
   const label = useEntryLabel();
   const [query, setQuery] = useState("");
   const list = useRef<HTMLDivElement>(null), search = useRef<HTMLInputElement>(null);
-  const long = entries.length >= LONG;
+  const long = entries.length >= LONG_KEY;
   const only = new Set(entries);
   const groups = keyView(ed.doc, (k) => counts?.get(k) ?? 0, { query: long ? query : "", sort: "added", grouped: long })
     .map((g) => ({ ...g, entries: g.entries.filter((k) => only.has(k)) }))

@@ -12,6 +12,9 @@ import type { EntryKindId, KeyIndex, Pattern } from "./types";
 /** What a key entry's amount counts — a bead on a grid point counts beads, whatever its kind (`isPointBead`). */
 export const UNIT = { thread: "cell", combo: "cell", bead: "bead", back: "segment", knot: "knot", special: "special" } as const satisfies Record<EntryKindId, string>;
 
+/** From this many entries on, a list of them is long: the key and Replace give it a search box and kind groups. */
+export const LONG_KEY = 10;
+
 export type KeySort = "added" | "number" | "used";
 
 export interface KeyViewOptions {

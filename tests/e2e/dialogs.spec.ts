@@ -420,3 +420,14 @@ test("a stitch of one's own: drawn and saved from the key form, then changed on 
   await expect(page.getByTestId("stitch-view")).toContainText("Cross");
   await expect(page.getByTestId("stitch-view").getByTestId("special-line")).toHaveCount(2);
 });
+
+test("a key is long from 10 entries, in Replace as in the key: 9 are a plain list in both", async ({ page }) => {
+  for (const i of [1, 2, 3, 4]) await editorState(page, `(ed) => (ed.commands.run("key.delete", ${i}), 0)`);
+  await expect(page.locator("[data-entry]")).toHaveCount(9);
+  await expect(page.getByTestId("key-tools")).toHaveCount(0);
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.getByRole("button", { name: "Replace key…" }).click();
+  const from = page.getByTestId("replace-from");
+  await expect(from.getByRole("option")).toHaveCount(9);
+  await expect(from.getByRole("searchbox")).toHaveCount(0);
+});
