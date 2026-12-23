@@ -115,7 +115,7 @@
   "side/useUsage.ts": 1,
   "stage/Stage.tsx": 1,
   "stash/StashSectionView.tsx": 1,
-  "threads/useInventoryList.ts": 2,
+  "threads/useOwnColours.ts": 1,
   "tips/TipOfTheDay.tsx": 1
  },
  "long": {

@@ -11,8 +11,11 @@ import type { ThreadFields } from "./ThreadForm";
 import { local } from "@/core/storageKey";
 import { revealRow } from "../hooks/useWindowed";
 
-import type { Editing, InventoryList } from "./useInventoryList";
+import type { InventoryList } from "./useInventoryList";
 import type { ColourPanelState } from "./useColourPanel";
+
+/** The form: a colour of one's own changed, a copy, or a new one — in the brand and series being looked at. */
+export type Editing = { kind: "thread" | "bead"; thread?: CustomColor; brand?: string; series?: string; copyOf?: CustomColor } | null;
 
 const newId = () => `custom:${Math.random().toString(36).slice(2, 10)}`;
 
