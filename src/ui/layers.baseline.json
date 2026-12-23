@@ -11,7 +11,6 @@
   "common/RoomDialog.tsx": 1,
   "common/TimeSpent.tsx": 4,
   "dialogs/DialogHost.tsx": 4,
-  "guide/Guide.tsx": 6,
   "home/HomeApp.tsx": 8,
   "home/PagesShell.tsx": 1,
   "mobile/ProjectsScreen.tsx": 2,
@@ -23,8 +22,7 @@
   "projects/Share.tsx": 2,
   "readerCheck/CheckApp.tsx": 2,
   "stats/StatsApp.tsx": 1,
-  "stitches/StitchesApp.tsx": 4,
-  "tips/TipOfTheDay.tsx": 28
+  "stitches/StitchesApp.tsx": 4
  },
  "viewLeaks": {
   "projects/FabricCardView.tsx": 1
@@ -33,13 +31,13 @@
   "account/AccountButton.tsx": 1,
   "dialogs/key-entry/useKeyColourPicker.ts": 1,
   "dialogs/useKeepPattern.ts": 1,
-  "guide/Guide.tsx": 3,
   "guide/useFirstTours.ts": 2,
+  "guide/useGuide.ts": 3,
   "header/useAppMenu.ts": 1,
   "header/useHeader.ts": 1,
   "header/useShortcutsInfo.ts": 2,
   "stage/useMatchBar.ts": 3,
-  "tips/TipOfTheDay.tsx": 5
+  "tips/useTipOfTheDay.ts": 5
  },
  "foreignCss": {
   "header/HeaderView.tsx": 1,
@@ -79,7 +77,7 @@
   "stage/useGroupsToggle.ts": 1,
   "stash/StashSectionView.tsx": 1,
   "threads/useOwnColours.ts": 1,
-  "tips/TipOfTheDay.tsx": 1
+  "tips/useTipOfTheDay.ts": 1
  },
  "long": {
   "common/useSync.ts": 307,
