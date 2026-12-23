@@ -1243,8 +1243,15 @@ All by R1. Dialogs keep their name, props and buttons.
 `pnpm check` 2139 pass, 1 skipped. Over the phase: `logic` 451 → 335, `long` 4942 → 3286, no other baseline number
 changed, 45 `eslint-disable` before and after, no line of a test removed.
 
-**Open:** the person hasn't seen 6.4's visible change (Replace with 8 or 9 entries is a plain list) · `SpecialEditor` is
-still 282 lines and `DialogHost` still in the `logic` list · nothing is pushed or released.
+**Still open** (to look into later):
+
+- [ ] See 6.4's visible change: Replace key with 8 or 9 entries is a plain list (no search box), as the key panel is.
+- [ ] Look over by hand the dialogs with no looks picture: Straighten, PDF chart, Image import, PDF page, Keep pattern,
+  the two-versions question, the file questions, PDF notices, the special editor, the symbol drawer.
+- [ ] `SpecialEditor.tsx` is still 282 lines (in the `long` list).
+- [ ] `DialogHost.tsx` is still in the `logic` list (the plan allows it).
+- [ ] 6.8's rules and their tests are in the same commit as the split, not one of their own (one commit per task).
+- [ ] Not pushed, not released.
 
 Ready to paste after `/goal `:
 
