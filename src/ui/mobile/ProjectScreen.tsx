@@ -3,22 +3,19 @@
 import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toBuyFor } from "@/core/projects/plan";
-import { today } from "@/core/projects/progress";
 import { STATUSES, type Project, type Status } from "@/core/projects/projects";
 import type { Extra } from "@/core/projects/extras";
-import { putProgress } from "@/editor/progress";
-import { projectsStore } from "@/editor/projects";
 import { Link } from "@/i18n/navigation";
 import { Async } from "../common/Async";
 import { ColourCell } from "../common/ColourCell";
 import { Placeholder, Preview, Select, ButtonGroup, Button, Checkbox, Disclosure, Stepper, Tag, TextField, CardSkeleton, Card, Skeleton, formatDate, formatNumber } from "../kit";
 import { Celebration } from "../projects/Celebration";
-import { useChange } from "../projects/changes";
-import { keepProjectPhoto, ProjectMenu } from "../projects/parts";
+import { ProjectMenu } from "../projects/parts";
 import { percent, useProgressOf } from "../projects/useProgress";
 import { useExtras } from "../projects/useExtras";
-import { useProjectPage } from "../projects/useProjectPage";
+import { useProjectContext } from "../projects/useProjectContext";
 import s from "./mobile.module.css";
+import { useCameraPhoto, useQuickLog } from "./useProjectScreen";
 import { colourLabel } from "@/core/labels/colourLabel";
 
 const one = (n: number) => Math.round(n * 10) / 10;
@@ -27,20 +24,19 @@ const one = (n: number) => Math.round(n * 10) / 10;
  * One project on a phone or tablet (mobile plan 3.2): its picture and status on top; the progress card with the quick
  * log — a big − / + for today's crosses, reachable with a thumb; what's to buy; the diary; a photo from the camera. The
  * rest of what the laptop's page does is its ⋯ menu (finish, delete). No "Edit the chart", no pattern page. All of it is
- * the laptop's page's own logic (`useProjectPage`, `useProgressOf`, `putProgress`), laid out for a thumb.
+ * the laptop's page's own logic (`useProjectContext`, `useProgressOf`, `putProgress`), laid out for a thumb.
  * `embedded`: the tablet's right pane (no way back, the list is beside it).
  */
 export function ProjectView({ id, embedded }: { id: string; embedded?: boolean }) {
   const t = useTranslations("projectsPage");
-  const page = useProjectPage(id);
-  const { lib, allowed, projects, patterns, canEdit, p, pp, pattern, pic, setStatus, setNotice, celebrating, setCelebrating, toGet, buyCount, edit } = page;
+  const { lib, allowed, projects, reloadProjects, patterns, canEdit, p, ctx, pattern, pic, setStatus, setNotice, celebrating, setCelebrating, toGet, buyCount, edit } = useProjectContext(id);
   if (!allowed) return null;
   const back = !embedded && <Link href="/projects" className={s.back} data-testid="back-to-projects">{t("backToProjects")}</Link>;
   if (!p)
     return (
       <section className={s.screen}>
         {back}
-        <Async data={projects.items} failed={projects.failed} onRetry={projectsStore.reload} errorTitle={t("unreachable")}
+        <Async data={projects.items} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachable")}
           skeleton={<><Skeleton shape="line" width="60%" height={28} /><CardSkeleton height={160} /></>}>
           {() => <Placeholder kind="notFound" size="sm" title={t("projectGone")} />}
         </Async>
@@ -58,8 +54,8 @@ export function ProjectView({ id, embedded }: { id: string; embedded?: boolean }
         <ProjectMenu project={p} canEdit={canEdit} onNotice={setNotice} onDeleted={() => history.back()} lib={lib} patterns={patterns} touch />
       </div>
       {p.status === "active" || p.status === "paused" || p.status === "done" ? <Progress p={p} canEdit={canEdit} /> : null}
-      {pp && (pp.extras.length > 0 || edit) && <ToGet p={p} extras={pp.extras} canEdit={edit} />}
-      <Materials p={p} toGet={toGet} buyCount={buyCount} toBuy={pp ? toBuyFor(pp) : null} />
+      {ctx && (ctx.pp.extras.length > 0 || ctx.canEdit) && <ToGet p={p} extras={ctx.pp.extras} canEdit={ctx.canEdit} />}
+      <Materials p={p} toGet={toGet} buyCount={buyCount} toBuy={ctx ? toBuyFor(ctx.pp) : null} />
       <Diary p={p} />
       {edit && !p.patternId && !p.file && <Photo p={p} />}
       {celebrating && <Celebration p={p} plan={celebrating.plan} picture={pic} onClose={() => setCelebrating(null)} />}
@@ -72,18 +68,8 @@ export function ProjectView({ id, embedded }: { id: string; embedded?: boolean }
 function Progress({ p, canEdit }: { p: Project; canEdit: boolean }) {
   const t = useTranslations("projectsPage");
   const locale = useLocale();
-  const run = useChange();
-  const g = useProgressOf(p);
+  const { g, todays, log } = useQuickLog(p);
   const [step, setStep] = useState(10);
-  const day = today();
-  const was = g.entries.find((e) => e.day === day);
-  const todays = g.days.find((d) => d.entry.day === day)?.stitches ?? 0;
-  const log = (delta: number) => {
-    const n = Math.max(-todays, delta);
-    if (!n) return;
-    void run(() => putProgress({ project: p.id, day, ...(was?.minutes ? { minutes: was.minutes } : {}), ...(was?.note ? { note: was.note } : {}), stitches: (was?.stitches ?? 0) + n }, was),
-      () => t(n > 0 ? "loggedToast" : "loggedLessToast", { n: String(Math.abs(n)), day: t("todayWord") }));
-  };
   const n = (v: number) => formatNumber(v, locale);
   return (
     <Card title={t("progressTitle")} testId="progress-card">
@@ -138,13 +124,7 @@ function Diary({ p }: { p: Project }) {
 function Photo({ p }: { p: Project }) {
   const t = useTranslations("projectsPage");
   const input = useRef<HTMLInputElement>(null);
-  const run = useChange();
-  const take = async (file: File | undefined) => {
-    if (!file) return;
-    const before = p.image;
-    const image = await keepProjectPhoto(file, (text) => void run(async () => null, () => text), t);
-    if (image) await run(() => projectsStore.update(p.id, { image }).then((ok) => (ok ? () => projectsStore.update(p.id, { image: before }) : null)), () => t(before ? "photoChanged" : "photoAdded"));
-  };
+  const take = useCameraPhoto(p);
   return (
     <>
       <input ref={input} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ""; }} data-testid="photo-input" />

@@ -12,7 +12,7 @@ import { MaterialsSection } from "./MaterialsSection";
 import { ProjectFiles } from "./ProjectFiles";
 import { Celebration } from "./Celebration";
 import { Diary } from "./Diary";
-import { useProjectPage } from "./useProjectPage";
+import { useProjectContext } from "./useProjectContext";
 import s from "./projects.module.css";
 import { CardSkeleton, Loading, Placeholder, Skeleton, TableSkeleton } from "../kit";
 
@@ -25,7 +25,7 @@ import { CardSkeleton, Loading, Placeholder, Skeleton, TableSkeleton } from "../
  */
 export default function ProjectPage({ id }: { id: string }) {
   const t = useTranslations("projectsPage");
-  const { lib, allowed, projects, reloadProjects, needsFailed, retryNeeds, stash, plan, patterns, canEdit, refreshPatterns, p, pp, pattern, pic, stashList, open, started, edit, showMaterials, setShowMaterials, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived } = useProjectPage(id);
+  const { lib, allowed, projects, reloadProjects, needsFailed, retryNeeds, stash, patterns, canEdit, refreshPatterns, p, pp, ctx, pattern, pic, open, started, showMaterials, setShowMaterials, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived } = useProjectContext(id);
   if (!allowed) return null;
 
   const back = <Link href="/projects" className={s.back}>{t("backToProjects")}</Link>;
@@ -48,12 +48,12 @@ export default function ProjectPage({ id }: { id: string }) {
   const unread = gone || (!p.needs && !open);
   const readFailed = needsFailed.has(p.id);
   const materials = (
-    <Async data={unread ? ("unread" as const) : p.needs && pp && plan ? { pp, plan } : null} failed={projects.failed || readFailed}
+    <Async data={unread ? ("unread" as const) : p.needs ? ctx : null} failed={projects.failed || readFailed}
       onRetry={readFailed ? retryNeeds : reloadProjects} errorTitle={t(readFailed ? "patternUnread" : "unreachable")}
       isEmpty={(d) => d === "unread"} empty={<Placeholder kind="empty" size="sm" title={t(gone ? "patternGone" : "materialsUnknown")} />}
       skeleton={<><Loading>{t("readingPattern")}</Loading><Skeleton shape="box" height={66} /><TableSkeleton rows={8} cols={4} rowHeight={56} /></>}>
       {(d) => d !== "unread" && (
-        <MaterialsSection lib={lib} pp={d.pp} all={d.plan} stash={stashList} canEdit={edit} onNotice={setNotice} patternCount={pattern?.header?.fabric.count}
+        <MaterialsSection ctx={d}
           onKitted={arrived ? () => setStatus("gathered") : undefined}
           onStart={!toGet && open && !started && canEdit && p.status !== "kitting" ? () => setStatus("active") : undefined} />
       )}

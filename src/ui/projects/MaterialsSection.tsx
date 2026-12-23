@@ -1,8 +1,6 @@
 "use client";
 
-import type { Plan, ProjectPlan } from "@/core/projects/plan";
 import type { StashItem } from "@/core/stash/stash";
-import type { Library } from "@/editor/library";
 import { BuyToolsView } from "./BuyToolsView";
 import { ColourTableSection } from "./ColourTableSection";
 import { Extras } from "./Extras";
@@ -10,6 +8,7 @@ import { FabricLineSection } from "./FabricLineSection";
 import { EditColoursView, ExtraDialogView, MaterialsView, TakeDialogView } from "./MaterialsView";
 import { useBuyTools } from "./useBuyTools";
 import { useMaterials } from "./useMaterials";
+import type { ProjectContext } from "./useProjectContext";
 
 /** Copy and CSV of what this project has to buy. */
 function BuyTools({ toBuy, stash, fileName }: { toBuy: Parameters<typeof useBuyTools>[0]; stash: StashItem[]; fileName: string }) {
@@ -18,13 +17,14 @@ function BuyTools({ toBuy, stash, fileName }: { toBuy: Parameters<typeof useBuyT
 }
 
 /** A project's materials: how ready they are, its fabric, floss and beads, what it has to get besides. */
-export function MaterialsSection({ lib, pp, all, stash, canEdit, onNotice, patternCount, onStart, onKitted }: {
-  lib: Library; pp: ProjectPlan; all: Plan; stash: StashItem[]; canEdit: boolean; onNotice: (text: string) => void; patternCount?: number;
+export function MaterialsSection({ ctx, onStart, onKitted }: {
+  ctx: ProjectContext;
   /** Nothing to buy, not started: start stitching it. */
   onStart?: () => void;
   /** Everything gathered: kitting is over. */
   onKitted?: () => void;
 }) {
+  const { lib, pp, all, stash, canEdit, onNotice, patternCount } = ctx;
   const m = useMaterials(lib, pp);
   const p = pp.project;
   return <MaterialsView pp={pp} canEdit={canEdit} m={m} onStart={onStart} onKitted={onKitted}
