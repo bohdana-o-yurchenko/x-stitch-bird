@@ -224,14 +224,9 @@ function FabricProjectsOf({ refId, plan, renderUse }: { refId: string; plan: Pla
   );
 }
 
-export function FabricProjectUseView({ pp, l, size, pic }: { pp: ProjectPlan; l: FabricLine; size: string; pic: { src: string | null; photo: boolean } }) {
-  const t = useTranslations("stash");
+/** A project a colour or fabric is in: its picture, its name, its status and `detail`, and what's said of it there. */
+function UseRow({ pp, pic, detail, chips }: { pp: ProjectPlan; pic: { src: string | null; photo: boolean }; detail: string; chips: ReactNode[] }) {
   const tp = useTranslations("projectsPage");
-  const chips = [
-    l.source === "kit" ? <span key="kit" className={s.word}>{tp("from_kit")}</span> : null,
-    l.piece ? <span key="set" className={s.word}><Icon name="check" size={12} />{t("setAsideN", { n: t("piece", { w: l.piece.w, h: l.piece.h }) })}</span> : null,
-    l.short ? <span key="short" className={cx(s.word, l.would ? s.wordWould : s.wordShort)}>{t("pieceToBuy")}</span> : null,
-  ].filter(Boolean);
   return (
     <li key={pp.project.id}>
       <Link className={panelStyles.pattern} href={`/projects/${pp.project.id.slice("project:".length)}`}>
@@ -240,13 +235,24 @@ export function FabricProjectUseView({ pp, l, size, pic }: { pp: ProjectPlan; l:
         {pic.src ? <img className={cx(panelStyles.thumb, pic.photo && s.thumbPhoto)} src={pic.src} alt="" /> : <span className={panelStyles.thumb} />}
         <span className={panelStyles.patternText}>
           <b>{pp.project.name}</b>
-          <small>{[tp(`status_${pp.project.status}`), size].join(" · ")}</small>
+          <small>{[tp(`status_${pp.project.status}`), detail].join(" · ")}</small>
           {chips.length > 0 && <span className={s.useChips}>{chips}</span>}
         </span>
         <span className={panelStyles.go} aria-hidden>→</span>
       </Link>
     </li>
   );
+}
+
+export function FabricProjectUseView({ pp, l, size, pic }: { pp: ProjectPlan; l: FabricLine; size: string; pic: { src: string | null; photo: boolean } }) {
+  const t = useTranslations("stash");
+  const tp = useTranslations("projectsPage");
+  const chips = [
+    l.source === "kit" ? <span key="kit" className={s.word}>{tp("from_kit")}</span> : null,
+    l.piece ? <span key="set" className={s.word}><Icon name="check" size={12} />{t("setAsideN", { n: t("piece", { w: l.piece.w, h: l.piece.h }) })}</span> : null,
+    l.short ? <span key="short" className={cx(s.word, l.would ? s.wordWould : s.wordShort)}>{t("pieceToBuy")}</span> : null,
+  ].filter(Boolean);
+  return <UseRow pp={pp} pic={pic} detail={size} chips={chips} />;
 }
 
 export function ProjectUseView({ refId, pp, l, n, pic }: { refId: string; pp: ProjectPlan; l: Line<ThreadNeed | BeadNeed>; n: (v: number) => string; pic: { src: string | null; photo: boolean } }) {
@@ -265,21 +271,7 @@ export function ProjectUseView({ refId, pp, l, n, pic }: { refId: string; pp: Pr
         l.short > 0 ? <span key="short" className={cx(s.word, s.wordShort)}>{tp("shortN", { n: n(l.short) })}</span> : null,
       ]),
   ].filter(Boolean);
-  return (
-    <li key={pp.project.id}>
-      <Link className={panelStyles.pattern} href={`/projects/${pp.project.id.slice("project:".length)}`}>
-        {/* the pattern's preview or the kit's photo */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {pic.src ? <img className={cx(panelStyles.thumb, pic.photo && s.thumbPhoto)} src={pic.src} alt="" /> : <span className={panelStyles.thumb} />}
-        <span className={panelStyles.patternText}>
-          <b>{pp.project.name}</b>
-          <small>{[tp(`status_${pp.project.status}`), n(amount)].join(" · ")}</small>
-          {chips.length > 0 && <span className={s.useChips}>{chips}</span>}
-        </span>
-        <span className={panelStyles.go} aria-hidden>→</span>
-      </Link>
-    </li>
-  );
+  return <UseRow pp={pp} pic={pic} detail={n(amount)} chips={chips} />;
 }
 
 const libraryLabel = (ref: string) => {

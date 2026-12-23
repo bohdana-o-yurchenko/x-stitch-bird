@@ -1094,8 +1094,8 @@ Replaces mobile P2.5. After it the phone's screens can be laid out from ready se
 | Task | What | Size · model | Commit | Done | Notes |
 |---|---|---|---|---|---|
 | 5.1 | e2e for what moves | M · sonnet-high | 4a669d8 | 2026-12-23 | 14 tests, 42 of 42 with --repeat-each=3. *Bought* is not in Ordering (only Ordered and Received): tested on a project's table. Start of the phase: e2e 360 passed, 27 skipped; 92 pictures recorded |
-| 5.2 | `MaterialPanel` and `UsesList`, first for floss and beads | M · sonnet-high | | 2026-12-23 | check: 2100 pass; materials + flows + stash + looks: 147 pass (0 pixels); Done when: gone, thin. `ColourCard` fills the slots; `ColourPanelView` holds the colour's own parts (facts, more), so it no longer imports the platform (`viewLeaks` 7 → 6). Until 5.3 `MaterialPanel` also exports the bare `PanelShell` and the row: the view rule reads `UsesList` as a hook (`use*`, any case) |
-| 5.3 | The fabric's panel on `MaterialPanel` | S · sonnet-medium | | | |
+| 5.2 | `MaterialPanel` and `UsesList`, first for floss and beads | M · sonnet-high | b390f2c | 2026-12-23 | check: 2100 pass; materials + flows + stash + looks: 147 pass (0 pixels); Done when: gone, thin. `ColourCard` fills the slots; `ColourPanelView` holds the colour's own parts (facts, more), so it no longer imports the platform (`viewLeaks` 7 → 6). Until 5.3 `MaterialPanel` also exports the bare `PanelShell` and the row: the view rule reads `UsesList` as a hook (`use*`, any case) |
+| 5.3 | The fabric's panel on `MaterialPanel` | S · sonnet-medium | | 2026-12-23 | check: 2100 pass; materials + stash + looks: 114 pass (0 pixels); Done when: `FabricPanelView.tsx` imports nothing from `../threads/`. The colour's and fabric's project rows are one `UseRow` (one `eslint-disable` for its picture instead of two). `PanelShell` is private again |
 | 5.4 | [bug] A stitch's panel closes and loads like the others (L8) | S · sonnet-high | | | |
 | 5.5 | `useMaterialList`: one list hook, first for floss and beads (A2) | M · opus-high | | | |
 | 5.6 | Fabrics on the same hook | M · sonnet-high | | | |

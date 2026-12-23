@@ -9,9 +9,6 @@ import s from "./materialPanel.module.css";
 import { IconButton, motion } from "../kit";
 import { panelStyles } from "./materialsStyles";
 
-// for the fabric panel's view, until it has its card (task 5.3): a view may not import `UsesList` (read as a hook)
-export { UsesRow } from "./UsesList";
-
 /**
  * What's good to know but not the main thing (SPEC §15.79): a colour's equivalents, shades and similar ones (a fabric's
  * look and other colours) — folded under one line, closed at first; open or closed is kept in this browser. Opening
@@ -44,7 +41,7 @@ export function CopyCode({ text, show = text }: { text: string; show?: string })
  * The frame of a colour's (or fabric's, or stitch's) panel (SPEC §15.57): on a wide screen a column beside the list;
  * narrower (`sheet`), a sheet from the bottom that slides away on ✕ or Escape. Another item fades its content in.
  */
-export function PanelShell({ sheet, label, bodyKey, onClose, testId, children }: { sheet: boolean; label: string; bodyKey: string; onClose: () => void; testId: string; children: ReactNode }) {
+function PanelShell({ sheet, label, bodyKey, onClose, testId, children }: { sheet: boolean; label: string; bodyKey: string; onClose: () => void; testId: string; children: ReactNode }) {
   const t = useTranslations("threadsPage");
   // closing the sheet slides it away first
   const [closing, setClosing] = useState(false);

@@ -114,7 +114,7 @@
   "side/KeyPanel.tsx": 1,
   "side/useUsage.ts": 1,
   "stage/Stage.tsx": 1,
-  "stash/StashSectionView.tsx": 2,
+  "stash/StashSectionView.tsx": 1,
   "threads/useInventoryList.ts": 2,
   "tips/TipOfTheDay.tsx": 1
  },
@@ -131,6 +131,6 @@
   "projects/Share.tsx": 946,
   "readerCheck/CheckApp.tsx": 261,
   "references/ReferenceWindow.tsx": 323,
-  "stash/StashSectionView.tsx": 308
+  "stash/StashSectionView.tsx": 300
  }
 }
