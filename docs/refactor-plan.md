@@ -1631,8 +1631,20 @@ Stop and ask the person, instead of guessing, when: a step would change stored d
 | 9.1 | The re-export shims go (mobile P2.5.4, A11) | M · sonnet-medium | b8e8cea | 2026-12-23 | check: 2175 pass; projects + projectBasics + stash + layout + looks: 147 pass (0 pixels); mobile: 100 pass, 10 skipped; Done when: the 12 files are gone. No shim held anything of its own; importers use the real names. The `parts` shim had hidden from lint that `StatsMonthView` called `useProjectPicture`: a day’s picture is now `projects/DayPictureSection.tsx`, given to the view as a render prop. The mobile boundary list names what the phone takes (`projectHref`, `projectPhoto`, `ProjectMenuSection`, `UsageCardsView`) instead of the shims — the same code, named closer. Start of the phase: e2e 404 passed, 27 skipped; 92 pictures recorded; `logic` 23 |
 | 9.2 | The guards are closed (A4) | M · sonnet-high | c9fd3fa | 2026-12-23 | check: 2175 pass; Done when: `useEditor` imported into a view fails `pnpm lint` (so do `@/platform/*`, a `*Section` and a persistence type there, and an `@/editor/*` value in another component); tried, undone. 6 files are ignored by the new lint block, each with its reason. `*Section` / `*App` mean `?*Section`: `side/Section.tsx` is the panel’s frame, as `layers.test.ts` already reads it. `thin.test.ts` now takes every folder, so 8 files got a `FAT` entry at what they hold today (two are the words `run(` / `showToast` where no editor is involved); `SINGLE` and `OUT_OF_SCOPE` are gone. `layers.test.ts` needed no change |
 | 9.3 | Dead code and texts | S · sonnet-medium | 6f9bfdb | 2026-12-23 | check: 2175 pass; all of e2e: 404 pass, 27 skipped (0 pixels); mobile: 100 pass; Done when: the list is in the commit body (96 message keys in each language, the CSS of unread classes, unused exports). Kept: `FoldCard` and the kit’s public types. A removed key shows only in the browser’s console, so one extra e2e run failed any test that logged a missing message (hook not committed). It found one that was **already missing before**: `chartPdf.unit.special`, the PDF key page’s count for a special stitch (`core/formats/pdf/chartPdf.ts:459`) — a bug, not fixed here |
-| 9.4 | `ARCHITECTURE.md` as the map of the code (B72) | M · opus-high | | 2026-12-23 | check: 2175 pass; Done when: 466 lines (was 1308), a script found all 449 paths and 198 names it mentions; the sections cited in source comments keep their numbers. `CLAUDE.md`: Layers section, new shared parts, `MaterialsNav`’s place. No e2e (documents only). Left: `.claude/HANDOFF.md` still describes the old §17; moving B72 to DONE is the person’s yes |
-| 9.5 | Hand-over | S · sonnet-medium | | | |
+| 9.4 | `ARCHITECTURE.md` as the map of the code (B72) | M · opus-high | cac0337 | 2026-12-23 | check: 2175 pass; Done when: 466 lines (was 1308), a script found all 449 paths and 198 names it mentions; the sections cited in source comments keep their numbers. `CLAUDE.md`: Layers section, new shared parts, `MaterialsNav`’s place. No e2e (documents only). Left: `.claude/HANDOFF.md` still describes the old §17; moving B72 to DONE is the person’s yes |
+| 9.5 | Hand-over | S · sonnet-medium | | 2026-12-23 | Mobile plan: P2.5 and `MOBILE_READY` marked, “designer side out of scope” removed, P5’s names as in the code (`BuyStepper`, `FocusCardSection`, `ProjectGroupsSection`, `useFinish`…). The counts below. Done when: no table of this plan has an empty cell but the commit of this row, filled by the next commit |
+
+**The baseline, first and last** (`layers.baseline.json` as task 0.4 made it, `0fa18bd`, and now; in brackets the files):
+
+| Count | 0.4 (2026-12-22) | 9.5 (2026-12-23) |
+|---|---|---|
+| `logic` | 486 (64) | 23 (11) |
+| `viewLeaks` | 7 (5) | 1 (1) |
+| `storeWrites` | 21 (9) | 20 (10) |
+| `foreignCss` | 33 (29) | 4 (4) |
+| `disables` | 40 (29) | 38 (33) |
+| `long`, lines in files over 250 | 5582 (15) | 889 (3) |
+| Smart dialogs exempt in `thin.test.ts` | 8 | 0 |
 
 Ready to paste after `/goal `:
 

@@ -9,6 +9,10 @@
 > Order from here: **D** (mockups, approved by the person) → **P0** → **P1** → **P2.5** (what Stage 0 left for
 > mobile) → **P4** → **P5** → **P6**. Where `mobile-plan.md` says otherwise (D5 "taps only", the burger drawer,
 > 3.0's layouts), this file wins.
+>
+> **After the refactor (2026-12-23, `docs/refactor-plan.md`):** **P2.5 is done** (refactor phase 5 and task 9.1), and
+> **`MOBILE_READY` is done differently** (refactor task 0.6: `NEXT_PUBLIC_MOBILE_SCREENS=1`, run by
+> `pnpm test:e2e:mobile`; a page's spec joins `EVERY_SCREEN` in `playwright.config.ts`). Names below are as in the code now.
 
 ---
 
@@ -41,7 +45,7 @@ is not — so it is fixed in mockups first, and P4 / P5 build to them.
     pick-or-create sheet on touch — search, matches, and a last row "Create …"; nothing the web can create is
     pick-only on a phone;
   - numbers in `tabular-nums`; status as a coloured tag, same words as the laptop.
-- Decided in review: the "how many" stepper (`ToBuyStepper`) stays on the shopping rows — Floss / Beads Shopping
+- Decided in review: the "how many" stepper (`common/BuyStepper`) stays on the shopping rows — Floss / Beads Shopping
   and a project's To buy — as on the web; the colour sheet has none (only "Add to shopping list" / "Ordered 1 skein").
 - Decided in review: ★ is called **In focus** everywhere (one name, one icon). Project rows keep their swipes
   (left: Pause / Finish / More; right: ★ In focus) — always also in ⋯ and long-press.
@@ -84,8 +88,6 @@ is not — so it is fixed in mockups first, and P4 / P5 build to them.
   of that task. Never push, never open a PR.
 - **Never break stored data or `.xbird` files.** This plan is views and hooks only. If a task seems to need a change
   to `core/` types, `persistence/`, the sync engine or the server — **stop and report**.
-- **The designer side is out of scope**: `src/ui/EditorApp.tsx`, `side/`, `stage/`, `header/` (except as named),
-  `home/HomeApp.tsx` (Patterns), `stitches/`, `readerCheck/`. Don't touch them.
 - **Desktop must not change** in P2/P3 (pure refactors): same DOM `testId`s, same texts, same look. The desktop e2e
   specs that cover the page must pass before and after.
 - No `eslint-disable`, no new `@keyframes` outside `src/ui/kit/motion.module.css`, no hard-coded radii / heights /
@@ -119,7 +121,7 @@ Views are **responsive by themselves**: CSS container queries (`container-type: 
 `@container (max-width: …)` rules) for width, and the kit's touch adaptation (P1) for pointer. A view gets a layout prop
 (`compact?: boolean`) only when CSS truly can't do it — say so in a comment.
 
-Big self-contained dialogs that are a whole feature — `NewProjectDialog`, `FinishDialog`, `ShareDialog` (`Share.tsx`),
+Big self-contained dialogs that are a whole feature — `NewProjectDialog`, `LeftoversDialog`, `ShareDialog` (`Share.tsx`),
 `Celebration`, `SubDialog` — may stay "smart" for now; they are shared, never copied. They must look right as sheets
 (P1 makes every `Modal` a sheet on touch).
 
@@ -155,8 +157,10 @@ failing. P0.1, P0.2 (the view lint rule), P2 and P3 below are done there. Start 
 - `tests/e2e/helpers.ts`: add `openRowMenu(row: Locator)` (clicks the row's ⋯ — the ⋯ exists on all form factors),
   `chooseMenuItem(page, testIdOrName)` (works whether the menu renders as a popover or as an action sheet — find by
   role `menuitem` in both), `closeSheetOrDialog(page)`. Use them in the specs as P5 moves them.
-- `playwright.config.ts`: replace the `EVERY_SCREEN` regex with a list `MOBILE_READY = ["layout", "mobile"]` turned into
-  the regex; each P5 page task appends its spec name(s) (`projects`, `stash`, `prices`, `flows`) when that page is done.
+- ~~`playwright.config.ts`: a `MOBILE_READY` list~~ — **done differently** (refactor task 0.6): the mobile build is
+  `NEXT_PUBLIC_MOBILE_SCREENS=1` (`pnpm test:e2e:mobile`, port 3201) and `EVERY_SCREEN` names the specs phones and
+  tablets run (`layout`, `mobile`). Each P5 page task adds its spec name(s) (`projects`, `stash`, `prices`, `flows`)
+  to it when that page is done.
 - **Done when** `layout.spec` and `mobile.spec` still pass on all three projects.
 
 **P0 Done:** _(append)_
@@ -299,11 +303,11 @@ green; every section named in P5 exists.
 - The stash's file: `stash/StashFileSection`.
 - Account: `account/AccountSection` (takes `useAccountPage`'s result), `common/SyncPanelSection`, `common/DeviceSection`.
 - A project's page data: `projects/useProjectContext(id)` → `ctx`.
-- P5 names them otherwise: `StashSectionSection` is `stash/StashSection`, `FocusSection` is `projects/FocusCardSection`,
+- Named otherwise than first planned (P5 above uses the new names): `StashSectionSection` is `stash/StashSection`, `FocusSection` is `projects/FocusCardSection`,
   `ExtrasSection` is `projects/Extras`; the list of `ProjectsListSection` is `projects/ProjectGroupsSection` (its head
   is still in `ProjectsApp`).
 - Not there: `BuyListSection` (to buy is a filter inside `MaterialsSection`); `LateOrdersSection` (late orders are gone).
-- 2.5.3 moved into P5, 2.5.4 into refactor task 9.1.
+- 2.5.3 moved into P5. 2.5.4 is done (refactor task 9.1): every import names the real file.
 
 ---
 
@@ -342,7 +346,7 @@ green; every section named in P5 exists.
 ## P5 — Mobile screens = the same sections, laid out for a thumb
 
 For every screen: compose **sections only**; add its pair to `PAIRS` in `parity.test.ts`; add its spec(s) to
-`MOBILE_READY` in `playwright.config.ts` and make them pass on phone + tablet **without** changing what they check (if
+`EVERY_SCREEN` in `playwright.config.ts` and make them pass on phone + tablet **without** changing what they check (if
 a step can't work on touch, use the 0.3 helpers; if it still can't, stop and report). Delete the old screen file.
 
 Every screen is built **to its approved mockup** (phase D); a deviation is reported, not decided alone.
@@ -351,24 +355,24 @@ Every screen is built **to its approved mockup** (phase D); a deviation is repor
 - Top: `ProjectHeadSection` (picture collapses to a 56 px strip on scroll — transform / opacity only).
 - Then `SwipePanes`:
   - started (`isStarted`): **Progress** (`ProgressSection` + `DiarySection` below it — merged, decided 2026-12-15) ·
-    **Materials** (`MaterialsSection`, with `ExtrasSection`) · **To buy** (`BuyListSection`) · **About**
+    **Materials** (`MaterialsSection`, with `projects/Extras`) · **To buy** (`MaterialsSection`'s to-buy filter) · **About**
     (`ProjectInfoSection` + `ProjectFilesSection`);
   - not started: **Materials** · **To buy** · **Progress** (the diary, for imported or added days) · **About**.
   - The chosen pane is kept per project for the visit (`useChoice` / the store), first visit = Progress or Materials.
-- `FinishDialog`, `Celebration`, `ShareDialog` as on desktop.
+- Finishing (`useFinish`: at once, with Undo), `Celebration`, `LeftoversDialog`, `ShareDialog` as on desktop.
 - Tablet: list beside the project (as today) — the right pane is the same `ProjectScreen` with `embedded`.
 - Pair: `projects/ProjectPage.tsx` ↔ `mobile/ProjectScreen.tsx`. Specs: `projects`, `prices`.
 
 ### 5.2 Projects — `ProjectsScreen.tsx`
-- `FocusSection` on top, `ProjectsListSection` (rows are `SwipeRow`s; group by / view switch in a filter sheet;
+- `FocusCardSection` on top, `ProjectGroupsSection` (rows are `SwipeRow`s; group by / view switch in a filter sheet;
   search in the top area). New project = the bar's action → `NewProjectDialog` (a full sheet).
 - Pair `ProjectsApp.tsx` ↔ `ProjectsScreen.tsx`.
 
 ### 5.3 Stash — `StashScreen.tsx` (Floss · Beads · Fabrics)
-- `SwipePanes` with the three pages (each pane = that page's sections: filters button → `FiltersView` in a sheet,
+- `SwipePanes` with the three pages (each pane = that page's sections: filters button → `FiltersSection` / `FabricFiltersSection` in a sheet,
   Stash / Shopping switch, the list). The address follows the pane (`router.replace` to `/threads` | `/beads` |
   `/fabrics`).
-- A colour / fabric tapped → its panel (`ColourPanelSection` + `StashSectionSection` / shop) in a full sheet (drag down
+- A colour / fabric tapped → its panel (`ColourPanelSection` + `stash/StashSection` / shop) in a full sheet (drag down
   to close), the same content as the desktop side panel.
 - Windowed lists: verify `useWindowed` measures against the page scroller inside a pane; if not, give the active pane
   its own scroller and pass it in — report which.
