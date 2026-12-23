@@ -331,10 +331,48 @@ test("fabric picker: one's own fabric of unknown colour is offered, and keeps th
   await expect.poll(() => docFabric(page)).toEqual([14, colour, "fabric:own-pick0001"]);
 });
 
-test("fabric picker in Ukrainian: colour names are the English ones", async ({ page }) => {
+test("fabric picker in Ukrainian: colours are named and searched in Ukrainian", async ({ page }) => {
   await openEditor(page, "uk");
   await page.getByTestId("rail-fabric").click();
   await page.getByTestId("fabric-catalogue").click();
-  await fabricSearch(page).fill("antique white");
-  await expect(fabrics(page).first()).toContainText("Antique White");
+  await fabricSearch(page).fill("античний білий");
+  await expect(fabrics(page).first()).toContainText("Античний білий");
+  await expect(fabrics(page).first()).not.toContainText("Antique White");
+});
+
+test("fabric picker: every result can be scrolled to and picked, past the 300th too", async ({ page, context }) => {
+  const server = new SyncServer();
+  const own = Array.from({ length: 80 }, (_, i) => ({ id: `fabric:own-many${String(i).padStart(4, "0")}`, maker: "Zz Weaver", line: "Run", type: "aida", count: 22, code: String(i), colourName: `Shade ${i}`, look: { hex: "#8A9A5B" } }));
+  seed(server, "fabric", own);
+  await signedInAccount(context, { server });
+  await patternRoutes(context, server);
+  await context.route("**/api/patterns/*/live", (r) => r.fulfill({ status: 404, json: {} }));
+  await openEditor(page);
+  await openFabricPicker(page);
+  // only the rows in view are drawn
+  await expect.poll(() => fabrics(page).count()).toBeLessThan(80);
+  const scroller = page.getByTestId("fabric-pick-list").locator("..");
+  const last = fabrics(page).filter({ hasText: "Run 22 ct · 79 Shade 79" });
+  await expect.poll(async () => {
+    await scroller.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    return last.count();
+  }).toBe(1);
+  await last.click();
+  await expect(last).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "Use this fabric" }).click();
+  await expect.poll(async () => (await docFabric(page))[2]).toBe("fabric:own-many0079");
+});
+
+test("fabric picker: one's own that can't be read are said, the makers' fabrics still offered", async ({ page, context }) => {
+  const server = new SyncServer();
+  await signedInAccount(context, { server });
+  await patternRoutes(context, server);
+  await context.route("**/api/patterns/*/live", (r) => r.fulfill({ status: 404, json: {} }));
+  await context.route("**/api/sync/pull*", (r) => r.fulfill({ status: 500, json: { error: "down" } }));
+  await openEditor(page);
+  await openFabricPicker(page);
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByTestId("retry")).toBeVisible();
+  await expect(dialog).toContainText("Your account can't be reached");
+  await expect(fabrics(page).first()).toBeVisible();
 });

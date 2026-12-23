@@ -18,6 +18,11 @@ describe("pickFabrics", () => {
     expect(ids({ query: "moss", maker: "Home" })).toEqual(["b", "d", "a"]);
     expect(ids({ query: "zzz" })).toEqual([]);
   });
+  it("searches the colour's name in the language asked", () => {
+    const uk = [fabric({ id: "u", colourName: "Moss", colourNameUk: "Мох" })];
+    const found = (query: string, locale?: string) => pickFabrics(uk, { maker: "", type: "", query, count: 14, locale }).length;
+    expect([found("мох", "uk"), found("мох"), found("moss", "uk"), found("moss")]).toEqual([1, 0, 0, 1]);
+  });
   it("lists the whole catalogue with nothing asked", () => {
     expect(pickFabrics(FABRICS, { maker: "", type: "", query: "", count: 14 })).toHaveLength(FABRICS.length);
   });

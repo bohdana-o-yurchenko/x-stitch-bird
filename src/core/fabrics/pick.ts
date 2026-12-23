@@ -9,15 +9,17 @@ export interface FabricFilter {
   query: string;
   /** The design's stitches per inch. */
   count: number;
+  /** The colour names' language: what's searched is what's shown. */
+  locale?: string;
 }
 
 /** The maker's and type's fabrics the words match (number, name, "dmc 3865", the article), those of the design's count
  * (or twice it: stitched over two) first. */
-export function pickFabrics(all: readonly Fabric[], { maker, type, query, count }: FabricFilter): Fabric[] {
+export function pickFabrics(all: readonly Fabric[], { maker, type, query, count, locale }: FabricFilter): Fabric[] {
   const words = query.trim().toLowerCase();
   const fits = (f: Fabric) => f.count === count || f.count === count * 2;
   return all
-    .filter((f) => (!maker || f.maker === maker) && (!type || f.type === type) && (!words || matchesQuery(fabricEntry(f), query) || articleName(f).toLowerCase().includes(words)))
+    .filter((f) => (!maker || f.maker === maker) && (!type || f.type === type) && (!words || matchesQuery(fabricEntry(f, 0, locale), query) || articleName(f).toLowerCase().includes(words)))
     .sort((a, b) => Number(fits(b)) - Number(fits(a)));
 }
 

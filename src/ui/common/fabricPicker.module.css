@@ -9,16 +9,23 @@
   min-width: 0;
 }
 .list {
-  list-style: none;
   margin: 12px 0 0;
-  padding: 0;
   max-height: 46vh;
   overflow-y: auto;
   border: 1px solid var(--line2);
   border-radius: 10px;
 }
-.list li + li {
-  border-top: 1px solid var(--line);
+/* the rows drawn stand in the list's padding (useWindowed): each is one height, its line under it */
+.list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.list li {
+  border-bottom: 1px solid var(--line);
+}
+.list li:last-child {
+  border-bottom: 0;
 }
 .row {
   all: unset;
@@ -49,6 +56,12 @@
   flex-direction: column;
   min-width: 0;
   font-size: 13.5px;
+}
+.text b,
+.text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .text small {
   color: var(--muted);

@@ -9,7 +9,7 @@ import { showToast } from "../common/PageToast";
 import { savedSeries } from "@/core/catalog/ownColour";
 import type { ThreadFields } from "./ThreadForm";
 import { local } from "@/core/storageKey";
-import { revealRow } from "./useWindowed";
+import { revealRow } from "../hooks/useWindowed";
 
 import type { Editing, InventoryList } from "./useInventoryList";
 import type { ColourPanelState } from "./useColourPanel";

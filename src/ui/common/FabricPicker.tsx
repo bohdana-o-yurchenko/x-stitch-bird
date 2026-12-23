@@ -1,14 +1,20 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useMemo, useRef } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { FABRIC_TYPES, fabricEntry, fabricName, type Fabric, type FabricType } from "@/core/fabrics/fabrics";
 import { pickedCount } from "@/core/fabrics/pick";
-import { ButtonGroup, GroupItem, SearchField, Select, Swatch } from "../kit";
+import { useWindowed } from "../hooks/useWindowed";
+import { ButtonGroup, GroupItem, RowsSkeleton, SearchField, Select, Swatch } from "../kit";
+import { Async } from "./Async";
 import { cx, ui } from "./widgets";
 import s from "./fabricPicker.module.css";
 
 export interface FabricPickerProps {
   items: readonly Fabric[];
+  /** One's own couldn't be read: said, the makers' listed all the same. */
+  failed: boolean;
+  retry: () => void;
   makers: readonly string[];
   /** "": all of them. */
   maker: string;
@@ -26,9 +32,38 @@ export interface FabricPickerProps {
   onOver: (over: 1 | 2) => void;
 }
 
-/** A real fabric to choose (SPEC §15.69): filters, a list of rows, over one or two — the dialog's inside today. */
-export function FabricPicker({ items, makers, maker, onMaker, type, onType, query, onQuery, picked, current, onPicked, over, onOver }: FabricPickerProps) {
+type ListProps = Pick<FabricPickerProps, "items" | "picked" | "current" | "onPicked">;
+
+/** The rows: only those in view are drawn (every row is one height), so the list has no limit. */
+function FabricList({ items, picked, current, onPicked }: ListProps) {
   const t = useTranslations("fabricsPage");
+  const locale = useLocale();
+  const list = useRef<HTMLUListElement>(null);
+  const ids = useMemo(() => items.map((f) => f.id), [items]);
+  const { from, to, padding } = useWindowed(list, ids, "fabrics");
+  return (
+    <div className={s.list}>
+      <ul ref={list} style={padding} role="listbox" aria-label={t("pickTitle")} data-testid="fabric-pick-list">
+        {items.slice(from, to).map((f) => (
+          <li key={f.id}>
+            <button type="button" role="option" aria-selected={picked?.id === f.id} className={cx(s.row, picked?.id === f.id && s.on, current === f.id && s.current)} onClick={() => onPicked(f)}>
+              <Swatch size={28} hex={fabricEntry(f).hex} unknown={!f.look} />
+              <span className={s.text}>
+                <b title={fabricName(f, locale)}>{fabricName(f, locale)}</b>
+                <small>{[t(`type_${f.type}`), f.own ? t("yours") : null].filter(Boolean).join(" · ")}</small>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** A real fabric to choose (SPEC §15.69): filters, a list of rows, over one or two — the dialog's inside today. */
+export function FabricPicker({ items, failed, retry, makers, maker, onMaker, type, onType, query, onQuery, picked, current, onPicked, over, onOver }: FabricPickerProps) {
+  const t = useTranslations("fabricsPage");
+  const tt = useTranslations("threadsPage");
   const tc = useTranslations("common");
   const aida = picked?.type === "aida";
   return (
@@ -44,19 +79,9 @@ export function FabricPicker({ items, makers, maker, onMaker, type, onType, quer
           {FABRIC_TYPES.map((x) => <option key={x} value={x}>{t(`type_${x}`)}</option>)}
         </Select>
       </div>
-      <ul className={s.list} role="listbox" aria-label={t("pickTitle")} data-testid="fabric-pick-list">
-        {items.map((f) => (
-          <li key={f.id}>
-            <button type="button" role="option" aria-selected={picked?.id === f.id} className={cx(s.row, picked?.id === f.id && s.on, current === f.id && s.current)} onClick={() => onPicked(f)}>
-              <Swatch size={28} hex={fabricEntry(f).hex} unknown={!f.look} />
-              <span className={s.text}>
-                <b>{fabricName(f)}</b>
-                <small>{[t(`type_${f.type}`), f.own ? t("yours") : null].filter(Boolean).join(" · ")}</small>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <Async data={failed ? undefined : items} failed={failed} fallback={items} errorTitle={tt("unreachable")} onRetry={retry} skeleton={<RowsSkeleton rows={6} thumb={28} height={45} />}>
+        {(shown) => <FabricList items={shown} picked={picked} current={current} onPicked={onPicked} />}
+      </Async>
       {picked && !aida && (
         <div className={s.over}>
           <span>{t("stitchOver")}</span>

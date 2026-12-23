@@ -12,7 +12,7 @@ import { forget } from "@/editor/stashSitting";
 import { goTo } from "./useSitting";
 import { useOrders } from "./useOrders";
 import { useWants } from "./useWants";
-import { revealRow } from "../threads/useWindowed";
+import { revealRow } from "../hooks/useWindowed";
 
 /*
  * The Stash manager (BACKLOG B61): Floss' and Beads' list as one amount field per colour, for typing a whole stash in

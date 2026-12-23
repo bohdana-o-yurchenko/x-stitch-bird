@@ -3,7 +3,7 @@
 import { useMemo, useRef, type KeyboardEvent, type MouseEvent } from "react";
 import { useCopyCode } from "../common/useCopyCode";
 import type { Item } from "@/core/catalog/inventoryView";
-import { useWindowed } from "./useWindowed";
+import { useWindowed } from "../hooks/useWindowed";
 
 /**
  * A colour list's behaviour, without its look: the rows in view (`useWindowed` — a whole catalogue is thousands), the

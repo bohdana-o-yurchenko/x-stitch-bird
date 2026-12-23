@@ -94,7 +94,7 @@ export const lookLabel = (look: Look | null): string | null => (look && "dmc" in
 export const colourNameIn = (f: Pick<Fabric, "colourName" | "colourNameUk">, locale?: string): string => (locale === "uk" && f.colourNameUk) || f.colourName;
 
 /** What a fabric is called in one line: "Zweigart Lugana 25 ct · 101". */
-export const fabricName = (f: Fabric): string => `${articleName(f)} · ${f.code}${f.colourName && f.colourName !== f.code ? ` ${f.colourName}` : ""}`;
+export const fabricName = (f: Fabric, locale?: string): string => `${articleName(f)} · ${f.code}${f.colourName && f.colourName !== f.code ? ` ${colourNameIn(f, locale)}` : ""}`;
 /** The article in one line: "Zweigart Lugana 25 ct". */
 export const articleName = (f: Pick<Fabric, "maker" | "line" | "count">): string => `${f.maker} ${f.line} ${f.count} ct`;
 
