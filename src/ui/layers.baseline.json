@@ -1,6 +1,5 @@
 {
  "logic": {
-  "EditorApp.tsx": 25,
   "account/AccountButton.tsx": 11,
   "account/DeleteAccountDialog.tsx": 1,
   "admin/AccessApp.tsx": 2,
