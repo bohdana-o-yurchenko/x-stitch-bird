@@ -249,8 +249,7 @@ this browser kept (`xbird.mode`, **design** in a new browser).
 **Signing out** stays at the address everywhere: a gated page turns into "Sign in to see this page", public pages stay,
 the editor keeps a chart on screen. Changes not yet synced are asked about first. **Decided 23 Dec:** go to the landing page (not built).
 
-- ⚠ `/projects/buy` redirects to the deleted Shopping page: the address becomes `/en/shopping,%20/en/shopping`, "Page not
-  found" (`app/[locale]/(app)/[...path]/page.tsx:28`).
+- `/projects/buy` opens Floss (fixed on `dev`, `ec9f03a`; it used to end on "Page not found").
 - ⚠ Signing in on a page the role doesn't have leaves the person on "not for you" instead of going home
   (`staysAfterSignIn` doesn't look at the roles). **Decided 23 Dec:** go home (not built).
 - Both roles, new browser: home is My designs. **Decided 23 Dec:** right as it is.
@@ -260,8 +259,7 @@ the editor keeps a chart on screen. Changes not yet synced are asked about first
 - ⚠ Phone screens (behind the flag): the drawer offers Projects and Account to someone signed out, and has no sign-out
   (it's on Account).
 
-## Found while taking the pictures (not fixed)
+## Found while taking the pictures
 
-- ⚠ Ordering ▸ Change amount: the Save button reads `common.save` — the key is missing in `messages/en.json` and
-  `uk.json` (`src/ui/stash/OrderingView.tsx:76`).
+- Ordering ▸ Change amount: the Save button read `common.save` — fixed on `dev`, `ec9f03a`.
 - **?** Phone Floss ▸ Shopping shows "Try again" under the list (not looked into; may be the mocked account).
