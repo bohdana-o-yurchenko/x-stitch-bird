@@ -13,7 +13,8 @@ import { useChoice } from "../hooks/useChoice";
 import { useChange } from "./changes";
 import { useFinish } from "./useFinish";
 import { useReturnToList } from "./keptScroll";
-import { keepProjectPhoto, pickProjectPhoto, useProjectPicture } from "./parts";
+import { keepProjectPhoto, pickProjectPhoto } from "./projectPhoto";
+import { useProjectPicture } from "./useProjectPicture";
 import { useProjectsPage } from "./useProjectsPage";
 
 /** Started: stitching, paused or finished — its progress comes first. */

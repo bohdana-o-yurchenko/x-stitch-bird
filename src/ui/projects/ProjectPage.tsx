@@ -6,12 +6,12 @@ import { cx } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { Async } from "../common/Async";
 import { frame } from "../common/pageFrame";
-import { ProgressCard } from "./Progress";
+import { ProgressSection } from "./ProgressSection";
 import { ProjectHeadSection } from "./ProjectHeadSection";
 import { MaterialsSection } from "./MaterialsSection";
-import { ProjectFiles } from "./ProjectFiles";
+import { ProjectFilesSection } from "./ProjectFilesSection";
 import { Celebration } from "./Celebration";
-import { Diary } from "./Diary";
+import { DiarySection } from "./DiarySection";
 import { useProjectContext } from "./useProjectContext";
 import s from "./projects.module.css";
 import { CardSkeleton, Loading, Placeholder, Skeleton, TableSkeleton } from "../kit";
@@ -72,11 +72,11 @@ export default function ProjectPage({ id }: { id: string }) {
             onNotice={setNotice} onPhoto={() => void photo()} onSetStatus={setStatus} />
 
           <section className={s.content}>
-            <ProjectFiles p={p} lib={lib} pattern={pattern} canEdit={canEdit} onPatterns={refreshPatterns} onNotice={setNotice} />
+            <ProjectFilesSection p={p} lib={lib} pattern={pattern} canEdit={canEdit} onPatterns={refreshPatterns} onNotice={setNotice} />
             {started ? (
               <>
-                <ProgressCard p={p} picture={pic} canEdit={canEdit} />
-                <Diary p={p} canEdit={canEdit} />
+                <ProgressSection p={p} picture={pic} canEdit={canEdit} />
+                <DiarySection p={p} canEdit={canEdit} />
                 {/* the materials, folded to one line once it's started: it opens in place (SPEC §15.82) */}
                 <section className={s.matFold} data-testid="materials-folded">
                   <button type="button" className={s.matHead} aria-expanded={showMaterials} onClick={() => setShowMaterials(showMaterials ? "closed" : "open")} data-testid="show-materials">
@@ -93,7 +93,7 @@ export default function ProjectPage({ id }: { id: string }) {
               <>
                 {materials}
                 {/* not stitched yet: what happened so far — made, kitting, kitted… (SPEC §15.91) */}
-                <Diary p={p} canEdit={canEdit} />
+                <DiarySection p={p} canEdit={canEdit} />
               </>
             )}
           </section>

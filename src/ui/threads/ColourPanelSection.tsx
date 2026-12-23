@@ -1,7 +1,7 @@
 "use client";
 
 import { ColourProjects, StashNote, StashSection } from "../stash/StashSection";
-import { ColourPanel } from "./ColourPanel";
+import { ColourCard } from "./ColourCard";
 import { EmptyPanel } from "./EmptyPanel";
 import type { ColourPanelState } from "./useColourPanel";
 import type { InventoryList } from "./useInventoryList";
@@ -16,7 +16,7 @@ export function ColourPanelSection({ kind, list, panel, edits }: { kind: "thread
     <>
       {wide && !pickedItem && <EmptyPanel round={kind === "bead"} />}
       {panelShown && pickedItem && (
-        <ColourPanel
+        <ColourCard
           item={pickedItem}
           sheet={!wide}
           pool={pool}

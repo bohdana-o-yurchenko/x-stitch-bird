@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { Item } from "@/core/catalog/inventoryView";
 import type { PickKind } from "@/core/catalog/pick";
 import { Checkbox, SearchField, Select } from "../kit";
-import { MaterialsNav } from "../threads/MaterialsNav";
+import { MaterialsNav } from "../threads/MaterialsNavView";
 import { ThreadList } from "../threads/ThreadList";
 import { listStyles } from "./materialsStyles";
 import { cx } from "./widgets";

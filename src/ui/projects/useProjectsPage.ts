@@ -5,7 +5,7 @@ import { sharedLibrary } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import { useStash } from "../stash/useStash";
-import { useFreshNeeds } from "./parts";
+import { useFreshNeeds } from "./useFreshNeeds";
 import { usePlan, useProjects } from "./useProjects";
 
 /**

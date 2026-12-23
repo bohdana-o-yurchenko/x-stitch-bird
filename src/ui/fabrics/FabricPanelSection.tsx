@@ -3,7 +3,7 @@
 import { fabricTitle } from "@/core/fabrics/fabrics";
 import { FabricProjects, StashNote, StashSection } from "../stash/StashSection";
 import { EmptyPanel } from "../threads/EmptyPanel";
-import { FabricPanel } from "./FabricPanel";
+import { FabricCard } from "./FabricCard";
 import type { FabricList } from "./useFabricList";
 import type { FabricPanelState } from "./useFabricPanel";
 import type { FabricEdits } from "./useOwnFabricEdits";
@@ -17,7 +17,7 @@ export function FabricPanelSection({ list, panel, edits }: { list: FabricList; p
     <>
       {wide && !pickedItem && <EmptyPanel />}
       {panelShown && pickedItem && (
-        <FabricPanel
+        <FabricCard
           fabric={pickedItem.fabric}
           sheet={!wide}
           all={all}

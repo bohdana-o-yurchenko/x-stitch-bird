@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { FABRIC_FILTERS } from "@/core/stash/filters";
-import { MaterialsNav } from "../threads/MaterialsNav";
+import { MaterialsNav } from "../threads/MaterialsNavView";
 import type { FabricList } from "./useFabricList";
 
 /** The makers beside the list: the quick filters, or stitching the stash's; a maker's articles under it. */

@@ -9,7 +9,7 @@ import { cx } from "../common/widgets";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import { NewProjectAboutView } from "./NewProjectAboutView";
 import { NewProjectView } from "./NewProjectView";
-import { useProjectPicture } from "./parts";
+import { useProjectPicture } from "./useProjectPicture";
 import { useNewProject, type NewProjectProps } from "./useNewProject";
 import s from "./projects.module.css";
 

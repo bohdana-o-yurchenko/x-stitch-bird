@@ -6,7 +6,7 @@ import { Modal } from "../common/widgets";
 import { Button, Card, CardSkeleton } from "../kit";
 import { APP_VERSION } from "../dialogs/ChangelogDialog";
 import { DeleteAccountDialog } from "../account/DeleteAccountDialog";
-import { PlanCard, UsageCard } from "../account/UsageCards";
+import { PlanCard, UsageCard } from "../account/UsageCardsView";
 import { useAccountPage } from "../account/useAccountPage";
 import { useSignOut } from "../account/useSignOut";
 import { DeviceSection } from "../common/DeviceSection";

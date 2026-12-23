@@ -8,7 +8,7 @@ const UI = __dirname;
 
 /** The stitching side's folders; the designer side (editor, Patterns, stitches…) is not in scope. */
 const FOLDERS = ["projects", "stash", "threads", "fabrics"];
-const SINGLE = ["account/AccountApp.tsx", "account/UsageCards.tsx", "common/SyncStatus.tsx"];
+const SINGLE = ["account/AccountApp.tsx", "account/UsageCardsView.tsx", "common/SyncStatus.tsx"];
 /** Belongs to the designer side. */
 const OUT_OF_SCOPE = new Set(["threads/PatternUsesForm.tsx"]);
 /** Smart dialogs keep their own draft and save themselves. */

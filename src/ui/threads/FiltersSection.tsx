@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { BEAD_CATALOGUES } from "@/core/catalog/catalog";
 import { BUILT_IN_THREAD_BRANDS } from "@/core/pattern/brands";
 import { STASH_FILTERS } from "@/core/stash/filters";
-import { MaterialsNav } from "./MaterialsNav";
+import { MaterialsNav } from "./MaterialsNavView";
 import type { InventoryList } from "./useInventoryList";
 import type { InventoryEdits } from "./useOwnColourEdits";
 

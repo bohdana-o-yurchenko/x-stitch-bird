@@ -9,7 +9,7 @@ import { replaceProgress } from "@/editor/progress";
 import type { PatternSummary } from "@/editor/types";
 import { useRouter } from "@/i18n/navigation";
 import { useChoice } from "../hooks/useChoice";
-import { useProgress } from "./Progress";
+import { useProgress } from "./useProgress";
 import { useProjectsPage } from "./useProjectsPage";
 import { useKeptScroll } from "./keptScroll";
 

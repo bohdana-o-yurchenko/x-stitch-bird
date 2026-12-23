@@ -1,17 +1,20 @@
 "use client";
 
+import { Fragment } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Project } from "@/core/projects/projects";
 import { dayProjects, daySlots } from "@/core/projects/dayPictures";
 import type { MonthDay, MonthStats } from "@/core/projects/stats";
-import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { Link } from "@/i18n/navigation";
-import { projectHref, useProjectPicture } from "./parts";
+import { projectHref } from "./projectHref";
 import s from "./projects.module.css";
-import { Preview, weekStart, formatDate, formatNumber } from "../kit";
+import { weekStart, formatDate, formatNumber } from "../kit";
 
 const DAY = 86_400_000;
+
+/** A project's picture in a day: connected, so it is given to the view. */
+export type DayPictureOf = (p: Project, pattern: PatternSummary | undefined, style: React.CSSProperties) => React.ReactNode;
 
 /** "December" and "2026" of a month "2026-12", as the language says them (the month on its own: uk "грудень"). */
 export function monthName(month: string, locale: string) {
@@ -34,7 +37,7 @@ export function monthWeeks(month: string, locale: string): { weekdays: string[];
  * A month of stitching as a calendar (the month view): each day the pictures of what was stitched that day (up to three,
  * more as "+N"), its crosses under it, ✓ when one was finished. A day leads to the project stitched most.
  */
-export function MonthCalendar({ stats, today, lib, patterns }: { stats: MonthStats; today: string; lib: Library; patterns: PatternSummary[] | null }) {
+export function MonthCalendar({ stats, today, patterns, picture }: { stats: MonthStats; today: string; patterns: PatternSummary[] | null; picture: DayPictureOf }) {
   const locale = useLocale();
   const { weekdays, cells } = monthWeeks(stats.month, locale);
   const patternOf = (p: Project) => (p.patternId ? patterns?.find((x) => x.id === p.patternId) : undefined);
@@ -43,12 +46,12 @@ export function MonthCalendar({ stats, today, lib, patterns }: { stats: MonthSta
       {weekdays.map((w, i) => <span key={`w${i}`} className={s.monthWeekday} aria-hidden>{w}</span>)}
       {cells.map((day, i) => day === null
         ? <span key={`e${i}`} aria-hidden />
-        : <DayCell key={day} day={day} data={stats.days.get(day)} today={day === today} future={day > today} lib={lib} patternOf={patternOf} locale={locale} />)}
+        : <DayCell key={day} day={day} data={stats.days.get(day)} today={day === today} future={day > today} patternOf={patternOf} picture={picture} locale={locale} />)}
     </div>
   );
 }
 
-function DayCell({ day, data, today, future, lib, patternOf, locale }: { day: string; data: MonthDay | undefined; today: boolean; future: boolean; lib: Library; patternOf: (p: Project) => PatternSummary | undefined; locale: string }) {
+function DayCell({ day, data, today, future, patternOf, picture, locale }: { day: string; data: MonthDay | undefined; today: boolean; future: boolean; patternOf: (p: Project) => PatternSummary | undefined; picture: DayPictureOf; locale: string }) {
   const t = useTranslations("projectsPage");
   const n = (v: number) => formatNumber(v, locale);
   const { shown, more } = dayProjects(data);
@@ -65,7 +68,7 @@ function DayCell({ day, data, today, future, lib, patternOf, locale }: { day: st
         <span className={s.mdayPics} data-count={shown.length}>
           {shown.map((p, i) => {
             const [x, y, w, h] = daySlots(shown.length, 0.06)[i]!;
-            return <DayPicture key={p.id} lib={lib} p={p} pattern={patternOf(p)} style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }} />;
+            return <Fragment key={p.id}>{picture(p, patternOf(p), { left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` })}</Fragment>;
           })}
           {more > 0 && <span className={s.mdayMore} aria-label={t("statsMoreProjects", { n: more })}>+{more}</span>}
         </span>
@@ -75,9 +78,4 @@ function DayCell({ day, data, today, future, lib, patternOf, locale }: { day: st
   );
   const attrs = { className: s.mday, title: tip, "data-day": day, "data-on": !!data?.crosses || undefined, "data-today": today || undefined, "data-future": future || undefined };
   return top ? <Link href={projectHref(top)} {...attrs} data-testid="stats-day">{body}</Link> : <span {...attrs}>{body}</span>;
-}
-
-function DayPicture({ lib, p, pattern, style }: { lib: Library; p: Project; pattern: PatternSummary | undefined; style: React.CSSProperties }) {
-  const pic = useProjectPicture(lib, p, pattern);
-  return <Preview className={s.mdayPic} style={style} alt={p.name} src={pic.src} fit={pic.photo ? "cover" : "contain"} grow pixelated={!pic.photo} loading={!pic.src && (!!p.image || !!pattern)} fallback={<span className={s.mdayInitial}>{p.name.slice(0, 1)}</span>} />;
 }

@@ -6,7 +6,7 @@ import type { Project } from "@/core/projects/projects";
 import { putProgress } from "@/editor/progress";
 import { projectsStore } from "@/editor/projects";
 import { useChange } from "../projects/changes";
-import { keepProjectPhoto } from "../projects/parts";
+import { keepProjectPhoto } from "../projects/projectPhoto";
 import { useProgressOf } from "../projects/useProgress";
 
 /** How far the project is, and today's crosses changed by a step: one logged change, with its toast and Undo. */

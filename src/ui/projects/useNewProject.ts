@@ -15,7 +15,7 @@ import { pickFile } from "@/platform/files";
 import { useRoles } from "../account/mode";
 import { showToast } from "../common/PageToast";
 import { usePastedImage } from "../hooks/usePastedImage";
-import { keepProjectPhoto, pickProjectPhoto } from "./parts";
+import { keepProjectPhoto, pickProjectPhoto } from "./projectPhoto";
 import { pickProgress } from "./progressFile";
 import { useOwnColours } from "./useOwnColours";
 import { usePatternPicker } from "./usePatternPicker";

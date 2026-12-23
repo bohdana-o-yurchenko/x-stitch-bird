@@ -10,7 +10,7 @@ import { Async } from "../common/Async";
 import { ColourCell } from "../common/ColourCell";
 import { Placeholder, Preview, Select, ButtonGroup, Button, Checkbox, Disclosure, Stepper, Tag, TextField, CardSkeleton, Card, Skeleton, formatDate, formatNumber } from "../kit";
 import { Celebration } from "../projects/Celebration";
-import { ProjectMenu } from "../projects/parts";
+import { ProjectMenuSection } from "../projects/ProjectMenuSection";
 import { percent, useProgressOf } from "../projects/useProgress";
 import { useExtras } from "../projects/useExtras";
 import { useProjectContext } from "../projects/useProjectContext";
@@ -51,7 +51,7 @@ export function ProjectView({ id, embedded }: { id: string; embedded?: boolean }
       <div className={s.statusRow}>
         <Select size="lg" label={t("status")} value={p.status} disabled={!canEdit} onChange={(v: Status) => v !== p.status && setStatus(v)} testId="project-status"
           options={STATUSES.map((st) => ({ value: st, label: t(`status_${st}`) }))} />
-        <ProjectMenu project={p} canEdit={canEdit} onNotice={setNotice} onDeleted={() => history.back()} lib={lib} patterns={patterns} touch />
+        <ProjectMenuSection project={p} canEdit={canEdit} onNotice={setNotice} onDeleted={() => history.back()} lib={lib} patterns={patterns} touch />
       </div>
       {p.status === "active" || p.status === "paused" || p.status === "done" ? <Progress p={p} canEdit={canEdit} /> : null}
       {ctx && (ctx.pp.extras.length > 0 || ctx.canEdit) && <ToGet p={p} extras={ctx.pp.extras} canEdit={ctx.canEdit} />}

@@ -5,9 +5,12 @@ import type { Project } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
-import { DaysLeft } from "./Progress";
+import { DaysLeftSection } from "./DaysLeftSection";
 import { Celebration } from "./Celebration";
-import { NeedsDot, ProjectChips, ProjectMenu, useProjectPicture } from "./parts";
+import { NeedsDotView } from "./NeedsDotView";
+import { ProjectChipsSection } from "./ProjectChipsSection";
+import { ProjectMenuSection } from "./ProjectMenuSection";
+import { useProjectPicture } from "./useProjectPicture";
 import { ProjectCardView } from "./ProjectCardView";
 import { ProjectGroupsView } from "./ProjectGroupsView";
 import { ProjectLineView, type ItemDrag } from "./ProjectLineView";
@@ -60,8 +63,8 @@ type SectionProps = ItemProps & { lib: Library; p: Project; plan: ProjectPlan | 
 function ProjectLineSection({ lib, p, plan, pattern, patterns, canEdit, onNotice, ...item }: SectionProps) {
   const pic = useProjectPicture(lib, p, pattern);
   return <ProjectLineView p={p} place={plan?.place} pic={pic} {...item}
-    chips={<ProjectChips p={p} plan={plan} withStatus={item.withStatus} />} daysLeft={<DaysLeft p={p} className={s.daysLeft} />}
-    menu={<ProjectMenu project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />} />;
+    chips={<ProjectChipsSection p={p} plan={plan} withStatus={item.withStatus} />} daysLeft={<DaysLeftSection p={p} className={s.daysLeft} />}
+    menu={<ProjectMenuSection project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />} />;
 }
 
 function ProjectCardSection({ lib, p, plan, pattern, patterns, canEdit, onNotice, ...item }: SectionProps) {
@@ -69,6 +72,6 @@ function ProjectCardSection({ lib, p, plan, pattern, patterns, canEdit, onNotice
   const { share } = useProgressOf(p);
   const stitched = share !== null && share > 0 && p.status !== "wish" ? share : null;
   return <ProjectCardView p={p} pic={pic} stitched={stitched} {...item}
-    needs={<NeedsDot p={p} plan={plan} />} daysLeft={<DaysLeft p={p} className={s.daysLeft} />}
-    menu={<ProjectMenu project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />} />;
+    needs={<NeedsDotView p={p} plan={plan} />} daysLeft={<DaysLeftSection p={p} className={s.daysLeft} />}
+    menu={<ProjectMenuSection project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />} />;
 }

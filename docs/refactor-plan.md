@@ -1628,7 +1628,7 @@ Stop and ask the person, instead of guessing, when: a step would change stored d
 
 | Task | What | Size · model | Commit | Done | Notes |
 |---|---|---|---|---|---|
-| 9.1 | The re-export shims go (mobile P2.5.4, A11) | M · sonnet-medium | | | |
+| 9.1 | The re-export shims go (mobile P2.5.4, A11) | M · sonnet-medium | | 2026-12-23 | check: 2175 pass; projects + projectBasics + stash + layout + looks: 147 pass (0 pixels); mobile: 100 pass, 10 skipped; Done when: the 12 files are gone. No shim held anything of its own; importers use the real names. The `parts` shim had hidden from lint that `StatsMonthView` called `useProjectPicture`: a day’s picture is now `projects/DayPictureSection.tsx`, given to the view as a render prop. The mobile boundary list names what the phone takes (`projectHref`, `projectPhoto`, `ProjectMenuSection`, `UsageCardsView`) instead of the shims — the same code, named closer. Start of the phase: e2e 404 passed, 27 skipped; 92 pictures recorded; `logic` 23 |
 | 9.2 | The guards are closed (A4) | M · sonnet-high | | | |
 | 9.3 | Dead code and texts | S · sonnet-medium | | | |
 | 9.4 | `ARCHITECTURE.md` as the map of the code (B72) | M · opus-high | | | |

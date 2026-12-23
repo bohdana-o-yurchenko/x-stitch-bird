@@ -7,7 +7,7 @@ import type { BeadNeed, ThreadNeed } from "@/core/projects/projects";
 import { amountParts, beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, type BeadStash, type FabricStash, type PreciosaSize, type ThreadStash } from "@/core/stash/stash";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
-import { useProjectPicture } from "../projects/parts";
+import { useProjectPicture } from "../projects/useProjectPicture";
 import { BuyActions } from "./StashManager";
 import { FabricToBuy } from "./ShopControls";
 import { BookedView, ColourProjectsView, FabricPiecesView, FabricProjectsView, FabricProjectUseView, PreciosaSizesView, ProjectUseView, NoteFieldView, StashNoteView, StashSectionView, StepsView } from "./StashSectionView";

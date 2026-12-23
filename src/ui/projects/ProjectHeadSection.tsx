@@ -7,7 +7,8 @@ import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { ProjectHeadView } from "./ProjectHeadView";
 import { ProjectInfoSection } from "./ProjectInfoSection";
-import { ProjectMenu, StarButton } from "./parts";
+import { ProjectMenuSection } from "./ProjectMenuSection";
+import { StarButtonSection } from "./StarButtonSection";
 import { useProjectHead } from "./useProjectHead";
 
 /** The left column of a project's page. */
@@ -28,7 +29,7 @@ export function ProjectHeadSection({ p, pp, pattern, picture, canEdit, open, sta
   const h = useProjectHead({ p, pp, open, stash, patterns });
   return <ProjectHeadView p={p} picture={picture} canEdit={canEdit} place={pp?.place} patternNote={!!pattern && h.stitchOnly}
     info={<ProjectInfoSection p={p} pattern={pattern} canEdit={canEdit} sums={h.sums} />}
-    star={<StarButton p={p} canEdit={canEdit} onNotice={onNotice} />}
-    menu={<ProjectMenu project={p} canEdit={canEdit} onNotice={onNotice} onDeleted={h.afterDelete} lib={lib} patterns={patterns} />}
+    star={<StarButtonSection p={p} canEdit={canEdit} onNotice={onNotice} />}
+    menu={<ProjectMenuSection project={p} canEdit={canEdit} onNotice={onNotice} onDeleted={h.afterDelete} lib={lib} patterns={patterns} />}
     onPhoto={onPhoto} onSetStatus={onSetStatus} onRename={h.rename} onMaker={h.setMaker} makers={h.makers} />;
 }

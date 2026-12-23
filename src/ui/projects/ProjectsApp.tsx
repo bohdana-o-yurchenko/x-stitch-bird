@@ -9,8 +9,8 @@ import { ListHead, listSearchClass, ViewSwitch } from "../common/ListHead";
 import { frame } from "../common/pageFrame";
 import { TopCards } from "../common/Tiles";
 import { NewProjectDialog } from "./NewProjectDialog";
-import { QueueIntro } from "./QueueIntro";
-import { ProjectGroups } from "./ProjectGroups";
+import { QueueIntroSection } from "./QueueIntroSection";
+import { ProjectGroupsSection } from "./ProjectGroupsSection";
 import { FocusCardSection } from "./FocusCardSection";
 import { useProjectsList } from "./useProjectsList";
 import { Button, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
@@ -43,7 +43,7 @@ export default function ProjectsApp() {
           </TopCards>
         )}
 
-        <QueueIntro />
+        <QueueIntroSection />
 
         {list && !list.length ? (
           <EmptyState testId="projects-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
@@ -69,7 +69,7 @@ export default function ProjectsApp() {
             <Async data={list && shown} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachable")}
               skeleton={view === "gallery" ? <TileGridSkeleton /> : <RowsSkeleton thumb={52} height={68} />}>
               {(shown) => (q && !shown.length ? <EmptyState title={t("noMatch")} />
-                : <ProjectGroups lib={lib} list={shown} plans={plans} patternOf={patternOf} patterns={patterns} stash={stashList} view={view} by={by} canEdit={canEdit} onNotice={setNotice} />)}
+                : <ProjectGroupsSection lib={lib} list={shown} plans={plans} patternOf={patternOf} patterns={patterns} stash={stashList} view={view} by={by} canEdit={canEdit} onNotice={setNotice} />)}
             </Async>
           </section>
         )}
