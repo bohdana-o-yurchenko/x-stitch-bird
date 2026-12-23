@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+    <defs>
+        <clipPath id="s">
+            <circle cx="232" cy="268" r="180"/>
+        </clipPath>
+    </defs>
+    <!-- tail -->
+    <path d="M370 250 C420 262 470 284 504 312 C470 330 420 336 376 334 Z" fill="#1F3F7A"/>
+    <!-- beak -->
+    <path d="M62 196 L12 218 L66 234 Z" fill="#1F2A44"/>
+    <g clip-path="url(#s)">
+        <rect width="512" height="512" fill="#2F5BA8"/>
+        <ellipse cx="200" cy="372" rx="200" ry="150" fill="#FFC21A"/>
+        <!-- wing -->
+        <ellipse cx="350" cy="300" rx="120" ry="72" transform="rotate(50 350 300)" fill="#1F3F7A"/>
+        <!-- cap -->
+        <circle cx="176" cy="146" r="128" fill="#1F2A44"/>
+        <!-- cheek -->
+        <ellipse cx="176" cy="222" rx="54" ry="32" fill="#FFFFFF"/>
+    </g>
+    <!-- eye -->
+    <circle cx="138" cy="168" r="14" fill="#FFFFFF"/>
+</svg>

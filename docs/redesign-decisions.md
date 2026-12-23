@@ -8,6 +8,7 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 
 - P: redesign on branch `redesign`; `dev` stays releasable.
 - P: six themes stay, single colours may shift; **fonts change**, with Ukrainian letters ⇒ replaces D "DM Sans / Fraunces".
+- **23 Dec:** the terracotta theme (3830) goes; **937 is the default**, 550 its dark pair; the directions are drawn in both ⇒ replaces P "six themes stay". Not built.
 - P: no new features; looks, layout and wording only.
 - P: web and phone drawn together, built in turn (shared → web → phone); editor redesigned too, last.
 - D: 100 % parity on the stitching side; no editor, My designs, Special stitches or Check on phone / tablet.
