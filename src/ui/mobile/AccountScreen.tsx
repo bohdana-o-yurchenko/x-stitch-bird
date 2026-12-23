@@ -9,7 +9,7 @@ import { DeleteAccountDialog } from "../account/DeleteAccountDialog";
 import { PlanCard, UsageCard } from "../account/UsageCards";
 import { useAccountPage } from "../account/useAccountPage";
 import { useSignOut } from "../account/useSignOut";
-import { DeviceSection } from "../install/InstallApp";
+import { DeviceSection } from "../common/DeviceSection";
 import { EditorLink } from "../nav/EditorLink";
 import s from "./mobile.module.css";
 

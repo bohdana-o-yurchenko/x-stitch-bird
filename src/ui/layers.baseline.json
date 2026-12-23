@@ -4,6 +4,7 @@
   "account/AccountButton.tsx": 11,
   "account/DeleteAccountDialog.tsx": 1,
   "admin/AccessApp.tsx": 2,
+  "common/DeviceSection.tsx": 1,
   "common/EditorToasts.tsx": 1,
   "common/KeyIcon.tsx": 5,
   "common/PageToast.tsx": 1,
@@ -30,7 +31,6 @@
   "header/ToolBar.tsx": 17,
   "home/HomeApp.tsx": 8,
   "home/PagesShell.tsx": 1,
-  "install/InstallApp.tsx": 1,
   "mobile/FabricsScreen.tsx": 6,
   "mobile/ProjectScreen.tsx": 7,
   "mobile/ProjectsScreen.tsx": 2,
@@ -64,7 +64,6 @@
   "tips/TipOfTheDay.tsx": 28
  },
  "viewLeaks": {
-  "common/SyncStatusView.tsx": 1,
   "projects/FabricCardView.tsx": 1
  },
  "storeWrites": {

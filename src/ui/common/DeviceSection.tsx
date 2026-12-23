@@ -2,15 +2,18 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { ui } from "../common/widgets";
+import { ui } from "./widgets";
 import { Button, Progress, Tag, cx } from "../kit";
-import { Icon } from "../common/Icon";
+import { Icon } from "./Icon";
+import { DeviceRow } from "./DeviceRow";
 import { deviceLabel } from "@/editor/sync/account";
 import d from "./device.module.css";
-import { inAppWindow, installWay, promptInstall, watchInstall } from "./install";
+import { inAppWindow, installWay, promptInstall, watchInstall } from "../install/install";
 import { useFormFactor } from "../hooks/useFormFactor";
-import { NO_COPY, offlineCopy, retrySave } from "./offline";
+import { NO_COPY, offlineCopy, retrySave } from "../install/offline";
 import { APP_VERSION } from "../dialogs/ChangelogDialog";
+
+const noWatch = () => () => {};
 
 /**
  * This device (quick wins QW6), at the foot of the sync panel: the app installed here or not — installed, the copy kept
@@ -63,25 +66,5 @@ export function DeviceSection({ className, footer }: { className?: string; foote
       </div>
       {footer && <div className={d.footer}>{footer}</div>}
     </section>
-  );
-}
-
-const noWatch = () => () => {};
-
-/** A phone or a tablet by what it calls itself ("iPhone · Safari"), else a computer. */
-export const deviceIcon = (label: string) => (/^(iPhone|iPad|Android)\b/.test(label) ? "phone" : "device");
-
-/** One device: its icon in a round, its name, a line under it (what it calls itself, when it synced), and what sits at its end. */
-export function DeviceRow({ name, label, end, heading }: { name: string; label?: ReactNode; end?: ReactNode; heading?: boolean }) {
-  const Name = heading ? "h3" : "span";
-  return (
-    <div className={d.row}>
-      <span className={d.icon} aria-hidden><Icon name={deviceIcon(heading && typeof label === "string" ? label : name)} size={16} /></span>
-      <span className={d.text}>
-        <Name className={d.name}>{name}</Name>
-        {label && <span className={d.label}>{label}</span>}
-      </span>
-      {end && <span className={d.end}>{end}</span>}
-    </div>
   );
 }

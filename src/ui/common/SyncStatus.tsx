@@ -1,13 +1,16 @@
 "use client";
 
-import { DbNoticeView, DiscardDialogView, OtherDevicesView, ResetDialogView, SaveBarView, SyncBadgeView, SyncPanelView } from "./SyncStatusView";
-import { useDbState, useOtherDevices, useSyncPanel, useSyncStatus } from "./useSync";
+import { DiscardDialogView, ResetDialogView } from "./SyncPanelView";
+import { SyncPanelSection } from "./SyncPanelSection";
+import { DbNoticeView, SaveBarView, SyncBadgeView } from "./SyncStatusView";
+import { useDbState, useSyncStatus } from "./useSync";
 
 export { useSyncState } from "./useSync";
 
 /*
  * The sync status (B68 §13.2): always in the bar, its slot there from the first paint. The logic is in `useSync.ts`, the
- * looks in `SyncStatusView.tsx`; this connects them. Toasts tell the moments (§13.2).
+ * looks in `SyncStatusView.tsx` (the button) and the panel in
+ * `SyncPanelSection`; this connects them. Toasts tell the moments (§13.2).
  */
 
 function DbNotice() {
@@ -33,14 +36,4 @@ export function SyncStatus({ compact }: { compact?: boolean } = {}) {
       {typeof asking === "number" && <DiscardDialogView onClose={() => setAsking(null)} onConfirm={() => b.discard(asking)} />}
     </>}
     onToggle={() => setOpen((o) => !o)} onClosePanel={() => setOpen(false)} />;
-}
-
-function SyncPanelSection({ engine, status, down, onAsk }: { engine: NonNullable<ReturnType<typeof useSyncStatus>["engine"]>; status: NonNullable<ReturnType<typeof useSyncStatus>["status"]>; down: ReturnType<typeof useSyncStatus>["down"]; onAsk: (what: "reset" | number) => void }) {
-  const panel = useSyncPanel(engine, status);
-  return <SyncPanelView status={status} down={down} panel={panel} onAsk={onAsk} otherDevices={<OtherDevicesSection engine={engine} />} />;
-}
-
-function OtherDevicesSection({ engine }: { engine: NonNullable<ReturnType<typeof useSyncStatus>["engine"]> }) {
-  const o = useOtherDevices(engine);
-  return <OtherDevicesView devices={o.devices} now={o.now} />;
 }
