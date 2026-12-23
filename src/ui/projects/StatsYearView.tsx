@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { Bars } from "../charts/Charts";
 import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
-import home from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import { FigureView } from "./StatsFiguresView";
 import { StatsViewSwitchView } from "./StatsViewSwitchView";
 import s from "./projects.module.css";
@@ -41,8 +41,8 @@ export function StatsYearView({ y, year, now, years, at, used, active, canEdit, 
   const monthLabel = (m: string) => formatDate(m.slice(0, 7), "monthShort", locale, { year: year === null });
 
   return (
-    <div className={home.page}>
-      <main className={home.main} data-testid="stats-page">
+    <div className={frame.page}>
+      <main className={frame.main} data-testid="stats-page">
         <header className={s.pageHead}>
           <h1>{year === null ? t("statsAll") : t("statsYear", { year })}</h1>
           <span className={s.pageActions}>
@@ -88,7 +88,7 @@ export function StatsYearView({ y, year, now, years, at, used, active, canEdit, 
         <Card title={t("finishedIn", { n: y.finished.length })} meta={y.fastest ? t("fastest", { name: y.fastest.project.name, n: n(Math.round(y.fastest.perDay)) }) : null}
           actions={canEdit ? <Link href="/projects?new=done" className={buttonClass({ size: "sm" })} data-testid="add-finished">{t("addFinished")}</Link> : null}>
           {y.finished.length ? (
-            <div className={cx(home.grid, s.cardGrid)}>{y.finished.map(renderFinished)}</div>
+            <div className={cx(frame.grid, s.cardGrid)}>{y.finished.map(renderFinished)}</div>
           ) : <p className={ui.hint}>{t("noneFinished")}</p>}
         </Card>
 

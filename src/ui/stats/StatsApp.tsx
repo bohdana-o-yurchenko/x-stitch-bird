@@ -8,7 +8,7 @@ import { HomeFooter } from "../home/HomeHeader";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import { useIsAdmin } from "../account/useIsAdmin";
 import { Async } from "../common/Async";
-import home from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import s from "./stats.module.css";
 import { ButtonGroup, GroupItem, numClass, SearchField, Table, TableSkeleton, type Column, formatNumber } from "../kit";
 import { DateField } from "../common/DateField";
@@ -95,7 +95,7 @@ export default function StatsApp() {
     label: <>{label}{sort.key === key && <span aria-hidden> {sort.desc ? "↓" : "↑"}</span>}</>,
   });
   return (
-    <div className={home.page}>
+    <div className={frame.page}>
       <main className={s.main} data-testid="stats-page">
         <h1 className={s.title}>{t("title")}</h1>
         <p className={ui.hint}>{t("intro")}</p>

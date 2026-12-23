@@ -12,7 +12,7 @@ import { HomeHeader, type Section } from "./HomeHeader";
 import { PageToast } from "../common/PageToast";
 import { PhoneGate } from "../mobile/MobileSoon";
 import { useWarmAccount } from "./useWarmAccount";
-import s from "./home.module.css";
+import { frame } from "../common/pageFrame";
 
 /** The page of a menu a path is in: itself ("/projects/stats" → My stats), else its first part ("/projects/x" → projects). */
 function sectionOf(path: string): Section | null {
@@ -67,7 +67,7 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
   return (
     <Gate>
     <OpenSignIn value={openSignIn}>
-      <div className={s.shell}>
+      <div className={frame.shell}>
         <HomeHeader
           section={sectionOf(path)}
           user={user}
@@ -81,7 +81,7 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
           onSignedIn={leave ? () => router.push("/start?sign-in=1") : undefined}
           returnTo={leave ? `/${locale}/start?sign-in=1` : undefined}
         />
-        <div ref={scroller} className={s.scroller} data-page-scroller>
+        <div ref={scroller} className={frame.scroller} data-page-scroller>
           <PageGuard onSignIn={openSignIn}>{children}</PageGuard>
         </div>
         <PageToast />

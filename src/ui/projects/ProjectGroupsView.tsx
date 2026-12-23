@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { QUEUE_ORDER, type Project } from "@/core/projects/projects";
 import { cx } from "../common/widgets";
-import home from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import s from "./projects.module.css";
 import { Button, Card } from "../kit";
 import type { View, GroupBy } from "@/core/projects/queueGroups";
@@ -60,7 +60,7 @@ export function ProjectGroupsView({ q, list, view, by, item, dialogs }: {
             <Card title={g.title} meta={done ? String(g.items.length) : g.meta} flush={view === "list" && open && g.items.length > 0}
               actions={done ? <Button size="sm" aria-expanded={q.showDone} onClick={() => q.setShowDone(!q.showDone)}>{q.showDone ? t("hideDone") : t("showDone")}</Button> : null}>
               {!open ? null : view === "list" ? g.items.map((p, i) => item(p, i, g.items, d.movable))
-                : <div className={cx(home.grid, s.groupGrid)}>{g.items.map((p, i) => item(p, i, g.items, d.movable))}</div>}
+                : <div className={cx(frame.grid, s.groupGrid)}>{g.items.map((p, i) => item(p, i, g.items, d.movable))}</div>}
             </Card>
             {g.status && <span className={s.groupDrop} aria-hidden>→ {t(`status_${g.status}`)}</span>}
           </div>

@@ -1,4 +1,4 @@
-/* the head of a main page's list (SPEC §15.83); ruled off from what's above it only when something is (home.module.css) */
+/* the head of a main page's list (SPEC §15.83); ruled off from what's above it only when something is (page.module.css) */
 .head {
   display: flex;
   flex-wrap: wrap;

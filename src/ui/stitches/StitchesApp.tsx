@@ -15,7 +15,7 @@ import { SpecialDiagram } from "../common/SpecialDiagram";
 import { cx, ui } from "../common/widgets";
 import { SpecialEditor } from "../dialogs/key-entry/SpecialEditor";
 import { HomeFooter } from "../home/HomeHeader";
-import home from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import { PatternRow } from "../threads/ColourPanel";
 import panel from "../threads/colourPanel.module.css";
 import list from "../threads/threadList.module.css";
@@ -86,8 +86,8 @@ export default function StitchesApp() {
   };
 
   return (
-    <div className={home.page}>
-      <main className={cx(home.main, th.main)} data-testid="stitches-page">
+    <div className={frame.page}>
+      <main className={cx(frame.main, th.main)} data-testid="stitches-page">
         <div className={th.layout}>
           <Tree className={th.brandList} label={t("groups")} testId="stitch-groups"
             filters={

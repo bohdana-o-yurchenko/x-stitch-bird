@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { cx } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { Async } from "../common/Async";
-import home from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import { ProgressCard } from "./Progress";
 import { ProjectHeadSection } from "./ProjectHeadSection";
 import { MaterialsSection } from "./MaterialsSection";
@@ -31,8 +31,8 @@ export default function ProjectPage({ id }: { id: string }) {
   const back = <Link href="/projects" className={s.back}>{t("backToProjects")}</Link>;
   if (!p)
     return (
-      <div className={home.page}>
-        <main className={home.main}>
+      <div className={frame.page}>
+        <main className={frame.main}>
           {back}
           <Async data={projects.items} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachable")} skeleton={<ProjectSkeleton />}>
             {() => <Placeholder kind="notFound" size="sm" title={t("projectGone")} />}
@@ -61,8 +61,8 @@ export default function ProjectPage({ id }: { id: string }) {
   );
 
   return (
-    <div className={cx(home.page, s.fixedPage)}>
-      <main className={cx(home.main, s.wideMain, s.fixedMain)} data-testid="project-view">
+    <div className={cx(frame.page, s.fixedPage)}>
+      <main className={cx(frame.main, s.wideMain, s.fixedMain)} data-testid="project-view">
         {/* the way back: in the empty room left of the columns, else above the name */}
         <Link href="/projects" className={cx(s.back, s.backGutter)}>{t("backToProjects")}</Link>
         <div className={s.workspace}>

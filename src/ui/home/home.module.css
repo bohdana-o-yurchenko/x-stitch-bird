@@ -1,27 +1,3 @@
-/*
- * The main pages' frame (PagesShell): the bar, made once and kept from page to page, and under it the page, scrolling
- * on its own — the editor's body never scrolls; these pages do.
- */
-.shell {
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
-  color: var(--ink);
-}
-.scroller {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-}
-/* a page in it: its footer sits at the bottom even when the page is short */
-.page {
-  flex: 1 0 auto;
-  display: flex;
-  flex-direction: column;
-}
 
 /* the same bar as the editor's (common/appBar.module.css), so the pages read as one app */
 .top {
@@ -51,9 +27,6 @@
   background: var(--surface);
   font-weight: 600;
 }
-.spacer {
-  flex: 1;
-}
 /* the account's storage, in the bar by 👤: not on a narrow screen (it's in 👤 there) */
 @media (max-width: 1000px) {
   .barStorage.barStorage {
@@ -64,48 +37,6 @@
 :global(html:not([data-account="in"])) .ifSignedIn,
 :global(html[data-account="in"]) .ifSignedOut {
   display: none;
-}
-
-.main {
-  flex: 1 0 auto;
-  width: 100%;
-  box-sizing: border-box;
-  max-width: 1120px;
-  margin: 0 auto;
-  /* as much under the content as over it: the footer is sticky, so more would only make a page that fits scroll */
-  padding: 28px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-/* a main page's list ruled off from what's stacked above it (the card to continue, those in focus, a notice); a list
-   with nothing above it (beside the brands: Floss, Beads, Fabrics, Stitches) has neither the line nor its room — its
-   head level with the columns beside it */
-.main > * + section > [data-list-head] {
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-}
-
-/*
- * The picture fits inside the box whatever either's shape — whole, centred both ways, crisp stitches. Placed
- * absolutely: a percentage height doesn't resolve in a box sized by its aspect ratio, and the picture would overflow.
- */
-.preview img {
-  position: absolute;
-  inset: 7%;
-  width: 86%;
-  height: 86%;
-  object-fit: contain;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.16));
-}
-
-.kicker {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--accent);
 }
 
 .banner {
@@ -121,144 +52,6 @@
 .banner p {
   flex: 1;
   margin: 0;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
-  gap: 18px;
-}
-.card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.preview {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border-radius: 12px;
-  background: var(--panel);
-  border: 1px solid var(--line2);
-  overflow: hidden;
-  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
-}
-.preview:hover,
-.linkCard:hover .preview {
-  border-color: var(--ink);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-}
-/* a card that opens something: all of it (its name stretched over it), ⋯ on top */
-.linkCard {
-  position: relative;
-}
-.linkCard .name::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.linkCard [aria-haspopup="menu"],
-.linkCard [role="menu"] {
-  position: relative;
-  z-index: 1;
-}
-.linkCard .name:focus-visible {
-  outline: none;
-}
-.linkCard .name:focus-visible::after {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 12px;
-}
-/* the size, only while pointing at it */
-.size {
-  position: absolute;
-  bottom: 8px;
-  left: 8px;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 11.5px;
-  opacity: 0;
-  transition: opacity var(--dur-fast);
-}
-.preview:hover .size,
-.linkCard:hover .size {
-  opacity: 1;
-}
-/* how far it's stitched: a thin bar along the picture's foot */
-.bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
-}
-.bar > span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transform-origin: left;
-}
-.preview img.photo {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  image-rendering: auto;
-  filter: none;
-}
-/* a card picked in a picker */
-.picked .preview {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent);
-}
-button.preview {
-  font: inherit;
-  padding: 0;
-  cursor: pointer;
-  width: 100%;
-}
-.nameButton {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.cardSub {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 6px;
-  align-items: center;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.cardFoot {
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 8px 2px 0;
-}
-.cardText {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.name {
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-decoration: none;
 }
 .warn {
   color: var(--accent);
@@ -290,15 +83,6 @@ button.preview {
   min-width: 0;
   display: flex;
   flex-direction: column;
-}
-
-/* nothing yet */
-.emptyButtons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 14px;
 }
 
 @media (max-width: 720px) {
@@ -414,12 +198,10 @@ button.preview {
 }
 
 /* switching modes: the page and the tabs fade out, change, fade in — nothing jumps (SPEC §15.79) */
-:global(html[data-switching="out"]) .scroller,
 :global(html[data-switching="out"]) .sections {
   opacity: 0;
   transition: opacity var(--dur-fast) var(--ease-out);
 }
-:global(html[data-switching="in"]) .scroller,
 :global(html[data-switching="in"]) .sections {
   opacity: 1;
   transition: opacity var(--dur-base) var(--ease-out);
@@ -464,108 +246,6 @@ button.preview {
     transform: translateX(-50%);
     margin-left: 0;
   }
-}
-
-/* the editor, opened by an account that only stitches (SPEC §15.80): said plainly */
-
-/* the card on top of My designs and Projects (SPEC §15.83): a third of the width each */
-.topCards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-  gap: 16px;
-  margin-bottom: 8px;
-}
-.topCard {
-  position: relative;
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 12px 14px;
-  padding: 14px;
-  border: 1px solid var(--line2);
-  border-radius: 14px;
-  background: var(--panel);
-  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
-}
-.topCard:hover {
-  border-color: var(--ink);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-}
-.topPicture {
-  position: relative;
-  aspect-ratio: 1;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
-.topPicture img {
-  position: absolute;
-  inset: 6%;
-  width: 88%;
-  height: 88%;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-.topPicture img.photo {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  image-rendering: auto;
-}
-.topBody {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-.topBody p {
-  margin: 0;
-}
-.topHead {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-}
-.topTitle {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.topName {
-  color: var(--ink);
-  font-family: var(--font-serif), serif;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-.topSub {
-  color: var(--muted);
-  font-size: 12.5px;
-}
-/* all of the card opens it; what's clickable in it stays on top */
-.topName::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 14px;
-}
-.topCard :is(button, input, label, form, [role="menu"]),
-.topCard a:not(.topName) {
-  position: relative;
-  z-index: 1;
-}
-.topFoot {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
 }
 /* one look for notices: a card-like row */
 .banner {

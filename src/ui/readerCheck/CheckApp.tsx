@@ -11,7 +11,7 @@ import { useOpenSignIn } from "../home/PagesShell";
 import { showToast } from "../common/PageToast";
 import { Modal, cx } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
-import home from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import { CheckChart } from "./CheckChart";
 import { CheckList } from "./CheckList";
 import { CheckResults } from "./CheckResults";
@@ -182,11 +182,11 @@ export default function CheckApp() {
   if (!runs) return null;
 
   return (
-    <div className={cx(home.page, s.page)}>
+    <div className={cx(frame.page, s.page)}>
       <main className={s.main} data-testid="reader-check">
         <section className={s.intro}>
           <div>
-            <p className={home.kicker}>{t("kicker")}</p>
+            <p className={frame.kicker}>{t("kicker")}</p>
             <h1>{t("title")}</h1>
             <p className={s.lead}>{t("lead")}</p>
           </div>
@@ -235,7 +235,7 @@ export default function CheckApp() {
               </div>
               <span>{t("progress", { done, total: sum.total })}</span>
             </div>
-            <span className={home.spacer} />
+            <span className={frame.spacer} />
             <Button disabled={!done} onClick={() => setResultsOpen(true)} testId="check-results">{t("results")}</Button>
             <Button variant="ghost" disabled={!done} onClick={() => setConfirm("clear")} testId="check-clear">{t("clear")}</Button>
             {store?.many && saved && <Button variant="dangerText" onClick={() => void remove()}>{t("delete")}</Button>}

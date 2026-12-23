@@ -10,7 +10,7 @@ import { BUILT_IN_THREAD_BRANDS } from "@/core/pattern/brands";
 import type { CustomColor } from "@/core/pattern/types";
 import { Modal, cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
-import home from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import type { StashItem } from "@/core/stash/stash";
 import { EmptyPanel } from "./EmptyPanel";
 import { EmptyState } from "../common/EmptyState";
@@ -54,8 +54,8 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
   const ts = useTranslations("stash");
   const { lib, threads, failed, setFailed, builtIn, brand, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, stash, stashWords, noteFor, dot, stashByRef, stocks, wants, family, setFamily, setSeries, uses, stashSets, stitching, byPatterns, ownOnly, shownView, manager, shopping, orderReady, stashComing, editing, setEditing, brandAction, setBrandAction, loadOwn, mine, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickedItem, pool, wide, patternOf, setSheetOpen, panelShown, show, pickBrand, clearFilters, ownOf, save, remove, renameBrand, deleteBrand, brandChoices, byStash } = inv;
   return (
-    <div className={cx(home.page, s.page)}>
-      <main className={cx(home.main, s.main)}>
+    <div className={cx(frame.page, s.page)}>
+      <main className={cx(frame.main, s.main)}>
           <div className={s.layout}>
             <MaterialsNav
               quick={[
@@ -108,7 +108,7 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
                     </button>
                   )}
                 </div>
-                <span className={home.spacer} />
+                <span className={frame.spacer} />
                 {/* on a phone the series aren't a branch of the brands: a choice here */}
                 {branches.length > 0 && (
                   <Select size="md" className={s.seriesSelect} label={t("series")} value={inSeries ?? ""} onChange={(v) => setSeries(v || null)}>
@@ -131,7 +131,7 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
                 <EmptyState testId="list-empty"
                   title={ownOnly && threads && !mine.length ? t("emptyTitle") : byPatterns && !usedCount ? t("noneInPatterns") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : t("noMatch")}
                   hint={ownOnly && threads && !mine.length ? t(kind === "thread" ? "empty" : "emptyBeads") : t("noMatchHint")}>
-                  <div className={home.emptyButtons}>
+                  <div className={frame.emptyButtons}>
                     <Button onClick={clearFilters}>{t("clearFilters")}</Button>
                   </div>
                 </EmptyState>

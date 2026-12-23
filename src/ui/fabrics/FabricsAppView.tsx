@@ -6,7 +6,7 @@ import { FAMILIES, FAMILY_HEX } from "@/core/catalog/colourInfo";
 import { fabricTitle, FABRIC_MAKERS, type Fabric } from "@/core/fabrics/fabrics";
 import { cx } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
-import home from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import type { FabricStash } from "@/core/stash/stash";
 import { FabricStockRow } from "../stash/StockRows";
 import { noFabricStock } from "@/core/stash/views";
@@ -45,8 +45,8 @@ export function FabricsAppView({ fab }: { fab: FabricsPage }) {
   const ts = useTranslations("stash");
   const { own, failed, setFailed, maker, setMaker, setArticle, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, usedCount, usedIds, patternOf, lib, stashFilter, setStashFilter, plan, stash, stashWords, noteFor, dot, piecesByRef, stocks, projectNames, wants, family, setFamily, editing, setEditing, wide, setSheetOpen, loadOwn, all, stashSets, stitching, byStash, ownOnly, shownView, shopping, orderReady, stashComing, quickOn, makers, articlesOf, inArticle, shown, pickedItem, panelShown, show, clearFilters, save, remove, fieldsOf, blank } = fab;
   return (
-    <div className={cx(home.page, s.page)}>
-      <main className={cx(home.main, s.main)}>
+    <div className={cx(frame.page, s.page)}>
+      <main className={cx(frame.main, s.main)}>
         <div className={s.layout}>
           <MaterialsNav
             testId="fabric-makers"
@@ -93,7 +93,7 @@ export function FabricsAppView({ fab }: { fab: FabricsPage }) {
                   <button key={f} type="button" className={cx(s.family, family === f && s.on)} style={{ background: FAMILY_HEX[f] }} title={tt(`family_${f}`)} aria-label={tt(`family_${f}`)} aria-pressed={family === f} onClick={() => setFamily(family === f ? null : f)} />
                 ))}
               </div>
-              <span className={home.spacer} />
+              <span className={frame.spacer} />
               <Select size="md" label={tt("sort")} value={sort} onChange={(v) => setSort(v as InventorySort)}>
                 {SORTS.map((o) => <option key={o} value={o}>{tt(`sort_${o}`)}</option>)}
               </Select>
@@ -107,7 +107,7 @@ export function FabricsAppView({ fab }: { fab: FabricsPage }) {
                 <EmptyState testId="list-empty"
                   title={ownOnly && own && !own.length ? t("emptyOwnTitle") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : tt("noMatch")}
                   hint={ownOnly && own && !own.length ? t("emptyOwn") : tt("noMatchHint")}>
-                  <div className={home.emptyButtons}>
+                  <div className={frame.emptyButtons}>
                     <Button onClick={clearFilters}>{tt("clearFilters")}</Button>
                   </div>
                 </EmptyState>

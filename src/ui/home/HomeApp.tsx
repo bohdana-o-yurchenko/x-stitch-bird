@@ -25,6 +25,7 @@ import { PdfPatternIntro } from "../dialogs/simpleDialogs";
 import { HomeFooter } from "./HomeHeader";
 import { Tile, TopCard, TopCards, usePreview } from "../common/Tiles";
 import { useChoice } from "../hooks/useChoice";
+import { frame } from "../common/pageFrame";
 import s from "./home.module.css";
 import { Button, buttonClass, Card, cx, controlClass, fieldClass, iconButtonClass, Menu, Preview, RowsSkeleton, SearchField, Select, TileGridSkeleton, formatAgo, formatNumber } from "../kit";
 import { NAME } from "@/core/text/limits";
@@ -106,16 +107,16 @@ export default function HomeApp() {
   // signed out there is only the editor (SPEC §15.39); until the one to continue is known, nothing (it comes first)
   if (!allowed || current === undefined) return null;
   return (
-    <div className={s.page}>
+    <div className={frame.page}>
 
-      <main className={s.main}>
+      <main className={frame.main}>
         {current && currentItem && (
           // the same card as Projects' in focus (SPEC §15.83)
           <TopCards>
             <TopCard href={EDITOR} src={current.preview} title={current.name} label={t("continueTo", { name: current.name })} sub={t("continue")} testId="home-continue"
               foot={<>
                 <Link href={EDITOR} className={buttonClass({ variant: "primary" })}>{t("continueButton")}</Link>
-                <span className={s.spacer} />
+                <span className={frame.spacer} />
                 <PatternMenu p={currentItem} onlyHere={signedIn && currentItem.where === "browser"} isCurrent {...actions} />
               </>}>
               <PatternLine p={currentItem} lib={lib} />
@@ -159,7 +160,7 @@ export default function HomeApp() {
                 {(sort === "designer" ? byDesigner(shown, t("noDesigner")) : [{ key: "", title: null, items: shown }]).map((g) => {
                   const list = view === "list"
                     ? <div className={g.title ? undefined : listRowsClass}>{g.items.map((p) => <PatternRow key={p.id} p={p} onlyHere={p.where === "browser"} {...actions} />)}</div>
-                    : <div className={s.grid}>{g.items.map((p) => <PatternCard key={p.id} p={p} onlyHere={p.where === "browser"} {...actions} />)}</div>;
+                    : <div className={frame.grid}>{g.items.map((p) => <PatternCard key={p.id} p={p} onlyHere={p.where === "browser"} {...actions} />)}</div>;
                   return g.title ? <Card key={g.key} title={g.title} meta={String(g.items.length)} flush={view === "list"} testId="designer-group">{list}</Card> : <div key={g.key}>{list}</div>;
                 })}
               </div>
@@ -176,7 +177,6 @@ export default function HomeApp() {
 }
 
 const VIEWS = ["gallery", "list"] as const;
-
 
 /** "2 hours ago", in the page's language. */
 function useAgo(time: number): string {
@@ -279,7 +279,7 @@ function NewButtons({ lib }: { lib: Library }) {
   const t = useTranslations("home");
   const go = useStarts(lib);
   return (
-    <div className={s.emptyButtons}>
+    <div className={frame.emptyButtons}>
       {go.dialog}
       <Button variant="primary" onClick={go.blank}>{t("newBlank")}</Button>
       <Button onClick={() => void go.picture()}>{t("newPicture")}</Button>

@@ -10,7 +10,7 @@ import { Modal, cx, ui } from "../common/widgets";
 import { ColourRows } from "./ColourRows";
 import { useOwnColours } from "./useOwnColours";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
-import home from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import { usePreview } from "../common/Tiles";
 import { CountSelect } from "../common/base";
 import { PatternPick } from "./PatternPick";
@@ -239,7 +239,7 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
                 </Checkbox>
               )}
             </div>
-            <div className={cx(home.grid, s.pickGrid)} data-testid="pick-patterns">
+            <div className={cx(frame.grid, s.pickGrid)} data-testid="pick-patterns">
               {shown.map((p) => <PatternPick key={p.id} lib={lib} p={p} coverage={coverage?.get(p.id)} picked={picked?.id === p.id} onPick={() => {
                 setPicked(p);
                 setMaker(p.designer ?? "");

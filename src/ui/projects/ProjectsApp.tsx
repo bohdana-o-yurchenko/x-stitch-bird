@@ -6,7 +6,7 @@ import { ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { EmptyState } from "../common/EmptyState";
 import { ListHead, listSearchClass, ViewSwitch } from "../common/ListHead";
-import home from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import { TopCards } from "../common/Tiles";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { QueueIntro } from "./QueueIntro";
@@ -30,8 +30,8 @@ export default function ProjectsApp() {
   const newMenu = canEdit && <Button variant="primary" onClick={() => setAdding({})}>{t("add")}</Button>;
 
   return (
-    <div className={home.page}>
-      <main className={home.main} data-testid="projects-page">
+    <div className={frame.page}>
+      <main className={frame.main} data-testid="projects-page">
         {!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
 
         {!ready ? (
@@ -48,7 +48,7 @@ export default function ProjectsApp() {
         {list && !list.length ? (
           <EmptyState testId="projects-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
             {canEdit && (
-              <div className={home.emptyButtons}>
+              <div className={frame.emptyButtons}>
                 <Button variant="primary" onClick={() => setAdding({})} testId="project-add">{t("add")}</Button>
               </div>
             )}

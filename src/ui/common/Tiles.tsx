@@ -5,7 +5,7 @@ import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { Link } from "@/i18n/navigation";
 import { cx } from "./widgets";
-import s from "../home/home.module.css";
+import s from "./page.module.css";
 
 type Href = React.ComponentProps<typeof Link>["href"];
 

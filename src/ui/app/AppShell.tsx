@@ -3,7 +3,7 @@
 import { HomeHeader } from "../home/HomeHeader";
 import { RowsSkeleton, Skeleton, TopBar } from "../kit";
 import { PhoneGate } from "../mobile/MobileSoon";
-import s from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import shell from "./appShell.module.css";
 
 const nothing = () => {};
@@ -20,10 +20,10 @@ export function AppShell() {
   return (
     <PhoneGate>
     <div data-testid="app-shell" className={shell.both}>
-      <div className={`${s.shell} ${shell.laptop}`}>
+      <div className={`${frame.shell} ${shell.laptop}`}>
         <HomeHeader section={null} user={null} pending signInOpen={false} setSignInOpen={nothing} />
-        <div className={s.scroller}>
-          <main className={s.main} aria-busy="true">
+        <div className={frame.scroller}>
+          <main className={frame.main} aria-busy="true">
             <Skeleton shape="line" width={180} height={22} />
             <RowsSkeleton rows={5} thumb={52} height={68} />
           </main>

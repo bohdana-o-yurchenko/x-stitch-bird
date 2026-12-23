@@ -9,7 +9,7 @@ import { NotFound } from "../common/NotFound";
 
 import { Bird } from "../common/EmptyState";
 import { HomeFooter } from "../home/HomeHeader";
-import home from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import { useHomePath, useVisitor } from "./useVisitor";
 import { Button, buttonClass, Placeholder } from "../kit";
 
@@ -88,8 +88,8 @@ export function NotForYou({ role, title, body }: { role: "design" | "stitch"; ti
 
 function Notice({ testId, title, body, children }: { testId: string; title: string; body: string; children: React.ReactNode }) {
   return (
-    <div className={home.page}>
-      <main className={home.main}>
+    <div className={frame.page}>
+      <main className={frame.main}>
         <Placeholder kind="notFound" art={<Bird />} title={title} hint={body} testId={testId}>{children}</Placeholder>
       </main>
       <HomeFooter />

@@ -16,6 +16,7 @@ import { SOURCE_URL } from "../common/source";
 import { AppBrand } from "../common/AppBrand";
 import appBar from "../common/appBar.module.css";
 import { cx } from "../common/widgets";
+import { frame } from "../common/pageFrame";
 import s from "./home.module.css";
 
 type User = { email: string; name?: string } | null;
@@ -130,7 +131,7 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
         <nav className={cx(s.sections, pending && s.ifSignedOut)} aria-label={t("nav")}>{OPEN_TABS.map((id) => tab(id, true))}</nav>
       )}
       {showToEditor && <EditorLink className={cx(pending && s.ifSignedOut)} />}
-      <span className={s.spacer} />
+      <span className={frame.spacer} />
       <SyncStatus />
       {(!!user || pending) && <StorageMeter signedIn={!!user} className={cx(s.barStorage, pending && s.ifSignedIn)} />}
       <PagesMenu />

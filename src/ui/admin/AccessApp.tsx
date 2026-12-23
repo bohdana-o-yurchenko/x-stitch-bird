@@ -10,7 +10,7 @@ import { useSignedInOnly } from "../account/useSignedInOnly";
 import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { Async } from "../common/Async";
-import home from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import s from "./access.module.css";
 import { Button, ButtonGroup, Checkbox, controlClass, GroupItem, RowsSkeleton, SearchField } from "../kit";
 import { DateField } from "../common/DateField";
@@ -56,7 +56,7 @@ export default function AccessApp() {
   if (!allowed || !admin) return null;
   const me = session?.user?.id ?? null;
   return (
-    <div className={home.page}>
+    <div className={frame.page}>
       <main className={s.main} data-testid="access-page">
         <h1 className={s.title}>{t("title")}</h1>
         <p className={ui.hint}>{t("intro")}</p>

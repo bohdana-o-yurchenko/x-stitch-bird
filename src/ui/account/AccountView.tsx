@@ -7,7 +7,7 @@ import { ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { EditorLink } from "../nav/EditorLink";
 import { PlanCard, UsageCard } from "./UsageCardsView";
-import home from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import s from "./accountPage.module.css";
 import { Button, Card, CardSkeleton } from "../kit";
 import type { RoomNow } from "../common/usage";
@@ -35,7 +35,7 @@ export function AccountView({ user, deleted, usage, usageFailed, since, deleteDi
 }) {
   const t = useTranslations("accountPage");
   return (
-    <div className={home.page}>
+    <div className={frame.page}>
       <div className={s.layout}>
         <nav className={s.nav} aria-label={t("nav")}>
           {SECTIONS.map((id) => (

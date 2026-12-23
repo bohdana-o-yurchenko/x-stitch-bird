@@ -7,7 +7,7 @@ import type { monthStats } from "@/core/projects/stats";
 import { Link } from "@/i18n/navigation";
 import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
-import home from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import { monthName } from "./StatsMonthView";
 import { FigureView } from "./StatsFiguresView";
 import { StatsViewSwitchView } from "./StatsViewSwitchView";
@@ -34,8 +34,8 @@ export function StatsMonthPageView({ month, m, now, prev, next, calendar, render
   const title = t("statsMonth", { month: name, year: month.slice(0, 4) });
   const bestDay = m.best ? formatDate(m.best.day, "dayShort", locale) : null;
   return (
-    <div className={home.page}>
-      <main className={home.main} data-testid="stats-page">
+    <div className={frame.page}>
+      <main className={frame.main} data-testid="stats-page">
         <header className={s.pageHead}>
           <h1>{title.charAt(0).toLocaleUpperCase(locale) + title.slice(1)}</h1>
           <span className={s.pageActions}>
@@ -66,7 +66,7 @@ export function StatsMonthPageView({ month, m, now, prev, next, calendar, render
 
         {m.finished.length > 0 && (
           <Card title={t("finishedIn", { n: m.finished.length })}>
-            <div className={cx(home.grid, s.cardGrid)}>{m.finished.map(renderFinished)}</div>
+            <div className={cx(frame.grid, s.cardGrid)}>{m.finished.map(renderFinished)}</div>
           </Card>
         )}
       </main>

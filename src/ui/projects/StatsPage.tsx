@@ -1,6 +1,6 @@
 "use client";
 
-import home from "../home/home.module.css";
+import { frame } from "../common/pageFrame";
 import s from "./projects.module.css";
 import { AsyncView, CardSkeleton, Skeleton, TileGridSkeleton } from "../kit";
 import { StatsMonthSection, StatsYearSection } from "./StatsSection";
@@ -15,8 +15,8 @@ export default function StatsPage({ year: param }: { year: string | null }) {
   if (!st.allowed) return null;
   if (!st.ready)
     return (
-      <div className={home.page}>
-        <main className={home.main}>
+      <div className={frame.page}>
+        <main className={frame.main}>
           <AsyncView data={null} skeleton={
             <div className={s.statsSkeleton}>
               <Skeleton shape="line" width="30%" height={30} />

@@ -1,4 +1,4 @@
-/* projects (SPEC §15.71–15.72): the page frame and cards are My patterns' (home.module.css); here what's their own */
+/* projects (SPEC §15.71–15.72): the page frame and cards are the pages' own (common/page.module.css); here what's their own */
 
 .back {
   align-self: flex-start;

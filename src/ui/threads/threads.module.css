@@ -250,7 +250,7 @@
 /*
  * From 720 px the page itself doesn't scroll: it takes just the room under the bar, and the brands, the list and the
  * panel each scroll on their own.
- * `.page.page` / `.main.main`: these override home.module.css's .page and .main on the same elements, whichever
+ * `.page.page` / `.main.main`: these override page.module.css's .page and .main on the same elements, whichever
  * stylesheet a production build happens to load last (it loaded home's last, and the whole page scrolled).
  */
 @media (min-width: 720px) {
