@@ -1364,7 +1364,7 @@ state in one object. After 7.1, 7.8 and 7.9 run `pnpm test:perf` before and afte
 
 | Task | What | Size · model | Commit | Done | Notes |
 |---|---|---|---|---|---|
-| 7.1 | The key | M · sonnet-high | | | |
+| 7.1 | The key | M · sonnet-high | | 2026-12-23 | check: 2139 pass; editor + dialogs + looks: 194 pass (0 pixels); Done when: `thin` (`logic` 335 → 326). The rows are `common/KeyRow`, which got `actions`, `tooltip`, `textTestId`; the sort list reaches the view in the view model (a view may only import types from a hook). Start of the phase: e2e 394 passed, 27 skipped; 92 pictures recorded; `logic` 335; perf draw 15 / 15 ms, hover 19 / 21 ms, pan 19 / 22 ms (median, 500×650 / 1000×1000), zoom 66 ms a step |
 | 7.2 | Current tool, status bar | M · sonnet-medium | | | |
 | 7.3 | Checks, versions, info, materials | M · sonnet-medium | | | |
 | 7.4 | Totals, fabric, grid, photo, references | M · sonnet-medium | | | |
