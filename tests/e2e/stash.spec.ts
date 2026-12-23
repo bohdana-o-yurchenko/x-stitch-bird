@@ -98,6 +98,12 @@ test("a colour put on the list from the Stash view is in Ordering, and Ordered m
   await expect.poll(() => account.server.items("stash").get("stash:dmc:310"), { timeout: 15_000 }).toMatchObject({ ordered: { skeins: 2 } });
   // ordered: off the list by hand
   await expect.poll(() => account.server.items("want").size).toBe(0);
+  // the amount on its way changed in a dialog, whose button has its word
+  const way = page.getByTestId("order-way").getByTestId("order-row");
+  await way.hover();
+  await way.getByRole("button", { name: "More for DMC 310" }).click();
+  await page.getByRole("menuitem", { name: "Change the amount…" }).click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Save", exact: true })).toBeVisible();
 });
 
 test("a fabric's note is the fabric's, not a piece's: one field, with or without pieces", async ({ page, context }) => {

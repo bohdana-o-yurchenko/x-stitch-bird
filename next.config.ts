@@ -12,6 +12,9 @@ const buildId = (process.env.XBIRD_BUILD_ID ||= process.env.VERCEL_GIT_COMMIT_SH
 
 // CSS is grouped by what imports what (`graph`), not by size: by size, a moved file could make a page load the kit's
 // styles after the app's, and the many overrides that win only by coming later stopped applying (refactor task 3.1)
-const nextConfig: NextConfig = { experimental: { cssChunking: "graph" }, generateBuildId: () => buildId, env: { NEXT_PUBLIC_APP_VERSION: version, NEXT_PUBLIC_BUILD_ID: buildId } };
+const nextConfig: NextConfig = { experimental: { cssChunking: "graph" }, generateBuildId: () => buildId, env: { NEXT_PUBLIC_APP_VERSION: version, NEXT_PUBLIC_BUILD_ID: buildId },
+  // the old address of the shopping list (SPEC §15.84): its page is gone, the list is in Floss. Here, not in the page: a
+  // redirect from a page drawn on its first visit answered with a doubled address
+  redirects: async () => [{ source: "/:locale(en|uk)/projects/buy", destination: "/:locale/threads", permanent: false }] };
 
 export default createNextIntlPlugin("./src/i18n/request.ts")(nextConfig);

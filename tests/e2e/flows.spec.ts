@@ -118,6 +118,13 @@ test("signing in by email: back from fetching the code in another tab, the dialo
   await expect(page.getByTestId("sign-in-code")).toBeVisible();
 });
 
+test("the old shopping address leads to Floss", async ({ page }) => {
+  for (const locale of ["en", "uk"]) {
+    await page.goto(`/${locale}/projects/buy`);
+    await expect(page).toHaveURL(new RegExp(`/${locale}/threads$`));
+  }
+});
+
 test("the main pages share one bar: from tab to tab it stays put, only the page under it changes", async ({ page }) => {
   // signed in, as far as the pages can tell (the account itself isn't asked)
   const now = new Date().toISOString();

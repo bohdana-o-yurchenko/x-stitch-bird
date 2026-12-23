@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AppRoot } from "@/ui/app/AppRoot";
 import { APP_PATHS, appPageAt, NOT_INDEXED, TITLES, titleOf } from "@/ui/app/titles";
@@ -24,8 +24,6 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/[...path
 export default async function AppPage({ params }: PageProps<"/[locale]/[...path]">) {
   const { locale, path } = await params;
   setRequestLocale(locale);
-  // the shopping list moved to a page of its own (SPEC §15.84)
-  if (path.join("/") === "projects/buy") redirect(`/${locale}/shopping`);
   if (!appPageAt(path)) notFound();
   return <AppRoot />;
 }
