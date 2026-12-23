@@ -1231,7 +1231,20 @@ All by R1. Dialogs keep their name, props and buttons.
 | 6.7 | PDF chart | M · opus-high | c73e4e3 | 2026-12-23 | check: 2111 pass; pickers + dialogs + flows + looks + editor: 245 pass (0 pixels; the PDF chart itself has no picture); Done when: 51 lines, not in the logic baseline (`logic` 398 → 394), none of the new `.tsx` in it. The key step's own state is `useKeyStep`, in `usePdfChart.ts`: it starts anew each time the step is shown, as before. `pdfChart.module.css` moved to `pdf-chart/`, unchanged. The names and colours of threads stay in `KeyStep`; `ChartPreview` keeps its canvas drawing |
 | 6.8 | The key form | M · opus-high | f898f93 | 2026-12-23 | check: 2131 pass; dialogs + pickers + editor + flows + looks: 245 pass (0 pixels), the built CSS byte for byte the same; Done when: `thin`, the longest file is `keyEntryDraft.ts`, 243 lines (`logic` 394 → 362). The rules and their 20 tests are in this same commit, not one of their own. The draft's functions that were already in `editor/actions/keyEntries.ts` moved to `core/pattern/keyEntryDraft.ts`; the editor keeps one-line versions that take `ed`, for `commitEntry` and its tests (unchanged). `SymbolPicker`'s canvas of a line style is `useLineSample.ts`. Left for 6.9: `BlendFinder`, `SpecialPicker` |
 | 6.9 | Own stitches, symbols, blends | M · sonnet-high | 4e30ab2 | 2026-12-23 | check: 2139 pass; dialogs + editor + pickers + looks: 212 pass, flows: 33 pass (0 pixels), the built CSS byte for byte the same; Done when: none of them in the logic baseline (`logic` 362 → 355). `SpecialPicker`, `BlendFinder` and `SpecialDrawDialog` are each a hook and a view; `SpecialEditor` and `SymbolDrawer` had no logic of the editor, only their rules moved to `core/specials/draw.ts` and `core/symbols/shapeDraw.ts`. Left: `SpecialEditor` is still 282 lines (in the `long` list) |
-| 6.10 | The rest of the dialogs | M · sonnet-medium | | 2026-12-23 | check: 2139 pass; dialogs + liveConflict + flows + editor + looks: 230 pass (0 pixels), the built CSS byte for byte the same; Done when: only `dialogs/DialogHost.tsx` left in the logic baseline (`logic` 355 → 335). `ImageImport`, `PdfPage`, `KeepPattern` and `LiveConflict` are each a hook and a view. `DialogHost` stays one file: a view of it would import the dialogs it picks between. `PdfViewer` and `ChangelogDialog` had nothing of the editor and are unchanged. The one store write of `KeepPattern` moved with it to `useKeepPattern.ts` |
+| 6.10 | The rest of the dialogs | M · sonnet-medium | 524eac5 | 2026-12-23 | check: 2139 pass; dialogs + liveConflict + flows + editor + looks: 230 pass (0 pixels), the built CSS byte for byte the same; Done when: only `dialogs/DialogHost.tsx` left in the logic baseline (`logic` 355 → 335). `ImageImport`, `PdfPage`, `KeepPattern` and `LiveConflict` are each a hook and a view. `DialogHost` stays one file: a view of it would import the dialogs it picks between. `PdfViewer` and `ChangelogDialog` had nothing of the editor and are unchanged. The one store write of `KeepPattern` moved with it to `useKeepPattern.ts` |
+
+**"Releasable when", checked 2026-12-23** (on 524eac5):
+
+| Line | State |
+|---|---|
+| All of e2e passes | done: `pnpm exec playwright test` 394 passed, 27 skipped, 0 failed (the phase's start: 375 passed, 27 skipped; the 19 more are `dialogs.spec`) |
+| Looks unchanged | done: the pictures recorded at the phase's start, 0 pixels different. **No picture** of Straighten, PDF chart, Image import, PDF page, Keep pattern, the two-versions question, the file questions, PDF notices, the special editor, the symbol drawer: e2e only, or unit-tested rules |
+
+`pnpm check` 2139 pass, 1 skipped. Over the phase: `logic` 451 → 335, `long` 4942 → 3286, no other baseline number
+changed, 45 `eslint-disable` before and after, no line of a test removed.
+
+**Open:** the person hasn't seen 6.4's visible change (Replace with 8 or 9 entries is a plain list) · `SpecialEditor` is
+still 282 lines and `DialogHost` still in the `logic` list · nothing is pushed or released.
 
 Ready to paste after `/goal `:
 
