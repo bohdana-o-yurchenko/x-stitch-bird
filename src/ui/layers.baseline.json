@@ -121,7 +121,7 @@
  },
  "long": {
   "common/useSync.ts": 307,
-  "dialogs/PdfChartDialog.tsx": 446,
+  "dialogs/PdfChartDialog.tsx": 359,
   "dialogs/PrintDialog.tsx": 283,
   "dialogs/StraightenDialog.tsx": 259,
   "dialogs/key-entry/KeyEntryForm.tsx": 451,

@@ -1,21 +1,22 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { BEAD_CATALOGUES, THREAD_CATALOGUES, byNumber, libraryColor, matchesQuery } from "@/core/catalog/catalog";
+import { libraryColor } from "@/core/catalog/catalog";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import type { PdfContent } from "@/core/formats/pdfChart/content";
 import type { KeyThread } from "@/core/formats/pdfChart/key";
-import { paletteId, parsePaletteId, type PaletteColour } from "@/core/formats/pdfChart/palette";
+import { parsePaletteId } from "@/core/formats/pdfChart/palette";
 import type { ChartRead, SampleBox } from "@/core/formats/pdfChart/read";
 import { allSettled, settledRead, type ChartChoice } from "@/editor/actions/pdfChart";
 import { renderPdfPage } from "@/platform/pdf";
 import { Modal, cx, ui } from "../common/widgets";
 import { useCommand, useEditor } from "../hooks/editor";
 import { PdfViewer, type PdfPlace } from "./PdfViewer";
+import { ThreadSearch } from "./pdf-chart/ThreadSearch";
+import type { Others } from "./pdf-chart/useThreadSearch";
 import s from "./pdfChart.module.css";
-import { AsyncView, Button, Checkbox, Chip, controlClass, Radio, Skeleton, Tabs } from "../kit";
-import { CODE, NAME } from "@/core/text/limits";
+import { AsyncView, Button, Checkbox, Radio, Skeleton, Tabs } from "../kit";
 
 /*
  * Another app's PDF chart, read (SPEC §15.48): the steps settle what the reader couldn't — which grids make up the
@@ -24,12 +25,6 @@ import { CODE, NAME } from "@/core/text/limits";
  */
 
 type Step = "grids" | "faded" | "key" | "done";
-
-/** The kinds of floss the other rows of the key use: brands, or the numbered organizer. */
-interface Others {
-  brands: Set<"thread" | "bead">;
-  organizer: Set<"thread" | "bead">;
-}
 
 const hexOf = (id: string | undefined) => (id ? (parsePaletteId(id)?.hex ?? libraryColor(id)?.hex) : undefined);
 const label = (e: ColorEntry | undefined) => (e ? `${e.brand} ${e.code}` : "?");
@@ -247,88 +242,6 @@ function ChartPreview({ read, colours, lineColours, picked, fadedEmpty }: { read
     }
   }, [read, colours, lineColours, picked, fadedEmpty]);
   return <canvas ref={canvas} className={s.preview} data-testid="pdf-chart-preview" />;
-}
-
-/**
- * Threads or beads to choose from: a brand's catalogue, searched by number or name — or, for floss that is in no brand
- * here, a colour of the numbered organizer: a number and an approximate colour (SPEC §15.52). Either / or: where the
- * other rows use brands there's no organizer, where they use the organizer there are no brands (`others`).
- */
-function ThreadSearch({ kinds, near, taken, others, onPick }: { kinds: ("thread" | "bead")[]; near: string | null; taken: PaletteColour[]; others: Others; onPick: (t: KeyThread) => void }) {
-  const t = useTranslations("pdfChart");
-  const [kind, setKind] = useState(kinds[0]!);
-  const [ownPick, setOwn] = useState(false);
-  const organizerOnly = others.organizer.has(kind) && !others.brands.has(kind);
-  const brandsOnly = others.brands.has(kind) && !others.organizer.has(kind);
-  const own = ownPick || organizerOnly;
-  const used = new Set(taken.filter((c) => c.kind === kind).map((c) => c.code.toLowerCase()));
-  let next = 1;
-  while (used.has(String(next))) next++;
-  const [code, setCode] = useState(String(next));
-  const [hex, setHex] = useState(near && /^#[0-9a-f]{6}$/i.test(near) ? near : "#7A9CC6");
-  const catalogues = kind === "thread" ? THREAD_CATALOGUES : BEAD_CATALOGUES;
-  const [brand, setBrand] = useState(Object.keys(catalogues)[0]!);
-  const list = catalogues[brand] ?? catalogues[Object.keys(catalogues)[0]!]!;
-  const [query, setQuery] = useState("");
-  const shown = useMemo(() => [...list].filter((e) => !query.trim() || matchesQuery(e, query.trim())).sort(byNumber).slice(0, 80), [list, query]);
-  // the colour the PDF fills its cells with: the nearest of the brand's
-  const closest = useMemo(() => {
-    if (!near) return null;
-    const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-    const [r, g, b] = rgb(near);
-    return list.reduce<{ e: ColorEntry; d: number } | null>((best, e) => {
-      const [r2, g2, b2] = rgb(e.hex);
-      const d = (r! - r2!) ** 2 + (g! - g2!) ** 2 + (b! - b2!) ** 2;
-      return !best || d < best.d ? { e, d } : best;
-    }, null)?.e;
-  }, [near, list]);
-  const pick = (e: ColorEntry) => onPick({ kind: e.kind === "bead" ? "bead" : "thread", ids: [e.id] });
-  return (
-    <div className={s.search} data-testid="pdf-chart-search">
-      <div className={s.tabs}>
-        {kinds.length > 1 && kinds.map((k) => (
-          <Chip key={k} size="sm" pressed={k === kind} onClick={() => { setKind(k); setBrand(Object.keys(k === "thread" ? THREAD_CATALOGUES : BEAD_CATALOGUES)[0]!); setOwn(false); }}>{t(k)}</Chip>
-        ))}
-        {kinds.length > 1 && <span className={s.sep} />}
-        {!organizerOnly && Object.keys(catalogues).map((b) => (
-          <Chip key={b} size="sm" pressed={!own && b === brand} onClick={() => { setBrand(b); setOwn(false); }}>{b}</Chip>
-        ))}
-        {!brandsOnly && <Chip size="sm" pressed={own} testId="pdf-chart-palette-tab" onClick={() => setOwn(true)}>{t("palette")}</Chip>}
-      </div>
-      {own && (
-        <form
-          className={s.palette}
-          data-testid="pdf-chart-palette"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (code.trim()) onPick({ kind, ids: [paletteId({ kind, code, hex })] });
-          }}
-        >
-          <p className={ui.hint}>{t("paletteHint")}</p>
-          <div className={s.paletteRow}>
-            <label>{t("paletteNumber")}<input className={controlClass()} autoFocus required maxLength={CODE} value={code} onChange={(e) => setCode(e.target.value)} /></label>
-            <label>{t("paletteColour")}<input type="color" value={hex} onChange={(e) => setHex(e.target.value.toUpperCase())} /></label>
-            <Button type="submit" variant="primary">{t("paletteUse")}</Button>
-          </div>
-        </form>
-      )}
-      {!own && <input className={controlClass()} autoFocus maxLength={NAME} placeholder={t("searchPlaceholder")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && shown[0] && pick(shown[0])} aria-label={t("searchPlaceholder")} />}
-      {!own && closest && (
-        <button type="button" className={s.closest} onClick={() => pick(closest)}>
-          <i style={{ background: near! }} /> {t("closest")} <i style={{ background: closest.hex }} /> <b>{label(closest)}</b> {closest.name}
-        </button>
-      )}
-      {!own && (
-        <div className={s.results} role="listbox">
-          {shown.map((e) => (
-            <button key={e.id} type="button" role="option" aria-selected={false} className={s.result} onClick={() => pick(e)}>
-              <i style={{ background: e.hex }} /> <b>{label(e)}</b> <span>{e.name}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
 }
 
 function KeyStep({ file, content, read, symbols, setSymbols, lines, setLines, fadedEmpty }: {
