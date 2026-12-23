@@ -16,13 +16,13 @@ import { cx, ui } from "../common/widgets";
 import { SpecialEditor } from "../dialogs/key-entry/SpecialEditor";
 import { HomeFooter } from "../home/HomeHeader";
 import { frame } from "../common/pageFrame";
-import { UsesRow } from "../common/UsesList";
 import { useWide } from "../threads/useWide";
 import { EmptyPanel } from "../threads/EmptyPanel";
 import s from "./stitches.module.css";
-import { Button, IconButton, SearchField, Switch, Tree, TreeFilters, treeFilterClass } from "../kit";
+import { StitchCard } from "./StitchCard";
+import { Button, SearchField, Switch, Tree, TreeFilters, treeFilterClass } from "../kit";
 import { onSpecials } from "@/editor/specialsLibrary";
-import { listStyles, panelStyles } from "../common/materialsStyles";
+import { listStyles } from "../common/materialsStyles";
 
 /** What the stitch editor is open for: a new one, one's own to change, or a new one starting from another. */
 type Editing = { def?: SpecialDef; asNew?: boolean } | null;
@@ -127,7 +127,7 @@ export default function StitchesApp() {
 
           {wide && !current && <EmptyPanel />}
           {panelShown && current && (
-            <StitchPanel
+            <StitchCard
               key={current.id}
               def={current}
               name={name(current)}
@@ -161,82 +161,5 @@ export default function StitchesApp() {
         document.body,
       )}
     </div>
-  );
-}
-
-/**
- * One special stitch, as the colour panel shows a colour: on a wide screen a column beside the list, narrower a sheet
- * from the bottom. Its chart large and numbered, **Play**, its facts, what can be done with it, its steps, and the
- * patterns that use it (each opens in the editor).
- */
-function StitchPanel({ def, name, sheet, uses, preview, onClose, onEdit, onCopy, onDelete }: {
-  def: SpecialDef;
-  name: string;
-  sheet: boolean;
-  uses: Map<string, PatternSummary[]> | null;
-  preview: (p: PatternSummary) => Promise<string | null>;
-  onClose: () => void;
-  onEdit: () => void;
-  onCopy: () => void;
-  onDelete: () => void;
-}) {
-  const t = useTranslations("stitchesPage");
-  const ts = useTranslations("specials");
-  const builtIn = isBuiltInSpecial(def.id);
-  const patterns = uses?.get(def.id) ?? [];
-  /** While playing: how many stitches are sewn so far. */
-  const [shown, setShown] = useState<number | null>(null);
-  useEffect(() => {
-    if (shown === null) return;
-    const done = shown >= def.lines.length, next = setTimeout(() => setShown(done ? null : shown + 1), done ? 900 : 550);
-    return () => clearTimeout(next);
-  }, [shown, def.lines.length]);
-  return (
-    <aside className={cx(panelStyles.panel, sheet ? panelStyles.sheet : panelStyles.column)} aria-label={name} data-testid="stitch-view">
-      {sheet && <IconButton label={t("close")} className={panelStyles.close} onClick={onClose}>✕</IconButton>}
-      <div className={panelStyles.body}>
-        <div className={s.chart}>
-          <SpecialDiagram w={def.w} h={def.h} lines={shown === null ? def.lines : def.lines.slice(0, shown)} room={300} maxCell={120} />
-          <Button size="sm" className={s.play} testId="stitch-play" onClick={() => setShown(0)}>▶ {ts("play")}</Button>
-        </div>
-        <div className={panelStyles.head}>
-          <h2>
-            {name}
-            {!builtIn && <span className={panelStyles.yours}>{t("yours")}</span>}
-          </h2>
-          <p className={panelStyles.facts}><span>{t("info", { w: def.w, h: def.h, n: def.lines.length })} · {t("over2")}</span></p>
-        </div>
-        <div className={panelStyles.actions}>
-          {builtIn ? (
-            <Button size="sm" onClick={onCopy}>{t("makeOwn")}</Button>
-          ) : (
-            <>
-              <Button size="sm" onClick={onEdit}>{t("change")}</Button>
-              <Button size="sm" onClick={onCopy}>{t("copy")}</Button>
-              <Button variant="ghost" size="sm" className={panelStyles.delete} onClick={onDelete}>{t("delete")}</Button>
-            </>
-          )}
-        </div>
-        <section className={panelStyles.section} data-testid="stitch-steps">
-          <h3>{t("order")}</h3>
-          <p className={ui.hint}>{t("legend")}</p>
-          <ol className={s.steps}>
-            {def.lines.map((_, i) => <li key={i}>{ts("stitchN", { up: 2 * i + 1, down: 2 * i + 2 })}</li>)}
-          </ol>
-        </section>
-        <section className={panelStyles.section} data-testid="stitch-patterns">
-          <h3>{t("inPatterns")}</h3>
-          {!uses ? (
-            <p className={ui.hint}>{t("reading")}</p>
-          ) : !patterns.length ? (
-            <p className={ui.hint}>{t("notInPatterns")}</p>
-          ) : (
-            <ul className={panelStyles.patterns}>
-              {patterns.map((p) => <UsesRow key={p.id} p={p} preview={preview} />)}
-            </ul>
-          )}
-        </section>
-      </div>
-    </aside>
   );
 }

@@ -299,3 +299,20 @@ test("a design linked to a project: picked when it's made, and linked to one mad
   await page.getByRole("dialog").getByRole("button", { name: /^Create/ }).click();
   await expect.poll(() => projects().find((p) => p.patternId === "bird")?.name).toBe("Bird");
 });
+
+test("on a narrow window a stitch's panel is a sheet too: closed with ✕ or Escape", async ({ page, context }) => {
+  await page.setViewportSize({ width: 900, height: 900 });
+  await account(context, { mode: "design" });
+  await page.goto("/en/stitches");
+  const panel = page.getByTestId("stitch-view");
+  const card = page.locator('[data-testid="stitch-card"][data-special="smyrna2"]');
+  await expect(card).toBeVisible();
+  await expect(panel).toHaveCount(0);
+  await card.click();
+  await panel.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(panel).toHaveCount(0);
+  await card.click();
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+});
