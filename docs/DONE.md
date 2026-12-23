@@ -216,3 +216,7 @@
 - **Library audit**: no Russian libraries (`docs/library-audit.md`).
 - v3.0.1: on Ordering, an ordered row moves to *On its way* with a stash filter on; the rows slide to their places,
   clipped to the list (Chrome; Safari is BACKLOG §1).
+
+**2026-12-23** (not released)
+- `ARCHITECTURE.md` is a short map of the code as it is now (466 lines instead of 1,308): the levels, the folders,
+  storage and sync, the guards, and one feature traced end to end (B72).
