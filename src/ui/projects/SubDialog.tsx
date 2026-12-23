@@ -12,7 +12,7 @@ import { ThreadList } from "../threads/ThreadList";
 import threads from "../threads/threads.module.css";
 import sw from "./swap.module.css";
 import s from "./projects.module.css";
-import { Button, ButtonGroup, Checkbox, GroupItem, ModalClose, ModalFoot, SearchField, Select, Tag } from "../kit";
+import { Button, ButtonGroup, Checkbox, GroupItem, ModalClose, ModalFoot, SearchField, Select, Tag, Swatch } from "../kit";
 import { useColourPick, type ColourPick, type PickKind } from "./useColourPick";
 
 /**
@@ -98,7 +98,7 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
       {of && c.replaced ? (
         <>
           <div className={sw.replaced} title={t("subHint")} data-testid="sub-replaced">
-            <span className={cx(sw.big, first === "bead" && s.round)} style={{ backgroundColor: of.hex }} />
+            <Swatch size={40} hex={of.hex} />
             <span>
               <b>{`${of.brand} ${of.code}`}</b> <small>{of.name}</small>
               <span className={sw.figures}>
@@ -117,7 +117,7 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
                     <li key={x.entry.id}>
                       <button type="button" className={cx(sw.option, picked?.id === x.entry.id && sw.on)} aria-pressed={picked?.id === x.entry.id}
                         onClick={() => c.setPicked(x.entry)} onDoubleClick={() => pick(x.entry)} data-testid="sub-pick">
-                        <span className={cx(sw.dot, kind === "bead" && s.round)} style={{ backgroundColor: x.entry.hex }} />
+                        <Swatch size={24} hex={x.entry.hex} />
                         <span className={sw.name}><b>{label(x.entry)}</b> <small>{x.entry.name}</small></span>
                         <small className={sw.how}>{x.how === "chart" ? tt("how_chart") : tt(`close_${x.how}`)}</small>
                         <span className={sw.free}><Tag tone={free ? "accent" : "default"}>{free ? t("subFree", { a: free }) : t("subToBuy")}</Tag></span>

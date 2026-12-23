@@ -85,6 +85,3 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
     </>
   );
 }
-
-/** The hatched look of a swatch whose colour isn't known yet. */
-export const UNKNOWN_SWATCH = s.unknown;

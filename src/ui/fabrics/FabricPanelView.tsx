@@ -9,9 +9,8 @@ import { cx, ui } from "../common/widgets";
 import type { PatternSummary } from "@/editor/types";
 import { Async } from "../common/Async";
 import { CopyCode, MoreFold, PanelShell, PatternRow } from "../threads/ColourPanel";
-import { UNKNOWN_SWATCH } from "../threads/ThreadList";
 import s from "../threads/colourPanel.module.css";
-import { Button, MatchMeter, RowsSkeleton, Tag } from "../kit";
+import { Button, MatchMeter, RowsSkeleton, Tag, Swatch, unknownSwatchClass } from "../kit";
 
 /**
  * One fabric (SPEC §15.69), beside the list or as a sheet: its swatch (drawn through DMC), maker, fabric, count,
@@ -47,7 +46,7 @@ export function FabricPanel({ fabric, sheet, all, uses, preview, projects, onPic
     const name = x.colourName && x.colourName !== x.code ? ` ${colourNameIn(x, locale)}` : "";
     return (
       <button key={x.id} type="button" className={s.chip} onClick={() => onPick(x)} title={`${fabricTitle(x)}${name}`}>
-        <span className={cx(s.dot, !x.look && UNKNOWN_SWATCH)} style={{ backgroundColor: fabricEntry(x).hex }} />
+        <Swatch size={22} hex={fabricEntry(x).hex} unknown={!x.look} />
         <span className={s.chipText}>
           <b>{x.maker} {x.line}</b>
           <small>{t("ct", { n: x.count })} · {x.code}{name}</small>
@@ -59,7 +58,7 @@ export function FabricPanel({ fabric, sheet, all, uses, preview, projects, onPic
 
   return (
     <PanelShell sheet={sheet} label={`${articleName(f)} ${f.code}`} bodyKey={f.id} onClose={onClose} testId="fabric-panel">
-      <div className={cx(s.swatch, !hex && UNKNOWN_SWATCH)} style={{ backgroundColor: fabricEntry(f).hex }} />
+      <div className={cx(s.swatch, !hex && unknownSwatchClass)} style={{ backgroundColor: fabricEntry(f).hex }} />
       <div className={s.head}>
         <h2>
           <CopyCode text={fabricTitle(f)} />
@@ -93,7 +92,7 @@ export function FabricPanel({ fabric, sheet, all, uses, preview, projects, onPic
                     const d = DMC_BY_CODE.get(code);
                     return (
                       <span key={code} className={cx(s.chip, s.still)}>
-                        <span className={s.dot} style={{ background: d?.hex }} />
+                        <Swatch size={22} hex={d?.hex} />
                         <span className={s.chipText}>
                           <b>DMC {dmcLabel(code)}</b>
                           <small>{d?.name}</small>

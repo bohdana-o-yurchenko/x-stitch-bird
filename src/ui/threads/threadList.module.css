@@ -219,10 +219,6 @@
   background: var(--accent);
   vertical-align: middle;
 }
-/* a fabric whose colour isn't known yet: hatched */
-.unknown {
-  background-image: repeating-linear-gradient(45deg, transparent 0 5px, rgba(0, 0, 0, 0.09) 5px 9px);
-}
 /* in my stash (SPEC §15.70): on a card a small spool in its top-left corner; in the list, the amount as a column */
 .stashMark {
   position: absolute;

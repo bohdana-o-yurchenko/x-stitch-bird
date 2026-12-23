@@ -6,9 +6,8 @@ import { articleName, FABRIC_MAKERS, FABRIC_TYPES, FABRICS, fabricEntry, fabricN
 import { matchesQuery } from "@/core/catalog/catalog";
 import { ownFabrics } from "@/editor/fabrics";
 import { Modal, cx, ui } from "../common/widgets";
-import { UNKNOWN_SWATCH } from "../threads/ThreadList";
 import s from "./fabricPick.module.css";
-import { ButtonGroup, GroupItem, SearchField, Select } from "../kit";
+import { ButtonGroup, GroupItem, SearchField, Select, Swatch } from "../kit";
 
 /** What picking a fabric sets in the pattern: its count (over 1 or over 2) and, when known, its colour. */
 export interface PickedFabric {
@@ -63,7 +62,7 @@ export function FabricPickDialog({ count, current, onPick, onClose }: { count: n
           return (
             <li key={f.id}>
               <button type="button" role="option" aria-selected={picked?.id === f.id} className={cx(s.row, picked?.id === f.id && s.on, current === f.id && s.current)} onClick={() => setPicked(f)}>
-                <span className={cx(s.swatch, !f.look && UNKNOWN_SWATCH)} style={{ backgroundColor: e.hex }} />
+                <Swatch size={28} hex={e.hex} unknown={!f.look} />
                 <span className={s.text}>
                   <b>{fabricName(f)}</b>
                   <small>{[t(`type_${f.type}`), f.own ? t("yours") : null].filter(Boolean).join(" · ")}</small>

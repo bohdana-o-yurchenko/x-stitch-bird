@@ -2,11 +2,10 @@
 
 import type { ReactNode } from "react";
 import type { DotKind } from "../kit";
-import { ThreadListView, UNKNOWN_SWATCH } from "./ThreadListView";
+import { ThreadListView } from "./ThreadListView";
 import type { InventoryView, Item } from "@/core/catalog/inventoryView";
 import { useThreadList } from "./useThreadList";
 
-export { UNKNOWN_SWATCH };
 
 /** Colours in one of two views (gallery, compact list): the behaviour is `useThreadList`, the looks `ThreadListView`. */
 export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, dot, head, controls, copy, note }: {

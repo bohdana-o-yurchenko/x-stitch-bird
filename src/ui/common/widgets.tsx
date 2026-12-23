@@ -6,7 +6,7 @@ import type { ColorEntry } from "@/core/color/colorEntry";
 import { useFormFactor } from "../hooks/useFormFactor";
 import { HelpLink } from "./HelpLink";
 import { Icon } from "./Icon";
-import { cx, IconButton, Modal as KitModal, type MenuItem, type ModalButton } from "../kit";
+import { cx, IconButton, Modal as KitModal, Swatch as Sample, type MenuItem, type ModalButton } from "../kit";
 import s from "./common.module.css";
 
 export { cx };
@@ -41,23 +41,23 @@ export function ConfirmDelete({ title, confirm, onConfirm, onClose, children }: 
 
 /** Colour sample: beads round, blends striped with their mix in the middle, combos thread + bead dot. */
 export function Swatch({ entry }: { entry: ColorEntry | undefined }) {
-  if (!entry) return <div className={s.swatch} />;
+  if (!entry) return <Sample size={26} />;
   if (entry.isCombo && entry.thread && entry.bead)
     return (
-      <div className={s.swatch} style={{ background: entry.thread.hex }}>
-        <div style={{ position: "absolute", inset: "22%", borderRadius: "50%", background: entry.bead.hex, border: "1px solid rgba(0,0,0,.4)" }} />
-      </div>
+      <Sample size={26} hex={entry.thread.hex}>
+        <span style={{ position: "absolute", inset: "22%", borderRadius: "50%", background: entry.bead.hex, border: "1px solid rgba(0,0,0,.4)" }} />
+      </Sample>
     );
   if (entry.isBlend && entry.parts?.length) {
     const n = entry.parts.length;
     const bg = `linear-gradient(135deg,${entry.parts.map((p, i) => `${p.entry.hex} ${(i / n) * 100}% ${((i + 1) / n) * 100}%`).join(",")})`;
     return (
-      <div className={s.swatch} style={{ background: bg }}>
-        <div style={{ position: "absolute", inset: "25%", borderRadius: 3, background: entry.hex, border: "1px solid rgba(255,255,255,.6)" }} />
-      </div>
+      <Sample size={26} hex={bg}>
+        <span style={{ position: "absolute", inset: "25%", borderRadius: 3, background: entry.hex, border: "1px solid rgba(255,255,255,.6)" }} />
+      </Sample>
     );
   }
-  return <div className={cx(s.swatch, entry.kind === "bead" && s.bead)} style={{ background: entry.hex }} />;
+  return <Sample size={26} hex={entry.hex} round={entry.kind === "bead"} />;
 }
 
 export type { MenuItem };

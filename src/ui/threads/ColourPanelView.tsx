@@ -11,7 +11,7 @@ import type { Item } from "@/core/catalog/inventoryView";
 import s from "./colourPanel.module.css";
 import { CopyCode, MoreFold, PanelShell, PatternRow } from "./PanelParts";
 
-import { Button, MatchMeter, RowsSkeleton } from "../kit";
+import { Button, MatchMeter, RowsSkeleton, Swatch } from "../kit";
 import { Async } from "../common/Async";
 import { shownName } from "@/core/labels/colourLabel";
 
@@ -57,7 +57,7 @@ export function ColourPanelView({ item, sheet, pool, uses, preview, onPick, onCl
   const near = (how: Closeness | "chart") => <MatchMeter level={how === "chart" ? "chart" : LEVEL[how]} label={how === "chart" ? t("how_chart") : t(`close_${how}`)} />;
   const chip = (x: ColorEntry, tag?: React.ReactNode) => (
     <button key={x.id} type="button" className={s.chip} onClick={() => onPick(x)} title={`${x.brand} ${x.code} — ${x.name}`}>
-      <span className={cx(s.dot, x.kind === "bead" && s.round)} style={{ background: x.hex }} />
+      <Swatch size={22} hex={x.hex} round={x.kind === "bead"} />
       <span className={s.chipText}>
         <b>{x.code}</b>
         <small>{x.brand}</small>

@@ -32,6 +32,7 @@ export { Table, RowMenu, numClass, afterRowClass, type Column } from "./Table";
 export { Tree, TreeFilters, treeFilterClass, type TreeNode } from "./Tree";
 export { Placeholder } from "./Placeholder";
 export { Preview } from "./Preview";
+export { Swatch, unknownSwatchClass, type SwatchSize } from "./Swatch";
 export { Toast, ToastStack } from "./Toast";
 export { Tag, Chip, tagClass, type TagTone } from "./Chip";
 export { MatchMeter } from "./MatchMeter";

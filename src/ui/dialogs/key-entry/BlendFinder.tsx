@@ -7,6 +7,7 @@ import { makeBlendColor } from "@/core/pattern/resolve";
 import type { KeyDraft } from "@/editor/actions/keyEntries";
 import { runFindBlends, type BlendSuggestionView } from "@/editor/heavy";
 import { Swatch, ui } from "../../common/widgets";
+import { Swatch as Sample } from "../../kit";
 import { Button, Disclosure } from "../../kit";
 import { useFormat } from "../../common/useFormat";
 
@@ -26,7 +27,7 @@ export function BlendFinder({ onPick }: { onPick: (slots: KeyDraft["slots"]) => 
       </div>
       {found?.map((f) => (
         <button key={f.a.id + f.b.id} type="button" className={ui.option} onClick={() => onPick([{ id: f.a.id, n: 1 }, { id: f.b.id, n: 1 }])}>
-          <span className={ui.swatch} style={{ background: target }} />
+          <Sample size={26} hex={target} />
           <Swatch entry={makeBlendColor(scratch, "blend:tmp", { parts: [{ id: f.a.id, n: 1 }, { id: f.b.id, n: 1 }] })} />
           <b>{`${f.a.code} + ${f.b.code}`}</b>
           <span className={ui.hint} style={{ marginLeft: "auto" }}>{`ΔE ${fmt.number(f.deltaE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`}</span>

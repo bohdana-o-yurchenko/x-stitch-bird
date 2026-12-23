@@ -17,7 +17,7 @@ import { FabricProjects, StashNote, StashSection } from "../stash/StashSection";
 import { FABRIC_FILTERS } from "@/core/stash/filters";
 import { SORTS, VIEWS, type InventorySort } from "@/core/catalog/inventoryView";
 import { LIST_SLIDES } from "../threads/listSlides";
-import { ThreadList, UNKNOWN_SWATCH } from "../threads/ThreadList";
+import { ThreadList } from "../threads/ThreadList";
 import s from "../threads/threads.module.css";
 import { FabricDialog } from "./FabricDialog";
 import { FabricPanel } from "./FabricPanel";
@@ -26,7 +26,7 @@ import { Icon } from "../common/Icon";
 
 import { StashFileMenu } from "../stash/StashFile";
 import type { FabricsPage } from "./useOwnFabricEdits";
-import { AsyncView, Button, ButtonGroup, GroupItem, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
+import { AsyncView, Button, ButtonGroup, GroupItem, RowsSkeleton, SearchField, Select, TileGridSkeleton, unknownSwatchClass } from "../kit";
 
 const NONE: FabricStash[] = [];
 
@@ -125,7 +125,7 @@ export function FabricsAppView({ fab }: { fab: FabricsPage }) {
                 title={(i) => (maker ? `${i.entry.series} ${i.fabric.code}` : fabricTitle(i.fabric))}
                 tag={(i) => (i.fabric.discontinued ? t("discontinued") : null)}
                 copy={(i) => fabricTitle(i.fabric)}
-                swatchClass={(i) => (i.fabric.look ? undefined : UNKNOWN_SWATCH)}
+                swatchClass={(i) => (i.fabric.look ? undefined : unknownSwatchClass)}
                 stash={stash.items ? (i) => stashWords(i.fabric.id) : undefined}
                 dot={stitching && stash.items ? (i) => dot(i.fabric.id) : undefined}
                 note={stitching && stash.items ? (i) => noteFor(i.fabric.id) : undefined}
