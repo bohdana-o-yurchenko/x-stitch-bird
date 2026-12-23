@@ -85,18 +85,10 @@
   "tips/TipOfTheDay.tsx": 5
  },
  "foreignCss": {
-  "dialogs/ReplaceKeyDialog.tsx": 1,
-  "fabrics/FabricDialog.tsx": 1,
-  "fabrics/FabricPanelView.tsx": 1,
-  "fabrics/FabricsAppView.tsx": 1,
   "header/Header.tsx": 1,
   "home/HomeHeader.tsx": 1,
   "layout/EditorShellSkeleton.tsx": 1,
-  "projects/SubDialog.tsx": 1,
-  "stash/StashSectionView.tsx": 1,
-  "stitches/StitchesApp.tsx": 3,
-  "support/SupportPage.tsx": 1,
-  "threads/PatternUsesForm.tsx": 1
+  "support/SupportPage.tsx": 1
  },
  "disables": {
   "common/ListRow.tsx": 1,

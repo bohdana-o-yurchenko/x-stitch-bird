@@ -9,6 +9,7 @@ import { cx } from "../common/widgets";
 import { useChoice } from "../hooks/useChoice";
 import s from "./colourPanel.module.css";
 import { IconButton, motion, Preview } from "../kit";
+import { panelStyles } from "../common/materialsStyles";
 
 /**
  * What's good to know but not the main thing (SPEC §15.79): a colour's equivalents, shades and similar ones (a fabric's
@@ -19,13 +20,13 @@ export function MoreFold({ title, testId, children }: { title: string; testId?: 
   const [open, setOpen] = useChoice("colourMore", ["closed", "open"] as const, "closed");
   const on = open === "open";
   return (
-    <section className={cx(s.section, s.more)} data-testid={testId}>
+    <section className={cx(panelStyles.section, s.more)} data-testid={testId}>
       <button type="button" className={s.moreHead} aria-expanded={on} onClick={() => setOpen(on ? "closed" : "open")} data-testid={testId ? `${testId}-toggle` : undefined}>
         <span className={cx(s.moreArrow, on && s.moreArrowOn)} aria-hidden>▸</span>
         {title}
       </button>
       <div className={cx(s.moreFold, on && s.moreFoldOpen)} inert={!on}>
-        <div className={s.moreBody}>{children}</div>
+        <div className={panelStyles.moreBody}>{children}</div>
       </div>
     </section>
   );
@@ -61,9 +62,9 @@ export function PanelShell({ sheet, label, bodyKey, onClose, testId, children }:
     return () => window.removeEventListener("keydown", onKey);
   }, [sheet, onClose]);
   return (
-    <aside className={cx(s.panel, sheet ? s.sheet : s.column, closing && motion.riseOut)} aria-label={label} data-testid={testId}>
-      {sheet && <IconButton label={t("close")} className={s.close} onClick={close}>✕</IconButton>}
-      <div key={bodyKey} className={s.body}>{children}</div>
+    <aside className={cx(panelStyles.panel, sheet ? panelStyles.sheet : panelStyles.column, closing && motion.riseOut)} aria-label={label} data-testid={testId}>
+      {sheet && <IconButton label={t("close")} className={panelStyles.close} onClick={close}>✕</IconButton>}
+      <div key={bodyKey} className={panelStyles.body}>{children}</div>
     </aside>
   );
 }
@@ -81,13 +82,13 @@ export function PatternRow({ p, preview }: { p: PatternSummary; preview: (p: Pat
   }, [p, preview]);
   return (
     <li>
-      <Link className={s.pattern} href={{ pathname: EDITOR, query: { open: p.id } }}>
-        <Preview className={s.thumb} src={src} />
-        <span className={s.patternText}>
+      <Link className={panelStyles.pattern} href={{ pathname: EDITOR, query: { open: p.id } }}>
+        <Preview className={panelStyles.thumb} src={src} />
+        <span className={panelStyles.patternText}>
           <b>{p.name}</b>
           <small>{t("patternSize", { w: p.w, h: p.h })}</small>
         </span>
-        <span className={s.go} aria-hidden>→</span>
+        <span className={panelStyles.go} aria-hidden>→</span>
       </Link>
     </li>
   );

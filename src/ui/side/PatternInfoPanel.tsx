@@ -9,6 +9,7 @@ import { useCommand, useEditorState } from "../hooks/editor";
 import { Section } from "./Section";
 import s from "./side.module.css";
 import { Disclosure, fieldClass } from "../kit";
+import { sideStyles } from "../common/sideStyles";
 
 /**
  * Pattern info (SPEC §15.1, §15.32): who made it and where it's from — the fields OXS carries first, then the app's
@@ -44,12 +45,12 @@ function InfoFields({ save }: { save: (m: PatternMeta) => void }) {
   const own = META_FIELDS.filter((f) => !f.oxs);
   return (
     <>
-      <div className={s.group}>
-        <h4 className={s.groupTitle}>{t("dialogs.infoOxs")}</h4>
+      <div className={sideStyles.group}>
+        <h4 className={sideStyles.groupTitle}>{t("dialogs.infoOxs")}</h4>
         <p className={s.prowNote} style={{ margin: 0 }}>{t("dialogs.infoOxsHint")}</p>
         <div className={s.infoFields}>{META_FIELDS.filter((f) => f.oxs).map(field)}</div>
       </div>
-      <div className={s.group}>
+      <div className={sideStyles.group}>
         {/* the app's own fields, folded unless something's in them */}
         <Disclosure summary={t("dialogs.infoOwn")} defaultOpen={own.some((f) => !!meta[f.id])}>
           <p className={s.prowNote} style={{ margin: "0 0 4px" }}>{t("dialogs.infoOwnHint")}</p>

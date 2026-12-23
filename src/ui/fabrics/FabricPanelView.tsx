@@ -9,8 +9,8 @@ import { cx, ui } from "../common/widgets";
 import type { PatternSummary } from "@/editor/types";
 import { Async } from "../common/Async";
 import { CopyCode, MoreFold, PanelShell, PatternRow } from "../threads/ColourPanel";
-import s from "../threads/colourPanel.module.css";
 import { Button, MatchMeter, RowsSkeleton, Tag, Swatch, unknownSwatchClass } from "../kit";
+import { panelStyles } from "../common/materialsStyles";
 
 /**
  * One fabric (SPEC §15.69), beside the list or as a sheet: its swatch (drawn through DMC), maker, fabric, count,
@@ -45,9 +45,9 @@ export function FabricPanel({ fabric, sheet, all, uses, preview, projects, onPic
   const chip = (x: Fabric, meter: React.ReactNode) => {
     const name = x.colourName && x.colourName !== x.code ? ` ${colourNameIn(x, locale)}` : "";
     return (
-      <button key={x.id} type="button" className={s.chip} onClick={() => onPick(x)} title={`${fabricTitle(x)}${name}`}>
+      <button key={x.id} type="button" className={panelStyles.chip} onClick={() => onPick(x)} title={`${fabricTitle(x)}${name}`}>
         <Swatch size={22} hex={fabricEntry(x).hex} unknown={!x.look} />
-        <span className={s.chipText}>
+        <span className={panelStyles.chipText}>
           <b>{x.maker} {x.line}</b>
           <small>{t("ct", { n: x.count })} · {x.code}{name}</small>
         </span>
@@ -58,42 +58,42 @@ export function FabricPanel({ fabric, sheet, all, uses, preview, projects, onPic
 
   return (
     <PanelShell sheet={sheet} label={`${articleName(f)} ${f.code}`} bodyKey={f.id} onClose={onClose} testId="fabric-panel">
-      <div className={cx(s.swatch, !hex && unknownSwatchClass)} style={{ backgroundColor: fabricEntry(f).hex }} />
-      <div className={s.head}>
+      <div className={cx(panelStyles.swatch, !hex && unknownSwatchClass)} style={{ backgroundColor: fabricEntry(f).hex }} />
+      <div className={panelStyles.head}>
         <h2>
           <CopyCode text={fabricTitle(f)} />
-          {f.own && <span className={s.yours}>{t("yours")}</span>}
+          {f.own && <span className={panelStyles.yours}>{t("yours")}</span>}
           {f.discontinued && <Tag testId="fabric-discontinued">{t("discontinued")}</Tag>}
         </h2>
-        <p className={s.name}>
+        <p className={panelStyles.name}>
           {name}
           {f.article && <>{name ? " · " : ""}<CopyCode text={f.article} show={t("article", { n: f.article })} /></>}
         </p>
-        <p className={s.facts}><span>{facts}</span></p>
+        <p className={panelStyles.facts}><span>{facts}</span></p>
       </div>
 
-      <div className={s.actions}>
+      <div className={panelStyles.actions}>
         {onEdit && <Button size="sm" onClick={onEdit}>{t("change")}</Button>}
         <Button size="sm" onClick={onDuplicate}>{t("duplicate")}</Button>
-        {onDelete && <Button variant="ghost" size="sm" className={s.delete} onClick={onDelete}>{t("delete")}</Button>}
+        {onDelete && <Button variant="ghost" size="sm" className={panelStyles.delete} onClick={onDelete}>{t("delete")}</Button>}
       </div>
       {extra}
 
       {f.look && (
         <MoreFold title={t("moreAbout")} testId="fabric-more">
-          <div className={s.foldStack}>
-            <section className={s.section} data-testid="fabric-look">
-              <h3>{t("looksLike")}{"dmc" in f.look && f.look.dmc.length > 1 && <span className={s.h3Note}> · {t("blend")}</span>}</h3>
+          <div className={panelStyles.foldStack}>
+            <section className={panelStyles.section} data-testid="fabric-look">
+              <h3>{t("looksLike")}{"dmc" in f.look && f.look.dmc.length > 1 && <span className={panelStyles.h3Note}> · {t("blend")}</span>}</h3>
               {"hex" in f.look ? (
                 <p className={ui.hint}>{t("lookOwn", { hex: f.look.hex })}</p>
               ) : (
-                <div className={s.chips}>
+                <div className={panelStyles.chips}>
                   {f.look.dmc.map((code) => {
                     const d = DMC_BY_CODE.get(code);
                     return (
-                      <span key={code} className={cx(s.chip, s.still)}>
+                      <span key={code} className={cx(panelStyles.chip, panelStyles.still)}>
                         <Swatch size={22} hex={d?.hex} />
-                        <span className={s.chipText}>
+                        <span className={panelStyles.chipText}>
                           <b>DMC {dmcLabel(code)}</b>
                           <small>{d?.name}</small>
                         </span>
@@ -102,13 +102,13 @@ export function FabricPanel({ fabric, sheet, all, uses, preview, projects, onPic
                   })}
                 </div>
               )}
-              {!f.own && !f.checked && <p className={cx(ui.hint, s.notes)}>{t("notChecked")}</p>}
+              {!f.own && !f.checked && <p className={cx(ui.hint, panelStyles.notes)}>{t("notChecked")}</p>}
             </section>
 
-            <section className={s.section} data-testid="fabric-same-colour">
+            <section className={panelStyles.section} data-testid="fabric-same-colour">
               <h3>{t("sameColour")}</h3>
               {!alikes.exact.length && !alikes.similar.length ? <p className={ui.hint}>{t("noSameColour")}</p> : (
-                <div className={s.matchGroups}>
+                <div className={panelStyles.matchGroups}>
                   {alikes.exact.length > 0 && (
                     <Matches title={t("exactMatch")} testId="fabric-exact" items={alikes.exact.map((x) => chip(x, <MatchMeter level="chart" label={t("exactMatch")} />))} />
                   )}
@@ -122,12 +122,12 @@ export function FabricPanel({ fabric, sheet, all, uses, preview, projects, onPic
         </MoreFold>
       )}
       {!f.look && <p className={ui.hint}>{t("lookUnknown")}</p>}
-      <section className={s.section} data-testid="fabric-patterns">
+      <section className={panelStyles.section} data-testid="fabric-patterns">
         <h3>{projects ? tt("inProjects") : tt("inPatterns")}</h3>
         {projects ? projects : (
           <Async data={uses && patterns} skeleton={<RowsSkeleton rows={3} thumb={44} height={56} />}
             isEmpty={(l) => !l.length} empty={<p className={ui.hint}>{tt("notInPatterns")}</p>}>
-            {(patterns) => <ul className={s.patterns}>{patterns.map((p) => <PatternRow key={p.id} p={p} preview={preview} />)}</ul>}
+            {(patterns) => <ul className={panelStyles.patterns}>{patterns.map((p) => <PatternRow key={p.id} p={p} preview={preview} />)}</ul>}
           </Async>
         )}
       </section>
@@ -144,10 +144,10 @@ function Matches({ title, items, testId }: { title: string; items: React.ReactNo
   const t = useTranslations("fabricsPage");
   const [all, setAll] = useState(false);
   return (
-    <div className={s.matchGroup} data-testid={testId}>
-      <h4 className={s.subhead}>{title}</h4>
-      <div className={cx(s.chips, s.oneColumn)}>{all ? items : items.slice(0, FEW)}</div>
-      {!all && items.length > FEW && <Button variant="ghost" size="sm" className={s.showAll} onClick={() => setAll(true)}>{t("showAll", { n: items.length })}</Button>}
+    <div data-testid={testId}>
+      <h4 className={panelStyles.subhead}>{title}</h4>
+      <div className={cx(panelStyles.chips, panelStyles.oneColumn)}>{all ? items : items.slice(0, FEW)}</div>
+      {!all && items.length > FEW && <Button variant="ghost" size="sm" className={panelStyles.showAll} onClick={() => setAll(true)}>{t("showAll", { n: items.length })}</Button>}
     </div>
   );
 }

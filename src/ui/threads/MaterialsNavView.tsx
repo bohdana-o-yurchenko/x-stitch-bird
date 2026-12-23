@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Switch, Tree, TreeFilters, treeFilterClass, type TreeNode } from "../kit";
-import s from "./threads.module.css";
+import { listStyles } from "../common/materialsStyles";
 
 /** A quick filter over every brand ("Only mine", "In my patterns", "My stash"). */
 export interface QuickFilter {
@@ -69,7 +69,7 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
   nodes.unshift({ key: "\u0000all", label: all?.label ?? t("allBrands"), count: all?.count ?? brands.reduce((n, [, c]) => n + c, 0), current: !brand, onSelect: () => onBrand(null) });
   return (
     <Tree
-      className={s.brandList}
+      className={listStyles.brandList}
       label={t("brands")}
       testId={testId}
       nodes={nodes}

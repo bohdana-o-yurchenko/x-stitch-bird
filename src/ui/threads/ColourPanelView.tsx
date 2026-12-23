@@ -14,6 +14,7 @@ import { CopyCode, MoreFold, PanelShell, PatternRow } from "./PanelParts";
 import { Button, MatchMeter, RowsSkeleton, Swatch } from "../kit";
 import { Async } from "../common/Async";
 import { shownName } from "@/core/labels/colourLabel";
+import { panelStyles } from "../common/materialsStyles";
 
 /**
  * One colour (SPEC §15.57): on a wide screen a column of its own beside the list, always there; narrower, a sheet
@@ -56,9 +57,9 @@ export function ColourPanelView({ item, sheet, pool, uses, preview, onPick, onCl
   /** How close a colour is: a meter, its words in the tooltip. */
   const near = (how: Closeness | "chart") => <MatchMeter level={how === "chart" ? "chart" : LEVEL[how]} label={how === "chart" ? t("how_chart") : t(`close_${how}`)} />;
   const chip = (x: ColorEntry, tag?: React.ReactNode) => (
-    <button key={x.id} type="button" className={s.chip} onClick={() => onPick(x)} title={`${x.brand} ${x.code} — ${x.name}`}>
+    <button key={x.id} type="button" className={panelStyles.chip} onClick={() => onPick(x)} title={`${x.brand} ${x.code} — ${x.name}`}>
       <Swatch size={22} hex={x.hex} round={x.kind === "bead"} />
-      <span className={s.chipText}>
+      <span className={panelStyles.chipText}>
         <b>{x.code}</b>
         <small>{x.brand}</small>
       </span>
@@ -68,22 +69,22 @@ export function ColourPanelView({ item, sheet, pool, uses, preview, onPick, onCl
 
   return (
     <PanelShell sheet={sheet} label={`${e.brand} ${e.code}`} bodyKey={e.id} onClose={onClose} testId="colour-panel">
-      <div className={cx(s.swatch, bead && s.round)} style={{ background: e.hex }} />
-      <div className={s.head}>
+      <div className={cx(panelStyles.swatch, bead && panelStyles.round)} style={{ background: e.hex }} />
+      <div className={panelStyles.head}>
         <h2>
           <CopyCode text={`${e.brand} ${e.code}`} />
-          {item.own && <span className={s.yours}>{t("yours")}</span>}
+          {item.own && <span className={panelStyles.yours}>{t("yours")}</span>}
         </h2>
-        {shownName(e) && <p className={s.name}>{e.name}</p>}
-        <p className={s.facts}>
+        {shownName(e) && <p className={panelStyles.name}>{e.name}</p>}
+        <p className={panelStyles.facts}>
           <button type="button" className={s.hex} onClick={() => void copyText(e.hex).then((ok) => setCopied(ok ? e.id : null))} title={t("copyHex")}>{copied === e.id ? t("copied") : e.hex}</button>
           <span>{facts}</span>
         </p>
       </div>
-      <div className={s.actions}>
+      <div className={panelStyles.actions}>
         {onEdit && <Button size="sm" onClick={onEdit}>{t("change")}</Button>}
         <Button size="sm" onClick={onDuplicate}>{t("duplicate")}</Button>
-        {onDelete && <Button variant="ghost" size="sm" className={s.delete} onClick={onDelete}>{t("delete")}</Button>}
+        {onDelete && <Button variant="ghost" size="sm" className={panelStyles.delete} onClick={onDelete}>{t("delete")}</Button>}
       </div>
 
       {extra}
@@ -91,13 +92,13 @@ export function ColourPanelView({ item, sheet, pool, uses, preview, onPick, onCl
       {(others.length > 0 || ladder.length > 1 || similar.close.length > 0 || similar.alone) && (
         <MoreFold title={t("moreAbout")} testId="colour-more">
       {others.length > 0 && (
-        <section className={s.section} data-testid="colour-other-brands">
+        <section className={panelStyles.section} data-testid="colour-other-brands">
           <h3>{bead ? t("matches") : t("inOtherBrands")}</h3>
-          <div className={s.chips}>{others.map((m) => chip(m.entry, near(m.how === "chart" ? "chart" : closeness(m.d))))}</div>
+          <div className={panelStyles.chips}>{others.map((m) => chip(m.entry, near(m.how === "chart" ? "chart" : closeness(m.d))))}</div>
         </section>
       )}
       {ladder.length > 1 && (
-        <section className={s.section}>
+        <section className={panelStyles.section}>
           <h3>{t("shades")}</h3>
           <div className={s.ladder} data-testid="colour-shades">
             {ladder.map((x) => (
@@ -109,21 +110,21 @@ export function ColourPanelView({ item, sheet, pool, uses, preview, onPick, onCl
         </section>
       )}
       {(similar.close.length > 0 || similar.alone) && (
-        <section className={s.section} data-testid="colour-similar">
+        <section className={panelStyles.section} data-testid="colour-similar">
           <h3>{t("similarIn", { brand: e.brand })}</h3>
           {/* only colours that look close, said how close; none: said so, with the one nearest */}
           {!similar.close.length && <p className={cx(ui.hint, s.alone)}>{t("nothingClose", { brand: e.brand })}</p>}
-          <div className={s.chips}>{(similar.close.length ? similar.close : [similar.alone!]).map((x) => chip(x.entry, near(closeness(x.d))))}</div>
+          <div className={panelStyles.chips}>{(similar.close.length ? similar.close : [similar.alone!]).map((x) => chip(x.entry, near(closeness(x.d))))}</div>
         </section>
       )}
         </MoreFold>
       )}
-      <section className={s.section} data-testid="colour-patterns">
+      <section className={panelStyles.section} data-testid="colour-patterns">
         <h3>{projects ? t("inProjects") : t("inPatterns")}</h3>
         {projects ? projects : (
           <Async data={uses && patterns} skeleton={<RowsSkeleton rows={3} thumb={44} height={56} />}
             isEmpty={(l) => !l.length} empty={<p className={ui.hint}>{t("notInPatterns")}</p>}>
-            {(patterns) => <ul className={s.patterns}>{patterns.map((p) => <PatternRow key={p.id} p={p} preview={preview} />)}</ul>}
+            {(patterns) => <ul className={panelStyles.patterns}>{patterns.map((p) => <PatternRow key={p.id} p={p} preview={preview} />)}</ul>}
           </Async>
         )}
       </section>

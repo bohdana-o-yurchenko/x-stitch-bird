@@ -7,6 +7,7 @@ import { Section } from "./Section";
 import { UnderlayPanel } from "./UnderlayPanel";
 import s from "./side.module.css";
 import { Button } from "../kit";
+import { sideStyles } from "../common/sideStyles";
 
 /**
  * References (SPEC §15.15, §11.1, §15.32): the photos of the paper chart — images in floating windows first, then
@@ -20,8 +21,8 @@ export function ReferencesPanel() {
   const windows = useEditorState((st) => st.references);
   return (
     <Section id="references" title={t("heading")} defaultOpen testId="references-panel">
-      <div className={s.group} data-testid="ref-windows">
-        <h4 className={s.groupTitle}>{t("windows")}</h4>
+      <div className={sideStyles.group} data-testid="ref-windows">
+        <h4 className={sideStyles.groupTitle}>{t("windows")}</h4>
         {!windows.length && <p className={s.prowNote} style={{ margin: 0 }}>{t("windowsHint")}</p>}
         {windows.map((w) => (
           <div key={w.id} className={s.refRow}>

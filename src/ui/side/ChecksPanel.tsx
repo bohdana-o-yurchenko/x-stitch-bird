@@ -11,6 +11,7 @@ import { Section } from "./Section";
 import s from "./side.module.css";
 import { Button, Checkbox, IconButton, Select } from "../kit";
 import { readStored, writeStored } from "@/core/storedJson";
+import { sideStyles } from "../common/sideStyles";
 
 const OPTIONS_KEY = "checks";
 /** Lines shown per group; the rest are reached with ‹ ›. */
@@ -112,10 +113,10 @@ export function ChecksPanel() {
             )}
             {groups.map(({ g, items }) => (
               <section key={g} data-check-group={g}>
-                <button type="button" className={s.groupHead} aria-expanded={!folded.has(g)} onClick={() => setFolded((f) => new Set(f.has(g) ? [...f].filter((x) => x !== g) : [...f, g]))}>
+                <button type="button" className={sideStyles.groupHead} aria-expanded={!folded.has(g)} onClick={() => setFolded((f) => new Set(f.has(g) ? [...f].filter((x) => x !== g) : [...f, g]))}>
                   <span className={cx(s.chevron, !folded.has(g) && s.open)} />
                   {t(`group.${g}`)}
-                  <span className={s.count}>{items.length}</span>
+                  <span className={sideStyles.count}>{items.length}</span>
                 </button>
                 {!folded.has(g) && (
                   <ul className={s.findingList}>

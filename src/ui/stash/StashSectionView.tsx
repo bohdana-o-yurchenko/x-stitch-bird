@@ -11,12 +11,12 @@ import { Link } from "@/i18n/navigation";
 import { Async } from "../common/Async";
 import { Icon } from "../common/Icon";
 import { cx, ui } from "../common/widgets";
-import panel from "../threads/colourPanel.module.css";
 import s from "./stash.module.css";
 import c from "./stashControls.module.css";
 import { Button, controlClass, RowsSkeleton, Select, TextArea } from "../kit";
 import { Capsule, type CapsuleOption } from "./StashControlsView";
 import type { useFabricPieces } from "./useStashSection";
+import { panelStyles } from "../common/materialsStyles";
 
 /**
  * "My stash" in a colour's or fabric's panel (SPEC §15.70): the frame; what's in it (`body`, `booked`, `buy`) comes in.
@@ -24,7 +24,7 @@ import type { useFabricPieces } from "./useStashSection";
 export function StashSectionView({ canEdit, items, failed, onRetry, body, note, booked, buy }: { canEdit: boolean; items: unknown; failed: boolean; onRetry: () => void; body: ReactNode; /** The colour's or fabric's note. */ note: ReactNode; booked: ReactNode; buy: ReactNode }) {
   const t = useTranslations("stash");
   return (
-    <section className={cx(panel.section, s.section)} data-testid="stash-section">
+    <section className={cx(panelStyles.section, s.section)} data-testid="stash-section">
       <h3>{t("title")}</h3>
       <Async data={items} failed={failed} onRetry={onRetry} errorTitle={t("unreachable")} skeleton={<RowsSkeleton rows={2} lines={1} height={36} />}>
         {() => body}
@@ -197,7 +197,7 @@ function ColourProjectsOf({ refId, kind, plan, renderUse }: { refId: string; kin
   return (
     <>
       {open.length > 0 && (
-        <ul className={panel.patterns} data-testid="colour-projects">
+        <ul className={panelStyles.patterns} data-testid="colour-projects">
           {open.map(({ pp, l }) => renderUse(pp, l, n))}
         </ul>
       )}
@@ -215,7 +215,7 @@ function FabricProjectsOf({ refId, plan, renderUse }: { refId: string; plan: Pla
   return (
     <>
       {open.length > 0 && (
-        <ul className={panel.patterns} data-testid="colour-projects">
+        <ul className={panelStyles.patterns} data-testid="colour-projects">
           {open.map(({ pp, l }) => renderUse(pp, l, size(l)))}
         </ul>
       )}
@@ -234,16 +234,16 @@ export function FabricProjectUseView({ pp, l, size, pic }: { pp: ProjectPlan; l:
   ].filter(Boolean);
   return (
     <li key={pp.project.id}>
-      <Link className={panel.pattern} href={`/projects/${pp.project.id.slice("project:".length)}`}>
+      <Link className={panelStyles.pattern} href={`/projects/${pp.project.id.slice("project:".length)}`}>
         {/* the pattern's preview or the kit's photo */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {pic.src ? <img className={cx(panel.thumb, pic.photo && s.thumbPhoto)} src={pic.src} alt="" /> : <span className={panel.thumb} />}
-        <span className={panel.patternText}>
+        {pic.src ? <img className={cx(panelStyles.thumb, pic.photo && s.thumbPhoto)} src={pic.src} alt="" /> : <span className={panelStyles.thumb} />}
+        <span className={panelStyles.patternText}>
           <b>{pp.project.name}</b>
           <small>{[tp(`status_${pp.project.status}`), size].join(" · ")}</small>
           {chips.length > 0 && <span className={s.useChips}>{chips}</span>}
         </span>
-        <span className={panel.go} aria-hidden>→</span>
+        <span className={panelStyles.go} aria-hidden>→</span>
       </Link>
     </li>
   );
@@ -267,16 +267,16 @@ export function ProjectUseView({ refId, pp, l, n, pic }: { refId: string; pp: Pr
   ].filter(Boolean);
   return (
     <li key={pp.project.id}>
-      <Link className={panel.pattern} href={`/projects/${pp.project.id.slice("project:".length)}`}>
+      <Link className={panelStyles.pattern} href={`/projects/${pp.project.id.slice("project:".length)}`}>
         {/* the pattern's preview or the kit's photo */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {pic.src ? <img className={cx(panel.thumb, pic.photo && s.thumbPhoto)} src={pic.src} alt="" /> : <span className={panel.thumb} />}
-        <span className={panel.patternText}>
+        {pic.src ? <img className={cx(panelStyles.thumb, pic.photo && s.thumbPhoto)} src={pic.src} alt="" /> : <span className={panelStyles.thumb} />}
+        <span className={panelStyles.patternText}>
           <b>{pp.project.name}</b>
           <small>{[tp(`status_${pp.project.status}`), n(amount)].join(" · ")}</small>
           {chips.length > 0 && <span className={s.useChips}>{chips}</span>}
         </span>
-        <span className={panel.go} aria-hidden>→</span>
+        <span className={panelStyles.go} aria-hidden>→</span>
       </Link>
     </li>
   );

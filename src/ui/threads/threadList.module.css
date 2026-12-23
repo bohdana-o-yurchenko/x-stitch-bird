@@ -209,16 +209,6 @@
   background: var(--sel);
   box-shadow: inset 3px 0 0 var(--accent);
 }
-/* one of your own: a small accent dot after the number */
-.mine {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-left: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  vertical-align: middle;
-}
 /* in my stash (SPEC §15.70): on a card a small spool in its top-left corner; in the list, the amount as a column */
 .stashMark {
   position: absolute;

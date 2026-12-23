@@ -6,9 +6,9 @@ import { DMC, DMC_BY_CODE, dmcLabel } from "@/core/catalog/catalog";
 import { FABRIC_TYPES, lookHex, type Fabric, type FabricType, type Look } from "@/core/fabrics/fabrics";
 import { BrandField } from "../common/BrandField";
 import { Modal } from "../common/widgets";
-import s from "../threads/threadDialog.module.css";
 import { Button, ButtonGroup, Combobox, Field, ModalClose, ModalFoot, TextField } from "../kit";
 import { CODE } from "@/core/text/limits";
+import { dialogStyles } from "../common/materialsStyles";
 
 const HEX = /^#?[0-9a-f]{6}$/i;
 const asHex = (v: string) => `#${v.replace("#", "").toUpperCase()}`;
@@ -88,15 +88,15 @@ export function FabricDialog({ makers, fabrics, initial, editing, onSave, onDele
       testId="fabric-dialog"
       foot={
         <ModalFoot>
-          {editing && onDelete && <Button variant="dangerText" className={s.delete} onClick={onDelete}>{t("delete")}</Button>}
-          <span className={s.spacer} />
+          {editing && onDelete && <Button variant="dangerText" className={dialogStyles.delete} onClick={onDelete}>{t("delete")}</Button>}
+          <span className={dialogStyles.spacer} />
           <ModalClose>{t("cancel")}</ModalClose>
           <Button type="submit" variant="primary" busy={busy} testId="fabric-save">{editing ? t("save") : t("addButton")}</Button>
         </ModalFoot>
       }
     >
-      <div className={s.fields}>
-        <div className={s.pair}>
+      <div className={dialogStyles.fields}>
+        <div className={dialogStyles.pair}>
           <Field size="md" label={t("maker")} required error={err("maker")}>
             {(ids) => <BrandField id={ids.id} invalid={ids.invalid} describedBy={ids.describedBy} required autoFocus value={v.maker} onChange={text("maker")} brands={makers} />}
           </Field>
@@ -109,12 +109,12 @@ export function FabricDialog({ makers, fabrics, initial, editing, onSave, onDele
             <ButtonGroup label={t("type")} value={v.type} onChange={(type) => set({ ...v, type })} options={FABRIC_TYPES.map((x: FabricType) => ({ value: x, label: t(`type_${x}`) }))} />
           )}
         </Field>
-        <div className={s.pair}>
+        <div className={dialogStyles.pair}>
           <Field size="md" label={t("count")} required error={err("count")}>
             {(ids) => <TextField id={ids.id} error={ids.invalid} aria-describedby={ids.describedBy} inputMode="decimal" value={count} onChange={setCount} />}
           </Field>
         </div>
-        <div className={s.pair}>
+        <div className={dialogStyles.pair}>
           <Field size="md" label={t("colourCode")} optional={t("optional")}>
             {(ids) => <TextField id={ids.id} autoComplete="off" maxLength={CODE} value={v.code} onChange={text("code")} />}
           </Field>
@@ -126,22 +126,22 @@ export function FabricDialog({ makers, fabrics, initial, editing, onSave, onDele
           {() => (
             <>
               <ButtonGroup label={t("looksLike")} value={mode} onChange={setMode} options={[{ value: "dmc", label: t("lookDmc") }, { value: "hex", label: t("lookHex") }]} />
-              <div className={s.colour}>
-                <span className={s.chip} style={{ background: preview ?? "transparent" }} aria-hidden />
+              <div className={dialogStyles.colour}>
+                <span className={dialogStyles.chip} style={{ background: preview ?? "transparent" }} aria-hidden />
                 {mode === "dmc" ? (
                   <>
                     {codes.map((c, i) => (
-                      <Combobox key={i} className={s.hex} options={dmcOptions} label={t("dmcNumber", { n: i + 1 })} placeholder="DMC" value={c} testId={`fabric-dmc-${i}`} onChange={(x) => setCodes(codes.map((y, j) => (j === i ? x : y)))} />
+                      <Combobox key={i} className={dialogStyles.hex} options={dmcOptions} label={t("dmcNumber", { n: i + 1 })} placeholder="DMC" value={c} testId={`fabric-dmc-${i}`} onChange={(x) => setCodes(codes.map((y, j) => (j === i ? x : y)))} />
                     ))}
                     {codes.length < 3 && <Button variant="ghost" size="sm" onClick={() => setCodes([...codes, ""])}>{t("blendMore")}</Button>}
                     {codes.length > 1 && <Button variant="ghost" size="sm" onClick={() => setCodes(codes.slice(0, -1))} aria-label={t("blendLess")}>−</Button>}
                   </>
                 ) : (
                   <>
-                    <label className={s.chip} style={{ background: HEX.test(hex) ? asHex(hex) : "transparent" }}>
+                    <label className={dialogStyles.chip} style={{ background: HEX.test(hex) ? asHex(hex) : "transparent" }}>
                       <input type="color" aria-label={t("lookHex")} value={HEX.test(hex) ? asHex(hex).toLowerCase() : "#000000"} onChange={(e) => setHex(e.target.value.toUpperCase())} />
                     </label>
-                    <TextField className={s.hex} spellCheck={false} maxLength={7} value={hex} onChange={setHex} aria-label={t("lookHex")} />
+                    <TextField className={dialogStyles.hex} spellCheck={false} maxLength={7} value={hex} onChange={setHex} aria-label={t("lookHex")} />
                   </>
                 )}
               </div>

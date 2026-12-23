@@ -11,6 +11,7 @@ import { useEntryLabel } from "../i18n/labels";
 import s from "./side.module.css";
 import { HelpLink } from "../common/HelpLink";
 import { Button } from "../kit";
+import { sideStyles } from "../common/sideStyles";
 
 /** Tools that put the active entry on the chart; for the others the entry is shown dimmed. */
 const USES_ENTRY = new Set(["pencil", "line", "rect", "filledRect", "fill", "partial", "backstitch", "knot", "special"]);
@@ -61,19 +62,19 @@ export function CurrentTool() {
       </div>
       <div className={s.currentRow}>
         <span className={cx(s.toolBadge, hold && s.held)}><Icon name={effective.icon} size={20} /></span>
-        <div className={s.text}>
-          <div className={s.title} data-testid="current-tool-name">
+        <div className={sideStyles.text}>
+          <div className={sideStyles.title} data-testid="current-tool-name">
             {tn(effective.id)}
             {!hold && shortcut && <kbd className={s.kbd}>{shortcut}</kbd>}
           </div>
-          <div className={s.sub}>{notes.join(" · ") || " "}</div>
+          <div className={sideStyles.sub}>{notes.join(" · ") || " "}</div>
         </div>
       </div>
       <div className={cx(s.currentRow, !USES_ENTRY.has(effective.id) && s.dim)}>
         {slot ? <KeyIcon slot={slot} size={34} /> : <span className={s.toolBadge} style={{ background: "var(--line)" }} />}
-        <div className={s.text}>
-          <div className={s.title}>{entry ? entry.title : t("noEntry")}</div>
-          <div className={s.sub}>{entry ? entry.sub : t("noEntryHint")}</div>
+        <div className={sideStyles.text}>
+          <div className={sideStyles.title}>{entry ? entry.title : t("noEntry")}</div>
+          <div className={sideStyles.sub}>{entry ? entry.sub : t("noEntryHint")}</div>
         </div>
         {active > 0 && <Button size="sm" onClick={() => run("key.edit", active)}>{t("edit")}</Button>}
       </div>

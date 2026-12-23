@@ -12,6 +12,7 @@ import { perInch } from "@/core/pattern/createPattern";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import s from "./side.module.css";
 import { Button, ButtonGroup } from "../kit";
+import { sideStyles } from "../common/sideStyles";
 
 type Mode = "generic" | "catalogue";
 
@@ -38,7 +39,7 @@ export function FabricPanel() {
   };
   return (
     <Section id="fabric" title={t("fabricHeading")}>
-      <div className={s.group}>
+      <div className={sideStyles.group}>
         <ButtonGroup<Mode> look="pill" label={t("fabricKind")} testId="fabric-mode" value={mode} onChange={choose}
           options={[{ value: "generic", label: t("generic"), testId: "fabric-generic" }, { value: "catalogue", label: t("catalogue"), testId: "fabric-catalogue" }]} />
         {ref ? (

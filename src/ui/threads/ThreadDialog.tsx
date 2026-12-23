@@ -8,9 +8,9 @@ import { BrandField } from "../common/BrandField";
 import { cx, Modal } from "../common/widgets";
 import { useBrandLabel } from "./brandLabel";
 import type { ThreadFields } from "./ThreadForm";
-import s from "./threadDialog.module.css";
 import { Button, Field, ModalClose, ModalFoot, TextField } from "../kit";
 import { CODE } from "@/core/text/limits";
+import { dialogStyles } from "../common/materialsStyles";
 
 const HEX = /^#?[0-9a-f]{6}$/i;
 
@@ -76,16 +76,16 @@ export function ThreadDialog({ kind, brands, seriesOf, initial, editing, onSave,
       foot={
         <ModalFoot>
           {editing && onDelete && (
-            <Button variant="dangerText" className={s.delete} onClick={onDelete}>{t("delete")}</Button>
+            <Button variant="dangerText" className={dialogStyles.delete} onClick={onDelete}>{t("delete")}</Button>
           )}
           {editing && onDuplicate && <Button onClick={onDuplicate} testId="thread-duplicate">{t("duplicate")}</Button>}
-          <span className={s.spacer} />
+          <span className={dialogStyles.spacer} />
           <ModalClose>{t("cancel")}</ModalClose>
           <Button type="submit" variant="primary" busy={busy}>{editing ? t("save") : t("add")}</Button>
         </ModalFoot>
       }
     >
-      <div className={s.fields}>
+      <div className={dialogStyles.fields}>
         <Field size="md" label={f("brand")} required error={err("brand")} hint={t("brandHelp")}>
           {(ids) => (
             <BrandField id={ids.id} invalid={ids.invalid} describedBy={ids.describedBy} required value={v.brand} onChange={(brand) => set({ ...v, brand })} brands={brands}
@@ -100,14 +100,14 @@ export function ThreadDialog({ kind, brands, seriesOf, initial, editing, onSave,
           )}
         </Field>
 
-        <div className={s.pair}>
+        <div className={dialogStyles.pair}>
           <Field size="md" label={f("code")} required error={err("code")}>
             {(ids) => <TextField ref={first} id={ids.id} aria-required="true" error={ids.invalid} aria-describedby={ids.describedBy} autoComplete="off" maxLength={CODE} value={v.code} onChange={(code) => set({ ...v, code })} />}
           </Field>
           <Field size="md" label={f("colour")} required error={err("hex")}>
             {(ids) => (
-              <div className={s.colour}>
-                <label className={cx(s.chip, kind === "bead" && s.round)} style={{ background: shown }} title={f("colour")}>
+              <div className={dialogStyles.colour}>
+                <label className={cx(dialogStyles.chip, kind === "bead" && dialogStyles.round)} style={{ background: shown }} title={f("colour")}>
                   <input
                     type="color"
                     aria-label={f("colour")}
@@ -115,7 +115,7 @@ export function ThreadDialog({ kind, brands, seriesOf, initial, editing, onSave,
                     onChange={(e) => setHex(e.target.value.toUpperCase())}
                   />
                 </label>
-                <TextField id={ids.id} className={s.hex} error={ids.invalid} aria-describedby={ids.describedBy} spellCheck={false} autoComplete="off" maxLength={7} value={hex} onChange={setHex}
+                <TextField id={ids.id} className={dialogStyles.hex} error={ids.invalid} aria-describedby={ids.describedBy} spellCheck={false} autoComplete="off" maxLength={7} value={hex} onChange={setHex}
                   onBlur={() => HEX.test(hex) && setHex(asHex(hex))} />
               </div>
             )}

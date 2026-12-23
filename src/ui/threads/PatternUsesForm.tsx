@@ -8,10 +8,10 @@ import { NO_LOCKS, type UsesLocks } from "@/core/pattern/uses";
 import { cx, ui } from "../common/widgets";
 import { useBrandLabel } from "./brandLabel";
 import { BaseSwitch, CountSelect } from "../common/base";
-import side from "../side/side.module.css";
 import s from "./threads.module.css";
 import { ButtonGroup, Chip, controlClass, GroupItem, Switch } from "../kit";
 import { NAME } from "@/core/text/limits";
+import { sideStyles } from "../common/sideStyles";
 
 /*
  * What a pattern uses (SPEC §15.63): its kinds of stitches and its materials — the base and count it's stitched on
@@ -79,18 +79,18 @@ export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoic
     );
     return (
       <div data-testid="pattern-uses">
-        <section className={side.group}>
-          <h4 className={side.groupTitle}>{t("materials")}</h4>
+        <section className={sideStyles.group}>
+          <h4 className={sideStyles.groupTitle}>{t("materials")}</h4>
           {materials}
         </section>
-        <section className={side.group}>
-          <h4 className={side.groupTitle}>{t("stitches")}</h4>
+        <section className={sideStyles.group}>
+          <h4 className={sideStyles.groupTitle}>{t("stitches")}</h4>
           {toggle("back", value.back, locks.back, (back) => set({ back }))}
           {toggle("knots", value.knots, locks.knots, (knots) => set({ knots }))}
           {toggle("partials", value.partials, locks.partials, (partials) => set({ partials }))}
           {toggle("specials", value.specials, locks.specials, (specials) => set({ specials }))}
         </section>
-        {children && <section className={side.group}>{children}</section>}
+        {children && <section className={sideStyles.group}>{children}</section>}
       </div>
     );
   }

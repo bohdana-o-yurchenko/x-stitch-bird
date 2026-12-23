@@ -17,14 +17,12 @@ import { SpecialEditor } from "../dialogs/key-entry/SpecialEditor";
 import { HomeFooter } from "../home/HomeHeader";
 import { frame } from "../common/pageFrame";
 import { PatternRow } from "../threads/ColourPanel";
-import panel from "../threads/colourPanel.module.css";
-import list from "../threads/threadList.module.css";
-import th from "../threads/threads.module.css";
 import { useWide } from "../threads/useWide";
 import { EmptyPanel } from "../threads/EmptyPanel";
 import s from "./stitches.module.css";
 import { Button, IconButton, SearchField, Switch, Tree, TreeFilters, treeFilterClass } from "../kit";
 import { onSpecials } from "@/editor/specialsLibrary";
+import { listStyles, panelStyles } from "../common/materialsStyles";
 
 /** What the stitch editor is open for: a new one, one's own to change, or a new one starting from another. */
 type Editing = { def?: SpecialDef; asNew?: boolean } | null;
@@ -87,9 +85,9 @@ export default function StitchesApp() {
 
   return (
     <div className={frame.page}>
-      <main className={cx(frame.main, th.main)} data-testid="stitches-page">
-        <div className={th.layout}>
-          <Tree className={th.brandList} label={t("groups")} testId="stitch-groups"
+      <main className={cx(frame.main, listStyles.main)} data-testid="stitches-page">
+        <div className={listStyles.layout}>
+          <Tree className={listStyles.brandList} label={t("groups")} testId="stitch-groups"
             filters={
               <TreeFilters>
                 <Switch className={treeFilterClass()} labelTestId="only-mine" checked={onlyMine} onChange={setOnlyMine} count={mine.filter(used).length}>{tt("onlyMine")}</Switch>
@@ -101,12 +99,12 @@ export default function StitchesApp() {
             <p className={cx(ui.hint, s.note)}>{t("noteOver2")}</p>
           </Tree>
 
-          <section className={th.listSide}>
-            <ListHead title={t("allStitches")} count={shown.length} className={th.listHead}>
+          <section className={listStyles.listSide}>
+            <ListHead title={t("allStitches")} count={shown.length} className={listStyles.listHead}>
               <Button variant="primary" testId="stitch-new" onClick={() => setEditing({})}>＋ {t("drawNew")}</Button>
             </ListHead>
-            <div className={th.tools}>
-              <SearchField size="md" label={tc("searchFor.stitches")} className={th.search} value={query} onChange={(v) => setQuery(v)} testId="stitch-search" />
+            <div className={listStyles.tools}>
+              <SearchField size="md" label={tc("searchFor.stitches")} className={listStyles.search} value={query} onChange={(v) => setQuery(v)} testId="stitch-search" />
             </div>
             {onlyMine && !mine.length && <p className={ui.hint}>{t("noneMine")}</p>}
             {onlyUsed && uses && !shown.length && <p className={ui.hint}>{t("noneUsed")}</p>}
@@ -118,7 +116,7 @@ export default function StitchesApp() {
                     <span className={s.tileChart}><SpecialDiagram w={d.w} h={d.h} lines={d.lines} room={132} maxCell={56} numbers={false} /></span>
                     <b className={s.tileName}>
                       <span className={s.tileNameText} title={name(d)}>{name(d)}</span>
-                      {!isBuiltInSpecial(d.id) && <span className={list.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" />}
+                      {!isBuiltInSpecial(d.id) && <span className={listStyles.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" />}
                     </b>
                     <span className={s.tileInfo}>{t("info", { w: d.w, h: d.h, n: d.lines.length })}</span>
                   </button>
@@ -194,46 +192,46 @@ function StitchPanel({ def, name, sheet, uses, preview, onClose, onEdit, onCopy,
     return () => clearTimeout(next);
   }, [shown, def.lines.length]);
   return (
-    <aside className={cx(panel.panel, sheet ? panel.sheet : panel.column)} aria-label={name} data-testid="stitch-view">
-      {sheet && <IconButton label={t("close")} className={panel.close} onClick={onClose}>✕</IconButton>}
-      <div className={panel.body}>
+    <aside className={cx(panelStyles.panel, sheet ? panelStyles.sheet : panelStyles.column)} aria-label={name} data-testid="stitch-view">
+      {sheet && <IconButton label={t("close")} className={panelStyles.close} onClick={onClose}>✕</IconButton>}
+      <div className={panelStyles.body}>
         <div className={s.chart}>
           <SpecialDiagram w={def.w} h={def.h} lines={shown === null ? def.lines : def.lines.slice(0, shown)} room={300} maxCell={120} />
           <Button size="sm" className={s.play} testId="stitch-play" onClick={() => setShown(0)}>▶ {ts("play")}</Button>
         </div>
-        <div className={panel.head}>
+        <div className={panelStyles.head}>
           <h2>
             {name}
-            {!builtIn && <span className={panel.yours}>{t("yours")}</span>}
+            {!builtIn && <span className={panelStyles.yours}>{t("yours")}</span>}
           </h2>
-          <p className={panel.facts}><span>{t("info", { w: def.w, h: def.h, n: def.lines.length })} · {t("over2")}</span></p>
+          <p className={panelStyles.facts}><span>{t("info", { w: def.w, h: def.h, n: def.lines.length })} · {t("over2")}</span></p>
         </div>
-        <div className={panel.actions}>
+        <div className={panelStyles.actions}>
           {builtIn ? (
             <Button size="sm" onClick={onCopy}>{t("makeOwn")}</Button>
           ) : (
             <>
               <Button size="sm" onClick={onEdit}>{t("change")}</Button>
               <Button size="sm" onClick={onCopy}>{t("copy")}</Button>
-              <Button variant="ghost" size="sm" className={panel.delete} onClick={onDelete}>{t("delete")}</Button>
+              <Button variant="ghost" size="sm" className={panelStyles.delete} onClick={onDelete}>{t("delete")}</Button>
             </>
           )}
         </div>
-        <section className={panel.section} data-testid="stitch-steps">
+        <section className={panelStyles.section} data-testid="stitch-steps">
           <h3>{t("order")}</h3>
           <p className={ui.hint}>{t("legend")}</p>
           <ol className={s.steps}>
             {def.lines.map((_, i) => <li key={i}>{ts("stitchN", { up: 2 * i + 1, down: 2 * i + 2 })}</li>)}
           </ol>
         </section>
-        <section className={panel.section} data-testid="stitch-patterns">
+        <section className={panelStyles.section} data-testid="stitch-patterns">
           <h3>{t("inPatterns")}</h3>
           {!uses ? (
             <p className={ui.hint}>{t("reading")}</p>
           ) : !patterns.length ? (
             <p className={ui.hint}>{t("notInPatterns")}</p>
           ) : (
-            <ul className={panel.patterns}>
+            <ul className={panelStyles.patterns}>
               {patterns.map((p) => <PatternRow key={p.id} p={p} preview={preview} />)}
             </ul>
           )}

@@ -9,6 +9,7 @@ import { ConfirmDelete, ui } from "../common/widgets";
 import { useCommand, useEditorState, useKeyNames } from "../hooks/editor";
 import s from "./side.module.css";
 import { Button, ButtonGroup, Disclosure, GroupItem, IconButton, NumberField, Select, Switch, fieldClass } from "../kit";
+import { sideStyles } from "../common/sideStyles";
 
 const round = (v: number) => Math.round(v * 100) / 100;
 
@@ -24,8 +25,8 @@ export function UnderlayPanel({ title }: { title: string }) {
   if (!u)
     return (
       <div className={s.refPart} data-testid="underlay-panel">
-        <div className={s.group}>
-          <h4 className={s.groupTitle}>{title}</h4>
+        <div className={sideStyles.group}>
+          <h4 className={sideStyles.groupTitle}>{title}</h4>
           <p className={ui.hint} style={{ margin: 0 }}>{t("addHint")}</p>
           <Button variant="primary" size="sm" style={{ alignSelf: "flex-start" }} onClick={() => run("underlay.pick")} testId="underlay-add">{t("add")}</Button>
         </div>
@@ -42,8 +43,8 @@ export function UnderlayPanel({ title }: { title: string }) {
   );
   return (
     <div className={s.refPart} data-testid="underlay-panel">
-      <div className={s.group}>
-        <h4 className={s.groupTitle}>{title}</h4>
+      <div className={sideStyles.group}>
+        <h4 className={sideStyles.groupTitle}>{title}</h4>
         {/* a PDF: its pages, one at a time behind the chart, each where it was placed (SPEC §15.41) */}
         {u.pdf && u.pdf.pages > 1 && (
           <div className={s.prow} data-testid="underlay-pages">
@@ -77,8 +78,8 @@ export function UnderlayPanel({ title }: { title: string }) {
           <p className={s.prowNote} style={{ margin: 0 }}>{t("behindHint")}</p>
         )}
       </div>
-      <div className={s.group}>
-        <h4 className={s.groupTitle}>{t("adjust")}</h4>
+      <div className={sideStyles.group}>
+        <h4 className={sideStyles.groupTitle}>{t("adjust")}</h4>
         <div className={s.prow}>
           <span className={s.prowLabel}>{t("rotation")}</span>
           <NumberField step={0.1} min={-ROTATION_MAX} max={ROTATION_MAX} value={round(rotation)} label={t("rotation")} testId="underlay-rotation" style={{ maxWidth: 76 }} onChange={(v) => run("underlay.setRotation", Number(v))} />
@@ -100,7 +101,7 @@ export function UnderlayPanel({ title }: { title: string }) {
           </div>
         </Disclosure>
       </div>
-      <div className={s.group}>
+      <div className={sideStyles.group}>
         <Button variant="primary" size="sm" style={{ alignSelf: "flex-start" }} title={t("matchHint")} testId="match-start" onClick={() => run("tool.select", "autofill")}>{t("match")}</Button>
         <div className={s.buttons}>
           <Button size="sm" onClick={() => run("underlay.replacePick")}>{t("replace")}</Button>

@@ -16,6 +16,7 @@ import { HelpLink } from "../common/HelpLink";
 import { Button, IconButton, SearchField, Select } from "../kit";
 import { readStored, writeStored } from "@/core/storedJson";
 import { useFormat } from "../common/useFormat";
+import { sideStyles } from "../common/sideStyles";
 
 const UNIT = { thread: "cell", combo: "cell", bead: "bead", back: "segment", knot: "knot", special: "special" } as const;
 
@@ -107,22 +108,22 @@ export function KeyPanel() {
     const e = key[i]!, u = usage.perEntry.get(i), n = entryCount(u), parts = partialCount(u), slot = palette[i];
     const { title, sub } = label(i), nth = all.indexOf(i);
     return (
-      <div key={i} role="button" tabIndex={0} data-entry={i} className={cx(s.row, i === active && s.on, i === active && autofill && s.idleEntry)} title={i === active && autofill ? t("notUsedByAutofill") : t("rowTitle")}
+      <div key={i} role="button" tabIndex={0} data-entry={i} className={cx(sideStyles.row, i === active && sideStyles.on, i === active && autofill && sideStyles.idleEntry)} title={i === active && autofill ? t("notUsedByAutofill") : t("rowTitle")}
         onClick={() => run("key.select", i)} onDoubleClick={() => run("key.edit", i)} onKeyDown={(ev) => ev.key === "Enter" && run("key.select", i)}>
         {slot && <KeyIcon slot={slot} />}
-        <div className={s.text} data-testid="key-entry-text">
-          <div className={s.title}>
+        <div className={sideStyles.text} data-testid="key-entry-text">
+          <div className={sideStyles.title}>
             {title}
             {nth < 9 && <span className={s.shortcut}>{nth + 1}</span>}
           </div>
-          <div className={s.sub}>{sub}</div>
+          <div className={sideStyles.sub}>{sub}</div>
         </div>
-        <div className={s.num}>
+        <div className={sideStyles.num}>
           {n || parts ? f.number(n) : "—"}
-          {parts > 0 && <div className={s.sub}>{t("partials", { count: parts })}</div>}
-          <div className={s.sub}>{t(`unit.${isPointBead(e) ? "bead" : UNIT[e.t]}`, { count: n })}</div>
+          {parts > 0 && <div className={sideStyles.sub}>{t("partials", { count: parts })}</div>}
+          <div className={sideStyles.sub}>{t(`unit.${isPointBead(e) ? "bead" : UNIT[e.t]}`, { count: n })}</div>
         </div>
-        <div className={s.actions} data-testid="key-entry-actions">
+        <div className={sideStyles.actions} data-testid="key-entry-actions">
           <IconButton label={t("duplicate")} onClick={(ev) => { ev.stopPropagation(); run("key.duplicate", i); }}><Icon name="duplicate" size={16} /></IconButton>
           <IconButton label={t("edit")} onClick={(ev) => { ev.stopPropagation(); run("key.edit", i); }}><Icon name="pencil" size={16} /></IconButton>
           <DeleteButton label={t("delete")} onClick={() => run("key.requestDelete", i)} />
@@ -135,7 +136,7 @@ export function KeyPanel() {
       <div className={s.keyHead}>
         <h3>{t("heading")}</h3>
         <HelpLink to="key#add" className={s.headHelp} />
-        <span className={s.count}>{all.length ? t("count", { count: all.length }) : ""}</span>
+        <span className={sideStyles.count}>{all.length ? t("count", { count: all.length }) : ""}</span>
         <span className={s.spacer} />
         <IconButton kind="tool" label={t("highlight")} pressed={highlight} testId="highlight-toggle" data-guide="highlight" onClick={() => run("view.toggleHighlight")}><Icon name="highlight" size={18} /></IconButton>
         <Button variant="primary" size="sm" data-guide="add-key" onClick={() => run("key.add")}>{t("add")}</Button>
@@ -163,10 +164,10 @@ export function KeyPanel() {
         {groups.map((g) =>
           g.kind === null ? g.entries.map(row) : (
             <section key={g.kind} data-key-group={g.kind}>
-              <button type="button" className={s.groupHead} aria-expanded={!closed.has(g.kind)} onClick={() => toggle(g.kind!)}>
+              <button type="button" className={sideStyles.groupHead} aria-expanded={!closed.has(g.kind)} onClick={() => toggle(g.kind!)}>
                 <span className={cx(s.chevron, !closed.has(g.kind) && s.open)} />
                 {t(`groups.${g.kind}`)}
-                <span className={s.count}>{g.entries.length}</span>
+                <span className={sideStyles.count}>{g.entries.length}</span>
               </button>
               {!closed.has(g.kind) && g.entries.map(row)}
             </section>

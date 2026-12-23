@@ -9,6 +9,7 @@ import type { useThreadList } from "./useThreadList";
 import type { InventoryView, Item } from "@/core/catalog/inventoryView";
 import s from "./threadList.module.css";
 import { shownName } from "@/core/labels/colourLabel";
+import { listStyles } from "../common/materialsStyles";
 
 /**
  * Colours in one of two views: a gallery of big swatches, or a compact list (one line each). A bead's swatch is
@@ -65,7 +66,7 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
               <span className={s.text}>
                 <b>
                   <span data-copy className={s.code} title={tp("copyCode", { code: codeOf(i) })}>{title ? title(i) : e.code}</span>
-                  {!!i.own && <span className={s.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" />}
+                  {!!i.own && <span className={listStyles.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" />}
                   {tag?.(i) && <Tag className={s.tag} testId="item-tag">{tag(i)}</Tag>}
                 </b>
                 {shownName(e) ? <span className={s.name} title={withControls ? e.name : undefined}>{e.name}</span>

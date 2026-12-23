@@ -11,10 +11,10 @@ import { Modal, cx, ui } from "../common/widgets";
 import { KeyIcon } from "../common/KeyIcon";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { useEntryLabel } from "../i18n/labels";
-import side from "../side/side.module.css";
 import s from "./replaceKey.module.css";
 import { SearchField } from "../kit";
 import { useFormat } from "../common/useFormat";
+import { sideStyles } from "../common/sideStyles";
 
 const UNIT = { thread: "cell", combo: "cell", bead: "bead", back: "segment", knot: "knot", special: "special" } as const;
 /** From this many entries on, a list gets its search box and kind groups (as the key does). */
@@ -149,16 +149,16 @@ function EntryList({ heading, entries, value, onChange, counts, onConfirm, autoF
   const row = (k: KeyIndex) => {
     const e = key[k]!, slot = palette[k], { title, sub } = label(k), n = counts?.get(k);
     return (
-      <div key={k} id={id(k)} role="option" aria-selected={k === value} data-entry={k} className={cx(side.row, s.row, k === value && side.on)} onClick={() => { onChange(k); list.current?.focus(); }} onDoubleClick={onConfirm}>
+      <div key={k} id={id(k)} role="option" aria-selected={k === value} data-entry={k} className={cx(sideStyles.row, s.row, k === value && sideStyles.on)} onClick={() => { onChange(k); list.current?.focus(); }} onDoubleClick={onConfirm}>
         {slot && <KeyIcon slot={slot} />}
-        <div className={side.text}>
-          <div className={side.title}>{title}</div>
-          <div className={side.sub}>{sub}</div>
+        <div className={sideStyles.text}>
+          <div className={sideStyles.title}>{title}</div>
+          <div className={sideStyles.sub}>{sub}</div>
         </div>
         {n !== undefined && (
-          <div className={side.num}>
+          <div className={sideStyles.num}>
             {f.number(n)}
-            <div className={side.sub}>{t(`unit.${isPointBead(e) ? "bead" : UNIT[e.t]}`, { count: n })}</div>
+            <div className={sideStyles.sub}>{t(`unit.${isPointBead(e) ? "bead" : UNIT[e.t]}`, { count: n })}</div>
           </div>
         )}
       </div>
@@ -175,9 +175,9 @@ function EntryList({ heading, entries, value, onChange, counts, onConfirm, autoF
         {groups.map((g) =>
           g.kind === null ? g.entries.map(row) : (
             <section key={g.kind}>
-              <div className={cx(side.groupHead, s.groupHead)}>
+              <div className={cx(sideStyles.groupHead, s.groupHead)}>
                 {t(`groups.${g.kind}`)}
-                <span className={side.count}>{g.entries.length}</span>
+                <span className={sideStyles.count}>{g.entries.length}</span>
               </div>
               {g.entries.map(row)}
             </section>

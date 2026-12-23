@@ -34,6 +34,7 @@ import { STASH_FILTERS } from "@/core/stash/filters";
 import s from "./threads.module.css";
 import { AsyncView, Button, ButtonGroup, controlClass, fieldClass, GroupItem, Loading, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
 import { NAME } from "@/core/text/limits";
+import { listStyles } from "../common/materialsStyles";
 
 /** Built-in brands: your threads and beads can be added to them, but they can't be renamed or deleted. */
 const BUILT_IN = new Set([...BUILT_IN_THREAD_BRANDS, ...Object.keys(BEAD_CATALOGUES)]);
@@ -54,9 +55,9 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
   const ts = useTranslations("stash");
   const { lib, threads, failed, setFailed, builtIn, brand, setView, sort, setSort, query, setQuery, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, stash, stashWords, noteFor, dot, stashByRef, stocks, wants, family, setFamily, setSeries, uses, stashSets, stitching, byPatterns, ownOnly, shownView, manager, shopping, orderReady, stashComing, editing, setEditing, brandAction, setBrandAction, loadOwn, mine, brands, seriesOfBrand, branches, inSeries, shown, usedCount, pickedItem, pool, wide, patternOf, setSheetOpen, panelShown, show, pickBrand, clearFilters, ownOf, save, remove, renameBrand, deleteBrand, brandChoices, byStash } = inv;
   return (
-    <div className={cx(frame.page, s.page)}>
-      <main className={cx(frame.main, s.main)}>
-          <div className={s.layout}>
+    <div className={cx(frame.page, listStyles.page)}>
+      <main className={cx(frame.main, listStyles.main)}>
+          <div className={listStyles.layout}>
             <MaterialsNav
               quick={[
                 ...(stitching ? [] : [
@@ -80,14 +81,14 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
               filtering={ownOnly || byPatterns || !!byStash}
               tools={(b) => (BUILT_IN.has(b) ? null : { rename: () => setBrandAction({ kind: "rename", brand: b }), remove: () => void deleteBrand(b) })}
             />
-            <section className={s.listSide}>
-              <ListHead title={<>{brand ?? t("allBrands")}{inSeries && <span className={s.subtitle}> · {inSeries}</span>}</>} count={shown.length} className={s.listHead}>
+            <section className={listStyles.listSide}>
+              <ListHead title={<>{brand ?? t("allBrands")}{inSeries && <span className={listStyles.subtitle}> · {inSeries}</span>}</>} count={shown.length} className={listStyles.listHead}>
                 {/* the Stash view: Go to a number, in the head's free room */}
                 {stitching && shownView === "compact" && <GoTo kind={kind} shown={shown} />}
                 <ButtonGroup mode="pressed" className={viewSwitchClass} label={t("view")}>
                   {VIEWS.filter((v) => v !== "shopping" || stitching).map((v) => (
                     <GroupItem key={v} on={shownView === v} onClick={() => setView(v)} testId={`view-${v}`}>
-                      {v === "shopping" && <Icon name="cart" size={13} className={s.viewIcon} />}
+                      {v === "shopping" && <Icon name="cart" size={13} className={listStyles.viewIcon} />}
                       {t(v === "compact" && stitching ? "view_manager" : `view_${v}`)}
                     </GroupItem>
                   ))}
@@ -95,11 +96,11 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
                 {stitching && <StashFileMenu kind={kind} />}
                 <Button variant="primary" onClick={() => setEditing({ kind, brand: brand ?? builtIn[0], ...(inSeries ? { series: inSeries } : {}) })}>{t(kind === "thread" ? "addThread" : "addBead")}</Button>
               </ListHead>
-              <div className={s.tools} data-testid="thread-filters">
-                <SearchField size="md" label={tc(kind === "thread" ? "searchFor.floss" : "searchFor.beads")} title={t(kind === "thread" ? "search" : "searchBeads")} className={s.search} value={query} onChange={(v) => setQuery(v)} testId="thread-search" />
-                <div className={cx(s.families, family && s.picked)} role="group" aria-label={t("families")}>
+              <div className={listStyles.tools} data-testid="thread-filters">
+                <SearchField size="md" label={tc(kind === "thread" ? "searchFor.floss" : "searchFor.beads")} title={t(kind === "thread" ? "search" : "searchBeads")} className={listStyles.search} value={query} onChange={(v) => setQuery(v)} testId="thread-search" />
+                <div className={cx(listStyles.families, family && listStyles.picked)} role="group" aria-label={t("families")}>
                   {FAMILIES.map((f) => (
-                    <button key={f} type="button" className={cx(s.family, family === f && s.on)} style={{ background: FAMILY_HEX[f] }} title={t(`family_${f}`)} aria-label={t(`family_${f}`)} aria-pressed={family === f} onClick={() => setFamily(family === f ? null : f)} data-family={f} />
+                    <button key={f} type="button" className={cx(listStyles.family, family === f && listStyles.on)} style={{ background: FAMILY_HEX[f] }} title={t(`family_${f}`)} aria-label={t(`family_${f}`)} aria-pressed={family === f} onClick={() => setFamily(family === f ? null : f)} data-family={f} />
                   ))}
                   {family && (
                     <button type="button" className={s.familyName} onClick={() => setFamily(null)} title={t("clearFamily")}>
@@ -120,7 +121,7 @@ export function ThreadsAppView({ kind, inv }: { kind: "thread" | "bead"; inv: In
                   {SORTS.map((o) => <option key={o} value={o}>{t(`sort_${o}`)}</option>)}
                 </Select>
               </div>
-              <div className={s.scroll} style={LIST_SLIDES} data-testid="thread-scroll">
+              <div className={listStyles.scroll} style={LIST_SLIDES} data-testid="thread-scroll">
               {/* one's own colours, then the list: the list's place while they come (and while the patterns are read) */}
               <AsyncView data={byPatterns && !uses ? null : threads} failed={failed && !(byPatterns && !uses)} fallback={NONE_OWN}
                 errorTitle={t("unreachable")} retryLabel={tc("tryAgain")} onRetry={() => { setFailed(false); loadOwn(); }}

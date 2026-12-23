@@ -1,0 +1,187 @@
+/*
+ * The materials' list pages (Floss, Beads, Fabrics, Stitches): the columns, the list's head and its search.
+ * Taken through `materialsStyles.ts`.
+ */
+/* the Threads page: brands on the left, your threads on the right */
+.layout {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+}
+.brandList {
+  flex: none;
+  width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: sticky;
+  top: 70px;
+}
+
+.listSide {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .layout {
+    flex-direction: column;
+  }
+  .brandList {
+    position: static;
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+/* Floss / Beads (SPEC §15.57) */
+.search {
+  flex: 1 1 200px;
+  max-width: 300px;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: -4px 0 14px;
+}
+.subtitle {
+  color: var(--muted);
+  font-weight: 400;
+}
+/* the families: one pill of colour dots; the chosen one's name joins it */
+.families {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 5px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.family {
+  appearance: none;
+  flex: none;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  transition: transform var(--dur-fast), opacity var(--dur-fast);
+}
+.family:hover {
+  transform: scale(1.15);
+}
+.picked .family:not(.on) {
+  opacity: 0.35;
+}
+.family.on {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink);
+}
+
+/*
+ * The list (Ordering's rows sliding, view transitions): its rows slide inside it and are clipped to it, as on the page
+ * — not drawn over the head and the tools above it.
+ */
+.scroll {
+  /* its name is set inline (LIST_SLIDES): a module would rename it, and the rule below wouldn't find it */
+  view-transition-group: contain;
+}
+
+/*
+ * From 720 px the page itself doesn't scroll: it takes just the room under the bar, and the brands, the list and the
+ * panel each scroll on their own.
+ * `.page.page` / `.main.main`: these override page.module.css's .page and .main on the same elements, whichever
+ * stylesheet a production build happens to load last (it loaded home's last, and the whole page scrolled).
+ */
+@media (min-width: 720px) {
+  .page.page {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .main.main {
+    flex: 1 1 0;
+    min-height: 0;
+    /* the columns reach the footer; the room at their ends is inside each (below) */
+    padding-bottom: 0;
+  }
+  .layout {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .brandList {
+    position: static;
+    overflow-y: auto;
+    /* the scrollbar gets a lane of its own, right of the counts (it floats over the content on a Mac) */
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    padding-right: 10px;
+    padding-bottom: 16px;
+    margin-right: -10px;
+  }
+  .listSide {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    /* room for the picked tile's outline and focus ring */
+    margin: 0 -6px;
+    padding: 4px 6px 16px;
+  }
+}
+
+@media (max-width: 720px) {
+  .search {
+    max-width: none;
+  }
+}
+/* the panel beside it leaves less room: the tools go on a second line rather than under the panel */
+.listHead {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+/* with the colour's panel as a column of its own, the page takes more of a wide screen */
+@media (min-width: 1100px) {
+  .main.main {
+    max-width: 1760px;
+  }
+}
+
+/* not much room: the columns closer, for the list's names */
+@media (min-width: 1100px) and (max-width: 1400px) {
+  .layout {
+    gap: 18px;
+  }
+}
+
+/* the Shopping view's cart in the view switch */
+.viewIcon {
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+
+/* one of your own: a small accent dot after the number */
+.mine {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}

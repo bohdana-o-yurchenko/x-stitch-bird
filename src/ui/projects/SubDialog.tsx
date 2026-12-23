@@ -9,11 +9,11 @@ import type { BeadNeed, Project, ThreadNeed } from "@/core/projects/projects";
 import { Modal, cx, ui } from "../common/widgets";
 import { MaterialsNav } from "../threads/MaterialsNav";
 import { ThreadList } from "../threads/ThreadList";
-import threads from "../threads/threads.module.css";
 import sw from "./swap.module.css";
 import s from "./projects.module.css";
 import { Button, ButtonGroup, Checkbox, GroupItem, ModalClose, ModalFoot, SearchField, Select, Tag, Swatch } from "../kit";
 import { useColourPick, type ColourPick, type PickKind } from "./useColourPick";
+import { listStyles } from "../common/materialsStyles";
 
 /**
  * Another colour for one of a project's (SPEC §15.78): floss or beads (a bead can be stitched as a cross, a cross as
@@ -92,7 +92,7 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
             <GroupItem key={k} on={kind === k} onClick={() => c.setKind(k)} testId={`sub-kind-${k}`}>{t(k === "thread" ? "floss" : "beads")}</GroupItem>
           ))}
         </ButtonGroup>}
-        <SearchField size="md" label={tc(kind === "thread" ? "searchFor.floss" : "searchFor.beads")} title={tt(kind === "thread" ? "search" : "searchBeads")} className={threads.search} value={c.query} onChange={c.setQuery} testId="sub-search" />
+        <SearchField size="md" label={tc(kind === "thread" ? "searchFor.floss" : "searchFor.beads")} title={tt(kind === "thread" ? "search" : "searchBeads")} className={listStyles.search} value={c.query} onChange={c.setQuery} testId="sub-search" />
       </div>
 
       {of && c.replaced ? (
@@ -139,13 +139,13 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
           </section>
         </>
       ) : (
-        <div className={cx(threads.layout, s.subBrowse)}>
+        <div className={cx(listStyles.layout, s.subBrowse)}>
           <MaterialsNav testId="sub-brands"
             quick={[{ id: "sub-in-stash", label: ts("filter_in"), on: c.inStash, set: c.setInStash, count: c.stashCount ?? "…" }]}
             brands={c.brands} brand={c.brand} onBrand={c.setBrand}
             seriesOf={(b) => (b === c.brand ? c.branches : c.seriesOfBrand(b))}
             series={c.series} onSeries={c.setSeries} filtering={c.inStash} />
-          <section className={threads.listSide} data-testid="sub-all">
+          <section className={listStyles.listSide} data-testid="sub-all">
             {list(<p className={ui.hint}>{tt("noMatch")}</p>)}
           </section>
         </div>

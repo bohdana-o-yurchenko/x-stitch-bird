@@ -1,0 +1,138 @@
+/*
+ * A panel's titled groups and its rows of key entries, the editor's side and elsewhere. Taken through `sideStyles.ts`.
+ */
+.count {
+  font-size: 12px;
+  color: var(--muted);
+}
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 10px;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  background: transparent;
+  text-align: left;
+}
+.row:hover,
+.row:focus-within {
+  background: var(--surface2);
+}
+.row.on {
+  background: var(--sel);
+  border-left-color: var(--accent);
+}
+.text {
+  flex: 1;
+  min-width: 0;
+}
+.title {
+  font-weight: 600;
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sub {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  min-width: 44px;
+}
+/* the row's buttons: over its whole right end — the full height, to the edge — in the row's own colour, so nothing
+   of the text under them shows; a short fade on their left lets the text slip under rather than stop at a line */
+.actions {
+  --row-bg: var(--surface2);
+  display: flex;
+  align-items: center;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 0 8px 0 2px;
+  background: var(--row-bg);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.actions::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: 14px;
+  background: linear-gradient(to right, transparent, var(--row-bg));
+  pointer-events: none;
+}
+/* shown on hover, or when the keyboard reaches the row or its buttons — not because a click left focus on the row:
+   a picked row looks like any other until pointed at */
+.row:hover .actions,
+.row:focus-visible .actions,
+.row:has(:focus-visible) .actions {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.row.on .actions {
+  --row-bg: var(--sel);
+}
+.groupHead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+}
+.groupHead:hover {
+  color: var(--ink);
+}
+/* the chosen entry while a tool that doesn't draw with it (Autofill) is on: still marked, but clearly idle */
+.row.idleEntry {
+  background: transparent;
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent) 35%, transparent);
+  opacity: 0.55;
+}
+
+/* the sections' common layout (SPEC §15.32): groups with a small heading, rows of label + control */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+.group + .group {
+  border-top: 1px solid var(--line);
+}
+.groupTitle {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

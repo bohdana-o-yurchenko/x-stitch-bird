@@ -1,4 +1,4 @@
-/* Special stitches (SPEC §15.62): laid out as Floss and Beads (threads.module.css, colourPanel.module.css); here only
+/* Special stitches (SPEC §15.62): laid out as Floss and Beads (common/materials.module.css, materialsPanel.module.css); here only
    what's its own — the tiles with their charts, the notes under the groups, the panel's chart */
 .note {
   margin: 10px 10px 0;

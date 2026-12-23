@@ -9,6 +9,7 @@ import { NumberSetting } from "../common/base";
 import s from "./side.module.css";
 import { Button, NumberField, Select, Switch } from "../kit";
 import { useFormat } from "../common/useFormat";
+import { sideStyles } from "../common/sideStyles";
 
 /**
  * Grid & size (SPEC §7.3, §15.32, §15.67): the design's size and, on fabric, the margins and what to cut (on a blank:
@@ -25,8 +26,8 @@ export function GridPanel() {
   const grid = p.grid;
   return (
     <Section id="grid" title={t("gridHeading")}>
-      <div className={s.group} data-testid="fabric-sizes">
-        <h4 className={s.groupTitle}>{t("sizeGroup")}</h4>
+      <div className={sideStyles.group} data-testid="fabric-sizes">
+        <h4 className={sideStyles.groupTitle}>{t("sizeGroup")}</h4>
         <div className={s.prowNote}>{t.rich("design", { w: cm(size.design.w), h: cm(size.design.h), wi: inch(size.design.w), hi: inch(size.design.h), b })}</div>
         {base.cut ? (
           <>
@@ -38,8 +39,8 @@ export function GridPanel() {
           <div className={s.prowNote}>{t.rich("blank", { w: size.holes.w, h: size.holes.h, b })}</div>
         )}
       </div>
-      <div className={s.group}>
-        <h4 className={s.groupTitle}>{t("gridSize")}</h4>
+      <div className={sideStyles.group}>
+        <h4 className={sideStyles.groupTitle}>{t("gridSize")}</h4>
         <div className={s.prow}>{t.rich("grid", { w: p.w, h: p.h, b })}</div>
         {/* everything that changes the size lives here (SPEC §15.32) */}
         <div className={s.buttons} role="group" aria-label={t("gridSize")}>
@@ -48,8 +49,8 @@ export function GridPanel() {
           <Button size="sm" onClick={() => run("transform.crop")}>{t("crop")}</Button>
         </div>
       </div>
-      <div className={s.group}>
-        <h4 className={s.groupTitle}>{t("numbering")}</h4>
+      <div className={sideStyles.group}>
+        <h4 className={sideStyles.groupTitle}>{t("numbering")}</h4>
         <label className={s.prow}>
           <span className={s.prowLabel}>{t("firstColumn")}</span>
           <NumberField value={grid.x0} disabled={grid.fromCentre} onChange={(v) => run("pattern.setGrid", { ...grid, x0: Number(v) || 0 })} />

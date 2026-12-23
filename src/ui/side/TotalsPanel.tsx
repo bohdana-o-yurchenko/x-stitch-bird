@@ -15,6 +15,7 @@ import { useShopping, useUsage } from "./useUsage";
 import { TimeSpent } from "../common/TimeSpent";
 import { AsyncView, Disclosure, TableSkeleton } from "../kit";
 import { useFormat } from "../common/useFormat";
+import { sideStyles } from "../common/sideStyles";
 
 const OPTIONAL = ["quarter", "threeQuarter", "petite", "knots", "specials"] as const;
 
@@ -39,7 +40,7 @@ export function TotalsPanel() {
   return (
     <Section id="totals" title={t("totals.heading")} defaultOpen>
       <div data-testid="totals">
-        <div className={s.group}>
+        <div className={sideStyles.group}>
           <TimeSpent compact />
           <div className={s.stats}>
             <span>{t.rich("totals.full", { count: f.number(totals.full), b })}</span>
@@ -49,8 +50,8 @@ export function TotalsPanel() {
             <span>{t.rich("totals.beads", { count: f.number(totals.beads), b })}</span>
           </div>
         </div>
-        <div className={s.group}>
-          <h4 className={s.groupTitle}>{t("totals.toBuyTitle")}</h4>
+        <div className={sideStyles.group}>
+          <h4 className={sideStyles.groupTitle}>{t("totals.toBuyTitle")}</h4>
           <NumberSetting label={t("totals.ease")} unit="%" value={set.ease} step={5} limits={LIMITS.ease} testId="ease" onChange={(ease) => run("pattern.setAllowances", { ease })} />
           <Disclosure summary={t("totals.more")}>
             <NumberSetting label={t("totals.tails")} unit="%" value={set.tails} step={5} limits={LIMITS.tails} testId="tails" onChange={(tails) => run("pattern.setAllowances", { tails })} />
