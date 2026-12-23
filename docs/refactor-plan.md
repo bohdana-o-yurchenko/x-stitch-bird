@@ -1222,7 +1222,7 @@ All by R1. Dialogs keep their name, props and buttons.
 
 | Task | What | Size · model | Commit | Done | Notes |
 |---|---|---|---|---|---|
-| 6.1 | e2e for the dialogs | M · sonnet-high | | | |
+| 6.1 | e2e for the dialogs | M · sonnet-high | | 2026-12-23 | 18 tests, 54 of 54 with --repeat-each=3; check: 2100 pass. An own stitch is drawn and saved in the key form and changed on the Stitches page (the editor has no way to change one). Start of the phase: e2e 375 passed, 27 skipped; 92 pictures recorded; `logic` total 451 (dialogs 120) |
 | 6.2 | The simple dialogs | M · sonnet-medium | | | |
 | 6.3 | Replace, and the shared key row | M · sonnet-high | | | |
 | 6.4 | [bug] A long key is long from the same size everywhere | S · sonnet-medium | | | |
