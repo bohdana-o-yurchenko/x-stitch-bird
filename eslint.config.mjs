@@ -30,6 +30,19 @@ const oldName = [
   { selector: "TemplateElement[value.raw=/stitchwork/i]", message: "The app is xbird: the old name only in core/formats/brand.ts and core/storageKey.ts (B68 R5)." },
 ];
 
+const noStorage = { group: ["@/persistence/*", "**/persistence/*"], message: "UI talks to the editor, not to storage." };
+const dumbView = "A view is dumb: props in, callbacks out (docs/archive/stage0-thin-views-plan.md).";
+
+/** Components that still take a value from `@/editor/*` themselves, each with why. No new ones. */
+const editorImporters = [
+  "src/ui/common/DeviceSection.tsx", // the sync panel's row for this device: its label
+  "src/ui/common/RoomDialog.tsx", // the "no room" dialog, with the checks its callers import from it
+  "src/ui/home/PagesShell.tsx", // the pages' frame: starts the shared library
+  "src/ui/mobile/ProjectsScreen.tsx", // phone screen: reads the projects store again on "Try again"
+  "src/ui/mobile/ReceivedScreen.tsx", // phone screen: saves what another app shared
+  "src/ui/nav/StartPage.tsx", // reads the last known access to pick the first page
+];
+
 const frameworkImports = ["react", "react-dom", "react/*", "next", "next/*", "next-intl", "next-intl/*", "zustand/react"];
 
 const storageProps = ["localStorage", "sessionStorage"].map((property) => ({ object: "window", property, message: "Use local / session from core/storageKey.ts (B68 §20)." }));
@@ -93,7 +106,7 @@ const eslintConfig = defineConfig([
   {
     files: ["src/ui/**/*.{ts,tsx}"],
     rules: {
-      "no-restricted-imports": ["error", { patterns: [{ group: ["@/persistence/*", "**/persistence/*"], message: "UI talks to the editor, not to storage." }] }],
+      "no-restricted-imports": ["error", { patterns: [noStorage] }],
     },
   },
   {
@@ -119,19 +132,31 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // refactor 9.2: a component that isn't a view takes values from the editor through a hook
+    files: ["src/ui/**/*.tsx"],
+    ignores: ["src/ui/kit/**", "src/ui/**/*View.tsx", "**/*.test.tsx", ...editorImporters],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [noStorage, { group: ["@/editor/*"], allowTypeImports: true, message: "A component asks the editor through a hook (use*.ts beside it), docs/refactor-plan.md 9.2." }] }],
+    },
+  },
+  {
     // Stage 0: a view is dumb — props in, callbacks out (docs/archive/stage0-thin-views-plan.md)
     files: ["src/ui/**/*View.tsx"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
-          paths: [{ name: "@/i18n/navigation", importNames: ["useRouter", "usePathname", "redirect"], message: "A view is dumb: props in, callbacks out (docs/archive/stage0-thin-views-plan.md)." }],
+          paths: [{ name: "@/i18n/navigation", importNames: ["useRouter", "usePathname", "redirect"], message: dumbView }],
           patterns: [
+            noStorage,
             {
-              group: ["@/editor/*", "@/persistence/*", "**/persistence/*", "**/changes", "**/PageToast", "**/use[A-Z]*", "!**/kit/**", "!**/useFormat"],
+              group: ["@/editor/*", "@/platform/*", "**/changes", "**/PageToast", "**/use[A-Z]*", "!**/kit/**", "!**/useFormat"],
               allowTypeImports: true,
-              message: "A view is dumb: props in, callbacks out (docs/archive/stage0-thin-views-plan.md).",
+              message: dumbView,
             },
+            // the editor's hooks, the mode, and connected parts: given to the view as props. `?*` leaves the side
+            // panel's frame (side/Section.tsx) out, as layers.test.ts does
+            { group: ["**/hooks/editor", "**/account/mode", "**/RoomDialog", "**/?*Section", "**/?*App"], caseSensitive: true, allowTypeImports: true, message: dumbView },
           ],
         },
       ],

@@ -6,16 +6,23 @@ import { describe, expect, it } from "vitest";
 
 const UI = __dirname;
 
-/** The stitching side's folders; the designer side (editor, Patterns, stitches…) is not in scope. */
-const FOLDERS = ["projects", "stash", "threads", "fabrics"];
-const SINGLE = ["account/AccountApp.tsx", "account/UsageCardsView.tsx", "common/SyncStatus.tsx"];
-/** Belongs to the designer side. */
-const OUT_OF_SCOPE = new Set(["threads/PatternUsesForm.tsx"]);
+/** Plain parts and pages of text: no app logic to keep out. */
+const NOT_APP = new Set(["kit", "help", "landing"]);
+const FOLDERS = readdirSync(UI).filter((n) => statSync(join(UI, n)).isDirectory() && !NOT_APP.has(n));
 /** Smart dialogs keep their own draft and save themselves. */
 const SMART_DIALOGS = new Set<string>([]);
 
 /** Markers per file at the baseline (98fa287). Each task lowers its files' numbers; a file not listed has none. */
 const FAT: Record<string, number> = {
+  // refactor 9.2, when every folder came in
+  "account/SignInDialog.tsx": 1, // its own `run()` around each sign-in step, not an editor command
+  "common/DeviceSection.tsx": 1, // the sync panel's device label
+  "common/PageToast.tsx": 1, // where `showToast` itself is written
+  "common/RoomDialog.tsx": 1, // the room checks live with their dialog
+  "home/PagesShell.tsx": 1, // starts the shared library
+  "mobile/ProjectsScreen.tsx": 2, // the projects store's reload
+  "mobile/ReceivedScreen.tsx": 3, // saves what was shared and says so
+  "nav/StartPage.tsx": 1, // the last known access
 };
 
 function tsx(dir: string): string[] {
@@ -34,12 +41,12 @@ export function markers(src: string): number {
   return editorImports + count(/\buseChange\b/g) + count(/\bshowToast\b/g) + count(/\brun\(/g) + count(/Store\./g);
 }
 
-const files = [...FOLDERS.flatMap((f) => tsx(join(UI, f))), ...SINGLE].filter((f) => !OUT_OF_SCOPE.has(f));
+const files = FOLDERS.flatMap((f) => tsx(join(UI, f)));
 const views = files.filter((f) => /View\.tsx$/.test(f));
 const scanned = files.filter((f) => !/View\.tsx$/.test(f) && !SMART_DIALOGS.has(f));
 const counts = (list: string[]) => Object.fromEntries(list.map((f) => [f, markers(readFileSync(join(UI, f), "utf8"))] as const).filter(([, n]) => n > 0));
 
-describe("the stitching side is thin (stage 0)", () => {
+describe("components are thin (stage 0, refactor 9.2)", () => {
   it("reads the files", () => expect(scanned.length).toBeGreaterThan(20));
 
   it("no file has more logic markers than FAT allows, and none outside FAT has any", () => {
