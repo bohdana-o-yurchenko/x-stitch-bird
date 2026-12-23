@@ -1,17 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useEditorState } from "../hooks/editor";
 import { ReferenceWindow } from "./ReferenceWindow";
+import { useReferenceLayer } from "./useReferenceLayer";
 
 export function ReferenceLayer() {
-  const refs = useEditorState((st) => st.references);
-  const [, setTick] = useState(0);
-  useEffect(() => {
-    const onResize = () => setTick((n) => n + 1);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
+  const refs = useReferenceLayer();
   return (
     <>
       {refs.map((r) => (
