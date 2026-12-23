@@ -1364,18 +1364,56 @@ state in one object. After 7.1, 7.8 and 7.9 run `pnpm test:perf` before and afte
 
 | Task | What | Size · model | Commit | Done | Notes |
 |---|---|---|---|---|---|
-| 7.1 | The key | M · sonnet-high | | 2026-12-23 | check: 2139 pass; editor + dialogs + looks: 194 pass (0 pixels); Done when: `thin` (`logic` 335 → 326). The rows are `common/KeyRow`, which got `actions`, `tooltip`, `textTestId`; the sort list reaches the view in the view model (a view may only import types from a hook). Start of the phase: e2e 394 passed, 27 skipped; 92 pictures recorded; `logic` 335; perf draw 15 / 15 ms, hover 19 / 21 ms, pan 19 / 22 ms (median, 500×650 / 1000×1000), zoom 66 ms a step. perf after 7.1 was not run on its own: measured with 7.8’s |
-| 7.2 | Current tool, status bar | M · sonnet-medium | | 2026-12-23 | check: 2141 pass; editor + looks: 175 pass (0 pixels); Done when: `thin` (`logic` 326 → 299). The status bar’s three small parts stay components of their own in `StatusBar.tsx`, so each still redraws only for what it reads; `USES_ENTRY` has a test |
-| 7.3 | Checks, versions, info, materials | M · sonnet-medium | | 2026-12-23 | check: 2141 pass; editor + flows + looks: 208 pass (0 pixels); Done when: `thin` (`logic` 299 → 276). `PatternInfoPanel.tsx` still keys the fields by pattern, and `InfoFields` is a container of its own there |
-| 7.4 | Totals, fabric, grid, photo, references | M · sonnet-medium | | 2026-12-23 | check: 2141 pass; editor + pickers + flows + looks: 226 pass (0 pixels); Done when: `thin` (`logic` 276 → 260). The fabric picker is a `picker` slot of `FabricPanelView` (a view may not import a dialog); the fabric’s `ref` reaches the view as `real` (the React lint takes a `ref` for a React ref) |
-| 7.5 | The side panel's frame, the live bar | S · sonnet-medium | | 2026-12-23 | check: 2141 pass; editor + liveConflict + looks: 178 pass (0 pixels); the first run had 7 failures and a 180 s Chrome launch timeout while the machine was loaded, the same specs passed whole right after. Done when: `thin` (`logic` 260 → 249). The sections’ list (icon, title, help) is in `useSidePanel`; the panels are the `panels` slot, made in `SidePanel.tsx` |
-| 7.6 | The header's menus | M · sonnet-high | | 2026-12-23 | check: 2141 pass; editor + layout + flows + looks: 235 pass (0 pixels); Done when: `thin` (`logic` 249 → 224). Also `useHeader.ts` (the header’s own state and Transform’s items), not named by the task; the name’s hooks are in `usePatternMenu.ts`, so `PatternName.tsx` is thin too. The dead `openHint` branch is gone; its text stays for 9.3 |
-| 7.7 | Toolbar, shortcuts, pages menu | S · sonnet-medium | | 2026-12-23 | check: 2141 pass; editor + layout + looks: 202 pass (0 pixels); Done when: `thin` (`logic` 224 → 200; `storeWrites` 21 → 20, `toolbarPrefs` having left `ui`). `PagesMenu` had no logic to move and is unchanged |
-| 7.8 | The stage's controls | M · sonnet-high | | 2026-12-23 | check: 2141 pass; editor + flows + looks: 208 pass (0 pixels); Done when: `thin` (`logic` 200 → 169). perf: draw 15 / 15 ms, hover 19 / 21, pan 19 / 22, zoom 66 / 67, page loads within 1% of the start (Patterns timed out once under load 10, passed alone). Also `useStage.ts`; the match hint and review stay one view component, so the bar is the same element from one to the other |
-| 7.9 | The chart's canvas | M · opus-high | | 2026-12-23 | check: 2151 pass; editor + flows + looks: 208 pass (0 pixels); Done when: `thin` (`logic` 169 → 145). perf, three runs: draw 15 / 15–16 ms, hover 19–20 / 21, pan 19 / 22, zoom 64–66 / 66–69 (the highest ones right after e2e, under load 12); budgets 5 pass. `scene` takes the state and the photo’s edit frame and ↺ ↻ buttons as a second argument: `ed.underlay` works those out with what it holds outside the state. No view file: the canvas is one element, left in `ChartCanvas.tsx` |
-| 7.10 | Reference windows | M · sonnet-high | | 2026-12-23 | check: 2154 pass; editor + flows + looks: 208 pass (0 pixels); Done when: `thin` (`logic` 145 → 124), the longest of the new files is `useReferenceWindow.ts`, 194 lines (`long` 3286 → 2963). `place` takes the screen’s size. The refs the two hooks share end in `Ref` (the React lint asks for it). `ReferenceLayer` got its own small hook |
-| 7.11 | Tips and the guide | M · sonnet-high | | 2026-12-23 | check: 2154 pass; editor + sync + looks: 191 pass (0 pixels); Done when: `thin` (`logic` 124 → 90). `hooks/useTargetBoxes.ts` holds the one `boxesOf`; the tip still leaves 5 px around its target and the tour 6 px |
-| 7.12 | The editor's root | S · opus-high | | 2026-12-23 | check: 2154 pass; all of e2e with looks: 394 pass, 27 skipped, 0 failed (0 pixels); Done when: `thin` (`logic` 90 → 65). `useEditorApp.ts` holds two hooks, as there were two components: `useEditorApp` (makes, starts and stops the editor, `window.__xbird`) and `useEditorShell` (the page’s events and what the frame shows), so the order of the effects is the same. No view file: the frame is `EditorLayout`’s slots, left in `EditorApp.tsx` |
+| 7.1 | The key | M · sonnet-high | 857b805 | 2026-12-23 | check: 2139 pass; editor + dialogs + looks: 194 pass (0 pixels); Done when: `thin` (`logic` 335 → 326). The rows are `common/KeyRow`, which got `actions`, `tooltip`, `textTestId`; the sort list reaches the view in the view model (a view may only import types from a hook). Start of the phase: e2e 394 passed, 27 skipped; 92 pictures recorded; `logic` 335; perf draw 15 / 15 ms, hover 19 / 21 ms, pan 19 / 22 ms (median, 500×650 / 1000×1000), zoom 66 ms a step. perf after 7.1 was not run on its own: measured with 7.8’s |
+| 7.2 | Current tool, status bar | M · sonnet-medium | c26962f | 2026-12-23 | check: 2141 pass; editor + looks: 175 pass (0 pixels); Done when: `thin` (`logic` 326 → 299). The status bar’s three small parts stay components of their own in `StatusBar.tsx`, so each still redraws only for what it reads; `USES_ENTRY` has a test |
+| 7.3 | Checks, versions, info, materials | M · sonnet-medium | 160eef9 | 2026-12-23 | check: 2141 pass; editor + flows + looks: 208 pass (0 pixels); Done when: `thin` (`logic` 299 → 276). `PatternInfoPanel.tsx` still keys the fields by pattern, and `InfoFields` is a container of its own there |
+| 7.4 | Totals, fabric, grid, photo, references | M · sonnet-medium | 4ce6508 | 2026-12-23 | check: 2141 pass; editor + pickers + flows + looks: 226 pass (0 pixels); Done when: `thin` (`logic` 276 → 260). The fabric picker is a `picker` slot of `FabricPanelView` (a view may not import a dialog); the fabric’s `ref` reaches the view as `real` (the React lint takes a `ref` for a React ref) |
+| 7.5 | The side panel's frame, the live bar | S · sonnet-medium | 6b19b12 | 2026-12-23 | check: 2141 pass; editor + liveConflict + looks: 178 pass (0 pixels); the first run had 7 failures and a 180 s Chrome launch timeout while the machine was loaded, the same specs passed whole right after. Done when: `thin` (`logic` 260 → 249). The sections’ list (icon, title, help) is in `useSidePanel`; the panels are the `panels` slot, made in `SidePanel.tsx` |
+| 7.6 | The header's menus | M · sonnet-high | 7afe77a | 2026-12-23 | check: 2141 pass; editor + layout + flows + looks: 235 pass (0 pixels); Done when: `thin` (`logic` 249 → 224). Also `useHeader.ts` (the header’s own state and Transform’s items), not named by the task; the name’s hooks are in `usePatternMenu.ts`, so `PatternName.tsx` is thin too. The dead `openHint` branch is gone; its text stays for 9.3 |
+| 7.7 | Toolbar, shortcuts, pages menu | S · sonnet-medium | dc27c88 | 2026-12-23 | check: 2141 pass; editor + layout + looks: 202 pass (0 pixels); Done when: `thin` (`logic` 224 → 200; `storeWrites` 21 → 20, `toolbarPrefs` having left `ui`). `PagesMenu` had no logic to move and is unchanged |
+| 7.8 | The stage's controls | M · sonnet-high | 753f401 | 2026-12-23 | check: 2141 pass; editor + flows + looks: 208 pass (0 pixels); Done when: `thin` (`logic` 200 → 169). perf: draw 15 / 15 ms, hover 19 / 21, pan 19 / 22, zoom 66 / 67, page loads within 1% of the start (Patterns timed out once under load 10, passed alone). Also `useStage.ts`; the match hint and review stay one view component, so the bar is the same element from one to the other |
+| 7.9 | The chart's canvas | M · opus-high | 99696c5 | 2026-12-23 | check: 2151 pass; editor + flows + looks: 208 pass (0 pixels); Done when: `thin` (`logic` 169 → 145). perf, three runs: draw 15 / 15–16 ms, hover 19–20 / 21, pan 19 / 22, zoom 64–66 / 66–69 (the highest ones right after e2e, under load 12); budgets 5 pass. `scene` takes the state and the photo’s edit frame and ↺ ↻ buttons as a second argument: `ed.underlay` works those out with what it holds outside the state. No view file: the canvas is one element, left in `ChartCanvas.tsx` |
+| 7.10 | Reference windows | M · sonnet-high | 6f2ca71 | 2026-12-23 | check: 2154 pass; editor + flows + looks: 208 pass (0 pixels); Done when: `thin` (`logic` 145 → 124), the longest of the new files is `useReferenceWindow.ts`, 194 lines (`long` 3286 → 2963). `place` takes the screen’s size. The refs the two hooks share end in `Ref` (the React lint asks for it). `ReferenceLayer` got its own small hook |
+| 7.11 | Tips and the guide | M · sonnet-high | 4a5e9b0 | 2026-12-23 | check: 2154 pass; editor + sync + looks: 191 pass (0 pixels); Done when: `thin` (`logic` 124 → 90). `hooks/useTargetBoxes.ts` holds the one `boxesOf`; the tip still leaves 5 px around its target and the tour 6 px |
+| 7.12 | The editor's root | S · opus-high | bfb6eba | 2026-12-23 | check: 2154 pass; all of e2e with looks: 394 pass, 27 skipped, 0 failed (0 pixels); Done when: `thin` (`logic` 90 → 65). `useEditorApp.ts` holds two hooks, as there were two components: `useEditorApp` (makes, starts and stops the editor, `window.__xbird`) and `useEditorShell` (the page’s events and what the frame shows), so the order of the effects is the same. No view file: the frame is `EditorLayout`’s slots, left in `EditorApp.tsx` |
+
+**"Releasable when", checked 2026-12-23** (on bfb6eba):
+
+| Line | State |
+|---|---|
+| All of e2e passes | done: `pnpm exec playwright test` 394 passed, 27 skipped, 0 failed (the phase's start: the same) |
+| Looks unchanged | done: the pictures recorded at the phase's start, 0 pixels different. **No picture** of the reference window, the tip card, a guide step, the Autofill bar, the selection's buttons, the Show panel, the image-behind controls (e2e only), or the **live bar** (**no e2e either**) |
+| `pnpm test:perf` within 10% of the start | done: all 8 pass, budgets 5 pass; the numbers are below |
+
+| Drawing, CPU 4×, 500×650 / 1000×1000 | Start | End |
+|---|---|---|
+| draw, median (p95), ms | 15 (17) / 15 (18) | 16 (17) / 16 (17) |
+| hover, median (p95), ms | 19 (39) / 21 (33) | 19 (28) / 21 (32) |
+| pan, median (p95), ms | 19 (24) / 22 (30) | 19 (25) / 22 (29) |
+| zoom, ms a step | 66 / 66 | 64 / 66 |
+
+| Page, content cold 0 / 1.5 s, ms | Start | End |
+|---|---|---|
+| Projects | 5391 / 9802 | 5381 / 9765 |
+| A project's page | 5834 / 11684 | 5834 / 11671 |
+| Floss (stash) | 5548 / 9930 | 5509 / 9905 |
+| Patterns | 4725 / 7518 | 4656 / 7521 |
+| Editor 500×650 (JS, KB gz) | 7265 / 8749 (686) | 7249 / 8741 (690) |
+
+`pnpm check` 2154 pass, 1 skipped. Over the phase: `logic` 335 → 65, `long` 3286 → 2963, `storeWrites` 21 → 20, no
+baseline number raised, 45 `eslint-disable` before and after, no test weakened (one changed line: an import of the moved
+`toolbarPrefs` test), no text changed.
+
+**Still open** (to look into later):
+
+- [ ] Look over by hand the live bar (the same design open in two windows, signed in): nothing automated reaches it.
+- [ ] Look over by hand what has no picture (the row above).
+- [ ] Old, kept: leaving the editor before it has started leaves the version timer running (`useEditorApp`:
+  `init(…).then(snapshots.start)` isn't cancelled), until the page is closed.
+- [ ] The unused `openHint` text is still in `messages/` (task 9.3).
+- [ ] Task 7.5's first e2e run had 7 failures and a Chrome launch timeout on a loaded machine; the same specs, and all of
+  e2e later, passed whole.
+- [ ] Not pushed, not released.
 
 Ready to paste after `/goal `:
 
