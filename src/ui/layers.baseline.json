@@ -13,7 +13,6 @@
   "nav/StartPage.tsx": 1,
   "prices/PricesDialog.tsx": 3,
   "projects/LeftoversDialog.tsx": 5,
-  "projects/NewProjectDialog.tsx": 3,
   "projects/Share.tsx": 2
  },
  "viewLeaks": {
@@ -55,11 +54,12 @@
   "landing/Landing.tsx": 1,
   "landing/art.tsx": 1,
   "projects/Celebration.tsx": 1,
-  "projects/NewProjectDialog.tsx": 4,
+  "projects/NewProjectDialog.tsx": 3,
   "projects/ProjectFilesView.tsx": 1,
   "projects/ProjectHeadView.tsx": 1,
   "projects/Share.tsx": 2,
   "projects/useColourPick.ts": 1,
+  "projects/useNewProject.ts": 1,
   "projects/usePatternPicker.ts": 1,
   "projects/useProjectsList.ts": 1,
   "readerCheck/useReaderCheck.ts": 1,
@@ -74,7 +74,6 @@
  "long": {
   "common/useSync.ts": 307,
   "dialogs/key-entry/SpecialEditor.tsx": 282,
-  "projects/NewProjectDialog.tsx": 357,
   "projects/Share.tsx": 946,
   "stash/StashSectionView.tsx": 300
  }

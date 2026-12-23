@@ -13,7 +13,6 @@ const SINGLE = ["account/AccountApp.tsx", "account/UsageCards.tsx", "common/Sync
 const OUT_OF_SCOPE = new Set(["threads/PatternUsesForm.tsx"]);
 /** Smart dialogs keep their own draft and save themselves. */
 const SMART_DIALOGS = new Set([
-  "projects/NewProjectDialog.tsx",
   "projects/LeftoversDialog.tsx",
   "projects/Share.tsx",
   "projects/Celebration.tsx",
