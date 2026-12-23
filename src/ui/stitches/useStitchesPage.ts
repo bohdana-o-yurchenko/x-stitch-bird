@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { SpecialDef } from "@/core/pattern/types";
 import { BUILT_IN_SPECIALS, isBuiltInSpecial } from "@/core/specials/specials";
-import { createLibrary } from "@/editor/library";
+import { sharedLibrary } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import type { SpecialDraft } from "@/editor/actions/specials";
 import { dropFromLibrary, keepInLibrary, onSpecials, saveInLibrary, savedLibrary, syncLibrary } from "@/editor/specialsLibrary";
@@ -19,7 +19,7 @@ type Editing = { def?: SpecialDef; asNew?: boolean } | null;
 export function useStitchesPage() {
   const t = useTranslations("stitchesPage");
   const ts = useTranslations("specials");
-  const lib = useMemo(() => createLibrary(), []);
+  const lib = sharedLibrary();
   const { data: session, isPending } = useSession();
   const u = session?.user;
   const user = u ? { email: u.email, ...(u.name ? { name: u.name } : {}) } : null;

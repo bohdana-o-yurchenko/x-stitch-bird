@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { canonicalFabricId, type Fabric } from "@/core/fabrics/fabrics";
 import { ownFabrics } from "@/editor/fabrics";
-import { createLibrary } from "@/editor/library";
+import { sharedLibrary } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 
 /** One's own fabrics, the designs set to each fabric, and who is signed in. They are read by `useLoadOwnFabrics`. */
 export function useOwnFabrics() {
-  const lib = useMemo(() => createLibrary(), []);
+  const lib = sharedLibrary();
   const { session, isPending, allowed } = useSignedInOnly();
   const u = session?.user;
   const [own, setOwn] = useState<Fabric[] | null>(() => ownFabrics.peek() ?? null);

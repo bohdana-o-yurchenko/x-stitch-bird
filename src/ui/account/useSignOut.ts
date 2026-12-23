@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { forgetAccountKeys } from "@/core/storageKey";
-import { createLibrary } from "@/editor/library";
+import { sharedLibrary } from "@/editor/library";
 import { accountSync } from "@/editor/sync/account";
 import { patternsWaiting } from "@/editor/sync/patternOwner";
 import { useRouter } from "@/i18n/navigation";
@@ -25,7 +25,7 @@ export function useSignOut({ before, after }: { before?: () => Promise<unknown>;
   const router = useRouter();
   const [waiting, setWaiting] = useState(0);
   const signOut = async () => {
-    await (before ? before() : createLibrary().forgetAccountHere());
+    await (before ? before() : sharedLibrary().forgetAccountHere());
     await endSession();
     forgetUsage();
     forgetAccountKeys();

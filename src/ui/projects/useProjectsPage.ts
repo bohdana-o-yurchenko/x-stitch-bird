@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { createLibrary } from "@/editor/library";
+import { useEffect, useState } from "react";
+import { sharedLibrary } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import { useStash } from "../stash/useStash";
@@ -13,7 +13,7 @@ import { usePlan, useProjects } from "./useProjects";
  * the stash, the plan over both, and the account's patterns (names, pictures, when they changed).
  */
 export function useProjectsPage() {
-  const lib = useMemo(() => createLibrary(), []);
+  const lib = sharedLibrary();
   const { allowed } = useSignedInOnly();
   const projects = useProjects();
   const stash = useStash();

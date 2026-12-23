@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
-import { createLibrary } from "@/editor/library";
+import { sharedLibrary } from "@/editor/library";
 import { useRouter } from "@/i18n/navigation";
 import { readUsage, useAccountUsage } from "../common/usage";
 import { useHoldPage } from "../nav/PageGuard";
@@ -18,7 +18,7 @@ import { formatDate } from "../kit";
 export function useAccountPage() {
   const locale = useLocale();
   const router = useRouter();
-  const lib = useMemo(() => createLibrary(), []);
+  const lib = sharedLibrary();
   const [deleted, setDeleted] = useState(false);
   const { session, allowed } = useSignedInOnly();
   const hold = useHoldPage();

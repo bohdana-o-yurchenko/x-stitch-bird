@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { createLibrary, type Library } from "@/editor/library";
+import { sharedLibrary, type Library } from "@/editor/library";
 import { takeHandedBack } from "@/editor/startRequest";
 import type { PatternSummary } from "@/editor/types";
 import { DESIGN_SORTS, searchDesigns, sortDesigns, type DesignSort } from "@/core/pattern/designList";
@@ -19,7 +19,7 @@ const VIEWS = ["gallery", "list"] as const;
 /** My designs: the account's and this browser's patterns, the one to continue, and how they are shown. */
 export function useHomePage() {
   const t = useTranslations("home");
-  const lib = useMemo(() => createLibrary(), []);
+  const lib = sharedLibrary();
   const { session, isPending, allowed } = useSignedInOnly();
   const u = session?.user;
   // the session's person, or until it answers the one here last time: the list doesn't wait for it (B69 M9)

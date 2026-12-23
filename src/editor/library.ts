@@ -510,3 +510,9 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
 }
 
 export type Library = ReturnType<typeof createLibrary>;
+
+let shared: Library | undefined;
+/** The pages' one library, made on first use: each one made listens for the connection on its own. */
+export function sharedLibrary(): Library {
+  return (shared ??= createLibrary());
+}

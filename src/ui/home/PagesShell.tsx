@@ -4,7 +4,7 @@ import { RoomDialogHost } from "../common/RoomDialog";
 import { createContext, Fragment, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { pageAt, PAGE_IDS, PAGES, staysAfterSignIn } from "@/core/nav/pages";
 import { useLocale } from "next-intl";
-import { createLibrary } from "@/editor/library";
+import { sharedLibrary } from "@/editor/library";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useSession } from "../account/useSession";
 import { PageGuard } from "../nav/PageGuard";
@@ -75,7 +75,7 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
           signInOpen={signInOpen}
           setSignInOpen={setSignInOpen}
           // the account's patterns leave this browser (it may be a shared computer)
-          beforeSignOut={() => createLibrary().forgetAccountHere()}
+          beforeSignOut={() => sharedLibrary().forgetAccountHere()}
           onSignedOut={() => router.refresh()}
           // from a page that isn't worked on (help, privacy…): on to the main page
           onSignedIn={leave ? () => router.push("/start?sign-in=1") : undefined}

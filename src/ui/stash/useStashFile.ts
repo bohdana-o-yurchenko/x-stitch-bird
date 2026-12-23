@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { countByKind, parseStashCsv, stashToCsv, type Known, type ReadStash, type StashKind } from "@/core/stash/transfer";
 import { today } from "@/core/projects/progress";
 import { ownFabrics } from "@/editor/fabrics";
-import { createLibrary } from "@/editor/library";
+import { sharedLibrary } from "@/editor/library";
 import { importStash } from "@/editor/stashFile";
 import { downloadFile } from "@/platform/files";
 import { showToast } from "../common/PageToast";
@@ -23,7 +23,7 @@ import { useSitting } from "./useSitting";
 
 /** One's own colours and fabrics: the file names them, and reads them back. */
 async function knownNow(): Promise<Known> {
-  const lib = createLibrary();
+  const lib = sharedLibrary();
   const [threads, fabrics] = await Promise.all([lib.peekThreads() ?? lib.threads(), ownFabrics.peek() ?? ownFabrics.list()]);
   return { threads: threads ?? [], fabrics: fabrics ?? [] };
 }

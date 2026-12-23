@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { ownFabrics } from "@/editor/fabrics";
-import { createLibrary } from "@/editor/library";
+import { sharedLibrary } from "@/editor/library";
 import { progressStore } from "@/editor/progress";
 import { projectsStore } from "@/editor/projects";
 import { wantsStore } from "@/editor/wants";
@@ -20,7 +20,7 @@ export function useWarmAccount(user: string | null) {
   const stitch = useRole("stitch");
   useEffect(() => {
     if (!user) return;
-    const lib = createLibrary();
+    const lib = sharedLibrary();
     lib.setSignedIn(true);
     void lib.threads();
     void ownFabrics.list();
