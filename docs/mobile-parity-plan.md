@@ -293,7 +293,17 @@ Stage 0 made the **project** side composable (≈ 20 `*Section.tsx` in `src/ui/p
 **Done when**: `thin.test.ts` still empty; desktop specs (`stash`, `flows`, `room`, `sync`, `layout`) unchanged and
 green; every section named in P5 exists.
 
-**P2.5 Done:** _(append)_
+**P2.5 Done:** 2026-12-23 (refactor phase 5, docs/refactor-plan.md).
+- Floss / Beads: `threads/{InventoryHeadSection,FiltersSection,InventoryListSection,ColourPanelSection,ColourDialogsSection}`.
+- Fabrics: `fabrics/{FabricHeadSection,FabricFiltersSection,FabricListSection,FabricPanelSection,FabricDialogsSection}`.
+- The stash's file: `stash/StashFileSection`.
+- Account: `account/AccountSection` (takes `useAccountPage`'s result), `common/SyncPanelSection`, `common/DeviceSection`.
+- A project's page data: `projects/useProjectContext(id)` → `ctx`.
+- P5 names them otherwise: `StashSectionSection` is `stash/StashSection`, `FocusSection` is `projects/FocusCardSection`,
+  `ExtrasSection` is `projects/Extras`; the list of `ProjectsListSection` is `projects/ProjectGroupsSection` (its head
+  is still in `ProjectsApp`).
+- Not there: `BuyListSection` (to buy is a filter inside `MaterialsSection`); `LateOrdersSection` (late orders are gone).
+- 2.5.3 moved into P5, 2.5.4 into refactor task 9.1.
 
 ---
 
