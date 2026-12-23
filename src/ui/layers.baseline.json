@@ -18,9 +18,7 @@
   "projects/LeftoversDialog.tsx": 5,
   "projects/NewProjectDialog.tsx": 3,
   "projects/Share.tsx": 2,
-  "readerCheck/CheckApp.tsx": 2,
-  "stats/StatsApp.tsx": 1,
-  "stitches/StitchesApp.tsx": 4
+  "stats/StatsApp.tsx": 1
  },
  "viewLeaks": {
   "projects/FabricCardView.tsx": 1
@@ -68,7 +66,7 @@
   "projects/useColourPick.ts": 1,
   "projects/usePatternPicker.ts": 1,
   "projects/useProjectsList.ts": 1,
-  "readerCheck/CheckApp.tsx": 1,
+  "readerCheck/useReaderCheck.ts": 1,
   "references/useReferenceMarks.ts": 1,
   "side/useListScroll.ts": 1,
   "side/useUsage.ts": 1,
@@ -82,7 +80,6 @@
   "dialogs/key-entry/SpecialEditor.tsx": 282,
   "projects/NewProjectDialog.tsx": 357,
   "projects/Share.tsx": 946,
-  "readerCheck/CheckApp.tsx": 261,
   "stash/StashSectionView.tsx": 300
  }
 }
