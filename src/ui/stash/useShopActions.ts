@@ -4,10 +4,11 @@ import { useTranslations } from "next-intl";
 import { libraryColor } from "@/core/catalog/catalog";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { fabricTitle } from "@/core/fabrics/fabrics";
-import { SCRAP_BEADS, stepsFor, stashId, type BeadStash, type StashItem, type StashStep, type ThreadStash } from "@/core/stash/stash";
+import { newPieceId, SCRAP_BEADS, stepsFor, stashId, type BeadStash, type FabricStash, type StashItem, type StashStep, type ThreadStash } from "@/core/stash/stash";
+import { cutsFor } from "@/core/stash/shop";
 import { wantUnitOf, type WantUnit } from "@/core/stash/wants";
 import { fabricById, ownFabrics } from "@/editor/fabrics";
-import { getColour, receiveOrders } from "@/editor/orders";
+import { getColour, getFabric, receiveOrders } from "@/editor/orders";
 import { snapshot } from "@/editor/projects";
 import { stashStore } from "@/editor/stash";
 import { useChange } from "../projects/changes";
@@ -71,5 +72,34 @@ export function useReceive() {
     const ref = stashStore.get().items?.get(ids[0]!)?.ref ?? "";
     const e = libraryColor(ref), f = e ? undefined : fabricById(ref, ownFabrics.peek() ?? []);
     return run(() => receiveOrders(ids), () => tp("receivedToast", { colour: e ? `${e.brand} ${e.code}` : (f ? fabricTitle(f) : ref) }));
+  };
+}
+
+/** A fabric's piece taken out of the stash, or one of a cut put in. */
+export function useFabricPieceStep() {
+  const t = useTranslations("stash");
+  const run = useChange();
+  return {
+    take: (piece: FabricStash, label: string) => run(async () => {
+      const undo = snapshot({ stash: [piece.id] });
+      return (await stashStore.remove(piece.id)) ? undo : null;
+    }, () => t("takeFrom", { code: label, what: `${piece.w}×${piece.h}` })),
+    add: (ref: string, label: string, w: number, h: number) => {
+      const id = newPieceId(ref);
+      return run(async () => {
+        const undo = snapshot({ stash: [id] });
+        return (await stashStore.put({ id, what: "fabric", ref, w, h })) ? undo : null;
+      }, () => t("addTo", { code: label, what: `${w}×${h}` }));
+    },
+  };
+}
+
+/** Ordered: a project's piece of fabric, the smallest usual cut its need fits on, as the laptop's Ordering offers. */
+export function useOrderPiece() {
+  const tp = useTranslations("projectsPage");
+  const run = useChange();
+  return (ref: string, label: string, need: { project: string; w: number; h: number }) => {
+    const [w, h] = cutsFor(need.w, need.h)[0]!.split("x").map(Number) as [number, number];
+    return run(() => getFabric("order", need.project, ref, w, h), () => tp("orderedToast", { what: `${w}×${h}`, colour: label }));
   };
 }

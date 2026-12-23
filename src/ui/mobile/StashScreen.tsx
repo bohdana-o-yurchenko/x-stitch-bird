@@ -8,6 +8,7 @@ import { shopCount } from "@/core/stash/shop";
 import { wantUnitOf } from "@/core/stash/wants";
 import type { BeadStash, StashItem, ThreadStash } from "@/core/stash/stash";
 import { Async } from "../common/Async";
+import { BuyButtons } from "../common/BuyButtons";
 import { ColourCell } from "../common/ColourCell";
 import { EmptyState } from "../common/EmptyState";
 import { useFormFactor } from "../hooks/useFormFactor";
@@ -148,8 +149,7 @@ function Row({ kind, entry, view, inv }: { kind: "thread" | "bead"; entry: Color
         ) : need > 0 && canEdit ? (
           <span className={s.shopActions}>
             <small className={s.toBuy}>{tm("toBuyN", { n: tp(`unit_${unit}`, { n: need }) })}</small>
-            <Button size="lg" onClick={() => void get("order", entry, kind, need)} testId="order">{tp("orderIt")}</Button>
-            <Button size="lg" variant="primary" onClick={() => void get("buy", entry, kind, need)} testId="bought">{tp("bought")}</Button>
+            <BuyButtons look="touch" onOrdered={() => void get("order", entry, kind, need)} onBought={() => void get("buy", entry, kind, need)} />
           </span>
         ) : null}
       </li>

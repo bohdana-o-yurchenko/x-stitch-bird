@@ -2,12 +2,10 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { cutsFor } from "@/core/stash/shop";
-import { FABRIC_CUTS, newPieceId, type FabricStash } from "@/core/stash/stash";
-import { getFabric } from "@/editor/orders";
-import { snapshot } from "@/editor/projects";
-import { stashStore } from "@/editor/stash";
+import { cutChoices } from "@/core/stash/shop";
+import type { FabricStash } from "@/core/stash/stash";
 import { Async } from "../common/Async";
+import { BuyButtons } from "../common/BuyButtons";
 import { ColourCell } from "../common/ColourCell";
 import { EmptyState } from "../common/EmptyState";
 import { useFormFactor } from "../hooks/useFormFactor";
@@ -15,9 +13,8 @@ import { useFabricList, type FabricItem } from "../fabrics/useFabricList";
 import { useFabricPanel } from "../fabrics/useFabricPanel";
 import { useOwnFabricEdits, type FabricsPage } from "../fabrics/useOwnFabricEdits";
 import { Button, ButtonGroup, Chip, RowsSkeleton, SearchField, Select, Sheet, Stepper, Tag } from "../kit";
-import { useChange } from "../projects/changes";
 import { STASH_FILTERS } from "@/core/stash/filters";
-import { useReceive } from "../stash/useShopActions";
+import { useFabricPieceStep, useOrderPiece, useReceive } from "../stash/useShopActions";
 import s from "./mobile.module.css";
 import { colourLabel } from "@/core/labels/colourLabel";
 
@@ -110,8 +107,9 @@ function Row({ item, f }: { item: FabricItem; f: F }) {
   const tp = useTranslations("projectsPage");
   const ts = useTranslations("stash");
   const tt = useTranslations("threadsPage");
-  const run = useChange();
   const receive = useReceive();
+  const step = useFabricPieceStep();
+  const orderPiece = useOrderPiece();
   const [adding, setAdding] = useState(false);
   const entry = item.entry, ref = entry.id;
   const { label, name } = colourLabel(entry);
@@ -121,28 +119,16 @@ function Row({ item, f }: { item: FabricItem; f: F }) {
   if (f.shownView === "compact" && f.stitching && f.stash.items) {
     // a piece set aside for a project isn't taken from here
     const free = pieces.filter((p) => !f.plan?.pieces.has(p.id));
-    const take = () => {
-      const piece = free[0];
-      if (!piece) return;
-      void run(async () => {
-        const undo = snapshot({ stash: [piece.id] });
-        return (await stashStore.remove(piece.id)) ? undo : null;
-      }, () => ts("takeFrom", { code: label, what: `${piece.w}×${piece.h}` }));
-    };
-    const add = (w: number, h: number) => {
-      const id = newPieceId(ref);
-      void run(async () => {
-        const undo = snapshot({ stash: [id] });
-        return (await stashStore.put({ id, what: "fabric", ref, w, h })) ? undo : null;
-      }, () => ts("addTo", { code: label, what: `${w}×${h}` }));
-    };
     return (
       <li className={s.stashRow} data-colour={ref} data-testid="stash-row">
         {cell}
-        <Stepper value={pieces.length} min={pieces.length - free.length} disabled={!canEdit} onStep={(d) => (d > 0 ? setAdding(true) : take())} label={label} labels={{ dec: ts("takeFrom", { code: label, what: "" }).trim(), inc: ts("addTo", { code: label, what: "" }).trim() }} testId={`stepper-${ref}`} />
+        <Stepper value={pieces.length} min={pieces.length - free.length} disabled={!canEdit} onStep={(d) => (d > 0 ? setAdding(true) : free[0] && void step.take(free[0], label))} label={label} labels={{ dec: ts("takeFrom", { code: label, what: "" }).trim(), inc: ts("addTo", { code: label, what: "" }).trim() }} testId={`stepper-${ref}`} />
         {adding && (
           <Sheet title={`${tm("addPiece")} — ${label}`} onClose={() => setAdding(false)} buttons={[{ label: tt("close") }]}>
-            <div className={s.chips}>{FABRIC_CUTS.map(([w, h]) => <Button key={`${w}x${h}`} size="lg" onClick={() => { add(w, h); setAdding(false); }} testId={`cut-${w}x${h}`}>{w}×{h}</Button>)}</div>
+            <div className={s.chips}>{cutChoices().map((c) => {
+              const [w, h] = c.split("x").map(Number) as [number, number];
+              return <Button key={c} size="lg" onClick={() => { void step.add(ref, label, w, h); setAdding(false); }} testId={`cut-${c}`}>{w}×{h}</Button>;
+            })}</div>
           </Sheet>
         )}
       </li>
@@ -151,11 +137,6 @@ function Row({ item, f }: { item: FabricItem; f: F }) {
   if (f.shownView === "shopping" && f.stitching && f.stash.items) {
     const b = f.shopBy.get(ref);
     const first = b?.lacking[0];
-    // what's ordered: the smallest usual cut the need fits on, as the laptop's Ordering offers
-    const order = (need: NonNullable<typeof first>) => {
-      const [w, h] = cutsFor(need.w, need.h)[0]!.split("x").map(Number) as [number, number];
-      void run(() => getFabric("order", need.project, ref, w, h), () => tp("orderedToast", { what: `${w}×${h}`, colour: label }));
-    };
     return (
       <li className={s.shopRow} data-colour={ref} data-testid="shop-row">
         {cell}
@@ -164,7 +145,7 @@ function Row({ item, f }: { item: FabricItem; f: F }) {
         ) : first && canEdit ? (
           <span className={s.shopActions}>
             <small className={s.toBuy}>{first.name} · {first.w}×{first.h}</small>
-            <Button size="lg" onClick={() => order(first)} testId="order">{tp("orderIt")}</Button>
+            <BuyButtons look="touch" onOrdered={() => void orderPiece(ref, label, first)} />
           </span>
         ) : null}
       </li>
