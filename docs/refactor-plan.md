@@ -1093,7 +1093,7 @@ Replaces mobile P2.5. After it the phone's screens can be laid out from ready se
 
 | Task | What | Size · model | Commit | Done | Notes |
 |---|---|---|---|---|---|
-| 5.1 | e2e for what moves | M · sonnet-high | | | |
+| 5.1 | e2e for what moves | M · sonnet-high | | 2026-12-23 | 14 tests, 42 of 42 with --repeat-each=3. *Bought* is not in Ordering (only Ordered and Received): tested on a project's table. Start of the phase: e2e 360 passed, 27 skipped; 92 pictures recorded |
 | 5.2 | `MaterialPanel` and `UsesList`, first for floss and beads | M · sonnet-high | | | |
 | 5.3 | The fabric's panel on `MaterialPanel` | S · sonnet-medium | | | |
 | 5.4 | [bug] A stitch's panel closes and loads like the others (L8) | S · sonnet-high | | | |
