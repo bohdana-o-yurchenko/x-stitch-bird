@@ -5,9 +5,8 @@ import { useTranslations } from "next-intl";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { Modal, cx, ui, type MenuItem } from "../common/widgets";
-import { frame } from "../common/pageFrame";
 import { Menu, iconButtonClass } from "../kit";
-import { PatternPick } from "./PatternPick";
+import { PatternPicker } from "../common/PatternPicker";
 import s from "./projects.module.css";
 
 /** ⋯ of a project and the dialogs its items open. */
@@ -45,9 +44,7 @@ export function LinkPatternDialogView({ lib, patterns, onPick, onClose }: { lib:
   return (
     <Modal title={t("linkPattern")} wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("link"), primary: true, disabled: !picked, onClick: () => picked && onPick(picked) }]}>
       <p className={ui.hint}>{t("linkHint")}</p>
-      <div className={cx(frame.grid, s.pickGrid)}>
-        {sorted.map((x) => <PatternPick key={x.id} lib={lib} p={x} picked={picked?.id === x.id} onPick={() => setPicked(x)} onOpen={() => void onPick(x).then(onClose)} />)}
-      </div>
+      <PatternPicker lib={lib} items={sorted} picked={picked} onPick={setPicked} onOpen={(x) => void onPick(x).then(onClose)} />
     </Modal>
   );
 }

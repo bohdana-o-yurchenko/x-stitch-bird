@@ -122,7 +122,7 @@
   "dialogs/key-entry/SpecialEditor.tsx": 288,
   "dialogs/simpleDialogs.tsx": 298,
   "home/HomeApp.tsx": 510,
-  "projects/NewProjectDialog.tsx": 364,
+  "projects/NewProjectDialog.tsx": 357,
   "projects/Share.tsx": 946,
   "readerCheck/CheckApp.tsx": 261,
   "references/ReferenceWindow.tsx": 323,

@@ -88,15 +88,6 @@
   flex-direction: column;
   gap: 14px;
 }
-.pickSearch {
-  max-width: 320px;
-}
-.pickGrid {
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  max-height: 52vh;
-  overflow-y: auto;
-  padding: 4px;
-}
 .pickedLine {
   display: flex;
   align-items: flex-end;
@@ -1227,17 +1218,6 @@
 
 /* a colour stitched with another (SPEC §15.78) */
 
-
-.pickBar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-}
-.pickBar .pickSearch {
-  flex: 1;
-  min-width: 200px;
-}
 
 /* stitching only: why there's no Open the pattern */
 .roleNote {

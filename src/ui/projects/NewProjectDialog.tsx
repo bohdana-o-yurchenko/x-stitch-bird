@@ -10,10 +10,9 @@ import { Modal, cx, ui } from "../common/widgets";
 import { ColourRows } from "./ColourRows";
 import { useOwnColours } from "./useOwnColours";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
-import { frame } from "../common/pageFrame";
 import { usePreview } from "../common/Tiles";
 import { CountSelect } from "../common/base";
-import { PatternPick } from "./PatternPick";
+import { PatternPicker } from "../common/PatternPicker";
 import type { ImportedProgress } from "@/core/projects/progressFiles";
 import { today } from "@/core/projects/progress";
 import { useRoles } from "../account/mode";
@@ -24,7 +23,7 @@ import { usePatternPicker } from "./usePatternPicker";
 import { keepProjectPhoto, pickProjectPhoto, useProjectPicture } from "./parts";
 import { usePastedImage } from "../hooks/usePastedImage";
 import s from "./projects.module.css";
-import { Button, ButtonGroup, Card, Checkbox, Choices, GroupItem, Menu, NumberField, SearchField, buttonClass, controlClass, fieldClass, formatDate, formatNumber } from "../kit";
+import { Button, ButtonGroup, Card, Checkbox, Choices, GroupItem, Menu, NumberField, buttonClass, controlClass, fieldClass, formatDate, formatNumber } from "../kit";
 import { Icon } from "../common/Icon";
 import { showToast } from "../common/PageToast";
 import { DateField } from "../common/DateField";
@@ -62,7 +61,6 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
   onClose: () => void;
 }) {
   const t = useTranslations("projectsPage");
-  const tc = useTranslations("common");
   const td = useTranslations("dialogs");
   const [step, setStep] = useState<Step>(given || givenProgress ? "about" : "how");
   const [picked, setPicked] = useState<PatternSummary | null>(given ?? null);
@@ -230,27 +228,22 @@ export function NewProjectDialog({ lib, patterns, makers, pattern: given, status
         )}
 
         {step === "pattern" && (
-          <>
-            <div className={s.pickBar}>
-              <SearchField label={tc("searchFor.designs")} className={s.pickSearch} autoFocus value={query} onChange={(v) => setQuery(v)} />
-              {coverage && (
-                <Checkbox onChange={(v) => setFromStash(v)} checked={fromStash} testId="pick-from-stash">
-                  {t("sortFromStash")}
-                </Checkbox>
-              )}
-            </div>
-            <div className={cx(frame.grid, s.pickGrid)} data-testid="pick-patterns">
-              {shown.map((p) => <PatternPick key={p.id} lib={lib} p={p} coverage={coverage?.get(p.id)} picked={picked?.id === p.id} onPick={() => {
-                setPicked(p);
-                setMaker(p.designer ?? "");
-              }} onOpen={() => {
-                setPicked(p);
-                if (!maker) setMaker(p.designer ?? "");
-                setStep("about");
-              }} />)}
-            </div>
-            {!shown.length && <p className={ui.hint}>{t("noMatch")}</p>}
-          </>
+          <PatternPicker lib={lib} items={shown} query={query} onQuery={setQuery} coverage={coverage} picked={picked} testId="pick-patterns"
+            tools={coverage && (
+              <Checkbox onChange={(v) => setFromStash(v)} checked={fromStash} testId="pick-from-stash">
+                {t("sortFromStash")}
+              </Checkbox>
+            )}
+            onPick={(p) => {
+              setPicked(p);
+              setMaker(p.designer ?? "");
+            }}
+            onOpen={(p) => {
+              setPicked(p);
+              if (!maker) setMaker(p.designer ?? "");
+              setStep("about");
+            }}
+            empty={<p className={ui.hint}>{t("noMatch")}</p>} />
         )}
 
         {step === "about" && (
