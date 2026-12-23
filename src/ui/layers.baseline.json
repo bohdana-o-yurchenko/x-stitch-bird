@@ -12,7 +12,6 @@
   "common/TimeSpent.tsx": 4,
   "dialogs/DialogHost.tsx": 4,
   "guide/Guide.tsx": 6,
-  "header/Header.tsx": 25,
   "header/ShortcutsInfo.tsx": 7,
   "header/ToolBar.tsx": 17,
   "home/HomeApp.tsx": 8,
@@ -42,14 +41,15 @@
   "dialogs/useKeepPattern.ts": 1,
   "guide/Guide.tsx": 3,
   "guide/useFirstTours.ts": 2,
-  "header/Header.tsx": 2,
   "header/ShortcutsInfo.tsx": 2,
   "header/toolbarPrefs.ts": 1,
+  "header/useAppMenu.ts": 1,
+  "header/useHeader.ts": 1,
   "stage/Stage.tsx": 3,
   "tips/TipOfTheDay.tsx": 5
  },
  "foreignCss": {
-  "header/Header.tsx": 1,
+  "header/HeaderView.tsx": 1,
   "home/HomeHeader.tsx": 1,
   "layout/EditorShellSkeleton.tsx": 1,
   "support/SupportPage.tsx": 1
