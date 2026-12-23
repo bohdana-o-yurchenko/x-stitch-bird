@@ -1366,7 +1366,7 @@ state in one object. After 7.1, 7.8 and 7.9 run `pnpm test:perf` before and afte
 |---|---|---|---|---|---|
 | 7.1 | The key | M · sonnet-high | | 2026-12-23 | check: 2139 pass; editor + dialogs + looks: 194 pass (0 pixels); Done when: `thin` (`logic` 335 → 326). The rows are `common/KeyRow`, which got `actions`, `tooltip`, `textTestId`; the sort list reaches the view in the view model (a view may only import types from a hook). Start of the phase: e2e 394 passed, 27 skipped; 92 pictures recorded; `logic` 335; perf draw 15 / 15 ms, hover 19 / 21 ms, pan 19 / 22 ms (median, 500×650 / 1000×1000), zoom 66 ms a step |
 | 7.2 | Current tool, status bar | M · sonnet-medium | | 2026-12-23 | check: 2141 pass; editor + looks: 175 pass (0 pixels); Done when: `thin` (`logic` 326 → 299). The status bar’s three small parts stay components of their own in `StatusBar.tsx`, so each still redraws only for what it reads; `USES_ENTRY` has a test |
-| 7.3 | Checks, versions, info, materials | M · sonnet-medium | | | |
+| 7.3 | Checks, versions, info, materials | M · sonnet-medium | | 2026-12-23 | check: 2141 pass; editor + flows + looks: 208 pass (0 pixels); Done when: `thin` (`logic` 299 → 276). `PatternInfoPanel.tsx` still keys the fields by pattern, and `InfoFields` is a container of its own there |
 | 7.4 | Totals, fabric, grid, photo, references | M · sonnet-medium | | | |
 | 7.5 | The side panel's frame, the live bar | S · sonnet-medium | | | |
 | 7.6 | The header's menus | M · sonnet-high | | | |
