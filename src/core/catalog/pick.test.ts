@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { makeColor } from "../color/colorEntry";
+import type { CustomColor } from "../pattern/types";
+import { BEAD_CATALOGUES, libraryColor, THREAD_CATALOGUES } from "./catalog";
+import { brandCounts, catalogueWithOwn, closestTo, nearestFirst } from "./pick";
+
+const mine: CustomColor = { id: "custom:mine", kind: "thread", brand: "Silk", code: "1", name: "Night", hex: "#000001" } as CustomColor;
+const black = libraryColor("dmc:310")!;
+const size = (c: typeof THREAD_CATALOGUES) => Object.values(c).reduce((n, l) => n + l.length, 0);
+
+describe("catalogueWithOwn", () => {
+  it("is the kind's whole catalogue, then one's own of that kind", () => {
+    const threads = catalogueWithOwn("thread", [mine]);
+    expect(threads).toHaveLength(size(THREAD_CATALOGUES) + 1);
+    expect(threads.at(-1)).toMatchObject({ entry: { id: "custom:mine", brand: "Silk" }, own: mine });
+    expect(catalogueWithOwn("bead", [mine])).toHaveLength(size(BEAD_CATALOGUES));
+  });
+});
+
+describe("nearestFirst", () => {
+  const items = catalogueWithOwn("thread", [mine]);
+  it("orders by how near a colour looks", () => {
+    const near = nearestFirst(items, black);
+    expect(near[0]!.d).toBe(0);
+    expect(near.every((x, i) => !i || x.d >= near[i - 1]!.d)).toBe(true);
+  });
+  it("leaves the order alone with nothing to be near", () => {
+    expect(nearestFirst(items, null).map((x) => x.entry.id)).toEqual(items.map((x) => x.entry.id));
+  });
+});
+
+describe("brandCounts", () => {
+  it("lists the built-in brands first, with none too, then the rest by name", () => {
+    const own = (brand: string) => ({ entry: makeColor({ id: brand, kind: "thread", brand, code: "1", name: "", hex: "#000000", order: 0 }), own: null });
+    expect(brandCounts([own("Zed"), own("DMC"), own("Abc")], ["DMC", "Anchor"])).toEqual([["DMC", 1], ["Anchor", 0], ["Abc", 1], ["Zed", 1]]);
+  });
+});
+
+describe("closestTo", () => {
+  const items = nearestFirst(catalogueWithOwn("thread", []).filter((i) => i.entry.id !== "dmc:310"), black);
+  const of = (stash: string[]) => closestTo({ ref: "dmc:310", target: black, kind: "thread", items, stashRefs: new Set(stash), free: (ref) => (stash.includes(ref) ? 4 : 0), n: 4 });
+  it("offers at most n, never the colour itself, each once", () => {
+    const ids = of([]).map((x) => x.entry.id);
+    expect(ids).toHaveLength(4);
+    expect(new Set(ids).size).toBe(4);
+    expect(ids).not.toContain("dmc:310");
+  });
+  it("puts what the stash can give first", () => {
+    expect(of(["anchor:403"])[0]).toMatchObject({ entry: { id: "anchor:403" }, free: 4 });
+  });
+  it("takes the nearest of all for a colour of another kind", () => {
+    const beads = nearestFirst(catalogueWithOwn("bead", []), black);
+    const found = closestTo({ ref: "dmc:310", target: black, kind: "bead", items: beads, stashRefs: new Set(), free: () => 0, n: 4 });
+    expect(found.map((x) => x.entry.id)).toEqual(beads.slice(0, 4).map((x) => x.entry.id));
+    expect(found.every((x) => x.how !== "chart")).toBe(true);
+  });
+});
