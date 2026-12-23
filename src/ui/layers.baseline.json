@@ -65,7 +65,6 @@
  },
  "viewLeaks": {
   "common/SyncStatusView.tsx": 1,
-  "fabrics/FabricsAppView.tsx": 2,
   "projects/FabricCardView.tsx": 1
  },
  "storeWrites": {

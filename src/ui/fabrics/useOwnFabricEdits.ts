@@ -49,5 +49,8 @@ export function useOwnFabricEdits(list: FabricList, panel: FabricPanelState) {
   return { editing, setEditing, save, remove, fieldsOf, inThis, blank };
 }
 
+/** The edits, as the page's sections take them. */
+export type FabricEdits = ReturnType<typeof useOwnFabricEdits>;
+
 /** What the Fabrics page reads: the list, the fabric looked at and the edits of one's own, together. */
-export type FabricsPage = FabricList & FabricPanelState & ReturnType<typeof useOwnFabricEdits>;
+export type FabricsPage = FabricList & FabricPanelState & FabricEdits;
