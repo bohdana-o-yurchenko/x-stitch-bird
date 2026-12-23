@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 import { SHARE_ACCEPT, shareAction } from "@/core/inbox/inbox";
 
 /** The app's background in the default theme (terracotta's --bg, src/app/globals.css): the window before it paints. */
-export const APP_BACKGROUND = "#f4efe6";
+const APP_BACKGROUND = "#f4efe6";
 
-export interface ManifestTexts {
+interface ManifestTexts {
   description: string;
   shortcutNew: string;
   shortcutHome: string;

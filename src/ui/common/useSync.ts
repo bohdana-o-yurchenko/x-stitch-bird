@@ -24,7 +24,7 @@ import { netMoment, netOf } from "./syncMoments";
 
 /** Syncing only pulses once it has taken a while: the quick check on coming back to the app shows nothing. */
 const SLOW_SYNC = 600;
-export function useLate(on: boolean, ms: number): boolean {
+function useLate(on: boolean, ms: number): boolean {
   const [late, setLate] = useState(false);
   useEffect(() => {
     if (!on) return;
@@ -39,7 +39,7 @@ export function useLate(on: boolean, ms: number): boolean {
 
 const NO_SYNC: AccountSync = { user: null, engine: null, onlineOnly: false, installed: false };
 
-export function useAccountSync(): AccountSync {
+function useAccountSync(): AccountSync {
   return useSyncExternalStore(accountSync.subscribe, accountSync.get, () => NO_SYNC);
 }
 
@@ -50,14 +50,14 @@ export function useSyncState(): Status["state"] | null {
 }
 
 /** The installed app's full download (B68 §15): its progress (its first end is said with the app's, below). */
-export const useBackfill = (): BackfillState => useSyncExternalStore(backfill.subscribe, backfill.get, backfill.get);
+const useBackfill = (): BackfillState => useSyncExternalStore(backfill.subscribe, backfill.get, backfill.get);
 /**
  * The app being saved here for offline use (QW7): its progress, and its moments as toasts — works offline now (the app
  * and the account's first download, `down`, both here; null: nothing to download), a new version saved (Reload), or
  * failed (Try again). Each said once per tab (a version's, once per version), however many bars are drawn.
  */
 const copySaid = new Set<string>();
-export function useOfflineCopy(down: BackfillState | null): OfflineCopy {
+function useOfflineCopy(down: BackfillState | null): OfflineCopy {
   const t = useTranslations("sync");
   const tc = useTranslations("common");
   const c = useSyncExternalStore(offlineCopy.subscribe, offlineCopy.get, () => NO_COPY);
@@ -74,7 +74,7 @@ export function useOfflineCopy(down: BackfillState | null): OfflineCopy {
   }, [c, down, t, tc]);
   return c;
 }
-export function useStatus(engine: SyncEngine | null): Status | null {
+function useStatus(engine: SyncEngine | null): Status | null {
   const [, tick] = useState(0);
   useEffect(() => engine?.onStatus(() => tick((n) => n + 1)), [engine]);
   return engine ? engine.status() : null;
@@ -120,7 +120,7 @@ export function lineOf(engine: SyncEngine, t: SyncT, p: Problem): { text: string
 }
 
 /** A pattern deleted on another device (B69 H3, D2): said once the tab is looked at. */
-export function usePatternToasts(on: boolean) {
+function usePatternToasts(on: boolean) {
   const t = useTranslations("toasts");
   useEffect(() => {
     if (!on) return;
@@ -143,10 +143,10 @@ export function usePatternToasts(on: boolean) {
   }, [on, t]);
 }
 
-export const answer = (engine: SyncEngine, key: number, failed: string) => engine.answerProblem(key).catch(() => showToast(failed));
+const answer = (engine: SyncEngine, key: number, failed: string) => engine.answerProblem(key).catch(() => showToast(failed));
 
 /** Engines reset from this tab whose read hasn't finished: told once it has. */
-export const resetting = new WeakSet<SyncEngine>();
+const resetting = new WeakSet<SyncEngine>();
 
 /** The problems this page has said already (by engine): the toast is a view of the entry, said once per tab. */
 const said = new WeakMap<SyncEngine, Set<number>>();
@@ -156,7 +156,7 @@ const said = new WeakMap<SyncEngine, Set<number>>();
  * The moments, as toasts (§13.2): a notice with its action, a change set aside, going offline, back online. Problems
  * are said from the list — kept there, so a hidden tab says them once it's looked at, and every tab can.
  */
-export function useSyncToasts(engine: SyncEngine | null) {
+function useSyncToasts(engine: SyncEngine | null) {
   const t = useTranslations("sync");
   const tc = useTranslations("common");
   useEffect(() => {

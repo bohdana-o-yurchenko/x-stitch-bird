@@ -5,7 +5,7 @@ import { Switch, Tree, TreeFilters, treeFilterClass, type TreeNode } from "../ki
 import { listStyles } from "../common/materialsStyles";
 
 /** A quick filter over every brand ("Only mine", "In my patterns", "My stash"). */
-export interface QuickFilter {
+interface QuickFilter {
   id: string;
   label: string;
   on: boolean;

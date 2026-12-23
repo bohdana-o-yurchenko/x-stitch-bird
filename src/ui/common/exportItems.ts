@@ -2,7 +2,7 @@ import type { PatternExport } from "@/editor/library";
 import type { MenuItem } from "./widgets";
 
 /** One of the ways a finished pattern leaves the app (SPEC §15.27): what the Export items do. */
-export type ExportChoice = PatternExport;
+type ExportChoice = PatternExport;
 
 /**
  * The Export items — the editor's Pattern ▾ and a project's own pattern (SPEC §15.92) say them the same way: the PDF

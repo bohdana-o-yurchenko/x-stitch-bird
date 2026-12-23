@@ -20,7 +20,7 @@ export function ListHead({ title, count, className, children }: { title: ReactNo
   );
 }
 
-export type ListView = "gallery" | "list";
+type ListView = "gallery" | "list";
 
 /** The view switch's class: it doesn't shrink. */
 export const viewSwitchClass = s.fixed;

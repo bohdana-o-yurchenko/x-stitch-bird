@@ -91,10 +91,6 @@
   .barCol {
     display: none;
   }
-  .table th,
-  .table td {
-    padding: 8px 8px;
-  }
   .feature {
     font-size: 12px;
   }

@@ -543,9 +543,6 @@
   .steps {
     grid-template-columns: 1fr;
   }
-  .tabs {
-    grid-template-columns: 1fr;
-  }
   .work {
     grid-template-columns: 1fr;
     grid-template-rows: minmax(300px, 50vh) minmax(360px, auto);

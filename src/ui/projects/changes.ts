@@ -41,7 +41,7 @@ const bookedOf = (p: Plan): Booked => {
 };
 
 /** What a change did, as words: places in the queue, colours gained (and from whom), set free. */
-export function useDescribe() {
+function useDescribe() {
   const t = useTranslations("projectsPage");
   return (before: Plan, after: Plan): { text: string | null; keys: Set<string> } => {
     const a = bookedOf(before), b = bookedOf(after), keys = new Set<string>();
@@ -80,7 +80,7 @@ export function useDescribe() {
 }
 
 /** Runs a change smoothly (the browser's view transitions, where there are any); done once the change has run. */
-export async function smoothly(change: () => void): Promise<void> {
+async function smoothly(change: () => void): Promise<void> {
   const doc = document as Document & { startViewTransition?: (f: () => void) => { updateCallbackDone: Promise<void> } };
   if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
   // the browser runs the change a moment later (after taking the picture of the page as it was)

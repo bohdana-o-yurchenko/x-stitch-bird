@@ -1,7 +1,7 @@
 import { CONTACT_EMAIL } from "../privacy/policy";
 
 /** "Something went wrong?" (SPEC §15.49): where to write, what helps, and the terms the app is used on. */
-export interface Support {
+interface Support {
   title: string;
   intro: string;
   write: string;

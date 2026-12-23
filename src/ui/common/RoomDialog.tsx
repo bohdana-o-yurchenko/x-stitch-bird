@@ -14,7 +14,7 @@ import { mbUp } from "@/core/text/bytes";
  * what to do; OK, and Manage patterns. Offline it's counted on this device, and says so.
  */
 
-export type RoomRefusal = Extract<RoomCheck, { ok: false }>;
+type RoomRefusal = Extract<RoomCheck, { ok: false }>;
 
 
 export function RoomDialog({ check, local, onClose }: { check: RoomRefusal; local: boolean; onClose: () => void }) {

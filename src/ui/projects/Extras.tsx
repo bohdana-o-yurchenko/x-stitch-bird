@@ -9,7 +9,7 @@ import { useAddExtra } from "./useAddExtra";
 import { extraKey, useExtras } from "./useExtras";
 
 /** A project's things to get, as a table. */
-export function ExtraRows({ p, extras, canEdit }: { p: Project; extras: readonly Extra[]; canEdit: boolean }) {
+function ExtraRows({ p, extras, canEdit }: { p: Project; extras: readonly Extra[]; canEdit: boolean }) {
   const ex = useExtras(p);
   const flashing = useFlash();
   return <ExtraRowsView extras={extras} canEdit={canEdit} nameOf={ex.nameOf} flashing={(e) => flashing.has(extraKey(p, e))} onState={(e, state) => void ex.setState(e, state)} onRename={ex.rename} onRemove={(e) => void ex.remove(e)} actions={(e) => <ExtraBuyButtons p={p} extra={e} onGot={() => {}} />} />;

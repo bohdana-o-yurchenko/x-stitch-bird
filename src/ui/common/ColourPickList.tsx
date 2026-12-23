@@ -11,7 +11,7 @@ import { listStyles } from "./materialsStyles";
 import { cx } from "./widgets";
 import s from "./colourPickList.module.css";
 
-export interface ColourPickListProps<I extends Item<unknown>> {
+interface ColourPickListProps<I extends Item<unknown>> {
   kind: PickKind;
   /** `filters`: a brand's select above the list (nearest first); `tree`: brands and series beside it. */
   layout: "filters" | "tree";

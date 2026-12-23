@@ -42,30 +42,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* copies the code: beside what's done with the row, quiet until pointed at */
-.copy {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 7px;
-  background: none;
-  color: var(--muted);
-  opacity: 0.7;
-  cursor: pointer;
-  transition: opacity var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-}
-.copy:hover,
-.copy:focus-visible,
-.copied {
-  opacity: 1;
-  color: var(--accent);
-}
-.copied {
-  color: #2f8a52;
-}
 /* a list's row: a long name (a fabric's) wraps once, so two of them don't read the same */
 .item > .large + .label .codeLine > span {
   display: -webkit-box;

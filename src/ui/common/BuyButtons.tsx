@@ -6,7 +6,7 @@ import { Icon } from "./Icon";
 import s from "./buyButtons.module.css";
 
 /** A button's action: a function, or one that says while it runs (busy) and when it's just done (✓). */
-export type BuyAction = (() => unknown) | { press: () => unknown; busy?: boolean; done?: boolean };
+type BuyAction = (() => unknown) | { press: () => unknown; busy?: boolean; done?: boolean };
 
 /**
  * Bought · Ordered · on the list: the ways something to get is bought. `get`: a thing to get (Bought filled);

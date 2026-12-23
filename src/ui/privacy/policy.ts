@@ -1,9 +1,9 @@
 /** The privacy policy's text (SPEC §15.23): one entry per language, the same sections in the same order. */
 export const CONTACT_EMAIL = "ptashechka.app@gmail.com";
-export const POLICY_UPDATED = "2026-11-24";
+const POLICY_UPDATED = "2026-11-24";
 
-export type Section = { title: string; body: string[] };
-export interface Policy {
+type Section = { title: string; body: string[] };
+interface Policy {
   title: string;
   updated: string;
   intro: string;

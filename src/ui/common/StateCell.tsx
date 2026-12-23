@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { StatusDot, type DotKind } from "../kit";
 import s from "./state.module.css";
 
-export interface StateLine {
+interface StateLine {
   key: string;
   dot: DotKind;
   text: ReactNode;

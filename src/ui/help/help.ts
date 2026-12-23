@@ -6,7 +6,7 @@
  * Answer text is plain, with three marks: `**Name**` — a button or menu item as the app names it; `` `K` `` — a key;
  * `[text](page#id)` — another question (same language). Both languages have the same pages and ids (help.test.ts).
  */
-export interface HelpQuestion {
+interface HelpQuestion {
   id: string;
   q: string;
   /** 1–5 short bullets. */
@@ -15,7 +15,7 @@ export interface HelpQuestion {
   shot?: boolean;
 }
 
-export interface HelpGroup {
+interface HelpGroup {
   title: string;
   qs: HelpQuestion[];
 }
@@ -41,12 +41,12 @@ export interface HelpTexts {
   pages: HelpPage[];
 }
 
-export type HelpLocale = "en" | "uk";
+type HelpLocale = "en" | "uk";
 export const helpLocale = (locale: string): HelpLocale => (locale === "uk" ? "uk" : "en");
 
 /** The pages: designing in the order a pattern is made, then stitching, then the app. */
 export const HELP_PAGES = ["start", "import", "key", "draw", "check", "fix", "export", "patterns", "floss", "projects", "project", "stash", "stats", "app", "offline"] as const;
-export type HelpPageId = (typeof HELP_PAGES)[number];
+type HelpPageId = (typeof HELP_PAGES)[number];
 
 /** The pages in parts: the designer's, the stitcher's, everyone's. */
 export const HELP_PARTS = {
@@ -62,7 +62,7 @@ export const helpHref = (locale: string, to: string) => {
   return `/${helpLocale(locale)}/help/${page}${id ? `#${id}` : ""}`;
 };
 
-export type Inline = { t: "text" | "ui" | "key"; s: string } | { t: "link"; s: string; to: string };
+type Inline = { t: "text" | "ui" | "key"; s: string } | { t: "link"; s: string; to: string };
 
 /** `**Name**`, `` `K` `` and `[text](page#id)` into pieces to render. */
 export function parseInline(text: string): Inline[] {

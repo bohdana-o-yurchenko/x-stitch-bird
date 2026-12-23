@@ -23,7 +23,7 @@ export const INSTALL_BOOT_SCRIPT = `addEventListener("beforeinstallprompt",funct
  * when the prompt has been used or isn't offered yet), Safari's File ▸ Add to Dock — or not at all: in Firefox, or
  * already in the app's own window. Phones and tablets too (mobile plan 2.2).
  */
-export type InstallWay = "prompt" | "chromium" | "safari";
+type InstallWay = "prompt" | "chromium" | "safari";
 
 const IN_APP = "(display-mode: standalone)";
 

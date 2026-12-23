@@ -10,7 +10,7 @@ import { useHeld } from "../stash/useHeld";
 /** A list's brands or a brand's series, each with its count. */
 export type Counts = [string, number][];
 
-export interface MaterialListOptions<I extends Item<unknown>> {
+interface MaterialListOptions<I extends Item<unknown>> {
   /** Everything the page can list: the catalogue and one's own. */
   items: readonly I[];
   /** The page's own filters (only mine, in my designs, the stash's): the counts beside the brands follow these alone. */

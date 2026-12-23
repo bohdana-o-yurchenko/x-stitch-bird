@@ -68,7 +68,7 @@ export interface ColourLine {
 }
 
 /** A change just made from the row: the badge that flies to the amount. `n` tells one from the next. */
-export function useJust() {
+function useJust() {
   const [just, setJust] = useState<{ n: number; key: string; text: string } | null>(null);
   useEffect(() => {
     if (!just) return;

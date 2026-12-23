@@ -37,13 +37,3 @@ export function Field({ label, hint, error, required, optional, size = "sm", gro
     </div>
   );
 }
-
-/** A label with a control inside (any control): the old `.field` — for a quick column of labelled inputs. */
-export function FieldLabel({ label, children, className, testId }: { label: ReactNode; children: ReactNode; className?: string; testId?: string }) {
-  return (
-    <label className={cx(s.field, className)} data-testid={testId}>
-      {label}
-      {children}
-    </label>
-  );
-}

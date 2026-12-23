@@ -52,7 +52,7 @@ const onFloss = (hex: string) => {
  * A chart on fabric: `rows` of floss letters ("." empty). `faint`: cells shown as Autofill's suggestions; `only`:
  * cells drawn at all (the rest left empty — still to trace). Every 10th grid line is bolder, as on paper charts.
  */
-export function MiniChart({ rows = BIRD, view = "both", cell = 16, faint, only, children, className }: {
+function MiniChart({ rows = BIRD, view = "both", cell = 16, faint, only, children, className }: {
   rows?: readonly string[];
   view?: View;
   cell?: number;
@@ -101,7 +101,7 @@ export function MiniChart({ rows = BIRD, view = "both", cell = 16, faint, only, 
 }
 
 /** A browser window around something: the app needs nothing else. */
-export function BrowserFrame({ children, address = "x-stitch-bird.app" }: { children: ReactNode; address?: string }) {
+function BrowserFrame({ children, address = "x-stitch-bird.app" }: { children: ReactNode; address?: string }) {
   return (
     <div className={s.browser}>
       <div className={s.browserBar}>
@@ -134,7 +134,7 @@ export function EditorShot({ keyTitle }: { keyTitle: string }) {
 }
 
 /** The key: swatch with its symbol, code, name. */
-export function KeyList({ title, codes, extra }: { title: string; codes: readonly string[]; extra?: ReactNode }) {
+function KeyList({ title, codes, extra }: { title: string; codes: readonly string[]; extra?: ReactNode }) {
   const all = Object.values(FLOSS);
   // (the key names what the drawing uses)
   return (
@@ -156,7 +156,7 @@ export function KeyList({ title, codes, extra }: { title: string; codes: readonl
 }
 
 /** A small panel in the editor's style: a title bar and a body. */
-export function Panel({ title, children, className }: { title: ReactNode; children: ReactNode; className?: string }) {
+function Panel({ title, children, className }: { title: ReactNode; children: ReactNode; className?: string }) {
   return (
     <div className={`${s.panel} ${className ?? ""}`} aria-hidden>
       <div className={s.panelTitle}>{title}</div>
@@ -369,7 +369,7 @@ export function FilesArt({ yourApp, print, work }: { yourApp: string; print: str
  * The demo pattern itself (core/pattern/demo.ts), as the editor's colour view shows it: crosses, half crosses as a
  * stroke, floss + bead as its floss with the bead on top, beads, backstitch.
  */
-export function PatternArt({ className }: { className?: string }) {
+function PatternArt({ className }: { className?: string }) {
   const p = demoPattern(ALL_SYMBOLS), c = 10;
   const colour = (k: number) => resolveColor(p, p.key[k]?.src);
   /** Stitches under the grid; beads and backstitch over it. */

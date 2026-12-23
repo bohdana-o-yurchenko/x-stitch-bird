@@ -5,8 +5,6 @@ import { presetOf } from "./presetOf";
 import { PresetListView, SavePresetView } from "./PresetsView";
 import { usePresetEdits } from "./usePresetEdits";
 
-export { presetOf } from "./presetOf";
-
 /** The list: a radio row each; picking one sets the form. */
 export function PresetList({ picked, mine, like, onPick, onMine }: {
   picked: string | null;

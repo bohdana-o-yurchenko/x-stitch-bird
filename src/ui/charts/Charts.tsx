@@ -38,7 +38,7 @@ function useWidth() {
   return { ref, w };
 }
 
-export interface LinePoint {
+interface LinePoint {
   day: string;
   value: number;
   /** The tooltip's lines. */
@@ -119,7 +119,7 @@ export function ProgressLine({ points, forecast, target, paused = [], onPick, la
   );
 }
 
-export interface Bar {
+interface Bar {
   key: string;
   label: string;
   /** Stacked parts (by series key) — or one value. */

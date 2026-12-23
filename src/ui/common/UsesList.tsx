@@ -33,7 +33,7 @@ export function UsesList({ title, items, empty, preview, testId, instead }: {
 }
 
 /** A pattern that uses the colour (or the special stitch): its picture, name and size — opens it in the editor. */
-export function UsesRow({ p, preview }: { p: PatternSummary; preview: (p: PatternSummary) => Promise<string | null> }) {
+function UsesRow({ p, preview }: { p: PatternSummary; preview: (p: PatternSummary) => Promise<string | null> }) {
   const t = useTranslations("threadsPage");
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {

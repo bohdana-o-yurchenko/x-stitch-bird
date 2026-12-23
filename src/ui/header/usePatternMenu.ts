@@ -60,8 +60,6 @@ export function usePatternMenu() {
   return { label: t("label"), items, reveal };
 }
 
-export type PatternMenuVM = ReturnType<typeof usePatternMenu>;
-
 /** The open pattern's name. */
 export function usePatternName() {
   return useEditorState((st) => st.doc.name);

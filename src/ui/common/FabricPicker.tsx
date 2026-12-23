@@ -10,7 +10,7 @@ import { Async } from "./Async";
 import { cx, ui } from "./widgets";
 import s from "./fabricPicker.module.css";
 
-export interface FabricPickerProps {
+interface FabricPickerProps {
   items: readonly Fabric[];
   /** One's own couldn't be read: said, the makers' listed all the same. */
   failed: boolean;

@@ -45,7 +45,7 @@ export interface OrderRowVM {
 }
 
 /** An order's amount being changed. */
-export interface Change {
+interface Change {
   title: string;
   unit: string;
   value: string;

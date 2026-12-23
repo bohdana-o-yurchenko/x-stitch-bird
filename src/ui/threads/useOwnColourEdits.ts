@@ -17,7 +17,7 @@ import type { InventoryList } from "./useInventoryList";
 import type { ColourPanelState } from "./useColourPanel";
 
 /** The form: a colour of one's own changed, a copy, or a new one — in the brand and series being looked at. */
-export type Editing = { kind: "thread" | "bead"; thread?: CustomColor; brand?: string; series?: string; copyOf?: CustomColor } | null;
+type Editing = { kind: "thread" | "bead"; thread?: CustomColor; brand?: string; series?: string; copyOf?: CustomColor } | null;
 
 /** A catalogue colour as the start of one of your own (Duplicate). */
 // a catalogue colour as one's own: its series too (DMC's line, Mill Hill's series, Preciosa's glass)

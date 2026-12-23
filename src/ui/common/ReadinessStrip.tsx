@@ -6,7 +6,7 @@ import type { Readiness } from "@/core/projects/readiness";
 import { ButtonGroup, cx, MeterBar, StatusDot } from "../kit";
 import s from "./readiness.module.css";
 
-export type ReadinessFilter = "all" | "buy";
+type ReadinessFilter = "all" | "buy";
 
 /** How ready a project's materials are: the headline, the meter, All / To buy. `compact`: without the bar (stitching). */
 export function ReadinessStrip({ r, filter, onFilter, compact, action }: { r: Readiness; filter: ReadinessFilter; onFilter: (f: ReadinessFilter) => void; compact?: boolean; /** What to do now that it's ready. */ action?: ReactNode }) {

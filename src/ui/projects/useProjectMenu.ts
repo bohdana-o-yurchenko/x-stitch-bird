@@ -15,7 +15,7 @@ import type { MenuItem } from "../common/widgets";
 import { useImportProgress } from "./useImportProgress";
 import { pickProjectPhoto } from "./projectPhoto";
 
-export type ProjectMenuDialog = "delete" | "link" | null;
+type ProjectMenuDialog = "delete" | "link" | null;
 
 /**
  * ⋯ of a project (SPEC §15.77): what isn't edited where it shows — a kit's photo (and a chart from it), linking a

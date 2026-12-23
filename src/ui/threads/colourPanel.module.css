@@ -42,11 +42,6 @@
 .hex:hover {
   border-color: var(--ink);
 }
-.tag {
-  flex: none;
-  color: var(--muted);
-  font-size: 11px;
-}
 /* lighter & darker: one strip of steps, this colour raised */
 .ladder {
   display: flex;

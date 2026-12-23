@@ -5,7 +5,7 @@ import { afterRowClass, Table } from "../kit";
 import { ColourCell } from "./ColourCell";
 
 /** One line of a colour table: the colour (swatch + code), then its figures. */
-export interface ColourRow {
+interface ColourRow {
   key: string;
   hex: string;
   label: string;

@@ -64,15 +64,9 @@
 .name {
   color: var(--ink);
 }
-.brand,
-.hex {
+.brand {
   color: var(--muted);
   font-size: 12.5px;
-}
-.hex {
-  margin-left: auto;
-  align-self: center;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* gallery: big swatches in a grid, the text under each */

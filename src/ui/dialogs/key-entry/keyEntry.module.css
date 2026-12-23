@@ -277,11 +277,6 @@
 .drawer {
   width: min(640px, 100%);
 }
-.drawTools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .drawRow {
   display: flex;
   gap: 14px;
@@ -622,7 +617,6 @@
   stroke-width: 1;
   stroke-linejoin: round;
 }
-.specialSideHead,
 .specialSideFoot {
   display: flex;
   align-items: center;
@@ -668,7 +662,6 @@
   font-size: 12.5px;
   color: var(--muted);
 }
-.specialList .iconbtn,
 .specialList button {
   width: 24px;
   height: 24px;
@@ -722,7 +715,6 @@
   font-size: 13px;
   color: var(--muted);
 }
-.edField > .input,
 .edField > select,
 .edField > input {
   width: 100%;

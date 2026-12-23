@@ -10,7 +10,7 @@ import { useChange, useFlash } from "./changes";
 import { readiness, type GroupBy } from "@/core/projects/queueGroups";
 import { useFinish } from "./useFinish";
 
-export type ProjectGroup = { key: string; title: string; meta?: ReactNode; status?: Status; items: Project[] };
+type ProjectGroup = { key: string; title: string; meta?: ReactNode; status?: Status; items: Project[] };
 
 /**
  * Every project in groups, without its layout (SPEC §15.73, §15.77): by status in the queue's order — a project is

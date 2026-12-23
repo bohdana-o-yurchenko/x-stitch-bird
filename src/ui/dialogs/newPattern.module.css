@@ -26,7 +26,6 @@
   flex-direction: column;
   gap: 6px;
 }
-.field > .input,
 .field > input,
 .field > select {
   width: 100%;

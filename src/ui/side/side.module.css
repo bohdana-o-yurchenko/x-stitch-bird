@@ -42,21 +42,6 @@
   flex-direction: column;
   gap: 8px;
 }
-.totals {
-  display: flex;
-  gap: 4px 16px;
-  flex-wrap: wrap;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.totals b {
-  color: var(--ink);
-  font-weight: 600;
-}
-.buyHead {
-  font-weight: 600;
-  margin: 6px 0 0;
-}
 .spacer {
   flex: 1;
 }
@@ -403,13 +388,6 @@
   height: 44px;
 }
 
-/* Fabric & size: Resize · Extend canvas · Crop to content */
-.sizeButtons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
 /* References: the photo windows, then the image behind the chart */
 .refRow {
   display: flex;
@@ -445,11 +423,6 @@
 }
 .prow input[type="number"] {
   max-width: 96px;
-}
-.prowUnit {
-  flex: none;
-  color: var(--muted);
-  font-size: 12.5px;
 }
 .prowNote {
   color: var(--muted);

@@ -10,7 +10,7 @@ import { forgetUsage } from "../common/usage";
 import { authClient } from "./authClient";
 
 /** What the account hasn't had yet: the records' changes and the designs. Asked about before signing out. */
-export const waitingForAccount = () => (accountSync.get().engine?.pending() ?? 0) + patternsWaiting();
+const waitingForAccount = () => (accountSync.get().engine?.pending() ?? 0) + patternsWaiting();
 
 /** The session ends; nothing else (an account just deleted needs no more). */
 export const endSession = () => authClient.signOut();

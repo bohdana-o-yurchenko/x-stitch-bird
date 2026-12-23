@@ -20,7 +20,7 @@ import type { Note } from "./useColourTable";
  * The changes of the fabric itself are useFabricLine's. Layout: FabricCardView.
  */
 
-export interface FabricCardVM {
+interface FabricCardVM {
   hex?: string;
   blank: boolean;
   name: string;

@@ -14,7 +14,7 @@ import { useLoadOwnFabrics, useOwnFabrics } from "./useOwnFabrics";
 
 export type FabricItem = Item<Fabric> & { fabric: Fabric };
 
-export const asItem = (fabric: Fabric, order: number, locale?: string): FabricItem => ({ entry: fabricEntry(fabric, order, locale), own: fabric.own ? fabric : null, fabric });
+const asItem = (fabric: Fabric, order: number, locale?: string): FabricItem => ({ entry: fabricEntry(fabric, order, locale), own: fabric.own ? fabric : null, fabric });
 
 /**
  * The fabrics list (mobile plan 2.3): every maker's fabric with one's own among it, filtered (maker, article, family,

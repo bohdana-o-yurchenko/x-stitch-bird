@@ -49,7 +49,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sheet,
-  .sheet.closing,
   .body {
     animation-duration: 0.01s;
   }

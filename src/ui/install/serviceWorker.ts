@@ -43,13 +43,11 @@ export const OFFLINE_PAGES = [
 export const offlinePages = (locales: readonly string[]) => locales.flatMap((l) => OFFLINE_PAGES.map((p) => `/${l}${p}`));
 
 /** The address the app's document is saved from (any page of the app would do: only the title differs). */
-export const APP_SHELL = PAGES.start.path;
+const APP_SHELL = PAGES.start.path;
 export const appShells = (locales: readonly string[]) => locales.map((l) => `/${l}${APP_SHELL}`);
 
 /** Saved copies' names start with this; the version follows. */
 export { CACHE_PREFIX };
-/** The patterns' thumbnails, kept across versions (each address names its picture's version: it never changes). */
-export { THUMBS_CACHE };
 
 /** The one page a tab gets offline when the app isn't installed (its texts in each language: no app files needed). */
 const OFFLINE_TEXT: Record<string, { title: string; body: string }> = {

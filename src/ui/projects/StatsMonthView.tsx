@@ -14,7 +14,7 @@ import { weekStart, formatDate, formatNumber } from "../kit";
 const DAY = 86_400_000;
 
 /** A project's picture in a day: connected, so it is given to the view. */
-export type DayPictureOf = (p: Project, pattern: PatternSummary | undefined, style: React.CSSProperties) => React.ReactNode;
+type DayPictureOf = (p: Project, pattern: PatternSummary | undefined, style: React.CSSProperties) => React.ReactNode;
 
 /** "December" and "2026" of a month "2026-12", as the language says them (the month on its own: uk "грудень"). */
 export function monthName(month: string, locale: string) {

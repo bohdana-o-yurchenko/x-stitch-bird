@@ -21,7 +21,7 @@ function useTakeOut() {
 }
 
 /** "2 skeins · 1 m" — an entry's amount in words. */
-export function useAmount() {
+function useAmount() {
   const t = useTranslations("stash");
   return (item: StashItem) => (item.what === "fabric" ? t("piece", { w: item.w, h: item.h }) : amountParts(item).map(([k, n]) => t(`amount_${k}`, { n })).join(" · ") || t("none"));
 }

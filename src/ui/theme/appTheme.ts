@@ -12,7 +12,7 @@ export const THEMES = [
 
 export type ThemeId = (typeof THEMES)[number]["id"];
 
-export const THEME_KEY = "theme";
+const THEME_KEY = "theme";
 
 export function savedTheme(): ThemeId {
   try {

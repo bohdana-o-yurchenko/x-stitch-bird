@@ -14,7 +14,7 @@ import { BookedView, ColourProjectsView, FabricPiecesView, FabricProjectsView, F
 import { useItemNote, useNotes } from "./useNotes";
 import { useColourSteps, useFabricPieces, usePreciosaSteps, useStashPlan, useStashSection } from "./useStashSection";
 
-export { useAmount, useStashShort } from "./useStashSection";
+export { useStashShort } from "./useStashSection";
 
 /**
  * "My stash" in a colour's or fabric's panel (SPEC §15.70): the logic is in `useStashSection.ts`, the looks in

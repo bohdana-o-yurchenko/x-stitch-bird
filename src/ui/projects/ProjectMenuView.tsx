@@ -37,7 +37,7 @@ export function ProjectMenuView({ name, items, touch, dialog, lib, patterns, onC
 }
 
 /** Link a pattern of the account to a project that had none: its needs come from the pattern from then on. */
-export function LinkPatternDialogView({ lib, patterns, onPick, onClose }: { lib: Library; patterns: PatternSummary[]; onPick: (p: PatternSummary) => Promise<void>; onClose: () => void }) {
+function LinkPatternDialogView({ lib, patterns, onPick, onClose }: { lib: Library; patterns: PatternSummary[]; onPick: (p: PatternSummary) => Promise<void>; onClose: () => void }) {
   const t = useTranslations("projectsPage");
   const [picked, setPicked] = useState<PatternSummary | null>(null);
   const sorted = [...patterns].sort((a, b) => b.updatedAt - a.updatedAt);

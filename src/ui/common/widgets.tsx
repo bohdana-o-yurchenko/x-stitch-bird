@@ -6,12 +6,10 @@ import type { ColorEntry } from "@/core/color/colorEntry";
 import { useFormFactor } from "../hooks/useFormFactor";
 import { HelpLink } from "./HelpLink";
 import { Icon } from "./Icon";
-import { cx, IconButton, Modal as KitModal, Swatch as Sample, type MenuItem, type ModalButton } from "../kit";
+import { cx, IconButton, Modal as KitModal, Swatch as Sample, type MenuItem } from "../kit";
 import s from "./common.module.css";
 
 export { cx };
-
-export type { ModalButton };
 
 /** The one dialog (kit Modal); `help`: a "?" by the title — the help at this question (HelpLink). */
 export function Modal({ help, ...props }: Omit<ComponentProps<typeof KitModal>, "titleExtra" | "sheet"> & { help?: string }) {

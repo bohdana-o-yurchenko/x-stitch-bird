@@ -38,23 +38,3 @@
 .wide {
   grid-column: 2 / 4;
 }
-
-/* the cost line: what it costs, and Prices… */
-.cost {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  min-height: var(--control-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.stacked {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-}
-
-.stacked > button {
-  margin-top: 4px;
-}
