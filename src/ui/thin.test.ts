@@ -12,13 +12,7 @@ const SINGLE = ["account/AccountApp.tsx", "account/UsageCards.tsx", "common/Sync
 /** Belongs to the designer side. */
 const OUT_OF_SCOPE = new Set(["threads/PatternUsesForm.tsx"]);
 /** Smart dialogs keep their own draft and save themselves. */
-const SMART_DIALOGS = new Set([
-  "projects/LeftoversDialog.tsx",
-  "projects/Share.tsx",
-  "projects/Celebration.tsx",
-  "threads/ThreadDialog.tsx",
-  "fabrics/FabricDialog.tsx",
-]);
+const SMART_DIALOGS = new Set<string>([]);
 
 /** Markers per file at the baseline (98fa287). Each task lowers its files' numbers; a file not listed has none. */
 const FAT: Record<string, number> = {

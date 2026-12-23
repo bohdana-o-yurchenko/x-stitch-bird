@@ -10,10 +10,7 @@
   "home/PagesShell.tsx": 1,
   "mobile/ProjectsScreen.tsx": 2,
   "mobile/ReceivedScreen.tsx": 2,
-  "nav/StartPage.tsx": 1,
-  "prices/PricesDialog.tsx": 3,
-  "projects/LeftoversDialog.tsx": 5,
-  "projects/Share.tsx": 2
+  "nav/StartPage.tsx": 1
  },
  "viewLeaks": {
   "projects/FabricCardView.tsx": 1
@@ -53,15 +50,15 @@
   "home/useHomePage.ts": 2,
   "landing/Landing.tsx": 1,
   "landing/art.tsx": 1,
-  "projects/Celebration.tsx": 1,
+  "projects/CelebrationView.tsx": 1,
   "projects/NewProjectDialog.tsx": 3,
   "projects/ProjectFilesView.tsx": 1,
   "projects/ProjectHeadView.tsx": 1,
-  "projects/Share.tsx": 2,
   "projects/useColourPick.ts": 1,
   "projects/useNewProject.ts": 1,
   "projects/usePatternPicker.ts": 1,
   "projects/useProjectsList.ts": 1,
+  "projects/useShare.ts": 2,
   "readerCheck/useReaderCheck.ts": 1,
   "references/useReferenceMarks.ts": 1,
   "side/useListScroll.ts": 1,
