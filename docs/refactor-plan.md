@@ -934,7 +934,7 @@ Recipe R2. The parts, their props and what not to merge: audit §4.1, §4.2.
 
 | Task | What | Size · model | Commit | Done | Notes |
 |---|---|---|---|---|---|
-| 4.1 | e2e for the pickers as they are | M · sonnet-high | | | |
+| 4.1 | e2e for the pickers as they are | M · sonnet-high | | 2026-12-23 | start of phase: e2e 342 pass, 27 skipped, looks recorded (92). pickers: 16 tests, 48 pass with `--repeat-each=3`. Faults pinned as they are: English fabric names in uk (4.3), Enter in the PDF search picks the first and the list is 80 (4.9). No PDF fixture has a cell colour, so the *Closest* test patches the worker's reply; the signed-in editor test answers the live check-in 404, else it only follows. The silent 300 isn't reachable without 42 own fabrics: 4.3 tests it |
 | 4.2 | The fabric picker is a shared part | M · sonnet-high | | | |
 | 4.3 | [bug] Fabric picker: names in Ukrainian, all the results, a failed read said (L5) | S · sonnet-high | | | |
 | 4.4 | The colour catalogue's rules in core | M · sonnet-high | | | |
