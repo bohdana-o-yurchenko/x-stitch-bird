@@ -13,10 +13,13 @@ import { NewPatternDialog } from "./NewPatternDialog";
 import { ReplaceKeyDialog } from "./ReplaceKeyDialog";
 import { PrintDialog } from "./PrintDialog";
 import { SpecialDrawDialog } from "./SpecialDrawDialog";
-import {
-  DeleteEntryDialog, DropChoiceDialog, ExtendCanvasDialog, GoToCellDialog, LargePhotoDialog, SamePatternDialog, UnmatchedColoursDialog, FileChoiceDialog, PdfPatternIntroDialog, PdfUnreadableDialog, MirrorFromCentreDialog,
-  PatternKeeperDialog, ResizeDialog, TextFallbackDialog,
-} from "./simpleDialogs";
+import { DeleteEntryDialog } from "./simple/DeleteEntryDialog";
+import { ResizeDialog } from "./simple/ResizeDialog";
+import { GoToCellDialog } from "./simple/GoToCellDialog";
+import { MirrorFromCentreDialog } from "./simple/MirrorFromCentreDialog";
+import { ExtendCanvasDialog } from "./simple/ExtendCanvasDialog";
+import { DropChoiceDialog, FileChoiceDialog, LargePhotoDialog, SamePatternDialog, UnmatchedColoursDialog } from "./simple/fileQuestions";
+import { PatternKeeperDialog, PdfPatternIntroDialog, PdfUnreadableDialog, TextFallbackDialog } from "./simple/pdfNotices";
 
 /** Renders whichever dialog the editor asked for. */
 export function DialogHost() {

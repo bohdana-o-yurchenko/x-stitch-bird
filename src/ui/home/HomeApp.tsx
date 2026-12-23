@@ -21,7 +21,7 @@ import { useSignedInOnly } from "../account/useSignedInOnly";
 import { useRole } from "../account/useRole";
 import { Modal, ui, type MenuItem } from "../common/widgets";
 import { NewPatternForm } from "../dialogs/NewPatternDialog";
-import { PdfPatternIntro } from "../dialogs/simpleDialogs";
+import { PdfPatternIntro } from "../dialogs/simple/pdfNotices";
 import { HomeFooter } from "./HomeHeader";
 import { Tile, TopCard, TopCards, usePreview } from "../common/Tiles";
 import { useChoice } from "../hooks/useChoice";
