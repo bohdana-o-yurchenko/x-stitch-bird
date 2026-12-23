@@ -5,9 +5,9 @@ import { makeColor } from "../color/colorEntry";
 import { deltaE2000 } from "../color/colorMath";
 import type { CustomColor } from "../pattern/types";
 import { stashFirst } from "../projects/swap";
-import { BEAD_CATALOGUES, libraryColor, THREAD_CATALOGUES } from "./catalog";
+import { BEAD_CATALOGUES, libraryColor, matchesQuery, THREAD_CATALOGUES } from "./catalog";
 import { closeness, inOtherBrands, similar, SIMILAR, type Closeness } from "./colourInfo";
-import type { Item } from "./inventoryView";
+import { countBy, type Item } from "./inventoryView";
 
 export type PickKind = "thread" | "bead";
 
@@ -33,6 +33,16 @@ export function brandCounts(items: readonly Item[], builtIn: readonly string[]):
   const rank = (b: string) => (builtIn.includes(b) ? builtIn.indexOf(b) : 99);
   return [...counts].sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b));
 }
+
+/** A brand's series as its maker names them (each of Preciosa's finishes) and how many colours each has, when it has several. */
+export function makerSeries(items: readonly Item<unknown>[], brand: string): [string, number][] {
+  const list = countBy(items, (i) => (!i.own && i.entry.brand === brand && i.entry.series) || null);
+  return list.length > 1 ? list : [];
+}
+
+/** A brand's colours, narrowed to one of its `makerSeries` and by words (a number, a name, "dmc 310" — not a hex). */
+export const ofBrand = <I extends Item<unknown>>(items: readonly I[], { brand, series, query }: { brand: string; series: string | null; query: string }): I[] =>
+  items.filter(({ entry: e }) => e.brand === brand && (series === null || e.series === series) && matchesQuery(e, query));
 
 export interface Closest {
   entry: ColorEntry;

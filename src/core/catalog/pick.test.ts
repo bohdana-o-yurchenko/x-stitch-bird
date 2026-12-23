@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { makeColor } from "../color/colorEntry";
 import type { CustomColor } from "../pattern/types";
 import { BEAD_CATALOGUES, libraryColor, THREAD_CATALOGUES } from "./catalog";
-import { brandCounts, catalogueWithOwn, closestTo, nearestFirst } from "./pick";
+import { brandCounts, catalogueWithOwn, closestTo, makerSeries, nearestFirst, ofBrand } from "./pick";
 
 const mine: CustomColor = { id: "custom:mine", kind: "thread", brand: "Silk", code: "1", name: "Night", hex: "#000001" } as CustomColor;
 const black = libraryColor("dmc:310")!;
@@ -33,6 +33,30 @@ describe("brandCounts", () => {
   it("lists the built-in brands first, with none too, then the rest by name", () => {
     const own = (brand: string) => ({ entry: makeColor({ id: brand, kind: "thread", brand, code: "1", name: "", hex: "#000000", order: 0 }), own: null });
     expect(brandCounts([own("Zed"), own("DMC"), own("Abc")], ["DMC", "Anchor"])).toEqual([["DMC", 1], ["Anchor", 0], ["Abc", 1], ["Zed", 1]]);
+  });
+});
+
+describe("a brand's own list", () => {
+  const bead: CustomColor = { id: "custom:bead", kind: "bead", brand: "Preciosa", code: "x1", name: "Mine", hex: "#112233", series: "Matt" };
+  const beads = catalogueWithOwn("bead", [bead]), threads = catalogueWithOwn("thread", [mine]);
+  it("counts every finish of the maker's, never one's own", () => {
+    const finishes = new Set(BEAD_CATALOGUES.Preciosa!.map((e) => e.series));
+    const list = makerSeries(beads, "Preciosa");
+    expect(list.map(([name]) => name)).toEqual([...finishes]);
+    expect(list.reduce((n, [, count]) => n + count, 0)).toBe(BEAD_CATALOGUES.Preciosa!.length);
+  });
+  it("names no series where there's one or none", () => {
+    expect(makerSeries(threads, "Anchor")).toEqual([]);
+    expect(makerSeries(threads, "Silk")).toEqual([]);
+  });
+  it("is the maker's colours, then one's own, narrowed by a finish and by words", () => {
+    const all = ofBrand(beads, { brand: "Preciosa", series: null, query: "" });
+    expect(all).toHaveLength(BEAD_CATALOGUES.Preciosa!.length + 1);
+    expect(all.at(-1)!.entry.id).toBe("custom:bead");
+    const [finish, count] = makerSeries(beads, "Preciosa")[0]!;
+    expect(ofBrand(beads, { brand: "Preciosa", series: finish, query: "" })).toHaveLength(count);
+    expect(ofBrand(threads, { brand: "DMC", series: null, query: "310" }).map((i) => i.entry.id)).toContain("dmc:310");
+    expect(ofBrand(threads, { brand: "DMC", series: null, query: "#000000" })).toEqual([]);
   });
 });
 
