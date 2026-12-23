@@ -1,4 +1,4 @@
-import type { Editor } from "@/editor/createEditor";
+import type { Editor } from "./createEditor";
 import { readStored, writeStored } from "@/core/storedJson";
 
 /*

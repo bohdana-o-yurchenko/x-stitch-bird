@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
+import { savedToolbarHide } from "@/editor/toolbarPrefs";
 import type { MenuItem } from "../common/widgets";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
-import { savedToolbarHide } from "./toolbarPrefs";
 import { useStacked } from "./useStacked";
 
 /** The header: whether its toolbar needs a row of its own, where the logo leads, and Transform ▾. */

@@ -1,12 +1,12 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { setToolbarHide } from "@/editor/toolbarPrefs";
 import type { MenuItem } from "../common/widgets";
 import { SOURCE_URL } from "../common/source";
 import { APP_VERSION } from "../dialogs/ChangelogDialog";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { useOpenPages } from "../nav/useOpenPages";
-import { setToolbarHide } from "./toolbarPrefs";
 import { useReveal } from "./usePatternMenu";
 
 /** ☰ — what isn't needed while stitching: help, language, theme, support, privacy. */

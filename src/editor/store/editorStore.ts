@@ -142,7 +142,7 @@ export interface EditorState {
   openSection: string | null;
   /** The keyboard shortcuts list, opened from ☰. */
   shortcutsOpen: boolean;
-  /** Toolbar groups hidden in ☰ ▸ Toolbar (remembered in this browser; ui/header/toolbarPrefs). */
+  /** Toolbar groups hidden in ☰ ▸ Toolbar (remembered in this browser; editor/toolbarPrefs). */
   toolbarHide: { shapes: boolean };
   dialog: DialogRequest | null;
   /** The add/edit key entry form, docked in the side panel so the chart and references stay visible. */

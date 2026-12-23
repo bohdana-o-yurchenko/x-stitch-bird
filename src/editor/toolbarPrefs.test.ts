@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Editor } from "@/editor/createEditor";
+import type { Editor } from "./createEditor";
 import { savedToolbarHide, setToolbarHide, SHOW_ALL } from "./toolbarPrefs";
 
 const stored = new Map<string, string>();
