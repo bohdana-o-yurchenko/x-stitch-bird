@@ -18,7 +18,6 @@
   "dialogs/PdfChartDialog.tsx": 4,
   "dialogs/PdfPageDialog.tsx": 2,
   "dialogs/PrintDialog.tsx": 4,
-  "dialogs/ReplaceKeyDialog.tsx": 12,
   "dialogs/SpecialDrawDialog.tsx": 2,
   "dialogs/StraightenDialog.tsx": 11,
   "dialogs/key-entry/BlendFinder.tsx": 1,

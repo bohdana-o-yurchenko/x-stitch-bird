@@ -9,6 +9,9 @@ import type { EntryKindId, KeyIndex, Pattern } from "./types";
  * indices, and so the chart and the 1–9 shortcuts, stay as they are.
  */
 
+/** What a key entry's amount counts — a bead on a grid point counts beads, whatever its kind (`isPointBead`). */
+export const UNIT = { thread: "cell", combo: "cell", bead: "bead", back: "segment", knot: "knot", special: "special" } as const satisfies Record<EntryKindId, string>;
+
 export type KeySort = "added" | "number" | "used";
 
 export interface KeyViewOptions {

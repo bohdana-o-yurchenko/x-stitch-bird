@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
 import { entryCount, partialCount } from "@/core/calculator/usage";
-import { keyView, type KeySort } from "@/core/pattern/keyView";
+import { keyView, UNIT, type KeySort } from "@/core/pattern/keyView";
 import { Icon } from "../common/Icon";
 import { DeleteButton, cx, ui } from "../common/widgets";
 import { KeyIcon } from "../common/KeyIcon";
@@ -17,8 +17,6 @@ import { Button, IconButton, SearchField, Select } from "../kit";
 import { readStored, writeStored } from "@/core/storedJson";
 import { useFormat } from "../common/useFormat";
 import { sideStyles } from "../common/sideStyles";
-
-const UNIT = { thread: "cell", combo: "cell", bead: "bead", back: "segment", knot: "knot", special: "special" } as const;
 
 const VIEW_KEY = "keyView";
 /** From this many entries on, the key gets its search box, sorting and groups. */

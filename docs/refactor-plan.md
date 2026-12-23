@@ -1223,8 +1223,8 @@ All by R1. Dialogs keep their name, props and buttons.
 | Task | What | Size · model | Commit | Done | Notes |
 |---|---|---|---|---|---|
 | 6.1 | e2e for the dialogs | M · sonnet-high | c2d4ec9 | 2026-12-23 | 18 tests, 54 of 54 with --repeat-each=3; check: 2100 pass. An own stitch is drawn and saved in the key form and changed on the Stitches page (the editor has no way to change one). Start of the phase: e2e 375 passed, 27 skipped; 92 pictures recorded; `logic` total 451 (dialogs 120) |
-| 6.2 | The simple dialogs | M · sonnet-medium | | 2026-12-23 | check: 2100 pass; dialogs + flows + home + looks: 151 pass (0 pixels); Done when: `gone`, none of the new `.tsx` in the logic baseline (`logic` 451 → 433). `PdfPatternIntro` is in `simple/pdfNotices` |
-| 6.3 | Replace, and the shared key row | M · sonnet-high | | | |
+| 6.2 | The simple dialogs | M · sonnet-medium | 2368712 | 2026-12-23 | check: 2100 pass; dialogs + flows + home + looks: 151 pass (0 pixels); Done when: `gone`, none of the new `.tsx` in the logic baseline (`logic` 451 → 433). `PdfPatternIntro` is in `simple/pdfNotices` |
+| 6.3 | Replace, and the shared key row | M · sonnet-high | | 2026-12-23 | check: 2100 pass; dialogs + editor + looks: 193 pass (0 pixels); Done when: `thin` (`logic` 433 → 421). `KeyRow` has `slot, title, sub, on, amount` and passes the rest to its `div`: no `actions` or `size` until 7.1 needs them. Each list is `useEntryList` + `EntryListView`; the search still shows from 8 entries (`LONG` in `useReplaceKey`) |
 | 6.4 | [bug] A long key is long from the same size everywhere | S · sonnet-medium | | | |
 | 6.5 | New pattern, Print | M · sonnet-high | | | |
 | 6.6 | Straighten | M · sonnet-high | | | |
