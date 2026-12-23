@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { daysBetween } from "@/core/time/days";
 import { paceToFinishBy } from "@/core/projects/progress";
 import type { Project } from "@/core/projects/projects";
 import { showToast } from "../common/PageToast";
@@ -33,7 +34,7 @@ export function useProgressLog(p: Project) {
       done, total: g.total, share, forecast: g.forecast?.day ?? null,
       history: g.days.map((d) => ({ day: d.entry.day, total: d.total })),
       best: g.days.reduce((a, d) => Math.max(a, d.stitches), 0),
-      days: p.started && p.finished ? Math.max(1, Math.round((p.finished - p.started) / 86_400_000)) : 0,
+      days: daysBetween(p.started, p.finished),
     } : null,
   };
 }

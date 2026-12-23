@@ -1,8 +1,5 @@
 {
  "logic": {
-  "account/AccountButton.tsx": 11,
-  "account/DeleteAccountDialog.tsx": 1,
-  "admin/AccessApp.tsx": 2,
   "common/DeviceSection.tsx": 1,
   "common/EditorToasts.tsx": 1,
   "common/KeyIcon.tsx": 5,
@@ -17,14 +14,13 @@
   "prices/PricesDialog.tsx": 3,
   "projects/LeftoversDialog.tsx": 5,
   "projects/NewProjectDialog.tsx": 3,
-  "projects/Share.tsx": 2,
-  "stats/StatsApp.tsx": 1
+  "projects/Share.tsx": 2
  },
  "viewLeaks": {
   "projects/FabricCardView.tsx": 1
  },
  "storeWrites": {
-  "account/AccountButton.tsx": 1,
+  "account/useAccountButton.ts": 1,
   "dialogs/key-entry/useKeyColourPicker.ts": 1,
   "dialogs/useKeepPattern.ts": 1,
   "guide/useFirstTours.ts": 2,

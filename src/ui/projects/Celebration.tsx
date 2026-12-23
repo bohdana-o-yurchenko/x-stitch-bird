@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { daysBetween } from "@/core/time/days";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { kitLeftovers } from "@/core/projects/leftovers";
@@ -71,7 +72,7 @@ export function Celebration({ p, plan, picture, onClose }: { p: Project; plan?: 
   // Share: the share dialog takes the congratulations' place; closing it closes both
   if (sharing)
     return <ShareDialog kind="project" project={p} picture={picture.src} photo={picture.photo} done={crosses} total={g.total} share={1} forecast={null} history={g.days.map((d) => ({ day: d.entry.day, total: d.total }))} best={g.days.reduce((a, d) => Math.max(a, d.stitches), 0)}
-      days={p.started && p.finished ? Math.max(1, Math.round((p.finished - p.started) / 86_400_000)) : 0} onClose={onClose} />;
+      days={daysBetween(p.started, p.finished)} onClose={onClose} />;
   return typeof document === "undefined" ? view : createPortal(view, document.body);
 }
 

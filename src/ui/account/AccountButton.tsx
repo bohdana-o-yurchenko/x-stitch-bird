@@ -1,18 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
 import { Modal } from "../common/widgets";
 import { readUsage, useAccountUsage } from "../common/usage";
 import { hrefOf, menu, type PageId } from "@/core/nav/pages";
 import { useTranslations } from "next-intl";
 import { cx } from "../common/widgets";
 import { SignInDialog } from "./SignInDialog";
-import { useEditor, useEditorState } from "../hooks/editor";
 import { useRouter } from "@/i18n/navigation";
 import { signedInGuess, useVisitor } from "../nav/useVisitor";
 import { useMode } from "./mode";
-import { useSession } from "./useSession";
 import { useSignOut } from "./useSignOut";
+import { useAccountButton } from "./useAccountButton";
 import s from "./account.module.css";
 import { Button, buttonClass, Menu, Skeleton } from "../kit";
 import { mb } from "@/core/text/bytes";
@@ -23,35 +21,9 @@ import { mb } from "@/core/text/bytes";
  * so saved patterns also go to the account.
  */
 export function AccountButton() {
-  const ed = useEditor();
-  const { data: session, isPending } = useSession();
-  const user = useEditorState((st) => st.account);
-  const open = useEditorState((st) => st.signInOpen);
-  const reveal = useEditorState((st) => (st.menuReveal?.menu === "pages" ? st.menuReveal.path : null));
-  const setOpen = (on: boolean) => ed.store.setState({ signInOpen: on });
-
-  useEffect(() => {
-    if (isPending) return;
-    const u = session?.user;
-    ed.setAccount(u ? { id: u.id, email: u.email, ...(u.name ? { name: u.name } : {}) } : null);
-  }, [ed, session, isPending]);
-
+  const { isPending, menu } = useAccountButton();
   if (isPending) return <AccountSkeleton />;
-  return (
-    <AccountMenu
-      user={user}
-      reveal={reveal}
-      signInOpen={open}
-      setSignInOpen={setOpen}
-      onSignedIn={(email) => ed.toast("account.signedIn", { email })}
-      beforeLeave={() => ed.flush()}
-      beforeSignOut={() => ed.prepareSignOut()}
-      onSignedOut={() => {
-        ed.setAccount(null);
-        ed.toast("account.signedOut");
-      }}
-    />
-  );
+  return <AccountMenu {...menu} />;
 }
 
 /**
