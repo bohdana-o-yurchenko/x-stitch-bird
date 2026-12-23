@@ -57,7 +57,7 @@ export function useColourPick({ kind: first, own, of, held, project }: Omit<Colo
   const needed = of ? needAs(of, kind, project?.fabric) : 0;
   return {
     kind, inStash, picked, closest,
-    brand: c.brand, series: c.series, query: c.query, brands: c.brands, branches: c.branches, seriesOfBrand: c.seriesOfBrand, shown: c.items,
+    brand: c.brand, series: c.series, query: c.query, brands: c.brands, seriesOfBrand: c.seriesOfBrand, shown: c.items,
     stashCount: stash ? stashRefs.size : null,
     setPicked, setInStash, setQuery: c.setQuery, setSeries: c.setSeries, setBrand: c.setBrand,
     setKind: (k: PickKind) => {

@@ -17,7 +17,6 @@ const SMART_DIALOGS = new Set([
   "projects/LeftoversDialog.tsx",
   "projects/Share.tsx",
   "projects/Celebration.tsx",
-  "projects/SubDialog.tsx",
   "threads/ThreadDialog.tsx",
   "fabrics/FabricDialog.tsx",
 ]);

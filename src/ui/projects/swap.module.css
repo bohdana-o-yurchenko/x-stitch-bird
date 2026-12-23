@@ -62,18 +62,6 @@
 .free {
   justify-self: end;
 }
-.filters {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin: 14px 0 8px;
-}
-/* its own scroll: the dialog keeps its height while filtering */
-.all {
-  height: 260px;
-  overflow: auto;
-}
 .empty {
   text-align: center;
   color: var(--muted);

@@ -1592,21 +1592,6 @@
 }
 
 /* another colour for a pattern's (SPEC §15.78): a small Floss / Beads page in a dialog */
-.subHead {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-}
-.subBrowse {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-.subBrowse nav {
-  top: 0;
-}
-
 /* a new project (SPEC §15.71): laid out as the project's page — picture and status on the left, the rest on the right */
 .np {
   display: grid;
