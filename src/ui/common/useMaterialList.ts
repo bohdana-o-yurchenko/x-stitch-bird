@@ -26,13 +26,15 @@ export interface MaterialListOptions<I extends Item<unknown>> {
   viewKey: KeyName;
   sorts: readonly InventorySort[];
   sortKey: KeyName;
+  /** How what's found is ordered; else by the sort, as colours are. */
+  order?: (found: I[], sort: InventorySort) => I[];
 }
 
 /**
  * A materials page's list, whatever it lists: what is chosen (brand, series, colour family, search, sort, view) and
  * what that leaves. The page's own filters come in as `keep`; its data and its stash stay with the page.
  */
-export function useMaterialList<I extends Item<unknown>>({ items, keep, hold, brandsOf, seriesOf, views, viewKey, sorts, sortKey }: MaterialListOptions<I>) {
+export function useMaterialList<I extends Item<unknown>>({ items, keep, hold, brandsOf, seriesOf, views, viewKey, sorts, sortKey, order = sortItems }: MaterialListOptions<I>) {
   const [brand, setBrand] = useState<string | null>(null);
   const [series, setSeries] = useState<string | null>(null);
   const [family, setFamily] = useState<Family | null>(null);
@@ -48,7 +50,8 @@ export function useMaterialList<I extends Item<unknown>>({ items, keep, hold, br
   const branches = brand ? seriesOfBrand(brand) : [];
   // a series the brand no longer shows filters nothing
   const inSeries = branches.some(([x]) => x === series) ? series : null;
-  const shown = sortItems(filterItems(kept, { brand, onlyMine: false, family, series: inSeries, query }), sort);
+  const filtered = filterItems(kept, { brand, onlyMine: false, family, series: inSeries, query });
+  const shown = order(filtered, sort);
   const pickBrand = (b: string | null) => {
     if (b !== brand) setQuery("");
     setBrand(b);
@@ -61,5 +64,5 @@ export function useMaterialList<I extends Item<unknown>>({ items, keep, hold, br
     setSeries(null);
   };
 
-  return { brand, setBrand, pickBrand, series, setSeries, inSeries, family, setFamily, query, setQuery, view, setView, sort, setSort, keep: keeps, brands, seriesOfBrand, branches, shown, clear };
+  return { brand, setBrand, pickBrand, series, setSeries, inSeries, family, setFamily, query, setQuery, view, setView, sort, setSort, keep: keeps, kept, filtered, brands, seriesOfBrand, branches, shown, clear };
 }

@@ -95,7 +95,7 @@
   "dialogs/PdfViewer.tsx": 2,
   "dialogs/PrintDialog.tsx": 2,
   "dialogs/key-entry/useKeyColourPicker.ts": 1,
-  "fabrics/useFabricList.ts": 1,
+  "fabrics/useOwnFabrics.ts": 1,
   "help/HelpPages.tsx": 1,
   "help/HelpToc.tsx": 1,
   "home/HomeApp.tsx": 2,
