@@ -1,40 +1,28 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { createLibrary, type AttachedPhoto, type Library } from "@/editor/library";
+import type { AttachedPhoto, Library } from "@/editor/library";
 import type { PatternDetails } from "@/core/pattern/stats";
-import type { CustomColor } from "@/core/pattern/types";
-import { requestStart, takeHandedBack } from "@/editor/startRequest";
-import { PICTURE_ACCEPT } from "@/platform/pictures";
 import type { PatternSummary } from "@/editor/types";
-import { EDITOR, Link, useRouter } from "@/i18n/navigation";
-import { pickFile } from "@/platform/files";
+import { EDITOR, useRouter } from "@/i18n/navigation";
 import { Async } from "../common/Async";
-import { EmptyState } from "../common/EmptyState";
-import { ListHead, listSearchClass, ViewSwitch } from "../common/ListHead";
-import { ListRow, listRowsClass } from "../common/ListRow";
+import { ListRow } from "../common/ListRow";
 import { showToast } from "../common/PageToast";
-import { ensurePatternRoomNow, ensureRoom } from "../common/RoomDialog";
-import { readUsage } from "../common/usage";
-import { useSignedInOnly } from "../account/useSignedInOnly";
+import { ensureRoom } from "../common/RoomDialog";
 import { useRole } from "../account/useRole";
 import { Modal, ui, type MenuItem } from "../common/widgets";
 import { NewPatternForm } from "../dialogs/NewPatternDialog";
 import { PdfPatternIntro } from "../dialogs/simple/pdfNotices";
-import { HomeFooter } from "./HomeHeader";
-import { Tile, TopCard, TopCards, usePreview } from "../common/Tiles";
-import { useChoice } from "../hooks/useChoice";
+import { Tile, usePreview } from "../common/Tiles";
 import { frame } from "../common/pageFrame";
 import s from "./home.module.css";
-import { Button, buttonClass, Card, cx, controlClass, fieldClass, iconButtonClass, Menu, Preview, RowsSkeleton, SearchField, Select, TileGridSkeleton, formatAgo, formatNumber } from "../kit";
+import { Button, buttonClass, controlClass, fieldClass, iconButtonClass, Menu, Preview, RowsSkeleton, formatAgo, formatNumber } from "../kit";
 import { NAME } from "@/core/text/limits";
 import { mb } from "@/core/text/bytes";
-
-type Current = NonNullable<Awaited<ReturnType<Library["current"]>>>;
-
-const SORTS = ["recent", "name", "designer"] as const;
-type Sort = (typeof SORTS)[number];
+import { HomeView } from "./HomeView";
+import { useHomePage } from "./useHomePage";
+import { useStarts, type StartsVM } from "./useStarts";
 
 /**
  * The main page (SPEC §15.26, §15.37), signed in only (§15.39): the logo leads here from the editor. At the top, the
@@ -42,141 +30,22 @@ type Sort = (typeof SORTS)[number];
  * the account (and of this browser) as a gallery or a list, with New ▾, and search and sorting once there are many.
  */
 export default function HomeApp() {
-  const t = useTranslations("home");
-  const lib = useMemo(() => createLibrary(), []);
-  const { session, isPending, allowed } = useSignedInOnly();
-  const u = session?.user;
-  // the session's person, or until it answers the one here last time: the list doesn't wait for it (B69 M9)
-  const signedIn = allowed;
-  const [items, setItems] = useState<PatternSummary[] | null>(null);
-  /** The one to continue; undefined until known (the page waits for it: its card would push the list down). */
-  const [current, setCurrent] = useState<Current | null | undefined>(undefined);
-  const [moving, setMoving] = useState<{ done: number; count: number } | null>(null);
-  /** The account filled up while moving: how many it holds at most. */
-  const [full, setFull] = useState<number | null>(null);
-  const tAll = useTranslations();
-  // why a new pattern didn't come in (a bad file): said once, on arrival back from the editor — a toast, over the page
-  useEffect(() => {
-    const back = takeHandedBack();
-    if (back) showToast(tAll(back.key, back.values));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const [view, setView] = useChoice("patternsView", VIEWS, "gallery");
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useChoice<Sort>("patternsSort", SORTS, "recent");
-  /** When the page was opened: "edited" for the last pattern while its saved copy isn't listed yet. */
-  const [openedAt] = useState(Date.now);
-
-  const [failed, setFailed] = useState(false);
-  const refresh = () => {
-    // couldn't be listed: said, with Try again — not shown as "no designs"
-    void lib.list().then(setItems).catch(() => setFailed(true));
-    void lib.current().then(setCurrent, () => setCurrent(null));
-    if (u) readUsage(true);
-  };
-  useEffect(() => {
-    if (isPending) return;
-    lib.setSignedIn(signedIn);
-    refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lib, isPending, signedIn, u?.id]);
-  // the account's list changed behind the page (asked again, or the sync brought news): read again
-  useEffect(() => lib.onList(() => void lib.list().then(setItems, () => {})), [lib]);
-
-  const onlyHere = signedIn ? (items ?? []).filter((p) => p.where === "browser") : [];
-  const move = async () => {
-    setMoving({ done: 0, count: onlyHere.length });
-    const r = await lib.moveToAccount(onlyHere.map((p) => p.id), (done) => setMoving({ done, count: onlyHere.length }));
-    setFull(r.limit ?? null);
-    if (r.tooBig) showToast(t("tooBigToMove", { n: r.tooBig }));
-    setMoving(null);
-    refresh();
-  };
-
-  // signed out there is one pattern, the one to continue (SPEC §15.37); signed in it isn't listed again below
-  const others = signedIn ? (items ?? []).filter((p) => p.id !== current?.id) : [];
-  const q = query.trim().toLocaleLowerCase();
-  const shown = others
-    .filter((p) => !q || p.name.toLocaleLowerCase().includes(q) || p.designer?.toLocaleLowerCase().includes(q))
-    .sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : b.updatedAt - a.updatedAt));
-  // (by designer: grouped below, the latest first in each)
-  const currentItem: PatternSummary | null = current ? (items?.find((p) => p.id === current.id) ?? { id: current.id, name: current.name, w: current.w, h: current.h, updatedAt: openedAt }) : null;
-  const nothing = !!items && !current && !others.length;
-  const actions = { lib, signedIn, onChanged: refresh, onNotice: (text: string) => showToast(text) };
-
+  const vm = useHomePage();
+  const { lib, currentItem, actions } = vm;
   // signed out there is only the editor (SPEC §15.39); until the one to continue is known, nothing (it comes first)
-  if (!allowed || current === undefined) return null;
+  if (!vm.allowed || vm.current === undefined) return null;
   return (
-    <div className={frame.page}>
-
-      <main className={frame.main}>
-        {current && currentItem && (
-          // the same card as Projects' in focus (SPEC §15.83)
-          <TopCards>
-            <TopCard href={EDITOR} src={current.preview} title={current.name} label={t("continueTo", { name: current.name })} sub={t("continue")} testId="home-continue"
-              foot={<>
-                <Link href={EDITOR} className={buttonClass({ variant: "primary" })}>{t("continueButton")}</Link>
-                <span className={frame.spacer} />
-                <PatternMenu p={currentItem} onlyHere={signedIn && currentItem.where === "browser"} isCurrent {...actions} />
-              </>}>
-              <PatternLine p={currentItem} lib={lib} />
-            </TopCard>
-          </TopCards>
-        )}
-
-        {nothing ? (
-          <EmptyState testId="home-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
-            <NewButtons lib={lib} />
-          </EmptyState>
-        ) : (
-          <section>
-            {/* as Projects' head (SPEC §15.83): the title and how many, search, the order, the view, what's beside, + New */}
-            <ListHead title={t("all")} count={items ? shown.length : null}>
-              <SearchField size="md" label={tAll("common.searchFor.designs")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!items} testId="home-search" />
-              <Select size="md" label={t("sort")} value={sort} onChange={(v) => setSort(v as Sort)} disabled={!items} testId="home-sort">
-                <option value="recent">{t("sortRecent")}</option>
-                <option value="name">{t("sortName")}</option>
-                <option value="designer">{t("sortDesigner")}</option>
-              </Select>
-              <ViewSwitch value={view} onChange={setView} label={t("view")} labels={{ gallery: t("viewGallery"), list: t("viewList") }} testId="home-view" />
-              <NewMenu lib={lib} />
-            </ListHead>
-            <Async data={items} failed={failed} onRetry={() => { setFailed(false); refresh(); }} errorTitle={t("listFailed")}
-              skeleton={view === "gallery" ? <TileGridSkeleton /> : <RowsSkeleton thumb={52} height={68} />}>
-              {() => (<>
-              {/* this browser's ones, to move: with the list, not pushing it down after */}
-              {onlyHere.length > 0 && (
-                <div className={cx(s.banner, s.listNote)} data-testid="home-move">
-                  <p>{full ? t("accountFull", { max: full }) : t("onlyHere", { count: onlyHere.length })}</p>
-                  <Button variant="primary" size="sm" disabled={!!moving} onClick={() => void move()}>
-                    {moving ? t("moving", { done: moving.done, count: moving.count }) : t("move")}
-                  </Button>
-                </div>
-              )}
-              {!others.length ? (
-              <p className={ui.hint}>{t("noOthers")}</p>
-            ) : (
-              <div className={s.groups}>
-                {(sort === "designer" ? byDesigner(shown, t("noDesigner")) : [{ key: "", title: null, items: shown }]).map((g) => {
-                  const list = view === "list"
-                    ? <div className={g.title ? undefined : listRowsClass}>{g.items.map((p) => <PatternRow key={p.id} p={p} onlyHere={p.where === "browser"} {...actions} />)}</div>
-                    : <div className={frame.grid}>{g.items.map((p) => <PatternCard key={p.id} p={p} onlyHere={p.where === "browser"} {...actions} />)}</div>;
-                  return g.title ? <Card key={g.key} title={g.title} meta={String(g.items.length)} flush={view === "list"} testId="designer-group">{list}</Card> : <div key={g.key}>{list}</div>;
-                })}
-              </div>
-            )}
-            </>)}
-            </Async>
-            {q && !shown.length && <EmptyState title={t("noMatch")} />}
-          </section>
-        )}
-      </main>
-      <HomeFooter />
-    </div>
+    <HomeView
+      {...vm}
+      currentFacts={currentItem && <PatternLine p={currentItem} lib={lib} />}
+      currentMenu={currentItem && <PatternMenu p={currentItem} onlyHere={actions.signedIn && currentItem.where === "browser"} isCurrent {...actions} />}
+      emptyActions={<NewButtons lib={lib} />}
+      newMenu={<NewMenu lib={lib} />}
+      card={(p) => <PatternCard key={p.id} p={p} onlyHere={p.where === "browser"} {...actions} />}
+      row={(p) => <PatternRow key={p.id} p={p} onlyHere={p.where === "browser"} {...actions} />}
+    />
   );
 }
-
-const VIEWS = ["gallery", "list"] as const;
 
 /** "2 hours ago", in the page's language. */
 function useAgo(time: number): string {
@@ -186,71 +55,13 @@ function useAgo(time: number): string {
   return formatAgo(time, now, locale);
 }
 
-/**
- * Start something new: a blank pattern, from a photo, an .oxs or a PDF chart, or a work file — chosen here (a blank
- * one's settings asked, a PDF chart said first what it is, SPEC §15.46), then on to the editor.
- */
-function useStarts(lib: Library) {
-  const router = useRouter();
-  const tu = useTranslations("patternUses");
-  const [asking, setAsking] = useState<null | "blank" | "pdf">(null);
-  const [inventory, setInventory] = useState<CustomColor[] | null>(null);
-  const close = () => setAsking(null);
-  const dialog =
-    asking === "blank" ? (
-      <NewPatternForm
-        inventory={inventory}
-        signedIn
-        onCreate={(options) => {
-          requestStart({ kind: "create", options });
-          router.push(EDITOR);
-        }}
-        onPresetSaved={(name) => showToast(tu("presetSaved", { name }))}
-        onClose={close}
-      />
-    ) : asking === "pdf" ? (
-      <PdfPatternIntro
-        onClose={close}
-        onPick={async () => {
-          const f = await pickFile(".pdf,application/pdf");
-          if (!f) return;
-          requestStart({ kind: "pdf", file: f });
-          router.push(EDITOR);
-        }}
-      />
-    ) : null;
-  return {
-    dialog,
-    // a new pattern: only while the account has room for one (QW5) — said before anything is picked
-    blank: () => {
-      if (!ensurePatternRoomNow()) return;
-      // your own brands offered too, as in the editor
-      void lib.threads().then(setInventory);
-      setAsking("blank");
-    },
-    pdf: () => ensurePatternRoomNow() && setAsking("pdf"),
-    oxs: async () => {
-      if (!ensurePatternRoomNow()) return;
-      const f = await pickFile(".oxs,.xsd");
-      if (!f) return;
-      requestStart({ kind: "file", file: f });
-      router.push(EDITOR);
-    },
-    picture: async () => {
-      if (!ensurePatternRoomNow()) return;
-      const f = await pickFile(PICTURE_ACCEPT);
-      if (!f) return;
-      requestStart({ kind: "image", file: f });
-      router.push(EDITOR);
-    },
-    // a work file may be a pattern the account has already: the editor asks once it has read which
-    file: async () => {
-      const f = await pickFile(".xbird");
-      if (!f) return;
-      requestStart({ kind: "file", file: f });
-      router.push(EDITOR);
-    },
-  };
+/** What a start asks first: a blank pattern's settings, or what a PDF chart is. */
+function StartDialog({ go }: { go: StartsVM }) {
+  return go.asking === "blank" ? (
+    <NewPatternForm inventory={go.inventory} signedIn onCreate={go.create} onPresetSaved={go.presetSaved} onClose={go.close} />
+  ) : go.asking === "pdf" ? (
+    <PdfPatternIntro onClose={go.close} onPick={go.pickPdf} />
+  ) : null;
 }
 
 function NewMenu({ lib }: { lib: Library }) {
@@ -258,7 +69,7 @@ function NewMenu({ lib }: { lib: Library }) {
   const go = useStarts(lib);
   return (
     <span data-testid="home-new">
-      {go.dialog}
+      <StartDialog go={go} />
       <Menu
         className={buttonClass({ variant: "primary" })}
         label={t("new")}
@@ -280,7 +91,7 @@ function NewButtons({ lib }: { lib: Library }) {
   const go = useStarts(lib);
   return (
     <div className={frame.emptyButtons}>
-      {go.dialog}
+      <StartDialog go={go} />
       <Button variant="primary" onClick={go.blank}>{t("newBlank")}</Button>
       <Button onClick={() => void go.picture()}>{t("newPicture")}</Button>
       <Button onClick={go.pdf}>{t("newPdf")}</Button>
@@ -332,12 +143,6 @@ function PatternLine({ p, lib }: { p: PatternSummary; lib: Library }) {
   const ago = useAgo(p.updatedAt);
   const n = (v: number) => formatNumber(v, locale);
   return <span className={s.lineFact} data-testid="home-facts">{[p.designer, t("size", { w: p.w, h: p.h }), d && t("factColours", { colours: d.colours, stitches: n(d.stitches) }), t("factEdited", { when: ago })].filter(Boolean).join(" · ")}</span>;
-}
-
-/** Designs by their designer, a group each (A–Z; none last). */
-function byDesigner(list: PatternSummary[], none: string) {
-  const names = [...new Set(list.map((p) => p.designer?.trim() ?? ""))].sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b)));
-  return names.map((name) => ({ key: name || "—", title: name || none, items: list.filter((p) => (p.designer?.trim() ?? "") === name) }));
 }
 
 /**
