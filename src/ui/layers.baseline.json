@@ -24,7 +24,6 @@
   "readerCheck/CheckApp.tsx": 2,
   "references/ReferenceLayer.tsx": 1,
   "references/ReferenceWindow.tsx": 20,
-  "stage/ChartCanvas.tsx": 24,
   "stats/StatsApp.tsx": 1,
   "stitches/StitchesApp.tsx": 4,
   "tips/TipOfTheDay.tsx": 28
