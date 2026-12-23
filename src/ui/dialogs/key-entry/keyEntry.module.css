@@ -1,4 +1,6 @@
 .picker {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -490,11 +492,12 @@
   font-size: 11.5px;
 }
 /* the picker, slid in from the right; the form slides back from the left */
-.picker {
+.specialPickerBox {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  gap: 6px;
 }
 .pickerHead {
   flex: none;

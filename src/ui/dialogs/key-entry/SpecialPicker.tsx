@@ -46,7 +46,7 @@ export function SpecialPicker({ value, hex, refusal, onPick, onBack }: {
     );
   };
   return (
-    <div className={cx(s.picker, s.slideIn)} data-testid="special-picker">
+    <div className={cx(s.specialPickerBox, s.slideIn)} data-testid="special-picker">
       {/* the same selector as the key form's: back where it came from, and where it is — the special stitches */}
       <div className={s.pickerHead}>
         <div className={cx(groupClass({ look: "pill" }), s.twoWay)} data-testid="special-nav">
