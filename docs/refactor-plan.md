@@ -1368,7 +1368,7 @@ state in one object. After 7.1, 7.8 and 7.9 run `pnpm test:perf` before and afte
 | 7.2 | Current tool, status bar | M · sonnet-medium | | 2026-12-23 | check: 2141 pass; editor + looks: 175 pass (0 pixels); Done when: `thin` (`logic` 326 → 299). The status bar’s three small parts stay components of their own in `StatusBar.tsx`, so each still redraws only for what it reads; `USES_ENTRY` has a test |
 | 7.3 | Checks, versions, info, materials | M · sonnet-medium | | 2026-12-23 | check: 2141 pass; editor + flows + looks: 208 pass (0 pixels); Done when: `thin` (`logic` 299 → 276). `PatternInfoPanel.tsx` still keys the fields by pattern, and `InfoFields` is a container of its own there |
 | 7.4 | Totals, fabric, grid, photo, references | M · sonnet-medium | | 2026-12-23 | check: 2141 pass; editor + pickers + flows + looks: 226 pass (0 pixels); Done when: `thin` (`logic` 276 → 260). The fabric picker is a `picker` slot of `FabricPanelView` (a view may not import a dialog); the fabric’s `ref` reaches the view as `real` (the React lint takes a `ref` for a React ref) |
-| 7.5 | The side panel's frame, the live bar | S · sonnet-medium | | | |
+| 7.5 | The side panel's frame, the live bar | S · sonnet-medium | | 2026-12-23 | check: 2141 pass; editor + liveConflict + looks: 178 pass (0 pixels); the first run had 7 failures and a 180 s Chrome launch timeout while the machine was loaded, the same specs passed whole right after. Done when: `thin` (`logic` 260 → 249). The sections’ list (icon, title, help) is in `useSidePanel`; the panels are the `panels` slot, made in `SidePanel.tsx` |
 | 7.6 | The header's menus | M · sonnet-high | | | |
 | 7.7 | Toolbar, shortcuts, pages menu | S · sonnet-medium | | | |
 | 7.8 | The stage's controls | M · sonnet-high | | | |
