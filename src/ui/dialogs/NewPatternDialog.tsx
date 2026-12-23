@@ -10,7 +10,8 @@ import { lastPreset, rememberPreset, savedPresets, syncPresets } from "@/editor/
 import { everySpecialId } from "@/editor/specialsLibrary";
 import { Modal, cx, ui } from "../common/widgets";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
-import { NO_LOCKS, PatternUsesForm, brandChoices, locksOf, usesOf } from "../threads/PatternUsesForm";
+import { NO_LOCKS, brandChoices, locksOf, usesOf } from "@/core/pattern/uses";
+import { PatternUsesForm } from "../threads/PatternUsesForm";
 import { PresetList, SavePreset, presetOf } from "../threads/Presets";
 import s from "./newPattern.module.css";
 import { NumberField, controlClass } from "../kit";

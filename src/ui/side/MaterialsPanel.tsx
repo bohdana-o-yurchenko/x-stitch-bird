@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import type { PatternUses } from "@/core/presets/presets";
 import { savedPresets } from "@/editor/presetsLibrary";
-import { PatternUsesForm, brandChoices, locksOf, usesOf } from "../threads/PatternUsesForm";
+import { brandChoices, locksOf, usesOf } from "@/core/pattern/uses";
+import { PatternUsesForm } from "../threads/PatternUsesForm";
 import { SavePreset } from "../threads/Presets";
 import { Section } from "./Section";
 

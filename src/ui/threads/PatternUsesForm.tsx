@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { BUILT_IN_BEAD_BRANDS, BUILT_IN_THREAD_BRANDS, ORGANIZER, materialsOf, usedBeadBrands, usedThreadBrands, usesBeads, type Materials } from "@/core/pattern/brands";
+import { BUILT_IN_BEAD_BRANDS, BUILT_IN_THREAD_BRANDS, ORGANIZER, type Materials } from "@/core/pattern/brands";
 import type { PatternUses } from "@/core/presets/presets";
-import { hasSpecials, usedSpecials } from "@/core/specials/specials";
-import type { CustomColor, Pattern } from "@/core/pattern/types";
+import { NO_LOCKS, type UsesLocks } from "@/core/pattern/uses";
 import { cx, ui } from "../common/widgets";
 import { useBrandLabel } from "./brandLabel";
 import { BaseSwitch, CountSelect } from "../common/base";
@@ -20,45 +19,6 @@ import { NAME } from "@/core/text/limits";
  * each switch on what they add (a key tab, the toolbar's partial tool). Floss and beads are one brand each, picked from
  * a list — or several brands, or a numbered organizer. Nothing else turns a feature on or off.
  */
-
-/** What can't be turned off or changed: the pattern already has it. */
-export interface UsesLocks {
-  back: boolean;
-  knots: boolean;
-  partials: boolean;
-  beads: boolean;
-  specials: boolean;
-  threads: ReadonlySet<string>;
-  beadBrands: ReadonlySet<string>;
-}
-
-export const NO_LOCKS: UsesLocks = { back: false, knots: false, partials: false, beads: false, specials: false, threads: new Set(), beadBrands: new Set() };
-
-/** What a pattern uses now. */
-export const usesOf = (p: Pattern): PatternUses => ({
-  back: !p.noBack, knots: !p.noKnots, partials: !p.noPartials, specials: hasSpecials(p), materials: materialsOf(p),
-  fabric: { base: p.base ?? "fabric", count: p.count, colour: p.fabric },
-});
-
-/** What a pattern has, so can't turn off: knots, partial stitches, beads, special stitches, brands its key uses. */
-export const locksOf = (p: Pattern): UsesLocks => ({
-  back: p.layers.segments.some((l) => p.key[l.k]?.t === "back"),
-  knots: p.layers.knots.some((o) => p.key[o.k]?.t === "knot"),
-  partials: [...p.layers.partials.values()].some((l) => l.length > 0),
-  beads: usesBeads(p),
-  specials: usedSpecials(p).size > 0,
-  threads: usedThreadBrands(p),
-  beadBrands: usedBeadBrands(p),
-});
-
-/** Brands to offer: the built-in ones, then your own (the pattern's and, signed in, your inventory's). */
-export function brandChoices(p: Pick<Pattern, "customs">, inventory: readonly CustomColor[] | null) {
-  const own = (kind: "thread" | "bead") => [...Object.values(p.customs), ...(inventory ?? [])].filter((c) => c.kind === kind && c.brand !== ORGANIZER).map((c) => c.brand);
-  return {
-    threads: [...new Set([...BUILT_IN_THREAD_BRANDS, ...own("thread")])],
-    beads: [...new Set([...BUILT_IN_BEAD_BRANDS, ...own("bead")])],
-  };
-}
 
 /**
  * The form: MATERIALS (floss, beads — how they come, then which brands) and STITCHES (cross stitch always; each other
