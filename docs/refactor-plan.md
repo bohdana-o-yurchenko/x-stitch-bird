@@ -1504,8 +1504,8 @@ Stop and ask the person, instead of guessing, when: a step would change stored d
 
 | Task | What | Size · model | Commit | Done | Notes |
 |---|---|---|---|---|---|
-| 8.1 | My designs: the list | M · sonnet-high | (next) | 2026-12-23 | check: 2157 pass; home + room + layout + patternSync + looks: 140 pass (0 pixels); Done when: `thin home/HomeView.tsx` (`logic` 65 → 59). The cards, the ⋯ and the start menu are slots of `HomeView` until 8.2. Start of the phase: e2e 394 passed, 27 skipped; 92 pictures recorded; `logic` 65 |
-| 8.2 | My designs: a design's card, menu and dialogs | M · sonnet-high | | | |
+| 8.1 | My designs: the list | M · sonnet-high | 524a8b2 | 2026-12-23 | check: 2157 pass; home + room + layout + patternSync + looks: 140 pass (0 pixels); Done when: `thin home/HomeView.tsx` (`logic` 65 → 59). The cards, the ⋯ and the start menu are slots of `HomeView` until 8.2. Start of the phase: e2e 394 passed, 27 skipped; 92 pictures recorded; `logic` 65 |
+| 8.2 | My designs: a design's card, menu and dialogs | M · sonnet-high | (next) | 2026-12-23 | check: 2157 pass; home + room + looks: 105 pass (0 pixels); Done when: `thin home/HomeApp.tsx`, 30 lines (`logic` 59 → 57). The components are named as their files (`DesignCard`, `DesignRow`, `DesignLine`, `DesignMenu`, `…DesignDialog`). The photo list’s styles moved to `dialogs/photos.module.css` (another folder’s module would raise `foreignCss`); the photos dialog has **no e2e and no picture** |
 | 8.3 | Special stitches, reader check | M · sonnet-high | | | |
 | 8.4 | Usage, access, account | M · sonnet-medium | | | |
 | 8.5 | New project | M · sonnet-high | | | |

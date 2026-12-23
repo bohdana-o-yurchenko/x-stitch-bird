@@ -58,33 +58,6 @@
   font-weight: 600;
 }
 
-/* Photos… — each with its picture, size and Remove */
-.photoList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.photoList li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-/* a picture of one's own (kit Preview): its size */
-.photoThumb {
-  flex: none;
-  width: 56px;
-  height: 56px;
-}
-.photoName {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
 @media (max-width: 720px) {
 
   

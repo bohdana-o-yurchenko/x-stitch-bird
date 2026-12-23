@@ -10,7 +10,6 @@
   "common/RoomDialog.tsx": 1,
   "common/TimeSpent.tsx": 4,
   "dialogs/DialogHost.tsx": 4,
-  "home/HomeApp.tsx": 2,
   "home/PagesShell.tsx": 1,
   "mobile/ProjectsScreen.tsx": 2,
   "mobile/ReceivedScreen.tsx": 2,
@@ -81,7 +80,6 @@
  "long": {
   "common/useSync.ts": 307,
   "dialogs/key-entry/SpecialEditor.tsx": 282,
-  "home/HomeApp.tsx": 315,
   "projects/NewProjectDialog.tsx": 357,
   "projects/Share.tsx": 946,
   "readerCheck/CheckApp.tsx": 261,

@@ -10,6 +10,7 @@ import { showToast } from "../common/PageToast";
 import { readUsage } from "../common/usage";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import { useChoice } from "../hooks/useChoice";
+import type { DesignActions } from "./useDesignMenu";
 
 type Current = NonNullable<Awaited<ReturnType<Library["current"]>>>;
 
@@ -73,7 +74,7 @@ export function useHomePage() {
   const shown = sortDesigns(searchDesigns(others, query), sort);
   const currentItem: PatternSummary | null = current ? (items?.find((p) => p.id === current.id) ?? { id: current.id, name: current.name, w: current.w, h: current.h, updatedAt: openedAt }) : null;
   const nothing = !!items && !current && !others.length;
-  const actions = { lib, signedIn, onChanged: refresh, onNotice: (text: string) => showToast(text) };
+  const actions: DesignActions = { lib, signedIn, onChanged: refresh, onNotice: (text: string) => showToast(text) };
   const retry = () => {
     setFailed(false);
     refresh();
