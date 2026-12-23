@@ -17,7 +17,6 @@
   "dialogs/PdfPageDialog.tsx": 2,
   "dialogs/SpecialDrawDialog.tsx": 2,
   "dialogs/key-entry/BlendFinder.tsx": 1,
-  "dialogs/key-entry/KeyEntryForm.tsx": 32,
   "dialogs/key-entry/SpecialPicker.tsx": 4,
   "guide/Guide.tsx": 6,
   "header/Header.tsx": 25,
@@ -112,7 +111,6 @@
  },
  "long": {
   "common/useSync.ts": 307,
-  "dialogs/key-entry/KeyEntryForm.tsx": 451,
   "dialogs/key-entry/SpecialEditor.tsx": 288,
   "home/HomeApp.tsx": 510,
   "projects/NewProjectDialog.tsx": 357,
