@@ -11,7 +11,8 @@ import { addCustomColour, updateCustomColour } from "@/editor/actions/keyEntries
 import { Swatch, cx, ui } from "../../common/widgets";
 import { useCommand, useEditor, useEditorState } from "../../hooks/editor";
 import { useBrandLabel } from "../../threads/brandLabel";
-import { formSeries, savedSeries, ThreadForm, type ThreadFields } from "../../threads/ThreadForm";
+import { formSeries, savedSeries } from "@/core/catalog/ownColour";
+import { ThreadForm, type ThreadFields } from "../../threads/ThreadForm";
 import s from "./keyEntry.module.css";
 import { Button, controlClass, Select, Tabs } from "../../kit";
 import { NAME } from "@/core/text/limits";
@@ -70,8 +71,7 @@ export function ColourPicker({ kind, selected, onPick, height = 240, autoFocus }
     onPick(id);
   };
   const items = useMemo(() => {
-    let all: ColorEntry[];
-    all = [...catalogue, ...customs.filter((e) => e.brand === brand)];
+    let all: ColorEntry[] = [...catalogue, ...customs.filter((e) => e.brand === brand)];
     if (inSeries !== "all") all = all.filter((e) => e.series === inSeries);
     all = all.filter((e) => matchesQuery(e, query));
     return kind === "thread" ? [...all].sort(sort === "num" ? byNumber : byColour) : all;

@@ -6,7 +6,8 @@ import { BEAD_CATALOGUES } from "@/core/catalog/catalog";
 import { BUILT_IN_THREAD_BRANDS } from "@/core/pattern/brands";
 import type { CustomColor } from "@/core/pattern/types";
 import { showToast } from "../common/PageToast";
-import { savedSeries, type ThreadFields } from "./ThreadForm";
+import { savedSeries } from "@/core/catalog/ownColour";
+import type { ThreadFields } from "./ThreadForm";
 import { local } from "@/core/storageKey";
 import { revealRow } from "./useWindowed";
 

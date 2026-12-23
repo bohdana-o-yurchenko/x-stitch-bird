@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { CUSTOM_SERIES, ORGANIZER } from "@/core/catalog/catalog";
+import { ORGANIZER } from "@/core/catalog/catalog";
+import { checkOwnColour } from "@/core/catalog/ownColour";
 import { BrandField } from "../common/BrandField";
 import { cx, ui } from "../common/widgets";
 import { useBrandLabel } from "./brandLabel";
@@ -18,13 +19,6 @@ export interface ThreadFields {
   /** Its series (SPEC §15.103): one of the brand's, or a new one; empty is none. */
   series: string;
 }
-
-/** A colour's series as the form shows it: a bead's "Custom" is none. */
-export const formSeries = (series: string | undefined) => (series && series !== CUSTOM_SERIES ? series : "");
-
-/** The series to keep for what the form says: none for a thread; a bead with none is listed in "Custom". */
-export const savedSeries = (kind: "thread" | "bead", f: Pick<ThreadFields, "brand" | "series">): string | undefined =>
-  f.series.trim() || (kind === "bead" && f.brand !== ORGANIZER ? CUSTOM_SERIES : undefined);
 
 /**
  * Your own thread or bead (SPEC §15.28) — brand, series (§15.103), code, name, colour. The same form in the key form's picker and on
@@ -53,12 +47,10 @@ export function ThreadForm({ kind, brands, seriesOf, initial, saveLabel, onSave,
   const organizer = fixedBrand && f.brand === ORGANIZER;
   const save = () => {
     const v = { brand: f.brand.trim(), code: f.code.trim(), name: organizer ? "" : f.name.trim(), hex: f.hex, series: organizer ? "" : f.series.trim() };
-    if (!v.brand) return setError(t("needBrand"));
-    if (!v.code) return setError(t("needCode"));
+    const taken = check?.(v);
     // the organizer's name is reserved: it's a mode, not a brand to type
-    if (!fixedBrand && [ORGANIZER, label(ORGANIZER)].some((r) => r.toLowerCase() === v.brand.toLowerCase())) return setError(t("reservedBrand"));
-    const bad = check?.(v);
-    if (bad) return setError(bad);
+    const bad = checkOwnColour(v, { reserved: fixedBrand ? [] : [ORGANIZER, label(ORGANIZER)], taken: !!taken });
+    if (bad) return setError(bad === "codeTaken" ? taken! : t(bad === "noBrand" ? "needBrand" : bad === "noCode" ? "needCode" : bad));
     onSave(v);
   };
   return (

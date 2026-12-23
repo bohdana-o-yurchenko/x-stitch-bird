@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ORGANIZER } from "@/core/catalog/catalog";
+import { asHex, checkOwnColour } from "@/core/catalog/ownColour";
 import { BrandField } from "../common/BrandField";
 import { cx, Modal } from "../common/widgets";
 import { useBrandLabel } from "./brandLabel";
@@ -12,7 +13,6 @@ import { Button, Field, ModalClose, ModalFoot, TextField } from "../kit";
 import { CODE } from "@/core/text/limits";
 
 const HEX = /^#?[0-9a-f]{6}$/i;
-const asHex = (v: string) => `#${v.replace("#", "").toUpperCase()}`;
 
 /**
  * Add or change one of your own threads / beads on the Threads and Beads pages: the usual form dialog — a title with
@@ -48,10 +48,10 @@ export function ThreadDialog({ kind, brands, seriesOf, initial, editing, onSave,
   useEffect(() => first.current?.focus(), []);
 
   // the organizer's name is reserved: it's a mode, not a brand to type
-  const reserved = [ORGANIZER, label(ORGANIZER)].some((r) => r.toLowerCase() === v.brand.trim().toLowerCase());
+  const brandProblem = checkOwnColour({ brand: v.brand }, { reserved: [ORGANIZER, label(ORGANIZER)] });
   const errors = {
-    brand: !v.brand.trim() ? f("needBrand") : reserved ? f("reservedBrand") : null,
-    code: v.code.trim() ? null : f("needCode"),
+    brand: brandProblem === "noBrand" ? f("needBrand") : brandProblem === "reservedBrand" ? f("reservedBrand") : null,
+    code: checkOwnColour({ code: v.code }) ? f("needCode") : null,
     hex: HEX.test(hex) ? null : t("needColour"),
   };
   const submit = async () => {

@@ -27,7 +27,7 @@ import { SORTS, VIEWS, type InventorySort } from "@/core/catalog/inventoryView";
 import { LIST_SLIDES } from "./listSlides";
 import { ThreadDialog } from "./ThreadDialog";
 import type { InventoryPage } from "./useOwnColourEdits";
-import { formSeries } from "./ThreadForm";
+import { formSeries } from "@/core/catalog/ownColour";
 import { ThreadList } from "./ThreadList";
 import { ColourProjects, StashNote, StashSection } from "../stash/StashSection";
 import { STASH_FILTERS } from "@/core/stash/filters";
