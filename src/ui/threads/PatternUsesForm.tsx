@@ -5,12 +5,12 @@ import { useTranslations } from "next-intl";
 import { BUILT_IN_BEAD_BRANDS, BUILT_IN_THREAD_BRANDS, ORGANIZER, type Materials } from "@/core/pattern/brands";
 import type { PatternUses } from "@/core/presets/presets";
 import { NO_LOCKS, type UsesLocks } from "@/core/pattern/uses";
+import { InlineName } from "../common/InlineName";
 import { cx, ui } from "../common/widgets";
 import { useBrandLabel } from "./brandLabel";
 import { BaseSwitch, CountSelect } from "../common/base";
 import s from "./threads.module.css";
-import { ButtonGroup, Chip, controlClass, GroupItem, Switch } from "../kit";
-import { NAME } from "@/core/text/limits";
+import { ButtonGroup, Chip, GroupItem, Switch } from "../kit";
 import { sideStyles } from "../common/sideStyles";
 
 /*
@@ -200,17 +200,7 @@ function MaterialPick({ kind, compact, brands, choices, defaults, locked, none, 
               );
             })}
             {naming ? (
-              <input className={cx(controlClass(), s.chipNew)} autoFocus maxLength={NAME} placeholder={t("brandName")} aria-label={t("brandName")}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    add(e.currentTarget.value);
-                  } else if (e.key === "Escape") {
-                    e.stopPropagation();
-                    setNaming(false);
-                  }
-                }}
-                onBlur={(e) => add(e.currentTarget.value)} />
+              <InlineName className={s.chipNew} label={t("brandName")} onDone={add} onCancel={() => setNaming(false)} />
             ) : (
               <Chip add onClick={() => setNaming(true)}>{t("newBrand")}</Chip>
             )}

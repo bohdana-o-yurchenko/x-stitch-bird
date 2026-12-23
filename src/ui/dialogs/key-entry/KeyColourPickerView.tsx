@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { DMC_STRANDED, dmcLabel } from "@/core/catalog/catalog";
 import { ORGANIZER } from "@/core/pattern/brands";
 import { NAME } from "@/core/text/limits";
+import { InlineName } from "../../common/InlineName";
 import { Swatch, cx, ui } from "../../common/widgets";
 import { Button, controlClass, Select, Tabs } from "../../kit";
 import { useBrandLabel } from "../../threads/brandLabel";
@@ -28,23 +29,7 @@ export function KeyColourPickerView({ kind, selected, single, brand, brands, inO
             };
           })}>
           {naming ? (
-            <input
-              className={cx(controlClass(), s.brandName)}
-              maxLength={NAME}
-              autoFocus
-              placeholder={t("newBrandName")}
-              aria-label={t("newBrandName")}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addBrand(e.currentTarget.value);
-                } else if (e.key === "Escape") {
-                  e.stopPropagation();
-                  setNaming(false);
-                }
-              }}
-              onBlur={(e) => (e.currentTarget.value.trim() ? addBrand(e.currentTarget.value) : setNaming(false))}
-            />
+            <InlineName className={s.brandName} label={t("newBrandName")} onDone={addBrand} onCancel={() => setNaming(false)} />
           ) : (
             <Select className={s.addBrand} label={t("addBrand")} value="" onChange={(v) => (v === "\u0000new" ? setNaming(true) : addBrand(v))}>
               <option value="">{t("addBrand")}</option>
