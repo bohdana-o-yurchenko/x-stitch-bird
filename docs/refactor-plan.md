@@ -1511,7 +1511,7 @@ Stop and ask the person, instead of guessing, when: a step would change stored d
 | 8.5 | New project | M · sonnet-high | 40fdd3a | 2026-12-23 | check: 2171 pass; projectBasics + projects + room + looks: 394 pass, 27 skipped (0 pixels; the `projects` filter matches the folder’s path, so all of e2e ran); Done when: `thin projects/NewProjectDialog.tsx`, it left `SMART_DIALOGS` (`logic` 36 → 33). The last step is `NewProjectAboutView.tsx`; the fabric picker and the picture are its slots |
 | 8.6 | Share: the drawing | M · sonnet-high | c7eb971 | 2026-12-23 | check: 2175 pass; projects + projectBasics + looks: 112 pass (0 pixels); Done when: 20 of 20 drawings pixel-identical before and after (`tests/e2e/shareDrawing.spec.ts`: project, finished, month, year, all time × story, square × light, dark), no `CanvasRenderingContext2D` in `Share.tsx`. The hashes are this computer’s, not in git, as the looks pictures. It draws projects’ own photos: a design’s preview arrives by timing (the list of designs), so that branch of the drawing has **no picture**. Besides the named files: `sheet.ts`, `charts.ts`, `year.ts`, `month.ts`, `project.ts` (each under 250 lines); a day’s pictures’ rule moved to `core/projects/dayPictures.ts` |
 | 8.7 | Share, celebration, leftovers, own colour and fabric, prices | M · sonnet-medium | db725a3 | 2026-12-23 | check: 2175 pass; projects + projectBasics + prices + flows + materials + stash + shareDrawing + looks: 179 pass (0 pixels); Done when: `SMART_DIALOGS` is empty. `CostLine.tsx` is left: it is already a hook with no JSX, so there was no view to take out. The share dialog’s words and pictures are `shareTexts.ts`, `sharePictures.ts`, `shareParts.ts`; the confetti is `confetti.ts`. The looks have **no picture** of the celebration, leftovers, own colour, fabric or prices dialogs (their JSX moved as it was) |
-| 8.8 | One library for the pages (A9) | S · sonnet-high | 17c85cf | 2026-12-23, **in part** | **Done:** the pages share `sharedLibrary()`; Done when 1: `createLibrary()` is called only in `src/editor/`. check: 2175 pass; home + projects + stash + accountSwitch + patternSync: 41 pass. **Left:** `setSignedIn` stays where it was — Done when 2 is **not met** (`grep` prints 7, not 1). The task’s own stop: the pages do not get it from `useWarmAccount` before they read. (a) A page’s effects run before the frame’s, so on a first load the page would read first. (b) `useWarmAccount` says it only when the session has answered with a person: offline, My designs and Projects say it for the person here last time (B69 M9), and would no longer list the account’s designs. (c) It never says “signed out”; five pages do. **Asked:** see “Open question” below |
+| 8.8 | One library for the pages (A9) | S · sonnet-high | 17c85cf | 2026-12-23, **in part** | **Done:** the pages share `sharedLibrary()`; Done when 1: `createLibrary()` is called only in `src/editor/`. check: 2175 pass; home + projects + stash + accountSwitch + patternSync: 41 pass. **Left:** `setSignedIn` stays where it was — Done when 2 is **not met** (`grep` prints 7, not 1), by the task’s own stop. Question, facts and options: “Open item: 8.8” below |
 
 **"Releasable when", checked 2026-12-23** (on 17c85cf):
 
@@ -1522,10 +1522,43 @@ Stop and ask the person, instead of guessing, when: a step would change stored d
 
 `logic` 65 → 23 and `long` 2963 → 889; `viewLeaks`, `storeWrites`, `foreignCss`, `disables` as they were (some moved to new files with their code). Releasable as it is: nothing the person sees has changed. Not pushed, not released.
 
-**Open question (8.8): where should the pages’ library be told who is signed in?**
+### Open item: 8.8, `setSignedIn` in one place
 
-- **A. Leave it** as it is now, each page for itself, and drop “`setSignedIn` in one place” from the task. No change.
-- **B. One place, before the pages read**: `useWarmAccount`, in a layout effect, saying what `useSignedInOnly` allows (the person here last time until the session answers) and “signed out” once it does. One change for the person: offline, the lists of designs that use something (Special stitches, Floss, Beads) would also count the account’s designs kept on this device, on the pages that today count only the designs made here.
+**Question (not answered):** where should the pages tell the library who is signed in — each page as now (A), or the frame (B)?
+
+**What the task asks:** `setSignedIn` is called only in `useWarmAccount`; `grep -rn 'setSignedIn(' src/ui | wc -l` prints 1. It prints 7.
+
+**Why it was not done:** the task says to check first that every page mounts `useWarmAccount` before it reads, and to stop if not. Every page is inside a frame that mounts it (`PagesShell`, `MobileShell`), but it does not say it early enough:
+
+1. It calls `setSignedIn(true)` in a `useEffect`. A page’s effects run before its frame’s, so on a first load the page would read first.
+2. It says it only when the session has a person. While the first check is unanswered, My designs and Projects already say “signed in” for the person here last time (B69 M9). Without their own call they would read this browser’s designs only; Projects would not read again when the answer comes (its effect follows `allowed`, which does not change).
+3. It never says “signed out”.
+
+**What each place says today** (it is one global flag, `account.signedIn`):
+
+| Call | Says | While the first check is unanswered, with a person here last time |
+|---|---|---|
+| `home/useWarmAccount.ts:24` | `true` when the session has a person | nothing |
+| `home/useHomePage.ts:55` | `allowed` | signed in |
+| `projects/useProjectsPage.ts:27` | `true` when `allowed` | signed in |
+| `stitches/useStitchesPage.ts:46` | `!!session.user` | nothing (waits) |
+| `threads/useOwnColours.ts:31` | `!!session.user` | signed out, then signed in |
+| `fabrics/useOwnFabrics.ts:45` | `!!session.user` | signed out, then signed in |
+| `account/useAccountPage.ts:29` | `!!session.user` | signed out, then signed in |
+
+Offline (the check cannot be reached) is **not** a difference: `useSession` stands in the person here last time, so all of them say “signed in”. An earlier note here said otherwise and was wrong.
+
+**Is it a bug?** No fault the person sees is known. It is three rules for one flag: on a slow first check, Floss, Fabrics or the account page can set it to “signed out” for a moment, and a list of designs read in that moment would count this browser’s designs only. From reading the code; not reproduced.
+
+**Options**
+
+| | What changes in the code | For the person | Done when 2 |
+|---|---|---|---|
+| **A. Leave it** | nothing; drop “`setSignedIn` in one place” from 8.8 | nothing | dropped |
+| **B. The frame says it** (recommended) | `useWarmAccount` calls it in a `useLayoutEffect` with `useSignedInOnly`’s answer: `if (!isPending) sharedLibrary().setSignedIn(allowed)`. Layout effects run before any page’s effects. The six page calls go | only while the first check is unanswered: Floss, Beads, Fabrics and the account page would be “signed in” from the start, as My designs and Projects are now | met (1) |
+| **C. A shared helper each page calls** | one function holds the call; the pages still call it | nothing | the count passes, the intent does not — not advised |
+
+**If B:** check + e2e(home, projects, stash, accountSwitch, patternSync, layout) + looks; add an e2e with the session’s answer delayed (My designs, Projects and Floss list the account’s designs). Look at two things while doing it: `useSignedInOnly` in the frame also runs `useAccountUser` (one more `accountSync.use` of the same person), and each page’s own `if (!u) return` stays as it is. The editor and the sync engine set the flag themselves (`createEditor.setAccount`, `editor/sync/account.ts`) and are not part of this.
 
 Ready to paste after `/goal `:
 
