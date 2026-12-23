@@ -1407,12 +1407,14 @@ baseline number raised, 45 `eslint-disable` before and after, no test weakened (
 **Still open** (to look into later):
 
 - [ ] Look over by hand the live bar (the same design open in two windows, signed in): nothing automated reaches it.
-- [ ] Look over by hand what has no picture (the row above).
+- [ ] Look over by hand what has no looks picture (e2e only): the reference window, the tip card, a guide step, the
+  Autofill bar, the selection's buttons, the Show panel, the image-behind controls.
 - [ ] Old, kept: leaving the editor before it has started leaves the version timer running (`useEditorApp`:
   `init(…).then(snapshots.start)` isn't cancelled), until the page is closed.
 - [ ] The unused `openHint` text is still in `messages/` (task 9.3).
 - [ ] Task 7.5's first e2e run had 7 failures and a Chrome launch timeout on a loaded machine; the same specs, and all of
   e2e later, passed whole.
+- [ ] `pnpm test:perf` was not run on its own after 7.1, as the plan asks; it was measured with 7.8 and at the end.
 - [ ] Not pushed, not released.
 
 Ready to paste after `/goal `:
