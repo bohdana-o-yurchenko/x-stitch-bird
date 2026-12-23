@@ -74,7 +74,6 @@
  "long": {
   "common/useSync.ts": 307,
   "dialogs/key-entry/SpecialEditor.tsx": 282,
-  "projects/Share.tsx": 946,
   "stash/StashSectionView.tsx": 300
  }
 }

@@ -56,3 +56,4 @@ next-env.d.ts
 
 # the refactor's pictures of the screens: recorded on this computer before each phase (docs/refactor-plan.md, D5)
 /tests/e2e/looks.spec.ts-snapshots/
+/tests/e2e/shareDrawing.spec.ts-snapshots/
