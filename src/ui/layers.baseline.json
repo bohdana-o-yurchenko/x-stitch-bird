@@ -25,7 +25,6 @@
   "references/ReferenceLayer.tsx": 1,
   "references/ReferenceWindow.tsx": 20,
   "stage/ChartCanvas.tsx": 24,
-  "stage/Stage.tsx": 31,
   "stats/StatsApp.tsx": 1,
   "stitches/StitchesApp.tsx": 4,
   "tips/TipOfTheDay.tsx": 28
@@ -42,7 +41,7 @@
   "header/useAppMenu.ts": 1,
   "header/useHeader.ts": 1,
   "header/useShortcutsInfo.ts": 2,
-  "stage/Stage.tsx": 3,
+  "stage/useMatchBar.ts": 3,
   "tips/TipOfTheDay.tsx": 5
  },
  "foreignCss": {
@@ -80,7 +79,7 @@
   "references/ReferenceWindow.tsx": 1,
   "side/useListScroll.ts": 1,
   "side/useUsage.ts": 1,
-  "stage/Stage.tsx": 1,
+  "stage/useGroupsToggle.ts": 1,
   "stash/StashSectionView.tsx": 1,
   "threads/useOwnColours.ts": 1,
   "tips/TipOfTheDay.tsx": 1
