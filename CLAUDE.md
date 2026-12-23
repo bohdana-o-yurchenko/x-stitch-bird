@@ -42,6 +42,18 @@ Important:
 - Follow these preferences in every conversation by default.
 
 
+# Layers
+
+The map of the code: `docs/ARCHITECTURE.md` (levels §2, UI §14, one feature end to end §15, guards §12.3).
+
+- A rule → `core`; state and saving → `editor`; looks → `ui`. `ui` never imports `persistence`.
+- Every UI part is `useX.ts` (reads stores, runs commands, returns the view model; no JSX) → `XView.tsx` (props only) →
+  `X.tsx` (joins them). A view gets connected parts as slots.
+- `ui/common` imports no feature (a few files still do: add none); phone screens (`ui/mobile`) reuse the features' hooks.
+- The ratchets (`*.baseline.json`, `FAT` in `ui/thin.test.ts`) only go down: move the code, never raise a number. After an
+  improvement: `UPDATE_LAYERS=1 pnpm exec vitest run src/ui/layers.test.ts`.
+
+
 # UI rules — every new screen, panel, dialog and list
 
 These come from `docs/archive/b64-audit.md` (one shared part per kind of thing) and `docs/archive/b65-audit.md` (never shifts, always the
@@ -72,7 +84,15 @@ those audits and SPEC §15.97–15.99.
 | Fold / collapsible section | `Disclosure`; a card that folds: `FoldCard` |
 | Card | `Card` |
 | Table | `Table`; colours with amounts: `common/ColourTable` |
-| Brands → series column | `Tree` (`common/MaterialsNav` on top) |
+| Brands → series column | `Tree`; on the material pages `MaterialsNav` (`threads/MaterialsNavView`) on top |
+| A colour's sample | `Swatch`; in a table's cell `common/ColourCell`; a key entry `common/KeyIcon`, its row `common/KeyRow` |
+| Amounts and stock | `Stepper` (big − / +), `StockMeter`, `StatusDot`, `SourceChip`; a download `Progress` |
+| Bought / Ordered / To buy, how many | `common/BuyButtons`, `common/BuyStepper`, `common/CutSelect` |
+| Pick a fabric, a colour, a pattern | `common/FabricPicker`, `common/ColourPickList` (+ `useColourCatalogue`), `common/PatternPicker` |
+| A material page (Floss, Beads, Fabrics) | `common/useMaterialList` (filters, sorting, brands), `common/MaterialPanel` (+ `UsesList`) |
+| Rename in place | `common/InlineName` |
+| A long list; a remembered choice | `hooks/useWindowed`; `hooks/useChoice` |
+| A look several folders share | `common/pageFrame`, `common/materialsStyles`, `common/sideStyles` — never another feature's `.module.css` |
 | Status / count tag, toggle chip | `Tag`, `Chip` |
 | Picture frame / thumbnail | `Preview`; pictures-first tiles: `common/Tiles` (`Tile`, `TopCard`) |
 | A main page's list head | `common/ListHead` (+ `ViewSwitch`, `listSearchClass`) |

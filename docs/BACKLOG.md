@@ -53,6 +53,8 @@ also need to do a proper navigation after log in. and display the change log on 
 Decided 2026-12-16, after v3.0.1. The bugs below **must** make it; the mobile view is the release's main feature.
 
 ### First: B72. Rewrite `ARCHITECTURE.md` as the map of the code today — S
+**Rewritten 2026-12-23** (refactor-plan 9.4). Left: `.claude/HANDOFF.md` still describes the old §17. The task as it was:
+
 Checked 2026-12-18: about half of it is out of date. Rewrite it as a short map of the code as it is now, about 400
 lines instead of 1,300. The old text stays in git history.
 - **Still accurate (check against the code, then carry over):** §5 (the editor's store and history), §6.1–6.7
@@ -103,8 +105,8 @@ update : the zoom-in zoom out fixes the bug. the bug happens even when i simply 
    e2e (A → out → B → out → A, with changes waiting) and a fix if anything is wrong. — S
 3. **Check in Safari: Ordering's rows drawn over the toolbar** (found after v3.0.1) — on Floss / Beads / Fabrics,
    Ordering, pressing Ordered: while the rows slide, the list flickers above the list head and the tools (search,
-   filters). Fixed in Chrome only: the rows are clipped to the list (`.scroll` in `threads/threads.module.css` with
-   `view-transition-group: contain`, its name inline `LIST_SLIDES`, `::view-transition-group-children(materials-list)
+   filters). Fixed in Chrome only: the rows are clipped to the list (`.scroll` in `ui/common/materials.module.css` with
+   `view-transition-group: contain`, its name inline `LIST_SLIDES` (`ui/threads/listSlides.ts`), `::view-transition-group-children(materials-list)
    { overflow: clip }`) — Safari doesn't nest view-transition groups, so nothing clips them there. Options: slide only
    where `CSS.supports("view-transition-group: contain")` (else move at once, `useSlidingList` in `kit/motion.ts`), or
    lift the head and tools above the rows as Projects does with its bars. Related: CSS modules rename
@@ -222,8 +224,9 @@ bead?" (116 such places, 2026-11-30).
 - **Drawing**: each kind brings its own drawing in one place — its key icon (`render/keyIcon.ts`), its square in the
   PDF key and its marks on the PDF chart (`core/formats/pdf/chartPdf.ts`), its How to stitch pictures
   (`core/formats/pdf/howTo.ts`); those ask the kind to draw itself instead of knowing every kind.
-- **The key form** (`ui/dialogs/key-entry/KeyEntryForm.tsx`, 15 such places; its actions
-  `editor/actions/keyEntries.ts`, 14): each part — colour, strands, stitch type, placement, wraps, symbol / line
+- **The key form** (15 such places in 2026-11, now in `core/pattern/keyEntryDraft.ts`,
+  `ui/dialogs/key-entry/useKeyEntryForm.ts` and `ui/dialogs/key-entry/KeyEntryView.tsx`; its actions
+  `editor/actions/keyEntries.ts`): each part — colour, strands, stitch type, placement, wraps, symbol / line
   style, special stitch — a small component; a kind's `fields` (`core/entryKinds/registry.ts`) pick which show.
 - Done towards it already: the `floss` trait (how a kind's floss is counted) — labels and the shopping list ask it.
 - Check: the contract suites (`render/entryKindContract.test.ts`) and the e2e key-form tests, unchanged.
