@@ -42,7 +42,6 @@ export function useOwnFabrics() {
 export function useLoadOwnFabrics({ lib, isPending, u, loadOwn, setUses }: Pick<ReturnType<typeof useOwnFabrics>, "lib" | "isPending" | "u" | "loadOwn" | "setUses">) {
   useEffect(() => {
     if (isPending) return;
-    lib.setSignedIn(!!u);
     if (!u) return;
     loadOwn();
     void lib.fabricUses().then(setUses);

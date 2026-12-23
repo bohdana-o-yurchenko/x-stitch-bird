@@ -43,7 +43,6 @@ export function useStitchesPage() {
   // signed in: the account's stitches (ones drawn here signed out go up); then which patterns use each
   useEffect(() => {
     if (isPending) return;
-    lib.setSignedIn(!!u);
     void syncLibrary().then(setMine);
     void lib.specialUses().then(setUses);
   }, [isPending, u, lib]);

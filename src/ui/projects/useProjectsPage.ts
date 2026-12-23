@@ -24,7 +24,6 @@ export function useProjectsPage() {
   // signed in, or offline the one here last time (W1): this device's patterns, the account's too when reachable
   useEffect(() => {
     if (!allowed) return;
-    lib.setSignedIn(true);
     void lib.list().then(setPatterns, () => setPatterns([]));
     return lib.onList(() => void lib.list().then(setPatterns, () => {}));
   }, [lib, allowed]);

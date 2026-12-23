@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocale } from "next-intl";
 import { sharedLibrary } from "@/editor/library";
 import { useRouter } from "@/i18n/navigation";
@@ -26,7 +26,6 @@ export function useAccountPage() {
   const user = u ? { id: u.id, email: u.email, ...(u.name ? { name: u.name } : {}) } : null;
   const [confirming, setConfirming] = useState(false);
   const signedIn = !!u;
-  useEffect(() => lib.setSignedIn(signedIn), [lib, signedIn]);
   // the room as this device knows it (quick wins QW5): the last reading kept here, offline too; never read here and
   // offline — said, with Try again
   const room = useAccountUsage(signedIn);

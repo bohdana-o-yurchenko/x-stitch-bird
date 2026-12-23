@@ -1511,7 +1511,7 @@ Stop and ask the person, instead of guessing, when: a step would change stored d
 | 8.5 | New project | M · sonnet-high | 40fdd3a | 2026-12-23 | check: 2171 pass; projectBasics + projects + room + looks: 394 pass, 27 skipped (0 pixels; the `projects` filter matches the folder’s path, so all of e2e ran); Done when: `thin projects/NewProjectDialog.tsx`, it left `SMART_DIALOGS` (`logic` 36 → 33). The last step is `NewProjectAboutView.tsx`; the fabric picker and the picture are its slots |
 | 8.6 | Share: the drawing | M · sonnet-high | c7eb971 | 2026-12-23 | check: 2175 pass; projects + projectBasics + looks: 112 pass (0 pixels); Done when: 20 of 20 drawings pixel-identical before and after (`tests/e2e/shareDrawing.spec.ts`: project, finished, month, year, all time × story, square × light, dark), no `CanvasRenderingContext2D` in `Share.tsx`. The hashes are this computer’s, not in git, as the looks pictures. It draws projects’ own photos: a design’s preview arrives by timing (the list of designs), so that branch of the drawing has **no picture**. Besides the named files: `sheet.ts`, `charts.ts`, `year.ts`, `month.ts`, `project.ts` (each under 250 lines); a day’s pictures’ rule moved to `core/projects/dayPictures.ts` |
 | 8.7 | Share, celebration, leftovers, own colour and fabric, prices | M · sonnet-medium | db725a3 | 2026-12-23 | check: 2175 pass; projects + projectBasics + prices + flows + materials + stash + shareDrawing + looks: 179 pass (0 pixels); Done when: `SMART_DIALOGS` is empty. `CostLine.tsx` is left: it is already a hook with no JSX, so there was no view to take out. The share dialog’s words and pictures are `shareTexts.ts`, `sharePictures.ts`, `shareParts.ts`; the confetti is `confetti.ts`. The looks have **no picture** of the celebration, leftovers, own colour, fabric or prices dialogs (their JSX moved as it was) |
-| 8.8 | One library for the pages (A9) | S · sonnet-high | 17c85cf | 2026-12-23, **in part** | **Done:** the pages share `sharedLibrary()`; Done when 1: `createLibrary()` is called only in `src/editor/`. check: 2175 pass; home + projects + stash + accountSwitch + patternSync: 41 pass. **Left:** `setSignedIn` stays where it was — Done when 2 is **not met** (`grep` prints 7, not 1), by the task’s own stop. Question, facts and options: “Open item: 8.8” below |
+| 8.8 | One library for the pages (A9) | S · sonnet-high | 17c85cf | 2026-12-23 | **Done:** the pages share `sharedLibrary()`; Done when 1: `createLibrary()` is called only in `src/editor/`. check: 2175 pass; home + projects + stash + accountSwitch + patternSync: 41 pass. `setSignedIn` in one place was asked about first and done after phase 9 (option B): “8.8” below |
 
 **"Releasable when", checked 2026-12-23** (on 17c85cf):
 
@@ -1522,9 +1522,14 @@ Stop and ask the person, instead of guessing, when: a step would change stored d
 
 `logic` 65 → 23 and `long` 2963 → 889; `viewLeaks`, `storeWrites`, `foreignCss`, `disables` as they were (some moved to new files with their code). Releasable as it is: nothing the person sees has changed. Not pushed, not released.
 
-### Open item: 8.8, `setSignedIn` in one place
+### 8.8, `setSignedIn` in one place — closed 2026-12-23 with option B
 
-**Question (not answered):** where should the pages tell the library who is signed in — each page as now (A), or the frame (B)?
+**Question:** where should the pages tell the library who is signed in — each page as now (A), or the frame (B)?
+**Answer (2026-12-23): B.** `useWarmAccount` says it in a layout effect with `useSignedInOnly`'s answer, and again on each
+page (an answer of 401 puts it out in between, as the pages' own calls did); the six page calls are gone. Done when 2 is met:
+`grep -rn 'setSignedIn(' src/ui | wc -l` prints 1. Test: `materials.spec`, “while the session's answer is awaited…”.
+Floss, Beads and Fabrics still list only once the session has answered (their own `if (!u) return`), as before.
+What follows is the question as it was asked.
 
 **What the task asks:** `setSignedIn` is called only in `useWarmAccount`; `grep -rn 'setSignedIn(' src/ui | wc -l` prints 1. It prints 7.
 
@@ -1656,9 +1661,9 @@ Stop and ask the person, instead of guessing, when: a step would change stored d
 | `foreignCss` 0–4 | done: 4 (`header/HeaderView`, `home/HomeHeader`, `layout/EditorShellSkeleton`, `support/SupportPage`) |
 
 Releasable as it is: nothing the person sees has changed in this phase. Not pushed, not released. **Still open:**
-- 8.8, `setSignedIn` in one place: the question above is not answered.
-- A bug found in 9.3, older than the refactor: the PDF key page has no text for a special stitch’s count (`chartPdf.unit.special`).
-- B72’s own “done when” also names `.claude/HANDOFF.md`, which still describes the old §17; moving B72 to DONE waits for a yes.
+- ~~8.8, `setSignedIn` in one place~~ — done 2026-12-23, option B (under phase 8’s table).
+- ~~A bug found in 9.3: the PDF key page has no text for a special stitch’s count (`chartPdf.unit.special`)~~ — fixed 2026-12-23; `messages.test.ts` now asks for a text for every kind.
+- ~~`.claude/HANDOFF.md` still describes the old §17~~ — rewritten 2026-12-23; B72 is in DONE.
 - The person’s hand checks from earlier phases (their notes): the live bar in two windows, two devices (phase 2), what has no looks picture.
 
 Ready to paste after `/goal `:

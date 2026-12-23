@@ -25,12 +25,11 @@ export function useOwnColours(kind: "thread" | "bead") {
  * Reads them once the session is known. Called after the page's stash hooks (`useColourStock`): effects run in order,
  * and theirs open the account's records — read before that, one's own colours could come back as failed.
  */
-export function useLoadOwnColours({ lib, isPending, u, loadOwn }: Pick<ReturnType<typeof useOwnColours>, "lib" | "isPending" | "u" | "loadOwn">) {
+export function useLoadOwnColours({ isPending, u, loadOwn }: Pick<ReturnType<typeof useOwnColours>, "isPending" | "u" | "loadOwn">) {
   useEffect(() => {
     if (isPending) return;
-    lib.setSignedIn(!!u);
     if (!u) return;
     loadOwn();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lib, isPending, u?.id]);
+  }, [isPending, u?.id]);
 }

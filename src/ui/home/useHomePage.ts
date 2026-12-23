@@ -52,7 +52,6 @@ export function useHomePage() {
   };
   useEffect(() => {
     if (isPending) return;
-    lib.setSignedIn(signedIn);
     refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lib, isPending, signedIn, u?.id]);
