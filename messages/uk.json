@@ -1123,7 +1123,8 @@
       "combo": "{count, plural, one {# хрестик} few {# хрестики} many {# хрестиків} other {# хрестика}}",
       "bead": "{count, plural, one {# бісеринка} few {# бісеринки} many {# бісеринок} other {# бісеринки}}",
       "back": "{count, plural, one {# лінія} few {# лінії} many {# ліній} other {# лінії}}",
-      "knot": "{count, plural, one {# вузлик} few {# вузлики} many {# вузликів} other {# вузлика}}"
+      "knot": "{count, plural, one {# вузлик} few {# вузлики} many {# вузликів} other {# вузлика}}",
+      "special": "{count, plural, one {# стібок} few {# стібки} many {# стібків} other {# стібка}}"
     },
     "footer": "Створено в застосунку {app} · {url}",
     "instructions": "Інструкції",

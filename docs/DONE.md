@@ -220,3 +220,5 @@
 **2026-12-23** (not released)
 - `ARCHITECTURE.md` is a short map of the code as it is now (466 lines instead of 1,308): the levels, the folders,
   storage and sync, the guards, and one feature traced end to end (B72).
+- The PDF chart's key page says how many special stitches there are ("3 stitches") instead of
+  an internal name (`chartPdf.unit.special`).

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import en from "../../messages/en.json";
 import uk from "../../messages/uk.json";
+import { ENTRY_KINDS } from "@/core/entryKinds/registry";
 
 const flat = (o: object, at = ""): [string, string][] =>
   Object.entries(o).flatMap(([k, v]) => (typeof v === "string" ? [[at + k, v]] : flat(v, `${at}${k}.`)));
@@ -29,5 +30,9 @@ describe("messages", () => {
   it("give every uk plural its three forms: one, few and the rest", () => {
     const short = flat(uk).filter(([, v]) => plurals(v).some((f) => !f.includes("one") || !f.includes("few") || !(f.includes("many") || f.includes("other"))));
     expect(short.map(([k]) => k)).toEqual([]);
+  });
+
+  it("name the PDF key page's count for every kind of entry (read as `chartPdf.unit.${kind}`)", () => {
+    for (const m of [en, uk]) expect(Object.keys(m.chartPdf.unit).sort()).toEqual(ENTRY_KINDS.map((k) => k.id).sort());
   });
 });
