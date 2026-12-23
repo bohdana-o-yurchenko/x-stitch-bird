@@ -9,6 +9,8 @@ import { showToast } from "../common/PageToast";
 import { savedSeries } from "@/core/catalog/ownColour";
 import type { ThreadFields } from "./ThreadForm";
 import { local } from "@/core/storageKey";
+import type { ColorEntry } from "@/core/color/colorEntry";
+import { seriesOf } from "@/core/catalog/colourInfo";
 import { revealRow } from "../hooks/useWindowed";
 
 import type { InventoryList } from "./useInventoryList";
@@ -16,6 +18,13 @@ import type { ColourPanelState } from "./useColourPanel";
 
 /** The form: a colour of one's own changed, a copy, or a new one — in the brand and series being looked at. */
 export type Editing = { kind: "thread" | "bead"; thread?: CustomColor; brand?: string; series?: string; copyOf?: CustomColor } | null;
+
+/** A catalogue colour as the start of one of your own (Duplicate). */
+// a catalogue colour as one's own: its series too (DMC's line, Mill Hill's series, Preciosa's glass)
+export const asCustom = (e: ColorEntry): CustomColor => {
+  const series = seriesOf(e);
+  return { id: e.id, kind: e.kind === "bead" ? "bead" : "thread", brand: e.brand, code: e.code, name: e.name, hex: e.hex, ...(series ? { series } : {}) };
+};
 
 const newId = () => `custom:${Math.random().toString(36).slice(2, 10)}`;
 
@@ -94,3 +103,6 @@ export function useOwnColourEdits(kind: "thread" | "bead", list: InventoryList, 
 
 /** What the Floss and Beads page reads: the list, the colour looked at and the edits of one's own colours, together. */
 export type InventoryPage = InventoryList & ColourPanelState & ReturnType<typeof useOwnColourEdits>;
+
+/** The edits, as the page's sections take them. */
+export type InventoryEdits = ReturnType<typeof useOwnColourEdits>;

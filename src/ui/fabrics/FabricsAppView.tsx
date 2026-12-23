@@ -1,6 +1,7 @@
 "use client";
 
 import { ListHead, viewSwitchClass } from "../common/ListHead";
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { FAMILIES, FAMILY_HEX } from "@/core/catalog/colourInfo";
 import { fabricTitle, FABRIC_MAKERS, type Fabric } from "@/core/fabrics/fabrics";
@@ -23,7 +24,6 @@ import { FabricPanel } from "./FabricPanel";
 import { FabricOrdering, OrderingSkeleton } from "../stash/Ordering";
 import { Icon } from "../common/Icon";
 
-import { StashFileMenu } from "../stash/StashFile";
 import type { FabricsPage } from "./useOwnFabricEdits";
 import { AsyncView, Button, ButtonGroup, GroupItem, RowsSkeleton, SearchField, Select, TileGridSkeleton, unknownSwatchClass } from "../kit";
 import { listStyles } from "../common/materialsStyles";
@@ -38,7 +38,7 @@ const NONE: FabricStash[] = [];
 /** No fabrics of one's own (they couldn't be read): the catalogue still shows. */
 const NONE_OWN: readonly Fabric[] = [];
 
-export function FabricsAppView({ fab }: { fab: FabricsPage }) {
+export function FabricsAppView({ fab, stashFile }: { fab: FabricsPage; stashFile: ReactNode }) {
   const t = useTranslations("fabricsPage");
   const tt = useTranslations("threadsPage");
   const tc = useTranslations("common");
@@ -83,7 +83,7 @@ export function FabricsAppView({ fab }: { fab: FabricsPage }) {
                   </GroupItem>
                 ))}
               </ButtonGroup>
-              {stitching && <StashFileMenu kind={"fabric"} />}
+              {stashFile}
               <Button variant="primary" onClick={() => setEditing({})} testId="fabric-add">{t("add")}</Button>
             </ListHead>
             <div className={listStyles.tools} data-testid="fabric-filters">

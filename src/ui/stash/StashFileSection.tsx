@@ -5,7 +5,7 @@ import { ImportDialogView, StashFileMenuView } from "./StashFileView";
 import { useImportDialog, useStashFile, type StashRead } from "./useStashFile";
 
 /** The whole stash out and in (BACKLOG): the logic is in `useStashFile`, the looks in `StashFileView`. */
-export function StashFileMenu({ kind }: { kind: StashKind }) {
+export function StashFileSection({ kind }: { kind: StashKind }) {
   const f = useStashFile(kind);
   if (f.hidden) return null;
   return <StashFileMenuView ready={f.ready} kind={kind} canEdit={f.canEdit} changed={f.changed} file={f.file}
