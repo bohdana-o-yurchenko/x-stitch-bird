@@ -8,7 +8,7 @@ import { articleName, colourNameIn, fabricEntry, lookAlikes, lookHex, type Fabri
 import { cx, ui } from "../common/widgets";
 import type { PatternSummary } from "@/editor/types";
 import { Async } from "../common/Async";
-import { CopyCode, MoreFold, PanelShell, PatternRow } from "../threads/ColourPanel";
+import { CopyCode, MoreFold, PanelShell, UsesRow } from "../common/MaterialPanel";
 import { Button, MatchMeter, RowsSkeleton, Tag, Swatch, unknownSwatchClass } from "../kit";
 import { panelStyles } from "../common/materialsStyles";
 
@@ -127,7 +127,7 @@ export function FabricPanel({ fabric, sheet, all, uses, preview, projects, onPic
         {projects ? projects : (
           <Async data={uses && patterns} skeleton={<RowsSkeleton rows={3} thumb={44} height={56} />}
             isEmpty={(l) => !l.length} empty={<p className={ui.hint}>{tt("notInPatterns")}</p>}>
-            {(patterns) => <ul className={panelStyles.patterns}>{patterns.map((p) => <PatternRow key={p.id} p={p} preview={preview} />)}</ul>}
+            {(patterns) => <ul className={panelStyles.patterns}>{patterns.map((p) => <UsesRow key={p.id} p={p} preview={preview} />)}</ul>}
           </Async>
         )}
       </section>

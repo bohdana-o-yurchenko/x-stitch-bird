@@ -16,7 +16,7 @@ import { cx, ui } from "../common/widgets";
 import { SpecialEditor } from "../dialogs/key-entry/SpecialEditor";
 import { HomeFooter } from "../home/HomeHeader";
 import { frame } from "../common/pageFrame";
-import { PatternRow } from "../threads/ColourPanel";
+import { UsesRow } from "../common/UsesList";
 import { useWide } from "../threads/useWide";
 import { EmptyPanel } from "../threads/EmptyPanel";
 import s from "./stitches.module.css";
@@ -232,7 +232,7 @@ function StitchPanel({ def, name, sheet, uses, preview, onClose, onEdit, onCopy,
             <p className={ui.hint}>{t("notInPatterns")}</p>
           ) : (
             <ul className={panelStyles.patterns}>
-              {patterns.map((p) => <PatternRow key={p.id} p={p} preview={preview} />)}
+              {patterns.map((p) => <UsesRow key={p.id} p={p} preview={preview} />)}
             </ul>
           )}
         </section>

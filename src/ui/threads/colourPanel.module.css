@@ -39,19 +39,6 @@
   font-size: 12px;
   cursor: pointer;
 }
-/* a code: copied when clicked */
-.copyCode {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.copyCode:hover {
-  color: var(--accent);
-}
 .hex:hover {
   border-color: var(--ink);
 }
@@ -93,52 +80,4 @@
 }
 .alone {
   margin: 0 0 8px;
-}
-
-/* what's good to know, folded (SPEC §15.79): one line, a slide open */
-.more {
-  padding-top: 4px;
-}
-.moreHead {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  text-align: left;
-  cursor: pointer;
-}
-.moreHead:hover {
-  color: var(--ink);
-}
-.moreArrow {
-  display: inline-block;
-  transition: transform var(--dur-fast);
-}
-.moreArrowOn {
-  transform: rotate(90deg);
-}
-.moreFold {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
-}
-.moreFoldOpen {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .moreFold,
-  .moreArrow {
-    transition: none;
-  }
 }

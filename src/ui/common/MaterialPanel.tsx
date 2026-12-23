@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import type { PatternSummary } from "@/editor/types";
-import { EDITOR, Link } from "@/i18n/navigation";
-import { useCopyCode } from "../common/useCopyCode";
-import { cx } from "../common/widgets";
+import { useCopyCode } from "./useCopyCode";
+import { cx } from "./widgets";
 import { useChoice } from "../hooks/useChoice";
-import s from "./colourPanel.module.css";
-import { IconButton, motion, Preview } from "../kit";
-import { panelStyles } from "../common/materialsStyles";
+import s from "./materialPanel.module.css";
+import { IconButton, motion } from "../kit";
+import { panelStyles } from "./materialsStyles";
+
+// for the fabric panel's view, until it has its card (task 5.3): a view may not import `UsesList` (read as a hook)
+export { UsesRow } from "./UsesList";
 
 /**
  * What's good to know but not the main thing (SPEC §15.79): a colour's equivalents, shades and similar ones (a fabric's
@@ -40,10 +41,10 @@ export function CopyCode({ text, show = text }: { text: string; show?: string })
 }
 
 /**
- * The frame of a colour's (or fabric's) panel (SPEC §15.57): on a wide screen a column beside the list; narrower
- * (`sheet`), a sheet from the bottom that slides away on ✕ or Escape. Another item fades its content in.
+ * The frame of a colour's (or fabric's, or stitch's) panel (SPEC §15.57): on a wide screen a column beside the list;
+ * narrower (`sheet`), a sheet from the bottom that slides away on ✕ or Escape. Another item fades its content in.
  */
-export function PanelShell({ sheet, label, bodyKey, onClose, testId, children }: { sheet: boolean; label: string; bodyKey: string; onClose: () => void; testId: string; children: React.ReactNode }) {
+export function PanelShell({ sheet, label, bodyKey, onClose, testId, children }: { sheet: boolean; label: string; bodyKey: string; onClose: () => void; testId: string; children: ReactNode }) {
   const t = useTranslations("threadsPage");
   // closing the sheet slides it away first
   const [closing, setClosing] = useState(false);
@@ -69,27 +70,27 @@ export function PanelShell({ sheet, label, bodyKey, onClose, testId, children }:
   );
 }
 
-/** A pattern that uses the colour (or the special stitch): its picture, name and size — opens it in the editor. */
-export function PatternRow({ p, preview }: { p: PatternSummary; preview: (p: PatternSummary) => Promise<string | null> }) {
-  const t = useTranslations("threadsPage");
-  const [src, setSrc] = useState<string | null>(null);
-  useEffect(() => {
-    let live = true;
-    void preview(p).then((u) => live && setSrc(u));
-    return () => {
-      live = false;
-    };
-  }, [p, preview]);
+/** `PanelShell` with the places a card fills, from the top: the swatch, the title and what's said under it, the actions, the stash, what's folded away, the designs or projects it's in. */
+export function MaterialPanel({ swatch, title, facts, actions, stash, more, uses, ...shell }: Omit<Parameters<typeof PanelShell>[0], "children"> & {
+  swatch: ReactNode;
+  title: ReactNode;
+  facts: ReactNode;
+  actions: ReactNode;
+  stash?: ReactNode;
+  more?: ReactNode;
+  uses?: ReactNode;
+}) {
   return (
-    <li>
-      <Link className={panelStyles.pattern} href={{ pathname: EDITOR, query: { open: p.id } }}>
-        <Preview className={panelStyles.thumb} src={src} />
-        <span className={panelStyles.patternText}>
-          <b>{p.name}</b>
-          <small>{t("patternSize", { w: p.w, h: p.h })}</small>
-        </span>
-        <span className={panelStyles.go} aria-hidden>→</span>
-      </Link>
-    </li>
+    <PanelShell {...shell}>
+      {swatch}
+      <div className={panelStyles.head}>
+        <h2>{title}</h2>
+        {facts}
+      </div>
+      <div className={panelStyles.actions}>{actions}</div>
+      {stash}
+      {more}
+      {uses}
+    </PanelShell>
   );
 }
