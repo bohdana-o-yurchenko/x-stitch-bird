@@ -25,7 +25,6 @@
   "dialogs/key-entry/KeyEntryForm.tsx": 32,
   "dialogs/key-entry/SpecialPicker.tsx": 4,
   "dialogs/simpleDialogs.tsx": 18,
-  "fabrics/FabricPickDialog.tsx": 1,
   "guide/Guide.tsx": 6,
   "header/Header.tsx": 25,
   "header/ShortcutsInfo.tsx": 7,

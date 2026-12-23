@@ -20,7 +20,6 @@ const SMART_DIALOGS = new Set([
   "projects/SubDialog.tsx",
   "threads/ThreadDialog.tsx",
   "fabrics/FabricDialog.tsx",
-  "fabrics/FabricPickDialog.tsx",
 ]);
 
 /** Markers per file at the baseline (98fa287). Each task lowers its files' numbers; a file not listed has none. */
