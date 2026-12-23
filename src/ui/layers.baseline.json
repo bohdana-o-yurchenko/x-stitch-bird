@@ -28,7 +28,6 @@
   "references/ReferenceLayer.tsx": 1,
   "references/ReferenceWindow.tsx": 20,
   "side/ChecksPanel.tsx": 5,
-  "side/CurrentTool.tsx": 15,
   "side/FabricPanel.tsx": 3,
   "side/GridPanel.tsx": 3,
   "side/MaterialsPanel.tsx": 8,
@@ -42,7 +41,6 @@
   "stage/LiveBar.tsx": 4,
   "stage/Stage.tsx": 31,
   "stats/StatsApp.tsx": 1,
-  "status/StatusBar.tsx": 12,
   "stitches/StitchesApp.tsx": 4,
   "tips/TipOfTheDay.tsx": 28
  },
