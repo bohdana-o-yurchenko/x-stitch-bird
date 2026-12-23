@@ -956,6 +956,8 @@ Finished means the transcript shows all of this:
 4. The phase's progress table has a commit and a note for every task, and `git status --short` is empty.
 5. The phase's "Releasable when" was checked line by line, with what is still open said plainly.
 
+Models: do the sonnet tasks yourself. Do task 4.6 (marked opus-high) in a general-purpose subagent with model opus (Opus 5.6) and effort high: alone, after the tasks before it, in this working tree (no worktree), never in the background alongside other work. Its prompt names the task, tells it to read sections 1–4, the phase intro and its task in docs/refactor-plan.md, and to make the one commit with its progress-table row. It must not guess on a "stop and ask" case: it returns the question and you ask me. After it returns, check the commit's diff and run its "Done when" command yourself, so the result is in this transcript.
+
 Always: no change of behaviour, text, testId or look outside the tasks marked [bug]; no new eslint-disable; no test weakened or skipped; no number in a *.baseline.json raised; no .env file read; nothing run against a real database; no push and no release.
 
 Stop and ask the person, instead of guessing, when: a decision (D7) is blank in section 1; a step would change stored data, a storage key, the .xbird format, the sync protocol, an API route or a named change; something visible would change that the task does not describe; a named file is missing; or the same check failed three times. Stopping with a clear question counts as the right end of the turn.
@@ -1117,6 +1119,8 @@ Finished means the transcript shows all of this:
 4. The phase's progress table has a commit and a note for every task, and `git status --short` is empty.
 5. The phase's "Releasable when" was checked line by line, with what is still open said plainly.
 
+Models: do the sonnet tasks yourself. Do task 5.5 (marked opus-high) in a general-purpose subagent with model opus (Opus 5.6) and effort high: alone, after the tasks before it, in this working tree (no worktree), never in the background alongside other work. Its prompt names the task, tells it to read sections 1–4, the phase intro and its task in docs/refactor-plan.md, and to make the one commit with its progress-table row. It must not guess on a "stop and ask" case: it returns the question and you ask me. After it returns, check the commit's diff and run its "Done when" command yourself, so the result is in this transcript.
+
 Always: no change of behaviour, text, testId or look outside the tasks marked [bug]; no new eslint-disable; no test weakened or skipped; no number in a *.baseline.json raised; no .env file read; nothing run against a real database; no push and no release.
 
 Stop and ask the person, instead of guessing, when: a step would change stored data, a storage key, the .xbird format, the sync protocol, an API route or a named change; something visible would change that the task does not describe; a named file is missing; or the same check failed three times. Stopping with a clear question counts as the right end of the turn.
@@ -1241,6 +1245,8 @@ Finished means the transcript shows all of this:
 4. The phase's progress table has a commit and a note for every task, and `git status --short` is empty.
 5. The phase's "Releasable when" was checked line by line, with what is still open said plainly.
 
+Models: do the sonnet tasks yourself. Do each task marked opus-high (6.7, 6.8) in a general-purpose subagent with model opus (Opus 5.6) and effort high: one at a time, in plan order, in this working tree (no worktree), never in the background alongside other work. Its prompt names the task, tells it to read sections 1–4, the phase intro and its task in docs/refactor-plan.md, and to make the one commit with its progress-table row. It must not guess on a "stop and ask" case: it returns the question and you ask me. After it returns, check the commit's diff and run its "Done when" command yourself, so the result is in this transcript.
+
 Always: no change of behaviour, text, testId or look outside the tasks marked [bug]; no new eslint-disable; no test weakened or skipped; no number in a *.baseline.json raised; no .env file read; nothing run against a real database; no push and no release.
 
 Stop and ask the person, instead of guessing, when: a decision (D7) is blank in section 1; a step would change stored data, a storage key, the .xbird format, the sync protocol, an API route or a named change; something visible would change that the task does not describe; a named file is missing; or the same check failed three times. Stopping with a clear question counts as the right end of the turn.
@@ -1362,6 +1368,8 @@ Finished means the transcript shows all of this:
 3. the looks run shows 0 different pixels; `pnpm test:perf` is within 10% of the run at the start (both shown); the logic total is lower by at least 200 than before the phase, or the notes say which files keep it up.
 4. The phase's progress table has a commit and a note for every task, and `git status --short` is empty.
 5. The phase's "Releasable when" was checked line by line, with what is still open said plainly.
+
+Models: do the sonnet tasks yourself. Do each task marked opus-high (7.9, 7.12) in a general-purpose subagent with model opus (Opus 5.6) and effort high: one at a time, in plan order, in this working tree (no worktree), never in the background alongside other work. Its prompt names the task, tells it to read sections 1–4, the phase intro and its task in docs/refactor-plan.md, and to make the one commit with its progress-table row. It must not guess on a "stop and ask" case: it returns the question and you ask me. After it returns, check the commit's diff and run its "Done when" command yourself, so the result is in this transcript.
 
 Always: no change of behaviour, text, testId or look outside the tasks marked [bug]; no new eslint-disable; no test weakened or skipped; no number in a *.baseline.json raised; no .env file read; nothing run against a real database; no push and no release.
 
@@ -1530,6 +1538,8 @@ Finished means the transcript shows all of this:
 3. the logic total in src/ui/layers.baseline.json is under 40; `wc -l docs/ARCHITECTURE.md` is under 500; `pnpm test:e2e:mobile` passes.
 4. The phase's progress table has a commit and a note for every task, and `git status --short` is empty.
 5. The phase's "Releasable when" was checked line by line, with what is still open said plainly.
+
+Models: do the sonnet tasks yourself. Do task 9.4 (marked opus-high) in a general-purpose subagent with model opus (Opus 5.6) and effort high: alone, after the tasks before it, in this working tree (no worktree), never in the background alongside other work. Its prompt names the task, tells it to read sections 1–4, the phase intro and its task in docs/refactor-plan.md, and to make the one commit with its progress-table row. It must not guess on a "stop and ask" case: it returns the question and you ask me. After it returns, check the commit's diff and run its "Done when" command yourself, so the result is in this transcript.
 
 Always: no change of behaviour, text, testId or look outside the tasks marked [bug]; no new eslint-disable; no test weakened or skipped; no number in a *.baseline.json raised; no .env file read; nothing run against a real database; no push and no release.
 
