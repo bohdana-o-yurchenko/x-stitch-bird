@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CUSTOM_EXAMPLES, CUSTOM_GRID, CUSTOM_MAX_SHAPES, coveredPath, decodeCustomSymbol, encodeCustomSymbol, isCut, validShape, type CustomShape, type Paint, type TriangleDir } from "@/core/symbols/customSymbol";
+import { allowed, shapeFrom, type Pt, type Shape } from "@/core/symbols/shapeDraw";
 import { SymbolGlyph } from "../../common/SymbolGlyph";
 import { cx, Modal, ui } from "../../common/widgets";
 import s from "./keyEntry.module.css";
 import { Button, ButtonGroup, GroupItem, ModalClose, ModalFoot } from "../../kit";
 
-type Shape = "circle" | "rect" | "triangle" | "star" | "line1" | "line2" | "arrow";
 const SHAPES: { id: Shape; icon: string }[] = [
   { id: "circle", icon: "sym:circle-o" }, { id: "rect", icon: "sym:square-o" }, { id: "triangle", icon: "sym:triangle-o" }, { id: "star", icon: "sym:star-o" },
   { id: "line1", icon: "draw:l16b6" }, { id: "line2", icon: "draw:L16b6" }, { id: "arrow", icon: "draw:a2aa2" },
@@ -16,34 +16,10 @@ const SHAPES: { id: Shape; icon: string }[] = [
 const PAINTS: { id: Paint; icon: string }[] = [
   { id: "fill", icon: "sym:circle" }, { id: "outline", icon: "sym:circle-o" }, { id: "cut", icon: "draw:O00cc;!O3399" },
 ];
-/** Which paints a shape can have: lines are solid or cut, an arrow is only solid. */
-const allowed = (shape: Shape): Paint[] => (shape === "arrow" ? ["fill"] : shape.startsWith("line") ? ["fill", "cut"] : ["fill", "outline", "cut"]);
 const DIRS: { id: TriangleDir; icon: string }[] = [{ id: "u", icon: "sym:triangle" }, { id: "r", icon: "sym:triangle-right" }, { id: "d", icon: "sym:triangle-down" }, { id: "l", icon: "sym:triangle-left" }];
 
 // the drawing area: the symbol's 24-unit box at 12 px per unit, so grid point v sits at 24 + 20·v px
 const SIZE = 288, PAD = 24, STEP = 20;
-
-type Pt = { x: number; y: number };
-
-/** A line goes horizontal, vertical or diagonal — whichever the drag is closest to — and stays on the grid. */
-function straight(a: Pt, b: Pt): Pt {
-  const dx = b.x - a.x, dy = b.y - a.y, ax = Math.abs(dx), ay = Math.abs(dy);
-  if (ax >= 2 * ay) return { x: b.x, y: a.y };
-  if (ay >= 2 * ax) return { x: a.x, y: b.y };
-  const sx = dx < 0 ? -1 : 1, sy = dy < 0 ? -1 : 1;
-  const m = Math.min(Math.max(ax, ay), sx > 0 ? CUSTOM_GRID - a.x : a.x, sy > 0 ? CUSTOM_GRID - a.y : a.y);
-  return { x: a.x + sx * m, y: a.y + sy * m };
-}
-
-function shapeFrom(shape: Shape, paint: Paint, dir: TriangleDir, a: Pt, b: Pt): CustomShape {
-  if (shape === "arrow") return { kind: "arrow", paint: "fill", x1: a.x, y1: a.y, x2: b.x, y2: b.y };
-  if (shape.startsWith("line")) {
-    const to = straight(a, b);
-    return { kind: "line", paint: paint === "cut" ? "cut" : "fill", width: shape === "line2" ? 2 : 1, x1: a.x, y1: a.y, x2: to.x, y2: to.y };
-  }
-  const box = { x1: Math.min(a.x, b.x), y1: Math.min(a.y, b.y), x2: Math.max(a.x, b.x), y2: Math.max(a.y, b.y) };
-  return shape === "triangle" ? { kind: "triangle", paint, dir, ...box } : { kind: shape as "circle" | "rect" | "star", paint, ...box };
-}
 
 /**
  * Draws a chart symbol from a few simple shapes (SPEC §2.5): pick a shape and how it is painted — filled, outline or

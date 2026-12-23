@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { SpecialDef, SpecialLine } from "@/core/pattern/types";
+import { clampSize, fits, sameLine } from "@/core/specials/draw";
 import { BUILT_IN_SPECIALS, cleanSpecialDef, MAX_SPECIAL } from "@/core/specials/specials";
 import type { SpecialDraft } from "@/editor/actions/specials";
 import { cx, Modal, ui } from "../../common/widgets";
@@ -15,13 +16,6 @@ type Pt = { x: number; y: number };
 
 /** The stage's square, px: every stitch drawn as large as fits in it, a cell at most MAX_CELL (common/SpecialDiagram). */
 const STAGE = 400, MAX_CELL = 400;
-
-const sameLine = (a: SpecialLine, b: SpecialLine) =>
-  (a.x1 === b.x1 && a.y1 === b.y1 && a.x2 === b.x2 && a.y2 === b.y2) || (a.x1 === b.x2 && a.y1 === b.y2 && a.x2 === b.x1 && a.y2 === b.y1);
-
-/** 1–12 cells; anything else typed (empty, 0, 99, 2.5) is the nearest of those, 1 when there's no number. */
-const clampSize = (n: number) => (Number.isFinite(n) ? Math.min(MAX_SPECIAL, Math.max(1, Math.round(n))) : 1);
-const fits = (l: SpecialLine, w: number, h: number) => Math.max(l.x1, l.x2) <= w && Math.max(l.y1, l.y2) <= h;
 
 const move = <T,>(list: T[], from: number, to: number) => {
   const out = [...list], [x] = out.splice(from, 1);
