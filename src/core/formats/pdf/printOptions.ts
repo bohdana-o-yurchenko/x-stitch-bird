@@ -1,3 +1,4 @@
+import type { ChartPlan } from "./chartPdf";
 import { PAGE, type PageBox } from "./pdfLayout";
 
 export type { PageBox };
@@ -105,6 +106,19 @@ export function normalizePrint(raw: unknown): PrintOptions {
     };
   });
   return { charts, cover: bool(r.cover, true), contents: bool(r.contents, true), instructions: bool(r.instructions, true), howTo: bool(r.howTo, true), materials: bool(r.materials, true), ...paper };
+}
+
+/** The list with chart `i` moved `d` places (up is -1, down is 1). */
+export function moveChart(list: readonly ChartSpec[], i: number, d: number): ChartSpec[] {
+  const out = [...list], [c] = out.splice(i, 1);
+  out.splice(i + d, 0, c!);
+  return out;
+}
+
+/** The first page of chart `i` in the file: the charts, each with its key, are its last pages — after the cover and the rest. */
+export function firstPageOf(plan: Pick<ChartPlan, "total" | "charts">, i: number): number {
+  const pages = (list: ChartPlan["charts"]) => list.reduce((n, c) => n + c.chartPages + c.keyPages, 0);
+  return plan.total - pages(plan.charts) + pages(plan.charts.slice(0, i)) + 1;
 }
 
 /** Something to print besides the cover: a chart, the materials, or instructions there are. */
