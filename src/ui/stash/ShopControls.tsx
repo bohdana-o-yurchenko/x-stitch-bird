@@ -8,8 +8,6 @@ import { useFabricToBuy } from "./useShopControls";
  * logic is in `useShopControls.ts`, the looks in `ShopControlsView.tsx`; these are the connected parts the pages use.
  */
 
-export { GetButtonsView as GetButtons } from "./ShopControlsView";
-
 /**
  * A fabric to order: a size (the cut a project needs, else the usual ones), then Ordered — or on the list.
  * `forProject`: the piece becomes that project's.

@@ -8,7 +8,7 @@ import { cx, ui } from "../common/widgets";
 import { Button, Card, Checkbox, RowMenu, Table, Tag, TextField, type MenuItem } from "../kit";
 import { InlineText } from "./InlineTextView";
 import s from "./projects.module.css";
-import { GetButtons } from "../stash/ShopControls";
+import { BuyButtons } from "../common/BuyButtons";
 
 /**
  * A project's things to get (premobile §2), as a table like its materials: ticked when got, bought or ordered, the text
@@ -69,7 +69,7 @@ export function ExtraBuyButtonsView({ state, onGot, onOrder }: { state: Extra["s
   const t = useTranslations("projectsPage");
   if (state === "got") return null;
   if (state === "ordered") return <Button size="sm" variant="soft" className={s.rowAction} onClick={onGot} testId="extra-received">{t("received")}</Button>;
-  return <GetButtons onBuy={onGot} onOrder={onOrder} />;
+  return <BuyButtons look="get" onBought={onGot} onOrdered={onOrder} />;
 }
 
 /** The add row: a text and Add (Enter does it). */

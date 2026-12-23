@@ -10,6 +10,8 @@ import type { BaseId } from "@/core/pattern/types";
 import { Link } from "@/i18n/navigation";
 import { Modal, cx, ui } from "../common/widgets";
 import { StateCell } from "../common/StateCell";
+import { BuyButtons } from "../common/BuyButtons";
+import { CutSelect } from "../common/CutSelect";
 import { BaseSwitch, CountSelect, NumberSetting } from "../common/base";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import s from "./projects.module.css";
@@ -114,13 +116,8 @@ export function FabricCardView({ card, canEdit, blankActions }: { card: ReturnTy
                     {vm.piece.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
                   </Select>
                 )}
-                {vm.cut && (
-                  <Select size="sm" label={t("pieceSize")} value={vm.cut.value} onChange={vm.cut.onChange} testId="piece-size">
-                    {vm.cut.choices.map((c) => <option key={c} value={c}>{c.replace("x", " × ")} {t("cm")}</option>)}
-                  </Select>
-                )}
-                {vm.bought && <Button size="sm" busy={vm.bought.busy} onClick={vm.bought.press} title={t("boughtTitle")} testId="bought">{vm.bought.done && "✓ "}{t("bought")}</Button>}
-                {vm.order && <Button size="sm" variant="primary" busy={vm.order.busy} onClick={vm.order.press} title={t("orderedTitle")} testId="order">{vm.order.done && "✓ "}{t("orderIt")}</Button>}
+                {vm.cut && <CutSelect label={t("pieceSize")} value={vm.cut.value} choices={vm.cut.choices} onChange={vm.cut.onChange} testId="piece-size" />}
+                <BuyButtons look="state" onBought={vm.bought} onOrdered={vm.order} />
                 {vm.receive && <Button size="sm" variant="soft" busy={vm.receive.busy} onClick={vm.receive.press} testId="fabric-received">{t("received")}</Button>}
                 {vm.unnamed && canEdit && <Button size="sm" variant="primary" onClick={card.choose} testId="choose-fabric">{t("chooseFabric")}</Button>}
                 {vm.ownBlank && blankActions}

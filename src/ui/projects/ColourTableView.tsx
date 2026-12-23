@@ -6,7 +6,8 @@ import { ColourCell } from "../common/ColourCell";
 import { StateCell } from "../common/StateCell";
 import { cx } from "../common/widgets";
 import { Button, RowMenu, SourceChip, Table } from "../kit";
-import { StepperView } from "../stash/ShopControlsView";
+import { BuyButtons } from "../common/BuyButtons";
+import { BuyStepper } from "../common/BuyStepper";
 import s from "./materials.module.css";
 import type { ColourTableVM, MaterialRow } from "./useColourTable";
 
@@ -42,9 +43,8 @@ function Row({ r, kind }: { r: MaterialRow; kind: "floss" | "beads" }) {
           ) : r.orders}
           actions={actions ? (
             <>
-              {r.stepper && <StepperView n={r.stepper.n} unit={r.stepper.unit} step={r.stepper.step} label={r.stepper.label} disabled={false} onChange={r.stepper.onChange} bare boxed />}
-              {r.bought && <Button size="sm" busy={r.bought.busy} onClick={r.bought.press} title={t("boughtTitle")} testId="bought">{r.bought.done && "✓ "}{t("bought")}</Button>}
-              {r.order && <Button size="sm" variant="primary" busy={r.order.busy} onClick={r.order.press} title={t("orderedTitle")} testId="order">{r.order.done && "✓ "}{t("orderIt")}</Button>}
+              {r.stepper && <BuyStepper n={r.stepper.n} unit={r.stepper.unit} step={r.stepper.step} label={r.stepper.label} onChange={r.stepper.onChange} />}
+              <BuyButtons look="state" onBought={r.bought} onOrdered={r.order} />
               {r.receive && <Button size="sm" variant="soft" busy={r.receive.busy} onClick={r.receive.press} testId="received">{t("received")}</Button>}
             </>
           ) : undefined}

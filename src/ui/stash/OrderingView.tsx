@@ -4,8 +4,10 @@ import { useTranslations } from "next-intl";
 import { Modal, cx } from "../common/widgets";
 import { ColourCell } from "../common/ColourCell";
 import { EmptyState } from "../common/EmptyState";
-import { Button, fieldClass, motion, NumberField, RowMenu, Select, StatusDot, Tag, transitionName, useSlidingList } from "../kit";
-import { StepperView } from "./ShopControlsView";
+import { Button, fieldClass, motion, NumberField, RowMenu, StatusDot, Tag, transitionName, useSlidingList } from "../kit";
+import { BuyButtons } from "../common/BuyButtons";
+import { BuyStepper } from "../common/BuyStepper";
+import { CutSelect } from "../common/CutSelect";
 import type { OrderingVM, OrderRowVM } from "./useOrdering";
 import s from "./ordering.module.css";
 
@@ -31,13 +33,9 @@ function Row({ row, slide, canEdit }: { row: OrderRowVM; slide: string; canEdit:
         </span>
       </span>
       <span className={s.actions}>
-        {canEdit && stepper && <StepperView n={stepper.n} unit={stepper.unit} step={stepper.step} label={stepper.label} disabled={false} onChange={stepper.onChange} bare boxed />}
-        {canEdit && size && (
-          <Select label={t("pieceToBuy")} value={size.value} onChange={size.onChange} testId="piece-size">
-            {size.choices.map((c) => <option key={c} value={c}>{c.replace("x", " × ")} {t("cm")}</option>)}
-          </Select>
-        )}
-        {canEdit && order && <Button variant="primary" size="sm" className={s.order} busy={order.busy} onClick={order.press} testId="order">{order.done && "✓ "}{tp("orderIt")}</Button>}
+        {canEdit && stepper && <BuyStepper n={stepper.n} unit={stepper.unit} step={stepper.step} label={stepper.label} onChange={stepper.onChange} />}
+        {canEdit && size && <CutSelect value={size.value} choices={size.choices} onChange={size.onChange} testId="piece-size" />}
+        {canEdit && order && <BuyButtons look="state" untitled className={s.order} onOrdered={order} />}
         {canEdit && receive && <Button variant="soft" size="sm" className={s.order} busy={receive.busy} onClick={receive.press} testId="received">{tp("received")}</Button>}
       </span>
       {canEdit && <RowMenu title={t("moreFor", { colour: item.label })} items={row.menu} />}

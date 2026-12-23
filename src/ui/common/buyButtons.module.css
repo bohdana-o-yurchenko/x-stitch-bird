@@ -1,0 +1,13 @@
+.get {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bought {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.bought:hover:not(:disabled) {
+  background: var(--accent2, var(--accent));
+}
