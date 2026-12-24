@@ -66,13 +66,13 @@ export const UK = { nav: ["Проєкти", "Статистика", "Мулін�
 export const EN = { nav: ["Projects", "Stats", "Floss", "Beads", "Fabrics", "App check"], mode: "stitcher", foot: ["пташечка is free software (AGPL-3.0)", "Source code", "Something went wrong?", "Privacy policy"], tabs: ["Projects", "Stash", "Stats", "Me"] };
 export const LONG = "Дуже довга назва вишивки — лелеки над озером", ST = "Лелеки над озером";
 export const FOCUS = [
-  { n: ST, m: "Panna", pic: "storks", pct: 95, done: "3 900", left: "≈ 1 день", lack: 4 },
+  { n: ST, m: "VDV", pic: "storks", pct: 95, done: "3 900", left: "≈ 1 день", lack: 4 },
   { n: LONG, m: "Dimensions", pic: "boat", pct: 0, done: "0", left: "≈ 11 днів", lack: 5 },
   { n: "Sampler 2", m: "Чарівна Мить", pct: 0, done: "0", left: "≈ 11 днів", lack: 5 },
 ];
 const r = (no, n, m, x = {}) => ({ no, n, m, left: "≈ 11 днів", lack: 5, pct: 0, ...x });
 export const GROUPS = [
-  { s: "Вишиваю", h: "першими отримують матеріали", n: 5, rows: [r(1, ST, "Panna", { pic: "storks", pct: 95, left: "≈ 1 день", lack: 4, star: 1 }), r(2, LONG, "Dimensions", { pic: "boat", star: 1 }), r(3, "Sampler 2", "Чарівна Мить", { star: 1 }), r(4, "Sampler 3", "Dimensions"), r(5, "Sampler 11", "Dimensions")] },
+  { s: "Вишиваю", h: "першими отримують матеріали", n: 5, rows: [r(1, ST, "VDV", { pic: "storks", pct: 95, left: "≈ 1 день", lack: 4, star: 1 }), r(2, LONG, "Dimensions", { pic: "boat", star: 1 }), r(3, "Sampler 2", "Чарівна Мить", { star: 1 }), r(4, "Sampler 3", "Dimensions"), r(5, "Sampler 11", "Dimensions")] },
   { s: "На паузі", h: "матеріали лишаються за ними", n: 1, rows: [r(6, LONG, "Чарівна Мить", { pic: "boat" })] },
   { s: "Заплановано", h: "наступні на старт", n: 1, rows: [r(7, "Sampler 5", "Dimensions")] },
   { s: "Зібрано", h: "матеріали відкладені", n: 1, rows: [r(8, "Sampler 6", "Чарівна Мить")] },

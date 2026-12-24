@@ -247,9 +247,9 @@ test("fabrics' filters together: a maker, a stash filter and a family — and Cl
 test("Projects grouped by status, by manufacturer and by readiness", async ({ page, context }) => {
   await account(context, {
     projects: [
-      project("group001", { name: "Owl", maker: "Panna", status: "active", needs: { threads: [th("310", "Black", "#000000", 2)], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true }, sources: { floss: "kit", beads: "kit" }, fabric: { from: "kit" } }),
+      project("group001", { name: "Owl", maker: "VDV", status: "active", needs: { threads: [th("310", "Black", "#000000", 2)], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true }, sources: { floss: "kit", beads: "kit" }, fabric: { from: "kit" } }),
       project("group002", { name: "Wren", maker: "Lanarte", status: "planned", needs: { threads: [th("321", "Red", "#C72B3B", 12)], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true } }),
-      project("group003", { name: "Tit", maker: "Panna", status: "planned" }),
+      project("group003", { name: "Tit", maker: "VDV", status: "planned" }),
     ],
   });
   await page.goto("/en/projects");

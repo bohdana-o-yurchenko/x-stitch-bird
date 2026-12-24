@@ -34,12 +34,12 @@ async function account(context: BrowserContext, lang: string, mode = "stitch", s
   const n = (en: string, uk: string) => (lang === "uk" ? uk : en);
   seed(server, "project", [
     project("bird0001", name, "planned", { patternId: "bird", sources: { floss: "stash", beads: "stash" }, fabric: { from: "stash" }, maker: n("Bohdana", "Богдана"), rank: 1 }),
-    project("storks01", n("Storks over the lake", "Лелеки над озером"), "active", { stitches: 41000, maker: "Panna", starred: true, started: Date.now() - 40 * DAY,
+    project("storks01", n("Storks over the lake", "Лелеки над озером"), "active", { stitches: 41000, maker: "VDV", starred: true, started: Date.now() - 40 * DAY,
       checklist: [{ id: "chk:frame001", text: n("Frame 30 × 40", "Рамка 30 × 40"), got: false }] }),
     project("owls0001", n("Winter owls", "Зимові сови"), "active", { stitches: 18600, maker: "Dimensions", started: Date.now() - 20 * DAY }),
     project("wreath01", n("Christmas wreath", "Різдвяний вінок"), "kitting", { stitches: 8100, maker: n("Bohdana", "Богдана"), rank: 2 }),
     project("sampler1", n("Alphabet sampler", "Абетка-семплер"), "wish", { stitches: 15400, maker: "Lanarte" }),
-    project("fox00001", n("Fox in the snow", "Лис у снігу"), "done", { stitches: 9800, maker: "Riolis", started: Date.now() - 120 * DAY, finished: Date.now() - 5 * DAY }),
+    project("fox00001", n("Fox in the snow", "Лис у снігу"), "done", { stitches: 9800, maker: "VDV", started: Date.now() - 120 * DAY, finished: Date.now() - 5 * DAY }),
   ]);
   const per = [900, 600, 1200, 0, 400, 800, 1100, 700, 950, 300, 1250, 640, 0, 880, 760, 1020, 500, 930, 610, 1150];
   seed(server, "progress", [...days("storks01", per.filter(Boolean)), ...days("owls0001", [300, 500, 450, 600, 380, 520])]);

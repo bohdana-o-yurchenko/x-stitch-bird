@@ -24,7 +24,7 @@ const PHOTO = readFileSync(fixture("underlay.png"));
 /** As the app names a picture: by its bytes. */
 const PHOTO_ID = `img:${createHash("sha256").update(PHOTO).digest("hex").slice(0, 32)}`;
 const base = {
-  image: PHOTO_ID, sources: { floss: "stash", beads: "stash" }, overrides: {}, extra: {}, fabric: { from: "kit" }, maker: "Panna",
+  image: PHOTO_ID, sources: { floss: "stash", beads: "stash" }, overrides: {}, extra: {}, fabric: { from: "kit" }, maker: "VDV",
   needs: { threads: [need("310", "Black", "#000000"), need("321", "Red", "#C72B3B"), need("3846", "Light Bright Turquoise", "#06E3E6")], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 40 }, manual: true },
 };
 const stitching = { ...base, id: "project:share001", name: "Storks over the lake", status: "active", stitches: 4100, starred: true, started: AT - 40 * DAY, created: AT - 60 * DAY };

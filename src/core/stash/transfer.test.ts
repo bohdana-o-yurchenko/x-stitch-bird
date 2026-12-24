@@ -4,7 +4,7 @@ import { BEAD_CATALOGUES } from "../catalog/catalog";
 import { emptyBead, emptyThread, stashId } from "./stash";
 import { countByKind, parseStashCsv, readCsv, stashToCsv } from "./transfer";
 
-const known = { threads: [{ id: "custom:a1", kind: "thread" as const, brand: "Gamma", code: "0105", name: "Mint", hex: "#9fd" }], fabrics: [] };
+const known = { threads: [{ id: "custom:a1", kind: "thread" as const, brand: "Madeira", code: "0099", name: "Mint", hex: "#9fd" }], fabrics: [] };
 const fabric = FABRICS[0]!;
 const preciosa = BEAD_CATALOGUES.Preciosa![0]!;
 
@@ -35,7 +35,7 @@ describe("the stash as a file (BACKLOG)", () => {
   });
 
   it("a file made by hand: Ukrainian headers, semicolons, decimal commas, no kind (the page's), no id", () => {
-    const csv = "Бренд;Номер;Мотки;Метри\nDMC;310;2;\ndmc;blanc;1,5;\n;3865;1;\nGamma;105;3;\nDMC;99999;1;\nDMC;310;x;";
+    const csv = "Бренд;Номер;Мотки;Метри\nDMC;310;2;\ndmc;blanc;1,5;\n;3865;1;\nMadeira;99;3;\nDMC;99999;1;\nDMC;310;x;";
     const r = parseStashCsv(csv, known, "thread");
     expect(r.items.find((i) => i.ref === "dmc:310")).toMatchObject({ skeins: 2 });
     expect(r.items.find((i) => i.ref === "dmc:White")).toMatchObject({ skeins: 1, metres: 4 });

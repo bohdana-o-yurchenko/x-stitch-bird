@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { byDesigner, searchDesigns, sortDesigns } from "./designList";
 
 const d = (name: string, updatedAt: number, designer?: string) => ({ name, updatedAt, ...(designer !== undefined && { designer }) });
-const list = [d("Wren", 1, "Panna"), d("owl", 3), d("Stork", 2, " Panna "), d("Bird", 4, "Alisena")];
+const list = [d("Wren", 1, "VDV"), d("owl", 3), d("Stork", 2, " VDV "), d("Bird", 4, "Alisena")];
 const names = (l: { name: string }[]) => l.map((p) => p.name);
 
 describe("My designs' list", () => {
   it("searches the name and the designer, whatever the case", () => {
     expect(names(searchDesigns(list, "  OW "))).toEqual(["owl"]);
-    expect(names(searchDesigns(list, "panna"))).toEqual(["Wren", "Stork"]);
+    expect(names(searchDesigns(list, "vdv"))).toEqual(["Wren", "Stork"]);
     expect(names(searchDesigns(list, " "))).toEqual(names(list));
     expect(searchDesigns(list, "heron")).toEqual([]);
   });
@@ -25,7 +25,7 @@ describe("My designs' list", () => {
     const groups = byDesigner(list, "No designer");
     expect(groups.map((g) => [g.key, g.title, names(g.items)])).toEqual([
       ["Alisena", "Alisena", ["Bird"]],
-      ["Panna", "Panna", ["Wren", "Stork"]],
+      ["VDV", "VDV", ["Wren", "Stork"]],
       ["—", "No designer", ["owl"]],
     ]);
   });

@@ -21,7 +21,7 @@ const { pattern } = parsePattern(JSON.parse(readFileSync(fixture("1.json"), "utf
 
 const need = (code: string, name: string, hex: string, metres: number) => ({ ref: `dmc:${code}`, brand: "DMC", code, name, hex, metres });
 const project = {
-  id: "project:look0001", name: "Storks over the lake", status: "active", maker: "Panna", stitches: 4100, starred: true,
+  id: "project:look0001", name: "Storks over the lake", status: "active", maker: "VDV", stitches: 4100, starred: true,
   started: AT - 40 * DAY, created: AT - 60 * DAY, sources: { floss: "stash", beads: "stash" }, overrides: {}, extra: {}, fabric: { from: "stash" },
   needs: {
     threads: [need("310", "Black", "#000000", 20), need("321", "Red", "#C72B3B", 12), need("3846", "Light Bright Turquoise", "#06E3E6", 8)],

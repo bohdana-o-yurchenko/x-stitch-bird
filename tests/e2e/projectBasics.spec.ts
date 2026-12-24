@@ -45,9 +45,9 @@ const create = async (page: Page) => {
 test("a project by hand: in the list and in the account, with its maker; finished before, with both dates", async ({ page, context }) => {
   const server = await account(context);
   await page.goto("/en/projects");
-  await newByHand(page, "Autumn sampler", "Riolis");
+  await newByHand(page, "Autumn sampler", "VDV");
   await create(page);
-  await expect.poll(() => stored(server, "project")).toMatchObject([{ name: "Autumn sampler", maker: "Riolis", status: "wish" }]);
+  await expect.poll(() => stored(server, "project")).toMatchObject([{ name: "Autumn sampler", maker: "VDV", status: "wish" }]);
   await page.goto("/en/projects");
   await expect(page.getByText("Autumn sampler").first()).toBeVisible();
 
