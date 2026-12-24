@@ -10,10 +10,11 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - P: six themes stay, single colours may shift; **fonts change**, with Ukrainian letters ⇒ replaces D "DM Sans / Fraunces".
 - **23 Dec:** the terracotta theme (3830) goes; **937 is the default**, 550 its dark pair; the directions are drawn in both ⇒ replaces P "six themes stay". Not built.
 - **24 Dec: direction A (today, refined) is chosen; B (the thread organiser) is dropped** ⇒ replaces 23 Dec "A and B go on". C (the paper chart) stopped on 23 Dec. Rounds 2 and 3 are kept in `redesign-directions/`, not on the canvas.
+- **24 Dec: the look is elevated: flat, one tone, soft separation, more compact, a new font, quiet motion.** The directions are in [redesign-style.md](redesign-style.md); the canvas page "Main design, elevated" is the inspiration, not a specification. Its colours are not decided; themes differ only in colours. Small crisp corners were tried and rejected. Not applied to the other screens yet.
 - P: no new features; looks, layout and wording only.
 - P: web and phone drawn together, built in turn (shared → web → phone); editor redesigned too, last.
 - D: 100 % parity on the stitching side; no editor, My designs, Special stitches or Check on phone / tablet.
-- D: one column, 16 px margins, cards `--radius-lg`, serif section titles.
+- D: one column, 16 px margins, cards `--radius-lg`, ~~serif section titles~~ (24 Dec: the new font, bolder, see redesign-style.md).
 - D: tap targets ≥ 48 px; main action in the thumb zone or the bar's ＋.
 - D: rows = picture left, two lines, one trailing control.
 - D: tables → stacked cards; menus → action sheets; dialogs → sheets with a grab handle.
@@ -108,11 +109,21 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - C: fix the "Reset this device…" layout.
 - C: **OPEN on the canvas** — Delete account needs the web's confirmation (type the account's email); not drawn yet.
 
+## My designs
+
+- **24 Dec:** on the laptop three designs are in focus, not one; ~~list rows have columns for size, colours and date~~ a list row is the
+  name with one small line of facts under it, its colours on the right (approved).
+- **24 Dec:** the three focus cards have no border: space with a short thin line in the middle separates them, and ⋯ stands right
+  after "Продовжити" (approved; rules in redesign-style.md, 1.2).
+- **24 Dec:** the working pages have no footer; the source code, support and privacy links are in the ☰ menu.
+
 ## Editor
 
 - **24 Dec** (batch 8): the view and zoom box always floats at the bottom right of the chart, as today; never in the top bar.
 - **24 Dec** (batch 8): the bar under the chart is thin and follows today's: one line, 30 px.
-- **OPEN** — on "Open choices": the tools in the top bar (one bar); saying "already in the key" without the warning.
+- **24 Dec:** the toolbar is adaptive, as today (`useStacked`): in the top bar when it fits there with the design's name still readable (140 px or more), else in a row of its own over the chart; when the chart is narrower than the tools, that row goes across the whole window. Both drawings are correct ⇒ replaces OPEN. It depends on the window's width, not on the length of the name.
+- **OPEN** — on "Open choices": saying "already in the key" without the warning.
+- C, **24 Dec** (batch 8): "Чим малюю" shows the chosen tool's shortcut next to its name, as today; not while a tool is only held.
 - **24 Dec** (batch 8): what to add to the key is one row of icons, the chosen one says its name (idea 1); the other options are kept on "Open choices".
 - **24 Dec** (batch 8): "Find a blend for a colour" stays, folded at the bottom of the blend form (ED25).
 

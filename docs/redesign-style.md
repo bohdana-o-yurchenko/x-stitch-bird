@@ -1,0 +1,107 @@
+# Redesign: style directions
+
+Approved 24 Dec 2026. For whoever restyles the rest of the redesign: laptop, phone and tablet, all themes.
+
+**The reference** is the canvas page [Main design, elevated](https://claude.ai/artifact/XhzwGFQi8cVNEXc7E2Wo7y#page-elevated),
+rows 937 and 550: the editor, My designs as a list, the key form. **It is an inspiration, not a specification.** Section 1 is what
+to follow: rules the user approved. Section 2 is how the reference did it: a starting point, change it where a screen needs something else.
+
+What was liked: flat and fresh; no white fill on the page; air, but not too much.
+
+This is about styling and motion. Places, content and wording stay as in [redesign-decisions.md](redesign-decisions.md); no
+new features.
+
+## 1. Rules
+
+General ones first, then the approved parts one by one (1.2). They hold for every page, panel, dialog and theme.
+
+### 1.1 General
+
+1. **One tone.** The page, side panel, cards and rows share the page's colour. No white or near-white area behind rows,
+   cards or panels, and no panel darker than the page. Only small floating things (a menu, the zoom box) may be lighter.
+2. **Flat.** No gradients, inner shadows or shine. **Themes differ only in colours**: the same shapes, sizes, lines, shadows
+   and motion in each; no style rule names a theme.
+3. **Soft separation.** Space first, then a short thin line, then a thin edge with a soft shadow (pictures, floating things,
+   the side panel). No hard or full-width lines, no box round every item. If space already separates two things, leave the
+   line out.
+4. **Sections are obvious.** A header is clearly bolder than the text under it, and every section starts the same way in
+   panels, dialogs and pages.
+5. **Compact, with air.** Smaller text, controls and rows than the main design; the space saved goes around sections, not
+   inside every row. Neither "too big and empty" nor "no air".
+6. **Few colours, low contrast between areas.** One accent, never black; one strong button per area, the rest quiet. The
+   embroidery is the most colourful thing on the screen.
+7. **One look for "chosen".** The same soft accent tint for whatever is chosen: a key row, a floss, the active tool, the open
+   section, the view. Only the chosen item is tinted, never the strip behind the choices.
+8. **Rounded corners stay**, as in section 2.
+9. **A font with character.** Modern and friendly, full Ukrainian (і ї є ґ), numbers of equal width.
+10. **Motion you don't notice.** Things glide to their new place, leave faster than they arrive, and never delay drawing,
+    typing or shortcuts. No effect that draws attention to itself. Reduced motion is respected.
+11. **Readable.** Text at least 4.5:1 in every theme. Touch targets stay 48 px.
+
+### 1.2 Approved parts
+
+- **Lists** have no frame and no fill: the rows lie straight on the page or panel. Lists in the same place share edges, sample
+  size, text start and dividers (the key and the floss to choose from). A divider is short: it starts where the text starts and
+  stops before the edge; it's hidden beside the chosen row and the one under the mouse.
+- **A row of designs** is a picture, the name with one small line of facts under it, the design's colours as a strip on the
+  right, and ⋯. Not a column for each fact ("bland"). Columns are for real tables of numbers (the shopping list).
+- **Cards** (three designs in focus) have no border and no fill. The picture is the only object; name, facts, colour strip and
+  buttons lie on the page. **Space with a short thin line in the middle separates one card from the next**; space alone wasn't
+  enough.
+- **⋯ stands beside what it belongs to**: on a card right after "Продовжити", never at the far edge next to another card.
+- **Buttons on the cards**: only the first card has the filled button; the others have "Продовжити →" as accent text.
+- **Under the mouse or with keyboard focus** a row or card gets a soft background, and its colour strip grows by 6 px. On a
+  card the picture also rises 3 px. The text and the neighbours stay where they are.
+- **A tool's options are one thing**: the brush sizes sit together in one soft outline; the chosen one is smaller than the tool
+  itself.
+- **Колір · Обидва · Символи**: the chosen view has the "chosen" tint; no coloured strip behind the three.
+- **The drawing tools adapt**: in the top bar when they fit, else in a row of their own, as in the app today (board "the tools
+  adapt to the window").
+- **"Чим малюю"** shows the chosen tool's shortcut next to its name.
+- **Working pages have no footer.** Its links (source code, support, privacy) are in the ☰ menu.
+
+**Tried and rejected:** hairlines everywhere, animated sewing round the selection (look A); many tones and high contrast
+(look B); light and shadow relief, "feels old" (look C); a black accent; whitish cards under rows; a dark sage side panel;
+gradients, "dated and ugly"; the font Geist, "very basic"; small crisp corners (3–6 px), "like a bank app": the corners stay
+as rounded as in section 2; a column for each fact in a list row; cards with a border, and cards with only space between them;
+a frame round a list; a coloured strip behind a view switch; a footer on working pages.
+
+## 2. How the reference did it (laptop)
+
+| | Main design | Reference |
+|---|---|---|
+| Font | Ysabeau Office | Onest; the name пташечка stays in Nunito |
+| Text | 18 px, small 16 / 14 | 15 px, small 14 / 13 |
+| Section headers | 20–26 px, light | 17–19 px, weight 600 |
+| Controls | 40 px, small 32 | 34 px, small 30 |
+| Rows | key 56, list 80, table 48 px | key 44, floss to choose 40, My designs 68, table 34 px |
+| Corners | cards 18 px, buttons 10 | pictures and panels 16 px, buttons 11 |
+| Row dividers | full width | 1 px, from where the text starts, stopping before the edge; hidden beside the selected or hovered row |
+| Fields | white or sage, depending on the place | one soft tone of the page everywhere, no outline until hover or focus |
+| Motion | 120–320 ms, lists jump | 90–200 ms: the selection slides, neighbours glide, removed rows fade out |
+
+Sizes of the focus cards: picture 142 px, 56 px between cards with a 1 px line in the middle (14 px shorter than the card at each
+end), colour strip 10 px high and at most 220 px wide (20 px high in a list row).
+
+The code: `elevated.css` and the `EL-*` files on the canvas. The CSS overrides `kit.css` inside `.el`, so read it for values;
+don't copy its selectors. Its gradient syntax mostly draws the 1 px lines.
+
+## 3. Colours: not part of this
+
+The reference's greens belong to one theme. Don't carry its colour values to other themes or treat them as decided. Apply
+the rules (one tone, flat, the accent tint only on what is chosen, 4.5:1) with each theme's own colours.
+
+## 4. Not drawn yet
+
+- **The other themes**: only 937 and 550 are drawn; the rest need only their colours.
+- **Phone and tablet**: the sizes above are for laptop. Try one phone screen first and show it.
+- **Everything else**: other pages, dialogs over the page, menus, toasts, loading, empty and error states.
+
+## 5. How to apply it
+
+- Start with the shared parts (`kit.css`, pages Foundations, Parts, Shared screen pieces), then go screen by screen. A
+  change that suits every screen goes into the part, not the screen.
+- Leave the pages "Look trial", "Main design, elevated" and "Elevated, crisp corners" (rejected) as they are, for comparison, and never edit or delete
+  `S8-key-kind-ideas`.
+- Look at each screen, laptop and phone, light and dark, against section 1 before showing it. Record new decisions in
+  `redesign-decisions.md`.
