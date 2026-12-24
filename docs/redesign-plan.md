@@ -123,9 +123,11 @@ Don't draw anything else. Finish by telling me which you would pick and why.
 **You check:** pick one, or "B with A's lists". Then nobody re-opens it.
 
 ### Step 3 — Shared parts
+
 ```text
 Read docs/redesign-plan.md, docs/redesign-decisions.md, CLAUDE.md §1–5, src/app/globals.css, src/ui/kit/index.ts.
-Do step 3, "Shared parts", in the direction I picked: <A / B / C and my notes>.
+https://claude.ai/artifact/XhzwGFQi8cVNEXc7E2Wo7y#page-04978a846752 
+Do step 3, "Shared parts", in the direction I picked: A · Today's layout, refined 
 
 On the same canvas:
 1. Page "Foundations": a type scale of at most 8 sizes, a spacing scale, radii, shadows, icon sizes, and the colours for
