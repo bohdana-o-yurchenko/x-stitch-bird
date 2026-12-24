@@ -9,7 +9,7 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - P: redesign on branch `redesign`; `dev` stays releasable.
 - P: six themes stay, single colours may shift; **fonts change**, with Ukrainian letters ⇒ replaces D "DM Sans / Fraunces".
 - **23 Dec:** the terracotta theme (3830) goes; **937 is the default**, 550 its dark pair; the directions are drawn in both ⇒ replaces P "six themes stay". Not built.
-- **23 Dec:** directions A (today, refined) and B (the thread organiser) go on; C (the paper chart) stops. In B: no round hoops. Round 2 is kept in `redesign-directions/`.
+- **24 Dec: direction A (today, refined) is chosen; B (the thread organiser) is dropped** ⇒ replaces 23 Dec "A and B go on". C (the paper chart) stopped on 23 Dec. Rounds 2 and 3 are kept in `redesign-directions/`, not on the canvas.
 - P: no new features; looks, layout and wording only.
 - P: web and phone drawn together, built in turn (shared → web → phone); editor redesigned too, last.
 - D: 100 % parity on the stitching side; no editor, My designs, Special stitches or Check on phone / tablet.
@@ -34,7 +34,7 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 
 ## Projects
 
-- **24 Dec: batch 1 (Projects, New project) approved.** Canvas page "1 Projects, New project". The rest is drawn without a stop after each batch: 2 (a project), 3 (floss, beads, fabrics), 4 (stats, sharing), 5 (account, sync, sign-in), 6 (designs, stitches, app check), 7 (landing, help, admin), 8 (the editor: menus, chart, side panel, key, tips) and 9 (the editor's dialogs) are on the canvas, not reviewed yet.
+- **24 Dec: batch 1 (Projects, New project) approved.** Canvas page "1 Projects, New project". The rest is drawn without a stop after each batch: 2 (a project), 3 (floss, beads, fabrics), 4 (stats, sharing), 5 (account, sync, sign-in), 6 (designs, stitches, app check), 7 (landing, help, admin), 8 (the editor: menus, chart, side panel, key, tips) and 9 (the editor's dialogs) are on the canvas, not reviewed yet. Each screen has one home: the canvas page of its number; My designs is on "6 Designs, stitches, check", the main editor and the key form on "8 Editor", what isn’t decided on "Open choices".
 - C: ★ and "Put in focus" are one thing: called **In focus** everywhere, no separate item.
 - C: group options: status, readiness, manufacturer.
 - **24 Dec** (batch 1): by readiness goes from ready to not: Everything's there → Missing something (fewest first) → Materials unknown → Finished ⇒ replaces today's order (missing first).
@@ -90,7 +90,7 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - C: no saved filters in the Filters sheet ⇒ replaces D "Filters sheet (… presets)"; the web's presets are for new patterns only.
 - C: no extra "1 skein" button beside − / +.
 - C: stash controls add and subtract skeins **and** metres, without opening the card.
-- C: **OPEN** — the amount control: A–D rejected as not enough, E / F / G / H offered. P: redrawn in step 3, one recommended.
+- C: **OPEN** — the amount control: A–D rejected as not enough, E / F / G / H offered. P: redrawn in step 3, one recommended. Canvas page "Open choices": three variants and six ideas.
 - C/D: colour sheet has no stepper: "Add to shopping list" and "Ordered 1 skein", as on the web.
 - C/D/S106: one free-form autosaved note per floss / bead / fabric, web too, edited only in the side card / sheet ⇒ S106 adds: also a grey line in Stash and Ordering rows, replaces C/D "nowhere else".
 - C: no "In my patterns" in stitcher mode.
@@ -112,6 +112,8 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 
 - **24 Dec** (batch 8): the view and zoom box always floats at the bottom right of the chart, as today; never in the top bar.
 - **24 Dec** (batch 8): the bar under the chart is thin and follows today's: one line, 30 px.
+- **OPEN** — on "Open choices": the tools in the top bar (one bar); saying "already in the key" without the warning.
+- **24 Dec** (batch 8): what to add to the key is one row of icons, the chosen one says its name (idea 1); the other options are kept on "Open choices".
 - **24 Dec** (batch 8): "Find a blend for a colour" stays, folded at the bottom of the blend form (ED25).
 
 ## Project rules already in force (S105)

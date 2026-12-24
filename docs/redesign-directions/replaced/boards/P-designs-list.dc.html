@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>My designs: List</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./kit.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ysabeau+Office:wght@400..700&amp;family=Nunito:wght@800&amp;display=swap">
+</helmet>
+<div class="k" data-theme="937" style="position: relative; width: 100%; min-height: 1000px; padding: 0 48px 24px; display: flex; flex-direction: column"><div style="max-width: 1344px; width: 100%; margin: 0 auto; flex: 1"><dc-import name="PageBar" mode="design" hint-size="100%,72px"></dc-import><main style="margin-top: 16px"><h1 class="sr">Мої дизайни</h1>
+<div style="width: 520px"><dc-import name="TopCard" pic="tit" at="50% 50%" title="Синичка" facts="Ш 60 × В 60 стібків, 12 кольорів" sub="Змінено вчора" act="Продовжити" on-more="{{ moreTop }}" hint-size="520px,176px"></dc-import></div>
+<div style="position: relative; margin: 48px 0 20px"><dc-import name="ListHead" title="Усі дизайни" count="{{ count }}" search="Пошук дизайнів" add="+ Новий" sort="{{ sortName }}" view="{{ view }}" on-sort="{{ openSort }}" on-search="{{ find }}" on-view="{{ turn }}" on-add="{{ openNew }}" hint-size="100%,40px"></dc-import></div>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="1"><sc-if value="{{ g.name }}" hint-placeholder-val="{{ false }}"><h2 class="t-xl" style="margin: 24px 0 12px">{{ g.name }} <span class="muted lgt">{{ g.n }}</span></h2></sc-if><sc-if value="{{ gallery }}" hint-placeholder-val="{{ true }}"><div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 24px"><sc-for list="{{ g.items }}" as="r" hint-placeholder-count="5"><div style="position: relative"><dc-import name="Tile" pic="{{ r.pic }}" ratio="1/1" title="{{ r.title }}" sub="{{ r.ago }}" hint-size="249px,300px"></dc-import><span style="position: absolute; right: -8px; bottom: 0"><dc-import name="IconButton" icon="dots" label="{{ r.more }}" on-press="{{ r.menu }}" hint-size="40px,40px"></dc-import></span></div></sc-for></div></sc-if><sc-if value="{{ list }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ g.items }}" as="r" hint-placeholder-count="5"><dc-import name="ListRow" pic="{{ r.pic }}" plain="{{ true }}" title="{{ r.title }}" sub="{{ r.line }}" on-more="{{ r.menu }}" hint-size="100%,80px"></dc-import></sc-for></sc-if></sc-for>
+<sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><dc-import name="Placeholder" small="{{ true }}" title="Нічого не знайдено" note="Спробуйте інший запит." act="" hint-size="100%,120px"></dc-import></sc-if></main></div>
+<footer class="muted sm r" style="justify-content: center; gap: 24px; padding-top: 32px"><span>пташечка — вільне ПЗ (AGPL-3.0)</span><a href="#">Вихідний код</a><a href="#">Щось пішло не так?</a><a href="#">Політика конфіденційності</a></footer>
+<sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Закрити" onClick="{{ close }}" style="position: absolute; inset: 0; width: 100%; border: 0; background: none"></button><div class="in" style="{{ place }}"><dc-import name="Menu" items="{{ items }}" on-pick="{{ pick }}" hint-size="300px,240px"></dc-import></div></sc-if>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="in" style="position: fixed; left: 0; right: 0; bottom: 24px; display: flex; justify-content: center"><dc-import name="Toast" text="{{ toast }}" on-act="{{ undo }}" hint-size="380px,52px"></dc-import></div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  state = { view: "list", q: "", sort: "recent", menu: null, gone: [], toast: "" };
+  componentWillUnmount() { clearTimeout(this.t); }
+  say(toast, undo) { clearTimeout(this.t); this.undo = undo; this.setState({ toast, menu: null }); this.t = setTimeout(() => this.setState({ toast: "" }), 6000); }
+  renderVals() {
+    const L = [{"id":1,"pic":"tit","title":"Синичка","by":"","t":5,"ago":"вчора","line":"Ш 60 × В 60 стібків, 12 кольорів, змінено вчора"},{"id":2,"pic":"storks","title":"Лелеки над озером","by":"VDV","t":4,"ago":"2 дні тому","line":"VDV, Ш 120 × В 160 стібків, 24 кольори, змінено 2 дні тому"},{"id":3,"pic":"boat","title":"Човен і лелека","by":"VDV","t":3,"ago":"3 дні тому","line":"VDV, Ш 90 × В 120 стібків, 18 кольорів, змінено 3 дні тому"},{"id":4,"pic":"none","title":"Зимова сова","by":"","t":2,"ago":"тиждень тому","line":"Ш 80 × В 100 стібків, 14 кольорів, змінено тиждень тому"},{"id":5,"pic":"none","title":"Волове очко","by":"","t":1,"ago":"місяць тому","line":"Ш 50 × В 50 стібків, 9 кольорів, змінено місяць тому"}], st = this.state, SORT = [["recent", "Нещодавні"], ["name", "За назвою"], ["designer", "За дизайнером"]], m = st.menu;
+    const list = L.filter((r) => !st.gone.includes(r.id) && (r.title + r.by).toLowerCase().includes(st.q.toLowerCase())).sort((a, b) => st.sort === "recent" ? b.t - a.t : a.title.localeCompare(b.title, "uk")).map((r) => ({ ...r, more: "Ще для «" + r.title + "»", menu: (e) => this.open("design", r, e) }));
+    this.open = (kind, r, e) => { const b = e && e.currentTarget ? e.currentTarget.getBoundingClientRect() : { right: 1392, bottom: 390 }; this.setState({ menu: { kind, r, x: Math.max(16, b.right - 300), y: b.bottom + 4 > 720 ? b.top - 330 : b.bottom + 4 } }); };
+    const names = [...new Set(list.map((r) => r.by))].sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1) || a.localeCompare(b, "uk"));
+    const DM = (top) => [...(top ? [] : [{ label: "Відкрити" }, { sep: 1 }]), { label: "Почати проєкт…" }, { sep: 1 }, { label: "Завантажити .xbird" }, { label: "Перейменувати…" }, { label: "Дублювати", id: "copy" }, { label: "Референси…" }, { sep: 1 }, { label: "Видалити…", danger: 1, id: "del" }];
+    return { view: st.view, gallery: st.view === "gallery", list: st.view === "list", count: list.length, none: !list.length, groups: st.sort === "designer" ? names.map((n) => { const items = list.filter((r) => r.by === n); return { name: n || "Без дизайнера", n: items.length, items }; }) : [{ name: "", n: 0, items: list }], sortName: SORT.find((x) => x[0] === st.sort)[1],
+      find: (q) => this.setState({ q }), turn: (view) => this.setState({ view }), openSort: (e) => this.open("sort", null, e), openNew: (e) => this.open("new", null, e), moreTop: (e) => this.open("top", L[0], e), close: () => this.setState({ menu: null }), menu: !!m, place: m ? "position: absolute; width: 300px; left: " + m.x + "px; top: " + m.y + "px; --menu: 300px" : "",
+      items: !m ? [] : m.kind === "sort" ? SORT.map(([id, label]) => ({ label, id, on: id === st.sort })) : m.kind === "new" ? [{ label: "Порожній дизайн" }, { label: "З фото…" }, { label: "З файлу .oxs чи .xsd…" }, { label: "З PDF-схеми…" }, { sep: 1 }, { label: "Відкрити робочий файл .xbird…" }] : DM(m.kind === "top"),
+      pick: (i) => { if (m.kind === "sort") this.setState({ sort: i.id, menu: null }); else if (i.id === "del") { const old = st.gone; this.setState({ gone: [...old, m.r.id] }); this.say("«" + m.r.title + "» видалено", () => this.setState({ gone: old, toast: "" })); } else this.setState({ menu: null }); }, toast: st.toast, undo: () => { clearTimeout(this.t); if (this.undo) this.undo(); } };
+  }
+}
+</script>
+</body>
+</html>
