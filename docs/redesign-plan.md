@@ -38,8 +38,7 @@ Good as a record of decisions, not as the design to build:
   leftovers after), the colour and fabric sheets (notes).
 - **Not drawn**: the Beads list, sign-in, Received, the congratulations, start, help, support, privacy, "open on a laptop",
   dark theme, empty / loading / error states. Nothing of the web.
-- **Two comments still open**: the stash amount control (variants E · F · G · H, see R7) and the
-  confirmation for deleting an account.
+- **One comment still open**: the confirmation for deleting an account. (The stash amount control is decided, see R7.)
 
 ---
 
@@ -53,7 +52,7 @@ Good as a record of decisions, not as the design to build:
 | R4 | May the redesign add features? | **No.** Looks, layout and wording only; ideas go to a separate list. Invented features cost a lot of review time last round | **no new features** |
 | R5 | Web and phone: together or in turn? | **Drawn together, built in turn**: shared parts → web → phone | yes |
 | R6 | The editor too? | **Yes, last**: it has the most surfaces and gains the least | yes |
-| R7 | The stash amount control: E, F, G or H? | Pick on the old canvas, or ask for it again in step 3 | **Not known yet**: step 3 draws it again in the new look, to try on a phone, with one recommended |
+| R7 | The stash amount control: E, F, G or H? | Pick on the old canvas, or ask for it again in step 3 | **24 Dec: idea 5, "Press, slide, let go", for now** (elevated canvas, page "Open choices") |
 
 ---
 
@@ -165,13 +164,13 @@ Fill in the design columns of the inventory. Finish with what you left out or ar
 ```
 After your comments:
 ```text
-Read the open comments on <canvas link>. Do each one. If one touches a shared part, change the part, not the screen, and
+Read docs/redesign-style.md and the open comments on <canvas link>. Do each one. If one touches a shared part, change the part, not the screen, and
 name the screens it changed. Add every decision to docs/redesign-decisions.md. Reply under each comment; leave resolving to me.
 ```
 
 ### Step 5 — Critique (after batch 3, and at the end)
 ```text
-You haven't seen this design before. Read docs/redesign-decisions.md and look at every page of <canvas link>.
+You haven't seen this design before. Read docs/redesign-decisions.md and look at every page of https://claude.ai/artifact/SnQaf8Ku5vDJ8y572ebYPm#page-34bd8a3ef288.
 Don't change anything. Give me the 15 worst problems, most serious first: things a stitcher can't find or would tap by
 mistake, the same thing drawn two ways, too much on one screen, weak hierarchy, unreadable text, a phone screen that is
 only a squeezed laptop one. For each: where, why it matters, the fix. Then three things to remove.

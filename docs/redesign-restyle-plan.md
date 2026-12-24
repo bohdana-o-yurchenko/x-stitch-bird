@@ -5,6 +5,7 @@ the same pages. The [canvas before it](https://claude.ai/artifact/XhzwGFQi8cVNEX
 
 - Answers: Q1 the rounded "Main design, elevated" (crisp corners rejected); Q2 tint = a choice, underline = where you are; Q3 the phone sizes as in §3.
 - Also taken from the reference: the three focus cards with vertical lines between them (now on every My designs board), and no footer on working pages.
+- Decided later (24–25 Dec): [redesign-decisions.md](redesign-decisions.md) wins over this plan; e.g. the footer stays only on the landing.
 - Not copied: Look trial, Main design elevated, Elevated crisp corners. So step 1 (protecting them) fell away.
 - The editor boards show the tools in the top bar (it adapts, decided 24 Dec), so the chart starts higher.
 - My designs opens on the list, as in the reference; the gallery is one press away.
