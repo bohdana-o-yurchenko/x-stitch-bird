@@ -10,7 +10,8 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - P: six themes stay, single colours may shift; **fonts change**, with Ukrainian letters ⇒ replaces D "DM Sans / Fraunces".
 - **23 Dec:** the terracotta theme (3830) goes; **937 is the default**, 550 its dark pair; the directions are drawn in both ⇒ replaces P "six themes stay". Not built.
 - **24 Dec: direction A (today, refined) is chosen; B (the thread organiser) is dropped** ⇒ replaces 23 Dec "A and B go on". C (the paper chart) stopped on 23 Dec. Rounds 2 and 3 are kept in `redesign-directions/`, not on the canvas.
-- **24 Dec: the look is elevated: flat, one tone, soft separation, more compact, a new font, quiet motion.** The directions are in [redesign-style.md](redesign-style.md); the canvas page "Main design, elevated" is the inspiration, not a specification. Its colours are not decided; themes differ only in colours. Small crisp corners were tried and rejected. Not applied to the other screens yet.
+- **24 Dec: the look is elevated: flat, one tone, soft separation, more compact, a new font, quiet motion.** The directions are in [redesign-style.md](redesign-style.md); the canvas page "Main design, elevated" is the inspiration, not a specification. Its colours are not decided; themes differ only in colours. Small crisp corners were tried and rejected. Applied to every screen on a copy: [redesign, elevated](https://claude.ai/artifact/SnQaf8Ku5vDJ8y572ebYPm); the canvas before it stays as it was. Not reviewed yet.
+- **24 Dec: a tint is a choice** (a view, a filter, a row, a tool); **an underline is where you are** (the top bar, a project's tabs).
 - P: no new features; looks, layout and wording only.
 - P: web and phone drawn together, built in turn (shared → web → phone); editor redesigned too, last.
 - D: 100 % parity on the stitching side; no editor, My designs, Special stitches or Check on phone / tablet.
@@ -20,6 +21,8 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - D: tables → stacked cards; menus → action sheets; dialogs → sheets with a grab handle.
 - D: numbers in `tabular-nums`; status is a coloured tag with the web's words.
 - C/D: every "+ Create new" dropdown of the web can create on the phone too (pick-or-create sheet).
+- C, **24 Dec** (elevated canvas): **a brand input is always a dropdown that can add a new one** ("Додати бренд «…»" when what's typed isn't there); the same for series. One part, `BrandField`, also for manufacturers and fabrics. A filter ("Усі бренди") stays a plain dropdown. In the app, naming a brand in the key and in "Що в цій схемі", and renaming a brand, are still plain text fields. Open: on the phone the list is drawn under the field, not as the sheet above.
+- C, **24 Dec** (elevated canvas): **a label and its options are one part, `Choice`.** Drawn: settings on one line, label left, options right; the label above, bold, among fields or when a line is too narrow. Never a small grey label over the options.
 
 ## Navigation and gestures
 
@@ -48,6 +51,10 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - **24 Dec** (batch 1): on the laptop "+ today" on a focus card opens a small panel (crosses or %, +10 +100 +500), not a field on the card.
 - **24 Dec** (batch 1): a row's ↑ ↓ are in its ⋯ menu; dragging stays.
 - **24 Dec** (batch 1): "From my stash" in New project: the laptop types the colours in the dialog, the phone only says it's done on the project's page.
+- C, **24 Dec** (elevated canvas): "Прив’язати схему…" has a search, as picking a design in New project, on the laptop and the phone. Proposed with it, not confirmed: "Спершу ті, що є в запасах" and the stash line under each design. The app has none of the three there yet.
+- C, **24 Dec** (elevated canvas): on the phone the first "+ сьогодні" must not shift the row. All three are the same soft square with a plain +, without the word: the sheet it opens says "Сьогоднішні хрестики". Its name for screen readers stays "+ сьогодні"; the percent has a fixed place. The tablet's cards have three soft "+ сьогодні" with the word. On the laptop the first stays filled, the others text.
+- C, **24 Dec** (elevated canvas): the card "Як працює черга" is one of a kind: remove it or make it a guide dialog. Drawn, not confirmed: removed; the usual "?" beside "Усі проєкти" opens the help at `projects#queue`. That answer still needs the line that ordered materials count as on their way.
+- C asked, **24 Dec** (elevated canvas): a project's name and maker are still edited in place. Drawn, not confirmed: a quiet pencil always beside them (the app shows it only on hover), a soft fill when pointed at; the same in the phone's "Про" (`InlineText`).
 
 ## A project: progress and diary
 
@@ -77,11 +84,17 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - C: the prices dialog, with a button that opens it.
 - **23 Dec:** the phone keeps taking a kit's photo from the camera (S105) ⇒ replaces C "no adding photos yet".
 - C: share screens for project progress and for stats (month and year).
+- C, **24 Dec** (elevated canvas): **a project's picture to share shows the design's picture, with its own tick "Картинка"** (on at first), laptop and phone, in work and finished. The app draws it always, without a tick; the tick is new.
 - S107: Finished at once with Undo → congratulations → optional "Add kit leftovers…" (one "Left" amount per kit colour; never fabric) ⇒ replaces C's finish screen and S106 finishing.
 - S106: no fabric leftovers; the piece in hand is used up.
+- C, **24 Dec** (elevated canvas): **the attached file and my own pattern are two things**, as in the app: "Файл схеми" and "Моя схема", each its own section, also in the phone's "Про". "Відкрити й редагувати" makes the own pattern from the file and shows only until there is one; the file never changes. Drawn with it, not confirmed: that sentence is visible, not only on hover. One part, `FileCard`, with a variant for each case. The button stays "Відкрити й редагувати" (approved).
+- C, **24 Dec** (elevated canvas): in Ukrainian over one / over two threads is **"через одну" / "через дві"**, never "по одній / по дві нитки" (that means strands in the needle). Corrected in the app too (`messages/uk.json`).
 
 ## Stash
 
+- C, **24 Dec** (elevated canvas): **every row of a material list is the same height**, so a long list can be drawn in part (virtual scroll). A note is a sign in the row (`NoteSign`), whole on hover; on the phone it is in the colour's sheet. Drawn with it, not confirmed: 48 px on the laptop, 80 on the phone; long names and statuses are cut; a fabric's row on the phone shows its first piece and "+2".
+- C, **24 Dec** (elevated canvas): **the stock meter stays**, by the rules of `mockups/stash-tables-2.html` (M1–M8): the whole bar is what open projects need; solid in hand, striped on its way, empty missing. In every Stash row and the colour's panel (`StockMeter`), one meaning everywhere. Drawn with it, not confirmed: words above and below the bar; the number over the name; no bar and no words in a row no project needs; the phone's row has the bar and what's left; the metres show by the amount, not anywhere on the row; Ordering keeps its sign, as in the mockup.
+- C, **24 Dec** (elevated canvas): **a dropdown floats over what's under it, it never pushes it.**
 - C/D/S106: no order dates, no late notice, no "Received all".
 - S106: views are Gallery · Stash · Ordering; Ordering = To order + On its way, no prices, no grouping ⇒ replaces S105 "gallery · stash · shopping" and C's "Shopping" view.
 - C: the view switch lives in the Filters sheet (button renamed; looks like the Projects view sheet).
@@ -100,6 +113,7 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - C: dialogs for new own floss, bead and fabric, with all the web's abilities.
 - C: fabric Type is a switch (Aida · Evenweave · Linen), as on the web.
 - C/D: Stash filters drill down brand → series; colour families.
+- C, **24 Dec** (elevated canvas): **how close a colour is = the sign alone** (`MatchMeter`), the word on hover; every sign has the same width. As in the app, a tick means "за таблицею". Drawn, not confirmed: on the phone a tap shows the word.
 
 ## Me and account
 
@@ -126,6 +140,8 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - C, **24 Dec** (batch 8): "Чим малюю" shows the chosen tool's shortcut next to its name, as today; not while a tool is only held.
 - **24 Dec** (batch 8): what to add to the key is one row of icons, the chosen one says its name (idea 1); the other options are kept on "Open choices".
 - **24 Dec** (batch 8): "Find a blend for a colour" stays, folded at the bottom of the blend form (ED25).
+- C, **24 Dec** (elevated canvas): **"Нова схема" has the fabric** (base and count), as in the app; it was lost on the canvas.
+- C, **24 Dec** (elevated canvas): **a set is named in place, without buttons**, as in the app: Enter or a click elsewhere keeps, Esc gives up. The same for naming one's own brand (`InlineName`).
 
 ## Project rules already in force (S105)
 

@@ -6,6 +6,8 @@ Approved 24 Dec 2026. For whoever restyles the rest of the redesign: laptop, pho
 rows 937 and 550: the editor, My designs as a list, the key form. **It is an inspiration, not a specification.** Section 1 is what
 to follow: rules the user approved. Section 2 is how the reference did it: a starting point, change it where a screen needs something else.
 
+**Every screen in this look:** the canvas [Пташечка — redesign, elevated](https://claude.ai/artifact/SnQaf8Ku5vDJ8y572ebYPm) (its `kit.css` holds the values).
+
 What was liked: flat and fresh; no white fill on the page; air, but not too much.
 
 This is about styling and motion. Places, content and wording stay as in [redesign-decisions.md](redesign-decisions.md); no
