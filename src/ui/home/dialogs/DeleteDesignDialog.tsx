@@ -20,7 +20,7 @@ export function DeleteDesignDialog(props: DesignDialogProps) {
         { label: td("deleteSaved"), danger: true, onClick: remove },
       ]}
     >
-      <p data-testid="confirm-delete">{t.rich("deleteBody", { name: p.name, b: (c) => <b>{c}</b> })}</p>
+      <p data-testid="confirm-delete">{t("deleteBody")}</p>
     </Modal>
   );
 }

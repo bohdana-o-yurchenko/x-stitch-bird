@@ -106,6 +106,16 @@ update : the zoom-in zoom out fixes the bug. the bug happens even when i simply 
    browser's own, moves to the guest database and is adopted by B (`leaving` in `persistence/local/patternDb.ts`).
    Fix: keep it with A until A signs in again, told apart from a design made signed out (that one stays with whoever
    is here); e2e in `accountSwitch.spec`. — S–M
+10. **Undo after deleting a design doesn't bring its older versions back** (found 2026-12-24) — *My designs* → ⋯ →
+   *Delete…* → *Undo*: the design and its pictures return, the versions kept in the account don't. For good: versions made
+   on another device and never opened here are lost. This browser's own seem to survive (nothing deletes them here, and
+   they go up again when the design is opened) — to check. Cause: `deletePattern` (`server/patterns.ts`) deletes
+   `pattern_versions` at once, while the design's row stays 90 days as a tombstone; Undo (`remove` in
+   `editor/library.ts`) saves only the design, its picture windows and the picture behind the chart.
+   Fix: Undo returns everything. Suggested: the account keeps the versions until the 90-day purge (not counted in the
+   room for versions meanwhile) and they are back once the design is saved again. Then the line "Older versions won’t
+   come back, even if you undo." (`home.deleteBody`) goes from the delete dialog. Tests: `patterns.sql.test`, and an e2e
+   with a version made on another device. — S
 
 - **B68 019** (the plan is `docs/b68-architecture-audit.md` §8) — after a release with no old clients left: drop
   `threads`, `user_specials`, `user_presets`, `reader_checks`, `user_tips` and their wrapper routes. Breaks old tabs

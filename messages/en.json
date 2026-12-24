@@ -1329,7 +1329,7 @@
     "photoRemove": "Remove",
     "photosRemoveAll": "Remove all ({mb} MB)",
     "deleteDownload": "Download .xbird, then delete",
-    "deleteBody": "Delete <b>{name}</b> from this browser and your account? This can’t be undone. Download its .xbird file first to load it later.",
+    "deleteBody": "Older versions won’t come back, even if you undo.",
     "factEdited": "edited {when}",
     "storage": "Account storage: {percent}%",
     "storageLabel": "Account storage",

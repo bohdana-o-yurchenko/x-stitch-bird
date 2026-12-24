@@ -66,7 +66,8 @@ async function designs(context: BrowserContext, ...docs: ReturnType<typeof file>
 test("Delete from a design's ⋯: asked first, gone from the list and the account, said with Undo — which brings it back", async ({ context }) => {
   const { server, page } = await inTab(context, file("bird", "Bird"), file("owl", "Owl"));
   await action(page, "Owl", "Delete…");
-  await expect(page.getByTestId("confirm-delete")).toContainText("Owl");
+  await expect(page.getByRole("dialog")).toContainText("Owl");
+  await expect(page.getByTestId("confirm-delete")).toBeVisible();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(tile(page, "Owl")).toHaveCount(0);
   await expect.poll(() => inAccount(server)).toEqual(["Bird"]);
