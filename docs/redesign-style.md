@@ -143,7 +143,7 @@ Each is on the canvas page Parts, with a note and a board of its states (`Editor
 |---|---|
 | A button; an icon alone; a purchase | `Button`; `IconButton`; `OrderButton`, both halves `BuyButtons` |
 | An icon; "?"; a coloured word that isn't pressed | `Icon`; `HelpLink`; `Tag` |
-| ⋯; another menu; anything that floats | `MoreMenu`; `Menu`; `Popover` |
+| ⋯; ☰ and the account's menu; another menu; anything that floats | `MoreMenu`; `AppMenu`; `Menu`; `Popover` |
 | One of several, views, a page's tabs | `Tabs`; with its label `Choice`; big tiles `Choices` |
 | A filter; a hue; brands and series, pages of help | `QuickFilters`, `Chip`; `HuePicker`; `Tree` |
 | A brand, a manufacturer, a series | `BrandField` |
@@ -164,7 +164,8 @@ Each is on the canvas page Parts, with a note and a board of its states (`Editor
 | Names and values; big numbers | `Facts`; `Figures` |
 | A chart; a month in pictures; a picture to share | `Graph`; `MonthPictures`; `ShareCard` |
 | A row that leads somewhere; a device; a plan | `LinkRow`; `DeviceRow`; `PlanCard` |
-| Sync: the sign, everything about it | `SyncBadge`; `SyncPanel` |
+| Sync: the sign (opens its panel by itself), everything about it | `SyncBadge`; `SyncPanel` |
+| Every key, by ⌨ in the editor | `Shortcuts` |
 | A page's head: laptop, phone and tablet; the phone's bottom | `PageBar` (its name `AppBrand`); `TopBar`; `BottomNav` |
 | A project's head on the tablet | `ProjectHead` |
 | The head of a list; a group that folds; another fold; a section | `ListHead`; `Group`; `Disclosure`; `Card` |
@@ -175,7 +176,7 @@ Each is on the canvas page Parts, with a note and a board of its states (`Editor
 | A stitch; the key | `SpecialDiagram`; `KeyIcon`, `KeyRow`, `KeyForm` |
 | Only the editor | `Editor`, `ToolBar`, `NowTool`, `Chart` |
 
-**By hand on purpose**, each used once: the usage table, the landing, the app check's chart and steps, the editor's theme menu, the choices in the key
+**By hand on purpose**, each used once: the usage table, the landing, the app check's chart and steps, the choices in the key
 and the yellow fold rows of the PDF chart (`S9-pdf-chart-web`).
 
 ## 2. How the reference did it (laptop)

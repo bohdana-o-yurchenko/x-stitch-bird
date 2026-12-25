@@ -56,6 +56,14 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - **25 Dec** (approved): deleted from the canvas: the parts `Skeleton` and `TimeSpent` (the editor draws its own), 11 props and 6 classes nobody used.
 - **25 Dec** (approved): six small things in the editor: section titles in its dialogs are 17 px; the key form's ✕ is plain; "?" in dialogs stands after the name;
   "Видалити" is red words where it asks first, filled only in the dialog that deletes; its yellow strips are `Notice`; the hint of the size field shows. Nothing else changed.
+- C asked, **25 Dec** (elevated canvas): **the ☰ menu is one part, `AppMenu`, and opens on every laptop page and in the editor**; the editor's has more: tip of the day, the guide,
+  what's new, tools to hide. Drawn with it, not confirmed: every line has a sign (6 new icons, the same ones in the phone's "Я"); a second line only under "Щось пішло не так?";
+  signed out the editor's begins with "Стібки" and "Перевірка застосунку", as in the app, and on the pages they are only in the bar (the app repeats them in ☰).
+- C asked, **25 Dec** (elevated canvas): **the account's menu ("Б") opens everywhere too, in the same part** (`AppMenu`): the mail, the room with its bar, "Обліковий запис", "Вийти"; an admin has
+  "Використання" and "Доступ". In the editor it also has every page, as the editor's bar has none (as in the app). Drawn with it, not confirmed: each page has a sign.
+- C asked, **25 Dec** (elevated canvas): **the sync sign, ⌨ and ⇅ work when pressed.** The sign opens the panel of its state, on the phone as a sheet; ⌨ opens the shortcuts, now one part (`Shortcuts`).
+  ⇅ as in the app: from a page only one role has, to the other role's main page; on a page both have, it stays there. "Бісер" and "Тканини" have no board for a designer yet: there only the bar changes.
+  Signed out there is no ⇅. ⌨ is "Гарячі клавіші" everywhere, as in the app.
 - **Different on purpose** (25 Dec, approved): words on the needle button only on the laptop; "Увійти" soft in the header; "Зберегти картинку" is the main button on the
   laptop, "Поділитися" on the phone; "Маю" goes with "Ще не маю".
 
