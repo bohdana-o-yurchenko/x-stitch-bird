@@ -15,7 +15,8 @@ new features.
 
 ## 1. Rules
 
-General ones first, then the approved parts one by one (1.2). They hold for every page, panel, dialog and theme.
+General ones first (1.1), then the approved parts one by one (1.2), one way for each thing (1.3) and which part to use (1.4). They hold
+for every page, panel, dialog and theme.
 
 ### 1.1 General
 
@@ -45,8 +46,8 @@ General ones first, then the approved parts one by one (1.2). They hold for ever
 13. **Say it once.** No second explanation of the same thing, no lines of text where a bar with hints on its parts says it.
 14. **What can be pressed looks like it.** A button has a soft shape; words alone can't be pressed. A tint is a choice, an underline is
     where you are or a link to a page, never an action.
-15. **Specific, not generic.** A button that does something of its own has an icon before its word (a cart for "Замовлено"); every status
-    has a sign or a colour of its own.
+15. **Specific, not generic.** A button that does something of its own has an icon before its word (a cart for "Замовлено"), and one action
+    has the same icon everywhere (`F-icons`). Every status has a sign of its own; never a coloured tag or dot.
 16. **One margin on every page**: 48 px on the laptop, 24 on the tablet, 16 on the phone. Only the editor has none.
 17. **Nothing pushes or overlaps.** A dropdown floats over what is under it; editing in place doesn't move or cover its neighbours; a
     button that appears doesn't shift the row.
@@ -86,7 +87,96 @@ General ones first, then the approved parts one by one (1.2). They hold for ever
 gradients, "dated and ugly"; the font Geist, "very basic"; small crisp corners (3–6 px), "like a bank app": the corners stay
 as rounded as in section 2; a column for each fact in a list row; cards with a border, and cards with only space between them;
 a frame round a list; a coloured strip behind a view switch; a footer on working pages; lines between groups of the same kind; a tick box
-that means "bought"; an underline on a price; − / + and metre buttons in every row; a landing of equal cards, "too simple, not fun".
+that means "bought"; an underline on a price; − / + and metre buttons in every row; a landing of equal cards, "too simple, not fun"; grey bars in place of what is still loading.
+
+### 1.3 One way for each thing
+
+Approved 25 Dec 2026.
+
+**Titles** (weight 600; px)
+
+| | Laptop | Phone, tablet |
+|---|---|---|
+| A page; a material in its panel | 26 | 24; a pushed page 18 |
+| A project's name | 32 | 26; in the phone's bar 18 |
+| The head of a list and its groups; a dialog | 19 | 18; a sheet 18 |
+| A section of a page, a panel or a dialog | 17 | 18 |
+
+"?" stands right after the name. A title never ends in "…"; the button that opens the dialog may.
+
+**Sizes**
+- Colour samples: 18, 30, 44, and the tile of a row, 40 × 32 (42 × 42 on touch).
+- Icons: 16 in small text, 18 in controls, 22 in navigation; 20 in touch controls.
+
+**Buttons**
+- `primary`: one in a place; in a dialog the last one. `soft`: all the others.
+- `danger` (filled red): only the last button of the dialog that deletes. `dangerText` (red words): on a page, in a panel or a menu; it asks first
+  or can be undone.
+- In a menu the dangerous action is last, after a line.
+- "Скасувати" stands only where something is left undone. ✕ is missing only when an answer is needed.
+- ✕ and the bin in a row are plain, without a shape.
+
+**Waiting, empty, wrong**
+- Waiting: nothing for 1 second, then a spinner in the place that is kept. No grey bars.
+- Empty: a whole page has the bird. "Нічого не знайдено" is small, without it, with "Скинути фільтри" when a filter is on.
+- An error has no bird: it says what happened and offers "Спробувати ще раз"; the text doesn't repeat the button.
+- A failed action is a red toast that stays until closed. "Не вдалося зберегти — перевірте з’єднання і спробуйте ще раз".
+- Something to know while it is so is a `Notice` in its place; a word after an action is a toast.
+
+**Amounts**
+- What is missing is bold, with "!"; everything else is quiet.
+- A bar: "3 900 з 4 100" on the left, the percent on the right. A space in thousands and before %.
+- Beads: "шт" in an amount, "бусин" in a sentence.
+
+**Words**
+- "обліковий запис", not "акаунт". Plans: "Free" and "Pro".
+- Adding from a page's head: "+ Муліне", "+ Бісер", "+ Тканина".
+- "Скопіювати…", "Написати нам", "Спробувати ще раз": one wording each.
+- One sentence in a toast or an empty title has no full stop; two sentences have them.
+- Dates are in words: "24 листопада 2026". A range has "–".
+
+### 1.4 Which part to use
+
+Each is on the canvas page Parts, with a note and a board of its states (`Editor`, `NowTool`: only the part). Look here before drawing anything by hand.
+
+| Need | Part |
+|---|---|
+| A button; an icon alone; a purchase | `Button`; `IconButton`; `OrderButton`, both halves `BuyButtons` |
+| An icon; "?"; a coloured word that isn't pressed | `Icon`; `HelpLink`; `Tag` |
+| ⋯; another menu; anything that floats | `MoreMenu`; `Menu`; `Popover` |
+| One of several, views, a page's tabs | `Tabs`; with its label `Choice`; big tiles `Choices` |
+| A filter; a hue; brands and series, pages of help | `QuickFilters`, `Chip`; `HuePicker`; `Tree` |
+| A brand, a manufacturer, a series | `BrandField` |
+| A field; an amount; a tick, a switch; a day | `TextField` in `Field`; `Stepper`; `Check`; `Calendar` |
+| A name or a text changed where it stands | `InlineName`, `InlineText` |
+| A theme; a month, a year | `ThemePick`; `PeriodBar` |
+| Pick from a list, matching colours | `PickList` (+ `MatchMeter`) |
+| A colour's sample; with its name; as a tile in Галерея | `Swatch`; `ColourCell`; `MaterialTile` |
+| A row of the stash: floss, beads, fabric | `StockRow` |
+| A project's floss, beads, fabric | `ColourTable`; what to get `GetRow`; a colour with a field and a bin `AmountRow` |
+| From the kit or the stash; where, and what state | `SourcePick`, `SourceChip`; `StateCell` |
+| A chosen material; what I have of it; where it's used | `MaterialPanel`; `OwnStock`; `UsesList` |
+| A bar: progress, storage; stock; a project's materials | `Meter`; `StockMeter`; `ReadinessStrip` |
+| A design or a project: row, in focus, picture | `ListRow`; `TopCard`, on the phone `FocusRow`; `Tile`; the line under its name `ProjectLine` |
+| A picture, or the place to add one | `Preview` |
+| A project's status; today's crosses; a day of the diary | `StatusSelect`, `StatusSign`; `LogToday`; `DayRow` |
+| A file or my own pattern in a project | `FileCard` |
+| Names and values; big numbers | `Facts`; `Figures` |
+| A chart; a month in pictures; a picture to share | `Graph`; `MonthPictures`; `ShareCard` |
+| A row that leads somewhere; a device; a plan | `LinkRow`; `DeviceRow`; `PlanCard` |
+| Sync: the sign, everything about it | `SyncBadge`; `SyncPanel` |
+| A page's head: laptop, phone and tablet; the phone's bottom | `PageBar` (its name `AppBrand`); `TopBar`; `BottomNav` |
+| A project's head on the tablet | `ProjectHead` |
+| The head of a list; a group that folds; another fold; a section | `ListHead`; `Group`; `Disclosure`; `Card` |
+| A panel at the side | `SidePanel` (`StatsPanel`, `AccountPanel`) |
+| A dialog; on touch | `Dialog`; `Sheet` |
+| Waiting; empty, not found, an error | `Spinner`; `Placeholder` |
+| After an action; about the page; a hint; a colour's note | `Toast`; `Notice`; `Tooltip`; `NoteSign` |
+| A stitch; the key | `SpecialDiagram`; `KeyIcon`, `KeyRow`, `KeyForm` |
+| Only the editor | `Editor`, `ToolBar`, `NowTool`, `Chart` |
+
+**By hand on purpose**, each used once: the usage table, the landing, the app check's chart and steps, the editor's theme menu, the choices in the key
+and the yellow fold rows of the PDF chart (`S9-pdf-chart-web`).
 
 ## 2. How the reference did it (laptop)
 
@@ -94,7 +184,7 @@ that means "bought"; an underline on a price; − / + and metre buttons in every
 |---|---|---|
 | Font | Ysabeau Office | Onest; the name пташечка stays in Nunito |
 | Text | 18 px, small 16 / 14 | 15 px, small 14 / 13 |
-| Section headers | 20–26 px, light | 17–19 px, weight 600 |
+| Section headers | 20–26 px, light | 17–19 px, weight 600 (now fixed in 1.3) |
 | Controls | 40 px, small 32 | 34 px, small 30 |
 | Rows | key 56, list 80, table 48 px | key 44, floss to choose 40, My designs 68, table 34 px |
 | Corners | cards 18 px, buttons 10 | pictures and panels 16 px, buttons 11 |
@@ -127,11 +217,11 @@ The other pages, phone and tablet, dialogs, menus and states are on the elevated
   change that suits every screen goes into the part, not the screen.
 - **The whole system stays aligned.** A change on one screen is made on every related one too: laptop, phone, tablet, dark, every state.
   Not where a comment says "only the web".
-- **What appears on two screens is a shared part**, drawn once with all its states and variants. A more specific one is built from the
-  general one (`StatusSelect` from the dropdown).
+- **What appears on two screens is a shared part** (1.4), drawn once with all its states and variants. A more specific one is built from the
+  general one (`StatusSelect` from the dropdown). A new part gets a states board and a note on Parts, and a line in 1.4.
 - **A new view replaces the old one in place**; no copy of the old stays beside it. Ideas go to "Open choices", numbered, and stay there
   for history after the choice (`Idea-*`, `Stash-*`): don't edit them.
-- **The editor looks right: don't edit it** while changing other pages.
+- **The editor looks right: don't edit it** while changing other pages. When a shared part changes, the editor must look as before.
 - Leave the pages "Look trial", "Main design, elevated" and "Elevated, crisp corners" (rejected) as they are, for comparison, and never edit or delete
   `S8-key-kind-ideas`.
 - Look at each screen, laptop and phone, light and dark, against section 1 before showing it. Record new decisions in

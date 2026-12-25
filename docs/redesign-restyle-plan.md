@@ -46,7 +46,7 @@ Into `kit.css` as tokens. Laptop values are the reference's; phone and tablet ar
 | Font | Ysabeau Office | Onest (the logo stays Nunito) | same |
 | Text / small / smallest | 18 / 16 / 14 | 15 / 14 / 13 | 16 / 14 / 13 (under 16 px an iPhone zooms into a field) |
 | Section header | 20–26, light | 17–19, weight 600 | 18, weight 600 |
-| Page title | 32–42 | 26–34, weight 600 | 24 |
+| Page title | 32–42 | 26, a project's name 32, weight 600 (titles: style §1.3) | 24 |
 | Controls | 40, small 32 | 34, small 30 | 48 to touch; may look smaller |
 | Rows: list / stock / table | 80 / 64 / 48 | 68 / 44 / 34 | 72 / 64 / rows, not a table |
 | Corners: cards / buttons / small | 18 / 10 / 6 | 16 / 11 / 6–9 | same |
