@@ -45,7 +45,7 @@ for every page, panel, dialog and theme.
    numbers of equal width. The name пташечка stays in Nunito. How it is prepared: 1.5. **Size and space lead, not colour**: 1.6.
 10. **Motion you don't notice.** Things glide to their new place, leave faster than they arrive, and never delay drawing,
     typing or shortcuts. No effect that draws attention to itself. Reduced motion is respected. The set: 1.7.
-11. **Readable.** Text at least 4.5:1 in every theme. Touch targets stay 48 px.
+11. **Readable.** Text at least 4.5:1 in every theme, also on hover and press (red words darken with their button: 15 % and 45 % ink). Touch targets stay 48 px.
 12. **One view, one job.** Many buttons that look the same mean the view does too much: split it. "Усі" is for choosing, "Купити" only
     for buying.
 13. **Say it once.** No second explanation of the same thing, no lines of text where a bar with hints on its parts says it.

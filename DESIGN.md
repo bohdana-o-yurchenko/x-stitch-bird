@@ -302,7 +302,8 @@ Two choices in one part (`ThemePick`): light or dark, named by the flosses B5200
 | 3350 rose, dark | #211218 | #352229 | #351b26 | #301e25 | #472e38 | #5f3446 | #f6edf0 | #cfb6bf | #f59ac5 | #ff9a80 |
 | 900 orange, dark | #1f140e | #32251d | #322014 | #2e211a | #443228 | #593c2a | #f6ede9 | #cbbab0 | #f8a461 | #ff98a6 |
 
-`muted` text is at least 4.5:1 on every ground here, `outline` at least 3:1 on the page. All tokens of all ten looks:
+`muted` text is at least 4.5:1 on every ground here, `outline` at least 3:1 on the page.
+Red words on a ground that darkens under the pointer (a button, "Є проблеми", a menu item) take ink into the red: 15 % on hover, 45 % on press. All tokens of all ten looks:
 `.impeccable/design.json`, `extensions.themes`.
 
 ### Named Rules
