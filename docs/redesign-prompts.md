@@ -81,6 +81,8 @@ Only move: no rule changes, nothing merged. Before: record looks.spec. After: co
 ---
 
 ## Phase 1 — Words
+
+Done 2026-12-26 (`9c8c2b6`, `b711a00`): laptop e2e 406, mobile build 100.
 ```text
 Change the words of the app to the canvas's, in messages/uk.json, messages/en.json and src/ui/help/content.*.ts. The list: phase 1 of redesign-build-plan.md, redesign-style.md §1.3
 "Words" and "Buttons", and every wording in redesign-decisions.md. One commit per bullet of phase 1.

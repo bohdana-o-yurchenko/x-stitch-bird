@@ -124,6 +124,7 @@ Found by comparing the decisions with the code. **Data**: does anything stored o
 **Done when:** `pnpm check` and all e2e are green, and two folders run e2e at the same time.
 
 ### Phase 1 — Words
+Done 2026-12-26.
 One session, one commit per bullet; tests change in the same commit.
 - "схема / pattern" → "дизайн / design" in both languages, the help too; names of files, code and help addresses stay.
 - "Повернути" for undo, "Скасувати" only closes; "Цього не повернути"; "із запасів"; "Free" and "Pro"; "+ Муліне", "+ Бісер", "+ Тканина", "+ Стібок";
