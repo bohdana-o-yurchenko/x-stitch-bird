@@ -83,6 +83,8 @@ those audits and SPEC §15.97–15.99.
 | From the kit / from the stash | `common/SourcePick` |
 | ⋯ of a thing | `MoreMenu` — `label` the button's name, `of` the thing's (a phone's sheet has it as its title), `row` in a row; the items come from the thing's hook, each with its `icon`, a `danger` one last after a line |
 | A menu on another button | `Menu` |
+| The head of a page on touch; the four places at the bottom | `TopBar` (`back`, `views`, `hidden`); `BottomNav` |
+| A gesture on touch, always beside a button that does the same | `SwipeRow` (takes its actions from the row's ⋯ items, by `id`), `SwipePanes` (a page's tabs), `PullToRefresh`; one of its own: `useDrag`, `useHoldRepeat`, `useScrollAway` — never pointer events by hand |
 | A hint | `title` on the control (its key in brackets: "Draw (P)"); `common/Tooltips` shows it. Never a bubble by hand |
 | Floating panel by a button | `Popover` (+ `usePopover`) |
 | Dialog; on touch a sheet by itself | `Modal` (from `common/widgets`, with the help `?`) — `icon` its sign, `tone`, a width `narrow` / `mid` / `wide` / `max`, `buttons` (an `onClick` returning a Promise spins while it runs), `still` (needs an answer: no ✕), `locked`; a sheet on any screen: `sheet` |

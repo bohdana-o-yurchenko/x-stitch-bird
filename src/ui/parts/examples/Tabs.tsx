@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ComponentProps } from "react";
-import { Icon, Tabs, tabsClass } from "../../kit";
+import { Icon, SwipePanes, Tabs, tabsClass } from "../../kit";
 import { useFormFactor } from "../../hooks/useFormFactor";
 import type { Pose } from "../poses";
 import { Posed, SampleBoard } from "../StateBoard";
@@ -12,6 +12,13 @@ const PAGES = [{ value: "materials", label: "Матеріали" }, { value: "di
 function Live({ options = VIEWS, pose = [], ...look }: Partial<ComponentProps<typeof Tabs<string>>> & { pose?: readonly Pose[] }) {
   const [value, setValue] = useState(options[0]!.value);
   return <Posed as={pose} on="button:nth-child(2)"><Tabs label="Вигляд" {...look} options={options} value={value} onChange={setValue} /></Posed>;
+}
+
+/** On touch the next pane is also a swipe away. */
+function Panes() {
+  const [value, setValue] = useState("materials");
+  const lines = { materials: 6, diary: 3, files: 1 } as Record<string, number>;
+  return <SwipePanes label="Проєкт" value={value} onChange={setValue} testId="live-panes" panes={PAGES.map((p) => ({ ...p, testId: `pane-${p.value}`, content: <div style={{ paddingTop: 12 }}>{Array.from({ length: lines[p.value]! }, (_, i) => <p key={i} style={{ height: 32, margin: 0 }}>{p.label} {i + 1}</p>)}</div> }))} />;
 }
 
 /** The board Tabs-states: a choice in its states, small, on a soft ground, with signs; the tabs of a page; a row of links. */
@@ -29,6 +36,7 @@ export function TabsExample() {
       { name: "With signs", draw: <Live size={size} options={[{ value: "p", label: "Книжкова", icon: "portrait" }, { value: "l", label: "Альбомна", icon: "landscape" }]} /> },
       { name: "On soft ground", draw: <div style={{ padding: "8px 16px", borderRadius: 14, background: "var(--fill)" }}><Live size={size} soft /></div> },
       { name: "Tabs of a page", width: 380, draw: <Live look="page" size={size} options={PAGES} /> },
+      { name: "Tabs of a page and what is under them", width: 380, draw: <Panes /> },
       { name: "Links", draw: <nav className={tabsClass({ size })} aria-label="Рік чи місяць"><a href="#Tabs" aria-current="page">Рік</a><a href="#Tabs">Місяць <Icon name="right" size="sm" /></a></nav> },
     ]} />
   );

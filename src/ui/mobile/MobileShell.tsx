@@ -13,7 +13,7 @@ import { PageToast } from "../common/PageToast";
 import { RoomDialogHost } from "../common/RoomDialog";
 import { SyncStatus } from "../common/SyncStatus";
 import { useWarmAccount } from "../home/useWarmAccount";
-import { Modal, TopBar } from "../kit";
+import { IconButton, Modal, TopBar } from "../kit";
 import { PageGuard } from "../nav/PageGuard";
 import { useAfterSignIn } from "../nav/useAfterSignIn";
 import { BarSlot } from "./BarAction";
@@ -47,8 +47,10 @@ export function MobileShell({ children }: { children: ReactNode }) {
   return (
     <BarSlot value={slot}>
       <div className={s.shell} data-testid="mobile-shell">
-        <TopBar title={title} menuLabel={t("mobile.menu")} onMenu={() => setDrawerAt(path)} testId="mobile-bar"
-          action={<span ref={setSlot} className={s.slot} />} trailing={<SyncStatus compact />} />
+        <TopBar title={title} testId="mobile-bar" action={<span ref={setSlot} className={s.slot} />} trailing={<SyncStatus compact />}>
+          {/* the drawer goes when the four places come (step 5.1 of docs/redesign-prompts.md) */}
+          <IconButton icon="menu" label={t("mobile.menu")} size="lg" onClick={() => setDrawerAt(path)} testId="topbar-menu" />
+        </TopBar>
         <div className={s.scroller} data-page-scroller>
           <PageGuard onSignIn={() => setSignIn(true)}>{children}</PageGuard>
         </div>

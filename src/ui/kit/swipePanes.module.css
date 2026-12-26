@@ -1,0 +1,20 @@
+/* The panes of a page's tabs, side by side on touch (SwipePanes.tsx). */
+.strip {
+  display: flex;
+  align-items: flex-start;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.pane {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+/* only the current one gives the page its height; while they move, all are seen */
+.strip:not([data-moving]) > .pane:not([data-on]) {
+  height: 0;
+  overflow: hidden;
+}

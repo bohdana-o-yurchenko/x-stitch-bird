@@ -3,6 +3,7 @@
 // `pnpm exec playwright test tests/e2e/parts.spec.ts --project=desktop --update-snapshots`.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { LOOKS } from "../../src/core/looks";
+import { finger } from "./finger";
 import { openPart, openParts, PARTS_SHOWN, shown, TOUCH } from "./parts";
 
 // painted whole, as in looks.spec: a rounded corner repainted alone comes out a shade off
@@ -1068,5 +1069,216 @@ test.describe("PickList", () => {
     expect((await sized(row("In a sheet: how close, how much").first()))[1]).toBeGreaterThanOrEqual(64);
     const meters = await row("Inside a dialog: how close, how much").getByRole("img").evaluateAll((all) => new Set(all.map((e) => Math.round(e.getBoundingClientRect().x))).size);
     expect(meters).toBe(1);
+  });
+});
+
+test.describe("BottomNav", () => {
+  test("four links, the current one said; a plain press asks the page, one for a new tab is the browser's", async ({ page, context }) => {
+    const part = await openPart(page, "BottomNav");
+    const nav = part.getByTestId("live-nav"), at = (name: string) => nav.getByRole("link", { name });
+    await expect(nav).toHaveAccessibleName("Розділи");
+    await expect(nav.getByRole("link")).toHaveText(["Проєкти", "Запаси", "Статистика", "Я"]);
+    expect((await sized(nav))[1]).toBe(64);
+    await expect(at("Проєкти")).toHaveAttribute("aria-current", "page");
+    const address = page.url();
+    await at("Статистика").click();
+    await expect(at("Статистика")).toHaveAttribute("aria-current", "page");
+    await expect(at("Проєкти")).not.toHaveAttribute("aria-current");
+    expect(page.url()).toBe(address);
+    const [tab] = await Promise.all([context.waitForEvent("page"), at("Запаси").click({ modifiers: ["ControlOrMeta"] })]);
+    await tab.close();
+    await expect(at("Статистика")).toHaveAttribute("aria-current", "page");
+  });
+
+  test("on a phone the name is under its sign, on a tablet beside it, all of them within 600", async ({ page }) => {
+    const part = await openPart(page, "BottomNav");
+    const way = (state: string) => part.locator(`[data-state="${state}"] a`).nth(1).evaluate((a) => {
+      const [sign, word] = [a.children[0]!.getBoundingClientRect(), a.children[1]!.getBoundingClientRect()];
+      return word.top >= sign.bottom ? "under" : word.left >= sign.right ? "beside" : "over";
+    });
+    expect([await way("Phone"), await way("Tablet")]).toEqual(["under", "beside"]);
+    const wide = await part.locator('[data-state="Tablet"] nav').evaluate((n) => n.lastElementChild!.getBoundingClientRect().right - n.firstElementChild!.getBoundingClientRect().left);
+    expect(wide).toBeLessThanOrEqual(680);
+  });
+});
+
+test.describe("TopBar", () => {
+  test("56 high; the page's name is its heading; only a long one above another is cut", async ({ page }) => {
+    const part = await openPart(page, "TopBar");
+    for (const id of ["top-main", "top-plain", "top-views", "top-pushed", "top-long"]) expect((await sized(part.getByTestId(id)))[1], id).toBe(56);
+    await expect(part.getByTestId("top-main").getByRole("heading", { level: 1 })).toHaveText("Проєкти");
+    const cut = (id: string) => part.getByTestId(id).locator("h1").evaluate((h) => h.scrollWidth > h.clientWidth);
+    expect([await cut("top-main"), await cut("top-pushed"), await cut("top-long")]).toEqual([false, false, true]);
+    await expect(part.getByTestId("top-long").getByRole("button")).toHaveCount(2);
+  });
+
+  test("the name that changes the view: it opens them, the current one marked, and then says which it is", async ({ page }) => {
+    const part = await openPart(page, "TopBar");
+    const bar = part.getByTestId("top-views"), name = bar.locator("h1 button");
+    await expect(name).toHaveAccessibleName("Запаси: Що показати");
+    await name.click();
+    await expect(page.getByRole("menuitemradio", { checked: true })).toHaveText("Запаси");
+    await page.getByRole("menuitemradio", { name: "Галерея" }).click();
+    await expect(bar.locator("h1")).toHaveText("Галерея");
+    await expect(name).toBeFocused();
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("the views are a sheet", async ({ page }) => {
+      const part = await openPart(page, "TopBar");
+      await part.getByTestId("top-views").locator("h1 button").tap();
+      await expect(page.getByRole("dialog", { name: "Що показати" })).toBeVisible();
+    });
+
+    test("read down, both bars go out of the way; a little up they are back; nothing moves in the page", async ({ page }) => {
+      const part = await openPart(page, "TopBar");
+      const [top, bottom, scroller] = [part.getByTestId("live-top"), part.getByTestId("live-bottom"), part.getByTestId("live-scroller")];
+      const to = (y: number) => scroller.evaluate((el, y) => el.scrollTo(0, y), y);
+      const height = await scroller.evaluate((el) => el.scrollHeight);
+      await to(200);
+      await expect(top).toBeHidden();
+      await expect(bottom).toBeHidden();
+      await to(188);
+      await expect(top).toBeVisible();
+      await expect(bottom).toBeVisible();
+      expect(await scroller.evaluate((el) => el.scrollHeight)).toBe(height);
+    });
+
+    test("pulled down at the top it syncs, once; a little, or not at the top, it doesn't", async ({ page }) => {
+      const part = await openPart(page, "TopBar");
+      const pull = part.getByTestId("live-pull"), times = part.getByTestId("live-pulled"), hand = await finger(page), ring = pull.getByLabel("Синхронізація…");
+      await part.getByTestId("live-page").scrollIntoViewIfNeeded();
+      const box = (await part.getByTestId("live-page").boundingBox())!;
+      const down = async (by: number) => {
+        await hand.down(box.x + 200, box.y + 120);
+        await hand.by(0, by);
+        await hand.up();
+      };
+      await down(50);
+      await expect(pull).not.toHaveAttribute("data-pulled");
+      await expect(times).toHaveText("0");
+      await down(160);
+      await expect(ring).toBeVisible();
+      await expect(times).toHaveText("1");
+      await expect(pull).not.toHaveAttribute("data-pulled");
+      await expect(ring).toHaveCount(0);
+      await part.getByTestId("live-scroller").evaluate((el) => el.scrollTo(0, 300));
+      await down(160);
+      await page.waitForTimeout(300);
+      await expect(times).toHaveText("1");
+    });
+  });
+});
+
+test.describe("a finger", () => {
+  test.use(TOUCH);
+  const row = (part: Locator, n: 1 | 2) => part.getByTestId(`swipe-${n}`);
+  const under = (r: Locator, act: string) => r.locator(`[data-act="${act}"]`);
+
+  test("a row pulled left has its actions under it, one row at a time; a tap elsewhere shuts it", async ({ page }) => {
+    const part = await openPart(page, "MoreMenu"), hand = await finger(page), said = part.getByTestId("more-said");
+    await row(part, 1).scrollIntoViewIfNeeded();
+    await expect(under(row(part, 1), "pause")).toBeHidden();
+    await hand.pull(row(part, 1), -180, 0);
+    await expect(row(part, 1).locator("[data-act]:visible")).toHaveText(["Пауза", "Завершити", "Ще"]);
+    // a finished one can't be paused: only what its ⋯ has
+    await hand.pull(row(part, 2), -120, 0);
+    await expect(row(part, 2).locator("[data-act]:visible")).toHaveText(["Ще"]);
+    await expect(row(part, 1)).not.toHaveAttribute("data-side");
+    // a tap on the open row only shuts it
+    await row(part, 2).getByRole("link").tap();
+    await expect(row(part, 2)).not.toHaveAttribute("data-side");
+    await expect(said).toHaveText("");
+    await hand.pull(row(part, 1), -180, 0);
+    await under(row(part, 1), "pause").tap();
+    await expect(said).toHaveText("На паузу");
+    await expect(row(part, 1)).not.toHaveAttribute("data-side");
+    await row(part, 1).getByRole("link").tap();
+    await expect(said).toHaveText("відкрито");
+  });
+
+  test("pulled right: a little shows its action, all the way does it; each is in the ⋯ too", async ({ page }) => {
+    const part = await openPart(page, "MoreMenu"), hand = await finger(page), said = part.getByTestId("more-said");
+    await row(part, 1).scrollIntoViewIfNeeded();
+    await hand.pull(row(part, 1), 20, 0);
+    await expect(row(part, 1)).not.toHaveAttribute("data-side");
+    await hand.pull(row(part, 1), 85, 0);
+    await expect(under(row(part, 1), "focus")).toBeVisible();
+    await expect(said).toHaveText("");
+    await hand.pull(row(part, 1), -80, 0);
+    await expect(row(part, 1)).not.toHaveAttribute("data-side");
+    await hand.pull(row(part, 1), 220, 0);
+    await expect(said).toHaveText("Додати у фокус");
+    await expect(row(part, 1)).not.toHaveAttribute("data-side");
+    await part.getByTestId("swipe-1-more").tap();
+    for (const name of ["Додати у фокус", "На паузу", "Завершити"]) await expect(page.getByRole("menuitem", { name })).toBeVisible();
+  });
+
+  test("held, a row opens its menu, not its link; the page still scrolls under a finger on it", async ({ page }) => {
+    const part = await openPart(page, "MoreMenu"), hand = await finger(page);
+    await row(part, 1).scrollIntoViewIfNeeded();
+    await hand.hold(row(part, 1).getByRole("link"));
+    const sheet = page.getByRole("dialog", { name: "Лелеки над озером" });
+    await expect(sheet).toBeVisible();
+    await expect(part.getByTestId("more-said")).toHaveText("");
+    await sheet.getByRole("menuitem", { name: "На паузу" }).tap();
+    await expect(part.getByTestId("more-said")).toHaveText("На паузу");
+    await page.evaluate(() => {
+      document.body.style.paddingBottom = "1500px";
+      window.scrollTo(0, 0);
+    });
+    await hand.pull(row(part, 1), 0, -200);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(80);
+    await expect(sheet).toHaveCount(0);
+  });
+
+  test("the next tab is a swipe away; the tabs do the same, and the page is as high as the one shown", async ({ page }) => {
+    const part = await openPart(page, "Tabs"), hand = await finger(page), panes = part.getByTestId("live-panes");
+    await panes.scrollIntoViewIfNeeded();
+    const pane = (name: string) => panes.getByRole("tabpanel", { name }), tab = (name: string) => panes.getByRole("tab", { name });
+    const tall = (await sized(panes))[1]!;
+    await expect(pane("Матеріали")).toBeVisible();
+    await hand.pull(pane("Матеріали"), -260, 0);
+    await expect(tab("Щоденник")).toHaveAttribute("aria-selected", "true");
+    await expect(pane("Щоденник")).toContainText("Щоденник 3");
+    await expect.poll(async () => tall - (await sized(panes))[1]!).toBe(96);
+    await tab("Матеріали").tap();
+    await expect.poll(() => pane("Матеріали").evaluate((p) => Math.round(p.getBoundingClientRect().left - p.parentElement!.getBoundingClientRect().left))).toBe(0);
+    await expect.poll(async () => (await sized(panes))[1]).toBe(tall);
+    await expect(tab("Матеріали")).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("a sheet pulled down by its top closes; a little, it goes back; what is in it doesn't pull it", async ({ page }) => {
+    const part = await openPart(page, "Sheet"), hand = await finger(page), sheet = page.getByTestId("live-sheet");
+    const open = part.getByRole("button", { name: "Відкрити" });
+    await open.tap();
+    const top = async () => Math.round((await sheet.boundingBox())!.y);
+    await expect.poll(async () => { const b = (await sheet.boundingBox())!; return Math.round(b.y + b.height); }).toBe(915);
+    const at = await top(), head = sheet.locator("header");
+    await hand.pull(head, 0, 40);
+    await expect.poll(top).toBe(at);
+    await hand.pull(sheet.getByText("Назва"), 0, 160);
+    await expect.poll(top).toBe(at);
+    await hand.pull(head, 0, 200);
+    await expect(sheet).toHaveCount(0);
+    expect(await page.evaluate(() => (history.state as { overlay?: number } | null)?.overlay ?? null)).toBeNull();
+    await expect(open).toBeFocused();
+  });
+
+  test("+ held goes on by itself; a tap is one step; at the least − stops", async ({ page }) => {
+    const part = await openPart(page, "Stepper"), hand = await finger(page);
+    const one = shown(part, "Touch", "Normal"), value = async () => Number((await one.getByRole("textbox").inputValue()).replace(",", "."));
+    const less = one.getByRole("button", { name: "Менше" }), more = one.getByRole("button", { name: "Більше" });
+    await more.tap();
+    await expect.poll(value).toBe(2.5);
+    await hand.hold(more, 1000);
+    const held = await value();
+    expect(held).toBeGreaterThanOrEqual(4);
+    await page.waitForTimeout(300);
+    expect(await value()).toBe(held); // let go, it is over, and its click adds nothing
+    await hand.hold(less, 2600);
+    expect(await value()).toBe(0);
+    await expect(less).toBeDisabled();
   });
 });

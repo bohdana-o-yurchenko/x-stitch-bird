@@ -138,8 +138,8 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focus, leaving, 
   );
 }
 
-/** The same list on a phone: a sheet with the thing's name. A submenu's items stand under its name: nothing opens over a sheet. */
-function MenuSheet({ title, top, items, onDone, testId }: { title: string; top?: ReactNode; items: MenuItem[]; onDone: () => void; testId?: string }) {
+/** The same list on a phone (and of a row held on touch, SwipeRow): a sheet with the thing's name. A submenu's items stand under its name: nothing opens over a sheet. */
+export function MenuSheet({ title, top, items, onDone, testId }: { title: string; top?: ReactNode; items: MenuItem[]; onDone: () => void; testId?: string }) {
   const list = useRef<HTMLDivElement>(null);
   const flat = items.flatMap<MenuItem>((i) => (typeof i === "object" && "items" in i && i.items ? [{ heading: i.label, id: i.id ?? i.label }, ...i.items] : [i]));
   return (

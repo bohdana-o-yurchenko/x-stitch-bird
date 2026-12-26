@@ -39,7 +39,7 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 /** The one button that shows only a sign: a square; `label` names it. */
 export function IconButton({ ref, label, icon, variant, size = "md", pressed, busy, testId, className, type = "button", title, disabled, ...rest }: IconButtonProps & { ref?: Ref<HTMLButtonElement> }) {
   return (
-    <button ref={ref} type={type} className={cx(iconButtonClass({ variant, size }), busy && s.busy, className)} title={title ?? label} aria-label={label} aria-pressed={pressed} aria-busy={busy || undefined} disabled={disabled || busy} data-testid={testId} {...rest}>
+    <button ref={ref} type={type} className={cx(iconButtonClass({ variant, size }), busy && s.busy, className)} title={title ?? label} aria-label={label} aria-pressed={pressed} aria-busy={busy || undefined} data-main={variant === "filled" || undefined} disabled={disabled || busy} data-testid={testId} {...rest}>
       {busy ? <Spinner size="sm" /> : <Icon name={icon} size={size} on={icon === "star" && pressed} />}
     </button>
   );

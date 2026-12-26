@@ -1,0 +1,57 @@
+/* A row pulled sideways on touch (SwipeRow.tsx): its actions are under it, on a soft ground. */
+.row {
+  position: relative;
+  overflow: clip;
+}
+/* at rest there is nothing under it, and the page's own ground is seen through it */
+.row[data-side] {
+  background: var(--surface2);
+}
+.front {
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.front :is(input, textarea) {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.row[data-side] > .front {
+  background: var(--bg);
+}
+.under {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  visibility: hidden;
+}
+.start {
+  left: 0;
+}
+.end {
+  right: 0;
+}
+.row[data-side="start"] > .start,
+.row[data-side="end"] > .end {
+  visibility: visible;
+}
+.act {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  width: 92px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--type-note);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.act:active {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  transition-duration: 0s;
+}

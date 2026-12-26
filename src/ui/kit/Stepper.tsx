@@ -2,14 +2,17 @@
 
 import { useState } from "react";
 import { cx } from "./cx";
+import { useDevice } from "./device";
 import { formatNumber } from "./format";
+import { useHoldRepeat } from "./gesture";
 import { IconButton } from "./IconButton";
 import s from "./stepper.module.css";
 
 /**
  * A field with − and + in it: skeins, packs, today's crosses. A press asks for a step (`onStep(±step)`, less when a limit is
  * nearer: − is off at the least); the page does it. With `onValue` the number is also typed: said on Enter or leaving, an
- * emptied field is the least, Escape drops it. The number keeps its width, so − and + don't move as it grows.
+ * emptied field is the least, Escape drops it. The number keeps its width, so − and + don't move as it grows. On touch − and +
+ * held go on by themselves, faster and faster.
  */
 export function Stepper({ value, onStep, onValue, step = 1, min = 0, max = Infinity, unit, labels, label, locale = "en", disabled, error, size = "md", big, wide, className, testId, fieldTestId = testId && `${testId}-value` }: {
   value: number;
@@ -47,10 +50,18 @@ export function Stepper({ value, onStep, onValue, step = 1, min = 0, max = Infin
     if (Number.isFinite(v) && v !== value) onValue?.(Math.min(max, Math.max(min, v)));
   };
   const move = (to: number) => onStep(Math.min(max, Math.max(min, to)) - value);
+  const touch = useDevice() !== "laptop";
+  /** One more while it is held; false: it is at its end. */
+  const goOn = (by: number) => {
+    if (disabled || (by < 0 ? value <= min : value >= max)) return false;
+    move(value + by);
+    return true;
+  };
+  const lessHeld = useHoldRepeat(touch ? () => goOn(-step) : null), moreHeld = useHoldRepeat(touch ? () => goOn(step) : null);
   const sign = big ? "lg" : size;
   return (
     <div className={cx(s.stepper, big ? s.big : size !== "md" && s[size], wide && s.wide, disabled && s.off, error && s.error, className)} role="group" aria-label={label} data-testid={testId}>
-      <IconButton icon="minus" size={sign} label={labels.dec} className={s.sign} disabled={disabled || value <= min} onClick={() => move(value - step)} testId={testId && `${testId}-dec`} />
+      <IconButton icon="minus" size={sign} label={labels.dec} className={s.sign} disabled={disabled || value <= min} onClick={() => move(value - step)} testId={testId && `${testId}-dec`} {...lessHeld} />
       {onValue ? (
         <input className={s.value} inputMode="decimal" aria-label={label} aria-invalid={error || undefined} disabled={disabled} data-testid={fieldTestId}
           value={draft ?? formatNumber(value, locale)}
@@ -74,7 +85,7 @@ export function Stepper({ value, onStep, onValue, step = 1, min = 0, max = Infin
           }} />
       ) : <output className={s.value} aria-live="polite">{formatNumber(value, locale)}</output>}
       {unit && <span className={s.unit}>{unit}</span>}
-      <IconButton icon="plus" size={sign} label={labels.inc} className={s.sign} disabled={disabled || value >= max} onClick={() => move(value + step)} testId={testId && `${testId}-inc`} />
+      <IconButton icon="plus" size={sign} label={labels.inc} className={s.sign} disabled={disabled || value >= max} onClick={() => move(value + step)} testId={testId && `${testId}-inc`} {...moreHeld} />
     </div>
   );
 }

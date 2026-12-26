@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { BirdExample } from "./Bird";
+import { BottomNavExample } from "./BottomNav";
 import { BrandFieldExample } from "./BrandField";
 import { ButtonExample } from "./Button";
 import { CalendarExample } from "./Calendar";
@@ -39,11 +40,13 @@ import { TagExample } from "./Tag";
 import { TextFieldExample } from "./TextField";
 import { ToastExample } from "./Toast";
 import { TooltipExample } from "./Tooltip";
+import { TopBarExample } from "./TopBar";
 import { TreeExample } from "./Tree";
 
 /** The parts shown on /dev/parts, by the canvas's name: a file here for each, all its states as on its "…-states" board. */
 export const EXAMPLES: Record<string, ComponentType> = {
   Bird: BirdExample,
+  BottomNav: BottomNavExample,
   BrandField: BrandFieldExample,
   Button: ButtonExample,
   Calendar: CalendarExample,
@@ -83,5 +86,6 @@ export const EXAMPLES: Record<string, ComponentType> = {
   TextField: TextFieldExample,
   Toast: ToastExample,
   Tooltip: TooltipExample,
+  TopBar: TopBarExample,
   Tree: TreeExample,
 };

@@ -6,6 +6,7 @@ import { Button } from "./Button";
 import { cx } from "./cx";
 import { useDevice } from "./device";
 import { focusables } from "./focusables";
+import { shouldCommit, useDrag } from "./gesture";
 import { useFloatHost } from "./host";
 import { Icon, type IconName } from "./Icon";
 import { IconButton } from "./IconButton";
@@ -85,7 +86,8 @@ export interface ModalProps {
  * a click must not reach the row it was opened from, nor a press start dragging that row). ✕, Esc and a press on the
  * page behind close it; Tab stays inside; the focus goes in, and back where it was when it closes.
  *
- * On a phone and a tablet it is a sheet from the bottom, touch-sized; Android back closes it. An answer that only closes
+ * On a phone and a tablet it is a sheet from the bottom, touch-sized; Android back closes it, and so does pulling it down by
+ * its handle or its head (✕ does the same). An answer that only closes
  * is left out there (✕ does it), but not where something is deleted.
  *
  * The foot: `buttons` (a slow one — a Promise — spins, and all in the dialog waits), or a foot of its own (`foot`).
@@ -140,6 +142,19 @@ export function Modal({ title, icon, tone, narrow, mid, wide, max, full, sheet: 
   // Android back closes it (a sheet only: a laptop's dialog has no back)
   useBackClose(sheet && !still && !locked && !host, close);
   useLayer(!host, () => !shut && close());
+  /** Pulled down by its top: it follows the finger, and goes on down from there, or back up. */
+  const down = useDrag("y", {
+    onStart: () => box.current && (box.current.style.transition = "none"),
+    onMove: (dy) => box.current && (box.current.style.transform = shut || dy <= 0 ? "" : `translateY(${dy}px)`),
+    onEnd: (dy, velocity) => {
+      const el = box.current;
+      if (!el) return;
+      el.style.transition = "";
+      if (!shut && velocity !== null && shouldCommit(dy, el.offsetHeight, velocity)) close();
+      else el.style.transform = "";
+    },
+  });
+  const pulled = sheet && !still ? down : undefined;
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
   const trapTab = (e: React.KeyboardEvent) => {
     if (e.key !== "Tab" || !box.current) return;
@@ -192,9 +207,9 @@ export function Modal({ title, icon, tone, narrow, mid, wide, max, full, sheet: 
         {...dialogProps}
       >
         {/* the handle: for a hand only, ✕ says the same */}
-        {sheet && !still && <button type="button" className={s.grab} tabIndex={-1} aria-hidden onClick={() => !shut && close()}><i /></button>}
+        {sheet && !still && <button type="button" className={s.grab} tabIndex={-1} aria-hidden {...pulled} onClick={() => !shut && close()}><i /></button>}
         {hideTitle ? x : (
-          <header className={s.head}>
+          <header className={cx(s.head, pulled && s.pulled)} {...pulled}>
             {icon && <span className={cx(s.sign, sign && s[sign])}><Icon name={icon} size={sheet ? "lg" : "md"} /></span>}
             <h2>
               {titleCopy ? (

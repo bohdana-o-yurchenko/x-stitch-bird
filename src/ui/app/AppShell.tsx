@@ -1,7 +1,7 @@
 "use client";
 
 import { HomeHeader } from "../home/HomeHeader";
-import { TopBar, Waiting } from "../kit";
+import { IconButton, TopBar, Waiting } from "../kit";
 import { PhoneGate } from "../mobile/MobileSoon";
 import { frame } from "../common/pageFrame";
 import shell from "./appShell.module.css";
@@ -29,8 +29,9 @@ export function AppShell() {
         </div>
       </div>
       <div className={`${shell.phone}`} aria-busy="true">
-        <TopBar title="" menuLabel="☰" onMenu={nothing}
-          action={<span className={shell.slot} />} trailing={<span className={shell.badge} aria-hidden />} />
+        <TopBar title="" action={<span className={shell.slot} />} trailing={<span className={shell.badge} aria-hidden />}>
+          <IconButton icon="menu" label="☰" size="lg" onClick={nothing} testId="topbar-menu" />
+        </TopBar>
         <div className={shell.body}>
           <Waiting />
         </div>
