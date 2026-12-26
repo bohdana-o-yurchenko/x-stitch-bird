@@ -3149,7 +3149,7 @@ Design: `docs/archive/backlog/projects-v3.md`.
 - **In focus (★)**: only a project being stitched, at most three (a fourth asks which one leaves); pausing or finishing
   takes the star off. On top of Projects as big cards — picture, name, manufacturer, bar, pace, forecast and
   **+ сьогодні** (today's crosses typed there, added to the day's). None starred: the stitching ones last logged.
-- **Projects list**: groups are the statuses, always (finished folded), as *Список | Галерея*; a project is dragged or
+- **Projects list**: groups are the statuses, always (finished folded, until opened — kept in this browser, `closedGroups`), as *Список | Галерея*; a project is dragged or
   moved with ↑ ↓ within its group. Dragged out of it: nothing on the page moves — the other groups fade with
   *→ <status>* (0.15 s). Above the groups a bar of every status with its count stays in view while scrolling (a
   click goes to the group); dragging, its chips are targets too (an empty status is only there); dropped, the project takes that status at the end of its group, with

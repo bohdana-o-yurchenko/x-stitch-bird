@@ -53,6 +53,8 @@ const KEYS = {
   beadsSort: "setting",
   projectsView: "setting",
   projectsBy: "setting",
+  /** Which groups are closed, page by page (core/closedGroups). */
+  closedGroups: "setting",
 
   fabricsPicked: "hint",
   threadsPicked: "hint",

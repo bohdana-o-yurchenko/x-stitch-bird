@@ -8,7 +8,10 @@ import type { StashItem } from "@/core/stash/stash";
 import { changeStatus, moveProject, nudge } from "@/editor/queue";
 import { useChange, useFlash } from "./changes";
 import { readiness, type GroupBy } from "@/core/projects/queueGroups";
+import { useClosedGroups } from "../hooks/useClosedGroups";
 import { useFinish } from "./useFinish";
+
+const CLOSED_AT_FIRST = ["done"];
 
 type ProjectGroup = { key: string; title: string; meta?: ReactNode; status?: Status; items: Project[] };
 
@@ -24,7 +27,7 @@ export function useProjectGroups({ list, plans, stash, by, canEdit }: { list: Pr
   const [dragging, setDragging] = useState<Project | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [target, setTarget] = useState<Status | null>(null);
-  const [showDone, setShowDone] = useState(false);
+  const closed = useClosedGroups("projects", CLOSED_AT_FIRST);
   /** Just finished: the congratulations, with its plan as it was (what came from the kit). */
   const [celebrating, setCelebrating] = useState<{ id: string; plan?: ProjectPlan } | null>(null);
   const finish = useFinish();
@@ -74,7 +77,10 @@ export function useProjectGroups({ list, plans, stash, by, canEdit }: { list: Pr
     : [...new Set(list.map((p) => p.maker?.trim() ?? ""))].sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b))).map((m) => ({ key: `m:${m}`, title: m || t("noMaker"), items: list.filter((p) => (p.maker?.trim() ?? "") === m) }));
 
   return {
-    groups, dragging, over, target, showDone, setShowDone, celebrating, closeCelebration: () => setCelebrating(null),
+    groups, dragging, over, target, celebrating,
+    /** The finished ones, folded until asked for; as left the last time. */
+    showDone: !closed.isClosed("done"), setShowDone: (show: boolean) => closed.setClosed("done", !show),
+     closeCelebration: () => setCelebrating(null),
     /** Dragging over the queue, away from a status: no target. */
     queueDragOver: () => target && setTarget(null),
     /** A status chip of the bar: where a dragged project can go. */
