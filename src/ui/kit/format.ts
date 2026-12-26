@@ -61,6 +61,15 @@ export function formatDate(value: DateValue, style: DateStyle, locale: string, o
   return f.format(calendar ? Date.parse(`${value.length === 7 ? `${value}-15` : value.slice(0, 10)}T12:00:00Z`) : value);
 }
 
+/** When something happened, short: today only its time ("14:20"), else the day too ("25 Dec, 13:52"), another year with it. */
+export function formatMoment(time: number, now: number, locale: string): string {
+  if (sameDay(time, now)) return formatDate(time, "time", locale);
+  return formatDate(time, "dateTime", locale, { year: new Date(time).getFullYear() !== new Date(now).getFullYear() });
+}
+
+/** Two moments on one day, in this device's time. */
+export const sameDay = (a: number, b: number) => new Date(a).toDateString() === new Date(b).toDateString();
+
 /** "2 hours ago", "yesterday", "in 3 days" — counted from `now`. */
 export function formatAgo(time: number, now: number, locale: string): string {
   const rtf = new Intl.RelativeTimeFormat(formatLocale(locale), { numeric: "auto" });

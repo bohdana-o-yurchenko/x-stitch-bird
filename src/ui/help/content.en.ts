@@ -1713,7 +1713,7 @@ export const HELP_EN: HelpTexts = {
               a: [
                 "Better not: while offline, change a design, a project or a skein on one device only.",
                 "If it happens, a design asks **Changed in two places** — choose which version to go on with; the other is kept in **Versions**.",
-                "Anything else keeps your change and a message says so: **Keep theirs** takes the other one; **Restore it** brings back what was removed on the other device.",
+                "Anything else keeps your change and a message says so: **Take the one from…** (the other device, with its time) takes the other one, and **Undo** brings yours back; **Restore it** brings back what was removed on the other device.",
               ],
               shot: true,
             },

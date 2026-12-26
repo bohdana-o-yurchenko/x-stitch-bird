@@ -156,9 +156,20 @@ test("two devices type a different amount of the same colour: the second keeps i
   await expect(two.page.getByTestId("page-toast")).toContainText(/DMC 310 was also changed on .+ · .+ — kept yours/, { timeout: 15_000 });
   // kept yours: this device's amount stays (and goes up)
   await expect(two.page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first()).toHaveValue(/^5\b/);
-  // Keep theirs (while the toast is there): the other device's amount comes back
-  await two.page.getByTestId("page-toast").getByRole("button", { name: "Keep theirs" }).click();
+  // Take theirs (while the toast is there; it names the device and the time): the other device's amount comes back
+  await two.page.getByTestId("page-toast").getByRole("button", { name: /^Take the one from \w+, \d\d:\d\d$/ }).click();
   await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 3 });
+  // Undo: this device's again, and the question with it — answered from the panel this time (redesign L9)
+  await expect(two.page.getByTestId("page-toast")).toContainText(/DMC 310: took the version from \w+/);
+  await two.page.getByTestId("page-toast").getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 5 });
+  await two.page.getByTestId("sync-button").click();
+  await two.page.getByTestId("sync-problems").getByRole("button", { name: "⋯" }).click();
+  await expect(two.page.getByRole("menuitem", { name: /^Take the one from \w+, \d\d:\d\d$/ })).toBeVisible();
+  await two.page.getByRole("menuitem", { name: /^Keep this device's, \d\d:\d\d$/ }).click();
+  await expect(two.page.getByTestId("page-toast")).toContainText("DMC 310: kept this device's version");
+  await expect(two.page.getByTestId("sync-problems")).toHaveCount(0);
+  expect(server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 5 });
   for (const d of devices) await d.context.close();
 });
 
@@ -273,7 +284,7 @@ test("a project deleted on another device while changed here, in a hidden tab: k
   for (const d of [a, b]) await d.context.close();
 });
 
-test("Keep theirs on a colour to buy brings back the other device's amount — of the shopping list, not the stash", async ({ browser }) => {
+test("Taking theirs on a colour to buy brings back the other device's amount — of the shopping list, not the stash", async ({ browser }) => {
   const server = new SyncServer();
   const want = { id: "want:dmc:310", what: "thread", ref: "dmc:310", unit: "skeins", n: 1, at: 1 };
   seed(server, "want", [want]);
@@ -287,7 +298,7 @@ test("Keep theirs on a colour to buy brings back the other device's amount — o
   await n.press("Enter");
   server.push("want", want.id, { ...want, n: 3 }, server.rows.get(`want/${want.id}`)!.rev, ["b-3"], "c-other");
   await backOnline(a);
-  await a.page.getByTestId("page-toast").getByRole("button", { name: "Keep theirs" }).click({ timeout: 15_000 });
+  await a.page.getByTestId("page-toast").getByRole("button", { name: /^Take the one from / }).click({ timeout: 15_000 });
   await expect.poll(() => server.items("want").get(want.id)).toMatchObject({ n: 3 });
   await expect(n).toHaveValue("3");
   expect(server.items("stash").size).toBe(0);

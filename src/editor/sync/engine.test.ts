@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { backoff, classify } from "@/core/sync/classify";
 import type { Item } from "@/core/sync/rebase";
 import type { ItemKindId } from "@/core/items/items";
@@ -434,6 +434,106 @@ describe("notices are kept until answered (B69 H1, H2)", () => {
     await a.e.sync();
     expect(a.e.problems()).toEqual([]);
     expect(s.items("want").get(W)).toMatchObject({ n: 7 });
+  });
+
+  /** Changed on both: B's 7 is in the account, A's 2 wins and asks. */
+  async function clash(server?: (s: SyncServer) => void) {
+    const { s, a, b } = await two();
+    server?.(s);
+    await b.e.apply("want", W, ...patch(7));
+    await b.e.sync();
+    await a.e.apply("want", W, ...patch(2));
+    await a.e.sync();
+    return { s, a, b, key: a.e.problems()[0]!.key! };
+  }
+  const n = (e: SyncEngine) => (e.get("want", W) as { n?: number } | null)?.n;
+
+  it("a conflict says when each side was changed (redesign L9)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const { a, b } = await two();
+      vi.setSystemTime(new Date(2026, 11, 26, 13, 52));
+      const theirs = Date.now();
+      await b.e.apply("want", W, ...patch(7));
+      await b.e.sync();
+      vi.setSystemTime(new Date(2026, 11, 26, 14, 20));
+      const mine = Date.now();
+      await a.e.apply("want", W, ...patch(2));
+      vi.setSystemTime(new Date(2026, 11, 26, 15, 0));
+      await a.e.sync();
+      expect(a.e.problems()[0]!.notice).toMatchObject({ kind: "overridden", by: b.e.clientId, at: theirs, mineAt: mine });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a server from before the times: the same conflict and answers, only without theirs", async () => {
+    const { s, a, key } = await clash((x) => (x.noTimes = true));
+    const notice = a.e.problems()[0]!.notice!;
+    expect(notice).toMatchObject({ kind: "overridden", theirs: { n: 7 }, mineAt: expect.any(Number) });
+    expect(notice).not.toHaveProperty("at");
+    await a.e.answerProblem(key);
+    await a.e.sync();
+    expect(s.items("want").get(W)).toMatchObject({ n: 7 });
+  });
+
+  it("an app that doesn't know a field of the answer passes it by: nothing of it is kept in the item or sent back", async () => {
+    const { s, a, b } = await two();
+    const push = s.push.bind(s), pull = s.pull.bind(s), sent: unknown[] = [];
+    s.push = (...x) => {
+      sent.push(x[2]);
+      const r = push(...x) as { status: number; body: Record<string, unknown> };
+      return { ...r, body: { ...r.body, later: 1 } };
+    };
+    s.pull = (...x) => ({ ...pull(...x), later: 1, records: pull(...x).records.map((r) => ({ ...r, later: 1 })) });
+    await b.e.apply("want", W, ...patch(7));
+    await b.e.sync();
+    await a.e.sync();
+    await a.e.apply("want", W, ...patch(8));
+    await a.e.sync();
+    expect([n(a.e), s.items("want").get(W)]).toEqual([8, want(8)]);
+    expect(sent).toEqual([want(7), want(8)]);
+    expect(JSON.stringify(await a.store.load())).not.toMatch(/later|updatedAt/);
+  });
+
+  it("Take theirs, then Undo: mine is back in the account too, and the question with it (redesign L9)", async () => {
+    const { s, a, key } = await clash();
+    const undo = await a.e.answerProblem(key);
+    await a.e.sync();
+    expect([n(a.e), a.e.problems().length]).toEqual([7, 0]);
+    await undo!();
+    await a.e.sync();
+    expect(s.items("want").get(W)).toMatchObject({ n: 2 });
+    expect(a.e.problems()).toMatchObject([{ notice: { kind: "overridden", theirs: { n: 7 } } }]);
+    // asked again, it can be answered again — after a reload too
+    expect(await a.store.problems()).toHaveLength(1);
+    await a.e.answerProblem(a.e.problems()[0]!.key!);
+    expect(n(a.e)).toBe(7);
+  });
+
+  it("Undo of Take theirs leaves what was changed since", async () => {
+    const { a, key } = await clash();
+    const undo = await a.e.answerProblem(key);
+    await a.e.apply("want", W, ...patch(9));
+    await undo!();
+    expect(n(a.e)).toBe(9);
+  });
+
+  it("Keep mine: the question goes, nothing else changes; Undo asks again", async () => {
+    const { a, key } = await clash();
+    const undo = await a.e.keepProblem(key);
+    expect([n(a.e), a.e.problems().length, a.e.pending()]).toEqual([2, 0, 0]);
+    await undo!();
+    expect(n(a.e)).toBe(2);
+    expect(a.e.problems()).toMatchObject([{ notice: { kind: "overridden" } }]);
+  });
+
+  it("Undo after the item was removed: it isn't brought back, and nothing is asked about it", async () => {
+    const { a, key } = await clash();
+    const undo = await a.e.answerProblem(key);
+    await a.e.apply("want", W, "want.remove", []);
+    await undo!();
+    expect([a.e.get("want", W), a.e.problems()]).toEqual([null, []]);
   });
 
   it("deleted here, changed elsewhere (B4): Undo delete brings their copy back", async () => {

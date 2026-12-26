@@ -42,8 +42,8 @@ export function SyncPanelView({ status, down, panel, device, otherDevices, onAsk
   down: BackfillState;
   panel: {
     problems: readonly Problem[]; update: boolean; updating: boolean; reload: () => void; kinds: [string, number | undefined][]; stuck: boolean; wake: () => void;
-    line: (p: Problem) => { text: string; action?: string };
-    answer: (key: number) => void; retry: (key: number) => void; discardNow: (key: number) => void; report: (p: Problem) => void;
+    line: (p: Problem) => { text: string; action?: string; keep?: string };
+    answer: (p: Problem) => void; keep: (p: Problem) => void; retry: (key: number) => void; discardNow: (key: number) => void; report: (p: Problem) => void;
     choosePictures: (how: "now" | "wifi" | "opened") => void; resumeDownload: () => void;
   };
   /** "This device", with the reset at its foot. */
@@ -108,12 +108,14 @@ export function SyncPanelView({ status, down, panel, device, otherDevices, onAsk
                 <span>{panel.line(p).text}</span>
                 <Menu label="⋯" title={t("problemActions")} items={[
                   p.notice
-                    ? { label: panel.line(p).action!, onClick: () => panel.answer(p.key!) }
+                    ? { label: panel.line(p).action!, onClick: () => panel.answer(p) }
                     : { label: tc("tryAgain"), onClick: () => panel.retry(p.key!) },
                   { label: t("report"), onClick: () => panel.report(p) },
                   // dismissing a B2 or B4 loses nothing of what's here; a change that wasn't applied (B3) is asked about
-                  p.notice && p.notice.kind !== "deletedElsewhere"
-                    ? { label: t(p.notice.kind === "overridden" ? "keepMine" : "keepDeleted"), onClick: () => panel.discardNow(p.key!) }
+                  p.notice?.kind === "overridden"
+                    ? { label: panel.line(p).keep!, onClick: () => panel.keep(p) }
+                    : p.notice && p.notice.kind !== "deletedElsewhere"
+                    ? { label: t("keepDeleted"), onClick: () => panel.discardNow(p.key!) }
                     : { label: t("discard"), onClick: () => onAsk(p.key!) },
                 ]} />
               </li>

@@ -9,8 +9,8 @@ import type { Entry, Item, Rebased } from "./rebase";
  */
 
 export type Notice = { itemKind: ItemKindId } & (
-  /** B2: the same field set on both — ours kept, with "Keep theirs". */
-  | { kind: "overridden"; id: string; fields: string[]; by: string | null; theirs: Item }
+  /** B2: the same field set on both — ours kept, with theirs to take. `at`, `mineAt`: when each side was changed (ms), as far as known. */
+  | { kind: "overridden"; id: string; fields: string[]; by: string | null; theirs: Item; at?: number; mineAt?: number }
   /** B3: deleted elsewhere — our change wasn't applied, with "Restore it". */
   | { kind: "deletedElsewhere"; id: string; by: string | null; ours: Item | null; /** A project: its days of progress as this device had them — deleted with it, brought back with it (mobile 1.8). */ days?: Item[] }
   /** B4: deleted here, but it had been changed elsewhere — the delete wins, with "Undo delete". */
@@ -23,6 +23,8 @@ export interface Theirs {
   item: Item | null;
   rev: number;
   changedBy: string | null;
+  /** When (ms); absent: the server didn't say. */
+  at?: number;
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -39,7 +41,7 @@ export function noticesFor(theirs: Theirs, entries: readonly Entry[], rebased: R
     if (rebased.dropped.length) out.push({ kind: "deletedElsewhere", itemKind, id, by: theirs.changedBy, ours: before });
   } else {
     const fields = new Set<string>();
-    let deleting = false;
+    let deleting = false, mineAt = 0;
     for (const e of entries) {
       const def = changeOf(e.change);
       if (!def) continue;
@@ -49,10 +51,14 @@ export function noticesFor(theirs: Theirs, entries: readonly Entry[], rebased: R
         continue;
       }
       const set = def.fieldsOf ? def.fieldsOf(...(e.args as never[])) : def.writes["*"] ? Object.keys({ ...(e.base ?? {}), ...theirs.item }).filter((f) => f !== "id") : setFields(def);
-      for (const f of set) if (e.base && !same(e.base[f], theirs.item[f])) fields.add(f);
+      for (const f of set)
+        if (e.base && !same(e.base[f], theirs.item[f])) {
+          fields.add(f);
+          mineAt = Math.max(mineAt, e.at ?? 0);
+        }
     }
     if (deleting) out.push({ kind: "deletedChanged", itemKind, id, by: theirs.changedBy, theirs: theirs.item });
-    else if (fields.size) out.push({ kind: "overridden", itemKind, id, fields: [...fields].sort(), by: theirs.changedBy, theirs: theirs.item });
+    else if (fields.size) out.push({ kind: "overridden", itemKind, id, fields: [...fields].sort(), by: theirs.changedBy, theirs: theirs.item, ...(theirs.at ? { at: theirs.at } : {}), ...(mineAt ? { mineAt } : {}) });
   }
   if (rebased.clamped.length) out.push({ kind: "clamped", itemKind, id });
   return out;

@@ -209,7 +209,7 @@ for (const lang of ["en", "uk"]) {
       await type(two.page, "5");
       await two.context.setOffline(false);
       await two.page.evaluate(() => window.dispatchEvent(new Event("online")));
-      const toast = two.page.getByTestId("page-toast").filter({ has: two.page.getByRole("button", { name: lang === "uk" ? "Узяти їхнє" : "Keep theirs" }) });
+      const toast = two.page.getByTestId("page-toast").filter({ has: two.page.getByRole("button", { name: lang === "uk" ? /^Узяти з / : /^Take the one from / }) });
       await toast.waitFor({ timeout: 15_000 });
       await shot(two.page, lang, "conflicts", [toast]);
       for (const d of devices) await d.context.close();

@@ -1,6 +1,7 @@
-// `nameOf` and `lineOf` of useSync.ts: what a sync problem is called and how it's said.
+// `nameOf` and `lineOf` of syncLines.ts: what a sync problem is called and how it's said.
 import { describe, expect, it } from "vitest";
-import { lineOf, nameOf } from "./useSync";
+import { formatMoment } from "../kit/format";
+import { lineOf, nameOf } from "./syncLines";
 
 type Engine = Parameters<typeof nameOf>[0];
 type T = Parameters<typeof nameOf>[1];
@@ -40,7 +41,8 @@ describe("what a problem is about", () => {
 
 describe("how it's said", () => {
   const items = engine({ "project/p": { name: "Storks" } });
-  const said = (notice?: unknown) => lineOf(items, t, problem("project", "p", { notice }));
+  const when = (at: number) => `at ${at}`;
+  const said = (notice?: unknown) => lineOf(items, t, problem("project", "p", { notice }), when);
 
   it("no notice, or a clamped one: what and why, no button", () => {
     expect(said()).toEqual({ text: 'problemLine {"what":"Storks","why":"errors.conflict"}' });
@@ -48,8 +50,26 @@ describe("how it's said", () => {
   });
 
   it("a notice names the other device and offers its answer", () => {
-    expect(said({ kind: "overridden", by: "c1" })).toEqual({ text: 'overridden {"what":"Storks","device":"iPhone"}', action: "keepTheirs" });
     expect(said({ kind: "deletedElsewhere", by: "c9" })).toEqual({ text: 'deletedElsewhere {"what":"Storks","device":"anotherDevice"}', action: "restore" });
     expect(said({ kind: "deletedChanged", by: "c1" })).toEqual({ text: 'deletedChanged {"what":"Storks","device":"iPhone"}', action: "undoDelete" });
+  });
+
+  it("a conflict names both sides by device and time; a time not known isn't said (redesign L9)", () => {
+    const text = 'overridden {"what":"Storks","device":"iPhone"}';
+    expect(said({ kind: "overridden", by: "c1", at: 5, mineAt: 7 })).toEqual({ text, action: 'takeFrom {"device":"iPhone","time":"at 5"}', keep: 'keepThis {"time":"at 7"}' });
+    expect(said({ kind: "overridden", by: "c1" })).toEqual({ text, action: 'takeFrom {"device":"iPhone","time":"none"}', keep: 'keepThis {"time":"none"}' });
+    expect(said({ kind: "overridden", by: "c9" }).action).toBe('takeFrom {"device":"fromAnotherDevice","time":"none"}');
+  });
+
+  it("on a button the device goes without its browser", () => {
+    const e = { ...items, deviceName: () => "Android · Chrome" } as unknown as Engine;
+    expect(lineOf(e, t, problem("project", "p", { notice: { kind: "overridden", by: "c1" } }), when)).toMatchObject({ text: 'overridden {"what":"Storks","device":"Android · Chrome"}', action: 'takeFrom {"device":"Android","time":"none"}' });
+  });
+
+  it("a moment: today its time, else the day with it", () => {
+    const now = new Date(2026, 11, 26, 15, 0).getTime();
+    expect(formatMoment(new Date(2026, 11, 26, 14, 20).getTime(), now, "uk")).toBe("14:20");
+    expect(formatMoment(new Date(2026, 11, 25, 13, 52).getTime(), now, "en")).toBe("25 Dec, 13:52");
+    expect(formatMoment(new Date(2025, 11, 25, 13, 52).getTime(), now, "en")).toBe("25 Dec 2025, 13:52");
   });
 });

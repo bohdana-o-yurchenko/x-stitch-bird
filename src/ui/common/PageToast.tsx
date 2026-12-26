@@ -20,7 +20,7 @@ function subscribe(l: () => void) {
   return () => listeners.delete(l);
 }
 
-/** A message after an action; `undo` takes it back (its button says `action`, else Undo — "Keep theirs", "Restore it"). */
+/** A message after an action; `undo` takes it back (its button says `action`, else Undo — "Take the one from Android, 13:52", "Restore it"). */
 export function showToast(text: string, undo?: () => Promise<unknown>, action?: string) {
   current = { id: ++n, text, ...(undo ? { undo } : {}), ...(action ? { action } : {}) };
   emit();

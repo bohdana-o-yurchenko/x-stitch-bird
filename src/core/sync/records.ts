@@ -17,6 +17,8 @@ export interface SyncRecord {
   changedBy?: string | null;
   changeId?: string | null;
   appVersion?: string | null;
+  /** When it was last changed, by the server's clock (ms); none from a server before 26 Dec 2026 (redesign L9). */
+  updatedAt?: number;
   /** The last changes applied to it, by id: a device drops its waiting ones that are in already (§13.1 A6). */
   recent?: string[];
 }

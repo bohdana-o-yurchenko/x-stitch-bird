@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import type { Item } from "@/core/sync/rebase";
 import type { Problem } from "@/core/sync/store";
 import { accountSync, type AccountSync } from "@/editor/sync/account";
 import type { SyncEngine, SyncEvent, SyncStatus as Status } from "@/editor/sync/engine";
@@ -14,7 +13,8 @@ import { applyUpdate, NO_COPY, offlineCopy, otherBuild, retrySave, updateReady, 
 import { useAccountUser } from "../account/useAccountUser";
 import { useFormat } from "./useFormat";
 import { showToast } from "./PageToast";
-import { downloading, loadingLabel, saving, type SyncT } from "./syncWords";
+import { downloading, loadingLabel, saving } from "./syncWords";
+import { answer, lineOf, nameOf } from "./syncLines";
 import { netMoment, netOf } from "./syncMoments";
 
 /*
@@ -80,45 +80,6 @@ function useStatus(engine: SyncEngine | null): Status | null {
   return engine ? engine.status() : null;
 }
 
-/** The catalogues' id prefixes, as their brands are said (no catalogue loaded for a toast — it's in every bar). */
-const BRANDS: Record<string, string> = { dmc: "DMC", anchor: "Anchor", madeira: "Madeira", dimensions: "Dimensions", avrora: "Avrora", cxc: "CXC", bead: "Mill Hill", preciosa: "Preciosa" };
-
-/**
- * What an item is, said short: its name (a project, a fabric of one's own, a stitch), a colour's brand and number
- * ("DMC 310"), a day of progress by its project and date — else what kind of thing it is.
- */
-export function nameOf(engine: SyncEngine, t: SyncT, p: Problem): string {
-  const { kind, id, args } = p.entry, n = p.notice;
-  const copy = n?.kind === "deletedElsewhere" ? n.ours : n && n.kind !== "clamped" ? n.theirs : null;
-  const typed = args[0] && typeof args[0] === "object" && "id" in args[0] ? (args[0] as Item) : null;
-  const item = copy ?? engine.get(kind, id) ?? typed;
-  const text = (v: unknown) => (typeof v === "string" && v ? v : null);
-  if (kind === "progress") {
-    const project = text(item?.project), day = text(item?.day) ?? id.split(":").pop()!;
-    const name = project ? text(engine.get("project", project)?.name) : null;
-    return `${name ?? t("kinds.progress")} · ${day}`;
-  }
-  if (text(item?.name) && kind !== "floss" && kind !== "bead") return text(item?.name)!;
-  if (text(item?.brand) && text(item?.code)) return `${item!.brand as string} ${item!.code as string}`;
-  if (text(item?.maker)) return [item!.maker, item!.line, item!.colourName].filter(Boolean).join(" ");
-  if (kind === "stash" || kind === "want" || kind === "note") {
-    const ref = text(item?.ref) ?? id.replace(/^[a-z]+:/, "").replace(/[@~].*$/, "");
-    const [prefix, code] = ref.split(":") as [string, string | undefined];
-    return code && BRANDS[prefix] ? `${BRANDS[prefix]} ${code.split("/")[0]}` : ref;
-  }
-  return t(`kinds.${kind}`);
-}
-
-/** A problem as said: what happened to what, and (a notice) the button that answers it. */
-export function lineOf(engine: SyncEngine, t: SyncT, p: Problem): { text: string; action?: string } {
-  const what = nameOf(engine, t, p), n = p.notice;
-  if (!n || n.kind === "clamped") return { text: t("problemLine", { what, why: t(`errors.${p.error}`) }) };
-  const device = engine.deviceName(n.by) ?? t("anotherDevice");
-  if (n.kind === "overridden") return { text: t("overridden", { what, device }), action: t("keepTheirs") };
-  if (n.kind === "deletedElsewhere") return { text: t("deletedElsewhere", { what, device }), action: t("restore") };
-  return { text: t("deletedChanged", { what, device }), action: t("undoDelete") };
-}
-
 /** A pattern deleted on another device (B69 H3, D2): said once the tab is looked at. */
 function usePatternToasts(on: boolean) {
   const t = useTranslations("toasts");
@@ -143,8 +104,6 @@ function usePatternToasts(on: boolean) {
   }, [on, t]);
 }
 
-const answer = (engine: SyncEngine, key: number, failed: string) => engine.answerProblem(key).catch(() => showToast(failed));
-
 /** Engines reset from this tab whose read hasn't finished: told once it has. */
 const resetting = new WeakSet<SyncEngine>();
 
@@ -159,6 +118,7 @@ const said = new WeakMap<SyncEngine, Set<number>>();
 function useSyncToasts(engine: SyncEngine | null) {
   const t = useTranslations("sync");
   const tc = useTranslations("common");
+  const f = useFormat();
   useEffect(() => {
     if (!engine) return;
     const net = netOf(engine);
@@ -173,8 +133,8 @@ function useSyncToasts(engine: SyncEngine | null) {
         if (shown.has(p.key!) || p.at < performance.timeOrigin) continue;
         shown.add(p.key!);
         net.noticed = true;
-        const line = lineOf(engine, t, p);
-        showToast(line.text, line.action ? () => answer(engine, p.key!, tc("notSaved")) : undefined, line.action);
+        const line = lineOf(engine, t, p, f.moment);
+        showToast(line.text, line.action ? () => answer(engine, t, p, tc("notSaved")) : undefined, line.action);
       }
     };
     const offEvents = engine.onEvent((e: SyncEvent) => {
@@ -202,7 +162,7 @@ function useSyncToasts(engine: SyncEngine | null) {
       offStatus();
       document.removeEventListener("visibilitychange", sayProblems);
     };
-  }, [engine, t, tc]);
+  }, [engine, t, tc, f]);
 }
 
 /**
@@ -275,6 +235,7 @@ export function useSyncPanel(engine: SyncEngine, status: Status) {
   const [updating, setUpdating] = useState(false);
   const tc = useTranslations("common");
   const t = useTranslations("sync");
+  const f = useFormat();
   return {
     problems, update, updating,
     reload: () => {
@@ -285,8 +246,9 @@ export function useSyncPanel(engine: SyncEngine, status: Status) {
     // the sync button says Try again when something is stuck (and trying again could help), else Sync now
     stuck: status.state === "offline" || status.state === "notSynced" || (status.state === "attention" && !status.stopped),
     wake: () => engine.wake(),
-    line: (p: Problem) => lineOf(engine, t, p),
-    answer: (key: number) => void answer(engine, key, tc("notSaved")),
+    line: (p: Problem) => lineOf(engine, t, p, f.moment),
+    answer: (p: Problem) => void answer(engine, t, p, tc("notSaved")),
+    keep: (p: Problem) => void answer(engine, t, p, tc("notSaved"), true),
     retry: (key: number) => void engine.retryProblem(key),
     discardNow: (key: number) => void engine.discardProblem(key),
     report: (p: Problem) => void navigator.clipboard?.writeText(JSON.stringify(p)),

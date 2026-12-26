@@ -40,11 +40,12 @@ export const recordOf = (r: Row): SyncRecord => ({
   changedBy: (r.changed_by as string | null) ?? null,
   changeId: (r.change_id as string | null) ?? null,
   appVersion: (r.app_version as string | null) ?? null,
+  ...(r.updated_at ? { updatedAt: new Date(r.updated_at as string | Date).getTime() } : {}),
   ...(Array.isArray(r.recent_changes) ? { recent: r.recent_changes as string[] } : {}),
 });
 
 async function stored(userId: string, kind: ItemKindId, id: string): Promise<(SyncRecord & { recent: string[] }) | null> {
-  const rows = await sql`select kind, id, v, rev, seq, data, parent, deleted_at, changed_by, change_id, app_version, recent_changes from user_items where user_id = ${userId} and kind = ${kind} and id = ${id}`;
+  const rows = await sql`select kind, id, v, rev, seq, data, parent, deleted_at, changed_by, change_id, app_version, recent_changes, updated_at from user_items where user_id = ${userId} and kind = ${kind} and id = ${id}`;
   return rows[0] ? { ...recordOf(rows[0]), recent: (rows[0].recent_changes as string[] | null) ?? [] } : null;
 }
 
@@ -69,7 +70,7 @@ export async function pushItem(userId: string, kind: ItemKindId, id: string, dat
       update user_items set deleted_at = now(), updated_at = now(), v = ${v}, changed_by = ${token.clientId}, change_id = ${token.changeId}, app_version = ${token.appVersion},
         recent_changes = ${recentOf(now.recent, token)}::text[]
       where user_id = ${userId} and kind = ${kind} and id = ${id} and rev = ${baseRev}
-      returning kind, id, v, rev, seq, data, parent, deleted_at, changed_by, change_id, app_version, recent_changes`;
+      returning kind, id, v, rev, seq, data, parent, deleted_at, changed_by, change_id, app_version, recent_changes, updated_at`;
     if (!rows[0]) return conflict(userId, kind, id);
     // what belonged to it goes with it (a project's progress days), each with its own seq
     if (k.children?.length)
@@ -86,12 +87,12 @@ export async function pushItem(userId: string, kind: ItemKindId, id: string, dat
         update user_items set data = ${json}::jsonb, parent = ${parent}, deleted_at = null, updated_at = now(), v = ${v},
           changed_by = ${token.clientId}, change_id = ${token.changeId}, app_version = ${token.appVersion}, recent_changes = ${recentOf(now.recent, token)}::text[]
         where user_id = ${userId} and kind = ${kind} and id = ${id} and rev = ${baseRev}
-        returning kind, id, v, rev, seq, data, parent, deleted_at, changed_by, change_id, app_version, recent_changes`
+        returning kind, id, v, rev, seq, data, parent, deleted_at, changed_by, change_id, app_version, recent_changes, updated_at`
     : await sql`
         insert into user_items (user_id, kind, id, parent, data, updated_at, v, changed_by, change_id, app_version, recent_changes)
         values (${userId}, ${kind}, ${id}, ${parent}, ${json}::jsonb, now(), ${v}, ${token.clientId}, ${token.changeId}, ${token.appVersion}, ${recentOf([], token)}::text[])
         on conflict (user_id, kind, id) do nothing
-        returning kind, id, v, rev, seq, data, parent, deleted_at, changed_by, change_id, app_version, recent_changes`;
+        returning kind, id, v, rev, seq, data, parent, deleted_at, changed_by, change_id, app_version, recent_changes, updated_at`;
   return rows[0] ? { ok: true, record: recordOf(rows[0]) } : conflict(userId, kind, id);
 }
 
@@ -136,10 +137,10 @@ export async function pull(userId: string, since: number, limit = PULL_PAGE): Pr
   const sync = await sql`select purged_seq from user_sync where user_id = ${userId}`;
   if (since > 0 && Number(sync[0]?.purged_seq ?? 0) > since) return { records: [], patterns: [], next: 0, more: true, reset: true };
   const rows = await sql`
-    (select 'item' as t, kind, id, v, rev, seq, data, parent, deleted_at, changed_by, change_id, app_version, recent_changes, null::jsonb as header
+    (select 'item' as t, kind, id, v, rev, seq, data, parent, deleted_at, changed_by, change_id, app_version, recent_changes, updated_at, null::jsonb as header
       from user_items where user_id = ${userId} and seq > ${since} order by seq limit ${limit + 1})
     union all
-    (select 'pattern' as t, null, id, 0, rev, seq, null, null, deleted_at, changed_by, change_id, app_version, null::text[], header
+    (select 'pattern' as t, null, id, 0, rev, seq, null, null, deleted_at, changed_by, change_id, app_version, null::text[], updated_at, header
       from patterns where user_id = ${userId} and seq > ${since} order by seq limit ${limit + 1})
     order by seq limit ${limit + 1}`;
   const more = rows.length > limit, page = rows.slice(0, limit);

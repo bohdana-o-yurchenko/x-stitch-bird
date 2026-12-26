@@ -49,7 +49,8 @@ const send = (method: "PUT" | "DELETE", kind: string, id: string, base: number, 
   item[method](new Request(`http://x/api/items/${kind}/${id}`, { method, headers: { ...headers, "x-change-id": change, "x-base-rev": String(base) }, ...(body ? { body: JSON.stringify(body) } : {}) }) as never, { params: Promise.resolve({ kind, id }) });
 const pulled = async (since = 0) => (await pull.GET(new Request(`http://x/api/sync/pull?since=${since}`, { headers }) as never)).json();
 
-const RECORD_KEYS = ["appVersion", "changeId", "changedBy", "data", "deleted", "id", "kind", "parent", "recent", "rev", "seq", "v"];
+// `updatedAt` joined on 26 Dec 2026 (redesign L9): optional, an app from before it reads the rest and passes it by
+const RECORD_KEYS = ["appVersion", "changeId", "changedBy", "data", "deleted", "id", "kind", "parent", "recent", "rev", "seq", "updatedAt", "v"];
 
 describe("the sync routes' contract", () => {
   it.each(Object.entries(RECORDS))("a %s record of the first synced app is stored and comes back whole", async (kind, record) => {
@@ -67,6 +68,19 @@ describe("the sync routes' contract", () => {
     expect(await stale.json()).toMatchObject({ error: "conflict", record: { rev: 1 } });
     const gone = await send("DELETE", "stash", RECORDS.stash.id, 1, undefined, "ch-3");
     expect(await gone.json()).toMatchObject({ deleted: true, data: null, rev: 2 });
+  });
+
+  it("when an item was last changed comes with it — in a push's answer, a conflict, a tombstone, a pull — and never in its document (redesign L9)", async () => {
+    const before = Date.now() - 5000, recent = (t: unknown) => typeof t === "number" && t > before && t < Date.now() + 5000;
+    const stored = await (await send("PUT", "stash", RECORDS.stash.id, 0, RECORDS.stash)).json();
+    const conflict = await (await send("PUT", "stash", RECORDS.stash.id, 0, RECORDS.stash, "ch-2")).json();
+    expect(conflict.record.updatedAt).toBe(stored.updatedAt);
+    expect((await pulled()).records[0].updatedAt).toBe(stored.updatedAt);
+    const gone = await (await send("DELETE", "stash", RECORDS.stash.id, 1, undefined, "ch-3")).json();
+    expect([stored.updatedAt, gone.updatedAt].map(recent)).toEqual([true, true]);
+    expect(stored.data).toEqual(RECORDS.stash);
+    // the same shape for older apps: nothing asks them to update
+    expect(stored.v).toBe(1);
   });
 
   it("a pull page: records and pattern rows, the cursor, more, the devices", async () => {
