@@ -3634,7 +3634,8 @@ alone (§15.88). Not amounts: nothing is shared between projects, so nothing is 
 - **The page**: a *To get* card after the materials — the one-off base first, then the items, then the add row (Enter
   adds); the text is changed where it is, ⋯ has *Not ordered* and *Remove*. A finished project's stays as it was.
   **Shopping** lists every item not got under its project (a wished-for project's only on its own list), ticked from
-  there too; the project's *lacks N* counts them.
+  there too. They count with the materials: the readiness strip, *All*, *To buy* (where the ones got are left out) and the
+  project's *N missing* — one ordered is on its way, not missing.
 - **Two devices** changing different items both keep theirs: the changes are named and by item id —
   `project.checklistAdd` (at the end, or in place for an Undo), `project.checklistSet`, `project.checklistRemove` —
   never a patch of the whole array. Code: `core/projects/extras.ts`, `core/changes/projects.ts`, `editor/projects.ts`

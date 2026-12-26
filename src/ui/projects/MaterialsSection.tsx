@@ -30,7 +30,7 @@ export function MaterialsSection({ ctx, onStart, onKitted }: {
   return <MaterialsView pp={pp} canEdit={canEdit} m={m} onStart={onStart} onKitted={onKitted}
     fabricLine={<FabricLineSection lib={lib} pp={pp} all={all} stash={stash} canEdit={canEdit} mode={m.mode} onNotice={onNotice} patternCount={patternCount} />}
     renderTable={(kind, lines) => <ColourTableSection lib={lib} kind={kind} pp={{ ...pp, [kind === "floss" ? "threads" : "beads"]: lines }} all={all} stash={stash} canEdit={canEdit} filter={m.filter} onExtra={(ref, now) => m.setExtraFor({ ref, kind, now })} />}
-    extras={<Extras pp={pp} canEdit={canEdit} />}
+    extras={<Extras pp={pp} canEdit={canEdit} buying={m.buying} />}
     tools={m.toBuy && <BuyTools toBuy={m.toBuy} stash={stash} fileName={p.name} />}
     dialogs={<>
       {m.editing && p.needs && <EditColoursView own={m.own} needs={p.needs} onClose={() => m.setEditing(false)} onSave={m.saveNeeds} />}

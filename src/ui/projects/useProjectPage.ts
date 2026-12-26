@@ -66,7 +66,7 @@ export function useProjectPage(id: string) {
   const buyCount = pp ? lacksOf(pp) : 0;
   const edit = canEdit && open;
   // something still to get: missing, or on its way
-  const toGet = !!pp && open && (lacksOf(pp) > 0 || [...pp.threads, ...pp.beads].some((l) => l.coming > 0) || !!pp.fabric?.piece?.ordered);
+  const toGet = !!pp && open && (lacksOf(pp) > 0 || [...pp.threads, ...pp.beads].some((l) => l.coming > 0) || !!pp.fabric?.piece?.ordered || pp.extras.some((e) => e.state === "ordered"));
   // decided once, as the project's plan arrives: getting the last thing mustn't fold the table under the hand
   const [first, setFirst] = useState<{ id: string; toGet: boolean } | null>(null);
   if (pp && first?.id !== pp.project.id) setFirst({ id: pp.project.id, toGet });
