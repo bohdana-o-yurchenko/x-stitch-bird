@@ -129,6 +129,7 @@ single-file app: don't edit it. Unit tests sit beside the file they test.
 | `ui/guide/`, `ui/tips/`, `ui/help/`, `ui/readerCheck/`, `ui/landing/`, `ui/privacy/`, `ui/support/` | tours, tips, help and the plain pages |
 | `ui/install/`, `ui/theme/`, `ui/i18n/` | service workers and manifest; themes; labels into words |
 | `ui/kit/`, `ui/common/`, `ui/hooks/`, `ui/mobile/` | §14 |
+| `ui/parts/` | `/dev/parts`: the shared parts in all their states and looks; only in `next dev` and test builds (`page.dev.tsx`, `next.config.ts`) |
 
 ---
 
@@ -301,7 +302,7 @@ lint refuses `toLocaleString` and `Intl` formats elsewhere. Release notes: `core
 | Sync | `editor/sync/sync.fuzz.test.ts`: devices, lost answers, offline, at random | with the unit tests |
 | End to end | `tests/e2e/`; the account is played by `tests/support/syncServer.ts` | `source scripts/test-env.sh && pnpm test:e2e` |
 | Phone, tablet | `tests/e2e/mobile.spec.ts`, `tests/e2e/layout.spec.ts` in a build with the screens on | `pnpm test:e2e:mobile` |
-| Pictures | `tests/e2e/looks.spec.ts`, recorded on this computer, not in git | `pnpm exec playwright test looks` |
+| Pictures | `tests/e2e/looks.spec.ts` (screens), `tests/e2e/parts.spec.ts` (parts), recorded on this computer, not in git | `pnpm exec playwright test looks` |
 
 `scripts/test-env.sh` points every address at nothing: a build or test run can't reach the real database.
 
@@ -317,10 +318,11 @@ Minimums per area in `vitest.config.mts` (`pnpm test:coverage`), for `core`, `ed
 
 | Guard | Keeps |
 |---|---|
-| `ui/layers.test.ts` + `ui/layers.baseline.json` | per file: `logic` (editor, store, toast, fetch in a `.tsx`), `viewLeaks`, `storeWrites`, `foreignCss`, `disables`, `long` (over 250 lines). Lower: `UPDATE_LAYERS=1 pnpm exec vitest run src/ui/layers.test.ts` |
+| `ui/layers.test.ts` + `ui/layers.baseline.json` | per file: `logic` (editor, store, toast, fetch in a `.tsx`), `viewLeaks`, `storeWrites`, `foreignCss`, `rawButtons` (a `<button>` by hand), `disables`, `long` (over 250 lines). Lower: `UPDATE_LAYERS=1 pnpm exec vitest run src/ui/layers.test.ts` |
 | `ui/thin.test.ts` | logic markers in components of every folder but the kit, help and landing; the files in `FAT` may not grow, all others have none |
 | `ui/testIds.test.ts` + `ui/testIds.baseline.json` | no `testId` disappears |
 | `ui/motion.test.ts` | no `@keyframes`, `animation`, hand-timed `transition` or `.animate()` outside the kit; the kit's set keeps to its tokens |
+| `ui/parts.test.ts` + `ui/parts.json` | each of the canvas's 102 parts is built, a lane's or not yet; a built one is on `/dev/parts`; a released build has none of that page |
 | `ui/textLimits.test.ts` | every text field has a limit |
 | `ui/mobile/boundary.test.ts`, `ui/mobile/bundle.test.ts` | phone screens import no laptop page; the editor stays out of their bundle |
 | `core/catalog/shippedIds.test.ts` | no colour id that was ever shipped goes away |

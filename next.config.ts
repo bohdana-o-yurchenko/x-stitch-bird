@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import createNextIntlPlugin from "next-intl/plugin";
 
 // the app's version (package.json) is shown in "What's new" and decides when that dialog appears (.claude/skills/release/RELEASING.md)
@@ -17,4 +18,10 @@ const nextConfig: NextConfig = { experimental: { cssChunking: "graph" }, generat
   // redirect from a page drawn on its first visit answered with a doubled address
   redirects: async () => [{ source: "/:locale(en|uk)/projects/buy", destination: "/:locale/threads", permanent: false }] };
 
-export default createNextIntlPlugin("./src/i18n/request.ts")(nextConfig);
+// `page.dev.tsx` is a page only in `next dev` and in a test build (scripts/test-env.sh): /dev/parts, the redesign's parts.
+// Without this ending the file isn't a page at all, so a released build has none of its code
+const devPages = (phase: string) => phase === PHASE_DEVELOPMENT_SERVER || process.env.NEXT_PUBLIC_DEV_PARTS === "1";
+
+const config = (phase: string): NextConfig => createNextIntlPlugin("./src/i18n/request.ts")({ ...nextConfig, ...(devPages(phase) ? { pageExtensions: ["tsx", "ts", "jsx", "js", "dev.tsx"] } : {}) });
+
+export default config;

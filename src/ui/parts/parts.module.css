@@ -1,0 +1,90 @@
+/* /dev/parts: only places and quiet names; every look here is a part's own */
+.page {
+  min-height: var(--screen-h);
+  background: var(--bg);
+}
+/* the window scrolls, not a box in it: a picture then holds a part of any height */
+:global(body):has(.page) {
+  height: auto;
+  overflow: visible;
+}
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 32px;
+  background: var(--bg);
+}
+.title {
+  margin: 0;
+  font: var(--type-group);
+}
+.quiet {
+  font: var(--type-note);
+  color: var(--muted);
+}
+.part {
+  padding: var(--space-5) 32px;
+}
+.names {
+  max-width: 900px;
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+}
+.phone {
+  display: block;
+  width: 412px;
+  height: calc(var(--screen-h) - 96px);
+  margin: 0 32px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-sheet);
+}
+
+/* the browser's own ring, for a part that has none: any rule of the part is stronger */
+:where(.cell [data-pose~="focus"]) {
+  outline: -webkit-focus-ring-color auto 1px;
+}
+
+/* a part's states: as on its board */
+.board {
+  display: grid;
+  grid-template-columns: 104px repeat(var(--states), max-content);
+  gap: var(--space-4) var(--space-5);
+  align-items: center;
+  margin-top: var(--space-4);
+}
+.head,
+.over {
+  font: var(--type-caption);
+  color: var(--muted);
+}
+.name {
+  font: var(--type-note);
+  color: var(--muted);
+}
+.over {
+  display: none;
+}
+:global(html[data-form="phone"]) .part {
+  padding: var(--space-4);
+}
+:global(html[data-form="phone"]) .board {
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: var(--space-3);
+}
+:global(html[data-form="phone"]) :is(.corner, .head) {
+  display: none;
+}
+:global(html[data-form="phone"]) .name {
+  grid-column: 1 / -1;
+}
+:global(html[data-form="phone"]) .over {
+  display: block;
+}
+:global(html[data-form="phone"]) .cell:empty {
+  display: none;
+}
