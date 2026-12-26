@@ -3,9 +3,8 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Library } from "@/editor/library";
-import { Icon } from "../common/Icon";
 import { Modal, cx } from "../common/widgets";
-import { Choices } from "../kit";
+import { Choices, Icon } from "../kit";
 import { DesignPickView } from "./DesignPickView";
 import type { NewProjectStep, NewProjectVM } from "./useNewProject";
 import s from "./newProject.module.css";

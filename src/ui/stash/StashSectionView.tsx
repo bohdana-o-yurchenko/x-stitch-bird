@@ -9,11 +9,10 @@ import { libraryColor } from "@/core/catalog/catalog";
 import { NOTE } from "@/core/text/limits";
 import { Link } from "@/i18n/navigation";
 import { Async } from "../common/Async";
-import { Icon } from "../common/Icon";
 import { cx, ui } from "../common/widgets";
 import s from "./stash.module.css";
 import c from "./stashControls.module.css";
-import { Button, controlClass, RowsSkeleton, Select, TextArea } from "../kit";
+import { Button, controlClass, RowsSkeleton, Select, TextArea, Icon } from "../kit";
 import { Capsule, type CapsuleOption } from "./StashControlsView";
 import type { useFabricPieces } from "./useStashSection";
 import { panelStyles } from "../common/materialsStyles";
@@ -104,7 +103,7 @@ export function FabricPiecesView({ pieces, canEdit, plan, f, toBuy }: { pieces: 
           {pieces.map((p) => (
             <li key={p.id} data-testid="stash-piece">
               <span>{t("piece", { w: p.w, h: p.h })}</span>
-              {p.ordered && <span className={s.word}><Icon name="truck" size={13} />{t("comingWord")}</span>}
+              {p.ordered && <span className={s.word}><Icon name="truck" size="sm" />{t("comingWord")}</span>}
               {plan?.pieces.has(p.id) ? <span className={s.word}>{t("forName", { name: nameOf(plan.pieces.get(p.id)!) ?? "" })}</span> : plan ? <span className={cx(s.word, s.wordWould)}>{t("freeWord")}</span> : null}
               <Button variant="ghost" size="sm" onClick={() => f.remove(p.id)} aria-label={t("removePiece", { w: p.w, h: p.h })} title={t("removePiece", { w: p.w, h: p.h })}>✕</Button>
             </li>
@@ -181,7 +180,7 @@ export function BookedView({ refId, kind, plan }: { refId: string; kind: "thread
       </div>
       <p className={s.barText}>
         {[set > 0 ? t("setAsideN", { n: n(set) }) : null, t("freeN", { n: n(free) })].filter(Boolean).join(" · ")}
-        {h.coming > 0 && <span className={s.coming}><Icon name="truck" size={13} />{t("comingN", { n: n(h.coming) })}</span>}
+        {h.coming > 0 && <span className={s.coming}><Icon name="truck" size="sm" />{t("comingN", { n: n(h.coming) })}</span>}
       </p>
       {lacking.length > 0 && <p className={s.lacking} data-testid="stash-lacking">{t("lackingFor", { names: lacking.map((x) => `«${x.project.name}»`).join(", ") })}</p>}
     </div>
@@ -249,7 +248,7 @@ export function FabricProjectUseView({ pp, l, size, pic }: { pp: ProjectPlan; l:
   const tp = useTranslations("projectsPage");
   const chips = [
     l.source === "kit" ? <span key="kit" className={s.word}>{tp("from_kit")}</span> : null,
-    l.piece ? <span key="set" className={s.word}><Icon name="check" size={12} />{t("setAsideN", { n: t("piece", { w: l.piece.w, h: l.piece.h }) })}</span> : null,
+    l.piece ? <span key="set" className={s.word}><Icon name="check" size="sm" />{t("setAsideN", { n: t("piece", { w: l.piece.w, h: l.piece.h }) })}</span> : null,
     l.short ? <span key="short" className={cx(s.word, l.would ? s.wordWould : s.wordShort)}>{t("pieceToBuy")}</span> : null,
   ].filter(Boolean);
   return <UseRow pp={pp} pic={pic} detail={size} chips={chips} />;
@@ -265,9 +264,9 @@ export function ProjectUseView({ refId, pp, l, n, pic }: { refId: string; pp: Pr
     ...(l.source === "kit" && !l.want ? [<span key="kit" className={s.word}>{tp("from_kit")}</span>]
       : l.would ? [<span key="would" className={cx(s.word, s.wordWould)}>{l.short ? tp("wouldLack", { n: n(l.short) }) : tp("wouldHaveIt")}</span>]
       : [
-        l.fromStash > 0 ? <span key="set" className={s.word}><Icon name="check" size={12} />{t("setAsideN", { n: n(l.fromStash) })}</span> : null,
-        l.coming > 0 ? <span key="coming" className={s.word}><Icon name="truck" size={13} />{n(l.coming)}</span> : null,
-        l.pinned > 0 ? <span key="pin" className={s.word}><Icon name="pin" size={12} />{n(l.pinned)}</span> : null,
+        l.fromStash > 0 ? <span key="set" className={s.word}><Icon name="check" size="sm" />{t("setAsideN", { n: n(l.fromStash) })}</span> : null,
+        l.coming > 0 ? <span key="coming" className={s.word}><Icon name="truck" size="sm" />{n(l.coming)}</span> : null,
+        l.pinned > 0 ? <span key="pin" className={s.word}><Icon name="unpin" size="sm" />{n(l.pinned)}</span> : null,
         l.short > 0 ? <span key="short" className={cx(s.word, s.wordShort)}>{tp("shortN", { n: n(l.short) })}</span> : null,
       ]),
   ].filter(Boolean);

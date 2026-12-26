@@ -55,7 +55,7 @@ export function PrintView({ w, o, set, setChart, instructions, lined, open, togg
                         <IconButton label={t("duplicate")} disabled={o.charts.length >= MAX_CHARTS} onClick={() => duplicate(i)}>⧉</IconButton>
                         <IconButton label={t("moveUp")} disabled={i === 0} onClick={() => move(i, -1)}>↑</IconButton>
                         <IconButton label={t("moveDown")} disabled={i === o.charts.length - 1} onClick={() => move(i, 1)}>↓</IconButton>
-                        <DeleteButton label={t("remove")} size={15} onClick={() => remove(i)} />
+                        <DeleteButton label={t("remove")} onClick={() => remove(i)} />
                       </span>
                     </div>
                     {isOpen && (

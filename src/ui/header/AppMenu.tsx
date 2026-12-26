@@ -1,8 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Icon } from "../common/Icon";
-import { Checkbox, iconButtonClass, Menu } from "../kit";
+import { Checkbox, iconButtonClass, Menu, Icon } from "../kit";
 import { ThemeSwitcher } from "../theme/ThemeSwitcher";
 import { Glory } from "./Glory";
 import s from "./header.module.css";
@@ -30,7 +29,7 @@ export function AppMenu() {
   return (
     <span data-guide="app-menu">
       <Menu
-        className={iconButtonClass({ kind: "tool" })} title={title} label={<Icon name="menu" size={18} />} reveal={reveal}
+        className={iconButtonClass({ kind: "tool" })} title={title} label={<Icon name="menu" />} reveal={reveal}
         items={[
           ...items,
           "-",

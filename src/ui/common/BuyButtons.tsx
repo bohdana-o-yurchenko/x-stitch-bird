@@ -1,8 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Button } from "../kit";
-import { Icon } from "./Icon";
+import { Button, Icon } from "../kit";
 import s from "./buyButtons.module.css";
 
 /** A button's action: a function, or one that says while it runs (busy) and when it's just done (✓). */
@@ -44,7 +43,7 @@ export function BuyButtons({ look, onBought, onOrdered, onList, disabled, untitl
   const bought = button("bought", onBought), order = button("order", onOrdered);
   return (
     <>
-      {onList && <Button variant="ghost" size={touch ? "lg" : "sm"} onClick={onList} title={ts("listPiece")} aria-label={ts("listPiece")} testId={ids.list}><Icon name="cart" size={14} /></Button>}
+      {onList && <Button variant="ghost" size={touch ? "lg" : "sm"} onClick={onList} title={ts("listPiece")} aria-label={ts("listPiece")} testId={ids.list}><Icon name="list" size="sm" /></Button>}
       {look === "get" ? <span className={s.get}>{bought}{order}</span> : touch ? <>{order}{bought}</> : <>{bought}{order}</>}
     </>
   );

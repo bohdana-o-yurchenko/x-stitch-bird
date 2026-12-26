@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { FAMILIES, FAMILY_HEX, type Family } from "@/core/catalog/colourInfo";
 import { SORTS, VIEWS, type InventorySort, type InventoryView } from "@/core/catalog/inventoryView";
 import { ListHead, viewSwitchClass } from "../common/ListHead";
-import { Icon } from "../common/Icon";
 import { cx } from "../common/widgets";
 import { frame } from "../common/pageFrame";
 import { listHelp } from "../help/help";
@@ -39,7 +38,6 @@ export function FabricHeadView({ maker, inArticle, count, stitching, shownView, 
       <ButtonGroup mode="pressed" className={viewSwitchClass} label={tt("view")}>
         {VIEWS.filter((v) => v !== "shopping" || stitching).map((v) => (
           <GroupItem key={v} on={shownView === v} onClick={() => setView(v)} testId={`view-${v}`}>
-            {v === "shopping" && <Icon name="cart" size={13} className={listStyles.viewIcon} />}
             {tt(v === "compact" && stitching ? "view_manager" : `view_${v}`)}
           </GroupItem>
         ))}

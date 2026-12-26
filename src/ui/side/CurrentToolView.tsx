@@ -2,11 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import { HelpLink } from "../common/HelpLink";
-import { Icon } from "../common/Icon";
 import { KeyIcon } from "../common/KeyIcon";
 import { sideStyles } from "../common/sideStyles";
 import { cx } from "../common/widgets";
-import { Button } from "../kit";
+import { Button, Icon } from "../kit";
 import s from "./side.module.css";
 import type { CurrentToolVM } from "./useCurrentTool";
 
@@ -19,7 +18,7 @@ export function CurrentToolView({ icon, name, shortcut, hold, notes, usesEntry, 
         <HelpLink to="draw#pencil" />
       </div>
       <div className={s.currentRow}>
-        <span className={cx(s.toolBadge, hold && s.held)}><Icon name={icon} size={20} /></span>
+        <span className={cx(s.toolBadge, hold && s.held)}><Icon name={icon} /></span>
         <div className={sideStyles.text}>
           <div className={sideStyles.title} data-testid="current-tool-name">
             {name}

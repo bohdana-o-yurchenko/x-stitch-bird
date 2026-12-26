@@ -1,0 +1,28 @@
+/* The app's signs: one stroke, three sizes. A place that needs another size (a page's empty state) sets --icon. */
+.icon {
+  flex: none;
+  display: block;
+  width: var(--icon);
+  height: var(--icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  stroke-width: 1.9;
+}
+.lg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+/* a line of no length is a dot */
+.dots {
+  stroke-width: 3.4;
+}
+.on {
+  fill: currentColor;
+}

@@ -8,11 +8,10 @@ import { shapeSymbol } from "@/core/symbols/shapes";
 import { isShapeSymbol } from "@/core/symbols/symbols";
 import { cx, ui } from "../../common/widgets";
 import { SymbolGlyph } from "../../common/SymbolGlyph";
-import { Icon } from "../../common/Icon";
 import { SymbolDrawer } from "./SymbolDrawer";
 import { useLineSample } from "./useLineSample";
 import s from "./keyEntry.module.css";
-import { Button, Popover, Tabs } from "../../kit";
+import { Button, Popover, Tabs, Icon } from "../../kit";
 
 function LineSample({ sym, w, h }: { sym: string; w: number; h: number }) {
   const ref = useLineSample(sym, w, h);
@@ -57,7 +56,7 @@ export function SymbolPicker({ value, used, symbols, onPick }: { value: string; 
       <div className={s.quick} data-testid="symbol-quick" data-guide="symbol-quick">{quick.map((sym) => cell(sym, false))}</div>
       <Button ref={more} size="sm" className={s.allBtn} aria-expanded={!!pop} testId="symbol-button" onClick={() => setPop(!pop)}>{t("allSymbols")}</Button>
       {!lines && (
-        <Button size="sm" className={s.allBtn} title={t("drawSymbol")} aria-label={t("drawSymbol")} testId="symbol-draw" data-guide="symbol-draw" onClick={() => { setPop(false); setDrawing(true); }}><Icon name="pencil" size={14} /></Button>
+        <Button size="sm" className={s.allBtn} title={t("drawSymbol")} aria-label={t("drawSymbol")} testId="symbol-draw" data-guide="symbol-draw" onClick={() => { setPop(false); setDrawing(true); }}><Icon name="pencil" size="sm" /></Button>
       )}
       {drawing && createPortal(<SymbolDrawer initial={value} onUse={onPick} onClose={() => setDrawing(false)} />, document.body)}
       <Popover anchor={more} open={pop} onClose={close} label={lines ? t("lineStyle") : t("symbol")} className={s.symPop} data={{ "data-symbol-pop": true, "data-no-shortcuts": true }}>

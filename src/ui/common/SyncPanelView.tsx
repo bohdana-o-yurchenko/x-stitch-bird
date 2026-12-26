@@ -6,10 +6,9 @@ import type { Problem } from "@/core/sync/store";
 import type { SyncStatus as Status } from "@/editor/sync/engine";
 import type { BackfillState } from "@/editor/sync/backfill";
 import { DeviceRow } from "./DeviceRow";
-import { Icon } from "./Icon";
 import { HelpLink } from "./HelpLink";
 import { Modal } from "./widgets";
-import { Button, Card, Menu, Progress, Tag } from "../kit";
+import { Button, Card, Menu, Progress, Tag, Icon } from "../kit";
 import { useFormat } from "./useFormat";
 import { downloading, loadingLabel } from "./syncWords";
 import s from "./sync.module.css";
@@ -128,7 +127,7 @@ export function SyncPanelView({ status, down, panel, device, otherDevices, onAsk
         {device(
           <div className={s.reset}>
             {/* it reads everything again from the account: not while offline */}
-            <Button size="sm" testId="sync-reset" disabled={status.state === "offline"} onClick={() => onAsk("reset")}><Icon name="rotate" size={14} />{t("reset")}</Button>
+            <Button size="sm" testId="sync-reset" disabled={status.state === "offline"} onClick={() => onAsk("reset")}><Icon name="download" size="sm" />{t("reset")}</Button>
             <p className={s.muted} data-testid="sync-reset-hint">{t(status.state === "offline" ? "resetOffline" : "resetHint")}</p>
           </div>
         )}

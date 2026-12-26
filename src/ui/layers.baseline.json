@@ -115,8 +115,8 @@
   "tips/useTipOfTheDay.ts": 1
  },
  "long": {
-  "common/useSync.ts": 269,
+  "common/useSync.ts": 268,
   "dialogs/key-entry/SpecialEditor.tsx": 282,
-  "stash/StashSectionView.tsx": 300
+  "stash/StashSectionView.tsx": 299
  }
 }

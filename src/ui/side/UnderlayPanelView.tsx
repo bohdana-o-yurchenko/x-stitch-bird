@@ -3,10 +3,9 @@
 import { useTranslations } from "next-intl";
 import type { Rect } from "@/core/pattern/types";
 import { ROTATION_MAX, ROTATION_STEP } from "@/core/underlay/underlay";
-import { Icon } from "../common/Icon";
 import { sideStyles } from "../common/sideStyles";
 import { ConfirmDelete, ui } from "../common/widgets";
-import { Button, ButtonGroup, Disclosure, GroupItem, IconButton, NumberField, Select, Switch, fieldClass } from "../kit";
+import { Button, ButtonGroup, Disclosure, GroupItem, IconButton, NumberField, Select, Switch, fieldClass, Icon } from "../kit";
 import s from "./side.module.css";
 import type { UnderlayPanelVM } from "./useUnderlayPanel";
 
@@ -97,7 +96,7 @@ export function UnderlayPanelView({ title, keys, u, pageBusy, confirm, setConfir
         <Button variant="primary" size="sm" style={{ alignSelf: "flex-start" }} title={t("matchHint")} testId="match-start" onClick={match}>{t("match")}</Button>
         <div className={s.buttons}>
           <Button size="sm" onClick={replace}>{t("replace")}</Button>
-          <Button variant="dangerText" size="sm" onClick={() => setConfirm(true)}><Icon name="trash" size={15} />{t("remove")}</Button>
+          <Button variant="dangerText" size="sm" onClick={() => setConfirm(true)}><Icon name="trash" size="sm" />{t("remove")}</Button>
         </div>
       </div>
       {confirm && (

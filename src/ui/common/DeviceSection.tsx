@@ -3,8 +3,7 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ui } from "./widgets";
-import { Button, Progress, Tag, cx } from "../kit";
-import { Icon } from "./Icon";
+import { Button, Progress, Tag, cx, Icon } from "../kit";
 import { DeviceRow } from "./DeviceRow";
 import { deviceLabel } from "@/editor/sync/account";
 import d from "./device.module.css";
@@ -56,7 +55,7 @@ export function DeviceSection({ className, footer }: { className?: string; foote
                   setAsking(true);
                   void promptInstall().finally(() => setAsking(false));
                 }}>
-                {!asking && <Icon name="download" size={16} />}
+                {!asking && <Icon name="download" />}
                 {t("installApp")}
               </Button>
             )}

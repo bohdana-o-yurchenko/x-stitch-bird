@@ -98,7 +98,7 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange }: { kin
                   </span>
                 </td>
                 <td className={shared.rowBin}>
-                  <DeleteButton label={t("removeColour", { code: n.code })} size={15} onClick={() => onChange(items.filter((x) => x.ref !== n.ref))} />
+                  <DeleteButton label={t("removeColour", { code: n.code })} onClick={() => onChange(items.filter((x) => x.ref !== n.ref))} />
                 </td>
               </tr>
             ))}

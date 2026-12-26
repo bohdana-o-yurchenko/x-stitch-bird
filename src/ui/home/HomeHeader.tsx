@@ -8,7 +8,6 @@ import { SyncStatus } from "../common/SyncStatus";
 import { useEffect } from "react";
 import { homeOf, rememberBoth, setMode, useMode, useRoles, type Mode } from "../account/mode";
 import { useRouter } from "@/i18n/navigation";
-import { Icon } from "../common/Icon";
 import { EditorLink } from "../nav/EditorLink";
 import { PagesMenu } from "../header/PagesMenu";
 import { StorageMeter } from "../common/StorageMeter";
@@ -17,6 +16,7 @@ import { AppBrand } from "../common/AppBrand";
 import appBar from "../common/appBar.module.css";
 import { cx } from "../common/widgets";
 import { frame } from "../common/pageFrame";
+import { Icon } from "../kit";
 import s from "./home.module.css";
 
 type User = { email: string; name?: string } | null;
@@ -117,7 +117,7 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
               <span data-testid="mode-stitch">{t("role_stitch")}</span>
             </span>
           </span>
-          <Icon name="swapVertical" size={14} />
+          <Icon name="swap" size="sm" />
         </button>
       )}
       {showTabs && (

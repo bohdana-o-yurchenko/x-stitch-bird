@@ -2,8 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { HelpLink } from "../common/HelpLink";
-import { Icon } from "../common/Icon";
-import { IconButton, Popover } from "../kit";
+import { IconButton, Popover, Icon } from "../kit";
 import s from "./header.module.css";
 import type { ShortcutsInfoVM } from "./useShortcutsInfo";
 
@@ -20,7 +19,7 @@ export function ShortcutsInfoView({ open, groups, button, close, toggle }: Short
         testId="shortcuts-button"
         onClick={toggle}
       >
-        <Icon name="keyboard" size={18} />
+        <Icon name="keyboard" />
       </IconButton>
       <Popover anchor={button} open={open} onClose={close} label={t("title")} className={s.shortcuts} testId="shortcuts" data={{ "data-shortcuts": true }}>
             <h3>{t("title")}<HelpLink to="draw#shortcuts" /></h3>

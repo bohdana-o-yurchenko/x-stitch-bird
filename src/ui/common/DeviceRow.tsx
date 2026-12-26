@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Icon } from "./Icon";
+import { Icon } from "../kit";
 import d from "./device.module.css";
 
 /** A phone or a tablet by what it calls itself ("iPhone · Safari"), else a computer. */
@@ -10,7 +10,7 @@ export function DeviceRow({ name, label, end, heading }: { name: string; label?:
   const Name = heading ? "h3" : "span";
   return (
     <div className={d.row}>
-      <span className={d.icon} aria-hidden><Icon name={deviceIcon(heading && typeof label === "string" ? label : name)} size={16} /></span>
+      <span className={d.icon} aria-hidden><Icon name={deviceIcon(heading && typeof label === "string" ? label : name)} /></span>
       <span className={d.text}>
         <Name className={d.name}>{name}</Name>
         {label && <span className={d.label}>{label}</span>}

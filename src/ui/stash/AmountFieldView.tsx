@@ -4,7 +4,7 @@ import type { KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { cx } from "../common/widgets";
-import { Icon } from "../common/Icon";
+import { Icon } from "../kit";
 import s from "./stashManager.module.css";
 
 /**
@@ -38,7 +38,7 @@ export function AmountFieldView({ id, entry, words, canEdit, value, draft, bad, 
         onFocus={onFocus}
         onBlur={onBlur}
         onChange={(e) => onChange(e.target.value)} onKeyDown={onKeyDown} />
-      {saved > 0 && <span key={saved} className={s.saved} aria-hidden><Icon name="check" size={12} /></span>}
+      {saved > 0 && <span key={saved} className={s.saved} aria-hidden><Icon name="check" size="sm" /></span>}
     </span>
   );
 }

@@ -2,9 +2,8 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Icon } from "../common/Icon";
 import { cx } from "../common/widgets";
-import { StatusDot, Tag, type DotKind } from "../kit";
+import { StatusDot, Tag, type DotKind, Icon } from "../kit";
 import type { useThreadList } from "./useThreadList";
 import type { InventoryView, Item } from "@/core/catalog/inventoryView";
 import s from "./threadList.module.css";
@@ -62,7 +61,7 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
             <button type="button" className={cx(s.item, picked === e.id && s.on)} onClick={(ev) => pick(ev, i)} onDoubleClick={onOpen ? () => onOpen(i) : undefined} aria-label={t("show", { brand: e.brand, code: e.code })} aria-current={picked === e.id || undefined} data-colour={e.id}>
               <span className={cx(s.swatch, e.kind === "bead" && s.round, swatchClass?.(i))} style={{ backgroundColor: e.hex }} />
               {view === "gallery" && (mark ? <StatusDot kind={mark.kind} label={mark.label} className={s.dot} testId="stash-mark" />
-                : !dot && has && <span className={s.stashMark} title={t("inStash", { amount: has })} data-testid="stash-mark"><Icon name="spool" size={13} /></span>)}
+                : !dot && has && <span className={s.stashMark} title={t("inStash", { amount: has })} data-testid="stash-mark"><Icon name="spool" size="sm" /></span>)}
               <span className={s.text}>
                 <b>
                   <span data-copy className={s.code} title={tp("copyCode", { code: codeOf(i) })}>{title ? title(i) : e.code}</span>

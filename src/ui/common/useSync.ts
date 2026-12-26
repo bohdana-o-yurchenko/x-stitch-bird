@@ -13,7 +13,7 @@ import { applyUpdate, NO_COPY, offlineCopy, otherBuild, retrySave, updateReady, 
 import { useAccountUser } from "../account/useAccountUser";
 import { useFormat } from "./useFormat";
 import { showToast } from "./PageToast";
-import { downloading, loadingLabel, saving } from "./syncWords";
+import { downloading, loadingLabel, saving, syncIcon } from "./syncWords";
 import { answer, lineOf, nameOf } from "./syncLines";
 import { netMoment, netOf } from "./syncMoments";
 
@@ -198,7 +198,6 @@ export function useSyncStatus(compact?: boolean) {
     return { ...base, guest: true as const, label: saving(copy) ? t(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total }) : t("guest") };
   }
   const state = drawn!;
-  const icon = state === "offline" ? "cloudOff" : state === "attention" || state === "notSynced" ? "cloudAlert" : state === "syncing" || state === "loading" ? "cloudUp" : "cloudDone";
   // the account being read in full (first, or after a reset): nothing shows on the pages until it's here — its bar under
   // the icon (no word: the slot never grows for it) and the label say how far it has come
   const reading = state !== "offline" && state !== "notSynced" && state !== "attention" ? status.loading : null;
@@ -212,7 +211,7 @@ export function useSyncStatus(compact?: boolean) {
     : null;
   const label = word ?? (reading ? loadingLabel(t, reading) : saving(copy) ? t(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total }) : downloading(down) ? t("downloading", { done: down.done, total: down.total }) : state === "syncing" ? t("syncing") : status.lastSynced ? t("syncedAt", { time: f.date(status.lastSynced, "time") }) : t("synced"));
   return {
-    ...base, guest: false as const, state, icon, word, label,
+    ...base, guest: false as const, state, icon: syncIcon(state), word, label,
     /** Reads everything again from the account; said when done. */
     reset: async () => {
       try {

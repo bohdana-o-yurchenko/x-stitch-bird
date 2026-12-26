@@ -2,9 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { PARTIAL_KINDS } from "@/core/stitches/partialKinds";
-import { Icon } from "../common/Icon";
 import { cx } from "../common/widgets";
-import { ButtonGroup, groupClass, IconButton } from "../kit";
+import { ButtonGroup, groupClass, IconButton, Icon } from "../kit";
 import s from "./header.module.css";
 import type { ToolBarVM } from "./useToolBar";
 
@@ -16,16 +15,16 @@ export function ToolBarView({ keys, tool, shown, brush, special, turn, noPartial
   const why = wait === "image" ? t("pausedForImage") : wait === "window" ? t("pausedForWindow") : undefined;
   const toolButton = (id: Parameters<ToolBarVM["select"]>[0]) => (
     <IconButton key={id} kind="tool" label={t(id, keys)} pressed={shown === id} disabled={waits(id)} data-guide={`tool-${id}`} onClick={() => select(id)}>
-      <Icon name={icon(id)} size={18} />
+      <Icon name={icon(id)} />
     </IconButton>
   );
   return (
     <div className={cx(s.tools, wait && s.waits, wait === "image" && s.paused)} role="toolbar" aria-label={t("toolbar")} aria-disabled={wait === "image"} title={why} data-guide="toolbar" data-testid="toolbar">
-      <IconButton kind="tool" label={t("undo", keys)} data-guide="undo" disabled={waits() || !canUndo} onClick={undo}><Icon name="undo" size={18} /></IconButton>
-      <IconButton kind="tool" label={t("redo", keys)} disabled={waits() || !canRedo} onClick={redo}><Icon name="redo" size={18} /></IconButton>
+      <IconButton kind="tool" label={t("undo", keys)} data-guide="undo" disabled={waits() || !canUndo} onClick={undo}><Icon name="undo" /></IconButton>
+      <IconButton kind="tool" label={t("redo", keys)} disabled={waits() || !canRedo} onClick={redo}><Icon name="redo" /></IconButton>
       <span className={s.sep} />
-      <IconButton kind="tool" label={t("override")} pressed={override} disabled={waits()} data-guide="override" onClick={toggleOverride}><Icon name="override" size={18} /></IconButton>
-      <IconButton kind="tool" label={`${t("mirror")} — ${t(MIRROR_LABEL[mirror])}`} pressed={mirror !== "off"} disabled={waits()} data-guide="mirror" onClick={cycleMirror}><Icon name="mirror" size={18} /></IconButton>
+      <IconButton kind="tool" label={t("override")} pressed={override} disabled={waits()} data-guide="override" onClick={toggleOverride}><Icon name="override" /></IconButton>
+      <IconButton kind="tool" label={`${t("mirror")} — ${t(MIRROR_LABEL[mirror])}`} pressed={mirror !== "off"} disabled={waits()} data-guide="mirror" onClick={cycleMirror}><Icon name="mirror" /></IconButton>
       <span className={s.sep} />
       {toolButton("autofill")}
       <span className={s.sep} />

@@ -6,11 +6,10 @@ import { totalOf } from "@/core/projects/progress";
 import type { Project } from "@/core/projects/projects";
 import type { PatternSummary } from "@/editor/types";
 import { cx } from "../common/widgets";
-import { Icon } from "../common/Icon";
 import type { useCost } from "../prices/CostLine";
 import s from "./projectPage.module.css";
 import { projectStyles as shared } from "../common/projectStyles";
-import { Button, formatDate, formatMoney, formatNumber } from "../kit";
+import { Button, formatDate, formatMoney, formatNumber, Icon } from "../kit";
 import { InlineText } from "./InlineTextView";
 
 /** A label and its value, a row of the list. */
@@ -96,7 +95,7 @@ function Edit({ onClick, title, testId, children }: { onClick: () => void; title
   return (
     <button type="button" className={cx(shared.inline, shared.opens)} title={title} onClick={onClick} data-testid={testId}>
       <span>{children}</span>
-      <Icon name="pencil" size={13} />
+      <Icon name="edit" size="sm" />
     </button>
   );
 }

@@ -5,11 +5,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { today, type HistoryDay } from "@/core/projects/progress";
 import { HelpLink } from "../common/HelpLink";
 import { DeleteButton } from "../common/widgets";
-import { Icon } from "../common/Icon";
 import { DateField } from "../common/DateField";
 import s from "./diary.module.css";
 import { projectStyles as shared } from "../common/projectStyles";
-import { buttonClass, Card, IconButton, Menu, formatDate, formatNumber } from "../kit";
+import { buttonClass, Card, IconButton, Menu, formatDate, formatNumber, Icon } from "../kit";
 import { percent } from "./progressFormat";
 import type { DiaryRow } from "./useDiary";
 
@@ -60,8 +59,8 @@ export function DiaryView({ canEdit, daysCount, rows, dating, labelOf, keyOf, di
                 <span className={s.dayNote}>{[r.d.entry.minutes ? t("minutesN", { n: r.d.entry.minutes }) : null, r.d.entry.note ? `«${r.d.entry.note}»` : null].filter(Boolean).join(" · ")}</span>
                 {canEdit && (
                   <span className={s.dayActions}>
-                    <IconButton label={t("editDay")} onClick={() => onEdit(r.d)}><Icon name="pencil" size={15} /></IconButton>
-                    <DeleteButton label={t("deleteDay")} size={15} testId="delete-day" onClick={() => onDeleteDay(r.d)} />
+                    <IconButton label={t("editDay")} onClick={() => onEdit(r.d)}><Icon name="edit" size="sm" /></IconButton>
+                    <DeleteButton label={t("deleteDay")} testId="delete-day" onClick={() => onDeleteDay(r.d)} />
                   </span>
                 )}
               </li>
@@ -80,9 +79,9 @@ export function DiaryView({ canEdit, daysCount, rows, dating, labelOf, keyOf, di
                   things out leaves many); a start known only by its time too; a finish only put right (My stats) */}
               {canEdit && r.kind !== "created" && (
                 <span className={s.dayActions}>
-                  <IconButton label={t("changeDate")} onClick={() => onDating(keyOf(r))} testId="event-date"><Icon name="pencil" size={15} /></IconButton>
-                  {r.kind === "event" && <DeleteButton label={t("removeFromDiary")} size={15} testId="event-remove" onClick={() => onRemoveEvent(r.index)} />}
-                  {r.kind === "known" && r.status === "active" && <DeleteButton label={t("removeFromDiary")} size={15} testId="event-remove"
+                  <IconButton label={t("changeDate")} onClick={() => onDating(keyOf(r))} testId="event-date"><Icon name="edit" size="sm" /></IconButton>
+                  {r.kind === "event" && <DeleteButton label={t("removeFromDiary")} testId="event-remove" onClick={() => onRemoveEvent(r.index)} />}
+                  {r.kind === "known" && r.status === "active" && <DeleteButton label={t("removeFromDiary")} testId="event-remove"
                     onClick={onRemoveStart} />}
                 </span>
               )}

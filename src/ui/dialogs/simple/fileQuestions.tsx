@@ -4,8 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { SamePatternChoice, UnmatchedChoice } from "@/editor/store/editorStore";
 import { Modal, ui } from "../../common/widgets";
-import { Icon } from "../../common/Icon";
-import { Checkbox, Choices } from "../../kit";
+import { Checkbox, Choices, Icon } from "../../kit";
 import { useDropChoice, useFileChoice, useLargePhoto } from "./useSimpleDialogs";
 
 /* The questions asked about a file: a dropped picture, a very large one, a pattern one already has, unknown colours, what to save. */

@@ -1,9 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { Icon } from "../common/Icon";
 import { helpHref } from "../help/help";
-import { Button, Checkbox, IconButton, buttonClass } from "../kit";
+import { Button, Checkbox, IconButton, buttonClass, Icon } from "../kit";
 import s from "./tips.module.css";
 import type { TipCardVM } from "./useTipOfTheDay";
 
@@ -21,7 +20,7 @@ export function TipCardView({ tip, i, count, values, spot, daily, showMe, go, on
       )}
       <aside className={s.card} role="dialog" aria-label={t("title")} data-testid="tip-card" data-tip={tip?.id}>
         <div className={s.head}>
-          <span className={s.kicker}><Icon name="bulb" size={15} /> {t("title")}</span>
+          <span className={s.kicker}><Icon name="bulb" size="sm" /> {t("title")}</span>
           <IconButton label={t("close")} onClick={onClose}>✕</IconButton>
         </div>
         {tip ? <p className={s.text}>{text}</p> : <p className={s.text}>{t("none")}</p>}

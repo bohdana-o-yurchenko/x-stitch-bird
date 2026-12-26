@@ -8,9 +8,8 @@ import { NAME } from "@/core/text/limits";
 import { BrandField } from "../common/BrandField";
 import { CountSelect } from "../common/base";
 import { DateField } from "../common/DateField";
-import { Icon } from "../common/Icon";
 import { cx, ui } from "../common/widgets";
-import { Button, ButtonGroup, Card, GroupItem, Menu, NumberField, buttonClass, controlClass, fieldClass, formatDate, formatNumber } from "../kit";
+import { Button, ButtonGroup, Card, GroupItem, Menu, NumberField, buttonClass, controlClass, fieldClass, formatDate, formatNumber, Icon } from "../kit";
 import { ColourRows } from "./ColourRows";
 import type { NewProjectVM } from "./useNewProject";
 import { projectStyles as shared } from "../common/projectStyles";
@@ -74,7 +73,7 @@ export function NewProjectAboutView({ makers, picture, fabricPicker, picked, att
             </>
           ) : (
             <Button size="sm" className={s.npProgressBtn} title={t("progressHint")} onClick={() => void addProgress()} testId="new-add-progress">
-              <Icon name="history" size={15} />{t("addProgressLink")}
+              <Icon name="clock" size="sm" />{t("addProgressLink")}
             </Button>
           )}
         </div>

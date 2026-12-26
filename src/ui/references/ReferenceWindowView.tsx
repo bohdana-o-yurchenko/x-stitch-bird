@@ -2,16 +2,15 @@
 
 import { useTranslations } from "next-intl";
 import { NAME } from "@/core/text/limits";
-import { Icon } from "../common/Icon";
 import { ConfirmDelete, cx, ui } from "../common/widgets";
-import { IconButton, Select } from "../kit";
+import { Icon, IconButton, Select, type IconName } from "../kit";
 import s from "./references.module.css";
 import type { ReferenceWindowVM } from "./useReferenceWindow";
 
-function Tb({ name, title, on, onClick, guide }: { name: string; title: string; on: boolean; onClick: () => void; guide?: string }) {
+function Tb({ name, title, on, onClick, guide }: { name: IconName; title: string; on: boolean; onClick: () => void; guide?: string }) {
   return (
     <button type="button" title={title} aria-label={title} className={cx(on && s.on)} onClick={onClick} data-guide={guide}>
-      <Icon name={name} size={16} />
+      <Icon name={name} />
     </button>
   );
 }
@@ -45,7 +44,7 @@ export function ReferenceWindowView({ data, pos, z, front, dragHead, dragGrip, u
           )}
           <div className={s.bar}>
             <Tb name="pan" title={t("references.pan")} on={data.tool === "pan"} onClick={() => update({ tool: "pan" })} />
-            <Tb name="marker" guide="ref-marker" title={t("references.marker")} on={data.tool === "marker"} onClick={() => update({ tool: "marker" })} />
+            <Tb name="edit" guide="ref-marker" title={t("references.marker")} on={data.tool === "marker"} onClick={() => update({ tool: "marker" })} />
             <Tb name="eraser" title={t("references.eraser")} on={data.tool === "eraser"} onClick={() => update({ tool: "eraser" })} />
             <input type="color" className={s.colour} title={t("references.colour")} value={data.color} onChange={(e) => update({ color: e.target.value })} />
             <Select className={s.size} title={t("references.size")} value={data.size} onChange={(v) => update({ size: Number(v) })}>
@@ -54,7 +53,7 @@ export function ReferenceWindowView({ data, pos, z, front, dragHead, dragGrip, u
             <Tb name="undo" title={t("references.undo")} on={false} onClick={undoMark} />
             <span className={s.sep} />
             <Tb name="grid" title={t("references.grid")} on={data.grid} onClick={() => update({ grid: !data.grid })} />
-            <Tb name="done" guide="ref-done" title={t("references.done")} on={data.showSt} onClick={() => update({ showSt: !data.showSt })} />
+            <Tb name="check" guide="ref-done" title={t("references.done")} on={data.showSt} onClick={() => update({ showSt: !data.showSt })} />
             <Tb name="fit" title={t("references.fit")} on={false} onClick={fitPhoto} />
             <Tb name="trash" title={t("references.clear")} on={false} onClick={askClear} />
           </div>

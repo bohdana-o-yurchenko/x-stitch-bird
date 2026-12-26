@@ -4,9 +4,8 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { ChartView } from "@/render/chart";
 import { HelpLink } from "../common/HelpLink";
-import { Icon } from "../common/Icon";
 import { cx } from "../common/widgets";
-import { Button, ButtonGroup, Checkbox, Popover } from "../kit";
+import { Button, ButtonGroup, Checkbox, Popover, Icon } from "../kit";
 import s from "./stage.module.css";
 import type { GroupsToggleVM } from "./useGroupsToggle";
 import type { MatchBarVM } from "./useMatchBar";
@@ -32,7 +31,7 @@ export function GroupsToggleView({ hidden, listed, open, button, close, toggle, 
   return (
     <div className={s.groupsWrap}>
       <button ref={button} type="button" className={cx(s.iconBtn, hidden.length > 0 && s.on)} title={label} aria-label={label} aria-expanded={open} data-testid="groups-toggle" data-guide="groups" onClick={toggle}>
-        <Icon name="layers" size={17} />
+        <Icon name="layers" />
       </button>
       <Popover anchor={button} open={open} onClose={close} label={t("groups")} className={s.groupsPop} testId="groups-pop">
           {/* a fixed header: "Show all" is always there, greyed out while nothing is hidden — the list never moves */}
@@ -59,7 +58,7 @@ export function UnderlayEditToggleView({ editing, toggle }: Omit<ReturnType<type
   const label = editing ? t("editOff") : t("editOn");
   return (
     <button type="button" className={cx(s.iconBtn, s.editToggle, editing && s.on)} title={label} aria-label={label} aria-pressed={editing} data-testid="underlay-edit" data-guide="underlay-edit" onClick={toggle}>
-      <Icon name="underlayEdit" size={17} />
+      <Icon name="underlayEdit" />
     </button>
   );
 }
@@ -79,7 +78,7 @@ export function ZoomControlsView({ zoom, zoomOut, zoomIn, fit, viewSwitch, editT
           <button type="button" title={t("zoomIn")} aria-label={t("zoomIn")} onClick={zoomIn}>+</button>
         </div>
         <button type="button" className={s.iconBtn} title={t("fit")} aria-label={t("fit")} onClick={fit}>
-          <Icon name="fit" size={16} />
+          <Icon name="fit" />
         </button>
       </div>
     </div>
@@ -90,9 +89,9 @@ export function SelectionActionsView({ floating, flipH, flipV, rotate, commit, c
   const t = useTranslations("selection");
   return (
     <div className={s.selectionBar}>
-      <Button size="sm" title={t("flipH")} onClick={flipH}><Icon name="flipH" size={16} /></Button>
-      <Button size="sm" title={t("flipV")} onClick={flipV}><Icon name="flipV" size={16} /></Button>
-      <Button size="sm" title={t("rotate")} onClick={rotate}><Icon name="rotate" size={16} /></Button>
+      <Button size="sm" title={t("flipH")} onClick={flipH}><Icon name="mirror" /></Button>
+      <Button size="sm" title={t("flipV")} onClick={flipV}><Icon name="mirrorV" /></Button>
+      <Button size="sm" title={t("rotate")} onClick={rotate}><Icon name="rotr" /></Button>
       {floating ? (
         <>
           <Button size="sm" variant="primary" onClick={commit}>{t("commit")}</Button>
@@ -105,7 +104,7 @@ export function SelectionActionsView({ floating, flipH, flipV, rotate, commit, c
           <Button size="sm" onClick={crop}>{t("crop")}</Button>
           <span className={s.barSep} />
           <Button size="sm" title={t("deselectHint")} testId="deselect" onClick={deselect}>
-            <Icon name="deselect" size={15} /> {t("deselect")}
+            {t("deselect")}
           </Button>
           <HelpLink to="draw#replace-in-selection" className={s.barHelp} />
         </>
@@ -149,7 +148,7 @@ export function MatchBarView(vm: MatchBarVM) {
       <Button size="sm" aria-pressed={view === "symbols"} title={t("symbolsOnlyHint")} testId="match-view" data-guide="match-view" onClick={toggleView}>{t("symbolsOnly")}</Button>
       <Button size="sm" aria-pressed={peek} title={t("peekHint")} aria-label={t("peek")} testId="match-peek" data-guide="match-peek"
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setPeek(true); }} onPointerUp={() => setPeek(false)} onPointerCancel={() => setPeek(false)} onLostPointerCapture={() => setPeek(false)}>
-        <Icon name="peek" size={16} />
+        <Icon name="eye" />
       </Button>
       <HelpLink to="import#autofill" className={s.barHelp} />
     </div>

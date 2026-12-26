@@ -2,6 +2,7 @@ import type { useTranslations } from "next-intl";
 import type { SyncStatus as Status } from "@/editor/sync/engine";
 import type { BackfillState } from "@/editor/sync/backfill";
 import type { OfflineCopy } from "../install/offline";
+import type { IconName } from "../kit";
 
 export type SyncT = ReturnType<typeof useTranslations<"sync">>;
 
@@ -14,3 +15,7 @@ export const loadingLabel = (t: SyncT, l: NonNullable<Status["loading"]>) =>
 
 /** The full download is running (or paused) and not finished. */
 export const downloading = (b: BackfillState) => (b.phase === "running" || b.phase === "paused") && b.total > 0 && b.done < b.total;
+
+/** The badge's sign for a state: a cloud when all is on the server. */
+export const syncIcon = (state: string): IconName =>
+  state === "offline" ? "offline" : state === "attention" || state === "notSynced" ? "warn" : state === "syncing" || state === "loading" ? "sync" : "cloud";

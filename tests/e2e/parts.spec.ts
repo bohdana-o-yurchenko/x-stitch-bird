@@ -1,7 +1,7 @@
 // The redesign's parts on /dev/parts (redesign-build-plan.md 3.3): a picture of each, and how each behaves. The pictures
 // are of this computer and not in git, as in looks.spec: after a part is approved,
 // `pnpm exec playwright test tests/e2e/parts.spec.ts --project=desktop --update-snapshots`.
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { LOOKS } from "../../src/core/looks";
 import { openPart, openParts, PARTS_SHOWN, shown, TOUCH } from "./parts";
 
@@ -69,5 +69,23 @@ test.describe("the page of parts", () => {
     await page.keyboard.press("Tab");
     await expect(normal).toBeFocused();
     expect(await ring()).toBe(focused);
+  });
+});
+
+/** Its width and height, whole pixels. */
+const sized = async (el: Locator) => el.evaluate((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+
+test.describe("Icon", () => {
+  const sizes = async (page: Page) => {
+    const part = await openPart(page, "Icon");
+    return Promise.all(["16, in text", "18, in controls", "22, navigation"].map(async (n) => (await sized(part.locator(`[data-state="${n}"] svg`)))[0]));
+  };
+  test("has three sizes, and says nothing to a screen reader", async ({ page }) => {
+    expect(await sizes(page)).toEqual([16, 18, 22]);
+    await expect(page.locator("svg:not([aria-hidden=true])")).toHaveCount(0);
+  });
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("is 20 in a control", async ({ page }) => expect(await sizes(page)).toEqual([16, 20, 22]));
   });
 });

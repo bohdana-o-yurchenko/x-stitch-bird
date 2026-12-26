@@ -3,6 +3,8 @@
  * props. Parts that know the app's data are in ../common, built from these.
  */
 export { cx } from "./cx";
+export { Icon, type IconName, type IconSize } from "./Icon";
+export { ICONS } from "./icons";
 export { Button, IconButton, buttonClass, iconButtonClass, type ButtonVariant, type ButtonSize, type IconButtonKind } from "./Button";
 export { Spinner, Loading, Skeleton } from "./Spinner";
 export { Progress } from "./Progress";

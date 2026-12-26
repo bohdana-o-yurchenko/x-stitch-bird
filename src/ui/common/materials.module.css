@@ -169,12 +169,6 @@
   }
 }
 
-/* the Shopping view's cart in the view switch */
-.viewIcon {
-  margin-right: 5px;
-  vertical-align: -2px;
-}
-
 /* one of your own: a small accent dot after the number */
 .mine {
   display: inline-block;

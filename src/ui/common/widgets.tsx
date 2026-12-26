@@ -5,8 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { useFormFactor } from "../hooks/useFormFactor";
 import { HelpLink } from "./HelpLink";
-import { Icon } from "./Icon";
-import { cx, IconButton, Modal as KitModal, Swatch as Sample, type MenuItem } from "../kit";
+import { cx, IconButton, Modal as KitModal, Swatch as Sample, type MenuItem, Icon } from "../kit";
 import s from "./common.module.css";
 
 export { cx };
@@ -19,10 +18,10 @@ export function Modal({ help, ...props }: Omit<ComponentProps<typeof KitModal>, 
 }
 
 /** The one delete button everywhere: a red bin. `label` says what it deletes (tooltip and screen readers). */
-export function DeleteButton({ label, onClick, size = 17, testId }: { label: string; onClick: () => void; size?: number; testId?: string }) {
+export function DeleteButton({ label, onClick, testId }: { label: string; onClick: () => void; testId?: string }) {
   return (
     <IconButton label={label} tone="danger" testId={testId} onClick={(e) => { e.stopPropagation(); onClick(); }}>
-      <Icon name="trash" size={size} />
+      <Icon name="trash" />
     </IconButton>
   );
 }

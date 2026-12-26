@@ -2,10 +2,9 @@
 
 import { useRef, useState, type KeyboardEvent } from "react";
 import { cx } from "../common/widgets";
-import { Icon } from "../common/Icon";
 import { BrandField } from "../common/BrandField";
 import { projectStyles as shared } from "../common/projectStyles";
-import { controlClass } from "../kit";
+import { controlClass, Icon } from "../kit";
 import { NAME } from "@/core/text/limits";
 
 /** Text shown as it is, edited where it is (a click): Enter or leaving it saves, Esc puts it back. */
@@ -36,7 +35,7 @@ export function InlineText({ value, after, label, placeholder, canEdit, required
         setEditing(value);
       }} title={label} aria-label={`${label}: ${value || placeholder || ""}`} data-testid={testId}>
         {value ? (after ? `${value} ${after}` : value) : placeholder}
-        <Icon name="pencil" size={13} />
+        <Icon name="edit" size="sm" />
       </button>
     );
   const done = (save: boolean, picked?: string) => {

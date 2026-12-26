@@ -31,6 +31,23 @@ export interface StateRow<S extends string> {
   on?: string;
 }
 
+/** Many small things in columns of 40. */
+export const SignGrid = ({ children }: { children: ReactNode }) => <div className={s.signs}>{children}</div>;
+
+/** Things without states, each under its name, as on the boards "every state" of the parts that can't be pressed. */
+export function SampleBoard({ items }: { items: readonly { name: string; draw: ReactNode; /** As wide as this, for a part that fills its place. */ width?: number }[] }) {
+  return (
+    <div className={s.samples}>
+      {items.map((x) => (
+        <div key={x.name} className={s.sample} data-state={x.name}>
+          <span className={s.head}>{x.name}</span>
+          <div style={{ width: x.width }}>{x.draw}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** A part's board: a row for each kind, a column for each state ("Hover", "Focus" and "Pressed" are posed). On touch the names stand over the things. */
 export function StateBoard<S extends string>({ states, rows }: { states: readonly S[]; rows: readonly StateRow<S>[] }) {
   return (

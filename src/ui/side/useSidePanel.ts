@@ -3,16 +3,17 @@
 import { useRef, useState } from "react";
 import { SECTION_HEIGHT, saveHeight, savedHeight } from "@/editor/panelSections";
 import { useEditor, useEditorState } from "../hooks/editor";
+import type { IconName } from "../kit";
 
 /** The sections, in the panel's (and the bar's) order: icon, title (message key). */
 /** `help`: the question its "?" opens. */
-const SECTIONS: { id: string; icon: string; title: string; group: "work" | "pattern"; help: string }[] = [
+const SECTIONS: { id: string; icon: IconName; title: string; group: "work" | "pattern"; help: string }[] = [
   // used while stitching
   { id: "references", icon: "image", title: "references.heading", group: "work", help: "import#underlay" },
   { id: "checks", icon: "checks", title: "checks.heading", group: "work", help: "check#chart-checks" },
   { id: "totals", icon: "totals", title: "totals.heading", group: "work", help: "check#totals" },
   // about the pattern, set now and then
-  { id: "fabric", icon: "fabric", title: "fabric.fabricHeading", group: "pattern", help: "start#base" },
+  { id: "fabric", icon: "hoop", title: "fabric.fabricHeading", group: "pattern", help: "start#base" },
   { id: "grid", icon: "grid", title: "fabric.gridHeading", group: "pattern", help: "start#size" },
   { id: "materials", icon: "spool", title: "materials.heading", group: "pattern", help: "start#brands" },
   { id: "info", icon: "info", title: "side.info", group: "pattern", help: "start#pattern-info" },

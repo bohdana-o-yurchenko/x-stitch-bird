@@ -3,12 +3,11 @@
 import { useTranslations } from "next-intl";
 import type { KeySort } from "@/core/pattern/keyView";
 import { HelpLink } from "../common/HelpLink";
-import { Icon } from "../common/Icon";
 import { KeyRow } from "../common/KeyRow";
 import { sideStyles } from "../common/sideStyles";
 import { useFormat } from "../common/useFormat";
 import { DeleteButton, cx, ui } from "../common/widgets";
-import { Button, IconButton, SearchField, Select } from "../kit";
+import { Button, IconButton, SearchField, Select, Icon } from "../kit";
 import s from "./side.module.css";
 import type { KeyPanelVM } from "./useKeyPanel";
 
@@ -30,8 +29,8 @@ export function KeyPanelView({ listRef, count, long, query, setQuery, view, sort
       </>}
       actions={
         <div className={sideStyles.actions} data-testid="key-entry-actions">
-          <IconButton label={t("duplicate")} onClick={(ev) => { ev.stopPropagation(); duplicate(i); }}><Icon name="duplicate" size={16} /></IconButton>
-          <IconButton label={t("edit")} onClick={(ev) => { ev.stopPropagation(); edit(i); }}><Icon name="pencil" size={16} /></IconButton>
+          <IconButton label={t("duplicate")} onClick={(ev) => { ev.stopPropagation(); duplicate(i); }}><Icon name="duplicate" /></IconButton>
+          <IconButton label={t("edit")} onClick={(ev) => { ev.stopPropagation(); edit(i); }}><Icon name="edit" /></IconButton>
           <DeleteButton label={t("delete")} onClick={() => requestDelete(i)} />
         </div>
       }
@@ -44,7 +43,7 @@ export function KeyPanelView({ listRef, count, long, query, setQuery, view, sort
         <HelpLink to="key#add" className={s.headHelp} />
         <span className={sideStyles.count}>{count ? t("count", { count }) : ""}</span>
         <span className={s.spacer} />
-        <IconButton kind="tool" label={t("highlight")} pressed={highlight} testId="highlight-toggle" data-guide="highlight" onClick={toggleHighlight}><Icon name="highlight" size={18} /></IconButton>
+        <IconButton kind="tool" label={t("highlight")} pressed={highlight} testId="highlight-toggle" data-guide="highlight" onClick={toggleHighlight}><Icon name="eye" /></IconButton>
         <Button variant="primary" size="sm" data-guide="add-key" onClick={add}>{t("add")}</Button>
       </div>
       {long && (
@@ -55,7 +54,7 @@ export function KeyPanelView({ listRef, count, long, query, setQuery, view, sort
           <Select label={t("sortLabel")} title={t("sortLabel")} value={view.sort} onChange={(v) => change({ sort: v as KeySort })}>
             {sorts.map((id) => <option key={id} value={id}>{t(`sort.${id}`)}</option>)}
           </Select>
-          <IconButton kind="tool" label={t("group")} pressed={view.grouped} onClick={() => change({ grouped: !view.grouped })}><Icon name="group" size={17} /></IconButton>
+          <IconButton kind="tool" label={t("group")} pressed={view.grouped} onClick={() => change({ grouped: !view.grouped })}><Icon name="group" /></IconButton>
         </div>
       )}
       <div ref={listRef} className={s.keyList} data-shrink data-testid="key-list">

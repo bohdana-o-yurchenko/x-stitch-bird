@@ -5,9 +5,8 @@ import { useTranslations } from "next-intl";
 import type { SyncStatus as Status } from "@/editor/sync/engine";
 import type { BackfillState } from "@/editor/sync/backfill";
 import type { OfflineCopy } from "../install/offline";
-import { Icon } from "./Icon";
 import { Modal } from "./widgets";
-import { IconButton, Popover, Progress, cx } from "../kit";
+import { IconButton, Popover, Progress, cx, Icon, type IconName } from "../kit";
 import { downloading, loadingLabel, saving } from "./syncWords";
 import s from "./sync.module.css";
 
@@ -32,7 +31,7 @@ export function SyncBadgeView({ compact, guest, state, icon, word, label, slow, 
   /** Signed out, or the engine isn't open yet. */
   guest: boolean;
   state: string;
-  icon: string;
+  icon: IconName;
   word: string | null;
   label: string;
   slow: boolean;
@@ -53,7 +52,7 @@ export function SyncBadgeView({ compact, guest, state, icon, word, label, slow, 
       <span className={cx(s.slot, compact && s.compact)} data-testid="sync-status" data-state="guest">
         {notice}
         <IconButton kind={compact ? "icon" : "badge"} label={label} testId="sync-button" disabled={disabled}>
-          <Icon name="device" size={14} />
+          <Icon name="device" size="sm" />
         </IconButton>
         {saveBar}
       </span>
@@ -64,7 +63,7 @@ export function SyncBadgeView({ compact, guest, state, icon, word, label, slow, 
       {notice}
       <IconButton ref={anchor} kind={compact && !word ? "icon" : "badge"} label={label}
         tone={word ? (state === "attention" ? "danger" : "accent") : undefined} word={word ? <span data-testid="sync-word">{word}</span> : undefined} testId="sync-button" aria-expanded={open} className={cx(slow && s.syncing)} onClick={onToggle}>
-        <Icon name={icon} size={14} />
+        <Icon name={icon} size="sm" />
       </IconButton>
       {saveBar}
       <Popover anchor={anchor} open={open} onClose={onClosePanel} label={t("title")} testId="sync-panel">

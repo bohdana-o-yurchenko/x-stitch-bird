@@ -5,6 +5,7 @@ import type { ToolId } from "@/editor/store/editorStore";
 import { toolById } from "@/editor/tools/registry";
 import { toolsWait, toolWaits } from "@/editor/tools/waiting";
 import { useCommand, useEditor, useEditorState, useKeyNames } from "../hooks/editor";
+import type { IconName } from "../kit";
 
 /** The drawing toolbar: which tool and options are on, what's possible now, and picking them. */
 export function useToolBar() {
@@ -30,7 +31,7 @@ export function useToolBar() {
   return {
     keys, tool, shown, brush, special, turn, noPartials, override, mirror, partialKind, canUndo, canRedo, usesBrush, hideShapes, wait,
     waits: (id?: ToolId) => toolWaits(wait, id),
-    icon: (id: ToolId) => toolById(id).icon,
+    icon: (id: ToolId) => toolById(id).icon as IconName,
     shortcut: (command: string, args: unknown) => shortcutLabel(command, args, isMac) ?? "",
     select: (id: ToolId) => run("tool.select", id),
     // sizes and partial kinds stay in place; they are dimmed while the active tool doesn't use them, and picking

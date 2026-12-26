@@ -3,12 +3,12 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { HelpLink } from "../common/HelpLink";
-import { Icon } from "../common/Icon";
 import { cx } from "../common/widgets";
 import { KeyEntryForm } from "../dialogs/key-entry/KeyEntryForm";
 import { CurrentTool } from "./CurrentTool";
 import { KeyPanel } from "./KeyPanel";
 import { InSidePanel } from "./Section";
+import { Icon } from "../kit";
 import s from "./side.module.css";
 import type { SidePanelVM } from "./useSidePanel";
 
@@ -67,7 +67,7 @@ export function SidePanelView({ all, form, shown, sections, unfolded, height, ma
             data-tip-instant
             onClick={() => toggle(x.id)}
           >
-            <Icon name={x.icon} size={18} />
+            <Icon name={x.icon} />
           </button>,
         ])}
       </nav>
