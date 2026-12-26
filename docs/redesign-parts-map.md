@@ -109,5 +109,5 @@ Their variants differ:
 
 ## 7. Buttons made by hand
 
-103 raw `<button>` in 59 files outside the kit, each with its own CSS. Most are now a part: Button, IconButton, Chip, Tree, Zoom, HuePicker, a folding heading.
+79 raw `<button>` in 45 files outside the kit, each with its own CSS. Most are now a part: Button, IconButton, Chip, Tree, Zoom, HuePicker, a folding heading.
 By hand on purpose, as redesign-style.md §1.4 lists: the usage table, the landing, the app check's chart and steps, the choices in the key, the fold rows of the PDF chart.

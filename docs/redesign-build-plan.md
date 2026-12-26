@@ -150,8 +150,9 @@ In order; laptop and touch, all states, with motion. **One session at a time**: 
 - **3.2** ~~Motion~~ Done 2026-12-26: the table of redesign-style.md §1.7 in `motion.module.css` and `kit/motion.ts`; new: the corner of a pop, side, sheet, unfold, the gliding tint
   (`useGlide`), a ground that grows (`useGrowing`), one thing after another (`after`). Reduced motion: fades of 80 / 60 ms. Left for their steps: the parts take `unfold`, `glide` and
   `useGrowing` as they are built (3.4b, 3.5b); on the chart the gliding view (`--dur-chart`) and the ring at the cell one is taken to, with the editor's lane.
-- **3.3 A page of parts** `/dev/parts`, only in development and tests: each part in the states of its `…-states` board, in all ten looks. A picture test per part.
-  Two guards: every part of the canvas is on that page or named as one page's own; raw `<button>` outside the kit (103 in 59 files today) may only go down.
+- **3.3** ~~A page of parts~~ Done 2026-12-26: `/dev/parts`, only in development and tests: each part in the states of its `…-states` board, in all ten looks. A picture test per part.
+  Two guards: every part of the canvas is on that page or named as one page's own (`ui/parts.json`); raw `<button>` outside the kit (79 in 45 files; the 103 in 59 counted before had
+  the kit's own 24 in them) may only go down.
 - **3.4 Kit, controls.** Bold = not shared in the code today. The order is by need: no part waits for a later one.
   - a: Icon, Spinner, Button, IconButton, Chip, Tag, Swatch
   - b: TextField (one frame for all fields), Field, Stepper, Calendar, KeyIcon, Check, Tabs, Choices, **SourcePick**, **Choice**

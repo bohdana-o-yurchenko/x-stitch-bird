@@ -133,13 +133,13 @@ one thing after another. The canvas's motion.js shows how it should feel; don't 
 What is drawn, erased or changed on the chart appears at once. Update motion.test.ts to the new set. Old names keep working till phase 6.
 ```
 
-**3.3 The page of parts**
+**3.3 The page of parts** Done 2026-12-26 (`e8db2ee`): laptop e2e 338, mobile build 100. Button is there as it is today, still "not yet" in parts.json: 3.4a builds it.
 ```text
 Build /dev/parts: every part in the states of its <Part>-states board, a switch for the ten looks and for laptop / touch. It exists in `next dev` and when NEXT_PUBLIC_DEV_PARTS=1 (set it in
 scripts/test-env.sh); otherwise the page is "not found" and none of its code is in the released build: check that.
 - src/ui/parts.json, in git: the 102 parts of redesign-parts-map.md, each "built", "lane <X>" or "not yet". A unit test: each "built" one is on the page; the 16 of one page have a lane.
 - tests/e2e/parts.spec.ts: a helper that opens one part in one look, and a picture per part (937 light, 550 dark; laptop, touch).
-- The count of raw <button> outside ui/kit joins layers.baseline.json: 103, only down.
+- The count of raw <button> outside ui/kit joins layers.baseline.json: 79 (103 with the kit's own), only down.
 Put today's Button there as the first example.
 ```
 
@@ -149,7 +149,7 @@ Put today's Button there as the first example.
 2. Find everything in the code that is this part today, also hand-made. Say which old option becomes which new one.
 3. Write its behaviour in parts.spec.ts and see it fail: keys, focus, Esc, its name for a screen reader, 34 / 48 high, busy, disabled, a long Ukrainian text.
 4. Build it: props as in CLAUDE.md ("Extending a part"), tokens only, motion from 3.2, laptop and touch in one part. Nothing the boards don't show.
-5. Put every state on /dev/parts and "built" in parts.json.
+5. Put every state on /dev/parts (a file in src/ui/parts/examples/, named as the part, and its line in index.ts; StateBoard holds hover, focus and pressed) and "built" in parts.json.
 6. Move its users. A part marked "now" in the map: all of them, and the copies are deleted. Marked "lane": only what must change to compile. No old prop stays as a second way.
 7. pnpm check, parts.spec, the specs of the pages you touched. Test ids survive.
 8. Lay your picture beside the canvas's, also the boards of "Shared screen pieces" that redesign-boards.md gives your step. Fix each difference or name it in the report.
