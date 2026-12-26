@@ -302,7 +302,8 @@ Two choices in one part (`ThemePick`): light or dark, named by the flosses B5200
 | 3350 rose, dark | #211218 | #352229 | #351b26 | #301e25 | #472e38 | #5f3446 | #f6edf0 | #cfb6bf | #f59ac5 | #ff9a80 |
 | 900 orange, dark | #1f140e | #32251d | #322014 | #2e211a | #443228 | #593c2a | #f6ede9 | #cbbab0 | #f8a461 | #ff98a6 |
 
-`muted` text is at least 4.5:1 on every ground here, `outline` at least 3:1 on the page. All tokens of all ten looks:
+`muted` text is at least 4.5:1 on every ground here, `outline` at least 3:1 on the page.
+Red words on a ground that darkens under the pointer (a button, "Є проблеми", a menu item) take ink into the red: 15 % on hover, 45 % on press. All tokens of all ten looks:
 `.impeccable/design.json`, `extensions.themes`.
 
 ### Named Rules
@@ -370,7 +371,7 @@ thousands and before %.
 - **Pages with side panels, narrow**: three columns down to 1240. Under 1400 the ten hues take a row of their own, so the search is never under 160; when the head is short,
   "+" loses its word. Under 1240 the panel of what is chosen lies over the list, with ✕ and Esc. Under 920 the stash's filters and brands stand behind the list's filter button, a project's and the
   stats' panel goes on top. The app check puts its files on top under 1100, a help page its topics under the article under 920.
-- **A graph** is as wide as its place; only its height is set. In a row a bar gives way, never the name.
+- **A graph** is as wide as its place; only its height is set. Its numbers are also in a hidden table; on touch a tap shows what pointing shows. In a row a bar gives way, never the name.
 
 ### Named Rules
 **The Nothing Shifts Rule.** Whatever comes later has its place from the first paint. Editing in place, a hover button or a hint never moves or covers its neighbours.
