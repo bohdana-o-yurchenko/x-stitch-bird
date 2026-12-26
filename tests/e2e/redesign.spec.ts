@@ -244,7 +244,6 @@ const LAPTOP: Record<string, Take> = {
     await p.getByTestId("key-form").locator('[data-kind="special"]').click(); await see(p, "special-picker");
   },
   "special-editor": async (p) => { await go(p, "/stitches", { mode: "design" }); await press(p, "stitch-new"); await see(p, "special-editor"); },
-  "blend-finder": async (p) => { await editor(p); await run(p, `ed.commands.run("key.add")`); await see(p, "key-form"); await p.getByTestId("key-form").getByRole("button", { name: "Blend", exact: true }).or(p.getByTestId("key-form").getByRole("radio", { name: "Blend", exact: true })).first().click(); await p.getByText("Find a blend for a colour").click(); await p.waitForTimeout(500); },
   "check-results": async (p) => { await editor(p); await press(p, "rail-checks"); await p.getByTestId("checks-panel").getByRole("checkbox").first().check(); await press(p, "checks-run"); await see(p, "checks-results"); },
   "reader-check-results": async (p) => {
     await go(p, "/check", { mode: "design" });

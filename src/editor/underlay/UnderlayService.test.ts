@@ -5,7 +5,7 @@ import { testEditor } from "../../../tests/support/editorHarness";
 const imgs = vi.hoisted(() => ({ size: { naturalWidth: 400, naturalHeight: 200 } as { naturalWidth: number; naturalHeight: number } | null }));
 vi.mock("@/platform/images", () => ({ loadImage: vi.fn(async () => { if (!imgs.size) throw new Error("bad"); return { ...imgs.size }; }), canvasToBlob: vi.fn(), downscaleToBlob: vi.fn() }));
 const straightened = vi.hoisted(() => ({ calls: [] as unknown[] }));
-vi.mock("../heavy", () => ({ runStraighten: vi.fn(async (job: unknown) => (straightened.calls.push(job), new Blob(["flat"], { type: "image/png" }))), runImageToPattern: vi.fn(), runFindBlends: vi.fn() }));
+vi.mock("../heavy", () => ({ runStraighten: vi.fn(async (job: unknown) => (straightened.calls.push(job), new Blob(["flat"], { type: "image/png" }))), runImageToPattern: vi.fn() }));
 
 const stored = (o: Partial<UnderlayData> = {}): UnderlayData => ({ image: "img:1", imageW: 100, imageH: 100, crop: { x: 0, y: 0, w: 100, h: 100 }, rect: { x: 2, y: 2, w: 5, h: 5 }, opacity: 0.5, behind: true, visible: true, tool: "move", ...o });
 const SAVE = 700;

@@ -10,7 +10,6 @@ import type { StitchTypeId } from "@/core/pattern/types";
 import { Swatch, cx, ui } from "../../common/widgets";
 import { KeyIcon } from "../../common/KeyIcon";
 import { useTranslate } from "../../i18n/labels";
-import { BlendFinder } from "./BlendFinder";
 import { SymbolPicker } from "./SymbolPicker";
 import { useSpecialName } from "../../common/specialName";
 import { SpecialPicker } from "./SpecialPicker";
@@ -35,7 +34,7 @@ const beadSample = (st: StitchTypeId, colour: ColorEntry | undefined): PaletteSl
 /** The key form as it looks: the kind, the colour lines with one list under them, the stitch, the symbol, the preview. */
 export function KeyEntryView({
   root, d, update, close, commit, canSave, editing, kinds, setType, whyNot, kindBefore, specialsHere, special, picking, slid, openPicker, closePicker, pickSpecial, lines, at, setLine, pick,
-  setStrands, removeLine, setMode, setBlend, blend, canAddFloss, addFloss, stitchChoices, symbols, used, pickSymbol, setInk, colour, slot, label, repeats,
+  setStrands, removeLine, setMode, canAddFloss, addFloss, stitchChoices, symbols, used, pickSymbol, setInk, colour, slot, label, repeats,
 }: KeyEntryFormVM) {
   const t = useTranslations("keyDialog");
   const tr = useTranslate();
@@ -141,7 +140,6 @@ export function KeyEntryView({
             )}
           </div>
           <ColourPicker key={`${d.t}:${d.mode}:${at}`} kind={current.kind} selected={current.id ?? ""} onPick={pick} height={150} autoFocus />
-          {blend && <BlendFinder onPick={setBlend} />}
         </div>
 
         {(kind.fields.includes("stitchType") || kind.fields.includes("wraps")) && (

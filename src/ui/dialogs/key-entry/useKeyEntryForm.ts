@@ -140,8 +140,6 @@ export function useKeyEntryForm({ edit, duplicate }: KeyEntryFormProps) {
     setStrands: (i: number, n: number) => update(lineStrandsPatch(d, lines[i]!, n)),
     removeLine: (i: number) => restart(withoutLinePatch(d, lines[i]!)),
     setMode: (mode: KeyDraft["mode"]) => restart(modePatch(d, mode)),
-    setBlend: (slots: KeyDraft["slots"]) => restart({ slots }),
-    blend: usesBlend(d),
     canAddFloss: canAddFloss(d),
     addFloss: () => {
       update(addFlossPatch(d));

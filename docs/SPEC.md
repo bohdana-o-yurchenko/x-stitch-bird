@@ -111,7 +111,7 @@ Every library/custom/blend/combo colour is normalised to:
   order, series?, dmc?, isBlend?, parts?, isCombo?, thread?, bead? }
 ```
 
-Colour maths (must be reproduced exactly; used by blending, image import, blend finder):
+Colour maths (must be reproduced exactly; used by blending, image import):
 - sRGB ↔ linear with the standard 0.04045 / 0.0031308 piecewise curves.
 - Linear → XYZ (sRGB matrix, D65 white 0.95047 / 1 / 1.08883) → CIE L\*a\*b\* (ε = 0.008856, κ-linear 7.787·t + 16/116).
 - Distance = squared Euclidean ΔE76 (`dE2`); displayed as `sqrt`.
@@ -628,9 +628,7 @@ Wide modal titled **Add to key** / **Edit key entry**.
   - Single: **thread pick list** (§8.1).
   - Blend editor: 2–3 rows, each a text input with datalist of all DMC + custom threads (`"310 — Black"`;
     parsing uses the part before ` — `, case-insensitive), a strands select (1–3), and remove button (only
-    when 3 rows). "+ Third colour" adds a row. **Find a blend for a colour**: colour input + Find → the 6
-    best **pairs** of DMC threads whose 50/50 linear-RGB mix is closest (ΔE76) to the target, each shown with
-    target swatch, blend swatch, codes and `ΔE x.x`; clicking one sets the two slots (1 strand each).
+    when 3 rows). "+ Third colour" adds a row.
 - Bead: **bead pick list**.
 - Floss + bead: thread pick list ("Floss") and bead pick list ("Mill Hill bead") side by side (shorter lists).
 
@@ -665,8 +663,8 @@ Defaults for a new entry: Cross stitch, single DMC 310, blend slots DMC 310 + DM
 bead MH 00557, strands = `P.strands` (2), full cross.
 
 *New app:* the types are **Cross · Back · Special · Knot · Floss+bead · Bead**; a special stitch entry also has
-**Which** (§15.58), a bead entry **Placement** (in a cell / between cells, §15.14), a knot **wraps**. **Find a blend for a
-colour** is still there (`key-entry/BlendFinder.tsx`, worked out off the main thread).
+**Which** (§15.58), a bead entry **Placement** (in a cell / between cells, §15.14), a knot **wraps**. The blend
+finder went with the redesign (2026-12-26).
 
 ### 8.1 Pick list (`pickList`, `index.html:1774`)
 *New app:* one tab per brand of the pattern (§15.28, §15.30) or the numbered organizer (§15.52); **+ Brand**; **+** on

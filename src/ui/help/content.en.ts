@@ -420,7 +420,6 @@ export const HELP_EN: HelpTexts = {
               q: "How do I make a blend?",
               a: [
                 "Add a second (and third) line to the entry: each line is a floss with its own strands.",
-                "**Find a blend for a colour** suggests pairs of DMC threads close to a colour you pick.",
               ],
             },
             {

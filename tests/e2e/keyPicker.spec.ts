@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fileAction, openEditor } from "./helpers";
 
-// The key form's colour picker and blend finder (docs/refactor-plan.md, task 4.1).
+// The key form's colour picker (docs/refactor-plan.md, task 4.1).
 
 async function addToKey(page: Page) {
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
@@ -84,17 +84,5 @@ test.describe("the editor's pickers", () => {
     await tf.getByLabel("Number").fill("1");
     await tf.getByRole("button", { name: "Add" }).click();
     await expect(tf).toContainText("This number is already in the organizer.");
-  });
-
-  test("blend finder: a suggestion picked fills the two floss lines", async ({ page }) => {
-    const form = await addToKey(page);
-    await form.getByRole("button", { name: "Blend" }).click();
-    await form.getByText("Find a blend for a colour:").click();
-    await form.getByRole("button", { name: "Find", exact: true }).click();
-    const found = form.getByRole("button", { name: /ΔE/ }).first();
-    await expect(found).toBeVisible({ timeout: 15_000 });
-    const [a, b] = (await found.locator("b").textContent())!.split(" + ");
-    await found.click();
-    await expect(form.getByTestId("colour-line")).toHaveText([new RegExp(a!), new RegExp(b!)]);
   });
 });
