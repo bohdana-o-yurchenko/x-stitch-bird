@@ -96,7 +96,7 @@ Done when a search for each old word finds only names that stay (list them), and
 
 ## Phase 2 — Logic
 **2a** done 2026-12-26 (`40f03b3`…`0be99a3`): laptop e2e 409 of 410, mobile build 99 of 100; the two that failed ran beside the other suite, and alone pass 15 of 15.
-**2b** done 2026-12-26 (`0a4049f`…`99dc733`): laptop e2e 374 passed, mobile build 100. `looks` differs in 46 pictures, only by what the step changes in the bar (no storage under 75 %, no App check for a stitcher); its pictures wait for your yes to be recorded again.
+**2b** done 2026-12-26 (`0a4049f`…`99dc733`): laptop e2e 374 passed, mobile build 100. 46 pictures of `looks` recorded again after your yes: only the bar changed (no storage under 75 %, no App check for a stitcher); 92 of 92 now.
 
 Three sessions, one after another. In all: **the unit test first, red; then the code; one commit per L; today's look stays.** What each L means: redesign-build-plan.md §5.
 ```text
