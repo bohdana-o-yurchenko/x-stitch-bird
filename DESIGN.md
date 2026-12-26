@@ -241,7 +241,7 @@ the page is one soft gradient in the theme's own tint, deepest round the logo an
 
 Size and space lead, not colour. A page has one number of 44, one strong tint and one filled button in a place; everything else is
 quiet. The density is "compact, with air": small text, controls and rows, and the space saved goes round the sections. Warmth comes
-from Fixel's Ukrainian letters and its folk birds, from soft corners, and from motion that is felt rather than noticed.
+from Fixel's Ukrainian letters and the white and black stork, from soft corners, and from motion that is felt rather than noticed.
 
 Tried and refused, so never a way back: hairlines everywhere, high contrast between areas, relief and shine, white cards under rows,
 frames round lists, coloured status tags, gradients of several colours, a hoop drawing, loose crosses as decoration, small crisp
@@ -257,7 +257,7 @@ corners "like a bank app".
 
 **What this file describes.** The approved redesign, as drawn on the canvas
 [Пташечка — redesign, impeccable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe) on 26 December 2026. The app's code still has the look before
-it. When two sources differ: a component's own board wins over the same component on a page, and the Foundations boards settle type,
+it. The canvas is the source of truth: where this file differs from it, the canvas wins. Inside the canvas a component's own board wins over the same component on a page, and the Foundations boards settle type,
 space and colour. This file wins over older numbers in `docs/redesign-style.md`; what each part is called there (§1.4) still holds.
 
 ## Colors
@@ -463,11 +463,16 @@ Soft shapes that recede, and one that doesn't.
 
 ### Waiting, empty, wrong
 - **Waiting:** nothing for a second, then a spinner in the place that is kept. No skeletons, no grey bars.
-- **Empty:** a whole page has a folk bird; a list or a panel has a small sign and words. "Нічого не знайдено" offers "Скинути фільтри".
-- **Error:** a sign, what happened and "Спробувати ще раз". Never a bird.
+- **Empty:** a whole page has the stork; a list or a panel has a small sign and words. "Нічого не знайдено" offers "Скинути фільтри".
+- **Error:** a whole page has the stork with a torn thread, what happened and "Спробувати ще раз"; a list or a panel has the sign.
 
-### Folk birds
-Five of Fixel's symbols in accent, each with one meaning: little, nothing here yet; crowned, sign in; stork, elsewhere or gone; peacock, all done; on a heart, from us to you. Only on whole pages, one place per page.
+### The logo
+A flying stork whose wings and body cross, always in its own colours: white `#fffdf6`, black, a red beak and legs. On light the black (`#1a1a18`) of the wing tips runs along the wing and under the belly and fades out, red `#d02a3b`.
+On dark a white line goes round the black (`#07060d`), red `#f0525f`. No disc behind it. Three cuts by size: from 40 px, 20 to 39, under 20. In the header 32 px, in the sign-in dialog 96.
+
+### The stork on pages
+The same stork sewn in crosses, a chart of 36 × 30 (the flying one 42 × 35, crosses of one size) drawn after the landing's storks, straight on the page, with at most one thing in its beak; each has one meaning: a twig, nothing here yet; a key, sign in; looking down, elsewhere or gone; a torn thread, an error or offline; asleep, all done; a heart, from us to you.
+White, black and red as in the logo; on dark the edge of the wing and what it holds are white. The beak is one cross thin, what hangs from it hangs inside the tip, the raised leg has its knee under the chest and folds back to the middle of the standing one. Only on whole pages, 168 wide, one place per page.
 
 ### The editor
 The chart is the page. Tools stand in the top bar when they fit, else in a row of their own; the panel is on the right. The eight sections of the panel are as plain as the key above them: no grounds, group names bold
@@ -475,7 +480,7 @@ and 20 apart, small controls of 30, the main button last. Green is only the sect
 
 ### The landing
 The one page that may be striking: the crosses of one stork build every picture as the page scrolls, and a red thread runs beside the texts. Flat on the page, colour only from floss. Headline 88 / 700, parts 52, the last words 112;
-under 1000 px one column. A sign on paper is still to do, half a cross is ordered, a cross is done. Its look in dark themes is not decided.
+under 1000 px one column. A sign on paper is still to do, half a cross is ordered, a cross is done. It is always light, in every theme.
 
 ### Motion
 Things say where they came from, leave faster than they arrive, and never make the hand wait.
@@ -521,5 +526,6 @@ With reduced motion each is there at once, with no paper. A project needs no pat
 - **Don't** leave words without a shape as an action.
 - **Don't** animate anything drawn, erased or changed on the chart.
 - **Don't** scatter crosses as decoration; they fly only on the landing, while it is scrolled.
-- **Don't** use a folk bird in a button, a row, a menu or an error.
+- **Don't** use the page stork in a button, a row or a menu.
+- **Don't** put a disc behind the logo or a page stork, or outline the stork's feathers.
 - **Don't** draw skeletons or grey bars while something loads.

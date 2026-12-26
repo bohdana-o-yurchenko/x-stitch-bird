@@ -894,7 +894,7 @@
   ],
   "narrative": {
     "northStar": "The Cloth Under the Stitches",
-    "overview": "The interface is the fabric; the embroidery is the picture. Everything the app draws around a design lies flat on one ground in one tone, separated by space and a short thin line, so the floss is always the most colourful thing on the screen. The only light on the page is one soft gradient in the theme's own tint, deepest round the logo and gone by the middle of the window.\n\nSize and space lead, not colour. A page has one number of 44, one strong tint and one filled button in a place; everything else is quiet. The density is \"compact, with air\": small text, controls and rows, and the space saved goes round the sections. Warmth comes from Fixel's Ukrainian letters and its folk birds, from soft corners, and from motion that is felt rather than noticed.\n\nTried and refused, so never a way back: hairlines everywhere, high contrast between areas, relief and shine, white cards under rows, frames round lists, coloured status tags, gradients of several colours, a hoop drawing, loose crosses as decoration, small crisp corners \"like a bank app\".",
+    "overview": "The interface is the fabric; the embroidery is the picture. Everything the app draws around a design lies flat on one ground in one tone, separated by space and a short thin line, so the floss is always the most colourful thing on the screen. The only light on the page is one soft gradient in the theme's own tint, deepest round the logo and gone by the middle of the window.\n\nSize and space lead, not colour. A page has one number of 44, one strong tint and one filled button in a place; everything else is quiet. The density is \"compact, with air\": small text, controls and rows, and the space saved goes round the sections. Warmth comes from Fixel's Ukrainian letters and the white and black stork, from soft corners, and from motion that is felt rather than noticed.\n\nTried and refused, so never a way back: hairlines everywhere, high contrast between areas, relief and shine, white cards under rows, frames round lists, coloured status tags, gradients of several colours, a hoop drawing, loose crosses as decoration, small crisp corners \"like a bank app\".",
     "keyCharacteristics": [
       "One ground, flat. What floats takes the lightest colour of the theme and a shadow.",
       "Ten looks from one rule: light or dark, and one of five floss colours. A theme changes colours and nothing else.",
@@ -967,7 +967,7 @@
       "Don't leave words without a shape as an action.",
       "Don't animate anything drawn, erased or changed on the chart.",
       "Don't scatter crosses as decoration; they fly only on the landing, while it is scrolled.",
-      "Don't use a folk bird in a button, a row, a menu or an error.",
+      "Don't use the page stork in a button, a row or a menu.",
       "Don't draw skeletons or grey bars while something loads."
     ]
   },

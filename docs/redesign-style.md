@@ -6,7 +6,8 @@ Approved 24 Dec 2026. For whoever restyles the rest of the redesign: laptop, pho
 rows 937 and 550: the editor, My designs as a list, the key form. **It is an inspiration, not a specification.** Section 1 is what
 to follow: rules the user approved. Section 2 is how the reference did it: a starting point, change it where a screen needs something else.
 
-**Every screen in this look:** the canvas [Пташечка — redesign, elevated](https://claude.ai/artifact/SnQaf8Ku5vDJ8y572ebYPm) (its `kit.css` holds the values).
+**Every screen in this look:** the canvas [Пташечка — redesign, impeccable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe) (its `kit.css` holds the values). **It is the source of truth** (26 Dec): where this file
+differs from what is drawn there, the drawing wins.
 
 What was liked: flat and fresh; no white fill on the page; air, but not too much.
 
@@ -66,7 +67,7 @@ for every page, panel, dialog and theme.
   bold; the second is 13 and quiet, never the same size as the first.
 - **A row of the key** (`KeyRow`): the first nine show their number key (1–9, in the order added). Pointed at or reached with Tab,
   copy, edit and delete take the place of the count. When there is no room only the name is shortened.
-- **A wide row of a design or a project sets its facts in columns** (drawn 25 Dec, awaits review) ⇒ replaces one small line of facts with the colours on the
+- **A wide row of a design or a project sets its facts in columns** (drawn 25 Dec, approved 26 Dec) ⇒ replaces one small line of facts with the colours on the
   right: that left most of the row empty. A design: size, colours, stitches, changed; numbers bold, words quiet, or it is bland again. A project: what
   is missing, percent and bar, days. The designer or the maker is under the name. Every fact keeps its place, also when empty. Sizes: 1.6.
 - **Cards** (three designs in focus) have no border and no fill. The picture is the only object; name, facts and
@@ -88,7 +89,7 @@ for every page, panel, dialog and theme.
 - **Working pages have no footer**, nor do help, support and the privacy policy. Its links are in the ☰ menu. Only the landing has one.
 - **The side panel** (`SidePanel`) divides a page the way the editor is divided: on the left what the page is about or how to choose, on
   the right what is chosen in the list. A project, floss, beads, fabrics, stitches, the app check, help, privacy, account, statistics; laptop only.
-  **One grid for all** (25 Dec, awaits review), in the shared part, never on a page:
+  **One grid for all** (25 Dec, approved 26 Dec), in the shared part, never on a page:
   - **The top, the bottom and the side with the line are the editor's** (approved 25 Dec): text, pictures, grounds and fields stand on one edge, 20 px from
     the line; a chosen row steps out to 10. 12 px on top, 16 at the bottom. The window's side is wider: text 48, grounds 36. 20 px between any two parts.
     What opens a panel (a colour, a fabric, a stitch, a project's picture) is as wide as the grounds under it.
@@ -97,7 +98,7 @@ for every page, panel, dialog and theme.
 - **Tabs stand on one thin line**, the current one marked dark. What belongs to a tab (a button, a switch) stands on the same line, on the right.
 - **Every group of rows folds by its heading**, and closed it still says what matters.
 - **The pages in the laptop header stand in the middle** of the window.
-- **In a narrow laptop window nothing wraps into a second row or lies on its neighbour** (header, focus cards, a list's head; awaits review). What gives way, in
+- **In a narrow laptop window nothing wraps into a second row or lies on its neighbour** (header, focus cards, a list's head; approved 26 Dec). What gives way, in
   order: gaps, the focus cards' pictures, the search and the sort; at 1040 px the name by the bird goes and the groups' names stand above their rows; at 940
   the list's head takes two rows; at 860 the focus cards are the tablet's. The stash's search is never under 160 px: the hues take a second row first.
   Pages with side panels: three columns from 1240 px; under it the right panel opens over the list (✕, Esc); under 920 the left one goes behind the filter
@@ -106,11 +107,11 @@ for every page, panel, dialog and theme.
 - **A control used many times in a list takes little room**: an amount is "Press, slide, let go"; the bigger − / + are on the card.
   On touch a tap on the amount opens them by the thumb, and the list stays.
 - **A button that marks what the person has done says "Уже"** ("Уже замовлено"); without it the word is a state.
-- **Settings stand in groups, each on its own soft ground** (drawn 25 Dec, awaits review; `Card` with `block`): only in a dialog, a
+- **Settings stand in groups, each on its own soft ground** (drawn 25 Dec, approved 26 Dec; `Card` with `block`): only in a dialog, a
   phone's sheet and a side panel ("Мої запаси" in the material panel), where many settings meet. The ground is the colour of a field, without a border; fields, choices and chips on it take
   the page's colour. Its title has an 18 px icon in the accent colour. Lists, tables and pages stay plain, and a block never holds another.
   - A section of the editor's side panel has the icon of its button in the row below.
-  - **Not in the editor's eight sections: they are plain, as the key above them** (drawn 25 Dec, awaits review). First what the section tells you, if it tells
+  - **Not in the editor's eight sections: they are plain, as the key above them** (drawn 25 Dec, approved 26 Dec). First what the section tells you, if it tells
     anything (its number 19 in ink, the words 13 under it); then each group under its bold name, 20 px apart; the main button last, as wide as the
     text. No grounds, no signs by the groups' names. Green is only on the section's own sign, what is chosen, switches and the main button.
     Controls in a group are 32 high, the ones on the right 148 wide.
@@ -118,20 +119,20 @@ for every page, panel, dialog and theme.
   - A picture says it faster: an option that changes how something looks has a small picture of it (a cell in colour or black and white, a
     page upright or on its side, a stitch, the half that is mirrored).
   - A preview lies on dotted cloth, so it reads as the result, not as one more setting.
-- **A section starts with its sign** (drawn 25 Dec, awaits review): the title of a section of a page, a panel or a dialog has an 18 px icon
+- **A section starts with its sign** (drawn 25 Dec, approved 26 Dec): the title of a section of a page, a panel or a dialog has an 18 px icon
   in the accent colour before it, the same icon for the same thing everywhere (floss, beads, fabric, projects, statistics). Deleting is red.
-- **A colour is written the same in every list** (drawn 25 Dec, awaits review): the code in bold, its name small under it. Only where one
+- **A colour is written the same in every list** (drawn 25 Dec, approved 26 Dec): the code in bold, its name small under it. Only where one
   chooses from a long list (`PickList`) the two stay in one line.
-- **A project's page has accents** (drawn 25 Dec, awaits review): the status stands on the chosen tint; each fact has its sign and its numbers are
+- **A project's page has accents** (drawn 25 Dec, approved 26 Dec): the status stands on the chosen tint; each fact has its sign and its numbers are
   bold; the money is two figures on soft ground; the percent is the biggest number, in the accent colour; today's crosses stand on soft ground;
   the graph has a pale fill under its line. The same on the phone and the tablet.
-- **Every page has its accents** (drawn 25 Dec, awaits review):
+- **Every page has its accents** (drawn 25 Dec, approved 26 Dec):
   - the number a page is about is the largest one, in the accent colour, one per group (stats, usage, the room in the account, what you have of a
     colour); percents of projects are in the accent colour, 0 % stays muted;
   - a dialog's or a sheet's title has the sign of the button that opens it, on a round ground (`.sgn`): red when it deletes, amber when something may
     be lost. None on colour sheets and ⋯ menus;
-  - nothing here, an error, nothing found on a page: the drawing alone (`Placeholder`): a folk bird (`Bird`, 1.5) or the sign, with
-    no frame or ground. In a
+  - nothing here, an error, nothing found on a page: the drawing alone (`Placeholder`): the stork (`Bird`, 1.5), with
+    no frame. In a
     list, a dialog or a panel: the sign alone; in the editor's side panel: words only;
   - no photo yet: the picture sign, pale, on plain ground;
   - no loose crosses as decoration: a cross is only where something is really stitched (chosen 25 Dec); the paper confetti of a finished project stays;
@@ -159,7 +160,7 @@ for every page, panel, dialog and theme.
 **Tried and rejected:** hairlines everywhere, animated sewing round the selection (look A); many tones and high contrast
 (look B); light and shadow relief, "feels old" (look C); a black accent; whitish cards under rows; a dark sage side panel;
 gradients, "dated and ugly"; the font Geist, "very basic"; small crisp corners (3–6 px), "like a bank app": the corners stay
-as rounded as in section 2; a plain column for each fact in a list row (back 25 Dec with bold numbers, awaits review); cards with a border, and cards with only space between them;
+as rounded as in section 2; a plain column for each fact in a list row (back 25 Dec with bold numbers, approved 26 Dec); cards with a border, and cards with only space between them;
 a frame round a list; a coloured strip behind a view switch; a footer on working pages; lines between groups of the same kind; a tick box
 that means "bought"; an underline on a price; − / + and metre buttons in every row; a landing of equal cards, "too simple, not fun"; grey bars in place of what is still loading.
 
@@ -196,8 +197,8 @@ that has a question of its own in the help; "Delete?", "Rename" and the like hav
 
 **Waiting, empty, wrong**
 - Waiting: nothing for 1 second, then a spinner in the place that is kept. No grey bars.
-- Empty: a whole page has the bird. "Нічого не знайдено" is small, without it, with "Скинути фільтри" when a filter is on.
-- An error has no bird: it says what happened and offers "Спробувати ще раз"; the text doesn't repeat the button.
+- Empty: a whole page has the stork. "Нічого не знайдено" is small, without it, with "Скинути фільтри" when a filter is on.
+- An error on a whole page has the stork with a torn thread (since 26 Dec), in a list or a panel the sign. It says what happened and offers "Спробувати ще раз"; the text doesn't repeat the button.
 - Every toast has ✕ at its right end. One that went well also leaves by itself after 6 seconds. A failed action is a red toast that stays until closed; on the phone its button stands under the words. "Не вдалося зберегти — перевірте з’єднання і спробуйте ще раз".
 - Something to know while it is so is a `Notice` in its place; a word after an action is a toast.
   Amber is only in its sign. On a page it stands on the theme's soft ground; in a panel or a dialog it is only the sign and the words: on a ground,
@@ -253,7 +254,7 @@ Each is on the canvas page Parts, with a note and a board of its states (`Editor
 | A panel at the side | `SidePanel` (`StatsPanel`, `AccountPanel`) |
 | A dialog; on touch | `Dialog`; `Sheet` |
 | Waiting; empty, not found, an error | `Spinner`; `Placeholder` |
-| A folk bird | `Bird`, only in the places of 1.5 |
+| The stork on a page; the logo | `Bird`, only in the places of 1.5; `Logo` |
 | After an action; about the page; a hint; a colour's note | `Toast`; `Notice`; `Tooltip`; `NoteSign` |
 | A stitch; the key | `SpecialDiagram`; `KeyIcon`, `KeyRow`, `KeyForm`, `SymbolPick` (all symbols, all lines) |
 | Only the editor | `Editor`, `ToolBar`, `NowTool`, `Chart` |
@@ -261,7 +262,7 @@ Each is on the canvas page Parts, with a note and a board of its states (`Editor
 **By hand on purpose**, each used once: the usage table, the landing, the app check's chart and steps, the choices in the key
 and the yellow fold rows of the PDF chart (`S9-pdf-chart-web`).
 
-### 1.5 The font and its birds
+### 1.5 The font, the stork and the logo
 
 **Fixel**, by MacPaw and AlfaBravo, free (SIL OFL 1.1). Take **version 1.211** from fixel.macpaw.com: the older copy on GitHub has no folk
 symbols. The file made for the canvas is `fixel.css` there (36 KB, Latin and Ukrainian). For the build, make the same:
@@ -272,20 +273,25 @@ symbols. The file made for the canvas is `fixel.css` there (36 KB, Latin and Ukr
 - its 0 is narrower, so a width in `ch` is about 6 % bigger than with Onest (68 → 72);
 - paragraphs `text-wrap-style: pretty`, the words of an empty page `balance`.
 
-**Folk birds** (`Bird`): five of the font's symbols as pictures, one colour, the accent. One bird = one meaning. Only on whole pages, one place
-per page; never in a button, a row, a menu or the editor's main view.
+**The stork** (`Bird`; approved 26 Dec, instead of Fixel's five folk birds): white and black, a red beak and legs, sewn in crosses like the landing's:
+a chart of 36 × 30, 168 wide (the flying one 42 × 35, 196 wide: crosses of one size), straight on the page, never on a disc, at most one thing in its beak. The beak is one cross thin (two at the head), what hangs
+from it hangs inside the tip; the raised leg has its knee under the chest and folds back to the middle of the standing one. Colours: `--bird-w` white, `--bird-k` black, `--bird-o` the edge and what it holds (black on light, white on dark), `--al-r` red. No scenery. One stork = one meaning. Only on whole pages, one place per page; never in
+a button, a row, a menu or the editor's main view.
 
-| Bird | Symbol | Means | Where |
+| `kind` | Drawing | Means | Where |
 |---|---|---|---|
-| little | U+2662 | nothing here yet | an empty page of one's own; a shared picture with little to show |
-| crowned | U+2661 | the door | "Увійдіть…", a page for stitchers only |
-| stork | U+2667 | it is elsewhere, or gone | page or project not found, "Відкрийте це на ноутбуці", account deleted |
-| peacock | U+2664 | all done | nothing to buy or order |
-| on a heart | U+2665 | from us to you | "Мобільна версія вже скоро!", support |
+| `twig` | a twig in the beak | nothing here yet | an empty page of one's own; a shared picture with little to show |
+| `key` | a key on a thread | the door | "Увійдіть…", a page for stitchers only |
+| `look` | looks down at a gap in the ground | it is elsewhere, or gone | page or project not found, "Відкрийте це на ноутбуці", account deleted |
+| `torn` | a torn thread | it can't be read | an error, "Ви офлайн" |
+| `sleep` | asleep | all done | nothing to buy or order |
+| `gift` | flies with a heart | from us to you | "Мобільна версія вже скоро!", support |
 
-The coloured bird is the logo: the name, the app's icon and the sign-in dialog. Errors and "offline" keep their sign.
+**The logo** (`Logo`; chosen 26 Dec): a flying stork whose wings and body cross, in the same colours in every theme, without a disc. On light the black of
+the wing tips runs along the wing and under the belly; on dark a white line goes round the black. Three cuts by size: from 40 px, 20 to 39, under 20.
+It stands by the name (32), in the sign-in dialog (96) and as the app's icon.
 
-### 1.6 Size and space (drawn 25 Dec, awaits review)
+### 1.6 Size and space (drawn 25 Dec, approved 26 Dec)
 
 One role, one size, on every page:
 
@@ -419,10 +425,10 @@ the rules (one tone, flat, the accent tint only on what is chosen, 4.5:1) with e
 
 - **Themes**: five colours (937, 797, 550, 3350, 900), each light and dark. The editor and a project are drawn in all ten (`…-themes`); the rest in 937 light, or 550 dark where the state differs. They need only their colours.
   In the light ones the page is about L .975 with a breath of its colour, in the dark ones L .205; fields, buttons and chosen rows step away from it the same way in all. No red theme: red means "delete" and "a problem".
-- **The landing in the dark themes**: not decided.
+- **The landing** is always light, in every theme (26 Dec).
 - The sizes in section 2 are for laptop; the phone's and tablet's are in [redesign-restyle-plan.md](redesign-restyle-plan.md) §3.
 
-The other pages, phone and tablet, dialogs, menus and states are on the elevated canvas, not all reviewed.
+The other pages, phone and tablet, dialogs, menus and states are on the canvas, all approved 26 Dec.
 
 ## 5. How to apply it
 
@@ -436,8 +442,8 @@ The other pages, phone and tablet, dialogs, menus and states are on the elevated
   dialogs, is on one board beside it, `…-parts` ("only what changes"): the changing part alone, its variants side by side. No new full screen for a state.
   All ten looks (asked 26 Dec): only the editor and a project, `S8-editor-themes` and `S2-project-web-themes`; each only imports its `…-dark` board with each theme. Change the page there.
   A dark board stays only if it shows a state the light one doesn't. No dark copy of a light board.
-- **A new view replaces the old one in place**; no copy of the old stays beside it. Ideas go to "Open choices", numbered, and stay there
-  for history after the choice (`Idea-*`, `Stash-*`): don't edit them.
+- **A new view replaces the old one in place**; no copy of the old stays beside it. Ideas go to "Open choices", numbered. It was cleared on 26 Dec: only
+  the storks and `S8-key-kind-ideas` are left.
 - **The editor looks right: don't edit it** while changing other pages. When a shared part changes, the editor must look as before.
 - Leave the pages "Look trial", "Main design, elevated" and "Elevated, crisp corners" (rejected) as they are, for comparison, and never edit or delete
   `S8-key-kind-ideas`.

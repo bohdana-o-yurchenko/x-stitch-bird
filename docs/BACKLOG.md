@@ -52,6 +52,10 @@ also need to do a proper navigation after log in. and display the change log on 
 
 Decided 2026-12-16, after v3.0.1. The bugs below **must** make it; the mobile view is the release's main feature.
 
+note: the reference window must also have a redo button (it only has undo )
+rework the navigation 
+and rework the roles (release the stitcher publickly)
+
 ### Must: bugs found after v3.0
 REMOVE The 'підібрати бленд' feature. i never realized it was there. we already removed it from design. we shall remove from the code as well 
 

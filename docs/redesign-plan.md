@@ -182,7 +182,7 @@ Run scripts/redesign-coverage.mjs and compare docs/redesign-inventory.md with th
 List: rows with no web or phone design, states not drawn, testIds with no place in the new design, artboards that match
 no row, controls on the canvas that the app doesn't have. Change nothing.
 ```
-**Approved** = the list is empty or you accepted what's left. Write the date here: ______
+**Approved** = the list is empty or you accepted what's left. **2026-12-26**, everything, as drawn; the canvas is the source of truth.
 
 ### Step 7 — The build plan
 ```text
