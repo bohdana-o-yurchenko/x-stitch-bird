@@ -126,7 +126,7 @@ Tests first: every old value → its look; words on every ground at least 4.5 : 
 Colours of floss, fabric and the chart never change with the theme: a test for that too.
 ```
 
-**3.2 Motion**
+**3.2 Motion** Done 2026-12-26 (`2306fbe`): laptop e2e 331, mobile build 100. Left for their steps: 3.2 in phase 3 of redesign-build-plan.md. `looks` and `shareDrawing` still aren't recorded again (3.1).
 ```text
 Build the motion of redesign-style.md §1.7 and the board F-motion in src/ui/kit/motion.module.css and kit/motion.ts: its table, plus the corner a pop grows from, side, the gliding tint,
 one thing after another. The canvas's motion.js shows how it should feel; don't port it. Reduced motion: fades of 80 / 60 ms, by the tokens.
