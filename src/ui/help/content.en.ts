@@ -1056,7 +1056,7 @@ export const HELP_EN: HelpTexts = {
               id: "my-patterns",
               q: "Where are all my designs?",
               a: [
-                "Click the logo, or **My designs** in the account menu (top right).",
+                "Click the logo, or **My designs** in the account menu (top right). On top, the three last worked on; under them, all of them.",
                 "Gallery or list; the list shows size, stitches, time and space for each. Search by name or designer; sort by designer to see them a card per designer.",
               ],
             },

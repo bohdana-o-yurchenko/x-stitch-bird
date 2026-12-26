@@ -29,14 +29,16 @@ async function renameOffline(context: BrowserContext, page: Page, name: string) 
   await context.setOffline(true);
   // (a mocked route still answers while the browser is "offline": the save must not get there)
   await context.route(/\/api\/patterns\/owl$/, (r) => r.abort());
-  await page.getByTitle("More for “Owl”").click();
+  await inList(page).getByTitle("More for “Owl”").click();
   await page.getByRole("menuitem", { name: "Rename…" }).click();
   await page.getByTestId("rename-input").fill(name);
   const tried = page.waitForEvent("requestfailed", (r) => r.method() === "PUT" && r.url().endsWith("/api/patterns/owl"));
   await page.getByTestId("rename-input").press("Enter");
-  await expect(page.getByText(name, { exact: true })).toBeVisible();
+  await expect(inList(page).getByText(name, { exact: true })).toBeVisible();
   await tried;
 }
+/** The list: the three last worked on are on top of it too. */
+const inList = (page: Page) => page.getByTestId("home-pattern");
 const nameThere = (server: SyncServer) => server.listPatterns().find((p) => p.id === "owl")?.name;
 const wake = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event("online")));
 
@@ -46,7 +48,7 @@ test("a pattern deleted on another device leaves the list and this device — sa
   server.savePattern(file("owl", "Owl"));
   const page = await installed(context, server);
   await expect.poll(() => stored(page)).toEqual(["bird", "owl"]);
-  await expect(page.getByText("Owl", { exact: true })).toBeVisible();
+  await expect(inList(page).getByText("Owl", { exact: true })).toBeVisible();
   server.deletePattern("owl");
   await wake(page);
   await expect(page.getByText("Owl", { exact: true })).toHaveCount(0, { timeout: 15_000 });
@@ -64,18 +66,18 @@ test("changed here and deleted there: the change wins — the pattern comes back
   await context.setOffline(true);
   // (a mocked route still answers while the browser is "offline": the save must not get there)
   await page.route(/\/api\/patterns\/owl$/, (r) => r.abort());
-  await page.getByTitle("More for “Owl”").click();
+  await inList(page).getByTitle("More for “Owl”").click();
   await page.getByRole("menuitem", { name: "Rename…" }).click();
   await page.getByTestId("rename-input").fill("Barn owl");
   await page.getByTestId("rename-input").press("Enter");
-  await expect(page.getByText("Barn owl", { exact: true })).toBeVisible();
+  await expect(inList(page).getByText("Barn owl", { exact: true })).toBeVisible();
   server.deletePattern("owl");
   await page.unroute(/\/api\/patterns\/owl$/);
   await context.setOffline(false);
   await wake(page);
   await expect.poll(() => server.listPatterns().find((p) => p.id === "owl")?.name, { timeout: 15_000 }).toBe("Barn owl");
   await expect(page.getByTestId("page-toast")).toContainText("your changes brought it back");
-  await expect(page.getByText("Barn owl", { exact: true })).toBeVisible();
+  await expect(inList(page).getByText("Barn owl", { exact: true })).toBeVisible();
 });
 
 test("the session ends without Sign out, and another account signs in: none of the first one's patterns", async ({ context }) => {
@@ -110,9 +112,9 @@ test("offline, a pattern this device doesn't have: said, and the list stays — 
   // its file never reaches this tab
   await context.route(/\/api\/patterns\/(owl|batch)$/, (r) => r.abort());
   await page.goto("/en/patterns");
-  await expect(page.getByText("Owl", { exact: true })).toBeVisible();
+  await expect(inList(page).getByText("Owl", { exact: true })).toBeVisible();
   await context.setOffline(true);
-  await page.getByText("Owl", { exact: true }).click();
+  await inList(page).getByText("Owl", { exact: true }).click();
   await expect(page.getByTestId("page-toast")).toContainText("isn’t on this device yet");
   await expect(page).toHaveURL(/\/en\/patterns$/);
   await context.setOffline(false);
@@ -131,7 +133,7 @@ test("a pattern deleted offline reaches the account after reconnecting — gone 
   await context.setOffline(true);
   // (a mocked route still answers while the browser is "offline": the delete must not get there)
   await page.route(/\/api\/patterns\/owl$/, (r) => r.abort());
-  await page.getByTitle("More for “Owl”").click();
+  await inList(page).getByTitle("More for “Owl”").click();
   await page.getByRole("menuitem", { name: "Delete…" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText("Owl", { exact: true })).toHaveCount(0);
@@ -144,7 +146,7 @@ test("a pattern deleted offline reaches the account after reconnecting — gone 
   // another device
   const other = await context.newPage();
   await other.goto("/en/patterns");
-  await expect(other.getByText("Bird", { exact: true })).toBeVisible();
+  await expect(inList(other).getByText("Bird", { exact: true })).toBeVisible();
   await expect(other.getByText("Owl", { exact: true })).toHaveCount(0);
 });
 

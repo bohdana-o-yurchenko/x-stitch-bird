@@ -33,7 +33,8 @@ const stored = (page: Page, db = "xbird-u-u") => page.evaluate(async (name) => {
 const inAccount = (server: SyncServer) => server.listPatterns().map((p) => p.name).sort();
 const tile = (page: Page, name: string) => page.getByTestId("home-pattern").filter({ hasText: name });
 const action = async (page: Page, name: string, item: string) => {
-  await page.getByTitle(`More for “${name}”`).click();
+  // in the list: the card on top has the same ⋯
+  await tile(page, name).getByTitle(`More for “${name}”`).click();
   await page.getByRole("menuitem", { name: item }).click();
 };
 
@@ -43,7 +44,11 @@ const action = async (page: Page, name: string, item: string) => {
  */
 async function inTab(context: BrowserContext, ...docs: ReturnType<typeof file>[]) {
   const server = new SyncServer();
-  for (const d of docs) server.savePattern(d);
+  for (const d of docs) {
+    server.savePattern(d);
+    // each a little later than the one before: their order is by time
+    await new Promise((r) => setTimeout(r, 3));
+  }
   await context.addInitScript(() => localStorage.setItem("xbird.mode", "design"));
   await signedInAccount(context, { server });
   await patternRoutes(context, server);
@@ -95,16 +100,36 @@ test("Rename: the new name in the list and in the account", async ({ context }) 
   await expect.poll(() => inAccount(server)).toEqual(["Barn owl"]);
 });
 
+test("On top, the three last worked on: the one open in the editor first, the rest by when they were changed; the list and its search keep them all (redesign L4)", async ({ context }) => {
+  const { page } = await inTab(context, file("bird", "Bird"), file("owl", "Owl"), file("wren", "Wren"), file("crane", "Crane"));
+  const onTop = () => page.getByTestId("home-continue").allInnerTexts().then((all) => all.map((x) => x.match(/Bird|Owl|Wren|Crane/)?.[0]));
+  // saved in this order, so the newest is Crane
+  await expect.poll(onTop).toEqual(["Crane", "Wren", "Owl"]);
+  await expect(page.getByTestId("home-pattern")).toHaveCount(4);
+  await page.getByTestId("home-search").fill("bird");
+  await expect(page.getByTestId("home-pattern")).toHaveCount(1);
+  expect(await onTop()).toEqual(["Crane", "Wren", "Owl"]);
+  await page.getByTestId("home-search").fill("");
+  // opened, not changed: it goes first
+  await tile(page, "Bird").getByRole("link").first().click();
+  await expect.poll(() => editorState<string>(page, "(ed) => ed.doc.name").catch(() => "")).toBe("Bird");
+  await page.goto("/en/patterns");
+  await expect.poll(onTop).toEqual(["Bird", "Crane", "Wren"]);
+  await expect(page.getByTestId("home-pattern")).toHaveCount(4);
+  // any of the three opens
+  await page.getByTestId("home-continue").nth(1).getByRole("link", { name: "Continue →" }).click();
+  await expect.poll(() => editorState<string>(page, "(ed) => ed.doc.name").catch(() => "")).toBe("Crane");
+});
+
 test("Continue opens the design worked on last", async ({ context }) => {
   const { page } = await inTab(context, file("bird", "Bird"), file("owl", "Owl"));
-  await expect(page.getByTestId("home-continue")).toHaveCount(0);
   await tile(page, "Owl").getByRole("link").first().click();
   await expect.poll(() => editorState<string>(page, "(ed) => ed.doc.name").catch(() => "")).toBe("Owl");
   await page.goto("/en/patterns");
-  const card = page.getByTestId("home-continue");
+  const card = page.getByTestId("home-continue").first();
   await expect(card).toContainText("Owl");
-  // not listed again below
-  await expect(page.getByTestId("home-pattern")).toHaveCount(1);
+  // listed below too
+  await expect(page.getByTestId("home-pattern")).toHaveCount(2);
   await card.getByRole("link", { name: "Continue →" }).click();
   await expect(page).toHaveURL(/\/en\/editor/);
   await expect.poll(() => editorState<string>(page, "(ed) => ed.doc.name").catch(() => "")).toBe("Owl");
@@ -132,12 +157,13 @@ test("Gallery or list, remembered after a reload", async ({ context }) => {
   const { page } = await designs(context, file("owl", "Owl"));
   await expect(page.getByTestId("home-view-gallery")).toHaveAttribute("aria-pressed", "true");
   // a list's row says what the design is in one line; a gallery's tile doesn't
-  await expect(page.getByTestId("home-facts")).toHaveCount(0);
+  const facts = page.getByTestId("home-pattern").getByTestId("home-facts");
+  await expect(facts).toHaveCount(0);
   await page.getByTestId("home-view-list").click();
-  await expect(page.getByTestId("home-facts")).toContainText("W 10 × H 10");
+  await expect(facts).toContainText("W 10 × H 10");
   await page.reload();
   await expect(page.getByTestId("home-view-list")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByTestId("home-facts")).toContainText("W 10 × H 10");
+  await expect(facts).toContainText("W 10 × H 10");
 });
 
 test("a design made signed out, then signed in: said to be only in this browser, and moved to the account", async ({ page, context }) => {

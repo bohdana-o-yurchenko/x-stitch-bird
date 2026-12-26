@@ -50,7 +50,8 @@ async function amount(page: Page, colour: string) {
 /** Signed in: their design, floss and project — nothing of the other's. */
 async function sees(page: Page, mine: Person, other: Person) {
   await page.goto("/en/patterns");
-  await expect(shown(page, mine.design)).toBeVisible({ timeout: 15_000 });
+  // on top and in the list
+  await expect(shown(page, mine.design)).toHaveCount(2, { timeout: 15_000 });
   await expect(shown(page, other.design)).toHaveCount(0);
   await page.goto("/en/threads");
   await expect(await amount(page, mine.colour)).toContainText(`${mine.skeins} skeins`);

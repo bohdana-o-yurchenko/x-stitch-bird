@@ -25,7 +25,7 @@ const roomDialog = (page: Page) => page.getByTestId("room-dialog");
 test("20 of 20 patterns: New on the patterns page is stopped before anything is picked — the editor isn't opened", async ({ page, context }) => {
   await freeAccount(context, 20);
   await page.goto("/en/patterns");
-  await expect(page.getByText("Bird 20", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("home-pattern").getByText("Bird 20", { exact: true })).toBeVisible();
   await expect(page.getByTestId("home-usage")).toHaveAttribute("data-level", "full");
   await page.getByTestId("home-new").getByRole("button").click();
   await page.getByRole("menuitem", { name: "Blank design" }).click();
@@ -40,10 +40,10 @@ test("20 of 20, offline after one visit: Duplicate is stopped too, counted on th
   const server = await freeAccount(context, 20);
   await page.goto("/en/patterns");
   await expect(page.getByTestId("home-usage")).toHaveAttribute("data-level", "full");
-  await expect(page.getByTitle("More for “Bird 1”", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("home-pattern").getByTitle("More for “Bird 1”", { exact: true })).toBeVisible();
   await context.setOffline(true);
   await page.evaluate(() => window.dispatchEvent(new Event("offline")));
-  await page.getByTitle("More for “Bird 1”", { exact: true }).click();
+  await page.getByTestId("home-pattern").getByTitle("More for “Bird 1”", { exact: true }).click();
   await page.getByRole("menuitem", { name: "Duplicate" }).click();
   await expect(roomDialog(page)).toBeVisible();
   await expect(roomDialog(page)).toContainText("Counted on this device");
@@ -124,7 +124,7 @@ test("Account page offline after a reload: the space as last read, said to be co
 test("the storage is in the pages' bar only when nearly full, over 75 %; the Account page has it always (redesign L12)", async ({ page, context }) => {
   const server = await freeAccount(context, 15);
   await page.goto("/en/patterns");
-  await expect(page.getByText("Bird 15", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("home-pattern").getByText("Bird 15", { exact: true })).toBeVisible();
   await expect(page.getByTestId("home-usage")).toHaveCount(0);
   await page.goto("/en/account");
   await expect(page.getByTestId("account-space-patterns")).toHaveAttribute("data-level", "ok");

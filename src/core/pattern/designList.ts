@@ -20,6 +20,14 @@ export function sortDesigns<T extends Listed>(list: T[], sort: DesignSort): T[] 
   return [...list].sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : b.updatedAt - a.updatedAt));
 }
 
+/** How many designs stand on top of the page, to go on with. */
+const ON_TOP = 3;
+
+/** Those to go on with: the one open in the editor last (`current`), then the latest changed. */
+export function workedOnLast<T extends Listed & { id: string }>(list: T[], current: string | null): T[] {
+  return sortDesigns(list, "recent").sort((a, b) => Number(b.id === current) - Number(a.id === current)).slice(0, ON_TOP);
+}
+
 /** Designs by their designer, a group each (A–Z; none last). */
 export function byDesigner<T extends Listed>(list: T[], none: string): { key: string; title: string; items: T[] }[] {
   const names = [...new Set(list.map((p) => p.designer?.trim() ?? ""))].sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b)));

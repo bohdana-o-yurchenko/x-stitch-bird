@@ -3269,8 +3269,9 @@ as wanted), with Undo; a project not started yet is being stitched from the file
 
 ### 15.83 My designs and Projects, one layout (2026-12-02)
 - **On top**: one card (`TopCard`) — the picture on the left, the name, a line under it, what's said of it, a row of
-  what's done with it at the bottom; all of it opens it. My designs: the one to continue (*Продовжити →*, ⋯); Projects:
-  those in focus (★, + today). A third of the width each.
+  what's done with it at the bottom; all of it opens it. My designs: the three last worked on —
+  the one open in the editor first, then the latest changed (*Продовжити →*, ⋯; one until 2026-12-26). Projects:
+  those in focus (★, + today). On both, the list below holds them too, and a search doesn't touch the cards. A third of the width each.
 - **Notices**: one look — a card-like row with its action on the right.
 - **The list's head**, the same order on both: the title and **how many** · **search** (past 8: a design's name and
   designer; a project's name, manufacturer and pattern's name — status groups with nothing found go) · the order

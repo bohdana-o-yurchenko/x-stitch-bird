@@ -87,8 +87,10 @@ export function Tile({ href, onOpen, onPick, picked, src, photo, overlay, bar, b
  * opens it — its name stretched over it), the name, a line under it, what's said of it; something in the corner (★);
  * a row of what's done with it at the bottom (Continue, + today). `TopCards` lays them out, a third of the width each.
  */
-export function TopCard({ href, src, photo, title, label, sub, corner, children, foot, testId }: {
+export function TopCard({ href, onOpen, src, photo, title, label, sub, corner, children, foot, testId }: {
   href: Href;
+  /** Clicked on its name or picture: may stop the opening, as a `Tile`'s. */
+  onOpen?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   src: string | null;
   photo?: boolean;
   title: string;
@@ -105,7 +107,7 @@ export function TopCard({ href, src, photo, title, label, sub, corner, children,
       <div className={s.topBody}>
         <div className={s.topHead}>
           <span className={s.topTitle}>
-            <Link href={href} className={s.topName} aria-label={label}>{title}</Link>
+            <Link href={href} className={s.topName} aria-label={label} onClick={onOpen}>{title}</Link>
             {sub && <span className={s.topSub}>{sub}</span>}
           </span>
           {corner}

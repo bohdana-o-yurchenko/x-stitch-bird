@@ -4,23 +4,20 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { byDesigner, type DesignSort } from "@/core/pattern/designList";
 import type { PatternSummary } from "@/editor/types";
-import { EDITOR, Link } from "@/i18n/navigation";
 import { Async } from "../common/Async";
 import { EmptyState } from "../common/EmptyState";
 import { ListHead, listSearchClass, ViewSwitch } from "../common/ListHead";
 import { listRowsClass } from "../common/ListRow";
-import { TopCard, TopCards } from "../common/Tiles";
+import { TopCards } from "../common/Tiles";
 import { frame } from "../common/pageFrame";
-import { ui } from "../common/widgets";
-import { Button, buttonClass, Card, cx, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
+import { Button, Card, cx, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
 import { HomeFooter } from "./HomeHeader";
 import type { HomePageVM } from "./useHomePage";
 import s from "./home.module.css";
 
 type Props = HomePageVM & {
-  /** The card of the one to continue: its line of figures and its ⋯. */
-  currentFacts: ReactNode;
-  currentMenu: ReactNode;
+  /** The card of one to go on with. */
+  topCard: (p: PatternSummary) => ReactNode;
   /** Start something new, from an empty page and from the list's head. */
   emptyActions: ReactNode;
   newMenu: ReactNode;
@@ -28,27 +25,19 @@ type Props = HomePageVM & {
   row: (p: PatternSummary) => ReactNode;
 };
 
-export function HomeView({ items, current, currentItem, nothing, others, shown, onlyHere, moving, full, move, view, setView, query, setQuery, sort, setSort, failed, retry, currentFacts, currentMenu, emptyActions, newMenu, card, row }: Props) {
+export function HomeView({ answered, items, onTop, nothing, shown, onlyHere, moving, full, move, view, setView, query, setQuery, sort, setSort, failed, retry, topCard, emptyActions, newMenu, card, row }: Props) {
   const t = useTranslations("home");
   const tAll = useTranslations();
   const q = query.trim();
+  const waiting = view === "gallery" ? <TileGridSkeleton /> : <RowsSkeleton thumb={52} height={68} />;
+  // the cards on top come from the list: until it answers, only its place
+  if (!answered) return <div className={frame.page}><main className={frame.main} aria-busy="true">{waiting}</main></div>;
   return (
     <div className={frame.page}>
 
       <main className={frame.main}>
-        {current && currentItem && (
-          // the same card as Projects' in focus (SPEC §15.83)
-          <TopCards>
-            <TopCard href={EDITOR} src={current.preview} title={current.name} label={t("continueTo", { name: current.name })} sub={t("continue")} testId="home-continue"
-              foot={<>
-                <Link href={EDITOR} className={buttonClass({ variant: "primary" })}>{t("continueButton")}</Link>
-                <span className={frame.spacer} />
-                {currentMenu}
-              </>}>
-              {currentFacts}
-            </TopCard>
-          </TopCards>
-        )}
+        {/* as on Projects: the last worked on, whatever is searched below, where they are listed too */}
+        {onTop.length > 0 && <TopCards>{onTop.map(topCard)}</TopCards>}
 
         {nothing ? (
           <EmptyState testId="home-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
@@ -68,7 +57,7 @@ export function HomeView({ items, current, currentItem, nothing, others, shown, 
               {newMenu}
             </ListHead>
             <Async data={items} failed={failed} onRetry={retry} errorTitle={t("listFailed")}
-              skeleton={view === "gallery" ? <TileGridSkeleton /> : <RowsSkeleton thumb={52} height={68} />}>
+              skeleton={waiting}>
               {() => (<>
               {/* this browser's ones, to move: with the list, not pushing it down after */}
               {onlyHere.length > 0 && (
@@ -79,9 +68,6 @@ export function HomeView({ items, current, currentItem, nothing, others, shown, 
                   </Button>
                 </div>
               )}
-              {!others.length ? (
-              <p className={ui.hint}>{t("noOthers")}</p>
-            ) : (
               <div className={s.groups}>
                 {(sort === "designer" ? byDesigner(shown, t("noDesigner")) : [{ key: "", title: null, items: shown }]).map((g) => {
                   const list = view === "list"
@@ -90,7 +76,6 @@ export function HomeView({ items, current, currentItem, nothing, others, shown, 
                   return g.title ? <Card key={g.key} title={g.title} meta={String(g.items.length)} flush={view === "list"} testId="designer-group">{list}</Card> : <div key={g.key}>{list}</div>;
                 })}
               </div>
-            )}
             </>)}
             </Async>
             {q && !shown.length && <EmptyState title={t("noMatch")} />}
