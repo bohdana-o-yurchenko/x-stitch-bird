@@ -59,6 +59,12 @@
   min-width: 24px;
   height: 20px;
 }
+/* a word beside the sign: small, so the slot grows as little as it can */
+.compact button:has([data-testid="sync-word"]) {
+  gap: 4px;
+  padding: 0 7px;
+  font: var(--type-note);
+}
 
 /* the download's progress (B68 §15, QW7): just under the round button, over nothing — the slot keeps its size */
 .under {
