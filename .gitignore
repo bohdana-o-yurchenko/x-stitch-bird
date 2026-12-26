@@ -60,3 +60,5 @@ next-env.d.ts
 
 # the redesign inventory pictures (docs/redesign-inventory.md), taken by tests/e2e/redesign.spec.ts
 /docs/redesign-pictures/
+# the canvas's own files, as saved for the build (docs/redesign-boards.md)
+/docs/redesign-canvas/

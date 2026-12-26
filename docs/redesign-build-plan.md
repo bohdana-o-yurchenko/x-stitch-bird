@@ -4,7 +4,7 @@ Written 2026-12-26 on `redesign` at `5bc7ac2`. Step 7 of [redesign-plan.md](rede
 the app. What things look like: the canvas, the source of truth; in words [DESIGN.md](../DESIGN.md), then [redesign-style.md](redesign-style.md) §1. Why: [redesign-decisions.md](redesign-decisions.md).
 Which board belongs to which screen: [redesign-inventory.md](redesign-inventory.md), last two columns.
 
-**Canvas:** [Пташечка — redesign, impeccable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe). Its version is written here when it is frozen (0.2).
+**Canvas:** [Пташечка — redesign, impeccable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe). Saved as version `1798298800-1389`, 329 boards without "Open choices"; the map: [redesign-boards.md](redesign-boards.md).
 
 **The prompt, model and effort of every step:** [redesign-prompts.md](redesign-prompts.md).
 
@@ -113,9 +113,9 @@ Found by comparing the decisions with the code. **Data**: does anything stored o
 
 ### Phase 0 — Prepare
 - **0.1** Commit the open doc changes; merge `redesign-adapt`; fill in the rest of §1.
-- **0.2** The canvas's sources into `docs/redesign-canvas/` (not in git, so only in the main folder: lanes read it by the full path), so every lane reads the same frozen files.
-- **0.3** **You:** on the canvas, Share › Export › PNG for each page except "Open choices", into `docs/redesign-pictures/canvas/`. The boards can't
-  be drawn outside the canvas, and these are what every screen is compared with.
+- **0.2** ~~The canvas's sources~~ Done 2026-12-26: in `docs/redesign-canvas/` (not in git, so only in the main folder: lanes read it by the full path).
+- **0.3** ~~Its pictures~~ Done 2026-12-26: `scripts/redesign-boards.mjs` draws every board with the canvas's own runtime. Which board is what, its picture, its link and the step
+  that builds it: [redesign-boards.md](redesign-boards.md).
 - **0.4** e2e can run in several folders: `E2E_PORT`, and no reuse of a server when it is set. `pnpm lint` skips `.claude/worktrees`.
 - **0.5** All e2e green. BACKLOG "Must" 5 names three broken since v3.0; fix them now, or they hide real breaks.
 - **0.6** Split the tests by page, moving only: `flows.spec` (33) and `editor.spec` (83) into the lanes' own files (§7).
