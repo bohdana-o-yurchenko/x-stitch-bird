@@ -20,7 +20,7 @@ Existing components keep their names in the code; new ones take the canvas's. Wh
 `common/`: AppBrand · Icon · HelpLink · Tooltip (`Tooltips`) · BrandField · InlineName · ColourCell · ColourTable · KeyIcon · BuyButtons · ReadinessStrip · SpecialDiagram · ListHead · ListRow · Tile, TopCard (`Tiles`) · UsesList · MaterialPanel · SyncBadge (`SyncStatus`) · SyncPanel · DeviceRow
 `charts/`: Graph (`Charts`: `Bars`, `ProgressLine`)
 
-Their variants differ (Button, IconButton, Swatch, Tag: done in 3.4):
+Their variants differ (Button, IconButton, Swatch, Tag: done in 3.4; TopBar: done in 3.6):
 
 | Part | Code | Canvas |
 |---|---|---|
@@ -87,7 +87,7 @@ Done in 3.4: Check, Tabs, TextField, Stepper. Done in 3.5: PickList (a field wit
 ## 4. Build (6)
 
 `Logo` · `Bird` (today's `Bird` in `EmptyState` is another drawing) · `StatusSign` (today a coloured dot, `statusDot`) · `NoteSign` (today a line of text in `ThreadListView`) ·
-`FocusRow` (phone) · `BottomNav` (today a drawer, `mobile/MobileNav`)
+`FocusRow` (phone) · `BottomNav` (built in 3.6, `kit/`; the drawer `mobile/MobileNav` goes in 5.1)
 
 ## 5. One page only (16)
 

@@ -159,7 +159,8 @@ In order; laptop and touch, all states, with motion. **One session at a time**: 
 - **3.5** ~~Kit, containers~~ Done 2026-12-27, all 24 on `/dev/parts`; raw `<button>` outside the kit: 68 in 39 files.
   - a: Tooltip (0.1 s, with the key), HelpLink, Popover, Menu, MoreMenu, Dialog, Sheet, Toast
   - b: MatchMeter, PickList, BrandField, InlineName, **InlineText**, Meter, StockMeter, **Logo**, **Bird**, Placeholder, Preview, Card with `block`, Disclosure, Tree, **Notice**, SourceChip
-- **3.6 Touch**: gestures, swiped rows and tabs, pull to sync, **BottomNav**, TopBar (mobile-parity-plan.md P1).
+- **3.6** ~~Touch~~ Done 2026-12-27: gestures (`kit/gesture.ts`), swiped rows and tabs (`SwipeRow`, `SwipePanes`), pull to sync (`PullToRefresh`), **BottomNav**, TopBar. On `/dev/parts` the first two are
+  under MoreMenu and Tabs, the pull under TopBar (touch). What was built, and what the canvas made needless: P1 of mobile-parity-plan.md. The drawer's ☰ stays in the bar till 5.1.
 - **3.7 Shared by several pages**
   - a, frames: **StatusSign**, **StatusSelect**, **Zoom**, **Facts**, **Figures**, Graph, **LinkRow**, DeviceRow, SyncPanel, SyncBadge, AppBrand, **ThemePick**, **AppMenu**, **PageBar**,
     **SidePanel**, ListHead, **Group**

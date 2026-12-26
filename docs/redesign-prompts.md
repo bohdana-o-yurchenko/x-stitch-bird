@@ -170,7 +170,8 @@ Put today's Button there as the first example.
       MatchMeter · PickList (takes in Combobox, four pickers, KeyColourPickerView, ThreadSearch) · BrandField · InlineName · InlineText · Meter (four bars) · StockMeter · Logo · Bird ·
       Placeholder (takes in EmptyState, NotFound) · Preview · Card with block (FoldCard goes) · Disclosure (takes in MoreFold) · Tree · Notice · SourceChip.
       Skeletons and Loading go too: a kept place, empty for a second, then the Spinner. layout.spec stays 0.
-3.6   Touch: P1 of mobile-parity-plan.md (gesture.ts with unit tests first; swiped rows and tabs, pull to sync) · BottomNav · TopBar. Only behind the mobile build.
+3.6   Done 2026-12-27 (`ca254ef`): laptop e2e 567 of 569 (without `looks` and `shareDrawing`), offline 14, mobile build 100. The two that failed are flaky: `sync.spec` (a project deleted on another device) passes 5 of 5 alone, the picture of BrandField on touch differs by 1 pixel in 1 of 5. The person has not looked yet.
+      Touch: P1 of mobile-parity-plan.md (gesture.ts with unit tests first; swiped rows and tabs, pull to sync) · BottomNav · TopBar. Only behind the mobile build.
       Each gesture also has a button that does the same.
 3.7a  StatusSign · StatusSelect · Zoom · Facts · Figures · Graph · LinkRow · DeviceRow · SyncPanel · SyncBadge · AppBrand · ThemePick · AppMenu · PageBar · SidePanel · ListHead · Group.
       PageBar comes out of home/HomeHeader (20 files use it). Then the bar of every page is already new.

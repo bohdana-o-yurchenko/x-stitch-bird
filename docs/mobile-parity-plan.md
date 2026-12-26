@@ -260,7 +260,14 @@ is down and a token transition when released.
 **Done when (P1)**: `pnpm test`, `pnpm lint`, `pnpm typecheck` green; `layout.spec` + `mobile.spec` green on all three
 projects; desktop looks unchanged (the existing desktop specs pass: `projects`, `stash`, `prices`, `flows`).
 
-**P1 Done:** _(append)_
+**P1 Done:** 2026-12-27, as step 3.6 of redesign-prompts.md, with the redesign's parts. Where the canvas differs from the tasks above, the canvas won:
+- 1.1 is `useDevice` (kit); 1.3 and the sheet of 1.4 were done in 3.5a.
+- 1.2 `kit/gesture.ts`: the sums, `useDrag` (one axis, with the long press), `useHoldRepeat`, `useScrollAway`. What has a hold of its own under a row is marked `data-own-touch`.
+- 1.4 a sheet is pulled down by its handle or its head. 1.9 − and + held repeat on touch only; the first step is the tap's own, so a scroll begun on + adds nothing.
+- 1.6 `SwipePanes`. 1.8 `PullToRefresh`. 1.10 `BottomNav` (not `BottomBar`; links with `onGo`), `TopBar` with `back`, `views`, `hidden`.
+- 1.7 `SwipeRow`: its actions are taken from the row's own ⋯ by `id`, so none is only a swipe. Left it only opens (three actions, none is "the" one); right, all the way does it.
+- Not built, the canvas has none: 1.5 stacked tables (rows and `ColourTable` instead), 1.11 a drill-down tree (brand and series are two dropdowns in Фільтри).
+- Not in any screen yet: the shell takes the bars and the pull (5.1), the lanes the rows and the panes (5.2).
 
 ---
 
