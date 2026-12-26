@@ -5,11 +5,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { isStarted, STATUSES, type Category } from "@/core/projects/projects";
 import { today } from "@/core/projects/progress";
 import { NAME } from "@/core/text/limits";
+import { SourcePick } from "../common/SourcePick";
 import { BrandField } from "../common/BrandField";
 import { CountSelect } from "../common/base";
 import { DateField } from "../common/DateField";
 import { cx, ui } from "../common/widgets";
-import { Button, buttonClass, ButtonGroup, Card, Field, formatDate, formatNumber, GroupItem, Menu, NumberField, TextField } from "../kit";
+import { Button, buttonClass, Card, Field, formatDate, formatNumber, Menu, NumberField, TextField } from "../kit";
 import { ColourRows } from "./ColourRows";
 import type { NewProjectVM } from "./useNewProject";
 import { projectStyles as shared } from "../common/projectStyles";
@@ -35,11 +36,7 @@ export function NewProjectAboutView({ makers, picture, fabricPicker, picked, att
   const card = (c: Category, body: ReactNode) => (
     <Card key={c} title={t(`cat_${c}`)} testId={`new-card-${c}`}
       actions={
-        <ButtonGroup className={shared.sourceSeg} label={t("sourceOf", { what: t(`cat_${c}`) })}>
-          {(["kit", "stash"] as const).map((v) => (
-            <GroupItem key={v} on={sources[c] === v} onClick={() => setSource(c, v)} testId={`new-source-${c}-${v}`}>{t(`src_${v}`)}</GroupItem>
-          ))}
-        </ButtonGroup>
+        <SourcePick testId={`new-source-${c}`} what={t(`cat_${c}`)} value={sources[c]} onChange={(v) => setSource(c, v)} />
       }>
       {body}
     </Card>

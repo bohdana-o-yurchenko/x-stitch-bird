@@ -10,7 +10,7 @@ import { cx, ui } from "../common/widgets";
 import { useBrandLabel } from "./brandLabel";
 import { BaseSwitch, CountSelect } from "../common/base";
 import s from "./threads.module.css";
-import { ButtonGroup, Chip, GroupItem, Switch } from "../kit";
+import { Check, Chip, Tabs } from "../kit";
 import { sideStyles } from "../common/sideStyles";
 
 /*
@@ -44,7 +44,7 @@ export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoic
     <li className={cx(s.useTile, on && s.useOn)} data-testid={`uses-${id}`}>
       <label className={s.useTileTop} title={locked && on ? t(`${id}Used`) : undefined}>
         <b>{t(`${id}`)}</b>
-        <Switch onChange={(v) => toggle(v)} checked={on} disabled={locked && on} aria-label={t(id)} />
+        <Check kind="switch" onChange={(v) => toggle(v)} checked={on} disabled={locked && on} aria-label={t(id)} />
       </label>
       <small>{t(`${id}Short`)}</small>
     </li>
@@ -57,7 +57,7 @@ export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoic
       {!compact && <div className={s.pick} data-testid="uses-fabric">
         <div className={cx(s.pickRow, s.fabricRow)}>
           <span className={s.pickLabel}>{t("base")}</span>
-          <BaseSwitch className={s.modes} value={f.base} onChange={(base) => setF({ base })} />
+          <BaseSwitch value={f.base} onChange={(base) => setF({ base })} />
           <span className={s.fabricCount}>
             <CountSelect value={f.count} onChange={(count) => setF({ count })} />
           </span>
@@ -73,9 +73,9 @@ export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoic
   // the side panel: like its other sections (Fabric) — a plain switch each, what it adds in its hint
   if (compact) {
     const toggle = (id: "back" | "knots" | "partials" | "specials", on: boolean, locked: boolean, change: (on: boolean) => void) => (
-      <Switch onChange={(v) => change(v)} checked={on} disabled={locked && on} aria-label={t(id)} labelTestId={`uses-${id}`} title={locked && on ? t(`${id}Used`) : t(`${id}Adds`)}>
+      <Check kind="switch" onChange={(v) => change(v)} checked={on} disabled={locked && on} aria-label={t(id)} labelTestId={`uses-${id}`} title={locked && on ? t(`${id}Used`) : t(`${id}Adds`)}>
         {t(id)}
-      </Switch>
+      </Check>
     );
     return (
       <div data-testid="pattern-uses">
@@ -176,14 +176,8 @@ function MaterialPick({ kind, compact, brands, choices, defaults, locked, none, 
     <div className={cx(s.pick, compact && s.pickCompact)} data-testid={`uses-${kind}`}>
       <div className={s.pickRow}>
         <span className={s.pickLabel}>{title}</span>
-        <ButtonGroup className={s.modes} label={title} testId={`uses-${kind}-mode`}>
-          {modes.map((x) => (
-            <GroupItem key={x} on={mode === x} data-mode={x} disabled={off(x)}
-              title={off(x) ? t(x === "none" ? "beadsUsed" : "modeLocked") : undefined} onClick={() => setMode(x)}>
-              {t(`mode_${x}`)}
-            </GroupItem>
-          ))}
-        </ButtonGroup>
+        <Tabs wide size="sm" className={s.modes} label={title} testId={`uses-${kind}-mode`} value={mode} onChange={setMode}
+          options={modes.map((x) => ({ value: x, label: t(`mode_${x}`), title: off(x) ? t(x === "none" ? "beadsUsed" : "modeLocked") : undefined, disabled: off(x), data: { "data-mode": x } }))} />
       </div>
       <div className={s.pickBody} data-pick-body>
         {(mode === "one" || mode === "several") && (

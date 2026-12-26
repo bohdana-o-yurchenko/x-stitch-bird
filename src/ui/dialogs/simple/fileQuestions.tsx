@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { SamePatternChoice, UnmatchedChoice } from "@/editor/store/editorStore";
 import { Modal, ui } from "../../common/widgets";
-import { Checkbox, Choices, Icon } from "../../kit";
+import { Check, Choices } from "../../kit";
 import { useDropChoice, useFileChoice, useLargePhoto } from "./useSimpleDialogs";
 
 /* The questions asked about a file: a dropped picture, a very large one, a pattern one already has, unknown colours, what to save. */
@@ -19,9 +19,9 @@ export function DropChoiceDialog({ file, onClose }: Close & { file: File }) {
     <Modal title={t("dropChoiceTitle")} help="import#drop" onClose={onClose} buttons={[{ label: t("cancel") }]}>
       <p className={ui.hint}>“{file.name}”</p>
       <Choices label={t("dropChoiceTitle")} testId="drop-choices" items={[
-        ...(pdf ? [] : [{ key: "pattern", icon: <Icon name="grid" />, title: t("turnIntoPattern"), hint: t("turnIntoPatternHint"), testId: "drop-pattern", onClick: go("image.open") }]),
-        { key: "behind", icon: <Icon name="layers" />, title: t("putBehind"), hint: t("putBehindHint"), testId: "drop-behind", onClick: go("underlay.open") },
-        { key: "reference", icon: <Icon name="image" />, title: t("openAsReference"), hint: t("openAsReferenceHint"), testId: "drop-reference", onClick: go("reference.open") },
+        ...(pdf ? [] : [{ key: "pattern", icon: "grid" as const, title: t("turnIntoPattern"), hint: t("turnIntoPatternHint"), testId: "drop-pattern", onClick: go("image.open") }]),
+        { key: "behind", icon: "layers" as const, title: t("putBehind"), hint: t("putBehindHint"), testId: "drop-behind", onClick: go("underlay.open") },
+        { key: "reference", icon: "image" as const, title: t("openAsReference"), hint: t("openAsReferenceHint"), testId: "drop-reference", onClick: go("reference.open") },
       ]} />
     </Modal>
   );
@@ -34,7 +34,7 @@ export function LargePhotoDialog({ w, h, answer, onClose }: Close & { w: number;
   return (
     <Modal title={t("largePhotoTitle")} onClose={close} buttons={[{ label: t("cancel") }, { label: t("largePhotoUse"), primary: true, onClick: use }]}>
       <p className={ui.hint}>{t("largePhotoBody", { w, h, mp: Math.round((w * h) / 1e6) })}</p>
-      <Checkbox onChange={(v) => setNoAsk(v)} checked={noAsk} labelTestId="large-photo-no-ask">{t("largePhotoNoAsk")}</Checkbox>
+      <Check onChange={(v) => setNoAsk(v)} checked={noAsk} labelTestId="large-photo-no-ask">{t("largePhotoNoAsk")}</Check>
     </Modal>
   );
 }

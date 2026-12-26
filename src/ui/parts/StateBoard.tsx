@@ -28,7 +28,8 @@ export interface StateRow<S extends string> {
   name: string;
   /** The part in this state; nothing when the board has no such one. */
   draw: (state: S) => ReactNode;
-  on?: string;
+  /** Which element takes the state, when it isn't the outermost one. */
+  on?: string | ((state: S) => string);
 }
 
 /** Many small things in columns of 40. */
@@ -62,7 +63,7 @@ export function StateBoard<S extends string>({ states, rows }: { states: readonl
             return (
               <div key={state} className={s.cell} data-state={`${row.name} · ${state}`}>
                 {part && <span className={s.over}>{state}</span>}
-                {part && <Posed as={POSED[state] ?? []} on={row.on}>{part}</Posed>}
+                {part && <Posed as={POSED[state] ?? []} on={typeof row.on === "function" ? row.on(state) : row.on}>{part}</Posed>}
               </div>
             );
           })}

@@ -8,7 +8,7 @@ import type { Extra } from "@/core/projects/extras";
 import { Link } from "@/i18n/navigation";
 import { Async } from "../common/Async";
 import { ColourCell } from "../common/ColourCell";
-import { Button, ButtonGroup, Card, CardSkeleton, Checkbox, Disclosure, formatDate, formatNumber, Placeholder, Preview, Select, Skeleton, Stepper, Tag, TextField } from "../kit";
+import { Button, Card, CardSkeleton, Check, Disclosure, formatDate, formatNumber, Placeholder, Preview, Select, Skeleton, Stepper, Tabs, Tag, TextField } from "../kit";
 import { Celebration } from "../projects/Celebration";
 import { ProjectMenuSection } from "../projects/ProjectMenuSection";
 import { percent, useProgressOf } from "../projects/useProgress";
@@ -82,7 +82,7 @@ function Progress({ p, canEdit }: { p: Project; canEdit: boolean }) {
         <div className={s.quickLog} data-testid="quick-log">
           <span className={s.quickLabel}>{t("logStepOf")}</span>
           <Stepper size="lg" locale={locale} value={todays} step={step} onStep={log} label={t("logStepOf")} labels={{ dec: `− ${step}`, inc: `+ ${step}` }} testId="quick-stepper" />
-          <ButtonGroup size="lg" label={t("logStep")} value={step} onChange={setStep} options={[1, 10, 50, 100].map((v) => ({ value: v, label: String(v) }))} testId="quick-step" />
+          <Tabs size="lg" label={t("logStep")} value={step} onChange={setStep} options={[1, 10, 50, 100].map((v) => ({ value: v, label: String(v) }))} testId="quick-step" />
         </div>
       )}
     </Card>
@@ -154,7 +154,7 @@ function ToGet({ p, extras, canEdit }: { p: Project; extras: readonly Extra[]; c
             const name = ex.nameOf(e), got = e.state === "got";
             return (
               <li key={e.id} data-testid="extra-row" data-state={e.state} data-kind={e.kind}>
-                <Checkbox size="lg" checked={got} disabled={!canEdit} onChange={(on) => void ex.setState(e, on ? "got" : "get")} aria-label={`${t("checkGot")}: ${name}`} testId="extra-got">{name}</Checkbox>
+                <Check size="lg" checked={got} disabled={!canEdit} onChange={(on) => void ex.setState(e, on ? "got" : "get")} aria-label={`${t("checkGot")}: ${name}`} testId="extra-got">{name}</Check>
                 {e.kind === "base" && <Tag tone={got ? "success" : e.state === "ordered" ? "accent" : "danger"} testId="fabric-state">{t(got ? "boughtState" : e.state === "ordered" ? "checkOrdered" : "toGetTitle")}</Tag>}
                 {e.state === "ordered" ? (e.kind === "item" ? <Tag tone="accent">{t("checkOrdered")}</Tag> : null)
                   : e.state === "get" && canEdit ? <Button onClick={() => void ex.setState(e, "ordered")} testId="extra-order">{t("orderIt")}</Button> : null}

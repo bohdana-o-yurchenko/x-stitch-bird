@@ -53,19 +53,16 @@
   margin: 0 3px;
 }
 /* a special stitch's turn, between ↺ and ↻ */
-.turnAngle {
+.turn {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-width: 34px;
-  padding: 0 4px;
-  border-right: 1px solid var(--line2);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
 }
-button + .turnAngle {
-  border-left: 0;
+.turnAngle {
+  min-width: 34px;
+  color: var(--muted);
+  font: var(--type-note);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 /* the shortcuts (a kit Popover): wide, three columns */
 .shortcuts {
@@ -197,12 +194,4 @@ button + .turnAngle {
   gap: 4px;
   padding: 7px 10px 8px;
   font-size: 13.5px;
-}
-.optionRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-left: 2px;
-  color: var(--muted);
-  cursor: pointer;
 }

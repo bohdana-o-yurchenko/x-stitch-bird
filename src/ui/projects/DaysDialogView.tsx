@@ -6,7 +6,7 @@ import { Modal, ui } from "../common/widgets";
 import { DateField } from "../common/DateField";
 import s from "./diary.module.css";
 import { projectStyles as shared } from "../common/projectStyles";
-import { ButtonGroup, Field, formatDate, formatNumber, GroupItem, TextField } from "../kit";
+import { Field, formatDate, formatNumber, Tabs, TextField } from "../kit";
 
 /** Days stitched before, said at once: from, to, the crosses each day or in all; the state and the save come in. */
 export function DaysDialogView({ from, onFrom, to, onTo, crosses, onCrosses, spread, onSpread, amount, span, days, skipped, first, moves, onSave, onClose }: {
@@ -40,11 +40,8 @@ export function DaysDialogView({ from, onFrom, to, onTo, crosses, onCrosses, spr
         </div>
         <div className={s.bulkCrosses}>
           <Field label={t("bulkCrosses")}><TextField inputMode="numeric" value={crosses} onChange={onCrosses} testId="days-crosses" /></Field>
-          <ButtonGroup  label={t("bulkCrosses")}>
-            {(["each", "total"] as const).map((v) => (
-              <GroupItem key={v} on={spread === v} onClick={() => onSpread(v)} testId={`days-${v}`}>{t(v === "each" ? "bulkEach" : "bulkTotal")}</GroupItem>
-            ))}
-          </ButtonGroup>
+          <Tabs label={t("bulkCrosses")} value={spread} onChange={onSpread}
+            options={(["each", "total"] as const).map((v) => ({ value: v, label: t(v === "each" ? "bulkEach" : "bulkTotal"), testId: `days-${v}` }))} />
         </div>
         {span > MAX_RUN ? <p className={ui.warn}>{t("bulkTooMany", { n: MAX_RUN })}</p>
           : days.length ? (

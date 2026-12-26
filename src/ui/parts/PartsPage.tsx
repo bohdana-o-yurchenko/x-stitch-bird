@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useState } from "react";
 import { COLOURS, lookColour, lookShade, SHADES } from "@/core/looks";
-import { ButtonGroup, Select } from "../kit";
+import { Select, Tabs } from "../kit";
 import { applyLook, savedLook } from "../theme/appTheme";
 import { EXAMPLES } from "./examples";
 import { PartsBoard } from "./PartsBoard";
@@ -33,9 +33,9 @@ export function PartsPage(first: PartsView) {
     <main className={s.page}>
       <header className={s.bar}>
         <h1 className={s.title}>Parts</h1>
-        <ButtonGroup label="Light or dark" testId="parts-shade" value={lookShade(look)} options={SHADES.map((v) => ({ value: v, label: v }))} onChange={(v) => change({ look: `${lookColour(look)}-${v}` })} />
-        <ButtonGroup label="Colour" testId="parts-colour" value={lookColour(look)} options={COLOURS.map((v) => ({ value: v, label: v }))} onChange={(v) => change({ look: `${v}-${lookShade(look)}` })} />
-        <ButtonGroup label="Device" testId="parts-device" value={touch} options={[{ value: false, label: "laptop" }, { value: true, label: "touch" }]} onChange={(v) => change({ touch: v })} />
+        <Tabs label="Light or dark" testId="parts-shade" value={lookShade(look)} options={SHADES.map((v) => ({ value: v, label: v }))} onChange={(v) => change({ look: `${lookColour(look)}-${v}` })} />
+        <Tabs label="Colour" testId="parts-colour" value={lookColour(look)} options={COLOURS.map((v) => ({ value: v, label: v }))} onChange={(v) => change({ look: `${v}-${lookShade(look)}` })} />
+        <Tabs label="Device" testId="parts-device" value={touch} options={[{ value: false, label: "laptop" }, { value: true, label: "touch" }]} onChange={(v) => change({ touch: v })} />
         <Select label="Part" testId="parts-one" value={part ?? ""} options={[{ value: "", label: "All parts" }, ...Object.keys(EXAMPLES).map((n) => ({ value: n, label: n }))]} onChange={(v) => change({ part: v || null })} />
       </header>
       {touch ? <iframe key={phone} className={s.phone} title="Touch" src={phone} data-testid="parts-touch" /> : <PartsBoard part={part} />}

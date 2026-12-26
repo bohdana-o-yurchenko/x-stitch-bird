@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ChartView } from "@/render/chart";
 import { HelpLink } from "../common/HelpLink";
 import { cx } from "../common/widgets";
-import { Button, ButtonGroup, Checkbox, Icon, IconButton, Popover } from "../kit";
+import { Button, Check, Icon, IconButton, Popover, Tabs } from "../kit";
 import s from "./stage.module.css";
 import type { GroupsToggleVM } from "./useGroupsToggle";
 import type { MatchBarVM } from "./useMatchBar";
@@ -16,7 +16,7 @@ import type { useUnderlayEditToggle, useViewSwitch, useZoomControls } from "./us
 export function ViewSwitchView({ view, set }: ReturnType<typeof useViewSwitch>) {
   const t = useTranslations("view");
   return (
-    <ButtonGroup look="tray" mode="pressed" label={t("label")} value={view} onChange={set} data={{ "data-guide": "views" }}
+    <Tabs soft size="sm" wide mode="pressed" label={t("label")} value={view} onChange={set} data={{ "data-guide": "views" }}
       options={(["color", "both", "symbols"] as ChartView[]).map((v) => ({ value: v, label: t(v) }))} />
   );
 }
@@ -40,9 +40,9 @@ export function GroupsToggleView({ hidden, listed, open, button, close, toggle, 
             <button type="button" className={s.groupsAll} disabled={!hidden.length} onClick={showAll}>{t("showAll")}</button>
           </div>
           {listed.map((g) => (
-            <Checkbox onChange={() => toggleGroup(g)} checked={!hidden.includes(g)} testId={`group-${g}`} key={g}>
+            <Check onChange={() => toggleGroup(g)} checked={!hidden.includes(g)} testId={`group-${g}`} key={g}>
               {t(`group.${g}`)}
-            </Checkbox>
+            </Check>
           ))}
       </Popover>
     </div>

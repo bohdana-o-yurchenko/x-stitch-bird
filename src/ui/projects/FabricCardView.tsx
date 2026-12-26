@@ -16,7 +16,7 @@ import { CopyCode } from "../common/MaterialPanel";
 import { BaseSwitch, CountSelect, NumberSetting } from "../common/base";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import m from "./materials.module.css";
-import { Button, ButtonGroup, GroupItem, RowMenu, Select, TextField } from "../kit";
+import { Button, Choice, Field, RowMenu, Select, Tabs, TextField } from "../kit";
 import type { BaseChoice } from "./useFabricLine";
 import type { useFabricCard } from "./useFabricCard";
 
@@ -44,29 +44,20 @@ function BaseDialog({ fabric, base: was, count: wasCount, onSave, onClose }: {
       { label: t("useBase"), primary: true, disabled: !changed, onClick: async () => void (await onSave({ base, count, ...(thickness !== null ? { thickness } : {}), from: blank ? from : "kit", ...(blank && from === "own" ? { label } : {}) })) },
     ]}>
       <div className={m.baseForm}>
-        <span className={m.baseLabel}>{tf("base")}</span>
-        <BaseSwitch size="md" only={["plastic", "wood"]} value={base} onChange={(b) => {
-          setBase(b);
-          setThickness(null);
-        }} />
-        <span className={m.baseLabel}>{tf("count")}</span>
-        <CountSelect size="md" className={m.baseControl} value={count} onChange={setCount} />
-        <div className={m.baseWide}>
-          <NumberSetting size="md" label={t("baseThicknessMm")} unit="" value={thickness ?? BASES[base].thickness} step={0.1} limits={LIMITS.thickness} testId="base-thickness" onChange={setThickness} />
-        </div>
+        <Choice label={tf("base")} group>
+          <BaseSwitch only={["plastic", "wood"]} value={base} onChange={(b) => {
+            setBase(b);
+            setThickness(null);
+          }} />
+        </Choice>
+        <Choice label={tf("count")}><CountSelect value={count} onChange={setCount} /></Choice>
+        <NumberSetting label={t("baseThicknessMm")} value={thickness ?? BASES[base].thickness} step={0.1} limits={LIMITS.thickness} testId="base-thickness" onChange={setThickness} />
         {blank && (
           <>
-            <span className={m.baseLabel}>{t("baseFrom")}</span>
-            <ButtonGroup label={t("baseFrom")} testId="base-from">
-              <GroupItem on={from === "kit"} onClick={() => setFrom("kit")} testId="base-kit">{t("baseKit")}</GroupItem>
-              <GroupItem on={from === "own"} onClick={() => setFrom("own")} testId="base-own">{t("baseOwn")}</GroupItem>
-            </ButtonGroup>
-            {from === "own" && (
-              <>
-                <span className={m.baseLabel}>{t("baseWhat")}</span>
-                <TextField className={m.baseControl} aria-label={t("baseLabel")} placeholder={t("baseLabel")} maxLength={NAME} value={label} onChange={setLabel} testId="base-label" />
-              </>
-            )}
+            <Choice label={t("baseFrom")} group>
+              <Tabs testId="base-from" value={from} onChange={setFrom} options={[{ value: "kit", label: t("baseKit"), testId: "base-kit" }, { value: "own", label: t("baseOwn"), testId: "base-own" }]} />
+            </Choice>
+            {from === "own" && <Field label={t("baseWhat")}><TextField placeholder={t("baseLabel")} maxLength={NAME} value={label} onChange={setLabel} testId="base-label" /></Field>}
           </>
         )}
       </div>

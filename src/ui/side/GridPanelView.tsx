@@ -5,7 +5,7 @@ import { LIMITS } from "@/core/calculator/fabric";
 import { NumberSetting } from "../common/base";
 import { sideStyles } from "../common/sideStyles";
 import { useFormat } from "../common/useFormat";
-import { Button, NumberField, Select, Switch } from "../kit";
+import { Button, Check, Choice, NumberField, Select } from "../kit";
 import { Section } from "./Section";
 import s from "./side.module.css";
 import type { GridPanelVM } from "./useGridPanel";
@@ -41,24 +41,21 @@ export function GridPanelView({ set, size, cut, grid, w, h, setMargin, setGrid, 
       </div>
       <div className={sideStyles.group}>
         <h4 className={sideStyles.groupTitle}>{t("numbering")}</h4>
-        <label className={s.prow}>
-          <span className={s.prowLabel}>{t("firstColumn")}</span>
+        <Choice label={t("firstColumn")}>
           <NumberField value={grid.x0} disabled={grid.fromCentre} onChange={(v) => setGrid({ x0: Number(v) || 0 })} />
-        </label>
-        <label className={s.prow}>
-          <span className={s.prowLabel}>{t("firstRow")}</span>
+        </Choice>
+        <Choice label={t("firstRow")}>
           <NumberField value={grid.y0} disabled={grid.fromCentre} onChange={(v) => setGrid({ y0: Number(v) || 0 })} />
-        </label>
-        <label className={s.prow}>
-          <span className={s.prowLabel}>{t("labelEvery")}</span>
-          <Select style={{ maxWidth: 96 }} value={grid.label} onChange={(v) => setGrid({ label: Number(v) as typeof grid.label })}>
+        </Choice>
+        <Choice label={t("labelEvery")}>
+          <Select value={grid.label} onChange={(v) => setGrid({ label: Number(v) as typeof grid.label })}>
             <option value={10}>10</option>
             <option value={5}>5</option>
           </Select>
-        </label>
-        <Switch onChange={(v) => setGrid({ fromCentre: v })} checked={grid.fromCentre}>
+        </Choice>
+        <Check kind="switch" onChange={(v) => setGrid({ fromCentre: v })} checked={grid.fromCentre}>
           {t("fromCentre")}
-        </Switch>
+        </Check>
       </div>
     </Section>
   );

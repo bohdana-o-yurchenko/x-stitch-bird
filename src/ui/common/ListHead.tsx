@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { ButtonGroup, cx, GroupItem } from "../kit";
+import { cx, Tabs } from "../kit";
 import { HelpLink } from "./HelpLink";
 import s from "./listHead.module.css";
 
@@ -31,11 +31,8 @@ export const viewSwitchClass = s.fixed;
 /** Gallery | List, in the list's head. */
 export function ViewSwitch({ value, onChange, label, labels, testId }: { value: ListView; onChange: (v: ListView) => void; label: string; labels: Record<ListView, string>; /** Prefix: `<testId>-gallery`, `<testId>-list`. */ testId: string }) {
   return (
-    <ButtonGroup mode="pressed" className={s.fixed} label={label}>
-      {(["gallery", "list"] as const).map((v) => (
-        <GroupItem key={v} on={value === v} onClick={() => onChange(v)} testId={`${testId}-${v}`}>{labels[v]}</GroupItem>
-      ))}
-    </ButtonGroup>
+    <Tabs mode="pressed" className={s.fixed} label={label} value={value} onChange={onChange}
+      options={(["gallery", "list"] as const).map((v) => ({ value: v, label: labels[v], testId: `${testId}-${v}` }))} />
   );
 }
 

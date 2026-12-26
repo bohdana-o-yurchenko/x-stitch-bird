@@ -5,7 +5,7 @@ import { CODE } from "@/core/text/limits";
 import { BrandField } from "../common/BrandField";
 import { dialogStyles } from "../common/materialsStyles";
 import { Modal } from "../common/widgets";
-import { Button, ButtonGroup, Combobox, Field, ModalClose, ModalFoot, TextField } from "../kit";
+import { Button, Combobox, Field, ModalClose, ModalFoot, Tabs, TextField } from "../kit";
 import type { FabricDialogVM } from "./useFabricDialog";
 
 const isHex = (v: string) => /^#?[0-9a-f]{6}$/i.test(v);
@@ -44,7 +44,7 @@ export function FabricDialogView({ makers, editing, onDelete, onClose, t, v, set
           </Field>
         </div>
         <Field group label={t("type")}>
-          <ButtonGroup label={t("type")} value={v.type} onChange={(type) => set({ ...v, type })} options={FABRIC_TYPES.map((x: FabricType) => ({ value: x, label: t(`type_${x}`) }))} />
+          <Tabs label={t("type")} value={v.type} onChange={(type) => set({ ...v, type })} options={FABRIC_TYPES.map((x: FabricType) => ({ value: x, label: t(`type_${x}`) }))} />
         </Field>
         <div className={dialogStyles.pair}>
           <Field label={t("count")} required error={err("count")}>
@@ -61,7 +61,7 @@ export function FabricDialogView({ makers, editing, onDelete, onClose, t, v, set
         </div>
         <Field group label={t("looksLike")} required error={err("look")} hint={t(mode === "dmc" ? "lookDmcHelp" : "lookHexHelp")}>
           <>
-            <ButtonGroup label={t("looksLike")} value={mode} onChange={setMode} options={[{ value: "dmc", label: t("lookDmc") }, { value: "hex", label: t("lookHex") }]} />
+            <Tabs label={t("looksLike")} value={mode} onChange={setMode} options={[{ value: "dmc", label: t("lookDmc") }, { value: "hex", label: t("lookHex") }]} />
             <div className={dialogStyles.colour}>
               <span className={dialogStyles.chip} style={{ background: preview ?? "transparent" }} aria-hidden />
               {mode === "dmc" ? (

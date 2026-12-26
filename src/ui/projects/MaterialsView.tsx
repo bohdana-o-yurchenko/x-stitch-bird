@@ -5,10 +5,11 @@ import { useTranslations } from "next-intl";
 import type { CustomColor } from "@/core/pattern/types";
 import type { Line, ProjectPlan } from "@/core/projects/plan";
 import type { BeadNeed, Category, Needs, Project, Source, ThreadNeed } from "@/core/projects/projects";
+import { SourcePick } from "../common/SourcePick";
 import { Modal, ui } from "../common/widgets";
 import { projectStyles as shared } from "../common/projectStyles";
 import s from "./materials.module.css";
-import { Button, ButtonGroup, Card, Field, GroupItem, NumberField } from "../kit";
+import { Button, Card, Field, NumberField } from "../kit";
 import { ColourRows } from "./ColourRows";
 import { EmptyState } from "../common/EmptyState";
 import { ReadinessStrip } from "../common/ReadinessStrip";
@@ -22,11 +23,7 @@ function SourceSwitch({ pp, c, canEdit, onSource }: { pp: ProjectPlan; c: Catego
   const t = useTranslations("projectsPage");
   const p = pp.project;
   return (
-    <ButtonGroup className={shared.sourceSeg} label={t("sourceOf", { what: t(`cat_${c}`) })}>
-      {(c === "fabric" && p.fabric.base ? (["kit", "own"] as const) : (["kit", "stash"] as const)).map((v) => (
-        <GroupItem key={v} on={c === "fabric" ? p.fabric.from === v : p.sources[c] === v} disabled={!canEdit} onClick={() => onSource(c, v)} testId={`source-${c}-${v}`}>{t(`src_${v}`)}</GroupItem>
-      ))}
-    </ButtonGroup>
+    <SourcePick testId={`source-${c}`} what={t(`cat_${c}`)} own={c === "fabric" && !!p.fabric.base} value={c === "fabric" ? p.fabric.from : p.sources[c]} disabled={!canEdit} onChange={(v) => onSource(c, v)} />
   );
 }
 

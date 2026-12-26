@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { FABRIC_TYPES, fabricEntry, fabricName, type Fabric, type FabricType } from "@/core/fabrics/fabrics";
 import { pickedCount } from "@/core/fabrics/pick";
 import { useWindowed } from "../hooks/useWindowed";
-import { ButtonGroup, GroupItem, RowsSkeleton, Select, Swatch } from "../kit";
+import { RowsSkeleton, Select, Swatch, Tabs } from "../kit";
 import { SearchField } from "./SearchField";
 import { Async } from "./Async";
 import { cx, ui } from "./widgets";
@@ -86,13 +86,8 @@ export function FabricPicker({ items, failed, retry, makers, maker, onMaker, typ
       {picked && !aida && (
         <div className={s.over}>
           <span>{t("stitchOver")}</span>
-          <ButtonGroup label={t("stitchOver")}>
-            {([1, 2] as const).map((n) => (
-              <GroupItem key={n} on={over === n} onClick={() => onOver(n)}>
-                {t(n === 1 ? "over1" : "over2", { ct: pickedCount(picked, n) })}
-              </GroupItem>
-            ))}
-          </ButtonGroup>
+          <Tabs label={t("stitchOver")} value={over} onChange={onOver}
+            options={([1, 2] as const).map((n) => ({ value: n, label: t(n === 1 ? "over1" : "over2", { ct: pickedCount(picked, n) }) }))} />
         </div>
       )}
       {picked && !picked.look && <p className={ui.hint}>{t("keepsColour")}</p>}

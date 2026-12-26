@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { LIMITS } from "@/core/calculator/fabric";
 import { BaseSwitch, CountSelect, NumberSetting, useCountLabel } from "../common/base";
 import { sideStyles } from "../common/sideStyles";
-import { Button, ButtonGroup } from "../kit";
+import { Button, Choice, Tabs } from "../kit";
 import { Section } from "./Section";
 import s from "./side.module.css";
 import type { FabricMode, FabricPanelVM } from "./useFabricPanel";
@@ -17,7 +17,7 @@ export function FabricPanelView({ set, real, mode, choose, count, colour, setBas
   return (
     <Section id="fabric" title={t("fabricHeading")}>
       <div className={sideStyles.group}>
-        <ButtonGroup<FabricMode> look="pill" label={t("fabricKind")} testId="fabric-mode" value={mode} onChange={choose}
+        <Tabs<FabricMode> wide label={t("fabricKind")} testId="fabric-mode" value={mode} onChange={choose}
           options={[{ value: "generic", label: t("generic"), testId: "fabric-generic" }, { value: "catalogue", label: t("catalogue"), testId: "fabric-catalogue" }]} />
         {real ? (
           <>
@@ -32,20 +32,11 @@ export function FabricPanelView({ set, real, mode, choose, count, colour, setBas
           </>
         ) : (
           <>
-            <div className={s.prow}>
-              <span className={s.prowLabel}>{t("base")}</span>
-              <BaseSwitch value={set.base} onChange={setBase} />
-            </div>
-            <label className={s.prow}>
-              <span className={s.prowLabel}>{t("count")}</span>
-              <CountSelect value={count} onChange={setCount} />
-            </label>
+            <Choice label={t("base")} group><BaseSwitch value={set.base} onChange={setBase} /></Choice>
+            <Choice label={t("count")}><CountSelect value={count} onChange={setCount} /></Choice>
             <NumberSetting label={t("thickness")} unit={t("mm")} value={set.thickness} step={0.1} limits={LIMITS.thickness} testId="thickness"
               onChange={setThickness} />
-            <label className={s.prow}>
-              <span className={s.prowLabel}>{t("colour")}</span>
-              <input type="color" className={s.colourSwatch} value={colour} onChange={(e) => setColour(e.target.value)} />
-            </label>
+            <Choice label={t("colour")} group><span><input type="color" aria-label={t("colour")} className={s.colourSwatch} value={colour} onChange={(e) => setColour(e.target.value)} /></span></Choice>
           </>
         )}
       </div>

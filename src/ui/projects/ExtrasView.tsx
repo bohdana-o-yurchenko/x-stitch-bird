@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { Extra } from "@/core/projects/extras";
 import { NOTE } from "@/core/text/limits";
 import { cx, ui } from "../common/widgets";
-import { Button, Card, Checkbox, RowMenu, Table, Tag, TextField, type MenuItem } from "../kit";
+import { Button, Card, Check, RowMenu, Table, Tag, TextField, type MenuItem } from "../kit";
 import { InlineText } from "./InlineTextView";
 import s from "./materials.module.css";
 import { projectStyles as shared } from "../common/projectStyles";
@@ -41,7 +41,7 @@ export function ExtraRowsView({ extras, canEdit, nameOf, actions, flashing, onSt
           <tr key={e.id} className={cx(got && s.extraGot, flashing(e) && shared.flash)} data-testid="extra-row" data-state={e.state} data-kind={e.kind}>
             <td>
               <span className={s.extraCell}>
-                <Checkbox checked={got} disabled={!canEdit} onChange={(on) => onState(e, on ? "got" : "get")} aria-label={`${t("checkGot")}: ${name}`} testId="extra-got" />
+                <Check checked={got} disabled={!canEdit} onChange={(on) => onState(e, on ? "got" : "get")} aria-label={`${t("checkGot")}: ${name}`} testId="extra-got" />
                 <span className={s.extraText}>
                   {e.kind === "item"
                     ? <InlineText value={e.text} label={t("checkEdit")} canEdit={canEdit && !got} required max={NOTE} testId="extra-text" onSave={(v) => onRename(e, v)} />

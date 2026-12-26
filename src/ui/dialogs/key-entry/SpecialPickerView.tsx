@@ -9,7 +9,7 @@ import { KeyIcon } from "../../common/KeyIcon";
 import { SpecialEditor } from "./SpecialEditor";
 import type { SpecialPickerVM } from "./useSpecialPicker";
 import s from "./keyEntry.module.css";
-import { groupClass, groupOnClass } from "../../kit";
+import { Icon, tabsClass } from "../../kit";
 
 export function SpecialPickerView({ value, hex, refusal, onPick, onBack, name, own, drawing, setDrawing, save }: SpecialPickerVM) {
   const t = useTranslations("specials");
@@ -28,9 +28,9 @@ export function SpecialPickerView({ value, hex, refusal, onPick, onBack, name, o
     <div className={cx(s.specialPickerBox, s.slideIn)} data-testid="special-picker">
       {/* the same selector as the key form's: back where it came from, and where it is — the special stitches */}
       <div className={s.pickerHead}>
-        <div className={cx(groupClass({ look: "pill" }), s.twoWay)} data-testid="special-nav">
-          <button type="button" data-testid="special-back" onClick={onBack}><span aria-hidden>‹</span> {t("back")}</button>
-          <button type="button" className={groupOnClass} aria-current="page" tabIndex={-1}>{t("pickerTitle")}</button>
+        <div className={cx(tabsClass({ size: "sm", wide: true }), s.twoWay)} data-testid="special-nav">
+          <button type="button" data-testid="special-back" onClick={onBack}><Icon name="back" size="sm" /> {t("back")}</button>
+          <button type="button" aria-current="page" tabIndex={-1}>{t("pickerTitle")}</button>
         </div>
       </div>
       <div className={s.pickerBody}>

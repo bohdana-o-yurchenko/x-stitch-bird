@@ -156,11 +156,6 @@
 .inlineInput {
   width: 100%;
 }
-/* kit | stash in a material card's head */
-.sourceSeg button {
-  padding: 3px 10px;
-  font-size: 12.5px;
-}
 /* a started project's progress, first */
 .progressBig {
   max-width: none;
@@ -208,23 +203,7 @@
   flex-wrap: wrap;
 }
 .quickLog .quickAdd,
-.quickUnit {
-  height: 32px;
-  box-sizing: border-box;
-}
-.quickLog .quickUnit {
-  display: inline-flex;
-  flex-wrap: nowrap;
-  align-items: stretch;
-}
-.quickLog .quickUnit button {
-  display: inline-flex;
-  align-self: stretch;
-  align-items: center;
-  padding: 0 10px;
-  font-size: 13px;
-}
-.quickLog small {
+.quickLog .quickLog small {
   flex-basis: 100%;
   font-weight: 400;
 }
@@ -261,15 +240,6 @@
 }
 .rowBin {
   width: 1%;
-}
-.unitSeg {
-  display: inline-flex;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
-.unitSeg button {
-  padding: 2px 8px;
-  font-size: 11.5px;
 }
 .swapColour {
   display: inline-flex;

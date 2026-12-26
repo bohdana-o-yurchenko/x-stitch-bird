@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Switch, Tree, treeFilterClass, TreeFilters, type TreeNode } from "../kit";
+import { Check, Tree, treeFilterClass, TreeFilters, type TreeNode } from "../kit";
 import { listStyles } from "../common/materialsStyles";
 
 /** A quick filter over every brand ("Only mine", "In my patterns", "My stash"). */
@@ -43,7 +43,7 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
 }) {
   const t = useTranslations("threadsPage");
   const filter = (q: QuickFilter, faded = false) => (
-    <Switch key={q.id} className={treeFilterClass(faded)} labelTestId={q.id} checked={q.on} onChange={q.set} count={q.count}>{q.label}</Switch>
+    <Check kind="switch" key={q.id} className={treeFilterClass(faded)} labelTestId={q.id} checked={q.on} onChange={q.set} count={q.count}>{q.label}</Check>
   );
   const nodes: TreeNode[] = brands.filter(([b, n]) => !filtering || n > 0 || brand === b).map(([b, n]) => {
     const own = tools?.(b);

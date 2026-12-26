@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { clampSize } from "@/core/pattern/createPattern";
 import { Modal, ui } from "../common/widgets";
-import { Checkbox, Field, NumberField, Select } from "../kit";
+import { Check, Field, NumberField, Select } from "../kit";
 import type { ImageImportVM } from "./useImageImport";
 
 export function ImageImportView({ o, set, maxW, result, canvas, strands, create, onClose }: ImageImportVM) {
@@ -35,7 +35,7 @@ export function ImageImportView({ o, set, maxW, result, canvas, strands, create,
         </Field>
       </div>
       <p className={ui.hint}>{t("widthRange", { min: 10, max: maxW })} {t("imageHint", { n: strands })}</p>
-      <Checkbox onChange={(v) => set({ ...o, keepRef: v })} checked={o.keepRef}>{t("keepReference")}</Checkbox>
+      <Check onChange={(v) => set({ ...o, keepRef: v })} checked={o.keepRef}>{t("keepReference")}</Check>
       <canvas ref={canvas} style={{ maxWidth: "100%", imageRendering: "pixelated", border: "1px solid var(--line2)", borderRadius: 6, background: "#fff", alignSelf: "center" }} />
       {result && <p className={ui.hint} style={{ textAlign: "center" }}>{t("imageInfo", { w: result.w, h: result.h, count: result.used })}</p>}
     </Modal>

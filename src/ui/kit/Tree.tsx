@@ -97,5 +97,5 @@ export function TreeFilters({ title, children, testId }: { title?: string; child
   );
 }
 
-/** A filter's look in TreeFilters: the Switch's `className`; `empty`: it would show nothing. */
-export const treeFilterClass = (empty?: boolean) => cx(s.filter, empty && s.filterEmpty);
+/** The `className` of a filter (`Check`) in TreeFilters that would show nothing. */
+export const treeFilterClass = (empty?: boolean) => (empty ? s.filterEmpty : undefined);

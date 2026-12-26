@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Item } from "@/core/catalog/inventoryView";
 import type { PickKind } from "@/core/catalog/pick";
-import { Checkbox, Select } from "../kit";
+import { Check, Select } from "../kit";
 import { SearchField } from "./SearchField";
 import { MaterialsNav } from "../threads/MaterialsNavView";
 import { ThreadList } from "../threads/ThreadList";
@@ -62,7 +62,7 @@ export function ColourPickList<I extends Item<unknown>>({ kind, layout, tools, h
           <div className={s.filters}>
             <Select label={tt("allBrands")} value={brand ?? ""} onChange={(v) => onBrand(v || null)} testId="sub-brand"
               options={[{ value: "", label: tt("allBrands") }, ...brands.map(([b]) => ({ value: b, label: b }))]} />
-            <Checkbox checked={inStash} onChange={onInStash} testId="sub-in-stash">{t("subOnlyMine")}</Checkbox>
+            <Check checked={inStash} onChange={onInStash} testId="sub-in-stash">{t("subOnlyMine")}</Check>
             <small className={s.sorted}>{t("subSorted")}</small>
           </div>
           <section className={s.all} data-testid="sub-all">{list}</section>

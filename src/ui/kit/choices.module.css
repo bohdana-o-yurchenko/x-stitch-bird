@@ -1,82 +1,71 @@
-/* A few ways on (B64): rows in one frame, a hairline between them */
+/* A few ways on (Choices.tsx): a tile each, the shade of a field */
 .choices {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--line2);
-  border-radius: var(--radius-lg);
-  background: var(--panel);
-  overflow: hidden;
+  display: grid;
+  gap: 8px;
 }
 .choice {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
   width: 100%;
-  min-height: 76px;
-  padding: 14px 16px 14px 14px;
+  padding: 13px 16px;
   border: 0;
-  background: transparent;
+  border-radius: var(--radius-ground);
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px transparent;
   color: var(--ink);
-  font: inherit;
+  font: var(--type-body);
   text-align: left;
-  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
 }
-.choice + .choice {
-  border-top: 1px solid var(--line);
+.choice:hover {
+  box-shadow: inset 0 0 0 1px var(--mid);
 }
-.choice:hover:not(:disabled) {
-  background: var(--sel2);
-}
-.choice:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+.choice:active {
+  background: color-mix(in srgb, var(--ink) 8%, var(--field));
 }
 .choice:disabled {
+  background: var(--field);
+  box-shadow: none;
   cursor: default;
 }
-.choice:disabled:not([aria-busy]) > * {
-  opacity: 0.5;
+.choice:disabled:not([aria-busy]) {
+  opacity: 0.45;
 }
-.choice:disabled:not([aria-busy]) .arrow {
-  opacity: 0;
+.choice > svg {
+  color: var(--muted);
 }
-.icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius);
-  background: var(--sel);
+.choice > svg:first-child {
   color: var(--accent);
 }
 .text {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
 }
-.title {
-  font-size: 15px;
+.text > b {
   font-weight: 600;
 }
-.hint {
-  font-size: 13px;
-  line-height: 1.4;
+.text > small {
+  display: block;
+  margin-top: 2px;
   color: var(--muted);
+  font: var(--type-note);
 }
-.end {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  color: var(--muted);
+.danger b,
+.danger > svg:first-child {
+  color: var(--danger);
 }
-.arrow {
-  transition: transform var(--dur-fast) var(--ease-out);
+.danger:not(:first-child) {
+  margin-top: 16px;
 }
-.choice:hover:not(:disabled) .arrow {
-  transform: translateX(3px);
-  color: var(--ink);
+.danger:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  right: 16px;
+  left: 16px;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
 }

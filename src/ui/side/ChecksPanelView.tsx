@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { sideStyles } from "../common/sideStyles";
 import { cx, ui } from "../common/widgets";
-import { Button, Checkbox, IconButton, Select } from "../kit";
+import { Button, Check, IconButton, Select } from "../kit";
 import { Section } from "./Section";
 import s from "./side.module.css";
 import type { ChecksPanelVM } from "./useChecksPanel";
@@ -16,17 +16,13 @@ export function ChecksPanelView({ o, change, anyOn, current, at, line, groups, f
   return (
     <Section id="checks" title={t("heading")} testId="checks-panel">
       <div className={s.section}>
-        <Checkbox onChange={(v) => change({ ...o, holes: { ...o.holes, on: v } })} checked={o.holes.on}>
-          <span className={s.checkName}>{t("holes")}</span>
+        <div className={s.checkField}>
+          <Check hint={t("holesHint")} onChange={(v) => change({ ...o, holes: { ...o.holes, on: v } })} checked={o.holes.on}>{t("holes")}</Check>
           <Select label={t("holesSize")} value={o.holes.max} disabled={!o.holes.on} onChange={(v) => change({ ...o, holes: { ...o.holes, max: Number(v) as 1 | 2 | 3 | 10 } })}>
             {[1, 2, 3, 10].map((n) => <option key={n} value={n}>{t("upTo", { count: n })}</option>)}
           </Select>
-        </Checkbox>
-        <p className={cx(ui.hint, s.checkHint)}>{t("holesHint")}</p>
-        <Checkbox onChange={(v) => change({ ...o, lone: { ...o.lone, on: v } })} checked={o.lone.on}>
-          <span className={s.checkName}>{t("lone")}</span>
-        </Checkbox>
-        <p className={cx(ui.hint, s.checkHint)}>{t("loneHint")}</p>
+        </div>
+        <Check hint={t("loneHint")} onChange={(v) => change({ ...o, lone: { ...o.lone, on: v } })} checked={o.lone.on}>{t("lone")}</Check>
         {o.lone.on && (
           <>
             <label className={cx(s.checkSub, s.checkField)}>
@@ -41,15 +37,12 @@ export function ChecksPanelView({ o, change, anyOn, current, at, line, groups, f
                 {[1, 2, 3].map((n) => <option key={n} value={n}>{t("loneReachN", { count: n })}</option>)}
               </Select>
             </label>
-            <Checkbox onChange={(v) => change({ ...o, lone: { ...o.lone, alone: v } })} checked={o.lone.alone} className={s.checkSub}>
+            <Check onChange={(v) => change({ ...o, lone: { ...o.lone, alone: v } })} checked={o.lone.alone} className={s.checkSub}>
               {t("loneAlone")}
-            </Checkbox>
+            </Check>
           </>
         )}
-        <Checkbox onChange={(v) => change({ ...o, symmetry: { on: v } })} checked={o.symmetry.on}>
-          <span className={s.checkName}>{t("symmetry")}</span>
-        </Checkbox>
-        <p className={cx(ui.hint, s.checkHint)}>{t("symmetryHint")}</p>
+        <Check hint={t("symmetryHint")} onChange={(v) => change({ ...o, symmetry: { on: v } })} checked={o.symmetry.on}>{t("symmetry")}</Check>
         <div className={ui.row}>
           <Button variant="primary" size="sm" disabled={!anyOn} testId="checks-run" onClick={runChecks}>{t("run")}</Button>
           {found && <Button size="sm" onClick={close}>{t("close")}</Button>}

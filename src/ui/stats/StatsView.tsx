@@ -8,7 +8,7 @@ import { Async } from "../common/Async";
 import { frame } from "../common/pageFrame";
 import type { StatsSortKey, StatsVM } from "./useStatsPage";
 import s from "./stats.module.css";
-import { ButtonGroup, GroupItem, numClass, Table, TableSkeleton, type Column, formatNumber } from "../kit";
+import { formatNumber, numClass, Table, TableSkeleton, Tabs, type Column } from "../kit";
 import { SearchField } from "../common/SearchField";
 import { DateField } from "../common/DateField";
 
@@ -30,13 +30,8 @@ export function StatsView({ range, setRange, from, setFrom, to, setTo, whos, who
         <p className={ui.hint}>{t("intro")}</p>
 
         <div className={s.controls}>
-          <ButtonGroup mode="pressed" label={t("range")}>
-            {DAY_RANGES.map((r) => (
-              <GroupItem key={r} on={range === r} onClick={() => setRange(r)} testId={`stats-range-${r}`}>
-                {t(`range_${r}`)}
-              </GroupItem>
-            ))}
-          </ButtonGroup>
+          <Tabs mode="pressed" label={t("range")} value={range} onChange={setRange}
+            options={DAY_RANGES.map((r) => ({ value: r, label: t(`range_${r}`), testId: `stats-range-${r}` }))} />
           {range === "custom" && (
             <div className={s.dates}>
               <label>
@@ -49,13 +44,8 @@ export function StatsView({ range, setRange, from, setFrom, to, setTo, whos, who
               </label>
             </div>
           )}
-          <ButtonGroup mode="pressed" label={t("who")}>
-            {whos.map((w) => (
-              <GroupItem key={w} on={who === w} onClick={() => setWho(w)} testId={`stats-who-${w}`}>
-                {t(`who_${w}`)}
-              </GroupItem>
-            ))}
-          </ButtonGroup>
+          <Tabs mode="pressed" label={t("who")} value={who} onChange={setWho}
+            options={whos.map((w) => ({ value: w, label: t(`who_${w}`), testId: `stats-who-${w}` }))} />
           <SearchField label={tc("searchFor.features")} className={s.search} value={search} onChange={(v) => setSearch(v)} />
         </div>
 

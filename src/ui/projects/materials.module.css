@@ -137,42 +137,10 @@
   min-width: 96px;
   justify-content: center;
 }
-/* a project's own base (B42): a label beside each control, as the side panel's rows; what it means under them */
+/* a project's own base (B42): a setting in each line; what it means under them */
 .baseForm {
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px 10px;
-}
-/* every control fills the right column: their edges line up on both sides */
-.baseForm > [role="radiogroup"],
-.baseForm > [role="group"] {
   display: flex;
-  width: 100%;
-}
-.baseForm > [role="radiogroup"] > button,
-.baseForm > [role="group"] > button {
-  flex: 1 1 0;
-  justify-content: center;
-  white-space: normal;
-}
-.baseLabel {
-  color: var(--muted);
-  font-size: 13px;
-}
-.baseControl {
-  width: 100%;
-}
-.baseWide {
-  grid-column: 1 / -1;
-}
-.baseForm .baseWide input[type="number"] {
-  flex: 1;
-  max-width: none;
-}
-/* the unit is in the label ("Thickness, mm"): the field ends where the others do */
-.baseWide span:empty {
-  display: none;
+  flex-direction: column;
 }
 .baseHint {
   margin: 16px 0 0;

@@ -20,7 +20,7 @@
   border-radius: 12px;
   box-shadow: var(--shadow);
 }
-.zoom button {
+.zoomRow button {
   border: 0;
   background: transparent;
   color: var(--ink);
@@ -32,7 +32,7 @@
   font-size: 15px;
   line-height: 1;
 }
-.zoom button:hover {
+.zoomRow button:hover {
   background: var(--sel);
 }
 .zoomRow {

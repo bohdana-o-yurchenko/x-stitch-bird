@@ -6,7 +6,7 @@ import { NOTE } from "@/core/text/limits";
 import { Modal, ui } from "../common/widgets";
 import { DateField } from "../common/DateField";
 import s from "./diary.module.css";
-import { ButtonGroup, Checkbox, Field, GroupItem, NumberField, TextField } from "../kit";
+import { Check, Field, NumberField, Tabs, TextField } from "../kit";
 import type { LogMode } from "./useLogDialog";
 
 /** Logging a day (or changing one): the form; its state and its save come in. */
@@ -39,11 +39,8 @@ export function LogDialogView({ editing, total, mode, onMode, day, onDay, value,
     <Modal title={editing ? t("editDay") : t("logTitle")} help="project#log-crosses" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, disabled: !ok, onClick: onSave }]}>
       <div className={s.form} data-testid="log-dialog">
         {!editing && (
-          <ButtonGroup  label={t("logHow")}>
-            {(["today", "total", "percent"] as const).map((m) => (
-              <GroupItem key={m} on={mode === m} onClick={() => onMode(m)} testId={`log-mode-${m}`}>{t(`logMode_${m}`)}</GroupItem>
-            ))}
-          </ButtonGroup>
+          <Tabs label={t("logHow")} value={mode} onChange={onMode}
+            options={(["today", "total", "percent"] as const).map((m) => ({ value: m, label: t(`logMode_${m}`), testId: `log-mode-${m}` }))} />
         )}
         <Field label={t(`logField_${mode}`)}>
           <TextField inputMode="decimal" autoFocus value={value} onChange={onValue} testId="log-value" />
@@ -53,9 +50,9 @@ export function LogDialogView({ editing, total, mode, onMode, day, onDay, value,
         <Field label={t("logDay")}>
           <DateField value={day} max={today()} onChange={onDay} testId="log-day" />
         </Field>
-        <Checkbox onChange={(v) => onWithTime(v)} checked={withTime}>
+        <Check onChange={(v) => onWithTime(v)} checked={withTime}>
           {t("logTime")}
-        </Checkbox>
+        </Check>
         {withTime && (
           <Field label={t("logMinutes")}>
             <NumberField min={0} max={1440} value={minutes} onChange={(v) => onMinutes(v)} />

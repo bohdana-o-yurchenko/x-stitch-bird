@@ -27,7 +27,7 @@ export function Field({ label, hint, error, required, optional, group, className
   const id = useId();
   const msg = `${id}-msg`;
   const describedBy = error || hint ? msg : undefined;
-  const ids = useMemo<FieldIds | null>(() => (group ? null : { id, describedBy, invalid: !!error || undefined, required: required || undefined }), [group, id, describedBy, error, required]);
+  const ids = useMemo<FieldIds>(() => (group ? { labelId: `${id}-label` } : { id, describedBy, invalid: !!error || undefined, required: required || undefined }), [group, id, describedBy, error, required]);
   const name = (
     <span id={`${id}-label`} className={s.label}>
       {label}

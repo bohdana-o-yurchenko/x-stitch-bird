@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { PdfContent } from "@/core/formats/pdfChart/content";
 import type { ChartRead } from "@/core/formats/pdfChart/read";
 import { cx, ui } from "../../common/widgets";
-import { AsyncView, Checkbox, Skeleton } from "../../kit";
+import { AsyncView, Check, Skeleton } from "../../kit";
 import { useCuts } from "./useCuts";
 import s from "./pdfChart.module.css";
 
@@ -37,12 +37,7 @@ export function GridsStep({ file, content, read, use, setUse }: { file: File; co
               </div>
               <figcaption>
                 {read.grids.map((g, i) => g.page === page && (
-                  <Checkbox onChange={(v) => setUse(use.map((u, j) => (j === i ? v : u)))} disabled={!g.at} checked={!!use[i]} key={i}>
-                    <span>
-                      {t("gridOnPage", { page: page + 1 })}
-                      <small className={ui.hint}>{g.at ? t("gridAt", { c1: g.at.col - read.origin.col + 1, c2: g.at.col - read.origin.col + g.cols, r1: g.at.row - read.origin.row + 1, r2: g.at.row - read.origin.row + g.rows }) : t("gridNoNumbers")}</small>
-                    </span>
-                  </Checkbox>
+                  <Check onChange={(v) => setUse(use.map((u, j) => (j === i ? v : u)))} disabled={!g.at} checked={!!use[i]} key={i} hint={g.at ? t("gridAt", { c1: g.at.col - read.origin.col + 1, c2: g.at.col - read.origin.col + g.cols, r1: g.at.row - read.origin.row + 1, r2: g.at.row - read.origin.row + g.rows }) : t("gridNoNumbers")}>{t("gridOnPage", { page: page + 1 })}</Check>
                 ))}
               </figcaption>
             </figure>

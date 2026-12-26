@@ -347,20 +347,6 @@
   gap: 8px;
   min-width: 0;
 }
-.paintSeg > button {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  width: auto;
-  gap: 6px;
-  padding: 0 10px;
-  font-size: 13px;
-  white-space: nowrap;
-}
-.paintSeg button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
 .paintHint {
   font-size: 12px;
 }
@@ -420,16 +406,15 @@
 }
 
 /* brand tabs over the thread list (SPEC §15.28) */
+.brands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
 .addBrand,
 .brandName {
-  height: 26px;
   max-width: 150px;
-  font-size: 12.5px;
-  padding: 0 6px;
-  border: 1px dashed var(--line2);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
 }
 .editCustom {
   flex: none;
@@ -445,20 +430,6 @@
   opacity: 1;
 }
 
-/* Bead in a pattern without beads: greyed out; its hint says where beads are turned on */
-.tabOff {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-/* special stitches (SPEC §15.65): the last tab, an arrow — it slides the picker in over the form */
-.tabSpecial {
-  margin-left: auto;
-}
-.tabSpecial span {
-  margin-left: 2px;
-  font-size: 15px;
-  line-height: 1;
-}
 /* a special stitch entry: the one chosen, a card of its own under the kinds */
 .specialNow {
   display: flex;
@@ -504,10 +475,6 @@
 }
 .twoWay > button {
   flex: 1 1 0;
-}
-.twoWay > button span {
-  font-size: 15px;
-  line-height: 1;
 }
 .twoWay > button[aria-current] {
   cursor: default;

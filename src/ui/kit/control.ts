@@ -24,7 +24,9 @@ export function pressFrame(e: MouseEvent<HTMLElement>) {
 
 /** What a `Field` tells the control in it: whose label and message it has. */
 export interface FieldIds {
-  id: string;
+  id?: string;
+  /** The label of several (a group): it names `Tabs`. */
+  labelId?: string;
   describedBy?: string;
   invalid?: boolean;
   required?: boolean;

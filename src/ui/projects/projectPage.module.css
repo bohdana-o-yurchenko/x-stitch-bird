@@ -405,13 +405,6 @@
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
-.chartSeg {
-  align-self: flex-start;
-}
-.chartSeg button {
-  padding: 3px 10px;
-  font-size: 12.5px;
-}
 /* a project's page while it comes */
 .projectSkeleton {
   display: flex;

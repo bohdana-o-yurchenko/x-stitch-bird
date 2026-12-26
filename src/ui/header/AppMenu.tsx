@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Checkbox, Icon, iconButtonClass, Menu } from "../kit";
+import { Check, Icon, iconButtonClass, Menu } from "../kit";
 import { ThemeSwitcher } from "../theme/ThemeSwitcher";
 import { Glory } from "./Glory";
 import s from "./header.module.css";
@@ -12,9 +12,9 @@ function ToolbarOptions() {
   const t = useTranslations("fileMenu");
   const { hide, set } = useToolbarOptions();
   const row = (k: keyof typeof hide, label: string) => (
-    <Checkbox onChange={(v) => set(k, v)} checked={hide[k]} className={s.optionRow}>
+    <Check onChange={(v) => set(k, v)} checked={hide[k]}>
       {label}
-    </Checkbox>
+    </Check>
   );
   return (
     <div className={s.options} data-testid="toolbar-options">

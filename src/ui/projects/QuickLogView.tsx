@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { cx, ui } from "../common/widgets";
 import { projectStyles as shared } from "../common/projectStyles";
-import { Button, ButtonGroup, GroupItem, TextField } from "../kit";
+import { Button, Tabs, TextField } from "../kit";
 
 /** Today's crosses typed and added — no dialog; with a total, by percent too. */
 export function QuickLogView({ id, compact, v, onChange, pct, onPct, hasTotal, byPct, value, n, ok, onAdd }: {
@@ -31,10 +31,7 @@ export function QuickLogView({ id, compact, v, onChange, pct, onPct, hasTotal, b
       <label htmlFor={`today-${id}`}>{t(byPct ? "nowAt" : "todayPlus")}</label>
       <TextField id={`today-${id}`} className={shared.quickInput} inputMode="decimal" placeholder={t(byPct ? "percentPlaceholder" : "crossesPlaceholder")} value={v} onChange={onChange} testId="quick-log" />
       {hasTotal && !compact && (
-        <ButtonGroup className={shared.quickUnit} label={t("logHow")}>
-          <GroupItem on={!pct} onClick={() => onPct(false)} testId="quick-crosses">{t("unitCrosses")}</GroupItem>
-          <GroupItem on={pct} onClick={() => onPct(true)} testId="quick-percent">%</GroupItem>
-        </ButtonGroup>
+        <Tabs label={t("logHow")} value={pct} onChange={onPct} options={[{ value: false, label: t("unitCrosses"), testId: "quick-crosses" }, { value: true, label: "%", testId: "quick-percent" }]} />
       )}
       <Button type="submit" variant="primary" className={shared.quickAdd} disabled={!ok} testId="quick-log-add">{t("addIt")}</Button>
       {byPct && value > 0 && <small className={ui.hint}>{n > 0 ? t("logMeans", { n }) : t("logNotMore")}</small>}

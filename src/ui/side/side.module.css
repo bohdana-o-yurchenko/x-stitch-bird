@@ -126,15 +126,8 @@
   padding: 14px 12px;
 }
 /* chart checks */
-.checkName {
-  flex: 1;
-}
-.checkHint {
-  margin: -4px 0 2px 24px;
-  font-size: 12px;
-}
 .checkSub {
-  margin: -2px 0 2px 24px;
+  margin-left: 28px;
 }
 /* a labelled choice under a check: words on the left, the select on the right */
 .checkField {

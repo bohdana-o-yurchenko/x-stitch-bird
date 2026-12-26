@@ -129,21 +129,6 @@
   flex-wrap: nowrap;
   width: 100%;
 }
-.modes button {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 6px 8px;
-  white-space: normal;
-  line-height: 1.2;
-  text-align: center;
-}
-.modes button + button {
-  border-left: 1px solid var(--line2);
-}
-.modes button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
 .pickHint {
   margin: 0;
 }
@@ -305,7 +290,7 @@
   flex: 1;
   align-items: center;
   gap: 6px;
-  min-width: 140px;
+  min-width: 110px;
 }
 .fabricCount > :has(> select) {
   flex: 1;
@@ -323,8 +308,7 @@
 .useTile {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 8px 12px;
+  padding: 4px 12px 8px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface);
@@ -362,10 +346,6 @@
 .pickCompact .pickLabel {
   font-size: 13px;
   font-weight: 500;
-}
-.pickCompact .modes button {
-  padding: 4px 6px;
-  font-size: 12px;
 }
 .pickCompact .chips {
   gap: 4px;

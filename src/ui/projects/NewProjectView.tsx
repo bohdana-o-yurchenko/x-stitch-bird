@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Library } from "@/editor/library";
 import { Modal, cx } from "../common/widgets";
-import { Choices, Icon } from "../kit";
+import { Choices } from "../kit";
 import { DesignPickView } from "./DesignPickView";
 import type { NewProjectStep, NewProjectVM } from "./useNewProject";
 import s from "./newProject.module.css";
@@ -35,13 +35,13 @@ export function NewProjectView({ lib, onClose, about, step, setStep, patterns, g
         {step === "how" && (
           <Choices label={t("newTitle")} items={[
             ...(fromDesigns ? [{
-              key: "pattern", testId: "new-from-pattern", icon: <Icon name="grid" />, title: t("fromPattern"),
+              key: "pattern", testId: "new-from-pattern", icon: "grid" as const, title: t("fromPattern"),
               hint: patterns.length ? t("fromPatternHint") : t("noPatterns"), disabled: !patterns.length,
               onClick: startFromDesigns,
             }] : []),
-            { key: "file", testId: "new-from-file", icon: <Icon name="file" />, title: t("fromFile"), hint: t("fromFileHint"), busy: reading, onClick: () => void fromFile() },
+            { key: "file", testId: "new-from-file", icon: "file" as const, title: t("fromFile"), hint: t("fromFileHint"), busy: reading, onClick: () => void fromFile() },
             {
-              key: "none", testId: "new-without-pattern", icon: <Icon name="box" />, title: t("withoutPattern"), hint: t("withoutPatternHint"),
+              key: "none", testId: "new-without-pattern", icon: "box" as const, title: t("withoutPattern"), hint: t("withoutPatternHint"),
               onClick: startWithout,
             },
           ]} />

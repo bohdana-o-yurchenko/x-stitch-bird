@@ -303,7 +303,9 @@ test.describe("Stepper", () => {
     const part = await openPart(page, "Stepper");
     const plus = one(part).getByRole("button", { name: "Більше" });
     const at = (await plus.boundingBox())!.x;
+    const all = () => n(part).evaluate((el: HTMLInputElement) => el.selectionEnd! - el.selectionStart! === el.value.length);
     await n(part).click();
+    await expect.poll(all).toBe(true);
     await page.keyboard.type("1250,5");
     await n(part).press("Enter");
     await expect(n(part)).toHaveValue(/^1\s250,5$/);
@@ -313,7 +315,7 @@ test.describe("Stepper", () => {
     await n(part).blur();
     await expect(n(part)).toHaveValue(/^1\s250,5$/);
     await n(part).click();
-    await expect.poll(() => n(part).evaluate((el: HTMLInputElement) => el.selectionEnd! - el.selectionStart!)).toBe(6);
+    await expect.poll(all).toBe(true);
     await page.keyboard.press("Backspace");
     await n(part).blur();
     await expect(n(part)).toHaveValue("0");
@@ -369,6 +371,105 @@ test("KeyIcon: every kind has its own picture", async ({ page }) => {
   const pictures = await part.locator("canvas").evaluateAll((all) => all.map((c) => (c as HTMLCanvasElement).toDataURL()));
   expect(pictures).toHaveLength(11);
   expect(new Set(pictures).size).toBe(11);
+});
+
+test.describe("Check", () => {
+  const line = (part: Locator, row: string, state = "Normal") => shown(part, row, state).locator("label");
+
+  test("a press anywhere on the line, or Space, turns it; each kind is said", async ({ page }) => {
+    const part = await openPart(page, "Check");
+    expect((await sized(line(part, "Checkbox")))[1]).toBe(30);
+    const box = shown(part, "Checkbox", "Normal").getByRole("checkbox", { name: "Лише мої" });
+    const at = (await shown(part, "Checkbox", "Normal").getByText("Лише мої").boundingBox())!;
+    await page.mouse.click(at.x + at.width - 4, at.y + 4);
+    await expect(box).toBeChecked();
+    await box.press("Space");
+    await expect(box).not.toBeChecked();
+    await expect(shown(part, "Switch on", "Normal").getByRole("switch", { name: "Вільні" })).toBeChecked();
+    await expect(shown(part, "Checkbox", "Error").getByRole("checkbox")).toHaveAttribute("aria-invalid", "true");
+    await expect(shown(part, "Checked", "Disabled").getByRole("checkbox")).toBeDisabled();
+  });
+
+  test("tiles are one choice: the arrows go between them, the second line is read", async ({ page }) => {
+    const tiles = (await openPart(page, "Check")).getByRole("radiogroup", { name: "Як додати" });
+    await tiles.getByRole("radio").first().focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(tiles.getByRole("radio", { name: /Замінити муліне.*Запаси стануть/ })).toBeChecked();
+    await expect(tiles.getByRole("radio").first()).not.toBeChecked();
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("the line is 48 high", async ({ page }) => expect((await sized(line(await openPart(page, "Check"), "Switch")))[1]).toBe(48));
+  });
+});
+
+test.describe("Tabs", () => {
+  const group = (part: Locator, name: string) => part.locator(`[data-state="${name}"]`);
+
+  test("a choice: one Tab stop, the arrows choose; the tint is under the chosen one", async ({ page }) => {
+    const views = group(await openPart(page, "Tabs"), "Views").getByRole("radiogroup", { name: "Вигляд" });
+    expect((await sized(views))[1]).toBe(34);
+    await views.getByRole("radio", { name: "Галерея" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(views.getByRole("radio", { name: "Запаси" })).toBeFocused();
+    await expect(views.getByRole("radio", { name: "Запаси" })).toBeChecked();
+    await expect(views.locator('[tabindex="0"]')).toHaveCount(1);
+    const tint = (n: string) => views.getByRole("radio", { name: n }).evaluate((el) => getComputedStyle(el, "::after").opacity);
+    await expect.poll(() => tint("Запаси")).toBe("1");
+    await expect.poll(() => tint("Галерея")).toBe("0");
+  });
+
+  test("one that can't be chosen is reached and says why; disabled ones wait", async ({ page }) => {
+    const part = await openPart(page, "Tabs");
+    const locked = group(part, "One can't be chosen, and why").getByRole("radio", { name: "Запаси" });
+    await expect(locked).toHaveAttribute("title", "Немає запасів");
+    await locked.click({ force: true });
+    await expect(locked).not.toBeChecked();
+    await expect(group(part, "Disabled, until the list comes").getByRole("radio").first()).toBeDisabled();
+  });
+
+  test("the tabs of a page are tabs; links say where one is", async ({ page }) => {
+    const part = await openPart(page, "Tabs");
+    const pages = group(part, "Tabs of a page").getByRole("tablist");
+    await pages.getByRole("tab", { name: "Щоденник" }).click();
+    await expect(pages.getByRole("tab", { name: "Щоденник" })).toHaveAttribute("aria-selected", "true");
+    await expect(group(part, "Links").getByRole("link", { name: "Рік" })).toHaveAttribute("aria-current", "page");
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("48 high, and nothing leaves the screen", async ({ page }) => {
+      const views = group(await openPart(page, "Tabs"), "Views").getByRole("radiogroup");
+      expect((await sized(views))[1]).toBe(48);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    });
+  });
+});
+
+test("Choices: while one runs all wait; one that isn't there yet says why", async ({ page }) => {
+  const part = await openPart(page, "Choices");
+  const reading = part.locator('[data-state^="Reading"]').getByRole("group", { name: "Новий проєкт" });
+  await expect(reading).toHaveAttribute("aria-busy", "true");
+  for (const b of await reading.getByRole("button").all()) await expect(b).toBeDisabled();
+  await expect(reading.getByRole("button", { name: /З файлу дизайну/ })).toHaveAttribute("aria-busy", "true");
+  await expect(part.getByRole("button", { name: /З моїх дизайнів.*Ще немає дизайнів/ })).toBeDisabled();
+});
+
+test("SourcePick: from the kit or from the stash, the same words everywhere", async ({ page }) => {
+  const part = await openPart(page, "SourcePick");
+  const from = part.locator('[data-state="Floss"]').getByRole("radiogroup", { name: "Звідки: Муліне" });
+  await expect(from.getByRole("radio")).toHaveText(["З набору", "Із запасів"]);
+  await from.getByRole("radio", { name: "Із запасів" }).click();
+  await expect(from.getByRole("radio", { name: "Із запасів" })).toBeChecked();
+  await expect(part.locator('[data-state="A base of its own"]').getByRole("radio")).toHaveText(["З набору", "Окремо"]);
+});
+
+test("Choice: the label names what is right of it, and the right edges line up", async ({ page }) => {
+  const rows = (await openPart(page, "Choice")).locator('[data-state="The label left, its options right"]');
+  const parts = [rows.getByRole("radiogroup", { name: "Хрестики" }), rows.getByRole("combobox", { name: "Розмір клітинки" }), rows.locator("span", { has: page.getByRole("spinbutton", { name: /Товщина/ }) }).last()];
+  const ends = await Promise.all(parts.map(async (p) => { const b = (await p.boundingBox())!; return Math.round(b.x + b.width); }));
+  expect(new Set(ends).size, String(ends)).toBe(1);
 });
 
 test("Spinner: 18 in a control, 32 for a long wait, which it says", async ({ page }) => {

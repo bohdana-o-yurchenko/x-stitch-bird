@@ -19,7 +19,7 @@ import { LineInkPicker } from "./LineInkPicker";
 import type { KeyEntryFormVM } from "./useKeyEntryForm";
 import s from "./keyEntry.module.css";
 import { HelpLink } from "../../common/HelpLink";
-import { Button, ButtonGroup, groupClass, GroupItem, groupOnClass, IconButton, Select } from "../../kit";
+import { Button, Icon, IconButton, Select, Tabs, tabsClass } from "../../kit";
 
 // each stitch-type card shows that stitch in the chosen colour (grey until one is picked)
 const stitchSample = (st: StitchTypeId, colour: ColorEntry | undefined): PaletteSlot =>
@@ -64,36 +64,30 @@ export function KeyEntryView({
           // chart), or on to the special stitches; that side is where the entry is, so it's the one picked
           const locked = whyNot(kindBefore);
           return (
-            <div className={cx(groupClass({ look: "pill" }), s.twoWay)} data-testid="special-nav">
-              <button type="button" aria-disabled={!!locked || undefined} title={locked ?? undefined} className={cx(locked && s.tabOff)} data-testid="other-kinds" onClick={() => !locked && setType(kindBefore)}>
-                <span aria-hidden>‹</span> {t("otherKinds")}
+            <div className={cx(tabsClass({ size: "sm", wide: true }), s.twoWay)} data-testid="special-nav">
+              <button type="button" aria-disabled={!!locked || undefined} title={locked ?? undefined} data-testid="other-kinds" onClick={() => !locked && setType(kindBefore)}>
+                <Icon name="back" size="sm" /> {t("otherKinds")}
               </button>
-              <button type="button" className={groupOnClass} data-testid="special-open" onClick={openPicker}>
-                {tr("specials.pickerTitle")} <span aria-hidden>›</span>
+              <button type="button" aria-current="true" data-testid="special-open" onClick={openPicker}>
+                {tr("specials.pickerTitle")} <Icon name="right" size="sm" />
               </button>
             </div>
           );
         })() : kinds.length + (specialsHere ? 1 : 0) > 1 && (
           // one kind only (cross stitch): no selector at all
-          <ButtonGroup look="pill" label={t("type")} testId="entry-type">
-            {kinds.map((k) => {
-              // on the chart: the kinds it can't become are greyed, their hint says why. Not `disabled`: a disabled
-              // button gets no pointer, so no hint either
-              const locked = k.id !== d.t ? whyNot(k.id) : null;
-              return (
-                <GroupItem key={k.id} on={d.t === k.id} aria-disabled={!!locked || undefined} aria-label={t(`types.${k.id}`)} title={locked ?? t(`types.${k.id}`)} className={cx(locked && s.tabOff)} data-kind={k.id} onClick={() => !locked && setType(k.id)}>{t(`typesShort.${k.id}`)}</GroupItem>
-              );
-            })}
+          <Tabs size="sm" wide label={t("type")} testId="entry-type" value={d.t} onChange={setType}
+            // on the chart: the kinds it can't become are greyed, their hint says why
+            options={kinds.map((k) => ({ value: k.id, label: t(`typesShort.${k.id}`), name: t(`types.${k.id}`), title: t(`types.${k.id}`), locked: k.id !== d.t ? whyNot(k.id) : null, data: { "data-kind": k.id } }))}>
             {specialsHere && (() => {
               // the last, an arrow: it opens the special stitches to pick from
               const locked = whyNot("special");
               return (
-                <button type="button" aria-label={t("types.special")} aria-disabled={!!locked || undefined} title={locked ?? t("types.special")} className={cx(s.tabSpecial, locked && s.tabOff)} data-kind="special" onClick={() => !locked && openPicker()}>
-                  {t("typesShort.special")} <span aria-hidden>›</span>
+                <button type="button" aria-label={t("types.special")} aria-disabled={!!locked || undefined} title={locked ?? t("types.special")} data-kind="special" onClick={() => !locked && openPicker()}>
+                  {t("typesShort.special")} <Icon name="right" size="sm" />
                 </button>
               );
             })()}
-          </ButtonGroup>
+          </Tabs>
         )}
 
         {special && (
@@ -113,10 +107,7 @@ export function KeyEntryView({
             <span className={s.label}>{t("colour")}</span>
             <span className={s.spacer} />
             {kind.fields.includes("blend") && (
-              <ButtonGroup mode="pressed">
-                <GroupItem on={d.mode === "single"} onClick={() => setMode("single")}>{t("single")}</GroupItem>
-                <GroupItem on={d.mode === "blend"} onClick={() => setMode("blend")}>{t("blend")}</GroupItem>
-              </ButtonGroup>
+              <Tabs size="sm" mode="pressed" value={d.mode} onChange={setMode} options={[{ value: "single", label: t("single") }, { value: "blend", label: t("blend") }]} />
             )}
           </div>
           <div className={s.lines}>

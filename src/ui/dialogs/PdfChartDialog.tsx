@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { fadedCount } from "@/core/formats/pdfChart/steps";
 import { Modal, ui } from "../common/widgets";
-import { Checkbox } from "../kit";
+import { Check } from "../kit";
 import { FadedStep } from "./pdf-chart/FadedStep";
 import { GridsStep } from "./pdf-chart/GridsStep";
 import { KeyStep } from "./pdf-chart/KeyStep";
@@ -37,12 +37,12 @@ export function PdfChartDialog(props: PdfChartProps) {
             <p data-testid="pdf-chart-summary">{t("done", { name: read.name, w: read.w, h: read.h, colours, lines: read.lines.length })}</p>
             {read.issues.partials > 0 && <p className={ui.hint}>{t("partialsLeft", { count: read.issues.partials })}</p>}
             {/* always: the pattern is checked against its PDF (SPEC §15.48) — shown so it's known, not a choice */}
-            <Checkbox onChange={() => {}} checked disabled readOnly testId="pdf-chart-keep">
+            <Check onChange={() => {}} checked disabled readOnly testId="pdf-chart-keep">
               <span>
                 {t("keepReference")}
                 <small className={ui.hint}>{t("keepReferenceHint")}</small>
               </span>
-            </Checkbox>
+            </Check>
           </>
         )}
       </div>

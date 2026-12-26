@@ -11,7 +11,7 @@ import { ColourCell } from "../common/ColourCell";
 import { DeleteButton, ui } from "../common/widgets";
 import { ColourPickDialog } from "./SubDialog";
 import { projectStyles as shared } from "../common/projectStyles";
-import { Button, ButtonGroup, GroupItem, NumberField, Table, TextField } from "../kit";
+import { Button, NumberField, Table, Tabs, TextField } from "../kit";
 import { NOTE } from "@/core/text/limits";
 import { colourLabel } from "@/core/labels/colourLabel";
 
@@ -75,11 +75,8 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange }: { kin
           { label: t("colour") },
           {
             label: floss ? (
-              <ButtonGroup className={shared.unitSeg} label={t("amountsIn")}>
-                {(["skeins", "metres"] as const).map((u) => (
-                  <GroupItem key={u} on={unit === u} onClick={() => setUnit(u)} testId={`manual-unit-${u}`}>{t(`amountUnit_${u}`)}</GroupItem>
-                ))}
-              </ButtonGroup>
+              <Tabs size="sm" label={t("amountsIn")} value={unit} onChange={setUnit}
+                options={(["skeins", "metres"] as const).map((u) => ({ value: u, label: t(`amountUnit_${u}`), testId: `manual-unit-${u}` }))} />
             ) : t("needs"),
           },
           {},

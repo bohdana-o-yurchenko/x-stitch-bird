@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { PARTIAL_KINDS } from "@/core/stitches/partialKinds";
 import { cx } from "../common/widgets";
-import { ButtonGroup, groupClass, IconButton } from "../kit";
+import { IconButton, Tabs } from "../kit";
 import s from "./header.module.css";
 import type { ToolBarVM } from "./useToolBar";
 
@@ -29,13 +29,13 @@ export function ToolBarView({ keys, tool, shown, brush, special, turn, noPartial
       {toolButton("pencil")}
       {toolButton("eraser")}
       {special ? (
-        <div className={groupClass({ look: "bar" })} role="group" aria-label={t("turn")} data-guide="brush" data-testid="special-turn">
-          <button type="button" title={t("turnBack", { key: shortcut("draw.turnSpecial", -1) })} aria-label={t("turnBack", { key: "" })} disabled={waits()} onClick={() => turnBy(-1)}>↺</button>
+        <div className={s.turn} role="group" aria-label={t("turn")} data-guide="brush" data-testid="special-turn">
+          <IconButton icon="rotl" size="sm" label={t("turnBack", { key: shortcut("draw.turnSpecial", -1) })} disabled={waits()} onClick={() => turnBy(-1)} />
           <span className={s.turnAngle} aria-live="polite" title={t("turned")}>{turn * 90}°</span>
-          <button type="button" title={t("turnOn", { key: shortcut("draw.turnSpecial", 1) })} aria-label={t("turnOn", { key: "" })} disabled={waits()} onClick={() => turnBy(1)}>↻</button>
+          <IconButton icon="rotr" size="sm" label={t("turnOn", { key: shortcut("draw.turnSpecial", 1) })} disabled={waits()} onClick={() => turnBy(1)} />
         </div>
       ) : (
-        <ButtonGroup look="bar" mode="pressed" className={cx(!usesBrush && s.idle)} label={t("brushSize")} value={brush} onChange={setBrush}
+        <Tabs still size="sm" mode="pressed" className={cx(!usesBrush && s.idle)} label={t("brushSize")} value={brush} onChange={setBrush}
           options={[1, 2, 3, 4, 5].map((n) => {
             const name = t("brushSizeN", { n, key: shortcut("draw.pickBrush", n) });
             return { value: n, label: String(n), title: name, name, disabled: waits() };
@@ -53,7 +53,7 @@ export function ToolBarView({ keys, tool, shown, brush, special, turn, noPartial
       {!noPartials && (
         <>
           {toolButton("partial")}
-          <ButtonGroup look="bar" mode="pressed" className={cx(tool !== "partial" && s.idle)} label={t("partial")} value={partialKind} onChange={setPartial}
+          <Tabs still size="sm" mode="pressed" className={cx(tool !== "partial" && s.idle)} label={t("partial")} value={partialKind} onChange={setPartial}
             options={PARTIAL_KINDS.map((k) => ({ value: k.id, label: k.glyph, title: t(`partialKind.${k.id}`), name: t(`partialKind.${k.id}`), disabled: waits("partial") }))} />
           <span className={s.sep} />
         </>

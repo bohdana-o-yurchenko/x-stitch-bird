@@ -74,10 +74,12 @@ those audits and SPEC §15.97–15.99.
 | Pick or create (brand, maker) | `Combobox`; brands: `common/BrandField` |
 | Text / search / number | `TextField`, `TextArea`, `common/SearchField`, `NumberField`: one frame; never a raw `<input>` |
 | A day (date) | `common/DateField` (the kit's `DateField` with the app's texts) — value `"YYYY-MM-DD"`, `min` / `max`; a month grid on its own: `Calendar` |
-| Label + control + hint + error | `Field` |
-| Checkbox / switch / radio | `Checkbox`, `Switch`, `Radio` |
-| One of several, a view switch, filters | `ButtonGroup` + `GroupItem` (`mode="radio"` a choice, `mode="pressed"` views / filters) |
-| Panels switched by tabs | `Tabs` |
+| Label + control + hint + error | `Field`; a setting in one line, its label left and the control right: `Choice` |
+| Checkbox / switch / radio | `Check` (`kind`), also as a tile (`tile`) |
+| One of several, a view switch, filters | `Tabs` (`options`; `mode="radio"` a choice, `mode="pressed"` views / filters); a row of links: `tabsClass()` |
+| Panels switched by tabs | `Tabs mode="tabs"`; the tabs of a page: `look="page"` |
+| A few big ways to go on (new project, open a file) | `Choices` |
+| From the kit / from the stash | `common/SourcePick` |
 | ⋯ / context menu | `Menu` |
 | Floating panel by a button | `Popover` (+ `usePopover`) |
 | Dialog | `Modal` (from `common/widgets`, with the help `?`) — `buttons` (an `onClick` returning a Promise spins while it runs), `locked`, `narrow` |

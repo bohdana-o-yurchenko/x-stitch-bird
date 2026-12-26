@@ -9,7 +9,7 @@ import { HelpLink } from "../common/HelpLink";
 import { cx, ui } from "../common/widgets";
 import { projectStyles as shared } from "../common/projectStyles";
 import s from "./projectPage.module.css";
-import { Button, ButtonGroup, Card, formatDate, formatNumber, GroupItem, Icon, iconButtonClass, Menu, NumberField } from "../kit";
+import { Button, Card, formatDate, formatNumber, Icon, iconButtonClass, Menu, NumberField, Tabs } from "../kit";
 import { percent } from "./progressFormat";
 import type { useProgressLog } from "./useProgressLog";
 
@@ -93,11 +93,8 @@ export function ProgressCardView({ p, canEdit, log, quickLog, shareDialog, onSha
       {g.days.length > 0 && (
         <div className={s.progressChart}>
           {weeks.length > 1 && (
-            <ButtonGroup className={s.chartSeg} label={t("progressTitle")}>
-              {(["day", "week"] as const).map((v) => (
-                <GroupItem key={v} on={by === v} onClick={() => onBy(v)} testId={`chart-${v}`}>{t(v === "day" ? "byDayTitle" : "byWeek")}</GroupItem>
-              ))}
-            </ButtonGroup>
+            <Tabs size="sm" label={t("progressTitle")} value={by} onChange={onBy}
+              options={(["day", "week"] as const).map((v) => ({ value: v, label: t(v === "day" ? "byDayTitle" : "byWeek"), testId: `chart-${v}` }))} />
           )}
           {by === "week" && weeks.length > 1 ? <Bars label={t("perWeek")} bars={weeks} /> : (
             <ProgressLine locale={locale} label={t("chartLabel", { name: p.name })} target={g.total} forecast={g.forecast} paused={g.paused} onPick={pick}

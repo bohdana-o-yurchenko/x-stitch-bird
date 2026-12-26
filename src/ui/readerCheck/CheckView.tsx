@@ -36,8 +36,10 @@ export function CheckView({
           </ol>
         </section>
 
-        <Tabs look="card" label={t("files")} value={kind} onChange={showKind}
-          options={CHECK_KINDS.map((k) => ({ value: k, testId: `check-tab-${k}`, label: <><span className={s.tabName}>{t(`kinds.${k}.name`)}</span><span className={s.tabHint}>{t(`kinds.${k}.hint`)}</span></> }))} />
+        <div>
+          <Tabs look="page" label={t("files")} value={kind} onChange={showKind} options={CHECK_KINDS.map((k) => ({ value: k, testId: `check-tab-${k}`, label: t(`kinds.${k}.name`) }))} />
+          <p className={s.tabHint}>{t(`kinds.${kind}.hint`)}</p>
+        </div>
 
         {/* the account's trouble: over the page, under its bar (nothing pushed down); this browser's checks go on under it */}
         <div className={s.banner}>

@@ -7,7 +7,7 @@ import { allowed, shapeFrom, type Pt, type Shape } from "@/core/symbols/shapeDra
 import { SymbolGlyph } from "../../common/SymbolGlyph";
 import { cx, Modal, ui } from "../../common/widgets";
 import s from "./keyEntry.module.css";
-import { Button, ButtonGroup, GroupItem, ModalClose, ModalFoot } from "../../kit";
+import { Button, ModalClose, ModalFoot, Tabs } from "../../kit";
 
 const SHAPES: { id: Shape; icon: string }[] = [
   { id: "circle", icon: "sym:circle-o" }, { id: "rect", icon: "sym:square-o" }, { id: "triangle", icon: "sym:triangle-o" }, { id: "star", icon: "sym:star-o" },
@@ -70,27 +70,16 @@ export function SymbolDrawer({ initial, onUse, onClose }: { initial: string; onU
           <div className={s.drawControls}>
             <span className={s.label}>{t("drawShape")}</span>
             <div className={s.drawControlRow}>
-              <ButtonGroup look="icon" label={t("drawShape")}>
-                {SHAPES.map((o) => (
-                  <GroupItem key={o.id} aria-label={t(`drawTool.${o.id}`)} title={t(`drawTool.${o.id}`)} on={shape === o.id} onClick={() => pickShape(o.id)}><SymbolGlyph sym={o.icon} size={17} /></GroupItem>
-                ))}
-              </ButtonGroup>
+              <Tabs size="sm" label={t("drawShape")} value={shape} onChange={pickShape}
+                options={SHAPES.map((o) => ({ value: o.id, picture: <SymbolGlyph sym={o.icon} size={17} />, title: t(`drawTool.${o.id}`) }))} />
               {/* always there (hidden unless a triangle is chosen), so the grid below never jumps */}
-              <ButtonGroup look="icon" label={t("drawDirection")} className={cx(shape !== "triangle" && s.keepPlace)}>
-                {DIRS.map((o) => (
-                  <GroupItem key={o.id} aria-label={t(`drawDir.${o.id}`)} title={t(`drawDir.${o.id}`)} on={dir === o.id} onClick={() => setDir(o.id)}><SymbolGlyph sym={o.icon} size={13} /></GroupItem>
-                ))}
-              </ButtonGroup>
+              <Tabs size="sm" label={t("drawDirection")} className={cx(shape !== "triangle" && s.keepPlace)} value={dir} onChange={setDir}
+                options={DIRS.map((o) => ({ value: o.id, picture: <SymbolGlyph sym={o.icon} size={13} />, title: t(`drawDir.${o.id}`) }))} />
             </div>
             <span className={s.label}>{t("drawPaint")}</span>
             <div className={s.drawControlRow}>
-              <ButtonGroup look="icon" className={s.paintSeg} label={t("drawPaint")}>
-                {PAINTS.map((o) => (
-                  <GroupItem key={o.id} disabled={!allowed(shape).includes(o.id)} title={t(`drawPaintHint.${o.id}`)} on={paint === o.id} onClick={() => setPaint(o.id)}>
-                    <SymbolGlyph sym={o.icon} size={15} />{t(`drawPaintMode.${o.id}`)}
-                  </GroupItem>
-                ))}
-              </ButtonGroup>
+              <Tabs size="sm" label={t("drawPaint")} value={paint} onChange={setPaint}
+                options={PAINTS.map((o) => ({ value: o.id, picture: <SymbolGlyph sym={o.icon} size={15} />, label: t(`drawPaintMode.${o.id}`), title: t(`drawPaintHint.${o.id}`), disabled: !allowed(shape).includes(o.id) }))} />
               <span className={cx(ui.hint, s.paintHint)}>{t(`drawPaintHint.${allowed(shape).includes(paint) ? paint : "fill"}`)}</span>
             </div>
           </div>

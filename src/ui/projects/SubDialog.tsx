@@ -9,7 +9,7 @@ import type { BeadNeed, Project, ThreadNeed } from "@/core/projects/projects";
 import { ColourPickList } from "../common/ColourPickList";
 import { Modal, cx, ui } from "../common/widgets";
 import sw from "./swap.module.css";
-import { Button, ButtonGroup, GroupItem, ModalClose, ModalFoot, Tag, Swatch } from "../kit";
+import { Button, ModalClose, ModalFoot, Swatch, Tabs, Tag } from "../kit";
 import { useColourPick, type ColourPick, type PickKind } from "./useColourPick";
 
 /**
@@ -80,11 +80,8 @@ export function ColourPickDialog({ title, help, kind: first, switchable, target:
         ),
       } : { buttons: [{ label: t("cancel") }, { label: picked ? pickLabel(picked) : t("subPick"), primary: true, disabled: !picked, onClick: () => picked && onPick(picked) }] })}>
       <ColourPickList kind={kind} layout={of && c.replaced ? "filters" : "tree"}
-        tools={switchable && <ButtonGroup label={title}>
-          {(["thread", "bead"] as const).map((k) => (
-            <GroupItem key={k} on={kind === k} onClick={() => c.setKind(k)} testId={`sub-kind-${k}`}>{t(k === "thread" ? "floss" : "beads")}</GroupItem>
-          ))}
-        </ButtonGroup>}
+        tools={switchable && <Tabs label={title} value={kind} onChange={c.setKind}
+          options={(["thread", "bead"] as const).map((k) => ({ value: k, label: t(k === "thread" ? "floss" : "beads"), testId: `sub-kind-${k}` }))} />}
         header={of && c.replaced && (
           <>
             <div className={sw.replaced} title={t("subHint")} data-testid="sub-replaced">

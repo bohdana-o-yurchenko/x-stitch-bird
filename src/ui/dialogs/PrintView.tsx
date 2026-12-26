@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { chartTitle } from "@/core/formats/pdf/chartPdf";
 import { CELL_SIZES, CROSSES, LINES, MAX_CHARTS, OVERLAPS, PRESET_IDS, stitchesAcross, type CellSize } from "@/core/formats/pdf/printOptions";
 import { DeleteButton, Modal, cx, ui } from "../common/widgets";
-import { AsyncView, Button, ButtonGroup, Checkbox, Field, GroupItem, IconButton, Select } from "../kit";
+import { AsyncView, Button, Check, Choice, IconButton, Select, Tabs } from "../kit";
 import s from "./print.module.css";
 import type { PrintVM } from "./usePrint";
 
@@ -24,13 +24,8 @@ export function PrintView({ w, o, set, setChart, instructions, lined, open, togg
       <div className={s.layout} data-no-shortcuts>
         <div className={s.settings}>
           <div className={s.presets}>
-            <ButtonGroup mode="pressed" label={t("title")} testId="print-presets">
-              {PRESET_IDS.map((id) => (
-                <GroupItem key={id} on={preset === id} onClick={() => pickPreset(id)}>
-                  {t(`preset.${id}`)}
-                </GroupItem>
-              ))}
-            </ButtonGroup>
+            <Tabs mode="pressed" label={t("title")} testId="print-presets" value={preset === "custom" ? null : preset} onChange={pickPreset}
+              options={PRESET_IDS.map((id) => ({ value: id, label: t(`preset.${id}`) }))} />
           </div>
 
           <section className={s.group}>
@@ -60,27 +55,29 @@ export function PrintView({ w, o, set, setChart, instructions, lined, open, togg
                     </div>
                     {isOpen && (
                       <div className={s.chartBody}>
-                        <Choice label={t("crossesLabel")} options={CROSSES} value={c.crosses} text={(v) => t(`crosses.${v}`)} hint={(v) => t(`crossesHint.${v}`)} onChange={(crosses) => setChart(i, { crosses })} />
-                        {lined && <Choice label={t("linesLabel")} options={LINES} value={c.lines} text={(v) => t(`lines.${v}`)} hint={(v) => t(`linesHint.${v}`)} onChange={(lines) => setChart(i, { lines })} />}
-                        <Field label={t("cell")}>
+                        <Choice label={t("crossesLabel")} group>
+                          <Tabs size="sm" mode="pressed" value={c.crosses} onChange={(crosses) => setChart(i, { crosses })} options={CROSSES.map((v) => ({ value: v, label: t(`crosses.${v}`), title: t(`crossesHint.${v}`) }))} />
+                        </Choice>
+                        {lined && (
+                          <Choice label={t("linesLabel")} group>
+                            <Tabs size="sm" mode="pressed" value={c.lines} onChange={(lines) => setChart(i, { lines })} options={LINES.map((v) => ({ value: v, label: t(`lines.${v}`), title: t(`linesHint.${v}`) }))} />
+                          </Choice>
+                        )}
+                        <Choice label={t("cell")}>
                           <Select value={String(c.cell)} onChange={(v) => setChart(i, { cell: (v === "auto" ? "auto" : Number(v)) as CellSize })} testId="print-cell">
                             {CELL_SIZES.map((v) => <option key={String(v)} value={String(v)}>{cellLabel(v)}</option>)}
                           </Select>
-                        </Field>
-                        <div className={s.inline}>
-                          <span>{t("overlap")}</span>
-                          <ButtonGroup mode="pressed" label={t("overlap")}>
-                            {OVERLAPS.map((n) => (
-                              <GroupItem key={n} on={c.overlap === n} onClick={() => setChart(i, { overlap: n })}>{n}</GroupItem>
-                            ))}
-                          </ButtonGroup>
-                        </div>
-                        <Checkbox onChange={(v) => setChart(i, { pageKey: v })} checked={c.pageKey}>
+                        </Choice>
+                        <Choice label={t("overlap")} group>
+                          <Tabs size="sm" mode="pressed" value={c.overlap} onChange={(n) => setChart(i, { overlap: n })}
+                            options={OVERLAPS.map((n) => ({ value: n, label: n }))} />
+                        </Choice>
+                        <Check onChange={(v) => setChart(i, { pageKey: v })} checked={c.pageKey}>
                           {t("pageKey")}
-                        </Checkbox>
-                        <Checkbox onChange={(v) => setChart(i, { key: v })} checked={c.key}>
+                        </Check>
+                        <Check onChange={(v) => setChart(i, { key: v })} checked={c.key}>
                           {t("chartKey")}
-                        </Checkbox>
+                        </Check>
                       </div>
                     )}
                   </li>
@@ -95,12 +92,7 @@ export function PrintView({ w, o, set, setChart, instructions, lined, open, togg
             {(["cover", "contents", "instructions", "howTo", "materials"] as const).map((k) => {
               const off = k === "instructions" && !instructions;
               return (
-                <Checkbox onChange={(v) => set({ [k]: v })} checked={o[k] && !off} disabled={off} key={k} className={cx(off && s.off)}>
-                  <span className={s.stack}>
-                    {t(`section.${k}`)}
-                    {off && <small className={s.note}>{t("noInstructions")}</small>}
-                  </span>
-                </Checkbox>
+                <Check onChange={(v) => set({ [k]: v })} checked={o[k] && !off} disabled={off} key={k} hint={off ? t("noInstructions") : undefined}>{t(`section.${k}`)}</Check>
               );
             })}
           </section>
@@ -108,16 +100,10 @@ export function PrintView({ w, o, set, setChart, instructions, lined, open, togg
           <section className={s.group}>
             <h3>{t("paper")}</h3>
             <div className={s.pair}>
-              <ButtonGroup mode="pressed" label={t("paper")}>
-                {(["a4", "letter"] as const).map((p) => (
-                  <GroupItem key={p} on={o.paper === p} onClick={() => set({ paper: p })}>{t(p)}</GroupItem>
-                ))}
-              </ButtonGroup>
-              <ButtonGroup mode="pressed">
-                {([false, true] as const).map((l) => (
-                  <GroupItem key={String(l)} on={o.landscape === l} onClick={() => set({ landscape: l })}>{t(l ? "landscape" : "portrait")}</GroupItem>
-                ))}
-              </ButtonGroup>
+              <Tabs mode="pressed" label={t("paper")} value={o.paper} onChange={(p) => set({ paper: p })}
+                options={(["a4", "letter"] as const).map((p) => ({ value: p, label: t(p) }))} />
+              <Tabs mode="pressed" value={o.landscape} onChange={(l) => set({ landscape: l })}
+                options={([false, true] as const).map((l) => ({ value: l, label: t(l ? "landscape" : "portrait"), icon: l ? "landscape" as const : "portrait" as const }))} />
             </div>
           </section>
         </div>
@@ -153,16 +139,3 @@ export function PrintView({ w, o, set, setChart, instructions, lined, open, togg
   );
 }
 
-/** One setting of a chart: a label and a row of buttons, each with a hint. */
-function Choice<T extends string>({ label, options, value, text, hint, onChange }: { label: string; options: readonly T[]; value: T; text: (v: T) => string; hint: (v: T) => string; onChange: (v: T) => void }) {
-  return (
-    <div className={s.choice}>
-      <span>{label}</span>
-      <ButtonGroup mode="pressed" label={label}>
-        {options.map((v) => (
-          <GroupItem key={v} on={value === v} title={hint(v)} onClick={() => onChange(v)}>{text(v)}</GroupItem>
-        ))}
-      </ButtonGroup>
-    </div>
-  );
-}

@@ -12,7 +12,7 @@ import { useFormFactor } from "../hooks/useFormFactor";
 import { useFabricList, type FabricItem } from "../fabrics/useFabricList";
 import { useFabricPanel } from "../fabrics/useFabricPanel";
 import { useOwnFabricEdits, type FabricsPage } from "../fabrics/useOwnFabricEdits";
-import { Button, ButtonGroup, Chip, RowsSkeleton, Select, Sheet, Stepper, Tag } from "../kit";
+import { Button, Chip, RowsSkeleton, Select, Sheet, Stepper, Tabs, Tag } from "../kit";
 import { SearchField } from "../common/SearchField";
 import { STASH_FILTERS } from "@/core/stash/filters";
 import { useFabricPieceStep, useOrderPiece, useReceive } from "../stash/useShopActions";
@@ -74,7 +74,7 @@ export function FabricsScreen() {
     <section className={s.screen} data-testid="fabrics-page">
       <SearchField size="lg" label={tc("searchFor.fabrics")} value={f.query} onChange={f.setQuery} testId="thread-search" />
       <div className={s.viewRow}>
-        <ButtonGroup size="lg" label={tt("view")} value={f.shownView} testId="stash-view"
+        <Tabs size="lg" label={tt("view")} value={f.shownView} testId="stash-view"
           onChange={(v: "gallery" | "compact" | "shopping") => { f.setView(v); if (v === "shopping" && !f.stashFilter) f.setStashFilter("buy"); else if (v !== "shopping" && f.stashFilter === "buy") f.setStashFilter(null); }}
           options={views.map((v) => ({ value: v, label: tm(v === "gallery" ? "view_gallery" : v === "compact" ? "view_stash" : "view_shopping") }))} />
         {!tablet && <Button size="lg" onClick={() => setFilters(true)} testId="stash-filters">{tm("filters")}{active > 0 && <Tag>{active}</Tag>}</Button>}

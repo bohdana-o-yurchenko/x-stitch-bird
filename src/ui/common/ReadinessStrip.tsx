@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Readiness } from "@/core/projects/readiness";
-import { ButtonGroup, cx, MeterBar, StatusDot } from "../kit";
+import { cx, MeterBar, StatusDot, Tabs } from "../kit";
 import { HelpLink } from "./HelpLink";
 import s from "./readiness.module.css";
 
@@ -23,7 +23,7 @@ export function ReadinessStrip({ r, filter, onFilter, compact, action }: { r: Re
       {!compact && <MeterBar className={s.bar} parts={{ have: r.ready, coming: r.coming, missing: r.short }} />}
       <span className={s.end}>
         {action}
-        <ButtonGroup<ReadinessFilter> look="round" label={t("show")} value={filter} onChange={onFilter}
+        <Tabs<ReadinessFilter> label={t("show")} value={filter} onChange={onFilter}
           options={[{ value: "all", label: t("all", { n: r.total }), testId: "filter-all" }, { value: "buy", label: t("buy", { n: r.coming + r.short }), testId: "filter-buy" }]} />
       </span>
     </div>

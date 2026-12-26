@@ -9,7 +9,7 @@ import { cx } from "../common/widgets";
 import { frame } from "../common/pageFrame";
 import { listHelp } from "../help/help";
 import { GoTo } from "../stash/StashManager";
-import { Button, ButtonGroup, GroupItem, Select } from "../kit";
+import { Button, Select, Tabs } from "../kit";
 import { SearchField } from "../common/SearchField";
 import { listStyles } from "../common/materialsStyles";
 import s from "./threads.module.css";
@@ -44,13 +44,8 @@ export function InventoryHeadView({ kind, brand, inSeries, count, shown, stitchi
       <ListHead title={<>{brand ?? t("allBrands")}{inSeries && <span className={listStyles.subtitle}> · {inSeries}</span>}</>} help={listHelp(kind, shownView, stitching)} count={count} className={listStyles.listHead}>
         {/* the Stash view: Go to a number, in the head's free room */}
         {stitching && shownView === "compact" && <GoTo kind={kind} shown={shown} />}
-        <ButtonGroup mode="pressed" className={viewSwitchClass} label={t("view")}>
-          {VIEWS.filter((v) => v !== "shopping" || stitching).map((v) => (
-            <GroupItem key={v} on={shownView === v} onClick={() => setView(v)} testId={`view-${v}`}>
-              {t(v === "compact" && stitching ? "view_manager" : `view_${v}`)}
-            </GroupItem>
-          ))}
-        </ButtonGroup>
+        <Tabs mode="pressed" className={viewSwitchClass} label={t("view")} value={shownView} onChange={setView}
+          options={VIEWS.filter((v) => v !== "shopping" || stitching).map((v) => ({ value: v, label: t(v === "compact" && stitching ? "view_manager" : `view_${v}`), testId: `view-${v}` }))} />
         {stashFile}
         <Button variant="primary" onClick={onAdd}>{t(kind === "thread" ? "addThread" : "addBead")}</Button>
       </ListHead>

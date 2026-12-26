@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { StashKind } from "@/core/stash/transfer";
 import { Modal, ui } from "../common/widgets";
 import s from "./stashFile.module.css";
-import { ButtonGroup, Icon, iconButtonClass, Menu } from "../kit";
+import { Check, Icon, iconButtonClass, Menu } from "../kit";
 import type { StashRead } from "./useStashFile";
 
 /** ⋯ ▸ this page's part or all of the stash as a CSV; ⋯ ▸ Import; ⋯ ▸ take back the sitting's changes. */
@@ -66,10 +66,10 @@ export function ImportDialogView({ read, mode, onMode, kinds, found, onGo, onClo
         </div>
       )}
       {read.items.length > 0 && (
-        <ButtonGroup look="card" className={s.modes} value={mode} onChange={onMode} options={[
-          { value: "add" as const, label: <><b>{t("modeAdd")}</b><small className={s.modeHint}>{t("modeAddHint")}</small></> },
-          { value: "replace" as const, testId: "import-replace", label: <><b>{t("modeReplace", { kinds: kinds.map((k) => t(`kind_${k}`)).join(", ") })}</b><small className={s.modeHint}>{t("modeReplaceHint")}</small></> },
-        ]} />
+        <div className={s.modes} role="radiogroup" aria-label={t("importTitle")}>
+          <Check kind="radio" tile name="import-mode" checked={mode === "add"} onChange={() => onMode("add")} hint={t("modeAddHint")}>{t("modeAdd")}</Check>
+          <Check kind="radio" tile name="import-mode" checked={mode === "replace"} onChange={() => onMode("replace")} hint={t("modeReplaceHint")} testId="import-replace">{t("modeReplace", { kinds: kinds.map((k) => t(`kind_${k}`)).join(", ") })}</Check>
+        </div>
       )}
     </Modal>
   );

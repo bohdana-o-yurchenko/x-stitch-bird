@@ -1,13 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { PLANS, ROLE_IDS, type Plan } from "@/core/access/access";
+import { PLANS, ROLE_IDS } from "@/core/access/access";
 import type { AccountAccess } from "@/core/access/admin";
 import { dayOfIso, endOfDay } from "@/core/time/days";
 import { NOTE } from "@/core/text/limits";
 import { DateField } from "../common/DateField";
 import { ui } from "../common/widgets";
-import { Button, ButtonGroup, Checkbox, GroupItem, TextField } from "../kit";
+import { Button, Check, Tabs, TextField } from "../kit";
 import { useAccessRow } from "./useAccessPage";
 import s from "./access.module.css";
 
@@ -22,13 +22,8 @@ export function AccountRow({ account, onSaved }: { account: AccountAccess; onSav
         {account.admin && <span className={s.badge}>{t("admin")}</span>}
       </div>
       <div className={s.fields}>
-        <ButtonGroup  label={t("plan")}>
-          {PLANS.map((p: Plan) => (
-            <GroupItem key={p} on={draft.plan === p} onClick={() => setDraft((d) => ({ ...d, plan: p }))}>
-              {t(`plan_${p}`)}
-            </GroupItem>
-          ))}
-        </ButtonGroup>
+        <Tabs label={t("plan")} value={draft.plan} onChange={(p) => setDraft((d) => ({ ...d, plan: p }))}
+          options={PLANS.map((p) => ({ value: p, label: t(`plan_${p}`) }))} />
         {draft.plan !== "free" && (
           <label className={s.until}>
             {t("until")}
@@ -41,9 +36,9 @@ export function AccountRow({ account, onSaved }: { account: AccountAccess; onSav
       <div className={s.fields} data-testid="access-roles">
         <span className={s.groupLabel}>{t("roles")}</span>
         {ROLE_IDS.map((r) => (
-          <Checkbox onChange={(v) => setGrant(r, v)} checked={!!grant(r)} testId={`grant-${r}`} key={r}>
+          <Check onChange={(v) => setGrant(r, v)} checked={!!grant(r)} testId={`grant-${r}`} key={r}>
             {t(`role_${r}`)}
-          </Checkbox>
+          </Check>
         ))}
         <span className={ui.hint}>{t(account.admin ? "rolesHintAdmin" : "rolesHint")}</span>
         <span className={s.spacer} />

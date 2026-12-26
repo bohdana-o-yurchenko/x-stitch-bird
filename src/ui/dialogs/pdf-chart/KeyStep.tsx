@@ -35,7 +35,7 @@ export function KeyStep(props: KeyStepProps) {
   return (
     <div className={s.keyStep}>
       <div className={s.left}>
-        <Tabs size="sm" value={view} onChange={setView} options={[{ value: "pdf", label: t("viewPdf") }, { value: "chart", label: t("viewChart") }]} />
+        <Tabs mode="tabs" size="sm" value={view} onChange={setView} options={[{ value: "pdf", label: t("viewPdf") }, { value: "chart", label: t("viewChart") }]} />
         {view === "pdf" ? (
           <PdfViewer file={file} sizes={content.pages} start={keyPage?.page ?? 0} focus={focus} row={focusRow} kept={place} onLeave={setPlace} />
         ) : (

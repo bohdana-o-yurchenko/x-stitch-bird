@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { helpHref } from "../help/help";
-import { Button, buttonClass, Checkbox, Icon, IconButton } from "../kit";
+import { Button, buttonClass, Check, Icon, IconButton } from "../kit";
 import s from "./tips.module.css";
 import type { TipCardVM } from "./useTipOfTheDay";
 
@@ -38,9 +38,9 @@ export function TipCardView({ tip, i, count, values, spot, daily, showMe, go, on
             )}
           </div>
         )}
-        <Checkbox onChange={toggleDaily} checked={daily} testId="tip-daily" className={s.daily}>
+        <Check onChange={toggleDaily} checked={daily} testId="tip-daily">
           {t("daily")}
-        </Checkbox>
+        </Check>
       </aside>
     </>
   );

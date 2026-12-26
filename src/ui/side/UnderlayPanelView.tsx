@@ -5,7 +5,7 @@ import type { Rect } from "@/core/pattern/types";
 import { ROTATION_MAX, ROTATION_STEP } from "@/core/underlay/underlay";
 import { sideStyles } from "../common/sideStyles";
 import { ConfirmDelete, ui } from "../common/widgets";
-import { Button, ButtonGroup, Disclosure, Field, GroupItem, IconButton, NumberField, Select, Switch } from "../kit";
+import { Button, Check, Disclosure, Field, IconButton, NumberField, Select, Tabs } from "../kit";
 import s from "./side.module.css";
 import type { UnderlayPanelVM } from "./useUnderlayPanel";
 
@@ -46,22 +46,19 @@ export function UnderlayPanelView({ title, keys, u, pageBusy, confirm, setConfir
           </div>
         )}
         {pageBusy && <p className={s.prowNote} style={{ margin: 0 }} role="status">{t("drawingPage")}</p>}
-        <Switch onChange={(v) => update({ behind: v, visible: true })} checked={u.behind}>
+        <Check kind="switch" onChange={(v) => update({ behind: v, visible: true })} checked={u.behind}>
           <b>{t("behind")}</b>
-        </Switch>
+        </Check>
         <div className={s.prow}>
-          <Switch onChange={(v) => update({ visible: v })} checked={u.visible}>
+          <Check kind="switch" onChange={(v) => update({ visible: v })} checked={u.visible}>
             {t("show")}
-          </Switch>
+          </Check>
           <input type="range" className={s.prowGrow} aria-label={t("opacity")} title={t("opacity")} min={10} max={100} value={Math.round(u.opacity * 100)} style={{ accentColor: "var(--accent)" }} onChange={(e) => update({ opacity: Number(e.target.value) / 100 })} />
         </div>
         {/* editing: what the pointer does, and how */}
         {editing ? (
           <>
-            <ButtonGroup mode="pressed" className={s.selfStart}>
-              <GroupItem on={u.tool === "move"} onClick={() => update({ tool: "move" })}>{t("move")}</GroupItem>
-              <GroupItem on={u.tool === "crop"} onClick={() => update({ tool: "crop" })}>{t("crop")}</GroupItem>
-            </ButtonGroup>
+            <Tabs mode="pressed" label={t("editing")} value={u.tool} onChange={(tool) => update({ tool })} options={[{ value: "move", label: t("move") }, { value: "crop", label: t("crop") }]} />
             <p className={s.prowNote} style={{ margin: 0 }}>{t("editHint", keys)}</p>
           </>
         ) : (

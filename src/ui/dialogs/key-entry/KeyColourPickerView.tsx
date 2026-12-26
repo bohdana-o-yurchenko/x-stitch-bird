@@ -6,7 +6,7 @@ import { ORGANIZER } from "@/core/pattern/brands";
 import { NAME } from "@/core/text/limits";
 import { InlineName } from "../../common/InlineName";
 import { Swatch, cx, ui } from "../../common/widgets";
-import { Button, Select, Tabs, TextField } from "../../kit";
+import { Button, IconButton, Select, Tabs, TextField } from "../../kit";
 import { useBrandLabel } from "../../threads/brandLabel";
 import { ThreadForm } from "../../threads/ThreadForm";
 import type { KeyColourPickerVM } from "./useKeyColourPicker";
@@ -19,25 +19,26 @@ export function KeyColourPickerView({ kind, selected, single, brand, brands, inO
   return (
     <div className={s.picker}>
       {!single && (
-        <Tabs look="chip" testId="brand-tabs" label={t(kind === "bead" ? "beadBrands" : "brands")} value={brand} onChange={showBrand}
+        <div className={s.brands} data-testid="brand-tabs">
+        <Tabs mode="tabs" size="sm" label={t(kind === "bead" ? "beadBrands" : "brands")} value={brand} onChange={showBrand}
           options={brands.map(({ brand: b, removable }) => {
             const name = removable ? t("removeBrand", { brand: b }) : t("brandInUse", { brand: b });
             return {
               value: b,
               label: label(b),
-              extra: brands.length > 1 && <button type="button" disabled={!removable} title={name} aria-label={name} onClick={() => removeBrand(b)}>×</button>,
+              extra: brands.length > 1 && <IconButton icon="x" size="sm" variant="quiet" disabled={!removable} label={name} onClick={() => removeBrand(b)} />,
             };
-          })}>
+          })} />
           {naming ? (
             <InlineName className={s.brandName} label={t("newBrandName")} onDone={addBrand} onCancel={() => setNaming(false)} />
           ) : (
-            <Select className={s.addBrand} label={t("addBrand")} value="" onChange={(v) => (v === "\u0000new" ? setNaming(true) : addBrand(v))}>
+            <Select size="sm" className={s.addBrand} label={t("addBrand")} value="" onChange={(v) => (v === "\u0000new" ? setNaming(true) : addBrand(v))}>
               <option value="">{t("addBrand")}</option>
               {otherBrands.map((b) => <option key={b} value={b}>{label(b)}</option>)}
               <option value={"\u0000new"}>{t("newBrand")}</option>
             </Select>
           )}
-        </Tabs>
+        </div>
       )}
       <div className={ui.row}>
         <TextField className={s.search} maxLength={NAME} autoFocus={autoFocus} placeholder={inOrganizer ? t("searchNumber") : kind === "bead" && brand === "Mill Hill" ? t("searchBead") : t("searchIn", { brand: label(brand) })} value={query} onChange={setQuery}

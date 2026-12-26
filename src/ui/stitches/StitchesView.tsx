@@ -12,7 +12,7 @@ import { frame } from "../common/pageFrame";
 import { EmptyPanel } from "../threads/EmptyPanel";
 import s from "./stitches.module.css";
 import { StitchCard } from "./StitchCard";
-import { Button, Switch, Tree, treeFilterClass, TreeFilters } from "../kit";
+import { Button, Check, Tree, TreeFilters } from "../kit";
 import { SearchField } from "../common/SearchField";
 import { listStyles } from "../common/materialsStyles";
 import type { StitchesVM } from "./useStitchesPage";
@@ -31,8 +31,8 @@ export function StitchesView({
           <Tree className={listStyles.brandList} label={t("groups")} testId="stitch-groups"
             filters={
               <TreeFilters>
-                <Switch className={treeFilterClass()} labelTestId="only-mine" checked={onlyMine} onChange={setOnlyMine} count={mine.filter(used).length}>{tt("onlyMine")}</Switch>
-                <Switch className={treeFilterClass()} labelTestId="only-used" checked={onlyUsed} onChange={setOnlyUsed} count={usedCount ?? (onlyUsed ? "…" : "")}>{t("inMyPatterns")}</Switch>
+                <Check kind="switch" labelTestId="only-mine" checked={onlyMine} onChange={setOnlyMine} count={mine.filter(used).length}>{tt("onlyMine")}</Check>
+                <Check kind="switch" labelTestId="only-used" checked={onlyUsed} onChange={setOnlyUsed} count={usedCount ?? (onlyUsed ? "…" : "")}>{t("inMyPatterns")}</Check>
               </TreeFilters>
             }
             nodes={[]}>
@@ -42,7 +42,7 @@ export function StitchesView({
 
           <section className={listStyles.listSide}>
             <ListHead title={t("allStitches")} help="key#specials" count={shown.length} className={listStyles.listHead}>
-              <Button variant="primary" testId="stitch-new" onClick={() => setEditing({})}>＋ {t("drawNew")}</Button>
+              <Button variant="primary" testId="stitch-new" onClick={() => setEditing({})}>{t("drawNew")}</Button>
             </ListHead>
             <div className={listStyles.tools}>
               <SearchField label={tc("searchFor.stitches")} className={listStyles.search} value={query} onChange={(v) => setQuery(v)} testId="stitch-search" />

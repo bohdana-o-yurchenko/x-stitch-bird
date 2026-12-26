@@ -61,7 +61,7 @@ export function SymbolPicker({ value, used, symbols, onPick }: { value: string; 
       {drawing && createPortal(<SymbolDrawer initial={value} onUse={onPick} onClose={() => setDrawing(false)} />, document.body)}
       <Popover anchor={more} open={pop} onClose={close} label={lines ? t("lineStyle") : t("symbol")} className={s.symPop} data={{ "data-symbol-pop": true, "data-no-shortcuts": true }}>
           {groups.length > 1 && (
-            <Tabs look="pill" value={tab} onChange={setTab} options={groups.map((gr, i) => ({ value: i, label: t(`${gr.key}Tab`), title: t(gr.key) }))} />
+            <Tabs mode="tabs" size="sm" wide value={tab} onChange={setTab} options={groups.map((gr, i) => ({ value: i, label: t(`${gr.key}Tab`), title: t(gr.key) }))} />
           )}
           <div className={cx(s.symgrid, lines && s.lines)}>{items.map((sym) => cell(sym, true))}</div>
           <div className={ui.hint}>{t("symbolUsed")}</div>
