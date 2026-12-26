@@ -5,6 +5,7 @@ import { join, relative } from "node:path";
 import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import nextConfig from "../../next.config";
+import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import parts from "./parts.json";
 import { EXAMPLES } from "./parts/examples";
 import { posed } from "./parts/poses";
@@ -35,6 +36,13 @@ describe("every part of the canvas has its place", () => {
   it("one file for each part shown: parts.spec takes its pictures by these names", () => {
     const files = readdirSync(join(__dirname, "parts/examples")).filter((f) => f.endsWith(".tsx")).map((f) => f.replace(".tsx", ""));
     expect(files.sort()).toEqual(Object.keys(EXAMPLES).sort());
+  });
+
+  it("a sample takes only the chart's own symbols: an unknown one would be drawn as its name", () => {
+    const dir = join(__dirname, "parts/examples");
+    const used = readdirSync(dir).flatMap((f) => [...readFileSync(join(dir, f), "utf8").matchAll(/\bsym: "(?!line:)([^"]+)"/g)].map((m) => `${f} ${m[1]}`));
+    expect(used.length).toBeGreaterThan(0);
+    expect(used.filter((u) => !ALL_SYMBOLS.includes(u.split(" ")[1]!))).toEqual([]);
   });
 
   it("a part of one page has its lane, till it is built; no other part has one", () => {
