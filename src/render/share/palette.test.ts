@@ -6,10 +6,10 @@ const read = (name: string) => css[name] ?? "";
 
 describe("the share picture's colours", () => {
   it("takes a light theme's own, the default for what it lacks", () => {
-    expect(shareColours("rose", read)).toEqual({ paper: "#fff0f5", ink: "#201018", muted: "#7a7064", line: "#e2d9ca", accent: "#c00060" });
+    expect(shareColours("3350-light", read)).toEqual({ paper: "#fff0f5", ink: "#201018", muted: "#535c42", line: "#c4cca7", accent: "#c00060" });
   });
 
   it("is light whatever the dark theme says", () => {
-    for (const theme of ["dark", "black"]) expect(shareColours(theme, read).paper).toBe("#f4efe6");
+    for (const theme of ["550-dark", "797-dark"]) expect(shareColours(theme, read).paper).toBe("#f6f9ec");
   });
 });

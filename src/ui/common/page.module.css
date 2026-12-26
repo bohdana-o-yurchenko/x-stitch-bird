@@ -10,7 +10,8 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  background: var(--page-ground);
+  --bar: transparent; /* the bar lies on the gradient */
   color: var(--ink);
 }
 .scroller {

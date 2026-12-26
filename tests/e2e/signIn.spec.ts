@@ -124,7 +124,7 @@ test("“What’s new” opens once after an update, never for a brand-new user"
 
 test("the installed app: each language's manifest opens in that language, with its icons; the page names it (SPEC §15.50)", async ({ page }) => {
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/en/manifest.webmanifest");
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f4efe6");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f6f9ec");
   for (const locale of ["en", "uk"]) {
     const res = await page.request.get(`/${locale}/manifest.webmanifest`);
     expect(res.headers()["content-type"]).toContain("application/manifest+json");

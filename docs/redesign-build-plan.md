@@ -82,7 +82,7 @@ The new look replaces the old in place on `redesign`; no switch between them. `d
 ## 5. Logic that must change
 
 Found by comparing the decisions with the code. **Data**: does anything stored or sent change.
-**✓**: the logic is built (steps 2a, 2b and 2c, 2026-12-26). Left for the page's lane: L5 `useClosedGroups` (only "Завершено" folds today; opening closed groups while searching
+**✓**: the logic is built (steps 2a, 2b, 2c and 3.1, 2026-12-26). Left for the page's lane: L5 `useClosedGroups` (only "Завершено" folds today; opening closed groups while searching
 comes with `Group`) · L6 `setExactly` of a `ColourLine`, for `AmountKnob` · L11 `hex` of the year's fabrics ·
 L9 the two answers as buttons in the list (today in ⋯), and the line "змінено на двох пристроях. Зараз — версія з цього" · L10 one filled button, this window's · L12 the look of `Meter` in the bar ·
 L4 what the card says ("Змінено вчора", size and colours) · L17 the look of what is off; the canvas greys all of the bar while another window draws, the app keeps Move, Pick, Select and
@@ -90,7 +90,7 @@ Magic wand, which work there · L19 the copy sign on the row pointed at (today t
 
 | Id | What the design needs | Where | Data |
 |---|---|---|---|
-| L1 | A theme is two choices, light / dark and one of 5 colours: ten looks; old values read as new ones (B3) | `ui/theme/appTheme.ts`, the boot script, `ui/install/manifest.ts`, `platform/themeColours.ts` | browser key `theme`: new values, old ones still read. `ThemeSync` saves the theme each time the app opens, so everyone has `terracotta` stored, also who never chose: they get 900, new people 937. A tab of the old version would write `terracotta` over a new value: keep that from losing the choice |
+| L1 ✓ | A theme is two choices, light / dark and one of 5 colours: ten looks; old values read as new ones (B3) | `ui/theme/appTheme.ts`, the boot script, `ui/install/manifest.ts`, `platform/themeColours.ts` | browser key `theme`: new values, old ones still read. `ThemeSync` saves the theme each time the app opens, so everyone has `terracotta` stored, also who never chose: they get 900, new people 937. A tab of the old version would write `terracotta` over a new value: keep that from losing the choice |
 | L2 ✓ | What to get (a frame, a charm) counts in the bar, "Усі", "Купити" and "бракує N" | `core/projects/readiness.ts` counts only floss, beads, fabric | no |
 | ~~L3~~ | The order by readiness: `core/projects/queueGroups.ts` already has the one that was decided | nothing to do | no |
 | L4 ✓ | My designs: **three** in focus, not one, and the list holds them too (Projects already does both) | `ui/home/useHomePage.ts` | no |
@@ -145,7 +145,7 @@ One session, one commit per bullet; tests change in the same commit.
 
 ### Phase 3 — Foundations and parts
 In order; laptop and touch, all states, with motion. **One session at a time**: parts build on each other.
-- **3.1 Tokens**: ten looks, type by role, spacing, corners, shadows, icon sizes, Fixel (made as in redesign-style.md §1.5), the page's gradient. L1.
+- **3.1** ~~Tokens~~ Done 2026-12-26: ten looks, type by role, spacing, corners, shadows, icon sizes, Fixel (made as in redesign-style.md §1.5), the page's gradient. L1.
   A test that text is at least 4.5 : 1 in every look.
 - **3.2 Motion**: the table of redesign-style.md §1.7 in `motion.module.css` and `kit/motion.ts`; new: the corner of a pop, side, the gliding tint, one thing after
   another. `motion.js` of the canvas isn't ported. Reduced motion becomes fades of 80 / 60 ms.
@@ -183,6 +183,9 @@ Shell first (P4 of mobile-parity-plan.md), then lanes in parallel: projects · a
 deleted, not restyled. Then the gestures (P6) and **your real-phone checks**.
 
 ### Phase 6 — The whole
+- The old names of tokens, one block in `globals.css` ("the old names"): `--surface`, `--line`, `--sel2`, `--accent2`, `--chosen`, `--on-chosen`, `--strong`, `--on-strong`, `--meter`,
+  `--meter-soft`, `--stage`, `--warn-bg`, `--warn-line`, `--success-bg`, `--shadow`, `--shadow-raised`, `--shadow-lg`; and by the type: `--font-sans`, `--font-serif`, `--font-body`,
+  `--font-heading`. DM Sans stays: it is the chart's (`--font-chart`).
 - Delete what nothing uses: old parts, skeletons, tokens, fonts, texts, and any copy left from redesign-parts-map.md. Ratchets lowered.
 - Every screen beside the canvas once more; `layout.spec` for every page; ten looks; 720 px and 200 % zoom; keyboard and screen reader; `pnpm test:perf`.
 - Help pictures taken again; `SPEC`, `ARCHITECTURE` §14, `DONE`; a fresh session looks for faults (`/impeccable critique`), then `/release`.

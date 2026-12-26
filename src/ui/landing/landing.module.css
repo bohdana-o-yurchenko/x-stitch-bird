@@ -606,7 +606,7 @@
 }
 .blockFrame {
   fill: none;
-  stroke: var(--canvas-accent, var(--accent));
+  stroke: var(--accent);
   stroke-width: 3;
 }
 .review {
@@ -670,7 +670,7 @@
 }
 .finding {
   fill: none;
-  stroke: var(--canvas-accent, var(--accent));
+  stroke: var(--accent);
   stroke-width: 3;
 }
 .checkRow {

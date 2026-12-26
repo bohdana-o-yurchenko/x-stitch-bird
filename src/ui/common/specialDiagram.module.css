@@ -5,15 +5,9 @@
   color: #1d1a16;
   /* the sewing order's gradient, from the interface's accent: the first stitch deep, the last a light tint that still
      reads on the paper; a picked stitch in ink */
-  --diagram-first: color-mix(in oklab, var(--accent) 66%, #000);
-  --diagram-last: color-mix(in oklab, var(--accent) 58%, #fff);
+  --diagram-first: color-mix(in oklab, var(--accent-on-paper) 66%, #000);
+  --diagram-last: color-mix(in oklab, var(--accent-on-paper) 58%, #fff);
   --diagram-lit: #1d1a16;
-}
-/* DMC 310 · Black: its accent is white, which would fade into the paper — the gradient goes from near-black to a mid
-   grey instead, monochrome like the theme */
-:global(:root[data-theme="black"]) .diagram {
-  --diagram-first: #141414;
-  --diagram-last: #8a8a8a;
 }
 line.rule {
   stroke: #ece5d9;

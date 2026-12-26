@@ -238,7 +238,7 @@ for (const scheme of ["light", "dark"] as const)
       await page.emulateMedia({ colorScheme: scheme });
       if (scheme === "dark") await page.context().addInitScript(() => localStorage.setItem("xbird.theme", "dark"));
       await open(page);
-      if (scheme === "dark") await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+      if (scheme === "dark") await expect(page.locator("html")).toHaveAttribute("data-theme", "550-dark");
       // the pointer out of the way: a row or a button left under it is drawn hovered
       await page.mouse.move(0, 0);
       await page.evaluate(() => document.fonts.ready);

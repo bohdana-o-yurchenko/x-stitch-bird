@@ -10,7 +10,7 @@
   gap: 6px;
   padding: 6px 12px;
   border-bottom: 1px solid var(--line);
-  background: var(--panel);
+  background: var(--bar, var(--panel));
 }
 .brand {
   flex: none;

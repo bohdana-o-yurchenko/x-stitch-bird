@@ -1098,12 +1098,10 @@
   },
   "theme": {
     "label": "Theme",
-    "terracotta": "3830",
-    "olive": "937",
-    "royal": "797",
-    "rose": "3350",
-    "dark": "550",
-    "black": "310"
+    "shade": "Light or dark",
+    "light": "Light (B5200)",
+    "dark": "Dark (310)",
+    "colour": "Theme colour"
   },
   "chartPdf": {
     "pageOf": "page {n} of {total}",

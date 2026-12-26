@@ -1098,12 +1098,10 @@
   },
   "theme": {
     "label": "Тема",
-    "terracotta": "3830",
-    "olive": "937",
-    "royal": "797",
-    "rose": "3350",
-    "dark": "550",
-    "black": "310"
+    "shade": "Світла чи темна",
+    "light": "Світла (B5200)",
+    "dark": "Темна (310)",
+    "colour": "Колір теми"
   },
   "chartPdf": {
     "pageOf": "сторінка {n} з {total}",

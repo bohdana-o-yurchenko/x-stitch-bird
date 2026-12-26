@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 
 const svg = readFileSync("src/app/icon.svg", "utf8");
-const BACKGROUND = "#f4efe6"; // terracotta's --bg (src/app/globals.css)
+const BACKGROUND = "#f4efe6"; // the page's colour before the ten looks; the new icon comes with the new logo
 // the bird's middle (beak tip to tail tip, cap to belly) — put in the middle of a padded icon
 const MIDDLE = { x: 258, y: 268 };
 

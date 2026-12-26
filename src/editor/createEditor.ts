@@ -18,7 +18,7 @@ import { photoFits } from "./images/photoRoom";
 import { pictureIn } from "./images/pictureIn";
 import { addPdf } from "./images/pdfPages";
 import { isPdf } from "@/platform/pdf";
-import { bodyFontFamily, usableSymbols } from "@/platform/fontProbe";
+import { chartFontFamily, usableSymbols } from "@/platform/fontProbe";
 import { chromeColours } from "@/platform/themeColours";
 import { createFromImage, saveToLibrary } from "./actions/importExport";
 import type { StartIntent } from "./startRequest";
@@ -162,7 +162,7 @@ export class Editor {
 
   private async boot(intent: StartIntent) {
     await document.fonts?.ready;
-    const family = bodyFontFamily();
+    const family = chartFontFamily();
     this.theme = withChrome({ ...defaultCanvasTheme, fontFamily: family });
     // vector shapes always draw; only the letters, digits and signs depend on the font
     const drawable = new Set(usableSymbols(ALL_SYMBOLS.filter((s) => !isShapeSymbol(s)), family));

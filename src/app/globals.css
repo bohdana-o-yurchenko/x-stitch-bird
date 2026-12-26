@@ -1,186 +1,466 @@
 /*
- * UI design tokens. Canvas colours live in src/render/theme.ts; the canvas reads --stage, --bg, --muted, --line and
- * --accent from here (editor `refreshChrome`). Themes (Menu ▸ Theme) set `data-theme` on <html>: each light theme
- * has its own tinted neutrals (background, panels, lines, stage) and accent; "dark" (DMC 550) is the dark one and
- * "black" (DMC 310) the true black, monochrome one. A theme may set --canvas-accent when its accent wouldn't show on
- * the fabric. Floss, bead and fabric colours are data and never themed.
+ * The interface's tokens (DESIGN.md; the values are the canvas's). Order: colours of the ten looks · what is made of
+ * them · type · space, corners, heights · motion · the old names (phase 6 deletes them) · the page itself.
+ *
+ * A look is light or dark, and one of five floss colours (core/looks.ts): `data-theme="797-dark"` on <html>, nothing for
+ * the default. It is only its colours, so no other stylesheet names one; `data-theme` on any element shows that look
+ * inside it. Canvas colours live in src/render/theme.ts: the canvas takes the stage, the rulers and the accent from here
+ * (editor `refreshChrome`). Floss, bead and fabric colours are data and never change with the look.
  */
-:root {
-  --bg: #f4efe6;
-  --panel: #fbf8f2;
-  --surface: #fff; /* inputs, buttons, cards */
-  --surface2: #f3ece0; /* tinted fills: tags, previews, window heads */
-  --ink: #2b2620;
-  --muted: #7a7064;
-  --line: #e2d9ca;
-  --line2: #cfc3b0;
-  --edge: color-mix(in srgb, var(--ink) 22%, transparent); /* outline of colour swatches and key icons: visible around white and around black, in any theme */
-  --accent: #b5452f;
-  --on-accent: #fff;
-  /* the stock meter and the status dots: the theme's accent, towards ink */
-  --meter: color-mix(in srgb, var(--accent) 82%, var(--ink));
-  --meter-soft: color-mix(in srgb, var(--meter) 40%, var(--surface));
-  --strong: var(--ink); /* toasts, tooltips: dark on a light page */
-  --on-strong: #fff;
-  --chosen: var(--accent); /* the chosen one of a view switch / bar, a pressed toggle, the current tool */
-  --on-chosen: var(--on-accent);
-  --accent2: #2f5d62;
-  --sel: color-mix(in srgb, var(--accent) 11%, var(--panel));
-  --sel2: color-mix(in srgb, var(--accent) 7%, var(--panel));
-  --warn-bg: #fff4d6;
-  --warn-line: #ebd28e;
-  --warn: #e0a526; /* a yellow mark: something missing */
-  --on-warn: #2b2010;
+
+/* 937 green, light: the default */
+:root,
+[data-theme="937-light"] {
+  --bg: #f6f9ec;
+  --float: #f6f9ec;
+  --p-deep: #e9f2d1;
+  --fill: rgba(99, 131, 1, 0.102);
+  --fill-solid: #e7edd4;
+  --surface2: #dbe6c0;
+  --sel: #d3e3ab;
+  --ink: #1f2616;
+  --muted: #535c42;
+  --line2: #c4cca7;
+  --outline: #7b8265;
+  --accent: #466710;
+  --on-accent: #f6f9ec;
   --danger: #b3261e;
+  --on-danger: #f6f9ec;
   --danger-bg: #fbe8e6;
-  --on-danger: #fff;
-  --success: #2f8a52;
-  --success-bg: color-mix(in srgb, var(--success) 8%, var(--surface));
-  --stage: #e9e2d5;
-  --shadow: 0 1px 2px rgba(60, 40, 20, 0.08), 0 4px 16px rgba(60, 40, 20, 0.06);
-  /* tinted by the theme's ink; the dark themes set their own */
-  --shadow-raised: 0 1px 3px color-mix(in srgb, var(--ink) 18%, transparent); /* the chosen one raised in a tray */
-  --shadow-lg: 0 20px 60px color-mix(in srgb, var(--ink) 25%, transparent); /* dialogs, toasts */
-  --backdrop: color-mix(in srgb, var(--ink) 35%, transparent); /* behind a dialog */
-  --radius-sm: 6px; /* inputs, small buttons, menu rows */
-  --radius: 8px; /* buttons, button groups */
-  --radius-lg: 12px; /* cards, popovers */
-  --control-sm: 28px; /* height of a small control (side panel, rows) */
-  --control-md: 32px; /* height of a control on the pages: search, select, button side by side */
-  --control-lg: 48px; /* a touch target (Android's 48 dp; iOS wants 44): phones and tablets */
+  --success: #1c6034;
+  --warn: #e0a526;
+  --soft: rgba(60, 84, 20, 0.11);
+  --mid: rgba(60, 84, 20, 0.19);
+  --l1: rgba(60, 84, 20, 0.17);
+  --sh: rgba(60, 84, 20, 0.1);
+  --sh2: rgba(60, 84, 20, 0.24);
+  --backdrop: rgba(31, 38, 22, 0.34);
+}
+/* 797 blue, light */
+[data-theme="797-light"] {
+  --bg: #f2f6fe;
+  --float: #f2f6fe;
+  --p-deep: #e1ecff;
+  --fill: rgba(64, 117, 204, 0.101);
+  --fill-solid: #e0e9f9;
+  --surface2: #d2e0f8;
+  --sel: #c3d8fe;
+  --ink: #171f30;
+  --muted: #46526c;
+  --line2: #b7c5dd;
+  --outline: #697997;
+  --accent: #17419f;
+  --on-accent: #f2f6fe;
+  --danger: #b3261e;
+  --on-danger: #f2f6fe;
+  --danger-bg: #fbe8e6;
+  --success: #1c6034;
+  --warn: #e0a526;
+  --soft: rgba(36, 56, 102, 0.11);
+  --mid: rgba(36, 56, 102, 0.19);
+  --l1: rgba(36, 56, 102, 0.17);
+  --sh: rgba(36, 56, 102, 0.1);
+  --sh2: rgba(36, 56, 102, 0.24);
+  --backdrop: rgba(30, 35, 48, 0.34);
+}
+/* 550 violet, light */
+[data-theme="550-light"] {
+  --bg: #f7f5fd;
+  --float: #f7f5fd;
+  --p-deep: #efe8fd;
+  --fill: rgba(128, 96, 184, 0.101);
+  --fill-solid: #ebe6f6;
+  --surface2: #e3dbf5;
+  --sel: #ded2f6;
+  --ink: #221b2d;
+  --muted: #585069;
+  --line2: #c9c1db;
+  --outline: #7e7592;
+  --accent: #6530ac;
+  --on-accent: #f7f5fd;
+  --danger: #b3261e;
+  --on-danger: #f7f5fd;
+  --danger-bg: #fbe8e6;
+  --success: #1c6034;
+  --warn: #e0a526;
+  --soft: rgba(70, 46, 105, 0.11);
+  --mid: rgba(70, 46, 105, 0.19);
+  --l1: rgba(70, 46, 105, 0.17);
+  --sh: rgba(70, 46, 105, 0.1);
+  --sh2: rgba(70, 46, 105, 0.24);
+  --backdrop: rgba(34, 27, 45, 0.34);
+}
+/* 3350 rose, light */
+[data-theme="3350-light"] {
+  --bg: #fcf4f7;
+  --float: #fcf4f7;
+  --p-deep: #fbe7ed;
+  --fill: rgba(193, 86, 118, 0.101);
+  --fill-solid: #f6e4ea;
+  --surface2: #f4d8e1;
+  --sel: #f5d0dc;
+  --ink: #2d2228;
+  --muted: #69565f;
+  --line2: #dabfc8;
+  --outline: #907985;
+  --accent: #a32a60;
+  --on-accent: #fcf4f7;
+  --danger: #b3261e;
+  --on-danger: #fcf4f7;
+  --danger-bg: #fbe8e6;
+  --success: #1c6034;
+  --warn: #e0a526;
+  --soft: rgba(106, 42, 70, 0.11);
+  --mid: rgba(106, 42, 70, 0.19);
+  --l1: rgba(106, 42, 70, 0.17);
+  --sh: rgba(106, 42, 70, 0.1);
+  --sh2: rgba(106, 42, 70, 0.24);
+  --backdrop: rgba(45, 34, 40, 0.34);
+}
+/* 900 orange, light */
+[data-theme="900-light"] {
+  --bg: #fdf6ef;
+  --float: #fdf6ef;
+  --p-deep: #fce8d9;
+  --fill: rgba(184, 78, 21, 0.101);
+  --fill-solid: #f6e5d9;
+  --surface2: #f4dac8;
+  --sel: #fbd5b7;
+  --ink: #2a1f18;
+  --muted: #67503e;
+  --line2: #dac0ae;
+  --outline: #90745f;
+  --accent: #a04310;
+  --on-accent: #fdf6ef;
+  --danger: #ae123e;
+  --on-danger: #fdf6ef;
+  --danger-bg: #fbe8e6;
+  --success: #1c6034;
+  --warn: #e0a526;
+  --soft: rgba(109, 55, 17, 0.11);
+  --mid: rgba(109, 55, 17, 0.19);
+  --l1: rgba(109, 55, 17, 0.17);
+  --sh: rgba(109, 55, 17, 0.1);
+  --sh2: rgba(109, 55, 17, 0.24);
+  --backdrop: rgba(42, 31, 24, 0.34);
+}
+/* 937 green, dark */
+[data-theme="937-dark"] {
+  --bg: #15190c;
+  --float: #262b1b;
+  --p-deep: #212810;
+  --fill: rgba(150, 164, 131, 0.101);
+  --fill-solid: #222718;
+  --surface2: #333a25;
+  --sel: #3e4923;
+  --ink: #eef1e9;
+  --muted: #bac1ae;
+  --line2: #4c533b;
+  --outline: #828a70;
+  --accent: #b7d36b;
+  --on-accent: #14180d;
+  --danger: #ff9696;
+  --on-danger: #15190c;
+  --danger-bg: #43282f;
+  --success: #50fa7b;
+  --warn: #f7b955;
+  --soft: rgba(205, 213, 187, 0.1);
+  --mid: rgba(205, 213, 187, 0.2);
+  --l1: rgba(205, 213, 187, 0.17);
+  --sh: rgba(0, 0, 0, 0.34);
+  --sh2: rgba(0, 0, 0, 0.5);
+  --backdrop: rgba(0, 0, 0, 0.6);
+}
+/* 797 blue, dark */
+[data-theme="797-dark"] {
+  --bg: #0e1727;
+  --float: #1d283c;
+  --p-deep: #15243f;
+  --fill: rgba(133, 152, 197, 0.101);
+  --fill-solid: #1a2437;
+  --surface2: #283751;
+  --sel: #2b436f;
+  --ink: #ebf0f7;
+  --muted: #b1bed7;
+  --line2: #3f506e;
+  --outline: #7487a8;
+  --accent: #8fb6fc;
+  --on-accent: #0e1624;
+  --danger: #ff9696;
+  --on-danger: #0e1727;
+  --danger-bg: #43282f;
+  --success: #50fa7b;
+  --warn: #f1c453;
+  --soft: rgba(191, 210, 243, 0.1);
+  --mid: rgba(191, 210, 243, 0.2);
+  --l1: rgba(191, 210, 243, 0.17);
+  --sh: rgba(0, 0, 0, 0.34);
+  --sh2: rgba(0, 0, 0, 0.5);
+  --backdrop: rgba(0, 0, 0, 0.6);
+}
+/* 550 violet, dark */
+[data-theme="550-dark"] {
+  --bg: #171425;
+  --float: #29253b;
+  --p-deep: #271e3d;
+  --fill: rgba(162, 149, 195, 0.101);
+  --fill-solid: #252135;
+  --surface2: #38324e;
+  --sel: #48396a;
+  --ink: #efeef7;
+  --muted: #bdbad5;
+  --line2: #4f4b6c;
+  --outline: #8481a6;
+  --accent: #c4a0fa;
+  --on-accent: #1d1e27;
+  --danger: #ff9696;
+  --on-danger: #171425;
+  --danger-bg: #43282f;
+  --success: #50fa7b;
+  --warn: #f1c453;
+  --soft: rgba(200, 206, 244, 0.1);
+  --mid: rgba(200, 206, 244, 0.2);
+  --l1: rgba(200, 206, 244, 0.17);
+  --sh: rgba(0, 0, 0, 0.34);
+  --sh2: rgba(0, 0, 0, 0.5);
+  --backdrop: rgba(0, 0, 0, 0.6);
+}
+/* 3350 rose, dark */
+[data-theme="3350-dark"] {
+  --bg: #211218;
+  --float: #352229;
+  --p-deep: #351b26;
+  --fill: rgba(182, 137, 153, 0.101);
+  --fill-solid: #301e25;
+  --surface2: #472e38;
+  --sel: #5f3446;
+  --ink: #f6edf0;
+  --muted: #cfb6bf;
+  --line2: #634651;
+  --outline: #9c7c88;
+  --accent: #f59ac5;
+  --on-accent: #1f1117;
+  --danger: #ff9a80;
+  --on-danger: #211218;
+  --danger-bg: #43282f;
+  --success: #50fa7b;
+  --warn: #f1c453;
+  --soft: rgba(231, 199, 211, 0.1);
+  --mid: rgba(231, 199, 211, 0.2);
+  --l1: rgba(231, 199, 211, 0.17);
+  --sh: rgba(0, 0, 0, 0.34);
+  --sh2: rgba(0, 0, 0, 0.5);
+  --backdrop: rgba(0, 0, 0, 0.6);
+}
+/* 900 orange, dark */
+[data-theme="900-dark"] {
+  --bg: #1f140e;
+  --float: #32251d;
+  --p-deep: #322014;
+  --fill: rgba(180, 149, 133, 0.101);
+  --fill-solid: #2e211a;
+  --surface2: #443228;
+  --sel: #593c2a;
+  --ink: #f6ede9;
+  --muted: #cbbab0;
+  --line2: #5f4b3f;
+  --outline: #988174;
+  --accent: #f8a461;
+  --on-accent: #1d140e;
+  --danger: #ff98a6;
+  --on-danger: #1f140e;
+  --danger-bg: #43282f;
+  --success: #50fa7b;
+  --warn: #f7dc5a;
+  --soft: rgba(226, 204, 191, 0.1);
+  --mid: rgba(226, 204, 191, 0.2);
+  --l1: rgba(226, 204, 191, 0.17);
+  --sh: rgba(0, 0, 0, 0.34);
+  --sh2: rgba(0, 0, 0, 0.5);
+  --backdrop: rgba(0, 0, 0, 0.6);
+}
+
+/* made of the colours above, the same rule in every look */
+:root,
+[data-theme] {
+  color-scheme: light;
+  --panel: var(--bg); /* a side panel */
+  --field: var(--fill); /* a field, a chip at rest; on a soft ground they take --bg */
+  --hover: var(--soft); /* a row under the pointer */
+  --edge: color-mix(in srgb, var(--ink) 22%, transparent); /* outline of colour samples and key icons: visible around white and around black, in any look */
+  --cloth: color-mix(in srgb, var(--surface2) 80%, var(--bg)); /* fabric without a colour of its own */
+  --muted-on-sel: color-mix(in srgb, var(--ink) 38%, var(--muted)); /* quiet words on the chosen tint */
+  --accent-on-paper: var(--accent); /* on white paper: a stitch's drawing */
+  --on-warn: #2b2010;
+
+  --shadow-card: 0 0 0 1px var(--soft), 0 10px 20px -12px var(--sh2); /* pictures */
+  --shadow-lift: 0 0 0 1px var(--mid), 0 18px 26px -14px var(--sh2); /* a picture under the mouse */
+  --shadow-float: 0 0 0 1px var(--soft), 0 2px 4px var(--sh), 0 16px 32px -14px var(--sh2); /* menus, pop-ups, toasts, a row being moved */
+  --shadow-dialog: 0 0 0 1px var(--mid), 0 4px 10px var(--sh), 0 28px 60px -18px var(--sh2); /* dialogs, sheets */
+  --shadow-panel: 0 0 0 1px var(--soft), 10px 0 26px -18px var(--sh2); /* the side panel on the left */
+  --shadow-panel-right: 0 0 0 1px var(--soft), -10px 0 26px -18px var(--sh2);
+
+  /* the page's one gradient, round the logo: every page but the editor */
+  --page-ground: radial-gradient(1080px 300px at 0 0, color-mix(in oklab, var(--p-deep) 100%, transparent) 0%, color-mix(in oklab, var(--p-deep) 95%, transparent) 22%, color-mix(in oklab, var(--p-deep) 78%, transparent) 38%, color-mix(in oklab, var(--p-deep) 52%, transparent) 52%, color-mix(in oklab, var(--p-deep) 27%, transparent) 66%, color-mix(in oklab, var(--p-deep) 10%, transparent) 80%, color-mix(in oklab, var(--p-deep) 2.5%, transparent) 91%, transparent), radial-gradient(680px 1080px at 0 0, color-mix(in oklab, var(--p-deep) 92%, transparent) 0%, color-mix(in oklab, var(--p-deep) 87.4%, transparent) 22%, color-mix(in oklab, var(--p-deep) 71.8%, transparent) 38%, color-mix(in oklab, var(--p-deep) 47.8%, transparent) 52%, color-mix(in oklab, var(--p-deep) 24.8%, transparent) 66%, color-mix(in oklab, var(--p-deep) 9.2%, transparent) 80%, color-mix(in oklab, var(--p-deep) 2.3%, transparent) 91%, transparent), var(--bg);
+
+  /* ——— the old names, for what isn't redesigned yet. New code never uses them; phase 6 deletes them ——— */
+  --surface: var(--bg); /* → --bg, a field --field */
+  --line: var(--l1); /* → --l1 */
+  --sel2: var(--soft); /* → --hover */
+  --accent2: color-mix(in srgb, var(--accent) 60%, var(--ink)); /* → --accent */
+  --chosen: var(--accent); /* → --sel */
+  --on-chosen: var(--on-accent); /* → --ink */
+  --strong: var(--ink); /* → --ink */
+  --on-strong: var(--bg); /* → --bg */
+  --meter: var(--accent); /* → --accent */
+  --meter-soft: color-mix(in srgb, var(--accent) 40%, var(--bg));
+  --stage: var(--bg); /* → --bg */
+  --warn-bg: var(--fill-solid); /* → --fill */
+  --warn-line: var(--mid); /* → --mid */
+  --success-bg: color-mix(in srgb, var(--success) 8%, var(--bg));
+  --shadow: 0 2px 4px var(--sh), 0 16px 32px -14px var(--sh2); /* → --shadow-float, --shadow-card */
+  --shadow-raised: 0 1px 3px var(--sh2);
+  --shadow-lg: var(--shadow-dialog); /* → --shadow-dialog */
+}
+/* the dark ones: what floats and the side panel are a step lighter than the page */
+[data-theme$="-dark"] {
+  color-scheme: dark;
+  --panel: var(--float);
+  --edge: color-mix(in srgb, var(--ink) 38%, transparent);
+  /* symbols are drawn light here: a hand-drawn symbol's cut-out shows dark */
+  --cut-out: var(--bg);
+}
+/* …and on white paper a dark look draws with its light accent */
+[data-theme="937-dark"] {
+  --accent-on-paper: #466710;
+}
+[data-theme="797-dark"] {
+  --accent-on-paper: #17419f;
+}
+[data-theme="550-dark"] {
+  --accent-on-paper: #6530ac;
+}
+[data-theme="3350-dark"] {
+  --accent-on-paper: #a32a60;
+}
+[data-theme="900-dark"] {
+  --accent-on-paper: #a04310;
+}
+
+:root {
+  /* type by role: `font: var(--type-page); letter-spacing: var(--track-page)`. One role, one size, on every page */
+  --font: var(--font-fixel), "Fixel fallback", system-ui, sans-serif;
+  --type-number: 700 44px/1 var(--font); /* the number a page is about, one on a page; its % is .58 of it */
+  --type-page: 700 34px/1.1 var(--font); /* the page's name */
+  --type-chosen: 600 26px/1.15 var(--font); /* what is chosen in a list, in its panel */
+  --type-section: 650 22px/1.2 var(--font); /* a section of a page, the head of its list, the other numbers */
+  --type-dialog: 600 19px/1.2 var(--font);
+  --type-group: 600 17px/1.36 var(--font); /* a group in a list, a section inside a ground or a dialog, tabs of a page */
+  --type-name: 600 16px/1.3 var(--font); /* a design or a project in a row */
+  --type-body: 400 15px/1.36 var(--font); /* text, controls, fields */
+  --type-control: 550 14px/1.36 var(--font); /* small controls */
+  --type-note: 400 13px/1.36 var(--font); /* second lines, hints */
+  --type-caption: 400 12px/1.36 var(--font); /* heads of columns; nothing is smaller */
+  --track-number: -0.035em;
+  --track-page: -0.024em;
+  --track-chosen: -0.018em;
+  --track-section: -0.016em;
+  --track-dialog: -0.012em;
+  --track-group: -0.008em;
+  /* the old names of the font (phase 6 deletes them); the name пташечка keeps its own, --font-brand, and the chart's
+     letters and signs theirs, --font-chart: a symbol looks the same on screen, in the key and in the PDF */
+  --font-sans: var(--font);
+  --font-serif: var(--font);
+  --font-body: var(--font);
+  --font-heading: var(--font);
+
+  --space-1: 4px; /* a label and its field */
+  --space-2: 8px; /* buttons side by side */
+  --space-3: 12px; /* an icon and its words */
+  --space-4: 16px; /* small gaps */
+  --space-5: 24px; /* inside a dialog */
+  --section-before: 44px; /* much air before a section, little after its name */
+  --section-after: 12px;
+  --panel-pad: 20px; /* from a side panel's line to its text, and between its parts */
+  --focus-gap: 56px; /* between two focus cards */
+  --page-margin: 48px;
   --space-touch: 12px; /* the least gap between two touch targets */
+
+  --radius-sm: 6px; /* a checkbox, a colour's sample */
+  --radius-btn-sm: 9px; /* a small button */
+  --radius: 10px; /* fields, icon buttons */
+  --radius-btn: 11px; /* buttons */
+  --radius-float: 12px; /* menus, toasts, notices */
+  --radius-ground: 14px; /* soft grounds, side panels, every touch control */
+  --radius-lg: 16px; /* pictures, dialogs */
+  --radius-sheet: 20px; /* the top of a sheet */
+  --radius-pill: 999px; /* chips, amounts, switches */
+
+  --control-sm: 30px; /* dense places, laptop only */
+  --control-md: 34px;
+  --control-lg: 48px; /* a touch target: phones and tablets, nothing smaller */
+  --icon-sm: 16px; /* carets, in small text */
+  --icon: 18px; /* controls, the sign of a section */
+  --icon-lg: 22px; /* touch and navigation */
+
   --safe-top: env(safe-area-inset-top, 0px); /* a notch, a status bar, the gesture bar */
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --screen-h: 100vh; /* the visible height, under the browser's bars where 100dvh is known */
+
   /* motion (B64: defined; used by the kit's own parts; B65 rolls them out) */
   --dur-fast: 120ms;
   --dur-base: 200ms;
   --dur-slow: 320ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --font-body: var(--font-sans), system-ui, sans-serif;
-  --font-heading: var(--font-serif), serif;
-  color-scheme: light;
+}
+
+@media (max-width: 919px) {
+  :root {
+    --page-margin: 24px;
+  }
+}
+
+/* phone and tablet: larger words (a field under 16 px makes an iPhone zoom in), one gradient, smaller */
+html[data-form="phone"],
+html[data-form="tablet"] {
+  --type-page: 700 28px/1.1 var(--font);
+  --type-chosen: 600 24px/1.15 var(--font);
+  --type-section: 650 20px/1.2 var(--font);
+  --type-dialog: 600 18px/1.2 var(--font);
+  --type-group: 600 18px/1.36 var(--font);
+  --type-body: 400 16px/1.36 var(--font);
+  --type-control: 550 16px/1.36 var(--font);
+  --type-note: 400 14px/1.36 var(--font);
+  --type-caption: 500 13px/1.36 var(--font);
+  --track-page: -0.022em;
+  --track-section: -0.014em;
+  --icon: 20px;
+  --page-ground: radial-gradient(420px 230px at 0 0, color-mix(in oklab, var(--p-deep) 100%, transparent) 0%, color-mix(in oklab, var(--p-deep) 95%, transparent) 22%, color-mix(in oklab, var(--p-deep) 78%, transparent) 38%, color-mix(in oklab, var(--p-deep) 52%, transparent) 52%, color-mix(in oklab, var(--p-deep) 27%, transparent) 66%, color-mix(in oklab, var(--p-deep) 10%, transparent) 80%, color-mix(in oklab, var(--p-deep) 2.5%, transparent) 91%, transparent), var(--bg);
+}
+html[data-form="phone"] {
+  --page-margin: 16px;
+}
+html[data-form="tablet"] {
+  --page-margin: 24px;
+}
+
+/* Fixel's place while it loads: Arial with its widths and heights (measured on the app's own texts), so nothing moves */
+@font-face {
+  font-family: "Fixel fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 104.8%;
+  ascent-override: 92.5%;
+  descent-override: 29.1%;
+  line-gap-override: 0%;
 }
 
 @supports (height: 100dvh) {
   :root {
     --screen-h: 100dvh;
   }
-}
-
-:root[data-theme="olive"] {
-  --bg: #eef0e5;
-  --panel: #f7f8f0;
-  --surface2: #e8ebdb;
-  --ink: #252a1d;
-  --muted: #6a705b;
-  --line: #dce0cc;
-  --line2: #c4cab0;
-  --accent: #56682a;
-  --accent2: #7a4a2a;
-  --stage: #e2e6d3;
-  --shadow: 0 1px 2px rgba(40, 50, 20, 0.08), 0 4px 16px rgba(40, 50, 20, 0.06);
-}
-
-:root[data-theme="royal"] {
-  --bg: #eceff5;
-  --panel: #f6f8fc;
-  --surface2: #e3e8f2;
-  --ink: #1e2330;
-  --muted: #626a7e;
-  --line: #d8deea;
-  --line2: #bec7d9;
-  --accent: #2a4c9c;
-  --accent2: #2f6b62;
-  --stage: #dfe4ee;
-  --shadow: 0 1px 2px rgba(20, 30, 60, 0.08), 0 4px 16px rgba(20, 30, 60, 0.06);
-}
-
-:root[data-theme="rose"] {
-  --bg: #f6edf0;
-  --panel: #fcf7f9;
-  --surface2: #f1e3e8;
-  --ink: #2d2228;
-  --muted: #7b6770;
-  --line: #ebd9e0;
-  --line2: #d8c0ca;
-  --accent: #b03a6c;
-  --accent2: #2f5d62;
-  --stage: #ecdfe5;
-  --shadow: 0 1px 2px rgba(60, 20, 40, 0.08), 0 4px 16px rgba(60, 20, 40, 0.06);
-}
-
-/* bluish dark, after the Dracula colour scheme */
-:root[data-theme="dark"] {
-  --bg: #21222c;
-  --panel: #282a36;
-  --surface: #323445;
-  --surface2: #2f3140;
-  --ink: #f2f2ec;
-  --muted: #9aa1c4;
-  --line: #3a3d50;
-  --line2: #4e5270;
-  --edge: color-mix(in srgb, var(--ink) 38%, transparent);
-  --accent: #bd93f9;
-  --on-accent: #1d1e27;
-  --strong: #6272a4;
-  --on-strong: #fff;
-  --accent2: #8be9fd;
-  --sel: color-mix(in srgb, var(--accent) 16%, var(--panel));
-  --sel2: color-mix(in srgb, var(--accent) 10%, var(--panel));
-  --warn-bg: #3b3527;
-  --warn-line: #8a7643;
-  --warn: #f1c453;
-  --danger: #ff6e6e;
-  --danger-bg: #43282f;
-  --on-danger: #1d1e27;
-  --success: #50fa7b;
-  --shadow-raised: 0 1px 3px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.6);
-  --backdrop: rgba(0, 0, 0, 0.55);
-  --stage: #1a1b22;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.3);
-  /* symbols are drawn light here: a hand-drawn symbol's cut-out shows dark */
-  --cut-out: var(--bg);
-  color-scheme: dark;
-}
-
-/* DMC 310 · Black: true black, monochrome — white is the accent */
-:root[data-theme="black"] {
-  --bg: #000000;
-  --panel: #0b0b0b;
-  --surface: #161616;
-  --surface2: #121212;
-  --ink: #f5f5f5;
-  --muted: #9c9c9c;
-  --line: #262626;
-  --line2: #3d3d3d;
-  --edge: color-mix(in srgb, var(--ink) 38%, transparent);
-  --accent: #f5f5f5;
-  --on-accent: #000000;
-  --canvas-accent: #111111;
-  --strong: #5a5a5a;
-  --on-strong: #fff;
-  --accent2: #d0d0d0;
-  --sel: color-mix(in srgb, var(--accent) 14%, var(--panel));
-  --sel2: color-mix(in srgb, var(--accent) 8%, var(--panel));
-  --warn-bg: #2b2716;
-  --warn-line: #7a6a3a;
-  --warn: #e8c15a;
-  --danger: #ff6e6e;
-  --danger-bg: #3a1f22;
-  --on-danger: #000000;
-  --success: #4ade80;
-  --shadow-raised: 0 1px 3px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.6);
-  --backdrop: rgba(0, 0, 0, 0.7);
-  --stage: #000000;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 4px 16px rgba(0, 0, 0, 0.6);
-  --cut-out: var(--bg);
-  color-scheme: dark;
 }
 
 /* motion tokens: no movement for those who asked their system for less */
@@ -211,11 +491,17 @@ body {
 }
 
 body {
-  font-family: var(--font-body);
+  font: var(--type-body);
+  font-variant-numeric: tabular-nums lining-nums;
+  -webkit-font-smoothing: antialiased;
   color: var(--ink);
   background: var(--bg);
-  font-size: 14px;
   overflow: hidden;
+}
+/* no word left alone on the last line */
+p,
+li {
+  text-wrap-style: pretty;
 }
 
 button,

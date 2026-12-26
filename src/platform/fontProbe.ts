@@ -40,8 +40,8 @@ export function usableSymbols(list: readonly string[], fontFamily: string): stri
   }
 }
 
-/** The canvas font-family for the app's body font (next/font gives it a generated name). */
-export function bodyFontFamily(): string {
-  const v = getComputedStyle(document.documentElement).getPropertyValue("--font-sans").trim();
+/** The font of the chart's letters and signs (next/font gives it a generated name): not the interface's, so a chart keeps its symbols. */
+export function chartFontFamily(): string {
+  const v = getComputedStyle(document.documentElement).getPropertyValue("--font-chart").trim();
   return v ? `${v}, system-ui, sans-serif` : "system-ui, sans-serif";
 }

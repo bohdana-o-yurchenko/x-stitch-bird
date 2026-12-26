@@ -446,7 +446,7 @@ and a button in a view (3); nothing between or below changes. The phone's row (`
 | Who may open a page; what a plan allows | `core/nav/pages.ts`; `core/access/access.ts` |
 | What the sync status says | `ui/common/useSync.ts`, `ui/common/SyncStatusView.tsx` |
 | Signing in and out | `ui/account/useSession.ts`, `ui/account/useSignOut.ts` |
-| A colour, radius or duration of the interface | `app/globals.css`; themes `ui/theme/appTheme.ts` |
+| A colour, radius or duration of the interface | `app/globals.css`; the ten looks `core/looks.ts`, `ui/theme/appTheme.ts` |
 | A help answer, a tip | `ui/help/content.en.ts` and its `uk` twin; `core/tips/tips.ts` |
 
 ---

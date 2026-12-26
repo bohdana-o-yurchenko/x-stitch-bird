@@ -707,31 +707,86 @@ test("puts a reference image behind the chart and keeps it after a reload", asyn
 });
 
 test("the theme is picked in the menu, applies at once and stays after a reload", async ({ page }) => {
-  const html = page.locator("html");
+  const html = page.locator("html"), floss = (name: string) => page.getByRole("radio", { name, exact: true });
   await expect(html).not.toHaveAttribute("data-theme");
   await openAppMenu(page);
-  await page.getByRole("radio", { name: "550", exact: true }).click();
-  await expect(html).toHaveAttribute("data-theme", "dark");
-  await expect(page.getByRole("radio", { name: "550", exact: true })).toHaveAttribute("aria-checked", "true");
+  await expect(floss("937")).toHaveAttribute("aria-checked", "true");
+  await expect(floss("Light (B5200)")).toHaveAttribute("aria-checked", "true");
+  // two choices: a colour keeps light or dark, light or dark keeps the colour
+  await floss("550").click();
+  await expect(html).toHaveAttribute("data-theme", "550-light");
+  await floss("Dark (310)").click();
+  await expect(html).toHaveAttribute("data-theme", "550-dark");
+  await expect(floss("550")).toHaveAttribute("aria-checked", "true");
   // the chart around the fabric follows; floss colours are data and don't
-  await expect.poll(() => editorState<string>(page, "(ed) => ed.theme.stageBackground")).toBe("#1a1b22");
+  await expect.poll(() => editorState<string>(page, "(ed) => ed.theme.stageBackground")).toBe("#171425");
   await page.reload();
-  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(html).toHaveAttribute("data-theme", "550-dark");
   await openAppMenu(page);
-  await page.getByRole("radio", { name: "797", exact: true }).click();
-  await expect(html).toHaveAttribute("data-theme", "royal");
+  await floss("797").click();
+  await expect(html).toHaveAttribute("data-theme", "797-dark");
+});
+
+test("a theme of the version before is read as its new one, and an old tab still open can't undo the choice", async ({ page }) => {
+  const html = page.locator("html"), store = (theme: string) => page.evaluate((v) => localStorage.setItem("xbird.theme", v), theme);
+  await store("terracotta");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "900-light");
+  await openAppMenu(page);
+  await page.getByRole("radio", { name: "3350", exact: true }).click();
+  await page.getByRole("radio", { name: "Dark (310)" }).click();
+  // the old version saves "terracotta" each time it draws, over anything it doesn't know
+  await store("terracotta");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "3350-dark");
+  await store("olive");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "3350-dark");
+});
+
+test("the chart is the same in all ten looks: fabric, floss, symbols and grid", async ({ page }) => {
+  test.slow();
+  await page.mouse.move(2, 2);
+  // what lies inside the fabric
+  const chart = () => page.evaluate(async () => {
+    const ed = window.__xbird!;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const c = document.querySelector<HTMLCanvasElement>("[data-testid=chart]")!, k = c.width / c.clientWidth;
+    // the fabric starts after the rulers (26 px)
+    const { zoom } = ed.state.viewport, offX = ed.state.viewport.offX + 26, offY = ed.state.viewport.offY + 26, { w, h } = ed.doc;
+    const x = Math.max(offX, 40), y = Math.max(offY, 40), right = Math.min(offX + w * zoom, c.clientWidth - 40), bottom = Math.min(offY + h * zoom, c.clientHeight - 40);
+    const d = c.getContext("2d")!.getImageData(Math.ceil((x + 4) * k), Math.ceil((y + 4) * k), Math.floor((right - x - 8) * k), Math.floor((bottom - y - 8) * k)).data;
+    let hash = 0;
+    const seen = new Set<number>();
+    for (let i = 0; i < d.length; i += 4) {
+      const v = (d[i]! << 16) | (d[i + 1]! << 8) | d[i + 2]!;
+      hash = (hash * 31 + v) | 0;
+      seen.add(v);
+    }
+    return { hash, size: d.length, colours: seen.size > 5 };
+  });
+  const first = await chart();
+  expect(first.colours).toBe(true);
+  for (const look of ["797-light", "550-light", "3350-light", "900-light", "937-dark", "797-dark", "550-dark", "3350-dark", "900-dark"]) {
+    await page.evaluate((v) => {
+      document.documentElement.dataset.theme = v;
+      (window.__xbird as unknown as { refreshChrome(): void }).refreshChrome();
+    }, look);
+    expect(await chart(), look).toEqual(first);
+  }
 });
 
 test("switching the language keeps the theme, without reloading the page", async ({ page }) => {
   await openAppMenu(page);
   await page.getByRole("radio", { name: "550", exact: true }).click();
+  await page.getByRole("radio", { name: "Dark (310)" }).click();
   await page.keyboard.press("Escape");
   await page.evaluate(() => ((window as unknown as { stillHere: boolean }).stillHere = true));
   await openAppMenu(page);
   await page.getByTestId("language").getByRole("radio", { name: "Українська" }).click();
   await expect(page).toHaveURL(/\/uk\/editor$/);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect.poll(() => editorState<string>(page, "(ed) => ed.theme.stageBackground")).toBe("#1a1b22");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "550-dark");
+  await expect.poll(() => editorState<string>(page, "(ed) => ed.theme.stageBackground")).toBe("#171425");
   expect(await page.evaluate(() => (window as unknown as { stillHere?: boolean }).stillHere)).toBe(true);
   await openAppMenu(page);
   await expect(page.getByRole("radio", { name: "550", exact: true })).toHaveAttribute("aria-checked", "true");
@@ -746,6 +801,7 @@ test("key form icons stay visible: white floss on a contrasting tile, line style
     });
   await openAppMenu(page);
   await page.getByRole("radio", { name: "550", exact: true }).click();
+  await page.getByRole("radio", { name: "Dark (310)" }).click();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   const form = page.getByTestId("key-form"), search = form.getByRole("textbox").first();

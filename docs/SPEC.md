@@ -709,7 +709,7 @@ and `patternMeta` (id → name, size, date, designer — what My patterns lists 
 
 *New app — localStorage keys in use (2026-11-30):* `stitchwork.current` (draft copy), `stitchwork.editedPattern`
 (§15.25), `stitchwork.guideSeen`, `stitchwork.tipSeen.<tour>`, `stitchwork.seenVersion` (§9.8–9.9),
-`stitchwork.theme` (§15.18), `stitchwork.toolbar` (§15.25), `stitchwork.sideWidth` (§4.2), `stitchwork.panelSections`,
+`stitchwork.theme`, now `xbird.look` (§15.18), `stitchwork.toolbar` (§15.25), `stitchwork.sideWidth` (§4.2), `stitchwork.panelSections`,
 `stitchwork.openSection`, `stitchwork.sectionHeight` (§15.32), `stitchwork.keyView` (§7.1), `stitchwork.checks`
 (§15.4), `stitchwork.autofillView` (§15.11), `stitchwork.printOptions` (§15.10c), `stitchwork.patternsView`
 (§15.36), `stitchwork.largePhotoOk` (§15.33), `stitchwork.pictureSync`, `stitchwork.accountRevs` (§15.33–15.34),
@@ -1776,22 +1776,20 @@ like highlighting: not saved, not in exports or undo; works together with highli
   page never asks "leave with unsaved changes?" over it, and closing the page doesn't rush it up (a save still on its
   way would keep the window as the editor — §15.34). Reopened, the draft brings it back.
 
-### 15.18 Colour themes (implemented 2026-11-15)
+### 15.18 Colour themes (implemented 2026-11-15; ten looks since 2026-12-26)
 
-- **☰ ▸ Theme**: a row of five two-tone dots (accent on the theme's shade) — Terracotta (default, warm beige),
-  Olive (sage), Royal blue (cool grey-blue), Rose (blush) — all light, each with its own tinted background, panels,
-  lines and stage — and Dark (bluish, after the Dracula colour scheme). Picking one applies at once and keeps the
-  menu open.
-- **Named after DMC floss** (2026-11-16, a small easter egg): each dot's tooltip is just the floss number, the same
-  in both languages — stitchers know them: 3830 (Terra Cotta), 937 (Avocado Green Medium), 797 (Royal Blue), 3350
-  (Dusty Rose Ultra Dark), 550 (Violet Very Dark, the dark one) — the flosses nearest each theme's colour (Royal
-  Blue for its name). The theme ids stay `terracotta`, `olive`, `royal`, `rose`, `dark`, so saved choices keep working.
-- **310** (DMC Black; `black`, 2026-11-16): a sixth, true black theme — black background and stage, near-black
-  panels, white text and a white accent, monochrome. The chart's own marks (hover square, frames, Autofill) can't be
-  white on the fabric, so the theme sets `--canvas-accent` (near-black) for the canvas.
-- Remembered per browser (`localStorage` `stitchwork.theme`), applied before the first paint so nothing flashes.
-- Only the interface is themed: panels, menus, buttons, the stage around the fabric and the rulers. The chart itself
-  — fabric colour, floss and bead colours, symbols, grid — stays exactly the same, so what you see is what you stitch.
+- **☰ ▸ Theme** is two choices: light or dark, named by two flosses (B5200 Snow White, 310 Black), and one of five
+  colours, each named by its floss number in both languages: 937 (green), 797 (blue), 550 (violet), 3350 (rose),
+  900 (orange). Changing one keeps the other. Picking applies at once and keeps the menu open. Nothing chosen: 937, light.
+- A look is only its colours (`src/app/globals.css`); words are at least 4.5 : 1 on every ground and the edges of
+  controls 3 : 1, in all ten (`src/ui/theme/looks.test.ts`).
+- Remembered per browser (`xbird.look`: `937-light` … `900-dark`), applied before the first paint so nothing flashes.
+- **The themes before** (`xbird.theme`) are read while there is no `look`: `terracotta` → 900 light, `olive` → 937 light,
+  `royal` → 797 light, `rose` → 3350 light, `dark` → 550 dark, `black` → 797 dark. The old key is never written: a tab
+  of the old version still open saves `terracotta` over any value it doesn't know, so the choice has a key of its own.
+- Only the interface is themed: panels, menus, buttons, the stage around the fabric, the rulers and the marks. The chart
+  itself — fabric colour, floss and bead colours, symbols, grid — stays exactly the same, so what you see is what you
+  stitch. Its letters and signs keep their own font (DM Sans, `--font-chart`), as in the PDF; the interface is in Fixel.
 - Exported PNGs don't depend on the theme.
 
 ### 15.19 Intended fabric: name, type, count — the base and count are built (§15.67); real fabrics: BACKLOG
@@ -2400,11 +2398,11 @@ chart whose picture can't be loaded is drawn again once, not over and over.
 ### 15.50 Installing пташечка as an app, on laptops (2026-11-18)
 - **Manifest per language**: `/[locale]/manifest.webmanifest` (`src/ui/install/manifest.ts`), linked from the
   layout's metadata. One app (`id: "/"`) whichever it was installed from; it opens in that language (`start_url`
-  `/uk` or `/en` — `/` would always be Ukrainian). Own window (`standalone`), the terracotta background, icons
+  `/uk` or `/en` — `/` would always be Ukrainian). Own window (`standalone`), the default theme's background, icons
   192 / 512 and a maskable 512 (the bird smaller, on the background — the plain one's beak and tail reach the edges),
   `src/app/apple-icon.png` for Safari; drawn from `src/app/icon.svg` by `scripts/app-icons.mjs`. Shortcuts on the
   app icon: New pattern (`?new=1`), My patterns.
-- **Title bar follows the theme**: `applyTheme` sets `<meta name="theme-color">` to the theme's `--bg`.
+- **Title bar follows the theme**: `applyLook` sets `<meta name="theme-color">` to the look's `--bg`.
 - **☰ ▸ Install the app…** (editor and the other pages), only on laptops (fine pointer, hover, ≥ 1024 px wide) and
   not in the app's own window: Chrome / Edge with their prompt kept (an inline head script catches it — it comes once,
   maybe before ☰ exists) — the dialog's **Install** shows it; without it (used already), the dialog points at the

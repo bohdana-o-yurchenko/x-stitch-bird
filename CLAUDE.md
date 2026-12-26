@@ -110,8 +110,8 @@ API conventions: `size?: "sm" | "md"` (sm = editor side panel, dense rows; md = 
 `onChange(value)` (the value, not the event), `label` → name / `aria-label`, `testId` → `data-testid`, `disabled`,
 `error`; `className` for layout only (margin, width, grid place) — never colour, border or radius.
 
-**Tokens** (`src/app/globals.css`; these are today's values, the redesign's are in `DESIGN.md`): radius `--radius-sm` 6 (inputs, small buttons) · `--radius` 8 · `--radius-lg` 12
-(cards, dialogs); control height `--control-sm` 28 · `--control-md` 32; motion `--dur-fast` / `--dur-base` / `--dur-slow`,
+**Tokens** (`src/app/globals.css`, from `DESIGN.md`): type by role `font: var(--type-…)`; radius `--radius-sm` 6 · `--radius` 10 (fields) · `--radius-btn` 11 · `--radius-lg` 16
+(pictures, dialogs); control height `--control-sm` 30 · `--control-md` 34 · `--control-lg` 48; its "old names" block is for old pages only; motion `--dur-fast` / `--dur-base` / `--dur-slow`,
 `--ease-out`, `--ease-in-out`. No new hard-coded radii, heights or durations.
 
 **Same wording for the same thing**: a search box says *Search ‹what's listed›* (`common.searchFor.*`; what can be typed
