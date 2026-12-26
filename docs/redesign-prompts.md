@@ -156,9 +156,11 @@ Put today's Button there as the first example.
 ```
 
 ```text
-3.4a  Icon (first: three sizes, the new signs, one meaning each) · Spinner · Button · IconButton · Chip · Tag · Swatch.
+3.4a  Done 2026-12-26 (`76807ae`…`9391dbf`).
+      Icon (first: three sizes, the new signs, one meaning each) · Spinner · Button · IconButton · Chip · Tag · Swatch.
       Button: default and ghost become soft; primary stays one in a place. IconButton: five kinds become one square in 30, 34, 48.
-3.4b  TextField (one frame for seven fields) · Field · Stepper (takes in BuyStepper) · Calendar · KeyIcon · Check (three into one) · Tabs (takes in ButtonGroup, Tabs, ViewSwitch and
+3.4b  Done 2026-12-26 (`2eee1fc`…`2cb3a5e`): laptop e2e 359 and offline 14, mobile build 100. The person has not looked yet.
+      TextField (one frame for seven fields) · Field · Stepper (takes in BuyStepper) · Calendar · KeyIcon · Check (three into one) · Tabs (takes in ButtonGroup, Tabs, ViewSwitch and
       their 8 looks) · Choices · SourcePick · Choice.
       → The person looks at /dev/parts.
 3.5a  Tooltip · HelpLink · Popover · Menu · MoreMenu (only the ⋯ and its frame; the items stay in the hooks) · Dialog (Modal; takes in RoomDialog's frame) · Sheet (Drawer goes) · Toast.

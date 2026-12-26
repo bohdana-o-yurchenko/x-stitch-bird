@@ -153,7 +153,7 @@ In order; laptop and touch, all states, with motion. **One session at a time**: 
 - **3.3** ~~A page of parts~~ Done 2026-12-26: `/dev/parts`, only in development and tests: each part in the states of its `…-states` board, in all ten looks. A picture test per part.
   Two guards: every part of the canvas is on that page or named as one page's own (`ui/parts.json`); raw `<button>` outside the kit (79 in 45 files; the 103 in 59 counted before had
   the kit's own 24 in them) may only go down.
-- **3.4 Kit, controls.** Bold = not shared in the code today. The order is by need: no part waits for a later one.
+- **3.4** ~~Kit, controls~~ Done 2026-12-26, all 17 on `/dev/parts`; raw `<button>` outside the kit: 76 in 44 files. Bold = was not shared in the code. The order is by need: no part waits for a later one.
   - a: Icon, Spinner, Button, IconButton, Chip, Tag, Swatch
   - b: TextField (one frame for all fields), Field, Stepper, Calendar, KeyIcon, Check, Tabs, Choices, **SourcePick**, **Choice**
 - **3.5 Kit, containers**

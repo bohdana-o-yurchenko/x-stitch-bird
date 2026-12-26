@@ -20,7 +20,7 @@ Existing components keep their names in the code; new ones take the canvas's. Wh
 `common/`: AppBrand · Icon · HelpLink · Tooltip (`Tooltips`) · BrandField · InlineName · ColourCell · ColourTable · KeyIcon · BuyButtons · ReadinessStrip · SpecialDiagram · ListHead · ListRow · Tile, TopCard (`Tiles`) · UsesList · MaterialPanel · SyncBadge (`SyncStatus`) · SyncPanel · DeviceRow
 `charts/`: Graph (`Charts`: `Bars`, `ProgressLine`)
 
-Their variants differ:
+Their variants differ (Button, IconButton, Swatch, Tag: done in 3.4):
 
 | Part | Code | Canvas |
 |---|---|---|
@@ -32,6 +32,8 @@ Their variants differ:
 | Toast | ✕ on the pages only | ✕ always; an error stays |
 
 ## 2. Merge (15)
+
+Done in 3.4: Check, Tabs, TextField, Stepper.
 
 | Canvas | In the code now |
 |---|---|
@@ -109,5 +111,5 @@ Their variants differ:
 
 ## 7. Buttons made by hand
 
-79 raw `<button>` in 45 files outside the kit, each with its own CSS. Most are now a part: Button, IconButton, Chip, Tree, Zoom, HuePicker, a folding heading.
+76 raw `<button>` in 44 files outside the kit, each with its own CSS. Most are now a part: Button, IconButton, Chip, Tree, Zoom, HuePicker, a folding heading.
 By hand on purpose, as redesign-style.md §1.4 lists: the usage table, the landing, the app check's chart and steps, the choices in the key, the fold rows of the PDF chart.
