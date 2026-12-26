@@ -13,7 +13,7 @@ import { PageToast } from "../common/PageToast";
 import { RoomDialogHost } from "../common/RoomDialog";
 import { SyncStatus } from "../common/SyncStatus";
 import { useWarmAccount } from "../home/useWarmAccount";
-import { Drawer, TopBar } from "../kit";
+import { Modal, TopBar } from "../kit";
 import { PageGuard } from "../nav/PageGuard";
 import { useAfterSignIn } from "../nav/useAfterSignIn";
 import { BarSlot } from "./BarAction";
@@ -22,7 +22,7 @@ import s from "./mobile.module.css";
 
 /**
  * The phone's and tablet's frame for every page of the app (mobile plan 3.1): one column — a bar (☰, the page's title,
- * its one main action, the sync badge), the page under it, the burger's drawer over it. What the pages' frame does on a
+ * its one main action, the sync badge), the page under it, the burger's sheet over it. What the pages' frame does on a
  * laptop is done here too: the account's lists read as soon as it is known, the stitching mode, who may open the page.
  */
 export function MobileShell({ children }: { children: ReactNode }) {
@@ -52,9 +52,9 @@ export function MobileShell({ children }: { children: ReactNode }) {
         <div className={s.scroller} data-page-scroller>
           <PageGuard onSignIn={() => setSignIn(true)}>{children}</PageGuard>
         </div>
-        <Drawer open={drawer} onClose={close} label={t("mobile.menu")} testId="mobile-drawer">
+        {drawer && <Modal sheet title={t("mobile.menu")} onClose={close} testId="mobile-drawer">
           <MobileNav onSignIn={() => { setDrawerAt(null); setSignIn(true); }} />
-        </Drawer>
+        </Modal>}
         {signIn && <SignInDialog onClose={() => setSignIn(false)} onSignedIn={next.onSignedIn} returnTo={next.returnTo} />}
         <PageToast />
         <RoomDialogHost />

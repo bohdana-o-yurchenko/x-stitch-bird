@@ -51,7 +51,7 @@ export function ProjectView({ id, embedded }: { id: string; embedded?: boolean }
       <div className={s.statusRow}>
         <Select size="lg" label={t("status")} value={p.status} disabled={!canEdit} onChange={(v: Status) => v !== p.status && setStatus(v)} testId="project-status"
           options={STATUSES.map((st) => ({ value: st, label: t(`status_${st}`) }))} />
-        <ProjectMenuSection project={p} canEdit={canEdit} onNotice={setNotice} onDeleted={() => history.back()} lib={lib} patterns={patterns} touch />
+        <ProjectMenuSection project={p} canEdit={canEdit} onNotice={setNotice} onDeleted={() => history.back()} lib={lib} patterns={patterns} />
       </div>
       {p.status === "active" || p.status === "paused" || p.status === "done" ? <Progress p={p} canEdit={canEdit} /> : null}
       {ctx && (ctx.pp.extras.length > 0 || ctx.canEdit) && <ToGet p={p} extras={ctx.pp.extras} canEdit={ctx.canEdit} />}

@@ -9,7 +9,7 @@ import { requestStart } from "@/editor/startRequest";
 import type { PatternSummary } from "@/editor/types";
 import { EDITOR, useRouter } from "@/i18n/navigation";
 import { useStitchOnly } from "../account/mode";
-import { showToast } from "../common/PageToast";
+import { showError, showToast } from "../common/PageToast";
 import { ensureRoom } from "../common/RoomDialog";
 import type { MenuItem } from "../common/widgets";
 import { useImportProgress } from "./useImportProgress";
@@ -52,17 +52,17 @@ export function useProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, 
     router.push(EDITOR);
   };
   // as a design's ⋯ (SPEC §15.83): open first, what's done with it, Delete last
-  const remove: MenuItem = { label: t("delete"), onClick: () => setDialog("delete") };
+  const remove: MenuItem = { label: t("delete"), icon: "trash", danger: true, onClick: () => setDialog("delete") };
   // without Pro a project is only looked at — or deleted: one's own data is never stuck (SPEC §15.68)
   const items: MenuItem[] = !canEdit ? [remove] : [
-    ...(p.patternId && !stitchOnly && patterns?.some((x) => x.id === p.patternId) ? [{ label: t("openPatternButton"), onClick: () => void lib.openable(p.patternId!).then((ok) => (ok ? router.push({ pathname: EDITOR, query: { open: p.patternId! } }) : onNotice(tAll("home.notOnDevice")))) }, "-" as const] : []),
-    { label: t("progressFromFile"), onClick: () => void importProgress(p, onNotice) },
+    ...(p.patternId && !stitchOnly && patterns?.some((x) => x.id === p.patternId) ? [{ label: t("openPatternButton"), icon: "link" as const, onClick: () => void lib.openable(p.patternId!).then((ok) => (ok ? router.push({ pathname: EDITOR, query: { open: p.patternId! } }) : onNotice(tAll("home.notOnDevice")))) }, "-" as const] : []),
+    { label: t("progressFromFile"), icon: "clock", onClick: () => void importProgress(p, onNotice) },
     ...(!p.patternId && !p.file ? [
-      { label: p.image ? t("changePhoto") : t("addPhoto"), onClick: () => void photo() },
-      ...(p.image && !stitchOnly ? [{ label: t("chartFromPhoto"), onClick: () => void chart() }] : []),
-      ...(patterns?.length ? [{ label: t("linkPattern"), onClick: () => setDialog("link") }] : []),
-      "-" as const,
+      { label: p.image ? t("changePhoto") : t("addPhoto"), icon: "image" as const, onClick: () => void photo() },
+      ...(p.image && !stitchOnly ? [{ label: t("chartFromPhoto"), icon: "grid" as const, onClick: () => void chart() }] : []),
+      ...(patterns?.length ? [{ label: t("linkPattern"), icon: "chain" as const, onClick: () => setDialog("link") }] : []),
     ] : []),
+    "-",
     remove,
   ];
   return {
@@ -76,7 +76,7 @@ export function useProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, 
     },
     remove: async () => {
       const undo = await projectsStore.remove(p.id);
-      if (!undo) return showToast(t("notSaved"));
+      if (!undo) return showError(t("notSaved"));
       onDeleted?.();
       // Undo puts back the project and every day of its progress
       showToast(t("deletedToast", { name: p.name }), undo);

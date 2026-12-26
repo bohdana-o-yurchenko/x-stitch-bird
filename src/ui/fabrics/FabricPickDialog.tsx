@@ -13,7 +13,7 @@ export function FabricPickDialog({ help, count, current, onPick, onClose }: { /*
   const t = useTranslations("fabricsPage");
   const { pick, ...picker } = useFabricPick({ count, onPick });
   return (
-    <Modal title={t("pickTitle")} help={help} wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("use"), primary: true, disabled: !picker.picked, onClick: pick }]}>
+    <Modal icon="cloth" title={t("pickTitle")} help={help} wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("use"), primary: true, disabled: !picker.picked, onClick: pick }]}>
       <FabricPicker {...picker} current={current} />
     </Modal>
   );

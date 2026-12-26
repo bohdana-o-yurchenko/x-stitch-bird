@@ -15,10 +15,10 @@ export function PhotosDesignDialog(props: DesignDialogProps) {
   const { p, onClose } = props;
   return (
     <Modal
-      title={t("photosTitle", { name: p.name })}
+      icon="image" title={t("photosTitle", { name: p.name })}
       onClose={onClose}
       buttons={[
-        ...(list?.length ? [{ label: t("photosRemoveAll", { mb: mb(total) }), danger: true, onClick: async () => { await remove(list.map((x) => x.key)); return false as const; } }] : []),
+        ...(list?.length ? [{ label: t("photosRemoveAll", { mb: mb(total) }), onClick: async () => { await remove(list.map((x) => x.key)); return false as const; } }] : []),
         { label: t("ok"), primary: true },
       ]}
     >

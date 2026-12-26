@@ -1,7 +1,7 @@
 import type { Item } from "@/core/sync/rebase";
 import type { Problem } from "@/core/sync/store";
 import type { SyncEngine } from "@/editor/sync/engine";
-import { showToast } from "./PageToast";
+import { showError, showToast } from "./PageToast";
 import type { SyncT } from "./syncWords";
 
 /*
@@ -55,7 +55,7 @@ export function lineOf(engine: SyncEngine, t: SyncT, p: Problem, when: (at: numb
 
 /** A kept notice answered (`keep`: a conflict, with mine). After a conflict a toast says which side it is now, with Undo. */
 export async function answer(engine: SyncEngine, t: SyncT, p: Problem, failed: string, keep = false) {
-  const notSaved = () => showToast(failed);
+  const notSaved = () => showError(failed);
   const what = nameOf(engine, t, p);
   try {
     const undo = await (keep ? engine.keepProblem(p.key!) : engine.answerProblem(p.key!));

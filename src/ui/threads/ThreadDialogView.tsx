@@ -22,8 +22,8 @@ export function ThreadDialogView({ kind, brands, seriesOf, editing, onDelete, on
   return (
     <Modal
       narrow
+      icon={kind === "bead" ? "bead" : "spool"}
       title={title} help="floss#own-colours"
-      closeLabel={t("close")}
       onClose={onClose}
       onSubmit={() => void submit()}
       testId="thread-dialog"

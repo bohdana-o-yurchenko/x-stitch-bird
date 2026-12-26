@@ -45,8 +45,8 @@ export function DiaryView({ canEdit, daysCount, rows, dating, labelOf, keyOf, di
   return (
     <Card title={<>{t("diaryTitle")}<HelpLink to="project#diary" /></>} meta={daysCount ? t("daysStitched", { n: daysCount }) : null} flush testId="diary"
       actions={canEdit ? <Menu className={buttonClass({ size: "sm" })} label={t("diaryAdd")} testId="diary-add" items={[
-        { label: t("diaryAddDay"), onClick: onAddOne, testId: "add-day" },
-        { label: t("diaryAddDays"), onClick: onAddSeveral, testId: "add-days" },
+        { label: t("diaryAddDay"), icon: "dayplus", onClick: onAddOne, testId: "add-day" },
+        { label: t("diaryAddDays"), icon: "cal", onClick: onAddSeveral, testId: "add-days" },
       ]} /> : null}>
       <ul className={s.days}>
         {rows.map((r) => {

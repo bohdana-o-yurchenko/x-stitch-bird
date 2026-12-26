@@ -10,7 +10,7 @@ export function GoToCellDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslations("dialogs");
   const { text, error, type, go } = useGoToCell();
   return (
-    <Modal title={t("gotoTitle")} help="check#go-to-cell" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("go"), primary: true, onClick: go }]}>
+    <Modal icon="hash" title={t("gotoTitle")} help="check#go-to-cell" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("go"), primary: true, onClick: go }]}>
       <TextField autoFocus maxLength={NAME} value={text} placeholder="12, 40" onChange={type} onKeyDown={(e) => { if (e.key === "Enter" && go() !== false) onClose(); }} />
       <p className={ui.hint}>{error ? t("badCell") : t("gotoHint")}</p>
     </Modal>

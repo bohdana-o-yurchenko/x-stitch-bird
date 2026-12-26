@@ -80,9 +80,11 @@ those audits and SPEC §15.97–15.99.
 | Panels switched by tabs | `Tabs mode="tabs"`; the tabs of a page: `look="page"` |
 | A few big ways to go on (new project, open a file) | `Choices` |
 | From the kit / from the stash | `common/SourcePick` |
-| ⋯ / context menu | `Menu` |
+| ⋯ of a thing | `MoreMenu` — `label` the button's name, `of` the thing's (a phone's sheet has it as its title), `row` in a row; the items come from the thing's hook, each with its `icon`, a `danger` one last after a line |
+| A menu on another button | `Menu` |
+| A hint | `title` on the control (its key in brackets: "Draw (P)"); `common/Tooltips` shows it. Never a bubble by hand |
 | Floating panel by a button | `Popover` (+ `usePopover`) |
-| Dialog | `Modal` (from `common/widgets`, with the help `?`) — `buttons` (an `onClick` returning a Promise spins while it runs), `locked`, `narrow` |
+| Dialog; on touch a sheet by itself | `Modal` (from `common/widgets`, with the help `?`) — `icon` its sign, `tone`, a width `narrow` / `mid` / `wide` / `max`, `buttons` (an `onClick` returning a Promise spins while it runs), `still` (needs an answer: no ✕), `locked`; a sheet on any screen: `sheet` |
 | Fold / collapsible section | `Disclosure`; a card that folds: `FoldCard` |
 | Card | `Card` |
 | Table | `Table`; colours with amounts: `common/ColourTable` |
@@ -154,7 +156,8 @@ Every create, save, delete, import, copy:
 2. **When it's done** a toast says what happened — with Undo when it can be undone. Pages: `showToast(text, undo?)`
    (`common/PageToast`); the editor: `ed.toast(key, values)`. Project, stash and order changes go through `useChange`
    (`ui/projects/changes.ts`): shown at once, saved behind, toast + Undo, "Not saved" on failure.
-3. **When it fails** an error toast says what failed (`common.notSaved` or a specific text). Never fail silently, never
+3. **When it fails** an error toast says what failed (`common.notSaved` or a specific text): `showError(text, again?)` — red, it stays until
+   ✕; the editor: a key in `editor/toasts.ts`. Never fail silently, never
    say "done" when it wasn't (check the result before the toast).
 
 Local-first actions (saved in the browser at once, synced behind — presets, own special stitches, pattern edits) have

@@ -69,7 +69,7 @@ export function ColourPickDialog({ title, help, kind: first, switchable, target:
     : t(c.cover.short ? (c.cover.inStash ? "subSumShort" : "subSumNone") : "subSumAll", { colour: label(picked), have: c.cover.inStash ?? "", short: c.cover.short ?? "" });
 
   return (
-    <Modal title={title} help={help} wide={!!of} full={!of} onClose={onClose}
+    <Modal icon="replace" title={title} help={help} wide={!!of} full={!of} onClose={onClose}
       {...(of ? {
         foot: (
           <ModalFoot>

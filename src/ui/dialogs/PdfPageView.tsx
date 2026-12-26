@@ -9,7 +9,7 @@ import type { PdfPageVM } from "./usePdfPage";
 export function PdfPageView({ pages, name, to, picked, setPicked, urls, failed, grid, close, pick }: PdfPageVM) {
   const t = useTranslations("dialogs");
   return (
-    <Modal wide title={t("pdfPageTitle")} help="import#pdf-pages" onClose={close} buttons={[{ label: t("cancel") }, { label: t(to === "underlay" ? "pdfPageAlign" : "pdfPageOpen", { page: picked }), primary: true, onClick: () => pick(picked) }]}>
+    <Modal wide icon="file" title={t("pdfPageTitle")} help="import#pdf-pages" onClose={close} buttons={[{ label: t("cancel") }, { label: t(to === "underlay" ? "pdfPageAlign" : "pdfPageOpen", { page: picked }), primary: true, onClick: () => pick(picked) }]}>
       <p className={ui.hint} data-testid="pdf-page-hint">{t(to === "underlay" ? "pdfPageHintUnderlay" : "pdfPageHintWindow", { name, pages })}</p>
       {/* no pictures of the pages (the PDF can't be drawn here): said, and the pages still picked by their numbers */}
       <AsyncView data={failed ? null : true} failed={failed} fallback={false} errorTitle={t("pdfPageNoPreview")} skeleton={null}>

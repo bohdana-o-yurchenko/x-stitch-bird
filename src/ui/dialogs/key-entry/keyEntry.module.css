@@ -274,9 +274,6 @@
   grid-template-columns: repeat(auto-fill, 52px);
 }
 /* drawing a symbol by hand */
-.drawer {
-  width: min(640px, 100%);
-}
 .drawRow {
   display: flex;
   gap: 14px;
@@ -635,9 +632,6 @@
 }
 
 /* the stitch editor (SPEC §15.58): the large dialogs' frame — settings left, the stitch on a stage, one size always */
-.specialEditor {
-  width: min(900px, 100%);
-}
 .edLayout {
   display: grid;
   grid-template-columns: minmax(260px, 300px) 1fr;

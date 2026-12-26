@@ -5,10 +5,15 @@ import { CheckExample } from "./Check";
 import { ChipExample } from "./Chip";
 import { ChoiceExample } from "./Choice";
 import { ChoicesExample } from "./Choices";
+import { DialogExample } from "./Dialog";
 import { FieldExample } from "./Field";
 import { IconExample } from "./Icon";
 import { IconButtonExample } from "./IconButton";
 import { KeyIconExample } from "./KeyIcon";
+import { MenuExample } from "./Menu";
+import { MoreMenuExample } from "./MoreMenu";
+import { PopoverExample } from "./Popover";
+import { SheetExample } from "./Sheet";
 import { SourcePickExample } from "./SourcePick";
 import { SpinnerExample } from "./Spinner";
 import { StepperExample } from "./Stepper";
@@ -16,6 +21,7 @@ import { SwatchExample } from "./Swatch";
 import { TabsExample } from "./Tabs";
 import { TagExample } from "./Tag";
 import { TextFieldExample } from "./TextField";
+import { ToastExample } from "./Toast";
 
 /** The parts shown on /dev/parts, by the canvas's name: a file here for each, all its states as on its "…-states" board. */
 export const EXAMPLES: Record<string, ComponentType> = {
@@ -25,10 +31,15 @@ export const EXAMPLES: Record<string, ComponentType> = {
   Chip: ChipExample,
   Choice: ChoiceExample,
   Choices: ChoicesExample,
+  Dialog: DialogExample,
   Field: FieldExample,
   Icon: IconExample,
   IconButton: IconButtonExample,
   KeyIcon: KeyIconExample,
+  Menu: MenuExample,
+  MoreMenu: MoreMenuExample,
+  Popover: PopoverExample,
+  Sheet: SheetExample,
   SourcePick: SourcePickExample,
   Spinner: SpinnerExample,
   Stepper: StepperExample,
@@ -36,4 +47,5 @@ export const EXAMPLES: Record<string, ComponentType> = {
   Tabs: TabsExample,
   Tag: TagExample,
   TextField: TextFieldExample,
+  Toast: ToastExample,
 };

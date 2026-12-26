@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { cx } from "../common/widgets";
-import { Button, buttonClass, motion, Menu, NumberField, Popover, RowMenu, StockMeter } from "../kit";
+import { Button, buttonClass, Menu, MoreMenu, motion, NumberField, Popover, StockMeter } from "../kit";
 import type { ColourLine, Hero, PieceChip, RowAction, StepOption } from "./useStockRows";
 import type { Meter } from "./useStockWords";
 import s from "./stockRow.module.css";
@@ -68,7 +68,7 @@ export function ColourStockRowView({ meter, lines, actions, menuTitle, just, can
           </div>
         ))}
       </div>
-      {canEdit && <RowMenu title={menuTitle} items={actions} />}
+      {canEdit && <MoreMenu row label={menuTitle} items={actions} />}
     </div>
   );
 }
@@ -115,7 +115,7 @@ export function FabricStockRowView({ meter, chips, cuts, add, actions, menuTitle
           </form>
         </Popover>
       </div>
-      {canEdit && <RowMenu title={menuTitle} items={actions} />}
+      {canEdit && <MoreMenu row label={menuTitle} items={actions} />}
     </div>
   );
 }

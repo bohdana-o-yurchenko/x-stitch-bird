@@ -9,7 +9,7 @@ import type { BeadStash, StashItem, ThreadStash } from "@/core/stash/stash";
 import { beadFieldValue, formatThread, parseBeads, parseThread, withBeadField, type BeadField } from "@/core/stash/typed";
 import { wantUnitOf } from "@/core/stash/wants";
 import { stashStore } from "@/editor/stash";
-import { showToast } from "../common/PageToast";
+import { showError } from "../common/PageToast";
 import { record, undoLast } from "@/editor/stashSitting";
 import { focusNext, goTo } from "./useSitting";
 
@@ -73,7 +73,7 @@ export function useAmountField({ item, entry, stored }: { item: ThreadStash | Be
   };
   function fail() {
     setBad(true);
-    showToast(t("badAmount"));
+    showError(t("badAmount"));
     return false;
   }
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {

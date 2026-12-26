@@ -16,7 +16,7 @@ import { CopyCode } from "../common/MaterialPanel";
 import { BaseSwitch, CountSelect, NumberSetting } from "../common/base";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import m from "./materials.module.css";
-import { Button, Choice, Field, RowMenu, Select, Tabs, TextField } from "../kit";
+import { Button, Choice, Field, MoreMenu, Select, Tabs, TextField } from "../kit";
 import type { BaseChoice } from "./useFabricLine";
 import type { useFabricCard } from "./useFabricCard";
 
@@ -39,7 +39,7 @@ function BaseDialog({ fabric, base: was, count: wasCount, onSave, onClose }: {
   const blank = base !== "fabric";
   const changed = base !== was || count !== wasCount || thickness !== (fabric.thickness ?? null) || (blank && (from !== (fabric.from === "own" ? "own" : "kit") || (from === "own" && label.trim() !== (fabric.label ?? ""))));
   return (
-    <Modal title={t("baseTitle")} help="project#project-fabric" onClose={onClose} testId="base-dialog" buttons={[
+    <Modal icon="cloth" title={t("baseTitle")} help="project#project-fabric" onClose={onClose} testId="base-dialog" buttons={[
       { label: t("cancel") },
       { label: t("useBase"), primary: true, disabled: !changed, onClick: async () => void (await onSave({ base, count, ...(thickness !== null ? { thickness } : {}), from: blank ? from : "kit", ...(blank && from === "own" ? { label } : {}) })) },
     ]}>
@@ -116,12 +116,12 @@ export function FabricCardView({ card, canEdit, blankActions }: { card: ReturnTy
             ) : undefined}
           />
         </div>
-        <RowMenu title={t("moreFor", { name: vm.menuName })} items={vm.menu} testId="project-fabric-menu" />
+        <MoreMenu row label={t("moreFor", { name: vm.menuName })} of={vm.menuName} items={vm.menu} testId="project-fabric-menu" />
       </div>
       {picking && <FabricPickDialog help="project#project-fabric" count={n.count} current={n.ref} onClose={card.closePick} onPick={({ fabric, count }) => void line.choose({ ref: fabric.id, name: fabricName(fabric), count })} />}
       {basing && <BaseDialog fabric={p.fabric} base={n.base} count={n.count} onClose={card.closeBase} onSave={line.setBase} />}
       {line.over && (
-        <Modal title={t("overTitle")} help="project#over-two" narrow onClose={line.dismiss} testId="over-dialog" buttons={[
+        <Modal icon="needle" title={t("overTitle")} help="project#over-two" narrow onClose={line.dismiss} testId="over-dialog" buttons={[
           { label: t("cancel") },
           { label: t("overOne"), onClick: () => line.pickOver(false), testId: "over-one" },
           { label: t("overTwo"), primary: true, onClick: () => line.pickOver(true), testId: "over-two" },
@@ -131,7 +131,7 @@ export function FabricCardView({ card, canEdit, blankActions }: { card: ReturnTy
         </Modal>
       )}
       {line.asking && chosen && (
-        <Modal title={t("orderedOther")} onClose={line.dismiss} buttons={[
+        <Modal icon="truck" title={t("orderedOther")} onClose={line.dismiss} buttons={[
           { label: t("cancel") },
           { label: t("freePiece"), onClick: () => line.answer(false) },
           { label: t("keepPiece"), primary: true, onClick: () => line.answer(true) },

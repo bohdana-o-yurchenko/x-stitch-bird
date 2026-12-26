@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { showToast } from "../common/PageToast";
+import { showError } from "../common/PageToast";
 
 export type DeleteAccountProps = { email: string; onDelete: (typed: string) => Promise<boolean>; onClose: () => void; onDeleted: () => void };
 
@@ -21,7 +21,7 @@ export function useDeleteAccount({ email, onDelete, onDeleted }: DeleteAccountPr
     if (ok) onDeleted();
     else {
       setFailed(true);
-      showToast(t("failed"));
+      showError(t("failed"));
     }
     return false as const;
   };

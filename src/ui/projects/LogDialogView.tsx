@@ -36,7 +36,7 @@ export function LogDialogView({ editing, total, mode, onMode, day, onDay, value,
 }) {
   const t = useTranslations("projectsPage");
   return (
-    <Modal title={editing ? t("editDay") : t("logTitle")} help="project#log-crosses" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, disabled: !ok, onClick: onSave }]}>
+    <Modal icon={editing ? "edit" : "needle"} title={editing ? t("editDay") : t("logTitle")} help="project#log-crosses" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, disabled: !ok, onClick: onSave }]}>
       <div className={s.form} data-testid="log-dialog">
         {!editing && (
           <Tabs label={t("logHow")} value={mode} onChange={onMode}

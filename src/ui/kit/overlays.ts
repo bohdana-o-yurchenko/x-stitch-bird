@@ -68,6 +68,15 @@ export function useBackClose(open: boolean, onClose: () => void) {
   }, [open]);
 }
 
+/**
+ * Runs `then` when the history is where the page left it: right away, or — a sheet that has just closed is still taking
+ * its entry off — after that. For what goes to another page from a sheet: its new entry must not be the one taken off.
+ */
+export function whenBack(then: () => void) {
+  if (!ignore) return then();
+  window.addEventListener("popstate", () => then(), { once: true });
+}
+
 /** Tests: forget every overlay. */
 export function resetOverlays() {
   stack.length = 0;

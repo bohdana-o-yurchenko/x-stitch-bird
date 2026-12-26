@@ -494,3 +494,246 @@ test.describe("Icon", () => {
     test("is 20 in a control", async ({ page }) => expect(await sizes(page)).toEqual([16, 20, 22]));
   });
 });
+
+// ——— 3.5a: what opens over the page ———
+
+const focused = (page: Page) => page.evaluate(() => document.activeElement?.textContent ?? "");
+
+test.describe("Popover", () => {
+  test("the focus goes in and comes back; Escape and a press outside close it", async ({ page }) => {
+    const part = await openPart(page, "Popover");
+    const button = part.getByRole("button", { name: "Скільки", exact: true }), pop = page.getByTestId("live-pop");
+    await button.click();
+    await expect(pop).toBeVisible();
+    await expect(pop).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(pop.getByRole("button", { name: "Менше" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(pop).toHaveCount(0);
+    await expect(button).toBeFocused();
+    await button.click();
+    const under = (await button.boundingBox())!, at = (await pop.boundingBox())!;
+    expect(Math.abs(at.x - under.x)).toBeLessThan(1);
+    expect(Math.round(at.y - under.y - under.height)).toBe(4);
+    await page.mouse.click(5, 5);
+    await expect(pop).toHaveCount(0);
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("a phone opens it as a sheet with its name", async ({ page }) => {
+      const part = await openPart(page, "Popover");
+      await part.getByRole("button", { name: "Скільки", exact: true }).tap();
+      const sheet = page.getByRole("dialog", { name: "Скільки купити" });
+      await expect(sheet.getByRole("heading", { name: "Скільки купити" })).toBeVisible();
+      await sheet.getByRole("button", { name: "Закрити" }).tap();
+      await expect(sheet).toHaveCount(0);
+    });
+  });
+});
+
+test.describe("Menu", () => {
+  test("the keyboard: ↓ opens it on the first, the arrows go round, Enter chooses, the focus comes back", async ({ page }) => {
+    const part = await openPart(page, "Menu");
+    const button = part.getByTestId("live-menu"), menu = page.getByRole("menu").last();
+    await button.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(menu.getByRole("menuitemradio", { name: "За номером" })).toBeFocused();
+    await expect.poll(async () => (await sized(menu.getByRole("menuitemradio").first()))[1]).toBe(34); // once it has opened
+    await page.keyboard.press("ArrowUp");
+    await expect(menu.getByRole("menuitemradio", { name: "За кольором" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(button).toBeFocused();
+    await button.click();
+    await expect(page.getByRole("menuitemradio", { name: "За кольором" }).last()).toHaveAttribute("aria-checked", "true");
+    // opened by the mouse the arrows work too
+    await page.keyboard.press("ArrowDown");
+    expect(await focused(page)).toBe("За номером");
+    await page.keyboard.press("Escape");
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("a submenu: → opens it, ← goes back, an item in it is done", async ({ page }) => {
+    const part = await openPart(page, "Menu");
+    await part.getByTestId("live-deep").focus();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowRight");
+    expect(await focused(page)).toBe("Кольори й символи");
+    await page.keyboard.press("ArrowLeft");
+    expect(await focused(page)).toBe("Картинки");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(part.getByTestId("menu-said")).toHaveText("Із запасів");
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("a phone opens a sheet, 48 high rows, what is behind an item under its name; back closes it", async ({ page }) => {
+      const part = await openPart(page, "Menu");
+      await part.getByTestId("live-deep").tap();
+      const sheet = page.getByRole("dialog", { name: "Дизайн" });
+      await expect(sheet.getByRole("menuitem")).toHaveCount(4);
+      expect((await sized(sheet.getByRole("menuitem", { name: "Лише символи" })))[1]).toBe(48);
+      await page.goBack();
+      await expect(sheet).toHaveCount(0);
+      await part.getByTestId("live-deep").tap();
+      await sheet.getByRole("menuitem", { name: /Із запасів/ }).tap();
+      await expect(part.getByTestId("menu-said")).toHaveText("Із запасів");
+      await expect(sheet).toHaveCount(0);
+    });
+  });
+});
+
+test.describe("MoreMenu", () => {
+  test("in a row it comes with the pointer and the keyboard, and a right-click on the row opens it", async ({ page }) => {
+    const part = await openPart(page, "MoreMenu");
+    const more = part.getByTestId("more-row"), seen = () => more.evaluate((el) => getComputedStyle(el).opacity);
+    await expect(more).toHaveAccessibleName("Ще для «Sampler 2»");
+    expect([await seen(), await sized(more)]).toEqual(["0", [30, 30]]);
+    await more.focus();
+    await expect.poll(seen).toBe("1");
+    await part.getByText("Sampler 2", { exact: false }).last().click({ button: "right", position: { x: 5, y: 15 } });
+    await page.getByRole("menuitem", { name: "Вище в черзі" }).click();
+    await expect(part.getByTestId("more-said")).toHaveText("Вище в черзі");
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("always there, 48; its sheet has the thing's name and what is good to know", async ({ page }) => {
+      const part = await openPart(page, "MoreMenu");
+      const more = part.getByTestId("more-row");
+      expect([await more.evaluate((el) => getComputedStyle(el).opacity), await sized(more)]).toEqual(["1", [48, 48]]);
+      await more.tap();
+      await expect(page.getByRole("dialog", { name: "Sampler 2" })).toContainText("12 м, 2 мотки");
+    });
+  });
+});
+
+test.describe("Dialog", () => {
+  test("the focus goes in, Tab stays in, and it comes back to the button", async ({ page }) => {
+    const part = await openPart(page, "Dialog");
+    const open = part.getByRole("button", { name: "Відкрити" }), dialog = page.getByTestId("live-dialog");
+    await open.click();
+    await expect(dialog).toBeFocused();
+    expect((await sized(dialog))[0]).toBe(520);
+    await page.keyboard.press("Shift+Tab");
+    await expect(dialog.getByRole("button", { name: "Зберегти" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("button", { name: "Закрити" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(dialog).toHaveCount(0);
+    await expect(open).toBeFocused();
+  });
+
+  test("Escape closes only the top one: the menu, then the dialog", async ({ page }) => {
+    const part = await openPart(page, "Dialog");
+    await part.getByRole("button", { name: "Відкрити" }).click();
+    const dialog = page.getByTestId("live-dialog"), menu = page.getByRole("menuitem", { name: "За назвою" });
+    await dialog.getByTestId("dialog-menu").click();
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+  });
+
+  test("an answer that takes time: all of it waits; failed, it stays with the focus on the answer", async ({ page }) => {
+    const part = await openPart(page, "Dialog");
+    await part.getByRole("button", { name: "Відкрити" }).click();
+    const dialog = page.getByTestId("live-dialog"), save = dialog.getByRole("button", { name: "Зберегти" });
+    await save.click();
+    await expect(save).toHaveAttribute("aria-busy", "true");
+    for (const b of ["Закрити", "Скасувати"]) await expect(dialog.getByRole("button", { name: b })).toBeDisabled();
+    await expect(dialog.getByRole("textbox")).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeVisible();
+    await expect(save).toBeEnabled();
+    await expect(save).toBeFocused();
+    await save.click();
+    await expect(dialog).toHaveCount(0);
+  });
+
+  test("widths, a line over a wide one's answers, no ✕ where an answer is needed", async ({ page }) => {
+    const part = await openPart(page, "Dialog");
+    const width = async (title: string) => (await sized(part.locator(`[role=dialog][aria-label="${title}"]`)))[0];
+    expect([await width("Видалити «Sampler 5»?"), await width("Замість DMC 321")]).toEqual([400, 820]);
+    await expect(part.locator('[aria-label="У іншій вкладці відкрита нова версія"] button')).toHaveCount(1);
+  });
+});
+
+test.describe("Sheet", () => {
+  test.use(TOUCH);
+  test("from the bottom, as wide as the screen; answers of 48; ✕ in place of Cancel, but not where something is deleted", async ({ page }) => {
+    const part = await openPart(page, "Sheet");
+    const before = await page.evaluate(() => history.length);
+    await part.getByRole("button", { name: "Відкрити" }).tap();
+    const sheet = page.getByTestId("live-sheet");
+    await expect.poll(async () => { const b = (await sheet.boundingBox())!; return [b.x, Math.round(b.width), Math.round(b.y + b.height)]; }).toEqual([0, 412, 915]);
+    expect((await sized(sheet.getByRole("button", { name: "Зберегти" })))[1]).toBe(48);
+    await expect(sheet.getByRole("button", { name: "Скасувати" })).toHaveCount(0);
+    await expect(part.locator('[aria-label="Видалити «Sampler 5»?"] button', { hasText: "Скасувати" })).toHaveCount(1);
+    await sheet.getByRole("button", { name: "Закрити" }).tap();
+    await expect(sheet).toHaveCount(0);
+    expect(await page.evaluate(() => (history.state as { overlay?: number } | null)?.overlay ?? null)).toBeNull();
+    expect(before).toBeGreaterThan(0);
+  });
+
+  test("Android back closes it and stays on the page", async ({ page }) => {
+    const part = await openPart(page, "Sheet");
+    await part.getByRole("button", { name: "Відкрити" }).tap();
+    await expect(page.getByTestId("live-sheet")).toBeVisible();
+    await page.goBack();
+    await expect(page.getByTestId("live-sheet")).toHaveCount(0);
+    await expect(part).toBeVisible();
+  });
+});
+
+test.describe("Toast", () => {
+  const toast = (page: Page) => page.getByTestId("page-toast");
+
+  test("44 high, with ✕; Undo takes it back; it goes by itself after 6 seconds", async ({ page }) => {
+    await page.clock.install();
+    const part = await openPart(page, "Toast");
+    const add = part.getByRole("button", { name: "Додати моток" });
+    await add.click();
+    await page.clock.runFor(500);
+    expect((await sized(toast(page)))[1]).toBe(44);
+    await expect(toast(page)).toHaveRole("status");
+    await toast(page).getByRole("button", { name: "Повернути" }).click();
+    await expect(part.getByTestId("toast-n")).toHaveText("4");
+    await add.click();
+    await page.clock.runFor(5000);
+    await expect(toast(page)).toHaveCount(1);
+    await page.clock.runFor(1500);
+    await expect(toast(page)).toHaveCount(0);
+  });
+
+  test("a failure is said at once and stays, also under the next message, until ✕", async ({ page }) => {
+    await page.clock.install();
+    const part = await openPart(page, "Toast");
+    await part.getByRole("button", { name: "Зберегти без мережі" }).click();
+    const bad = toast(page).filter({ hasText: "Не вдалося зберегти" });
+    await expect(bad).toHaveRole("alert");
+    await page.clock.runFor(20_000);
+    await part.getByRole("button", { name: "Додати моток" }).click();
+    await expect(toast(page)).toHaveCount(2);
+    await bad.getByRole("button", { name: "Закрити" }).click();
+    await page.clock.runFor(500);
+    await expect(toast(page)).toHaveCount(1);
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("as wide as the page, its buttons 48; a failure's button is under the words", async ({ page }) => {
+      const part = await openPart(page, "Toast");
+      await part.getByRole("button", { name: "Зберегти без мережі" }).tap();
+      const again = toast(page).getByRole("button", { name: "Спробувати ще раз" });
+      await expect.poll(async () => (await sized(toast(page)))[0]).toBe(380);
+      expect((await sized(again))[1]).toBe(48);
+      expect((await again.boundingBox())!.y).toBeGreaterThan((await toast(page).getByText("Не вдалося зберегти").boundingBox())!.y + 20);
+    });
+  });
+});

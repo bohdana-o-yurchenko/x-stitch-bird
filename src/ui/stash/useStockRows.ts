@@ -11,6 +11,7 @@ import { WANT_STEP, wantId, wantUnitOf, type Want } from "@/core/stash/wants";
 import { setExactly, takeOut, unwant, wantColour, wantFabric } from "@/editor/orders";
 import { snapshot } from "@/editor/projects";
 import { stashStore } from "@/editor/stash";
+import type { IconName } from "../kit";
 import { useChange } from "../projects/changes";
 import { STEP_WORDS, useStashStep } from "./useShopActions";
 import { useColourMeter, useFabricMeter } from "./useStockWords";
@@ -34,6 +35,7 @@ export interface Hero {
 
 export interface RowAction {
   label: string;
+  icon: IconName;
   danger?: boolean;
   disabled?: boolean;
   onClick: () => void;
@@ -124,9 +126,9 @@ export function useColourStockRow({ entry, kind, items, stock, want }: { entry: 
   const has = own.some((i) => amountParts(i).length > 0);
   const actions: RowAction[] = [
     listed
-      ? { label: t("removeFromList"), onClick: () => void run(() => unwant(wantId(entry.id)), () => t("unlistedToast", { colour: label })) }
-      : { label: t("addToList"), onClick: () => void run(() => wantColour(entry.id, kind, unit, shopCount(unit, missingOf(stock), e) || WANT_STEP[unit]), () => t("listedToast", { colour: label })) },
-    { label: t("removeAll"), danger: true, disabled: !has, onClick: () => void run(() => takeOut(entry.id), () => t("deletedToast", { what: label })) },
+      ? { label: t("removeFromList"), icon: "unlist", onClick: () => void run(() => unwant(wantId(entry.id)), () => t("unlistedToast", { colour: label })) }
+      : { label: t("addToList"), icon: "list", onClick: () => void run(() => wantColour(entry.id, kind, unit, shopCount(unit, missingOf(stock), e) || WANT_STEP[unit]), () => t("listedToast", { colour: label })) },
+    { label: t("removeAll"), icon: "trash", danger: true, disabled: !has, onClick: () => void run(() => takeOut(entry.id), () => t("deletedToast", { what: label })) },
   ];
   return { label, lines, meter: meter(kind, stock, e), actions, just };
 }
@@ -175,9 +177,9 @@ export function useFabricStockRow({ refId, label, pieces, stock, booked, names, 
   const [w, h] = (size ? cutsFor(size.w, size.h)[0]! : FABRIC_CUTS[0]!.join("x")).split("x").map(Number) as [number, number];
   const actions: RowAction[] = [
     wanted.length
-      ? { label: t("removeFromList"), onClick: () => void run(() => unwant(wanted), () => t("unlistedToast", { colour: label })) }
-      : { label: t("addToList"), onClick: () => void run(() => wantFabric(refId, w, h), () => t("listedToast", { colour: `${label}, ${w} × ${h} ${t("cm")}` })) },
-    { label: t("removeAll"), danger: true, disabled: !pieces.length, onClick: () => void run(() => takeOut(refId), () => t("deletedToast", { what: label })) },
+      ? { label: t("removeFromList"), icon: "unlist", onClick: () => void run(() => unwant(wanted), () => t("unlistedToast", { colour: label })) }
+      : { label: t("addToList"), icon: "list", onClick: () => void run(() => wantFabric(refId, w, h), () => t("listedToast", { colour: `${label}, ${w} × ${h} ${t("cm")}` })) },
+    { label: t("removeAll"), icon: "trash", danger: true, disabled: !pieces.length, onClick: () => void run(() => takeOut(refId), () => t("deletedToast", { what: label })) },
   ];
   return { chips, cuts: FABRIC_CUTS.map(([cw, ch]) => ({ w: cw, h: ch, label: t("piece", { w: cw, h: ch }) })), add, meter: meter(stock), actions, just };
 }

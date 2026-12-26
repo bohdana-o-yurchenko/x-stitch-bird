@@ -15,7 +15,7 @@ export function PrintView({ w, o, set, setChart, instructions, lined, open, togg
 
   return (
     <Modal
-      title={t("title")}
+      icon="file" title={t("title")}
       help="export#print"
       full
       onClose={close}

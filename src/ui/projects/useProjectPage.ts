@@ -7,7 +7,7 @@ import { lacksOf, type ProjectPlan } from "@/core/projects/plan";
 import { isOpen, isStarted, type Project, type Status } from "@/core/projects/projects";
 import { projectsStore } from "@/editor/projects";
 import { changeStatus } from "@/editor/queue";
-import { showToast } from "../common/PageToast";
+import { showError, showToast } from "../common/PageToast";
 import { usePastedImage } from "../hooks/usePastedImage";
 import { useChoice } from "../hooks/useChoice";
 import { useChange } from "./changes";
@@ -46,7 +46,7 @@ export function useProjectPage(id: string) {
     const before = p.image;
     const image = await keepProjectPhoto(file, setNotice, t);
     if (!image) return;
-    if (!(await projectsStore.update(p.id, { image }))) return showToast(tc("notSaved"));
+    if (!(await projectsStore.update(p.id, { image }))) return showError(tc("notSaved"));
     showToast(t(before ? "photoChanged" : "photoAdded"), () => projectsStore.update(p.id, { image: before }));
   }, { on: !!p && canEdit && !p.patternId && !p.file });
 

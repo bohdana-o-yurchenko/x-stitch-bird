@@ -137,7 +137,7 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
   return (
     // the same frame as the large dialogs (Print): settings on the left, the work on a stage on the right, one size
     // whatever the stitch — the stitch is drawn as large as the stage allows
-    <Modal title={title} help="key#specials" wide onClose={onClose} className={s.specialEditor} testId="special-editor" dialogProps={{ "data-no-shortcuts": true }}
+    <Modal title={title} help="key#specials" max icon="stitch" onClose={onClose} testId="special-editor" dialogProps={{ "data-no-shortcuts": true }}
       foot={
         <ModalFoot>
           <ModalClose>{t("cancel")}</ModalClose>

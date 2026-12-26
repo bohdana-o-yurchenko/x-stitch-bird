@@ -1,8 +1,8 @@
-/* A message at the bottom (B64): what a change did; the pages' with Undo and ✕, the editor's a stack that goes by itself. */
+/* A word after an action, at the bottom in the middle (Toast.tsx): ink with the page's colour; a failure is red. */
 .stack {
   position: fixed;
   left: 50%;
-  bottom: var(--toast-bottom, 22px);
+  bottom: var(--toast-bottom, 24px);
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -12,41 +12,105 @@
   pointer-events: none;
 }
 .toast {
+  --words: var(--bg);
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 12px;
-  max-width: min(640px, calc(100vw - 32px));
-  padding: 10px 16px;
-  border-radius: var(--radius-lg);
-  background: var(--strong);
-  color: var(--on-strong);
-  font-size: 14px;
-  box-shadow: var(--shadow-lg);
+  gap: 14px;
+  width: max-content;
+  min-height: 44px;
+  max-width: min(620px, calc(100vw - 32px));
+  padding: 5px 6px 5px 18px;
+  border-radius: var(--radius-float);
+  background: var(--ink);
+  color: var(--words);
+  font: var(--type-body);
+  line-height: 1.25;
+  box-shadow: var(--shadow-float);
 }
-.toast:has(.close) {
-  padding-right: 12px;
+.bad {
+  --words: var(--on-danger);
+  background: var(--danger);
 }
-.action {
-  flex: none;
-  background: transparent;
-  color: inherit;
-  border-color: color-mix(in srgb, currentColor 45%, transparent);
+.words {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-/* on the toast's dark (light themes) or coloured (550, 310) ground: a tint of its own text, never the page's --sel */
-.toast .action:hover {
-  background: color-mix(in srgb, currentColor 16%, transparent);
-  border-color: color-mix(in srgb, currentColor 70%, transparent);
-}
-.close:hover {
-  opacity: 1;
-}
+.action,
 .close {
   flex: none;
+  height: 32px;
+  padding: 0 12px;
   border: 0;
+  border-radius: var(--radius);
   background: none;
   color: inherit;
-  opacity: 0.7;
-  cursor: pointer;
   font: inherit;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.action {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  padding: 0;
+}
+.action + .close {
+  margin-left: -10px;
+}
+:is(.action, .close):hover {
+  background: color-mix(in srgb, var(--words) 16%, transparent);
+}
+:is(.action, .close):active {
+  background: color-mix(in srgb, var(--words) 28%, transparent);
+  transition-duration: 0s;
+}
+:is(.action, .close):focus-visible {
+  outline-color: var(--words);
+  outline-offset: -2px;
+}
+
+/* touch: as wide as the page, its buttons targets; a failure's button under the words */
+:global(html[data-form="phone"]) .stack {
+  left: var(--page-margin);
+  right: var(--page-margin);
+  bottom: calc(var(--toast-bottom, 12px) + var(--safe-bottom));
+  transform: none;
+  align-items: stretch;
+}
+/* the words get the room */
+:global(html[data-form="phone"]) .toast {
+  gap: 6px;
+  width: 100%;
+  max-width: none;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) :is(.action, .close) {
+  height: var(--control-lg);
+  margin-block: -6px;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .close {
+  width: var(--control-lg);
+}
+:global(html[data-form="phone"]) .bad:has(.action) {
+  flex-wrap: wrap;
+  gap: 0 6px;
+  padding-top: 0;
+}
+:global(html[data-form="phone"]) .bad:has(.action) > .words {
+  order: -2;
+  flex: 1 1 calc(100% - 76px);
+  padding: 14px 0 4px;
+}
+:global(html[data-form="phone"]) .bad:has(.action) > .close {
+  order: -1;
+  margin: 0;
+}
+:global(html[data-form="phone"]) .bad > .action {
+  margin: 0 0 0 -12px;
 }

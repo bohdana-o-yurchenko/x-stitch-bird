@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Modal, cx } from "../common/widgets";
 import { ColourCell } from "../common/ColourCell";
 import { EmptyState } from "../common/EmptyState";
-import { Button, Field, motion, NumberField, RowMenu, StatusDot, Stepper, Tag, transitionName, useSlidingList } from "../kit";
+import { Button, Field, MoreMenu, motion, NumberField, StatusDot, Stepper, Tag, transitionName, useSlidingList } from "../kit";
 import { BuyButtons } from "../common/BuyButtons";
 import { CutSelect } from "../common/CutSelect";
 import type { OrderingVM, OrderRowVM } from "./useOrdering";
@@ -37,7 +37,7 @@ function Row({ row, slide, canEdit }: { row: OrderRowVM; slide: string; canEdit:
         {canEdit && order && <BuyButtons look="state" untitled className={s.order} onOrdered={order} />}
         {canEdit && receive && <Button size="sm" className={s.order} busy={receive.busy} onClick={receive.press} testId="received">{tp("received")}</Button>}
       </span>
-      {canEdit && <RowMenu title={t("moreFor", { colour: item.label })} items={row.menu} />}
+      {canEdit && <MoreMenu row label={t("moreFor", { colour: item.label })} of={item.label} items={row.menu} />}
     </li>
   );
 }
@@ -72,7 +72,7 @@ export function OrderingView({ vm, canEdit }: { vm: OrderingVM; canEdit: boolean
         <Button size="sm" onClick={vm.copy} disabled={!vm.todo} testId="copy-list">{t("copyList")}</Button>
       </div>
       {vm.change && (
-        <Modal narrow title={vm.change.title} onClose={vm.change.close} buttons={[{ label: tc("cancel") }, { label: tc("save"), primary: true, disabled: !vm.change.ok, onClick: vm.change.save }]}>
+        <Modal narrow icon="truck" title={vm.change.title} onClose={vm.change.close} buttons={[{ label: tc("cancel") }, { label: tc("save"), primary: true, disabled: !vm.change.ok, onClick: vm.change.save }]}>
           <Field label={vm.change.unit}>
             <NumberField autoFocus value={vm.change.value} onChange={vm.change.onValue} testId="change-amount" />
           </Field>

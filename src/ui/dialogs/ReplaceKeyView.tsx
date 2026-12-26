@@ -15,7 +15,7 @@ import type { EntryListProps, EntryListVM, ReplaceKeyVM } from "./useReplaceKey"
 export function ReplaceKeyView({ present, from, to, replace, fromEntry, toEntry, onClose, fromList, toList }: ReplaceKeyVM & { onClose: () => void; fromList: ReactNode; toList: ReactNode }) {
   const t = useTranslations("dialogs");
   return (
-    <Modal title={t("replaceKeyTitle")} help="draw#replace-in-selection" wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("replace"), primary: true, disabled: !from || !to, onClick: replace }]}>
+    <Modal icon="replace" title={t("replaceKeyTitle")} help="draw#replace-in-selection" wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("replace"), primary: true, disabled: !from || !to, onClick: replace }]}>
       {!present.length ? (
         <p className={ui.hint}>{t("replaceNothing")}</p>
       ) : (

@@ -45,7 +45,7 @@ function RenameBrand({ from, onClose, onRename }: { from: string; onClose: () =>
   const t = useTranslations("threadsPage");
   const [name, setName] = useState(from);
   return (
-    <Modal title={t("renameBrand", { brand: from })} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onRename(name) }]}>
+    <Modal icon="edit" title={t("renameBrand", { brand: from })} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onRename(name) }]}>
       <Field label={t("brandName")}>
         <TextField autoFocus maxLength={NAME} value={name} onChange={setName} />
       </Field>

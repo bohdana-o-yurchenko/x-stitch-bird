@@ -12,7 +12,7 @@ import s from "./check.module.css";
  * beads (2 of 2)" — the items with issues and their notes; copied as text to pass on.
  */
 export function CheckResults({ suite, run, lang, onClose }: { suite: CheckSuite; run: CheckRun; lang: "uk" | "en"; onClose: () => void }) {
-  const t = useTranslations("readerCheck");
+  const t = useTranslations("readerCheck"), tc = useTranslations("common");
   const [copied, setCopied] = useState(false);
   const sum = summarize(suite.items, run.marks);
   const app = run.app.trim() || t("unnamed");
@@ -30,9 +30,9 @@ export function CheckResults({ suite, run, lang, onClose }: { suite: CheckSuite;
   ].join("\n");
 
   return (
-    <Modal title={t("resultsTitle")} wide onClose={onClose} buttons={[
+    <Modal icon="checks" title={t("resultsTitle")} wide onClose={onClose} buttons={[
       { label: copied ? t("copied") : t("copy"), onClick: async () => { const ok = await navigator.clipboard?.writeText(text()).then(() => true, () => false); setCopied(!!ok); return false; } },
-      { label: t("close"), primary: true },
+      { label: tc("gotIt"), primary: true },
     ]}>
       <div className={s.results} data-testid="check-results-dialog">
         <p className={cx(s.headline, !sum.issues && s.headlineOk)}>{headline}</p>

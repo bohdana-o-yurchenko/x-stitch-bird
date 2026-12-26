@@ -13,13 +13,20 @@
 .panel {
   display: grid;
   gap: 10px;
-  padding: 12px;
   width: 320px;
   max-width: calc(100vw - 24px);
 }
 .panel h3 {
   margin: 0;
   font-size: 14px;
+}
+/* on a phone the panel is a sheet, which has the title */
+:global(html[data-form="phone"]) .panel {
+  width: 100%;
+  max-width: none;
+}
+:global(html[data-form="phone"]) .panel > .row h3 {
+  display: none;
 }
 .row {
   display: flex;

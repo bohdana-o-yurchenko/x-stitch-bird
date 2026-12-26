@@ -9,6 +9,7 @@ import { colourOrderRows, fabricOrderRows, type ColourOrderRow, type FabricOrder
 import { WANT_STEP, type Want, type WantUnit } from "@/core/stash/wants";
 import { useBuyStepper, type BuyStepper } from "../common/useBuyStepper";
 import { useCopyText } from "../common/useCopyCode";
+import type { IconName } from "../kit";
 import { useAmounts } from "./useStockWords";
 import { useOrders } from "./useOrders";
 
@@ -42,7 +43,7 @@ export interface OrderRowVM {
   size?: { value: string; choices: string[]; onChange: (v: string) => void };
   /** Ordered / Received. */
   buttons: { order?: RowButton; receive?: RowButton };
-  menu: { label: string; danger?: boolean; onClick: () => void }[];
+  menu: { label: string; icon: IconName; danger?: boolean; onClick: () => void }[];
 }
 
 /** An order's amount being changed. */
@@ -94,8 +95,8 @@ export function useColourOrdering(kind: "thread" | "bead", items: readonly Order
         line2: [forWhom(s.projects), covers ? t("covers", { a: say.measure(kind, s.need - s.have) }) : ""].filter(Boolean),
         buttons: { receive: button(`way:${r.ref}`, () => orders.receive(s.orderIds, () => tp("receivedToast", { colour: label }))) },
         menu: [
-          ...Object.entries(s.ordered).slice(0, 1).map(([u, n]) => ({ label: t("changeAmount"), onClick: () => setChanging({ row: r, unit: u as WantUnit, value: String(n), label }) })),
-          { label: tp("cancelOrder"), danger: true, onClick: () => void orders.cancelAll(s.orderIds, () => tp("cancelledToast", { colour: label })) },
+          ...Object.entries(s.ordered).slice(0, 1).map(([u, n]) => ({ label: t("changeAmount"), icon: "edit" as const, onClick: () => setChanging({ row: r, unit: u as WantUnit, value: String(n), label }) })),
+          { label: tp("cancelOrder"), icon: "x", danger: true, onClick: () => void orders.cancelAll(s.orderIds, () => tp("cancelledToast", { colour: label })) },
         ],
       };
     }
@@ -118,7 +119,7 @@ export function useColourOrdering(kind: "thread" | "bead", items: readonly Order
         else if (r.listed) void orders.unwant(`want:${r.ref}`, () => t("unlistedToast", { colour: label }));
       } }),
       buttons: { order: button(`todo:${r.ref}`, () => orders.getColour("order", r.ref, kind, { [unit]: r.n }, () => tp("orderedToast", { what: say.shop(unit, r.n), colour: label })), true) },
-      menu: r.byHand ? [{ label: t("removeFromList"), onClick: () => void orders.unwant(`want:${r.ref}`, () => t("unlistedToast", { colour: label })) }] : [],
+      menu: r.byHand ? [{ label: t("removeFromList"), icon: "unlist", onClick: () => void orders.unwant(`want:${r.ref}`, () => t("unlistedToast", { colour: label })) }] : [],
     };
   });
   const todo = data.filter((r) => r.section === "todo"), way = data.length - todo.length;
@@ -163,7 +164,7 @@ export function useFabricOrdering(items: readonly OrderItem[], stocks: ReadonlyM
         key: r.key, section: "way", item, dot: "way", line1: t("wayLine", { a: pieces(n) }),
         line2: [forWhom(s.projects), s.coming && s.have < s.need && s.have + s.coming >= s.need ? t("covers", { a: pieces(s.need - s.have) }) : ""].filter(Boolean),
         buttons: { receive: button(r.key, () => orders.receive(s.orderIds, () => tp("receivedToast", { colour: label }))) },
-        menu: [{ label: tp("cancelOrder"), danger: true, onClick: () => void orders.cancelAll(s.orderIds, () => tp("cancelledToast", { colour: label })) }],
+        menu: [{ label: tp("cancelOrder"), icon: "x", danger: true, onClick: () => void orders.cancelAll(s.orderIds, () => tp("cancelledToast", { colour: label })) }],
       };
     }
     const size = sizeOf(r);
@@ -176,7 +177,7 @@ export function useFabricOrdering(items: readonly OrderItem[], stocks: ReadonlyM
       line2: r.want ? [t("byHand")] : [t("needsLow", { a: t("piece", { w: Math.ceil(first!.w), h: Math.ceil(first!.h) }) }), s.smallComing ? t("smallWay") : "", forWhom(s.lacking.map((l) => l.name))].filter(Boolean),
       size: { ...size, onChange: (v) => setSizes((all) => ({ ...all, [r.key]: v })) },
       buttons: { order: button(r.key, () => orders.getFabric("order", r.want ? null : first!.project, r.ref, w, h, () => tp("orderedToast", { what, colour: label }), r.want?.id), true) },
-      menu: r.want ? [{ label: t("removeFromList"), onClick: () => void orders.unwant(r.want!.id, () => t("unlistedToast", { colour: label })) }] : [],
+      menu: r.want ? [{ label: t("removeFromList"), icon: "unlist", onClick: () => void orders.unwant(r.want!.id, () => t("unlistedToast", { colour: label })) }] : [],
     };
   });
   const todo = data.filter((r): r is Extract<FabricOrderRow, { section: "todo" }> => r.section === "todo");

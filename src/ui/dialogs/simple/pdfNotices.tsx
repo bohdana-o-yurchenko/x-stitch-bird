@@ -27,7 +27,7 @@ export function PdfPatternIntro({ onClose, onPick }: Close & { onPick: () => voi
     return false as const;
   };
   return (
-    <Modal title={t("pdfPatternTitle")} help="import#pdf-chart" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("pdfPatternPick"), primary: true, onClick: pick }]}>
+    <Modal icon="file" title={t("pdfPatternTitle")} help="import#pdf-chart" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("pdfPatternPick"), primary: true, onClick: pick }]}>
       <div data-testid="pdf-pattern-intro">
         <p>{t.rich("pdfPatternWhat", { b })}</p>
         <p>{t.rich("pdfPatternWhich", { b })}</p>
@@ -42,7 +42,7 @@ export function PdfUnreadableDialog({ name, onClose }: Close & { name: string })
   const t = useTranslations("dialogs");
   const b = (c: ReactNode) => <b>{c}</b>;
   return (
-    <Modal title={t("pdfUnreadableTitle")} help="import#pdf-scan" onClose={onClose} buttons={[{ label: t("close"), primary: true }]}>
+    <Modal icon="file" title={t("pdfUnreadableTitle")} help="import#pdf-scan" onClose={onClose} buttons={[{ label: t("ok"), primary: true }]}>
       <div data-testid="pdf-unreadable">
         <p>{t("pdfUnreadableWhy", { name })}</p>
         <p>{t.rich("pdfPatternElse", { b })}</p>
@@ -55,7 +55,7 @@ export function TextFallbackDialog({ ext, text, onClose }: Close & { ext: string
   const t = useTranslations();
   const { copy } = useTextFallback(text);
   return (
-    <Modal title={t("dialogs.saveToFileTitle")} onClose={onClose} buttons={[{ label: t("dialogs.copy"), primary: true, onClick: copy }, { label: t("dialogs.close") }]}>
+    <Modal icon="file" title={t("dialogs.saveToFileTitle")} onClose={onClose} buttons={[{ label: t("dialogs.copy"), primary: true, onClick: copy }, { label: t("dialogs.close") }]}>
       <p className={ui.hint}>{t("dialogs.copyFallback", { ext })}</p>
       <TextArea readOnly style={{ width: "100%", maxHeight: 200, overflow: "auto", fontFamily: "monospace" }} maxLength={undefined} value={text} onChange={() => {}} />
     </Modal>
@@ -67,7 +67,7 @@ export function PatternKeeperDialog({ issues, onClose }: Close & { issues: PkRep
   const t = useTranslations("dialogs");
   const exportPdf = usePatternKeeperExport();
   return (
-    <Modal title={t("pkTitle")} help="export#pattern-keeper" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("pkExport"), primary: true, onClick: exportPdf }]}>
+    <Modal icon="file" title={t("pkTitle")} help="export#pattern-keeper" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("pkExport"), primary: true, onClick: exportPdf }]}>
       <p>{t("pkIntro")}</p>
       <ul data-testid="pk-issues" style={{ margin: "0 0 4px", paddingLeft: 20, lineHeight: 1.6 }}>
         {issues.map((i) => <li key={i.kind}>{t(`pkIssue.${i.kind}`, { count: i.count })}</li>)}

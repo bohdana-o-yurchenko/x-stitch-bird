@@ -6,7 +6,7 @@ import { seriesOf } from "@/core/catalog/colourInfo";
 import { articleName, fabricEntry, type Fabric } from "@/core/fabrics/fabrics";
 import { newOwnFabricId } from "@/core/fabrics/own";
 import { ownFabrics } from "@/editor/fabrics";
-import { showToast } from "../common/PageToast";
+import { showError, showToast } from "../common/PageToast";
 import { type FabricFields } from "./FabricDialog";
 
 import type { FabricList } from "./useFabricList";
@@ -20,7 +20,7 @@ export function useOwnFabricEdits(list: FabricList, panel: FabricPanelState) {
   const [editing, setEditing] = useState<{ fabric?: Fabric; copyOf?: Fabric } | null>(null);
   const save = async (fields: FabricFields) => {
     const f: Fabric = { ...fields, id: editing?.fabric?.id ?? newOwnFabricId(), checked: false, own: true };
-    if (!(await ownFabrics.save(f))) return void showToast(tc("notSaved"));
+    if (!(await ownFabrics.save(f))) return void showError(tc("notSaved"));
     setOwn((list) => [...(list ?? []).filter((x) => x.id !== f.id), f]);
     setEditing(null);
     setMaker(f.maker);
@@ -29,14 +29,14 @@ export function useOwnFabricEdits(list: FabricList, panel: FabricPanelState) {
   };
   const remove = async (f: Fabric) => {
     if (!(await ownFabrics.remove(f.id))) {
-      showToast(tc("notSaved"));
+      showError(tc("notSaved"));
       return false;
     }
     setOwn((list) => (list ?? []).filter((x) => x.id !== f.id));
     if (picked === f.id) setPicked(null);
     // no question asked: the toast takes it back
     showToast(t("deletedToast", { name: articleName(f) }), async () => {
-      if (!(await ownFabrics.save(f))) return showToast(tc("notSaved"));
+      if (!(await ownFabrics.save(f))) return showError(tc("notSaved"));
       setOwn((list) => [...(list ?? []).filter((x) => x.id !== f.id), f]);
     });
   };

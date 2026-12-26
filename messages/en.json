@@ -2944,6 +2944,8 @@
     "reload": "Try again"
   },
   "common": {
+    "close": "Close",
+    "gotIt": "Got it",
     "clearField": "Clear the field",
     "searchFor": {
       "designs": "Search designs",

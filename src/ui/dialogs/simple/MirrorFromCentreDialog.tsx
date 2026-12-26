@@ -12,7 +12,7 @@ export function MirrorFromCentreDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslations("dialogs");
   const { dir, setDir, targetFull, mirror } = useMirrorFromCentre();
   return (
-    <Modal title={t("mirrorTitle")} help="draw#mirror-from-centre" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("mirror"), primary: true, onClick: mirror }]}>
+    <Modal icon="mirror" title={t("mirrorTitle")} help="draw#mirror-from-centre" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("mirror"), primary: true, onClick: mirror }]}>
       {MIRRORS.map(([d, k]) => (
         <Check kind="radio" key={d} name="mirror" checked={dir === d} onChange={() => setDir(d)}>{t(k)}</Check>
       ))}

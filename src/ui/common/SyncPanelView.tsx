@@ -8,7 +8,7 @@ import type { BackfillState } from "@/editor/sync/backfill";
 import { DeviceRow } from "./DeviceRow";
 import { HelpLink } from "./HelpLink";
 import { Modal } from "./widgets";
-import { Button, Card, Icon, iconButtonClass, Menu, Progress, Tag } from "../kit";
+import { Button, Card, MoreMenu, Progress, Tag } from "../kit";
 import { useFormat } from "./useFormat";
 import { downloading, loadingLabel } from "./syncWords";
 import s from "./sync.module.css";
@@ -19,7 +19,7 @@ export function ResetDialogView({ pending, onClose, onConfirm }: { pending: numb
   const t = useTranslations("sync");
   const tc = useTranslations("common");
   return (
-    <Modal title={t("resetTitle")} narrow onClose={onClose} testId="sync-reset-dialog" buttons={[{ label: tc("cancel") }, { label: t("resetConfirm"), danger: true, onClick: onConfirm }]}>
+    <Modal icon="download" title={t("resetTitle")} narrow onClose={onClose} testId="sync-reset-dialog" buttons={[{ label: tc("cancel") }, { label: t("resetConfirm"), danger: true, onClick: onConfirm }]}>
       <p>{pending ? t("resetBodyWaiting", { n: pending }) : t("resetBody")}</p>
     </Modal>
   );
@@ -30,7 +30,7 @@ export function DiscardDialogView({ onClose, onConfirm }: { onClose: () => void;
   const t = useTranslations("sync");
   const tc = useTranslations("common");
   return (
-    <Modal title={t("discardTitle")} narrow onClose={onClose} buttons={[{ label: tc("cancel") }, { label: t("discardConfirm"), danger: true, onClick: onConfirm }]}>
+    <Modal icon="trash" title={t("discardTitle")} narrow onClose={onClose} buttons={[{ label: tc("cancel") }, { label: t("discardConfirm"), danger: true, onClick: onConfirm }]}>
       <p>{t("discardBody")}</p>
     </Modal>
   );
@@ -106,7 +106,7 @@ export function SyncPanelView({ status, down, panel, device, otherDevices, onAsk
             {problems.map((p) => (
               <li key={p.key} className={s.problem}>
                 <span>{panel.line(p).text}</span>
-                <Menu className={iconButtonClass({ size: "sm" })} label={<Icon name="dots" />} title={t("problemActions")} items={[
+                <MoreMenu label={t("problemActions")} items={[
                   p.notice
                     ? { label: panel.line(p).action!, onClick: () => panel.answer(p) }
                     : { label: tc("tryAgain"), onClick: () => panel.retry(p.key!) },

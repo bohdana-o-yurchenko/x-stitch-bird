@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { EDITOR, useRouter } from "@/i18n/navigation";
-import { showToast } from "../common/PageToast";
+import { showError } from "../common/PageToast";
 import { ensureRoom } from "../common/RoomDialog";
 import type { MenuItem } from "../common/widgets";
 import { useRole } from "../account/useRole";
@@ -31,7 +31,7 @@ export function useOpenDesign(lib: Library) {
       return;
     }
     e?.preventDefault();
-    void lib.openable(p.id).then((ok) => (ok ? router.push(openHref(p)) : showToast(t("notOnDevice"))));
+    void lib.openable(p.id).then((ok) => (ok ? router.push(openHref(p)) : showError(t("notOnDevice"))));
   };
 }
 
@@ -59,14 +59,14 @@ export function useDesignMenu({ p, lib, signedIn, onlyHere, isCurrent = false, o
     onChanged();
   };
   const items: MenuItem[] = [
-    ...(isCurrent ? [] : [{ label: t("openIt"), onClick: () => open(p)() }, "-" as const]),
-    ...(stitch === "use" ? [{ label: t("startProject"), onClick: () => router.push(`/projects?new=${encodeURIComponent(p.id)}`) }, "-" as const] : []),
-    { label: t("download"), onClick: () => void download() },
-    { label: t("rename"), onClick: () => setDialog("rename") },
-    ...(signedIn ? [{ label: t("duplicate"), onClick: () => void duplicate() }] : []),
-    { label: t("photos"), onClick: () => setDialog("photos") },
-    ...(onlyHere ? [{ label: t("keepInAccount"), onClick: () => void keep() }] : []),
-    ...(signedIn ? ["-" as const, { label: t("delete"), onClick: () => setDialog("delete") }] : []),
+    ...(isCurrent ? [] : [{ label: t("openIt"), icon: "link" as const, onClick: () => open(p)() }, "-" as const]),
+    ...(stitch === "use" ? [{ label: t("startProject"), icon: "hoop" as const, onClick: () => router.push(`/projects?new=${encodeURIComponent(p.id)}`) }, "-" as const] : []),
+    { label: t("download"), icon: "download", onClick: () => void download() },
+    { label: t("rename"), icon: "edit", onClick: () => setDialog("rename") },
+    ...(signedIn ? [{ label: t("duplicate"), icon: "duplicate" as const, onClick: () => void duplicate() }] : []),
+    { label: t("photos"), icon: "image", onClick: () => setDialog("photos") },
+    ...(onlyHere ? [{ label: t("keepInAccount"), icon: "cloud" as const, onClick: () => void keep() }] : []),
+    ...(signedIn ? ["-" as const, { label: t("delete"), icon: "trash" as const, danger: true, onClick: () => setDialog("delete") }] : []),
   ];
   return { items, dialog, closeDialog: () => setDialog(null) };
 }

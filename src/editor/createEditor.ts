@@ -7,6 +7,7 @@ import { ALL_SYMBOLS, isShapeSymbol } from "@/core/symbols/symbols";
 import { RULER_SIZE } from "@/render/ChartRenderer";
 import { defaultCanvasTheme, type CanvasTheme } from "@/render/theme";
 import { account, createPersistence, sendUsage, type Persistence } from "@/persistence";
+import { FAILED_TOASTS, TOAST_MS } from "./toasts";
 import { TipsService } from "./tips";
 import { UsageCounter } from "./usage";
 import { Derived } from "./derived";
@@ -312,9 +313,14 @@ export class Editor {
   }
 
   toast(key: string, values?: Record<string, string | number>) {
-    const t = { id: ++toastId, key, values };
+    const t = { id: ++toastId, key, values, ...(FAILED_TOASTS.has(key) ? { bad: true } : {}) };
     this.store.setState({ toasts: [...this.state.toasts.slice(-2), t] });
-    setTimeout(() => this.store.setState({ toasts: this.state.toasts.filter((x) => x.id !== t.id) }), 2600);
+    if (!t.bad) setTimeout(() => this.dismissToast(t.id), TOAST_MS);
+  }
+
+  /** ✕ of a message, or its time is over. */
+  dismissToast(id: number) {
+    this.store.setState({ toasts: this.state.toasts.filter((x) => x.id !== id) });
   }
 
   openDialog(d: DialogRequest) {

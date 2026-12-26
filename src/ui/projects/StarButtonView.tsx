@@ -23,7 +23,7 @@ export function StarButtonView({ name, on, canEdit, full, others, onToggle, onCl
     <>
       <IconButton icon="star" label={t(on ? "unstar" : "star")} variant={on ? "accent" : "quiet"} disabled={!canEdit} pressed={on} onClick={onToggle} testId="star" />
       {full && (
-        <Modal title={t("focusFullTitle", { n: MAX_FOCUS })} help="projects#in-focus" onClose={onCloseFull} buttons={[{ label: t("cancel") }]}>
+        <Modal icon="star" title={t("focusFullTitle", { n: MAX_FOCUS })} help="projects#in-focus" onClose={onCloseFull} buttons={[{ label: t("cancel") }]}>
           <p className={ui.hint}>{t("focusFullHint", { name })}</p>
           <ul className={shared.replaceList}>
             {others.map((q) => (

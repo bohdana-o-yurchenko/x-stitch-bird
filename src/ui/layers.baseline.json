@@ -1,7 +1,6 @@
 {
  "logic": {
   "common/DeviceSection.tsx": 1,
-  "common/EditorToasts.tsx": 1,
   "common/KeyIcon.tsx": 4,
   "common/PageToast.tsx": 1,
   "common/RoomDialog.tsx": 1,

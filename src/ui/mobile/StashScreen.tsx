@@ -12,7 +12,7 @@ import { BuyButtons } from "../common/BuyButtons";
 import { ColourCell } from "../common/ColourCell";
 import { EmptyState } from "../common/EmptyState";
 import { useFormFactor } from "../hooks/useFormFactor";
-import { Button, Chip, RowsSkeleton, Select, Sheet, Stepper, Tabs, Tag } from "../kit";
+import { Button, Chip, RowsSkeleton, Modal, Select, Stepper, Tabs, Tag } from "../kit";
 import { SearchField } from "../common/SearchField";
 import { STASH_FILTERS } from "@/core/stash/filters";
 import { stepOf, useGetColour, useReceive, useStashStep } from "../stash/useShopActions";
@@ -75,7 +75,7 @@ export function StashScreen({ kind }: { kind: "thread" | "bead" }) {
         )}
       </Async>
       {failed && <Button size="lg" onClick={reload}>{tc("tryAgain")}</Button>}
-      {!tablet && filters && <Sheet title={tm("filtersTitle")} onClose={() => setFilters(false)} buttons={[{ label: tm("filtersDone"), primary: true }]}>{panel}</Sheet>}
+      {!tablet && filters && <Modal sheet title={tm("filtersTitle")} onClose={() => setFilters(false)} buttons={[{ label: tm("filtersDone"), primary: true }]}>{panel}</Modal>}
     </section>
   );
   if (!tablet) return list;

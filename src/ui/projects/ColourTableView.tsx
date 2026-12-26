@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { ColourCell } from "../common/ColourCell";
 import { StateCell } from "../common/StateCell";
 import { cx } from "../common/widgets";
-import { Button, RowMenu, SourceChip, Stepper, Table } from "../kit";
+import { Button, MoreMenu, SourceChip, Stepper, Table } from "../kit";
 import { BuyButtons } from "../common/BuyButtons";
 import s from "./materials.module.css";
 import type { ColourTableVM, MaterialRow } from "./useColourTable";
@@ -48,7 +48,7 @@ function Row({ r, kind }: { r: MaterialRow; kind: "floss" | "beads" }) {
             </>
           ) : undefined}
         />
-        <RowMenu title={t("moreFor", { name: r.label })} items={r.menu} />
+        <MoreMenu row label={t("moreFor", { name: r.label })} of={r.label} items={r.menu} />
       </td>
     </tr>
   );

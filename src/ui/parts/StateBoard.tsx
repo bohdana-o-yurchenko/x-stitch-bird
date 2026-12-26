@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useLayoutEffect, useRef, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { FloatHost } from "../kit";
 import type { Pose } from "./poses";
 import s from "./parts.module.css";
 
@@ -42,9 +43,27 @@ export function SampleBoard({ items }: { items: readonly { name: string; draw: R
       {items.map((x) => (
         <div key={x.name} className={s.sample} data-state={x.name}>
           <span className={s.head}>{x.name}</span>
-          <div style={{ width: x.width }}>{x.draw}</div>
+          <div style={{ width: x.width, maxWidth: "100%" }}>{x.draw}</div>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** A window of its own, for what opens over a page: a dialog, a sheet, a menu held open. It is only looked at. */
+export function Frame({ height, dim, pose, children }: { height: number; /** What in it is held in a state. */ pose?: readonly (readonly [Pose, string])[]; /** Something dims it: it is drawn as a page. */ dim?: boolean; children: ReactNode }) {
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!host || !pose) return;
+    const hold = () => pose.forEach(([as, on]) => host.querySelector(on)?.setAttribute("data-pose", as));
+    const seen = new MutationObserver(hold); // what floats comes after the frame
+    seen.observe(host, { childList: true });
+    hold();
+    return () => seen.disconnect();
+  }, [host, pose]);
+  return (
+    <div ref={setHost} className={dim ? `${s.frame} ${s.dim}` : s.frame} style={{ height }} inert>
+      {host && <FloatHost value={host}>{children}</FloatHost>}
     </div>
   );
 }

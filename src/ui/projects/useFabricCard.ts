@@ -107,10 +107,10 @@ export function useFabricCard({ lib, pp, all, stash, canEdit, mode, onNotice, pa
   }
 
   const menu: MenuItem[] = !canEdit || mode === "done" ? [] : ([
-    { label: t(n.ref ? "changeFabricItem" : "chooseFabric"), onClick: () => setPicking(true), testId: "project-fabric-pick" },
-    { label: t("otherBaseItem"), onClick: () => setBasing(true), testId: "project-base" },
-    ...(state.is === "coming" && chosen ? [{ label: t("cancelOrder"), onClick: () => void orders.cancel(chosen.id, () => t("cancelledToast", { colour: name })) }] : []),
-    ...(changed ? ["-" as const, { label: t("fabricAsPattern"), onClick: () => void line.reset(), testId: "project-fabric-reset" }] : []),
+    { label: t(n.ref ? "changeFabricItem" : "chooseFabric"), icon: "replace", onClick: () => setPicking(true), testId: "project-fabric-pick" },
+    { label: t("otherBaseItem"), icon: "layers", onClick: () => setBasing(true), testId: "project-base" },
+    ...(state.is === "coming" && chosen ? [{ label: t("cancelOrder"), icon: "x" as const, onClick: () => void orders.cancel(chosen.id, () => t("cancelledToast", { colour: name })) }] : []),
+    ...(changed ? ["-" as const, { label: t("fabricAsPattern"), icon: "undo" as const, onClick: () => void line.reset(), testId: "project-fabric-reset" }] : []),
   ] as MenuItem[]).map((x) => (typeof x === "object" && "onClick" in x ? { ...x, disabled: busy } : x));
 
   const cuts = toBuy && n.ref && n.w > 0 && !blank ? cutsFor(n.w, n.h) : [];

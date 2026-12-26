@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import type { Plan } from "@/core/projects/plan";
 import { planNow } from "@/editor/projects";
 import type { Undo } from "@/editor/orders";
-import { showToast } from "../common/PageToast";
+import { showError, showToast } from "../common/PageToast";
 import { smoothly } from "../kit";
 
 /*
@@ -109,7 +109,7 @@ export function useChange() {
       if (b && a) flash(describe(b, a).keys);
     });
     if (!(await saved)) {
-      showToast(t("notSaved"));
+      showError(t("notSaved"));
       return false;
     }
     return true;

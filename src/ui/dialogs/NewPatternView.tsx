@@ -17,7 +17,7 @@ export function NewPatternView({ o, set, mine, setMine, saved, uses, setUses, li
   const tu = useTranslations("patternUses");
   const cm = (n: number) => fmt.number((n / ct) * 2.54, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return (
-    <Modal title={t("newTitle")} help="start#new" wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("create"), primary: true, onClick: create }]}>
+    <Modal icon="plus" title={t("newTitle")} help="start#new" wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("create"), primary: true, onClick: create }]}>
       <div className={s.layout} data-testid="new-pattern">
         <div className={s.left}>
           <Field label={t("name")}>

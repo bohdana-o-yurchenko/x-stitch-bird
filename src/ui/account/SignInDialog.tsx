@@ -88,7 +88,7 @@ export function SignInDialog({ onClose, onSignedIn, returnTo, why }: { onClose: 
   };
 
   return (
-    <Modal title={sent ? t("checkEmail") : t("title")} hideTitle closeLabel={t("close")} locked={busy} onClose={onClose} className={s.signIn} foot={false} testId="sign-in-dialog">
+    <Modal title={sent ? t("checkEmail") : t("title")} hideTitle locked={busy} onClose={onClose} className={s.signIn} testId="sign-in-dialog">
         <div className={s.signInHead}>
           <Image src="/icon.svg" alt="" width={44} height={44} unoptimized />
           <h2>{sent ? t("checkEmail") : t("title")}</h2>

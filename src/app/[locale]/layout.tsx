@@ -11,6 +11,7 @@ import { ACCOUNT_BOOT_SCRIPT } from "@/ui/account/accountHint";
 import { FORM_BOOT_SCRIPT } from "@/ui/hooks/formBoot";
 import { MarksSync } from "@/ui/account/MarksSync";
 import { MODE_BOOT_SCRIPT } from "@/ui/account/modeBoot";
+import { KitWords } from "@/ui/common/KitWords";
 import { BeadWordSync } from "@/ui/i18n/BeadWordSync";
 import { INSTALL_BOOT_SCRIPT } from "@/ui/install/install";
 import { OfflineStart } from "@/ui/install/OfflineStart";
@@ -73,7 +74,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <OfflineStart />
         <NextIntlClientProvider>
           <BeadWordSync />
-          {children}
+          <KitWords>{children}</KitWords>
         </NextIntlClientProvider>
         <SpeedInsights />
         <Analytics />

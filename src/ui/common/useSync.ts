@@ -12,7 +12,7 @@ import { kindsWaiting, useWaitingPatterns } from "./useWaitingPatterns";
 import { applyUpdate, NO_COPY, offlineCopy, otherBuild, retrySave, updateReady, watchUpdate, worksOffline, type OfflineCopy } from "../install/offline";
 import { useAccountUser } from "../account/useAccountUser";
 import { useFormat } from "./useFormat";
-import { showToast } from "./PageToast";
+import { showError, showToast } from "./PageToast";
 import { downloading, loadingLabel, saving, syncIcon } from "./syncWords";
 import { answer, lineOf, nameOf } from "./syncLines";
 import { netMoment, netOf } from "./syncMoments";
@@ -68,7 +68,7 @@ function useOfflineCopy(down: BackfillState | null): OfflineCopy {
       say();
     };
     if (worksOffline(c, down)) once("offline", () => showToast(t("appSaved")));
-    if (c.phase === "failed" && c.total) once(`failed:${c.version}`, () => showToast(t("appSaveFailed"), () => retrySave(), tc("tryAgain")));
+    if (c.phase === "failed" && c.total) once(`failed:${c.version}`, () => showError(t("appSaveFailed"), () => retrySave(), tc("tryAgain")));
     // (this build saved once more isn't a new version)
     if (c.phase === "saved" && c.update && otherBuild(c.version)) once(`update:${c.version}`, () => showToast(t("updateSaved"), () => applyUpdate(), t("reload")));
   }, [c, down, t, tc]);
@@ -188,7 +188,7 @@ export function useSyncStatus(compact?: boolean) {
   useSyncToasts(engine);
   // (the editor says these itself: it has its own toasts)
   usePatternToasts(!compact);
-  useEffect(() => onStashNotSaved(() => showToast(tc("notSaved"))), [tc]);
+  useEffect(() => onStashNotSaved(() => showError(tc("notSaved"))), [tc]);
   const down = useBackfill();
   // (only the installed app's own window, signed in, downloads the account)
   const copy = useOfflineCopy(owner && installed ? down : null);
@@ -219,7 +219,7 @@ export function useSyncStatus(compact?: boolean) {
         resetting.add(engine!);
         showToast(t("resetDone"));
       } catch {
-        showToast(tc("notSaved"));
+        showError(tc("notSaved"));
       }
     },
     discard: (key: number) => engine!.discardProblem(key),

@@ -10,12 +10,12 @@ export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? CHANGELOG[0]!.
 
 /** Release notes, newest first; `since`: only what is new after that version (shown after an update). */
 export function ChangelogDialog({ since, onClose }: { since?: string | null; onClose: () => void }) {
-  const t = useTranslations("changelog");
+  const t = useTranslations("changelog"), tc = useTranslations("common");
   const locale = useLocale();
   const list = since !== undefined ? releasesSince(since) : [...CHANGELOG];
   const date = (d: string) => formatDate(d, "dayLong", locale);
   return (
-    <Modal title={t("title")} onClose={onClose} buttons={[{ label: t("close"), primary: true }]}>
+    <Modal icon="news" title={t("title")} onClose={onClose} buttons={[{ label: tc("gotIt"), primary: true }]}>
       <p className={ui.hint} style={{ margin: "0 0 14px" }}>{t("current", { version: APP_VERSION })}</p>
       {list.map((r) => (
         <section key={r.version} style={{ marginBottom: 18 }}>

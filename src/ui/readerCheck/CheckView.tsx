@@ -93,7 +93,7 @@ export function CheckView({
 
       {resultsOpen && <CheckResults suite={suite} run={run} lang={lang} onClose={() => setResultsOpen(false)} />}
       {confirm === "clear" && (
-        <Modal title={t("clearTitle")} onClose={() => setConfirm(null)} buttons={[{ label: t("cancel") }, { label: t("clearConfirm"), danger: true, onClick: clear }]}>
+        <Modal icon="eraser" title={t("clearTitle")} onClose={() => setConfirm(null)} buttons={[{ label: t("cancel") }, { label: t("clearConfirm"), danger: true, onClick: clear }]}>
           <p>{t("clearText", { app: run.app || t("unnamed") })}</p>
         </Modal>
       )}

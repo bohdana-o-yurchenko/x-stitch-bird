@@ -8,7 +8,7 @@ export function KeepPatternView({ name, signIn, replace, download, onClose }: Ke
   const t = useTranslations("keepPattern");
   return (
     <Modal
-      title={t("title")}
+      icon="download" title={t("title")}
       help="start#keep-pattern"
       wide
       onClose={onClose}

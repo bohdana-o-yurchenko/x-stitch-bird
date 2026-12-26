@@ -12,7 +12,7 @@ import { useFormFactor } from "../hooks/useFormFactor";
 import { useFabricList, type FabricItem } from "../fabrics/useFabricList";
 import { useFabricPanel } from "../fabrics/useFabricPanel";
 import { useOwnFabricEdits, type FabricsPage } from "../fabrics/useOwnFabricEdits";
-import { Button, Chip, RowsSkeleton, Select, Sheet, Stepper, Tabs, Tag } from "../kit";
+import { Button, Chip, RowsSkeleton, Modal, Select, Stepper, Tabs, Tag } from "../kit";
 import { SearchField } from "../common/SearchField";
 import { STASH_FILTERS } from "@/core/stash/filters";
 import { useFabricPieceStep, useOrderPiece, useReceive } from "../stash/useShopActions";
@@ -88,7 +88,7 @@ export function FabricsScreen() {
           </>
         )}
       </Async>
-      {!tablet && filters && <Sheet title={tm("filtersTitle")} onClose={() => setFilters(false)} buttons={[{ label: tm("filtersDone"), primary: true }]}>{panel}</Sheet>}
+      {!tablet && filters && <Modal sheet title={tm("filtersTitle")} onClose={() => setFilters(false)} buttons={[{ label: tm("filtersDone"), primary: true }]}>{panel}</Modal>}
       <span hidden>{t("title")}</span>
     </section>
   );
@@ -107,7 +107,6 @@ function Row({ item, f }: { item: FabricItem; f: F }) {
   const tm = useTranslations("mobile");
   const tp = useTranslations("projectsPage");
   const ts = useTranslations("stash");
-  const tt = useTranslations("threadsPage");
   const receive = useReceive();
   const step = useFabricPieceStep();
   const orderPiece = useOrderPiece();
@@ -125,12 +124,12 @@ function Row({ item, f }: { item: FabricItem; f: F }) {
         {cell}
         <Stepper size="lg" value={pieces.length} min={pieces.length - free.length} disabled={!canEdit} onStep={(d) => (d > 0 ? setAdding(true) : free[0] && void step.take(free[0], label))} label={label} labels={{ dec: ts("takeFrom", { code: label, what: "" }).trim(), inc: ts("addTo", { code: label, what: "" }).trim() }} testId={`stepper-${ref}`} />
         {adding && (
-          <Sheet title={`${tm("addPiece")} — ${label}`} onClose={() => setAdding(false)} buttons={[{ label: tt("close") }]}>
+          <Modal sheet title={`${tm("addPiece")} — ${label}`} onClose={() => setAdding(false)}>
             <div className={s.chips}>{cutChoices().map((c) => {
               const [w, h] = c.split("x").map(Number) as [number, number];
               return <Button key={c} size="lg" onClick={() => { void step.add(ref, label, w, h); setAdding(false); }} testId={`cut-${c}`}>{w}×{h}</Button>;
             })}</div>
-          </Sheet>
+          </Modal>
         )}
       </li>
     );

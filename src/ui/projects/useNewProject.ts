@@ -13,7 +13,7 @@ import { uploadProjectFile, uploadProjectPhoto } from "@/editor/projects";
 import type { PatternSummary } from "@/editor/types";
 import { pickFile } from "@/platform/files";
 import { useRoles } from "../account/mode";
-import { showToast } from "../common/PageToast";
+import { showError } from "../common/PageToast";
 import { usePastedImage } from "../hooks/usePastedImage";
 import { keepProjectPhoto, pickProjectPhoto } from "./projectPhoto";
 import { pickProgress } from "./progressFile";
@@ -52,7 +52,7 @@ export function useNewProject({ lib, patterns, pattern: given, status: givenStat
     setReading(true);
     const read = await lib.readFile(file, file.name);
     setReading(false);
-    if (!read) return showToast(t("fileFailed"));
+    if (!read) return showError(t("fileFailed"));
     setPicked(null);
     setAttached({ file, read, src: read.preview ? URL.createObjectURL(read.preview) : null });
     setMaker(read.designer ?? "");
@@ -67,7 +67,7 @@ export function useNewProject({ lib, patterns, pattern: given, status: givenStat
   const addProgress = async () => {
     const p = await pickProgress();
     if (!p) return;
-    if (p === "failed") return showToast(t("progressFailed"));
+    if (p === "failed") return showError(t("progressFailed"));
     setImported(p);
     if (!name.trim() && !picked && !attached) setName(p.name);
     if (!maker.trim() && p.author) setMaker(p.author);

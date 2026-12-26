@@ -28,7 +28,7 @@ interface ColourRow {
  * section's and the projects' shopping lists, and what was left of a finished project, are this one table (the kit
  * Table, sm). `edge="card"`: edge to edge in a card.
  */
-export function ColourTable({ head, rows, foot, edge, actions, testId, className }: { head: string[]; rows: ColourRow[]; foot?: ReactNode[]; edge?: "card"; /** A strip at the right for each row's `RowMenu`. */ actions?: boolean; testId?: string; className?: string }) {
+export function ColourTable({ head, rows, foot, edge, actions, testId, className }: { head: string[]; rows: ColourRow[]; foot?: ReactNode[]; edge?: "card"; /** A strip at the right for each row's `MoreMenu`. */ actions?: boolean; testId?: string; className?: string }) {
   return (
     <Table density="sm" edge={edge} actions={actions} className={className} testId={testId} foot={foot} columns={head.map((label) => ({ label }))}>
       {rows.flatMap((r) => [

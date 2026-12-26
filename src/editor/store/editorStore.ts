@@ -29,6 +29,8 @@ export interface Toast {
   id: number;
   key: string;
   values?: Record<string, string | number>;
+  /** What was asked for didn't work: it is red and stays until it is closed. */
+  bad?: boolean;
 }
 
 /** Dialogs the UI should show; the editor asks, the UI renders (ARCHITECTURE §5). */

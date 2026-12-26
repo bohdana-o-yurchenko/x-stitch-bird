@@ -59,7 +59,7 @@ export function SymbolDrawer({ initial, onUse, onClose }: { initial: string; onU
   const lines = Array.from({ length: CUSTOM_GRID + 1 }, (_, i) => PAD + i * STEP);
 
   return (
-    <Modal title={t("drawTitle")} onClose={onClose} className={s.drawer} testId="symbol-drawer" dialogProps={{ "data-no-shortcuts": true }}
+    <Modal title={t("drawTitle")} mid icon="pencil" onClose={onClose} testId="symbol-drawer" dialogProps={{ "data-no-shortcuts": true }}
       foot={
         <ModalFoot>
           <ModalClose>{t("drawCancel")}</ModalClose>

@@ -98,9 +98,9 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
         ]}
       />
       {out.waiting > 0 && (
-        <Modal title={ts("signOutTitle", { n: out.waiting })} narrow onClose={out.cancel} buttons={[
+        <Modal icon="cloud" tone="warn" title={ts("signOutTitle", { n: out.waiting })} narrow onClose={out.cancel} buttons={[
           { label: ts("waitForSync"), onClick: out.waitForSync },
-          { label: ts("signOutAnyway"), danger: true, onClick: out.signOut },
+          { label: ts("signOutAnyway"), onClick: out.signOut },
         ]}>
           <p>{ts("signOutBody")}</p>
         </Modal>

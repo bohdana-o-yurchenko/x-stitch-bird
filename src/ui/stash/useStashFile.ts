@@ -8,7 +8,7 @@ import { ownFabrics } from "@/editor/fabrics";
 import { sharedLibrary } from "@/editor/library";
 import { importStash } from "@/editor/stashFile";
 import { downloadFile } from "@/platform/files";
-import { showToast } from "../common/PageToast";
+import { showError, showToast } from "../common/PageToast";
 import { usePlan } from "../projects/useProjects";
 import { useRoleKnown } from "../account/useRole";
 import { useNotes } from "./useNotes";
@@ -61,7 +61,7 @@ export function useStashFile(kind: StashKind) {
       const text = await f.text();
       setRead({ ...parseStashCsv(text, await knownNow(), kind), name: f.name });
     },
-    undoSitting: () => void undoAll().then((ok) => showToast(t(ok ? "undoneSitting" : "notSaved"))),
+    undoSitting: () => void undoAll().then((ok) => (ok ? showToast : showError)(t(ok ? "undoneSitting" : "notSaved"))),
   };
 }
 

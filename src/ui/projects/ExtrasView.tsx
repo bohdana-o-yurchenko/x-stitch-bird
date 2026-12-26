@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { Extra } from "@/core/projects/extras";
 import { NOTE } from "@/core/text/limits";
 import { cx, ui } from "../common/widgets";
-import { Button, Card, Check, RowMenu, Table, Tag, TextField, type MenuItem } from "../kit";
+import { Button, Card, Check, type MenuItem, MoreMenu, Table, Tag, TextField } from "../kit";
 import { InlineText } from "./InlineTextView";
 import s from "./materials.module.css";
 import { projectStyles as shared } from "../common/projectStyles";
@@ -34,8 +34,8 @@ export function ExtraRowsView({ extras, canEdit, nameOf, actions, flashing, onSt
       {extras.map((e) => {
         const name = nameOf(e), got = e.state === "got";
         const items: MenuItem[] = [
-          ...(e.state === "ordered" ? [{ label: t("checkNotOrdered"), onClick: () => onState(e, "get"), testId: "extra-not-ordered" }] : []),
-          ...(e.kind === "item" ? [{ label: t("checkRemove"), onClick: () => onRemove(e), testId: "extra-remove" }] : []),
+          ...(e.state === "ordered" ? [{ label: t("checkNotOrdered"), icon: "x" as const, onClick: () => onState(e, "get"), testId: "extra-not-ordered" }] : []),
+          ...(e.kind === "item" ? [{ label: t("checkRemove"), icon: "trash" as const, danger: true, onClick: () => onRemove(e), testId: "extra-remove" }] : []),
         ];
         return (
           <tr key={e.id} className={cx(got && s.extraGot, flashing(e) && shared.flash)} data-testid="extra-row" data-state={e.state} data-kind={e.kind}>
@@ -54,7 +54,7 @@ export function ExtraRowsView({ extras, canEdit, nameOf, actions, flashing, onSt
                 {e.state === "ordered" && <Tag tone="accent" testId="extra-ordered-tag">{t("checkOrdered")}</Tag>}
                 {canEdit && !got && actions?.(e)}
               </span>
-              {canEdit && <RowMenu title={t("moreFor", { name })} items={items} />}
+              {canEdit && <MoreMenu row label={t("moreFor", { name })} of={name} items={items} />}
             </td>
           </tr>
         );

@@ -1,8 +1,5 @@
 import type { ReactNode, Ref } from "react";
 import { cx } from "./cx";
-import { Icon } from "./Icon";
-import { iconButtonClass, iconsInRowClass } from "./IconButton";
-import { Menu, type MenuItem } from "./Menu";
 import s from "./table.module.css";
 
 export interface Column {
@@ -24,18 +21,9 @@ export const numClass = s.num;
 export const afterRowClass = s.after;
 
 /**
- * A row's ⋯, in the last cell of a row of a `Table actions` (or of any `[data-row]` with a free right strip): shown on
- * hover and focus, at the right edge; a right-click or long press on the row opens the same menu. No items: no button.
- */
-export function RowMenu({ title, items, testId }: { title: string; items: MenuItem[]; testId?: string }) {
-  if (!items.length) return null;
-  return <Menu context className={cx(iconButtonClass({ size: "sm" }), iconsInRowClass, s.rowMore)} title={title} name={title} label={<Icon name="dots" />} items={items} testId={testId} />;
-}
-
-/**
  * The one table (B64). `density`: sm — compact lists in a panel or a card (dashed lines, numbers right) · md — a
  * page's table. `edge`: card — edge to edge in a card's body · inset — a framed table of its own (Stats). The rows
- * are the children (<tr>s); `foot`: the total line's cells. `actions`: a strip at the right of every row for `RowMenu`.
+ * are the children (<tr>s); `foot`: the total line's cells. `actions`: a strip at the right of every row for its `MoreMenu`.
  */
 export function Table({ columns, children, foot, density = "md", edge, stickyHead, hover, actions, testId, className, bodyRef }: {
   columns: readonly Column[];

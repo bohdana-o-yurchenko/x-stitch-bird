@@ -81,7 +81,7 @@ export function DbNoticeView({ db }: { db: "ok" | "blocked" | "outdated" }) {
   if (db === "ok") return null;
   const outdated = db === "outdated";
   return (
-    <Modal title={t(outdated ? "outdatedTitle" : "blockedTitle")} narrow locked onClose={() => {}} testId={`db-${db}`}
+    <Modal title={t(outdated ? "outdatedTitle" : "blockedTitle")} narrow icon="window" tone="warn" still onClose={() => {}} testId={`db-${db}`}
       buttons={outdated ? [{ label: t("reload"), primary: true, onClick: () => window.location.reload() }] : []}>
       <p>{t(outdated ? "outdatedBody" : "blockedBody")}</p>
     </Modal>

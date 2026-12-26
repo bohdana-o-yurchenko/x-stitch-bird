@@ -10,7 +10,7 @@ import { Async } from "../common/Async";
 import { EmptyState } from "../common/EmptyState";
 import { showToast } from "../common/PageToast";
 import { showRoom } from "../common/RoomDialog";
-import { Button, Card, Sheet, Tag } from "../kit";
+import { Button, Card, Modal, Tag } from "../kit";
 import { NewProjectDialog } from "../projects/NewProjectDialog";
 import { readProgressFile } from "../projects/progressFile";
 import { keepProjectPhoto } from "../projects/projectPhoto";
@@ -120,9 +120,9 @@ function FileCard({ r, list }: { r: Received; list: List }) {
         {r.kind === "picture" && canEdit && <Button size="lg" variant="primary" busy={busy} onClick={() => setChoosing("photo")} testId="received-photo">{t("addAsPhoto")}</Button>}
       </div>
       {choosing && (
-        <Sheet title={t("pickProject")} onClose={() => setChoosing(null)} buttons={[{ label: t("close") }]} testId="pick-project">
+        <Modal sheet title={t("pickProject")} onClose={() => setChoosing(null)} testId="pick-project">
           {targets.length ? <ul className={s.pickList}>{targets.map((p) => <li key={p.id}><Button size="lg" onClick={() => void pick(p)} testId="pick-project-row">{p.name}</Button></li>)}</ul> : <p className={s.none}>{t("noProjectForIt")}</p>}
-        </Sheet>
+        </Modal>
       )}
       {dialog === "new" && patterns && (
         <NewProjectDialog lib={lib} patterns={patterns} makers={makers} {...(r.kind === "pattern" ? { file: r.file } : progress && progress !== "failed" ? { progress } : {})} onClose={() => setDialog(null)} onCreate={create} />

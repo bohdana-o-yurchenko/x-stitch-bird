@@ -21,7 +21,7 @@ export function LiveConflictView({ side, mine, other, pics, mineChanged, otherCh
   );
   // nothing closes it but a choice
   return (
-    <Modal wide title={t("conflictTitle")} onClose={() => {}} locked foot={false} testId="live-conflict">
+    <Modal wide icon="sync" tone="warn" title={t("conflictTitle")} onClose={() => {}} still testId="live-conflict">
       <p className={ui.hint}>{t("conflictBody")}</p>
       <div className={s.choices}>
         {card(pics.mine, t("mine"), about(mineChanged, t("size", { w: mine.w, h: mine.h })), t("keepMine"), keepMine, "live-keep-mine")}

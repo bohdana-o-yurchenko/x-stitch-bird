@@ -10,7 +10,7 @@ export function ImageImportView({ o, set, maxW, result, canvas, strands, create,
   const t = useTranslations("dialogs");
   return (
     <Modal
-      title={t("imageTitle")}
+      icon="image" title={t("imageTitle")}
       help="start#from-photo"
       onClose={onClose}
       buttons={[

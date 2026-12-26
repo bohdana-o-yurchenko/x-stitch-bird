@@ -9,7 +9,7 @@ export function DeleteAccountView({ email, onClose, typed, setTyped, busy, faile
   const t = useTranslations("accountPage");
   const td = useTranslations("dialogs");
   return (
-    <Modal title={t("confirmTitle")} onClose={() => !busy && onClose()} buttons={[{ label: td("cancel"), disabled: busy }, { label: busy ? t("deleting") : t("confirmButton"), danger: true, disabled: !matches || busy, onClick: go }]}>
+    <Modal icon="trash" title={t("confirmTitle")} onClose={() => !busy && onClose()} buttons={[{ label: td("cancel"), disabled: busy }, { label: busy ? t("deleting") : t("confirmButton"), danger: true, disabled: !matches || busy, onClick: go }]}>
       <p style={{ marginTop: 0 }}>{t.rich("confirmBody", { email, b: (c) => <b>{c}</b> })}</p>
       <Field label={t("confirmLabel")}>
         <TextField type="email" maxLength={254} autoComplete="off" autoFocus value={typed} onChange={setTyped} placeholder={email} error={failed} testId="account-delete-email" />

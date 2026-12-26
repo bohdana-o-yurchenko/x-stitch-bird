@@ -15,6 +15,9 @@ import { usePdfChart, type PdfChartProps } from "./pdf-chart/usePdfChart";
  * nothing, straight to "Pattern read".
  */
 
+/** The sign of what each step asks about. */
+const STEP_SIGN = { grids: "grid", faded: "grid", key: "list", done: "check" } as const;
+
 export function PdfChartDialog(props: PdfChartProps) {
   const { file, content, onClose } = props;
   const t = useTranslations("pdfChart");
@@ -27,7 +30,7 @@ export function PdfChartDialog(props: PdfChartProps) {
       : [...back, { label: t("cancel") }, { label: t("next"), primary: true, disabled: reading || (step === "key" ? !settled : !read.symbols.length), onClick: () => (next(), false as const) }];
 
   return (
-    <Modal wide full={step === "key"} title={t(`title_${step}`)} help={step === "key" ? "import#pdf-key" : "import#pdf-chart"} onClose={onClose} buttons={buttons}>
+    <Modal wide full={step === "key"} icon={STEP_SIGN[step]} title={t(`title_${step}`)} help={step === "key" ? "import#pdf-key" : "import#pdf-chart"} onClose={onClose} buttons={buttons}>
       <div data-testid={`pdf-chart-${step}`}>
         {step === "grids" && <GridsStep file={file} content={content} read={read} use={use} setUse={setUse} />}
         {step === "faded" && <FadedStep count={fadedCount(read)} fadedEmpty={fadedEmpty} setFadedEmpty={setFadedEmpty} />}

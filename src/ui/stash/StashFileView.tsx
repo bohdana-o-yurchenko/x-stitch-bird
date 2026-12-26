@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { StashKind } from "@/core/stash/transfer";
 import { Modal, ui } from "../common/widgets";
 import s from "./stashFile.module.css";
-import { Check, Icon, iconButtonClass, Menu } from "../kit";
+import { Check, MoreMenu } from "../kit";
 import type { StashRead } from "./useStashFile";
 
 /** ⋯ ▸ this page's part or all of the stash as a CSV; ⋯ ▸ Import; ⋯ ▸ take back the sitting's changes. */
@@ -27,11 +27,11 @@ export function StashFileMenuView({ ready, kind, canEdit, changed, file, importD
   const t = useTranslations("stash");
   return (
     <>
-      <Menu className={iconButtonClass({ size: "sm" })} title={t("fileTitle")} label={<Icon name="dots" />} testId="stash-file" items={[
-        { label: t(`export_${kind}`), disabled: !ready, onClick: onExportPart },
-        { label: t("exportAll"), disabled: !ready, onClick: onExportAll },
-        ...(canEdit ? [{ label: t("import"), onClick: onPickFile }] : []),
-        ...(changed > 0 ? ["-" as const, { label: t("undoSitting", { n: changed }), testId: "undo-sitting", onClick: onUndoSitting }] : []),
+      <MoreMenu label={t("fileTitle")} testId="stash-file" items={[
+        { label: t(`export_${kind}`), icon: "download", disabled: !ready, onClick: onExportPart },
+        { label: t("exportAll"), icon: "download", disabled: !ready, onClick: onExportAll },
+        ...(canEdit ? [{ label: t("import"), icon: "upload" as const, onClick: onPickFile }] : []),
+        ...(changed > 0 ? ["-" as const, { label: t("undoSitting", { n: changed }), icon: "undo" as const, testId: "undo-sitting", onClick: onUndoSitting }] : []),
       ]} />
       <input ref={file} type="file" accept=".csv,text/csv,text/plain" hidden onChange={(e) => {
         onFile(e.target.files?.[0]);
@@ -55,7 +55,7 @@ export function ImportDialogView({ read, mode, onMode, kinds, found, onGo, onClo
   const t = useTranslations("stash");
   const shown = read.skipped.slice(0, 6);
   return (
-    <Modal title={t("importTitle")} help="stash#stash-csv" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t(mode === "add" ? "importAdd" : "importReplace"), primary: true, danger: mode === "replace", disabled: !read.items.length, onClick: onGo }]}>
+    <Modal icon="upload" title={t("importTitle")} help="stash#stash-csv" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t(mode === "add" ? "importAdd" : "importReplace"), primary: true, danger: mode === "replace", disabled: !read.items.length, onClick: onGo }]}>
       <p className={s.file}>{read.name}</p>
       {read.items.length ? <p className={s.found} data-testid="import-found">{found}</p> : <p className={ui.warn}>{t("importNothing")}</p>}
       {read.skipped.length > 0 && (
