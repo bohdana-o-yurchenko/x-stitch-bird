@@ -106,7 +106,7 @@ const PICTURES: Record<string, (page: Page) => Promise<unknown>> = {
   },
   "menu-pattern": async (page) => {
     await editor(page);
-    await page.getByRole("button", { name: /^Pattern ▾$/ }).click();
+    await page.getByRole("button", { name: /^Design ▾$/ }).click();
     await expect(page.getByRole("menu")).toBeVisible();
   },
   "menu-transform": async (page) => {

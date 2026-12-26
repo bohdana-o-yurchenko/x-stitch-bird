@@ -41,7 +41,7 @@ test("a design linked to a project: picked when it's made, and linked to one mad
   const projects = () => [...server.items("project").values()] as unknown as { id: string; name: string; patternId?: string }[];
   await page.goto("/en/projects/hand0001");
   await page.getByTitle("More for “By hand”").click();
-  await page.getByRole("menuitem", { name: "Link a pattern…" }).click();
+  await page.getByRole("menuitem", { name: "Link a design…" }).click();
   const link = page.getByRole("dialog");
   await expect(link.getByTestId("pick-pattern")).toHaveCount(2);
   await expect(link.getByRole("button", { name: "Link", exact: true })).toBeDisabled();

@@ -30,7 +30,7 @@ test("20 of 20 patterns: New on the patterns page is stopped before anything is 
   await page.getByTestId("home-new").getByRole("button").click();
   await page.getByRole("menuitem", { name: "Blank design" }).click();
   await expect(roomDialog(page)).toBeVisible();
-  await expect(page.getByTestId("room-reason")).toContainText("Your account holds 20 patterns");
+  await expect(page.getByTestId("room-reason")).toContainText("Your account holds 20 designs");
   await expect(page).toHaveURL(/\/en\/patterns$/);
   await roomDialog(page).getByRole("button", { name: "OK" }).click();
   await expect(roomDialog(page)).toHaveCount(0);

@@ -93,7 +93,7 @@ test("fabric picker: one's own fabric of unknown colour is offered, and keeps th
   await expect(fabrics(page)).toHaveCount(1);
   await expect(fabrics(page).first()).toContainText("yours");
   await fabrics(page).first().click();
-  await expect(page.getByRole("dialog")).toContainText("the pattern keeps its own");
+  await expect(page.getByRole("dialog")).toContainText("the design keeps its own");
   await page.getByRole("button", { name: "Use this fabric" }).click();
   await expect.poll(() => docFabric(page)).toEqual([14, colour, "fabric:own-pick0001"]);
 });

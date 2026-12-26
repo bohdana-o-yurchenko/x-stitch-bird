@@ -64,7 +64,7 @@ export const editorState = <T>(page: Page, fn: string): Promise<T> =>
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const MENU_BUTTONS = { pattern: /^(Pattern|Схема) ▾$/, app: /^(More|Ще)$/ };
+const MENU_BUTTONS = { pattern: /^(Design|Дизайн) ▾$/, app: /^(More|Ще)$/ };
 
 /** Click through a header menu: `menuAction(page, "pattern", "Preview images (PNG)", "Preview image — stitched")`. Items match by label start. */
 export async function menuAction(page: Page, menu: keyof typeof MENU_BUTTONS, ...path: string[]) {

@@ -46,7 +46,7 @@ async function autofillPhoto(page: Page): Promise<[number, number]> {
 }
 
 test("a blank pattern: build the key, draw with line, rectangles and fill, save, and find it again after a reload", async ({ page }) => {
-  await fileAction(page, "New", "Blank pattern…");
+  await fileAction(page, "New", "Blank design…");
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Name").fill("Tulip");
   await dialog.getByLabel("Width (stitches)").fill("30");
@@ -77,10 +77,10 @@ test("a blank pattern: build the key, draw with line, rectangles and fill, save,
   await page.keyboard.press("ControlOrMeta+s");
   await expect(page.getByText("Saved “Tulip” in this browser")).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("textbox", { name: "Pattern name" })).toHaveValue("Tulip");
+  await expect(page.getByRole("textbox", { name: "Design name" })).toHaveValue("Tulip");
   await expect(page.getByTestId("totals")).toContainText("73 full");
   // signed out, it's the one working pattern: the untouched demo it replaced is gone, nothing else to open
-  await page.getByRole("button", { name: /^Pattern ▾$/ }).click();
+  await page.getByRole("button", { name: /^Design ▾$/ }).click();
   await expect(page.getByRole("menuitem", { name: /^New/ })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: /^Open…/ })).toHaveCount(0);
 });
@@ -341,7 +341,7 @@ test("the time spent: in Versions, and small in Totals; read-only. Pattern info'
   await expect(page.getByTestId("totals").getByTestId("time-spent-small")).toContainText("Time spent: 2 h 5 min");
   await page.getByTestId("rail-versions").click();
   const time = page.getByTestId("versions-panel").getByTestId("time-spent");
-  await expect(time).toContainText("Total time spent on this pattern");
+  await expect(time).toContainText("Time spent on this design");
   await expect(time).toContainText("2 h 5 min");
   await expect(time.locator("input")).toHaveCount(0);
   await page.getByTestId("rail-info").click();
@@ -404,7 +404,7 @@ test("Pattern ▾ › Export opens above the chart, with submenus", async ({ pag
   await fileAction(page, "Open .xbird work file…");
   await (await chooser).setFiles("tests/fixtures/1.oxs");
   await expect(page.locator("[data-entry]")).toHaveCount(12);
-  await page.getByRole("button", { name: /^Pattern ▾$/ }).click();
+  await page.getByRole("button", { name: /^Design ▾$/ }).click();
   await page.getByRole("menuitem", { name: /^Chart images/ }).hover();
   await expect(page.getByRole("menuitem", { name: "Chart image — symbols only, for printing (PNG)" })).toBeInViewport();
   await expect(page.getByRole("menuitem", { name: "Shopping list (CSV)" })).toBeInViewport();
@@ -512,9 +512,9 @@ test("the quick-start guide opens on the first visit only, highlights what it ex
   const guide = page.getByTestId("guide");
   await expect(guide).toContainText("перенабір");
   await guide.getByRole("button", { name: "Далі" }).click();
-  await expect(guide).toContainText("1. Нова схема");
+  await expect(guide).toContainText("1. Новий дизайн");
   // the step opens the menu on the option it talks about
-  await expect(page.getByRole("menuitem", { name: /^Порожня схема/ })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /^Порожній дизайн/ })).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expect(guide).toContainText("2. Ключ");
   // photo windows are added in References: the step points at its icon in the side panel's bar
@@ -1289,7 +1289,7 @@ test("☰ ▸ Toolbar hides the line, rectangle and fill tools, and remembers it
 });
 
 test("thread brands: chosen for a new pattern, one tab each in the picker, your own threads added and changed there; a used brand stays", async ({ page }) => {
-  await fileAction(page, "New", "Blank pattern…");
+  await fileAction(page, "New", "Blank design…");
   const dialog = page.getByRole("dialog");
   // Simple: DMC; then several brands — DMC and one of one's own
   await dialog.getByTestId("uses-threads-mode").locator("[data-mode='several']").click();
@@ -1335,7 +1335,7 @@ test("thread brands: chosen for a new pattern, one tab each in the picker, your 
   await page.locator("[data-id^='custom:']", { hasText: "032" }).click();
   // Kreinik is used now: it can't be removed; DMC can
   await expect(tabs.getByRole("button", { name: /Kreinik is used by the key/ })).toBeDisabled();
-  await tabs.getByRole("button", { name: "Remove DMC from this pattern" }).click();
+  await tabs.getByRole("button", { name: "Remove DMC from this design" }).click();
   await expect(tabs.getByRole("tab")).toHaveText(["Kreinik"]);
   await page.getByTestId("key-form").getByRole("button", { name: "Close" }).click();
   await expect(page.locator("[data-entry]")).toContainText("Pearl gold");
@@ -1386,7 +1386,7 @@ test("bead brands: Mill Hill and Preciosa as tabs, a finish filter, your own bea
 });
 
 test("backstitch can be off: crosses only — the key form has no kind selector at all; with special stitches on, there is one again (SPEC §15.63, §15.65)", async ({ page }) => {
-  await fileAction(page, "New", "Blank pattern…");
+  await fileAction(page, "New", "Blank design…");
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByTestId("new-uses").getByRole("switch", { name: "Backstitch" })).toBeChecked();
   await dialog.getByTestId("new-uses").getByRole("switch", { name: "Backstitch" }).uncheck();
@@ -1428,7 +1428,7 @@ test("side panel ▸ This pattern uses ▸ Save as preset: kept for new patterns
   // said as a toast (B65)
   await expect(page.getByRole("status").filter({ hasText: "Saved as “Demo set”" })).toBeVisible();
   await expect(panel.getByTestId("save-preset").getByRole("button")).toBeDisabled();
-  await fileAction(page, "New", "Blank pattern…");
+  await fileAction(page, "New", "Blank design…");
   await page.getByTestId("presets").getByRole("radio", { name: /Demo set/ }).click();
   await expect(page.getByTestId("new-uses").getByRole("switch", { name: "French knots" })).toBeChecked();
 });
@@ -1439,7 +1439,7 @@ test("signed out, the first own thread: a tip on where it's kept, and what an ac
   await page.getByRole("button", { name: "+ Custom thread" }).click();
   const guide = page.getByTestId("guide");
   await expect(guide).toContainText("Threads and beads of your own");
-  await expect(guide).toContainText("inside this pattern");
+  await expect(guide).toContainText("inside this design");
   await guide.getByRole("button", { name: "Got it" }).click();
   // once only
   await page.getByRole("button", { name: "+ Custom thread" }).click();
@@ -1502,7 +1502,7 @@ test("Fabric: either a generic base or a real fabric from the catalogue — neve
 });
 
 test("typing past a text's limit stops at it: a name 50, instructions 2000 (B68 §12)", async ({ page }) => {
-  const name = page.getByRole("textbox", { name: "Pattern name" });
+  const name = page.getByRole("textbox", { name: "Design name" });
   await name.fill("N".repeat(70));
   await expect(name).toHaveValue("N".repeat(50));
   await page.getByTestId("rail-info").click();

@@ -70,7 +70,7 @@ test.describe("the editor's pickers", () => {
   });
 
   test("key form: the numbered organizer asks for its first number at once, then offers the next", async ({ page }) => {
-    await fileAction(page, "New", "Blank pattern…");
+    await fileAction(page, "New", "Blank design…");
     const dialog = page.getByRole("dialog");
     await dialog.getByTestId("uses-threads-mode").locator("[data-mode='organizer']").click();
     await dialog.getByRole("button", { name: "Create" }).click();

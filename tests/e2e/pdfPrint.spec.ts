@@ -60,7 +60,7 @@ test("exports a PDF chart to print: the Print dialog previews it, the file has t
   // the Print dialog: the real pages as a preview, then the file
   const dialog = page.getByRole("dialog", { name: "Print" });
   await expect(dialog.getByTestId("print-preview")).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Full pattern" })).toHaveAttribute("aria-pressed", "true");
+  await expect(dialog.getByRole("button", { name: "Full design" })).toHaveAttribute("aria-pressed", "true");
   await expect(dialog.getByTestId("print-charts").getByRole("listitem")).toHaveCount(3);
   const counted = Number((await dialog.getByTestId("print-pages").textContent())!.match(/\d+/)![0]);
   if (process.env.PRINT_SHOT) await dialog.screenshot({ path: process.env.PRINT_SHOT });

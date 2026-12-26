@@ -119,7 +119,7 @@ test("offline, a pattern this device doesn't have: said, and the list stays — 
   // reached by its address when its file can't be had: back on the list, said there — never the demo in its place
   await page.goto("/en/editor?open=owl");
   await expect(page).toHaveURL(/\/en\/patterns$/, { timeout: 15_000 });
-  await expect(page.getByTestId("page-toast").filter({ hasText: "Couldn’t open that pattern" })).toBeVisible();
+  await expect(page.getByTestId("page-toast").filter({ hasText: "Couldn’t open that design" })).toBeVisible();
 });
 
 test("a pattern deleted offline reaches the account after reconnecting — gone on another device (mobile 1.2)", async ({ context }) => {

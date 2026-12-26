@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => openEditor(page));
 test("signed out, replacing a pattern with work in it asks first: download it, sign in, or replace it", async ({ page }) => {
   await page.keyboard.press("l");
   await dragCells(page, [1, 1], [4, 1]);
-  await fileAction(page, "New", "Blank pattern…");
+  await fileAction(page, "New", "Blank design…");
   await page.getByRole("dialog").getByLabel("Name").fill("Second");
   await page.getByRole("dialog").getByRole("button", { name: "Create" }).click();
   const ask = page.getByTestId("keep-pattern");
@@ -18,20 +18,20 @@ test("signed out, replacing a pattern with work in it asks first: download it, s
   await page.getByRole("button", { name: "Sign in to keep it" }).click();
   await expect(page.getByTestId("sign-in-email")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("textbox", { name: "Pattern name" })).toHaveValue("Untitled pattern");
+  await expect(page.getByRole("textbox", { name: "Design name" })).toHaveValue("Untitled pattern");
   // "Download it, then continue": the work file, then the new pattern
-  await fileAction(page, "New", "Blank pattern…");
+  await fileAction(page, "New", "Blank design…");
   await page.getByRole("dialog").getByLabel("Name").fill("Second");
   await page.getByRole("dialog").getByRole("button", { name: "Create" }).click();
   const file = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download it, then continue" }).click();
   expect((await file).suggestedFilename()).toMatch(/\.xbird$/);
-  await expect(page.getByRole("textbox", { name: "Pattern name" })).toHaveValue("Second");
+  await expect(page.getByRole("textbox", { name: "Design name" })).toHaveValue("Second");
   // the old one left this browser; an untouched pattern is replaced without asking
-  await fileAction(page, "New", "Blank pattern…");
+  await fileAction(page, "New", "Blank design…");
   await page.getByRole("dialog").getByRole("button", { name: "Create" }).click();
   await expect(ask).toHaveCount(0);
-  await page.getByRole("button", { name: /^Pattern ▾$/ }).click();
+  await page.getByRole("button", { name: /^Design ▾$/ }).click();
   await expect(page.getByRole("menuitem", { name: /^Open…/ })).toHaveCount(0);
 });
 
@@ -59,12 +59,12 @@ test("a picture becomes a pattern with the chosen size and number of colours", a
   const chooser = page.waitForEvent("filechooser");
   await fileAction(page, "New", "From a photo…");
   await (await chooser).setFiles(fixture("underlay.png"));
-  const dialog = page.getByRole("dialog", { name: "Turn a picture into a pattern" });
+  const dialog = page.getByRole("dialog", { name: "Turn a picture into a design" });
   await dialog.getByLabel("Width (stitches)").fill("20");
   await dialog.getByLabel("Max colours").fill("4");
   await expect(dialog.getByText(/^W 20 × H 10 stitches/)).toBeVisible();
-  await dialog.getByRole("button", { name: "Create pattern" }).click();
-  await expect(page.getByText(/^Pattern created — \d colours/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Create design" }).click();
+  await expect(page.getByText(/^Design created — \d colours/)).toBeVisible();
   expect(await editorState<string>(page, "(ed) => `${ed.doc.w}×${ed.doc.h}`")).toBe("20×10");
   const entries = await page.locator("[data-entry]").count();
   expect(entries).toBeGreaterThan(0);
@@ -88,7 +88,7 @@ test("signed in, New ▾ on the patterns page: the editor shows only once the ne
   // a photo: only its settings show, never the pattern worked on last; Cancel leads back
   await startNew("From a photo…", "tests/fixtures/underlay.png");
   await expect(page.getByTestId("editor-arriving")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Create pattern" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Create design" })).toBeVisible();
   await expect(page.getByTestId("chart")).toHaveCount(0);
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page).toHaveURL(/\/en\/patterns$/);
@@ -108,7 +108,7 @@ test("signed in, New ▾ on the patterns page: the editor shows only once the ne
   await expect(page).toHaveURL(/\/en\/patterns$/);
   // made: the editor shows it
   await startNew("From a photo…", "tests/fixtures/underlay.png");
-  await page.getByRole("button", { name: "Create pattern" }).click();
+  await page.getByRole("button", { name: "Create design" }).click();
   await expect(page.getByTestId("chart")).toBeVisible();
   await expect(page.getByTestId("editor-arriving")).toHaveCount(0);
   expect(await editorState<string>(page, "(ed) => ed.doc.name")).toBe("Image pattern");
@@ -124,7 +124,7 @@ test("a picture pasted in the editor is asked about as a dropped one (B54)", asy
 });
 
 test("New pattern: presets set the form, which is always there; a change of one's own saved as a preset — the next New opens on it (SPEC §15.64)", async ({ page }) => {
-  await fileAction(page, "New", "Blank pattern…");
+  await fileAction(page, "New", "Blank design…");
   const dlg = page.getByTestId("new-pattern"), presets = dlg.getByTestId("presets"), form = dlg.getByTestId("new-uses");
   await expect(presets.locator("[data-preset='simple']")).toHaveAttribute("aria-checked", "true");
   await expect(form.getByRole("switch", { name: "Special stitches" })).not.toBeChecked();
@@ -149,7 +149,7 @@ test("New pattern: presets set the form, which is always there; a change of one'
   expect(await editorState<boolean>(page, "(ed) => !!ed.doc.noPartials")).toBe(true);
   await expect(page.getByTestId("toolbar").locator("[data-guide='tool-partial']")).toHaveCount(0);
   // the next New: on it; deleted, it's gone
-  await fileAction(page, "New", "Blank pattern…");
+  await fileAction(page, "New", "Blank design…");
   const again = page.getByTestId("presets");
   await expect(again.getByRole("radio", { name: /No partials/ })).toHaveAttribute("aria-checked", "true");
   await again.getByRole("button", { name: "Delete “No partials”" }).click();
@@ -234,7 +234,7 @@ test("the work file asks first, saying what the .oxs is and where the PDFs are; 
   const dialog = page.getByRole("dialog");
   // the work file is the main button; Cancel saves nothing
   await fileAction(page, "Download work file (.xbird)");
-  await expect(dialog.getByTestId("file-choice")).toContainText("Pattern ▾ → Export");
+  await expect(dialog.getByTestId("file-choice")).toContainText("Design ▾ → Export");
   await expect(dialog.getByTestId("file-choice")).toContainText("PDF for Pattern Keeper");
   await expect(dialog.locator("button[class*=primary]")).toHaveText("Save .xbird");
   await dialog.getByRole("button", { name: "Cancel" }).click();
@@ -245,7 +245,7 @@ test("the work file asks first, saying what the .oxs is and where the PDFs are; 
   expect((await download).suggestedFilename()).toMatch(/\.oxs$/);
   await expect(dialog).toHaveCount(0);
   // the PDFs are in the menu itself, under its Export heading
-  await page.getByRole("button", { name: /^Pattern ▾$/ }).click();
+  await page.getByRole("button", { name: /^Design ▾$/ }).click();
   await expect(page.locator("[data-guide='menu:export']")).toHaveText("Export");
   await expect(page.getByRole("menuitem", { name: /^PDF chart to print/ })).toBeVisible();
 });
@@ -285,7 +285,7 @@ test("straightens a photo by its 4 corners and keeps it after a reload", async (
 
 test("New ▸ has a blank pattern, a photo, an .oxs and a PDF chart; My patterns' From a PDF chart… opens on the same explanation (SPEC §15.46)", async ({ page }) => {
   await fileAction(page, "New");
-  await expect(page.getByRole("menuitem")).toContainText(["Blank pattern…", "From a photo…", "From an .oxs or .xsd file…", "From a PDF chart…"]);
+  await expect(page.getByRole("menuitem")).toContainText(["Blank design…", "From a photo…", "From an .oxs or .xsd file…", "From a PDF chart…"]);
   await page.keyboard.press("Escape");
   // nothing worked on here yet (as from My patterns): an empty pattern behind it, not the demo's heart. The draft
   // cleared away from the editor (leaving, it would save one)
@@ -303,12 +303,12 @@ test("New ▸ has a blank pattern, a photo, an .oxs and a PDF chart; My patterns
 });
 
 test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no knots, no partial stitches; all of it changed later in the side panel (SPEC §15.63)", async ({ page }) => {
-  await fileAction(page, "New", "Blank pattern…");
+  await fileAction(page, "New", "Blank design…");
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByTestId("presets").locator("[data-preset='simple']")).toHaveAttribute("aria-checked", "true");
   await expect(dialog.getByTestId("uses-threads-mode").locator("[data-mode='one']")).toHaveAttribute("aria-checked", "true");
   await expect(dialog.getByTestId("uses-beads-mode").locator("[data-mode='none']")).toHaveAttribute("aria-checked", "true");
-  await expect(dialog.getByTestId("new-later")).toContainText("you can add or remove any of this later in the side panel, under “This pattern uses”");
+  await expect(dialog.getByTestId("new-later")).toContainText("you can add or remove any of this later in the side panel, under “This design uses”");
   await dialog.getByRole("button", { name: "Create" }).click();
   await expect(page.getByTestId("toolbar").getByRole("group", { name: /^Partial stitches/ })).toHaveCount(0);
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
@@ -337,7 +337,7 @@ test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no 
 
 test("New pattern: the whole dialog fits a 1280 × 720 window with any built-in preset; the base and count chosen on the right make the pattern (SPEC §15.67)", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await fileAction(page, "New", "Blank pattern…");
+  await fileAction(page, "New", "Blank design…");
   const dialog = page.getByRole("dialog"), form = dialog.getByTestId("new-uses");
   const scrolls = () => dialog.evaluate((d) => [d, ...d.querySelectorAll("*")].some((el) => el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)));
   for (const preset of ["simple", "everything", "like"]) {
@@ -365,7 +365,7 @@ test("New ▸ Like this pattern: its key, brands and settings come along; what t
   // the demo has every brand (SPEC §15.39) and uses DMC and beads; this one leaves Madeira out
   await page.getByTestId("rail-materials").click();
   await page.getByTestId("materials").getByTestId("materials-threads").getByRole("button", { name: "Madeira" }).click();
-  await fileAction(page, "New", "Blank pattern…");
+  await fileAction(page, "New", "Blank design…");
   const dialog = page.getByRole("dialog");
   await dialog.getByTestId("presets").locator("[data-preset='like']").click();
   const threads = dialog.getByTestId("materials-threads"), pressed = (name: string) => threads.getByRole("button", { name, exact: true });

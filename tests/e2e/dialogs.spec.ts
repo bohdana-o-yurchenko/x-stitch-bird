@@ -167,7 +167,7 @@ test("a file of a pattern one already has: given up, then replaced by it", async
   await (await download).saveAs(file);
   await draw(3);
   expect(await stitched(page)).toBe(first + 1);
-  const dialog = page.getByRole("dialog", { name: "You already have this pattern" });
+  const dialog = page.getByRole("dialog", { name: "You already have this design" });
   await pick(page, ["Open .xbird work file…"], file);
   await expect(dialog.getByTestId("same-pattern")).toContainText("older version");
   await dialog.getByRole("button", { name: "Cancel" }).click();
@@ -224,7 +224,7 @@ test("Straighten: crossed corners can't be straightened; Reset puts them back", 
 
 test("image import: size, colours and background say what will be made, then it is made", async ({ page }) => {
   await pick(page, ["New", "From a photo…"], fixture("underlay.png"));
-  const dialog = page.getByRole("dialog", { name: "Turn a picture into a pattern" });
+  const dialog = page.getByRole("dialog", { name: "Turn a picture into a design" });
   await dialog.getByLabel("Width (stitches)").fill("20");
   await dialog.getByLabel("Max colours").fill("4");
   await expect(dialog.getByText(/^W 20 × H 10 stitches · \d colours/)).toBeVisible();
@@ -232,7 +232,7 @@ test("image import: size, colours and background say what will be made, then it 
   await dialog.getByLabel("Background").selectOption("s");
   await dialog.locator("label").filter({ hasText: /^Use/ }).locator("select").selectOption("b");
   await dialog.getByRole("checkbox", { name: /reference window/ }).uncheck();
-  await dialog.getByRole("button", { name: "Create pattern" }).click();
+  await dialog.getByRole("button", { name: "Create design" }).click();
   await expect(dialog).toHaveCount(0);
   await expect.poll(() => size(page)).toBe("20×10");
   expect(await stitched(page)).toBeLessThan(200);

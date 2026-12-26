@@ -3,7 +3,7 @@ import type { HelpTexts } from "./help";
 /** The help pages in English (ids shared with content.uk.ts — see help.ts). */
 export const HELP_EN: HelpTexts = {
   title: "Help",
-  intro: "How to do things in пташечка: designing a pattern, stitching one, and the app itself. Can’t find it? Search all questions.",
+  intro: "How to do things in пташечка: making a design, stitching one, and the app itself. Can’t find it? Search all questions.",
   search: "Search help",
   noMatch: "Nothing found. Try another word, or write to us: ☰ ▸ Something went wrong?",
   contents: "All help",
@@ -13,21 +13,21 @@ export const HELP_EN: HelpTexts = {
   pages: [
     {
       id: "start",
-      title: "Start a pattern",
-      intro: "A new pattern, its size and fabric, its brands — and whether you need an account.",
+      title: "Start a design",
+      intro: "A new design, its size and fabric, its brands — and whether you need an account.",
       groups: [
         {
           title: "Starting",
           qs: [
             {
               id: "new",
-              q: "How do I start a new pattern?",
+              q: "How do I start a new design?",
               a: [
-                "**Pattern ▾ ▸ New ▸ Blank pattern…**",
+                "**Design ▾ ▸ New ▸ Blank design…**",
                 "Give it a name and the size in stitches (width × height). The finished size in cm is shown as you type.",
-                "Pick a **preset** — **Simple** (cross & backstitch, DMC), **Everything**, **Like this pattern**, or one of yours — or set it up on the right. The **Materials**: the **Base** — fabric, plastic canvas or a wooden blank — with its count (the colour, or a real fabric from the catalogue, later in the side panel ▸ **Fabric**); how the floss comes (**One brand**, **Several brands**, **Numbered organizer**) and which brand; beads the same, or **No beads**. Then switch the other stitches on or off: backstitch, French knots, partial stitches, special stitches.",
-                "Set up something you'll use again? **＋ Save as preset…** and give it a name; signed in, it's kept in your account. Point at one of yours: ✕ deletes it, a double-click renames it. A new pattern opens on the preset you used last.",
-                "Everything can change later in the side panel ▸ **This pattern uses** — which can save it as a preset too.",
+                "Pick a **preset** — **Simple** (cross & backstitch, DMC), **Everything**, **Like this design**, or one of yours — or set it up on the right. The **Materials**: the **Base** — fabric, plastic canvas or a wooden blank — with its count (the colour, or a real fabric from the catalogue, later in the side panel ▸ **Fabric**); how the floss comes (**One brand**, **Several brands**, **Numbered organizer**) and which brand; beads the same, or **No beads**. Then switch the other stitches on or off: backstitch, French knots, partial stitches, special stitches.",
+                "Set up something you'll use again? **＋ Save as preset…** and give it a name; signed in, it's kept in your account. Point at one of yours: ✕ deletes it, a double-click renames it. A new design opens on the preset you used last.",
+                "Everything can change later in the side panel ▸ **This design uses** — which can save it as a preset too.",
               ],
               shot: true,
             },
@@ -36,22 +36,22 @@ export const HELP_EN: HelpTexts = {
               q: "I’m copying a paper chart. Where do I begin?",
               a: [
                 "**☰ ▸ Quick start guide** walks you through it in 10 short steps.",
-                "In short: a new pattern of the chart’s size, the key, the chart’s scan behind the stitches, then trace — or let [Autofill](import#autofill) do it block by block.",
+                "In short: a new design of the chart’s size, the key, the chart’s scan behind the stitches, then trace — or let [Autofill](import#autofill) do it block by block.",
               ],
             },
             {
               id: "same-key",
-              q: "Can I start a new pattern with the key of the one I have open?",
+              q: "Can I start a new design with the key of the one I have open?",
               a: [
-                "In the New dialog, the preset **Like this pattern**.",
+                "In the New dialog, the preset **Like this design**.",
                 "You get the same entries, symbols, brands and fabric, on an empty chart.",
               ],
             },
             {
               id: "from-photo",
-              q: "How do I turn a photo or drawing into a pattern?",
+              q: "How do I turn a photo or drawing into a design?",
               a: [
-                "**Pattern ▾ ▸ New ▸ From a photo…**",
+                "**Design ▾ ▸ New ▸ From a photo…**",
                 "Choose the width in stitches and the most colours; the preview updates as you go.",
                 "**Leave lightest colour unstitched** leaves the background as bare fabric.",
                 "Tick **Keep the photo open as a reference window** to have it beside the chart.",
@@ -78,9 +78,9 @@ export const HELP_EN: HelpTexts = {
             },
             {
               id: "brands",
-              q: "Which thread and bead brands can this pattern use?",
+              q: "Which thread and bead brands can this design use?",
               a: [
-                "Side panel ▸ **This pattern uses** ▸ **Floss** and **Beads** (the same in the New dialog). Built in: DMC (stranded cotton, and its Étoile, Light Effects and Satin lines — pick one under DMC), Anchor, Madeira, Dimensions, Avrora, CXC; Mill Hill and Preciosa beads.",
+                "Side panel ▸ **This design uses** ▸ **Floss** and **Beads** (the same in the New dialog). Built in: DMC (stranded cotton, and its Étoile, Light Effects and Satin lines — pick one under DMC), Anchor, Madeira, Dimensions, Avrora, CXC; Mill Hill and Preciosa beads.",
                 "**One brand** is the usual: pick its chip, and the key form shows no brand tabs. **Several brands**: tick a chip each. **＋ Your own** names a brand of your own.",
                 "**No beads** leaves Bead and Floss + bead out of the key.",
               ],
@@ -90,15 +90,15 @@ export const HELP_EN: HelpTexts = {
               id: "organizer",
               q: "My kit’s floss has only numbers — 1, 2, 3 — no brand",
               a: [
-                "Side panel ▸ **This pattern uses** ▸ **Floss** (or **Beads**) ▸ **Numbered organizer**.",
-                "Each colour is then a number and a colour, and stays in this pattern only.",
+                "Side panel ▸ **This design uses** ▸ **Floss** (or **Beads**) ▸ **Numbered organizer**.",
+                "Each colour is then a number and a colour, and stays in this design only.",
               ],
             },
             {
               id: "pattern-info",
               q: "Where do I write the designer, the source and the copyright?",
               a: [
-                "Side panel ▸ **Pattern info**.",
+                "Side panel ▸ **Design info**.",
                 "The top fields go into the .oxs file (other apps show the name and author); the rest are kept in your .xbird file.",
                 "**Instructions** are printed on their own pages of the PDF chart.",
               ],
@@ -146,16 +146,16 @@ export const HELP_EN: HelpTexts = {
               id: "account",
               q: "Do I need an account?",
               a: [
-                "No. Without one you have the whole editor and one pattern, kept in this browser — download its work file (.xbird) now and then.",
-                "Signed in: up to 20 patterns on every device, your own threads and beads everywhere, versions kept in the account.",
+                "No. Without one you have the whole editor and one design, kept in this browser — download its work file (.xbird) now and then.",
+                "Signed in: up to 20 designs on every device, your own threads and beads everywhere, versions kept in the account.",
                 "**Sign in** is at the top right: Google, or a code sent by email.",
               ],
             },
             {
               id: "keep-pattern",
-              q: "Why does a new pattern ask “Keep this pattern?”",
+              q: "Why does a new design ask “Keep this design?”",
               a: [
-                "Signed out there is one pattern, so a new one would take its place.",
+                "Signed out there is one design, so a new one would take its place.",
                 "**Download it, then continue** saves the .xbird first; **Sign in to keep it** keeps both; **Replace it** lets the old one go.",
               ],
             },
@@ -182,8 +182,8 @@ export const HELP_EN: HelpTexts = {
               id: "oxs",
               q: "I have an .oxs file (Хрестики, Ruta Stitch …) or a Pattern Maker .xsd",
               a: [
-                "**Pattern ▾ ▸ New ▸ From an .oxs or .xsd file…**, or drop the file on the editor.",
-                "It always comes in as a new pattern. Stitches the app can’t show are counted in the message that follows.",
+                "**Design ▾ ▸ New ▸ From an .oxs or .xsd file…**, or drop the file on the editor.",
+                "It always comes in as a new design. Stitches the app can’t show are counted in the message that follows.",
               ],
               shot: true,
             },
@@ -191,15 +191,15 @@ export const HELP_EN: HelpTexts = {
               id: "drop",
               q: "Can I just drag a file in?",
               a: [
-                "Yes — drop a pattern, a picture or a PDF anywhere on the editor.",
-                "A picture asks what it should be: a **Floating photo window**, the **Image behind the chart**, or **Turn into pattern**.",
+                "Yes — drop a design, a picture or a PDF anywhere on the editor.",
+                "A picture asks what it should be: a **Floating photo window**, the **Image behind the chart**, or **Turn into design**.",
               ],
             },
             {
               id: "pdf-chart",
               q: "I have a PDF chart made by a cross-stitch app",
               a: [
-                "**Pattern ▾ ▸ New ▸ From a PDF chart…** reads the chart and the key, not just a picture of them.",
+                "**Design ▾ ▸ New ▸ From a PDF chart…** reads the chart and the key, not just a picture of them.",
                 "It works with PDFs from cross-stitch apps (Pattern Maker, FlossCross, Pattern Keeper-ready files, this app’s own). Not with scans or photos.",
                 "If something doesn’t add up, it asks — see [the key step](import#pdf-key).",
                 "The PDF is kept behind the chart, lined up, and in a floating window on its key page.",
@@ -216,17 +216,17 @@ export const HELP_EN: HelpTexts = {
             },
             {
               id: "pdf-scan",
-              q: "“No pattern could be read” — my PDF is a scan",
+              q: "“No design could be read” — my PDF is a scan",
               a: [
                 "A scan or a PDF of photos has no chart inside to read. Trace it instead:",
-                "make a [blank pattern](start#new), put the PDF [behind the chart](import#underlay), its key page in a [photo window](import#photo-window), then use [Autofill](import#autofill).",
+                "make a [blank design](start#new), put the PDF [behind the chart](import#underlay), its key page in a [photo window](import#photo-window), then use [Autofill](import#autofill).",
               ],
             },
             {
               id: "own-pdf",
-              q: "Can I get my pattern back from a PDF I exported here?",
+              q: "Can I get my design back from a PDF I exported here?",
               a: [
-                "Yes: this app’s PDFs carry the pattern inside. **Pattern ▾ ▸ New ▸ From a PDF chart…** reads it back exactly.",
+                "Yes: this app’s PDFs carry the design inside. **Design ▾ ▸ New ▸ From a PDF chart…** reads it back exactly.",
                 "Photos aren’t in it — the .xbird work file has those.",
               ],
             },
@@ -239,9 +239,9 @@ export const HELP_EN: HelpTexts = {
             },
             {
               id: "xbird-duplicate",
-              q: "I opened a .xbird of a pattern I already have",
+              q: "I opened a .xbird of a design I already have",
               a: [
-                "Signed in, you’re asked: **Replace mine** (yours goes into Versions first) or **Add as a new pattern**.",
+                "Signed in, you’re asked: **Replace mine** (yours goes into Versions first) or **Add as a new design**.",
                 "If the file is exactly what you have, it just opens.",
               ],
             },
@@ -360,7 +360,7 @@ export const HELP_EN: HelpTexts = {
               q: "Can the photo show what I’ve already stitched?",
               a: [
                 "When the window shows the whole chart, the shading button in its bar shades every cell already on the chart.",
-                "The grid button draws the pattern’s grid over the photo and follows the cell you point at on the chart.",
+                "The grid button draws the design’s grid over the photo and follows the cell you point at on the chart.",
               ],
             },
             {
@@ -369,7 +369,7 @@ export const HELP_EN: HelpTexts = {
               a: [
                 "Zoom with the wheel or a pinch; move the photo with the hand or a right-drag.",
                 "Double-click the title to rename it.",
-                "✕ deletes the picture from the pattern (it asks first). To just hide it: References ▸ **Hide**.",
+                "✕ deletes the picture from the design (it asks first). To just hide it: References ▸ **Hide**.",
               ],
             },
           ],
@@ -398,7 +398,7 @@ export const HELP_EN: HelpTexts = {
               q: "What kinds of entries are there?",
               a: [
                 "**Cross** (full or half ╱ ╲) · **Back** (backstitch) · **Knot** (French knot) · **Floss+bead** · **Bead** · **Special ›** ([special stitches](key#specials)).",
-                "Only the kinds the pattern uses are there — backstitch, knots, beads and special stitches are switched on in the side panel ▸ **This pattern uses**. With cross stitch alone there's no choice to make, so no tabs at all.",
+                "Only the kinds the design uses are there — backstitch, knots, beads and special stitches are switched on in the side panel ▸ **This design uses**. With cross stitch alone there's no choice to make, so no tabs at all.",
                 "Quarter, three-quarter and petite stitches use a cross entry — see [partial stitches](draw#partial).",
               ],
               shot: true,
@@ -408,8 +408,8 @@ export const HELP_EN: HelpTexts = {
               q: "Smyrna crosses and other special stitches",
               a: [
                 "A **Special** entry: a fixed block of stitches placed with one click — Smyrna crosses, Rhodes, Algerian eye… Floss, strands, line style and colour as for backstitch.",
-                "Switch them on in the **New** dialog or the side panel ▸ **This pattern uses**. Then **Special ›**, the key form's last tab, slides in every one there is: pick a tile. The form comes back with it as a card, and the tabs become **‹ Other kinds · Special stitches ›**: › to choose another, ‹ back to crosses and the rest (not once it's on the chart). A stitch on the chart can only become one of the same size.",
-                "**＋ Draw your own** (the last tile): click where the needle comes up, then where it goes down; each stitch starts afresh; the numbers are the sewing order. Yours are kept in your account (signed out, in this browser) for every pattern; all of them on the **Stitches** page.",
+                "Switch them on in the **New** dialog or the side panel ▸ **This design uses**. Then **Special ›**, the key form's last tab, slides in every one there is: pick a tile. The form comes back with it as a card, and the tabs become **‹ Other kinds · Special stitches ›**: › to choose another, ‹ back to crosses and the rest (not once it's on the chart). A stitch on the chart can only become one of the same size.",
+                "**＋ Draw your own** (the last tile): click where the needle comes up, then where it goes down; each stitch starts afresh; the numbers are the sewing order. Yours are kept in your account (signed out, in this browser) for every design; all of them on the **Stitches** page.",
                 "**↺ ↻** in the toolbar (or **R**) turn the next one a quarter. Its size never changes.",
                 "The PDF to print gets a **How to stitch** page: each one numbered, in steps — what's sewn already in dark, each step's stitches in colour.",
               ],
@@ -459,7 +459,7 @@ export const HELP_EN: HelpTexts = {
               a: [
                 "**+** on the search row adds a thread of your own: brand, number, name, colour.",
                 "⧉ on any colour (pointing at it) makes a copy of it to change.",
-                "Signed in, your own threads are kept in your account for every pattern.",
+                "Signed in, your own threads are kept in your account for every design.",
               ],
             },
             {
@@ -594,7 +594,7 @@ export const HELP_EN: HelpTexts = {
                 "The **Partial** tool; the kind is beside it, or press `Q` to switch.",
                 "The corner nearest the pointer gets it; several can share a cell.",
                 "They use your cross entries — no separate entries needed.",
-                "No Partial tool? Switch **Partial stitches** on in the side panel ▸ **This pattern uses**.",
+                "No Partial tool? Switch **Partial stitches** on in the side panel ▸ **This design uses**.",
               ],
               shot: true,
             },
@@ -666,10 +666,10 @@ export const HELP_EN: HelpTexts = {
             },
             {
               id: "paste-other-pattern",
-              q: "Copying from one pattern into another",
+              q: "Copying from one design into another",
               a: [
-                "Copy, then — without leaving the editor — **Pattern ▾ ▸ New** or **Open .xbird work file…**, and paste. Key entries it doesn’t have are added.",
-                "Going to My patterns empties the clipboard.",
+                "Copy, then — without leaving the editor — **Design ▾ ▸ New** or **Open .xbird work file…**, and paste. Key entries it doesn’t have are added.",
+                "Going to My designs empties the clipboard.",
               ],
             },
             {
@@ -677,7 +677,7 @@ export const HELP_EN: HelpTexts = {
               q: "Too many buttons",
               a: [
                 "**☰ ▸ Toolbar** hides the line, rectangle and fill tools.",
-                "Partial stitches are only there when the pattern uses them — side panel ▸ **This pattern uses**.",
+                "Partial stitches are only there when the design uses them — side panel ▸ **This design uses**.",
                 "Their keys still work.",
               ],
             },
@@ -704,7 +704,7 @@ export const HELP_EN: HelpTexts = {
               id: "side-panel",
               q: "The side panel’s sections",
               a: [
-                "The icons along its bottom: References, Chart checks, Totals | Fabric, Grid & size, This pattern uses, Pattern info, Versions.",
+                "The icons along its bottom: References, Chart checks, Totals | Fabric, Grid & size, This design uses, Design info, Versions.",
                 "One opens at a time under the key; drag the line above it to give it more room, double-click for the usual height.",
               ],
               shot: true,
@@ -813,7 +813,7 @@ export const HELP_EN: HelpTexts = {
               q: "Undo and redo",
               a: [
                 "`Ctrl/⌘+Z` undoes; `Ctrl/⌘+Shift+Z` (or `Ctrl+Y`) redoes — up to 60 steps.",
-                "Opening another pattern starts the history afresh — [Versions](fix#versions) go further back.",
+                "Opening another design starts the history afresh — [Versions](fix#versions) go further back.",
               ],
             },
             {
@@ -895,7 +895,7 @@ export const HELP_EN: HelpTexts = {
               id: "edit-here",
               q: "“Being edited in another window”",
               a: [
-                "The pattern is open somewhere else too; that window edits, this one follows.",
+                "The design is open somewhere else too; that window edits, this one follows.",
                 "**Edit here** takes over — the other window saves its last changes first.",
               ],
             },
@@ -928,7 +928,7 @@ export const HELP_EN: HelpTexts = {
               id: "print",
               q: "Printing the chart",
               a: [
-                "**Pattern ▾ ▸ PDF chart to print** — settings on the left, the real pages on the right.",
+                "**Design ▾ ▸ PDF chart to print** — settings on the left, the real pages on the right.",
                 "Paper (A4 or Letter, portrait or landscape), cell size, rows shared between pages.",
                 "**Download PDF**.",
               ],
@@ -937,7 +937,7 @@ export const HELP_EN: HelpTexts = {
             {
               id: "print-presets",
               q: "Big cells, black and white, just for me",
-              a: ["The buttons on top: **Full pattern** · **For me** · **Black & white** · **Large print**. Change anything after."],
+              a: ["The buttons on top: **Full design** · **For me** · **Black & white** · **Large print**. Change anything after."],
             },
             {
               id: "print-charts",
@@ -951,7 +951,7 @@ export const HELP_EN: HelpTexts = {
               id: "print-instructions",
               q: "Instructions in the PDF",
               a: [
-                "Write them in **Pattern info** ▸ **Instructions**.",
+                "Write them in **Design info** ▸ **Instructions**.",
                 "A line starting with `- ` is a bullet, `# ` a heading; an empty line starts a new paragraph.",
               ],
             },
@@ -964,14 +964,14 @@ export const HELP_EN: HelpTexts = {
               id: "pattern-keeper",
               q: "A PDF for Pattern Keeper",
               a: [
-                "**Pattern ▾ ▸ PDF for Pattern Keeper**. It holds full crosses only — that’s what Pattern Keeper tracks.",
+                "**Design ▾ ▸ PDF for Pattern Keeper**. It holds full crosses only — that’s what Pattern Keeper tracks.",
                 "You’re told what’s left out. For everything, print the PDF chart.",
               ],
             },
             {
               id: "oxs-export",
-              q: "Opening my pattern in Хрестики, Ruta Stitch or another app",
-              a: ["**Pattern ▾ ▸ Open Cross Stitch file (.oxs)**."],
+              q: "Opening my design in Хрестики, Ruta Stitch or another app",
+              a: ["**Design ▾ ▸ Open Cross Stitch file (.oxs)**."],
             },
             {
               id: "reader-check",
@@ -990,7 +990,7 @@ export const HELP_EN: HelpTexts = {
               id: "png",
               q: "A picture to show off",
               a: [
-                "**Pattern ▾ ▸ Preview images ▸ stitched** looks like real embroidery.",
+                "**Design ▾ ▸ Preview images ▸ stitched** looks like real embroidery.",
                 "**Chart images** are the chart with its key, as PNG.",
               ],
               shot: true,
@@ -998,21 +998,21 @@ export const HELP_EN: HelpTexts = {
             {
               id: "shopping-list",
               q: "A shopping list",
-              a: ["**Pattern ▾ ▸ Shopping list (CSV)** — each thread with its skeins, metres and stitches, each bead with its packs; opens in Excel or Google Sheets. The same list is in the side panel ▸ **Totals** and on the PDF's **Materials** page."],
+              a: ["**Design ▾ ▸ Shopping list (CSV)** — each thread with its skeins, metres and stitches, each bead with its packs; opens in Excel or Google Sheets. The same list is in the side panel ▸ **Totals** and on the PDF's **Materials** page."],
             },
             {
               id: "xbird",
               q: "Keeping everything — photos and versions included",
               a: [
-                "**Pattern ▾ ▸ Download work file (.xbird)…** — the whole pattern with its pictures and versions.",
+                "**Design ▾ ▸ Download work file (.xbird)…** — the whole design with its pictures and versions.",
                 "Open it again with **Open .xbird work file…**, on any computer.",
               ],
             },
             {
               id: "share",
-              q: "Sending a pattern to someone",
+              q: "Sending a design to someone",
               a: [
-                "To print or stitch from: the PDF chart (it also carries the pattern, readable here).",
+                "To print or stitch from: the PDF chart (it also carries the design, readable here).",
                 "To edit in this app: the .xbird. In another app: the .oxs.",
               ],
             },
@@ -1040,13 +1040,13 @@ export const HELP_EN: HelpTexts = {
               id: "signed-out",
               q: "Without an account — what happens to my work?",
               a: [
-                "One pattern is kept in this browser. Browsers can wipe what they keep, so download the [work file](export#xbird) now and then.",
+                "One design is kept in this browser. Browsers can wipe what they keep, so download the [work file](export#xbird) now and then.",
               ],
             },
             {
               id: "time-spent",
-              q: "How long have I spent on this pattern?",
-              a: ["Counted by itself while you work. Shown in **Versions**, **Pattern info** and **Totals**."],
+              q: "How long have I spent on this design?",
+              a: ["Counted by itself while you work. Shown in **Versions**, **Design info** and **Totals**."],
             },
           ],
         },
@@ -1070,7 +1070,7 @@ export const HELP_EN: HelpTexts = {
               id: "start-project",
               q: "Stitching one of my designs myself",
               a: [
-                "**⋯ ▸ Start a project…** on its card, or **Pattern ▾ ▸ Start a project…** in the editor.",
+                "**⋯ ▸ Start a project…** on its card, or **Design ▾ ▸ Start a project…** in the editor.",
                 "Its colours, amounts and crosses are worked out; then it’s one of [your projects](projects#new-project). Needs the stitcher role too ([Designer or stitcher](app#modes)).",
               ],
             },
@@ -1084,14 +1084,14 @@ export const HELP_EN: HelpTexts = {
             },
             {
               id: "devices",
-              q: "The same pattern on my laptop and tablet",
+              q: "The same design on my laptop and tablet",
               a: [
                 "Signed in, it’s on every device. Open in two windows at once, one edits and the other follows.",
               ],
             },
             {
               id: "move-to-account",
-              q: "Patterns that are only in this browser",
+              q: "Designs that are only in this browser",
               a: ["My designs marks them; **Move to my account** (or **⋯ ▸ Keep in my account**) puts them in."],
             },
             {
@@ -1201,7 +1201,7 @@ export const HELP_EN: HelpTexts = {
     {
       id: "projects",
       title: "Your projects",
-      intro: "A project is a pattern you stitch: where its materials come from, what’s next in the queue, how far you’ve got.",
+      intro: "A project is a design you stitch: where its materials come from, what’s next in the queue, how far you’ve got.",
       groups: [
         {
           title: "Starting",
@@ -1210,7 +1210,7 @@ export const HELP_EN: HelpTexts = {
               id: "what-project",
               q: "What is a project?",
               a: [
-                "A pattern you stitch: its materials — from the kit or your stash — what’s still to buy, and your progress day by day.",
+                "A design you stitch: its materials — from the kit or your stash — what’s still to buy, and your progress day by day.",
                 "Projects, your stash and stats are the stitcher’s side of пташечка ([Designer or stitcher](app#modes)).",
               ],
             },
@@ -1219,7 +1219,7 @@ export const HELP_EN: HelpTexts = {
               q: "Starting a new project",
               a: [
                 "**Projects ▸ + New project**, then where it comes from:",
-                "**From my designs** — a pattern you made here; **From a pattern file** — .xbird, .oxs or .xsd, kept with the project as it came. Its colours, amounts and crosses are counted.",
+                "**From my designs** — a design you made here; **From a design file** — .xbird, .oxs or .xsd, kept with the project as it came. Its colours, amounts and crosses are counted.",
                 "**Not in пташечка** — a kit or a paper chart: its photo (or paste one, `Ctrl/⌘+V`), and the fabric, floss and beads typed in.",
                 "Then its name, manufacturer, status, and for **Fabric**, **Floss** and **Beads** each: **kit** or **stash**. Everything can be changed later on its page.",
               ],
@@ -1279,7 +1279,7 @@ export const HELP_EN: HelpTexts = {
               id: "find-project",
               q: "Finding a project",
               a: [
-                "Search by name, manufacturer or pattern. The chips above the list jump to a status.",
+                "Search by name, manufacturer or design. The chips above the list jump to a status.",
                 "**Group by**: **By status** (the queue), **By manufacturer**, or **By readiness** — **Everything here**, **Missing something** (fewest missing first), **Materials not known yet**.",
               ],
             },
@@ -1290,18 +1290,18 @@ export const HELP_EN: HelpTexts = {
           qs: [
             {
               id: "project-menu",
-              q: "Rename, a new photo, another pattern, delete",
+              q: "Rename, a new photo, another design, delete",
               a: [
                 "The name and manufacturer are changed where they are, on the project’s page.",
-                "**⋯** (its card, row or page): **Progress from a file…**, **Change the photo…**, **Link a pattern…**, **Delete**.",
-                "Deleting a project leaves its pattern and your stash as they are.",
+                "**⋯** (its card, row or page): **Progress from a file…**, **Change the photo…**, **Link a design…**, **Delete**.",
+                "Deleting a project leaves its design and your stash as they are.",
               ],
             },
             {
               id: "stitcher-only",
-              q: "Why can’t I open the pattern to edit it?",
+              q: "Why can’t I open the design to edit it?",
               a: [
-                "With only the stitcher role, patterns aren’t edited here — the project’s colours and crosses are already counted from it.",
+                "With only the stitcher role, designs aren’t edited here — the project’s colours and crosses are already counted from it.",
                 "Its file can still be downloaded from the project’s page.",
               ],
             },
@@ -1661,7 +1661,7 @@ export const HELP_EN: HelpTexts = {
               q: "Install the app",
               a: [
                 "The sync button at the top right ▸ **This device** ▸ **Install the app**. Works in Chrome, Edge or Safari on a computer, Chrome on Android.",
-                "It gets its own window and icon and opens without the internet — the same patterns, projects and account.",
+                "It gets its own window and icon and opens without the internet — the same designs, projects and account.",
                 "In a browser tab пташечка works too, but needs the internet to open — only this help reads without it.",
               ],
               shot: true,
@@ -1710,8 +1710,8 @@ export const HELP_EN: HelpTexts = {
               id: "conflicts",
               q: "The same thing changed on two devices",
               a: [
-                "Better not: while offline, change a pattern, a project or a skein on one device only.",
-                "If it happens, a pattern asks **Changed in two places** — choose which version to go on with; the other is kept in **Versions**.",
+                "Better not: while offline, change a design, a project or a skein on one device only.",
+                "If it happens, a design asks **Changed in two places** — choose which version to go on with; the other is kept in **Versions**.",
                 "Anything else keeps your change and a message says so: **Keep theirs** takes the other one; **Restore it** brings back what was removed on the other device.",
               ],
               shot: true,

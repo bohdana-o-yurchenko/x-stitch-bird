@@ -17,7 +17,7 @@ test("☰ ▸ Something went wrong? — where to write, what helps, the terms of
 
 test("the landing page leads into the editor; old editor links and signed-in visitors go straight there (SPEC §15.53)", async ({ page, context }) => {
   await page.goto("/en");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cross stitch & bead pattern editor");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cross stitch & bead design editor");
   await expect(page.getByRole("heading", { level: 2 })).toHaveCount(10);
   // no reader app named but Pattern Keeper; the second way in: the check of one's app
   await expect(page.getByTestId("landing")).not.toContainText(/Хрестики|Ruta/);
