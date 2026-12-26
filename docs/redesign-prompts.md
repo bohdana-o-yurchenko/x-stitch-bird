@@ -65,7 +65,7 @@ Run all e2e. Fix what fails, starting with BACKLOG "Must" 5 (flows.spec "Floss: 
 For each: find out whether the test or the app is wrong, and say which. No retries, no longer timeouts, no skips. Done when all e2e are green three times in a row.
 ```
 
-**0.6 Tests by lane**
+**0.6 Tests by lane.** Done 2026-12-26: `flows` and `projectBasics` are gone, each lane's files are in redesign-build-plan.md §7; 545 tests before and after (mobile build: 110), no test's text changed.
 ```text
 Move e2e tests so that each lane of redesign-build-plan.md §7 owns whole files. Only move: no test's text changes. Split flows.spec.ts (33) and editor.spec.ts (83), and any other
 file that serves two lanes. Shared steps go to helpers.ts. The number of tests before and after is the same: print both.

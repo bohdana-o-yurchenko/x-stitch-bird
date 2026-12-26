@@ -118,7 +118,7 @@ Found by comparing the decisions with the code. **Data**: does anything stored o
   that builds it: [redesign-boards.md](redesign-boards.md).
 - **0.4** e2e can run in several folders: `E2E_PORT`, and no reuse of a server when it is set. `pnpm lint` skips `.claude/worktrees`.
 - **0.5** All e2e green. BACKLOG "Must" 5 names three broken since v3.0; fix them now, or they hide real breaks.
-- **0.6** Split the tests by page, moving only: `flows.spec` (33) and `editor.spec` (83) into the lanes' own files (§7).
+- **0.6** ~~Split the tests by page~~ Done 2026-12-26: each lane owns whole files (§7).
 - **0.7** Split `projects.module.css` by surface, moving only. Record `looks`, compare, no difference.
 
 **Done when:** `pnpm check` and all e2e are green, and two folders run e2e at the same time.
@@ -187,17 +187,20 @@ deleted, not restyled. Then the gestures (P6) and **your real-phone checks**.
 
 A lane = its own worktree, branch `redesign-<lane>`, `E2E_PORT`, folders and tests.
 
-| Lane | Boards | Folders in `src/ui/` | Logic | Wave |
-|---|---|---|---|---|
-| **A** Projects, New project | page 1 | `projects/` (list, focus, new project) | L2, L5, L8 | pilot |
-| **B** A project, finishing, its shared picture | page 2 | `projects/` (the rest), `prices/`; `render/share/project.ts` | L7, L13, L14 | 1 |
-| **C** Floss, beads, fabrics, stitches | page 3 | `threads/`, `stash/`, `fabrics/`, `stitches/` | L6, L19 | 1 |
-| **D** Account, sync, sign-in, guards | page 5 | `account/`, `nav/`, `install/` | L9, L12, L18 | 1 |
-| **E** The editor: bars, chart, side panel, key form | page 8 | `header/`, `stage/`, `side/`, `status/`, `layout/`, `references/`, `tips/`, `guide/`, `dialogs/key-entry/` | L15–L17 | 1 |
-| **F** Stats | page 4 | `projects/Stats*`, `charts/`; `render/share/` month, year | L11 | 2, after B |
-| **G** My designs, app check | page 6 | `home/`, `readerCheck/` | L4 | 2 |
-| **H** The editor's dialogs | page 9 | `dialogs/` without the key form | L10, L21 | 2, after E |
-| **I** Landing, help, texts, admin | page 7 | `landing/`, `help/`, `support/`, `privacy/`, `stats/`, `admin/` | L20 | 2, the landing last: it shows the finished editor |
+| Lane | Boards | Folders in `src/ui/` | Tests (`tests/e2e/*.spec.ts`) | Logic | Wave |
+|---|---|---|---|---|---|
+| **A** Projects, New project | page 1 | `projects/` (list, focus, new project) | `projectList`, `newProject` | L2, L5, L8 | pilot |
+| **B** A project, finishing, its shared picture | page 2 | `projects/` (the rest), `prices/`; `render/share/project.ts` | `projects`, `projectDays`, `projectTable`, `colourSwap`, `prices`, `shareDrawing` | L7, L13, L14 | 1 |
+| **C** Floss, beads, fabrics, stitches | page 3 | `threads/`, `stash/`, `fabrics/`, `stitches/` | `materials`, `stash`, `stashFile`, `catalogue`, `ownColours`, `pickers` | L6, L19 | 1 |
+| **D** Account, sync, sign-in, guards | page 5 | `account/`, `nav/`, `install/` | `signIn`, `sync`, `stashSync`, `accountSwitch`, `lastAccount`, `patternSync`, `patternDb`, `storage`, `room`, `offline`, `update` | L9, L12, L18 | 1 |
+| **E** The editor: bars, chart, side panel, key form | page 8 | `header/`, `stage/`, `side/`, `status/`, `layout/`, `references/`, `tips/`, `guide/`, `dialogs/key-entry/` | `editor`, `keyForm`, `keyPicker` | L15–L17 | 1 |
+| **F** Stats | page 4 | `projects/Stats*`, `charts/`; `render/share/` month, year | none yet: a new `stats` | L11 | 2, after B |
+| **G** My designs, app check | page 6 | `home/`, `readerCheck/` | `home`, `readerCheck` | L4 | 2 |
+| **H** The editor's dialogs | page 9 | `dialogs/` without the key form | `dialogs`, `files`, `pdfPrint`, `pdfPicker`, `liveConflict` | L10, L21 | 2, after E |
+| **I** Landing, help, texts, admin | page 7 | `landing/`, `help/`, `support/`, `privacy/`, `stats/`, `admin/` | `siteLinks` | L20 | 2, the landing last: it shows the finished editor |
+
+No lane’s: the specs `layout` (every lane adds its own pages), `looks`, `mobile`, `formFactor`, `helpShots`, `shots`, `redesign`, and the shared steps
+(`helpers.ts`, `account.ts`, `byHand.ts`, `demoAccount.ts`, `sample.ts`): the parts keeper’s.
 
 **The recipe**, the tasks of each lane with their boards, and the ports: redesign-prompts.md, phases 4 and 5.
 

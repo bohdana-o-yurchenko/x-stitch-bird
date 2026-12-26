@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+import { openEditor } from "./helpers";
+
+// The ways between the editor, the landing page and support.
+
+test.beforeEach(async ({ page }) => openEditor(page));
+
+test("☰ ▸ Something went wrong? — where to write, what helps, the terms of use (SPEC §15.49)", async ({ page, context }) => {
+  await page.getByRole("button", { name: /^(More|Ще)$/ }).click();
+  const tab = context.waitForEvent("page");
+  await page.getByRole("menuitem", { name: /^Something went wrong\?/ }).click();
+  const support = await tab;
+  await expect(support.getByTestId("support")).toContainText("ptashechka.app@gmail.com");
+  await expect(support.getByTestId("support")).toContainText("Many charts are protected by copyright");
+  await expect(support.getByTestId("support-mail")).toHaveAttribute("href", /^mailto:ptashechka\.app@gmail\.com\?subject=/);
+});
+
+test("the landing page leads into the editor; old editor links and signed-in visitors go straight there (SPEC §15.53)", async ({ page, context }) => {
+  await page.goto("/en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cross stitch & bead pattern editor");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(10);
+  // no reader app named but Pattern Keeper; the second way in: the check of one's app
+  await expect(page.getByTestId("landing")).not.toContainText(/Хрестики|Ruta/);
+  await page.getByTestId("landing-check").click();
+  await expect(page).toHaveURL(/\/en\/check(\?file=oxs)?$/);
+  await page.goto("/en");
+  await page.getByRole("link", { name: "Українська" }).click();
+  await expect(page).toHaveURL(/\/uk$/);
+  await page.getByTestId("landing-open").click();
+  await expect(page).toHaveURL(/\/uk\/editor$/);
+  await expect(page.getByTestId("chart")).toBeVisible();
+  // a link from before the editor moved
+  await page.goto("/en?new=1");
+  await expect(page).toHaveURL(/\/en\/editor(\?new=1)?$/);
+  // signed in: no landing
+  // (over http the cookie has no __Secure- prefix; the proxy matches either)
+  await context.addCookies([{ name: "neon-auth.session_token", value: "x", domain: "localhost", path: "/" }]);
+  await page.goto("/en");
+  await expect(page).toHaveURL(/\/en\/editor$/);
+});

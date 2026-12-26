@@ -1,8 +1,201 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { cellPoint, settled, editorState, fileAction, fixture, fixtureDataUrl, gridPoint, loadFixture, menuAction, openAppMenu, openEditor, exportAction, saveFile } from "./helpers";
+import { cellPoint, dragCells, editorState, fileAction, gridPoint, loadFixture, openAppMenu, openEditor, pretendSignedIn, saveFile, settled, fixtureDataUrl, menuAction, addFloss, fulls, count, stitched } from "./helpers";
 
 test.beforeEach(async ({ page }) => openEditor(page));
+
+/** A 10 × 10 block printed at 30 px a cell: crosses and rings in the top row, the first of each already stitched. */
+async function autofillPhoto(page: Page): Promise<[number, number]> {
+  const keys = await page.evaluate(async () => {
+    type Ed = {
+      commands: { run(id: string, a: unknown): Promise<void> };
+      doc: { key: ({ t: string } | null)[]; layers: { stitches: Uint16Array } };
+      underlay: { addFromFile(f: File): Promise<void>; update(patch: object): void; setBehind(b: boolean): void };
+      closeDialog(): void;
+      changed(): void;
+    };
+    const ed = (window.__xbird as unknown as Ed);
+    await ed.commands.run("file.create", { name: "Match", w: 20, h: 20, count: 14, keepKey: true });
+    const [a = 0, b = 0] = ed.doc.key.flatMap((e, i) => (e?.t === "thread" ? [i] : []));
+    const c = document.createElement("canvas");
+    c.width = c.height = 300;
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#f4f1ea";
+    g.fillRect(0, 0, 300, 300);
+    g.strokeStyle = "#222";
+    g.lineWidth = 3;
+    ["x", "o", "x", "o", "x", "", "o"].forEach((s, i) => {
+      const x = i * 30 + 15, y = 15;
+      g.beginPath();
+      if (s === "x") { g.moveTo(x - 9, y - 9); g.lineTo(x + 9, y + 9); g.moveTo(x + 9, y - 9); g.lineTo(x - 9, y + 9); }
+      if (s === "o") g.arc(x, y, 8, 0, Math.PI * 2);
+      g.stroke();
+    });
+    const blob = await new Promise<Blob>((ok) => c.toBlob((x) => ok(x!), "image/png"));
+    await ed.underlay.addFromFile(new File([blob], "chart.png", { type: "image/png" }));
+    ed.closeDialog();
+    ed.underlay.update({ rect: { x: 0, y: 0, w: 10, h: 10 } });
+    ed.underlay.setBehind(true);
+    ed.doc.layers.stitches[0] = a;
+    ed.doc.layers.stitches[1] = b;
+    ed.changed();
+    return [a, b];
+  });
+  await expect.poll(() => editorState<boolean>(page, "(ed) => !!ed.state.underlayImage")).toBe(true);
+  return keys as [number, number];
+}
+
+test("a blank pattern: build the key, draw with line, rectangles and fill, save, and find it again after a reload", async ({ page }) => {
+  await fileAction(page, "New", "Blank pattern…");
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Name").fill("Tulip");
+  await dialog.getByLabel("Width (stitches)").fill("30");
+  await dialog.getByLabel("Height (stitches)").fill("20");
+  // a new pattern starts Simple, with an empty key unless asked (Like this pattern)
+  await expect(dialog.getByTestId("presets").locator("[data-preset='simple']")).toHaveAttribute("aria-checked", "true");
+  await dialog.getByRole("button", { name: "Create" }).click();
+  await expect(page.getByText("Your key is empty.")).toBeVisible();
+  expect(await editorState<string>(page, "(ed) => `${ed.doc.w}×${ed.doc.h}`")).toBe("30×20");
+
+  await addFloss(page, "666");
+  await expect(page.locator("[data-entry]")).toHaveCount(1);
+  await page.keyboard.press("l");
+  await dragCells(page, [1, 1], [8, 1]);
+  expect(await fulls(page)).toBe(8);
+  await page.keyboard.press("Shift+R");
+  await dragCells(page, [2, 4], [5, 7]);
+  expect(await fulls(page)).toBe(8 + 16);
+  // an outline, then fill its inside
+  await page.keyboard.press("r");
+  await dragCells(page, [10, 4], [16, 10]);
+  expect(await fulls(page)).toBe(8 + 16 + 24);
+  await page.keyboard.press("f");
+  const inside = await cellPoint(page, 13, 7);
+  await page.mouse.click(inside.x, inside.y);
+  await expect(page.getByTestId("totals")).toContainText("73 full");
+
+  await page.keyboard.press("ControlOrMeta+s");
+  await expect(page.getByText("Saved “Tulip” in this browser")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "Pattern name" })).toHaveValue("Tulip");
+  await expect(page.getByTestId("totals")).toContainText("73 full");
+  // signed out, it's the one working pattern: the untouched demo it replaced is gone, nothing else to open
+  await page.getByRole("button", { name: /^Pattern ▾$/ }).click();
+  await expect(page.getByRole("menuitem", { name: /^New/ })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /^Open…/ })).toHaveCount(0);
+});
+
+test("Versions brings back the pattern as it was before a risky change", async ({ page }) => {
+  const used = page.locator("[data-entry]").first();
+  await used.hover();
+  await used.getByRole("button", { name: "Delete entry" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.locator("[data-entry]")).toHaveCount(12);
+  await page.getByTestId("rail-versions").click();
+  const row = page.getByTestId("versions-panel").getByText(/Before deleting a key entry/);
+  await expect(row).toBeVisible();
+  await row.locator("..").getByRole("button", { name: "Restore" }).click();
+  await expect(page.locator("[data-entry]")).toHaveCount(13);
+  // one section at a time: Totals in Versions' place, to see the stitches are back
+  await page.getByTestId("rail-totals").click();
+  await expect(page.getByTestId("totals")).toContainText("451 full");
+});
+
+test("Versions reads its list once editing pauses, not on every stroke; a new version still appears by itself", async ({ page }) => {
+  await page.getByTestId("rail-versions").click();
+  const panel = page.getByTestId("versions-panel");
+  await expect(panel).toBeVisible();
+  // counts the reads of the versions' store
+  await page.evaluate(() => {
+    const w = window as unknown as { snapReads: number };
+    w.snapReads = 0;
+    const getAll = IDBObjectStore.prototype.getAll;
+    IDBObjectStore.prototype.getAll = function (this: IDBObjectStore, ...args: Parameters<typeof getAll>) {
+      if (this.name === "snaps") w.snapReads++;
+      return getAll.apply(this, args);
+    };
+  });
+  // ten changes, closer together than the pause that ends editing
+  await page.evaluate(async () => {
+    for (let i = 0; i < 10; i++) {
+      window.__xbird!.changed();
+      await new Promise((r) => setTimeout(r, 30));
+    }
+  });
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => (window as unknown as { snapReads: number }).snapReads)).toBe(1);
+  // the version made before a risky change shows up in the open panel
+  const used = page.locator("[data-entry]").first();
+  await used.hover();
+  await used.getByRole("button", { name: "Delete entry" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(panel.getByText(/Before deleting a key entry/)).toBeVisible();
+});
+
+test("a selection is copied, pasted where the pointer is and placed; undo takes the copy away", async ({ page }) => {
+  // the bird's head: 11 × 10 cells from column 18, row 20
+  const heart = (x: number, y: number) => `Array.from({ length: 110 }, (_, i) => ed.doc.layers.stitches[(${y} + ((i / 11) | 0)) * 60 + ${x} + (i % 11)])`;
+  await page.keyboard.press("s");
+  await dragCells(page, [18, 20], [28, 29]);
+  await expect(page.getByRole("button", { name: "Deselect" })).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+c");
+  const target = await cellPoint(page, 10, 40);
+  await page.mouse.move(target.x, target.y);
+  await page.keyboard.press("ControlOrMeta+v");
+  await expect(page.getByText("Pasted — click or press Enter to place")).toBeVisible();
+  await page.keyboard.press("Enter");
+  const [source, copy] = await editorState<number[][]>(page, `(ed) => [${heart(18, 20)}, ${heart(10, 40)}]`);
+  expect(copy).toEqual(source);
+  expect(source!.filter(Boolean)).toHaveLength(89);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect((await editorState<number[]>(page, `(ed) => ${heart(10, 40)}`)).filter(Boolean)).toHaveLength(0);
+});
+
+test("every kind of stitch: backstitch lines, French knots, partial stitches; the eraser takes one line away", async ({ page }) => {
+  const segments = () => count(page, "ed.doc.layers.segments.length");
+  const before = await segments();
+  // the demo's backstitch entry: the pencil draws lines from corner to corner, Esc ends the chain
+  await page.locator("[data-entry='12']").click();
+  for (const [x, y] of [[2, 2], [6, 2], [6, 5]] as const) {
+    const pt = await gridPoint(page, x, y);
+    await page.mouse.click(pt.x, pt.y);
+  }
+  await page.keyboard.press("Escape");
+  expect(await segments()).toBe(before + 2);
+
+  await addFloss(page, "310", "French knot");
+  const knot = await gridPoint(page, 10, 10);
+  await page.mouse.click(knot.x, knot.y);
+  expect(await count(page, "ed.doc.layers.knots.length")).toBe(1);
+
+  // a partial stitch in the top-left corner of a cell
+  await page.locator("[data-entry='1']").click();
+  await page.keyboard.press("q");
+  const corner = await cellPoint(page, 3, 12), zoom = await count(page, "ed.state.viewport.zoom");
+  await page.mouse.click(corner.x - zoom * 0.3, corner.y - zoom * 0.3);
+  expect(await count(page, "ed.doc.layers.partials.size")).toBe(1);
+  expect(await count(page, "ed.doc.layers.stitches[12 * 60 + 3]")).toBe(0);
+
+  // the eraser pointed at the middle of the first line removes only that line
+  await page.keyboard.press("e");
+  const mid = await gridPoint(page, 4, 2);
+  await page.mouse.move(mid.x, mid.y);
+  await page.mouse.click(mid.x, mid.y);
+  expect(await segments()).toBe(before + 1);
+});
+
+test("free software: ☰ ▸ Source code links to the source", async ({ page }) => {
+  await openAppMenu(page);
+  await expect(page.getByRole("menuitem", { name: /^Source code/ })).toContainText("AGPL-3.0");
+});
+
+test("Pattern ▸ Open… leads to the patterns page (SPEC §15.36)", async ({ page }) => {
+  await pretendSignedIn(page);
+  await page.keyboard.press("ControlOrMeta+s");
+  await fileAction(page, "Open…");
+  await page.waitForURL(/\/patterns$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
 
 test("shows the demo pattern with its key and totals", async ({ page }) => {
   await expect(page.locator("[data-entry]")).toHaveCount(13);
@@ -169,38 +362,6 @@ test("holding Alt picks an entry from the chart and returns to the previous tool
   expect(await editorState<string>(page, "(ed) => ed.state.tool")).toBe("pencil");
 });
 
-test("downloads a .xbird pattern file that loads back", async ({ page }) => {
-  const download = page.waitForEvent("download");
-  await saveFile(page, "xbird");
-  expect((await download).suggestedFilename()).toMatch(/\.xbird$/);
-  const file = await (await download).path();
-  const doc = JSON.parse(readFileSync(file, "utf8"));
-  expect(doc).toMatchObject({ app: "xbird", v: 4, w: 60, h: 60 });
-});
-
-test("the work file asks first, saying what the .oxs is and where the PDFs are; the .oxs, picked in Export, saves at once (SPEC §15.45)", async ({ page }) => {
-  await expect(page.getByRole("button", { name: /^Print & share$/ })).toHaveCount(0);
-  let downloads = 0;
-  page.on("download", () => downloads++);
-  const dialog = page.getByRole("dialog");
-  // the work file is the main button; Cancel saves nothing
-  await fileAction(page, "Download work file (.xbird)");
-  await expect(dialog.getByTestId("file-choice")).toContainText("Pattern ▾ → Export");
-  await expect(dialog.getByTestId("file-choice")).toContainText("PDF for Pattern Keeper");
-  await expect(dialog.locator("button[class*=primary]")).toHaveText("Save .xbird");
-  await dialog.getByRole("button", { name: "Cancel" }).click();
-  await expect(dialog).toHaveCount(0);
-  expect(downloads).toBe(0);
-  const download = page.waitForEvent("download");
-  await exportAction(page, "Open Cross Stitch file (.oxs)");
-  expect((await download).suggestedFilename()).toMatch(/\.oxs$/);
-  await expect(dialog).toHaveCount(0);
-  // the PDFs are in the menu itself, under its Export heading
-  await page.getByRole("button", { name: /^Pattern ▾$/ }).click();
-  await expect(page.locator("[data-guide='menu:export']")).toHaveText("Export");
-  await expect(page.getByRole("menuitem", { name: /^PDF chart to print/ })).toBeVisible();
-});
-
 test("loads a .json with a reference window that survives a reload", async ({ page }) => {
   await loadFixture(page, "1.json");
   await expect(page.locator("[data-entry]")).toHaveCount(23);
@@ -209,12 +370,6 @@ test("loads a .json with a reference window that survives a reload", async ({ pa
   await page.reload();
   await expect(page.locator("[data-entry]")).toHaveCount(23);
   await expect(page.getByTestId("reference-window")).toHaveCount(1);
-});
-
-test("loads an .oxs file", async ({ page }) => {
-  await loadFixture(page, "1.oxs");
-  await expect(page.locator("[data-entry]")).toHaveCount(12);
-  await expect(page.getByTestId("totals")).toContainText("138 half");
 });
 
 test("marks a cell ambiguous with A without touching the chart", async ({ page }) => {
@@ -288,33 +443,6 @@ test("on a short screen the open tool scrolls on its own, below the key", async 
   await expect(note).toBeInViewport();
   // the key stays where it was
   await expect(page.locator("[data-entry]").first()).toBeInViewport();
-});
-
-test("straightens a photo by its 4 corners and keeps it after a reload", async ({ page }) => {
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByTestId("rail-references").click();
-  await page.getByTestId("underlay-add").click();
-  await (await chooser).setFiles("tests/fixtures/underlay.png");
-  const dialog = page.getByTestId("straighten");
-  await expect(dialog).toBeVisible();
-  // drag the top-left corner a little; the predicted grid follows
-  const box = (await page.getByTestId("straighten-canvas").boundingBox())!;
-  await dialog.getByLabel("columns").fill("20");
-  await dialog.getByLabel("rows").fill("10");
-  await dialog.getByLabel("column", { exact: true }).fill("5");
-  await dialog.getByLabel("row", { exact: true }).fill("3");
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await dialog.getByRole("button", { name: "Straighten" }).click();
-  await expect(dialog).toHaveCount(0);
-  const u = await editorState<{ rect: object; image: string; straighten: { cols: number; source: string } }>(page, "(ed) => ed.state.underlay");
-  expect(u.rect).toEqual({ x: 4, y: 2, w: 20, h: 10 });
-  expect(u.image).toMatch(/^img:/);
-  expect(u.straighten.source).not.toBe(u.image);
-  await page.waitForTimeout(1000);
-  await page.reload();
-  await expect(page.locator("[data-entry]").first()).toBeVisible();
-  await expect.poll(() => editorState<boolean>(page, "(ed) => !!ed.state.underlayImage")).toBe(true);
-  expect(await editorState<object>(page, "(ed) => ed.state.underlay.rect")).toEqual({ x: 4, y: 2, w: 20, h: 10 });
 });
 
 test("moves pictures stored the old way (inline data URLs) into the image store", async ({ page }) => {
@@ -439,24 +567,6 @@ test("feature tips: once after the first image behind the chart, and for the fir
   await expect(guide).toHaveCount(0);
 });
 
-test("“What’s new” opens once after an update, never for a brand-new user", async ({ page }) => {
-  await page.evaluate(() => localStorage.setItem("xbird.seenVersion", "0.9.0"));
-  await page.reload();
-  const dialog = page.getByRole("dialog", { name: "What’s new in пташечка" });
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText("Version 1.0.0");
-  await dialog.getByRole("button", { name: "Got it" }).click();
-  await page.reload();
-  await expect(page.locator("[data-entry]").first()).toBeVisible();
-  await expect(dialog).toHaveCount(0);
-  await openEditor(page, "en", { firstVisit: true });
-  await expect(page.getByTestId("guide")).toBeVisible();
-  await expect(dialog).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  await menuAction(page, "app", "What’s new");
-  await expect(dialog).toBeVisible();
-});
-
 test("brush size takes one click", async ({ page }) => {
   await page.getByRole("button", { name: "Brush 3×3" }).click();
   expect(await editorState<number>(page, "(ed) => ed.state.brush")).toBe(3);
@@ -502,28 +612,6 @@ test("the keyboard button left of ☰ lists every shortcut, under it; again or E
   await expect(list).toHaveCount(0);
 });
 
-test("☰ ▸ Something went wrong? — where to write, what helps, the terms of use (SPEC §15.49)", async ({ page, context }) => {
-  await page.getByRole("button", { name: /^(More|Ще)$/ }).click();
-  const tab = context.waitForEvent("page");
-  await page.getByRole("menuitem", { name: /^Something went wrong\?/ }).click();
-  const support = await tab;
-  await expect(support.getByTestId("support")).toContainText("ptashechka.app@gmail.com");
-  await expect(support.getByTestId("support")).toContainText("Many charts are protected by copyright");
-  await expect(support.getByTestId("support-mail")).toHaveAttribute("href", /^mailto:ptashechka\.app@gmail\.com\?subject=/);
-});
-
-test("the installed app: each language's manifest opens in that language, with its icons; the page names it (SPEC §15.50)", async ({ page }) => {
-  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/en/manifest.webmanifest");
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f4efe6");
-  for (const locale of ["en", "uk"]) {
-    const res = await page.request.get(`/${locale}/manifest.webmanifest`);
-    expect(res.headers()["content-type"]).toContain("application/manifest+json");
-    const m = (await res.json()) as { id: string; name: string; start_url: string; icons: { src: string }[] };
-    expect([m.id, m.name, m.start_url]).toEqual(["/", "пташечка", `/${locale}/start`]);
-    for (const icon of m.icons) expect((await page.request.get(icon.src)).headers()["content-type"]).toBe("image/png");
-  }
-});
-
 test("the status bar shows the colour being drawn with; the view switch sits with the zoom", async ({ page }) => {
   await expect(page.getByTestId("status-entry")).toContainText("DMC 798");
   await page.keyboard.press("2");
@@ -536,30 +624,6 @@ test("opens in Ukrainian by default", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/uk$/);
   await expect(page.getByTestId("landing")).toBeVisible();
-});
-
-test("the landing page leads into the editor; old editor links and signed-in visitors go straight there (SPEC §15.53)", async ({ page, context }) => {
-  await page.goto("/en");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cross stitch & bead pattern editor");
-  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(10);
-  // no reader app named but Pattern Keeper; the second way in: the check of one's app
-  await expect(page.getByTestId("landing")).not.toContainText(/Хрестики|Ruta/);
-  await page.getByTestId("landing-check").click();
-  await expect(page).toHaveURL(/\/en\/check(\?file=oxs)?$/);
-  await page.goto("/en");
-  await page.getByRole("link", { name: "Українська" }).click();
-  await expect(page).toHaveURL(/\/uk$/);
-  await page.getByTestId("landing-open").click();
-  await expect(page).toHaveURL(/\/uk\/editor$/);
-  await expect(page.getByTestId("chart")).toBeVisible();
-  // a link from before the editor moved
-  await page.goto("/en?new=1");
-  await expect(page).toHaveURL(/\/en\/editor(\?new=1)?$/);
-  // signed in: no landing
-  // (over http the cookie has no __Secure- prefix; the proxy matches either)
-  await context.addCookies([{ name: "neon-auth.session_token", value: "x", domain: "localhost", path: "/" }]);
-  await page.goto("/en");
-  await expect(page).toHaveURL(/\/en\/editor$/);
 });
 
 test("puts a reference image behind the chart and keeps it after a reload", async ({ page }) => {
@@ -714,234 +778,6 @@ test("the key form picks a symbol from the quick row or from All…, by group", 
   await expect(page.locator("[data-symbol-pop]")).toHaveCount(0);
   await expect(form.getByTestId("symbol-quick").locator("[data-sym='sym:club']")).toHaveAttribute("aria-pressed", "true");
   await expect(form.getByTestId("entry-type").getByRole("radio", { name: "Cross stitch" })).toHaveAttribute("aria-checked", "true");
-});
-
-test("exports a PDF for Pattern Keeper after explaining what it can't track", async ({ page }) => {
-  await exportAction(page, "PDF for Pattern Keeper");
-  // the demo has half crosses, a floss + bead entry, beads, backstitch
-  await expect(page.getByTestId("pk-issues").locator("li")).toHaveText([/Half crosses: \d+/, /Floss \+ bead stitches: \d+/, /Beads: \d+/, /Backstitch lines: \d+/]);
-  const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export PDF" }).click();
-  const file = await download;
-  expect(file.suggestedFilename()).toBe("Untitled-pattern-pattern-keeper.pdf");
-  const pdf = readFileSync((await file.path())!).toString("latin1");
-  expect(pdf.startsWith("%PDF-1.7")).toBe(true);
-  expect(pdf.trimEnd().endsWith("%%EOF")).toBe(true);
-  // only what Pattern Keeper reads: chart + thread list + notes
-  expect(pdf.match(/\/Type \/Page /g)).toHaveLength(3);
-  expect(pdf).not.toContain("/Subtype /Image");
-  if (process.env.PK_PDF_OUT) await file.saveAs(process.env.PK_PDF_OUT);
-});
-
-test("exports a PDF chart to print: the Print dialog previews it, the file has the pages it counted", async ({ page }) => {
-  await exportAction(page, "PDF chart to print");
-  // the Print dialog: the real pages as a preview, then the file
-  const dialog = page.getByRole("dialog", { name: "Print" });
-  await expect(dialog.getByTestId("print-preview")).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Full pattern" })).toHaveAttribute("aria-pressed", "true");
-  await expect(dialog.getByTestId("print-charts").getByRole("listitem")).toHaveCount(3);
-  const counted = Number((await dialog.getByTestId("print-pages").textContent())!.match(/\d+/)![0]);
-  if (process.env.PRINT_SHOT) await dialog.screenshot({ path: process.env.PRINT_SHOT });
-  const download = page.waitForEvent("download");
-  await dialog.getByRole("button", { name: "Download PDF" }).click();
-  const file = await download;
-  expect(file.suggestedFilename()).toBe("Untitled-pattern-chart.pdf");
-  const pdf = readFileSync((await file.path())!).toString("latin1");
-  expect(pdf.startsWith("%PDF-1.7")).toBe(true);
-  expect(pdf.match(/\/Type \/Page /g)).toHaveLength(counted);
-  // vector, but for the cover's picture of the pattern
-  expect(pdf.match(/\/Subtype \/Image/g)).toHaveLength(1);
-  await expect(dialog).toBeHidden();
-  if (process.env.CHART_PDF_OUT) await file.saveAs(process.env.CHART_PDF_OUT);
-});
-
-test("Print dialog: presets fill the chart list; a chart's own settings; the choice is remembered", async ({ page }) => {
-  await exportAction(page, "PDF chart to print");
-  const dialog = page.getByRole("dialog", { name: "Print" }), list = dialog.getByTestId("print-charts").getByRole("listitem");
-  await expect(dialog.getByTestId("print-preview")).toBeVisible();
-  // black and white: the crosses alone, then with the backstitch
-  await dialog.getByRole("button", { name: "Black & white" }).click();
-  await expect(list).toHaveCount(2);
-  await expect(list.nth(0)).toContainText("Black and white chart");
-  // For me: one chart, opened; a bigger cell makes it Custom and changes the pages
-  await dialog.getByRole("button", { name: "For me" }).click();
-  await expect(list).toHaveCount(1);
-  const before = await dialog.getByTestId("print-pages").textContent();
-  await dialog.getByTestId("print-cell").selectOption("8");
-  // changed by hand: no preset is highlighted any more
-  await expect(dialog.getByTestId("print-presets").getByRole("button", { pressed: true })).toHaveCount(0);
-  await expect(dialog.getByTestId("print-pages")).not.toHaveText(before!);
-  // one more chart, in colours, then taken out again
-  await dialog.getByRole("button", { name: "Add chart" }).click();
-  await expect(list).toHaveCount(2);
-  await list.nth(1).getByRole("group", { name: "Crosses" }).getByRole("button", { name: "Colours" }).click();
-  await expect(list.nth(1)).toContainText("Colour chart");
-  if (process.env.PRINT_SHOT2) await dialog.screenshot({ path: process.env.PRINT_SHOT2 });
-  await list.nth(1).getByRole("button", { name: "Remove chart" }).click();
-  await expect(list).toHaveCount(1);
-  // no pattern info instructions: that box can't be ticked
-  await expect(dialog.getByRole("checkbox", { name: /Instructions/ })).toBeDisabled();
-  const download = page.waitForEvent("download");
-  await dialog.getByRole("button", { name: "Download PDF" }).click();
-  await download;
-  await exportAction(page, "PDF chart to print");
-  await expect(page.getByRole("dialog", { name: "Print" }).getByTestId("print-cell")).toHaveValue("8");
-});
-
-test("New ▸ From a PDF chart… says first what it is; this app's PDF comes back as the same pattern, a new one; another PDF can't be read (SPEC §15.46)", async ({ page }) => {
-  await exportAction(page, "PDF chart to print");
-  const download = page.waitForEvent("download");
-  await page.getByRole("dialog", { name: "Print" }).getByRole("button", { name: "Download PDF" }).click();
-  const pdf = (await (await download).path())!;
-  const content = "(ed) => JSON.stringify({ name: ed.doc.name, key: ed.doc.key, customs: ed.doc.customs, stitches: [...ed.doc.layers.stitches], beads: [...ed.doc.layers.beads], lines: ed.doc.layers.segments })";
-  const before = await editorState<string>(page, content), id = await editorState<string>(page, "(ed) => ed.doc.id");
-  const intro = page.getByTestId("pdf-pattern-intro");
-  const pick = async (file: string) => {
-    await fileAction(page, "New", "From a PDF chart…");
-    await expect(intro).toContainText("not adding a PDF as a reference");
-    await expect(intro).toContainText("A scanned PDF or one made from photos won’t work");
-    await expect(intro).toContainText("Autofill");
-    const chooser = page.waitForEvent("filechooser");
-    await page.getByRole("button", { name: "Choose a PDF…" }).click();
-    await (await chooser).setFiles(file);
-  };
-  await pick(pdf);
-  await expect(page.getByText(/^Loaded /)).toBeVisible();
-  expect(await editorState<string>(page, "(ed) => ed.doc.id")).not.toBe(id);
-  expect(await editorState<string>(page, content)).toBe(before);
-  // a PDF of pages without a pattern in it: said, with the way to trace it instead
-  await pick(fixture("pages.pdf"));
-  const unreadable = page.getByTestId("pdf-unreadable");
-  await expect(unreadable).toContainText("“pages.pdf” has no chart this app can read");
-  await expect(unreadable).toContainText("floating window");
-  await page.getByRole("button", { name: "Close" }).click();
-  await expect(unreadable).toHaveCount(0);
-});
-
-/** New ▸ From a PDF chart…, the explanation passed, `name` from the fixtures picked. */
-async function readPdfChart(page: Page, name: string) {
-  await fileAction(page, "New", "From a PDF chart…");
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Choose a PDF…" }).click();
-  await (await chooser).setFiles(fixture(name));
-}
-const readDoc = (page: Page) =>
-  editorState<{ name: string; w: number; h: number; count: number; key: string[]; beads: number; lines: number; right: number }>(page,
-    "(ed) => ({ name: ed.doc.name, w: ed.doc.w, h: ed.doc.h, count: ed.doc.count, key: ed.doc.key.filter(Boolean).map((e) => `${e.t}:${e.src}`).sort(), beads: [...ed.doc.layers.beads].filter(Boolean).length, lines: ed.doc.layers.segments.length, right: [...ed.doc.layers.stitches].filter((k, i) => k && i % ed.doc.w >= 28).length })");
-
-test("New ▸ From a PDF chart… reads another app's chart: nothing to settle — \"Pattern read\", then the pattern with the PDF behind it, lined up (SPEC §15.47, §15.48)", async ({ page }) => {
-  await readPdfChart(page, "other-app-chart.pdf");
-  await expect(page.getByTestId("pdf-chart-summary")).toHaveText("Snowy Owl: W 30 × H 20 stitches, 3 colours, 2 backstitch lines.");
-  // always kept: said, not asked
-  await expect(page.getByTestId("pdf-chart-keep")).toBeChecked();
-  await expect(page.getByTestId("pdf-chart-keep")).toBeDisabled();
-  await page.getByRole("button", { name: "Open in the editor" }).click();
-  await expect(page.getByText(/^Loaded /)).toBeVisible();
-  const doc = await readDoc(page);
-  expect(doc).toMatchObject({ name: "Snowy Owl", w: 30, h: 20, count: 16, key: ["back:dmc:321", "bead:bead:00557", "thread:dmc:310", "thread:dmc:3865"], lines: 2 });
-  expect(doc.beads).toBeGreaterThan(0);
-  // the first page behind the chart over columns 1–16, the second's place kept for when it's shown
-  await expect.poll(() => editorState(page, "(ed) => ed.state.underlay && { behind: ed.state.underlay.behind, rect: ed.state.underlay.rect, page: ed.state.underlay.pdf.page, pages: ed.state.underlay.pdf.pages, second: ed.state.underlay.pdf.places['2'].rect }")).toEqual({ behind: true, rect: { x: 0, y: 0, w: 16, h: 20 }, page: 1, pages: 3, second: { x: 14, y: 0, w: 16, h: 20 } });
-  await expect.poll(() => editorState(page, "(ed) => !!ed.state.underlayImage")).toBe(true);
-  // and in a floating window, on the key's page
-  await expect.poll(() => editorState(page, "(ed) => ed.state.references.map((r) => ({ name: r.name, page: r.pdf.page, pages: r.pdf.pages }))")).toEqual([{ name: "other-app-chart", page: 3, pages: 3 }]);
-});
-
-test("a chart with things to settle: the grids (not the size stated), faded cells, a thread not read — Open only once all is set (SPEC §15.48)", async ({ page }) => {
-  await readPdfChart(page, "other-app-chart-messy.pdf");
-  const dialog = page.getByRole("dialog"), next = dialog.getByRole("button", { name: "Next", exact: true });
-  // the grids: the PDF says 31 × 20, the grids make 30 × 20; leaving out the second page makes 16 × 20
-  await expect(page.getByTestId("pdf-chart-grids")).toContainText("The PDF says W 31 × H 20; the grids make W 30 × H 20.");
-  const grids = page.getByTestId("pdf-chart-grids").getByRole("checkbox");
-  await expect(grids).toHaveCount(2);
-  await grids.nth(1).uncheck();
-  await expect(page.getByTestId("pdf-chart-size")).toHaveText("Together they make W 16 × H 20 stitches.");
-  await grids.nth(1).check();
-  await next.click();
-  // faded cells: stitched like the rest this time
-  await expect(page.getByTestId("pdf-chart-faded")).toContainText("printed faded");
-  await page.getByLabel("Stitch them like the rest").check();
-  await next.click();
-  // the key: the white thread wasn't read; Next waits for it. The PDF beside it, at that symbol's row of the key
-  const key = page.getByTestId("pdf-chart-key");
-  await expect(key.getByTestId("pdf-viewer-page")).toHaveValue("2");
-  await expect(key.getByTestId("pdf-viewer-mark")).toBeVisible();
-  await expect(key.getByTestId("pdf-viewer-zoom")).toHaveText("200%");
-  await key.getByRole("tab", { name: "Chart" }).click();
-  await expect(key.getByTestId("pdf-chart-preview")).toBeVisible();
-  await key.getByRole("tab", { name: "PDF" }).click();
-  await expect(key.getByTestId("pdf-chart-row")).toHaveCount(3);
-  await expect(key.getByTestId("pdf-chart-row").filter({ hasText: "Not read" })).toContainText("Key: Kreinik 032 Pearl");
-  await expect(next).toBeDisabled();
-  await key.getByPlaceholder("Search colours").fill("3865");
-  await page.keyboard.press("Enter");
-  await expect(key.getByTestId("pdf-chart-row").filter({ hasText: "Not read" })).toHaveCount(0);
-  await expect(key.getByTestId("pdf-chart-row").filter({ hasText: "Winter White" })).toHaveCount(1);
-  // Back and on again keeps the choice
-  await dialog.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(page.getByTestId("pdf-chart-faded")).toBeVisible();
-  await next.click();
-  await expect(next).toBeEnabled();
-  await next.click();
-  await dialog.getByRole("button", { name: "Open in the editor" }).click();
-  await expect(page.getByText(/^Loaded /)).toBeVisible();
-  const doc = await readDoc(page);
-  expect(doc).toMatchObject({ w: 30, h: 20, key: ["back:dmc:321", "bead:bead:00557", "thread:dmc:310", "thread:dmc:3865"] });
-  // the faded columns stitched
-  expect(doc.right).toBeGreaterThan(0);
-  await expect.poll(() => editorState(page, "(ed) => [!!ed.state.underlay, ed.state.references.length]")).toEqual([true, 1]);
-});
-
-test("the key: the PDF stays where it's put — another symbol picked, the Chart tab and back — and the window doesn't move as rows open (SPEC §15.48)", async ({ page }) => {
-  await readPdfChart(page, "other-app-chart-messy.pdf");
-  const dialog = page.getByRole("dialog"), next = dialog.getByRole("button", { name: "Next", exact: true });
-  await next.click();
-  await next.click();
-  const key = page.getByTestId("pdf-chart-key"), viewer = key.getByTestId("pdf-viewer");
-  const pageNo = key.getByTestId("pdf-viewer-page"), zoom = key.getByTestId("pdf-viewer-zoom");
-  const scroll = () => viewer.evaluate((v) => [v.children[1]!.scrollLeft, v.children[1]!.scrollTop]);
-  // it opens at the symbol being set up: its row of the key, closer
-  await expect(pageNo).toHaveValue("2");
-  await expect(zoom).toHaveText("200%");
-  await expect(key.getByTestId("pdf-viewer-mark")).toBeInViewport();
-  await expect(viewer.locator("img")).toBeVisible();
-  // moved a little by the user
-  await viewer.evaluate((v) => v.children[1]!.scrollBy(40, 60));
-  await expect.poll(scroll).not.toEqual([0, 0]);
-  const at = await scroll(), box = await dialog.boundingBox();
-  // another symbol: marked where it is, the PDF not moved, the window the same
-  await key.getByTestId("pdf-chart-row").filter({ hasNotText: "Not read" }).first().getByRole("button").first().click();
-  await expect(key.getByPlaceholder("Search colours")).toBeVisible();
-  await expect(key.getByTestId("pdf-viewer-mark")).toBeVisible();
-  expect([await pageNo.inputValue(), await zoom.textContent(), await scroll()]).toEqual(["2", "200%", at]);
-  expect(await dialog.boundingBox()).toEqual(box);
-  // put elsewhere, then the Chart tab and back: where it was left
-  await pageNo.selectOption("0");
-  await zoom.click();
-  await key.getByRole("tab", { name: "Chart" }).click();
-  await expect(key.getByTestId("pdf-chart-preview")).toBeVisible();
-  await key.getByRole("tab", { name: "PDF" }).click();
-  await expect(pageNo).toHaveValue("0");
-  await expect(zoom).toHaveText("100%");
-});
-
-test("New ▸ has a blank pattern, a photo, an .oxs and a PDF chart; My patterns' From a PDF chart… opens on the same explanation (SPEC §15.46)", async ({ page }) => {
-  await fileAction(page, "New");
-  await expect(page.getByRole("menuitem")).toContainText(["Blank pattern…", "From a photo…", "From an .oxs or .xsd file…", "From a PDF chart…"]);
-  await page.keyboard.press("Escape");
-  // nothing worked on here yet (as from My patterns): an empty pattern behind it, not the demo's heart. The draft
-  // cleared away from the editor (leaving, it would save one)
-  await page.goto("/en/privacy");
-  await page.evaluate(async () => {
-    localStorage.removeItem("xbird.current");
-    for (const name of ["stitchwork", "xbird-guest"]) await new Promise((r) => { const q = indexedDB.deleteDatabase(name); q.onsuccess = q.onerror = q.onblocked = r; });
-  });
-  await page.goto("/en/editor?new=pdf");
-  await expect(page.getByTestId("pdf-pattern-intro")).toBeVisible();
-  await page.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.getByTestId("pdf-pattern-intro")).toHaveCount(0);
-  expect(new URL(page.url()).search).toBe("");
-  expect(await editorState(page, "(ed) => ({ key: ed.doc.key.filter(Boolean).length, stitches: [...ed.doc.layers.stitches].filter(Boolean).length, beads: [...ed.doc.layers.beads].filter(Boolean).length, lines: ed.doc.layers.segments.length })")).toEqual({ key: 0, stitches: 0, beads: 0, lines: 0 });
 });
 
 test("Replace key… in a selection: lists like the key — what the selection has, what it can become; arrows and Enter replace", async ({ page }) => {
@@ -1164,47 +1000,6 @@ test("chart checks are opt-in, run on demand, and their findings can be stepped 
   await checksPanel.getByLabel("None of its colour").selectOption({ label: "within 3 cells" });
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("xbird.checks")!).lone.reach)).toBe(3);
 });
-
-/** A 10 × 10 block printed at 30 px a cell: crosses and rings in the top row, the first of each already stitched. */
-async function autofillPhoto(page: Page): Promise<[number, number]> {
-  const keys = await page.evaluate(async () => {
-    type Ed = {
-      commands: { run(id: string, a: unknown): Promise<void> };
-      doc: { key: ({ t: string } | null)[]; layers: { stitches: Uint16Array } };
-      underlay: { addFromFile(f: File): Promise<void>; update(patch: object): void; setBehind(b: boolean): void };
-      closeDialog(): void;
-      changed(): void;
-    };
-    const ed = (window.__xbird as unknown as Ed);
-    await ed.commands.run("file.create", { name: "Match", w: 20, h: 20, count: 14, keepKey: true });
-    const [a = 0, b = 0] = ed.doc.key.flatMap((e, i) => (e?.t === "thread" ? [i] : []));
-    const c = document.createElement("canvas");
-    c.width = c.height = 300;
-    const g = c.getContext("2d")!;
-    g.fillStyle = "#f4f1ea";
-    g.fillRect(0, 0, 300, 300);
-    g.strokeStyle = "#222";
-    g.lineWidth = 3;
-    ["x", "o", "x", "o", "x", "", "o"].forEach((s, i) => {
-      const x = i * 30 + 15, y = 15;
-      g.beginPath();
-      if (s === "x") { g.moveTo(x - 9, y - 9); g.lineTo(x + 9, y + 9); g.moveTo(x + 9, y - 9); g.lineTo(x - 9, y + 9); }
-      if (s === "o") g.arc(x, y, 8, 0, Math.PI * 2);
-      g.stroke();
-    });
-    const blob = await new Promise<Blob>((ok) => c.toBlob((x) => ok(x!), "image/png"));
-    await ed.underlay.addFromFile(new File([blob], "chart.png", { type: "image/png" }));
-    ed.closeDialog();
-    ed.underlay.update({ rect: { x: 0, y: 0, w: 10, h: 10 } });
-    ed.underlay.setBehind(true);
-    ed.doc.layers.stitches[0] = a;
-    ed.doc.layers.stitches[1] = b;
-    ed.changed();
-    return [a, b];
-  });
-  await expect.poll(() => editorState<boolean>(page, "(ed) => !!ed.state.underlayImage")).toBe(true);
-  return keys as [number, number];
-}
 
 test("finds symbols in one 10 × 10 block of the photo behind the chart, and fills them on Accept", async ({ page }) => {
   const keys = await autofillPhoto(page);
@@ -1590,39 +1385,6 @@ test("bead brands: Mill Hill and Preciosa as tabs, a finish filter, your own bea
   await expect(page.locator("[data-entry]").last()).toContainText("Toho 25");
 });
 
-test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no knots, no partial stitches; all of it changed later in the side panel (SPEC §15.63)", async ({ page }) => {
-  await fileAction(page, "New", "Blank pattern…");
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByTestId("presets").locator("[data-preset='simple']")).toHaveAttribute("aria-checked", "true");
-  await expect(dialog.getByTestId("uses-threads-mode").locator("[data-mode='one']")).toHaveAttribute("aria-checked", "true");
-  await expect(dialog.getByTestId("uses-beads-mode").locator("[data-mode='none']")).toHaveAttribute("aria-checked", "true");
-  await expect(dialog.getByTestId("new-later")).toContainText("you can add or remove any of this later in the side panel, under “This pattern uses”");
-  await dialog.getByRole("button", { name: "Create" }).click();
-  await expect(page.getByTestId("toolbar").getByRole("group", { name: /^Partial stitches/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "+ Add to key" }).first().click();
-  const form = page.getByTestId("key-form");
-  await expect(page.getByTestId("brand-tabs")).toHaveCount(0);
-  // only what the pattern uses: no Knot, no Floss + bead, no Bead, no Special (SPEC §15.65)
-  await expect(form.getByTestId("entry-type").getByRole("radio")).toHaveText(["Cross", "Back"]);
-  await expect(form.locator("[data-kind='knot'], [data-kind='combo'], [data-kind='bead'], [data-kind='special']")).toHaveCount(0);
-  await page.getByRole("button", { name: "+ Custom thread" }).click();
-  await expect(page.getByTestId("fixed-brand")).toHaveText("DMC");
-  await form.getByRole("button", { name: "Close" }).click();
-  // the side panel: knots, partial stitches, beads on; a second floss brand — the picker has tabs again
-  await page.getByTestId("rail-materials").click();
-  const panel = page.getByTestId("materials");
-  await panel.getByRole("switch", { name: "French knots" }).check();
-  await panel.getByRole("switch", { name: "Partial stitches" }).check();
-  await panel.getByTestId("uses-beads-mode").locator("[data-mode='one']").click();
-  await panel.getByTestId("uses-threads-mode").locator("[data-mode='several']").click();
-  await panel.getByTestId("materials-threads").getByRole("button", { name: "Anchor" }).click();
-  await expect(page.getByTestId("toolbar").getByRole("group", { name: /^Partial stitches/ })).toBeVisible();
-  await page.getByRole("button", { name: "+ Add to key" }).first().click();
-  await expect(page.getByTestId("brand-tabs").getByRole("tab")).toHaveText(["DMC", "Anchor"]);
-  await expect(page.getByTestId("key-form").getByRole("radio", { name: /Floss \+ bead/ })).toBeVisible();
-  await expect(page.getByTestId("key-form").locator("[data-kind='knot']")).toBeVisible();
-});
-
 test("backstitch can be off: crosses only — the key form has no kind selector at all; with special stitches on, there is one again (SPEC §15.63, §15.65)", async ({ page }) => {
   await fileAction(page, "New", "Blank pattern…");
   const dialog = page.getByRole("dialog");
@@ -1639,32 +1401,6 @@ test("backstitch can be off: crosses only — the key form has no kind selector 
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   await expect(form.getByTestId("entry-type").getByRole("radio")).toHaveText(["Cross"]);
   await expect(form.locator("[data-kind='special']")).toBeVisible();
-});
-
-test("New pattern: the whole dialog fits a 1280 × 720 window with any built-in preset; the base and count chosen on the right make the pattern (SPEC §15.67)", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await fileAction(page, "New", "Blank pattern…");
-  const dialog = page.getByRole("dialog"), form = dialog.getByTestId("new-uses");
-  const scrolls = () => dialog.evaluate((d) => [d, ...d.querySelectorAll("*")].some((el) => el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)));
-  for (const preset of ["simple", "everything", "like"]) {
-    await dialog.getByTestId("presets").locator(`[data-preset='${preset}']`).click();
-    const box = (await dialog.boundingBox())!;
-    expect(box.y).toBeGreaterThanOrEqual(0);
-    expect(box.y + box.height).toBeLessThanOrEqual(720);
-    expect(await scrolls()).toBe(false);
-  }
-  await dialog.getByTestId("presets").locator("[data-preset='simple']").click();
-  await form.getByTestId("base").locator("[data-base='wood']").click();
-  // wood offers the same counts as fabric
-  await expect(form.getByTestId("fabric-count").locator("option").first()).toHaveText("11 ct");
-  await form.getByTestId("fabric-count").selectOption("16");
-  await expect(dialog).toContainText("on 16 ct");
-  await dialog.getByRole("button", { name: "Create", exact: true }).click();
-  expect(await editorState<[string, number]>(page, "(ed) => [ed.doc.base, ed.doc.count]")).toEqual(["wood", 16]);
-  // Grid & size: a blank is used as it is — its holes, no margins
-  await page.getByTestId("rail-grid").click();
-  await expect(page.getByTestId("fabric-sizes")).toContainText("A blank of at least 81 × 81 holes");
-  await expect(page.getByTestId("margin")).toHaveCount(0);
 });
 
 test("Totals: each thread's stitches, metres and skeins, worked out off the main thread; the ease and a wooden base change them (SPEC §15.67)", async ({ page }) => {
@@ -1697,57 +1433,6 @@ test("side panel ▸ This pattern uses ▸ Save as preset: kept for new patterns
   await expect(page.getByTestId("new-uses").getByRole("switch", { name: "French knots" })).toBeChecked();
 });
 
-test("New ▸ Like this pattern: its key, brands and settings come along; what the key uses stays; another start puts the Simple ones back", async ({ page }) => {
-  // the demo has every brand (SPEC §15.39) and uses DMC and beads; this one leaves Madeira out
-  await page.getByTestId("rail-materials").click();
-  await page.getByTestId("materials").getByTestId("materials-threads").getByRole("button", { name: "Madeira" }).click();
-  await fileAction(page, "New", "Blank pattern…");
-  const dialog = page.getByRole("dialog");
-  await dialog.getByTestId("presets").locator("[data-preset='like']").click();
-  const threads = dialog.getByTestId("materials-threads"), pressed = (name: string) => threads.getByRole("button", { name, exact: true });
-  await expect(pressed("Madeira")).toHaveAttribute("aria-pressed", "false");
-  await expect(pressed("Anchor")).toHaveAttribute("aria-pressed", "true");
-  await expect(pressed("DMC")).toBeDisabled();
-  // the key has beads: No beads is ruled out; a numbered organizer too (the key has brand floss)
-  await expect(dialog.getByTestId("uses-beads-mode").locator("[data-mode='none']")).toBeDisabled();
-  await expect(dialog.getByTestId("uses-threads-mode").locator("[data-mode='organizer']")).toBeDisabled();
-  // what the key doesn't use can still change
-  await pressed("Anchor").click();
-  await expect(pressed("Anchor")).toHaveAttribute("aria-pressed", "false");
-  await dialog.getByTestId("presets").locator("[data-preset='simple']").click();
-  await expect(dialog.getByTestId("uses-threads-mode").locator("[data-mode='one']")).toHaveAttribute("aria-checked", "true");
-  await expect(dialog.getByTestId("uses-beads-mode").locator("[data-mode='none']")).toHaveAttribute("aria-checked", "true");
-  await expect(dialog.getByTestId("uses-beads-mode").locator("[data-mode='none']")).toBeEnabled();
-});
-
-test("a very large photo is kept as it is, after a word that the app may pause; “don’t ask again” is remembered", async ({ page }) => {
-  const add = () =>
-    page.evaluate(async () => {
-      const c = document.createElement("canvas");
-      c.width = 6200;
-      c.height = 4000;
-      c.getContext("2d")!.fillRect(0, 0, 10, 10);
-      const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), "image/png"));
-      const ed = window.__xbird!;
-      void ed.underlay.addFromFile(new File([blob], "big.png", { type: "image/png" }));
-    });
-  await add();
-  const ask = page.getByRole("dialog", { name: "A very large photo" });
-  await expect(ask).toContainText("W 6200 × H 4000 px (25 megapixels)");
-  await ask.getByRole("button", { name: "Cancel" }).click();
-  await expect(ask).toHaveCount(0);
-  expect(await editorState(page, "(ed) => ed.state.underlay")).toBeNull();
-  await add();
-  await ask.getByTestId("large-photo-no-ask").click();
-  await ask.getByRole("button", { name: "Use it" }).click();
-  // stored at full size
-  await expect.poll(() => editorState<number | undefined>(page, "(ed) => ed.state.underlay?.imageW")).toBe(6200);
-  await page.getByTestId("straighten").getByRole("button", { name: "Use as it is" }).click();
-  await add();
-  await expect(page.getByTestId("straighten")).toBeVisible();
-  await expect(ask).toHaveCount(0);
-});
-
 test("signed out, the first own thread: a tip on where it's kept, and what an account adds (SPEC §15.39)", async ({ page }) => {
   await page.evaluate(() => localStorage.removeItem("xbird.tipSeen.ownColours"));
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
@@ -1760,77 +1445,6 @@ test("signed out, the first own thread: a tip on where it's kept, and what an ac
   await page.getByRole("button", { name: "+ Custom thread" }).click();
   await page.getByRole("button", { name: "+ Custom thread" }).click();
   await expect(guide).toHaveCount(0);
-});
-
-test("a PDF behind the chart: its pages one at a time, each where it was placed; a PDF window keeps each page's marks; both survive the work file (SPEC §15.41, §15.44)", async ({ page }) => {
-  // behind the chart: several pages — every page shown to pick from, with a word that pages can be switched later
-  let chooser = page.waitForEvent("filechooser");
-  await page.getByTestId("rail-references").click();
-  await page.getByTestId("underlay-add").click();
-  await (await chooser).setFiles("tests/fixtures/pages.pdf");
-  const pages = page.getByTestId("pdf-pages");
-  await expect(pages.getByRole("option")).toHaveCount(3);
-  await expect(pages.locator("img")).toHaveCount(3);
-  await expect(page.getByTestId("pdf-page-hint")).toContainText("switch pages any time later");
-  // put aside: nothing is added
-  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
-  await expect(pages).toBeHidden();
-  expect(await editorState(page, "(ed) => ed.underlay.data")).toBeNull();
-  chooser = page.waitForEvent("filechooser");
-  await page.getByTestId("underlay-add").click();
-  await (await chooser).setFiles("tests/fixtures/pages.pdf");
-  await pages.getByRole("option", { name: "2" }).click();
-  await page.getByRole("button", { name: "Line up page 2" }).click();
-  await page.getByTestId("straighten").getByRole("button", { name: "Use as it is" }).click();
-  const select = page.getByTestId("underlay-page");
-  await expect(select.locator("option:checked")).toHaveText("Page 2 of 3");
-  const underlay = () => editorState<{ page: number; rect: { x: number; y: number } } | null>(page, "(ed) => ed.underlay.data && { page: ed.underlay.data.pdf.page, rect: ed.underlay.data.rect }");
-  // the page is drawn sharp: 4600 px on its long side
-  expect(await editorState<number>(page, "(ed) => ed.underlay.data.imageH")).toBe(4600);
-  await editorState(page, "(ed) => ed.commands.run('underlay.update', { rect: { ...ed.underlay.data.rect, x: 7, y: 5 } })");
-  await select.selectOption("3");
-  await expect.poll(async () => (await underlay())?.page).toBe(3);
-  expect((await underlay())!.rect.x).not.toBe(7);
-  await page.getByTestId("underlay-pages").getByRole("button", { name: "Previous page" }).click();
-  await expect.poll(async () => (await underlay())?.page).toBe(2);
-  expect((await underlay())!.rect).toMatchObject({ x: 7, y: 5 });
-
-  // in a window: marks per page
-  chooser = page.waitForEvent("filechooser");
-  await page.getByTestId("ref-window-add").click();
-  await (await chooser).setFiles("tests/fixtures/pages.pdf");
-  await expect(page.getByTestId("pdf-page-hint")).toContainText("window’s bar");
-  await page.getByRole("button", { name: "Show page 1" }).click();
-  const win = page.getByTestId("reference-window");
-  await expect(win.getByTestId("ref-pages")).toBeVisible();
-  const box = (await win.locator("canvas").boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2 - 30, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 + 30, box.y + box.height / 2, { steps: 6 });
-  await page.mouse.up();
-  const windowState = () => editorState<{ page: number; marks: string | null } | null>(page, "(ed) => ed.state.references[0] && { page: ed.state.references[0].pdf.page, marks: ed.state.references[0].marks }");
-  await expect.poll(async () => (await windowState())?.marks).not.toBeNull();
-  const firstMarks = (await windowState())!.marks;
-  await win.getByRole("button", { name: "Next page" }).click();
-  await expect.poll(async () => (await windowState())?.page).toBe(2);
-  expect((await windowState())!.marks).toBeNull();
-  await win.getByRole("button", { name: "Previous page" }).click();
-  await expect.poll(async () => (await windowState())?.marks).toBe(firstMarks);
-
-  // the work file carries the PDFs, their pages and placements
-  const file = page.waitForEvent("download");
-  await saveFile(page, "xbird");
-  const path = await (await file).path();
-  const saved = JSON.parse(readFileSync(path, "utf8")) as { underlay: { pdf: { src: string; page: number; pages: number } }; refs: { pdf: { src: string; pages: number } }[] };
-  expect(saved.underlay.pdf).toMatchObject({ page: 2, pages: 3 });
-  expect(saved.underlay.pdf.src).toMatch(/^data:application\/pdf/);
-  expect(saved.refs[0]!.pdf).toMatchObject({ pages: 3 });
-  chooser = page.waitForEvent("filechooser");
-  await fileAction(page, "Open .xbird work file…");
-  await (await chooser).setFiles(path);
-  await expect(page.getByText(/^Loaded /)).toBeVisible();
-  await expect(select.locator("option:checked")).toHaveText("Page 2 of 3");
-  await expect(page.getByTestId("reference-window").getByTestId("ref-pages")).toBeVisible();
 });
 
 test("tip of the day: once the editor is calm, a tip new to this person; Show me points at the place; ☰ brings it back (SPEC §15.60)", async ({ page }) => {
@@ -1897,4 +1511,17 @@ test("typing past a text's limit stops at it: a name 50, instructions 2000 (B68 
   await expect(info.getByLabel("Author (designer)")).toHaveValue("D".repeat(50));
   await info.getByLabel("Instructions").fill("I".repeat(2100));
   await expect(info.getByLabel("Instructions")).toHaveValue("I".repeat(2000));
+});
+
+test("Delete entry names it and how often it's stitched; its stitches go with it", async ({ page }) => {
+  const row = page.locator("[data-entry]").filter({ hasText: "DMC 798" });
+  const before = await stitched(page);
+  await row.hover();
+  await row.getByRole("button", { name: "Delete entry" }).click();
+  const dialog = page.getByRole("dialog", { name: "Delete DMC 798 from the key?" });
+  await expect(dialog).toContainText("on the chart 210 times");
+  await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator("[data-entry]")).toHaveCount(12);
+  expect(await stitched(page)).toBeLessThan(before);
 });

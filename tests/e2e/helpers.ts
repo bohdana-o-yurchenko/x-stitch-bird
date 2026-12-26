@@ -150,3 +150,30 @@ export async function countToasts(context: BrowserContext, words: string) {
   }, words);
 }
 export const toastsSaid = (page: Page) => page.evaluate(() => (window as Window & { toastsSaid?: number }).toastsSaid);
+
+export const count = (page: Page, expr: string) => editorState<number>(page, `(ed) => ${expr}`);
+export const fulls = (page: Page) => count(page, "ed.doc.layers.stitches.filter(Boolean).length");
+/** + Add to key → a floss by number → Add. `type`: the stitch type tab, as named in the form. */
+export async function addFloss(page: Page, code: string, type?: string) {
+  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  const form = page.getByTestId("key-form");
+  if (type) await form.getByRole("radio", { name: type }).click();
+  await page.getByPlaceholder("Search DMC colours").fill(code);
+  await page.locator(`[data-id='dmc:${code}']`).click();
+  await form.getByRole("button", { name: "Add to key", exact: true }).click();
+  await expect(form).toHaveCount(0);
+}
+export const num = (page: Page, expr: string) => editorState<number>(page, `(ed) => ${expr}`);
+export const stitched = (page: Page) => num(page, "ed.doc.layers.stitches.filter(Boolean).length");
+export const addToKey = async (page: Page) => {
+  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  return page.getByTestId("key-form");
+};
+export const listRows = (page: Page) => page.getByTestId("sub-all").locator("[data-colour]");
+export async function openBlack(page: Page) {
+  await page.goto("/en/threads");
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^DMC\b/ }).click();
+  await page.getByTestId("thread-search").fill("310");
+  await page.getByTestId("thread-list").getByText("310", { exact: true }).first().click();
+  await expect(page.getByTestId("stash-section")).toBeVisible();
+}
