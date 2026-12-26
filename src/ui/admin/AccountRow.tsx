@@ -7,7 +7,7 @@ import { dayOfIso, endOfDay } from "@/core/time/days";
 import { NOTE } from "@/core/text/limits";
 import { DateField } from "../common/DateField";
 import { ui } from "../common/widgets";
-import { Button, Check, Tabs, TextField } from "../kit";
+import { Button, Check, Notice, Tabs, TextField } from "../kit";
 import { useAccessRow } from "./useAccessPage";
 import s from "./access.module.css";
 
@@ -42,7 +42,7 @@ export function AccountRow({ account, onSaved }: { account: AccountAccess; onSav
         ))}
         <span className={ui.hint}>{t(account.admin ? "rolesHintAdmin" : "rolesHint")}</span>
         <span className={s.spacer} />
-        {state === "failed" && <span className={ui.warn} role="alert">{t("saveFailed")}</span>}
+        {state === "failed" && <Notice size="sm" alert>{t("saveFailed")}</Notice>}
         <Button variant="primary" size="sm" disabled={!dirty || state === "saving"} onClick={() => void save()} testId="access-save">
           {t("save")}
         </Button>

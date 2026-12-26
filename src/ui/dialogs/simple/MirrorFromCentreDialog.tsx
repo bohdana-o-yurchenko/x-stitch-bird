@@ -2,8 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import type { MirrorFromCentre } from "@/core/transform/wholeChart";
-import { Modal, ui } from "../../common/widgets";
-import { Check } from "../../kit";
+import { Modal } from "../../common/widgets";
+import { Check, Notice } from "../../kit";
 import { useMirrorFromCentre } from "./useSimpleDialogs";
 
 const MIRRORS: [MirrorFromCentre, string][] = [["leftToRight", "mirrorLeftToRight"], ["rightToLeft", "mirrorRightToLeft"], ["topToBottom", "mirrorTopToBottom"], ["bottomToTop", "mirrorBottomToTop"], ["quad", "mirrorQuad"]];
@@ -16,7 +16,7 @@ export function MirrorFromCentreDialog({ onClose }: { onClose: () => void }) {
       {MIRRORS.map(([d, k]) => (
         <Check kind="radio" key={d} name="mirror" checked={dir === d} onChange={() => setDir(d)}>{t(k)}</Check>
       ))}
-      {targetFull && <div className={ui.warn}>{t("mirrorTargetFull")}</div>}
+      {targetFull && <Notice size="sm">{t("mirrorTargetFull")}</Notice>}
     </Modal>
   );
 }

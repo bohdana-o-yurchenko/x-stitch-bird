@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Readiness } from "@/core/projects/readiness";
-import { cx, MeterBar, StatusDot, Tabs } from "../kit";
+import { cx, Meter, StatusDot, Tabs } from "../kit";
 import { HelpLink } from "./HelpLink";
 import s from "./readiness.module.css";
 
@@ -20,7 +20,7 @@ export function ReadinessStrip({ r, filter, onFilter, compact, action }: { r: Re
         <b>{all && <StatusDot kind="ok" />}{all ? t("allReady", { n: r.total }) : t("readyOf", { ready: r.ready, total: r.total })}<HelpLink to="project#readiness" /></b>
         <small>{all ? t("good") : rest}</small>
       </div>
-      {!compact && <MeterBar className={s.bar} parts={{ have: r.ready, coming: r.coming, missing: r.short }} />}
+      {!compact && <Meter label={t("readyOf", { ready: r.ready, total: r.total })} value={r.ready} coming={r.coming} max={r.total} />}
       <span className={s.end}>
         {action}
         <Tabs<ReadinessFilter> label={t("show")} value={filter} onChange={onFilter}

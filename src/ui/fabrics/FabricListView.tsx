@@ -4,11 +4,10 @@ import { useTranslations } from "next-intl";
 import { fabricTitle, type Fabric } from "@/core/fabrics/fabrics";
 import type { FabricStash } from "@/core/stash/stash";
 import { noFabricStock } from "@/core/stash/views";
-import { EmptyState } from "../common/EmptyState";
 import { frame } from "../common/pageFrame";
-import { FabricOrdering, OrderingSkeleton } from "../stash/Ordering";
+import { FabricOrdering, ORDERING_PLACE } from "../stash/Ordering";
 import { FabricStockRow } from "../stash/StockRows";
-import { AsyncView, Button, RowsSkeleton, TileGridSkeleton, unknownSwatchClass } from "../kit";
+import { AsyncView, Button, Placeholder, unknownSwatchClass, Waiting } from "../kit";
 import { listStyles } from "../common/materialsStyles";
 import { LIST_SLIDES } from "../threads/listSlides";
 import { ThreadList } from "../threads/ThreadList";
@@ -36,22 +35,22 @@ export function FabricListView({ list, picked, onPick, onDuplicate, onRetry }: {
   return (
     <div className={listStyles.scroll} style={LIST_SLIDES}>
       <AsyncView data={own} failed={failed} fallback={NONE_OWN} errorTitle={tt("unreachable")} retryLabel={tc("tryAgain")} onRetry={onRetry}
-        skeleton={shownView === "gallery" ? <TileGridSkeleton min={130} count={24} /> : <RowsSkeleton rows={14} thumb={26} height={44} lines={1} />}>
+        size="md" waiting={<Waiting height={616} />}>
         {() => (
           <>
       {!shopping && (own || failed) && !shown.length && (
-        <EmptyState testId="list-empty"
+        <Placeholder size="sm" icon={ownOnly && own && !own.length ? "cloth" : undefined} testId="list-empty"
           title={ownOnly && own && !own.length ? t("emptyOwnTitle") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : tt("noMatch")}
           hint={ownOnly && own && !own.length ? t("emptyOwn") : tt("noMatchHint")}>
           <div className={frame.emptyButtons}>
             <Button onClick={list.clearFilters}>{tt("clearFilters")}</Button>
           </div>
-        </EmptyState>
+        </Placeholder>
       )}
       {shopping && (own || failed) && (orderReady
         ? <FabricOrdering items={shown.map((i) => ({ id: i.fabric.id, note: noteFor(i.fabric.id), code: fabricTitle(i.fabric), name: i.entry.name, hex: i.fabric.look ? i.entry.hex : null, label: fabricTitle(i.fabric) }))} stocks={stocks} wants={wants.items} canEdit={stash.level === "use"} />
-        : <OrderingSkeleton />)}
-      {stashComing && <RowsSkeleton rows={14} thumb={36} height={56} />}
+        : <Waiting height={ORDERING_PLACE} />)}
+      {stashComing && <Waiting height={784} />}
       {!shopping && !stashComing && (own || failed) && shown.length > 0 && <ThreadList
         items={shown}
         view={shownView === "shopping" ? "compact" : shownView}

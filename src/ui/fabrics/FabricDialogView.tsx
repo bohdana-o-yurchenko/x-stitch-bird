@@ -5,7 +5,7 @@ import { CODE } from "@/core/text/limits";
 import { BrandField } from "../common/BrandField";
 import { dialogStyles } from "../common/materialsStyles";
 import { Modal } from "../common/widgets";
-import { Button, Combobox, Field, ModalClose, ModalFoot, Tabs, TextField } from "../kit";
+import { Button, PickField, Field, ModalClose, ModalFoot, Tabs, TextField } from "../kit";
 import type { FabricDialogVM } from "./useFabricDialog";
 
 const isHex = (v: string) => /^#?[0-9a-f]{6}$/i.test(v);
@@ -67,7 +67,7 @@ export function FabricDialogView({ makers, editing, onDelete, onClose, t, v, set
               {mode === "dmc" ? (
                 <>
                   {codes.map((c, i) => (
-                    <Combobox key={i} className={dialogStyles.hex} options={dmcOptions} label={t("dmcNumber", { n: i + 1 })} placeholder="DMC" value={c} testId={`fabric-dmc-${i}`} onChange={(x) => setCodes(codes.map((y, j) => (j === i ? x : y)))} />
+                    <PickField key={i} className={dialogStyles.hex} options={dmcOptions} label={t("dmcNumber", { n: i + 1 })} placeholder="DMC" value={c} testId={`fabric-dmc-${i}`} onChange={(x) => setCodes(codes.map((y, j) => (j === i ? x : y)))} />
                   ))}
                   {codes.length < 3 && <Button size="sm" onClick={() => setCodes([...codes, ""])}>{t("blendMore")}</Button>}
                   {codes.length > 1 && <Button size="sm" onClick={() => setCodes(codes.slice(0, -1))} aria-label={t("blendLess")}>−</Button>}

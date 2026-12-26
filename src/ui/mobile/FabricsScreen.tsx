@@ -7,12 +7,11 @@ import type { FabricStash } from "@/core/stash/stash";
 import { Async } from "../common/Async";
 import { BuyButtons } from "../common/BuyButtons";
 import { ColourCell } from "../common/ColourCell";
-import { EmptyState } from "../common/EmptyState";
 import { useFormFactor } from "../hooks/useFormFactor";
 import { useFabricList, type FabricItem } from "../fabrics/useFabricList";
 import { useFabricPanel } from "../fabrics/useFabricPanel";
 import { useOwnFabricEdits, type FabricsPage } from "../fabrics/useOwnFabricEdits";
-import { Button, Chip, RowsSkeleton, Modal, Select, Stepper, Tabs, Tag } from "../kit";
+import { Button, Chip, Modal, Placeholder, Select, Stepper, Tabs, Tag } from "../kit";
 import { SearchField } from "../common/SearchField";
 import { STASH_FILTERS } from "@/core/stash/filters";
 import { useFabricPieceStep, useOrderPiece, useReceive } from "../stash/useShopActions";
@@ -79,8 +78,8 @@ export function FabricsScreen() {
           options={views.map((v) => ({ value: v, label: tm(v === "gallery" ? "view_gallery" : v === "compact" ? "view_stash" : "view_shopping") }))} />
         {!tablet && <Button size="lg" onClick={() => setFilters(true)} testId="stash-filters">{tm("filters")}{active > 0 && <Tag>{active}</Tag>}</Button>}
       </div>
-      <Async data={f.own || f.failed ? f.shown : null} failed={false} skeleton={<RowsSkeleton rows={8} thumb={26} height={64} lines={1} />}
-        isEmpty={(l) => !l.length} empty={<EmptyState testId="list-empty" title={tt("noMatch")} hint={tt("noMatchHint")}><Button size="lg" onClick={f.clearFilters}>{tt("clearFilters")}</Button></EmptyState>}>
+      <Async data={f.own || f.failed ? f.shown : null} failed={false}
+        isEmpty={(l) => !l.length} empty={<Placeholder size="sm" testId="list-empty" title={tt("noMatch")} hint={tt("noMatchHint")}><Button size="lg" onClick={f.clearFilters}>{tt("clearFilters")}</Button></Placeholder>}>
         {(items) => (
           <>
             <ul className={s.stashRows} data-testid="thread-list">{items.slice(0, limit).map((i) => <Row key={i.entry.id} item={i} f={f} />)}</ul>

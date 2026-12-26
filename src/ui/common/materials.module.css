@@ -128,6 +128,9 @@
     padding-right: 10px;
     padding-bottom: 16px;
     margin-right: -10px;
+    /* it scrolls, so it cuts what goes past it: the tints of its rows go 12 px */
+    padding-left: 12px;
+    margin-left: -12px;
   }
   .listSide {
     display: flex;

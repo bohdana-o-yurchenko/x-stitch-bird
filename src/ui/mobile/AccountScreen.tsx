@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Async } from "../common/Async";
 import { Modal } from "../common/widgets";
-import { Button, Card, CardSkeleton } from "../kit";
+import { Button, Card, Waiting } from "../kit";
 import { APP_VERSION } from "../dialogs/ChangelogDialog";
 import { DeleteAccountDialog } from "../account/DeleteAccountDialog";
 import { PlanCard, UsageCard } from "../account/UsageCardsView";
@@ -45,13 +45,13 @@ export function AccountScreen() {
           <Button size="lg" onClick={out.ask} testId="sign-out">{tm("signOut")}</Button>
         </Card>
       )}
-      <Async data={a.usage} failed={a.usageFailed} onRetry={a.retryUsage} errorTitle={t("usageFailed")} skeleton={<><CardSkeleton height={286} className={s.skelUsage} /><CardSkeleton height={350} className={s.skelPlan} /></>}>
+      <Async data={a.usage} failed={a.usageFailed} onRetry={a.retryUsage} errorTitle={t("usageFailed")} waiting={<><Waiting className={s.waitUsage} /><Waiting className={s.waitPlan} /></>}>
         {(usage) => <><UsageCard usage={usage} /><PlanCard plan={usage.plan} /></>}
       </Async>
       <div id="device" data-testid="device-card"><Card><DeviceSection /></Card></div>
       <Card title={tm("version")}><p className={s.none}>{tm("versionIs", { version: APP_VERSION })}</p></Card>
       {user && (
-        <Card tone="danger" title={t("deleteTitle")}>
+        <Card title={t("deleteTitle")}>
           <p className={s.none}>{t("deleteHint")}</p>
           <Button variant="danger" size="lg" onClick={() => a.setConfirming(true)} testId="account-delete">{t("deleteButton")}</Button>
         </Card>

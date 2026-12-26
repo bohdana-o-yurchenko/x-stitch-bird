@@ -58,12 +58,10 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
       branchesLabel: t("series"),
       branchesTestId: "bead-series",
       branches: (seriesOf?.(b) ?? []).map(([x, c]) => ({ key: x, label: x, count: c, current: open && series === x, onSelect: () => onSeries(x) })),
-      tools: own && (
-        <>
-          <button type="button" title={t("renameBrand", { brand: b })} aria-label={t("renameBrand", { brand: b })} onClick={own.rename}>✎</button>
-          <button type="button" title={t("deleteBrand", { brand: b })} aria-label={t("deleteBrand", { brand: b })} onClick={own.remove}>🗑</button>
-        </>
-      ),
+      more: own ? {
+        label: t("moreForBrand", { brand: b }), of: b, testId: "brand-more",
+        items: [{ label: t("renameBrand", { brand: b }), icon: "edit", onClick: own.rename }, { label: t("deleteBrand", { brand: b }), icon: "trash", danger: true, onClick: own.remove }],
+      } : undefined,
     };
   });
   nodes.unshift({ key: "\u0000all", label: all?.label ?? t("allBrands"), count: all?.count ?? brands.reduce((n, [, c]) => n + c, 0), current: !brand, onSelect: () => onBrand(null) });

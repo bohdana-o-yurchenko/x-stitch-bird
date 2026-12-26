@@ -12,6 +12,7 @@ const pictures = (device: "laptop" | "touch") => {
   for (const look of ["937-light", "550-dark"] as const)
     for (const name of PARTS_SHOWN)
       test(`${name}, ${device}, ${look}`, async ({ page }) => {
+        await page.clock.setFixedTime("2026-12-26T12:00:00"); // the calendar rings today
         const part = await openPart(page, name, look);
         await expect(part).toHaveScreenshot(`${name}-${device}-${look}.png`, { animations: "disabled", maxDiffPixels: 0, threshold: 0 });
       });
@@ -476,8 +477,9 @@ test("Spinner: 18 in a control, 32 for a long wait, which it says", async ({ pag
   const part = await openPart(page, "Spinner");
   // measured unturned: a turning ring's box is wider than itself
   const size = (el: Locator) => el.evaluate((e: HTMLElement) => e.offsetWidth);
-  expect([await size(part.locator('[data-state="In a button"] span[aria-hidden]')), await size(part.getByRole("status"))]).toEqual([18, 32]);
-  await expect(part.getByRole("status")).toHaveAccessibleName("Завантаження…");
+  const long = part.locator('[data-state="A long wait"]').getByRole("status");
+  expect([await size(part.locator('[data-state="In a button"] span[aria-hidden]')), await size(long)]).toEqual([18, 32]);
+  await expect(long).toHaveAccessibleName("Завантаження…");
 });
 
 test.describe("Icon", () => {
@@ -799,5 +801,272 @@ test.describe("Toast", () => {
       expect((await sized(again))[1]).toBe(48);
       expect((await again.boundingBox())!.y).toBeGreaterThan((await toast(page).getByText("Не вдалося зберегти").boundingBox())!.y + 20);
     });
+  });
+});
+
+/** A sample of a board without states. */
+const sample = (part: Locator, name: string) => part.locator(`[data-state="${name}"]`);
+const colourOf = (el: Locator, what: "color" | "backgroundColor") => el.evaluate((e, w) => getComputedStyle(e)[w], what);
+
+test.describe("Spinner", () => {
+  test("a kept place has its size at once, is empty for a second, then says it is coming", async ({ page }) => {
+    const place = (await openPart(page, "Spinner")).getByTestId("kept-place");
+    expect(await sized(place)).toEqual([240, 160]);
+    await expect(place.getByRole("status")).toHaveAccessibleName("Завантаження…");
+    const delay = await place.evaluate((el) => Math.max(...[el, ...el.querySelectorAll("*")].map((e) => parseFloat(getComputedStyle(e).animationDelay))));
+    expect(delay).toBe(1);
+  });
+});
+
+test.describe("Placeholder", () => {
+  test("a page's has a stork, a panel's a sign; an error is said at once; its button is under the words", async ({ page }) => {
+    const part = await openPart(page, "Placeholder");
+    const full = sample(part, "Couldn’t load");
+    await expect(full.locator("[data-bird=torn]")).toBeVisible();
+    await expect(full.getByRole("alert")).toContainText("Не вдалося завантажити");
+    await expect(full.getByRole("heading", { level: 2 })).toHaveText("Не вдалося завантажити");
+    const small = sample(part, "Inside a panel");
+    await expect(small.locator("[data-bird]")).toHaveCount(0);
+    await expect(small.locator("svg")).toHaveCount(1);
+    await expect(sample(part, "Trying again").getByRole("button")).toBeDisabled();
+  });
+});
+
+test.describe("Preview", () => {
+  test("every one keeps its place; with no photo the place itself adds one", async ({ page }) => {
+    const part = await openPart(page, "Preview");
+    for (const name of ["Picture", "Loading", "None: cloth"]) expect(await sized(sample(part, name).locator("> div > *"))).toEqual([150, 150]);
+    await expect(sample(part, "No photo yet: the place adds one").getByRole("button", { name: "Додати фото…" })).toBeEnabled();
+  });
+});
+
+test.describe("Card", () => {
+  test("no frame and no shadow; a block has a ground of its own and its fields the page's colour", async ({ page }) => {
+    const part = await openPart(page, "Card");
+    const card = sample(part, "On a page").locator("section"), block = sample(part, "A block of settings").locator("section").first();
+    await expect(card.getByRole("heading", { level: 3 })).toHaveText("Проєкти");
+    expect(await card.evaluate((e) => [getComputedStyle(e).borderTopWidth, getComputedStyle(e).boxShadow])).toEqual(["0px", "none"]);
+    expect(await colourOf(card, "backgroundColor")).toBe("rgba(0, 0, 0, 0)");
+    expect(await colourOf(block, "backgroundColor")).not.toBe("rgba(0, 0, 0, 0)");
+    expect(await block.evaluate((e) => getComputedStyle(e.querySelector("input")!.closest("[class*=frame]") ?? e.querySelector("input")!).backgroundColor)).toBe(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--bg").trim()).then((bg) => page.evaluate((c) => {
+      const el = document.body.appendChild(document.createElement("i"));
+      el.style.color = c;
+      const rgb = getComputedStyle(el).color;
+      el.remove();
+      return rgb;
+    }, bg)));
+  });
+});
+
+test.describe("Disclosure", () => {
+  test("a line 34 high opens what is under it, by the mouse and the keys; closed, nothing in it is reached", async ({ page }) => {
+    const part = await openPart(page, "Disclosure");
+    const line = part.getByTestId("live-fold-toggle"), words = part.getByTestId("live-fold").getByText("Anchor 9046");
+    expect((await sized(line))[1]).toBe(34);
+    await expect(line).toHaveAttribute("aria-expanded", "false");
+    expect(await words.evaluate((el) => !!el.closest("[inert]"))).toBe(true);
+    await line.click();
+    await expect(line).toHaveAttribute("aria-expanded", "true");
+    await expect(words).toBeVisible();
+    await line.press("Enter");
+    await expect(line).toHaveAttribute("aria-expanded", "false");
+    expect((await sized(sample(part, "Touch").getByRole("button")))[1]).toBe(48);
+  });
+});
+
+test.describe("Notice", () => {
+  test("56 high with its button; said to screen readers, a refusal at once; small it has no ground", async ({ page }) => {
+    const part = await openPart(page, "Notice");
+    const notice = sample(part, "On a page, with its button").getByRole("status");
+    expect((await sized(notice))[1]).toBeGreaterThanOrEqual(56);
+    await expect(notice.getByRole("button")).toHaveText("Перенести до облікового запису");
+    await expect(sample(part, "While it works").getByRole("button")).toHaveAttribute("aria-busy", "true");
+    await expect(sample(part, "It didn’t work: try again").getByRole("alert")).toBeVisible();
+    expect(await colourOf(sample(part, "In a panel or a dialog").getByRole("status"), "backgroundColor")).toBe("rgba(0, 0, 0, 0)");
+  });
+});
+
+test.describe("Meter", () => {
+  const bar = (part: Locator, name: string) => sample(part, name).getByRole("meter");
+
+  test("4, 6 and 12 high; its value and its words are said", async ({ page }) => {
+    const part = await openPart(page, "Meter");
+    for (const [name, high] of [["Thin, in a row", 4], ["Stock", 6], ["A project’s own bar, 12 px", 12]] as const) expect((await sized(bar(part, name)))[1]).toBe(high);
+    await expect(bar(part, "Stock")).toHaveAttribute("aria-valuenow", "62");
+    await expect(bar(part, "Stock")).toHaveAccessibleName("Скільки є");
+    await expect(bar(part, "A project’s own bar, 12 px")).toHaveAttribute("aria-valuetext", "Готово 3 з 8; В дорозі: 1; Бракує: 4");
+    await expect(sample(part, "Storage, over 75 %").locator("[data-level]")).toHaveAttribute("data-level", "high");
+    await expect(sample(part, "Storage, full").locator("[data-level]")).toHaveAttribute("data-level", "full");
+  });
+
+  test("each part says what it means when pointed at, all of them with the keyboard", async ({ page }) => {
+    const part = await openPart(page, "Meter");
+    const box = (await bar(part, "A project’s own bar, 12 px").boundingBox())!, tip = page.getByTestId("tooltip");
+    await page.mouse.move(box.x + box.width * 0.9, box.y + 6);
+    await expect(tip).toHaveText("Бракує: 4");
+    await page.mouse.move(box.x + box.width * 0.1, box.y + 6);
+    await expect(tip).toHaveText("Готово 3 з 8");
+    await page.mouse.move(0, 0);
+    await page.keyboard.press("Tab");
+    await expect(bar(part, "A project’s own bar, 12 px")).toBeFocused();
+    await expect(tip).toHaveText("Готово 3 з 8; В дорозі: 1; Бракує: 4");
+  });
+});
+
+test.describe("StockMeter", () => {
+  test("the whole bar is the need: no need, no bar; its words where nothing can be pointed at", async ({ page }) => {
+    const part = await openPart(page, "StockMeter");
+    await expect(part.getByTestId("stock-some").getByRole("meter")).toHaveAttribute("aria-valuemax", "60");
+    await expect(sample(part, "No project needs it: no bar").getByRole("meter")).toHaveCount(0);
+    await expect(sample(part, "With its words")).toContainText("Треба 12 м");
+    expect((await sized(sample(part, "In a row on touch").getByRole("meter")))[0]).toBe(56);
+  });
+});
+
+test.describe("MatchMeter", () => {
+  test("18 by 18 whatever it says, in words for screen readers and as a hint", async ({ page }) => {
+    const part = await openPart(page, "MatchMeter");
+    for (const name of ["By the chart", "Very close", "Close", "Rough"]) expect(await sized(sample(part, name).getByRole("img"))).toEqual([18, 18]);
+    const close = sample(part, "Close").getByRole("img", { name: "Близький" });
+    await close.hover();
+    await expect(page.getByTestId("tooltip")).toHaveText("Близький");
+  });
+});
+
+test.describe("SourceChip", () => {
+  test("30 high, 48 on touch; its menu changes where it is from", async ({ page }) => {
+    const part = await openPart(page, "SourceChip");
+    const chip = shown(part, "Laptop", "Normal").getByRole("button");
+    expect((await sized(chip))[1]).toBe(30);
+    expect((await sized(shown(part, "Touch", "Normal").getByRole("button")))[1]).toBe(48);
+    await expect(shown(part, "Laptop", "Disabled").getByRole("button")).toBeDisabled();
+    await chip.click();
+    await expect(page.getByRole("menuitemradio", { name: "зі скрині" })).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("menuitemradio", { name: "купити" }).click();
+    await expect(chip).toHaveText("купити");
+  });
+});
+
+test.describe("Tree", () => {
+  test("↑ ↓ Home End move over the rows that can be pressed; Enter chooses, its series slide open", async ({ page }) => {
+    const tree = (await openPart(page, "Tree")).getByTestId("live-tree");
+    const row = (name: string) => tree.getByRole("button", { name: new RegExp(`^${name}`) });
+    expect((await sized(row("Anchor")))[1]).toBe(32);
+    await expect(row("DMC")).toHaveAttribute("aria-current", "true");
+    await row("Madeira").focus();
+    await page.keyboard.press("ArrowDown"); // Avrora is off
+    await expect(row("Моя пряжа")).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(row("Усі бренди")).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(row("Mouliné")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(row("Mouliné")).toHaveAttribute("aria-current", "true");
+    await expect(row("DMC")).toHaveAttribute("aria-expanded", "true");
+    await row("Anchor").click();
+    await expect(row("DMC")).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("the ⋯ is on the chosen row only", async ({ page }) => {
+    const tree = (await openPart(page, "Tree")).getByTestId("live-tree"), more = tree.getByRole("button", { name: "Ще для «Моя пряжа»" });
+    await expect(more).toHaveCount(0);
+    await tree.getByRole("button", { name: /^Моя пряжа/ }).click();
+    await more.click();
+    await expect(page.getByRole("menuitem", { name: "Видалити" })).toBeVisible();
+  });
+});
+
+test.describe("InlineText", () => {
+  test("a click edits it where it stands: Enter keeps, Esc puts it back, nothing around it moves", async ({ page }) => {
+    const part = await openPart(page, "InlineText");
+    const text = part.getByTestId("live-name"), field = part.getByTestId("live-name-input"), next = sample(part, "Nothing yet");
+    const at = async () => (await next.boundingBox())!.y, before = await at();
+    await text.click();
+    await expect(field).toBeFocused();
+    expect(await at()).toBe(before);
+    await field.fill("Горобці");
+    await field.press("Escape");
+    await expect(text).toContainText("Лелеки над озером");
+    await text.click();
+    await field.fill("Горобці");
+    await field.press("Enter");
+    await expect(text).toContainText("Горобці");
+    await expect(sample(part, "Only to read").getByRole("button")).toHaveCount(0);
+  });
+
+  test("a manufacturer is picked from the list, or added", async ({ page }) => {
+    const part = await openPart(page, "InlineText");
+    await part.getByTestId("live-maker").click();
+    await part.getByTestId("live-maker-input").fill("dim");
+    await page.getByRole("option", { name: "Dimensions" }).click();
+    await expect(part.getByTestId("live-maker")).toContainText("Dimensions");
+  });
+});
+
+test.describe("InlineName", () => {
+  test("a button, then the field in its place: Enter keeps the name, Esc and nothing typed give it up", async ({ page }) => {
+    const part = await openPart(page, "InlineName");
+    const button = part.getByTestId("live-set"), field = part.getByRole("textbox", { name: "Назва набору" });
+    await button.click();
+    await expect(field).toBeFocused();
+    await field.fill("Для ялинки");
+    await field.press("Escape");
+    await expect(part.getByTestId("live-kept")).toHaveText("—");
+    await button.click();
+    await field.press("Enter");
+    await expect(part.getByTestId("live-kept")).toHaveText("—");
+    await button.click();
+    await field.fill("Для ялинки");
+    await field.press("Enter");
+    await expect(part.getByTestId("live-kept")).toHaveText("Для ялинки");
+    await expect(button).toBeVisible();
+  });
+});
+
+test.describe("BrandField", () => {
+  test("typing leaves what fits and offers the new one; arrows, Enter; Esc closes only the list", async ({ page }) => {
+    const part = await openPart(page, "BrandField");
+    const field = part.getByTestId("live-brand"), options = page.locator("[data-pick-list] [role=option]").filter({ visible: true });
+    const mine = page.getByRole("listbox", { name: "Бренд" }).last().getByRole("option");
+    await field.click();
+    await expect(field).toHaveAttribute("aria-expanded", "true");
+    await field.fill("an");
+    await expect(mine).toHaveText(["Anchor", "Додати бренд «an»"]);
+    expect(await options.count()).toBeGreaterThan(2);
+    await field.press("Escape");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+    await expect(field).toHaveValue("an");
+    await field.press("ArrowDown");
+    await field.press("ArrowDown");
+    await field.press("Enter");
+    await expect(field).not.toHaveValue("an");
+  });
+});
+
+test.describe("PickList", () => {
+  test("a search of its own, ↓ into the rows, Enter picks; nothing found is said", async ({ page }) => {
+    const part = await openPart(page, "PickList");
+    const list = part.getByTestId("live-pick"), search = part.getByTestId("live-pick-search");
+    expect((await sized(list.getByRole("option").first()))[1]).toBeGreaterThanOrEqual(34);
+    await expect(list.getByRole("option", { name: /310/ })).toHaveAttribute("aria-selected", "true");
+    await search.fill("r");
+    await search.press("ArrowDown");
+    await expect(list.getByRole("option").first()).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(list.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true");
+    await search.fill("9999");
+    await expect(sample(part, "Open, one chosen")).toContainText("Нічого не знайдено");
+  });
+
+  test("in a dialog 48 high, two lines 52, in a sheet 56 and 64; the closeness and the amount stand in columns", async ({ page }) => {
+    const part = await openPart(page, "PickList");
+    const row = (name: string) => sample(part, name).getByRole("option");
+    expect((await sized(row("Inside a dialog: how close, how much").first()))[1]).toBe(48);
+    expect((await sized(row("Inside a dialog: fabrics").first()))[1]).toBeGreaterThanOrEqual(52);
+    expect((await sized(row("In a sheet: how close, how much").first()))[1]).toBeGreaterThanOrEqual(64);
+    const meters = await row("Inside a dialog: how close, how much").getByRole("img").evaluateAll((all) => new Set(all.map((e) => Math.round(e.getBoundingClientRect().x))).size);
+    expect(meters).toBe(1);
   });
 });

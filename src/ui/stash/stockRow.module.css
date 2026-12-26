@@ -13,10 +13,6 @@
   flex: 1;
   min-width: 0;
 }
-/* the bar gives its room to the words when the list is narrow */
-.meter.barred {
-  grid-template-columns: minmax(48px, 150px) minmax(132px, 1fr);
-}
 .tint {
   position: absolute;
   inset: 0;

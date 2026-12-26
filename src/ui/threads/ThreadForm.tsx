@@ -5,10 +5,9 @@ import { useTranslations } from "next-intl";
 import { ORGANIZER } from "@/core/catalog/catalog";
 import { checkOwnColour } from "@/core/catalog/ownColour";
 import { BrandField } from "../common/BrandField";
-import { ui } from "../common/widgets";
 import { useBrandLabel } from "./brandLabel";
 import s from "./threads.module.css";
-import { Button, Field, TextField } from "../kit";
+import { Button, Field, Notice, TextField } from "../kit";
 import { CODE, NAME } from "@/core/text/limits";
 
 export interface ThreadFields {
@@ -84,7 +83,7 @@ export function ThreadForm({ kind, brands, seriesOf, initial, saveLabel, onSave,
       {!organizer && <Field label={t("name")}>
         <TextField placeholder={t("optional")} maxLength={NAME} value={f.name} onChange={(v) => set({ ...f, name: v })} />
       </Field>}
-      {error && <p className={ui.warn} role="alert">{error}</p>}
+      {error && <Notice size="sm" alert>{error}</Notice>}
       <div className={s.formButtons}>
         <Button size="sm" onClick={onCancel}>{t("cancel")}</Button>
         <Button type="submit" variant="primary" size="sm">{saveLabel}</Button>

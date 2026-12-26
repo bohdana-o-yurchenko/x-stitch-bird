@@ -11,7 +11,7 @@ import { ColourCell } from "../common/ColourCell";
 import { DeleteButton, ui } from "../common/widgets";
 import { ColourPickDialog } from "./SubDialog";
 import { projectStyles as shared } from "../common/projectStyles";
-import { Button, NumberField, Table, Tabs, TextField } from "../kit";
+import { Button, Notice, NumberField, Table, Tabs, TextField } from "../kit";
 import { NOTE } from "@/core/text/limits";
 import { colourLabel } from "@/core/labels/colourLabel";
 
@@ -107,7 +107,7 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange }: { kin
           onChange={setText} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTyped())} testId={`manual-${kind}-input`} />
         {text.trim() && <Button size="sm" onClick={addTyped}>{t("addColours")}</Button>}
       </div>
-      {unknown.length > 0 && <p className={ui.warn}>{t("unknownColours", { list: unknown.join(", ") })}</p>}
+      {unknown.length > 0 && <Notice size="sm">{t("unknownColours", { list: unknown.join(", ") })}</Notice>}
 
       {picking && (
         <ColourPickDialog own={own} kind={floss ? "thread" : "bead"} target={picking.swap}

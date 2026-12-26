@@ -2,7 +2,7 @@
 
 import { SIZES, type ShareSize } from "@/render/share/types";
 import { Modal, ui } from "../common/widgets";
-import { AsyncView, Check, cx, Field, Skeleton, Tabs } from "../kit";
+import { AsyncView, Check, cx, Field, Tabs, Waiting } from "../kit";
 import s from "./share.module.css";
 import type { ShareVM } from "./useShare";
 
@@ -12,7 +12,7 @@ export function ShareView({ help, onClose, t, size, setSize, keys, missing, aske
       <div className={s.shareBox} data-testid="share-dialog">
         {/* the picture on a fixed stage: switching the shape doesn't move anything around it */}
         <div className={s.shareStage}>
-          <AsyncView data={pictures} skeleton={<Skeleton className={cx(s.shareWait, size === "square" && s.shareWaitSquare)} />}>{() => <canvas ref={canvas} className={s.shareCanvas} />}</AsyncView>
+          <AsyncView data={pictures} waiting={<Waiting className={cx(s.shareWait, size === "square" && s.shareWaitSquare)} />}>{() => <canvas ref={canvas} className={s.shareCanvas} />}</AsyncView>
         </div>
         <div className={s.shareSide}>
           <Field label={t("shareSize")} group>

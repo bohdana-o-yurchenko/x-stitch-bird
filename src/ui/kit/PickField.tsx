@@ -3,38 +3,40 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type InputHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "./cx";
-import { TEXT_MAX, frameClass, useFieldIds, type ControlSize } from "./control";
+import f from "./field.module.css";
+import { useFloatHost } from "./host";
+import { Icon } from "./Icon";
+import { PICK_MAX, pickStyles as s } from "./PickList";
+import { TEXT_MAX, frameClass, pressFrame, useFieldIds, type ControlSize } from "./control";
 import { motion } from "./motion";
 import { popoverStyle, usePopover } from "./usePopover";
-import s from "./menu.module.css";
-
-/** The list's height at most: about eight choices, then it scrolls (a long list under a field hides the form). */
-const LIST_MAX = 264;
 
 /** The choices that hold what's typed anywhere in them ("ть" finds "Чарівна Мить"), any case; nothing typed: all. */
-export function matchingOptions<T extends ComboOption>(all: readonly T[], typed: string): T[] {
+export function matchingOptions<T extends PickOption>(all: readonly T[], typed: string): T[] {
   const q = typed.trim().toLocaleLowerCase();
   return q ? all.filter((o) => o.value.toLocaleLowerCase().includes(q) || !!o.hint?.toLocaleLowerCase().includes(q)) : [...all];
 }
 
-export interface ComboOption {
+export interface PickOption {
   value: string;
   /** Shown after the value, muted (a DMC code's name). */
   hint?: string;
 }
 
 /**
- * Pick one of a list, or type a new one (B48): a text box with the matching choices under it. What's typed is the value;
+ * Pick one of a list, or type a new one (B48): a field with the matching choices under it. What's typed is the value;
  * a choice fills it in. `createLabel(text)`: when what's typed is none of the choices, a last row says what Enter will
  * do ("Add brand «…»"). Keyboard: ↓ ↑ move, Enter picks, Esc closes.
  */
-export function Combobox({ value, onChange, onPick, options, createLabel, size, label, id: givenId, testId, className, error, onBlur, onKeyDown, maxLength = TEXT_MAX, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "size"> & {
+export function PickField({ value, onChange, onPick, options, createLabel, plainCreate, size, label, id: givenId, testId, className, error, onBlur, onKeyDown, maxLength = TEXT_MAX, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "size"> & {
   value: string;
   onChange: (value: string) => void;
   /** A choice was picked from the list (or the "Add …" row): after onChange, for a field that saves on it. */
   onPick?: (value: string) => void;
-  options: readonly (string | ComboOption)[];
+  options: readonly (string | PickOption)[];
   createLabel?: (text: string) => string;
+  /** It takes a new name, but adds nothing (a rename): no "+". */
+  plainCreate?: boolean;
   size?: ControlSize;
   /** The name screen readers say (when there's no <label> for it). */
   label?: string;
@@ -42,13 +44,13 @@ export function Combobox({ value, onChange, onPick, options, createLabel, size, 
   error?: boolean;
 }) {
   const ids = useFieldIds({ id: givenId, error });
-  const id = useId();
-  const input = useRef<HTMLInputElement>(null);
+  const id = useId(), host = useFloatHost();
+  const frame = useRef<HTMLSpanElement>(null), input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState(false);
   const [active, setActive] = useState(-1);
   const close = useCallback(() => setOpen(false), []);
-  const { pos, place } = usePopover(input, { open, onClose: close, inside: `[data-combo-list="${id}"]`, match: true });
+  const { pos, place } = usePopover(frame, { open, onClose: close, inside: `[data-pick-list="${id}"]`, match: true });
   const all = useMemo(() => options.map((o) => (typeof o === "string" ? { value: o } : o)), [options]);
   // while typing, the choices that hold the text; just opened, all of them
   const shown = typed ? matchingOptions(all, value) : all;
@@ -69,6 +71,7 @@ export function Combobox({ value, onChange, onPick, options, createLabel, size, 
   }, [open, active]);
   return (
     <>
+      <span ref={frame} className={cx(frameClass(size), f.wrap, s.field, className)} onMouseDown={pressFrame}>
       <input
         ref={input}
         role="combobox"
@@ -79,7 +82,6 @@ export function Combobox({ value, onChange, onPick, options, createLabel, size, 
         aria-label={label}
         {...ids}
         autoComplete="off"
-        className={cx(frameClass(size), className)}
         value={value}
         maxLength={maxLength}
         data-testid={testId}
@@ -118,21 +120,28 @@ export function Combobox({ value, onChange, onPick, options, createLabel, size, 
         }}
         {...rest}
       />
+        <Icon name="down" size="sm" />
+      </span>
       {open && pos && rows > 0 && createPortal(
-        <div id={`${id}-list`} data-combo-list={id} role="listbox" className={cx(s.list, motion.popIn)} style={{ ...popoverStyle(pos), maxHeight: Math.min(pos.maxHeight ?? LIST_MAX, LIST_MAX) }} onPointerDown={(e) => e.preventDefault()}>
+        <div id={`${id}-list`} data-pick-list={id} role="listbox" aria-label={label} className={cx(s.under, motion.popIn)} style={{ ...popoverStyle(pos), width: Math.max(pos.minWidth ?? 0, 200), maxHeight: Math.min(pos.maxHeight ?? PICK_MAX, PICK_MAX) }} onPointerDown={(e) => e.preventDefault()}>
           {shown.map((o, i) => (
-            <div key={`${o.value}|${i}`} id={optId(i)} role="option" aria-selected={o.value === value} className={cx(s.option, i === active && s.active)} onPointerEnter={() => setActive(i)} onClick={() => pick(o.value)}>
-              <span>{o.value}</span>
-              {o.hint && <small>{o.hint}</small>}
+            <div key={`${o.value}|${i}`} id={optId(i)} role="option" aria-selected={o.value === value} className={cx(s.row, i === active && s.active)} onPointerEnter={() => setActive(i)} onClick={() => pick(o.value)}>
+              <span className={s.words}>{o.value}</span>
+              {o.hint && <span className={s.note}>{o.hint}</span>}
+              {o.value === value && <Icon name="check" className={s.tick} />}
             </div>
           ))}
           {creating && (
-            <div id={optId(shown.length)} role="option" aria-selected={false} className={cx(s.option, s.create, active === shown.length && s.active)} onPointerEnter={() => setActive(shown.length)} onClick={() => pick(text)}>
-              {createLabel(text)}
-            </div>
+            <>
+              {shown.length > 0 && <div className={s.sep} />}
+              <div id={optId(shown.length)} role="option" aria-selected={false} className={cx(s.row, active === shown.length && s.active)} onPointerEnter={() => setActive(shown.length)} onClick={() => pick(text)}>
+                {!plainCreate && <Icon name="plus" />}
+                <span className={s.words}>{createLabel(text)}</span>
+              </div>
+            </>
           )}
         </div>,
-        document.body,
+        host ?? document.body,
       )}
     </>
   );

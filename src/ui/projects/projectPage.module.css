@@ -405,10 +405,3 @@
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
-/* a project's page while it comes */
-.projectSkeleton {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-top: 18px;
-}

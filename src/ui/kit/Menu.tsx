@@ -175,6 +175,7 @@ export interface MenuProps {
   menuTestId?: string;
   /** A right-click or long press on the button's row (`tr`, `[data-row]`) opens it too. */
   context?: boolean;
+  disabled?: boolean;
 }
 
 /**
@@ -183,7 +184,7 @@ export interface MenuProps {
  * closes it. Keyboard: Enter / ↓ open it on the first item, ↑ ↓ Home End move, → opens a submenu, ← goes back, Esc closes
  * and returns to the button. On a tablet its items are touch-sized; on a phone it is a sheet.
  */
-export function Menu({ label, title, items, className, of, top, reveal, testId, menuTestId, context, name }: MenuProps) {
+export function Menu({ label, title, items, className, of, top, reveal, testId, menuTestId, context, name, disabled }: MenuProps) {
   /** Opened by the user; the guide can also hold it open (`reveal`), and then outside clicks don't close it. */
   const [manual, setManual] = useState<false | "pointer" | "keys">(false);
   const device = useDevice(), phone = device === "phone";
@@ -224,6 +225,7 @@ export function Menu({ label, title, items, className, of, top, reveal, testId, 
       <button
         ref={button}
         type="button"
+        disabled={disabled}
         className={className ?? buttonClass()}
         title={title}
         aria-label={name}

@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { articleName, colourNameIn, fabricEntry, lookAlikes, lookHex, type Fabric, fabricTitle } from "@/core/fabrics/fabrics";
 import type { PatternSummary } from "@/editor/types";
 import { cx, ui } from "../common/widgets";
-import { CopyCode, MaterialPanel, MoreFold } from "../common/MaterialPanel";
+import { CopyCode, MaterialPanel, MaterialMore } from "../common/MaterialPanel";
 import { UsesList } from "../common/UsesList";
 import { Button, Tag, unknownSwatchClass } from "../kit";
 import { panelStyles } from "../common/materialsStyles";
@@ -59,9 +59,9 @@ export function FabricCard({ fabric, sheet, all, uses, preview, projects, onPick
       stash={extra}
       more={<>
         {f.look && (
-          <MoreFold title={t("moreAbout")} testId="fabric-more">
+          <MaterialMore title={t("moreAbout")} testId="fabric-more">
             <FabricMoreView f={f} alikes={alikes} onPick={onPick} />
-          </MoreFold>
+          </MaterialMore>
         )}
         {!f.look && <p className={ui.hint}>{t("lookUnknown")}</p>}
       </>}

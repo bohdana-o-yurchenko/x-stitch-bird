@@ -2,7 +2,7 @@
 
 import type { FabricStock, Stock } from "@/core/stash/views";
 import type { Want } from "@/core/stash/wants";
-import { RowsSkeleton } from "../kit";
+
 import { OrderingView } from "./OrderingView";
 import { useColourOrdering, useFabricOrdering, type OrderItem } from "./useOrdering";
 
@@ -17,4 +17,4 @@ export function FabricOrdering({ items, stocks, wants, canEdit }: { items: reado
 }
 
 /** Its place while the stash, the projects and the list are read. */
-export const OrderingSkeleton = () => <RowsSkeleton rows={6} thumb={36} height={60} lines={2} />;
+export const ORDERING_PLACE = 360;

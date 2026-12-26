@@ -1,12 +1,31 @@
-/* A picture's frame (B64): a pattern's preview, a photo, a PDF page — the picture fits, a grey place while it comes. */
+/* A picture's frame (Preview.tsx): the picture fits; without one, cloth. */
 .preview {
   position: relative;
   display: grid;
   place-items: center;
   overflow: hidden;
+  border-radius: var(--radius-lg);
   background: var(--surface2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+.cloth {
+  container-type: size;
+  background: var(--cloth);
+}
+.cloth > svg {
+  width: min(34cqw, 56px);
+  height: min(34cqw, 56px);
+  stroke-width: 1.5;
+  color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+button.preview {
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  color: var(--ink);
+  font: var(--type-body);
+  font-weight: 600;
+  cursor: pointer;
 }
 .preview > img,
 .preview > canvas {
@@ -27,9 +46,4 @@
 .pixelated > img,
 .pixelated > canvas {
   image-rendering: pixelated;
-}
-.preview > .wait {
-  position: absolute;
-  inset: 0;
-  border-radius: 0;
 }

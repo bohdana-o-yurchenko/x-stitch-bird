@@ -8,7 +8,7 @@ import type { Extra } from "@/core/projects/extras";
 import { Link } from "@/i18n/navigation";
 import { Async } from "../common/Async";
 import { ColourCell } from "../common/ColourCell";
-import { Button, Card, CardSkeleton, Check, Disclosure, formatDate, formatNumber, Placeholder, Preview, Select, Skeleton, Stepper, Tabs, Tag, TextField } from "../kit";
+import { Button, Card, Check, Disclosure, formatDate, formatNumber, Meter, Placeholder, Preview, Select, Stepper, Tabs, Tag, TextField } from "../kit";
 import { Celebration } from "../projects/Celebration";
 import { ProjectMenuSection } from "../projects/ProjectMenuSection";
 import { percent, useProgressOf } from "../projects/useProgress";
@@ -36,9 +36,8 @@ export function ProjectView({ id, embedded }: { id: string; embedded?: boolean }
     return (
       <section className={s.screen}>
         {back}
-        <Async data={projects.items} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachable")}
-          skeleton={<><Skeleton shape="line" width="60%" height={28} /><CardSkeleton height={160} /></>}>
-          {() => <Placeholder kind="notFound" size="sm" title={t("projectGone")} />}
+        <Async data={projects.items} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachable")} size="md">
+          {() => <Placeholder kind="notFound" title={t("projectGone")} />}
         </Async>
       </section>
     );
@@ -73,7 +72,7 @@ function Progress({ p, canEdit }: { p: Project; canEdit: boolean }) {
   const n = (v: number) => formatNumber(v, locale);
   return (
     <Card title={t("progressTitle")} testId="progress-card">
-      <div className={s.bar} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((g.share ?? 0) * 100)}><span style={{ width: `${Math.min(100, (g.share ?? 0) * 100)}%` }} /></div>
+      <Meter size="big" label={t("progressTitle")} value={Math.round((g.share ?? 0) * 100)} />
       <p className={s.figures}>
         {g.total ? <b>{t("doneOf", { done: n(g.done), total: n(g.total) })}</b> : g.done ? <b>{t("doneN", { done: n(g.done) })}</b> : t("notStarted")}
         {g.share !== null && ` · ${percent(g.share, locale)}`}
@@ -93,9 +92,9 @@ function Progress({ p, canEdit }: { p: Project; canEdit: boolean }) {
 function Materials({ p, toGet, buyCount, toBuy }: { p: Project; toGet: boolean; buyCount: number; toBuy: ReturnType<typeof toBuyFor> | null }) {
   const t = useTranslations("projectsPage");
   if (!p.needs) return null;
-  const head = <>{t("materials")} {buyCount ? <Tag tone="danger">{t("lacksN", { n: buyCount })}</Tag> : <Tag tone="success">{t("allThere")}</Tag>}</>;
+  const note = buyCount ? <Tag tone="danger">{t("lacksN", { n: buyCount })}</Tag> : <Tag tone="success">{t("allThere")}</Tag>;
   return (
-    <Disclosure look="section" summary={head} defaultOpen={toGet} testId="project-materials">
+    <Disclosure look="big" size="lg" label={t("materials")} note={note} defaultOpen={toGet} testId="project-materials">
       <ul className={s.lines}>
         {toBuy?.threads.map((x) => <li key={x.need.ref}><ColourCell {...colourLabel(x.need)} /><span>{t("metres", { n: one(x.metres), skeins: x.skeins })}</span></li>)}
         {toBuy?.beads.map((x) => <li key={x.need.ref}><ColourCell {...colourLabel(x.need)} round /><span>{t("beadsN", { n: Math.ceil(x.beads) })}</span></li>)}
@@ -113,9 +112,9 @@ function Diary({ p }: { p: Project }) {
   const days = [...g.days].reverse();
   const row = (d: (typeof days)[number]) => <li key={d.entry.day}><span>{formatDate(d.entry.day, "dayShort", locale)}</span><b>{formatNumber(d.stitches, locale)}</b></li>;
   return (
-    <Disclosure look="section" summary={<>{t("diaryTitle")} {days.length > 0 && <Tag>{t("daysStitched", { n: days.length })}</Tag>}</>} testId="project-diary">
+    <Disclosure look="big" size="lg" label={t("diaryTitle")} note={days.length > 0 && t("daysStitched", { n: days.length })} testId="project-diary">
       {days.length ? <ul className={s.lines}>{days.slice(0, 7).map(row)}</ul> : <p className={s.none}>{t("diaryEmpty")}</p>}
-      {days.length > 7 && <Disclosure summary={t("showAllDays", { n: days.length })}><ul className={s.lines}>{days.slice(7).map(row)}</ul></Disclosure>}
+      {days.length > 7 && <Disclosure size="lg" label={t("showAllDays", { n: days.length })}><ul className={s.lines}>{days.slice(7).map(row)}</ul></Disclosure>}
     </Disclosure>
   );
 }

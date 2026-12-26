@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useState } from "react";
 import { COLOURS, lookColour, lookShade, SHADES } from "@/core/looks";
+import { Tooltips } from "../common/Tooltips";
 import { Select, Tabs } from "../kit";
 import { applyLook, savedLook } from "../theme/appTheme";
 import { EXAMPLES } from "./examples";
@@ -27,7 +28,7 @@ export function PartsPage(first: PartsView) {
     setView(next);
     window.history.replaceState(null, "", viewAddress(next));
   };
-  if (bare) return <main className={s.page}><PartsBoard part={part} /></main>;
+  if (bare) return <main className={s.page}><PartsBoard part={part} /><Tooltips /></main>;
   const phone = viewAddress({ ...view, touch: false, bare: true });
   return (
     <main className={s.page}>
@@ -39,6 +40,7 @@ export function PartsPage(first: PartsView) {
         <Select label="Part" testId="parts-one" value={part ?? ""} options={[{ value: "", label: "All parts" }, ...Object.keys(EXAMPLES).map((n) => ({ value: n, label: n }))]} onChange={(v) => change({ part: v || null })} />
       </header>
       {touch ? <iframe key={phone} className={s.phone} title="Touch" src={phone} data-testid="parts-touch" /> : <PartsBoard part={part} />}
+      <Tooltips />
     </main>
   );
 }

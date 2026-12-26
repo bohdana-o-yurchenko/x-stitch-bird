@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ui } from "./widgets";
-import { Button, Progress, Tag, cx, Icon } from "../kit";
+import { Button, cx, Icon, Meter, Tag } from "../kit";
 import { DeviceRow } from "./DeviceRow";
 import { deviceLabel } from "@/editor/sync/account";
 import d from "./device.module.css";
@@ -38,7 +38,7 @@ export function DeviceSection({ className, footer }: { className?: string; foote
       <div className={d.body}>
         {installed ? (
           copy.phase === "saving" && copy.total > 0 ? (
-            <Progress size="sm" value={copy.done} max={copy.total} label={ts(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total })} testId="device-saving" />
+            <Meter progress size="thin" value={copy.done} max={copy.total} label={ts(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total })} testId="device-saving" />
           ) : copy.phase === "failed" ? (
             <p className={ui.hint}>
               {ts("appSaveFailed")} <Button size="sm" onClick={() => retrySave()} testId="device-retry">{tc("tryAgain")}</Button>

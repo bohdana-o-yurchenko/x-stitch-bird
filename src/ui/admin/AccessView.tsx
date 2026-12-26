@@ -6,7 +6,7 @@ import { HomeFooter } from "../home/HomeHeader";
 import { Async } from "../common/Async";
 import { frame } from "../common/pageFrame";
 import s from "./access.module.css";
-import { RowsSkeleton } from "../kit";
+import { Waiting } from "../kit";
 import { SearchField } from "../common/SearchField";
 import { AccountRow } from "./AccountRow";
 import type { AccessVM } from "./useAccessPage";
@@ -21,7 +21,7 @@ export function AccessView({ query, setQuery, list, retry, onSaved }: AccessVM) 
         <p className={ui.hint}>{t("intro")}</p>
         <SearchField label={tc("searchFor.people")} title={t("search")} className={s.search} value={query} onChange={(v) => setQuery(v)} testId="access-search" />
         {!list || !list.rows ? (
-          <Async data={null} failed={!!list && !list.rows} onRetry={retry} errorTitle={t("failed")} skeleton={<RowsSkeleton rows={6} height={52} />}>
+          <Async data={null} failed={!!list && !list.rows} onRetry={retry} errorTitle={t("failed")} size="md" waiting={<Waiting height={312} />}>
             {() => null}
           </Async>
         ) : list.rows.length === 0 ? (

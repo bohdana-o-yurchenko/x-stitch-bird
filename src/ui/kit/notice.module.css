@@ -1,0 +1,49 @@
+/* What one should know about this place (Notice.tsx). */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--radius-float);
+  background: var(--fill);
+  color: var(--ink);
+  font: var(--type-body);
+}
+.sign {
+  --icon: 16px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--warn);
+  color: var(--on-warn);
+}
+.sign svg {
+  stroke-width: 2.6;
+}
+.words {
+  flex: 1;
+  min-width: 0;
+}
+.sm {
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 0;
+  padding: 4px 0;
+  background: none;
+  font: inherit;
+}
+.sm .sign {
+  margin-top: -1px;
+}
+/* a phone: the button under the words */
+:global(html[data-form="phone"]) .notice:not(.sm) {
+  flex-wrap: wrap;
+  padding: 12px 16px;
+}
+:global(html[data-form="phone"]) .notice:not(.sm) > .words {
+  flex-basis: calc(100% - 38px);
+}

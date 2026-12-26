@@ -99,32 +99,32 @@
 }
 
 /*
- * The account's place while the session is checked (AccountSkeleton): the avatar's size if this browser was signed in
+ * The account's place while the session is checked (AccountPlace): the avatar's size if this browser was signed in
  * last time (<html data-account="in">, set before the first paint), else Sign in's. Doubled selectors: they win over
  * the shared button styles whichever stylesheet loads last.
  */
-.skeleton {
+.place {
   display: inline-flex;
   align-items: center;
   flex: none;
 }
-/* the kit Skeleton, of the avatar's size: shown only when this browser was signed in */
-.skeletonAvatar.skeletonAvatar {
+/* of the avatar's size: shown only when this browser was signed in */
+.waitAvatar {
   display: none;
   width: 30px;
   height: 30px;
   margin: 2px;
 }
-.skeletonSignIn.skeletonSignIn {
+.waitSignIn.waitSignIn {
   color: transparent;
   background: var(--surface2);
   border-color: transparent;
   pointer-events: none;
   user-select: none;
 }
-:global(html[data-account="in"]) .skeletonAvatar {
+:global(html[data-account="in"]) .waitAvatar {
   display: block;
 }
-:global(html[data-account="in"]) .skeletonSignIn {
+:global(html[data-account="in"]) .waitSignIn {
   display: none;
 }

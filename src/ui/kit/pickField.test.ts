@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchingOptions } from "./Combobox";
+import { matchingOptions } from "./PickField";
 
 describe("the pick-or-type field's search (B48)", () => {
   const all = ["Dimensions", "Чарівна Мить", "Затишні Хрестики", "Tela Artis", "Сузір’я Єдинорога"].map((value) => ({ value }));

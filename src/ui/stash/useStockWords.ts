@@ -6,12 +6,13 @@ import { shopCount, unitSize } from "@/core/stash/shop";
 import { stockDot, type FabricStock, type Stock } from "@/core/stash/views";
 import { wantUnitOf, type WantUnit } from "@/core/stash/wants";
 import type { ColorEntry } from "@/core/color/colorEntry";
-import type { MeterParts } from "../kit";
+import type { StockParts } from "../kit";
 
 /* The words of the stock meter and the status dots (tables redesign); the numbers are core/stash/views. */
 
 export interface Meter {
-  parts: MeterParts | null;
+  /** What it is of: "Needs 20 m". */
+  parts: StockParts | null;
   line1: string;
   line2: string;
 }

@@ -293,6 +293,15 @@
   --accent-on-paper: var(--accent); /* on white paper: a stitch's drawing */
   --on-warn: #2b2010;
 
+  /* the stork: white, black, and its red beak and legs. On light its black runs along the wing, on dark a white line goes round it */
+  --stork-white: #fffdf6;
+  --stork-black: #1a1a18;
+  --stork-red: #d02a3b;
+  --stork-day: inline;
+  --stork-night: none;
+  --bird-black: #1a1a18; /* the one sewn in crosses, on whole pages */
+  --bird-edge: #1a1a18;
+
   --shadow-card: 0 0 0 1px var(--soft), 0 10px 20px -12px var(--sh2); /* pictures */
   --shadow-lift: 0 0 0 1px var(--mid), 0 18px 26px -14px var(--sh2); /* a picture under the mouse */
   --shadow-float: 0 0 0 1px var(--soft), 0 2px 4px var(--sh), 0 16px 32px -14px var(--sh2); /* menus, pop-ups, toasts, a row being moved */
@@ -326,6 +335,12 @@
 [data-theme$="-dark"] {
   color-scheme: dark;
   --panel: var(--float);
+  --stork-black: #07060d;
+  --stork-red: #f0525f;
+  --stork-day: none;
+  --stork-night: inline;
+  --bird-black: #0f0c18;
+  --bird-edge: #fffdf6;
   --edge: color-mix(in srgb, var(--ink) 38%, transparent);
   /* symbols are drawn light here: a hand-drawn symbol's cut-out shows dark */
   --cut-out: var(--bg);

@@ -8,6 +8,7 @@ import { colourNameIn, fabricEntry, fabricTitle, type Fabric, type lookAlikes } 
 import { cx, ui } from "../common/widgets";
 import { CopyCode } from "../common/MaterialPanel";
 import { Button, MatchMeter, Swatch } from "../kit";
+import { MATCH_LEVEL } from "../common/matchLevel";
 import { panelStyles } from "../common/materialsStyles";
 
 /* A fabric's own parts of its panel (`FabricCard` puts them in their places). */
@@ -79,7 +80,7 @@ export function FabricMoreView({ f, alikes, onPick }: { f: Fabric; alikes: Retur
               <Matches title={t("exactMatch")} testId="fabric-exact" items={alikes.exact.map((x) => chip(x, <MatchMeter level="chart" label={t("exactMatch")} />))} />
             )}
             {alikes.similar.length > 0 && (
-              <Matches title={t("similarMatch")} testId="fabric-similar" items={alikes.similar.map(({ fabric: x, d }) => chip(x, <MatchMeter level={LEVEL[closeness(d)]} label={tt(`close_${closeness(d)}`)} />))} />
+              <Matches title={t("similarMatch")} testId="fabric-similar" items={alikes.similar.map(({ fabric: x, d }) => chip(x, <MatchMeter level={MATCH_LEVEL[closeness(d)]} label={tt(`close_${closeness(d)}`)} />))} />
             )}
           </div>
         )}
@@ -88,7 +89,6 @@ export function FabricMoreView({ f, alikes, onPick }: { f: Fabric; alikes: Retur
   );
 }
 
-const LEVEL = { veryClose: 3, close: 2, rough: 1 } as const;
 /** How many matches show before "Show all". */
 const FEW = 6;
 

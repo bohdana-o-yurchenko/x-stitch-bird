@@ -3,8 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Modal, cx } from "../common/widgets";
 import { ColourCell } from "../common/ColourCell";
-import { EmptyState } from "../common/EmptyState";
-import { Button, Field, MoreMenu, motion, NumberField, StatusDot, Stepper, Tag, transitionName, useSlidingList } from "../kit";
+import { Button, Field, MoreMenu, motion, NumberField, Placeholder, StatusDot, Stepper, Tag, transitionName, useSlidingList } from "../kit";
 import { BuyButtons } from "../common/BuyButtons";
 import { CutSelect } from "../common/CutSelect";
 import type { OrderingVM, OrderRowVM } from "./useOrdering";
@@ -49,7 +48,7 @@ export function OrderingView({ vm, canEdit }: { vm: OrderingVM; canEdit: boolean
   const shown = useSlidingList(vm.rows, key);
   const perColour = new Map<string, number>();
   for (const r of shown) perColour.set(r.item.id, (perColour.get(r.item.id) ?? 0) + 1);
-  if (!shown.length) return <EmptyState testId="ordering-empty" title={t("orderEmpty")} hint={t("orderEmptyHint")} />;
+  if (!shown.length) return <Placeholder art="sleep" testId="ordering-empty" title={t("orderEmpty")} hint={t("orderEmptyHint")} />;
   const section = (id: "todo" | "way", count: number) => (
     <section aria-label={t(`sec_${id}`)} data-testid={`order-${id}`}>
       <h3 className={s.head}>

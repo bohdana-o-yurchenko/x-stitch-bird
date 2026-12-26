@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { sideStyles } from "../common/sideStyles";
 import { cx, ui } from "../common/widgets";
-import { Button, Check, IconButton, Select } from "../kit";
+import { Button, Check, IconButton, Notice, Select } from "../kit";
 import { Section } from "./Section";
 import s from "./side.module.css";
 import type { ChecksPanelVM } from "./useChecksPanel";
@@ -50,7 +50,7 @@ export function ChecksPanelView({ o, change, anyOn, current, at, line, groups, f
 
         {found && (
           <div className={s.findings} data-testid="checks-results">
-            {found.stale && <p className={ui.warn}>{t("stale")}</p>}
+            {found.stale && <Notice size="sm">{t("stale")}</Notice>}
             {found.count ? (
               <div className={s.findingsNav}>
                 <span className={s.findingsCount}>{t("found", { count: found.count })}</span>

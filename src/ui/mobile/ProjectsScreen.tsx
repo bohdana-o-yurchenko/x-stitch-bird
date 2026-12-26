@@ -6,10 +6,9 @@ import { daysBetween, totalOf } from "@/core/projects/progress";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { Async } from "../common/Async";
-import { EmptyState } from "../common/EmptyState";
 import { ListRow, listRowsClass } from "../common/ListRow";
 import { useFormFactor } from "../hooks/useFormFactor";
-import { Disclosure, IconButton, RowsSkeleton, Tag } from "../kit";
+import { Disclosure, IconButton, Placeholder, Tag } from "../kit";
 import { SearchField } from "../common/SearchField";
 import { NewProjectDialog } from "../projects/NewProjectDialog";
 import { projectsStore } from "@/editor/projects";
@@ -37,9 +36,9 @@ export function ProjectsScreen({ selected }: { selected?: string }) {
     <section className={s.screen} data-testid="projects-page">
       {canEdit && <BarAction><IconButton icon="plus" variant="filled" label={t("add")} size="lg" onClick={() => setAdding({})} testId="project-add" /></BarAction>}
       <SearchField size="lg" label={tc("searchFor.projects")} title={t("searchProjects")} value={query} onChange={setQuery} disabled={!list} testId="projects-search" />
-      <Async data={ready && shown ? shown : null} failed={projects.failed} onRetry={projectsStore.reload} errorTitle={t("unreachable")} skeleton={<RowsSkeleton rows={6} thumb={52} height={72} />}
-        isEmpty={() => !list?.length} empty={<EmptyState testId="projects-empty" title={t("emptyTitle")} hint={t("emptyHint")} />}>
-        {(shown) => (q(query) && !shown.length ? <EmptyState title={t("noMatch")} /> : <Groups lib={lib} list={shown} patternOf={patternOf} selected={selected} />)}
+      <Async data={ready && shown ? shown : null} failed={projects.failed} onRetry={projectsStore.reload} errorTitle={t("unreachable")} size="md"
+        isEmpty={() => !list?.length} empty={<Placeholder testId="projects-empty" title={t("emptyTitle")} hint={t("emptyHint")} />}>
+        {(shown) => (q(query) && !shown.length ? <Placeholder size="sm" title={t("noMatch")} /> : <Groups lib={lib} list={shown} patternOf={patternOf} selected={selected} />)}
       </Async>
       {adding && patterns && (
         <NewProjectDialog lib={lib} patterns={patterns} makers={makerChoices([...(list ?? []).map((p) => p.maker), ...patterns.map((p) => p.designer)])}
@@ -51,7 +50,7 @@ export function ProjectsScreen({ selected }: { selected?: string }) {
   return (
     <div className={s.split}>
       <div className={s.splitList}>{rows}</div>
-      <div className={s.splitDetail}>{selected ? <ProjectView id={selected} embedded /> : <EmptyState title={t("pickProject")} />}</div>
+      <div className={s.splitDetail}>{selected ? <ProjectView id={selected} embedded /> : <Placeholder size="sm" icon="list" title={t("pickProject")} />}</div>
     </div>
   );
 }
@@ -69,7 +68,7 @@ function Groups({ lib, list, patternOf, selected }: { lib: Library; list: Projec
         const head = <>{t(`status_${st}`)} <Tag>{items.length}</Tag></>;
         // finished ones fold: they are the long tail
         return st === "done"
-          ? <Disclosure key={st} look="section" summary={head} testId={`group-${st}`}>{body}</Disclosure>
+          ? <Disclosure key={st} look="big" size="lg" label={t(`status_${st}`)} note={items.length} testId={`group-${st}`}>{body}</Disclosure>
           : <section key={st} data-testid={`group-${st}`}><h2 className={s.groupTitle}>{head}</h2>{body}</section>;
       })}
     </div>

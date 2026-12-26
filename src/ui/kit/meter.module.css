@@ -1,36 +1,137 @@
-/* A match meter (B64): three rising bars or a tick, the same width either way. */
+/* A bar: how much of something there is (Meter.tsx). */
 .meter {
-  flex: none;
-  display: inline-flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 2px;
-  width: 14px;
-  height: 12px;
+  --fill-of: var(--accent);
+  min-width: 0;
+}
+.box {
+  position: relative;
+  border-radius: 6px;
+}
+.box:focus-visible {
+  outline-offset: 3px;
 }
 .bar {
-  width: 3px;
-  border-radius: 1px;
+  display: flex;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
   background: var(--line2);
 }
-.bar:nth-child(1) {
-  height: 5px;
+.thin {
+  height: 4px;
 }
-.bar:nth-child(2) {
-  height: 8px;
+.big {
+  height: 12px;
+  border-radius: 6px;
 }
-.bar:nth-child(3) {
-  height: 11px;
+.high {
+  --fill-of: var(--warn);
 }
-.on {
-  background: var(--accent2);
+.full {
+  --fill-of: var(--danger);
 }
-.tick {
+.bar i {
+  flex: none;
+  display: block;
+  height: 100%;
+  transition: width var(--dur-slow) var(--ease-out);
+}
+.have,
+.part {
+  background: var(--fill-of);
+}
+.was {
+  background: color-mix(in srgb, var(--accent) 20%, var(--line2));
+}
+.coming {
+  --hatch: 3px;
+  background: repeating-linear-gradient(115deg, var(--accent) 0 var(--hatch), var(--line2) var(--hatch) calc(2 * var(--hatch)));
+}
+.big .coming {
+  --hatch: 4px;
+}
+.part ~ .part,
+.legend span ~ span .part {
+  opacity: 0.5;
+}
+.bar .part ~ .part {
+  margin-left: 2px;
+}
+/* taller than the bar: easy to point at */
+.zone {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+}
+:global(html:not([data-form="laptop"])) .zone {
+  pointer-events: none;
+}
+
+.words {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-variant-numeric: tabular-nums;
+}
+.under {
+  flex-wrap: wrap;
+  margin-top: 4px;
+  color: var(--muted);
+  font: var(--type-note);
+}
+.above {
+  margin-bottom: 6px;
+}
+.above > :last-child {
+  font-weight: 600;
+}
+.head {
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.head > :first-child {
+  font-weight: 600;
+}
+.head b {
+  color: var(--accent);
+  font: var(--type-dialog);
+}
+.main {
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+.main b {
+  font: var(--type-section);
+  letter-spacing: -0.016em;
+}
+.main em {
+  margin-left: 6px;
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 600;
+}
+.main > :last-child {
+  color: var(--accent);
+  font: var(--type-number);
+  letter-spacing: -0.035em;
+}
+.main small {
+  font-size: 0.58em;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 8px;
+  font: var(--type-note);
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend i {
   width: 12px;
   height: 12px;
-  fill: none;
-  stroke: var(--success);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  border-radius: 3px;
 }

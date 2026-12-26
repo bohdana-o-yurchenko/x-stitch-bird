@@ -9,7 +9,7 @@ import { HelpLink } from "../common/HelpLink";
 import { cx, ui } from "../common/widgets";
 import { projectStyles as shared } from "../common/projectStyles";
 import s from "./projectPage.module.css";
-import { Button, Card, formatDate, formatNumber, MoreMenu, NumberField, Tabs } from "../kit";
+import { Button, Card, formatDate, formatNumber, Meter, MoreMenu, NumberField, Tabs } from "../kit";
 import { percent } from "./progressFormat";
 import type { useProgressLog } from "./useProgressLog";
 
@@ -63,7 +63,7 @@ export function ProgressCardView({ p, canEdit, log, quickLog, shareDialog, onSha
           items={[{ label: t("progressFromFile"), icon: "clock", hint: t("progressFromFileTitle"), onClick: onImport, testId: "import-progress" }]} />}
       </>}>
       <div className={cx(shared.progress, shared.progressBig)} data-testid="progress">
-        {share !== null && <div className={shared.progressBar} aria-hidden><span style={{ width: `${Math.min(100, share * 100)}%` }} /></div>}
+        {share !== null && <Meter size="big" label={t("progressTitle")} value={Math.round(share * 100)} />}
         <p className={shared.progressText}>
           {g.total ? <b>{t("doneOf", { done: n(done), total: n(g.total) })}</b> : g.done ? <b>{t("doneN", { done: n(g.done) })}</b> : <span className={ui.hint}>{t("notStarted")}</span>}
           {share !== null && <span> · {percent(share, locale)}</span>}

@@ -118,12 +118,6 @@
 [data-card] .nowList li:first-child {
   border-top: 0;
 }
-/* the year's stats page while it comes */
-.statsSkeleton {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
 /* My stats, a month (the month view): a calendar, each day the picture of what was stitched and its crosses */
 .month {
   display: grid;

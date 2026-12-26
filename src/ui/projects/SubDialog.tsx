@@ -7,9 +7,10 @@ import type { CustomColor } from "@/core/pattern/types";
 import type { Plan } from "@/core/projects/plan";
 import type { BeadNeed, Project, ThreadNeed } from "@/core/projects/projects";
 import { ColourPickList } from "../common/ColourPickList";
-import { Modal, cx, ui } from "../common/widgets";
+import { Modal, ui } from "../common/widgets";
+import { MATCH_LEVEL } from "../common/matchLevel";
 import sw from "./swap.module.css";
-import { Button, ModalClose, ModalFoot, Swatch, Tabs, Tag } from "../kit";
+import { Button, ModalClose, ModalFoot, PickList, Swatch, Tabs } from "../kit";
 import { useColourPick, type ColourPick, type PickKind } from "./useColourPick";
 
 /**
@@ -64,6 +65,7 @@ export function ColourPickDialog({ title, help, kind: first, switchable, target:
     onPick(e);
     onClose();
   };
+  const closest = (id: string) => c.closest.find((x) => x.entry.id === id)!.entry;
   const label = (e: ColorEntry) => `${e.brand} ${e.code}`;
   const summary = !of ? null : !picked || !c.cover ? t("subPick")
     : t(c.cover.short ? (c.cover.inStash ? "subSumShort" : "subSumNone") : "subSumAll", { colour: label(picked), have: c.cover.inStash ?? "", short: c.cover.short ?? "" });
@@ -97,22 +99,15 @@ export function ColourPickDialog({ title, help, kind: first, switchable, target:
             {c.closest.length > 0 && (
               <section>
                 <h4 className={sw.title}>{t("subClosest", { colour: `${of.brand} ${of.code}` })}</h4>
-                <ul className={sw.closest} data-testid="sub-list">
-                  {c.closest.map((x) => {
-                    const free = c.freeText(x.entry.id);
-                    return (
-                      <li key={x.entry.id}>
-                        <button type="button" className={cx(sw.option, picked?.id === x.entry.id && sw.on)} aria-pressed={picked?.id === x.entry.id}
-                          onClick={() => c.setPicked(x.entry)} onDoubleClick={() => pick(x.entry)} data-testid="sub-pick">
-                          <Swatch hex={x.entry.hex} />
-                          <span className={sw.name}><b>{label(x.entry)}</b> <small>{x.entry.name}</small></span>
-                          <small className={sw.how}>{x.how === "chart" ? tt("how_chart") : tt(`close_${x.how}`)}</small>
-                          <span className={sw.free}><Tag tone={free ? "accent" : "default"}>{free ? t("subFree", { a: free }) : t("subToBuy")}</Tag></span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <PickList className={sw.closest} label={t("subClosest", { colour: `${of.brand} ${of.code}` })} testId="sub-list" chosen={picked?.id} onPick={(id) => c.setPicked(closest(id))} onOpen={(id) => pick(closest(id))}
+                  rows={c.closest.map(({ entry: e, how }) => {
+                    const free = c.freeText(e.id);
+                    return {
+                      id: e.id, code: label(e), title: e.name, testId: "sub-pick", sample: <Swatch hex={e.hex} round={e.kind === "bead"} />,
+                      level: how === "chart" ? "chart" : MATCH_LEVEL[how], levelLabel: how === "chart" ? tt("how_chart") : tt(`close_${how}`),
+                      note: free ? t("subFree", { a: free }) : t("subToBuy"), strong: !!free,
+                    };
+                  })} />
               </section>
             )}
           </>

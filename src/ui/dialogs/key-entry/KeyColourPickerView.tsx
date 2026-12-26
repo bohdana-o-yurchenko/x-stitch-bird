@@ -5,8 +5,8 @@ import { DMC_STRANDED, dmcLabel } from "@/core/catalog/catalog";
 import { ORGANIZER } from "@/core/pattern/brands";
 import { NAME } from "@/core/text/limits";
 import { InlineName } from "../../common/InlineName";
-import { Swatch, cx, ui } from "../../common/widgets";
-import { Button, IconButton, Select, Tabs, TextField } from "../../kit";
+import { ui } from "../../common/widgets";
+import { Button, IconButton, PickList, Select, Swatch, Tabs, TextField } from "../../kit";
 import { useBrandLabel } from "../../threads/brandLabel";
 import { ThreadForm } from "../../threads/ThreadForm";
 import type { KeyColourPickerVM } from "./useKeyColourPicker";
@@ -72,45 +72,23 @@ export function KeyColourPickerView({ kind, selected, single, brand, brands, inO
           />
         </div>
       )}
-      <div ref={list} className={s.rows} style={{ height }} role="listbox">
-        {items.map((e) => (
-          <div key={e.id} role="option" aria-selected={e.id === selected} data-on={e.id === selected} data-id={e.id} className={cx(s.item, e.id === selected && s.on)} onClick={() => pick(e.id)}>
-            <Swatch entry={e} />
-            <span className={s.code}>{e.code}</span>
-            <span className={s.name}>
-              {e.name}
-              {e.dmc && e.brand !== "DMC" && <span style={{ opacity: 0.7 }}>{t("dmcEquivalent", { code: dmcLabel(e.dmc) })}</span>}
-            </span>
-            {e.series && e.series !== "Custom" && e.series !== e.name && e.series !== DMC_STRANDED ? <span className={s.tag}>{e.series}</span> : e.id.startsWith("custom:") && e.brand !== ORGANIZER && <span className={s.tag}>{t("yours")}</span>}
-            {e.id.startsWith("custom:") && (
-              <button
-                type="button"
-                className={s.editCustom}
-                title={t("editCustom", { code: e.code })}
-                aria-label={t("editCustom", { code: e.code })}
-                onClick={(ev) => {
-                  ev.stopPropagation();
-                  editOwn(e.id);
-                }}
-              >
-                ✎
-              </button>
-            )}
-            <button
-              type="button"
-              className={s.editCustom}
-              title={t("copyCustom", { code: e.code })}
-              aria-label={t("copyCustom", { code: e.code })}
-              onClick={(ev) => {
-                ev.stopPropagation();
-                copy(e);
-              }}
-            >
-              ⧉
-            </button>
-          </div>
-        ))}
-        {!items.length && <p className={ui.hint} style={{ padding: 10 }}>{!query && !builtIn ? (inOrganizer ? t("emptyOrganizer") : t(kind === "bead" ? "emptyBeadBrand" : "emptyBrand", { brand: label(brand) })) : t("nothing")}</p>}
+      <div ref={list} className={s.rows} style={{ height }}>
+        <PickList size="sm" label={label(brand)} chosen={selected} onPick={(id) => pick(id)}
+          none={!query && !builtIn ? (inOrganizer ? t("emptyOrganizer") : t(kind === "bead" ? "emptyBeadBrand" : "emptyBrand", { brand: label(brand) })) : t("nothing")}
+          rows={items.map((e) => {
+            const own = e.id.startsWith("custom:");
+            return {
+              id: e.id, code: e.code, title: e.name + (e.dmc && e.brand !== "DMC" ? t("dmcEquivalent", { code: dmcLabel(e.dmc) }) : ""), sample: <Swatch hex={e.hex} round={e.kind === "bead"} />,
+              note: e.series && e.series !== "Custom" && e.series !== e.name && e.series !== DMC_STRANDED ? e.series : own && e.brand !== ORGANIZER ? t("yours") : undefined,
+              data: { "data-id": e.id, "data-on": e.id === selected },
+              tools: (
+                <>
+                  {own && <IconButton icon="edit" size="sm" label={t("editCustom", { code: e.code })} onClick={() => editOwn(e.id)} />}
+                  <IconButton icon="copy" size="sm" label={t("copyCustom", { code: e.code })} onClick={() => copy(e)} />
+                </>
+              ),
+            };
+          })} />
       </div>
     </div>
   );

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { roomLevel, roomShare } from "@/core/access/room";
-import { cx } from "../kit";
+import { cx, Meter } from "../kit";
 import { useAccountUsage } from "./usage";
 import s from "./storage.module.css";
 import { mb } from "@/core/text/bytes";
@@ -26,7 +26,7 @@ export function StorageMeter({ signedIn, className }: { /** False while the sess
   const details = t("storageHint", { patterns: usage.patterns, maxPatterns: usage.maxPatterns, photos: mb(usage.bytes), maxPhotos: mb(usage.maxBytes) }) + (usage.local ? ` ${t("storageLocal")}` : "");
   return (
     <Link href="/account" className={cx(s.storage, className)} data-level={level} title={details} aria-label={`${t("storage", { percent })} — ${details}`} data-testid="home-usage">
-      <span className={s.bar}><span style={{ width: `${Math.max(share * 100, 3)}%` }} /></span>
+      <Meter className={s.bar} size="thin" limit label={t("storage", { percent })} value={percent} />
       <span className={s.pct}>{percent}%</span>
     </Link>
   );

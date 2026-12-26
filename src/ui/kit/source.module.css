@@ -1,36 +1,37 @@
+/* Where something comes from (SourceChip.tsx): a small field that opens a menu. */
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   height: var(--control-sm);
-  padding: 0 9px;
-  border: 1px solid var(--line2);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  padding: 0 8px 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--field);
   color: var(--ink);
-  font: inherit;
-  font-size: 13px;
+  font: var(--type-body);
   white-space: nowrap;
-}
-button.chip {
   cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
-button.chip:hover {
-  border-color: var(--accent);
-}
-.kit {
-  background: var(--surface);
-}
-.chip.stash {
-  background: color-mix(in srgb, var(--meter) 14%, var(--surface));
-  border-color: var(--meter);
-  color: var(--meter);
-}
-.chip.buy {
-  border-style: dashed;
+.chip svg {
   color: var(--muted);
 }
-.caret {
-  color: var(--muted);
-  font-size: 10px;
+.chip:hover,
+.chip[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--ink) 8%, var(--field));
+}
+.chip:active {
+  background: color-mix(in srgb, var(--ink) 15%, var(--field));
+  transition-duration: 0s;
+}
+.chip:disabled {
+  background: var(--field);
+  opacity: 0.45;
+  cursor: default;
+}
+.lg {
+  height: var(--control-lg);
+  padding: 0 12px 0 16px;
+  border-radius: var(--radius-ground);
 }

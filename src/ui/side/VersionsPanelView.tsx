@@ -5,7 +5,7 @@ import { Async } from "../common/Async";
 import { TimeSpent } from "../common/TimeSpent";
 import { useFormat } from "../common/useFormat";
 import { ui } from "../common/widgets";
-import { Button, Preview, RowsSkeleton } from "../kit";
+import { Button, Preview, Waiting } from "../kit";
 import { Section } from "./Section";
 import s from "./side.module.css";
 import type { VersionsPanelVM } from "./useVersionsPanel";
@@ -18,7 +18,7 @@ export function VersionsPanelView({ snaps, restore }: VersionsPanelVM) {
       <div className={s.section}>
         <TimeSpent />
         <p className={ui.hint} style={{ margin: 0 }}>{t("dialogs.versionsHint")}</p>
-        <Async data={snaps} skeleton={<RowsSkeleton rows={3} thumb={44} height={56} />}
+        <Async data={snaps} waiting={<Waiting size="sm" height={168} />}
           isEmpty={(l) => !l.length} empty={<p className={ui.hint}>{t("dialogs.noHistory")}</p>}>
           {(snaps) => snaps.map((sn) => (
           <div key={sn.time} className={s.version}>

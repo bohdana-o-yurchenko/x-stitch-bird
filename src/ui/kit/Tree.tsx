@@ -2,18 +2,22 @@
 
 import type { KeyboardEvent, ReactNode } from "react";
 import { cx } from "./cx";
+import { MoreMenu } from "./Menu";
+import { motion } from "./motion";
+import { Waiting } from "./Spinner";
 import s from "./tree.module.css";
 
 export interface TreeNode {
   key: string;
   label: ReactNode;
-  /** A muted number at the row's end. */
+  /** A quiet number at the row's end. */
   count?: ReactNode;
+  disabled?: boolean;
   /** The one shown now (`aria-current`). */
   current?: boolean;
   onSelect: () => void;
-  /** Buttons over the row's end, shown while pointing at it (rename, delete). */
-  tools?: ReactNode;
+  /** The ⋯ of the chosen row (rename, delete); rows of such a tree keep its place. */
+  more?: Pick<Parameters<typeof MoreMenu>[0], "label" | "of" | "items" | "testId">;
   /** One level under it; folded away unless `open`. */
   branches?: readonly TreeNode[];
   open?: boolean;
@@ -30,7 +34,7 @@ const ROWS = "button[data-tree-row]";
 /** ↑ ↓ Home End move between the rows that show. */
 function arrows(e: KeyboardEvent<HTMLElement>) {
   if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
-  const all = [...e.currentTarget.querySelectorAll<HTMLElement>(ROWS)].filter((el) => !el.closest("[inert]") && el.offsetParent !== null);
+  const all = [...e.currentTarget.querySelectorAll<HTMLElement>(ROWS)].filter((el) => !el.closest("[inert]") && !el.matches(":disabled") && el.offsetParent !== null);
   const i = all.indexOf(document.activeElement as HTMLElement);
   if (i < 0) return;
   e.preventDefault();
@@ -39,49 +43,42 @@ function arrows(e: KeyboardEvent<HTMLElement>) {
 }
 
 function Row({ node, branch }: { node: TreeNode; branch?: boolean }) {
-  const label = (
-    <>
-      <span>{node.label}</span>
-      {node.count !== undefined && <small>{node.count}</small>}
-    </>
-  );
   const hasBranches = !!node.branches?.length;
-  if (!node.tools && !hasBranches)
-    return (
-      <button type="button" data-tree-row className={cx(s.item, branch && s.branch, node.current && s.on)} aria-current={node.current || undefined} onClick={node.onSelect} data-testid={node.testId} {...node.data}>
-        {label}
+  const row = (
+    <div className={s.row}>
+      <button type="button" data-tree-row className={cx(s.item, branch && s.branch, node.current ? s.on : node.branches?.some((b) => b.current) && s.in)} aria-current={node.current || undefined}
+        aria-expanded={hasBranches ? !!node.open : undefined} disabled={node.disabled} onClick={node.onSelect} data-testid={node.testId} {...node.data}>
+        <span>{node.label}</span>
+        {node.count !== undefined && <small>{node.count}</small>}
       </button>
-    );
+      {node.more && node.current && <span className={s.more}><MoreMenu {...node.more} /></span>}
+    </div>
+  );
+  if (!hasBranches) return row;
   return (
-    <div className={s.group}>
-      <div className={cx(s.item, node.current && s.on)}>
-        <button type="button" data-tree-row className={s.pick} onClick={node.onSelect} aria-current={node.current || undefined} aria-expanded={hasBranches ? !!node.open : undefined} data-testid={node.testId} {...node.data}>
-          {label}
-        </button>
-        {node.tools && <span className={s.tools}>{node.tools}</span>}
-      </div>
-      {hasBranches && (
-        // always there, folded away unless open: opening and closing slide
-        <div className={cx(s.fold, node.open && s.open)} inert={!node.open}>
-          <div className={s.branches} role="group" aria-label={node.branchesLabel} data-testid={node.open ? node.branchesTestId : undefined}>
-            {node.branches!.map((b) => <Row key={b.key} node={b} branch />)}
-          </div>
+    <div>
+      {row}
+      {/* always there, folded away unless open: opening and closing slide */}
+      <div className={cx(motion.unfold, node.open && motion.unfolded)} inert={!node.open}>
+        <div role="group" className={s.series} aria-label={node.branchesLabel} data-testid={node.open ? node.branchesTestId : undefined}>
+          {node.branches!.map((b) => <Row key={b.key} node={b} branch />)}
         </div>
-      )}
+      </div>
     </div>
   );
 }
 
 /**
- * The one tree (B64): a column of choices — brands and their series, groups of stitches — the shown one marked, a
- * choice's branches sliding open under it. A navigation: each row is a button; ↑ ↓ move between the rows.
+ * A column of choices — brands and their series, the questions of the help — the chosen one tinted, a choice's branches sliding
+ * open under it. A navigation: each row is a button; ↑ ↓ move between the rows. The words stand in line with what is over the
+ * tree, the tints go 12 px past them. `{ head }`: a name over the rows under it. `waiting`: they aren't here yet.
  * `filters`: switches over the whole column, above the rows (`TreeFilters`).
  */
-export function Tree({ nodes, label, filters, children, className, testId }: { nodes: readonly TreeNode[]; label: string; filters?: ReactNode; /** Under the rows (notes). */ children?: ReactNode; className?: string; testId?: string }) {
+export function Tree({ nodes, label, filters, waiting, size = "md", children, className, testId }: { nodes: readonly (TreeNode | { key: string; head: ReactNode })[]; label: string; filters?: ReactNode; waiting?: boolean; /** lg 48: touch. */ size?: "md" | "lg"; /** Under the rows (notes). */ children?: ReactNode; className?: string; testId?: string }) {
   return (
-    <nav className={cx(s.tree, className)} aria-label={label} data-testid={testId} onKeyDown={arrows}>
+    <nav className={cx(s.tree, size === "lg" && s.lg, nodes.some((n) => "more" in n && n.more) && s.withMore, className)} aria-label={label} aria-busy={waiting || undefined} data-testid={testId} onKeyDown={arrows}>
       {filters}
-      {nodes.map((n) => <Row key={n.key} node={n} />)}
+      {waiting ? <Waiting height={256} /> : nodes.map((n) => ("head" in n ? <p key={n.key} className={s.head}>{n.head}</p> : <Row key={n.key} node={n} />))}
       {children}
     </nav>
   );

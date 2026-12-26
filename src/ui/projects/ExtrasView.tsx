@@ -6,7 +6,7 @@ import type { Extra } from "@/core/projects/extras";
 import { NOTE } from "@/core/text/limits";
 import { cx, ui } from "../common/widgets";
 import { Button, Card, Check, type MenuItem, MoreMenu, Table, Tag, TextField } from "../kit";
-import { InlineText } from "./InlineTextView";
+import { InlineText } from "../common/InlineText";
 import s from "./materials.module.css";
 import { projectStyles as shared } from "../common/projectStyles";
 import { BuyButtons } from "../common/BuyButtons";

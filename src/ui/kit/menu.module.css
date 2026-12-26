@@ -145,32 +145,3 @@ tr:focus-within .inRow,
     opacity: 1;
   }
 }
-
-/* a combobox's list: as the menu, its rows options */
-.list {
-  composes: menu;
-  z-index: 85;
-  min-width: 0;
-}
-.option {
-  flex: none;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: 7px;
-  cursor: pointer;
-}
-.option small {
-  color: var(--muted);
-  font: var(--type-note);
-}
-.option.active {
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-}
-.option[aria-selected="true"] {
-  font-weight: 600;
-}
-.create {
-  color: var(--accent);
-}

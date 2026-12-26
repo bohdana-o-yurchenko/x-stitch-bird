@@ -8,7 +8,7 @@ import type { BackfillState } from "@/editor/sync/backfill";
 import { DeviceRow } from "./DeviceRow";
 import { HelpLink } from "./HelpLink";
 import { Modal } from "./widgets";
-import { Button, Card, MoreMenu, Progress, Tag } from "../kit";
+import { Button, Card, Meter, MoreMenu, Tag } from "../kit";
 import { useFormat } from "./useFormat";
 import { downloading, loadingLabel } from "./syncWords";
 import s from "./sync.module.css";
@@ -65,7 +65,7 @@ export function SyncPanelView({ status, down, panel, device, otherDevices, onAsk
       {status.loading && (
         <div className={s.device} data-testid="sync-loading">
           <h3>{t("loadingTitle")}</h3>
-          <Progress value={status.loading.done} max={status.loading.total ?? 0} label={loadingLabel(t, status.loading)} />
+          <Meter progress value={status.loading.done} max={status.loading.total ?? 0} label={loadingLabel(t, status.loading)} />
           <p className={s.muted}>{status.loading.total ? t("loadingCount", { done: Math.min(status.loading.done, status.loading.total), total: status.loading.total }) : t("loadingStart")}</p>
         </div>
       )}
@@ -84,7 +84,7 @@ export function SyncPanelView({ status, down, panel, device, otherDevices, onAsk
       {down.phase !== "idle" && (
         <div className={s.device} data-testid="backfill" data-phase={down.phase}>
           <h3>{t("backfillTitle")}</h3>
-          {downloading(down) && <Progress value={down.done} max={down.total} label={t("downloading", { done: down.done, total: down.total })} />}
+          {downloading(down) && <Meter progress value={down.done} max={down.total} label={t("downloading", { done: down.done, total: down.total })} />}
           <p className={s.muted}>
             {down.phase === "running" ? t("backfillRunning", { done: down.done, total: down.total })
               : down.phase === "paused" ? t("backfillPaused", { done: down.done, total: down.total })

@@ -8,7 +8,7 @@ import { BEAD_CATALOGUES, THREAD_CATALOGUES, familyOf, flossFor, inOtherBrands, 
 import { copyText } from "@/platform/files";
 import { cx } from "../common/widgets";
 import type { Item } from "@/core/catalog/inventoryView";
-import { CopyCode, MaterialPanel, MoreFold } from "../common/MaterialPanel";
+import { CopyCode, MaterialPanel, MaterialMore } from "../common/MaterialPanel";
 import { UsesList } from "../common/UsesList";
 import { Button } from "../kit";
 import { panelStyles } from "../common/materialsStyles";
@@ -66,9 +66,9 @@ export function ColourCard({ item, sheet, pool, uses, preview, onPick, onClose, 
       </>}
       stash={extra}
       more={(others.length > 0 || ladder.length > 1 || similar.close.length > 0 || similar.alone) && (
-        <MoreFold title={t("moreAbout")} testId="colour-more">
+        <MaterialMore title={t("moreAbout")} testId="colour-more">
           <ColourMoreView e={e} others={others} ladder={ladder} similar={similar} onPick={onPick} />
-        </MoreFold>
+        </MaterialMore>
       )}
       uses={<UsesList testId="colour-patterns" title={projects ? t("inProjects") : t("inPatterns")} items={uses && patterns} empty={t("notInPatterns")} preview={preview} instead={projects} />} />
   );

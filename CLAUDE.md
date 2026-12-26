@@ -71,7 +71,8 @@ those audits and SPEC §15.97–15.99.
 |---|---|
 | Button, link styled as a button, icon button | `Button` (`variant`, `size`, `busy`), `IconButton` (`label` required), `buttonClass()` for a `<Link>` |
 | Dropdown | `Select` (native) — `options` keep the value's type |
-| Pick or create (brand, maker) | `Combobox`; brands: `common/BrandField` |
+| Pick or create (brand, maker) | `common/BrandField`; another list: `PickField` |
+| Choose from a list (colours, fabrics, designs) | `PickList` (`menu` in what floats, `plain` in a dialog or a sheet, `match` in the material panel); a long one: `list` with `useWindowed` |
 | Text / search / number | `TextField`, `TextArea`, `common/SearchField`, `NumberField`: one frame; never a raw `<input>` |
 | A day (date) | `common/DateField` (the kit's `DateField` with the app's texts) — value `"YYYY-MM-DD"`, `min` / `max`; a month grid on its own: `Calendar` |
 | Label + control + hint + error | `Field`; a setting in one line, its label left and the control right: `Choice` |
@@ -85,23 +86,25 @@ those audits and SPEC §15.97–15.99.
 | A hint | `title` on the control (its key in brackets: "Draw (P)"); `common/Tooltips` shows it. Never a bubble by hand |
 | Floating panel by a button | `Popover` (+ `usePopover`) |
 | Dialog; on touch a sheet by itself | `Modal` (from `common/widgets`, with the help `?`) — `icon` its sign, `tone`, a width `narrow` / `mid` / `wide` / `max`, `buttons` (an `onClick` returning a Promise spins while it runs), `still` (needs an answer: no ✕), `locked`; a sheet on any screen: `sheet` |
-| Fold / collapsible section | `Disclosure`; a card that folds: `FoldCard` |
-| Card | `Card` |
+| Fold / collapsible section | `Disclosure` (`look`: `bold` a side panel's section, `big` a group on a page) |
+| A group on a page; a block of settings in a dialog or a panel | `Card`; `Card block` (+ `icon`) |
 | Table | `Table`; colours with amounts: `common/ColourTable` |
 | Brands → series column | `Tree`; on the material pages `MaterialsNav` (`threads/MaterialsNavView`) on top |
 | A colour's sample | `Swatch`; in a table's cell `common/ColourCell`; a key entry `common/KeyIcon`, its row `common/KeyRow` |
-| Amounts and stock | `Stepper` (big − / +), `StockMeter`, `StatusDot`, `SourceChip`; a download `Progress` |
+| Amounts and stock | `Stepper` (big − / +), `StockMeter`, `StatusDot`, `SourceChip`; how close a colour is: `MatchMeter` |
+| Any bar (progress, storage, a download) | `Meter` (`limit` for what may get full, `split` with a legend, `progress` a download) |
+| What one should know about this place | `Notice` (`sm` in a panel, a dialog, a form; `alert` when something was refused); after an action it is a toast |
 | Bought / Ordered / To buy, how many | `common/BuyButtons`, `Stepper` with `common/useBuyStepper`, `common/CutSelect` |
 | Pick a fabric, a colour, a pattern | `common/FabricPicker`, `common/ColourPickList` (+ `useColourCatalogue`), `common/PatternPicker` |
 | A material page (Floss, Beads, Fabrics) | `common/useMaterialList` (filters, sorting, brands), `common/MaterialPanel` (+ `UsesList`) |
-| Rename in place | `common/InlineName` |
+| Rename in place; a new name typed in place | `common/InlineText`; `common/InlineName` |
 | A long list; a remembered choice | `hooks/useWindowed`; `hooks/useChoice` |
 | A look several folders share | `common/pageFrame`, `common/materialsStyles`, `common/sideStyles` — never another feature's `.module.css` |
 | Status / count tag, toggle chip | `Tag`, `Chip` |
-| Picture frame / thumbnail | `Preview`; pictures-first tiles: `common/Tiles` (`Tile`, `TopCard`) |
+| Picture frame / thumbnail | `Preview` (`add`: the place itself adds a photo); pictures-first tiles: `common/Tiles` (`Tile`, `TopCard`) |
 | A main page's list head | `common/ListHead` (+ `ViewSwitch`, `listSearchClass`) |
 | A row of a main list (design, project) | `common/ListRow` |
-| Empty / error / not found | `Placeholder`; on pages `common/EmptyState` (the bird), `common/NotFound` |
+| Empty / error / not found | `Placeholder`: a page's main place has a stork (by `kind`, or `art`), a panel, a dialog, a list `size="sm"` a sign (`icon`); a page that isn't: `common/NotFound` |
 | Loading | never by hand — see §2 |
 | A message after an action | toast — see §3 |
 
@@ -128,20 +131,19 @@ Anything that comes later (fetch, store load, worker result, image) renders thro
 
 ```tsx
 <Async data={items} failed={failed} onRetry={reload} errorTitle={t("listFailed")}
-  skeleton={waiting}
-  isEmpty={(l) => !l.length} empty={<EmptyState title={t("emptyTitle")} />}>
+  waiting={<Waiting height={360} />}
+  isEmpty={(l) => !l.length} empty={<Placeholder title={t("emptyTitle")} />}>
   {(items) => <List items={items} />}
 </Async>
 ```
 
 - **Loading** = no skeletons, no grey bars. The content's place is kept at its real size and stays empty for 1 second, then
-  shows a `Spinner`. Never a "Loading…" line, never a place that is then replaced by something taller. This waiting place
-  goes in the `skeleton` prop (the old name). Don't use `Skeleton`, `TileGridSkeleton`, `RowsSkeleton`, `TableSkeleton` or
-  `CardSkeleton` in new code; replace them when touching old code.
+  shows a spinner: `Waiting` (`height`; none: a list's) in the `waiting` prop. Never a "Loading…" line, never a place that is
+  then replaced by something taller.
 - **Error** = `Placeholder kind="error"` with **Try again** calling the loader again (the stores have `reload()`).
   Never a grey hint, never shown as "empty". When something useful still shows without the data (the built-in
   catalogue, this browser's copies), pass `fallback` — the error with Try again above the content.
-- **Empty** = `Placeholder` / `EmptyState`, through `isEmpty` + `empty`.
+- **Empty** = `Placeholder`, through `isEmpty` + `empty`.
 - No hand-written `loading ? … : failed ? … : …` branches outside the kit. A loader resets its `failed` flag in the
   retry handler, not in an effect.
 - A `catch {}` that swallows an error is allowed only for background work (storage, warm-up, previews) — with a comment

@@ -88,16 +88,11 @@
   }
 }
 
-/* the editor's frame while its code arrives (EditorShellSkeleton) */
-.shellTools {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-}
+/* the editor's frame while its code arrives (EditorFrame) */
 .shellChart {
   position: absolute;
-  inset: 12% 22%;
+  inset: 0;
+  height: auto;
 }
 .shellSide {
   gap: 12px;

@@ -14,7 +14,7 @@ import { Celebration } from "./Celebration";
 import { DiarySection } from "./DiarySection";
 import { useProjectContext } from "./useProjectContext";
 import s from "./projectPage.module.css";
-import { CardSkeleton, Loading, Placeholder, Skeleton, TableSkeleton } from "../kit";
+import { Placeholder, Waiting } from "../kit";
 
 /**
  * A project's own page (SPEC §15.71, §15.77), like the print dialog: on the left the project itself — its picture,
@@ -34,8 +34,8 @@ export default function ProjectPage({ id }: { id: string }) {
       <div className={frame.page}>
         <main className={frame.main}>
           {back}
-          <Async data={projects.items} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachable")} skeleton={<ProjectSkeleton />}>
-            {() => <Placeholder kind="notFound" size="sm" title={t("projectGone")} />}
+          <Async data={projects.items} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachable")} size="md" waiting={<Waiting height={520} />}>
+            {() => <Placeholder kind="notFound" title={t("projectGone")} />}
           </Async>
         </main>
         <HomeFooter />
@@ -51,7 +51,7 @@ export default function ProjectPage({ id }: { id: string }) {
     <Async data={unread ? ("unread" as const) : p.needs ? ctx : null} failed={projects.failed || readFailed}
       onRetry={readFailed ? retryNeeds : reloadProjects} errorTitle={t(readFailed ? "patternUnread" : "unreachable")}
       isEmpty={(d) => d === "unread"} empty={<Placeholder kind="empty" size="sm" title={t(gone ? "patternGone" : "materialsUnknown")} />}
-      skeleton={<><Loading>{t("readingPattern")}</Loading><Skeleton shape="box" height={66} /><TableSkeleton rows={8} cols={4} rowHeight={56} /></>}>
+      waiting={<Waiting height={536} label={t("readingPattern")} />}>
       {(d) => d !== "unread" && (
         <MaterialsSection ctx={d}
           onKitted={arrived ? () => setStatus("gathered") : undefined}
@@ -101,18 +101,6 @@ export default function ProjectPage({ id }: { id: string }) {
       </main>
       <HomeFooter />
       {celebrating && <Celebration p={p} plan={celebrating.plan} picture={pic} onClose={() => setCelebrating(null)} />}
-    </div>
-  );
-}
-
-/** A project's page while it comes: its head, the tabs, a card with rows (B65). */
-function ProjectSkeleton() {
-  return (
-    <div className={s.projectSkeleton}>
-      <Skeleton shape="line" width="40%" height={28} />
-      <Skeleton shape="line" width="25%" />
-      <CardSkeleton height={220} />
-      <TableSkeleton rows={6} cols={4} rowHeight={46} />
     </div>
   );
 }

@@ -12,7 +12,7 @@ import { Async } from "../common/Async";
 import { cx, ui } from "../common/widgets";
 import s from "./stash.module.css";
 import c from "./stashControls.module.css";
-import { Button, Icon, IconButton, RowsSkeleton, Select, TextArea, TextField } from "../kit";
+import { Button, Icon, IconButton, Select, TextArea, TextField, Waiting } from "../kit";
 import { Capsule, type CapsuleOption } from "./StashControlsView";
 import type { useFabricPieces } from "./useStashSection";
 import { panelStyles } from "../common/materialsStyles";
@@ -25,7 +25,7 @@ export function StashSectionView({ waiting, canEdit, items, failed, onRetry, bod
   return (
     <section className={cx(panelStyles.section, s.section)} inert={waiting || undefined} data-testid="stash-section">
       <h3>{t("title")}</h3>
-      <Async data={items} failed={failed} onRetry={onRetry} errorTitle={t("unreachable")} skeleton={<RowsSkeleton rows={2} lines={1} height={36} />}>
+      <Async data={items} failed={failed} onRetry={onRetry} errorTitle={t("unreachable")} waiting={<Waiting size="sm" height={72} />}>
         {() => body}
       </Async>
       {booked}
@@ -282,7 +282,7 @@ const libraryLabel = (ref: string) => {
 export function ColourProjectsView({ plan, failed, onRetry, ...rest }: { refId: string; kind: "thread" | "bead"; plan: Plan | null; failed: boolean; onRetry: () => void; renderUse: (pp: ProjectPlan, l: Line<ThreadNeed | BeadNeed>, n: (v: number) => string) => ReactNode }) {
   const t = useTranslations("stash");
   return (
-    <Async data={plan} failed={failed} onRetry={onRetry} errorTitle={t("unreachable")} skeleton={<RowsSkeleton rows={3} height={44} />}>
+    <Async data={plan} failed={failed} onRetry={onRetry} errorTitle={t("unreachable")} waiting={<Waiting size="sm" height={132} />}>
       {(plan) => <ColourProjectsOf {...rest} plan={plan} />}
     </Async>
   );
@@ -292,7 +292,7 @@ export function ColourProjectsView({ plan, failed, onRetry, ...rest }: { refId: 
 export function FabricProjectsView({ plan, failed, onRetry, ...rest }: { refId: string; plan: Plan | null; failed: boolean; onRetry: () => void; renderUse: (pp: ProjectPlan, l: FabricLine, size: string) => ReactNode }) {
   const t = useTranslations("stash");
   return (
-    <Async data={plan} failed={failed} onRetry={onRetry} errorTitle={t("unreachable")} skeleton={<RowsSkeleton rows={3} height={44} />}>
+    <Async data={plan} failed={failed} onRetry={onRetry} errorTitle={t("unreachable")} waiting={<Waiting size="sm" height={132} />}>
       {(plan) => <FabricProjectsOf {...rest} plan={plan} />}
     </Async>
   );

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Async } from "../common/Async";
 import { ui } from "../common/widgets";
 import { EditorLink } from "../nav/EditorLink";
-import { Button, Card, CardSkeleton } from "../kit";
+import { Button, Card, Waiting } from "../kit";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
 import { PlanCard, UsageCard } from "./UsageCardsView";
 import type { useAccountPage } from "./useAccountPage";
@@ -46,10 +46,10 @@ export function AccountSection({ account }: { account: ReturnType<typeof useAcco
             </dl>
           </Card>
           <Async data={usage} failed={usageFailed} onRetry={retryUsage} errorTitle={t("usageFailed")} className={s.cards}
-            skeleton={<div className={s.cards}><CardSkeleton height={232} className={s.skelUsage} /><CardSkeleton height={217} className={s.skelPlan} /></div>}>
+            waiting={<div className={s.cards}><Waiting className={s.waitUsage} /><Waiting className={s.waitPlan} /></div>}>
             {(usage) => <><UsageCard usage={usage} /><PlanCard plan={usage.plan} /></>}
           </Async>
-          <Card tone="danger" className={s.card}>
+          <Card className={s.card}>
             <h2>{t("deleteTitle")}</h2>
             <p className={ui.hint}>{t("deleteHint")}</p>
             <Button variant="danger" className={s.dangerBtn} onClick={() => setConfirming(true)} testId="account-delete">{t("deleteButton")}</Button>

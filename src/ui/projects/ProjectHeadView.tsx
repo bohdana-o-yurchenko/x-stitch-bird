@@ -6,7 +6,7 @@ import { STATUSES, type Project, type Status } from "@/core/projects/projects";
 import { Link } from "@/i18n/navigation";
 import { cx, ui } from "../common/widgets";
 import { Button, buttonClass, Menu } from "../kit";
-import { InlineText } from "./InlineTextView";
+import { InlineText } from "../common/InlineText";
 import s from "./projectPage.module.css";
 import { projectStyles as shared } from "../common/projectStyles";
 

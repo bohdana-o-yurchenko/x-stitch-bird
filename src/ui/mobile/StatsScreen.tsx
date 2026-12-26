@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Bars } from "../charts/Charts";
-import { Card, CardSkeleton, Select, Skeleton, TileGridSkeleton, formatDate, formatNumber } from "../kit";
+import { Card, formatDate, formatNumber, Select, Waiting } from "../kit";
 import { useStatsPage } from "../projects/useStatsPage";
 import s from "./mobile.module.css";
 
@@ -21,10 +21,7 @@ export function StatsScreen({ year: param }: { year: string | null }) {
   if (!st.ready)
     return (
       <section className={s.screen} aria-busy="true" data-testid="stats-loading">
-        <Skeleton shape="line" width="40%" height={32} />
-        <CardSkeleton height={120} />
-        <CardSkeleton height={260} />
-        <TileGridSkeleton count={4} />
+        <Waiting />
       </section>
     );
   const { y, years, used, year } = st;

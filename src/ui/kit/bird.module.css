@@ -1,0 +1,19 @@
+.bird {
+  flex: none;
+  display: block;
+  fill: none;
+  stroke-width: 0.34;
+  stroke-linecap: round;
+}
+.w {
+  stroke: var(--stork-white);
+}
+.e {
+  stroke: var(--bird-edge);
+}
+.k {
+  stroke: var(--bird-black);
+}
+.r {
+  stroke: var(--stork-red);
+}

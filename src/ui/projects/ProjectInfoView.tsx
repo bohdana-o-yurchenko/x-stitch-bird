@@ -5,12 +5,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { totalOf } from "@/core/projects/progress";
 import type { Project } from "@/core/projects/projects";
 import type { PatternSummary } from "@/editor/types";
-import { cx } from "../common/widgets";
 import type { useCost } from "../prices/CostLine";
 import s from "./projectPage.module.css";
-import { projectStyles as shared } from "../common/projectStyles";
-import { Button, formatDate, formatMoney, formatNumber, Icon } from "../kit";
-import { InlineText } from "./InlineTextView";
+import { Button, formatDate, formatMoney, formatNumber } from "../kit";
+import { InlineOpen, InlineText } from "../common/InlineText";
 
 /** A label and its value, a row of the list. */
 function Row({ label, testId, children }: { label: string; testId?: string; children: ReactNode }) {
@@ -56,7 +54,7 @@ export function ProjectInfoView({ p, pattern, canEdit, showSums, cost, takes, pr
     if (!cost.set) return label === "toBuy" && canEdit ? <Button size="sm" onClick={onOpenPrices} testId="project-prices">{tp("setPrices")}</Button> : <span className={s.factsMuted}>—</span>;
     const c = cost.costs.find((x) => x.label === label)!.cost;
     const text = <>≈ {formatMoney(c.total, cost.prices.currency, locale)}{c.unpriced > 0 && <span className={s.factsMuted}> · {tp("unpriced", { n: c.unpriced })}</span>}</>;
-    return canEdit ? <Edit onClick={onOpenPrices} title={tp("open")} testId={label === "toBuy" ? "project-prices" : undefined}>{text}</Edit> : text;
+    return canEdit ? <InlineOpen onClick={onOpenPrices} title={tp("open")} testId={label === "toBuy" ? "project-prices" : undefined}>{text}</InlineOpen> : text;
   };
   return (
     <>
@@ -87,15 +85,5 @@ export function ProjectInfoView({ p, pattern, canEdit, showSums, cost, takes, pr
       </dl>
       {pricesDialog}
     </>
-  );
-}
-
-/** A value that opens what changes it (a click), ✎ on hover — as InlineText. */
-function Edit({ onClick, title, testId, children }: { onClick: () => void; title?: string; testId?: string; children: ReactNode }) {
-  return (
-    <button type="button" className={cx(shared.inline, shared.opens)} title={title} onClick={onClick} data-testid={testId}>
-      <span>{children}</span>
-      <Icon name="edit" size="sm" />
-    </button>
   );
 }

@@ -52,7 +52,7 @@ export function Tooltips() {
     };
     const focus = (e: FocusEvent) => {
       const el = e.target as Element;
-      if (el.matches("button:focus-visible, a:focus-visible")) show(el.closest("[title]") === el ? el : null);
+      if (el.matches("button:focus-visible, a:focus-visible, [role=meter]:focus-visible")) show(el.closest("[title]") === el ? el : null);
     };
     document.addEventListener("pointerover", over);
     document.addEventListener("pointerout", out);

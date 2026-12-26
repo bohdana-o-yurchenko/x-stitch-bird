@@ -1,0 +1,10 @@
+.logo {
+  flex: none;
+  display: block;
+}
+.day {
+  display: var(--stork-day);
+}
+.night {
+  display: var(--stork-night);
+}

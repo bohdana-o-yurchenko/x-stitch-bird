@@ -6,7 +6,6 @@ import { useSession } from "../account/useSession";
 import { HomeFooter } from "../home/HomeHeader";
 import frame from "./page.module.css";
 import { useHomePath } from "../nav/useVisitor";
-import { Bird } from "./EmptyState";
 import { buttonClass, Placeholder } from "../kit";
 
 /** 404, under the pages' bar: what happened, and the way home. */
@@ -17,7 +16,7 @@ export function NotFound() {
   return (
     <div className={frame.page}>
       <main className={frame.main}>
-        <Placeholder kind="notFound" art={<Bird />} title={t("title")} hint={t("body")} testId="not-found">
+        <Placeholder kind="notFound" heading="h1" title={t("title")} hint={t("body")} testId="not-found">
           <Link href={data?.user ? mainPage : "/"} className={buttonClass({ variant: "primary" })}>{t("home")}</Link>
         </Placeholder>
       </main>

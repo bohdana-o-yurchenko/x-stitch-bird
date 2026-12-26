@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { mb } from "@/core/text/bytes";
 import { Async } from "../../common/Async";
 import { Modal, ui } from "../../common/widgets";
-import { Button, Preview, RowsSkeleton } from "../../kit";
+import { Button, Preview, Waiting } from "../../kit";
 import { useDesignPhotos, type DesignDialogProps } from "../useDesignDialogs";
 import s from "./photos.module.css";
 
@@ -22,7 +22,7 @@ export function PhotosDesignDialog(props: DesignDialogProps) {
         { label: t("ok"), primary: true },
       ]}
     >
-      <Async data={list} skeleton={<RowsSkeleton rows={3} thumb={56} height={72} />}
+      <Async data={list} waiting={<Waiting height={216} />}
         isEmpty={(l) => !l.length} empty={<p className={ui.hint}>{t("photosNone")}</p>}>
         {(list) => (
         <>

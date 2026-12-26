@@ -12,7 +12,7 @@ import { useMode } from "./mode";
 import { useSignOut } from "./useSignOut";
 import { useAccountButton } from "./useAccountButton";
 import s from "./account.module.css";
-import { Button, buttonClass, Menu, Skeleton } from "../kit";
+import { Button, buttonClass, Menu } from "../kit";
 import { mb } from "@/core/text/bytes";
 
 /**
@@ -22,20 +22,20 @@ import { mb } from "@/core/text/bytes";
  */
 export function AccountButton() {
   const { isPending, menu } = useAccountButton();
-  if (isPending) return <AccountSkeleton />;
+  if (isPending) return <AccountPlace />;
   return <AccountMenu {...menu} />;
 }
 
 /**
- * Until the session is known: a quiet placeholder of the size of what will come — the avatar when this browser was
+ * Until the session is known: a place of the size of what will come — the avatar when this browser was
  * signed in last time (accountHint), else Sign in — so nothing beside it moves when it comes.
  */
-export function AccountSkeleton() {
+export function AccountPlace() {
   const t = useTranslations("account");
   return (
-    <span className={s.skeleton} aria-hidden="true" data-testid="account-skeleton">
-      <Skeleton shape="circle" className={s.skeletonAvatar} />
-      <span className={cx(buttonClass(), s.skeletonSignIn)}>{t("signIn")}</span>
+    <span className={s.place} aria-hidden="true" data-testid="account-skeleton">
+      <span className={s.waitAvatar} />
+      <span className={cx(buttonClass(), s.waitSignIn)}>{t("signIn")}</span>
     </span>
   );
 }

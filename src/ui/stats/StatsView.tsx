@@ -8,7 +8,7 @@ import { Async } from "../common/Async";
 import { frame } from "../common/pageFrame";
 import type { StatsSortKey, StatsVM } from "./useStatsPage";
 import s from "./stats.module.css";
-import { formatNumber, numClass, Table, TableSkeleton, Tabs, type Column } from "../kit";
+import { type Column, formatNumber, numClass, Table, Tabs, Waiting } from "../kit";
 import { SearchField } from "../common/SearchField";
 import { DateField } from "../common/DateField";
 
@@ -50,7 +50,7 @@ export function StatsView({ range, setRange, from, setFrom, to, setTo, whos, who
         </div>
 
         {!loaded || failed ? (
-          <Async data={null} failed={failed} onRetry={retry} errorTitle={t("failed")} skeleton={<TableSkeleton rows={10} cols={4} rowHeight={40} />}>
+          <Async data={null} size="md" failed={failed} onRetry={retry} errorTitle={t("failed")} waiting={<Waiting height={400} />}>
             {() => null}
           </Async>
         ) : (

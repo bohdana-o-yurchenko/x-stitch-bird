@@ -11,7 +11,7 @@ import { sideStyles } from "../common/sideStyles";
 import { TimeSpent } from "../common/TimeSpent";
 import { useFormat } from "../common/useFormat";
 import { cx } from "../common/widgets";
-import { AsyncView, Disclosure, TableSkeleton } from "../kit";
+import { AsyncView, Disclosure, Waiting } from "../kit";
 import { Section } from "./Section";
 import s from "./side.module.css";
 import type { TotalsPanelVM } from "./useTotalsPanel";
@@ -38,11 +38,11 @@ export function TotalsPanelView({ totals, list, stale, set, entries, setEase, se
         <div className={sideStyles.group}>
           <h4 className={sideStyles.groupTitle}>{t("totals.toBuyTitle")}</h4>
           <NumberSetting label={t("totals.ease")} unit="%" value={set.ease} step={5} limits={LIMITS.ease} testId="ease" onChange={setEase} />
-          <Disclosure summary={t("totals.more")}>
+          <Disclosure label={t("totals.more")}>
             <NumberSetting label={t("totals.tails")} unit="%" value={set.tails} step={5} limits={LIMITS.tails} testId="tails" onChange={setTails} />
             <p className={s.prowNote} style={{ margin: 0 }}>{t("totals.tailsHint")}</p>
           </Disclosure>
-          <AsyncView data={list} skeleton={<TableSkeleton rows={entries + 2} cols={4} rowHeight={27} />}>{(list) => <BuyTables list={list} stale={stale} />}</AsyncView>
+          <AsyncView data={list} waiting={<Waiting size="sm" height={(entries + 2) * 27} />}>{(list) => <BuyTables list={list} stale={stale} />}</AsyncView>
           <p className={s.prowNote} style={{ margin: 0 }}>{t("totals.note")}</p>
         </div>
       </div>

@@ -1364,6 +1364,7 @@
     "createMaker": "Додати виробника «{name}»",
     "createSeries": "Додати серію «{name}»",
     "createLine": "Додати тканину «{name}»",
+    "renameTo": "Перейменувати на «{name}»",
     "series": "Серія",
     "seriesExample": "напр. Étoile, Glass Seed"
   },
@@ -1384,6 +1385,7 @@
     "duplicate": "Дублювати",
     "duplicateOne": "Дублювати {code}",
     "cancel": "Скасувати",
+    "moreForBrand": "Ще для «{brand}»",
     "renameBrand": "Перейменувати {brand}",
     "brandName": "Назва бренду",
     "renameBody": "Усі нитки цього бренду отримають нову назву. Дизайни зберігають стару, доки їх не відкрити знову.",

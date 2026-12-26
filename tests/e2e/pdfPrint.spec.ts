@@ -136,7 +136,7 @@ test("New ▸ From a PDF chart… says first what it is; this app's PDF comes ba
   const unreadable = page.getByTestId("pdf-unreadable");
   await expect(unreadable).toContainText("“pages.pdf” has no chart this app can read");
   await expect(unreadable).toContainText("floating window");
-  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
   await expect(unreadable).toHaveCount(0);
 });
 

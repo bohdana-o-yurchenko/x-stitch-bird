@@ -12,7 +12,7 @@ import { useProjectsPage } from "./useProjectsPage";
 
 /**
  * My stats without their layout (mobile plan 2.3): which year or month the address asks for, and the figures of it.
- * `ready` false: the projects or their days aren't here yet (a skeleton). The laptop's page and the phone's both lay
+ * `ready` false: the projects or their days aren't here yet (its place). The laptop's page and the phone's both lay
  * this out.
  */
 export function useStatsPage(param: string | null) {

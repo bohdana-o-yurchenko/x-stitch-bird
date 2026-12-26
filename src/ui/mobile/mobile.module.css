@@ -300,9 +300,13 @@
 }
 
 /* the account's space and plan cards while they come: as tall as they are at each width */
+.waitUsage { height: 239px; }
+.waitPlan { height: 320px; }
+:global(html[lang="uk"]) .waitUsage { height: 256px; }
 @media (min-width: 600px) {
-  .skelUsage { height: 232px !important; }
-  .skelPlan { height: 217px !important; }
+  .waitUsage { height: 181px; }
+  .waitPlan { height: 184px; }
+  :global(html[lang="uk"]) .waitUsage { height: 198px; }
 }
 
 /* received files */

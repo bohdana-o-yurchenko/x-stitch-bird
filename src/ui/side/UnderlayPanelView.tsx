@@ -79,7 +79,7 @@ export function UnderlayPanelView({ title, keys, u, pageBusy, confirm, setConfir
           <Button size="sm" onClick={fit}>{t("fit")}</Button>
           <Button size="sm" onClick={resetCrop}>{t("resetCrop")}</Button>
         </div>
-        <Disclosure summary={t("exactPosition")}>
+        <Disclosure label={t("exactPosition")}>
           <div className={ui.grid2}>
             {num("x", t("x"))}
             {num("y", t("y"))}

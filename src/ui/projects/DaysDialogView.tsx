@@ -6,7 +6,7 @@ import { Modal, ui } from "../common/widgets";
 import { DateField } from "../common/DateField";
 import s from "./diary.module.css";
 import { projectStyles as shared } from "../common/projectStyles";
-import { Field, formatDate, formatNumber, Tabs, TextField } from "../kit";
+import { Field, formatDate, formatNumber, Notice, Tabs, TextField } from "../kit";
 
 /** Days stitched before, said at once: from, to, the crosses each day or in all; the state and the save come in. */
 export function DaysDialogView({ from, onFrom, to, onTo, crosses, onCrosses, spread, onSpread, amount, span, days, skipped, first, moves, onSave, onClose }: {
@@ -43,7 +43,7 @@ export function DaysDialogView({ from, onFrom, to, onTo, crosses, onCrosses, spr
           <Tabs label={t("bulkCrosses")} value={spread} onChange={onSpread}
             options={(["each", "total"] as const).map((v) => ({ value: v, label: t(v === "each" ? "bulkEach" : "bulkTotal"), testId: `days-${v}` }))} />
         </div>
-        {span > MAX_RUN ? <p className={ui.warn}>{t("bulkTooMany", { n: MAX_RUN })}</p>
+        {span > MAX_RUN ? <Notice size="sm">{t("bulkTooMany", { n: MAX_RUN })}</Notice>
           : days.length ? (
             <p className={ui.hint} data-testid="days-summary">
               <b>{t("bulkSummary", { days: days.length, n: formatNumber(days.reduce((a, d) => a + d.stitches, 0), locale) })}</b>

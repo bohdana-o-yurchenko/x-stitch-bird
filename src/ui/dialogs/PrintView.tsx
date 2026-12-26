@@ -3,8 +3,8 @@
 import { useTranslations } from "next-intl";
 import { chartTitle } from "@/core/formats/pdf/chartPdf";
 import { CELL_SIZES, CROSSES, LINES, MAX_CHARTS, OVERLAPS, PRESET_IDS, stitchesAcross, type CellSize } from "@/core/formats/pdf/printOptions";
-import { DeleteButton, Modal, cx, ui } from "../common/widgets";
-import { AsyncView, Button, Check, Choice, IconButton, Select, Tabs } from "../kit";
+import { DeleteButton, Modal, cx } from "../common/widgets";
+import { AsyncView, Button, Check, Choice, IconButton, Notice, Select, Tabs, Waiting } from "../kit";
 import s from "./print.module.css";
 import type { PrintVM } from "./usePrint";
 
@@ -84,7 +84,7 @@ export function PrintView({ w, o, set, setChart, instructions, lined, open, togg
                 );
               })}
             </ol>
-            {!ok && <p className={ui.warn}>{t("nothing")}</p>}
+            {!ok && <Notice size="sm">{t("nothing")}</Notice>}
           </section>
 
           <section className={s.group}>
@@ -119,7 +119,7 @@ export function PrintView({ w, o, set, setChart, instructions, lined, open, togg
           </div>
           <div className={s.sheet}>
             <AsyncView data={ok ? image : null} failed={!!failed} errorTitle={t("failed")} className={s.previewBox}
-              skeleton={ok ? <span className={s.status}>{t("making")}</span> : null}>
+              waiting={ok ? <Waiting height="100%" label={t("making")} /> : null}>
               {/* a page drawn here as a blob URL: nothing for next/image to do */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {(src) => <img src={src} alt={t("pageOf", { n: page, total })} className={cx(busy && s.stale)} data-testid="print-preview" />}

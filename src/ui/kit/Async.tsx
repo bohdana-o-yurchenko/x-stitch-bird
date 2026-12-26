@@ -3,13 +3,14 @@ import { Button } from "./Button";
 import { cx } from "./cx";
 import { motion } from "./motion";
 import { Placeholder } from "./Placeholder";
+import { Waiting } from "./Spinner";
 
 /**
- * The one way to show something loaded (B65): while it comes, its skeleton (the same shape — nothing moves when it
- * arrives); if it can't come, an error with Try again; if there's nothing, the empty placeholder; then the content,
+ * The one way to show something loaded (B65): while it comes, its kept place (`waiting`, as high as it will be —
+ * nothing moves when it arrives; none: a list's); if it can't come, an error with Try again; if there's nothing, the empty placeholder; then the content,
  * fading in. `data`: undefined / null while loading.
  */
-export function AsyncView<T>({ data, failed, fallback, onRetry, skeleton, errorTitle, errorHint, retryLabel, errorTestId, isEmpty, empty, size = "sm", className, children }: {
+export function AsyncView<T>({ data, failed, fallback, onRetry, waiting = <Waiting />, errorTitle, errorHint, retryLabel, errorTestId, isEmpty, empty, size = "sm", className, children }: {
   data: T | null | undefined;
   failed?: boolean;
   /**
@@ -18,7 +19,7 @@ export function AsyncView<T>({ data, failed, fallback, onRetry, skeleton, errorT
    */
   fallback?: T;
   onRetry?: () => void;
-  skeleton: ReactNode;
+  waiting?: ReactNode;
   /** What couldn't be read (needed where it can fail). */
   errorTitle?: string;
   errorHint?: string;
@@ -27,15 +28,15 @@ export function AsyncView<T>({ data, failed, fallback, onRetry, skeleton, errorT
   isEmpty?: (data: T) => boolean;
   empty?: ReactNode;
   size?: "sm" | "md";
-  /** The content's box (it takes the place the skeleton had): its layout class. */
+  /** The content's box (it takes the place that was kept): its layout class. */
   className?: string;
   children: (data: T) => ReactNode;
 }) {
   if (data === null || data === undefined) {
-    if (!failed) return <div className={className} aria-busy="true">{skeleton}</div>;
+    if (!failed) return <div className={className} aria-busy="true">{waiting}</div>;
     const error = (
       <Placeholder kind="error" size={size} title={errorTitle ?? ""} hint={errorHint} className={motion.fadeIn} testId={errorTestId}>
-        {onRetry && <Button size={size} onClick={onRetry} testId="retry">{retryLabel}</Button>}
+        {onRetry && <Button size={size} icon="retry" onClick={onRetry} testId="retry">{retryLabel}</Button>}
       </Placeholder>
     );
     if (fallback === undefined) return error;

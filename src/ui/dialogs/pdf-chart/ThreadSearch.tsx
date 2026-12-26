@@ -6,27 +6,20 @@ import type { ColorEntry } from "@/core/color/colorEntry";
 import { CODE, NAME } from "@/core/text/limits";
 import { ui } from "../../common/widgets";
 import { useWindowed } from "../../hooks/useWindowed";
-import { Button, Chip, TextField } from "../../kit";
+import { Button, Chip, PickList, Swatch, TextField } from "../../kit";
 import { useThreadSearch, type ThreadSearchProps } from "./useThreadSearch";
 import s from "./threadSearch.module.css";
 
 const label = (e: ColorEntry) => `${e.brand} ${e.code}`;
 
 /** The catalogue's rows, only those in view drawn: a brand has hundreds. */
-function Results({ items, onPick }: { items: readonly ColorEntry[]; onPick: (e: ColorEntry) => void }) {
+function Results({ name, items, onPick }: { name: string; items: readonly ColorEntry[]; onPick: (e: ColorEntry) => void }) {
   const list = useRef<HTMLDivElement>(null);
   const ids = useMemo(() => items.map((e) => e.id), [items]);
   const { from, to, padding } = useWindowed(list, ids, "threads");
   return (
-    <div className={s.results}>
-      <div ref={list} style={padding} role="listbox">
-        {items.slice(from, to).map((e) => (
-          <button key={e.id} type="button" role="option" aria-selected={false} className={s.result} onClick={() => onPick(e)}>
-            <i style={{ background: e.hex }} /> <b>{label(e)}</b> <span>{e.name}</span>
-          </button>
-        ))}
-      </div>
-    </div>
+    <PickList className={s.results} label={name} list={{ ref: list, style: padding }} onPick={(id) => onPick(items.find((e) => e.id === id)!)}
+      rows={items.slice(from, to).map((e) => ({ id: e.id, code: label(e), title: e.name, sample: <Swatch hex={e.hex} round={e.kind === "bead"} /> }))} />
   );
 }
 
@@ -70,10 +63,10 @@ export function ThreadSearch(props: ThreadSearchProps) {
       {!v.own && <TextField autoFocus maxLength={NAME} placeholder={t("searchPlaceholder")} value={v.query} onChange={v.setQuery} onKeyDown={(e) => e.key === "Enter" && v.pickTop()} aria-label={t("searchPlaceholder")} />}
       {!v.own && v.closest && (
         <button type="button" className={s.closest} onClick={() => v.pick(v.closest!)}>
-          <i style={{ background: v.near! }} /> {t("closest")} <i style={{ background: v.closest.hex }} /> <b>{label(v.closest)}</b> {v.closest.name}
+          <Swatch size="sm" hex={v.near!} /> {t("closest")} <Swatch size="sm" hex={v.closest.hex} /> <b>{label(v.closest)}</b> {v.closest.name}
         </button>
       )}
-      {!v.own && <Results items={v.shown} onPick={v.pick} />}
+      {!v.own && <Results name={v.brand} items={v.shown} onPick={v.pick} />}
     </div>
   );
 }

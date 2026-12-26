@@ -26,7 +26,7 @@ export function Section({ id, title, defaultOpen = false, testId, children }: { 
     writeStored(KEY, { ...read(), [id]: now });
   };
   return (
-    <Disclosure look="section" summary={title} open={open} onToggle={toggle} testId={testId} data={{ "data-section": id }}>
+    <Disclosure look="bold" label={title} open={open} onToggle={toggle} testId={testId} data={{ "data-section": id }}>
       {children}
     </Disclosure>
   );

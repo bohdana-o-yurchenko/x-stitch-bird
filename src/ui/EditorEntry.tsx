@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { EditorShellSkeleton } from "./layout/EditorShellSkeleton";
+import { EditorFrame } from "./layout/EditorFrame";
 import { guessStitchOnly, useStitchOnly } from "./account/mode";
 import { useSession } from "./account/useSession";
 import { PagesShell } from "./home/PagesShell";
@@ -12,7 +12,7 @@ import { NotForYou } from "./nav/PageGuard";
 import { useHomePath } from "./nav/useVisitor";
 
 // The editor needs canvas, pointer events and IndexedDB, so it only renders in the browser.
-const EditorApp = dynamic(() => import("./EditorApp"), { ssr: false, loading: () => <EditorShellSkeleton /> });
+const EditorApp = dynamic(() => import("./EditorApp"), { ssr: false, loading: () => <EditorFrame /> });
 
 /**
  * The editor — not for an account that only stitches (SPEC §15.80): it's told so plainly, with the way to its projects.
@@ -24,7 +24,7 @@ export function EditorEntry() {
 }
 
 // decided in the browser only (the role and this browser's guess aren't known on the server): the same loading bar first
-const Gate = dynamic(() => Promise.resolve(EditorGate), { ssr: false, loading: () => <EditorShellSkeleton /> });
+const Gate = dynamic(() => Promise.resolve(EditorGate), { ssr: false, loading: () => <EditorFrame /> });
 
 function EditorGate() {
   const { data, isPending } = useSession();
@@ -34,7 +34,7 @@ function EditorGate() {
   const [cameOut, setCameOut] = useState(false);
   if (!isPending && !signedIn && !cameOut) setCameOut(true);
   if (signedIn && stitchOnly) return cameOut ? <GoHome /> : <DesignersOnly />;
-  if ((isPending || (signedIn && stitchOnly === null)) && guess) return <EditorShellSkeleton />;
+  if ((isPending || (signedIn && stitchOnly === null)) && guess) return <EditorFrame />;
   return <EditorApp />;
 }
 
@@ -42,7 +42,7 @@ function GoHome() {
   const router = useRouter();
   const home = useHomePath();
   useEffect(() => router.replace(home), [router, home]);
-  return <EditorShellSkeleton />;
+  return <EditorFrame />;
 }
 
 function DesignersOnly() {

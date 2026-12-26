@@ -1,12 +1,10 @@
 import { cx } from "./cx";
+import { Icon } from "./Icon";
 import { Menu, type MenuItem } from "./Menu";
 import s from "./source.module.css";
 
-export type SourceTone = "kit" | "stash" | "buy";
-
-/** Where something comes from, as a chip with a menu: plain (kit), tinted (stash), dashed (to buy). No `items`: just the chip. */
-export function SourceChip({ tone, label, items, title, testId }: { tone: SourceTone; label: string; items?: MenuItem[]; title?: string; testId?: string }) {
-  const look = cx(s.chip, s[tone]);
-  if (!items?.length) return <span className={look} title={title} data-testid={testId}>{label}</span>;
-  return <Menu className={look} title={title} items={items} testId={testId} label={<>{label}<span className={s.caret} aria-hidden>▾</span></>} />;
+/** Where something comes from ("From the kit"), said on the button that changes it. No `items`: only the words. `title`: what it asks, a phone's sheet has it as its title. */
+export function SourceChip({ label, items, title, size = "sm", testId }: { label: string; items?: MenuItem[]; title?: string; /** lg 48: touch. */ size?: "sm" | "lg"; testId?: string }) {
+  if (!items) return <span title={title} data-testid={testId}>{label}</span>;
+  return <Menu className={cx(s.chip, size === "lg" && s.lg)} title={title} of={title} items={items} disabled={!items.length} testId={testId} label={<>{label}<Icon name="down" size="sm" /></>} />;
 }

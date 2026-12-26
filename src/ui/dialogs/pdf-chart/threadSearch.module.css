@@ -33,25 +33,9 @@
 }
 .results {
   max-height: 200px;
+  margin: 0 -12px;
   overflow-y: auto;
-  border: 1px solid var(--line2);
-  border-radius: 6px;
 }
-.result {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 4px 8px;
-  background: none;
-  border: 0;
-  font: inherit;
-  font-size: 13px;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.result:hover,
 .closest:hover {
   background: var(--sel2);
 }
@@ -76,23 +60,4 @@
   width: 44px;
   height: 30px;
   padding: 0;
-}
-/* one line each: the rows not drawn stand in the list's padding (useWindowed) */
-.result b {
-  white-space: nowrap;
-}
-.result span {
-  color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.closest i,
-.result i {
-  flex: none;
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-  border: 1px solid rgba(0, 0, 0, 0.25);
 }

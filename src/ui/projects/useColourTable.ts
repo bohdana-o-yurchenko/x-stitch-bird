@@ -16,7 +16,7 @@ import { WANT_STEP, wantId, wantUnitOf, type WantUnit } from "@/core/stash/wants
 import { unpin } from "@/editor/orders";
 import type { Library } from "@/editor/library";
 import { useBuyStepper, type BuyStepper } from "../common/useBuyStepper";
-import type { MenuItem, SourceTone } from "../kit";
+import type { MenuItem } from "../kit";
 import { useConfirmFirst, type RowButton } from "../stash/useConfirmFirst";
 import { useOrders } from "../stash/useOrders";
 import { useWants } from "../stash/useWants";
@@ -61,7 +61,7 @@ export interface MaterialRow {
   /** Stitched with another colour: the one it stands in for. */
   insteadOf?: { code: string; undo?: () => void };
   needs: { main: string; sub?: string };
-  from: { tone: SourceTone; label: string; items?: MenuItem[]; sub?: string };
+  from: { label: string; items?: MenuItem[]; sub?: string };
   lines: { key: string; dot: DotKind; text: string; title?: string }[];
   note?: Note;
   orders?: string;
@@ -182,7 +182,6 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
       insteadOf: l.sub ? { code: n.code, undo: canEdit && mode !== "done" ? back : undefined } : undefined,
       needs: { main: amount ? q(amount) : "—", sub: inShop ? shop(inShop.unit, inShop.n) : undefined },
       from: {
-        tone: l.source === "kit" ? "kit" : "stash",
         label: l.source === "stash" ? t("fromStash") : extra ? t("fromKitMore") : t("fromKit"),
         sub: extra ? t("moreWanted", { a: q(l.want) }) : undefined,
         items,

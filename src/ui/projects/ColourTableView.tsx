@@ -28,7 +28,7 @@ function Row({ r, kind }: { r: MaterialRow; kind: "floss" | "beads" }) {
         <small className={s.under}>{r.needs.sub}</small>
       </td>
       <td>
-        <SourceChip tone={r.from.tone} label={r.from.label} items={r.from.items} title={t("from")} testId="from" />
+        <SourceChip label={r.from.label} items={r.from.items} title={t("from")} testId="from" />
         {r.from.sub && <small className={s.under}>{r.from.sub}</small>}
       </td>
       <td>

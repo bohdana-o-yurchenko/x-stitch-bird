@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { hrefOf, menu, tabRole, TAB_PAGES, type PageId } from "@/core/nav/pages";
 import { Link } from "@/i18n/navigation";
-import { AccountMenu, AccountSkeleton } from "../account/AccountButton";
+import { AccountMenu, AccountPlace } from "../account/AccountButton";
 import { SyncStatus } from "../common/SyncStatus";
 import { useEffect } from "react";
 import { homeOf, rememberBoth, setMode, useMode, useRoles, type Mode } from "../account/mode";
@@ -135,7 +135,7 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
       <SyncStatus />
       <PagesMenu />
       {pending
-        ? <AccountSkeleton />
+        ? <AccountPlace />
         : <AccountMenu user={user} signInOpen={signInOpen} setSignInOpen={setSignInOpen} beforeSignOut={beforeSignOut} onSignedIn={onSignedIn} returnTo={returnTo} />}
     </header>
   );

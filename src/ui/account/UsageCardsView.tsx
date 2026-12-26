@@ -5,7 +5,7 @@ import { PLAN_LIMITS } from "@/core/access/access";
 import { roomLevel } from "@/core/access/room";
 import type { RoomNow } from "../common/usage";
 import { cx, ui } from "../common/widgets";
-import { Card, formatDate } from "../kit";
+import { Card, formatDate, Meter } from "../kit";
 import s from "./accountPage.module.css";
 import { mb } from "@/core/text/bytes";
 
@@ -23,7 +23,6 @@ export function UsageCard({ usage }: { usage: RoomNow }) {
   const patternShare = Math.min(1, usage.patterns / usage.maxPatterns), spaceShare = Math.min(1, usage.bytes / usage.maxBytes);
   const time = usage.checked ? formatDate(usage.checked, "dateTime", locale, { year: false }) : "";
   const nearlyFull = roomLevel(patternShare) !== "ok" || roomLevel(spaceShare) !== "ok";
-  const width = (bytes: number) => `${Math.min(100, Math.max((bytes / usage.maxBytes) * 100, bytes ? 1 : 0))}%`;
   const spaceText = t("usageOfMb", { n: mb(usage.bytes), max: maxMb });
   return (
     <Card className={s.card} testId="account-space">
@@ -32,29 +31,9 @@ export function UsageCard({ usage }: { usage: RoomNow }) {
         <h2>{t("usageTitle")}</h2>
         <span className={cx(ui.hint, s.checked)} data-testid="account-space-checked">{usage.local ? t("usageLocal", { time }) : t("usageChecked", { time })}</span>
       </div>
-      <div className={s.meter} data-level={roomLevel(spaceShare)} data-testid="account-space-photos">
-        <div className={s.meterHead}>
-          <span>{t("usageSpace")}</span>
-          <span className={s.meterValue}>{spaceText}</span>
-        </div>
-        <div className={cx(s.meterTrack, s.meterSplit)} role="progressbar" aria-label={t("usageSpace")} aria-valuemin={0} aria-valuemax={usage.maxBytes} aria-valuenow={usage.bytes} aria-valuetext={spaceText}>
-          <div className={s.meterFill} style={{ width: width(refs) }} />
-          {files > 0 && <div className={cx(s.meterFill, s.meterFill2)} style={{ width: width(files) }} />}
-        </div>
-        <div className={s.legend}>
-          <span><i className={s.key} />{t("usageReferences", { n: mb(refs) })}</span>
-          <span><i className={cx(s.key, s.key2)} />{t("usageProjectFiles", { n: mb(files) })}</span>
-        </div>
-      </div>
-      <div className={s.meter} data-level={roomLevel(patternShare)} data-testid="account-space-patterns">
-        <div className={s.meterHead}>
-          <span>{t("usagePatterns")}</span>
-          <span className={s.meterValue}>{t("usageOf", { n: usage.patterns, max: usage.maxPatterns })}</span>
-        </div>
-        <div className={s.meterTrack} role="progressbar" aria-label={t("usagePatterns")} aria-valuemin={0} aria-valuemax={usage.maxPatterns} aria-valuenow={usage.patterns}>
-          <div className={s.meterFill} style={{ width: `${Math.max(patternShare * 100, usage.patterns ? 1.5 : 0)}%` }} />
-        </div>
-      </div>
+      <Meter testId="account-space-photos" label={t("usageSpace")} words="above" limit left={t("usageSpace")} right={spaceText} max={usage.maxBytes} value={usage.bytes}
+        split={[{ label: t("usageReferences", { n: mb(refs) }), value: refs }, { label: t("usageProjectFiles", { n: mb(files) }), value: files }]} />
+      <Meter testId="account-space-patterns" label={t("usagePatterns")} words="above" limit left={t("usagePatterns")} right={t("usageOf", { n: usage.patterns, max: usage.maxPatterns })} max={usage.maxPatterns} value={usage.patterns} />
       <p className={cx(ui.hint, nearlyFull && s.meterWarn)} data-testid="account-space-hint">
         {nearlyFull && <b>{t("usageNearlyFull")} </b>}
         {t("usageHint")}

@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { makerChoices } from "@/core/projects/projects";
 import { ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
-import { EmptyState } from "../common/EmptyState";
 import { ListHead, listSearchClass, ViewSwitch } from "../common/ListHead";
 import { frame } from "../common/pageFrame";
 import { TopCards } from "../common/Tiles";
@@ -13,7 +12,7 @@ import { QueueIntroSection } from "./QueueIntroSection";
 import { ProjectGroupsSection } from "./ProjectGroupsSection";
 import { FocusCardSection } from "./FocusCardSection";
 import { useProjectsList } from "./useProjectsList";
-import { Button, RowsSkeleton, Select, TileGridSkeleton } from "../kit";
+import { Button, Placeholder, Select, Waiting } from "../kit";
 import { SearchField } from "../common/SearchField";
 import { Async } from "../common/Async";
 
@@ -36,7 +35,7 @@ export default function ProjectsApp() {
         {!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
 
         {!ready ? (
-          <div aria-busy="true" data-testid="projects-loading">{view === "gallery" ? <TileGridSkeleton /> : <RowsSkeleton thumb={52} height={68} />}</div>
+          <div aria-busy="true" data-testid="projects-loading"><Waiting /></div>
         ) : (<>
         {focus.length > 0 && (
           <TopCards testId="focus">
@@ -47,13 +46,13 @@ export default function ProjectsApp() {
         <QueueIntroSection />
 
         {list && !list.length ? (
-          <EmptyState testId="projects-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
+          <Placeholder testId="projects-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
             {canEdit && (
               <div className={frame.emptyButtons}>
                 <Button variant="primary" onClick={() => setAdding({})} testId="project-add">{t("add")}</Button>
               </div>
             )}
-          </EmptyState>
+          </Placeholder>
         ) : (
           <section>
             {/* as My designs' head: the title and how many, search, the order, the view, what's beside, + New */}
@@ -67,9 +66,8 @@ export default function ProjectsApp() {
               <ViewSwitch value={view} onChange={setView} label={t("view")} labels={{ gallery: t("view_gallery"), list: t("view_list") }} testId="projects-view" />
               {newMenu && <span data-testid="project-add">{newMenu}</span>}
             </ListHead>
-            <Async data={list && shown} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachable")}
-              skeleton={view === "gallery" ? <TileGridSkeleton /> : <RowsSkeleton thumb={52} height={68} />}>
-              {(shown) => (q && !shown.length ? <EmptyState title={t("noMatch")} />
+            <Async data={list && shown} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachable")} size="md">
+              {(shown) => (q && !shown.length ? <Placeholder size="sm" title={t("noMatch")} />
                 : <ProjectGroupsSection lib={lib} list={shown} plans={plans} patternOf={patternOf} patterns={patterns} stash={stashList} view={view} by={by} canEdit={canEdit} onNotice={setNotice} />)}
             </Async>
           </section>

@@ -1,0 +1,216 @@
+/* Choosing one of many (PickList.tsx), and the list under a field (PickField.tsx). */
+.menu,
+.under {
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: var(--radius-float);
+  background: var(--float);
+  box-shadow: var(--shadow-float);
+}
+.menu {
+  width: 320px;
+  max-width: 100%;
+}
+.search {
+  display: grid;
+  padding-bottom: 8px;
+}
+.place {
+  position: relative;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: var(--control-md);
+  padding: 2px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ink);
+  font: var(--type-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.row:hover,
+.active {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.row:active {
+  background: color-mix(in srgb, var(--ink) 15%, transparent);
+  transition-duration: 0s;
+}
+.row:focus-visible {
+  outline-offset: -2px;
+}
+.on,
+.on:hover {
+  background: var(--sel);
+}
+.words {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.words b {
+  font-weight: 600;
+}
+.words small {
+  display: block;
+  color: var(--muted);
+  font: var(--type-note);
+  line-height: 1.25;
+}
+.note {
+  flex: none;
+  color: var(--muted);
+  font: var(--type-note);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.note.strong,
+.words small.strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.level {
+  flex: none;
+}
+.tick {
+  flex: none;
+  margin-left: auto;
+  color: var(--accent);
+}
+.picture {
+  flex: none;
+  width: 32px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.create,
+.create > svg {
+  color: var(--accent);
+}
+.sep {
+  height: 1px;
+  margin: 6px 10px;
+  background: var(--l1);
+}
+.none {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  color: var(--muted);
+  font: var(--type-body);
+}
+.sign {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sel);
+  color: var(--accent);
+}
+
+/* in a dialog, in a sheet */
+.plain .row {
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 12px;
+  border-radius: 10px;
+}
+.plain .two {
+  min-height: 52px;
+}
+/* the editor's side panel */
+.sm .row {
+  min-height: var(--control-md);
+  padding: 2px 10px;
+}
+.metered .level {
+  width: 32px;
+}
+.metered .note {
+  width: 110px;
+}
+
+/* in the material panel: in line with the words over it */
+.match .row {
+  gap: 10px;
+  width: calc(100% + 20px);
+  min-height: 48px;
+  margin: 0 -10px;
+  border-radius: 10px;
+}
+
+/* touch */
+.lg .row {
+  min-height: var(--control-lg);
+  padding-inline: 16px;
+}
+.lg.menu {
+  width: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.lg.menu .row {
+  border-radius: 0;
+}
+.lg.menu .search {
+  padding: 0 16px 8px;
+}
+.lg.plain .row {
+  min-height: 56px;
+  padding-inline: 12px;
+}
+.lg.plain .two {
+  min-height: 64px;
+}
+.lg.metered .level {
+  width: auto;
+}
+
+/* drawn in part: every row the same height, a long name cut (whole in its hint) */
+.oneHeight .words > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* over the row's end, there with the pointer or the focus, or when it is chosen */
+.tools {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+}
+.place:hover .tools,
+.place:focus-within .tools,
+.on + .tools {
+  opacity: 1;
+}
+.place:has(.tools) .row {
+  padding-right: 76px;
+}
+
+/* a field with its list under it: as wide as its place, unless its page says otherwise */
+:where(.field) {
+  width: 100%;
+}
+.under {
+  z-index: 86;
+  overflow-y: auto;
+}

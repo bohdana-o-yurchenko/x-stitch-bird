@@ -19,7 +19,7 @@ import { LineInkPicker } from "./LineInkPicker";
 import type { KeyEntryFormVM } from "./useKeyEntryForm";
 import s from "./keyEntry.module.css";
 import { HelpLink } from "../../common/HelpLink";
-import { Button, Icon, IconButton, Select, Tabs, tabsClass } from "../../kit";
+import { Button, Icon, IconButton, Notice, Select, Tabs, tabsClass } from "../../kit";
 
 // each stitch-type card shows that stitch in the chosen colour (grey until one is picked)
 const stitchSample = (st: StitchTypeId, colour: ColorEntry | undefined): PaletteSlot =>
@@ -170,7 +170,7 @@ export function KeyEntryView({
             <span className={ui.hint}>{d.t === "combo" ? t("chooseFlossBead") : d.t === "special" && !special ? t("chooseSpecial") : t("chooseBlend")}</span>
           )}
         </div>
-        {repeats !== null && <div className={ui.warn}>{t.rich("duplicate", { entry: repeats, b: (c) => <b>{c}</b> })}</div>}
+        {repeats !== null && <Notice size="sm">{t.rich("duplicate", { entry: repeats, b: (c) => <b>{c}</b> })}</Notice>}
       </div>
 
       <div className={s.formFoot}>

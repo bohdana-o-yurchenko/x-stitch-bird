@@ -5,10 +5,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { FABRIC_TYPES, fabricEntry, fabricName, type Fabric, type FabricType } from "@/core/fabrics/fabrics";
 import { pickedCount } from "@/core/fabrics/pick";
 import { useWindowed } from "../hooks/useWindowed";
-import { RowsSkeleton, Select, Swatch, Tabs } from "../kit";
+import { PickList, Select, Swatch, Tabs, Waiting } from "../kit";
 import { SearchField } from "./SearchField";
 import { Async } from "./Async";
-import { cx, ui } from "./widgets";
+import { ui } from "./widgets";
 import s from "./fabricPicker.module.css";
 
 interface FabricPickerProps {
@@ -25,7 +25,7 @@ interface FabricPickerProps {
   query: string;
   onQuery: (query: string) => void;
   picked: Fabric | null;
-  /** The fabric in use now: marked in the list. */
+  /** The fabric in use now: marked in the list until another is picked. */
   current?: string;
   onPicked: (f: Fabric) => void;
   /** Evenweave and linen: stitched over one thread or two. */
@@ -39,25 +39,15 @@ type ListProps = Pick<FabricPickerProps, "items" | "picked" | "current" | "onPic
 function FabricList({ items, picked, current, onPicked }: ListProps) {
   const t = useTranslations("fabricsPage");
   const locale = useLocale();
-  const list = useRef<HTMLUListElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const ids = useMemo(() => items.map((f) => f.id), [items]);
   const { from, to, padding } = useWindowed(list, ids, "fabrics");
   return (
-    <div className={s.list}>
-      <ul ref={list} style={padding} role="listbox" aria-label={t("pickTitle")} data-testid="fabric-pick-list">
-        {items.slice(from, to).map((f) => (
-          <li key={f.id}>
-            <button type="button" role="option" aria-selected={picked?.id === f.id} className={cx(s.row, picked?.id === f.id && s.on, current === f.id && s.current)} onClick={() => onPicked(f)}>
-              <Swatch hex={fabricEntry(f).hex} unknown={!f.look} />
-              <span className={s.text}>
-                <b title={fabricName(f, locale)}>{fabricName(f, locale)}</b>
-                <small>{[t(`type_${f.type}`), f.own ? t("yours") : null].filter(Boolean).join(" · ")}</small>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <PickList className={s.list} label={t("pickTitle")} testId="fabric-pick-list" list={{ ref: list, style: padding }} chosen={picked?.id ?? current} onPick={(id) => onPicked(items.find((f) => f.id === id)!)}
+      rows={items.slice(from, to).map((f) => ({
+        id: f.id, code: fabricName(f, locale), sub: [t(`type_${f.type}`), f.own ? t("yours") : null].filter(Boolean).join(" · "),
+        sample: <Swatch size="row" cloth hex={fabricEntry(f).hex} unknown={!f.look} />,
+      }))} />
   );
 }
 
@@ -80,7 +70,7 @@ export function FabricPicker({ items, failed, retry, makers, maker, onMaker, typ
           {FABRIC_TYPES.map((x) => <option key={x} value={x}>{t(`type_${x}`)}</option>)}
         </Select>
       </div>
-      <Async data={failed ? undefined : items} failed={failed} fallback={items} errorTitle={tt("unreachable")} onRetry={retry} skeleton={<RowsSkeleton rows={6} thumb={28} height={45} />}>
+      <Async data={failed ? undefined : items} failed={failed} fallback={items} errorTitle={tt("unreachable")} onRetry={retry} waiting={<Waiting height={270} />}>
         {(shown) => <FabricList items={shown} picked={picked} current={current} onPicked={onPicked} />}
       </Async>
       {picked && !aida && (

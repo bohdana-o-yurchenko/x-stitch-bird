@@ -7,10 +7,9 @@ import { makerChoices, type Project } from "@/core/projects/projects";
 import { Link, useRouter } from "@/i18n/navigation";
 import { attachPatternFile, setPhoto } from "@/editor/projectEdits";
 import { Async } from "../common/Async";
-import { EmptyState } from "../common/EmptyState";
 import { showToast } from "../common/PageToast";
 import { showRoom } from "../common/RoomDialog";
-import { Button, Card, Modal, Tag } from "../kit";
+import { Button, Card, Modal, Placeholder, Tag } from "../kit";
 import { NewProjectDialog } from "../projects/NewProjectDialog";
 import { readProgressFile } from "../projects/progressFile";
 import { keepProjectPhoto } from "../projects/projectPhoto";
@@ -36,15 +35,13 @@ export function ReceivedScreen() {
   if (!list.allowed) return null;
   return (
     <section className={s.screen} data-testid="received-page">
-      <Async data={got} failed={false} skeleton={<><CardSkeletons /></>} isEmpty={(l) => !l.length}
-        empty={<EmptyState testId="received-empty" title={t("receivedNone")} hint={t("receivedNoneHint")}><Link href="/projects" className={s.backLink}>{t("toProjects")}</Link></EmptyState>}>
+      <Async data={got} failed={false} isEmpty={(l) => !l.length}
+        empty={<Placeholder testId="received-empty" title={t("receivedNone")} hint={t("receivedNoneHint")}><Link href="/projects" className={s.backLink}>{t("toProjects")}</Link></Placeholder>}>
         {(files) => <>{files.map((r, i) => <FileCard key={`${r.file.name}${i}`} r={r} list={list} />)}</>}
       </Async>
     </section>
   );
 }
-
-const CardSkeletons = () => <div aria-busy="true" className={s.screen}><Card title={"…"}>{" "}</Card></div>;
 
 type List = ReturnType<typeof useProjectsList>;
 

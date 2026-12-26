@@ -39,7 +39,7 @@ export function InfoFieldsView({ meta, m, set, commit }: InfoFieldsVM) {
       </div>
       <div className={sideStyles.group}>
         {/* the app's own fields, folded unless something's in them */}
-        <Disclosure summary={t("dialogs.infoOwn")} defaultOpen={own.some((f) => !!meta[f.id])}>
+        <Disclosure label={t("dialogs.infoOwn")} defaultOpen={own.some((f) => !!meta[f.id])}>
           <p className={s.prowNote} style={{ margin: "0 0 4px" }}>{t("dialogs.infoOwnHint")}</p>
           <div className={s.infoFields}>{own.map(field)}</div>
         </Disclosure>

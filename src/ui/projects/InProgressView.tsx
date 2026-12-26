@@ -5,8 +5,8 @@ import type { Project } from "@/core/projects/projects";
 import { Link } from "@/i18n/navigation";
 import { ui } from "../common/widgets";
 import { projectHref } from "./projectHref";
+import { Meter } from "../kit";
 import { percent } from "./progressFormat";
-import { projectStyles as shared } from "../common/projectStyles";
 
 /** A project in progress now: its name, a bar and the percent. */
 export function InProgressView({ p, share }: { p: Project; share: number | null }) {
@@ -14,7 +14,7 @@ export function InProgressView({ p, share }: { p: Project; share: number | null 
   return (
     <li>
       <Link href={projectHref(p)}>{p.name}</Link>
-      <span className={shared.progressBar}><span style={{ width: `${Math.min(100, (share ?? 0) * 100)}%` }} /></span>
+      <Meter label={p.name} value={Math.round((share ?? 0) * 100)} />
       <span className={ui.hint}>{share !== null ? percent(share, locale) : "—"}</span>
     </li>
   );

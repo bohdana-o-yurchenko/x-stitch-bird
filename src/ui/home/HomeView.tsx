@@ -5,12 +5,11 @@ import { useTranslations } from "next-intl";
 import { byDesigner, type DesignSort } from "@/core/pattern/designList";
 import type { PatternSummary } from "@/editor/types";
 import { Async } from "../common/Async";
-import { EmptyState } from "../common/EmptyState";
 import { ListHead, listSearchClass, ViewSwitch } from "../common/ListHead";
 import { listRowsClass } from "../common/ListRow";
 import { TopCards } from "../common/Tiles";
 import { frame } from "../common/pageFrame";
-import { Button, Card, cx, RowsSkeleton, Select, TileGridSkeleton } from "../kit";
+import { Button, Card, Notice, Placeholder, Select, Waiting } from "../kit";
 import { SearchField } from "../common/SearchField";
 import { HomeFooter } from "./HomeHeader";
 import type { HomePageVM } from "./useHomePage";
@@ -30,9 +29,8 @@ export function HomeView({ answered, items, onTop, nothing, shown, onlyHere, mov
   const t = useTranslations("home");
   const tAll = useTranslations();
   const q = query.trim();
-  const waiting = view === "gallery" ? <TileGridSkeleton /> : <RowsSkeleton thumb={52} height={68} />;
   // the cards on top come from the list: until it answers, only its place
-  if (!answered) return <div className={frame.page}><main className={frame.main} aria-busy="true">{waiting}</main></div>;
+  if (!answered) return <div className={frame.page}><main className={frame.main} aria-busy="true"><Waiting /></main></div>;
   return (
     <div className={frame.page}>
 
@@ -41,9 +39,9 @@ export function HomeView({ answered, items, onTop, nothing, shown, onlyHere, mov
         {onTop.length > 0 && <TopCards>{onTop.map(topCard)}</TopCards>}
 
         {nothing ? (
-          <EmptyState testId="home-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
+          <Placeholder testId="home-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
             {emptyActions}
-          </EmptyState>
+          </Placeholder>
         ) : (
           <section>
             {/* as Projects' head (SPEC §15.83): the title and how many, search, the order, the view, what's beside, + New */}
@@ -57,17 +55,13 @@ export function HomeView({ answered, items, onTop, nothing, shown, onlyHere, mov
               <ViewSwitch value={view} onChange={setView} label={t("view")} labels={{ gallery: t("viewGallery"), list: t("viewList") }} testId="home-view" />
               {newMenu}
             </ListHead>
-            <Async data={items} failed={failed} onRetry={retry} errorTitle={t("listFailed")}
-              skeleton={waiting}>
+            <Async data={items} failed={failed} onRetry={retry} errorTitle={t("listFailed")} size="md">
               {() => (<>
               {/* this browser's ones, to move: with the list, not pushing it down after */}
               {onlyHere.length > 0 && (
-                <div className={cx(s.banner, s.listNote)} data-testid="home-move">
-                  <p>{full ? t("accountFull", { max: full }) : t("onlyHere", { count: onlyHere.length })}</p>
-                  <Button variant="primary" size="sm" disabled={!!moving} onClick={() => void move()}>
-                    {moving ? t("moving", { done: moving.done, count: moving.count }) : t("move")}
-                  </Button>
-                </div>
+                <Notice className={s.listNote} testId="home-move" action={<Button variant="primary" busy={!!moving} onClick={() => void move()}>{moving ? t("moving", { done: moving.done, count: moving.count }) : t("move")}</Button>}>
+                  {full ? t("accountFull", { max: full }) : t("onlyHere", { count: onlyHere.length })}
+                </Notice>
               )}
               <div className={s.groups}>
                 {(sort === "designer" ? byDesigner(shown, t("noDesigner")) : [{ key: "", title: null, items: shown }]).map((g) => {
@@ -79,7 +73,7 @@ export function HomeView({ answered, items, onTop, nothing, shown, onlyHere, mov
               </div>
             </>)}
             </Async>
-            {q && !shown.length && <EmptyState title={t("noMatch")} />}
+            {q && !shown.length && <Placeholder size="sm" title={t("noMatch")} />}
           </section>
         )}
       </main>

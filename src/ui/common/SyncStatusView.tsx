@@ -6,7 +6,7 @@ import type { SyncStatus as Status } from "@/editor/sync/engine";
 import type { BackfillState } from "@/editor/sync/backfill";
 import type { OfflineCopy } from "../install/offline";
 import { Modal } from "./widgets";
-import { Button, cx, IconButton, Popover, Progress, type IconName } from "../kit";
+import { Button, cx, IconButton, type IconName, Meter, Popover } from "../kit";
 import { downloading, loadingLabel, saving } from "./syncWords";
 import s from "./sync.module.css";
 
@@ -15,10 +15,10 @@ export function SaveBarView({ copy, down, loading }: { copy: OfflineCopy; down: 
   const t = useTranslations("sync");
   if (saving(copy)) {
     const label = t(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total });
-    return <Progress size="sm" value={copy.done} max={copy.total} label={label} className={s.under} testId="app-save-bar" />;
+    return <Meter progress size="thin" value={copy.done} max={copy.total} label={label} className={s.under} testId="app-save-bar" />;
   }
-  if (loading) return <Progress size="sm" value={loading.done} max={loading.total ?? 0} label={loadingLabel(t, loading)} className={s.under} testId="loading-bar" />;
-  if (down && downloading(down)) return <Progress size="sm" value={down.done} max={down.total} label={t("downloading", { done: down.done, total: down.total })} className={s.under} testId="backfill-bar" />;
+  if (loading) return <Meter progress size="thin" value={loading.done} max={loading.total ?? 0} label={loadingLabel(t, loading)} className={s.under} testId="loading-bar" />;
+  if (down && downloading(down)) return <Meter progress size="thin" value={down.done} max={down.total} label={t("downloading", { done: down.done, total: down.total })} className={s.under} testId="backfill-bar" />;
   return null;
 }
 

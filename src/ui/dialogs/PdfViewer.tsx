@@ -6,7 +6,7 @@ import type { SampleBox } from "@/core/formats/pdfChart/read";
 import { renderPdfPage } from "@/platform/pdf";
 
 import s from "./pdfViewer.module.css";
-import { AsyncView, Button, IconButton, Select, Skeleton } from "../kit";
+import { AsyncView, Button, IconButton, Select, Waiting } from "../kit";
 
 /** Long side of a drawn page: sharp enough to read a key's small print zoomed in. */
 const SIDE = 2600;
@@ -104,7 +104,7 @@ export function PdfViewer({ file, sizes, start, focus, row, kept, onLeave }: {
       </div>
       <div className={s.scroller} ref={scroller} onScroll={keep}>
         <div className={s.sheet} style={{ width: `${zoom * 100}%`, aspectRatio: `${size.w} / ${size.h}` }}>
-          <AsyncView data={urls[page]} failed={failed} errorTitle={t("pageFailed")} skeleton={<Skeleton width="100%" height="100%" />} className={s.pageImage}>
+          <AsyncView data={urls[page]} failed={failed} errorTitle={t("pageFailed")} waiting={<Waiting height="100%" />} className={s.pageImage}>
             {/* eslint-disable-next-line @next/next/no-img-element -- a page drawn here, as an object URL */}
             {(src) => <img src={src} alt={t("pageOf", { page: page + 1, pages })} draggable={false} />}
           </AsyncView>

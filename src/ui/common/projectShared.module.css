@@ -17,19 +17,6 @@
   margin-top: 10px;
   max-width: 460px;
 }
-.progressBar {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--line);
-  overflow: hidden;
-}
-.progressBar span {
-  display: block;
-  height: 100%;
-  min-width: 2px;
-  border-radius: 3px;
-  background: var(--accent);
-}
 .progressText {
   margin: 0;
   font-size: 14px;
@@ -121,48 +108,10 @@
   margin-left: auto;
 }
 /* ——— SPEC §15.77 ——— */
-/* edited where it shows: looks like text, a pencil on hover */
-.inline {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: text;
-  overflow-wrap: anywhere;
-}
-.inline svg {
-  flex: none;
-  color: var(--muted);
-  opacity: 0;
-  transition: opacity var(--dur-fast);
-}
-.inline:hover svg,
-.inline:focus-visible svg {
-  opacity: 1;
-}
-.inlineEmpty {
-  color: var(--muted);
-}
-/* opens a dialog, not a field: a pointer */
-.opens {
-  cursor: pointer;
-}
-.inlineInput {
-  width: 100%;
-}
 /* a started project's progress, first */
 .progressBig {
   max-width: none;
   margin-top: 0;
-}
-.progressBig .progressBar {
-  height: 10px;
 }
 .progressBig .progressText {
   font-size: 16px;

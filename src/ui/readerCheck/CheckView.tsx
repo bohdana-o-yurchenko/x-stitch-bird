@@ -44,7 +44,7 @@ export function CheckView({
         {/* the account's trouble: over the page, under its bar (nothing pushed down); this browser's checks go on under it */}
         <div className={s.banner}>
           <AsyncView data={problem ? null : true} failed={!!problem} fallback={false} errorTitle={t(problem === "full" ? "accountFull" : "accountDown")}
-            onRetry={problem === "down" ? retry : undefined} retryLabel={tc("tryAgain")} errorTestId="check-problem" skeleton={null}>
+            onRetry={problem === "down" ? retry : undefined} retryLabel={tc("tryAgain")} errorTestId="check-problem" waiting={null}>
             {() => null}
           </AsyncView>
         </div>

@@ -11,7 +11,7 @@ import s from "./stockRow.module.css";
 type Just = { n: number; key: string; text: string } | null;
 
 function MeterCell({ meter }: { meter: Meter }) {
-  return <StockMeter parts={meter.parts} line1={<span title={meter.line1}>{meter.line1}</span>} line2={meter.line2 ? <span title={meter.line2}>{meter.line2}</span> : undefined} className={cx(s.meter, meter.parts ? s.barred : undefined)} testId="stock-meter" />;
+  return <StockMeter look="words" label={meter.line1} parts={meter.parts} left={meter.line1} right={meter.line2} className={s.meter} testId="stock-meter" />;
 }
 
 /** The sign and, on pointing at the control, the amounts it takes or adds. Its place is kept, so nothing moves. */

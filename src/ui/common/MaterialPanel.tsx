@@ -6,27 +6,19 @@ import { useCopyCode } from "./useCopyCode";
 import { cx } from "./widgets";
 import { useChoice } from "../hooks/useChoice";
 import s from "./materialPanel.module.css";
-import { exitMs, IconButton, motion } from "../kit";
+import { Disclosure, exitMs, IconButton, motion } from "../kit";
 import { panelStyles } from "./materialsStyles";
 
 /**
  * What's good to know but not the main thing (SPEC §15.79): a colour's equivalents, shades and similar ones (a fabric's
- * look and other colours) — folded under one line, closed at first; open or closed is kept in this browser. Opening
- * and closing slide, as the series under a brand do.
+ * look and other colours) — folded under one line, closed at first; open or closed is kept in this browser.
  */
-export function MoreFold({ title, testId, children }: { title: string; testId?: string; children: React.ReactNode }) {
+export function MaterialMore({ title, testId, children }: { title: string; testId: string; children: ReactNode }) {
   const [open, setOpen] = useChoice("colourMore", ["closed", "open"] as const, "closed");
-  const on = open === "open";
   return (
-    <section className={cx(panelStyles.section, s.more)} data-testid={testId}>
-      <button type="button" className={s.moreHead} aria-expanded={on} onClick={() => setOpen(on ? "closed" : "open")} data-testid={testId ? `${testId}-toggle` : undefined}>
-        <span className={cx(s.moreArrow, on && s.moreArrowOn)} aria-hidden>▸</span>
-        {title}
-      </button>
-      <div className={cx(s.moreFold, on && s.moreFoldOpen)} inert={!on}>
-        <div className={panelStyles.moreBody}>{children}</div>
-      </div>
-    </section>
+    <Disclosure look="bold" label={title} open={open === "open"} onToggle={(on) => setOpen(on ? "open" : "closed")} className={panelStyles.section} testId={testId}>
+      <div className={panelStyles.moreBody}>{children}</div>
+    </Disclosure>
   );
 }
 

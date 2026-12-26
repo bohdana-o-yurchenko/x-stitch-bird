@@ -7,7 +7,7 @@ import { EDITOR, Link } from "@/i18n/navigation";
 import { Async } from "./Async";
 import { ui } from "./widgets";
 import { panelStyles } from "./materialsStyles";
-import { Preview, RowsSkeleton } from "../kit";
+import { Preview, Waiting } from "../kit";
 
 /** The designs a material's panel lists (null: not read yet); `instead`: what's shown in their place (its projects). */
 export function UsesList({ title, items, empty, preview, testId, instead }: {
@@ -23,7 +23,7 @@ export function UsesList({ title, items, empty, preview, testId, instead }: {
     <section className={panelStyles.section} data-testid={testId}>
       <h3>{title}</h3>
       {instead ? instead : (
-        <Async data={items} skeleton={<RowsSkeleton rows={3} thumb={44} height={56} />}
+        <Async data={items} waiting={<Waiting size="sm" height={168} />}
           isEmpty={(l) => !l.length} empty={<p className={ui.hint}>{empty}</p>}>
           {(patterns) => <ul className={panelStyles.patterns}>{patterns.map((p) => <UsesRow key={p.id} p={p} preview={preview} />)}</ul>}
         </Async>

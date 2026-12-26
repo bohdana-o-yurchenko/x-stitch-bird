@@ -10,7 +10,7 @@ import { BrandField } from "../common/BrandField";
 import { CountSelect } from "../common/base";
 import { DateField } from "../common/DateField";
 import { cx, ui } from "../common/widgets";
-import { Button, buttonClass, Card, Field, formatDate, formatNumber, Menu, NumberField, TextField } from "../kit";
+import { Button, buttonClass, Card, Field, formatDate, formatNumber, Menu, Notice, NumberField, TextField } from "../kit";
 import { ColourRows } from "./ColourRows";
 import type { NewProjectVM } from "./useNewProject";
 import { projectStyles as shared } from "../common/projectStyles";
@@ -89,7 +89,7 @@ export function NewProjectAboutView({ makers, picture, fabricPicker, picked, att
             </Field>
           )}
         </div>
-        {notice && <p className={ui.warn} role="alert">{notice}</p>}
+        {notice && <Notice size="sm" alert>{notice}</Notice>}
 
         <div className={shared.npCards}>
           {card("fabric", sources.fabric === "stash" && manual ? (

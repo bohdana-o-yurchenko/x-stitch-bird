@@ -37,7 +37,7 @@ export function useProjectsList() {
   }, [patterns, canEdit]);
 
   // what's on top (in focus, what each lacks) comes from the list and the plan: until both are known, the page is one
-  // skeleton — then all of it at once, nothing pushed down after (B65)
+  // place — then all of it at once, nothing pushed down after (B65)
   const ready = !!projects.failed || (!!projects.items && (!!plan || !!stash.failed));
   // back from a project: where the list was scrolled (B40)
   useKeptScroll(allowed && ready, !!plan || !!projects.failed);

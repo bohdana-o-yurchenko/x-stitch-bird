@@ -9,9 +9,8 @@ import { SourcePick } from "../common/SourcePick";
 import { Modal, ui } from "../common/widgets";
 import { projectStyles as shared } from "../common/projectStyles";
 import s from "./materials.module.css";
-import { Button, Card, Field, NumberField } from "../kit";
+import { Button, Card, Field, NumberField, Placeholder } from "../kit";
 import { ColourRows } from "./ColourRows";
-import { EmptyState } from "../common/EmptyState";
 import { ReadinessStrip } from "../common/ReadinessStrip";
 import type { useMaterials } from "./useMaterials";
 
@@ -26,7 +25,6 @@ function SourceSwitch({ pp, c, canEdit, onSource }: { pp: ProjectPlan; c: Catego
     <SourcePick testId={`source-${c}`} what={t(`cat_${c}`)} own={c === "fabric" && !!p.fabric.base} value={c === "fabric" ? p.fabric.from : p.sources[c]} disabled={!canEdit} onChange={(v) => onSource(c, v)} />
   );
 }
-
 
 export function MaterialsView({ pp, canEdit, m, fabricLine, renderTable, extras, tools, dialogs, onStart, onKitted }: {
   pp: ProjectPlan;
@@ -57,7 +55,7 @@ export function MaterialsView({ pp, canEdit, m, fabricLine, renderTable, extras,
       )}
       {buying && p.status === "wish" && <p className={s.wishNote} data-testid="wish-note">{t("wishBuyHint")}</p>}
       <div className={s.materials}>
-        {m.nothing && <EmptyState testId="nothing-to-buy" title={t("allSetAllTitle")} hint={t("allSetHint")} />}
+        {m.nothing && <Placeholder art="sleep" testId="nothing-to-buy" title={t("allSetAllTitle")} hint={t("allSetHint")} />}
         {pp.fabric && (!buying || has.fabric) && (
           <Card title={t("cat_fabric")} testId="project-fabric" flush={!(manual && pp.fabric.source === "kit" && !pp.fabric.need.w && !isChanged(p))} actions={<SourceSwitch pp={pp} c="fabric" canEdit={canEdit} onSource={onSource} />}>
             {manual && pp.fabric.source === "kit" && !pp.fabric.need.w && !isChanged(p) ? <p className={ui.hint}>{t("allFromKit")}</p> : fabricLine}
@@ -88,7 +86,6 @@ export function MaterialsView({ pp, canEdit, m, fabricLine, renderTable, extras,
     </div>
   );
 }
-
 
 /** One or a few colours of a kit's taken from the stash instead (typed: code and amount). */
 export function TakeDialogView({ kind, own, onSave, onClose }: { kind: "floss" | "beads"; own: readonly CustomColor[]; onSave: (found: (ThreadNeed | BeadNeed)[]) => void; onClose: () => void }) {

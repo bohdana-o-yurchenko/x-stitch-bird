@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { MOBILE_SCREENS } from "@/core/nav/formFactor";
-import { Bird } from "../common/EmptyState";
 import { Placeholder } from "../kit";
 import s from "./soon.module.css";
 
@@ -15,7 +14,7 @@ export function MobileSoon({ className }: { className?: string }) {
   const t = useTranslations("mobile");
   return (
     <main className={`${s.soon} ${className ?? ""}`}>
-      <Placeholder art={<Bird />} title={t("soonTitle")} hint={t("soonBody")} testId="mobile-soon">
+      <Placeholder heading="h1" art="gift" title={t("soonTitle")} hint={t("soonBody")} testId="mobile-soon">
         <span className={s.links}>
           <Link href="/support">{t("soonSupport")}</Link>
           <Link href="/privacy">{t("soonPrivacy")}</Link>

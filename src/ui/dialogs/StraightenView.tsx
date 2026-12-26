@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { HelpLink } from "../common/HelpLink";
 import { ui } from "../common/widgets";
-import { AsyncView, Button, Loading, NumberField } from "../kit";
+import { AsyncView, Button, Notice, NumberField, Waiting } from "../kit";
 import s from "./straighten.module.css";
 import type { StraightenVM } from "./useStraighten";
 
@@ -26,7 +26,7 @@ export function StraightenView({ img, area, canvas, size, corners, cols, setCols
         </div>
         <div ref={area} className={s.area}>
           {/* the canvas is the content; while the photo is read, its words over the canvas */}
-          <AsyncView data={img} skeleton={<Loading className={s.loading}>{t("loading")}</Loading>}>{() => null}</AsyncView>
+          <AsyncView data={img} waiting={<Waiting className={s.loading} label={t("loading")} />}>{() => null}</AsyncView>
           <canvas ref={canvas} style={{ width: size.w, height: size.h }} onPointerDown={down} onPointerMove={hover} data-testid="straighten-canvas" />
         </div>
         <div className={s.foot}>
@@ -42,7 +42,7 @@ export function StraightenView({ img, area, canvas, size, corners, cols, setCols
             {num(t("row"), row, setRow, -999)}
           </span>
           <span className={s.spacer} />
-          {!valid && corners && <span className={s.warn}>{t("crossed")}</span>}
+          {!valid && corners && <Notice size="sm">{t("crossed")}</Notice>}
           <Button size="sm" onClick={reset}>{t("reset")}</Button>
           <Button onClick={onClose}>{t("cancel")}</Button>
           <Button variant="primary" disabled={!valid || busy || !img} onClick={() => void apply()}>{busy ? t("working") : t("apply")}</Button>

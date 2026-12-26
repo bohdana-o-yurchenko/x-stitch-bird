@@ -6,6 +6,7 @@ import { closeness, type Closeness, type Match, type similar as similarIn } from
 import { cx, ui } from "../common/widgets";
 import s from "./colourPanel.module.css";
 import { MatchMeter, Swatch } from "../kit";
+import { MATCH_LEVEL } from "../common/matchLevel";
 import { shownName } from "@/core/labels/colourLabel";
 import { panelStyles } from "../common/materialsStyles";
 
@@ -29,9 +30,8 @@ export function ColourFactsView({ e, facts, copied, onCopyHex }: { e: ColorEntry
 export function ColourMoreView({ e, others, ladder, similar, onPick }: { e: ColorEntry; others: Match[]; ladder: readonly ColorEntry[]; similar: ReturnType<typeof similarIn>; onPick: (e: ColorEntry) => void }) {
   const t = useTranslations("threadsPage");
   const bead = e.kind === "bead";
-  const LEVEL = { veryClose: 3, close: 2, rough: 1 } as const;
   /** How close a colour is: a meter, its words in the tooltip. */
-  const near = (how: Closeness | "chart") => <MatchMeter level={how === "chart" ? "chart" : LEVEL[how]} label={how === "chart" ? t("how_chart") : t(`close_${how}`)} />;
+  const near = (how: Closeness | "chart") => <MatchMeter level={how === "chart" ? "chart" : MATCH_LEVEL[how]} label={how === "chart" ? t("how_chart") : t(`close_${how}`)} />;
   const chip = (x: ColorEntry, tag?: React.ReactNode) => (
     <button key={x.id} type="button" className={panelStyles.chip} onClick={() => onPick(x)} title={`${x.brand} ${x.code} — ${x.name}`}>
       <Swatch size="sm" hex={x.hex} round={x.kind === "bead"} />
