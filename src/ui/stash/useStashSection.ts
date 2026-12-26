@@ -9,6 +9,8 @@ import { usePlan } from "../projects/useProjects";
 import { useStash } from "./useStash";
 import { useStashSteps } from "./useStashSteps";
 import { showToast } from "../common/PageToast";
+import { useAccountUser } from "../account/useAccountUser";
+import { useRoleKnown } from "../account/useRole";
 
 /** An entry taken out of the stash with no question: the toast says so, and Undo puts it back as it was. */
 function useTakeOut() {
@@ -34,11 +36,16 @@ export function useStashShort() {
   return (entries: StashItem[]) => (!entries.length ? null : entries[0]!.what === "fabric" ? piecesHere(entries.filter((i) => !i.ordered).length) : entries.map(amount).join(" · "));
 }
 
-/** What "My stash" in a panel reads: the stash and its plan, what's here of one colour or fabric, whether it may be changed. */
+/**
+ * What "My stash" in a panel reads: the stash and its plan, what's here of one colour or fabric, whether it may be changed.
+ * `waiting`: signed in, the role not known yet — taken as stitching, as the list's head does, so what is under the
+ * section doesn't jump when the answer comes.
+ */
 export function useStashSection(refId: string) {
   const { items, level, failed } = useStash();
   const plan = usePlan();
-  return { items, level, failed, plan, amount: useAmount(), canEdit: level === "use", mine: stashOf(items, refId), reload: stashStore.reload };
+  const user = useAccountUser(), known = useRoleKnown("stitch");
+  return { items, level, failed, waiting: !!user && known === null, plan, amount: useAmount(), canEdit: level === "use", mine: stashOf(items, refId), reload: stashStore.reload };
 }
 
 /** The stash's data read for a note or a "projects" list. */

@@ -23,9 +23,10 @@ export { useStashShort } from "./useStashSection";
 export function StashSection({ refId, entry, kind, label = "" }: { refId: string; entry?: ColorEntry; kind: "thread" | "bead" | "fabric"; /** A fabric's name, for the toasts. */ label?: string }) {
   // (changes that haven't reached the account yet are the sync status's to say — B68 §13.2)
   const st = useStashSection(refId);
-  if (st.level === "none") return null;
-  const { canEdit, mine, plan } = st;
-  return <StashSectionView canEdit={canEdit} items={st.items} failed={st.failed} onRetry={st.reload}
+  const { waiting, mine, plan } = st;
+  if (st.level === "none" && !waiting) return null;
+  const canEdit = st.canEdit || waiting;
+  return <StashSectionView waiting={waiting} canEdit={canEdit} items={st.items} failed={st.failed} onRetry={st.reload}
     body={kind === "fabric" ? <FabricPieces refId={refId} label={label} pieces={mine as FabricStash[]} canEdit={canEdit} plan={plan} />
       : kind === "bead" && entry && beadUnit(entry) === "weight" ? <PreciosaSizes refId={refId} entry={entry} entries={mine as BeadStash[]} canEdit={canEdit} />
       : <Steps item={(mine[0] as ThreadStash | BeadStash | undefined) ?? (kind === "thread" ? emptyThread(refId) : emptyBead(refId))} entry={entry} canEdit={canEdit} amount={st.amount} />}

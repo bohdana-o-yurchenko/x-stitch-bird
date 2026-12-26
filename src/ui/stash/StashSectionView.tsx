@@ -21,10 +21,10 @@ import { panelStyles } from "../common/materialsStyles";
 /**
  * "My stash" in a colour's or fabric's panel (SPEC §15.70): the frame; what's in it (`body`, `booked`, `buy`) comes in.
  */
-export function StashSectionView({ canEdit, items, failed, onRetry, body, note, booked, buy }: { canEdit: boolean; items: unknown; failed: boolean; onRetry: () => void; body: ReactNode; /** The colour's or fabric's note. */ note: ReactNode; booked: ReactNode; buy: ReactNode }) {
+export function StashSectionView({ waiting, canEdit, items, failed, onRetry, body, note, booked, buy }: { /** Whether it's theirs isn't known yet: its place is kept, nothing in it answers. */ waiting: boolean; canEdit: boolean; items: unknown; failed: boolean; onRetry: () => void; body: ReactNode; /** The colour's or fabric's note. */ note: ReactNode; booked: ReactNode; buy: ReactNode }) {
   const t = useTranslations("stash");
   return (
-    <section className={cx(panelStyles.section, s.section)} data-testid="stash-section">
+    <section className={cx(panelStyles.section, s.section)} inert={waiting || undefined} data-testid="stash-section">
       <h3>{t("title")}</h3>
       <Async data={items} failed={failed} onRetry={onRetry} errorTitle={t("unreachable")} skeleton={<RowsSkeleton rows={2} lines={1} height={36} />}>
         {() => body}
