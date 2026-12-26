@@ -82,16 +82,18 @@ The new look replaces the old in place on `redesign`; no switch between them. `d
 ## 5. Logic that must change
 
 Found by comparing the decisions with the code. **Data**: does anything stored or sent change.
-**✓**: the logic is built (steps 2a and 2b, 2026-12-26). Left for the page's lane: L5 `useClosedGroups` (only "Завершено" folds today; opening closed groups while searching
+**✓**: the logic is built (steps 2a, 2b and 2c, 2026-12-26). Left for the page's lane: L5 `useClosedGroups` (only "Завершено" folds today; opening closed groups while searching
 comes with `Group`) · L6 `setExactly` of a `ColourLine`, for `AmountKnob` · L11 `hex` of the year's fabrics ·
-L9 the two answers as buttons in the list (today in ⋯), and the line "змінено на двох пристроях. Зараз — версія з цього" · L10 one filled button, this window's · L12 the look of `Meter` in the bar.
+L9 the two answers as buttons in the list (today in ⋯), and the line "змінено на двох пристроях. Зараз — версія з цього" · L10 one filled button, this window's · L12 the look of `Meter` in the bar ·
+L4 what the card says ("Змінено вчора", size and colours) · L17 the look of what is off; the canvas greys all of the bar while another window draws, the app keeps Move, Pick, Select and
+Magic wand, which work there · L19 the copy sign on the row pointed at (today the code itself is pressed; the phone copies nowhere yet), "?" after a project's tabs (today by its sections), the icon of `HelpLink`.
 
 | Id | What the design needs | Where | Data |
 |---|---|---|---|
 | L1 | A theme is two choices, light / dark and one of 5 colours: ten looks; old values read as new ones (B3) | `ui/theme/appTheme.ts`, the boot script, `ui/install/manifest.ts`, `platform/themeColours.ts` | browser key `theme`: new values, old ones still read. `ThemeSync` saves the theme each time the app opens, so everyone has `terracotta` stored, also who never chose: they get 900, new people 937. A tab of the old version would write `terracotta` over a new value: keep that from losing the choice |
 | L2 ✓ | What to get (a frame, a charm) counts in the bar, "Усі", "Купити" and "бракує N" | `core/projects/readiness.ts` counts only floss, beads, fabric | no |
 | ~~L3~~ | The order by readiness: `core/projects/queueGroups.ts` already has the one that was decided | nothing to do | no |
-| L4 | My designs: **three** in focus, not one, and the list holds them too (Projects already does both) | `ui/home/useHomePage.ts` | no |
+| L4 ✓ | My designs: **three** in focus, not one, and the list holds them too (Projects already does both) | `ui/home/useHomePage.ts` | no |
 | L5 ✓ | A page remembers which groups were closed | `useChoice`; `core/storageKey.ts` | a new browser key |
 | L6 ✓ | The stash amount: press, slide, let go = exactly N skeins, or metres | `stash.step` already takes a number, so only `useStockRows` + the part `AmountKnob` | no |
 | L7 ✓ | Kit / stash for a whole group: a toast with Undo, which also brings back the sources set for single colours | `editor/projectEdits.ts`: one colour (`chooseSource`) has Undo, the group's change is a plain `save` | no |
@@ -103,10 +105,10 @@ L9 the two answers as buttons in the list (today in ⋯), and the line "змін
 | L13 | Shared picture: the tick "Картинка", one layout for a finished project, no gradient, fills once | `render/share/`, `shareParts.ts` | no |
 | L14 | "Готово!": any picture → 28 × 35 squares, its cloth, up to 5 threads, in the diary's order; a rain of paper | new pure functions in `core/projects/`; `confetti.ts` | no |
 | L15 | Reference window: ✕ hides, deleting is in the panel's ⋯ with Undo. Also Redo (BACKLOG) | `editor/references/references.ts` has no "hidden" today | **maybe an optional field: ask before** |
-| L16 | Key form: no blend finder; search first and focused; one brand → search only; a chosen symbol stays in its place; brand fields pick or create | `dialogs/key-entry/`; replaces part of SPEC §15.31 | no |
-| L17 | Greyed tools are really off (`disabled`), and say why | `header/ToolBarView.tsx`, the live and picture-editing modes | no |
+| L16 | Key form: ~~no blend finder~~ (gone in 2c); search first and focused; one brand → search only; a chosen symbol stays in its place; brand fields pick or create | `dialogs/key-entry/`; replaces part of SPEC §15.31 | no |
+| L17 ✓ | Greyed tools are really off (`disabled`), and say why | `header/ToolBarView.tsx`, the live and picture-editing modes | no |
 | L18 ✓ | Signing out → landing; signing in on a page the role lacks → home; app check only in the designer's menu | `useSignOut`, `staysAfterSignIn`, `core/nav/pages.ts` | no |
-| L19 | Codes copy in Ordering, "Купити", "Усі"; "?" opens the question about the open tab or view | `useCopyCode`; the map is in redesign-decisions.md (26 Dec), each address must exist in the help | no |
+| L19 ✓ | Codes copy in Ordering, "Купити", "Усі"; "?" opens the question about the open tab or view | `useCopyCode`; the map is in redesign-decisions.md (26 Dec), each address must exist in the help | no |
 | L20 | The stitcher role by itself for who comes from "Почати проєкт" | `server/access.ts`: "never stitching, which is only given by hand" | **roles: B5** |
 | L21 | The start pattern is "Лелека" (112 × 126) | the sample pattern; a new fixture; old designs stay | no |
 
@@ -137,7 +139,7 @@ One session, one commit per bullet; tests change in the same commit.
 
 ### Phase 2 — Logic
 §5, one commit each, unit test first, today's look. **L2, L4–L8, L10–L12, L17–L19** can start at once, beside phase 3. **L9** too (B4). **L1** goes with 3.1;
-**L13, L14, L16, L21** with their pages; **L15, L20** wait for an answer. Also here: the blend finder goes (BACKLOG "Must").
+**L13, L14, L16, L21** with their pages; **L15, L20** wait for an answer. Also here: ~~the blend finder goes~~ (2c).
 
 **Done when:** each has its test, and the old screens still work.
 
@@ -204,7 +206,7 @@ A lane = its own worktree, branch `redesign-<lane>`, `E2E_PORT`, folders and tes
 | **I** Landing, help, texts, admin | page 7 | `landing/`, `help/`, `support/`, `privacy/`, `stats/`, `admin/` | `siteLinks` | L20 | 2, the landing last: it shows the finished editor |
 
 No lane’s: the specs `layout` (every lane adds its own pages), `looks`, `mobile`, `formFactor`, `helpShots`, `shots`, `redesign`, and the shared steps
-(`helpers.ts`, `account.ts`, `byHand.ts`, `demoAccount.ts`, `sample.ts`): the parts keeper’s.
+(`helpPlaces` too; `helpers.ts`, `account.ts`, `byHand.ts`, `demoAccount.ts`, `sample.ts`): the parts keeper’s.
 
 **The recipe**, the tasks of each lane with their boards, and the ports: redesign-prompts.md, phases 4 and 5.
 

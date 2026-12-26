@@ -283,7 +283,7 @@ The boards `Idea-*`, `Stash-*`, `S8-onebar-web` and `S8-key-dup-ideas` named bel
 - **26 Dec**: "already in the key" is said by the warning, as drawn.
 - C, **24 Dec** (batch 8): "Чим малюю" shows the chosen tool's shortcut next to its name, as today; not while a tool is only held.
 - **24 Dec** (batch 8): what to add to the key is one row of icons, the chosen one says its name (idea 1); the other options are kept on "Open choices".
-- **24 Dec** (batch 8): "Find a blend for a colour" stays, folded at the bottom of the blend form (ED25).
+- ~~**24 Dec** (batch 8): "Find a blend for a colour" stays, folded at the bottom of the blend form (ED25).~~ It goes (the build plan, 26 Dec); removed from the app the same day.
 - C, **24 Dec** (elevated canvas): **"Нова схема" has the fabric** (base and count), as in the app; it was lost on the canvas.
 - C, **24 Dec** (elevated canvas): **a set is named in place, without buttons**, as in the app: Enter or a click elsewhere keeps, Esc gives up. The same for naming one's own brand (`InlineName`).
 - **25 Dec** (critique E2, asked): signed out, "Зберегти цю схему?" ends with **"Замінити без збереження"**, in red, set apart from the two rows that save (ED51) ⇒ replaces "Замінити".
