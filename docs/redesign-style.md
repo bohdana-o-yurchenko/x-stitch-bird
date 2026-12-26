@@ -21,9 +21,13 @@ for every page, panel, dialog and theme.
 ### 1.1 General
 
 1. **One tone.** The page, side panel, cards and rows share the page's colour. No white or near-white area behind rows,
-   cards or panels, and no panel darker than the page. Only small floating things (a menu, the zoom box) may be lighter.
-2. **Flat.** No gradients, inner shadows or shine. **Themes differ only in colours**: the same shapes, sizes, lines, shadows
-   and motion in each; no style rule names a theme.
+   cards or panels, and no panel darker than the page. What floats (a menu, a pop-up, the zoom box) has the page's colour too and
+   a shadow; in the dark it is a step lighter. **No pure white in any theme**: the words on a filled button and the knob of a switch
+   take the theme's lightest colour. White stays only for paper (print, PDF), fabric and floss.
+2. **Flat, on one soft gradient.** The page itself has the gradient (chosen 25 Dec): the theme's own tint, `--p-deep`, deepest round the logo, gone
+   by the middle of the screen; on touch only the top. The side panels stand above it (`--panel`). Not in the editor; on the landing only at the top of the first screen. What lies on
+   it is flat: no inner shadows or shine, no second colour, no gradient on a ground; `--ground` stays only for "Готово!" and the picture to share.
+   **Themes differ only in colours**: the same shapes, sizes, lines, shadows and motion in each; no style rule names a theme.
 3. **Soft separation.** Space first, then a short thin line, then a thin edge with a soft shadow (pictures, floating things,
    the side panel). No hard or full-width lines, no box round every item. If space already separates two things, leave the
    line out. A line before a titled part belongs to that part: more air above it (28 px) than below (18 px).
@@ -37,16 +41,17 @@ for every page, panel, dialog and theme.
 7. **One look for "chosen".** The same soft accent tint for whatever is chosen: a key row, a floss, the active tool, the open
    section, the view. Only the chosen item is tinted, never the strip behind the choices.
 8. **Rounded corners stay**, as in section 2.
-9. **A font with character.** Modern and friendly, full Ukrainian (і ї є ґ), numbers of equal width.
+9. **A font with character: Fixel** (chosen 25 Dec instead of Onest: made in Ukraine, its Ukrainian letters have a shape of their own), with
+   numbers of equal width. The name пташечка stays in Nunito. How it is prepared: 1.5. **Size and space lead, not colour**: 1.6.
 10. **Motion you don't notice.** Things glide to their new place, leave faster than they arrive, and never delay drawing,
-    typing or shortcuts. No effect that draws attention to itself. Reduced motion is respected.
+    typing or shortcuts. No effect that draws attention to itself. Reduced motion is respected. The set: 1.7.
 11. **Readable.** Text at least 4.5:1 in every theme. Touch targets stay 48 px.
 12. **One view, one job.** Many buttons that look the same mean the view does too much: split it. "Усі" is for choosing, "Купити" only
     for buying.
 13. **Say it once.** No second explanation of the same thing, no lines of text where a bar with hints on its parts says it.
 14. **What can be pressed looks like it.** A button has a soft shape; words alone can't be pressed. A tint is a choice, an underline is
     where you are or a link to a page, never an action.
-15. **Specific, not generic.** A button that does something of its own has an icon before its word (a cart for "Замовлено"), and one action
+15. **Specific, not generic.** A button that does something of its own has an icon before its word (a cart for "Уже замовлено"), and one action
     has the same icon everywhere (`F-icons`). Every status has a sign of its own; never a coloured tag or dot.
 16. **One margin on every page**: 48 px on the laptop, 24 on the tablet, 16 on the phone. Only the editor has none.
 17. **Nothing pushes or overlaps.** A dropdown floats over what is under it; editing in place doesn't move or cover its neighbours; a
@@ -57,35 +62,102 @@ for every page, panel, dialog and theme.
 - **Lists** have no frame and no fill: the rows lie straight on the page or panel. Lists in the same place share edges, sample
   size, text start and dividers (the key and the floss to choose from). A divider is short: it starts where the text starts and
   stops before the edge; it's hidden beside the chosen row and the one under the mouse.
-- **A row of designs** is a picture, the name with one small line of facts under it, the design's colours as a strip on the
-  right, and ⋯. Not a column for each fact ("bland"). Columns are for real tables of numbers (the shopping list).
-- **Cards** (three designs in focus) have no border and no fill. The picture is the only object; name, facts, colour strip and
+- **Rows have air** (25 Dec). A row with two lines is at least 56 px high, its lines stand 2 px apart. The first line is 15 and
+  bold; the second is 13 and quiet, never the same size as the first.
+- **A row of the key** (`KeyRow`): the first nine show their number key (1–9, in the order added). Pointed at or reached with Tab,
+  copy, edit and delete take the place of the count. When there is no room only the name is shortened.
+- **A wide row of a design or a project sets its facts in columns** (drawn 25 Dec, awaits review) ⇒ replaces one small line of facts with the colours on the
+  right: that left most of the row empty. A design: size, colours, stitches, changed; numbers bold, words quiet, or it is bland again. A project: what
+  is missing, percent and bar, days. The designer or the maker is under the name. Every fact keeps its place, also when empty. Sizes: 1.6.
+- **Cards** (three designs in focus) have no border and no fill. The picture is the only object; name, facts and
   buttons lie on the page. **Space with a short thin line in the middle separates one card from the next**; space alone wasn't
   enough.
-- **⋯ stands beside what it belongs to**: on a card right after "Продовжити", never at the far edge next to another card.
+- **⋯ stands beside what it belongs to**: on a card right after "Продовжити", never at the far edge next to another card; by a page's title only what
+  concerns the whole page (the stash, export); what concerns one row, on that row (`Tree` with `menu`: a check).
 - **Buttons on the cards**: only the first card has the filled button; the others have a soft one (words without a shape can't be pressed).
 - **Under the mouse or with keyboard focus** a row or card gets a soft background, and its colour strip grows by 6 px. On a
   card the picture also rises 3 px. The text and the neighbours stay where they are.
 - **A tool's options are one thing**: the brush sizes sit together in one soft outline; the chosen one is smaller than the tool
   itself.
 - **Колір · Обидва · Символи**: the chosen view has the "chosen" tint; no coloured strip behind the three.
+- **A switch (one of several) on soft ground** has no outline: it takes the page's colour, like the fields and chips there, and the chosen one fills
+  its whole height with the "chosen" tint (approved 25 Dec). On the page itself it keeps its thin outline.
 - **The drawing tools adapt**: in the top bar when they fit, else in a row of their own, as in the app today (board "the tools
   adapt to the window").
 - **"Чим малюю"** shows the chosen tool's shortcut next to its name.
 - **Working pages have no footer**, nor do help, support and the privacy policy. Its links are in the ☰ menu. Only the landing has one.
 - **The side panel** (`SidePanel`) divides a page the way the editor is divided: on the left what the page is about or how to choose, on
-  the right what is chosen in the list. A project, floss, beads, fabrics, stitches, help, privacy, account, statistics; laptop only.
+  the right what is chosen in the list. A project, floss, beads, fabrics, stitches, the app check, help, privacy, account, statistics; laptop only.
+  **One grid for all** (25 Dec, awaits review), in the shared part, never on a page:
+  - **The top, the bottom and the side with the line are the editor's** (approved 25 Dec): text, pictures, grounds and fields stand on one edge, 20 px from
+    the line; a chosen row steps out to 10. 12 px on top, 16 at the bottom. The window's side is wider: text 48, grounds 36. 20 px between any two parts.
+    What opens a panel (a colour, a fabric, a stitch, a project's picture) is as wide as the grounds under it.
+  - A short line only between two plain parts, never beside a ground.
+  - Every part has a title: its sign, 9 px, 15/600; an amount on the right 20/600 in the accent colour. A group inside a list: 13, quiet. Text 15, notes 13.
 - **Tabs stand on one thin line**, the current one marked dark. What belongs to a tab (a button, a switch) stands on the same line, on the right.
 - **Every group of rows folds by its heading**, and closed it still says what matters.
 - **The pages in the laptop header stand in the middle** of the window.
+- **In a narrow laptop window nothing wraps into a second row or lies on its neighbour** (header, focus cards, a list's head; awaits review). What gives way, in
+  order: gaps, the focus cards' pictures, the search and the sort; at 1040 px the name by the bird goes and the groups' names stand above their rows; at 940
+  the list's head takes two rows; at 860 the focus cards are the tablet's.
 - **⋯ always opens a menu**, never only a hint. In a row that changes its own background a small button has none.
 - **A control used many times in a list takes little room**: an amount is "Press, slide, let go"; the bigger − / + are on the card.
-- **The landing may be striking and fun**: one tall stitched picture you follow by a red thread, not a row of equal cards.
+  On touch a tap on the amount opens them by the thumb, and the list stays.
+- **A button that marks what the person has done says "Уже"** ("Уже замовлено"); without it the word is a state.
+- **Settings stand in groups, each on its own soft ground** (drawn 25 Dec, awaits review; `Card` with `block`): only in a dialog, a
+  phone's sheet and a side panel ("Мої запаси" in the material panel), where many settings meet. The ground is the colour of a field, without a border; fields, choices and chips on it take
+  the page's colour. Its title has an 18 px icon in the accent colour. Lists, tables and pages stay plain, and a block never holds another.
+  - A section of the editor's side panel has the icon of its button in the row below.
+  - **Not in the editor's eight sections: they are plain, as the key above them** (drawn 25 Dec, awaits review). First what the section tells you, if it tells
+    anything (its number 19 in ink, the words 13 under it); then each group under its bold name, 20 px apart; the main button last, as wide as the
+    text. No grounds, no signs by the groups' names. Green is only on the section's own sign, what is chosen, switches and the main button.
+    Controls in a group are 32 high, the ones on the right 148 wide.
+  - A long dialog (820 and wider) has a short thin line above its buttons.
+  - A picture says it faster: an option that changes how something looks has a small picture of it (a cell in colour or black and white, a
+    page upright or on its side, a stitch, the half that is mirrored).
+  - A preview lies on dotted cloth, so it reads as the result, not as one more setting.
+- **A section starts with its sign** (drawn 25 Dec, awaits review): the title of a section of a page, a panel or a dialog has an 18 px icon
+  in the accent colour before it, the same icon for the same thing everywhere (floss, beads, fabric, projects, statistics). Deleting is red.
+- **A colour is written the same in every list** (drawn 25 Dec, awaits review): the code in bold, its name small under it. Only where one
+  chooses from a long list (`PickList`) the two stay in one line.
+- **A project's page has accents** (drawn 25 Dec, awaits review): the status stands on the chosen tint; each fact has its sign and its numbers are
+  bold; the money is two figures on soft ground; the percent is the biggest number, in the accent colour; today's crosses stand on soft ground;
+  the graph has a pale fill under its line. The same on the phone and the tablet.
+- **Every page has its accents** (drawn 25 Dec, awaits review):
+  - the number a page is about is the largest one, in the accent colour, one per group (stats, usage, the room in the account, what you have of a
+    colour); percents of projects are in the accent colour, 0 % stays muted;
+  - a dialog's or a sheet's title has the sign of the button that opens it, on a round ground (`.sgn`): red when it deletes, amber when something may
+    be lost. None on colour sheets and ⋯ menus;
+  - nothing here, an error, nothing found on a page: the drawing alone (`Placeholder`): a folk bird (`Bird`, 1.5) or the sign, with
+    no frame or ground. In a
+    list, a dialog or a panel: the sign alone; in the editor's side panel: words only;
+  - no photo yet: the picture sign, pale, on plain ground;
+  - no loose crosses as decoration: a cross is only where something is really stitched (chosen 25 Dec); the paper confetti of a finished project stays;
+  - **one strong tint on a page** (`--sel`, flat), on what the page is about: the main number (`Figures`, usage), a project's status, the current plan,
+    the first words of support and privacy, on a phone whose account it is. Every other ground is quiet and see-through (`--fill`), so the page's
+    gradient goes on under it; `--fill0` is the same colour, solid, for a gap round something that lies on it;
+  - help topics, plans and the check's tools on soft ground (flat);
+  - a page's numbers (`Figures`): the first one on the strong tint, the others on soft ground, each with its sign (stats: approved 25 Dec);
+  - on soft ground: a graph with its switch and average, the filters of a side column, a sum with its buttons ("Разом купити", an order), a file,
+    the room in the account, the terms of use, the order of a stitch. No line right before or after a ground;
+  - "!" (missing) is red everywhere, its words in ink; the words under the bar of a project's materials have the signs of their rows;
+  - a thing without a colour has its group's sign where a sample stands, so the names line up;
+  - a day of the diary (`DayRow`): the date first (its number 19, the weekday quiet), the day's crosses 17 in the accent colour, then the thin bar:
+    it is the whole project, pale up to that day, in the accent colour only what the day added. The time and a note have quiet signs; a note has its own
+    line in ink. A changed status is bold with its sign, "Створено" is quiet. In the diary the days stand under their month (h2); in "Останні дні" the
+    date says its month;
+  - a day of the month (`MonthPictures`): no frame, no ground; the picture alone, the date over it, the crosses under it, from one left edge; today's date
+    on a filled circle;
+  - something to add where there is nothing yet ("+" of a floss row, "+ відріз") is an outline.
+- **Quiet explaining text is 13** in a dialog, a sheet, a card and a panel; text to be read and acted on stays 15.
+- **The landing may be striking and fun**: the crosses of one stork build every picture as you scroll, a red thread runs beside the texts. No cards, no frames: flat on the page, colour only from floss.
+  A sign on paper is still to do, half a cross is ordered, a cross is done. Crosses fly only here, and only while the page is scrolled.
+  One page for every width; under 1000 px one column, the picture held above its text.
 
 **Tried and rejected:** hairlines everywhere, animated sewing round the selection (look A); many tones and high contrast
 (look B); light and shadow relief, "feels old" (look C); a black accent; whitish cards under rows; a dark sage side panel;
 gradients, "dated and ugly"; the font Geist, "very basic"; small crisp corners (3–6 px), "like a bank app": the corners stay
-as rounded as in section 2; a column for each fact in a list row; cards with a border, and cards with only space between them;
+as rounded as in section 2; a plain column for each fact in a list row (back 25 Dec with bold numbers, awaits review); cards with a border, and cards with only space between them;
 a frame round a list; a coloured strip behind a view switch; a footer on working pages; lines between groups of the same kind; a tick box
 that means "bought"; an underline on a price; − / + and metre buttons in every row; a landing of equal cards, "too simple, not fun"; grey bars in place of what is still loading.
 
@@ -102,17 +174,21 @@ Approved 25 Dec 2026.
 | The head of a list and its groups; a dialog | 19 | 18; a sheet 18 |
 | A section of a page, a panel or a dialog | 17 | 18 |
 
-"?" stands right after the name. A title never ends in "…"; the button that opens the dialog may.
+"?" stands right after the name (`HelpLink`: the set's icon `help`, 14 px round, grey, pressed within 28, always 8 px from the title whatever its size). Every main page has one, and every dialog
+that has a question of its own in the help; "Delete?", "Rename" and the like have none. On a project, whose title is the person's own words, it stands after the tabs. Phone: no "?", the help is in Я. A title never ends in "…"; the button that opens the dialog may.
 
 **Sizes**
-- Colour samples: 18, 30, 44, and the tile of a row, 40 × 32 (42 × 42 on touch).
+- Colour samples: 18, 30, 44, and the tile of a row, 40 × 32 (42 × 42 on touch); in the key and in the floss to choose from 36.
+- Text on a laptop: 15; the second line and hints 13; the smallest 12; the words in small buttons and fields 14. On touch 16, 14, 13.
+- Rows on a laptop: key 56, floss to choose 48, stash 58, a project's colours and shopping 60, designs and projects 76, a table 42
+  (in a panel 40).
 - Icons: 16 in small text, 18 in controls, 22 in navigation; 20 in touch controls.
 
 **Buttons**
 - `primary`: one in a place; in a dialog the last one. `soft`: all the others.
 - `danger` (filled red): only the last button of the dialog that deletes. `dangerText` (red words): on a page, in a panel or a menu; it asks first
   or can be undone.
-- In a menu the dangerous action is last, after a line.
+- In a menu and in `Choices` the dangerous action is last, after a line.
 - "Скасувати" stands only where something is left undone. ✕ is missing only when an answer is needed.
 - ✕ and the bin in a row are plain, without a shape.
 
@@ -122,6 +198,8 @@ Approved 25 Dec 2026.
 - An error has no bird: it says what happened and offers "Спробувати ще раз"; the text doesn't repeat the button.
 - A failed action is a red toast that stays until closed. "Не вдалося зберегти — перевірте з’єднання і спробуйте ще раз".
 - Something to know while it is so is a `Notice` in its place; a word after an action is a toast.
+  Amber is only in its sign. On a page it stands on the theme's soft ground; in a panel or a dialog it is only the sign and the words: on a ground,
+  beside fields and choices, it looks like one more of them.
 
 **Amounts**
 - What is missing is bold, with "!"; everything else is quiet.
@@ -143,11 +221,12 @@ Each is on the canvas page Parts, with a note and a board of its states (`Editor
 |---|---|
 | A button; an icon alone; a purchase | `Button`; `IconButton`; `OrderButton`, both halves `BuyButtons` |
 | An icon; "?"; a coloured word that isn't pressed | `Icon`; `HelpLink`; `Tag` |
+| Zoom of a chart or a page: smaller, how much, larger, the whole | `Zoom` (floats only in the editor; elsewhere in the row above the picture) |
 | ⋯; ☰ and the account's menu; another menu; anything that floats | `MoreMenu`; `AppMenu`; `Menu`; `Popover` |
 | One of several, views, a page's tabs | `Tabs`; with its label `Choice`; big tiles `Choices` |
 | A filter; a hue; brands and series, pages of help | `QuickFilters`, `Chip`; `HuePicker`; `Tree` |
 | A brand, a manufacturer, a series | `BrandField` |
-| A field; an amount; a tick, a switch; a day | `TextField` in `Field`; `Stepper`; `Check`; `Calendar` |
+| A field; an amount; a tick, a switch; one of a few with a line under it; a day | `TextField` in `Field`; `Stepper`; `Check`; `Check` with `tile`; `Calendar` |
 | A name or a text changed where it stands | `InlineName`, `InlineText` |
 | A theme; a month, a year | `ThemePick`; `PeriodBar` |
 | Pick from a list, matching colours | `PickList` (+ `MatchMeter`) |
@@ -155,7 +234,7 @@ Each is on the canvas page Parts, with a note and a board of its states (`Editor
 | A row of the stash: floss, beads, fabric | `StockRow` |
 | A project's floss, beads, fabric | `ColourTable`; what to get `GetRow`; a colour with a field and a bin `AmountRow` |
 | From the kit or the stash; where, and what state | `SourcePick`, `SourceChip`; `StateCell` |
-| A chosen material; what I have of it; where it's used | `MaterialPanel`; `OwnStock`; `UsesList` |
+| A chosen material or stitch; what I have of it; where it's used | `MaterialPanel`; `OwnStock`; `UsesList` |
 | A bar: progress, storage; stock; a project's materials | `Meter`; `StockMeter`; `ReadinessStrip` |
 | A design or a project: row, in focus, picture | `ListRow`; `TopCard`, on the phone `FocusRow`; `Tile`; the line under its name `ProjectLine` |
 | A picture, or the place to add one | `Preview` |
@@ -168,33 +247,149 @@ Each is on the canvas page Parts, with a note and a board of its states (`Editor
 | Every key, by ⌨ in the editor | `Shortcuts` |
 | A page's head: laptop, phone and tablet; the phone's bottom | `PageBar` (its name `AppBrand`); `TopBar`; `BottomNav` |
 | A project's head on the tablet | `ProjectHead` |
-| The head of a list; a group that folds; another fold; a section | `ListHead`; `Group`; `Disclosure`; `Card` |
+| The head of a list; a group that folds; another fold; a section; a group of settings | `ListHead`; `Group`; `Disclosure`; `Card`; `Card` with `block` |
 | A panel at the side | `SidePanel` (`StatsPanel`, `AccountPanel`) |
 | A dialog; on touch | `Dialog`; `Sheet` |
 | Waiting; empty, not found, an error | `Spinner`; `Placeholder` |
+| A folk bird | `Bird`, only in the places of 1.5 |
 | After an action; about the page; a hint; a colour's note | `Toast`; `Notice`; `Tooltip`; `NoteSign` |
-| A stitch; the key | `SpecialDiagram`; `KeyIcon`, `KeyRow`, `KeyForm` |
+| A stitch; the key | `SpecialDiagram`; `KeyIcon`, `KeyRow`, `KeyForm`, `SymbolPick` (all symbols, all lines) |
 | Only the editor | `Editor`, `ToolBar`, `NowTool`, `Chart` |
 
 **By hand on purpose**, each used once: the usage table, the landing, the app check's chart and steps, the choices in the key
 and the yellow fold rows of the PDF chart (`S9-pdf-chart-web`).
 
+### 1.5 The font and its birds
+
+**Fixel**, by MacPaw and AlfaBravo, free (SIL OFL 1.1). Take **version 1.211** from fixel.macpaw.com: the older copy on GitHub has no folk
+symbols. The file made for the canvas is `fixel.css` there (36 KB, Latin and Ukrainian). For the build, make the same:
+
+- the variable font at the "Text" width (`wdth` 75), weights 400–800;
+- its alternate letters (`salt`) as the usual ones; a plain 0 and 7 among the digits of equal width;
+- `size-adjust: 101.3%; ascent-override: 95.7%; descent-override: 30.1%; line-gap-override: 0%`, so lines and heights stay as they were drawn in Onest;
+- its 0 is narrower, so a width in `ch` is about 6 % bigger than with Onest (68 → 72);
+- paragraphs `text-wrap-style: pretty`, the words of an empty page `balance`.
+
+**Folk birds** (`Bird`): five of the font's symbols as pictures, one colour, the accent. One bird = one meaning. Only on whole pages, one place
+per page; never in a button, a row, a menu or the editor's main view.
+
+| Bird | Symbol | Means | Where |
+|---|---|---|---|
+| little | U+2662 | nothing here yet | an empty page of one's own; a shared picture with little to show |
+| crowned | U+2661 | the door | "Увійдіть…", a page for stitchers only |
+| stork | U+2667 | it is elsewhere, or gone | page or project not found, "Відкрийте це на ноутбуці", account deleted |
+| peacock | U+2664 | all done | nothing to buy or order |
+| on a heart | U+2665 | from us to you | "Мобільна версія вже скоро!", support |
+
+The coloured bird is the logo: the name, the app's icon and the sign-in dialog. Errors and "offline" keep their sign.
+
+### 1.6 Size and space (drawn 25 Dec, awaits review)
+
+One role, one size, on every page:
+
+| Role | Laptop | Touch |
+|---|---|---|
+| The number a page is about, one on a page (its % smaller) | 44 / 700 | 44 / 700 |
+| The page's name | 34 / 700 | 28 / 700 |
+| What is chosen in a list, in its panel | 26 / 600 | 24 / 600 |
+| A section of a page, the head of its list, the other numbers | 22 / 650 | 20 / 650 |
+| A dialog's name (22 wraps in small dialogs) | 19 / 600 | 18 / 600 |
+| A group in a list; a section inside a ground, a panel, a dialog; a name in focus | 17 / 600 | 18 / 600 |
+
+Names in a row 16, text 15, small controls 14, second lines 13, heads of columns 12. The editor keeps its sizes.
+
+- **Much air before a section, little after its name**: 44 px and 12 px. No line between sections of a page: the space does it.
+- **Lists in groups** (projects, designs) on a laptop: the group's name on the left, 264 px, its rows beside it. Materials keep it on top: its tools
+  need the width.
+- **A row's bar** is up to 340 px, 6 px high, and joins the name with the percent. In a narrow list the bar gives way, never the name.
+- **A focus card**: the picture is a square of 168 px, smaller in a narrow window; the name at most two lines; the bar and the button stay at the bottom.
+  A design's facts stand one under another.
+- **A project's or a design's picture is a square**: in a row, a tile, a focus card (asked 25 Dec).
+- **Columns of a row** go by the width of the list: a project from 700 px (the days under what is missing), a design from 820; from 920 the days have
+  their own column, the row is 92 px high, its picture 68. Narrower, and on the phone: one line of facts.
+- **A gallery** (`.tiles`): tiles of one size, five in a row at most. On the phone two; the last of an odd number takes the whole row, its words, percent
+  and bar beside the picture.
+
+### 1.7 Motion (drawn 25 Dec for the editor, longer and on every page since 26 Dec)
+
+One set for the whole system, live on the canvas: Foundations, board `F-motion`. Names as in the app's `src/ui/kit/motion.module.css`.
+A new screen takes from it, never makes its own.
+
+| Motion | What it does | In / out | Editor | Elsewhere | In the app |
+|---|---|---|---|---|---|
+| Pop | grows from .96 at the corner of its button | base / out | every menu | menus, lists of choices, panels by a button | `popIn`, `popOut`; new: the corner |
+| Rise | up by 12 px; the page behind dims | slow / out | every dialog, toast | every dialog, toast | `riseIn`, `riseOut` |
+| Fade | in the same place | base / out | a section's content, ✓ saved, a warning | after a skeleton, a tab's content | `fadeIn`, `fadeOut` |
+| Slide | 32 px: deeper from the right, back from the left | slow / – | key ↔ its form, special stitches, own thread, steps of a PDF | steps of a dialog | `slideIn`, `slideBack` |
+| Side | a panel from its edge; what is beside it moves with it | slow / base | the side panel (K) | panels that open over a page | new |
+| Sheet | from the bottom edge | slow / base | menus on a phone | every sheet | `Sheet` |
+| Unfold | grid rows, the only height that changes | slow / base | sections, print's options | every fold | `Disclosure` |
+| Glide, the chosen one | the tint moves to the one pressed, under the words | base | brush size, view, a near colour in the key, tabs | every switch and tabs | new |
+| Glide, rows | rows go to their new places, a new one fades in, a deleted one out | slow | order, groups, delete, undo | projects, floss, queue, basket | `smoothly()`, `useLeavingList` |
+| Flash | one soft tint, then back | slow, twice | a colour added or edited | a row saved | `flash` |
+| Nudge | shake by 5 px, only when the mistake is new; the reason is written | 2 × base | a wrong cell, size, brand | every field | `nudge` (today 8 px, 450 ms) |
+| Ring | closes in on the cell one is taken to | 2 × chart | next mark, go to a cell | – | new, on the canvas |
+| Wait, pulse, done | as today | – | PDF, saving; the guide | everywhere | `Button busy`, `pulse`, `done` |
+
+| Step | Time | For |
+|---|---|---|
+| on the chart | 0 | everything drawn, erased or changed |
+| fast | 120 ms | the state of a control: ground, line, words; a hint |
+| base | 200 ms | pop, fade, the chosen tint, ✓; a panel, a sheet, a fold that closes |
+| slow | 320 ms | rise, slide, side, sheet, unfold, rows, a ground that grows |
+| out | 160 ms | menus, dialogs, toasts, rows that leave |
+| chart | 140 ms | only the view: zoom and fit by a button |
+
+One tempo on every page, the editor too; fast, base and slow are the app's own (`globals.css`). Tried and dropped: a shorter one in the editor (90–160).
+
+**Nothing just appears** (asked). Every change in every part is one of these; a new part takes its line, never makes its own.
+
+| What happens | Motion | Step | In the app |
+|---|---|---|---|
+| Something new comes | fade; by its button pop; dialog, toast rise; on a phone sheet; a panel side | base, slow | `usePresence` + the classes above |
+| Something goes | the same way back, as a still picture; the page is free at once | out | `usePresence` |
+| One thing takes the place of another | the old one leaves first; the new one starts at .6 of its time: never two texts on each other | out, base | new: a delay on `fadeIn` |
+| A row changes its place, or its neighbour goes | every row glides to where it is now | slow | `smoothly()`, `useLeavingList`; rows keyed by id, never by index |
+| A ground has more or less in it | it grows or shrinks, what is below moves with it | slow | new; `Disclosure` for what unfolds |
+| A word, a number, a sign becomes another | the new one fades in, in the same place; a small sign from .8 | base | new: `fadeIn` on a changed `key` |
+| Another month, a step further or back | slide, 32 px: later from the right, earlier from the left; the names of the days stay | slow | `slideIn`, `slideBack` |
+| Another of several is chosen | the tint and its ring go to it and take its size, under the signs; what one chooses from stays where it is | base | new |
+| Another kind, with its own fields | what both have stays still; the rest slides in from the side of the one pressed | slow | `slideIn`, `slideBack` on the changed rows |
+| A control is pointed at, chosen, off, wrong | its ground, line and words fade; pressed is at once | fast | the part's own CSS |
+| A switch, ✓, a radio | the knob slides, the sign grows | base | the part's own CSS |
+| A bar has more or less | it goes to its new length | slow | `Progress`, `StockMeter` |
+| A page opens | at once: nothing performs on arrival | 0 | – |
+| One draws, drags, types, moves a slider | at once | 0 | – |
+
+On the canvas all this is one file, `motion.js`: it compares the page before and after a change and eases the difference. It only stands in for the app's helpers; don't port it.
+
+- **On the chart everything drawn, erased or changed is there at once** (asked): a stitch, a line or a rectangle while it is being drawn, the eraser, fill, undo,
+  a deleted colour, colour or symbols, the eye. Never a fade.
+- **The hand never waits.** A tool, a colour, moving by hand, the wheel, typing in a search: the same frame, 0 ms. The tool
+  in hand is lit at once, the one before fades. A press answers at once, letting go is soft.
+- **Only the view glides, and only when a button moved it**: zoom, fit, the room a panel leaves (in the panel's time). It is drawn on the canvas, not stretched. A press on the chart ends it at
+  once, and the stitch goes where the pointer is.
+- **What closes is gone at the press**: it can't be pressed and covers nothing; only its picture fades. Anything can be pressed again halfway.
+- Only `transform` and `opacity`; two sizes change, what unfolds and a ground around it. Ease-out in, ease-in-out out. No bounce. **At rest nothing has a transform**: a menu inside would open in the wrong place.
+- A far row isn't travelled to: the tint and the rows that were out of view just fade.
+- **Reduced motion**: only fades, 80 ms in, 60 out; no travel, unfolding or shaking. The words, the red field and the row in view stay.
+
 ## 2. How the reference did it (laptop)
 
 | | Main design | Reference |
 |---|---|---|
-| Font | Ysabeau Office | Onest; the name пташечка stays in Nunito |
-| Text | 18 px, small 16 / 14 | 15 px, small 14 / 13 |
+| Font | Ysabeau Office | Onest (since 25 Dec Fixel, see 1.5); the name пташечка stays in Nunito |
+| Text | 18 px, small 16 / 14 | 15 px, small 14 / 13 (now 13 / 12, see 1.3) |
 | Section headers | 20–26 px, light | 17–19 px, weight 600 (now fixed in 1.3) |
 | Controls | 40 px, small 32 | 34 px, small 30 |
-| Rows | key 56, list 80, table 48 px | key 44, floss to choose 40, My designs 68, table 34 px |
+| Rows | key 56, list 80, table 48 px | key 44, floss to choose 40, My designs 68, table 34 px (now airier, see 1.3) |
 | Corners | cards 18 px, buttons 10 | pictures and panels 16 px, buttons 11 |
 | Row dividers | full width | 1 px, from where the text starts, stopping before the edge; hidden beside the selected or hovered row |
 | Fields | white or sage, depending on the place | one soft tone of the page everywhere, no outline until hover or focus |
-| Motion | 120–320 ms, lists jump | 90–200 ms: the selection slides, neighbours glide, removed rows fade out |
+| Motion | 120–320 ms, lists jump | 90–200 ms: the selection slides, neighbours glide, removed rows fade out (now 1.7) |
 
-Sizes of the focus cards: picture 142 px, 56 px between cards with a 1 px line in the middle (14 px shorter than the card at each
-end), colour strip 10 px high and at most 220 px wide (20 px high in a list row).
+Sizes of the focus cards: picture 142 px (now 168, see 1.6), 56 px between cards with a 1 px line in the middle (14 px shorter than the card at each
+end).
 
 The code: `elevated.css` and the `EL-*` files on the canvas. The CSS overrides `kit.css` inside `.el`, so read it for values;
 don't copy its selectors. Its gradient syntax mostly draws the 1 px lines.
@@ -206,7 +401,8 @@ the rules (one tone, flat, the accent tint only on what is chosen, 4.5:1) with e
 
 ## 4. Not drawn yet
 
-- **The other themes**: screens are drawn in 937 and 550; the rest need only their colours.
+- **Themes**: five colours (937, 797, 550, 3350, 900), each light and dark. 17 main pages are drawn in all ten, on one board a page (`…-themes`); the rest in 937 light and 550 dark, they need only their colours.
+  In the light ones the page is about L .975 with a breath of its colour, in the dark ones L .205; fields, buttons and chosen rows step away from it the same way in all. No red theme: red means "delete" and "a problem".
 - **The landing in the dark themes**: not decided.
 - The sizes in section 2 are for laptop; the phone's and tablet's are in [redesign-restyle-plan.md](redesign-restyle-plan.md) §3.
 
@@ -220,6 +416,9 @@ The other pages, phone and tablet, dialogs, menus and states are on the elevated
   Not where a comment says "only the web".
 - **What appears on two screens is a shared part** (1.4), drawn once with all its states and variants. A more specific one is built from the
   general one (`StatusSelect` from the dropdown). A new part gets a states board and a note on Parts, and a line in 1.4.
+- **A screen is drawn whole once or twice, in two themes** (phone and tablet: once each more). Everything else about it, states, tabs, menus,
+  dialogs, is on one board beside it, `…-parts` ("only what changes"): the changing part alone, its variants side by side. No new full screen for a state.
+  The 17 main pages in all ten looks (asked 26 Dec): the 550 board (`…-dark`) is the page, `…-themes` only imports it with each theme. Change the page there.
 - **A new view replaces the old one in place**; no copy of the old stays beside it. Ideas go to "Open choices", numbered, and stay there
   for history after the choice (`Idea-*`, `Stash-*`): don't edit them.
 - **The editor looks right: don't edit it** while changing other pages. When a shared part changes, the editor must look as before.

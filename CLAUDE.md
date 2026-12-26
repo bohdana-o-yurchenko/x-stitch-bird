@@ -110,7 +110,7 @@ API conventions: `size?: "sm" | "md"` (sm = editor side panel, dense rows; md = 
 `onChange(value)` (the value, not the event), `label` → name / `aria-label`, `testId` → `data-testid`, `disabled`,
 `error`; `className` for layout only (margin, width, grid place) — never colour, border or radius.
 
-**Tokens** (`src/app/globals.css`): radius `--radius-sm` 6 (inputs, small buttons) · `--radius` 8 · `--radius-lg` 12
+**Tokens** (`src/app/globals.css`; these are today's values, the redesign's are in `DESIGN.md`): radius `--radius-sm` 6 (inputs, small buttons) · `--radius` 8 · `--radius-lg` 12
 (cards, dialogs); control height `--control-sm` 28 · `--control-md` 32; motion `--dur-fast` / `--dur-base` / `--dur-slow`,
 `--ease-out`, `--ease-in-out`. No new hard-coded radii, heights or durations.
 
@@ -124,15 +124,16 @@ Anything that comes later (fetch, store load, worker result, image) renders thro
 
 ```tsx
 <Async data={items} failed={failed} onRetry={reload} errorTitle={t("listFailed")}
-  skeleton={<RowsSkeleton thumb={52} height={68} />}
+  skeleton={waiting}
   isEmpty={(l) => !l.length} empty={<EmptyState title={t("emptyTitle")} />}>
   {(items) => <List items={items} />}
 </Async>
 ```
 
-- **Loading** = a skeleton of the content's real shape and size: `TileGridSkeleton`, `RowsSkeleton`, `TableSkeleton`,
-  `CardSkeleton`, `Skeleton`. Never a "Loading…" line, a centred spinner, or nothing that is then replaced by something
-  taller.
+- **Loading** = no skeletons, no grey bars. The content's place is kept at its real size and stays empty for 1 second, then
+  shows a `Spinner`. Never a "Loading…" line, never a place that is then replaced by something taller. This waiting place
+  goes in the `skeleton` prop (the old name). Don't use `Skeleton`, `TileGridSkeleton`, `RowsSkeleton`, `TableSkeleton` or
+  `CardSkeleton` in new code; replace them when touching old code.
 - **Error** = `Placeholder kind="error"` with **Try again** calling the loader again (the stores have `reload()`).
   Never a grey hint, never shown as "empty". When something useful still shows without the data (the built-in
   catalogue, this browser's copies), pass `fallback` — the error with Try again above the content.
@@ -160,7 +161,7 @@ the content.
 
 ## 4. The layout never shifts
 
-- Everything that arrives later has its **place from the first paint**: skeletons of the real size; controls rendered
+- Everything that arrives later has its **place from the first paint**: an empty place of the real size (§2); controls rendered
   at once and `disabled` until their data comes (never appearing later); a count in a slot with `tabular-nums` and a
   min-width; a meter or badge with its empty shell.
 - Never insert content **above** what's already shown after load: a page whose top depends on data waits for that data
@@ -177,7 +178,7 @@ the content.
 ## 5. Motion — only the kit's set
 
 - Animations come from `src/ui/kit/motion.module.css` via `composes: popIn from "../kit/motion.module.css";` (first line
-  of the rule): `popIn/Out` (menus, popovers), `riseIn/Out` (dialogs, toasts), `fadeIn/Out` (content after a skeleton,
+  of the rule): `popIn/Out` (menus, popovers), `riseIn/Out` (dialogs, toasts), `fadeIn/Out` (content that has loaded,
   view switches), `flash` (a row that changed), `slideIn/Back`, `pulse`, `nudge`, `done`.
 - Transitions use the tokens (`var(--dur-fast) var(--ease-out)`); only `opacity` and `transform` (heights only on a
   grid-rows fold).

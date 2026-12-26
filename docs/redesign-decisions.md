@@ -31,25 +31,25 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - **24 Dec** (critique 8, approved): **undo is "Повернути" everywhere; "Скасувати" only closes a dialog** (and "Скасувати замовлення" cancels an order). In the editor, where "Повернути" also turns things, undo is "Повернути, як було". "Can't be undone" is "Цього не повернути". The app still says "Скасувати" for both.
 - **24 Dec** (critique 4, approved): **✕ only closes or hides, it never deletes.** Deleting is a bin or a line in ⋯, with Undo in a toast. A reference window's ✕ hides it; the picture is deleted in the "Референси" panel, in its ⋯ ⇒ replaces the question "Видалити картинку?". A fabric's piece in a row opens the fabric, where a bin takes it out. Left as it was: ✕ for a brand and for a thread of a blend inside the key form (`KeyForm` isn't touched).
 - **24 Dec** (critique 13): **the editor's buttons stay icons without words, on purpose.** Every button without words has a hint with its name **and its key**, which comes quickly. Drawn with it, not confirmed: after 0.1 s, on hover and on Tab, greyed buttons too, laptop only; not the browser's own slow tooltip (`IconButton`, `Tooltip`). 15 of 38 have no key in the app: the list with proposed ones is on "8 Editor", `S8-hints-web`.
-- C asked, **24 Dec** (elevated canvas): **a button that does something of its own has an icon before its word**; "Замовлено" has a cart and is a part of its own (`OrderButton`). Drawn with it, not confirmed: one action has one icon on every screen (the board "One action, one icon", `F-icons`); a purchase is told by signs: onto the list = a list with +, "Замовлено" = cart, on its way = truck (only a state), "Отримано" = parcel, "Куплено" = tick; the cart no longer means the shopping list; every line of an action menu has an icon. Words only: answers at the bottom of a dialog, "Додати" by a field, choices (switches, ~~status~~ (25 Dec: every status has its sign, below), order, sizes, export formats), buttons that only open a page. The editor is left as it is; only its shared "Спробувати ще раз" got the icon.
-- C, **24 Dec** (elevated canvas, approved): **every group of rows folds by its heading** (`Group`): projects, designs, a project's materials, "Купити", the orders of floss, beads and fabrics. Press anywhere on the heading; a small arrow after the name and the number. Closed, it still says what matters ("Муліне 6 кольорів, бракує 2"). All open at first, only "Завершено" closed ⇒ replaces its button "Показати"; the page remembers what was closed. "3 готові кольори" inside a group stays. Drawn with it, not confirmed: what belongs to the whole group ("З набору / Із запасів", "Змінити кольори…") hides while it is closed; a status chip opens the group it jumps to; a search shows what it finds in closed groups; numbers in the headings of "Купити". Not Statistics.
+- C asked, **24 Dec** (elevated canvas): **a button that does something of its own has an icon before its word**; "Замовлено" has a cart and is a part of its own (`OrderButton`). Drawn with it, not confirmed: one action has one icon on every screen (the board "One action, one icon", `F-icons`); a purchase is told by signs: onto the list = a list with +, "Замовлено" = cart, on its way = truck (only a state), "Отримано" = parcel, "Куплено" = ~~tick~~ a bag (25 Dec, F1); the cart no longer means the shopping list; every line of an action menu has an icon. Words only: answers at the bottom of a dialog, "Додати" by a field, choices (switches, ~~status~~ (25 Dec: every status has its sign, below), order, sizes, export formats), buttons that only open a page. The editor is left as it is; only its shared "Спробувати ще раз" got the icon.
+- C, **24 Dec** (elevated canvas, approved): **every group of rows folds by its heading** (`Group`): projects, designs, a project's materials, "Купити", the orders of floss, beads and fabrics. Press anywhere on the heading; a small arrow after the name and the number. Closed, it still says what matters ("Муліне 6 кольорів, бракує 2"). All open at first, only "Завершено" closed ⇒ replaces its button "Показати"; the page remembers what was closed. "3 готові кольори" inside a group stays. Drawn with it, not confirmed: what belongs to the whole group ("З набору / Із запасів", "Змінити кольори…") hides while it is closed; a search shows what it finds in closed groups; numbers in the headings of "Купити". Not Statistics.
 - C, **24 Dec** (elevated canvas): **a small button in a row has no background of its own** when the whole row changes its background (⋯, the drag handle, − / + of a stock row): two clashed, and on touch the square stuck out. Drawn, not confirmed: it is grey and turns dark when pointed at; on touch the row's background goes 12 px past the content, so ⋯ is inside it. Tables and the editor are unchanged.
 - C asked, **24 Dec** (elevated canvas): **every ⋯ opens its menu** (`MoreMenu`, the items of all menus in one place, as in the app): under the button on the laptop and the tablet, a sheet on the phone. On the canvas most were only drawn. Drawn with it, not confirmed: "Скасувати замовлення" stands only in the menu of a thing that is on its way; no ⋯ where the project could not be loaded or does not exist. **25 Dec: the ⋯ by "Поділитися…" is removed**; "Прогрес з файлу…" stays in the project's own ⋯ and in "+ Додати" of the diary.
-- C asked, **25 Dec** (elevated canvas): **a project's status is a part of its own, `StatusSelect`**, made from the dropdown, **and every status has a sign of its own** (`StatusSign`). Approved 25 Dec: icons, not colours (colours here are floss; seven are hard to tell apart) ⇒ replaces the app's coloured dot (`statusDot`). Drawn, not confirmed: Хочу вишити = heart, Збираю = basket, Зібрано = closed box, Заплановано = flag, Вишиваю = needle, На паузі = pause, Завершено = tick in a circle (the plain tick stays for "Куплено" and "chosen"). The sign stands wherever a status is named: the project's page, New project, chips and groups of projects, a project's line, the diary; "Завершити", "Пауза" and "Позначити зібраним" have the sign of the status they set. Not in the headings of the statistics. The list: under the field on the laptop and the tablet, a sheet on the phone.
+- C asked, **25 Dec** (elevated canvas): **a project's status is a part of its own, `StatusSelect`**, made from the dropdown, **and every status has a sign of its own** (`StatusSign`). Approved 25 Dec: icons, not colours (colours here are floss; seven are hard to tell apart) ⇒ replaces the app's coloured dot (`statusDot`). Drawn, not confirmed: Хочу вишити = heart, Збираю = basket, Зібрано = closed box, Заплановано = flag, Вишиваю = needle, На паузі = pause, Завершено = tick in a circle (the plain tick stays for "Маю" and "chosen"). The sign stands wherever a status is named: the project's page, New project, groups of projects, a project's line, the diary; "Завершити", "Пауза" and "Позначити зібраним" have the sign of the status they set. Not in the headings of the statistics. The list: under the field on the laptop and the tablet, a sheet on the phone.
 - C, **24 Dec** (elevated canvas): **every page starts at the same margin; only the editor has none**: laptop 48, tablet 24, phone 16. The project's page was 20 on the laptop, five tablet pages were 16.
 - C, **24 Dec** (elevated canvas): **a part with a title after a short line needs more air.** Drawn, not confirmed: 28 px above the line, 18 below: the line belongs to the part under it. On a project's page and in the sync window. **No lines between groups of the same kind** (Замовити, В дорозі), only between different parts.
 - C, **24 Dec** (elevated canvas): **the panel on the left is one part, `SidePanel`**: a project (312–372 px), floss, beads, fabrics, stitches, help, the privacy policy (276 px). Drawn with it, not confirmed: it stays while the page scrolls. The editor's panel isn't changed.
 - C asked, **24 Dec** (elevated canvas): **what is chosen in the list stands in the same panel, on the right** (`SidePanel side="right"`): a colour, a bead, a fabric (328 px) ⇒ replaces the card beside the list. Parts with short lines: the colour, what I have, matches, projects; bold titles, as on the left. Drawn with it, not confirmed: the stitch on the Stitches page too (372 px), as in the app both pages share one panel; with nothing chosen the panel stays and says so; the phone's sheet has the same parts and lines.
 - C asked, **25 Dec** (elevated canvas): **"На цій сторінці" on a help page is the same panel, on the right**, 276 px (`SidePanel side="right" kind="nav"`), its list is `Tree`. The phone keeps the fold.
 - C, **24 Dec** (elevated canvas): **the list of brands and series is one part, `Tree`**, on every page that has such a list. Drawn with it, not confirmed: help and the privacy policy use it too; the chosen row has the "chosen" tint, not only bold text; series show only under the chosen brand, as in the app.
-- C, **24 Dec** (elevated canvas): **the quick filters are one part, `QuickFilters`**: switches with counts in the side panel and in "Додати муліне". Drawn with it, not confirmed: the same part as chips over the projects and in the phone's Фільтри.
+- C, **24 Dec** (elevated canvas): **the quick filters are one part, `QuickFilters`**: switches with counts in the side panel and in "Додати муліне". Drawn with it, not confirmed: the same part as chips in the phone's Фільтри.
 - C, **24 Dec** (elevated canvas): **the choice of a hue is one part, `HuePicker`**, with all its states. Drawn with it, not confirmed: the chosen circle has a ring and a tick, ✕ under the mouse clears it; the name with ✕ beside the circles is gone, because it pushed the search box.
 
 - **25 Dec** (approved after a check of every board): **one strict system: the same thing looks and works the same everywhere and comes from one part.** The rules
   and the table "need → which part" are in [redesign-style.md](redesign-style.md) §1.3, §1.4. 13 new parts: `LinkRow`, `DayRow`, `Facts`, `Figures`, `PeriodBar`,
   `MonthPictures`, `Graph`, `ShareCard`, `PlanCard`, `ThemePick`, `MaterialTile`, `AmountRow`, `Notice`.
-- **25 Dec** (approved): **waiting is a spinner after 1 second everywhere; no skeletons.** `Skeleton` is deleted from the canvas. ⚠ CLAUDE.md §2 still asks for skeletons:
-  it changes when the app is built. The place of what is coming is still kept, so nothing shifts.
+- **25 Dec** (approved): **waiting is a spinner after 1 second everywhere; no skeletons.** `Skeleton` is deleted from the canvas. CLAUDE.md §2 says the same
+  since 26 Dec; the app's code still has them. The place of what is coming is still kept, so nothing shifts.
 - **25 Dec** (approved): **the plans are "Free" and "Pro"**, in the admin's pages too ⇒ replaces "Безкоштовний" there.
 - **25 Dec** (approved): **the add buttons are "+ Муліне", "+ Бісер", "+ Тканина"** ⇒ replaces "+ Додати тканину".
 - **25 Dec** (approved): **the page's name is 26 px, a project's 32**; icons 16 / 18 / 22, 20 on touch.
@@ -66,13 +66,43 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
   Signed out there is no ⇅. ⌨ is "Гарячі клавіші" everywhere, as in the app.
 - **Different on purpose** (25 Dec, approved): words on the needle button only on the laptop; "Увійти" soft in the header; "Зберегти картинку" is the main button on the
   laptop, "Поділитися" on the phone; "Маю" goes with "Ще не маю".
+- **25 Dec** (polish of all the other screens, asked; awaits review): **every screen follows the look of the editor**: groups on soft ground, a sign
+  at a section's title, a colour's name small under its code, quiet text 13 (rules in redesign-style.md, 1.2). Done in the shared parts. No feature
+  was added or removed. Drawn with it, confirmed 25 Dec:
+  - A pattern's materials (MT03) are drawn as in "Нова схема" (ED30): the heading "Матеріали" is gone, and how threads and beads come is a
+    dropdown instead of a row of options.
+  - The landing and the help show a new picture of the editor.
+- **25 Dec** (second look, asked: "too plain, hardly any accents"; awaits review). No feature was added or removed:
+  - **A project's page** has accents (redesign-style.md, 1.2); "Прогноз" is now a title with its sign, so three of its sentences start with a capital.
+  - **"Скинути цей пристрій…"** in the sync panel is drawn as the row of a device: its sign, what it does, the button under it.
+  - **"Готово!"**: ~~the picture on dotted cloth with stitches around it~~ (later that day: on bare green, see Fixel's birds below), a seal
+    under it, the numbers as figures.
+- **25 Dec** (every page once more, asked: "every page looks non-bland"; awaits review): **the accents went to all pages** (redesign-style.md, 1.2:
+  "Every page has its accents"). No feature was added or removed. The editor's toolbar and side panel and the landing are as they were; in the
+  editor only the dialogs, the tip of the day, the guide and a reference window that can't be read have changed.
 
 ## Navigation and gestures
 
 - D: bottom bar, 4 tabs: Projects · Stash · Stats · Me; navigation only; burger removed; addresses unchanged ⇒ replaces S105 drawer (the drawer is what's built).
 - D: pushed screens have ‹ back.
 - **23 Dec:** sign-out goes to the landing page (not built; today it stays at the address).
-- C, **25 Dec** (elevated canvas, chosen "for now"): **the landing is one tall picture you follow by a red thread** (idea 2, "Follow the thread"): a flying stork carries it through every part to a stork in the lake; dragging the red button turns paper into stitches; the thread sews itself as the page scrolls ⇒ replaces the big picture and nine cards. Why: the old one was too simple, not striking, not fun; its bar and pictures were ok. Drawn with it, not confirmed: the tablet; the picture grows with the window, the tablet's layout under about 1000 px. The phone keeps "Мобільна версія вже скоро". **OPEN:** the new headlines; the dark themes.
+- C, **25 Dec** (elevated canvas, chosen "for now"): **the landing is one tall picture you follow by a red thread** (idea 2, "Follow the thread"): a flying stork carries it through every part to a stork in the lake; dragging the red button turns paper into stitches; the thread sews itself as the page scrolls ⇒ replaces the big picture and nine cards. Why: the old one was too simple, not striking, not fun; its bar and pictures were ok. Drawn with it, not confirmed: the tablet; the picture grows with the window, the tablet's layout under about 1000 px. The phone keeps "Мобільна версія вже скоро". **OPEN:** the dark themes.
+- **25 Dec** (critique F4, with F2, F3, F54, F55; plan approved): **the landing speaks to designers and stitchers**. Still seven parts on the thread: 1–3 designing ("Криве фото — не біда", "Автозаповнення читає схему", "Редактор просто в браузері"), 4 for both ("Файли, які вже є"), 5–7 stitching ("Що є, а що купити", "Хрестик за хрестиком", "Місяць у хрестиках"). **Headline: "З паперу — на тканину"** ⇒ replaces "З паперу — на полотно". Said in the texts, without pictures of their own: references, brands of floss, checks, versions. English texts: the note beside the board.
+  - Two ways in, at the top and at the end: "Відкрити редактор" (no account) and **"Почати проєкт"** (sign-in with its own text about projects, then Projects). The .oxs check is a link in part 4.
+  - **The first screen always fits the window**, headline to buttons, from 1280 × 720 up (and about 1280 × 590, under the browser's bars): the picture is as tall as the window, and a short window scales the page by its height. Wider than the page: paper, cloth and lake edge to edge, the parts in the middle.
+  - **Tablet: everything leads to what a tablet has** (F2). "Почати проєкт" is the only button, with "Редактор — на ноутбуці" under it; no link to the .oxs check; parts 3 and 4 say what is done on the laptop. The same on its side (the laptop's layout, `tablet`) and upright. Every target 48 px on every tablet size. The sign-in there always speaks of projects, never of designs.
+  - "Увійти" on a tablet for someone with only the designer role ends on "Відкрийте це на ноутбуці" (approved).
+  - C asked, **26 Dec** ("sleek, consistent with my whole app"; idea picked from three, the flying crosses seen and kept): **one stork's crosses build every picture** ⇒ replaces
+    the coloured cards and their pictures; texts, the two ways in, the storks, the paper / stitches switch and the thread stay. The same board at every width, see below.
+    - Parts: a crooked photo straightens, the chart fills itself, the editor from its real parts, `.oxs` `PDF` `.xsd` in crosses, floss as four stacks, a half-sewn stork, the month, the last stork.
+    - One language: a sign on paper = still to do or buy, half a cross = ordered, a cross = done or there. Counts come from the design itself (2 975 crosses, 4 colours; December adds up to it).
+    - Between two parts the crosses fly to the next picture, only while the page is scrolled: the one exception to "no loose crosses". By itself it plays once, about 2 s, on opening. Less motion: all is still and sewn.
+    - Flat on the page, colour only from floss; the page's soft tint only at the top of the first screen.
+    - C, **26 Dec**: **no landing of its own for tablets; it must work on phones** ⇒ `S7-landing-tablet` removed, `S7-landing-web` fits every width. Drawn with it, not confirmed: one column under 1000 px and on upright
+      tablets (the picture held at the top, the text stops under it, the crosses fly between two texts, the thread runs down the edges); a phone on its side has the text beside a still picture. A phone has the tablet's
+      words, "Укр / Eng" in the header and "Довідка" in the footer only; its buttons lead to "Мобільна версія вже скоро" until the mobile version is out, as today ⇒ replaces "the phone gets that screen instead".
+    - **OPEN:** the dark themes.
+  - **Not built:** a stitcher getting the role by itself. For now it is given by hand on the Access page; the landing is drawn as if it were automatic. "Почати проєкт" can't go live before that.
 - C, **25 Dec** (elevated canvas, approved): **the account page and My stats have the side panel too**, laptop only. Account (`AccountPanel`, 312–372 px): who you are, then "Видалити обліковий запис"; room and plan on the right. Stats (`StatsPanel`, 276 px): the period on top, the numbers under it; beside the title only "Поділитися…". Drawn with it, not confirmed: a month's finished projects stand under the numbers; thin lines between the parts on the right.
 - **23 Dec:** signing in on a page the role lacks goes to the home page (not built; today it stays).
 - **23 Dec:** with both roles, home is My designs unless last on Projects (as built).
@@ -121,13 +151,17 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - C: latest diary entries shown on the progress screen.
 - C: Plan card merged into the Progress card, smaller controls.
 - C: diary has "load from a file".
+- C asked, **25 Dec** ("i cannot find the diary", "it was bland"; drawn, awaits review): **the diary is a page of its own on the canvas** (`S2-project-web-diary`,
+  `S2-project-phone-diary`; before, only a piece on "only what changes"). Months as headings; each day has the thin bar of the project list, green only where that day
+  was; notes on their own line; "5 днів вишивання" is back (in the app, was missing on the canvas). The same row in "Останні дні". The phone's empty diary has the bird.
 - C: time **is** tracked: keep the Time input ⇒ replaces the earlier "remove it". ⚠ The canvas removed it anyway (`LogDay` has none) and says it dropped time elsewhere too: put it back.
 
 ## A project: materials, fabric, about
 
-- C, **24 Dec** (approved): **"Усі" is for choosing, "Купити" is only for buying.** In "Усі": from the kit or the stash, another colour, the fabric and its cut, what to get; what is missing or on its way is only said, nothing is bought there. In "Купити": ~~tick a row = bought, or "Замовлено"~~ "Замовлено" or "Куплено" (24 Dec, see below), then "Отримано"; no source, no replacing, no ⋯, no − / +. One row for everything there (`GetRow`). Laptop, phone, tablet ⇒ replaces "To buy is a filter of the same tables", "To buy rows have Bought, full-width buttons" and "the 'how many' stepper stays".
+- C, **24 Dec** (approved): **"Усі" is for choosing, "Купити" is only for buying.** In "Усі": from the kit or the stash, another colour, the fabric and its cut, what to get; what is missing or on its way is only said, nothing is bought there. In "Купити": ~~tick a row = bought, or "Замовлено"~~ "Замовлено" or "Куплено" (24 Dec, see below; with "Уже" since 25 Dec), then "Отримано"; no source, no replacing, no ⋯, no − / +. One row for everything there (`GetRow`). Laptop, phone, tablet ⇒ replaces "To buy is a filter of the same tables", "To buy rows have Bought, full-width buttons" and "the 'how many' stepper stays".
   Drawn with it, not confirmed: what is on its way is a last group, "В дорозі"; a fabric not chosen yet says "спершу виберіть тканину" and leads to "Усі"; one line "Разом купити" at the end; on the laptop ⋯ in "Усі" shows on the row under the mouse; "Замінити" is only in the From chip there; a thing already got has "Ще не маю" in its ⋯.
 - C asked, **24 Dec** (elevated canvas): the tick box in "Купити" didn't say it means "bought". Drawn, not confirmed: **no box; "Замовлено" and "Куплено" side by side, one shape in two halves** (`BuyButtons` in `GetRow`); the exact need stands under the amount; on the phone the pair has its own line ⇒ replaces "tick it" everywhere in "Купити", "Що роздобути" too, and the truck in the box's place (the heading "В дорозі" says it).
+- C, **25 Dec** (critique F1, picked from three): **"Уже" stands before the pair: "Уже замовлено | куплено"**, one button alone says it whole: "Уже замовлено", "Уже отримано", "Уже замовлено 2 мотки" ("ще 1 моток" when some is on its way). "Куплено" has a bag ⇒ replaces the bare words, which read as facts, and the tick. A state stays without "Уже" (✓ Куплено, В дорозі), so do the toasts. On a 360 px phone the button in "Замовлення" goes under the amount. The others stay on `Idea-buy-words` for history.
 - C, **24 Dec** (approved): **the progress bar and today's crosses are only in "Прогрес"** on the laptop, as on the phone; the tabs come right after the name ⇒ replaces "above the tabs". The tablet keeps the picture and the bar on top.
 - C, **24 Dec** (approved): **the project's page on the laptop is divided like the editor.** The project is a panel on the left (picture, status, facts, prices; thin lines between them), it runs to the window's side and scrolls by itself; what is in it, and the header, start at 48 as on every page. On the right: name, maker, tabs, and the lists with a thin line between fabric, floss, beads and things to get. All states, light and dark ⇒ replaces the picture column and the gaps between groups. Same words and controls as before. Phone and tablet keep their layout.
 - C, **24 Dec** (elevated canvas): **"Хочу вишити" is explained once, under the status**; the second explanation over the materials is removed.
@@ -166,11 +200,13 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - C, **24 Dec** (elevated canvas): **the stock meter stays**, by the rules of `mockups/stash-tables-2.html` (M1–M8): the whole bar is what open projects need; solid in hand, striped on its way, empty missing. In every Stash row and the colour's panel (`StockMeter`), one meaning everywhere. Drawn with it, not confirmed: ~~words above and below the bar~~ (see the next line); the number over the name; no bar and no words in a row no project needs; the phone's row has the bar and one word; the metres show by the amount, not anywhere on the row; Ordering keeps its sign, as in the mockup.
 - C, **24 Dec** (elevated canvas): **the stock meter is the same bar as on a project's Матеріали, 12 px, with a hint on each part** (there, coming, missing), without lines of text ⇒ replaces the words above and below it. Drawn with it, not confirmed: the project's bar has the same hints; touch can't hover, so a phone's row keeps one word beside the bar and the sheet has the words under it.
 - C, **24 Dec** (elevated canvas): **the amount in a row is "Press, slide, let go"** (idea 5, "for now"): press = one skein more; press and slide up = exactly that many skeins, down = metres; let go = saved. Nothing else in the row for it ⇒ replaces − / + and the metre buttons in the row. Drawn with it, not confirmed: ↕ in the amount and a hint, so the slide can be found; "…" types it; beads by packs and 30, by weight 5 g; on the phone the scales open after 0.14 s, a quicker move scrolls.
+- C, **25 Dec** (critique F21, picked from three): **on touch a tap on the amount opens − and + by the thumb** (skein, 1 m, 0.5 m; beads: pack, 30), above the bottom bar, and the list stays: tap the next colour and go on; the same one again or the handle closes ⇒ replaces "tap = one more" on touch. Holding and sliding stays; the laptop stays as it is. In `StockRow`. Drawn with it, not confirmed: the tablet does the same as the phone; the toast with Undo stands above the buttons. The others stay on `Idea-phone-stash` for history.
 - C, **24 Dec** (elevated canvas): **a colour's card has − and + of a skein, 1 m and 0.5 m in Галерея, Запаси and Замовлення** (`OwnStock`). Drawn with it, not confirmed: the phone's sheet too ⇒ would replace "colour sheet has no stepper"; fabrics keep their pieces.
 - C, **24 Dec** (elevated canvas): **a dropdown floats over what's under it, it never pushes it.**
 - C/D/S106: no order dates, no late notice, no "Received all".
 - S106: views are Gallery · Stash · Ordering; Ordering = To order + On its way, no prices, no grouping ⇒ replaces S105 "gallery · stash · shopping" and C's "Shopping" view.
-- C: the view switch lives in the Filters sheet (button renamed; looks like the Projects view sheet).
+- C: ~~the view switch lives in the Filters sheet (button renamed; looks like the Projects view sheet)~~ (25 Dec, see below; in Проєкти it stays there).
+- C, **25 Dec** (critique F20, picked from three): **on the phone the title is the switch**: "Запаси ⌄" opens "Що показати" with Галерея, Запаси, Замовлення; the title names the view (`TopBar` with `views`) ⇒ replaces the switch in the Filters sheet. The button by the search says only what is filtered ("DMC"). Floss, beads and fabrics alike; on the tablet the views stand by the search, as before. The others stay on `Idea-phone-stash` for history.
 - C: To buy / On its way are filters; no extra "To buy" heading.
 - C: names stay readable: controls go under them.
 - C: ordering cards show how much is ordered and how much to order.
@@ -196,11 +232,12 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - C: fix the "Reset this device…" layout.
 - C: **OPEN on the canvas** — Delete account needs the web's confirmation (type the account's email); not drawn yet.
 - **24 Dec** (critique 12, approved): **on the phone the help starts with "Вишивка"; the editor's topics are folded under "На ноутбуці"; "Довідка" is the first row in "Я".** Drawn with it, not confirmed: "Муліне, бісер і тканини" is under Вишивка, since the phone has them.
+- **25 Dec** (critique F5, asked): **deleting the account lists what goes**: designs with references and versions, projects, the diary, the stash, photos, own floss and beads; the dialog and the phone's sheet repeat it short ("Буде видалено все на всіх пристроях: дизайни, проєкти, щоденник, запаси й фото").
 
 ## My designs
 
-- **24 Dec:** on the laptop three designs are in focus, not one; ~~list rows have columns for size, colours and date~~ a list row is the
-  name with one small line of facts under it, its colours on the right (approved).
+- **24 Dec:** on the laptop three designs are in focus, not one; ~~list rows have columns for size, colours and date~~ ~~a list row is the
+  name with one small line of facts under it, its colours on the right (approved)~~ replaced 25 Dec, see "Look of the lists" below.
 - **24 Dec:** the three focus cards have no border: space with a short thin line in the middle separates them, and ⋯ stands right
   after "Продовжити" (approved; rules in redesign-style.md, 1.2).
 - **24 Dec:** the working pages have no footer; the source code, support and privacy links are in the ☰ menu. Help, a help page, support and privacy still had one on the canvas: removed 25 Dec. Only the landing has a footer.
@@ -217,6 +254,137 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - **24 Dec** (batch 8): "Find a blend for a colour" stays, folded at the bottom of the blend form (ED25).
 - C, **24 Dec** (elevated canvas): **"Нова схема" has the fabric** (base and count), as in the app; it was lost on the canvas.
 - C, **24 Dec** (elevated canvas): **a set is named in place, without buttons**, as in the app: Enter or a click elsewhere keeps, Esc gives up. The same for naming one's own brand (`InlineName`).
+- **25 Dec** (critique E2, asked): signed out, "Зберегти цю схему?" ends with **"Замінити без збереження"**, in red, set apart from the two rows that save (ED51) ⇒ replaces "Замінити".
+- **25 Dec** (critique E6, asked): **"Змінити розмір сітки" warns with the yellow notice, only when the new size would cut stitches** (ED32), as the mirror does; the grey line is only for the limits. Drawn with it, not confirmed: the words "Частина стібків не вміститься. Їх буде обрізано."
+- **25 Dec** (critique E1, asked): **"Змінено у двох місцях" says under each picture when it was changed** ("Змінено о 14:20, Ш 60 × В 60"; not today, with the day) **and has one filled button**, this window's ⇒ replaces two filled ones. For the build: the server's answer to a conflict (409) has no time of the other version yet.
+- **25 Dec** (critique E5, asked): **signed out, the status line says "Лише в цьому браузері"**, without a tick ⇒ replaces "the icon in the top bar says it". Offline still has only the icon.
+- **25 Dec** (polish of the editor's dialogs, side panel and key form, asked; awaits review): **groups of settings stand on their own soft ground**,
+  with an icon by the title (rule in redesign-style.md, 1.2). No feature, control or word was added or removed. Drawn with it, not confirmed:
+  - Print (ED31): the paper moved from the bottom to the top, beside the ready sets; "Готові набори" is now a visible label.
+  - New pattern (ED30): the ready sets are tiles; Mirror (ED38): each way has a picture; in the PDF key (ED48) "Змінити" and "Вибрати…" look like buttons.
+- **25 Dec** (polish of the side panel, asked; awaits review): **rows of the key are airier and look like the app's**: number keys
+  1–9 are back on the first nine; copy, edit and delete show on the row pointed at. The change is in the shared parts, so every list
+  got higher rows and a smaller second line (sizes in redesign-style.md, 1.3).
+- **25 Dec** (asked; **the stats look is approved**): **Моя статистика has accents**: the main number on the chosen tint, signs by the others, the graph,
+  colours and fabrics on soft ground, pictures and a wide bar in "Вишиваю зараз". For the build: a fabric's colour has to come with the year's
+  fabrics (today only name and count).
+- **25 Dec** (asked: the same for every page as flat; awaits review): **graphs, sums, filters, files and the account's room stand on soft ground, signs and
+  accent numbers in the diary and in a project's materials** (list in redesign-style.md, 1.2). Stays as decided before: the picture of a focus card
+  without a box, the stock bar on a laptop without words.
+- **25 Dec** (picked from five in pictures: "Fixel is PERFECT"): **the font is Fixel** ⇒ replaces Onest, on every screen; the idea boards keep Onest.
+- **25 Dec** (asked; awaits review): **Fixel's folk birds stand on whole pages**, each with one meaning (table in redesign-style.md, 1.5). Not in
+  the editor's main view, on the landing (it has its own storks) or in the sign-in dialog (the logo).
+- C, **25 Dec** (picked from pictures): **no embroidery hoop and no loose crosses.** An empty page, an error and the sign-in dialog show the drawing alone;
+  a project without a photo shows the pale picture sign ⇒ replaces the star of crosses. **"Готово!" is the picture on bare green, with the seal**
+  ⇒ replaces the dotted cloth, the stitches, the falling crosses and the two peacocks; the shared picture of a finished project has no peacock either.
+  Today's paper confetti (SPEC §15.91) **stays**. The bare green turned out too plain ⇒ replaced:
+- **25 Dec** (picked from pictures: "beautiful"): **one soft gradient in one colour** behind what is special: "Готово!", its shared picture, the main number,
+  whose account it is, the first words of support and privacy (redesign-style.md, 1.1 and 1.2) ⇒ replaces "no gradients" for this one ground.
+- **25 Dec** (asked, canvas "redesign, impeccable"): **each screen is whole once or twice, in two themes; the rest is drawn as the parts that change**
+  ⇒ replaces a full screen per state. 508 boards became 359; laptop on the left of a page, phone on the right, full screens on top. Where each
+  view is now: redesign-inventory.md, the last two columns. The six stock-row ideas keep a laptop, the row and its states.
+- **OPEN** — folk flowers on that gradient, for a finished project only. This and the other ideas (sparkles, a thread, a print) are kept on "Open choices".
+- **25 Dec** (approved in pictures "for now"): **the soft gradient is the page itself**, deepest round the logo; the side panels stand above it. To make it
+  work the accents are fewer and flat: one strong tint on a page, the rest quiet (redesign-style.md, 1.1 and 1.2) ⇒ replaces the gradient behind the
+  main number, the account and the first words of support and privacy; "Готово!" and its shared picture keep it. Not in the editor; on the landing only at the top of the first screen (26 Dec).
+- **25 Dec** (asked: type and layout must carry the page now; awaits review): **one size for each role, more air before sections, the names of groups
+  beside their rows** in the lists of projects and designs (redesign-style.md, 1.6). No feature, control or word was added or removed.
+- C asked, **25 Dec** (elevated canvas): **no row of statuses over the projects; a project is dropped on the groups' own names** ⇒ replaces the bar of
+  statuses (SPEC, the projects list). When a drag starts, the names out of view come to the nearest edge of the window, in their own column, in order;
+  those in view stay. No new element for it (a menu with the statuses was drawn and rejected). Drawn, not confirmed: the tint (`--sel`) on the name it
+  goes to, also over that status' rows; an empty status shows its name only while dragging; what is dragged is its picture and name; in a low window the
+  names stand closer, without hints. Motion: 200 ms in, 120 back, ease-out, transform only; they keep to the edge with the scroll without delay;
+  reduced motion: there at once. Gone with the bar: the press that jumped to a group. Live: `S1-projects-web-drag`.
+- C asked, **25 Dec** (elevated canvas; awaits review): **Look of the lists of projects and designs.** Asked: the lists look empty on the laptop, the
+  gallery is ugly on the phone, the palettes don't fit, no pictures that aren't square.
+  - On the laptop and the tablet the facts of a row stand in columns ⇒ replaces the line of facts (24 Dec). Numbers bold: plain columns were "bland" then.
+  - No palettes in designs, in the list and in focus ⇒ replaces "its colours on the right".
+  - A design's row says its number of stitches again, as the app does now; the redesign had lost it.
+  - Every picture of a project or a design is a square. On the phone the last tile of an odd number takes the whole row.
+- C asked, **25 Dec** (comment on the canvas; approved): the switch on soft ground. Outline, pale fill and tint were three edges in one small
+  thing ⇒ there: no outline, the page's colour, the chosen one fills its height.
+- C asked, **25 Dec** (comments on the canvas; awaits review):
+  - **A day of the month has no frame and no ground** ⇒ replaces "a day with crosses has its ground, today the chosen tint". The picture is the only thing
+    in it; the date over it, the crosses under it, from one left edge; today's date on a filled circle; a week without crosses is low.
+  - **Special stitches are laid out as floss, beads and fabrics** and stand beside them on the canvas (page 3): search under the title, the gallery's
+    tiles, `MaterialPanel` with the drawing in the place of the colour. The button is "+ Стібок", as
+    "+ Муліне" ⇒ replaces "Намалювати новий" (asked). Change, copy and delete of one's own are in the panel's ⋯ ⇒ replaces three buttons.
+  - **The app check has three columns, as floss**: the file and the app, the chart, what to do now (how many are checked, the number with its two answers,
+    all the numbers) ⇒ replaces the row of steps, the tabs of files and the bar of tools. The steps are in full only while nothing is marked, then behind
+    "?"; "Очистити перевірку" and "Видалити перевірку" are in ⋯; one accent button, the next step. The page doesn't scroll, the list does.
+- C asked, **25 Dec** (awaits review): **one grid for every side panel** (rule in redesign-style.md). Before: the first line at 8, 12 or 20 px, titles 15 or 17,
+  grounds of two widths, lines in some places only.
+  - Stitches, a designer's floss: the filters have the title "Фільтри"; the order of stitching in the size of other lists.
+  - The app check: how many are checked looks as "Мої запаси" (title, amount, bar); the kinds of stitches are quiet names in the list.
+  - The app check's chart has the theme's paper (asked) ⇒ replaces the beige one of every theme. In dark it is a light sheet of the
+    theme's tint: the stitches keep their thread colours, and black must be seen. Only on the screen: the test files keep their fabric.
+  - One zoom everywhere, the editor's (asked for the app check): `Zoom`, also for the PDF beside the key ⇒ replaces − + "Уся" and the loose − +.
+  - What opens a side panel (the colour, the fabric, the stitch, the project's picture) is as wide as the soft grounds under it (asked)
+    ⇒ replaces the text's width.
+  - **Every side panel has the editor's paddings** (asked; approved): 20 px from the line for whatever has an edge (it was 8), a chosen row 10, top 12,
+    bottom 16. Tried and dropped: the window's side at 20 too; it stays 36 / 48.
+  - The editor's sections (references to versions): one plain look for all eight (asked: "the look and feel of all the subcategories are the same").
+    Tried and rejected: every group on a ground, a green sign by every name, the main number large and green: "too much green now, too much accents".
+  - The designs' page fell apart in a window under 1100 px (asked: "this layout is broken"): fixed in `PageBar`, `TopCard`, `ListHead`, so in the projects too.
+    Not done: the middle of the pages with side panels in such a window.
+  - Warnings (`Notice`): the theme's soft ground, amber only in the sign (asked) ⇒ replaces cream, the same in every theme and lighter than the page.
+    In a panel or a dialog without a ground. Also the unread row of the PDF's key and "already in the key", which now have the sign too.
+  - ⋯ of a check is on its row on the left ⇒ replaces ⋯ beside the page's title. Signed out, the one check is a row too, so it can be cleared.
+    In that list a check without a name is "Без назви" ⇒ replaces "Застосунок без назви", which no longer fits beside ⋯.
+- C asked, **25 Dec** (awaits review): **the editor and its dialogs move** (rule in redesign-style.md 1.7; every motion live on `F-motion`).
+  - **26 Dec** (asked, after trying it): **longer around the chart, nothing on the chart.** 200–320 ms in, 160–200 out, the same on every page
+    ⇒ replaces the shorter times of the editor (90–160). What is drawn, erased or changed is there at once: the eye no longer fades,
+    a line and a rectangle are stitches while they are being drawn (as in the app) ⇒ replaces a frame. Only zoom and fit glide, 140 ms.
+  - Live in `P-editor-laptop`: menus, the side panel, its sections, the key (order, groups, choosing, adding, deleting), zoom, the eye, next mark.
+  - "Нова" and "Дзеркало від центру…" open their real dialogs (`NewPattern`, `MirrorFrom`, the same parts as on the boards of dialogs).
+    On those boards ✕ or a button shows the dialog leaving and coming back.
+  - The app's own words after adding, editing and deleting a colour ("Елемент видалено") are shown in the live editor too.
+  - Shared, so every page has it already: dialogs, menus, tabs and switches, folds.
+- C asked, **26 Dec** (awaits review): **every part moves, on every page** ("nothing shall just appear out of nowhere"). Which change gets which motion: redesign-style.md 1.7.
+  - The one tempo of the editor, no new motions. At rest every screen is as it was. The chart, dragging and typing stay instant.
+  - A brand, a filter or an order: rows travel to their new places ⇒ replaces words that changed where they stood.
+  - The calendar's month turns as one page. Tried and dropped: each day going to its own new place.
+  - `P-designs-laptop` has the shared motion ⇒ replaces its own, older and shorter one.
+  - Fixed on the way: a ⋯ sheet on a phone showed an error box instead of its ✕ (`Sheet`, only on the canvas).
+  - The key form (asked: "make it easier to understand that it got selected"): a symbol or a line pressed in the short row stays in its place and the ring goes to it
+    ⇒ replaces the chosen one always first (`quick` in `src/ui/dialogs/key-entry/SymbolPicker.tsx`). One taken from "Усі…" still comes first.
+  - Another kind of stitch (asked): the ring goes to it, what both kinds have stays, the rest leaves and comes from its side.
+- C asked, **26 Dec** (awaits review): **the key form's search.** It is first in its row: search, brand, + Своя; it has the focus when the form opens and when
+  another kind or thread is being chosen (the app's `autoFocus` on `ColourPicker` already does this).
+  - A pattern with one brand (floss, beads, each apart): only the search, which then names the brand («Пошук кольорів DMC»). No brand, no + of one's own, also under
+    "Нічого не знайдено." ⇒ replaces SPEC §15.31 "your own threads go into that brand": in the app the + is there with one brand too.
+  - **Duplicate on a colour stays** with one brand too (decided 26 Dec): it is how a thread or a bead of one's own is made there. The copy goes into that same brand; its form
+    tells the brand as text, not a choice (as the app's `fixedBrand`).
+  - The numbered organizer is always alone: no brand either, but **+ Номер stays**, its numbers come from nowhere else.
+- C asked, **26 Dec** (awaits review): **all symbols, all lines: one dialog** (`SymbolPick`, the app's `SymbolPicker` popover). "Усі…" in the form opens it above its
+  row, as wide as the settings' ground: the row and what will be added stay in view. 16 on every side; the signs have no ground of their own, only the chosen one is tinted;
+  the grid keeps its height, so the tabs don't jump. A press picks and closes; Escape or a press beside closes.
+- C asked, **26 Dec** (awaits review): **the help sign is smaller, and the stitcher's pages have it.** One shared part (`HelpLink`), one new icon `help` (a "?" in a
+  circle of 14, was 22); the same icon beside "Довідка" in ☰ and in Я, so ⓘ means only "about". Opens the question about what is on the screen:
+  - Projects `projects#queue`; designs `patterns#my-patterns`; stitches `key#specials`; app check `export#reader-check`; stats `stats#stats-what`; account `app#plans`;
+    the sync panel `offline#sync`.
+  - A project, by the open tab: Прогрес `project#log-crosses`, Матеріали `project#readiness`, Щоденник `project#diary`, Файли `projects#project-menu`.
+  - Floss, beads, fabrics, by the open view: Галерея `floss#catalogue` (fabrics `floss#fabric-catalogue`), Запаси `stash#amounts` / `#bead-amounts` / `#fabric-pieces`,
+    Замовлення `stash#ordering`.
+  - Dialogs: new project `projects#new-project`; У фокусі вже 3 `projects#in-focus`; Прив'язати схему `projects#project-menu`; Вишито, Вишиті дні `project#log-crosses`;
+    На чому вишивається, Тканина для цієї схеми `project#project-fabric`; Як вишивається? `project#over-two`; Ціни `project#prices`; Змінити кольори, Замість…
+    `project#replace-colour`; Взяти / Докласти із запасів `project#kit-or-stash`; Залишки `project#leftovers`; the picture `project#share-project`, in stats
+    `stats#stats-share`; own floss, bead `floss#own-colours`, fabric `floss#own-fabric`; Додати муліне `stash#amounts`; Імпорт `stash#stash-csv`; no room `patterns#limits`.
+- Decided, **26 Dec**: **one word: дизайн / design**, never "схема" or "pattern", everywhere: the editor, projects, the landing, help and the texts too ⇒ replaces
+  SPEC's "a chart, the editor, Projects and the landing page keep pattern". Older entries here still quote "схема": read "дизайн".
+  - Stays: names of other apps (Pattern Keeper, Pattern Maker), names of parts in the code, help addresses (`patterns#…`).
+  - The words that agree change too: menu Дизайн ▾ ▸ **Новий**, Порожній дизайн, Мій дизайн, "Як цей дизайн: його ключ і налаштування".
+  - Shorter, so nothing wraps: "Показати на схемі" → "У дизайні"; "Загальний час роботи над схемою" → "Час роботи над дизайном".
+  - The app's own texts (`messages/*.json`, `src/ui/help/content.*.ts`) aren't changed yet.
+- C asked, **26 Dec**: **a theme is two choices**: light or dark, and a colour ⇒ replaces 23 Dec "3830 goes, five stay" and the B5200 theme tried the same day. B5200 and 310 name the light and the dark
+  side of the switch, they are no themes. Colours: 937 green (light is the default), 797 blue, 550 violet, 3350 rose, 900 orange (new), each light and dark: ten looks. No "no colour" (C). No red: it means "delete".
+  - Grounds approved by C 26 Dec for 937, 797, 3350 (light) and 550 (dark): lighter and cleaner, or deeper and in their own hue. The other six (900 and 550 light; 937, 797, 3350, 900 dark) follow the same
+    steps: await review.
+  - C asked, 26 Dec: no pure white. Menus, pop-ups and floating bars take the page's colour ⇒ replaces "only what floats is lighter" in the light themes. The same for the switch's knob, the words on a
+    filled button and the picture's handles; in the dark, text and messages have a touch of the theme's colour.
+  - One part for both choices, `ThemePick`: the switch on top, five colours under it; in ☰ and in Я. Not built.
+  - To build: the app keeps `terracotta`, `olive`, `royal`, `rose`, `dark`, `black` in the browser. Old values must be read as new ones; `black` and `terracotta` have no direct pair: decide with C.
+  - Tried and dropped by C: B5200 or 310 as the ground under any accent.
 
 ## Project rules already in force (S105)
 

@@ -53,6 +53,8 @@ also need to do a proper navigation after log in. and display the change log on 
 Decided 2026-12-16, after v3.0.1. The bugs below **must** make it; the mobile view is the release's main feature.
 
 ### Must: bugs found after v3.0
+REMOVE The 'підібрати бленд' feature. i never realized it was there. we already removed it from design. we shall remove from the code as well 
+
 0. in editor i get bombarded with 'everything is loaded. the app works offline' snackbars. the whole update and load process needs testing and rework. 
 the upload looks like it takes 3 different reloads. and it sjould only be one. remove the snackbar after each update with the server. 
 1. one more : in safari. in downloaeed app. when i tried adding some 1-cell smyrna - after changes the whole pattern got broken. it is a glitch in rendereing. cus the pattern got fixed after a couple of secconds by itself. but it's a concerning bug

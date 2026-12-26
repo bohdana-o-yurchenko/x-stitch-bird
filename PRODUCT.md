@@ -61,16 +61,16 @@ All four are the core (confirmed 25 Dec 2026):
   keep their own fonts.
 - Existing stack: Next.js, React, next-intl, zustand; Neon behind it. Layers and UI rules: `CLAUDE.md`,
   `docs/ARCHITECTURE.md`.
-- **Words**: a design (схема / дизайн) is the chart; a project (проєкт) is stitching it; the key; the stash (запаси); in focus
+- **Words**: a design (дизайн; never схема, never "pattern") is the chart; a project (проєкт) is stitching it; the key; the stash (запаси); in focus
   (у фокусі); to buy, ordered, received. "Обліковий запис", never "акаунт". Through one / two threads: "через одну" / "через дві".
 
-**Undecided**: the landing's new headlines and its look in dark themes; items marked OPEN in `docs/redesign-decisions.md`.
+**Undecided**: the landing's look in dark themes; items marked OPEN in `docs/redesign-decisions.md`.
 
 ## Brand Commitments
 
 - The name is **пташечка**, lower case, in Ukrainian in both languages. The bird is a great tit (синичка).
 - Voice: short, plain, neutral; hints don't address the reader. Same words for the same thing everywhere.
-- Themes are named after DMC colours (937, 550, 797, 3350, 310). 3830 goes.
+- A theme is two choices, named after DMC colours: light or dark (B5200, 310) and a colour (937 green, 797 blue, 550 violet, 3350 rose, 900 orange). 937 light is the default.
 - Sample makers in examples: VDV, Чарівна Мить, Dimensions. Never Russian brands.
 - **Binding references for the redesign**, newest decision wins:
   1. `docs/redesign-decisions.md`: what was decided
