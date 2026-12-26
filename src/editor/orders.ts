@@ -1,6 +1,7 @@
 import { libraryColor } from "@/core/catalog/catalog";
 import { skeinMetres } from "@/core/calculator/skeins";
-import { beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, newPieceId, PRECIOSA_SIZES, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
+import type { ColorEntry } from "@/core/color/colorEntry";
+import { beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, exactly, newPieceId, PRECIOSA_SIZES, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
 import { canBeOverTwo, fabricFromPiece, withFabric } from "@/core/projects/fabric";
 import type { Project } from "@/core/projects/projects";
 import { fabricById, ownFabrics } from "./fabrics";
@@ -100,6 +101,17 @@ export async function getColour(how: "order" | "buy", ref: string, kind: "thread
     undo,
     listed,
   );
+}
+
+/**
+ * A colour's stash set to exactly `n` skeins (packs, grams), or metres (beads) beside them — `exactly`. Several steps are
+ * written together, and go back together. Null: not saved, or it's that already.
+ */
+export async function setExactly(item: ThreadStash | BeadStash, part: "whole" | "part", n: number, e: Partial<Pick<ColorEntry, "brand" | "pack">>): Promise<Undo | null> {
+  const { steps } = exactly(item, part, n, e);
+  if (!steps.length) return null;
+  const undo = snapshot({ stash: [item.id] }), of = ofEntry(item), look = { brand: e.brand, ...(e.pack !== undefined ? { pack: e.pack } : {}) };
+  return (await stashStore.applyMany(steps.map(([s, by]) => ({ id: item.id, change: "stash.step", args: [of, s, by, look] })))) ? undo : null;
 }
 
 // ——— the shopping list by hand (BACKLOG B61) ———

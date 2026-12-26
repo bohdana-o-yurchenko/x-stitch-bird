@@ -6,9 +6,9 @@ import { libraryColor } from "@/core/catalog/catalog";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { shopCount, cutsFor } from "@/core/stash/shop";
 import { missingOf, type FabricStock, type Stock } from "@/core/stash/views";
-import { amountParts, beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, FABRIC_CUTS, newPieceId, SCRAP_BEADS, stepsFor, canTake, type BeadStash, type FabricStash, type StashItem, type StashStep, type ThreadStash } from "@/core/stash/stash";
+import { amountParts, beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, exactly, FABRIC_CUTS, newPieceId, SCRAP_BEADS, stepsFor, canTake, type BeadStash, type FabricStash, type StashItem, type StashStep, type ThreadStash } from "@/core/stash/stash";
 import { WANT_STEP, wantId, wantUnitOf, type Want } from "@/core/stash/wants";
-import { takeOut, unwant, wantColour, wantFabric } from "@/editor/orders";
+import { setExactly, takeOut, unwant, wantColour, wantFabric } from "@/editor/orders";
 import { snapshot } from "@/editor/projects";
 import { stashStore } from "@/editor/stash";
 import { useChange } from "../projects/changes";
@@ -65,6 +65,8 @@ export interface ColourLine {
   take: StepOption[];
   add: StepOption[];
   empty: boolean;
+  /** Exactly n skeins (packs, grams) and nothing loose, or n metres (beads) beside them; said with Undo. */
+  setExactly: (part: "whole" | "part", n: number) => void;
 }
 
 /** A change just made from the row: the badge that flies to the amount. `n` tells one from the next. */
@@ -90,6 +92,7 @@ export function useColourStockRow({ entry, kind, items, stock, want }: { entry: 
   const own = items.filter((i): i is ThreadStash | BeadStash => i.what === kind);
   const list = own.length ? own : [kind === "thread" ? emptyThread(entry.id) : emptyBead(entry.id, weighed ? DEFAULT_PRECIOSA_SIZE : undefined)];
   const label = `${entry.brand} ${entry.code}`;
+  const inWords = (i: ThreadStash | BeadStash) => amountParts(i).map(([k, n]) => t(`amount_${k}`, { n })).join(" · ") || t("none");
   const lines = list.map((item): ColourLine => {
     const option = (k: StashStep, d: 1 | -1): StepOption => {
       const [unit, n] = STEP_WORDS[k], what = t(`step_${k}`, { n: SCRAP_BEADS });
@@ -105,7 +108,14 @@ export function useColourStockRow({ entry, kind, items, stock, want }: { entry: 
     const size = item.what === "bead" && item.size && list.length > 1 ? `${item.size}: ` : "";
     return {
       item, stored: items.find((x) => x.id === item.id), size,
-      words: size + (amountParts(item).map(([k, n]) => t(`amount_${k}`, { n })).join(" · ") || t("none")),
+      words: size + inWords(item),
+      setExactly: (part, n) => {
+        const to = exactly(item, part, n, e);
+        if (!to.steps.length) return;
+        const what = size + inWords(to.item);
+        say(item.id, what);
+        void run(() => setExactly(item, part, n, e), () => t("exactToast", { colour: label, what }));
+      },
       hero: hero(item), take: steps.map((k) => option(k, -1)), add: order.map((k) => option(k, 1)), empty: !amountParts(item).length,
     };
   });

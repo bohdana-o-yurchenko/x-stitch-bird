@@ -185,6 +185,25 @@ export function step(item: ThreadStash | BeadStash, s: StashStep, n = 1, e?: Of)
   return item;
 }
 
+/**
+ * An amount set to exactly `n`, as the steps that make it (relative, so another device's change meanwhile still counts)
+ * and the entry after them. `whole`: n skeins (packs; grams of beads sold by weight) and nothing loose. `part`: n metres
+ * (beads) beside the wholes there are — never opening one. No steps: it's that already.
+ */
+export function exactly(item: ThreadStash | BeadStash, part: "whole" | "part", n: number, e?: Of): { steps: [StashStep, number][]; item: ThreadStash | BeadStash } {
+  const to = Math.max(0, n), loose = part === "part" ? to : 0;
+  const steps: [StashStep, number][] = item.what === "thread"
+    ? [["metre", r2(loose - item.metres)]]
+    : [["scrap", -item.scraps], ["piece", loose - item.loose]];
+  if (part === "whole") {
+    if (item.what === "thread") steps.push(["skein", to - item.skeins]);
+    else if (item.size || (e?.brand && beadUnit({ brand: e.brand, pack: e.pack }) === "weight")) steps.push(["grams5", (to - (item.grams ?? 0)) / 5]);
+    else steps.push(["pack", to - item.packs]);
+  }
+  const real = steps.filter(([, by]) => by !== 0);
+  return { steps: real, item: real.reduce((i, [s, by]) => step(i, s, by, e), item) };
+}
+
 /** There's something to take this step from — a whole can be opened for a part of it. */
 export function canTake(item: StashItem, s: StashStep, e?: Of): boolean {
   if (item.what === "thread") return s === "skein" ? item.skeins > 0 : item.metres > 0 || item.skeins > 0;

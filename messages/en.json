@@ -2287,6 +2287,7 @@
     "importPartly": "Only part of it was saved — check the connection and import again",
     "addedToast": "+{what} — {colour}",
     "tookToast": "−{what} — {colour}",
+    "exactToast": "{colour}: {what}",
     "deletedToast": "Removed from your stash: {what}",
     "needsAmount": "Needs {a}",
     "noNeed": "No project needs it",

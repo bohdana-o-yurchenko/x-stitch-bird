@@ -2287,6 +2287,7 @@
     "importPartly": "Збереглася лише частина — перевірте зʼєднання й імпортуйте ще раз",
     "addedToast": "+{what} — {colour}",
     "tookToast": "−{what} — {colour}",
+    "exactToast": "{colour}: {what}",
     "deletedToast": "Прибрано із запасів: {what}",
     "needsAmount": "Треба {a}",
     "noNeed": "Жоден проєкт цього не потребує",
