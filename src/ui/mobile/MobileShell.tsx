@@ -15,6 +15,7 @@ import { SyncStatus } from "../common/SyncStatus";
 import { useWarmAccount } from "../home/useWarmAccount";
 import { Drawer, TopBar } from "../kit";
 import { PageGuard } from "../nav/PageGuard";
+import { useAfterSignIn } from "../nav/useAfterSignIn";
 import { BarSlot } from "./BarAction";
 import { MobileNav } from "./MobileNav";
 import s from "./mobile.module.css";
@@ -34,6 +35,7 @@ export function MobileShell({ children }: { children: ReactNode }) {
   const [drawerAt, setDrawerAt] = useState<string | null>(null);
   const drawer = drawerAt === path;
   const [signIn, setSignIn] = useState(false);
+  const next = useAfterSignIn();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useWarmAccount(session?.user?.id ?? null);
   // the mobile app is for stitching
@@ -53,7 +55,7 @@ export function MobileShell({ children }: { children: ReactNode }) {
         <Drawer open={drawer} onClose={close} label={t("mobile.menu")} testId="mobile-drawer">
           <MobileNav onSignIn={() => { setDrawerAt(null); setSignIn(true); }} />
         </Drawer>
-        {signIn && <SignInDialog onClose={() => setSignIn(false)} />}
+        {signIn && <SignInDialog onClose={() => setSignIn(false)} onSignedIn={next.onSignedIn} returnTo={next.returnTo} />}
         <PageToast />
         <RoomDialogHost />
         <SessionExpiredHost />

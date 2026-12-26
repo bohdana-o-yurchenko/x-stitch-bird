@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useEditor, useEditorState } from "../hooks/editor";
+import { useAfterSignIn } from "../nav/useAfterSignIn";
 import { useSession } from "./useSession";
 
 /** The editor's account button: who is signed in, told to the editor, and what signing in and out does there. */
@@ -11,6 +12,8 @@ export function useAccountButton() {
   const user = useEditorState((st) => st.account);
   const open = useEditorState((st) => st.signInOpen);
   const reveal = useEditorState((st) => (st.menuReveal?.menu === "pages" ? st.menuReveal.path : null));
+  // (by email it stays right here, the design with it: EditorEntry leads a stitcher home)
+  const { returnTo } = useAfterSignIn();
   const setOpen = (on: boolean) => ed.store.setState({ signInOpen: on });
 
   useEffect(() => {
@@ -26,6 +29,7 @@ export function useAccountButton() {
       reveal,
       signInOpen: open,
       setSignInOpen: setOpen,
+      returnTo,
       onSignedIn: (email: string) => ed.toast("account.signedIn", { email }),
       beforeLeave: () => {
         ed.flush();

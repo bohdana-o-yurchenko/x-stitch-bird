@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ROLE_IDS, type Level, type RoleId } from "../access/access";
-import { canOpen, homeOf, inApp, menu, opens, PAGE_IDS, PAGES, pageAt, parentOf, SERVER_PAGES, startOf, staysAfterSignIn, type Place, type Visitor } from "./pages";
+import { afterSignIn, backTo, canOpen, homeOf, inApp, menu, opens, PAGE_IDS, PAGES, pageAt, parentOf, SERVER_PAGES, signInWay, startOf, staysAfterSignIn, type Place, type Visitor } from "./pages";
 
 const LEVELS: Level[] = ["use", "read", "none"];
 /** Every mix of levels of every role: a new role joins by itself. */
@@ -35,6 +35,28 @@ describe("the list of pages (docs/archive/backlog/navigation.md)", () => {
   it("signing in: stays where one works or asked to be; else on to the main page", () => {
     expect(PAGE_IDS.filter((id) => !staysAfterSignIn(id))).toEqual(["landing", "start", "help", "helpPage", "support", "privacy"]);
     expect(staysAfterSignIn(null)).toBe(false);
+  });
+
+  it("signing in on a page the role lacks: home; on one it has, back there; not known yet: neither (redesign L18)", () => {
+    const designer = me("use", "none"), stitcher = me("none", "use"), looks = me("none", "read"), both = me("use", "use");
+    const from = (path: string, who: Visitor, role?: RoleId) => afterSignIn(path, who, role);
+    expect([from("/projects/abc", designer), from("/patterns", stitcher), from("/editor", stitcher), from("/stitches", stitcher), from("/access", both, "stitch")]).toEqual(["/patterns", "/projects", "/projects", "/projects", "/projects"]);
+    expect([from("/projects/abc?tab=diary#x", stitcher), from("/projects", looks), from("/patterns", both, "stitch"), from("/threads", designer), from("/check", stitcher)])
+      .toEqual(["/projects/abc?tab=diary#x", "/projects", "/patterns", "/threads", "/check"]);
+    expect([from("/help", designer), from("/nothing", stitcher)]).toEqual(["/patterns", "/projects"]);
+    expect(from("/projects", { ...designer, roles: null })).toBeNull();
+  });
+
+  it("the way on: a page of a role goes through /start and back; a page for anyone stays; help goes home", () => {
+    expect(signInWay("/projects/abc", "?tab=diary")).toEqual({ to: "/start?sign-in=1&back=%2Fprojects%2Fabc%3Ftab%3Ddiary", back: true });
+    expect([signInWay("/access")?.back, signInWay("/stitches")?.back, signInWay("/editor")?.back]).toEqual([true, true, true]);
+    expect([signInWay("/threads"), signInWay("/check"), signInWay("/account"), signInWay("/start", "?sign-in=1&back=%2Fprojects")]).toEqual([null, null, null, null]);
+    expect([signInWay("/help/draw"), signInWay("/nothing")]).toEqual([{ to: "/start?sign-in=1", back: false }, { to: "/start?sign-in=1", back: false }]);
+  });
+
+  it("the page to come back to is one of the app's own: no other site, no page that isn't there", () => {
+    expect(["/projects/abc", "/projects?new=project", "//evil.example/projects", "https://evil.example", "/nothing", "/\\evil.example", "/start?back=/start", "/help", "", null].map(backTo))
+      .toEqual(["/projects/abc", "/projects?new=project", null, null, null, null, null, null, null, null]);
   });
 
   it("parents are pages", () => {
@@ -74,11 +96,19 @@ describe("who opens what", () => {
   it("a stitcher: with Pro, and to look without it; never the editor", () => {
     for (const [level, answer] of [["use", "yes"], ["read", "read"]] as const) {
       const who = me("none", level);
-      expect(menu("tabs", who, "stitch")).toEqual(["projects", "myStats", "threads", "beads", "fabrics", "check"]);
+      expect(menu("tabs", who, "stitch")).toEqual(["projects", "myStats", "threads", "beads", "fabrics"]);
+      // the 👤 menu too, which names no role; its address still opens (redesign L18)
+      expect(menu("tabs", who)).not.toContain("check");
+      expect(canOpen("check", who)).toBe("yes");
       expect(canOpen("projects", who)).toBe(answer);
       expect(canOpen("editor", who)).toBe("no");
       expect([homeOf(who), startOf(who)]).toEqual(["projects", "projects"]);
     }
+  });
+
+  it("App check is the designer's: with both roles only while designing, and in 👤; without a role, as signed out", () => {
+    expect([menu("tabs", me("use", "use"), "design"), menu("tabs", me("use", "use"), "stitch"), menu("tabs", me("use", "use")), menu("tabs", me("none", "none")), menu("tabs", OUT)].map((m) => m.includes("check")))
+      .toEqual([true, false, true, true, true]);
   });
 
   it("both: the role they're in; a role they don't have is ignored", () => {

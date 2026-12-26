@@ -2,12 +2,12 @@
 
 import { RoomDialogHost } from "../common/RoomDialog";
 import { createContext, Fragment, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { pageAt, PAGE_IDS, PAGES, staysAfterSignIn } from "@/core/nav/pages";
-import { useLocale } from "next-intl";
+import { pageAt, PAGE_IDS, PAGES } from "@/core/nav/pages";
 import { sharedLibrary } from "@/editor/library";
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
 import { useSession } from "../account/useSession";
 import { PageGuard } from "../nav/PageGuard";
+import { useAfterSignIn } from "../nav/useAfterSignIn";
 import { HomeHeader, type Section } from "./HomeHeader";
 import { PageToast } from "../common/PageToast";
 import { PhoneGate } from "../mobile/MobileSoon";
@@ -32,10 +32,8 @@ export const useOpenSignIn = () => useContext(OpenSignIn);
  */
 export function PagesShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const router = useRouter();
-  const locale = useLocale();
   const at = pageAt(path);
-  const leave = at !== "start" && !staysAfterSignIn(at);
+  const next = useAfterSignIn();
   const { data: session, isPending } = useSession();
   const u = session?.user;
   const user = u ? { email: u.email, ...(u.name ? { name: u.name } : {}) } : null;
@@ -76,10 +74,9 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
           setSignInOpen={setSignInOpen}
           // the account's patterns leave this browser (it may be a shared computer)
           beforeSignOut={() => sharedLibrary().forgetAccountHere()}
-          onSignedOut={() => router.refresh()}
-          // from a page that isn't worked on (help, privacy…): on to the main page
-          onSignedIn={leave ? () => router.push("/start?sign-in=1") : undefined}
-          returnTo={leave ? `/${locale}/start?sign-in=1` : undefined}
+          // home from a page that isn't worked on (help, privacy…) or that their role lacks
+          onSignedIn={next.onSignedIn}
+          returnTo={next.returnTo}
         />
         <div ref={scroller} className={frame.scroller} data-page-scroller>
           <PageGuard onSignIn={openSignIn}>{children}</PageGuard>

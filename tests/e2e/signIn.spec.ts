@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { signedInAccount } from "./account";
 import { openEditor, pretendSignedIn, menuAction } from "./helpers";
 
 // Signing in and out, the account in the pages' bar, what a new version says, and the installed app's manifest.
@@ -131,4 +132,78 @@ test("the installed app: each language's manifest opens in that language, with i
     expect([m.id, m.name, m.start_url]).toEqual(["/", "пташечка", `/${locale}/start`]);
     for (const icon of m.icons) expect((await page.request.get(icon.src)).headers()["content-type"]).toBe("image/png");
   }
+});
+
+/** Signed out until the emailed code is in; then the session and the access are of someone with these roles. */
+async function willSignIn(context: BrowserContext, roles: { design: string; stitch: string }) {
+  const session = { session: { id: "s", userId: "u", expiresAt: new Date(Date.now() + 864e5).toISOString() }, user: { id: "u", email: "me@example.com", name: "", emailVerified: true } };
+  let signedIn = false;
+  await signedInAccount(context);
+  await context.route("**/api/auth/get-session*", (r) => r.fulfill({ json: signedIn ? session : null }));
+  await context.route("**/api/account/access", (r) => r.fulfill({ json: { plan: "pro", admin: false, roles } }));
+  await context.route("**/api/auth/email-otp/send-verification-otp", (r) => r.fulfill({ json: { success: true } }));
+  await context.route("**/api/auth/sign-in/email-otp", (r) => {
+    signedIn = true;
+    return r.fulfill({ json: { token: "t", user: session.user } });
+  });
+}
+async function byEmail(page: Page) {
+  await page.getByTestId("sign-in-email").fill("me@example.com");
+  await page.getByTestId("sign-in-submit").click();
+  await page.getByTestId("sign-in-code").fill("123456");
+}
+const designer = { design: "use", stitch: "none" }, stitcher = { design: "none", stitch: "use" };
+
+for (const [who, roles, path, to] of [
+  ["a designer on a project", designer, "/projects/abc", "/patterns"],
+  ["a stitcher on My designs", stitcher, "/patterns", "/projects"],
+  ["a stitcher on Projects", stitcher, "/projects?new=project", "/projects"],
+  ["a stitcher on Floss", stitcher, "/threads", "/threads"],
+] as const)
+  test(`signing in: ${who} goes to ${to} (redesign L18)`, async ({ page, context }) => {
+    await willSignIn(context, roles);
+    await page.goto(`/en${path}`);
+    await page.getByTestId("sign-in-first").getByRole("button", { name: "Sign in" }).click();
+    await byEmail(page);
+    await expect(page).toHaveURL(new RegExp(`/en${to}(\\?.*)?$`), { timeout: 10_000 });
+    await expect(page.getByTestId("account")).toBeVisible();
+    await expect(page.getByTestId("sign-in-dialog")).toHaveCount(0);
+    await expect(page.getByTestId("not-for-you")).toHaveCount(0);
+  });
+
+test("signing in in the editor: a designer stays with the design, a stitcher goes to Projects (redesign L18)", async ({ page, context, browser }) => {
+  await willSignIn(context, designer);
+  await openEditor(page);
+  await page.getByTestId("sign-in").click();
+  await byEmail(page);
+  await expect(page.getByTestId("account")).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/\/en\/editor$/);
+  const other = await browser.newContext();
+  await willSignIn(other, stitcher);
+  const theirs = await other.newPage();
+  await openEditor(theirs);
+  await theirs.getByTestId("sign-in").click();
+  await byEmail(theirs);
+  await expect(theirs).toHaveURL(/\/en\/projects$/, { timeout: 10_000 });
+  await other.close();
+});
+
+test("a page of a role, opened by someone signed in without it, still says why at its own address", async ({ page, context }) => {
+  await signedInAccount(context, { stitch: false });
+  await page.goto("/en/projects");
+  await expect(page.getByTestId("not-for-you")).toBeVisible();
+  await expect(page).toHaveURL(/\/en\/projects$/);
+});
+
+test("App check is in the designer's bar and menu, not in the stitcher's; its address opens for both (redesign L18)", async ({ page, context }) => {
+  await signedInAccount(context);
+  await context.route("**/api/account/access", (r) => r.fulfill({ json: { plan: "pro", admin: false, roles: stitcher } }));
+  await page.goto("/en/check");
+  await expect(page.getByTestId("tab-projects")).toBeVisible();
+  await expect(page.getByTestId("tab-check")).toHaveCount(0);
+  await expect(page.getByTestId("not-for-you")).toHaveCount(0);
+  await page.getByTestId("account").getByRole("button").click();
+  await expect(page.getByRole("menuitem", { name: "Projects", exact: true })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "App check", exact: true })).toHaveCount(0);
 });

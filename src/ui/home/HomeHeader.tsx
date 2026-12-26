@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { hrefOf, menu, onlyRole, TAB_PAGES, type PageId } from "@/core/nav/pages";
+import { hrefOf, menu, tabRole, TAB_PAGES, type PageId } from "@/core/nav/pages";
 import { Link } from "@/i18n/navigation";
 import { AccountMenu, AccountSkeleton } from "../account/AccountButton";
 import { SyncStatus } from "../common/SyncStatus";
@@ -22,9 +22,9 @@ import s from "./home.module.css";
 type User = { email: string; name?: string } | null;
 /** A main page (core/nav). */
 export type Section = PageId;
-/** Pages of one mode only (SPEC §15.79); the rest are in both. */
-const DESIGN_ONLY: readonly Section[] = TAB_PAGES.filter((id) => onlyRole(id) === "design");
-const STITCH_ONLY: readonly Section[] = TAB_PAGES.filter((id) => onlyRole(id) === "stitch");
+/** Tabs of one mode only (SPEC §15.79); the rest are in both. */
+const DESIGN_ONLY: readonly Section[] = TAB_PAGES.filter((id) => tabRole(id) === "design");
+const STITCH_ONLY: readonly Section[] = TAB_PAGES.filter((id) => tabRole(id) === "stitch");
 /** The tabs signed out: the pages open to everyone. */
 const OPEN_TABS = menu("tabs", { signedIn: false, admin: false, roles: null, features: [] });
 
@@ -32,7 +32,7 @@ const OPEN_TABS = menu("tabs", { signedIn: false, admin: false, roles: null, fea
  * The main pages' bar (SPEC §15.26): logo, the sections as tabs, ☰ (language, theme, help — SPEC §15.49), account —
  * like the editor's. Signed out the logo leads to the landing page, and the tabs are the pages open to everyone.
  */
-export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, beforeSignOut, onSignedOut, onSignedIn, returnTo }: {
+export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, beforeSignOut, onSignedIn, returnTo }: {
   /** The tab shown as current; none on the account page. */
   section: Section | null;
   user: User;
@@ -40,7 +40,6 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
   signInOpen: boolean;
   setSignInOpen: (on: boolean) => void;
   beforeSignOut?: () => Promise<unknown>;
-  onSignedOut?: () => void;
   onSignedIn?: () => void;
   /** Where signing in with Google leads back to; none: here. */
   returnTo?: string;
@@ -124,7 +123,7 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
       {showTabs && (
         <nav className={cx(s.sections, pending && s.ifSignedIn)} aria-label={t("nav")}>
           {/* a role's tabs while it isn't known yet: drawn (shown only in its mode) — nothing pops in */}
-          {TAB_PAGES.filter((id) => !roles || !onlyRole(id) || roles[onlyRole(id)!]).map((id) => tab(id))}
+          {TAB_PAGES.filter((id) => !roles || !tabRole(id) || roles[tabRole(id)!]).map((id) => tab(id))}
         </nav>
       )}
       {!user && (
@@ -137,7 +136,7 @@ export function HomeHeader({ section, user, pending, signInOpen, setSignInOpen, 
       <PagesMenu />
       {pending
         ? <AccountSkeleton />
-        : <AccountMenu user={user} signInOpen={signInOpen} setSignInOpen={setSignInOpen} beforeSignOut={beforeSignOut} onSignedOut={onSignedOut} onSignedIn={onSignedIn} returnTo={returnTo} />}
+        : <AccountMenu user={user} signInOpen={signInOpen} setSignInOpen={setSignInOpen} beforeSignOut={beforeSignOut} onSignedIn={onSignedIn} returnTo={returnTo} />}
     </header>
   );
 }
