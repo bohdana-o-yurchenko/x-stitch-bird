@@ -77,7 +77,7 @@ for (const path of ["/en/patterns", "/en/threads", "/en/beads", "/en/fabrics", "
   });
 
 // with something in the lists, so their heads show: nothing in a head moves while the list, the storage and the
-// account come in (the storage meter, search and the order are there from the first paint)
+// account come in (search and the order are there from the first paint; the storage comes in beside them)
 const day = Date.parse("2026-11-01");
 const designs = [1, 2, 3].map((i) => ({ id: `p${i}`, name: `Design ${i}`, w: 40, h: 40, updatedAt: day + i, designer: "Studio" }));
 const projects = [1, 2, 3].map((i) => ({ id: `project:x${i}`, name: `Project ${i}`, status: i === 1 ? "active" : "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: day + i }));
@@ -89,6 +89,8 @@ for (const path of ["/en/patterns", "/en/projects"])
     await signedIn(page);
     const later = <T,>(body: T) => new Promise<{ json: T }>((r) => setTimeout(() => r({ json: body }), 900));
     await page.route("**/api/patterns", async (r) => r.fulfill(await later(designs)));
+    // nearly full (over 75 %): only then the storage is in the bar, and it comes in without moving anything
+    await page.route("**/api/usage", async (r) => r.fulfill(await later({ patterns: 3, maxPatterns: 500, photos: 1717986918, maxPhotos: 2147483648, plan: "pro" })));
     const pull = pullPage({ project: projects });
     await page.route("**/api/sync/pull*", async (r) => r.fulfill(await later(pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)))));
     await page.goto(path);

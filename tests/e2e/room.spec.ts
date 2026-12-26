@@ -120,3 +120,17 @@ test("Account page offline after a reload: the space as last read, said to be co
   await expect(page.getByTestId("account-space-patterns")).toContainText("3 of 20");
   await context.setOffline(false);
 });
+
+test("the storage is in the pages' bar only when nearly full, over 75 %; the Account page has it always (redesign L12)", async ({ page, context }) => {
+  const server = await freeAccount(context, 15);
+  await page.goto("/en/patterns");
+  await expect(page.getByText("Bird 15", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("home-usage")).toHaveCount(0);
+  await page.goto("/en/account");
+  await expect(page.getByTestId("account-space-patterns")).toHaveAttribute("data-level", "ok");
+  // the 16th, made on another device
+  server.savePattern({ ...serializePattern(createPattern(10, 10, "Bird 16")), id: "bird16", name: "Bird 16" });
+  await page.reload();
+  await expect(page.getByTestId("account-space-patterns")).toHaveAttribute("data-level", "high");
+  await expect(page.getByTestId("home-usage")).toHaveAttribute("data-level", "high");
+});

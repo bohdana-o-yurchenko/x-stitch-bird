@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAddBytes, canAddPattern, OVERSHOOT, roomShare } from "./room";
+import { canAddBytes, canAddPattern, OVERSHOOT, roomLevel, roomShare } from "./room";
 
 const MB = 1024 * 1024, max = 150 * MB;
 
@@ -31,5 +31,12 @@ describe("room in an account (quick wins QW5, D3)", () => {
     expect(roomShare({ patterns: 10, maxPatterns: 20, bytes: 120 * MB, maxBytes: max })).toBeCloseTo(0.8);
     expect(roomShare({ patterns: 20, maxPatterns: 20, bytes: 0, maxBytes: max })).toBe(1);
     expect(roomShare({ patterns: 0, maxPatterns: 20, bytes: max + MB, maxBytes: max })).toBe(1);
+  });
+
+  it("nearly full only over 75 %, full at the limit (redesign L12)", () => {
+    expect([0, 0.5, 0.75, 0.76, 0.99, 1].map(roomLevel)).toEqual(["ok", "ok", "ok", "high", "high", "full"]);
+    // 15 of 20 designs is 75 %: not yet; the 16th says so
+    const share = (patterns: number) => roomShare({ patterns, maxPatterns: 20, bytes: 0, maxBytes: max });
+    expect([15, 16].map((n) => roomLevel(share(n)))).toEqual(["ok", "high"]);
   });
 });

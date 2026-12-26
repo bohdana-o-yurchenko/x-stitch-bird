@@ -1332,7 +1332,6 @@
     "deleteBody": "Older versions won’t come back, even if you undo.",
     "factEdited": "edited {when}",
     "storage": "Account storage: {percent}%",
-    "storageLabel": "Account storage",
     "storageHint": "Designs {patterns} of {maxPatterns} · references {photos} of {maxPhotos} MB — the fuller of the two counts. Open your account for details.",
     "storageLocal": "Counted on this device — checked again when back online.",
     "usage": "Usage",

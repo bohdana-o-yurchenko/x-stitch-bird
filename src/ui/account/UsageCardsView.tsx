@@ -2,17 +2,16 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { PLAN_LIMITS } from "@/core/access/access";
+import { roomLevel } from "@/core/access/room";
 import type { RoomNow } from "../common/usage";
 import { cx, ui } from "../common/widgets";
 import { Card, formatDate } from "../kit";
 import s from "./accountPage.module.css";
 import { mb } from "@/core/text/bytes";
 
-const NEARLY_FULL = 0.8;
-
 /**
  * What the account holds against its limits (SPEC §15.38, BACKLOG B62): the patterns as a bar, and the space as one
- * bar split by what takes it — references, then projects' photos and pattern files. Amber from 80 %, red when full,
+ * bar split by what takes it — references, then projects' photos and pattern files. Amber when nearly full (over 75 %), red when full,
  * with what to do about it — and, near full, more room with Pro.
  */
 export function UsageCard({ usage }: { usage: RoomNow }) {
@@ -23,8 +22,7 @@ export function UsageCard({ usage }: { usage: RoomNow }) {
   const files = Math.min(usage.projectFiles ?? 0, usage.bytes), refs = usage.bytes - files;
   const patternShare = Math.min(1, usage.patterns / usage.maxPatterns), spaceShare = Math.min(1, usage.bytes / usage.maxBytes);
   const time = usage.checked ? formatDate(usage.checked, "dateTime", locale, { year: false }) : "";
-  const level = (share: number) => (share >= 1 ? "full" : share >= NEARLY_FULL ? "high" : "ok");
-  const nearlyFull = patternShare >= NEARLY_FULL || spaceShare >= NEARLY_FULL;
+  const nearlyFull = roomLevel(patternShare) !== "ok" || roomLevel(spaceShare) !== "ok";
   const width = (bytes: number) => `${Math.min(100, Math.max((bytes / usage.maxBytes) * 100, bytes ? 1 : 0))}%`;
   const spaceText = t("usageOfMb", { n: mb(usage.bytes), max: maxMb });
   return (
@@ -34,7 +32,7 @@ export function UsageCard({ usage }: { usage: RoomNow }) {
         <h2>{t("usageTitle")}</h2>
         <span className={cx(ui.hint, s.checked)} data-testid="account-space-checked">{usage.local ? t("usageLocal", { time }) : t("usageChecked", { time })}</span>
       </div>
-      <div className={s.meter} data-level={level(spaceShare)} data-testid="account-space-photos">
+      <div className={s.meter} data-level={roomLevel(spaceShare)} data-testid="account-space-photos">
         <div className={s.meterHead}>
           <span>{t("usageSpace")}</span>
           <span className={s.meterValue}>{spaceText}</span>
@@ -48,7 +46,7 @@ export function UsageCard({ usage }: { usage: RoomNow }) {
           <span><i className={cx(s.key, s.key2)} />{t("usageProjectFiles", { n: mb(files) })}</span>
         </div>
       </div>
-      <div className={s.meter} data-level={level(patternShare)} data-testid="account-space-patterns">
+      <div className={s.meter} data-level={roomLevel(patternShare)} data-testid="account-space-patterns">
         <div className={s.meterHead}>
           <span>{t("usagePatterns")}</span>
           <span className={s.meterValue}>{t("usageOf", { n: usage.patterns, max: usage.maxPatterns })}</span>
