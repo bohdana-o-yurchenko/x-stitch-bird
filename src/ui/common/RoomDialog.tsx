@@ -22,7 +22,7 @@ export function RoomDialog({ check, local, onClose }: { check: RoomRefusal; loca
   const router = useRouter();
   const patterns = check.reason === "patterns";
   return (
-    <Modal narrow title={t(patterns ? "roomPatternsTitle" : "roomSpaceTitle")} onClose={onClose} testId="room-dialog"
+    <Modal narrow title={t(patterns ? "roomPatternsTitle" : "roomSpaceTitle")} help="patterns#limits" onClose={onClose} testId="room-dialog"
       buttons={[{ label: t("roomManage"), onClick: () => router.push("/patterns") }, { label: t("ok"), primary: true }]}>
       <p data-testid="room-reason" data-reason={check.reason}>
         {patterns ? t("roomPatternsBody", { max: check.max }) : t("roomSpaceBody", { used: mbUp(check.used), max: mbUp(check.max), size: mbUp(check.size ?? 0) })}

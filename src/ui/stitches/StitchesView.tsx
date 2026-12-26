@@ -40,7 +40,7 @@ export function StitchesView({
           </Tree>
 
           <section className={listStyles.listSide}>
-            <ListHead title={t("allStitches")} count={shown.length} className={listStyles.listHead}>
+            <ListHead title={t("allStitches")} help="key#specials" count={shown.length} className={listStyles.listHead}>
               <Button variant="primary" testId="stitch-new" onClick={() => setEditing({})}>＋ {t("drawNew")}</Button>
             </ListHead>
             <div className={listStyles.tools}>

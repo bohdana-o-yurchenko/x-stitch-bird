@@ -22,7 +22,7 @@ export function ThreadDialogView({ kind, brands, seriesOf, editing, onDelete, on
   return (
     <Modal
       narrow
-      title={title}
+      title={title} help="floss#own-colours"
       closeLabel={t("close")}
       onClose={onClose}
       onSubmit={() => void submit()}

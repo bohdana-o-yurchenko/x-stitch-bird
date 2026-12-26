@@ -2041,7 +2041,9 @@ replaced unseen by another.
   a few seconds (while another window follows, the editing one saves to the account about a second after each change;
   windows check in every 2 s with others around, every 6 s alone, not at all while hidden). It can look around (move,
   zoom, the picker, photo windows, printing), but changing the pattern only makes the bar wave: "Being edited in another
-  window. Its changes show here as they're made. [Edit here]". **Edit here** takes over: the window that was editing
+  window. Its changes show here as they're made. [Edit here]"; the toolbar's tools that change it are off (`disabled`)
+  and the bar says why (2026-12-26, `editor/tools/waiting.ts`; all of them while the image behind the chart is edited).
+  **Edit here** takes over: the window that was editing
   saves its last changes first ("Taking over…"), then follows in turn. A window that's gone (closed, asleep, offline)
   is not waited for; when nobody edits, the first window to check in does.
 - **A window says when it goes**: leaving the editor for another page in the tab (My patterns, Account), it stops
@@ -2704,6 +2706,9 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   tab. On: the "Drawing with" card, the key's header, the key form, each side-panel section's header, the selection
   bar, Autofill's bars, the ⌨ panel, the Straighten dialog and the editor's dialogs (`Modal`'s `help`).
   15 px by titles; 18 px in the thin bars over the chart (selection, Autofill), where it sits among buttons.
+  *Since 2026-12-26 every main page and every dialog with a question of its own has one* — the question about the open
+  view (`listHelp`), a project's by its progress, materials, diary and files; the map: redesign-decisions.md. None on a
+  phone. `help.test.ts` checks that every address written in the app is in the help.
 - **On this page** (a help page, from 1180 px wide): its questions on the right, under their headings; the one being
   read is marked — the last question whose top has scrolled above a line just under the bar (at the very bottom of the
   page, the last one). A long list keeps the marked one in view.
@@ -3692,7 +3697,7 @@ A row's **⋯** shows on hover / focus at the right edge, its place always kept;
 colour the Gallery lists, no default filter — the meter with its words, then − amount + (fabric: its pieces, a set-aside
 one locked), ⋯ (add to / take off the shopping list, remove all). *Ordering*: **To order** (short, or listed by hand) and
 **On its way** only, skeins / packs / pieces, no prices; the amount's stepper, **Ordered**, **Received**; totals and *Copy
-list*.
+list*. A code pressed here, and in a project's *All* and *To buy*, is copied with its brand (a fabric's: the article; 2026-12-26).
 
 **A project's materials.** A **readiness strip** ("9 of 23 ready · 6 on its way · 8 short", the bar, chips **All** / **To
 buy**), one table per kind (Colour · Needs · From · State) and the **fabric as a card**. **From** is a chip with a menu:

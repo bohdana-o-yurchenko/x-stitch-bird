@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { ButtonGroup, cx, GroupItem } from "../kit";
+import { HelpLink } from "./HelpLink";
 import s from "./listHead.module.css";
 
 /**
@@ -9,10 +10,12 @@ import s from "./listHead.module.css";
  * the order · Gallery | List · what's beside · + New. Every control is there from the first paint (disabled until the
  * list comes), so nothing in it moves as it does (B65).
  */
-export function ListHead({ title, count, className, children }: { title: ReactNode; /** How many are shown; null while loading (its place kept). */ count: number | null; className?: string; children: ReactNode }) {
+export function ListHead({ title, help, count, className, children }: { title: ReactNode; /** The help about what is listed ("projects#queue"): a "?" by the title. */ help?: string; /** How many are shown; null while loading (its place kept). */ count: number | null; className?: string; children: ReactNode }) {
+  const id = useId();
   return (
     <div className={cx(s.head, className)} data-list-head>
-      <h2>{title}</h2>
+      {/* the heading is called by the title alone, without the sign's words */}
+      <h2 aria-labelledby={id}><span id={id}>{title}</span>{help && <HelpLink to={help} />}</h2>
       <span className={s.count}>{count ?? ""}</span>
       <span className={s.spacer} />
       {children}

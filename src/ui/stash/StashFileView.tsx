@@ -55,7 +55,7 @@ export function ImportDialogView({ read, mode, onMode, kinds, found, onGo, onClo
   const t = useTranslations("stash");
   const shown = read.skipped.slice(0, 6);
   return (
-    <Modal title={t("importTitle")} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t(mode === "add" ? "importAdd" : "importReplace"), primary: true, danger: mode === "replace", disabled: !read.items.length, onClick: onGo }]}>
+    <Modal title={t("importTitle")} help="stash#stash-csv" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t(mode === "add" ? "importAdd" : "importReplace"), primary: true, danger: mode === "replace", disabled: !read.items.length, onClick: onGo }]}>
       <p className={s.file}>{read.name}</p>
       {read.items.length ? <p className={s.found} data-testid="import-found">{found}</p> : <p className={ui.warn}>{t("importNothing")}</p>}
       {read.skipped.length > 0 && (

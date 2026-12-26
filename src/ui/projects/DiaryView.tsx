@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { today, type HistoryDay } from "@/core/projects/progress";
+import { HelpLink } from "../common/HelpLink";
 import { DeleteButton } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import { DateField } from "../common/DateField";
@@ -43,7 +44,7 @@ export function DiaryView({ canEdit, daysCount, rows, dating, labelOf, keyOf, di
   const n = (x: number) => formatNumber(x, locale);
   const date = (d: string) => formatDate(d, "weekday", locale, { year: d.slice(0, 4) !== today().slice(0, 4) });
   return (
-    <Card title={t("diaryTitle")} meta={daysCount ? t("daysStitched", { n: daysCount }) : null} flush testId="diary"
+    <Card title={<>{t("diaryTitle")}<HelpLink to="project#diary" /></>} meta={daysCount ? t("daysStitched", { n: daysCount }) : null} flush testId="diary"
       actions={canEdit ? <Menu className={buttonClass({ size: "sm" })} label={t("diaryAdd")} testId="diary-add" items={[
         { label: t("diaryAddDay"), onClick: onAddOne, testId: "add-day" },
         { label: t("diaryAddDays"), onClick: onAddSeveral, testId: "add-days" },

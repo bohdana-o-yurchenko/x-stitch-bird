@@ -28,7 +28,7 @@ export function StarButtonView({ name, on, canEdit, size = 18, full, others, onT
         <Icon name={on ? "starOn" : "star"} size={size} />
       </IconButton>
       {full && (
-        <Modal title={t("focusFullTitle", { n: MAX_FOCUS })} onClose={onCloseFull} buttons={[{ label: t("cancel") }]}>
+        <Modal title={t("focusFullTitle", { n: MAX_FOCUS })} help="projects#in-focus" onClose={onCloseFull} buttons={[{ label: t("cancel") }]}>
           <p className={ui.hint}>{t("focusFullHint", { name })}</p>
           <ul className={shared.replaceList}>
             {others.map((q) => (

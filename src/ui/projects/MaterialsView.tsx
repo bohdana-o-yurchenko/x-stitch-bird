@@ -98,7 +98,7 @@ export function TakeDialogView({ kind, own, onSave, onClose }: { kind: "floss" |
   const t = useTranslations("projectsPage");
   const [items, setItems] = useState<(ThreadNeed | BeadNeed)[]>([]);
   return (
-    <Modal title={t("takeFromStash")} wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, disabled: !items.length, onClick: () => onSave(items) }]}>
+    <Modal title={t("takeFromStash")} help="project#kit-or-stash" wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, disabled: !items.length, onClick: () => onSave(items) }]}>
       <p className={ui.hint}>{t("takeHint")}</p>
       <ColourRows kind={kind} items={items} own={own} onChange={setItems} />
     </Modal>
@@ -109,7 +109,7 @@ export function ExtraDialogView({ kind, now, onSave, onClose }: { kind: "floss" 
   const t = useTranslations("projectsPage");
   const [v, setV] = useState(now ? String(now) : "");
   return (
-    <Modal title={t("extraTitle")} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(Math.max(0, Number(v.replace(",", ".")) || 0)) }]}>
+    <Modal title={t("extraTitle")} help="project#kit-or-stash" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(Math.max(0, Number(v.replace(",", ".")) || 0)) }]}>
       <p className={ui.hint}>{t("extraHint")}</p>
       <label className={fieldClass}>
         {t(kind === "floss" ? "extraMetres" : "extraBeads")}
@@ -123,7 +123,7 @@ export function EditColoursView({ needs, own, onSave, onClose }: { needs: Needs;
   const t = useTranslations("projectsPage");
   const [n, setN] = useState(needs);
   return (
-    <Modal title={t("editColours")} wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(n) }]}>
+    <Modal title={t("editColours")} help="project#replace-colour" wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(n) }]}>
       <div className={shared.npCards}>
         <Card title={t("cat_floss")}><ColourRows kind="floss" items={n.threads} own={own} onChange={(threads: ThreadNeed[]) => setN({ ...n, threads })} /></Card>
         <Card title={t("cat_beads")}><ColourRows kind="beads" items={n.beads} own={own} onChange={(beads: BeadNeed[]) => setN({ ...n, beads })} /></Card>

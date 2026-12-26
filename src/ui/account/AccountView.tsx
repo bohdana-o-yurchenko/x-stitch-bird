@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { HomeFooter } from "../home/HomeHeader";
+import { HelpLink } from "../common/HelpLink";
 import { frame } from "../common/pageFrame";
 import s from "./accountPage.module.css";
 
@@ -25,7 +26,7 @@ export function AccountView({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <main className={s.content} data-testid="account-page">
-          <h1 className={s.title}>{t("account")}</h1>
+          <h1 className={s.title}>{t("account")}<HelpLink to="app#plans" /></h1>
           {children}
         </main>
       </div>

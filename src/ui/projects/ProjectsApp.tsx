@@ -56,7 +56,7 @@ export default function ProjectsApp() {
         ) : (
           <section>
             {/* as My designs' head: the title and how many, search, the order, the view, what's beside, + New */}
-            <ListHead title={t("all")} count={shown?.length ?? null}>
+            <ListHead title={t("all")} help="projects#queue" count={shown?.length ?? null}>
               <SearchField size="md" label={tc("searchFor.projects")} title={t("searchProjects")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!list} testId="projects-search" />
               <Select size="md" label={t("groupBy")} value={by} onChange={(v) => setBy(v as typeof by)} disabled={!list} testId="projects-group-by">
                 <option value="status">{t("orderStatus")}</option>

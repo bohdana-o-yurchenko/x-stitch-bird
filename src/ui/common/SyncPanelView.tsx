@@ -7,6 +7,7 @@ import type { SyncStatus as Status } from "@/editor/sync/engine";
 import type { BackfillState } from "@/editor/sync/backfill";
 import { DeviceRow } from "./DeviceRow";
 import { Icon } from "./Icon";
+import { HelpLink } from "./HelpLink";
 import { Modal } from "./widgets";
 import { Button, Card, Menu, Progress, Tag } from "../kit";
 import { useFormat } from "./useFormat";
@@ -58,7 +59,7 @@ export function SyncPanelView({ status, down, panel, device, otherDevices, onAsk
   return (
     <div className={s.panel}>
       <div className={s.row}>
-        <h3>{t("title")}</h3>
+        <h3>{t("title")}<HelpLink to="offline#sync" /></h3>
         {!status.stopped && <Button size="sm" testId="sync-now" busy={status.state === "syncing"} onClick={panel.wake}>{stuck ? tc("tryAgain") : t("syncNow")}</Button>}
       </div>
       <p className={s.muted}>{status.lastSynced ? t("lastSynced", { when: f.date(status.lastSynced, "dateTime") }) : t("neverSynced")}</p>

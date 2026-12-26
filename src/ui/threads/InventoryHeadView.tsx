@@ -8,6 +8,7 @@ import { ListHead, viewSwitchClass } from "../common/ListHead";
 import { Icon } from "../common/Icon";
 import { cx } from "../common/widgets";
 import { frame } from "../common/pageFrame";
+import { listHelp } from "../help/help";
 import { GoTo } from "../stash/StashManager";
 import { Button, ButtonGroup, GroupItem, SearchField, Select } from "../kit";
 import { listStyles } from "../common/materialsStyles";
@@ -40,7 +41,7 @@ export function InventoryHeadView({ kind, brand, inSeries, count, shown, stitchi
   const tc = useTranslations("common");
   return (
     <>
-      <ListHead title={<>{brand ?? t("allBrands")}{inSeries && <span className={listStyles.subtitle}> · {inSeries}</span>}</>} count={count} className={listStyles.listHead}>
+      <ListHead title={<>{brand ?? t("allBrands")}{inSeries && <span className={listStyles.subtitle}> · {inSeries}</span>}</>} help={listHelp(kind, shownView, stitching)} count={count} className={listStyles.listHead}>
         {/* the Stash view: Go to a number, in the head's free room */}
         {stitching && shownView === "compact" && <GoTo kind={kind} shown={shown} />}
         <ButtonGroup mode="pressed" className={viewSwitchClass} label={t("view")}>

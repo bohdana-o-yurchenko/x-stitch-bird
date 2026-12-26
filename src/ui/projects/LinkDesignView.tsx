@@ -15,7 +15,7 @@ export function LinkDesignView({ picked, onLink, onClose, children }: {
 }) {
   const t = useTranslations("projectsPage");
   return (
-    <Modal title={t("linkPattern")} wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("link"), primary: true, disabled: !picked, onClick: () => picked && onLink(picked) }]}>
+    <Modal title={t("linkPattern")} help="projects#project-menu" wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("link"), primary: true, disabled: !picked, onClick: () => picked && onLink(picked) }]}>
       <p className={ui.hint}>{t("linkHint")}</p>
       {children}
     </Modal>

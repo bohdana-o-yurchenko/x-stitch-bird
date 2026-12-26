@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { helpHref } from "../help/help";
+import { useFormFactor } from "../hooks/useFormFactor";
 import s from "./common.module.css";
 
 /**
@@ -9,8 +10,11 @@ import s from "./common.module.css";
  * where it is. Put it beside a title — the help explains what the place is for and its hidden features.
  */
 export function HelpLink({ to, className }: { to: string; className?: string }) {
+  const phone = useFormFactor() === "phone";
   const locale = useLocale();
   const t = useTranslations("help");
+  // a phone has none: its help is in Я (redesign-style.md)
+  if (phone) return null;
   return (
     <a
       href={helpHref(locale, to)}

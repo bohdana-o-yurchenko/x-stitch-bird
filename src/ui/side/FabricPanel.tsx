@@ -10,5 +10,5 @@ import { useFabricPanel } from "./useFabricPanel";
  */
 export function FabricPanel() {
   const { picking, ...vm } = useFabricPanel();
-  return <FabricPanelView {...vm} picker={picking && <FabricPickDialog {...picking} />} />;
+  return <FabricPanelView {...vm} picker={picking && <FabricPickDialog help="start#real-fabric" {...picking} />} />;
 }

@@ -8,6 +8,7 @@ import { ListHead, viewSwitchClass } from "../common/ListHead";
 import { Icon } from "../common/Icon";
 import { cx } from "../common/widgets";
 import { frame } from "../common/pageFrame";
+import { listHelp } from "../help/help";
 import { Button, ButtonGroup, GroupItem, SearchField, Select } from "../kit";
 import { listStyles } from "../common/materialsStyles";
 
@@ -34,7 +35,7 @@ export function FabricHeadView({ maker, inArticle, count, stitching, shownView, 
   const tc = useTranslations("common");
   return (
     <>
-    <ListHead title={<>{maker ?? tt("allBrands")}{inArticle && <span className={listStyles.subtitle}> · {inArticle}</span>}</>} count={count} className={listStyles.listHead}>
+    <ListHead title={<>{maker ?? tt("allBrands")}{inArticle && <span className={listStyles.subtitle}> · {inArticle}</span>}</>} help={listHelp("fabric", shownView, stitching)} count={count} className={listStyles.listHead}>
       <ButtonGroup mode="pressed" className={viewSwitchClass} label={tt("view")}>
         {VIEWS.filter((v) => v !== "shopping" || stitching).map((v) => (
           <GroupItem key={v} on={shownView === v} onClick={() => setView(v)} testId={`view-${v}`}>

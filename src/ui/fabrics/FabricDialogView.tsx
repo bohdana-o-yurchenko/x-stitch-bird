@@ -20,7 +20,7 @@ export function FabricDialogView({ makers, editing, onDelete, onClose, t, v, set
   return (
     <Modal
       narrow
-      title={editing ? t("editTitle") : t("newTitle")}
+      title={editing ? t("editTitle") : t("newTitle")} help="floss#own-fabric"
       closeLabel={t("close")}
       onClose={onClose}
       onSubmit={() => void submit()}

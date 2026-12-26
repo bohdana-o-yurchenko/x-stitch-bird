@@ -11,10 +11,10 @@ export function ProjectFilesSection({ p, lib, pattern, canEdit, onPatterns, onNo
   const f = useProjectFiles({ p, lib, pattern, canEdit, onPatterns, onNotice });
   if (!p.file && !pattern) return null;
   return <ProjectFilesView p={p} couldOpen={f.couldOpen} busy={f.busy} onOpen={() => void f.open()} onDownload={() => void f.download()}
-    ownPattern={pattern && <OwnPatternSection lib={lib} pattern={pattern} designer={f.designer} busy={f.busy} onSave={f.save} />} />;
+    ownPattern={pattern && <OwnPatternSection first={!p.file} lib={lib} pattern={pattern} designer={f.designer} busy={f.busy} onSave={f.save} />} />;
 }
 
-function OwnPatternSection({ lib, pattern, designer, busy, onSave }: { lib: Library; pattern: PatternSummary; designer: boolean; busy: string | null; onSave: Parameters<typeof OwnPatternView>[0]["onSave"] }) {
+function OwnPatternSection({ first, lib, pattern, designer, busy, onSave }: { first: boolean; lib: Library; pattern: PatternSummary; designer: boolean; busy: string | null; onSave: Parameters<typeof OwnPatternView>[0]["onSave"] }) {
   const o = useOwnPattern(lib, pattern);
-  return <OwnPatternView pattern={pattern} src={o.src} details={o.details} designer={designer} busy={busy} onSave={onSave} />;
+  return <OwnPatternView first={first} pattern={pattern} src={o.src} details={o.details} designer={designer} busy={busy} onSave={onSave} />;
 }

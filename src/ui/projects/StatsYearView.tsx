@@ -6,6 +6,7 @@ import type { Project } from "@/core/projects/projects";
 import type { yearStats } from "@/core/projects/stats";
 import { Link } from "@/i18n/navigation";
 import { Bars } from "../charts/Charts";
+import { HelpLink } from "../common/HelpLink";
 import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { frame } from "../common/pageFrame";
@@ -45,7 +46,7 @@ export function StatsYearView({ y, year, now, years, at, used, active, canEdit, 
     <div className={frame.page}>
       <main className={frame.main} data-testid="stats-page">
         <header className={s.pageHead}>
-          <h1>{year === null ? t("statsAll") : t("statsYear", { year })}</h1>
+          <h1>{year === null ? t("statsAll") : t("statsYear", { year })}<HelpLink to="stats#stats-what" /></h1>
           <span className={s.pageActions}>
             <StatsViewSwitchView month={null} year={year} now={now} />
             <nav className={s.yearSwitch} aria-label={t("statsYears")}>

@@ -115,6 +115,7 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange }: { kin
       {picking && (
         <ColourPickDialog own={own} kind={floss ? "thread" : "bead"} target={picking.swap}
           title={picking.swap ? t("subTitle", { colour: `${picking.swap.brand} ${picking.swap.code}` }) : t(floss ? "addFlossTitle" : "addBeadsTitle")}
+          help={picking.swap ? "project#replace-colour" : floss ? "stash#amounts" : "stash#bead-amounts"}
           pickLabel={(e) => (e ? t(picking.swap ? "subUse" : "addNamed", { colour: `${e.brand} ${e.code}` }) : "")}
           onPick={picked} onClose={() => setPicking(null)} />
       )}

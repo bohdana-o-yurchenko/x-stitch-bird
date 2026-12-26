@@ -6,6 +6,7 @@ import type { Project } from "@/core/projects/projects";
 import type { PatternExport } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { EDITOR, Link } from "@/i18n/navigation";
+import { HelpLink } from "../common/HelpLink";
 import { cx, ui } from "../common/widgets";
 import { exportItems } from "../common/exportItems";
 import s from "./projectPage.module.css";
@@ -23,7 +24,7 @@ export function ProjectFilesView({ p, couldOpen, busy, ownPattern, onOpen, onDow
   return (
     <div className={s.files} data-testid="project-files">
       {p.file && (
-        <Card title={t("originalFile")} testId="project-file"
+        <Card title={<>{t("originalFile")}<HelpLink to="projects#project-menu" /></>} testId="project-file"
           actions={<>
             {couldOpen && <Button size="sm" disabled={!!busy} title={t("openAndEditHint")} onClick={onOpen} testId="file-open">{t(busy === "open" ? "openingFile" : "openAndEdit")}</Button>}
             <Button size="sm" disabled={!!busy} onClick={onDownload} testId="file-download">{t("downloadFile")}</Button>
@@ -39,12 +40,12 @@ export function ProjectFilesView({ p, couldOpen, busy, ownPattern, onOpen, onDow
   );
 }
 
-export function OwnPatternView({ pattern, src, details, designer, busy, onSave }: { pattern: PatternSummary; src: string | null; details: PatternSummary["details"] | null; designer: boolean; busy: string | null; onSave: (as: PatternExport) => void }) {
+export function OwnPatternView({ first, pattern, src, details, designer, busy, onSave }: { /** The first of the files: the "?" is by its name. */ first: boolean; pattern: PatternSummary; src: string | null; details: PatternSummary["details"] | null; designer: boolean; busy: string | null; onSave: (as: PatternExport) => void }) {
   const t = useTranslations("projectsPage");
   const tf = useTranslations("fileMenu");
   const th = useTranslations("home");
   return (
-    <Card title={t("ownPattern")} testId="project-own-pattern"
+    <Card title={<>{t("ownPattern")}{first && <HelpLink to="projects#project-menu" />}</>} testId="project-own-pattern"
       actions={<>
         {designer && <Link href={{ pathname: EDITOR, query: { open: pattern.id } }} className={buttonClass({ size: "sm" })} data-testid="project-open-pattern">{t("editPattern")}</Link>}
         {/* the editor's Export, item for item */}

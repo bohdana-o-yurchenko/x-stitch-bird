@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Project } from "@/core/projects/projects";
 import type { monthStats } from "@/core/projects/stats";
 import { Link } from "@/i18n/navigation";
+import { HelpLink } from "../common/HelpLink";
 import { cx, ui } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
 import { frame } from "../common/pageFrame";
@@ -37,7 +38,7 @@ export function StatsMonthPageView({ month, m, now, prev, next, calendar, render
     <div className={frame.page}>
       <main className={frame.main} data-testid="stats-page">
         <header className={s.pageHead}>
-          <h1>{title.charAt(0).toLocaleUpperCase(locale) + title.slice(1)}</h1>
+          <h1>{title.charAt(0).toLocaleUpperCase(locale) + title.slice(1)}<HelpLink to="stats#stats-what" /></h1>
           <span className={s.pageActions}>
             <StatsViewSwitchView month={month} year={Number(month.slice(0, 4))} now={now} />
             <nav className={s.yearSwitch} aria-label={t("statsMonths")}>

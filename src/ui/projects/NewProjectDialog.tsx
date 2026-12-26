@@ -29,7 +29,7 @@ export function NewProjectDialog(props: NewProjectProps) {
   // the project's picture: its pattern's, its file's chart, or a photo of the kit (without a pattern)
   const picture = picked ? <PickedPicture lib={lib} p={picked} /> : attached ? <FilePicture src={attached.src} />
     : <ManualPicture lib={lib} image={image} onPick={pickPhoto} />;
-  const fabricPicker = picking && <FabricPickDialog count={needs.fabric.count} onClose={() => setPicking(false)} onPick={pickFabric} />;
+  const fabricPicker = picking && <FabricPickDialog help="project#project-fabric" count={needs.fabric.count} onClose={() => setPicking(false)} onPick={pickFabric} />;
   return <NewProjectView {...vm} lib={lib} onClose={onClose} about={<NewProjectAboutView {...vm} makers={makers} picture={picture} fabricPicker={fabricPicker} />} />;
 }
 

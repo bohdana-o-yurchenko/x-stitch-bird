@@ -38,6 +38,27 @@ test("Ordering: Copy list puts what's to order on the clipboard, and says so", a
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("310 ×3, 321 ×2");
 });
 
+test("Ordering: a code pressed is copied with its brand, a fabric's with its article (redesign L19)", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  await account(context, { projects: [floss()] });
+  await page.goto("/en/threads");
+  await page.getByTestId("view-shopping").click();
+  await page.getByTestId("order-todo").locator('[data-ref="dmc:310"]').getByTestId("copy-code").click();
+  await expect(toast(page)).toContainText("DMC 310 copied");
+  expect(await clipboard()).toBe("DMC 310");
+  await page.goto("/en/fabrics");
+  await page.getByTestId("thread-list").locator("[data-colour]").first().click();
+  await page.getByTestId("stash-section").getByTestId("fabric-list").click();
+  await page.getByTestId("view-shopping").click();
+  const code = page.getByTestId("order-todo").getByTestId("order-row").getByTestId("copy-code");
+  const name = (await code.textContent())!;
+  await code.click();
+  await expect(toast(page)).toContainText(`${name} copied`);
+  expect(await clipboard()).toBe(name);
+  expect(name).toMatch(/\d+ ct \S+/);
+});
+
 test("a fabric to buy: a cut size picked, put on the list, then ordered and received", async ({ page, context }) => {
   const { server } = await account(context);
   await page.goto("/en/fabrics");

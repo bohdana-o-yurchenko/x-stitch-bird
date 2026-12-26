@@ -23,7 +23,7 @@ export function PricesView({ onClose, t, locale, currency, setCurrency, rows, dr
   };
 
   return (
-    <Modal title={t("title")} onClose={onClose} testId="prices-dialog"
+    <Modal title={t("title")} help="project#prices" onClose={onClose} testId="prices-dialog"
       buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: save, testId: "prices-save" }]}>
       <p className={ui.hint}>{t("intro")}</p>
       <label className={s.row}>

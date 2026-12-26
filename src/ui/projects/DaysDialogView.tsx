@@ -32,7 +32,7 @@ export function DaysDialogView({ from, onFrom, to, onTo, crosses, onCrosses, spr
   const locale = useLocale();
   const longDate = (d: string) => formatDate(d, "dayLong", locale);
   return (
-    <Modal title={t("bulkTitle")} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("addIt"), primary: true, disabled: !days.length, onClick: onSave }]}>
+    <Modal title={t("bulkTitle")} help="project#log-crosses" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("addIt"), primary: true, disabled: !days.length, onClick: onSave }]}>
       <div className={s.form} data-testid="days-dialog">
         <div className={shared.npPair}>
           <label className={fieldClass}>{t("bulkFrom")}<DateField value={from} max={to || today()} onChange={onFrom} testId="days-from" /></label>

@@ -46,7 +46,7 @@ export function HomeView({ answered, items, onTop, nothing, shown, onlyHere, mov
         ) : (
           <section>
             {/* as Projects' head (SPEC §15.83): the title and how many, search, the order, the view, what's beside, + New */}
-            <ListHead title={t("all")} count={items ? shown.length : null}>
+            <ListHead title={t("all")} help="patterns#my-patterns" count={items ? shown.length : null}>
               <SearchField size="md" label={tAll("common.searchFor.designs")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!items} testId="home-search" />
               <Select size="md" label={t("sort")} value={sort} onChange={(v) => setSort(v as DesignSort)} disabled={!items} testId="home-sort">
                 <option value="recent">{t("sortRecent")}</option>

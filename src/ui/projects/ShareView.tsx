@@ -6,9 +6,9 @@ import { AsyncView, ButtonGroup, Checkbox, Field, GroupItem, Skeleton, cx } from
 import s from "./share.module.css";
 import type { ShareVM } from "./useShare";
 
-export function ShareView({ onClose, t, size, setSize, keys, missing, asked, setParts, parts, dropped, pictures, canvas, canShare, save, share }: ShareVM & { onClose: () => void }) {
+export function ShareView({ help, onClose, t, size, setSize, keys, missing, asked, setParts, parts, dropped, pictures, canvas, canShare, save, share }: ShareVM & { /** The question about it: a project's picture, or the stats'. */ help: string; onClose: () => void }) {
   return (
-    <Modal title={t("shareTitle")} wide onClose={onClose} buttons={[{ label: t("close") }, ...(canShare ? [{ label: t("shareButton"), onClick: share }] : []), { label: t("saveImage"), primary: true, onClick: save }]}>
+    <Modal title={t("shareTitle")} help={help} wide onClose={onClose} buttons={[{ label: t("close") }, ...(canShare ? [{ label: t("shareButton"), onClick: share }] : []), { label: t("saveImage"), primary: true, onClick: save }]}>
       <div className={s.shareBox} data-testid="share-dialog">
         {/* the picture on a fixed stage: switching the shape doesn't move anything around it */}
         <div className={s.shareStage}>

@@ -1538,7 +1538,7 @@ export const HELP_EN: HelpTexts = {
               a: [
                 "The **Ordering** view: **To order** — what your projects are short of, and what you put on the list yourself — then **On its way**.",
                 "Each row: what’s missing, for which project, how much to order; set the amount, then **Already ordered**.",
-                "**Copy list** at the bottom — to paste into a shop’s order or a message.",
+                "**Copy list** at the bottom — to paste into a shop’s order or a message. One code: press it and it’s copied, here and in a project’s materials.",
               ],
               shot: true,
             },

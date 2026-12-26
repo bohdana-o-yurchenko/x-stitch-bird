@@ -31,7 +31,7 @@ export function SubDialog({ kind: table, need, all, project, own, onPick, onClos
   const own0 = own.find((c) => c.id === need.ref);
   const original: PickKind = libraryColor(need.ref)?.kind === "bead" || own0?.kind === "bead" || (!libraryColor(need.ref) && !own0 && table === "beads") ? "bead" : "thread";
   return (
-    <ColourPickDialog title={t("subTitle", { colour: `${need.brand} ${need.code}` })} kind={original} switchable target={need} held={all.held} own={own} project={{ id: project.id, fabric: project.needs?.fabric }}
+    <ColourPickDialog title={t("subTitle", { colour: `${need.brand} ${need.code}` })} help="project#replace-colour" kind={original} switchable target={need} held={all.held} own={own} project={{ id: project.id, fabric: project.needs?.fabric }}
       pickLabel={(e) => t("subUse", { colour: e ? `${e.brand} ${e.code}` : "" })}
       onPick={(e) => onPick(e.id)} onClose={onClose} />
   );
@@ -42,8 +42,10 @@ export function SubDialog({ kind: table, need, all, project, own, onPick, onClos
  * (the colour being replaced): its figures, the closest ones (the stash's first), a brand and *Only my stash* filter
  * and the whole list nearest first. Without one (adding): the brands' tree and the list.
  */
-export function ColourPickDialog({ title, kind: first, switchable, target: of, held, own, project, pickLabel, onPick, onClose }: {
+export function ColourPickDialog({ title, help, kind: first, switchable, target: of, held, own, project, pickLabel, onPick, onClose }: {
   title: string;
+  /** The question about it in the help. */
+  help: string;
   kind: PickKind;
   switchable?: boolean;
   target?: ColourPick["of"];
@@ -67,7 +69,7 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
     : t(c.cover.short ? (c.cover.inStash ? "subSumShort" : "subSumNone") : "subSumAll", { colour: label(picked), have: c.cover.inStash ?? "", short: c.cover.short ?? "" });
 
   return (
-    <Modal title={title} wide={!!of} full={!of} onClose={onClose}
+    <Modal title={title} help={help} wide={!!of} full={!of} onClose={onClose}
       {...(of ? {
         foot: (
           <ModalFoot>

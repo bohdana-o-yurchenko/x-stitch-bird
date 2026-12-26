@@ -1,3 +1,5 @@
+import type { InventoryView } from "@/core/catalog/inventoryView";
+
 /**
  * The help pages (`/[locale]/help`, docs/archive/HELP-PLAN.md): designing — one page per step of making a pattern —
  * then stitching, then the app; each a list of questions as one would ask them. Question ids are anchors (`/uk/help/draw#replace-in-selection`): the "?"
@@ -61,6 +63,13 @@ export const helpHref = (locale: string, to: string) => {
   const [page, id] = to.split("#");
   return `/${helpLocale(locale)}/help/${page}${id ? `#${id}` : ""}`;
 };
+
+/** The question about a list of materials as it is open: the catalogue, one's stash (stitching), what to order. */
+export function listHelp(kind: "thread" | "bead" | "fabric", view: InventoryView, stitching: boolean): string {
+  if (stitching && view === "shopping") return "stash#ordering";
+  if (stitching && view === "compact") return { thread: "stash#amounts", bead: "stash#bead-amounts", fabric: "stash#fabric-pieces" }[kind];
+  return kind === "fabric" ? "floss#fabric-catalogue" : "floss#catalogue";
+}
 
 type Inline = { t: "text" | "ui" | "key"; s: string } | { t: "link"; s: string; to: string };
 

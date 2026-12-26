@@ -21,7 +21,7 @@ function Row({ row, slide, canEdit }: { row: OrderRowVM; slide: string; canEdit:
   const { order, receive } = row.buttons;
   return (
     <li className={s.row} style={{ viewTransitionName: transitionName(slide) }} data-row data-testid="order-row" data-section={row.section} data-ref={item.id}>
-      <ColourCell hex={item.hex ?? "transparent"} round={item.round} label={item.code} note={[item.name, item.note].filter(Boolean).join(" · ")} title={item.note ? `${item.code} · ${item.name} · ${item.note}` : undefined} large />
+      <ColourCell hex={item.hex ?? "transparent"} round={item.round} label={item.code} copy={item.label} note={[item.name, item.note].filter(Boolean).join(" · ")} title={item.note ? `${item.code} · ${item.name} · ${item.note}` : undefined} large />
       <span className={s.status}>
         <StatusDot kind={row.dot} />
         <span className={s.words}>

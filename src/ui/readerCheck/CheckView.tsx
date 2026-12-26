@@ -5,6 +5,7 @@ import { marksLeft } from "@/core/readerCheck/next";
 import { CHECK_KINDS, MAX_APP_NAME } from "@/core/readerCheck/types";
 import { Modal, cx } from "../common/widgets";
 import { HomeFooter } from "../home/HomeHeader";
+import { HelpLink } from "../common/HelpLink";
 import { frame } from "../common/pageFrame";
 import { CheckChart } from "./CheckChart";
 import { CheckList } from "./CheckList";
@@ -25,7 +26,7 @@ export function CheckView({
         <section className={s.intro}>
           <div>
             <p className={frame.kicker}>{t("kicker")}</p>
-            <h1>{t("title")}</h1>
+            <h1>{t("title")}<HelpLink to="export#reader-check" /></h1>
             <p className={s.lead}>{t("lead")}</p>
           </div>
           <ol className={s.steps}>

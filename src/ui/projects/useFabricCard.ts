@@ -24,6 +24,8 @@ interface FabricCardVM {
   hex?: string;
   blank: boolean;
   name: string;
+  /** What a press on the name copies, to order by; none: any fabric, a blank, a name of one's own. */
+  code?: string;
   detail: string;
   hint: string | null;
   menuName: string;
@@ -122,6 +124,7 @@ export function useFabricCard({ lib, pp, all, stash, canEdit, mode, onNotice, pa
     hex: (known && lookHex(known.look)) ?? undefined,
     blank,
     name,
+    code: known && !p.fabric.label ? name : undefined,
     detail: [colour, blank ? null : t("fabricCount", { count: n.count })].filter(Boolean).join(" · "),
     hint: p.needs?.manual && changed ? t("notRecounted") : p.fabric.count !== undefined && patternCount !== undefined && p.fabric.count !== patternCount ? t("patternStrands") : null,
     menuName: name,

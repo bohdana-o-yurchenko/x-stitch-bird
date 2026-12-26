@@ -17,7 +17,7 @@ export function LeftoversView({ onClose, rows, change, some, save }: LeftoversVM
   const t = useTranslations("projectsPage");
   const locale = useLocale();
   return (
-    <Modal title={t("leftoversTitle")} onClose={onClose}
+    <Modal title={t("leftoversTitle")} help="project#leftovers" onClose={onClose}
       buttons={[{ label: t("cancel") }, { label: t("leftoversSave"), primary: true, disabled: !some, onClick: save, testId: "leftovers-save" }]}>
       <div className={s.finish} data-testid="leftovers-dialog">
         <p className={ui.hint}>{t("leftoversHint")}</p>

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { dayAtPace, daysBetween, type HistoryDay } from "@/core/projects/progress";
 import type { Project } from "@/core/projects/projects";
 import { Bars, ProgressLine } from "../charts/Charts";
+import { HelpLink } from "../common/HelpLink";
 import { cx, ui } from "../common/widgets";
 import { projectStyles as shared } from "../common/projectStyles";
 import s from "./projectPage.module.css";
@@ -55,7 +56,7 @@ export function ProgressCardView({ p, canEdit, log, quickLog, shareDialog, onSha
   };
 
   return (
-    <Card title={t("progressTitle")} testId="progress-card"
+    <Card title={<>{t("progressTitle")}<HelpLink to="project#log-crosses" /></>} testId="progress-card"
       actions={<>
         {(g.done > 0 || p.status === "done") && <Button size="sm" onClick={onShare} testId="share-project">{t("share")}</Button>}
         {canEdit && <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: t("progressTitle") })} label="⋯" testId="progress-more"
