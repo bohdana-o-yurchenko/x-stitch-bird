@@ -364,3 +364,36 @@ test("deleting a project asks first, says so in a toast, and Undo brings it back
   await expect.poll(() => [...server.items("progress").values()].map((e) => (e as unknown as { stitches?: number; note?: string }).stitches).sort()).toEqual([120, 80].sort());
   expect((server.items("progress").get("progress:wood0001:2026-12-02") as unknown as { note?: string }).note).toBe("evening");
 });
+
+test("what to get counts with the materials: ordered is on its way, got is ready and off To buy", async ({ page, context }) => {
+  const checklist = [{ id: "chk:aaaaaaaa", text: "frame 30 × 40" }, { id: "chk:bbbbbbbb", text: "charm", ordered: true }, { id: "chk:cccccccc", text: "stand", done: true }];
+  const needs = { threads: [{ ref: "dmc:310", brand: "DMC", code: "310", name: "Black", hex: "#000000", metres: 10 }], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true };
+  await account(context, { projects: [project({ patternId: undefined, name: "Kit", sources: KIT, fabric: { from: "kit" }, needs, checklist })] });
+  await page.goto(URL);
+  const strip = page.getByTestId("readiness");
+  // the kit's floss and fabric, and the stand
+  await expect(strip).toContainText("3 of 5 ready");
+  await expect(strip).toContainText("1 on its way · 1 short");
+  await page.getByTestId("filter-buy").click();
+  await expect(rows(page)).toHaveCount(2);
+  await rows(page).nth(0).getByTestId("bought").click();
+  await expect(rows(page)).toHaveCount(1);
+  await rows(page).getByTestId("extra-received").click();
+  await expect(page.getByTestId("nothing-to-buy")).toBeVisible();
+  await expect(strip).toContainText("All 5 ready");
+  await undo(page);
+  await expect(rows(page)).toHaveText(/charm/);
+});
+
+test("kit or stash for all of the floss is said, and Undo brings back a colour's own source", async ({ page, context }) => {
+  const threads = [["310", "Black", "#000000"], ["321", "Red", "#C72B3B"]].map(([code, name, hex]) => ({ ref: `dmc:${code}`, brand: "DMC", code, name, hex, metres: 10 }));
+  const { server } = await account(context, { projects: [project({ patternId: undefined, name: "Kit", sources: KIT, fabric: { from: "kit" }, overrides: { "dmc:321": "stash" }, needs: { threads, beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true } })] });
+  const kept = () => server.items("project").get(ID) as unknown as { sources: { floss: string }; overrides: Record<string, string> };
+  await page.goto(URL);
+  await page.getByTestId("source-floss-stash").click();
+  await expect(toast(page)).toContainText("Floss: from my stash");
+  await expect.poll(() => [kept().sources.floss, kept().overrides]).toEqual(["stash", {}]);
+  await undo(page);
+  await expect(page.getByTestId("source-floss-kit")).toHaveAttribute("aria-checked", "true");
+  await expect.poll(() => [kept().sources.floss, kept().overrides]).toEqual(["kit", { "dmc:321": "stash" }]);
+});

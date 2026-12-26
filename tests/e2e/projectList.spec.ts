@@ -60,3 +60,40 @@ test("a design linked to a project: picked when it's made, and linked to one mad
   await page.getByRole("dialog").getByRole("button", { name: /^Create/ }).click();
   await expect.poll(() => projects().find((p) => p.patternId === "bird")?.name).toBe("Bird");
 });
+
+test("linking a design: searched, those in the stash first, how much of each is there — as in New project", async ({ page, context }) => {
+  const stash = [{ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 3, metres: 0 }];
+  const server = (await account(context, { projects: [project("hand0001", { name: "By hand" })], stash })).server;
+  // the latest, with none of its colours in the stash
+  server.savePattern({ ...serializePattern(createPattern(40, 30, "Wren")), id: "wren", name: "Wren" });
+  await page.goto("/en/projects/hand0001");
+  await page.getByTitle("More for “By hand”").click();
+  await page.getByRole("menuitem", { name: "Link a design…" }).click();
+  const link = page.getByRole("dialog"), tiles = link.getByTestId("pick-pattern");
+  await expect(tiles).toHaveCount(2);
+  await expect(tiles.filter({ hasText: "Bird" }).getByTestId("coverage")).toBeVisible();
+  await link.getByTestId("pick-from-stash").click();
+  await expect(tiles.first()).toContainText("Bird");
+  await link.getByRole("searchbox").fill("wre");
+  await expect(tiles).toHaveCount(1);
+  await expect(tiles).toContainText("Wren");
+  await link.getByRole("searchbox").fill("heron");
+  await expect(tiles).toHaveCount(0);
+  await expect(link).toContainText("Nothing matches");
+});
+
+test("the finished ones, folded at first: shown, they stay shown after a reload — and folded again, folded", async ({ page, context }) => {
+  await account(context, { projects: [project("done0001", { name: "Owl", status: "done", finished: 5 }), project("plan0001", { name: "Wren", status: "planned" })] });
+  await page.goto("/en/projects");
+  const done = page.getByTestId("group-done");
+  await expect(done).toBeVisible();
+  await expect(done).not.toContainText("Owl");
+  await done.getByRole("button", { name: "Show", exact: true }).click();
+  await expect(done).toContainText("Owl");
+  await page.reload();
+  await expect(done).toContainText("Owl");
+  await done.getByRole("button", { name: "Hide", exact: true }).click();
+  await page.reload();
+  await expect(done).toBeVisible();
+  await expect(done).not.toContainText("Owl");
+});
