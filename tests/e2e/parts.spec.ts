@@ -369,8 +369,8 @@ test.describe("Calendar", () => {
 test("KeyIcon: every kind has its own picture", async ({ page }) => {
   const part = await openPart(page, "KeyIcon");
   const pictures = await part.locator("canvas").evaluateAll((all) => all.map((c) => (c as HTMLCanvasElement).toDataURL()));
-  expect(pictures).toHaveLength(11);
-  expect(new Set(pictures).size).toBe(11);
+  expect(pictures).toHaveLength(13);
+  expect(new Set(pictures).size).toBe(13);
 });
 
 test.describe("Check", () => {

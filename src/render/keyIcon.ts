@@ -1,7 +1,7 @@
 import { visibleOn } from "@/core/color/colorMath";
 import type { PaletteSlot } from "@/core/pattern/palette";
 import { viewStyle, type ChartView } from "./chart";
-import { darkInk, drawBackstitch, drawBeadCell, drawKnot, drawStitchCell, drawSymbol, type CellStyle, type Ctx } from "./primitives/cells";
+import { drawBackstitch, drawBeadCell, drawKnot, drawStitchCell, drawSymbol, type CellStyle, type Ctx } from "./primitives/cells";
 import { strokeLineStyle } from "./primitives/lineStyles";
 import type { CanvasTheme } from "./theme";
 
@@ -21,10 +21,8 @@ export function drawKeyIcon(g: Ctx, slot: PaletteSlot, size: number, view: Chart
   } else if (slot.t === "bead") drawBeadCell(g, 0, 0, size, slot, style);
   else if (slot.t === "special") drawSpecialIcon(g, slot, size, viewStyle(view, theme));
   else if (slot.t === "back") drawBackstitch(g, size * 0.12, size * 0.88, size * 0.88, size * 0.12, size * 0.8, slot, viewStyle(view, theme));
-  else if (slot.t === "knot") {
-    drawKnot(g, size * 0.5, size * 0.5, size * 1.4, slot, { ...style, showSymbol: false });
-    if (slot.sym) drawSymbol(g, size * 0.78, size * 0.22, size * 0.5, slot.sym, darkInk(slot, style), 0.7, theme, true);
-  } else if (slot.t === "combo" && slot.bead && view === "color") {
+  else if (slot.t === "knot") drawKnot(g, size * 0.5, size * 0.5, size * 1.4, slot, style);
+  else if (slot.t === "combo" && slot.bead && view === "color") {
     // Colour view draws floss + bead as a bead, so the key adds the symbol to tell entries apart
     drawStitchCell(g, 0, 0, size, slot, { ...style, showSymbol: false });
     drawSymbol(g, size / 2, size / 2, size, slot.sym, slot.bead.ink, theme.symbols.scale.combo, theme);

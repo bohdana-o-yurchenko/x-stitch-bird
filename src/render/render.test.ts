@@ -48,6 +48,32 @@ describe("key icons", () => {
     expect(back.calls("rotate")[0]![0]).toBeCloseTo(-Math.PI / 4);
   });
 
+  it("draw a knot with its symbol in its middle, as on the chart, smaller than a bead's", () => {
+    const drawn = (o: Partial<PaletteSlot>) => {
+      const c = fakeCanvas();
+      drawKeyIcon(c.g, slot({ sym: "×", ...o }), 30, "both", theme, FABRIC);
+      const [[text, x, y]] = c.calls("fillText") as [[string, number, number]];
+      return { text, x, y, size: Number(/(\d+)px/.exec(String(c.values("font").at(-1)))![1]) };
+    };
+    const knot = drawn({ t: "knot" }), bead = drawn({ t: "bead", bead: { hex: "#D4AF37", ink: "#000", shape: {} } });
+    expect(knot.text).toBe("×");
+    expect(knot.x).toBe(15);
+    expect(Math.abs(knot.y - 15)).toBeLessThan(1.5);
+    expect(knot.size).toBeLessThan(bead.size);
+  });
+
+  it("draw a bead sewn on with a half cross over that half cross, on the fabric — never on a solid tile of the floss", () => {
+    for (const [st, from] of [["half", [-1, 31]], ["halfb", [-1, -1]]] as const) {
+      const c = fakeCanvas();
+      drawKeyIcon(c.g, slot({ t: "combo", st, hex: "#8DA675", bead: { hex: "#D4AF37", ink: "#000", shape: {} } }), 30, "color", theme, FABRIC);
+      expect(c.values("fillStyle")[0]).toBe(FABRIC);
+      expect(c.values("fillStyle")).not.toContain("#8DA675");
+      expect(c.values("strokeStyle")).toContain("#8DA675");
+      expect(c.calls("moveTo")[0]).toEqual(from);
+      expect(c.calls("arc").length).toBeGreaterThan(0);
+    }
+  });
+
   it("draw line-style samples in the colour they are given (the theme's text colour)", () => {
     const c = fakeCanvas();
     drawLineStyleSample(c.g, "line:dashed", 40, 18, "rgb(242, 242, 236)");

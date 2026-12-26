@@ -14,6 +14,8 @@ const KINDS: readonly [string, PaletteSlot][] = [
   ["Штрихова", slot({ t: "back", hex: "#D4A537", sym: "line:dashed" })],
   ["Вузлик", slot({ t: "knot", hex: "#C72B3B", sym: "×" })],
   ["Нитка + бісер", slot({ t: "combo", hex: "#1B2853", sym: "sym:star", bead: { hex: "#D4A537", ink: "#000", shape: { r: 0.44 } } })],
+  ["Півхрестик / + бісер", slot({ t: "combo", st: "half", hex: "#8DA675", sym: "sym:star", bead: { hex: "#D4A537", ink: "#000", shape: { r: 0.44 } } })],
+  ["Півхрестик \\ + бісер", slot({ t: "combo", st: "halfb", hex: "#8DA675", sym: "sym:star", bead: { hex: "#D4A537", ink: "#000", shape: { r: 0.44 } } })],
   ["Бісер", slot({ t: "bead", hex: "#A2193A", sym: "sym:heart", bead: { hex: "#A2193A", ink: "#fff", shape: { r: 0.44 } } })],
   ["Особливий", slot({ t: "special", hex: "#C72B3B", sym: "line:solid", special: { w: 2, h: 2, lines: [{ x1: 0, y1: 0, x2: 2, y2: 2 }, { x1: 0, y1: 2, x2: 2, y2: 0 }, { x1: 1, y1: 0, x2: 1, y2: 2 }, { x1: 0, y1: 1, x2: 2, y2: 1 }] } as never })],
 ];
