@@ -82,8 +82,9 @@ The new look replaces the old in place on `redesign`; no switch between them. `d
 ## 5. Logic that must change
 
 Found by comparing the decisions with the code. **Data**: does anything stored or sent change.
-**✓**: the logic is built (step 2a, 2026-12-26). Left for the page's lane: L5 `useClosedGroups` (only "Завершено" folds today; opening closed groups while searching
-comes with `Group`) · L6 `setExactly` of a `ColourLine`, for `AmountKnob` · L11 `hex` of the year's fabrics.
+**✓**: the logic is built (steps 2a and 2b, 2026-12-26). Left for the page's lane: L5 `useClosedGroups` (only "Завершено" folds today; opening closed groups while searching
+comes with `Group`) · L6 `setExactly` of a `ColourLine`, for `AmountKnob` · L11 `hex` of the year's fabrics ·
+L9 the two answers as buttons in the list (today in ⋯), and the line "змінено на двох пристроях. Зараз — версія з цього" · L10 one filled button, this window's · L12 the look of `Meter` in the bar.
 
 | Id | What the design needs | Where | Data |
 |---|---|---|---|
@@ -95,16 +96,16 @@ comes with `Group`) · L6 `setExactly` of a `ColourLine`, for `AmountKnob` · L1
 | L6 ✓ | The stash amount: press, slide, let go = exactly N skeins, or metres | `stash.step` already takes a number, so only `useStockRows` + the part `AmountKnob` | no |
 | L7 ✓ | Kit / stash for a whole group: a toast with Undo, which also brings back the sources set for single colours | `editor/projectEdits.ts`: one colour (`chooseSource`) has Undo, the group's change is a plain `save` | no |
 | L8 ✓ | Link a design: search, "Спершу ті, що є в запасах", the stash line | `common/PatternPicker.tsx`, `usePatternPicker.ts`; the rule is in New project | no |
-| L9 | A conflict: "Лишити з цього, 14:20" / "Узяти з Android, 13:52", then Undo | who changed it already comes with a record (`changedBy`, device names in the pull); **when** doesn't: `updated_at` is in the database, `SyncRecord` has no field for it. Undo of the choice is new | **an optional field in an answer** (B4) |
-| L10 | "Змінено у двох місцях": when each side was changed | 409 of `api/patterns/[id]`; `server/patterns.ts` has the time | **an optional field in an answer** |
+| L9 ✓ | A conflict: "Лишити з цього, 14:20" / "Узяти з Android, 13:52", then Undo | who changed it already comes with a record (`changedBy`, device names in the pull); **when** doesn't: `updated_at` is in the database, `SyncRecord` has no field for it. Undo of the choice is new | **an optional field in an answer** (B4) |
+| L10 ✓ | "Змінено у двох місцях": when each side was changed | 409 of `api/patterns/[id]`; `server/patterns.ts` has the time | **an optional field in an answer** |
 | L11 ✓ | A fabric's colour in the year's fabrics | `core/projects/stats.ts` gives name and count | no |
-| L12 | Storage: yellow from 75 %, in the bar only from 75 % | `common/StorageMeter.tsx` says 80 %; put the rule in `core/access/room.ts` | no |
+| L12 ✓ | Storage: yellow from 75 %, in the bar only from 75 % | `common/StorageMeter.tsx` says 80 %; put the rule in `core/access/room.ts` | no |
 | L13 | Shared picture: the tick "Картинка", one layout for a finished project, no gradient, fills once | `render/share/`, `shareParts.ts` | no |
 | L14 | "Готово!": any picture → 28 × 35 squares, its cloth, up to 5 threads, in the diary's order; a rain of paper | new pure functions in `core/projects/`; `confetti.ts` | no |
 | L15 | Reference window: ✕ hides, deleting is in the panel's ⋯ with Undo. Also Redo (BACKLOG) | `editor/references/references.ts` has no "hidden" today | **maybe an optional field: ask before** |
 | L16 | Key form: no blend finder; search first and focused; one brand → search only; a chosen symbol stays in its place; brand fields pick or create | `dialogs/key-entry/`; replaces part of SPEC §15.31 | no |
 | L17 | Greyed tools are really off (`disabled`), and say why | `header/ToolBarView.tsx`, the live and picture-editing modes | no |
-| L18 | Signing out → landing; signing in on a page the role lacks → home; app check only in the designer's menu | `useSignOut`, `staysAfterSignIn`, `core/nav/pages.ts` | no |
+| L18 ✓ | Signing out → landing; signing in on a page the role lacks → home; app check only in the designer's menu | `useSignOut`, `staysAfterSignIn`, `core/nav/pages.ts` | no |
 | L19 | Codes copy in Ordering, "Купити", "Усі"; "?" opens the question about the open tab or view | `useCopyCode`; the map is in redesign-decisions.md (26 Dec), each address must exist in the help | no |
 | L20 | The stitcher role by itself for who comes from "Почати проєкт" | `server/access.ts`: "never stitching, which is only given by hand" | **roles: B5** |
 | L21 | The start pattern is "Лелека" (112 × 126) | the sample pattern; a new fixture; old designs stay | no |
