@@ -82,20 +82,22 @@ The new look replaces the old in place on `redesign`; no switch between them. `d
 ## 5. Logic that must change
 
 Found by comparing the decisions with the code. **Data**: does anything stored or sent change.
+**✓**: the logic is built (step 2a, 2026-12-26). Left for the page's lane: L5 `useClosedGroups` (only "Завершено" folds today; opening closed groups while searching
+comes with `Group`) · L6 `setExactly` of a `ColourLine`, for `AmountKnob` · L11 `hex` of the year's fabrics.
 
 | Id | What the design needs | Where | Data |
 |---|---|---|---|
 | L1 | A theme is two choices, light / dark and one of 5 colours: ten looks; old values read as new ones (B3) | `ui/theme/appTheme.ts`, the boot script, `ui/install/manifest.ts`, `platform/themeColours.ts` | browser key `theme`: new values, old ones still read. `ThemeSync` saves the theme each time the app opens, so everyone has `terracotta` stored, also who never chose: they get 900, new people 937. A tab of the old version would write `terracotta` over a new value: keep that from losing the choice |
-| L2 | What to get (a frame, a charm) counts in the bar, "Усі", "Купити" and "бракує N" | `core/projects/readiness.ts` counts only floss, beads, fabric | no |
+| L2 ✓ | What to get (a frame, a charm) counts in the bar, "Усі", "Купити" and "бракує N" | `core/projects/readiness.ts` counts only floss, beads, fabric | no |
 | ~~L3~~ | The order by readiness: `core/projects/queueGroups.ts` already has the one that was decided | nothing to do | no |
 | L4 | My designs: **three** in focus, not one, and the list holds them too (Projects already does both) | `ui/home/useHomePage.ts` | no |
-| L5 | A page remembers which groups were closed | `useChoice`; `core/storageKey.ts` | a new browser key |
-| L6 | The stash amount: press, slide, let go = exactly N skeins, or metres | `stash.step` already takes a number, so only `useStockRows` + the part `AmountKnob` | no |
-| L7 | Kit / stash for a whole group: a toast with Undo, which also brings back the sources set for single colours | `editor/projectEdits.ts`: one colour (`chooseSource`) has Undo, the group's change is a plain `save` | no |
-| L8 | Link a design: search, "Спершу ті, що є в запасах", the stash line | `common/PatternPicker.tsx`, `usePatternPicker.ts`; the rule is in New project | no |
+| L5 ✓ | A page remembers which groups were closed | `useChoice`; `core/storageKey.ts` | a new browser key |
+| L6 ✓ | The stash amount: press, slide, let go = exactly N skeins, or metres | `stash.step` already takes a number, so only `useStockRows` + the part `AmountKnob` | no |
+| L7 ✓ | Kit / stash for a whole group: a toast with Undo, which also brings back the sources set for single colours | `editor/projectEdits.ts`: one colour (`chooseSource`) has Undo, the group's change is a plain `save` | no |
+| L8 ✓ | Link a design: search, "Спершу ті, що є в запасах", the stash line | `common/PatternPicker.tsx`, `usePatternPicker.ts`; the rule is in New project | no |
 | L9 | A conflict: "Лишити з цього, 14:20" / "Узяти з Android, 13:52", then Undo | who changed it already comes with a record (`changedBy`, device names in the pull); **when** doesn't: `updated_at` is in the database, `SyncRecord` has no field for it. Undo of the choice is new | **an optional field in an answer** (B4) |
 | L10 | "Змінено у двох місцях": when each side was changed | 409 of `api/patterns/[id]`; `server/patterns.ts` has the time | **an optional field in an answer** |
-| L11 | A fabric's colour in the year's fabrics | `core/projects/stats.ts` gives name and count | no |
+| L11 ✓ | A fabric's colour in the year's fabrics | `core/projects/stats.ts` gives name and count | no |
 | L12 | Storage: yellow from 75 %, in the bar only from 75 % | `common/StorageMeter.tsx` says 80 %; put the rule in `core/access/room.ts` | no |
 | L13 | Shared picture: the tick "Картинка", one layout for a finished project, no gradient, fills once | `render/share/`, `shareParts.ts` | no |
 | L14 | "Готово!": any picture → 28 × 35 squares, its cloth, up to 5 threads, in the diary's order; a rain of paper | new pure functions in `core/projects/`; `confetti.ts` | no |

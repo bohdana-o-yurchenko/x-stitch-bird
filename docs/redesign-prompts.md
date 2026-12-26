@@ -95,6 +95,8 @@ Done when a search for each old word finds only names that stay (list them), and
 ---
 
 ## Phase 2 — Logic
+**2a** done 2026-12-26 (`40f03b3`…`0be99a3`): laptop e2e 409 of 410, mobile build 99 of 100; the two that failed ran beside the other suite, and alone pass 15 of 15.
+
 Three sessions, one after another. In all: **the unit test first, red; then the code; one commit per L; today's look stays.** What each L means: redesign-build-plan.md §5.
 ```text
 2a  L2, L5, L6, L7, L8, L11: projects and the stash. L5 may add one browser key, registered in core/storageKey.ts with its class. L6: only the function "exactly N skeins, or metres"
