@@ -63,10 +63,10 @@ export async function listPatterns(userId: string, ids?: string[]): Promise<Clou
   }));
 }
 
-/** The pattern file and its revision (how many saves it has had). */
-export async function getPattern(userId: string, id: string): Promise<{ doc: PatternFile; rev: number } | null> {
-  const rows = await sql`select doc, rev from patterns where user_id = ${userId} and id = ${id} and deleted_at is null`;
-  return rows[0] ? { doc: rows[0].doc as PatternFile, rev: rows[0].rev as number } : null;
+/** The pattern file, its revision (how many saves it has had) and when it was last saved. */
+export async function getPattern(userId: string, id: string): Promise<{ doc: PatternFile; rev: number; updatedAt: number } | null> {
+  const rows = await sql`select doc, rev, updated_at from patterns where user_id = ${userId} and id = ${id} and deleted_at is null`;
+  return rows[0] ? { doc: rows[0].doc as PatternFile, rev: rows[0].rev as number, updatedAt: new Date(rows[0].updated_at as string | Date).getTime() } : null;
 }
 
 /** A pattern's whole header (its colours' uses): a project's needs without the document (B68 §19 W2). */
@@ -111,7 +111,7 @@ export function validPattern(v: unknown, id: string): v is PatternFile {
 
 export type PutResult =
   | { ok: true; updatedAt: number; rev: number }
-  | { ok: false; current: { doc: PatternFile; rev: number } }
+  | { ok: false; current: { doc: PatternFile; rev: number; updatedAt?: number } }
   | { ok: false; limit: number }
   /** Deleted since the revision the change was made over: `rev` is the delete's — a save over it brings it back. */
   | { ok: false; deleted: { rev: number } };

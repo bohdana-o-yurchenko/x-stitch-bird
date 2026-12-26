@@ -53,7 +53,7 @@ export function DialogHost() {
     case "fileChoice": return <FileChoiceDialog onClose={close} />;
     case "samePattern": return <SamePatternDialog name={d.name} age={d.age} answer={d.answer} onClose={close} />;
     case "unmatchedColours": return <UnmatchedColoursDialog count={d.count} answer={d.answer} onClose={close} />;
-    case "liveConflict": return <LiveConflictDialog theirs={d.theirs} />;
+    case "liveConflict": return <LiveConflictDialog theirs={d.theirs} mineAt={d.mineAt} />;
     case "keepPattern": return <KeepPatternDialog then={d.then} onClose={close} />;
   }
 }

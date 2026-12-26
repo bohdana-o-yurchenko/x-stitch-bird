@@ -288,6 +288,7 @@ export class Editor {
     if (s.activeEntry && !s.doc.key[s.activeEntry]) this.store.setState({ activeEntry: 0 });
     this.settleLater();
     this.autosave.schedule();
+    this.live.edited();
     this.keep.changed();
   }
 

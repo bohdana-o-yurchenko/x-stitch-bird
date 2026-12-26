@@ -45,3 +45,17 @@ test("Escape and the backdrop don't close it: only a choice does", async ({ page
   await expect(dialog).toBeVisible();
   expect(await name(page)).toBe("Mine");
 });
+
+test("each side says when it was changed: today the time, else the day too; a time not known is left out (redesign L10)", async ({ page }) => {
+  await conflict(page);
+  await expect(page.getByTestId("live-conflict")).toContainText("W 20 × H 30");
+  await expect(page.getByTestId("live-conflict")).not.toContainText("Changed at");
+  await page.evaluate(() => {
+    const ed = window.__xbird as unknown as { state: { dialog: { theirs: object } }; openDialog(d: object): void; closeDialog(): void };
+    const { theirs } = ed.state.dialog, day = new Date();
+    ed.closeDialog();
+    ed.openDialog({ type: "liveConflict", theirs: { ...theirs, updatedAt: new Date(2025, 11, 25, 13, 52).getTime() }, mineAt: day.setHours(0, 5, 0, 0) });
+  });
+  await expect(page.getByTestId("live-conflict")).toContainText(/Changed at 00:05, W \d+ × H \d+/);
+  await expect(page.getByTestId("live-conflict")).toContainText("Changed 25 Dec 2025, 13:52, W 20 × H 30");
+});

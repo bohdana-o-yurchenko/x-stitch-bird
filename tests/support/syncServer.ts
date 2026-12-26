@@ -30,7 +30,7 @@ export class SyncServer {
   /** A save over `base` (none: regardless) — refused when the pattern had another save, or a delete, since. */
   savePattern(doc: PatternDoc, base?: number): Answer {
     const now = this.patterns.get(doc.id);
-    if (now && base !== undefined && now.rev !== base) return { status: 409, body: now.deleted ? { rev: now.rev, deleted: true } : { rev: now.rev, doc: now.doc } };
+    if (now && base !== undefined && now.rev !== base) return { status: 409, body: now.deleted ? { rev: now.rev, deleted: true } : { rev: now.rev, doc: now.doc, updatedAt: now.updatedAt } };
     const row = { id: doc.id, rev: (now?.rev ?? 0) + 1, seq: ++this.seq, deleted: false, doc, updatedAt: Date.now() };
     this.patterns.set(doc.id, row);
     return { status: 200, body: { rev: row.rev, updatedAt: row.updatedAt } };

@@ -1470,6 +1470,8 @@
   },
   "live": {
     "size": "W {w} × H {h}",
+    "changedToday": "Changed at {when}",
+    "changedOn": "Changed {when}",
     "following": "Its changes show here as they’re made. To change something here, take over.",
     "editHere": "Edit here",
     "takingOver": "The other window is saving its last changes.",

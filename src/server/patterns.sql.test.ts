@@ -52,6 +52,15 @@ describe("saving over a revision", () => {
     expect((await patterns.getPattern(u1, "a"))!.doc.name).toBe("second");
   });
 
+  it("a refusal and a read say when the account's copy was saved (redesign L10)", async () => {
+    await patterns.putPattern(u1, file("a", "first"));
+    const saved = await patterns.putPattern(u1, file("a", "second"), 1);
+    const at = (saved as { updatedAt: number }).updatedAt;
+    expect(Math.abs(Date.now() - at)).toBeLessThan(5000);
+    expect(await patterns.putPattern(u1, file("a", "stale"), 1)).toMatchObject({ ok: false, current: { rev: 2, updatedAt: at } });
+    expect(await patterns.getPattern(u1, "a")).toMatchObject({ rev: 2, updatedAt: at });
+  });
+
   it("made over a revision from the future is refused too", async () => {
     await patterns.putPattern(u1, file("a"));
     expect(await patterns.putPattern(u1, file("a", "x"), 9)).toMatchObject({ ok: false });

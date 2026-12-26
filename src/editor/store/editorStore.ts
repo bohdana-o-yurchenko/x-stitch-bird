@@ -11,11 +11,10 @@ import type { KeyIndex, PartialKindId, PartialStitch, Pattern, Point, Rect, Segm
 import type { MirrorMode } from "@/core/transform/mirror";
 import type { ChartView } from "@/render/chart";
 import type { PickerHighlight, Viewport } from "@/render/ChartRenderer";
-import type { RefWindowData } from "@/persistence/ports";
+import type { AccountCopy, RefWindowData } from "@/persistence/ports";
 import type { Handle, UnderlayData } from "@/core/underlay/underlay";
 import type { ChecksState } from "../checks/checks";
 import type { LiveRole } from "../live/LiveSync";
-import type { PatternFile } from "@/core/formats/json/serialize";
 import type { MatchState } from "../matching/matching";
 
 /** A .xbird of a pattern one already has (SPEC §15.43): it replaces one's own, comes in as a new one, or not at all. */
@@ -63,8 +62,8 @@ export type DialogRequest =
   | { type: "textFallback"; ext: string; text: string }
   /** Signed out, before another pattern replaces one with work in it: download, sign in, or replace. */
   | { type: "keepPattern"; then: { command: string; args?: unknown } }
-  /** Changed here and elsewhere since the same revision (SPEC §15.34): which version to go on with. */
-  | { type: "liveConflict"; theirs: { rev: number; doc: PatternFile } };
+  /** Changed here and elsewhere since the same revision (SPEC §15.34): which version to go on with. `mineAt`: when it was changed here (ms). */
+  | { type: "liveConflict"; theirs: AccountCopy; mineAt?: number };
 
 export interface Overlay {
   hover: { x: number; y: number; size: number } | null;

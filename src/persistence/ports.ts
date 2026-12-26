@@ -27,6 +27,13 @@ export interface PatternSummary {
   header?: PatternListing;
 }
 
+/** The account's copy of a pattern: its revision, and when it was saved (ms) — unless the server is from before it said so. */
+export interface AccountCopy {
+  rev: number;
+  doc: PatternFile;
+  updatedAt?: number;
+}
+
 /**
  * `limit`: refused — the account has its most patterns (SPEC §15.35); the browser keeps it.
  * `account`: while signed in, whether the account got it too (false: offline or refused — the browser copy has it).
@@ -35,7 +42,7 @@ export interface PatternSummary {
  * this change was made over (SPEC §15.34); here it is.
  */
 export type SaveResult =
-  | { ok: true; account?: boolean; rev?: number; conflict?: { rev: number; doc: PatternFile }; limit?: number; tooBig?: boolean }
+  | { ok: true; account?: boolean; rev?: number; conflict?: AccountCopy; limit?: number; tooBig?: boolean }
   | { ok: false; reason: "quota" | "conflict" | "error" };
 
 /**

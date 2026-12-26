@@ -13,8 +13,9 @@ const api = vi.hoisted(() => ({
   live: { checkIn: vi.fn(), claim: vi.fn(), release: vi.fn(async () => {}), leave: vi.fn(async () => {}) },
   patterns: { get: vi.fn() },
   revs: new Map<string, { rev: number; pending?: boolean }>(),
+  local: { list: vi.fn(async (): Promise<{ id: string; updatedAt: number }[]> => []) },
 }));
-vi.mock("@/persistence", () => ({ liveApi: api.live, accountPatternApi: api.patterns, accountRevs: api.revs, patternEvents: { subscribe: () => () => {} } }));
+vi.mock("@/persistence", () => ({ liveApi: api.live, accountPatternApi: api.patterns, accountRevs: api.revs, localPatterns: api.local, patternEvents: { subscribe: () => () => {} } }));
 
 const { LiveSync } = await import("./LiveSync");
 
@@ -139,6 +140,36 @@ describe("a save was refused: the account's copy had another save since", () => 
     s.refused(t);
     await Promise.resolve();
     expect(ed.openDialog).toHaveBeenCalledTimes(1);
+  });
+
+  it("the question knows when this window's design was last changed: its last edit, not the time spent (redesign L10)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const ed = fakeEditor(pattern("Mine", 1));
+      const s = make(ed);
+      s.opened("p");
+      vi.setSystemTime(5000);
+      s.edited();
+      vi.setSystemTime(9000);
+      const t = { ...theirs(), updatedAt: 7000 };
+      s.refused(t);
+      await Promise.resolve();
+      expect(ed.openDialog).toHaveBeenCalledWith({ type: "liveConflict", theirs: t, mineAt: 5000 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("opened again with changes the account hasn't had: when this browser last kept them", async () => {
+    const ed = fakeEditor(pattern("Mine", 1));
+    api.local.list.mockResolvedValueOnce([{ id: "other", updatedAt: 1 }, { id: "p", updatedAt: 4000 }]);
+    const s = make(ed);
+    s.opened("p");
+    await vi.waitFor(() => expect(api.local.list).toHaveBeenCalled());
+    await Promise.resolve();
+    s.refused(theirs());
+    await Promise.resolve();
+    expect(ed.openDialog).toHaveBeenCalledWith(expect.objectContaining({ type: "liveConflict", mineAt: 4000 }));
   });
 
   it("the time spent only grows when the account's version is taken", async () => {

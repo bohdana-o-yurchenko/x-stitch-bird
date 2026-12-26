@@ -1,7 +1,7 @@
 import { parsePattern } from "@/core/formats/json/parse";
 import { serializePattern, type PatternFile } from "@/core/formats/json/serialize";
 import type { Pattern } from "@/core/pattern/types";
-import { accountPatternApi, accountRevs, liveApi, patternEvents, type PatternEvent, type SaveOptions } from "@/persistence";
+import { accountPatternApi, accountRevs, liveApi, localPatterns, patternEvents, type AccountCopy, type PatternEvent, type SaveOptions } from "@/persistence";
 import { demoPattern, loadPattern } from "../actions/pattern";
 import type { Editor } from "../createEditor";
 
@@ -53,6 +53,8 @@ export class LiveSync {
   private base: number | null = null;
   /** `docRevision` when the open pattern last matched the account's copy; -1: it may differ. */
   private syncedAt = -1;
+  /** When the open pattern was last changed here (ms), for the question of a conflict; null: not known. */
+  private editedAt: number | null = null;
   private patternId: string | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private ticking = false;
@@ -146,6 +148,12 @@ export class LiveSync {
     this.base = known?.rev ?? null;
     this.syncedAt = known && !known.pending ? this.ed.state.docRevision : -1;
     this.setRole("off", 0);
+    this.editedAt = null;
+    // it may have changes from before: as old as this browser's copy of it
+    if (o.unsure || this.syncedAt < 0)
+      void localPatterns.list().then((all) => {
+        if (this.patternId === id) this.editedAt ??= all.find((p) => p.id === id)?.updatedAt ?? null;
+      }).catch(() => {});
     if (o.unsure && this.syncedAt >= 0) {
       const at = this.syncedAt;
       void this.ed.persistence.patterns.load(id).then((lib) => {
@@ -153,6 +161,11 @@ export class LiveSync {
       });
     }
     this.schedule(0);
+  }
+
+  /** The open pattern was changed here, now (not the time spent). */
+  edited() {
+    this.editedAt = Date.now();
   }
 
   /** For a save of the open pattern: the revision it's made over, and this window. */
@@ -167,7 +180,7 @@ export class LiveSync {
   }
 
   /** A save was refused: the account's copy had another save since. */
-  refused(current: { rev: number; doc: PatternFile }) {
+  refused(current: AccountCopy) {
     void this.resolve(current);
   }
 
@@ -187,7 +200,7 @@ export class LiveSync {
   }
 
   /** The user chose: go on with this window's version; the account's is kept in Versions. */
-  async keepMine(theirs: { rev: number; doc: PatternFile }) {
+  async keepMine(theirs: AccountCopy) {
     this.ed.closeDialog();
     await this.ed.snapshots.addVersion(theirs.doc, "otherDevice");
     this.base = theirs.rev;
@@ -204,7 +217,7 @@ export class LiveSync {
   }
 
   /** The user chose: go on with the account's version; this window's is kept in Versions. */
-  async useTheirs(theirs: { rev: number; doc: PatternFile }) {
+  async useTheirs(theirs: AccountCopy) {
     this.ed.closeDialog();
     await this.ed.snapshots.take("thisDevice");
     this.apply(theirs);
@@ -277,7 +290,7 @@ export class LiveSync {
   }
 
   /** The account has `theirs`: the same as here, newer with nothing changed here, or both changed — then ask. */
-  private async resolve(theirs: { rev: number; doc: PatternFile }) {
+  private async resolve(theirs: AccountCopy) {
     const ed = this.ed;
     if (content(theirs.doc, ed.state.symbols) === content(ed.doc, ed.state.symbols)) {
       this.base = theirs.rev;
@@ -286,11 +299,11 @@ export class LiveSync {
       return;
     }
     if (!this.changedHere) return this.apply(theirs);
-    if (ed.state.dialog?.type !== "liveConflict") ed.openDialog({ type: "liveConflict", theirs });
+    if (ed.state.dialog?.type !== "liveConflict") ed.openDialog({ type: "liveConflict", theirs, ...(this.editedAt ? { mineAt: this.editedAt } : {}) });
   }
 
   /** The account's copy in place of this window's, the view kept. */
-  private apply(theirs: { rev: number; doc: PatternFile }) {
+  private apply(theirs: AccountCopy) {
     const ed = this.ed, id = this.patternId!;
     let pattern: Pattern;
     try {
@@ -301,6 +314,7 @@ export class LiveSync {
     // the time spent only grows
     pattern.spent = Math.max(pattern.spent, ed.doc.spent);
     ed.replaceDoc(pattern);
+    this.editedAt = null;
     this.base = theirs.rev;
     this.syncedAt = ed.state.docRevision;
     accountRevs.set(id, { rev: theirs.rev });
