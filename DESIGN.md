@@ -366,7 +366,11 @@ thousands and before %.
 - **Devices**: a phone's shortest side is under 600; a tablet is touch with both sides from 600. On touch a page has a top bar, four places at the bottom and
   sheets instead of panels and menus.
 - **Narrow laptop windows** never wrap into a second row by accident. At 1180 the gaps and the pictures shrink, at 1040 the name by the bird goes and group names stand on
-  top, at 940 the head of a list takes two rows, at 860 the focus cards stand upright.
+  top, at 940 the head of a list takes two rows, at 860 the focus cards stand upright. Under 920 the page's margins are the tablet's 24.
+- **Pages with side panels, narrow**: three columns down to 1240. Under 1400 the ten hues take a row of their own, so the search is never under 160; when the head is short,
+  "+" loses its word. Under 1240 the panel of what is chosen lies over the list, with ✕ and Esc. Under 920 the stash's filters and brands stand behind the list's filter button, a project's and the
+  stats' panel goes on top. The app check puts its files on top under 1100, a help page its topics under the article under 920.
+- **A graph** is as wide as its place; only its height is set. In a row a bar gives way, never the name.
 
 ### Named Rules
 **The Nothing Shifts Rule.** Whatever comes later has its place from the first paint. Editing in place, a hover button or a hint never moves or covers its neighbours.

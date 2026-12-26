@@ -99,7 +99,9 @@ for every page, panel, dialog and theme.
 - **The pages in the laptop header stand in the middle** of the window.
 - **In a narrow laptop window nothing wraps into a second row or lies on its neighbour** (header, focus cards, a list's head; awaits review). What gives way, in
   order: gaps, the focus cards' pictures, the search and the sort; at 1040 px the name by the bird goes and the groups' names stand above their rows; at 940
-  the list's head takes two rows; at 860 the focus cards are the tablet's.
+  the list's head takes two rows; at 860 the focus cards are the tablet's. The stash's search is never under 160 px: the hues take a second row first.
+  Pages with side panels: three columns from 1240 px; under it the right panel opens over the list (✕, Esc); under 920 the left one goes behind the filter
+  button (stash, stitches) or on top (a project, stats). All numbers: DESIGN.md, Layout.
 - **⋯ always opens a menu**, never only a hint. In a row that changes its own background a small button has none.
 - **A control used many times in a list takes little room**: an amount is "Press, slide, let go"; the bigger − / + are on the card.
   On touch a tap on the amount opens them by the thumb, and the list stays.

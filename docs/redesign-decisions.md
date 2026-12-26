@@ -113,6 +113,12 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
 - **24 Dec** (critique, approved): **the storage bar shows in the top bar only when storage is nearly full: over 75 %.** Under that it is only on the account page. "Nearly full" is the same 75 % there too: the bar turns yellow ⇒ replaces 80 %. The app shows it always, yellow from 80 % (`StorageMeter.tsx`).
 - **24 Dec** (critique, approved): "Перевірка застосунку" is only in the designer's menu, not in the stitcher's.
 - **24 Dec** (asked): **the pages in the laptop header stand in the middle of the window** (`PageBar`), at the same place on every page, in both apps; the logo stays on the left, sync, menu and account on the right. When the window is too narrow for the middle, they stand right after the name. The editor's own bar is not touched.
+- C asked, **26 Dec** (audit R1–R5, R9; the ways are drawn, not confirmed): **the laptop pages hold down to 720 px**, which is also a 1440 window at 200 % zoom.
+  - Stash and stitches: three columns from 1240; under it the panel of what is chosen opens over the list, ✕ or Esc closes it, choosing a row opens it; under 920 the filters and brands stand behind the tablet's filter button.
+  - The search is never under 160; the hues take a second row between 1240 and 1400 and under 1080. "+ Муліне" is only "+" where the head is short.
+  - A project and the stats: their panel goes on top under 920. The app check: files and checks on top under 1100. A help page: the topics go under the article under 920.
+  - A graph takes the width of its place (`Graph`).
+  - The tablet's bottom bar shrinks to 600 px, names beside the icons. On touch a code to copy, editing in place and a sheet's handle have a press area of 48, drawn as before.
 
 ## Projects
 
