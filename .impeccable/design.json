@@ -444,6 +444,21 @@
         "name": "ease-in-out",
         "value": "cubic-bezier(.4,0,.2,1)",
         "purpose": "Out"
+      },
+      {
+        "name": "moment-finished",
+        "value": "2300ms",
+        "purpose": "“Готово!”: the picture is stitched once more, then the seal and a rain of paper"
+      },
+      {
+        "name": "moment-packed",
+        "value": "1100ms",
+        "purpose": "“Позначити зібраним”: the materials go into the box, the box to the status"
+      },
+      {
+        "name": "moment-share",
+        "value": "640ms after 260ms",
+        "purpose": "A picture to share fills once when its dialog opens, in the order it was stitched"
       }
     ],
     "breakpoints": [
@@ -864,9 +879,9 @@
       "name": "Toast",
       "kind": "custom",
       "refersTo": "toast",
-      "description": "What just happened, with the way back. 6 seconds; a failure is red and stays.",
-      "html": "<div class=\"ds-toast\" role=\"status\">Проєкт видалено<button>Повернути</button></div>",
-      "css": ".ds-toast{font:400 15px/1.36 Fixel,Onest,sans-serif;font-variant-numeric:tabular-nums lining-nums;display:inline-flex;align-items:center;gap:14px;min-height:44px;box-sizing:border-box;padding:5px 6px 5px 18px;border-radius:12px;background:#1f2616;color:#f6f9ec;line-height:1.25;box-shadow:0 0 0 1px rgba(60,84,20,.11),0 2px 4px rgba(60,84,20,.1),0 16px 32px -14px rgba(60,84,20,.24)}.ds-toast button{height:32px;padding:0 12px;border:0;border-radius:10px;background:none;font:inherit;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ds-toast button:hover{background:color-mix(in srgb,#f6f9ec 16%,transparent)}.ds-toast button:active{background:color-mix(in srgb,#f6f9ec 28%,transparent)}.ds-toast button:focus-visible{outline:2px solid #f6f9ec;outline-offset:-2px}"
+      "description": "What just happened, with the way back and ✕, always. 6 seconds; a failure is red and stays until closed.",
+      "html": "<div class=\"ds-toast\" role=\"status\">Проєкт видалено<button>Повернути</button><button class=\"x\" aria-label=\"Закрити\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M5 5l10 10M15 5L5 15\"/></svg></button></div>",
+      "css": ".ds-toast{font:400 15px/1.36 Fixel,Onest,sans-serif;font-variant-numeric:tabular-nums lining-nums;display:inline-flex;align-items:center;gap:14px;min-height:44px;box-sizing:border-box;padding:5px 6px 5px 18px;border-radius:12px;background:#1f2616;color:#f6f9ec;line-height:1.25;box-shadow:0 0 0 1px rgba(60,84,20,.11),0 2px 4px rgba(60,84,20,.1),0 16px 32px -14px rgba(60,84,20,.24)}.ds-toast button{height:32px;padding:0 12px;border:0;border-radius:10px;background:none;font:inherit;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ds-toast .x{display:grid;place-items:center;width:32px;padding:0;margin-left:-10px}.ds-toast button:hover{background:color-mix(in srgb,#f6f9ec 16%,transparent)}.ds-toast button:active{background:color-mix(in srgb,#f6f9ec 28%,transparent)}.ds-toast button:focus-visible{outline:2px solid #f6f9ec;outline-offset:-2px}"
     },
     {
       "name": "Amount in the stash",
@@ -959,6 +974,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "0eb20b708cfc813c3da91abfb4c6f0a62a5d27998fdce050228b993ee7795a57"
+    "digest": "8f8e42ff64834098ca034854e1cf3e764b19e443aa41f511e993729c6747af96"
   }
 }

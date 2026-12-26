@@ -377,7 +377,7 @@ thousands and before %.
 
 The page is flat: rows, bars and sections have no shadow. Depth belongs to what floats and to pictures, and in the dark what floats is also a step lighter.
 The gradient is the page's own: two soft corners of `p-deep` at the top left, 1080 × 300 and 680 × 1080 (on touch one, 420 × 230). It isn't in the editor; on
-the landing only at the top of the first screen. A gradient of its own (`ground`) is only behind "Готово!" and the picture to share.
+the landing only at the top of the first screen. A gradient of its own (`ground`) is only behind "Готово!".
 
 ### Shadow Vocabulary
 - **Card** (`0 0 0 1px soft, 0 10px 20px -12px sh2`): pictures.
@@ -426,7 +426,7 @@ Soft shapes that recede, and one that doesn't.
 - **Style:** 34 high (48 on touch), corners 10, `fill`, no outline at rest. Every field, list, number and date shares this frame.
 - **Hover:** a thin `mid` outline. **Focus:** 2 px of accent. **Error:** 2 px of red, the reason under it where the hint was.
 - **Label:** above, 600, 4 px away. In settings it stands on the left and the control on the right.
-- **Checkbox and radio** 18 (24 on touch), **switch** 32 × 20 (44 × 26). On touch the whole row is the target.
+- **Checkbox and radio** 18 (24 on touch), **switch** 32 × 20 (44 × 26): off is pale with an outline and a dark knob, on is accent. On touch the whole row is the target.
 
 ### Cards and grounds
 - **A card has no box:** a name, room and the page. In focus cards the picture is the only object, and a short line stands between two.
@@ -450,7 +450,7 @@ Soft shapes that recede, and one that doesn't.
 - **Menu and pop-up:** `float`, corners 12, 6 px inside, items 34 with corners 7. Danger is last, after a line.
 - **Dialog:** 400, 520, 640, 820 or 960 wide, padding 20 24 22, buttons on the right. ✕ is missing only when an answer is needed.
 - **Sheet:** the dialog and the menu on touch: a handle, corners 20 on top, buttons share the width.
-- **Toast:** ink with the page's colour, 44 high, 6 seconds, with "Повернути" when it can be undone. A failure is red and stays.
+- **Toast:** ink with the page's colour, 44 high, 6 seconds, with "Повернути" when it can be undone and ✕ at its right end, always. A failure is red and stays until closed.
 - **Hint:** ink, 13 px, about 0.1 s after pointing, the key on its own ground. Never on touch.
 - **Notice:** something true while it is so: a soft ground of 56 with an amber sign; in a panel or a dialog only the sign and the words.
 
@@ -487,6 +487,16 @@ Things say where they came from, leave faster than they arrive, and never make t
 
 Ease-out in, ease-in-out out, no bounce. Only `transform` and `opacity`; two heights change, a fold and a ground round it. Nothing just appears, and nothing performs when a page opens. With reduced motion only
 fades stay, 80 ms in and 60 out.
+
+**Three moments** are longer. They answer something the person did, made only of what is on the screen; nobody waits for them, a button works from the first moment.
+
+| Moment | What happens | Time |
+|---|---|---|
+| "Готово!" | the picture is stitched once more, colour by colour, by the days of the diary; the numbers count along; the seal, then a rain of paper (about 8 s) | 2.3 s |
+| "Позначити зібраним" | the materials go into the box on the button, the box goes to the status, which becomes "Зібрано" | 1.1 s |
+| A picture to share | it fills once when its dialog opens, in the order it was stitched | 0.9 s |
+
+With reduced motion each is there at once, with no paper. A project needs no pattern for them: with a photo the photo is stitched, with no picture only the seal and the paper come.
 
 ## Do's and Don'ts
 

@@ -22,11 +22,11 @@ for every page, panel, dialog and theme.
 
 1. **One tone.** The page, side panel, cards and rows share the page's colour. No white or near-white area behind rows,
    cards or panels, and no panel darker than the page. What floats (a menu, a pop-up, the zoom box) has the page's colour too and
-   a shadow; in the dark it is a step lighter. **No pure white in any theme**: the words on a filled button and the knob of a switch
+   a shadow; in the dark it is a step lighter. **No pure white in any theme**: the words on a filled button and the knob of a switch that is on
    take the theme's lightest colour. White stays only for paper (print, PDF), fabric and floss.
 2. **Flat, on one soft gradient.** The page itself has the gradient (chosen 25 Dec): the theme's own tint, `--p-deep`, deepest round the logo, gone
    by the middle of the screen; on touch only the top. The side panels stand above it (`--panel`). Not in the editor; on the landing only at the top of the first screen. What lies on
-   it is flat: no inner shadows or shine, no second colour, no gradient on a ground; `--ground` stays only for "Готово!" and the picture to share.
+   it is flat: no inner shadows or shine, no second colour, no gradient on a ground; `--ground` stays only for "Готово!".
    **Themes differ only in colours**: the same shapes, sizes, lines, shadows and motion in each; no style rule names a theme.
 3. **Soft separation.** Space first, then a short thin line, then a thin edge with a soft shadow (pictures, floating things,
    the side panel). No hard or full-width lines, no box round every item. If space already separates two things, leave the
@@ -52,7 +52,7 @@ for every page, panel, dialog and theme.
 14. **What can be pressed looks like it.** A button has a soft shape; words alone can't be pressed. A tint is a choice, an underline is
     where you are or a link to a page, never an action.
 15. **Specific, not generic.** A button that does something of its own has an icon before its word (a cart for "Уже замовлено"), and one action
-    has the same icon everywhere (`F-icons`). Every status has a sign of its own; never a coloured tag or dot.
+    has the same icon everywhere (`F-icons`). Copying a text and "Дублювати" are two actions, two icons; a code copies itself when pressed, the copy sign after it: in a title always, in a row when it is pointed at (on a phone always, where things are bought or ordered). One such sign in a panel. Every status has a sign of its own; never a coloured tag or dot.
 16. **One margin on every page**: 48 px on the laptop, 24 on the tablet, 16 on the phone. Only the editor has none.
 17. **Nothing pushes or overlaps.** A dropdown floats over what is under it; editing in place doesn't move or cover its neighbours; a
     button that appears doesn't shift the row.
@@ -196,7 +196,7 @@ that has a question of its own in the help; "Delete?", "Rename" and the like hav
 - Waiting: nothing for 1 second, then a spinner in the place that is kept. No grey bars.
 - Empty: a whole page has the bird. "Нічого не знайдено" is small, without it, with "Скинути фільтри" when a filter is on.
 - An error has no bird: it says what happened and offers "Спробувати ще раз"; the text doesn't repeat the button.
-- A failed action is a red toast that stays until closed. "Не вдалося зберегти — перевірте з’єднання і спробуйте ще раз".
+- Every toast has ✕ at its right end. One that went well also leaves by itself after 6 seconds. A failed action is a red toast that stays until closed; on the phone its button stands under the words. "Не вдалося зберегти — перевірте з’єднання і спробуйте ще раз".
 - Something to know while it is so is a `Notice` in its place; a word after an action is a toast.
   Amber is only in its sign. On a page it stands on the theme's soft ground; in a panel or a dialog it is only the sign and the words: on a ground,
   beside fields and choices, it looks like one more of them.
@@ -358,6 +358,9 @@ One tempo on every page, the editor too; fast, base and slow are the app's own (
 | A control is pointed at, chosen, off, wrong | its ground, line and words fade; pressed is at once | fast | the part's own CSS |
 | A switch, ✓, a radio | the knob slides, the sign grows | base | the part's own CSS |
 | A bar has more or less | it goes to its new length | slow | `Progress`, `StockMeter` |
+| A project is finished | its picture is stitched once more, the seal comes, a rain of paper; a press anywhere goes to the end | 2.3 s | new; `confetti.ts` becomes the rain |
+| A project is packed | its materials go into the box on the button (nine at most), the box goes to the status; on a phone it closes in the button | 1.1 s | new |
+| A picture to share opens | it fills once, in the order it was stitched; what is saved is always whole | 0.9 s | new: the canvas of `render/share` drawn by time |
 | A page opens | at once: nothing performs on arrival | 0 | – |
 | One draws, drags, types, moves a slider | at once | 0 | – |
 
@@ -373,6 +376,17 @@ On the canvas all this is one file, `motion.js`: it compares the page before and
 - Only `transform` and `opacity`; two sizes change, what unfolds and a ground around it. Ease-out in, ease-in-out out. No bounce. **At rest nothing has a transform**: a menu inside would open in the wrong place.
 - A far row isn't travelled to: the tint and the rows that were out of view just fade.
 - **Reduced motion**: only fades, 80 ms in, 60 out; no travel, unfolding or shaking. The words, the red field and the row in view stay.
+
+**The three moments, how they are made** (26 Dec; the code to read is in the boards named):
+
+- **A picture to share fills** (`ShareCard`; live on the board Motion, and "Готово!" → "Поділитися…" in `S4-celebrate-web`, `S2-finish-phone`). It starts 260 ms after the dialog opens and runs once.
+  - A project, in work or finished: the line is drawn from the first day to the last in 640 ms, even; each dot comes (200 ms, from .4) when the line gets to it; the ground under the line fades in from 60% of the way, 320 ms.
+  - A year: the months grow from the bottom, January first, 280 ms each, 38 ms apart. A month: the days with crosses come from the 1st, 240 ms each, 70 ms apart.
+  - Words, numbers, the project's picture and the date are there from the start. "Зберегти картинку" and "Поділитися" never wait and always give the whole picture. Another size or tick doesn't play it again.
+  - On the canvas only: it starts when it is seen, and a press shows it again.
+- **"Готово!"** (`S4-celebrate-web`, `S2-finish-phone`). 2.3 s for any project, each day of the diary one breath, a big day a longer one. Made from the project's picture, never the pattern: 28 × 35 squares, the cloth found by its colour,
+  the rest in up to five threads, light first, the rarest last. Then the seal (240 ms), its tick (320 ms) and the rain: about 480 pieces on a laptop, 220 on a phone, eight colours, gone in 8–9 s. A press anywhere goes to the end.
+- **"Позначити зібраним"** (`S2-project-web-kitted`). Nine things at most. The status changes when the box gets there.
 
 ## 2. How the reference did it (laptop)
 
@@ -401,7 +415,7 @@ the rules (one tone, flat, the accent tint only on what is chosen, 4.5:1) with e
 
 ## 4. Not drawn yet
 
-- **Themes**: five colours (937, 797, 550, 3350, 900), each light and dark. 17 main pages are drawn in all ten, on one board a page (`…-themes`); the rest in 937 light and 550 dark, they need only their colours.
+- **Themes**: five colours (937, 797, 550, 3350, 900), each light and dark. The editor and a project are drawn in all ten (`…-themes`); the rest in 937 light, or 550 dark where the state differs. They need only their colours.
   In the light ones the page is about L .975 with a breath of its colour, in the dark ones L .205; fields, buttons and chosen rows step away from it the same way in all. No red theme: red means "delete" and "a problem".
 - **The landing in the dark themes**: not decided.
 - The sizes in section 2 are for laptop; the phone's and tablet's are in [redesign-restyle-plan.md](redesign-restyle-plan.md) §3.
@@ -418,7 +432,8 @@ The other pages, phone and tablet, dialogs, menus and states are on the elevated
   general one (`StatusSelect` from the dropdown). A new part gets a states board and a note on Parts, and a line in 1.4.
 - **A screen is drawn whole once or twice, in two themes** (phone and tablet: once each more). Everything else about it, states, tabs, menus,
   dialogs, is on one board beside it, `…-parts` ("only what changes"): the changing part alone, its variants side by side. No new full screen for a state.
-  The 17 main pages in all ten looks (asked 26 Dec): the 550 board (`…-dark`) is the page, `…-themes` only imports it with each theme. Change the page there.
+  All ten looks (asked 26 Dec): only the editor and a project, `S8-editor-themes` and `S2-project-web-themes`; each only imports its `…-dark` board with each theme. Change the page there.
+  A dark board stays only if it shows a state the light one doesn't. No dark copy of a light board.
 - **A new view replaces the old one in place**; no copy of the old stays beside it. Ideas go to "Open choices", numbered, and stay there
   for history after the choice (`Idea-*`, `Stash-*`): don't edit them.
 - **The editor looks right: don't edit it** while changing other pages. When a shared part changes, the editor must look as before.
