@@ -113,7 +113,7 @@ Three sessions, one after another. In all: **the unit test first, red; then the 
 ## Phase 3 — Foundations and parts
 One session at a time, in this order.
 
-**3.1 Tokens**
+**3.1 Tokens** Done 2026-12-26 (`c465fad`): laptop e2e 327, mobile build 100. The old token names to delete: phase 6 of redesign-build-plan.md. `looks` and `shareDrawing` aren't recorded again yet.
 ```text
 Build the ten looks. Boards: F-themes, F-theme-937, -797, -550, -3350, -900, F-type, F-space, F-shadow, F-press; DESIGN.md (its front matter holds the values); redesign-style.md §1.5, §1.6.
 - src/app/globals.css: colours of each look, type by role, spacing, corners, shadows, heights 34 / 30 / 48, the page's gradient. The old token names stay as aliases to the new ones,
