@@ -1,62 +1,51 @@
-/* A colour's sample: each size in use has its own corners and border. */
+/* A colour's sample (Swatch.tsx). What's inside it (a blend's mix, a combo's bead) is clipped to it. */
 .swatch {
-  display: block;
-  flex: none;
-}
-.s12 {
-  width: 12px;
-  height: 12px;
-  border: 1px solid var(--line2);
-  border-radius: 3px;
-}
-.s22,
-.s28 {
-  border-radius: var(--radius-sm);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
-}
-.s22 {
-  width: 22px;
-  height: 22px;
-}
-.s28 {
-  width: 28px;
-  height: 28px;
-}
-.s24,
-.s36,
-.s40 {
-  border: 1px solid var(--line2);
-  border-radius: var(--radius-sm);
-}
-.s24 {
-  width: 24px;
-  height: 24px;
-}
-.s36 {
-  width: 36px;
-  height: 36px;
-}
-.s40 {
-  width: 40px;
-  height: 40px;
-}
-/* a key entry's: what's inside it (a blend's mix, a combo's bead) is clipped to it */
-.s26 {
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-sm);
   position: relative;
+  flex: none;
+  display: block;
+  width: 30px;
+  height: 30px;
   overflow: hidden;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--edge);
 }
-/* a bead: after the sizes, so it wins over their corners */
+.sm {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+}
+.lg {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+}
+.row {
+  width: 40px;
+  height: 32px;
+  border-radius: 8px;
+}
 .round {
   border-radius: 50%;
 }
-.s26.round {
-  box-shadow: inset -3px -3px 5px rgba(0, 0, 0, 0.25), inset 3px 3px 5px rgba(255, 255, 255, 0.5);
+.row.round {
+  width: 32px;
+  margin: 0 4px;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .row {
+  width: 42px;
+  height: 42px;
+  margin: 0;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .row:not(.round) {
+  border-radius: 11px;
+}
+/* the holes of a fabric */
+.cloth {
+  background-color: var(--cloth);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 20%, transparent) 0.9px, transparent 1.2px);
+  background-size: 7px 7px;
 }
 /* a colour that isn't known yet: hatched */
 .unknown {
-  background-image: repeating-linear-gradient(45deg, transparent 0 5px, rgba(0, 0, 0, 0.09) 5px 9px);
+  background-image: repeating-linear-gradient(45deg, var(--line2) 0 3px, var(--bg) 3px 7px);
 }

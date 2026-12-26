@@ -2,9 +2,8 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Modal, cx, type MenuItem } from "../common/widgets";
+import { Modal, type MenuItem } from "../common/widgets";
 import { Icon, iconButtonClass, Menu } from "../kit";
-import { projectStyles as shared } from "../common/projectStyles";
 
 /** ⋯ of a project and the dialogs its items open. */
 export function ProjectMenuView({ name, items, touch, dialog, linkDialog, onClose, onDelete }: {

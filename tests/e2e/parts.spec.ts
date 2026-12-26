@@ -152,6 +152,47 @@ test.describe("IconButton", () => {
   });
 });
 
+test.describe("Chip", () => {
+  const chip = (part: Locator, row: string) => shown(part, row, "Normal").getByRole("button");
+
+  test("says whether it is on; the one that adds is a plain button", async ({ page }) => {
+    const part = await openPart(page, "Chip");
+    expect((await sized(chip(part, "Off")))[1]).toBe(30);
+    await expect(chip(part, "Off")).toHaveAttribute("aria-pressed", "false");
+    await expect(chip(part, "On")).toHaveAttribute("aria-pressed", "true");
+    await expect(chip(part, "Add")).not.toHaveAttribute("aria-pressed");
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("is 48 high", async ({ page }) => expect((await sized(chip(await openPart(page, "Chip"), "On")))[1]).toBe(48));
+  });
+});
+
+test("Tag: one height, nothing to press, no shape", async ({ page }) => {
+  const part = await openPart(page, "Tag");
+  const tags = part.locator("[data-state] > div > span");
+  expect(new Set(await tags.evaluateAll((all) => all.map((el) => (el as HTMLElement).offsetHeight)))).toEqual(new Set([22]));
+  expect(await tags.first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+  await expect(part.getByRole("button")).toHaveCount(0);
+});
+
+test.describe("Swatch", () => {
+  const sizes = async (page: Page) => {
+    const part = await openPart(page, "Swatch");
+    return Promise.all(["Small, 18", "30: lists", "Large, 44", "A row", "A row, bead"].map((n) => sized(part.locator(`[data-state="${n}"] > div > span`))));
+  };
+  test("has three sizes and a row's tile; it is said only when it has a name", async ({ page }) => {
+    expect(await sizes(page)).toEqual([[18, 18], [30, 30], [44, 44], [40, 32], [32, 32]]);
+    await expect(page.getByRole("img")).toHaveCount(2);
+    await expect(page.getByRole("img", { name: "Колір невідомий" })).toBeVisible();
+  });
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("a row's tile is 42", async ({ page }) => expect((await sizes(page)).slice(3)).toEqual([[42, 42], [42, 42]]));
+  });
+});
+
 test("Spinner: 18 in a control, 32 for a long wait, which it says", async ({ page }) => {
   const part = await openPart(page, "Spinner");
   // measured unturned: a turning ring's box is wider than itself

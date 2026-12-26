@@ -192,9 +192,8 @@ function MaterialPick({ kind, compact, brands, choices, defaults, locked, none, 
               const on = brands.includes(b);
               const fixed = mode === "several" ? locked.has(b) || (on && brands.length === 1) : !on && usedBrands.length > 0;
               return (
-                <Chip key={b} pressed={on} disabled={fixed}
+                <Chip key={b} pressed={on} disabled={fixed} icon={mode === "several" && on ? "check" : undefined}
                   title={locked.has(b) ? t("brandUsed", { brand: label(b) }) : undefined} onClick={() => chip(b)}>
-                  {mode === "several" && on && <span className={s.tick} aria-hidden>✓</span>}
                   {label(b)}
                 </Chip>
               );

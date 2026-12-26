@@ -47,7 +47,7 @@ function FabricList({ items, picked, current, onPicked }: ListProps) {
         {items.slice(from, to).map((f) => (
           <li key={f.id}>
             <button type="button" role="option" aria-selected={picked?.id === f.id} className={cx(s.row, picked?.id === f.id && s.on, current === f.id && s.current)} onClick={() => onPicked(f)}>
-              <Swatch size={28} hex={fabricEntry(f).hex} unknown={!f.look} />
+              <Swatch hex={fabricEntry(f).hex} unknown={!f.look} />
               <span className={s.text}>
                 <b title={fabricName(f, locale)}>{fabricName(f, locale)}</b>
                 <small>{[t(`type_${f.type}`), f.own ? t("yours") : null].filter(Boolean).join(" · ")}</small>

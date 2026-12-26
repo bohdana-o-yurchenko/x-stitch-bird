@@ -7,7 +7,7 @@ import type { WantUnit } from "@/core/stash/wants";
 import { CODE } from "@/core/text/limits";
 import { cx } from "../common/widgets";
 import s from "./stashManager.module.css";
-import { Button, controlClass, Tag, Icon } from "../kit";
+import { Button, controlClass, Tag } from "../kit";
 
 /** Go to a code (the Stash view, by the sort): its amount focused, typed into at once. */
 export function GoToView({ code, input, onCode, onGo }: { code: string; input: RefObject<HTMLInputElement | null>; onCode: (v: string) => void; onGo: () => void }) {
@@ -37,7 +37,7 @@ export function BuyActionsView({ unit, one, listed, coming, onReceive, onCancel,
     <div className={s.actions} data-testid="buy-actions">
       {coming && (
         <span className={s.actionsLine}>
-          <Tag tone="accent"><Icon name="truck" size="sm" />{Object.entries(coming.ordered ?? {}).map(([k, v]) => tp(`unit_${k}`, { n: v })).join(" + ")}</Tag>
+          <Tag tone="accent" icon="truck">{Object.entries(coming.ordered ?? {}).map(([k, v]) => tp(`unit_${k}`, { n: v })).join(" + ")}</Tag>
           <Button size="sm" onClick={onReceive}>{tp("received")}</Button>
           <Button size="sm" onClick={onCancel}>{tp("cancelOrder")}</Button>
         </span>

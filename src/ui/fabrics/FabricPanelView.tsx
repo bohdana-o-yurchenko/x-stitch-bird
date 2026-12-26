@@ -36,7 +36,7 @@ export function FabricMoreView({ f, alikes, onPick }: { f: Fabric; alikes: Retur
     const name = x.colourName && x.colourName !== x.code ? ` ${colourNameIn(x, locale)}` : "";
     return (
       <button key={x.id} type="button" className={panelStyles.chip} onClick={() => onPick(x)} title={`${fabricTitle(x)}${name}`}>
-        <Swatch size={22} hex={fabricEntry(x).hex} unknown={!x.look} />
+        <Swatch size="sm" hex={fabricEntry(x).hex} unknown={!x.look} />
         <span className={panelStyles.chipText}>
           <b>{x.maker} {x.line}</b>
           <small>{t("ct", { n: x.count })} · {x.code}{name}</small>
@@ -58,7 +58,7 @@ export function FabricMoreView({ f, alikes, onPick }: { f: Fabric; alikes: Retur
               const d = DMC_BY_CODE.get(code);
               return (
                 <span key={code} className={cx(panelStyles.chip, panelStyles.still)}>
-                  <Swatch size={22} hex={d?.hex} />
+                  <Swatch size="sm" hex={d?.hex} />
                   <span className={panelStyles.chipText}>
                     <b>DMC {dmcLabel(code)}</b>
                     <small>{d?.name}</small>

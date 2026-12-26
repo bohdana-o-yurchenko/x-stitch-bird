@@ -88,7 +88,7 @@ export function ColourPickDialog({ title, help, kind: first, switchable, target:
         header={of && c.replaced && (
           <>
             <div className={sw.replaced} title={t("subHint")} data-testid="sub-replaced">
-              <Swatch size={40} hex={of.hex} />
+              <Swatch size="lg" hex={of.hex} />
               <span>
                 <b>{`${of.brand} ${of.code}`}</b> <small>{of.name}</small>
                 <span className={sw.figures}>
@@ -107,7 +107,7 @@ export function ColourPickDialog({ title, help, kind: first, switchable, target:
                       <li key={x.entry.id}>
                         <button type="button" className={cx(sw.option, picked?.id === x.entry.id && sw.on)} aria-pressed={picked?.id === x.entry.id}
                           onClick={() => c.setPicked(x.entry)} onDoubleClick={() => pick(x.entry)} data-testid="sub-pick">
-                          <Swatch size={24} hex={x.entry.hex} />
+                          <Swatch hex={x.entry.hex} />
                           <span className={sw.name}><b>{label(x.entry)}</b> <small>{x.entry.name}</small></span>
                           <small className={sw.how}>{x.how === "chart" ? tt("how_chart") : tt(`close_${x.how}`)}</small>
                           <span className={sw.free}><Tag tone={free ? "accent" : "default"}>{free ? t("subFree", { a: free }) : t("subToBuy")}</Tag></span>

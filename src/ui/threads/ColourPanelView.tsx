@@ -34,7 +34,7 @@ export function ColourMoreView({ e, others, ladder, similar, onPick }: { e: Colo
   const near = (how: Closeness | "chart") => <MatchMeter level={how === "chart" ? "chart" : LEVEL[how]} label={how === "chart" ? t("how_chart") : t(`close_${how}`)} />;
   const chip = (x: ColorEntry, tag?: React.ReactNode) => (
     <button key={x.id} type="button" className={panelStyles.chip} onClick={() => onPick(x)} title={`${x.brand} ${x.code} — ${x.name}`}>
-      <Swatch size={22} hex={x.hex} round={x.kind === "bead"} />
+      <Swatch size="sm" hex={x.hex} round={x.kind === "bead"} />
       <span className={panelStyles.chipText}>
         <b>{x.code}</b>
         <small>{x.brand}</small>

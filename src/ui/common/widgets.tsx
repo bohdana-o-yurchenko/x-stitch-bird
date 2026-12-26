@@ -36,10 +36,10 @@ export function ConfirmDelete({ title, confirm, onConfirm, onClose, children }: 
 
 /** Colour sample: beads round, blends striped with their mix in the middle, combos thread + bead dot. */
 export function Swatch({ entry }: { entry: ColorEntry | undefined }) {
-  if (!entry) return <Sample size={26} />;
+  if (!entry) return <Sample />;
   if (entry.isCombo && entry.thread && entry.bead)
     return (
-      <Sample size={26} hex={entry.thread.hex}>
+      <Sample hex={entry.thread.hex}>
         <span style={{ position: "absolute", inset: "22%", borderRadius: "50%", background: entry.bead.hex, border: "1px solid rgba(0,0,0,.4)" }} />
       </Sample>
     );
@@ -47,12 +47,12 @@ export function Swatch({ entry }: { entry: ColorEntry | undefined }) {
     const n = entry.parts.length;
     const bg = `linear-gradient(135deg,${entry.parts.map((p, i) => `${p.entry.hex} ${(i / n) * 100}% ${((i + 1) / n) * 100}%`).join(",")})`;
     return (
-      <Sample size={26} hex={bg}>
+      <Sample hex={bg}>
         <span style={{ position: "absolute", inset: "25%", borderRadius: 3, background: entry.hex, border: "1px solid rgba(255,255,255,.6)" }} />
       </Sample>
     );
   }
-  return <Sample size={26} hex={entry.hex} round={entry.kind === "bead"} />;
+  return <Sample hex={entry.hex} round={entry.kind === "bead"} />;
 }
 
 export type { MenuItem };

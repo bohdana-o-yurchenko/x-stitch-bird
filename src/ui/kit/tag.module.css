@@ -1,0 +1,20 @@
+/* A word about a thing (Tag.tsx): coloured, never with a shape */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  color: var(--muted);
+  font: var(--type-note);
+  font-weight: 550;
+  white-space: nowrap;
+}
+.accent {
+  color: var(--accent);
+}
+.success {
+  color: var(--success);
+}
+.danger {
+  color: var(--danger);
+}

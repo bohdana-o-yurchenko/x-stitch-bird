@@ -157,11 +157,6 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-.tick {
-  width: 10px;
-  color: var(--accent);
-  font-weight: 700;
-}
 .chipNew.chipNew {
   width: 150px;
   height: 28px;

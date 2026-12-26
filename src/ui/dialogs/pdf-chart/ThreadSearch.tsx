@@ -42,13 +42,13 @@ export function ThreadSearch(props: ThreadSearchProps) {
     <div className={s.search} data-testid="pdf-chart-search">
       <div className={s.tabs}>
         {v.kinds.length > 1 && v.kinds.map((k) => (
-          <Chip key={k} size="sm" pressed={k === v.kind} onClick={() => v.setKind(k)}>{t(k)}</Chip>
+          <Chip key={k} pressed={k === v.kind} onClick={() => v.setKind(k)}>{t(k)}</Chip>
         ))}
         {v.kinds.length > 1 && <span className={s.sep} />}
         {v.brands.map((b) => (
-          <Chip key={b} size="sm" pressed={!v.own && b === v.brand} onClick={() => v.setBrand(b)}>{b}</Chip>
+          <Chip key={b} pressed={!v.own && b === v.brand} onClick={() => v.setBrand(b)}>{b}</Chip>
         ))}
-        {v.organizer && <Chip size="sm" pressed={v.own} testId="pdf-chart-palette-tab" onClick={v.showOwn}>{t("palette")}</Chip>}
+        {v.organizer && <Chip pressed={v.own} testId="pdf-chart-palette-tab" onClick={v.showOwn}>{t("palette")}</Chip>}
       </div>
       {v.own && (
         <form
