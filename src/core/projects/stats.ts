@@ -1,4 +1,5 @@
 import { skeinMetres } from "../calculator/skeins";
+import { catalogueFabric, lookHex } from "../fabrics/fabrics";
 import { history, streaks, totalOf, type ProgressEntry } from "./progress";
 import type { Project } from "./projects";
 
@@ -34,7 +35,8 @@ export interface YearStats {
   /** Colours used most (finished projects' floss): metres, skeins. */
   colours: { ref: string; brand: string; code: string; name: string; hex: string; metres: number }[];
   skeins: number;
-  fabrics: { name: string; n: number }[];
+  /** `hex`: its colour as the app draws it (left out while it isn't known). */
+  fabrics: { name: string; n: number; hex?: string }[];
   /** The finished project done fastest: crosses a day from start to finish. */
   fastest: { project: Project; perDay: number } | null;
 }
@@ -57,7 +59,10 @@ function crossDays(projects: readonly Project[], byProject: ReadonlyMap<string, 
   return out;
 }
 
-export function yearStats(projects: readonly Project[], byProject: ReadonlyMap<string, readonly ProgressEntry[]>, year: number | null, today: string): YearStats {
+/** A catalogue fabric's colour; one's own are known to the page alone. */
+const catalogueHex = (ref: string) => lookHex(catalogueFabric(ref)?.look ?? null);
+
+export function yearStats(projects: readonly Project[], byProject: ReadonlyMap<string, readonly ProgressEntry[]>, year: number | null, today: string, fabricHex: (ref: string) => string | null = catalogueHex): YearStats {
   const days = crossDays(projects, byProject);
   const inYear = (day: string) => year === null || day.startsWith(`${year}-`);
   const inYearMs = (ms: number | undefined) => ms !== undefined && (year === null || yearOf(ms) === year);
@@ -92,7 +97,7 @@ export function yearStats(projects: readonly Project[], byProject: ReadonlyMap<s
 
   const colours = new Map<string, YearStats["colours"][number]>();
   let skeins = 0;
-  const fabrics = new Map<string, number>();
+  const fabrics = new Map<string, { n: number; hex?: string }>();
   for (const p of finished) {
     for (const t of p.needs?.threads ?? []) {
       const c = colours.get(t.ref) ?? { ref: t.ref, brand: t.brand, code: t.code, name: t.name, hex: t.hex, metres: 0 };
@@ -103,7 +108,8 @@ export function yearStats(projects: readonly Project[], byProject: ReadonlyMap<s
     const f = p.needs?.fabric;
     if (f && f.base === "fabric") {
       const name = f.name ?? `${f.count} ct`;
-      fabrics.set(name, (fabrics.get(name) ?? 0) + 1);
+      const was = fabrics.get(name), hex = was?.hex ?? (f.ref ? fabricHex(f.ref) : null);
+      fabrics.set(name, { n: (was?.n ?? 0) + 1, ...(hex ? { hex } : {}) });
     }
   }
   const fastest = finished
@@ -125,7 +131,7 @@ export function yearStats(projects: readonly Project[], byProject: ReadonlyMap<s
     months: [...months.values()].sort((a, b) => a.month.localeCompare(b.month)),
     colours: [...colours.values()].sort((a, b) => b.metres - a.metres).slice(0, 12),
     skeins,
-    fabrics: [...fabrics].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n),
+    fabrics: [...fabrics].map(([name, f]) => ({ name, ...f })).sort((a, b) => b.n - a.n),
     fastest,
   };
 }
