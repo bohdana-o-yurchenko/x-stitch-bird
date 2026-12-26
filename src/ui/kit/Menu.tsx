@@ -77,7 +77,7 @@ function Rows({ items, sub, onPick, onOver }: { items: readonly MenuItem[]; /** 
 }
 
 /** `reveal`: ids of submenus to open, outermost first (the guide pointing at an option deep in the menu). */
-function MenuList({ items, pos, onDone, onBack, testId, reveal, focus, leaving, size }: { items: MenuItem[]; pos: PopoverPos; onDone: (refocus: boolean) => void; onBack?: () => void; testId?: string; reveal?: string[]; /** Where the focus goes as it opens. */ focus?: "first" | "list"; leaving?: boolean; size?: "md" | "lg" }) {
+function MenuList({ items, pos, onDone, onBack, testId, reveal, focus, leaving, size, width }: { items: MenuItem[]; pos: PopoverPos; onDone: (refocus: boolean) => void; onBack?: () => void; testId?: string; reveal?: string[]; /** Where the focus goes as it opens. */ focus?: "first" | "list"; leaving?: boolean; size?: "md" | "lg"; width?: number }) {
   const [sub, setSub] = useState<{ index: number; pos: PopoverPos; focus: boolean } | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const revealKey = reveal?.join("/");
@@ -112,7 +112,7 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focus, leaving, 
   };
   return (
     <>
-      <div ref={list} tabIndex={-1} className={cx(s.menu, size === "lg" && s.lg, leaving ? motion.popOut : motion.popIn)} role="menu" data-testid={leaving ? undefined : testId} style={popoverStyle(pos)} onKeyDown={onKeyDown} inert={leaving || undefined} aria-hidden={leaving || undefined}>
+      <div ref={list} tabIndex={-1} className={cx(s.menu, size === "lg" && s.lg, leaving ? motion.popOut : motion.popIn)} role="menu" data-testid={leaving ? undefined : testId} style={{ ...popoverStyle(pos), ...(width && { width, maxWidth: "calc(100vw - 16px)" }) }} onKeyDown={onKeyDown} inert={leaving || undefined} aria-hidden={leaving || undefined}>
         <Rows items={items} sub={sub?.index} onOver={(n, el) => (n === null ? setSub(null) : openSub(n, el))} onPick={(i, n, el, keys) => {
           if (i.items) return openSub(n, el, keys);
           onDone(true);
@@ -172,6 +172,8 @@ export interface MenuProps {
   sign?: IconName;
   /** As wide as its button at least: a field that opens its choices. */
   match?: boolean;
+  /** One with rows of its own (the theme, who is signed in): as wide as this, whatever is in it. */
+  width?: number;
   /** On a phone: over the items, what is good to know about it. */
   top?: ReactNode;
   reveal?: string[] | null;
@@ -188,7 +190,7 @@ export interface MenuProps {
  * closes it. Keyboard: Enter / ↓ open it on the first item, ↑ ↓ Home End move, → opens a submenu, ← goes back, Esc closes
  * and returns to the button. On a tablet its items are touch-sized; on a phone it is a sheet.
  */
-export function Menu({ label, title, items, className, of, top, reveal, testId, menuTestId, context, name, disabled, sign, match }: MenuProps) {
+export function Menu({ label, title, items, className, of, top, reveal, testId, menuTestId, context, name, disabled, sign, match, width }: MenuProps) {
   /** Opened by the user; the guide can also hold it open (`reveal`), and then outside clicks don't close it. */
   const [manual, setManual] = useState<false | "pointer" | "keys">(false);
   const device = useDevice(), phone = device === "phone";
@@ -247,7 +249,7 @@ export function Menu({ label, title, items, className, of, top, reveal, testId, 
       </button>
       {phone && open && <MenuSheet icon={sign} title={of ?? name ?? title ?? (typeof label === "string" ? label : "")} top={top} items={items} onDone={close} testId={menuTestId} />}
       {shown && pos && createPortal(
-        <MenuList key={revealKey ?? ""} items={items} pos={pos} onDone={done} testId={menuTestId} reveal={reveal ?? undefined} focus={manual === "keys" ? "first" : manual ? "list" : undefined} leaving={leaving} size={device === "tablet" ? "lg" : "md"} />,
+        <MenuList key={revealKey ?? ""} items={items} pos={pos} onDone={done} testId={menuTestId} reveal={reveal ?? undefined} focus={manual === "keys" ? "first" : manual ? "list" : undefined} leaving={leaving} size={device === "tablet" ? "lg" : "md"} width={width} />,
         host ?? document.body,
       )}
     </>

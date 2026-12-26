@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { ui } from "../common/widgets";
-import { HomeFooter } from "../home/HomeHeader";
 import { Async } from "../common/Async";
 import { frame } from "../common/pageFrame";
 import s from "./access.module.css";
@@ -32,7 +31,6 @@ export function AccessView({ query, setQuery, list, retry, onSaved }: AccessVM) 
           </ul>
         )}
       </main>
-      <HomeFooter />
     </div>
   );
 }

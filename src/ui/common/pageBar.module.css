@@ -1,0 +1,135 @@
+/* The bar of every page (PageBar.tsx): on the page's own ground, without a line; the pages stand in the middle of the window */
+.bar {
+  flex: none;
+  position: relative;
+  z-index: 5;
+  /* its own layer while rows slide (view transitions): rows scrolled out of view aren't drawn over it (globals.css) */
+  view-transition-name: app-bar;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  gap: 32px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(1344px + 2 * var(--page-margin));
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 0 var(--page-margin);
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.start {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.pages {
+  display: flex;
+  gap: 26px;
+  min-width: 0;
+}
+.pages a {
+  padding: 6px 0;
+  border-bottom: 1.5px solid transparent;
+  color: var(--muted);
+  font: var(--type-body);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.pages a:hover {
+  color: var(--ink);
+}
+.pages a[aria-current="page"] {
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* the role, a part of the name: ⇅ rolls the word over (the two stacked, one shown, as the html marks) */
+.role {
+  display: flex;
+  white-space: pre;
+}
+.roll {
+  position: relative;
+  display: block;
+  height: 1.2em;
+  overflow: hidden;
+}
+.size {
+  visibility: hidden;
+}
+.words {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-auto-rows: 1.2em;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.words em {
+  color: var(--accent);
+  font-style: normal;
+}
+:global(html[data-mode="stitch"]) .words {
+  transform: translateY(-1.2em);
+}
+/* one role: no switch */
+:global(html:not([data-modes="both"])) :is(.role, .switch),
+:global(html[data-mode="stitch"]) .forDesign,
+:global(html:not([data-mode="stitch"])) .forStitch,
+/* until the session is known: as this browser was last time (<html data-account="in">) */
+:global(html:not([data-account="in"])) .ifSignedIn,
+:global(html[data-account="in"]) .ifSignedOut {
+  display: none;
+}
+
+/* changing the role: the page and the names of the pages fade out, change, fade in — nothing jumps (SPEC §15.79) */
+:global(html[data-switching="out"]) .pages {
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+:global(html[data-switching="in"]) .pages {
+  opacity: 1;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+@media (max-width: 1180px) {
+  .bar {
+    gap: 20px;
+  }
+  .pages {
+    gap: 18px;
+  }
+}
+@media (max-width: 860px) {
+  .bar {
+    gap: 12px;
+  }
+  .pages {
+    gap: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .bar {
+    gap: 8px;
+  }
+  .pages {
+    gap: 11px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

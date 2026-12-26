@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ReactNode } from "react";
-import { HomeFooter } from "../home/HomeHeader";
 import { HELP_EN } from "./content.en";
 import { HELP_UK } from "./content.uk";
 import { allQuestions, HELP_PARTS, helpHref, helpLocale, parseInline, type HelpPage, type HelpPart, type HelpTexts } from "./help";
@@ -69,7 +68,6 @@ function Shell({ locale, current, children, toc }: { locale: string; current: st
         </div>
         {toc ?? <div className={s.toc} aria-hidden />}
       </div>
-      <HomeFooter />
     </div>
   );
 }

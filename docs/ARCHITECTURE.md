@@ -122,7 +122,7 @@ single-file app: don't edit it. Unit tests sit beside the file they test.
 |---|---|
 | `ui/app/` | `AppRoot.tsx` picks the page from the address; `AppShell.tsx` is what the server draws |
 | `ui/layout/`, `ui/header/`, `ui/stage/`, `ui/side/`, `ui/status/`, `ui/references/`, `ui/dialogs/` | the editor's screen; `ui/dialogs/key-entry/`, `ui/dialogs/pdf-chart/` and `ui/dialogs/simple/` inside the last |
-| `ui/home/` | My designs, and the pages' frame (`PagesShell.tsx`) and bar (`HomeHeader.tsx`) |
+| `ui/home/` | My designs, and the pages' frame (`PagesShell.tsx`) and bar (`PagesBar.tsx`, drawn by `common/PageBar`) |
 | `ui/threads/`, `ui/fabrics/`, `ui/stitches/` | Floss and Beads; Fabrics; Special stitches |
 | `ui/stash/`, `ui/projects/`, `ui/prices/`, `ui/charts/` | the stitching side: amounts and ordering; projects and My stats; prices; graphs |
 | `ui/account/`, `ui/nav/`, `ui/admin/`, `ui/stats/` | session, roles and the design / stitch mode; guards and links; the admin's access and usage pages |

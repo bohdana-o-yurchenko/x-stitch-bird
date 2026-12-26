@@ -3,7 +3,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { DAY_RANGES } from "@/core/time/days";
 import { cx, ui } from "../common/widgets";
-import { HomeFooter } from "../home/HomeHeader";
 import { Async } from "../common/Async";
 import { frame } from "../common/pageFrame";
 import type { StatsSortKey, StatsVM } from "./useStatsPage";
@@ -90,7 +89,6 @@ export function StatsView({ range, setRange, from, setFrom, to, setTo, whos, who
           </>
         )}
       </main>
-      <HomeFooter />
     </div>
   );
 }

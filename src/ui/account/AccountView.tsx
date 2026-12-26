@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { HomeFooter } from "../home/HomeHeader";
 import { HelpLink } from "../common/HelpLink";
 import { frame } from "../common/pageFrame";
 import s from "./accountPage.module.css";
@@ -30,7 +29,6 @@ export function AccountView({ children }: { children: ReactNode }) {
           {children}
         </main>
       </div>
-      <HomeFooter />
     </div>
   );
 }

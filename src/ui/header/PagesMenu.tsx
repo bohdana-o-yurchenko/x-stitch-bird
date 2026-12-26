@@ -2,41 +2,37 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { type MenuItem } from "../common/widgets";
-import { SOURCE_URL } from "../common/source";
-import { ThemeSwitcher } from "../theme/ThemeSwitcher";
-import { Glory } from "./Glory";
 import { useSession } from "../account/useSession";
-import { useOpenPages } from "../nav/useOpenPages";
-import { LanguageSwitch } from "./LanguageSwitch";
 import { Icon, iconButtonClass, Menu } from "../kit";
+import { useOpenPages } from "../nav/useOpenPages";
+import { ThemePick } from "../theme/ThemePick";
+import s from "./appMenu.module.css";
+import { Glory } from "./Glory";
+import { LanguageSwitch } from "./LanguageSwitch";
+import { menuLinks } from "./menuLinks";
 
 /**
- * ☰ on the pages around the editor (My patterns, threads, beads, account — SPEC §15.49): the editor's menu without
- * what is only for the editor (the guide, What's new, the toolbar) — language, theme, help, privacy, source.
+ * ☰ on every page but the editor (SPEC §15.49): the editor's menu without what is only for the editor — help, language,
+ * theme, the links; signed out, the pages open to everyone first.
  */
 export function PagesMenu() {
   const t = useTranslations("fileMenu");
-  const router = useRouter();
   const h = useTranslations("help");
+  const router = useRouter();
   const { data } = useSession();
   const openPages = useOpenPages(!!data?.user);
-  const items: MenuItem[] = [
-    ...openPages,
-    { id: "help", label: h("menu"), hint: h("menuHint"), onClick: () => router.push("/help") },
-    "-",
-    { id: "language", node: <LanguageSwitch /> },
-    { id: "theme", node: <ThemeSwitcher /> },
-    "-",
-    { id: "support", label: t("support"), hint: t("supportHint"), onClick: () => router.push("/support") },
-    { id: "privacy", label: t("privacy"), onClick: () => router.push("/privacy") },
-    { id: "source", label: t("source"), hint: t("sourceHint"), onClick: () => void window.open(SOURCE_URL, "_blank", "noopener") },
-    "-",
-    { id: "glory", node: <Glory /> },
-  ];
   return (
     <span data-testid="pages-menu">
-      <Menu className={iconButtonClass()} title={t("more")} label={<Icon name="menu" />} items={items} />
+      <Menu className={iconButtonClass()} title={t("more")} label={<Icon name="menu" />} width={372} items={[
+        ...openPages,
+        { id: "help", icon: "help", label: h("menu"), onClick: () => router.push("/help") },
+        "-",
+        { id: "look", node: <div className={s.own}><LanguageSwitch /><ThemePick /></div> },
+        "-",
+        ...menuLinks(t, (path) => router.push(path)),
+        "-",
+        { id: "glory", node: <Glory /> },
+      ]} />
     </span>
   );
 }

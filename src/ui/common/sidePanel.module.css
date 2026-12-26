@@ -1,0 +1,83 @@
+/* The panel at a side of the window (SidePanel.tsx). --block-pad and --block-out: how a ground in it is padded and how far it goes out of the words' edge */
+.panel {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: clamp(312px, 26vw, 372px);
+  padding-left: 28px;
+  overflow-y: auto;
+  border-radius: 0 var(--radius-ground) 0 0;
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+}
+.right {
+  width: 328px;
+  padding: 0 28px 0 0;
+  border-radius: var(--radius-ground) 0 0 0;
+  box-shadow: var(--shadow-panel-right);
+}
+.wide {
+  width: 372px;
+}
+.slim {
+  width: 276px;
+}
+.part {
+  --block-pad: 12px;
+  --block-out: 0 -12px;
+  position: relative;
+  padding: var(--panel-pad);
+}
+/* a ground in it: 12 px past the words on the window's side only, the other edge is the panel's */
+.panel .part {
+  --block-out: -12px 0;
+}
+.panel.right .part {
+  --block-out: 0 -12px;
+}
+.sheet .part {
+  --block-out: -12px;
+  padding-inline: 0;
+}
+.part + .part:not(.ground)::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--panel-pad) auto;
+  height: 1px;
+  background: var(--l1);
+}
+.sheet .part + .part::before {
+  inset-inline: 0;
+}
+.part.ground,
+.ground + .part {
+  padding-top: 0;
+}
+.part.ground + .part::before {
+  content: none;
+}
+.panel .part:first-child {
+  padding-top: 12px;
+}
+.panel .part:last-child {
+  padding-bottom: 16px;
+}
+.sheet .part:first-child {
+  padding-top: 0;
+}
+@media (max-width: 1239px) {
+  .right.wide {
+    width: 328px;
+  }
+  .over {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 70;
+    background: var(--float);
+    box-shadow: var(--shadow-float);
+  }
+  .shut {
+    display: none;
+  }
+}

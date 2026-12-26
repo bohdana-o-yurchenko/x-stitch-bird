@@ -98,7 +98,7 @@ for (const path of ["/en/patterns", "/en/projects"])
     // a phone or tablet has no list head: its Projects screen starts with the search (mobile plan 3.2)
     if (info.project.name === "desktop") {
       await expect(page.locator("[data-list-head]")).toBeVisible();
-      await expect(page.getByTestId("home-usage")).toContainText("%");
+      await expect(page.getByTestId("home-usage")).toHaveAccessibleName(/80%/);
     } else await expect(page.getByTestId("projects-search")).toBeVisible();
     const r = await shifts(page);
     expect(r.head, r.head.join("\n")).toEqual([]);

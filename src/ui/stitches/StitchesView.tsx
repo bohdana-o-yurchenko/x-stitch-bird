@@ -7,7 +7,6 @@ import { isBuiltInSpecial } from "@/core/specials/specials";
 import { SpecialDiagram } from "../common/SpecialDiagram";
 import { cx, ui } from "../common/widgets";
 import { SpecialEditor } from "../dialogs/key-entry/SpecialEditor";
-import { HomeFooter } from "../home/HomeHeader";
 import { frame } from "../common/pageFrame";
 import { EmptyPanel } from "../threads/EmptyPanel";
 import s from "./stitches.module.css";
@@ -83,7 +82,6 @@ export function StitchesView({
           )}
         </div>
       </main>
-      <HomeFooter />
 
       {editing && createPortal(
         <SpecialEditor

@@ -7,7 +7,6 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { useSession } from "../account/useSession";
 import { NotFound } from "../common/NotFound";
 
-import { HomeFooter } from "../home/HomeHeader";
 import { frame } from "../common/pageFrame";
 import { useHomePath, useVisitor } from "./useVisitor";
 import { type BirdKind, Button, buttonClass, Placeholder } from "../kit";
@@ -91,7 +90,6 @@ function Instead({ testId, art, title, body, children }: { testId: string; art: 
       <main className={frame.main}>
         <Placeholder heading="h1" art={art} title={title} hint={body} testId={testId}>{children}</Placeholder>
       </main>
-      <HomeFooter />
     </div>
   );
 }

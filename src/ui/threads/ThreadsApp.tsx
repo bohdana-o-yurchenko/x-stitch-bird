@@ -2,7 +2,6 @@
 
 import { cx } from "../common/widgets";
 import { frame } from "../common/pageFrame";
-import { HomeFooter } from "../home/HomeHeader";
 import { listStyles } from "../common/materialsStyles";
 import { ColourDialogsSection } from "./ColourDialogsSection";
 import { ColourPanelSection } from "./ColourPanelSection";
@@ -37,7 +36,6 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
           <ColourPanelSection kind={kind} list={list} panel={panel} edits={edits} />
         </div>
       </main>
-      <HomeFooter />
       <ColourDialogsSection list={list} edits={edits} />
     </div>
   );

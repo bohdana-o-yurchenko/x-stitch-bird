@@ -2,11 +2,11 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { setToolbarHide } from "@/editor/toolbarPrefs";
-import type { MenuItem } from "../common/widgets";
-import { SOURCE_URL } from "../common/source";
+import type { MenuItem } from "../kit";
 import { APP_VERSION } from "../dialogs/ChangelogDialog";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { useOpenPages } from "../nav/useOpenPages";
+import { menuLinks } from "./menuLinks";
 import { useReveal } from "./usePatternMenu";
 
 /** ☰ — what isn't needed while stitching: help, language, theme, support, privacy. */
@@ -22,21 +22,18 @@ export function useAppMenu() {
   const tp = useTranslations("tips");
   const reveal = own ?? (signedIn ? null : pages);
   const openPages = useOpenPages(signedIn, () => ed.flush());
+  const open = (path: string) => void window.open(`/${locale}${path}`, "_blank", "noopener");
   /** Before the menu's own rows (language, theme, toolbar). */
   const items: MenuItem[] = [
     ...openPages,
     // the help opens beside the editor, so the work stays as it is
-    { id: "help", label: h("menu"), hint: h("menuHint"), onClick: () => void window.open(`/${locale}/help`, "_blank", "noopener") },
-    { id: "tip", label: tp("menu"), hint: tp("menuHint"), onClick: () => ed.store.setState({ tipCard: "menu" }) },
-    { label: t("guide"), hint: t("guideHint"), onClick: go("help.guide") },
-    { id: "changelog", label: t("changelog"), hint: t("changelogHint", { version: APP_VERSION }), onClick: go("help.changelog") },
+    { id: "help", icon: "help", label: h("menu"), onClick: () => open("/help") },
+    { id: "tip", icon: "bulb", label: tp("menu"), onClick: () => ed.store.setState({ tipCard: "menu" }) },
+    { icon: "book", label: t("guide"), onClick: go("help.guide") },
+    { id: "changelog", icon: "news", label: t("changelog"), aside: APP_VERSION, onClick: go("help.changelog") },
   ];
   /** After them. */
-  const links: MenuItem[] = [
-    { id: "support", label: t("support"), hint: t("supportHint"), onClick: () => void window.open(`/${locale}/support`, "_blank", "noopener") },
-    { id: "privacy", label: t("privacy"), onClick: () => void window.open(`/${locale}/privacy`, "_blank", "noopener") },
-    { id: "source", label: t("source"), hint: t("sourceHint"), onClick: () => void window.open(SOURCE_URL, "_blank", "noopener") },
-  ];
+  const links = menuLinks(t, open);
   return { title: t("more"), items, links, reveal, saveNow: () => ed.flush(), themeChanged: () => ed.refreshChrome() };
 }
 

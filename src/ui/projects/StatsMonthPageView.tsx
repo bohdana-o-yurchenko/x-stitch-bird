@@ -7,7 +7,6 @@ import type { monthStats } from "@/core/projects/stats";
 import { Link } from "@/i18n/navigation";
 import { HelpLink } from "../common/HelpLink";
 import { cx, ui } from "../common/widgets";
-import { HomeFooter } from "../home/HomeHeader";
 import { frame } from "../common/pageFrame";
 import { monthName } from "./StatsMonthView";
 import { FigureView } from "./StatsFiguresView";
@@ -71,7 +70,6 @@ export function StatsMonthPageView({ month, m, now, prev, next, calendar, render
           </Card>
         )}
       </main>
-      <HomeFooter />
       {shareDialog}
     </div>
   );

@@ -710,20 +710,20 @@ test("the theme is picked in the menu, applies at once and stays after a reload"
   const html = page.locator("html"), floss = (name: string) => page.getByRole("radio", { name, exact: true });
   await expect(html).not.toHaveAttribute("data-theme");
   await openAppMenu(page);
-  await expect(floss("937")).toHaveAttribute("aria-checked", "true");
+  await expect(floss("937, green")).toHaveAttribute("aria-checked", "true");
   await expect(floss("Light (B5200)")).toHaveAttribute("aria-checked", "true");
   // two choices: a colour keeps light or dark, light or dark keeps the colour
-  await floss("550").click();
+  await floss("550, violet").click();
   await expect(html).toHaveAttribute("data-theme", "550-light");
   await floss("Dark (310)").click();
   await expect(html).toHaveAttribute("data-theme", "550-dark");
-  await expect(floss("550")).toHaveAttribute("aria-checked", "true");
+  await expect(floss("550, violet")).toHaveAttribute("aria-checked", "true");
   // the chart around the fabric follows; floss colours are data and don't
   await expect.poll(() => editorState<string>(page, "(ed) => ed.theme.stageBackground")).toBe("#171425");
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "550-dark");
   await openAppMenu(page);
-  await floss("797").click();
+  await floss("797, blue").click();
   await expect(html).toHaveAttribute("data-theme", "797-dark");
 });
 
@@ -733,7 +733,7 @@ test("a theme of the version before is read as its new one, and an old tab still
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "900-light");
   await openAppMenu(page);
-  await page.getByRole("radio", { name: "3350", exact: true }).click();
+  await page.getByRole("radio", { name: "3350, pink", exact: true }).click();
   await page.getByRole("radio", { name: "Dark (310)" }).click();
   // the old version saves "terracotta" each time it draws, over anything it doesn't know
   await store("terracotta");
@@ -778,7 +778,7 @@ test("the chart is the same in all ten looks: fabric, floss, symbols and grid", 
 
 test("switching the language keeps the theme, without reloading the page", async ({ page }) => {
   await openAppMenu(page);
-  await page.getByRole("radio", { name: "550", exact: true }).click();
+  await page.getByRole("radio", { name: "550, violet", exact: true }).click();
   await page.getByRole("radio", { name: "Dark (310)" }).click();
   await page.keyboard.press("Escape");
   await page.evaluate(() => ((window as unknown as { stillHere: boolean }).stillHere = true));
@@ -789,7 +789,7 @@ test("switching the language keeps the theme, without reloading the page", async
   await expect.poll(() => editorState<string>(page, "(ed) => ed.theme.stageBackground")).toBe("#171425");
   expect(await page.evaluate(() => (window as unknown as { stillHere?: boolean }).stillHere)).toBe(true);
   await openAppMenu(page);
-  await expect(page.getByRole("radio", { name: "550", exact: true })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("radio", { name: /^550, / })).toHaveAttribute("aria-checked", "true");
 });
 
 test("key form icons stay visible: white floss on a contrasting tile, line styles in the dark theme", async ({ page }) => {
@@ -800,7 +800,7 @@ test("key form icons stay visible: white floss on a contrasting tile, line style
       return { mid: at(c.width / 2, c.height / 2), corner: at(c.width * 0.2, c.height * 0.2) };
     });
   await openAppMenu(page);
-  await page.getByRole("radio", { name: "550", exact: true }).click();
+  await page.getByRole("radio", { name: "550, violet", exact: true }).click();
   await page.getByRole("radio", { name: "Dark (310)" }).click();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "+ Add to key" }).first().click();

@@ -1946,8 +1946,8 @@ empty code to type (in a numbered organizer: the next free number); nothing is a
 ### 15.29 Free software: AGPL-3.0-or-later (2026-11-17)
 пташечка is licensed under the GNU Affero General Public License, version 3 or later (`LICENSE`; copyright Bohdana
 Yurchenko). Third-party fonts, colour data and libraries with their licences: `NOTICE.md`. As the licence asks of a
-program used over a network (§13), the app links to its source: ☰ ▸ **Source code** ("Free software · AGPL-3.0") and
-the main pages' footer. A paid subscription for the account (storage, sync) later is compatible: the code stays
+program used over a network (§13), the app links to its source: ☰ ▸ **Source code** (AGPL-3.0) and
+the landing page's footer. A paid subscription for the account (storage, sync) later is compatible: the code stays
 free, the hosted service is what's paid for. Outside contributions: decide on a contributor agreement first if the
 code might ever be offered under other terms too.
 
@@ -2101,8 +2101,8 @@ limit nothing is lost — the work stays in the browser, and the app says what t
 ### 15.36 The patterns page: Open leads there; gallery and list (2026-11-18)
 - **Pattern ▾ ▸ Open…** goes to the patterns page (My patterns) instead of a dialog; the editor's changes are saved
   first. The Open dialog is gone.
-- **The footer** of the Patterns, Threads and Beads pages stays at the bottom of the window (the page scrolls above
-  it), half as tall as before.
+- **No footer** on the working pages (redesign 3.7a): its links — the source, support, privacy — are in ☰. Only the
+  landing page has one.
 - **Gallery | List**, remembered in this browser:
   - *Gallery* — as before: the picture, the name, when it was changed.
   - *List* — one row per pattern: the picture; the name, designer and where it's kept; **Size** (stitches, and cm on
@@ -2688,9 +2688,9 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   Your patterns · Floss and beads · The app (`/uk/help/draw`). Each page is **questions as a stitcher asks them**
   ("Replacing one colour with another — only in an area"), grouped under a few headings, each answered in 2–5 short
   bullets: names of buttons and menu items highlighted, keys as keys, links to other questions. The index has a search
-  over every question and answer, then every page with its questions. Static, no account; the same bar and footer as
+  over every question and answer, then every page with its questions. Static, no account; the same bar as
   the other pages, the pages listed on the left (a row on top on a phone), "Next: …" at the bottom. From 760 px the
-  window doesn't scroll: the pages, the text and its contents each scroll on their own between the bar and the footer
+  window doesn't scroll: the pages, the text and its contents each scroll on their own under the bar
   (as Floss and Beads); on a phone the window scrolls as a whole.
 - **Questions are anchors** (`/uk/help/draw#replace-in-selection`) and their ids **never change once released**: the
   app's "?" links point at them, and a future *tip of the day* will too (docs/archive/HELP-PLAN.md). The texts are

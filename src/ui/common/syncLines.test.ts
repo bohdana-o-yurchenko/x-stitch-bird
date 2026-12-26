@@ -55,15 +55,15 @@ describe("how it's said", () => {
   });
 
   it("a conflict names both sides by device and time; a time not known isn't said (redesign L9)", () => {
-    const text = 'overridden {"what":"Storks","device":"iPhone"}';
-    expect(said({ kind: "overridden", by: "c1", at: 5, mineAt: 7 })).toEqual({ text, action: 'takeFrom {"device":"iPhone","time":"at 5"}', keep: 'keepThis {"time":"at 7"}' });
-    expect(said({ kind: "overridden", by: "c1" })).toEqual({ text, action: 'takeFrom {"device":"iPhone","time":"none"}', keep: 'keepThis {"time":"none"}' });
+    const text = 'overridden {"what":"Storks","device":"iPhone"}', now = 'conflict {"what":"Storks"}';
+    expect(said({ kind: "overridden", by: "c1", at: 5, mineAt: 7 })).toEqual({ text, action: 'takeFrom {"device":"iPhone","time":"at 5"}', keep: 'keepThis {"time":"at 7"}', now });
+    expect(said({ kind: "overridden", by: "c1" })).toEqual({ text, action: 'takeFrom {"device":"iPhone","time":"none"}', keep: 'keepThis {"time":"none"}', now });
     expect(said({ kind: "overridden", by: "c9" }).action).toBe('takeFrom {"device":"fromAnotherDevice","time":"none"}');
   });
 
   it("on a button the device goes without its browser", () => {
     const e = { ...items, deviceName: () => "Android · Chrome" } as unknown as Engine;
-    expect(lineOf(e, t, problem("project", "p", { notice: { kind: "overridden", by: "c1" } }), when)).toMatchObject({ text: 'overridden {"what":"Storks","device":"Android · Chrome"}', action: 'takeFrom {"device":"Android","time":"none"}' });
+    expect(lineOf(e, t, problem("project", "p", { notice: { kind: "overridden", by: "c1" } }), when)).toMatchObject({ text: 'overridden {"what":"Storks","device":"Android, Chrome"}', action: 'takeFrom {"device":"Android","time":"none"}' });
   });
 
   it("a moment: today its time, else the day with it", () => {

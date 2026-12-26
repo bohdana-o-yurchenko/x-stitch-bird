@@ -1,21 +1,24 @@
 import type { ReactNode } from "react";
 import { Icon } from "../kit";
-import d from "./device.module.css";
+import s from "./device.module.css";
 
-/** A phone or a tablet by what it calls itself ("iPhone · Safari"), else a computer. */
-const deviceIcon = (label: string) => (/^(iPhone|iPad|Android)\b/.test(label) ? "phone" : "device");
+/** A phone or a tablet by what it calls itself ("iPhone, Safari"), else a computer. */
+const signOf = (label: string) => (/^(iPhone|iPad|Android)\b/.test(label) ? "phone" : "device");
 
-/** One device: its icon in a round, its name, a line under it (what it calls itself, when it synced), and what sits at its end. */
-export function DeviceRow({ name, label, end, heading }: { name: string; label?: ReactNode; end?: ReactNode; heading?: boolean }) {
+/**
+ * One device: its sign in a round, its name, a quiet line under it (what it calls itself, when it synced); at its end a word
+ * or a button. `heading`: this one's own ("This device") — its sign goes by the line.
+ */
+export function DeviceRow({ name, note, end, heading, testId }: { name: string; note?: string; end?: ReactNode; heading?: boolean; testId?: string }) {
   const Name = heading ? "h3" : "span";
   return (
-    <div className={d.row}>
-      <span className={d.icon} aria-hidden><Icon name={deviceIcon(heading && typeof label === "string" ? label : name)} /></span>
-      <span className={d.text}>
-        <Name className={d.name}>{name}</Name>
-        {label && <span className={d.label}>{label}</span>}
+    <div className={s.row} data-testid={testId}>
+      <span className={s.sign} aria-hidden><Icon name={signOf(heading && note ? note : name)} /></span>
+      <span className={s.words}>
+        <Name className={s.name}>{name}</Name>
+        {note && <span className={s.note}>{note}</span>}
       </span>
-      {end && <span className={d.end}>{end}</span>}
+      {end}
     </div>
   );
 }

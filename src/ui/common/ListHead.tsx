@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { cx, Tabs } from "../kit";
+import { Button, cx, IconButton, Tabs } from "../kit";
 import { HelpLink } from "./HelpLink";
 import s from "./listHead.module.css";
 
@@ -15,8 +15,8 @@ export function ListHead({ title, help, count, className, children }: { title: R
   return (
     <div className={cx(s.head, className)} data-list-head>
       {/* the heading is called by the title alone, without the sign's words */}
-      <h2 aria-labelledby={id}><span id={id}>{title}</span>{help && <HelpLink to={help} />}</h2>
-      <span className={s.count}>{count ?? ""}</span>
+      <h2 aria-labelledby={id}><span id={id}>{title}</span> <span className={s.count}>{count ?? ""}</span></h2>
+      {help && <HelpLink to={help} />}
       <span className={s.spacer} />
       {children}
     </div>
@@ -29,12 +29,28 @@ type ListView = "gallery" | "list";
 export const viewSwitchClass = s.fixed;
 
 /** Gallery | List, in the list's head. */
-export function ViewSwitch({ value, onChange, label, labels, testId }: { value: ListView; onChange: (v: ListView) => void; label: string; labels: Record<ListView, string>; /** Prefix: `<testId>-gallery`, `<testId>-list`. */ testId: string }) {
+export function ViewSwitch({ value, onChange, label, labels, disabled, testId }: { value: ListView; onChange: (v: ListView) => void; label: string; labels: Record<ListView, string>; /** Until the list comes. */ disabled?: boolean; /** Prefix: `<testId>-gallery`, `<testId>-list`. */ testId: string }) {
   return (
-    <Tabs mode="pressed" className={s.fixed} label={label} value={value} onChange={onChange}
+    <Tabs mode="pressed" className={s.fixed} label={label} value={value} onChange={onChange} disabled={disabled}
       options={(["gallery", "list"] as const).map((v) => ({ value: v, label: labels[v], testId: `${testId}-${v}` }))} />
   );
 }
 
-/** The search box's class in the head: a fixed width (all of it on a phone). */
+/** The classes of the search box and of the order in the head: their widths, giving way in a narrow window. */
 export const listSearchClass = s.search;
+export const listOrderClass = s.order;
+
+/**
+ * The same on touch, under the page's name: the search, on a tablet the views beside it, and the filters behind one button,
+ * which says what is chosen in them (`filter`: "DMC").
+ */
+export function TouchListHead({ search, views, filter, filterLabel, onFilters, disabled, testId }: { search: ReactNode; views?: ReactNode; filter?: string; /** The button's name while nothing is filtered. */ filterLabel: string; onFilters: () => void; disabled?: boolean; /** Of the filters' button. */ testId?: string }) {
+  return (
+    <div className={s.touch} data-list-head>
+      <div className={s.grow}>{search}</div>
+      {views}
+      {filter ? <Button className={s.filter} size="lg" icon="filter" aria-label={`${filterLabel}: ${filter}`} disabled={disabled} testId={testId} onClick={onFilters}><span>{filter}</span></Button>
+        : <IconButton size="lg" variant="soft" icon="filter" label={filterLabel} disabled={disabled} testId={testId} onClick={onFilters} />}
+    </div>
+  );
+}

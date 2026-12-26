@@ -1,25 +1,30 @@
 /* the head of a main page's list (SPEC §15.83); ruled off from what's above it only when something is (page.module.css) */
 .head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 16px;
   margin-bottom: 14px;
 }
 .head h2 {
-  font-family: var(--font-serif), serif;
-  font-size: 20px;
+  flex: none;
   margin: 0;
+  color: var(--ink);
+  font: var(--type-section);
+  letter-spacing: var(--track-section);
+  white-space: nowrap;
 }
-/* how many, beside the title: its place kept (up to four digits) */
+/* the "?" stands by the name */
+.head h2 + a {
+  margin-left: -8px;
+}
+/* how many, beside the title: its place kept (two digits) */
 .count {
   display: inline-block;
-  min-width: 4ch;
-  margin-left: -2px;
+  min-width: 2ch;
   color: var(--muted);
-  font-size: 14px;
-  font-weight: 400;
+  font: var(--type-body);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
 }
 .spacer {
   flex: 1;
@@ -28,11 +33,52 @@
   flex: none;
 }
 .search {
-  width: 190px;
+  flex: 0 1 260px;
+  width: 260px;
+  min-width: 96px;
 }
-@media (max-width: 720px) {
-  .search {
-    width: 100%;
-    order: 5;
+.order {
+  flex: 0 0.4 180px;
+  width: 180px;
+  min-width: 140px;
+}
+@media (max-width: 940px) {
+  .head {
+    flex-wrap: wrap;
+    gap: 10px 12px;
   }
+  /* the name on a line of its own */
+  .spacer {
+    flex: 1 0 100%;
+    height: 0;
+    margin-top: -10px;
+  }
+  .search {
+    flex: 1 1 120px;
+  }
+}
+/* touch, under the page's name */
+.touch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:global(html[data-form="tablet"]) .touch {
+  gap: 12px;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.grow > * {
+  width: 100%;
+}
+.filter {
+  flex: none;
+  max-width: 60%;
+}
+.filter span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

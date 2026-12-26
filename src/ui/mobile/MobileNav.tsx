@@ -8,7 +8,7 @@ import { useAccountUser } from "../account/useAccountUser";
 import { useSession } from "../account/useSession";
 import { LanguageSwitch } from "../header/LanguageSwitch";
 import { signedInGuess, useVisitor } from "../nav/useVisitor";
-import { ThemeSwitcher } from "../theme/ThemeSwitcher";
+import { ThemePick } from "../theme/ThemePick";
 import { useMode } from "../account/mode";
 import { Button } from "../kit";
 import s from "./mobile.module.css";
@@ -51,8 +51,8 @@ export function MobileNav({ onSignIn }: { onSignIn: () => void }) {
         })}
       </ul>
       <div className={s.navTools}>
-        <LanguageSwitch />
-        <ThemeSwitcher />
+        <LanguageSwitch size="lg" />
+        <ThemePick size="lg" />
       </div>
       <ul className={s.navList}>
         <li><Link href="/account#device" className={s.navRow} data-testid="nav-device">{t("thisDevice")}</Link></li>

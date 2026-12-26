@@ -46,7 +46,8 @@
   background: var(--sel);
 }
 .list > li:first-child {
-  margin: 0 var(--block-out, 0) 4px;
+  margin-inline: var(--block-out, 0);
+  margin-bottom: 4px;
   padding: 12px 12px 14px;
 }
 :is(.grid, .list) > li:first-child b {

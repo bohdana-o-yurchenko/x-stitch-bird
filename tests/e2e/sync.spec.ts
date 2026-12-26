@@ -39,7 +39,7 @@ test("changed offline, back online with the session ended: kept, a sign-in overl
   await context.setOffline(true);
   await page.evaluate(() => window.dispatchEvent(new Event("offline")));
   await page.getByTestId("stash-section").getByTestId("add-skein").click();
-  await expect(page.getByTestId("sync-word")).toContainText("Offline · 1 waiting");
+  await expect(page.getByTestId("sync-word")).toHaveText("1 waiting");
   expect(account.server.items("stash").has("stash:dmc:310")).toBe(false);
   // days later: the network is back, the session is over
   const signedOut = (r: Route) => r.fulfill({ json: null });
@@ -153,7 +153,7 @@ test("two devices type a different amount of the same colour: the second keeps i
   await type(two.page, "5");
   await two.context.setOffline(false);
   await two.page.evaluate(() => window.dispatchEvent(new Event("online")));
-  await expect(two.page.getByTestId("page-toast")).toContainText(/DMC 310 was also changed on .+ · .+ — kept yours/, { timeout: 15_000 });
+  await expect(two.page.getByTestId("page-toast")).toContainText(/DMC 310 was also changed on .+, .+ — kept yours/, { timeout: 15_000 });
   // kept yours: this device's amount stays (and goes up)
   await expect(two.page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first()).toHaveValue(/^5\b/);
   // Take theirs (while the toast is there; it names the device and the time): the other device's amount comes back
@@ -164,9 +164,10 @@ test("two devices type a different amount of the same colour: the second keeps i
   await two.page.getByTestId("page-toast").getByRole("button", { name: "Undo" }).click();
   await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 5 });
   await two.page.getByTestId("sync-button").click();
-  await two.page.getByTestId("sync-problems").getByRole("button", { name: "What to do with it" }).click();
-  await expect(two.page.getByRole("menuitem", { name: /^Take the one from \w+, \d\d:\d\d$/ })).toBeVisible();
-  await two.page.getByRole("menuitem", { name: /^Keep this device's, \d\d:\d\d$/ }).click();
+  const problems = two.page.getByTestId("sync-problems");
+  await expect(problems).toContainText("DMC 310 was changed on two devices. Now it’s this one’s version.");
+  await expect(problems.getByRole("button", { name: /^Take the one from \w+, \d\d:\d\d$/ })).toBeVisible();
+  await problems.getByRole("button", { name: /^Keep this device's, \d\d:\d\d$/ }).click();
   await expect(two.page.getByTestId("page-toast")).toContainText("DMC 310: kept this device's version");
   await expect(two.page.getByTestId("sync-problems")).toHaveCount(0);
   expect(server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 5 });
@@ -275,8 +276,7 @@ test("a project deleted on another device while changed here, in a hidden tab: k
   await a.page.reload();
   await a.page.getByTestId("sync-button").click();
   await expect(a.page.getByTestId("sync-problems")).toContainText("White storks was removed");
-  await a.page.getByTestId("sync-problems").getByRole("button", { name: "What to do with it" }).click();
-  await a.page.getByRole("menuitem", { name: "Restore it" }).click({ timeout: 5000 });
+  await a.page.getByTestId("sync-problems").getByRole("button", { name: "Restore it" }).click({ timeout: 5000 });
   await expect.poll(() => server.items("project").get(storks.id)).toMatchObject({ name: "White storks" });
   await expect(a.page.getByTestId("sync-word")).toHaveCount(0);
   await b.page.reload();

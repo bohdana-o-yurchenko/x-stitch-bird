@@ -28,8 +28,9 @@ export interface TabOption<T> {
 }
 
 interface Look {
-  /** choice: one line round all, the chosen one tinted · page: the tabs of a page on a thin line, the current one underlined. */
-  look?: "choice" | "page";
+  /** choice: one line round all, the chosen one tinted · page: the tabs of a page on a thin line, the current one underlined ·
+   *  round: each a round picture with its word under it, the chosen one ringed. */
+  look?: "choice" | "page" | "round";
   /** sm 30: a side panel, a toolbar · md 34 · lg 48: a touch target. */
   size?: "sm" | "md" | "lg";
   /** As wide as its place, shared between them. */
@@ -85,7 +86,7 @@ export function Tabs<T extends string | number | boolean | null>({ options, valu
 }) {
   const group = useRef<HTMLDivElement>(null), none = useRef<HTMLDivElement>(null);
   const labelId = useContext(FieldContext)?.labelId;
-  useGlide(still || look === "page" ? none : group);
+  useGlide(still || look !== "choice" ? none : group);
   const chosen = options.findIndex((o) => o.value === value);
   return (
     <div ref={group} className={cx(tabsClass({ look, size, wide, soft }), className)} role={GROUP[mode]} aria-label={label} aria-labelledby={label ? undefined : labelId} data-testid={testId} onKeyDown={mode === "pressed" ? undefined : arrows} {...data}>

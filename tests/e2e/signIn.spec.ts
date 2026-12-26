@@ -204,6 +204,7 @@ test("App check is in the designer's bar and menu, not in the stitcher's; its ad
   await expect(page.getByTestId("tab-check")).toHaveCount(0);
   await expect(page.getByTestId("not-for-you")).toHaveCount(0);
   await page.getByTestId("account").getByRole("button").click();
-  await expect(page.getByRole("menuitem", { name: "Projects", exact: true })).toBeVisible();
+  // (the pages are in the bar: the menu has only the account's own)
+  await expect(page.getByRole("menuitem", { name: "Account", exact: true })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: "App check", exact: true })).toHaveCount(0);
 });

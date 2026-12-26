@@ -8,7 +8,6 @@ import { Link } from "@/i18n/navigation";
 import { Bars } from "../charts/Charts";
 import { HelpLink } from "../common/HelpLink";
 import { cx, ui } from "../common/widgets";
-import { HomeFooter } from "../home/HomeHeader";
 import { frame } from "../common/pageFrame";
 import { FigureView } from "./StatsFiguresView";
 import { StatsViewSwitchView } from "./StatsViewSwitchView";
@@ -111,7 +110,6 @@ export function StatsYearView({ y, year, now, years, at, used, active, canEdit, 
           </div>
         )}
       </main>
-      <HomeFooter />
       {shareDialog}
     </div>
   );

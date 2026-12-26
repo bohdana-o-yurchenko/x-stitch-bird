@@ -5,13 +5,12 @@ import { useTranslations } from "next-intl";
 import { byDesigner, type DesignSort } from "@/core/pattern/designList";
 import type { PatternSummary } from "@/editor/types";
 import { Async } from "../common/Async";
-import { ListHead, listSearchClass, ViewSwitch } from "../common/ListHead";
+import { ListHead, listOrderClass, listSearchClass, ViewSwitch } from "../common/ListHead";
 import { listRowsClass } from "../common/ListRow";
 import { TopCards } from "../common/Tiles";
 import { frame } from "../common/pageFrame";
 import { Button, Card, Notice, Placeholder, Select, Waiting } from "../kit";
 import { SearchField } from "../common/SearchField";
-import { HomeFooter } from "./HomeHeader";
 import type { HomePageVM } from "./useHomePage";
 import s from "./home.module.css";
 
@@ -47,12 +46,12 @@ export function HomeView({ answered, items, onTop, nothing, shown, onlyHere, mov
             {/* as Projects' head (SPEC §15.83): the title and how many, search, the order, the view, what's beside, + New */}
             <ListHead title={t("all")} help="patterns#my-patterns" count={items ? shown.length : null}>
               <SearchField label={tAll("common.searchFor.designs")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!items} testId="home-search" />
-              <Select label={t("sort")} value={sort} onChange={(v) => setSort(v as DesignSort)} disabled={!items} testId="home-sort">
+              <Select className={listOrderClass} label={t("sort")} value={sort} onChange={(v) => setSort(v as DesignSort)} disabled={!items} testId="home-sort">
                 <option value="recent">{t("sortRecent")}</option>
                 <option value="name">{t("sortName")}</option>
                 <option value="designer">{t("sortDesigner")}</option>
               </Select>
-              <ViewSwitch value={view} onChange={setView} label={t("view")} labels={{ gallery: t("viewGallery"), list: t("viewList") }} testId="home-view" />
+              <ViewSwitch value={view} onChange={setView} label={t("view")} labels={{ gallery: t("viewGallery"), list: t("viewList") }} disabled={!items} testId="home-view" />
               {newMenu}
             </ListHead>
             <Async data={items} failed={failed} onRetry={retry} errorTitle={t("listFailed")} size="md">
@@ -77,7 +76,6 @@ export function HomeView({ answered, items, onTop, nothing, shown, onlyHere, mov
           </section>
         )}
       </main>
-      <HomeFooter />
     </div>
   );
 }

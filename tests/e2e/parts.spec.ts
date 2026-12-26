@@ -1398,3 +1398,134 @@ test.describe("Graph", () => {
     });
   });
 });
+
+test.describe("SyncBadge and SyncPanel", () => {
+  test("a sign 34 wide while all is well, still pressed while it syncs; a word when something needs a look", async ({ page }) => {
+    const part = await openPart(page, "SyncBadge");
+    const well = part.locator('[data-state="Synced"]').getByRole("button"), busy = part.locator('[data-state="Syncing"]').getByRole("button");
+    expect(await sized(well)).toEqual([34, 34]);
+    expect(await sized(busy)).toEqual([34, 34]);
+    await expect(busy).toHaveAccessibleName("Синхронізація…");
+    await busy.click();
+    await expect(page.getByRole("dialog", { name: "Синхронізація" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(busy).toBeFocused();
+    await expect(part.locator('[data-state="Offline"]').getByRole("button")).toHaveAccessibleName("Офлайн, очікує 3");
+    await expect(part.locator('[data-state="Signed out"]').getByRole("button")).toBeDisabled();
+  });
+
+  test("each problem has its two answers as buttons, and its details to copy; offline, this device can't be reset", async ({ page }) => {
+    const part = await openPart(page, "SyncPanel"), rows = part.getByTestId("sync-problems").getByRole("listitem");
+    await expect(rows).toHaveCount(4);
+    for (let i = 0; i < 4; i++) await expect(rows.nth(i).getByRole("button")).toHaveCount(3);
+    await expect(rows.first().getByRole("button").first()).toHaveText("Лишити з цього, 14:20");
+    await expect(rows.first().getByRole("button").nth(1)).toHaveText("Узяти з Android, 13:52");
+    await expect(part.locator('[data-state="Offline, changes wait"]').getByTestId("sync-reset")).toBeDisabled();
+    await expect(part.locator('[data-state="All is well"]').getByTestId("sync-reset")).toBeEnabled();
+    await expect(part.locator('[data-state="All is well"]').getByTestId("other-devices")).toContainText("iPad, Safariсинхронізовано 3 дні тому, 2 чекають");
+  });
+});
+
+test.describe("DeviceRow", () => {
+  test("56 high, its sign in a round of 40", async ({ page }) => {
+    const row = (await openPart(page, "DeviceRow")).getByTestId("live-phone");
+    expect((await sized(row))[1]).toBe(56);
+    expect(await sized(row.locator("[aria-hidden]").first())).toEqual([40, 40]);
+  });
+});
+
+test.describe("PageBar", () => {
+  test("56 high, no line; the page is said; ⇅ rolls the role over and the pages change with it", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    const bar = (await openPart(page, "PageBar")).getByTestId("live-bar"), header = bar.locator("header");
+    expect((await sized(header))[1]).toBe(56);
+    await expect(bar.getByRole("heading", { level: 1, name: "Проєкти" })).toHaveCount(1);
+    await expect(bar.getByRole("link", { name: "Проєкти" })).toHaveAttribute("aria-current", "page");
+    const flip = bar.getByTestId("mode-switch");
+    await expect(flip).toHaveAccessibleName("Перемкнутися: дизайнерка");
+    expect(await sized(flip)).toEqual([34, 34]);
+    await flip.click();
+    await expect(bar.getByRole("link", { name: "Дизайни" })).toBeVisible();
+    await expect(flip).toHaveAccessibleName("Перемкнутися: вишивальниця");
+    await expect(flip).toBeFocused();
+  });
+});
+
+test.describe("ThemePick", () => {
+  test("light and dark, and five colours; each keeps the other, by the mouse and the arrows; the page's own isn't touched here", async ({ page }) => {
+    const pick = (await openPart(page, "ThemePick")).getByTestId("live-light");
+    const shade = pick.getByRole("radiogroup", { name: "Світла чи темна" }), colour = pick.getByRole("radiogroup", { name: "Колір теми" });
+    await expect(colour.getByRole("radio")).toHaveCount(5);
+    await colour.getByRole("radio", { name: "3350, рожевий" }).click();
+    await expect(pick).toHaveAttribute("data-look", "3350-light");
+    await shade.getByRole("radio", { name: "Темна (310)" }).click();
+    await expect(pick).toHaveAttribute("data-look", "3350-dark");
+    await colour.getByRole("radio", { checked: true }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(pick).toHaveAttribute("data-look", "900-dark");
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("the rounds are 48", async ({ page }) => {
+      const pick = (await openPart(page, "ThemePick")).getByTestId("live-light");
+      expect(await sized(pick.locator("[data-colour-id] i").first())).toEqual([48, 48]);
+    });
+  });
+});
+
+test.describe("AppMenu", () => {
+  test("☰ is 372 wide: help, language and theme in it, the links; Esc gives the button back", async ({ page }) => {
+    const button = (await openPart(page, "AppMenu")).getByTestId("pages-menu").getByRole("button");
+    await button.click();
+    const menu = page.getByRole("menu").filter({ has: page.getByTestId("glory") });
+    await expect.poll(async () => (await sized(menu))[0]).toBe(372); // it has grown in
+    await expect(menu.getByRole("menuitem", { name: "Довідка" })).toBeVisible();
+    await expect(menu.getByTestId("language").getByRole("radio", { name: "Українська" })).toHaveAttribute("aria-checked", "true");
+    await expect(menu.getByRole("menuitem", { name: /Вихідний код.*AGPL-3\.0/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(button).toBeFocused();
+  });
+
+  test("the account's says who it is; the pages are in it only in the editor", async ({ page }) => {
+    const part = await openPart(page, "AppMenu");
+    await expect(part.locator('[data-state="The account"]')).toContainText("oksana@example.com");
+    await expect(part.locator('[data-state="The account"] [role=menuitem]')).toHaveCount(2);
+    expect(await part.locator('[data-state="The account in the editor: the pages are here"] [role=menuitem]').count()).toBeGreaterThan(4);
+  });
+});
+
+test.describe("SidePanel", () => {
+  test("276 for a list, 312 to 372 for a thing, 328 on the right; a line only between two plain parts", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    const part = await openPart(page, "SidePanel");
+    expect((await sized(part.getByTestId("live-slim")))[0]).toBe(276);
+    expect((await sized(part.getByTestId("live-left")))[0]).toBe(372);
+    expect((await sized(part.getByTestId("live-right")))[0]).toBe(328);
+    await expect(part.getByRole("complementary", { name: "Проєкт" })).toHaveCount(1);
+    const line = (panel: string, n: number) => part.getByTestId(panel).locator(":scope > div").nth(n).evaluate((e) => getComputedStyle(e, "::before").content !== "none");
+    expect([await line("live-right", 0), await line("live-right", 1)]).toEqual([false, true]);
+    expect([await line("live-left", 1), await line("live-left", 2), await line("live-left", 3)]).toEqual([false, false, false]);
+    await page.setViewportSize({ width: 1200, height: 900 });
+    expect((await sized(part.getByTestId("live-left")))[0]).toBe(312);
+  });
+});
+
+test.describe("ListHead", () => {
+  test("all of it 34 high and there while the list loads; nothing moves when it comes", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    const part = await openPart(page, "ListHead"), head = (name: string) => part.locator(`[data-state="${name}"]`);
+    for (const name of ["Laptop", "While the list loads"]) expect((await sized(head(name).locator("[data-list-head]")))[1]).toBe(34);
+    await expect(head("While the list loads").getByRole("searchbox")).toBeDisabled();
+    const x = (name: string) => head(name).getByRole("button", { name: "Новий проєкт" }).evaluate((b) => Math.round(b.getBoundingClientRect().left - b.closest("[data-list-head]")!.getBoundingClientRect().left));
+    expect(await x("While the list loads")).toBe(await x("Laptop"));
+    await expect(head("Laptop").getByRole("heading", { level: 2, name: "Проєкти" })).toBeVisible();
+  });
+
+  test("on touch the filters are one button of 48, which says what is chosen", async ({ page }) => {
+    const part = await openPart(page, "ListHead");
+    expect(await sized(part.getByTestId("live-filters"))).toEqual([48, 48]);
+    await expect(part.getByTestId("live-filtered")).toHaveAccessibleName("Фільтри й вигляд: DMC");
+  });
+});

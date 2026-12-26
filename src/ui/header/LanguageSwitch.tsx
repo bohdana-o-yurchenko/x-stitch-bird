@@ -3,14 +3,14 @@
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { cx } from "../common/widgets";
-import s from "./header.module.css";
+import { Tabs } from "../kit";
+import s from "./appMenu.module.css";
 
 /** Each language in itself, so it can be found whichever one is on. */
 const LANGUAGE_NAMES: Record<string, string> = { uk: "Українська", en: "English" };
 
-/** A row in ☰ (or, `compact`, just the buttons): the languages side by side; picking one shows the page in it. */
-export function LanguageSwitch({ compact = false, before }: { compact?: boolean; before?: () => void }) {
+/** The languages side by side; picking one shows the page in it. `before`: before leaving (the editor saves). */
+export function LanguageSwitch({ before, size }: { before?: () => void; size?: "md" | "lg" }) {
   const t = useTranslations("app");
   const locale = useLocale();
   const router = useRouter();
@@ -21,13 +21,9 @@ export function LanguageSwitch({ compact = false, before }: { compact?: boolean;
     router.replace(`${pathname}${window.location.search}${window.location.hash}`, { locale: next });
   };
   return (
-    <div className={s.langRow} role="radiogroup" aria-label={t("language")} data-testid="language">
-      {!compact && <span>{t("language")}</span>}
-      {routing.locales.map((l) => (
-        <button key={l} type="button" role="radio" aria-checked={l === locale} className={cx(s.langBtn, l === locale && s.langOn)} onClick={() => l !== locale && change(l)}>
-          {LANGUAGE_NAMES[l]}
-        </button>
-      ))}
+    <div className={s.line} data-testid="language">
+      <span>{t("language")}</span>
+      <Tabs label={t("language")} size={size} value={locale} onChange={change} options={routing.locales.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] }))} />
     </div>
   );
 }

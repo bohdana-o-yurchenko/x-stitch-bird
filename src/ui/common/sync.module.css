@@ -7,55 +7,127 @@
   min-width: 34px;
   justify-content: flex-end;
 }
-.syncing {
-  composes: pulse from "../kit/motion.module.css";
-}
+/* The panel (SyncPanelView.tsx): one column, a line between its parts */
 .panel {
-  display: grid;
-  gap: 10px;
-  width: 320px;
-  max-width: calc(100vw - 24px);
+  width: 432px;
+  max-width: 100%;
 }
-.panel h3 {
+.panel :is(h4, p, ul),
+.head h3 {
   margin: 0;
-  font-size: 14px;
 }
-/* on a phone the panel is a sheet, which has the title */
-:global(html[data-form="phone"]) .panel {
-  width: 100%;
-  max-width: none;
-}
-:global(html[data-form="phone"]) .panel > .row h3 {
-  display: none;
-}
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.muted {
-  color: var(--muted);
-  font-size: 12px;
-}
-.kinds {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.problems {
-  display: grid;
-  gap: 6px;
-  margin: 0;
+.panel ul {
   padding: 0;
   list-style: none;
 }
-.problem {
+.head h3 {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  font-size: 13px;
+  font: var(--type-group);
+}
+.panel h4 {
+  font: var(--type-body);
+  font-weight: 600;
+}
+.block > p,
+.problems p,
+.panel .word {
+  font: var(--type-body);
+}
+.panel .quiet {
+  color: var(--muted);
+  font: var(--type-note);
+}
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: var(--control-md);
+}
+.head > div {
+  flex: 1;
+  min-width: 0;
+}
+:global(html[data-form="phone"]) .head {
+  align-items: center;
+}
+.kinds,
+.answers,
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .ways {
+  display: grid;
+}
+.kinds,
+.block,
+.problems,
+.word {
+  margin-top: 16px;
+}
+.panel .word {
+  margin-top: 16px;
+}
+.block {
+  display: grid;
+  gap: 8px;
+}
+.said {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.said p {
+  flex: 1;
+}
+.problems h4 {
+  margin-bottom: 8px;
+  color: var(--danger);
+}
+.problems li {
+  padding: 12px 0;
+  border-top: 1px solid var(--l1);
+}
+.out {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 8px;
+}
+.answers {
+  flex: 1;
+}
+.part {
+  margin-top: 24px;
+  padding-top: 8px;
+  border-top: 1px solid var(--l1);
+}
+.part + .part {
+  padding-top: 12px;
+}
+.reset {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: 10px 12px;
+}
+.reset button {
+  grid-column: 2;
+}
+.sign {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface2);
+}
+[data-off] .sign svg {
+  opacity: 0.45;
 }
 
 /* in the editor's status bar: the bar's own height */
@@ -83,33 +155,4 @@
 .compact .under {
   right: 2px;
   bottom: 0;
-}
-.device {
-  display: grid;
-  gap: 6px;
-}
-
-/* This device and the other devices: cards at the panel's foot */
-.card {
-  margin-top: 4px;
-}
-/* Reset this device: the device card's foot — the button, then what it's for */
-.reset {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
-}
-.reset p {
-  margin: 0;
-}
-.devices {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.devices li {
-  padding: 10px 12px;
-}
-.devices li + li {
-  border-top: 1px solid var(--line);
 }

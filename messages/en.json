@@ -770,16 +770,13 @@
     "oxsHint": "Opens in Хрестики and Ruta Stitch",
     "more": "More",
     "guide": "Quick start guide",
-    "guideHint": "Step by step: an e-copy of a paper chart",
     "toolbar": "Toolbar",
     "hideShapes": "Hide line, rectangle and fill tools",
     "changelog": "What’s new",
-    "changelogHint": "Version {version} — what changed",
     "support": "Something went wrong?",
     "supportHint": "Write to us — a problem, or a wish",
     "privacy": "Privacy policy",
     "source": "Source code",
-    "sourceHint": "Free software · AGPL-3.0",
     "startProject": "Start a project…",
     "startProjectHint": "Stitch it: materials from the kit or your stash, what to buy"
   },
@@ -1101,7 +1098,12 @@
     "shade": "Light or dark",
     "light": "Light (B5200)",
     "dark": "Dark (310)",
-    "colour": "Theme colour"
+    "colour": "Theme colour",
+    "name_937": "green",
+    "name_797": "blue",
+    "name_550": "violet",
+    "name_3350": "pink",
+    "name_900": "orange"
   },
   "chartPdf": {
     "pageOf": "page {n} of {total}",
@@ -1235,18 +1237,18 @@
     "codeFailed": "That code didn’t work — check it, or ask for a new one.",
     "googleFailed": "Couldn’t sign in with Google.",
     "menu": "Account: {email}",
-    "signedInHint": "Signed in — designs you save also go to your account",
     "signOut": "Sign out",
     "signedIn": "Signed in as {email}",
     "signedOut": "Signed out — designs stay in this browser",
-    "usage": "Designs: {patterns} of {maxPatterns} · Photos and files: {photos} of {maxPhotos} MB",
+    "usage": "Designs {patterns} of {maxPatterns}, photos and files {photos} of {maxPhotos} MB",
     "emailPlaceholder": "you@example.com",
     "sending": "Sending a code…",
     "checkEmail": "Check your email",
     "signingIn": "Signing in…",
     "resend": "Send a new code",
     "resendIn": "New code in {s} s",
-    "close": "Close"
+    "close": "Close",
+    "room": "Room in the account"
   },
   "keepPattern": {
     "title": "Keep this design?",
@@ -1327,7 +1329,7 @@
     "deleteBody": "Older versions won’t come back, even if you undo.",
     "factEdited": "edited {when}",
     "storage": "Account storage: {percent}%",
-    "storageHint": "Designs {patterns} of {maxPatterns} · references {photos} of {maxPhotos} MB — the fuller of the two counts. Open your account for details.",
+    "storageHint": "Designs {patterns} of {maxPatterns}, references {photos} of {maxPhotos} MB: the fuller of the two counts. Open your account for details.",
     "storageLocal": "Counted on this device — checked again when back online.",
     "usage": "Usage",
     "stitches": "Stitches",
@@ -1897,8 +1899,7 @@
   },
   "help": {
     "link": "How this works — opens the help",
-    "menu": "Help",
-    "menuHint": "Questions and answers — every feature, step by step"
+    "menu": "Help"
   },
   "tips": {
     "title": "Tip of the day",
@@ -1909,7 +1910,6 @@
     "close": "Close",
     "daily": "Show a tip each day",
     "menu": "Tip of the day",
-    "menuHint": "Little-known features and shortcuts",
     "none": "No tips right now — you know them all!",
     "items": {
       "replace-in-selection": "Swap one colour for another in just part of the chart: select it (<k>S</k>), then <b>Replace key…</b> on the bar above the chart.",
@@ -3002,19 +3002,19 @@
     "fabricPiece": "Fabric or blank"
   },
   "sync": {
-    "savingApp": "Saving the app for offline · {done} / {total}",
-    "savingUpdate": "Downloading the new version · {done} / {total}",
+    "savingApp": "Saving the app for offline, {done} of {total}",
+    "savingUpdate": "Downloading the new version, {done} of {total}",
     "appSaved": "The app is saved — it works offline now",
     "updateSaved": "A new version is downloaded",
     "appSaveFailed": "Couldn’t save the app for offline",
     "title": "Sync",
     "guest": "Saved on this device only",
     "synced": "Synced",
-    "syncedAt": "Synced · {time}",
+    "syncedAt": "Synced, {time}",
     "syncing": "Syncing…",
     "offline": "Offline",
-    "offlineWaiting": "Offline · {n} waiting",
-    "notSynced": "Not synced · {n}",
+    "offlineWaiting": "Offline, {n} waiting",
+    "notSynced": "Not synced, {n}",
     "problemsN": "{n, plural, one {# problem} other {# problems}}",
     "signInAgain": "Sign in again to sync",
     "updateApp": "A new version is ready — reload",
@@ -3040,7 +3040,6 @@
       "tips": "Tips"
     },
     "problems": "Problems",
-    "problemActions": "What to do with it",
     "problemLine": "{what}: {why}",
     "report": "Copy the details",
     "discard": "Discard my change…",
@@ -3095,7 +3094,7 @@
     "signOutBody": "They stay on this device and go up the next time you sign in here.",
     "signOutAnyway": "Sign out anyway",
     "waitForSync": "Wait for sync",
-    "downloading": "Downloading for offline · {done} / {total}",
+    "downloading": "Downloading for offline, {done} of {total}",
     "backfillTitle": "On this device",
     "backfillRunning": "Downloading everything to use offline: {done} of {total}.",
     "backfillPaused": "Paused while offline: {done} of {total}. It goes on when you're back online.",
@@ -3112,9 +3111,14 @@
     "loadingTitle": "Reading your account",
     "loadingCount": "{done} of {total} read. Your projects and stats show once everything is here.",
     "loadingStart": "Starting… Your projects and stats show once everything is here.",
-    "loadingLabel": "Reading your account · {done} / {total}",
+    "loadingLabel": "Reading your account, {done} of {total}",
     "resetLoaded": "Everything is back on this device",
-    "resetOffline": "You're offline — Reset needs the internet to download everything again."
+    "resetOffline": "You're offline — Reset needs the internet to download everything again.",
+    "waitingN": "{n} waiting",
+    "conflict": "{what} was changed on two devices. Now it’s this one’s version.",
+    "fresh": "A new version is ready",
+    "picturesTip": "Download the photos to work offline?",
+    "backfillRest": "Everything else is on this device."
   },
   "mobile": {
     "soonTitle": "Mobile is coming!",

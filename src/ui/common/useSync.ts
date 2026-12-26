@@ -13,7 +13,7 @@ import { applyUpdate, NO_COPY, offlineCopy, otherBuild, retrySave, updateReady, 
 import { useAccountUser } from "../account/useAccountUser";
 import { useFormat } from "./useFormat";
 import { showError, showToast } from "./PageToast";
-import { downloading, loadingLabel, saving, syncIcon } from "./syncWords";
+import { badgeWords, saving } from "./syncWords";
 import { answer, lineOf, nameOf } from "./syncLines";
 import { netMoment, netOf } from "./syncMoments";
 
@@ -198,20 +198,9 @@ export function useSyncStatus(compact?: boolean) {
     return { ...base, guest: true as const, label: saving(copy) ? t(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total }) : t("guest") };
   }
   const state = drawn!;
-  // the account being read in full (first, or after a reset): nothing shows on the pages until it's here — its bar under
-  // the icon (no word: the slot never grows for it) and the label say how far it has come
-  const reading = state !== "offline" && state !== "notSynced" && state !== "attention" ? status.loading : null;
-  const waiting = status.pending + patterns;
-  const word = state === "offline" ? (waiting ? t("offlineWaiting", { n: waiting }) : t("offline"))
-    : state === "notSynced" ? t("notSynced", { n: waiting })
-    : state === "attention" ? (status.stopped ? t(status.stopped === "session" ? "signInAgain" : "updateApp") : t("problemsN", { n: status.problems }))
-    // nothing wrong: a new version waiting, or a question about the download, still says so
-    : update ? t("update")
-    : down.asking !== undefined ? t("picturesAsk")
-    : null;
-  const label = word ?? (reading ? loadingLabel(t, reading) : saving(copy) ? t(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total }) : downloading(down) ? t("downloading", { done: down.done, total: down.total }) : state === "syncing" ? t("syncing") : status.lastSynced ? t("syncedAt", { time: f.date(status.lastSynced, "time") }) : t("synced"));
+  const said = badgeWords(t, (at) => f.date(at, "time"), { state, status, waiting: status.pending + patterns, update, down, copy });
   return {
-    ...base, guest: false as const, state, icon: syncIcon(state), word, label,
+    ...base, guest: false as const, state, ...said,
     /** Reads everything again from the account; said when done. */
     reset: async () => {
       try {
@@ -243,7 +232,7 @@ export function useSyncPanel(engine: SyncEngine, status: Status) {
     },
     kinds: kindsWaiting(status, patterns),
     // the sync button says Try again when something is stuck (and trying again could help), else Sync now
-    stuck: status.state === "offline" || status.state === "notSynced" || (status.state === "attention" && !status.stopped),
+    stuck: status.state === "notSynced" || (status.state === "attention" && !status.stopped),
     wake: () => engine.wake(),
     line: (p: Problem) => lineOf(engine, t, p, f.moment),
     answer: (p: Problem) => void answer(engine, t, p, tc("notSaved")),

@@ -33,14 +33,16 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   pressed?: boolean;
   /** A slow action runs: a spinner in place of the sign, the button waits. */
   busy?: boolean;
+  /** Something runs by itself (syncing): a spinner in place of the sign, the button works as ever. */
+  turning?: boolean;
   testId?: string;
 }
 
 /** The one button that shows only a sign: a square; `label` names it. */
-export function IconButton({ ref, label, icon, variant, size = "md", pressed, busy, testId, className, type = "button", title, disabled, ...rest }: IconButtonProps & { ref?: Ref<HTMLButtonElement> }) {
+export function IconButton({ ref, label, icon, variant, size = "md", pressed, busy, turning, testId, className, type = "button", title, disabled, ...rest }: IconButtonProps & { ref?: Ref<HTMLButtonElement> }) {
   return (
     <button ref={ref} type={type} className={cx(iconButtonClass({ variant, size }), busy && s.busy, className)} title={title ?? label} aria-label={label} aria-pressed={pressed} aria-busy={busy || undefined} data-main={variant === "filled" || undefined} disabled={disabled || busy} data-testid={testId} {...rest}>
-      {busy ? <Spinner size="sm" /> : <Icon name={icon} size={size} on={icon === "star" && pressed} />}
+      {busy || turning ? <Spinner size="sm" /> : <Icon name={icon} size={size} on={icon === "star" && pressed} />}
     </button>
   );
 }

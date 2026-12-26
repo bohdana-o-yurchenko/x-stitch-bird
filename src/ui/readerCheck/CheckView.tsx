@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { marksLeft } from "@/core/readerCheck/next";
 import { CHECK_KINDS, MAX_APP_NAME } from "@/core/readerCheck/types";
 import { Modal, cx } from "../common/widgets";
-import { HomeFooter } from "../home/HomeHeader";
 import { HelpLink } from "../common/HelpLink";
 import { frame } from "../common/pageFrame";
 import { CheckChart } from "./CheckChart";
@@ -89,7 +88,6 @@ export function CheckView({
           <CheckList suite={suite} marks={run.marks} selected={selected} onSelect={setSelected} onMark={mark} lang={lang} />
         </section>
       </main>
-      <HomeFooter />
 
       {resultsOpen && <CheckResults suite={suite} run={run} lang={lang} onClose={() => setResultsOpen(false)} />}
       {confirm === "clear" && (

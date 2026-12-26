@@ -28,7 +28,6 @@
  },
  "foreignCss": {
   "header/HeaderView.tsx": 1,
-  "home/HomeHeader.tsx": 1,
   "layout/EditorFrame.tsx": 1,
   "support/SupportPage.tsx": 1
  },
@@ -50,8 +49,6 @@
   "fabrics/FabricHeadView.tsx": 1,
   "fabrics/FabricPanelView.tsx": 1,
   "guide/GuideTourView.tsx": 1,
-  "header/LanguageSwitch.tsx": 1,
-  "home/HomeHeader.tsx": 1,
   "projects/ColourRows.tsx": 1,
   "projects/ColourTableView.tsx": 2,
   "projects/NewProjectDialog.tsx": 1,
@@ -69,7 +66,6 @@
   "stash/StockRowView.tsx": 2,
   "status/StatusBarView.tsx": 2,
   "stitches/StitchesView.tsx": 1,
-  "theme/ThemeSwitcher.tsx": 2,
   "threads/ColourPanelView.tsx": 3,
   "threads/InventoryHeadView.tsx": 2,
   "threads/PresetsView.tsx": 2,
@@ -110,7 +106,7 @@
   "tips/useTipOfTheDay.ts": 1
  },
  "long": {
-  "common/useSync.ts": 268,
+  "common/useSync.ts": 257,
   "dialogs/key-entry/SpecialEditor.tsx": 278,
   "stash/StashSectionView.tsx": 299
  }

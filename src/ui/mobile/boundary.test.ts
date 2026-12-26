@@ -28,7 +28,7 @@ const NEUTRAL = new Set(["kit", "hooks", "mobile", "i18n"]);
 /** Common parts that know the app but not a page's layout. */
 const COMMON_OK = /^(Async|Icon|NotFound|PageToast|DateField|SearchField|BrandField|ColourCell|SymbolGlyph|Tiles|ListRow|ListHead|usage|source|exportItems|specialName|syncMoments|widgets|SyncStatus|RoomDialog|Tooltips|StorageMeter|TimeSpent|useFormat|FabricPicker|ColourPickList|MaterialPanel|UsesList|DeviceSection|SyncPanelSection|BuyButtons|Facts|Figures|FocusRow|Group|LinkRow|LogToday|ProjectLine|StatusSelect|StatusSign)(\.tsx?)?$/;
 /** Logic files of a page's folder: hooks, the edits, changes, scroll memory. */
-const LOGIC = /(^|\/)(use[A-Z]\w*|\w+Edits|changes|keptScroll|projectHref|projectPhoto|ProjectMenuSection|titles|mode|appTheme|Charts|progressFile|UsageCardsView|InstallApp|EditorLink|LanguageSwitch|ThemeSwitcher|PageGuard|SessionExpiredHost|Celebration|ChangelogDialog|DeleteAccountDialog|NewProjectDialog|SignInDialog)\.tsx?$/;
+const LOGIC = /(^|\/)(use[A-Z]\w*|\w+Edits|changes|keptScroll|projectHref|projectPhoto|ProjectMenuSection|titles|mode|appTheme|Charts|progressFile|UsageCardsView|InstallApp|EditorLink|LanguageSwitch|ThemePick|PageGuard|SessionExpiredHost|Celebration|ChangelogDialog|DeleteAccountDialog|NewProjectDialog|SignInDialog)\.tsx?$/;
 
 describe("src/ui/mobile imports no desktop page component", () => {
   const found = files(join(ROOT, "mobile")).flatMap((f) => {

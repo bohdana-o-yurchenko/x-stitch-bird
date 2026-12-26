@@ -2,7 +2,7 @@ import type { Item } from "@/core/sync/rebase";
 import type { Problem } from "@/core/sync/store";
 import type { SyncEngine } from "@/editor/sync/engine";
 import { showError, showToast } from "./PageToast";
-import type { SyncT } from "./syncWords";
+import { deviceWords, type SyncT } from "./syncWords";
 
 /*
  * A sync problem in words, and its answer: what it is about, what happened, the buttons, the toast after one.
@@ -42,13 +42,14 @@ const otherSide = (engine: SyncEngine, t: SyncT, by: string | null) => engine.de
 
 /**
  * A problem as said: what happened to what, and (a notice) the button that answers it. A conflict names both sides by
- * device and time (redesign L9): `action` takes theirs, `keep` leaves mine. `when`: how a time is said.
+ * device and time (redesign L9): `action` takes theirs, `keep` leaves mine; `now`: the panel's words, where both stand under
+ * it. `when`: how a time is said.
  */
-export function lineOf(engine: SyncEngine, t: SyncT, p: Problem, when: (at: number) => string): { text: string; action?: string; keep?: string } {
+export function lineOf(engine: SyncEngine, t: SyncT, p: Problem, when: (at: number) => string): { text: string; now?: string; action?: string; keep?: string } {
   const what = nameOf(engine, t, p), n = p.notice;
   if (!n || n.kind === "clamped") return { text: t("problemLine", { what, why: t(`errors.${p.error}`) }) };
-  const device = engine.deviceName(n.by) ?? t("anotherDevice");
-  if (n.kind === "overridden") return { text: t("overridden", { what, device }), action: t("takeFrom", { device: otherSide(engine, t, n.by), time: n.at ? when(n.at) : "none" }), keep: t("keepThis", { time: n.mineAt ? when(n.mineAt) : "none" }) };
+  const by = engine.deviceName(n.by), device = by ? deviceWords(by) : t("anotherDevice");
+  if (n.kind === "overridden") return { text: t("overridden", { what, device }), now: t("conflict", { what }), action: t("takeFrom", { device: otherSide(engine, t, n.by), time: n.at ? when(n.at) : "none" }), keep: t("keepThis", { time: n.mineAt ? when(n.mineAt) : "none" }) };
   if (n.kind === "deletedElsewhere") return { text: t("deletedElsewhere", { what, device }), action: t("restore") };
   return { text: t("deletedChanged", { what, device }), action: t("undoDelete") };
 }

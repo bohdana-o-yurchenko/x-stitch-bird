@@ -57,14 +57,14 @@ export function SyncBadgeView({ compact, guest, state, icon, word, label, slow, 
     );
   }
   // the same button to a hand and a screen reader, whether it has a word or only its sign
-  const button = { ref: anchor, size: compact ? "sm" : "md", testId: "sync-button", "aria-expanded": open, className: cx(slow && s.syncing), onClick: onToggle } as const;
+  const button = { ref: anchor, size: compact ? "sm" : "md", testId: "sync-button", "aria-expanded": open, onClick: onToggle } as const;
   return (
     <span className={cx(s.slot, compact && s.compact)} data-testid="sync-status" data-state={state}>
       {notice}
       {word ? (
         <Button {...button} icon={icon} variant={state === "attention" || state === "notSynced" ? "dangerText" : "soft"} title={label} aria-label={label}><span data-testid="sync-word">{word}</span></Button>
       ) : (
-        <IconButton {...button} icon={icon} variant="quiet" label={label} />
+        <IconButton {...button} icon={icon} turning={slow} variant="quiet" label={label} />
       )}
       {saveBar}
       <Popover anchor={anchor} open={open} onClose={onClosePanel} label={t("title")} testId="sync-panel">

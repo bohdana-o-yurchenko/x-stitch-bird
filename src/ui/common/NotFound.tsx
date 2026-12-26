@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useSession } from "../account/useSession";
-import { HomeFooter } from "../home/HomeHeader";
 import frame from "./page.module.css";
 import { useHomePath } from "../nav/useVisitor";
 import { buttonClass, Placeholder } from "../kit";
@@ -20,7 +19,6 @@ export function NotFound() {
           <Link href={data?.user ? mainPage : "/"} className={buttonClass({ variant: "primary" })}>{t("home")}</Link>
         </Placeholder>
       </main>
-      <HomeFooter />
     </div>
   );
 }

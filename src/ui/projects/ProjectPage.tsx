@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { cx } from "../common/widgets";
-import { HomeFooter } from "../home/HomeHeader";
 import { Async } from "../common/Async";
 import { frame } from "../common/pageFrame";
 import { ProgressSection } from "./ProgressSection";
@@ -38,7 +37,6 @@ export default function ProjectPage({ id }: { id: string }) {
             {() => <Placeholder kind="notFound" title={t("projectGone")} />}
           </Async>
         </main>
-        <HomeFooter />
       </div>
     );
 
@@ -99,7 +97,6 @@ export default function ProjectPage({ id }: { id: string }) {
           </section>
         </div>
       </main>
-      <HomeFooter />
       {celebrating && <Celebration p={p} plan={celebrating.plan} picture={pic} onClose={() => setCelebrating(null)} />}
     </div>
   );

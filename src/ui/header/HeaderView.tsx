@@ -21,7 +21,7 @@ export function HeaderView({ bar, stacked, signedIn, transform, saveNow, panelTo
     <header ref={bar} className={cx(appBar.bar, s.bar, stacked && s.stacked)}>
       {/* signed in, the logo leads to the main page, My patterns; signed out, to the landing page (SPEC §15.53). The
           open pattern is saved first */}
-      <AppBrand compact link={signedIn} title={t("app.toMain")} testId="to-home" onClick={saveNow} />
+      <AppBrand under={760} link={signedIn} title={t("app.toMain")} testId="to-home" onClick={saveNow} />
       <PatternMenu />
       <PatternName />
       <div className={s.spacer} data-slot="spacer" />

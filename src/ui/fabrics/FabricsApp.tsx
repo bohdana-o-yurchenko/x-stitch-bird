@@ -2,7 +2,6 @@
 
 import { cx } from "../common/widgets";
 import { frame } from "../common/pageFrame";
-import { HomeFooter } from "../home/HomeHeader";
 import { listStyles } from "../common/materialsStyles";
 import { FabricDialogsSection } from "./FabricDialogsSection";
 import { FabricFiltersSection } from "./FabricFiltersSection";
@@ -36,7 +35,6 @@ export default function FabricsApp() {
           <FabricPanelSection list={list} panel={panel} edits={edits} />
         </div>
       </main>
-      <HomeFooter />
       <FabricDialogsSection list={list} edits={edits} />
     </div>
   );

@@ -2,20 +2,20 @@
 
 import { RoomDialogHost } from "../common/RoomDialog";
 import { createContext, Fragment, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { pageAt, PAGE_IDS, PAGES } from "@/core/nav/pages";
+import { hrefOf, pageAt, PAGE_IDS, PAGES, type PageId } from "@/core/nav/pages";
 import { sharedLibrary } from "@/editor/library";
 import { usePathname } from "@/i18n/navigation";
 import { useSession } from "../account/useSession";
 import { PageGuard } from "../nav/PageGuard";
 import { useAfterSignIn } from "../nav/useAfterSignIn";
-import { HomeHeader, type Section } from "./HomeHeader";
+import { PagesBar } from "./PagesBar";
 import { PageToast } from "../common/PageToast";
 import { PhoneGate } from "../mobile/MobileSoon";
 import { useWarmAccount } from "./useWarmAccount";
 import { frame } from "../common/pageFrame";
 
 /** The page of a menu a path is in: itself ("/projects/stats" → My stats), else its first part ("/projects/x" → projects). */
-function sectionOf(path: string): Section | null {
+function sectionOf(path: string): PageId | null {
   const own = pageAt(path);
   if (own && PAGES[own].in) return own;
   const first = `/${path.split("/")[1] ?? ""}`;
@@ -60,14 +60,16 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
     if (!window.location.hash) scroller.current?.scrollTo(0, 0);
   }, [path]);
 
+  const section = sectionOf(path);
   // the privacy policy and support open on a phone too (the "mobile is coming" placeholder links to them)
   const Gate = at === "privacy" || at === "support" ? Fragment : PhoneGate;
   return (
     <Gate>
     <OpenSignIn value={openSignIn}>
       <div className={frame.shell}>
-        <HomeHeader
-          section={sectionOf(path)}
+        <PagesBar
+          section={section}
+          own={!!section && path === hrefOf(section)}
           user={user}
           pending={isPending}
           signInOpen={signInOpen}

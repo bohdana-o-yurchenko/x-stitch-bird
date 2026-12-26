@@ -1,65 +1,60 @@
-/* This device and the account's other devices (the sync panel, the phone's Account): a round icon, a name, a line. */
-.section {
-  display: grid;
-}
+/* A device (DeviceRow.tsx) and what is known of this one (DeviceSection.tsx) */
 .row {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  min-height: 56px;
 }
-.icon {
+.sign {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 99px;
-  background: var(--sel);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface2);
   color: var(--ink);
 }
-.text {
+.words {
+  flex: 1;
   display: grid;
   min-width: 0;
 }
 .name {
   margin: 0;
-  font-size: 13.5px;
-  font-weight: 600;
   color: var(--ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font: var(--type-body);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
-.label {
-  font-size: 12px;
+.note {
   color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.end {
-  justify-self: end;
-}
-/* under the head: the words, Install, the storage line — in line with the name, not the icon */
-.body {
-  display: grid;
-  gap: 8px;
-  justify-items: start;
-  margin-top: 10px;
+  font: var(--type-note);
 }
 .body p {
   margin: 0;
+  color: var(--muted);
+  font: var(--type-note);
+}
+.body p b {
+  color: var(--ink);
+  font-weight: 600;
 }
 .install {
-  justify-content: center;
-  width: 100%;
-}
-.steps {
-  font-size: 12px;
-}
-/* what the place adds at its foot (the sync panel: Reset this device) */
-.footer {
   margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+}
+.saving {
+  display: grid;
+  gap: 6px;
+  font: var(--type-note);
+}
+.failed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.failed p {
+  flex: 1;
+  color: var(--danger);
 }

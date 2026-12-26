@@ -3,8 +3,7 @@
 import { useTranslations } from "next-intl";
 import { makerChoices } from "@/core/projects/projects";
 import { ui } from "../common/widgets";
-import { HomeFooter } from "../home/HomeHeader";
-import { ListHead, listSearchClass, ViewSwitch } from "../common/ListHead";
+import { ListHead, listOrderClass, listSearchClass, ViewSwitch } from "../common/ListHead";
 import { frame } from "../common/pageFrame";
 import { TopCards } from "../common/Tiles";
 import { NewProjectDialog } from "./NewProjectDialog";
@@ -58,12 +57,12 @@ export default function ProjectsApp() {
             {/* as My designs' head: the title and how many, search, the order, the view, what's beside, + New */}
             <ListHead title={t("all")} help="projects#queue" count={shown?.length ?? null}>
               <SearchField label={tc("searchFor.projects")} title={t("searchProjects")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!list} testId="projects-search" />
-              <Select label={t("groupBy")} value={by} onChange={(v) => setBy(v as typeof by)} disabled={!list} testId="projects-group-by">
+              <Select className={listOrderClass} label={t("groupBy")} value={by} onChange={(v) => setBy(v as typeof by)} disabled={!list} testId="projects-group-by">
                 <option value="status">{t("orderStatus")}</option>
                 <option value="readiness">{t("orderReadiness")}</option>
                 <option value="maker">{t("orderMaker")}</option>
               </Select>
-              <ViewSwitch value={view} onChange={setView} label={t("view")} labels={{ gallery: t("view_gallery"), list: t("view_list") }} testId="projects-view" />
+              <ViewSwitch value={view} onChange={setView} label={t("view")} labels={{ gallery: t("view_gallery"), list: t("view_list") }} disabled={!list} testId="projects-view" />
               {newMenu && <span data-testid="project-add">{newMenu}</span>}
             </ListHead>
             <Async data={list && shown} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachable")} size="md">
@@ -74,7 +73,6 @@ export default function ProjectsApp() {
         )}
         </>)}
       </main>
-      <HomeFooter />
       {adding && patterns && <NewProjectDialog lib={lib} patterns={patterns} makers={makerChoices([...(list ?? []).map((p) => p.maker), ...patterns.map((p) => p.designer)])} pattern={adding.pattern} status={adding.status} onClose={() => setAdding(null)} onCreate={create} />}
     </div>
   );

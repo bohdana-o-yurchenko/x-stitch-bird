@@ -1,6 +1,6 @@
 "use client";
 
-import { HomeHeader } from "../home/HomeHeader";
+import { PagesBar } from "../home/PagesBar";
 import { IconButton, TopBar, Waiting } from "../kit";
 import { PhoneGate } from "../mobile/MobileSoon";
 import { frame } from "../common/pageFrame";
@@ -21,7 +21,7 @@ export function AppShell() {
     <PhoneGate>
     <div data-testid="app-shell" className={shell.both}>
       <div className={`${frame.shell} ${shell.laptop}`}>
-        <HomeHeader section={null} user={null} pending signInOpen={false} setSignInOpen={nothing} />
+        <PagesBar section={null} own={false} user={null} pending signInOpen={false} setSignInOpen={nothing} />
         <div className={frame.scroller}>
           <main className={frame.main} aria-busy="true">
             <Waiting />

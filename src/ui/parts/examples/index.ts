@@ -1,4 +1,6 @@
 import type { ComponentType } from "react";
+import { AppBrandExample } from "./AppBrand";
+import { AppMenuExample } from "./AppMenu";
 import { BirdExample } from "./Bird";
 import { BottomNavExample } from "./BottomNav";
 import { BrandFieldExample } from "./BrandField";
@@ -9,6 +11,7 @@ import { CheckExample } from "./Check";
 import { ChipExample } from "./Chip";
 import { ChoiceExample } from "./Choice";
 import { ChoicesExample } from "./Choices";
+import { DeviceRowExample } from "./DeviceRow";
 import { DialogExample } from "./Dialog";
 import { DisclosureExample } from "./Disclosure";
 import { FactsExample } from "./Facts";
@@ -23,17 +26,20 @@ import { InlineNameExample } from "./InlineName";
 import { InlineTextExample } from "./InlineText";
 import { KeyIconExample } from "./KeyIcon";
 import { LinkRowExample } from "./LinkRow";
+import { ListHeadExample } from "./ListHead";
 import { LogoExample } from "./Logo";
 import { MatchMeterExample } from "./MatchMeter";
 import { MenuExample } from "./Menu";
 import { MeterExample } from "./Meter";
 import { MoreMenuExample } from "./MoreMenu";
 import { NoticeExample } from "./Notice";
+import { PageBarExample } from "./PageBar";
 import { PickListExample } from "./PickList";
 import { PlaceholderExample } from "./Placeholder";
 import { PopoverExample } from "./Popover";
 import { PreviewExample } from "./Preview";
 import { SheetExample } from "./Sheet";
+import { SidePanelExample } from "./SidePanel";
 import { SourceChipExample } from "./SourceChip";
 import { SourcePickExample } from "./SourcePick";
 import { SpinnerExample } from "./Spinner";
@@ -42,9 +48,12 @@ import { StatusSignExample } from "./StatusSign";
 import { StepperExample } from "./Stepper";
 import { StockMeterExample } from "./StockMeter";
 import { SwatchExample } from "./Swatch";
+import { SyncBadgeExample } from "./SyncBadge";
+import { SyncPanelExample } from "./SyncPanel";
 import { TabsExample } from "./Tabs";
 import { TagExample } from "./Tag";
 import { TextFieldExample } from "./TextField";
+import { ThemePickExample } from "./ThemePick";
 import { ToastExample } from "./Toast";
 import { TooltipExample } from "./Tooltip";
 import { TopBarExample } from "./TopBar";
@@ -53,6 +62,8 @@ import { ZoomExample } from "./Zoom";
 
 /** The parts shown on /dev/parts, by the canvas's name: a file here for each, all its states as on its "…-states" board. */
 export const EXAMPLES: Record<string, ComponentType> = {
+  AppBrand: AppBrandExample,
+  AppMenu: AppMenuExample,
   Bird: BirdExample,
   BottomNav: BottomNavExample,
   BrandField: BrandFieldExample,
@@ -63,6 +74,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   Chip: ChipExample,
   Choice: ChoiceExample,
   Choices: ChoicesExample,
+  DeviceRow: DeviceRowExample,
   Dialog: DialogExample,
   Disclosure: DisclosureExample,
   Facts: FactsExample,
@@ -77,17 +89,20 @@ export const EXAMPLES: Record<string, ComponentType> = {
   InlineText: InlineTextExample,
   KeyIcon: KeyIconExample,
   LinkRow: LinkRowExample,
+  ListHead: ListHeadExample,
   Logo: LogoExample,
   MatchMeter: MatchMeterExample,
   Menu: MenuExample,
   Meter: MeterExample,
   MoreMenu: MoreMenuExample,
   Notice: NoticeExample,
+  PageBar: PageBarExample,
   PickList: PickListExample,
   Placeholder: PlaceholderExample,
   Popover: PopoverExample,
   Preview: PreviewExample,
   Sheet: SheetExample,
+  SidePanel: SidePanelExample,
   SourceChip: SourceChipExample,
   SourcePick: SourcePickExample,
   Spinner: SpinnerExample,
@@ -96,9 +111,12 @@ export const EXAMPLES: Record<string, ComponentType> = {
   Stepper: StepperExample,
   StockMeter: StockMeterExample,
   Swatch: SwatchExample,
+  SyncBadge: SyncBadgeExample,
+  SyncPanel: SyncPanelExample,
   Tabs: TabsExample,
   Tag: TagExample,
   TextField: TextFieldExample,
+  ThemePick: ThemePickExample,
   Toast: ToastExample,
   Tooltip: TooltipExample,
   TopBar: TopBarExample,
