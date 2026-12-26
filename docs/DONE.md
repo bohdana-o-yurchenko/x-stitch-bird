@@ -222,3 +222,7 @@
   storage and sync, the guards, and one feature traced end to end (B72).
 - The PDF chart's key page says how many special stitches there are ("3 stitches") instead of
   an internal name (`chartPdf.unit.special`).
+
+**2026-12-26** (not released)
+- The three browser tests failing since v3.0.0 pass again: the whole Floss catalogue, *Fabrics ▸ In my designs*, and
+  *Keep theirs* on a colour to buy. Nothing changes in the app.

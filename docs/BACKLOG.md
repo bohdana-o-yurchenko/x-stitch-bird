@@ -98,9 +98,6 @@ update : the zoom-in zoom out fixes the bug. the bug happens even when i simply 
    every browser tab saves one language's pictures (~4 MB) and the installed app all of them — on a phone too. Convert
    to WebP (or compress the PNGs) in `scripts/help-shots.mjs`; `HelpPages` reads the size from the PNG header
    (`shotSize`) and `help.test.ts` checks `.png` — both follow the new format. — S
-5. **The e2e failing since v3.0.0** — `flows.spec` "Floss: the whole catalogue…" (expects > 400 rows; the list is
-   windowed at 50), "Fabrics, In my designs" (the click times out); `sync.spec` "Keep theirs on a colour to buy"
-   (flaky). Fix or rewrite them before the mobile work, so they don't hide its regressions. — XS–S
 6. when i iimport xsd file (or oxs) and some floss is of unknown brand right now it shows me a dialog for me to chose: own custom brand or numbered organizer. 
    the issue is. the app doesn't tell me what exact floss is unknown. so i am forced to make the decision blindly. it's not user frieldly. 
 7. also i am forced to mark the note on the project statuses on every new device. so the tips are not properly saved after all. 
