@@ -1,8 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 import { MOBILE_SCREENS } from "./src/core/nav/formFactor";
 
-// the mobile test build has its own port, so a server of one build is never reused for the other
-const port = MOBILE_SCREENS ? 3201 : 3200;
+// the mobile test build has its own port, so a server of one build is never reused for the other.
+// E2E_PORT: a folder's own port, so several worktrees run e2e at once
+const port = Number(process.env.E2E_PORT) || (MOBILE_SCREENS ? 3201 : 3200);
 
 /** The specs every screen runs (docs/mobile-plan.md 2.9): the layout never shifts, and the mobile flows — once the phone
  * screens are released (`MOBILE_SCREENS`); till then a phone shows only "mobile is coming" (formFactor.spec) and a tablet is a laptop. */
@@ -29,7 +30,8 @@ export default defineConfig({
   webServer: {
     command: `pnpm build && pnpm start --port ${port}`,
     url: `http://localhost:${port}/en`,
-    reuseExistingServer: true,
+    // with a port of its own a server already there is never reused: it may be another folder's build
+    reuseExistingServer: !process.env.E2E_PORT,
     timeout: 240_000,
   },
 });

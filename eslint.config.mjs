@@ -162,7 +162,9 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts", "index.html", "playwright-report/**", "test-results/**"]),
+  globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts", "index.html", "playwright-report/**", "test-results/**",
+    // worktrees and skills; the redesign canvas's saved files (not ours, not in git)
+    ".claude/**", "docs/redesign-canvas/**"]),
 ]);
 
 export default eslintConfig;
