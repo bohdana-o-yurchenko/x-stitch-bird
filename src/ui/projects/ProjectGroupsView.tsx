@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { QUEUE_ORDER, type Project } from "@/core/projects/projects";
 import { cx } from "../common/widgets";
 import { frame } from "../common/pageFrame";
-import s from "./projects.module.css";
+import s from "./list.module.css";
 import { Button, Card } from "../kit";
 import type { View, GroupBy } from "@/core/projects/queueGroups";
 import type { useProjectGroups } from "./useProjectGroups";

@@ -14,7 +14,6 @@ import { BuyButtons } from "../common/BuyButtons";
 import { CutSelect } from "../common/CutSelect";
 import { BaseSwitch, CountSelect, NumberSetting } from "../common/base";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
-import s from "./projects.module.css";
 import m from "./materials.module.css";
 import { Button, ButtonGroup, GroupItem, RowMenu, Select, TextField } from "../kit";
 import type { BaseChoice } from "./useFabricLine";
@@ -43,34 +42,34 @@ function BaseDialog({ fabric, base: was, count: wasCount, onSave, onClose }: {
       { label: t("cancel") },
       { label: t("useBase"), primary: true, disabled: !changed, onClick: async () => void (await onSave({ base, count, ...(thickness !== null ? { thickness } : {}), from: blank ? from : "kit", ...(blank && from === "own" ? { label } : {}) })) },
     ]}>
-      <div className={s.baseForm}>
-        <span className={s.baseLabel}>{tf("base")}</span>
+      <div className={m.baseForm}>
+        <span className={m.baseLabel}>{tf("base")}</span>
         <BaseSwitch size="md" only={["plastic", "wood"]} value={base} onChange={(b) => {
           setBase(b);
           setThickness(null);
         }} />
-        <span className={s.baseLabel}>{tf("count")}</span>
-        <CountSelect size="md" className={s.baseControl} value={count} onChange={setCount} />
-        <div className={s.baseWide}>
+        <span className={m.baseLabel}>{tf("count")}</span>
+        <CountSelect size="md" className={m.baseControl} value={count} onChange={setCount} />
+        <div className={m.baseWide}>
           <NumberSetting size="md" label={t("baseThicknessMm")} unit="" value={thickness ?? BASES[base].thickness} step={0.1} limits={LIMITS.thickness} testId="base-thickness" onChange={setThickness} />
         </div>
         {blank && (
           <>
-            <span className={s.baseLabel}>{t("baseFrom")}</span>
+            <span className={m.baseLabel}>{t("baseFrom")}</span>
             <ButtonGroup label={t("baseFrom")} testId="base-from">
               <GroupItem on={from === "kit"} onClick={() => setFrom("kit")} testId="base-kit">{t("baseKit")}</GroupItem>
               <GroupItem on={from === "own"} onClick={() => setFrom("own")} testId="base-own">{t("baseOwn")}</GroupItem>
             </ButtonGroup>
             {from === "own" && (
               <>
-                <span className={s.baseLabel}>{t("baseWhat")}</span>
-                <TextField size="md" className={s.baseControl} aria-label={t("baseLabel")} placeholder={t("baseLabel")} maxLength={NAME} value={label} onChange={setLabel} testId="base-label" />
+                <span className={m.baseLabel}>{t("baseWhat")}</span>
+                <TextField size="md" className={m.baseControl} aria-label={t("baseLabel")} placeholder={t("baseLabel")} maxLength={NAME} value={label} onChange={setLabel} testId="base-label" />
               </>
             )}
           </>
         )}
       </div>
-      <p className={cx(ui.hint, s.baseHint)}>{t("baseHint")}</p>
+      <p className={cx(ui.hint, m.baseHint)}>{t("baseHint")}</p>
     </Modal>
   );
 }
@@ -89,7 +88,7 @@ export function FabricCardView({ card, canEdit, blankActions }: { card: ReturnTy
     <>
       <div className={m.fab} data-row data-testid="project-fabric-table">
         {/* a piece of cloth, not a colour chip: bigger, woven */}
-        <span className={cx(s.fabricSwatch, m.swatch, vm.blank && s.fabricBlank)} style={{ backgroundColor: vm.hex }} aria-hidden />
+        <span className={cx(m.fabricSwatch, m.swatch, vm.blank && m.fabricBlank)} style={{ backgroundColor: vm.hex }} aria-hidden />
         <div className={m.body}>
           <div className={m.head}>
             <div>
@@ -111,7 +110,7 @@ export function FabricCardView({ card, canEdit, blankActions }: { card: ReturnTy
             actions={actions ? (
               <>
                 {vm.piece && (
-                  <Select size="sm" className={s.pieceSelect} label={t("piece")} value={vm.piece.value} disabled={vm.piece.disabled} onChange={vm.piece.onChange} testId="project-piece">
+                  <Select size="sm" className={m.pieceSelect} label={t("piece")} value={vm.piece.value} disabled={vm.piece.disabled} onChange={vm.piece.onChange} testId="project-piece">
                     <option value="">{t("noPiece")}</option>
                     {vm.piece.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
                   </Select>

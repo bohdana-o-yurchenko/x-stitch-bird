@@ -7,7 +7,8 @@ import { cx } from "../common/widgets";
 import { ListRow, listRowAboveClass } from "../common/ListRow";
 import { NudgeView } from "./NudgeView";
 import { projectHref } from "./projectHref";
-import s from "./projects.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
+import s from "./list.module.css";
 
 export type ItemDrag = Pick<HTMLAttributes<HTMLDivElement>, "draggable" | "onDragStart" | "onDragEnd" | "onDragOver" | "onDrop">;
 
@@ -31,7 +32,7 @@ export function ProjectLineView({ p, place, pic, withStatus, flash, over, movabl
 }) {
   const t = useTranslations("projectsPage");
   return (
-    <ListRow className={cx(flash && s.flash, over && s.dropBefore, p.status === "paused" && s.paused)} {...drag} style={{ viewTransitionName: `q-${p.id.slice(8)}` }} testId="project-item"
+    <ListRow className={cx(flash && shared.flash, over && s.dropBefore, p.status === "paused" && s.paused)} {...drag} style={{ viewTransitionName: `q-${p.id.slice(8)}` }} testId="project-item"
       href={projectHref(p)} name={p.name} label={t("openProject", { name: p.name })} src={pic.src} photo={pic.photo}
       lead={<>
         {movable && <span className={cx(s.handle, listRowAboveClass)} aria-hidden title={t("dragHint")}>⠿</span>}

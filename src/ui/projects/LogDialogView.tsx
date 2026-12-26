@@ -5,7 +5,7 @@ import { today } from "@/core/projects/progress";
 import { NOTE } from "@/core/text/limits";
 import { Modal, ui } from "../common/widgets";
 import { DateField } from "../common/DateField";
-import s from "./projects.module.css";
+import s from "./diary.module.css";
 import { ButtonGroup, Checkbox, controlClass, fieldClass, GroupItem, NumberField } from "../kit";
 import type { LogMode } from "./useLogDialog";
 

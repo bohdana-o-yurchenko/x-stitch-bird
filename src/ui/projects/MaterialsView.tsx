@@ -6,7 +6,8 @@ import type { CustomColor } from "@/core/pattern/types";
 import type { Line, ProjectPlan } from "@/core/projects/plan";
 import type { BeadNeed, Category, Needs, Project, Source, ThreadNeed } from "@/core/projects/projects";
 import { Modal, ui } from "../common/widgets";
-import s from "./projects.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
+import s from "./materials.module.css";
 import { Button, ButtonGroup, Card, fieldClass, GroupItem, NumberField } from "../kit";
 import { ColourRows } from "./ColourRows";
 import { EmptyState } from "../common/EmptyState";
@@ -21,7 +22,7 @@ function SourceSwitch({ pp, c, canEdit, onSource }: { pp: ProjectPlan; c: Catego
   const t = useTranslations("projectsPage");
   const p = pp.project;
   return (
-    <ButtonGroup className={s.sourceSeg} label={t("sourceOf", { what: t(`cat_${c}`) })}>
+    <ButtonGroup className={shared.sourceSeg} label={t("sourceOf", { what: t(`cat_${c}`) })}>
       {(c === "fabric" && p.fabric.base ? (["kit", "own"] as const) : (["kit", "stash"] as const)).map((v) => (
         <GroupItem key={v} on={c === "fabric" ? p.fabric.from === v : p.sources[c] === v} disabled={!canEdit} onClick={() => onSource(c, v)} testId={`source-${c}-${v}`}>{t(`src_${v}`)}</GroupItem>
       ))}
@@ -123,7 +124,7 @@ export function EditColoursView({ needs, own, onSave, onClose }: { needs: Needs;
   const [n, setN] = useState(needs);
   return (
     <Modal title={t("editColours")} wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(n) }]}>
-      <div className={s.npCards}>
+      <div className={shared.npCards}>
         <Card title={t("cat_floss")}><ColourRows kind="floss" items={n.threads} own={own} onChange={(threads: ThreadNeed[]) => setN({ ...n, threads })} /></Card>
         <Card title={t("cat_beads")}><ColourRows kind="beads" items={n.beads} own={own} onChange={(beads: BeadNeed[]) => setN({ ...n, beads })} /></Card>
       </div>

@@ -6,7 +6,7 @@ import { withLeft } from "@/core/projects/leftovers";
 import { ColourTable } from "../common/ColourTable";
 import { Modal, ui } from "../common/widgets";
 import { Stepper } from "../kit";
-import s from "./projects.module.css";
+import s from "./finishing.module.css";
 import type { LeftoversVM } from "./useLeftovers";
 
 /** Floss by half metres, beads by tens, grams one by one (any number can be typed). */

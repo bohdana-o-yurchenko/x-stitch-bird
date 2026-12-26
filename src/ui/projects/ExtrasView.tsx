@@ -7,7 +7,8 @@ import { NOTE } from "@/core/text/limits";
 import { cx, ui } from "../common/widgets";
 import { Button, Card, Checkbox, RowMenu, Table, Tag, TextField, type MenuItem } from "../kit";
 import { InlineText } from "./InlineTextView";
-import s from "./projects.module.css";
+import s from "./materials.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
 import { BuyButtons } from "../common/BuyButtons";
 
 /**
@@ -37,7 +38,7 @@ export function ExtraRowsView({ extras, canEdit, nameOf, actions, flashing, onSt
           ...(e.kind === "item" ? [{ label: t("checkRemove"), onClick: () => onRemove(e), testId: "extra-remove" }] : []),
         ];
         return (
-          <tr key={e.id} className={cx(got && s.extraGot, flashing(e) && s.flash)} data-testid="extra-row" data-state={e.state} data-kind={e.kind}>
+          <tr key={e.id} className={cx(got && s.extraGot, flashing(e) && shared.flash)} data-testid="extra-row" data-state={e.state} data-kind={e.kind}>
             <td>
               <span className={s.extraCell}>
                 <Checkbox checked={got} disabled={!canEdit} onChange={(on) => onState(e, on ? "got" : "get")} aria-label={`${t("checkGot")}: ${name}`} testId="extra-got" />

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { IconButton } from "../kit";
-import s from "./projects.module.css";
+import s from "./list.module.css";
 
 /** ↑ ↓ of a project in its group (none when it's alone). */
 export function NudgeView({ name, first, last, onNudge }: { name: string; first: boolean; last: boolean; onNudge: (by: -1 | 1) => void }) {

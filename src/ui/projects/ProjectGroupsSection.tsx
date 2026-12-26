@@ -15,7 +15,7 @@ import { ProjectCardView } from "./ProjectCardView";
 import { ProjectGroupsView } from "./ProjectGroupsView";
 import { ProjectLineView, type ItemDrag } from "./ProjectLineView";
 import type { GroupBy, View } from "@/core/projects/queueGroups";
-import s from "./projects.module.css";
+import s from "./list.module.css";
 import { useProgressOf } from "./useProgress";
 import { useProjectGroups } from "./useProjectGroups";
 

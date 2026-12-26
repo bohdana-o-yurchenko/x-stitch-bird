@@ -1,0 +1,93 @@
+/* A project's diary and its dialogs */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.day {
+  display: grid;
+  grid-template-columns: 190px 90px 150px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 5px 16px;
+  min-height: 40px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.dayDate {
+  color: var(--muted);
+}
+.dayPlus {
+  text-align: right;
+}
+.dayActions {
+  display: inline-flex;
+  gap: 2px;
+}
+.event {
+  display: grid;
+  grid-template-columns: 190px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 5px 16px;
+  min-height: 36px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface2) 55%, transparent);
+}
+.days > li:last-child {
+  border-bottom: 0;
+}
+/* a status change: its dot, as the status button's */
+.eventName {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 500;
+}
+.eventDate {
+  padding: 2px 6px;
+  font-size: 13px;
+}
+@media (max-width: 720px) {
+  .day {
+    grid-template-columns: 1fr auto auto;
+  }
+  .dayDate {
+    grid-column: 1 / -1;
+  }
+}
+/* a project's colours (kit Table, edge to edge in its card): rows of one height */
+[data-card-flush] .days li:last-child {
+  border-bottom: 0;
+}
+.dayNote {
+  color: var(--muted);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* days stitched, said at once: the crosses, each day or in all */
+.bulkCrosses {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.bulkCrosses > label {
+  flex: 1;
+}
+.bulkCrosses > [role="radiogroup"] {
+  margin-bottom: 2px;
+}

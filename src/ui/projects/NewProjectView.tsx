@@ -8,7 +8,7 @@ import { Icon } from "../common/Icon";
 import { Modal, cx, ui } from "../common/widgets";
 import { Checkbox, Choices } from "../kit";
 import type { NewProjectStep, NewProjectVM } from "./useNewProject";
-import s from "./projects.module.css";
+import s from "./newProject.module.css";
 
 type Props = NewProjectVM & {
   lib: Library;

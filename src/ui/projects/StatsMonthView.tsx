@@ -8,7 +8,7 @@ import type { MonthDay, MonthStats } from "@/core/projects/stats";
 import type { PatternSummary } from "@/editor/types";
 import { Link } from "@/i18n/navigation";
 import { projectHref } from "./projectHref";
-import s from "./projects.module.css";
+import s from "./stats.module.css";
 import { weekStart, formatDate, formatNumber } from "../kit";
 
 const DAY = 86_400_000;

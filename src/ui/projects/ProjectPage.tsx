@@ -13,7 +13,7 @@ import { ProjectFilesSection } from "./ProjectFilesSection";
 import { Celebration } from "./Celebration";
 import { DiarySection } from "./DiarySection";
 import { useProjectContext } from "./useProjectContext";
-import s from "./projects.module.css";
+import s from "./projectPage.module.css";
 import { CardSkeleton, Loading, Placeholder, Skeleton, TableSkeleton } from "../kit";
 
 /**

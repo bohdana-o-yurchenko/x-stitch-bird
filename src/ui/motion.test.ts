@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 const UI = join(__dirname);
 /** Kept on purpose (docs/archive/b65-audit.md): the finished project's celebration — a one-off, its own bounce. */
-const ALLOWED_KEYFRAMES = new Set(["projects/projects.module.css:celebrateIn", "projects/projects.module.css:celebratePop"]);
+const ALLOWED_KEYFRAMES = new Set(["projects/finishing.module.css:celebrateIn", "projects/finishing.module.css:celebratePop"]);
 
 function cssFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => {
@@ -28,7 +28,7 @@ describe("motion lives in the kit (B65)", () => {
 
   it("no animation outside src/ui/kit but `none` (and the celebration's)", () => {
     const found = files.flatMap((f) => [...f.text.matchAll(/animation:\s*([^;]+);/g)].map((m) => ({ f: f.name, v: m[1]!.trim() })))
-      .filter(({ f, v }) => v !== "none" && !(f === "projects/projects.module.css" && /^celebrate/.test(v)))
+      .filter(({ f, v }) => v !== "none" && !(f === "projects/finishing.module.css" && /^celebrate/.test(v)))
       .map(({ f, v }) => `${f}: ${v}`);
     expect(found).toEqual([]);
   });

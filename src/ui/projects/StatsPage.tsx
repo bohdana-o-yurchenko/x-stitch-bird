@@ -1,7 +1,7 @@
 "use client";
 
 import { frame } from "../common/pageFrame";
-import s from "./projects.module.css";
+import s from "./stats.module.css";
 import { AsyncView, CardSkeleton, Skeleton, TileGridSkeleton } from "../kit";
 import { StatsMonthSection, StatsYearSection } from "./StatsSection";
 import { useStatsPage } from "./useStatsPage";

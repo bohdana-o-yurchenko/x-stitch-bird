@@ -7,7 +7,8 @@ import { Link } from "@/i18n/navigation";
 import { cx, ui } from "../common/widgets";
 import { Button, buttonClass, Menu } from "../kit";
 import { InlineText } from "./InlineTextView";
-import s from "./projects.module.css";
+import s from "./projectPage.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
 
 /**
  * The project itself, in the left column (SPEC §15.71): its picture, its name and manufacturer (edited where they are),
@@ -52,20 +53,20 @@ export function ProjectHeadView({ p, picture, canEdit, place, patternNote, info,
         {info}
       </div>
       {/* its status, one button (as StoryGraph's): the menu has all six, each with what it means */}
-      <div className={s.statusPick}>
+      <div className={shared.statusPick}>
         {/* its status, ★ and ⋯ in one row: what's done with the project, together */}
         <div className={s.statusRow}>
           {canEdit ? (
-            <Menu className={cx(buttonClass(), s.statusBtn)} title={t("status")} testId="project-status"
-              label={<><span className={s.statusDot} data-status={p.status} aria-hidden /><span>{t(`status_${p.status}`)}</span><span className={s.statusCaret} aria-hidden>▾</span></>}
+            <Menu className={cx(buttonClass(), shared.statusBtn)} title={t("status")} testId="project-status"
+              label={<><span className={shared.statusDot} data-status={p.status} aria-hidden /><span>{t(`status_${p.status}`)}</span><span className={shared.statusCaret} aria-hidden>▾</span></>}
               items={STATUSES.map((st) => ({ label: t(`status_${st}`), checked: p.status === st, testId: `status-${st}`, onClick: () => p.status !== st && onSetStatus(st) }))} />
           ) : (
-            <span className={cx(buttonClass(), s.statusBtn)} data-testid="project-status"><span className={s.statusDot} data-status={p.status} aria-hidden /><span>{t(`status_${p.status}`)}</span></span>
+            <span className={cx(buttonClass(), shared.statusBtn)} data-testid="project-status"><span className={shared.statusDot} data-status={p.status} aria-hidden /><span>{t(`status_${p.status}`)}</span></span>
           )}
           {star}
           {menu}
         </div>
-        <p className={s.statusHint} data-testid="status-hint">{place ? <b>{t("placeTitle", { n: place })}. </b> : null}{t(`statusHint_${p.status}`)}</p>
+        <p className={shared.statusHint} data-testid="status-hint">{place ? <b>{t("placeTitle", { n: place })}. </b> : null}{t(`statusHint_${p.status}`)}</p>
       </div>
       {!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
       {!p.patternId && !p.file && canEdit && p.image && (

@@ -4,7 +4,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { cx } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import { BrandField } from "../common/BrandField";
-import s from "./projects.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
 import { controlClass } from "../kit";
 import { NAME } from "@/core/text/limits";
 
@@ -31,7 +31,7 @@ export function InlineText({ value, after, label, placeholder, canEdit, required
   if (!canEdit) return value ? <span>{after ? `${value} ${after}` : value}</span> : null;
   if (editing === null)
     return (
-      <button type="button" className={cx(s.inline, !value && s.inlineEmpty)} onClick={() => {
+      <button type="button" className={cx(shared.inline, !value && shared.inlineEmpty)} onClick={() => {
         closed.current = false;
         setEditing(value);
       }} title={label} aria-label={`${label}: ${value || placeholder || ""}`} data-testid={testId}>
@@ -52,11 +52,11 @@ export function InlineText({ value, after, label, placeholder, canEdit, required
   };
   if (choices)
     return (
-      <BrandField what={choices.what} brands={choices.list} className={s.inlineInput} autoFocus maxLength={max} value={editing} label={label} placeholder={placeholder}
+      <BrandField what={choices.what} brands={choices.list} className={shared.inlineInput} autoFocus maxLength={max} value={editing} label={label} placeholder={placeholder}
         testId={testId ? `${testId}-input` : undefined} onChange={setEditing} onPick={(v) => done(true, v)} onBlur={() => done(true)} onKeyDown={keys} />
     );
   return (
-    <input className={cx(controlClass(), s.inlineInput)} autoFocus maxLength={max} value={editing} aria-label={label} placeholder={placeholder} inputMode={numeric ? "numeric" : undefined} data-testid={testId ? `${testId}-input` : undefined}
+    <input className={cx(controlClass(), shared.inlineInput)} autoFocus maxLength={max} value={editing} aria-label={label} placeholder={placeholder} inputMode={numeric ? "numeric" : undefined} data-testid={testId ? `${testId}-input` : undefined}
       onChange={(e) => setEditing(e.target.value)} onBlur={() => done(true)} onKeyDown={keys} />
   );
 }

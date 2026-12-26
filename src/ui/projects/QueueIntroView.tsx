@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Icon } from "../common/Icon";
 import { cx } from "../common/widgets";
-import s from "./projects.module.css";
+import s from "./list.module.css";
 import { Button, Card } from "../kit";
 
 /** How the queue works (SPEC §15.73): three lines with the three marks, *Got it*. */

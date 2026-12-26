@@ -6,7 +6,8 @@ import { dayAtPace, daysBetween, type HistoryDay } from "@/core/projects/progres
 import type { Project } from "@/core/projects/projects";
 import { Bars, ProgressLine } from "../charts/Charts";
 import { cx, ui } from "../common/widgets";
-import s from "./projects.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
+import s from "./projectPage.module.css";
 import { Button, ButtonGroup, Card, GroupItem, Menu, NumberField, iconButtonClass, formatDate, formatNumber } from "../kit";
 import { percent } from "./progressFormat";
 import type { useProgressLog } from "./useProgressLog";
@@ -60,12 +61,12 @@ export function ProgressCardView({ p, canEdit, log, quickLog, shareDialog, onSha
         {canEdit && <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: t("progressTitle") })} label="⋯" testId="progress-more"
           items={[{ label: t("progressFromFile"), hint: t("progressFromFileTitle"), onClick: onImport, testId: "import-progress" }]} />}
       </>}>
-      <div className={cx(s.progress, s.progressBig)} data-testid="progress">
-        {share !== null && <div className={s.progressBar} aria-hidden><span style={{ width: `${Math.min(100, share * 100)}%` }} /></div>}
-        <p className={s.progressText}>
+      <div className={cx(shared.progress, shared.progressBig)} data-testid="progress">
+        {share !== null && <div className={shared.progressBar} aria-hidden><span style={{ width: `${Math.min(100, share * 100)}%` }} /></div>}
+        <p className={shared.progressText}>
           {g.total ? <b>{t("doneOf", { done: n(done), total: n(g.total) })}</b> : g.done ? <b>{t("doneN", { done: n(g.done) })}</b> : <span className={ui.hint}>{t("notStarted")}</span>}
           {share !== null && <span> · {percent(share, locale)}</span>}
-          {todays && <span className={s.today}> · {t("plusToday", { n: n(todays.stitches) })}</span>}
+          {todays && <span className={shared.today}> · {t("plusToday", { n: n(todays.stitches) })}</span>}
         </p>
         {/* the forecast, always said — when there's none, days left at one's pace (B53), else why (SPEC §15.82); what
             if, beside it */}

@@ -11,7 +11,7 @@ import { NewProjectAboutView } from "./NewProjectAboutView";
 import { NewProjectView } from "./NewProjectView";
 import { useProjectPicture } from "./useProjectPicture";
 import { useNewProject, type NewProjectProps } from "./useNewProject";
-import s from "./projects.module.css";
+import s from "./newProject.module.css";
 
 /**
  * A new project (SPEC §15.71, §15.77, §15.81): how — from one of my designs (picked from their pictures; the designing

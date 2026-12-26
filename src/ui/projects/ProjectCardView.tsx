@@ -9,7 +9,8 @@ import { NudgeView } from "./NudgeView";
 import type { ItemDrag } from "./ProjectLineView";
 import { projectHref } from "./projectHref";
 import { percent } from "./progressFormat";
-import s from "./projects.module.css";
+import s from "./list.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
 
 /**
  * Gallery: the picture (a thin bar of how far, once anything is stitched), the name; under it what it lacks as a dot,
@@ -37,7 +38,7 @@ export function ProjectCardView({ p, pic, stitched, withStatus, flash, over, mov
   const locale = useLocale();
   const second = withStatus ? t(`status_${p.status}`) : p.maker;
   return (
-    <div className={cx(s.tileWrap, flash && s.flash, over && s.dropBeforeTile)} {...drag} style={{ viewTransitionName: `q-${p.id.slice(8)}` }}>
+    <div className={cx(s.tileWrap, flash && shared.flash, over && s.dropBeforeTile)} {...drag} style={{ viewTransitionName: `q-${p.id.slice(8)}` }}>
       <Tile noDrag href={projectHref(p)} src={pic.src} photo={pic.photo} title={p.name} label={t("openProject", { name: p.name })} testId="project-item"
         bar={stitched} barLabel={stitched !== null ? `${t("progressTitle")}: ${percent(stitched, locale)}` : undefined}
         sub={<span className={s.tileChips}>{needs}{second && <span className={s.tileMaker} title={second}>{second}</span>}{daysLeft}</span>}

@@ -11,7 +11,8 @@ import { HomeFooter } from "../home/HomeHeader";
 import { frame } from "../common/pageFrame";
 import { FigureView } from "./StatsFiguresView";
 import { StatsViewSwitchView } from "./StatsViewSwitchView";
-import s from "./projects.module.css";
+import s from "./stats.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
 import { Button, buttonClass, Card, groupClass, iconButtonClass, formatDate, formatNumber } from "../kit";
 
 /**
@@ -103,7 +104,7 @@ export function StatsYearView({ y, year, now, years, at, used, active, canEdit, 
             )}
             {y.fabrics.length > 0 && (
               <Card title={t("fabricsUsed")} flush>
-                <ul className={s.rows}>{y.fabrics.map((f) => <li key={f.name}>{f.name}{f.n > 1 ? <small className={ui.hint}>× {f.n}</small> : null}</li>)}</ul>
+                <ul className={shared.rows}>{y.fabrics.map((f) => <li key={f.name}>{f.name}{f.n > 1 ? <small className={ui.hint}>× {f.n}</small> : null}</li>)}</ul>
               </Card>
             )}
           </div>

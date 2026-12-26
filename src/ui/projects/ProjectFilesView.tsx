@@ -8,7 +8,7 @@ import type { PatternSummary } from "@/editor/types";
 import { EDITOR, Link } from "@/i18n/navigation";
 import { cx, ui } from "../common/widgets";
 import { exportItems } from "../common/exportItems";
-import s from "./projects.module.css";
+import s from "./projectPage.module.css";
 import { Button, buttonClass, Card, Menu } from "../kit";
 
 const kb = (bytes: number) => Math.max(1, Math.round(bytes / 1024));

@@ -4,7 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { MAX_RUN, today } from "@/core/projects/progress";
 import { Modal, ui } from "../common/widgets";
 import { DateField } from "../common/DateField";
-import s from "./projects.module.css";
+import s from "./diary.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
 import { ButtonGroup, controlClass, fieldClass, formatDate, formatNumber, GroupItem } from "../kit";
 
 /** Days stitched before, said at once: from, to, the crosses each day or in all; the state and the save come in. */
@@ -33,7 +34,7 @@ export function DaysDialogView({ from, onFrom, to, onTo, crosses, onCrosses, spr
   return (
     <Modal title={t("bulkTitle")} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("addIt"), primary: true, disabled: !days.length, onClick: onSave }]}>
       <div className={s.form} data-testid="days-dialog">
-        <div className={s.npPair}>
+        <div className={shared.npPair}>
           <label className={fieldClass}>{t("bulkFrom")}<DateField value={from} max={to || today()} onChange={onFrom} testId="days-from" /></label>
           <label className={fieldClass}>{t("bulkTo")}<DateField value={to} min={from || undefined} max={today()} onChange={onTo} testId="days-to" /></label>
         </div>

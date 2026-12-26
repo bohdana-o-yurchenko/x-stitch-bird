@@ -1,0 +1,268 @@
+/* The Projects page: the queue, its rows and tiles, the focus cards (SPEC §15.71–15.73) */
+
+/* the queue (SPEC §15.73): groups as statuses, rows with their place; dragging shows where a row goes */
+.queue {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+}
+/* a row of the queue (common/ListRow), paused: softer */
+.paused {
+  opacity: 0.75;
+}
+.dropBefore {
+  box-shadow: 0 -3px 0 var(--accent);
+}
+.handle {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+}
+.place {
+  flex: none;
+  width: 22px;
+  text-align: right;
+  font-family: var(--font-serif), serif;
+  font-size: 20px;
+  color: var(--ink);
+}
+.group 
+.introList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+.introList li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.introMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface2);
+  color: var(--ink);
+  font-family: var(--font-serif), serif;
+  font-size: 14px;
+}
+.introWish {
+  background: none;
+  border: 1.5px dashed var(--line2);
+}
+.focusFigures {
+  font-size: 14px;
+}
+/* the pace · the day it'd be done: each whole, the second on its own line when the card is narrow */
+.focusLine {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.35em;
+}
+.focusLine > span {
+  white-space: nowrap;
+}
+.focusLine > span + span::before {
+  content: "· ";
+}
+.focusLacks {
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.groupGrid {
+  padding: 2px;
+}
+.makerChip {
+  color: var(--ink);
+}
+/* ≈ N days of stitching left (B53): a quiet fact after the chips */
+.daysLeft {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nudge {
+  display: inline-flex;
+  gap: 2px;
+}
+.tileWrap {
+  position: relative;
+  border-radius: 12px;
+}
+.tileWrap[draggable="true"] {
+  cursor: grab;
+}
+/* over the picture's corner, so the name keeps its width */
+.tileWrap .nudge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+.tileWrap:hover .nudge,
+.tileWrap:focus-within .nudge {
+  opacity: 1;
+}
+@media (hover: none) {
+  .tileWrap .nudge {
+    opacity: 1;
+  }
+}
+.dropBeforeTile {
+  box-shadow: -4px 0 0 var(--accent);
+}
+/* what a project lacks, as a dot: green ✓, yellow N, grey N (would lack) */
+.needsDot {
+  flex: none !important;
+}
+/* the maker takes what's left and ends in "…"; the days left keep theirs */
+.tileMaker {
+  flex: 1 1 auto !important;
+  color: var(--ink);
+}
+.tileChips > .daysLeft {
+  flex: none;
+  margin-left: auto;
+}
+/* a card's chips in one row, every card alike: what doesn't fit ends in "…" */
+.tileChips {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 18px;
+  overflow: hidden;
+}
+.tileChips > * {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/*
+ * dragging: nothing on the page moves — the own group stays sharp, the others fade (as everything else in the app,
+ * 0.15 s) and say what they'd make it; the status bar's chips are targets too. An empty status isn't a group: its
+ * chip is where it's dropped.
+ */
+.group {
+  position: relative;
+}
+.group > section {
+  transition: opacity var(--dur-fast), filter var(--dur-fast);
+}
+.groupOther > section {
+  opacity: 0.35;
+  filter: blur(1.5px);
+}
+.groupDrop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--line2);
+  border-radius: 12px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 16px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast), color var(--dur-fast);
+}
+.groupOther .groupDrop {
+  opacity: 1;
+}
+.groupTarget .groupDrop {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--accent);
+}
+/* every status, in view while scrolling: a count each; dragging, where a project can go (nothing changes size) */
+.rail {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  /* its own layer while rows slide (view transitions): kept on top of them, as it is on the page (globals.css) */
+  view-transition-name: status-rail;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -4px 0 0;
+  padding: 8px 0;
+  background: var(--bg);
+}
+.railChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
+}
+.railChip:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.railChip:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.railN {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.railDragging .railChip {
+  border-style: dashed;
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.railDragging .railOwn {
+  opacity: 0.4;
+  border-style: solid;
+  border-color: var(--line2);
+}
+.railDragging .railTarget {
+  border-style: solid;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.railTarget .railN {
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .group > section,
+  .groupDrop,
+  .railChip {
+    transition: none;
+  }
+}
+/* a drag over a chip's count is over the chip */
+.railChip > * {
+  pointer-events: none;
+}

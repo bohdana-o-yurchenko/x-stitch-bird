@@ -3,7 +3,7 @@
 import { createPortal } from "react-dom";
 import type { Project } from "@/core/projects/projects";
 import { Button } from "../kit";
-import s from "./projects.module.css";
+import s from "./finishing.module.css";
 import type { CelebrationVM } from "./useCelebration";
 
 type Props = Pick<CelebrationVM, "t" | "canvas" | "setSharing" | "setLeftovers" | "fromKit" | "facts"> & { p: Project; picture: { src: string | null }; onClose: () => void };

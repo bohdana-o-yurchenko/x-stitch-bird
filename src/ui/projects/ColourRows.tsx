@@ -10,7 +10,7 @@ import { typedBeads, typedThreads } from "@/core/projects/typed";
 import { ColourCell } from "../common/ColourCell";
 import { DeleteButton, cx, ui } from "../common/widgets";
 import { ColourPickDialog } from "./SubDialog";
-import s from "./projects.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
 import { Button, ButtonGroup, GroupItem, NumberField, Table, controlClass } from "../kit";
 import { NOTE } from "@/core/text/limits";
 import { colourLabel } from "@/core/labels/colourLabel";
@@ -69,13 +69,13 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange }: { kin
   };
 
   return (
-    <div className={s.rows} data-testid={`manual-${kind}`}>
+    <div className={shared.rows} data-testid={`manual-${kind}`}>
       {items.length > 0 && (
-        <Table density="sm" edge="card" className={s.rowsTable} bodyRef={list} columns={[
+        <Table density="sm" edge="card" className={shared.rowsTable} bodyRef={list} columns={[
           { label: t("colour") },
           {
             label: floss ? (
-              <ButtonGroup className={s.unitSeg} label={t("amountsIn")}>
+              <ButtonGroup className={shared.unitSeg} label={t("amountsIn")}>
                 {(["skeins", "metres"] as const).map((u) => (
                   <GroupItem key={u} on={unit === u} onClick={() => setUnit(u)} testId={`manual-unit-${u}`}>{t(`amountUnit_${u}`)}</GroupItem>
                 ))}
@@ -87,26 +87,26 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange }: { kin
             {items.map((n) => (
               <tr key={n.ref}>
                 <td>
-                  <button type="button" className={s.swapColour} onClick={() => setPicking({ swap: n })} title={t("swapColour", { colour: `${n.brand} ${n.code}` })}>
+                  <button type="button" className={shared.swapColour} onClick={() => setPicking({ swap: n })} title={t("swapColour", { colour: `${n.brand} ${n.code}` })}>
                     <ColourCell {...colourLabel(n)} round={!floss} />
                   </button>
                 </td>
                 <td>
-                  <span className={s.rowAmount}>
-                    <NumberField className={s.amountInput} min={0} step={inSkeins ? 0.5 : floss ? 0.5 : 10} value={shown(n) || ""} placeholder="—" data-ref={n.ref} label={t(inSkeins ? "skeinsOf" : floss ? "metresOf" : "beadsOf", { code: n.code })} onChange={(v) => put(n.ref, set(n, (Number(v) || 0) * (inSkeins ? skein(n) : 1)))} />
+                  <span className={shared.rowAmount}>
+                    <NumberField className={shared.amountInput} min={0} step={inSkeins ? 0.5 : floss ? 0.5 : 10} value={shown(n) || ""} placeholder="—" data-ref={n.ref} label={t(inSkeins ? "skeinsOf" : floss ? "metresOf" : "beadsOf", { code: n.code })} onChange={(v) => put(n.ref, set(n, (Number(v) || 0) * (inSkeins ? skein(n) : 1)))} />
                     <span className={ui.hint}>{t(inSkeins ? "unitSkeins" : floss ? "unitM" : "unitBeads")}</span>
                   </span>
                 </td>
-                <td className={s.rowBin}>
+                <td className={shared.rowBin}>
                   <DeleteButton label={t("removeColour", { code: n.code })} size={15} onClick={() => onChange(items.filter((x) => x.ref !== n.ref))} />
                 </td>
               </tr>
             ))}
         </Table>
       )}
-      <div className={s.rowsAdd}>
+      <div className={shared.rowsAdd}>
         <Button size="sm" onClick={() => setPicking({})} testId={`add-${kind}`}>{t("addColour")}</Button>
-        <input className={cx(controlClass(), s.typed)} maxLength={NOTE} placeholder={t(floss ? (inSkeins ? "typedFlossSkeins" : "typedFloss") : "typedBeads")} aria-label={t("typeCodes")} value={text}
+        <input className={cx(controlClass(), shared.typed)} maxLength={NOTE} placeholder={t(floss ? (inSkeins ? "typedFlossSkeins" : "typedFloss") : "typedBeads")} aria-label={t("typeCodes")} value={text}
           onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTyped())} data-testid={`manual-${kind}-input`} />
         {text.trim() && <Button size="sm" onClick={addTyped}>{t("addColours")}</Button>}
       </div>

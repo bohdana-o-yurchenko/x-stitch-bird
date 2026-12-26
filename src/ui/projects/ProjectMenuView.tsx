@@ -7,7 +7,7 @@ import type { PatternSummary } from "@/editor/types";
 import { Modal, cx, ui, type MenuItem } from "../common/widgets";
 import { Menu, iconButtonClass } from "../kit";
 import { PatternPicker } from "../common/PatternPicker";
-import s from "./projects.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
 
 /** ⋯ of a project and the dialogs its items open. */
 export function ProjectMenuView({ name, items, touch, dialog, lib, patterns, onClose, onLink, onDelete }: {
@@ -25,7 +25,7 @@ export function ProjectMenuView({ name, items, touch, dialog, lib, patterns, onC
   const t = useTranslations("projectsPage");
   return (
     <>
-      <Menu className={cx(iconButtonClass({ kind: "more" }), touch && s.moreTouch)} size={touch ? "lg" : undefined} title={t("moreFor", { name })} label="⋯" items={items} />
+      <Menu className={cx(iconButtonClass({ kind: "more" }), touch && shared.moreTouch)} size={touch ? "lg" : undefined} title={t("moreFor", { name })} label="⋯" items={items} />
       {dialog === "link" && patterns && <LinkPatternDialogView lib={lib} patterns={patterns} onClose={onClose} onPick={onLink} />}
       {dialog === "delete" && (
         <Modal title={t("deleteTitle", { name })} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("delete"), danger: true, onClick: onDelete }]}>

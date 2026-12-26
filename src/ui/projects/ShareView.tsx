@@ -3,7 +3,7 @@
 import { SIZES, type ShareSize } from "@/render/share/types";
 import { Modal, ui } from "../common/widgets";
 import { AsyncView, ButtonGroup, Checkbox, Field, GroupItem, Skeleton, cx } from "../kit";
-import s from "./projects.module.css";
+import s from "./share.module.css";
 import type { ShareVM } from "./useShare";
 
 export function ShareView({ onClose, t, size, setSize, keys, missing, asked, setParts, parts, dropped, pictures, canvas, canShare, save, share }: ShareVM & { onClose: () => void }) {

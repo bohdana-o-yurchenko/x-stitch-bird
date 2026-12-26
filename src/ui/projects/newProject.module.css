@@ -1,0 +1,110 @@
+/* The New project dialog */
+
+.extra {
+  width: 84px;
+}
+/* the New project dialog: its steps, each fading in where the last was */
+.wizard {
+  composes: fadeIn from "../kit/motion.module.css";
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 240px;
+}
+/* the first step, how: just the ways, no room kept for the steps after it */
+.wizardHow {
+  min-height: 0;
+  padding: 4px 0 8px;
+}
+.fabricName {
+  font-size: 13.5px;
+}
+.fabricName {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+/* what another app's progress file said (SPEC §15.81) */
+.chartPicked {
+  font-weight: 600;
+}
+/* a new project (SPEC §15.71): laid out as the project's page — picture and status on the left, the rest on the right */
+.np {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .np {
+    grid-template-columns: 1fr;
+  }
+}
+.npSide,
+.npMain {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.npPicture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border: 1px solid var(--line2);
+  background: var(--surface2);
+  overflow: hidden;
+}
+.npPicture img {
+  position: absolute;
+  inset: 7%;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+}
+.npPhoto {
+  border-style: dashed;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.npPhoto:hover {
+  color: var(--ink);
+  border-color: var(--muted);
+}
+.npDates {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.npProgress {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+/* another app's progress: a real button, the whole column wide, its words wrapping */
+.npProgressBtn {
+  width: 100%;
+  height: auto;
+  min-height: var(--control-sm);
+  padding-block: 5px;
+  justify-content: flex-start;
+  gap: 6px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.35;
+}
+.npFabric {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.npSize {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

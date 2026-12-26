@@ -72,7 +72,7 @@ file that serves two lanes. Shared steps go to helpers.ts. The number of tests b
 Add a column "Tests" to the table in §7 with each lane's files. All e2e green.
 ```
 
-**0.7 The projects' stylesheet**
+**0.7 The projects' stylesheet.** Done 2026-12-26: eight files in `ui/projects` by surface (list, projectPage, materials, diary, newProject, finishing, stats, share); what two share is `ui/common/projectShared.module.css`, taken through `common/projectStyles`. The same 323 rules; `looks` not one pixel off; laptop e2e 406, mobile build 100.
 ```text
 Split src/ui/projects/projects.module.css (1 868 lines, used by 38 files) by surface: the list, a project's page, its materials, the diary, new project, finishing, stats.
 Only move: no rule changes, nothing merged. Before: record looks.spec. After: compare; not one picture may differ. A rule that two surfaces share goes to common/, once.

@@ -119,7 +119,7 @@ Found by comparing the decisions with the code. **Data**: does anything stored o
 - **0.4** e2e can run in several folders: `E2E_PORT`, and no reuse of a server when it is set. `pnpm lint` skips `.claude/worktrees`.
 - **0.5** All e2e green. BACKLOG "Must" 5 names three broken since v3.0; fix them now, or they hide real breaks.
 - **0.6** ~~Split the tests by page~~ Done 2026-12-26: each lane owns whole files (§7).
-- **0.7** Split `projects.module.css` by surface, moving only. Record `looks`, compare, no difference.
+- **0.7** ~~Split `projects.module.css` by surface~~ Done 2026-12-26: a file per surface; shared rules in `ui/common/projectShared.module.css`.
 
 **Done when:** `pnpm check` and all e2e are green, and two folders run e2e at the same time.
 

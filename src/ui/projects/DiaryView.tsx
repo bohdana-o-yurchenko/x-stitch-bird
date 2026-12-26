@@ -6,7 +6,8 @@ import { today, type HistoryDay } from "@/core/projects/progress";
 import { DeleteButton } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import { DateField } from "../common/DateField";
-import s from "./projects.module.css";
+import s from "./diary.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
 import { buttonClass, Card, IconButton, Menu, formatDate, formatNumber } from "../kit";
 import { percent } from "./progressFormat";
 import type { DiaryRow } from "./useDiary";
@@ -73,7 +74,7 @@ export function DiaryView({ canEdit, daysCount, rows, dating, labelOf, keyOf, di
                   onClose={() => onDating(null)}
                   onChange={(v) => v !== r.day && v <= today() && onRedate(r, v)} />
               ) : <span className={s.dayDate}>{date(r.day)}</span>}
-              <span className={s.eventName}><span className={s.statusDot} data-status={status} aria-hidden />{label}</span>
+              <span className={s.eventName}><span className={shared.statusDot} data-status={status} aria-hidden />{label}</span>
               {/* the day it was made stays as it was; a status change can be put right or taken out (switching to try
                   things out leaves many); a start known only by its time too; a finish only put right (My stats) */}
               {canEdit && r.kind !== "created" && (

@@ -7,7 +7,8 @@ import { cx, ui } from "../common/widgets";
 import { TopCard } from "../common/Tiles";
 import { projectHref } from "./projectHref";
 import { percent } from "./progressFormat";
-import s from "./projects.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
+import s from "./list.module.css";
 import { formatDate, formatNumber } from "../kit";
 import type { useProgressOf } from "./useProgress";
 
@@ -35,7 +36,7 @@ export function FocusCardView({ p, pic, g, guessDays, hasNeeds, lacks, star, qui
     <TopCard href={projectHref(p)} src={pic.src} photo={pic.photo} title={p.name} label={t("openProject", { name: p.name })} sub={p.maker} testId="focus-card"
       corner={star}
       foot={quickLog}>
-      {g.share !== null && <div className={s.progressBar} aria-hidden><span style={{ width: `${Math.min(100, g.share * 100)}%` }} /></div>}
+      {g.share !== null && <div className={shared.progressBar} aria-hidden><span style={{ width: `${Math.min(100, g.share * 100)}%` }} /></div>}
       <p className={s.focusFigures}>
         {g.total ? <b>{t("doneOf", { done: n(g.done), total: n(g.total) })}</b> : g.done ? <b>{t("doneN", { done: n(g.done) })}</b> : <span className={ui.hint}>{t("notStarted")}</span>}
         {g.share !== null && ` · ${percent(g.share, locale)}`}

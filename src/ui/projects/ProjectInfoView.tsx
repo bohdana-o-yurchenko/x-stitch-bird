@@ -8,7 +8,8 @@ import type { PatternSummary } from "@/editor/types";
 import { cx } from "../common/widgets";
 import { Icon } from "../common/Icon";
 import type { useCost } from "../prices/CostLine";
-import s from "./projects.module.css";
+import s from "./projectPage.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
 import { Button, formatDate, formatMoney, formatNumber } from "../kit";
 import { InlineText } from "./InlineTextView";
 
@@ -93,7 +94,7 @@ export function ProjectInfoView({ p, pattern, canEdit, showSums, cost, takes, pr
 /** A value that opens what changes it (a click), ✎ on hover — as InlineText. */
 function Edit({ onClick, title, testId, children }: { onClick: () => void; title?: string; testId?: string; children: ReactNode }) {
   return (
-    <button type="button" className={cx(s.inline, s.opens)} title={title} onClick={onClick} data-testid={testId}>
+    <button type="button" className={cx(shared.inline, shared.opens)} title={title} onClick={onClick} data-testid={testId}>
       <span>{children}</span>
       <Icon name="pencil" size={13} />
     </button>

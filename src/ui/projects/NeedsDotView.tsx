@@ -5,7 +5,7 @@ import { lacksOf, type ProjectPlan } from "@/core/projects/plan";
 import { isOpen, type Project } from "@/core/projects/projects";
 import { needsDot } from "@/core/projects/readiness";
 import { StatusDot } from "../kit";
-import s from "./projects.module.css";
+import s from "./list.module.css";
 
 /**
  * What it lacks, as a dot (the gallery's cards): ✓ all there, N missing, faint N it would lack (wished-for).

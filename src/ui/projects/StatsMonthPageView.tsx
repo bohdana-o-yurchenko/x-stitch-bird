@@ -11,7 +11,7 @@ import { frame } from "../common/pageFrame";
 import { monthName } from "./StatsMonthView";
 import { FigureView } from "./StatsFiguresView";
 import { StatsViewSwitchView } from "./StatsViewSwitchView";
-import s from "./projects.module.css";
+import s from "./stats.module.css";
 import { Button, Card, IconButton, iconButtonClass, formatDate, formatNumber } from "../kit";
 
 /** A month: its numbers, its calendar, what was finished in it; ‹ › to the months around it (none after this one). */

@@ -13,7 +13,8 @@ import { cx, ui } from "../common/widgets";
 import { Button, ButtonGroup, Card, GroupItem, Menu, NumberField, buttonClass, controlClass, fieldClass, formatDate, formatNumber } from "../kit";
 import { ColourRows } from "./ColourRows";
 import type { NewProjectVM } from "./useNewProject";
-import s from "./projects.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
+import s from "./newProject.module.css";
 
 type Props = NewProjectVM & {
   makers: readonly string[];
@@ -35,7 +36,7 @@ export function NewProjectAboutView({ makers, picture, fabricPicker, picked, att
   const card = (c: Category, body: ReactNode) => (
     <Card key={c} title={t(`cat_${c}`)} testId={`new-card-${c}`}
       actions={
-        <ButtonGroup className={s.sourceSeg} label={t("sourceOf", { what: t(`cat_${c}`) })}>
+        <ButtonGroup className={shared.sourceSeg} label={t("sourceOf", { what: t(`cat_${c}`) })}>
           {(["kit", "stash"] as const).map((v) => (
             <GroupItem key={v} on={sources[c] === v} onClick={() => setSource(c, v)} testId={`new-source-${c}-${v}`}>{t(`src_${v}`)}</GroupItem>
           ))}
@@ -50,11 +51,11 @@ export function NewProjectAboutView({ makers, picture, fabricPicker, picked, att
     <div className={s.np}>
       <aside className={s.npSide}>
         {picture}
-        <div className={s.statusPick}>
-          <Menu className={cx(buttonClass(), s.statusBtn)} title={t("status")} testId="new-status"
-            label={<><span className={s.statusDot} data-status={status} aria-hidden /><span>{t(`status_${status}`)}</span><span className={s.statusCaret} aria-hidden>▾</span></>}
+        <div className={shared.statusPick}>
+          <Menu className={cx(buttonClass(), shared.statusBtn)} title={t("status")} testId="new-status"
+            label={<><span className={shared.statusDot} data-status={status} aria-hidden /><span>{t(`status_${status}`)}</span><span className={shared.statusCaret} aria-hidden>▾</span></>}
             items={STATUSES.map((st) => ({ label: t(`status_${st}`), checked: status === st, testId: `new-${st}`, onClick: () => setStatus(st) }))} />
-          <p className={s.statusHint}>{t(`statusHint_${status}`)}</p>
+          <p className={shared.statusHint}>{t(`statusHint_${status}`)}</p>
         </div>
         {/* started, without a progress file to say when: the dates */}
         {isStarted(status) && !imported && (
@@ -85,7 +86,7 @@ export function NewProjectAboutView({ makers, picture, fabricPicker, picked, att
           <input className={controlClass()} autoFocus={manual} maxLength={NAME} placeholder={picked?.name ?? attached?.read.name ?? ""} value={name} onChange={(e) => setName(e.target.value)} data-testid="new-project-name" />
           {attached && <small className={ui.hint} data-testid="new-attached">{attached.file.name} · {t("crossesN", { n: formatNumber(attached.read.needs.stitches ?? 0, locale) })}</small>}
         </label>
-        <div className={s.npPair}>
+        <div className={shared.npPair}>
           <label className={fieldClass}>
             {t("maker")}
             <BrandField what="maker" size="md" brands={makers} placeholder={t("makerExample")} value={maker} onChange={setMaker} testId="new-project-maker" />
@@ -99,7 +100,7 @@ export function NewProjectAboutView({ makers, picture, fabricPicker, picked, att
         </div>
         {notice && <p className={ui.warn} role="alert">{notice}</p>}
 
-        <div className={s.npCards}>
+        <div className={shared.npCards}>
           {card("fabric", sources.fabric === "stash" && manual ? (
             <div className={s.npFabric}>
               <CountSelect value={needs.fabric.count} onChange={pickCount} />
