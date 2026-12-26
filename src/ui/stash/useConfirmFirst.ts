@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { exitMs } from "../kit";
+import { calm, DUR } from "../kit";
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const wait = (ms: number) => new Promise((r) => setTimeout(r, calm() ? 0 : ms));
 
 export interface RowButton {
   busy: boolean;
@@ -22,10 +22,10 @@ export function useConfirmFirst() {
     const set = (p: "busy" | "done" | undefined) => setPhases((all) => ({ ...all, [key]: p }));
     const run = async () => {
       set("busy");
-      await wait(exitMs());
+      await wait(DUR.fast);
       if (confirm) {
         set("done");
-        await wait(exitMs() * 2);
+        await wait(DUR.fast * 2);
       }
       await act();
       set(undefined);

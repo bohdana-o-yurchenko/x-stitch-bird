@@ -41,4 +41,4 @@ export { StockMeter, MeterBar, type MeterParts } from "./StockMeter";
 export { SourceChip, type SourceTone } from "./SourceChip";
 export { AsyncView } from "./Async";
 export { TileGridSkeleton, RowsSkeleton, TableSkeleton, CardSkeleton } from "./Skeletons";
-export { motion, usePresence, useLeavingList, useSlidingList, transitionName, smoothly, exitMs } from "./motion";
+export { motion, usePresence, useLeavingList, useSlidingList, useGlide, useGrowing, transitionName, smoothly, exitMs, calm, DUR } from "./motion";

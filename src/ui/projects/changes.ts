@@ -7,6 +7,7 @@ import type { Plan } from "@/core/projects/plan";
 import { planNow } from "@/editor/projects";
 import type { Undo } from "@/editor/orders";
 import { showToast } from "../common/PageToast";
+import { smoothly } from "../kit";
 
 /*
  * Every change that moves the supply says what it moved (SPEC §15.73): the plan before and after are compared; who
@@ -77,14 +78,6 @@ function useDescribe() {
       }
     return { text: parts.length ? parts.join(" · ") : null, keys };
   };
-}
-
-/** Runs a change smoothly (the browser's view transitions, where there are any); done once the change has run. */
-async function smoothly(change: () => void): Promise<void> {
-  const doc = document as Document & { startViewTransition?: (f: () => void) => { updateCallbackDone: Promise<void> } };
-  if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
-  // the browser runs the change a moment later (after taking the picture of the page as it was)
-  await doc.startViewTransition(change).updateCallbackDone.catch(() => {});
 }
 
 /**

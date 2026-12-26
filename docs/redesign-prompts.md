@@ -230,7 +230,7 @@ You are the parts keeper of the redesign. Run the lanes <B, C, D, E> with up to 
 | **D1** Account, guards | S5-account-web, -web-dark, -web-parts | Own parts: AccountPanel, PlanCard. Sign in first, not for you, not found, offline. L12, L18 | 3213 |
 | **D2** Sign-in and account messages | S5-signin-web-parts | Email, code, Google, session over, delete the account, no room, what's new | 3213 |
 | **D3** Sync | S5-sync-web-parts | Every state of the sign and the panel, a conflict with its time and Undo (L9), this device | 3213 |
-| **E1** The editor's bars | P-editor-laptop, S8-editor-dark, -states, -menus, -themes, S8-stage-web, S8-status-web, S8-hints-web | Own parts: ToolBar, Shortcuts. L17. **The chart is instant and its colours don't change.** Shortcuts as today | 3214 |
+| **E1** The editor's bars | P-editor-laptop, S8-editor-dark, -states, -menus, -themes, S8-stage-web, S8-status-web, S8-hints-web | Own parts: ToolBar, Shortcuts. L17. **The chart is instant and its colours don't change.** Only the view glides, when a button moved it (`--dur-chart`), and a ring closes in on the cell one is taken to (redesign-style.md §1.7). Shortcuts as today | 3214 |
 | **E2** The side panel | S8-side-key, -info, -material, -refs, -short | Own part: NowTool. L15 only after its answer | 3214 |
 | **E3** The key form | P-key-kinds, S8-key-draw, S8-key-more | Own parts: KeyForm, SymbolPick. In the panel, not a dialog. L16. The hardest task: if two rounds fail, the keeper builds it | 3214 |
 | **E4** Tips, the guide | S8-tips-web | | 3214 |

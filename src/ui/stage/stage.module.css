@@ -188,11 +188,11 @@
 }
 .tipBelow {
   top: calc(100% + 10px);
-  transform-origin: 85% 0;
+  --from: 85% 0;
 }
 .tipAbove {
   bottom: calc(100% + 10px);
-  transform-origin: 85% 100%;
+  --from: 85% 100%;
 }
 .declineTip::before {
   content: "";

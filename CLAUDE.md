@@ -178,14 +178,16 @@ the content.
 ## 5. Motion — only the kit's set
 
 - Animations come from `src/ui/kit/motion.module.css` via `composes: popIn from "../kit/motion.module.css";` (first line
-  of the rule): `popIn/Out` (menus, popovers), `riseIn/Out` (dialogs, toasts), `fadeIn/Out` (content that has loaded,
-  view switches), `flash` (a row that changed), `slideIn/Back`, `pulse`, `nudge`, `done`.
+  of the rule): `popIn/Out` (menus, popovers; the corner is `--from`), `riseIn/Out` (dialogs, toasts), `sheetIn/Out`,
+  `sideIn/Out` (+ `fromLeft`), `fadeIn/Out` (content that has loaded, view switches), `signIn` (a small sign became another),
+  `slideIn/Back`, `after` (waits till the old one is gone), `unfold` + `unfolded`, `flash` (a row that changed), `pulse`,
+  `nudge`, `done`. What each is for: the comments there.
 - Transitions use the tokens (`var(--dur-fast) var(--ease-out)`); only `opacity` and `transform` (heights only on a
   grid-rows fold).
 - Things leave with an exit: `usePresence` (one thing), `useLeavingList` (a list), `smoothly()` for a list that
-  reorders in place.
+  reorders in place, `useGlide` (the tint of the chosen one), `useGrowing` (a ground with more or less in it).
 - No new `@keyframes`, `animation` or ad-hoc `transition` outside the kit — `src/ui/motion.test.ts` fails on them.
-  Reduce-motion is handled by the tokens (1 ms); don't add your own media query.
+  Reduce-motion is handled by the tokens (only short fades stay); don't add your own media query.
 
 ## 6. Before calling UI work done
 

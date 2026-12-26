@@ -909,6 +909,7 @@ test("a symbol can be drawn by hand from a few shapes, is kept in the file, and 
   await page.getByTestId("symbol-draw").click();
   const drawer = page.getByTestId("symbol-drawer"), use = drawer.getByRole("button", { name: "Use this symbol" });
   await expect(use).toBeDisabled();
+  await settled(drawer); // it rises for 0.3 s: measured where it stays
   const box = (await page.getByTestId("draw-area").boundingBox())!;
   const drag = async (a: [number, number], b: [number, number]) => {
     await page.mouse.move(box.x + 24 + a[0] * 20, box.y + 24 + a[1] * 20);
@@ -956,6 +957,7 @@ test("a cut-out removes what is under it: filled circle, then a star cut out of 
   await page.getByTestId("symbol-draw").click();
   const drawer = page.getByTestId("symbol-drawer");
   await expect(page.getByTestId("draw-tip")).toContainText("draw a Filled circle, then switch to Cut out");
+  await settled(drawer); // it rises for 0.3 s: measured where it stays
   const box = (await page.getByTestId("draw-area").boundingBox())!;
   const drag = async (a: [number, number], b: [number, number]) => {
     await page.mouse.move(box.x + 24 + a[0] * 20, box.y + 24 + a[1] * 20);

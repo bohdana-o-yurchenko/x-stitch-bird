@@ -320,7 +320,7 @@ Minimums per area in `vitest.config.mts` (`pnpm test:coverage`), for `core`, `ed
 | `ui/layers.test.ts` + `ui/layers.baseline.json` | per file: `logic` (editor, store, toast, fetch in a `.tsx`), `viewLeaks`, `storeWrites`, `foreignCss`, `disables`, `long` (over 250 lines). Lower: `UPDATE_LAYERS=1 pnpm exec vitest run src/ui/layers.test.ts` |
 | `ui/thin.test.ts` | logic markers in components of every folder but the kit, help and landing; the files in `FAT` may not grow, all others have none |
 | `ui/testIds.test.ts` + `ui/testIds.baseline.json` | no `testId` disappears |
-| `ui/motion.test.ts` | no `@keyframes`, `animation` or hand-timed `transition` outside the kit |
+| `ui/motion.test.ts` | no `@keyframes`, `animation`, hand-timed `transition` or `.animate()` outside the kit; the kit's set keeps to its tokens |
 | `ui/textLimits.test.ts` | every text field has a limit |
 | `ui/mobile/boundary.test.ts`, `ui/mobile/bundle.test.ts` | phone screens import no laptop page; the editor stays out of their bundle |
 | `core/catalog/shippedIds.test.ts` | no colour id that was ever shipped goes away |

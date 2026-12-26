@@ -530,12 +530,6 @@
 .slideBack {
   composes: slideBack from "../../kit/motion.module.css";
 }
-@media (prefers-reduced-motion: reduce) {
-  .slideIn,
-  .slideBack {
-    animation: none;
-  }
-}
 .specialTile.tileOff {
   opacity: 0.4;
   cursor: not-allowed;

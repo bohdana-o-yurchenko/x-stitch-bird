@@ -212,6 +212,7 @@
 }
 .amount {
   composes: popIn from "../kit/motion.module.css";
+  --from: 50% 50%;
   display: flex;
   flex-direction: column;
   align-items: center;

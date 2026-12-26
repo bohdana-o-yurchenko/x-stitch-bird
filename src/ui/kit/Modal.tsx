@@ -89,7 +89,7 @@ export function Modal({ title, narrow, wide, full, sheet, children, buttons, foo
    */
   const backdrop = useRef<HTMLDivElement>(null);
   const close = useCallback(() => {
-    const ms = exitMs();
+    const ms = exitMs(sheet ? "base" : "out");
     const el = backdrop.current;
     if (ms && el) {
       const ghost = el.cloneNode(true) as HTMLElement;
@@ -103,11 +103,12 @@ export function Modal({ title, narrow, wide, full, sheet, children, buttons, foo
       ghost.classList.replace(motion.fadeIn!, motion.fadeOut!);
       const box = ghost.firstElementChild as HTMLElement | null;
       box?.classList.replace(motion.riseIn!, motion.riseOut!);
+      box?.classList.replace(motion.sheetIn!, motion.sheetOut!);
       document.body.appendChild(ghost);
       setTimeout(() => ghost.remove(), ms);
     }
     onClose();
-  }, [onClose]);
+  }, [onClose, sheet]);
   // Android back closes it (a sheet only: a laptop's dialog has no back)
   useBackClose(!!sheet && !locked, close);
   useEffect(() => {
@@ -149,7 +150,7 @@ export function Modal({ title, narrow, wide, full, sheet, children, buttons, foo
     <div ref={backdrop} className={cx(s.backdrop, sheet && s.sheetBackdrop, motion.fadeIn)} onPointerDown={(e) => e.target === e.currentTarget && !locked && close()} onClick={stop} onDoubleClick={stop} onDragStart={stop}>
       <Box
         ref={box as React.RefObject<never>}
-        className={cx(s.modal, narrow && s.narrow, wide && s.wide, full && s.full, sheet && s.sheet, motion.riseIn, className)}
+        className={cx(s.modal, narrow && s.narrow, wide && s.wide, full && s.full, sheet && s.sheet, sheet ? motion.sheetIn : motion.riseIn, className)}
         role="dialog"
         aria-modal="true"
         aria-label={title}

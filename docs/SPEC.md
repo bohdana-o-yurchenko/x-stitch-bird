@@ -3519,7 +3519,7 @@ part replaced: `docs/archive/b64-audit.md`.
 - **Placeholders**: an empty page, nothing found, a page that isn't, a page of another role and "couldn't reach the
   server" share one look (the bird, the words, the ways on); in a panel or a list, a small one without the bird.
 - **Toasts**: the editor's and the pages' look the same (the pages' keep Undo and ✕).
-- **Motion tokens** (`--dur-*`, `--ease-*`, none under *reduce motion*) are defined; animations everywhere are B65.
+- **Motion tokens** (`--dur-*`, `--ease-*`) are defined; animations everywhere are B65, their set today is in §15.98.
 
 ### 15.98 Never shifts, always the same (2026-12-08; BACKLOG B65)
 Code: `ui/kit/Async.tsx` (`AsyncView`), `ui/kit/Skeletons.tsx`, `ui/kit/motion.ts` + `motion.module.css`,
@@ -3531,9 +3531,12 @@ Code: `ui/kit/Async.tsx` (`AsyncView`), `ui/kit/Skeletons.tsx`, `ui/kit/motion.t
   Try again** (it asks again). My designs that can't be listed say so (before: an empty page).
 - **Changes**: the button waits while it runs; a toast says what happened (Undo where it can be undone); a change that
   couldn't be saved says so — own floss, beads and fabrics too (before: nothing).
-- **Motion, one set** (tokens `--dur-*`, `--ease-*`; nothing under *reduce motion*): menus, popovers and lists pop in
-  and out; dialogs and toasts rise in and sink out; folds and new content fade in; a changed row flashes once; the key
-  form's views slide; "can't yet" nudges. Nothing animates the layout — only opacity and movement over it.
+- **Motion, one set** (redesign, 2026-12-26; tokens `--dur-*`, `--ease-*`): things say where they came from and leave
+  faster than they arrive. Menus, popovers and lists grow from the corner by their button (200 ms, back 160); dialogs and
+  toasts rise by 12 px (320, 160); sheets and side panels come from their edge (320, 200); new content fades in (200); the
+  key form's views slide by 32 px (320); rows slide to their places (320); a changed row flashes; "can't yet" nudges by
+  5 px. Only opacity and movement, but a fold and the ground round what changed. On the chart what is drawn, erased or
+  changed is there at once. *Reduce motion*: nothing travels, what comes and goes fades (80 ms in, 60 out).
 - **Esc** closes a menu or popover first, then the top dialog only.
 
 ### 15.99 My designs and Projects, aligned again (2026-12-08; B65)

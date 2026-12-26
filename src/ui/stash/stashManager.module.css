@@ -67,12 +67,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .saved {
-    animation-duration: 0.01s;
-  }
-}
-
 /* in a colour's panel: buying it */
 .actions {
   display: flex;

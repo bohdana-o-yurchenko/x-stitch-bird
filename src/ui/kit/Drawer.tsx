@@ -14,7 +14,7 @@ const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:
  * the dimmed part, Esc and Android back close it; Tab stays inside; the focus goes back to the button that opened it.
  */
 export function Drawer({ open, onClose, label, children, testId }: { open: boolean; onClose: () => void; /** Its name for screen readers. */ label: string; children: ReactNode; testId?: string }) {
-  const { shown, leaving } = usePresence(open);
+  const { shown, leaving } = usePresence(open, "base");
   const panel = useRef<HTMLElement>(null);
   useBackClose(open, onClose);
   useEffect(() => {
@@ -44,7 +44,7 @@ export function Drawer({ open, onClose, label, children, testId }: { open: boole
   };
   return createPortal(
     <div className={cx(s.backdrop, leaving ? motion.fadeOut : motion.fadeIn)} onPointerDown={(e) => e.target === e.currentTarget && onClose()} inert={leaving || undefined}>
-      <aside ref={panel} className={cx(s.panel, !leaving && motion.slideIn)} role="dialog" aria-modal="true" aria-label={label} data-testid={testId} onKeyDown={trap}>
+      <aside ref={panel} className={cx(s.panel, motion.fromLeft, leaving ? motion.sideOut : motion.sideIn)} role="dialog" aria-modal="true" aria-label={label} data-testid={testId} onKeyDown={trap}>
         {children}
       </aside>
     </div>,

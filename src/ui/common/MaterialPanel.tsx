@@ -6,7 +6,7 @@ import { useCopyCode } from "./useCopyCode";
 import { cx } from "./widgets";
 import { useChoice } from "../hooks/useChoice";
 import s from "./materialPanel.module.css";
-import { IconButton, motion } from "../kit";
+import { exitMs, IconButton, motion } from "../kit";
 import { panelStyles } from "./materialsStyles";
 
 /**
@@ -47,14 +47,14 @@ function PanelShell({ sheet, label, bodyKey, onClose, testId, children }: { shee
   const [closing, setClosing] = useState(false);
   const close = () => {
     setClosing(true);
-    setTimeout(onClose, 150);
+    setTimeout(onClose, exitMs());
   };
   useEffect(() => {
     if (!sheet) return;
     const onKey = (ev: KeyboardEvent) => {
       if (ev.key !== "Escape" || document.querySelector("[role=dialog]")) return;
       setClosing(true);
-      setTimeout(onClose, 150);
+      setTimeout(onClose, exitMs());
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
