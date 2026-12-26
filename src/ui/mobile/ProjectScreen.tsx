@@ -155,9 +155,9 @@ function ToGet({ p, extras, canEdit }: { p: Project; extras: readonly Extra[]; c
             return (
               <li key={e.id} data-testid="extra-row" data-state={e.state} data-kind={e.kind}>
                 <Checkbox size="lg" checked={got} disabled={!canEdit} onChange={(on) => void ex.setState(e, on ? "got" : "get")} aria-label={`${t("checkGot")}: ${name}`} testId="extra-got">{name}</Checkbox>
-                {e.kind === "base" && <Tag tone={got ? "success" : e.state === "ordered" ? "accent" : "danger"} testId="fabric-state">{t(got ? "checkGot" : e.state === "ordered" ? "checkOrdered" : "toGetTitle")}</Tag>}
+                {e.kind === "base" && <Tag tone={got ? "success" : e.state === "ordered" ? "accent" : "danger"} testId="fabric-state">{t(got ? "boughtState" : e.state === "ordered" ? "checkOrdered" : "toGetTitle")}</Tag>}
                 {e.state === "ordered" ? (e.kind === "item" ? <Tag tone="accent">{t("checkOrdered")}</Tag> : null)
-                  : e.state === "get" && canEdit ? <Button onClick={() => void ex.setState(e, "ordered")} testId="extra-order">{t("checkOrdered")}</Button> : null}
+                  : e.state === "get" && canEdit ? <Button onClick={() => void ex.setState(e, "ordered")} testId="extra-order">{t("orderIt")}</Button> : null}
               </li>
             );
           })}

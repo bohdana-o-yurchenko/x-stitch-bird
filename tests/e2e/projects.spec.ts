@@ -73,7 +73,7 @@ test("a wooden base for this project alone: to get → ordered → got it, liste
   // got it: nothing left to buy
   await expect(page.getByTestId("nothing-to-buy")).toBeVisible();
   await page.getByTestId("filter-all").click();
-  await expect(page.getByTestId("fabric-state")).toHaveText("Got it");
+  await expect(page.getByTestId("fabric-state")).toHaveText("Bought");
   // nothing went to the stash or to Fabrics
   expect(server.items("fabric").size).toBe(0);
   expect([...server.items("stash").keys()]).toEqual([]);
@@ -157,7 +157,7 @@ test("a blank and a thing to get have Bought / Ordered — ordered, then receive
   await blank.getByTestId("order").click();
   await expect(page.getByTestId("fabric-state")).toHaveText("Ordered");
   await blank.getByTestId("extra-received").click();
-  await expect(page.getByTestId("fabric-state")).toHaveText("Got it");
+  await expect(page.getByTestId("fabric-state")).toHaveText("Bought");
 });
 
 test("the manufacturer is picked from the list, as in the new project dialog, or typed new", async ({ page, context }) => {

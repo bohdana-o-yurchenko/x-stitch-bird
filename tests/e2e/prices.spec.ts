@@ -38,7 +38,7 @@ test("a project's prices: only what it uses, own colours and checklist things ea
   await page.getByTestId("price-beads-Mill Hill/Glass Seed").fill("4");
   await page.getByTestId("price-fabric-piece").fill("15");
   await page.getByTestId("prices-save").click();
-  await expect(page.getByText("Prices saved.")).toBeVisible();
+  await expect(page.getByText("Prices saved")).toBeVisible();
   // 3 + 1 DMC skeins, 1 own, 2 packs, the fabric; the frame has no price
   const total = 4 * 2 + 3 + 2 * 4 + 15;
   await expect(page.getByTestId("cost-toBuy")).toContainText(`€${total}`);

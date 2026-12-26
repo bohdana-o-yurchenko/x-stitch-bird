@@ -140,7 +140,7 @@ test("installed, signed in: every pattern is downloaded on the first open, with 
   await page.goto("/en/patterns");
   await expect(page.getByTestId("backfill-bar")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("backfill-bar")).toBeHidden({ timeout: 60_000 });
-  await expect(page.getByText("The app is saved — it works offline now.")).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText("The app is saved — it works offline now")).toBeVisible({ timeout: 90_000 });
   await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration("/"))?.active?.scriptURL.endsWith("/sw-app.js")), { timeout: 90_000 }).toBe(true);
   // the app and the designs, both here: said once (C6)
   await page.waitForTimeout(1000);
@@ -234,7 +234,7 @@ test("installing: saving the app for offline is shown, its end said; the sync pa
     });
   });
   await page.goto("/en/projects");
-  await expect(page.getByTestId("page-toast")).toContainText("The app is saved — it works offline now.", { timeout: 90_000 });
+  await expect(page.getByTestId("page-toast")).toContainText("The app is saved — it works offline now", { timeout: 90_000 });
   expect((await page.evaluate(() => (window as Window & { saving?: number[] }).saving!)).length).toBeGreaterThan(0);
   await page.getByTestId("sync-button").click();
   await expect(page.getByTestId("device-section")).toContainText("Saved here — it opens without the internet.");

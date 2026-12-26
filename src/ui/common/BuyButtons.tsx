@@ -37,7 +37,7 @@ export function BuyButtons({ look, onBought, onOrdered, onList, disabled, untitl
     return (
       <Button size={touch ? "lg" : "sm"} variant={primary ? "primary" : undefined} className={bought ? (look === "get" ? s.bought : undefined) : className}
         busy={a.busy} disabled={disabled} onClick={a.press} title={untitled || touch ? undefined : t(bought ? "boughtTitle" : "orderedTitle")} testId={ids[what]}>
-        {a.done && "✓ "}{t(bought ? "bought" : "orderIt")}
+        {a.done ? `✓ ${t(bought ? "boughtState" : "checkOrdered")}` : t(bought ? "bought" : "orderIt")}
       </Button>
     );
   };

@@ -156,7 +156,7 @@ export const HELP_EN: HelpTexts = {
               q: "Why does a new design ask “Keep this design?”",
               a: [
                 "Signed out there is one design, so a new one would take its place.",
-                "**Download it, then continue** saves the .xbird first; **Sign in to keep it** keeps both; **Replace it** lets the old one go.",
+                "**Download it, then continue** saves the .xbird first; **Sign in to keep it** keeps both; **Replace without saving** lets the old one go.",
               ],
             },
             {
@@ -1163,7 +1163,7 @@ export const HELP_EN: HelpTexts = {
               id: "own-fabric",
               q: "My fabric isn’t in the catalogue",
               a: [
-                "**+ Add fabric**, or **Duplicate…** one that’s close: maker, fabric, type, count, colour number and name.",
+                "**+ Fabric**, or **Duplicate…** one that’s close: maker, fabric, type, count, colour number and name.",
                 "**Looks like**: **Like DMC** (a number; **+ blend** for up to three) or **Own colour** when no DMC fits.",
                 "It’s in your account, ready for [a design’s fabric](start#real-fabric) and your stash.",
               ],
@@ -1264,6 +1264,7 @@ export const HELP_EN: HelpTexts = {
                 "The queue: projects being stitched first, then paused, planned, kitted and kitting — and within each, as you arrange them. **№ 2 in the queue** says where one is.",
                 "Drag a project (or ↑ ↓) to move it; drop it into another group to change its status, with Undo.",
                 "What you order from one project’s list is pinned to it: nobody earlier in the queue takes it. **Unpin — let the queue decide** gives it back.",
+                "What you’ve ordered counts as coming: it’s on its way.",
               ],
               shot: true,
             },
@@ -1351,8 +1352,8 @@ export const HELP_EN: HelpTexts = {
               id: "buy",
               q: "Buying what’s missing",
               a: [
-                "In a short row: **Bought** — got it in a shop, straight into the stash; **Ordered** — on its way until it comes (− / + its amount).",
-                "When it arrives: **Received**. Not coming after all: ⋯ ▸ **Cancel the order**.",
+                "In a short row: **Already bought** — got it in a shop, straight into the stash; **Already ordered** — on its way until it comes (− / + its amount).",
+                "When it arrives: **Already received**. Not coming after all: ⋯ ▸ **Cancel the order**.",
                 "Every open project’s together: [the Ordering view](stash#ordering).",
               ],
             },
@@ -1537,7 +1538,7 @@ export const HELP_EN: HelpTexts = {
               q: "What do I need to buy?",
               a: [
                 "The **Ordering** view: **To order** — what your projects are short of, and what you put on the list yourself — then **On its way**.",
-                "Each row: what’s missing, for which project, how much to order; set the amount, then **Ordered**.",
+                "Each row: what’s missing, for which project, how much to order; set the amount, then **Already ordered**.",
                 "**Copy list** at the bottom — to paste into a shop’s order or a message.",
               ],
               shot: true,
@@ -1546,7 +1547,7 @@ export const HELP_EN: HelpTexts = {
               id: "on-its-way",
               q: "When an order arrives",
               a: [
-                "**Received**: it’s in the stash. Not coming: ⋯ ▸ **Cancel the order**.",
+                "**Already received**: it’s in the stash. Not coming: ⋯ ▸ **Cancel the order**.",
                 "Ordered from one project’s list, it stays with that project; from Ordering, the [queue](projects#queue) decides.",
               ],
             },

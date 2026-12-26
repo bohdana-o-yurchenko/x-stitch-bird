@@ -18,7 +18,7 @@ export const SUPPORT: Record<"en" | "uk", Support> = {
   en: {
     title: "Something went wrong?",
     intro: `If something doesn’t work as it should, or you’d like the app to do something it doesn’t yet, write to ${CONTACT_EMAIL}. We’ll look into it.`,
-    write: "Write an email",
+    write: "Write to us",
     helps: "It helps to know",
     helpList: [
       "what you did, what you expected, and what happened instead;",
@@ -38,7 +38,7 @@ export const SUPPORT: Record<"en" | "uk", Support> = {
   uk: {
     title: "Щось пішло не так?",
     intro: `Якщо щось працює не так, як має, або ви хочете, щоб застосунок умів те, чого ще не вміє, напишіть на ${CONTACT_EMAIL}. Ми розберемося.`,
-    write: "Написати листа",
+    write: "Написати нам",
     helps: "Допоможе, якщо ви напишете",
     helpList: [
       "що ви робили, чого очікували і що сталося натомість;",

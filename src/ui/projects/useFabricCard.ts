@@ -86,7 +86,7 @@ export function useFabricCard({ lib, pp, all, stash, canEdit, mode, onNotice, pa
   let sub: FabricCardVM["sub"], note: Note | undefined;
   const toBuy = state.is === "buy" || state.is === "small";
   if (state.is === "own") {
-    lines.push({ key: "own", dot: state.state === "got" ? "ok" : state.state === "ordered" ? "way" : "miss", text: t(state.state === "got" ? "checkGot" : state.state === "ordered" ? "checkOrdered" : "toGetTitle") });
+    lines.push({ key: "own", dot: state.state === "got" ? "ok" : state.state === "ordered" ? "way" : "miss", text: t(state.state === "got" ? "boughtState" : state.state === "ordered" ? "checkOrdered" : "toGetTitle") });
     sub = undefined;
   } else if (state.is === "piece" && chosen) {
     lines.push({ key: "ok", dot: "ok", text: t("stateInStash") });
