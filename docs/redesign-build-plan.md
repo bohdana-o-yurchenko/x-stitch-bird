@@ -6,6 +6,8 @@ Which board belongs to which screen: [redesign-inventory.md](redesign-inventory.
 
 **Canvas:** [Пташечка — redesign, impeccable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe). Its version is written here when it is frozen (0.2).
 
+**The prompt, model and effort of every step:** [redesign-prompts.md](redesign-prompts.md).
+
 **Contents:** 1 Decisions · 2 What the code says · 3 Order · 4 Rules · 5 Logic that must change · 6 Phases · 7 Lanes · 8 Tests · 9 Not in this plan
 
 ---
@@ -15,12 +17,12 @@ Which board belongs to which screen: [redesign-inventory.md](redesign-inventory.
 | Id | Question | Recommended | Answer |
 |---|---|---|---|
 | B1 | Is the canvas approved as it is now? | **Yes, build it as drawn.** From then on a change to the canvas is a new task, not a silent edit | **Yes, all of it; the canvas is the source of truth** (2026-12-26) |
-| B2 | Laptop and phone together? | **Shared parts for both at once; then laptop pages; then phone.** The phone stays off in production till its phase ends | |
-| B3 | Someone has the old theme terracotta or black: what do they get? | terracotta → **900 orange, light**; black → **937 green, dark**. The rest: olive → 937 light, royal → 797 light, rose → 3350 light, dark → 550 dark | |
-| B4 | A sync conflict names the device and the time, and can be undone (L9) | **Yes.** The server already stores both; its answers get optional fields. No migration expected | |
+| B2 | Laptop and phone together? | **Shared parts for both at once; then laptop pages; then phone.** The phone stays off in production till its phase ends | **Yes, laptop first** (2026-12-26) |
+| B3 | Someone has the old theme terracotta or black: what do they get? | terracotta → 900 orange, light; black → 937 green, dark. The rest: olive → 937 light, royal → 797 light, rose → 3350 light, dark → 550 dark | **terracotta → 900 light; black → 797 blue, dark**; the rest as recommended (2026-12-26) |
+| B4 | A sync conflict names the device and the time, and can be undone (L9) | **Yes.** The server already stores both; its answers get optional fields. No migration expected | **Yes** (2026-12-26) |
 | B5 | "Почати проєкт" on the landing needs the stitcher role to be given by itself (L20) | Build the landing with the button; **decide who gets the role before the release**. Until then it can't go live | |
 | B6 | The landing in dark themes; the app's icon and favicon | Landing: **always light**, as drawn. Icon: the new logo | **As drawn** (2026-12-26) |
-| B7 | How many pages at the same time? | **One pilot page first, then up to 4 lanes at once** (this computer: 12 cores, 24 GB; each lane builds the app and runs Chrome) | |
+| B7 | How many pages at the same time? | **One pilot page first, then up to 4 lanes at once** (this computer: 12 cores, 24 GB; each lane builds the app and runs Chrome) | **Yes** (2026-12-26) |
 
 ---
 
@@ -35,7 +37,8 @@ Which board belongs to which screen: [redesign-inventory.md](redesign-inventory.
   5. port 3200, written into `playwright.config.ts` with `reuseExistingServer: true`: a second lane would silently test the first lane's build.
 
   Phases 0–3 remove all five. That is what makes phase 4 parallel.
-- **The canvas has 102 parts** (95 with a board of their states); about 60 exist in the code in some form. Each block of its `kit.css` names the
+- **The canvas has 102 parts; 39 are one shared part in the code too.** 15 are several components to merge, **24 sit inside one feature or are copied by hand and
+  must become shared**, 6 are new, 16 belong to one page. All of them, with files: [redesign-parts-map.md](redesign-parts-map.md). Each block of the canvas's `kit.css` names the
   file it belongs to. Later blocks override earlier ones, so take the **final values**, never the selectors.
 - **Tests:** about 320 e2e tests find things by `testId` 1 421 times and by a name on the screen about 950 times.
 - `redesign-adapt` has 3 commits of docs that aren't in `redesign` (red words on hover, graphs and menus for screen readers).
@@ -82,7 +85,7 @@ Found by comparing the decisions with the code. **Data**: does anything stored o
 
 | Id | What the design needs | Where | Data |
 |---|---|---|---|
-| L1 | A theme is two choices, light / dark and one of 5 colours: ten looks; old values read as new ones (B3) | `ui/theme/appTheme.ts`, the boot script, `ui/install/manifest.ts`, `platform/themeColours.ts` | browser key `theme`: new values, old ones still read |
+| L1 | A theme is two choices, light / dark and one of 5 colours: ten looks; old values read as new ones (B3) | `ui/theme/appTheme.ts`, the boot script, `ui/install/manifest.ts`, `platform/themeColours.ts` | browser key `theme`: new values, old ones still read. `ThemeSync` saves the theme each time the app opens, so everyone has `terracotta` stored, also who never chose: they get 900, new people 937. A tab of the old version would write `terracotta` over a new value: keep that from losing the choice |
 | L2 | What to get (a frame, a charm) counts in the bar, "Усі", "Купити" and "бракує N" | `core/projects/readiness.ts` counts only floss, beads, fabric | no |
 | ~~L3~~ | The order by readiness: `core/projects/queueGroups.ts` already has the one that was decided | nothing to do | no |
 | L4 | My designs: **three** in focus, not one, and the list holds them too (Projects already does both) | `ui/home/useHomePage.ts` | no |
@@ -110,14 +113,13 @@ Found by comparing the decisions with the code. **Data**: does anything stored o
 
 ### Phase 0 — Prepare
 - **0.1** Commit the open doc changes; merge `redesign-adapt`; fill in the rest of §1.
-- **0.2** The canvas's sources into `docs/redesign-canvas/` (not in git), so every lane reads the same frozen files.
+- **0.2** The canvas's sources into `docs/redesign-canvas/` (not in git, so only in the main folder: lanes read it by the full path), so every lane reads the same frozen files.
 - **0.3** **You:** on the canvas, Share › Export › PNG for each page except "Open choices", into `docs/redesign-pictures/canvas/`. The boards can't
   be drawn outside the canvas, and these are what every screen is compared with.
-- **0.4** e2e can run in several folders: `E2E_PORT`, and no reuse of a server when it is set.
+- **0.4** e2e can run in several folders: `E2E_PORT`, and no reuse of a server when it is set. `pnpm lint` skips `.claude/worktrees`.
 - **0.5** All e2e green. BACKLOG "Must" 5 names three broken since v3.0; fix them now, or they hide real breaks.
 - **0.6** Split the tests by page, moving only: `flows.spec` (33) and `editor.spec` (83) into the lanes' own files (§7).
 - **0.7** Split `projects.module.css` by surface, moving only. Record `looks`, compare, no difference.
-- **0.8** Rewrite `CLAUDE.md` "UI rules" to the new system (table of parts, tokens, waiting, motion). Lanes follow that file, and today it teaches the old one.
 
 **Done when:** `pnpm check` and all e2e are green, and two folders run e2e at the same time.
 
@@ -130,7 +132,7 @@ One session, one commit per bullet; tests change in the same commit.
 **Done when:** a search for the old words finds only the allowed names, and all e2e are green.
 
 ### Phase 2 — Logic
-§5, one commit each, unit test first, today's look. **L2, L4–L8, L10–L12, L17–L19** can start at once, beside phase 3. **L9** after B4. **L1** goes with 3.1;
+§5, one commit each, unit test first, today's look. **L2, L4–L8, L10–L12, L17–L19** can start at once, beside phase 3. **L9** too (B4). **L1** goes with 3.1;
 **L13, L14, L16, L21** with their pages; **L15, L20** wait for an answer. Also here: the blend finder goes (BACKLOG "Must").
 
 **Done when:** each has its test, and the old screens still work.
@@ -142,31 +144,40 @@ In order; laptop and touch, all states, with motion. **One session at a time**: 
 - **3.2 Motion**: the table of redesign-style.md §1.7 in `motion.module.css` and `kit/motion.ts`; new: the corner of a pop, side, the gliding tint, one thing after
   another. `motion.js` of the canvas isn't ported. Reduced motion becomes fades of 80 / 60 ms.
 - **3.3 A page of parts** `/dev/parts`, only in development and tests: each part in the states of its `…-states` board, in all ten looks. A picture test per part.
-- **3.4 Kit, controls**: Button, IconButton, one frame for all fields, Field, Check, Tabs, Choice, Choices, Chip, Tag, Stepper, Calendar, PickList, Swatch, Spinner.
-- **3.5 Kit, containers**: Menu, MoreMenu, Popover, Tooltip (0.1 s, with the key), Dialog, Sheet, Card with `block`, Disclosure, Tree, Table, Toast, Notice, Placeholder,
-  Preview, Meter, StockMeter, MatchMeter, SourceChip.
-- **3.6 Touch**: gestures, swiped rows and tabs, pull to sync, TopBar, BottomNav (mobile-parity-plan.md P1).
-- **3.7 Shared by several pages**: Icon, Logo, Bird, HelpLink, AppBrand, PageBar, AppMenu, SidePanel, ListHead, Group, ListRow, ProjectLine, TopCard, FocusRow, Tile,
-  MaterialTile, ColourCell, ColourTable, AmountRow, BrandField, InlineName, InlineText, HuePicker, QuickFilters, MaterialPanel, UsesList, OwnStock, StockRow, NoteSign,
-  BuyButtons, OrderButton, StatusSign, StatusSelect, LogToday, SourcePick, ReadinessStrip, StateCell, Facts, Figures, Graph, LinkRow, DeviceRow, SyncBadge, SyncPanel, ThemePick,
-  Zoom, SpecialDiagram, KeyIcon, KeyRow.
-- Parts of one page only are built by that page's lane: ShareCard, StatsPanel, PeriodBar, MonthPictures, AccountPanel, PlanCard, DayRow, FileCard, GetRow, ProjectHead,
-  Shortcuts, ToolBar, NowTool, KeyForm, SymbolPick, NewPattern, MirrorFrom.
+  Two guards: every part of the canvas is on that page or named as one page's own; raw `<button>` outside the kit (103 in 59 files today) may only go down.
+- **3.4 Kit, controls.** Bold = not shared in the code today. The order is by need: no part waits for a later one.
+  - a: Icon, Spinner, Button, IconButton, Chip, Tag, Swatch
+  - b: TextField (one frame for all fields), Field, Stepper, Calendar, KeyIcon, Check, Tabs, Choices, **SourcePick**, **Choice**
+- **3.5 Kit, containers**
+  - a: Tooltip (0.1 s, with the key), HelpLink, Popover, Menu, MoreMenu, Dialog, Sheet, Toast
+  - b: MatchMeter, PickList, BrandField, InlineName, **InlineText**, Meter, StockMeter, **Logo**, **Bird**, Placeholder, Preview, Card with `block`, Disclosure, Tree, **Notice**, SourceChip
+- **3.6 Touch**: gestures, swiped rows and tabs, pull to sync, **BottomNav**, TopBar (mobile-parity-plan.md P1).
+- **3.7 Shared by several pages**
+  - a, frames: **StatusSign**, **StatusSelect**, **Zoom**, **Facts**, **Figures**, Graph, **LinkRow**, DeviceRow, SyncPanel, SyncBadge, AppBrand, **ThemePick**, **AppMenu**, **PageBar**,
+    **SidePanel**, ListHead, **Group**
+  - b, designs and projects: **ProjectLine**, ListRow, Tile, TopCard, **FocusRow**, UsesList, **LogToday**
+  - c, materials: SpecialDiagram, StateCell, **NoteSign**, ColourCell, **AmountRow**, **OrderButton**, BuyButtons, ReadinessStrip, ColourTable, **GetRow**, **HuePicker**, **QuickFilters**,
+    **MaterialTile**, **OwnStock**, MaterialPanel, **StockRow**, KeyRow
+- **3.8** `CLAUDE.md` "UI rules" rewritten to what now exists (table of parts, tokens, waiting, motion). Lanes follow that file. Not earlier: it would name parts that aren't there yet.
+- The 16 parts of one page only are built by that page's lane: redesign-parts-map.md, part 5.
 
-→ **You look** after 3.4 and after 3.7, on `/dev/parts`, beside the canvas. From here pages look half new until their lane is done. That is expected.
+**A part that has copies in the code** (redesign-parts-map.md, parts 2 and 3) is built once, in the new look; today's look isn't extracted first. Marked *now*: its users move and the
+copies are deleted in the same task. Marked *lane*: the part is ready, and the page's lane moves over to it and deletes its own copy.
 
-**Done when:** every part on the canvas is on `/dev/parts` or named in a lane, and all e2e are green.
+→ **You look** after 3.4b and after 3.8, on `/dev/parts`, beside the canvas. From here pages look half new until their lane is done. That is expected.
+
+**Done when:** both guards of 3.3 pass, no copy marked *now* is left, and all e2e are green.
 
 ### Phase 4 — Laptop pages
-- **4a Pilot:** lane A alone. → **You look.** The recipe in §7 is corrected by what it taught.
-- **4b** The other lanes, up to 4 at a time (B7). → **You look** at each before it is merged.
+- **4a Pilot:** lane A alone. → **You look.** The lane prompt is corrected by what it taught.
+- **4b** The other lanes, up to 4 at a time (B7): Sonnet agents, run by one Opus session that keeps the parts and merges. → **You look** at each before it is merged.
 
 ### Phase 5 — Phone and tablet
 Shell first (P4 of mobile-parity-plan.md), then lanes in parallel: projects · a project · stash · stats · Я, sync, received, texts. The old `ui/mobile` screens are
 deleted, not restyled. Then the gestures (P6) and **your real-phone checks**.
 
 ### Phase 6 — The whole
-- Delete what nothing uses: old parts, skeletons, tokens, fonts, texts. Ratchets lowered.
+- Delete what nothing uses: old parts, skeletons, tokens, fonts, texts, and any copy left from redesign-parts-map.md. Ratchets lowered.
 - Every screen beside the canvas once more; `layout.spec` for every page; ten looks; 720 px and 200 % zoom; keyboard and screen reader; `pnpm test:perf`.
 - Help pictures taken again; `SPEC`, `ARCHITECTURE` §14, `DONE`; a fresh session looks for faults (`/impeccable critique`), then `/release`.
 
@@ -188,18 +199,7 @@ A lane = its own worktree, branch `redesign-<lane>`, `E2E_PORT`, folders and tes
 | **H** The editor's dialogs | page 9 | `dialogs/` without the key form | L10, L21 | 2, after E |
 | **I** Landing, help, texts, admin | page 7 | `landing/`, `help/`, `support/`, `privacy/`, `stats/`, `admin/` | L20 | 2, the landing last: it shows the finished editor |
 
-**The recipe** (the prompt of every lane):
-```text
-You build lane <X> of docs/redesign-build-plan.md in this worktree. Read §4, §7, §8 there, CLAUDE.md, DESIGN.md, and the inventory rows of your boards.
-1. For each board read its source in docs/redesign-canvas/, its notes in canvas.json and its picture. List everything on it: control, state, text, what opens.
-   Beside each: the hook that gives it today, or "missing". Missing logic that isn't in §5: stop and report.
-   Then the other way: what today's screen has and the board lacks (§4, rule 3).
-2. Write the e2e tests of what is new or different. See them fail.
-3. Build: the view and its CSS from the shared parts. Hooks change only where §5 says.
-4. Every state in the inventory row: loading, empty, error, read-only, signed out, long texts, many, offline.
-5. Pictures of each board's screen at the board's size, beside the canvas's. List every difference; fix it or say why it stays.
-6. pnpm check, your specs, layout.spec. Report: done, differences left, questions. Don't merge.
-```
+**The recipe**, the tasks of each lane with their boards, and the ports: redesign-prompts.md, phases 4 and 5.
 
 **Merging**, by the parts keeper, one lane at a time: merge `redesign` into the lane → its checks again → your look → merge → baselines regenerated on
 `redesign`, never merged by hand. All of e2e after each merge.
@@ -207,6 +207,18 @@ You build lane <X> of docs/redesign-build-plan.md in this worktree. Read §4, §
 ---
 
 ## 8. Tests
+
+**When a test is written**
+
+| Test | When | Why |
+|---|---|---|
+| Today's tests (320 e2e, all unit tests) | **Already there.** Run before and after every step, not rewritten in advance | they find things by `testId`, so most survive a new look. They say "something broke" |
+| A rule (phase 2) | **Before**: red, then the code | |
+| How a part behaves: keys, focus, Esc, sizes (phase 3) | **Before**, from its board of states | |
+| What is new or different on a page (phases 4, 5) | **Before**, as the lane's first commit | shows the board was understood, and says when the page is done |
+| A changed word; a thing the design drops | **With it**, in the same commit | earlier it would be red for weeks, later it would be forgotten |
+| Pictures: `/dev/parts`, `looks` | **After** your yes | a picture says "nothing changed since you approved", so there must be something approved |
+
 
 | Guard | What it catches | When |
 |---|---|---|

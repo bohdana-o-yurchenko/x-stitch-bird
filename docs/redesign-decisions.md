@@ -415,7 +415,7 @@ The boards `Idea-*`, `Stash-*`, `S8-onebar-web` and `S8-key-dup-ideas` named bel
   - C asked, 26 Dec: no pure white. Menus, pop-ups and floating bars take the page's colour ⇒ replaces "only what floats is lighter" in the light themes. The same for the switch's knob, the words on a
     filled button and the picture's handles; in the dark, text and messages have a touch of the theme's colour.
   - One part for both choices, `ThemePick`: the switch on top, five colours under it; in ☰ and in Я. Not built.
-  - To build: the app keeps `terracotta`, `olive`, `royal`, `rose`, `dark`, `black` in the browser. Old values must be read as new ones; `black` and `terracotta` have no direct pair: decide with C.
+  - To build: the app keeps `terracotta`, `olive`, `royal`, `rose`, `dark`, `black` in the browser. Old values must be read as new ones. C, 26 Dec: `terracotta` → 900 light, `black` → 797 dark; `olive` → 937 light, `royal` → 797 light, `rose` → 3350 light, `dark` → 550 dark.
   - Tried and dropped by C: B5200 or 310 as the ground under any accent.
   - C asked, 26 Dec: fewer screens. All ten looks only for the editor and a project ⇒ replaces "all ten for 17 pages". Five dark boards that repeated a light one are gone too; every state stays. 385 boards became 365.
   - C asked, 26 Dec: the finish flow (PL13, PL14, a finished project's PJ17) stands on the page "A project", not with the stats: it opens from the project.

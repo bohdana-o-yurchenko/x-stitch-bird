@@ -443,9 +443,8 @@ The other pages, phone and tablet, dialogs, menus and states are on the canvas, 
   All ten looks (asked 26 Dec): only the editor and a project, `S8-editor-themes` and `S2-project-web-themes`; each only imports its `…-dark` board with each theme. Change the page there.
   A dark board stays only if it shows a state the light one doesn't. No dark copy of a light board.
 - **A new view replaces the old one in place**; no copy of the old stays beside it. Ideas go to "Open choices", numbered. It was cleared on 26 Dec: only
-  the storks and `S8-key-kind-ideas` are left.
+  the storks are left.
 - **The editor looks right: don't edit it** while changing other pages. When a shared part changes, the editor must look as before.
-- Leave the pages "Look trial", "Main design, elevated" and "Elevated, crisp corners" (rejected) as they are, for comparison, and never edit or delete
-  `S8-key-kind-ideas`.
+- Leave the pages "Look trial", "Main design, elevated" and "Elevated, crisp corners" (rejected) as they are, for comparison.
 - Look at each screen, laptop and phone, light and dark, against section 1 before showing it. Record new decisions in
   `redesign-decisions.md`.
