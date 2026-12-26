@@ -7,6 +7,7 @@ import { ChoiceExample } from "./Choice";
 import { ChoicesExample } from "./Choices";
 import { DialogExample } from "./Dialog";
 import { FieldExample } from "./Field";
+import { HelpLinkExample } from "./HelpLink";
 import { IconExample } from "./Icon";
 import { IconButtonExample } from "./IconButton";
 import { KeyIconExample } from "./KeyIcon";
@@ -22,6 +23,7 @@ import { TabsExample } from "./Tabs";
 import { TagExample } from "./Tag";
 import { TextFieldExample } from "./TextField";
 import { ToastExample } from "./Toast";
+import { TooltipExample } from "./Tooltip";
 
 /** The parts shown on /dev/parts, by the canvas's name: a file here for each, all its states as on its "…-states" board. */
 export const EXAMPLES: Record<string, ComponentType> = {
@@ -33,6 +35,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   Choices: ChoicesExample,
   Dialog: DialogExample,
   Field: FieldExample,
+  HelpLink: HelpLinkExample,
   Icon: IconExample,
   IconButton: IconButtonExample,
   KeyIcon: KeyIconExample,
@@ -48,4 +51,5 @@ export const EXAMPLES: Record<string, ComponentType> = {
   Tag: TagExample,
   TextField: TextFieldExample,
   Toast: ToastExample,
+  Tooltip: TooltipExample,
 };

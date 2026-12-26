@@ -499,6 +499,70 @@ test.describe("Icon", () => {
 
 const focused = (page: Page) => page.evaluate(() => document.activeElement?.textContent ?? "");
 
+test.describe("Tooltip", () => {
+  test("comes in a tenth of a second over a control, a greyed one too, its key apart; the name keeps the key", async ({ page }) => {
+    const part = await openPart(page, "Tooltip");
+    const tip = page.getByTestId("tooltip"), pencil = part.getByRole("button", { name: "Малювати (P)" });
+    await pencil.hover();
+    await expect(tip).toBeVisible({ timeout: 600 });
+    expect(await tip.evaluate((el) => [el.firstChild!.textContent, el.querySelector("kbd")!.textContent])).toEqual(["Малювати", "P"]);
+    const under = (await pencil.boundingBox())!, at = (await tip.boundingBox())!;
+    expect(Math.round(at.y - under.y - under.height)).toBe(6);
+    const off = (await part.getByRole("button", { name: "Повернути (⌘Z)" }).boundingBox())!;
+    await page.mouse.move(off.x + 10, off.y + 10);
+    await expect(tip).toContainText("⌘Z");
+    await page.mouse.move(0, 0);
+    await expect(tip).toHaveCount(0);
+    // put back for the browser and a screen reader
+    await expect(pencil).toHaveAttribute("title", "Малювати (P)");
+  });
+
+  test("comes with the keyboard, not after a press; Escape hides it", async ({ page }) => {
+    const part = await openPart(page, "Tooltip");
+    const tip = page.getByTestId("tooltip");
+    await part.getByRole("button", { name: "Експорт" }).click();
+    await page.mouse.move(0, 0);
+    await expect(tip).toHaveCount(0);
+    await page.keyboard.press("Shift+Tab");
+    await expect(part.getByRole("button", { name: "Малювати (P)" })).toBeFocused();
+    await expect(tip).toContainText("Малювати");
+    await page.keyboard.press("Escape");
+    await expect(tip).toHaveCount(0);
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("never on touch", async ({ page }) => {
+      const part = await openPart(page, "Tooltip");
+      await part.getByRole("button", { name: "Малювати (P)" }).tap();
+      await page.waitForTimeout(300);
+      await expect(page.getByTestId("tooltip")).toHaveCount(0);
+    });
+  });
+});
+
+test.describe("HelpLink", () => {
+  test("opens its question beside the page; 8 px from the name", async ({ page }) => {
+    const part = await openPart(page, "HelpLink");
+    const link = shown(part, "Laptop", "Normal").getByRole("link", { name: /./ });
+    expect(await sized(link)).toEqual([20, 20]);
+    await expect(link).toHaveAttribute("href", /help.*queue/);
+    await expect(link).toHaveAttribute("target", "_blank");
+    const name = part.getByRole("heading", { name: /Проєкти/ });
+    const gap = await name.evaluate((h) => {
+      const r = document.createRange();
+      r.selectNodeContents(h.firstChild!);
+      return h.querySelector("a")!.getBoundingClientRect().left + 3 - r.getBoundingClientRect().right;
+    });
+    expect(Math.round(gap)).toBe(8);
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("a phone has none", async ({ page }) => expect(await (await openPart(page, "HelpLink")).getByRole("link").count()).toBe(0));
+  });
+});
+
 test.describe("Popover", () => {
   test("the focus goes in and comes back; Escape and a press outside close it", async ({ page }) => {
     const part = await openPart(page, "Popover");

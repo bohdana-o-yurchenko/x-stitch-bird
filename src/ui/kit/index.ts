@@ -24,6 +24,7 @@ export { Menu, MoreMenu, type MenuItem, type MenuProps } from "./Menu";
 export { Popover } from "./Popover";
 export { usePopover, placeBy, popoverStyle, type PopoverPos } from "./usePopover";
 export { Modal, ModalClose, ModalFoot, useModalClose, type ModalButton, type ModalProps } from "./Modal";
+export { Tooltip } from "./Tooltip";
 export { KitTextsContext, type KitTexts } from "./texts";
 export { useDevice, type Device } from "./device";
 export { FloatHost } from "./host";

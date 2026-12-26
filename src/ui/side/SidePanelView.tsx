@@ -64,7 +64,7 @@ export function SidePanelView({ all, form, shown, sections, unfolded, height, ma
             disabled={!!form}
             data-testid={`rail-${x.id}`}
             data-guide={`side-${x.id}`}
-            data-tip-instant
+           
             onClick={() => toggle(x.id)}
           >
             <Icon name={x.icon} />
