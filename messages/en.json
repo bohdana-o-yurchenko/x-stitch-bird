@@ -2881,6 +2881,7 @@
     "removedColour": "{colour} removed",
     "sourceKitToast": "{colour}: from the kit",
     "sourceStashToast": "{colour}: from my stash",
+    "sourceOwnToast": "{colour}: got separately",
     "swapToast": "{from} → {to}",
     "insteadOf": "instead of",
     "undoSwap": "Undo",

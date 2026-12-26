@@ -7,7 +7,8 @@ import { toBuyFor, type Line, type ProjectPlan } from "@/core/projects/plan";
 import type { BeadNeed, Category, Needs, Source, ThreadNeed } from "@/core/projects/projects";
 import { readiness } from "@/core/projects/readiness";
 import type { Library } from "@/editor/library";
-import { saveNeeds, setExtra, setSource, takeFromStash } from "@/editor/projectEdits";
+import { saveNeeds, setExtra, setSource, sourceIs, takeFromStash } from "@/editor/projectEdits";
+import { useChange } from "./changes";
 import { useOwnColours } from "./useOwnColours";
 
 /**
@@ -22,6 +23,7 @@ export function useMaterials(lib: Library, pp: ProjectPlan) {
   const [taking, setTaking] = useState<"floss" | "beads" | null>(null);
   const [filter, setFilter] = useState<MaterialsFilter>("all");
   const own = useOwnColours(lib);
+  const run = useChange();
   const mode = pageMode(p.status);
   const r = readiness(pp);
   // stitching with nothing to get: the strip would only say "all ready" — none, and no To buy filter without its chips
@@ -41,7 +43,11 @@ export function useMaterials(lib: Library, pp: ProjectPlan) {
       const fromStash = lines.filter((l) => l.source === "stash").length, short = lines.filter((l) => l.short).length;
       return [t("coloursN", { n: lines.length }), fromStash ? t("fromStashN", { n: fromStash }) : null, short ? t("lacksN", { n: short }) : null].filter(Boolean).join(" · ");
     },
-    setSource: (c: Category, v: Source | "own") => setSource(pp, c, v),
+    /** The whole of a category from the kit or the stash, said with Undo (its colours' own sources come back too). */
+    setSource: (c: Category, v: Source | "own") => {
+      if (sourceIs(pp, c, v)) return;
+      void run(() => setSource(pp, c, v), () => t(v === "kit" ? "sourceKitToast" : v === "stash" ? "sourceStashToast" : "sourceOwnToast", { colour: t(`cat_${c}`) }));
+    },
     saveNeeds: (needs: Needs) => saveNeeds(p.id, needs),
     take: (kind: "floss" | "beads", found: (ThreadNeed | BeadNeed)[]) => takeFromStash(p.id, kind, found),
     saveExtra: (ref: string, n: number) => setExtra(p.id, ref, n),

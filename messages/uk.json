@@ -2881,6 +2881,7 @@
     "removedColour": "{colour} прибрано",
     "sourceKitToast": "{colour}: з набору",
     "sourceStashToast": "{colour}: із запасів",
+    "sourceOwnToast": "{colour}: окремо",
     "swapToast": "{from} → {to}",
     "insteadOf": "замість",
     "undoSwap": "Повернути",
