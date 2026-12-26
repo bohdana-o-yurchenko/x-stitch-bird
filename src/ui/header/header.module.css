@@ -132,13 +132,20 @@ button + .turnAngle {
 .idle:hover {
   opacity: 0.8;
 }
-/* the image behind the chart is being edited: the tools wait */
+/* the tools wait (redesign L17): those that are off let the pointer through to the bar, which says why */
+.waits button[type]:disabled {
+  opacity: 0.4;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+/* the image behind the chart is being edited: all of the bar at once */
 .paused {
   opacity: 0.4;
   filter: grayscale(1);
 }
-.paused > * {
-  pointer-events: none;
+.paused button[type]:disabled {
+  opacity: 1;
+  filter: none;
 }
 
 /* "Glory to Ukraine" at the bottom of the main menu: not clickable */

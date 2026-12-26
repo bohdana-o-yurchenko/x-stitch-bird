@@ -79,6 +79,7 @@
     "toolbar": "Drawing tools",
     "autofill": "Autofill (Shift+F) — reads a 10 × 10 block off the image behind the chart",
     "pausedForImage": "The tools wait while you edit the image behind the chart (U or Esc to finish)",
+    "pausedForWindow": "The tools wait while the design is edited in another window. To draw here, press Edit here",
     "turn": "Turn the special stitch",
     "turnBack": "Turn back a quarter ({key})",
     "turnOn": "Turn a quarter clockwise ({key})",

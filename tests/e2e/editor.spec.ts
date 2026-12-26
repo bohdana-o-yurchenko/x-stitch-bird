@@ -1056,8 +1056,13 @@ test("finds symbols in one 10 × 10 block of the photo behind the chart, and fil
   await page.keyboard.press("u");
   await expect(page.getByTestId("toolbar")).toHaveAttribute("aria-disabled", "true");
   await expect(page.getByTestId("match-bar")).toContainText("waits while you edit the image");
+  // really off (redesign L17): no button takes a press or the focus; the bar says why
+  const tools = page.getByTestId("toolbar").getByRole("button");
+  expect(await tools.evaluateAll((all) => all.filter((b) => !(b as HTMLButtonElement).disabled).length)).toBe(0);
+  await expect(page.getByTestId("toolbar")).toHaveAccessibleDescription(/The tools wait while you edit the image/);
   await page.keyboard.press("u");
   await expect(page.getByTestId("toolbar")).toHaveAttribute("aria-disabled", "false");
+  await expect(page.getByTestId("toolbar").getByRole("button", { name: /^Draw/ })).toBeEnabled();
   expect(await editorState<string>(page, "(ed) => ed.state.tool")).toBe("autofill");
   // what it learned is saved with the pattern
   expect(await editorState<number>(page, "(ed) => Object.keys(ed.doc.samples).length")).toBe(2);

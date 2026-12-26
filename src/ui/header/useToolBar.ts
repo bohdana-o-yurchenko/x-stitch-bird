@@ -1,9 +1,9 @@
 "use client";
 
-import { isEditingPhoto } from "@/core/underlay/underlay";
 import { shortcutLabel } from "@/editor/shortcuts/keymap";
 import type { ToolId } from "@/editor/store/editorStore";
 import { toolById } from "@/editor/tools/registry";
+import { toolsWait, toolWaits } from "@/editor/tools/waiting";
 import { useCommand, useEditor, useEditorState, useKeyNames } from "../hooks/editor";
 
 /** The drawing toolbar: which tool and options are on, what's possible now, and picking them. */
@@ -25,10 +25,11 @@ export function useToolBar() {
   const canRedo = useEditorState((st) => st.canRedo);
   const usesBrush = toolById(tool).usesBrush;
   const hideShapes = useEditorState((st) => st.toolbarHide.shapes);
-  // while the image behind the chart is edited, the pointer moves the image: no tool works
-  const paused = useEditorState((st) => isEditingPhoto(st.underlay));
+  // the image behind the chart is edited, or another window draws: the tools wait, really off (redesign L17)
+  const wait = useEditorState(toolsWait);
   return {
-    keys, tool, shown, brush, special, turn, noPartials, override, mirror, partialKind, canUndo, canRedo, usesBrush, hideShapes, paused,
+    keys, tool, shown, brush, special, turn, noPartials, override, mirror, partialKind, canUndo, canRedo, usesBrush, hideShapes, wait,
+    waits: (id?: ToolId) => toolWaits(wait, id),
     icon: (id: ToolId) => toolById(id).icon,
     shortcut: (command: string, args: unknown) => shortcutLabel(command, args, isMac) ?? "",
     select: (id: ToolId) => run("tool.select", id),

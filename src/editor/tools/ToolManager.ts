@@ -2,15 +2,13 @@ import type { Editor } from "../createEditor";
 import { panTool } from "./pan";
 import { PLACEMENT_TOOLS, resolveTool, toolById } from "./registry";
 import type { Tool, ToolPointer } from "./types";
+import { VIEW_TOOLS } from "./waiting";
 
 /**
  * Routes canvas pointer events to the right tool. Priority: floating content, panning (middle/right button,
  * Space or the Pan tool), then the active tool — or the backstitch / knot behaviour when the active entry
  * places lines or points.
  */
-/** Tools that only look: usable while another window edits the pattern. */
-const VIEW_TOOLS = new Set<string>(["pan", "picker", "select", "magicWand"]);
-
 export class ToolManager {
   private active: Tool | null = null;
   private panning = false;
