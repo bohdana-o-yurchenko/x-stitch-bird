@@ -95,7 +95,7 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focus, leaving, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revealKey]);
   useLayoutEffect(() => {
-    if (focus) (focus === "first" ? list.current?.querySelector<HTMLElement>(ITEMS) : list.current)?.focus({ preventScroll: true });
+    if (focus) (focus === "first" ? list.current?.querySelector<HTMLElement>(':scope > [aria-checked="true"]') ?? list.current?.querySelector<HTMLElement>(ITEMS) : list.current)?.focus({ preventScroll: true });
   }, [focus]);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const at = e.target as HTMLElement;
@@ -139,11 +139,11 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focus, leaving, 
 }
 
 /** The same list on a phone (and of a row held on touch, SwipeRow): a sheet with the thing's name. A submenu's items stand under its name: nothing opens over a sheet. */
-export function MenuSheet({ title, top, items, onDone, testId }: { title: string; top?: ReactNode; items: MenuItem[]; onDone: () => void; testId?: string }) {
+export function MenuSheet({ title, icon, top, items, onDone, testId }: { title: string; icon?: IconName; top?: ReactNode; items: MenuItem[]; onDone: () => void; testId?: string }) {
   const list = useRef<HTMLDivElement>(null);
   const flat = items.flatMap<MenuItem>((i) => (typeof i === "object" && "items" in i && i.items ? [{ heading: i.label, id: i.id ?? i.label }, ...i.items] : [i]));
   return (
-    <Modal sheet title={title} onClose={onDone}>
+    <Modal sheet title={title} icon={icon} onClose={onDone}>
       {top}
       <div ref={list} className={cx(s.sheet, s.lg)} role="menu" aria-label={title} data-testid={testId} onKeyDown={(e) => {
         if ((e.target as Element).matches("button[role^=menuitem]") && moveFocus(list.current!, e.key)) e.preventDefault();
@@ -168,6 +168,10 @@ export interface MenuProps {
   items: MenuItem[];
   /** On a phone: the sheet's title — what the menu is about ("Sampler 2"). None: the button's name. */
   of?: string;
+  /** …and its sign, on a round ground before it. */
+  sign?: IconName;
+  /** As wide as its button at least: a field that opens its choices. */
+  match?: boolean;
   /** On a phone: over the items, what is good to know about it. */
   top?: ReactNode;
   reveal?: string[] | null;
@@ -184,7 +188,7 @@ export interface MenuProps {
  * closes it. Keyboard: Enter / ↓ open it on the first item, ↑ ↓ Home End move, → opens a submenu, ← goes back, Esc closes
  * and returns to the button. On a tablet its items are touch-sized; on a phone it is a sheet.
  */
-export function Menu({ label, title, items, className, of, top, reveal, testId, menuTestId, context, name, disabled }: MenuProps) {
+export function Menu({ label, title, items, className, of, top, reveal, testId, menuTestId, context, name, disabled, sign, match }: MenuProps) {
   /** Opened by the user; the guide can also hold it open (`reveal`), and then outside clicks don't close it. */
   const [manual, setManual] = useState<false | "pointer" | "keys">(false);
   const device = useDevice(), phone = device === "phone";
@@ -197,7 +201,7 @@ export function Menu({ label, title, items, className, of, top, reveal, testId, 
     setManual(false);
     if (refocus) button.current?.focus({ preventScroll: true });
   };
-  const { pos, place } = usePopover(button, { open: open && !phone, onClose: close, onEscape: () => done(true), inside: "[role=menu]", hold: revealKey !== null });
+  const { pos, place } = usePopover(button, { open: open && !phone, onClose: close, onEscape: () => done(true), inside: "[role=menu]", match, hold: revealKey !== null });
   const { shown, leaving } = usePresence(open && !phone);
   useLayoutEffect(() => {
     if (revealKey !== null) place();
@@ -241,7 +245,7 @@ export function Menu({ label, title, items, className, of, top, reveal, testId, 
       >
         {label}
       </button>
-      {phone && open && <MenuSheet title={of ?? name ?? title ?? (typeof label === "string" ? label : "")} top={top} items={items} onDone={close} testId={menuTestId} />}
+      {phone && open && <MenuSheet icon={sign} title={of ?? name ?? title ?? (typeof label === "string" ? label : "")} top={top} items={items} onDone={close} testId={menuTestId} />}
       {shown && pos && createPortal(
         <MenuList key={revealKey ?? ""} items={items} pos={pos} onDone={done} testId={menuTestId} reveal={reveal ?? undefined} focus={manual === "keys" ? "first" : manual ? "list" : undefined} leaving={leaving} size={device === "tablet" ? "lg" : "md"} />,
         host ?? document.body,

@@ -228,7 +228,7 @@ test("the key: the PDF stays where it's put — another symbol picked, the Chart
   expect(await dialog.boundingBox()).toEqual(box);
   // put elsewhere, then the Chart tab and back: where it was left
   await pageNo.selectOption("0");
-  await zoom.click();
+  await key.getByRole("button", { name: "Fit width" }).click();
   await key.getByRole("tab", { name: "Chart" }).click();
   await expect(key.getByTestId("pdf-chart-preview")).toBeVisible();
   await key.getByRole("tab", { name: "PDF" }).click();

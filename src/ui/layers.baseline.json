@@ -34,7 +34,9 @@
  },
  "rawButtons": {
   "account/SignInDialog.tsx": 2,
+  "common/Group.tsx": 1,
   "common/InlineText.tsx": 2,
+  "common/LinkRow.tsx": 1,
   "common/MaterialPanel.tsx": 1,
   "common/Tiles.tsx": 2,
   "dialogs/PdfPageView.tsx": 1,
@@ -62,7 +64,7 @@
   "side/ChecksPanelView.tsx": 2,
   "side/KeyPanelView.tsx": 1,
   "side/SidePanelView.tsx": 2,
-  "stage/StageControlsView.tsx": 6,
+  "stage/StageControlsView.tsx": 3,
   "stash/StashControlsView.tsx": 1,
   "stash/StockRowView.tsx": 2,
   "status/StatusBarView.tsx": 2,

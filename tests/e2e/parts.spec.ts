@@ -1282,3 +1282,119 @@ test.describe("a finger", () => {
     await expect(less).toBeDisabled();
   });
 });
+
+
+test.describe("StatusSelect", () => {
+  test("34 high; opens every status with the current one marked; the arrows and Enter choose", async ({ page }) => {
+    const part = await openPart(page, "StatusSelect"), field = part.getByTestId("live-active");
+    expect((await sized(field))[1]).toBe(34);
+    await expect(field).toHaveAccessibleName("Статус: Вишиваю");
+    await field.focus();
+    await page.keyboard.press("Enter");
+    const menu = page.getByRole("menu");
+    await expect(menu.getByRole("menuitemradio")).toHaveCount(7);
+    await expect(menu.getByTestId("status-active")).toHaveAttribute("aria-checked", "true");
+    await expect(menu.getByTestId("status-active")).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(menu).toHaveCount(0);
+    await expect(field).toHaveAccessibleName("Статус: На паузі");
+    await expect(field).toBeFocused();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(field).toHaveAccessibleName("Статус: На паузі");
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("48 high, and a sheet with its name", async ({ page }) => {
+      const part = await openPart(page, "StatusSelect"), field = part.getByTestId("live-wish");
+      expect((await sized(field))[1]).toBe(48);
+      await field.tap();
+      await expect(page.getByRole("dialog").getByRole("heading", { name: "Статус" })).toBeVisible();
+      await page.getByTestId("status-done").tap();
+      await expect(field).toHaveAccessibleName("Статус: Завершено");
+    });
+  });
+});
+
+test.describe("Zoom", () => {
+  test("− and + by steps, off at the ends; the last one goes back to the whole; the editor's hints have the keys", async ({ page }) => {
+    const part = await openPart(page, "Zoom"), percent = part.getByTestId("live-zoom"), group = part.getByRole("group", { name: "Масштаб" }).filter({ has: page.getByTestId("live-zoom") });
+    const less = group.getByRole("button", { name: "Зменшити" }), more = group.getByRole("button", { name: "Збільшити" });
+    await less.click();
+    await expect(percent).toHaveText("25%");
+    await expect(less).toBeDisabled();
+    for (let i = 0; i < 4; i++) await more.click();
+    await expect(percent).toHaveText("400%");
+    await expect(more).toBeDisabled();
+    await group.getByRole("button").last().click();
+    await expect(percent).toHaveText("100%");
+    await expect(part.getByRole("button", { name: /\(0\)$/ })).toHaveCount(1);
+  });
+});
+
+test.describe("Facts", () => {
+  test("each name has its value for a screen reader; a name is changed where it stands", async ({ page }) => {
+    const part = await openPart(page, "Facts");
+    await expect(part.getByRole("term").filter({ hasText: "Почато" })).toBeVisible();
+    await expect(part.getByRole("definition").filter({ hasText: "22 жовтня 2026" })).toBeVisible();
+    await expect(part.getByRole("button", { name: /184/ })).toHaveCount(2);
+  });
+});
+
+test.describe("LinkRow", () => {
+  test("the whole row is a link or a button, said with what is there now", async ({ page }) => {
+    const part = await openPart(page, "LinkRow");
+    await expect(part.getByTestId("link-help")).toHaveAttribute("href", "/uk/help");
+    await expect(part.getByTestId("link-sync")).toHaveAccessibleName(/Синхронізація.*Синхронізовано, 14:20/);
+    const rows = await part.getByTestId("link-sync").evaluate((b) => [b.tagName, Math.round(b.getBoundingClientRect().height)]);
+    expect(rows[0]).toBe("BUTTON");
+    expect(rows[1]).toBeGreaterThanOrEqual(48);
+  });
+});
+
+test.describe("Group", () => {
+  test("its name folds the rows, by the mouse and the keys; closed, it says what is missing and its tools are gone", async ({ page }) => {
+    const part = await openPart(page, "Group"), floss = part.getByTestId("live-floss"), name = floss.getByRole("button", { name: /Муліне/ });
+    await expect(name).toHaveAttribute("aria-expanded", "true");
+    await expect(floss.getByRole("button", { name: "Змінити кольори…" })).toBeVisible();
+    await name.focus();
+    await page.keyboard.press("Enter");
+    await expect(name).toHaveAttribute("aria-expanded", "false");
+    await expect(name).toContainText("бракує 2");
+    await expect(floss.getByRole("button", { name: "Змінити кольори…" })).toHaveCount(0);
+    await expect(floss.getByText("Зимова сова")).not.toBeInViewport({ ratio: 0.5 });
+    await name.click();
+    await expect(floss.getByText("Зимова сова")).toBeVisible();
+    await expect(floss.getByRole("heading", { level: 2 })).toContainText("Муліне");
+  });
+});
+
+test.describe("Graph", () => {
+  test("what is pointed at says its number, the rest goes pale; the same numbers are in a table", async ({ page }) => {
+    const part = await openPart(page, "Graph"), weeks = part.getByTestId("live-weeks"), box = (await weeks.locator("svg").boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.62, box.y + box.height * 0.6);
+    await expect(weeks.getByText("3100")).toBeVisible();
+    await expect.poll(() => weeks.locator("svg path").first().evaluate((p) => getComputedStyle(p).opacity)).toBe("0.45");
+    await page.mouse.move(5, 5);
+    await expect.poll(() => weeks.locator("svg path").first().evaluate((p) => getComputedStyle(p).opacity)).toBe("1");
+    const table = weeks.getByRole("table", { name: "Хрестиків за тиждень" });
+    await expect(table.getByRole("row")).toHaveCount(7);
+    await expect(table.getByRole("row", { name: /7 груд\..*3.100/ })).toHaveCount(1);
+    await expect(part.getByTestId("live-days").getByText("увесь дизайн, 4 100", { exact: false }).first()).toBeVisible();
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("a tap says the number, the same tap puts it away", async ({ page }) => {
+      const part = await openPart(page, "Graph"), weeks = part.getByTestId("live-weeks"), svg = weeks.locator("svg");
+      const at = { x: 200, y: 120 }, said = weeks.locator("b");
+      await svg.tap({ position: at });
+      await expect(said).toBeVisible();
+      await svg.tap({ position: at });
+      await expect(said).toHaveCount(0);
+    });
+  });
+});

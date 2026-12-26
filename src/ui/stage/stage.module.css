@@ -20,47 +20,28 @@
   border-radius: 12px;
   box-shadow: var(--shadow);
 }
-.zoomRow button {
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  border-radius: 7px;
-  height: 28px;
-  min-width: 28px;
-  display: grid;
-  place-items: center;
-  font-size: 15px;
-  line-height: 1;
-}
-.zoomRow button:hover {
-  background: var(--sel);
-}
-.zoomRow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.zoomGroup {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  border: 1px solid var(--line2);
-  border-radius: 9px;
-  padding: 1px;
-}
-.zoomGroup span {
-  flex: 1;
-  min-width: 48px;
-  text-align: center;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
 .zoom .iconBtn {
   width: 32px;
   height: 32px;
   border: 1px solid var(--line2);
   border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  line-height: 1;
+}
+.zoom .iconBtn:hover {
+  background: var(--sel);
+}
+.zoomSteps {
+  flex: 1;
+}
+.zoomRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 .groupsWrap {
   position: relative;

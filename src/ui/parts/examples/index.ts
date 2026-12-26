@@ -11,13 +11,18 @@ import { ChoiceExample } from "./Choice";
 import { ChoicesExample } from "./Choices";
 import { DialogExample } from "./Dialog";
 import { DisclosureExample } from "./Disclosure";
+import { FactsExample } from "./Facts";
 import { FieldExample } from "./Field";
+import { FiguresExample } from "./Figures";
+import { GraphExample } from "./Graph";
+import { GroupExample } from "./Group";
 import { HelpLinkExample } from "./HelpLink";
 import { IconExample } from "./Icon";
 import { IconButtonExample } from "./IconButton";
 import { InlineNameExample } from "./InlineName";
 import { InlineTextExample } from "./InlineText";
 import { KeyIconExample } from "./KeyIcon";
+import { LinkRowExample } from "./LinkRow";
 import { LogoExample } from "./Logo";
 import { MatchMeterExample } from "./MatchMeter";
 import { MenuExample } from "./Menu";
@@ -32,6 +37,8 @@ import { SheetExample } from "./Sheet";
 import { SourceChipExample } from "./SourceChip";
 import { SourcePickExample } from "./SourcePick";
 import { SpinnerExample } from "./Spinner";
+import { StatusSelectExample } from "./StatusSelect";
+import { StatusSignExample } from "./StatusSign";
 import { StepperExample } from "./Stepper";
 import { StockMeterExample } from "./StockMeter";
 import { SwatchExample } from "./Swatch";
@@ -42,6 +49,7 @@ import { ToastExample } from "./Toast";
 import { TooltipExample } from "./Tooltip";
 import { TopBarExample } from "./TopBar";
 import { TreeExample } from "./Tree";
+import { ZoomExample } from "./Zoom";
 
 /** The parts shown on /dev/parts, by the canvas's name: a file here for each, all its states as on its "…-states" board. */
 export const EXAMPLES: Record<string, ComponentType> = {
@@ -57,13 +65,18 @@ export const EXAMPLES: Record<string, ComponentType> = {
   Choices: ChoicesExample,
   Dialog: DialogExample,
   Disclosure: DisclosureExample,
+  Facts: FactsExample,
   Field: FieldExample,
+  Figures: FiguresExample,
+  Graph: GraphExample,
+  Group: GroupExample,
   HelpLink: HelpLinkExample,
   Icon: IconExample,
   IconButton: IconButtonExample,
   InlineName: InlineNameExample,
   InlineText: InlineTextExample,
   KeyIcon: KeyIconExample,
+  LinkRow: LinkRowExample,
   Logo: LogoExample,
   MatchMeter: MatchMeterExample,
   Menu: MenuExample,
@@ -78,6 +91,8 @@ export const EXAMPLES: Record<string, ComponentType> = {
   SourceChip: SourceChipExample,
   SourcePick: SourcePickExample,
   Spinner: SpinnerExample,
+  StatusSelect: StatusSelectExample,
+  StatusSign: StatusSignExample,
   Stepper: StepperExample,
   StockMeter: StockMeterExample,
   Swatch: SwatchExample,
@@ -88,4 +103,5 @@ export const EXAMPLES: Record<string, ComponentType> = {
   Tooltip: TooltipExample,
   TopBar: TopBarExample,
   Tree: TreeExample,
+  Zoom: ZoomExample,
 };

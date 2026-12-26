@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Async } from "../common/Async";
+import { Facts } from "../common/Facts";
 import { ui } from "../common/widgets";
 import { EditorLink } from "../nav/EditorLink";
 import { Button, Card, Waiting } from "../kit";
@@ -28,22 +29,11 @@ export function AccountSection({ account }: { account: ReturnType<typeof useAcco
         <>
           <Card className={s.card}>
             <h2>{t("signedInAs")}</h2>
-            <dl className={s.facts}>
-              <dt>{t("email")}</dt>
-              <dd data-testid="account-email">{user.email}</dd>
-              {user.name && (
-                <>
-                  <dt>{t("name")}</dt>
-                  <dd>{user.name}</dd>
-                </>
-              )}
-              {since && (
-                <>
-                  <dt>{t("since")}</dt>
-                  <dd>{since}</dd>
-                </>
-              )}
-            </dl>
+            <Facts rows={[
+              { icon: "mail", label: t("email"), value: <span data-testid="account-email">{user.email}</span> },
+              !!user.name && { icon: "me", label: t("name"), value: user.name },
+              !!since && { icon: "cal", label: t("since"), value: <b>{since}</b> },
+            ]} />
           </Card>
           <Async data={usage} failed={usageFailed} onRetry={retryUsage} errorTitle={t("usageFailed")} className={s.cards}
             waiting={<div className={s.cards}><Waiting className={s.waitUsage} /><Waiting className={s.waitPlan} /></div>}>

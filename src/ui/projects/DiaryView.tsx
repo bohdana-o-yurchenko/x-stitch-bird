@@ -3,11 +3,12 @@
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { today, type HistoryDay } from "@/core/projects/progress";
+import type { Status } from "@/core/projects/projects";
 import { HelpLink } from "../common/HelpLink";
 import { DeleteButton } from "../common/widgets";
 import { DateField } from "../common/DateField";
+import { StatusSign } from "../common/StatusSign";
 import s from "./diary.module.css";
-import { projectStyles as shared } from "../common/projectStyles";
 import { buttonClass, Card, formatDate, formatNumber, IconButton, Menu } from "../kit";
 import { percent } from "./progressFormat";
 import type { DiaryRow } from "./useDiary";
@@ -74,7 +75,7 @@ export function DiaryView({ canEdit, daysCount, rows, dating, labelOf, keyOf, di
                   onClose={() => onDating(null)}
                   onChange={(v) => v !== r.day && v <= today() && onRedate(r, v)} />
               ) : <span className={s.dayDate}>{date(r.day)}</span>}
-              <span className={s.eventName}><span className={shared.statusDot} data-status={status} aria-hidden />{label}</span>
+              <span className={s.eventName}>{r.kind !== "created" && <StatusSign status={r.status as Status} />}{label}</span>
               {/* the day it was made stays as it was; a status change can be put right or taken out (switching to try
                   things out leaves many); a start known only by its time too; a finish only put right (My stats) */}
               {canEdit && r.kind !== "created" && (

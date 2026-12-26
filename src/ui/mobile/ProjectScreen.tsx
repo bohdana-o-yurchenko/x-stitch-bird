@@ -3,12 +3,13 @@
 import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toBuyFor } from "@/core/projects/plan";
-import { STATUSES, type Project, type Status } from "@/core/projects/projects";
+import type { Project } from "@/core/projects/projects";
 import type { Extra } from "@/core/projects/extras";
 import { Link } from "@/i18n/navigation";
 import { Async } from "../common/Async";
 import { ColourCell } from "../common/ColourCell";
-import { Button, Card, Check, Disclosure, formatDate, formatNumber, Meter, Placeholder, Preview, Select, Stepper, Tabs, Tag, TextField } from "../kit";
+import { StatusSelect } from "../common/StatusSelect";
+import { Button, Card, Check, Disclosure, formatDate, formatNumber, Meter, Placeholder, Preview, Stepper, Tabs, Tag, TextField } from "../kit";
 import { Celebration } from "../projects/Celebration";
 import { ProjectMenuSection } from "../projects/ProjectMenuSection";
 import { percent, useProgressOf } from "../projects/useProgress";
@@ -47,11 +48,9 @@ export function ProjectView({ id, embedded }: { id: string; embedded?: boolean }
       <Preview src={pic.src} ratio="4 / 3" fit="contain" className={s.cover} testId="project-picture" />
       <h1 className={s.projectName} data-testid="project-name">{p.name}</h1>
       {p.maker && <p className={s.maker}>{p.maker}</p>}
-      <div className={s.statusRow}>
-        <Select size="lg" label={t("status")} value={p.status} disabled={!canEdit} onChange={(v: Status) => v !== p.status && setStatus(v)} testId="project-status"
-          options={STATUSES.map((st) => ({ value: st, label: t(`status_${st}`) }))} />
+      <StatusSelect ground value={p.status} onChange={canEdit ? setStatus : undefined} testId="project-status">
         <ProjectMenuSection project={p} canEdit={canEdit} onNotice={setNotice} onDeleted={() => history.back()} lib={lib} patterns={patterns} />
-      </div>
+      </StatusSelect>
       {p.status === "active" || p.status === "paused" || p.status === "done" ? <Progress p={p} canEdit={canEdit} /> : null}
       {ctx && (ctx.pp.extras.length > 0 || ctx.canEdit) && <ToGet p={p} extras={ctx.pp.extras} canEdit={ctx.canEdit} />}
       <Materials p={p} toGet={toGet} buyCount={buyCount} toBuy={ctx ? toBuyFor(ctx.pp) : null} />

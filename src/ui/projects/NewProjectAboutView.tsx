@@ -2,15 +2,16 @@
 
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { isStarted, STATUSES, type Category } from "@/core/projects/projects";
+import { isStarted, type Category } from "@/core/projects/projects";
 import { today } from "@/core/projects/progress";
 import { NAME } from "@/core/text/limits";
 import { SourcePick } from "../common/SourcePick";
+import { StatusSelect } from "../common/StatusSelect";
 import { BrandField } from "../common/BrandField";
 import { CountSelect } from "../common/base";
 import { DateField } from "../common/DateField";
-import { cx, ui } from "../common/widgets";
-import { Button, buttonClass, Card, Field, formatDate, formatNumber, Menu, Notice, NumberField, TextField } from "../kit";
+import { ui } from "../common/widgets";
+import { Button, Card, Field, formatDate, formatNumber, Notice, NumberField, TextField } from "../kit";
 import { ColourRows } from "./ColourRows";
 import type { NewProjectVM } from "./useNewProject";
 import { projectStyles as shared } from "../common/projectStyles";
@@ -47,12 +48,7 @@ export function NewProjectAboutView({ makers, picture, fabricPicker, picked, att
     <div className={s.np}>
       <aside className={s.npSide}>
         {picture}
-        <div className={shared.statusPick}>
-          <Menu className={cx(buttonClass(), shared.statusBtn)} title={t("status")} testId="new-status"
-            label={<><span className={shared.statusDot} data-status={status} aria-hidden /><span>{t(`status_${status}`)}</span><span className={shared.statusCaret} aria-hidden>▾</span></>}
-            items={STATUSES.map((st) => ({ label: t(`status_${st}`), checked: status === st, testId: `new-${st}`, onClick: () => setStatus(st) }))} />
-          <p className={shared.statusHint}>{t(`statusHint_${status}`)}</p>
-        </div>
+        <StatusSelect say value={status} onChange={setStatus} testId="new-status" itemTestId="new" />
         {/* started, without a progress file to say when: the dates */}
         {isStarted(status) && !imported && (
           <div className={s.npDates}>

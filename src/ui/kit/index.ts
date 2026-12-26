@@ -9,7 +9,7 @@ export { Button, buttonClass, type ButtonVariant, type ButtonSize } from "./Butt
 export { IconButton, iconButtonClass, iconsInRowClass, type IconButtonVariant } from "./IconButton";
 export { Spinner, Waiting } from "./Spinner";
 export { Field } from "./Field";
-export { type ControlSize } from "./control";
+export { frameClass, type ControlSize } from "./control";
 export { Select, type SelectOption } from "./Select";
 export { TextField, SearchField, TextArea } from "./TextField";
 export { NumberField } from "./NumberField";

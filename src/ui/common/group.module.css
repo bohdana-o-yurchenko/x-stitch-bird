@@ -1,0 +1,107 @@
+/* A heading that folds its rows (Group.tsx) */
+.head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--control-md);
+}
+.name {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font: var(--type-group);
+  letter-spacing: var(--track-group);
+}
+.button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+/* anywhere on the line */
+.button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+}
+.button:focus-visible {
+  outline: 0;
+}
+.button:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.button:active {
+  opacity: 0.7;
+}
+.sign {
+  flex: none;
+  display: inline-flex;
+  color: var(--accent);
+}
+.count,
+.info,
+.hint {
+  color: var(--muted);
+  font-weight: 400;
+}
+.info,
+.hint {
+  min-width: 0;
+  font: var(--type-note);
+  letter-spacing: 0;
+}
+.arrow {
+  flex: none;
+  color: var(--muted);
+  transition: transform var(--dur-base) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.button[aria-expanded="true"] .arrow {
+  transform: rotate(180deg);
+}
+.button:hover .arrow {
+  color: var(--ink);
+}
+.tools {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-left: auto;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .head {
+  min-height: var(--control-lg);
+}
+
+/* a list of designs or projects: names on the left, rows beside them */
+@media (min-width: 1041px) {
+  .beside {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
+  }
+  .beside > .head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0 12px;
+    padding-top: 21px;
+  }
+  .beside .hint {
+    flex-basis: 100%;
+    padding-left: 26px;
+  }
+}

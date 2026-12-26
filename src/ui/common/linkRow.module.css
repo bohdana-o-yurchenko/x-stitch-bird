@@ -1,0 +1,96 @@
+/* A row that leads somewhere, or a picture with its one button (LinkRow.tsx) */
+.row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font: var(--type-body);
+  text-align: left;
+  text-decoration: none;
+}
+.leads {
+  gap: 14px;
+}
+.leads::before {
+  content: "";
+  position: absolute;
+  inset: 1px -12px;
+  z-index: -1;
+  border-radius: var(--radius-float);
+  background: var(--soft);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.leads:hover::before {
+  opacity: 1;
+}
+.leads:active::before {
+  background: color-mix(in srgb, var(--ink) 17%, transparent);
+  opacity: 1;
+  transition-duration: 0s;
+}
+/* the line between two: over the lower one, on its words when there is a picture */
+.row + .row::after,
+li + li > .row::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--l1);
+}
+.pictured + .pictured::after,
+li + li > .pictured::after {
+  left: 68px;
+}
+.sign {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sel);
+  color: var(--accent);
+}
+.sign svg {
+  width: 20px;
+  height: 20px;
+}
+.words {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.words small {
+  display: block;
+  color: var(--muted);
+  font: var(--type-note);
+}
+.words .bad {
+  color: var(--danger);
+}
+.go {
+  display: inline-flex;
+  color: var(--muted);
+}
+.pictured {
+  min-height: 64px;
+  padding: 6px 0;
+}
+.picture {
+  flex: none;
+  width: 52px;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .sign {
+  width: 40px;
+  height: 40px;
+}

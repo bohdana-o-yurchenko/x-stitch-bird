@@ -13,10 +13,6 @@
 .spacer {
   flex: 1;
 }
-.fit {
-  min-width: 52px;
-  font-variant-numeric: tabular-nums;
-}
 .scroller {
   height: min(60vh, 640px);
   overflow: auto;

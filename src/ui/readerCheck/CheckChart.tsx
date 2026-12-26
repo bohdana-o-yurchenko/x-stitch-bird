@@ -8,7 +8,7 @@ import { renderChartImage } from "@/render/exportChart";
 import { defaultCanvasTheme } from "@/render/theme";
 import { cx } from "../common/widgets";
 import s from "./check.module.css";
-import { Button } from "../kit";
+import { Zoom } from "../common/Zoom";
 
 /** Pixels per cell the chart is drawn at; shown scaled. */
 const CELL = 18;
@@ -70,9 +70,7 @@ export function CheckChart({ suite, marks, selected, onSelect, lang }: { suite: 
         <span className={s.chartTitle}>{t("chart")}</span>
         <span className={s.chartNote}>{t(`kinds.${suite.kind}.numbers`)}</span>
         <span className={s.grow} />
-        <Button size="sm" onClick={() => step(-1)} aria-label={t("zoomOut")} title={t("zoomOut")}>−</Button>
-        <Button size="sm" onClick={() => step(1)} aria-label={t("zoomIn")} title={t("zoomIn")}>+</Button>
-        <Button size="sm" className={cx(zoom === null && s.on)} onClick={() => setZoom(null)}>{t("fit")}</Button>
+        <Zoom percent={k * 100} min={k <= ZOOMS[0]!} max={k >= ZOOMS.at(-1)!} onOut={() => step(-1)} onIn={() => step(1)} onFit={() => setZoom(null)} />
       </div>
       <div ref={box} className={s.chartBox} data-testid="check-chart">
         <div className={s.chartInner} style={{ width: W * k, height: H * k }}>

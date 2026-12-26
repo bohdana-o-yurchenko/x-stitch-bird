@@ -6,7 +6,8 @@ import type { SampleBox } from "@/core/formats/pdfChart/read";
 import { renderPdfPage } from "@/platform/pdf";
 
 import s from "./pdfViewer.module.css";
-import { AsyncView, Button, IconButton, Select, Waiting } from "../kit";
+import { Zoom } from "../common/Zoom";
+import { AsyncView, IconButton, Select, Waiting } from "../kit";
 
 /** Long side of a drawn page: sharp enough to read a key's small print zoomed in. */
 const SIDE = 2600;
@@ -98,9 +99,7 @@ export function PdfViewer({ file, sizes, start, focus, row, kept, onLeave }: {
         </Select>
         <IconButton icon="right" size="sm" label={t("pageNext")} disabled={page >= pages - 1} onClick={() => setPage(page + 1)} />
         <span className={s.spacer} />
-        <Button size="sm" aria-label={t("zoomOut")} title={t("zoomOut")} disabled={zoom === ZOOMS[0]} onClick={() => step(-1)}>−</Button>
-        <Button size="sm" className={s.fit} title={t("zoomFit")} onClick={() => setZoom(1)} testId="pdf-viewer-zoom">{Math.round(zoom * 100)}%</Button>
-        <Button size="sm" aria-label={t("zoomIn")} title={t("zoomIn")} disabled={zoom === ZOOMS[ZOOMS.length - 1]} onClick={() => step(1)}>+</Button>
+        <Zoom percent={zoom * 100} min={zoom === ZOOMS[0]} max={zoom === ZOOMS.at(-1)} fit="width" onOut={() => step(-1)} onIn={() => step(1)} onFit={() => setZoom(1)} testId="pdf-viewer-zoom" />
       </div>
       <div className={s.scroller} ref={scroller} onScroll={keep}>
         <div className={s.sheet} style={{ width: `${zoom * 100}%`, aspectRatio: `${size.w} / ${size.h}` }}>

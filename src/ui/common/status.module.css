@@ -1,0 +1,80 @@
+/* A project's status: its sign (StatusSign.tsx) and the field that changes it (StatusSelect.tsx). */
+.sign {
+  flex: none;
+  display: inline-flex;
+}
+.status {
+  min-width: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--control-md);
+}
+.field {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+.word {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.caret {
+  color: var(--muted);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.field[aria-expanded="true"] .caret {
+  transform: rotate(180deg);
+}
+.still {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-weight: 600;
+}
+.say {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font: var(--type-note);
+}
+/* on a project's page: the one strong tint there */
+.ground {
+  --muted: var(--muted-on-sel);
+  --field: var(--bg);
+  margin-inline: var(--block-out, 0);
+  padding: 12px;
+  border-radius: var(--radius-ground);
+  background: var(--sel);
+}
+.ground .field {
+  font-weight: 600;
+}
+.ground .sign {
+  color: var(--accent);
+}
+/* ★ in focus: on the page's colour, as the field beside it */
+.ground .row > [aria-pressed="true"][aria-pressed="true"][aria-pressed="true"] {
+  --b: var(--bg);
+}
+.ground .say {
+  margin-top: 10px;
+}
+.ground .say b {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink);
+  font: var(--type-body);
+  font-weight: 600;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .row {
+  gap: 8px;
+}

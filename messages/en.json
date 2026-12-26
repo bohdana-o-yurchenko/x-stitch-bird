@@ -1577,9 +1577,6 @@
     "pageOf": "Page {page} of {pages}",
     "pagePrev": "Previous page",
     "pageNext": "Next page",
-    "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out",
-    "zoomFit": "Fit the width",
     "pageFailed": "This page can’t be shown."
   },
   "readerCheck": {
@@ -1627,9 +1624,6 @@
     "accountDown": "Your checks can't be reached in your account right now, so this page keeps them in this browser — they move into the account once it can be reached.",
     "accountFull": "Your account already keeps 30 checks — delete one you don't need to save this one.",
     "chart": "Chart",
-    "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out",
-    "fit": "Fit",
     "wholeFile": "whole file",
     "shouldBeMissing": "should be missing",
     "inFile": "In the file:",
@@ -2915,7 +2909,13 @@
     "subClear": "Clear the filters",
     "subSumShort": "Stitch with {colour} — {have} in stash, still short {short}",
     "subSumAll": "Stitch with {colour} — {have} in stash",
-    "subSumNone": "Stitch with {colour} — none in stash, {short} to buy"
+    "subSumNone": "Stitch with {colour} — none in stash, {short} to buy",
+    "chartWhole": "the whole design, {n}",
+    "chartDaily": "That day",
+    "chartTotal": "Altogether",
+    "chartWhen": "When",
+    "chartReady": "Ready {day}",
+    "statusHint_kittingPlaced": "Gathering materials: the stash is set aside, what's missing is on the shopping list."
   },
   "toastsPage": {
     "undo": "Undo",
@@ -2968,7 +2968,14 @@
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
     "today": "Today",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "zoom": {
+      "label": "Zoom",
+      "out": "Zoom out",
+      "in": "Zoom in",
+      "fit": "Fit to screen",
+      "width": "Fit width"
+    }
   },
   "prices": {
     "toBuyLabel": "To buy",

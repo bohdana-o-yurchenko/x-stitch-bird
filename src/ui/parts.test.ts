@@ -10,6 +10,9 @@ import parts from "./parts.json";
 import { EXAMPLES } from "./parts/examples";
 import { posed } from "./parts/poses";
 
+// a part that leads somewhere has the app's link, which asks for Next's router: not here
+vi.mock("@/i18n/navigation", () => ({ Link: "a", useRouter: () => ({}), usePathname: () => "/", EDITOR: "/editor" }));
+
 const SRC = join(__dirname, "..");
 const PAGE = "app/[locale]/dev/parts/page.dev.tsx";
 /** Used by one page only: built by that page's lane (the map, part 5), with the editor and its chart. */

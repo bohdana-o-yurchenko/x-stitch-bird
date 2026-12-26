@@ -68,20 +68,6 @@
   text-overflow: ellipsis;
   min-width: 0;
 }
-.facts {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 6px 18px;
-  margin: 0;
-  font-size: 14px;
-}
-.facts dt {
-  color: var(--muted);
-}
-.facts dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
 /* the account against its limits: teal while there's room, amber from 80 %, red when full */
 .meterWarn {
   color: var(--ink) !important;

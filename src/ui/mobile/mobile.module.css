@@ -145,14 +145,6 @@
   margin: -8px 0 0;
   color: var(--muted);
 }
-.statusRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-touch);
-}
-.statusRow > :first-child {
-  flex: 1;
-}
 .bar {
   height: 10px;
   border-radius: 99px;
@@ -285,19 +277,6 @@
 }
 
 /* account */
-.facts {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 6px 14px;
-  margin: 0 0 var(--space-touch);
-}
-.facts dt {
-  color: var(--muted);
-}
-.facts dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
 
 /* the account's space and plan cards while they come: as tall as they are at each width */
 .waitUsage { height: 239px; }

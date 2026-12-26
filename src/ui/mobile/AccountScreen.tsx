@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Async } from "../common/Async";
+import { Facts } from "../common/Facts";
 import { Modal } from "../common/widgets";
 import { Button, Card, Waiting } from "../kit";
 import { APP_VERSION } from "../dialogs/ChangelogDialog";
@@ -37,11 +38,11 @@ export function AccountScreen() {
     <section className={s.screen} data-testid="account-page">
       {user && (
         <Card title={t("signedInAs")}>
-          <dl className={s.facts}>
-            <dt>{t("email")}</dt><dd data-testid="account-email">{user.email}</dd>
-            {user.name && <><dt>{t("name")}</dt><dd>{user.name}</dd></>}
-            {a.since && <><dt>{t("since")}</dt><dd>{a.since}</dd></>}
-          </dl>
+          <Facts rows={[
+            { icon: "mail", label: t("email"), value: <span data-testid="account-email">{user.email}</span> },
+            !!user.name && { icon: "me", label: t("name"), value: user.name },
+            !!a.since && { icon: "cal", label: t("since"), value: <b>{a.since}</b> },
+          ]} />
           <Button size="lg" onClick={out.ask} testId="sign-out">{tm("signOut")}</Button>
         </Card>
       )}

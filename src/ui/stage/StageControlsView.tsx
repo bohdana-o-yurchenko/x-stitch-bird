@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ChartView } from "@/render/chart";
 import { HelpLink } from "../common/HelpLink";
 import { cx } from "../common/widgets";
+import { Zoom } from "../common/Zoom";
 import { Button, Check, Icon, IconButton, Popover, Tabs } from "../kit";
 import s from "./stage.module.css";
 import type { GroupsToggleVM } from "./useGroupsToggle";
@@ -64,7 +65,6 @@ export function UnderlayEditToggleView({ editing, toggle }: Omit<ReturnType<type
 }
 
 export function ZoomControlsView({ zoom, zoomOut, zoomIn, fit, viewSwitch, editToggle, groups }: ReturnType<typeof useZoomControls> & { viewSwitch: ReactNode; editToggle: ReactNode; groups: ReactNode }) {
-  const t = useTranslations("tools");
   return (
     <div className={s.zoom}>
       {viewSwitch}
@@ -72,14 +72,7 @@ export function ZoomControlsView({ zoom, zoomOut, zoomIn, fit, viewSwitch, editT
         {/* on the far side from "fit", so the two aren't mixed up */}
         {editToggle}
         {groups}
-        <div className={s.zoomGroup}>
-          <button type="button" title={t("zoomOut")} aria-label={t("zoomOut")} onClick={zoomOut}>−</button>
-          <span>{Math.round((zoom / 12) * 100)}%</span>
-          <button type="button" title={t("zoomIn")} aria-label={t("zoomIn")} onClick={zoomIn}>+</button>
-        </div>
-        <button type="button" className={s.iconBtn} title={t("fit")} aria-label={t("fit")} onClick={fit}>
-          <Icon name="fit" />
-        </button>
+        <Zoom keys className={s.zoomSteps} percent={(zoom / 12) * 100} onOut={zoomOut} onIn={zoomIn} onFit={fit} />
       </div>
     </div>
   );
