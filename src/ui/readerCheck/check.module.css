@@ -154,9 +154,6 @@
   width: 200px;
   color: var(--ink);
 }
-.download {
-  font-weight: 600;
-}
 .progress {
   display: flex;
   align-items: center;
@@ -430,30 +427,6 @@
   justify-content: center;
   padding: 8px 10px;
   font-weight: 600;
-}
-.okBtn {
-  color: var(--good);
-}
-.okBtn:hover {
-  background: var(--good-bg);
-}
-.okOn,
-.okOn:hover {
-  background: var(--good);
-  border-color: var(--good);
-  color: #fff;
-}
-.badBtn {
-  color: var(--bad);
-}
-.badBtn:hover {
-  background: var(--bad-bg);
-}
-.badOn,
-.badOn:hover {
-  background: var(--bad);
-  border-color: var(--bad);
-  color: #fff;
 }
 .noteRow {
   display: flex;

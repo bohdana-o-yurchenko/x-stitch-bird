@@ -35,7 +35,7 @@ export function AccountSkeleton() {
   return (
     <span className={s.skeleton} aria-hidden="true" data-testid="account-skeleton">
       <Skeleton shape="circle" className={s.skeletonAvatar} />
-      <span className={cx(buttonClass({ variant: "ghost" }), s.skeletonSignIn)}>{t("signIn")}</span>
+      <span className={cx(buttonClass(), s.skeletonSignIn)}>{t("signIn")}</span>
     </span>
   );
 }
@@ -73,7 +73,7 @@ export function AccountMenu({ user, signInOpen, setSignInOpen, onSignedIn, befor
   if (!user)
     return (
       <>
-        <Button variant="ghost" testId="sign-in" onClick={() => setSignInOpen(true)}>{t("signIn")}</Button>
+        <Button testId="sign-in" onClick={() => setSignInOpen(true)}>{t("signIn")}</Button>
         {signInOpen && <SignInDialog onClose={() => setSignInOpen(false)} onSignedIn={onSignedIn} returnTo={returnTo} />}
       </>
     );

@@ -39,14 +39,14 @@ export function BuyActionsView({ unit, one, listed, coming, onReceive, onCancel,
         <span className={s.actionsLine}>
           <Tag tone="accent"><Icon name="truck" size="sm" />{Object.entries(coming.ordered ?? {}).map(([k, v]) => tp(`unit_${k}`, { n: v })).join(" + ")}</Tag>
           <Button size="sm" onClick={onReceive}>{tp("received")}</Button>
-          <Button variant="ghost" size="sm" onClick={onCancel}>{tp("cancelOrder")}</Button>
+          <Button size="sm" onClick={onCancel}>{tp("cancelOrder")}</Button>
         </span>
       )}
       <span className={s.actionsLine}>
         {listed
-          ? <Button variant="ghost" size="sm" onClick={onUnlist} testId="unlist"><Icon name="unlist" size="sm" />{t("removeFromList")}</Button>
-          : <Button variant="ghost" size="sm" onClick={onList} testId="list"><Icon name="list" size="sm" />{t("addToList")}</Button>}
-        <Button variant="ghost" size="sm" onClick={onOrderOne} testId="ordered-one"><Icon name="cart" size="sm" />{t("orderedOne", { what: tp(`unit_${unit}`, { n: one }) })}</Button>
+          ? <Button icon="unlist" size="sm" onClick={onUnlist} testId="unlist">{t("removeFromList")}</Button>
+          : <Button icon="list" size="sm" onClick={onList} testId="list">{t("addToList")}</Button>}
+        <Button icon="cart" size="sm" onClick={onOrderOne} testId="ordered-one">{t("orderedOne", { what: tp(`unit_${unit}`, { n: one }) })}</Button>
       </span>
     </div>
   );

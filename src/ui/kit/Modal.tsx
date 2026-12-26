@@ -171,7 +171,7 @@ export function Modal({ title, narrow, wide, full, sheet, children, buttons, foo
             {(buttons ?? []).map((b) => (
               <Button
                 key={b.label}
-                variant={b.danger ? "danger" : b.primary ? "primary" : "default"}
+                variant={b.danger ? "danger" : b.primary ? "primary" : undefined}
                 size={sheet ? "lg" : undefined}
                 autoFocus={b.danger}
                 disabled={b.disabled || (pending !== null && pending !== b.label)}

@@ -1,83 +1,132 @@
-/* Buttons (B64): every button of the app is one of these. */
+/*
+ * The one button (Button.tsx): a soft shape that recedes, and one that doesn't. --b is its ground; under the pointer ink is
+ * mixed into it, 9 %, pressed 17 %. A ground or a chosen row under it gives another --surface2.
+ */
 .btn {
-  border: 1px solid var(--line2);
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 6px 10px;
+  --b: var(--surface2);
+  position: relative;
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 8px;
+  height: var(--control-md);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: var(--b);
+  color: var(--ink);
+  font: var(--type-body);
+  font-weight: 550;
   white-space: nowrap;
-  line-height: 1.1;
-}
-/* a link that looks like a button: coloured like a button (they inherit), no underline; .primary still wins */
-.btn:where(a) {
-  color: inherit;
   text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 .btn:hover {
-  background: var(--sel);
+  background: color-mix(in srgb, var(--ink) 9%, var(--b));
+}
+.btn:active {
+  background: color-mix(in srgb, var(--ink) 17%, var(--b));
+  transform: scale(0.985);
+  transition-duration: 0s;
 }
 .btn:disabled {
+  background: var(--b);
+  transform: none;
   opacity: 0.45;
   cursor: default;
 }
+.sm {
+  height: var(--control-sm);
+  padding: 0 11px;
+  border-radius: var(--radius-btn-sm);
+  font: var(--type-control);
+}
+.lg {
+  height: var(--control-lg);
+  padding: 0 18px;
+  border-radius: var(--radius-ground);
+  font-size: 16px;
+}
+.wide {
+  width: 100%;
+}
 .primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  --b: var(--accent);
   color: var(--on-accent);
 }
-.primary:hover {
-  background: var(--accent);
-  filter: brightness(1.07);
-}
-.ghost {
-  border-color: transparent;
-  background: transparent;
-}
-.sm {
-  padding: 3px 8px;
-  font-size: 12.5px;
-  border-radius: var(--radius-sm);
-}
-/* quietly tinted: what was on its way has come */
-.soft,
-.soft:hover {
-  background: color-mix(in srgb, var(--accent2) 14%, var(--surface));
-  border-color: transparent;
-  color: var(--accent2);
-}
-.soft:hover {
-  filter: brightness(0.96);
-}
-/* the confirming button of a delete */
-.danger,
-.danger:hover {
-  background: var(--danger);
-  border-color: var(--danger);
+.danger {
+  --b: var(--danger);
   color: var(--on-danger);
 }
-.danger:hover {
-  filter: brightness(1.08);
-}
-/* a text button that deletes: red text and bin, red tint on hover */
-.dangerText {
+/* red words on a ground that darkens take ink too: they stay 4.5 : 1 */
+.dangerText,
+.bad {
   color: var(--danger);
-  gap: 5px;
 }
-.dangerText:hover {
-  background: var(--danger-bg);
+.dangerText:hover:not(:disabled),
+.bad:hover:not(:disabled) {
+  color: color-mix(in srgb, var(--ink) 15%, var(--danger));
 }
-/* "on" (a toggle that is pressed) */
-.btn.on {
-  background: var(--chosen);
-  border-color: var(--chosen);
-  color: var(--on-chosen);
+.dangerText:active:not(:disabled),
+.bad:active:not(:disabled) {
+  color: color-mix(in srgb, var(--ink) 45%, var(--danger));
 }
-.busy {
+/* an answer: on the page's colour, the one given in its own tint and line */
+.good,
+.bad {
+  --b: var(--bg);
+}
+.good {
+  color: var(--success);
+}
+.good[aria-pressed="true"] {
+  --b: color-mix(in srgb, var(--success) 16%, var(--bg));
+  box-shadow: inset 0 0 0 1.5px var(--success);
+}
+.bad[aria-pressed="true"] {
+  --b: color-mix(in srgb, var(--danger) 14%, var(--bg));
+  box-shadow: inset 0 0 0 1.5px var(--danger);
+}
+.bare {
+  --b: transparent;
+}
+/* a toggle that is on; a menu that is open */
+.btn[aria-pressed="true"]:not(.good, .bad) {
+  --b: var(--sel);
+}
+.btn[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--ink) 9%, var(--b));
+}
+
+.label {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+.busy:disabled {
+  opacity: 1;
+}
+.busy .label {
+  opacity: 0;
+}
+.wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* on touch a smaller one is still pressed within 48 px */
+:global(html:is([data-form="phone"], [data-form="tablet"])) .btn:not(.lg)::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .btn.sm::before {
+  inset: -9px;
 }
 
 /* —— icon buttons —— */
@@ -227,13 +276,6 @@
   color: var(--ink);
 }
 
-/* lg: a touch target — 48 px (phones and tablets) */
-.lg {
-  min-height: var(--control-lg);
-  padding: 0 20px;
-  font-size: 16px;
-  justify-content: center;
-}
 .lgIcon {
   min-width: var(--control-lg);
   min-height: var(--control-lg);

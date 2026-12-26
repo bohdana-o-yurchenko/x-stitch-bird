@@ -10,7 +10,7 @@ export function LiveBarView({ taking, nudge, takeOver }: Omit<LiveBarVM, "shown"
   const t = useTranslations("live");
   return (
     <div key={nudge} className={cx(s.liveBar, nudge > 0 && s.liveNudge)} role="status" aria-live="polite" data-testid="live-bar">
-      {taking ? <Spinner size="md" className={s.spinner} /> : <span className={s.liveIcon}><Icon name="pencil" /></span>}
+      {taking ? <Spinner size="sm" className={s.spinner} /> : <span className={s.liveIcon}><Icon name="pencil" /></span>}
       <span className={s.liveText}>
         <b>{t(taking ? "takingOverTitle" : "followingTitle")}</b>
         <span>{t(taking ? "takingOver" : "following")}</span>

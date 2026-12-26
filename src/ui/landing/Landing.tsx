@@ -55,8 +55,8 @@ export function Landing({ locale }: { locale: string }) {
             </Link>
           ))}
         </nav>
-        <Link href="/help" className={buttonClass({ variant: "ghost" })}>{t("help")}</Link>
-        <Link href="/start?sign-in=1" className={buttonClass({ variant: "ghost" })} prefetch={false} data-testid="landing-sign-in">{t("signIn")}</Link>
+        <Link href="/help" className={buttonClass()}>{t("help")}</Link>
+        <Link href="/start?sign-in=1" className={buttonClass()} prefetch={false} data-testid="landing-sign-in">{t("signIn")}</Link>
       </header>
 
       <main>

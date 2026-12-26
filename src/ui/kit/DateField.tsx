@@ -161,7 +161,7 @@ export function Calendar({ value, onChange, min, max, locale, texts, autoFocus, 
         ))}
       </div>
       <div className={s.foot}>
-        <Button variant="ghost" size="sm" disabled={out(today)} onClick={() => { go(today, false); onChange(today); }} testId="calendar-today">
+        <Button size="sm" disabled={out(today)} onClick={() => { go(today, false); onChange(today); }} testId="calendar-today">
           {texts.today}
         </Button>
       </div>

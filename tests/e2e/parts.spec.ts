@@ -57,7 +57,7 @@ test.describe("the page of parts", () => {
 
   test("a posed state looks as the real one", async ({ page }) => {
     const part = await openPart(page, "Button");
-    const normal = shown(part, "Default", "Normal").getByRole("button"), posed = (state: string) => shown(part, "Default", state).getByRole("button");
+    const normal = shown(part, "Primary", "Normal").getByRole("button"), posed = (state: string) => shown(part, "Primary", state).getByRole("button");
     const ground = (state = normal) => state.evaluate((el) => getComputedStyle(el).backgroundColor);
     const ring = (state = normal) => state.evaluate((el) => getComputedStyle(el).outlineStyle);
     const [still, hovered, focused] = [await ground(), await ground(posed("Hover")), await ring(posed("Focus"))];
@@ -74,6 +74,61 @@ test.describe("the page of parts", () => {
 
 /** Its width and height, whole pixels. */
 const sized = async (el: Locator) => el.evaluate((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+
+test.describe("Button", () => {
+  const button = (part: Locator, row: string, state = "Normal") => shown(part, row, state).getByRole("button");
+
+  test("is 34 high, 30 small; busy it keeps its width, waits and keeps its name", async ({ page }) => {
+    const part = await openPart(page, "Button");
+    expect((await sized(button(part, "Primary")))[1]).toBe(34);
+    expect((await sized(button(part, "Small")))[1]).toBe(30);
+    const busy = button(part, "Primary", "Busy");
+    expect(await sized(busy)).toEqual(await sized(button(part, "Primary")));
+    await expect(busy).toBeDisabled();
+    await expect(busy).toHaveAttribute("aria-busy", "true");
+    await expect(busy).toHaveAccessibleName("Зберегти");
+    await expect(button(part, "Primary", "Disabled")).toBeDisabled();
+  });
+
+  test("a ring of the accent 2 px away for the keyboard, none for the mouse", async ({ page }) => {
+    const part = await openPart(page, "Button");
+    const b = button(part, "Primary");
+    const ring = () => b.evaluate((el) => { const c = getComputedStyle(el); return `${c.outlineStyle} ${c.outlineWidth} ${c.outlineOffset}`; });
+    await b.click();
+    expect(await ring()).toMatch(/^none/);
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(b).toBeFocused();
+    expect(await ring()).toBe("solid 2px 2px");
+  });
+
+  test("an answer says it is the one given", async ({ page }) => {
+    const part = await openPart(page, "Button");
+    await expect(button(part, "Good, chosen")).toHaveAttribute("aria-pressed", "true");
+    await expect(button(part, "Good")).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("is 48 high, 16 px words; a smaller one is pressed within 48 too", async ({ page }) => {
+      const part = await openPart(page, "Button");
+      expect((await sized(button(part, "Primary")))[1]).toBe(48);
+      expect(await button(part, "Primary").evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
+      const small = button(part, "Small");
+      await small.scrollIntoViewIfNeeded();
+      const box = (await small.boundingBox())!;
+      expect(await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest("button")?.textContent, [box.x + box.width / 2, box.y - 8])).toBe("Зберегти");
+    });
+  });
+});
+
+test("Spinner: 18 in a control, 32 for a long wait, which it says", async ({ page }) => {
+  const part = await openPart(page, "Spinner");
+  // measured unturned: a turning ring's box is wider than itself
+  const size = (el: Locator) => el.evaluate((e: HTMLElement) => e.offsetWidth);
+  expect([await size(part.locator('[data-state="In a button"] span[aria-hidden]')), await size(part.getByRole("status"))]).toEqual([18, 32]);
+  await expect(part.getByRole("status")).toHaveAccessibleName("Завантаження…");
+});
 
 test.describe("Icon", () => {
   const sizes = async (page: Page) => {

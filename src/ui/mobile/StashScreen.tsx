@@ -109,7 +109,7 @@ function Filters({ inv, stitching }: { inv: Inv; stitching: boolean }) {
           {STASH_FILTERS.filter((f) => f === "in" || inv.stash.level !== "none").map((f) => <Chip key={f} size="lg" pressed={inv.stashFilter === f} onClick={() => inv.setStashFilter(inv.stashFilter === f ? null : f)} testId={`stash-${f}`}>{ts(`filter_${f}`)}</Chip>)}
         </div>
       )}
-      <Button size="lg" variant="ghost" onClick={inv.clearFilters}>{t("clearFilters")}</Button>
+      <Button size="lg" onClick={inv.clearFilters}>{t("clearFilters")}</Button>
     </div>
   );
 }

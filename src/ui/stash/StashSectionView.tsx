@@ -68,7 +68,7 @@ export function StepsView({ some, said, label, canEdit, take, add, onRemoveAll }
           {some && <Capsule sign="−" options={take} />}
           <Capsule sign="+" options={add} />
         </div>
-      ) : some && <div><Button variant="ghost" size="sm" onClick={onRemoveAll}>{t("removeAll")}</Button></div>}
+      ) : some && <div><Button size="sm" onClick={onRemoveAll}>{t("removeAll")}</Button></div>}
     </div>
   );
 }
@@ -105,7 +105,7 @@ export function FabricPiecesView({ pieces, canEdit, plan, f, toBuy }: { pieces: 
               <span>{t("piece", { w: p.w, h: p.h })}</span>
               {p.ordered && <span className={s.word}><Icon name="truck" size="sm" />{t("comingWord")}</span>}
               {plan?.pieces.has(p.id) ? <span className={s.word}>{t("forName", { name: nameOf(plan.pieces.get(p.id)!) ?? "" })}</span> : plan ? <span className={cx(s.word, s.wordWould)}>{t("freeWord")}</span> : null}
-              <Button variant="ghost" size="sm" onClick={() => f.remove(p.id)} aria-label={t("removePiece", { w: p.w, h: p.h })} title={t("removePiece", { w: p.w, h: p.h })}>✕</Button>
+              <Button size="sm" onClick={() => f.remove(p.id)} aria-label={t("removePiece", { w: p.w, h: p.h })} title={t("removePiece", { w: p.w, h: p.h })}>✕</Button>
             </li>
           ))}
         </ul>
@@ -114,7 +114,7 @@ export function FabricPiecesView({ pieces, canEdit, plan, f, toBuy }: { pieces: 
       {canEdit && (
         <div className={s.row}>
           <Capsule sign="+" options={FABRIC_CUTS.map(([w, h]) => ({ id: `${w}x${h}`, label: `${w}×${h}`, title: t("addTo", { what: `${w}×${h}`, code: "" }).trim(), onClick: () => add(w, h) }))} />
-          {!own && <Button variant="ghost" size="sm" onClick={() => setOwn({ w: "", h: "" })}>{t("ownSize")}</Button>}
+          {!own && <Button size="sm" onClick={() => setOwn({ w: "", h: "" })}>{t("ownSize")}</Button>}
         </div>
       )}
       {/* a size, then on the list or Ordered — one row, as in the Shopping view */}

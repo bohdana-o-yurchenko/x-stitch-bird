@@ -48,7 +48,7 @@ export function NewButtons({ lib }: { lib: Library }) {
       <Button variant="primary" onClick={go.blank}>{t("newBlank")}</Button>
       <Button onClick={() => void go.picture()}>{t("newPicture")}</Button>
       <Button onClick={go.pdf}>{t("newPdf")}</Button>
-      <Button variant="ghost" onClick={() => void go.file()}>{t("openFile")}</Button>
+      <Button onClick={() => void go.file()}>{t("openFile")}</Button>
     </div>
   );
 }

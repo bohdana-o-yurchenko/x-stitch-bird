@@ -541,6 +541,12 @@ button {
   cursor: pointer;
 }
 
+/* the keyboard's place: one ring everywhere; a part with a shape of its own says where it goes */
+:where(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /*
  * Rows sliding to their new places (view transitions, Projects): each row is lifted above the page while it moves.
  * Rows aren't clipped by the scrolling page then: the bars that stay in view (the app's bar, the status bar on top,

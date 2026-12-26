@@ -145,11 +145,9 @@ export function MatchBarView(vm: MatchBarVM) {
         )}
       </span>
       <span className={s.barSep} />
-      <Button size="sm" aria-pressed={view === "symbols"} title={t("symbolsOnlyHint")} testId="match-view" data-guide="match-view" onClick={toggleView}>{t("symbolsOnly")}</Button>
-      <Button size="sm" aria-pressed={peek} title={t("peekHint")} aria-label={t("peek")} testId="match-peek" data-guide="match-peek"
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setPeek(true); }} onPointerUp={() => setPeek(false)} onPointerCancel={() => setPeek(false)} onLostPointerCapture={() => setPeek(false)}>
-        <Icon name="eye" />
-      </Button>
+      <Button size="sm" pressed={view === "symbols"} title={t("symbolsOnlyHint")} testId="match-view" data-guide="match-view" onClick={toggleView}>{t("symbolsOnly")}</Button>
+      <Button icon="eye" size="sm" aria-pressed={peek} title={t("peekHint")} aria-label={t("peek")} testId="match-peek" data-guide="match-peek"
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setPeek(true); }} onPointerUp={() => setPeek(false)} onPointerCancel={() => setPeek(false)} onLostPointerCapture={() => setPeek(false)}>      </Button>
       <HelpLink to="import#autofill" className={s.barHelp} />
     </div>
   );

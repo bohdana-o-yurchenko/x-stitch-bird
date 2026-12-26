@@ -44,11 +44,6 @@
   border-radius: var(--radius-sheet);
 }
 
-/* the browser's own ring, for a part that has none: any rule of the part is stronger */
-:where(.cell [data-pose~="focus"]) {
-  outline: -webkit-focus-ring-color auto 1px;
-}
-
 /* a part's states: as on its board */
 .board {
   display: grid;
@@ -92,7 +87,7 @@
   padding: var(--space-4);
 }
 :global(html[data-form="phone"]) .board {
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
   gap: var(--space-3);
 }
 :global(html[data-form="phone"]) :is(.corner, .head) {

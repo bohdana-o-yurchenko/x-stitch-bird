@@ -72,8 +72,8 @@ export function FabricDialogView({ makers, editing, onDelete, onClose, t, v, set
                     {codes.map((c, i) => (
                       <Combobox key={i} className={dialogStyles.hex} options={dmcOptions} label={t("dmcNumber", { n: i + 1 })} placeholder="DMC" value={c} testId={`fabric-dmc-${i}`} onChange={(x) => setCodes(codes.map((y, j) => (j === i ? x : y)))} />
                     ))}
-                    {codes.length < 3 && <Button variant="ghost" size="sm" onClick={() => setCodes([...codes, ""])}>{t("blendMore")}</Button>}
-                    {codes.length > 1 && <Button variant="ghost" size="sm" onClick={() => setCodes(codes.slice(0, -1))} aria-label={t("blendLess")}>−</Button>}
+                    {codes.length < 3 && <Button size="sm" onClick={() => setCodes([...codes, ""])}>{t("blendMore")}</Button>}
+                    {codes.length > 1 && <Button size="sm" onClick={() => setCodes(codes.slice(0, -1))} aria-label={t("blendLess")}>−</Button>}
                   </>
                 ) : (
                   <>

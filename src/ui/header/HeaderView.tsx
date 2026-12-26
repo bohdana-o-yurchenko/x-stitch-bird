@@ -29,7 +29,7 @@ export function HeaderView({ bar, stacked, signedIn, transform, saveNow, panelTo
         <div className={s.toolGroup}>
           <ToolBar />
           <span className={s.sep} />
-          <Menu className={buttonClass({ variant: "ghost" })} label={t("header.transform")} items={transform} />
+          <Menu className={buttonClass({ variant: "bare" })} label={t("header.transform")} items={transform} />
         </div>
       </div>
       <div className={s.spacer} data-slot="spacer" />

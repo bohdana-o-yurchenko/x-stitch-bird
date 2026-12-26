@@ -62,7 +62,7 @@ export function ColourCard({ item, sheet, pool, uses, preview, onPick, onClose, 
       actions={<>
         {onEdit && <Button size="sm" onClick={onEdit}>{t("change")}</Button>}
         <Button size="sm" onClick={onDuplicate}>{t("duplicate")}</Button>
-        {onDelete && <Button variant="ghost" size="sm" className={panelStyles.delete} onClick={onDelete}>{t("delete")}</Button>}
+        {onDelete && <Button size="sm" className={panelStyles.delete} onClick={onDelete}>{t("delete")}</Button>}
       </>}
       stash={extra}
       more={(others.length > 0 || ladder.length > 1 || similar.close.length > 0 || similar.alone) && (

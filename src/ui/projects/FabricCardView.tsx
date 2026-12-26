@@ -118,7 +118,7 @@ export function FabricCardView({ card, canEdit, blankActions }: { card: ReturnTy
                 )}
                 {vm.cut && <CutSelect label={t("pieceSize")} value={vm.cut.value} choices={vm.cut.choices} onChange={vm.cut.onChange} testId="piece-size" />}
                 <BuyButtons look="state" onBought={vm.bought} onOrdered={vm.order} />
-                {vm.receive && <Button size="sm" variant="soft" busy={vm.receive.busy} onClick={vm.receive.press} testId="fabric-received">{t("received")}</Button>}
+                {vm.receive && <Button size="sm" busy={vm.receive.busy} onClick={vm.receive.press} testId="fabric-received">{t("received")}</Button>}
                 {vm.unnamed && canEdit && <Button size="sm" variant="primary" onClick={card.choose} testId="choose-fabric">{t("chooseFabric")}</Button>}
                 {vm.ownBlank && blankActions}
               </>

@@ -19,7 +19,7 @@
 }
 /* brand chips (two rows), or a hint: the same room either way */
 .right [data-pick-body] {
-  min-height: 52px;
+  min-height: 46px;
 }
 .field {
   display: flex;

@@ -45,7 +45,7 @@ function Row({ r, kind }: { r: MaterialRow; kind: "floss" | "beads" }) {
             <>
               {r.stepper && <BuyStepper n={r.stepper.n} unit={r.stepper.unit} step={r.stepper.step} label={r.stepper.label} onChange={r.stepper.onChange} />}
               <BuyButtons look="state" onBought={r.bought} onOrdered={r.order} />
-              {r.receive && <Button size="sm" variant="soft" busy={r.receive.busy} onClick={r.receive.press} testId="received">{t("received")}</Button>}
+              {r.receive && <Button size="sm" busy={r.receive.busy} onClick={r.receive.press} testId="received">{t("received")}</Button>}
             </>
           ) : undefined}
         />

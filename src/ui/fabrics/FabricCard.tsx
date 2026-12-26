@@ -54,7 +54,7 @@ export function FabricCard({ fabric, sheet, all, uses, preview, projects, onPick
       actions={<>
         {onEdit && <Button size="sm" onClick={onEdit}>{t("change")}</Button>}
         <Button size="sm" onClick={onDuplicate}>{t("duplicate")}</Button>
-        {onDelete && <Button variant="ghost" size="sm" className={panelStyles.delete} onClick={onDelete}>{t("delete")}</Button>}
+        {onDelete && <Button size="sm" className={panelStyles.delete} onClick={onDelete}>{t("delete")}</Button>}
       </>}
       stash={extra}
       more={<>

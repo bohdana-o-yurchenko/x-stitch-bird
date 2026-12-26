@@ -66,7 +66,7 @@ export function FabricsScreen() {
           {STASH_FILTERS.filter((x) => x !== "usedUp").map((x) => <Chip key={x} size="lg" pressed={f.stashFilter === x} onClick={() => f.setStashFilter(f.stashFilter === x ? null : (x as never))}>{ts(`filter_${x}`)}</Chip>)}
         </div>
       )}
-      <Button size="lg" variant="ghost" onClick={f.clearFilters}>{tt("clearFilters")}</Button>
+      <Button size="lg" onClick={f.clearFilters}>{tt("clearFilters")}</Button>
     </div>
   );
   const list = (

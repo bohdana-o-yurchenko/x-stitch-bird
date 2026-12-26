@@ -64,7 +64,7 @@ export function CheckView({
               <span>{t("app")}</span>
               <input className={controlClass()} value={run.app} maxLength={MAX_APP_NAME} placeholder={t(`kinds.${kind}.appPlaceholder`)} autoComplete="off" onChange={(e) => setApp(e.target.value)} data-testid="check-app" />
             </label>
-            <Button variant="primary" className={s.download} busy={downloading} onClick={download} testId="check-download">
+            <Button variant="primary" busy={downloading} onClick={download} testId="check-download">
               {!downloading && "⤓ "}{downloading ? t("downloading") : t(`kinds.${kind}.download`)}
             </Button>
             <div className={s.progress} title={t("progress", { done, total: sum.total })}>
@@ -76,7 +76,7 @@ export function CheckView({
             </div>
             <span className={frame.spacer} />
             <Button disabled={!done} onClick={() => setResultsOpen(true)} testId="check-results">{t("results")}</Button>
-            <Button variant="ghost" disabled={!done} onClick={() => setConfirm("clear")} testId="check-clear">{t("clear")}</Button>
+            <Button disabled={!done} onClick={() => setConfirm("clear")} testId="check-clear">{t("clear")}</Button>
             {store?.many && saved && <Button variant="dangerText" onClick={() => void remove()}>{t("delete")}</Button>}
           </div>
           {!signedIn && kind === "oxs" && !isPending && <p className={s.hint}>{t.rich("oneOnly", { a: (c) => <button type="button" className={s.linkBtn} onClick={openSignIn}>{c}</button> })}</p>}

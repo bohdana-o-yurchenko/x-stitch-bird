@@ -36,7 +36,7 @@ function Row({ row, slide, canEdit }: { row: OrderRowVM; slide: string; canEdit:
         {canEdit && stepper && <BuyStepper n={stepper.n} unit={stepper.unit} step={stepper.step} label={stepper.label} onChange={stepper.onChange} />}
         {canEdit && size && <CutSelect value={size.value} choices={size.choices} onChange={size.onChange} testId="piece-size" />}
         {canEdit && order && <BuyButtons look="state" untitled className={s.order} onOrdered={order} />}
-        {canEdit && receive && <Button variant="soft" size="sm" className={s.order} busy={receive.busy} onClick={receive.press} testId="received">{tp("received")}</Button>}
+        {canEdit && receive && <Button size="sm" className={s.order} busy={receive.busy} onClick={receive.press} testId="received">{tp("received")}</Button>}
       </span>
       {canEdit && <RowMenu title={t("moreFor", { colour: item.label })} items={row.menu} />}
     </li>

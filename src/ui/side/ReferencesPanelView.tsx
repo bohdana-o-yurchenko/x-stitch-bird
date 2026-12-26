@@ -19,7 +19,7 @@ export function ReferencesPanelView({ windows, toggle, remove, add }: References
         {windows.map((w) => (
           <div key={w.id} className={s.refRow}>
             <span className={s.refName}>{w.name}</span>
-            <Button size="sm" aria-pressed={!w.min} onClick={() => toggle(w)}>{w.min ? t("show") : t("hide")}</Button>
+            <Button size="sm" pressed={!w.min} onClick={() => toggle(w)}>{w.min ? t("show") : t("hide")}</Button>
             <Button size="sm" aria-label={t("removeWindow", { name: w.name })} title={t("removeWindow", { name: w.name })} onClick={() => remove(w.id)}>✕</Button>
           </div>
         ))}

@@ -1203,7 +1203,7 @@ test("the key list keeps its place across the key form, and shows a new entry wh
   const scroll = () => list.evaluate((el) => ({ top: el.scrollTop }));
   // in the middle: editing an entry brings the list back to the same place
   await list.evaluate((el) => (el.scrollTop = 200));
-  const row = page.locator("[data-entry='20']");
+  const row = page.locator("[data-entry='17']");
   await row.hover();
   await row.getByRole("button", { name: "Edit entry" }).click();
   await page.getByTestId("key-form").getByRole("button", { name: "Save changes" }).click();

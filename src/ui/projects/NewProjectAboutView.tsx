@@ -69,11 +69,10 @@ export function NewProjectAboutView({ makers, picture, fabricPicker, picked, att
             <>
               <span className={s.chartPicked} data-testid="progress-added">✓ {appName}</span>
               <span className={ui.hint}>{t("importedDone", { n: formatNumber(imported.stitched, locale), days: imported.days.length })}{imported.days.length ? ` · ${t("importedSpan", { from: dateOf(imported.days[0]!.day), to: dateOf(imported.days[imported.days.length - 1]!.day) })}` : ""}</span>
-              <Button variant="ghost" size="sm" onClick={() => setImported(null)}>{t("removeIt")}</Button>
+              <Button size="sm" onClick={() => setImported(null)}>{t("removeIt")}</Button>
             </>
           ) : (
-            <Button size="sm" className={s.npProgressBtn} title={t("progressHint")} onClick={() => void addProgress()} testId="new-add-progress">
-              <Icon name="clock" size="sm" />{t("addProgressLink")}
+            <Button icon="clock" size="sm" className={s.npProgressBtn} title={t("progressHint")} onClick={() => void addProgress()} testId="new-add-progress">{t("addProgressLink")}
             </Button>
           )}
         </div>

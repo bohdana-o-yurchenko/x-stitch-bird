@@ -62,7 +62,7 @@ export function KeyStep(props: KeyStepProps) {
               {open === x.id && (
                 <div className={s.rowBody}>
                   <ThreadSearch kinds={["thread", "bead"]} near={x.fill} taken={taken} others={othersOf(x.id)} onPick={(th) => setSymbol(x.id, th)} />
-                  <Button variant="ghost" onClick={() => setSymbol(x.id, "skip")}>{t("leaveOut")}</Button>
+                  <Button onClick={() => setSymbol(x.id, "skip")}>{t("leaveOut")}</Button>
                 </div>
               )}
             </div>
@@ -86,7 +86,7 @@ export function KeyStep(props: KeyStepProps) {
               {open === key && (
                 <div className={s.rowBody}>
                   <ThreadSearch kinds={["thread"]} near={null} taken={taken} others={othersOf(key)} onPick={(th) => setLine(i, th.ids[0]!)} />
-                  <Button variant="ghost" onClick={() => setLine(i, "skip")}>{t("leaveOutLines")}</Button>
+                  <Button onClick={() => setLine(i, "skip")}>{t("leaveOutLines")}</Button>
                 </div>
               )}
             </div>

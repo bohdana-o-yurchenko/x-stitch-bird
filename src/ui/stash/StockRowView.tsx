@@ -97,7 +97,7 @@ export function FabricStockRowView({ meter, chips, cuts, add, actions, menuTitle
         {chips.length > 3 && <span className={cx(s.chip, s.more, s.wideOnly)} title={chips.slice(3).map((c) => c.label).join(", ")}>+{chips.length - 3}</span>}
         {canEdit && (
           <span ref={anchor}>
-            <Menu className={cx(buttonClass({ variant: "soft", size: "sm" }), s.addPiece)} title={t("addPieceTitle")} label={`${t("addPiece")} ▾`} testId="add-piece"
+            <Menu className={cx(buttonClass({ size: "sm" }), s.addPiece)} title={t("addPieceTitle")} label={`${t("addPiece")} ▾`} testId="add-piece"
               items={[...cuts.map((c) => ({ label: c.label, onClick: () => add(c.w, c.h) })), "-", { label: t("ownSize"), onClick: () => setOwn({ w: "", h: "" }) }]} />
           </span>
         )}

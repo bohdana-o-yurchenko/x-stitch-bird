@@ -51,7 +51,7 @@ export function StitchCard({ def, name, sheet, uses, preview, onClose, onEdit, o
         <>
           <Button size="sm" onClick={onEdit}>{t("change")}</Button>
           <Button size="sm" onClick={onCopy}>{t("copy")}</Button>
-          <Button variant="ghost" size="sm" className={panelStyles.delete} onClick={onDelete}>{t("delete")}</Button>
+          <Button size="sm" className={panelStyles.delete} onClick={onDelete}>{t("delete")}</Button>
         </>
       )}
       more={

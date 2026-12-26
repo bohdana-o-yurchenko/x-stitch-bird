@@ -17,7 +17,8 @@ export async function openParts(page: Page, query: Record<string, string> = {}) 
 export async function openPart(page: Page, name: string, look: Look = "937-light"): Promise<Locator> {
   await openParts(page, { part: name, look, bare: "1" });
   await expect(page.getByTestId("parts")).toHaveAttribute("data-ready", "");
-  await page.evaluate(() => document.fonts.ready);
+  // the held states have eased in; a spinner never ends
+  await page.evaluate(() => Promise.all([document.fonts.ready, ...document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)]));
   return page.getByTestId(`part-${name}`);
 }
 

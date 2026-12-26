@@ -43,7 +43,7 @@ export function BuyButtons({ look, onBought, onOrdered, onList, disabled, untitl
   const bought = button("bought", onBought), order = button("order", onOrdered);
   return (
     <>
-      {onList && <Button variant="ghost" size={touch ? "lg" : "sm"} onClick={onList} title={ts("listPiece")} aria-label={ts("listPiece")} testId={ids.list}><Icon name="list" size="sm" /></Button>}
+      {onList && <Button size={touch ? "lg" : "sm"} onClick={onList} title={ts("listPiece")} aria-label={ts("listPiece")} testId={ids.list}><Icon name="list" size="sm" /></Button>}
       {look === "get" ? <span className={s.get}>{bought}{order}</span> : touch ? <>{order}{bought}</> : <>{bought}{order}</>}
     </>
   );

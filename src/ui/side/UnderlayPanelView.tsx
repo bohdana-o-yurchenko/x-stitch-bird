@@ -96,7 +96,7 @@ export function UnderlayPanelView({ title, keys, u, pageBusy, confirm, setConfir
         <Button variant="primary" size="sm" style={{ alignSelf: "flex-start" }} title={t("matchHint")} testId="match-start" onClick={match}>{t("match")}</Button>
         <div className={s.buttons}>
           <Button size="sm" onClick={replace}>{t("replace")}</Button>
-          <Button variant="dangerText" size="sm" onClick={() => setConfirm(true)}><Icon name="trash" size="sm" />{t("remove")}</Button>
+          <Button icon="trash" variant="dangerText" size="sm" onClick={() => setConfirm(true)}>{t("remove")}</Button>
         </div>
       </div>
       {confirm && (

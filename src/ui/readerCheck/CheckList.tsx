@@ -62,8 +62,8 @@ export function CheckList({ suite, marks, selected, onSelect, onMark, lang }: {
                       {item.how && !item.absent && <p className={s.how}><span>{t("inFile")}</span> <code>{item.how[lang]}</code></p>}
                       {item.absent && <p className={s.absent}>{item.how?.[lang] ?? t("shouldBeMissing")}</p>}
                       <div className={s.marks}>
-                        <Button className={cx(s.okBtn, m?.v === "ok" && s.okOn)} aria-pressed={m?.v === "ok"} onClick={() => onMark(item.id, m?.v === "ok" ? null : { v: "ok" })} testId="check-ok">✓ {t("ok")}</Button>
-                        <Button className={cx(s.badBtn, m?.v === "issue" && s.badOn)} aria-pressed={m?.v === "issue"} onClick={() => onMark(item.id, m?.v === "issue" ? null : { v: "issue" })} testId="check-issue">! {t("issue")}</Button>
+                        <Button icon="check" variant="good" pressed={m?.v === "ok"} onClick={() => onMark(item.id, m?.v === "ok" ? null : { v: "ok" })} testId="check-ok">{t("ok")}</Button>
+                        <Button icon="alert" variant="bad" pressed={m?.v === "issue"} onClick={() => onMark(item.id, m?.v === "issue" ? null : { v: "issue" })} testId="check-issue">{t("issue")}</Button>
                       </div>
                       {m?.v === "issue" && (
                         <div className={s.noteRow}>

@@ -100,7 +100,7 @@ function Matches({ title, items, testId }: { title: string; items: React.ReactNo
     <div data-testid={testId}>
       <h4 className={panelStyles.subhead}>{title}</h4>
       <div className={cx(panelStyles.chips, panelStyles.oneColumn)}>{all ? items : items.slice(0, FEW)}</div>
-      {!all && items.length > FEW && <Button variant="ghost" size="sm" className={panelStyles.showAll} onClick={() => setAll(true)}>{t("showAll", { n: items.length })}</Button>}
+      {!all && items.length > FEW && <Button size="sm" className={panelStyles.showAll} onClick={() => setAll(true)}>{t("showAll", { n: items.length })}</Button>}
     </div>
   );
 }

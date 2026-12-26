@@ -76,7 +76,7 @@ export function SyncPanelView({ status, down, panel, device, otherDevices, onAsk
           <div className={s.row}>
             <Button size="sm" variant="primary" testId="pictures-now" onClick={() => panel.choosePictures("now")}>{t("picturesNow")}</Button>
             <Button size="sm" testId="pictures-wifi" onClick={() => panel.choosePictures("wifi")}>{t("picturesWifi")}</Button>
-            <Button size="sm" variant="ghost" testId="pictures-opened" onClick={() => panel.choosePictures("opened")}>{t("picturesOpened")}</Button>
+            <Button size="sm" testId="pictures-opened" onClick={() => panel.choosePictures("opened")}>{t("picturesOpened")}</Button>
           </div>
         </div>
       )}
@@ -127,7 +127,7 @@ export function SyncPanelView({ status, down, panel, device, otherDevices, onAsk
         {device(
           <div className={s.reset}>
             {/* it reads everything again from the account: not while offline */}
-            <Button size="sm" testId="sync-reset" disabled={status.state === "offline"} onClick={() => onAsk("reset")}><Icon name="download" size="sm" />{t("reset")}</Button>
+            <Button icon="download" size="sm" testId="sync-reset" disabled={status.state === "offline"} onClick={() => onAsk("reset")}>{t("reset")}</Button>
             <p className={s.muted} data-testid="sync-reset-hint">{t(status.state === "offline" ? "resetOffline" : "resetHint")}</p>
           </div>
         )}

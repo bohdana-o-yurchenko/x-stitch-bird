@@ -41,7 +41,7 @@ export function DeviceSection({ className, footer }: { className?: string; foote
             <Progress size="sm" value={copy.done} max={copy.total} label={ts(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total })} testId="device-saving" />
           ) : copy.phase === "failed" ? (
             <p className={ui.hint}>
-              {ts("appSaveFailed")} <Button size="sm" variant="ghost" onClick={() => retrySave()} testId="device-retry">{tc("tryAgain")}</Button>
+              {ts("appSaveFailed")} <Button size="sm" onClick={() => retrySave()} testId="device-retry">{tc("tryAgain")}</Button>
             </p>
           ) : (
             <p className={ui.hint} data-testid="device-installed">{t(copy.phase === "saved" ? "savedHere" : "openedAsApp")}{app && ` ${t("versionHere", { version: APP_VERSION })}`}</p>
