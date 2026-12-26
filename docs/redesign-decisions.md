@@ -120,6 +120,10 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
   - A graph takes the width of its place (`Graph`).
   - The tablet's bottom bar shrinks to 600 px, names beside the icons. On touch a code to copy, editing in place and a sheet's handle have a press area of 48, drawn as before.
 - **26 Dec** (audit R8, approved from before/after pictures): **red words keep 4.5:1 on hover and press**: "Видалити…", "Є проблеми" and red menu items take 15 % ink into the red on hover, 45 % on press, in all ten themes.
+- **26 Dec** (audit R10, R13, R14, approved; nothing looks different at rest):
+  - A graph has its numbers in a hidden table. Pointing at a day or month shows its bubble; on touch a tap shows it, a second tap puts it away.
+  - In a picture to share the calendar's days are not links and its graph doesn't answer pointing.
+  - The editor's heading (`h1`) is the design's name, hidden; every phone and tablet screen has a main part.
 
 ## Projects
 

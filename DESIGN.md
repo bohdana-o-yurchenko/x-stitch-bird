@@ -371,7 +371,7 @@ thousands and before %.
 - **Pages with side panels, narrow**: three columns down to 1240. Under 1400 the ten hues take a row of their own, so the search is never under 160; when the head is short,
   "+" loses its word. Under 1240 the panel of what is chosen lies over the list, with ✕ and Esc. Under 920 the stash's filters and brands stand behind the list's filter button, a project's and the
   stats' panel goes on top. The app check puts its files on top under 1100, a help page its topics under the article under 920.
-- **A graph** is as wide as its place; only its height is set. In a row a bar gives way, never the name.
+- **A graph** is as wide as its place; only its height is set. Its numbers are also in a hidden table; on touch a tap shows what pointing shows. In a row a bar gives way, never the name.
 
 ### Named Rules
 **The Nothing Shifts Rule.** Whatever comes later has its place from the first paint. Editing in place, a hover button or a hint never moves or covers its neighbours.
