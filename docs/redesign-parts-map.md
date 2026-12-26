@@ -33,7 +33,7 @@ Their variants differ (Button, IconButton, Swatch, Tag: done in 3.4):
 
 ## 2. Merge (15)
 
-Done in 3.4: Check, Tabs, TextField, Stepper.
+Done in 3.4: Check, Tabs, TextField, Stepper. Done in 3.5: PickList (a field with its list: `PickField`; PatternPicker keeps its tiles, as on the boards), Card, Disclosure, Dialog, Sheet, MoreMenu, Placeholder, Spinner, Meter.
 
 | Canvas | In the code now |
 |---|---|
@@ -111,5 +111,5 @@ Done in 3.4: Check, Tabs, TextField, Stepper.
 
 ## 7. Buttons made by hand
 
-76 raw `<button>` in 44 files outside the kit, each with its own CSS. Most are now a part: Button, IconButton, Chip, Tree, Zoom, HuePicker, a folding heading.
+68 raw `<button>` in 39 files outside the kit, each with its own CSS. Most are now a part: Button, IconButton, Chip, Tree, Zoom, HuePicker, a folding heading.
 By hand on purpose, as redesign-style.md §1.4 lists: the usage table, the landing, the app check's chart and steps, the choices in the key, the fold rows of the PDF chart.

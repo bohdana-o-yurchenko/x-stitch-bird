@@ -163,9 +163,11 @@ Put today's Button there as the first example.
       TextField (one frame for seven fields) · Field · Stepper (takes in BuyStepper) · Calendar · KeyIcon · Check (three into one) · Tabs (takes in ButtonGroup, Tabs, ViewSwitch and
       their 8 looks) · Choices · SourcePick · Choice.
       → The person looks at /dev/parts.
-3.5a  Tooltip · HelpLink · Popover · Menu · MoreMenu (only the ⋯ and its frame; the items stay in the hooks) · Dialog (Modal; takes in RoomDialog's frame) · Sheet (Drawer goes) · Toast.
+3.5a  Done 2026-12-26 (`7044a3f`…`195e649`).
+      Tooltip · HelpLink · Popover · Menu · MoreMenu (only the ⋯ and its frame; the items stay in the hooks) · Dialog (Modal; takes in RoomDialog's frame) · Sheet (Drawer goes) · Toast.
       On touch a menu, a popover and a dialog open as a sheet by themselves. Focus goes in and comes back; Esc closes only the top one.
-3.5b  MatchMeter · PickList (takes in Combobox, four pickers, KeyColourPickerView, ThreadSearch) · BrandField · InlineName · InlineText · Meter (four bars) · StockMeter · Logo · Bird ·
+3.5b  Done 2026-12-27 (`d94873f`): laptop e2e 555 (without `looks` and `shareDrawing`: their local pictures are old since 3.1), offline 19, mobile build 100. The person has not looked yet.
+      MatchMeter · PickList (takes in Combobox, four pickers, KeyColourPickerView, ThreadSearch) · BrandField · InlineName · InlineText · Meter (four bars) · StockMeter · Logo · Bird ·
       Placeholder (takes in EmptyState, NotFound) · Preview · Card with block (FoldCard goes) · Disclosure (takes in MoreFold) · Tree · Notice · SourceChip.
       Skeletons and Loading go too: a kept place, empty for a second, then the Spinner. layout.spec stays 0.
 3.6   Touch: P1 of mobile-parity-plan.md (gesture.ts with unit tests first; swiped rows and tabs, pull to sync) · BottomNav · TopBar. Only behind the mobile build.

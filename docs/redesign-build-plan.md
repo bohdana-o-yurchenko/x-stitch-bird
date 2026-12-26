@@ -156,7 +156,7 @@ In order; laptop and touch, all states, with motion. **One session at a time**: 
 - **3.4** ~~Kit, controls~~ Done 2026-12-26, all 17 on `/dev/parts`; raw `<button>` outside the kit: 76 in 44 files. Bold = was not shared in the code. The order is by need: no part waits for a later one.
   - a: Icon, Spinner, Button, IconButton, Chip, Tag, Swatch
   - b: TextField (one frame for all fields), Field, Stepper, Calendar, KeyIcon, Check, Tabs, Choices, **SourcePick**, **Choice**
-- **3.5 Kit, containers**
+- **3.5** ~~Kit, containers~~ Done 2026-12-27, all 24 on `/dev/parts`; raw `<button>` outside the kit: 68 in 39 files.
   - a: Tooltip (0.1 s, with the key), HelpLink, Popover, Menu, MoreMenu, Dialog, Sheet, Toast
   - b: MatchMeter, PickList, BrandField, InlineName, **InlineText**, Meter, StockMeter, **Logo**, **Bird**, Placeholder, Preview, Card with `block`, Disclosure, Tree, **Notice**, SourceChip
 - **3.6 Touch**: gestures, swiped rows and tabs, pull to sync, **BottomNav**, TopBar (mobile-parity-plan.md P1).
