@@ -5,7 +5,8 @@
 export { cx } from "./cx";
 export { Icon, type IconName, type IconSize } from "./Icon";
 export { ICONS } from "./icons";
-export { Button, IconButton, buttonClass, iconButtonClass, type ButtonVariant, type ButtonSize, type IconButtonKind } from "./Button";
+export { Button, buttonClass, type ButtonVariant, type ButtonSize } from "./Button";
+export { IconButton, iconButtonClass, iconsInRowClass, type IconButtonVariant } from "./IconButton";
 export { Spinner, Loading, Skeleton } from "./Spinner";
 export { Progress } from "./Progress";
 export { Field } from "./Field";

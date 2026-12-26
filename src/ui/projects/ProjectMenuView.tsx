@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Modal, cx, type MenuItem } from "../common/widgets";
-import { Menu, iconButtonClass } from "../kit";
+import { Icon, iconButtonClass, Menu } from "../kit";
 import { projectStyles as shared } from "../common/projectStyles";
 
 /** ⋯ of a project and the dialogs its items open. */
@@ -21,7 +21,7 @@ export function ProjectMenuView({ name, items, touch, dialog, linkDialog, onClos
   const t = useTranslations("projectsPage");
   return (
     <>
-      <Menu className={cx(iconButtonClass({ kind: "more" }), touch && shared.moreTouch)} size={touch ? "lg" : undefined} title={t("moreFor", { name })} label="⋯" items={items} />
+      <Menu className={iconButtonClass({ size: touch ? "lg" : "sm" })} size={touch ? "lg" : undefined} title={t("moreFor", { name })} label={<Icon name="dots" />} items={items} />
       {linkDialog}
       {dialog === "delete" && (
         <Modal title={t("deleteTitle", { name })} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("delete"), danger: true, onClick: onDelete }]}>

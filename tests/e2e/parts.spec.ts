@@ -122,6 +122,36 @@ test.describe("Button", () => {
   });
 });
 
+test.describe("IconButton", () => {
+  const button = (part: Locator, row: string, state = "Normal") => shown(part, row, state).getByRole("button");
+
+  test("is a square of 34 or 30 with a name; on and busy are said", async ({ page }) => {
+    const part = await openPart(page, "IconButton");
+    expect([await sized(button(part, "Icon")), await sized(button(part, "Small"))]).toEqual([[34, 34], [30, 30]]);
+    await expect(button(part, "Icon")).toHaveAccessibleName("Ще");
+    await expect(button(part, "On")).toHaveAttribute("aria-pressed", "true");
+    await expect(button(part, "Icon", "Busy")).toHaveAttribute("aria-busy", "true");
+    await expect(button(part, "Icon", "Busy")).toBeDisabled();
+    await expect(button(part, "Icon", "Busy")).toHaveAccessibleName("Ще");
+  });
+
+  test("in a row only its sign turns dark, on its own it gets a ground", async ({ page }) => {
+    const part = await openPart(page, "IconButton");
+    const look = (b: Locator) => b.evaluate((el) => { const c = getComputedStyle(el); return { ground: c.backgroundColor, sign: c.color }; });
+    const inRow = part.locator('[data-state^="In a row"]').getByRole("button", { name: "Ще" });
+    const before = await look(inRow);
+    await inRow.hover();
+    await expect.poll(async () => (await look(inRow)).sign).not.toBe(before.sign);
+    expect((await look(inRow)).ground).toBe(before.ground);
+    expect((await look(button(part, "Icon", "Hover"))).ground).not.toBe((await look(button(part, "Icon"))).ground);
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("is 48", async ({ page }) => expect(await sized(button(await openPart(page, "IconButton"), "Icon"))).toEqual([48, 48]));
+  });
+});
+
 test("Spinner: 18 in a control, 32 for a long wait, which it says", async ({ page }) => {
   const part = await openPart(page, "Spinner");
   // measured unturned: a turning ring's box is wider than itself

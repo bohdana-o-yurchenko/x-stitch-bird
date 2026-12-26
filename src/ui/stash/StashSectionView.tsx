@@ -12,7 +12,7 @@ import { Async } from "../common/Async";
 import { cx, ui } from "../common/widgets";
 import s from "./stash.module.css";
 import c from "./stashControls.module.css";
-import { Button, controlClass, RowsSkeleton, Select, TextArea, Icon } from "../kit";
+import { Button, controlClass, Icon, IconButton, RowsSkeleton, Select, TextArea } from "../kit";
 import { Capsule, type CapsuleOption } from "./StashControlsView";
 import type { useFabricPieces } from "./useStashSection";
 import { panelStyles } from "../common/materialsStyles";
@@ -105,7 +105,7 @@ export function FabricPiecesView({ pieces, canEdit, plan, f, toBuy }: { pieces: 
               <span>{t("piece", { w: p.w, h: p.h })}</span>
               {p.ordered && <span className={s.word}><Icon name="truck" size="sm" />{t("comingWord")}</span>}
               {plan?.pieces.has(p.id) ? <span className={s.word}>{t("forName", { name: nameOf(plan.pieces.get(p.id)!) ?? "" })}</span> : plan ? <span className={cx(s.word, s.wordWould)}>{t("freeWord")}</span> : null}
-              <Button size="sm" onClick={() => f.remove(p.id)} aria-label={t("removePiece", { w: p.w, h: p.h })} title={t("removePiece", { w: p.w, h: p.h })}>✕</Button>
+              <IconButton icon="x" label={t("removePiece", { w: p.w, h: p.h })} size="sm" onClick={() => f.remove(p.id)} />
             </li>
           ))}
         </ul>

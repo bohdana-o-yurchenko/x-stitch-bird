@@ -59,17 +59,6 @@
   gap: 4px;
   margin-bottom: 4px;
 }
-.arrow {
-  display: inline-grid;
-  place-items: center;
-  width: var(--control-sm);
-  height: var(--control-sm);
-  padding: 0;
-}
-.arrow:disabled {
-  opacity: 0.35;
-  background: transparent;
-}
 .month {
   flex: 1;
   text-align: center;

@@ -61,9 +61,9 @@ export function ChecksPanelView({ o, change, anyOn, current, at, line, groups, f
             {found.count ? (
               <div className={s.findingsNav}>
                 <span className={s.findingsCount}>{t("found", { count: found.count })}</span>
-                <Button size="sm" aria-label={t("prev")} title={t("prev")} onClick={prev}>‹</Button>
+                <IconButton icon="back" label={t("prev")} size="sm" onClick={prev} />
                 <span className={s.findingsAt} data-testid="checks-position">{at >= 0 ? `${at + 1} / ${found.count}` : `– / ${found.count}`}</span>
-                <Button size="sm" aria-label={t("next")} title={t("next")} onClick={next}>›</Button>
+                <IconButton icon="right" label={t("next")} size="sm" onClick={next} />
               </div>
             ) : (
               <p className={s.findingsNone}>{t("none")}</p>
@@ -80,7 +80,7 @@ export function ChecksPanelView({ o, change, anyOn, current, at, line, groups, f
                     {items.slice(0, SHOWN).map(({ f, i }) => (
                       <li key={f.id} className={cx(i === at && s.findingOn)}>
                         <button type="button" ref={i === at ? current : undefined} className={s.findingGo} onClick={() => go(i)}>{line(f)}</button>
-                        <IconButton label={t("ignore")} onClick={() => ignore(f.id)}>✕</IconButton>
+                        <IconButton icon="x" size="sm" label={t("ignore")} onClick={() => ignore(f.id)} />
                       </li>
                     ))}
                     {items.length > SHOWN && <li className={ui.hint}>{t("more", { count: items.length - SHOWN })}</li>}

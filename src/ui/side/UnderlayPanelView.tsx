@@ -5,7 +5,7 @@ import type { Rect } from "@/core/pattern/types";
 import { ROTATION_MAX, ROTATION_STEP } from "@/core/underlay/underlay";
 import { sideStyles } from "../common/sideStyles";
 import { ConfirmDelete, ui } from "../common/widgets";
-import { Button, ButtonGroup, Disclosure, GroupItem, IconButton, NumberField, Select, Switch, fieldClass, Icon } from "../kit";
+import { Button, ButtonGroup, Disclosure, fieldClass, GroupItem, IconButton, NumberField, Select, Switch } from "../kit";
 import s from "./side.module.css";
 import type { UnderlayPanelVM } from "./useUnderlayPanel";
 
@@ -39,11 +39,11 @@ export function UnderlayPanelView({ title, keys, u, pageBusy, confirm, setConfir
         {/* a PDF: its pages, one at a time behind the chart, each where it was placed (SPEC §15.41) */}
         {u.pdf && u.pdf.pages > 1 && (
           <div className={s.prow} data-testid="underlay-pages">
-            <IconButton kind="pager" label={t("prevPage")} disabled={pageBusy || u.pdf.page <= 1} onClick={() => page(u.pdf!.page - 1)}>‹</IconButton>
+            <IconButton icon="back" size="sm" label={t("prevPage")} disabled={pageBusy || u.pdf.page <= 1} onClick={() => page(u.pdf!.page - 1)} />
             <Select className={s.prowGrow} label={t("page")} value={u.pdf.page} disabled={pageBusy} onChange={(v) => page(Number(v))} testId="underlay-page">
               {Array.from({ length: u.pdf.pages }, (_, i) => <option key={i} value={i + 1}>{t("pageOf", { page: i + 1, pages: u.pdf!.pages })}</option>)}
             </Select>
-            <IconButton kind="pager" label={t("nextPage")} disabled={pageBusy || u.pdf.page >= u.pdf.pages} onClick={() => page(u.pdf!.page + 1)}>›</IconButton>
+            <IconButton icon="right" size="sm" label={t("nextPage")} disabled={pageBusy || u.pdf.page >= u.pdf.pages} onClick={() => page(u.pdf!.page + 1)} />
           </div>
         )}
         {pageBusy && <p className={s.prowNote} style={{ margin: 0 }} role="status">{t("drawingPage")}</p>}
@@ -74,8 +74,8 @@ export function UnderlayPanelView({ title, keys, u, pageBusy, confirm, setConfir
         <div className={s.prow}>
           <span className={s.prowLabel}>{t("rotation")}</span>
           <NumberField step={0.1} min={-ROTATION_MAX} max={ROTATION_MAX} value={round(rotation)} label={t("rotation")} testId="underlay-rotation" style={{ maxWidth: 76 }} onChange={(v) => rotate(Number(v))} />
-          <Button size="sm" title={t("rotateLeft")} aria-label={t("rotateLeft")} onClick={() => rotate(rotation - ROTATION_STEP)}>↺</Button>
-          <Button size="sm" title={t("rotateRight")} aria-label={t("rotateRight")} onClick={() => rotate(rotation + ROTATION_STEP)}>↻</Button>
+          <IconButton icon="rotl" label={t("rotateLeft")} size="sm" onClick={() => rotate(rotation - ROTATION_STEP)} />
+          <IconButton icon="rotr" label={t("rotateRight")} size="sm" onClick={() => rotate(rotation + ROTATION_STEP)} />
           <Button size="sm" disabled={!rotation} onClick={() => rotate(0)}>{t("rotationReset")}</Button>
         </div>
         <div className={s.buttons}>

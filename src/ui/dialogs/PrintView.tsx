@@ -52,9 +52,9 @@ export function PrintView({ w, o, set, setChart, instructions, lined, open, togg
                         {pages && <span className={s.pagesNote}>{t("chartPages", { n: pages.chartPages + pages.keyPages })}</span>}
                       </button>
                       <span className={s.tools}>
-                        <IconButton label={t("duplicate")} disabled={o.charts.length >= MAX_CHARTS} onClick={() => duplicate(i)}>⧉</IconButton>
-                        <IconButton label={t("moveUp")} disabled={i === 0} onClick={() => move(i, -1)}>↑</IconButton>
-                        <IconButton label={t("moveDown")} disabled={i === o.charts.length - 1} onClick={() => move(i, 1)}>↓</IconButton>
+                        <IconButton icon="duplicate" size="sm" label={t("duplicate")} disabled={o.charts.length >= MAX_CHARTS} onClick={() => duplicate(i)} />
+                        <IconButton icon="up" size="sm" label={t("moveUp")} disabled={i === 0} onClick={() => move(i, -1)} />
+                        <IconButton icon="lower" size="sm" label={t("moveDown")} disabled={i === o.charts.length - 1} onClick={() => move(i, 1)} />
                         <DeleteButton label={t("remove")} onClick={() => remove(i)} />
                       </span>
                     </div>
@@ -127,9 +127,9 @@ export function PrintView({ w, o, set, setChart, instructions, lined, open, togg
           <div className={s.bar}>
             <strong className={s.count} data-testid="print-pages">{total ? t("pages", { n: total }) : " "}</strong>
             <div className={s.nav}>
-              <IconButton kind="pager" label={t("prev")} disabled={page <= 1} onClick={() => go(-1)}>‹</IconButton>
+              <IconButton icon="back" size="sm" label={t("prev")} disabled={page <= 1} onClick={() => go(-1)} />
               <span>{total ? t("pageOf", { n: page, total }) : ""}</span>
-              <IconButton kind="pager" label={t("next")} disabled={page >= total} onClick={() => go(1)}>›</IconButton>
+              <IconButton icon="right" size="sm" label={t("next")} disabled={page >= total} onClick={() => go(1)} />
             </div>
           </div>
           <div className={s.sheet}>

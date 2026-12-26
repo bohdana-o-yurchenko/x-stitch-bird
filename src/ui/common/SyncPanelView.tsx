@@ -8,7 +8,7 @@ import type { BackfillState } from "@/editor/sync/backfill";
 import { DeviceRow } from "./DeviceRow";
 import { HelpLink } from "./HelpLink";
 import { Modal } from "./widgets";
-import { Button, Card, Menu, Progress, Tag, Icon } from "../kit";
+import { Button, Card, Icon, iconButtonClass, Menu, Progress, Tag } from "../kit";
 import { useFormat } from "./useFormat";
 import { downloading, loadingLabel } from "./syncWords";
 import s from "./sync.module.css";
@@ -106,7 +106,7 @@ export function SyncPanelView({ status, down, panel, device, otherDevices, onAsk
             {problems.map((p) => (
               <li key={p.key} className={s.problem}>
                 <span>{panel.line(p).text}</span>
-                <Menu label="⋯" title={t("problemActions")} items={[
+                <Menu className={iconButtonClass({ size: "sm" })} label={<Icon name="dots" />} title={t("problemActions")} items={[
                   p.notice
                     ? { label: panel.line(p).action!, onClick: () => panel.answer(p) }
                     : { label: tc("tryAgain"), onClick: () => panel.retry(p.key!) },

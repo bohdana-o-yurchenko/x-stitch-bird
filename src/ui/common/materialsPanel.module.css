@@ -52,9 +52,6 @@
   top: 22px;
   right: 22px;
   z-index: 1;
-  background: var(--surface);
-  border-radius: 50%;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
 }
 .swatch {
   width: 100%;

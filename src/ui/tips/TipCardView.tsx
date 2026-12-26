@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { helpHref } from "../help/help";
-import { Button, Checkbox, IconButton, buttonClass, Icon } from "../kit";
+import { Button, buttonClass, Checkbox, Icon, IconButton } from "../kit";
 import s from "./tips.module.css";
 import type { TipCardVM } from "./useTipOfTheDay";
 
@@ -21,7 +21,7 @@ export function TipCardView({ tip, i, count, values, spot, daily, showMe, go, on
       <aside className={s.card} role="dialog" aria-label={t("title")} data-testid="tip-card" data-tip={tip?.id}>
         <div className={s.head}>
           <span className={s.kicker}><Icon name="bulb" size="sm" /> {t("title")}</span>
-          <IconButton label={t("close")} onClick={onClose}>✕</IconButton>
+          <IconButton icon="x" size="sm" label={t("close")} onClick={onClose} />
         </div>
         {tip ? <p className={s.text}>{text}</p> : <p className={s.text}>{t("none")}</p>}
         {tip && (
@@ -31,9 +31,9 @@ export function TipCardView({ tip, i, count, values, spot, daily, showMe, go, on
             <span className={s.spacer} />
             {count > 1 && (
               <span className={s.nav}>
-                <IconButton label={t("prev")} onClick={() => go(-1)}>‹</IconButton>
+                <IconButton icon="back" size="sm" label={t("prev")} onClick={() => go(-1)} />
                 <span className={s.count}>{i + 1} / {count}</span>
-                <IconButton label={t("next")} testId="tip-next" onClick={() => go(1)}>›</IconButton>
+                <IconButton icon="right" size="sm" label={t("next")} testId="tip-next" onClick={() => go(1)} />
               </span>
             )}
           </div>

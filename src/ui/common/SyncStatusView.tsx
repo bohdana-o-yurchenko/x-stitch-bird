@@ -6,7 +6,7 @@ import type { SyncStatus as Status } from "@/editor/sync/engine";
 import type { BackfillState } from "@/editor/sync/backfill";
 import type { OfflineCopy } from "../install/offline";
 import { Modal } from "./widgets";
-import { IconButton, Popover, Progress, cx, Icon, type IconName } from "../kit";
+import { Button, cx, IconButton, Popover, Progress, type IconName } from "../kit";
 import { downloading, loadingLabel, saving } from "./syncWords";
 import s from "./sync.module.css";
 
@@ -51,20 +51,21 @@ export function SyncBadgeView({ compact, guest, state, icon, word, label, slow, 
     return (
       <span className={cx(s.slot, compact && s.compact)} data-testid="sync-status" data-state="guest">
         {notice}
-        <IconButton kind={compact ? "icon" : "badge"} label={label} testId="sync-button" disabled={disabled}>
-          <Icon name="device" size="sm" />
-        </IconButton>
+        <IconButton icon="device" variant="quiet" size={compact ? "sm" : "md"} label={label} testId="sync-button" disabled={disabled} />
         {saveBar}
       </span>
     );
   }
+  // the same button to a hand and a screen reader, whether it has a word or only its sign
+  const button = { ref: anchor, size: compact ? "sm" : "md", testId: "sync-button", "aria-expanded": open, className: cx(slow && s.syncing), onClick: onToggle } as const;
   return (
     <span className={cx(s.slot, compact && s.compact)} data-testid="sync-status" data-state={state}>
       {notice}
-      <IconButton ref={anchor} kind={compact && !word ? "icon" : "badge"} label={label}
-        tone={word ? (state === "attention" ? "danger" : "accent") : undefined} word={word ? <span data-testid="sync-word">{word}</span> : undefined} testId="sync-button" aria-expanded={open} className={cx(slow && s.syncing)} onClick={onToggle}>
-        <Icon name={icon} size="sm" />
-      </IconButton>
+      {word ? (
+        <Button {...button} icon={icon} variant={state === "attention" || state === "notSynced" ? "dangerText" : "soft"} title={label} aria-label={label}><span data-testid="sync-word">{word}</span></Button>
+      ) : (
+        <IconButton {...button} icon={icon} variant="quiet" label={label} />
+      )}
       {saveBar}
       <Popover anchor={anchor} open={open} onClose={onClosePanel} label={t("title")} testId="sync-panel">
         {panel}

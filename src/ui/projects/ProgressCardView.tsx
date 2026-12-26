@@ -9,7 +9,7 @@ import { HelpLink } from "../common/HelpLink";
 import { cx, ui } from "../common/widgets";
 import { projectStyles as shared } from "../common/projectStyles";
 import s from "./projectPage.module.css";
-import { Button, ButtonGroup, Card, GroupItem, Menu, NumberField, iconButtonClass, formatDate, formatNumber } from "../kit";
+import { Button, ButtonGroup, Card, formatDate, formatNumber, GroupItem, Icon, iconButtonClass, Menu, NumberField } from "../kit";
 import { percent } from "./progressFormat";
 import type { useProgressLog } from "./useProgressLog";
 
@@ -59,7 +59,7 @@ export function ProgressCardView({ p, canEdit, log, quickLog, shareDialog, onSha
     <Card title={<>{t("progressTitle")}<HelpLink to="project#log-crosses" /></>} testId="progress-card"
       actions={<>
         {(g.done > 0 || p.status === "done") && <Button size="sm" onClick={onShare} testId="share-project">{t("share")}</Button>}
-        {canEdit && <Menu className={iconButtonClass({ kind: "more" })} title={t("moreFor", { name: t("progressTitle") })} label="⋯" testId="progress-more"
+        {canEdit && <Menu className={iconButtonClass({ size: "sm" })} title={t("moreFor", { name: t("progressTitle") })} label={<Icon name="dots" />} testId="progress-more"
           items={[{ label: t("progressFromFile"), hint: t("progressFromFileTitle"), onClick: onImport, testId: "import-progress" }]} />}
       </>}>
       <div className={cx(shared.progress, shared.progressBig)} data-testid="progress">

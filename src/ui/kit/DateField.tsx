@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from "react";
-import { Button, IconButton } from "./Button";
+import { Button } from "./Button";
+import { IconButton } from "./IconButton";
 import type { ControlSize } from "./control";
 import { cx } from "./cx";
 import { formatDate, formatLocale } from "./format";
@@ -126,13 +127,9 @@ export function Calendar({ value, onChange, min, max, locale, texts, autoFocus, 
   return (
     <div className={s.calendar} data-testid={testId}>
       <div className={s.head}>
-        <IconButton label={texts.prev} className={s.arrow} disabled={prevOff} onClick={() => shift(-1)} testId="calendar-prev">
-          <Chevron left />
-        </IconButton>
+        <IconButton icon="back" size="sm" label={texts.prev} disabled={prevOff} onClick={() => shift(-1)} testId="calendar-prev" />
         <b className={s.month} aria-live="polite">{cap(formatDate(view, "month", locale))}</b>
-        <IconButton label={texts.next} className={s.arrow} disabled={nextOff} onClick={() => shift(1)} testId="calendar-next">
-          <Chevron />
-        </IconButton>
+        <IconButton icon="right" size="sm" label={texts.next} disabled={nextOff} onClick={() => shift(1)} testId="calendar-next" />
       </div>
       <div className={s.weekdays} aria-hidden>
         {weekdays.map((w, i) => <span key={i}>{w}</span>)}
@@ -253,13 +250,6 @@ export function DateField({ value, onChange, min, max, locale, texts, placeholde
   );
 }
 
-function Chevron({ left }: { left?: boolean }) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d={left ? "M10 3.5 5.5 8l4.5 4.5" : "M6 3.5 10.5 8 6 12.5"} />
-    </svg>
-  );
-}
 
 function CalendarIcon() {
   return (

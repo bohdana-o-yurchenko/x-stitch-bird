@@ -1,0 +1,88 @@
+/* A square with a sign (IconButton.tsx). --b is its ground, as in button.module.css; --sign-rest and --sign-ground come from a row (.inRow). */
+.button {
+  --b: transparent;
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-md);
+  height: var(--control-md);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--b);
+  color: var(--sign-rest, var(--ink));
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+.sm {
+  width: var(--control-sm);
+  height: var(--control-sm);
+}
+.lg {
+  width: var(--control-lg);
+  height: var(--control-lg);
+  border-radius: var(--radius-ground);
+}
+.button:hover,
+.button[aria-expanded="true"] {
+  background: var(--sign-ground, color-mix(in srgb, var(--ink) 9%, var(--b)));
+  color: var(--ink);
+}
+.button:active {
+  background: var(--sign-ground, color-mix(in srgb, var(--ink) 17%, var(--b)));
+  transition-duration: 0s;
+}
+.button[aria-pressed="true"] {
+  --b: var(--sel);
+  box-shadow: inset 0 0 0 1px var(--soft);
+  color: var(--accent);
+}
+.button.quiet {
+  color: var(--muted);
+}
+.button.quiet:hover,
+.button.quiet[aria-expanded="true"] {
+  color: var(--ink);
+}
+/* a coloured sign says itself that it is on: no tint */
+.button.accent,
+.button.accent[aria-pressed="true"] {
+  --b: transparent;
+  box-shadow: none;
+  color: var(--accent);
+}
+.button.danger {
+  color: var(--danger);
+}
+.button.filled {
+  --b: var(--accent);
+  --sign-ground: initial;
+  color: var(--on-accent);
+}
+.button.soft {
+  --b: var(--surface2);
+  --sign-ground: initial;
+}
+.button:disabled {
+  background: var(--b);
+  opacity: 0.45;
+  cursor: default;
+}
+.button.busy:disabled {
+  opacity: 1;
+}
+
+.inRow {
+  --sign-rest: var(--muted);
+  --sign-ground: transparent;
+}
+
+/* on touch a smaller one is still pressed within 48 px */
+:global(html:is([data-form="phone"], [data-form="tablet"])) .button:not(.lg)::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .button.sm::before {
+  inset: -9px;
+}

@@ -10,8 +10,8 @@ export function NudgeView({ name, first, last, onNudge }: { name: string; first:
   if (first && last) return null;
   return (
     <span className={s.nudge}>
-      <IconButton label={t("moveUp", { name })} disabled={first} onClick={() => onNudge(-1)}>↑</IconButton>
-      <IconButton label={t("moveDown", { name })} disabled={last} onClick={() => onNudge(1)}>↓</IconButton>
+      <IconButton icon="up" size="sm" label={t("moveUp", { name })} disabled={first} onClick={() => onNudge(-1)} />
+      <IconButton icon="lower" size="sm" label={t("moveDown", { name })} disabled={last} onClick={() => onNudge(1)} />
     </span>
   );
 }

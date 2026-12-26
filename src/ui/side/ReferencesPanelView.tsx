@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { sideStyles } from "../common/sideStyles";
-import { Button } from "../kit";
+import { Button, IconButton } from "../kit";
 import { Section } from "./Section";
 import s from "./side.module.css";
 import { UnderlayPanel } from "./UnderlayPanel";
@@ -20,7 +20,7 @@ export function ReferencesPanelView({ windows, toggle, remove, add }: References
           <div key={w.id} className={s.refRow}>
             <span className={s.refName}>{w.name}</span>
             <Button size="sm" pressed={!w.min} onClick={() => toggle(w)}>{w.min ? t("show") : t("hide")}</Button>
-            <Button size="sm" aria-label={t("removeWindow", { name: w.name })} title={t("removeWindow", { name: w.name })} onClick={() => remove(w.id)}>✕</Button>
+            <IconButton icon="x" label={t("removeWindow", { name: w.name })} size="sm" onClick={() => remove(w.id)} />
           </div>
         ))}
         <Button size="sm" style={{ alignSelf: "flex-start" }} onClick={add} testId="ref-window-add">{t("addWindow")}</Button>

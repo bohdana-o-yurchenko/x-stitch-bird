@@ -129,7 +129,7 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focusFirst, leav
  * scroll and resize; closes on outside click or Esc. Keyboard: Enter / ↓ open it on the first item, ↑ ↓ Home End move,
  * → opens a submenu, ← goes back, Esc closes and returns to the button.
  *
- * `className`: the button's look (`buttonClass()`, `iconButtonClass({ kind: "more" })`…). `context`: a right-click or long
+ * `className`: the button's look (`buttonClass()`, `iconButtonClass({ size: "sm" })`…). `context`: a right-click or long
  * press on the button's row (`tr`, `[data-row]`) opens it too.
  */
 export function Menu({ label, title, items, className, reveal, testId, menuTestId, size, context, name }: { label: ReactNode; /** The button's name, where its label is a sign (⋯). */ name?: string; title?: string; className?: string; items: MenuItem[]; reveal?: string[] | null; testId?: string; menuTestId?: string; /** lg: every item a touch target. */ size?: "md" | "lg"; context?: boolean }) {

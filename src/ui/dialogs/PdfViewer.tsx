@@ -92,11 +92,11 @@ export function PdfViewer({ file, sizes, start, focus, row, kept, onLeave }: {
   return (
     <div className={s.viewer} data-testid="pdf-viewer">
       <div className={s.bar}>
-        <IconButton kind="pager" label={t("pagePrev")} disabled={page === 0} onClick={() => setPage(page - 1)}>‹</IconButton>
+        <IconButton icon="back" size="sm" label={t("pagePrev")} disabled={page === 0} onClick={() => setPage(page - 1)} />
         <Select label={t("page")} value={page} onChange={(v) => setPage(Number(v))} testId="pdf-viewer-page">
           {sizes.map((_, i) => <option key={i} value={i}>{t("pageOf", { page: i + 1, pages })}</option>)}
         </Select>
-        <IconButton kind="pager" label={t("pageNext")} disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>›</IconButton>
+        <IconButton icon="right" size="sm" label={t("pageNext")} disabled={page >= pages - 1} onClick={() => setPage(page + 1)} />
         <span className={s.spacer} />
         <Button size="sm" aria-label={t("zoomOut")} title={t("zoomOut")} disabled={zoom === ZOOMS[0]} onClick={() => step(-1)}>−</Button>
         <Button size="sm" className={s.fit} title={t("zoomFit")} onClick={() => setZoom(1)} testId="pdf-viewer-zoom">{Math.round(zoom * 100)}%</Button>

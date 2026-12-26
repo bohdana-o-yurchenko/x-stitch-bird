@@ -8,7 +8,7 @@ import { DeleteButton } from "../common/widgets";
 import { DateField } from "../common/DateField";
 import s from "./diary.module.css";
 import { projectStyles as shared } from "../common/projectStyles";
-import { buttonClass, Card, IconButton, Menu, formatDate, formatNumber, Icon } from "../kit";
+import { buttonClass, Card, formatDate, formatNumber, IconButton, Menu } from "../kit";
 import { percent } from "./progressFormat";
 import type { DiaryRow } from "./useDiary";
 
@@ -59,7 +59,7 @@ export function DiaryView({ canEdit, daysCount, rows, dating, labelOf, keyOf, di
                 <span className={s.dayNote}>{[r.d.entry.minutes ? t("minutesN", { n: r.d.entry.minutes }) : null, r.d.entry.note ? `«${r.d.entry.note}»` : null].filter(Boolean).join(" · ")}</span>
                 {canEdit && (
                   <span className={s.dayActions}>
-                    <IconButton label={t("editDay")} onClick={() => onEdit(r.d)}><Icon name="edit" size="sm" /></IconButton>
+                    <IconButton icon="edit" size="sm" label={t("editDay")} onClick={() => onEdit(r.d)} />
                     <DeleteButton label={t("deleteDay")} testId="delete-day" onClick={() => onDeleteDay(r.d)} />
                   </span>
                 )}
@@ -79,7 +79,7 @@ export function DiaryView({ canEdit, daysCount, rows, dating, labelOf, keyOf, di
                   things out leaves many); a start known only by its time too; a finish only put right (My stats) */}
               {canEdit && r.kind !== "created" && (
                 <span className={s.dayActions}>
-                  <IconButton label={t("changeDate")} onClick={() => onDating(keyOf(r))} testId="event-date"><Icon name="edit" size="sm" /></IconButton>
+                  <IconButton icon="edit" size="sm" label={t("changeDate")} onClick={() => onDating(keyOf(r))} testId="event-date" />
                   {r.kind === "event" && <DeleteButton label={t("removeFromDiary")} testId="event-remove" onClick={() => onRemoveEvent(r.index)} />}
                   {r.kind === "known" && r.status === "active" && <DeleteButton label={t("removeFromDiary")} testId="event-remove"
                     onClick={onRemoveStart} />}

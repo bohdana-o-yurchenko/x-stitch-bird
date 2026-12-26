@@ -1,6 +1,7 @@
 import type { ReactNode, Ref } from "react";
-import { iconButtonClass } from "./Button";
 import { cx } from "./cx";
+import { Icon } from "./Icon";
+import { iconButtonClass, iconsInRowClass } from "./IconButton";
 import { Menu, type MenuItem } from "./Menu";
 import s from "./table.module.css";
 
@@ -28,7 +29,7 @@ export const afterRowClass = s.after;
  */
 export function RowMenu({ title, items, testId }: { title: string; items: MenuItem[]; testId?: string }) {
   if (!items.length) return null;
-  return <Menu context className={cx(iconButtonClass({ kind: "more" }), s.rowMore)} title={title} name={title} label="⋯" items={items} testId={testId} />;
+  return <Menu context className={cx(iconButtonClass({ size: "sm" }), iconsInRowClass, s.rowMore)} title={title} name={title} label={<Icon name="dots" />} items={items} testId={testId} />;
 }
 
 /**

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { iconButtonClass, Menu } from "../kit";
+import { Icon, iconButtonClass, Menu } from "../kit";
 import { DeleteDesignDialog } from "./dialogs/DeleteDesignDialog";
 import { PhotosDesignDialog } from "./dialogs/PhotosDesignDialog";
 import { RenameDesignDialog } from "./dialogs/RenameDesignDialog";
@@ -17,7 +17,7 @@ export function DesignMenu(props: DesignMenuProps) {
   const { p, lib, onChanged } = props;
   return (
     <>
-      <Menu className={iconButtonClass({ kind: "more" })} title={t("more", { name: p.name })} label="⋯" items={items} />
+      <Menu className={iconButtonClass({ size: "sm" })} title={t("more", { name: p.name })} label={<Icon name="dots" />} items={items} />
       {dialog === "rename" && <RenameDesignDialog p={p} lib={lib} onClose={closeDialog} onDone={onChanged} />}
       {dialog === "photos" && <PhotosDesignDialog p={p} lib={lib} onClose={closeDialog} onDone={onChanged} />}
       {dialog === "delete" && <DeleteDesignDialog p={p} lib={lib} onClose={closeDialog} onDone={onChanged} />}

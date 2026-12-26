@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ChartView } from "@/render/chart";
 import { HelpLink } from "../common/HelpLink";
 import { cx } from "../common/widgets";
-import { Button, ButtonGroup, Checkbox, Popover, Icon } from "../kit";
+import { Button, ButtonGroup, Checkbox, Icon, IconButton, Popover } from "../kit";
 import s from "./stage.module.css";
 import type { GroupsToggleVM } from "./useGroupsToggle";
 import type { MatchBarVM } from "./useMatchBar";
@@ -89,9 +89,9 @@ export function SelectionActionsView({ floating, flipH, flipV, rotate, commit, c
   const t = useTranslations("selection");
   return (
     <div className={s.selectionBar}>
-      <Button size="sm" title={t("flipH")} onClick={flipH}><Icon name="mirror" /></Button>
-      <Button size="sm" title={t("flipV")} onClick={flipV}><Icon name="mirrorV" /></Button>
-      <Button size="sm" title={t("rotate")} onClick={rotate}><Icon name="rotr" /></Button>
+      <IconButton icon="mirror" label={t("flipH")} size="sm" onClick={flipH} />
+      <IconButton icon="mirrorV" label={t("flipV")} size="sm" onClick={flipV} />
+      <IconButton icon="rotr" label={t("rotate")} size="sm" onClick={rotate} />
       {floating ? (
         <>
           <Button size="sm" variant="primary" onClick={commit}>{t("commit")}</Button>

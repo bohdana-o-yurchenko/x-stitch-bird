@@ -50,7 +50,7 @@ export function KeyEntryView({
     <div ref={root} className={s.form} data-shrink role="dialog" aria-label={editing ? t("editTitle") : t("addTitle")} data-testid="key-form" data-no-shortcuts>
       <div className={s.formHead}>
         <h3>{editing ? t("editTitle") : t("addTitle")}<HelpLink to="key#types" /></h3>
-        <IconButton label={tr("dialogs.close")} onClick={close}>✕</IconButton>
+        <IconButton icon="x" variant="quiet" label={tr("dialogs.close")} onClick={close} />
       </div>
 
       {picking ? (
@@ -132,7 +132,7 @@ export function KeyEntryView({
                     {Array.from({ length: l.strands.max }, (_, n) => n + 1).map((n) => <option key={n} value={n}>{tr("label.strands", { n })}</option>)}
                   </Select>
                 )}
-                {l.removable && <IconButton label={t("removeFloss")} onClick={(e) => { e.stopPropagation(); removeLine(i); }}>✕</IconButton>}
+                {l.removable && <IconButton icon="x" size="sm" label={t("removeFloss")} onClick={(e) => { e.stopPropagation(); removeLine(i); }} />}
               </div>
             ))}
             {canAddFloss && (

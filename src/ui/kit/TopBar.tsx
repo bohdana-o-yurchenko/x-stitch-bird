@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { IconButton } from "./Button";
 import { cx } from "./cx";
+import { IconButton } from "./IconButton";
 import s from "./topbar.module.css";
 
 /**
@@ -21,7 +21,7 @@ export function TopBar({ title, menuLabel, onMenu, action, trailing, className, 
 }) {
   return (
     <header className={cx(s.bar, className)} data-testid={testId}>
-      <IconButton label={menuLabel} size="lg" onClick={onMenu} testId="topbar-menu">☰</IconButton>
+      <IconButton icon="menu" label={menuLabel} size="lg" onClick={onMenu} testId="topbar-menu" />
       <h1 className={s.title}>{title}</h1>
       {action}
       {trailing && <span className={s.trailing}>{trailing}</span>}

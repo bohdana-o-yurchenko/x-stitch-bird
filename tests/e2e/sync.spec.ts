@@ -164,7 +164,7 @@ test("two devices type a different amount of the same colour: the second keeps i
   await two.page.getByTestId("page-toast").getByRole("button", { name: "Undo" }).click();
   await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 5 });
   await two.page.getByTestId("sync-button").click();
-  await two.page.getByTestId("sync-problems").getByRole("button", { name: "⋯" }).click();
+  await two.page.getByTestId("sync-problems").getByRole("button", { name: "What to do with it" }).click();
   await expect(two.page.getByRole("menuitem", { name: /^Take the one from \w+, \d\d:\d\d$/ })).toBeVisible();
   await two.page.getByRole("menuitem", { name: /^Keep this device's, \d\d:\d\d$/ }).click();
   await expect(two.page.getByTestId("page-toast")).toContainText("DMC 310: kept this device's version");
@@ -275,7 +275,7 @@ test("a project deleted on another device while changed here, in a hidden tab: k
   await a.page.reload();
   await a.page.getByTestId("sync-button").click();
   await expect(a.page.getByTestId("sync-problems")).toContainText("White storks was removed");
-  await a.page.getByTestId("sync-problems").getByRole("button", { name: "⋯" }).click();
+  await a.page.getByTestId("sync-problems").getByRole("button", { name: "What to do with it" }).click();
   await a.page.getByRole("menuitem", { name: "Restore it" }).click({ timeout: 5000 });
   await expect.poll(() => server.items("project").get(storks.id)).toMatchObject({ name: "White storks" });
   await expect(a.page.getByTestId("sync-word")).toHaveCount(0);

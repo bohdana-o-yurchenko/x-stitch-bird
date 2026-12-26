@@ -41,12 +41,6 @@
 .progress button {
   align-self: flex-start;
 }
-.star {
-  color: var(--muted);
-}
-.starOn {
-  color: var(--accent);
-}
 .statusDot[data-status="created"] {
   border-style: dashed;
 }
@@ -314,10 +308,4 @@
   flex: 1;
   min-width: 0;
   font-size: 13px;
-}
-/* ⋯ as a touch target (phones and tablets) */
-.moreTouch {
-  width: var(--control-lg);
-  height: var(--control-lg);
-  font-size: 22px;
 }

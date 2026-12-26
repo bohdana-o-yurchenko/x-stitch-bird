@@ -204,8 +204,8 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
                       <span className={s.grip} aria-hidden>⋮⋮</span>
                       <span className={s.specialListNum}>{i + 1}</span>
                       <span className={s.specialListText}>{t("stitchN", { up: i * 2 + 1, down: i * 2 + 2 })}</span>
-                      <IconButton label={t("reverse")} testId="special-reverse" onClick={(e) => { e.stopPropagation(); setLines(lines.map((x, j) => (j === i ? { x1: x.x2, y1: x.y2, x2: x.x1, y2: x.y1 } : x))); }}>⇄</IconButton>
-                      <IconButton label={t("removeStitch")} onClick={(e) => { e.stopPropagation(); remove(i); }}>✕</IconButton>
+                      <IconButton icon="flip" size="sm" label={t("reverse")} testId="special-reverse" onClick={(e) => { e.stopPropagation(); setLines(lines.map((x, j) => (j === i ? { x1: x.x2, y1: x.y2, x2: x.x1, y2: x.y1 } : x))); }} />
+                      <IconButton icon="x" size="sm" label={t("removeStitch")} onClick={(e) => { e.stopPropagation(); remove(i); }} />
                     </li>
                   ))}
                   {!lines.length && <li className={s.edEmpty}>{t("emptyList")}</li>}

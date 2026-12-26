@@ -14,7 +14,7 @@ import { FigureView } from "./StatsFiguresView";
 import { StatsViewSwitchView } from "./StatsViewSwitchView";
 import s from "./stats.module.css";
 import { projectStyles as shared } from "../common/projectStyles";
-import { Button, buttonClass, Card, groupClass, iconButtonClass, formatDate, formatNumber } from "../kit";
+import { Button, buttonClass, Card, formatDate, formatNumber, groupClass, Icon, iconButtonClass } from "../kit";
 
 /**
  * My stats (SPEC §15.75) for a year, or all of it: headline numbers, crosses a month by project, what was finished,
@@ -50,12 +50,12 @@ export function StatsYearView({ y, year, now, years, at, used, active, canEdit, 
           <span className={s.pageActions}>
             <StatsViewSwitchView month={null} year={year} now={now} />
             <nav className={s.yearSwitch} aria-label={t("statsYears")}>
-              {year !== null && at < years.length - 1 && <Link href={`/projects/stats/${years[at + 1]}`} className={iconButtonClass({ kind: "pager" })} aria-label={t("prevYear")} title={t("prevYear")}>‹</Link>}
+              {year !== null && at < years.length - 1 && <Link href={`/projects/stats/${years[at + 1]}`} className={iconButtonClass()} aria-label={t("prevYear")} title={t("prevYear")}><Icon name="back" /></Link>}
               <span className={groupClass()}>
                 {years.slice(0, 6).map((x) => <Link key={x} href={`/projects/stats/${x}`} aria-current={x === year ? "page" : undefined}>{x}</Link>)}
                 <Link href="/projects/stats/all" aria-current={year === null ? "page" : undefined}>{t("allTime")}</Link>
               </span>
-              {year !== null && at > 0 && <Link href={`/projects/stats/${years[at - 1]}`} className={iconButtonClass({ kind: "pager" })} aria-label={t("nextYear")} title={t("nextYear")}>›</Link>}
+              {year !== null && at > 0 && <Link href={`/projects/stats/${years[at - 1]}`} className={iconButtonClass()} aria-label={t("nextYear")} title={t("nextYear")}><Icon name="right" /></Link>}
             </nav>
             <Button onClick={onShare} testId="share-year">{t("share")}</Button>
           </span>

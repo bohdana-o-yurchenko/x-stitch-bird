@@ -35,11 +35,11 @@ export function ReferenceWindowView({ data, pos, z, front, dragHead, dragGrip, u
         <>
           {data.pdf && data.pdf.pages > 1 && (
             <div className={s.pages} data-testid="ref-pages">
-              <IconButton kind="pager" label={t("references.prevPage")} disabled={data.pdf.page <= 1} onClick={() => showPage(data.pdf!.page - 1)}>‹</IconButton>
+              <IconButton icon="back" size="sm" label={t("references.prevPage")} disabled={data.pdf.page <= 1} onClick={() => showPage(data.pdf!.page - 1)} />
               <Select className={s.pageSelect} label={t("references.page")} value={data.pdf.page} onChange={(v) => showPage(Number(v))}>
                 {Array.from({ length: data.pdf.pages }, (_, i) => <option key={i} value={i + 1}>{t("references.pageOf", { page: i + 1, pages: data.pdf!.pages })}</option>)}
               </Select>
-              <IconButton kind="pager" label={t("references.nextPage")} disabled={data.pdf.page >= data.pdf.pages} onClick={() => showPage(data.pdf!.page + 1)}>›</IconButton>
+              <IconButton icon="right" size="sm" label={t("references.nextPage")} disabled={data.pdf.page >= data.pdf.pages} onClick={() => showPage(data.pdf!.page + 1)} />
             </div>
           )}
           <div className={s.bar}>

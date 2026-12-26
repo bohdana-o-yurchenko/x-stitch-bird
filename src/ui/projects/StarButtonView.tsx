@@ -2,8 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { MAX_FOCUS, type Project } from "@/core/projects/projects";
-import { Modal, cx, ui } from "../common/widgets";
-import { Button, IconButton, Icon } from "../kit";
+import { Modal, ui } from "../common/widgets";
+import { Button, IconButton } from "../kit";
 import { projectStyles as shared } from "../common/projectStyles";
 
 /** ★ of a project, and the dialog that asks which one of the three in focus leaves. */
@@ -21,10 +21,7 @@ export function StarButtonView({ name, on, canEdit, full, others, onToggle, onCl
   const t = useTranslations("projectsPage");
   return (
     <>
-      <IconButton label={t(on ? "unstar" : "star")} className={cx(shared.star, on && shared.starOn)} disabled={!canEdit} aria-pressed={on}
-        onClick={onToggle} testId="star">
-        <Icon name="star" on={on} />
-      </IconButton>
+      <IconButton icon="star" label={t(on ? "unstar" : "star")} variant={on ? "accent" : "quiet"} disabled={!canEdit} pressed={on} onClick={onToggle} testId="star" />
       {full && (
         <Modal title={t("focusFullTitle", { n: MAX_FOCUS })} help="projects#in-focus" onClose={onCloseFull} buttons={[{ label: t("cancel") }]}>
           <p className={ui.hint}>{t("focusFullHint", { name })}</p>

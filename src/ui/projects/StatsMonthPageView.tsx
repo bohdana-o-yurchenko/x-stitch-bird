@@ -13,7 +13,7 @@ import { monthName } from "./StatsMonthView";
 import { FigureView } from "./StatsFiguresView";
 import { StatsViewSwitchView } from "./StatsViewSwitchView";
 import s from "./stats.module.css";
-import { Button, Card, IconButton, iconButtonClass, formatDate, formatNumber } from "../kit";
+import { Button, Card, formatDate, formatNumber, Icon, IconButton, iconButtonClass } from "../kit";
 
 /** A month: its numbers, its calendar, what was finished in it; ‹ › to the months around it (none after this one). */
 export function StatsMonthPageView({ month, m, now, prev, next, calendar, renderFinished, shareDialog, onShare }: {
@@ -42,10 +42,10 @@ export function StatsMonthPageView({ month, m, now, prev, next, calendar, render
           <span className={s.pageActions}>
             <StatsViewSwitchView month={month} year={Number(month.slice(0, 4))} now={now} />
             <nav className={s.yearSwitch} aria-label={t("statsMonths")}>
-              {prev ? <Link href={`/projects/stats/${prev}`} className={iconButtonClass({ kind: "pager" })} aria-label={t("prevMonth")} title={t("prevMonth")} data-testid="stats-prev-month">‹</Link>
-                : <IconButton kind="pager" label={t("prevMonth")} disabled>‹</IconButton>}
-              {next ? <Link href={`/projects/stats/${next}`} className={iconButtonClass({ kind: "pager" })} aria-label={t("nextMonth")} title={t("nextMonth")} data-testid="stats-next-month">›</Link>
-                : <IconButton kind="pager" label={t("nextMonth")} disabled>›</IconButton>}
+              {prev ? <Link href={`/projects/stats/${prev}`} className={iconButtonClass()} aria-label={t("prevMonth")} title={t("prevMonth")} data-testid="stats-prev-month"><Icon name="back" /></Link>
+                : <IconButton icon="back" label={t("prevMonth")} disabled />}
+              {next ? <Link href={`/projects/stats/${next}`} className={iconButtonClass()} aria-label={t("nextMonth")} title={t("nextMonth")} data-testid="stats-next-month"><Icon name="right" /></Link>
+                : <IconButton icon="right" label={t("nextMonth")} disabled />}
             </nav>
             <Button onClick={onShare} testId="share-month">{t("share")}</Button>
           </span>

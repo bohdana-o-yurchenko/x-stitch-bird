@@ -13,7 +13,7 @@ export function ProjectChipsView({ p, plan, withStatus, progress }: { p: Project
   const wish = p.status === "wish";
   return (
     <>
-      {inFocus(p) && <Tag className={shared.starOn} aria-label={t("starred")}>★</Tag>}
+      {inFocus(p) && <Tag tone="accent" aria-label={t("starred")}>★</Tag>}
       {progress !== null && p.status !== "wish" && <Tag title={t("progressTitle")}>{progress}</Tag>}
       {withStatus && <Tag tone={p.status === "active" ? "active" : "default"} faded={p.status === "done"}>{t(`status_${p.status}`)}</Tag>}
       {isOpen(p.status) && plan && p.needs && (lacks

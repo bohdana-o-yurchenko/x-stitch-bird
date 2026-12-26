@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { StashKind } from "@/core/stash/transfer";
 import { Modal, ui } from "../common/widgets";
 import s from "./stashFile.module.css";
-import { ButtonGroup, iconButtonClass, Menu } from "../kit";
+import { ButtonGroup, Icon, iconButtonClass, Menu } from "../kit";
 import type { StashRead } from "./useStashFile";
 
 /** ⋯ ▸ this page's part or all of the stash as a CSV; ⋯ ▸ Import; ⋯ ▸ take back the sitting's changes. */
@@ -27,7 +27,7 @@ export function StashFileMenuView({ ready, kind, canEdit, changed, file, importD
   const t = useTranslations("stash");
   return (
     <>
-      <Menu className={iconButtonClass({ kind: "more" })} title={t("fileTitle")} label="⋯" testId="stash-file" items={[
+      <Menu className={iconButtonClass({ size: "sm" })} title={t("fileTitle")} label={<Icon name="dots" />} testId="stash-file" items={[
         { label: t(`export_${kind}`), disabled: !ready, onClick: onExportPart },
         { label: t("exportAll"), disabled: !ready, onClick: onExportAll },
         ...(canEdit ? [{ label: t("import"), onClick: onPickFile }] : []),

@@ -61,7 +61,7 @@ function PanelShell({ sheet, label, bodyKey, onClose, testId, children }: { shee
   }, [sheet, onClose]);
   return (
     <aside className={cx(panelStyles.panel, sheet ? panelStyles.sheet : panelStyles.column, closing && motion.riseOut)} aria-label={label} data-testid={testId}>
-      {sheet && <IconButton label={t("close")} className={panelStyles.close} onClick={close}>✕</IconButton>}
+      {sheet && <IconButton icon="x" label={t("close")} className={panelStyles.close} onClick={close} />}
       <div key={bodyKey} className={panelStyles.body}>{children}</div>
     </aside>
   );
