@@ -15,7 +15,7 @@ export function PricesView({ onClose, t, locale, currency, setCurrency, rows, dr
     return (
       <label key={k} className={s.row}>
         <span className={s.name} title={label}>{label}</span>
-        <NumberField size="md" min={0} step="any" inputMode="decimal" value={draft[k] ?? ""} onChange={(v) => setDraft((d) => ({ ...d, [k]: v }))}
+        <NumberField min={0} step="any" inputMode="decimal" value={draft[k] ?? ""} onChange={(v) => setDraft((d) => ({ ...d, [k]: v }))}
           label={`${label}, ${unit(l.per)}`} testId={`price-${l.table}-${l.key || "piece"}`} />
         <span className={s.per}>{unit(l.per)}</span>
       </label>
@@ -28,7 +28,7 @@ export function PricesView({ onClose, t, locale, currency, setCurrency, rows, dr
       <p className={ui.hint}>{t("intro")}</p>
       <label className={s.row}>
         <span className={s.name}>{t("currency")}</span>
-        <Select size="md" className={s.wide} value={currency} onChange={(v) => setCurrency(v as Currency)} testId="prices-currency"
+        <Select className={s.wide} value={currency} onChange={(v) => setCurrency(v as Currency)} testId="prices-currency"
           options={CURRENCIES.map((c) => ({ value: c, label: `${currencySign(c, locale)} · ${c}` }))} />
       </label>
       {SECTIONS.map((table) => rows[table].length > 0 && (

@@ -2,7 +2,7 @@
  "logic": {
   "common/DeviceSection.tsx": 1,
   "common/EditorToasts.tsx": 1,
-  "common/KeyIcon.tsx": 5,
+  "common/KeyIcon.tsx": 4,
   "common/PageToast.tsx": 1,
   "common/RoomDialog.tsx": 1,
   "common/TimeSpent.tsx": 4,
@@ -116,7 +116,7 @@
  },
  "long": {
   "common/useSync.ts": 268,
-  "dialogs/key-entry/SpecialEditor.tsx": 282,
+  "dialogs/key-entry/SpecialEditor.tsx": 278,
   "stash/StashSectionView.tsx": 299
  }
 }

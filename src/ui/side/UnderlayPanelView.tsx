@@ -5,7 +5,7 @@ import type { Rect } from "@/core/pattern/types";
 import { ROTATION_MAX, ROTATION_STEP } from "@/core/underlay/underlay";
 import { sideStyles } from "../common/sideStyles";
 import { ConfirmDelete, ui } from "../common/widgets";
-import { Button, ButtonGroup, Disclosure, fieldClass, GroupItem, IconButton, NumberField, Select, Switch } from "../kit";
+import { Button, ButtonGroup, Disclosure, Field, GroupItem, IconButton, NumberField, Select, Switch } from "../kit";
 import s from "./side.module.css";
 import type { UnderlayPanelVM } from "./useUnderlayPanel";
 
@@ -27,10 +27,9 @@ export function UnderlayPanelView({ title, keys, u, pageBusy, confirm, setConfir
   const rotation = u.rotation ?? 0;
   const editing = !u.behind;
   const num = (key: keyof Rect, label: string) => (
-    <label className={fieldClass}>
-      {label}
+    <Field label={label}>
       <NumberField step={0.1} min={key === "w" || key === "h" ? 1 : undefined} value={round(u.rect[key])} onChange={(v) => Number.isFinite(Number(v)) && setRect({ [key]: (key === "w" || key === "h") ? Math.max(1, Number(v)) : Number(v) })} />
-    </label>
+    </Field>
   );
   return (
     <div className={s.refPart} data-testid="underlay-panel">

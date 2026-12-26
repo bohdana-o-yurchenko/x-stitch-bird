@@ -72,7 +72,7 @@ those audits and SPEC §15.97–15.99.
 | Button, link styled as a button, icon button | `Button` (`variant`, `size`, `busy`), `IconButton` (`label` required), `buttonClass()` for a `<Link>` |
 | Dropdown | `Select` (native) — `options` keep the value's type |
 | Pick or create (brand, maker) | `Combobox`; brands: `common/BrandField` |
-| Text / search / number | `TextField`, `SearchField`, `NumberField`; a raw input takes `controlClass()` / `fieldClass` |
+| Text / search / number | `TextField`, `TextArea`, `common/SearchField`, `NumberField`: one frame; never a raw `<input>` |
 | A day (date) | `common/DateField` (the kit's `DateField` with the app's texts) — value `"YYYY-MM-DD"`, `min` / `max`; a month grid on its own: `Calendar` |
 | Label + control + hint + error | `Field` |
 | Checkbox / switch / radio | `Checkbox`, `Switch`, `Radio` |
@@ -87,7 +87,7 @@ those audits and SPEC §15.97–15.99.
 | Brands → series column | `Tree`; on the material pages `MaterialsNav` (`threads/MaterialsNavView`) on top |
 | A colour's sample | `Swatch`; in a table's cell `common/ColourCell`; a key entry `common/KeyIcon`, its row `common/KeyRow` |
 | Amounts and stock | `Stepper` (big − / +), `StockMeter`, `StatusDot`, `SourceChip`; a download `Progress` |
-| Bought / Ordered / To buy, how many | `common/BuyButtons`, `common/BuyStepper`, `common/CutSelect` |
+| Bought / Ordered / To buy, how many | `common/BuyButtons`, `Stepper` with `common/useBuyStepper`, `common/CutSelect` |
 | Pick a fabric, a colour, a pattern | `common/FabricPicker`, `common/ColourPickList` (+ `useColourCatalogue`), `common/PatternPicker` |
 | A material page (Floss, Beads, Fabrics) | `common/useMaterialList` (filters, sorting, brands), `common/MaterialPanel` (+ `UsesList`) |
 | Rename in place | `common/InlineName` |

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { chartTitle } from "@/core/formats/pdf/chartPdf";
 import { CELL_SIZES, CROSSES, LINES, MAX_CHARTS, OVERLAPS, PRESET_IDS, stitchesAcross, type CellSize } from "@/core/formats/pdf/printOptions";
 import { DeleteButton, Modal, cx, ui } from "../common/widgets";
-import { AsyncView, Button, ButtonGroup, Checkbox, fieldClass, GroupItem, IconButton, Select } from "../kit";
+import { AsyncView, Button, ButtonGroup, Checkbox, Field, GroupItem, IconButton, Select } from "../kit";
 import s from "./print.module.css";
 import type { PrintVM } from "./usePrint";
 
@@ -62,12 +62,11 @@ export function PrintView({ w, o, set, setChart, instructions, lined, open, togg
                       <div className={s.chartBody}>
                         <Choice label={t("crossesLabel")} options={CROSSES} value={c.crosses} text={(v) => t(`crosses.${v}`)} hint={(v) => t(`crossesHint.${v}`)} onChange={(crosses) => setChart(i, { crosses })} />
                         {lined && <Choice label={t("linesLabel")} options={LINES} value={c.lines} text={(v) => t(`lines.${v}`)} hint={(v) => t(`linesHint.${v}`)} onChange={(lines) => setChart(i, { lines })} />}
-                        <label className={fieldClass}>
-                          {t("cell")}
+                        <Field label={t("cell")}>
                           <Select value={String(c.cell)} onChange={(v) => setChart(i, { cell: (v === "auto" ? "auto" : Number(v)) as CellSize })} testId="print-cell">
                             {CELL_SIZES.map((v) => <option key={String(v)} value={String(v)}>{cellLabel(v)}</option>)}
                           </Select>
-                        </label>
+                        </Field>
                         <div className={s.inline}>
                           <span>{t("overlap")}</span>
                           <ButtonGroup mode="pressed" label={t("overlap")}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Switch, Tree, TreeFilters, treeFilterClass, type TreeNode } from "../kit";
+import { Switch, Tree, treeFilterClass, TreeFilters, type TreeNode } from "../kit";
 import { listStyles } from "../common/materialsStyles";
 
 /** A quick filter over every brand ("Only mine", "In my patterns", "My stash"). */

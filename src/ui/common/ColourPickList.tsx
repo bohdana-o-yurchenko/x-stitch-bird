@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Item } from "@/core/catalog/inventoryView";
 import type { PickKind } from "@/core/catalog/pick";
-import { Checkbox, SearchField, Select } from "../kit";
+import { Checkbox, Select } from "../kit";
+import { SearchField } from "./SearchField";
 import { MaterialsNav } from "../threads/MaterialsNavView";
 import { ThreadList } from "../threads/ThreadList";
 import { listStyles } from "./materialsStyles";
@@ -53,7 +54,7 @@ export function ColourPickList<I extends Item<unknown>>({ kind, layout, tools, h
     <>
       <div className={s.head}>
         {tools}
-        <SearchField size="md" label={tc(kind === "thread" ? "searchFor.floss" : "searchFor.beads")} title={tt(kind === "thread" ? "search" : "searchBeads")} className={listStyles.search} value={query} onChange={onQuery} testId="sub-search" />
+        <SearchField label={tc(kind === "thread" ? "searchFor.floss" : "searchFor.beads")} title={tt(kind === "thread" ? "search" : "searchBeads")} className={listStyles.search} value={query} onChange={onQuery} testId="sub-search" />
       </div>
       {layout === "filters" ? (
         <>

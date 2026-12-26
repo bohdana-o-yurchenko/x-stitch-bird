@@ -4,7 +4,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { cx } from "../common/widgets";
 import { BrandField } from "../common/BrandField";
 import { projectStyles as shared } from "../common/projectStyles";
-import { controlClass, Icon } from "../kit";
+import { Icon, TextField } from "../kit";
 import { NAME } from "@/core/text/limits";
 
 /** Text shown as it is, edited where it is (a click): Enter or leaving it saves, Esc puts it back. */
@@ -55,8 +55,8 @@ export function InlineText({ value, after, label, placeholder, canEdit, required
         testId={testId ? `${testId}-input` : undefined} onChange={setEditing} onPick={(v) => done(true, v)} onBlur={() => done(true)} onKeyDown={keys} />
     );
   return (
-    <input className={cx(controlClass(), shared.inlineInput)} autoFocus maxLength={max} value={editing} aria-label={label} placeholder={placeholder} inputMode={numeric ? "numeric" : undefined} data-testid={testId ? `${testId}-input` : undefined}
-      onChange={(e) => setEditing(e.target.value)} onBlur={() => done(true)} onKeyDown={keys} />
+    <TextField className={shared.inlineInput} autoFocus maxLength={max} value={editing} aria-label={label} placeholder={placeholder} inputMode={numeric ? "numeric" : undefined} testId={testId ? `${testId}-input` : undefined}
+      onChange={setEditing} onBlur={() => done(true)} onKeyDown={keys} />
   );
 }
 

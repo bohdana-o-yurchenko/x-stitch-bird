@@ -21,22 +21,6 @@
 .right [data-pick-body] {
   min-height: 46px;
 }
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.field > input,
-.field > select {
-  width: 100%;
-}
-.label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
 .sizeLine {
   display: flex;
   align-items: center;

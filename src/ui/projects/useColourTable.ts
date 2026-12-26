@@ -15,6 +15,7 @@ import { colourStocks } from "@/core/stash/views";
 import { WANT_STEP, wantId, wantUnitOf, type WantUnit } from "@/core/stash/wants";
 import { unpin } from "@/editor/orders";
 import type { Library } from "@/editor/library";
+import { useBuyStepper, type BuyStepper } from "../common/useBuyStepper";
 import type { MenuItem, SourceTone } from "../kit";
 import { useConfirmFirst, type RowButton } from "../stash/useConfirmFirst";
 import { useOrders } from "../stash/useOrders";
@@ -64,7 +65,7 @@ export interface MaterialRow {
   lines: { key: string; dot: DotKind; text: string; title?: string }[];
   note?: Note;
   orders?: string;
-  stepper?: { n: number; unit: WantUnit; step: number; label: string; onChange: (n: number) => void };
+  stepper?: BuyStepper;
   bought?: RowButton;
   order?: RowButton;
   receive?: RowButton;
@@ -91,6 +92,7 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
   onExtra: (ref: string, now: number) => void;
 }) {
   const t = useTranslations("projectsPage");
+  const buying = useBuyStepper();
   const run = useChange();
   const orders = useOrders();
   const wants = useWants();
@@ -188,10 +190,10 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
       lines: parts.map((p) => ({ key: p.is, dot: p.dot, text: word(p), title: p.is === "setAside" ? t("pinnedTitle") : undefined })),
       note: noteOf(l),
       orders: coming && (stock?.orderIds.length ?? 0) > 1 ? t("ordersN", { n: stock!.orderIds.length }) : undefined,
-      stepper: acts && coming && orderedUnit && orderedN ? {
+      stepper: acts && coming && orderedUnit && orderedN ? buying({
         n: orderedN, unit: orderedUnit, step: WANT_STEP[orderedUnit], label,
         onChange: (v) => void orders.change(ref, thread, orderedUnit, v, () => (v ? t("orderedToast", { what: shop(orderedUnit, v), colour: label }) : t("cancelledToast", { colour: label })), { id: project.id, want: l.want }),
-      } : undefined,
+      }) : undefined,
       receive: acts && coming && stock?.orderIds.length ? button(`receive:${n.ref}`, () => orders.receive(stock.orderIds, () => t("receivedToast", { colour: label }))) : undefined,
       bought: acts && !coming && l.short > 0 ? button(`buy:${n.ref}`, get("buy"), true) : undefined,
       order: acts && !coming && l.short > 0 ? button(`order:${n.ref}`, get("order"), true) : undefined,

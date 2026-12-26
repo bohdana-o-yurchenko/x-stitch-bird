@@ -6,7 +6,7 @@ import { ORGANIZER } from "@/core/pattern/brands";
 import { NAME } from "@/core/text/limits";
 import { InlineName } from "../../common/InlineName";
 import { Swatch, cx, ui } from "../../common/widgets";
-import { Button, controlClass, Select, Tabs } from "../../kit";
+import { Button, Select, Tabs, TextField } from "../../kit";
 import { useBrandLabel } from "../../threads/brandLabel";
 import { ThreadForm } from "../../threads/ThreadForm";
 import type { KeyColourPickerVM } from "./useKeyColourPicker";
@@ -40,7 +40,7 @@ export function KeyColourPickerView({ kind, selected, single, brand, brands, inO
         </Tabs>
       )}
       <div className={ui.row}>
-        <input className={cx(controlClass(), s.search)} maxLength={NAME} autoFocus={autoFocus} placeholder={inOrganizer ? t("searchNumber") : kind === "bead" && brand === "Mill Hill" ? t("searchBead") : t("searchIn", { brand: label(brand) })} value={query} onChange={(e) => setQuery(e.target.value)}
+        <TextField className={s.search} maxLength={NAME} autoFocus={autoFocus} placeholder={inOrganizer ? t("searchNumber") : kind === "bead" && brand === "Mill Hill" ? t("searchBead") : t("searchIn", { brand: label(brand) })} value={query} onChange={setQuery}
           onKeyDown={(e) => {
             if (e.key === "Enter" && pickTop()) e.preventDefault();
           }} />

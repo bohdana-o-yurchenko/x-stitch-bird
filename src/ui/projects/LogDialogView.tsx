@@ -6,7 +6,7 @@ import { NOTE } from "@/core/text/limits";
 import { Modal, ui } from "../common/widgets";
 import { DateField } from "../common/DateField";
 import s from "./diary.module.css";
-import { ButtonGroup, Checkbox, controlClass, fieldClass, GroupItem, NumberField } from "../kit";
+import { ButtonGroup, Checkbox, Field, GroupItem, NumberField, TextField } from "../kit";
 import type { LogMode } from "./useLogDialog";
 
 /** Logging a day (or changing one): the form; its state and its save come in. */
@@ -45,29 +45,25 @@ export function LogDialogView({ editing, total, mode, onMode, day, onDay, value,
             ))}
           </ButtonGroup>
         )}
-        <label className={fieldClass}>
-          {t(`logField_${mode}`)}
-          <input className={controlClass()} inputMode="decimal" autoFocus value={value} onChange={(e) => onValue(e.target.value)} data-testid="log-value" />
-        </label>
+        <Field label={t(`logField_${mode}`)}>
+          <TextField inputMode="decimal" autoFocus value={value} onChange={onValue} testId="log-value" />
+        </Field>
         {mode !== "today" && v > 0 && (total || mode === "total") && <p className={ui.hint}>{stitches > 0 ? t("logMeans", { n: stitches }) : t("logNotMore")}</p>}
         {mode === "percent" && !total && <p className={ui.hint}>{t("logNoTotal")}</p>}
-        <label className={fieldClass}>
-          {t("logDay")}
+        <Field label={t("logDay")}>
           <DateField value={day} max={today()} onChange={onDay} testId="log-day" />
-        </label>
+        </Field>
         <Checkbox onChange={(v) => onWithTime(v)} checked={withTime}>
           {t("logTime")}
         </Checkbox>
         {withTime && (
-          <label className={fieldClass}>
-            {t("logMinutes")}
+          <Field label={t("logMinutes")}>
             <NumberField min={0} max={1440} value={minutes} onChange={(v) => onMinutes(v)} />
-          </label>
+          </Field>
         )}
-        <label className={fieldClass}>
-          {t("logNote")}
-          <input className={controlClass()} maxLength={NOTE} placeholder={t("logNoteExample")} value={note} onChange={(e) => onNote(e.target.value)} />
-        </label>
+        <Field label={t("logNote")}>
+          <TextField maxLength={NOTE} placeholder={t("logNoteExample")} value={note} onChange={onNote} />
+        </Field>
       </div>
     </Modal>
   );

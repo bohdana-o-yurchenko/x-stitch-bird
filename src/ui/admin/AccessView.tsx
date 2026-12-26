@@ -6,7 +6,8 @@ import { HomeFooter } from "../home/HomeHeader";
 import { Async } from "../common/Async";
 import { frame } from "../common/pageFrame";
 import s from "./access.module.css";
-import { RowsSkeleton, SearchField } from "../kit";
+import { RowsSkeleton } from "../kit";
+import { SearchField } from "../common/SearchField";
 import { AccountRow } from "./AccountRow";
 import type { AccessVM } from "./useAccessPage";
 

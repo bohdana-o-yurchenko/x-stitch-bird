@@ -5,10 +5,10 @@ import { useTranslations } from "next-intl";
 import { ORGANIZER } from "@/core/catalog/catalog";
 import { checkOwnColour } from "@/core/catalog/ownColour";
 import { BrandField } from "../common/BrandField";
-import { cx, ui } from "../common/widgets";
+import { ui } from "../common/widgets";
 import { useBrandLabel } from "./brandLabel";
 import s from "./threads.module.css";
-import { Button, controlClass, fieldClass } from "../kit";
+import { Button, Field, TextField } from "../kit";
 import { CODE, NAME } from "@/core/text/limits";
 
 export interface ThreadFields {
@@ -62,33 +62,28 @@ export function ThreadForm({ kind, brands, seriesOf, initial, saveLabel, onSave,
         save();
       }}
     >
-      {!organizer && <label className={fieldClass}>
-        {t("brand")}
+      {!organizer && <Field label={t("brand")} group={fixedBrand}>
         {fixedBrand ? (
           <span className={s.fixedBrand} data-testid="fixed-brand">{label(f.brand)}</span>
         ) : (
           <BrandField value={f.brand} onChange={(brand) => set({ ...f, brand })} brands={choices} autoFocus={!choices.length}
             placeholder={t(kind === "bead" ? "brandBeadExample" : "brandExample")} />
         )}
-      </label>}
-      {!organizer && <label className={fieldClass}>
-        {t("series")}
+      </Field>}
+      {!organizer && <Field label={t("series")}>
         <BrandField what="series" value={f.series} onChange={(series) => set({ ...f, series })} brands={seriesOf(f.brand)} placeholder={t("optional")} testId="thread-series" />
-      </label>}
+      </Field>}
       <div className={s.formRow}>
-        <label className={fieldClass} style={{ flex: 1 }}>
-          {t(organizer ? "number" : "code")}
-          <input className={controlClass()} required autoFocus={choices.length > 0} maxLength={CODE} value={f.code} onChange={(e) => set({ ...f, code: e.target.value })} />
-        </label>
-        <label className={cx(fieldClass, s.colourField)}>
-          {t("colour")}
-          <input type="color" className={s.colour} value={f.hex} onChange={(e) => set({ ...f, hex: e.target.value.toUpperCase() })} />
-        </label>
+        <Field label={t(organizer ? "number" : "code")} style={{ flex: 1 }}>
+          <TextField required autoFocus={choices.length > 0} maxLength={CODE} value={f.code} onChange={(v) => set({ ...f, code: v })} />
+        </Field>
+        <Field label={t("colour")} group className={s.colourField}>
+          <input type="color" aria-label={t("colour")} className={s.colour} value={f.hex} onChange={(e) => set({ ...f, hex: e.target.value.toUpperCase() })} />
+        </Field>
       </div>
-      {!organizer && <label className={fieldClass}>
-        {t("name")}
-        <input className={controlClass()} placeholder={t("optional")} maxLength={NAME} value={f.name} onChange={(e) => set({ ...f, name: e.target.value })} />
-      </label>}
+      {!organizer && <Field label={t("name")}>
+        <TextField placeholder={t("optional")} maxLength={NAME} value={f.name} onChange={(v) => set({ ...f, name: v })} />
+      </Field>}
       {error && <p className={ui.warn} role="alert">{error}</p>}
       <div className={s.formButtons}>
         <Button size="sm" onClick={onCancel}>{t("cancel")}</Button>

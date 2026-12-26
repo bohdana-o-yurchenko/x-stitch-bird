@@ -5,9 +5,8 @@ import { Link } from "@/i18n/navigation";
 import { ColourCell } from "../common/ColourCell";
 import { StateCell } from "../common/StateCell";
 import { cx } from "../common/widgets";
-import { Button, RowMenu, SourceChip, Table } from "../kit";
+import { Button, RowMenu, SourceChip, Stepper, Table } from "../kit";
 import { BuyButtons } from "../common/BuyButtons";
-import { BuyStepper } from "../common/BuyStepper";
 import s from "./materials.module.css";
 import type { ColourTableVM, MaterialRow } from "./useColourTable";
 
@@ -43,7 +42,7 @@ function Row({ r, kind }: { r: MaterialRow; kind: "floss" | "beads" }) {
           ) : r.orders}
           actions={actions ? (
             <>
-              {r.stepper && <BuyStepper n={r.stepper.n} unit={r.stepper.unit} step={r.stepper.step} label={r.stepper.label} onChange={r.stepper.onChange} />}
+              {r.stepper && <Stepper size="sm" {...r.stepper} />}
               <BuyButtons look="state" onBought={r.bought} onOrdered={r.order} />
               {r.receive && <Button size="sm" busy={r.receive.busy} onClick={r.receive.press} testId="received">{t("received")}</Button>}
             </>

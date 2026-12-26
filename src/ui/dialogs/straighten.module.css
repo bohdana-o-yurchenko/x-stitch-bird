@@ -67,11 +67,6 @@
 }
 .num input {
   width: 64px;
-  height: 30px;
-  border: 1px solid var(--line2);
-  border-radius: 7px;
-  padding: 0 6px;
-  color: var(--ink);
 }
 .spacer {
   flex: 1;

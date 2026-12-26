@@ -388,7 +388,7 @@ same hooks and lay them out for a thumb.
 ### 14.2 Shared parts
 `ui/kit/` — plain parts, all exported from `ui/kit/index.ts`. `ui/common/` — parts that know the app: lists (`ListHead`, `ListRow`, `Tiles`),
 materials (`MaterialPanel`, `UsesList`, `useMaterialList`), pickers (`FabricPicker`, `ColourPickList`, `PatternPicker`), buying (`BuyButtons`,
-`BuyStepper`), the key (`KeyRow`), the sync status. Which to use for what: `CLAUDE.md` §1.
+`useBuyStepper`), the key (`KeyRow`), the sync status. Which to use for what: `CLAUDE.md` §1.
 
 A look used by several folders is a file in `ui/common/` that hands out the classes: `pageFrame.ts`, `materialsStyles.ts`, `sideStyles.ts`.
 Another feature's `.module.css` is never imported.

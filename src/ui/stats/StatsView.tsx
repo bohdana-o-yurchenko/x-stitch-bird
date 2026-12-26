@@ -8,7 +8,8 @@ import { Async } from "../common/Async";
 import { frame } from "../common/pageFrame";
 import type { StatsSortKey, StatsVM } from "./useStatsPage";
 import s from "./stats.module.css";
-import { ButtonGroup, GroupItem, numClass, SearchField, Table, TableSkeleton, type Column, formatNumber } from "../kit";
+import { ButtonGroup, GroupItem, numClass, Table, TableSkeleton, type Column, formatNumber } from "../kit";
+import { SearchField } from "../common/SearchField";
 import { DateField } from "../common/DateField";
 
 export function StatsView({ range, setRange, from, setFrom, to, setTo, whos, who, setWho, search, setSearch, sort, sortBy, loaded, failed, rows, sum, most, retry }: StatsVM) {

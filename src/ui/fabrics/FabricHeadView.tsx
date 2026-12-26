@@ -8,7 +8,8 @@ import { ListHead, viewSwitchClass } from "../common/ListHead";
 import { cx } from "../common/widgets";
 import { frame } from "../common/pageFrame";
 import { listHelp } from "../help/help";
-import { Button, ButtonGroup, GroupItem, SearchField, Select } from "../kit";
+import { Button, ButtonGroup, GroupItem, Select } from "../kit";
+import { SearchField } from "../common/SearchField";
 import { listStyles } from "../common/materialsStyles";
 
 /** The list's head: what's listed and how many, the view, the stash's file, + New; under it the search, the families and the order. */
@@ -46,14 +47,14 @@ export function FabricHeadView({ maker, inArticle, count, stitching, shownView, 
       <Button variant="primary" onClick={onAdd} testId="fabric-add">{t("add")}</Button>
     </ListHead>
     <div className={listStyles.tools} data-testid="fabric-filters">
-      <SearchField size="md" label={tc("searchFor.fabrics")} title={t("search")} className={listStyles.search} value={query} onChange={(v) => setQuery(v)} testId="fabric-search" />
+      <SearchField label={tc("searchFor.fabrics")} title={t("search")} className={listStyles.search} value={query} onChange={(v) => setQuery(v)} testId="fabric-search" />
       <div className={cx(listStyles.families, family && listStyles.picked)} role="group" aria-label={tt("families")}>
         {FAMILIES.map((f) => (
           <button key={f} type="button" className={cx(listStyles.family, family === f && listStyles.on)} style={{ background: FAMILY_HEX[f] }} title={tt(`family_${f}`)} aria-label={tt(`family_${f}`)} aria-pressed={family === f} onClick={() => setFamily(family === f ? null : f)} />
         ))}
       </div>
       <span className={frame.spacer} />
-      <Select size="md" label={tt("sort")} value={sort} onChange={(v) => setSort(v as InventorySort)}>
+      <Select label={tt("sort")} value={sort} onChange={(v) => setSort(v as InventorySort)}>
         {SORTS.map((o) => <option key={o} value={o}>{tt(`sort_${o}`)}</option>)}
       </Select>
     </div>

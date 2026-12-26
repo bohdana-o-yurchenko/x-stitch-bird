@@ -58,12 +58,9 @@
   flex-direction: column;
   gap: 10px;
 }
-.form input {
-  min-height: 40px;
-  font-size: 15px;
-}
 /* the emailed code: big, spaced digits */
-.form input.code {
+.form .code {
+  height: 52px;
   text-align: center;
   font-size: 26px;
   letter-spacing: 0.45em;

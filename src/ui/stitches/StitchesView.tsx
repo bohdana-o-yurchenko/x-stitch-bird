@@ -12,7 +12,8 @@ import { frame } from "../common/pageFrame";
 import { EmptyPanel } from "../threads/EmptyPanel";
 import s from "./stitches.module.css";
 import { StitchCard } from "./StitchCard";
-import { Button, SearchField, Switch, Tree, TreeFilters, treeFilterClass } from "../kit";
+import { Button, Switch, Tree, treeFilterClass, TreeFilters } from "../kit";
+import { SearchField } from "../common/SearchField";
 import { listStyles } from "../common/materialsStyles";
 import type { StitchesVM } from "./useStitchesPage";
 
@@ -44,7 +45,7 @@ export function StitchesView({
               <Button variant="primary" testId="stitch-new" onClick={() => setEditing({})}>＋ {t("drawNew")}</Button>
             </ListHead>
             <div className={listStyles.tools}>
-              <SearchField size="md" label={tc("searchFor.stitches")} className={listStyles.search} value={query} onChange={(v) => setQuery(v)} testId="stitch-search" />
+              <SearchField label={tc("searchFor.stitches")} className={listStyles.search} value={query} onChange={(v) => setQuery(v)} testId="stitch-search" />
             </div>
             {onlyMine && !mine.length && <p className={ui.hint}>{t("noneMine")}</p>}
             {onlyUsed && uses && !shown.length && <p className={ui.hint}>{t("noneUsed")}</p>}

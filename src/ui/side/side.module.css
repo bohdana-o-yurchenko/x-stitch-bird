@@ -106,10 +106,7 @@
   flex: 1 1 auto;
   min-width: 0;
 }
-.keySearch input {
-  width: 100%;
-}
-.keyTools select {
+.keyTools > :has(> select) {
   flex: none;
   max-width: 120px;
 }
@@ -147,7 +144,7 @@
   gap: 10px;
   font-size: 13px;
 }
-.checkField select {
+.checkField > :has(> select) {
   flex: 0 0 auto;
 }
 .findings {
@@ -415,8 +412,8 @@
   color: var(--muted);
   font-size: 13px;
 }
-.prow > select,
-.prow > input:not([type="checkbox"]):not([type="range"]):not([type="color"]),
+.prow > :has(> select),
+.prow > input[type="number"],
 .prowGrow {
   flex: 1;
   min-width: 0;

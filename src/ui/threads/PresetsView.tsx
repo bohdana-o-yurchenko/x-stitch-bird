@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { BUILT_IN_PRESET_IDS, MAX_PRESETS, type UsesPreset } from "@/core/presets/presets";
 import { cx } from "../common/widgets";
 import s from "./threads.module.css";
-import { Button, controlClass } from "../kit";
+import { Button, TextField } from "../kit";
 import { NAME } from "@/core/text/limits";
 
 /*
@@ -60,20 +60,21 @@ export function PresetListView({ picked, mine, like, onPick, onRename, onDrop }:
 /** A name typed in place: Enter keeps it, Escape (or an empty one) drops it. */
 function NameInput({ initial = "", onDone }: { initial?: string; onDone: (name: string | null) => void }) {
   const t = useTranslations("patternUses");
+  const [name, setName] = useState(initial);
   return (
-    <input className={cx(controlClass(), s.presetName)} autoFocus defaultValue={initial} placeholder={t("presetName")} aria-label={t("presetName")} maxLength={NAME}
+    <TextField size="sm" className={s.presetName} autoFocus value={name} onChange={setName} placeholder={t("presetName")} aria-label={t("presetName")} maxLength={NAME}
       onFocus={(e) => e.currentTarget.select()}
       onKeyDown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
-          onDone(e.currentTarget.value.trim() || null);
+          onDone(name.trim() || null);
         } else if (e.key === "Escape") {
           // the dialog stays open: only the naming is dropped
           e.stopPropagation();
           onDone(null);
         }
       }}
-      onBlur={(e) => onDone(e.currentTarget.value.trim() || null)} />
+      onBlur={() => onDone(name.trim() || null)} />
   );
 }
 

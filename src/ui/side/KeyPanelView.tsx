@@ -7,7 +7,8 @@ import { KeyRow } from "../common/KeyRow";
 import { sideStyles } from "../common/sideStyles";
 import { useFormat } from "../common/useFormat";
 import { DeleteButton, cx, ui } from "../common/widgets";
-import { Button, IconButton, SearchField, Select } from "../kit";
+import { Button, IconButton, Select } from "../kit";
+import { SearchField } from "../common/SearchField";
 import s from "./side.module.css";
 import type { KeyPanelVM } from "./useKeyPanel";
 

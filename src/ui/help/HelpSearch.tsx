@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import s from "./help.module.css";
-import { SearchField } from "../kit";
+import { SearchField } from "../common/SearchField";
 
 interface Item {
   href: string;

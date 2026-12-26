@@ -3,10 +3,9 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type InputHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "./cx";
-import { TEXT_MAX, type ControlSize } from "./control";
+import { TEXT_MAX, frameClass, useFieldIds, type ControlSize } from "./control";
 import { motion } from "./motion";
 import { popoverStyle, usePopover } from "./usePopover";
-import f from "./field.module.css";
 import s from "./menu.module.css";
 
 /** The list's height at most: about eight choices, then it scrolls (a long list under a field hides the form). */
@@ -29,7 +28,7 @@ export interface ComboOption {
  * a choice fills it in. `createLabel(text)`: when what's typed is none of the choices, a last row says what Enter will
  * do ("Add brand «…»"). Keyboard: ↓ ↑ move, Enter picks, Esc closes.
  */
-export function Combobox({ value, onChange, onPick, options, createLabel, size = "sm", label, testId, className, error, onBlur, onKeyDown, maxLength = TEXT_MAX, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "size"> & {
+export function Combobox({ value, onChange, onPick, options, createLabel, size, label, id: givenId, testId, className, error, onBlur, onKeyDown, maxLength = TEXT_MAX, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "size"> & {
   value: string;
   onChange: (value: string) => void;
   /** A choice was picked from the list (or the "Add …" row): after onChange, for a field that saves on it. */
@@ -42,6 +41,7 @@ export function Combobox({ value, onChange, onPick, options, createLabel, size =
   testId?: string;
   error?: boolean;
 }) {
+  const ids = useFieldIds({ id: givenId, error });
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -77,9 +77,9 @@ export function Combobox({ value, onChange, onPick, options, createLabel, size =
         aria-autocomplete="list"
         aria-activedescendant={open && active >= 0 ? optId(active) : undefined}
         aria-label={label}
-        aria-invalid={error || undefined}
+        {...ids}
         autoComplete="off"
-        className={cx(f.control, size !== "sm" && f[size], className)}
+        className={cx(frameClass(size), className)}
         value={value}
         maxLength={maxLength}
         data-testid={testId}

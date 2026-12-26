@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { clampSize } from "@/core/pattern/createPattern";
 import { Modal, ui } from "../common/widgets";
-import { Checkbox, NumberField, Select, fieldClass } from "../kit";
+import { Checkbox, Field, NumberField, Select } from "../kit";
 import type { ImageImportVM } from "./useImageImport";
 
 export function ImageImportView({ o, set, maxW, result, canvas, strands, create, onClose }: ImageImportVM) {
@@ -19,22 +19,20 @@ export function ImageImportView({ o, set, maxW, result, canvas, strands, create,
       ]}
     >
       <div className={ui.grid2}>
-        <label className={fieldClass}>{t("width")}<NumberField min={10} max={maxW} value={o.w} onChange={(v) => set({ ...o, w: Number(v) })} onBlur={() => set({ ...o, w: clampSize(o.w, 10, maxW) })} /></label>
-        <label className={fieldClass}>{t("maxColours")}<NumberField min={2} max={60} value={o.k} onChange={(v) => set({ ...o, k: Number(v) })} /></label>
-        <label className={fieldClass}>
-          {t("use")}
+        <Field label={t("width")}><NumberField min={10} max={maxW} value={o.w} onChange={(v) => set({ ...o, w: Number(v) })} onBlur={() => set({ ...o, w: clampSize(o.w, 10, maxW) })} /></Field>
+        <Field label={t("maxColours")}><NumberField min={2} max={60} value={o.k} onChange={(v) => set({ ...o, k: Number(v) })} /></Field>
+        <Field label={t("use")}>
           <Select value={o.blends ? "b" : "d"} onChange={(v) => set({ ...o, blends: v === "b" })}>
             <option value="d">{t("useDmc")}</option>
             <option value="b">{t("useDmcBlends")}</option>
           </Select>
-        </label>
-        <label className={fieldClass}>
-          {t("background")}
+        </Field>
+        <Field label={t("background")}>
           <Select value={o.skip ? "s" : "k"} onChange={(v) => set({ ...o, skip: v === "s" })}>
             <option value="k">{t("stitchAll")}</option>
             <option value="s">{t("skipLightest")}</option>
           </Select>
-        </label>
+        </Field>
       </div>
       <p className={ui.hint}>{t("widthRange", { min: 10, max: maxW })} {t("imageHint", { n: strands })}</p>
       <Checkbox onChange={(v) => set({ ...o, keepRef: v })} checked={o.keepRef}>{t("keepReference")}</Checkbox>

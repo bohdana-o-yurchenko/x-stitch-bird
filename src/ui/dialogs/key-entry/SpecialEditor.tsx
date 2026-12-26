@@ -9,7 +9,7 @@ import type { SpecialDraft } from "@/editor/actions/specials";
 import { cx, Modal, ui } from "../../common/widgets";
 import { SpecialDiagram, arrowHead, diagramScale, threadWidth } from "../../common/SpecialDiagram";
 import s from "./keyEntry.module.css";
-import { Button, controlClass, IconButton, ModalClose, ModalFoot, NumberField, Select } from "../../kit";
+import { Button, Field, IconButton, ModalClose, ModalFoot, NumberField, Select, TextField } from "../../kit";
 import { NAME } from "@/core/text/limits";
 
 type Pt = { x: number; y: number };
@@ -151,12 +151,10 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
             <div className={s.edSettings}>
               <section className={s.edGroup}>
                 <h3>{t("aboutIt")}</h3>
-                <label className={s.edField}>
-                  <span>{t("name")}</span>
-                  <input className={controlClass()} value={name} maxLength={NAME} placeholder={t("namePlaceholder")} data-testid="special-name" onChange={(e) => setName(e.target.value)} />
-                </label>
-                <div className={s.edField} title={sizeLocked ? t("sizeLocked") : undefined}>
-                  <span>{t("size")}</span>
+                <Field label={t("name")}>
+                  <TextField value={name} maxLength={NAME} placeholder={t("namePlaceholder")} testId="special-name" onChange={setName} />
+                </Field>
+                <Field label={t("size")} group hint={sizeLocked ? t("sizeLocked") : undefined}>
                   {/* as the New dialog's size: W and H before the boxes */}
                   <div className={s.edSize}>
                     <span className={s.edAxis} aria-hidden>{td("w")}</span>
@@ -166,16 +164,14 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
                     <NumberField className={s.edNum} min={1} max={MAX_SPECIAL} label={t("height")} disabled={sizeLocked} testId="special-h" value={Number.isFinite(hIn) ? hIn : ""} onChange={(v) => setH(Number(v))} onBlur={settleSize} onKeyDown={(e) => e.key === "Enter" && settleSize()} />
                     <span className={ui.hint}>{t("cells")}</span>
                   </div>
-                </div>
-                {sizeLocked && <p className={cx(ui.hint, s.edNote)}>{t("sizeLocked")}</p>}
+                </Field>
                 {starts.length > 0 && (
-                  <label className={s.edField}>
-                    <span>{t("startFrom")}</span>
+                  <Field label={t("startFrom")}>
                     <Select value="" testId="special-start" onChange={(v) => startFrom(v)}>
                       <option value="">—</option>
                       {starts.map((d) => <option key={d.id} value={d.id}>{builtInName(d)}</option>)}
                     </Select>
-                  </label>
+                  </Field>
                 )}
               </section>
               <section className={cx(s.edGroup, s.edStitches)}>

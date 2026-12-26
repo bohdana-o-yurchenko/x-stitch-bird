@@ -65,7 +65,7 @@
   align-items: center;
   gap: 8px;
 }
-.pageActions select {
+.pageActions > :has(> select) {
   min-width: 220px;
 }
 .yearSwitch {

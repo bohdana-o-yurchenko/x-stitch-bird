@@ -5,21 +5,20 @@ import { useTranslations } from "next-intl";
 import type { BeadStash, ThreadStash } from "@/core/stash/stash";
 import type { WantUnit } from "@/core/stash/wants";
 import { CODE } from "@/core/text/limits";
-import { cx } from "../common/widgets";
 import s from "./stashManager.module.css";
-import { Button, controlClass, Tag } from "../kit";
+import { Button, Tag, TextField } from "../kit";
 
 /** Go to a code (the Stash view, by the sort): its amount focused, typed into at once. */
 export function GoToView({ code, input, onCode, onGo }: { code: string; input: RefObject<HTMLInputElement | null>; onCode: (v: string) => void; onGo: () => void }) {
   const t = useTranslations("stash");
   return (
-    <input ref={input} className={cx(controlClass(), s.goToInput)} maxLength={CODE} value={code} placeholder={t("goToPlaceholder")} aria-label={t("goTo")} title={t("goTo")} inputMode="text" enterKeyHint="go" autoComplete="off" spellCheck={false}
-      onChange={(e) => onCode(e.target.value)} onFocus={(e) => e.currentTarget.select()}
+    <TextField ref={input} className={s.goToInput} maxLength={CODE} value={code} placeholder={t("goToPlaceholder")} aria-label={t("goTo")} title={t("goTo")} inputMode="text" enterKeyHint="go" autoComplete="off" spellCheck={false}
+      onChange={onCode} onFocus={(e) => e.currentTarget.select()}
       onKeyDown={(e) => {
         if (e.key !== "Enter") return;
         e.preventDefault();
         onGo();
-      }} data-testid="go-to" />
+      }} testId="go-to" />
   );
 }
 

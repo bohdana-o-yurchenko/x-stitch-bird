@@ -9,7 +9,7 @@ import { BrandField } from "../common/BrandField";
 import { CountSelect } from "../common/base";
 import { DateField } from "../common/DateField";
 import { cx, ui } from "../common/widgets";
-import { Button, ButtonGroup, Card, GroupItem, Menu, NumberField, buttonClass, controlClass, fieldClass, formatDate, formatNumber, Icon } from "../kit";
+import { Button, buttonClass, ButtonGroup, Card, Field, formatDate, formatNumber, GroupItem, Menu, NumberField, TextField } from "../kit";
 import { ColourRows } from "./ColourRows";
 import type { NewProjectVM } from "./useNewProject";
 import { projectStyles as shared } from "../common/projectStyles";
@@ -59,8 +59,8 @@ export function NewProjectAboutView({ makers, picture, fabricPicker, picked, att
         {/* started, without a progress file to say when: the dates */}
         {isStarted(status) && !imported && (
           <div className={s.npDates}>
-            <label className={fieldClass}>{t("startedField")}<DateField value={from} max={(status === "done" ? to : "") || today()} onChange={setFrom} testId="new-started" /></label>
-            {status === "done" && <label className={fieldClass}>{t("finishedField")}<DateField value={to} min={from || undefined} max={today()} onChange={setTo} testId="new-finished" /></label>}
+            <Field label={t("startedField")}><DateField value={from} max={(status === "done" ? to : "") || today()} onChange={setFrom} testId="new-started" /></Field>
+            {status === "done" && <Field label={t("finishedField")}><DateField value={to} min={from || undefined} max={today()} onChange={setTo} testId="new-finished" /></Field>}
           </div>
         )}
         {/* another app's progress: rarely, so quietly */}
@@ -79,21 +79,17 @@ export function NewProjectAboutView({ makers, picture, fabricPicker, picked, att
       </aside>
 
       <div className={s.npMain}>
-        <label className={fieldClass}>
-          {t("name")}
-          <input className={controlClass()} autoFocus={manual} maxLength={NAME} placeholder={picked?.name ?? attached?.read.name ?? ""} value={name} onChange={(e) => setName(e.target.value)} data-testid="new-project-name" />
-          {attached && <small className={ui.hint} data-testid="new-attached">{attached.file.name} · {t("crossesN", { n: formatNumber(attached.read.needs.stitches ?? 0, locale) })}</small>}
-        </label>
+        <Field label={t("name")} hint={attached && <span data-testid="new-attached">{attached.file.name} · {t("crossesN", { n: formatNumber(attached.read.needs.stitches ?? 0, locale) })}</span>}>
+          <TextField autoFocus={manual} maxLength={NAME} placeholder={picked?.name ?? attached?.read.name ?? ""} value={name} onChange={setName} testId="new-project-name" />
+        </Field>
         <div className={shared.npPair}>
-          <label className={fieldClass}>
-            {t("maker")}
-            <BrandField what="maker" size="md" brands={makers} placeholder={t("makerExample")} value={maker} onChange={setMaker} testId="new-project-maker" />
-          </label>
+          <Field label={t("maker")}>
+            <BrandField what="maker" brands={makers} placeholder={t("makerExample")} value={maker} onChange={setMaker} testId="new-project-maker" />
+          </Field>
           {manual && (
-            <label className={fieldClass}>
-              {t("stitchesLabel")}
-              <input className={controlClass()} inputMode="numeric" placeholder={t("optional")} value={stitches} onChange={(e) => setStitches(e.target.value)} data-testid="new-project-stitches" />
-            </label>
+            <Field label={t("stitchesLabel")}>
+              <TextField inputMode="numeric" placeholder={t("optional")} value={stitches} onChange={setStitches} testId="new-project-stitches" />
+            </Field>
           )}
         </div>
         {notice && <p className={ui.warn} role="alert">{notice}</p>}

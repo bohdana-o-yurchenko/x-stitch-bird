@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
-import { SearchField } from "../kit";
+import { SearchField } from "./SearchField";
 import { CoverageChip } from "../stash/CoverageChip";
 import type { Coverage } from "../stash/useCoverage";
 import { frame } from "./pageFrame";

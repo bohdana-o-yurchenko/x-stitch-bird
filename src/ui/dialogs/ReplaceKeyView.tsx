@@ -8,7 +8,7 @@ import { KeyRow } from "../common/KeyRow";
 import { sideStyles } from "../common/sideStyles";
 import { useFormat } from "../common/useFormat";
 import { Modal, cx, ui } from "../common/widgets";
-import { SearchField } from "../kit";
+import { SearchField } from "../common/SearchField";
 import s from "./replaceKey.module.css";
 import type { EntryListProps, EntryListVM, ReplaceKeyVM } from "./useReplaceKey";
 

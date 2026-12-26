@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { PkReport } from "@/core/formats/pdf/patternKeeper";
 import { Modal, ui } from "../../common/widgets";
-import { controlClass } from "../../kit";
+import { TextArea } from "../../kit";
 import { usePatternKeeperExport, usePickPdfPattern, useTextFallback } from "./useSimpleDialogs";
 
 /* What is said around PDFs and files that couldn't be saved: the two PDF chart notes, the text to copy, Pattern Keeper's. */
@@ -57,7 +57,7 @@ export function TextFallbackDialog({ ext, text, onClose }: Close & { ext: string
   return (
     <Modal title={t("dialogs.saveToFileTitle")} onClose={onClose} buttons={[{ label: t("dialogs.copy"), primary: true, onClick: copy }, { label: t("dialogs.close") }]}>
       <p className={ui.hint}>{t("dialogs.copyFallback", { ext })}</p>
-      <textarea readOnly className={controlClass()} style={{ width: "100%", height: 200, font: "12px monospace" }} value={text} />
+      <TextArea readOnly style={{ width: "100%", maxHeight: 200, overflow: "auto", fontFamily: "monospace" }} maxLength={undefined} value={text} onChange={() => {}} />
     </Modal>
   );
 }

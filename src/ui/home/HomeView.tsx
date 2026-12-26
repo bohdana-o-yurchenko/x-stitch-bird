@@ -10,7 +10,8 @@ import { ListHead, listSearchClass, ViewSwitch } from "../common/ListHead";
 import { listRowsClass } from "../common/ListRow";
 import { TopCards } from "../common/Tiles";
 import { frame } from "../common/pageFrame";
-import { Button, Card, cx, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
+import { Button, Card, cx, RowsSkeleton, Select, TileGridSkeleton } from "../kit";
+import { SearchField } from "../common/SearchField";
 import { HomeFooter } from "./HomeHeader";
 import type { HomePageVM } from "./useHomePage";
 import s from "./home.module.css";
@@ -47,8 +48,8 @@ export function HomeView({ answered, items, onTop, nothing, shown, onlyHere, mov
           <section>
             {/* as Projects' head (SPEC §15.83): the title and how many, search, the order, the view, what's beside, + New */}
             <ListHead title={t("all")} help="patterns#my-patterns" count={items ? shown.length : null}>
-              <SearchField size="md" label={tAll("common.searchFor.designs")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!items} testId="home-search" />
-              <Select size="md" label={t("sort")} value={sort} onChange={(v) => setSort(v as DesignSort)} disabled={!items} testId="home-sort">
+              <SearchField label={tAll("common.searchFor.designs")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!items} testId="home-search" />
+              <Select label={t("sort")} value={sort} onChange={(v) => setSort(v as DesignSort)} disabled={!items} testId="home-sort">
                 <option value="recent">{t("sortRecent")}</option>
                 <option value="name">{t("sortName")}</option>
                 <option value="designer">{t("sortDesigner")}</option>

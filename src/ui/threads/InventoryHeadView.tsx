@@ -9,7 +9,8 @@ import { cx } from "../common/widgets";
 import { frame } from "../common/pageFrame";
 import { listHelp } from "../help/help";
 import { GoTo } from "../stash/StashManager";
-import { Button, ButtonGroup, GroupItem, SearchField, Select } from "../kit";
+import { Button, ButtonGroup, GroupItem, Select } from "../kit";
+import { SearchField } from "../common/SearchField";
 import { listStyles } from "../common/materialsStyles";
 import s from "./threads.module.css";
 
@@ -54,7 +55,7 @@ export function InventoryHeadView({ kind, brand, inSeries, count, shown, stitchi
         <Button variant="primary" onClick={onAdd}>{t(kind === "thread" ? "addThread" : "addBead")}</Button>
       </ListHead>
       <div className={listStyles.tools} data-testid="thread-filters">
-        <SearchField size="md" label={tc(kind === "thread" ? "searchFor.floss" : "searchFor.beads")} title={t(kind === "thread" ? "search" : "searchBeads")} className={listStyles.search} value={query} onChange={(v) => setQuery(v)} testId="thread-search" />
+        <SearchField label={tc(kind === "thread" ? "searchFor.floss" : "searchFor.beads")} title={t(kind === "thread" ? "search" : "searchBeads")} className={listStyles.search} value={query} onChange={(v) => setQuery(v)} testId="thread-search" />
         <div className={cx(listStyles.families, family && listStyles.picked)} role="group" aria-label={t("families")}>
           {FAMILIES.map((f) => (
             <button key={f} type="button" className={cx(listStyles.family, family === f && listStyles.on)} style={{ background: FAMILY_HEX[f] }} title={t(`family_${f}`)} aria-label={t(`family_${f}`)} aria-pressed={family === f} onClick={() => setFamily(family === f ? null : f)} data-family={f} />
@@ -69,12 +70,12 @@ export function InventoryHeadView({ kind, brand, inSeries, count, shown, stitchi
         <span className={frame.spacer} />
         {/* on a phone the series aren't a branch of the brands: a choice here */}
         {branches.length > 0 && (
-          <Select size="md" className={s.seriesSelect} label={t("series")} value={inSeries ?? ""} onChange={(v) => setSeries(v || null)}>
+          <Select className={s.seriesSelect} label={t("series")} value={inSeries ?? ""} onChange={(v) => setSeries(v || null)}>
             <option value="">{t("allSeries")}</option>
             {branches.map(([x, c]) => <option key={x} value={x}>{`${x} (${c})`}</option>)}
           </Select>
         )}
-        <Select size="md" label={t("sort")} value={sort} onChange={(v) => setSort(v as InventorySort)} testId="thread-sort">
+        <Select label={t("sort")} value={sort} onChange={(v) => setSort(v as InventorySort)} testId="thread-sort">
           {SORTS.map((o) => <option key={o} value={o}>{t(`sort_${o}`)}</option>)}
         </Select>
       </div>

@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { MAX_NOTE, type CheckItem, type CheckSuite, type Mark, type Marks } from "@/core/readerCheck/types";
 import { cx } from "../common/widgets";
 import s from "./check.module.css";
-import { Button, controlClass } from "../kit";
+import { Button, TextArea } from "../kit";
 
 /**
  * What's on the test chart, numbered as on it, under headings (SPEC §15.51). The one picked opens: how the file
@@ -67,18 +67,7 @@ export function CheckList({ suite, marks, selected, onSelect, onMark, lang }: {
                       </div>
                       {m?.v === "issue" && (
                         <div className={s.noteRow}>
-                          <textarea
-                            className={cx(controlClass(), s.note)}
-                            rows={2}
-                            maxLength={MAX_NOTE}
-                            placeholder={t("notePlaceholder")}
-                            defaultValue={m.note ?? ""}
-                            onBlur={(e) => {
-                              const note = e.target.value.trim();
-                              if (note !== (m.note ?? "")) onMark(item.id, note ? { v: "issue", note } : { v: "issue" });
-                            }}
-                            data-testid="check-note"
-                          />
+                          <Note key={item.id} saved={m.note ?? ""} placeholder={t("notePlaceholder")} onSave={(note) => onMark(item.id, note ? { v: "issue", note } : { v: "issue" })} />
                           <Button size="sm" onClick={() => {
                             const at = suite.items.findIndex((i) => i.id === item.id);
                             const next = [...suite.items.slice(at + 1), ...suite.items.slice(0, at)].find((i) => !marks[i.id]);
@@ -96,4 +85,10 @@ export function CheckList({ suite, marks, selected, onSelect, onMark, lang }: {
       ))}
     </div>
   );
+}
+
+/** What is wrong with it, kept on leaving the field. */
+function Note({ saved, placeholder, onSave }: { saved: string; placeholder: string; onSave: (note: string) => void }) {
+  const [note, setNote] = useState(saved);
+  return <TextArea className={s.note} maxLength={MAX_NOTE} placeholder={placeholder} aria-label={placeholder} value={note} onChange={setNote} onBlur={() => note.trim() !== saved && onSave(note.trim())} testId="check-note" />;
 }

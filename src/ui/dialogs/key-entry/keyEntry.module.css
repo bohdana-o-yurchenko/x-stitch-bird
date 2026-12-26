@@ -146,7 +146,7 @@
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
 }
-.line select {
+.line > :has(> select) {
   flex: none;
 }
 .lineText {
@@ -702,17 +702,6 @@
   justify-content: space-between;
   gap: 8px;
 }
-.edField {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.edField > select,
-.edField > input {
-  width: 100%;
-}
 .edSize {
   display: flex;
   align-items: center;
@@ -733,9 +722,6 @@
 .edTimes {
   margin: 0 2px;
   color: var(--muted);
-}
-.edNote {
-  margin: 0;
 }
 .edStitches {
   flex: 1;

@@ -7,7 +7,7 @@ import { Modal, ui } from "../common/widgets";
 import { authClient } from "./authClient";
 import { signInReturn } from "./signInReturn";
 import s from "./account.module.css";
-import { Button, fieldClass } from "../kit";
+import { Button, Field, TextField } from "../kit";
 
 /** Digits in the emailed code (Better Auth's default). */
 const CODE_LENGTH = 6;
@@ -101,20 +101,18 @@ export function SignInDialog({ onClose, onSignedIn, returnTo, why }: { onClose: 
             </Button>
             <div className={s.or}><span>{t("or")}</span></div>
             <form className={s.form} onSubmit={(e) => { e.preventDefault(); void sendCode(); }}>
-              <label className={fieldClass}>
-                {t("email")}
-                <input type="email" maxLength={254} autoComplete="email" required autoFocus placeholder={t("emailPlaceholder")} value={email} onChange={(e) => setEmail(e.target.value)} data-testid="sign-in-email" />
-              </label>
+              <Field label={t("email")}>
+                <TextField type="email" maxLength={254} autoComplete="email" required autoFocus placeholder={t("emailPlaceholder")} value={email} onChange={setEmail} testId="sign-in-email" />
+              </Field>
               {error && <p className={s.error} role="alert">{error}</p>}
               <Button type="submit" variant="primary" wide busy={busy} disabled={!email.trim()} testId="sign-in-submit">{busy ? t("sending") : t("sendCode")}</Button>
             </form>
           </>
         ) : (
           <form className={s.form} onSubmit={(e) => { e.preventDefault(); void signIn(); }}>
-            <label className={fieldClass}>
-              {t("code")}
-              <input ref={codeInput} className={s.code} inputMode="numeric" autoComplete="one-time-code" required autoFocus maxLength={CODE_LENGTH} placeholder={"•".repeat(CODE_LENGTH)} value={code} onChange={(e) => typeCode(e.target.value)} data-testid="sign-in-code" />
-            </label>
+            <Field label={t("code")}>
+              <TextField ref={codeInput} className={s.code} inputMode="numeric" autoComplete="one-time-code" required autoFocus maxLength={CODE_LENGTH} placeholder={"•".repeat(CODE_LENGTH)} value={code} onChange={typeCode} testId="sign-in-code" />
+            </Field>
             {error && <p className={s.error} role="alert">{error}</p>}
             <Button type="submit" variant="primary" wide busy={busy} disabled={code.length < CODE_LENGTH} testId="sign-in-code-submit">{busy ? t("signingIn") : t("signInWithCode")}</Button>
             <div className={s.codeLinks}>

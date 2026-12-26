@@ -6,7 +6,7 @@ import { Modal, ui } from "../common/widgets";
 import { DateField } from "../common/DateField";
 import s from "./diary.module.css";
 import { projectStyles as shared } from "../common/projectStyles";
-import { ButtonGroup, controlClass, fieldClass, formatDate, formatNumber, GroupItem } from "../kit";
+import { ButtonGroup, Field, formatDate, formatNumber, GroupItem, TextField } from "../kit";
 
 /** Days stitched before, said at once: from, to, the crosses each day or in all; the state and the save come in. */
 export function DaysDialogView({ from, onFrom, to, onTo, crosses, onCrosses, spread, onSpread, amount, span, days, skipped, first, moves, onSave, onClose }: {
@@ -35,11 +35,11 @@ export function DaysDialogView({ from, onFrom, to, onTo, crosses, onCrosses, spr
     <Modal title={t("bulkTitle")} help="project#log-crosses" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("addIt"), primary: true, disabled: !days.length, onClick: onSave }]}>
       <div className={s.form} data-testid="days-dialog">
         <div className={shared.npPair}>
-          <label className={fieldClass}>{t("bulkFrom")}<DateField value={from} max={to || today()} onChange={onFrom} testId="days-from" /></label>
-          <label className={fieldClass}>{t("bulkTo")}<DateField value={to} min={from || undefined} max={today()} onChange={onTo} testId="days-to" /></label>
+          <Field label={t("bulkFrom")}><DateField value={from} max={to || today()} onChange={onFrom} testId="days-from" /></Field>
+          <Field label={t("bulkTo")}><DateField value={to} min={from || undefined} max={today()} onChange={onTo} testId="days-to" /></Field>
         </div>
         <div className={s.bulkCrosses}>
-          <label className={fieldClass}>{t("bulkCrosses")}<input className={controlClass()} inputMode="numeric" value={crosses} onChange={(e) => onCrosses(e.target.value)} data-testid="days-crosses" /></label>
+          <Field label={t("bulkCrosses")}><TextField inputMode="numeric" value={crosses} onChange={onCrosses} testId="days-crosses" /></Field>
           <ButtonGroup  label={t("bulkCrosses")}>
             {(["each", "total"] as const).map((v) => (
               <GroupItem key={v} on={spread === v} onClick={() => onSpread(v)} testId={`days-${v}`}>{t(v === "each" ? "bulkEach" : "bulkTotal")}</GroupItem>

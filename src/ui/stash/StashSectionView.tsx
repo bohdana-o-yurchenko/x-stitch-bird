@@ -12,7 +12,7 @@ import { Async } from "../common/Async";
 import { cx, ui } from "../common/widgets";
 import s from "./stash.module.css";
 import c from "./stashControls.module.css";
-import { Button, controlClass, Icon, IconButton, RowsSkeleton, Select, TextArea } from "../kit";
+import { Button, Icon, IconButton, RowsSkeleton, Select, TextArea, TextField } from "../kit";
 import { Capsule, type CapsuleOption } from "./StashControlsView";
 import type { useFabricPieces } from "./useStashSection";
 import { panelStyles } from "../common/materialsStyles";
@@ -121,9 +121,9 @@ export function FabricPiecesView({ pieces, canEdit, plan, f, toBuy }: { pieces: 
       {toBuy}
       {canEdit && own && (
         <div className={s.row}>
-          <input className={cx(controlClass(), s.cm)} inputMode="decimal" aria-label={t("width")} placeholder={t("width")} value={own.w} onChange={(e) => setOwn({ ...own, w: e.target.value })} />
+          <TextField className={s.cm} inputMode="decimal" aria-label={t("width")} placeholder={t("width")} value={own.w} onChange={(v) => setOwn({ ...own, w: v })} />
           <span>×</span>
-          <input className={cx(controlClass(), s.cm)} inputMode="decimal" aria-label={t("height")} placeholder={t("height")} value={own.h} onChange={(e) => setOwn({ ...own, h: e.target.value })} />
+          <TextField className={s.cm} inputMode="decimal" aria-label={t("height")} placeholder={t("height")} value={own.h} onChange={(v) => setOwn({ ...own, h: v })} />
           <span>{t("cm")}</span>
           <Button variant="primary" size="sm" disabled={!ok} onClick={() => {
             add(Number(own.w), Number(own.h));

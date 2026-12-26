@@ -1,132 +1,78 @@
-/* A big − / + around a number (mobile plan 2.4). */
+/* − number unit + in the frame of a field (Stepper.tsx; the frame: field.module.css) */
 .stepper {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-}
-.btn {
-  width: var(--control-lg);
-  height: var(--control-lg);
-  flex: none;
-  border: 1px solid var(--line2);
+  min-width: 0;
+  height: var(--control-md);
   border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 24px;
-  line-height: 1;
+  background: var(--field);
+  font: var(--type-body);
+  transition: box-shadow var(--dur-fast) var(--ease-out);
 }
-.btn:active:not(:disabled) {
-  background: var(--sel);
+.sm {
+  height: var(--control-sm);
+  font: var(--type-control);
+  font-weight: 400;
 }
-.btn:disabled {
-  opacity: 0.4;
+.lg {
+  height: var(--control-lg);
+  border-radius: var(--radius-ground);
+  font-size: 16px;
 }
-.btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+.wide,
+.big {
+  display: flex;
+  width: 100%;
+}
+.big {
+  height: 52px;
+  border-radius: var(--radius-ground);
+}
+.sign.sign {
+  height: 100%;
+}
+.big .sign {
+  width: 64px;
 }
 .value {
-  min-width: 3.5ch;
-  padding: 0 4px;
-  text-align: center;
-  font-size: 18px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.value small {
-  margin-left: 3px;
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--muted);
-}
-/* in a dense row (the finish dialog) */
-.sm {
-  gap: 2px;
-}
-.sm .btn {
-  width: var(--control-sm);
-  height: var(--control-sm);
-  border-radius: var(--radius-sm);
-  font-size: 17px;
-}
-.sm .value {
-  font-size: 13px;
-  white-space: nowrap;
-}
-.input {
-  width: 6ch;
-  border: 0;
-  border-bottom: 1px dashed transparent;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: center;
-}
-.input:hover:not(:disabled),
-.input:focus {
-  border-bottom-color: var(--line2);
-}
-/* boxed: a number to type, − / + and the unit in one frame */
-.boxed {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  border: 1px solid var(--line2);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  height: var(--control-sm);
-  box-sizing: border-box;
-}
-.step {
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 7px;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-}
-.step:hover:not(:disabled) {
-  background: var(--sel);
-}
-.step:disabled {
-  color: var(--line2);
-  cursor: default;
-}
-.n {
-  width: 34px;
+  width: 44px;
+  height: 100%;
+  display: grid;
+  place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  outline: 0;
   background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
-.n:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+.wide .value,
+.big .value {
+  flex: 1;
+  min-width: 0;
 }
-.n::placeholder {
-  color: var(--line2);
-  font-weight: 400;
+.big .value {
+  font: var(--type-chosen);
+  font-weight: 500;
 }
+/* a word that changes with the number ("skein", "skeins") doesn't move the + */
 .unit {
   min-width: 34px;
-  margin: 0 2px 0 0;
+  margin-left: -2px;
+  padding-right: 4px;
   color: var(--muted);
-  font-size: 12px;
+  white-space: nowrap;
 }
-@media (pointer: coarse) {
-  .step {
-    width: 36px;
-  }
+.stepper:focus-within:not(:has(button:focus-visible)) {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.stepper.error {
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+.off {
+  opacity: 0.45;
+}
+.off .sign {
+  opacity: 1;
 }

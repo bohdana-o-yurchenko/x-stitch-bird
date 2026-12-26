@@ -6,7 +6,7 @@ import { seriesChoices } from "@/core/catalog/colourInfo";
 import { formSeries } from "@/core/catalog/ownColour";
 import { NAME } from "@/core/text/limits";
 import { Modal, ui } from "../common/widgets";
-import { controlClass, fieldClass } from "../kit";
+import { Field, TextField } from "../kit";
 import { ThreadDialog } from "./ThreadDialog";
 import type { InventoryList } from "./useInventoryList";
 import type { InventoryEdits } from "./useOwnColourEdits";
@@ -46,10 +46,9 @@ function RenameBrand({ from, onClose, onRename }: { from: string; onClose: () =>
   const [name, setName] = useState(from);
   return (
     <Modal title={t("renameBrand", { brand: from })} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onRename(name) }]}>
-      <label className={fieldClass}>
-        {t("brandName")}
-        <input className={controlClass()} autoFocus maxLength={NAME} value={name} onChange={(e) => setName(e.target.value)} />
-      </label>
+      <Field label={t("brandName")}>
+        <TextField autoFocus maxLength={NAME} value={name} onChange={setName} />
+      </Field>
       <p className={ui.hint}>{t("renameBody")}</p>
     </Modal>
   );

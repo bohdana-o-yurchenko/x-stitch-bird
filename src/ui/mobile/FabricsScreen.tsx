@@ -12,7 +12,8 @@ import { useFormFactor } from "../hooks/useFormFactor";
 import { useFabricList, type FabricItem } from "../fabrics/useFabricList";
 import { useFabricPanel } from "../fabrics/useFabricPanel";
 import { useOwnFabricEdits, type FabricsPage } from "../fabrics/useOwnFabricEdits";
-import { Button, ButtonGroup, Chip, RowsSkeleton, SearchField, Select, Sheet, Stepper, Tag } from "../kit";
+import { Button, ButtonGroup, Chip, RowsSkeleton, Select, Sheet, Stepper, Tag } from "../kit";
+import { SearchField } from "../common/SearchField";
 import { STASH_FILTERS } from "@/core/stash/filters";
 import { useFabricPieceStep, useOrderPiece, useReceive } from "../stash/useShopActions";
 import s from "./mobile.module.css";
@@ -122,7 +123,7 @@ function Row({ item, f }: { item: FabricItem; f: F }) {
     return (
       <li className={s.stashRow} data-colour={ref} data-testid="stash-row">
         {cell}
-        <Stepper value={pieces.length} min={pieces.length - free.length} disabled={!canEdit} onStep={(d) => (d > 0 ? setAdding(true) : free[0] && void step.take(free[0], label))} label={label} labels={{ dec: ts("takeFrom", { code: label, what: "" }).trim(), inc: ts("addTo", { code: label, what: "" }).trim() }} testId={`stepper-${ref}`} />
+        <Stepper size="lg" value={pieces.length} min={pieces.length - free.length} disabled={!canEdit} onStep={(d) => (d > 0 ? setAdding(true) : free[0] && void step.take(free[0], label))} label={label} labels={{ dec: ts("takeFrom", { code: label, what: "" }).trim(), inc: ts("addTo", { code: label, what: "" }).trim() }} testId={`stepper-${ref}`} />
         {adding && (
           <Sheet title={`${tm("addPiece")} — ${label}`} onClose={() => setAdding(false)} buttons={[{ label: tt("close") }]}>
             <div className={s.chips}>{cutChoices().map((c) => {

@@ -40,44 +40,38 @@ export function ThreadDialogView({ kind, brands, seriesOf, editing, onDelete, on
       }
     >
       <div className={dialogStyles.fields}>
-        <Field size="md" label={f("brand")} required error={err("brand")} hint={t("brandHelp")}>
-          {(ids) => (
-            <BrandField id={ids.id} invalid={ids.invalid} describedBy={ids.describedBy} required value={v.brand} onChange={(brand) => set({ ...v, brand })} brands={brands}
-              placeholder={f(kind === "bead" ? "brandBeadExample" : "brandExample")} />
-          )}
+        <Field label={f("brand")} required error={err("brand")} hint={t("brandHelp")}>
+          <BrandField required value={v.brand} onChange={(brand) => set({ ...v, brand })} brands={brands}
+            placeholder={f(kind === "bead" ? "brandBeadExample" : "brandExample")} />
         </Field>
 
-        <Field size="md" label={f("series")} optional={f("optional")}>
-          {(ids) => (
-            <BrandField id={ids.id} what="series" value={v.series} onChange={(series) => set({ ...v, series })} brands={seriesOf(v.brand)}
-              placeholder={f("seriesExample")} testId="thread-series" />
-          )}
+        <Field label={f("series")} optional={f("optional")}>
+          <BrandField what="series" value={v.series} onChange={(series) => set({ ...v, series })} brands={seriesOf(v.brand)}
+            placeholder={f("seriesExample")} testId="thread-series" />
         </Field>
 
         <div className={dialogStyles.pair}>
-          <Field size="md" label={f("code")} required error={err("code")}>
-            {(ids) => <TextField ref={first} id={ids.id} aria-required="true" error={ids.invalid} aria-describedby={ids.describedBy} autoComplete="off" maxLength={CODE} value={v.code} onChange={(code) => set({ ...v, code })} />}
+          <Field label={f("code")} required error={err("code")}>
+            <TextField ref={first} aria-required="true" autoComplete="off" maxLength={CODE} value={v.code} onChange={(code) => set({ ...v, code })} />
           </Field>
-          <Field size="md" label={f("colour")} required error={err("hex")}>
-            {(ids) => (
-              <div className={dialogStyles.colour}>
-                <label className={cx(dialogStyles.chip, kind === "bead" && dialogStyles.round)} style={{ background: shown }} title={f("colour")}>
-                  <input
-                    type="color"
-                    aria-label={f("colour")}
-                    value={isHex(hex) ? asHex(hex).toLowerCase() : "#000000"}
-                    onChange={(e) => setHex(e.target.value.toUpperCase())}
-                  />
-                </label>
-                <TextField id={ids.id} className={dialogStyles.hex} error={ids.invalid} aria-describedby={ids.describedBy} spellCheck={false} autoComplete="off" maxLength={7} value={hex} onChange={setHex}
-                  onBlur={() => isHex(hex) && setHex(asHex(hex))} />
-              </div>
-            )}
+          <Field label={f("colour")} required error={err("hex")}>
+            <div className={dialogStyles.colour}>
+              <span className={cx(dialogStyles.chip, kind === "bead" && dialogStyles.round)} style={{ background: shown }} title={f("colour")}>
+                <input
+                  type="color"
+                  aria-label={f("colour")}
+                  value={isHex(hex) ? asHex(hex).toLowerCase() : "#000000"}
+                  onChange={(e) => setHex(e.target.value.toUpperCase())}
+                />
+              </span>
+              <TextField className={dialogStyles.hex} spellCheck={false} autoComplete="off" maxLength={7} value={hex} onChange={setHex}
+                onBlur={() => isHex(hex) && setHex(asHex(hex))} />
+            </div>
           </Field>
         </div>
 
-        <Field size="md" label={f("name")} optional={f("optional")}>
-          {(ids) => <TextField id={ids.id} autoComplete="off" value={v.name} onChange={(name) => set({ ...v, name })} />}
+        <Field label={f("name")} optional={f("optional")}>
+          <TextField autoComplete="off" value={v.name} onChange={(name) => set({ ...v, name })} />
         </Field>
       </div>
     </Modal>

@@ -10,7 +10,7 @@ export { IconButton, iconButtonClass, iconsInRowClass, type IconButtonVariant } 
 export { Spinner, Loading, Skeleton } from "./Spinner";
 export { Progress } from "./Progress";
 export { Field } from "./Field";
-export { controlClass, fieldClass, type ControlSize } from "./control";
+export { type ControlSize } from "./control";
 export { Select, type SelectOption } from "./Select";
 export { TextField, SearchField, TextArea } from "./TextField";
 export { NumberField } from "./NumberField";

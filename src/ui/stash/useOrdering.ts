@@ -7,6 +7,7 @@ import { libraryColor } from "@/core/catalog/catalog";
 import { cutChoices, cutsFor, unitSize } from "@/core/stash/shop";
 import { colourOrderRows, fabricOrderRows, type ColourOrderRow, type FabricOrderRow, type FabricStock, type Stock } from "@/core/stash/views";
 import { WANT_STEP, type Want, type WantUnit } from "@/core/stash/wants";
+import { useBuyStepper, type BuyStepper } from "../common/useBuyStepper";
 import { useCopyText } from "../common/useCopyCode";
 import { useAmounts } from "./useStockWords";
 import { useOrders } from "./useOrders";
@@ -37,7 +38,7 @@ export interface OrderRowVM {
   line2: string[];
   /** The part of line 2 about what the order leaves over. */
   spare?: string;
-  stepper?: { n: number; unit: WantUnit; step: number; label: string; onChange: (n: number) => void };
+  stepper?: BuyStepper;
   size?: { value: string; choices: string[]; onChange: (v: string) => void };
   /** Ordered / Received. */
   buttons: { order?: RowButton; receive?: RowButton };
@@ -73,6 +74,7 @@ function useFor() {
 export function useColourOrdering(kind: "thread" | "bead", items: readonly OrderItem[], stocks: ReadonlyMap<string, Stock>, wants: ReadonlyMap<string, Want> | null): OrderingVM {
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
+  const buying = useBuyStepper();
   const orders = useOrders();
   const button = useConfirmFirst();
   const say = useAmounts();
@@ -111,10 +113,10 @@ export function useColourOrdering(kind: "thread" | "bead", items: readonly Order
         forWhom(s.projects),
       ].filter(Boolean),
       spare,
-      stepper: { n: r.n, unit, step: WANT_STEP[unit], label, onChange: (n) => {
+      stepper: buying({ n: r.n, unit, step: WANT_STEP[unit], label, onChange: (n) => {
         if (n > 0) void orders.wantColour(r.ref, kind, unit, n, () => t("listedToast", { colour: label }));
         else if (r.listed) void orders.unwant(`want:${r.ref}`, () => t("unlistedToast", { colour: label }));
-      } },
+      } }),
       buttons: { order: button(`todo:${r.ref}`, () => orders.getColour("order", r.ref, kind, { [unit]: r.n }, () => tp("orderedToast", { what: say.shop(unit, r.n), colour: label })), true) },
       menu: r.byHand ? [{ label: t("removeFromList"), onClick: () => void orders.unwant(`want:${r.ref}`, () => t("unlistedToast", { colour: label })) }] : [],
     };

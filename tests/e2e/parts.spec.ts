@@ -193,6 +193,184 @@ test.describe("Swatch", () => {
   });
 });
 
+test.describe("TextField", () => {
+  const kinds = [["Text", "textbox"], ["Search", "searchbox"], ["Number", "spinbutton"], ["Select", "combobox"], ["Day", "button"], ["Several lines", "textbox"]] as const;
+  /** The frame: the control itself, or what stands round it with a sign. */
+  const frame = (part: Locator, row: string, state = "Normal") => shown(part, row, state).locator('[class*="frame"]');
+  const line = (l: Locator) => l.evaluate((el) => getComputedStyle(el).boxShadow);
+
+  test("seven fields have one frame, 34 high, and a name", async ({ page }) => {
+    const part = await openPart(page, "TextField");
+    for (const [row, role] of kinds) {
+      if (row !== "Several lines") expect((await sized(frame(part, row)))[1], row).toBe(34);
+      await expect(shown(part, row, "Normal").getByRole(role).first(), row).toHaveAccessibleName(/.+/);
+      expect(await line(frame(part, row, "Focus")), row).toBe(await line(frame(part, "Text", "Focus")));
+      if (row !== "Search") expect(await line(frame(part, row, "Error")), row).toBe(await line(frame(part, "Text", "Error")));
+    }
+    await expect(shown(part, "Text", "Error").getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
+    expect((await sized(frame(part, "Small")))[1]).toBe(30);
+  });
+
+  test("the search box: ✕ and Esc clear it and the typing goes on", async ({ page }) => {
+    const box = shown(await openPart(page, "TextField"), "Search", "Normal");
+    const input = box.getByRole("searchbox", { name: "Пошук муліне" });
+    await box.getByRole("button", { name: "Очистити поле" }).click();
+    await expect(input).toHaveValue("");
+    await expect(input).toBeFocused();
+    await expect(box.getByRole("button")).toHaveCount(0);
+    await input.fill("321");
+    await input.press("Escape");
+    await expect(input).toHaveValue("");
+  });
+
+  test("a press on the sign of a list or on the unit goes to the field", async ({ page }) => {
+    const part = await openPart(page, "TextField");
+    const select = shown(part, "Select", "Normal");
+    const at = (await frame(part, "Select").boundingBox())!;
+    expect(await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.tagName, [at.x + at.width - 14, at.y + at.height / 2])).toBe("SELECT");
+    await select.getByRole("combobox").selectOption("colour");
+    await expect(select.getByRole("combobox")).toHaveValue("colour");
+    await shown(part, "Number", "Normal").getByText("ct").click();
+    await expect(shown(part, "Number", "Normal").getByRole("spinbutton")).toBeFocused();
+  });
+
+  test("several lines grow with the text", async ({ page }) => {
+    const area = shown(await openPart(page, "TextField"), "Several lines", "Normal").getByRole("textbox");
+    const before = (await sized(area))[1]!;
+    await area.fill("рядок\n".repeat(8));
+    expect((await sized(area))[1]).toBeGreaterThan(before);
+    expect(await area.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("48 high, with text of 16 px so the phone doesn't zoom in", async ({ page }) => {
+      const part = await openPart(page, "TextField");
+      for (const [row, role] of kinds) {
+        if (row !== "Several lines") expect((await sized(frame(part, row)))[1], row).toBe(48);
+        expect(await shown(part, row, "Normal").getByRole(role).first().evaluate((el) => getComputedStyle(el).fontSize), row).toBe("16px");
+      }
+    });
+  });
+});
+
+test.describe("Field", () => {
+  const field = (part: Locator, name: string) => part.locator(`[data-state="${name}"]`);
+
+  test("its control has the label's name and its hint or error", async ({ page }) => {
+    const part = await openPart(page, "Field");
+    const hinted = field(part, "With a hint").getByRole("spinbutton", { name: "Каунт" });
+    await expect(hinted).toHaveAccessibleDescription("Стібків на дюйм");
+    const wrong = field(part, "Error").getByRole("textbox", { name: "Назва проєкту" });
+    await expect(wrong).toHaveAccessibleDescription("Введіть назву.");
+    await expect(wrong).toHaveAttribute("aria-invalid", "true");
+    await expect(field(part, "Error").getByRole("alert")).toHaveText("Введіть назву.");
+    await expect(field(part, "Must be filled").getByRole("textbox")).toHaveAttribute("aria-required", "true");
+    const two = field(part, "Two in one").getByRole("group", { name: "Розмір" });
+    await expect(two.getByRole("spinbutton", { name: "Висота" })).toHaveValue("80");
+  });
+
+  test("a press on the label goes to the control", async ({ page }) => {
+    const part = await openPart(page, "Field");
+    await field(part, "With a hint").getByText("Каунт").click();
+    await expect(field(part, "With a hint").getByRole("spinbutton")).toBeFocused();
+  });
+
+  test("the error stands where the hint was", async ({ page }) => {
+    const part = await openPart(page, "Field");
+    const height = async (n: string) => (await sized(field(part, n).locator("> div > div").first()))[1];
+    expect(await height("Error")).toBe(await height("With a hint"));
+  });
+});
+
+test.describe("Stepper", () => {
+  const one = (part: Locator, row = "Laptop", state = "Normal") => shown(part, row, state).getByRole("group", { name: "Скільки купити" });
+  const n = (part: Locator, row?: string) => one(part, row).getByRole("textbox", { name: "Скільки купити" });
+
+  test("− and + change it by its step, and − stops at none", async ({ page }) => {
+    const part = await openPart(page, "Stepper");
+    expect([(await sized(one(part)))[1], (await sized(one(part, "Small")))[1]]).toEqual([34, 30]);
+    await one(part).getByRole("button", { name: "Більше" }).click();
+    await expect(n(part)).toHaveValue("2,5");
+    const less = one(part).getByRole("button", { name: "Менше" });
+    for (let i = 0; i < 5; i++) await less.click();
+    await expect(n(part)).toHaveValue("0");
+    await expect(less).toBeDisabled();
+    await expect(one(part, "At none").getByRole("button", { name: "Менше" })).toBeDisabled();
+  });
+
+  test("the number is typed: Enter keeps it, Escape drops it, an emptied one is none", async ({ page }) => {
+    const part = await openPart(page, "Stepper");
+    const plus = one(part).getByRole("button", { name: "Більше" });
+    const at = (await plus.boundingBox())!.x;
+    await n(part).click();
+    await page.keyboard.type("1250,5");
+    await n(part).press("Enter");
+    await expect(n(part)).toHaveValue(/^1\s250,5$/);
+    expect((await plus.boundingBox())!.x).toBe(at);
+    await n(part).fill("7");
+    await n(part).press("Escape");
+    await n(part).blur();
+    await expect(n(part)).toHaveValue(/^1\s250,5$/);
+    await n(part).click();
+    await expect.poll(() => n(part).evaluate((el: HTMLInputElement) => el.selectionEnd! - el.selectionStart!)).toBe(6);
+    await page.keyboard.press("Backspace");
+    await n(part).blur();
+    await expect(n(part)).toHaveValue("0");
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("is 48 high, 52 in a sheet, and − + as high", async ({ page }) => {
+      const part = await openPart(page, "Stepper");
+      expect([(await sized(one(part, "Touch")))[1], (await sized(one(part, "Phone sheet")))[1]]).toEqual([48, 52]);
+      expect(await sized(one(part, "Touch").getByRole("button", { name: "Більше" }))).toEqual([48, 48]);
+    });
+  });
+});
+
+test.describe("Calendar", () => {
+  const day = (part: Locator, iso: string) => part.getByTestId("calendar-live").locator(`[data-day="${iso}"]`);
+
+  test("days are 34 high; after the last one they are off; the month's height never changes", async ({ page }) => {
+    const part = await openPart(page, "Calendar");
+    const month = part.getByTestId("calendar-live");
+    expect((await sized(day(part, "2026-10-14")))[1]).toBe(34);
+    await expect(day(part, "2026-10-14")).toHaveAttribute("aria-pressed", "true");
+    await expect(day(part, "2026-10-24")).toBeDisabled();
+    await expect(month.getByRole("button", { name: "Наступний місяць" })).toBeDisabled();
+    const before = await sized(month);
+    await month.getByRole("button", { name: "Попередній місяць" }).click();
+    await expect(day(part, "2026-09-01")).toBeVisible();
+    expect(await sized(month)).toEqual(before);
+  });
+
+  test("the arrows go by days and weeks, over the month's edge too; Enter picks", async ({ page }) => {
+    const part = await openPart(page, "Calendar");
+    await day(part, "2026-10-14").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(day(part, "2026-10-15")).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("ArrowUp");
+    await expect(day(part, "2026-09-24")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(day(part, "2026-09-24")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("days are 48 high", async ({ page }) => expect((await sized(day(await openPart(page, "Calendar"), "2026-10-14")))[1]).toBe(48));
+  });
+});
+
+test("KeyIcon: every kind has its own picture", async ({ page }) => {
+  const part = await openPart(page, "KeyIcon");
+  const pictures = await part.locator("canvas").evaluateAll((all) => all.map((c) => (c as HTMLCanvasElement).toDataURL()));
+  expect(pictures).toHaveLength(11);
+  expect(new Set(pictures).size).toBe(11);
+});
+
 test("Spinner: 18 in a control, 32 for a long wait, which it says", async ({ page }) => {
   const part = await openPart(page, "Spinner");
   // measured unturned: a turning ring's box is wider than itself

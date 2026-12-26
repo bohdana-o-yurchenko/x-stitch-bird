@@ -36,7 +36,7 @@ export function PartsPage(first: PartsView) {
         <ButtonGroup label="Light or dark" testId="parts-shade" value={lookShade(look)} options={SHADES.map((v) => ({ value: v, label: v }))} onChange={(v) => change({ look: `${lookColour(look)}-${v}` })} />
         <ButtonGroup label="Colour" testId="parts-colour" value={lookColour(look)} options={COLOURS.map((v) => ({ value: v, label: v }))} onChange={(v) => change({ look: `${v}-${lookShade(look)}` })} />
         <ButtonGroup label="Device" testId="parts-device" value={touch} options={[{ value: false, label: "laptop" }, { value: true, label: "touch" }]} onChange={(v) => change({ touch: v })} />
-        <Select size="md" label="Part" testId="parts-one" value={part ?? ""} options={[{ value: "", label: "All parts" }, ...Object.keys(EXAMPLES).map((n) => ({ value: n, label: n }))]} onChange={(v) => change({ part: v || null })} />
+        <Select label="Part" testId="parts-one" value={part ?? ""} options={[{ value: "", label: "All parts" }, ...Object.keys(EXAMPLES).map((n) => ({ value: n, label: n }))]} onChange={(v) => change({ part: v || null })} />
       </header>
       {touch ? <iframe key={phone} className={s.phone} title="Touch" src={phone} data-testid="parts-touch" /> : <PartsBoard part={part} />}
     </main>

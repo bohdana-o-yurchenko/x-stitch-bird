@@ -13,7 +13,7 @@ export function StraightenView({ img, area, canvas, size, corners, cols, setCols
   const num = (label: string, value: number, set: (n: number) => void, min: number) => (
     <label className={s.num}>
       {label}
-      <NumberField min={min} max={1000} value={value} onChange={(v) => Number.isFinite(Number(v)) && set(Math.max(min, Math.round(Number(v))))} />
+      <NumberField size="sm" min={min} max={1000} value={value} onChange={(v) => Number.isFinite(Number(v)) && set(Math.max(min, Math.round(Number(v))))} />
     </label>
   );
 

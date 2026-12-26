@@ -13,7 +13,8 @@ import { QueueIntroSection } from "./QueueIntroSection";
 import { ProjectGroupsSection } from "./ProjectGroupsSection";
 import { FocusCardSection } from "./FocusCardSection";
 import { useProjectsList } from "./useProjectsList";
-import { Button, RowsSkeleton, SearchField, Select, TileGridSkeleton } from "../kit";
+import { Button, RowsSkeleton, Select, TileGridSkeleton } from "../kit";
+import { SearchField } from "../common/SearchField";
 import { Async } from "../common/Async";
 
 /**
@@ -57,8 +58,8 @@ export default function ProjectsApp() {
           <section>
             {/* as My designs' head: the title and how many, search, the order, the view, what's beside, + New */}
             <ListHead title={t("all")} help="projects#queue" count={shown?.length ?? null}>
-              <SearchField size="md" label={tc("searchFor.projects")} title={t("searchProjects")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!list} testId="projects-search" />
-              <Select size="md" label={t("groupBy")} value={by} onChange={(v) => setBy(v as typeof by)} disabled={!list} testId="projects-group-by">
+              <SearchField label={tc("searchFor.projects")} title={t("searchProjects")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!list} testId="projects-search" />
+              <Select label={t("groupBy")} value={by} onChange={(v) => setBy(v as typeof by)} disabled={!list} testId="projects-group-by">
                 <option value="status">{t("orderStatus")}</option>
                 <option value="readiness">{t("orderReadiness")}</option>
                 <option value="maker">{t("orderMaker")}</option>

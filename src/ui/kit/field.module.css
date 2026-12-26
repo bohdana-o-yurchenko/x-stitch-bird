@@ -1,147 +1,166 @@
-/* Text inputs, selects and search (B64): sm in the side panel and dense rows, md on the pages. */
-.control {
-  border: 1px solid var(--line2);
-  border-radius: var(--radius-sm);
-  padding: 6px 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13.5px;
-  min-width: 0;
-}
-.md {
+/* The one frame of every field (control.ts): a shade darker than what it lies on, a line only under the pointer, in focus and
+   when it is wrong. On the control itself, or round it (.wrap) when a sign, a unit or a ✕ stands in it. */
+.frame {
   height: var(--control-md);
-  padding: 0 10px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 0;
   border-radius: var(--radius);
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px transparent;
+  color: var(--ink);
+  font: var(--type-body);
+  text-align: left;
+  transition: box-shadow var(--dur-fast) var(--ease-out);
 }
-/* a touch target (phones and tablets): 48 px, text of 16 px so a focused field isn't zoomed */
+.sm {
+  height: var(--control-sm);
+  padding: 0 10px;
+  font: var(--type-control);
+  font-weight: 400;
+}
 .lg {
   height: var(--control-lg);
-  padding: 0 14px;
+  padding: 0 16px;
+  border-radius: var(--radius-ground);
   font-size: 16px;
-  border-radius: var(--radius);
 }
-.control:disabled {
-  opacity: 0.55;
+.frame:hover {
+  box-shadow: inset 0 0 0 1px var(--mid);
 }
-.control:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+.frame:focus-within,
+.frame[aria-expanded="true"] {
+  outline: 0;
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
-.control[aria-invalid="true"] {
-  border-color: var(--danger);
+.frame[aria-invalid="true"],
+.frame:has([aria-invalid="true"]) {
+  box-shadow: inset 0 0 0 2px var(--danger);
 }
-textarea.control {
-  min-height: 70px;
-  resize: vertical;
+.frame:disabled,
+.frame:has(> :is(input, select):disabled) {
+  box-shadow: none;
+  opacity: 0.5;
 }
-/* TextArea: as tall as its text (two lines at least), measured in the part */
-textarea.grow {
-  min-height: 0;
-  resize: none;
-  overflow: hidden;
-  line-height: 1.4;
+.frame::placeholder,
+.wrap > input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+/* a number changes with ↑ ↓: no small arrows over it */
+.frame[type="number"],
+.wrap > input[type="number"] {
+  appearance: textfield;
+}
+.frame::-webkit-inner-spin-button,
+.wrap > input::-webkit-inner-spin-button,
+.wrap > input::-webkit-search-cancel-button {
+  display: none;
 }
 
-/* label over the control, hint and error under it — sm: a dense column (side panel, small dialogs) */
+.wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.wrap > :is(input, select) {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  appearance: none;
+  background: none;
+  text-overflow: ellipsis;
+}
+.wrap > svg {
+  color: var(--muted);
+}
+.unit {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.clear {
+  margin-right: -8px;
+}
+/* the whole frame opens the list, its sign too */
+.select {
+  padding: 0;
+}
+.select > select {
+  padding: 0 34px 0 12px;
+  cursor: pointer;
+}
+.select.sm > select {
+  padding-left: 10px;
+}
+.select.lg > select {
+  padding: 0 38px 0 16px;
+}
+.select > select:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.select > select > option {
+  background: var(--float);
+  color: var(--ink);
+}
+.select > svg {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+}
+.select.lg > svg {
+  right: 16px;
+}
+
+/* several lines: as tall as its text (three lines at least), measured in the part */
+.area {
+  display: block;
+  height: auto;
+  min-height: 76px;
+  padding: 8px 12px;
+  overflow: hidden;
+  resize: none;
+  line-height: 1.32;
+}
+
+/* a label over its control, a hint or an error under it */
 .field {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-  font-size: 12px;
-  color: var(--muted);
-}
-/* a label with its control inside: the control in the app's look, whatever it is */
-.field > input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
-.field > select,
-.field > textarea {
-  border: 1px solid var(--line2);
-  border-radius: var(--radius-sm);
-  padding: 6px 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13.5px;
+  gap: 4px;
   min-width: 0;
 }
-.field > textarea {
-  min-height: 70px;
-  resize: vertical;
-}
-/* md: a form's field (add a thread, a fabric): the label strong, required starred, optional said */
-.fieldMd {
-  gap: 6px;
-}
-.fieldMd > label {
+.label {
   display: flex;
   align-items: baseline;
   gap: 4px;
-  color: var(--ink);
-  font-size: 13px;
+  font: var(--type-body);
   font-weight: 600;
 }
-.fieldMd > label i {
+.label i {
   color: var(--danger);
   font-style: normal;
 }
-.fieldMd > label span {
+.label span {
   margin-left: auto;
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 400;
-}
-.fieldMd .control {
-  width: 100%;
-  height: 36px;
-  padding: 0 10px;
-  font-size: 14px;
+  font: var(--type-note);
 }
 .error,
 .hint {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.35;
+  font: var(--type-note);
 }
 .error {
   color: var(--danger);
 }
 .hint {
   color: var(--muted);
-}
-
-/* search: a box with ✕ that clears */
-.search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-.search > input {
-  width: 100%;
-  padding-right: 26px;
-}
-.search > input::-webkit-search-cancel-button {
-  display: none;
-}
-.clear {
-  position: absolute;
-  right: 4px;
-  width: 20px;
-  height: 20px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1;
-}
-.clear:hover {
-  background: var(--sel2);
-  color: var(--ink);
 }
 
 /* a checkbox with its words */
@@ -229,18 +248,6 @@ textarea.grow {
   min-width: 0;
 }
 .switch small {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-/* a number and its unit */
-.number {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-.unit {
   color: var(--muted);
   font-size: 12px;
 }

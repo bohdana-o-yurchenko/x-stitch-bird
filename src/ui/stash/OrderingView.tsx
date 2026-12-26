@@ -4,9 +4,8 @@ import { useTranslations } from "next-intl";
 import { Modal, cx } from "../common/widgets";
 import { ColourCell } from "../common/ColourCell";
 import { EmptyState } from "../common/EmptyState";
-import { Button, fieldClass, motion, NumberField, RowMenu, StatusDot, Tag, transitionName, useSlidingList } from "../kit";
+import { Button, Field, motion, NumberField, RowMenu, StatusDot, Stepper, Tag, transitionName, useSlidingList } from "../kit";
 import { BuyButtons } from "../common/BuyButtons";
-import { BuyStepper } from "../common/BuyStepper";
 import { CutSelect } from "../common/CutSelect";
 import type { OrderingVM, OrderRowVM } from "./useOrdering";
 import s from "./ordering.module.css";
@@ -33,7 +32,7 @@ function Row({ row, slide, canEdit }: { row: OrderRowVM; slide: string; canEdit:
         </span>
       </span>
       <span className={s.actions}>
-        {canEdit && stepper && <BuyStepper n={stepper.n} unit={stepper.unit} step={stepper.step} label={stepper.label} onChange={stepper.onChange} />}
+        {canEdit && stepper && <Stepper size="sm" {...stepper} />}
         {canEdit && size && <CutSelect value={size.value} choices={size.choices} onChange={size.onChange} testId="piece-size" />}
         {canEdit && order && <BuyButtons look="state" untitled className={s.order} onOrdered={order} />}
         {canEdit && receive && <Button size="sm" className={s.order} busy={receive.busy} onClick={receive.press} testId="received">{tp("received")}</Button>}
@@ -74,10 +73,9 @@ export function OrderingView({ vm, canEdit }: { vm: OrderingVM; canEdit: boolean
       </div>
       {vm.change && (
         <Modal narrow title={vm.change.title} onClose={vm.change.close} buttons={[{ label: tc("cancel") }, { label: tc("save"), primary: true, disabled: !vm.change.ok, onClick: vm.change.save }]}>
-          <label className={fieldClass}>
-            {vm.change.unit}
-            <NumberField autoFocus size="md" value={vm.change.value} onChange={vm.change.onValue} testId="change-amount" />
-          </label>
+          <Field label={vm.change.unit}>
+            <NumberField autoFocus value={vm.change.value} onChange={vm.change.onValue} testId="change-amount" />
+          </Field>
         </Modal>
       )}
     </div>

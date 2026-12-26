@@ -25,7 +25,7 @@ export function LeftoversView({ onClose, rows, change, some, save }: LeftoversVM
           rows={rows.map((r) => ({
             key: `${r.kind}:${r.ref}`, ...colourLabel(r), round: r.kind === "beads",
             cells: [
-              <Stepper key="left" size="sm" value={r.left} step={STEP[r.unit]} min={0} clamp unit={t(UNIT[r.unit])} locale={locale} testId="leftovers-left"
+              <Stepper key="left" size="sm" value={r.left} step={STEP[r.unit]} unit={t(UNIT[r.unit])} locale={locale} testId="leftovers-left"
                 label={`${t("leftoversLeft")} ${r.brand} ${r.code}`} labels={{ dec: t("less", { code: r.code }), inc: t("more", { code: r.code }) }}
                 onStep={(d) => change(withLeft(r, r.left + d))} onValue={(v) => change(withLeft(r, v))} />,
             ],

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { META_FIELDS } from "@/core/pattern/meta";
 import { sideStyles } from "../common/sideStyles";
-import { Disclosure, fieldClass } from "../kit";
+import { Disclosure, Field, TextArea, TextField } from "../kit";
 import { Section } from "./Section";
 import s from "./side.module.css";
 import type { InfoFieldsVM } from "./usePatternInfoPanel";
@@ -21,14 +21,13 @@ export function PatternInfoPanelView({ children }: { children: ReactNode }) {
 export function InfoFieldsView({ meta, m, set, commit }: InfoFieldsVM) {
   const t = useTranslations();
   const field = (f: (typeof META_FIELDS)[number]) => (
-    <label key={f.id} className={fieldClass}>
-      {t(`meta.${f.id}`)}
+    <Field label={t(`meta.${f.id}`)} key={f.id}>
       {f.multiline ? (
-        <textarea maxLength={f.max} value={m[f.id] ?? ""} onChange={(e) => set({ ...m, [f.id]: e.target.value })} onBlur={() => commit(m)} />
+        <TextArea maxLength={f.max} value={m[f.id] ?? ""} onChange={(v) => set({ ...m, [f.id]: v })} onBlur={() => commit(m)} />
       ) : (
-        <input maxLength={f.max} value={m[f.id] ?? ""} onChange={(e) => set({ ...m, [f.id]: e.target.value })} onBlur={() => commit(m)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
+        <TextField maxLength={f.max} value={m[f.id] ?? ""} onChange={(v) => set({ ...m, [f.id]: v })} onBlur={() => commit(m)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
       )}
-    </label>
+    </Field>
   );
   const own = META_FIELDS.filter((f) => !f.oxs);
   return (

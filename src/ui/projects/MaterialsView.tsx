@@ -8,7 +8,7 @@ import type { BeadNeed, Category, Needs, Project, Source, ThreadNeed } from "@/c
 import { Modal, ui } from "../common/widgets";
 import { projectStyles as shared } from "../common/projectStyles";
 import s from "./materials.module.css";
-import { Button, ButtonGroup, Card, fieldClass, GroupItem, NumberField } from "../kit";
+import { Button, ButtonGroup, Card, Field, GroupItem, NumberField } from "../kit";
 import { ColourRows } from "./ColourRows";
 import { EmptyState } from "../common/EmptyState";
 import { ReadinessStrip } from "../common/ReadinessStrip";
@@ -111,10 +111,9 @@ export function ExtraDialogView({ kind, now, onSave, onClose }: { kind: "floss" 
   return (
     <Modal title={t("extraTitle")} help="project#kit-or-stash" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(Math.max(0, Number(v.replace(",", ".")) || 0)) }]}>
       <p className={ui.hint}>{t("extraHint")}</p>
-      <label className={fieldClass}>
-        {t(kind === "floss" ? "extraMetres" : "extraBeads")}
+      <Field label={t(kind === "floss" ? "extraMetres" : "extraBeads")}>
         <NumberField min={0} step={kind === "floss" ? 0.5 : 10} autoFocus value={v} onChange={(v) => setV(v)} />
-      </label>
+      </Field>
     </Modal>
   );
 }

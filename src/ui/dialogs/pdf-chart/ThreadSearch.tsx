@@ -6,7 +6,7 @@ import type { ColorEntry } from "@/core/color/colorEntry";
 import { CODE, NAME } from "@/core/text/limits";
 import { ui } from "../../common/widgets";
 import { useWindowed } from "../../hooks/useWindowed";
-import { Button, Chip, controlClass } from "../../kit";
+import { Button, Chip, TextField } from "../../kit";
 import { useThreadSearch, type ThreadSearchProps } from "./useThreadSearch";
 import s from "./threadSearch.module.css";
 
@@ -61,13 +61,13 @@ export function ThreadSearch(props: ThreadSearchProps) {
         >
           <p className={ui.hint}>{t("paletteHint")}</p>
           <div className={s.paletteRow}>
-            <label>{t("paletteNumber")}<input className={controlClass()} autoFocus required maxLength={CODE} value={v.code} onChange={(e) => v.setCode(e.target.value)} /></label>
+            <label>{t("paletteNumber")}<TextField autoFocus required maxLength={CODE} value={v.code} onChange={v.setCode} /></label>
             <label>{t("paletteColour")}<input type="color" value={v.hex} onChange={(e) => v.setHex(e.target.value.toUpperCase())} /></label>
             <Button type="submit" variant="primary">{t("paletteUse")}</Button>
           </div>
         </form>
       )}
-      {!v.own && <input className={controlClass()} autoFocus maxLength={NAME} placeholder={t("searchPlaceholder")} value={v.query} onChange={(e) => v.setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && v.pickTop()} aria-label={t("searchPlaceholder")} />}
+      {!v.own && <TextField autoFocus maxLength={NAME} placeholder={t("searchPlaceholder")} value={v.query} onChange={v.setQuery} onKeyDown={(e) => e.key === "Enter" && v.pickTop()} aria-label={t("searchPlaceholder")} />}
       {!v.own && v.closest && (
         <button type="button" className={s.closest} onClick={() => v.pick(v.closest!)}>
           <i style={{ background: v.near! }} /> {t("closest")} <i style={{ background: v.closest.hex }} /> <b>{label(v.closest)}</b> {v.closest.name}

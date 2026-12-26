@@ -2944,6 +2944,7 @@
     "reload": "Спробувати ще раз"
   },
   "common": {
+    "clearField": "Очистити поле",
     "searchFor": {
       "designs": "Пошук дизайнів",
       "projects": "Пошук проєктів",

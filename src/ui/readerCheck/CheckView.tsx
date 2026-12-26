@@ -12,7 +12,7 @@ import { CheckList } from "./CheckList";
 import { CheckResults } from "./CheckResults";
 import type { ReaderCheckVM } from "./useReaderCheck";
 import s from "./check.module.css";
-import { AsyncView, Button, controlClass, Tabs } from "../kit";
+import { AsyncView, Button, Tabs, TextField } from "../kit";
 
 export function CheckView({
   lang, signedIn, isPending, openSignIn, kind, showKind, run, ofKind, saved, openRun, startNew, store, problem, retry,
@@ -62,7 +62,7 @@ export function CheckView({
           <div className={s.barRow}>
             <label className={s.app}>
               <span>{t("app")}</span>
-              <input className={controlClass()} value={run.app} maxLength={MAX_APP_NAME} placeholder={t(`kinds.${kind}.appPlaceholder`)} autoComplete="off" onChange={(e) => setApp(e.target.value)} data-testid="check-app" />
+              <TextField value={run.app} maxLength={MAX_APP_NAME} placeholder={t(`kinds.${kind}.appPlaceholder`)} autoComplete="off" onChange={setApp} testId="check-app" />
             </label>
             <Button variant="primary" busy={downloading} onClick={download} testId="check-download">
               {!downloading && "⤓ "}{downloading ? t("downloading") : t(`kinds.${kind}.download`)}

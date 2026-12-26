@@ -64,7 +64,7 @@ function BaseDialog({ fabric, base: was, count: wasCount, onSave, onClose }: {
             {from === "own" && (
               <>
                 <span className={m.baseLabel}>{t("baseWhat")}</span>
-                <TextField size="md" className={m.baseControl} aria-label={t("baseLabel")} placeholder={t("baseLabel")} maxLength={NAME} value={label} onChange={setLabel} testId="base-label" />
+                <TextField className={m.baseControl} aria-label={t("baseLabel")} placeholder={t("baseLabel")} maxLength={NAME} value={label} onChange={setLabel} testId="base-label" />
               </>
             )}
           </>

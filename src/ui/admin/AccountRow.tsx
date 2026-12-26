@@ -6,8 +6,8 @@ import type { AccountAccess } from "@/core/access/admin";
 import { dayOfIso, endOfDay } from "@/core/time/days";
 import { NOTE } from "@/core/text/limits";
 import { DateField } from "../common/DateField";
-import { cx, ui } from "../common/widgets";
-import { Button, ButtonGroup, Checkbox, controlClass, GroupItem } from "../kit";
+import { ui } from "../common/widgets";
+import { Button, ButtonGroup, Checkbox, GroupItem, TextField } from "../kit";
 import { useAccessRow } from "./useAccessPage";
 import s from "./access.module.css";
 
@@ -35,7 +35,7 @@ export function AccountRow({ account, onSaved }: { account: AccountAccess; onSav
             <DateField value={dayOfIso(draft.until)} onChange={(v) => setDraft((d) => ({ ...d, until: endOfDay(v) }))} />
           </label>
         )}
-        <input className={cx(controlClass(), s.note)} placeholder={t("note")} value={draft.note ?? ""} maxLength={NOTE} onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))} />
+        <TextField className={s.note} placeholder={t("note")} value={draft.note ?? ""} maxLength={NOTE} onChange={(v) => setDraft((d) => ({ ...d, note: v }))} />
       </div>
       {/* roles (SPEC §15.79): one — that mode only; both — the switch; none — designing (an admin: both) */}
       <div className={s.fields} data-testid="access-roles">

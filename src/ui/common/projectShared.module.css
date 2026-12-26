@@ -155,7 +155,6 @@
 }
 .inlineInput {
   width: 100%;
-  font: inherit;
 }
 /* kit | stash in a material card's head */
 .sourceSeg button {
@@ -208,7 +207,6 @@
 .quickLog {
   flex-wrap: wrap;
 }
-.quickLog .quickInput,
 .quickLog .quickAdd,
 .quickUnit {
   height: 32px;

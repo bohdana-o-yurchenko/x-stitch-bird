@@ -8,10 +8,10 @@ import type { CustomColor } from "@/core/pattern/types";
 import type { BeadNeed, ThreadNeed } from "@/core/projects/projects";
 import { typedBeads, typedThreads } from "@/core/projects/typed";
 import { ColourCell } from "../common/ColourCell";
-import { DeleteButton, cx, ui } from "../common/widgets";
+import { DeleteButton, ui } from "../common/widgets";
 import { ColourPickDialog } from "./SubDialog";
 import { projectStyles as shared } from "../common/projectStyles";
-import { Button, ButtonGroup, GroupItem, NumberField, Table, controlClass } from "../kit";
+import { Button, ButtonGroup, GroupItem, NumberField, Table, TextField } from "../kit";
 import { NOTE } from "@/core/text/limits";
 import { colourLabel } from "@/core/labels/colourLabel";
 
@@ -106,8 +106,8 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange }: { kin
       )}
       <div className={shared.rowsAdd}>
         <Button size="sm" onClick={() => setPicking({})} testId={`add-${kind}`}>{t("addColour")}</Button>
-        <input className={cx(controlClass(), shared.typed)} maxLength={NOTE} placeholder={t(floss ? (inSkeins ? "typedFlossSkeins" : "typedFloss") : "typedBeads")} aria-label={t("typeCodes")} value={text}
-          onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTyped())} data-testid={`manual-${kind}-input`} />
+        <TextField className={shared.typed} maxLength={NOTE} placeholder={t(floss ? (inSkeins ? "typedFlossSkeins" : "typedFloss") : "typedBeads")} aria-label={t("typeCodes")} value={text}
+          onChange={setText} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTyped())} testId={`manual-${kind}-input`} />
         {text.trim() && <Button size="sm" onClick={addTyped}>{t("addColours")}</Button>}
       </div>
       {unknown.length > 0 && <p className={ui.warn}>{t("unknownColours", { list: unknown.join(", ") })}</p>}
