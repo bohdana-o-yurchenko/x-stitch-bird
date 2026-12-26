@@ -124,6 +124,9 @@ Where two disagree the newer wins: **⇒ replaces** / **~~replaced~~**. **OPEN**
   - A graph has its numbers in a hidden table. Pointing at a day or month shows its bubble; on touch a tap shows it, a second tap puts it away.
   - In a picture to share the calendar's days are not links and its graph doesn't answer pointing.
   - The editor's heading (`h1`) is the design's name, hidden; every phone and tablet screen has a main part.
+- **26 Dec** (audit R12, approved; no change to the look):
+  - ☰ and the account menu are small dialogs ("Меню", "Обліковий запис") with ordinary buttons, because they hold more than actions. A list of actions only (⋯) stays a menu.
+  - Picking a PDF page: a named list, one Tab stop, then arrows, Home and End. The "Замінити" / "На" colour lists are named groups.
 
 ## Projects
 
