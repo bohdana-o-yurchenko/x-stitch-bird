@@ -51,7 +51,7 @@ of the changed boards (of all, when a part, kit.css or motion.js changed), then 
 Report which boards changed and which steps already built them. Change nothing on the canvas.
 ```
 
-**0.4 Several folders at once**
+**0.4 Several folders at once.** Done 2026-12-26 (`120cdd9`).
 ```text
 Make checks and e2e work in several worktrees at the same time.
 - playwright.config.ts: E2E_PORT sets the port; when it is set, reuseExistingServer is false. Without it all stays as now. The mobile build too.
@@ -59,7 +59,7 @@ Make checks and e2e work in several worktrees at the same time.
 Prove it: two worktrees with different ports run `playwright test home.spec.ts --workers=3` at the same time, both green. Then remove both worktrees.
 ```
 
-**0.5 Green first**
+**0.5 Green first.** Done 2026-12-26: e2e green three times in a row, laptop (406) and mobile build (100). No test or app code changed; only the local `looks` and `shareDrawing` baselines were stale and were recorded again.
 ```text
 Run all e2e. Fix what fails, starting with BACKLOG "Must" 5 (flows.spec "Floss: the whole catalogue…", "Fabrics, In my designs"; sync.spec "Keep theirs on a colour to buy").
 For each: find out whether the test or the app is wrong, and say which. No retries, no longer timeouts, no skips. Done when all e2e are green three times in a row.
