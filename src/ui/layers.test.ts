@@ -43,6 +43,8 @@ const METRICS: Record<string, { of: (file: string) => boolean; count: (src: stri
     of: () => true,
     count: (s, f) => imports(s).filter((i) => i.endsWith(".module.css") && dirname(normalize(join(dirname(f), i))) !== dirname(f)).length,
   },
+  /** A button drawn by hand: the kit has Button, IconButton and the parts made of them. */
+  rawButtons: { of: (f) => f.endsWith(".tsx"), count: (s) => count(s, /<button\b/g) },
   disables: { of: () => true, count: () => 0 },
   long: { strict: true, of: (f) => !TEXT.test(f), count: () => 0 },
 };
