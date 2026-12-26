@@ -3014,7 +3014,7 @@ stitched on: §15.88 (one field, `fabric.from` says where it comes from); what e
   or row (also its facts: size, colours, kit, started). Empty: a title, a line, *+ New project*.
 - **Its picture**: its pattern's preview; a project without a pattern, its own photo (the kit's — fills the box).
 - **⋯** (card, row, its page): *Rename…*, *Kit…*, without a pattern *Add / Change the photo…*, *Make the pattern
-  from its photo…* (the editor's From a photo start with it), *Link a pattern…* (one of my patterns: its needs from
+  from its photo…* (the editor's From a photo start with it), *Link a design…* (one of my designs, picked as in New project — searched, those in the stash first: its needs from
   then on); *Finish…*; *Delete…*.
 - **New project**, a dialog in steps: *From my patterns* (their cards, search, recent first; a double click goes on)
   or *Not in пташечка* (a kit or a paper chart: its photo, name, kit, fabric — count, *Real fabric…*, size — and the

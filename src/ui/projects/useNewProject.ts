@@ -44,7 +44,7 @@ export function useNewProject({ lib, patterns, pattern: given, status: givenStat
   const td = useTranslations("dialogs");
   const [step, setStep] = useState<NewProjectStep>(given || givenProgress ? "about" : "how");
   const [picked, setPicked] = useState<PatternSummary | null>(given ?? null);
-  const { query, setQuery, fromStash, setFromStash, coverage, shown } = usePatternPicker(lib, patterns);
+  const pick = usePatternPicker(lib, patterns);
   const [reading, setReading] = useState(false);
   // a pattern file (SPEC §15.88): read to count it, kept with the project as it came — not one of one's patterns
   const [attached, setAttached] = useState<{ file: File; read: FileRead; src: string | null } | null>(null);
@@ -160,7 +160,7 @@ export function useNewProject({ lib, patterns, pattern: given, status: givenStat
   const setSource = (c: Category, v: Source) => setSources({ ...sources, [c]: v });
 
   return {
-    step, setStep, patterns, given: !!given, picked, query, setQuery, fromStash, setFromStash, coverage, shown, reading, attached, fromFile,
+    step, setStep, patterns, given: !!given, picked, pick, reading, attached, fromFile,
     imported, setImported, addProgress, fromDesigns, name, setName, maker, setMaker, image, needs, picking, setPicking, notice, sources,
     setSource, own, status, setStatus, from, setFrom, to, setTo, stitches, setStitches, manual, create, datesOk, startFromDesigns,
     startWithout, choosePattern, openPattern, pickPhoto, pickCount, setSize, pickFabric, setThreads, setBeads,

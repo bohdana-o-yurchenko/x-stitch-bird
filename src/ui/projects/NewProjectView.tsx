@@ -3,10 +3,10 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Library } from "@/editor/library";
-import { PatternPicker } from "../common/PatternPicker";
 import { Icon } from "../common/Icon";
-import { Modal, cx, ui } from "../common/widgets";
-import { Checkbox, Choices } from "../kit";
+import { Modal, cx } from "../common/widgets";
+import { Choices } from "../kit";
+import { DesignPickView } from "./DesignPickView";
 import type { NewProjectStep, NewProjectVM } from "./useNewProject";
 import s from "./newProject.module.css";
 
@@ -17,7 +17,7 @@ type Props = NewProjectVM & {
   about: ReactNode;
 };
 
-export function NewProjectView({ lib, onClose, about, step, setStep, patterns, given, picked, query, setQuery, fromStash, setFromStash, coverage, shown, reading, attached, fromFile, fromDesigns, name, manual, create, datesOk, startFromDesigns, startWithout, choosePattern, openPattern }: Props) {
+export function NewProjectView({ lib, onClose, about, step, setStep, patterns, given, picked, pick, reading, attached, fromFile, fromDesigns, name, manual, create, datesOk, startFromDesigns, startWithout, choosePattern, openPattern }: Props) {
   const t = useTranslations("projectsPage");
   /** A button that moves to another step (the dialog stays open). */
   const go = (to: NewProjectStep) => () => {
@@ -49,15 +49,7 @@ export function NewProjectView({ lib, onClose, about, step, setStep, patterns, g
         )}
 
         {step === "pattern" && (
-          <PatternPicker lib={lib} items={shown} query={query} onQuery={setQuery} coverage={coverage} picked={picked} testId="pick-patterns"
-            tools={coverage && (
-              <Checkbox onChange={(v) => setFromStash(v)} checked={fromStash} testId="pick-from-stash">
-                {t("sortFromStash")}
-              </Checkbox>
-            )}
-            onPick={choosePattern}
-            onOpen={openPattern}
-            empty={<p className={ui.hint}>{t("noMatch")}</p>} />
+          <DesignPickView lib={lib} pick={pick} picked={picked} onPick={choosePattern} onOpen={openPattern} />
         )}
 
         {step === "about" && about}

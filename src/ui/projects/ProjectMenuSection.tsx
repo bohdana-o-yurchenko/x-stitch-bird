@@ -3,6 +3,7 @@
 import type { Project } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
+import { LinkDesignDialog } from "./LinkDesignDialog";
 import { ProjectMenuView } from "./ProjectMenuView";
 import { useProjectMenu } from "./useProjectMenu";
 
@@ -19,5 +20,6 @@ export function ProjectMenuSection({ project, canEdit, onDeleted, onNotice, lib,
   onNotice: (text: string) => void;
 }) {
   const m = useProjectMenu({ project, canEdit, onDeleted, onNotice, lib, patterns });
-  return <ProjectMenuView name={project.name} items={m.items} touch={touch} dialog={m.dialog} lib={lib} patterns={patterns} onClose={m.closeDialog} onLink={m.link} onDelete={m.remove} />;
+  return <ProjectMenuView name={project.name} items={m.items} touch={touch} dialog={m.dialog} onClose={m.closeDialog} onDelete={m.remove}
+    linkDialog={m.dialog === "link" && patterns && <LinkDesignDialog lib={lib} patterns={patterns} onLink={m.link} onClose={m.closeDialog} />} />;
 }
