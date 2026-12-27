@@ -1,68 +1,45 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useTranslations } from "next-intl";
-import { QUEUE_ORDER, type Project } from "@/core/projects/projects";
-import { cx } from "../common/widgets";
+import type { ReactNode, Ref } from "react";
+import type { Project } from "@/core/projects/projects";
+import { Group } from "../common/Group";
 import { Tiles } from "../common/Tiles";
+import { cx } from "../common/widgets";
 import s from "./list.module.css";
-import { Button, Card } from "../kit";
-import type { View, GroupBy } from "@/core/projects/queueGroups";
+import type { View } from "@/core/projects/queueGroups";
 import type { useProjectGroups } from "./useProjectGroups";
 
 /**
- * Every project in groups (SPEC §15.73, §15.77), as cards or rows. By status — in the queue's order (stitching,
- * paused, planned, gathered; wished-for; finished folded) — a project is dragged (or moved with ↑ ↓) within its
- * group. Above them a bar of every status, with its count, stays in view while scrolling (a click goes to the group);
- * dragging, its chips and the other groups are where a project can go — dropped there, it takes that status at the
- * end of its group, said with Undo (onto Finished: the Finish dialog). By manufacturer: the same order, nothing moves.
- * By readiness (B55): the ones with everything first, then those missing the fewest, then those whose materials
- * aren't known yet; finished last, folded. Nothing moves there either.
+ * Every project in groups (SPEC §15.73, §15.77), as cards or rows, each folding by its heading. By status — in the
+ * queue's order (stitching, paused, planned, gathered, kitting, wished-for, finished) — a project is dragged (or moved
+ * in its ⋯) within its group, or dropped on another status' name or rows, taking that status at the end of its group,
+ * said with Undo (onto Finished: it is finished). While something is dragged the names out of view come to the window's
+ * edge, the empty statuses' too. By manufacturer and by readiness nothing moves.
  * What is dragged and dropped comes in `q` (useProjectGroups); `item` draws one project; `dialogs` the Finish dialog.
  */
-export function ProjectGroupsView({ q, list, view, by, item, dialogs }: {
+export function ProjectGroupsView({ q, listRef, view, item, dialogs }: {
   q: ReturnType<typeof useProjectGroups>;
-  list: Project[];
+  /** While something is dragged, the names are moved (useDragNames). */
+  listRef: Ref<HTMLDivElement>;
   view: View;
-  by: GroupBy;
   item: (p: Project, i: number, items: Project[], movable: boolean) => ReactNode;
   dialogs: ReactNode;
 }) {
-  const t = useTranslations("projectsPage");
   return (
-    <div className={s.queue} data-testid="queue" onDragOver={q.queueDragOver}>
-      {by === "status" && (
-        // every status, always in view while scrolling: where each group is (a click goes there), and — dragging —
-        // where a project can go
-        <nav className={cx(s.rail, q.dragging && s.railDragging)} aria-label={t("status")} data-testid="status-rail">
-          {QUEUE_ORDER.map((st) => {
-            const n = list.filter((p) => p.status === st).length, r = q.rail(st);
-            return (
-              <button key={st} type="button" className={cx(s.railChip, r.own && s.railOwn, r.target && s.railTarget)} disabled={!n && !q.dragging}
-                onClick={() => document.querySelector(`[data-testid="group-${st}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                onDragOver={r.onDragOver}
-                onDrop={r.onDrop} data-testid={`rail-${st}`}>
-                {t(`status_${st}`)}<span className={s.railN}>{n}</span>
-              </button>
-            );
-          })}
-        </nav>
-      )}
+    <div ref={listRef} className={cx(s.queue, q.dragging && s.dragging)} data-testid="queue" onDragOver={q.queueDragOver}>
       {q.groups.map((g) => {
-        // an empty status isn't shown, not even while dragging (the page doesn’t move): its chip in the bar is where it’s dropped
-        if (!g.items.length) return null;
-        const d = q.groupDrag(g);
-        const done = g.status === "done", open = !done || q.showDone;
+        const d = q.groupDrag(g), empty = !g.items.length;
         return (
-          <div key={g.key} className={cx(s.group, d.other && s.groupOther, d.other && d.target && s.groupTarget)} data-testid={`group-${g.key}`}
+          <div key={g.key} className={cx(s.group, empty && s.empty, d.own && s.own, d.target && s.target)} data-group data-empty={empty || undefined} data-testid={`group-${g.key}`}
             onDragOver={d.onDragOver}
             onDrop={d.onDrop}>
-            <Card title={g.title} meta={done ? String(g.items.length) : g.meta} flush={view === "list" && open && g.items.length > 0}
-              actions={done ? <Button size="sm" aria-expanded={q.showDone} onClick={() => q.setShowDone(!q.showDone)}>{q.showDone ? t("hideDone") : t("showDone")}</Button> : null}>
-              {!open ? null : view === "list" ? g.items.map((p, i) => item(p, i, g.items, d.movable))
-                : <Tiles>{g.items.map((p, i) => item(p, i, g.items, d.movable))}</Tiles>}
-            </Card>
-            {g.status && <span className={s.groupDrop} aria-hidden>→ {t(`status_${g.status}`)}</span>}
+            <Group beside title={g.title} count={g.items.length} status={g.status} icon={g.icon} hint={g.hint} open={q.open(g.key)} onToggle={(open) => q.setOpen(g.key, open)}>
+              {!empty && (
+                <div className={cx(s.rows, view === "gallery" && s.tiles)}>
+                  {view === "list" ? g.items.map((p, i) => item(p, i, g.items, d.movable)) : <Tiles>{g.items.map((p, i) => item(p, i, g.items, d.movable))}</Tiles>}
+                </div>
+              )}
+            </Group>
           </div>
         );
       })}

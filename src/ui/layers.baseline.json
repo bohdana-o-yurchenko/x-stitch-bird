@@ -54,7 +54,6 @@
   "guide/GuideTourView.tsx": 1,
   "projects/ColourTableView.tsx": 2,
   "projects/NewProjectDialog.tsx": 1,
-  "projects/ProjectGroupsView.tsx": 1,
   "projects/ProjectPage.tsx": 1,
   "readerCheck/CheckChart.tsx": 1,
   "readerCheck/CheckList.tsx": 1,

@@ -149,6 +149,8 @@ test("an empty status shows its name only while dragging; dropped there, a proje
   await page.mouse.down();
   await page.mouse.move(from.x + 40, from.y + 30, { steps: 4 });
   await expect(wish).toBeVisible();
+  // come to their places
+  await expect(page.getByTestId("queue")).toHaveAttribute("data-names", "hold");
   const to = (await wish.boundingBox())!;
   await page.mouse.move(to.x + 30, to.y + to.height / 2, { steps: 8 });
   await page.mouse.move(to.x + 34, to.y + to.height / 2, { steps: 2 });

@@ -22,7 +22,7 @@ export function FocusCardSection({ lib, p, pattern, patterns, plan, first, canEd
   return <FocusCardView p={p} pic={useProjectPicture(lib, p, pattern)} facts={useProjectFacts(p, plan)} done={g.done} total={g.total ?? null}
     star={<StarButtonSection p={p} canEdit={canEdit} onNotice={onNotice} />}
     action={canEdit && <LogFromCard p={p} first={first} />}
-    menu={<ProjectMenuSection project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />} />;
+    menu={<ProjectMenuSection project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} withFocus />} />;
 }
 
 /** Today's crosses of a card: its button and the panel it opens. */

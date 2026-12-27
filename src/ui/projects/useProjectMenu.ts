@@ -24,7 +24,7 @@ type ProjectMenuDialog = "delete" | "link" | null;
  * ⋯ of a project (SPEC §15.77): what isn't edited where it shows — a kit's photo (and a chart from it), linking a
  * pattern, Delete… — the same menu on its card and its page: its items and the dialogs they open.
  */
-export function useProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, patterns, move }: {
+export function useProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, patterns, move, focus, inList }: {
   project: Project;
   lib: Library;
   /** The account's patterns, to link one to a project that has none. */
@@ -33,6 +33,10 @@ export function useProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, 
   onDeleted?: () => void;
   onNotice: (text: string) => void;
   move?: QueueMove;
+  /** ★, where the menu has it too. */
+  focus?: { on: boolean; toggle: () => void };
+  /** The list's ⋯ says that a question follows ("Delete…"), as its boards write it; the project's page is lane B's. */
+  inList?: boolean;
 }) {
   const t = useTranslations("projectsPage");
   const tAll = useTranslations();
@@ -56,15 +60,19 @@ export function useProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, 
     router.push(EDITOR);
   };
   // as a design's ⋯ (SPEC §15.83): open first, what's done with it, Delete last
-  const remove: MenuItem = { label: t("delete"), icon: "trash", danger: true, onClick: () => setDialog("delete") };
+  const remove: MenuItem = { label: t(inList ? "deleteMore" : "delete"), icon: "trash", danger: true, onClick: () => setDialog("delete") };
   // without Pro a project is only looked at — or deleted: one's own data is never stuck (SPEC §15.68)
-  const items: MenuItem[] = !canEdit ? [remove] : [
+  // its place first: ★, up and down the queue
+  const place: MenuItem[] = [
+    ...(focus ? [{ label: t(focus.on ? "unstar" : "star"), icon: "star" as const, onClick: focus.toggle }] : []),
     ...(move ? [
       { label: t("moveUp"), icon: "up" as const, disabled: move.first, onClick: () => move.by(-1) },
       { label: t("moveDown"), icon: "lower" as const, disabled: move.last, onClick: () => move.by(1) },
-      "-" as const,
     ] : []),
-    ...(p.patternId && !stitchOnly && patterns?.some((x) => x.id === p.patternId) ? [{ label: t("openPatternButton"), icon: "link" as const, onClick: () => void lib.openable(p.patternId!).then((ok) => (ok ? router.push({ pathname: EDITOR, query: { open: p.patternId! } }) : onNotice(tAll("home.notOnDevice")))) }, "-" as const] : []),
+  ];
+  const items: MenuItem[] = !canEdit ? [remove] : [
+    ...(place.length ? [...place, "-" as const] : []),
+    ...(p.patternId && !stitchOnly && patterns?.some((x) => x.id === p.patternId) ? [{ label: t("openPatternButton"), icon: "link" as const, onClick: () => void lib.openable(p.patternId!).then((ok) => (ok ? router.push({ pathname: EDITOR, query: { open: p.patternId! } }) : onNotice(tAll("home.notOnDevice")))) }] : []),
     { label: t("progressFromFile"), icon: "clock", onClick: () => void importProgress(p, onNotice) },
     ...(!p.patternId && !p.file ? [
       { label: p.image ? t("changePhoto") : t("addPhoto"), icon: "image" as const, onClick: () => void photo() },
