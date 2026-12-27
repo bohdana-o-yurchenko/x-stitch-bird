@@ -59,7 +59,7 @@ export function OwnStock({ label, amount, meter, less, more, pieces, cuts, onAdd
       {!!pieces?.length && (
         <ul className={s.pieces}>
           {pieces.map((p) => (
-            <li key={p.id}><span>{p.size}<small>{p.note}</small></span>{p.remove && <IconButton icon="trash" size={size} label={p.remove.label} onClick={p.remove.press} />}</li>
+            <li key={p.id} data-testid="stash-piece"><span>{p.size}<small>{p.note}</small></span>{p.remove && <IconButton icon="trash" size={size} label={p.remove.label} onClick={p.remove.press} />}</li>
           ))}
         </ul>
       )}
