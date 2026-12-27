@@ -1,5 +1,5 @@
 {
- "AccountPanel": "lane D",
+ "AccountPanel": "built",
  "AmountRow": "built",
  "AppBrand": "built",
  "AppMenu": "built",
@@ -62,7 +62,7 @@
  "PeriodBar": "lane F",
  "PickList": "built",
  "Placeholder": "built",
- "PlanCard": "lane D",
+ "PlanCard": "built",
  "Popover": "built",
  "Preview": "built",
  "ProjectHead": "lane B",

@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { AccountPanelExample } from "./AccountPanel";
 import { AmountRowExample } from "./AmountRow";
 import { AppBrandExample } from "./AppBrand";
 import { AppMenuExample } from "./AppMenu";
@@ -51,6 +52,7 @@ import { OwnStockExample } from "./OwnStock";
 import { PageBarExample } from "./PageBar";
 import { PickListExample } from "./PickList";
 import { PlaceholderExample } from "./Placeholder";
+import { PlanCardExample } from "./PlanCard";
 import { PopoverExample } from "./Popover";
 import { PreviewExample } from "./Preview";
 import { ProjectLineExample } from "./ProjectLine";
@@ -86,6 +88,7 @@ import { ZoomExample } from "./Zoom";
 
 /** The parts shown on /dev/parts, by the canvas's name: a file here for each, all its states as on its "…-states" board. */
 export const EXAMPLES: Record<string, ComponentType> = {
+  AccountPanel: AccountPanelExample,
   AmountRow: AmountRowExample,
   AppBrand: AppBrandExample,
   AppMenu: AppMenuExample,
@@ -138,6 +141,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   PageBar: PageBarExample,
   PickList: PickListExample,
   Placeholder: PlaceholderExample,
+  PlanCard: PlanCardExample,
   Popover: PopoverExample,
   Preview: PreviewExample,
   ProjectLine: ProjectLineExample,

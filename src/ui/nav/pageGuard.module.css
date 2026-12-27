@@ -1,0 +1,7 @@
+/* A page that isn't the person's (PageGuard.tsx): the way home, and under it writing to us */
+.ways {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}

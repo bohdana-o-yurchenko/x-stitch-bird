@@ -1,0 +1,33 @@
+/* Who is signed in (AccountPanel.tsx): a soft ground in the side panel */
+.person {
+  margin-inline: var(--block-out, 0);
+  padding: 12px var(--block-pad, 12px) 14px;
+  border-radius: var(--radius-ground);
+  background: var(--fill);
+}
+.person h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 8px;
+  font: var(--type-body);
+  font-weight: 600;
+}
+.person h2 svg {
+  flex: none;
+  color: var(--accent);
+}
+
+/* narrow: on top of the page, as wide as it; the words at the page's margin, the ground 12 past them */
+@media (max-width: 919px) {
+  .panel.panel {
+    width: 100%;
+    padding: 0 4px;
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+  }
+  .panel .person {
+    margin-inline: -12px;
+  }
+}

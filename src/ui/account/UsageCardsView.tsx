@@ -1,40 +1,41 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { PLAN_LIMITS } from "@/core/access/access";
+import { useTranslations } from "next-intl";
 import { roomLevel } from "@/core/access/room";
-import type { RoomNow } from "../common/usage";
-import { cx, ui } from "../common/widgets";
-import { Card, formatDate, Meter } from "../kit";
-import s from "./accountPage.module.css";
 import { mb } from "@/core/text/bytes";
+import { useFormat } from "../common/useFormat";
+import type { RoomNow } from "../common/usage";
+import { Card, Meter } from "../kit";
+import { PlanCard } from "./PlanCard";
+import s from "./accountPage.module.css";
+
+const bold = (c: React.ReactNode) => <b>{c}</b>;
 
 /**
- * What the account holds against its limits (SPEC §15.38, BACKLOG B62): the patterns as a bar, and the space as one
- * bar split by what takes it — references, then projects' photos and pattern files. Amber when nearly full (over 75 %), red when full,
- * with what to do about it — and, near full, more room with Pro.
+ * What the account holds against its limits (SPEC §15.38, BACKLOG B62): the space as one bar split by what takes it —
+ * references, then projects' photos and pattern files — and the designs as a bar. Amber when nearly full (over 75 %), red when
+ * full, with what to do about it — and, near full, more room with Pro.
  */
 export function UsageCard({ usage }: { usage: RoomNow }) {
   const t = useTranslations("accountPage");
-  const locale = useLocale();
-  const maxMb = mb(usage.maxBytes);
+  const f = useFormat();
+  const inMb = (bytes: number) => f.number(mb(bytes));
   // what only projects take, as last read; the rest is the patterns' — with what's on its way from here
   const files = Math.min(usage.projectFiles ?? 0, usage.bytes), refs = usage.bytes - files;
   const patternShare = Math.min(1, usage.patterns / usage.maxPatterns), spaceShare = Math.min(1, usage.bytes / usage.maxBytes);
-  const time = usage.checked ? formatDate(usage.checked, "dateTime", locale, { year: false }) : "";
+  const at = usage.checked;
+  const time = !at ? "" : f.isToday(at) ? t("todayAt", { time: f.date(at, "time") }) : f.date(at, "dateTime", { year: false });
   const nearlyFull = roomLevel(patternShare) !== "ok" || roomLevel(spaceShare) !== "ok";
-  const spaceText = t("usageOfMb", { n: mb(usage.bytes), max: maxMb });
   return (
-    <Card className={s.card} testId="account-space">
-      {/* when it was read, beside the title: going offline changes its words, not the card's height (B65) */}
-      <div className={s.cardHead}>
-        <h2>{t("usageTitle")}</h2>
-        <span className={cx(ui.hint, s.checked)} data-testid="account-space-checked">{usage.local ? t("usageLocal", { time }) : t("usageChecked", { time })}</span>
-      </div>
-      <Meter testId="account-space-photos" label={t("usageSpace")} words="above" limit left={t("usageSpace")} right={spaceText} max={usage.maxBytes} value={usage.bytes}
-        split={[{ label: t("usageReferences", { n: mb(refs) }), value: refs }, { label: t("usageProjectFiles", { n: mb(files) }), value: files }]} />
-      <Meter testId="account-space-patterns" label={t("usagePatterns")} words="above" limit left={t("usagePatterns")} right={t("usageOf", { n: usage.patterns, max: usage.maxPatterns })} max={usage.maxPatterns} value={usage.patterns} />
-      <p className={ui.hint} data-testid="account-space-hint">
+    // when it was read, beside the title: going offline changes its words (B65)
+    <Card block icon="cloud" title={t("usageTitle")} className={s.room} testId="account-space"
+      meta={<span data-testid="account-space-checked">{usage.local ? t("usageLocal", { time }) : t("usageChecked", { time })}</span>}>
+      <Meter testId="account-space-photos" className={s.space} size="big" label={t("usageSpace")} words="head" limit left={t("usageSpace")}
+        right={<span>{t.rich("usageOfMb", { n: inMb(usage.bytes), max: inMb(usage.maxBytes), b: bold })}</span>} max={usage.maxBytes} value={usage.bytes}
+        split={[{ label: t("usageReferences", { n: inMb(refs) }), value: refs }, { label: t("usageProjectFiles", { n: inMb(files) }), value: files }]} />
+      <Meter testId="account-space-patterns" className={s.designs} label={t("usagePatterns")} words="head" limit left={t("usagePatterns")}
+        right={<span>{t.rich("usageOf", { n: f.number(usage.patterns), max: f.number(usage.maxPatterns), b: bold })}</span>} max={usage.maxPatterns} value={usage.patterns} />
+      <p className={s.hint} data-testid="account-space-hint">
         {nearlyFull && <b>{t("usageNearlyFull")} </b>}
         {t("usageHint")}
         {nearlyFull && usage.plan !== "pro" && <> <a href="#plan" className={s.more} data-testid="more-space">{t("moreSpace")}</a></>}
@@ -44,27 +45,14 @@ export function UsageCard({ usage }: { usage: RoomNow }) {
 }
 
 /** Free and Pro side by side (BACKLOG B62): the same app, Pro gives more room. Payments come later. */
-export function PlanCard({ plan }: { plan: "free" | "pro" }) {
+export function PlanSection({ plan }: { plan: "free" | "pro" }) {
   const t = useTranslations("accountPage");
-  const plans = [
-    { id: "free", lines: [t("planPatterns", { n: PLAN_LIMITS.free.patterns }), t("planSpace", { n: mb(PLAN_LIMITS.free.photos) }), t("planEverything")] },
-    { id: "pro", lines: [t("planPatterns", { n: PLAN_LIMITS.pro.patterns }), t("planSpaceGb", { n: Math.round(PLAN_LIMITS.pro.photos / 1073741824) }), t("planEverything")] },
-  ] as const;
   return (
-    <Card className={s.card} id="plan" testId="account-plan">
-      <h2>{t("planTitle")}</h2>
-      <p className={ui.hint}>{t("planHint")}</p>
+    <Card icon="set" title={t("planTitle")} id="plan" className={s.section} testId="account-plan">
+      <p className={s.why}>{t("planHint")}</p>
       <div className={s.plans}>
-        {plans.map((p) => (
-          <div key={p.id} className={cx(s.plan, plan === p.id && s.planOn)} data-testid={`plan-${p.id}`}>
-            <div className={s.planHead}>
-              <b>{t(`plan_${p.id}`)}</b>
-              {plan === p.id && <span className={s.planMark}>{t("planYours")}</span>}
-            </div>
-            <ul className={s.planLines}>{p.lines.map((l) => <li key={l}>{l}</li>)}</ul>
-            {p.id === "pro" && plan !== "pro" && <p className={s.planSoon}>{t("planSoon")}</p>}
-          </div>
-        ))}
+        <PlanCard plan="free" yours={plan === "free"} />
+        <PlanCard plan="pro" yours={plan === "pro"} soon={plan !== "pro"} />
       </div>
     </Card>
   );
