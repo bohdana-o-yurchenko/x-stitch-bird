@@ -12,12 +12,11 @@ Do step 3.4a of docs/redesign-prompts.md
 | 2 | Opus, high | `claude --model opus --effort high` | rules and synced data |
 | **3.1–3.6** | **Opus, xhigh** | `claude --model opus --effort xhigh` | everything later stands on it |
 | 3.7, 3.8 | Opus, high | `claude --model opus --effort high` | built from finished parts |
-| 4a | Sonnet, high | `claude --model sonnet --effort high` | the pilot must prove the prompt for the model that will use it |
-| **4b, 5.2** | **one Opus session, high, that runs up to 4 Sonnet agents, high** | `claude --model opus --effort high` | you talk to one session; it answers the lanes, adds what a part lacks, merges |
+| **4, 5.2** | **one Opus session, high, that runs up to 4 Sonnet agents, high** | `claude --model opus --effort high` | you talk to one session; it answers the lanes, adds what a part lacks, merges |
 | 5.1, 5.3, 6.2 | Opus, high | `claude --model opus --effort high` | the shell, touch, a strict last look |
 | 6.1, 6.3 | Sonnet, high | `claude --model sonnet --effort high` | clean-up |
 
-**You look** after: 3.4b, 3.8, 4a, every lane, 5.1, every phone lane, 6.2. The next step waits for your yes.
+**You look** after: 3.4b, 3.8, every lane, 5.1, every phone lane, 6.2. The next step waits for your yes; in phases 4 and 5.2 only that lane and those that need it wait, the others go on.
 
 ---
 
@@ -195,7 +194,13 @@ Check every name against the code. Nothing in parts.json may be "not yet", and n
 
 ## Phase 4 — Laptop pages
 
-**The lane prompt.** The keeper fills in < >; for the pilot the person does.
+All of it is one session (decided 2026-12-27: no pilot). Type:
+```text
+Do phase 4 of docs/redesign-prompts.md
+```
+Stopped halfway, or its context is full: a new session with the same line goes on from the **Done** column below.
+
+**The lane prompt**, for one agent and one task. The keeper fills in < >.
 ```text
 You build task <A1> of lane <A> of the redesign, in <folder>, on branch redesign-<a>, E2E_PORT=<port>. Read "Every step" in docs/redesign-prompts.md, then your task there, then the rows of
 docs/redesign-inventory.md that name your boards.
@@ -206,52 +211,58 @@ docs/redesign-inventory.md that name your boards.
    Never edit ui/kit, ui/common, globals.css or another lane's folder. A part lacks something: stop there, say what and on which board, go on with the rest.
 4. Every state of the inventory row: waiting, empty, error, read-only, signed out, long texts, many items, offline.
 5. Pictures at 1440, 1240, 920 and 720 px, 937 light and 550 dark. Lay them beside the board's picture, list every difference, fix it or say why it stays.
-6. pnpm check, your lane's specs with --workers=3, layout.spec. Commit. Report. Don't merge.
+6. pnpm check, your lane's specs and layout.spec with --workers=2. Commit. Report. Don't merge.
 ```
 
-**4a The pilot:** the prompt above for **A1**, then in a new session **A2**, in the main folder on `redesign`. After your look: "Correct the lane prompt in docs/redesign-prompts.md by what the pilot
-taught: what was asked, missed or done twice."
-
-**4b A wave** (first B, C, D, E; then F, G, H, I)
+**The keeper's prompt** (what "Do phase 4" means)
 ```text
-You are the parts keeper of the redesign. Run the lanes <B, C, D, E> with up to 4 Sonnet agents at once, effort high: this is the person's yes to those agents.
-- For each lane: git worktree add .claude/worktrees/redesign-<b> -b redesign-<b> redesign; pnpm install --frozen-lockfile there; its own port from the table.
-- A new agent per task, with the lane prompt filled in. Tasks of one lane go one after another in its worktree; lanes go side by side.
-- You don't build pages. You read each report and the diff, above all of the tests: a weakened or deleted test goes back.
+You are the parts keeper of the redesign and run all of phase 4: 26 tasks in 9 lanes, with up to 4 agents at once (model: sonnet, effort: high). This is the person's yes to those agents.
+You don't build pages.
+Start: "Every step" above. Read the Done column: what is done isn't done again. Ask the person at once what can be asked now (L15 for E2), and go on with the rest without waiting.
+Order: a lane starts when one of the 4 places is free and what it needs is merged.
+  First A, C, D, E. Then G, I (I1, I2), and as soon as they can: B after A (both in ui/projects), F after B (its ShareCard), H after E. I3 is the very last.
+A lane:
+- git worktree add .claude/worktrees/redesign-<b> -b redesign-<b> redesign; pnpm install --frozen-lockfile there; its port from the table.
+- A new agent per task, with the lane prompt filled in. It works in that folder and reads the canvas in the main one by its full path. Tasks of one lane go one after another, lanes side by side.
+- Read each report and the diff, above all of the tests: a weakened or deleted test goes back. Look at its pictures beside the board yourself; what differs without a reason goes back.
+- There was no pilot: read the first reports with most care. What was asked, missed or done twice: correct the lane prompt here, so that every next agent has it.
 - A part lacks something: check the canvas, add it to the part on redesign with its state on /dev/parts and its test, merge redesign into the lanes, tell the agent to go on.
-- A question only the person can answer: collect them, ask all at once, with your suggestion.
-- A lane is finished: merge redesign into it, run pnpm check and its specs, show the person its pictures beside the canvas's. After their yes: merge into redesign, make the baselines
-  again there (never merge them by hand), run all e2e, remove the worktree. One lane at a time.
+- Two rounds failed: build that task yourself.
+- A question only the person can answer: collect them, ask together, with your suggestion. Meanwhile the other work goes on.
+A lane is finished: merge redesign into it, run pnpm check and its specs, show the person its pictures beside the canvas's. After their yes: merge into redesign, make the baselines again
+there (never merge them by hand), record its looks pictures, run all e2e, write the date and the commit in Done, remove the worktree. One lane at a time.
+The computer: 12 cores. Agents run e2e with --workers=2; while you run all e2e, start no new agent. A picture test that fails by a few pixels: run it again alone before calling it broken.
+End: every task has its Done, all e2e green on redesign. Report, and stop: phase 5 is another session.
 ```
 
-| Task | Boards | What, and what to mind | Port |
-|---|---|---|---|
-| **A1** Projects | S1-projects-web, -web-parts, -web-drag | Focus, groups, search, views, row, tile, ⋯, three in focus already. L2, L5. The row of statuses (`status-rail`) and the queue card (`queue-intro`) go; dragging and moving by keys stay | 3210 |
-| **A2** New project | S1-new-web-parts, -web-dark | Three steps, every field of today. L8 | 3210 |
-| **B1** A project's page | S2-project-web, -web-dark, -web-parts, -web-diary, -web-kitted, -web-themes | The panel, progress, materials, diary, files. Own parts: DayRow, FileCard. L2, L7. Without a pattern it must work as well | 3211 |
-| **B2** Its dialogs | S2-project-web-dialogs | Days, base, replace, change colours, from the stash, prices, delete | 3211 |
-| **B3** Finished, and the picture | S2-finish-web-parts, S4-celebrate-web | ShareCard is drawn in `render/share/`, not React; `shareDrawing.spec` pictures change once, after the person's yes. L13, L14 | 3211 |
-| **C1** Floss | S3-floss-web, -web-dark | Gallery, filters, brands, the colour's panel. A long list stays drawn in part (`useWindowed`) | 3212 |
-| **C2** Stash and orders | S3-stash-web-parts | Rows with AmountKnob instead of − / +, Ordering. L6, L19. Press, slide, "…", keys: each does the same thing | 3212 |
-| **C3** Beads, fabrics | S3-beads-web, S3-fabrics-web | The same page with other data: no copies of C1 | 3212 |
-| **C4** Their dialogs | S3-stash-web-dialogs | Sets, own colour, own fabric, brand, the stash's file, pick a fabric | 3212 |
-| **C5** Stitches | S6-stitches-web, -web-dark, -web-parts | Tiles with SpecialDiagram, the panel | 3212 |
-| **D1** Account, guards | S5-account-web, -web-dark, -web-parts | Own parts: AccountPanel, PlanCard. Sign in first, not for you, not found, offline. L12, L18 | 3213 |
-| **D2** Sign-in and account messages | S5-signin-web-parts | Email, code, Google, session over, delete the account, no room, what's new | 3213 |
-| **D3** Sync | S5-sync-web-parts | Every state of the sign and the panel, a conflict with its time and Undo (L9), this device | 3213 |
-| **E1** The editor's bars | P-editor-laptop, S8-editor-dark, -states, -menus, -themes, S8-stage-web, S8-status-web, S8-hints-web | Own parts: ToolBar, Shortcuts. L17. **The chart is instant and its colours don't change.** Only the view glides, when a button moved it (`--dur-chart`), and a ring closes in on the cell one is taken to (redesign-style.md §1.7). Shortcuts as today | 3214 |
-| **E2** The side panel | S8-side-key, -info, -material, -refs, -short | Own part: NowTool. L15 only after its answer | 3214 |
-| **E3** The key form | P-key-kinds, S8-key-draw, S8-key-more | Own parts: KeyForm, SymbolPick. In the panel, not a dialog. L16. The hardest task: if two rounds fail, the keeper builds it | 3214 |
-| **E4** Tips, the guide | S8-tips-web | | 3214 |
-| **F1** Stats | S4-stats-web, -web-dark, -web-month, -web-parts | Own parts: StatsPanel, PeriodBar, MonthPictures. L11 | 3215 |
-| **F2** Sharing a month, a year | S4-share-web-parts | After B3, with its ShareCard. L13 | 3215 |
-| **G1** My designs | P-designs-laptop, S6-designs-web-dark, -web-parts | L4: three in focus | 3216 |
-| **G2** App check | S6-check-web-dark, -web-marks, -web-parts | The chart and the steps are by hand on purpose; Zoom is the part | 3216 |
-| **H1** New, size, files, picture | S9-new-web, S9-size-web, S9-files-web, S9-picture-web, S9-straighten-web | After E. Own parts: NewPattern, MirrorFrom. L10, L21 | 3217 |
-| **H2** PDF and print | S9-pdf-web, S9-pdf-chart-web, S9-print-web | The yellow fold rows are by hand on purpose. What is printed doesn't change | 3217 |
-| **I1** Help, support, privacy | S7-help-web, -web-page, -web-parts, S7-support-web, S7-privacy-web | Every help address still opens | 3218 |
-| **I2** Admin | S7-usage-web, S7-access-web, S7-admin-web-parts | `Table` stays here | 3218 |
-| **I3** Landing | S7-landing-web | The very last: it shows the finished editor. Always light. L20: not live before B5 is answered | 3218 |
+| Task | Boards | What, and what to mind | Port | Done |
+|---|---|---|---|---|
+| **A1** Projects | S1-projects-web, -web-parts, -web-drag | Focus, groups, search, views, row, tile, ⋯, three in focus already. L2, L5. The row of statuses (`status-rail`) and the queue card (`queue-intro`) go; dragging and moving by keys stay | 3210 | |
+| **A2** New project | S1-new-web-parts, -web-dark | Three steps, every field of today. L8 | 3210 | |
+| **B1** A project's page | S2-project-web, -web-dark, -web-parts, -web-diary, -web-kitted, -web-themes | The panel, progress, materials, diary, files. Own parts: DayRow, FileCard. L2, L7. Without a pattern it must work as well | 3211 | |
+| **B2** Its dialogs | S2-project-web-dialogs | Days, base, replace, change colours, from the stash, prices, delete | 3211 | |
+| **B3** Finished, and the picture | S2-finish-web-parts, S4-celebrate-web | ShareCard is drawn in `render/share/`, not React; `shareDrawing.spec` pictures change once, after the person's yes. L13, L14 | 3211 | |
+| **C1** Floss | S3-floss-web, -web-dark | Gallery, filters, brands, the colour's panel. A long list stays drawn in part (`useWindowed`) | 3212 | |
+| **C2** Stash and orders | S3-stash-web-parts | Rows with AmountKnob instead of − / +, Ordering. L6, L19. Press, slide, "…", keys: each does the same thing | 3212 | |
+| **C3** Beads, fabrics | S3-beads-web, S3-fabrics-web | The same page with other data: no copies of C1 | 3212 | |
+| **C4** Their dialogs | S3-stash-web-dialogs | Sets, own colour, own fabric, brand, the stash's file, pick a fabric | 3212 | |
+| **C5** Stitches | S6-stitches-web, -web-dark, -web-parts | Tiles with SpecialDiagram, the panel | 3212 | |
+| **D1** Account, guards | S5-account-web, -web-dark, -web-parts | Own parts: AccountPanel, PlanCard. Sign in first, not for you, not found, offline. L12, L18 | 3213 | |
+| **D2** Sign-in and account messages | S5-signin-web-parts | Email, code, Google, session over, delete the account, no room, what's new | 3213 | |
+| **D3** Sync | S5-sync-web-parts | Every state of the sign and the panel, a conflict with its time and Undo (L9), this device | 3213 | |
+| **E1** The editor's bars | P-editor-laptop, S8-editor-dark, -states, -menus, -themes, S8-stage-web, S8-status-web, S8-hints-web | Own parts: ToolBar, Shortcuts. L17. **The chart is instant and its colours don't change.** Only the view glides, when a button moved it (`--dur-chart`), and a ring closes in on the cell one is taken to (redesign-style.md §1.7). Shortcuts as today | 3214 | |
+| **E2** The side panel | S8-side-key, -info, -material, -refs, -short | Own part: NowTool. L15 only after its answer | 3214 | |
+| **E3** The key form | P-key-kinds, S8-key-draw, S8-key-more | Own parts: KeyForm, SymbolPick. In the panel, not a dialog. L16. The hardest task: if two rounds fail, the keeper builds it | 3214 | |
+| **E4** Tips, the guide | S8-tips-web | | 3214 | |
+| **F1** Stats | S4-stats-web, -web-dark, -web-month, -web-parts | Own parts: StatsPanel, PeriodBar, MonthPictures. L11 | 3215 | |
+| **F2** Sharing a month, a year | S4-share-web-parts | After B3, with its ShareCard. L13 | 3215 | |
+| **G1** My designs | P-designs-laptop, S6-designs-web-dark, -web-parts | L4: three in focus | 3216 | |
+| **G2** App check | S6-check-web-dark, -web-marks, -web-parts | The chart and the steps are by hand on purpose; Zoom is the part | 3216 | |
+| **H1** New, size, files, picture | S9-new-web, S9-size-web, S9-files-web, S9-picture-web, S9-straighten-web | After E. Own parts: NewPattern, MirrorFrom. L10, L21 | 3217 | |
+| **H2** PDF and print | S9-pdf-web, S9-pdf-chart-web, S9-print-web | The yellow fold rows are by hand on purpose. What is printed doesn't change | 3217 | |
+| **I1** Help, support, privacy | S7-help-web, -web-page, -web-parts, S7-support-web, S7-privacy-web | Every help address still opens | 3218 | |
+| **I2** Admin | S7-usage-web, S7-access-web, S7-admin-web-parts | `Table` stays here | 3218 | |
+| **I3** Landing | S7-landing-web | The very last: it shows the finished editor. Always light. L20: not live before B5 is answered | 3218 | |
 
 ---
 
@@ -264,7 +275,7 @@ way back. MobileNav's drawer goes. Only in the mobile build (NEXT_PUBLIC_MOBILE_
 Tests first, in mobile.spec: moving by the four places instead of the drawer. layout.spec for phone and tablet.
 ```
 
-**5.2 The screens:** the prompt of 4b with these tasks, run with `pnpm test:e2e:mobile`. Each screen is made of the same hooks and sections as the laptop's; the old `ui/mobile` screen is deleted, not restyled.
+**5.2 The screens:** the keeper's prompt of phase 4 with these tasks, run with `pnpm test:e2e:mobile`. Each screen is made of the same hooks and sections as the laptop's; the old `ui/mobile` screen is deleted, not restyled.
 
 | Task | Boards | Port |
 |---|---|---|

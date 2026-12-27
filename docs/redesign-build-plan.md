@@ -22,7 +22,7 @@ Which board belongs to which screen: [redesign-inventory.md](redesign-inventory.
 | B4 | A sync conflict names the device and the time, and can be undone (L9) | **Yes.** The server already stores both; its answers get optional fields. No migration expected | **Yes** (2026-12-26) |
 | B5 | "Почати проєкт" on the landing needs the stitcher role to be given by itself (L20) | Build the landing with the button; **decide who gets the role before the release**. Until then it can't go live | |
 | B6 | The landing in dark themes; the app's icon and favicon | Landing: **always light**, as drawn. Icon: the new logo | **As drawn** (2026-12-26) |
-| B7 | How many pages at the same time? | **One pilot page first, then up to 4 lanes at once** (this computer: 12 cores, 24 GB; each lane builds the app and runs Chrome) | **Yes** (2026-12-26) |
+| B7 | How many pages at the same time? | **One pilot page first, then up to 4 lanes at once** (this computer: 12 cores, 24 GB; each lane builds the app and runs Chrome) | **Yes** (2026-12-26). **Changed 2026-12-27: no pilot**, up to 4 lanes at once from the start, all run by one session |
 
 ---
 
@@ -48,7 +48,7 @@ Which board belongs to which screen: [redesign-inventory.md](redesign-inventory.
 ## 3. Order
 
 ```
-0 Prepare ─ 1 Words ─┬─ 2 Logic (no looks) ─────┬─ 4a Pilot: Projects ─ 4b Laptop lanes, parallel ─ 5 Phone ─ 6 The whole
+0 Prepare ─ 1 Words ─┬─ 2 Logic (no looks) ─────┬─ 4 Laptop lanes, parallel ─ 5 Phone ─ 6 The whole
                      └─ 3 Foundations and parts ┘
 ```
 
@@ -57,7 +57,7 @@ Three changes to the order you imagined:
 1. **E2e tests aren't all rewritten first.** They would be red for the whole build, and a red test couldn't tell "broken" from "not built yet". The
    old tests stay green as the safety net; each page's **new** behaviour is written as a failing test at the start of that page's work (§8).
 2. **Words and logic get phases of their own, before the pages.** Then a failure on a page means its looks, nothing else.
-3. **One page goes first, alone.** A mistake in the recipe is then made once, not eight times.
+3. ~~One page goes first, alone~~ (dropped 2026-12-27). Instead the first reports are read with most care, and the recipe is corrected for the agents after them.
 
 The new look replaces the old in place on `redesign`; no switch between them. `dev` stays releasable, and its fixes are merged into `redesign`.
 
@@ -180,8 +180,8 @@ copies are deleted in the same task. Marked *lane*: the part is ready, and the p
 **Done when:** both guards of 3.3 pass, no copy marked *now* is left, and all e2e are green.
 
 ### Phase 4 — Laptop pages
-- **4a Pilot:** lane A alone. → **You look.** The lane prompt is corrected by what it taught.
-- **4b** The other lanes, up to 4 at a time (B7): Sonnet agents, run by one Opus session that keeps the parts and merges. → **You look** at each before it is merged.
+All lanes, up to 4 at a time (B7): Sonnet agents, run by one Opus session that keeps the parts and merges. → **You look** at each lane before it is merged; the others go on meanwhile.
+First A, C, D, E; then G and I, B after A, F after B, H after E, the landing last.
 
 ### Phase 5 — Phone and tablet
 Shell first (P4 of mobile-parity-plan.md), then lanes in parallel: projects · a project · stash · stats · Я, sync, received, texts. The old `ui/mobile` screens are
@@ -201,17 +201,17 @@ deleted, not restyled. Then the gestures (P6) and **your real-phone checks**.
 
 A lane = its own worktree, branch `redesign-<lane>`, `E2E_PORT`, folders and tests.
 
-| Lane | Boards | Folders in `src/ui/` | Tests (`tests/e2e/*.spec.ts`) | Logic | Wave |
+| Lane | Boards | Folders in `src/ui/` | Tests (`tests/e2e/*.spec.ts`) | Logic | Starts |
 |---|---|---|---|---|---|
-| **A** Projects, New project | page 1 | `projects/` (list, focus, new project) | `projectList`, `newProject` | L2, L5, L8 | pilot |
-| **B** A project, finishing, its shared picture | page 2 | `projects/` (the rest), `prices/`; `render/share/project.ts` | `projects`, `projectDays`, `projectTable`, `colourSwap`, `prices`, `shareDrawing` | L7, L13, L14 | 1 |
+| **A** Projects, New project | page 1 | `projects/` (list, focus, new project) | `projectList`, `newProject` | L2, L5, L8 | 1 |
+| **B** A project, finishing, its shared picture | page 2 | `projects/` (the rest), `prices/`; `render/share/project.ts` | `projects`, `projectDays`, `projectTable`, `colourSwap`, `prices`, `shareDrawing` | L7, L13, L14 | after A |
 | **C** Floss, beads, fabrics, stitches | page 3 | `threads/`, `stash/`, `fabrics/`, `stitches/` | `materials`, `stash`, `stashFile`, `catalogue`, `ownColours`, `pickers` | L6, L19 | 1 |
 | **D** Account, sync, sign-in, guards | page 5 | `account/`, `nav/`, `install/` | `signIn`, `sync`, `stashSync`, `accountSwitch`, `lastAccount`, `patternSync`, `patternDb`, `storage`, `room`, `offline`, `update` | L9, L12, L18 | 1 |
 | **E** The editor: bars, chart, side panel, key form | page 8 | `header/`, `stage/`, `side/`, `status/`, `layout/`, `references/`, `tips/`, `guide/`, `dialogs/key-entry/` | `editor`, `keyForm`, `keyPicker` | L15–L17 | 1 |
-| **F** Stats | page 4 | `projects/Stats*`, `charts/`; `render/share/` month, year | none yet: a new `stats` | L11 | 2, after B |
-| **G** My designs, app check | page 6 | `home/`, `readerCheck/` | `home`, `readerCheck` | L4 | 2 |
-| **H** The editor's dialogs | page 9 | `dialogs/` without the key form | `dialogs`, `files`, `pdfPrint`, `pdfPicker`, `liveConflict` | L10, L21 | 2, after E |
-| **I** Landing, help, texts, admin | page 7 | `landing/`, `help/`, `support/`, `privacy/`, `stats/`, `admin/` | `siteLinks` | L20 | 2, the landing last: it shows the finished editor |
+| **F** Stats | page 4 | `projects/Stats*`, `charts/`; `render/share/` month, year | none yet: a new `stats` | L11 | after B |
+| **G** My designs, app check | page 6 | `home/`, `readerCheck/` | `home`, `readerCheck` | L4 | when a place is free |
+| **H** The editor's dialogs | page 9 | `dialogs/` without the key form | `dialogs`, `files`, `pdfPrint`, `pdfPicker`, `liveConflict` | L10, L21 | after E |
+| **I** Landing, help, texts, admin | page 7 | `landing/`, `help/`, `support/`, `privacy/`, `stats/`, `admin/` | `siteLinks` | L20 | when a place is free; the landing last: it shows the finished editor |
 
 No lane’s: the specs `layout` (every lane adds its own pages), `looks`, `mobile`, `formFactor`, `helpShots`, `shots`, `redesign`, and the shared steps
 (`helpPlaces` too; `helpers.ts`, `account.ts`, `byHand.ts`, `demoAccount.ts`, `sample.ts`): the parts keeper’s.
