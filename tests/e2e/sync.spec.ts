@@ -65,6 +65,48 @@ test("changed offline, back online with the session ended: kept, a sign-in overl
   await expect.poll(() => account.server.items("stash").get("stash:dmc:310"), { timeout: 20_000 }).toMatchObject({ skeins: 1 });
 });
 
+test("the session ended: it is said once, not by two messages one over the other (redesign D3)", async ({ page, context }) => {
+  await prepare(context);
+  await signedInAccount(context);
+  await openBlack(page);
+  await context.setOffline(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+  await page.getByTestId("stash-section").getByTestId("add-skein").click();
+  await expect(page.getByTestId("sync-word")).toHaveText("1 waiting");
+  await context.route("**/api/auth/get-session*", (r) => r.fulfill({ json: null }));
+  let refused = 0;
+  await context.route("**/api/sync/pull*", (r) => {
+    refused++;
+    return r.fulfill({ status: 401, json: { error: "session" } });
+  });
+  // every message that ever comes to the page, counted as it is put there
+  await context.addInitScript(() => {
+    const said: string[] = [];
+    (window as unknown as { __said: string[] }).__said = said;
+    new MutationObserver((list) => {
+      for (const m of list) {
+        for (const n of m.addedNodes) {
+          if (!(n instanceof HTMLElement)) continue;
+          const toasts = n.matches("[data-testid=page-toast]") ? [n] : [...n.querySelectorAll("[data-testid=page-toast]")];
+          for (const t of toasts) said.push(t.textContent ?? "");
+        }
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await context.setOffline(false);
+  await page.reload();
+  await page.getByTestId("sign-in-dialog").getByRole("button", { name: /close/i }).click();
+  await expect(page.getByTestId("sync-word")).toContainText("Sign in again to sync");
+  // another page of the app, and the tab looked at again: still the same session, nothing new to say
+  await page.getByRole("link", { name: "Beads" }).click();
+  await expect(page).toHaveURL(/\/beads/);
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByTestId("sync-word")).toContainText("Sign in again to sync");
+  await page.waitForLoadState("networkidle");
+  const said = await page.evaluate(() => (window as unknown as { __said: string[] }).__said.filter((t) => t.includes("Sign in again to sync")));
+  expect(said, `the account refused ${refused} reads`).toHaveLength(1);
+});
+
 test("the editor says the sync's moments too: offline, as a toast (mobile 1.5)", async ({ page, context }) => {
   await prepare(context);
   await signedInAccount(context);

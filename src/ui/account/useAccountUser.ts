@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { accountSync } from "@/editor/sync/account";
 import { lastUser } from "./accountHint";
+import { useSessionExpired } from "./sessionExpired";
 import { useSession } from "./useSession";
 
 /**
@@ -16,6 +17,8 @@ export function useAccountUser(): string | null {
   const [hint] = useState(lastUser);
   // not known yet, or not reachable (offline): the person here last time — a session that answered is the word
   const user = isPending || (error && !data) ? hint : (data?.user?.id ?? null);
-  useEffect(() => void accountSync.use(user), [user]);
+  // signed in again, the same person: said to the engine too, which goes on
+  const expired = useSessionExpired();
+  useEffect(() => void accountSync.use(user), [user, expired]);
   return user;
 }
