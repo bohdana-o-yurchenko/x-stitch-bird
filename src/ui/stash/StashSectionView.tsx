@@ -178,8 +178,10 @@ export function ProjectUseView({ refId, pp, l, n, pic }: { refId: string; pp: Pr
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
   const kit = l.source === "kit" && !l.want, queued = !kit && !l.would;
+  const needs = n("metres" in l.need ? l.need.metres : l.need.beads);
   return <ProjectUse pp={pp} pic={pic} need={queued && l.short > 0 && tp("shortN", { n: n(l.short) })} words={[
-    n("metres" in l.need ? l.need.metres : l.need.beads),
+    // all of it set aside: "set aside 20 m" says it
+    !(queued && l.fromStash > 0 && n(l.fromStash) === needs) && needs,
     l.sub && (l.need.ref === refId ? t("stitchedWith", { colour: libraryLabel(l.sub) }) : t("insteadOf", { colour: `${l.need.brand} ${l.need.code}` })),
     kit && tp("from_kit"),
     !kit && l.would && (l.short ? tp("wouldLack", { n: n(l.short) }) : tp("wouldHaveIt")),

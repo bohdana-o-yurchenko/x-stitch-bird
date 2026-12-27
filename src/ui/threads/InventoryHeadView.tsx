@@ -43,7 +43,7 @@ export function InventoryHeadView({ kind, brand, inSeries, count, shown, stitchi
   const tc = useTranslations("common");
   return (
     <>
-      <ListHead title={<>{brand ?? t("allBrands")}{inSeries && <span className={listStyles.subtitle}> · {inSeries}</span>}</>} help={listHelp(kind, shownView, stitching)} count={count} className={listStyles.listHead}>
+      <ListHead title={<>{brand ?? t("allBrands")}{inSeries && <span className={listStyles.subtitle}> · {inSeries}</span>}</>} help={listHelp(kind, shownView, stitching)} count={count} page className={listStyles.listHead}>
         <Tabs mode="pressed" className={viewSwitchClass} label={t("view")} value={shownView} onChange={setView}
           options={VIEWS.filter((v) => v !== "shopping" || stitching).map((v) => ({ value: v, label: t(v === "compact" && stitching ? "view_manager" : `view_${v}`), testId: `view-${v}` }))} />
         {menu}

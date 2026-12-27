@@ -309,3 +309,32 @@ for (const mode of ["stitch", "design"] as const) test(`Floss, ${mode}: one's ow
   await expect(page.getByRole("heading", { name: "Market", exact: true })).toBeVisible();
   await expect.poll(() => [...server.items("floss").values()]).toMatchObject([{ brand: "Market" }]);
 });
+
+test("Floss at 1440: the brand is the page's name, the list 40 px from both panels; a chosen colour's panel as on the board", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await account(context, { projects: [floss()], stash: [{ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 3, metres: 0 }] });
+  await page.goto("/en/beads");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await page.goto("/en/threads");
+  await openColour(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("DMC");
+  const box = async (l: ReturnType<Page["locator"]>) => (await l.boundingBox())!;
+  const side = await box(page.locator("aside", { has: page.getByTestId("thread-brands") }));
+  const chosen = await box(page.locator("main > aside").last());
+  const head = await box(page.locator("[data-list-head]"));
+  const bar = await box(page.locator("header").first());
+  expect(Math.round(head.x - (side.x + side.width))).toBe(40);
+  expect(Math.round(chosen.x - (head.x + head.width))).toBe(40);
+  expect(Math.abs(head.y + head.height / 2 - (bar.y + bar.height) - 35)).toBeLessThanOrEqual(1);
+  const panel = page.getByTestId("colour-panel");
+  await expect(panel).toContainText("whites, greys & blacks");
+  // all 20 m the project needs are set aside: said once
+  const use = panel.getByTestId("colour-projects").locator("li");
+  await expect(use).toContainText("set aside 20 m");
+  expect((await use.innerText()).match(/20 m/g)).toHaveLength(1);
+  const stash = panel.getByTestId("stash-section");
+  const rows = await box(stash.getByTestId("add-skein")), buy = await box(stash.getByTestId("buy-actions")), note = await box(stash.getByTestId("stash-note-input"));
+  expect(Math.round(buy.y - (rows.y + rows.height))).toBe(16);
+  expect(Math.round(note.y - (buy.y + buy.height))).toBe(16);
+});

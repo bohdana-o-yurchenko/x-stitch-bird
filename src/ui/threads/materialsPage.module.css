@@ -12,7 +12,7 @@
   min-width: 0;
   min-height: 0;
   box-sizing: border-box;
-  padding: var(--space-5) var(--page-margin) 0;
+  padding: var(--space-4) calc(var(--space-4) + var(--space-5)) 0;
 }
 .filtersButton.filtersButton {
   display: none;
