@@ -111,10 +111,10 @@ and in the ten looks on `/dev/parts` (`next dev`); its code there: `src/ui/parts
 |---|---|
 | The bar of a page | `common/PageBar`, connected in `home/PagesBar`; its name `common/AppBrand`; the logo `Logo` |
 | On touch: a page's head; the four places at the bottom | `TopBar` (`back`, `views`, `hidden`); `BottomNav` |
-| A panel at the side | `common/SidePanel` (`side`, `size`, `over`) with `PanelParts` / `PanelPart` (same file) |
+| A panel at the side | `common/SidePanel` (`side`, `size`, `over`, `stack` on top of the page under 920) with `PanelParts` / `PanelPart` (same file) |
 | A main page's list head | `common/ListHead` (+ `ViewSwitch`, `listSearchClass`, `listOrderClass`); on touch `TouchListHead` — same file |
 | A group of rows that folds | `common/Group`; which are closed: `hooks/useClosedGroups` |
-| A section of a page; a group of settings in a dialog or a panel | `Card`; `Card block` (+ `icon`) |
+| A section of a page; a group on it; a group of settings in a dialog or a panel | `Card section` (+ `icon`, `tone="danger"` where it deletes); `Card`; `Card block` (+ `icon`) |
 | A design or a project: row, tile, in focus | `common/ListRow`; `Tile` in `Tiles`, `TopCard` in `TopCards` (`common/Tiles`); in focus on a phone `common/FocusRow`; being stitched, in Stats: `NowRow` (`common/ListRow`) |
 | The line under a project's name | `common/ProjectLine` |
 | Brands → series; the help's questions | `Tree`; on the material pages `threads/MaterialsNavView` |
