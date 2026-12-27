@@ -62,6 +62,9 @@
     flex-wrap: wrap;
     gap: 10px 12px;
   }
+  .count {
+    margin-left: -6px;
+  }
   /* the name on a line of its own */
   .spacer {
     flex: 1 0 100%;
