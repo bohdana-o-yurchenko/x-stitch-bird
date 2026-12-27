@@ -38,6 +38,12 @@ also need to do a proper navigation after log in. and display the change log on 
 perform the libs check. mention all the libs in the notice 
 audit the security with some free tool 
 
+is canvas bg always of the same color? i think it shall change according to the theme as well (as well as the hover styles, and indicators as wll. all aligned with the theme )
+
+
+add footer to the landing (with the license etc)
+
+
 
 create a variation of the landing and icons with a blue tit. stock is ok, but tits better 
 perform one more check if the ui looks like an ai slop 
