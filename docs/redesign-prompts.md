@@ -16,7 +16,7 @@ Do step 3.4a of docs/redesign-prompts.md
 | 5.1, 5.3, 6.2 | Opus, high | `claude --model opus --effort high` | the shell, touch, a strict last look |
 | 6.1, 6.3 | Sonnet, high | `claude --model sonnet --effort high` | clean-up |
 
-**You look** after: 3.4b, 3.8, every lane, 5.1, every phone lane, 6.2. The next step waits for your yes; in phases 4 and 5.2 only that lane and those that need it wait, the others go on.
+**You look** after: 3.4b, 3.8, phase 4 as a whole, 5.1, 5.2 as a whole, 6.2 (decided 2026-12-27: once at the end, not after every lane). The next step waits for your yes.
 
 ---
 
@@ -229,10 +229,13 @@ A lane:
 - A part lacks something: check the canvas, add it to the part on redesign with its state on /dev/parts and its test, merge redesign into the lanes, tell the agent to go on.
 - Two rounds failed: build that task yourself.
 - A question only the person can answer: collect them, ask together, with your suggestion. Meanwhile the other work goes on.
-A lane is finished: merge redesign into it, run pnpm check and its specs, show the person its pictures beside the canvas's. After their yes: merge into redesign, make the baselines again
-there (never merge them by hand), record its looks pictures, run all e2e, write the date and the commit in Done, remove the worktree. One lane at a time.
+A lane is finished: merge redesign into it, run pnpm check and its specs, and look yourself at every picture beside its board: the person looks only at the end, so
+until then this check is yours. Then merge into redesign (--no-ff: one lane can be taken back), make the baselines again there (never merge them by hand), run all e2e, write the date and
+the commit in Done, remove the worktree. One lane at a time. Don't wait for the person, and don't record looks or shareDrawing yet.
+Keep for the end, in docs/redesign-pictures/phase4/ of the main folder: each task's pictures (937 light, 550 dark; 1440 and 720), and what differs from the canvas and why.
 The computer: 12 cores. Agents run e2e with --workers=2; while you run all e2e, start no new agent. A picture test that fails by a few pixels: run it again alone before calling it broken.
-End: every task has its Done, all e2e green on redesign. Report, and stop: phase 5 is another session.
+End: every task has its Done, all e2e green on redesign. Make docs/redesign-pictures/phase4/index.html: every screen beside its board, lane by lane, its differences under it. Give the
+person its path and the address to see the app itself, and stop. What they name is fixed on redesign. After their yes: record looks and shareDrawing. Phase 5 is another session.
 ```
 
 | Task | Boards | What, and what to mind | Port | Done |
@@ -241,7 +244,7 @@ End: every task has its Done, all e2e green on redesign. Report, and stop: phase
 | **A2** New project | S1-new-web-parts, -web-dark | Three steps, every field of today. L8 | 3210 | |
 | **B1** A project's page | S2-project-web, -web-dark, -web-parts, -web-diary, -web-kitted, -web-themes | The panel, progress, materials, diary, files. Own parts: DayRow, FileCard. L2, L7. Without a pattern it must work as well | 3211 | |
 | **B2** Its dialogs | S2-project-web-dialogs | Days, base, replace, change colours, from the stash, prices, delete | 3211 | |
-| **B3** Finished, and the picture | S2-finish-web-parts, S4-celebrate-web | ShareCard is drawn in `render/share/`, not React; `shareDrawing.spec` pictures change once, after the person's yes. L13, L14 | 3211 | |
+| **B3** Finished, and the picture | S2-finish-web-parts, S4-celebrate-web | ShareCard is drawn in `render/share/`, not React; `shareDrawing.spec` pictures change once, after the person's yes at the end of the phase. L13, L14 | 3211 | |
 | **C1** Floss | S3-floss-web, -web-dark | Gallery, filters, brands, the colour's panel. A long list stays drawn in part (`useWindowed`) | 3212 | |
 | **C2** Stash and orders | S3-stash-web-parts | Rows with AmountKnob instead of − / +, Ordering. L6, L19. Press, slide, "…", keys: each does the same thing | 3212 | |
 | **C3** Beads, fabrics | S3-beads-web, S3-fabrics-web | The same page with other data: no copies of C1 | 3212 | |

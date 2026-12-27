@@ -180,7 +180,7 @@ copies are deleted in the same task. Marked *lane*: the part is ready, and the p
 **Done when:** both guards of 3.3 pass, no copy marked *now* is left, and all e2e are green.
 
 ### Phase 4 — Laptop pages
-All lanes, up to 4 at a time (B7): Sonnet agents, run by one Opus session that keeps the parts and merges. → **You look** at each lane before it is merged; the others go on meanwhile.
+All lanes, up to 4 at a time (B7): Sonnet agents, run by one Opus session that keeps the parts and merges. The keeper looks at each lane beside the canvas and merges it. → **You look** once, at the end of the phase (2026-12-27), at a page with every screen beside its board.
 First A, C, D, E; then G and I, B after A, F after B, H after E, the landing last.
 
 ### Phase 5 — Phone and tablet
@@ -218,7 +218,7 @@ No lane’s: the specs `layout` (every lane adds its own pages), `looks`, `mobil
 
 **The recipe**, the tasks of each lane with their boards, and the ports: redesign-prompts.md, phases 4 and 5.
 
-**Merging**, by the parts keeper, one lane at a time: merge `redesign` into the lane → its checks again → your look → merge → baselines regenerated on
+**Merging**, by the parts keeper, one lane at a time: merge `redesign` into the lane → its checks again → the keeper's look beside the canvas → merge → baselines regenerated on
 `redesign`, never merged by hand. All of e2e after each merge.
 
 ---
@@ -246,7 +246,7 @@ No lane’s: the specs `layout` (every lane adds its own pages), `looks`, `mobil
 | `scripts/redesign-coverage.mjs` | a surface no lane took | phases 0 and 6 |
 | `/dev/parts` pictures | a part changed by a page's need | from 3.3 on |
 | Screen beside canvas | not as drawn | in each lane, by eye: the data differs, so no pixel comparison |
-| `looks.spec` | an unwanted change | off for a page while it is rebuilt; recorded again once you approved it |
+| `looks.spec` | an unwanted change | off for a page while it is rebuilt; recorded again once you approved the phase |
 | `layout.spec` | things that jump while loading | every lane |
 
 **What today's tests will really lose**, because the design drops it: the row of statuses over the projects (`status-rail`), the queue card (`queue-intro`), − / + in stash
