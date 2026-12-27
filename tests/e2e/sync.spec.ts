@@ -51,6 +51,8 @@ test("changed offline, back online with the session ended: kept, a sign-in overl
   const overlay = page.getByTestId("sign-in-dialog");
   await expect(overlay).toBeVisible();
   await expect(overlay).toContainText("Your session ended");
+  // who it was is already in the field (redesign D2)
+  await expect(overlay.getByTestId("sign-in-email")).toHaveValue("e2e@example.com");
   // still the person's own data, not a guest's: the change is there and waits
   await page.getByTestId("sign-in-dialog").getByRole("button", { name: /close/i }).click();
   await expect(page.getByTestId("sync-word")).toContainText("Sign in again to sync");

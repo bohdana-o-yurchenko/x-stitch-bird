@@ -32,7 +32,7 @@ test("20 of 20 patterns: New on the patterns page is stopped before anything is 
   await expect(roomDialog(page)).toBeVisible();
   await expect(page.getByTestId("room-reason")).toContainText("Your account holds 20 designs");
   await expect(page).toHaveURL(/\/en\/patterns$/);
-  await roomDialog(page).getByRole("button", { name: "OK" }).click();
+  await roomDialog(page).getByRole("button", { name: "Got it" }).click();
   await expect(roomDialog(page)).toHaveCount(0);
 });
 
@@ -47,7 +47,7 @@ test("20 of 20, offline after one visit: Duplicate is stopped too, counted on th
   await page.getByRole("menuitem", { name: "Duplicate" }).click();
   await expect(roomDialog(page)).toBeVisible();
   await expect(roomDialog(page)).toContainText("Counted on this device");
-  await roomDialog(page).getByRole("button", { name: "OK" }).click();
+  await roomDialog(page).getByRole("button", { name: "Got it" }).click();
   await context.setOffline(false);
   expect(server.listPatterns()).toHaveLength(20);
 });
@@ -94,7 +94,7 @@ test("space (D3): at 149 of 150 MB a 4 MB photo goes, a 7 MB one doesn't — off
   expect(await add(7)).toBeGreaterThan(6 * MB);
   await expect(roomDialog(page)).toBeVisible();
   await expect(page.getByTestId("room-reason")).toHaveAttribute("data-reason", "space");
-  await roomDialog(page).getByRole("button", { name: "OK" }).click();
+  await roomDialog(page).getByRole("button", { name: "Got it" }).click();
   const before = await page.locator("[data-testid=reference-window]").count();
   expect(await add(4)).toBeLessThan(5 * MB);
   await page.waitForTimeout(500);
