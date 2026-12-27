@@ -218,7 +218,7 @@ docs/redesign-inventory.md that name your boards.
 ```text
 You are the parts keeper of the redesign and run all of phase 4: 26 tasks in 9 lanes, with up to 4 agents at once (model: sonnet, effort: high). This is the person's yes to those agents.
 You don't build pages.
-Start: "Every step" above. Read the Done column: what is done isn't done again. Ask the person at once what can be asked now (L15 for E2), and go on with the rest without waiting.
+Start: "Every step" above. Read the Done column: what is done isn't done again. What needs the person's word is asked as soon as it is known; the rest goes on without waiting.
 Order: a lane starts when one of the 4 places is free and what it needs is merged.
   First A, C, D, E. Then G, I (I1, I2), and as soon as they can: B after A (both in ui/projects), F after B (its ShareCard), H after E. I3 is the very last.
 A lane:
@@ -251,7 +251,7 @@ End: every task has its Done, all e2e green on redesign. Report, and stop: phase
 | **D2** Sign-in and account messages | S5-signin-web-parts | Email, code, Google, session over, delete the account, no room, what's new | 3213 | |
 | **D3** Sync | S5-sync-web-parts | Every state of the sign and the panel, a conflict with its time and Undo (L9), this device | 3213 | |
 | **E1** The editor's bars | P-editor-laptop, S8-editor-dark, -states, -menus, -themes, S8-stage-web, S8-status-web, S8-hints-web | Own parts: ToolBar, Shortcuts. L17. **The chart is instant and its colours don't change.** Only the view glides, when a button moved it (`--dur-chart`), and a ring closes in on the cell one is taken to (redesign-style.md §1.7). Shortcuts as today | 3214 | |
-| **E2** The side panel | S8-side-key, -info, -material, -refs, -short | Own part: NowTool. L15 only after its answer | 3214 | |
+| **E2** The side panel | S8-side-key, -info, -material, -refs, -short | Own part: NowTool. L15: the hidden reference window, Undo of a deleted one, Redo of its marks; the new field is agreed, as §5 says it | 3214 | |
 | **E3** The key form | P-key-kinds, S8-key-draw, S8-key-more | Own parts: KeyForm, SymbolPick. In the panel, not a dialog. L16. The hardest task: if two rounds fail, the keeper builds it | 3214 | |
 | **E4** Tips, the guide | S8-tips-web | | 3214 | |
 | **F1** Stats | S4-stats-web, -web-dark, -web-month, -web-parts | Own parts: StatsPanel, PeriodBar, MonthPictures. L11 | 3215 | |

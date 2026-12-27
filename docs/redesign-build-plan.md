@@ -104,7 +104,7 @@ Magic wand, which work there · L19 the copy sign on the row pointed at (today t
 | L12 ✓ | Storage: yellow from 75 %, in the bar only from 75 % | `common/StorageMeter.tsx` says 80 %; put the rule in `core/access/room.ts` | no |
 | L13 | Shared picture: the tick "Картинка", one layout for a finished project, no gradient, fills once | `render/share/`, `shareParts.ts` | no |
 | L14 | "Готово!": any picture → 28 × 35 squares, its cloth, up to 5 threads, in the diary's order; a rain of paper | new pure functions in `core/projects/`; `confetti.ts` | no |
-| L15 | Reference window: ✕ hides, deleting is in the panel's ⋯ with Undo. Also Redo (BACKLOG) | `editor/references/references.ts` has no "hidden" today | **maybe an optional field: ask before** |
+| L15 | Reference window: ✕ hides it, the panel's row shows it again ("Показати" / "Сховати"); deleting is in the row's ⋯ with Undo, which brings back its marks, place and PDF page too, and the question "delete?" goes. Also Redo of the marks beside Undo (BACKLOG) | `editor/references/references.ts`; `RefWindowData` in `persistence/ports.ts` has no "hidden" today | **yes: an optional `hidden?: boolean`** (the person, 2026-12-27). None = shown; written only when true. No bump of `XBIRD_VERSION`, no migration: an older app ignores it, shows the window and keeps the field. Tests: it survives the save, the account and a `.xbird`; an old file without it opens as before |
 | L16 | Key form: ~~no blend finder~~ (gone in 2c); search first and focused; one brand → search only; a chosen symbol stays in its place; brand fields pick or create | `dialogs/key-entry/`; replaces part of SPEC §15.31 | no |
 | L17 ✓ | Greyed tools are really off (`disabled`), and say why | `header/ToolBarView.tsx`, the live and picture-editing modes | no |
 | L18 ✓ | Signing out → landing; signing in on a page the role lacks → home; app check only in the designer's menu | `useSignOut`, `staysAfterSignIn`, `core/nav/pages.ts` | no |
@@ -139,7 +139,7 @@ One session, one commit per bullet; tests change in the same commit.
 
 ### Phase 2 — Logic
 §5, one commit each, unit test first, today's look. **L2, L4–L8, L10–L12, L17–L19** can start at once, beside phase 3. **L9** too (B4). **L1** goes with 3.1;
-**L13, L14, L16, L21** with their pages; **L15, L20** wait for an answer. Also here: ~~the blend finder goes~~ (2c).
+**L13, L14, L16, L21** with their pages; **L15** (answered: yes) with E2; **L20** waits for an answer. Also here: ~~the blend finder goes~~ (2c).
 
 **Done when:** each has its test, and the old screens still work.
 
