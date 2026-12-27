@@ -1550,6 +1550,8 @@ test.describe("ListHead", () => {
     const x = (name: string) => head(name).getByRole("button", { name: "Новий проєкт" }).evaluate((b) => Math.round(b.getBoundingClientRect().left - b.closest("[data-list-head]")!.getBoundingClientRect().left));
     expect(await x("While the list loads")).toBe(await x("Laptop"));
     await expect(head("Laptop").getByRole("heading", { level: 2, name: "Проєкти" })).toBeVisible();
+    // Floss, beads, fabrics, stitches: the list is the page
+    expect(await head("The list is the page").getByRole("heading", { level: 1, name: "DMC" }).evaluate((e) => getComputedStyle(e).fontSize)).toBe("34px");
   });
 
   test("on touch the filters are one button of 48, which says what is chosen", async ({ page }) => {
@@ -1823,6 +1825,9 @@ test.describe("QuickFilters", () => {
     await one.getByRole("switch", { name: /В дорозі/ }).check({ force: true });
     await expect(one.getByRole("switch", { name: /Купити/ })).not.toBeChecked();
     await expect(one.getByRole("switch", { name: /Закінчились/ })).toBeDisabled();
+    // how many is bold where there is something
+    expect(await one.getByText("8", { exact: true }).evaluate((e) => getComputedStyle(e).fontWeight)).toBe("600");
+    expect(await one.getByText("0", { exact: true }).evaluate((e) => getComputedStyle(e).fontWeight)).not.toBe("600");
     await expect(part.getByTestId("live-wait").getByRole("switch").first()).toBeDisabled();
     const zero = part.getByTestId("live-zero").getByRole("switch", { name: /дизайнах/ });
     await zero.uncheck({ force: true });
