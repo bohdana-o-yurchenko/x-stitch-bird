@@ -30,10 +30,10 @@ export function ProjectGroupsView({ q, listRef, view, item, dialogs }: {
       {q.groups.map((g) => {
         const d = q.groupDrag(g), empty = !g.items.length;
         return (
-          <div key={g.key} className={cx(s.group, empty && s.empty, d.own && s.own, d.target && s.target)} data-group data-empty={empty || undefined} data-testid={`group-${g.key}`}
+          <div key={g.key} className={cx(s.group, empty && s.empty, (d.own || d.target) && s.kept)} data-group data-empty={empty || undefined} data-testid={`group-${g.key}`}
             onDragOver={d.onDragOver}
             onDrop={d.onDrop}>
-            <Group beside title={g.title} count={g.items.length} status={g.status} icon={g.icon} hint={g.hint} open={q.open(g.key)} onToggle={(open) => q.setOpen(g.key, open)}>
+            <Group beside over={d.target && !d.own} headClassName={s.name} title={g.title} count={g.items.length} status={g.status} icon={g.icon} hint={g.hint} open={q.open(g.key)} onToggle={(open) => q.setOpen(g.key, open)}>
               {!empty && (
                 <div className={cx(s.rows, view === "gallery" && s.tiles)}>
                   {view === "list" ? g.items.map((p, i) => item(p, i, g.items, d.movable)) : <Tiles>{g.items.map((p, i) => item(p, i, g.items, d.movable))}</Tiles>}

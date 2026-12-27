@@ -42,11 +42,11 @@
 .empty {
   height: 0;
 }
-.empty > section > div:first-child {
+.empty .name {
   visibility: hidden;
   opacity: 0;
 }
-.dragging .empty > section > div:first-child {
+.dragging .empty .name {
   visibility: visible;
   opacity: 1;
   transition: opacity var(--dur-fast) var(--ease-out);
@@ -69,46 +69,24 @@
 .rows {
   transition: opacity var(--dur-fast) var(--ease-out);
 }
-.dragging .group:not(.own, .target) .rows,
+.dragging .group:not(.kept) .rows,
 .inHand {
   opacity: 0.42;
 }
-.queue[data-names] .group > section > div:first-child {
+.queue[data-names] .name {
   z-index: 2;
   transform: translateY(var(--dy, 0px));
 }
-.queue[data-names="in"] .group > section > div:first-child {
+.queue[data-names="in"] .name {
   transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
 }
-.queue[data-names="back"] .group > section > div:first-child {
+.queue[data-names="back"] .name {
   transition: transform var(--dur-fast) var(--ease-out);
-}
-.group > section > div:first-child::before {
-  content: "";
-  position: absolute;
-  top: 14px;
-  right: -8px;
-  left: -12px;
-  z-index: -1;
-  height: 46px;
-  border-radius: var(--radius-float);
-  background: var(--sel);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur-fast) var(--ease-out);
-}
-.dragging .target:not(.own) > section > div:first-child::before {
-  opacity: 1;
 }
 /* names on top of their rows (Group): over other rows they need the page's ground */
 @media (max-width: 1040px) {
-  .queue[data-names] .group[data-moved] > section > div:first-child {
+  .queue[data-names] .group[data-moved] .name {
     background: var(--bg);
-  }
-  .group > section > div:first-child::before {
-    top: 0;
-    bottom: 0;
-    height: auto;
   }
 }
 /* where it would go among its own */
