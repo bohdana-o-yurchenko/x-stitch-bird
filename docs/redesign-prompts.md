@@ -159,32 +159,32 @@ Put today's Button there as the first example.
 3.4a  Done 2026-12-26 (`76807ae`…`9391dbf`).
       Icon (first: three sizes, the new signs, one meaning each) · Spinner · Button · IconButton · Chip · Tag · Swatch.
       Button: default and ghost become soft; primary stays one in a place. IconButton: five kinds become one square in 30, 34, 48.
-3.4b  Done 2026-12-26 (`2eee1fc`…`2cb3a5e`): laptop e2e 359 and offline 14, mobile build 100. The person has not looked yet.
+3.4b  Done 2026-12-26 (`2eee1fc`…`2cb3a5e`): laptop e2e 359 and offline 14, mobile build 100. The person looked on 2026-12-27: approved.
       TextField (one frame for seven fields) · Field · Stepper (takes in BuyStepper) · Calendar · KeyIcon · Check (three into one) · Tabs (takes in ButtonGroup, Tabs, ViewSwitch and
       their 8 looks) · Choices · SourcePick · Choice.
       → The person looks at /dev/parts.
 3.5a  Done 2026-12-26 (`7044a3f`…`195e649`).
       Tooltip · HelpLink · Popover · Menu · MoreMenu (only the ⋯ and its frame; the items stay in the hooks) · Dialog (Modal; takes in RoomDialog's frame) · Sheet (Drawer goes) · Toast.
       On touch a menu, a popover and a dialog open as a sheet by themselves. Focus goes in and comes back; Esc closes only the top one.
-3.5b  Done 2026-12-27 (`d94873f`): laptop e2e 555 (without `looks` and `shareDrawing`: their local pictures are old since 3.1), offline 19, mobile build 100. The person has not looked yet.
+3.5b  Done 2026-12-27 (`d94873f`): laptop e2e 555 (without `looks` and `shareDrawing`: their local pictures are old since 3.1), offline 19, mobile build 100. The person looked on 2026-12-27: approved.
       MatchMeter · PickList (takes in Combobox, four pickers, KeyColourPickerView, ThreadSearch) · BrandField · InlineName · InlineText · Meter (four bars) · StockMeter · Logo · Bird ·
       Placeholder (takes in EmptyState, NotFound) · Preview · Card with block (FoldCard goes) · Disclosure (takes in MoreFold) · Tree · Notice · SourceChip.
       Skeletons and Loading go too: a kept place, empty for a second, then the Spinner. layout.spec stays 0.
-3.6   Done 2026-12-27 (`ca254ef`): laptop e2e 567 of 569 (without `looks` and `shareDrawing`), offline 14, mobile build 100. The two that failed are flaky: `sync.spec` (a project deleted on another device) passes 5 of 5 alone, the picture of BrandField on touch differs by 1 pixel in 1 of 5. The person has not looked yet.
+3.6   Done 2026-12-27 (`ca254ef`): laptop e2e 567 of 569 (without `looks` and `shareDrawing`), offline 14, mobile build 100. The two that failed are flaky: `sync.spec` (a project deleted on another device) passes 5 of 5 alone, the picture of BrandField on touch differs by 1 pixel in 1 of 5. The person looked on 2026-12-27: approved.
       Touch: P1 of mobile-parity-plan.md (gesture.ts with unit tests first; swiped rows and tabs, pull to sync) · BottomNav · TopBar. Only behind the mobile build.
       Each gesture also has a button that does the same.
-3.7a  Done 2026-12-27 (`a6033ec`, `88fb5c4`). The person has not looked yet.
+3.7a  Done 2026-12-27 (`a6033ec`, `88fb5c4`). The person looked on 2026-12-27: approved.
       StatusSign · StatusSelect · Zoom · Facts · Figures · Graph · LinkRow · DeviceRow · SyncPanel · SyncBadge · AppBrand · ThemePick · AppMenu · PageBar · SidePanel · ListHead · Group.
       PageBar comes out of home/HomeHeader (20 files use it). Then the bar of every page is already new.
-3.7b  Done 2026-12-27 (`96265d9`). The person has not looked yet.
+3.7b  Done 2026-12-27 (`96265d9`). The person looked on 2026-12-27: approved.
       ProjectLine · ListRow · Tile · TopCard · FocusRow · UsesList · LogToday.
 3.7c  Done 2026-12-27 (`b6a8d6b`): laptop e2e 465 of 466 (without `looks`, `shareDrawing` and the pictures of the parts, which are recorded again), offline 14, mobile build 100. The one that failed is flaky:
-      `files.spec` (a file opened from the computer is kept) passes 12 of 12 alone; under load it fails as often on the commit before. The person has not looked yet.
+      `files.spec` (a file opened from the computer is kept) passes 12 of 12 alone; under load it fails as often on the commit before. The person looked on 2026-12-27: approved.
       SpecialDiagram · StateCell (takes in StatusDot, CoverageChip) · NoteSign · ColourCell · AmountRow · OrderButton · BuyButtons · ReadinessStrip · ColourTable · GetRow · HuePicker ·
       QuickFilters · MaterialTile · OwnStock · MaterialPanel · StockRow with its AmountKnob (L6) · KeyRow.
 ```
 
-**3.8 The rules for the lanes** Done 2026-12-27 (`071b813` and the commit after it): laptop e2e 800 of 801 (without `looks` and `shareDrawing`), offline 14, mobile build 100. The one that failed is flaky: the picture of MaterialTile on touch differs by 4 pixels under load, passes 6 of 6 alone. The person has not looked yet.
+**3.8 The rules for the lanes** Done 2026-12-27 (`071b813` and the commit after it): laptop e2e 800 of 801 (without `looks` and `shareDrawing`), offline 14, mobile build 100. The one that failed is flaky: the picture of MaterialTile on touch differs by 4 pixels under load, passes 6 of 6 alone. The person looked on 2026-12-27: approved.
 ```text
 Rewrite "UI rules" of CLAUDE.md to what now exists: the table "need → part" (from redesign-style.md §1.4, with the real import paths), tokens, waiting, messages, motion, layout.
 Check every name against the code. Nothing in parts.json may be "not yet", and no copy marked "now" in redesign-parts-map.md may be left. All e2e green. Then stop: the person looks at
