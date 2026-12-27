@@ -286,6 +286,7 @@
   color-scheme: light;
   --panel: var(--bg); /* a side panel */
   --field: var(--fill); /* a field, a chip at rest; on a soft ground they take --bg */
+  --on-soft: color-mix(in srgb, var(--ink) 7%, var(--surface2)); /* a button on a soft ground (--fill): the ground sets --on-ground to it */
   --hover: var(--soft); /* a row under the pointer */
   --edge: color-mix(in srgb, var(--ink) 22%, transparent); /* outline of colour samples and key icons: visible around white and around black, in any look */
   --cloth: color-mix(in srgb, var(--surface2) 80%, var(--bg)); /* fabric without a colour of its own */

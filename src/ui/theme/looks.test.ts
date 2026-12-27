@@ -76,7 +76,7 @@ function contrast(a: Rgba, b: Rgba): number {
 const GROUNDS = ["--bg", "--float", "--panel", "--p-deep", "--fill", "--fill-solid", "--field", "--surface2", "--sel", "--surface", "--stage", "--sel2", "--warn-bg"];
 const WORDS = ["--ink", "--muted", "--accent", "--danger", "--success", "--accent2"];
 /** Words with a ground of their own. */
-const PAIRS: [string, string][] = [["--on-accent", "--accent"], ["--on-danger", "--danger"], ["--on-strong", "--strong"], ["--on-chosen", "--chosen"], ["--on-accent", "--accent2"], ["--muted-on-sel", "--sel"], ["--on-warn", "--warn"], ["--ink", "--danger-bg"], ["--danger", "--danger-bg"], ["--success", "--success-bg"]];
+const PAIRS: [string, string][] = [["--on-accent", "--accent"], ["--on-danger", "--danger"], ["--on-strong", "--strong"], ["--on-chosen", "--chosen"], ["--on-accent", "--accent2"], ["--muted-on-sel", "--sel"], ["--on-warn", "--warn"], ["--ink", "--danger-bg"], ["--danger", "--danger-bg"], ["--success", "--success-bg"], ["--ink", "--on-soft"]];
 
 describe.each(LOOKS)("the look %s", (look) => {
   const t = tokensOf(look);
@@ -87,6 +87,12 @@ describe.each(LOOKS)("the look %s", (look) => {
     const pairs = [...WORDS.flatMap((w) => GROUNDS.map((g): [string, string] => [w, g])), ...PAIRS];
     const low = pairs.map(([w, g]) => ({ pair: `${w} on ${g}`, r: contrast(solid(w), solid(g)) })).filter((p) => p.r < 4.5);
     expect(low).toEqual([]);
+  });
+
+  it("has red words of at least 4.5 : 1 on a button of a soft ground: they take 8 % ink there, 39 % under the pointer", () => {
+    const red = (ink: number) => over(colour(`color-mix(in srgb, var(--ink) ${ink}%, var(--danger))`, t), page);
+    expect(contrast(red(8), solid("--on-soft"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(red(39), over(colour("color-mix(in srgb, var(--ink) 9%, var(--on-soft))", t), page))).toBeGreaterThanOrEqual(4.5);
   });
 
   it("has edges of controls and the focus ring of at least 3 : 1", () => {

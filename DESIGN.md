@@ -303,7 +303,7 @@ Two choices in one part (`ThemePick`): light or dark, named by the flosses B5200
 | 900 orange, dark | #1f140e | #32251d | #322014 | #2e211a | #443228 | #593c2a | #f6ede9 | #cbbab0 | #f8a461 | #ff98a6 |
 
 `muted` text is at least 4.5:1 on every ground here, `outline` at least 3:1 on the page.
-Red words on a ground that darkens under the pointer (a button, "Є проблеми", a menu item) take ink into the red: 15 % on hover, 45 % on press. All tokens of all ten looks:
+Red words on a ground that darkens under the pointer (a button, "Є проблеми", a menu item) take ink into the red: 15 % on hover, 45 % on press; on a button of a soft ground 8 % at rest, 39 % and 69 %. All tokens of all ten looks:
 `.impeccable/design.json`, `extensions.themes`.
 
 ### Named Rules
@@ -435,7 +435,7 @@ Soft shapes that recede, and one that doesn't.
 
 ### Cards and grounds
 - **A card has no box:** a name, room and the page. In focus cards the picture is the only object, and a short line stands between two.
-- **A soft ground** (`fill`, corners 14, padding 12 16 14): a group of settings in a dialog, a sheet or a side panel, a graph, a sum. Fields and chips on it take the page's colour. A ground
+- **A soft ground** (`fill`, corners 14, padding 12 16 14): a group of settings in a dialog, a sheet or a side panel, a graph, a sum. Fields and chips on it take the page's colour, a button is a tone darker (`on-soft`: 7 % ink in `surface2`). A ground
   never holds another.
 - **A section starts with its sign:** 18 px, accent, the same icon for the same thing. A dialog's sign stands on a round ground of 36, red when it deletes.
 

@@ -91,7 +91,8 @@
   padding: 12px 12px 14px;
   background: var(--fill);
   --field: var(--bg);
-  --on-ground: color-mix(in srgb, var(--ink) 7%, var(--surface2));
+  --on-ground: var(--on-soft);
+  --red-ink: 8%;
 }
 /* its stash isn't here (yet) */
 .ground:empty {

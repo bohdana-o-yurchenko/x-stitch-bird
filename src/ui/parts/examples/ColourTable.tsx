@@ -21,7 +21,7 @@ const AIDA = { cloth: true, hex: "#FBFBF8", code: "Zweigart Aida 14 ct", title: 
 const FABRICS: ColourTableRow[] = [
   { id: "a", cloth: true, code: "Будь-яка тканина 14 ct", copy: false, need: "30 × 40 см", act: { label: "Вибрати тканину…", press: none }, menu },
   { id: "b", ...AIDA, states: [{ kind: "ok", text: "є в запасі" }], note: "відріз 50 × 50 см" },
-  { id: "c", ...AIDA, cut: <CutSelect value="35x50" choices={["35x50", "50x70"]} onChange={none} testId="cut" />, states: [{ kind: "miss", text: "бракує 30 × 40 см" }], note: "відріз 25 × 35 см — замалий" },
+  { id: "c", ...AIDA, cut: <CutSelect label="Відріз для замовлення" value="35x50" choices={["35x50", "50x70"]} onChange={none} testId="cut" />, states: [{ kind: "miss", text: "бракує 30 × 40 см" }], note: "відріз 25 × 35 см — замалий" },
   { id: "d", ...AIDA, wait: "Шукаємо відріз…" },
 ];
 

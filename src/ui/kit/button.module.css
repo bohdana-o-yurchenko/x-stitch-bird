@@ -1,6 +1,7 @@
 /*
  * The one button (Button.tsx): a soft shape that recedes, and one that doesn't. --b is its ground; under the pointer ink is
- * mixed into it, 9 %, pressed 17 %. A ground under it gives another tone, --on-ground.
+ * mixed into it, 9 %, pressed 17 %. A soft ground under it gives another tone, --on-ground,
+ * and --red-ink: how much ink red words take there.
  */
 .btn {
   --b: var(--on-ground, var(--surface2));
@@ -60,15 +61,21 @@
   color: var(--on-danger);
 }
 /* red words on a ground that darkens take ink too: they stay 4.5 : 1 */
-.dangerText,
 .bad {
   color: var(--danger);
 }
-.dangerText:hover:not(:disabled),
+.dangerText {
+  color: color-mix(in srgb, var(--ink) var(--red-ink, 0%), var(--danger));
+}
+.dangerText:hover:not(:disabled) {
+  color: color-mix(in srgb, var(--ink) calc(15% + 3 * var(--red-ink, 0%)), var(--danger));
+}
+.dangerText:active:not(:disabled) {
+  color: color-mix(in srgb, var(--ink) calc(45% + 3 * var(--red-ink, 0%)), var(--danger));
+}
 .bad:hover:not(:disabled) {
   color: color-mix(in srgb, var(--ink) 15%, var(--danger));
 }
-.dangerText:active:not(:disabled),
 .bad:active:not(:disabled) {
   color: color-mix(in srgb, var(--ink) 45%, var(--danger));
 }

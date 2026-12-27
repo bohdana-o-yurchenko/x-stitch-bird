@@ -2242,6 +2242,7 @@
     "orderedOne": "Уже замовлено {what}",
     "moreFor": "Ще для {colour}",
     "listPiece": "Додати до списку покупок",
+    "buyPiece": "Купити відріз",
     "pieceToBuy": "Шматок, який купити",
     "buyLess": "Купити менше {code}",
     "buyMore": "Купити більше {code}",

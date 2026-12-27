@@ -2242,6 +2242,7 @@
     "orderedOne": "Already ordered {what}",
     "moreFor": "More for {colour}",
     "listPiece": "Add to shopping list",
+    "buyPiece": "Buy a piece",
     "pieceToBuy": "Piece to buy",
     "buyLess": "Buy less of {code}",
     "buyMore": "Buy more of {code}",

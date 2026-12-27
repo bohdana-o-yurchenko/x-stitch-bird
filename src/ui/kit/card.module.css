@@ -47,8 +47,10 @@
   padding: 8px 16px;
   border-radius: var(--radius-ground);
   background: var(--fill);
-  /* on a soft ground a field is of the page's colour */
+  /* on a soft ground a field is of the page's colour, a button a tone darker */
   --field: var(--bg);
+  --on-ground: var(--on-soft);
+  --red-ink: 8%;
 }
 .block:has(> .head) {
   padding: 12px 16px 14px;

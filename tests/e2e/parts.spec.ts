@@ -859,6 +859,21 @@ test.describe("Card", () => {
   });
 });
 
+test.describe("a button on a soft ground", () => {
+  test("is a tone darker than on the page, in a block, a notice and a material's stash; the main one keeps the accent", async ({ page }) => {
+    const card = await openPart(page, "Card"), block = sample(card, "A block with buttons");
+    const plain = await colourOf(sample(card, "On a page").getByRole("button"), "backgroundColor");
+    const dark = await colourOf(block.getByRole("button", { name: "Додати" }), "backgroundColor");
+    expect(dark).not.toBe(plain);
+    expect(await colourOf(block.getByRole("button", { name: "Прибрати" }), "backgroundColor")).toBe(dark);
+    expect(await colourOf(block.getByRole("button", { name: "Зберегти" }), "backgroundColor")).not.toBe(dark);
+    const notice = await openPart(page, "Notice");
+    expect(await colourOf(sample(notice, "It didn’t work: try again").getByRole("button"), "backgroundColor")).toBe(dark);
+    const panel = await openPart(page, "MaterialPanel");
+    expect(await colourOf(panel.getByTestId("live-panel").getByRole("button", { name: "Додати до списку" }), "backgroundColor")).toBe(dark);
+  });
+});
+
 test.describe("Disclosure", () => {
   test("a line 34 high opens what is under it, by the mouse and the keys; closed, nothing in it is reached", async ({ page }) => {
     const part = await openPart(page, "Disclosure");
@@ -1740,6 +1755,8 @@ test.describe("what a material is, and what is to be got", () => {
     await rows.nth(1).hover();
     await expect(dots).toHaveCSS("opacity", "1");
     await expect(rows.nth(2)).toContainText("замість DMC 413, повернути");
+    await expect(part.getByText("Купити відріз", { exact: true })).toBeVisible();
+    await expect(part.getByRole("combobox", { name: "Відріз для замовлення" })).toBeVisible();
     const read = part.getByTestId("live-read");
     await expect(read.getByRole("button", { name: /Ще для|запасів|набору/ })).toHaveCount(0);
     const folded = part.getByTestId("live-folded");

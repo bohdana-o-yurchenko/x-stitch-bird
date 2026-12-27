@@ -92,7 +92,7 @@ function LaptopRow({ row, read }: { row: ColourTableRow; read?: boolean }) {
 /** The piece to buy, its name over it (the select says it itself). */
 function Cut({ children }: { children: ReactNode }) {
   const t = useTranslations("stash");
-  return <span className={s.cutBox}><small aria-hidden>{t("pieceToBuy")}</small>{children}</span>;
+  return <span className={s.cutBox}><small aria-hidden>{t("buyPiece")}</small>{children}</span>;
 }
 
 function TouchRow({ row, read }: { row: ColourTableRow; read?: boolean }) {
