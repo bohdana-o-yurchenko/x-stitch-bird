@@ -13,5 +13,5 @@ export function LogButton({ ref, main, size, open, onClick, testId }: { ref?: Re
   const t = useTranslations("projectsPage");
   const rest = { ref, onClick, testId, "aria-haspopup": "dialog", "aria-expanded": open } as const;
   if (size === "lg") return <IconButton icon="needle" size="lg" variant={main ? "filled" : "soft"} label={t("logTodayTitle")} {...rest} />;
-  return <Button icon="needle" variant={main ? "primary" : "soft"} className={s.open} title={t("logTodayTitle")} aria-label={t("logTodayTitle")} {...rest}><span>{t("logButton")}</span></Button>;
+  return <Button icon="needle" variant={main ? "primary" : "soft"} className={s.open} title={t("logTodayTitle")} aria-label={t("logTodayTitle")} {...rest}><span className={s.words}>{t("logButton")}</span></Button>;
 }

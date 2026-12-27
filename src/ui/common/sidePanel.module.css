@@ -81,3 +81,17 @@
     display: none;
   }
 }
+/* on top of the page: the words at the page's margin (24), the grounds 12 past them; no edge of its own */
+@media (max-width: 919px) {
+  .stack {
+    width: 100%;
+    padding: 0 4px;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .stack .part {
+    --block-out: -12px;
+  }
+}

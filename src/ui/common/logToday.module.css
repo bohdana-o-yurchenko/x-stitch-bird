@@ -76,7 +76,7 @@
     width: var(--control-md);
     padding: 0;
   }
-  .open > span {
+  .open .words {
     display: none;
   }
 }

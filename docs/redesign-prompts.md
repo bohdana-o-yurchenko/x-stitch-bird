@@ -216,7 +216,8 @@ How to work:
 - Everything you change is inside <folder>, by absolute paths. The main folder is read only, but for docs/redesign-pictures/phase4/<A1>/ (your pictures, <board>-<light|dark>-<width>.png, and
   notes.md: what differs from the canvas and why). Never `git stash`, `git checkout` of another branch, push or merge.
 - The pictures come from tests/e2e/pictures-<a1>.spec.ts, skipped without REDESIGN_PICTURES=1, committed: the keeper takes them again. Its data is as near to the board's as it can be, in Ukrainian.
-- Every e2e run builds the app itself (15 s) on your port: one run at a time in your folder, with the spec's full path and --project=desktop. While you build, run the tests you work on (-g); all of your lane's
+- Every e2e run builds the app itself (15 s) on your port: one run at a time in your folder, with the spec's full path (tests/e2e/x.spec.ts: a short word also matches the folder's name and runs everything) and --project=desktop. All of
+  e2e is the keeper's. While you build, run the tests you work on (-g); all of your lane's
   once at the end. Types, lint and unit tests don't depend on each other: start them side by side. Nothing waits by a fixed sleep.
 - Texts: change or add keys in place, in the namespace of your page, no reordering: other lanes edit the same two files. Baselines: make your own again, only downwards.
 - A test that must change because the design drops something: name the test, the line of the design that drops it, and what checks the behaviour now. Otherwise the test stays and the page is fixed.
