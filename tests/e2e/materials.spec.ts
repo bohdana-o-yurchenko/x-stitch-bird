@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { account, AIDA, project, floss, openColour } from "./demoAccount";
+import { seed } from "./account";
 
 // The materials' cards, lists and buying as they are (docs/refactor-plan.md 5.1): Ordering, a fabric to buy, the panels of
 // a colour, a fabric and a stitch, and the filters together.
@@ -228,4 +229,83 @@ test("on a narrow window a stitch's panel is a sheet too: closed with ✕ or Esc
   await expect(panel).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
+});
+
+// Redesign C1 (S3-floss-web): the page's shape and the colour's panel
+
+test("Floss: brands stand at the window's left side, the chosen colour at its right; Go to is with the search", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await account(context);
+  await page.goto("/en/threads");
+  const side = page.locator("aside", { has: page.getByTestId("thread-brands") });
+  await expect.poll(async () => (await side.boundingBox())?.x).toBe(0);
+  await openColour(page);
+  const box = (await page.getByTestId("colour-panel").boundingBox())!;
+  expect(box.x + box.width).toBe(await page.evaluate(() => document.documentElement.clientWidth));
+  await page.getByTestId("view-compact").click();
+  await expect(page.getByTestId("thread-filters").getByTestId("go-to")).toBeVisible();
+});
+
+test("Floss under 1240: the chosen colour's panel lies over the list, ✕ closes it", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1150, height: 900 });
+  await account(context);
+  await page.goto("/en/threads");
+  await openColour(page);
+  await expect(page.getByTestId("panel-empty")).toHaveCount(0);
+  await page.getByTestId("colour-panel").getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.getByTestId("colour-panel")).toHaveCount(0);
+});
+
+test("Floss under 920: the filters and brands stand behind the list's filter button", async ({ page, context }) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await account(context);
+  await page.goto("/en/threads");
+  const filters = page.getByTestId("materials-filters");
+  await expect(filters).toBeVisible();
+  await expect(page.getByTestId("thread-brands")).toBeHidden();
+  await filters.click();
+  await page.getByRole("dialog").getByRole("button", { name: /^DMC\b/ }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { name: "DMC", exact: true })).toBeVisible();
+  await expect(filters).toContainText("DMC");
+});
+
+test("a colour's panel, stitching: − and + of a skein and metres, the need as a bar, ordered and received", async ({ page, context }) => {
+  const { server } = await account(context, { projects: [floss()] });
+  await page.goto("/en/threads");
+  await openColour(page);
+  const stash = page.getByTestId("colour-panel").getByTestId("stash-section");
+  for (const id of ["take-skein", "take-metre", "take-half"]) await expect(stash.getByTestId(id)).toBeDisabled();
+  await stash.getByTestId("add-skein").click();
+  await expect(stash.getByTestId("take-skein")).toBeEnabled();
+  // of the 20 m needed, a skein is here: the bar's empty part says what lacks
+  await expect(stash.getByRole("meter")).toBeVisible();
+  await expect(stash.getByTitle(/missing 12 m/)).toHaveCount(1);
+  await stash.getByTestId("ordered-one").click();
+  await expect(stash.getByTestId("buy-actions")).toContainText("1 skein on its way");
+  await expect(stash.getByTestId("ordered-one")).toContainText("Already ordered 1 skein more");
+  await stash.getByTestId("received").click();
+  await expect(stash.getByTestId("stash-amount")).toHaveText("2 skeins");
+  await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 2 });
+  // a colour no project needs: no bar
+  await page.getByTestId("thread-search").fill("01");
+  await page.getByTestId("thread-list").locator('[data-colour="dmc:01"]').click();
+  await expect(stash.getByTestId("stash-amount")).toHaveText("none yet");
+  await expect(stash.getByRole("meter")).toHaveCount(0);
+});
+
+for (const mode of ["stitch", "design"] as const) test(`Floss, ${mode}: one's own brand is renamed and deleted from the page's ⋯`, async ({ page, context }) => {
+  const { server } = await account(context, { mode });
+  seed(server, "floss", [{ id: "custom:home1", kind: "thread", brand: "Homemade", code: "7", name: "7", hex: "#5E3A6B" }]);
+  await page.goto("/en/threads");
+  const brands = page.getByTestId("thread-brands");
+  await brands.getByRole("button", { name: /^Homemade\b/ }).click();
+  await expect(brands.getByTestId("brand-more")).toHaveCount(0);
+  await page.locator("[data-list-head]").getByTestId(mode === "stitch" ? "stash-file" : "brand-more").click();
+  await expect(page.getByRole("menuitem", { name: "Delete Homemade" })).toBeVisible();
+  await page.getByRole("menuitem", { name: "Rename Homemade" }).click();
+  await page.getByRole("dialog").getByRole("textbox").fill("Market");
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: "Market", exact: true })).toBeVisible();
+  await expect.poll(() => [...server.items("floss").values()]).toMatchObject([{ brand: "Market" }]);
 });
