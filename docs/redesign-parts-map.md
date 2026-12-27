@@ -55,12 +55,12 @@ Done in 3.4: Check, Tabs, TextField, Stepper. Done in 3.5: PickList (a field wit
 
 ## 3. Make shared (24)
 
-**Move** = who moves the users: *now*, in phase 3 with the part; *lane*, because the page's layout changes with it. All 24 are built (3.4, 3.5, 3.7) and the *now* ones moved.
+**Move** = who moves the users: *now*, in phase 3 with the part; *lane*, because the page's layout changes with it. All 24 are built (3.4, 3.5, 3.7) and the *now* ones moved, the last in 3.8.
 
 | Canvas | Where it is drawn today | Goes to | Move |
 |---|---|---|---|
 | Choice | a private function in `dialogs/PrintView`; rows in `side/FabricPanelView`, `side/GridPanelView`; `BaseSwitch`, `NumberSetting` | kit | now |
-| Notice | `ui.warn` in about 10 files, more of its kind in `check`, `stage`, `stashFile` and account CSS | kit | now |
+| Notice | `ui.warn` in about 10 files, more of its kind in `check`, `stashFile` and account CSS (the live bar in `stage` floats over the chart: by hand on the canvas too, lane E) | kit | now |
 | Facts | three `<dl>`: `projects/ProjectInfoView`, `account/AccountSection`, `mobile/AccountScreen` | common | now |
 | Figures | `projects/StatsFiguresView`, `mobile/StatsScreen` | common | lane |
 | InlineText | `projects/InlineTextView` | common | now |

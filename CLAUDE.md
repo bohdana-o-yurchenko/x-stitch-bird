@@ -56,80 +56,147 @@ The map of the code: `docs/ARCHITECTURE.md` (levels §2, UI §14, one feature en
 
 # UI rules — every new screen, panel, dialog and list
 
-These come from `docs/archive/b64-audit.md` (one shared part per kind of thing) and `docs/archive/b65-audit.md` (never shifts, always the
-same, every wait handled one way). Follow them in new code and when touching old code. The why and the history are in
-those audits and SPEC §15.97–15.99.
+What exists since step 3.8 of the redesign (2026-12-27). What things look like: the canvas, then `DESIGN.md`, then `docs/redesign-style.md` §1. See every part in all its states
+and in the ten looks on `/dev/parts` (`next dev`); its code there: `src/ui/parts/examples/`. Pages not redesigned yet still have hand-made parts: their lane replaces them, nobody copies them.
 
 ## 1. Use the shared parts — never build one by hand
 
 - `src/ui/kit/` — plain parts: React, their CSS module, the tokens. No app imports (`@/…`, `next-intl`, `zustand`):
-  texts and data come in as props. Lint enforces it.
-- `src/ui/common/` — parts that know the app (texts, the library, stores), built from kit parts.
-- Everything is exported from `src/ui/kit/index.ts`; look there before writing any control, frame or state.
+  texts and data come in as props. Lint enforces it. All exported from `src/ui/kit/index.ts`.
+- `src/ui/common/` — parts that know the app (texts, the library, stores), built from kit parts; imported by file. Where a kit part has a twin here
+  (`Modal`, `SearchField`, `DateField`, `Async`), take this one: it has the app's words.
+- Names of the canvas that differ here: Dialog, Sheet → `Modal`; Graph → `Bars`, `ProgressLine`; SyncBadge, SyncPanel → `SyncStatus`; Tooltip → `title`; Icon's `i` → `name`.
+- No path in the table = the kit; `common/X` = `src/ui/common/X.tsx`; other folders are under `src/ui/` too.
+
+**Controls**
 
 | Need | Use |
 |---|---|
-| Button, link styled as a button, icon button | `Button` (`variant`, `size`, `busy`), `IconButton` (`label` required), `buttonClass()` for a `<Link>` |
+| Button | `Button`: `soft` (the default, all the others), `primary` (one in a place, in a dialog the last), `danger` (filled: only the last button of a dialog that deletes), `dangerText` (red words, elsewhere), `outline` (adds one more beside things of its kind); `icon`, `busy`, `pressed`. A link: `buttonClass()` on a `<Link>` |
+| A sign alone; a sign | `IconButton` (`label` required: its name and hint; `quiet` ✕ and grips, `filled` ＋ on touch); `Icon` (`kit/icons.ts`: one meaning each) |
+| Something to get: already ordered, it came, bought | `common/OrderButton`; both halves `common/BuyButtons`; how many `Stepper` with `common/useBuyStepper`, a piece `common/CutSelect` |
+| Text, search, number, several lines | `TextField`, `common/SearchField`, `NumberField` (`unit`), `TextArea`: one frame; never a raw `<input>` |
 | Dropdown | `Select` (native) — `options` keep the value's type |
-| Pick or create (brand, maker) | `common/BrandField`; another list: `PickField` |
-| Choose from a list (colours, fabrics, designs) | `PickList` (`menu` in what floats, `plain` in a dialog or a sheet, `match` in the material panel); a long one: `list` with `useWindowed` |
-| Text / search / number | `TextField`, `TextArea`, `common/SearchField`, `NumberField`: one frame; never a raw `<input>` |
-| A day (date) | `common/DateField` (the kit's `DateField` with the app's texts) — value `"YYYY-MM-DD"`, `min` / `max`; a month grid on its own: `Calendar` |
-| Label + control + hint + error | `Field`; a setting in one line, its label left and the control right: `Choice` |
-| Checkbox / switch / radio | `Check` (`kind`), also as a tile (`tile`) |
-| One of several, a view switch, filters | `Tabs` (`options`; `mode="radio"` a choice, `mode="pressed"` views / filters); a row of links: `tabsClass()` |
+| A brand, a maker, a series; another list to pick or create from | `common/BrandField`; `PickField` |
+| A day (date) | `common/DateField` — value `"YYYY-MM-DD"`, `min` / `max`; a month on its own: `Calendar` |
+| An amount | `Stepper` (`onValue`: typed too) |
+| Label over a control, hint, error | `Field`; a setting in one line, its label left: `Choice` |
+| Tick, circle, switch | `Check` (`kind` check / radio / switch), also as a tile (`tile`) |
+| One of several; views; filters | `Tabs` (`mode="radio"` a choice, `"pressed"` where none may be on); a row of links: `tabsClass()` |
 | Panels switched by tabs | `Tabs mode="tabs"`; the tabs of a page: `look="page"` |
 | A few big ways to go on (new project, open a file) | `Choices` |
-| From the kit / from the stash | `common/SourcePick` |
+| From the kit / from the stash | `common/SourcePick`; said on the thing itself, and changed there: `SourceChip` |
+| Pressed on or off; add one more | `Chip` (`pressed`; `add`) |
+| Filters with counts; a hue | `common/QuickFilters`; `common/HuePicker` |
+| A name or a text changed where it stands; a value that opens a dialog; a new name typed in place | `common/InlineText`; `InlineOpen` (same file); `common/InlineName` |
+| Zoom of a chart or a page | `common/Zoom` |
+| A theme | `theme/ThemePick` |
+
+**What opens and floats**
+
+| Need | Use |
+|---|---|
 | ⋯ of a thing | `MoreMenu` — `label` the button's name, `of` the thing's (a phone's sheet has it as its title), `row` in a row; the items come from the thing's hook, each with its `icon`, a `danger` one last after a line |
-| A menu on another button | `Menu` |
-| The head of a page on touch; the four places at the bottom | `TopBar` (`back`, `views`, `hidden`); `BottomNav` |
-| A gesture on touch, always beside a button that does the same | `SwipeRow` (takes its actions from the row's ⋯ items, by `id`), `SwipePanes` (a page's tabs), `PullToRefresh`; one of its own: `useDrag`, `useHoldRepeat`, `useScrollAway` — never pointer events by hand |
-| A hint | `title` on the control (its key in brackets: "Draw (P)"); `common/Tooltips` shows it. Never a bubble by hand |
+| A menu on another button; ☰ | `Menu`; `header/AppMenu` in the editor, `header/PagesMenu` elsewhere |
 | Floating panel by a button | `Popover` (+ `usePopover`) |
-| Dialog; on touch a sheet by itself | `Modal` (from `common/widgets`, with the help `?`) — `icon` its sign, `tone`, a width `narrow` / `mid` / `wide` / `max`, `buttons` (an `onClick` returning a Promise spins while it runs), `still` (needs an answer: no ✕), `locked`; a sheet on any screen: `sheet` |
-| Fold / collapsible section | `Disclosure` (`look`: `bold` a side panel's section, `big` a group on a page) |
-| A group on a page; a block of settings in a dialog or a panel | `Card`; `Card block` (+ `icon`) |
-| Table | `Table`; colours with amounts: `common/ColourTable` |
-| Brands → series column | `Tree`; on the material pages `MaterialsNav` (`threads/MaterialsNavView`) on top |
-| A colour's sample | `Swatch`; in a table's cell `common/ColourCell`; a key entry `common/KeyIcon`, its row `common/KeyRow` |
-| Amounts and stock | `Stepper` (big − / +), `StockMeter`, `common/StateCell` (in the stash, on its way, missing), `SourceChip`; how close a colour is: `MatchMeter` |
-| Any bar (progress, storage, a download) | `Meter` (`limit` for what may get full, `split` with a legend, `progress` a download) |
-| What one should know about this place | `Notice` (`sm` in a panel, a dialog, a form; `alert` when something was refused); after an action it is a toast |
-| Bought / Ordered / To buy, how many | `common/BuyButtons`, `Stepper` with `common/useBuyStepper`, `common/CutSelect` |
-| Pick a fabric, a colour, a pattern | `common/FabricPicker`, `common/ColourPickList` (+ `useColourCatalogue`), `common/PatternPicker` |
-| A material page (Floss, Beads, Fabrics) | `common/useMaterialList` (filters, sorting, brands), `common/MaterialPanel` (+ `UsesList`) |
-| Rename in place; a new name typed in place | `common/InlineText`; `common/InlineName` |
+| Dialog | `Modal` from `common/widgets` (with the help `?`) — `icon` its sign, `tone`, a width `narrow` 400 / 520 / `mid` 640 / `wide` 820 / `max` 960, `buttons` (an `onClick` returning a Promise spins while it runs), `still` (needs an answer: no ✕), `locked`. "Delete?": `ConfirmDelete` there |
+| On touch | menu, pop-up and dialog open as a sheet by themselves; a sheet on any screen: `Modal sheet` |
+| A hint | `title` on the control (its key in brackets: "Draw (P)"); `common/Tooltips` shows it. Never a bubble by hand |
+| "?" to the help | `common/HelpLink`, right after the title |
+| A fold | `Disclosure` (`look`: `plain` More, `bold` a side panel's section, `big` a group on a page) |
+
+**Pages, panels, lists**
+
+| Need | Use |
+|---|---|
+| The bar of a page | `common/PageBar`, connected in `home/PagesBar`; its name `common/AppBrand`; the logo `Logo` |
+| On touch: a page's head; the four places at the bottom | `TopBar` (`back`, `views`, `hidden`); `BottomNav` |
+| A panel at the side | `common/SidePanel` (`side`, `size`, `over`) with `PanelParts` / `PanelPart` (same file) |
+| A main page's list head | `common/ListHead` (+ `ViewSwitch`, `listSearchClass`, `listOrderClass`); on touch `TouchListHead` — same file |
+| A group of rows that folds | `common/Group`; which are closed: `hooks/useClosedGroups` |
+| A section of a page; a group of settings in a dialog or a panel | `Card`; `Card block` (+ `icon`) |
+| A design or a project: row, tile, in focus | `common/ListRow`; `Tile` in `Tiles`, `TopCard` in `TopCards` (`common/Tiles`); in focus on a phone `common/FocusRow`; being stitched, in Stats: `NowRow` (`common/ListRow`) |
+| The line under a project's name | `common/ProjectLine` |
+| Brands → series; the help's questions | `Tree`; on the material pages `threads/MaterialsNavView` |
+| A row that leads somewhere; a device | `common/LinkRow` (`PictureRow` there: with a picture and a button); `common/DeviceRow` |
+| Names and values; big numbers | `common/Facts` (`boldNumbers` for a line); `common/Figures` |
+| A graph | `Bars`, `ProgressLine` (`charts/Charts`) |
+| Table | `Table`: only for the admin's pages and the editor's totals; a project's materials are below |
 | A long list; a remembered choice | `hooks/useWindowed`; `hooks/useChoice` |
-| A look several folders share | `common/pageFrame`, `common/materialsStyles`, `common/sideStyles` — never another feature's `.module.css` |
-| Status / count tag, toggle chip | `Tag`, `Chip` |
-| Picture frame / thumbnail | `Preview` (`add`: the place itself adds a photo); pictures-first tiles: `common/Tiles` (`Tile`, `TopCard`) |
-| A main page's list head | `common/ListHead` (+ `ViewSwitch`, `listSearchClass`) |
-| A row of a main list (design, project) | `common/ListRow` |
-| Empty / error / not found | `Placeholder`: a page's main place has a stork (by `kind`, or `art`), a panel, a dialog, a list `size="sm"` a sign (`icon`); a page that isn't: `common/NotFound` |
-| Loading | never by hand — see §2 |
-| A message after an action | toast — see §3 |
+| A look several folders share | `common/pageFrame`, `common/materialsStyles`, `common/projectStyles`, `common/sideStyles` — never another feature's `.module.css` |
 
-Lint (`eslint.config.mjs`) rejects raw `<select>`, `<table>`, `<details>`, `<datalist>`, `<input type="checkbox|radio|
-search|number">` and `role="switch|menu|tablist|tree|combobox"` outside the kit. Don't `eslint-disable` it: extend the
-kit part instead.
+**Materials, projects, the key**
 
-**Extending a part.** Missing a variant? Add it to the kit part (a prop, a look) — never a copy with its own CSS. Kit
-API conventions: `size?: "sm" | "md"` (sm = editor side panel, dense rows; md = pages, dialogs), controlled `value` +
-`onChange(value)` (the value, not the event), `label` → name / `aria-label`, `testId` → `data-testid`, `disabled`,
-`error`; `className` for layout only (margin, width, grid place) — never colour, border or radius.
+| Need | Use |
+|---|---|
+| A colour's sample; with its code and name; a tile in the gallery | `Swatch`; `common/ColourCell`; `common/MaterialTile` |
+| A code that copies itself; a note of one's own | `common/CopyCode`; `common/NoteSign` |
+| Choose from a list (colours, fabrics, designs) | `PickList` (`plain` in a dialog or a sheet, `menu` in what floats, `match` in the material panel); a long one: `list` with `useWindowed`. Ready ones: `common/FabricPicker`, `common/ColourPickList` (+ `useColourCatalogue`), `common/PatternPicker` |
+| How close a colour is | `MatchMeter` |
+| What state a material is in (in the stash, on its way, missing) | `common/StateCell` |
+| A project's floss, beads, fabric; what is to be got; a colour with a field and a bin | `common/ColourTable`; `common/GetRow`; `common/AmountRow` |
+| How ready a project's materials are | `common/ReadinessStrip` |
+| A row of the stash | `StockRow`, `FabricStockRow` (`stash/StockRow`), the amount in it `stash/AmountKnob` |
+| A material page (Floss, Beads, Fabrics) | `common/useMaterialList` (filters, sorting, brands), `common/MaterialPanel` with `common/OwnStock` and `common/UsesList` |
+| Any bar; stock against need | `Meter` (`limit` for what may get full, `split` with a legend, `progress` a download); `StockMeter` |
+| A project's status | `common/StatusSelect`; only its sign `common/StatusSign`, always beside its word |
+| Today's crosses | `common/LogToday`, opened by `common/LogButton` |
+| A picture, or the place to add one; of a design in a row | `Preview` (`add`); `common/ItemPicture` |
+| A stitch's drawing; a key entry; its row; its symbol | `common/SpecialDiagram`; `common/KeyIcon`; `common/KeyRow`; `common/SymbolGlyph` |
 
-**Tokens** (`src/app/globals.css`, from `DESIGN.md`): type by role `font: var(--type-…)`; radius `--radius-sm` 6 · `--radius` 10 (fields) · `--radius-btn` 11 · `--radius-lg` 16
-(pictures, dialogs); control height `--control-sm` 30 · `--control-md` 34 · `--control-lg` 48; its "old names" block is for old pages only; motion `--dur-fast` / `--dur-base` / `--dur-slow`,
-`--ease-out`, `--ease-in-out`. No new hard-coded radii, heights or durations.
+**Words and states**
 
-**Same wording for the same thing**: a search box says *Search ‹what's listed›* (`common.searchFor.*`; what can be typed
-goes in `title`); "Try again" is `common.tryAgain`; "Not saved" is `common.notSaved`. Every text in en **and** uk.
+| Need | Use |
+|---|---|
+| A coloured word that isn't pressed | `Tag` |
+| What one should know about this place, while it is so | `Notice` (`sm` in a panel, a dialog, a form; `alert` when something was refused) |
+| After an action | a toast — see §4 |
+| Empty / error / not found | `Placeholder`: a page's main place has a stork (by `kind`, or `art`), a panel, a dialog, a list `size="sm"` a sign (`icon`); a page that isn't: `common/NotFound`. `Bird` only through it |
+| Loading | never by hand — see §3 |
+| A date, a number, money | `common/useFormat`; outside React `formatDate`, `formatAgo`, `formatNumber`, `formatMoney` (kit) — never `Intl` or `toLocaleString` |
+| Sync: the sign with its panel | `common/SyncStatus` |
 
-## 2. Loading, errors and empty — always through `AsyncView`
+**Built, in no page yet** — the page's lane brings it in and deletes the old one: `FocusRow`, `NowRow`, `ColourTable` (old: `projects/ColourTableView`), `GetRow`, `OwnStock` (`stash/StashSectionView`), `StockRow` with
+`AmountKnob` (`stash/StockRowView`), `Figures`, `Group`, `LinkRow`, `TouchListHead`; for touch (5.1, 5.2) `BottomNav`, `SwipeRow`, `SwipePanes`, `PullToRefresh`.
 
-Anything that comes later (fetch, store load, worker result, image) renders through `common/Async` (the kit's
-`AsyncView` with the app's "Try again"):
+**One page's own** (`lane …` in `src/ui/parts.json`): in that feature's folder, e.g. `KeyForm`, `StatsPanel`, `DayRow`. Built → "built" there and an example on `/dev/parts`.
+
+**On purpose by hand**, each once: the admin's usage table, the landing, the app check's chart and steps, the choices in the key, the fold rows of the PDF chart, the bar over the chart while another window draws.
+
+**Gestures on touch**, always beside a button that does the same: `SwipeRow` (takes its actions from the row's ⋯ items, by `id`), `SwipePanes` (a page's tabs), `PullToRefresh`; one of its own:
+`useDrag`, `useHoldRepeat`, `useSlide`, `useScrollAway` — never pointer events by hand.
+
+Lint (`eslint.config.mjs`) rejects raw `<select>`, `<table>`, `<details>`, `<datalist>`, `<input type="checkbox|radio|search|number|date…">` and `role="switch|menu|tablist|tree|combobox"` outside the kit.
+Don't `eslint-disable` it: extend the kit part. Raw `<button>`s outside the kit are counted (`rawButtons` in `layers.baseline.json`): only fewer.
+
+**Extending a part.** Missing a variant? Is it on the canvas? Then add it to the part (a prop, a look), with its state in `src/ui/parts/examples/` and its test in `parts.spec.ts` — never a copy
+with its own CSS. In a lane of the redesign: don't, ask the parts keeper. API conventions: `size?: "sm" | "md" | "lg"` (sm 30: dense places, laptop only; md 34; lg 48: phones and tablets), controlled `value` +
+`onChange(value)` (the value, not the event), `label` → name / `aria-label`, `testId` → `data-testid`, `disabled`, `error`; `className` for layout only (margin, width, grid place) — never colour, border or radius.
+A part that changes its shape on touch asks `useDevice()` itself.
+
+**Same wording for the same thing**: a search box says *Search ‹what's listed›* (`common.searchFor.*`; what can be typed goes in `title`); "Try again" is `common.tryAgain`; what wasn't saved
+is `common.notSaved`. Every text in en **and** uk; the rest of the words: redesign-style.md §1.3.
+
+## 2. Tokens (`src/app/globals.css`, from `DESIGN.md`)
+
+A page's CSS holds places only: grid, margins, widths. Everything else is a part's, or a token:
+
+- **Colour**: ground `--bg`, what floats `--float`, a side panel `--panel`; a soft ground `--fill`, a field `--field`, a soft button `--surface2`; chosen `--sel` (quiet words on it `--muted-on-sel`), under the pointer
+  `--hover`; words `--ink`, `--muted`; `--accent` with `--on-accent`; `--danger`, `--success`, `--warn` (only a notice's sign and a bar that gets full); lines `--l1` between rows, `--mid` an outline, `--line2` the empty part of a bar, `--outline` an empty box.
+  On a soft ground a field is `--bg` and a button a tone darker: `Card block` and `Notice` do it themselves; a ground of one's own sets `--field: var(--bg); --on-ground: var(--on-soft); --red-ink: 8%`.
+- **No pure white or black, no colour written out, no rule that names a theme.** A colour is a token; floss, beads and fabric are data. The page's gradient (`--page-ground`) is the page frame's.
+- **Type by role**: `font: var(--type-…)` with its `letter-spacing: var(--track-…)` — `number` (one on a page), `page`, `chosen`, `section`, `dialog`, `group`, `name`, `body`, `control`, `note`, `caption`
+  (tracks: the first six). Touch sizes come by themselves. Never a `font-size` in px.
+- **Space**: `--space-1` 4 … `--space-5` 24; a section `--section-before` 44, `--section-after` 12; `--page-margin`, `--panel-pad`; between touch targets `--space-touch`.
+- **Corners**: `--radius-sm` 6 a sample · `--radius-btn-sm` 9 · `--radius` 10 fields · `--radius-btn` 11 · `--radius-float` 12 menus, notices · `--radius-ground` 14 grounds, touch controls · `--radius-lg` 16 pictures, dialogs ·
+  `--radius-sheet` 20 · `--radius-pill`.
+- **Heights** `--control-sm` 30 · `--control-md` 34 · `--control-lg` 48. **Signs** `--icon-sm` · `--icon` · `--icon-lg`.
+- **Shadows** only for pictures and what floats: `--shadow-card`, `--shadow-lift`, `--shadow-float`, `--shadow-dialog`, `--shadow-panel`, `--shadow-panel-right`.
+- **The old names** (the block "the old names" there: `--surface`, `--line`, `--sel2`, `--chosen`, `--strong`, `--warn-bg`, `--shadow`, `--font-sans`…) are for pages not redesigned yet: never in new code, and gone from a page once it is rebuilt.
+
+## 3. Loading, errors and empty — always through `Async`
+
+Anything that comes later (fetch, store load, worker result, image) renders through `common/Async` (the kit's `AsyncView` with the app's "Try again"):
 
 ```tsx
 <Async data={items} failed={failed} onRetry={reload} errorTitle={t("listFailed")}
@@ -139,66 +206,54 @@ Anything that comes later (fetch, store load, worker result, image) renders thro
 </Async>
 ```
 
-- **Loading** = no skeletons, no grey bars. The content's place is kept at its real size and stays empty for 1 second, then
-  shows a spinner: `Waiting` (`height`; none: a list's) in the `waiting` prop. Never a "Loading…" line, never a place that is
-  then replaced by something taller.
-- **Error** = `Placeholder kind="error"` with **Try again** calling the loader again (the stores have `reload()`).
-  Never a grey hint, never shown as "empty". When something useful still shows without the data (the built-in
-  catalogue, this browser's copies), pass `fallback` — the error with Try again above the content.
-- **Empty** = `Placeholder`, through `isEmpty` + `empty`.
-- No hand-written `loading ? … : failed ? … : …` branches outside the kit. A loader resets its `failed` flag in the
-  retry handler, not in an effect.
-- A `catch {}` that swallows an error is allowed only for background work (storage, warm-up, previews) — with a comment
-  why. A failure of something the person started is always said (§3).
+- **Loading** = no skeletons, no grey bars. The content's place is kept at its real size and stays empty for 1 second, then shows a spinner: `Waiting` (`height`; none: a list's) in the
+  `waiting` prop. Never a "Loading…" line, never a place that is then replaced by something taller. In a control or a line: `Spinner size="sm"`.
+- **Error** = `Placeholder kind="error"` with **Try again** calling the loader again (the stores have `reload()`). Never a grey hint, never shown as "empty". When something useful still shows
+  without the data (the built-in catalogue, this browser's copies), pass `fallback` — the error with Try again above the content.
+- **Empty** = `Placeholder`, through `isEmpty` + `empty`. "Nothing found" is small, without a stork, with "Clear filters" when a filter is on.
+- No hand-written `loading ? … : failed ? … : …` branches outside the kit. A loader resets its `failed` flag in the retry handler, not in an effect.
+- A `catch {}` that swallows an error is allowed only for background work (storage, warm-up, previews) — with a comment why. A failure of something the person started is always said (§4).
 
-## 3. Actions — busy, then a toast
+## 4. Actions — busy, then a toast
 
 Every create, save, delete, import, copy:
 
-1. **While it runs** the control is busy: `Button busy` / Modal buttons (they are busy while their Promise runs);
-   nothing else on the page moves.
-2. **When it's done** a toast says what happened — with Undo when it can be undone. Pages: `showToast(text, undo?)`
-   (`common/PageToast`); the editor: `ed.toast(key, values)`. Project, stash and order changes go through `useChange`
-   (`ui/projects/changes.ts`): shown at once, saved behind, toast + Undo, "Not saved" on failure.
-3. **When it fails** an error toast says what failed (`common.notSaved` or a specific text): `showError(text, again?)` — red, it stays until
-   ✕; the editor: a key in `editor/toasts.ts`. Never fail silently, never
-   say "done" when it wasn't (check the result before the toast).
+1. **While it runs** the control is busy: `Button busy` / Modal buttons (they are busy while their Promise runs); its width stays, nothing else on the page moves.
+2. **When it's done** a toast says what happened — with Undo when it can be undone. Pages: `showToast(text, undo?)` (`common/PageToast`); the editor: `ed.toast(key, values)`. It leaves by itself after 6 s. Project, stash and
+   order changes go through `useChange` (`ui/projects/changes.ts`): shown at once, saved behind, toast + Undo, an error toast on failure.
+3. **When it fails** an error toast says what failed (`common.notSaved` or a specific text): `showError(text, again?)` — red, it stays until ✕; the editor: a key in `src/editor/toasts.ts`.
+   Never fail silently, never say "done" when it wasn't (check the result before the toast).
 
-Local-first actions (saved in the browser at once, synced behind — presets, own special stitches, pattern edits) have
-nothing to wait for: straight to the toast. A word after an action is always a toast — never a banner inserted above
-the content.
+Local-first actions (saved in the browser at once, synced behind — presets, own special stitches, pattern edits) have nothing to wait for: straight to the toast. A word after an action is always a
+toast, never a banner inserted above the content; something true for as long as it is so is a `Notice` in its place.
 
-## 4. The layout never shifts
+## 5. The layout never shifts
 
-- Everything that arrives later has its **place from the first paint**: an empty place of the real size (§2); controls rendered
-  at once and `disabled` until their data comes (never appearing later); a count in a slot with `tabular-nums` and a
-  min-width; a meter or badge with its empty shell.
-- Never insert content **above** what's already shown after load: a page whose top depends on data waits for that data
-  and renders all of it at once (see `ProjectsApp` `ready`, `HomeApp` waiting for `current`); notices that depend on the
+- Everything that arrives later has its **place from the first paint**: an empty place of the real size (§3); controls rendered at once and `disabled` until their data comes (never appearing
+  later); a count in a slot with a min-width; a meter or a tag with its empty shell. (Digits are of equal width everywhere: `body`.)
+- Never insert content **above** what's already shown after load: a page whose top depends on data waits for that data and renders all of it at once (see `ProjectsApp` `ready`); notices that depend on the
   list go inside the list's `Async`; one-off messages are toasts; account notices are overlays.
+- Editing in place, a button that comes with the pointer and a hint never move or cover their neighbours.
 - Pictures have a box of known size or aspect ratio (`Preview`, the tiles).
-- Measure layout before the first paint (`useLayoutEffect`, as `useStacked` in `header/Header.tsx`), not in a
-  ResizeObserver after it.
+- Measure layout before the first paint (`useLayoutEffect`, as `header/useStacked.ts`), not in a ResizeObserver after it.
 - `html { scrollbar-gutter: stable }` stays.
-- `tests/e2e/layout.spec.ts` measures layout shift on every page (signed out, and signed in with the answers delayed):
-  CLS 0 (≤ 0.01 only for a font swap), and nothing in a list's head may move at all. **A new page or a new list head
-  gets an entry there.**
+- `tests/e2e/layout.spec.ts` measures layout shift on every page (signed out, and signed in with the answers delayed): CLS 0 (≤ 0.01 only for a font swap), and nothing in a list's head may move at all.
+  **A new page or a new list head gets an entry there.**
 
-## 5. Motion — only the kit's set
+## 6. Motion — only the kit's set
 
-- Animations come from `src/ui/kit/motion.module.css` via `composes: popIn from "../kit/motion.module.css";` (first line
-  of the rule): `popIn/Out` (menus, popovers; the corner is `--from`), `riseIn/Out` (dialogs, toasts), `sheetIn/Out`,
-  `sideIn/Out` (+ `fromLeft`), `fadeIn/Out` (content that has loaded, view switches), `signIn` (a small sign became another),
-  `slideIn/Back`, `after` (waits till the old one is gone), `unfold` + `unfolded`, `flash` (a row that changed), `pulse`,
-  `nudge`, `done`. What each is for: the comments there.
-- Transitions use the tokens (`var(--dur-fast) var(--ease-out)`); only `opacity` and `transform` (heights only on a
-  grid-rows fold).
-- Things leave with an exit: `usePresence` (one thing), `useLeavingList` (a list), `smoothly()` for a list that
-  reorders in place, `useGlide` (the tint of the chosen one), `useGrowing` (a ground with more or less in it).
-- No new `@keyframes`, `animation` or ad-hoc `transition` outside the kit — `src/ui/motion.test.ts` fails on them.
-  Reduce-motion is handled by the tokens (only short fades stay); don't add your own media query.
+- Animations come from `src/ui/kit/motion.module.css` via `composes: popIn from "../kit/motion.module.css";` (first line of the rule), in a script `motion.popIn`: `popIn/Out` (menus, pop-ups; the corner is `--from`),
+  `riseIn/Out` (dialogs, toasts), `sheetIn/Out`, `sideIn/Out` (+ `fromLeft`), `fadeIn/Out` (content that has loaded, view switches), `signIn` (a small sign became another), `slideIn/Back` (a step deeper, back),
+  `after` (waits till the old one is gone), `unfold` + `unfolded`, `glide` + `tint` (the chosen one's tint), `flash` (a row that changed), `nudge`, `pulse`, `done`. What each is for: the comments there. The kit's
+  parts have theirs already.
+- Transitions use the tokens (`var(--dur-fast) var(--ease-out)`); only `opacity` and `transform` (heights only by `unfold` and `useGrowing`). At rest nothing has a `transform`.
+- Things leave with an exit: `usePresence` (one thing), `useLeavingList` (a list), `smoothly()` / `useSlidingList` for a list that reorders in place, `useGlide` (the tint of the chosen one), `useGrowing` (a ground with
+  more or less in it).
+- **On the chart everything drawn, erased or changed is there at once**; a tool, a colour, typing, dragging too. Only the view glides, when a button moved it (`--dur-chart`). A page that opens performs nothing.
+- No new `@keyframes`, `animation`, `.animate()` or ad-hoc `transition` outside the kit — `src/ui/motion.test.ts` fails on them. Reduce-motion is handled by the tokens (only short fades stay); don't add
+  your own media query.
 
-## 6. Before calling UI work done
+## 7. Before calling UI work done
 
-`pnpm tsc --noEmit`, `pnpm lint`, `pnpm test`, and the e2e specs that cover the change (always `layout.spec.ts` when a
-page, a list or a loading state changed). Texts in `messages/en.json` and `messages/uk.json`.
+`pnpm check`, and the e2e specs that cover the change (always `layout.spec.ts` when a page, a list or a loading state changed; `parts.spec.ts` when a part did). Texts in `messages/en.json` and `messages/uk.json`. Seen in
+937 light and 550 dark, at 1440, 1240, 920 and 720 px, with the longest Ukrainian texts. The why and the history of these rules: `docs/archive/b64-audit.md`, `b65-audit.md`, SPEC §15.97–15.99.

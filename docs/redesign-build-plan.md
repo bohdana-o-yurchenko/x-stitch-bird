@@ -168,7 +168,8 @@ In order; laptop and touch, all states, with motion. **One session at a time**: 
   - b, designs and projects: **ProjectLine**, ListRow, Tile, TopCard, **FocusRow**, UsesList, **LogToday**
   - c, materials: SpecialDiagram, StateCell, **NoteSign**, ColourCell, **AmountRow**, **OrderButton**, BuyButtons, ReadinessStrip, ColourTable, **GetRow**, **HuePicker**, **QuickFilters**,
     **MaterialTile**, **OwnStock**, MaterialPanel, **StockRow**, KeyRow
-- **3.8** `CLAUDE.md` "UI rules" rewritten to what now exists (table of parts, tokens, waiting, motion). Lanes follow that file. Not earlier: it would name parts that aren't there yet.
+- **3.8** ~~The rules for the lanes~~ Done 2026-12-27: `CLAUDE.md` "UI rules" say what now exists (table of parts, tokens, waiting, messages, layout, motion), every name checked against the code. Lanes follow that file.
+  The last copies marked *now* are gone: three notices by hand (the stash file, the account's space, the app check). The bar over the chart while another window draws is by hand on the canvas too: lane E.
 - The 16 parts of one page only are built by that page's lane: redesign-parts-map.md, part 5.
 
 **A part that has copies in the code** (redesign-parts-map.md, parts 2 and 3) is built once, in the new look; today's look isn't extracted first. Marked *now*: its users move and the

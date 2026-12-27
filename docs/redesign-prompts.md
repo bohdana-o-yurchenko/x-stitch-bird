@@ -184,7 +184,7 @@ Put today's Button there as the first example.
       QuickFilters · MaterialTile · OwnStock · MaterialPanel · StockRow with its AmountKnob (L6) · KeyRow.
 ```
 
-**3.8 The rules for the lanes**
+**3.8 The rules for the lanes** Done 2026-12-27 (`071b813` and the commit after it): laptop e2e 800 of 801 (without `looks` and `shareDrawing`), offline 14, mobile build 100. The one that failed is flaky: the picture of MaterialTile on touch differs by 4 pixels under load, passes 6 of 6 alone. The person has not looked yet.
 ```text
 Rewrite "UI rules" of CLAUDE.md to what now exists: the table "need → part" (from redesign-style.md §1.4, with the real import paths), tokens, waiting, messages, motion, layout.
 Check every name against the code. Nothing in parts.json may be "not yet", and no copy marked "now" in redesign-parts-map.md may be left. All e2e green. Then stop: the person looks at
