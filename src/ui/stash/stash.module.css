@@ -80,15 +80,6 @@
   font-weight: 600;
 }
 /* the projects a colour is in: the rows are the colour panel's pattern rows; its chips under the status */
-.useChips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
-}
-.thumbPhoto {
-  object-fit: contain;
-}
 .used {
   margin: 8px 0 0;
   font-size: 12px;
@@ -104,11 +95,6 @@
   font-size: 12px;
   line-height: 19px;
   white-space: nowrap;
-}
-.wordShort {
-  color: var(--accent);
-  border-color: var(--accent);
-  font-weight: 600;
 }
 .wordWould {
   color: var(--muted);

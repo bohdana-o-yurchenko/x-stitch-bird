@@ -6,8 +6,9 @@ import type { Project } from "@/core/projects/projects";
 import type { monthStats } from "@/core/projects/stats";
 import { Link } from "@/i18n/navigation";
 import { HelpLink } from "../common/HelpLink";
-import { cx, ui } from "../common/widgets";
+import { ui } from "../common/widgets";
 import { frame } from "../common/pageFrame";
+import { Tiles } from "../common/Tiles";
 import { monthName } from "./StatsMonthView";
 import { FigureView } from "./StatsFiguresView";
 import { StatsViewSwitchView } from "./StatsViewSwitchView";
@@ -66,7 +67,7 @@ export function StatsMonthPageView({ month, m, now, prev, next, calendar, render
 
         {m.finished.length > 0 && (
           <Card title={t("finishedIn", { n: m.finished.length })}>
-            <div className={cx(frame.grid, s.cardGrid)}>{m.finished.map(renderFinished)}</div>
+            <Tiles>{m.finished.map(renderFinished)}</Tiles>
           </Card>
         )}
       </main>

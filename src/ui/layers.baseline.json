@@ -37,7 +37,7 @@
   "common/InlineText.tsx": 2,
   "common/LinkRow.tsx": 1,
   "common/MaterialPanel.tsx": 1,
-  "common/Tiles.tsx": 2,
+  "common/Tiles.tsx": 1,
   "dialogs/PdfPageView.tsx": 1,
   "dialogs/PrintView.tsx": 1,
   "dialogs/key-entry/KeyEntryView.tsx": 3,
@@ -72,8 +72,6 @@
   "threads/ThreadListView.tsx": 2
  },
  "disables": {
-  "common/ListRow.tsx": 1,
-  "common/Tiles.tsx": 1,
   "dialogs/PdfPageView.tsx": 1,
   "dialogs/PdfViewer.tsx": 2,
   "dialogs/PrintView.tsx": 1,
@@ -101,13 +99,12 @@
   "side/useListScroll.ts": 1,
   "side/useUsage.ts": 1,
   "stage/useGroupsToggle.ts": 1,
-  "stash/StashSectionView.tsx": 1,
   "threads/useOwnColours.ts": 1,
   "tips/useTipOfTheDay.ts": 1
  },
  "long": {
   "common/useSync.ts": 257,
   "dialogs/key-entry/SpecialEditor.tsx": 278,
-  "stash/StashSectionView.tsx": 299
+  "stash/StashSectionView.tsx": 279
  }
 }

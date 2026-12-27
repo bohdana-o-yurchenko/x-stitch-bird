@@ -1,0 +1,41 @@
+/* The line under a project's name (ProjectLine.tsx) */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  min-width: 0;
+  font: var(--line-type, var(--type-note));
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.need {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: -4px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.need > svg {
+  color: var(--danger);
+}
+.rest {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--muted);
+}
+.rest > :last-child {
+  min-width: 0;
+}
+.cut {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.cut .rest > :last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

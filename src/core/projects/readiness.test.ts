@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProjectPlan } from "./plan";
-import { lineState, needsDot, readiness } from "./readiness";
+import { lineState, readiness } from "./readiness";
 
 const line = (o: object) => ({ want: 10, would: false, short: 0, fromStash: 0, coming: 0, pinned: 0, ...o });
 
@@ -25,10 +25,5 @@ describe("a project's readiness", () => {
     expect(readiness(p([extra("get"), extra("ordered"), extra("got")]))).toEqual({ ready: 2, coming: 1, short: 1, total: 4 });
     // the base is the fabric's row: not counted again as a thing to get
     expect(readiness(p([extra("ordered", "base"), extra("get")], { short: true, source: "own", piece: null }, "ordered"))).toEqual({ ready: 1, coming: 1, short: 1, total: 3 });
-  });
-  it("the card's dot", () => {
-    expect(needsDot(false, 0)).toEqual({ kind: "ok", count: 0 });
-    expect(needsDot(false, 2)).toEqual({ kind: "miss", count: 2 });
-    expect(needsDot(true, 2)).toEqual({ kind: "free", count: 2 });
   });
 });

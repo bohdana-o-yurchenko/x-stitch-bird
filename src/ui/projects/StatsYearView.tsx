@@ -7,8 +7,9 @@ import type { yearStats } from "@/core/projects/stats";
 import { Link } from "@/i18n/navigation";
 import { Bars } from "../charts/Charts";
 import { HelpLink } from "../common/HelpLink";
-import { cx, ui } from "../common/widgets";
+import { ui } from "../common/widgets";
 import { frame } from "../common/pageFrame";
+import { Tiles } from "../common/Tiles";
 import { FigureView } from "./StatsFiguresView";
 import { StatsViewSwitchView } from "./StatsViewSwitchView";
 import s from "./stats.module.css";
@@ -89,7 +90,7 @@ export function StatsYearView({ y, year, now, years, at, used, active, canEdit, 
         <Card title={t("finishedIn", { n: y.finished.length })} meta={y.fastest ? t("fastest", { name: y.fastest.project.name, n: n(Math.round(y.fastest.perDay)) }) : null}
           actions={canEdit ? <Link href="/projects?new=done" className={buttonClass({ size: "sm" })} data-testid="add-finished">{t("addFinished")}</Link> : null}>
           {y.finished.length ? (
-            <div className={cx(frame.grid, s.cardGrid)}>{y.finished.map(renderFinished)}</div>
+            <Tiles>{y.finished.map(renderFinished)}</Tiles>
           ) : <p className={ui.hint}>{t("noneFinished")}</p>}
         </Card>
 

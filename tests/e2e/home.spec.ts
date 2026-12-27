@@ -117,7 +117,7 @@ test("On top, the three last worked on: the one open in the editor first, the re
   await expect.poll(onTop).toEqual(["Bird", "Crane", "Wren"]);
   await expect(page.getByTestId("home-pattern")).toHaveCount(4);
   // any of the three opens
-  await page.getByTestId("home-continue").nth(1).getByRole("link", { name: "Continue →" }).click();
+  await page.getByTestId("home-continue").nth(1).getByRole("link", { name: "Continue", exact: true }).click();
   await expect.poll(() => editorState<string>(page, "(ed) => ed.doc.name").catch(() => "")).toBe("Crane");
 });
 
@@ -130,7 +130,7 @@ test("Continue opens the design worked on last", async ({ context }) => {
   await expect(card).toContainText("Owl");
   // listed below too
   await expect(page.getByTestId("home-pattern")).toHaveCount(2);
-  await card.getByRole("link", { name: "Continue →" }).click();
+  await card.getByRole("link", { name: "Continue", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/editor/);
   await expect.poll(() => editorState<string>(page, "(ed) => ed.doc.name").catch(() => "")).toBe("Owl");
 });

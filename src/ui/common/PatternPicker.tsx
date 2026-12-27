@@ -7,9 +7,7 @@ import type { PatternSummary } from "@/editor/types";
 import { SearchField } from "./SearchField";
 import { CoverageChip } from "../stash/CoverageChip";
 import type { Coverage } from "../stash/useCoverage";
-import { frame } from "./pageFrame";
-import { Tile, usePreview } from "./Tiles";
-import { cx } from "./widgets";
+import { Tile, Tiles, usePreview } from "./Tiles";
 import s from "./patternPicker.module.css";
 
 /**
@@ -41,16 +39,16 @@ export function PatternPicker({ lib, items, query, onQuery, picked, onPick, onOp
           {tools}
         </div>
       )}
-      <div className={cx(frame.grid, s.pickGrid)} data-testid={testId}>
+      <Tiles className={s.pickGrid} testId={testId}>
         {items.map((p) => <Pick key={p.id} lib={lib} p={p} coverage={coverage?.get(p.id)} picked={picked?.id === p.id} onPick={() => onPick(p)} onOpen={() => onOpen(p)} />)}
-      </div>
+      </Tiles>
       {!items.length && empty}
     </>
   );
 }
 
 /**
- * One pattern's card. Its size is on the picture (hover); the line under it holds only the coverage, kept while that
+ * One pattern's card. Its size is said when it is pointed at; the line under it holds only the coverage, kept while that
  * comes so no tile grows.
  */
 function Pick({ lib, p, picked, onPick, onOpen, coverage }: { lib: Library; p: PatternSummary; picked: boolean; onPick: () => void; onOpen: () => void; coverage?: Coverage }) {
@@ -58,7 +56,7 @@ function Pick({ lib, p, picked, onPick, onOpen, coverage }: { lib: Library; p: P
   const src = usePreview(lib, p);
   return (
     <div onDoubleClick={onOpen}>
-      <Tile onPick={onPick} picked={picked} src={src} overlay={t("size", { w: p.w, h: p.h })} title={p.name} label={p.name} sub={coverage?.all ? <CoverageChip c={coverage} /> : <span aria-hidden>{"\u00a0"}</span>} testId="pick-pattern" />
+      <Tile onPick={onPick} picked={picked} src={src} hint={t("size", { w: p.w, h: p.h })} title={p.name} label={p.name} sub={coverage?.all ? <CoverageChip c={coverage} /> : <span aria-hidden>{"\u00a0"}</span>} testId="pick-pattern" />
     </div>
   );
 }

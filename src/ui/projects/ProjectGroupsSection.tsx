@@ -5,18 +5,14 @@ import type { Project } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
-import { DaysLeftSection } from "./DaysLeftSection";
 import { Celebration } from "./Celebration";
-import { NeedsDotView } from "./NeedsDotView";
-import { ProjectChipsSection } from "./ProjectChipsSection";
 import { ProjectMenuSection } from "./ProjectMenuSection";
 import { useProjectPicture } from "./useProjectPicture";
 import { ProjectCardView } from "./ProjectCardView";
 import { ProjectGroupsView } from "./ProjectGroupsView";
 import { ProjectLineView, type ItemDrag } from "./ProjectLineView";
 import type { GroupBy, View } from "@/core/projects/queueGroups";
-import s from "./list.module.css";
-import { useProgressOf } from "./useProgress";
+import { useProjectFacts } from "./useProjectFacts";
 import { useProjectGroups } from "./useProjectGroups";
 
 type ItemProps = {
@@ -60,18 +56,13 @@ function Celebrating({ lib, p, plan, pattern, onClose }: { lib: Library; p: Proj
 
 type SectionProps = ItemProps & { lib: Library; p: Project; plan: ProjectPlan | undefined; pattern: PatternSummary | undefined; patterns: PatternSummary[] | null; canEdit: boolean; onNotice: (t: string) => void };
 
-function ProjectLineSection({ lib, p, plan, pattern, patterns, canEdit, onNotice, ...item }: SectionProps) {
-  const pic = useProjectPicture(lib, p, pattern);
-  return <ProjectLineView p={p} place={plan?.place} pic={pic} {...item}
-    chips={<ProjectChipsSection p={p} plan={plan} withStatus={item.withStatus} />} daysLeft={<DaysLeftSection p={p} className={s.daysLeft} />}
-    menu={<ProjectMenuSection project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />} />;
+/** What both looks are given: its picture, what is said of it, ⋯ with the moves in the queue (dragging does the same). */
+function useItem({ lib, p, plan, pattern, patterns, canEdit, onNotice, movable, first, last, onNudge, ...item }: SectionProps) {
+  return {
+    ...item, p, pic: useProjectPicture(lib, p, pattern), facts: useProjectFacts(p, plan),
+    menu: <ProjectMenuSection project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} move={movable && !(first && last) ? { first, last, by: onNudge } : undefined} />,
+  };
 }
 
-function ProjectCardSection({ lib, p, plan, pattern, patterns, canEdit, onNotice, ...item }: SectionProps) {
-  const pic = useProjectPicture(lib, p, pattern);
-  const { share } = useProgressOf(p);
-  const stitched = share !== null && share > 0 && p.status !== "wish" ? share : null;
-  return <ProjectCardView p={p} pic={pic} stitched={stitched} {...item}
-    needs={<NeedsDotView p={p} plan={plan} />} daysLeft={<DaysLeftSection p={p} className={s.daysLeft} />}
-    menu={<ProjectMenuSection project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />} />;
-}
+const ProjectLineSection = (props: SectionProps) => <ProjectLineView {...useItem(props)} place={props.plan?.place} />;
+const ProjectCardSection = (props: SectionProps) => <ProjectCardView {...useItem(props)} />;

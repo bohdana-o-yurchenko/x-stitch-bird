@@ -6,8 +6,7 @@ import { byDesigner, type DesignSort } from "@/core/pattern/designList";
 import type { PatternSummary } from "@/editor/types";
 import { Async } from "../common/Async";
 import { ListHead, listOrderClass, listSearchClass, ViewSwitch } from "../common/ListHead";
-import { listRowsClass } from "../common/ListRow";
-import { TopCards } from "../common/Tiles";
+import { TopCards, Tiles } from "../common/Tiles";
 import { frame } from "../common/pageFrame";
 import { Button, Card, Notice, Placeholder, Select, Waiting } from "../kit";
 import { SearchField } from "../common/SearchField";
@@ -16,7 +15,7 @@ import s from "./home.module.css";
 
 type Props = HomePageVM & {
   /** The card of one to go on with. */
-  topCard: (p: PatternSummary) => ReactNode;
+  topCard: (p: PatternSummary, i: number) => ReactNode;
   /** Start something new, from an empty page and from the list's head. */
   emptyActions: ReactNode;
   newMenu: ReactNode;
@@ -65,8 +64,8 @@ export function HomeView({ answered, items, onTop, nothing, shown, onlyHere, mov
               <div className={s.groups}>
                 {(sort === "designer" ? byDesigner(shown, t("noDesigner")) : [{ key: "", title: null, items: shown }]).map((g) => {
                   const list = view === "list"
-                    ? <div className={g.title ? undefined : listRowsClass}>{g.items.map(row)}</div>
-                    : <div className={frame.grid}>{g.items.map(card)}</div>;
+                    ? <div>{g.items.map(row)}</div>
+                    : <Tiles>{g.items.map(card)}</Tiles>;
                   return g.title ? <Card key={g.key} title={g.title} meta={String(g.items.length)} flush={view === "list"} testId="designer-group">{list}</Card> : <div key={g.key}>{list}</div>;
                 })}
               </div>

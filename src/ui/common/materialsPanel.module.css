@@ -155,54 +155,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.patterns {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.pattern {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 10px 6px 6px;
-  border: 1px solid var(--line2);
-  border-radius: 10px;
-  background: var(--panel);
-  color: var(--ink);
-  text-decoration: none;
-}
-.pattern:hover {
-  border-color: var(--ink);
-}
 /* a pattern's picture (kit Preview): its size */
-.thumb {
-  flex: none;
-  width: 44px;
-  height: 44px;
-}
-.patternText {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-.patternText b {
-  font-size: 13.5px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.patternText small {
-  color: var(--muted);
-  font-size: 12px;
-}
-.go {
-  color: var(--muted);
-}
 
 .sheet .swatch {
   height: 72px;

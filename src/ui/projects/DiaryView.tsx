@@ -10,7 +10,7 @@ import { DateField } from "../common/DateField";
 import { StatusSign } from "../common/StatusSign";
 import s from "./diary.module.css";
 import { buttonClass, Card, formatDate, formatNumber, IconButton, Menu } from "../kit";
-import { percent } from "./progressFormat";
+import { percent } from "../common/progressFormat";
 import type { DiaryRow } from "./useDiary";
 
 /**

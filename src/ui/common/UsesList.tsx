@@ -3,13 +3,15 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { PatternSummary } from "@/editor/types";
-import { EDITOR, Link } from "@/i18n/navigation";
+import { EDITOR } from "@/i18n/navigation";
+import { Icon, Waiting } from "../kit";
 import { Async } from "./Async";
-import { ui } from "./widgets";
-import { panelStyles } from "./materialsStyles";
-import { Preview, Waiting } from "../kit";
+import type { PictureSrc } from "./ItemPicture";
+import { ProjectLine } from "./ProjectLine";
+import { InUseRow, usesListClass } from "./InUseRow";
+import s from "./usesList.module.css";
 
-/** The designs a material's panel lists (null: not read yet); `instead`: what's shown in their place (its projects). */
+/** What a material is used in: the designs (null: not read yet), or `instead` one's projects, as `InUseRow`s in a <ul>. */
 export function UsesList({ title, items, empty, preview, testId, instead }: {
   title: string;
   items: PatternSummary[] | null;
@@ -20,22 +22,22 @@ export function UsesList({ title, items, empty, preview, testId, instead }: {
   instead?: ReactNode;
 }) {
   return (
-    <section className={panelStyles.section} data-testid={testId}>
-      <h3>{title}</h3>
+    <section data-testid={testId}>
+      <h3 className={s.title}><Icon name={instead ? "hoop" : "grid"} />{title}</h3>
       {instead ? instead : (
-        <Async data={items} waiting={<Waiting size="sm" height={168} />}
-          isEmpty={(l) => !l.length} empty={<p className={ui.hint}>{empty}</p>}>
-          {(patterns) => <ul className={panelStyles.patterns}>{patterns.map((p) => <UsesRow key={p.id} p={p} preview={preview} />)}</ul>}
+        <Async data={items} waiting={<Waiting size="sm" height={144} />}
+          isEmpty={(l) => !l.length} empty={<p className={s.none}>{empty}</p>}>
+          {(patterns) => <ul className={usesListClass}>{patterns.map((p) => <DesignUse key={p.id} p={p} preview={preview} />)}</ul>}
         </Async>
       )}
     </section>
   );
 }
 
-/** A pattern that uses the colour (or the special stitch): its picture, name and size — opens it in the editor. */
-function UsesRow({ p, preview }: { p: PatternSummary; preview: (p: PatternSummary) => Promise<string | null> }) {
+/** A design that uses the colour (or the special stitch): its picture, name and size — opens it in the editor. */
+function DesignUse({ p, preview }: { p: PatternSummary; preview: (p: PatternSummary) => Promise<string | null> }) {
   const t = useTranslations("threadsPage");
-  const [src, setSrc] = useState<string | null>(null);
+  const [src, setSrc] = useState<PictureSrc>(undefined);
   useEffect(() => {
     let live = true;
     void preview(p).then((u) => live && setSrc(u));
@@ -43,16 +45,5 @@ function UsesRow({ p, preview }: { p: PatternSummary; preview: (p: PatternSummar
       live = false;
     };
   }, [p, preview]);
-  return (
-    <li>
-      <Link className={panelStyles.pattern} href={{ pathname: EDITOR, query: { open: p.id } }}>
-        <Preview className={panelStyles.thumb} src={src} />
-        <span className={panelStyles.patternText}>
-          <b>{p.name}</b>
-          <small>{t("patternSize", { w: p.w, h: p.h })}</small>
-        </span>
-        <span className={panelStyles.go} aria-hidden>→</span>
-      </Link>
-    </li>
-  );
+  return <InUseRow href={{ pathname: EDITOR, query: { open: p.id } }} name={p.name} src={src} line={<ProjectLine rest={[t("patternSize", { w: p.w, h: p.h })]} />} />;
 }

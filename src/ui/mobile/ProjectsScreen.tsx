@@ -6,7 +6,8 @@ import { daysBetween, totalOf } from "@/core/projects/progress";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { Async } from "../common/Async";
-import { ListRow, listRowsClass } from "../common/ListRow";
+import { ListRow } from "../common/ListRow";
+import { ProjectLine } from "../common/ProjectLine";
 import { useFormFactor } from "../hooks/useFormFactor";
 import { Disclosure, IconButton, Placeholder, Tag } from "../kit";
 import { SearchField } from "../common/SearchField";
@@ -64,7 +65,7 @@ function Groups({ lib, list, patternOf, selected }: { lib: Library; list: Projec
       {QUEUE_ORDER.map((st) => {
         const items = list.filter((p) => p.status === st);
         if (!items.length) return null;
-        const body = <div className={listRowsClass}>{items.map((p) => <ProjectRow key={p.id} lib={lib} p={p} pattern={patternOf(p)} selected={selected === p.id.slice("project:".length)} />)}</div>;
+        const body = <div>{items.map((p) => <ProjectRow key={p.id} lib={lib} p={p} pattern={patternOf(p)} selected={selected === p.id.slice("project:".length)} />)}</div>;
         const head = <>{t(`status_${st}`)} <Tag>{items.length}</Tag></>;
         // finished ones fold: they are the long tail
         return st === "done"
@@ -85,9 +86,9 @@ function ProjectRow({ lib, p, pattern, selected }: { lib: Library; p: Project; p
     g.share !== null ? percent(g.share, locale) : totalOf(p) ? t("notStarted") : null,
     p.status !== "done" && g.forecast ? t("daysLeftShort", { days: Math.max(1, daysBetween(g.until, g.forecast.day)) }) : guess ? t("daysLeftShort", { days: guess.days }) : null,
     p.maker || null,
-  ].filter(Boolean).join(" · ");
+  ];
   return (
     <ListRow size="lg" href={projectHref(p)} name={p.name} label={t("openProject", { name: p.name })} src={pic.src} photo={pic.photo}
-      facts={<span>{facts || " "}</span>} actions={null} className={selected ? s.rowOn : undefined} testId="project-row" />
+      line={<ProjectLine rest={facts} />} on={selected} testId="project-row" />
   );
 }

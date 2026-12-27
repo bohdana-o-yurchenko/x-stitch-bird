@@ -3142,16 +3142,16 @@ Design: `docs/archive/backlog/projects-progress.md`. Code: `core/projects/progre
 ### 15.77 Projects the way stitchers use them (2026-12-02)
 Design: `docs/archive/backlog/projects-v3.md`.
 - **Clickable cards**: a card or a row (My patterns and Projects) opens what it shows from anywhere on it — its name
-  stretched over it, the border darker on hover; no *Відкрити* button. ⋯, ↑ ↓ and the handle stay on top.
+  stretched over it, the border darker on hover; no *Відкрити* button. ⋯ stays on top.
 - **Statuses**: *Хочу вишити → Зібрано → Заплановано → Вишиваю ⇄ На паузі → Завершено*. *Зібрано* (gathered) sets
   materials aside like *Заплановано*. Who gets the stash first is fixed by status — stitching, paused, planned,
   gathered — and inside one, as arranged; a project that changes status goes to the end of its new one. Each status
   has a hint (neutral voice), shown under the current step of a project's status path and in the New project dialog.
 - **In focus (★)**: only a project being stitched, at most three (a fourth asks which one leaves); pausing or finishing
-  takes the star off. On top of Projects as big cards — picture, name, manufacturer, bar, pace, forecast and
-  **+ сьогодні** (today's crosses typed there, added to the day's). None starred: the stitching ones last logged.
+  takes the star off. On top of Projects as cards — picture, name, what is missing and the days left, bar and
+  **Додати хрестики** (opens today's crosses, §15.82, in a small panel; added to the day's). None starred: the stitching ones last logged.
 - **Projects list**: groups are the statuses, always (finished folded, until opened — kept in this browser, `closedGroups`), as *Список | Галерея*; a project is dragged or
-  moved with ↑ ↓ within its group. Dragged out of it: nothing on the page moves — the other groups fade with
+  moved within its group from ⋯ (*Вище / Нижче в черзі*). Dragged out of it: nothing on the page moves — the other groups fade with
   *→ <status>* (0.15 s). Above the groups a bar of every status with its count stays in view while scrolling (a
   click goes to the group); dragging, its chips are targets too (an empty status is only there); dropped, the project takes that status at the end of its group, with
   Undo (onto *Завершено*: the Finish dialog). *Групувати: за станом | за виробником* (by manufacturer: nothing moves).
@@ -3262,7 +3262,8 @@ as wanted), with Undo; a project not started yet is being stitched from the file
 - **A project's page**: its column (with *← Проєкти* on top) stays in view while the rest scrolls (wide screens).
   *Прогрес з файлу…* is in the *Вишито* card's head (and ⋯). The forecast is a line of its own, **Прогноз**, said even
   when there's none: paused, no crosses in all yet, no days yet, too few. Today's crosses: *хрест.* or **%** — the
-  percent it's at now (today's crosses are what takes it there); the field, the switch and *Додати* one height.
+  percent it's at now (today's crosses are what takes it there); **+10, +100, +500** add to
+  the amount, only *Додати* (or Enter) saves; another unit starts it anew. One control everywhere (`LogToday`).
   The materials, once started, fold to one line (*▸ Матеріали · усе є*) that opens in place (kept in this browser).
 - **Finishing**: one page, read when it opens (nothing on it changes while it finishes — no flicker): each colour the
   stash gave — *Було · Пішло · Залишиться*, either of the last two changed, the other follows; the kit's floss
@@ -3271,17 +3272,20 @@ as wanted), with Undo; a project not started yet is being stitched from the file
 - English: *Зібрано* is **Kitted**.
 
 ### 15.83 My designs and Projects, one layout (2026-12-02)
-- **On top**: one card (`TopCard`) — the picture on the left, the name, a line under it, what's said of it, a row of
-  what's done with it at the bottom; all of it opens it. My designs: the three last worked on —
-  the one open in the editor first, then the latest changed (*Продовжити →*, ⋯; one until 2026-12-26). Projects:
-  those in focus (★, + today). On both, the list below holds them too, and a search doesn't touch the cards. A third of the width each.
+- **On top**: one card (`TopCard`) — the picture (a square it fills) on the left, the name (two lines at most), what's said of it, its
+  button and ⋯ at the bottom; no box, a short line between two; all of it opens it. The first card's button is filled. My designs: the three last worked on —
+  the one open in the editor first, then the latest changed (size, colours, when changed; *Продовжити*, ⋯; one until 2026-12-26). Projects:
+  those in focus (★, *Додати хрестики*). On both, the list below holds them too, and a search doesn't touch the cards. A third of the width each.
 - **Notices**: one look — a card-like row with its action on the right.
 - **The list's head**, the same order on both: the title and **how many** · **search** (past 8: a design's name and
   designer; a project's name, manufacturer and pattern's name — status groups with nothing found go) · the order
   (My designs: recent / by name / **by designer** — a card per designer; Projects: by status / by manufacturer) ·
   *Галерея | Список* · *+ New* (the storage and Stats moved to the bar, §15.99).
-- **List view** is compact rows on both — the picture, the name, one line of what it is (a design: its designer,
-  size, colours and crosses, when changed), ⋯; all of the row opens it.
+- **List view** is rows on both, on the page itself with a short line between them — the picture, the name, what it is, ⋯;
+  all of the row opens it. In a wide list (its own width) the facts stand in columns, in a narrow one in a line. A project
+  (from 700 px): what is missing · percent · bar · days left. A design (from 820): size · colours · crosses · changed.
+- **Gallery**: square pictures; under them how much is stitched, the name and a line (a design: its size and when it was
+  changed). On a phone the last of an odd number takes the whole row.
 - **⋯** in the same order: open first (a project: its pattern, designing only), what's done with it, Delete last.
 - **Empty**: the bird, a title, a line, the way to start.
 

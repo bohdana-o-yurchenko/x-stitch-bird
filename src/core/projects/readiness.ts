@@ -60,6 +60,3 @@ export function readiness(p: Pick<ProjectPlan, "project" | "threads" | "beads" |
   }
   return { ready, coming, short, total: ready + coming + short };
 }
-
-/** A project card's dot: all there, N lacking; a wished-for one only would (faint). */
-export const needsDot = (wish: boolean, lacks: number): { kind: DotKind; count: number } => ({ kind: wish ? "free" : lacks ? "miss" : "ok", count: lacks });

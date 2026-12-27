@@ -9,6 +9,7 @@ import { Button } from "../kit";
 import { InlineText } from "../common/InlineText";
 import { StatusSelect } from "../common/StatusSelect";
 import s from "./projectPage.module.css";
+import type { ProjectPicture } from "./useProjectPicture";
 
 /**
  * The project itself, in the left column (SPEC §15.71): its picture, its name and manufacturer (edited where they are),
@@ -16,7 +17,7 @@ import s from "./projectPage.module.css";
  */
 export function ProjectHeadView({ p, picture, canEdit, place, patternNote, info, star, menu, onPhoto, onSetStatus, onRename, onMaker, makers }: {
   p: Project;
-  picture: { src: string | null; photo: boolean };
+  picture: ProjectPicture;
   canEdit: boolean;
   /** Its place in the queue, when it has one. */
   place: number | null | undefined;

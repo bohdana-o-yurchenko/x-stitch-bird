@@ -3,49 +3,41 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Project } from "@/core/projects/projects";
+import { ListRow } from "../common/ListRow";
+import { ProjectLine } from "../common/ProjectLine";
 import { cx } from "../common/widgets";
-import { ListRow, listRowAboveClass } from "../common/ListRow";
-import { NudgeView } from "./NudgeView";
 import { projectHref } from "./projectHref";
 import { projectStyles as shared } from "../common/projectStyles";
+import type { ProjectFacts } from "./useProjectFacts";
 import s from "./list.module.css";
+import type { ProjectPicture } from "./useProjectPicture";
 
 export type ItemDrag = Pick<HTMLAttributes<HTMLDivElement>, "draggable" | "onDragStart" | "onDragEnd" | "onDragOver" | "onDrop">;
 
-/** List: a row in its group's card — the place, the picture, the name, the chips; ↑ ↓ and ⋯. All of it opens it. */
-export function ProjectLineView({ p, place, pic, withStatus, flash, over, movable, first, last, onNudge, drag, chips, daysLeft, menu }: {
+/** What a row and a tile of the queue are given alike. */
+export type QueueItem = {
   p: Project;
-  place: number | null | undefined;
-  pic: { src: string | null; photo: boolean };
+  pic: ProjectPicture;
+  facts: ProjectFacts;
+  /** Not grouped by status: it is said. */
   withStatus: boolean;
   flash: boolean;
   over: boolean;
-  movable: boolean;
-  first: boolean;
-  last: boolean;
-  onNudge: (by: -1 | 1) => void;
   drag: ItemDrag;
-  /** What it lacks, how far (connected parts). */
-  chips: ReactNode;
-  daysLeft: ReactNode;
   menu: ReactNode;
-}) {
+};
+
+/** List: a row of its group — the place, the picture, the name, what is missing, how much is stitched, the days left. All of it opens it. */
+export function ProjectLineView({ p, place, pic, facts, withStatus, flash, over, drag, menu }: QueueItem & { place: number | null | undefined }) {
   const t = useTranslations("projectsPage");
+  const status = withStatus ? p.status : undefined;
   return (
     <ListRow className={cx(flash && shared.flash, over && s.dropBefore, p.status === "paused" && s.paused)} {...drag} style={{ viewTransitionName: `q-${p.id.slice(8)}` }} testId="project-item"
-      href={projectHref(p)} name={p.name} label={t("openProject", { name: p.name })} src={pic.src} photo={pic.photo}
-      lead={<>
-        {movable && <span className={cx(s.handle, listRowAboveClass)} aria-hidden title={t("dragHint")}>⠿</span>}
-        <span className={s.place}>{place ?? ""}</span>
-      </>}
-      facts={<>
-        {p.maker && !withStatus && <span className={s.makerChip}>{p.maker}</span>}
-        {chips}
-        {daysLeft}
-      </>}
-      actions={<>
-        {movable && <NudgeView name={p.name} first={first} last={last} onNudge={onNudge} />}
-        {menu}
-      </>} />
+      href={projectHref(p)} name={p.name} label={t("openProject", { name: p.name })} src={pic.src} photo={pic.photo} place={place ?? null}
+      line={<ProjectLine need={facts.need} status={status} rest={[p.maker, facts.enough, facts.days]} />}
+      who={status || p.maker ? <ProjectLine status={status} rest={[p.maker]} /> : undefined}
+      cells={[{ of: "need", value: <ProjectLine need={facts.need} rest={[facts.enough]} /> }]}
+      share={facts.share} days={facts.days && <ProjectLine rest={[facts.days]} testId="days-left" />}
+      grip={drag.draggable ? t("dragHint") : undefined} actions={menu} />
   );
 }

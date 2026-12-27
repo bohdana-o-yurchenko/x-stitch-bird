@@ -20,7 +20,7 @@ export default function HomeApp() {
   return (
     <HomeView
       {...vm}
-      topCard={(p) => <DesignOnTop key={p.id} picture={current?.preview} {...of(p)} />}
+      topCard={(p, i) => <DesignOnTop key={p.id} first={!i} picture={current?.preview} {...of(p)} />}
       emptyActions={<NewButtons lib={lib} />}
       newMenu={<NewMenu lib={lib} />}
       card={(p) => <DesignCard key={p.id} {...of(p)} />}

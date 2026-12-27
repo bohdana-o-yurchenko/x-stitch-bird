@@ -1529,3 +1529,158 @@ test.describe("ListHead", () => {
     await expect(part.getByTestId("live-filtered")).toHaveAccessibleName("Фільтри й вигляд: DMC");
   });
 });
+
+test.describe("ProjectLine", () => {
+  test("what is missing comes first, dark and bold; cut, only the quiet part loses its end", async ({ page }) => {
+    const part = await openPart(page, "ProjectLine"), line = part.getByTestId("line");
+    await expect(line).toHaveText("бракує 4VDV, ≈ 1 день");
+    const weight = (at: Locator) => at.evaluate((e) => getComputedStyle(e).fontWeight);
+    expect(await weight(line.getByText("бракує 4"))).toBe("600");
+    expect(await weight(line.getByText("VDV"))).toBe("400");
+    const cut = part.getByTestId("line-cut");
+    expect((await sized(cut))[1]).toBe(20);
+    expect(await cut.getByText("бракує 124").evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+  });
+});
+
+test.describe("ListRow", () => {
+  const board = (part: Locator, name: string) => part.locator(`[data-state="${name}"]`);
+
+  test("76 high; all of it is the link, ⋯ stays its own button; Tab goes name, ⋯", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    const part = await openPart(page, "ListRow"), row = part.getByTestId("row"), name = row.getByRole("link", { name: "Відкрити «Лелеки над озером»" });
+    expect((await sized(row))[1]).toBe(76);
+    await name.focus();
+    await page.keyboard.press("Tab");
+    await expect(row.getByRole("button", { name: "Дії з «Лелеки над озером»" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("menuitem", { name: "Вище в черзі" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    expect(await row.evaluate((e) => { const b = e.getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + 6)?.tagName; })).toBe("A");
+    await expect(row.getByRole("meter", { name: "Вишито" })).toHaveAttribute("aria-valuenow", "95");
+  });
+
+  test("wide, its facts stand in columns, each in the same place in every row; an empty one keeps its place", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    const rows = (await openPart(page, "ListRow")).getByTestId("wide").locator(":scope > div");
+    const x = (n: number, text: string) => rows.nth(n).getByText(text, { exact: true }).last().evaluate((e) => Math.round(e.getBoundingClientRect().left));
+    expect((await sized(rows.first()))[1]).toBe(92);
+    expect(await x(0, "8 %")).toBe(await x(1, "0 %"));
+    await expect(rows.first().getByText("≈ 24 дні").last()).toBeVisible();
+    await expect(rows.nth(1).getByRole("meter")).toHaveCount(0);
+  });
+
+  test("a long name takes a second line, nothing sticks out", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    const long = board(await openPart(page, "ListRow"), "Hover: the grip appears");
+    expect(await long.evaluate((e) => [...e.querySelectorAll("*")].every((x) => x.getBoundingClientRect().right <= e.getBoundingClientRect().right + 1))).toBe(true);
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("⋯ is 48 and always there", async ({ page }) => {
+      const row = (await openPart(page, "ListRow")).getByTestId("touch-row").first();
+      expect(await sized(row.getByRole("button"))).toEqual([48, 48]);
+    });
+  });
+});
+
+test.describe("Tile", () => {
+  test("a square picture; one thing to press, named; chosen with Space", async ({ page }) => {
+    const part = await openPart(page, "Tile"), tile = part.getByTestId("tile");
+    await expect(tile.getByRole("link")).toHaveCount(1);
+    await expect(tile.getByRole("link", { name: "Відкрити «Лелеки над озером»" })).toBeVisible();
+    const picture = await sized(tile.locator("img").locator(".."));
+    expect(picture).toEqual([176, 176]);
+    const owl = part.getByTestId("pick-owl").getByRole("button", { name: "Зимова сова" });
+    await expect(owl).toHaveAttribute("aria-pressed", "false");
+    await owl.focus();
+    await page.keyboard.press("Space");
+    await expect(owl).toHaveAttribute("aria-pressed", "true");
+    await part.getByTestId("tile-more").getByRole("button", { name: "Дії з дизайном" }).click();
+    await expect(page.getByRole("menuitem", { name: "Відкрити" })).toBeVisible();
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("the last of an odd number takes the row: its words and percent beside the picture", async ({ page }) => {
+      const odd = (await openPart(page, "Tile")).getByTestId("odd"), box = async (l: Locator) => (await l.boundingBox())!;
+      const tile = await box(odd.locator(":scope > *")), picture = await box(odd.locator("img").locator("..")), name = await box(odd.getByText("Зимова сова"));
+      expect(Math.round(tile.width)).toBe(Math.round((await box(odd)).width));
+      expect(name.x).toBeGreaterThan(picture.x + picture.width);
+      await expect(odd.getByText("8 %")).toBeVisible();
+      expect(Math.abs(picture.height - picture.width)).toBeLessThan(1);
+    });
+  });
+});
+
+test.describe("TopCard", () => {
+  test("the button and the bar stand at one height, however long the name; the first is filled", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    const cards = (await openPart(page, "TopCard")).getByTestId("three"), logs = cards.getByRole("button", { name: "Додати сьогоднішні хрестики" });
+    const y = (at: Locator) => at.evaluate((e) => Math.round(e.getBoundingClientRect().bottom));
+    expect(await y(logs.first())).toBe(await y(logs.last()));
+    expect(await y(cards.getByRole("button", { name: "Продовжити" }))).toBe(await y(logs.first()));
+    const ground = (at: Locator) => at.evaluate((e) => getComputedStyle(e).backgroundColor);
+    expect(await ground(logs.first())).not.toBe(await ground(logs.last()));
+    await expect(cards.getByRole("heading", { level: 2 })).toHaveCount(3);
+    await expect(logs.first()).toContainText("Додати хрестики");
+    await page.setViewportSize({ width: 1300, height: 900 });
+    expect(await sized(logs.first())).toEqual([34, 34]);
+    await expect(logs.first()).toHaveAccessibleName("Додати сьогоднішні хрестики");
+  });
+});
+
+test.describe("FocusRow", () => {
+  test.use(TOUCH);
+  test("three fit a phone: 92 high; the needle is 48, the rest opens the project", async ({ page }) => {
+    const row = (await openPart(page, "FocusRow")).getByTestId("focus");
+    expect((await sized(row))[1]).toBe(92);
+    expect(await sized(row.getByTestId("focus-log"))).toEqual([48, 48]);
+    await expect(row.getByTestId("focus-log")).toHaveAccessibleName("Додати сьогоднішні хрестики");
+    await expect(row.getByRole("link")).toHaveCount(1);
+  });
+});
+
+test.describe("UsesList", () => {
+  test("rows of 72 that open it, under a title; a status is said in words", async ({ page }) => {
+    const part = await openPart(page, "UsesList"), projects = part.locator('[data-state="Projects, one hovered"]');
+    await expect(projects.getByRole("heading", { level: 3, name: "У моїх проєктах" })).toBeVisible();
+    const link = projects.getByRole("link", { name: /Лелеки над озером.*Вишиваю, відкладено 20 м/ });
+    expect((await sized(link))[1]).toBe(72);
+    await expect(part.locator('[data-state="Designs"]').getByRole("link")).toHaveAttribute("href", /open=p1/);
+    await expect(part.locator('[data-state="None"]')).toContainText("Поки немає в жодному моєму проєкті.");
+  });
+});
+
+test.describe("LogToday", () => {
+  const board = (part: Locator, name: string) => part.locator(`[data-state="${name}"]`);
+
+  test("+ adds to the amount, only Add or Enter saves", async ({ page }) => {
+    const log = board(await openPart(page, "LogToday"), "In a panel or a sheet: the title says it"), amount = log.getByRole("spinbutton", { name: "Додати сьогоднішні хрестики" }), add = log.getByRole("button", { name: "Додати", exact: true });
+    await expect(add).toBeDisabled();
+    await log.getByRole("button", { name: "+100" }).click();
+    await log.getByRole("button", { name: "+10", exact: true }).click();
+    await expect(amount).toHaveValue("110");
+    await expect(log.getByTestId("log-said")).toBeHidden();
+    await add.click();
+    await expect(log.getByTestId("log-said")).toHaveText("+110");
+    await expect(amount).toHaveValue("");
+    await amount.fill("5");
+    await amount.press("Enter");
+    await expect(log.getByTestId("log-said")).toHaveText("+5");
+  });
+
+  test("by percent it says what that comes to; not more than before can't be added; no percent when the size isn't known", async ({ page }) => {
+    const part = await openPart(page, "LogToday"), log = board(part, "By percent: what it comes to");
+    await expect(log.getByRole("status")).toHaveText("Це +36 хрестиків сьогодні.");
+    await log.getByRole("spinbutton").fill("90");
+    await expect(log.getByRole("status")).toHaveText("Це не більше, ніж уже записано.");
+    await expect(log.getByRole("button", { name: "Додати", exact: true })).toBeDisabled();
+    await log.getByRole("radio", { name: "хрест." }).click();
+    await expect(log.getByRole("spinbutton")).toHaveValue("");
+    await expect(board(part, "Its size isn't known: no percent").getByRole("radio")).toHaveCount(0);
+    await expect(board(part, "Saving").getByRole("button", { name: "Додати", exact: true })).toBeDisabled();
+    expect((await sized(board(part, "Laptop, on the project's page: one line").locator("form")))[1]).toBe(34);
+  });
+});

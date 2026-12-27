@@ -10,7 +10,7 @@ import { cx, ui } from "../common/widgets";
 import { projectStyles as shared } from "../common/projectStyles";
 import s from "./projectPage.module.css";
 import { Button, Card, formatDate, formatNumber, Meter, MoreMenu, NumberField, Tabs } from "../kit";
-import { percent } from "./progressFormat";
+import { percent } from "../common/progressFormat";
 import type { useProgressLog } from "./useProgressLog";
 
 const longDate = (d: string, locale: string) => formatDate(d, "dayLong", locale);

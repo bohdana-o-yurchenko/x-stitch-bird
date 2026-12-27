@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { ui } from "../common/widgets";
 import { projectHref } from "./projectHref";
 import { Meter } from "../kit";
-import { percent } from "./progressFormat";
+import { percent } from "../common/progressFormat";
 
 /** A project in progress now: its name, a bar and the percent. */
 export function InProgressView({ p, share }: { p: Project; share: number | null }) {

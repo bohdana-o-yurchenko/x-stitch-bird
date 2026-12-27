@@ -38,7 +38,7 @@ export default function ProjectsApp() {
         ) : (<>
         {focus.length > 0 && (
           <TopCards testId="focus">
-            {focus.map((p) => <FocusCardSection key={p.id} lib={lib} p={p} pattern={patternOf(p)} plan={plans.get(p.id)} canEdit={canEdit} onNotice={setNotice} />)}
+            {focus.map((p, i) => <FocusCardSection key={p.id} lib={lib} p={p} first={!i} pattern={patternOf(p)} patterns={patterns} plan={plans.get(p.id)} canEdit={canEdit} onNotice={setNotice} />)}
           </TopCards>
         )}
 

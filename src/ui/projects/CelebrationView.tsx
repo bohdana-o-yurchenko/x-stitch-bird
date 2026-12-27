@@ -6,7 +6,7 @@ import { Button } from "../kit";
 import s from "./finishing.module.css";
 import type { CelebrationVM } from "./useCelebration";
 
-type Props = Pick<CelebrationVM, "t" | "canvas" | "setSharing" | "setLeftovers" | "fromKit" | "facts"> & { p: Project; picture: { src: string | null }; onClose: () => void };
+type Props = Pick<CelebrationVM, "t" | "canvas" | "setSharing" | "setLeftovers" | "fromKit" | "facts"> & { p: Project; picture: { src?: string | null }; onClose: () => void };
 
 export function CelebrationView({ p, picture, onClose, t, canvas, setSharing, setLeftovers, fromKit, facts }: Props) {
   const view = (

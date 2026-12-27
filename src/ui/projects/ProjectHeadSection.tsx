@@ -10,13 +10,14 @@ import { ProjectInfoSection } from "./ProjectInfoSection";
 import { ProjectMenuSection } from "./ProjectMenuSection";
 import { StarButtonSection } from "./StarButtonSection";
 import { useProjectHead } from "./useProjectHead";
+import type { ProjectPicture } from "./useProjectPicture";
 
 /** The left column of a project's page. */
 export function ProjectHeadSection({ p, pp, pattern, picture, canEdit, open, stash, lib, patterns, onNotice, onPhoto, onSetStatus }: {
   p: Project;
   pp: ProjectPlan | undefined;
   pattern: PatternSummary | undefined;
-  picture: { src: string | null; photo: boolean };
+  picture: ProjectPicture;
   canEdit: boolean;
   open: boolean;
   stash: ReadonlyMap<string, StashItem> | null;

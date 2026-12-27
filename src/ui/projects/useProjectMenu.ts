@@ -15,13 +15,16 @@ import type { MenuItem } from "../common/widgets";
 import { useImportProgress } from "./useImportProgress";
 import { pickProjectPhoto } from "./projectPhoto";
 
+/** ↑ ↓ of a project among those of its status. */
+export type QueueMove = { first: boolean; last: boolean; by: (d: -1 | 1) => void };
+
 type ProjectMenuDialog = "delete" | "link" | null;
 
 /**
  * ⋯ of a project (SPEC §15.77): what isn't edited where it shows — a kit's photo (and a chart from it), linking a
  * pattern, Delete… — the same menu on its card and its page: its items and the dialogs they open.
  */
-export function useProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, patterns }: {
+export function useProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, patterns, move }: {
   project: Project;
   lib: Library;
   /** The account's patterns, to link one to a project that has none. */
@@ -29,6 +32,7 @@ export function useProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, 
   canEdit: boolean;
   onDeleted?: () => void;
   onNotice: (text: string) => void;
+  move?: QueueMove;
 }) {
   const t = useTranslations("projectsPage");
   const tAll = useTranslations();
@@ -55,6 +59,11 @@ export function useProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, 
   const remove: MenuItem = { label: t("delete"), icon: "trash", danger: true, onClick: () => setDialog("delete") };
   // without Pro a project is only looked at — or deleted: one's own data is never stuck (SPEC §15.68)
   const items: MenuItem[] = !canEdit ? [remove] : [
+    ...(move ? [
+      { label: t("moveUp"), icon: "up" as const, disabled: move.first, onClick: () => move.by(-1) },
+      { label: t("moveDown"), icon: "lower" as const, disabled: move.last, onClick: () => move.by(1) },
+      "-" as const,
+    ] : []),
     ...(p.patternId && !stitchOnly && patterns?.some((x) => x.id === p.patternId) ? [{ label: t("openPatternButton"), icon: "link" as const, onClick: () => void lib.openable(p.patternId!).then((ok) => (ok ? router.push({ pathname: EDITOR, query: { open: p.patternId! } }) : onNotice(tAll("home.notOnDevice")))) }, "-" as const] : []),
     { label: t("progressFromFile"), icon: "clock", onClick: () => void importProgress(p, onNotice) },
     ...(!p.patternId && !p.file ? [

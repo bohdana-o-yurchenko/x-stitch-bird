@@ -1261,7 +1261,7 @@ export const HELP_EN: HelpTexts = {
               q: "Who gets my stash first?",
               a: [
                 "The queue: projects being stitched first, then paused, planned, kitted and kitting — and within each, as you arrange them. **№ 2 in the queue** says where one is.",
-                "Drag a project (or ↑ ↓) to move it; drop it into another group to change its status, with Undo.",
+                "Drag a project (or ⋯ ▸ **Higher in the queue**) to move it; drop it into another group to change its status, with Undo.",
                 "What you order from one project’s list is pinned to it: nobody earlier in the queue takes it. **Unpin — let the queue decide** gives it back.",
                 "What you’ve ordered counts as coming: it’s on its way.",
               ],
@@ -1271,7 +1271,7 @@ export const HELP_EN: HelpTexts = {
               id: "in-focus",
               q: "Projects in focus",
               a: [
-                "★ **Put in focus** on a project being stitched: up to three sit on top of Projects with their progress, the days left and **+ today**.",
+                "★ **Put in focus** on a project being stitched: up to three sit on top of Projects with their progress, the days left and **Add crosses**.",
                 "None starred: the ones you stitched last.",
               ],
             },
@@ -1410,7 +1410,7 @@ export const HELP_EN: HelpTexts = {
               id: "log-crosses",
               q: "Logging today’s crosses",
               a: [
-                "**+ today** on the project (or on its card in focus): crosses, or **%** — where it’s at now.",
+                "**Today** on the project (or **Add crosses** on its card in focus): crosses, or **%** — where it’s at now. +10, +100, +500 add to the amount, **Add** saves it.",
                 "Another day: **Diary ▸ + Add ▸ One day…**, with time and a note if you like.",
                 "Many days at once: **+ Add ▸ Several days…** — so many each day, or in all, spread evenly.",
               ],

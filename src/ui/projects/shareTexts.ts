@@ -4,7 +4,7 @@ import type { useTranslations } from "next-intl";
 import { today } from "@/core/projects/progress";
 import type { ShareTexts } from "@/render/share/types";
 import { formatDate, formatNumber } from "../kit";
-import { percent } from "./progressFormat";
+import { percent } from "../common/progressFormat";
 import type { ShareData } from "./Share";
 import { monthName, monthWeeks } from "./StatsMonthView";
 

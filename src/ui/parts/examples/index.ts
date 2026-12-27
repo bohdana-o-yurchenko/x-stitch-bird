@@ -17,6 +17,7 @@ import { DisclosureExample } from "./Disclosure";
 import { FactsExample } from "./Facts";
 import { FieldExample } from "./Field";
 import { FiguresExample } from "./Figures";
+import { FocusRowExample } from "./FocusRow";
 import { GraphExample } from "./Graph";
 import { GroupExample } from "./Group";
 import { HelpLinkExample } from "./HelpLink";
@@ -27,6 +28,8 @@ import { InlineTextExample } from "./InlineText";
 import { KeyIconExample } from "./KeyIcon";
 import { LinkRowExample } from "./LinkRow";
 import { ListHeadExample } from "./ListHead";
+import { ListRowExample } from "./ListRow";
+import { LogTodayExample } from "./LogToday";
 import { LogoExample } from "./Logo";
 import { MatchMeterExample } from "./MatchMeter";
 import { MenuExample } from "./Menu";
@@ -38,6 +41,7 @@ import { PickListExample } from "./PickList";
 import { PlaceholderExample } from "./Placeholder";
 import { PopoverExample } from "./Popover";
 import { PreviewExample } from "./Preview";
+import { ProjectLineExample } from "./ProjectLine";
 import { SheetExample } from "./Sheet";
 import { SidePanelExample } from "./SidePanel";
 import { SourceChipExample } from "./SourceChip";
@@ -54,10 +58,13 @@ import { TabsExample } from "./Tabs";
 import { TagExample } from "./Tag";
 import { TextFieldExample } from "./TextField";
 import { ThemePickExample } from "./ThemePick";
+import { TileExample } from "./Tile";
 import { ToastExample } from "./Toast";
 import { TooltipExample } from "./Tooltip";
 import { TopBarExample } from "./TopBar";
+import { TopCardExample } from "./TopCard";
 import { TreeExample } from "./Tree";
+import { UsesListExample } from "./UsesList";
 import { ZoomExample } from "./Zoom";
 
 /** The parts shown on /dev/parts, by the canvas's name: a file here for each, all its states as on its "…-states" board. */
@@ -80,6 +87,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   Facts: FactsExample,
   Field: FieldExample,
   Figures: FiguresExample,
+  FocusRow: FocusRowExample,
   Graph: GraphExample,
   Group: GroupExample,
   HelpLink: HelpLinkExample,
@@ -90,6 +98,8 @@ export const EXAMPLES: Record<string, ComponentType> = {
   KeyIcon: KeyIconExample,
   LinkRow: LinkRowExample,
   ListHead: ListHeadExample,
+  ListRow: ListRowExample,
+  LogToday: LogTodayExample,
   Logo: LogoExample,
   MatchMeter: MatchMeterExample,
   Menu: MenuExample,
@@ -101,6 +111,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   Placeholder: PlaceholderExample,
   Popover: PopoverExample,
   Preview: PreviewExample,
+  ProjectLine: ProjectLineExample,
   Sheet: SheetExample,
   SidePanel: SidePanelExample,
   SourceChip: SourceChipExample,
@@ -117,9 +128,12 @@ export const EXAMPLES: Record<string, ComponentType> = {
   Tag: TagExample,
   TextField: TextFieldExample,
   ThemePick: ThemePickExample,
+  Tile: TileExample,
   Toast: ToastExample,
   Tooltip: TooltipExample,
   TopBar: TopBarExample,
+  TopCard: TopCardExample,
   Tree: TreeExample,
+  UsesList: UsesListExample,
   Zoom: ZoomExample,
 };

@@ -3,45 +3,32 @@
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Project } from "@/core/projects/projects";
-import { cx, ui } from "../common/widgets";
+import { ProjectLine } from "../common/ProjectLine";
 import { TopCard } from "../common/Tiles";
+import { formatNumber } from "../kit";
 import { projectHref } from "./projectHref";
-import { percent } from "./progressFormat";
-import s from "./list.module.css";
-import { formatDate, formatNumber, Meter } from "../kit";
-import type { useProgressOf } from "./useProgress";
+import type { ProjectFacts } from "./useProjectFacts";
+import type { ProjectPicture } from "./useProjectPicture";
 
-/** A project in focus (the top card, as My designs' continue card): its name, manufacturer, the bar, the forecast, + today. */
-export function FocusCardView({ p, pic, g, guessDays, hasNeeds, lacks, star, quickLog }: {
+/** A project in focus: what is missing and the days left, how much is stitched, today's crosses and ⋯. */
+export function FocusCardView({ p, pic, facts, done, total, star, action, menu }: {
   p: Project;
-  pic: { src: string | null; photo: boolean };
-  g: ReturnType<typeof useProgressOf>;
-  /** Days left, guessed without a forecast. */
-  guessDays: number | null;
-  /** Its materials are known; how many colours it lacks. */
-  hasNeeds: boolean;
-  lacks: number;
-  /** ★ and today's crosses (connected parts; none to log without Pro). */
+  pic: ProjectPicture;
+  facts: ProjectFacts;
+  done: number;
+  total: number | null;
+  /** ★, the button of today's crosses with its panel (none without Pro), ⋯ (connected parts). */
   star: ReactNode;
-  quickLog: ReactNode;
+  action: ReactNode;
+  menu: ReactNode;
 }) {
   const t = useTranslations("projectsPage");
   const locale = useLocale();
   const n = (x: number) => formatNumber(x, locale);
-  const date = (d: string) => formatDate(d, "day", locale);
-  // the pace, then when it'd be done: short, each kept whole — a narrow card puts the date on a line of its own
-  const line = [g.pace.recent ? t("paceShort", { n: n(Math.round(g.pace.recent)) }) : null, g.forecast ? t("forecastShort", { date: date(g.forecast.day) }) : guessDays !== null ? t("daysLeftShort", { days: guessDays }) : null].filter(Boolean);
   return (
-    <TopCard href={projectHref(p)} src={pic.src} photo={pic.photo} title={p.name} label={t("openProject", { name: p.name })} sub={p.maker} testId="focus-card"
-      corner={star}
-      foot={quickLog}>
-      {g.share !== null && <Meter label={t("progressTitle")} value={Math.round(g.share * 100)} />}
-      <p className={s.focusFigures}>
-        {g.total ? <b>{t("doneOf", { done: n(g.done), total: n(g.total) })}</b> : g.done ? <b>{t("doneN", { done: n(g.done) })}</b> : <span className={ui.hint}>{t("notStarted")}</span>}
-        {g.share !== null && ` · ${percent(g.share, locale)}`}
-      </p>
-      <p className={cx(ui.hint, s.focusLine)} title={g.pace.recent ? t("paceLine", { n: n(Math.round(g.pace.recent)) }) : undefined}>{line.length ? line.map((x) => <span key={x}>{x}</span>) : "\u00a0"}</p>
-      {hasNeeds && lacks > 0 && <p className={s.focusLacks}>{t("lacksN", { n: lacks })}</p>}
-    </TopCard>
+    <TopCard href={projectHref(p)} src={pic.src} photo={pic.photo} title={p.name} label={t("openProject", { name: p.name })} testId="focus-card"
+      line={<ProjectLine cut need={facts.need} rest={[facts.enough, facts.days]} />}
+      share={facts.share} done={total ? t("doneOf", { done: n(done), total: n(total) }) : done ? t("doneN", { done: n(done) }) : t("notStarted")}
+      corner={star} action={action} menu={menu} />
   );
 }
