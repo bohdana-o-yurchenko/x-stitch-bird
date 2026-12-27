@@ -8,10 +8,12 @@ import { SpecialDiagram } from "../common/SpecialDiagram";
 import { cx, ui } from "../common/widgets";
 import { SpecialEditor } from "../dialogs/key-entry/SpecialEditor";
 import { frame } from "../common/pageFrame";
-import { EmptyPanel } from "../threads/EmptyPanel";
+import { EmptyPanel } from "../common/MaterialPanel";
 import s from "./stitches.module.css";
 import { StitchCard } from "./StitchCard";
-import { Button, Check, Tree, TreeFilters } from "../kit";
+import { Button, Tree } from "../kit";
+import { MaterialTile } from "../common/MaterialTile";
+import { QuickFilters } from "../common/QuickFilters";
 import { SearchField } from "../common/SearchField";
 import { listStyles } from "../common/materialsStyles";
 import type { StitchesVM } from "./useStitchesPage";
@@ -29,10 +31,10 @@ export function StitchesView({
         <div className={listStyles.layout}>
           <Tree className={listStyles.brandList} label={t("groups")} testId="stitch-groups"
             filters={
-              <TreeFilters>
-                <Check kind="switch" labelTestId="only-mine" checked={onlyMine} onChange={setOnlyMine} count={mine.filter(used).length}>{tt("onlyMine")}</Check>
-                <Check kind="switch" labelTestId="only-used" checked={onlyUsed} onChange={setOnlyUsed} count={usedCount ?? (onlyUsed ? "…" : "")}>{t("inMyPatterns")}</Check>
-              </TreeFilters>
+              <QuickFilters title={tt("quickFilters")} items={[
+                { id: "only-mine", label: tt("onlyMine"), on: onlyMine, set: setOnlyMine, count: mine.filter(used).length },
+                { id: "only-used", label: t("inMyPatterns"), on: onlyUsed, set: setOnlyUsed, count: usedCount ?? (onlyUsed ? "…" : "") },
+              ]} />
             }
             nodes={[]}>
             <p className={cx(ui.hint, s.note)}>{user ? t("noteAccount") : t("noteBrowser")}</p>
@@ -52,14 +54,8 @@ export function StitchesView({
             <ul className={s.grid} data-testid="stitch-list">
               {shown.map((d) => (
                 <li key={d.id}>
-                  <button type="button" className={cx(s.tile, current?.id === d.id && s.on)} aria-pressed={current?.id === d.id} data-testid="stitch-card" data-special={d.id} onClick={() => pick(d)}>
-                    <span className={s.tileChart}><SpecialDiagram w={d.w} h={d.h} lines={d.lines} room={132} maxCell={56} numbers={false} /></span>
-                    <b className={s.tileName}>
-                      <span className={s.tileNameText} title={name(d)}>{name(d)}</span>
-                      {!isBuiltInSpecial(d.id) && <span className={listStyles.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" />}
-                    </b>
-                    <span className={s.tileInfo}>{t("info", { w: d.w, h: d.h, n: d.lines.length })}</span>
-                  </button>
+                  <MaterialTile picture={<SpecialDiagram w={d.w} h={d.h} lines={d.lines} />} code={name(d)} title={t("info", { w: d.w, h: d.h, n: d.lines.length })}
+                    tag={isBuiltInSpecial(d.id) ? null : { text: t("yours"), testId: "own-mark" }} on={current?.id === d.id} onPick={() => pick(d)} testId="stitch-card" data={{ "data-special": d.id }} />
                 </li>
               ))}
             </ul>

@@ -293,8 +293,9 @@ test("finishing: at once, the set-aside leaves the stash, the piece is used up; 
   await page.getByTestId("celebrate-leftovers").click();
   const dialog = page.getByTestId("leftovers-dialog");
   // only the kit's colour is asked; nothing left yet: nothing to add
-  await expect(dialog.locator("tbody tr")).toHaveCount(1);
-  const kit = dialog.locator("tbody tr").filter({ hasText: "DMC 310" });
+  const kit = dialog.getByTestId("leftovers-rows").locator("> *");
+  await expect(kit).toHaveCount(1);
+  await expect(kit).toContainText("DMC 310");
   await expect(page.getByTestId("leftovers-save")).toBeDisabled();
   await kit.getByTestId("leftovers-left-inc").click();
   await kit.getByTestId("leftovers-left-inc").click();
@@ -373,7 +374,7 @@ test("what to get counts with the materials: ordered is on its way, got is ready
   const strip = page.getByTestId("readiness");
   // the kit's floss and fabric, and the stand
   await expect(strip).toContainText("3 of 5 ready");
-  await expect(strip).toContainText("1 on its way · 1 short");
+  await expect(strip).toContainText("1 on its way, 1 short");
   await page.getByTestId("filter-buy").click();
   await expect(rows(page)).toHaveCount(2);
   await rows(page).nth(0).getByTestId("bought").click();

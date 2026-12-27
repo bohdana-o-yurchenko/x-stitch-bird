@@ -1,18 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Check, Tree, treeFilterClass, TreeFilters, type TreeNode } from "../kit";
+import { QuickFilters, type QuickFilter } from "../common/QuickFilters";
+import { Tree, type TreeNode } from "../kit";
 import { listStyles } from "../common/materialsStyles";
-
-/** A quick filter over every brand ("Only mine", "In my patterns", "My stash"). */
-interface QuickFilter {
-  id: string;
-  label: string;
-  on: boolean;
-  set: (on: boolean) => void;
-  /** How many it holds; "" or "…" while unknown. */
-  count: number | string;
-}
 
 /**
  * The left column of the Floss, Beads and Fabrics pages (SPEC §15.57): the quick filters, then the brands (makers)
@@ -42,9 +33,6 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
   all?: { label: string; count: number };
 }) {
   const t = useTranslations("threadsPage");
-  const filter = (q: QuickFilter, faded = false) => (
-    <Check kind="switch" key={q.id} className={treeFilterClass(faded)} labelTestId={q.id} checked={q.on} onChange={q.set} count={q.count}>{q.label}</Check>
-  );
   const nodes: TreeNode[] = brands.filter(([b, n]) => !filtering || n > 0 || brand === b).map(([b, n]) => {
     const own = tools?.(b);
     const open = brand === b;
@@ -74,8 +62,8 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
       filters={
         <>
           {/* across every brand: which colours the brands below hold */}
-          {quick.length > 0 && <TreeFilters>{quick.map((q) => filter(q))}</TreeFilters>}
-          {stash && <TreeFilters title={stash.title} testId="stash-filters">{stash.items.map((q) => filter(q, q.count === 0 && !q.on))}</TreeFilters>}
+          {quick.length > 0 && <QuickFilters title={t("quickFilters")} items={quick} />}
+          {stash && <QuickFilters title={stash.title} icon="spool" items={stash.items} testId="stash-filters" />}
         </>
       }
     />

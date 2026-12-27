@@ -226,6 +226,74 @@ export function useHoldRepeat(step: (() => boolean) | null) {
   }, [on]);
 }
 
+/** A finger is held this long before it slides, ms: sooner it scrolls the page. */
+const SLIDE_AFTER = 140;
+
+/**
+ * Pressed and slid to a choice, let go to take it. A mouse begins at once, a finger after a moment. `onTap`: let go where it
+ * was pressed, nothing chosen (`onEnd` says whether something was); a keyboard's or a reader's press is a tap too.
+ */
+export function useSlide(handlers: { onStart: (el: HTMLElement) => void; onMove: (x: number, y: number) => void; /** True: it took what it slid to. */ onEnd: () => boolean; onCancel: () => void; onTap: () => void }) {
+  const latest = useRef(handlers);
+  useEffect(() => {
+    latest.current = handlers;
+  });
+  const stop = useRef<(() => void) | null>(null);
+  useEffect(() => () => stop.current?.(), []);
+  return useMemo(() => {
+    const p = { id: null as number | null, x: 0, y: 0, live: false, timer: undefined as ReturnType<typeof setTimeout> | undefined };
+    // the page stays where it is under a finger that slides here
+    const still = (e: TouchEvent) => p.live && e.cancelable && e.preventDefault();
+    const end = () => {
+      clearTimeout(p.timer);
+      Object.assign(p, { id: null, live: false });
+      document.removeEventListener("touchmove", still);
+      stop.current = null;
+    };
+    return {
+      "data-own-touch": "",
+      onPointerDown: (e: PointerEvent<HTMLElement>) => {
+        if (p.id !== null || e.button !== 0) return;
+        const el = e.currentTarget, id = e.pointerId;
+        Object.assign(p, { id, x: e.clientX, y: e.clientY });
+        const start = () => {
+          p.live = true;
+          el.setPointerCapture(id);
+          latest.current.onStart(el);
+        };
+        document.addEventListener("touchmove", still, { passive: false });
+        stop.current = end;
+        if (e.pointerType === "touch") p.timer = setTimeout(() => {
+          buzz();
+          start();
+        }, SLIDE_AFTER);
+        else start();
+      },
+      onPointerMove: (e: PointerEvent<HTMLElement>) => {
+        if (e.pointerId !== p.id) return;
+        if (p.live) latest.current.onMove(e.clientX, e.clientY);
+        else if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > SLOP) end();
+      },
+      onPointerUp: (e: PointerEvent<HTMLElement>) => {
+        if (e.pointerId !== p.id) return;
+        const live = p.live;
+        end();
+        if (!live || !latest.current.onEnd()) latest.current.onTap();
+      },
+      onPointerCancel: (e: PointerEvent<HTMLElement>) => {
+        if (e.pointerId !== p.id) return;
+        end();
+        latest.current.onCancel();
+      },
+      // the pointer's own click has been answered
+      onClick: (e: MouseEvent) => {
+        if (e.detail === 0) latest.current.onTap();
+      },
+      onContextMenu: (e: MouseEvent) => e.preventDefault(),
+    };
+  }, []);
+}
+
 /** Whether the bars are out of the way of what is read (`hidden` of TopBar and BottomNav): `scroller` was scrolled down, and not back up. */
 export function useScrollAway(scroller: RefObject<HTMLElement | null>): boolean {
   const [away, setAway] = useState(false);

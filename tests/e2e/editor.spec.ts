@@ -298,7 +298,7 @@ test("duplicates a key entry without changing the original or shrinking its text
   expect(await text.evaluate((el) => el.getBoundingClientRect().width)).toBe(widthBefore);
   await page.mouse.move(0, 0);
   await expect(actions).toBeHidden();
-  await row.focus();
+  await row.getByRole("button").first().focus();
   await expect(actions).toBeVisible();
   const count = await page.locator("[data-entry]").count();
   const keyLength = await editorState<number>(page, "(ed) => ed.doc.key.length");

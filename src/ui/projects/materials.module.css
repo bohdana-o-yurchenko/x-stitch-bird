@@ -43,6 +43,34 @@
 .link:focus-visible {
   outline: 2px solid var(--accent);
 }
+.state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+.stateActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+/* under a state's words, past its sign */
+.state .note {
+  padding-left: 26px;
+}
+.ready {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+}
+.ready > :first-child {
+  flex: 1;
+  min-width: 0;
+}
 .note a {
   color: inherit;
 }
@@ -133,10 +161,6 @@
 }
 /* shopping rows (SPEC §15.84): fixed columns — nothing moves when a row's state changes; Ordered and Received in one
    place, the menu in a column of its own; − / + real buttons */
-.rowAction {
-  min-width: 96px;
-  justify-content: center;
-}
 /* a project's own base (B42): a setting in each line; what it means under them */
 .baseForm {
   display: flex;

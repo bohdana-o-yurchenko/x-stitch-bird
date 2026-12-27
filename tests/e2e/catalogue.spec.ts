@@ -55,14 +55,15 @@ test("Floss: the whole catalogue with your own among it — Only mine, colour fa
   // equivalents and shades are folded away at first (SPEC §15.79)
   await panel.getByTestId("colour-more-toggle").click();
   await expect(panel.getByTestId("colour-other-brands")).toContainText("403");
-  await expect(panel.getByTestId("colour-other-brands").getByRole("button", { name: /403.*chart/ })).toBeVisible();
+  await expect(panel.getByTestId("colour-other-brands").getByRole("option", { name: /403.*chart/ })).toBeVisible();
   await expect(panel.getByTestId("colour-shades").getByRole("button", { name: "DMC 310", exact: true })).toHaveAttribute("aria-current", "true");
   await expect(panel.getByTestId("colour-patterns")).toContainText("Not in any of my designs yet.");
   // hop to Anchor 403
-  await panel.getByTestId("colour-other-brands").getByRole("button", { name: /403/ }).click();
+  await panel.getByTestId("colour-other-brands").getByRole("option", { name: /403/ }).click();
   await expect(panel.getByRole("heading", { name: "Anchor 403" })).toBeVisible();
   // a catalogue colour can be duplicated into one of your own
-  await panel.getByRole("button", { name: "Duplicate" }).click();
+  await panel.getByTestId("panel-more").click();
+  await page.getByRole("menuitem", { name: "Duplicate" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   // only the list scrolls — the page, the brands and the panel stay put
@@ -209,13 +210,12 @@ test("the Stitches page (SPEC §15.62), laid out as Floss and Beads: built-in on
   await page.goto("/en/stitches");
   const groups = page.getByTestId("stitch-groups"), list = page.getByTestId("stitch-list"), onlyMine = page.getByTestId("only-mine").locator("input");
   await expect(list.getByTestId("stitch-card")).toHaveCount(7);
-  await onlyMine.check();
-  await expect(list.getByTestId("stitch-card")).toHaveCount(0);
+  // none of your own yet: a filter that would show nothing can't be turned on
+  await expect(onlyMine).toBeDisabled();
   // a built-in one in the panel beside the list: large, numbered, its steps; your own made from it
-  await onlyMine.uncheck();
   await list.locator("[data-special='rhodesHeartSmall']").click();
   const view = page.getByTestId("stitch-view");
-  await expect(view).toContainText("3 × 3 cells · 8 stitches");
+  await expect(view).toContainText("3 × 3 cells, 8 stitches");
   await expect(view.getByTestId("special-line")).toHaveCount(8);
   await expect(view.getByTestId("stitch-steps")).toContainText("up 15 → down 16");
   await expect(view.getByTestId("stitch-patterns")).toContainText("Not in any of your designs yet.");
@@ -232,11 +232,13 @@ test("the Stitches page (SPEC §15.62), laid out as Floss and Beads: built-in on
   await expect.poll(async () => (await localRecords<{ name: string }>(page, "special")).map((d) => d.name)).toEqual(["My heart"]);
   await expect(groups).toContainText("Signed out, your own are kept in this browser");
   // deleted with no question: a toast says so, and Undo brings it back
-  await view.getByRole("button", { name: "Delete" }).click();
+  await view.getByTestId("panel-more").click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
   await expect(list.getByTestId("stitch-card")).toHaveCount(0);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(list.getByTestId("stitch-card")).toHaveCount(1);
-  await view.getByRole("button", { name: "Delete" }).click();
+  await view.getByTestId("panel-more").click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
   await expect(list.getByTestId("stitch-card")).toHaveCount(0);
 });
 
@@ -284,7 +286,8 @@ test("a stitch of one's own: drawn and saved from the key form, then changed on 
   await page.goto("/en/stitches");
   await page.getByTestId("only-mine").locator("input").check();
   await page.getByTestId("stitch-list").getByTestId("stitch-card").click();
-  await page.getByTestId("stitch-view").getByRole("button", { name: "Change" }).click();
+  await page.getByTestId("stitch-view").getByTestId("panel-more").click();
+  await page.getByRole("menuitem", { name: "Change" }).click();
   await expect(editor.getByTestId("special-name")).toHaveValue("Slash");
   await click(2, 0);
   await click(0, 2);

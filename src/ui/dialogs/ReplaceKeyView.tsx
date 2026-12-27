@@ -2,10 +2,8 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { KeyGroupHead } from "../common/KeyGroupHead";
 import { KeyIcon } from "../common/KeyIcon";
 import { KeyRow } from "../common/KeyRow";
-import { sideStyles } from "../common/sideStyles";
 import { useFormat } from "../common/useFormat";
 import { Modal, cx, ui } from "../common/widgets";
 import { SearchField } from "../common/SearchField";
@@ -45,9 +43,8 @@ export function EntryListView({ heading, entries, value, onConfirm, testId, empt
   const id = (k: number) => `${testId}-${k}`;
 
   const row = ({ k, slot, title, sub, n, unit }: EntryListVM["groups"][number]["rows"][number]) => (
-    <KeyRow key={k} id={id(k)} role="option" aria-selected={k === value} data-entry={k} className={s.row} on={k === value} onClick={() => pick(k)} onDoubleClick={onConfirm}
-      slot={slot} title={title} sub={sub}
-      amount={n === undefined ? undefined : <>{f.number(n)}<div className={sideStyles.sub}>{t(`unit.${unit}`, { count: n })}</div></>} />
+    <KeyRow key={k} optionId={id(k)} entry={k} on={k === value} onPick={() => pick(k)} onOpen={onConfirm} slot={slot} title={title} sub={sub}
+      count={n === undefined ? undefined : f.number(n)} unit={t(`unit.${unit}`, { count: n ?? 0 })} />
   );
 
   return (
@@ -60,7 +57,7 @@ export function EntryListView({ heading, entries, value, onConfirm, testId, empt
         {groups.map((g) =>
           g.kind === null ? g.rows.map(row) : (
             <section key={g.kind}>
-              <KeyGroupHead label={t(`groups.${g.kind}`)} count={g.rows.length} className={s.groupHead} />
+              <p className={s.groupHead}>{t(`groups.${g.kind}`)} <span>{g.rows.length}</span></p>
               {g.rows.map(row)}
             </section>
           ),

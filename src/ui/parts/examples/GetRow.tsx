@@ -1,0 +1,50 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { CutSelect } from "../../common/CutSelect";
+import { GetRow } from "../../common/GetRow";
+import { Stepper, useDevice, type MenuItem } from "../../kit";
+import { Posed, SampleBoard } from "../StateBoard";
+
+const none = () => {};
+const menu: MenuItem[] = [{ label: "Перейменувати", icon: "edit", onClick: none }, { label: "Прибрати", icon: "trash", danger: true, onClick: none }];
+const buy = { onOrdered: none, onBought: none, onReceived: none, menu };
+const list = (label: string, rows: ReactNode, testId?: string) => <ul aria-label={label} style={{ margin: 0, padding: 0, listStyle: "none" }} data-testid={testId}>{rows}</ul>;
+const RED = { hex: "#C72B3B", code: "DMC 321", title: "Red" }, TURQUOISE = { hex: "#06E3E6", code: "DMC 3846", title: "Light Bright Turquoise" };
+const AIDA = { cloth: true, hex: "#FBFBF8", code: "Zweigart Aida 14 ct", title: "White" }, ANY = { cloth: true, code: "Будь-яка тканина 14 ct", copy: false, title: "", note: <>спершу <a href="#fabric">виберіть тканину</a></> };
+
+const Cut = (p: { value: string; choices: string[]; onChange: (v: string) => void }) => <CutSelect {...p} size={useDevice() === "laptop" ? "md" : "lg"} testId="cut" />;
+function Many() {
+  const [n, setN] = useState(2);
+  return <Stepper wide size={useDevice() === "laptop" ? "md" : "lg"} value={n} min={1} onStep={(d) => setN(n + d)} label="Скільки замовити" labels={{ dec: "Менше", inc: "Більше" }} testId="live-many" />;
+}
+
+export function GetRowExample() {
+  return (
+    <SampleBoard items={[
+      { name: "In Buy: ordered, or bought at once", width: 760, draw: list("Купити", <>
+        <GetRow {...buy} thing={AIDA} need="50 × 55 см" under="треба 30 × 40 см" />
+        <GetRow {...buy} thing={RED} need="2 мотки" under="12 м" testId="live-get" />
+        <GetRow {...buy} thing={{ hex: "#FFBF57", code: "DMC 742", title: "Tangerine Light", note: <>є, але для <a href="#eye">«Волове очко»</a> (№ 3)</> }} need="1 моток" under="5 м" />
+        <GetRow {...buy} thing={{ hex: "#EADFC3", round: true, code: "Mill Hill 00123", title: "Cream" }} need="2 пакети" under="300 бусин" />
+        <GetRow {...buy} thing={{ title: "Рамка 30 × 40" }} />
+      </>) },
+      { name: "Ordered, just bought", width: 760, draw: list("Купити", <>
+        <GetRow {...buy} state="way" thing={TURQUOISE} need="1 моток" under="8 м" testId="live-way" />
+        <GetRow {...buy} state="got" thing={RED} need="2 мотки" under="12 м" />
+      </>) },
+      { name: "The fabric is not chosen yet", width: 760, draw: list("Купити", <GetRow thing={ANY} under="треба 30 × 40 см" />) },
+      { name: "In All: only what it is, one hovered", width: 760, draw: <Posed as={["hover"]} on="li:nth-child(2)">{list("Інше", <>
+        <GetRow view="all" thing={{ title: "Рамка 30 × 40" }} kind="miss" word="бракує" menu={menu} testId="live-all" />
+        <GetRow view="all" thing={{ title: "Шарм «пташка»" }} kind="way" word="в дорозі" menu={menu} />
+        <GetRow view="all" thing={{ title: "Підставка" }} kind="ok" word="Маю" menu={menu} />
+      </>)}</Posed> },
+      { name: "A project that can’t be changed", width: 760, draw: list("Купити", <><GetRow {...buy} read thing={RED} need="2 мотки" under="12 м" testId="live-read" /><GetRow read view="all" thing={{ title: "Рамка 30 × 40" }} kind="miss" word="бракує" menu={menu} /></>) },
+      { name: "The shopping list", width: 960, draw: list("Замовлення", <>
+        <GetRow {...buy} view="order" thing={{ ...RED, mark: "коробка 2" }} kind="miss" word="бракує 12 м" wordNote="для «Лелеки над озером»" amount={<Many />} testId="live-order-row" />
+        <GetRow {...buy} view="order" thing={AIDA} kind="miss" word="бракує 30 × 40 см" amount={<Cut value="35x50" choices={["35x50", "50x70"]} onChange={none} />} />
+        <GetRow {...buy} view="order" state="way" thing={TURQUOISE} kind="way" word="1 моток в дорозі" wordNote="замовлено 22 грудня" />
+      </>) },
+    ]} />
+  );
+}

@@ -2,10 +2,10 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { FAMILIES, FAMILY_HEX, type Family } from "@/core/catalog/colourInfo";
+import type { Family } from "@/core/catalog/colourInfo";
 import { SORTS, VIEWS, type InventorySort, type InventoryView, type Item } from "@/core/catalog/inventoryView";
 import { ListHead, viewSwitchClass } from "../common/ListHead";
-import { cx } from "../common/widgets";
+import { HuePicker } from "../common/HuePicker";
 import { frame } from "../common/pageFrame";
 import { listHelp } from "../help/help";
 import { GoTo } from "../stash/StashManager";
@@ -51,17 +51,7 @@ export function InventoryHeadView({ kind, brand, inSeries, count, shown, stitchi
       </ListHead>
       <div className={listStyles.tools} data-testid="thread-filters">
         <SearchField label={tc(kind === "thread" ? "searchFor.floss" : "searchFor.beads")} title={t(kind === "thread" ? "search" : "searchBeads")} className={listStyles.search} value={query} onChange={(v) => setQuery(v)} testId="thread-search" />
-        <div className={cx(listStyles.families, family && listStyles.picked)} role="group" aria-label={t("families")}>
-          {FAMILIES.map((f) => (
-            <button key={f} type="button" className={cx(listStyles.family, family === f && listStyles.on)} style={{ background: FAMILY_HEX[f] }} title={t(`family_${f}`)} aria-label={t(`family_${f}`)} aria-pressed={family === f} onClick={() => setFamily(family === f ? null : f)} data-family={f} />
-          ))}
-          {family && (
-            <button type="button" className={s.familyName} onClick={() => setFamily(null)} title={t("clearFamily")}>
-              {t(`family_${family}`)}
-              <span aria-hidden>✕</span>
-            </button>
-          )}
-        </div>
+        <HuePicker value={family} onPick={setFamily} />
         <span className={frame.spacer} />
         {/* on a phone the series aren't a branch of the brands: a choice here */}
         {branches.length > 0 && (

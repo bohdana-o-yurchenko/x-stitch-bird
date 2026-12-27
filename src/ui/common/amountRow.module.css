@@ -1,0 +1,56 @@
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 8px 0;
+  box-sizing: border-box;
+}
+.row + .row::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 42px;
+  height: 1px;
+  background: var(--l1);
+}
+.bare + .bare::before {
+  left: 0;
+}
+.what {
+  flex: 1;
+  min-width: 0;
+}
+.colour {
+  max-width: 100%;
+  margin: -4px -8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.colour:hover {
+  background: var(--soft);
+}
+.field {
+  flex: none;
+  width: 116px;
+}
+.price {
+  flex: none;
+  width: 104px;
+}
+.stepper {
+  flex: none;
+  width: 164px;
+}
+.per {
+  flex: none;
+  width: 92px;
+  color: var(--muted);
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .stepper {
+  width: 176px;
+}

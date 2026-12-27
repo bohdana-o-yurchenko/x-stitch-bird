@@ -93,7 +93,7 @@ those audits and SPEC §15.97–15.99.
 | Table | `Table`; colours with amounts: `common/ColourTable` |
 | Brands → series column | `Tree`; on the material pages `MaterialsNav` (`threads/MaterialsNavView`) on top |
 | A colour's sample | `Swatch`; in a table's cell `common/ColourCell`; a key entry `common/KeyIcon`, its row `common/KeyRow` |
-| Amounts and stock | `Stepper` (big − / +), `StockMeter`, `StatusDot`, `SourceChip`; how close a colour is: `MatchMeter` |
+| Amounts and stock | `Stepper` (big − / +), `StockMeter`, `common/StateCell` (in the stash, on its way, missing), `SourceChip`; how close a colour is: `MatchMeter` |
 | Any bar (progress, storage, a download) | `Meter` (`limit` for what may get full, `split` with a legend, `progress` a download) |
 | What one should know about this place | `Notice` (`sm` in a panel, a dialog, a form; `alert` when something was refused); after an action it is a toast |
 | Bought / Ordered / To buy, how many | `common/BuyButtons`, `Stepper` with `common/useBuyStepper`, `common/CutSelect` |

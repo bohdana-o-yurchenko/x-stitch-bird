@@ -6,9 +6,6 @@
   flex-direction: column;
   gap: 18px;
 }
-.finishRows td {
-  vertical-align: middle;
-}
 /* a project just finished (SPEC §15.91): over the page, confetti over everything */
 .celebrate {
   position: fixed;

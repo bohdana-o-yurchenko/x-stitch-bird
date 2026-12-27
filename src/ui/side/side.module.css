@@ -17,17 +17,6 @@
   min-height: 180px;
   border-top: 1px solid var(--line);
 }
-.shortcut {
-  display: inline-block;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--muted);
-  border: 1px solid var(--line2);
-  border-radius: 4px;
-  padding: 0 4px;
-  margin-left: 6px;
-  vertical-align: 1px;
-}
 .empty {
   padding: 24px 16px;
   text-align: center;
@@ -413,6 +402,12 @@
 }
 .prow input[type="number"] {
   max-width: 96px;
+}
+/* a colour to buy: its sample and code */
+.buyColour {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .prowNote {
   color: var(--muted);

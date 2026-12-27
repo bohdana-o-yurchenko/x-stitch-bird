@@ -12,7 +12,8 @@ import { Modal, cx, ui } from "../common/widgets";
 import { StateCell } from "../common/StateCell";
 import { BuyButtons } from "../common/BuyButtons";
 import { CutSelect } from "../common/CutSelect";
-import { CopyCode } from "../common/MaterialPanel";
+import { CopyCode } from "../common/CopyCode";
+import { OrderButton } from "../common/OrderButton";
 import { BaseSwitch, CountSelect, NumberSetting } from "../common/base";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import m from "./materials.module.css";
@@ -93,14 +94,19 @@ export function FabricCardView({ card, canEdit, blankActions }: { card: ReturnTy
           </div>
           <div className={m.need} title={vm.full}>{t("needs")} <b>{vm.size}</b></div>
           {vm.unnamed && <small className={ui.hint}>{t("chooseToSee")}</small>}
-          <StateCell
-            testId="state"
-            lines={vm.ownBlank ? vm.lines.map((l) => ({ ...l, text: <span data-testid="fabric-state">{l.text}</span> })) : vm.lines}
-            sub={vm.note ? (
-              <span title={vm.note.title} data-testid="taken-by">{vm.note.words} <Link href={vm.note.href}>«{vm.note.name}»</Link>{vm.note.place ? ` (№${vm.note.place})` : ""}</span>
-            ) : vm.sub ? <span data-testid={vm.sub.short ? "fabric-short" : undefined}>{vm.sub.text}</span> : undefined}
-            actions={actions ? (
-              <>
+          <div className={m.state} data-testid="state">
+            <div>
+              {vm.lines.map((l) => <StateCell key={l.key} kind={l.dot} testId={vm.ownBlank ? "fabric-state" : undefined}>{l.text}</StateCell>)}
+              {(vm.note || vm.sub) && (
+                <small className={cx(m.under, m.note)}>
+                  {vm.note
+                    ? <span title={vm.note.title} data-testid="taken-by">{vm.note.words} <Link href={vm.note.href}>«{vm.note.name}»</Link>{vm.note.place ? ` (№${vm.note.place})` : ""}</span>
+                    : <span data-testid={vm.sub!.short ? "fabric-short" : undefined}>{vm.sub!.text}</span>}
+                </small>
+              )}
+            </div>
+            {actions && (
+              <div className={m.stateActions}>
                 {vm.piece && (
                   <Select size="sm" className={m.pieceSelect} label={t("piece")} value={vm.piece.value} disabled={vm.piece.disabled} onChange={vm.piece.onChange} testId="project-piece">
                     <option value="">{t("noPiece")}</option>
@@ -108,13 +114,13 @@ export function FabricCardView({ card, canEdit, blankActions }: { card: ReturnTy
                   </Select>
                 )}
                 {vm.cut && <CutSelect label={t("pieceSize")} value={vm.cut.value} choices={vm.cut.choices} onChange={vm.cut.onChange} testId="piece-size" />}
-                <BuyButtons look="state" onBought={vm.bought} onOrdered={vm.order} />
-                {vm.receive && <Button size="sm" busy={vm.receive.busy} onClick={vm.receive.press} testId="fabric-received">{t("received")}</Button>}
+                {vm.bought && vm.order && <BuyButtons size="sm" what={vm.menuName} onBought={vm.bought} onOrdered={vm.order} />}
+                {vm.receive && <OrderButton step="got" size="sm" what={vm.menuName} onPress={vm.receive} testId="fabric-received" />}
                 {vm.unnamed && canEdit && <Button size="sm" variant="primary" onClick={card.choose} testId="choose-fabric">{t("chooseFabric")}</Button>}
                 {vm.ownBlank && blankActions}
-              </>
-            ) : undefined}
-          />
+              </div>
+            )}
+          </div>
         </div>
         <MoreMenu row label={t("moreFor", { name: vm.menuName })} of={vm.menuName} items={vm.menu} testId="project-fabric-menu" />
       </div>

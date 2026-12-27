@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { SearchField } from "./SearchField";
-import { CoverageChip } from "../stash/CoverageChip";
 import type { Coverage } from "../stash/useCoverage";
+import { StateCell } from "./StateCell";
 import { Tile, Tiles, usePreview } from "./Tiles";
 import s from "./patternPicker.module.css";
 
@@ -53,10 +53,13 @@ export function PatternPicker({ lib, items, query, onQuery, picked, onPick, onOp
  */
 function Pick({ lib, p, picked, onPick, onOpen, coverage }: { lib: Library; p: PatternSummary; picked: boolean; onPick: () => void; onOpen: () => void; coverage?: Coverage }) {
   const t = useTranslations("home");
+  const ts = useTranslations("stash");
   const src = usePreview(lib, p);
+  // how many of its colours the stash has free
+  const has = coverage?.all ? ts("coverage", { have: coverage.have, all: coverage.all }) : null;
   return (
     <div onDoubleClick={onOpen}>
-      <Tile onPick={onPick} picked={picked} src={src} hint={t("size", { w: p.w, h: p.h })} title={p.name} label={p.name} sub={coverage?.all ? <CoverageChip c={coverage} /> : <span aria-hidden>{"\u00a0"}</span>} testId="pick-pattern" />
+      <Tile onPick={onPick} picked={picked} src={src} hint={t("size", { w: p.w, h: p.h })} title={p.name} label={p.name} sub={has ? <span title={ts("coverageTitle")} data-testid="coverage">{coverage!.have === coverage!.all ? <StateCell kind="ok">{has}</StateCell> : has}</span> : <span aria-hidden>{"\u00a0"}</span>} testId="pick-pattern" />
     </div>
   );
 }

@@ -20,7 +20,10 @@ const KINDS: readonly [string, PaletteSlot][] = [
   ["Особливий", slot({ t: "special", hex: "#C72B3B", sym: "line:solid", special: { w: 2, h: 2, lines: [{ x1: 0, y1: 0, x2: 2, y2: 2 }, { x1: 0, y1: 2, x2: 2, y2: 0 }, { x1: 1, y1: 0, x2: 1, y2: 2 }, { x1: 0, y1: 1, x2: 2, y2: 1 }] } as never })],
 ];
 
+const icon = (s: PaletteSlot, size: number) => <KeyIconView slot={s} size={size} view={s.t === "combo" ? "color" : "both"} theme={defaultCanvasTheme} fabric="#F7F4EC" />;
+/** A colour's sample in a row of the key. */
+export const keySample = (hex: string, sym: string, ink = "#fff") => icon(slot({ hex, sym, ink }), 36);
+
 export function KeyIconExample() {
-  const icon = (s: PaletteSlot, size: number) => <KeyIconView slot={s} size={size} view={s.t === "combo" ? "color" : "both"} theme={defaultCanvasTheme} fabric="#F7F4EC" />;
   return <SampleBoard items={[...KINDS.map(([name, s]) => ({ name, draw: icon(s, 44) })), { name: "In a row, 30", draw: icon(KINDS[0]![1], 30) }, { name: "Under the chart, 18", draw: icon(KINDS[0]![1], 18) }]} />;
 }

@@ -7,15 +7,12 @@ import { clampSize, fits, sameLine } from "@/core/specials/draw";
 import { BUILT_IN_SPECIALS, cleanSpecialDef, MAX_SPECIAL } from "@/core/specials/specials";
 import type { SpecialDraft } from "@/editor/actions/specials";
 import { cx, Modal, ui } from "../../common/widgets";
-import { SpecialDiagram, arrowHead, diagramScale, threadWidth } from "../../common/SpecialDiagram";
+import { SpecialDiagram, diagramScale } from "../../common/SpecialDiagram";
 import s from "./keyEntry.module.css";
 import { Button, Field, IconButton, ModalClose, ModalFoot, NumberField, Select, TextField } from "../../kit";
 import { NAME } from "@/core/text/limits";
 
 type Pt = { x: number; y: number };
-
-/** The stage's square, px: every stitch drawn as large as fits in it, a cell at most MAX_CELL (common/SpecialDiagram). */
-const STAGE = 400, MAX_CELL = 400;
 
 const move = <T,>(list: T[], from: number, to: number) => {
   const out = [...list], [x] = out.splice(from, 1);
@@ -61,7 +58,7 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
   /** While playing: how many stitches are sewn so far. */
   const [shown, setShown] = useState<number | null>(null);
   const area = useRef<SVGSVGElement>(null);
-  const { cell, pad: PAD } = diagramScale(w, h, STAGE, MAX_CELL);
+  const { cell, pad: PAD, W } = diagramScale(w, h, "xl");
   const X = (v: number) => PAD + v * cell, Y = X;
 
   const remove = (i: number) => {
@@ -104,7 +101,8 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
 
   /** The half-grid point nearest the pointer, inside the block. */
   const point = (e: React.PointerEvent): Pt => {
-    const r = area.current!.getBoundingClientRect(), snap = (px: number, max: number) => Math.max(0, Math.min(max, Math.round(((px - PAD) / cell) * 2) / 2));
+    // a narrow place draws it smaller
+    const r = area.current!.getBoundingClientRect(), by = W / r.width, snap = (px: number, max: number) => Math.max(0, Math.min(max, Math.round(((px * by - PAD) / cell) * 2) / 2));
     return { x: snap(e.clientX - r.left, w), y: snap(e.clientY - r.top, h) };
   };
   /**
@@ -217,7 +215,7 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
                 {/* one stitch at a time, as it's sewn: a click where the needle comes up, a click where it goes down (or a
                     drag from one to the other) — then the next starts afresh wherever; Esc or a right-click lets go of a
                     stitch begun */}
-                <SpecialDiagram w={w} h={h} lines={visible} room={STAGE} maxCell={MAX_CELL} lit={(i) => i === sel || i === hot} svgRef={area} data-testid="special-area" data-drawing={chain ? "" : undefined}
+                <SpecialDiagram w={w} h={h} lines={visible} size="xl" lit={(i) => i === sel || i === hot} svgRef={area} draft={chain && { x1: chain.x, y1: chain.y, x2: (hover ?? chain).x, y2: (hover ?? chain).y }} data-testid="special-area" data-drawing={chain ? "" : undefined}
                   onPointerDown={(e) => {
                     if (e.button === 2) return;
                     e.currentTarget.setPointerCapture(e.pointerId);
@@ -251,19 +249,7 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
                     e.preventDefault();
                     moveChain(null);
                   }}>
-                  {/* the stitch being made, as a stitch: a thread's thickness, dashed, an arrowhead to where it would go
-                      down — in the gradient's deep colour, which every theme (310 too) keeps clear on the paper */}
-                  {chain && hover && (hover.x !== chain.x || hover.y !== chain.y) && (() => {
-                    const width = threadWidth(cell), a = arrowHead(X(chain.x), Y(chain.y), X(hover.x), Y(hover.y), width);
-                    return (
-                      <g className={s.specialPending} data-testid="special-pending">
-                        <line x1={X(chain.x)} y1={Y(chain.y)} x2={a.end.x} y2={a.end.y} strokeWidth={width} strokeDasharray={`${width * 1.6} ${width * 1.2}`} />
-                        <polygon points={a.points} />
-                      </g>
-                    );
-                  })()}
-                  {chain && <circle className={s.specialChainEnd} cx={X(chain.x)} cy={Y(chain.y)} r={Math.max(5, threadWidth(cell) * 0.8)} />}
-                  {hover && <circle className={s.specialHover} cx={X(hover.x)} cy={Y(hover.y)} r={Math.max(6, threadWidth(cell) * 1.2)} />}
+                  {hover && <circle className={s.specialHover} cx={X(hover.x)} cy={Y(hover.y)} r={7} />}
                 </SpecialDiagram>
               </div>
               <ul className={s.edHints}>

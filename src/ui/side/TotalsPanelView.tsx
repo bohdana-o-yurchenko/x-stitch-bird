@@ -1,17 +1,17 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { brandCode } from "@/core/catalog/catalog";
 import { LIMITS } from "@/core/calculator/fabric";
 import { shownMetres } from "@/core/calculator/skeins";
 import type { ShoppingList } from "@/core/calculator/types";
 import { NumberSetting } from "../common/base";
-import { ColourTable } from "../common/ColourTable";
 import { sideStyles } from "../common/sideStyles";
 import { TimeSpent } from "../common/TimeSpent";
 import { useFormat } from "../common/useFormat";
 import { cx } from "../common/widgets";
-import { AsyncView, Disclosure, Waiting } from "../kit";
+import { AsyncView, Disclosure, numClass, Swatch, Table, Waiting } from "../kit";
 import { Section } from "./Section";
 import s from "./side.module.css";
 import type { TotalsPanelVM } from "./useTotalsPanel";
@@ -50,21 +50,35 @@ export function TotalsPanelView({ totals, list, stale, set, entries, setEase, se
   );
 }
 
+/** The colours to buy: the sample and code, then the numbers, and a line of sums. */
+function BuyTable({ head, rows, foot, testId }: { head: string[]; rows: { key: string; hex: string; label: string; name: string; round: boolean; cells: ReactNode[] }[]; foot?: ReactNode[]; testId: string }) {
+  return (
+    <Table density="sm" testId={testId} foot={foot} columns={head.map((label) => ({ label }))}>
+      {rows.map((r) => (
+        <tr key={r.key}>
+          <td><span className={s.buyColour} title={`${r.label} · ${r.name}`}><Swatch size="sm" hex={r.hex} round={r.round} />{r.label}</span></td>
+          {r.cells.map((c, i) => <td key={i} className={numClass}>{c}</td>)}
+        </tr>
+      ))}
+    </Table>
+  );
+}
+
 function BuyTables({ list, stale }: { list: ShoppingList; stale: boolean }) {
   const f = useFormat();
   const t = useTranslations("totals");
   const metres = (n: number) => f.number(shownMetres(n));
-  const colour = (item: ShoppingList["threads"][number]["item"]) => ({ key: item.id, hex: item.hex, label: brandCode(item), title: item.name, round: item.kind === "bead" });
+  const colour = (item: ShoppingList["threads"][number]["item"]) => ({ key: item.id, hex: item.hex, label: brandCode(item), name: item.name, round: item.kind === "bead" });
   if (!list.threads.length && !list.beads.length) return <p className={s.prowNote} style={{ margin: 0 }}>{t("none")}</p>;
   return (
     <div className={cx(stale && s.buyStale)} data-testid="to-buy" aria-busy={stale}>
       {list.threads.length > 0 && (
-        <ColourTable testId="buy-threads" head={[t("floss"), t("stitches"), t("metres"), t("skeins")]}
+        <BuyTable testId="buy-threads" head={[t("floss"), t("stitches"), t("metres"), t("skeins")]}
           rows={list.threads.map((l) => ({ ...colour(l.item), cells: [f.number(l.stitches), metres(l.metres), <b key="s">{l.skeins}</b>] }))}
           foot={[t("threadCount", { n: list.threads.length }), "", metres(list.threads.reduce((a, l) => a + l.metres, 0)), <b key="s">{list.threads.reduce((a, l) => a + l.skeins, 0)}</b>]} />
       )}
       {list.beads.length > 0 && (
-        <ColourTable testId="buy-beads" head={[t("beadsHead"), t("beadCount"), t("packs")]}
+        <BuyTable testId="buy-beads" head={[t("beadsHead"), t("beadCount"), t("packs")]}
           rows={list.beads.map((l) => ({ ...colour(l.item), cells: [f.number(l.beads), l.packs ? <b key="p">{l.packs}</b> : <span key="p" title={t("byWeight")}>—</span>] }))} />
       )}
     </div>

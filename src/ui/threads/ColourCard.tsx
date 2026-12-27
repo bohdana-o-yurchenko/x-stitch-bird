@@ -1,17 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
+import { shownName } from "@/core/labels/colourLabel";
 import type { PatternSummary } from "@/editor/types";
 import { BEAD_CATALOGUES, THREAD_CATALOGUES, familyOf, flossFor, inOtherBrands, seriesOf, shades, similar as similarIn, type Match } from "@/core/catalog/colourInfo";
-import { copyText } from "@/platform/files";
-import { cx } from "../common/widgets";
 import type { Item } from "@/core/catalog/inventoryView";
-import { CopyCode, MaterialPanel, MaterialMore } from "../common/MaterialPanel";
+import { MaterialPanel, MaterialMore } from "../common/MaterialPanel";
 import { UsesList } from "../common/UsesList";
-import { Button } from "../kit";
-import { panelStyles } from "../common/materialsStyles";
 import { ColourFactsView, ColourMoreView } from "./ColourPanelView";
 
 /**
@@ -41,29 +37,23 @@ export function ColourCard({ item, sheet, pool, uses, preview, onPick, onClose, 
 }) {
   const t = useTranslations("threadsPage");
   const e = item.entry, bead = e.kind === "bead";
-  /** The colour just copied (its hex): said on the button till another colour shows. */
-  const [copied, setCopied] = useState<string | null>(null);
 
   const others: Match[] = bead ? [flossFor(e), ...inOtherBrands(e, BEAD_CATALOGUES)].filter((m): m is Match => !!m) : inOtherBrands(e, THREAD_CATALOGUES);
   const similar = similarIn(e, pool);
   const ladder = shades(e, pool);
   const patterns = uses?.get(e.id) ?? [];
   const series = bead ? seriesOf(e) : null;
-  const facts = [t(`family_${familyOf(e)}`), series, e.pack ? t("perPack", { n: e.pack }) : null, `RGB ${e.rgb.join(", ")}`].filter(Boolean).join(" · ");
+  const facts = [t(`family_${familyOf(e)}`), series, e.pack ? t("perPack", { n: e.pack }) : null].filter(Boolean).join(", ");
 
   return (
     <MaterialPanel sheet={sheet} label={`${e.brand} ${e.code}`} bodyKey={e.id} onClose={onClose} testId="colour-panel"
-      swatch={<div className={cx(panelStyles.swatch, bead && panelStyles.round)} style={{ background: e.hex }} />}
-      title={<>
-        <CopyCode text={`${e.brand} ${e.code}`} />
-        {item.own && <span className={panelStyles.yours}>{t("yours")}</span>}
-      </>}
-      facts={<ColourFactsView e={e} facts={facts} copied={copied === e.id} onCopyHex={() => void copyText(e.hex).then((ok) => setCopied(ok ? e.id : null))} />}
-      actions={<>
-        {onEdit && <Button size="sm" onClick={onEdit}>{t("change")}</Button>}
-        <Button size="sm" onClick={onDuplicate}>{t("duplicate")}</Button>
-        {onDelete && <Button size="sm" className={panelStyles.delete} onClick={onDelete}>{t("delete")}</Button>}
-      </>}
+      hex={e.hex} code={`${e.brand} ${e.code}`} name={shownName(e) ? e.name : null} facts={<ColourFactsView e={e} facts={facts} />}
+      tags={item.own ? [{ text: t("yours") }] : []}
+      menu={[
+        ...(onEdit ? [{ id: "edit", label: t("change"), icon: "edit" as const, onClick: onEdit }] : []),
+        { id: "copy", label: t("duplicate"), icon: "duplicate", onClick: onDuplicate },
+        ...(onDelete ? [{ id: "delete", label: t("delete"), icon: "trash" as const, danger: true, onClick: onDelete }] : []),
+      ]}
       stash={extra}
       more={(others.length > 0 || ladder.length > 1 || similar.close.length > 0 || similar.alone) && (
         <MaterialMore title={t("moreAbout")} testId="colour-more">

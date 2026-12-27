@@ -1,0 +1,166 @@
+/* An entry of the key (KeyRow.tsx) */
+.row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: var(--radius);
+}
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 1px 0;
+  z-index: -1;
+  border-radius: var(--radius);
+  background: var(--soft);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.row:hover::before,
+.row:focus-within::before {
+  opacity: 0.75;
+}
+.row.on::before {
+  background: var(--sel);
+  opacity: 1;
+}
+/* a line to the next one, from its words: none beside a tint */
+.row::after {
+  content: "";
+  position: absolute;
+  inset: auto 56px 0;
+  height: 1px;
+  background: var(--l1);
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.row:hover::after,
+.row.on::after,
+.row:last-child::after,
+.row:has(+ .row:hover)::after,
+.row:has(+ .row.on)::after {
+  opacity: 0;
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  font: var(--type-body);
+  text-align: left;
+  cursor: pointer;
+}
+.main:focus-visible {
+  outline: none;
+}
+.row:has(> .main:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* chosen while the tool draws with none (Autofill): still marked, clearly at rest */
+.idle > * {
+  opacity: 0.55;
+}
+.row.idle::before {
+  opacity: 0.4;
+}
+.words {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  row-gap: 2px;
+  line-height: 1.25;
+}
+.code,
+.name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.code {
+  font-weight: 600;
+}
+.name {
+  color: var(--muted);
+  font: var(--type-note);
+}
+.cut,
+.rest {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.number {
+  flex: none;
+}
+.after,
+.rest {
+  margin-left: 4px;
+}
+/* the name gives way first */
+.name .cut {
+  flex-shrink: 1000;
+}
+.key {
+  flex: none;
+  min-width: 17px;
+  box-sizing: border-box;
+  margin-left: 8px;
+  padding: 0 4px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px var(--mid);
+  color: var(--muted);
+  font: var(--type-note);
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
+}
+.count {
+  flex: none;
+  min-width: 44px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  text-align: right;
+}
+.count small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font: var(--type-note);
+}
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* over the count: the words keep their place and fade under the buttons, nothing moves */
+.actions {
+  position: absolute;
+  inset: 0 6px 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.row:hover > .actions,
+.row:has(:focus-visible) > .actions {
+  opacity: 1;
+  visibility: visible;
+}
+.has:hover > .main,
+.has:has(:focus-visible) > .main {
+  mask-image: linear-gradient(to left, transparent 102px, #000 118px);
+}

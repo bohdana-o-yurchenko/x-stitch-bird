@@ -33,10 +33,15 @@
  },
  "rawButtons": {
   "account/SignInDialog.tsx": 2,
+  "common/AmountRow.tsx": 1,
+  "common/ColourTable.tsx": 1,
+  "common/CopyCode.tsx": 1,
   "common/Group.tsx": 1,
+  "common/HuePicker.tsx": 1,
   "common/InlineText.tsx": 2,
+  "common/KeyRow.tsx": 1,
   "common/LinkRow.tsx": 1,
-  "common/MaterialPanel.tsx": 1,
+  "common/MaterialTile.tsx": 1,
   "common/Tiles.tsx": 1,
   "dialogs/PdfPageView.tsx": 1,
   "dialogs/PrintView.tsx": 1,
@@ -46,10 +51,7 @@
   "dialogs/key-entry/SymbolPicker.tsx": 1,
   "dialogs/pdf-chart/KeyStep.tsx": 2,
   "dialogs/pdf-chart/ThreadSearch.tsx": 1,
-  "fabrics/FabricHeadView.tsx": 1,
-  "fabrics/FabricPanelView.tsx": 1,
   "guide/GuideTourView.tsx": 1,
-  "projects/ColourRows.tsx": 1,
   "projects/ColourTableView.tsx": 2,
   "projects/NewProjectDialog.tsx": 1,
   "projects/ProjectGroupsView.tsx": 1,
@@ -62,12 +64,12 @@
   "side/KeyPanelView.tsx": 1,
   "side/SidePanelView.tsx": 2,
   "stage/StageControlsView.tsx": 3,
+  "stash/AmountKnob.tsx": 1,
   "stash/StashControlsView.tsx": 1,
+  "stash/StockRow.tsx": 2,
   "stash/StockRowView.tsx": 2,
   "status/StatusBarView.tsx": 2,
-  "stitches/StitchesView.tsx": 1,
-  "threads/ColourPanelView.tsx": 3,
-  "threads/InventoryHeadView.tsx": 2,
+  "threads/ColourPanelView.tsx": 1,
   "threads/PresetsView.tsx": 2,
   "threads/ThreadListView.tsx": 2
  },
@@ -104,7 +106,7 @@
  },
  "long": {
   "common/useSync.ts": 257,
-  "dialogs/key-entry/SpecialEditor.tsx": 278,
-  "stash/StashSectionView.tsx": 279
+  "dialogs/key-entry/SpecialEditor.tsx": 264,
+  "stash/StashSectionView.tsx": 278
  }
 }

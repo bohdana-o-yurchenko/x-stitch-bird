@@ -1939,8 +1939,8 @@ one), your threads and beads as swatches on the right; **+ Thread**, **+ Bead**,
 deletes it (asks). Signed out the page explains and invites to sign in. In the editor, signed in, the picker lists
 the inventory's threads in their brand's tab, its brands under **+ Brand**; a picked one is copied into the pattern.
 **Duplicate** (2026-11-23): any thread or bead in the picker — built-in (DMC, Anchor, Mill Hill, Preciosa …) or your
-own — has ⧉ on its row (shown while pointing at it); on the Threads / Beads pages each of yours has ⧉ in its corner and
-**Duplicate** in its dialog. It opens the add form for one of your own with the same brand, name and colour and an
+own — has ⧉ on its row (shown while pointing at it); on the Threads / Beads pages the panel's ⋯ has it, and
+its dialog (**Duplicate**). It opens the add form for one of your own with the same brand, name and colour and an
 empty code to type (in a numbered organizer: the next free number); nothing is added until it's saved.
 
 ### 15.29 Free software: AGPL-3.0-or-later (2026-11-17)
@@ -2599,10 +2599,10 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
 - **Tools**: the title (brand · series) with how many, the view and + Floss / + Bead; under it search, families, sort.
 - **Scrolling**: from 720 px the page itself doesn't scroll — the brands, the list and the panel each scroll on
   their own, so nothing beside the list moves while it scrolls.
-- **Any colour can be duplicated** (⧉, or in its panel) into one of your own; your own are changed or deleted.
+- **Any colour can be duplicated** into one of your own; your own are changed or deleted: all in the **⋯** of its panel.
 - **A colour's panel**: from 1100 px wide a column of its own beside the list, always there and not closable (the
   page is wider then) — nothing covers the list or moves; it shows the colour looked at last (kept in this browser),
-  else the list's first; another colour fades in. Narrower, a sheet from the bottom that closes (✕, Esc). The arrow
+  else the list's first; another colour fades in. Narrower, it slides in over the list at the right and closes (✕, Esc); on touch a sheet from the bottom. The arrow
   keys move the pick round the grid: swatch, brand and number, name,
   hex (click copies), family, series and pack size, RGB · **In other brands** (floss: one per brand; beads: DMC floss
   and the other bead brand) — from the maker's conversion chart (the catalogues' DMC equivalents) marked *chart*, else

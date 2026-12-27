@@ -1,0 +1,103 @@
+/* A thing to get (GetRow.tsx); the row's tint and line: materialRow.module.css */
+.buy,
+.all,
+.order {
+  display: grid;
+  align-items: center;
+  gap: 0 16px;
+  min-height: 60px;
+  padding: 10px 12px;
+}
+.buy {
+  --te: 12px;
+  grid-template-columns: minmax(0, 1fr) 124px 276px;
+}
+.all {
+  grid-template-columns: 40px minmax(0, 1fr) 100px 140px minmax(0, 1.15fr) 40px;
+}
+.order {
+  --tx: 64px;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.6fr) 112px 160px 40px;
+  gap: 0 12px;
+  min-height: 72px;
+  padding: 10px 8px 10px 12px;
+}
+.order[data-cloth] {
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.6fr) 132px 160px 40px;
+}
+/* just bought: quiet till it leaves the list */
+.got,
+.got * {
+  color: var(--muted);
+}
+.name {
+  grid-column: 2 / 5;
+}
+.name,
+.grow > b {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.end {
+  display: flex;
+  justify-content: flex-end;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.touch {
+  --tx: 54px;
+  --te: 0px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  min-height: 72px;
+  padding: 12px 0;
+}
+.touch.all {
+  flex-wrap: nowrap;
+  min-height: 64px;
+  padding: 10px 0;
+}
+.touch.order {
+  --tx: 0px;
+  display: block;
+  padding: 12px 0 16px;
+}
+.touch .line {
+  gap: 12px;
+}
+.under {
+  display: block;
+  margin-top: 4px;
+}
+.need {
+  display: block;
+}
+.need b {
+  color: var(--ink);
+  font: var(--type-body);
+  font-weight: 600;
+}
+.whole {
+  flex: 0 0 100%;
+}
+.said {
+  padding: 6px 0 0 36px;
+}
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+}
+.next > * {
+  flex: 1 1 160px;
+}

@@ -5,8 +5,9 @@ import { Link } from "@/i18n/navigation";
 import { ColourCell } from "../common/ColourCell";
 import { StateCell } from "../common/StateCell";
 import { cx } from "../common/widgets";
-import { Button, MoreMenu, SourceChip, Stepper, Table } from "../kit";
+import { MoreMenu, SourceChip, Stepper, Table } from "../kit";
 import { BuyButtons } from "../common/BuyButtons";
+import { OrderButton } from "../common/OrderButton";
 import s from "./materials.module.css";
 import type { ColourTableVM, MaterialRow } from "./useColourTable";
 
@@ -16,7 +17,7 @@ function Row({ r, kind }: { r: MaterialRow; kind: "floss" | "beads" }) {
   return (
     <tr className={cx(r.flash && s.flash)} data-testid={`row-${kind}`}>
       <td>
-        <ColourCell hex={r.hex} label={r.label} copy={r.label} name={r.name} round={r.round} large stacked note={r.insteadOf && (
+        <ColourCell hex={r.hex} label={r.label} copy={r.label} name={r.name} round={r.round} note={r.insteadOf && (
           <span data-testid="sub-chip">
             {t("insteadOf")} <s>{r.insteadOf.code}</s>
             {r.insteadOf.undo && <> · <button type="button" className={s.link} onClick={r.insteadOf.undo}>{t("undoSwap")}</button></>}
@@ -32,22 +33,27 @@ function Row({ r, kind }: { r: MaterialRow; kind: "floss" | "beads" }) {
         {r.from.sub && <small className={s.under}>{r.from.sub}</small>}
       </td>
       <td>
-        <StateCell
-          testId="state"
-          lines={r.lines}
-          sub={r.note ? (
-            <span className={s.note} title={r.note.title} data-testid="taken-by">
-              {r.note.words} <Link href={r.note.href}>«{r.note.name}»</Link>{r.note.place ? ` (№${r.note.place})` : ""}{r.note.more > 0 ? ` +${r.note.more}` : ""}
-            </span>
-          ) : r.orders}
-          actions={actions ? (
-            <>
+        <div className={s.state} data-testid="state">
+          <div>
+            {r.lines.map((l) => <StateCell key={l.key} kind={l.dot} title={l.title}>{l.text}</StateCell>)}
+            {(r.note || r.orders) && (
+              <small className={cx(s.under, s.note)}>
+                {r.note ? (
+                  <span title={r.note.title} data-testid="taken-by">
+                    {r.note.words} <Link href={r.note.href}>«{r.note.name}»</Link>{r.note.place ? ` (№${r.note.place})` : ""}{r.note.more > 0 ? ` +${r.note.more}` : ""}
+                  </span>
+                ) : r.orders}
+              </small>
+            )}
+          </div>
+          {actions && (
+            <div className={s.stateActions}>
               {r.stepper && <Stepper size="sm" {...r.stepper} />}
-              <BuyButtons look="state" onBought={r.bought} onOrdered={r.order} />
-              {r.receive && <Button size="sm" busy={r.receive.busy} onClick={r.receive.press} testId="received">{t("received")}</Button>}
-            </>
-          ) : undefined}
-        />
+              {r.bought && r.order && <BuyButtons size="sm" what={r.label} onBought={r.bought} onOrdered={r.order} />}
+              {r.receive && <OrderButton step="got" size="sm" what={r.label} onPress={r.receive} />}
+            </div>
+          )}
+        </div>
         <MoreMenu row label={t("moreFor", { name: r.label })} of={r.label} items={r.menu} />
       </td>
     </tr>

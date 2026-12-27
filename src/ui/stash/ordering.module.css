@@ -51,28 +51,17 @@ section:first-child .head {
 }
 .status {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.words {
-  display: flex;
   flex-direction: column;
   min-width: 0;
-  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
 }
-.words b {
-  font-size: 13.5px;
-}
-.words small {
+.status small {
   overflow: hidden;
+  padding-left: 26px;
   color: var(--muted);
-  font-size: 12px;
+  font: var(--type-note);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.spare {
-  color: var(--meter);
 }
 .actions {
   display: flex;
@@ -80,11 +69,6 @@ section:first-child .head {
   justify-content: flex-end;
   gap: 8px;
   white-space: nowrap;
-}
-/* the same width busy, pressed or done: nothing beside it moves */
-.order {
-  justify-content: center;
-  min-width: 100px;
 }
 .foot {
   display: flex;

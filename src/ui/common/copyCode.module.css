@@ -1,0 +1,65 @@
+/* A code that copies itself (CopyCode.tsx) */
+.copy {
+  position: relative;
+  display: inline-grid;
+  margin: -3px -5px;
+  padding: 3px 5px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.copy:hover {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.copy:active {
+  background: color-mix(in srgb, var(--ink) 17%, transparent);
+}
+.last {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.last > svg {
+  color: var(--muted);
+}
+.copy:is(:hover, :focus-visible) .last > svg {
+  color: var(--ink);
+}
+.title {
+  margin: -4px -8px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  text-wrap: balance;
+}
+.title .last {
+  gap: 8px;
+}
+.row .last > svg {
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+[data-row]:hover .row .last > svg,
+.row:focus-visible .last > svg,
+:global(html:is([data-form="phone"], [data-form="tablet"])) .row .last > svg {
+  opacity: 1;
+}
+/* after what stands beside the code (a note's sign) */
+:global(html[data-form="laptop"]) .past .last > svg {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 24px);
+  margin-top: -8px;
+}
+/* a thumb's place round it */
+:global(html:is([data-form="phone"], [data-form="tablet"])) .copy::after {
+  content: "";
+  position: absolute;
+  inset: -11px -10px;
+}

@@ -1,15 +1,116 @@
-/* A material's panel (`MaterialPanel.tsx`): a code that copies itself, and what's folded under one line. */
-/* a code: copied when clicked */
-.copyCode {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+/* What is chosen in a list of materials (MaterialPanel.tsx) */
+.body {
+  composes: fadeIn from "../kit/motion.module.css";
 }
-.copyCode:hover {
-  color: var(--accent);
+/* over the list: to the window's right side; a very narrow window has it whole */
+.over.over {
+  right: calc(-1 * 20px);
 }
-/* what's good to know, folded (SPEC §15.79): one line, a slide open */
+@media (max-width: 720px) {
+  .over.over {
+    position: fixed;
+    right: 0;
+  }
+}
+/* a ground goes 12 px past the words on the window's side, in a sheet on both (PanelPart): the sample, the stash */
+.sample,
+.picture,
+.ground {
+  margin-inline: var(--block-out);
+  border-radius: var(--radius-ground);
+}
+.sample {
+  height: 124px;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.low {
+  height: 96px;
+}
+.none + .name {
+  margin-top: 16px;
+}
+.none {
+  background: var(--fill);
+  box-shadow: none;
+}
+.round {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto;
+  border-radius: 50%;
+}
+.picture {
+  display: grid;
+  place-items: center;
+  background: var(--fill);
+}
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+}
+.words {
+  flex: 1;
+  min-width: 0;
+}
+.head h2 {
+  margin: 0;
+  font: var(--type-chosen);
+  letter-spacing: var(--track-chosen);
+  overflow-wrap: anywhere;
+}
+.tools {
+  flex: none;
+  display: flex;
+  margin: -4px -10px 0 0;
+}
+.name,
+.facts {
+  margin: 0;
+}
+.facts {
+  color: var(--muted);
+  font: var(--type-note);
+}
+.facts button {
+  color: var(--ink);
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+}
+.act {
+  margin-top: 12px;
+}
+.ground {
+  display: grid;
+  gap: 16px;
+  padding: 12px 12px 14px;
+  background: var(--fill);
+  --field: var(--bg);
+  --on-ground: color-mix(in srgb, var(--ink) 7%, var(--surface2));
+}
+/* its stash isn't here (yet) */
+.ground:empty {
+  display: none;
+}
+/* in a panel a section's title is of the words' size */
+.uses h3 {
+  font: var(--type-body);
+  font-weight: 600;
+}
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding-top: 8px;
+}
+.group {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font: var(--type-note);
+}

@@ -11,6 +11,7 @@ import { projectStyles as shared } from "../common/projectStyles";
 import s from "./materials.module.css";
 import { Button, Card, Field, NumberField, Placeholder } from "../kit";
 import { ColourRows } from "./ColourRows";
+import { HelpLink } from "../common/HelpLink";
 import { ReadinessStrip } from "../common/ReadinessStrip";
 import type { useMaterials } from "./useMaterials";
 
@@ -49,9 +50,12 @@ export function MaterialsView({ pp, canEdit, m, fabricLine, renderTable, extras,
   return (
     <div>
       {m.strip && (
-        <ReadinessStrip r={m.readiness} filter={m.filter} onFilter={m.setFilter} compact={m.mode === "stitch"}
-          action={onKitted ? <Button variant="primary" size="sm" onClick={onKitted} title={t("kittedHint")} testId="mark-kitted">{t("markKitted")}</Button>
-            : onStart ? <Button variant="primary" size="sm" onClick={onStart} testId="start-stitching">{t("startStitching")}</Button> : null} />
+        <div className={s.ready} data-testid="readiness">
+          <ReadinessStrip r={m.readiness} filter={m.filter} onFilter={m.setFilter} />
+          <HelpLink to="project#readiness" />
+          {onKitted ? <Button variant="primary" onClick={onKitted} title={t("kittedHint")} testId="mark-kitted">{t("markKitted")}</Button>
+            : onStart ? <Button variant="primary" onClick={onStart} testId="start-stitching">{t("startStitching")}</Button> : null}
+        </div>
       )}
       {buying && p.status === "wish" && <p className={s.wishNote} data-testid="wish-note">{t("wishBuyHint")}</p>}
       <div className={s.materials}>

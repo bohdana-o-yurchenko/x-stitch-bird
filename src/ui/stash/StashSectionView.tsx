@@ -16,7 +16,6 @@ import c from "./stashControls.module.css";
 import { Button, Icon, IconButton, Select, TextArea, TextField, Waiting } from "../kit";
 import { Capsule, type CapsuleOption } from "./StashControlsView";
 import type { useFabricPieces } from "./useStashSection";
-import { panelStyles } from "../common/materialsStyles";
 import type { ProjectPicture } from "../projects/useProjectPicture";
 
 /**
@@ -25,8 +24,8 @@ import type { ProjectPicture } from "../projects/useProjectPicture";
 export function StashSectionView({ waiting, canEdit, items, failed, onRetry, body, note, booked, buy }: { /** Whether it's theirs isn't known yet: its place is kept, nothing in it answers. */ waiting: boolean; canEdit: boolean; items: unknown; failed: boolean; onRetry: () => void; body: ReactNode; /** The colour's or fabric's note. */ note: ReactNode; booked: ReactNode; buy: ReactNode }) {
   const t = useTranslations("stash");
   return (
-    <section className={cx(panelStyles.section, s.section)} inert={waiting || undefined} data-testid="stash-section">
-      <h3>{t("title")}</h3>
+    <section className={s.section} inert={waiting || undefined} data-testid="stash-section">
+      <h3 className={s.sectionTitle}><Icon name="spool" />{t("title")}</h3>
       <Async data={items} failed={failed} onRetry={onRetry} errorTitle={t("unreachable")} waiting={<Waiting size="sm" height={72} />}>
         {() => body}
       </Async>

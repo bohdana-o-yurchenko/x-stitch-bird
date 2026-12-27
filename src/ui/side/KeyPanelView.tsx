@@ -6,7 +6,7 @@ import { HelpLink } from "../common/HelpLink";
 import { KeyRow } from "../common/KeyRow";
 import { sideStyles } from "../common/sideStyles";
 import { useFormat } from "../common/useFormat";
-import { DeleteButton, cx, ui } from "../common/widgets";
+import { cx, ui } from "../common/widgets";
 import { Button, IconButton, Select } from "../kit";
 import { SearchField } from "../common/SearchField";
 import s from "./side.module.css";
@@ -18,23 +18,13 @@ export function KeyPanelView({ listRef, count, long, query, setQuery, view, sort
   const tc = useTranslations("common");
   const row = ({ i, slot, title, sub, n, parts, unit, nth, on, idle }: KeyPanelVM["groups"][number]["entries"][number]) => (
     <KeyRow
-      key={i} slot={slot} on={on} className={idle ? sideStyles.idleEntry : undefined} textTestId="key-entry-text"
-      role="button" tabIndex={0} data-entry={i} tooltip={idle ? t("notUsedByAutofill") : t("rowTitle")}
-      onClick={() => select(i)} onDoubleClick={() => edit(i)} onKeyDown={(ev) => ev.key === "Enter" && select(i)}
-      title={<>{title}{nth < 9 && <span className={s.shortcut}>{nth + 1}</span>}</>}
-      sub={sub}
-      amount={<>
-        {n || parts ? f.number(n) : "—"}
-        {parts > 0 && <div className={sideStyles.sub}>{t("partials", { count: parts })}</div>}
-        <div className={sideStyles.sub}>{t(`unit.${unit}`, { count: n })}</div>
+      key={i} slot={slot} on={on} idle={idle} entry={i} hint={idle ? t("notUsedByAutofill") : t("rowTitle")} onPick={() => select(i)} onOpen={() => edit(i)}
+      title={title} sub={sub} nth={nth + 1} count={n || parts ? f.number(n) : "—"} unit={t(`unit.${unit}`, { count: n })} parts={parts > 0 ? t("partials", { count: parts }) : undefined}
+      actions={<>
+        <IconButton icon="duplicate" size="sm" label={t("duplicate")} onClick={() => duplicate(i)} />
+        <IconButton icon="edit" size="sm" label={t("edit")} onClick={() => edit(i)} />
+        <IconButton icon="trash" size="sm" label={t("delete")} variant="danger" onClick={() => requestDelete(i)} />
       </>}
-      actions={
-        <div className={sideStyles.actions} data-testid="key-entry-actions">
-          <IconButton icon="duplicate" size="sm" label={t("duplicate")} onClick={(ev) => { ev.stopPropagation(); duplicate(i); }} />
-          <IconButton icon="edit" size="sm" label={t("edit")} onClick={(ev) => { ev.stopPropagation(); edit(i); }} />
-          <DeleteButton label={t("delete")} onClick={() => requestDelete(i)} />
-        </div>
-      }
     />
   );
   return (

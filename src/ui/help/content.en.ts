@@ -1162,7 +1162,7 @@ export const HELP_EN: HelpTexts = {
               id: "own-fabric",
               q: "My fabric isn’t in the catalogue",
               a: [
-                "**+ Fabric**, or **Duplicate…** one that’s close: maker, fabric, type, count, colour number and name.",
+                "**+ Fabric**, or **⋯ ▸ Duplicate…** in the panel of one that’s close: maker, fabric, type, count, colour number and name.",
                 "**Looks like**: **Like DMC** (a number; **+ blend** for up to three) or **Own colour** when no DMC fits.",
                 "It’s in your account, ready for [a design’s fabric](start#real-fabric) and your stash.",
               ],
@@ -1185,7 +1185,7 @@ export const HELP_EN: HelpTexts = {
               q: "A series of my own",
               a: [
                 "In the floss or bead form, **Series** under the brand: one of the brand’s, or type a new one.",
-                "**+** while a series is open on the left starts in it; **Duplicate** keeps the colour’s series.",
+                "**+** while a series is open on the left starts in it; **⋯ ▸ Duplicate** in a colour’s panel keeps its series.",
               ],
             },
             {

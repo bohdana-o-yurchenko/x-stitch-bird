@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { FAMILIES, FAMILY_HEX } from "@/core/catalog/colourInfo";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { shopCount } from "@/core/stash/shop";
 import { wantUnitOf } from "@/core/stash/wants";
 import type { BeadStash, StashItem, ThreadStash } from "@/core/stash/stash";
 import { Async } from "../common/Async";
 import { BuyButtons } from "../common/BuyButtons";
+import { OrderButton } from "../common/OrderButton";
+import { HuePicker } from "../common/HuePicker";
+import { QuickFilters } from "../common/QuickFilters";
+import { StateCell } from "../common/StateCell";
 import { ColourCell } from "../common/ColourCell";
 import { useFormFactor } from "../hooks/useFormFactor";
-import { Button, Chip, Modal, Placeholder, Select, Stepper, Tabs, Tag } from "../kit";
+import { Button, Modal, Placeholder, Select, Stepper, Tabs, Tag } from "../kit";
 import { SearchField } from "../common/SearchField";
 import { STASH_FILTERS } from "@/core/stash/filters";
 import { stepOf, useGetColour, useReceive, useStashStep } from "../stash/useShopActions";
@@ -101,13 +104,11 @@ function Filters({ inv, stitching }: { inv: Inv; stitching: boolean }) {
         <Select size="lg" label={t("series")} value={inv.inSeries ?? ""} onChange={(v: string) => inv.setSeries(v || null)}
           options={[{ value: "", label: t("allSeries") }, ...inv.branches.map(([x, c]) => ({ value: x, label: `${x} (${c})` }))]} />
       )}
-      <div className={s.chips} role="group" aria-label={t("families")}>
-        {FAMILIES.map((f) => <Chip key={f} size="lg" pressed={inv.family === f} onClick={() => inv.setFamily(inv.family === f ? null : f)} aria-label={t(`family_${f}`)}><i className={s.dot} style={{ background: FAMILY_HEX[f] }} />{t(`family_${f}`)}</Chip>)}
-      </div>
+      <HuePicker size="lg" value={inv.family} onPick={inv.setFamily} />
       {stitching && (
-        <div className={s.chips} role="group" aria-label={ts("filtersTitle")}>
-          {STASH_FILTERS.filter((f) => f === "in" || inv.stash.level !== "none").map((f) => <Chip key={f} size="lg" pressed={inv.stashFilter === f} onClick={() => inv.setStashFilter(inv.stashFilter === f ? null : f)} testId={`stash-${f}`}>{ts(`filter_${f}`)}</Chip>)}
-        </div>
+        <QuickFilters look="chips" size="lg" label={ts("filtersTitle")} items={STASH_FILTERS.filter((f) => f === "in" || inv.stash.level !== "none").map((f) => ({
+          id: `stash-${f}`, label: ts(`filter_${f}`), on: inv.stashFilter === f, set: (on) => inv.setStashFilter(on ? f : null), count: inv.stash.items ? inv.stashSets[f].size : "…",
+        }))} />
       )}
       <Button size="lg" onClick={inv.clearFilters}>{t("clearFilters")}</Button>
     </div>
@@ -145,11 +146,11 @@ function Row({ kind, entry, view, inv }: { kind: "thread" | "bead"; entry: Color
       <li className={s.shopRow} data-colour={entry.id} data-testid="shop-row">
         {cell}
         {coming ? (
-          <span className={s.shopActions}><Tag tone="accent">{tm("coming")}</Tag>{canEdit && <Button size="lg" onClick={() => void receive([coming.id])} testId="received">{tp("received")}</Button>}</span>
+          <span className={s.shopActions}><StateCell kind="way">{tm("coming")}</StateCell>{canEdit && <OrderButton step="got" size="lg" what={label} onPress={() => void receive([coming.id])} />}</span>
         ) : need > 0 && canEdit ? (
           <span className={s.shopActions}>
             <small className={s.toBuy}>{tm("toBuyN", { n: tp(`unit_${unit}`, { n: need }) })}</small>
-            <BuyButtons look="touch" onOrdered={() => void get("order", entry, kind, need)} onBought={() => void get("buy", entry, kind, need)} />
+            <BuyButtons size="lg" wide what={label} onOrdered={() => void get("order", entry, kind, need)} onBought={() => void get("buy", entry, kind, need)} />
           </span>
         ) : null}
       </li>

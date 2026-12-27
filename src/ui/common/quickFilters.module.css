@@ -1,0 +1,25 @@
+/* its words stand in line with what is under it, the ground goes 12 px past them; in a sheet it stands as it is */
+.ground {
+  margin: 0 -12px;
+  padding: 12px;
+  border-radius: var(--radius-ground);
+  background: var(--fill);
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+.title > svg {
+  color: var(--accent);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .ground {
+  margin: 0;
+}

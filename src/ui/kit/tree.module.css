@@ -94,26 +94,9 @@
   font: var(--type-note);
 }
 
-/* filters over the whole column (switches), and a group of them under a heading */
 .filters {
-  display: flex;
-  flex-direction: column;
-  padding: 4px 10px 12px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--line2);
-}
-.filters + .filters {
-  padding-top: 10px;
-}
-.filterTitle {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.filterEmpty {
-  opacity: 0.55;
+  width: 100%;
+  margin-bottom: 10px;
 }
 
 /* a phone: the rows wrap as chips, the branches are a select elsewhere */
@@ -128,10 +111,5 @@
   }
   .tree [role="group"] {
     display: none;
-  }
-  .filters {
-    width: 100%;
-    margin-bottom: 4px;
-    padding-bottom: 8px;
   }
 }

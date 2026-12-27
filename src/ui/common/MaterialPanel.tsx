@@ -2,12 +2,11 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { useCopyCode } from "./useCopyCode";
-import { cx } from "./widgets";
+import { cx, Disclosure, exitMs, IconButton, Modal, MoreMenu, motion, Tag, unknownSwatchClass, useDevice, type MenuItem } from "../kit";
 import { useChoice } from "../hooks/useChoice";
+import { CopyCode } from "./CopyCode";
+import { PanelPart, PanelParts, SidePanel } from "./SidePanel";
 import s from "./materialPanel.module.css";
-import { Disclosure, exitMs, IconButton, motion } from "../kit";
-import { panelStyles } from "./materialsStyles";
 
 /**
  * What's good to know but not the main thing (SPEC §15.79): a colour's equivalents, shades and similar ones (a fabric's
@@ -15,71 +14,105 @@ import { panelStyles } from "./materialsStyles";
  */
 export function MaterialMore({ title, testId, children }: { title: string; testId: string; children: ReactNode }) {
   const [open, setOpen] = useChoice("colourMore", ["closed", "open"] as const, "closed");
+  const size = useDevice() === "laptop" ? "md" : "lg";
   return (
-    <Disclosure look="bold" label={title} open={open === "open"} onToggle={(on) => setOpen(on ? "open" : "closed")} className={panelStyles.section} testId={testId}>
-      <div className={panelStyles.moreBody}>{children}</div>
+    <Disclosure look="bold" icon="replace" size={size} label={title} open={open === "open"} onToggle={(on) => setOpen(on ? "open" : "closed")} testId={testId}>
+      <div className={s.more}>{children}</div>
     </Disclosure>
   );
 }
 
-/** A code that copies itself when clicked (as the precise colour does): says so for a moment. */
-export function CopyCode({ text, show = text }: { text: string; show?: string }) {
-  const t = useTranslations("projectsPage");
-  const copy = useCopyCode();
-  return <button type="button" className={s.copyCode} title={t("copyCode", { code: text })} onClick={() => copy(text)} data-testid="copy-code">{show}</button>;
-}
+/** A group in it, under a quiet name: the same colour in other brands, its shades. */
+export const MaterialGroup = ({ title, testId, children }: { title: ReactNode; testId?: string; children: ReactNode }) => <section data-testid={testId}><h4 className={s.group}>{title}</h4>{children}</section>;
 
 /**
- * The frame of a colour's (or fabric's, or stitch's) panel (SPEC §15.57): on a wide screen a column beside the list;
- * narrower (`sheet`), a sheet from the bottom that slides away on ✕ or Escape. Another item fades its content in.
+ * A chosen colour, bead, fabric or stitch, the same for each: its sample (a stitch's drawing), its code (it copies itself)
+ * and ⋯, what is said of it, then on a ground its stash (a stitch's order), what's folded away, and where it is used. A
+ * column at the right; `sheet` — a narrow window: over the list, ✕ and Escape close it; on touch a sheet from the bottom.
  */
-function PanelShell({ sheet, label, bodyKey, onClose, testId, children }: { sheet: boolean; label: string; bodyKey: string; onClose: () => void; testId: string; children: ReactNode }) {
+export function MaterialPanel({ sheet, label, bodyKey, onClose, testId, hex, unknown, picture, code, name, facts, tags = [], menu, act, stash, more, uses }: {
+  sheet: boolean;
+  /** Its name: the panel's for screen readers, a sheet's title. */
+  label: string;
+  /** Another thing fades in where the last one was. */
+  bodyKey: string;
+  onClose: () => void;
+  testId: string;
+  hex?: string;
+  /** Its colour isn't known. */
+  unknown?: boolean;
+  /** A stitch's drawing, instead of a colour. */
+  picture?: ReactNode;
+  /** What is copied when the title is pressed ("DMC 310"); none: a stitch, only named. */
+  code?: string;
+  name?: ReactNode;
+  facts?: ReactNode;
+  /** Words about it ("yours", "Discontinued"). */
+  tags?: readonly { text: string; testId?: string }[];
+  menu?: MenuItem[];
+  /** The one thing done with it, under its facts. */
+  act?: ReactNode;
+  stash?: ReactNode;
+  more?: ReactNode;
+  uses?: ReactNode;
+}) {
   const t = useTranslations("threadsPage");
-  // closing the sheet slides it away first
+  const touch = useDevice() !== "laptop", over = sheet && !touch;
   const [closing, setClosing] = useState(false);
   const close = () => {
     setClosing(true);
     setTimeout(onClose, exitMs());
   };
   useEffect(() => {
-    if (!sheet) return;
+    if (!over) return;
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.key !== "Escape" || document.querySelector("[role=dialog]")) return;
+      if (ev.key !== "Escape" || document.querySelector("[role=dialog], [role=menu]")) return;
       setClosing(true);
       setTimeout(onClose, exitMs());
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [sheet, onClose]);
+  }, [over, onClose]);
+  const inSheet = sheet && touch;
+  const words = <>{name && <p className={s.name}>{name}</p>}{facts && <p className={s.facts}>{facts}</p>}</>;
+  const parts = (
+    <>
+      <PanelPart ground>
+        {picture ? <div className={s.picture}>{picture}</div> : <div className={cx(s.sample, inSheet && s.low, unknown && unknownSwatchClass)} style={unknown ? undefined : { background: hex }} />}
+        <div className={s.head}>
+          <div className={s.words}>{inSheet ? words : <h2>{code ? <CopyCode text={code} sign="title" /> : label}</h2>}</div>
+          <span className={s.tools}>
+            {!!menu?.length && <MoreMenu label={t("panelMore")} of={label} items={menu} testId="panel-more" />}
+            {over && <IconButton icon="x" label={t("close")} onClick={close} />}
+          </span>
+        </div>
+        {!inSheet && words}
+        {tags.length > 0 && <p className={s.tags}>{tags.map((x) => <Tag key={x.text} testId={x.testId}>{x.text}</Tag>)}</p>}
+        {act && <div className={s.act}>{act}</div>}
+      </PanelPart>
+      {stash && <PanelPart ground><div className={s.ground}>{stash}</div></PanelPart>}
+      {more && <PanelPart>{more}</PanelPart>}
+      {uses && <PanelPart><div className={s.uses}>{uses}</div></PanelPart>}
+    </>
+  );
+  if (inSheet) return <Modal sheet title={label} onClose={onClose} testId={testId}><PanelParts>{parts}</PanelParts></Modal>;
   return (
-    <aside className={cx(panelStyles.panel, sheet ? panelStyles.sheet : panelStyles.column, closing && motion.riseOut)} aria-label={label} data-testid={testId}>
-      {sheet && <IconButton icon="x" label={t("close")} className={panelStyles.close} onClick={close} />}
-      <div key={bodyKey} className={panelStyles.body}>{children}</div>
-    </aside>
+    <SidePanel side="right" over={over} label={label} testId={testId} className={cx(over && s.over, over && (closing ? motion.sideOut : motion.sideIn))}>
+      <div key={bodyKey} className={s.body}>{parts}</div>
+    </SidePanel>
   );
 }
 
-/** `PanelShell` with the places a card fills, from the top: the swatch, the title and what's said under it, the actions, the stash, what's folded away, the designs or projects it's in. */
-export function MaterialPanel({ swatch, title, facts, actions, stash, more, uses, ...shell }: Omit<Parameters<typeof PanelShell>[0], "children"> & {
-  swatch: ReactNode;
-  title: ReactNode;
-  facts: ReactNode;
-  actions: ReactNode;
-  stash?: ReactNode;
-  more?: ReactNode;
-  uses?: ReactNode;
-}) {
+/** Its column while there's nothing to show: its place stays, so the page keeps its shape. */
+export function EmptyPanel({ round }: { round?: boolean }) {
+  const t = useTranslations("threadsPage");
   return (
-    <PanelShell {...shell}>
-      {swatch}
-      <div className={panelStyles.head}>
-        <h2>{title}</h2>
-        {facts}
-      </div>
-      <div className={panelStyles.actions}>{actions}</div>
-      {stash}
-      {more}
-      {uses}
-    </PanelShell>
+    <SidePanel side="right" label={t("panelEmpty")} testId="panel-empty">
+      <PanelPart>
+        <div className={cx(s.sample, s.none, round && s.round)} aria-hidden />
+        <p className={s.name}><b>{t("panelEmpty")}</b></p>
+        <p className={s.facts}>{t("panelEmptyHint")}</p>
+      </PanelPart>
+    </SidePanel>
   );
 }

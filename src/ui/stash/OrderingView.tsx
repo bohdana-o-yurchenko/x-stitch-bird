@@ -3,8 +3,9 @@
 import { useTranslations } from "next-intl";
 import { Modal, cx } from "../common/widgets";
 import { ColourCell } from "../common/ColourCell";
-import { Button, Field, MoreMenu, motion, NumberField, Placeholder, StatusDot, Stepper, Tag, transitionName, useSlidingList } from "../kit";
-import { BuyButtons } from "../common/BuyButtons";
+import { Button, Field, MoreMenu, motion, NumberField, Placeholder, Stepper, Tag, transitionName, useSlidingList } from "../kit";
+import { OrderButton } from "../common/OrderButton";
+import { StateCell } from "../common/StateCell";
 import { CutSelect } from "../common/CutSelect";
 import type { OrderingVM, OrderRowVM } from "./useOrdering";
 import s from "./ordering.module.css";
@@ -14,27 +15,20 @@ const key = (r: OrderRowVM) => r.key;
 /** `slide`: its view-transition name — its colour's when it is the colour's one row, so a row ordered moves to On its way. */
 function Row({ row, slide, canEdit }: { row: OrderRowVM; slide: string; canEdit: boolean }) {
   const t = useTranslations("stash");
-  const tp = useTranslations("projectsPage");
   const { item, stepper, size } = row;
   const { order, receive } = row.buttons;
   return (
     <li className={s.row} style={{ viewTransitionName: transitionName(slide) }} data-row data-testid="order-row" data-section={row.section} data-ref={item.id}>
-      <ColourCell hex={item.hex ?? "transparent"} round={item.round} label={item.code} copy={item.label} note={[item.name, item.note].filter(Boolean).join(" · ")} title={item.note ? `${item.code} · ${item.name} · ${item.note}` : undefined} large />
+      <ColourCell hex={item.hex ?? "transparent"} round={item.round} label={item.code} copy={item.label} note={[item.name, item.note].filter(Boolean).join(" · ")} title={item.note ? `${item.code} · ${item.name} · ${item.note}` : undefined} />
       <span className={s.status}>
-        <StatusDot kind={row.dot} />
-        <span className={s.words}>
-          <b title={row.line1}>{row.line1}</b>
-          <small title={[...row.line2, row.spare].filter(Boolean).join(" · ")}>
-            {row.line2.join(" · ")}
-            {row.spare && <span className={s.spare}>{row.line2.length ? " · " : ""}{row.spare}</span>}
-          </small>
-        </span>
+        <StateCell kind={row.dot} title={row.line1}>{row.line1}</StateCell>
+        <small title={[...row.line2, row.spare].filter(Boolean).join(" · ")}>{[...row.line2, row.spare].filter(Boolean).join(", ")}</small>
       </span>
       <span className={s.actions}>
         {canEdit && stepper && <Stepper size="sm" {...stepper} />}
         {canEdit && size && <CutSelect value={size.value} choices={size.choices} onChange={size.onChange} testId="piece-size" />}
-        {canEdit && order && <BuyButtons look="state" untitled className={s.order} onOrdered={order} />}
-        {canEdit && receive && <Button size="sm" className={s.order} busy={receive.busy} onClick={receive.press} testId="received">{tp("received")}</Button>}
+        {canEdit && order && <OrderButton size="sm" what={item.label} onPress={order} />}
+        {canEdit && receive && <OrderButton step="got" size="sm" what={item.label} onPress={receive} />}
       </span>
       {canEdit && <MoreMenu row label={t("moreFor", { colour: item.label })} of={item.label} items={row.menu} />}
     </li>

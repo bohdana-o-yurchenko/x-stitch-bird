@@ -1684,3 +1684,307 @@ test.describe("LogToday", () => {
     expect((await sized(board(part, "Laptop, on the project's page: one line").locator("form")))[1]).toBe(34);
   });
 });
+
+test.describe("what a material is, and what is to be got", () => {
+  test("StateCell, NoteSign: a sign with its words; a note is said and shown when pointed at", async ({ page }) => {
+    const states = await openPart(page, "StateCell");
+    await expect(sample(states, "Missing").locator("[data-kind=miss]")).toHaveText("бракує 12 м");
+    const note = (await openPart(page, "NoteSign")).getByTestId("live-note");
+    await expect(note).toHaveAccessibleName(/у синій коробці на верхній полиці/);
+    await note.hover();
+    await expect(page.getByTestId("tooltip")).toHaveText("у синій коробці на верхній полиці");
+  });
+
+  test("ColourCell: its code copies itself, and says so", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const cell = (await openPart(page, "ColourCell")).getByTestId("live-copy");
+    await cell.getByRole("button", { name: "DMC 321" }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("DMC 321");
+  });
+
+  test("OrderButton, BuyButtons: an answer, named with its thing; while one is saved the other waits", async ({ page }) => {
+    const order = await openPart(page, "OrderButton");
+    await expect(order.getByTestId("live-order")).toHaveAccessibleName(/^DMC 321.*замовлено/);
+    expect((await sized(order.getByTestId("live-order")))[1]).toBe(34);
+    expect((await sized(order.getByTestId("live-lg")))[1]).toBe(48);
+    await expect(order.getByTestId("live-busy")).toBeDisabled();
+    const buy = await openPart(page, "BuyButtons");
+    await expect(buy.getByTestId("live-ordered")).toHaveAccessibleName(/DMC 321.*замовлено/);
+    await expect(buy.getByTestId("live-bought")).toHaveAccessibleName(/DMC 321.*куплено/);
+    await expect(buy.getByTestId("live-busy")).toHaveAttribute("aria-busy", "true");
+    await expect(buy.getByTestId("live-waits")).toBeDisabled();
+  });
+
+  test("AmountRow: the amount and the bin have names; − and + change what is left", async ({ page }) => {
+    const part = await openPart(page, "AmountRow"), row = part.getByTestId("live-amount");
+    await row.getByRole("spinbutton", { name: "Скільки DMC 321" }).fill("5");
+    await expect(row.getByRole("button", { name: "Прибрати DMC 321" })).toBeVisible();
+    await part.getByRole("button", { name: "Більше" }).click();
+    await expect(part.getByTestId("live-left")).toContainText("4");
+  });
+
+  test("ReadinessStrip: said in words; Buy can't be chosen when nothing is to buy", async ({ page }) => {
+    const part = await openPart(page, "ReadinessStrip");
+    await expect(sample(part, "The bar")).toContainText("Готово 9 з 12");
+    await expect(sample(part, "Everything is there: nothing to buy").getByTestId("filter-buy")).toBeDisabled();
+    const buy = sample(part, "Both").getByTestId("filter-buy");
+    await buy.click();
+    await expect(buy).toHaveAttribute("aria-checked", "true");
+  });
+
+  test("ColourTable: rows of 60, ⋯ on the row pointed at; read, nothing in it changes; the ready ones open", async ({ page }) => {
+    const part = await openPart(page, "ColourTable"), rows = part.getByTestId("live-table").getByRole("listitem");
+    expect((await sized(rows.nth(1)))[1]).toBe(60);
+    const dots = rows.nth(1).getByRole("button", { name: "Ще для DMC 321" });
+    await expect(dots).toHaveCSS("opacity", "0");
+    await rows.nth(1).hover();
+    await expect(dots).toHaveCSS("opacity", "1");
+    await expect(rows.nth(2)).toContainText("замість DMC 413, повернути");
+    const read = part.getByTestId("live-read");
+    await expect(read.getByRole("button", { name: /Ще для|запасів|набору/ })).toHaveCount(0);
+    const folded = part.getByTestId("live-folded");
+    await expect(folded.getByRole("button", { name: "3 готові кольори" })).toHaveAttribute("aria-expanded", "false");
+    await folded.getByRole("button", { name: "3 готові кольори" }).click();
+    await expect(folded.getByText("DMC 3799")).toBeVisible();
+  });
+
+  test("GetRow: both answers to buy, one when it is on its way, none when only read", async ({ page }) => {
+    const part = await openPart(page, "GetRow");
+    await expect(part.getByTestId("live-get").getByRole("button", { name: /замовлено|куплено/ })).toHaveCount(2);
+    await expect(part.getByTestId("live-way").getByRole("button", { name: /отримано/ })).toHaveCount(1);
+    await expect(part.getByTestId("live-read").getByRole("button", { name: /замовлено|куплено|Ще для/ })).toHaveCount(0);
+    await expect(part.getByTestId("live-all")).toContainText("бракує");
+    await part.getByTestId("live-order-row").getByRole("button", { name: "Більше" }).click();
+    await expect(part.getByTestId("live-many")).toContainText("3");
+  });
+});
+
+test.describe("HuePicker", () => {
+  test("one hue at a time; pressed again it clears, and says so", async ({ page }) => {
+    const part = await openPart(page, "HuePicker"), hues = part.getByTestId("live-hue"), teal = hues.getByRole("button", { name: "Бірюзові" }), red = hues.getByRole("button", { name: "Червоні" });
+    expect(await sized(teal)).toEqual([22, 22]);
+    await teal.click();
+    await expect(teal).toHaveAttribute("aria-pressed", "true");
+    await page.mouse.move(0, 0);
+    await expect(teal).toHaveAttribute("title", "Прибрати: Бірюзові");
+    await red.click();
+    await expect(teal).toHaveAttribute("aria-pressed", "false");
+    await red.press("Enter");
+    await expect(hues.locator('[aria-pressed="true"]')).toHaveCount(0);
+    await expect(part.getByTestId("live-off").getByRole("button").first()).toBeDisabled();
+  });
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("44 each, five in a row", async ({ page }) => {
+      const hues = (await openPart(page, "HuePicker")).getByTestId("live-hue-lg").getByRole("button");
+      expect(await sized(hues.first())).toEqual([44, 44]);
+      const [a, b] = [(await hues.nth(4).boundingBox())!, (await hues.nth(5).boundingBox())!];
+      expect(b.y).toBeGreaterThan(a.y + 44);
+    });
+  });
+});
+
+test.describe("QuickFilters", () => {
+  test("a named group of switches with counts; an empty one can't be turned on, only off", async ({ page }) => {
+    const part = await openPart(page, "QuickFilters"), one = part.getByTestId("live-one");
+    await expect(one).toHaveRole("group");
+    await expect(one).toHaveAccessibleName("Запаси");
+    await one.getByRole("switch", { name: /В дорозі/ }).check({ force: true });
+    await expect(one.getByRole("switch", { name: /Купити/ })).not.toBeChecked();
+    await expect(one.getByRole("switch", { name: /Закінчились/ })).toBeDisabled();
+    await expect(part.getByTestId("live-wait").getByRole("switch").first()).toBeDisabled();
+    const zero = part.getByTestId("live-zero").getByRole("switch", { name: /дизайнах/ });
+    await zero.uncheck({ force: true });
+    await expect(zero).toBeDisabled();
+    const chip = part.getByTestId("live-chips").getByRole("button", { name: "Купити" });
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    expect((await sized(chip))[1]).toBe(48);
+  });
+});
+
+test.describe("MaterialTile", () => {
+  test("a press chooses it; its state has a name; a long name is cut in two lines", async ({ page }) => {
+    const part = await openPart(page, "MaterialTile"), tile = part.getByTestId("live-tile");
+    await expect(tile.getByRole("img", { name: "Бракує 12 м" })).toBeVisible();
+    await tile.click();
+    await expect(tile).toHaveAttribute("aria-pressed", "true");
+    const [, high] = await sized(sample(part, "A stitch, one’s own").locator("b"));
+    expect(high).toBeLessThan(42);
+  });
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("a colour shows its number alone, its name is still said", async ({ page }) => {
+      const tile = (await openPart(page, "MaterialTile")).getByTestId("live-tile");
+      await expect(tile).not.toContainText("Red");
+      await expect(tile).toHaveAccessibleName("321, Red");
+    });
+  });
+});
+
+test.describe("OwnStock", () => {
+  test("− and + in two groups; − is off at none; pieces have a bin of their own", async ({ page }) => {
+    const part = await openPart(page, "OwnStock"), stock = part.getByTestId("live-stock"), amount = stock.getByTestId("stash-amount");
+    await stock.getByRole("group", { name: "Мої запаси: додати" }).getByRole("button", { name: "Додати 1 м" }).click();
+    await expect(amount).toHaveText("1 моток + 1 м");
+    await stock.getByTestId("take-metre").click();
+    await stock.getByTestId("take-skein").click();
+    await expect(amount).toHaveText("поки немає");
+    await expect(stock.getByTestId("take-half")).toBeDisabled();
+    const pieces = part.getByTestId("live-pieces");
+    await expect(pieces.getByRole("button", { name: /^Прибрати відріз/ })).toHaveCount(2);
+    await pieces.getByRole("button", { name: "Інший розмір…" }).click();
+    await expect(pieces.getByRole("spinbutton", { name: "ширина" })).toBeFocused();
+    await expect(pieces.getByRole("button", { name: "Додати", exact: true })).toBeDisabled();
+    await pieces.getByRole("spinbutton", { name: "ширина" }).fill("40");
+    await pieces.getByRole("spinbutton", { name: "висота" }).fill("60");
+    await pieces.getByRole("spinbutton", { name: "висота" }).press("Enter");
+    await expect(pieces.getByRole("spinbutton")).toHaveCount(0);
+  });
+});
+
+test.describe("MaterialPanel", () => {
+  test("a named panel with a heading that copies itself, ⋯, and what is folded", async ({ page }) => {
+    const part = await openPart(page, "MaterialPanel"), panel = part.getByTestId("live-panel");
+    await expect(panel).toHaveRole("complementary");
+    await expect(panel).toHaveAccessibleName("DMC 310");
+    await expect(panel.getByRole("heading", { level: 2, name: "DMC 310" }).getByRole("button")).toHaveAttribute("title", "Скопіювати DMC 310");
+    await panel.getByTestId("panel-more").click();
+    await expect(page.getByRole("menuitem", { name: "Видалити…" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel.getByTestId("live-more-toggle")).toHaveAttribute("aria-expanded", "false");
+    await expect(part.getByTestId("live-stitch").getByRole("heading", { level: 2 }).getByRole("button")).toHaveCount(0);
+  });
+});
+
+test.describe("KeyRow", () => {
+  test("a button with its number key; its actions take the count's place and nothing moves", async ({ page }) => {
+    const part = await openPart(page, "KeyRow"), row = part.getByTestId("live-key"), pick = row.getByRole("button").first(), words = row.getByTestId("key-entry-text");
+    await expect(pick).toHaveAttribute("aria-keyshortcuts", "1");
+    await expect(pick).toHaveAccessibleName(/DMC 321.*Red.*2 нитки.*1 240 стібків/);
+    expect((await sized(pick))[1]).toBe(56);
+    const before = await sized(words);
+    await expect(row.getByTestId("key-entry-actions")).toBeHidden();
+    await pick.click();
+    await expect(pick).toHaveAttribute("aria-pressed", "true");
+    await expect(row.getByTestId("key-entry-actions")).toBeVisible();
+    expect(await sized(words)).toEqual(before);
+    await page.mouse.move(0, 0);
+    await expect(row.getByTestId("key-entry-actions")).toBeHidden();
+    await expect(part.getByTestId("live-options").getByRole("option", { selected: true })).toContainText("DMC 321");
+    await expect(part.getByTestId("live-options").getByRole("button")).toHaveCount(0);
+  });
+});
+
+test.describe("StockRow", () => {
+  const start = async (page: Page) => (await openPart(page, "StockRow")).getByTestId("live-row");
+  const amount = (row: Locator) => row.getByTestId("amount");
+
+  test("pressed one more; arrows a skein and a metre; a digit types it, Escape drops it", async ({ page }) => {
+    const row = await start(page);
+    expect(await sized(amount(row))).toEqual([118, 36]);
+    expect((await sized(row))[1]).toBe(58);
+    await amount(row).click();
+    await expect(amount(row)).toHaveText("4\u00a0мотки");
+    await amount(row).press("ArrowDown");
+    await amount(row).press("ArrowRight");
+    await expect(amount(row)).toHaveAccessibleName("310: 3\u00a0мотки + 1\u00a0м");
+    await amount(row).press("Enter");
+    await expect(amount(row)).toContainText("4\u00a0мотки");
+    const typed = row.getByRole("textbox", { name: "310: скільки в запасах" });
+    await amount(row).press("2");
+    await expect(typed).toHaveValue("2");
+    await page.keyboard.type(" + 3м");
+    await page.keyboard.press("Enter");
+    await expect(amount(row)).toHaveText("2\u00a0мотки+ 3\u00a0м");
+    await expect(amount(row)).toBeFocused();
+    await amount(row).press("9");
+    await page.keyboard.press("Escape");
+    await expect(amount(row)).toHaveText("2\u00a0мотки+ 3\u00a0м");
+    await amount(row).press("9");
+    await page.keyboard.type("x");
+    await page.keyboard.press("Enter");
+    await expect(row.getByRole("alert")).toHaveText("Спробуйте 2, ½ або 3м");
+    await expect(amount(row)).toHaveText("2\u00a0мотки+ 3\u00a0м");
+  });
+
+  test("pressed and slid: up is so many skeins, down the metres, “…” types, back on the button changes nothing", async ({ page }) => {
+    const row = await start(page), knob = amount(row), cell = (text: string, lane = 0) => page.getByTestId("amount-lanes").locator("[data-cell]").filter({ hasText: new RegExp(`^${text}$`) }).nth(lane);
+    const hold = async () => {
+      const b = (await knob.boundingBox())!;
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+      await page.mouse.down();
+      return b;
+    };
+    const to = async (el: Locator) => {
+      const b = (await el.boundingBox())!;
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
+    };
+    await hold();
+    await to(cell("5"));
+    await expect(knob).toHaveText("5\u00a0мотків");
+    await page.mouse.up();
+    await expect(knob).toHaveText("5\u00a0мотків");
+    await hold();
+    await to(cell("½"));
+    await page.mouse.up();
+    await expect(knob).toHaveText("5\u00a0мотків+ 0,5\u00a0м");
+    const b = await hold();
+    await to(cell("2"));
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
+    await page.mouse.up();
+    await expect(knob).toHaveText("5\u00a0мотків+ 0,5\u00a0м");
+    await hold();
+    await to(cell("…"));
+    await page.mouse.up();
+    await expect(row.getByRole("textbox")).toHaveValue("5 + 0,5м");
+  });
+
+  test("a long name keeps the row's height; a fabric shows two pieces and how many more", async ({ page }) => {
+    const part = await openPart(page, "StockRow");
+    expect((await sized(part.getByTestId("live-long")))[1]).toBe(58);
+    const fabric = part.getByTestId("live-fabric");
+    await expect(fabric.getByTestId("piece-chip")).toHaveCount(2);
+    await expect(fabric).toContainText("+1");
+    await fabric.getByTestId("add-piece").click();
+    await expect(page.getByRole("menuitem", { name: "Інший розмір…" })).toBeVisible();
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("a tap opens the buttons over the bottom bar, the list stays; again, ✕ or Escape shut them", async ({ page }) => {
+      const row = await start(page), knob = amount(row), sheet = page.getByTestId("amount-sheet");
+      expect(await sized(knob)).toEqual([112, 44]);
+      await knob.tap();
+      await expect(sheet).toBeVisible();
+      await expect(knob).toHaveAttribute("aria-expanded", "true");
+      await expect(knob).toHaveText("3\u00a0мотки");
+      await sheet.getByTestId("add-skein").tap();
+      await expect(knob).toHaveText("4\u00a0мотки");
+      await knob.tap();
+      await expect(sheet).toHaveCount(0);
+      await knob.tap();
+      await sheet.getByRole("button", { name: "Закрити" }).tap();
+      await expect(sheet).toHaveCount(0);
+      await knob.tap();
+      await page.keyboard.press("Escape");
+      await expect(sheet).toHaveCount(0);
+    });
+    test("held a moment and slid it takes the number; swiped at once it scrolls the page", async ({ page }) => {
+      const row = await start(page), knob = amount(row), hand = await finger(page), b = (await knob.boundingBox())!;
+      const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+      await hand.down(x, y);
+      await page.waitForTimeout(250);
+      await hand.by(0, 50);
+      await expect(knob).not.toHaveText("3\u00a0мотки");
+      await hand.up();
+      await expect(knob).toContainText(/3\u00a0мотки\+ \d/);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      const now = await knob.textContent();
+      await hand.down(x, y);
+      await hand.by(0, -60, { steps: 6, ms: 16 });
+      await hand.up();
+      await expect(knob).toHaveText(now!);
+      await expect(page.getByTestId("amount-sheet")).toHaveCount(0);
+    });
+  });
+});

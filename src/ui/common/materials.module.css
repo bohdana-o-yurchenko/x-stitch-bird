@@ -4,6 +4,8 @@
  */
 /* the Threads page: brands on the left, your threads on the right */
 .layout {
+  /* a chosen one's panel lies over it in a narrow window */
+  position: relative;
   display: flex;
   gap: 28px;
   align-items: flex-start;
@@ -51,42 +53,6 @@
   color: var(--muted);
   font-weight: 400;
 }
-/* the families: one pill of colour dots; the chosen one's name joins it */
-.families {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 32px;
-  padding: 0 5px;
-  border: 1px solid var(--line2);
-  border-radius: 999px;
-  background: var(--surface);
-}
-.family {
-  appearance: none;
-  flex: none;
-  box-sizing: border-box;
-  width: 20px;
-  height: 20px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
-  cursor: pointer;
-  transition: transform var(--dur-fast), opacity var(--dur-fast);
-}
-.family:hover {
-  transform: scale(1.15);
-}
-.picked .family:not(.on) {
-  opacity: 0.35;
-}
-.family.on {
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink);
-}
-
 /*
  * The list (Ordering's rows sliding, view transitions): its rows slide inside it and are clipped to it, as on the page
  * — not drawn over the head and the tools above it.

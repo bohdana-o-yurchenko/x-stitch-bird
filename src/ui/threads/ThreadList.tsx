@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { DotKind } from "../kit";
+import type { DotKind } from "@/core/stash/coverage";
 import { ThreadListView } from "./ThreadListView";
 import type { InventoryView, Item } from "@/core/catalog/inventoryView";
 import { useThreadList } from "./useThreadList";

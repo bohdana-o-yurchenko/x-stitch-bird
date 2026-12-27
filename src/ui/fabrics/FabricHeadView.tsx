@@ -2,10 +2,10 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { FAMILIES, FAMILY_HEX, type Family } from "@/core/catalog/colourInfo";
+import type { Family } from "@/core/catalog/colourInfo";
 import { SORTS, VIEWS, type InventorySort, type InventoryView } from "@/core/catalog/inventoryView";
 import { ListHead, viewSwitchClass } from "../common/ListHead";
-import { cx } from "../common/widgets";
+import { HuePicker } from "../common/HuePicker";
 import { frame } from "../common/pageFrame";
 import { listHelp } from "../help/help";
 import { Button, Select, Tabs } from "../kit";
@@ -43,11 +43,7 @@ export function FabricHeadView({ maker, inArticle, count, stitching, shownView, 
     </ListHead>
     <div className={listStyles.tools} data-testid="fabric-filters">
       <SearchField label={tc("searchFor.fabrics")} title={t("search")} className={listStyles.search} value={query} onChange={(v) => setQuery(v)} testId="fabric-search" />
-      <div className={cx(listStyles.families, family && listStyles.picked)} role="group" aria-label={tt("families")}>
-        {FAMILIES.map((f) => (
-          <button key={f} type="button" className={cx(listStyles.family, family === f && listStyles.on)} style={{ background: FAMILY_HEX[f] }} title={tt(`family_${f}`)} aria-label={tt(`family_${f}`)} aria-pressed={family === f} onClick={() => setFamily(family === f ? null : f)} />
-        ))}
-      </div>
+      <HuePicker value={family} onPick={setFamily} />
       <span className={frame.spacer} />
       <Select label={tt("sort")} value={sort} onChange={(v) => setSort(v as InventorySort)}>
         {SORTS.map((o) => <option key={o} value={o}>{tt(`sort_${o}`)}</option>)}

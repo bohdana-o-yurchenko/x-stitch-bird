@@ -1,51 +1,28 @@
-/* a colour cell (ColourCell) and its copy button: the colour tables' first column */
-.item {
-  display: inline-flex;
+.cell {
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 12px;
   min-width: 0;
 }
-.label {
-  display: flex;
-  flex-direction: column;
+.words {
+  display: block;
   min-width: 0;
+  color: var(--ink);
+  font: var(--type-body);
+  line-height: 1.25;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
-.codeLine {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
+.words b {
+  font-weight: 600;
 }
-/* a long code or name ("Kreinik Blending Filament 032") ends in "…" instead of stretching the table; whole on hover */
-.codeLine > span {
-  flex: 0 1 auto;
-  max-width: 16em;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.words a {
+  color: var(--ink);
 }
-.label small {
+.words small {
+  display: block;
+  margin-top: 2px;
+  font: var(--type-note);
+  line-height: 1.3;
   color: var(--muted);
-  font-size: 11.5px;
-}
-.name {
-  max-width: 16em;
-}
-.note {
-  max-width: 28em;
-}
-.name,
-.note {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* a list's row: a long name (a fabric's) wraps once, so two of them don't read the same */
-.item > .large + .label .codeLine > span {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  white-space: normal;
 }

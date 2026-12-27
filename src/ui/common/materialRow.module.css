@@ -1,0 +1,109 @@
+/*
+ * A row of a list of materials, the same wherever they are listed (ColourTable, GetRow, StockRow): a tint under the pointer,
+ * a line to the next one from its words. --tx, --te: where the line begins and ends.
+ */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  --tx: 68px;
+  --te: 48px;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  color: var(--ink);
+  font: var(--type-body);
+}
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 1px 0;
+  z-index: -1;
+  border-radius: var(--radius);
+  background: var(--soft);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.row:hover::before,
+.row.on::before {
+  opacity: 1;
+}
+.row.on::before {
+  background: var(--sel);
+}
+/* what has a ground of its own in it stands out from the tint */
+.row {
+  --tinted: color-mix(in srgb, var(--ink) 9%, var(--surface2));
+}
+.row:hover > *,
+.row.on > * {
+  --surface2: var(--tinted);
+}
+.row::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--te) 0 var(--tx);
+  height: 1px;
+  background: var(--l1);
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.row:hover::after,
+.row.on::after,
+.row:last-child::after,
+.row:has(+ .row:hover)::after,
+.row:has(+ .row.on)::after {
+  opacity: 0;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .row::before {
+  inset-inline: -12px;
+  border-radius: 12px;
+}
+/* a finger leaves no tint behind it */
+:global(html:is([data-form="phone"], [data-form="tablet"])) .row:not(.on):hover::before {
+  opacity: 0;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .row:not(.on, :last-child):hover::after,
+:global(html:is([data-form="phone"], [data-form="tablet"])) .row:not(.on):has(+ .row:hover:not(.on))::after {
+  opacity: 1;
+}
+/* a number and a quiet one under it */
+.amount {
+  min-width: 0;
+  line-height: 1.25;
+}
+.amount b {
+  font-weight: 600;
+}
+.amount small,
+.note {
+  display: block;
+  color: var(--muted);
+  font: var(--type-note);
+}
+.note a,
+.note button {
+  color: var(--ink);
+}
+/* under a state's words, past its sign */
+.note {
+  padding-left: 28px;
+}
+/* a thing with no sample of its own (a frame, a charm) */
+.thing {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--sel);
+  color: var(--accent);
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .thing {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+}

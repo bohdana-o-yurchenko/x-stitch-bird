@@ -1,18 +1,25 @@
 import type { ReactNode } from "react";
 import { Swatch } from "../kit";
-import { CopyCode } from "./MaterialPanel";
+import { CopyCode } from "./CopyCode";
 import s from "./colourCell.module.css";
 
-/** A colour in a table: its swatch, its code, its name, a note under them — the same in every table of materials. */
-export function ColourCell({ hex, label, copy, name, note, round, title, large, stacked }: { hex: string; label: string; /** What a press on the code copies ("DMC 310"): where one orders from it. */ copy?: string; name?: string; note?: ReactNode; round?: boolean; title?: string; /** A list's row (Ordering): a bigger swatch. */ large?: boolean; /** The name on its own line under the code (a project's materials), as the stash's rows. */ stacked?: boolean }) {
+/** A colour's words beside its sample: the code in bold, the name small under it, then a note. In a row of a table on its own; `ColourCell` puts the sample before it. */
+export function ColourWords({ label, copy, mark, name, note }: { label: string; /** What a press on the code copies ("DMC 310"): where one orders from it. */ copy?: string; /** Beside the code (`NoteSign`). */ mark?: ReactNode; name?: string; note?: ReactNode }) {
   return (
-    <span className={s.item} title={title || [label, name].filter(Boolean).join(" · ")}>
-      <Swatch size={large ? "row" : "sm"} hex={hex} round={round} className={large && s.large} />
-      <span className={s.label}>
-        <span className={s.codeLine}><span>{copy ? <CopyCode text={copy} show={label} /> : label}</span>{name && !stacked && <small className={s.name}>{name}</small>}</span>
-        {name && stacked && <small className={s.name}>{name}</small>}
-        {note && <small className={s.note}>{note}</small>}
-      </span>
+    <span className={s.words}>
+      <span><b>{copy ? <CopyCode text={copy} show={label} sign="row" past={!!mark} /> : label}</b>{mark && <> {mark}</>}</span>
+      {name && <small>{name}</small>}
+      {note && <small>{note}</small>}
+    </span>
+  );
+}
+
+/** A colour with its sample: the same in every form and list of materials. `size` lg: the one that is chosen. */
+export function ColourCell({ hex, round, size = "md", title, ...words }: { hex: string; round?: boolean; size?: "md" | "lg"; title?: string } & Parameters<typeof ColourWords>[0]) {
+  return (
+    <span className={s.cell} title={title}>
+      <Swatch size={size} hex={hex} round={round} />
+      <ColourWords {...words} />
     </span>
   );
 }

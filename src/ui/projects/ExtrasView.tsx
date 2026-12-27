@@ -5,11 +5,13 @@ import { useTranslations } from "next-intl";
 import type { Extra } from "@/core/projects/extras";
 import { NOTE } from "@/core/text/limits";
 import { cx, ui } from "../common/widgets";
-import { Button, Card, Check, type MenuItem, MoreMenu, Table, Tag, TextField } from "../kit";
+import { Button, Card, Check, type MenuItem, MoreMenu, Table, TextField } from "../kit";
 import { InlineText } from "../common/InlineText";
 import s from "./materials.module.css";
 import { projectStyles as shared } from "../common/projectStyles";
 import { BuyButtons } from "../common/BuyButtons";
+import { OrderButton } from "../common/OrderButton";
+import { StateCell } from "../common/StateCell";
 
 /**
  * A project's things to get (premobile §2), as a table like its materials: ticked when got, bought or ordered, the text
@@ -51,7 +53,7 @@ export function ExtraRowsView({ extras, canEdit, nameOf, actions, flashing, onSt
             </td>
             <td className={s.extraState}>
               <span className={s.extraActions}>
-                {e.state === "ordered" && <Tag tone="accent" testId="extra-ordered-tag">{t("checkOrdered")}</Tag>}
+                {e.state === "ordered" && <StateCell kind="way" testId="extra-ordered-tag">{t("checkOrdered")}</StateCell>}
                 {canEdit && !got && actions?.(e)}
               </span>
               {canEdit && <MoreMenu row label={t("moreFor", { name })} of={name} items={items} />}
@@ -67,10 +69,9 @@ export function ExtraRowsView({ extras, canEdit, nameOf, actions, flashing, onSt
  * A thing to get's buttons: *Bought* (got it) and *Ordered* while to get, *Received* while on its way.
  */
 export function ExtraBuyButtonsView({ state, onGot, onOrder }: { state: Extra["state"]; onGot: () => void; onOrder: () => void }) {
-  const t = useTranslations("projectsPage");
   if (state === "got") return null;
-  if (state === "ordered") return <Button size="sm" className={s.rowAction} onClick={onGot} testId="extra-received">{t("received")}</Button>;
-  return <BuyButtons look="get" onBought={onGot} onOrdered={onOrder} />;
+  if (state === "ordered") return <OrderButton step="got" size="sm" onPress={onGot} testId="extra-received" />;
+  return <BuyButtons size="sm" onBought={onGot} onOrdered={onOrder} />;
 }
 
 /** The add row: a text and Add (Enter does it). */

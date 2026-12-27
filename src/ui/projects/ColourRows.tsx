@@ -7,11 +7,10 @@ import type { ColorEntry } from "@/core/color/colorEntry";
 import type { CustomColor } from "@/core/pattern/types";
 import type { BeadNeed, ThreadNeed } from "@/core/projects/projects";
 import { typedBeads, typedThreads } from "@/core/projects/typed";
-import { ColourCell } from "../common/ColourCell";
-import { DeleteButton, ui } from "../common/widgets";
+import { AmountRow } from "../common/AmountRow";
 import { ColourPickDialog } from "./SubDialog";
 import { projectStyles as shared } from "../common/projectStyles";
-import { Button, Notice, NumberField, Table, Tabs, TextField } from "../kit";
+import { Button, Notice, Tabs, TextField } from "../kit";
 import { NOTE } from "@/core/text/limits";
 import { colourLabel } from "@/core/labels/colourLabel";
 
@@ -37,7 +36,7 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange }: { kin
   const [picking, setPicking] = useState<{ swap?: N } | null>(null);
   const [text, setText] = useState("");
   const [unknown, setUnknown] = useState<string[]>([]);
-  const list = useRef<HTMLTableSectionElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const floss = kind === "floss", inSkeins = floss && unit === "skeins";
   const skein = (n: Need) => skeinMetres(n as ThreadNeed);
   const shown = (n: Need) => (inSkeins ? Math.round((amountOf(n) / skein(n)) * 100) / 100 : amountOf(n));
@@ -71,35 +70,26 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange }: { kin
   return (
     <div className={shared.rows} data-testid={`manual-${kind}`}>
       {items.length > 0 && (
-        <Table density="sm" edge="card" className={shared.rowsTable} bodyRef={list} columns={[
-          { label: t("colour") },
-          {
-            label: floss ? (
+        <div>
+          {floss && (
+            <div className={shared.rowsUnit}>
               <Tabs size="sm" label={t("amountsIn")} value={unit} onChange={setUnit}
                 options={(["skeins", "metres"] as const).map((u) => ({ value: u, label: t(`amountUnit_${u}`), testId: `manual-unit-${u}` }))} />
-            ) : t("needs"),
-          },
-          {},
-        ]}>
+            </div>
+          )}
+          <div ref={list}>
             {items.map((n) => (
-              <tr key={n.ref}>
-                <td>
-                  <button type="button" className={shared.swapColour} onClick={() => setPicking({ swap: n })} title={t("swapColour", { colour: `${n.brand} ${n.code}` })}>
-                    <ColourCell {...colourLabel(n)} round={!floss} />
-                  </button>
-                </td>
-                <td>
-                  <span className={shared.rowAmount}>
-                    <NumberField className={shared.amountInput} min={0} step={inSkeins ? 0.5 : floss ? 0.5 : 10} value={shown(n) || ""} placeholder="—" data-ref={n.ref} label={t(inSkeins ? "skeinsOf" : floss ? "metresOf" : "beadsOf", { code: n.code })} onChange={(v) => put(n.ref, set(n, (Number(v) || 0) * (inSkeins ? skein(n) : 1)))} />
-                    <span className={ui.hint}>{t(inSkeins ? "unitSkeins" : floss ? "unitM" : "unitBeads")}</span>
-                  </span>
-                </td>
-                <td className={shared.rowBin}>
-                  <DeleteButton label={t("removeColour", { code: n.code })} onClick={() => onChange(items.filter((x) => x.ref !== n.ref))} />
-                </td>
-              </tr>
+              <AmountRow key={n.ref} colour={{ ...colourLabel(n), round: !floss }}
+                onColour={{ label: t("swapColour", { colour: `${n.brand} ${n.code}` }), press: () => setPicking({ swap: n }) }}
+                field={{
+                  min: 0, step: floss ? 0.5 : 10, value: shown(n) || "", placeholder: "—", unit: t(inSkeins ? "unitSkeins" : floss ? "unitM" : "unitBeads"),
+                  label: t(inSkeins ? "skeinsOf" : floss ? "metresOf" : "beadsOf", { code: n.code }), ...{ "data-ref": n.ref },
+                  onChange: (v) => put(n.ref, set(n, (Number(v) || 0) * (inSkeins ? skein(n) : 1))),
+                }}
+                onRemove={{ label: t("removeColour", { code: n.code }), press: () => onChange(items.filter((x) => x.ref !== n.ref)) }} />
             ))}
-        </Table>
+          </div>
+        </div>
       )}
       <div className={shared.rowsAdd}>
         <Button size="sm" onClick={() => setPicking({})} testId={`add-${kind}`}>{t("addColour")}</Button>

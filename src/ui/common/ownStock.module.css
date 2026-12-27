@@ -1,0 +1,87 @@
+/* How much of a thing one has (OwnStock.tsx) */
+.stock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-weight: 600;
+}
+.name > svg {
+  flex: none;
+  color: var(--accent);
+}
+.amount {
+  color: var(--accent);
+  font: var(--type-dialog);
+  text-align: right;
+}
+.meter {
+  margin-top: 8px;
+}
+.rows {
+  display: grid;
+  gap: 4px;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 4px;
+}
+.step {
+  padding-inline: 0;
+  font-weight: 500;
+}
+.pieces {
+  margin: -8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pieces li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  line-height: 1.25;
+}
+.pieces li + li {
+  border-top: 1px solid var(--l1);
+}
+.pieces li > span {
+  flex: 1;
+}
+.pieces small {
+  display: block;
+  color: var(--muted);
+  font: var(--type-note);
+}
+.own {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.own p {
+  margin: 0;
+  font: var(--type-note);
+  font-weight: 600;
+}
+.sizes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sizes > * {
+  flex: 1;
+  min-width: 0;
+}

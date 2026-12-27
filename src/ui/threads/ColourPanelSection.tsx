@@ -2,7 +2,7 @@
 
 import { ColourProjects, StashNote, StashSection } from "../stash/StashSection";
 import { ColourCard } from "./ColourCard";
-import { EmptyPanel } from "./EmptyPanel";
+import { EmptyPanel } from "../common/MaterialPanel";
 import type { ColourPanelState } from "./useColourPanel";
 import type { InventoryList } from "./useInventoryList";
 import { asCustom, type InventoryEdits } from "./useOwnColourEdits";

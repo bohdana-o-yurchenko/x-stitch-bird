@@ -48,28 +48,6 @@
   font-size: 14px;
   font-weight: 600;
 }
-.familyName {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 4px;
-  padding: 0 6px 0 4px;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.familyName span {
-  color: var(--muted);
-  font-weight: 400;
-}
-.familyName:hover span {
-  color: var(--ink);
-}
 ::view-transition-group-children(materials-list) {
   overflow: clip;
 }

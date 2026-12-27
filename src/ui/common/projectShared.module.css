@@ -96,46 +96,9 @@
   flex-direction: column;
   gap: 10px;
 }
-.rowsTable {
-  margin: -4px 0 0;
-}
-.rowsTable th:nth-child(2),
-.rowsTable td:nth-child(2) {
-  width: 1%;
-  text-align: right;
-}
-.rowsTable td:first-child,
-.rowsTable th:first-child {
-  padding-left: 0 !important;
-}
-.rowBin {
-  width: 1%;
-}
-.swapColour {
-  display: inline-flex;
-  max-width: 100%;
-  padding: 2px 4px;
-  margin: -2px -4px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-}
-.swapColour:hover {
-  background: var(--surface2);
-}
-.rowAmount {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.amountInput {
-  width: 72px;
-  padding: 3px 6px;
-  text-align: right;
+.rowsUnit {
+  display: flex;
+  justify-content: flex-end;
 }
 .rowsAdd {
   display: flex;

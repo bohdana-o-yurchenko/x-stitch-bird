@@ -8,9 +8,9 @@ import s from "./button.module.css";
 /**
  * soft: every button that isn't the main one · primary: filled, one in a place · danger: filled red, the last button of a
  * dialog that deletes · dangerText: red words, a delete that asks first · good, bad: the two answers of the app check
- * (`pressed`: the one given) · bare: without a shape, only for a menu's name with a caret in a bar.
+ * (`pressed`: the one given) · outline: an edge only, adding one more beside things of its kind · bare: without a shape, only for a menu's name with a caret in a bar.
  */
-export type ButtonVariant = "soft" | "primary" | "danger" | "dangerText" | "good" | "bad" | "bare";
+export type ButtonVariant = "soft" | "primary" | "danger" | "dangerText" | "good" | "bad" | "outline" | "bare";
 /** sm 30: dense places · md 34 · lg 48: a touch target. */
 export type ButtonSize = "sm" | "md" | "lg";
 
@@ -31,6 +31,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   caret?: boolean;
   /** As wide as its place. */
   wide?: boolean;
+  /** Closer round its words: a pair, a row of a list. */
+  tight?: boolean;
   /** A slow action runs: a spinner in place of the words, the width stays, the button waits. */
   busy?: boolean;
   /** Pressed (a toggle): drawn "on", `aria-pressed` set. */
@@ -40,12 +42,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /** The one button: always a soft shape with words, never words alone. */
-export function Button({ ref, variant, size, icon, caret, wide, busy, pressed, testId, className, type = "button", disabled, children, ...rest }: ButtonProps & { ref?: Ref<HTMLButtonElement> }) {
+export function Button({ ref, variant, size, icon, caret, wide, tight, busy, pressed, testId, className, type = "button", disabled, children, ...rest }: ButtonProps & { ref?: Ref<HTMLButtonElement> }) {
   return (
     <button
       ref={ref}
       type={type}
-      className={cx(buttonClass({ variant, size, wide }), busy && s.busy, className)}
+      className={cx(buttonClass({ variant, size, wide }), busy && s.busy, tight && !wide && s.tight, className)}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
       aria-pressed={pressed}

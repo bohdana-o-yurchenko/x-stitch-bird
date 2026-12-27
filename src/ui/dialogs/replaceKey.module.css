@@ -25,11 +25,15 @@
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
-.row:last-child {
-  border-bottom: 0;
-}
 .groupHead {
-  cursor: default;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 6px 8px;
+  background: var(--panel);
+  color: var(--muted);
+  font: var(--type-note);
 }
 .empty {
   padding: 14px 12px;

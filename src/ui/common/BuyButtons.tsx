@@ -1,50 +1,36 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Button, IconButton } from "../kit";
+import { cx, IconButton, type ButtonSize } from "../kit";
+import { OrderButton, type BuyAction } from "./OrderButton";
 import s from "./buyButtons.module.css";
 
-/** A button's action: a function, or one that says while it runs (busy) and when it's just done (✓). */
-type BuyAction = (() => unknown) | { press: () => unknown; busy?: boolean; done?: boolean };
-
-/**
- * Bought · Ordered · on the list: the ways something to get is bought. `get`: a thing to get (Bought filled);
- * `state`: a project's or the Ordering view's row (Ordered filled); `touch`: a thumb's, Ordered first.
- */
-export function BuyButtons({ look, onBought, onOrdered, onList, disabled, untitled, className, testIds }: {
-  look: "get" | "state" | "touch";
-  onBought?: BuyAction;
-  onOrdered?: BuyAction;
-  /** Onto the shopping list: the cart, before the rest. */
+/** "Already ordered | bought": the two ways something to get is bought, one shape in two halves; onto the shopping list, before them. */
+export function BuyButtons({ onBought, onOrdered, onList, what, size, wide, under, disabled, testIds }: {
+  onBought: BuyAction;
+  onOrdered: BuyAction;
   onList?: () => void;
+  /** The thing's name, for screen readers. */
+  what?: string;
+  size?: ButtonSize;
+  /** As wide as its place. */
+  wide?: boolean;
+  /** On touch, under a sample of 42: "Already" stands in the middle under it. */
+  under?: boolean;
   disabled?: boolean;
-  /** No hover text saying what Bought and Ordered do. */
-  untitled?: boolean;
-  /** Ordered's place in its row. */
-  className?: string;
   testIds?: { bought?: string; order?: string; list?: string };
 }) {
   const t = useTranslations("projectsPage");
   const ts = useTranslations("stash");
-  const ids = { bought: "bought", order: "order", list: "fabric-list", ...testIds };
-  const touch = look === "touch";
-  const button = (what: "bought" | "order", action: BuyAction | undefined) => {
-    if (!action) return null;
-    const a = typeof action === "function" ? { press: action, busy: undefined, done: false } : action;
-    const bought = what === "bought";
-    const primary = look === "state" ? !bought : touch && bought;
-    return (
-      <Button size={touch ? "lg" : "sm"} variant={primary ? "primary" : undefined} className={bought ? (look === "get" ? s.bought : undefined) : className}
-        busy={a.busy} disabled={disabled} onClick={a.press} title={untitled || touch ? undefined : t(bought ? "boughtTitle" : "orderedTitle")} testId={ids[what]}>
-        {a.done ? `✓ ${t(bought ? "boughtState" : "checkOrdered")}` : t(bought ? "bought" : "orderIt")}
-      </Button>
-    );
-  };
-  const bought = button("bought", onBought), order = button("order", onOrdered);
+  // while one runs the other waits
+  const busy = [onBought, onOrdered].some((a) => typeof a !== "function" && (a.busy || a.done));
+  const half = (step: "order" | "bought", a: BuyAction, testId?: string) =>
+    <OrderButton half step={step} what={what} size={size} wide={wide} disabled={disabled || (busy && typeof a !== "function" && !a.done)} onPress={a} testId={testId} />;
   return (
-    <>
-      {onList && <IconButton icon="list" label={ts("listPiece")} size={touch ? "lg" : "sm"} onClick={onList} testId={ids.list} />}
-      {look === "get" ? <span className={s.get}>{bought}{order}</span> : touch ? <>{order}{bought}</> : <>{bought}{order}</>}
-    </>
+    <span className={cx(s.buy, under && s.under, wide && s.wide)}>
+      {onList && <IconButton icon="list" label={ts("listPiece")} size={size} onClick={onList} disabled={disabled} testId={testIds?.list ?? "fabric-list"} />}
+      <span className={s.lead} aria-hidden>{t("already")}</span>
+      <span className={s.pair}>{half("order", onOrdered, testIds?.order)}{half("bought", onBought, testIds?.bought)}</span>
+    </span>
   );
 }

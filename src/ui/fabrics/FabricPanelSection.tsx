@@ -2,7 +2,7 @@
 
 import { fabricTitle } from "@/core/fabrics/fabrics";
 import { FabricProjects, StashNote, StashSection } from "../stash/StashSection";
-import { EmptyPanel } from "../threads/EmptyPanel";
+import { EmptyPanel } from "../common/MaterialPanel";
 import { FabricCard } from "./FabricCard";
 import type { FabricList } from "./useFabricList";
 import type { FabricPanelState } from "./useFabricPanel";

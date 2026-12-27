@@ -290,7 +290,6 @@
   --edge: color-mix(in srgb, var(--ink) 22%, transparent); /* outline of colour samples and key icons: visible around white and around black, in any look */
   --cloth: color-mix(in srgb, var(--surface2) 80%, var(--bg)); /* fabric without a colour of its own */
   --muted-on-sel: color-mix(in srgb, var(--ink) 38%, var(--muted)); /* quiet words on the chosen tint */
-  --accent-on-paper: var(--accent); /* on white paper: a stitch's drawing */
   --on-warn: #2b2010;
 
   /* the stork: white, black, and its red beak and legs. On light its black runs along the wing, on dark a white line goes round it */
@@ -344,22 +343,6 @@
   --edge: color-mix(in srgb, var(--ink) 38%, transparent);
   /* symbols are drawn light here: a hand-drawn symbol's cut-out shows dark */
   --cut-out: var(--bg);
-}
-/* …and on white paper a dark look draws with its light accent */
-[data-theme="937-dark"] {
-  --accent-on-paper: #466710;
-}
-[data-theme="797-dark"] {
-  --accent-on-paper: #17419f;
-}
-[data-theme="550-dark"] {
-  --accent-on-paper: #6530ac;
-}
-[data-theme="3350-dark"] {
-  --accent-on-paper: #a32a60;
-}
-[data-theme="900-dark"] {
-  --accent-on-paper: #a04310;
 }
 
 :root {
