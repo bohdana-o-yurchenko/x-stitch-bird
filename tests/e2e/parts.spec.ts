@@ -859,6 +859,16 @@ test.describe("Card", () => {
   });
 });
 
+test.describe("Card, a section of a page", () => {
+  test("its name is an h2 of the section size; the sign of one that deletes is red", async ({ page }) => {
+    const part = await openPart(page, "Card"), plain = sample(part, "A section of a page"), deletes = sample(part, "A section that deletes");
+    const name = plain.getByRole("heading", { level: 2, name: "План" });
+    expect(await name.evaluate((e) => [getComputedStyle(e).fontSize, getComputedStyle(e).fontWeight])).toEqual(["22px", "650"]);
+    expect(await colourOf(plain.locator("header svg"), "color")).toBe("rgb(70, 103, 16)");
+    expect(await colourOf(deletes.locator("header svg"), "color")).toBe("rgb(179, 38, 30)");
+  });
+});
+
 test.describe("a button on a soft ground", () => {
   test("is a tone darker than on the page, in a block, a notice and a material's stash; the main one keeps the accent", async ({ page }) => {
     const card = await openPart(page, "Card"), block = sample(card, "A block with buttons");
@@ -1524,6 +1534,10 @@ test.describe("SidePanel", () => {
     expect([await line("live-left", 1), await line("live-left", 2), await line("live-left", 3)]).toEqual([false, false, false]);
     await page.setViewportSize({ width: 1200, height: 900 });
     expect((await sized(part.getByTestId("live-left")))[0]).toBe(312);
+    // under 920 the one that stacks is as wide as its place and has no edge
+    await page.setViewportSize({ width: 900, height: 900 });
+    const stacked = part.getByTestId("live-left");
+    expect(await stacked.evaluate((e) => [e.clientWidth === e.parentElement!.clientWidth, getComputedStyle(e).boxShadow])).toEqual([true, "none"]);
   });
 });
 

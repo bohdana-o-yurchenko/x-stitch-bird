@@ -24,7 +24,7 @@ const BRANDS = [{ id: null, label: "Усі бренди", count: 2431 }, { id: "
 export function SidePanelExample() {
   return (
     <SampleBoard items={[
-      { name: "A project: 312 to 372", width: 400, draw: at(760, "flex-start", <SidePanel label="Проєкт" testId="live-left">{project}</SidePanel>) },
+      { name: "A project: 312 to 372", width: 400, draw: at(760, "flex-start", <SidePanel label="Проєкт" stack testId="live-left">{project}</SidePanel>) },
       { name: "A list to choose from: 276", width: 310, draw: at(300, "flex-start", <SidePanel label="Муліне" size="slim" testId="live-slim"><PanelPart><Figures look="list" rows={[{ icon: "stitch", value: "18 814", label: "хрестиків" }, { icon: "done", value: "3", label: "завершено" }]} /></PanelPart><PanelPart><Tree label="Бренди" nodes={BRANDS.map((b) => ({ key: b.label, label: b.label, count: b.count, active: b.id === "DMC", onSelect: () => {} }))} /></PanelPart></SidePanel>) },
       { name: "On the right: what is chosen", width: 344, draw: at(420, "flex-end", <SidePanel label="DMC 310" side="right" testId="live-right"><PanelPart>{facts}</PanelPart><PanelPart><p style={{ margin: 0 }}>Наступна частина починається після короткої лінії.</p></PanelPart></SidePanel>) },
       { name: "On the right: nothing chosen", width: 344, draw: at(300, "flex-end", <SidePanel label="Нічого не вибрано" side="right"><PanelPart><Placeholder size="sm" title="Нічого не вибрано" hint="Виберіть щось у списку — тут будуть подробиці." /></PanelPart></SidePanel>) },
