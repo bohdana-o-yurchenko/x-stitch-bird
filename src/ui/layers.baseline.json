@@ -32,7 +32,6 @@
   "support/SupportPage.tsx": 1
  },
  "rawButtons": {
-  "account/SignInDialog.tsx": 2,
   "common/AmountRow.tsx": 1,
   "common/ColourTable.tsx": 1,
   "common/CopyCode.tsx": 1,
