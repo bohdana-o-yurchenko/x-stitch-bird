@@ -7,6 +7,7 @@ import { checkBytes, checkPattern, room } from "@/editor/room";
 import { useRouter } from "@/i18n/navigation";
 import { Modal } from "./widgets";
 import { mbUp } from "@/core/text/bytes";
+import s from "./roomDialog.module.css";
 
 /*
  * No room in the account (SPEC §15.35, quick wins QW5): one dialog wherever something new was about to be added — a
@@ -24,11 +25,11 @@ export function RoomDialog({ check, local, onClose }: { check: RoomRefusal; loca
   return (
     <Modal icon="cloud" tone="warn" title={t(patterns ? "roomPatternsTitle" : "roomSpaceTitle")} help="patterns#limits" onClose={onClose} testId="room-dialog"
       buttons={[{ label: tc("gotIt") }, { label: t("roomManage"), primary: true, onClick: () => router.push("/patterns") }]}>
-      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-        <p data-testid="room-reason" data-reason={check.reason} style={{ margin: 0 }}>
+      <div className={s.body}>
+        <p data-testid="room-reason" data-reason={check.reason}>
           {patterns ? t("roomPatternsBody", { max: check.max }) : t("roomSpaceBody", { used: mbUp(check.used), max: mbUp(check.max), size: mbUp(check.size ?? 0) })}
         </p>
-        {local && <p style={{ margin: 0, color: "var(--muted)", font: "var(--type-note)" }}>{t("roomLocal")}</p>}
+        {local && <p className={s.local}>{t("roomLocal")}</p>}
       </div>
     </Modal>
   );
