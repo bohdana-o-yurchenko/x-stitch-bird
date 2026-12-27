@@ -35,7 +35,7 @@ export function QuickFilters({ title, icon = "filter", label, items, look = "swi
     <div className={cx(look === "switches" && s.ground)} role="group" aria-label={title ?? label} data-testid={testId}>
       {title && <p className={s.title}><Icon name={icon} />{title}</p>}
       {look === "switches"
-        ? items.map((f) => <Check key={f.id} kind="switch" size={size} labelTestId={f.id} checked={f.on} disabled={off(f)} onChange={f.set} count={f.count}>{f.label}</Check>)
+        ? items.map((f) => <Check key={f.id} kind="switch" size={size} labelTestId={f.id} checked={f.on} disabled={off(f)} onChange={f.set} count={off(f) ? f.count : <b className={s.many}>{f.count}</b>}>{f.label}</Check>)
         : <div className={s.chips}>{items.map((f) => <Chip key={f.id} size={size} icon={f.icon} pressed={f.on} disabled={off(f)} onClick={() => f.set(!f.on)} testId={f.id}>{f.label}{size === "md" && f.count !== "" && ` ${f.count}`}</Chip>)}</div>}
     </div>
   );

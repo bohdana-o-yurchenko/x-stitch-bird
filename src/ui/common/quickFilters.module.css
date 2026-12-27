@@ -1,6 +1,6 @@
-/* its words stand in line with what is under it, the ground goes 12 px past them; in a sheet it stands as it is */
+/* its words stand in line with what is under it, the ground goes 12 px past them (in a side panel only on the window's side: --block-out); in a sheet it stands as it is */
 .ground {
-  margin: 0 -12px;
+  margin-inline: var(--block-out, -12px);
   padding: 12px;
   border-radius: var(--radius-ground);
   background: var(--fill);
@@ -14,6 +14,10 @@
 }
 .title > svg {
   color: var(--accent);
+}
+.many {
+  color: var(--ink);
+  font-weight: 600;
 }
 .chips {
   display: flex;

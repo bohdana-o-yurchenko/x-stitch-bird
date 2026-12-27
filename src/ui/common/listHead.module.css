@@ -5,7 +5,7 @@
   gap: 16px;
   margin-bottom: 14px;
 }
-.head h2 {
+.head > :is(h1, h2) {
   flex: none;
   margin: 0;
   color: var(--ink);
@@ -26,6 +26,20 @@
   font: var(--type-body);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
+}
+/* the list is the page */
+.page > h1 {
+  overflow: hidden;
+  flex: 0 1 auto;
+  min-width: 0;
+  font: var(--type-page);
+  letter-spacing: var(--track-page);
+  text-overflow: ellipsis;
+}
+.page > .count {
+  margin-top: 8px;
+  font: var(--type-group);
+  font-weight: 500;
 }
 .spacer {
   flex: 1;
