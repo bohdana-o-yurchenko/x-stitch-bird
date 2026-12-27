@@ -11,7 +11,7 @@ import { CheckList } from "./CheckList";
 import { CheckResults } from "./CheckResults";
 import type { ReaderCheckVM } from "./useReaderCheck";
 import s from "./check.module.css";
-import { AsyncView, Button, Tabs, TextField } from "../kit";
+import { Button, Notice, Tabs, TextField } from "../kit";
 
 export function CheckView({
   lang, signedIn, isPending, openSignIn, kind, showKind, run, ofKind, saved, openRun, startNew, store, problem, retry,
@@ -41,12 +41,11 @@ export function CheckView({
         </div>
 
         {/* the account's trouble: over the page, under its bar (nothing pushed down); this browser's checks go on under it */}
-        <div className={s.banner}>
-          <AsyncView data={problem ? null : true} failed={!!problem} fallback={false} errorTitle={t(problem === "full" ? "accountFull" : "accountDown")}
-            onRetry={problem === "down" ? retry : undefined} retryLabel={tc("tryAgain")} errorTestId="check-problem" waiting={null}>
-            {() => null}
-          </AsyncView>
-        </div>
+        {problem && (
+          <div className={s.banner}>
+            <Notice alert testId="check-problem" action={problem === "down" && <Button icon="retry" onClick={retry}>{tc("tryAgain")}</Button>}>{t(problem === "full" ? "accountFull" : "accountDown")}</Notice>
+          </div>
+        )}
 
         <section className={s.bar}>
           {store?.many && ofKind.length > 0 && (

@@ -34,7 +34,7 @@ export function UsageCard({ usage }: { usage: RoomNow }) {
       <Meter testId="account-space-photos" label={t("usageSpace")} words="above" limit left={t("usageSpace")} right={spaceText} max={usage.maxBytes} value={usage.bytes}
         split={[{ label: t("usageReferences", { n: mb(refs) }), value: refs }, { label: t("usageProjectFiles", { n: mb(files) }), value: files }]} />
       <Meter testId="account-space-patterns" label={t("usagePatterns")} words="above" limit left={t("usagePatterns")} right={t("usageOf", { n: usage.patterns, max: usage.maxPatterns })} max={usage.maxPatterns} value={usage.patterns} />
-      <p className={cx(ui.hint, nearlyFull && s.meterWarn)} data-testid="account-space-hint">
+      <p className={ui.hint} data-testid="account-space-hint">
         {nearlyFull && <b>{t("usageNearlyFull")} </b>}
         {t("usageHint")}
         {nearlyFull && usage.plan !== "pro" && <> <a href="#plan" className={s.more} data-testid="more-space">{t("moreSpace")}</a></>}

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { StashKind } from "@/core/stash/transfer";
 import { Modal, ui } from "../common/widgets";
 import s from "./stashFile.module.css";
-import { Check, MoreMenu, Notice } from "../kit";
+import { Card, Check, MoreMenu, Notice } from "../kit";
 import type { StashRead } from "./useStashFile";
 
 /** ⋯ ▸ this page's part or all of the stash as a CSV; ⋯ ▸ Import; ⋯ ▸ take back the sitting's changes. */
@@ -59,11 +59,10 @@ export function ImportDialogView({ read, mode, onMode, kinds, found, onGo, onClo
       <p className={s.file}>{read.name}</p>
       {read.items.length ? <p className={s.found} data-testid="import-found">{found}</p> : <Notice size="sm">{t("importNothing")}</Notice>}
       {read.skipped.length > 0 && (
-        <div className={s.skipped} data-testid="import-skipped">
-          <p>{t("skippedN", { n: read.skipped.length })}</p>
-          <ul>{shown.map((x) => <li key={x.line}>{t(`skipped_${x.why}`, { line: x.line })}</li>)}</ul>
+        <Card block icon="alert" title={t("skippedN", { n: read.skipped.length })} className={s.skipped} testId="import-skipped">
+          <ul className={s.lines}>{shown.map((x) => <li key={x.line}>{t(`skipped_${x.why}`, { line: x.line })}</li>)}</ul>
           {read.skipped.length > shown.length && <p className={ui.hint}>{t("andMore", { n: read.skipped.length - shown.length })}</p>}
-        </div>
+        </Card>
       )}
       {read.items.length > 0 && (
         <div className={s.modes} role="radiogroup" aria-label={t("importTitle")}>

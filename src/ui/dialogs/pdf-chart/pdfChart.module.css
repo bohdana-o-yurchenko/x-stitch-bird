@@ -1,11 +1,4 @@
 /* Another app's PDF chart, read (SPEC §15.48): the grids found, faded cells, the key, then "Pattern read". */
-.warn {
-  margin: 6px 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--sel2);
-  color: var(--ink);
-}
 .warnText {
   color: var(--danger, #c62828);
   font-style: normal;

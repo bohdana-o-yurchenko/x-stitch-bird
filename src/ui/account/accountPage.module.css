@@ -68,14 +68,6 @@
   text-overflow: ellipsis;
   min-width: 0;
 }
-/* the account against its limits: teal while there's room, amber from 80 %, red when full */
-.meterWarn {
-  color: var(--ink) !important;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--warn-bg);
-  border: 1px solid var(--warn-line);
-}
 
 /* what can't be undone */
 .dangerBtn {

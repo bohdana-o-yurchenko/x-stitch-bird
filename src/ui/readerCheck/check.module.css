@@ -74,20 +74,17 @@
   color: var(--muted);
 }
 
-/* the account's trouble (B65): over the page, under its bar — it pushes nothing down; empty, nothing at all */
+/* the account's trouble (B65): over the page, under its bar — it pushes nothing down */
 .banner {
   position: fixed;
   top: 66px;
   left: 50%;
   translate: -50% 0;
   z-index: 40;
-  max-width: min(640px, calc(100vw - 32px));
-}
-.banner section[role="alert"] {
-  border: 1px solid var(--warn-line);
-  border-radius: 10px;
-  background: var(--warn-bg);
-  box-shadow: var(--shadow);
+  width: min(760px, calc(100vw - 32px));
+  border-radius: var(--radius-float);
+  background: var(--float);
+  box-shadow: var(--shadow-float);
 }
 
 /* the check: which one (signed in), the app, the file, the progress, the actions */

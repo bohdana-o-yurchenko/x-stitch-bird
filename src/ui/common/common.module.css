@@ -15,13 +15,6 @@
   line-height: 1.45;
   margin: 0;
 }
-.warn {
-  font-size: 13px;
-  background: var(--warn-bg);
-  border: 1px solid var(--warn-line);
-  border-radius: 8px;
-  padding: 8px 10px;
-}
 
 .option {
   display: flex;
