@@ -1659,6 +1659,12 @@ test.describe("TopCard", () => {
     await page.setViewportSize({ width: 1300, height: 900 });
     expect(await sized(logs.first())).toEqual([34, 34]);
     await expect(logs.first()).toHaveAccessibleName("Додати сьогоднішні хрестики");
+    // the needle alone, not an empty square
+    await expect(logs.first().locator("svg")).toBeVisible();
+    for (const width of [920, 720]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await y(logs.first()), `${width}`).toBe(await y(logs.last()));
+    }
   });
 });
 
