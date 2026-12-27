@@ -1588,3 +1588,75 @@ test("Delete entry names it and how often it's stitched; its stitches go with it
   await expect(page.locator("[data-entry]")).toHaveCount(12);
   expect(await stitched(page)).toBeLessThan(before);
 });
+
+test("the sync sign is in the top bar; the status bar says in words where the work is kept", async ({ page }) => {
+  await expect(page.locator("header").getByTestId("sync-status")).toBeVisible();
+  const bar = page.getByTestId("status-bar");
+  await expect(bar.getByTestId("sync-status")).toHaveCount(0);
+  // signed out: in words, the sign in the top bar says the rest
+  await expect(bar.getByTestId("save-status")).toHaveText("Only in this browser");
+});
+
+test("the parts of a cross are chosen where the brush sizes are, while that tool is on", async ({ page }) => {
+  const brush = page.getByRole("group", { name: "Brush size" }), parts = page.getByRole("group", { name: /^Partial stitches/ });
+  await expect(brush).toBeVisible();
+  await expect(parts).toHaveCount(0);
+  const at = await brush.boundingBox();
+  await page.locator("[data-guide=tool-partial]").click();
+  await expect(brush).toHaveCount(0);
+  await parts.getByRole("button", { name: "Three-quarter" }).click();
+  expect(await editorState<string>(page, "(ed) => ed.state.partialKind")).toBe("threeQuarter");
+  // the same place, the same width: nothing beside it moves
+  const now = (await parts.boundingBox())!;
+  expect(Math.abs(now.x + now.width / 2 - (at!.x + at!.width / 2))).toBeLessThan(2);
+});
+
+test("the selection's buttons stand just above what is selected, cropping last", async ({ page }) => {
+  await page.keyboard.press("s");
+  await dragCells(page, [18, 20], [28, 29]);
+  const bar = page.getByTestId("selection-bar"), from = await cellPoint(page, 18, 20), to = await cellPoint(page, 28, 29);
+  const box = (await bar.boundingBox())!;
+  expect(box.y + box.height).toBeLessThan(from.y);
+  expect(box.y + box.height).toBeGreaterThan(from.y - 40);
+  expect(Math.abs(box.x + box.width / 2 - (from.x + to.x) / 2)).toBeLessThan(4);
+  await expect(bar.getByRole("button").filter({ hasText: /\S/ }).last()).toHaveText("Crop to selection");
+});
+
+test("the toolbar shares the top row when there's room; else it goes under it, over the chart alone or across", async ({ page }) => {
+  const toolbar = page.getByTestId("toolbar"), panel = page.locator("aside"), header = page.locator("header").first();
+  const top = async (l: typeof toolbar) => (await l.boundingBox())!.y;
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await expect.poll(() => top(toolbar)).toBeLessThan(40);
+  // the chart's column holds the tools, the side panel doesn't: they stay out of the panel's way
+  await page.setViewportSize({ width: 1240, height: 800 });
+  await expect.poll(() => top(toolbar)).toBeGreaterThan(50);
+  const bar = (await header.boundingBox())!;
+  expect(await top(panel)).toBeCloseTo(bar.y + bar.height, 0);
+  expect((await toolbar.boundingBox())!.x + (await toolbar.boundingBox())!.width).toBeLessThan((await panel.boundingBox())!.x);
+  // narrower than the tools: the whole window's width
+  await page.setViewportSize({ width: 920, height: 800 });
+  await expect.poll(() => top(panel)).toBeGreaterThan((await top(toolbar)) + 30);
+});
+
+test("unsure marks: their count opens what clears them all", async ({ page }) => {
+  const c = await cellPoint(page, 3, 3);
+  await page.mouse.move(c.x, c.y);
+  await page.keyboard.press("a");
+  await page.getByRole("button", { name: "Clear all marks" }).click();
+  await page.getByRole("menuitem", { name: "Clear all marks" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Clear marks" }).click();
+  expect(await editorState<number>(page, "(ed) => ed.doc.layers.ambiguous.size")).toBe(0);
+});
+
+test("a button moves the view with a glide; the chart is at its new place at once", async ({ page }) => {
+  const before = await editorState<number>(page, "(ed) => ed.state.viewport.zoom");
+  await page.getByRole("button", { name: /^Zoom in/ }).click();
+  const [zoom, gliding] = await editorState<[number, boolean]>(page, "(ed) => [ed.state.viewport.zoom, ed.state.glide?.to === ed.state.viewport]");
+  expect(zoom).toBeCloseTo(before * 1.25);
+  expect(gliding).toBe(true);
+  // the wheel never glides
+  const at = await cellPoint(page, 10, 10);
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.wheel(0, 100);
+  await expect.poll(() => editorState<boolean>(page, "(ed) => ed.state.glide?.to === ed.state.viewport")).toBe(false);
+});
