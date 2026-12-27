@@ -43,7 +43,7 @@ export function ColourCard({ item, sheet, pool, uses, preview, onPick, onClose, 
   const ladder = shades(e, pool);
   const patterns = uses?.get(e.id) ?? [];
   const series = bead ? seriesOf(e) : null;
-  const facts = [t(`family_${familyOf(e)}`), series, e.pack ? t("perPack", { n: e.pack }) : null].filter(Boolean).join(", ");
+  const facts = [t(`family_${familyOf(e)}`), series, e.pack ? t("perPack", { n: e.pack }) : null, bead ? null : `RGB ${e.rgb.join(", ")}`].filter(Boolean).join(", ");
 
   return (
     <MaterialPanel sheet={sheet} label={`${e.brand} ${e.code}`} bodyKey={e.id} onClose={onClose} testId="colour-panel"

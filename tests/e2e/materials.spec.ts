@@ -118,7 +118,7 @@ test("a colour's panel, designing: the designs that use it, each a way into the 
 });
 
 test("on a narrow window the colour's panel is a sheet: closed with ✕ or Escape", async ({ page, context }) => {
-  await page.setViewportSize({ width: 900, height: 900 });
+  await page.setViewportSize({ width: 1000, height: 900 });
   await account(context);
   await page.goto("/en/threads");
   await expect(page.getByTestId("colour-panel")).toHaveCount(0);
@@ -280,7 +280,7 @@ test("a colour's panel, stitching: − and + of a skein and metres, the need as 
   await expect(stash.getByTestId("take-skein")).toBeEnabled();
   // of the 20 m needed, a skein is here: the bar's empty part says what lacks
   await expect(stash.getByRole("meter")).toBeVisible();
-  await expect(stash.getByTitle(/missing 12 m/)).toHaveCount(1);
+  await expect(stash.getByRole("meter")).toHaveAttribute("aria-valuetext", /missing 12 m/);
   await stash.getByTestId("ordered-one").click();
   await expect(stash.getByTestId("buy-actions")).toContainText("1 skein on its way");
   await expect(stash.getByTestId("ordered-one")).toContainText("Already ordered 1 skein more");

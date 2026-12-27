@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { FabricLine, Line, Plan, ProjectPlan } from "@/core/projects/plan";
 import type { BeadNeed, ThreadNeed } from "@/core/projects/projects";
-import { FABRIC_CUTS, type BeadStash, type FabricStash, type PreciosaSize, PRECIOSA_SIZES, type StashItem } from "@/core/stash/stash";
+import { FABRIC_CUTS, type FabricStash, type StashItem } from "@/core/stash/stash";
 import { libraryColor } from "@/core/catalog/catalog";
 import { NOTE } from "@/core/text/limits";
 import { Async } from "../common/Async";
@@ -12,24 +12,22 @@ import { ProjectLine, type LineFact } from "../common/ProjectLine";
 import { InUseRow, usesListClass } from "../common/InUseRow";
 import { cx, ui } from "../common/widgets";
 import s from "./stash.module.css";
-import c from "./stashControls.module.css";
-import { Button, Icon, IconButton, Select, TextArea, TextField, Waiting } from "../kit";
-import { Capsule, type CapsuleOption } from "./StashControlsView";
+import { Button, Icon, IconButton, TextArea, TextField, Waiting } from "../kit";
+import { Capsule } from "./StashControlsView";
 import type { useFabricPieces } from "./useStashSection";
 import type { ProjectPicture } from "../projects/useProjectPicture";
 
 /**
- * "My stash" in a colour's or fabric's panel (SPEC §15.70): the frame; what's in it (`body`, `booked`, `buy`) comes in.
+ * "My stash" in a colour's or fabric's panel (SPEC §15.70): the frame; what's in it (`body`, `buy`) comes in.
  */
-export function StashSectionView({ waiting, canEdit, items, failed, onRetry, body, note, booked, buy }: { /** Whether it's theirs isn't known yet: its place is kept, nothing in it answers. */ waiting: boolean; canEdit: boolean; items: unknown; failed: boolean; onRetry: () => void; body: ReactNode; /** The colour's or fabric's note. */ note: ReactNode; booked: ReactNode; buy: ReactNode }) {
+export function StashSectionView({ waiting, canEdit, items, failed, onRetry, titled, body, note, buy }: { /** Whether it's theirs isn't known yet: its place is kept, nothing in it answers. */ waiting: boolean; canEdit: boolean; items: unknown; failed: boolean; onRetry: () => void; /** A fabric's: its heading (a colour's amount says it itself). */ titled: boolean; body: ReactNode; /** The colour's or fabric's note. */ note: ReactNode; buy: ReactNode }) {
   const t = useTranslations("stash");
   return (
     <section className={s.section} inert={waiting || undefined} data-testid="stash-section">
-      <h3 className={s.sectionTitle}><Icon name="spool" />{t("title")}</h3>
-      <Async data={items} failed={failed} onRetry={onRetry} errorTitle={t("unreachable")} waiting={<Waiting size="sm" height={72} />}>
+      {titled && <h3 className={s.sectionTitle}><Icon name="spool" />{t("title")}</h3>}
+      <Async data={items} failed={failed} onRetry={onRetry} errorTitle={t("unreachable")} waiting={<Waiting size="sm" height={titled ? 72 : 128} />}>
         {() => body}
       </Async>
-      {booked}
       {buy}
       {note}
       {!canEdit && <p className={ui.hint} data-testid="stash-read-only">{t("readOnly")}</p>}
@@ -56,41 +54,6 @@ export function NoteFieldView({ note, ready, canEdit, onSave }: { note: string; 
           setDraft(null);
         }
       }} />
-  );
-}
-
-export function StepsView({ some, said, label, canEdit, take, add, onRemoveAll }: { some: boolean; said: string; label?: string; canEdit: boolean; take: CapsuleOption[]; add: CapsuleOption[]; onRemoveAll: () => void }) {
-  const t = useTranslations("stash");
-  return (
-    <div className={c.card}>
-      <p key={said} className={cx(c.cardAmount, c.amount, !some && c.cardNone)} data-testid="stash-amount">{label && <span className={c.cardSize}>{label} </span>}{said}</p>
-      {canEdit ? (
-        <div className={c.cardButtons}>
-          {some && <Capsule sign="−" options={take} />}
-          <Capsule sign="+" options={add} />
-        </div>
-      ) : some && <div><Button size="sm" onClick={onRemoveAll}>{t("removeAll")}</Button></div>}
-    </div>
-  );
-}
-
-export function PreciosaSizesView({ entries, size, onSize, canEdit, add, renderSteps }: { entries: BeadStash[]; size: PreciosaSize; onSize: (v: PreciosaSize) => void; canEdit: boolean; add: CapsuleOption[]; renderSteps: (e: BeadStash) => ReactNode }) {
-  const t = useTranslations("stash");
-  const sizes = Object.keys(PRECIOSA_SIZES) as PreciosaSize[];
-  const shown = entries.length ? entries : [];
-  return (
-    <>
-      {shown.map(renderSteps)}
-      {canEdit && !entries.some((e) => e.size === size) && (
-        <div className={s.row}>
-          <Select label={t("size")} value={size} onChange={(v) => onSize(v as PreciosaSize)}>
-            {sizes.map((x) => <option key={x} value={x}>{x}</option>)}
-          </Select>
-          <Capsule sign="+" options={add} />
-        </div>
-      )}
-      <p className={ui.hint}>{t("gramsHint")}</p>
-    </>
   );
 }
 
@@ -159,32 +122,6 @@ export function StashNoteView({ refId, kind, mine, plan, amount, note }: { refId
       {t("noteIn", { what: parts.join(" · ") })}
       {note && <span className={s.noteOwn}>{note}</span>}
     </p>
-  );
-}
-
-/**
- * Where the stash of a colour goes (SPEC §15.73, §15.78): a bar — set aside, free — then what's on its way; and, when an
- * open project lacks it, who (lowering the amount below what's set aside shows here at once).
- */
-export function BookedView({ refId, kind, plan }: { refId: string; kind: "thread" | "bead"; plan: Plan | null }) {
-  const t = useTranslations("stash");
-  const h = plan?.held.get(refId);
-  const n = (v: number) => (kind === "thread" ? t("amount_metre", { n: Math.round(v * 10) / 10 }) : t("amount_bead", { n: Math.ceil(v) }));
-  const lacking = (plan?.projects ?? []).filter((pp) => [...pp.threads, ...pp.beads].some((l) => (l.sub ?? l.need.ref) === refId && l.short > 0 && !l.would));
-  if (!h || (!h.have && !h.coming && !h.booked)) return lacking.length ? <p className={s.lacking} data-testid="stash-lacking">{t("lackingFor", { names: lacking.map((x) => `«${x.project.name}»`).join(", ") })}</p> : null;
-  const total = Math.max(h.have + h.coming, h.booked), set = Math.min(h.booked, h.have + h.coming), free = Math.max(0, h.have + h.coming - h.booked);
-  return (
-    <div className={s.booked} data-testid="stash-booked">
-      <div className={s.bar} aria-hidden>
-        <span className={s.barSet} style={{ width: `${(set / total) * 100}%` }} />
-        <span className={s.barFree} style={{ width: `${(free / total) * 100}%` }} />
-      </div>
-      <p className={s.barText}>
-        {[set > 0 ? t("setAsideN", { n: n(set) }) : null, t("freeN", { n: n(free) })].filter(Boolean).join(" · ")}
-        {h.coming > 0 && <span className={s.coming}><Icon name="truck" size="sm" />{t("comingN", { n: n(h.coming) })}</span>}
-      </p>
-      {lacking.length > 0 && <p className={s.lacking} data-testid="stash-lacking">{t("lackingFor", { names: lacking.map((x) => `«${x.project.name}»`).join(", ") })}</p>}
-    </div>
   );
 }
 

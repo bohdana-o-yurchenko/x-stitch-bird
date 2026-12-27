@@ -8,9 +8,9 @@ import { listStyles } from "../common/materialsStyles";
 /**
  * The left column of the Floss, Beads and Fabrics pages (SPEC §15.57): the quick filters, then the brands (makers)
  * with how many each holds — a brand's series (articles) as branches under it, folded away unless it's the one
- * chosen — with All on top. Your own brands can be renamed or deleted (`tools`).
+ * chosen — with All on top.
  */
-export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, series, onSeries, filtering, tools, testId = "thread-brands", labelOf, all }: {
+export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, series, onSeries, filtering, testId = "thread-brands", labelOf, all, className = listStyles.brandList }: {
   quick: readonly QuickFilter[];
   /** My stash's filters (SPEC §15.78), one at a time, under their own heading. */
   stash?: { title: string; items: readonly QuickFilter[] };
@@ -24,8 +24,8 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
   onSeries: (x: string | null) => void;
   /** A quick filter is on: brands holding none are left out. */
   filtering: boolean;
-  /** Rename / delete for a brand of one's own. */
-  tools?: (b: string) => { rename: () => void; remove: () => void } | null;
+  /** Where it stands on a page without a side panel (the picker's). */
+  className?: string;
   testId?: string;
   /** What a line says (its key otherwise) — the Shopping page's projects, by id. */
   labelOf?: (b: string) => string;
@@ -34,7 +34,6 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
 }) {
   const t = useTranslations("threadsPage");
   const nodes: TreeNode[] = brands.filter(([b, n]) => !filtering || n > 0 || brand === b).map(([b, n]) => {
-    const own = tools?.(b);
     const open = brand === b;
     return {
       key: b,
@@ -46,16 +45,12 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
       branchesLabel: t("series"),
       branchesTestId: "bead-series",
       branches: (seriesOf?.(b) ?? []).map(([x, c]) => ({ key: x, label: x, count: c, current: open && series === x, onSelect: () => onSeries(x) })),
-      more: own ? {
-        label: t("moreForBrand", { brand: b }), of: b, testId: "brand-more",
-        items: [{ label: t("renameBrand", { brand: b }), icon: "edit", onClick: own.rename }, { label: t("deleteBrand", { brand: b }), icon: "trash", danger: true, onClick: own.remove }],
-      } : undefined,
     };
   });
   nodes.unshift({ key: "\u0000all", label: all?.label ?? t("allBrands"), count: all?.count ?? brands.reduce((n, [, c]) => n + c, 0), current: !brand, onSelect: () => onBrand(null) });
   return (
     <Tree
-      className={listStyles.brandList}
+      className={className}
       label={t("brands")}
       testId={testId}
       nodes={nodes}

@@ -1,0 +1,83 @@
+/* the materials' pages (MaterialsPage.tsx): places only */
+.main {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: var(--space-5) var(--page-margin) 0;
+}
+.filtersButton.filtersButton {
+  display: none;
+}
+
+/* the page itself doesn't scroll: the columns do */
+@media (min-width: 720px) {
+  .page.page {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .main {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+}
+@media (max-width: 1399px) {
+  .list {
+    padding-inline: var(--space-5);
+  }
+}
+/* over the list, the panel of what is chosen reaches the window's side (this page has no margin of its own around it) */
+@media (max-width: 1239px) {
+  .main > aside:last-child {
+    right: 0;
+  }
+}
+@media (max-width: 919px) {
+  .main > .filters {
+    display: none;
+  }
+  .filtersButton.filtersButton {
+    display: inline-flex;
+    max-width: 45%;
+  }
+}
+
+/* The list's tools, under its head: the search, Go to, the hues, the order at the right. */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-bottom: var(--space-4);
+}
+.tools > .search {
+  flex: 1 1 160px;
+  min-width: 160px;
+  max-width: 220px;
+}
+.tools > .sort {
+  width: 150px;
+  margin-left: auto;
+}
+/* no room for the hues beside the search: a row of their own */
+@media (min-width: 1240px) and (max-width: 1399px), (max-width: 1080px) {
+  .tools > .hues {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+/* a short head: + without its word */
+@media (min-width: 1240px) and (max-width: 1300px), (max-width: 1000px) {
+  .addWord {
+    display: none;
+  }
+}

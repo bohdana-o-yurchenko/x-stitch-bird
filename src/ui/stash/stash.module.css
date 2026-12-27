@@ -20,6 +20,14 @@
   flex-direction: column;
   gap: 8px;
 }
+.sizeAdd {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.sizeSelect {
+  grid-column: 1 / -1;
+}
 .amount {
   margin: 0;
   font-size: 14px;
@@ -50,40 +58,7 @@
   font-size: 14px;
 }
 
-/* where the stash goes (SPEC §15.78): set aside | free, then on its way; who lacks it */
-.booked {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 10px;
-}
-.bar {
-  display: flex;
-  height: 8px;
-  border-radius: 4px;
-  overflow: hidden;
-  background: var(--surface2);
-}
-.barSet {
-  background: var(--accent);
-}
-.barFree {
-  background: color-mix(in srgb, var(--accent) 25%, var(--surface2));
-}
-.barText {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 12.5px;
-}
-.coming {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--accent2);
-}
+/* who lacks it (a fabric) */
 .lacking {
   margin: 4px 0 0;
   color: var(--accent);
