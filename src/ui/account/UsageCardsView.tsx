@@ -48,7 +48,7 @@ export function UsageCard({ usage }: { usage: RoomNow }) {
 export function PlanSection({ plan }: { plan: "free" | "pro" }) {
   const t = useTranslations("accountPage");
   return (
-    <Card icon="set" title={t("planTitle")} id="plan" className={s.section} testId="account-plan">
+    <Card section icon="set" title={t("planTitle")} id="plan" className={s.section} testId="account-plan">
       <p className={s.why}>{t("planHint")}</p>
       <div className={s.plans}>
         <PlanCard plan="free" yours={plan === "free"} />

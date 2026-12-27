@@ -22,7 +22,7 @@ export function AccountSection({ account }: { account: ReturnType<typeof useAcco
         waiting={<><Waiting className={s.waitRoom} /><Waiting className={s.waitPlan} /></>}>
         {(usage) => <><UsageCard usage={usage} /><PlanSection plan={usage.plan} /></>}
       </Async>
-      <Card icon="trash" title={t("deleteTitle")} className={s.section}>
+      <Card section tone="danger" icon="trash" title={t("deleteTitle")} className={s.section}>
         <p className={s.why}>{t("deleteHint")}</p>
         <Button variant="dangerText" icon="trash" className={s.delete} onClick={() => setConfirming(true)} testId="account-delete">{t("deleteButton")}</Button>
       </Card>

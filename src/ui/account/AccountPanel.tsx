@@ -13,7 +13,7 @@ import s from "./accountPanel.module.css";
 export function AccountPanel({ email, name, since }: { email: string; name?: string; since?: string | null }) {
   const t = useTranslations("accountPage");
   return (
-    <SidePanel label={t("signedInAs")} className={s.panel} testId="account-panel">
+    <SidePanel label={t("signedInAs")} stack testId="account-panel">
       <PanelPart ground>
         <div className={s.person}>
           <h2><Icon name="me" /><span>{t("signedInAs")}</span></h2>

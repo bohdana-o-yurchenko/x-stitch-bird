@@ -17,17 +17,3 @@
   flex: none;
   color: var(--accent);
 }
-
-/* narrow: on top of the page, as wide as it; the words at the page's margin, the ground 12 past them */
-@media (max-width: 919px) {
-  .panel.panel {
-    width: 100%;
-    padding: 0 4px;
-    overflow: visible;
-    background: none;
-    box-shadow: none;
-  }
-  .panel .person {
-    margin-inline: -12px;
-  }
-}
