@@ -208,3 +208,26 @@ test("App check is in the designer's bar and menu, not in the stitcher's; its ad
   await expect(page.getByRole("menuitem", { name: "Account", exact: true })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: "App check", exact: true })).toHaveCount(0);
 });
+
+test("a page of a role you don't have: the stork with the key, the way home and, under it, writing to us (redesign D1)", async ({ page, context }) => {
+  await signedInAccount(context, { stitch: false });
+  await page.goto("/en/projects");
+  const notice = page.getByTestId("not-for-you");
+  await expect(notice.locator("[data-bird]")).toHaveAttribute("data-bird", "key");
+  const home = (await notice.getByRole("link", { name: "To the main page" }).boundingBox())!;
+  const write = (await notice.getByRole("link", { name: "Write to us" }).boundingBox())!;
+  expect(write.y).toBeGreaterThanOrEqual(home.y + home.height);
+});
+
+test("deleting the account asks for the email; then the whole page says it's gone and leads to the main page (redesign D1)", async ({ page, context }) => {
+  await signedInAccount(context);
+  await context.route("**/api/account", (r) => r.fulfill({ json: {} }));
+  await page.goto("/en/account");
+  await page.getByTestId("account-delete").click();
+  await page.getByTestId("account-delete-email").fill("e2e@example.com");
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  const gone = page.getByTestId("account-deleted");
+  await expect(gone.getByRole("heading", { level: 1, name: "Your account and everything in it are deleted" })).toBeVisible();
+  await expect(gone.getByRole("link", { name: "To the main page" })).toHaveAttribute("href", "/en");
+  await expect(page.getByTestId("account-panel")).toHaveCount(0);
+});
