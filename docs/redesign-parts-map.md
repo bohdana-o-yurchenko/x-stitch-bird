@@ -20,7 +20,7 @@ Existing components keep their names in the code; new ones take the canvas's. Wh
 `common/`: AppBrand · Icon · HelpLink · Tooltip (`Tooltips`) · BrandField · InlineName · ColourCell · ColourTable · KeyIcon · BuyButtons · ReadinessStrip · SpecialDiagram · ListHead · ListRow · Tile, TopCard (`Tiles`) · UsesList · MaterialPanel · SyncBadge (`SyncStatus`) · SyncPanel · DeviceRow
 `charts/`: Graph (`Charts`: `Bars`, `ProgressLine`)
 
-Their variants differ (Button, IconButton, Swatch, Tag: done in 3.4; TopBar: done in 3.6):
+Their variants differ (Button, IconButton, Swatch, Tag: done in 3.4; TopBar: done in 3.6; ColourTable: built in 3.7, lane B brings it into the project):
 
 | Part | Code | Canvas |
 |---|---|---|
@@ -33,7 +33,7 @@ Their variants differ (Button, IconButton, Swatch, Tag: done in 3.4; TopBar: don
 
 ## 2. Merge (15)
 
-Done in 3.4: Check, Tabs, TextField, Stepper. Done in 3.5: PickList (a field with its list: `PickField`; PatternPicker keeps its tiles, as on the boards), Card, Disclosure, Dialog, Sheet, MoreMenu, Placeholder, Spinner, Meter.
+Done in 3.4: Check, Tabs, TextField, Stepper. Done in 3.5: PickList (a field with its list: `PickField`; PatternPicker keeps its tiles, as on the boards), Card, Disclosure, Dialog, Sheet, MoreMenu, Placeholder, Spinner, Meter. Done in 3.7: StateCell, KeyRow.
 
 | Canvas | In the code now |
 |---|---|
@@ -55,7 +55,7 @@ Done in 3.4: Check, Tabs, TextField, Stepper. Done in 3.5: PickList (a field wit
 
 ## 3. Make shared (24)
 
-**Move** = who moves the users: *now*, in phase 3 with the part; *lane*, because the page's layout changes with it.
+**Move** = who moves the users: *now*, in phase 3 with the part; *lane*, because the page's layout changes with it. All 24 are built (3.4, 3.5, 3.7) and the *now* ones moved.
 
 | Canvas | Where it is drawn today | Goes to | Move |
 |---|---|---|---|
@@ -86,7 +86,7 @@ Done in 3.4: Check, Tabs, TextField, Stepper. Done in 3.5: PickList (a field wit
 
 ## 4. Build (6)
 
-`Logo` · `Bird` (today's `Bird` in `EmptyState` is another drawing) · `StatusSign` (today a coloured dot, `statusDot`) · `NoteSign` (today a line of text in `ThreadListView`) ·
+`Logo` · `Bird` (today's `Bird` in `EmptyState` is another drawing) · `StatusSign` (today a coloured dot, `statusDot`) · `NoteSign` (built in 3.7; today a line of text in `ThreadListView`) ·
 `FocusRow` (phone) · `BottomNav` (built in 3.6, `kit/`; the drawer `mobile/MobileNav` goes in 5.1)
 
 ## 5. One page only (16)

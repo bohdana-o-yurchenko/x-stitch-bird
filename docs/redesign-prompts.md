@@ -173,10 +173,14 @@ Put today's Button there as the first example.
 3.6   Done 2026-12-27 (`ca254ef`): laptop e2e 567 of 569 (without `looks` and `shareDrawing`), offline 14, mobile build 100. The two that failed are flaky: `sync.spec` (a project deleted on another device) passes 5 of 5 alone, the picture of BrandField on touch differs by 1 pixel in 1 of 5. The person has not looked yet.
       Touch: P1 of mobile-parity-plan.md (gesture.ts with unit tests first; swiped rows and tabs, pull to sync) · BottomNav · TopBar. Only behind the mobile build.
       Each gesture also has a button that does the same.
-3.7a  StatusSign · StatusSelect · Zoom · Facts · Figures · Graph · LinkRow · DeviceRow · SyncPanel · SyncBadge · AppBrand · ThemePick · AppMenu · PageBar · SidePanel · ListHead · Group.
+3.7a  Done 2026-12-27 (`a6033ec`, `88fb5c4`). The person has not looked yet.
+      StatusSign · StatusSelect · Zoom · Facts · Figures · Graph · LinkRow · DeviceRow · SyncPanel · SyncBadge · AppBrand · ThemePick · AppMenu · PageBar · SidePanel · ListHead · Group.
       PageBar comes out of home/HomeHeader (20 files use it). Then the bar of every page is already new.
-3.7b  ProjectLine · ListRow · Tile · TopCard · FocusRow · UsesList · LogToday.
-3.7c  SpecialDiagram · StateCell (takes in StatusDot, CoverageChip) · NoteSign · ColourCell · AmountRow · OrderButton · BuyButtons · ReadinessStrip · ColourTable · GetRow · HuePicker ·
+3.7b  Done 2026-12-27 (`96265d9`). The person has not looked yet.
+      ProjectLine · ListRow · Tile · TopCard · FocusRow · UsesList · LogToday.
+3.7c  Done 2026-12-27 (`b6a8d6b`): laptop e2e 465 of 466 (without `looks`, `shareDrawing` and the pictures of the parts, which are recorded again), offline 14, mobile build 100. The one that failed is flaky:
+      `files.spec` (a file opened from the computer is kept) passes 12 of 12 alone; under load it fails as often on the commit before. The person has not looked yet.
+      SpecialDiagram · StateCell (takes in StatusDot, CoverageChip) · NoteSign · ColourCell · AmountRow · OrderButton · BuyButtons · ReadinessStrip · ColourTable · GetRow · HuePicker ·
       QuickFilters · MaterialTile · OwnStock · MaterialPanel · StockRow with its AmountKnob (L6) · KeyRow.
 ```
 

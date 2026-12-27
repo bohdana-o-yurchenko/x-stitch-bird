@@ -161,7 +161,8 @@ In order; laptop and touch, all states, with motion. **One session at a time**: 
   - b: MatchMeter, PickList, BrandField, InlineName, **InlineText**, Meter, StockMeter, **Logo**, **Bird**, Placeholder, Preview, Card with `block`, Disclosure, Tree, **Notice**, SourceChip
 - **3.6** ~~Touch~~ Done 2026-12-27: gestures (`kit/gesture.ts`), swiped rows and tabs (`SwipeRow`, `SwipePanes`), pull to sync (`PullToRefresh`), **BottomNav**, TopBar. On `/dev/parts` the first two are
   under MoreMenu and Tabs, the pull under TopBar (touch). What was built, and what the canvas made needless: P1 of mobile-parity-plan.md. The drawer's ☰ stays in the bar till 5.1.
-- **3.7 Shared by several pages**
+- **3.7** ~~Shared by several pages~~ Done 2026-12-27, all on `/dev/parts`. In no page yet, their lanes bring them in: FocusRow, NowRow, ColourTable, GetRow, OwnStock, StockRow with its AmountKnob;
+  the old ones stay till then (`stash/StockRowView`, `StashSectionView`, `projects/ColourTableView`).
   - a, frames: **StatusSign**, **StatusSelect**, **Zoom**, **Facts**, **Figures**, Graph, **LinkRow**, DeviceRow, SyncPanel, SyncBadge, AppBrand, **ThemePick**, **AppMenu**, **PageBar**,
     **SidePanel**, ListHead, **Group**
   - b, designs and projects: **ProjectLine**, ListRow, Tile, TopCard, **FocusRow**, UsesList, **LogToday**
