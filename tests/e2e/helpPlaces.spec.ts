@@ -45,10 +45,8 @@ test("a project: by its progress, its diary and its materials", async ({ page, c
   // the open tab's "?" stands after the tabs; the materials have one of their own, by how ready they are
   const tabs = page.getByTestId("project-tabs");
   for (const [tab, to] of [["progress", "project#log-crosses"], ["diary", "project#diary"]] as const) {
-    if (await page.getByTestId(`tab-${tab}`).count()) {
-      await page.getByTestId(`tab-${tab}`).click();
-      await expect(tabs.locator(`[data-help="${to}"]`)).toBeVisible();
-    }
+    await page.getByTestId(`tab-${tab}`).click();
+    await expect(tabs.locator(`[data-help="${to}"]`)).toBeVisible();
   }
   await page.getByTestId("tab-materials").click();
   await expect(page.getByTestId("readiness").locator('[data-help="project#readiness"]')).toBeVisible();

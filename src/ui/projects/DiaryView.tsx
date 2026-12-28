@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { today, type HistoryDay } from "@/core/projects/progress";
 import type { Status } from "@/core/projects/projects";
-import { DeleteButton } from "../common/widgets";
 import { DateField } from "../common/DateField";
 import { StatusSign } from "../common/StatusSign";
 import s from "./diary.module.css";
@@ -99,8 +98,8 @@ export function DiaryView({ canEdit, total, daysCount, rows, dating, labelOf, ke
                   {canEdit && r.kind !== "created" && (
                     <span className={s.dayActions}>
                       <IconButton icon="edit" size="sm" label={t("changeDate")} onClick={() => onDating(keyOf(r))} testId="event-date" />
-                      {r.kind === "event" && <DeleteButton label={t("removeFromDiary")} testId="event-remove" onClick={() => onRemoveEvent(r.index)} />}
-                      {r.kind === "known" && r.status === "active" && <DeleteButton label={t("removeFromDiary")} testId="event-remove"
+                      {r.kind === "event" && <IconButton icon="trash" size="sm" label={t("removeFromDiary")} testId="event-remove" onClick={() => onRemoveEvent(r.index)} />}
+                      {r.kind === "known" && r.status === "active" && <IconButton icon="trash" size="sm" label={t("removeFromDiary")} testId="event-remove"
                         onClick={onRemoveStart} />}
                     </span>
                   )}

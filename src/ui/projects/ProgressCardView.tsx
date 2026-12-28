@@ -69,7 +69,7 @@ export function ProgressCardView({ p, canEdit, log, quickLog, shareDialog, recen
         ) : <p className={s.line}>{g.done ? <b>{t("doneN", { done: n(g.done) })}</b> : <span className={ui.hint}>{t("notStarted")}</span>}{todays && <span className={s.today}>{t("plusToday", { n: n(todays.stitches) })}</span>}</p>}
       </div>
 
-      {canEdit && p.status === "active" && <Card block>{quickLog}</Card>}
+      {canEdit && p.status === "active" && <Card block className={s.out}>{quickLog}</Card>}
 
       {/* the forecast, always said — when there's none, why (SPEC §15.82); what if, under it */}
       {p.status !== "done" && (
@@ -90,7 +90,7 @@ export function ProgressCardView({ p, canEdit, log, quickLog, shareDialog, recen
       )}
 
       {g.days.length > 0 && (
-        <Card block>
+        <Card block className={s.out}>
           {weeks.length > 1 && (
             <Tabs size="sm" soft className={s.chartTabs} label={t("progressTitle")} value={by} onChange={onBy}
               options={(["day", "week"] as const).map((v) => ({ value: v, label: t(v === "day" ? "byDayTitle" : "byWeek"), testId: `chart-${v}` }))} />

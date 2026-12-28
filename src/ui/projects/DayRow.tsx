@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { HistoryDay } from "@/core/projects/progress";
-import { DeleteButton, cx } from "../common/widgets";
+import { cx } from "../common/widgets";
+import { splitDuration } from "@/core/time/workTime";
 import { percent } from "../common/progressFormat";
 import { formatDate, formatNumber, Icon, IconButton, Meter } from "../kit";
 import s from "./diary.module.css";
@@ -23,6 +24,7 @@ export function DayRow({ d, total, short, lit, onEdit, onDelete }: {
   onDelete?: () => void;
 }) {
   const t = useTranslations("projectsPage");
+  const tw = useTranslations("work");
   const locale = useLocale();
   const n = (x: number) => formatNumber(x, locale);
   const ref = useRef<HTMLLIElement>(null);
@@ -30,6 +32,7 @@ export function DayRow({ d, total, short, lit, onEdit, onDelete }: {
     if (lit) ref.current?.scrollIntoView({ block: "center" });
   }, [lit]);
   const { day, minutes, note } = d.entry;
+  const spent = splitDuration((minutes ?? 0) * 60_000);
   const month = () => formatDate(day, "dayMonth", locale).replace(/^\d+\s*/, "");
   return (
     <li ref={ref} className={cx(s.day, lit && s.lit)} data-testid="history-day">
@@ -38,10 +41,10 @@ export function DayRow({ d, total, short, lit, onEdit, onDelete }: {
       <span className={s.dayTotal}>{n(d.total)}</span>
       <span className={s.dayBar}>{total && d.done !== null ? <Meter label={formatDate(day, "dayLong", locale)} value={d.done * 100} was={Math.max(0, ((d.total - d.stitches) / total) * 100)} /> : null}</span>
       <span className={s.dayShare}>{d.done !== null ? percent(d.done, locale) : ""}</span>
-      <span className={s.dayTime}>{minutes ? <><Icon name="clock" size="sm" />{t("minutesN", { n: minutes })}</> : null}</span>
+      <span className={s.dayTime}>{minutes ? <><Icon name="clock" size="sm" />{spent.h ? tw("hm", spent) : tw("m", spent)}</> : null}</span>
       <span className={s.dayActions}>
         {onEdit && <IconButton icon="edit" size="sm" label={t("editDay")} onClick={onEdit} />}
-        {onDelete && <DeleteButton label={t("deleteDay")} testId="delete-day" onClick={onDelete} />}
+        {onDelete && <IconButton icon="trash" size="sm" label={t("deleteDay")} testId="delete-day" onClick={onDelete} />}
       </span>
       {note && <span className={s.dayNote}><Icon name="note" size="sm" />«{note}»</span>}
     </li>

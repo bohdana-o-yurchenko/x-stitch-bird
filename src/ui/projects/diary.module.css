@@ -93,6 +93,13 @@
   gap: 8px;
   font-weight: 600;
 }
+.eventName [data-status] {
+  color: var(--accent);
+}
+.event[data-status="created"] .eventName {
+  color: var(--muted);
+  font-weight: 400;
+}
 .eventDate {
   justify-self: start;
 }

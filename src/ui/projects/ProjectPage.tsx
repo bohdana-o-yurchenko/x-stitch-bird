@@ -66,9 +66,11 @@ export default function ProjectPage({ id }: { id: string }) {
       <ProjectHeadSection p={p} pp={pp} pattern={pattern} picture={pic} canEdit={canEdit} open={open} stash={stash.items} lib={lib} patterns={patterns}
         onNotice={setNotice} onPhoto={() => void photo()} onSetStatus={setStatus}>
         <div className={s.tabLine} data-testid="project-tabs">
-          <Tabs look="page" className={s.tabs} label={t("tabsLabel")} value={tab} onChange={choose} options={tabs.map((v) => ({ value: v, label: t(tabName[v]), testId: `tab-${v}` }))} />
-          {help && <HelpLink to={help} />}
-          <div className={s.tabEnd} ref={setEnd} />
+          <Tabs look="page" label={t("tabsLabel")} value={tab} onChange={choose} options={tabs.map((v) => ({ value: v, label: t(tabName[v]), testId: `tab-${v}` }))}
+            beside={<>
+              {help && <HelpLink to={help} />}
+              <div className={s.tabEnd} ref={setEnd} />
+            </>} />
         </div>
         {tab === "progress" && <ProgressSection p={p} picture={pic} canEdit={canEdit} end={end} onPick={(day) => { setLit(day); setPicked("diary"); }} onDiary={() => choose("diary")} />}
         {tab === "materials" && (

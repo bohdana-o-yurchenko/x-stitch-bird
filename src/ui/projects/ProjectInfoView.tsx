@@ -36,7 +36,7 @@ export function ProjectInfoView({ p, pattern, canEdit, showSums, cost, takes, pr
   const tp = useTranslations("prices");
   const locale = useLocale();
   const n = (v: number) => formatNumber(v, locale);
-  const day = (ms: number) => formatDate(ms, "day", locale);
+  const day = (ms: number) => formatDate(ms, "dayLong", locale);
   const total = totalOf(p);
   const typed = !p.patternId && !p.file;
   const size = pattern ?? p.file;

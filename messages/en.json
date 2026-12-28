@@ -2593,7 +2593,6 @@
     "logTime": "Record time",
     "logTitle": "Stitched",
     "loggedToast": "+{n} logged for {day}",
-    "minutesN": "{n} min",
     "notStarted": "Not started yet",
     "optional": "optional",
     "paceLine": "{n} a day on average",

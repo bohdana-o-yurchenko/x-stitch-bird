@@ -2593,7 +2593,6 @@
     "logTime": "Записувати час",
     "logTitle": "Вишито",
     "loggedToast": "+{n} записано за {day}",
-    "minutesN": "{n} хв",
     "notStarted": "Ще не почато",
     "optional": "необов’язково",
     "paceLine": "в середньому {n} на день",

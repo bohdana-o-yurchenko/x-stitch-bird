@@ -35,16 +35,7 @@
   color: var(--muted);
 }
 .tabLine {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
   margin-bottom: var(--space-5);
-  border-bottom: 1px solid var(--l1);
-}
-.tabs {
-  align-self: flex-end;
-  margin-bottom: -1px;
 }
 .tabEnd {
   display: flex;
@@ -53,6 +44,14 @@
   min-height: var(--control-md);
   margin-left: auto;
   padding-block: var(--space-1);
+}
+/* the picture as wide as the ground under it */
+.picture {
+  margin-inline: var(--block-out, 0);
+}
+/* a ground in the column goes out of it, so its words stand in line with the text */
+.out {
+  margin-inline: calc(-1 * var(--space-4));
 }
 .photoButton {
   width: 100%;
