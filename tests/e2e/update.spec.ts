@@ -120,6 +120,9 @@ test("a newer version opening the database in another tab: this one says to relo
     r.onsuccess = () => ok(r.result.close());
   }));
   await expect(page.getByTestId("db-outdated")).toContainText("A new version is open in another tab");
+  // no way round it: only Reload (redesign D3)
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("db-outdated").getByRole("button")).toHaveText(["Reload"]);
 });
 
 test("waiting for an older tab to let go of the database: says to close the others", async ({ context, page }) => {
@@ -134,6 +137,10 @@ test("waiting for an older tab to let go of the database: says to close the othe
   }));
   await page.goto("/en/threads");
   await expect(page.getByTestId("db-blocked")).toContainText("Close the other tabs");
+  // it can't be closed, and has nothing to press: it leaves with the other tab (redesign D3)
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("db-blocked").getByRole("button")).toHaveCount(0);
+  await expect(page.getByTestId("db-blocked")).toBeVisible();
   await old.close();
   await expect(page.getByTestId("db-blocked")).toHaveCount(0);
 });

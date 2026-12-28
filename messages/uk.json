@@ -3159,7 +3159,7 @@
     "otherDevices": "Інші пристрої",
     "deviceSeen": "синхронізовано {when}",
     "deviceNever": "ще не синхронізовано",
-    "deviceWaiting": "{n, plural, one {# чекає} few {# чекають} many {# чекають} other {# чекає}}",
+    "deviceWaiting": "{n, plural, one {чекає #} few {чекають #} many {чекають #} other {чекає #}}",
     "loading": "Завантаження…",
     "loadingTitle": "Читання облікового запису",
     "loadingCount": "Прочитано {done} з {total}. Проєкти й статистика з’являться, щойно все буде тут.",
