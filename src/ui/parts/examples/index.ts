@@ -47,6 +47,7 @@ import { MeterExample } from "./Meter";
 import { MoreMenuExample } from "./MoreMenu";
 import { NoteSignExample } from "./NoteSign";
 import { NoticeExample } from "./Notice";
+import { NowToolExample } from "./NowTool";
 import { OrderButtonExample } from "./OrderButton";
 import { OwnStockExample } from "./OwnStock";
 import { PageBarExample } from "./PageBar";
@@ -138,6 +139,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   MoreMenu: MoreMenuExample,
   NoteSign: NoteSignExample,
   Notice: NoticeExample,
+  NowTool: NowToolExample,
   OrderButton: OrderButtonExample,
   OwnStock: OwnStockExample,
   PageBar: PageBarExample,

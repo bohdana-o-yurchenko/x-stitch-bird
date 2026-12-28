@@ -1,13 +1,13 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { HelpLink } from "../common/HelpLink";
-import { KeyIcon } from "../common/KeyIcon";
 import { cx, Icon, IconButton } from "../kit";
 import s from "./side.module.css";
 import type { CurrentToolVM } from "./useCurrentTool";
 
-export function CurrentToolView({ icon, name, shortcut, hold, notes, usesEntry, slot, entry, edit }: CurrentToolVM) {
+export function CurrentToolView({ icon, name, shortcut, hold, notes, usesEntry, slot, entry, edit, sign }: CurrentToolVM & { /** The entry's sign (`KeyIcon`), so big. */ sign: (size: number) => ReactNode }) {
   const t = useTranslations("current");
   const kbd = !hold && shortcut && <kbd className={s.kbd}>{shortcut}</kbd>;
   const pencil = edit && <IconButton icon="edit" size="sm" label={t("edit")} onClick={edit} />;
@@ -26,7 +26,7 @@ export function CurrentToolView({ icon, name, shortcut, hold, notes, usesEntry, 
       </div>
       {usesEntry ? (
         <div className={s.currentRow}>
-          {slot ? <KeyIcon slot={slot} size={44} /> : <span className={s.badge} />}
+          {slot ? sign(44) : <span className={s.badge} />}
           <div className={s.words}>
             <div className={s.name}>{words.title}</div>
             <div className={s.note}>{words.sub.replaceAll(" · ", ", ")}</div>
@@ -40,7 +40,7 @@ export function CurrentToolView({ icon, name, shortcut, hold, notes, usesEntry, 
             <div className={s.name} data-testid="current-tool-name">{name}{kbd}</div>
             {notes.length > 0 && <div className={s.note}>{notes.join(", ")}</div>}
           </div>
-          {slot && <span className={cx(s.dim)} title={entry?.title}><KeyIcon slot={slot} size={28} /></span>}
+          {slot && <span className={cx(s.dim)} title={entry?.title}>{sign(28)}</span>}
           {pencil}
         </div>
       )}
