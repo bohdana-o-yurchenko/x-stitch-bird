@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { cx } from "../common/widgets";
 import { Async } from "../common/Async";
 import { frame } from "../common/pageFrame";
+import { HelpLink } from "../common/HelpLink";
 import { ProgressSection } from "./ProgressSection";
 import { ProjectHeadSection } from "./ProjectHeadSection";
 import { MaterialsSection } from "./MaterialsSection";
@@ -13,26 +15,30 @@ import { Celebration } from "./Celebration";
 import { DiarySection } from "./DiarySection";
 import { useProjectContext } from "./useProjectContext";
 import s from "./projectPage.module.css";
-import { Placeholder, Waiting } from "../kit";
+import { Placeholder, Tabs, Waiting } from "../kit";
+
+type Tab = "progress" | "materials" | "diary" | "files";
 
 /**
- * A project's own page (SPEC §15.71, §15.77), like the print dialog: on the left the project itself — its picture,
- * its name and manufacturer (edited where they are), Open the pattern, ★ and ⋯, its status as the path it follows
- * (the current one says what it means). On the right what matters at its stage: before it's started, its materials
- * and what to buy; once started, its progress first (today's crosses typed right there, the chart, the days) and the
- * materials folded to one line; finished, its summary.
+ * A project's own page (SPEC §15.71, §15.77): at the side the project itself (its picture, status, facts, prices),
+ * beside it its name and the tabs — Progress (once it's started), Materials, Diary, Files (when there is one). What
+ * belongs to a tab stands on their line, at the right.
  */
 export default function ProjectPage({ id }: { id: string }) {
   const t = useTranslations("projectsPage");
-  const { lib, allowed, projects, reloadProjects, needsFailed, retryNeeds, stash, patterns, canEdit, refreshPatterns, p, pp, ctx, pattern, pic, open, started, showMaterials, setShowMaterials, celebrating, setCelebrating, setStatus, photo, setNotice, buyCount, toGet, arrived } = useProjectContext(id);
+  const { lib, allowed, projects, reloadProjects, needsFailed, retryNeeds, stash, patterns, canEdit, refreshPatterns, p, pp, ctx, pattern, pic, open, started, celebrating, setCelebrating, setStatus, photo, setNotice, toGet, arrived } = useProjectContext(id);
+  const [picked, setPicked] = useState<Tab | null>(null);
+  /** The diary's day a point of the chart showed. */
+  const [lit, setLit] = useState<string | null>(null);
+  /** The right end of the tabs' line: the open tab puts its buttons there. */
+  const [end, setEnd] = useState<HTMLElement | null>(null);
   if (!allowed) return null;
 
-  const back = <Link href="/projects" className={s.back}>{t("backToProjects")}</Link>;
   if (!p)
     return (
       <div className={frame.page}>
         <main className={frame.main}>
-          {back}
+          <Link href="/projects" className={s.back}>{t("backToProjects")}</Link>
           <Async data={projects.items} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachable")} size="md" waiting={<Waiting height={520} />}>
             {() => <Placeholder kind="notFound" title={t("projectGone")} />}
           </Async>
@@ -45,58 +51,43 @@ export default function ProjectPage({ id }: { id: string }) {
   const gone = !p.needs && patterns !== null && (p.patternId ? !pattern : !p.file);
   const unread = gone || (!p.needs && !open);
   const readFailed = needsFailed.has(p.id);
-  const materials = (
-    <Async data={unread ? ("unread" as const) : p.needs ? ctx : null} failed={projects.failed || readFailed}
-      onRetry={readFailed ? retryNeeds : reloadProjects} errorTitle={t(readFailed ? "patternUnread" : "unreachable")}
-      isEmpty={(d) => d === "unread"} empty={<Placeholder kind="empty" size="sm" title={t(gone ? "patternGone" : "materialsUnknown")} />}
-      waiting={<Waiting height={536} label={t("readingPattern")} />}>
-      {(d) => d !== "unread" && (
-        <MaterialsSection ctx={d}
-          onKitted={arrived ? () => setStatus("gathered") : undefined}
-          onStart={!toGet && open && !started && canEdit && p.status !== "kitting" ? () => setStatus("active") : undefined} />
-      )}
-    </Async>
-  );
+
+  const tabs: Tab[] = [...(started ? ["progress" as const] : []), "materials", "diary", ...(p.file || pattern ? ["files" as const] : [])];
+  const tab = picked && tabs.includes(picked) ? picked : tabs[0]!;
+  const tabName = { progress: "tabProgress", materials: "materials", diary: "diaryTitle", files: "tabFiles" } as const;
+  const help = { progress: "project#log-crosses", materials: null, diary: "project#diary", files: "projects#project-menu" }[tab];
+  const choose = (next: Tab) => {
+    setLit(null);
+    setPicked(next);
+  };
 
   return (
-    <div className={cx(frame.page, s.fixedPage)}>
-      <main className={cx(frame.main, s.wideMain, s.fixedMain)} data-testid="project-view">
-        {/* the way back: in the empty room left of the columns, else above the name */}
-        <Link href="/projects" className={cx(s.back, s.backGutter)}>{t("backToProjects")}</Link>
-        <div className={s.workspace}>
-          {/* the project itself: like the print dialog's settings, a column of labelled groups — staying in view (with
-              the way back) while the rest scrolls */}
-          <ProjectHeadSection p={p} pp={pp} pattern={pattern} picture={pic} canEdit={canEdit} open={open} stash={stash.items} lib={lib} patterns={patterns}
-            onNotice={setNotice} onPhoto={() => void photo()} onSetStatus={setStatus} />
-
-          <section className={s.content}>
-            <ProjectFilesSection p={p} lib={lib} pattern={pattern} canEdit={canEdit} onPatterns={refreshPatterns} onNotice={setNotice} />
-            {started ? (
-              <>
-                <ProgressSection p={p} picture={pic} canEdit={canEdit} />
-                <DiarySection p={p} canEdit={canEdit} />
-                {/* the materials, folded to one line once it's started: it opens in place (SPEC §15.82) */}
-                <section className={s.matFold} data-testid="materials-folded">
-                  <button type="button" className={s.matHead} aria-expanded={showMaterials} onClick={() => setShowMaterials(showMaterials ? "closed" : "open")} data-testid="show-materials">
-                    <span className={cx(s.matArrow, showMaterials && s.matArrowOn)} aria-hidden>▸</span>
-                    {t("materials")}
-                    {pp && p.needs && <span className={s.matMeta}>{open ? (buyCount ? t("lacksN", { n: buyCount }) : t("allThere")) : t("coloursN", { n: p.needs.threads.length + p.needs.beads.length })}</span>}
-                  </button>
-                  <div className={cx(s.matBody, showMaterials && s.matBodyOpen)} inert={!showMaterials}>
-                    <div className={s.matInner}>{materials}</div>
-                  </div>
-                </section>
-              </>
-            ) : (
-              <>
-                {materials}
-                {/* not stitched yet: what happened so far — made, kitting, kitted… (SPEC §15.91) */}
-                <DiarySection p={p} canEdit={canEdit} />
-              </>
-            )}
-          </section>
+    <div className={cx(frame.page, s.page)} data-testid="project-view">
+      <ProjectHeadSection p={p} pp={pp} pattern={pattern} picture={pic} canEdit={canEdit} open={open} stash={stash.items} lib={lib} patterns={patterns}
+        onNotice={setNotice} onPhoto={() => void photo()} onSetStatus={setStatus}>
+        <div className={s.tabLine} data-testid="project-tabs">
+          <Tabs look="page" className={s.tabs} label={t("tabsLabel")} value={tab} onChange={choose} options={tabs.map((v) => ({ value: v, label: t(tabName[v]), testId: `tab-${v}` }))} />
+          {help && <HelpLink to={help} />}
+          <div className={s.tabEnd} ref={setEnd} />
         </div>
-      </main>
+        {tab === "progress" && <ProgressSection p={p} picture={pic} canEdit={canEdit} end={end} onPick={(day) => { setLit(day); setPicked("diary"); }} onDiary={() => choose("diary")} />}
+        {tab === "materials" && (
+          <Async data={unread ? ("unread" as const) : p.needs ? ctx : null} failed={projects.failed || readFailed}
+            onRetry={readFailed ? retryNeeds : reloadProjects} errorTitle={t(readFailed ? "patternUnread" : "unreachable")}
+            isEmpty={(d) => d === "unread"} empty={<Placeholder kind="empty" size="sm" title={t(gone ? "patternGone" : "materialsUnknown")} />}
+            waiting={<Waiting height={536} label={t("readingPattern")} />}>
+            {(d) => d !== "unread" && (
+              <div className={s.materialsTab}>
+                <MaterialsSection ctx={d}
+                  onKitted={arrived ? () => setStatus("gathered") : undefined}
+                  onStart={!toGet && open && !started && canEdit && p.status !== "kitting" ? () => setStatus("active") : undefined} />
+              </div>
+            )}
+          </Async>
+        )}
+        {tab === "diary" && <DiarySection p={p} canEdit={canEdit} end={end} lit={lit} />}
+        {tab === "files" && <ProjectFilesSection p={p} lib={lib} pattern={pattern} canEdit={canEdit} onPatterns={refreshPatterns} onNotice={setNotice} />}
+      </ProjectHeadSection>
       {celebrating && <Celebration p={p} plan={celebrating.plan} picture={pic} onClose={() => setCelebrating(null)} />}
     </div>
   );

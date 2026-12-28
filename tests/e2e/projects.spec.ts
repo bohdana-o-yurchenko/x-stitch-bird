@@ -332,16 +332,16 @@ test("replacing a colour: its figures, the closest the stash has first, a filter
   await expect.poll(() => (server.items("project").get(ID) as { subs?: object })?.subs ?? null).toBeNull();
 });
 
-test("being stitched: the materials are open while something is to get (P3), and stay closed once closed", async ({ page, context }) => {
+test("being stitched: its progress first; the materials and the diary are tabs beside it", async ({ page, context }) => {
   const th = { ref: "dmc:310", brand: "DMC", code: "310", name: "Black", hex: "#000000", metres: 6 };
   await account(context, { projects: [project({ patternId: undefined, status: "active", sources: { floss: "stash", beads: "stash" }, needs: { threads: [th], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true } })] });
   await page.goto(URL);
-  const fold = page.getByTestId("show-materials");
-  await expect(fold).toHaveAttribute("aria-expanded", "true");
-  await fold.click();
-  await expect(fold).toHaveAttribute("aria-expanded", "false");
-  await page.reload();
-  await expect(fold).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByTestId("progress-card")).toBeVisible();
+  await page.getByTestId("tab-materials").click();
+  await expect(page.getByTestId("row-floss")).toHaveCount(1);
+  await expect(page.getByTestId("progress-card")).toHaveCount(0);
+  await page.getByTestId("tab-diary").click();
+  await expect(page.getByTestId("diary-event").first()).toBeVisible();
 });
 
 test("deleting a project asks first, says so in a toast, and Undo brings it back with every day of its progress", async ({ page, context }) => {

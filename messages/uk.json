@@ -2380,6 +2380,12 @@
     "materials": "Готовність матеріалів"
   },
   "projectsPage": {
+    "tabsLabel": "Розділи проєкту",
+    "tabProgress": "Прогрес",
+    "tabFiles": "Файли",
+    "ofTotal": "з {total}",
+    "recentDays": "Останні дні",
+    "wholeDiary": "Увесь щоденник",
     "toGetTitle": "Що роздобути",
     "checkAdd": "Додати",
     "checkPlaceholder": "Рамка, шарм, підставка…",
@@ -2860,7 +2866,7 @@
     "celebrateHours": "{n, plural, one {# година} few {# години} other {# годин}} за роботою",
     "celebrateClose": "Ура!",
     "byWeek": "По тижнях",
-    "diaryAdd": "+ Додати",
+    "diaryAdd": "Додати",
     "diaryAddDay": "Один день…",
     "diaryAddDays": "Кілька днів…",
     "exporting": "Готується…",

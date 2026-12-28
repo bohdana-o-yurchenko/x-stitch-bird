@@ -2380,6 +2380,12 @@
     "materials": "How ready the materials are"
   },
   "projectsPage": {
+    "tabsLabel": "Parts of the project",
+    "tabProgress": "Progress",
+    "tabFiles": "Files",
+    "ofTotal": "of {total}",
+    "recentDays": "Last days",
+    "wholeDiary": "Whole diary",
     "toGetTitle": "To get",
     "checkAdd": "Add",
     "checkPlaceholder": "A frame, a charm, a stand…",
@@ -2860,7 +2866,7 @@
     "celebrateHours": "{n, plural, one {# hour} other {# hours}} of stitching",
     "celebrateClose": "Hooray!",
     "byWeek": "By week",
-    "diaryAdd": "+ Add",
+    "diaryAdd": "Add",
     "diaryAddDay": "One day…",
     "diaryAddDays": "Several days…",
     "exporting": "Making it…",

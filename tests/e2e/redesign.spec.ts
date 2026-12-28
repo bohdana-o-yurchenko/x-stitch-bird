@@ -129,9 +129,9 @@ const LAPTOP: Record<string, Take> = {
     await go(p, "/projects/look0001", { server });
     await press(p, "project-status"); await press(p, "status-done"); await press(p, "celebrate-leftovers"); await see(p, "leftovers-dialog");
   },
-  "log-day": async (p) => { await project(p); await press(p, "diary-add"); await press(p, "add-day"); await see(p, "log-dialog"); },
-  "log-days": async (p) => { await project(p); await press(p, "diary-add"); await press(p, "add-days"); await see(p, "days-dialog"); },
-  "project-diary": async (p) => { await project(p); await p.getByTestId("diary").scrollIntoViewIfNeeded(); },
+  "log-day": async (p) => { await project(p); await press(p, "tab-diary"); await press(p, "diary-add"); await press(p, "add-day"); await see(p, "log-dialog"); },
+  "log-days": async (p) => { await project(p); await press(p, "tab-diary"); await press(p, "diary-add"); await press(p, "add-days"); await see(p, "days-dialog"); },
+  "project-diary": async (p) => { await project(p); await press(p, "tab-diary"); await see(p, "diary"); },
   "project-materials": async (p) => { await project(p); await p.getByTestId("project-fabric").scrollIntoViewIfNeeded(); },
   "project-to-get": async (p) => { await project(p); await p.getByTestId("project-extras").scrollIntoViewIfNeeded(); },
   "project-to-buy": async (p) => { await project(p); await press(p, "filter-buy"); await p.getByTestId("readiness").scrollIntoViewIfNeeded(); },
