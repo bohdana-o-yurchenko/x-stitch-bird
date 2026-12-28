@@ -183,9 +183,9 @@ test("installed, offline: the editor's key offers one's own floss; one added the
   await page.reload();
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   const form = page.getByTestId("key-form");
-  await page.getByPlaceholder("Search DMC colours").fill("310-old");
+  await page.getByRole("searchbox", { name: "Search DMC colours" }).fill("310-old");
   await expect(form.locator("[data-id='custom:mine']")).toBeVisible();
-  await page.getByPlaceholder("Search DMC colours").fill("");
+  await page.getByRole("searchbox", { name: "Search DMC colours" }).fill("");
   await form.getByRole("button", { name: "+ Custom thread" }).click();
   await form.getByLabel("Code").fill("OFF-1");
   await form.getByRole("button", { name: "Add", exact: true }).click();

@@ -235,7 +235,7 @@ const LAPTOP: Record<string, Take> = {
     await dragCells(p, [5, 5], [5, 5]); await p.waitForTimeout(1500);
   },
   "selection-replace": async (p) => { await editor(p); await run(p, `ed.commands.run("selection.all")`); },
-  "colour-picker": async (p) => { await editor(p); await run(p, `ed.commands.run("key.add")`); await see(p, "key-form"); await p.getByTestId("brand-tabs").scrollIntoViewIfNeeded(); },
+  "colour-picker": async (p) => { await editor(p); await run(p, `ed.commands.run("key.add")`); await see(p, "key-form"); await p.getByTestId("brand-button").scrollIntoViewIfNeeded(); },
   "symbol-picker": async (p) => { await editor(p); await run(p, `ed.commands.run("key.add")`); await press(p, "symbol-button"); },
   "symbol-drawer": async (p) => { await editor(p); await run(p, `ed.commands.run("key.add")`); await press(p, "symbol-button"); await press(p, "symbol-draw"); await see(p, "symbol-drawer"); },
   "special-picker": async (p) => {

@@ -6,7 +6,7 @@ import { cellPoint, editorState, localRecords, openEditor, addToKey, addFloss, c
 test.beforeEach(async ({ page }) => openEditor(page));
 
 const colour = async (page: Page, code: string) => {
-  await page.getByPlaceholder("Search DMC colours").fill(code);
+  await page.getByRole("searchbox", { name: "Search DMC colours" }).fill(code);
   await page.locator(`[data-id='dmc:${code}']`).click();
 };
 const lastEntry = (page: Page) => editorState<Record<string, unknown>>(page, "(ed) => JSON.parse(JSON.stringify(ed.doc.key.at(-1)))");
@@ -28,16 +28,17 @@ test("special stitches (SPEC §15.58, §15.65): Special › slides in the picker
   await form.locator("[data-kind='special']").click();
   await picker.locator("[data-special='smyrna2']").click();
   await expect(picker).toHaveCount(0);
-  // a special stitch: the selector two ways — ‹ Other kinds, Special stitches › — and the stitch a card of its own
-  await expect(form.getByTestId("entry-type")).toHaveCount(0);
-  await expect(form.getByTestId("special-nav")).toContainText("Other kinds");
+  // a special stitch: the last of the kinds, and the stitch a card of its own with "Another"
+  await expect(form.getByTestId("entry-type").getByRole("radio", { name: "Special stitch" })).toHaveAttribute("aria-checked", "true");
   await expect(form.getByTestId("special-now")).toContainText("2 × 2 cells");
-  await form.getByTestId("other-kinds").click();
+  await form.getByTestId("special-open").click();
+  await expect(picker.getByTestId("special-back")).toContainText("Other kinds");
+  await picker.getByTestId("special-back").click();
+  await form.getByTestId("entry-type").getByRole("radio", { name: "Cross stitch" }).click();
   await expect(form.getByTestId("special-now")).toHaveCount(0);
-  await expect(form.getByTestId("entry-type").getByRole("radio", { name: "Cross stitch" })).toHaveAttribute("aria-checked", "true");
   await form.locator("[data-kind='special']").click();
   await picker.locator("[data-special='smyrna2']").click();
-  await page.getByPlaceholder("Search DMC colours").fill("321");
+  await page.getByRole("searchbox", { name: "Search DMC colours" }).fill("321");
   await page.locator("[data-id='dmc:321']").click();
   await expect(form.getByTestId("key-preview")).toContainText("Smyrna cross over 4 cells");
   await form.getByRole("button", { name: "Add to key", exact: true }).click();
@@ -50,9 +51,9 @@ test("special stitches (SPEC §15.58, §15.65): Special › slides in the picker
   await expect(page.getByTestId("totals")).toContainText("1 special stitches");
   // on the chart: the other kinds greyed; another special stitch only of its size
   await editorState(page, "(ed) => (ed.openKeyForm(ed.doc.layers.specials[0].k), 0)");
-  await expect(form.getByTestId("other-kinds")).toHaveAttribute("aria-disabled", "true");
+  await expect(form.locator("[data-kind='thread']")).toHaveAttribute("aria-disabled", "true");
   await form.getByTestId("special-open").click();
-  await expect(picker.getByTestId("special-nav")).toContainText("Special stitches");
+  await expect(picker).toContainText("only a 2 × 2 stitch can be chosen");
   await expect(picker.locator("[data-special='smyrna1']")).toHaveAttribute("aria-disabled", "true");
   await expect(picker.locator("[data-special='rhodes']")).not.toHaveAttribute("aria-disabled", "true");
   await picker.getByTestId("special-back").click();
@@ -132,7 +133,7 @@ test("key form: every kind changes what the form asks", async ({ page }) => {
   await expect(ways).toHaveCount(4);
   await expect(form.getByTestId("colour-line")).toHaveCount(2);
   await kind("knot").click();
-  await expect(form.getByLabel("Wraps")).toBeVisible();
+  await expect(form.getByRole("radiogroup", { name: "Wraps" }).getByRole("radio")).toHaveText(["1", "2", "3"]);
   await expect(form.getByTestId("colour-line")).toHaveCount(1);
   await kind("thread").click();
   await expect(ways).toHaveCount(3);
@@ -149,7 +150,8 @@ test("key form: a blend of two threads with their strands", async ({ page }) => 
   await colour(page, "666");
   await colour(page, "310");
   await expect(form.getByTestId("colour-line")).toHaveText([/666/, /310/]);
-  await form.getByTestId("colour-line").first().getByLabel("Strands").selectOption("2");
+  await form.getByTestId("colour-line").first().getByRole("button", { name: "More strands" }).click();
+  await expect(form.getByTestId("colour-line").first().getByRole("group", { name: "Strands" })).toContainText("2");
   await form.getByRole("button", { name: "Add to key", exact: true }).click();
   await expect(form).toHaveCount(0);
   const e = await lastEntry(page);
@@ -168,7 +170,7 @@ test("key form: a bead, and a backstitch with its line and line colour", async (
   form = await addToKey(page);
   await form.locator("[data-kind='back']").click();
   await colour(page, "666");
-  await form.getByTestId("line-ink").getByRole("combobox").selectOption("red");
+  await form.getByTestId("line-ink").getByRole("radio", { name: "Red" }).click();
   const style = form.getByTestId("symbol-quick").locator("button").nth(1);
   const sym = await style.getAttribute("data-sym");
   await style.click();
