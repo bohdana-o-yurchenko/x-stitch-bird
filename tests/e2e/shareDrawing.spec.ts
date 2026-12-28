@@ -3,9 +3,11 @@
 // have photos of their own: a design's preview comes by the list of designs, whose timing varies. As looks.spec's
 // pictures, the hashes are this computer's and are not in git:
 // `pnpm exec playwright test shareDrawing --update-snapshots`, then `pnpm exec playwright test shareDrawing`.
+// A project's picture fills once as its dialog opens (redesign-style.md, "A picture to share fills"): the hashes are
+// taken with less motion, when it is whole at once; how it fills, and its tick "Picture", are tested below.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { expect, test, type BrowserContext } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { SyncServer } from "../support/syncServer";
 import { seed, signedInAccount } from "./account";
 import { fixture } from "./helpers";
@@ -31,10 +33,13 @@ const stitching = { ...base, id: "project:share001", name: "Storks over the lake
 const finished = { ...base, id: "project:share002", name: "A wren on the old garden fence, finished at last", status: "done", stitches: 2400, started: AT - 70 * DAY, created: AT - 80 * DAY, finished: AT - 2 * DAY };
 const days = (project: string, list: [ago: number, stitches: number][]) => list.map(([ago, stitches]) => ({ id: `progress:${project.slice(8)}:${day(ago)}`, project, day: day(ago), stitches }));
 
-async function account(context: BrowserContext) {
+/** No photo and no design: nothing to draw as its picture. */
+const bare = { ...stitching, id: "project:share003", name: "A sampler without a picture", image: undefined, starred: false };
+
+async function account(context: BrowserContext, more: (typeof bare)[] = []) {
   const server = new SyncServer();
-  seed(server, "project", [stitching, finished]);
-  seed(server, "progress", [...days(stitching.id, [[5, 900], [4, 600], [3, 1200], [2, 400], [1, 800]]), ...days(finished.id, [[70, 700], [69, 300], [68, 900], [2, 500]])]);
+  seed(server, "project", [stitching, finished, ...more]);
+  seed(server, "progress", [...days(stitching.id, [[5, 900], [4, 600], [3, 1200], [2, 400], [1, 800]]), ...days(finished.id, [[70, 700], [69, 300], [68, 900], [2, 500]]), ...more.flatMap((p) => days(p.id, [[5, 100]]))]);
   await signedInAccount(context, { server });
   await context.route(/\/api\/pictures\/[^/?]+$/, (r) => r.fulfill({ json: { url: "/e2e-photo.png" } }));
   await context.route("**/e2e-photo.png", (r) => r.fulfill({ contentType: "image/png", body: PHOTO }));
@@ -52,7 +57,7 @@ for (const scheme of ["light", "dark"] as const)
   for (const [name, { open, button }] of Object.entries(SHARED))
     test(`share drawing: ${name}, ${scheme}`, async ({ page }) => {
       await page.clock.setFixedTime(NOW);
-      await page.emulateMedia({ colorScheme: scheme });
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
       await page.context().addInitScript((dark) => {
         if (dark) localStorage.setItem("xbird.theme", "dark");
         localStorage.setItem("xbird.mode", "stitch");
@@ -76,3 +81,86 @@ for (const scheme of ["light", "dark"] as const)
         expect(createHash("sha256").update(drawn).digest("hex")).toMatchSnapshot(`${name}-${size}-${scheme}.txt`);
       }
     });
+
+/** A project's share dialog, its page's photo already there. `clock`: stopped just before it opens. */
+async function openProject(page: Page, id: string, { clock = false, photo = true, more = [] as (typeof bare)[] } = {}) {
+  if (clock) await page.clock.install({ time: NOW });
+  else await page.clock.setFixedTime(NOW);
+  await page.context().addInitScript(() => localStorage.setItem("xbird.mode", "stitch"));
+  await account(page.context(), more);
+  await page.goto(`/en/projects/${id}`);
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced");
+  if (photo) await expect.poll(() => page.locator('img[src^="blob:"]').first().evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  await page.evaluate(() => document.fonts.ready);
+  if (clock) await page.clock.pauseAt(AT + 60_000);
+  await page.getByTestId("share-project").click();
+  const canvas = page.getByTestId("share-dialog").locator("canvas");
+  await expect(canvas).toHaveJSProperty("height", 1920);
+  return canvas;
+}
+
+const pixels = (canvas: ReturnType<Page["locator"]>) => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL("image/png"));
+
+/** What "Save image" gives. */
+async function saved(page: Page) {
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save image" }).click()]);
+  return `data:image/png;base64,${readFileSync(await download.path()).toString("base64")}`;
+}
+
+test("a project's picture fills once, and what is saved is whole at any moment", async ({ page }) => {
+  const canvas = await openProject(page, "share001", { clock: true });
+  const early = await pixels(canvas);
+  const whole = await saved(page);
+  expect(early, "the line is not there yet as the dialog opens").not.toBe(whole);
+  await page.clock.runFor(500); // 260 ms, then the line is on its way
+  const half = await pixels(canvas);
+  expect(half).not.toBe(early);
+  expect(half).not.toBe(whole);
+  expect(await saved(page), "saved while it fills").toBe(whole);
+  await page.clock.runFor(1500);
+  await expect.poll(() => pixels(canvas)).toBe(whole);
+  // another size or tick doesn't play it again: whole with the clock standing
+  await page.getByTestId("share-size-square").click();
+  await expect(canvas).toHaveJSProperty("height", 1080);
+  expect(await pixels(canvas)).toBe(await saved(page));
+  await page.getByTestId("share-part-date").click();
+  expect(await pixels(canvas)).toBe(await saved(page));
+});
+
+test("with less motion the picture is whole at once", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const canvas = await openProject(page, "share001", { clock: true });
+  expect(await pixels(canvas)).toBe(await saved(page));
+});
+
+test("the picture of the design has its own tick, first and on; what doesn't fit says so", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const canvas = await openProject(page, "share001");
+  const dialog = page.getByTestId("share-dialog");
+  const picture = page.getByTestId("share-part-picture");
+  await expect(picture).toBeChecked();
+  await expect(dialog.locator('[data-testid^="share-part-"]').first()).toHaveAttribute("data-testid", "share-part-picture");
+  const withIt = await pixels(canvas);
+  await picture.click();
+  await expect.poll(() => pixels(canvas)).not.toBe(withIt);
+  await picture.click();
+  await expect.poll(() => pixels(canvas)).toBe(withIt);
+  // a square has no room for the forecast beside the picture: off, and said under it
+  const forecast = page.getByTestId("share-part-forecast");
+  const line = dialog.locator("label", { has: page.getByTestId("share-part-forecast") });
+  await expect(forecast).toBeChecked();
+  await page.getByTestId("share-size-square").click();
+  await expect(line).toContainText("no room");
+  await expect(forecast).not.toBeChecked();
+  await picture.click();
+  await expect(forecast).toBeChecked();
+});
+
+test("a project with no picture: its tick is off, with why under it", async ({ page }) => {
+  await openProject(page, "share003", { photo: false, more: [bare] });
+  const picture = page.getByTestId("share-part-picture");
+  await expect(picture).toBeDisabled();
+  await expect(picture).not.toBeChecked();
+  await expect(page.getByTestId("share-dialog").locator("label", { has: page.getByTestId("share-part-picture") })).toContainText("No picture yet");
+});
