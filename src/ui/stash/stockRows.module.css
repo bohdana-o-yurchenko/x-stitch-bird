@@ -45,6 +45,7 @@
 }
 /* the copy sign: on the row pointed at, on touch always */
 .code svg {
+  display: inline-block;
   margin-left: 6px;
   vertical-align: -2px;
   color: var(--muted);
