@@ -201,6 +201,7 @@ test("a year with little to show: its stork stands in the free place, nothing is
   await page.getByTestId("share-size-square").click();
   await expect(canvas).toHaveJSProperty("height", 1080);
   expect(await red()).toBeGreaterThan(500);
+  await saved(page); // by then the ticks have said what doesn't fit
   await expect(page.getByTestId("share-dialog")).not.toContainText("no room");
 });
 

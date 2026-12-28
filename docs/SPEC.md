@@ -3136,8 +3136,12 @@ Design: `docs/archive/backlog/projects-progress.md`. Code: `core/projects/progre
   projects' pictures, the colours used most) and on a project (its picture, *7 300 з 410 000 хрестиків*, the percent
   and a bar, *≈ буде готово …*; finished: **Завершено!**, its crosses, the days it took).
 - Story (1080 × 1920) or square (1080 × 1080); each part can be left out; light, in the app's colours and fonts,
-  *пташечка · x-stitch-bird.app* small at the bottom. **Зберегти картинку** (PNG) and, where the device can,
+  *пташечка*, the day and *x-stitch-bird.app* small at the bottom. **Зберегти картинку** (PNG) and, where the device can,
   **Поділитися** (the share sheet). Nothing is published; only the picture leaves the app.
+- A year and all time (2026-12-29): one thing under another — the numbers, the months as bars with their letters (all time: the
+  last two years), up to three finished pictures, the colours as dots; little to show yet: the stork in the free place. A
+  month: its numbers and its calendar, beside each other in a square; a day has up to four pictures (more: three and "+N").
+  What doesn't fit a size is off and says so. The picture fills once as the dialog opens; what is saved is always whole.
 
 ### 15.77 Projects the way stitchers use them (2026-12-02)
 Design: `docs/archive/backlog/projects-v3.md`.

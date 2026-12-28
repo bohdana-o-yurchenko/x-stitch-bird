@@ -1,22 +1,17 @@
 /*
  * A project's picture to share, in work or finished (SPEC §15.76): one layout on a plain ground — the design's picture,
- * the words, how the crosses grew, and a last line; the app's name and the day at the foot. The canvas's ShareCard: it is
- * laid out in that board's own units (300 × 533 a story, 420 × 420 a square) and scaled to the picture's size.
+ * the words, how the crosses grew, and a last line; the app's name and the day at the foot.
  */
 
-import { createSheet } from "./sheet";
-import { SIZES, type Block, type Pic, type ShareColours, type ShareDrawData, type ShareFonts, type ShareParts, type ShareSize, type ShareTexts } from "./types";
+import { between, ease, FILL, type Sheet } from "./sheet";
+import type { Block, ShareDrawData } from "./types";
 
-/** How the picture fills (redesign-style.md): it waits, the line is drawn, each dot comes when the line gets to it, the ground under it fades in. Ms. */
-export const FILL = { delay: 260, line: 640, dot: 200, ground: 320, groundFrom: 0.6 } as const;
-export const FILL_END = Math.max(FILL.line + FILL.dot, FILL.line * FILL.groundFrom + FILL.ground);
+/** When its last dot and the ground are there, ms. */
+export const PROJECT_END = Math.max(FILL.line + FILL.dot, FILL.line * FILL.groundFrom + FILL.ground);
 
 const PAD = 28;
 /** The chart is this high at least when it gives way to the last line. */
 const PLOT_MIN = 70;
-
-const between = (v: number) => Math.min(1, Math.max(0, v));
-const ease = (v: number) => 1 - (1 - between(v)) ** 4;
 
 /** A round number just under `v`, for the scale. */
 function roundTick(v: number): number {
@@ -24,47 +19,23 @@ function roundTick(v: number): number {
   return Math.floor(v / step) * step;
 }
 
-/**
- * Draws it, `elapsed` ms into its fill (`Infinity`: whole); returns the parts asked for but left out for want of room.
- */
-export function drawProject(g: CanvasRenderingContext2D, look: { colours: ShareColours; fonts: ShareFonts }, size: ShareSize, d: Extract<ShareDrawData, { kind: "project" }>, parts: ShareParts, pictures: Pic[], tx: ShareTexts, locale: string, elapsed: number): string[] {
-  const P = look.colours, story = size === "story";
-  const [W, H] = SIZES[size];
-  const cardW = story ? 300 : 420, k = W / cardW, cardH = H / k;
-  g.setTransform(k, 0, 0, k, 0, 0);
-  g.textBaseline = "alphabetic";
-  g.fillStyle = P.paper;
-  g.fillRect(0, 0, cardW, cardH);
-  const sheet = createSheet({ g, P, f: look.fonts, story, locale, W: cardW, H: cardH, tx, parts, pictures });
-  const { font, fit, lines, stack, framed, dropped, n } = sheet;
-  const CW = cardW - 2 * PAD, gap = story ? 8 : 12;
+export function drawProject(sheet: Sheet, d: Extract<ShareDrawData, { kind: "project" }>) {
+  const { g, P, story, W, tx, parts, pictures, elapsed, dropped, n, font, lines, stack, number, framed, foot } = sheet;
+  const CW = W - 2 * PAD, gap = story ? 8 : 12;
   const done = d.project.status === "done";
   const pic = parts.picture ? pictures[0] : undefined;
 
-  // the foot: the app's name, and the day over the address
-  const footH = parts.date ? 32 : 16, footY = cardH - PAD - footH;
-  g.font = font(13, { weight: 600 });
-  g.fillStyle = P.ink;
-  g.fillText(tx.brand, PAD, footY + footH - 4);
-  g.font = font(13);
-  g.fillStyle = P.muted;
-  g.textAlign = "right";
-  if (parts.date) g.fillText(tx.date, cardW - PAD, footY + 12);
-  g.fillText(tx.footer, cardW - PAD, footY + footH - 4);
-  g.textAlign = "left";
+  const footY = foot(PAD);
 
   // the picture and the words: under one another in a story, side by side in a square
   const box = story ? 158 : 150;
-  const tx0 = !story && pic ? PAD + box + 24 : PAD, tw = cardW - PAD - tx0;
+  const tx0 = !story && pic ? PAD + box + 24 : PAD, tw = W - PAD - tx0;
   const words: Block[] = [
     lines(done ? tx.finishedTitle : tx.inProgress, 13, tx0, tw, { color: P.muted, max: 2 }),
     lines(d.project.name, 19, tx0, tw, { weight: 600, max: story || !pic ? 2 : 3 }),
   ];
   const big = done ? (parts.crosses && (d.total || d.done) ? n(d.total || d.done) : null) : d.share !== null ? tx.percent(d.share) : null;
-  if (big !== null) {
-    const px = fit(big, 32, tw, { weight: 600 });
-    words.push({ h: 37, draw: (y) => { g.font = font(px, { weight: 600 }); g.fillStyle = P.accent; g.fillText(big, tx0, y + 30); } });
-  }
+  if (big !== null) words.push(number(big, tx0, tw));
   if (!done && d.share !== null) {
     const share = d.share;
     words.push({ h: 6, draw: (y) => {
@@ -121,8 +92,7 @@ export function drawProject(g: CanvasRenderingContext2D, look: { colours: ShareC
     const best = lines(done && parts.dates ? tx.bestLine : tx.historyLine, 13, PAD, CW, { color: P.muted, max: 2 });
     if (y + gap + best.h <= footY) best.draw(y + gap);
   }
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  return dropped;
+  return;
 
   /** Crosses done over the days: a line from the first day to the last, a dot each, the ground under it tinted. */
   function growth(top: number, h: number) {
