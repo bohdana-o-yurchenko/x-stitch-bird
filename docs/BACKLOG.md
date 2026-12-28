@@ -64,7 +64,6 @@ it's now offline first
 add some skills and imprve the structure / folders in the app 
 with another skill - reduce the number of docs and plan files. they are not needed 
 
-note: the reference window must also have a redo button (it only has undo )
 rework the navigation
 and rework the roles (release the stitcher publickly)
 

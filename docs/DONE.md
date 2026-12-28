@@ -226,3 +226,8 @@
 **2026-12-26** (not released)
 - The three browser tests failing since v3.0.0 pass again: the whole Floss catalogue, *Fabrics ▸ In my designs*, and
   *Keep theirs* on a colour to buy. Nothing changes in the app.
+
+**2026-12-28** (not released)
+- A reference window has *Redo* beside *Undo* for its marks, also after *Clear all marks* (§11). ✕ only hides the window:
+  *References* in the side panel shows it again; deleting is in its ⋯ there, and *Bring back* returns it with its marks,
+  place and PDF page.
