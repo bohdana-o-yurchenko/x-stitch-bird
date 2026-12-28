@@ -14,6 +14,7 @@ export function FiguresExample() {
       { name: "On touch, two in a line", width: 380, draw: <Figures rows={YEAR} /> },
       { name: "Side panel, one under another", width: 240, draw: <Figures look="list" rows={YEAR} /> },
       { name: "In the middle of a dialog", width: 496, draw: <Figures look="row" rows={[{ value: "4 100", label: "хрестиків" }, { value: "6", label: "днів вишивання" }, { value: "14", label: "годин за роботою" }]} /> },
+      { name: "On a wide page, in a line", width: 700, draw: <Figures look="tiles" rows={[{ value: "30 295", label: "разом" }, { value: "22 649", label: "кліки" }, { value: "7 646", label: "скорочення" }, { value: "12", label: "функції" }]} /> },
     ]} />
   );
 }

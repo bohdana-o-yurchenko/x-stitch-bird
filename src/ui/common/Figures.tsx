@@ -12,14 +12,15 @@ export interface Figure {
 
 /**
  * Numbers with their words under them. The first is the one the page is about: large, on the chosen tint. grid: two in a line,
- * on touch · list: one under another, in a side panel · row: side by side in the middle of a dialog.
+ * on touch · list: one under another, in a side panel · row: side by side in the middle of a dialog · tiles: each on its own
+ * ground, in a line on a wide page.
  */
-export function Figures({ rows, look = "grid", className, testId }: { rows: readonly Figure[]; look?: "grid" | "list" | "row"; className?: string; testId?: string }) {
+export function Figures({ rows, look = "grid", className, testId }: { rows: readonly Figure[]; look?: "grid" | "list" | "row" | "tiles"; className?: string; testId?: string }) {
   return (
     <ul className={cx(s.figures, s[look], className)} data-testid={testId}>
       {rows.map((r) => (
         <li key={r.label} data-testid={r.testId}>
-          {r.icon && look !== "row" && <Icon name={r.icon} />}
+          {r.icon && look !== "row" && look !== "tiles" && <Icon name={r.icon} />}
           <b>{r.value}</b>
           <span>{r.label}</span>
         </li>

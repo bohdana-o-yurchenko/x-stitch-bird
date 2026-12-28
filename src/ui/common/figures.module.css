@@ -79,3 +79,35 @@
 .row > li:first-child b {
   color: var(--accent);
 }
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.tiles > li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  flex: 0 1 auto;
+  min-width: 150px;
+  box-sizing: border-box;
+  padding: 14px 20px;
+  border-radius: var(--radius-ground);
+  background: var(--fill);
+}
+.tiles > li:first-child {
+  --muted: var(--muted-on-sel);
+  background: var(--sel);
+}
+.tiles > li:first-child b {
+  color: var(--accent);
+  font: var(--type-number);
+  letter-spacing: var(--track-number);
+}
+@media (max-width: 720px) {
+  .tiles > li {
+    flex: 1 1 130px;
+    min-width: 0;
+  }
+}
