@@ -47,6 +47,9 @@
   height: 1px;
   background: var(--line);
 }
+.first::before {
+  content: none;
+}
 .noted:not(.lg) > .label {
   flex: none;
   width: 72px;

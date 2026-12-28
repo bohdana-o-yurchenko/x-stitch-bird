@@ -154,7 +154,8 @@ test("a change the account refuses is set aside in Problems — toast, word, and
   await expect(page.getByTestId("page-toast")).toContainText("too large to save");
   await expect(page.getByTestId("sync-word")).toContainText("1 problem");
   await expect(page.getByTestId("stash-section").getByTestId("stash-amount")).not.toContainText("1 skein");
-  await page.getByTestId("sync-button").click();
+  // the message leads to its answers
+  await page.getByTestId("page-toast").getByRole("button", { name: "Details" }).click();
   await expect(page.getByTestId("sync-problems")).toContainText("DMC 310");
 });
 
@@ -318,11 +319,11 @@ test("a project deleted on another device while changed here, in a hidden tab: k
   await expect(a.page.getByTestId("sync-word")).toContainText("1 problem", { timeout: 15_000 });
   await expect(a.page.getByTestId("page-toast").filter({ hasText: "was removed" })).toHaveCount(0);
   await a.page.evaluate(() => (window as unknown as { show: () => void }).show());
-  await expect(a.page.getByTestId("page-toast")).toContainText("White storks was removed");
+  await expect(a.page.getByTestId("page-toast")).toContainText("“White storks” was removed");
   // …and it's still there after the toast is gone and the page opened again
   await a.page.reload();
   await a.page.getByTestId("sync-button").click();
-  await expect(a.page.getByTestId("sync-problems")).toContainText("White storks was removed");
+  await expect(a.page.getByTestId("sync-problems")).toContainText("“White storks” was removed");
   await a.page.getByTestId("sync-problems").getByRole("button", { name: "Restore it" }).click({ timeout: 5000 });
   await expect.poll(() => server.items("project").get(storks.id)).toMatchObject({ name: "White storks" });
   await expect(a.page.getByTestId("sync-word")).toHaveCount(0);
