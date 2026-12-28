@@ -90,6 +90,8 @@ export interface RefWindowData {
   grid: boolean;
   showSt: boolean;
   marks: string | null;
+  /** ✕ was pressed (L15): not on the screen, listed in the panel. Written only when true. */
+  hidden?: boolean;
   /**
    * A page of a PDF (SPEC §15.41): the PDF (`source`) is the stored picture; `image` is the page shown, drawn from
    * it (this browser only, drawn again where missing). `marks` are the page shown's; the other pages' are kept here.

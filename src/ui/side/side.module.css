@@ -57,6 +57,28 @@
   min-width: 0;
 }
 
+/* the windows, a line between them */
+.refs {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.refs li {
+  min-height: var(--control-lg);
+}
+.refs li + li {
+  border-top: 1px solid var(--l1);
+}
+.refName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .current {
   display: flex;
   flex-direction: column;

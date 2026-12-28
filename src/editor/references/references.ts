@@ -64,10 +64,39 @@ export class ReferenceService {
     this.save();
   }
 
-  remove(id: string) {
+  /** ✕ of a window (L15): off the screen, still listed in the panel. */
+  hide(id: string) {
+    this.update(id, { hidden: true });
+  }
+
+  /** On the screen again, open; `hidden` is stored only while it's true. */
+  show(id: string) {
+    this.setList(this.list.map((r) => {
+      if (r.id !== id) return r;
+      const shown = { ...r, min: false };
+      delete shown.hidden;
+      return shown;
+    }));
+    this.save();
+  }
+
+  /** Deletes a window. What it returns puts it back as it was, where it was: into its own design, if another is open by then. */
+  remove(id: string): () => Promise<void> {
+    const at = this.list.findIndex((r) => r.id === id), gone = this.list[at], patternId = this.patternId;
     this.marksVersion.delete(id);
     this.setList(this.list.filter((r) => r.id !== id));
     this.save();
+    const put = (list: RefWindowData[]) => (!gone || list.some((r) => r.id === id) ? list : [...list.slice(0, at), gone, ...list.slice(at)]);
+    return async () => {
+      if (!gone || !patternId) return;
+      if (this.patternId === patternId && this.ready) {
+        this.setList(put(this.list));
+        this.save();
+        return;
+      }
+      const stored = this.ed.persistence.references;
+      if (!(await stored.save(patternId, put(await stored.load(patternId)))).ok) this.ed.toast("toasts.refsTooBig");
+    };
   }
 
   /**

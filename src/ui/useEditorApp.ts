@@ -12,13 +12,17 @@ import { useTranslate } from "./i18n/labels";
 /** Typing in a field, or anywhere in a panel that owns the keyboard (the key entry form): no shortcuts. */
 const inField = (t: EventTarget | null) => t instanceof HTMLElement && (t.matches("input, select, textarea") || t.isContentEditable || !!t.closest("[data-no-shortcuts]"));
 
+/** A message with its Undo is up (a deleted reference window): Ctrl / ⌘ + Z is its own, not the chart's too. */
+const undoIsTheMessages = (e: KeyboardEvent) => (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "z"
+  && !!document.querySelector('[data-testid="page-toast"][role="status"] button:not([aria-label])');
+
 /** Global keyboard, work-time tracking, page-leave flush and drag & drop, all routed to the editor. */
 function useGlobalEvents(ed: Editor, setDragging: (on: boolean) => void) {
   useEffect(() => {
     let depth = 0;
     const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes("Files");
     const handlers: [EventTarget, string, (e: never) => void][] = [
-      [window, "keydown", (e: KeyboardEvent) => ed.shortcuts.keyDown(Object.assign(e, { inField: inField(e.target) }))],
+      [window, "keydown", (e: KeyboardEvent) => ed.shortcuts.keyDown(Object.assign(e, { inField: inField(e.target) || undoIsTheMessages(e) }))],
       [window, "keyup", (e: KeyboardEvent) => ed.shortcuts.keyUp(e)],
       [window, "blur", () => ed.shortcuts.releaseAll()],
       [window, "pagehide", () => ed.flush()],

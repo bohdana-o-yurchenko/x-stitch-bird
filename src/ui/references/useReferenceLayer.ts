@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useEditorState } from "../hooks/editor";
 
-/** The reference windows there are; drawn again when the browser window changes size, to stay on screen. */
+/** The reference windows on the screen (not the hidden ones); drawn again when the browser window changes size, to stay on screen. */
 export function useReferenceLayer() {
   const refs = useEditorState((st) => st.references);
   const [, setTick] = useState(0);
@@ -12,5 +12,5 @@ export function useReferenceLayer() {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-  return refs;
+  return refs.filter((r) => !r.hidden);
 }

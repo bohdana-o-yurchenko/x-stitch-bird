@@ -12,13 +12,17 @@ const MAX_UNDO = 6;
  */
 const MARKS_MAX = 2400;
 
+type Step = { px: ImageData; marked: boolean };
+
 /** A reference window's photo and view, and the marker layer over it: loading, drawing on it, undoing and saving. */
 export function useReferenceMarks(data: RefWindowData) {
   const ed = useEditor();
   const imageRef = useRef<HTMLImageElement | null>(null);
   const marksRef = useRef<HTMLCanvasElement | null>(null);
   const hasMarksRef = useRef(!!data.marks);
-  const undoRef = useRef<ImageData[]>([]);
+  // the layer as it was, and whether there were marks in it then
+  const undoRef = useRef<Step[]>([]);
+  const redoRef = useRef<Step[]>([]);
   const viewRef = useRef<RefView | null>(data.view);
   const [, setLoaded] = useState(0);
   // the photo is on the screen, or couldn't be read (then Try again)
@@ -32,6 +36,7 @@ export function useReferenceMarks(data: RefWindowData) {
     let alive = true;
     // another page (or another photo): its own marks, its own undo
     undoRef.current = [];
+    redoRef.current = [];
     hasMarksRef.current = !!data.marks;
     viewRef.current = data.view;
     void ed.images.load(data.image).catch(() => {
@@ -60,10 +65,14 @@ export function useReferenceMarks(data: RefWindowData) {
 
   const saveMarks = () => void ed.references.setMarks(data.id, hasMarksRef.current ? marksRef.current : null);
 
-  /** Keeps the layer as it is, for Undo. */
-  const keep = () => {
+  const now = (): Step => {
     const m = marksRef.current!;
-    undoRef.current.push(m.getContext("2d")!.getImageData(0, 0, m.width, m.height));
+    return { px: m.getContext("2d")!.getImageData(0, 0, m.width, m.height), marked: hasMarksRef.current };
+  };
+  /** Keeps the layer as it is, for Undo: what was taken back before is gone. */
+  const keep = () => {
+    undoRef.current.push(now());
+    redoRef.current = [];
   };
   const keepForStroke = () => {
     try {
@@ -89,13 +98,20 @@ export function useReferenceMarks(data: RefWindowData) {
     g.restore();
     if (data.tool === "marker") hasMarksRef.current = true;
   };
-  /** The last stroke (or clearing) taken back; false when there's none. */
-  const takeBack = () => {
-    const u = undoRef.current.pop();
-    if (!u || !marksRef.current) return false;
-    marksRef.current.getContext("2d")!.putImageData(u, 0, 0);
+  /** A step from one stack to the other; false when there's none. */
+  const step = (from: Step[], to: Step[]) => {
+    const kept = marksRef.current && from.pop();
+    if (!kept) return false;
+    try {
+      to.push(now());
+    } catch {} // no memory for it: that one can't be stepped back to
+    marksRef.current!.getContext("2d")!.putImageData(kept.px, 0, 0);
+    hasMarksRef.current = kept.marked;
     return true;
   };
+  /** The last stroke (or clearing) taken back. */
+  const takeBack = () => step(undoRef.current, redoRef.current);
+  const redo = () => step(redoRef.current, undoRef.current);
   const clear = () => {
     const m = marksRef.current!;
     keep();
@@ -108,5 +124,5 @@ export function useReferenceMarks(data: RefWindowData) {
     setTries((n) => n + 1);
   };
 
-  return { ready, failed, retry, imageRef, marksRef, viewRef, hasMarksRef, saveMarks, keepForStroke, paint, takeBack, clear };
+  return { ready, failed, retry, imageRef, marksRef, viewRef, hasMarksRef, saveMarks, keepForStroke, paint, takeBack, redo, clear };
 }

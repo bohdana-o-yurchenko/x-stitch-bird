@@ -22,10 +22,10 @@ export function useReferenceWindow(data: RefWindowData) {
   const [z, setZ] = useState(() => ++topZ);
   const [renaming, setRenaming] = useState(false);
   const [info, setInfo] = useState("");
-  const [confirm, setConfirm] = useState<null | "close" | "clear">(null);
+  const [confirm, setConfirm] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const { ready, failed, retry, imageRef, marksRef, viewRef, hasMarksRef, saveMarks, keepForStroke, paint, takeBack, clear } = useReferenceMarks(data);
+  const { ready, failed, retry, imageRef, marksRef, viewRef, hasMarksRef, saveMarks, keepForStroke, paint, takeBack, redo, clear } = useReferenceMarks(data);
   const update = (patch: Partial<RefWindowData>) => ed.references.update(data.id, patch);
 
   const fit = () => {
@@ -147,8 +147,9 @@ export function useReferenceWindow(data: RefWindowData) {
   useLayoutEffect(() => {
     onWheel.current = wheel;
   });
-  const undoMark = () => {
-    if (!takeBack()) return;
+  /** After Undo or Redo of the marks. */
+  const stepped = (done: boolean) => {
+    if (!done) return;
     redraw();
     saveMarks();
   };
@@ -158,11 +159,9 @@ export function useReferenceWindow(data: RefWindowData) {
     update({ view: viewRef.current });
   };
   const askClear = () => {
-    if (hasMarksRef.current) setConfirm("clear");
+    if (hasMarksRef.current) setConfirm(true);
   };
-  const closeWindow = () => setConfirm("close");
   const confirmed = () => {
-    if (confirm === "close") return ed.references.remove(data.id);
     clear();
     redraw();
     saveMarks();
@@ -186,8 +185,11 @@ export function useReferenceWindow(data: RefWindowData) {
     showPage: (page: number) => void ed.references.showPage(data.id, page),
     canvas, body, info,
     leave: () => setInfo(""),
-    down, move, up, undoMark, fitPhoto, askClear, closeWindow, confirm, confirmed,
-    cancelConfirm: () => setConfirm(null),
+    down, move, up, fitPhoto, askClear, confirm, confirmed,
+    undoMark: () => stepped(takeBack()),
+    redoMark: () => stepped(redo()),
+    hide: () => ed.references.hide(data.id),
+    cancelConfirm: () => setConfirm(false),
   };
 }
 
