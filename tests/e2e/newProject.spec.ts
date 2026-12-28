@@ -1,6 +1,8 @@
+import { gzipSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
 import { signedInAccount } from "./account";
-import { listRows } from "./helpers";
+import { account as withBird } from "./demoAccount";
+import { fixture, fixtureDataUrl, listRows } from "./helpers";
 import { account, stored, lastMonth, pick } from "./byHand";
 
 // New project: typed by hand (SPEC §15.71, §15.91), with its colours.
@@ -59,4 +61,74 @@ test("a project by hand: in the list and in the account, with its maker; finishe
   // finished ones are folded
   await page.getByTestId("group-done").getByRole("button").first().click();
   await expect(page.getByTestId("group-done").getByText("Old robin").first()).toBeVisible();
+});
+
+// What is saved for each way to begin (redesign A2: the dialog is redrawn, the records stay).
+
+const KIT = { sources: { floss: "kit", beads: "kit" }, fabric: { from: "kit" } };
+const png = () => Buffer.from(fixtureDataUrl("underlay.png").split(",")[1]!, "base64");
+async function choose(page: Page, testId: string, file: string | { name: string; mimeType: string; buffer: Buffer }) {
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByTestId(testId).click();
+  await (await chooser).setFiles(file);
+}
+
+test("saved from one of my designs: the design, its name, wished, all from the kit", async ({ page, context }) => {
+  const { server } = await withBird(context);
+  await page.goto("/en/projects");
+  await page.getByTestId("project-add").first().click();
+  await page.getByTestId("new-from-pattern").click();
+  await page.getByTestId("pick-patterns").getByRole("button", { name: "Bird", exact: true }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "Next", exact: true }).click();
+  await create(page);
+  await expect.poll(() => stored(server, "project")).toMatchObject([{ patternId: "bird", name: "Bird", status: "wish", ...KIT }]);
+});
+
+test("saved from a design file: the file, its name and what it needs", async ({ page, context }) => {
+  const server = await account(context);
+  await page.goto("/en/projects");
+  await page.getByTestId("project-add").first().click();
+  await choose(page, "new-from-file", fixture("1.oxs"));
+  await expect(page.getByTestId("new-attached")).toContainText("1.oxs");
+  await create(page);
+  await expect.poll(() => stored(server, "project")).toMatchObject([{ status: "wish", file: { name: "1.oxs" }, ...KIT }]);
+  const [p] = stored(server, "project");
+  expect((p!.needs as { threads: unknown[] }).threads.length).toBeGreaterThan(0);
+  expect(p!.file).toMatchObject({ w: expect.any(Number), h: expect.any(Number), size: expect.any(Number), id: expect.any(String) });
+});
+
+test("saved by hand: a photo, the crosses, the fabric and colours from the stash", async ({ page, context }) => {
+  const server = await account(context);
+  await page.goto("/en/projects");
+  await newByHand(page, "Poppies", "VDV");
+  await choose(page, "new-project-photo", { name: "kit.png", mimeType: "image/png", buffer: png() });
+  await page.getByTestId("new-project-stitches").fill("4 100");
+  for (const c of ["fabric", "floss", "beads"]) await page.getByTestId(`new-source-${c}-stash`).click();
+  const fabric = page.getByTestId("new-card-fabric");
+  await fabric.getByLabel("width").fill("30");
+  await fabric.getByLabel("height").fill("40");
+  await page.getByTestId("manual-floss-input").fill("310 2");
+  await page.getByTestId("manual-floss-input").press("Enter");
+  await page.getByTestId("manual-beads-input").fill("00557 30");
+  await page.getByTestId("manual-beads-input").press("Enter");
+  await create(page);
+  await expect.poll(() => stored(server, "project")).toMatchObject([{
+    name: "Poppies", maker: "VDV", stitches: 4100, image: expect.any(String), status: "wish",
+    sources: { floss: "stash", beads: "stash" }, fabric: { from: "stash" },
+    needs: { fabric: { w: 30, h: 40 }, threads: [{ ref: "dmc:310", metres: expect.any(Number) }], beads: [{ beads: 30 }] },
+  }]);
+});
+
+test("saved with another app's progress: being stitched, its days logged", async ({ page, context }) => {
+  const server = await account(context);
+  const stitches = [["2026-10-12", 3], ["2026-10-21", 2]].map(([d, n]) => Array.from({ length: Number(n) }, (_, i) => `<stitch x="${i}" y="1" palindex="1" stitched_time="${d}T10:00:00"/>`).join("")).join("");
+  const xml = `<?xml version="1.0"?><chart_progress xmlns="http://xrestyky.com/2025/chart_progress"><properties charttitle="Storks" chartwidth="40" chartheight="40" stitchesperinch="14"/><fullstitches>${stitches}</fullstitches></chart_progress>`;
+  await page.goto("/en/projects");
+  await page.getByTestId("project-add").first().click();
+  await page.getByTestId("new-without-pattern").click();
+  await choose(page, "new-add-progress", { name: "storks.opgz", mimeType: "application/octet-stream", buffer: gzipSync(Buffer.from(xml)) });
+  await expect(page.getByTestId("progress-added")).toBeVisible();
+  await create(page);
+  await expect.poll(() => stored(server, "project")).toMatchObject([{ name: "Storks", status: "active", events: [{ day: "2026-10-12", status: "active" }] }]);
+  await expect.poll(() => stored(server, "progress").map((d) => d.day).sort(), { timeout: 15_000 }).toEqual(["2026-10-12", "2026-10-21"]);
 });
