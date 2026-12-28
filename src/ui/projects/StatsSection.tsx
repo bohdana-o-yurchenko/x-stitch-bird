@@ -14,9 +14,9 @@ type Ready = Extract<ReturnType<typeof useStatsPage>, { ready: true }>;
 
 /** My stats for a year, or all time. */
 export function StatsYearSection({ st }: { st: Ready }) {
-  const { lib, patterns, canEdit, now, year, patternOf, y, years, at, used, active, list, sharing, setSharing } = st;
-  return <StatsYearView y={y} year={year} now={now} years={years} at={at} used={used} active={active} canEdit={canEdit}
-    renderInProgress={(p) => <InProgressSection key={p.id} p={p} />}
+  const { lib, patterns, canEdit, now, year, patternOf, y, years, used, active, list, sharing, setSharing } = st;
+  return <StatsYearView y={y} year={year} now={now} years={years} used={used} active={active} canEdit={canEdit}
+    renderInProgress={(p) => <InProgressSection key={p.id} lib={lib} p={p} pattern={patternOf(p)} />}
     renderFinished={(p) => <FinishedCardSection key={p.id} lib={lib} p={p} pattern={patternOf(p)} />}
     shareDialog={sharing && <ShareDialog kind="year" stats={y} year={year} projects={list} lib={lib} patterns={patterns} onClose={() => setSharing(false)} />}
     onShare={() => setSharing(true)} />;
@@ -25,8 +25,8 @@ export function StatsYearSection({ st }: { st: Ready }) {
 /** My stats for a month. */
 export function StatsMonthSection({ month, list, byProject, years }: { month: string; list: Project[]; byProject: Parameters<typeof monthStats>[1]; years: number[] }) {
   const { lib, patterns, sharing, setSharing, now, m, prev, next, patternOf } = useStatsMonth(month, list, byProject, years);
-  return <StatsMonthPageView month={month} m={m} now={now} prev={prev} next={next}
-    calendar={<MonthCalendar stats={m} today={now} patterns={patterns} picture={(p, pattern, style) => <DayPictureSection lib={lib} p={p} pattern={pattern} style={style} />} />}
+  return <StatsMonthPageView month={month} m={m} now={now} years={years} prev={prev} next={next}
+    calendar={<MonthCalendar stats={m} today={now} patterns={patterns} picture={(p, pattern) => <DayPictureSection lib={lib} p={p} pattern={pattern} />} />}
     renderFinished={(p) => <FinishedCardSection key={p.id} lib={lib} p={p} pattern={patternOf(p)} />}
     shareDialog={sharing && <ShareDialog kind="month" stats={m} projects={list} lib={lib} patterns={patterns} onClose={() => setSharing(false)} />}
     onShare={() => setSharing(true)} />;

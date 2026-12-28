@@ -4,22 +4,19 @@ import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Project } from "@/core/projects/projects";
 import type { monthStats } from "@/core/projects/stats";
-import { Link } from "@/i18n/navigation";
-import { HelpLink } from "../common/HelpLink";
-import { ui } from "../common/widgets";
-import { frame } from "../common/pageFrame";
 import { Tiles } from "../common/Tiles";
-import { monthName } from "./StatsMonthView";
-import { FigureView } from "./StatsFiguresView";
-import { StatsViewSwitchView } from "./StatsViewSwitchView";
+import { PeriodBar } from "./PeriodBar";
+import { StatsShellView } from "./StatsShellView";
+import { useMonthFigures, useMonthTitle } from "./statsTexts";
 import s from "./stats.module.css";
-import { Button, Card, formatDate, formatNumber, Icon, IconButton, iconButtonClass } from "../kit";
+import { Card, Icon } from "../kit";
 
-/** A month: its numbers, its calendar, what was finished in it; ‹ › to the months around it (none after this one). */
-export function StatsMonthPageView({ month, m, now, prev, next, calendar, renderFinished, shareDialog, onShare }: {
+/** A month: its numbers and what was finished in it at the side, its calendar; ‹ › to the months around it. */
+export function StatsMonthPageView({ month, m, now, years, prev, next, calendar, renderFinished, shareDialog, onShare }: {
   month: string;
   m: ReturnType<typeof monthStats>;
   now: string;
+  years: number[];
   prev: string | null;
   next: string | null;
   /** The month's calendar (connected part). */
@@ -30,48 +27,21 @@ export function StatsMonthPageView({ month, m, now, prev, next, calendar, render
 }) {
   const t = useTranslations("projectsPage");
   const locale = useLocale();
-  const n = (v: number) => formatNumber(v, locale);
-  const name = monthName(month, locale);
-  const title = t("statsMonth", { month: name, year: month.slice(0, 4) });
-  const bestDay = m.best ? formatDate(m.best.day, "dayShort", locale) : null;
+  const figures = useMonthFigures(m);
+  const title = useMonthTitle(month, locale);
   return (
-    <div className={frame.page}>
-      <main className={frame.main} data-testid="stats-page">
-        <header className={s.pageHead}>
-          <h1>{title.charAt(0).toLocaleUpperCase(locale) + title.slice(1)}<HelpLink to="stats#stats-what" /></h1>
-          <span className={s.pageActions}>
-            <StatsViewSwitchView month={month} year={Number(month.slice(0, 4))} now={now} />
-            <nav className={s.yearSwitch} aria-label={t("statsMonths")}>
-              {prev ? <Link href={`/projects/stats/${prev}`} className={iconButtonClass()} aria-label={t("prevMonth")} title={t("prevMonth")} data-testid="stats-prev-month"><Icon name="back" /></Link>
-                : <IconButton icon="back" label={t("prevMonth")} disabled />}
-              {next ? <Link href={`/projects/stats/${next}`} className={iconButtonClass()} aria-label={t("nextMonth")} title={t("nextMonth")} data-testid="stats-next-month"><Icon name="right" /></Link>
-                : <IconButton icon="right" label={t("nextMonth")} disabled />}
-            </nav>
-            <Button onClick={onShare} testId="share-month">{t("share")}</Button>
-          </span>
-        </header>
-
-        <div className={s.figures}>
-          <FigureView value={n(m.crosses)} label={t("figCrosses")} />
-          <FigureView value={n(m.daysStitched)} label={t("figDays")} />
-          <FigureView value={n(m.longestStreak)} label={t("figStreak")} />
-          <FigureView value={m.perDay !== null ? n(m.perDay) : "—"} label={t("figPerDay")} />
-          <FigureView value={m.best ? n(m.best.crosses) : "—"} label={bestDay ? t("figBestDay", { day: bestDay }) : t("figBest")} />
-          <FigureView value={n(m.finished.length)} label={t("figFinished")} />
-        </div>
-
-        <Card title={t("statsCalendar")} meta={m.projects.length ? t("statsMonthProjects", { n: m.projects.length }) : null}>
-          {calendar}
-          {!m.crosses && <p className={ui.hint}>{t("statsMonthEmpty")}</p>}
-        </Card>
-
-        {m.finished.length > 0 && (
-          <Card title={t("finishedIn", { n: m.finished.length })}>
-            <Tiles>{m.finished.map(renderFinished)}</Tiles>
-          </Card>
-        )}
-      </main>
-      {shareDialog}
-    </div>
+    <StatsShellView title={title} period={<PeriodBar month={month} year={Number(month.slice(0, 4))} now={now} years={years} prev={prev} next={next} />}
+      figures={figures} share="share-month" onShare={onShare} dialog={shareDialog}
+      more={m.finished.length > 0 && (
+        <>
+          <h2 className={s.done}><Icon name="done" />{t("finished")} <small className={s.count}>{m.finished.length}</small></h2>
+          <Tiles>{m.finished.map(renderFinished)}</Tiles>
+        </>
+      )}>
+      <Card section icon="cal" title={t("statsCalendar")} meta={m.projects.length ? t("statsMonthProjects", { n: m.projects.length }) : null} className={s.days}>
+        {calendar}
+        {!m.crosses && <p className={s.hint}>{t("statsMonthEmpty")}</p>}
+      </Card>
+    </StatsShellView>
   );
 }

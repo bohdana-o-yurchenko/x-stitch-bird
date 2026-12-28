@@ -89,7 +89,7 @@ export function NowRow({ href, name, label, src, photo, share, testId }: { href:
       <ItemPicture src={src} photo={photo} small className={s.picture} />
       <Link href={href} className={s.nowName} aria-label={label}>{name}</Link>
       <span className={s.nowBar}><Meter label={t("progressTitle")} value={Math.round((share ?? 0) * 100)} /></span>
-      <span className={cx(s.nowPercent, !share && s.none)}>{share !== null && percent(share, locale)}</span>
+      <span className={cx(s.nowPercent, !share && s.none)}>{share !== null ? percent(share, locale) : "—"}</span>
     </div>
   );
 }

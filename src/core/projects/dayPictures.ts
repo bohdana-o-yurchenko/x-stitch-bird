@@ -18,9 +18,18 @@ export function daySlots(k: number, gap: number): [number, number, number, numbe
 }
 
 /** The projects a day shows pictures of (most crosses first; a finish with no crosses that day too), and how many more. */
-export function dayProjects(data: MonthDay | undefined): { shown: Project[]; more: number } {
+export function dayProjects(data: MonthDay | undefined, most = DAY_PICTURES): { shown: Project[]; more: number } {
   if (!data) return { shown: [], more: 0 };
   const all = data.projects.map((x) => x.project);
   for (const p of data.finished) if (!all.some((x) => x.id === p.id)) all.push(p);
-  return { shown: all.slice(0, DAY_PICTURES), more: Math.max(0, all.length - DAY_PICTURES) };
+  return { shown: all.slice(0, most), more: Math.max(0, all.length - most) };
+}
+
+/**
+ * A day of the calendar on My stats: up to four pictures in a square of four places (one: the whole square, two: its halves);
+ * with more, three and "+N" in the fourth.
+ */
+export function dayTiles(data: MonthDay | undefined): { shown: Project[]; more: number } {
+  const { shown, more } = dayProjects(data, 4);
+  return more ? { shown: shown.slice(0, 3), more: more + 1 } : { shown, more };
 }

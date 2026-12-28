@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayProjects, daySlots } from "./dayPictures";
+import { dayProjects, daySlots, dayTiles } from "./dayPictures";
 import { newProject } from "./projects";
 import type { MonthDay } from "./stats";
 
@@ -18,5 +18,12 @@ describe("a day's pictures", () => {
     expect(daySlots(1, 0.1)).toEqual([[0, 0, 1, 1]]);
     expect(daySlots(2, 0.2)).toEqual([[0, 0, 0.4, 1], [0.6000000000000001, 0, 0.4, 1]]);
     expect(daySlots(3, 0).map(([x, y]) => [x, y])).toEqual([[0, 0], [0.5, 0], [0.5, 0.5]]);
+  });
+
+  it("the calendar has four places: four pictures, or three and how many more", () => {
+    expect(dayTiles(undefined)).toEqual({ shown: [], more: 0 });
+    const four = dayTiles(day(["a", "b", "c", "d"])), six = dayTiles(day(["a", "b", "c", "d", "e"], ["f"]));
+    expect([four.shown.length, four.more]).toEqual([4, 0]);
+    expect([six.shown.map((x) => x.id), six.more]).toEqual([["a", "b", "c"], 3]);
   });
 });
