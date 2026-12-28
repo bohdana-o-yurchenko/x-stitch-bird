@@ -1,6 +1,9 @@
+import { formatDate } from "../kit";
+
 /** The privacy policy's text (SPEC §15.23): one entry per language, the same sections in the same order. */
 export const CONTACT_EMAIL = "ptashechka.app@gmail.com";
 const POLICY_UPDATED = "2026-11-24";
+const updated = (locale: string) => formatDate(POLICY_UPDATED, "dayLong", locale);
 
 type Section = { title: string; body: string[] };
 interface Policy {
@@ -13,7 +16,7 @@ interface Policy {
 export const POLICY: Record<"en" | "uk", Policy> = {
   en: {
     title: "Privacy policy",
-    updated: `Last updated: ${POLICY_UPDATED}`,
+    updated: `Last updated: ${updated("en")}`,
     intro:
       "пташечка (https://www.x-stitch-bird.app) is a free editor for cross stitch and bead designs. This page explains what data the app collects, why, where it is kept, and how you can have it deleted.",
     sections: [
@@ -92,7 +95,7 @@ export const POLICY: Record<"en" | "uk", Policy> = {
   },
   uk: {
     title: "Політика конфіденційності",
-    updated: `Оновлено: ${POLICY_UPDATED}`,
+    updated: `Оновлено: ${updated("uk")}`,
     intro:
       "пташечка (https://www.x-stitch-bird.app) — безкоштовний редактор дизайнів для вишивки хрестиком і бісером. Тут пояснено, які дані збирає застосунок, навіщо, де вони зберігаються і як їх видалити.",
     sections: [

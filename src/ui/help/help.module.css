@@ -45,8 +45,8 @@
   padding: 6px 12px;
   border-radius: var(--radius-btn-sm);
   color: var(--ink);
-  font: var(--type-control);
-  font-weight: 400;
+  font: var(--type-body);
+  line-height: 1.25;
   text-decoration: none;
 }
 .navItem:hover {
@@ -83,11 +83,11 @@
 .content {
   max-width: 1080px;
 }
-.content > :is(.kicker, .title, .intro, .group, .next) {
+.content > :is(.group, .next) {
   max-width: 808px;
 }
 .kicker {
-  margin: 0;
+  margin: 0 0 var(--space-2);
   color: var(--muted);
   font: var(--type-note);
 }
@@ -126,7 +126,7 @@
 /* one question: its answer as short bullets */
 .q {
   scroll-margin-top: 20px;
-  margin-bottom: var(--space-5);
+  margin-bottom: 36px;
   border-radius: var(--radius-btn-sm);
 }
 /* the question a link led to */
@@ -150,9 +150,10 @@
   margin: 0;
   padding-left: 20px;
   font: var(--type-body);
+  line-height: 1.5;
 }
 .answer li + li {
-  margin-top: var(--space-1);
+  margin-top: 6px;
 }
 .ui {
   font-weight: 600;
@@ -233,7 +234,8 @@
   color: inherit;
   text-decoration: none;
 }
-.cardIntro {
+.card .cardIntro {
+  margin-bottom: var(--space-2);
   color: var(--muted);
   font: var(--type-body);
 }

@@ -48,7 +48,7 @@
 .list li {
   display: flex;
   gap: var(--space-3);
-  margin-bottom: var(--space-2);
+  margin-bottom: 10px;
 }
 .list svg {
   flex: none;
@@ -56,6 +56,7 @@
 }
 .terms p {
   font: var(--type-body);
+  line-height: 1.5;
 }
 .link {
   color: inherit;

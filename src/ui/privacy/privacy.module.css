@@ -22,6 +22,7 @@
 .doc {
   max-width: 718px;
   font: var(--type-body);
+  line-height: 1.55;
 }
 .title {
   margin: 0 0 var(--space-2);
@@ -44,7 +45,7 @@
 }
 .section {
   scroll-margin-top: 20px;
-  margin-top: var(--section-before);
+  margin-top: 36px;
 }
 .section h2 {
   display: flex;
