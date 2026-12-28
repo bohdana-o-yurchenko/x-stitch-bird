@@ -65,13 +65,13 @@ export interface ShareTexts {
   inProgress: string;
   finishedTitle: string;
   crossesWord: (n: number) => string;
-  daysTakenLabel: (n: number) => string;
   doneOf: string;
   forecast: string | null;
   monthsLabel: string;
-  soFar: string;
-  howItWent: string;
   historyLine: string;
+  /** A finished project: how long it took and from when to when; and its best day, alone. */
+  datesLine: string | null;
+  bestLine: string;
   date: string;
   /** "Jan" … for a month "2026-01". */
   month: (m: string) => string;

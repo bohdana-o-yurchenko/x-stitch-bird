@@ -36,10 +36,10 @@ const days = (project: string, list: [ago: number, stitches: number][]) => list.
 /** No photo and no design: nothing to draw as its picture. */
 const bare = { ...stitching, id: "project:share003", name: "A sampler without a picture", image: undefined, starred: false };
 
-async function account(context: BrowserContext, more: (typeof bare)[] = []) {
+async function account(context: BrowserContext, more: (typeof bare)[] = [], earlier: ReturnType<typeof days> = []) {
   const server = new SyncServer();
   seed(server, "project", [stitching, finished, ...more]);
-  seed(server, "progress", [...days(stitching.id, [[5, 900], [4, 600], [3, 1200], [2, 400], [1, 800]]), ...days(finished.id, [[70, 700], [69, 300], [68, 900], [2, 500]]), ...more.flatMap((p) => days(p.id, [[5, 100]]))]);
+  seed(server, "progress", [...days(stitching.id, [[5, 900], [4, 600], [3, 1200], [2, 400], [1, 800]]), ...days(finished.id, [[70, 700], [69, 300], [68, 900], [2, 500]]), ...more.flatMap((p) => days(p.id, [[5, 100]])), ...earlier]);
   await signedInAccount(context, { server });
   await context.route(/\/api\/pictures\/[^/?]+$/, (r) => r.fulfill({ json: { url: "/e2e-photo.png" } }));
   await context.route("**/e2e-photo.png", (r) => r.fulfill({ contentType: "image/png", body: PHOTO }));
@@ -83,11 +83,11 @@ for (const scheme of ["light", "dark"] as const)
     });
 
 /** A project's share dialog, its page's photo already there. `clock`: stopped just before it opens. */
-async function openProject(page: Page, id: string, { clock = false, photo = true, more = [] as (typeof bare)[] } = {}) {
+async function openProject(page: Page, id: string, { clock = false, photo = true, more = [] as (typeof bare)[], earlier = [] as ReturnType<typeof days> } = {}) {
   if (clock) await page.clock.install({ time: NOW });
   else await page.clock.setFixedTime(NOW);
   await page.context().addInitScript(() => localStorage.setItem("xbird.mode", "stitch"));
-  await account(page.context(), more);
+  await account(page.context(), more, earlier);
   await page.goto(`/en/projects/${id}`);
   await page.waitForLoadState("networkidle");
   await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced");
@@ -136,7 +136,8 @@ test("with less motion the picture is whole at once", async ({ page }) => {
 
 test("the picture of the design has its own tick, first and on; what doesn't fit says so", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const canvas = await openProject(page, "share001");
+  // a week of days: there is a forecast
+  const canvas = await openProject(page, "share001", { earlier: days(stitching.id, [[9, 100]]) });
   const dialog = page.getByTestId("share-dialog");
   const picture = page.getByTestId("share-part-picture");
   await expect(picture).toBeChecked();

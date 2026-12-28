@@ -2,61 +2,60 @@
 
 /* a picture to share: the picture on a stage of its own (the same height for both shapes), the choices beside it */
 .shareBox {
+  --stage: min(581px, 66vh);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 236px;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) 264px;
+  gap: var(--space-5);
   align-items: start;
 }
+/* laid on cloth: its dots */
 .shareStage {
   display: grid;
   place-items: center;
-  height: min(64vh, 600px);
-  padding: 20px;
-  border-radius: var(--radius-lg);
-  background: var(--surface2);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  height: var(--stage);
+  padding: var(--space-5) var(--space-3);
+  border-radius: var(--radius-ground);
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent) 0.9px, transparent 1.2px) 0 0 / 7px 7px var(--cloth);
 }
 .shareCanvas {
   display: block;
   width: auto;
   height: auto;
-  max-width: 100%;
-  max-height: calc(min(64vh, 600px) - 40px);
+  max-width: min(100%, 420px);
+  max-height: min(533px, var(--stage) - 2 * var(--space-5));
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-float);
 }
 .shareSide {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-3);
+  min-width: 0;
 }
 .shareParts {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2);
 }
-.shareNoRoom {
+.shareHint {
+  font: var(--type-note);
   color: var(--muted);
 }
 @media (max-width: 720px) {
   .shareBox {
+    --stage: 42vh;
     grid-template-columns: 1fr;
   }
-  .shareStage {
-    height: 42vh;
-  }
-  .shareCanvas {
-    max-height: calc(42vh - 40px);
-  }
 }
-/* the share picture's place while it's drawn: the picture's own shape, on the stage */
+/* the share picture's place while it's drawn: the picture's own size, on the stage */
 .shareWait {
   display: block;
-  height: 100%;
+  height: min(533px, var(--stage) - 2 * var(--space-5));
   aspect-ratio: 9 / 16;
 }
 .shareWaitSquare {
   height: auto;
-  width: 100%;
-  max-height: 100%;
+  width: min(100%, 420px, var(--stage) - 2 * var(--space-5));
   aspect-ratio: 1;
 }
