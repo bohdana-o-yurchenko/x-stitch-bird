@@ -96,4 +96,42 @@ describe("reference photo windows (SPEC §11)", () => {
     expect(ed.state.references[1]!.pdf!.page).toBe(1);
     expect(ed.state.toasts.some((t) => t.key === "toasts.badPdf")).toBe(true);
   });
+
+  it("hides a window: the field is there only while hidden, and a window shown again isn't minimised (L15)", async () => {
+    const save = vi.spyOn(ed.persistence.references, "save");
+    ed.references.add({ image: "img:1", name: "A", min: true });
+    const win = () => ed.state.references[0]!, id = win().id;
+    ed.references.hide(id);
+    await vi.advanceTimersByTimeAsync(800);
+    expect(save.mock.lastCall![1]).toMatchObject([{ id, hidden: true }]);
+    ed.references.show(id);
+    expect("hidden" in win()).toBe(false);
+    expect(win().min).toBe(false);
+    await vi.advanceTimersByTimeAsync(800);
+    expect("hidden" in save.mock.lastCall![1][0]!).toBe(false);
+  });
+
+  it("a deleted window comes back where it was, with its marks, place and PDF page", async () => {
+    ed.references.add({ image: "img:1", name: "A" });
+    ed.references.add({ image: "img:pdf:a#2", name: "B", marks: "img:m2", x: 40, y: 50, pdf: { source: "pdf:a", page: 2, pages: 3, marks: { 1: "img:m1" } } });
+    ed.references.add({ image: "img:3", name: "C" });
+    const before = ed.state.references;
+    const bringBack = ed.references.remove(before[1]!.id);
+    expect(ed.state.references.map((r) => r.name)).toEqual(["A", "C"]);
+    await bringBack();
+    expect(ed.state.references).toEqual(before);
+    await bringBack(); // already back: nothing is doubled
+    expect(ed.state.references).toHaveLength(3);
+  });
+
+  it("a window brought back after another design was opened goes back to its own", async () => {
+    ed.references.add({ image: "img:1", name: "A" });
+    const first = ed.doc.id, window = ed.state.references[0]!;
+    const bringBack = ed.references.remove(window.id);
+    await ed.references.switchTo("other-pattern", null);
+    const save = vi.spyOn(ed.persistence.references, "save");
+    await bringBack();
+    expect(save).toHaveBeenCalledWith(first, [window]);
+    expect(ed.state.references).toEqual([]);
+  });
 });

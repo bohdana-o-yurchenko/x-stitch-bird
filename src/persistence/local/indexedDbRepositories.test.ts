@@ -38,6 +38,16 @@ const rect = { x: 0, y: 0, w: 4, h: 3 };
 const window1 = (image: string, marks: string | null = null): RefWindowData => ({ image, marks, x: 10, y: 20, w: 300, h: 200 }) as unknown as RefWindowData;
 const snap = (projectId: string, time: number): Snapshot => ({ projectId, time, reason: "manual", w: 5, h: 5, thumb: "", doc: {} }) as unknown as Snapshot;
 
+describe("a hidden reference window (L15)", () => {
+  it("is kept hidden; a record from before has no such field and reads as it was", async () => {
+    const image = await images.indexedDbImageRepository.put(png(1));
+    await refs.indexedDbReferenceRepository.save("p", [{ ...window1(image), hidden: true }, window1(image)]);
+    const [hidden, old] = await refs.indexedDbReferenceRepository.load("p");
+    expect(hidden).toHaveProperty("hidden", true);
+    expect(old).not.toHaveProperty("hidden");
+  });
+});
+
 describe("pictures in the image store", () => {
   it("stores a picture once, by what it contains, and gives it back", async () => {
     const a = await images.indexedDbImageRepository.put(png(1));

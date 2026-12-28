@@ -131,6 +131,18 @@ describe("pictures in the account", () => {
     expect(await second.images.get(img)!.text()).toBe("chart scan");
   });
 
+  it("a hidden window is hidden on another device too (L15)", async () => {
+    const first = browser();
+    account_(["p"]);
+    const one = accountPictures(first.local);
+    const img = await first.local.images.put(photo("chart scan"));
+    await one.references.save("p", [{ ...win("w1", img), hidden: true }]);
+    await one.settle();
+    patternBooks.set("pictureSync", undefined);
+    const two = accountPictures(browser().local);
+    expect(await two.references.load("p")).toMatchObject([{ id: "w1", hidden: true }]);
+  });
+
   it("changes made here over an older revision are merged: windows from both devices stay", async () => {
     const b = browser(), server = account_(["p"]);
     const theirImg = await b.local.images.put(photo("theirs"));

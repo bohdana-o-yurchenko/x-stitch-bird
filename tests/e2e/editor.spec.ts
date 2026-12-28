@@ -373,6 +373,86 @@ test("loads a .json with a reference window that survives a reload", async ({ pa
   await expect(page.getByTestId("reference-window")).toHaveCount(1);
 });
 
+test("✕ hides a reference window and the panel shows it again; ⋯ deletes it and the toast brings it back (L15)", async ({ page }) => {
+  await page.getByTestId("rail-references").click();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByTestId("ref-window-add").click();
+  await (await chooser).setFiles("tests/fixtures/underlay.png");
+  const win = page.getByTestId("reference-window"), rows = page.getByTestId("ref-windows");
+  const marks = () => editorState<string | null>(page, "(ed) => ed.state.references[0]?.marks ?? null");
+
+  // a mark, taken back and made again; the same after Clear
+  const box = (await win.locator("canvas").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2 - 30, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 30, box.y + box.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(marks).not.toBeNull();
+  const drawn = await marks();
+  await win.getByRole("button", { name: "Undo last mark" }).click();
+  await expect.poll(marks).not.toBe(drawn);
+  await win.getByRole("button", { name: "Redo the mark" }).click();
+  await expect.poll(marks).toBe(drawn);
+  await win.getByRole("button", { name: "Clear all marks" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Clear", exact: true }).click();
+  await expect.poll(marks).toBeNull();
+  await win.getByRole("button", { name: "Undo last mark" }).click();
+  await expect.poll(marks).toBe(drawn);
+
+  // ✕ asks nothing and keeps everything, after a reload too
+  await win.getByRole("button", { name: "Hide the window" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(win).toHaveCount(0);
+  await page.waitForTimeout(1200);
+  await page.reload();
+  await page.waitForFunction(() => window.__xbird?.state.ready === true);
+  if (!(await rows.isVisible())) await page.getByTestId("rail-references").click();
+  await expect(rows).toContainText("underlay");
+  await expect(win).toHaveCount(0);
+  await rows.getByRole("button", { name: "Show", exact: true }).click();
+  await expect(win).toBeVisible();
+  expect(await marks()).toBe(drawn);
+  await rows.getByRole("button", { name: "Hide", exact: true }).click();
+  await expect(win).toHaveCount(0);
+  await rows.getByRole("button", { name: "Show", exact: true }).click();
+
+  // renamed where it stands
+  const more = () => rows.getByRole("button", { name: /^More for/ }).click();
+  await more();
+  await page.getByRole("menuitem", { name: "Rename" }).click();
+  const field = rows.getByRole("textbox");
+  await expect(field).toHaveValue("underlay");
+  await field.fill("Key");
+  await field.press("Enter");
+  await expect(rows).toContainText("Key");
+
+  // deleted: no question; the toast, or Ctrl+Z, brings it back — and Ctrl+Z takes back nothing else
+  await page.keyboard.press("p");
+  const c = await cellPoint(page, 3, 3);
+  await page.mouse.click(c.x, c.y);
+  const before = await fulls(page);
+  await more();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(win).toHaveCount(0);
+  const toast = page.getByTestId("page-toast");
+  await expect(toast).toContainText("“Key” deleted");
+  await toast.getByRole("button", { name: "Bring back" }).click();
+  await expect(win).toHaveCount(1);
+  expect(await marks()).toBe(drawn);
+  await more();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await expect(win).toHaveCount(0);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(win).toHaveCount(1);
+  expect(await fulls(page)).toEqual(before);
+  // the toast gone, Ctrl+Z is the chart's again
+  await expect(toast).toHaveCount(0);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect.poll(() => fulls(page)).not.toEqual(before);
+  await expect(win).toHaveCount(1);
+});
+
 test("marks a cell ambiguous with A without touching the chart", async ({ page }) => {
   await expect(page.getByText(/ambiguous/)).toHaveCount(0);
   const c = await cellPoint(page, 3, 3);
