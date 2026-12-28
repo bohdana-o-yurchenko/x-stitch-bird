@@ -309,7 +309,7 @@ test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no 
   await expect(dialog.getByTestId("presets").locator("[data-preset='simple']")).toHaveAttribute("aria-checked", "true");
   await expect(dialog.getByTestId("uses-threads-mode")).toHaveValue("one");
   await expect(dialog.getByTestId("uses-beads-mode")).toHaveValue("none");
-  await expect(dialog.getByTestId("new-later")).toContainText("you can add or remove any of this later in the side panel, under “This design uses”");
+  await expect(dialog.getByTestId("new-later")).toContainText("You can change all of this later in the editor: This design uses.");
   await dialog.getByRole("button", { name: "Create" }).click();
   await expect(page.getByTestId("toolbar").getByRole("button", { name: /^Partial stitches/ })).toHaveCount(0);
   await page.getByRole("button", { name: "+ Add to key" }).first().click();

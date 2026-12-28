@@ -61,6 +61,7 @@ test("Replace with a long key: searched, counted, summed up, replaced", async ({
   await expect(summary).toContainText("DMC 798");
   const target = to.getByRole("option").first();
   const key = Number(await target.getAttribute("data-entry"));
+  await expect(target).toContainText(/\d+\s*stitch/);
   await target.click();
   await expect(summary).not.toContainText("pick what it becomes");
   await dialog.getByRole("button", { name: "Replace", exact: true }).click();
@@ -81,6 +82,10 @@ test("Resize: the size typed, held to what's allowed, from the top-left corner",
   await width.fill("70");
   await dialog.getByLabel("Height (stitches)").fill("80");
   await dialog.getByLabel("Anchor").selectOption("topLeft");
+  await expect(dialog).not.toContainText("Some stitches won’t fit");
+  await width.fill("20");
+  await expect(dialog).toContainText("Some stitches won’t fit. They will be cut off.");
+  await width.fill("70");
   await dialog.getByRole("button", { name: "Resize", exact: true }).click();
   await expect(dialog).toHaveCount(0);
   expect(await size(page)).toBe("70×80");

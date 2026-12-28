@@ -68,3 +68,9 @@
     grid-template-columns: 1fr;
   }
 }
+/* a low window: all of it still in view (SPEC §15.67) */
+@media (max-height: 760px) {
+  .left {
+    gap: var(--space-2);
+  }
+}

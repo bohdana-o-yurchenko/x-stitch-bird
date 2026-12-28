@@ -36,12 +36,12 @@ export function NewPatternView({ o, set, mine, setMine, saved, uses, setUses, li
           <p className={s.finished}>{t("finishedOn", { w: cm(clampSize(o.w)), h: cm(clampSize(o.h)), count: ct })} · {t("sizeRange", { min: MIN_SIZE, max: MAX_SIZE })}</p>
 
           <div className={s.sets}>
-            <p className={s.heading}><Icon name="filter" />{tu("presets")}</p>
+            <p className={s.heading}><Icon name="set" />{tu("presets")}</p>
             <PresetList picked={picked} mine={mine} like={likeOffered} onPick={pick} onMine={setMine} />
             <SavePreset uses={uses} mine={mine} onSaved={saved} />
             {/* the colour and a real fabric are chosen in the editor (SPEC §15.69): said here so it's known they exist */}
             <p className={s.later}>
-              <span data-testid="new-later">{tu("changeLater")}</span> <span data-testid="new-fabric-later">{tu.rich("fabricLater", { b: (c) => <b>{c}</b> })}</span>
+              <span data-testid="new-later">{tu.rich("changeLater", { b: (c) => <b>{c}</b> })}</span> <span data-testid="new-fabric-later">{tu.rich("fabricLater", { b: (c) => <b>{c}</b> })}</span>
             </p>
           </div>
           {/* signed out, one pattern at a time: said before it replaces the open one */}

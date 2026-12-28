@@ -74,6 +74,10 @@
 
 /* a low window: the lines under the names go, so the New dialog still fits without scrolling (SPEC §15.67) */
 @media (max-height: 760px) {
+  /* twice: stronger than the cards' own room */
+  .uses.uses > * + * {
+    margin-top: var(--space-1);
+  }
   .kinds {
     display: grid;
     grid-template-columns: 1fr 1fr;

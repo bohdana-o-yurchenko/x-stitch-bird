@@ -41,7 +41,7 @@ export function MirrorFromView({ dir, setDir, targetFull, mirror, onClose }: {
           <Check kind="radio" tile key={d} name="mirror" checked={dir === d} onChange={() => setDir(d)} picture={<Sign dir={d} />}>{t(k)}</Check>
         ))}
       </div>
-      {targetFull && <Notice size="sm">{t("mirrorTargetFull")}</Notice>}
+      {targetFull && <Notice size="sm">{t(dir === "quad" ? "mirrorRestFull" : "mirrorTargetFull")}</Notice>}
     </Modal>
   );
 }

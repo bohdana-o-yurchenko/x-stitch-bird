@@ -9,7 +9,7 @@ import { useResize } from "./useSimpleDialogs";
 
 export function ResizeDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslations("dialogs");
-  const { o, set, was, resize } = useResize();
+  const { o, set, cuts, resize } = useResize();
   return (
     <Modal icon="ruler" title={t("resizeTitle")} help="start#size" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("resize"), primary: true, onClick: resize }]}>
       <div className={ui.grid2}>
@@ -22,7 +22,7 @@ export function ResizeDialog({ onClose }: { onClose: () => void }) {
           </Select>
         </Field>
       </div>
-      {(o.w < was.w || o.h < was.h) && <Notice size="sm">{t("resizeHint")}</Notice>}
+      {cuts && <Notice size="sm">{t("resizeHint")}</Notice>}
     </Modal>
   );
 }
