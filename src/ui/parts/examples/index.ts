@@ -46,6 +46,7 @@ import { MaterialTileExample } from "./MaterialTile";
 import { MenuExample } from "./Menu";
 import { MeterExample } from "./Meter";
 import { MoreMenuExample } from "./MoreMenu";
+import { NewPatternExample } from "./NewPattern";
 import { NoteSignExample } from "./NoteSign";
 import { NoticeExample } from "./Notice";
 import { NowToolExample } from "./NowTool";
@@ -56,6 +57,7 @@ import { PickListExample } from "./PickList";
 import { PlaceholderExample } from "./Placeholder";
 import { PlanCardExample } from "./PlanCard";
 import { DayRowExample } from "./DayRow";
+import { MirrorFromExample } from "./MirrorFrom";
 import { MonthPicturesExample } from "./MonthPictures";
 import { PeriodBarExample } from "./PeriodBar";
 import { StatsPanelExample } from "./StatsPanel";
@@ -144,6 +146,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   Menu: MenuExample,
   Meter: MeterExample,
   MoreMenu: MoreMenuExample,
+  NewPattern: NewPatternExample,
   NoteSign: NoteSignExample,
   Notice: NoticeExample,
   NowTool: NowToolExample,
@@ -154,6 +157,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   Placeholder: PlaceholderExample,
   PlanCard: PlanCardExample,
   DayRow: DayRowExample,
+  MirrorFrom: MirrorFromExample,
   MonthPictures: MonthPicturesExample,
   PeriodBar: PeriodBarExample,
   StatsPanel: StatsPanelExample,

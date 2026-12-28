@@ -2,8 +2,8 @@
    of it in view — what sits under each row of modes keeps one height, so nothing jumps */
 .layout {
   display: grid;
-  grid-template-columns: minmax(270px, 320px) minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
 }
 .left {
   display: flex;
@@ -28,22 +28,40 @@
   flex-wrap: wrap;
 }
 .num {
-  width: 72px;
+  width: 88px;
 }
 .axis,
 .times,
 .unit {
   color: var(--muted);
-  font-size: 13px;
+}
+.finished,
+.later {
+  margin: 0;
+  color: var(--muted);
+  font: var(--type-note);
 }
 .finished {
-  margin: -6px 0 0;
+  margin-top: -6px;
 }
-.later {
-  margin: 2px 0 0;
+.later b {
+  color: var(--ink);
 }
-.foot {
+.sets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.heading {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+  font: var(--type-group);
+}
+.heading svg {
+  color: var(--accent);
 }
 @media (max-width: 760px) {
   .layout {

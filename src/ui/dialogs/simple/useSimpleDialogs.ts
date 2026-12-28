@@ -21,7 +21,7 @@ export function useResize() {
   const run = useCommand();
   const p = useEditorState((st) => st.doc);
   const [o, set] = useState({ w: p.w, h: p.h, anchor: "centre" as "centre" | "topLeft" });
-  return { o, set, resize: () => run("pattern.resize", o) };
+  return { o, set, was: { w: p.w, h: p.h }, resize: () => run("pattern.resize", o) };
 }
 
 export function useGoToCell() {
