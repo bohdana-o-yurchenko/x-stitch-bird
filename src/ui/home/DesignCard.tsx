@@ -40,10 +40,10 @@ export function DesignOnTop({ picture, first, ...props }: DesignMenuProps & { pi
   const { p, lib, isCurrent } = props;
   const t = useTranslations("home");
   const saved = usePreview(lib, isCurrent ? null : p);
-  const way = useWay(props), f = useDesignFacts(lib, p);
+  const way = useWay(props), f = useDesignFacts(lib, p), ago = useAgo(p.updatedAt);
   return (
     <TopCard {...way} src={isCurrent ? (picture ?? null) : saved} title={p.name} label={t("continueTo", { name: p.name })} testId="home-continue"
-      facts={[f.size, f.colours ?? "\u00a0", f.changed]}
+      facts={[f.size, f.colours ?? "\u00a0", t("editedCard", { when: ago })]}
       action={<Link href={way.href} onClick={way.onOpen} className={buttonClass({ variant: first ? "primary" : "soft" })}>{t("continueButton")}</Link>}
       menu={<DesignMenu {...props} />} />
   );

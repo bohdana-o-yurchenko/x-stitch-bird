@@ -1273,7 +1273,7 @@
     "continue": "Продовжити роботу",
     "continueTo": "Продовжити «{name}»",
     "continueButton": "Продовжити",
-    "size": "Ш {w} × В {h} стібків",
+    "size": "Ш {w} × В {h}",
     "signIn": "Увійти",
     "onlyHere": "{count, plural, one {# дизайн є} few {# дизайни є} other {# дизайнів є}} лише в цьому браузері — перенесіть {count, plural, one {його} few {їх} other {їх}} до облікового запису, щоб мати всюди.",
     "move": "Перенести до облікового запису",
@@ -1283,7 +1283,7 @@
     "sort": "Порядок",
     "sortRecent": "Нещодавні",
     "sortName": "За назвою",
-    "new": "+ Новий ▾",
+    "new": "Новий",
     "newBlank": "Порожній дизайн",
     "newPicture": "З фото…",
     "newOxs": "З файлу .oxs чи .xsd…",
@@ -1352,7 +1352,11 @@
     "listFailed": "Не вдалося прочитати ваші дизайни.",
     "deletedToast": "«{name}» видалено",
     "factCrosses": "{n, plural, one {# стібок} few {# стібки} many {# стібків} other {# стібка}}",
-    "sizeShort": "{w} × {h}"
+    "sizeShort": "{w} × {h}",
+    "noMatchHint": "Спробуйте інший запит або скиньте фільтри.",
+    "clearFilters": "Скинути фільтри",
+    "editedCard": "Змінено {when}",
+    "photoSize": "{mb} МБ"
   },
   "threadForm": {
     "brand": "Бренд",

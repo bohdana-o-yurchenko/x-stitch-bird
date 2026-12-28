@@ -10,6 +10,7 @@ import { showToast } from "../common/PageToast";
 import { readUsage } from "../common/usage";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import { useChoice } from "../hooks/useChoice";
+import { useClosedGroups } from "../hooks/useClosedGroups";
 import type { DesignActions } from "./useDesignMenu";
 
 type Current = NonNullable<Awaited<ReturnType<Library["current"]>>>;
@@ -37,9 +38,13 @@ export function useHomePage() {
     if (back) showToast(tAll(back.key, back.values));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [view, setView] = useChoice("patternsView", VIEWS, "gallery");
+  const [view, setView] = useChoice("patternsView", VIEWS, "list");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useChoice<DesignSort>("patternsSort", DESIGN_SORTS, "recent");
+  const closed = useClosedGroups("patterns");
+  // folded while searching: for this search only, what is remembered stays (as on Projects)
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
+  if (!query.trim() && folded.size) setFolded(new Set());
   /** When the page was opened: "edited" for the last pattern while its saved copy isn't listed yet. */
   const [openedAt] = useState(Date.now);
 
@@ -85,7 +90,16 @@ export function useHomePage() {
     refresh();
   };
 
-  return { lib, allowed, answered, items, current, onTop, nothing, shown, onlyHere, moving, full, move, view, setView, query, setQuery, sort, setSort, failed, retry, actions };
+  const open = (key: string) => (query.trim() ? !folded.has(key) : !closed.isClosed(key));
+  const setOpen = (key: string, to: boolean) => {
+    if (!query.trim()) return closed.setClosed(key, !to);
+    const next = new Set(folded);
+    if (to) next.delete(key);
+    else next.add(key);
+    setFolded(next);
+  };
+
+  return { open, setOpen, lib, allowed, answered, items, current, onTop, nothing, shown, onlyHere, moving, full, move, view, setView, query, setQuery, sort, setSort, failed, retry, actions };
 }
 
 export type HomePageVM = ReturnType<typeof useHomePage>;
