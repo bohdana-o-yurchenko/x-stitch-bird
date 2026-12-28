@@ -5,8 +5,8 @@ import type { Project } from "@/core/projects/projects";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { usePreview } from "../common/Tiles";
-import { cx } from "../common/widgets";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
+import { Preview } from "../kit";
 import { NewProjectAboutView } from "./NewProjectAboutView";
 import { NewProjectView } from "./NewProjectView";
 import { useProjectPicture } from "./useProjectPicture";
@@ -15,11 +15,10 @@ import s from "./newProject.module.css";
 
 /**
  * A new project (SPEC §15.71, §15.77, §15.81): how — from one of my designs (picked from their pictures; the designing
- * role only), a pattern file, or a kit / chart not in the app — then one page laid out as the project's own: on the
- * left its picture (a kit's photo, without a pattern), its status (any, finished too — §15.75's "finished before"),
- * started: its dates, and another app's progress (optional, its days logged at once); on the right its name,
- * manufacturer (crosses, without a pattern) and the Fabric, Floss and Beads cards, each *kit | stash*. Without a
- * pattern, a card from the stash takes what's needed: the fabric's count and cut, the colours (ColourRows).
+ * role only), a pattern file, or a kit / chart not in the app — then one step: on the left its picture (a kit's photo,
+ * without a pattern), its status (any, finished too — §15.75's "finished before"), started: its dates; on the right its
+ * name, manufacturer (crosses, without a pattern), the Fabric, Floss and Beads lines, each *kit | stash*, and another
+ * app's progress (optional, its days logged at once). Without a pattern, a line from the stash takes what's needed: the fabric's count and cut, the colours (ColourRows).
  * `pattern`: started from a pattern; `status`: the one to begin with.
  */
 export function NewProjectDialog(props: NewProjectProps) {
@@ -34,23 +33,22 @@ export function NewProjectDialog(props: NewProjectProps) {
 }
 
 function FilePicture({ src }: { src: string | null }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <span className={s.npPicture}>{src && <img src={src} alt="" />}</span>;
+  return <Preview src={src} ratio="1" grow className={s.npPicture} />;
 }
 
 function PickedPicture({ lib, p }: { lib: Library; p: PatternSummary }) {
   const src = usePreview(lib, p);
-  // eslint-disable-next-line @next/next/no-img-element
-  return <span className={s.npPicture}>{src && <img src={src} alt="" />}</span>;
+  return <Preview src={src} ratio="1" grow className={s.npPicture} />;
 }
 
+/** A kit's photo: its place to add one; the photo itself is pressed to take another. */
 function ManualPicture({ lib, image, onPick }: { lib: Library; image: string | null; onPick: () => void }) {
   const t = useTranslations("projectsPage");
   const { src } = useProjectPicture(lib, { image: image ?? undefined } as Project, undefined);
+  if (!src) return <Preview ratio="1" className={s.npPicture} add={{ label: t("addPhoto"), title: t("pastePhotoHint"), onClick: onPick, testId: "new-project-photo" }} />;
   return (
-    <button type="button" className={cx(s.npPicture, s.npPhoto)} onClick={onPick} title={t("pastePhotoHint")} data-testid="new-project-photo">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src ? <img src={src} alt="" /> : <span>{t("addPhoto")}</span>}
+    <button type="button" className={s.npPhoto} onClick={onPick} title={t("pastePhotoHint")} data-testid="new-project-photo">
+      <Preview src={src} ratio="1" grow />
     </button>
   );
 }

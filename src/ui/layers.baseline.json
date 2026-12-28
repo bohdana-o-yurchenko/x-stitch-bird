@@ -87,7 +87,6 @@
   "landing/Landing.tsx": 1,
   "landing/art.tsx": 1,
   "projects/CelebrationView.tsx": 1,
-  "projects/NewProjectDialog.tsx": 3,
   "projects/ProjectFilesView.tsx": 1,
   "projects/ProjectHeadView.tsx": 1,
   "projects/useColourPick.ts": 1,

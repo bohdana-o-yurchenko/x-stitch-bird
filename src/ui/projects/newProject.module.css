@@ -17,94 +17,89 @@
   padding: 4px 0 8px;
 }
 .fabricName {
-  font-size: 13.5px;
-}
-.fabricName {
-  font-size: 14px;
+  font: var(--type-note);
   overflow-wrap: anywhere;
 }
-/* what another app's progress file said (SPEC §15.81) */
-.chartPicked {
-  font-weight: 600;
-}
-/* a new project (SPEC §15.71): laid out as the project's page — picture and status on the left, the rest on the right */
+/* a new project (SPEC §15.71): picture and status on the left, the rest on the right */
 .np {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
-  gap: 24px;
+  gap: var(--space-4) 32px;
   align-items: start;
 }
 @media (max-width: 720px) {
   .np {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .npSide,
 .npMain {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4);
   min-width: 0;
 }
-.npPicture {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border-radius: 12px;
-  border: 1px solid var(--line2);
-  background: var(--surface2);
-  overflow: hidden;
-}
-.npPicture img {
-  position: absolute;
-  inset: 7%;
-  width: 86%;
-  height: 86%;
-  object-fit: contain;
+.npPicture,
+.npPhoto {
+  width: 200px;
+  max-width: 100%;
 }
 .npPhoto {
-  border-style: dashed;
-  color: var(--muted);
-  font: inherit;
-  font-size: 13px;
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
-}
-.npPhoto:hover {
-  color: var(--ink);
-  border-color: var(--muted);
 }
 .npDates {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-3);
 }
-.npProgress {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-/* another app's progress: a real button, the whole column wide, its words wrapping */
-.npProgressBtn {
-  width: 100%;
-  height: auto;
-  min-height: var(--control-sm);
-  padding-block: 5px;
-  justify-content: flex-start;
-  gap: 6px;
-  text-align: left;
-  white-space: normal;
-  line-height: 1.35;
+/* what's typed under a material's line */
+.npLine > :not(:first-child) {
+  margin-bottom: var(--space-3);
 }
 .npFabric {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: var(--space-2) var(--space-3);
 }
 .npSize {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
+}
+/* the real fabric on a line of its own, its name beside it */
+.npReal {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+/* what another app's progress file said (SPEC §15.81) */
+.npProgress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.npImported {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font: var(--type-name);
+}
+.npImported small {
+  color: var(--muted);
+  font: var(--type-note);
+}
+.npProgressBtn {
+  max-width: 100%;
+  height: auto;
+  min-height: var(--control-md);
+  padding-block: var(--space-1);
+  text-align: left;
+  white-space: normal;
 }
