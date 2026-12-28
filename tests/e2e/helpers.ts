@@ -158,7 +158,7 @@ export async function addFloss(page: Page, code: string, type?: string) {
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   const form = page.getByTestId("key-form");
   if (type) await form.getByRole("radio", { name: type }).click();
-  await page.getByPlaceholder("Search DMC colours").fill(code);
+  await page.getByRole("searchbox", { name: "Search DMC colours" }).fill(code);
   await page.locator(`[data-id='dmc:${code}']`).click();
   await form.getByRole("button", { name: "Add to key", exact: true }).click();
   await expect(form).toHaveCount(0);
@@ -176,4 +176,17 @@ export async function openBlack(page: Page) {
   await page.getByTestId("thread-search").fill("310");
   await page.getByTestId("thread-list").getByText("310", { exact: true }).first().click();
   await expect(page.getByTestId("stash-section")).toBeVisible();
+}
+
+/** The key form's brand menu (the design's brands, and adding one), opened from the brand beside the search. */
+export async function openBrands(page: Page) {
+  await page.getByTestId("brand-button").click();
+  const menu = page.getByTestId("brand-menu");
+  await expect(menu).toBeVisible();
+  return menu;
+}
+export async function pickBrand(page: Page, brand: string) {
+  const menu = await openBrands(page);
+  await menu.getByRole("option", { name: brand }).click();
+  await expect(menu).toHaveCount(0);
 }

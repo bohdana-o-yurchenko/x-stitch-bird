@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { dragCells, editorState, fileAction, fixture, loadFixture, openEditor, pretendSignedIn, exportAction, saveFile, fulls } from "./helpers";
+import { dragCells, editorState, fileAction, fixture, loadFixture, openEditor, pretendSignedIn, exportAction, saveFile, fulls, openBrands } from "./helpers";
 
 // What comes into the editor and goes out of it: new patterns, files and pictures.
 
@@ -314,11 +314,16 @@ test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no 
   await expect(page.getByTestId("toolbar").getByRole("button", { name: /^Partial stitches/ })).toHaveCount(0);
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   const form = page.getByTestId("key-form");
-  await expect(page.getByTestId("brand-tabs")).toHaveCount(0);
+  await expect(page.getByTestId("brand-button")).toHaveCount(0);
   // only what the pattern uses: no Knot, no Floss + bead, no Bead, no Special (SPEC §15.65)
-  await expect(form.getByTestId("entry-type").getByRole("radio")).toHaveText(["Cross", "Back"]);
+  // only the chosen kind shows its word
+  await expect(form.getByTestId("entry-type").getByRole("radio")).toHaveCount(2);
+  await expect(form.getByTestId("entry-type").getByRole("radio", { name: "Backstitch" })).toBeVisible();
   await expect(form.locator("[data-kind='knot'], [data-kind='combo'], [data-kind='bead'], [data-kind='special']")).toHaveCount(0);
-  await page.getByRole("button", { name: "+ Custom thread" }).click();
+  // one brand: no own thread from scratch, only a copy of a colour, which goes into that brand
+  await expect(page.getByRole("button", { name: "+ Custom thread" })).toHaveCount(0);
+  await form.locator("[data-id='dmc:310']").hover();
+  await form.getByRole("button", { name: "Duplicate 310" }).click();
   await expect(page.getByTestId("fixed-brand")).toHaveText("DMC");
   await form.getByRole("button", { name: "Close" }).click();
   // the side panel: knots, partial stitches, beads on; a second floss brand — the picker has tabs again
@@ -331,7 +336,8 @@ test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no 
   await panel.getByTestId("materials-threads").getByRole("button", { name: "Anchor" }).click();
   await expect(page.getByTestId("toolbar").getByRole("button", { name: /^Partial stitches/ })).toBeVisible();
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
-  await expect(page.getByTestId("brand-tabs").getByRole("tab")).toHaveText(["DMC", "Anchor"]);
+  await expect((await openBrands(page)).getByRole("option")).toHaveText([/^DMC/, /^Anchor/]);
+  await page.keyboard.press("Escape");
   await expect(page.getByTestId("key-form").getByRole("radio", { name: /Floss \+ bead/ })).toBeVisible();
   await expect(page.getByTestId("key-form").locator("[data-kind='knot']")).toBeVisible();
 });

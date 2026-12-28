@@ -81,7 +81,7 @@ export const HELP_EN: HelpTexts = {
               q: "Which thread and bead brands can this design use?",
               a: [
                 "Side panel ▸ **This design uses** ▸ **Floss** and **Beads** (the same in the New dialog). Built in: DMC (stranded cotton, and its Étoile, Light Effects and Satin lines — pick one under DMC), Anchor, Madeira, Dimensions, Avrora, CXC; Mill Hill and Preciosa beads.",
-                "**One brand** is the usual: pick its chip, and the key form shows no brand tabs. **Several brands**: tick a chip each. **＋ Your own** names a brand of your own.",
+                "**One brand** is the usual: pick its chip, and the key form has only the search, which names it. **Several brands**: tick a chip each; in the key form the brand is chosen beside the search. **＋ Your own** names a brand of your own.",
                 "**No beads** leaves Bead and Floss + bead out of the key.",
               ],
               shot: true,
@@ -397,8 +397,8 @@ export const HELP_EN: HelpTexts = {
               id: "types",
               q: "What kinds of entries are there?",
               a: [
-                "**Cross** (full or half ╱ ╲) · **Back** (backstitch) · **Knot** (French knot) · **Floss+bead** · **Bead** · **Special ›** ([special stitches](key#specials)).",
-                "Only the kinds the design uses are there — backstitch, knots, beads and special stitches are switched on in the side panel ▸ **This design uses**. With cross stitch alone there's no choice to make, so no tabs at all.",
+                "**Cross** (full or half ╱ ╲) · **Back** (backstitch) · **Knot** (French knot) · **Floss+bead** · **Bead** · **Special** ([special stitches](key#specials)).",
+                "Only the kinds the design uses are there — backstitch, knots, beads and special stitches are switched on in the side panel ▸ **This design uses**. With cross stitch alone there's no choice to make, so no row of kinds at all.",
                 "Quarter, three-quarter and petite stitches use a cross entry — see [partial stitches](draw#partial).",
               ],
               shot: true,
@@ -408,7 +408,7 @@ export const HELP_EN: HelpTexts = {
               q: "Smyrna crosses and other special stitches",
               a: [
                 "A **Special** entry: a fixed block of stitches placed with one click — Smyrna crosses, Rhodes, Algerian eye… Floss, strands, line style and colour as for backstitch.",
-                "Switch them on in the **New** dialog or the side panel ▸ **This design uses**. Then **Special ›**, the key form's last tab, slides in every one there is: pick a tile. The form comes back with it as a card, and the tabs become **‹ Other kinds · Special stitches ›**: › to choose another, ‹ back to crosses and the rest (not once it's on the chart). A stitch on the chart can only become one of the same size.",
+                "Switch them on in the **New** dialog or the side panel ▸ **This design uses**. Then **Special**, the last of the key form's kinds, shows every one there is: pick a tile. The form comes back with it as a card with **Another** beside it; the other kinds stay above (greyed once it's on the chart). A stitch on the chart can only become one of the same size.",
                 "**＋ Draw your own** (the last tile): click where the needle comes up, then where it goes down; each stitch starts afresh; the numbers are the sewing order. Yours are kept in your account (signed out, in this browser) for every design; all of them on the **Stitches** page.",
                 "**↺ ↻** in the toolbar (or **R**) turn the next one a quarter. Its size never changes.",
                 "The PDF to print gets a **How to stitch** page: each one numbered, in steps — what's sewn already in dark, each step's stitches in colour.",

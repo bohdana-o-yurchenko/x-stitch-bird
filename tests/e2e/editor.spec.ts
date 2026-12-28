@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { signedInAccount } from "./account";
-import { cellPoint, dragCells, editorState, fileAction, gridPoint, loadFixture, openAppMenu, openEditor, pretendSignedIn, saveFile, settled, fixtureDataUrl, menuAction, addFloss, fulls, count, stitched } from "./helpers";
+import { cellPoint, dragCells, editorState, fileAction, gridPoint, loadFixture, openAppMenu, openEditor, pretendSignedIn, saveFile, settled, fixtureDataUrl, menuAction, addFloss, fulls, count, stitched, openBrands } from "./helpers";
 
 test.beforeEach(async ({ page }) => openEditor(page));
 
@@ -235,7 +235,7 @@ test("draws with the pencil and undoes with Ctrl/⌘+Z", async ({ page }) => {
 
 test("adds a key entry through the form in the side panel", async ({ page }) => {
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
-  await page.getByPlaceholder("Search DMC colours").fill("666");
+  await page.getByRole("searchbox", { name: "Search DMC colours" }).fill("666");
   await page.locator("[data-id='dmc:666']").click();
   await expect(page.getByTestId("key-preview")).toContainText("DMC 666");
   await page.getByRole("button", { name: "Add to key", exact: true }).click();
@@ -263,7 +263,7 @@ test("the key form leaves the chart free: no modal, typed numbers fill the floss
 test("deleting a key entry always asks and names it, used on the chart or not", async ({ page }) => {
   // an entry not on the chart yet
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
-  await page.getByPlaceholder("Search DMC colours").fill("666");
+  await page.getByRole("searchbox", { name: "Search DMC colours" }).fill("666");
   await page.locator("[data-id='dmc:666']").click();
   await page.getByRole("button", { name: "Add to key", exact: true }).click();
   const unused = page.locator("[data-entry]").filter({ hasText: "DMC 666" });
@@ -911,7 +911,7 @@ test("key form icons stay visible: white floss on a contrasting tile, line style
   await page.getByRole("radio", { name: "Dark (310)" }).click();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
-  const form = page.getByTestId("key-form"), search = form.getByRole("textbox").first();
+  const form = page.getByTestId("key-form"), search = form.getByRole("searchbox");
   await search.fill("B5200");
   await search.press("Enter");
   // half cross in white: a white diagonal on a darker tile, not white on the white fabric
@@ -933,12 +933,16 @@ test("key form icons stay visible: white floss on a contrasting tile, line style
 test("the key form picks a symbol from the quick row or from All…, by group", async ({ page }) => {
   await page.locator("[data-entry]").first().dblclick();
   const form = page.getByTestId("key-form");
-  await form.getByTestId("symbol-quick").locator("button").nth(1).click();
-  await expect(form.getByTestId("symbol-quick").locator("button").first()).toHaveAttribute("aria-pressed", "true");
+  // pressed in the short row, it stays in its place; one taken from All… comes first
+  const second = form.getByTestId("symbol-quick").locator("button").nth(1), sym = (await second.getAttribute("data-sym"))!;
+  await second.click();
+  await expect(second).toHaveAttribute("aria-pressed", "true");
+  await expect(second).toHaveAttribute("data-sym", sym);
   await form.getByTestId("symbol-button").click();
   await page.getByRole("tab", { name: "Decorative" }).click();
   await page.locator("[data-symbol-pop] [data-sym='sym:club']").click();
   await expect(page.locator("[data-symbol-pop]")).toHaveCount(0);
+  await expect(form.getByTestId("symbol-quick").locator("button").first()).toHaveAttribute("data-sym", "sym:club");
   await expect(form.getByTestId("symbol-quick").locator("[data-sym='sym:club']")).toHaveAttribute("aria-pressed", "true");
   await expect(form.getByTestId("entry-type").getByRole("radio", { name: "Cross stitch" })).toHaveAttribute("aria-checked", "true");
 });
@@ -1234,18 +1238,17 @@ test("a backstitch has its own line colour for the Symbols view and the print PD
   await form.getByRole("radio", { name: "Backstitch" }).click();
   const ink = form.getByTestId("line-ink");
   // the demo has a solid black line: a new line is solid in the next colour (SPEC §2.5)
-  await expect(ink.getByRole("combobox", { name: "Line colour" })).toHaveValue("red");
-  await ink.getByRole("combobox", { name: "Line colour" }).selectOption({ label: "Blue" });
+  await expect(ink.getByRole("radio", { name: "Red" })).toHaveAttribute("aria-checked", "true");
+  await ink.getByRole("radio", { name: "Blue" }).click();
   await form.getByRole("button", { name: "Add to key", exact: true }).click();
   const added = () => editorState<string | undefined>(page, "(ed) => ed.doc.key[ed.doc.key.length - 1].ink");
   expect(await added()).toBe("#3A5BD9");
-  // changed when editing; the sample beside the list only shows the colour
+  // changed when editing: the colours are all there is, no picker
   const row = page.locator(`[data-entry='${await editorState<number>(page, "(ed) => ed.doc.key.length - 1")}']`);
   await row.hover();
   await row.getByRole("button", { name: "Edit entry" }).click();
   await expect(form.getByTestId("line-ink").locator("input")).toHaveCount(0);
-  await form.getByTestId("line-ink").getByRole("combobox").selectOption({ label: "Green" });
-  await expect(form.getByTestId("line-ink-swatch")).toHaveCSS("background-color", "rgb(46, 158, 68)");
+  await form.getByTestId("line-ink").getByRole("radio", { name: "Green" }).click();
   await form.getByRole("button", { name: "Save changes" }).click();
   expect(await added()).toBe("#2E9E44");
   // only backstitch has it
@@ -1313,7 +1316,7 @@ test("the key list keeps its place across the key form, and shows a new entry wh
   // at the bottom: a new entry, and the list shows it
   await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
-  await page.getByPlaceholder("Search DMC colours").fill("666");
+  await page.getByRole("searchbox", { name: "Search DMC colours" }).fill("666");
   await page.locator("[data-id='dmc:666']").click();
   await page.getByTestId("key-form").getByRole("button", { name: "Add to key", exact: true }).click();
   // the new entry is in view, wherever its group puts it
@@ -1465,11 +1468,11 @@ test("thread brands: chosen for a new pattern, one tab each in the picker, your 
   await expect(threads.getByRole("button", { name: "Kreinik" })).toHaveAttribute("aria-pressed", "true");
   await dialog.getByRole("button", { name: "Create" }).click();
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
-  const tabs = page.getByTestId("brand-tabs");
-  await expect(tabs.getByRole("tab")).toHaveText(["DMC", "Kreinik"]);
-  await tabs.getByRole("tab", { name: "Kreinik" }).click();
+  let menu = await openBrands(page);
+  await expect(menu.getByRole("option")).toHaveText([/^DMC/, /^Kreinik/]);
+  await menu.getByRole("option", { name: "Kreinik" }).click();
   await expect(page.getByText("No Kreinik threads yet")).toBeVisible();
-  // your own thread, in the brand of the tab
+  // your own thread, in the brand chosen
   await page.getByRole("button", { name: "+ Custom thread" }).click();
   const form = page.getByTestId("thread-form");
   await expect(form.getByLabel("Brand")).toHaveValue("Kreinik");
@@ -1499,9 +1502,12 @@ test("thread brands: chosen for a new pattern, one tab each in the picker, your 
   await expect(page.getByTestId("key-form")).toContainText(/Kreinik 033\s*Pearl gold/);
   await page.locator("[data-id^='custom:']", { hasText: "032" }).click();
   // Kreinik is used now: it can't be removed; DMC can
-  await expect(tabs.getByRole("button", { name: /Kreinik is used by the key/ })).toBeDisabled();
-  await tabs.getByRole("button", { name: "Remove DMC from this design" }).click();
-  await expect(tabs.getByRole("tab")).toHaveText(["Kreinik"]);
+  menu = await openBrands(page);
+  await expect(menu.getByRole("option", { name: "Kreinik" })).toContainText("In the key");
+  await expect(menu.getByRole("button", { name: "Remove Kreinik from this design" })).toHaveCount(0);
+  await menu.getByRole("button", { name: "Remove DMC from this design" }).click();
+  await expect(menu.getByRole("option")).toHaveText([/^Kreinik/]);
+  await page.keyboard.press("Escape");
   await page.getByTestId("key-form").getByRole("button", { name: "Close" }).click();
   await expect(page.locator("[data-entry]")).toContainText("Pearl gold");
 });
@@ -1527,25 +1533,27 @@ test("a built-in floss or bead can be duplicated as one's own: same brand, name 
   await expect(form).toContainText(/557x\s*Old Gold/);
 });
 
-test("bead brands: Mill Hill and Preciosa as tabs, a finish filter, your own bead brand gets its own tab", async ({ page }) => {
+test("bead brands: Mill Hill and Preciosa in the brand menu, a finish filter, your own bead brand joins them", async ({ page }) => {
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   const form = page.getByTestId("key-form");
   await form.getByRole("radio", { name: "Bead", exact: true }).click();
-  const tabs = page.getByTestId("brand-tabs");
-  await expect(tabs.getByRole("tab")).toHaveText(["Mill Hill", "Preciosa"]);
-  await tabs.getByRole("tab", { name: "Preciosa" }).click();
+  let menu = await openBrands(page);
+  await expect(menu.getByRole("option")).toHaveText([/^Mill Hill/, /^Preciosa/]);
+  await menu.getByRole("option", { name: "Preciosa" }).click();
   await form.getByRole("combobox", { name: "All finishes" }).selectOption("Opaque - Matt");
   await expect(page.locator("[data-id='preciosa:13600/33139001']")).toBeVisible();
   await expect(page.locator("[data-id='preciosa:13600']")).toHaveCount(0);
-  // a brand of your own, from + Brand: its tab, and the form for its first bead
-  await tabs.getByRole("combobox", { name: "+ Brand" }).selectOption({ label: "New brand…" });
-  await tabs.getByPlaceholder("Brand name").fill("Toho");
-  await tabs.getByPlaceholder("Brand name").press("Enter");
+  // a brand of your own, typed under Add a brand: chosen, and the form for its first bead
+  menu = await openBrands(page);
+  await menu.getByRole("combobox", { name: "Add a brand" }).fill("Toho");
+  await menu.getByRole("combobox", { name: "Add a brand" }).press("Enter");
   const tf = page.getByTestId("thread-form");
   await expect(tf.getByLabel("Brand")).toHaveValue("Toho");
   await tf.getByLabel("Code").fill("25");
   await tf.getByRole("button", { name: "Add" }).click();
-  await expect(tabs.getByRole("tab")).toHaveText(["Mill Hill", "Preciosa", "Toho"]);
+  menu = await openBrands(page);
+  await expect(menu.getByRole("option")).toHaveText([/^Mill Hill/, /^Preciosa/, /^Toho/]);
+  await page.keyboard.press("Escape");
   await form.getByRole("button", { name: "Add to key", exact: true }).click();
   await expect(page.locator("[data-entry]").last()).toContainText("Toho 25");
 });
@@ -1564,8 +1572,9 @@ test("backstitch can be off: crosses only — the key form has no kind selector 
   await page.getByTestId("rail-materials").click();
   await page.getByTestId("materials").getByRole("switch", { name: "Special stitches" }).check();
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
-  await expect(form.getByTestId("entry-type").getByRole("radio")).toHaveText(["Cross"]);
-  await expect(form.locator("[data-kind='special']")).toBeVisible();
+  // the kinds: cross and, last, special stitches; only the chosen one shows its word
+  await expect(form.getByTestId("entry-type").getByRole("radio")).toHaveText(["Cross", ""]);
+  await expect(form.getByTestId("entry-type").getByRole("radio", { name: "Special stitch" })).toBeVisible();
 });
 
 test("Totals: each thread's stitches, metres and skeins, worked out off the main thread; the ease and a wooden base change them (SPEC §15.67)", async ({ page }) => {
@@ -1607,7 +1616,7 @@ test("signed out, the first own thread: a tip on where it's kept, and what an ac
   await expect(guide).toContainText("inside this design");
   await guide.getByRole("button", { name: "Got it" }).click();
   // once only
-  await page.getByRole("button", { name: "+ Custom thread" }).click();
+  await page.getByTestId("own-back").click();
   await page.getByRole("button", { name: "+ Custom thread" }).click();
   await expect(guide).toHaveCount(0);
 });

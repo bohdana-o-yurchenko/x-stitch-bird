@@ -4,77 +4,86 @@ import { useTranslations } from "next-intl";
 import { DMC_STRANDED, dmcLabel } from "@/core/catalog/catalog";
 import { ORGANIZER } from "@/core/pattern/brands";
 import { NAME } from "@/core/text/limits";
-import { InlineName } from "../../common/InlineName";
-import { ui } from "../../common/widgets";
-import { Button, IconButton, PickList, Select, Swatch, Tabs, TextField } from "../../kit";
+import { SearchField } from "../../common/SearchField";
+import { Button, IconButton, PickList, Select, Swatch } from "../../kit";
 import { useBrandLabel } from "../../threads/brandLabel";
 import { ThreadForm } from "../../threads/ThreadForm";
+import { BrandMenu } from "./BrandMenu";
 import type { KeyColourPickerVM } from "./useKeyColourPicker";
-import s from "./keyEntry.module.css";
+import s from "./keyForm.module.css";
 
-/** The key form's colour picker as it looks: brand tabs, the search line, the form for one's own, the list. */
-export function KeyColourPickerView({ kind, selected, single, brand, brands, inOrganizer, otherBrands, items, list, query, setQuery, sort, toggleSort, series, setSeries, seriesList, builtIn, showBrand, addBrand, removeBrand, naming, setNaming, pick, pickTop, toggleAdd, editOwn, copy, form, height, autoFocus }: KeyColourPickerVM & { height: number; autoFocus?: boolean }) {
+/**
+ * The key form's colour picker as it looks: the search first, the brand beside it and "+ one's own", then the list.
+ * The form for one's own takes the whole of the key form (`data-own-view`, keyForm.module.css).
+ */
+export function KeyColourPickerView({ kind, selected, single, brand, brands, inOrganizer, otherBrands, items, list, query, setQuery, sort, toggleSort, series, setSeries, seriesList, builtIn, showBrand, addBrand, removeBrand, pick, pickTop, addOwn, editOwn, copy, full, form, autoFocus }: KeyColourPickerVM & { autoFocus?: boolean }) {
   const t = useTranslations("picker");
   const label = useBrandLabel();
+  const bead = kind === "bead";
+  // one brand (or the organizer, always alone): only the search, which names it
+  const alone = single || inOrganizer;
+  const what = inOrganizer ? t("searchNumber") : !bead ? t("searchIn", { brand: label(brand) }) : alone ? t("searchBeadIn", { brand: label(brand) }) : t("searchBead");
+  // one's own from here: not with one brand (a copy is how one is made there); a number only comes from here
+  const canAdd = !single || inOrganizer;
+  const ownName = inOrganizer ? t("addNumber") : t(bead ? "ownBead" : "ownThread");
+  const threadForm = form.mode !== "closed" && (
+    <div data-guide="own-colour">
+      <ThreadForm
+        key={form.key}
+        kind={kind}
+        brands={form.brands}
+        seriesOf={form.seriesOf}
+        fixedBrand={form.fixedBrand}
+        check={form.check}
+        initial={form.initial}
+        saveLabel={form.mode === "edit" ? t("save") : t("add")}
+        onSave={form.save}
+        onCancel={form.close}
+      />
+    </div>
+  );
+  if (full) {
+    return (
+      <div className={s.picker} data-own-view>
+        <Button size="sm" icon="back" className={s.back} testId="own-back" onClick={form.close}>{ownName}</Button>
+        {threadForm}
+      </div>
+    );
+  }
   return (
     <div className={s.picker}>
-      {!single && (
-        <div className={s.brands} data-testid="brand-tabs">
-        <Tabs mode="tabs" size="sm" label={t(kind === "bead" ? "beadBrands" : "brands")} value={brand} onChange={showBrand}
-          options={brands.map(({ brand: b, removable }) => {
-            const name = removable ? t("removeBrand", { brand: b }) : t("brandInUse", { brand: b });
-            return {
-              value: b,
-              label: label(b),
-              extra: brands.length > 1 && <IconButton icon="x" size="sm" variant="quiet" disabled={!removable} label={name} onClick={() => removeBrand(b)} />,
-            };
-          })} />
-          {naming ? (
-            <InlineName className={s.brandName} label={t("newBrandName")} onDone={addBrand} onCancel={() => setNaming(false)} />
-          ) : (
-            <Select size="sm" className={s.addBrand} label={t("addBrand")} value="" onChange={(v) => (v === "\u0000new" ? setNaming(true) : addBrand(v))}>
-              <option value="">{t("addBrand")}</option>
-              {otherBrands.map((b) => <option key={b} value={b}>{label(b)}</option>)}
-              <option value={"\u0000new"}>{t("newBrand")}</option>
-            </Select>
-          )}
-        </div>
-      )}
-      <div className={ui.row}>
-        <TextField className={s.search} maxLength={NAME} autoFocus={autoFocus} placeholder={inOrganizer ? t("searchNumber") : kind === "bead" && brand === "Mill Hill" ? t("searchBead") : t("searchIn", { brand: label(brand) })} value={query} onChange={setQuery}
+      <div className={s.find}>
+        <SearchField size="sm" className={s.search} label={what} placeholder={alone ? what : t("search")} title={what} maxLength={NAME} autoFocus={autoFocus} value={query} onChange={setQuery}
           onKeyDown={(e) => {
             if (e.key === "Enter" && pickTop()) e.preventDefault();
           }} />
-        {seriesList.length > 0 && (
-          <Select label={t(brand === "Preciosa" ? "allFinishes" : "allSeries")} value={series ?? "all"} onChange={(v) => setSeries(v === "all" ? null : v)} style={{ maxWidth: 160 }}>
-            <option value="all">{t(brand === "Preciosa" ? "allFinishes" : "allSeries")}</option>
-            {seriesList.map(([name, count]) => <option key={name} value={name}>{t("series", { name, count })}</option>)}
-          </Select>
+        {!alone && <BrandMenu brand={brand} brands={brands} otherBrands={otherBrands} onPick={showBrand} onAdd={addBrand} onRemove={removeBrand} />}
+        {canAdd && (
+          <Button size="sm" title={inOrganizer ? t("addNumber") : t(bead ? "customBead" : "customThread")} aria-label={inOrganizer ? t("addNumber") : t(bead ? "customBead" : "customThread")} onClick={addOwn}>
+            {t(inOrganizer ? "numberShort" : bead ? "ownBeadShort" : "ownShort")}
+          </Button>
         )}
-        {kind === "thread" && (
-          <Button size="sm" onClick={toggleSort}>{sort === "num" ? t("byNumber") : t("byColour")}</Button>
-        )}
-        <Button size="sm" title={inOrganizer ? t("addNumber") : kind === "bead" ? t("customBead") : t("customThread")} aria-label={inOrganizer ? t("addNumber") : kind === "bead" ? t("customBead") : t("customThread")} aria-pressed={form.mode === "add"} onClick={toggleAdd}>+</Button>
       </div>
-      {form.mode !== "closed" && (
-        <div data-guide="own-colour">
-          <ThreadForm
-            key={form.key}
-            kind={kind}
-            brands={form.brands}
-            seriesOf={form.seriesOf}
-            fixedBrand={form.fixedBrand}
-            check={form.check}
-            initial={form.initial}
-            saveLabel={form.mode === "edit" ? t("save") : t("add")}
-            onSave={form.save}
-            onCancel={form.close}
-          />
+      {(seriesList.length > 0 || !bead) && (
+        <div className={s.refine}>
+          {seriesList.length > 0 && (
+            <Select size="sm" className={s.series} label={t(brand === "Preciosa" ? "allFinishes" : "allSeries")} value={series ?? "all"} onChange={(v) => setSeries(v === "all" ? null : v)}>
+              <option value="all">{t(brand === "Preciosa" ? "allFinishes" : "allSeries")}</option>
+              {seriesList.map(([name, count]) => <option key={name} value={name}>{t("series", { name, count })}</option>)}
+            </Select>
+          )}
+          {!bead && <Button size="sm" onClick={toggleSort}>{sort === "num" ? t("byNumber") : t("byColour")}</Button>}
         </div>
       )}
-      <div ref={list} className={s.rows} style={{ height }}>
+      {threadForm}
+      <div ref={list} className={s.rows}>
         <PickList size="sm" label={label(brand)} chosen={selected} onPick={(id) => pick(id)}
-          none={!query && !builtIn ? (inOrganizer ? t("emptyOrganizer") : t(kind === "bead" ? "emptyBeadBrand" : "emptyBrand", { brand: label(brand) })) : t("nothing")}
+          none={!query && !builtIn ? (inOrganizer ? t("emptyOrganizer") : t(bead ? "emptyBeadBrand" : "emptyBrand", { brand: label(brand) })) : (
+            <>
+              {t("nothing")}
+              {canAdd && <Button size="sm" icon="plus" className={s.noneAdd} onClick={addOwn}>{ownName}</Button>}
+            </>
+          )}
           rows={items.map((e) => {
             const own = e.id.startsWith("custom:");
             return {
