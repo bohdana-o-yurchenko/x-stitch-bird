@@ -32,7 +32,6 @@
   "support/SupportPage.tsx": 1
  },
  "rawButtons": {
-  "account/SignInDialog.tsx": 2,
   "common/AmountRow.tsx": 1,
   "common/ColourTable.tsx": 1,
   "common/CopyCode.tsx": 1,
@@ -54,7 +53,6 @@
   "guide/GuideTourView.tsx": 1,
   "projects/ColourTableView.tsx": 2,
   "projects/NewProjectDialog.tsx": 1,
-  "projects/ProjectGroupsView.tsx": 1,
   "projects/ProjectPage.tsx": 1,
   "readerCheck/CheckChart.tsx": 1,
   "readerCheck/CheckList.tsx": 1,

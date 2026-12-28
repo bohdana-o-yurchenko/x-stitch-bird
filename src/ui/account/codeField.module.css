@@ -1,0 +1,34 @@
+/* The emailed code (CodeField.tsx): a box for each digit under the one field, which can't be seen */
+.code {
+  position: relative;
+  display: block;
+}
+.boxes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--space-2);
+}
+.boxes > span {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  border-radius: var(--radius);
+  background: var(--field);
+  font: var(--type-chosen);
+  font-weight: 500;
+}
+/* where the next digit goes, while the field has the focus */
+.code:focus-within .next {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.code:has([aria-invalid="true"]) .boxes > span {
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+/* over all the boxes: a press on any of them is in the field */
+.code > .input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}

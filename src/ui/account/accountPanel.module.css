@@ -1,0 +1,19 @@
+/* Who is signed in (AccountPanel.tsx): a soft ground in the side panel */
+.person {
+  margin-inline: var(--block-out, 0);
+  padding: 12px var(--block-pad, 12px) 14px;
+  border-radius: var(--radius-ground);
+  background: var(--fill);
+}
+.person h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 8px;
+  font: var(--type-body);
+  font-weight: 600;
+}
+.person h2 svg {
+  flex: none;
+  color: var(--accent);
+}

@@ -2,9 +2,10 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { CHANGELOG, releasesSince } from "@/core/release/changelog";
-import { Modal, ui } from "../common/widgets";
+import { Modal } from "../common/widgets";
 import { formatDate } from "../kit";
 import { useWhatsNew } from "./useWhatsNew";
+import s from "./changelog.module.css";
 
 export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? CHANGELOG[0]!.version;
 
@@ -16,17 +17,19 @@ export function ChangelogDialog({ since, onClose }: { since?: string | null; onC
   const date = (d: string) => formatDate(d, "dayLong", locale);
   return (
     <Modal icon="news" title={t("title")} onClose={onClose} buttons={[{ label: tc("gotIt"), primary: true }]}>
-      <p className={ui.hint} style={{ margin: "0 0 14px" }}>{t("current", { version: APP_VERSION })}</p>
-      {list.map((r) => (
-        <section key={r.version} style={{ marginBottom: 18 }}>
-          <h3 style={{ margin: "0 0 6px", fontSize: 15 }}>
-            {t("release", { version: r.version })} <span className={ui.hint} style={{ fontWeight: 400 }}>· {date(r.date)}</span>
-          </h3>
-          <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.6 }}>
-            {(locale === "uk" ? r.uk : r.en).map((line) => <li key={line}>{line}</li>)}
-          </ul>
-        </section>
-      ))}
+      <p className={s.current}>{t("current", { version: APP_VERSION })}</p>
+      <div className={s.list}>
+        {list.map((r) => (
+          <section key={r.version}>
+            <h3>
+              {t("release", { version: r.version })} <span>{date(r.date)}</span>
+            </h3>
+            <ul>
+              {(locale === "uk" ? r.uk : r.en).map((line) => <li key={line}>{line}</li>)}
+            </ul>
+          </section>
+        ))}
+      </div>
     </Modal>
   );
 }

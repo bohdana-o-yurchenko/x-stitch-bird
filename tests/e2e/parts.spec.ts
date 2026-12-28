@@ -467,6 +467,14 @@ test("SourcePick: from the kit or from the stash, the same words everywhere", as
   await expect(part.locator('[data-state="A base of its own"]').getByRole("radio")).toHaveText(["З набору", "Окремо"]);
 });
 
+test("Choice: several with a note have a line between them, none over the first", async ({ page }) => {
+  const rows = (await openPart(page, "Choice")).locator('[data-state="Several: no line over the first"] [class*="noted"]');
+  const line = (i: number) => rows.nth(i).evaluate((e) => getComputedStyle(e, "::before").content);
+  await expect(rows).toHaveCount(2);
+  expect(await line(0)).toBe("none");
+  expect(await line(1)).not.toBe("none");
+});
+
 test("Choice: the label names what is right of it, and the right edges line up", async ({ page }) => {
   const rows = (await openPart(page, "Choice")).locator('[data-state="The label left, its options right"]');
   const parts = [rows.getByRole("radiogroup", { name: "Хрестики" }), rows.getByRole("combobox", { name: "Розмір клітинки" }), rows.locator("span", { has: page.getByRole("spinbutton", { name: /Товщина/ }) }).last()];
@@ -1659,6 +1667,12 @@ test.describe("TopCard", () => {
     await page.setViewportSize({ width: 1300, height: 900 });
     expect(await sized(logs.first())).toEqual([34, 34]);
     await expect(logs.first()).toHaveAccessibleName("Додати сьогоднішні хрестики");
+    // the needle alone, not an empty square
+    await expect(logs.first().locator("svg")).toBeVisible();
+    for (const width of [920, 720]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await y(logs.first()), `${width}`).toBe(await y(logs.last()));
+    }
   });
 });
 

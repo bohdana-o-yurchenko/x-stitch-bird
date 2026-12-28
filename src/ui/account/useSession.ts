@@ -4,7 +4,7 @@ import { useEffect, useMemo } from "react";
 import { lastAccount, rememberSignedIn, type LastAccount } from "./accountHint";
 import { authClient } from "./authClient";
 import { unsent } from "@/editor/sync/unsent";
-import { setSessionExpired } from "./sessionExpired";
+import { sessionExpired, setSessionExpired } from "./sessionExpired";
 
 /** Set once the browser has had its first answer about the session. */
 let known = false;
@@ -35,7 +35,8 @@ export function useSession(): Session {
   // the session ended while changes still wait here for the account: the person stays on their data, asked to sign in
   // again (mobile 1.10) — not turned into a guest
   const waiting = unsent.get(), kept = lastAccount();
-  const expired = settled && !signedIn && !!waiting && waiting === kept?.id;
+  // (asked about again, as when the tab is looked at, it stays ended: not a guest's page for that moment)
+  const expired = !signedIn && !!waiting && waiting === kept?.id && (settled || (s.isPending && sessionExpired()));
   useEffect(() => {
     if (answered) known = true;
     setSessionExpired(expired);

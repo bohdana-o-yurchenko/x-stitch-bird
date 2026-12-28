@@ -15,7 +15,6 @@ const SMART_DIALOGS = new Set<string>([]);
 /** Markers per file at the baseline (98fa287). Each task lowers its files' numbers; a file not listed has none. */
 const FAT: Record<string, number> = {
   // refactor 9.2, when every folder came in
-  "account/SignInDialog.tsx": 1, // its own `run()` around each sign-in step, not an editor command
   "common/DeviceSection.tsx": 1, // the sync panel's device label
   "common/PageToast.tsx": 1, // where `showToast` itself is written
   "common/RoomDialog.tsx": 1, // the room checks live with their dialog

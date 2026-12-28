@@ -1,26 +1,30 @@
 "use client";
 
-import { useState, type DragEvent, type ReactNode } from "react";
+import { useState, type DragEvent } from "react";
 import { useTranslations } from "next-intl";
 import type { ProjectPlan } from "@/core/projects/plan";
 import { QUEUE_ORDER, type Project, type Status } from "@/core/projects/projects";
 import type { StashItem } from "@/core/stash/stash";
 import { changeStatus, moveProject, nudge } from "@/editor/queue";
+import type { IconName } from "../kit";
 import { useChange, useFlash } from "./changes";
 import { readiness, type GroupBy } from "@/core/projects/queueGroups";
 import { useClosedGroups } from "../hooks/useClosedGroups";
 import { useFinish } from "./useFinish";
 
 const CLOSED_AT_FIRST = ["done"];
+/** What a group of the readiness order is marked with. */
+const READY_ICON: Record<string, IconName> = { all: "check", missing: "alert", unknown: "search" };
 
-type ProjectGroup = { key: string; title: string; meta?: ReactNode; status?: Status; items: Project[] };
+type ProjectGroup = { key: string; title: string; hint?: string; status?: Status; icon?: IconName; items: Project[] };
 
 /**
  * Every project in groups, without its layout (SPEC §15.73, §15.77): by status in the queue's order — a project is
- * dragged (or moved with ↑ ↓) within its group, or dropped on another status (said with Undo; onto Finished: the Finish
+ * dragged (or moved in its ⋯) within its group, or dropped on another status (said with Undo; onto Finished: it is
  * finished at once, then the congratulations); by manufacturer; by readiness (B55). Nothing moves in the last two.
+ * Every group folds by its heading and is left that way (L5); while `searching`, all are open.
  */
-export function useProjectGroups({ list, plans, stash, by, canEdit }: { list: Project[]; plans: ReadonlyMap<string, ProjectPlan>; stash: readonly StashItem[]; by: GroupBy; canEdit: boolean }) {
+export function useProjectGroups({ list, plans, stash, by, canEdit, searching }: { list: Project[]; plans: ReadonlyMap<string, ProjectPlan>; stash: readonly StashItem[]; by: GroupBy; canEdit: boolean; searching: boolean }) {
   const t = useTranslations("projectsPage");
   const run = useChange();
   const flash = useFlash();
@@ -28,6 +32,9 @@ export function useProjectGroups({ list, plans, stash, by, canEdit }: { list: Pr
   const [over, setOver] = useState<string | null>(null);
   const [target, setTarget] = useState<Status | null>(null);
   const closed = useClosedGroups("projects", CLOSED_AT_FIRST);
+  // folded while searching: for this search only, what is remembered stays
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
+  if (!searching && folded.size) setFolded(new Set());
   /** Just finished: the congratulations, with its plan as it was (what came from the kit). */
   const [celebrating, setCelebrating] = useState<{ id: string; plan?: ProjectPlan } | null>(null);
   const finish = useFinish();
@@ -71,37 +78,31 @@ export function useProjectGroups({ list, plans, stash, by, canEdit }: { list: Pr
     if (over) setOver(null);
   };
 
+  // by status every status is a group, also the empty ones: their names show while something is dragged
   const groups: ProjectGroup[] = by === "status"
-    ? QUEUE_ORDER.map((st) => ({ key: st, title: t(`status_${st}`), meta: t(`groupHint_${st}`), status: st, items: list.filter((p) => p.status === st) }))
-    : by === "readiness" ? readiness(list, plans).map((g) => ({ ...g, title: t(`ready_${g.key}`), meta: t(`readyHint_${g.key}`) }))
+    ? QUEUE_ORDER.map((st) => ({ key: st, title: t(`status_${st}`), hint: t(`groupHint_${st}`), status: st, items: list.filter((p) => p.status === st) }))
+    : by === "readiness" ? readiness(list, plans).filter((g) => g.items.length).map((g) => ({ ...g, title: t(`ready_${g.key}`), hint: t(`readyHint_${g.key}`), icon: READY_ICON[g.key] }))
     : [...new Set(list.map((p) => p.maker?.trim() ?? ""))].sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b))).map((m) => ({ key: `m:${m}`, title: m || t("noMaker"), items: list.filter((p) => (p.maker?.trim() ?? "") === m) }));
 
   return {
-    groups, dragging, over, target, celebrating,
-    /** The finished ones, folded until asked for; as left the last time. */
-    showDone: !closed.isClosed("done"), setShowDone: (show: boolean) => closed.setClosed("done", !show),
-     closeCelebration: () => setCelebrating(null),
+    groups, dragging, celebrating,
+    open: (key: string) => (searching ? !folded.has(key) : !closed.isClosed(key)),
+    setOpen: (key: string, open: boolean) => {
+      if (!searching) return closed.setClosed(key, !open);
+      const next = new Set(folded);
+      if (open) next.delete(key);
+      else next.add(key);
+      setFolded(next);
+    },
+    closeCelebration: () => setCelebrating(null),
     /** Dragging over the queue, away from a status: no target. */
     queueDragOver: () => target && setTarget(null),
-    /** A status chip of the bar: where a dragged project can go. */
-    rail: (st: Status) => {
-      const own = dragging?.status === st;
-      return {
-        own, target: target === st,
-        onDragOver: dragging ? overStatus(st) : undefined,
-        onDrop: dragging ? (e: DragEvent) => {
-          e.preventDefault();
-          if (own) stop();
-          else moveTo(dragging, st);
-        } : undefined,
-      };
-    },
-    /** A group as a place a dragged project can go. */
+    /** A group, and its name, as a place a dragged project can go. */
     groupDrag: (g: ProjectGroup) => {
       const own = !!dragging && g.status === dragging.status;
       return {
-        other: !!dragging && !!g.status && !own,
-        target: target === g.status,
+        own,
+        target: !!g.status && target === g.status,
         movable: canEdit && by === "status" && g.status !== "done",
         onDragOver: g.status && dragging ? overStatus(g.status) : undefined,
         onDrop: g.status && dragging ? (e: DragEvent) => {
@@ -113,7 +114,7 @@ export function useProjectGroups({ list, plans, stash, by, canEdit }: { list: Pr
     },
     /** What an item of the list needs: whether it flashes, what's dragged over it, and how it's dragged and nudged. */
     itemProps: (p: Project, i: number, items: Project[], movable: boolean) => ({
-      withStatus: by !== "status", flash: flash.has(p.id), over: over === p.id, movable,
+      by, flash: flash.has(p.id), over: over === p.id, inHand: dragging?.id === p.id, movable,
       first: i === 0, last: i === items.length - 1,
       onNudge: (d: -1 | 1) => void run(() => nudge(p.id, d), undefined, { smooth: true }),
       drag: movable ? {

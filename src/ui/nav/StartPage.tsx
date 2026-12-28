@@ -11,6 +11,7 @@ import { useSession } from "../account/useSession";
 import { useOpenSignIn } from "../home/PagesShell";
 import { SignInFirst } from "./PageGuard";
 import { useVisitor } from "./useVisitor";
+import { useDevice } from "../kit";
 
 /** How long to wait for the account's answer before going by this browser's guess. */
 const PATIENCE = 4000;
@@ -32,6 +33,8 @@ export function StartPage() {
   const { isPending } = useSession();
   const who = useVisitor();
   const openSignIn = useOpenSignIn();
+  // a tablet has no designs: the reason speaks of projects (as the dialog does)
+  const tablet = useDevice() === "tablet";
   const known = !isPending && (!who.signedIn || who.roles);
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
@@ -52,5 +55,5 @@ export function StartPage() {
   // come to sign in, signed out: asked on the page too (the dialog may be closed)
   const asked = useSyncExternalStore(() => () => {}, () => new URLSearchParams(window.location.search).has("sign-in"), () => false);
   if (!asked || isPending || who.signedIn) return null;
-  return <SignInFirst title={t("title")} body={t("why")} onSignIn={openSignIn} />;
+  return <SignInFirst title={t("title")} body={t(tablet ? "whyProjects" : "why")} onSignIn={openSignIn} />;
 }

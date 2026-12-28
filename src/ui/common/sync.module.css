@@ -9,7 +9,7 @@
 }
 /* The panel (SyncPanelView.tsx): one column, a line between its parts */
 .panel {
-  width: 432px;
+  width: 404px; /* 432 with the pop-up's padding */
   max-width: 100%;
 }
 .panel :is(h4, p, ul),
