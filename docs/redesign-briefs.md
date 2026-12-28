@@ -184,7 +184,7 @@ Folder `MAIN/.claude/worktrees/redesign-f`, branch `redesign-f` (B3a and F1 are 
 
 ---
 
-**Round 6, side by side:** E4, I1, I2, H1a (all *page*). **Then:** H1b, H2 (*logic*: their briefs are written when round 6 is checked), and I3 the very last. New worktrees (H, I): from `redesign`, `pnpm install --frozen-lockfile`.
+**Round 6, side by side:** E4, I1, I2, H1a (all *page*). Done 2026-12-29. New worktrees (H, I): from `redesign`, `pnpm install --frozen-lockfile`.
 
 ## E4 · Tips and the guide (page)
 Folder `MAIN/.claude/worktrees/redesign-e`, branch `redesign-e` (first `git merge --ff-only redesign`), port 3214.
@@ -219,3 +219,42 @@ Folder `MAIN/.claude/worktrees/redesign-h` (new), branch `redesign-h`, port 3217
 - Drawn: what is wrong is said under the field ("Такої клітинки немає в дизайні"), what gets cut or replaced in a `Notice`; replacing: "Замінити" and "На" side by side with their counts, and what becomes what at the foot. The switches of stitches in a new design show the key's drawings (question 11: `PatternUsesForm`, shared with the editor's side panel: change it there, both get it).
 - What each does to the design doesn't change: size, anchor, undo. `NewPattern`, `MirrorFrom` "built" in `src/ui/parts.json` with an example each on `/dev/parts` (its test asks for one).
 - Spec: `dialogs`, `home` (`-g new`), `editor` (`-g "size|replace|mirror|cell"`), `materials` (what a design uses), `parts` (`-g "NewPattern|MirrorFrom"`).
+
+---
+
+**Round 7, side by side:** H1b, H2a, H2b (two worktrees more: from `redesign`, `pnpm install --frozen-lockfile`). They share `dialogs/`: each touches only the files its brief names, and adds its texts beside its own. **Then** H1c alone (it changes what nearly every e2e opens), and I3 the very last.
+
+## H1b · The files' and the pictures' dialogs (logic)
+Folder `MAIN/.claude/worktrees/redesign-h`, branch `redesign-h` (first `git merge --ff-only redesign`), port 3217. One stage.
+- Boards: `S9-files-web` (4 pieces), `S9-picture-web` (2), `S9-straighten-web` (@1-1, @2-1); the two toasts of ED35 and ED11 on `S9-size-web`, `S9-files-web`.
+- Code, `src/ui/dialogs/`: `simple/fileQuestions`, `simple/pdfNotices` (only `TextFallbackDialog`, `PatternKeeperDialog`: the two about a PDF chart are H2a's), `KeepPatternView`, `LiveConflictView`, `ImageImportView`, `StraightenView`; hooks beside them; `src/editor/commands/registry.ts` `key.requestDelete`.
+- Built already: `Choices` (as `DropChoiceDialog` has it), `Modal tone="warn"`, `Card block`, `KeyIconView` with the samples of `threads/PatternUsesForm`, `Preview`, `Waiting`, `Button busy`; when each side was changed (L10).
+- What a person does differently, test first: the colours of no brand and "Зберегти цей дизайн?" are chosen by rows, not by buttons in the foot (there only "Скасувати"); "Замінити без збереження" is the last row, red, under a line; a key colour that isn't on the chart is deleted at once, with a toast "‹name› видалено з ключа" and Undo (one that is asks as today; `keyEntries.test`, `actions.test` expect the question with `count: 0`: the design drops it).
+- Drawn: "Робочий файл чи .oxs?": the two files on grounds; Pattern Keeper: what is left out with the key's drawings; two versions: one filled button, this window's; a picture into a design: its fields at the left, the picture at the right in a box of its own size (its place stays while it is counted), Create off till then; straightening: the numbers on one ground under the photo, "Скинути кути" at its end, what is wrong at the left of the buttons, "Вирівняти" spins. "Скасувати" there is called "Залишити як є": the photo stays.
+- The straightening isn't a `Modal` (it is as large as the window): so it stays; its canvas and its blue lines are data. Esc, Enter and the arrows as today.
+- Check first whether deleting a reference and clearing its marks still ask (E2b): if they don't, ED11 is done.
+- Spec: `dialogs`, `files`, `liveConflict`, `pdfPrint` (`-g "Pattern Keeper"`), `editor` (`-g "delete|reference"`).
+
+## H2a · A chart from a PDF (logic)
+Folder `MAIN/.claude/worktrees/redesign-h2` (new), branch `redesign-h2`, port 3219. Two stages if the first passes 40 turns: tests and the key's step; the rest.
+- Boards: `S9-pdf-web` (2 pieces), `S9-pdf-chart-web` (6: row 1 the small steps, row 2 the key).
+- Code: `src/ui/dialogs/` `PdfChartDialog`, `pdf-chart/` (all), `PdfPageView`, `PdfViewer`, their hooks and CSS; `simple/pdfNotices` (`PdfPatternIntro`, `PdfUnreadableDialog`). What is read from a PDF (`core/formats/pdf`) doesn't change.
+- Built already: `Modal max`, `Choices`, `Check tile`, `common/Zoom`, `Tabs`, `common/SearchField`, `PickList plain`, `common/ColourPickList`, `Chip`, `Swatch`, `Notice size="sm"`, `common/HuePicker`.
+- What a person does differently, test first: a PDF that couldn't be read offers the two ways on as rows (behind the chart, a floating window), as a dropped PDF does (`useDropChoice`), not only words.
+- Drawn: the grids found with their page pictures, a left-out one dashed and pale; the faded cells as two tiles; the key: the PDF or the design at the left with its pages and zoom, at the right a row to each symbol, "Змінити" on it, the one not settled on a ground with the sign ! and "Вибрати…"; choosing opens inside the row; "Далі" is off till all are settled. The page to begin with: the chosen one in an accent frame; without pictures: buttons.
+- Must stay: the PDF stays where it's put (another symbol, the other tab and back), the window doesn't change its height, a clicked row stays in place: `pdfPrint` tests each.
+- Spec: `pdfPrint` (`-g "PDF chart|the key|behind"`), `pdfPicker`, `files` (`-g "PDF"`), `dialogs` (`-g "dropped"`).
+
+## H2b · Print (page)
+Folder `MAIN/.claude/worktrees/redesign-h3` (new), branch `redesign-h3`, port 3220.
+- Board: `S9-print-web` (6 pieces: @1-1 first).
+- Code: `src/ui/dialogs/PrintView`, `print.module.css`; `usePrint` stays. **What is printed doesn't change**, nor what is remembered.
+- Built already: `Modal full`, `Card block`, `Choice`, `Tabs size="sm"` (an option has an `icon`; a small drawing in it: see its props, and if it can't, say it), `Check`, `Meter progress`, `Button icon="plus"`, `common/Async`.
+- Drawn: at the left "Готові набори" and "Папір" on one ground, at the top (today the paper is last); "Вигляди" with "Додати вигляд"; a chart on its ground, its name and pages, four signs; open: its choices under a line, each kind of crosses and lines with its small drawing; "Також у файлі" on a ground. At the right the count of pages and ‹ ›, the page on a dotted ground; while the PDF is made, a small card over it with the bar and "Зупинити"; what can't be drawn: "Спробувати ще раз" (today there is none: the hook draws again when anything changes; if that needs new logic, say it). Nothing to print: said in the page's place.
+- The head of a chart is on the list "by hand" of raw `<button>`s: only fewer.
+- Spec: `pdfPrint` (`-g "Print|print"`), `layout` if it names the dialog.
+
+## H1c · The start design is "Лелека" (logic)
+Folder `redesign-h`, after round 7 is merged; port 3217; alone. L21: build-plan §5.
+- `src/core/pattern/demo.ts` (112 × 126, from the canvas: board `Idea-start-pattern`); a design already begun stays what it is; nothing stored changes.
+- Nearly every e2e opens the demo and counts on it ("451 full", 60 × 60, DMC 798): keep today's one as a fixture that `openEditor` loads, so that the tests stay as they are; one new test opens the real start design.

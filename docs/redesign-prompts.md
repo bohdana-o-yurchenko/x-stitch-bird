@@ -254,15 +254,15 @@ person its path and the address to see the app itself, and stop. What they name 
 | **E1** The editor's bars | P-editor-laptop, S8-editor-dark, -states, -menus, -themes, S8-stage-web, S8-status-web, S8-hints-web | Own parts: ToolBar, Shortcuts. L17. **The chart is instant and its colours don't change.** Only the view glides, when a button moved it (`--dur-chart`), and a ring closes in on the cell one is taken to (redesign-style.md §1.7). Shortcuts as today | 3214 | 2026-12-28, 33d050f |
 | **E2** The side panel | S8-side-key, -info, -material, -refs, -short | Own part: NowTool. L15: the hidden reference window, Undo of a deleted one, Redo of its marks; the new field is agreed, as §5 says it | 3214 | 2026-12-28, f3289ce |
 | **E3** The key form | P-key-kinds, S8-key-draw, S8-key-more | Own parts: KeyForm, SymbolPick. In the panel, not a dialog. L16. The hardest task: if two rounds fail, the keeper builds it | 3214 | 2026-12-28, 5ab72c3 |
-| **E4** Tips, the guide | S8-tips-web | | 3214 | |
+| **E4** Tips, the guide | S8-tips-web | | 3214 | 2026-12-29, 5e8e79d |
 | **F1** Stats | S4-stats-web, -web-dark, -web-month, -web-parts | Own parts: StatsPanel, PeriodBar, MonthPictures. L11 | 3215 | 2026-12-28, 8fa98c2 |
 | **F2** Sharing a month, a year | S4-share-web-parts | After B3, with its ShareCard. L13 | 3215 | 2026-12-29, 9df109f |
 | **G1** My designs | P-designs-laptop, S6-designs-web-dark, -web-parts | L4: three in focus | 3216 | 2026-12-28, 8b88af4 |
 | **G2** App check | S6-check-web-dark, -web-marks, -web-parts | The chart and the steps are by hand on purpose; Zoom is the part | 3216 | 2026-12-28, cfec0ce |
-| **H1** New, size, files, picture | S9-new-web, S9-size-web, S9-files-web, S9-picture-web, S9-straighten-web | After E. Own parts: NewPattern, MirrorFrom. L10, L21 | 3217 | |
+| **H1** New, size, files, picture | S9-new-web, S9-size-web, S9-files-web, S9-picture-web, S9-straighten-web | After E. Own parts: NewPattern, MirrorFrom. L10, L21 | 3217 | H1a: 2026-12-29, 0160b9d. Left: H1b, H1c |
 | **H2** PDF and print | S9-pdf-web, S9-pdf-chart-web, S9-print-web | The yellow fold rows are by hand on purpose. What is printed doesn't change | 3217 | |
-| **I1** Help, support, privacy | S7-help-web, -web-page, -web-parts, S7-support-web, S7-privacy-web | Every help address still opens | 3218 | |
-| **I2** Admin | S7-usage-web, S7-access-web, S7-admin-web-parts | `Table` stays here | 3218 | |
+| **I1** Help, support, privacy | S7-help-web, -web-page, -web-parts, S7-support-web, S7-privacy-web | Every help address still opens | 3218 | 2026-12-29, ce6424f |
+| **I2** Admin | S7-usage-web, S7-access-web, S7-admin-web-parts | `Table` stays here | 3218 | 2026-12-29, b0422de |
 | **I3** Landing | S7-landing-web | The very last: it shows the finished editor. Always light. L20: not live before B5 is answered | 3218 | |
 
 ---
