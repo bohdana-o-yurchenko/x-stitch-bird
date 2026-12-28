@@ -127,7 +127,7 @@ Folder `MAIN/.claude/worktrees/redesign-e`, branch `redesign-e`, port 3214. The 
 
 ---
 
-**Round 5, side by side:** B3a (*logic*), C5 (*page*), E3b (*logic*), I1 or F1 when their briefs are written. **Then:** B3b (*logic*), and F2 once B3a is merged.
+**Round 5, side by side:** B3a (*logic*), C5 (*page*), E3b (*logic*), F1 (*page*). **Then:** B3b (*logic*), and F2 once B3a is merged.
 
 ## B3a · The picture to share (logic)
 Folder `MAIN/.claude/worktrees/redesign-b`, branch `redesign-b`, port 3211. L13. "Готово!" and the leftovers are B3b's.
@@ -159,3 +159,15 @@ Folder `MAIN/.claude/worktrees/redesign-e`, branch `redesign-e`, port 3214. E3a 
 3. *`SymbolDrawer`*: `S8-key-draw` (one picture, 4 states). *`SpecialEditor`*: `S6-stitches-web-parts`, row 3 (@3-1 … @3-3), used on the Stitches page too (its page is C5's). Dialogs of `Modal`; drawing, dragging the rows, Esc and right click work as today: a test of each before the change if there is none.
 4. `KeyForm` and `SymbolPick` "built" in `src/ui/parts.json`, an example on `/dev/parts`, a test in `parts.spec`. `pictures-e3.spec.ts`, `notes.md`.
 - Specs: `keyForm`, `keyPicker`; at the end `editor`, `files`, `catalogue`, `parts`, `layout`. The picture specs `looks` and `shareDrawing` are not run: their pictures are old since 3.1.
+
+## F1 · My stats (page)
+Folder `MAIN/.claude/worktrees/redesign-f`, branch `redesign-f`, port 3215. The page at `/projects/stats` (`…/2026`, `…/2026-12`, `…/all`); `src/ui/stats/` is the admin's usage page: I2's, not this.
+- Boards: `S4-stats-web` (a year), `S4-stats-web-month`, then `S4-stats-web-parts` (6 pieces: the panel's states, all time, an empty month and year, error).
+- Code, `src/ui/projects/`: `StatsPage`, `StatsSection`, `StatsSections`, `StatsYearView`, `StatsMonthPageView`, `StatsMonthView`, `StatsViewSwitchView`, `StatsFiguresView`, `InProgressView`, `FinishedCardView`, `stats.module.css`; the hook `useStatsPage.ts` has all the data and stays as it is for `ui/mobile/StatsScreen`. Sibling with a panel on the left: `src/ui/account/AccountView.tsx`, `AccountPanel.tsx`.
+- Not yours: `Share*.ts(x)`, `share*.ts`, `src/render/share/` (B3a works there now). `ShareDialog` is used as it is, and `shareTexts.ts` imports `monthName` and `monthWeeks` from `StatsMonthView`: they stay there under these names.
+- Own parts: `StatsPanel` = `common/SidePanel` (`stack`) with `PanelPart`: `PeriodBar`, then `common/Figures look="list"` with its signs, then a month's finished projects. `PeriodBar`: `tabsClass()` links Місяць / Рік / Увесь час, under them ‹ the year in a `Select` (it goes to that year's address) or the month's name ›; an arrow with nowhere to go stands there `disabled`; all time has no second line. `MonthPictures`: today's calendar without cells' frames. All three "built" in `src/ui/parts.json`, their folder said there; no example on `/dev/parts` needed.
+- Built already: `Bars` (its legend too), `NowRow` (`common/ListRow`), `Tiles`, `Card section` (+ `icon`), `Card`, `Swatch`, `HelpLink`. The year's fabrics have `hex` (L11): a swatch before the name, an empty one without it.
+- Drawn: beside the title only "Поділитися…", off while loading; the graph on a ground; "Вишиваю зараз" with its count; "Завершено" with "Найшвидше: …" and "Додати завершений проєкт…" on its line; colours on a ground with "41 моток загалом" at the right, fabrics on a ground beside it. In a month: "День за днем", its projects' number at the right, today's number in a filled circle, ✓ at a day something was finished.
+- Loading keeps the panel with its period and the title in place; a failed load of projects or of days: `Async` with "Спробувати ще раз" (today there is only waiting for ever: check what `useProjectsPage` and `useProgress` give). Signed out: as the other pages do it.
+- Stay: `data-testid`s `stats-page`, `stats-view`, `stats-view-month`, `stats-view-year`, `stats-prev-month`, `stats-next-month`, `stats-month-calendar`, `stats-day`, `share-year`, `share-month`, `add-finished`; the help links; every address.
+- Spec: `layout` (`-g stats`), `helpPlaces`; new, `tests/e2e/stats.spec.ts`: the period changes the address and the numbers (month, year by the list, all time, arrows), and a failed load with Try again.
