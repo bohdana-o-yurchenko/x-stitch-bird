@@ -194,15 +194,15 @@
   },
   "totals": {
     "heading": "Підсумки і список покупок",
-    "full": "<b>{count}</b> повних",
-    "half": "<b>{count}</b> половинок",
+    "full": "<b>{count}</b> {n, plural, one {повний хрестик} few {повні хрестики} many {повних хрестиків} other {повного хрестика}}",
+    "half": "<b>{count}</b> {n, plural, one {половинка} few {половинки} many {половинок} other {половинки}}",
     "quarter": "<b>{count}</b> чвертей",
     "threeQuarter": "<b>{count}</b> три чверті",
     "petite": "<b>{count}</b> петіт",
     "backstitch": "<b>{count}</b> ліній бекстічу",
     "beads": "<b>{count}</b> бісеринок",
     "knots": "<b>{count}</b> вузликів",
-    "none": "—",
+    "none": "Нічого купувати: у дизайні ще немає стібків.",
     "specials": "<b>{count}</b> особливих стібків",
     "toBuyTitle": "Купити",
     "ease": "Запас",
@@ -618,7 +618,9 @@
       "otherDevice": "Інша версія (не вибрана)",
       "thisDevice": "Версія цього вікна (не вибрана)"
     },
-    "row": "{time} · {reason} · Ш {w} × В {h}"
+    "meta": "{time}, Ш {w} × В {h}",
+    "today": "Сьогодні",
+    "yesterday": "Вчора"
   },
   "csv": {
     "symbol": "Символ",

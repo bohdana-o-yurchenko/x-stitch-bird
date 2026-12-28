@@ -1,9 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { sideStyles } from "../common/sideStyles";
 import { Button, IconButton } from "../kit";
-import { Section } from "./Section";
+import { Group, Section } from "./Section";
 import s from "./side.module.css";
 import { UnderlayPanel } from "./UnderlayPanel";
 import type { ReferencesPanelVM } from "./useReferencesPanel";
@@ -12,19 +11,18 @@ export function ReferencesPanelView({ windows, toggle, remove, add }: References
   const t = useTranslations("references");
   const tu = useTranslations("underlay");
   return (
-    <Section id="references" title={t("heading")} defaultOpen testId="references-panel">
-      <div className={sideStyles.group} data-testid="ref-windows">
-        <h4 className={sideStyles.groupTitle}>{t("windows")}</h4>
-        {!windows.length && <p className={s.prowNote} style={{ margin: 0 }}>{t("windowsHint")}</p>}
+    <Section id="references" testId="references-panel">
+      <Group title={t("windows")} testId="ref-windows">
+        {!windows.length && <p className={s.note}>{t("windowsHint")}</p>}
         {windows.map((w) => (
-          <div key={w.id} className={s.refRow}>
+          <div key={w.id} className={s.row}>
             <span className={s.refName}>{w.name}</span>
             <Button size="sm" pressed={!w.min} onClick={() => toggle(w)}>{w.min ? t("show") : t("hide")}</Button>
             <IconButton icon="x" label={t("removeWindow", { name: w.name })} size="sm" onClick={() => remove(w.id)} />
           </div>
         ))}
-        <Button size="sm" style={{ alignSelf: "flex-start" }} onClick={add} testId="ref-window-add">{t("addWindow")}</Button>
-      </div>
+        <Button size="sm" className={s.selfStart} onClick={add} testId="ref-window-add">{t("addWindow")}</Button>
+      </Group>
       <UnderlayPanel title={tu("heading")} />
     </Section>
   );

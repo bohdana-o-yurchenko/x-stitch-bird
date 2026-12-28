@@ -994,21 +994,16 @@ test("a cut-out removes what is under it: filled circle, then a star cut out of 
   expect(await editorState<string>(page, "(ed) => ed.doc.key[1].sym")).toBe("draw:S00cc;!O3399");
 });
 
-test("the side panel's bar: one section at a time below the key, folding under its header, its height set with the handle; remembered", async ({ page }) => {
+test("the side panel's bar: one section at a time below the key, closed by its ✕, its height set with the handle; remembered", async ({ page }) => {
   const head = (id: string) => page.getByTestId(`section-${id}`);
-  // Totals is there to start with, unfolded
-  await expect(head("totals")).toHaveAttribute("aria-expanded", "true");
+  // Totals is there to start with
+  await expect(head("totals")).toBeVisible();
   // another icon: its section takes Totals' place
   await page.getByTestId("rail-fabric").click();
-  await expect(head("fabric")).toHaveAttribute("aria-expanded", "true");
+  await expect(head("fabric")).toBeVisible();
   await expect(head("totals")).toHaveCount(0);
   await expect(page.getByTestId("rail-fabric")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("rail-totals")).toHaveAttribute("aria-pressed", "false");
-  // the header folds it, and unfolds it
-  await head("fabric").click();
-  await expect(head("fabric")).toHaveAttribute("aria-expanded", "false");
-  await head("fabric").click();
-  await expect(head("fabric")).toHaveAttribute("aria-expanded", "true");
   // the handle sets the height; it's kept
   const handle = (await page.getByTestId("section-resizer").boundingBox())!;
   await page.mouse.move(handle.x + handle.width / 2, handle.y + 3);
@@ -1018,10 +1013,10 @@ test("the side panel's bar: one section at a time below the key, folding under i
   const tall = await page.locator("[data-section=fabric]").evaluate((el) => el.parentElement!.getBoundingClientRect().height);
   await page.reload();
   await expect(page.locator("[data-entry]").first()).toBeVisible();
-  await expect(head("fabric")).toHaveAttribute("aria-expanded", "true");
+  await expect(head("fabric")).toBeVisible();
   expect(await page.locator("[data-section=fabric]").evaluate((el) => el.parentElement!.getBoundingClientRect().height)).toBeCloseTo(tall, 0);
-  // its icon again: no section, the key has the panel
-  await page.getByTestId("rail-fabric").click();
+  // ✕ (or its icon again): no section, the key has the panel
+  await head("fabric").getByRole("button", { name: "Close" }).click();
   await expect(page.locator("[data-testid^=section-]")).toHaveCount(0);
 });
 
@@ -1199,7 +1194,7 @@ test("the key list keeps its place across the key form, and shows a new entry wh
     ed.changed({ keys: true });
   });
   // the key gets the panel's height (the edited row then stays fully in view where the test puts it)
-  await page.getByTestId("section-totals").click();
+  await page.getByTestId("rail-totals").click();
   const list = page.getByTestId("key-list");
   const scroll = () => list.evaluate((el) => ({ top: el.scrollTop }));
   // in the middle: editing an entry brings the list back to the same place

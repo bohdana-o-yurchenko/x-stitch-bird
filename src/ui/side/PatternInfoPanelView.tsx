@@ -3,16 +3,14 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { META_FIELDS } from "@/core/pattern/meta";
-import { sideStyles } from "../common/sideStyles";
 import { Disclosure, Field, TextArea, TextField } from "../kit";
-import { Section } from "./Section";
+import { Group, Section } from "./Section";
 import s from "./side.module.css";
 import type { InfoFieldsVM } from "./usePatternInfoPanel";
 
 export function PatternInfoPanelView({ children }: { children: ReactNode }) {
-  const t = useTranslations();
   return (
-    <Section id="info" title={t("side.info")} defaultOpen testId="info-panel">
+    <Section id="info" testId="info-panel">
       {children}
     </Section>
   );
@@ -32,18 +30,19 @@ export function InfoFieldsView({ meta, m, set, commit }: InfoFieldsVM) {
   const own = META_FIELDS.filter((f) => !f.oxs);
   return (
     <>
-      <div className={sideStyles.group}>
-        <h4 className={sideStyles.groupTitle}>{t("dialogs.infoOxs")}</h4>
-        <p className={s.prowNote} style={{ margin: 0 }}>{t("dialogs.infoOxsHint")}</p>
-        <div className={s.infoFields}>{META_FIELDS.filter((f) => f.oxs).map(field)}</div>
-      </div>
-      <div className={sideStyles.group}>
+      <Group title={t("dialogs.infoOxs")}>
+        <p className={s.note}>{t("dialogs.infoOxsHint")}</p>
+        {META_FIELDS.filter((f) => f.oxs).map(field)}
+      </Group>
+      <Group>
         {/* the app's own fields, folded unless something's in them */}
-        <Disclosure label={t("dialogs.infoOwn")} defaultOpen={own.some((f) => !!meta[f.id])}>
-          <p className={s.prowNote} style={{ margin: "0 0 4px" }}>{t("dialogs.infoOwnHint")}</p>
-          <div className={s.infoFields}>{own.map(field)}</div>
+        <Disclosure look="bold" label={t("dialogs.infoOwn")} defaultOpen={own.some((f) => !!meta[f.id])}>
+          <div className={s.group}>
+            <p className={s.note}>{t("dialogs.infoOwnHint")}</p>
+            {own.map(field)}
+          </div>
         </Disclosure>
-      </div>
+      </Group>
     </>
   );
 }

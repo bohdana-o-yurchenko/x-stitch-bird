@@ -194,15 +194,15 @@
   },
   "totals": {
     "heading": "Totals & shopping list",
-    "full": "<b>{count}</b> full",
-    "half": "<b>{count}</b> half",
+    "full": "<b>{count}</b> full {n, plural, one {cross} other {crosses}}",
+    "half": "<b>{count}</b> half {n, plural, one {cross} other {crosses}}",
     "quarter": "<b>{count}</b> quarter",
     "threeQuarter": "<b>{count}</b> three-quarter",
     "petite": "<b>{count}</b> petite",
     "backstitch": "<b>{count}</b> backstitch lines",
     "beads": "<b>{count}</b> beads",
     "knots": "<b>{count}</b> knots",
-    "none": "—",
+    "none": "Nothing to buy: there are no stitches in the design yet.",
     "specials": "<b>{count}</b> special stitches",
     "toBuyTitle": "To buy",
     "ease": "Ease",
@@ -618,7 +618,9 @@
       "otherDevice": "The other version (not chosen)",
       "thisDevice": "This window’s version (not chosen)"
     },
-    "row": "{time} · {reason} · W {w} × H {h}"
+    "meta": "{time}, W {w} × H {h}",
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "csv": {
     "symbol": "Symbol",
