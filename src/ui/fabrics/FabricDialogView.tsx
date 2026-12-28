@@ -5,7 +5,7 @@ import { CODE } from "@/core/text/limits";
 import { BrandField } from "../common/BrandField";
 import { dialogStyles } from "../common/materialsStyles";
 import { Modal } from "../common/widgets";
-import { Button, Card, Icon, IconButton, PickField, Field, ModalClose, ModalFoot, Tabs, TextField } from "../kit";
+import { Button, Card, IconButton, PickField, Field, ModalClose, ModalFoot, Tabs, TextField } from "../kit";
 import type { FabricDialogVM } from "./useFabricDialog";
 
 const isHex = (v: string) => /^#?[0-9a-f]{6}$/i.test(v);
@@ -58,8 +58,8 @@ export function FabricDialogView({ makers, editing, onDelete, onClose, t, v, set
             <TextField autoComplete="off" placeholder={t("optional")} value={v.colourName} onChange={text("colourName")} />
           </Field>
         </div>
-        <Card block>
-          <Field group label={<><Icon name="cloth" size="sm" /> {t("looksLike")}</>} required error={err("look")} hint={t(mode === "dmc" ? "lookDmcHelp" : "lookHexHelp")}>
+        <Card block icon="cloth" title={t("looksLike")}>
+          <Field group error={err("look")} hint={t(mode === "dmc" ? "lookDmcHelp" : "lookHexHelp")}>
             <>
               <Tabs label={t("looksLike")} value={mode} onChange={setMode} options={[{ value: "dmc", label: t("lookDmc") }, { value: "hex", label: t("lookHex") }]} />
               <div className={dialogStyles.colour}>

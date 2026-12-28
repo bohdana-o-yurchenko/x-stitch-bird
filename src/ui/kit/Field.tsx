@@ -10,7 +10,8 @@ import s from "./field.module.css";
  * control inside (one) takes its name and message from here by itself. `required` is starred, `optional` said.
  */
 export function Field({ label, hint, error, required, optional, group, className, style, children, testId }: {
-  label: ReactNode;
+  /** None where a card's title over it says it already (a group whose controls have names of their own). */
+  label?: ReactNode;
   hint?: ReactNode;
   error?: string | null;
   required?: boolean;
@@ -27,8 +28,9 @@ export function Field({ label, hint, error, required, optional, group, className
   const id = useId();
   const msg = `${id}-msg`;
   const describedBy = error || hint ? msg : undefined;
-  const ids = useMemo<FieldIds>(() => (group ? { labelId: `${id}-label` } : { id, describedBy, invalid: !!error || undefined, required: required || undefined }), [group, id, describedBy, error, required]);
-  const name = (
+  const named = label !== undefined;
+  const ids = useMemo<FieldIds>(() => (group ? { labelId: named ? `${id}-label` : undefined } : { id, describedBy, invalid: !!error || undefined, required: required || undefined }), [group, named, id, describedBy, error, required]);
+  const name = named && (
     <span id={`${id}-label`} className={s.label}>
       {label}
       {required && <i aria-hidden="true">*</i>}
@@ -36,7 +38,7 @@ export function Field({ label, hint, error, required, optional, group, className
     </span>
   );
   return (
-    <div className={cx(s.field, className)} style={style} data-testid={testId} role={group ? "group" : undefined} aria-labelledby={group ? `${id}-label` : undefined} aria-describedby={group ? describedBy : undefined}>
+    <div className={cx(s.field, className)} style={style} data-testid={testId} role={group ? "group" : undefined} aria-labelledby={group && name ? `${id}-label` : undefined} aria-describedby={group ? describedBy : undefined}>
       <FieldContext value={ids}>
         {group ? <>{name}{children}</> : <label className={s.field} htmlFor={id}>{name}{children}</label>}
       </FieldContext>
