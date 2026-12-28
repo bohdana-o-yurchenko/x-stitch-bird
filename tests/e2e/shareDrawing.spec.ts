@@ -3,8 +3,8 @@
 // have photos of their own: a design's preview comes by the list of designs, whose timing varies. As looks.spec's
 // pictures, the hashes are this computer's and are not in git:
 // `pnpm exec playwright test shareDrawing --update-snapshots`, then `pnpm exec playwright test shareDrawing`.
-// A project's picture fills once as its dialog opens (redesign-style.md, "A picture to share fills"): the hashes are
-// taken with less motion, when it is whole at once; how it fills, and its tick "Picture", are tested below.
+// A picture fills once as its dialog opens (redesign-style.md, "A picture to share fills"): the hashes are taken with less
+// motion, when it is whole at once; how it fills, its ticks and what doesn't fit are tested below.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
@@ -126,6 +126,82 @@ test("a project's picture fills once, and what is saved is whole at any moment",
   expect(await pixels(canvas)).toBe(await saved(page));
   await page.getByTestId("share-part-date").click();
   expect(await pixels(canvas)).toBe(await saved(page));
+});
+
+/** The dialog of a month's or a year's picture, the clock stopped just before it opens. `little`: two days and nothing finished. */
+async function openStats(page: Page, of: "month" | "year" | "all", { little = false } = {}) {
+  await page.clock.install({ time: NOW });
+  await page.context().addInitScript(() => localStorage.setItem("xbird.mode", "stitch"));
+  if (little) {
+    const server = new SyncServer();
+    seed(server, "project", [bare]);
+    seed(server, "progress", days(bare.id, [[5, 100], [4, 140]]));
+    await signedInAccount(page.context(), { server });
+  } else await account(page.context());
+  await page.goto(`/en${SHARED[of]!.open}`);
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced");
+  if (!little) await expect.poll(() => page.locator('img[src^="blob:"]').first().evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  await page.evaluate(() => document.fonts.ready);
+  await page.clock.pauseAt(AT + 60_000);
+  await page.getByTestId(SHARED[of]!.button).click();
+  const canvas = page.getByTestId("share-dialog").locator("canvas");
+  await expect(canvas).toHaveJSProperty("height", 1920);
+  return canvas;
+}
+
+for (const of of ["month", "year", "all"] as const)
+  test(`the picture of a ${of === "all" ? "whole time" : of} fills once, and what is saved is whole at any moment`, async ({ page }) => {
+    const canvas = await openStats(page, of);
+    const early = await pixels(canvas);
+    const whole = await saved(page);
+    expect(early, "nothing has come yet as the dialog opens").not.toBe(whole);
+    await page.clock.runFor(420); // 260 ms, then the first ones are on their way
+    const half = await pixels(canvas);
+    expect(half).not.toBe(early);
+    expect(half).not.toBe(whole);
+    expect(await saved(page), "saved while it fills").toBe(whole);
+    await page.clock.runFor(2500);
+    await expect.poll(() => pixels(canvas)).toBe(whole);
+    // another size doesn't play it again
+    await page.getByTestId("share-size-square").click();
+    await expect(canvas).toHaveJSProperty("height", 1080);
+    expect(await pixels(canvas)).toBe(await saved(page));
+  });
+
+test("a year in a square: what doesn't fit is off and says so, and comes when there is room", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openStats(page, "year");
+  const line = (part: string) => page.getByTestId("share-dialog").locator("label", { has: page.getByTestId(`share-part-${part}`) });
+  const pictures = page.getByTestId("share-part-pictures");
+  await expect(pictures).toBeChecked();
+  await page.getByTestId("share-size-square").click();
+  // three numbers in a row, the months, and no room for the pictures
+  await expect(line("pictures")).toContainText("no room");
+  await expect(pictures).not.toBeChecked();
+  await expect(line("pace")).toContainText("no room");
+  await expect(page.getByTestId("share-part-months")).toBeChecked();
+  await page.getByTestId("share-part-months").click();
+  await expect(pictures).toBeChecked();
+  await page.getByTestId("share-part-days").click();
+  await expect(page.getByTestId("share-part-pace")).toBeChecked();
+});
+
+test("a year with little to show: its stork stands in the free place, nothing is said not to fit", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const canvas = await openStats(page, "year", { little: true });
+  /** Pixels of the stork's red: nothing else on the picture is red. */
+  const red = () => canvas.evaluate((c: HTMLCanvasElement) => {
+    const { data } = c.getContext("2d")!.getImageData(0, 0, c.width, c.height);
+    let n = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i]! > 170 && data[i + 1]! < 80 && data[i + 2]! < 90) n++;
+    return n;
+  });
+  expect(await red()).toBeGreaterThan(500);
+  await page.getByTestId("share-size-square").click();
+  await expect(canvas).toHaveJSProperty("height", 1080);
+  expect(await red()).toBeGreaterThan(500);
+  await expect(page.getByTestId("share-dialog")).not.toContainText("no room");
 });
 
 test("with less motion the picture is whole at once", async ({ page }) => {
