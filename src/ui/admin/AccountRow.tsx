@@ -6,8 +6,7 @@ import type { AccountAccess } from "@/core/access/admin";
 import { dayOfIso, endOfDay } from "@/core/time/days";
 import { NOTE } from "@/core/text/limits";
 import { DateField } from "../common/DateField";
-import { ui } from "../common/widgets";
-import { Button, Check, Notice, Tabs, TextField } from "../kit";
+import { Button, Check, Chip, Icon, TextField } from "../kit";
 import { useAccessRow } from "./useAccessPage";
 import s from "./access.module.css";
 
@@ -17,35 +16,41 @@ export function AccountRow({ account, onSaved }: { account: AccountAccess; onSav
 
   return (
     <li className={s.row} data-testid="access-row">
+      <span className={s.avatar} aria-hidden><Icon name="me" /></span>
       <div className={s.who}>
         <b>{account.email || account.id}</b>
         {account.admin && <span className={s.badge}>{t("admin")}</span>}
       </div>
       <div className={s.fields}>
-        <Tabs label={t("plan")} value={draft.plan} onChange={(p) => setDraft((d) => ({ ...d, plan: p }))}
-          options={PLANS.map((p) => ({ value: p, label: t(`plan_${p}`) }))} />
+        <div className={s.plans} role="group" aria-label={t("plan")}>
+          {PLANS.map((p) => (
+            <Chip key={p} pressed={draft.plan === p} onClick={() => setDraft((d) => ({ ...d, plan: p }))} testId={`plan-${p}`}>
+              {t(`plan_${p}`)}
+            </Chip>
+          ))}
+        </div>
         {draft.plan !== "free" && (
           <label className={s.until}>
             {t("until")}
-            <DateField value={dayOfIso(draft.until)} onChange={(v) => setDraft((d) => ({ ...d, until: endOfDay(v) }))} />
+            <DateField size="sm" className={s.date} value={dayOfIso(draft.until)} onChange={(v) => setDraft((d) => ({ ...d, until: endOfDay(v) }))} />
           </label>
         )}
-        <TextField className={s.note} placeholder={t("note")} value={draft.note ?? ""} maxLength={NOTE} onChange={(v) => setDraft((d) => ({ ...d, note: v }))} />
+        <TextField size="sm" className={s.note} aria-label={t("note")} placeholder={t("note")} value={draft.note ?? ""} maxLength={NOTE} onChange={(v) => setDraft((d) => ({ ...d, note: v }))} />
       </div>
       {/* roles (SPEC §15.79): one — that mode only; both — the switch; none — designing (an admin: both) */}
+      <span className={s.label}>{account.admin ? t("rolesHintAdmin") : t("roles")}</span>
       <div className={s.fields} data-testid="access-roles">
-        <span className={s.groupLabel}>{t("roles")}</span>
         {ROLE_IDS.map((r) => (
           <Check onChange={(v) => setGrant(r, v)} checked={!!grant(r)} testId={`grant-${r}`} key={r}>
             {t(`role_${r}`)}
           </Check>
         ))}
-        <span className={ui.hint}>{t(account.admin ? "rolesHintAdmin" : "rolesHint")}</span>
-        <span className={s.spacer} />
-        {state === "failed" && <Notice size="sm" alert>{t("saveFailed")}</Notice>}
-        <Button variant="primary" size="sm" disabled={!dirty || state === "saving"} onClick={() => void save()} testId="access-save">
-          {t("save")}
-        </Button>
+        <div className={s.end}>
+          {state === "failed" && <span className={s.failed} role="alert">{t("saveFailed")}</span>}
+          <Button variant="primary" disabled={!dirty} busy={state === "saving"} onClick={() => void save()} testId="access-save">
+            {t("save")}
+          </Button>
+        </div>
       </div>
     </li>
   );

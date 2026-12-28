@@ -1,83 +1,117 @@
-/* Who may use what (SPEC §15.68): a search, then one card per account — plan on top, features under it */
+/* Who may use what (SPEC §15.68): a search, then an account to two lines. Places only: the looks are the parts' */
 .main {
   flex: 1 0 auto;
   width: 100%;
   box-sizing: border-box;
-  max-width: 920px;
+  max-width: calc(1344px + 2 * var(--page-margin));
   margin: 0 auto;
-  padding: 28px 20px 72px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  padding: 28px var(--page-margin) 72px;
 }
 .title {
-  font-family: var(--font-serif), serif;
-  font-size: 28px;
-  margin: 0;
+  margin: 0 0 var(--space-2);
+  font: var(--type-page);
+  letter-spacing: var(--track-page);
 }
-.main > p {
-  margin: 0;
+.intro {
+  max-width: 920px;
+  margin: 0 0 var(--space-4);
+  color: var(--muted);
+  font: var(--type-body);
 }
 .search {
-  max-width: 360px;
+  width: 360px;
+  max-width: 100%;
+  margin-bottom: var(--space-5);
 }
 .list {
   list-style: none;
   margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  padding: 0 var(--space-5);
 }
 .row {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-  border: 1px solid var(--line2);
-  border-radius: 14px;
-  background: var(--panel);
+  display: grid;
+  grid-template-columns: 36px minmax(0, 240px) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-3);
+  padding: var(--space-4) 0;
+}
+.row + .row {
+  border-top: 1px solid var(--l1);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sel);
+  color: var(--accent);
 }
 .who {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  min-width: 0;
   overflow-wrap: anywhere;
+  font: var(--type-name);
+  letter-spacing: var(--track-name);
 }
 .badge {
-  font-size: 12px;
-  padding: 1px 8px;
-  border-radius: 10px;
-  background: var(--surface);
+  margin-left: var(--space-1);
   color: var(--muted);
+  font: var(--type-caption);
 }
 .fields {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+  margin-left: var(--space-3);
+}
+.plans {
+  display: flex;
+  gap: var(--space-2);
 }
 .until {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--muted);
+  gap: var(--space-2);
+  font: var(--type-body);
+}
+.date {
+  width: 160px;
 }
 .note {
   flex: 1 1 160px;
   min-width: 0;
 }
-.spacer {
-  flex: 1;
+.label {
+  grid-column: 2;
+  color: var(--muted);
+  font: var(--type-body);
+}
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-4);
+  margin-left: auto;
+}
+.failed {
+  color: var(--danger);
+  font: var(--type-body);
 }
 
-/* the roles, a labelled line */
-.groupLabel {
-  min-width: 72px;
-  color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+/* narrow: the person over what is theirs */
+@media (max-width: 920px) {
+  .list {
+    padding: 0;
+  }
+  .row {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+  .row > .fields {
+    grid-column: 2;
+    margin-left: 0;
+  }
 }

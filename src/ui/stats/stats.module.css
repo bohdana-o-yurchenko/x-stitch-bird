@@ -1,97 +1,146 @@
-/* Feature usage (SPEC §15.55): ranges and filters on top, then one table — airy, numbers right-aligned */
+/* Feature usage (SPEC §15.55): ranges and filters on top, four numbers, then one table. Places only: the looks are the parts' */
 .main {
   flex: 1 0 auto;
   width: 100%;
   box-sizing: border-box;
-  max-width: 920px;
+  max-width: calc(1344px + 2 * var(--page-margin));
   margin: 0 auto;
-  padding: 28px 20px 72px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  padding: 28px var(--page-margin) 72px;
 }
 .title {
-  font-family: var(--font-serif), serif;
-  font-size: 28px;
-  margin: 0;
+  margin: 0 0 var(--space-2);
+  font: var(--type-page);
+  letter-spacing: var(--track-page);
 }
-.main > p {
-  margin: 0;
+.intro {
+  margin: 0 0 var(--space-4);
+  color: var(--muted);
+  font: var(--type-body);
 }
 .controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
-  margin-top: 6px;
+  gap: var(--space-3) var(--space-5);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.search {
+  width: 260px;
+  max-width: 100%;
+  margin-left: auto;
 }
 .dates {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
 }
 .dates label {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--muted);
+  gap: var(--space-2);
+  font: var(--type-body);
 }
-.search {
-  margin-left: auto;
-  min-width: 180px;
+.date {
+  width: 160px;
 }
-.summary {
+/* four in a line: the part has two, the first across both */
+.main .figures {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 22px;
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 14px;
+  gap: var(--space-3);
+  margin-block: var(--space-4) var(--space-3);
 }
-.summary b {
-  color: var(--ink);
-  font-size: 18px;
-  font-variant-numeric: tabular-nums;
+.main .figures > li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 150px;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-ground);
 }
-.total {
-  font-weight: 600;
-}
-.feature {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
-}
-.arg {
-  color: var(--accent);
-}
-.barCol {
-  width: 28%;
-  min-width: 90px;
-}
-/* the whole bar is the total; its darker start is the share that came from shortcuts */
-.bar {
-  display: block;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--meter, var(--accent));
-  opacity: 0.85;
-  overflow: hidden;
-}
-.barKeys {
-  display: block;
-  height: 100%;
-  background: var(--ink);
-  opacity: 0.45;
+.main .figures > li:not(:first-child) {
+  background: var(--fill);
 }
 
-@media (max-width: 640px) {
+.main .table th,
+.main .table td {
+  padding: 11px var(--space-3);
+  border: 0;
+}
+.table th:not(:first-child):not(:last-child) {
+  width: 17%;
+}
+/* the head stays over the rows: on the page's colour */
+.main .table thead th {
+  background: var(--page-ground);
+  background-attachment: fixed;
+}
+.feature {
+  overflow-wrap: anywhere;
+}
+.arg {
+  color: var(--muted);
+}
+.total {
+  font-weight: 700;
+}
+.barCol {
+  width: 30%;
+  min-width: 120px;
+}
+.legend {
+  display: flex;
+  gap: var(--space-4);
+  font: var(--type-caption);
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+/* the whole bar is the total: the clicks, then the shortcuts' lighter share */
+.bar {
+  display: flex;
+  gap: 2px;
+  min-width: 2px;
+  height: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.bar i {
+  flex-basis: 0;
+  background: var(--accent);
+}
+.bar i.keys,
+.legend i.keys {
+  background: color-mix(in srgb, var(--accent) 45%, var(--bg));
+}
+
+@media (max-width: 720px) {
   .search {
-    margin-left: 0;
     width: 100%;
+    margin-left: 0;
+  }
+  .main .figures > li {
+    min-width: 0;
+    flex: 1 1 130px;
   }
   .barCol {
     display: none;
   }
-  .feature {
-    font-size: 12px;
+  .main .table th,
+  .main .table td {
+    padding-inline: var(--space-1);
   }
 }
