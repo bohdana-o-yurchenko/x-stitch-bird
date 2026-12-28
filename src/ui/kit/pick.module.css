@@ -140,6 +140,7 @@
 }
 .columns .words > span {
   display: flex;
+  align-items: center;
   gap: 12px;
 }
 .columns .words b {

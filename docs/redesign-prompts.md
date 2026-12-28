@@ -241,24 +241,24 @@ person its path and the address to see the app itself, and stop. What they name 
 | **A1** Projects | S1-projects-web, -web-parts, -web-drag | Focus, groups, search, views, row, tile, ⋯, three in focus already. L2, L5. The row of statuses (`status-rail`) and the queue card (`queue-intro`) go; dragging and moving by keys stay | 3210 | 2026-12-28, cfdb013 |
 | **A2** New project | S1-new-web-parts, -web-dark | Three steps, every field of today. L8 | 3210 | 2026-12-28, 13f3c92 |
 | **B1** A project's page | S2-project-web, -web-dark, -web-parts, -web-diary, -web-kitted, -web-themes | The panel, progress, materials, diary, files. Own parts: DayRow, FileCard. L2, L7. Without a pattern it must work as well | 3211 | 2026-12-28, ad759b8 |
-| **B2** Its dialogs | S2-project-web-dialogs | Days, base, replace, change colours, from the stash, prices, delete | 3211 | |
+| **B2** Its dialogs | S2-project-web-dialogs | Days, base, replace, change colours, from the stash, prices, delete | 3211 | 2026-12-28, d24a492 |
 | **B3** Finished, and the picture | S2-finish-web-parts, S4-celebrate-web | ShareCard is drawn in `render/share/`, not React; `shareDrawing.spec` pictures change once, after the person's yes at the end of the phase. L13, L14 | 3211 | |
 | **C1** Floss | S3-floss-web, -web-dark | Gallery, filters, brands, the colour's panel. A long list stays drawn in part (`useWindowed`) | 3212 | 2026-12-28, ce3ba93 |
 | **C2** Stash and orders | S3-stash-web-parts | Rows with AmountKnob instead of − / +, Ordering. L6, L19. Press, slide, "…", keys: each does the same thing | 3212 | 2026-12-28, e74fdda |
 | **C3** Beads, fabrics | S3-beads-web, S3-fabrics-web | The same page with other data: no copies of C1 | 3212 | 2026-12-28, b650461 |
-| **C4** Their dialogs | S3-stash-web-dialogs | Sets, own colour, own fabric, brand, the stash's file, pick a fabric | 3212 | |
+| **C4** Their dialogs | S3-stash-web-dialogs | Sets, own colour, own fabric, brand, the stash's file, pick a fabric | 3212 | 2026-12-28, ed2daa0 |
 | **C5** Stitches | S6-stitches-web, -web-dark, -web-parts | Tiles with SpecialDiagram, the panel | 3212 | |
 | **D1** Account, guards | S5-account-web, -web-dark, -web-parts | Own parts: AccountPanel, PlanCard. Sign in first, not for you, not found, offline. L12, L18 | 3213 | 2026-12-28, b767368 |
 | **D2** Sign-in and account messages | S5-signin-web-parts | Email, code, Google, session over, delete the account, no room, what's new | 3213 | 2026-12-28, ca61e5a |
 | **D3** Sync | S5-sync-web-parts | Every state of the sign and the panel, a conflict with its time and Undo (L9), this device | 3213 | 2026-12-28, 070d973 |
 | **E1** The editor's bars | P-editor-laptop, S8-editor-dark, -states, -menus, -themes, S8-stage-web, S8-status-web, S8-hints-web | Own parts: ToolBar, Shortcuts. L17. **The chart is instant and its colours don't change.** Only the view glides, when a button moved it (`--dur-chart`), and a ring closes in on the cell one is taken to (redesign-style.md §1.7). Shortcuts as today | 3214 | 2026-12-28, 33d050f |
 | **E2** The side panel | S8-side-key, -info, -material, -refs, -short | Own part: NowTool. L15: the hidden reference window, Undo of a deleted one, Redo of its marks; the new field is agreed, as §5 says it | 3214 | 2026-12-28, f3289ce |
-| **E3** The key form | P-key-kinds, S8-key-draw, S8-key-more | Own parts: KeyForm, SymbolPick. In the panel, not a dialog. L16. The hardest task: if two rounds fail, the keeper builds it | 3214 | |
+| **E3** The key form | P-key-kinds, S8-key-draw, S8-key-more | Own parts: KeyForm, SymbolPick. In the panel, not a dialog. L16. The hardest task: if two rounds fail, the keeper builds it | 3214 | E3a 2026-12-28, 3d02f43; E3b left |
 | **E4** Tips, the guide | S8-tips-web | | 3214 | |
 | **F1** Stats | S4-stats-web, -web-dark, -web-month, -web-parts | Own parts: StatsPanel, PeriodBar, MonthPictures. L11 | 3215 | |
 | **F2** Sharing a month, a year | S4-share-web-parts | After B3, with its ShareCard. L13 | 3215 | |
 | **G1** My designs | P-designs-laptop, S6-designs-web-dark, -web-parts | L4: three in focus | 3216 | 2026-12-28, 8b88af4 |
-| **G2** App check | S6-check-web-dark, -web-marks, -web-parts | The chart and the steps are by hand on purpose; Zoom is the part | 3216 | |
+| **G2** App check | S6-check-web-dark, -web-marks, -web-parts | The chart and the steps are by hand on purpose; Zoom is the part | 3216 | 2026-12-28, cfec0ce |
 | **H1** New, size, files, picture | S9-new-web, S9-size-web, S9-files-web, S9-picture-web, S9-straighten-web | After E. Own parts: NewPattern, MirrorFrom. L10, L21 | 3217 | |
 | **H2** PDF and print | S9-pdf-web, S9-pdf-chart-web, S9-print-web | The yellow fold rows are by hand on purpose. What is printed doesn't change | 3217 | |
 | **I1** Help, support, privacy | S7-help-web, -web-page, -web-parts, S7-support-web, S7-privacy-web | Every help address still opens | 3218 | |
