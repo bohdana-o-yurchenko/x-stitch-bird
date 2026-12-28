@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { computeUsage, entryCount, partialCount } from "@/core/calculator/usage";
 import { isPointBead } from "@/core/entryKinds/registry";
 import { keyView, LONG_KEY, UNIT } from "@/core/pattern/keyView";
 import { swapPlacement } from "@/core/pattern/swap";
@@ -17,6 +18,8 @@ export function useReplaceKey(onClose: () => void) {
   const active = useEditorState((st) => st.activeEntry);
   // the selection can't change while the dialog is open: counted once
   const counts = useMemo(() => ed.selection.keyCounts(), [ed]);
+  // what it may become: how many of it the whole design has, as the key says
+  const inDesign = useMemo(() => new Map([...computeUsage(ed.doc).perEntry].map(([k, u]) => [k, entryCount(u) + partialCount(u)])), [ed]);
   const present = key.flatMap((e, i) => (e && i && counts.has(i) ? [i] : []));
   const [from, setFrom] = useState<KeyIndex>(() => (counts.has(active) ? active : [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0));
   // what it may become: an entry placed the same way (core/pattern/swap) — a special stitch only of the same size
@@ -40,7 +43,7 @@ export function useReplaceKey(onClose: () => void) {
   const palette = useEditorState((st) => st.palette);
   const label = useEntryLabel();
   const summary = (k: KeyIndex) => ({ slot: k > 0 ? palette[k] : undefined, title: k ? label(k).title : "" });
-  return { counts, present, from, setFrom, targets, to: chosenTo, setTo, replace, confirm, fromEntry: summary(from), toEntry: summary(chosenTo) };
+  return { counts, inDesign, present, from, setFrom, targets, to: chosenTo, setTo, replace, confirm, fromEntry: summary(from), toEntry: summary(chosenTo) };
 }
 
 export type ReplaceKeyVM = ReturnType<typeof useReplaceKey>;

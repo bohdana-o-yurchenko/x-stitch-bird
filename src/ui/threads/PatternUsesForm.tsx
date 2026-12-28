@@ -6,10 +6,23 @@ import { BUILT_IN_BEAD_BRANDS, BUILT_IN_THREAD_BRANDS, ORGANIZER, type Materials
 import type { PatternUses } from "@/core/presets/presets";
 import { NO_LOCKS, type UsesLocks } from "@/core/pattern/uses";
 import { InlineName } from "../common/InlineName";
+import { KeyIconView } from "../common/KeyIcon";
+import { defaultCanvasTheme } from "@/render/theme";
+import type { PaletteSlot } from "@/core/pattern/palette";
 import { useBrandLabel } from "./brandLabel";
 import { BaseSwitch, CountSelect } from "../common/base";
 import s from "./threads.module.css";
-import { Card, Check, Chip, Choice, Icon, Select, type IconName } from "../kit";
+import { Card, Check, Chip, Choice, Select } from "../kit";
+
+/* each kind drawn as the key draws it, in one sample blue floss */
+const FLOSS = { hex: "#48688c", ink: "#ffffff", sym: "", n: 2, st: "full" } as const;
+const STAR = { id: "sample", name: "", w: 2, h: 2, lines: [{ x1: 0, y1: 1, x2: 2, y2: 1 }, { x1: 1, y1: 0, x2: 1, y2: 2 }, { x1: 0, y1: 0, x2: 2, y2: 2 }, { x1: 0, y1: 2, x2: 2, y2: 0 }] };
+const SAMPLES: Record<"back" | "knots" | "partials" | "specials", PaletteSlot> = {
+  back: { ...FLOSS, t: "back" },
+  knots: { ...FLOSS, t: "knot" },
+  partials: { ...FLOSS, t: "thread", st: "half" },
+  specials: { ...FLOSS, t: "special", special: STAR },
+};
 
 /*
  * What a pattern uses (SPEC §15.63): its kinds of stitches and its materials — the base and count it's stitched on
@@ -37,9 +50,9 @@ export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoic
   const m = value.materials, beads = !m.noBeads;
   const set = (patch: Partial<PatternUses>) => onChange({ ...value, ...patch });
   const setM = (patch: Partial<Materials>) => onChange({ ...value, materials: { ...m, ...patch } });
-  const kind = (id: "back" | "knots" | "partials" | "specials", sign: IconName) => (
+  const kind = (id: keyof typeof SAMPLES) => (
     <Check kind="switch" onChange={(on) => set({ [id]: on })} checked={value[id]} disabled={locks[id] && value[id]} aria-label={t(id)} labelTestId={`uses-${id}`}
-      title={locks[id] && value[id] ? t(`${id}Used`) : undefined} picture={<Icon name={sign} />} hint={locks[id] && value[id] ? t(`${id}Used`) : t(`${id}Short`)}>
+      title={locks[id] && value[id] ? t(`${id}Used`) : undefined} picture={<KeyIconView slot={SAMPLES[id]} size={22} view="color" theme={defaultCanvasTheme} fabric={value.fabric.colour} />} hint={locks[id] && value[id] ? t(`${id}Used`) : t(`${id}Short`)}>
       {t(id)}
     </Check>
   );
@@ -61,10 +74,10 @@ export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoic
         onChange={(beadBrands, only) => setM({ beadBrands, onlyBeadBrand: only, noBeads: false })} />
       <Card block icon="stitch" title={t("stitches")} meta={t("crossAlways")}>
         <div className={s.kinds}>
-          {kind("back", "line")}
-          {kind("knots", "knot")}
-          {kind("partials", "partial")}
-          {kind("specials", "stitch")}
+          {kind("back")}
+          {kind("knots")}
+          {kind("partials")}
+          {kind("specials")}
         </div>
       </Card>
       {children}

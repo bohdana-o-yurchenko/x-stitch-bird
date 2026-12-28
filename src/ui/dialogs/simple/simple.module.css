@@ -1,0 +1,26 @@
+/* places for the small dialogs of the grid */
+.whole {
+  grid-column: 1 / -1;
+}
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.sign {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.kept {
+  fill: var(--accent);
+}
+.rest {
+  fill: var(--accent);
+  opacity: 0.22;
+}
+.axis {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}

@@ -19,6 +19,6 @@ export function ReplaceKeyDialog({ onClose }: { onClose: () => void }) {
   return (
     <ReplaceKeyView {...vm} onClose={onClose}
       fromList={<EntryList heading={t("replaceFrom")} entries={vm.present} value={vm.from} onChange={vm.setFrom} counts={vm.counts} onConfirm={vm.confirm} autoFocus testId="replace-from" />}
-      toList={<EntryList heading={t("replaceTo")} entries={vm.targets} value={vm.to} onChange={vm.setTo} onConfirm={vm.confirm} testId="replace-to" empty={t("replaceNoTarget")} />} />
+      toList={<EntryList heading={t("replaceTo")} entries={vm.targets} value={vm.to} onChange={vm.setTo} counts={vm.inDesign} onConfirm={vm.confirm} testId="replace-to" empty={t("replaceNoTarget")} />} />
   );
 }

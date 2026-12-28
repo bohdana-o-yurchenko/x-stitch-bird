@@ -4,8 +4,8 @@ import { useTranslations } from "next-intl";
 import { clampSize, MAX_SIZE, MIN_SIZE } from "@/core/pattern/createPattern";
 import { NAME } from "@/core/text/limits";
 import { useFormat } from "../common/useFormat";
-import { Modal, cx, ui } from "../common/widgets";
-import { Field, NumberField, TextField } from "../kit";
+import { Modal } from "../common/widgets";
+import { Field, Icon, NumberField, Notice, TextField } from "../kit";
 import { PatternUsesForm } from "../threads/PatternUsesForm";
 import { PresetList, SavePreset } from "../threads/Presets";
 import s from "./newPattern.module.css";
@@ -33,17 +33,19 @@ export function NewPatternView({ o, set, mine, setMine, saved, uses, setUses, li
               <span className={s.unit}>{t("stitches")}</span>
             </div>
           </Field>
-          <p className={cx(ui.hint, s.finished)}>{t("finishedOn", { w: cm(clampSize(o.w)), h: cm(clampSize(o.h)), count: ct })} · {t("sizeRange", { min: MIN_SIZE, max: MAX_SIZE })}</p>
+          <p className={s.finished}>{t("finishedOn", { w: cm(clampSize(o.w)), h: cm(clampSize(o.h)), count: ct })} · {t("sizeRange", { min: MIN_SIZE, max: MAX_SIZE })}</p>
 
-          <Field label={tu("presets")} group>
+          <div className={s.sets}>
+            <p className={s.heading}><Icon name="set" />{tu("presets")}</p>
             <PresetList picked={picked} mine={mine} like={likeOffered} onPick={pick} onMine={setMine} />
             <SavePreset uses={uses} mine={mine} onSaved={saved} />
-            <p className={cx(ui.hint, s.later)} data-testid="new-later">{tu("changeLater")}</p>
             {/* the colour and a real fabric are chosen in the editor (SPEC §15.69): said here so it's known they exist */}
-            <p className={cx(ui.hint, s.later)} data-testid="new-fabric-later">{tu.rich("fabricLater", { b: (c) => <b>{c}</b> })}</p>
-          </Field>
+            <p className={s.later}>
+              <span data-testid="new-later">{tu.rich("changeLater", { b: (c) => <b>{c}</b> })}</span> <span data-testid="new-fabric-later">{tu.rich("fabricLater", { b: (c) => <b>{c}</b> })}</span>
+            </p>
+          </div>
           {/* signed out, one pattern at a time: said before it replaces the open one */}
-          {!signedIn && <p className={cx(ui.hint, s.foot)}>{t("newHintSignedOut")}</p>}
+          {!signedIn && <Notice size="sm">{t("newHintSignedOut")}</Notice>}
         </div>
 
         <div className={s.right} data-testid="new-uses">

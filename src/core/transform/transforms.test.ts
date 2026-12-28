@@ -5,7 +5,7 @@ import { extractFragment, insertFragment, transformFragment } from "../pattern/f
 import { ALL_SYMBOLS } from "../symbols/symbols";
 import { TRANSFORMS } from "./cellTransform";
 import { mirrorCells } from "./mirror";
-import { cropToContent, extendCanvas, mirrorFromCentre, mirrorTargetHasContent, resizePattern, transformPattern } from "./wholeChart";
+import { cropToContent, extendCanvas, mirrorFromCentre, mirrorTargetHasContent, resizeCuts, resizePattern, transformPattern } from "./wholeChart";
 
 const withHalf = () => {
   const p = createPattern(4, 3);
@@ -65,6 +65,18 @@ describe("whole-chart transforms", () => {
     expect(cropToContent(p, 1)).toBe(true);
     expect({ w: p.w, h: p.h }).toEqual({ w: 3, h: 3 });
     expect(p.layers.stitches[4]).toBe(1);
+  });
+
+  it("a new size says beforehand whether it cuts stitches off", () => {
+    const p = createPattern(10, 10);
+    expect(resizeCuts(p, 5, 5, "topLeft")).toBe(false);
+    p.layers.stitches[1 * 10 + 1] = 1;
+    expect(resizeCuts(p, 5, 5, "topLeft")).toBe(false);
+    expect(resizeCuts(p, 5, 5, "centre")).toBe(true);
+    expect(resizeCuts(p, 8, 8, "centre")).toBe(false);
+    p.layers.stitches[9 * 10 + 9] = 1;
+    expect(resizeCuts(p, 9, 10, "topLeft")).toBe(true);
+    expect(resizeCuts(p, 12, 12, "centre")).toBe(false);
   });
 
   it("mirror drawing: quad mode copies into all four quarters", () => {
