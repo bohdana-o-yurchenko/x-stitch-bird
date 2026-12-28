@@ -182,16 +182,16 @@ test("two devices type a different amount of the same colour: the second keeps i
     const page = await context.newPage();
     await page.goto("/en/threads");
     await page.getByTestId("thread-search").fill("310");
-    await expect(page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first()).toBeVisible();
+    await expect(page.locator("[data-colour='dmc:310'] [data-testid=row-amount]")).toBeVisible();
     return { context, page };
   }));
   const [one, two] = devices as [typeof devices[0], typeof devices[0]];
   await two.context.setOffline(true);
   const type = async (page: Page, v: string) => {
-    const field = page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first();
-    await field.click();
-    await field.fill(v);
-    await field.press("Enter");
+    // typed on the row's amount (redesign C2)
+    await page.locator("[data-colour='dmc:310'] [data-testid=row-amount]").focus();
+    await page.keyboard.type(v);
+    await page.keyboard.press("Enter");
   };
   await type(one.page, "3");
   await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 3 });
@@ -200,7 +200,7 @@ test("two devices type a different amount of the same colour: the second keeps i
   await two.page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect(two.page.getByTestId("page-toast")).toContainText(/DMC 310 was also changed on .+, .+ — kept yours/, { timeout: 15_000 });
   // kept yours: this device's amount stays (and goes up)
-  await expect(two.page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first()).toHaveValue(/^5\b/);
+  await expect(two.page.locator("[data-colour='dmc:310'] [data-testid=row-amount]")).toContainText("5 skeins");
   // Take theirs (while the toast is there; it names the device and the time): the other device's amount comes back
   await two.page.getByTestId("page-toast").getByRole("button", { name: /^Take the one from \w+, \d\d:\d\d$/ }).click();
   await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 3 });
@@ -322,6 +322,7 @@ test("a project deleted on another device while changed here, in a hidden tab: k
   await expect(a.page.getByTestId("page-toast")).toContainText("“White storks” was removed");
   // …and it's still there after the toast is gone and the page opened again
   await a.page.reload();
+  await expect(a.page.getByTestId("sync-word")).toContainText("1 problem");
   await a.page.getByTestId("sync-button").click();
   await expect(a.page.getByTestId("sync-problems")).toContainText("“White storks” was removed");
   await a.page.getByTestId("sync-problems").getByRole("button", { name: "Restore it" }).click({ timeout: 5000 });

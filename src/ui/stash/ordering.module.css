@@ -1,101 +1,40 @@
-/* The Ordering view (tables redesign): two sections of rows and the totals. */
+/* The Ordering view (OrderingView.tsx): the places of its two groups and the sum at the foot. */
 .ordering {
-  border: 1px solid var(--line2);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  container-type: inline-size;
-}
-.head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  margin: 0;
-  padding: 0 46px 0 14px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface2);
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-section:first-child .head {
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-}
-.count {
-  min-width: 2ch;
-  justify-content: center;
-  font-variant-numeric: tabular-nums;
-}
-.head small {
-  margin-left: auto;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 170px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  min-height: 60px;
-  padding: 0 46px 0 14px;
-  border-bottom: 1px solid var(--line);
-}
-.status {
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  line-height: 1.3;
-}
-.status small {
-  overflow: hidden;
-  padding-left: 26px;
-  color: var(--muted);
-  font: var(--type-note);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  white-space: nowrap;
+  gap: var(--space-4);
+  container-type: inline-size;
 }
 .foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
-  min-height: 52px;
-  padding: 0 46px 0 14px;
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background: var(--panel);
+  gap: var(--space-3);
+}
+.sum {
+  flex: 1;
+  min-width: 0;
   font-variant-numeric: tabular-nums;
 }
-.foot span {
-  flex: 1;
+.sum small {
   color: var(--muted);
-  font-size: 12px;
 }
-@container (max-width: 640px) {
-  .row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
-    padding-top: 8px;
-    padding-bottom: 8px;
+/* narrow: the amount and what is done next go under the words. `GetRow` has one line only, so its places are set here:
+   sample, words, state, amount, button, ⋯ (on touch the row isn't a grid, so none of this applies) */
+@container (max-width: 720px) {
+  .ordering .rows > li {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.4fr) 40px;
+    row-gap: var(--space-2);
   }
-  .actions {
+  .rows > li > :nth-child(4) {
+    grid-area: 2 / 2;
+    justify-self: end;
+  }
+  .rows > li > :nth-child(5) {
+    grid-area: 2 / 3;
     justify-content: flex-start;
   }
-  .head small {
-    display: none;
+  .rows > li > :nth-child(6) {
+    grid-area: 1 / 4;
   }
 }

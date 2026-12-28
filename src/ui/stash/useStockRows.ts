@@ -6,18 +6,21 @@ import { libraryColor } from "@/core/catalog/catalog";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { shopCount, cutsFor } from "@/core/stash/shop";
 import { missingOf, type FabricStock, type Stock } from "@/core/stash/views";
+import { skeinMetres } from "@/core/calculator/skeins";
+import type { Amount, AmountKind } from "@/core/stash/amount";
 import { amountParts, beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, exactly, FABRIC_CUTS, newPieceId, SCRAP_BEADS, stepsFor, canTake, type BeadStash, type FabricStash, type StashItem, type StashStep, type ThreadStash } from "@/core/stash/stash";
 import { WANT_STEP, wantId, wantUnitOf, type Want } from "@/core/stash/wants";
 import { setExactly, takeOut, unwant, wantColour, wantFabric } from "@/editor/orders";
 import { snapshot } from "@/editor/projects";
 import { stashStore } from "@/editor/stash";
+import { record } from "@/editor/stashSitting";
 import type { IconName } from "../kit";
 import { useChange } from "../projects/changes";
-import { STEP_WORDS, useStashStep } from "./useShopActions";
+import { useStashStep } from "./useShopActions";
 import { useColourMeter, useFabricMeter } from "./useStockWords";
 import { fits } from "@/core/projects/fabric";
 
-/* A row of the Stash view (tables redesign): its meter, its amount and − / +, its ⋯. Layout: StockRowView. */
+/* A row of the Stash view: its meter, its amount (the knob's words and moves), its ⋯. Layout: StockRow. */
 
 export interface StepOption {
   id: string;
@@ -25,12 +28,6 @@ export interface StepOption {
   title: string;
   disabled: boolean;
   onClick: () => void;
-}
-
-export interface Hero {
-  n: string;
-  unit: string;
-  extra: string;
 }
 
 export interface RowAction {
@@ -41,34 +38,36 @@ export interface RowAction {
   onClick: () => void;
 }
 
-/** The big number of a stash entry: whole skeins or packs, what's loose under it. */
-function useHero() {
-  const t = useTranslations("stash");
-  return (item: ThreadStash | BeadStash): Hero => {
-    if (item.what === "thread") {
-      const m = (n: number) => `${n} ${t("metreMark")}`;
-      if (item.skeins) return { n: String(item.skeins), unit: t("unitWord_skein", { n: item.skeins }), extra: item.metres ? m(item.metres) : "" };
-      return { n: String(item.metres), unit: item.metres ? t("metreMark") : "", extra: "" };
-    }
-    const loose = item.loose + item.scraps * SCRAP_BEADS, grams = item.grams ?? 0;
-    if (item.grams !== undefined && (grams || !item.packs)) return { n: String(grams), unit: grams ? t("unitWord_gram") : "", extra: loose ? t("amount_bead", { n: loose }) : "" };
-    if (item.packs) return { n: String(item.packs), unit: t("unitWord_pack", { n: item.packs }), extra: loose ? t("amount_bead", { n: loose }) : "" };
-    return { n: String(loose), unit: loose ? t("unitWord_bead", { n: loose }) : "", extra: "" };
+export interface ColourLine {
+  item: ThreadStash | BeadStash;
+  /** A Preciosa size, where the colour has more than one; else "". */
+  size: string;
+  take: StepOption[];
+  add: StepOption[];
+  /** What the row's amount button shows and does; every change is kept for the sitting's undo (BACKLOG B61). */
+  knob: {
+    kind: AmountKind;
+    amount: Amount;
+    pack?: number;
+    metres?: number;
+    ink: string;
+    onSet: (a: Amount, typed?: boolean) => void;
+    /** A skein (a pack, 5 g); `small`: a metre, a bead, 30 beads. */
+    onStep: (by: 1 | -1, small: boolean) => void;
   };
 }
 
-export interface ColourLine {
-  item: ThreadStash | BeadStash;
-  stored: StashItem | undefined;
-  /** The amount in words (the typed field's). */
-  words: string;
-  size: string;
-  hero: Hero;
-  take: StepOption[];
-  add: StepOption[];
-  empty: boolean;
-  /** Exactly n skeins (packs, grams) and nothing loose, or n metres (beads) beside them; said with Undo. */
-  setExactly: (part: "whole" | "part", n: number) => void;
+/** Whole skeins (packs, grams) and what is loose beside them (leftovers counted among loose beads). */
+const amountOf = (item: ThreadStash | BeadStash, kind: AmountKind): Amount =>
+  item.what === "thread" ? { whole: item.skeins, part: item.metres } : { whole: kind === "gram" ? (item.grams ?? 0) : item.packs, part: item.loose + item.scraps * SCRAP_BEADS };
+
+/** Skeins (packs, grams) and what is loose beside them set together: one write, one Undo. */
+async function setBoth(item: ThreadStash | BeadStash, to: Amount, e: Pick<ColorEntry, "brand" | "pack">) {
+  const first = exactly(item, "whole", to.whole, e), steps = [...first.steps, ...exactly(first.item, "part", to.part, e).steps];
+  const undo = snapshot({ stash: [item.id] });
+  const of = { what: item.what, ref: item.ref, ...(item.what === "bead" && item.size ? { size: item.size } : {}) };
+  const look = { brand: e.brand, ...(e.pack !== undefined ? { pack: e.pack } : {}) };
+  return (await stashStore.applyMany(steps.map(([k, by]) => ({ id: item.id, change: "stash.step" as const, args: [of, k, by, look] })))) ? undo : null;
 }
 
 /** A change just made from the row: the badge that flies to the amount. `n` tells one from the next. */
@@ -87,38 +86,45 @@ export function useColourStockRow({ entry, kind, items, stock, want }: { entry: 
   const run = useChange();
   const step = useStashStep();
   const meter = useColourMeter();
-  const hero = useHero();
-  const { just, say } = useJust();
   const e = libraryColor(entry.id) ?? entry;
   const weighed = kind === "bead" && beadUnit(e) === "weight";
   const own = items.filter((i): i is ThreadStash | BeadStash => i.what === kind);
   const list = own.length ? own : [kind === "thread" ? emptyThread(entry.id) : emptyBead(entry.id, weighed ? DEFAULT_PRECIOSA_SIZE : undefined)];
   const label = `${entry.brand} ${entry.code}`;
+  const knobKind: AmountKind = kind === "thread" ? "thread" : weighed ? "gram" : "bead";
   const inWords = (i: ThreadStash | BeadStash) => amountParts(i).map(([k, n]) => t(`amount_${k}`, { n })).join(" · ") || t("none");
   const lines = list.map((item): ColourLine => {
+    const stored = items.find((x) => x.id === item.id);
     const option = (k: StashStep, d: 1 | -1): StepOption => {
-      const [unit, n] = STEP_WORDS[k], what = t(`step_${k}`, { n: SCRAP_BEADS });
-      return {
-        id: k, label: what, title: t(d < 0 ? "takeFrom" : "addTo", { what, code: entry.code }), disabled: d < 0 && !canTake(item, k, entry),
-        onClick: () => {
-          say(item.id, `${d > 0 ? "+" : "−"}${t(`amount_${unit}`, { n })}`);
-          void step(entry, kind, item, d, k);
-        },
-      };
+      const what = t(`step_${k}`, { n: SCRAP_BEADS });
+      return { id: k, label: what, title: t(d < 0 ? "takeFrom" : "addTo", { what, code: entry.code }), disabled: d < 0 && !canTake(item, k, entry), onClick: () => void step(entry, kind, item, d, k) };
     };
-    const order = stepsFor(item, entry), steps = [...order].reverse();
-    const size = item.what === "bead" && item.size && list.length > 1 ? `${item.size}: ` : "";
+    const order = stepsFor(item, entry), size = item.what === "bead" && item.size && list.length > 1 ? item.size : "";
+    const amount = amountOf(item, knobKind);
+    const onSet = (to: Amount, typed = false) => {
+      if (to.whole === amount.whole && to.part === amount.part) return;
+      // the wholes first (nothing loose), then what is loose beside them; both at once is one change with one Undo
+      const parts: ["whole" | "part", number][] = to.whole === amount.whole ? [["part", to.part]] : !to.part ? [["whole", to.whole]] : [["whole", to.whole], ["part", to.part]];
+      let after: ThreadStash | BeadStash = item;
+      for (const [part, n] of parts) after = exactly(after, part, n, e).item;
+      const what = (size && `${size}: `) + inWords(after);
+      record(item.id, stored);
+      // typed: that number whatever another device did meanwhile, which is then said as a conflict (B2); slid: as steps, both count
+      const put = async () => {
+        const undo = snapshot({ stash: [item.id] });
+        return (await stashStore.put(after)) ? undo : null;
+      };
+      void run(() => (typed ? put() : parts.length === 1 ? setExactly(item, parts[0]![0], parts[0]![1], e) : setBoth(item, to, e)), () => t("exactToast", { colour: label, what }));
+    };
+    const onStep = (by: 1 | -1, small: boolean) => {
+      const k: StashStep = knobKind === "thread" ? (small ? "metre" : "skein") : !small ? (weighed ? "grams5" : "pack") : knobKind === "bead" && beadUnit(e) === "piece" ? "piece" : "scrap";
+      if (by < 0 && !canTake(item, k, entry)) return;
+      record(item.id, stored);
+      void step(entry, kind, item, by, k);
+    };
     return {
-      item, stored: items.find((x) => x.id === item.id), size,
-      words: size + inWords(item),
-      setExactly: (part, n) => {
-        const to = exactly(item, part, n, e);
-        if (!to.steps.length) return;
-        const what = size + inWords(to.item);
-        say(item.id, what);
-        void run(() => setExactly(item, part, n, e), () => t("exactToast", { colour: label, what }));
-      },
-      hero: hero(item), take: steps.map((k) => option(k, -1)), add: order.map((k) => option(k, 1)), empty: !amountParts(item).length,
+      item, size, take: [...order].reverse().map((k) => option(k, -1)), add: order.map((k) => option(k, 1)),
+      knob: { kind: knobKind, amount, ...(e.pack !== undefined ? { pack: e.pack } : {}), ...(kind === "thread" ? { metres: skeinMetres(e) } : {}), ink: e.ink, onSet, onStep },
     };
   });
   const listed = !!want;
@@ -130,7 +136,7 @@ export function useColourStockRow({ entry, kind, items, stock, want }: { entry: 
       : { label: t("addToList"), icon: "list", onClick: () => void run(() => wantColour(entry.id, kind, unit, shopCount(unit, missingOf(stock), e) || WANT_STEP[unit]), () => t("listedToast", { colour: label })) },
     { label: t("removeAll"), icon: "trash", danger: true, disabled: !has, onClick: () => void run(() => takeOut(entry.id), () => t("deletedToast", { what: label })) },
   ];
-  return { label, lines, meter: meter(kind, stock, e), actions, just };
+  return { label, lines, meter: meter(kind, stock, e), actions };
 }
 
 export interface PieceChip {

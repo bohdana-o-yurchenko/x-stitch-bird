@@ -8,8 +8,9 @@ import { noStock } from "@/core/stash/views";
 import { wantId } from "@/core/stash/wants";
 import { frame } from "../common/pageFrame";
 import { ColourOrdering, ORDERING_PLACE } from "../stash/Ordering";
+import { StockRow } from "../stash/StockRow";
 import { ColourStockRow } from "../stash/StockRows";
-import { AsyncView, Button, Placeholder, Waiting } from "../kit";
+import { AsyncView, Button, Notice, Placeholder, Waiting } from "../kit";
 import { listStyles } from "../common/materialsStyles";
 import { LIST_SLIDES } from "./listSlides";
 import { ThreadList } from "./ThreadList";
@@ -33,7 +34,9 @@ export function InventoryListView({ kind, list, picked, onPick, onDuplicate, onR
   const t = useTranslations("threadsPage");
   const tc = useTranslations("common");
   const ts = useTranslations("stash");
-  const { threads, failed, shown, shownView, byPatterns, uses, shopping, ownOnly, mine, usedCount, byStash, stash, stashSets, orderReady, noteFor, stocks, wants, stashComing, stitching, stashWords, dot, manager, stashByRef } = list;
+  const { threads, failed, shown, shownView, byPatterns, uses, shopping, ownOnly, mine, usedCount, byStash, stash, stashSets, orderReady, noteFor, stocks, wants, stitching, stashWords, dot, manager, stashByRef, stashLines } = list;
+  /** The Stash view waits for the stash: its rows are the stash's. */
+  const stashed = stitching && shownView === "compact";
   return (
       <div className={listStyles.scroll} style={LIST_SLIDES} data-testid="thread-scroll">
       {/* one's own colours, then the list: the list's place while they come (and while the patterns are read) */}
@@ -55,12 +58,22 @@ export function InventoryListView({ kind, list, picked, onPick, onDuplicate, onR
       {shopping && (threads || failed) && (orderReady
         ? <ColourOrdering kind={kind} items={shown.map((i) => ({ id: i.entry.id, note: noteFor(i.entry.id), code: i.entry.code, name: i.entry.name, hex: i.entry.hex, round: i.entry.kind === "bead", label: `${i.entry.brand} ${i.entry.code}` }))} stocks={stocks} wants={wants.items} canEdit={stash.level === "use"} />
         : <Waiting height={ORDERING_PLACE} />)}
-      {stashComing && <Waiting height={784} />}
-      {!shopping && !stashComing && (threads || failed) && shown.length > 0 && <ThreadList items={shown} view={shownView === "shopping" ? "compact" : shownView} picked={picked} onPick={onPick} onDuplicate={onDuplicate}
-        stash={stash.items ? (i) => stashWords(i.entry.id) : undefined}
-        dot={stitching && stash.items ? (i) => dot(i.entry.id) : undefined}
-        note={manager ? (i) => noteFor(i.entry.id) : undefined}
-        controls={manager ? (i) => <ColourStockRow entry={i.entry} kind={kind} items={stashByRef.get(i.entry.id) ?? NONE} stock={stocks.get(i.entry.id) ?? noStock()} want={wants.items?.get(wantId(i.entry.id))} canEdit={stash.level === "use"} /> : undefined} />}
+      {!shopping && (threads || failed) && shown.length > 0 && <AsyncView data={stashed ? stash.items : true} failed={stash.failed} onRetry={list.reloadStash}
+        size="md" errorTitle={ts("unreachableTitle")} errorHint={ts("unreachableHint")} errorTestId="stash-failed" retryLabel={tc("tryAgain")} waiting={<Waiting height={784} />}>
+        {() => (
+          <>
+            {manager && stash.level === "read" && <Notice size="sm" testId="list-read-only">{ts("readOnly")}</Notice>}
+            <ThreadList items={shown} view={shownView === "shopping" ? "compact" : shownView} picked={picked} onPick={onPick} onDuplicate={onDuplicate}
+              stash={stash.items ? (i) => stashWords(i.entry.id) : undefined}
+              dot={stitching && stash.items ? (i) => dot(i.entry.id) : undefined}
+              lines={stashLines}
+              row={manager ? (i, line, at) => <ColourStockRow {...at} line={line} entry={i.entry} kind={kind} note={noteFor(i.entry.id)} items={stashByRef.get(i.entry.id) ?? NONE} stock={stocks.get(i.entry.id) ?? noStock()} want={wants.items?.get(wantId(i.entry.id))} canEdit={stash.level === "use"} />
+                // designing: the same rows without an amount and the stash
+                : !stitching ? (i, _, at) => <StockRow {...at} hex={i.entry.hex} round={i.entry.kind === "bead"} menu={[{ label: t("duplicate"), icon: "duplicate", onClick: () => onDuplicate(i) }]} />
+                : undefined} />
+          </>
+        )}
+      </AsyncView>}
           </>
         )}
       </AsyncView>

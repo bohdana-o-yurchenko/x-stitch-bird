@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { cx } from "../common/widgets";
 import { MaterialTile, type TileSign } from "../common/MaterialTile";
@@ -11,16 +11,30 @@ import type { InventoryView, Item } from "@/core/catalog/inventoryView";
 import s from "./threadList.module.css";
 import { shownName } from "@/core/labels/colourLabel";
 import { listStyles } from "../common/materialsStyles";
+import { rowStyles } from "../common/materialRowStyles";
 
 /** Against the projects: covered, on its way, short; in the stash and nothing needs it. */
 const SIGN: Record<DotKind, TileSign> = { ok: "check", way: "truck", miss: "alert", free: "spool" };
+
+/** What a list's own row is told: its words, whether it's picked, and how it picks and copies. */
+export interface RowAt {
+  code: string;
+  /** What the ⋯ is named for: with the brand where the list has more than one. */
+  menuName: string;
+  name: string;
+  mark?: ReactNode;
+  on: boolean;
+  onPick: () => void;
+  copy: { press: () => void; title: string };
+  data: Record<`data-${string}`, string>;
+}
 
 /**
  * Colours in one of two views: a gallery of big swatches, or a compact list (one line each). A bead's swatch is
  * round; your own have a dot. Picking one shows it (its panel). Only the rows in view are drawn (`useWindowed`): a
  * whole catalogue is thousands.
  */
-export function ThreadListView<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, dot, head, controls, note, behaviour: b }: {
+export function ThreadListView<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, dot, head, controls, note, row, behaviour: b }: {
   items: readonly I[];
   view: InventoryView;
   picked?: string | null;
@@ -46,6 +60,7 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
   /** In the list: the item's stash, with its buttons, beside its name (instead of the words). */
   controls?: (i: I) => ReactNode;
   note?: (i: I) => string;
+  row?: (i: I, line: number, at: RowAt) => ReactNode;
 }) {
   const t = useTranslations("threadsPage");
   const tp = useTranslations("projectsPage");
@@ -53,6 +68,28 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
   const withControls = view === "compact" && !!controls;
   // of one brand only, its name in every row says nothing
   const showBrand = items.some((i) => i.entry.brand !== items[0]!.entry.brand);
+  if (view === "compact" && row) return (
+    <ul ref={list} className={rowStyles.list} style={padding} data-testid="thread-list" data-view={view} onKeyDown={move}>
+      {b.rows.slice(from, to).map(({ item: i, line }) => {
+        const e = i.entry;
+        return (
+          <Fragment key={`${e.id}:${line}`}>
+            {row(i, line, {
+              code: e.code,
+              menuName: showBrand ? `${e.brand} ${e.code}` : e.code,
+              // the brand where the list has more than one
+              name: [shownName(e) ? e.name : "", showBrand ? e.brand : ""].filter(Boolean).join(", "),
+              mark: i.own ? <span className={listStyles.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" /> : undefined,
+              on: picked === e.id,
+              onPick: () => onPick(i),
+              copy: { press: () => b.copyOf(i), title: tp("copyCode", { code: codeOf(i) }) },
+              data: { "data-colour": e.id },
+            })}
+          </Fragment>
+        );
+      })}
+    </ul>
+  );
   return (
     <>
     {withControls && head}
