@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import s from "./help.module.css";
+import { PanelPart, SidePanel } from "../common/SidePanel";
+import { cx, Icon } from "../kit";
 
 interface TocGroup {
   title: string;
@@ -16,7 +18,7 @@ const READING_LINE = 64;
  * scrolled above the reading line (near the top of the text's scroll) — the one whose text fills the top of the view. At the very
  * bottom of the page it's the last question, which may never reach the line.
  */
-export function HelpToc({ title, groups }: { title: string; groups: TocGroup[] }) {
+export function HelpToc({ title, groups, side = "right" }: { title: string; groups: TocGroup[]; side?: "left" | "right" }) {
   const ids = groups.flatMap((g) => g.qs.map((q) => q.id));
   const [current, setCurrent] = useState<string | null>(null);
   const list = useRef<HTMLElement>(null);
@@ -53,30 +55,35 @@ export function HelpToc({ title, groups }: { title: string; groups: TocGroup[] }
 
   // a long list keeps the marked question in view — moving only the list, never the page
   useEffect(() => {
-    const box = list.current, item = current ? box?.querySelector<HTMLElement>(`[data-toc="${current}"]`) : null;
+    const box = list.current?.closest("aside"), item = current ? box?.querySelector<HTMLElement>(`[data-toc="${current}"]`) : null;
     if (!box || !item) return;
-    const top = item.offsetTop - box.offsetTop, bottom = top + item.offsetHeight;
+    const top = item.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop, bottom = top + item.offsetHeight;
     if (top < box.scrollTop + 24) box.scrollTop = Math.max(0, top - 24);
     else if (bottom > box.scrollTop + box.clientHeight - 24) box.scrollTop = bottom - box.clientHeight + 24;
   }, [current]);
 
   return (
-    <nav ref={list} className={s.toc} aria-label={title}>
-      <p className={s.tocTitle}>{title}</p>
-      {groups.map((g) => (
-        <div key={g.title} className={s.tocGroup}>
-          {groups.length > 1 && <p className={s.tocGroupTitle}>{g.title}</p>}
-          <ul>
-            {g.qs.map((q) => (
-              <li key={q.id}>
-                <a href={`#${q.id}`} data-toc={q.id} aria-current={q.id === current ? "location" : undefined} onClick={() => setCurrent(q.id)}>
-                  {q.q}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </nav>
+    <SidePanel label={title} side={side} size="slim" className={cx(s.side, s.toc)}>
+      <PanelPart>
+        <nav ref={list} aria-label={title}>
+          {/* at the left it is the page's only list: no name over it */}
+          {side === "right" && <p className={s.tocTitle}><Icon name="book" />{title}</p>}
+          {groups.map((g) => (
+            <div key={g.title} className={s.tocGroup}>
+              {groups.length > 1 && <p className={s.navPartTitle}>{g.title}</p>}
+              <ul>
+                {g.qs.map((q) => (
+                  <li key={q.id}>
+                    <a className={s.navItem} href={`#${q.id}`} data-toc={q.id} aria-current={q.id === current ? "location" : undefined} onClick={() => setCurrent(q.id)}>
+                      {q.q}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </PanelPart>
+    </SidePanel>
   );
 }

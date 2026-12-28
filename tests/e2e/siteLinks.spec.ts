@@ -38,3 +38,13 @@ test("the landing page leads into the editor; old editor links and signed-in vis
   await page.goto("/en");
   await expect(page).toHaveURL(/\/en\/editor$/);
 });
+
+test("help finds nothing: write to us; the privacy policy has contents that lead to a section", async ({ page }) => {
+  await page.goto("/en/help");
+  await page.getByTestId("help-search").fill("qqqq");
+  await expect(page.getByRole("link", { name: "Write to us" })).toHaveAttribute("href", /^mailto:ptashechka\.app@gmail\.com\?subject=/);
+  await page.goto("/en/privacy");
+  await page.getByRole("link", { name: "Your rights" }).click();
+  await expect(page).toHaveURL(/#part-9$/);
+  await expect(page.getByRole("heading", { name: "Your rights" })).toBeInViewport();
+});

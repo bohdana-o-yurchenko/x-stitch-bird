@@ -1931,6 +1931,9 @@
     "cancel": "Cancel"
   },
   "help": {
+    "position": "{part}, {n} of {total}",
+    "nothing": "Nothing found",
+    "nothingHint": "Try another word, or write to us.",
     "link": "How this works — opens the help",
     "menu": "Help"
   },
