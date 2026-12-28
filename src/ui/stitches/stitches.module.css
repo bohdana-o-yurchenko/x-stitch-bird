@@ -1,14 +1,14 @@
-/* Special stitches (SPEC §15.62): laid out as Floss and Beads (common/materials.module.css, common/MaterialPanel); here only
+/* Special stitches (SPEC §15.62): laid out as Floss and Beads (threads/MaterialsPage, common/MaterialPanel); here only
    what's its own — the tiles with their charts, the notes under the groups, the steps in the panel */
 .note {
-  margin: 10px 10px 0;
-  font-size: 12.5px;
-  line-height: 1.5;
+  margin: var(--space-3) 0 0;
+  color: var(--muted);
+  font: var(--type-note);
 }
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
