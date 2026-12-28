@@ -76,7 +76,6 @@ Decided 2026-12-16, after v3.0.1. The bugs below **must** make it; the mobile vi
 
 
 ### Must: bugs found after v3.0
-REMOVE The 'підібрати бленд' feature. i never realized it was there. we already removed it from design. we shall remove from the code as well 
 
 0. in editor i get bombarded with 'everything is loaded. the app works offline' snackbars. the whole update and load process needs testing and rework. 
 the upload looks like it takes 3 different reloads. and it sjould only be one. remove the snackbar after each update with the server. 

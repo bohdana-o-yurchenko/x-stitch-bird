@@ -231,3 +231,4 @@
 - A reference window has *Redo* beside *Undo* for its marks, also after *Clear all marks* (§11). ✕ only hides the window:
   *References* in the side panel shows it again; deleting is in its ⋯ there, and *Bring back* returns it with its marks,
   place and PDF page.
+- *Find a blend for a colour* («Підібрати бленд») is gone from the key form: a blend is put together from its colours by hand.
