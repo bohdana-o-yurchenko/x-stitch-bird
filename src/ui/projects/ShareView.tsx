@@ -1,8 +1,8 @@
 "use client";
 
 import { SIZES, type ShareSize } from "@/render/share/types";
-import { Modal, ui } from "../common/widgets";
-import { AsyncView, Check, cx, Field, Tabs, Waiting } from "../kit";
+import { Modal } from "../common/widgets";
+import { AsyncView, Card, Check, cx, Tabs, Waiting } from "../kit";
 import s from "./share.module.css";
 import type { ShareVM } from "./useShare";
 
@@ -15,22 +15,25 @@ export function ShareView({ help, onClose, t, size, setSize, keys, missing, aske
           <AsyncView data={pictures} waiting={<Waiting className={cx(s.shareWait, size === "square" && s.shareWaitSquare)} />}>{() => <canvas ref={canvas} className={s.shareCanvas} />}</AsyncView>
         </div>
         <div className={s.shareSide}>
-          <Field label={t("shareSize")} group>
-            <Tabs value={size} onChange={setSize}
+          <Card block icon="ruler" title={t("shareSize")}>
+            <Tabs label={t("shareSize")} value={size} onChange={setSize}
               options={(Object.keys(SIZES) as ShareSize[]).map((x) => ({ value: x, label: `${t(`shareSize_${x}`)} ${x === "story" ? "9 : 16" : "1 : 1"}`, testId: `share-size-${x}` }))} />
-          </Field>
-          <Field label={t("shareShow")} group>
+          </Card>
+          <Card block icon="eye" title={t("shareShow")}>
             <div className={s.shareParts}>
-              {keys.map((k) => (
-                <Check onChange={(v) => setParts({ ...asked, [k]: v })} checked={parts[k]!} disabled={!!missing[k]} hint={missing[k] ? t(missing[k]) : undefined} key={k} testId={`share-part-${k}`}>
-                  {t(`sharePart_${k}`)}
-                  {/* asked for, but no room in this shape: said on the same line, so nothing moves */}
-                  {dropped.includes(k) && <span className={s.shareNoRoom}> · {t("shareNoRoom")}</span>}
-                </Check>
-              ))}
+              {keys.map((k) => {
+                // asked for, but no room in this shape: off, and said under it
+                const noRoom = dropped.includes(k);
+                return (
+                  <Check onChange={(v) => setParts({ ...asked, [k]: v })} checked={parts[k]! && !noRoom} disabled={!!missing[k]}
+                    hint={missing[k] ? t(missing[k]) : noRoom ? t("shareNoRoom") : undefined} key={k} testId={`share-part-${k}`}>
+                    {t(`sharePart_${k}`)}
+                  </Check>
+                );
+              })}
             </div>
-          </Field>
-          <p className={ui.hint}>{t("shareHint")}</p>
+          </Card>
+          <p className={s.shareHint}>{t("shareHint")}</p>
         </div>
       </div>
     </Modal>

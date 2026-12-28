@@ -9,7 +9,7 @@ export function partsOf(d: ShareData): { keys: string[]; missing: Record<string,
   if (d.kind === "month") return { keys: ["crosses", "days", "calendar", "date"], missing: { ...(!d.stats.daysStitched && { days: "shareNoPace" }) } };
   const done = d.project.status === "done";
   return {
-    keys: done ? ["crosses", "dates", "history", "date"] : ["crosses", "forecast", "history", "date"],
-    missing: { ...(done ? !d.days && { dates: "shareNoDates" } : !d.forecast && { forecast: "shareNoForecast" }), ...(d.history.length < 2 && { history: "shareNoHistory" }) },
+    keys: done ? ["picture", "crosses", "dates", "history", "date"] : ["picture", "crosses", "forecast", "history", "date"],
+    missing: { ...(!d.picture && { picture: "shareNoPicture" }), ...(done ? !d.days && { dates: "shareNoDates" } : !d.forecast && { forecast: "shareNoForecast" }), ...(d.history.length < 2 && { history: "shareNoHistory" }) },
   };
 }

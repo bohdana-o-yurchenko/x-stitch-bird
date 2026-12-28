@@ -1,7 +1,8 @@
 /*
- * A picture to share (SPEC §15.76), drawn on a canvas: a paper card with a faint aida weave and a running-stitch frame;
- * the title at the top, the bird and the app's name (and the day it was made) at the bottom, and between them the chosen
- * parts, stacked and spaced evenly (a part that doesn't fit is left out, so a square never crowds).
+ * A picture to share (SPEC §15.76), drawn on a canvas. A year's and a month's: a paper card with a faint aida weave and a
+ * running-stitch frame; the title at the top, the bird and the app's name (and the day it was made) at the bottom, and
+ * between them the chosen parts, stacked and spaced evenly (a part that doesn't fit is left out, so a square never
+ * crowds). A project's has a layout of its own (project.ts).
  */
 
 import { bird } from "./bird";
@@ -34,18 +35,21 @@ function drawBrand({ g, P, story, W, M, footH, footY, tx, parts, font }: Sheet) 
   g.textAlign = "left";
 }
 
-/** Draws the picture; returns the parts that were asked for but left out for want of room. */
-export function drawShare(c: HTMLCanvasElement, size: ShareSize, d: ShareDrawData, parts: ShareParts, pictures: Pic[], tx: ShareTexts, locale: string, look: { colours: ShareColours; fonts: ShareFonts }): string[] {
+/**
+ * Draws the picture; returns the parts that were asked for but left out for want of room. `elapsed`: how far into its
+ * fill a project's picture is (ms; whole without).
+ */
+export function drawShare(c: HTMLCanvasElement, size: ShareSize, d: ShareDrawData, parts: ShareParts, pictures: Pic[], tx: ShareTexts, locale: string, look: { colours: ShareColours; fonts: ShareFonts }, elapsed = Infinity): string[] {
   const [W, H] = SIZES[size];
   c.width = W;
   c.height = H;
   const g = c.getContext("2d")!;
   const P = look.colours;
+  if (d.kind === "project") return drawProject(g, look, size, d, parts, pictures, tx, locale, elapsed);
   drawPaper(g, P, W, H);
   const sheet = createSheet({ g, P, f: look.fonts, story: size === "story", locale, W, H, tx, parts, pictures });
   if (d.kind === "year") drawYear(sheet, d);
-  else if (d.kind === "month") drawMonth(sheet, d);
-  else drawProject(sheet, d);
+  else drawMonth(sheet, d);
   drawBrand(sheet);
   return sheet.dropped;
 }

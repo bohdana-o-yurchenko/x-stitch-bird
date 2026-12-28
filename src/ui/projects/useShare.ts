@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { downloadFile } from "@/platform/files";
+import { FILL, FILL_END } from "@/render/share/project";
 import { drawShare } from "@/render/share/drawShare";
 import { shareColours } from "@/render/share/palette";
 import type { Pic, ShareParts, ShareSize } from "@/render/share/types";
+import { calm } from "../kit/motion";
 import type { ShareData } from "./Share";
 import { partsOf } from "./shareParts";
 import { sharePictures } from "./sharePictures";
@@ -37,23 +39,39 @@ export function useShare(props: ShareData & { onClose: () => void }) {
   const [pictures, setPictures] = useState<Pic[] | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [canShare, setCanShare] = useState(false);
-  // the pictures (and the fonts), once
+  /** The pictures (and the fonts), being read: once. */
+  const reading = useRef<Promise<Pic[]> | null>(null);
+  const read = () => (reading.current ??= Promise.all([sharePictures(props), document.fonts?.ready]).then(([list]) => list));
   useEffect(() => {
     let live = true;
-    void Promise.all([sharePictures(props), document.fonts?.ready]).then(([list]) => live && setPictures(list));
+    void read().then((list) => live && setPictures(list));
     return () => {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const draw = useCallback((c: HTMLCanvasElement, list: Pic[], elapsed?: number) => drawShare(c, size, props, JSON.parse(partsKey) as ShareParts, list, shareTexts(props, t, locale), locale, pageLook(), elapsed),
+    [size, partsKey, props, t, locale]);
+
+  /** When the picture was first drawn: a project's fills from then, once — another size or tick goes on from where it is. */
+  const began = useRef<number | null>(null);
+  /** How far into its fill the picture is now. */
+  const elapsedNow = useCallback(() => (props.kind !== "project" || calm() || began.current === null ? Infinity : performance.now() - began.current - FILL.delay), [props.kind]);
   useEffect(() => {
     const c = canvas.current;
     if (!c || !pictures) return;
-    const tx = shareTexts(props, t, locale);
-    const out = drawShare(c, size, props, JSON.parse(partsKey) as ShareParts, pictures, tx, locale, pageLook());
-    setDropped((was) => (was.join() === out.join() ? was : out));
-  }, [size, partsKey, pictures, props, t, locale]);
+    began.current ??= performance.now();
+    let frame = 0;
+    const paint = () => {
+      const elapsed = elapsedNow();
+      const out = draw(c, pictures, elapsed);
+      setDropped((was) => (was.join() === out.join() ? was : out));
+      if (elapsed < FILL_END) frame = requestAnimationFrame(paint);
+    };
+    paint();
+    return () => cancelAnimationFrame(frame);
+  }, [draw, pictures, elapsedNow]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -61,7 +79,19 @@ export function useShare(props: ShareData & { onClose: () => void }) {
   }, []);
 
   const name = props.kind === "year" ? (props.year === null ? t("shareFileAll") : t("shareFileYear", { year: props.year })) : props.kind === "month" ? t("shareFileMonth", { month: props.stats.month }) : props.project.name;
-  const blob = () => new Promise<Blob | null>((done) => canvas.current?.toBlob(done, "image/png"));
+  /**
+   * The whole picture: never what has filled so far, nor before its pictures are read. Drawn on the page's own canvas
+   * (words are smoothed as they are seen), which is put back before anyone sees it: toBlob takes its copy at once.
+   */
+  const blob = async () => {
+    const list = await read();
+    const c = canvas.current ?? document.createElement("canvas");
+    draw(c, list, Infinity);
+    const whole = new Promise<Blob | null>((done) => c.toBlob(done, "image/png"));
+    const elapsed = elapsedNow();
+    if (elapsed < FILL_END) draw(c, list, elapsed);
+    return whole;
+  };
   const save = async () => {
     const b = await blob();
     if (b) downloadFile(`${name}.png`, b);

@@ -135,24 +135,6 @@ export function createSheet({ g, P, f, story, locale, W, H, tx, parts, pictures 
       },
     };
   };
-  /** The share as a bar: a rounded track, filled to the share. */
-  const bar = (share: number, x: number, width: number): Block => {
-    const h = story ? 22 : 18;
-    return {
-      h,
-      draw: (y) => {
-        g.fillStyle = P.line;
-        g.beginPath();
-        g.roundRect(x, y, width, h, h / 2);
-        g.fill();
-        g.fillStyle = P.accent;
-        g.beginPath();
-        g.roundRect(x, y, Math.max(h, width * Math.min(1, share)), h, h / 2);
-        g.fill();
-      },
-    };
-  };
-
   /** Between the title and the bird: the blocks that fit (in order), spaced evenly, the stack centred. */
   const middle = (from: number, to: number, bs: Block[], x?: { minGap: number; maxGap: number }) => {
     const minGap = x?.minGap ?? (story ? 48 : 32), maxGap = x?.maxGap ?? (story ? 120 : 64);
@@ -186,7 +168,7 @@ export function createSheet({ g, P, f, story, locale, W, H, tx, parts, pictures 
     }
   };
 
-  return { g, P, story, locale, W, H, M, CW, top, footH, footY, tx, parts, pictures, dropped, n, font, fit, lines, eyebrow, stack, card, framed, tiles, bar, middle };
+  return { g, P, story, locale, W, H, M, CW, top, footH, footY, tx, parts, pictures, dropped, n, font, fit, lines, eyebrow, stack, card, framed, tiles, middle };
 }
 
 export type Sheet = ReturnType<typeof createSheet>;
