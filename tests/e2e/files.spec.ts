@@ -310,7 +310,7 @@ test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no 
   await expect(dialog.getByTestId("uses-beads-mode").locator("[data-mode='none']")).toHaveAttribute("aria-checked", "true");
   await expect(dialog.getByTestId("new-later")).toContainText("you can add or remove any of this later in the side panel, under “This design uses”");
   await dialog.getByRole("button", { name: "Create" }).click();
-  await expect(page.getByTestId("toolbar").getByRole("group", { name: /^Partial stitches/ })).toHaveCount(0);
+  await expect(page.getByTestId("toolbar").getByRole("button", { name: /^Partial stitches/ })).toHaveCount(0);
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   const form = page.getByTestId("key-form");
   await expect(page.getByTestId("brand-tabs")).toHaveCount(0);
@@ -328,7 +328,7 @@ test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no 
   await panel.getByTestId("uses-beads-mode").locator("[data-mode='one']").click();
   await panel.getByTestId("uses-threads-mode").locator("[data-mode='several']").click();
   await panel.getByTestId("materials-threads").getByRole("button", { name: "Anchor" }).click();
-  await expect(page.getByTestId("toolbar").getByRole("group", { name: /^Partial stitches/ })).toBeVisible();
+  await expect(page.getByTestId("toolbar").getByRole("button", { name: /^Partial stitches/ })).toBeVisible();
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   await expect(page.getByTestId("brand-tabs").getByRole("tab")).toHaveText(["DMC", "Anchor"]);
   await expect(page.getByTestId("key-form").getByRole("radio", { name: /Floss \+ bead/ })).toBeVisible();

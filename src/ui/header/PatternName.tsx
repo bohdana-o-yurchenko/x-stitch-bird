@@ -13,5 +13,5 @@ export function PatternName() {
 function PatternNameInput({ name }: { name: string }) {
   const t = useTranslations("header");
   const { value, setValue, rename } = useNameDraft(name);
-  return <input className={s.name} maxLength={NAME} aria-label={t("patternName")} value={value} onChange={(e) => setValue(e.target.value)} onBlur={rename} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />;
+  return <input className={s.name} data-min={140} title={name} maxLength={NAME} aria-label={t("patternName")} value={value} onChange={(e) => setValue(e.target.value)} onBlur={rename} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />;
 }

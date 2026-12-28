@@ -106,15 +106,25 @@ export class ViewportService {
     this.store.setState({ viewport: { ...this.store.getState().viewport, offX, offY } });
   }
 
+  /** A move asked with a button: the view glides there (`move` sets it at once, as ever). */
+  glide(move: () => void) {
+    const from = this.store.getState().viewport;
+    move();
+    this.store.setState({ glide: { from, to: this.store.getState().viewport, at: Date.now() } });
+  }
+
+  /** A press on the chart: it is where it was going, at once. */
+  endGlide() {
+    if (this.store.getState().glide) this.store.setState({ glide: null });
+  }
+
   /** Centre a cell on screen, zooming in if it would be too small to see. */
   centreOn(cell: number, flashMs = 900) {
     const { doc, viewport } = this.store.getState();
     const zoom = Math.max(viewport.zoom, 10);
     const x = cell % doc.w, y = (cell / doc.w) | 0;
-    this.store.setState({
-      viewport: { zoom, offX: (this.width - this.ruler) / 2 - (x + 0.5) * zoom, offY: (this.height - this.ruler) / 2 - (y + 0.5) * zoom },
-      flash: { cell, until: Date.now() + flashMs },
-    });
+    this.glide(() => this.store.setState({ viewport: { zoom, offX: (this.width - this.ruler) / 2 - (x + 0.5) * zoom, offY: (this.height - this.ruler) / 2 - (y + 0.5) * zoom } }));
+    this.store.setState({ flash: { cell, until: Date.now() + flashMs } });
   }
 
   /** Mouse wheel: real wheels and Ctrl/⌘ zoom, trackpads pan (SPEC §5.1). */

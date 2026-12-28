@@ -23,7 +23,7 @@ import { Async } from "../common/Async";
 export default function ProjectsApp() {
   const t = useTranslations("projectsPage");
   const tc = useTranslations("common");
-  const { lib, allowed, projects, patterns, canEdit, view, setView, by, setBy, adding, setAdding, query, setQuery, q, ready, list, shown, plans, patternOf, stashList, focus, create, reloadProjects, setNotice } = useProjectsList();
+  const { lib, allowed, projects, patterns, canEdit, view, setView, by, setBy, adding, setAdding, query, setQuery, q, ready, list, shown, plans, patternOf, stashList, focus, create, reloadProjects, setNotice, patternsFailed, retryPatterns } = useProjectsList();
   if (!allowed) return null;
   // one way in, whatever it is — finished before the app too (SPEC §15.81)
   const newMenu = canEdit && <Button variant="primary" icon="plus" onClick={() => setAdding({})}>{t("add")}</Button>;
@@ -72,7 +72,7 @@ export default function ProjectsApp() {
         )}
         </>)}
       </main>
-      {adding && patterns && <NewProjectDialog lib={lib} patterns={patterns} makers={makerChoices([...(list ?? []).map((p) => p.maker), ...patterns.map((p) => p.designer)])} pattern={adding.pattern} status={adding.status} onClose={() => setAdding(null)} onCreate={create} />}
+      {adding && <NewProjectDialog lib={lib} patterns={patterns} patternsFailed={patternsFailed} onRetryPatterns={retryPatterns} makers={makerChoices([...(list ?? []).map((p) => p.maker), ...(patterns ?? []).map((p) => p.designer)])} pattern={adding.pattern} status={adding.status} onClose={() => setAdding(null)} onCreate={create} />}
     </div>
   );
 }

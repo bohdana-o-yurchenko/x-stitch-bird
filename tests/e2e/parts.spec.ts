@@ -1455,7 +1455,7 @@ test.describe("SyncBadge and SyncPanel", () => {
     await expect(rows.first().getByRole("button").nth(1)).toHaveText("Узяти з Android, 13:52");
     await expect(part.locator('[data-state="Offline, changes wait"]').getByTestId("sync-reset")).toBeDisabled();
     await expect(part.locator('[data-state="All is well"]').getByTestId("sync-reset")).toBeEnabled();
-    await expect(part.locator('[data-state="All is well"]').getByTestId("other-devices")).toContainText("iPad, Safariсинхронізовано 3 дні тому, 2 чекають");
+    await expect(part.locator('[data-state="All is well"]').getByTestId("other-devices")).toContainText("iPad, Safariсинхронізовано 3 дні тому, чекають 2");
   });
 });
 
@@ -2036,5 +2036,37 @@ test.describe("StockRow", () => {
       await expect(knob).toHaveText(now!);
       await expect(page.getByTestId("amount-sheet")).toHaveCount(0);
     });
+  });
+});
+
+test.describe("ToolBar", () => {
+  test("the chosen tool’s options stand in one place of one width, so nothing beside them moves", async ({ page }) => {
+    const part = await openPart(page, "ToolBar");
+    const bar = (name: string) => sample(part, name).getByRole("toolbar");
+    await expect(bar("Drawing").getByRole("button", { name: /^Пензель/ })).toHaveCount(5);
+    await expect(bar("Parts of a cross").getByRole("button", { name: /^Пензель/ })).toHaveCount(0);
+    await expect(bar("A special stitch: turn it").getByTestId("special-turn")).toContainText("90°");
+    const wide = (await sized(bar("Drawing")))[0];
+    for (const name of ["Parts of a cross", "A special stitch: turn it", "A tool without a brush"]) expect((await sized(bar(name)))[0], name).toBe(wide);
+  });
+  test("while another window draws, only what changes nothing stays on", async ({ page }) => {
+    const part = await openPart(page, "ToolBar");
+    const bar = sample(part, "Another window draws").getByRole("toolbar");
+    for (const name of [/^Переміщення/, /^Взяти елемент/, /^Виділення/, /^Чарівна паличка/]) await expect(bar.getByRole("button", { name })).toBeEnabled();
+    await expect(bar.getByRole("button", { name: /^Малювати/ })).toBeDisabled();
+  });
+});
+
+test.describe("Shortcuts", () => {
+  test("the button opens the keys in their groups and Escape closes them", async ({ page }) => {
+    const part = await openPart(page, "Shortcuts");
+    const button = part.getByTestId("shortcuts-button");
+    await button.click();
+    const panel = page.getByTestId("shortcuts");
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+    await expect(panel.getByRole("heading", { level: 4 })).toHaveText(["Tools", "View & file"]);
+    await expect(panel.locator("kbd")).toHaveText(["P", "B", "I", "hold ⌥", "+", "-", "0"]);
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
   });
 });

@@ -261,6 +261,9 @@ test("signing out with changes not in the account yet asks first", async ({ page
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page.getByRole("dialog")).toContainText("1 change hasn't reached your account yet");
   await expect(page.getByRole("button", { name: "Sign out anyway" })).toBeVisible();
+  // both ways are plain buttons: neither is pushed (redesign D3)
+  const way = (name: string) => page.getByRole("dialog").getByRole("button", { name }).getAttribute("class");
+  expect(await way("Sign out anyway")).toBe(await way("Wait for sync"));
 });
 
 test("a warm open never waits for the server: with every answer held, the stash shows from this device (I12)", async ({ page, context }) => {
@@ -424,4 +427,45 @@ test("what was seen on one device doesn't come again on the next: the guide, Wha
   await expect(b.page.getByTestId("guide")).toHaveCount(0);
   await expect(b.page.getByRole("dialog", { name: /What.s new/ })).toHaveCount(0);
   for (const d of [a, b]) await d.context.close();
+});
+
+// redesign D3, board S5-sync-web-parts
+test("while sync works nothing is said: only the cloud, no word beside it (redesign D3)", async ({ page, context }) => {
+  await prepare(context);
+  await signedInAccount(context);
+  await openBlack(page);
+  await page.getByTestId("stash-section").getByTestId("add-skein").click();
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced", { timeout: 15_000 });
+  await expect(page.getByTestId("sync-word")).toHaveCount(0);
+  await expect(page.getByTestId("sync-button")).toHaveAttribute("aria-label", /^Synced, \d\d:\d\d$/);
+});
+
+test("the panel: Copy the details last among a problem's buttons, Reset under this device with its why, the other devices with when and what waits (redesign D3)", async ({ page, context }) => {
+  await prepare(context);
+  const server = Object.assign(new SyncServer(), { devices: { phone: "Android · Chrome" }, seen: { phone: { at: Date.now() - 864e5, pending: 2 } } });
+  const account = await signedInAccount(context, { server });
+  await openBlack(page);
+  account.answer(413, { error: "too_large" });
+  await page.getByTestId("stash-section").getByTestId("add-skein").click();
+  await expect(page.getByTestId("sync-word")).toContainText("1 problem");
+  await page.getByTestId("sync-button").click();
+  const buttons = page.getByTestId("sync-problems").getByRole("button");
+  await expect(buttons).toHaveCount(3);
+  await expect(buttons.last()).toHaveAccessibleName("Copy the details");
+  await expect(page.getByTestId("sync-reset-hint")).toHaveText("If something here looks wrong: download everything again from your account.");
+  await expect(page.getByTestId("other-devices")).toContainText("Android, Chrome");
+  await expect(page.getByTestId("other-devices")).toContainText("synced yesterday, 2 waiting");
+  const top = async (id: string) => (await page.getByTestId(id).boundingBox())!.y;
+  expect(await top("device-section")).toBeLessThan(await top("sync-reset"));
+  expect(await top("sync-reset")).toBeLessThan(await top("other-devices"));
+});
+
+test("in Ukrainian, another device's waiting changes are said as drawn: «чекають 2» (redesign D3)", async ({ page, context }) => {
+  await prepare(context);
+  const server = Object.assign(new SyncServer(), { devices: { phone: "Android · Chrome" }, seen: { phone: { at: Date.now() - 3 * 864e5, pending: 2 } } });
+  await signedInAccount(context, { server });
+  await page.goto("/uk/threads");
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced", { timeout: 15_000 });
+  await page.getByTestId("sync-button").click();
+  await expect(page.getByTestId("other-devices")).toContainText("синхронізовано 3 дні тому, чекають 2");
 });

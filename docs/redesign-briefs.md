@@ -3,6 +3,8 @@
 One brief per stage, the whole prompt of one `redesign-lane` agent (`.claude/agents/redesign-lane.md` has the rules that are the same for all). The keeper writes the next ones like these: the facts looked up once, here, instead of by every agent.
 `MAIN` = `/Users/bohdanayurchenko/WebstormProjects/bohdana-stitch`. Board pictures: `MAIN/docs/redesign-pictures/canvas/<Board>[@row-column].png`; source: `MAIN/docs/redesign-canvas/<Board>.dc.html`.
 
+**Two kinds** (2026-12-28). *Page*: only the look changes → agent `redesign-page`, one per brief, one picture, its own spec. *Logic*: a rule, a gesture or stored data changes → agent `redesign-lane`, tests first.
+
 **Round 1, side by side:** A2a, C2a, D3, E1. **Round 2:** A2b, C2b, each a fresh agent as soon as its first stage is checked. D is merged after D3, A after A2b; C and E go on with C3, E2.
 
 ## A2a · New project: tests and build
@@ -43,3 +45,47 @@ Folder `MAIN/.claude/worktrees/redesign-e`, branch `redesign-e`, port 3214. Test
 3. Keep: the chart is instant and its colours don't change; only the view glides, when a button moved it, and a ring closes in on the cell one is taken to. Move, Pick, Select and Magic wand stay on while another window draws.
 4. Changed tests to explain in the commit: in `editor.spec` the "⚑" gone from the text, the role `group` → `button` of Partial stitches, the width 1240 → 1340; in `files.spec` (lane H's file) the same role. If one hides a loss, put it back and fix the page.
 5. One sheet of the pictures taken again. At the end `editor`, `keyForm`, `keyPicker`, `files`, `parts`, `layout`.
+
+---
+
+**Round 3, side by side:** B1a, C3, E2a, G1, all *page*. **Then:** B1b (*page*), E2b (*logic*). C3 starts once C2 is merged. New worktrees (B, G): from `redesign`, `pnpm install --frozen-lockfile`.
+
+**Parts to do once in this round** (the keeper): `common/GetRow` takes the row's `data-ref` and view-transition name and has a layout under 720 px (then `OrderingView` and `ordering.module.css` drop theirs); "Try again" in the toast of `projects/changes.ts` when a save failed.
+
+## B1a · A project's page: panel, progress, diary (page)
+Folder `MAIN/.claude/worktrees/redesign-b`, branch `redesign-b`, port 3211.
+- Boards: `S2-project-web`, `S2-project-web-diary`; of `S2-project-web-parts` (10 pieces) only those with "not started" and "finished".
+- Code, `src/ui/projects/`: `ProjectPage`, `ProjectHeadView`, `ProjectInfoView`, `ProgressCardView`, `InProgressView`, `FinishedCardView`, `StitchesPlanView`, `DiaryView`, `projectPage.module.css`, `diary.module.css`. Sibling: `src/ui/account/AccountView.tsx` (a page with a `SidePanel`).
+- Drawn: on the left the project's panel (picture, status, facts, prices, thin lines between, down to 312 wide, scrolls by itself); right after the name the tabs Прогрес, Матеріали, Щоденник, Файли, what belongs to a tab stands on their line at the right. The last three days under the chart; the diary's days under their month, its bar the whole project with that day's part green. Own part: `DayRow`.
+- Not started: no Прогрес tab, Матеріали first. Finished: full bar, no forecast. One forecast only: in the facts until something is logged. Without a design: no Файли unless there is a file.
+- Матеріали and Файли keep today's content in their tabs: B1b. Spec: `projects`, `projectDays`.
+
+## B1b · A project's page: materials, files (page)
+Same folder, after B1a. Boards: `S2-project-web-kitted`, the pieces of `S2-project-web-parts` with PJ08, PJ09, PJ13–PJ15.
+- Code: `MaterialsView`, `ColourTableView` (replaced by `common/ColourTable`), `ExtrasView` (`common/GetRow`), `FabricCardView`, `BuyToolsView`, `ProjectFilesView`. Own part: `FileCard`. Built already: L2 (what to get counts in the numbers), L7 (kit / stash for a group, with Undo).
+- "Позначити зібраним", then in the same place "Почати вишивати". Want to stitch: "бракувало б". The attached file and one's own design are two sections. Spec: `projects`, `projectTable`, `colourSwap`, `prices`.
+
+## C3 · Beads and fabrics (page)
+Folder `MAIN/.claude/worktrees/redesign-c`, branch `redesign-c`, port 3212.
+- Boards: `S3-beads-web`, `S3-fabrics-web`.
+- Code: beads are Floss's page already, so only compare. Fabrics, `src/ui/fabrics/`: `FabricsApp`, `FabricHeadView`, `FabricListView`, `FabricPanelView`, `FabricFiltersSection`. Sibling: `src/ui/threads/MaterialsPage.tsx` and `InventoryListView.tsx`. Rows: `FabricStockRow` of `stash/StockRow`; panel: `common/MaterialPanel`, `OwnStock`, `UsesList`.
+- Fabrics have pieces, not an amount: a piece opens the fabric, a bin there takes it out, with Undo; one set aside has ✓ and no bin, and the row says for which project. The cloth shows in the sample.
+- Then delete the old path: `controls` / `note` of `ThreadList`, the `FabricStockRowView` in `stash/StockRowView.tsx`. Spec: `materials`, `stash`.
+
+## E2a · The editor's side panel: its look (page)
+Folder `MAIN/.claude/worktrees/redesign-e`, branch `redesign-e`, port 3214.
+- Boards: `S8-side-short` first (2 pieces: the whole panel), then by section `S8-side-key` (2), `S8-side-info` (4), `S8-side-material` (4), `S8-side-refs` (4).
+- Code, `src/ui/side/`: `SidePanelView`, `Section`, `CurrentToolView` (own part `NowTool`), `KeyPanelView` and the eight panels' `…View.tsx`, `side.module.css`. Sibling: `common/SidePanel` with `PanelPart`.
+- Drawn: one look for all eight: the name and "?", what the section tells, each group under its bold name, lines "what — control on the right", the main button last. Green only on the section's sign, the chosen, the switches, the main button. A colour's copy, edit, delete stand in the place of its count when pointed at; the first nine show their number key. An empty chart: "Нічого купувати". Versions by day, with pictures.
+- Left as today: what ✕ of a reference window does (E2b), the key's form (E3). `Table` stays in the totals. Spec: `editor`, `keyPicker`.
+
+## E2b · A reference window hidden, not deleted (logic)
+Same folder, after E2a. L15 as redesign-build-plan.md §5 says it, the only stored change that is agreed: `hidden?: boolean` in `RefWindowData`, written only when true, no `XBIRD_VERSION`, no migration.
+- ✕ hides; the row in Референси has "Показати" / "Сховати"; deleting is in its ⋯ with Undo, which brings back marks, place and PDF page; the question "delete?" goes. Redo of the marks beside Undo.
+- Code: `src/editor/references/references.ts`, `src/persistence/ports.ts`, `src/ui/references/`, `src/ui/side/ReferencesPanelView.tsx`. Unit tests first: it survives the save, the account and a `.xbird`; an old file without it opens as before.
+
+## G1 · My designs (page)
+Folder `MAIN/.claude/worktrees/redesign-g`, branch `redesign-g`, port 3216.
+- Boards: `P-designs-laptop`; of `S6-designs-web-parts` (6 pieces) those with MD02–MD06 (menu and dialogs).
+- Code, `src/ui/home/`: `HomeApp`, `HomeView`, `DesignCard`, `DesignMenu`, `useHomePage`, `useDesignMenu`, `dialogs/`, `home.module.css`. Sibling: `src/ui/projects/ProjectGroupsView.tsx` and `ProjectsApp.tsx`: the same page with projects.
+- Drawn: three last worked on in focus (`TopCards`; L4 is built, the list holds them too), the list's head with search, order, Галерея / Список, + Новий; groups that fold; it opens on the list. "Лише в цьому браузері" is one line over the list with its button, and red under each design. ⋯: "Відкрити" first, "Видалити…" last. The delete dialog offers the .xbird first; after it Undo. Spec: `home`.

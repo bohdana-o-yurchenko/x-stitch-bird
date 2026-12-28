@@ -2,25 +2,46 @@
 
 import { useLayoutEffect, useState, type RefObject } from "react";
 
-/** True when the header's items don't fit on one row; the toolbar then gets a row of its own. */
+/** Where the toolbar stands: in the header's row, in a row of its own over the chart, or across the whole window. */
+export type ToolsPlace = "one" | "two" | "across";
+
+const outer = (el: HTMLElement) => {
+  const s = getComputedStyle(el);
+  return el.offsetWidth + parseFloat(s.marginLeft) + parseFloat(s.marginRight);
+};
+/** The tools' width in one row, however they're wrapped; `tight`: as in the header's row, where some stand closer (`data-tight`). */
+const natural = (group: HTMLElement, tight = false): number =>
+  ([...group.children] as HTMLElement[]).reduce((w, c) => w + (c.getAttribute("role") === "toolbar" ? natural(c, tight) : tight && c.dataset.tight ? Number(c.dataset.tight) : outer(c)), 0);
+
+/**
+ * The toolbar shares the header's row while everything fits (the name may be as narrow as its `data-min`); else it has a
+ * row over the chart's column, and across the window when that column is narrower than the tools.
+ */
 export function useStacked(bar: RefObject<HTMLElement | null>) {
-  const [stacked, setStacked] = useState(false);
+  const [place, setPlace] = useState<ToolsPlace>("one");
   useLayoutEffect(() => {
     const el = bar.current!;
+    const root = el.closest<HTMLElement>("[data-editor]")!;
+    const main = root.querySelector<HTMLElement>(":scope > main")!;
     const measure = () => {
-      const items = [...el.children] as HTMLElement[];
-      // the toolbar's own width, not its (full-width) slot
-      const widths = items.map((c) => (c.dataset.slot === "tools" ? (c.firstElementChild as HTMLElement).offsetWidth : c.dataset.slot === "spacer" ? 0 : c.offsetWidth));
+      const tools = root.querySelector<HTMLElement>("[data-toolgroup]")!;
+      const wide = natural(tools);
+      const items = ([...el.children] as HTMLElement[]).filter((c) => c.dataset.slot !== "tools");
       const style = getComputedStyle(el);
       const room = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      setStacked(widths.reduce((a, b) => a + b, 0) + parseFloat(style.columnGap) * (items.length - 1) > room);
+      const used = items.reduce((w, c) => w + (c.dataset.slot === "spacer" ? 0 : c.dataset.min ? Number(c.dataset.min) : c.offsetWidth), 0);
+      // in one row there are two spacers with the tools between them; a gap between each two items
+      const gaps = parseFloat(style.columnGap) * (items.filter((c) => c.dataset.slot !== "spacer").length + 2);
+      setPlace(used + gaps + natural(tools, true) <= room ? "one" : main.clientWidth >= wide + 24 ? "two" : "across");
     };
     // once now, before the first paint (B65: the toolbar's row is there from the start, nothing is pushed down)
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
+    ro.observe(main);
     for (const c of el.children) ro.observe(c);
+    for (const c of root.querySelectorAll("[data-toolgroup], [data-toolgroup] > *")) ro.observe(c);
     return () => ro.disconnect();
-  }, [bar]);
-  return stacked;
+  }, [bar, place]);
+  return place;
 }
