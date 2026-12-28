@@ -66,7 +66,7 @@ export function SymbolPicker({ value, used, symbols, onPick }: { value: string; 
   const items = groups[Math.min(tab, groups.length - 1)]!.items;
   return (
     <div ref={line}>
-      <Choice group label={label} className={s.set}>
+      <Choice group head label={label} className={s.set}>
         <div className={s.short}>
           <KeyOpts mode="pressed" label={label} testId="symbol-quick" data={{ "data-guide": "symbol-quick" }} value={value} onPick={onPick} options={row.map(option)} />
           <Button size="sm" aria-expanded={pop} testId="symbol-button" onClick={() => setPop(!pop)}>{t("allSymbols")}</Button>

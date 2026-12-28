@@ -39,7 +39,7 @@ export interface PickRow {
  * part by the caller (`useWindowed`): `list` takes its ref and its padding, the rows are of one height
  * then, and it scrolls in itself (`className`: how high).
  */
-export function PickList({ label, rows, chosen, onPick, onOpen, follow, look = "plain", size = "md", columns, search, create, none, list, className, testId }: {
+export function PickList({ label, rows, chosen, onPick, onOpen, follow, look = "plain", size = "md", columns, toolsShown, search, create, none, list, className, testId }: {
   label: string;
   rows: readonly PickRow[];
   chosen?: string | null;
@@ -53,6 +53,8 @@ export function PickList({ label, rows, chosen, onPick, onOpen, follow, look = "
   size?: "sm" | "md" | "lg";
   /** The codes in a column of their own, a thin line between the rows: a long catalogue (the key form). */
   columns?: boolean;
+  /** The rows' buttons are there all the time, not only under the pointer (taking a brand out). */
+  toolsShown?: boolean;
   search?: { label: string; clearLabel: string; value: string; onChange: (v: string) => void; testId?: string };
   create?: { label: string; onPick: () => void };
   /** Said when there are no rows. */
@@ -75,7 +77,7 @@ export function PickList({ label, rows, chosen, onPick, onOpen, follow, look = "
     if (follow) all[to]?.click();
   };
   return (
-    <div className={cx(s[look], size !== "md" && s[size], metered && s.metered, columns && s.columns, list && s.oneHeight, className)}>
+    <div className={cx(s[look], size !== "md" && s[size], metered && s.metered, columns && s.columns, toolsShown && s.toolsShown, list && s.oneHeight, className)}>
       {search && (
         <div className={s.search} onKeyDown={(e) => {
           if (e.key !== "ArrowDown") return;

@@ -1,23 +1,30 @@
-.label {
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-/* drawing a symbol by hand */
+/* drawing one's own: a symbol (SymbolDrawer), a special stitch (SpecialEditor) */
+
+/* a symbol: the grid on the left, what to draw it with on the right */
 .drawRow {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
   align-items: flex-start;
+  gap: var(--space-5);
+}
+.drawBoard,
+.drawSide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.drawSide {
+  flex: 1 1 262px;
+  min-width: 0;
+  gap: var(--space-4);
+}
+.drawFrame {
+  border: 1px solid var(--mid);
+  border-radius: var(--radius);
 }
 .drawArea {
   position: relative;
-  flex: none;
-  border: 1px solid var(--line2);
-  border-radius: 10px;
-  background: #fff;
-  color: #1d1a16;
+  color: var(--ink);
   cursor: crosshair;
   touch-action: none;
 }
@@ -28,56 +35,29 @@
   display: block;
 }
 .gridLine line {
-  stroke: #e6dfd2;
+  stroke: var(--l1);
   stroke-width: 1;
 }
 .gridLine.gridMid line {
-  stroke: #c9bda9;
+  stroke: var(--mid);
 }
 .drawInk {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.drawSide {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 0;
-}
-.drawSamples {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-}
-.drawSample {
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--edge);
-  border-radius: 5px;
-  background: #fff;
-  color: #1d1a16;
-}
-.drawWarn {
-  color: var(--danger);
-}
-.drawControls {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 6px 10px;
-}
-.drawControlRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.paintHint {
-  font-size: 12px;
+.drawEmpty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--fill);
+  color: var(--muted);
+  font: var(--type-note);
+  white-space: nowrap;
+  pointer-events: none;
 }
 .drawCuts {
   position: absolute;
@@ -91,351 +71,218 @@
   stroke-dasharray: 5 4;
   vector-effect: non-scaling-stroke;
 }
-.drawTip {
-  margin: 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--surface2);
-}
-.drawExamples {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-  gap: 6px;
-  margin-top: 4px;
-}
-.drawExampleRow {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-}
-.drawExample {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 5px 4px;
-  border: 1px solid var(--line2);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 11.5px;
-  line-height: 1.2;
-  text-align: center;
-}
-.drawExample:hover {
-  border-color: var(--muted);
-}
-.drawExample svg {
-  width: 26px;
-  height: 26px;
-  color: #1d1a16;
-  background: #fff;
-  border-radius: 4px;
-}
-.editCustom {
-  flex: none;
-  padding: 0 6px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-  opacity: 0;
-}
-
-/* drawing a special stitch of one's own */
-/* the hole under the pointer */
-.specialHover {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
-  pointer-events: none;
-}
-.drawArea svg {
-  display: block;
-}
-.gridLine line {
-  stroke: #e6dfd2;
-  stroke-width: 1;
-}
-.gridLine.gridMid line {
-  stroke: #c9bda9;
-}
-.drawInk {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.drawSide {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 0;
-}
-.drawSamples {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-}
-.drawSample {
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--edge);
-  border-radius: 5px;
-  background: #fff;
-  color: #1d1a16;
-}
-.drawWarn {
-  color: var(--danger);
-}
-.drawControls {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 6px 10px;
-}
-.drawControlRow {
+.drawButtons {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
+}
+.drawGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   min-width: 0;
 }
-.paintHint {
-  font-size: 12px;
-}
-.drawCuts {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.drawCuts path {
-  fill: color-mix(in srgb, var(--accent) 14%, transparent);
-  stroke: var(--accent);
-  stroke-width: 1.5;
-  stroke-dasharray: 5 4;
-  vector-effect: non-scaling-stroke;
-}
-.drawTip {
-  margin: 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--surface2);
-}
-.drawExamples {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-  gap: 6px;
-  margin-top: 4px;
-}
-.drawExampleRow {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-}
-.drawExample {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 5px 4px;
-  border: 1px solid var(--line2);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 11.5px;
-  line-height: 1.2;
-  text-align: center;
-}
-.drawExample:hover {
-  border-color: var(--muted);
-}
-.drawExample svg {
-  width: 26px;
-  height: 26px;
-  color: #1d1a16;
-  background: #fff;
-  border-radius: 4px;
-}
-.editCustom {
-  flex: none;
-  padding: 0 6px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-  opacity: 0;
-}
-
-/* drawing a special stitch of one's own */
-/* where the stitch being made comes up, and the hole under the pointer: in the gradient's deep colour (its variables
-   are the chart's, common/specialDiagram.module.css), clear on the paper in every theme */
-.specialChainEnd {
-  fill: var(--diagram-first);
-  pointer-events: none;
-}
-.specialHover {
-  fill: none;
-  stroke: var(--diagram-first);
-  stroke-width: 2;
-  pointer-events: none;
-}
-.drawArea svg {
-  cursor: crosshair;
-}
-.specialSideFoot {
+.drawHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
+  min-height: var(--control-sm);
+  margin-bottom: calc(-1 * var(--space-1));
 }
-.specialSideFoot {
-  justify-content: flex-start;
+.drawName {
+  font: var(--type-body);
+  font-weight: 600;
 }
-.specialList {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-height: 260px;
+/* always there (hidden unless a triangle is chosen), so nothing below jumps */
+.keepPlace {
+  visibility: hidden;
+}
+.drawDirs > .drawDir {
+  min-width: var(--control-sm);
+  height: var(--control-sm);
+}
+.drawPaint {
+  align-self: flex-start;
+}
+.drawNote {
   margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
+  color: var(--muted);
+  font: var(--type-note);
 }
-.specialList li {
+.drawExamples {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.drawExamples > button {
+  height: var(--control-lg);
+  padding: 0;
+}
+.drawIn {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 2px 4px;
-  border-radius: 8px;
-  cursor: pointer;
+  gap: var(--space-2);
 }
-.specialList li:hover {
-  background: var(--panel);
-}
-.specialList li.on {
-  background: var(--sel);
-}
-.specialListNum {
-  flex: none;
-  width: 22px;
-  font-weight: 700;
-  text-align: center;
-}
-.specialListText {
+.drawIn > :first-child {
   flex: 1;
-  min-width: 0;
-  font-size: 12.5px;
+}
+/* a sample of floss on the chart: its colour and its ink are data (SymbolDrawer) */
+.drawSample {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-btn);
+}
+.drawCount {
+  margin-right: auto;
   color: var(--muted);
+  font: var(--type-note);
 }
-.specialList button {
-  width: 24px;
-  height: 24px;
-  font-size: 13px;
+.drawWarn {
+  color: var(--danger);
 }
-@media (max-width: 640px) {
-  .drawRow {
-    flex-wrap: wrap;
-  }
+.drawTip {
+  margin: var(--space-4) 0 0;
+  color: var(--muted);
+  font: var(--type-note);
 }
 
-/* the stitch editor (SPEC §15.58): the large dialogs' frame — settings left, the stitch on a stage, one size always */
+/* a special stitch: settings and the stitches on the left, the stitch on a stage on the right, one size whatever it is */
 .edLayout {
   display: grid;
-  grid-template-columns: minmax(260px, 300px) 1fr;
-  gap: 20px;
+  grid-template-columns: minmax(260px, 320px) 1fr;
+  gap: var(--space-5);
   height: min(520px, calc(90vh - 150px));
 }
 .edSettings {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-3);
   min-height: 0;
+  overflow-y: auto;
 }
-.edGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.edGroup h3 {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-.edGroupHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+.edSettings > * {
+  flex-shrink: 0;
 }
 .edSize {
   display: flex;
   align-items: center;
-  gap: 6px;
-  color: var(--ink);
-}
-/* the size as in the New dialog: "W [ 2 ] × H [ 2 ] cells" */
-.edAxis {
-  color: var(--muted);
-  font-size: 12px;
-}
-.edAxis + .edNum {
-  margin-left: -2px;
+  gap: var(--space-2);
 }
 .edNum.edNum {
-  width: 64px;
+  width: 72px;
 }
-.edTimes {
-  margin: 0 2px;
+.edCells {
   color: var(--muted);
 }
-.edStitches {
-  flex: 1;
-  min-height: 0;
+/* the stitches take what is left, the list scrolls in itself */
+.edSettings > .edStitches {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 140px;
 }
-.edStitches .specialList {
-  flex: 1;
-  max-height: none;
+.edStitches > div {
   min-height: 0;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
+  overflow-y: auto;
+}
+.edList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.edList li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-btn-sm);
+  cursor: grab;
+}
+.edList li:hover {
+  background: var(--hover);
+}
+.edList li.on {
+  background: var(--sel);
+}
+.edList li.dragging {
+  opacity: 0.4;
+}
+.edList li.dropBefore {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.edList li.dropAfter {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.edList li > svg {
+  flex: none;
+  color: var(--muted);
+}
+/* a row's buttons come with the pointer, the choice or the keyboard; their place is kept */
+.edList li > button {
+  opacity: 0;
+}
+.edList li:hover > button,
+.edList li.on > button,
+.edList li:focus-within > button {
+  opacity: 1;
+}
+.edNumber {
+  flex: none;
+  width: 20px;
+  font-weight: 700;
+}
+.edText {
+  flex: 1;
+  min-width: 0;
 }
 .edEmpty {
-  padding: 8px 6px !important;
+  margin: 0;
   color: var(--muted);
-  font-size: 13px;
-  cursor: default !important;
+  font: var(--type-note);
 }
 .edStage {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-3);
   min-height: 0;
 }
+/* the dotted ground of the stage, the stitch on a sheet of the page's colour */
 .edSheet {
   flex: 1;
   min-height: 0;
   display: grid;
   place-items: center;
   overflow: hidden;
+  padding: var(--space-4);
+  border-radius: var(--radius-ground);
+  background-color: var(--fill);
+  background-image: radial-gradient(var(--mid) 1px, transparent 1.5px);
+  background-size: 8px 8px;
 }
 .edSheet svg {
+  border-radius: var(--radius);
+  background: var(--bg);
   cursor: crosshair;
 }
-.edHints {
+/* where the stitch being made comes up, and the hole under the pointer: in the gradient's deep colour (its variables
+   are the chart's, common/specialDiagram.module.css), clear on the paper in every theme */
+.specialHover {
+  fill: none;
+  stroke: var(--diagram-first);
+  stroke-width: 2;
+  pointer-events: none;
+}
+.edHint {
   margin: 0;
-  padding-left: 18px;
   color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.5;
+  font: var(--type-note);
+}
+.edHint b {
+  color: var(--ink);
 }
 @media (max-width: 760px) {
   .edLayout {
@@ -445,38 +292,7 @@
   .edSheet {
     min-height: 360px;
   }
-  .edStitches .specialList {
+  .edStitches > div {
     max-height: 200px;
   }
-}
-
-/* the stitches list: rows dragged to change the order */
-.specialList li[draggable] {
-  cursor: grab;
-}
-.specialList li.dragging {
-  opacity: 0.4;
-}
-.specialList li.dropBefore {
-  box-shadow: inset 0 2px 0 var(--accent);
-}
-.specialList li.dropAfter {
-  box-shadow: inset 0 -2px 0 var(--accent);
-}
-.grip {
-  flex: none;
-  width: 14px;
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: -2px;
-  text-align: center;
-  opacity: 0.6;
-}
-.specialList li:hover .grip {
-  opacity: 1;
-}
-
-/* hidden, its place kept (the grid below never jumps) */
-.keepPlace {
-  visibility: hidden;
 }

@@ -35,7 +35,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-3) var(--panel-pad) var(--space-4);
+  margin: 0 var(--panel-pad);
+  padding: var(--space-3) 0 var(--space-4);
   border-top: 1px solid var(--l1);
 }
 /* the form for one's own takes the whole of the key form: the rest waits, unseen */
@@ -70,6 +71,9 @@
 }
 .quiet {
   color: var(--muted);
+}
+.groupName {
+  font-weight: 600;
 }
 
 /* the choices drawn as they are: the chosen one tinted and ringed, the ring goes from one to another */
@@ -171,7 +175,16 @@
   min-height: 196px;
 }
 .picker[data-own-view] {
-  flex: 0 0 auto !important;
+  flex: 1 0 auto !important;
+}
+/* one's own takes the panel to its foot */
+.body:has(> [data-own-view]) {
+  padding-bottom: 0;
+}
+.own {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 .find,
 .refine {
@@ -179,14 +192,13 @@
   align-items: center;
   gap: var(--space-2);
 }
-.refine {
-  justify-content: flex-end;
-}
 .search {
   flex: 1 1 0;
   min-width: 90px;
 }
 .brandButton {
+  /* the tone of the field beside it */
+  --on-ground: var(--field);
   flex: 0 1 122px;
   min-width: 0;
   justify-content: space-between;
@@ -283,6 +295,10 @@
   width: 240px;
   padding: var(--space-3);
 }
+.popLine {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--l1);
+}
 
 /* which special stitch: its drawing, name and size */
 .specials {
@@ -296,7 +312,7 @@
   align-items: stretch;
   gap: var(--space-2);
 }
-.tiles > .tile {
+.tiles .tile {
   flex-direction: column;
   justify-content: flex-start;
   gap: var(--space-1);
@@ -309,6 +325,20 @@
   font: var(--type-caption);
   color: var(--muted);
 }
-.draw {
-  align-self: flex-start;
+/* one's own and the tile that adds one, in one grid */
+.tiles > .flat {
+  display: contents;
+}
+.tiles > .drawTile {
+  height: auto;
+  min-height: 96px;
+  padding: var(--space-3) var(--space-1);
+  white-space: normal;
+  text-align: center;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
 }

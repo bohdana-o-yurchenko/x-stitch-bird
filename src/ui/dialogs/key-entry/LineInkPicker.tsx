@@ -16,7 +16,7 @@ export function LineInkPicker({ value, onPick }: { value: string; onPick: (hex: 
   const all = inks.some((c) => c.id === value) ? inks : [...inks, { id: value, name: t("lineInks.own") }];
   return (
     <div title={t("lineInkHint")} data-testid="line-ink">
-      <Choice group label={t("lineInk")} className={s.set}>
+      <Choice group head label={t("lineInk")} className={s.set}>
         <KeyOpts label={t("lineInk")} value={value} onPick={onPick} optClass={s.ink}
           options={all.map((c) => ({ ...c, face: <span className={s.dot} style={{ background: c.id }} /> }))} />
       </Choice>

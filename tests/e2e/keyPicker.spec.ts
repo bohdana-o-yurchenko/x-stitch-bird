@@ -138,6 +138,24 @@ test.describe("the editor's pickers", () => {
     await expect(form.getByTestId("entry-type")).toBeVisible();
   });
 
+  test("key form: one's own thread has its #hex to type, says the missing number under the number, and shows what it will be", async ({ page }) => {
+    const form = await addToKey(page);
+    await form.getByRole("button", { name: "+ Custom thread", exact: true }).click();
+    const tf = page.getByTestId("thread-form");
+    await tf.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(tf.getByLabel("Code")).toHaveAccessibleDescription("Enter the code.");
+    await tf.getByLabel("Code").fill("2335");
+    await tf.getByLabel("Name").fill("Raspberry");
+    // typed: with the # or without, taken once it is a whole colour
+    await tf.getByRole("textbox", { name: "#hex" }).fill("9c3a55");
+    await expect(tf.locator("input[type='color']")).toHaveValue("#9c3a55");
+    await expect(tf.getByTestId("own-preview")).toContainText("DMC 2335");
+    await expect(tf.getByTestId("own-preview")).toContainText("Raspberry");
+    await tf.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(tf).toHaveCount(0);
+    expect(await editorState<string>(page, "(ed) => Object.values(ed.doc.customs).find((c) => c.code === '2335').hex")).toBe("#9C3A55");
+  });
+
   test("key form: all symbols and all lines open above their row; a press picks and closes", async ({ page }) => {
     const form = await addToKey(page), row = form.getByTestId("symbol-quick"), pop = page.locator("[data-symbol-pop]");
     for (const [kind, sym] of [["thread", "sym:club"], ["back", "line:dotted"]] as const) {

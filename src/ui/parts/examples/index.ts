@@ -32,6 +32,7 @@ import { IconButtonExample } from "./IconButton";
 import { IconExample } from "./Icon";
 import { InlineNameExample } from "./InlineName";
 import { InlineTextExample } from "./InlineText";
+import { KeyFormExample } from "./KeyForm";
 import { KeyIconExample } from "./KeyIcon";
 import { KeyRowExample } from "./KeyRow";
 import { LinkRowExample } from "./LinkRow";
@@ -77,6 +78,7 @@ import { StepperExample } from "./Stepper";
 import { StockMeterExample } from "./StockMeter";
 import { StockRowExample } from "./StockRow";
 import { SwatchExample } from "./Swatch";
+import { SymbolPickExample } from "./SymbolPick";
 import { SyncBadgeExample } from "./SyncBadge";
 import { SyncPanelExample } from "./SyncPanel";
 import { TabsExample } from "./Tabs";
@@ -128,6 +130,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   IconButton: IconButtonExample,
   InlineName: InlineNameExample,
   InlineText: InlineTextExample,
+  KeyForm: KeyFormExample,
   KeyIcon: KeyIconExample,
   KeyRow: KeyRowExample,
   LinkRow: LinkRowExample,
@@ -173,6 +176,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   StockMeter: StockMeterExample,
   StockRow: StockRowExample,
   Swatch: SwatchExample,
+  SymbolPick: SymbolPickExample,
   SyncBadge: SyncBadgeExample,
   SyncPanel: SyncPanelExample,
   Tabs: TabsExample,

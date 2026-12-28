@@ -108,7 +108,7 @@ export function useKeyEntryForm({ edit, duplicate }: KeyEntryFormProps) {
   // floss + bead may also be sewn on a grid point, like a French knot
   const stitchChoices: StitchTypeId[] = [...STITCH_TYPES.map((x) => x.id), ...(d.t === "combo" ? ["point" as const] : [])];
   const specialName = d.t === "special" ? specialLabel(ed.doc, d.special || undefined) : undefined;
-  const label = colour && src ? formatLabel({ ...labelData({ ...draftEntry(d, src), sym: d.sym }, colour), ...(specialName ? { special: specialName } : {}) }, tr) : null;
+  const label = colour && src ? formatLabel({ ...labelData({ ...draftEntry(d, src), sym: d.sym }, colour), ...(specialName ? { special: specialName } : {}) }, tr, ", ") : null;
   // a backstitch's symbol is its line style in its line colour: a style is dimmed once every preset colour has it
   const used = new Set(usesLineStyles(d.t) ? fullLineStyles(ed.doc, edit) : usedSymbols(ed.doc, edit));
 

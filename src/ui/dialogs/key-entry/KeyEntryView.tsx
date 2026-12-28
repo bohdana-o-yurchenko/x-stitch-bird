@@ -13,10 +13,8 @@ import { useSpecialName } from "../../common/specialName";
 import { useTranslate } from "../../i18n/labels";
 import { Swatch } from "../../common/widgets";
 import { Button, Card, Choice, IconButton, Notice, Stepper, Tabs, cx, motion } from "../../kit";
-import { ColourPicker } from "./ColourPicker";
 import { KeyOpts, type KeyOpt } from "./KeyOpts";
 import { LineInkPicker } from "./LineInkPicker";
-import { SpecialPicker } from "./SpecialPicker";
 import { SymbolPicker } from "./SymbolPicker";
 import type { KeyEntryFormVM } from "./useKeyEntryForm";
 import s from "./keyForm.module.css";
@@ -38,14 +36,18 @@ function Arrive({ way, children }: { way: KeyEntryFormVM["way"]; children: React
 
 /** The key form as it looks: the kind, the colour lines with one list under them, the stitch, the symbol, the preview. */
 export function KeyEntryView({
-  root, d, update, close, commit, canSave, editing, kinds, setType, whyNot, way, specialsHere, sizeFixed, special, picking, slid, openPicker, closePicker, pickSpecial, lines, at, setLine, pick,
+  root, d, update, close, commit, canSave, editing, kinds, setType, whyNot, way, specialsHere, special, picking, slid, openPicker, lines, at, setLine,
   setStrands, removeLine, setMode, canAddFloss, addFloss, stitchChoices, symbols, used, pickSymbol, setInk, colour, slot, label, repeats,
-}: KeyEntryFormVM) {
+  picker, specialPicker,
+}: Omit<KeyEntryFormVM, "pick" | "pickSpecial" | "sizeFixed"> & {
+  /** The colour list under the lines (`ColourPicker`), and which special stitch (`SpecialPicker`): connected, joined outside. */
+  picker: ReactNode;
+  specialPicker: ReactNode;
+}) {
   const t = useTranslations("keyDialog");
   const tr = useTranslate();
   const specialNameOf = useSpecialName();
   const kind = entryKind(d.t);
-  const current = lines[at]!;
   const okLabel = repeats !== null ? (editing ? t("saveAnyway") : t("addAnyway")) : editing ? t("save") : t("add");
 
   // the thread and the bead the pictures are drawn in
@@ -81,8 +83,7 @@ export function KeyEntryView({
 
       {picking ? (
         <div className={cx(s.body, motion.slideIn)}>
-          <SpecialPicker value={d.t === "special" ? d.special : ""} hex={colour?.hex ?? GREY} onBack={closePicker} onPick={pickSpecial}
-            refusal={(id) => whyNot("special", id)} sizeFixed={sizeFixed} />
+          {specialPicker}
         </div>
       ) : (
       <>
@@ -106,7 +107,7 @@ export function KeyEntryView({
 
         <div className={s.colour}>
           <div className={s.colourHead}>
-            <span className={s.quiet}>{t("colour")}</span>
+            <span className={s.groupName}>{t("colour")}</span>
             {kind.fields.includes("blend") && (
               <Tabs size="sm" mode="pressed" value={d.mode} onChange={setMode} options={[{ value: "single", label: t("single") }, { value: "blend", label: t("blend") }]} />
             )}
@@ -129,12 +130,12 @@ export function KeyEntryView({
           {canAddFloss && <Button size="sm" className={s.addFloss} onClick={addFloss}>{t("addFloss")}</Button>}
         </div>
 
-        <ColourPicker key={`${d.t}:${d.mode}:${at}`} kind={current.kind} selected={current.id ?? ""} onPick={pick} autoFocus />
+        {picker}
 
         <Card block className={s.settings}>
           {hasStitch && (
             <Arrive way={way}>
-              <Choice group label={t("stitch")} className={s.set}>
+              <Choice group head label={t("stitch")} className={s.set}>
                 <KeyOpts label={t("stitch")} testId="stitch-type" value={d.st} onPick={(st) => update({ st })}
                   options={stitchChoices.map((id) => ({ id, name: `${tr(`stitches.${id}Name`)} · ${tr(`stitches.${id}Sub`)}`, face: picture(sample(d.t === "combo" ? "combo" : "thread", id, floss, bead, shape)) }))} />
                 <span className={s.chosenName}>{stitchName(d.st)}</span>
@@ -143,14 +144,14 @@ export function KeyEntryView({
           )}
           {hasWraps && (
             <Arrive way={way}>
-              <Choice group label={t("wraps")} className={s.set}>
+              <Choice group head label={t("wraps")} className={s.set}>
                 <Tabs size="sm" label={t("wraps")} value={d.wraps} onChange={(v) => update({ wraps: v })} options={[1, 2, 3].map((n) => ({ value: n, label: String(n) }))} />
               </Choice>
             </Arrive>
           )}
           {d.t === "bead" && (
             <Arrive way={way}>
-              <Choice group label={t("placement")} className={s.set}>
+              <Choice group head label={t("placement")} className={s.set}>
                 <KeyOpts label={t("placement")} testId="bead-placement" value={d.st === "point" ? "point" : "full"} onPick={(st) => update({ st })}
                   options={(["full", "point"] as const).map((id) => ({ id, name: id === "point" ? `${tr("stitches.pointName")} · ${tr("stitches.pointSub")}` : t("placementCell"), face: picture(sample("bead", id, floss, bead, shape)) }))} />
                 <span className={s.chosenName}>{d.st === "point" ? tr("stitches.pointName") : t("placementCell")}</span>

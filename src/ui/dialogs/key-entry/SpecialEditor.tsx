@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { SpecialDef, SpecialLine } from "@/core/pattern/types";
 import { clampSize, fits, sameLine } from "@/core/specials/draw";
 import { BUILT_IN_SPECIALS, cleanSpecialDef, MAX_SPECIAL } from "@/core/specials/specials";
 import type { SpecialDraft } from "@/editor/actions/specials";
-import { cx, Modal, ui } from "../../common/widgets";
+import { cx, Modal } from "../../common/widgets";
 import { SpecialDiagram, diagramScale } from "../../common/SpecialDiagram";
 import s from "./keyEntry.module.css";
-import { Button, Field, IconButton, ModalClose, ModalFoot, NumberField, Select, TextField } from "../../kit";
+import { Button, Card, Field, Icon, IconButton, ModalClose, ModalFoot, NumberField, Select, TextField } from "../../kit";
 import { NAME } from "@/core/text/limits";
 
 type Pt = { x: number; y: number };
@@ -147,37 +147,32 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
       }>
           <div className={s.edLayout}>
             <div className={s.edSettings}>
-              <section className={s.edGroup}>
-                <h3>{t("aboutIt")}</h3>
-                <Field label={t("name")}>
-                  <TextField value={name} maxLength={NAME} placeholder={t("namePlaceholder")} testId="special-name" onChange={setName} />
-                </Field>
-                <Field label={t("size")} group hint={sizeLocked ? t("sizeLocked") : undefined}>
-                  {/* as the New dialog's size: W and H before the boxes */}
-                  <div className={s.edSize}>
-                    <span className={s.edAxis} aria-hidden>{td("w")}</span>
-                    <NumberField className={s.edNum} min={1} max={MAX_SPECIAL} label={t("width")} disabled={sizeLocked} testId="special-w" value={Number.isFinite(wIn) ? wIn : ""} onChange={(v) => setW(Number(v))} onBlur={settleSize} onKeyDown={(e) => e.key === "Enter" && settleSize()} />
-                    <span className={s.edTimes}>×</span>
-                    <span className={s.edAxis} aria-hidden>{td("h")}</span>
-                    <NumberField className={s.edNum} min={1} max={MAX_SPECIAL} label={t("height")} disabled={sizeLocked} testId="special-h" value={Number.isFinite(hIn) ? hIn : ""} onChange={(v) => setH(Number(v))} onBlur={settleSize} onKeyDown={(e) => e.key === "Enter" && settleSize()} />
-                    <span className={ui.hint}>{t("cells")}</span>
-                  </div>
-                </Field>
-                {starts.length > 0 && (
-                  <Field label={t("startFrom")}>
-                    <Select value="" testId="special-start" onChange={(v) => startFrom(v)}>
-                      <option value="">—</option>
-                      {starts.map((d) => <option key={d.id} value={d.id}>{builtInName(d)}</option>)}
-                    </Select>
-                  </Field>
-                )}
-              </section>
-              <section className={cx(s.edGroup, s.edStitches)}>
-                <div className={s.edGroupHead}>
-                  <h3 data-testid="special-count">{t("count", { n: lines.length })}</h3>
-                  <Button size="sm" disabled={!lines.length} testId="special-play" onClick={() => { setSel(null); setShown(0); }}>▶ {t("play")}</Button>
+              <Field label={t("name")}>
+                <TextField value={name} maxLength={NAME} placeholder={t("namePlaceholder")} testId="special-name" onChange={setName} />
+              </Field>
+              <Field label={t("size")} group hint={sizeLocked ? t("sizeLocked") : undefined}>
+                {/* as the New dialog's size: W and H before the boxes */}
+                <div className={s.edSize}>
+                  <span aria-hidden>{td("w")}</span>
+                  <NumberField className={s.edNum} min={1} max={MAX_SPECIAL} label={t("width")} disabled={sizeLocked} testId="special-w" value={Number.isFinite(wIn) ? wIn : ""} onChange={(v) => setW(Number(v))} onBlur={settleSize} onKeyDown={(e) => e.key === "Enter" && settleSize()} />
+                  <span aria-hidden>×</span>
+                  <span aria-hidden>{td("h")}</span>
+                  <NumberField className={s.edNum} min={1} max={MAX_SPECIAL} label={t("height")} disabled={sizeLocked} testId="special-h" value={Number.isFinite(hIn) ? hIn : ""} onChange={(v) => setH(Number(v))} onBlur={settleSize} onKeyDown={(e) => e.key === "Enter" && settleSize()} />
+                  <span className={s.edCells}>{t("cells")}</span>
                 </div>
-                <ol className={s.specialList} data-testid="special-list">
+              </Field>
+              {starts.length > 0 && (
+                <Field label={t("startFrom")}>
+                  <Select value="" testId="special-start" onChange={(v) => startFrom(v)}>
+                    <option value="">—</option>
+                    {starts.map((d) => <option key={d.id} value={d.id}>{builtInName(d)}</option>)}
+                  </Select>
+                </Field>
+              )}
+              <Card block icon="stitch" className={s.edStitches} title={<span data-testid="special-count">{t("count", { n: lines.length })}</span>}
+                actions={<Button size="sm" disabled={!lines.length} testId="special-play" onClick={() => { setSel(null); setShown(0); }}>{t("play")}</Button>}>
+                {!lines.length && <p className={s.edEmpty}>{t("emptyList")}</p>}
+                <ol className={s.edList} data-testid="special-list">
                   {lines.map((l, i) => (
                     // dragged up or down the list to change the sewing order
                     <li key={i} className={cx(i === sel && s.on, i === dragFrom && s.dragging, dropAt === i && dragFrom !== null && dragFrom !== i && (dropAt < dragFrom ? s.dropBefore : s.dropAfter))}
@@ -195,20 +190,19 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
                         setDropAt(null);
                       }}
                       onDragEnd={() => { setDragFrom(null); setDropAt(null); }}>
-                      <span className={s.grip} aria-hidden>⋮⋮</span>
-                      <span className={s.specialListNum}>{i + 1}</span>
-                      <span className={s.specialListText}>{t("stitchN", { up: i * 2 + 1, down: i * 2 + 2 })}</span>
-                      <IconButton icon="flip" size="sm" label={t("reverse")} testId="special-reverse" onClick={(e) => { e.stopPropagation(); setLines(lines.map((x, j) => (j === i ? { x1: x.x2, y1: x.y2, x2: x.x1, y2: x.y1 } : x))); }} />
-                      <IconButton icon="x" size="sm" label={t("removeStitch")} onClick={(e) => { e.stopPropagation(); remove(i); }} />
+                      <Icon name="grip" size="sm" />
+                      <span className={s.edNumber}>{i + 1}</span>
+                      <span className={s.edText}>{t("stitchN", { up: i * 2 + 1, down: i * 2 + 2 })}</span>
+                      <IconButton icon="flip" size="sm" variant="quiet" label={t("reverse")} testId="special-reverse" onClick={(e) => { e.stopPropagation(); setLines(lines.map((x, j) => (j === i ? { x1: x.x2, y1: x.y2, x2: x.x1, y2: x.y1 } : x))); }} />
+                      <IconButton icon="trash" size="sm" variant="quiet" label={t("removeStitch")} onClick={(e) => { e.stopPropagation(); remove(i); }} />
                     </li>
                   ))}
-                  {!lines.length && <li className={s.edEmpty}>{t("emptyList")}</li>}
                 </ol>
-                <div className={s.specialSideFoot}>
-                  <Button size="sm" disabled={!lines.length} onClick={() => { setLines(lines.slice(0, -1)); setSel(null); }}>{t("undo")}</Button>
-                  <Button size="sm" disabled={!lines.length} onClick={() => { setLines([]); setSel(null); moveChain(null); }}>{t("clear")}</Button>
-                </div>
-              </section>
+              </Card>
+              <div className={s.drawButtons}>
+                <Button icon="undo" disabled={!lines.length} onClick={() => { setLines(lines.slice(0, -1)); setSel(null); }}>{t("undo")}</Button>
+                <Button icon="eraser" disabled={!lines.length} onClick={() => { setLines([]); setSel(null); moveChain(null); }}>{t("clear")}</Button>
+              </div>
             </div>
             <div className={s.edStage}>
               <div className={s.edSheet}>
@@ -252,11 +246,9 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
                   {hover && <circle className={s.specialHover} cx={X(hover.x)} cy={Y(hover.y)} r={7} />}
                 </SpecialDiagram>
               </div>
-              <ul className={s.edHints}>
-                <li>{t.rich("hintClick", { b: (c) => <b>{c}</b> })}</li>
-                <li>{t.rich("hintEnd", { b: (c) => <b>{c}</b> })}</li>
-                <li>{t.rich("hintOrder", { b: (c) => <b>{c}</b> })}</li>
-              </ul>
+              <p className={s.edHint}>
+                {(["hintClick", "hintEnd", "hintOrder"] as const).map((k) => <Fragment key={k}>{t.rich(k, { b: (c) => <b>{c}</b> })} </Fragment>)}
+              </p>
             </div>
           </div>
     </Modal>

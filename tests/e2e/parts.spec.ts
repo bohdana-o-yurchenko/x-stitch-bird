@@ -1089,6 +1089,10 @@ test.describe("BrandField", () => {
 });
 
 test.describe("PickList", () => {
+  test("the rows' buttons can be there without the pointer", async ({ page }) => {
+    const part = await openPart(page, "PickList");
+    for (const name of ["Прибрати Anchor", "Прибрати Madeira"]) await expect(part.getByRole("button", { name }).locator("..")).toHaveCSS("opacity", "1");
+  });
   test("a search of its own, ↓ into the rows, Enter picks; nothing found is said", async ({ page }) => {
     const part = await openPart(page, "PickList");
     const list = part.getByTestId("live-pick"), search = part.getByTestId("live-pick-search");
@@ -2092,5 +2096,34 @@ test.describe("Shortcuts", () => {
     await expect(panel.locator("kbd")).toHaveText(["P", "B", "I", "hold ⌥", "+", "-", "0"]);
     await page.keyboard.press("Escape");
     await expect(panel).toHaveCount(0);
+  });
+});
+
+test.describe("SymbolPick", () => {
+  test("a pressed symbol stays in its place; one taken from All… comes first and the pop-up closes", async ({ page }) => {
+    const part = await openPart(page, "SymbolPick");
+    const row = part.locator('[data-state="Symbols, one taken"]').getByTestId("symbol-quick").locator("[data-sym]");
+    await expect(row).toHaveCount(3);
+    const second = await row.nth(1).getAttribute("data-sym");
+    await row.nth(1).click();
+    await expect(row.nth(1)).toHaveAttribute("data-sym", second!);
+    await expect(row.nth(1)).toHaveAttribute("aria-pressed", "true");
+    await part.locator('[data-state="Symbols, one taken"]').getByTestId("symbol-button").click();
+    const pop = page.locator("[data-symbol-pop]");
+    await pop.locator("[data-sym='sym:hexagon']").click();
+    await expect(pop).toHaveCount(0);
+    await expect(row.first()).toHaveAttribute("data-sym", "sym:hexagon");
+  });
+});
+
+test.describe("KeyForm", () => {
+  test("the lines of a blend, and a repeated entry is said over its buttons", async ({ page }) => {
+    const part = await openPart(page, "KeyForm");
+    const cross = part.locator('[data-state="A cross stitch"]');
+    await expect(cross.getByTestId("colour-line")).toHaveCount(1);
+    await cross.getByRole("button", { name: "Суміш" }).click();
+    await expect(cross.getByTestId("colour-line")).toHaveCount(2);
+    await expect(cross.getByTestId("key-preview")).toContainText("DMC 310 + 321");
+    await expect(part.locator('[data-state="Already in the key"]').getByRole("button", { name: "Все одно додати" })).toBeVisible();
   });
 });
