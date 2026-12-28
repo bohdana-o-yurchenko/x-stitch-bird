@@ -21,7 +21,7 @@ export function HeaderView({ bar, place, signedIn, transform, saveNow, panelTogg
   const tools = (
     <div className={s.toolGroup} data-toolgroup>
       <ToolBar />
-      <span className={s.sep} />
+      <span className={s.sep} data-tight={9} />
       <Menu className={buttonClass({ variant: "bare" })} name={label} label={<>{label.replace(" ▾", "")}<Icon name="down" size="sm" /></>} items={transform} />
     </div>
   );
