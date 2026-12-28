@@ -69,7 +69,7 @@ export function NewProjectAboutView({ makers, picture, fabricPicker, picked, att
         </Field>
         <div className={shared.npPair}>
           <Field label={t("maker")}>
-            <BrandField what="maker" brands={makers} placeholder={t("makerExample")} value={maker} onChange={setMaker} testId="new-project-maker" />
+            <BrandField what="maker" brands={makers} placeholder={t(manual ? "makerExampleShort" : "makerExample")} value={maker} onChange={setMaker} testId="new-project-maker" />
           </Field>
           {manual && (
             <Field label={t("stitchesLabel")}>

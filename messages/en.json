@@ -2737,6 +2737,7 @@
     "noMaker": "No manufacturer",
     "maker": "Manufacturer",
     "makerExample": "E.g. Dimensions, Чарівна Мить",
+    "makerExampleShort": "E.g. Dimensions",
     "addMaker": "+ manufacturer",
     "aboutProject": "About the project",
     "allFromKit": "All from the kit.",

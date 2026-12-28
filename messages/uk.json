@@ -2737,6 +2737,7 @@
     "noMaker": "Без виробника",
     "maker": "Виробник",
     "makerExample": "Напр.: Dimensions, Чарівна мить",
+    "makerExampleShort": "Напр.: Dimensions",
     "addMaker": "+ виробник",
     "aboutProject": "Про проєкт",
     "allFromKit": "Усе з набору.",
