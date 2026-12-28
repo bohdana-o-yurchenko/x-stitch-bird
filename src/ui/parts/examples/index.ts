@@ -57,6 +57,7 @@ import { ProjectLineExample } from "./ProjectLine";
 import { QuickFiltersExample } from "./QuickFilters";
 import { ReadinessStripExample } from "./ReadinessStrip";
 import { SheetExample } from "./Sheet";
+import { ShortcutsExample } from "./Shortcuts";
 import { SidePanelExample } from "./SidePanel";
 import { SourceChipExample } from "./SourceChip";
 import { SourcePickExample } from "./SourcePick";
@@ -77,6 +78,7 @@ import { TextFieldExample } from "./TextField";
 import { ThemePickExample } from "./ThemePick";
 import { TileExample } from "./Tile";
 import { ToastExample } from "./Toast";
+import { ToolBarExample } from "./ToolBar";
 import { TooltipExample } from "./Tooltip";
 import { TopBarExample } from "./TopBar";
 import { TopCardExample } from "./TopCard";
@@ -144,6 +146,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   QuickFilters: QuickFiltersExample,
   ReadinessStrip: ReadinessStripExample,
   Sheet: SheetExample,
+  Shortcuts: ShortcutsExample,
   SidePanel: SidePanelExample,
   SourceChip: SourceChipExample,
   SourcePick: SourcePickExample,
@@ -164,6 +167,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   ThemePick: ThemePickExample,
   Tile: TileExample,
   Toast: ToastExample,
+  ToolBar: ToolBarExample,
   Tooltip: TooltipExample,
   TopBar: TopBarExample,
   TopCard: TopCardExample,
