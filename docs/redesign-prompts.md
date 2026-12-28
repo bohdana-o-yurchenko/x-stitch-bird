@@ -200,29 +200,8 @@ Do phase 4 of docs/redesign-prompts.md
 ```
 Stopped halfway, or its context is full: a new session with the same line goes on from the **Done** column below.
 
-**The lane prompt**, for one agent and one task. The keeper fills in < >.
-```text
-You build task <A1> of lane <A> of the redesign, in <folder>, on branch redesign-<a>, E2E_PORT=<port>. Read "Every step" in docs/redesign-prompts.md, then your task there, then the rows of
-docs/redesign-inventory.md that name your boards.
-1. List what is on each board: every control, state, text, and what opens from where. Beside each: its shared part, and the hook that gives its data today, or "missing".
-   Then the other way: what today's screen does and the board lacks. Missing logic that isn't in §5, or something that would be lost: into the report, and don't guess.
-2. Write e2e tests of what is new or different, in your lane's spec files. Run them: they must fail for the right reason. Commit them alone.
-3. Build the view from the shared parts. The page's CSS holds places only: grid, margins, widths. Hooks change only where your task says.
-   Never edit ui/kit, ui/common, globals.css or another lane's folder. A part lacks something: stop there, say what and on which board, go on with the rest.
-4. Every state of the inventory row: waiting, empty, error, read-only, signed out, long texts, many items, offline.
-5. Pictures at 1440, 1240, 920 and 720 px, 937 light and 550 dark. Lay them beside the board's picture, list every difference, fix it or say why it stays.
-6. pnpm check, your lane's specs and layout.spec with --workers=2. Commit. Report. Don't merge.
-How to work:
-- Everything you change is inside <folder>, by absolute paths. The main folder is read only, but for docs/redesign-pictures/phase4/<A1>/ (your pictures, <board>-<light|dark>-<width>.png, and
-  notes.md: what differs from the canvas and why). Never `git stash`, `git checkout` of another branch, push or merge.
-- The pictures come from tests/e2e/pictures-<a1>.spec.ts, skipped without REDESIGN_PICTURES=1, committed: the keeper takes them again. Its data is as near to the board's as it can be, in Ukrainian.
-- Every e2e run builds the app itself (15 s) on your port: one run at a time in your folder, with the spec's full path (tests/e2e/x.spec.ts: a short word also matches the folder's name and runs everything) and --project=desktop. All of
-  e2e is the keeper's. While you build, run the tests you work on (-g); all of your lane's
-  once at the end. Types, lint and unit tests don't depend on each other: start them side by side. Nothing waits by a fixed sleep.
-- Texts: change or add keys in place, in the namespace of your page, no reordering: other lanes edit the same two files. Baselines: make your own again, only downwards.
-- A test that must change because the design drops something: name the test, the line of the design that drops it, and what checks the behaviour now. Otherwise the test stays and the page is fixed.
-- Report: also the parts you lacked, and each behaviour of today that you could not place. "Not checked" where it wasn't.
-```
+**The lane prompt** is in two parts since 2026-12-28: the rules, the same for every agent, in `.claude/agents/redesign-lane.md`; the facts of one stage in
+[redesign-briefs.md](redesign-briefs.md). The first agents each looked all of it up themselves and kept it in their context to the end: 9–35 million tokens read for one task.
 
 **The keeper's prompt** (what "Do phase 4" means)
 ```text
@@ -233,9 +212,11 @@ Order: a lane starts when one of the 4 places is free and what it needs is merge
   First A, C, D, E. Then G, I (I1, I2), and as soon as they can: B after A (both in ui/projects), F after B (its ShareCard), H after E. I3 is the very last.
 A lane:
 - git worktree add .claude/worktrees/redesign-<b> -b redesign-<b> redesign; pnpm install --frozen-lockfile there; its port from the table.
-- A new agent per task, with the lane prompt filled in. It works in that folder and reads the canvas in the main one by its full path. Tasks of one lane go one after another, lanes side by side.
+- Write the brief first (redesign-briefs.md): files, boards and which pieces, what is built already, what is drawn, the specs. A large task is two stages: tests and build; states, pictures, all specs.
+- A new `redesign-lane` agent per stage (not known in this session: `general-purpose`, sonnet, told to read that file first), its prompt "Do stage <X> of docs/redesign-briefs.md: read only that section."
+  Never go on with an old agent whose context is full. Stages of one lane go one after another, lanes side by side.
 - Read each report and the diff, above all of the tests: a weakened or deleted test goes back. Look at its pictures beside the board yourself; what differs without a reason goes back.
-- There was no pilot: read the first reports with most care. What was asked, missed or done twice: correct the lane prompt here, so that every next agent has it.
+- There was no pilot: read the first reports with most care. What was asked, missed or done twice: correct redesign-lane.md, so that every next agent has it.
 - A part lacks something: check the canvas, add it to the part on redesign with its state on /dev/parts and its test, merge redesign into the lanes, tell the agent to go on.
 - Two rounds failed: build that task yourself.
 - A question only the person can answer: collect them, ask together, with your suggestion. Meanwhile the other work goes on.
@@ -250,18 +231,18 @@ person its path and the address to see the app itself, and stop. What they name 
 
 | Task | Boards | What, and what to mind | Port | Done |
 |---|---|---|---|---|
-| **A1** Projects | S1-projects-web, -web-parts, -web-drag | Focus, groups, search, views, row, tile, ⋯, three in focus already. L2, L5. The row of statuses (`status-rail`) and the queue card (`queue-intro`) go; dragging and moving by keys stay | 3210 | |
+| **A1** Projects | S1-projects-web, -web-parts, -web-drag | Focus, groups, search, views, row, tile, ⋯, three in focus already. L2, L5. The row of statuses (`status-rail`) and the queue card (`queue-intro`) go; dragging and moving by keys stay | 3210 | 2026-12-28, cfdb013 |
 | **A2** New project | S1-new-web-parts, -web-dark | Three steps, every field of today. L8 | 3210 | |
 | **B1** A project's page | S2-project-web, -web-dark, -web-parts, -web-diary, -web-kitted, -web-themes | The panel, progress, materials, diary, files. Own parts: DayRow, FileCard. L2, L7. Without a pattern it must work as well | 3211 | |
 | **B2** Its dialogs | S2-project-web-dialogs | Days, base, replace, change colours, from the stash, prices, delete | 3211 | |
 | **B3** Finished, and the picture | S2-finish-web-parts, S4-celebrate-web | ShareCard is drawn in `render/share/`, not React; `shareDrawing.spec` pictures change once, after the person's yes at the end of the phase. L13, L14 | 3211 | |
-| **C1** Floss | S3-floss-web, -web-dark | Gallery, filters, brands, the colour's panel. A long list stays drawn in part (`useWindowed`) | 3212 | |
+| **C1** Floss | S3-floss-web, -web-dark | Gallery, filters, brands, the colour's panel. A long list stays drawn in part (`useWindowed`) | 3212 | 2026-12-28, ce3ba93 |
 | **C2** Stash and orders | S3-stash-web-parts | Rows with AmountKnob instead of − / +, Ordering. L6, L19. Press, slide, "…", keys: each does the same thing | 3212 | |
 | **C3** Beads, fabrics | S3-beads-web, S3-fabrics-web | The same page with other data: no copies of C1 | 3212 | |
 | **C4** Their dialogs | S3-stash-web-dialogs | Sets, own colour, own fabric, brand, the stash's file, pick a fabric | 3212 | |
 | **C5** Stitches | S6-stitches-web, -web-dark, -web-parts | Tiles with SpecialDiagram, the panel | 3212 | |
-| **D1** Account, guards | S5-account-web, -web-dark, -web-parts | Own parts: AccountPanel, PlanCard. Sign in first, not for you, not found, offline. L12, L18 | 3213 | |
-| **D2** Sign-in and account messages | S5-signin-web-parts | Email, code, Google, session over, delete the account, no room, what's new | 3213 | |
+| **D1** Account, guards | S5-account-web, -web-dark, -web-parts | Own parts: AccountPanel, PlanCard. Sign in first, not for you, not found, offline. L12, L18 | 3213 | 2026-12-28, b767368 |
+| **D2** Sign-in and account messages | S5-signin-web-parts | Email, code, Google, session over, delete the account, no room, what's new | 3213 | 2026-12-28, ca61e5a |
 | **D3** Sync | S5-sync-web-parts | Every state of the sign and the panel, a conflict with its time and Undo (L9), this device | 3213 | |
 | **E1** The editor's bars | P-editor-laptop, S8-editor-dark, -states, -menus, -themes, S8-stage-web, S8-status-web, S8-hints-web | Own parts: ToolBar, Shortcuts. L17. **The chart is instant and its colours don't change.** Only the view glides, when a button moved it (`--dur-chart`), and a ring closes in on the cell one is taken to (redesign-style.md §1.7). Shortcuts as today | 3214 | |
 | **E2** The side panel | S8-side-key, -info, -material, -refs, -short | Own part: NowTool. L15: the hidden reference window, Undo of a deleted one, Redo of its marks; the new field is agreed, as §5 says it | 3214 | |
