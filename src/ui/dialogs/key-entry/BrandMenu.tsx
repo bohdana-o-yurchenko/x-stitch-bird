@@ -6,14 +6,16 @@ import { BrandField } from "../../common/BrandField";
 import { NAME } from "@/core/text/limits";
 import { useBrandLabel } from "../../threads/brandLabel";
 import s from "./keyForm.module.css";
-import { Button, IconButton, PickList, Popover } from "../../kit";
+import { Button, IconButton, PickList, Popover, cx } from "../../kit";
 
 /**
  * The brand beside the search: a press opens the design's brands — one the key doesn't use can be taken out — and a
  * field to add another, from the list or typed new (SPEC §15.31).
  */
-export function BrandMenu({ brand, brands, otherBrands, onPick, onAdd, onRemove }: {
+export function BrandMenu({ brand, brands, otherBrands, example, onPick, onAdd, onRemove }: {
   brand: string;
+  /** A brand to type, as an example. */
+  example: string;
   brands: readonly { brand: string; inKey: boolean; removable: boolean }[];
   otherBrands: readonly string[];
   onPick: (brand: string) => void;
@@ -48,8 +50,8 @@ export function BrandMenu({ brand, brands, otherBrands, onPick, onAdd, onRemove 
             sub: b.inKey ? t("inKey") : undefined,
             tools: b.removable ? <IconButton icon="x" size="sm" variant="quiet" label={t("removeBrand", { brand: b.brand })} onClick={() => onRemove(b.brand)} /> : undefined,
           }))} />
-        <span className={s.popNote}>{t("addBrandTitle")}</span>
-        <BrandField label={t("addBrandTitle")} value={typed} onChange={setTyped} onPick={add} brands={otherBrands} maxLength={NAME}
+        <span className={cx(s.popNote, s.popLine)}>{t("addBrandTitle")}</span>
+        <BrandField label={t("addBrandTitle")} placeholder={example} value={typed} onChange={setTyped} onPick={add} brands={otherBrands} maxLength={NAME}
           onKeyDown={(e) => {
             if (e.key !== "Enter") return;
             e.preventDefault();

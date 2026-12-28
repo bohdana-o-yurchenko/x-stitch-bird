@@ -56,7 +56,7 @@ export const keyLabelData = (p: Pattern, e: KeyEntry): LabelData => {
   return special ? { ...d, special } : d;
 };
 
-export function formatLabel(d: LabelData, t: Translate): { title: string; sub: string } {
+export function formatLabel(d: LabelData, t: Translate, join = " · "): { title: string; sub: string } {
   const title = d.blend ? t("label.blendTitle", { code: d.title }) : d.title;
   const strands = d.strands ? t("label.strands", { n: d.strands }) : null;
   const stitch = d.stitch ? t(`stitches.${d.stitch}`) : null;
@@ -80,5 +80,5 @@ export function formatLabel(d: LabelData, t: Translate): { title: string; sub: s
     default:
       parts.push(d.blend ? null : strands, stitch);
   }
-  return { title, sub: parts.filter(Boolean).join(" · ") };
+  return { title, sub: parts.filter(Boolean).join(join) };
 }

@@ -17,7 +17,7 @@ import s from "./keyForm.module.css";
  * The form for one's own takes the whole of the key form (`data-own-view`, keyForm.module.css).
  */
 export function KeyColourPickerView({ kind, selected, single, brand, brands, inOrganizer, otherBrands, items, list, query, setQuery, sort, toggleSort, series, setSeries, seriesList, builtIn, showBrand, addBrand, removeBrand, pick, pickTop, addOwn, editOwn, copy, full, form, autoFocus }: KeyColourPickerVM & { autoFocus?: boolean }) {
-  const t = useTranslations("picker");
+  const t = useTranslations("picker"), t2 = useTranslations("threadForm");
   const label = useBrandLabel();
   const bead = kind === "bead";
   // one brand (or the organizer, always alone): only the search, which names it
@@ -27,7 +27,7 @@ export function KeyColourPickerView({ kind, selected, single, brand, brands, inO
   const canAdd = !single || inOrganizer;
   const ownName = inOrganizer ? t("addNumber") : t(bead ? "ownBead" : "ownThread");
   const threadForm = form.mode !== "closed" && (
-    <div data-guide="own-colour">
+    <div className={s.own} data-guide="own-colour">
       <ThreadForm
         key={form.key}
         kind={kind}
@@ -45,7 +45,7 @@ export function KeyColourPickerView({ kind, selected, single, brand, brands, inO
   if (full) {
     return (
       <div className={s.picker} data-own-view>
-        <Button size="sm" icon="back" className={s.back} testId="own-back" onClick={form.close}>{ownName}</Button>
+        <Button variant="bare" size="sm" icon="back" className={s.back} testId="own-back" onClick={form.close}>{ownName}</Button>
         {threadForm}
       </div>
     );
@@ -57,7 +57,7 @@ export function KeyColourPickerView({ kind, selected, single, brand, brands, inO
           onKeyDown={(e) => {
             if (e.key === "Enter" && pickTop()) e.preventDefault();
           }} />
-        {!alone && <BrandMenu brand={brand} brands={brands} otherBrands={otherBrands} onPick={showBrand} onAdd={addBrand} onRemove={removeBrand} />}
+        {!alone && <BrandMenu example={t2(bead ? "brandBeadExample" : "brandExample")} brand={brand} brands={brands} otherBrands={otherBrands} onPick={showBrand} onAdd={addBrand} onRemove={removeBrand} />}
         {canAdd && (
           <Button size="sm" title={inOrganizer ? t("addNumber") : t(bead ? "customBead" : "customThread")} aria-label={inOrganizer ? t("addNumber") : t(bead ? "customBead" : "customThread")} onClick={addOwn}>
             {t(inOrganizer ? "numberShort" : bead ? "ownBeadShort" : "ownShort")}

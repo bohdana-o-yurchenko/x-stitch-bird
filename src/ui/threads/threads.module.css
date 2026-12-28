@@ -72,23 +72,6 @@
   align-self: stretch;
 }
 
-/* your own thread or bead, typed in the key form's picker */
-.formRow {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-3);
-}
-.formButtons {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-}
-/* the design's one brand, shown, not chosen */
-.fixedBrand {
-  color: var(--ink);
-  font: var(--type-name);
-}
-
 /* a low window: the lines under the names go, so the New dialog still fits without scrolling (SPEC §15.67) */
 @media (max-height: 760px) {
   .kinds {

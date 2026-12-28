@@ -106,7 +106,7 @@ export function KeyEntryView({
 
         <div className={s.colour}>
           <div className={s.colourHead}>
-            <span className={s.quiet}>{t("colour")}</span>
+            <span className={s.groupName}>{t("colour")}</span>
             {kind.fields.includes("blend") && (
               <Tabs size="sm" mode="pressed" value={d.mode} onChange={setMode} options={[{ value: "single", label: t("single") }, { value: "blend", label: t("blend") }]} />
             )}
@@ -134,7 +134,7 @@ export function KeyEntryView({
         <Card block className={s.settings}>
           {hasStitch && (
             <Arrive way={way}>
-              <Choice group label={t("stitch")} className={s.set}>
+              <Choice group head label={t("stitch")} className={s.set}>
                 <KeyOpts label={t("stitch")} testId="stitch-type" value={d.st} onPick={(st) => update({ st })}
                   options={stitchChoices.map((id) => ({ id, name: `${tr(`stitches.${id}Name`)} · ${tr(`stitches.${id}Sub`)}`, face: picture(sample(d.t === "combo" ? "combo" : "thread", id, floss, bead, shape)) }))} />
                 <span className={s.chosenName}>{stitchName(d.st)}</span>
@@ -143,14 +143,14 @@ export function KeyEntryView({
           )}
           {hasWraps && (
             <Arrive way={way}>
-              <Choice group label={t("wraps")} className={s.set}>
+              <Choice group head label={t("wraps")} className={s.set}>
                 <Tabs size="sm" label={t("wraps")} value={d.wraps} onChange={(v) => update({ wraps: v })} options={[1, 2, 3].map((n) => ({ value: n, label: String(n) }))} />
               </Choice>
             </Arrive>
           )}
           {d.t === "bead" && (
             <Arrive way={way}>
-              <Choice group label={t("placement")} className={s.set}>
+              <Choice group head label={t("placement")} className={s.set}>
                 <KeyOpts label={t("placement")} testId="bead-placement" value={d.st === "point" ? "point" : "full"} onPick={(st) => update({ st })}
                   options={(["full", "point"] as const).map((id) => ({ id, name: id === "point" ? `${tr("stitches.pointName")} · ${tr("stitches.pointSub")}` : t("placementCell"), face: picture(sample("bead", id, floss, bead, shape)) }))} />
                 <span className={s.chosenName}>{d.st === "point" ? tr("stitches.pointName") : t("placementCell")}</span>

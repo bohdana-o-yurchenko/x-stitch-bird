@@ -147,8 +147,8 @@ test.describe("the editor's pickers", () => {
     await tf.getByLabel("Code").fill("2335");
     await tf.getByLabel("Name").fill("Raspberry");
     // typed: with the # or without, taken once it is a whole colour
-    await tf.getByRole("textbox", { name: "Hex code" }).fill("9c3a55");
-    await expect(tf.getByLabel("Colour", { exact: true })).toHaveValue("#9c3a55");
+    await tf.getByRole("textbox", { name: "#hex" }).fill("9c3a55");
+    await expect(tf.locator("input[type='color']")).toHaveValue("#9c3a55");
     await expect(tf.getByTestId("own-preview")).toContainText("DMC 2335");
     await expect(tf.getByTestId("own-preview")).toContainText("Raspberry");
     await tf.getByRole("button", { name: "Add", exact: true }).click();
