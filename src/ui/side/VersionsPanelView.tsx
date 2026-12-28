@@ -23,7 +23,7 @@ function byDay(list: SnapshotSummary[]): SnapshotSummary[][] {
   return days;
 }
 
-export function VersionsPanelView({ snaps, restore }: VersionsPanelVM) {
+export function VersionsPanelView({ snaps, failed, retry, restore }: VersionsPanelVM) {
   const f = useFormat();
   const t = useTranslations();
   const day = (time: number) => (f.isToday(time) ? t("snapshots.today") : f.isToday(time, yesterday()) ? t("snapshots.yesterday") : f.date(time, "day"));
@@ -33,7 +33,7 @@ export function VersionsPanelView({ snaps, restore }: VersionsPanelVM) {
         <TimeSpent />
         <p className={s.note}>{t("dialogs.versionsHint")}</p>
       </Group>
-      <Async data={snaps} waiting={<Waiting size="sm" height={168} />}
+      <Async data={snaps} failed={failed} onRetry={retry} errorTitle={t("dialogs.historyFailed")} waiting={<Waiting size="sm" height={168} />}
         isEmpty={(l) => !l.length} empty={<Placeholder size="sm" title={t("dialogs.noHistory")} />}>
         {(snaps) => byDay(snaps).map((list) => (
           <Group key={list[0]!.time} title={day(list[0]!.time)}>

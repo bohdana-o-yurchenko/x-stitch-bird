@@ -420,6 +420,7 @@
     "fabric": "Fabric",
     "newHintSignedOut": "Without signing in you work on one design at a time: if the open one has work in it, you’ll be asked how to keep it first.",
     "create": "Create",
+    "historyFailed": "The versions couldn’t be read",
     "noHistory": "No snapshots yet.",
     "restore": "Restore",
     "saveToFileTitle": "Save to file",

@@ -89,3 +89,38 @@ Folder `MAIN/.claude/worktrees/redesign-g`, branch `redesign-g`, port 3216.
 - Boards: `P-designs-laptop`; of `S6-designs-web-parts` (6 pieces) those with MD02–MD06 (menu and dialogs).
 - Code, `src/ui/home/`: `HomeApp`, `HomeView`, `DesignCard`, `DesignMenu`, `useHomePage`, `useDesignMenu`, `dialogs/`, `home.module.css`. Sibling: `src/ui/projects/ProjectGroupsView.tsx` and `ProjectsApp.tsx`: the same page with projects.
 - Drawn: three last worked on in focus (`TopCards`; L4 is built, the list holds them too), the list's head with search, order, Галерея / Список, + Новий; groups that fold; it opens on the list. "Лише в цьому браузері" is one line over the list with its button, and red under each design. ⋯: "Відкрити" first, "Видалити…" last. The delete dialog offers the .xbird first; after it Undo. Spec: `home`.
+
+---
+
+**Round 4, side by side:** B2, C4, G2 (*page*), E3a (*logic*). **Then:** B3a (*logic*), C5 (*page*), E3b (*logic*): their briefs are written when round 4 is checked. B2 starts from B1 merged. G2 goes on in the folder of G1.
+
+## B2 · A project's dialogs (page)
+Folder `MAIN/.claude/worktrees/redesign-b`, branch `redesign-b`, port 3211.
+- Board: `S2-project-web-dialogs` (10 pieces). PJ17 (sharing) is B3's; the menus of PJ08, PJ09, PJ13 are done in B1b: only compare.
+- Code, `src/ui/projects/`: `LogDialogView`, `DaysDialogView` (PJ04, PJ05), `SubDialog` (PJ11), `LeftoversDialog`, the dialogs of `MaterialsView` and `FabricCardView` (PJ09, PJ10, PJ12), `LinkDesignDialog`, `FocusFullDialog`; `src/ui/prices/PricesView` (PJ16). Sibling: `NewProjectAboutView`.
+- Built already: `Modal` (widths 400 / 520 / 640 / 820 / 960), `common/DateField`, `common/ColourPickList`, `common/AmountRow`, `common/FabricPicker`, `MatchMeter`. The dialogs' ways of saving stay.
+- Drawn: a wrong or empty answer is said in the dialog, the main button off; while saving the button spins. Several days: how many days and crosses it makes, and which are left as they are.
+- Spec: `projectDays`, `colourSwap`, `prices`, `projects`.
+
+## C4 · The materials' dialogs (page)
+Folder `MAIN/.claude/worktrees/redesign-c`, branch `redesign-c`, port 3212.
+- Board: `S3-stash-web-dialogs` (8 pieces). MT06, MT07 are done: only compare.
+- Code: `src/ui/threads/` `PresetsView`, `PatternUsesForm` (MT03; the editor's Materials section shows it too), `ThreadDialogView`, `ThreadForm` (MT09), `ColourDialogsSection` (MT11); `src/ui/fabrics/` `FabricDialogView` (MT10), `FabricPickDialog` (MT08); `src/ui/stash/StashFileView` (MT12). Sibling: `src/ui/stash/StockRowView.tsx` (a small dialog).
+- Built already: `common/BrandField`, `common/FabricPicker`, `Check tile`, `Choice`. What a file couldn't be read says row by row, as today.
+- Spec: `ownColours`, `pickers`, `stashFile`, `materials`, `keyPicker`.
+
+## G2 · App check (page)
+Folder `MAIN/.claude/worktrees/redesign-g`, branch `redesign-g`, port 3216.
+- Boards: `S6-check-web-marks` first (the whole page), then `S6-check-web-parts` (4 pieces).
+- Code: `src/ui/readerCheck/` whole (`CheckView`, `CheckChart`, `CheckList`, `CheckResults`, `check.module.css`). Sibling: `src/ui/threads/MaterialsPage.tsx` (a panel on each side).
+- By hand on purpose: the chart and the steps. `common/Zoom` for its size; kit `Tabs look="page"`. The chart's colours and numbers don't change: they are the test.
+- Drawn: the steps stand open until something is marked, then behind "?". Signed out: one check a file, with "Увійдіть".
+- Spec: `readerCheck`.
+
+## E3a · The key form: tests and build (logic)
+Folder `MAIN/.claude/worktrees/redesign-e`, branch `redesign-e`, port 3214. The hardest task: two rounds failed, the keeper builds it.
+- Boards: `P-key-kinds` (3 pieces) first, then `S8-key-more` (4). `S8-key-draw` and `SpecialEditor` are E3b's.
+- Code, `src/ui/dialogs/key-entry/` (88 KB): `KeyEntryForm`, `KeyEntryView`, `useKeyEntryForm`, `KeyColourPickerView`, `useKeyColourPicker`, `SymbolPicker`, `LineInkPicker`, `IconChoice`; the rules are in `src/core/pattern/keyEntryDraft.ts`. Own parts: `KeyForm`, `SymbolPick`.
+- L16 (redesign-decisions.md, 26 Dec, lines 389–402): search first and focused, when the form opens and when another kind or thread is being chosen; a pattern with one brand has only the search, which names the brand, and no + of one's own, but Duplicate stays; the numbered organizer keeps "+ Номер". A symbol pressed in the short row stays in its place and the ring goes to it; one taken from "Усі…" comes first. "Усі…" is one dialog over its row: a press picks and closes.
+- It stands in the side panel, not in a dialog; its look is E2a's: names over groups, `Choice` lines, the main button last.
+- What an entry is saved as doesn't change: first a test of it for each kind (cross, blend, backstitch, knot, bead, bead + floss, special), green on today's form. Spec: `keyForm`, `keyPicker`, `editor`.

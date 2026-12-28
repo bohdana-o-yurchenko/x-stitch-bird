@@ -112,14 +112,15 @@ export class SnapshotService {
     await repo.removeMany([...remove].map((t) => [projectId, t]));
   }
 
+  /** The open pattern's versions, newest first; fails when they can't be read. */
   list(): Promise<SnapshotSummary[]> {
-    return this.ed.persistence.snapshots.list(this.ed.doc.id).catch(() => []);
+    return this.ed.persistence.snapshots.list(this.ed.doc.id);
   }
 
   /** The open pattern's versions for a .xbird file, oldest first (thumbnails are redrawn on import). */
   async exportFile(): Promise<FileVersion[]> {
     const repo = this.ed.persistence.snapshots, id = this.ed.doc.id;
-    const list = await this.list();
+    const list = await this.list().catch(() => []); // the file is made without them
     const full = await Promise.all(list.map((s) => repo.get(id, s.time).catch(() => null)));
     return full
       .flatMap((s) => {

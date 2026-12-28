@@ -102,6 +102,25 @@ test("Versions brings back the pattern as it was before a risky change", async (
   await expect(page.getByTestId("totals")).toContainText("451 full");
 });
 
+test("versions that can't be read are said, with Try again", async ({ page }) => {
+  await page.evaluate(() => {
+    const w = window as unknown as { broken: boolean };
+    w.broken = true;
+    const getAll = IDBObjectStore.prototype.getAll;
+    IDBObjectStore.prototype.getAll = function (this: IDBObjectStore, ...args: Parameters<typeof getAll>) {
+      if (this.name === "snaps" && w.broken) throw new Error("broken");
+      return getAll.apply(this, args);
+    };
+  });
+  await page.getByTestId("rail-versions").click();
+  const panel = page.getByTestId("versions-panel");
+  await expect(panel).toContainText("The versions couldn’t be read");
+  await page.evaluate(() => void ((window as unknown as { broken: boolean }).broken = false));
+  await panel.getByRole("button", { name: "Try again" }).click();
+  await expect(panel).not.toContainText("couldn’t be read");
+  await expect(panel).toContainText("No snapshots yet.");
+});
+
 test("Versions reads its list once editing pauses, not on every stroke; a new version still appears by itself", async ({ page }) => {
   await page.getByTestId("rail-versions").click();
   const panel = page.getByTestId("versions-panel");
