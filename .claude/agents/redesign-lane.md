@@ -13,7 +13,8 @@ Every turn sends your whole context again, so what you read early is paid for in
 - Code: `grep -n` first, then `sed -n` of the lines you need. Of a shared part read only its props (the `interface` / `type` at its top) and, if that isn't enough, its file in `src/ui/parts/examples/`. Whole files only when you are about to change them. Nothing twice.
 - Canvas source: `grep` for the text or the class you need, never the whole file. The picture's pieces are enough to begin.
 - Pictures: each board piece once. Your own, never one by one: `node scripts/redesign-sheet.mjs <out.png> <height> <files…>` puts many on one sheet. One full-size look at 1440 light beside the board, one sheet for the rest, one more round after fixing: about 12 images in all.
-- Output of builds, checks and tests goes to a file in your scratchpad; print `tail -15`, or `grep` the failures.
+- The scratchpad is shared with the agents beside you: keep your files in a folder of your own there, named after your stage.
+- Output of builds, checks and tests goes to a file there; print `tail -15`, or `grep` the failures.
 - Several calls that don't depend on each other go in one turn; several edits of a file in one go. No turn only to say what comes next.
 - After about 40 turns, or when the stage is done: commit, hand back. A fresh agent goes on cheaper than you with a full context.
 
