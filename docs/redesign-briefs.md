@@ -181,3 +181,41 @@ Folder `MAIN/.claude/worktrees/redesign-f`, branch `redesign-f` (B3a and F1 are 
 - What doesn't fit is `dropped` and said under its tick, off, as a project's (the board's year square shows such ticks on: a slip).
 - Fills once: the year's months from the bottom, January first, 280 ms each, 38 ms apart; a month's days with crosses from the 1st, 240 ms each, 70 ms apart; the rest is there from the start. `elapsedNow` in `useShare.ts` lets only a project fill: let all, each with its own end. Saved is always whole; less motion: whole at once.
 - `shareDrawing.spec` compares pictures: a project's must stay as it is on `redesign`, a month's, a year's and all time's will differ and aren't recorded again. Tests first: a year fills once and is saved whole; a month too; what doesn't fit in a square year says so. Spec: `shareDrawing`, `stats`. Pictures: story and square of each, light, 1440, and one with little to show, into `phase4/F2/`.
+
+---
+
+**Round 6, side by side:** E4, I1, I2, H1a (all *page*). **Then:** H1b, H2 (*logic*: their briefs are written when round 6 is checked), and I3 the very last. New worktrees (H, I): from `redesign`, `pnpm install --frozen-lockfile`.
+
+## E4 · Tips and the guide (page)
+Folder `MAIN/.claude/worktrees/redesign-e`, branch `redesign-e` (first `git merge --ff-only redesign`), port 3214.
+- Board: `S8-tips-web` (2 pieces: AP15 the tip of the day, AP16 the guide).
+- Code: `src/ui/tips/` (`TipCardView`, `tips.module.css`), `src/ui/guide/` (`GuideTourView`, `guide.module.css`, `CARD_W`). The hooks (`useTipOfTheDay`, `useGuide`, `useFirstTours`) and where the card stands stay.
+- Drawn: a tinted round sign beside the title, as a `Modal`'s; "Крок 4 з 12" in the accent colour over the title; "Пропустити" a `soft` button at the left, "Назад" and the main one at the right; the tip on a soft ground; a key as a small tag. "Показувати пораду щодня" is a `Check`; none left: "Зараз порад немає — ви знаєте все!". The ring round what is meant, and the shade with holes.
+- The shade's and the holes' colours are written out today: tokens or `color-mix` of them, seen in a dark look too. The first tours (`single`, "tipLabel") have the same card.
+- Spec: `editor` (`-g "tip|guide|tour"`), `readerCheck`, `motion`.
+
+## I1 · Help, support, privacy (page)
+Folder `MAIN/.claude/worktrees/redesign-i` (new), branch `redesign-i`, port 3218.
+- Boards: `S7-help-web` (4 pieces: @1-1 is enough), `S7-help-web-page`, `S7-help-web-parts` (3 pieces), `S7-support-web`, `S7-privacy-web` (@1-1).
+- Code: `src/ui/help/` `HelpPages`, `HelpSearch`, `HelpToc`, `help.module.css` (`content.*.ts` and `help.ts` are the texts: only read them); `src/ui/support/`; `src/ui/privacy/`; signed out at Start: `src/ui/nav/StartPage.tsx`. Sibling: `src/ui/account/AccountView.tsx`; panels `common/SidePanel` on both sides of a help page.
+- These pages are rendered on the server and read without an account: they stay so (a client part only where there is one today: search, contents).
+- Drawn: help's index has the pages' list at the left and two columns of grounds, a sign, a line of what it is about and its questions in each; a page: "Дизайн, 1 з 9" over its title, "На цій сторінці" at the right with the read question tinted, "Далі: …" at the end; what is found: the question, its page under it; nothing: "Написати нам". Support: the words on the chosen tint with the stork (`Bird`), what helps with ticks, the terms on a ground. Privacy: contents at the left, the first words on a tint.
+- **Every address stays**: `/help`, `/help/<page>`, every `#question` (the "?" of the app lead there), `/support`, `/privacy`; so do the page's `<title>` and description. A link to a question still scrolls to it under the bar.
+- Spec: `helpPlaces`, `siteLinks`, `layout`; unit `help.test`.
+
+## I2 · Usage and Access, the admin's (page)
+Folder `MAIN/.claude/worktrees/redesign-g`, branch `redesign-g` (first `git merge --ff-only redesign`), port 3216.
+- Boards: `S7-usage-web`, `S7-access-web`, `S7-admin-web-parts`.
+- Code: `src/ui/stats/` (`StatsView`, `stats.module.css`: the usage page, not My stats), `src/ui/admin/` (`AccessView`, `AccountRow`, `access.module.css`). The hooks stay; nothing about who may what, plans or roles changes.
+- Built already: `common/Figures look="grid"`, `Table` (stays here), `Tabs` / `Chip`, `common/DateField`, `common/SearchField`, `Meter split` or today's own bar in the last column, `Check`, `Placeholder size="sm"`.
+- Drawn: usage: the number of all on the chosen tint, three more beside it; the last column's head is its legend. Access: a row is two lines, the person at the left, plan, date and note, then roles and "Зберегти", which is off until something changed, spins while it saves, and says in red beside it when it wasn't saved.
+- Spec: `layout` (`-g stats`); `redesign.spec` has the screens "usage" and "access" with their made-up answers: take those for the picture. No spec tests Access today: write one test, a plan and a role changed and saved, and one that wasn't.
+
+## H1a · The dialogs of the grid and a new design (page)
+Folder `MAIN/.claude/worktrees/redesign-h` (new), branch `redesign-h`, port 3217.
+- Boards: `S9-new-web` (2 pieces), `S9-size-web`. `S9-files-web`, `S9-picture-web`, `S9-straighten-web` are H1b's.
+- Code, `src/ui/dialogs/`: `NewPatternView` (`newPattern.module.css`; its right half is `PatternUsesForm`, done in C4), `ReplaceKeyView` (`replaceKey.module.css`), `simple/` `ResizeDialog`, `ExtendCanvasDialog`, `MirrorFromCentreDialog`, `GoToCellDialog`, `DeleteEntryDialog`. Sibling: `src/ui/projects/SubDialog` (two lists beside each other), `common/AmountRow`.
+- Built already: `Modal` (400 / 520 / 640 / 820 / 960), `NumberField`, `Check tile` (the sets, the mirror's choices), `PickList`, `ConfirmDelete`, `Notice size="sm"`, `common/KeyRow` / `KeyIcon`.
+- Drawn: what is wrong is said under the field ("Такої клітинки немає в дизайні"), what gets cut or replaced in a `Notice`; replacing: "Замінити" and "На" side by side with their counts, and what becomes what at the foot. The switches of stitches in a new design show the key's drawings (question 11: `PatternUsesForm`, shared with the editor's side panel: change it there, both get it).
+- What each does to the design doesn't change: size, anchor, undo. `NewPattern`, `MirrorFrom` "built" in `src/ui/parts.json` with an example each on `/dev/parts` (its test asks for one).
+- Spec: `dialogs`, `home` (`-g new`), `editor` (`-g "size|replace|mirror|cell"`), `materials` (what a design uses), `parts` (`-g "NewPattern|MirrorFrom"`).
