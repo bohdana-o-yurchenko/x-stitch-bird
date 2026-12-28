@@ -44,7 +44,8 @@ export interface AmountKnobProps {
   hex?: string;
   ink?: string;
   /** Exactly so much. */
-  onSet: (a: Amount) => void;
+  /** `typed`: a number written out, not slid to. */
+  onSet: (a: Amount, typed?: boolean) => void;
   /** One more, one less: a skein (a pack, 5 g), or a small step (1 m, 30 beads). */
   onStep: (by: 1 | -1, small: boolean) => void;
   /** A tap opens the buttons instead of adding one (touch), and whether they are open. */
@@ -130,7 +131,7 @@ export function AmountKnob({ kind, what, amount, pack, metres, hex, ink = "#fff"
     const read = readAmount(text, kind, { metres, pack });
     misread.current = !read;
     if (!read) return onUnread?.(t(`try_${kind}`));
-    if (read.whole !== amount.whole || read.part !== amount.part) onSet(read);
+    if (read.whole !== amount.whole || read.part !== amount.part) onSet(read, true);
   };
 
   const typing = typed ?? sample?.typing;

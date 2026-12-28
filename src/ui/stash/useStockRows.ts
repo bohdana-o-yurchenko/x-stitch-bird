@@ -51,7 +51,7 @@ export interface ColourLine {
     pack?: number;
     metres?: number;
     ink: string;
-    onSet: (a: Amount) => void;
+    onSet: (a: Amount, typed?: boolean) => void;
     /** A skein (a pack, 5 g); `small`: a metre, a bead, 30 beads. */
     onStep: (by: 1 | -1, small: boolean) => void;
   };
@@ -101,7 +101,7 @@ export function useColourStockRow({ entry, kind, items, stock, want }: { entry: 
     };
     const order = stepsFor(item, entry), size = item.what === "bead" && item.size && list.length > 1 ? item.size : "";
     const amount = amountOf(item, knobKind);
-    const onSet = (to: Amount) => {
+    const onSet = (to: Amount, typed = false) => {
       if (to.whole === amount.whole && to.part === amount.part) return;
       // the wholes first (nothing loose), then what is loose beside them; both at once is one change with one Undo
       const parts: ["whole" | "part", number][] = to.whole === amount.whole ? [["part", to.part]] : !to.part ? [["whole", to.whole]] : [["whole", to.whole], ["part", to.part]];
@@ -109,7 +109,12 @@ export function useColourStockRow({ entry, kind, items, stock, want }: { entry: 
       for (const [part, n] of parts) after = exactly(after, part, n, e).item;
       const what = (size && `${size}: `) + inWords(after);
       record(item.id, stored);
-      void run(() => (parts.length === 1 ? setExactly(item, parts[0]![0], parts[0]![1], e) : setBoth(item, to, e)), () => t("exactToast", { colour: label, what }));
+      // typed: that number whatever another device did meanwhile, which is then said as a conflict (B2); slid: as steps, both count
+      const put = async () => {
+        const undo = snapshot({ stash: [item.id] });
+        return (await stashStore.put(after)) ? undo : null;
+      };
+      void run(() => (typed ? put() : parts.length === 1 ? setExactly(item, parts[0]![0], parts[0]![1], e) : setBoth(item, to, e)), () => t("exactToast", { colour: label, what }));
     };
     const onStep = (by: 1 | -1, small: boolean) => {
       const k: StashStep = knobKind === "thread" ? (small ? "metre" : "skein") : !small ? (weighed ? "grams5" : "pack") : knobKind === "bead" && beadUnit(e) === "piece" ? "piece" : "scrap";
