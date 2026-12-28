@@ -29,8 +29,8 @@ describe("a picture cut into squares", () => {
     const many = squaresOf(picture((x, y) => (block(x, y, 2, 2, 24, 28) ? [(x % 6) * 40, (y % 5) * 50, 90] : CLOTH)))!;
     expect(new Set(many.join("").replace(/\./g, "")).size).toBe(5);
   });
-  it("behind a frame along the edges the cloth is what there is most of", () => {
-    const framed = squaresOf(picture((x, y) => (x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1 ? BLACK : block(x, y, 10, 10, 5, 5) ? RED : CLOTH)))!;
+  it("behind a patterned frame the cloth is what there is most of", () => {
+    const framed = squaresOf(picture((x, y) => (x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1 ? ((x + y) % 2 ? BLACK : YELLOW) : block(x, y, 10, 10, 5, 5) ? RED : CLOTH)))!;
     expect(framed[20]![20]).toBe(".");
     expect(framed[12]![12]).not.toBe(".");
   });

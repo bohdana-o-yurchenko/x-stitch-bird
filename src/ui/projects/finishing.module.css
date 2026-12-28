@@ -1,4 +1,4 @@
-/* Finishing a project: the celebration and the kit's leftovers */
+/* Finishing a project: the congratulations and the kit's leftovers */
 
 /* the kit's leftovers (SPEC §15.107): one row per colour, what's left */
 .finish {
@@ -6,96 +6,114 @@
   flex-direction: column;
   gap: 18px;
 }
-/* a project just finished (SPEC §15.91): over the page, confetti over everything */
-.celebrate {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
-  backdrop-filter: blur(3px);
-  animation: celebrateIn 0.25s ease-out;
+
+/* a project just finished (SPEC §15.91): the picture on its ground, the seal on the edge, the words under it */
+.celebrate.celebrate {
+  --pad: 0px;
+  max-width: 560px;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  text-align: center;
 }
-.confetti {
-  position: fixed;
+.top {
+  position: relative;
+  flex: none;
+  height: 314px;
+  padding-top: 28px;
+  /* the ground of this one page (the canvas's "--ground"): soft pools of the chosen's colour */
+  background:
+    radial-gradient(47% 92% at 1% 6%, var(--sel), transparent 80%),
+    radial-gradient(33% 84% at 104% 88%, var(--sel), transparent 80%),
+    color-mix(in oklab, var(--sel) 55%, var(--bg));
+}
+.bare {
+  height: 88px;
+}
+.picture {
+  position: relative;
+  display: block;
+  width: 200px;
+  margin: 0 auto;
+}
+/* while it is sewn the cloth stands where the picture is */
+.sewing img {
+  visibility: hidden;
+}
+.cloth {
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  pointer-events: none;
-  z-index: 1;
+  border-radius: var(--radius-lg);
 }
-.celebrateCard {
-  position: relative;
-  width: min(380px, 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 26px 24px 20px;
-  border: 1px solid var(--line2);
-  border-radius: 16px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  text-align: center;
-  animation: celebratePop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+.cloth[hidden] {
+  display: none;
 }
-.celebratePicture {
-  position: relative;
-  width: 168px;
-  aspect-ratio: 1;
-  margin-bottom: 6px;
-  border-radius: 12px;
-  border: 1px solid var(--line2);
-  background: var(--surface2);
-  overflow: hidden;
-}
-.celebratePicture img {
+.seal {
   position: absolute;
-  inset: 6%;
-  width: 88%;
-  height: 88%;
-  object-fit: contain;
+  left: 50%;
+  bottom: -28px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-left: -28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 0 5px var(--bg);
 }
-.celebrateCard h2 {
+.seal svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 2.4;
+}
+.unsealed {
+  visibility: hidden;
+}
+.words {
+  padding: 40px var(--space-5) calc(var(--space-5) + var(--safe-bottom));
+}
+.words h2 {
   margin: 0;
-  font-family: var(--font-serif), serif;
-  font-size: 30px;
+  font: var(--type-page);
+  letter-spacing: var(--track-page);
 }
-.celebrateName {
+.words p {
   margin: 0;
-  font-size: 15px;
 }
-.celebrateFacts {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
+.words .name {
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.words .facts {
+  margin-top: var(--space-5);
+}
+.words .span {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
   color: var(--muted);
-  font-size: 13px;
 }
-.celebrateButtons {
+.span svg {
+  color: var(--accent);
+}
+.buttons {
   display: flex;
-  gap: 8px;
-  margin-top: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: 32px;
 }
-@keyframes celebrateIn {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes celebratePop {
-  from {
-    opacity: 0;
-    transform: scale(0.85) translateY(10px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .celebrate,
-  .celebrateCard {
-    animation: none;
-  }
+/* the paper falls over everything and is in nobody's way */
+.rain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }

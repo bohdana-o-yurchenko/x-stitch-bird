@@ -318,6 +318,28 @@ const DIARY = [
   { id: "progress:wood0001:2026-12-01", project: ID, day: "2026-12-01", stitches: 120 },
   { id: "progress:wood0001:2026-12-02", project: ID, day: "2026-12-02", stitches: 80 },
 ];
+/** A kit's photo of the project's own: two blocks on plain cloth. Added offline, so it is on this device only. */
+async function addPhoto(page: Page, context: BrowserContext) {
+  await context.route("**/api/pictures/**", (r) => r.abort());
+  const png = await page.evaluate(() => {
+    const c = document.createElement("canvas"), g = c.getContext("2d")!;
+    [c.width, c.height] = [280, 350];
+    g.fillStyle = "#f0ebe1";
+    g.fillRect(0, 0, 280, 350);
+    g.fillStyle = "#141414";
+    g.fillRect(40, 40, 120, 120);
+    g.fillStyle = "#c81e32";
+    g.fillRect(160, 220, 70, 70);
+    return c.toDataURL().split(",")[1]!;
+  });
+  await context.setOffline(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByTitle("More for “Bird”").click();
+  await page.getByRole("menuitem", { name: "Add a photo" }).click();
+  await (await chooser).setFiles({ name: "kit.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+  await expect(page.locator("img[src^='blob:']").first()).toBeVisible({ timeout: 15_000 });
+}
 async function finish(page: Page) {
   await page.getByTestId("project-status").click();
   await page.getByRole("menuitemradio", { name: "Finished" }).click();
@@ -325,10 +347,11 @@ async function finish(page: Page) {
 }
 
 test("congratulations: the picture is sewn once more, a press goes to the end — the seal and the rain; then a press beside it closes", async ({ page, context }) => {
-  const { server } = await account(context, { projects: [project({ status: "active" })] });
+  const { server } = await account(context, { projects: [project({ status: "active", patternId: undefined })] });
   seed(server, "progress", DIARY);
   await page.goto(URL);
   await expect(page.getByTestId("progress-card")).toContainText("200");
+  await addPhoto(page, context);
   await finish(page);
   const dialog = page.getByTestId("celebration");
   await expect(dialog.getByTestId("celebrate-cloth")).toBeVisible();
@@ -358,8 +381,10 @@ test("congratulations: by itself it ends at the seal; with no picture there is o
 
 test("congratulations with less motion: the finished picture at once, no rain", async ({ page, context }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await account(context, { projects: [project({ status: "active" })] });
+  await account(context, { projects: [project({ status: "active", patternId: undefined })] });
   await page.goto(URL);
+  await expect(page.getByTestId("progress-card")).toBeVisible();
+  await addPhoto(page, context);
   await finish(page);
   const dialog = page.getByTestId("celebration");
   await expect(dialog.getByTestId("celebrate-picture").locator("img")).toBeVisible();
