@@ -28,22 +28,45 @@ audit :
 audit the sync and async model 
 the tips still do not get saved in my account. 
 i need to skip them every time open the app on new device even when i'm logged in. 
-need to write the full design for the web also. 
 
-define the repeating ui elements. create a lib of elements. 
-elevate the design for BOTH web and mobile. 
-
-aligh the code with the shared lib of componetns. 
-align the ui with new design. 
-
-audit the ui / core split once again. 
-
-
-ALSO show the change dialog NOT ONLY in the editor 
+ALSO show the change-log dialog NOT ONLY in the editor 
 
 right now the navigation is a mess
 i do not get autonavigated to the main page when i reload the landing when i logged in.it's not clear what are the exact faulty paths. but they are many 
 also need to do a proper navigation after log in. and display the change log on the my patterns and my projects pages 
+
+perform the libs check. mention all the libs in the notice 
+audit the security with some free tool 
+
+is canvas bg always of the same color? i think it shall change according to the theme as well (as well as the hover styles, and indicators as wll. all aligned with the theme )
+
+
+add footer to the landing (with the license etc)
+
+
+
+create a variation of the landing and icons with a blue tit. stock is ok, but tits better 
+perform one more check if the ui looks like an ai slop 
+
+find better floss colors for the themes??? the same colors, but better (darker, richer) shades in dmc palette 
+
+click around and add better animations 
+
+rework the doc parts page to add groupoing of the elesments, and make it more managable 
+
+render the actual component ??? with different options 
+
+
+we support a full blown api right now. i believe it's not needed now as we moved away from the online first model 
+it's now offline first 
+
+
+add some skills and imprve the structure / folders in the app 
+with another skill - reduce the number of docs and plan files. they are not needed 
+
+note: the reference window must also have a redo button (it only has undo )
+rework the navigation
+and rework the roles (release the stitcher publickly)
 
 
 ---
@@ -52,9 +75,6 @@ also need to do a proper navigation after log in. and display the change log on 
 
 Decided 2026-12-16, after v3.0.1. The bugs below **must** make it; the mobile view is the release's main feature.
 
-note: the reference window must also have a redo button (it only has undo )
-rework the navigation 
-and rework the roles (release the stitcher publickly)
 
 ### Must: bugs found after v3.0
 REMOVE The 'підібрати бленд' feature. i never realized it was there. we already removed it from design. we shall remove from the code as well 
@@ -100,8 +120,7 @@ update : the zoom-in zoom out fixes the bug. the bug happens even when i simply 
    (`shotSize`) and `help.test.ts` checks `.png` — both follow the new format. — S
 6. when i iimport xsd file (or oxs) and some floss is of unknown brand right now it shows me a dialog for me to chose: own custom brand or numbered organizer. 
    the issue is. the app doesn't tell me what exact floss is unknown. so i am forced to make the decision blindly. it's not user frieldly. 
-7. also i am forced to mark the note on the project statuses on every new device. so the tips are not properly saved after all. 
-8. lol. the patterns page has the same layout as projects (3 items 'in focus') yet it never shows more than one
+7. also i am forced to mark the note on the project statuses on every new device. so the tips are not properly saved after all.
 9. **A design that never reached the account follows to the next account** (found 2026-12-23) — signed in as A, make a
    design that doesn't get to the account (offline), *Sign out* → *Sign out anyway*, sign in as B: it shows on B's
    *My designs* (not seen uploaded to B's account, but B can open and save it). The dialog says it "stays on this

@@ -51,6 +51,8 @@ test("changed offline, back online with the session ended: kept, a sign-in overl
   const overlay = page.getByTestId("sign-in-dialog");
   await expect(overlay).toBeVisible();
   await expect(overlay).toContainText("Your session ended");
+  // who it was is already in the field (redesign D2)
+  await expect(overlay.getByTestId("sign-in-email")).toHaveValue("e2e@example.com");
   // still the person's own data, not a guest's: the change is there and waits
   await page.getByTestId("sign-in-dialog").getByRole("button", { name: /close/i }).click();
   await expect(page.getByTestId("sync-word")).toContainText("Sign in again to sync");
@@ -61,6 +63,48 @@ test("changed offline, back online with the session ended: kept, a sign-in overl
   await context.unroute("**/api/sync/pull*", refused);
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect.poll(() => account.server.items("stash").get("stash:dmc:310"), { timeout: 20_000 }).toMatchObject({ skeins: 1 });
+});
+
+test("the session ended: it is said once, not by two messages one over the other (redesign D3)", async ({ page, context }) => {
+  await prepare(context);
+  await signedInAccount(context);
+  await openBlack(page);
+  await context.setOffline(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+  await page.getByTestId("stash-section").getByTestId("add-skein").click();
+  await expect(page.getByTestId("sync-word")).toHaveText("1 waiting");
+  await context.route("**/api/auth/get-session*", (r) => r.fulfill({ json: null }));
+  let refused = 0;
+  await context.route("**/api/sync/pull*", (r) => {
+    refused++;
+    return r.fulfill({ status: 401, json: { error: "session" } });
+  });
+  // every message that ever comes to the page, counted as it is put there
+  await context.addInitScript(() => {
+    const said: string[] = [];
+    (window as unknown as { __said: string[] }).__said = said;
+    new MutationObserver((list) => {
+      for (const m of list) {
+        for (const n of m.addedNodes) {
+          if (!(n instanceof HTMLElement)) continue;
+          const toasts = n.matches("[data-testid=page-toast]") ? [n] : [...n.querySelectorAll("[data-testid=page-toast]")];
+          for (const t of toasts) said.push(t.textContent ?? "");
+        }
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await context.setOffline(false);
+  await page.reload();
+  await page.getByTestId("sign-in-dialog").getByRole("button", { name: /close/i }).click();
+  await expect(page.getByTestId("sync-word")).toContainText("Sign in again to sync");
+  // another page of the app, and the tab looked at again: still the same session, nothing new to say
+  await page.getByRole("link", { name: "Beads" }).click();
+  await expect(page).toHaveURL(/\/beads/);
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByTestId("sync-word")).toContainText("Sign in again to sync");
+  await page.waitForLoadState("networkidle");
+  const said = await page.evaluate(() => (window as unknown as { __said: string[] }).__said.filter((t) => t.includes("Sign in again to sync")));
+  expect(said, `the account refused ${refused} reads`).toHaveLength(1);
 });
 
 test("the editor says the sync's moments too: offline, as a toast (mobile 1.5)", async ({ page, context }) => {
@@ -362,7 +406,7 @@ test("Sync now is there when all is synced, and brings the other device's change
   await expect(page.getByTestId("stash-section").getByTestId("stash-amount")).toContainText("4 skeins");
 });
 
-test("what was seen on one device doesn't come again on the next: the guide, What's new, how the queue works (C5)", async ({ browser }) => {
+test("what was seen on one device doesn't come again on the next: the guide, What's new (C5)", async ({ browser }) => {
   test.setTimeout(60_000);
   const server = new SyncServer();
   const shown = () => (server.items("tips").get("tips") as unknown as { shown: Record<string, number> } | undefined)?.shown ?? {};
@@ -371,18 +415,12 @@ test("what was seen on one device doesn't come again on the next: the guide, Wha
   await a.page.goto("/en/editor");
   await expect(a.page.getByTestId("guide")).toBeVisible({ timeout: 15_000 });
   await a.page.getByTestId("guide").getByRole("button", { name: "Skip" }).click();
-  await a.page.goto("/en/projects");
-  await a.page.getByTestId("queue-intro").getByRole("button", { name: "Got it" }).click();
-  await expect(a.page.getByTestId("queue-intro")).toHaveCount(0);
-  await expect.poll(shown, { timeout: 15_000 }).toMatchObject({ "seen-guide": expect.any(Number), "seen-queue-intro": expect.any(Number), "seen-version": expect.any(Number) });
+  await expect.poll(shown, { timeout: 15_000 }).toMatchObject({ "seen-guide": expect.any(Number), "seen-version": expect.any(Number) });
   // another device, nothing stored in it: none of it comes
   await b.page.goto("/en/editor");
   await b.page.waitForFunction(() => window.__xbird?.state.ready === true);
   await b.page.waitForTimeout(6_000);
   await expect(b.page.getByTestId("guide")).toHaveCount(0);
   await expect(b.page.getByRole("dialog", { name: /What.s new/ })).toHaveCount(0);
-  await b.page.goto("/en/projects");
-  await expect(b.page.getByTestId("projects-empty")).toBeVisible();
-  await expect(b.page.getByTestId("queue-intro")).toHaveCount(0);
   for (const d of [a, b]) await d.context.close();
 });

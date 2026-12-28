@@ -23,6 +23,7 @@ export function GroupExample() {
       { name: "A project’s materials: for the whole group on the right", width: 780, draw: <Group title="Муліне" icon="spool" info={touch ? undefined : "6 кольорів, бракує 2"} shut="6 кольорів, бракує 2" tools={tools} testId="live-floss">{rows}</Group> },
       { name: "Closed: it still says what is missing", width: 780, draw: <Group title="Муліне" icon="spool" shut="6 кольорів, бракує 2" tools={tools} defaultOpen={false}>{rows}</Group> },
       { name: "In a list of projects: the rows beside it", width: 780, draw: <Group beside title="Вишиваю" count={1} status="active" hint="першими отримують матеріали">{rows}</Group> },
+      { name: "A project is dragged onto it", width: 780, draw: <Group beside over title="Хочу вишити" count={2} status="wish" hint="нічого не відкладається">{rows}</Group> },
       { name: "A long name", width: 328, draw: <Group title="Олена Кульчицька-Вишивальниця та її майстерня" count={12} defaultOpen={false}>{rows}</Group> },
     ]} />
   );

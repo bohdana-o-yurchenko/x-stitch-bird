@@ -21,6 +21,18 @@ test("never installed: offline, a page says to install the app — not the brows
   await context.setOffline(false);
 });
 
+test("never installed: the offline page has the stork with the torn thread, on the chosen theme's ground (redesign D1)", async ({ page, context }) => {
+  await page.goto("/en/help");
+  await tinyReady(page);
+  await page.evaluate(() => localStorage.setItem("xbird.look", "550-dark"));
+  await page.reload();
+  await context.setOffline(true);
+  await page.goto("/en/patterns").catch(() => {});
+  await expect(page.getByTestId("offline-page").locator("svg[data-bird=torn]")).toBeVisible();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(23, 20, 37)");
+  await context.setOffline(false);
+});
+
 test("never installed: the help is saved and reads offline — its pictures too", async ({ page, context }) => {
   await page.goto("/en/patterns");
   await tinyReady(page);

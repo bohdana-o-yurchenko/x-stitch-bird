@@ -299,13 +299,25 @@ describe("classify and back-off (§13.1)", () => {
     const e = new SyncEngine({ store: a.store, kinds: ["stash"], setTimeout: () => null, clearTimeout: () => {},
       transport: { pull: (x, o) => (out ? Promise.resolve({ status: 401, body: { error: "session" } }) : t.pull(x, o)), put: t.put, del: t.del } });
     await e.ready;
+    let told = 0;
+    e.onEvent((x) => void (x.type === "stopped" && told++));
     await e.apply("stash", ID, ...step(1));
     await e.sync();
     expect(e.status()).toMatchObject({ state: "attention", stopped: "session", pending: 1 });
+    // tried again, refused again: the same end of the session, not told a second time
+    e.resume();
+    await e.sync();
+    expect(e.status()).toMatchObject({ stopped: "session" });
+    expect(told).toBe(1);
     out = false;
     e.resume();
     await e.sync();
     expect(e.status()).toMatchObject({ state: "synced", stopped: null, pending: 0 });
+    // it ends again later: that is news
+    out = true;
+    e.resume();
+    await e.sync();
+    expect(told).toBe(2);
   });
 });
 

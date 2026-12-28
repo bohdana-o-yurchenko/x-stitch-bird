@@ -93,6 +93,8 @@ export class SyncEngine {
   /** Cycles in which the server failed on an item (a 5xx), in a row, by its key. */
   private itemFailures = new Map<string, number>();
   private stopped: SyncStatus["stopped"] = null;
+  /** The stop already told: tried again and stopped the same way, it isn't news. */
+  private told: SyncStatus["stopped"] = null;
   private leader: boolean;
   private closed = false;
   private loaded = false;
@@ -345,10 +347,12 @@ export class SyncEngine {
       this.failures = 0;
       this.connectFailures = 0;
       this.failingSince = null;
+      this.told = null;
     } catch (e) {
       if (e instanceof Stop) {
         this.stopped = e.why;
-        this.emit({ type: "stopped", why: e.why });
+        if (this.told !== e.why) this.emit({ type: "stopped", why: e.why });
+        this.told = e.why;
       } else {
         // anything else (a full disk) is a failed try too: nothing here is waited for, so nothing would catch it
         if (!(e instanceof Transient)) console.error(e);

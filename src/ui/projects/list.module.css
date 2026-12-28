@@ -1,56 +1,58 @@
-/* The Projects page: the queue, its rows and tiles, the focus cards (SPEC §15.71–15.73) */
+/*
+ * The Projects page: the three in focus, the groups, their rows and tiles, and dragging a project (SPEC §15.71–15.73).
+ * Places only: what things look like is the parts'.
+ */
 
-/* the queue (SPEC §15.73): groups as statuses, rows with their place; dragging shows where a row goes */
+.main {
+  flex: 1 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  max-width: calc(1344px + 2 * var(--page-margin));
+  margin: 0 auto;
+  padding: 28px var(--page-margin) 48px;
+}
+@media (max-width: 919px) {
+  .main {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+}
+.readOnly {
+  margin: 0 0 var(--space-4);
+}
+/* much air before the list, under the three */
+.main > section + .all {
+  margin-top: 48px;
+}
+.none {
+  margin-top: var(--space-4);
+}
+
 .queue {
   display: flex;
   flex-direction: column;
-  gap: 16px;
 }
 .group {
-  display: flex;
-  flex-direction: column;
+  position: relative;
 }
-/* a row of the queue (common/ListRow), paused: softer */
-.paused {
-  opacity: 0.75;
+.group:not(.empty) ~ .group:not(.empty) {
+  margin-top: var(--space-4);
 }
-.dropBefore {
-  box-shadow: 0 -3px 0 var(--accent);
+/* an empty status has no room: only its name, while something is dragged */
+.empty {
+  height: 0;
 }
-.group 
-.introList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 14px;
+.empty .name {
+  visibility: hidden;
+  opacity: 0;
 }
-.introList li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.dragging .empty .name {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
-.introMark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--surface2);
-  color: var(--ink);
-  font-family: var(--font-serif), serif;
-  font-size: 14px;
-}
-.introWish {
-  background: none;
-  border: 1.5px dashed var(--line2);
-}
-/* today's crosses, from a card in focus */
-.logPanel {
-  width: 360px;
+.tiles {
+  padding: var(--space-2) 0 20px;
 }
 .tileWrap {
   position: relative;
@@ -59,111 +61,74 @@
 .tileWrap[draggable="true"] {
   cursor: grab;
 }
+
+/*
+ * Dragging: nothing in the list moves. The others' rows pale; the status' name it would go to is tinted; the names out
+ * of view come to the window's edge (`--dy`, set by useDragNames).
+ */
+.rows {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.dragging .group:not(.kept) .rows,
+.inHand {
+  opacity: 0.42;
+}
+.queue[data-names] .name {
+  z-index: 2;
+  transform: translateY(var(--dy, 0px));
+}
+.queue[data-names="in"] .name {
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+.queue[data-names="back"] .name {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+/* names on top of their rows (Group): over other rows they need the page's ground */
+@media (max-width: 1040px) {
+  .queue[data-names] .group[data-moved] .name {
+    background: var(--bg);
+  }
+}
+/* where it would go among its own */
+.dropBefore {
+  position: relative;
+}
+.dropBefore::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: var(--space-2);
+  left: 116px;
+  z-index: 1;
+  height: 2px;
+  background: var(--accent);
+}
 .dropBeforeTile {
   box-shadow: -4px 0 0 var(--accent);
 }
-/*
- * dragging: nothing on the page moves — the own group stays sharp, the others fade (as everything else in the app,
- * 0.15 s) and say what they'd make it; the status bar's chips are targets too. An empty status isn't a group: its
- * chip is where it's dropped.
- */
-.group {
-  position: relative;
-}
-.group > section {
-  transition: opacity var(--dur-fast), filter var(--dur-fast);
-}
-.groupOther > section {
-  opacity: 0.35;
-  filter: blur(1.5px);
-}
-.groupDrop {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  border: 2px dashed var(--line2);
-  border-radius: 12px;
-  color: var(--ink);
-  font-weight: 600;
-  font-size: 16px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast), color var(--dur-fast);
-}
-.groupOther .groupDrop {
-  opacity: 1;
-}
-.groupTarget .groupDrop {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  color: var(--accent);
-}
-/* every status, in view while scrolling: a count each; dragging, where a project can go (nothing changes size) */
-.rail {
-  position: sticky;
+/* what is carried */
+.lift {
+  position: fixed;
   top: 0;
-  z-index: 4;
-  /* its own layer while rows slide (view transitions): kept on top of them, as it is on the page (globals.css) */
-  view-transition-name: status-rail;
+  left: -1000px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: -4px 0 0;
-  padding: 8px 0;
-  background: var(--bg);
-}
-.railChip {
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid var(--line2);
-  border-radius: 999px;
-  background: var(--panel);
+  gap: var(--space-3);
+  padding: var(--space-2) 18px var(--space-2) var(--space-2);
+  border-radius: var(--radius-float);
+  background: var(--float);
   color: var(--ink);
-  font: inherit;
-  font-size: 13.5px;
-  cursor: pointer;
-  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
+  font: var(--type-name);
+  white-space: nowrap;
 }
-.railChip:hover:not(:disabled) {
-  border-color: var(--ink);
+.lift img {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-btn-sm);
+  object-fit: cover;
 }
-.railChip:disabled {
-  color: var(--muted);
-  cursor: default;
-}
-.railN {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.railDragging .railChip {
-  border-style: dashed;
-  border-color: var(--accent);
-  color: var(--ink);
-}
-.railDragging .railOwn {
-  opacity: 0.4;
-  border-style: solid;
-  border-color: var(--line2);
-}
-.railDragging .railTarget {
-  border-style: solid;
-  background: var(--accent);
-  color: var(--on-accent);
-}
-.railTarget .railN {
-  color: inherit;
-}
-@media (prefers-reduced-motion: reduce) {
-  .group > section,
-  .groupDrop,
-  .railChip {
-    transition: none;
-  }
-}
-/* a drag over a chip's count is over the chip */
-.railChip > * {
-  pointer-events: none;
+
+/* today's crosses, from a card in focus */
+.logPanel {
+  width: 360px;
 }

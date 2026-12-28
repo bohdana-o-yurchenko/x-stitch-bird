@@ -7,7 +7,7 @@ import { pullPage, signedInAccount } from "./account";
 test.beforeEach(async ({ page }) => openEditor(page));
 
 /** How many the list has: it draws only the rows in view, so its head says it. */
-const total = (page: Page) => page.locator("[data-list-head] h2 + span").innerText().then((x) => Number(x.replace(/\D/g, "")));
+const total = (page: Page) => page.locator("[data-list-head] h1 + span").innerText().then((x) => Number(x.replace(/\D/g, "")));
 
 test("Floss: the whole catalogue with your own among it — Only mine, colour families, search; a colour's panel: other brands, shades, similar (SPEC §15.57)", async ({ page, context }) => {
   await page.route("**/api/auth/get-session*", (r) => r.fulfill({ json: { session: { id: "s", userId: "u", expiresAt: new Date(Date.now() + 864e5).toISOString() }, user: { id: "u", email: "e2e@example.com", name: "", emailVerified: true } } }));

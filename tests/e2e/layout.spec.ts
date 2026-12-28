@@ -76,6 +76,19 @@ for (const path of ["/en/patterns", "/en/threads", "/en/beads", "/en/fabrics", "
     expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
   });
 
+test("signed in, /en/account in a narrow window (the panel on top) doesn't shift while it loads", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "phones and tablets have screens of their own");
+  await page.setViewportSize({ width: 720, height: 900 });
+  await watchShifts(page);
+  await signedIn(page);
+  await page.goto("/en/account");
+  await settle(page);
+  await expect(page.getByTestId("account-panel")).toBeVisible();
+  await expect(page.getByTestId("account-space")).toBeVisible();
+  const r = await shifts(page);
+  expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
+});
+
 // with something in the lists, so their heads show: nothing in a head moves while the list, the storage and the
 // account come in (search and the order are there from the first paint; the storage comes in beside them)
 const day = Date.parse("2026-11-01");

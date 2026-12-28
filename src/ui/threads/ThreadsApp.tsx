@@ -1,13 +1,12 @@
 "use client";
 
-import { cx } from "../common/widgets";
-import { frame } from "../common/pageFrame";
-import { listStyles } from "../common/materialsStyles";
+import { useTranslations } from "next-intl";
 import { ColourDialogsSection } from "./ColourDialogsSection";
 import { ColourPanelSection } from "./ColourPanelSection";
 import { FiltersSection } from "./FiltersSection";
 import { InventoryHeadSection } from "./InventoryHeadSection";
 import { InventoryListSection } from "./InventoryListSection";
+import { MaterialsPage } from "./MaterialsPage";
 import { useColourPanel } from "./useColourPanel";
 import { useInventoryList } from "./useInventoryList";
 import { useOwnColourEdits } from "./useOwnColourEdits";
@@ -22,21 +21,17 @@ export default function ThreadsApp({ kind }: { kind: "thread" | "bead" }) {
   const list = useInventoryList(kind);
   const panel = useColourPanel(kind, list);
   const edits = useOwnColourEdits(kind, list, panel);
+  const t = useTranslations("threadsPage");
   // signed out there is only the editor (SPEC §15.39)
   if (!list.allowed) return null;
+  const filters = <FiltersSection list={list} />;
   return (
-    <div className={cx(frame.page, listStyles.page)}>
-      <main className={cx(frame.main, listStyles.main)}>
-        <div className={listStyles.layout}>
-          <FiltersSection list={list} edits={edits} />
-          <section className={listStyles.listSide}>
-            <InventoryHeadSection kind={kind} list={list} edits={edits} />
-            <InventoryListSection kind={kind} list={list} panel={panel} edits={edits} />
-          </section>
-          <ColourPanelSection kind={kind} list={list} panel={panel} edits={edits} />
-        </div>
-      </main>
+    <>
+      <MaterialsPage filters={filters} label={t("brands")} panel={<ColourPanelSection kind={kind} list={list} panel={panel} edits={edits} />}>
+        <InventoryHeadSection kind={kind} list={list} edits={edits} filters={filters} />
+        <InventoryListSection kind={kind} list={list} panel={panel} edits={edits} />
+      </MaterialsPage>
       <ColourDialogsSection list={list} edits={edits} />
-    </div>
+    </>
   );
 }

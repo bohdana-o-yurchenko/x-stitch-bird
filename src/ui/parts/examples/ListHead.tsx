@@ -8,10 +8,10 @@ import { useFormFactor } from "../../hooks/useFormFactor";
 import { SampleBoard } from "../StateBoard";
 
 const go = () => {};
-function Head({ title = "Проєкти", count = 7, start = "", busy, order }: { title?: string; count?: number; start?: string; busy?: boolean; order?: boolean }) {
+function Head({ title = "Проєкти", count = 7, start = "", busy, order, page }: { title?: string; count?: number; page?: boolean; start?: string; busy?: boolean; order?: boolean }) {
   const [q, setQ] = useState(start), [view, setView] = useState<"gallery" | "list">("list");
   return (
-    <ListHead title={title} count={busy ? null : count}>
+    <ListHead title={title} count={busy ? null : count} page={page}>
       <SearchField className={listSearchClass} label={order ? "Пошук дизайнів" : "Пошук проєктів"} value={q} onChange={setQ} disabled={busy} />
       {order && <Select className={listOrderClass} label="Порядок" value="recent" onChange={go}><option value="recent">Нещодавні</option></Select>}
       <ViewSwitch label="Вигляд" labels={{ gallery: "Галерея", list: "Список" }} value={view} onChange={setView} disabled={busy} testId="live-view" />
@@ -29,6 +29,7 @@ export function ListHeadExample() {
       ...(touch ? [] : [
         { name: "Laptop", width: 1000, draw: <Head /> },
         { name: "With an order, on My designs", width: 1000, draw: <Head title="Усі дизайни" count={5} order /> },
+        { name: "The list is the page", width: 1000, draw: <Head title="DMC" count={615} page /> },
         { name: "While the list loads", width: 1000, draw: <Head busy /> },
         { name: "What a search is, still being typed", width: 1000, draw: <Head title="Усі дизайни" count={1} start="мак" /> },
       ]),

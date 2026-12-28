@@ -61,36 +61,6 @@
   opacity: 0.35;
   cursor: default;
 }
-
-/* a panel: the amount large, − and + side by side (one under the other when they don't fit) */
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.cardAmount {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: 22px;
-  line-height: 1.2;
-}
-.cardNone {
-  color: var(--muted);
-  font-family: inherit;
-  font-size: 14px;
-}
-.cardSize {
-  color: var(--muted);
-  font-family: var(--font-body);
-  font-size: 13px;
-}
-.cardButtons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 18px;
-}
-
 /* a finger needs more */
 @media (pointer: coarse) {
   .option {

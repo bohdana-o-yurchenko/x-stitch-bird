@@ -208,3 +208,129 @@ test("App check is in the designer's bar and menu, not in the stitcher's; its ad
   await expect(page.getByRole("menuitem", { name: "Account", exact: true })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: "App check", exact: true })).toHaveCount(0);
 });
+
+test("a page of a role you don't have: the stork with the key, the way home and, under it, writing to us (redesign D1)", async ({ page, context }) => {
+  await signedInAccount(context, { stitch: false });
+  await page.goto("/en/projects");
+  const notice = page.getByTestId("not-for-you");
+  await expect(notice.locator("[data-bird]")).toHaveAttribute("data-bird", "key");
+  const home = (await notice.getByRole("link", { name: "To the main page" }).boundingBox())!;
+  const write = (await notice.getByRole("link", { name: "Write to us" }).boundingBox())!;
+  expect(write.y).toBeGreaterThanOrEqual(home.y + home.height);
+});
+
+test("deleting the account asks for the email; then the whole page says it's gone and leads to the main page (redesign D1)", async ({ page, context }) => {
+  await signedInAccount(context);
+  await context.route("**/api/account", (r) => r.fulfill({ json: {} }));
+  await page.goto("/en/account");
+  await page.getByTestId("account-delete").click();
+  await page.getByTestId("account-delete-email").fill("e2e@example.com");
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  const gone = page.getByTestId("account-deleted");
+  await expect(gone.getByRole("heading", { level: 1, name: "Your account and everything in it are deleted" })).toBeVisible();
+  await expect(gone.getByRole("link", { name: "To the main page" })).toHaveAttribute("href", "/en");
+  await expect(page.getByTestId("account-panel")).toHaveCount(0);
+});
+
+// ——— the sign-in dialog and the account's messages as redrawn (redesign D2, canvas S5-signin-web-parts) ———
+
+const signInDialog = (page: Page) => page.getByTestId("sign-in-dialog");
+/** An answer held back until let go. */
+function held() {
+  let go!: () => void;
+  const wait = new Promise<void>((done) => (go = done));
+  return { wait, go };
+}
+
+test("sign in: the stork over its words, both ways in as big buttons; the email's waits for an email (redesign D2)", async ({ page }) => {
+  await page.getByTestId("sign-in").click();
+  const dialog = signInDialog(page);
+  await expect(dialog.locator('svg[viewBox="-7 15 241 241"]')).toBeVisible();
+  for (const id of ["sign-in-google", "sign-in-email", "sign-in-submit"]) expect((await page.getByTestId(id).boundingBox())!.height).toBe(48);
+  await expect(page.getByTestId("sign-in-submit")).toBeDisabled();
+  await page.getByTestId("sign-in-email").fill("me@example.com");
+  await expect(page.getByTestId("sign-in-submit")).toBeEnabled();
+});
+
+test("while the code is sent, Google and the email are off and the button keeps its name, busy (redesign D2)", async ({ page }) => {
+  const answer = held();
+  await page.route("**/api/auth/email-otp/send-verification-otp", async (r) => {
+    await answer.wait;
+    await r.fulfill({ status: 400, json: {} });
+  });
+  await page.getByTestId("sign-in").click();
+  await page.getByTestId("sign-in-email").fill("me@exmple");
+  await page.getByTestId("sign-in-submit").click();
+  await expect(signInDialog(page).getByRole("button", { name: "Continue with email" })).toHaveAttribute("aria-busy", "true");
+  await expect(page.getByTestId("sign-in-google")).toBeDisabled();
+  await expect(page.getByTestId("sign-in-email")).toBeDisabled();
+  answer.go();
+  // not sent: said under the field, which is marked and has the focus again
+  await expect(signInDialog(page).getByRole("alert")).toContainText("Couldn’t send the code");
+  await expect(page.getByTestId("sign-in-email")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByTestId("sign-in-email")).toBeFocused();
+});
+
+test("the code is one field drawn as six boxes; a wrong one empties them and says so under them (redesign D2)", async ({ page }) => {
+  await page.route("**/api/auth/email-otp/send-verification-otp", (r) => r.fulfill({ json: { success: true } }));
+  const answer = held();
+  await page.route("**/api/auth/sign-in/email-otp", async (r) => {
+    await answer.wait;
+    await r.fulfill({ status: 400, json: {} });
+  });
+  await page.getByTestId("sign-in").click();
+  await page.getByTestId("sign-in-email").fill("me@example.com");
+  await page.getByTestId("sign-in-submit").click();
+  const boxes = page.getByTestId("sign-in-code-boxes").locator("span");
+  await expect(boxes).toHaveCount(6);
+  await expect(signInDialog(page).getByRole("button", { name: /New code in \d+ s/ })).toBeDisabled();
+  await page.getByTestId("sign-in-code").fill("418");
+  await expect(boxes).toHaveText(["4", "1", "8", "", "", ""]);
+  // the sixth signs in by itself; meanwhile nothing else is pressed
+  await page.getByTestId("sign-in-code").fill("418203");
+  await expect(page.getByTestId("sign-in-code-submit")).toHaveAttribute("aria-busy", "true");
+  await expect(signInDialog(page).getByRole("button", { name: "Use another email" })).toBeDisabled();
+  await expect(boxes).toHaveText(["4", "1", "8", "2", "0", "3"]);
+  answer.go();
+  await expect(signInDialog(page).getByRole("alert")).toContainText("That code didn’t work");
+  await expect(boxes).toHaveText(["", "", "", "", "", ""]);
+  await expect(page.getByTestId("sign-in-code")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByTestId("sign-in-code")).toBeFocused();
+});
+
+test("Google that didn't work is said under the email, which isn't marked wrong (redesign D2)", async ({ page }) => {
+  await page.route("**/api/auth/sign-in/social", (r) => r.fulfill({ status: 500, json: {} }));
+  await page.getByTestId("sign-in").click();
+  await page.getByTestId("sign-in-google").click();
+  await expect(signInDialog(page).getByRole("alert")).toContainText("Couldn’t sign in with Google.");
+  await expect(page.getByTestId("sign-in-email")).not.toHaveAttribute("aria-invalid", "true");
+});
+
+test("on a tablet the sign-in speaks of projects, never of designs (redesign D2)", async ({ page }) => {
+  await page.getByTestId("sign-in").click();
+  await expect(signInDialog(page)).toContainText("Your designs are kept in your account");
+  // as the page's own script sets it on a tablet (core/nav/formFactor)
+  await page.evaluate(() => (document.documentElement.dataset.form = "tablet"));
+  await expect(signInDialog(page)).toContainText("Projects, your stash and the diary are kept in your account");
+  await expect(signInDialog(page)).not.toContainText("design");
+});
+
+test("an account not deleted: said under the email, not in a toast; while it runs the button keeps its name (redesign D2)", async ({ page, context }) => {
+  await signedInAccount(context);
+  const answer = held();
+  await context.route("**/api/account", async (r) => {
+    await answer.wait;
+    await r.fulfill({ status: 500, json: {} });
+  });
+  await page.goto("/en/account");
+  await page.getByTestId("account-delete").click();
+  const dialog = page.getByRole("dialog", { name: "Delete your account?" });
+  await page.getByTestId("account-delete-email").fill("e2e@example.com");
+  await dialog.getByRole("button", { name: "Delete my account" }).click();
+  await expect(dialog.getByRole("button", { name: "Delete my account" })).toHaveAttribute("aria-busy", "true");
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
+  answer.go();
+  await expect(dialog.getByRole("alert")).toContainText("The account wasn’t deleted");
+  await expect(page.getByTestId("account-delete-email")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByTestId("page-toast")).toHaveCount(0);
+});

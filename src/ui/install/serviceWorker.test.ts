@@ -2,8 +2,8 @@ import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { INBOX_DB, INBOX_MAX_AGE, INBOX_STORE, type ShareEntry } from "@/core/inbox/inbox";
 import { take } from "@/platform/inbox";
-import { appShells, CACHE_PREFIX, HELP_CACHE_PREFIX, helpPagesIn, OFFLINE_PAGES, offlinePages, POOL, serviceWorkerScript, tinyServiceWorkerScript, TRIES, type HelpCopy, type OfflineConfig } from "./serviceWorker";
-import { existsSync, readdirSync } from "node:fs";
+import { appShells, CACHE_PREFIX, HELP_CACHE_PREFIX, helpPagesIn, OFFLINE_PAGES, offlinePages, POOL, serviceWorkerScript, tinyServiceWorkerScript, OFFLINE_LOOKS, TRIES, type HelpCopy, type OfflineConfig } from "./serviceWorker";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -405,5 +405,15 @@ describe("files shared to the installed app (mobile 2.8)", () => {
     expect(keys).toHaveLength(1);
     expect(keys).not.toContain("old");
     expect(await w.share([], "/api/other")).toBeNull();
+  });
+});
+
+describe("the offline page's colours", () => {
+  it("are the ten looks' own, as globals.css has them", () => {
+    const css = readFileSync(join(__dirname, "../../app/globals.css"), "utf8");
+    for (const [look, colours] of Object.entries(OFFLINE_LOOKS)) {
+      const block = css.slice(css.indexOf(`[data-theme="${look}"] {`)).split("}")[0]!;
+      expect(["bg", "ink", "muted"].map((n) => new RegExp(`--${n}: (#[0-9a-f]{6});`).exec(block)?.[1]), look).toEqual([...colours]);
+    }
   });
 });
