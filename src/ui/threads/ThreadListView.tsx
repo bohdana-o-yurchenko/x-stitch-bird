@@ -19,6 +19,8 @@ const SIGN: Record<DotKind, TileSign> = { ok: "check", way: "truck", miss: "aler
 /** What a list's own row is told: its words, whether it's picked, and how it picks and copies. */
 export interface RowAt {
   code: string;
+  /** What the ⋯ is named for: with the brand where the list has more than one. */
+  menuName: string;
   name: string;
   mark?: ReactNode;
   on: boolean;
@@ -74,6 +76,7 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
           <Fragment key={`${e.id}:${line}`}>
             {row(i, line, {
               code: e.code,
+              menuName: showBrand ? `${e.brand} ${e.code}` : e.code,
               // the brand where the list has more than one
               name: [shownName(e) ? e.name : "", showBrand ? e.brand : ""].filter(Boolean).join(", "),
               mark: i.own ? <span className={listStyles.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" /> : undefined,

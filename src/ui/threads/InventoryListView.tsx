@@ -8,6 +8,7 @@ import { noStock } from "@/core/stash/views";
 import { wantId } from "@/core/stash/wants";
 import { frame } from "../common/pageFrame";
 import { ColourOrdering, ORDERING_PLACE } from "../stash/Ordering";
+import { StockRow } from "../stash/StockRow";
 import { ColourStockRow } from "../stash/StockRows";
 import { AsyncView, Button, Notice, Placeholder, Waiting } from "../kit";
 import { listStyles } from "../common/materialsStyles";
@@ -66,7 +67,10 @@ export function InventoryListView({ kind, list, picked, onPick, onDuplicate, onR
               stash={stash.items ? (i) => stashWords(i.entry.id) : undefined}
               dot={stitching && stash.items ? (i) => dot(i.entry.id) : undefined}
               lines={stashLines}
-              row={manager ? (i, line, at) => <ColourStockRow {...at} line={line} entry={i.entry} kind={kind} note={noteFor(i.entry.id)} items={stashByRef.get(i.entry.id) ?? NONE} stock={stocks.get(i.entry.id) ?? noStock()} want={wants.items?.get(wantId(i.entry.id))} canEdit={stash.level === "use"} /> : undefined} />
+              row={manager ? (i, line, at) => <ColourStockRow {...at} line={line} entry={i.entry} kind={kind} note={noteFor(i.entry.id)} items={stashByRef.get(i.entry.id) ?? NONE} stock={stocks.get(i.entry.id) ?? noStock()} want={wants.items?.get(wantId(i.entry.id))} canEdit={stash.level === "use"} />
+                // designing: the same rows without an amount and the stash
+                : !stitching ? (i, _, at) => <StockRow {...at} hex={i.entry.hex} round={i.entry.kind === "bead"} menu={[{ label: t("duplicate"), icon: "duplicate", onClick: () => onDuplicate(i) }]} />
+                : undefined} />
           </>
         )}
       </AsyncView>}

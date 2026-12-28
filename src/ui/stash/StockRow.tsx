@@ -53,8 +53,10 @@ const rowPick = (onPick?: () => void) => onPick && ((e: React.MouseEvent) => !(e
  * `AmountKnob` — its note and ⋯. On touch a tap on the amount opens `buttons` over the bottom bar, the list stays where it
  * is. `read`: the amount is only said. Without `amount` (a designer's list): no amount and no note's place. A `<li>` of a list.
  */
-export function StockRow({ code, name, hex, round, mark, meter, note, amount, onUnread, onAmountKey, read, buttons, on, onPick, menu, copy, data, testId = "stock-row" }: RowBase & {
+export function StockRow({ code, menuName = code, name, hex, round, mark, meter, note, amount, onUnread, onAmountKey, read, buttons, on, onPick, menu, copy, data, testId = "stock-row" }: RowBase & {
   round?: boolean;
+  /** What the ⋯ is named for, where the code alone could be two rows' ("DMC 310"). */
+  menuName?: string;
   /** Beside the code (one's own colour's dot). */
   mark?: ReactNode;
   note?: string;
@@ -96,13 +98,13 @@ export function StockRow({ code, name, hex, round, mark, meter, note, amount, on
         <span className={s.name} title={name}>{name}</span>
       </span>
       {unread ? <span className={cx(s.meter, s.unread)} role="alert">{unread}</span> : meter && <Meter meter={meter} className={s.meter} />}
-      {amount && (read ? <span className={s.said}><b>{words.big || t("none")}</b>{words.small && <small>{words.small}</small>}</span>
+      {amount && (read ? <span className={s.said}><b>{words.big}</b>{words.small && <small>{words.small}</small>}</span>
         : <span className={s.amount} data-amount onKeyDown={onAmountKey}><AmountKnob {...amount} what={code} hex={hex} onUnread={(x) => {
           setUnread(x);
           if (x) onUnread?.();
         }} onOpen={opens ? () => setOpen(!open) : undefined} open={open} /></span>)}
       {!touch && !!amount && <span className={s.note}>{note && <NoteSign text={note} testId="row-note" />}</span>}
-      {!read && <MoreMenu label={t("moreFor", { colour: code })} of={[code, name].join(" ")} items={menu ?? []} />}
+      {!read && <MoreMenu label={t("moreFor", { colour: menuName })} of={[code, name].join(" ")} items={menu ?? []} />}
       {open && opens && <AmountSheet label={code} onShown={keepSeen} onClose={() => setOpen(false)}>{buttons}</AmountSheet>}
     </li>
   );
