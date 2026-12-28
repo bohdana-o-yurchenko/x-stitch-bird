@@ -57,7 +57,7 @@ export function StatsView({ range, setRange, from, setFrom, to, setTo, whos, who
           </Async>
         ) : (
           <>
-            <Figures className={s.figures} testId="stats-summary" rows={[
+            <Figures look="tiles" className={s.figures} testId="stats-summary" rows={[
               { value: n(sum.clicks + sum.keys), label: t("total") },
               { value: n(sum.clicks), label: t("clicks") },
               { value: n(sum.keys), label: t("keys") },

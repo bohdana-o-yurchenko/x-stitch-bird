@@ -48,23 +48,8 @@
 .date {
   width: 160px;
 }
-/* four in a line: the part has two, the first across both */
 .main .figures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
   margin-block: var(--space-4) var(--space-3);
-}
-.main .figures > li {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-width: 150px;
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-ground);
-}
-.main .figures > li:not(:first-child) {
-  background: var(--fill);
 }
 
 .main .table th,
@@ -131,10 +116,6 @@
   .search {
     width: 100%;
     margin-left: 0;
-  }
-  .main .figures > li {
-    min-width: 0;
-    flex: 1 1 130px;
   }
   .barCol {
     display: none;
