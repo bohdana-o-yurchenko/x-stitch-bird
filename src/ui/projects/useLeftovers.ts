@@ -24,7 +24,7 @@ export function useLeftovers(plan: ProjectPlan) {
     const ok = await run(async () => {
       const undo = snapshot({ stash: put.map((i) => i.id) });
       return (await stashStore.change(put, [])) ? undo : null;
-    }, () => t("leftoversToast", { n: some }));
+    }, () => t("leftoversToast", { n: some }), { stays: true });
     if (!ok) return false;
   };
 

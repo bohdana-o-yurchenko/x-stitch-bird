@@ -29,7 +29,7 @@ export function useExtras(p: Project) {
   return {
     nameOf,
     add: async (text: string): Promise<boolean> => {
-      const ok = await run(() => checklist.add(p.id, text), () => t("checkAdded", { text: text.trim() }));
+      const ok = await run(() => checklist.add(p.id, text), () => t("checkAdded", { text: text.trim() }), { stays: true });
       return ok;
     },
     /** To get → ordered → got it (and back): a checklist item's marks, or the one-off base's state. */

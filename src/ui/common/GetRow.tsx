@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { cx, Icon, MoreMenu, Swatch, useDevice, type MenuItem } from "../kit";
+import { cx, Icon, MoreMenu, Swatch, transitionName, useDevice, type MenuItem } from "../kit";
 import { BuyButtons } from "./BuyButtons";
 import { ColourWords } from "./ColourCell";
 import r from "./materialRow.module.css";
@@ -31,7 +31,7 @@ export interface GetThing {
  * all — the project's other things: only what state each is in, and ⋯ · order — the shopping list: how many (`amount`: a
  * `Stepper`, a `CutSelect`), and what is done next. `read`: nothing in it changes. A `<li>` of a list.
  */
-export function GetRow({ view = "buy", thing, state = "get", need, under, kind, word, wordNote, amount, onOrdered, onBought, onReceived, menu, read, testId }: {
+export function GetRow({ view = "buy", thing, state = "get", need, under, kind, word, wordNote, amount, onOrdered, onBought, onReceived, menu, read, dataRef, slideAs, testId }: {
   view?: "buy" | "all" | "order";
   thing: GetThing;
   state?: "get" | "way" | "got";
@@ -48,6 +48,10 @@ export function GetRow({ view = "buy", thing, state = "get", need, under, kind, 
   onReceived?: BuyAction;
   menu?: MenuItem[];
   read?: boolean;
+  /** Which thing it is (`data-ref`). */
+  dataRef?: string;
+  /** In a list that slides (`useSlidingList`): what it is known by while it moves, one on the page. */
+  slideAs?: string;
   testId?: string;
 }) {
   const t = useTranslations("projectsPage");
@@ -66,23 +70,24 @@ export function GetRow({ view = "buy", thing, state = "get", need, under, kind, 
   const both = !read && state === "get" && onOrdered && onBought && <BuyButtons what={what} size={size} wide={touch} under={touch} onOrdered={onOrdered} onBought={onBought} />;
   const got = state === "got" && <StateCell kind="ok">{t("boughtState")}</StateCell>;
   const look = cx(r.row, s[view], touch && s.touch, view === "buy" && state === "got" && s.got);
+  const own = { className: look, "data-row": true, "data-ref": dataRef, "data-testid": testId, style: slideAs ? { viewTransitionName: transitionName(slideAs) } : undefined };
 
   if (view === "all") return touch
-    ? <li className={look} data-row data-testid={testId}>{sample}<span className={s.grow}><b>{thing.title}</b><span className={s.under}>{said}</span></span>{more}</li>
-    : <li className={look} data-row data-testid={testId}>{sample}<b className={s.name}>{thing.title}</b><span>{said}</span><span className={s.end}>{more}</span></li>;
+    ? <li {...own}>{sample}<span className={s.grow}><b>{thing.title}</b><span className={s.under}>{said}</span></span>{more}</li>
+    : <li {...own}>{sample}<b className={s.name}>{thing.title}</b><span>{said}</span><span className={s.end}>{more}</span></li>;
   if (view === "order") return touch
-    ? <li className={look} data-row data-testid={testId}><div className={s.line}>{sample}<span className={s.grow}>{words()}</span>{more}</div><div className={s.said}>{said}</div><div className={s.next}>{!read && state === "get" && amount && <span>{amount}</span>}{next}</div></li>
-    : <li className={look} data-row data-testid={testId} data-cloth={thing.cloth || undefined}>{sample}{words()}<span>{said}</span><span>{!read && state === "get" && amount}</span><span className={s.end}>{next}</span>{more}</li>;
+    ? <li {...own}><div className={s.line}>{sample}<span className={s.grow}>{words()}</span>{more}</div><div className={s.said}>{said}</div><div className={s.next}>{!read && state === "get" && amount && <span>{amount}</span>}{next}</div></li>
+    : <li {...own} data-cloth={thing.cloth || undefined}>{sample}{words()}<span>{said}</span><span className={s.many}>{!read && state === "get" && amount}</span><span className={s.end}>{next}</span>{more}</li>;
   return touch
     ? (
-      <li className={look} data-row data-testid={testId}>
+      <li {...own}>
         {sample}
         <span className={s.grow}>{words((need || under) && <span className={s.need}>{need && <b>{need}</b>} {under}</span>)}</span>
         {next}{got}
         {both && <div className={s.whole}>{both}</div>}
       </li>
     ) : (
-      <li className={look} data-row data-testid={testId}>
+      <li {...own}>
         <span className={s.line}>{sample}{words()}</span>
         <span className={r.amount}>{need && <b>{need}</b>}{under && <small>{under}</small>}</span>
         <span className={s.end}>{both}{next}{got}</span>

@@ -409,6 +409,15 @@ test.describe("Check", () => {
 test.describe("Tabs", () => {
   const group = (part: Locator, name: string) => part.locator(`[data-state="${name}"]`);
 
+  test("a button on the line of a page's tabs is beside them, not one of them", async ({ page }) => {
+    const tabs = (await openPart(page, "Tabs")).getByTestId("live-beside");
+    await expect(tabs.getByRole("tab")).toHaveCount(3);
+    await expect(tabs.getByRole("button", { name: "Додати" })).toHaveCount(0);
+    const line = tabs.locator("xpath=.."), button = line.getByRole("button", { name: "Додати" });
+    const [a, b] = [(await line.boundingBox())!, (await button.boundingBox())!];
+    expect(Math.round(a.x + a.width)).toBe(Math.round(b.x + b.width));
+  });
+
   test("a choice: one Tab stop, the arrows choose; the tint is under the chosen one", async ({ page }) => {
     const views = group(await openPart(page, "Tabs"), "Views").getByRole("radiogroup", { name: "Вигляд" });
     expect((await sized(views))[1]).toBe(34);
@@ -1801,8 +1810,18 @@ test.describe("what a material is, and what is to be got", () => {
     await expect(part.getByTestId("live-way").getByRole("button", { name: /отримано/ })).toHaveCount(1);
     await expect(part.getByTestId("live-read").getByRole("button", { name: /замовлено|куплено|Ще для/ })).toHaveCount(0);
     await expect(part.getByTestId("live-all")).toContainText("бракує");
-    await part.getByTestId("live-order-row").getByRole("button", { name: "Більше" }).click();
-    await expect(part.getByTestId("live-many")).toContainText("3");
+    const order = part.getByTestId("live-order-row");
+    await order.getByRole("button", { name: "Більше" }).click();
+    await expect(order.getByTestId("live-many")).toContainText("3");
+  });
+  test("GetRow in a narrow list: the buttons go under the words, nothing is wider than the row", async ({ page }) => {
+    const part = await openPart(page, "GetRow");
+    for (const [id, words] of [["live-narrow", "White"], ["live-order-narrow", "Red"]] as const) {
+      const row = part.getByTestId(id);
+      const [at, press] = [(await row.getByText(words, { exact: true }).boundingBox())!, (await row.getByRole("button", { name: /замовлено/ }).boundingBox())!];
+      expect(press.y).toBeGreaterThanOrEqual(at.y + at.height);
+      expect(await row.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+    }
   });
 });
 

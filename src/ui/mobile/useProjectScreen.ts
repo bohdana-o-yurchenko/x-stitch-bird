@@ -5,6 +5,7 @@ import { today } from "@/core/projects/progress";
 import type { Project } from "@/core/projects/projects";
 import { putProgress } from "@/editor/progress";
 import { projectsStore } from "@/editor/projects";
+import { showError } from "../common/PageToast";
 import { useChange } from "../projects/changes";
 import { keepProjectPhoto } from "../projects/projectPhoto";
 import { useProgressOf } from "../projects/useProgress";
@@ -33,7 +34,7 @@ export function useCameraPhoto(p: Project) {
   return async (file: File | undefined) => {
     if (!file) return;
     const before = p.image;
-    const image = await keepProjectPhoto(file, (text) => void run(async () => null, () => text), t);
+    const image = await keepProjectPhoto(file, showError, t);
     if (image) await run(() => projectsStore.update(p.id, { image }).then((ok) => (ok ? () => projectsStore.update(p.id, { image: before }) : null)), () => t(before ? "photoChanged" : "photoAdded"));
   };
 }

@@ -26,7 +26,7 @@ export function useQuickLog(p: Project, onDone?: () => void) {
   const add = async () => {
     if (!ok || busy) return;
     setBusy(true);
-    const done = await run(() => putProgress({ project: p.id, day, ...(was?.minutes ? { minutes: was.minutes } : {}), ...(was?.note ? { note: was.note } : {}), stitches: (was?.stitches ?? 0) + n }, was), () => t("loggedToast", { n: String(n), day: t("todayWord") }));
+    const done = await run(() => putProgress({ project: p.id, day, ...(was?.minutes ? { minutes: was.minutes } : {}), ...(was?.note ? { note: was.note } : {}), stitches: (was?.stitches ?? 0) + n }, was), () => t("loggedToast", { n: String(n), day: t("todayWord") }), { stays: true });
     setBusy(false);
     if (!done) return;
     setV("");

@@ -101,3 +101,37 @@
 .next > * {
   flex: 1 1 160px;
 }
+/* narrow (a laptop's window made small, a panel beside): what is done goes under the words. The list is what is measured. */
+:is(ul, ol):has(> .buy, > .all, > .order) {
+  container-type: inline-size;
+}
+@container (max-width: 720px) {
+  .buy {
+    grid-template-columns: minmax(0, 1fr) 124px;
+  }
+  .buy > .end {
+    grid-column: 1 / -1;
+  }
+  .buy > .end:not(:empty) {
+    padding-top: var(--space-2);
+  }
+  .all {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 40px;
+  }
+  .all > .name {
+    grid-column: 2;
+  }
+  .order,
+  .order[data-cloth] {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.4fr) 40px;
+    row-gap: var(--space-2);
+  }
+  .order > .many {
+    grid-area: 2 / 2;
+    justify-self: end;
+  }
+  .order > .end {
+    grid-area: 2 / 3;
+    justify-content: flex-start;
+  }
+}
