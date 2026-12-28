@@ -1,0 +1,33 @@
+/* What's new (ChangelogDialog.tsx, canvas S5-signin-web-parts): the releases scroll under the version one has */
+.current {
+  color: var(--muted);
+  font: var(--type-note);
+}
+.list {
+  max-height: 420px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+/* the list keeps its own height: the dialog scrolls when the window is shorter */
+.list > section {
+  flex: none;
+}
+.list h3 {
+  margin: 0;
+  color: var(--accent);
+  font: var(--type-group);
+  letter-spacing: var(--track-group);
+}
+.list h3 span {
+  color: var(--muted);
+  font: var(--type-note);
+  letter-spacing: 0;
+}
+.list ul {
+  margin: var(--space-2) 0 0;
+  padding-left: 20px;
+  list-style: disc;
+  line-height: 1.5;
+}

@@ -9,7 +9,8 @@ import { NotFound } from "../common/NotFound";
 
 import { frame } from "../common/pageFrame";
 import { useHomePath, useVisitor } from "./useVisitor";
-import { type BirdKind, Button, buttonClass, Placeholder } from "../kit";
+import { type BirdKind, Button, buttonClass, Icon, Placeholder } from "../kit";
+import s from "./pageGuard.module.css";
 
 const Hold = createContext<() => void>(() => {});
 /** Keeps the page shown though its person is now signed out (the account was just deleted, and the page says so). */
@@ -57,7 +58,7 @@ function Patient({ children }: { children: React.ReactNode }) {
   if (!late) return children;
   return (
     <Instead testId="account-unreachable" art="torn" title={t("unreachableTitle")} body={t("unreachableBody")}>
-      <Button variant="primary" onClick={() => window.location.reload()}>{t("reload")}</Button>
+      <Button icon="retry" onClick={() => window.location.reload()}>{t("reload")}</Button>
     </Instead>
   );
 }
@@ -77,9 +78,11 @@ export function NotForYou({ role, title, body }: { role: "design" | "stitch"; ti
   const t = useTranslations("guard");
   const mainPage = useHomePath();
   return (
-    <Instead testId="not-for-you" art="look" title={title ?? t(`${role}Title`)} body={body ?? t(`${role}Body`)}>
-      <Link href={mainPage} className={buttonClass({ variant: "primary" })}>{t("home")}</Link>
-      <Link href="/support" className={buttonClass()}>{t("writeToUs")}</Link>
+    <Instead testId="not-for-you" art="key" title={title ?? t(`${role}Title`)} body={body ?? t(`${role}Body`)}>
+      <div className={s.ways}>
+        <Link href={mainPage} className={buttonClass({ variant: "primary" })}>{t("home")}</Link>
+        <Link href="/support" className={buttonClass()}><Icon name="mail" />{t("writeToUs")}</Link>
+      </div>
     </Instead>
   );
 }

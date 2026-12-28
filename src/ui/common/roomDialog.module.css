@@ -1,0 +1,13 @@
+/* No room in the account (RoomDialog.tsx): the reason, and offline the line under it */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.body p {
+  margin: 0;
+}
+.body .local {
+  color: var(--muted);
+  font: var(--type-note);
+}

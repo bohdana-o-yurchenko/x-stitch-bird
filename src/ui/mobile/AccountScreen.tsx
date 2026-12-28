@@ -7,7 +7,7 @@ import { Modal } from "../common/widgets";
 import { Button, Card, Waiting } from "../kit";
 import { APP_VERSION } from "../dialogs/ChangelogDialog";
 import { DeleteAccountDialog } from "../account/DeleteAccountDialog";
-import { PlanCard, UsageCard } from "../account/UsageCardsView";
+import { PlanSection, UsageCard } from "../account/UsageCardsView";
 import { useAccountPage } from "../account/useAccountPage";
 import { useSignOut } from "../account/useSignOut";
 import { DeviceSection } from "../common/DeviceSection";
@@ -47,7 +47,7 @@ export function AccountScreen() {
         </Card>
       )}
       <Async data={a.usage} failed={a.usageFailed} onRetry={a.retryUsage} errorTitle={t("usageFailed")} waiting={<><Waiting className={s.waitUsage} /><Waiting className={s.waitPlan} /></>}>
-        {(usage) => <><UsageCard usage={usage} /><PlanCard plan={usage.plan} /></>}
+        {(usage) => <><UsageCard usage={usage} /><PlanSection plan={usage.plan} /></>}
       </Async>
       <div id="device" data-testid="device-card"><Card><DeviceSection /></Card></div>
       <Card title={tm("version")}><p className={s.none}>{tm("versionIs", { version: APP_VERSION })}</p></Card>

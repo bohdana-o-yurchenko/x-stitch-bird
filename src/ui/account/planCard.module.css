@@ -1,0 +1,45 @@
+/* One plan (PlanCard.tsx): a soft ground, the person's own on the chosen tint */
+.plan {
+  min-width: 0;
+  padding: 18px 20px 20px;
+  border-radius: var(--radius-ground);
+  background: var(--fill);
+}
+.yours {
+  --muted: var(--muted-on-sel);
+  background: var(--sel);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 28px;
+}
+.head b {
+  font: var(--type-dialog);
+  letter-spacing: var(--track-dialog);
+}
+.lines {
+  display: grid;
+  gap: var(--space-2);
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.35;
+}
+.lines li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.lines svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--accent);
+}
+.soon {
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font: var(--type-note);
+}

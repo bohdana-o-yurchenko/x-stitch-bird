@@ -1,18 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { useTranslations } from "next-intl";
-import { Modal, ui } from "../common/widgets";
-import { authClient } from "./authClient";
-import { signInReturn } from "./signInReturn";
-import s from "./account.module.css";
-import { Button, Field, TextField } from "../kit";
-
-/** Digits in the emailed code (Better Auth's default). */
-const CODE_LENGTH = 6;
-/** Seconds before another code can be asked for. */
-const RESEND_AFTER = 30;
+import { SignInView } from "./SignInView";
+import { useSignIn, type SignInProps } from "./useSignIn";
 
 /**
  * Sign in (SPEC §15.23, §15.39) the way most apps do it: one column, the main action right under its field, full
@@ -20,109 +9,7 @@ const RESEND_AFTER = 30;
  * and Continue with email. Step 2: the code from the email — it signs in by itself once all its digits are in; the
  * email can be changed, a new code asked for after a while. The first sign-in makes the account.
  */
-export function SignInDialog({ onClose, onSignedIn, returnTo, why }: { onClose: () => void; onSignedIn?: (email: string) => void; /** Where Google leads back to; none: here. */ returnTo?: string; /** Said instead of the usual reason (a session that ended). */ why?: string }) {
-  const t = useTranslations("account");
-  const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [wait, setWait] = useState(0);
-  const codeInput = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !busy && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, busy]);
-  // the resend countdown
-  useEffect(() => {
-    if (!wait) return;
-    const id = setTimeout(() => setWait((w) => Math.max(0, w - 1)), 1000);
-    return () => clearTimeout(id);
-  }, [wait]);
-
-  /** A request to the sign-in service: its error message, or null. A thrown error counts too — never stuck busy. */
-  const attempt = async (run: () => Promise<{ error?: { message?: string } | null }>, fallback: string): Promise<string | null> => {
-    setBusy(true);
-    setError(null);
-    try {
-      const { error: e } = await run();
-      return e ? e.message || fallback : null;
-    } catch (e) {
-      return (e as { message?: string })?.message || fallback;
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const sendCode = async () => {
-    const e = await attempt(() => authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "sign-in" }), t("sendFailed"));
-    if (e) return setError(e);
-    setSent(true);
-    setCode("");
-    setWait(RESEND_AFTER);
-    setTimeout(() => codeInput.current?.focus(), 0);
-  };
-  const signIn = async (otp = code) => {
-    if (busy) return;
-    const e = await attempt(() => authClient.signIn.emailOtp({ email: email.trim(), otp: otp.trim() }), t("codeFailed"));
-    if (e) {
-      setError(e);
-      setCode("");
-      codeInput.current?.focus();
-      return;
-    }
-    onSignedIn?.(email.trim());
-    onClose();
-  };
-  const google = async () => {
-    const e = await attempt(() => authClient.signIn.social({ provider: "google", callbackURL: signInReturn(returnTo, window.location.href) }), t("googleFailed"));
-    if (e) setError(e);
-  };
-  const typeCode = (v: string) => {
-    const digits = v.replace(/\D/g, "").slice(0, CODE_LENGTH);
-    setCode(digits);
-    // all digits in (typed or pasted): straight in
-    if (digits.length === CODE_LENGTH) void signIn(digits);
-  };
-
-  return (
-    <Modal title={sent ? t("checkEmail") : t("title")} hideTitle locked={busy} onClose={onClose} className={s.signIn} testId="sign-in-dialog">
-        <div className={s.signInHead}>
-          <Image src="/icon.svg" alt="" width={44} height={44} unoptimized />
-          <h2>{sent ? t("checkEmail") : t("title")}</h2>
-          <p className={ui.hint}>{sent ? t.rich("codeSent", { email: email.trim(), b: (c) => <b>{c}</b> }) : why ?? t("why")}</p>
-        </div>
-        {!sent ? (
-          <>
-            <Button icon="google" wide testId="sign-in-google" onClick={() => void google()}>
-              {t("google")}
-            </Button>
-            <div className={s.or}><span>{t("or")}</span></div>
-            <form className={s.form} onSubmit={(e) => { e.preventDefault(); void sendCode(); }}>
-              <Field label={t("email")}>
-                <TextField type="email" maxLength={254} autoComplete="email" required autoFocus placeholder={t("emailPlaceholder")} value={email} onChange={setEmail} testId="sign-in-email" />
-              </Field>
-              {error && <p className={s.error} role="alert">{error}</p>}
-              <Button type="submit" variant="primary" wide busy={busy} disabled={!email.trim()} testId="sign-in-submit">{busy ? t("sending") : t("sendCode")}</Button>
-            </form>
-          </>
-        ) : (
-          <form className={s.form} onSubmit={(e) => { e.preventDefault(); void signIn(); }}>
-            <Field label={t("code")}>
-              <TextField ref={codeInput} className={s.code} inputMode="numeric" autoComplete="one-time-code" required autoFocus maxLength={CODE_LENGTH} placeholder={"•".repeat(CODE_LENGTH)} value={code} onChange={typeCode} testId="sign-in-code" />
-            </Field>
-            {error && <p className={s.error} role="alert">{error}</p>}
-            <Button type="submit" variant="primary" wide busy={busy} disabled={code.length < CODE_LENGTH} testId="sign-in-code-submit">{busy ? t("signingIn") : t("signInWithCode")}</Button>
-            <div className={s.codeLinks}>
-              <button type="button" className={s.textBtn} onClick={() => { setSent(false); setCode(""); setError(null); }}>{t("otherEmail")}</button>
-              <button type="button" className={s.textBtn} disabled={wait > 0 || busy} onClick={() => void sendCode()}>{wait ? t("resendIn", { s: wait }) : t("resend")}</button>
-            </div>
-          </form>
-        )}
-    </Modal>
-  );
+export function SignInDialog(props: SignInProps) {
+  const vm = useSignIn(props);
+  return <SignInView {...vm} onClose={props.onClose} />;
 }
-
-/** Google's "G", in its colours (as sign-in buttons show it). */

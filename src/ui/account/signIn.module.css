@@ -1,0 +1,64 @@
+/* The sign-in dialog (SignInView.tsx): one column — the stork, the title and why, the step's fields. No ✕ row of its own */
+:global(html:not([data-form="phone"], [data-form="tablet"])) .signIn {
+  padding-block: 32px 24px;
+}
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: var(--space-2);
+  text-align: center;
+}
+.logo {
+  margin-bottom: 14px;
+}
+.head h2 {
+  margin: 0;
+  font: var(--type-dialog);
+  letter-spacing: var(--track-dialog);
+}
+.head p {
+  max-width: 360px;
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.head b {
+  color: var(--ink);
+}
+.or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--muted);
+  font: var(--type-note);
+}
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--l1);
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+/* a field and what is said of it, as a field's own error stands */
+.said {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.error {
+  margin: 0;
+  color: var(--danger);
+  font: var(--type-note);
+}
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
