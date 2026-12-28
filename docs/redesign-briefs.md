@@ -50,6 +50,8 @@ Folder `MAIN/.claude/worktrees/redesign-e`, branch `redesign-e`, port 3214. Test
 
 **Round 3, side by side:** B1a, C3, E2a, G1, all *page*. **Then:** B1b (*page*), E2b (*logic*). C3 starts once C2 is merged. New worktrees (B, G): from `redesign`, `pnpm install --frozen-lockfile`.
 
+**Parts to do once in this round** (the keeper): `common/GetRow` takes the row's `data-ref` and view-transition name and has a layout under 720 px (then `OrderingView` and `ordering.module.css` drop theirs); "Try again" in the toast of `projects/changes.ts` when a save failed.
+
 ## B1a · A project's page: panel, progress, diary (page)
 Folder `MAIN/.claude/worktrees/redesign-b`, branch `redesign-b`, port 3211.
 - Boards: `S2-project-web`, `S2-project-web-diary`; of `S2-project-web-parts` (10 pieces) only those with "not started" and "finished".
@@ -68,7 +70,7 @@ Folder `MAIN/.claude/worktrees/redesign-c`, branch `redesign-c`, port 3212.
 - Boards: `S3-beads-web`, `S3-fabrics-web`.
 - Code: beads are Floss's page already, so only compare. Fabrics, `src/ui/fabrics/`: `FabricsApp`, `FabricHeadView`, `FabricListView`, `FabricPanelView`, `FabricFiltersSection`. Sibling: `src/ui/threads/MaterialsPage.tsx` and `InventoryListView.tsx`. Rows: `FabricStockRow` of `stash/StockRow`; panel: `common/MaterialPanel`, `OwnStock`, `UsesList`.
 - Fabrics have pieces, not an amount: a piece opens the fabric, a bin there takes it out, with Undo; one set aside has ✓ and no bin, and the row says for which project. The cloth shows in the sample.
-- Then delete the old path: `controls` / `note` of `ThreadList`, `stash/FabricStockRowView`. Spec: `materials`, `stash`.
+- Then delete the old path: `controls` / `note` of `ThreadList`, the `FabricStockRowView` in `stash/StockRowView.tsx`. Spec: `materials`, `stash`.
 
 ## E2a · The editor's side panel: its look (page)
 Folder `MAIN/.claude/worktrees/redesign-e`, branch `redesign-e`, port 3214.

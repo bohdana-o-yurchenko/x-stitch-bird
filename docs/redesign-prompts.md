@@ -244,7 +244,7 @@ person its path and the address to see the app itself, and stop. What they name 
 | **B2** Its dialogs | S2-project-web-dialogs | Days, base, replace, change colours, from the stash, prices, delete | 3211 | |
 | **B3** Finished, and the picture | S2-finish-web-parts, S4-celebrate-web | ShareCard is drawn in `render/share/`, not React; `shareDrawing.spec` pictures change once, after the person's yes at the end of the phase. L13, L14 | 3211 | |
 | **C1** Floss | S3-floss-web, -web-dark | Gallery, filters, brands, the colour's panel. A long list stays drawn in part (`useWindowed`) | 3212 | 2026-12-28, ce3ba93 |
-| **C2** Stash and orders | S3-stash-web-parts | Rows with AmountKnob instead of − / +, Ordering. L6, L19. Press, slide, "…", keys: each does the same thing | 3212 | |
+| **C2** Stash and orders | S3-stash-web-parts | Rows with AmountKnob instead of − / +, Ordering. L6, L19. Press, slide, "…", keys: each does the same thing | 3212 | 2026-12-28, e74fdda |
 | **C3** Beads, fabrics | S3-beads-web, S3-fabrics-web | The same page with other data: no copies of C1 | 3212 | |
 | **C4** Their dialogs | S3-stash-web-dialogs | Sets, own colour, own fabric, brand, the stash's file, pick a fabric | 3212 | |
 | **C5** Stitches | S6-stitches-web, -web-dark, -web-parts | Tiles with SpecialDiagram, the panel | 3212 | |
