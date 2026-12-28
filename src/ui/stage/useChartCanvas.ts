@@ -39,6 +39,7 @@ export function useChartCanvas() {
     };
     const down = (e: PointerEvent) => {
       canvas.setPointerCapture(e.pointerId);
+      ed.viewport.endGlide();
       ed.tools.down(pointer(e));
       canvas.style.cursor = ed.tools.cursor();
     };

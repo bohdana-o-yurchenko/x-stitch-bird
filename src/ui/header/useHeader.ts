@@ -14,14 +14,14 @@ export function useHeader() {
   const t = useTranslations();
   const run = useCommand();
   const bar = useRef<HTMLElement>(null);
-  const stacked = useStacked(bar);
+  const place = useStacked(bar);
   const signedIn = useEditorState((st) => !!st.account);
   const transform: MenuItem[] = [
     ...(["flipH", "flipV", "rot90cw", "rot90ccw", "rot180"] as const).map((id) => ({ label: t(`transformMenu.${id}`), onClick: () => run("transform.apply", id) })),
     "-",
     { label: t("transformMenu.mirrorFromCentre"), onClick: () => run("transform.requestMirror") },
   ];
-  return { bar, stacked, signedIn, transform, saveNow: () => ed.flush() };
+  return { bar, place, signedIn, transform, saveNow: () => ed.flush() };
 }
 
 export type HeaderVM = ReturnType<typeof useHeader>;

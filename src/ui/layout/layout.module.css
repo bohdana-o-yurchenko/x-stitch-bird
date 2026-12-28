@@ -1,20 +1,42 @@
+/* the header's bar and the toolbar's own row (when the bar has no room) are two cells: the row stands over the chart
+   alone, or across the window when the chart is narrower than the tools */
 .app {
   display: grid;
   height: 100vh;
-  grid-template-columns: 1fr var(--side-w, 360px);
-  grid-template-rows: auto 1fr 30px;
-  grid-template-areas: "header header" "stage side" "status side";
+  grid-template-columns: minmax(0, 1fr) var(--side-w, 368px);
+  grid-template-rows: auto auto minmax(0, 1fr) 30px;
+  grid-template-areas: "header header" "tools side" "stage side" "status side";
+  background: var(--bg);
+}
+.app:has([data-tools="across"]) {
+  grid-template-areas: "header header" "tools tools" "stage side" "status side";
 }
 .app.collapsed {
-  grid-template-columns: 1fr 0;
-  grid-template-areas: "header header" "stage stage" "status status";
+  grid-template-columns: minmax(0, 1fr) 0;
+  grid-template-areas: "header header" "tools tools" "stage stage" "status status";
 }
 .app.collapsed .side {
   display: none;
 }
 .header {
+  display: contents;
+}
+.header > header {
   grid-area: header;
+}
+.header > [data-tools] {
+  grid-area: tools;
+}
+/* the editor's top bar, and its place while the code comes (EditorFrame): the same size, so nothing moves */
+.topBar {
+  grid-area: header;
+  box-sizing: border-box;
+  height: 52px;
   min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) 0 var(--space-5);
 }
 .stage {
   grid-area: stage;
@@ -24,11 +46,14 @@
 }
 .side {
   grid-area: side;
+  position: relative;
+  z-index: 1;
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
-  border-left: 1px solid var(--line);
+  border-radius: var(--radius-lg) 0 0 0;
   background: var(--panel);
+  box-shadow: var(--shadow-panel-right);
   display: flex;
   flex-direction: column;
 }
@@ -73,18 +98,18 @@
   color: var(--accent);
 }
 @media (max-width: 900px) {
-  .app {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr auto 30px;
-    grid-template-areas: "header" "stage" "side" "status";
+  .app,
+  .app:has([data-tools="across"]) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto 30px;
+    grid-template-areas: "header" "tools" "stage" "side" "status";
   }
   .resizer {
     display: none;
   }
   .side {
     max-height: 40vh;
-    border-left: 0;
-    border-top: 1px solid var(--line);
+    border-radius: 0;
   }
 }
 
@@ -95,10 +120,6 @@
   height: auto;
 }
 .shellSide {
-  gap: 12px;
-  padding: 14px 12px;
-}
-.shellStatus {
-  border-top: 1px solid var(--line);
-  background: var(--panel);
+  gap: var(--space-3);
+  padding: var(--space-3);
 }

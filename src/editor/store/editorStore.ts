@@ -10,7 +10,7 @@ import { createPattern } from "@/core/pattern/createPattern";
 import type { KeyIndex, PartialKindId, PartialStitch, Pattern, Point, Rect, Segment, CustomColor, Knot } from "@/core/pattern/types";
 import type { MirrorMode } from "@/core/transform/mirror";
 import type { ChartView } from "@/render/chart";
-import type { PickerHighlight, Viewport } from "@/render/ChartRenderer";
+import type { ChartScene, PickerHighlight, Viewport } from "@/render/ChartRenderer";
 import type { AccountCopy, RefWindowData } from "@/persistence/ports";
 import type { Handle, UnderlayData } from "@/core/underlay/underlay";
 import type { ChecksState } from "../checks/checks";
@@ -124,6 +124,8 @@ export interface EditorState {
   selection: { mask: Uint8Array; bounds: Rect } | null;
   floating: FloatingContent | null;
   flash: { cell: number; until: number } | null;
+  /** A button moved the view: the chart draws the way there (never saved). */
+  glide: ChartScene["glide"];
 
   canUndo: boolean;
   canRedo: boolean;
@@ -219,6 +221,7 @@ export const createEditorStore = () =>
     selection: null,
     floating: null,
     flash: null,
+    glide: null,
     canUndo: false,
     canRedo: false,
     savedAt: null,

@@ -21,6 +21,11 @@ export function useReferenceMarks(data: RefWindowData) {
   const undoRef = useRef<ImageData[]>([]);
   const viewRef = useRef<RefView | null>(data.view);
   const [, setLoaded] = useState(0);
+  // the photo is on the screen, or couldn't be read (then Try again)
+  const [ready, setReady] = useState(false);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  const failed = failedImage === data.image;
+  const [tries, setTries] = useState(0);
 
   // load the photo and the saved marks (marks are stored again only when they change)
   useEffect(() => {
@@ -31,7 +36,8 @@ export function useReferenceMarks(data: RefWindowData) {
     viewRef.current = data.view;
     void ed.images.load(data.image).catch(() => {
       // a PDF page this browser hasn't drawn yet (SPEC §15.41): drawn, and this runs again with it
-      if (alive && data.pdf) void ed.references.redrawPage(data.id);
+      // (drawn, the page has a new picture and this has run again; else it stays failed)
+      if (alive) void (data.pdf ? ed.references.redrawPage(data.id) : Promise.resolve()).catch(() => {}).then(() => alive && setFailedImage(data.image));
       return Promise.reject(new Error("not here"));
     }).then(async (img) => {
       if (!alive) return;
@@ -45,11 +51,12 @@ export function useReferenceMarks(data: RefWindowData) {
         if (saved) m.getContext("2d")!.drawImage(saved, 0, 0, m.width, m.height);
       }
       marksRef.current = m;
+      setReady(true);
       setLoaded((n) => n + 1);
     }).catch(() => {});
     return () => void (alive = false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.image]);
+  }, [data.image, tries]);
 
   const saveMarks = () => void ed.references.setMarks(data.id, hasMarksRef.current ? marksRef.current : null);
 
@@ -96,5 +103,10 @@ export function useReferenceMarks(data: RefWindowData) {
     hasMarksRef.current = false;
   };
 
-  return { imageRef, marksRef, viewRef, hasMarksRef, saveMarks, keepForStroke, paint, takeBack, clear };
+  const retry = () => {
+    setFailedImage(null);
+    setTries((n) => n + 1);
+  };
+
+  return { ready, failed, retry, imageRef, marksRef, viewRef, hasMarksRef, saveMarks, keepForStroke, paint, takeBack, clear };
 }

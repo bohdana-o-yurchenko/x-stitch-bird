@@ -1,130 +1,164 @@
-/* the shared bar (common/appBar.module.css), wrapping into a second row when the toolbar doesn't fit */
-.bar {
-  flex-wrap: wrap;
-}
+/* the bar itself is layout.module.css `.topBar` */
 .name {
   flex: none;
-  width: clamp(140px, 13vw, 260px);
-  border: 1px solid transparent;
+  width: 220px;
+  min-width: 140px;
+  height: var(--control-md);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
   background: transparent;
-  border-radius: 6px;
-  padding: 4px 8px;
-  font-weight: 500;
+  color: var(--ink);
+  font: var(--type-name);
+  text-overflow: ellipsis;
 }
-.name:hover,
+/* in one row with the tools the name gives way first */
+[data-place="one"] .name {
+  flex: 0 1 172px;
+  width: 172px;
+}
+.name:hover {
+  box-shadow: inset 0 0 0 1px var(--outline);
+}
 .name:focus {
-  border-color: var(--line2);
-  background: var(--surface);
   outline: none;
+  background: var(--field);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 .spacer {
   flex: 1;
 }
-.toolSlot {
+/* the toolbar's own row, when the bar has no room for it */
+.toolRow {
   display: flex;
+  align-items: center;
   justify-content: center;
+  min-width: 0;
+  min-height: 44px;
 }
 .toolGroup {
   display: flex;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  flex-wrap: nowrap;
 }
-/* Not enough room for one row (measured in Header.tsx): the toolbar gets its own row under the app bar */
-.stacked .toolSlot {
-  order: 10;
-  flex-basis: 100%;
-  padding-top: 4px;
-  border-top: 1px solid var(--line);
+.toolRow .toolGroup,
+.toolRow .tools {
+  flex-wrap: wrap;
 }
 .tools {
   display: flex;
   align-items: center;
-  gap: 2px;
-  flex: none;
+  justify-content: center;
 }
 .tools > button {
-  width: 32px;
-  height: 32px;
+  width: 31px;
 }
 .sep {
+  flex: none;
   width: 1px;
-  height: 22px;
-  background: var(--line2);
-  margin: 0 3px;
+  height: 16px;
+  background: var(--mid);
+  margin: 0 6px;
+}
+[data-place="one"] .sep {
+  margin: 0 4px;
+}
+/* the chosen tool's options: brush sizes, a special stitch's turn, the parts of a cross */
+.slot {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  width: 140px;
+  margin-left: var(--space-1);
+}
+.slot > * {
+  width: 100%;
+}
+.slot button[aria-pressed] {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
+[data-place="one"] .slot {
+  width: 120px;
+}
+/* a narrow window: closer, so they keep to as few rows as they can */
+@media (max-width: 760px) {
+  .toolRow .sep {
+    margin: 0 3px;
+  }
+  .toolRow .slot {
+    width: 120px;
+  }
 }
 /* a special stitch's turn, between ↺ and ↻ */
 .turn {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  border: 1px solid var(--mid);
+  border-radius: var(--radius);
 }
 .turnAngle {
-  min-width: 34px;
   color: var(--muted);
   font: var(--type-note);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
-/* the shortcuts (a kit Popover): wide, three columns */
+/* the shortcuts (a kit Popover): wide, two columns */
 .shortcuts {
-  width: min(940px, calc(100vw - 16px));
-  padding: 18px 22px 18px;
-  font-size: 13px;
+  box-sizing: border-box;
+  width: min(880px, calc(100vw - 16px));
+  padding: var(--space-4) var(--space-5) var(--space-1);
+  font: var(--type-note);
 }
 .shortcuts h3 {
-  margin: 0 0 14px;
-  font-family: var(--font-heading);
-  font-size: 16px;
-  font-weight: 600;
+  margin: 0 0 var(--space-4);
+  font: var(--type-dialog);
+  letter-spacing: var(--track-dialog);
 }
 .shortcutGroups {
-  columns: 3 260px;
-  column-gap: 36px;
+  columns: 2 340px;
+  column-gap: 40px;
 }
 .shortcutGroups section {
   break-inside: avoid;
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 .shortcutGroups h4 {
-  margin: 0 0 4px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+  margin: 0 0 var(--space-1);
+  font: var(--type-group);
+  letter-spacing: var(--track-group);
 }
 .shortcutRow {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 3px 0;
-  border-bottom: 1px dashed color-mix(in srgb, var(--line2) 60%, transparent);
-}
-.shortcutRow:last-child {
-  border-bottom: 0;
+  gap: var(--space-3);
+  min-height: 28px;
+  border-top: 1px solid var(--l1);
 }
 .keys {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 3px;
+  gap: var(--space-1);
   flex: none;
   max-width: 55%;
 }
 .shortcutRow kbd {
-  display: inline-block;
-  font-family: inherit;
-  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  font: var(--type-caption);
   font-weight: 600;
-  border: 1px solid var(--line2);
-  border-bottom-width: 2px;
-  border-radius: 5px;
-  padding: 1px 6px;
-  background: var(--surface);
   white-space: nowrap;
 }
 .idle {
-  opacity: 0.45;
+  opacity: 0.4;
 }
 .idle:hover {
   opacity: 0.8;
@@ -144,10 +178,3 @@
   opacity: 1;
   filter: none;
 }
-
-/* "Glory to Ukraine" at the bottom of the main menu: not clickable */
-
-/* ☰ ▸ language: a row of the languages, like the theme row under it */
-/* `.langRow button` outranks the generic menu-button rule */
-
-/* ☰ ▸ Toolbar: what the toolbar leaves out */

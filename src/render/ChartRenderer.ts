@@ -6,6 +6,7 @@ import { ContentTracker } from "./contentTracker";
 import type { MirrorMode } from "@/core/transform/mirror";
 import { partialKind } from "@/core/stitches/partialKinds";
 import { drawCells, drawGrid, drawLines, drawUnderlay, turnAround, viewStyle, type ChartFrame, type ChartView, type UnderlayView } from "./chart";
+import { glideAt, ringAt } from "./motion";
 import { beadPath, drawBackstitch, drawBeadCell, drawKnot, drawPartial, drawStitchCell } from "./primitives/cells";
 import { font, type CanvasTheme } from "./theme";
 
@@ -45,6 +46,8 @@ export interface ChartScene {
   /** Knots and beads between cells the eraser would take. */
   eraseKnots?: Knot[] | null;
   flash: { cell: number; until: number } | null;
+  /** A button moved the view: from where, to where (only while that is still the view) and when. */
+  glide?: { from: Viewport; to: Viewport; at: number } | null;
   /** Behind: drawn under the stitches. Editing: drawn on top with handles. */
   underlay: (UnderlayView & { editing: boolean }) | null;
   /** Zoomed-in edit frame for the underlay, in canvas px (SPEC §15.15). */
@@ -267,7 +270,11 @@ export class ChartRenderer {
   }
 
   draw() {
-    const s = this.getScene(), g = this.g, t = this.theme, p = s.pattern;
+    let s = this.getScene();
+    const g = this.g, t = this.theme, p = s.pattern;
+    // on the way there; any other move of the view since ends it
+    const way = s.glide && s.glide.to === s.viewport ? (Date.now() - s.glide.at) / t.glide.ms : 1;
+    if (way < 1) s = { ...s, viewport: glideAt(s.glide!.from, s.glide!.to, way) };
     this.updateContent(s);
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.drawImage(this.layer as CanvasImageSource, 0, 0);
@@ -298,6 +305,7 @@ export class ChartRenderer {
     this.drawOverlays(s, f);
     this.drawRulers(s, f);
     const flashing = !!s.flash && s.flash.until > Date.now();
+    if (way < 1 || (flashing && ringAt(Date.now() - (s.flash!.until - t.flash.durationMs), t.flash.ringMs))) this.request();
     if (s.selection || s.floating || flashing) this.tick(flashing ? 40 : 120);
   }
 
@@ -412,9 +420,20 @@ export class ChartRenderer {
     if (s.checks) this.drawFindings(s.checks, p, f);
     if (s.match) this.drawMatch(s.match, s, f);
     if (s.flash && s.flash.until > Date.now()) {
-      const [px, py] = cellRect(s.flash.cell), a = (s.flash.until - Date.now()) / t.flash.durationMs;
-      g.fillStyle = `rgba(181,69,47,${0.55 * Math.max(0, Math.min(1, a))})`;
-      g.fillRect(px, py, z, z);
+      const [px, py] = cellRect(s.flash.cell), left = s.flash.until - Date.now();
+      const around = (gap: number, alpha: number) => {
+        g.globalAlpha = alpha;
+        for (const [colour, width] of [[t.flash.halo, 5], [t.accent, 2.5]] as const) {
+          g.strokeStyle = colour;
+          g.lineWidth = width;
+          g.strokeRect(px - gap, py - gap, z + gap * 2, z + gap * 2);
+        }
+      };
+      // the cell's own outline stays a moment after the ring has closed on it
+      around(0, Math.min(1, left / 300));
+      const ring = ringAt(t.flash.durationMs - left, t.flash.ringMs);
+      if (ring) around(ring.gap * z, ring.alpha);
+      g.globalAlpha = 1;
     }
     if (s.hover && s.hover.x >= 0 && s.hover.y >= 0 && s.hover.x < p.w && s.hover.y < p.h) {
       const o = Math.floor((s.hover.size - 1) / 2);

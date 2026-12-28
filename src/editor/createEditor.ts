@@ -20,7 +20,7 @@ import { pictureIn } from "./images/pictureIn";
 import { addPdf } from "./images/pdfPages";
 import { isPdf } from "@/platform/pdf";
 import { chartFontFamily, usableSymbols } from "@/platform/fontProbe";
-import { chromeColours } from "@/platform/themeColours";
+import { chartDuration, chromeColours } from "@/platform/themeColours";
 import { createFromImage, saveToLibrary } from "./actions/importExport";
 import type { StartIntent } from "./startRequest";
 import { demoPattern, emptyPattern, loadPattern, replaceDoc } from "./actions/pattern";
@@ -60,7 +60,7 @@ export const SETTLE_MS = 300;
 function withChrome(theme: CanvasTheme): CanvasTheme {
   const c = chromeColours();
   if (!c) return theme;
-  return { ...theme, stageBackground: c.stage, accent: c.accent, rulers: { ...theme.rulers, background: c.rulerBackground, text: c.rulerText, line: c.rulerLine } };
+  return { ...theme, stageBackground: c.stage, accent: c.accent, glide: { ms: chartDuration() }, flash: { ...theme.flash, ringMs: chartDuration() * 2 }, rulers: { ...theme.rulers, background: c.rulerBackground, text: c.rulerText, line: c.rulerLine } };
 }
 
 /**
