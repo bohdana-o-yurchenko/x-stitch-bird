@@ -96,7 +96,7 @@ export function FabricCardView({ card, canEdit, buying, way, blank }: {
   const receive = vm.receive ?? blank?.receive;
   const get = (
     <GetRow state={receive ? "way" : "get"} read={!canEdit} testId="project-fabric-table"
-      thing={{ hex: vm.hex, cloth: true, code, copy: !!vm.code, title: vm.detail, note: <>{note}{cut}</> }}
+      thing={{ hex: vm.hex, cloth: true, code, copy: !!vm.code, title: vm.detail, note: <>{note}{cut && <span className={m.answer}>{cut}</span>}</> }}
       need={vm.size} onBought={vm.bought ?? blank?.bought} onOrdered={vm.order ?? blank?.order} onReceived={receive} />
   );
   return (

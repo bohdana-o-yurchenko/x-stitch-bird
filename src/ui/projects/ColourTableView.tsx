@@ -28,7 +28,7 @@ export function ColourTableView({ kind, vm, buying, canEdit, places }: { kind: "
           hex: r.hex, round: r.round, code: r.label, title: r.name ?? "",
           note: <>
             {r.note ? <TakenBy note={r.note} /> : r.orders}
-            {r.stepper && <Stepper size="sm" {...r.stepper} />}
+            {r.stepper && <span className={s.answer}><Stepper size="sm" {...r.stepper} /></span>}
           </>,
         }}
         need={r.needs.sub ?? r.needs.main} under={r.needs.sub ? r.needs.main : undefined}

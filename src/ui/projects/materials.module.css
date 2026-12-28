@@ -4,9 +4,14 @@
   flex-direction: column;
   gap: var(--space-4);
 }
-.part {
-  border-top: 1px solid var(--l1);
-  padding-top: var(--space-3);
+/* air between the groups, no lines (the canvas) */
+.part:not(:first-child) {
+  margin-top: calc(var(--section-before) - var(--space-4));
+}
+/* under a row's words: how much, which cut */
+.answer {
+  display: block;
+  margin-top: var(--space-2);
 }
 .next {
   display: flex;
