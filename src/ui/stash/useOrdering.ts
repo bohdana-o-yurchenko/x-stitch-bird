@@ -40,7 +40,7 @@ export interface OrderRowVM {
   line1: string;
   /** The quiet words under it: what needs it, what the order leaves over. */
   line2: string;
-  stepper?: BuyStepper;
+  stepper?: Omit<BuyStepper, "unit"> & { unit?: string };
   size?: { value: string; choices: string[]; onChange: (v: string) => void };
   /** Ordered / Received. */
   buttons: { order?: RowButton; receive?: RowButton };
@@ -113,10 +113,11 @@ export function useColourOrdering(kind: "thread" | "bead", items: readonly Order
       key: `todo:${r.ref}`, section: "todo", item, dot: r.byHand ? "listed" : "miss",
       line1: r.byHand ? t("onListLine") : whole && size ? t("missingEq", { a: say.measure(kind, r.missing), b: shopped(r.missing) }) : t("missingOne", { a: say.measure(kind, r.missing) }),
       line2: r.byHand ? t("byHand") : [words(t("needsLow", { a: need }), forWhom(s.projects), s.coming ? t("afterWay", { a: say.ordered(kind, s) }) : ""), spare].filter(Boolean).join(", "),
-      stepper: buying({ n: r.n, unit, step: WANT_STEP[unit], label, onChange: (n) => {
+      // skeins, packs, beads are said in the row's words; grams only here
+      stepper: { ...buying({ n: r.n, unit, step: WANT_STEP[unit], label, onChange: (n) => {
         if (n > 0) void orders.wantColour(r.ref, kind, unit, n, () => t("listedToast", { colour: label }));
         else if (r.listed) void orders.unwant(`want:${r.ref}`, () => t("unlistedToast", { colour: label }));
-      } }),
+      } }), ...(unit === "grams" ? {} : { unit: undefined }) },
       buttons: { order: button(`todo:${r.ref}`, () => orders.getColour("order", r.ref, kind, { [unit]: r.n }, () => tp("orderedToast", { what: say.shop(unit, r.n), colour: label })), true) },
       menu: r.byHand ? [{ label: t("removeFromList"), icon: "unlist", onClick: () => void orders.unwant(`want:${r.ref}`, () => t("unlistedToast", { colour: label })) }] : [],
     };

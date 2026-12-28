@@ -2,14 +2,17 @@
  * A row of a list of materials, the same wherever they are listed (ColourTable, GetRow, StockRow): a tint under the pointer,
  * a line to the next one from its words. --tx, --te: where the line begins and ends.
  */
-.list {
+/* `:where`: only where the row's own file says nothing, whichever of the two comes first */
+:where(.list) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.row {
+:where(.row) {
   --tx: 68px;
   --te: 48px;
+}
+.row {
   position: relative;
   isolation: isolate;
   box-sizing: border-box;

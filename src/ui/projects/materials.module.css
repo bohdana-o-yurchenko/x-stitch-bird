@@ -26,7 +26,7 @@
 }
 /* the shared table has an edge of its own: its rows stand in line with the headings */
 .table {
-  margin: 0 -12px;
+  margin: 0 -20px;
 }
 .under {
   display: block;

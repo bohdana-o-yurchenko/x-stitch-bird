@@ -83,7 +83,7 @@ and in the ten looks on `/dev/parts` (`next dev`); its code there: `src/ui/parts
 | Label over a control, hint, error | `Field`; a setting in one line, its label left: `Choice` |
 | Tick, circle, switch | `Check` (`kind` check / radio / switch), also as a tile (`tile`) |
 | One of several; views; filters | `Tabs` (`mode="radio"` a choice, `"pressed"` where none may be on); a row of links: `tabsClass()` |
-| Panels switched by tabs | `Tabs mode="tabs"`; the tabs of a page: `look="page"` |
+| Panels switched by tabs | `Tabs mode="tabs"`; the tabs of a page: `look="page"`, what stands on their line (the "?", the open tab's buttons): `beside` |
 | A few big ways to go on (new project, open a file) | `Choices` |
 | From the kit / from the stash | `common/SourcePick`; said on the thing itself, and changed there: `SourceChip` |
 | Pressed on or off; add one more | `Chip` (`pressed`; `add`) |
@@ -156,8 +156,7 @@ and in the ten looks on `/dev/parts` (`next dev`); its code there: `src/ui/parts
 | A date, a number, money | `common/useFormat`; outside React `formatDate`, `formatAgo`, `formatNumber`, `formatMoney` (kit) — never `Intl` or `toLocaleString` |
 | Sync: the sign with its panel | `common/SyncStatus` |
 
-**Built, in no page yet** — the page's lane brings it in and deletes the old one: `FocusRow`, `NowRow`, `ColourTable` (old: `projects/ColourTableView`), `GetRow`, `OwnStock` (`stash/StashSectionView`), `StockRow` with
-`AmountKnob` (`stash/StockRowView`), `Figures`, `Group`, `LinkRow`, `TouchListHead`; for touch (5.1, 5.2) `BottomNav`, `SwipeRow`, `SwipePanes`, `PullToRefresh`.
+**Built, in no page yet** — the page's lane brings it in and deletes the old one: `FocusRow`, `NowRow`, `Figures`, `LinkRow`, `TouchListHead`; for touch (5.1, 5.2) `BottomNav`, `SwipeRow`, `SwipePanes`, `PullToRefresh`.
 
 **One page's own** (`lane …` in `src/ui/parts.json`): in that feature's folder, e.g. `KeyForm`, `StatsPanel`, `DayRow`. Built → "built" there and an example on `/dev/parts`.
 

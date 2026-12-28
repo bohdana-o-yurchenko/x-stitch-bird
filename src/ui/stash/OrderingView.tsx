@@ -21,7 +21,7 @@ function Row({ row, canEdit, slideAs }: { row: OrderRowVM; canEdit: boolean; sli
     <GetRow view="order" testId="order-row" dataRef={item.id} slideAs={slideAs} read={!canEdit} state={row.section === "way" ? "way" : "get"}
       thing={{ hex: item.hex ?? undefined, round: item.round, cloth: item.cloth, code: item.label, title: item.name, mark: item.note }}
       kind={row.dot} word={row.line1} wordNote={row.line2}
-      amount={stepper ? <Stepper size={touch ? "lg" : "md"} {...stepper} unit={undefined} /> : size && <CutSelect size={touch ? "lg" : "md"} value={size.value} choices={size.choices} onChange={size.onChange} testId="piece-size" />}
+      amount={stepper ? <Stepper size={touch ? "lg" : "md"} {...stepper} /> : size && <CutSelect size={touch ? "lg" : "md"} value={size.value} choices={size.choices} onChange={size.onChange} testId="piece-size" />}
       onOrdered={order} onReceived={receive} menu={row.menu} />
   );
 }
