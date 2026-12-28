@@ -203,6 +203,13 @@ Stopped halfway, or its context is full: a new session with the same line goes o
 **The lane prompt** is in two parts since 2026-12-28: the rules, the same for every agent, in `.claude/agents/redesign-lane.md`; the facts of one stage in
 [redesign-briefs.md](redesign-briefs.md). The first agents each looked all of it up themselves and kept it in their context to the end: 9–35 million tokens read for one task.
 
+**Cheaper, since 2026-12-28 (the person's word; it wins over the keeper's prompt below).** A task that only changes the look is a *page*: agent `redesign-page`, one stage.
+- Four at a time, asked before each round. **A new session for each round** ("Do round 3 of docs/redesign-briefs.md"): the keeper's own long context cost more than any agent.
+- The keeper reads a page's diff and report and looks at its one picture beside the board: nothing else, no re-runs. A part that lacks something: collected, added once for the round.
+- The round's branches are merged together and tested once: `pnpm check` and all e2e without the picture specs. A failure is run again alone before it is looked into.
+- Dark, 1240 / 920 / 720 and the rare states: one pass over all pages at the end of the phase, on contact sheets, before the person looks.
+- *Logic* tasks (E2b, E3, B3, F2, H1, H2) keep `redesign-lane`: tests first, two stages where large.
+
 **The keeper's prompt** (what "Do phase 4" means)
 ```text
 You are the parts keeper of the redesign and run all of phase 4: 26 tasks in 9 lanes, with up to 4 agents at once (model: sonnet, effort: high). This is the person's yes to those agents.
