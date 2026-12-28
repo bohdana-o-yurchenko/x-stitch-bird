@@ -458,3 +458,13 @@ test("the panel: Copy the details last among a problem's buttons, Reset under th
   expect(await top("device-section")).toBeLessThan(await top("sync-reset"));
   expect(await top("sync-reset")).toBeLessThan(await top("other-devices"));
 });
+
+test("in Ukrainian, another device's waiting changes are said as drawn: «чекають 2» (redesign D3)", async ({ page, context }) => {
+  await prepare(context);
+  const server = Object.assign(new SyncServer(), { devices: { phone: "Android · Chrome" }, seen: { phone: { at: Date.now() - 3 * 864e5, pending: 2 } } });
+  await signedInAccount(context, { server });
+  await page.goto("/uk/threads");
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced", { timeout: 15_000 });
+  await page.getByTestId("sync-button").click();
+  await expect(page.getByTestId("other-devices")).toContainText("синхронізовано 3 дні тому, чекають 2");
+});
