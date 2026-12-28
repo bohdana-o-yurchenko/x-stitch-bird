@@ -157,3 +157,55 @@ test("materials are lines of the dialog, another app's progress under them, the 
   await page.getByTestId("manual-floss-input").press("Enter");
   await expect(about.getByText("Amounts in", { exact: true })).toBeVisible();
 });
+
+async function openPicker(page: Page) {
+  await page.getByTestId("project-add").first().click();
+  await page.getByTestId("new-from-pattern").click();
+}
+
+test("the designs: the first of the materials has no line over it; nothing found clears the search", async ({ page, context }) => {
+  await withBird(context);
+  await page.goto("/en/projects");
+  await openPicker(page);
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("searchbox").fill("snow");
+  await expect(dialog.getByText("Try another search or clear the filters.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Clear filters" }).click();
+  await expect(dialog.getByRole("searchbox")).toHaveValue("");
+  await dialog.getByRole("button", { name: "Bird", exact: true }).first().click();
+  await dialog.getByRole("button", { name: "Next", exact: true }).click();
+  const line = (c: string) => page.getByTestId(`new-card-${c}`).locator("> div").first().evaluate((el) => getComputedStyle(el, "::before").content);
+  expect(await line("fabric")).toBe("none");
+  expect(await line("floss")).not.toBe("none");
+});
+
+test("the designs still coming: the picker waits for them in its place", async ({ page, context }) => {
+  await withBird(context);
+  let come = () => {};
+  const held = new Promise<void>((r) => (come = r));
+  await context.route("**/api/patterns", async (r) => {
+    await held;
+    await r.fallback();
+  });
+  await page.goto("/en/projects");
+  await openPicker(page);
+  const picker = page.getByTestId("new-project-pattern");
+  await expect(picker.locator("[aria-busy=true]")).toBeVisible();
+  await expect(picker.getByRole("checkbox")).toBeDisabled();
+  come();
+  await expect(picker.getByRole("button", { name: "Bird", exact: true }).first()).toBeVisible();
+});
+
+test("designs that can't be read: the picker says so, Try again reads them", async ({ page, context }) => {
+  await withBird(context);
+  // an answer that isn't a list: the designs can't be read
+  let broken = true;
+  await context.route("**/api/patterns", (r) => (broken ? r.fulfill({ json: {} }) : r.fallback()));
+  await page.goto("/en/projects");
+  await openPicker(page);
+  const picker = page.getByTestId("new-project-pattern");
+  await expect(picker.getByText("Couldn’t read your designs")).toBeVisible();
+  broken = false;
+  await picker.getByRole("button", { name: "Try again" }).click();
+  await expect(picker.getByRole("button", { name: "Bird", exact: true }).first()).toBeVisible();
+});
