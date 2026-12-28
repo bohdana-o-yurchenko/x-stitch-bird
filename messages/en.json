@@ -3070,6 +3070,7 @@
     "reload": "Reload",
     "syncNow": "Sync now",
     "lastSynced": "Last synced {when}",
+    "todayAt": "today, {time}",
     "neverSynced": "Not synced yet",
     "waitingKind": "{kind}: {n} waiting",
     "kinds": {
