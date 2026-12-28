@@ -2375,6 +2375,8 @@
     "closeAmount": "Close"
   },
   "readiness": {
+    "haveOf": "Have {ready} of {total}",
+    "wouldShort": "would be missing: {n}",
     "readyOf": "{ready} of {total} ready",
     "allReady": "All {n} ready",
     "good": "good to stitch",
@@ -2388,6 +2390,17 @@
     "materials": "How ready the materials are"
   },
   "projectsPage": {
+    "toBuyTogether": "To buy in all",
+    "onTheWay": "On the way",
+    "extraShort": "missing",
+    "extraComing": "on its way",
+    "checkNotGot": "Not got yet",
+    "tabsLabel": "Parts of the project",
+    "tabProgress": "Progress",
+    "tabFiles": "Files",
+    "ofTotal": "of {total}",
+    "recentDays": "Last days",
+    "wholeDiary": "Whole diary",
     "toGetTitle": "To get",
     "checkAdd": "Add",
     "checkPlaceholder": "A frame, a charm, a stand…",
@@ -2595,7 +2608,6 @@
     "logTime": "Record time",
     "logTitle": "Stitched",
     "loggedToast": "+{n} logged for {day}",
-    "minutesN": "{n} min",
     "notStarted": "Not started yet",
     "optional": "optional",
     "paceLine": "{n} a day on average",
@@ -2868,7 +2880,7 @@
     "celebrateHours": "{n, plural, one {# hour} other {# hours}} of stitching",
     "celebrateClose": "Hooray!",
     "byWeek": "By week",
-    "diaryAdd": "+ Add",
+    "diaryAdd": "Add",
     "diaryAddDay": "One day…",
     "diaryAddDays": "Several days…",
     "exporting": "Making it…",

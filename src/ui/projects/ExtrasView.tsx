@@ -1,100 +1,102 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import type { Extra } from "@/core/projects/extras";
 import { NOTE } from "@/core/text/limits";
-import { cx, ui } from "../common/widgets";
-import { Button, Card, Check, type MenuItem, MoreMenu, Table, TextField } from "../kit";
-import { InlineText } from "../common/InlineText";
+import { ui } from "../common/widgets";
+import { GetRow } from "../common/GetRow";
+import { Group } from "../common/Group";
+import { Button, type MenuItem, TextField } from "../kit";
 import s from "./materials.module.css";
-import { projectStyles as shared } from "../common/projectStyles";
-import { BuyButtons } from "../common/BuyButtons";
-import { OrderButton } from "../common/OrderButton";
-import { StateCell } from "../common/StateCell";
 
 /**
- * A project's things to get (premobile §2), as a table like its materials: ticked when got, bought or ordered, the text
- * changed where it is, ⋯ for the rest.
+ * A project's things to get (premobile §2), rows like its materials: what state each is in, the rest in ⋯ (its text is
+ * typed where it stands). `buying`: with the answers, what's on its way in the group of its own (`way`).
  */
-export function ExtraRowsView({ extras, canEdit, nameOf, actions, flashing, onState, onRename, onRemove }: {
+export function ExtraRowsView({ extras, canEdit, buying, way, nameOf, onState, onRename, onRemove }: {
   extras: readonly Extra[];
   canEdit: boolean;
+  buying: boolean;
+  way: HTMLElement | null;
   /** What a row says. */
   nameOf: (e: Extra) => string;
-  /** The row that changed flashes. */
-  flashing: (e: Extra) => boolean;
   onState: (e: Extra, state: Extra["state"]) => void;
   onRename: (e: Extra, text: string) => Promise<unknown>;
   onRemove: (e: Extra) => void;
-  /** Bought / Ordered / Received of one not got yet. */
-  actions?: (e: Extra) => ReactNode;
 }) {
   const t = useTranslations("projectsPage");
+  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
+  const row = (e: Extra) => {
+    const state = <span data-testid="extra-state" data-state={e.state}>{t(e.state === "got" ? "checkGot" : e.state === "ordered" ? "extraComing" : "extraShort")}</span>;
+    const items: MenuItem[] = [
+      e.state === "got" ? { label: t("checkNotGot"), icon: "undo", onClick: () => onState(e, "get"), testId: "extra-not-got" }
+        : { label: t("checkGot"), icon: "check", onClick: () => onState(e, "got"), testId: "extra-got" },
+      ...(e.state === "get" ? [{ label: t("checkOrdered"), icon: "cart" as const, onClick: () => onState(e, "ordered"), testId: "extra-order" }] : []),
+      ...(e.state === "ordered" ? [{ label: t("checkNotOrdered"), icon: "x" as const, onClick: () => onState(e, "get"), testId: "extra-not-ordered" }] : []),
+      ...(e.kind === "item" ? [
+        { label: t("checkEdit"), icon: "edit" as const, onClick: () => setEditing({ id: e.id, text: e.text }), testId: "extra-edit" },
+        { label: t("checkRemove"), icon: "trash" as const, danger: true, onClick: () => onRemove(e), testId: "extra-remove" },
+      ] : []),
+    ];
+    if (editing?.id === e.id) {
+      const save = async () => {
+        setEditing(null);
+        const text = editing.text.trim();
+        if (text && text !== e.text) await onRename(e, text);
+      };
+      return (
+        <li key={e.id} data-testid="extra-row">
+          <form className={s.add} onSubmit={(ev) => {
+            ev.preventDefault();
+            void save();
+          }}>
+            <TextField className={s.grow} autoFocus aria-label={t("checkText")} maxLength={NOTE} value={editing.text} onChange={(text) => setEditing({ id: e.id, text })}
+              onBlur={() => void save()} onKeyDown={(ev) => ev.key === "Escape" && setEditing(null)} testId="extra-text-input" />
+          </form>
+        </li>
+      );
+    }
+    return (
+      <GetRow key={e.id} testId="extra-row" view={buying ? "buy" : "all"} read={!canEdit} thing={{ title: nameOf(e) }} menu={items}
+        state={e.state === "got" ? "got" : e.state === "ordered" ? "way" : "get"}
+        kind={e.state === "got" ? "ok" : e.state === "ordered" ? "way" : "miss"} word={state}
+        onBought={() => onState(e, "got")} onOrdered={() => onState(e, "ordered")} onReceived={() => onState(e, "got")} />
+    );
+  };
+  const onWay = buying ? extras.filter((e) => e.state === "ordered") : [];
   return (
-    <Table edge="card" actions className={s.extraTable} testId="extra-rows" columns={[{ label: t("toGetItem") }, { label: "" }]}>
-      {extras.map((e) => {
-        const name = nameOf(e), got = e.state === "got";
-        const items: MenuItem[] = [
-          ...(e.state === "ordered" ? [{ label: t("checkNotOrdered"), icon: "x" as const, onClick: () => onState(e, "get"), testId: "extra-not-ordered" }] : []),
-          ...(e.kind === "item" ? [{ label: t("checkRemove"), icon: "trash" as const, danger: true, onClick: () => onRemove(e), testId: "extra-remove" }] : []),
-        ];
-        return (
-          <tr key={e.id} className={cx(got && s.extraGot, flashing(e) && shared.flash)} data-testid="extra-row" data-state={e.state} data-kind={e.kind}>
-            <td>
-              <span className={s.extraCell}>
-                <Check checked={got} disabled={!canEdit} onChange={(on) => onState(e, on ? "got" : "get")} aria-label={`${t("checkGot")}: ${name}`} testId="extra-got" />
-                <span className={s.extraText}>
-                  {e.kind === "item"
-                    ? <InlineText value={e.text} label={t("checkEdit")} canEdit={canEdit && !got} required max={NOTE} testId="extra-text" onSave={(v) => onRename(e, v)} />
-                    : <span>{name}</span>}
-                </span>
-              </span>
-            </td>
-            <td className={s.extraState}>
-              <span className={s.extraActions}>
-                {e.state === "ordered" && <StateCell kind="way" testId="extra-ordered-tag">{t("checkOrdered")}</StateCell>}
-                {canEdit && !got && actions?.(e)}
-              </span>
-              {canEdit && <MoreMenu row label={t("moreFor", { name })} of={name} items={items} />}
-            </td>
-          </tr>
-        );
-      })}
-    </Table>
+    <>
+      <ul className={s.list} data-testid="extra-rows">{extras.filter((e) => !onWay.includes(e)).map(row)}</ul>
+      {way && createPortal(onWay.map(row), way)}
+    </>
   );
-}
-
-/**
- * A thing to get's buttons: *Bought* (got it) and *Ordered* while to get, *Received* while on its way.
- */
-export function ExtraBuyButtonsView({ state, onGot, onOrder }: { state: Extra["state"]; onGot: () => void; onOrder: () => void }) {
-  if (state === "got") return null;
-  if (state === "ordered") return <OrderButton step="got" size="sm" onPress={onGot} testId="extra-received" />;
-  return <BuyButtons size="sm" onBought={onGot} onOrdered={onOrder} />;
 }
 
 /** The add row: a text and Add (Enter does it). */
 export function AddExtraView({ text, busy, onText, onAdd }: { text: string; busy: boolean; onText: (v: string) => void; onAdd: () => void }) {
   const t = useTranslations("projectsPage");
   return (
-    <form className={s.extraAdd} onSubmit={(e) => {
+    <form className={s.add} onSubmit={(e) => {
       e.preventDefault();
       onAdd();
     }}>
-      <TextField aria-label={t("checkText")} placeholder={t("checkPlaceholder")} maxLength={NOTE} value={text} onChange={onText} testId="check-input" />
-      <Button type="submit" size="sm" busy={busy} disabled={!text.trim()} testId="check-add">{t("checkAdd")}</Button>
+      <TextField className={s.grow} aria-label={t("checkText")} placeholder={t("checkPlaceholder")} maxLength={NOTE} value={text} onChange={onText} testId="check-input" />
+      <Button type="submit" busy={busy} disabled={!text.trim()} testId="check-add">{t("checkAdd")}</Button>
     </form>
   );
 }
 
-/** A project's "To get" card (after its materials): the one-off base, then the checklist, then the add row. */
-export function ExtrasView({ empty, rows, addRow }: { empty: boolean; rows: ReactNode; addRow: ReactNode }) {
+/** A project's "To get" (after its materials): the checklist, then the add row. `hidden`: all of it is on its way, shown there. */
+export function ExtrasView({ empty, hidden, rows, addRow }: { empty: boolean; hidden: boolean; rows: ReactNode; addRow: ReactNode }) {
   const t = useTranslations("projectsPage");
   return (
-    <Card title={t("toGetTitle")} testId="project-extras" flush>
-      {!empty ? rows : <p className={cx(ui.hint, s.extrasPad)} data-testid="extras-empty">{t("checkEmpty")}</p>}
-      {addRow && <div className={s.extrasPad}>{addRow}</div>}
-    </Card>
+    <div className={s.part} hidden={hidden}>
+      <Group title={t("toGetTitle")} icon="list" testId="project-extras">
+        {!empty ? rows : <p className={ui.hint} data-testid="extras-empty">{t("checkEmpty")}</p>}
+        {addRow}
+      </Group>
+    </div>
   );
 }

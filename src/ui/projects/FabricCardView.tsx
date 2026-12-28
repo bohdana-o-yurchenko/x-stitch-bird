@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { fabricName } from "@/core/fabrics/fabrics";
 import { BASES, LIMITS } from "@/core/calculator/fabric";
@@ -9,15 +10,13 @@ import type { ProjectFabric } from "@/core/projects/projects";
 import type { BaseId } from "@/core/pattern/types";
 import { Link } from "@/i18n/navigation";
 import { Modal, cx, ui } from "../common/widgets";
-import { StateCell } from "../common/StateCell";
-import { BuyButtons } from "../common/BuyButtons";
 import { CutSelect } from "../common/CutSelect";
-import { CopyCode } from "../common/CopyCode";
-import { OrderButton } from "../common/OrderButton";
+import { ColourTable } from "../common/ColourTable";
+import { GetRow } from "../common/GetRow";
 import { BaseSwitch, CountSelect, NumberSetting } from "../common/base";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import m from "./materials.module.css";
-import { Button, Choice, Field, MoreMenu, Select, Tabs, TextField } from "../kit";
+import { Choice, Field, Select, Tabs, TextField } from "../kit";
 import type { BaseChoice } from "./useFabricLine";
 import type { useFabricCard } from "./useFabricCard";
 
@@ -68,62 +67,52 @@ function BaseDialog({ fabric, base: was, count: wasCount, onSave, onClose }: {
 }
 
 /**
- * A project's fabric as a card (tables redesign): the cloth, the cut it needs, where from and its state. `blankActions`:
- * the buttons of a blank got for this project alone.
+ * A project's fabric, a row like its colours: the cloth, the cut it needs, where from and its state; in To buy, what is
+ * answered about it. `blank`: the answers of a blank got for this project alone.
  */
-export function FabricCardView({ card, canEdit, blankActions }: { card: ReturnType<typeof useFabricCard>; canEdit: boolean; blankActions: ReactNode }) {
+export function FabricCardView({ card, canEdit, buying, way, blank }: {
+  card: ReturnType<typeof useFabricCard>;
+  canEdit: boolean;
+  buying: boolean;
+  way: HTMLElement | null;
+  blank?: { bought?: () => void; order?: () => void; receive?: () => void };
+}) {
   const t = useTranslations("projectsPage");
   const tf = useTranslations("fabric");
   const { vm, line, picking, basing, pieceLabel } = card;
   const { p, n, chosen } = line;
-  const actions = vm.piece || vm.cut || vm.receive || vm.unnamed || vm.ownBlank;
+  const code = vm.code ?? vm.name;
+  const note = vm.note
+    ? <span title={vm.note.title} data-testid="taken-by">{vm.note.words} <Link href={vm.note.href}>«{vm.note.name}»</Link>{vm.note.place ? ` (№${vm.note.place})` : ""}</span>
+    : vm.sub && <span data-testid={vm.sub.short ? "fabric-short" : undefined}>{vm.sub.text}</span>;
+  const hint = vm.hint && <span data-testid="fabric-hint">{vm.sub || vm.note ? " · " : ""}{vm.hint}</span>;
+  const cut = vm.cut && <CutSelect label={t("pieceSize")} value={vm.cut.value} choices={vm.cut.choices} onChange={vm.cut.onChange} testId="piece-size" />;
+  const piece = vm.piece && (
+    <Select label={t("piece")} value={vm.piece.value} disabled={vm.piece.disabled} onChange={vm.piece.onChange} testId="project-piece">
+      <option value="">{t("noPiece")}</option>
+      {vm.piece.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+    </Select>
+  );
+  const receive = vm.receive ?? blank?.receive;
+  const get = (
+    <GetRow state={receive ? "way" : "get"} read={!canEdit} testId="project-fabric-table"
+      thing={{ hex: vm.hex, cloth: true, code, copy: !!vm.code, title: vm.detail, note: <>{note}{cut && <span className={m.answer}>{cut}</span>}</> }}
+      need={vm.size} onBought={vm.bought ?? blank?.bought} onOrdered={vm.order ?? blank?.order} onReceived={receive} />
+  );
   return (
     <>
-      <div className={m.fab} data-row data-testid="project-fabric-table">
-        {/* a piece of cloth, not a colour chip: bigger, woven */}
-        <span className={cx(m.fabricSwatch, m.swatch, vm.blank && m.fabricBlank)} style={{ backgroundColor: vm.hex }} aria-hidden />
-        <div className={m.body}>
-          <div className={m.head}>
-            <div>
-              <b>{vm.code ? <CopyCode text={vm.code} /> : vm.name}</b>{" "}
-              <small>
-                {vm.detail}
-                {vm.hint && <>{vm.detail && " · "}<span data-testid="fabric-hint">{vm.hint}</span></>}
-              </small>
-            </div>
-          </div>
-          <div className={m.need} title={vm.full}>{t("needs")} <b>{vm.size}</b></div>
-          {vm.unnamed && <small className={ui.hint}>{t("chooseToSee")}</small>}
-          <div className={m.state} data-testid="state">
-            <div>
-              {vm.lines.map((l) => <StateCell key={l.key} kind={l.dot} testId={vm.ownBlank ? "fabric-state" : undefined}>{l.text}</StateCell>)}
-              {(vm.note || vm.sub) && (
-                <small className={cx(m.under, m.note)}>
-                  {vm.note
-                    ? <span title={vm.note.title} data-testid="taken-by">{vm.note.words} <Link href={vm.note.href}>«{vm.note.name}»</Link>{vm.note.place ? ` (№${vm.note.place})` : ""}</span>
-                    : <span data-testid={vm.sub!.short ? "fabric-short" : undefined}>{vm.sub!.text}</span>}
-                </small>
-              )}
-            </div>
-            {actions && (
-              <div className={m.stateActions}>
-                {vm.piece && (
-                  <Select size="sm" className={m.pieceSelect} label={t("piece")} value={vm.piece.value} disabled={vm.piece.disabled} onChange={vm.piece.onChange} testId="project-piece">
-                    <option value="">{t("noPiece")}</option>
-                    {vm.piece.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-                  </Select>
-                )}
-                {vm.cut && <CutSelect label={t("pieceSize")} value={vm.cut.value} choices={vm.cut.choices} onChange={vm.cut.onChange} testId="piece-size" />}
-                {vm.bought && vm.order && <BuyButtons size="sm" what={vm.menuName} onBought={vm.bought} onOrdered={vm.order} />}
-                {vm.receive && <OrderButton step="got" size="sm" what={vm.menuName} onPress={vm.receive} testId="fabric-received" />}
-                {vm.unnamed && canEdit && <Button size="sm" variant="primary" onClick={card.choose} testId="choose-fabric">{t("chooseFabric")}</Button>}
-                {vm.ownBlank && blankActions}
-              </div>
-            )}
-          </div>
+      {buying ? (receive ? way && createPortal(get, way) : <ul className={m.list}>{get}</ul>) : (
+        <div className={m.table} data-testid="project-fabric-table">
+          <ColourTable label={t("cat_fabric")} rows={[{
+            id: "fabric", cloth: true, hex: vm.hex, code, copy: !!vm.code, title: vm.detail, need: vm.size,
+            source: piece || cut ? <>{piece}{cut}</> : undefined,
+            states: vm.lines.map((l) => ({ kind: l.dot, text: <span data-testid={vm.ownBlank ? "fabric-state" : undefined}>{l.text}</span> })),
+            note: <>{vm.unnamed && t("chooseToSee")}{note}{hint}</>,
+            act: vm.unnamed && canEdit && !piece ? { label: t("chooseFabric"), press: card.choose } : undefined,
+            menu: vm.menu,
+          }]} />
         </div>
-        <MoreMenu row label={t("moreFor", { name: vm.menuName })} of={vm.menuName} items={vm.menu} testId="project-fabric-menu" />
-      </div>
+      )}
       {picking && <FabricPickDialog help="project#project-fabric" count={n.count} current={n.ref} onClose={card.closePick} onPick={({ fabric, count }) => void line.choose({ ref: fabric.id, name: fabricName(fabric), count })} />}
       {basing && <BaseDialog fabric={p.fabric} base={n.base} count={n.count} onClose={card.closeBase} onSave={line.setBase} />}
       {line.over && (

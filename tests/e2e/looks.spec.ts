@@ -201,7 +201,7 @@ const PICTURES: Record<string, (page: Page) => Promise<unknown>> = {
   },
   "replace-colour": async (page) => {
     await visit(page, "/projects/look0001");
-    await page.getByTestId("row-floss").first().getByTestId("from").click();
+    await page.getByTestId("project-floss").locator("li[data-row]").first().getByTestId("from").click();
     await page.getByRole("menuitem", { name: "Replace with another colour…" }).click();
     await expect(page.getByTestId("sub-pick").first()).toBeVisible();
   },

@@ -11,8 +11,8 @@ export function BuyToolsView({ empty, copied, onCopy, onDownload }: { empty: boo
   const t = useTranslations("projectsPage");
   return (
     <>
-      <Button size="sm" disabled={empty} onClick={onCopy} testId="buy-copy">{copied ? t("copied") : t("copy")}</Button>
-      <Button size="sm" disabled={empty} onClick={onDownload} testId="buy-csv">{t("csv")}</Button>
+      <Button icon="copy" disabled={empty} onClick={onCopy} testId="buy-copy">{copied ? t("copied") : t("copy")}</Button>
+      <Button icon="download" disabled={empty} onClick={onDownload} testId="buy-csv">{t("csv")}</Button>
     </>
   );
 }

@@ -36,7 +36,7 @@ export function ProjectInfoView({ p, pattern, canEdit, showSums, cost, takes, pr
   const tp = useTranslations("prices");
   const locale = useLocale();
   const n = (v: number) => formatNumber(v, locale);
-  const day = (ms: number) => formatDate(ms, "day", locale);
+  const day = (ms: number) => formatDate(ms, "dayLong", locale);
   const total = totalOf(p);
   const typed = !p.patternId && !p.file;
   const size = pattern ?? p.file;
@@ -62,7 +62,7 @@ export function ProjectInfoView({ p, pattern, canEdit, showSums, cost, takes, pr
               onSave={onSaveStitches} />
           ) : total ? boldNumbers(t("stitchesN", { n: total })) : null}
         </> },
-        total ? { icon: "clock", label: t("factTakes"), value: takes } : null,
+        total && takes ? { icon: "clock", label: t("factTakes"), value: takes } : null,
         p.started ? { icon: "cal", label: t("factStarted"), value: <b>{day(p.started)}</b> } : null,
         p.finished && p.status === "done" ? { icon: "done", label: t("factFinished"), value: <b>{day(p.finished)}</b> } : null,
       ]} />

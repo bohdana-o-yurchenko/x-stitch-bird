@@ -1,6 +1,4 @@
-/* a project's page: the page frame and cards are the pages' own (common/page.module.css); here what's their own */
-
-/* projects (SPEC §15.71–15.72): the page frame and cards are the pages' own (common/page.module.css); here what's their own */
+/* A project's page: places only, the looks are the parts' */
 .back {
   align-self: flex-start;
   color: var(--muted);
@@ -10,373 +8,140 @@
 .back:hover {
   color: var(--ink);
 }
-.thumb {
-  position: relative;
-  flex: none;
-  width: 72px;
-  height: 72px;
-  border-radius: 10px;
-  border: 1px solid var(--line2);
-  background: var(--panel);
-  overflow: hidden;
+/* the panel at the side, the tabs beside it */
+.cols {
+  flex: 1 0 auto;
+  display: flex;
 }
-.thumb img {
-  position: absolute;
-  inset: 6%;
-  width: 88%;
-  height: 88%;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-/* ——— the redesign (2026-12-02): like the print dialog — a column of labelled groups beside the content ——— */
-.workspace {
-  display: grid;
-  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
-}
-.side {
+.main {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  padding: 26px 48px 48px 40px;
 }
-.picture {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border-radius: 14px;
-  border: 1px solid var(--line2);
-  background: var(--surface2);
-  overflow: hidden;
-}
-.picture img {
-  position: absolute;
-  inset: 7%;
-  width: 86%;
-  height: 86%;
-  object-fit: contain;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.16));
-}
-.picture img.pictureFill {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  image-rendering: auto;
-  filter: none;
-}
-.titleBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.titleBlock p {
-  margin: 0;
+.main > * {
+  flex-shrink: 0;
 }
 .projectName {
   margin: 0;
-  font-family: var(--font-serif), serif;
-  font-size: 22px;
-  line-height: 1.2;
+  font: var(--type-page);
+  letter-spacing: var(--track-page);
   overflow-wrap: anywhere;
 }
-.sideActions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.mainAction {
-  flex: 1;
-  justify-content: center;
-  padding: 9px 14px;
-  font-size: 15px;
-}
-.content h3 {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.maker {
+  margin: var(--space-2) 0 var(--space-3);
   color: var(--muted);
 }
-.side .progress {
-  margin-top: 0;
+.tabLine {
+  margin-bottom: var(--space-5);
 }
-.content {
-  min-width: 0;
+.tabEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-md);
+  margin-left: auto;
+  padding-block: var(--space-1);
+}
+/* the picture as wide as the ground under it */
+.picture {
+  margin-inline: var(--block-out, 0);
+}
+/* a ground in the column goes out of it, so its words stand in line with the text */
+.out {
+  margin-inline: calc(-1 * var(--space-4));
+}
+.facts {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-4);
 }
-@media (max-width: 880px) {
-  .workspace {
-    grid-template-columns: 1fr;
-  }
-  .picture {
-    max-width: 320px;
-  }
+.photoButton {
+  width: 100%;
+  margin-top: var(--space-3);
 }
-.side .progress {
-  max-width: none;
-}
-.maker {
-  margin: 0;
-  color: var(--muted);
-  font-size: 15px;
-}
-/* a project's facts under its name: labels left, values right, one type */
-.facts {
-  display: grid;
-  gap: var(--panel-pad);
-  margin-top: 12px;
-}
-.progressRow {
+.progress {
   display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+  gap: var(--space-2);
+  margin: 0;
 }
-/* stitching only: why there's no Open the pattern */
-.roleNote {
-  margin: -4px 0 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--surface2);
-  font-size: 12.5px;
-}
-/* the forecast: a line of its own, said even when there's none */
-.forecast {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  margin: 2px 0 0;
-  font-size: 13.5px;
-}
-.forecastLabel {
-  color: var(--muted);
-  font-size: 11.5px;
+.today {
+  margin-left: var(--space-3);
+  color: var(--accent);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  line-height: 20px;
 }
-/*
- * a project's page (SPEC §15.84), as Floss and Beads: from 881 px the page itself doesn't scroll — it takes the room
- * under the bar, and its column and its content each scroll on their own. `.fixedPage.fixedPage`: over home's .page.
- */
-@media (min-width: 881px) {
-  .fixedPage.fixedPage {
+.chartTabs {
+  align-self: flex-start;
+}
+.whatIfInput {
+  width: 84px;
+}
+/* from 920 the page itself doesn't scroll (SPEC §15.84): the panel and the column beside it each do */
+@media (min-width: 920px) {
+  .page.page {
     flex: 1 1 0;
     min-height: 0;
     overflow: hidden;
   }
-  .fixedMain.fixedMain {
+  .cols {
     flex: 1 1 0;
     min-height: 0;
-    /* the columns reach the footer: their own room at the bottom is inside them */
-    padding-bottom: 0;
   }
-  .fixedMain .workspace {
-    flex: 1;
-    min-height: 0;
-    align-items: stretch;
-  }
-  .fixedMain .side,
-  .fixedMain .content {
-    min-height: 0;
+  .main {
     overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-gutter: stable;
-  }
-  /* what's in a column keeps its size: the column scrolls, nothing in it is squeezed (a card was, to its border) */
-  .fixedMain .side > *,
-  .fixedMain .content > * {
-    flex-shrink: 0;
-  }
-  .fixedMain .side {
-    padding: 0 6px 16px 0;
-  }
-  /* square, as big as the column — smaller on a short screen, so all of the column fits without scrolling */
-  .fixedMain .picture {
-    width: min(100%, max(240px, 100dvh - 490px));
-  }
-  /* room for a card's outline and the focus ring */
-  .fixedMain .content {
-    padding: 0 6px 16px 2px;
   }
 }
-/*
- * a project's way back: in the empty room left of the columns once there's room for it (level with the picture, the
- * columns start at the top); else above the name, in the side column — never a line of its own across the page.
- */
-.wideMain {
-  position: relative;
-}
-.backGutter {
-  display: none;
-}
-@media (min-width: 1280px) {
-  .backGutter {
-    display: block;
-    position: absolute;
-    top: 28px;
-    right: calc(100% - 20px);
-    margin-right: 14px;
-    font-size: 13px;
-    white-space: nowrap;
+@media (max-width: 919px) {
+  .cols {
+    flex-direction: column;
   }
-  .backSide {
-    display: none;
+  .main {
+    padding: 12px 24px 48px;
   }
 }
-.backSide {
-  font-size: 13px;
-  margin-bottom: 4px;
-}
-/* the materials, folded to one line: it opens in place */
-.matFold {
-  display: flex;
-  flex-direction: column;
-}
-.matHead {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 12px 16px;
-  border: 1px solid var(--line2);
-  border-radius: 12px;
-  background: var(--panel);
-  color: var(--muted);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--dur-fast), color var(--dur-fast);
-}
-.matHead:hover {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-.matMeta {
-  color: var(--muted);
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  font-size: 13px;
-}
-.matArrow {
-  display: inline-block;
-  transition: transform var(--dur-fast);
-}
-.matArrowOn {
-  transform: rotate(90deg);
-}
-.matBody {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
-}
-.matBodyOpen {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-.matInner {
-  min-height: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.matBodyOpen .matInner {
-  padding-top: 16px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .matBody,
-  .matArrow {
-    transition: none;
-  }
-}
-/* a project's files: the one it came from, and one's own pattern made of it, side by side */
+/* a project's files: each a section of its own */
 .files {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-after);
 }
-/* a project's files: as the page's other cards — the picture, the name and its facts; what's done with it in the head */
 .fileRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-4);
 }
-.files .thumb {
-  width: 56px;
-  height: 56px;
+.thumb {
+  flex: none;
+  width: 64px;
+}
+.fileTile {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  border-radius: var(--radius-btn);
+  background: var(--sel);
+  color: var(--accent);
+  font-weight: 600;
+  text-transform: lowercase;
 }
 .fileWhat {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 2px;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
-.fileWhat b {
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* the original file's kind, on a tile where a picture would be */
-.fileTile {
-  display: grid;
-  place-items: center;
-  background: var(--surface2);
+.fileWhat small {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: lowercase;
-}
-.exportSpin {
-  composes: spinner xs from "../kit/spinner.module.css";
-  width: 10px;
-  height: 10px;
-  margin-right: 6px;
-  border-radius: 50%;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-}
-@media (max-width: 720px) {
-  .files {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-/* the progress card (SPEC §15.92): what if beside the forecast; the chart under the figures, by day or by week */
-.whatIf {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-size: 13.5px;
-}
-.whatIfInput {
-  width: 76px;
-  padding: 2px 6px;
-}
-.progressChart {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+  font: var(--type-note);
 }

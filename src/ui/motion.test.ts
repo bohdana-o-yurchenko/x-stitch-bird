@@ -12,9 +12,6 @@ const UI = join(__dirname);
 /** Kept on purpose (docs/archive/b65-audit.md): the finished project's celebration — a one-off, its own bounce. */
 const ALLOWED_KEYFRAMES = new Set(["projects/finishing.module.css:celebrateIn", "projects/finishing.module.css:celebratePop"]);
 
-/** A script that still moves something by hand: the diary's row that was gone to. Its lane takes `motion.flash`. */
-const ALLOWED_ANIMATE = ["projects/ProgressCardView.tsx"];
-
 function filesOf(dir: string, ends: RegExp): string[] {
   return readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);
@@ -49,7 +46,7 @@ describe("motion lives in the kit", () => {
 
   it("no script moves things by itself (`.animate()`)", () => {
     const found = filesOf(UI, /\.tsx?$/).filter((p) => !p.endsWith(".test.ts") && /\.animate\(/.test(readFileSync(p, "utf8"))).map((p) => relative(UI, p));
-    expect(found).toEqual(ALLOWED_ANIMATE);
+    expect(found).toEqual([]);
   });
 });
 

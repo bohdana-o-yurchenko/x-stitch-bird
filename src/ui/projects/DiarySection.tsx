@@ -7,12 +7,16 @@ import { LogDialogSection } from "./LogDialogSection";
 import { useDaysDialog } from "./useDaysDialog";
 import { useDiary } from "./useDiary";
 
-/** A project's diary and the dialogs that add to it. */
-export function DiarySection({ p, canEdit }: { p: Project; canEdit: boolean }) {
+/** A project's diary (or its last days) and the dialogs that add to it. */
+export function DiarySection({ p, canEdit, end, lit, recent }: {
+  p: Project; canEdit: boolean; end?: HTMLElement | null; lit?: string | null;
+  /** The last days only, on the Progress tab: this opens the whole diary. */
+  recent?: () => void;
+}) {
   const d = useDiary(p);
   const { g } = d;
   return (
-    <DiaryView canEdit={canEdit} daysCount={g.days.length} rows={d.rows} dating={d.dating} labelOf={d.labelOf} keyOf={d.keyOf}
+    <DiaryView total={g.total} end={end ?? null} lit={lit ?? null} recent={recent} canEdit={canEdit} daysCount={g.days.length} rows={d.rows} dating={d.dating} labelOf={d.labelOf} keyOf={d.keyOf}
       onDating={d.setDating} onRedate={d.redate} onEdit={d.setEditing} onDeleteDay={d.deleteDay} onRemoveEvent={d.removeEvent} onRemoveStart={d.removeStart}
       onAddOne={() => d.setAdding("one")} onAddSeveral={() => d.setAdding("several")}
       dialogs={<>

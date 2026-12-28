@@ -1,166 +1,64 @@
-/* A project's materials (tables redesign): fixed columns, so All / To buy and the fold never move them. */
-.table {
-  table-layout: fixed;
+/* A project's materials: places only, the rows are the shared parts' */
+.materials {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
-.table th:nth-child(1) {
-  width: 27%;
+/* air between the groups, no lines (the canvas) */
+.part:not(:first-child) {
+  margin-top: calc(var(--section-before) - var(--space-4));
 }
-.table th:nth-child(2) {
-  width: 92px;
-}
-.table th:nth-child(3) {
-  width: 104px;
-}
-.table td {
-  height: 56px;
-  overflow-wrap: anywhere;
-}
-/* the amount's unit stays on the stepper's line */
-.table td [data-testid="to-buy"] {
-  white-space: nowrap;
-}
-.table tfoot td {
-  height: 44px;
-  color: var(--ink);
-}
-.amount {
+/* under a row's words: how much, which cut */
+.answer {
   display: block;
-  font-variant-numeric: tabular-nums;
+  margin-top: var(--space-2);
+}
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.list {
+  margin: 0 -12px;
+  padding: 0;
+  list-style: none;
+}
+/* the shared table has an edge of its own: its rows stand in line with the headings */
+.table {
+  margin: 0 -12px;
 }
 .under {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font: var(--type-note);
 }
-.flash {
-  composes: flash from "../kit/motion.module.css";
-}
-.link {
-  all: unset;
-  cursor: pointer;
-  text-decoration: underline;
-}
-.link:focus-visible {
-  outline: 2px solid var(--accent);
-}
-.state {
+.total {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
+  gap: var(--space-2);
 }
-.stateActions {
+.sums {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   margin-left: auto;
 }
-/* under a state's words, past its sign */
-.state .note {
-  padding-left: 26px;
-}
-.ready {
+.add {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 16px;
-  margin-bottom: 20px;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
 }
-.ready > :first-child {
+.grow {
   flex: 1;
   min-width: 0;
 }
-.note a {
-  color: inherit;
-}
-.fold td {
-  height: 44px;
-  background: var(--panel);
-}
-.table .fold td {
-  padding: 0 16px;
-}
-.fold button {
-  all: unset;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 44px;
-  cursor: pointer;
-}
-.fold button:focus-visible {
-  outline: 2px solid var(--accent);
-}
-.fold small {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-/* the fabric: a card — the cloth, its name and where from, what it needs, its state */
-.fab {
-  position: relative;
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 14px;
-  padding: 14px 46px 14px 16px;
-  max-width: 720px;
-}
-.swatch {
-  width: 64px;
-  height: 64px;
-}
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-.head {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  align-items: flex-start;
-}
-.head small {
-  color: var(--muted);
-  font-size: 12px;
-}
-.need {
-  font-size: 13px;
-}
-
-/* materials: one block per category — its name, source switch and summary in one row, then its table */
-.materials {
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
-}
-/* a wished-for project's list: what it would lack */
-.wishNote {
-  margin: 0;
-  padding: 10px 14px;
-  border: 1px dashed var(--line2);
-  border-radius: 10px;
-  color: var(--muted);
-  font-size: 13.5px;
-}
-.buyBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-/* a project's fabric: one row of the colours' table — where it comes from in words (the card's head switches it) */
-.pieceSelect {
-  width: 100%;
-  max-width: 160px;
-}
-/* shopping rows (SPEC §15.84): fixed columns — nothing moves when a row's state changes; Ordered and Received in one
-   place, the menu in a column of its own; − / + real buttons */
 /* a project's own base (B42): a setting in each line; what it means under them */
 .baseForm {
   display: flex;
@@ -168,65 +66,4 @@
 }
 .baseHint {
   margin: 16px 0 0;
-}
-/* a project's things to get (premobile §2): a checkbox, the text, its state, ⋯ — each in a slot of its own */
-/* a project's things to get: a table like its materials (a row flashes as theirs do), the add row under it */
-.extraTable td {
-  height: 46px;
-}
-.extraCell {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.extraText {
-  min-width: 0;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-.extraGot .extraText {
-  color: var(--muted);
-  text-decoration: line-through;
-  text-decoration-color: var(--line2);
-}
-.extraState {
-  width: 1%;
-  white-space: nowrap;
-}
-.extraActions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.extrasPad {
-  margin: 0;
-  padding: 12px 16px;
-}
-.extraAdd {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.extraAdd > input {
-  flex: 1;
-  min-width: 0;
-}
-/* a project's fabric: a woven swatch (a piece of cloth, not a box to tick), the name with its colour and count under it */
-[data-card-flush] td:first-child .fabricSwatch,
-.fabricSwatch {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--line2);
-  border-radius: var(--radius-sm);
-  background-color: var(--surface2);
-  background-image:
-    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.07) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.07) 0 1px, transparent 1px 4px);
-}
-/* a blank: wood or plastic, its grain in place of the weave */
-[data-card-flush] td:first-child .fabricBlank {
-  background-image: repeating-linear-gradient(100deg, rgb(0 0 0 / 0.06) 0 2px, transparent 2px 7px);
 }

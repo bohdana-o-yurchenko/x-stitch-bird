@@ -13,13 +13,15 @@ test("days of a project: typed today, several at once, one deleted and brought b
   await page.goto("/en/projects");
   await page.getByText("Winter window").first().click();
   // the list has a "+ today" of its own: type on the project's page, not on the way to it
-  await expect(page.getByTestId("diary")).toBeVisible();
+  await expect(page.getByTestId("progress-card")).toBeVisible();
 
   await page.getByTestId("quick-log").fill("120");
   await page.getByTestId("quick-log-add").click();
   await expect(page.getByTestId("history-day")).toHaveCount(1);
   await expect.poll(days).toEqual([120]);
 
+  // the whole diary is a tab of its own
+  await page.getByTestId("tab-diary").click();
   await page.getByTestId("diary-add").click();
   await page.getByTestId("add-days").click();
   await pick(page, "days-from", lastMonth(10).day);
