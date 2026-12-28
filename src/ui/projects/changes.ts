@@ -82,12 +82,14 @@ function useDescribe() {
 
 /**
  * A change of projects or the stash, said and undoable: `act` makes it and gives its Undo (null: it didn't happen);
- * `say` words it when the plan's comparison wouldn't (an order: what was ordered for whom).
+ * `say` words it when the plan's comparison wouldn't (an order: what was ordered for whom). Not saved: said in red with
+ * "Try again", which makes the same change once more — but not where the field or the dialog it was started from stays open for
+ * that and waits for the answer (`stays`).
  */
 export function useChange() {
   const describe = useDescribe();
-  const t = useTranslations("projectsPage");
-  return async (act: () => Promise<Undo | null>, say?: (after: Plan | null) => string | null, o: { smooth?: boolean } = {}) => {
+  const t = useTranslations("projectsPage"), tc = useTranslations("common");
+  return async function run(act: () => Promise<Undo | null>, say?: (after: Plan | null) => string | null, o: { smooth?: boolean; stays?: boolean } = {}): Promise<boolean> {
     const before = planNow();
     // the stores change at once (the save follows): inside a view transition the rows slide to their new places
     let pending: Promise<Undo | null> = Promise.resolve(null);
@@ -109,7 +111,7 @@ export function useChange() {
       if (b && a) flash(describe(b, a).keys);
     });
     if (!(await saved)) {
-      showError(t("notSaved"));
+      showError(t("notSaved"), o.stays ? undefined : () => run(act, say, o), tc("tryAgain"));
       return false;
     }
     return true;

@@ -6,18 +6,19 @@ import { GetRow } from "../common/GetRow";
 import { Group } from "../common/Group";
 import { CutSelect } from "../common/CutSelect";
 import { rowStyles } from "../common/materialRowStyles";
-import { Button, Card, Field, Icon, motion, NumberField, Placeholder, Stepper, transitionName, useDevice, useSlidingList } from "../kit";
+import { Button, Card, Field, Icon, motion, NumberField, Placeholder, Stepper, useDevice, useSlidingList } from "../kit";
 import type { OrderingVM, OrderRowVM } from "./useOrdering";
 import s from "./ordering.module.css";
 
 const key = (r: OrderRowVM) => r.key;
 
-function Row({ row, canEdit }: { row: OrderRowVM; canEdit: boolean }) {
+/** `slideAs`: the colour when this is its one row, so a row ordered moves to On its way. */
+function Row({ row, canEdit, slideAs }: { row: OrderRowVM; canEdit: boolean; slideAs: string }) {
   const touch = useDevice() !== "laptop";
   const { item, stepper, size } = row;
   const { order, receive } = row.buttons;
   return (
-    <GetRow view="order" testId="order-row" read={!canEdit} state={row.section === "way" ? "way" : "get"}
+    <GetRow view="order" testId="order-row" dataRef={item.id} slideAs={slideAs} read={!canEdit} state={row.section === "way" ? "way" : "get"}
       thing={{ hex: item.hex ?? undefined, round: item.round, cloth: item.cloth, code: item.label, title: item.name, mark: item.note }}
       kind={row.dot} word={row.line1} wordNote={row.line2}
       amount={stepper ? <Stepper size={touch ? "lg" : "md"} {...stepper} unit={undefined} /> : size && <CutSelect size={touch ? "lg" : "md"} value={size.value} choices={size.choices} onChange={size.onChange} testId="piece-size" />}
@@ -40,19 +41,11 @@ export function OrderingView({ vm, canEdit, closed }: {
   if (!shown.length) return <Placeholder art="sleep" testId="ordering-empty" title={t("orderEmpty")} hint={t("orderEmptyHint")} />;
   const section = (id: "todo" | "way", count: number) => {
     const rows = shown.filter((r) => r.section === id);
-    // `GetRow` takes no attributes of the list's: which colour a row is, and its view-transition name (the colour's
-    // when it is the colour's one row, so a row ordered moves to On its way) are set on it here
-    const mark = (ul: HTMLUListElement | null) => rows.forEach((r, i) => {
-      const li = ul?.children[i] as HTMLElement | undefined;
-      if (!li) return;
-      li.dataset.ref = r.item.id;
-      li.style.viewTransitionName = transitionName(`order-${perColour.get(r.item.id)! > 1 ? r.key : r.item.id}`) ?? "";
-    });
     return (
       <Group title={t(`sec_${id}`)} count={count} icon={id === "todo" ? "cart" : "truck"} hint={t(`sec_${id}_hint`)} testId={`order-${id}`}
         open={!closed.isClosed(id)} onToggle={(open) => closed.setClosed(id, !open)}>
-        <ul ref={mark} className={cx(rowStyles.list, s.rows)}>
-          {rows.map((r) => <Row key={r.key} row={r} canEdit={canEdit} />)}
+        <ul className={rowStyles.list}>
+          {rows.map((r) => <Row key={r.key} row={r} canEdit={canEdit} slideAs={`order-${perColour.get(r.item.id)! > 1 ? r.key : r.item.id}`} />)}
         </ul>
       </Group>
     );

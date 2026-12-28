@@ -22,6 +22,6 @@ export function useFinish() {
       const undo = snapshot({ stash: [...put.map((i) => i.id), ...remove], projects: [p.id] });
       if ((put.length || remove.length) && !(await stashStore.change(put, remove))) return null;
       return (await projectsStore.update(p.id, (q) => withStatus(q, "done"))) ? undo : null;
-    }, () => t("finishedToast", { name: p.name }), { smooth: true });
+    }, () => t("finishedToast", { name: p.name }), { smooth: true, stays: true });
   };
 }

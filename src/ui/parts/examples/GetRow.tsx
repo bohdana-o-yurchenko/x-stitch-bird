@@ -45,6 +45,11 @@ export function GetRowExample() {
         <GetRow {...buy} view="order" thing={AIDA} kind="miss" word="бракує 30 × 40 см" amount={<Cut value="35x50" choices={["35x50", "50x70"]} onChange={none} />} />
         <GetRow {...buy} view="order" state="way" thing={TURQUOISE} kind="way" word="1 моток в дорозі" wordNote="замовлено 22 грудня" />
       </>) },
+      { name: "Narrow: what is done goes under the words", width: 560, draw: <>
+        {list("Купити вузько", <><GetRow {...buy} thing={AIDA} need="50 × 55 см" under="треба 30 × 40 см" testId="live-narrow" /><GetRow {...buy} state="way" thing={TURQUOISE} need="1 моток" under="8 м" /></>)}
+        {list("Інше вузько", <GetRow view="all" thing={{ title: "Рамка 30 × 40" }} kind="miss" word="бракує" menu={menu} />)}
+        {list("Замовлення вузько", <GetRow {...buy} view="order" thing={{ ...RED, mark: "коробка 2" }} kind="miss" word="бракує 12 м" wordNote="для «Лелеки над озером»" amount={<Many />} testId="live-order-narrow" />)}
+      </> },
     ]} />
   );
 }
