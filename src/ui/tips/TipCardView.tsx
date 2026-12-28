@@ -27,8 +27,8 @@ export function TipCardView({ tip, i, count, values, spot, daily, showMe, go, on
         {tip ? <p className={s.text}>{text}</p> : <p className={s.text}>{t("none")}</p>}
         {tip && (
           <div className={s.actions}>
-            {tip.show && <Button variant="primary" testId="tip-show" onClick={showMe}>{t("showMe")}</Button>}
-            <a className={buttonClass()} href={helpHref(locale, tip.help)} target="_blank" rel="noopener" data-testid="tip-more">{t("more")}</a>
+            {tip.show && <Button variant="primary" size="sm" testId="tip-show" onClick={showMe}>{t("showMe")}</Button>}
+            <a className={buttonClass({ size: "sm" })} href={helpHref(locale, tip.help)} target="_blank" rel="noopener" data-testid="tip-more">{t("more")}</a>
             <span className={s.spacer} />
             {count > 1 && (
               <span className={s.nav}>
