@@ -258,3 +258,43 @@ const SAVED = {
   combo: { t: "combo", src: { thread: "dmc:321", bead: "bead:02013" }, sym: "sym:star-o", n: 2, st: "full" },
   special: { t: "special", src: "dmc:666", sym: "line:solid", n: 2, ink: "#2E9E44", special: "uprightCross" },
 };
+
+test("key form: the foot says the entry in one comma line, a special stitch's tile its size in numbers only", async ({ page }) => {
+  await editorState(page, `(ed) => (ed.commands.run("specials.setEnabled", true), 0)`);
+  const form = await addToKey(page);
+  await colour(page, "310");
+  await expect(form.getByTestId("key-preview")).toContainText("Black, 2 strands, full cross");
+  await form.locator("[data-kind='special']").click();
+  await expect(form.locator("[data-special='smyrna2'] [data-testid='special-size']")).toHaveText("2 × 2");
+});
+
+test("Esc in Draw a symbol closes only that dialog, not the key form under it", async ({ page }) => {
+  const form = await addToKey(page);
+  await form.getByTestId("symbol-draw").click();
+  await expect(page.getByTestId("symbol-drawer")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("symbol-drawer")).toHaveCount(0);
+  await expect(form).toBeVisible();
+});
+
+test("drawing a special stitch: a row turned the other way, taken away by its button or by Delete; the last undone, all cleared", async ({ page }) => {
+  await editorState(page, `(ed) => (ed.commands.run("specials.open"), 0)`);
+  const editor = page.getByTestId("special-editor"), rows = editor.getByTestId("special-row"), lines = editor.getByTestId("special-line");
+  await expect(editor.getByTestId("special-play")).toBeDisabled();
+  await editor.getByTestId("special-start").selectOption("smyrna2");
+  await expect(lines).toHaveCount(4);
+  const x1 = () => lines.first().locator("line").first().getAttribute("x1");
+  const before = await x1();
+  await rows.first().click();
+  await rows.first().getByTestId("special-reverse").click();
+  await expect.poll(x1).not.toBe(before);
+  await rows.first().getByRole("button", { name: "Remove" }).click();
+  await expect(rows).toHaveCount(3);
+  await rows.first().click();
+  await page.keyboard.press("Delete");
+  await expect(rows).toHaveCount(2);
+  await editor.getByRole("button", { name: "Undo" }).click();
+  await expect(rows).toHaveCount(1);
+  await editor.getByRole("button", { name: "Clear" }).click();
+  await expect(rows).toHaveCount(0);
+});
