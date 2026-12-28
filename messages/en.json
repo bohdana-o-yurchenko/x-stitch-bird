@@ -1600,8 +1600,12 @@
     "pageFailed": "This page can’t be shown."
   },
   "readerCheck": {
+    "checked": "Checked",
+    "ofTotal": "{done} of {total}",
+    "details": "Details",
+    "more": "More: {name}",
+    "howTo": "How to check",
     "title": "Does your app read it?",
-    "kicker": "Check your app",
     "lead": "Test files with every kind of stitch, bead and line, each numbered on the chart. Open one in your app and see what comes through.",
     "step1": "<b>Download</b> the test file below.",
     "step2": "<b>Open it</b> in your cross-stitch app — or print it.",
@@ -1631,8 +1635,6 @@
       }
     },
     "app": "App",
-    "downloading": "Making the file…",
-    "progress": "{done} of {total} checked",
     "results": "Results",
     "clear": "Clear the check",
     "delete": "Delete this check",
