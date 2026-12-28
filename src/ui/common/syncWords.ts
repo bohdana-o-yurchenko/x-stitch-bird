@@ -26,7 +26,7 @@ export function badgeWords(t: SyncT, time: (at: number) => string, { state, stat
     : state === "attention" ? (status.stopped ? t(status.stopped === "session" ? "signInAgain" : "updateApp") : t("problemsN", { n: status.problems })) : null;
   if (wrong) return { icon: "warn", word: wrong, label: wrong };
   // nothing wrong: a new version waiting, or a question about the download, still says so
-  if (update) return { icon: "retry", word: t("update"), label: t("fresh") };
+  if (update) return { icon: "redo", word: t("update"), label: t("fresh") };
   if (down.asking !== undefined) return { icon: "image", word: t("picturesAsk"), label: t("picturesTip") };
   // the account being read in full (first, or after a reset): nothing shows on the pages until it's here — its bar under
   // the sign (no word: the slot never grows for it) and the label say how far it has come

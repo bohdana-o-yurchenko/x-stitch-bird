@@ -110,12 +110,11 @@ const resetting = new WeakSet<SyncEngine>();
 /** The problems this page has said already (by engine): the toast is a view of the entry, said once per tab. */
 const said = new WeakMap<SyncEngine, Set<number>>();
 
-
 /**
  * The moments, as toasts (§13.2): a notice with its action, a change set aside, going offline, back online. Problems
  * are said from the list — kept there, so a hidden tab says them once it's looked at, and every tab can.
  */
-function useSyncToasts(engine: SyncEngine | null) {
+function useSyncToasts(engine: SyncEngine | null, openPanel: (open: boolean) => void) {
   const t = useTranslations("sync");
   const tc = useTranslations("common");
   const f = useFormat();
@@ -134,7 +133,8 @@ function useSyncToasts(engine: SyncEngine | null) {
         shown.add(p.key!);
         net.noticed = true;
         const line = lineOf(engine, t, p, f.moment);
-        showToast(line.text, line.action ? () => answer(engine, t, p, tc("notSaved")) : undefined, line.action);
+        if (line.action) showToast(line.text, () => answer(engine, t, p, tc("notSaved")), line.action);
+        else showError(line.text, async () => openPanel(true), t("details")); // refused: red, with the way to its answers
       }
     };
     const offEvents = engine.onEvent((e: SyncEvent) => {
@@ -162,7 +162,7 @@ function useSyncToasts(engine: SyncEngine | null) {
       offStatus();
       document.removeEventListener("visibilitychange", sayProblems);
     };
-  }, [engine, t, tc, f]);
+  }, [engine, openPanel, t, tc, f]);
 }
 
 /**
@@ -185,7 +185,7 @@ export function useSyncStatus(compact?: boolean) {
   // all sent but a design: not "synced" yet
   const drawn = status?.state === "synced" && patterns ? "syncing" : status?.state;
   const slow = useLate(drawn === "syncing", SLOW_SYNC);
-  useSyncToasts(engine);
+  useSyncToasts(engine, setOpen);
   // (the editor says these itself: it has its own toasts)
   usePatternToasts(!compact);
   useEffect(() => onStashNotSaved(() => showError(tc("notSaved"))), [tc]);
