@@ -10,7 +10,7 @@ export function EditorFrame() {
   return (
     <div className={s.app} aria-busy="true" data-testid="editor-shell">
       <header className={s.topBar}>
-        <AppBrand under={760} link={false} />
+        <AppBrand sign link={false} />
       </header>
       <div className={s.stage}>
         <Waiting className={s.shellChart} />

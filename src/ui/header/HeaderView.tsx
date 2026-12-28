@@ -30,7 +30,7 @@ export function HeaderView({ bar, place, signedIn, transform, saveNow, panelTogg
       <header ref={bar} className={layout.topBar} data-place={place}>
         {/* signed in, the logo leads to the main page, My patterns; signed out, to the landing page (SPEC §15.53). The
             open pattern is saved first */}
-        <AppBrand under={760} link={signedIn} title={t("app.toMain")} testId="to-home" onClick={saveNow} />
+        <AppBrand sign link={signedIn} title={t("app.toMain")} testId="to-home" onClick={saveNow} />
         <PatternMenu />
         <PatternName />
         <div className={s.spacer} data-slot="spacer" />
