@@ -1089,6 +1089,10 @@ test.describe("BrandField", () => {
 });
 
 test.describe("PickList", () => {
+  test("the rows' buttons can be there without the pointer", async ({ page }) => {
+    const part = await openPart(page, "PickList");
+    for (const name of ["Прибрати Anchor", "Прибрати Madeira"]) await expect(part.getByRole("button", { name }).locator("..")).toHaveCSS("opacity", "1");
+  });
   test("a search of its own, ↓ into the rows, Enter picks; nothing found is said", async ({ page }) => {
     const part = await openPart(page, "PickList");
     const list = part.getByTestId("live-pick"), search = part.getByTestId("live-pick-search");

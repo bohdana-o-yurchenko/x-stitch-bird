@@ -43,7 +43,7 @@ export function BrandMenu({ brand, brands, otherBrands, example, onPick, onAdd, 
       </Button>
       <Popover anchor={button} open={open} onClose={close} label={t("brand")} testId="brand-menu" className={s.brandPop} data={{ "data-no-shortcuts": true }}>
         <p className={s.popNote}>{t("inDesign")}</p>
-        <PickList size="sm" label={t("inDesign")} chosen={brand} onPick={(b) => { onPick(b); close(); }}
+        <PickList size="sm" toolsShown label={t("inDesign")} chosen={brand} onPick={(b) => { onPick(b); close(); }}
           rows={brands.map((b) => ({
             id: b.brand,
             code: label(b.brand),

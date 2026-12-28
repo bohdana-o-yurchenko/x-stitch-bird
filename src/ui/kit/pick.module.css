@@ -225,7 +225,8 @@
 }
 .place:hover .tools,
 .place:focus-within .tools,
-.on + .tools {
+.on + .tools,
+.toolsShown .tools {
   opacity: 1;
 }
 .place:has(.tools) .row {

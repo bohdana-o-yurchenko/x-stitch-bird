@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PickList, Swatch, type PickRow } from "../../kit";
+import { IconButton, PickList, Swatch, type PickRow } from "../../kit";
 import { SampleBoard } from "../StateBoard";
 
 const PICTURE = `data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 40' width='32' height='40'><rect width='32' height='40' fill='#f6efe0'/><path d='M8 28h16v2H8zM12 18h8v8h-8z' fill='#b3202c'/></svg>")}`;
@@ -34,6 +34,7 @@ export function PickListExample() {
       { name: "Inside a dialog: fabrics", width: 400, draw: <Live rows={FABRICS} start="Zweigart Aida 14 ct, White" /> },
       { name: "In a sheet: how close, how much", width: 380, draw: <Live size="lg" rows={CLOSE} start="Anchor 9046" /> },
       { name: "In the key form: codes in a column", width: 320, draw: <Live size="sm" columns rows={COLOURS} start="310" testId="live-columns" /> },
+      { name: "Its buttons there all the time: brands", width: 240, draw: <PickList size="sm" toolsShown label="Бренди" chosen="DMC" onPick={() => {}} testId="live-tools" rows={["DMC", "Anchor", "Madeira"].map((b) => ({ id: b, code: b, tools: b === "DMC" ? undefined : <IconButton icon="x" size="sm" variant="quiet" label={`Прибрати ${b}`} onClick={() => {}} /> }))} /> },
       { name: "In the material panel: close colours", width: 300, draw: <Live look="match" rows={CLOSE} /> },
     ]} />
   );
