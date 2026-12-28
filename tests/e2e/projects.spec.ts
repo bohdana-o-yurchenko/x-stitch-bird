@@ -314,6 +314,60 @@ test("finishing: at once, the set-aside leaves the stash, the piece is used up; 
   await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ metres: 1 });
 });
 
+const DIARY = [
+  { id: "progress:wood0001:2026-12-01", project: ID, day: "2026-12-01", stitches: 120 },
+  { id: "progress:wood0001:2026-12-02", project: ID, day: "2026-12-02", stitches: 80 },
+];
+async function finish(page: Page) {
+  await page.getByTestId("project-status").click();
+  await page.getByRole("menuitemradio", { name: "Finished" }).click();
+  await expect(page.getByTestId("celebration")).toBeVisible();
+}
+
+test("congratulations: the picture is sewn once more, a press goes to the end — the seal and the rain; then a press beside it closes", async ({ page, context }) => {
+  const { server } = await account(context, { projects: [project({ status: "active" })] });
+  seed(server, "progress", DIARY);
+  await page.goto(URL);
+  await expect(page.getByTestId("progress-card")).toContainText("200");
+  await finish(page);
+  const dialog = page.getByTestId("celebration");
+  await expect(dialog.getByTestId("celebrate-cloth")).toBeVisible();
+  await expect(dialog.getByTestId("celebrate-seal")).toBeHidden();
+  await dialog.getByRole("heading").click();
+  await expect(dialog.getByTestId("celebrate-cloth")).toBeHidden();
+  await expect(dialog.getByTestId("celebrate-seal")).toBeVisible();
+  await expect(page.getByTestId("celebrate-rain")).toBeVisible();
+  // the figures say what they end with
+  await expect(dialog.getByTestId("celebrate-facts")).toContainText("2days");
+  await page.mouse.click(5, 300);
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId("celebrate-rain")).toHaveCount(0);
+});
+
+test("congratulations: by itself it ends at the seal; with no picture there is only the seal; Escape closes", async ({ page, context }) => {
+  await account(context, { projects: [project({ status: "active", patternId: undefined })] });
+  await page.goto(URL);
+  await finish(page);
+  const dialog = page.getByTestId("celebration");
+  await expect(dialog.getByTestId("celebrate-seal")).toBeVisible();
+  await expect(dialog.getByTestId("celebrate-picture")).toHaveCount(0);
+  await expect(page.getByTestId("celebrate-rain")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("congratulations with less motion: the finished picture at once, no rain", async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await account(context, { projects: [project({ status: "active" })] });
+  await page.goto(URL);
+  await finish(page);
+  const dialog = page.getByTestId("celebration");
+  await expect(dialog.getByTestId("celebrate-picture").locator("img")).toBeVisible();
+  await expect(dialog.getByTestId("celebrate-seal")).toBeVisible();
+  await expect(dialog.getByTestId("celebrate-cloth")).toBeHidden();
+  await expect(page.getByTestId("celebrate-rain")).toHaveCount(0);
+});
+
 test("replacing a colour: its figures, the closest the stash has first, a filtered list, one button — the same swap, with Undo", async ({ page, context }) => {
   const th = { ref: "dmc:310", brand: "DMC", code: "310", name: "Black", hex: "#000000", metres: 12 };
   const { server } = await account(context, {
