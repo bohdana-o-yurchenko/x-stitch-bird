@@ -5,11 +5,11 @@ import { useTranslations } from "next-intl";
 import type { StashKind } from "@/core/stash/transfer";
 import { Modal, ui } from "../common/widgets";
 import s from "./stashFile.module.css";
-import { Card, Check, MoreMenu, Notice } from "../kit";
+import { Card, Check, MoreMenu, Notice, type MenuItem } from "../kit";
 import type { StashRead } from "./useStashFile";
 
 /** ⋯ ▸ this page's part or all of the stash as a CSV; ⋯ ▸ Import; ⋯ ▸ take back the sitting's changes. */
-export function StashFileMenuView({ ready, kind, canEdit, changed, file, importDialog, onExportPart, onExportAll, onPickFile, onFile, onUndoSitting }: {
+export function StashFileMenuView({ ready, kind, canEdit, changed, file, importDialog, extra = [], onExportPart, onExportAll, onPickFile, onFile, onUndoSitting }: {
   kind: StashKind;
   ready: boolean;
   canEdit: boolean;
@@ -18,6 +18,7 @@ export function StashFileMenuView({ ready, kind, canEdit, changed, file, importD
   file: RefObject<HTMLInputElement | null>;
   /** The import dialog, while a file is read. */
   importDialog: React.ReactNode;
+  extra?: MenuItem[];
   onExportPart: () => void;
   onExportAll: () => void;
   onPickFile: () => void;
@@ -32,6 +33,7 @@ export function StashFileMenuView({ ready, kind, canEdit, changed, file, importD
         { label: t("exportAll"), icon: "download", disabled: !ready, onClick: onExportAll },
         ...(canEdit ? [{ label: t("import"), icon: "upload" as const, onClick: onPickFile }] : []),
         ...(changed > 0 ? ["-" as const, { label: t("undoSitting", { n: changed }), icon: "undo" as const, testId: "undo-sitting", onClick: onUndoSitting }] : []),
+        ...(extra.length ? ["-" as const, ...extra] : []),
       ]} />
       <input ref={file} type="file" accept=".csv,text/csv,text/plain" hidden onChange={(e) => {
         onFile(e.target.files?.[0]);

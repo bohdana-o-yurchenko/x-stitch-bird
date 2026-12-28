@@ -6,7 +6,9 @@ import type { BeadStash, ThreadStash } from "@/core/stash/stash";
 import type { WantUnit } from "@/core/stash/wants";
 import { CODE } from "@/core/text/limits";
 import s from "./stashManager.module.css";
-import { Button, Tag, TextField } from "../kit";
+import { OrderButton } from "../common/OrderButton";
+import { StateCell } from "../common/StateCell";
+import { Button, TextField, useDevice } from "../kit";
 
 /** Go to a code (the Stash view, by the sort): its amount focused, typed into at once. */
 export function GoToView({ code, input, onCode, onGo }: { code: string; input: RefObject<HTMLInputElement | null>; onCode: (v: string) => void; onGo: () => void }) {
@@ -32,21 +34,22 @@ export function BuyActionsView({ unit, one, listed, coming, onReceive, onCancel,
 }) {
   const t = useTranslations("stash");
   const tp = useTranslations("projectsPage");
+  const size = useDevice() === "laptop" ? undefined : "lg";
   return (
     <div className={s.actions} data-testid="buy-actions">
       {coming && (
-        <span className={s.actionsLine}>
-          <Tag tone="accent" icon="truck">{Object.entries(coming.ordered ?? {}).map(([k, v]) => tp(`unit_${k}`, { n: v })).join(" + ")}</Tag>
-          <Button size="sm" onClick={onReceive}>{tp("received")}</Button>
-          <Button size="sm" onClick={onCancel}>{tp("cancelOrder")}</Button>
-        </span>
+        <>
+          <div className={s.way}>
+            <StateCell kind="way">{t("onItsWay", { what: Object.entries(coming.ordered ?? {}).map(([k, v]) => tp(`unit_${k}`, { n: v })).join(" + ") })}</StateCell>
+            <OrderButton step="got" size={size} wide onPress={onReceive} />
+          </div>
+          <Button icon="x" size={size} wide onClick={onCancel}>{tp("cancelOrder")}</Button>
+        </>
       )}
-      <span className={s.actionsLine}>
-        {listed
-          ? <Button icon="unlist" size="sm" onClick={onUnlist} testId="unlist">{t("removeFromList")}</Button>
-          : <Button icon="list" size="sm" onClick={onList} testId="list">{t("addToList")}</Button>}
-        <Button icon="cart" size="sm" onClick={onOrderOne} testId="ordered-one">{t("orderedOne", { what: tp(`unit_${unit}`, { n: one }) })}</Button>
-      </span>
+      {listed
+        ? <Button icon="unlist" size={size} wide onClick={onUnlist} testId="unlist">{t("removeFromList")}</Button>
+        : <Button icon="list" size={size} wide onClick={onList} testId="list">{t("addToListShort")}</Button>}
+      <OrderButton amount={tp(`unit_${unit}`, { n: one })} more={!!coming} size={size} wide onPress={onOrderOne} testId="ordered-one" />
     </div>
   );
 }

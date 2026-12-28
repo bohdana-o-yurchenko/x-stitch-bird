@@ -58,28 +58,23 @@
 }
 /* Go to a number, in the list's head */
 .goToInput {
-  width: 120px;
-}
-/* a keyboard's shortcut, in the list's head: left out where the head has no room for it */
-@media (max-width: 1199px) {
-  .goToInput {
-    display: none;
-  }
+  width: 128px;
 }
 
 /* in a colour's panel: buying it */
 .actions {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 10px;
+  display: grid;
+  gap: 8px;
 }
-.actionsLine {
+.way {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
-.actionsLine :global(svg) {
-  margin-right: 4px;
+.way > :first-child {
+  flex: 999 1 auto;
+}
+.way > :last-child {
+  flex: 1 1 auto;
 }

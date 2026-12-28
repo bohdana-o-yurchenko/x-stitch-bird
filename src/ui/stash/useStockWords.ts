@@ -15,6 +15,8 @@ export interface Meter {
   parts: StockParts | null;
   line1: string;
   line2: string;
+  /** What each part of the bar means, said when pointed at. */
+  hints?: { value?: string; coming?: string; missing?: string };
 }
 
 const SHOP = { skeins: "skein", packs: "pack", loose: "bead", grams: "grams" } as const;
@@ -37,13 +39,17 @@ export function useColourMeter() {
     const unit = wantUnitOf(kind, e), parts = meterParts(s), size = unitSize(unit, e);
     const inShop = (n: number) => say.shop(unit, shopCount(unit, n, e));
     const spare = () => (unit === "packs" && size && parts.spare >= size ? say.shop(unit, Math.floor(parts.spare / size)) : say.measure(kind, parts.spare));
-    const line2 = [
-      s.coming ? t("plusWay", { a: say.ordered(kind, s) }) : "",
-      parts.missing > 0 ? (unit === "skeins" || unit === "packs" ? t("missEq", { a: say.measure(kind, parts.missing), b: inShop(parts.missing) }) : t("missOne", { a: say.measure(kind, parts.missing) }))
-        : s.coming ? "" : parts.spare > 0 ? t("coveredSpare", { a: spare() }) : t("covered"),
-    ].filter(Boolean).join(" · ");
+    const way = s.coming ? t("plusWay", { a: say.ordered(kind, s) }) : "";
+    const miss = parts.missing > 0 ? (unit === "skeins" || unit === "packs" ? t("missEq", { a: say.measure(kind, parts.missing), b: inShop(parts.missing) }) : t("missOne", { a: say.measure(kind, parts.missing) })) : "";
+    const line2 = [way, miss || (s.coming ? "" : parts.spare > 0 ? t("coveredSpare", { a: spare() }) : t("covered"))].filter(Boolean).join(" · ");
     const need = say.measure(kind, s.need);
-    return { parts, line1: t("needsAmount", { a: kind === "thread" ? `${need} · ${inShop(s.need)}` : need }), line2 };
+    const line1 = t("needsAmount", { a: kind === "thread" ? `${need} · ${inShop(s.need)}` : need });
+    const hints = {
+      value: miss || s.coming ? t("hintHave", { need: line1, have: say.measure(kind, parts.have) }) : `${line1} · ${line2}`,
+      coming: way || undefined,
+      missing: miss ? `${line1} · ${miss}` : undefined,
+    };
+    return { parts, line1, line2, hints };
   };
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { shownName } from "@/core/labels/colourLabel";
 import type { PatternSummary } from "@/editor/types";
@@ -36,6 +36,7 @@ export function ColourCard({ item, sheet, pool, uses, preview, onPick, onClose, 
   projects?: React.ReactNode;
 }) {
   const t = useTranslations("threadsPage");
+  const locale = useLocale();
   const e = item.entry, bead = e.kind === "bead";
 
   const others: Match[] = bead ? [flossFor(e), ...inOtherBrands(e, BEAD_CATALOGUES)].filter((m): m is Match => !!m) : inOtherBrands(e, THREAD_CATALOGUES);
@@ -43,7 +44,8 @@ export function ColourCard({ item, sheet, pool, uses, preview, onPick, onClose, 
   const ladder = shades(e, pool);
   const patterns = uses?.get(e.id) ?? [];
   const series = bead ? seriesOf(e) : null;
-  const facts = [t(`family_${familyOf(e)}`), series, e.pack ? t("perPack", { n: e.pack }) : null].filter(Boolean).join(", ");
+  // the families' names are also chips and filters' words: said here inside a line, in small letters
+  const facts = [t(`family_${familyOf(e)}`).toLocaleLowerCase(locale), series, e.pack ? t("perPack", { n: e.pack }) : null, bead ? null : `RGB ${e.rgb.join(", ")}`].filter(Boolean).join(", ");
 
   return (
     <MaterialPanel sheet={sheet} label={`${e.brand} ${e.code}`} bodyKey={e.id} onClose={onClose} testId="colour-panel"

@@ -105,7 +105,6 @@
  },
  "long": {
   "common/useSync.ts": 257,
-  "dialogs/key-entry/SpecialEditor.tsx": 264,
-  "stash/StashSectionView.tsx": 278
+  "dialogs/key-entry/SpecialEditor.tsx": 264
  }
 }
