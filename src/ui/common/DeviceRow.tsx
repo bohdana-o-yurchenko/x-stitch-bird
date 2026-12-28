@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { Icon } from "../kit";
 import s from "./device.module.css";
 
-/** A phone or a tablet by what it calls itself ("iPhone, Safari"), else a computer. */
-const signOf = (label: string) => (/^(iPhone|iPad|Android)\b/.test(label) ? "phone" : "device");
+/** A phone by what it calls itself ("iPhone, Safari"), else a larger one: a computer, an iPad. */
+const signOf = (label: string) => (/^(iPhone|Android)\b/.test(label) ? "phone" : "device");
 
 /**
  * One device: its sign in a round, its name, a quiet line under it (what it calls itself, when it synced); at its end a word

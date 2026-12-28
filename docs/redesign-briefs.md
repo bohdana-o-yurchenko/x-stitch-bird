@@ -16,7 +16,7 @@ Folder `MAIN/.claude/worktrees/redesign-a`, branch `redesign-a`, port 3210. Noth
 - Specs: `newProject`, `projectList`. Pictures are A2b's: here only one look at 1440 light.
 
 ## A2b · New project: states, pictures, end of the lane
-Same folder. States: waiting, no designs, nothing found, error, offline, long Ukrainian texts, many designs, 0 colours. `pictures-a2.spec.ts` and `notes.md`, compare, fix. At the end `newProject`, `projectList`, `projects`, `layout`.
+Same folder. First `git merge redesign`: `Choice` has `first` now (no line over it), give it to the Fabric line. The picker has no placeholder yet for nothing found ("Скинути фільтри"), loading and error (PL11 on the board). With the pictures check the from-a-file, finished, imported-progress and being-created states (PL12). States: waiting, no designs, nothing found, error, offline, long Ukrainian texts, many designs, 0 colours. `pictures-a2.spec.ts` and `notes.md`, compare, fix. At the end `newProject`, `projectList`, `projects`, `layout`.
 
 ## C2a · The stash's rows
 Folder `MAIN/.claude/worktrees/redesign-c`, branch `redesign-c`, port 3212. Red tests of all of C2 are in f128f69 (what C2b builds stays red: name it). The rows are half built, uncommitted, in `src/ui/stash/`: `StockRow*`, `StockRows`, `useStockRows`, `useStashManager`, `useSitting`; `AmountField*` and `useAmountField` are deleted.

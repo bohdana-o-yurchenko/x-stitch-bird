@@ -3074,6 +3074,7 @@
     "reload": "Перезавантажити",
     "syncNow": "Синхронізувати",
     "lastSynced": "Востаннє {when}",
+    "todayAt": "сьогодні, {time}",
     "neverSynced": "Ще не синхронізовано",
     "waitingKind": "{kind}: очікує {n}",
     "kinds": {
@@ -3094,6 +3095,9 @@
     },
     "problems": "Проблеми",
     "problemLine": "{what}: {why}",
+    "named": "«{name}»",
+    "thing": { "project": "Проєкт {what}", "pattern": "Дизайн {what}", "special": "Стібок {what}", "preset": "Набір {what}", "fabric": "Тканина {what}" },
+    "details": "Подробиці",
     "report": "Скопіювати подробиці",
     "discard": "Відкинути мою зміну…",
     "discardTitle": "Відкинути цю зміну?",
