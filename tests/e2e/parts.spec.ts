@@ -409,6 +409,15 @@ test.describe("Check", () => {
 test.describe("Tabs", () => {
   const group = (part: Locator, name: string) => part.locator(`[data-state="${name}"]`);
 
+  test("a button on the line of a page's tabs is beside them, not one of them", async ({ page }) => {
+    const tabs = (await openPart(page, "Tabs")).getByTestId("live-beside");
+    await expect(tabs.getByRole("tab")).toHaveCount(3);
+    await expect(tabs.getByRole("button", { name: "Додати" })).toHaveCount(0);
+    const line = tabs.locator("xpath=.."), button = line.getByRole("button", { name: "Додати" });
+    const [a, b] = [(await line.boundingBox())!, (await button.boundingBox())!];
+    expect(Math.round(a.x + a.width)).toBe(Math.round(b.x + b.width));
+  });
+
   test("a choice: one Tab stop, the arrows choose; the tint is under the chosen one", async ({ page }) => {
     const views = group(await openPart(page, "Tabs"), "Views").getByRole("radiogroup", { name: "Вигляд" });
     expect((await sized(views))[1]).toBe(34);

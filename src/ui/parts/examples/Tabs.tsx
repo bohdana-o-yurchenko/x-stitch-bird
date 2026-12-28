@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ComponentProps } from "react";
-import { Icon, SwipePanes, Tabs, tabsClass } from "../../kit";
+import { Button, Icon, SwipePanes, Tabs, tabsClass } from "../../kit";
 import { useFormFactor } from "../../hooks/useFormFactor";
 import type { Pose } from "../poses";
 import { Posed, SampleBoard } from "../StateBoard";
@@ -36,6 +36,7 @@ export function TabsExample() {
       { name: "With signs", draw: <Live size={size} options={[{ value: "p", label: "Книжкова", icon: "portrait" }, { value: "l", label: "Альбомна", icon: "landscape" }]} /> },
       { name: "On soft ground", draw: <div style={{ padding: "8px 16px", borderRadius: 14, background: "var(--fill)" }}><Live size={size} soft /></div> },
       { name: "Tabs of a page", width: 380, draw: <Live look="page" size={size} options={PAGES} /> },
+      { name: "Tabs of a page, with buttons on their line", width: 560, draw: <Live look="page" size={size} options={PAGES} testId="live-beside" beside={<Button size={size} icon="plus" style={{ marginLeft: "auto" }}>Додати</Button>} /> },
       { name: "Tabs of a page and what is under them", width: 380, draw: <Panes /> },
       { name: "Links", draw: <nav className={tabsClass({ size })} aria-label="Рік чи місяць"><a href="#Tabs" aria-current="page">Рік</a><a href="#Tabs">Місяць <Icon name="right" size="sm" /></a></nav> },
     ]} />

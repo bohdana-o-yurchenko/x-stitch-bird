@@ -65,7 +65,7 @@ const GROUP = { radio: "radiogroup", pressed: "group", tabs: "tablist" } as cons
  * - pressed: buttons that show which one is on, for a choice where none may be; each is a Tab stop.
  * - tabs: what is shown under it changes; ← → too.
  */
-export function Tabs<T extends string | number | boolean | null>({ options, value, onChange, label, look = "choice", mode = look === "page" ? "tabs" : "radio", size, wide, soft, still, disabled, className, testId, data, children }: Look & {
+export function Tabs<T extends string | number | boolean | null>({ options, value, onChange, label, look = "choice", mode = look === "page" ? "tabs" : "radio", size, wide, soft, still, disabled, className, testId, data, beside, children }: Look & {
   options: readonly TabOption<T>[];
   value: T | null | undefined;
   onChange: (value: T) => void;
@@ -81,6 +81,8 @@ export function Tabs<T extends string | number | boolean | null>({ options, valu
   testId?: string;
   /** More attributes on the group (`data-guide`…). */
   data?: Record<`data-${string}`, string | undefined>;
+  /** page: what stands on their line after them (the "?", the open tab's buttons), outside the list of tabs; the line is under all of it. */
+  beside?: ReactNode;
   /** Something after them, inside the line. */
   children?: ReactNode;
 }) {
@@ -88,8 +90,9 @@ export function Tabs<T extends string | number | boolean | null>({ options, valu
   const labelId = useContext(FieldContext)?.labelId;
   useGlide(still || look !== "choice" ? none : group);
   const chosen = options.findIndex((o) => o.value === value);
-  return (
-    <div ref={group} className={cx(tabsClass({ look, size, wide, soft }), className)} role={GROUP[mode]} aria-label={label} aria-labelledby={label ? undefined : labelId} data-testid={testId} onKeyDown={mode === "pressed" ? undefined : arrows} {...data}>
+  const line = beside !== undefined && look === "page";
+  const tabs = (
+    <div ref={group} className={cx(tabsClass({ look, size, wide, soft }), !line && className)} role={GROUP[mode]} aria-label={label} aria-labelledby={label ? undefined : labelId} data-testid={testId} onKeyDown={mode === "pressed" ? undefined : arrows} {...data}>
       {options.map((o, i) => {
         const on = i === chosen;
         const button = (
@@ -108,4 +111,5 @@ export function Tabs<T extends string | number | boolean | null>({ options, valu
       {children}
     </div>
   );
+  return line ? <div className={cx(s.line, className)}>{tabs}{beside}</div> : tabs;
 }
