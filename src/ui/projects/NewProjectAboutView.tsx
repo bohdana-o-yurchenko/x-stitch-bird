@@ -39,7 +39,7 @@ export function NewProjectAboutView({ makers, picture, fabricPicker, picked, att
   const line = (c: Category, body?: ReactNode) => (
     <div key={c} className={s.npLine} data-testid={`new-card-${c}`}>
       {/* an empty note keeps the line's look */}
-      <Choice group icon={ICONS[c]} label={t(`cat_${c}`)} note={body ? <></> : t(sources[c] === "kit" ? "kitCardHint" : c === "fabric" ? "fabricStashHint" : "stashCardHint")}>
+      <Choice group first={c === "fabric"} icon={ICONS[c]} label={t(`cat_${c}`)} note={body ? <></> : t(sources[c] === "kit" ? "kitCardHint" : c === "fabric" ? "fabricStashHint" : "stashCardHint")}>
         <SourcePick testId={`new-source-${c}`} what={t(`cat_${c}`)} value={sources[c]} onChange={(v) => setSource(c, v)} />
       </Choice>
       {body}

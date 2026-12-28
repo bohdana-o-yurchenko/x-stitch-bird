@@ -16,6 +16,12 @@
   min-height: 0;
   padding: 4px 0 8px;
 }
+/* the picker: its search, then the designs or what stands in their place */
+.pick {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 .fabricName {
   font: var(--type-note);
   overflow-wrap: anywhere;

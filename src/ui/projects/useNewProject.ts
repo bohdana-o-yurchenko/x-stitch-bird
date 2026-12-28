@@ -20,12 +20,17 @@ import { pickProgress } from "./progressFile";
 import { useOwnColours } from "./useOwnColours";
 import { usePatternPicker } from "./usePatternPicker";
 
+const NONE: PatternSummary[] = [];
 type FileRead = NonNullable<Awaited<ReturnType<Library["readFile"]>>>;
 export type NewProjectStep = "how" | "pattern" | "about";
 
 export interface NewProjectProps {
   lib: Library;
-  patterns: PatternSummary[];
+  /** null while they're coming. */
+  patterns: PatternSummary[] | null;
+  /** They couldn't be read: the picker says so. */
+  patternsFailed?: boolean;
+  onRetryPatterns?: () => void;
   /** The manufacturer field's choices (`makerChoices`). */
   makers: readonly string[];
   pattern?: PatternSummary;
@@ -39,12 +44,12 @@ export interface NewProjectProps {
 }
 
 /** The new project's answers, step by step, and the making of it. */
-export function useNewProject({ lib, patterns, pattern: given, status: givenStatus, file: givenFile, progress: givenProgress, onCreate }: NewProjectProps) {
+export function useNewProject({ lib, patterns, patternsFailed, onRetryPatterns, pattern: given, status: givenStatus, file: givenFile, progress: givenProgress, onCreate }: NewProjectProps) {
   const t = useTranslations("projectsPage");
   const td = useTranslations("dialogs");
   const [step, setStep] = useState<NewProjectStep>(given || givenProgress ? "about" : "how");
   const [picked, setPicked] = useState<PatternSummary | null>(given ?? null);
-  const pick = usePatternPicker(lib, patterns);
+  const pick = usePatternPicker(lib, patterns ?? NONE);
   const [reading, setReading] = useState(false);
   // a pattern file (SPEC §15.88): read to count it, kept with the project as it came — not one of one's patterns
   const [attached, setAttached] = useState<{ file: File; read: FileRead; src: string | null } | null>(null);
@@ -160,7 +165,7 @@ export function useNewProject({ lib, patterns, pattern: given, status: givenStat
   const setSource = (c: Category, v: Source) => setSources({ ...sources, [c]: v });
 
   return {
-    step, setStep, patterns, given: !!given, picked, pick, reading, attached, fromFile,
+    step, setStep, patterns, patternsFailed, onRetryPatterns, given: !!given, picked, pick, reading, attached, fromFile,
     imported, setImported, addProgress, fromDesigns, name, setName, maker, setMaker, image, needs, picking, setPicking, notice, sources,
     setSource, own, status, setStatus, from, setFrom, to, setTo, stitches, setStitches, manual, create, datesOk, startFromDesigns,
     startWithout, choosePattern, openPattern, pickPhoto, pickCount, setSize, pickFabric, setThreads, setBeads,
