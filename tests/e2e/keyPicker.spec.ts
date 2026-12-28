@@ -100,6 +100,9 @@ test.describe("the editor's pickers", () => {
   });
 
   test("key form: with one brand there is only the search, which names it; no own thread beside it, but Duplicate stays", async ({ page }) => {
+    // a blank design: the demo's key has a Kreinik thread
+    await fileAction(page, "New", "Blank design…");
+    await page.getByRole("dialog").getByRole("button", { name: "Create" }).click();
     await editorState(page, `(ed) => (ed.commands.run("pattern.setMaterials", { brands: ["DMC"], onlyBrand: true, beadBrands: ["Mill Hill"], onlyBeadBrand: true, noBeads: false }), 0)`);
     const form = await addToKey(page), search = form.getByRole("searchbox");
     const own = form.getByRole("button", { name: /^\+ Custom/ });

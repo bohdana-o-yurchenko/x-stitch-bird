@@ -6,11 +6,11 @@ import { materials } from "@/core/pattern/brands";
 import { fullLineStyles, symbolsFor, usedSymbols } from "@/core/pattern/keyEntries";
 import {
   addFlossPatch, canAddFloss, canSaveDraft, draftColour, draftEntry, draftFor, draftForDuplicate, draftLines, draftSlot, duplicateOf, inkPatch, kindPatch, kindRefusal,
-  lineColourPatch, lineStrandsPatch, modePatch, offeredKinds, resolveDraftSource, symbolPatch, usesBlend, withoutLinePatch, type Edited, type KeyDraft,
+  lineColourPatch, lineStrandsPatch, modePatch, offeredKinds, resolveDraftSource, symbolPatch, withoutLinePatch, type Edited, type KeyDraft,
 } from "@/core/pattern/keyEntryDraft";
 import { resolveColor } from "@/core/pattern/resolve";
 import type { KeyIndex, StitchTypeId } from "@/core/pattern/types";
-import { usesLineStyles } from "@/core/entryKinds/registry";
+import { ENTRY_KINDS, usesLineStyles } from "@/core/entryKinds/registry";
 import { hasSpecials, specialDef } from "@/core/specials/specials";
 import { STITCH_TYPES } from "@/core/stitches/registry";
 import { symbolText } from "@/core/symbols/lineStyles";
@@ -38,8 +38,8 @@ export function useKeyEntryForm({ edit, duplicate }: KeyEntryFormProps) {
   // which special stitch: the picker slid in over the form (SPEC §15.65); "back" — just slid out of it
   const [picking, setPicking] = useState(false);
   const [slid, setSlid] = useState(false);
-  // the kind a new entry had before it became a special stitch: Other kinds goes back to it
-  const [kindBefore, setKindBefore] = useState<KeyDraft["t"]>(d.t === "special" ? "thread" : d.t);
+  // another kind: what it has and the last one hadn't comes from the side the ring went to
+  const [way, setWay] = useState<"" | "slideIn" | "slideBack">("");
   const root = useRef<HTMLDivElement>(null);
   const usedOnChart = useMemo(() => (edit ? usageCount(ed, edit) : 0), [ed, edit]);
   const before = edit ? ed.doc.key[edit] : null;
@@ -64,7 +64,7 @@ export function useKeyEntryForm({ edit, duplicate }: KeyEntryFormProps) {
   const setType = (t2: KeyDraft["t"], patch: Partial<KeyDraft> = {}) => {
     const refused = kindRefusal(ed.doc, d, t2, edited, patch.special);
     if (refused) return ed.toast(SWAP_REFUSED[refused]);
-    if (t2 === "special" && d.t !== "special") setKindBefore(d.t);
+    if (t2 !== d.t) setWay(ENTRY_KINDS.findIndex((k) => k.id === t2) > ENTRY_KINDS.findIndex((k) => k.id === d.t) ? "slideIn" : "slideBack");
     update({ ...kindPatch(ed.doc, symbols, d, t2, edited), ...patch });
     setLine(0);
   };
@@ -130,8 +130,10 @@ export function useKeyEntryForm({ edit, duplicate }: KeyEntryFormProps) {
     // only the kinds the pattern uses (This pattern uses, SPEC §15.63) — an entry's own kind always; special stitches
     // are the selector's last, an arrow
     kinds: offeredKinds(d.t, { beads: beadsOn, knots: !knotsOff, back: !backOff }),
-    setType, whyNot, kindBefore,
+    setType, whyNot, way,
     specialsHere: hasSpecials(ed.doc),
+    /** The special stitch is on the chart: only one of its size can take its place. */
+    sizeFixed: usedOnChart && before?.special ? (({ w, h }) => ({ w, h }))(specialDef(ed.doc, before.special) ?? { w: 1, h: 1 }) : null,
     /** The special stitch chosen. */
     special: d.t === "special" ? specialDef(ed.doc, d.special) : undefined,
     picking, slid, openPicker, closePicker, pickSpecial,

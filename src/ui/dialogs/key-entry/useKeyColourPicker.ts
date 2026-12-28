@@ -6,7 +6,7 @@ import { BEAD_CATALOGUES, THREAD_CATALOGUES, byNumber } from "@/core/catalog/cat
 import { byColour, seriesChoices, seriesOf } from "@/core/catalog/colourInfo";
 import { topPick } from "@/core/catalog/pick";
 import type { ColorEntry } from "@/core/color/colorEntry";
-import { BUILT_IN_BEAD_BRANDS, BUILT_IN_THREAD_BRANDS, ORGANIZER, canRemoveBeadBrand, canRemoveBrand, materials, materialsOf, nextOrganizerCode, organizerCodeTaken } from "@/core/pattern/brands";
+import { BUILT_IN_BEAD_BRANDS, BUILT_IN_THREAD_BRANDS, ORGANIZER, canRemoveBeadBrand, canRemoveBrand, materials, usedBeadBrands, usedThreadBrands, materialsOf, nextOrganizerCode, organizerCodeTaken } from "@/core/pattern/brands";
 import { resolveColor } from "@/core/pattern/resolve";
 import { addCustomColour, updateCustomColour } from "@/editor/actions/keyEntries";
 import { useColourCatalogue } from "../../common/useColourCatalogue";
@@ -34,9 +34,9 @@ export function useKeyColourPicker({ kind, selected, onPick }: KeyColourPick) {
   const [sort, setSort] = useState<"num" | "hue">("num");
   const inventory = useEditorState((st) => st.inventory);
   // threads: the pattern's brands; beads: the built-in bead brands, then your own
-  // the pattern's brands for this kind (SPEC §15.31); just one brand: no tabs, and your own go into it
+  // the pattern's brands for this kind (SPEC §15.31); just one brand: nothing to choose it from, no + of one's own
   const m = materials(doc), { brands, single } = kind === "thread" ? m.threads : m.beads;
-  // the tab: the brand of what's picked, else the first
+  // the brand shown: that of what's picked, else the first
   const [tab, setTab] = useState<string>(() => resolveColor(doc, selected)?.brand ?? brands[0] ?? "");
   const brand = brands.includes(tab) ? tab : (brands[0] ?? "");
   const catalogues = kind === "thread" ? THREAD_CATALOGUES : BEAD_CATALOGUES;
@@ -56,7 +56,6 @@ export function useKeyColourPicker({ kind, selected, onPick }: KeyColourPick) {
   useEffect(() => {
     if (form.mode === "add" && !signedIn) ed.store.setState({ pendingTip: "ownColours" });
   }, [ed, form.mode, signedIn]);
-  const [naming, setNaming] = useState(false);
   const list = useRef<HTMLDivElement>(null);
 
   /** Picking one of your inventory's threads: the pattern takes a copy first. */
@@ -96,7 +95,6 @@ export function useKeyColourPicker({ kind, selected, onPick }: KeyColourPick) {
   };
   const addBrand = (b: string) => {
     const name = b.trim();
-    setNaming(false);
     if (!name) return;
     showBrand(name);
     if (!brands.includes(name)) setBrands([...brands, name]);
@@ -129,15 +127,17 @@ export function useKeyColourPicker({ kind, selected, onPick }: KeyColourPick) {
     : source ? { brand: source.brand, code: source.brand === ORGANIZER ? nextOrganizerCode(doc, kind) : "", name: source.name, hex: source.hex, series: source.brand === ORGANIZER ? "" : formSeries(source.series) }
     : { brand, code: inOrganizer ? nextOrganizerCode(doc, kind) : "", name: "", hex: "#7A9CC6", series: series ?? "" };
 
+  const inKey = kind === "thread" ? usedThreadBrands(doc) : usedBeadBrands(doc);
+
   return {
     kind, selected, single, brand, inOrganizer, otherBrands, items, list, query, setQuery, sort, series, setSeries,
-    /** The tabs; one the key uses, or the last, can't leave. */
-    brands: brands.map((b) => ({ brand: b, removable: kind === "thread" ? canRemoveBrand(doc, b) : canRemoveBeadBrand(doc, b) })),
+    /** The design's brands; one the key uses, or the last, can't leave. */
+    brands: brands.map((b) => ({ brand: b, inKey: inKey.has(b), removable: kind === "thread" ? canRemoveBrand(doc, b) : canRemoveBeadBrand(doc, b) })),
     /** The brand's series with their counts; none when it hasn't several. */
     seriesList: branches,
     /** The brand has a catalogue built in. */
     builtIn: !!catalogues[brand]?.length,
-    showBrand, addBrand, removeBrand, naming, setNaming, pick,
+    showBrand, addBrand, removeBrand, pick,
     toggleSort: () => setSort(sort === "num" ? "hue" : "num"),
     /** Enter in the search: the exact number, else the first shown. False: nothing to pick. */
     pickTop: () => {
@@ -147,12 +147,14 @@ export function useKeyColourPicker({ kind, selected, onPick }: KeyColourPick) {
       setQuery("");
       return true;
     },
-    toggleAdd: () => (shown.mode === "add" ? closeForm() : setForm({ mode: "add" })),
+    addOwn: () => setForm({ mode: "add" }),
     editOwn: (id: string) => {
       take(id);
       setForm({ mode: "edit", id });
     },
     copy: (e: ColorEntry) => setForm({ mode: "copy", id: e.id, from: { brand: e.brand, name: e.name, hex: e.hex, series: seriesOf(e) ?? undefined } }),
+    /** The form for one of your own was asked for: it takes the key form's place (an empty organizer's doesn't). */
+    full: form.mode !== "closed",
     /** The form for one of your own. */
     form: {
       mode: shown.mode,
