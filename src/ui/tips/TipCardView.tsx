@@ -9,7 +9,7 @@ import type { TipCardVM } from "./useTipOfTheDay";
 export function TipCardView({ tip, i, count, values, spot, daily, showMe, go, onClose, toggleDaily }: TipCardVM) {
   const t = useTranslations("tips");
   const locale = useLocale();
-  const text = tip && t.rich(`items.${tip.id}`, { ...values, b: (c) => <b className={s.ui}>{c}</b>, k: (c) => <kbd className={s.key}>{c}</kbd> });
+  const text = tip && t.rich(`items.${tip.id}`, { ...values, b: (c) => <b>{c}</b>, k: (c) => <kbd className={s.key}>{c}</kbd> });
 
   return (
     <>
@@ -19,15 +19,16 @@ export function TipCardView({ tip, i, count, values, spot, daily, showMe, go, on
         </div>
       )}
       <aside className={s.card} role="dialog" aria-label={t("title")} data-testid="tip-card" data-tip={tip?.id}>
-        <div className={s.head}>
-          <span className={s.kicker}><Icon name="bulb" size="sm" /> {t("title")}</span>
-          <IconButton icon="x" size="sm" label={t("close")} onClick={onClose} />
-        </div>
+        <header className={s.head}>
+          <span className={s.sign}><Icon name="bulb" /></span>
+          <h2 className={s.title}>{t("title")}</h2>
+          <IconButton icon="x" label={t("close")} className={s.close} onClick={onClose} />
+        </header>
         {tip ? <p className={s.text}>{text}</p> : <p className={s.text}>{t("none")}</p>}
         {tip && (
           <div className={s.actions}>
-            {tip.show && <Button variant="primary" size="sm" testId="tip-show" onClick={showMe}>{t("showMe")}</Button>}
-            <a className={buttonClass({ size: "sm" })} href={helpHref(locale, tip.help)} target="_blank" rel="noopener" data-testid="tip-more">{t("more")} ↗</a>
+            {tip.show && <Button variant="primary" testId="tip-show" onClick={showMe}>{t("showMe")}</Button>}
+            <a className={buttonClass()} href={helpHref(locale, tip.help)} target="_blank" rel="noopener" data-testid="tip-more">{t("more")}</a>
             <span className={s.spacer} />
             {count > 1 && (
               <span className={s.nav}>
