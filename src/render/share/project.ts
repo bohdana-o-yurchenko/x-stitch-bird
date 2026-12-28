@@ -103,7 +103,7 @@ export function drawProject(g: CanvasRenderingContext2D, look: { colours: ShareC
     const margin = story ? 0 : 8, full = story ? 96 : 130;
     const room = footY - y - gap - 2 * margin;
     // it gives way to the last line, but not in a square in work (the canvas: the forecast doesn't fit there)
-    const flex = lastLine && (story || done) ? room - gap - lastLine.h : room;
+    const flex = lastLine && (story || done) ? room - gap - lastLine.h - (done && !story ? 6 : 0) : room;
     const h = Math.min(full, flex >= PLOT_MIN ? flex : room);
     if (h >= PLOT_MIN) {
       growth(y + gap + margin, h);
