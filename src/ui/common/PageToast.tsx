@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
+import { keyOf } from "@/core/keys/keyOf";
 import { Toast, TOAST_MS, ToastStack, useLeavingList } from "../kit";
 
 /*
@@ -55,7 +56,7 @@ export function PageToast({ bottom }: { bottom?: number } = {}) {
   useEffect(() => {
     if (!toast?.undo) return;
     const key = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "z") return;
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || keyOf(e) !== "z") return;
       const el = e.target as HTMLElement | null;
       if (el?.closest("input, textarea, select, [contenteditable=true]")) return;
       e.preventDefault();

@@ -104,6 +104,17 @@ describe("collecting pictures nothing uses", () => {
     expect(await images.indexedDbImageRepository.get(a)).toBeNull();
   });
 
+  it("a window deleted a moment ago can still be brought back: its picture and marks stay", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(0);
+    const image = await images.indexedDbImageRepository.put(png(21)), marks = await images.indexedDbImageRepository.put(png(22));
+    vi.setSystemTime(2 * HOUR);
+    await images.indexedDbImageRepository.collectGarbage([window1(image, marks)]);
+    for (const id of [image, marks]) expect(await images.indexedDbImageRepository.get(id)).not.toBeNull();
+    await images.indexedDbImageRepository.collectGarbage();
+    expect(await images.indexedDbImageRepository.get(image)).toBeNull();
+  });
+
   it("a picture used by only one of two patterns stays until that one goes too", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(0);

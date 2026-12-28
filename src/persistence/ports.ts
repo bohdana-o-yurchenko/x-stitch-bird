@@ -127,8 +127,8 @@ export interface ImageRepository {
   /** Only these stay marked kept (the photos the projects use now). */
   keepOnly?(ids: readonly string[]): Promise<void>;
   get(id: string): Promise<Blob | null>;
-  /** Removes pictures nothing refers to any more (keeps very recent ones that may not be saved yet). */
-  collectGarbage(): Promise<void>;
+  /** Removes pictures nothing refers to any more (keeps very recent ones that may not be saved yet, and those `keep` names). */
+  collectGarbage(keep?: unknown): Promise<void>;
 }
 
 export interface ReferenceRepository {

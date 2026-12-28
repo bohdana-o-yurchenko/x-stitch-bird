@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { createEditor, type Editor } from "@/editor/createEditor";
+import { keyOf } from "@/core/keys/keyOf";
 import { takeStartIntent } from "@/editor/startRequest";
 import { useRouter } from "@/i18n/navigation";
 import { pastedImage } from "@/platform/files";
@@ -13,7 +14,7 @@ import { useTranslate } from "./i18n/labels";
 const inField = (t: EventTarget | null) => t instanceof HTMLElement && (t.matches("input, select, textarea") || t.isContentEditable || !!t.closest("[data-no-shortcuts]"));
 
 /** A message with its Undo is up (a deleted reference window): Ctrl / ⌘ + Z is its own, not the chart's too. */
-const undoIsTheMessages = (e: KeyboardEvent) => (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "z"
+const undoIsTheMessages = (e: KeyboardEvent) => (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && keyOf(e) === "z"
   && !!document.querySelector('[data-testid="page-toast"][role="status"] button:not([aria-label])');
 
 /** Global keyboard, work-time tracking, page-leave flush and drag & drop, all routed to the editor. */

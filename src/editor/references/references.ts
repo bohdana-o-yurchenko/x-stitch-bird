@@ -18,6 +18,8 @@ export class ReferenceService {
   private timer: ReturnType<typeof setTimeout> | null = null;
   /** Latest marks change per window, so a slow older save can't overwrite a newer one. */
   private marksVersion = new Map<string, number>();
+  /** Windows deleted since the page was opened: their pictures stay till it closes, for Undo. */
+  readonly deleted: RefWindowData[] = [];
 
   constructor(private ed: Editor) {}
 
@@ -83,6 +85,7 @@ export class ReferenceService {
   /** Deletes a window. What it returns puts it back as it was, where it was: into its own design, if another is open by then. */
   remove(id: string): () => Promise<void> {
     const at = this.list.findIndex((r) => r.id === id), gone = this.list[at], patternId = this.patternId;
+    if (gone) this.deleted.push(gone);
     this.marksVersion.delete(id);
     this.setList(this.list.filter((r) => r.id !== id));
     this.save();

@@ -446,6 +446,13 @@ test("✕ hides a reference window and the panel shows it again; ⋯ deletes it 
   await page.keyboard.press("ControlOrMeta+z");
   await expect(win).toHaveCount(1);
   expect(await fulls(page)).toEqual(before);
+  // the same with a Ukrainian layout, where that key types я
+  await more();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await expect(win).toHaveCount(0);
+  await page.evaluate(() => document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "я", code: "KeyZ", ctrlKey: true, bubbles: true, cancelable: true })));
+  await expect(win).toHaveCount(1);
+  expect(await fulls(page)).toEqual(before);
   // the toast gone, Ctrl+Z is the chart's again
   await expect(toast).toHaveCount(0);
   await page.keyboard.press("ControlOrMeta+z");

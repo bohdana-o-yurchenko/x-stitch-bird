@@ -45,8 +45,9 @@ export const indexedDbImageRepository: ImageRepository = {
   async get(id) {
     return (await run<StoredImage>("images", "readonly", (s) => s.get(id)).catch(() => undefined))?.blob ?? null;
   },
-  async collectGarbage() {
+  async collectGarbage(keep) {
     const used = new Set<string>();
+    collectIds(keep, used);
     for (const store of ["refs", "underlays"] as const) {
       const all = (await run<unknown[]>(store, "readonly", (s) => s.getAll())) ?? [];
       collectIds(all, used);

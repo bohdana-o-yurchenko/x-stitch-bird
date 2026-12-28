@@ -117,6 +117,7 @@ describe("reference photo windows (SPEC §11)", () => {
     ed.references.add({ image: "img:3", name: "C" });
     const before = ed.state.references;
     const bringBack = ed.references.remove(before[1]!.id);
+    expect(ed.references.deleted).toEqual([before[1]]); // its pictures aren't cleaned up meanwhile
     expect(ed.state.references.map((r) => r.name)).toEqual(["A", "C"]);
     await bringBack();
     expect(ed.state.references).toEqual(before);
