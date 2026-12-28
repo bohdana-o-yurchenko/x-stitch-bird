@@ -26,7 +26,7 @@ export function DesignPickView({ lib, pick, picked, onPick, onOpen, loading, fai
   onRetry?: () => void;
 }) {
   const t = useTranslations("projectsPage");
-  const picker = (items: readonly PatternSummary[], empty: ReactNode) => (
+  const picker = (items: readonly PatternSummary[], empty: ReactNode, coming = false) => (
     <PatternPicker lib={lib} items={items} query={pick.query} onQuery={pick.setQuery} coverage={pick.coverage} picked={picked} testId="pick-patterns"
       tools={
         // there from the first, waiting for the stash: nothing appears beside the search later
@@ -36,11 +36,12 @@ export function DesignPickView({ lib, pick, picked, onPick, onOpen, loading, fai
       }
       onPick={onPick}
       onOpen={onOpen}
-      empty={empty} />
+      empty={empty}
+      loading={coming} />
   );
   return (
     <Async data={loading || failed ? null : pick.shown} failed={failed} onRetry={onRetry} errorTitle={t("designsFailed")} errorHint={t("designsFailedHint")}
-      className={s.pick} waiting={picker([], <Waiting height={240} />)}>
+      className={s.pick} waiting={picker([], <Waiting height={240} />, true)}>
       {(shown) => picker(shown, pick.query
         ? (
           <Placeholder size="sm" icon="search" title={t("noMatch")} hint={t("pickNoMatchHint")}>
