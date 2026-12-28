@@ -9,7 +9,7 @@ import type { PatternSummary } from "@/editor/types";
 import { Link } from "@/i18n/navigation";
 import { projectHref } from "./projectHref";
 import s from "./stats.module.css";
-import { weekStart, formatDate, formatNumber } from "../kit";
+import { weekStart, formatDate, formatNumber, Icon } from "../kit";
 
 const DAY = 86_400_000;
 
@@ -62,7 +62,7 @@ function DayCell({ day, data, today, future, patternOf, picture, locale }: { day
     <>
       <span className={s.mdayHead}>
         <span className={s.mdayNum}>{+day.slice(8)}</span>
-        {!!data?.finished.length && <span className={s.mdayMarks}><i aria-label={t("status_done")}>✓</i></span>}
+        {!!data?.finished.length && <span className={s.mdayDone} role="img" aria-label={t("status_done")}><Icon name="check" size="sm" /></span>}
       </span>
       {shown.length ? (
         <span className={s.mdayPics} data-count={shown.length}>
@@ -72,8 +72,8 @@ function DayCell({ day, data, today, future, patternOf, picture, locale }: { day
           })}
           {more > 0 && <span className={s.mdayMore} aria-label={t("statsMoreProjects", { n: more })}>+{more}</span>}
         </span>
-      ) : <span className={s.mdayBlank} />}
-      <b className={s.mdayCount}>{data?.crosses ? n(data.crosses) : ""}</b>
+      ) : null}
+      {!!data?.crosses && <b className={s.mdayCount}>{n(data.crosses)}</b>}
     </>
   );
   const attrs = { className: s.mday, title: tip, "data-day": day, "data-on": !!data?.crosses || undefined, "data-today": today || undefined, "data-future": future || undefined };
