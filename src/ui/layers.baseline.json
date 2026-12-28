@@ -60,7 +60,6 @@
   "side/KeyPanelView.tsx": 1,
   "side/SidePanelView.tsx": 2,
   "stash/AmountKnob.tsx": 1,
-  "stash/StashControlsView.tsx": 1,
   "stash/StockRow.tsx": 2,
   "stash/StockRowView.tsx": 1,
   "threads/ColourPanelView.tsx": 1,

@@ -13,6 +13,7 @@ export function FabricFiltersSection({ list }: { list: FabricList }) {
   return (
     <MaterialsNav
       testId="fabric-makers"
+      className=""
       quick={stitching ? [] : [
         { id: "only-mine", label: tt("onlyMine"), on: ownOnly, set: setOnlyMine, count: own?.length ?? "" },
         { id: "in-patterns", label: tt("inMyPatterns"), on: inPatterns, set: setInPatterns, count: usedCount ?? (inPatterns ? "…" : "") },

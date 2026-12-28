@@ -34,7 +34,7 @@ export interface RowAt {
  * round; your own have a dot. Picking one shows it (its panel). Only the rows in view are drawn (`useWindowed`): a
  * whole catalogue is thousands.
  */
-export function ThreadListView<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, dot, head, controls, note, row, behaviour: b }: {
+export function ThreadListView<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, dot, row, behaviour: b }: {
   items: readonly I[];
   view: InventoryView;
   picked?: string | null;
@@ -53,19 +53,13 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
   stash?: (i: I) => string | null;
   /** Its status against the projects (stitching); else the stash mark. */
   dot?: (i: I) => { kind: DotKind; label: string } | null;
-  /** A head over the compact list's rows. */
-  head?: ReactNode;
   /** What the list does (useThreadList). */
   behaviour: ReturnType<typeof useThreadList<I>>;
-  /** In the list: the item's stash, with its buttons, beside its name (instead of the words). */
-  controls?: (i: I) => ReactNode;
-  note?: (i: I) => string;
   row?: (i: I, line: number, at: RowAt) => ReactNode;
 }) {
   const t = useTranslations("threadsPage");
   const tp = useTranslations("projectsPage");
   const { list, from, to, padding, codeOf, pick, move } = b;
-  const withControls = view === "compact" && !!controls;
   // of one brand only, its name in every row says nothing
   const showBrand = items.some((i) => i.entry.brand !== items[0]!.entry.brand);
   if (view === "compact" && row) return (
@@ -92,8 +86,7 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
   );
   return (
     <>
-    {withControls && head}
-    <ul ref={list} className={cx(s.list, s[view], withControls && head !== undefined && s.headed)} style={padding} data-testid="thread-list" data-view={view} onKeyDown={move}>
+    <ul ref={list} className={cx(s.list, s[view])} style={padding} data-testid="thread-list" data-view={view} onKeyDown={move}>
       {items.slice(from, to).map((i) => {
         const e = i.entry, has = stash?.(i) ?? null;
         if (view === "gallery") {
@@ -109,9 +102,7 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
           );
         }
         return (
-          <li key={e.id} className={cx(s.row, withControls && s.withControls)} data-row
-            // anywhere on the row shows it — but on − and + (and just beside them)
-            onClick={withControls ? (ev) => !(ev.target as Element).closest("button, [role=group], input, label") && onPick(i) : undefined}>
+          <li key={e.id} className={s.row} data-row>
             <button type="button" className={cx(s.item, picked === e.id && s.on)} onClick={(ev) => pick(ev, i)} onDoubleClick={onOpen ? () => onOpen(i) : undefined} aria-label={t("show", { brand: e.brand, code: e.code })} aria-current={picked === e.id || undefined} data-colour={e.id}>
               <span className={cx(s.swatch, e.kind === "bead" && s.round, swatchClass?.(i))} style={{ backgroundColor: e.hex }} />
               <span className={s.text}>
@@ -120,13 +111,11 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
                   {!!i.own && <span className={listStyles.mine} title={t("yours")} aria-label={t("yours")} data-testid="own-mark" />}
                   {tag?.(i) && <Tag className={s.tag} testId="item-tag">{tag(i)}</Tag>}
                 </b>
-                {shownName(e) && <span className={s.name} title={withControls ? e.name : undefined}>{e.name}</span>}
-                {has && !withControls && <small className={s.stashAmount} title={t("inStash", { amount: has })} data-testid="stash-mark">{has}</small>}
-                {!title && (!withControls || showBrand) && <small className={s.brand}>{e.brand}</small>}
+                {shownName(e) && <span className={s.name}>{e.name}</span>}
+                {has && <small className={s.stashAmount} title={t("inStash", { amount: has })} data-testid="stash-mark">{has}</small>}
+                {!title && <small className={s.brand}>{e.brand}</small>}
               </span>
             </button>
-            {withControls && note?.(i) && <small className={s.rowNote} title={note(i)} data-testid="row-note">{note(i)}</small>}
-            {withControls && controls!(i)}
             {onDuplicate && <button type="button" className={s.duplicate} onClick={() => onDuplicate(i)} title={t("duplicateOne", { code: e.code })} aria-label={t("duplicateOne", { code: e.code })}>⧉</button>}
           </li>
         );

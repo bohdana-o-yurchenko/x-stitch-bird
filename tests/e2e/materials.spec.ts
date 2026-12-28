@@ -154,7 +154,7 @@ test("a fabric's panel, stitching: a piece added and taken out with Undo, its no
   const panel = page.getByTestId("fabric-panel");
   const stash = panel.getByTestId("stash-section");
   await expect(panel.getByTestId("colour-projects")).toContainText("Storks");
-  await stash.getByRole("button", { name: "50×70", exact: false }).first().click();
+  await stash.getByTestId("add-50x70").click();
   await expect(stash.getByTestId("stash-piece")).toHaveCount(1);
   await expect.poll(() => server.items("stash").size).toBe(1);
   await stash.getByTestId("stash-piece").getByRole("button").click();

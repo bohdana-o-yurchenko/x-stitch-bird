@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { amountParts, newPieceId, type StashItem } from "@/core/stash/stash";
@@ -71,10 +70,8 @@ export function useFabricPieces(refId: string, plan: ReturnType<typeof usePlan>)
   const nameOf = (id: string) => plan?.projects.find((x) => x.project.id === id)?.project.name;
   // the open projects that want this fabric and have no piece of it (to buy)
   const lacking = (plan?.toBuy.fabrics ?? []).filter((x) => x.need.ref === refId).map((x) => nameOf(x.project)).filter(Boolean) as string[];
-  const [own, setOwn] = useState<{ w: string; h: string } | null>(null);
   const add = (w: number, h: number) => stashStore.put({ id: newPieceId(refId), what: "fabric", ref: refId, w, h });
-  const ok = !!own && Number(own.w) > 0 && Number(own.h) > 0 && Number(own.w) <= 1000 && Number(own.h) <= 1000;
   const takeOut = useTakeOut();
   const { items } = useStash();
-  return { nameOf, lacking, own, setOwn, add, ok, remove: (id: string) => { const piece = items?.get(id); if (piece) takeOut(piece); } };
+  return { nameOf, lacking, add, remove: (id: string) => { const piece = items?.get(id); if (piece) takeOut(piece); } };
 }

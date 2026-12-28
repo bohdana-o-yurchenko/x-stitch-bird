@@ -1,8 +1,7 @@
 "use client";
 
-import { cx } from "../common/widgets";
-import { frame } from "../common/pageFrame";
-import { listStyles } from "../common/materialsStyles";
+import { useTranslations } from "next-intl";
+import { MaterialsPage } from "../threads/MaterialsPage";
 import { FabricDialogsSection } from "./FabricDialogsSection";
 import { FabricFiltersSection } from "./FabricFiltersSection";
 import { FabricHeadSection } from "./FabricHeadSection";
@@ -22,20 +21,16 @@ export default function FabricsApp() {
   const list = useFabricList();
   const panel = useFabricPanel(list);
   const edits = useOwnFabricEdits(list, panel);
+  const tt = useTranslations("threadsPage");
   if (!list.allowed) return null;
+  const filters = <FabricFiltersSection list={list} />;
   return (
-    <div className={cx(frame.page, listStyles.page)}>
-      <main className={cx(frame.main, listStyles.main)}>
-        <div className={listStyles.layout}>
-          <FabricFiltersSection list={list} />
-          <section className={listStyles.listSide}>
-            <FabricHeadSection list={list} edits={edits} />
-            <FabricListSection list={list} panel={panel} edits={edits} />
-          </section>
-          <FabricPanelSection list={list} panel={panel} edits={edits} />
-        </div>
-      </main>
+    <>
+      <MaterialsPage filters={filters} label={tt("brands")} panel={<FabricPanelSection list={list} panel={panel} edits={edits} />}>
+        <FabricHeadSection list={list} edits={edits} filters={filters} />
+        <FabricListSection list={list} panel={panel} edits={edits} />
+      </MaterialsPage>
       <FabricDialogsSection list={list} edits={edits} />
-    </div>
+    </>
   );
 }

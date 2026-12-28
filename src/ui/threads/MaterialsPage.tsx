@@ -7,6 +7,9 @@ import { PanelPart, SidePanel } from "../common/SidePanel";
 import { Button } from "../kit";
 import s from "./materialsPage.module.css";
 
+/** The places of a list's tools under its head, for the pages of other folders. */
+export const toolPlaces = s;
+
 /**
  * The shape of the materials' pages (redesign S3-floss-web; Floss, Beads, Fabrics, Stitches): what narrows the list at the
  * window's left side, the list under its head, what is chosen at the right (`panel`: a `MaterialPanel`, which under 1240 px

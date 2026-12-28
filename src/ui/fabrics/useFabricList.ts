@@ -56,8 +56,6 @@ export function useFabricList() {
   const shownView: InventoryView = view === "shopping" && !stitching ? "compact" : view;
   const shopping = stitching && shownView === "shopping";
   const orderReady = !!stash.items && !!stock.plan && !!stock.wants.items;
-  /** The Stash view waits for the stash in its place. */
-  const stashComing = stitching && shownView === "compact" && !stash.items && !stash.failed;
   const usedCount = usedIds ? items.filter((i) => usedIds.has(i.fabric.id)).length : null;
   const clearFilters = () => {
     clear();
@@ -65,7 +63,7 @@ export function useFabricList() {
     setInPatterns(false);
     setStashFilter(null);
   };
-  return { tc, ...mine, maker, setMaker, article, setArticle, view, ...stock, ...list, onlyMine, setOnlyMine, inPatterns, setInPatterns, usedCount, stashFilter, setStashFilter, all, items, stitching, byStash, ownOnly, shownView, shopping, orderReady, stashComing, quickOn: ownOnly || byPatterns || !!byStash, makers, articlesOf, inArticle, clearFilters };
+  return { tc, ...mine, maker, setMaker, article, setArticle, view, ...stock, ...list, onlyMine, setOnlyMine, inPatterns, setInPatterns, usedCount, stashFilter, setStashFilter, all, items, stitching, byStash, ownOnly, shownView, shopping, orderReady, quickOn: ownOnly || byPatterns || !!byStash, makers, articlesOf, inArticle, clearFilters };
 }
 
 export type FabricList = ReturnType<typeof useFabricList>;

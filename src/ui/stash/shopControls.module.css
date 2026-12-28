@@ -12,3 +12,8 @@
   padding: 4px 6px;
   font-size: 13px;
 }
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

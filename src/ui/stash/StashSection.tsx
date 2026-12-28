@@ -66,7 +66,7 @@ function PreciosaSizes({ refId, entry, entries, meter, canEdit, amount }: { refI
 
 function FabricPieces({ refId, label, pieces, canEdit, plan }: { refId: string; label: string; pieces: FabricStash[]; canEdit: boolean; plan: Plan | null }) {
   const f = useFabricPieces(refId, plan);
-  return <FabricPiecesView pieces={pieces} canEdit={canEdit} plan={plan} f={f} toBuy={<FabricToBuy refId={refId} label={label} canEdit={canEdit} />}
+  return <FabricPiecesView pieces={pieces} canEdit={canEdit} plan={plan} f={f} toBuy={<FabricToBuy refId={refId} label={label} canEdit={canEdit} stacked />}
  />;
 }
 
