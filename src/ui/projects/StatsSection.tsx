@@ -26,7 +26,7 @@ export function StatsYearSection({ st }: { st: Ready }) {
 export function StatsMonthSection({ month, list, byProject, years }: { month: string; list: Project[]; byProject: Parameters<typeof monthStats>[1]; years: number[] }) {
   const { lib, patterns, sharing, setSharing, now, m, prev, next, patternOf } = useStatsMonth(month, list, byProject, years);
   return <StatsMonthPageView month={month} m={m} now={now} years={years} prev={prev} next={next}
-    calendar={<MonthCalendar stats={m} today={now} patterns={patterns} picture={(p, pattern, style) => <DayPictureSection lib={lib} p={p} pattern={pattern} style={style} />} />}
+    calendar={<MonthCalendar stats={m} today={now} patterns={patterns} picture={(p, pattern) => <DayPictureSection lib={lib} p={p} pattern={pattern} />} />}
     renderFinished={(p) => <FinishedCardSection key={p.id} lib={lib} p={p} pattern={patternOf(p)} />}
     shareDialog={sharing && <ShareDialog kind="month" stats={m} projects={list} lib={lib} patterns={patterns} onClose={() => setSharing(false)} />}
     onShare={() => setSharing(true)} />;

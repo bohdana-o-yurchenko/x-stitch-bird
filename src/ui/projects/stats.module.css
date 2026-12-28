@@ -94,12 +94,12 @@
   margin-top: var(--section-before);
 }
 .used > :first-child {
-  flex: 2 1 420px;
+  flex: 9 1 420px;
 }
 .used > :last-child {
-  flex: 1 1 280px;
+  flex: 4 1 280px;
 }
-.used > * + * {
+.used > .ground + .ground {
   margin-top: 0;
 }
 .colours {
@@ -196,9 +196,11 @@ a.mday:focus-visible {
   display: flex;
   color: var(--accent);
 }
-/* up to three pictures in the day's square (placed by daySlots), "+N" over its corner for more */
+/* up to four pictures in the day's square, or three and "+N" (dayTiles) */
 .mdayPics {
-  position: relative;
+  display: grid;
+  grid-template: 1fr / 1fr;
+  gap: 1px;
   width: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
@@ -206,16 +208,25 @@ a.mday:focus-visible {
   background: var(--fill);
   box-shadow: var(--shadow-card);
 }
-.mdayPic {
-  position: absolute;
+.mdayPics[data-count="2"] {
+  grid-template-columns: 1fr 1fr;
+}
+.mdayPics:is([data-count="3"], [data-count="4"]) {
+  grid-template: 1fr 1fr / 1fr 1fr;
+}
+/* the square's corners are round, not each picture's */
+.mdayPics > :not(.mdayMore) {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
 }
 .mdayMore {
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  padding: 1px 5px;
-  border-radius: var(--radius-pill);
-  background: var(--float);
+  display: grid;
+  place-items: center;
   color: var(--ink);
   font: var(--type-caption);
   font-weight: 600;

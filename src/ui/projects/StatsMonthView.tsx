@@ -3,7 +3,7 @@
 import { Fragment } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Project } from "@/core/projects/projects";
-import { dayProjects, daySlots } from "@/core/projects/dayPictures";
+import { dayTiles } from "@/core/projects/dayPictures";
 import type { MonthDay, MonthStats } from "@/core/projects/stats";
 import type { PatternSummary } from "@/editor/types";
 import { Link } from "@/i18n/navigation";
@@ -14,7 +14,7 @@ import { weekStart, formatDate, formatNumber, Icon } from "../kit";
 const DAY = 86_400_000;
 
 /** A project's picture in a day: connected, so it is given to the view. */
-type DayPictureOf = (p: Project, pattern: PatternSummary | undefined, style: React.CSSProperties) => React.ReactNode;
+type DayPictureOf = (p: Project, pattern: PatternSummary | undefined) => React.ReactNode;
 
 /** "December" and "2026" of a month "2026-12", as the language says them (the month on its own: uk "грудень"). */
 export function monthName(month: string, locale: string) {
@@ -34,8 +34,8 @@ export function monthWeeks(month: string, locale: string): { weekdays: string[];
 }
 
 /**
- * A month of stitching as a calendar (the month view): each day the pictures of what was stitched that day (up to three,
- * more as "+N"), its crosses under it, ✓ when one was finished. A day leads to the project stitched most.
+ * A month of stitching as a calendar (the month view): each day the pictures of what was stitched that day (up to
+ * four, more as "+N"), its crosses under it, ✓ when one was finished. A day leads to the project stitched most.
  */
 export function MonthCalendar({ stats, today, patterns, picture }: { stats: MonthStats; today: string; patterns: PatternSummary[] | null; picture: DayPictureOf }) {
   const locale = useLocale();
@@ -54,7 +54,7 @@ export function MonthCalendar({ stats, today, patterns, picture }: { stats: Mont
 function DayCell({ day, data, today, future, patternOf, picture, locale }: { day: string; data: MonthDay | undefined; today: boolean; future: boolean; patternOf: (p: Project) => PatternSummary | undefined; picture: DayPictureOf; locale: string }) {
   const t = useTranslations("projectsPage");
   const n = (v: number) => formatNumber(v, locale);
-  const { shown, more } = dayProjects(data);
+  const { shown, more } = dayTiles(data);
   const top = shown[0];
   const label = formatDate(day, "dayMonth", locale);
   const tip = data ? [label, ...data.projects.map((x) => `${x.project.name}: ${t("crossesN", { n: n(x.stitches) })}`), ...data.finished.map((p) => `✓ ${p.name}`)].join("\n") : label;
@@ -66,10 +66,7 @@ function DayCell({ day, data, today, future, patternOf, picture, locale }: { day
       </span>
       {shown.length ? (
         <span className={s.mdayPics} data-count={shown.length}>
-          {shown.map((p, i) => {
-            const [x, y, w, h] = daySlots(shown.length, 0.06)[i]!;
-            return <Fragment key={p.id}>{picture(p, patternOf(p), { left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` })}</Fragment>;
-          })}
+          {shown.map((p) => <Fragment key={p.id}>{picture(p, patternOf(p))}</Fragment>)}
           {more > 0 && <span className={s.mdayMore} aria-label={t("statsMoreProjects", { n: more })}>+{more}</span>}
         </span>
       ) : null}

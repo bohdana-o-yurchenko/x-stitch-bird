@@ -55,6 +55,9 @@ import { PickListExample } from "./PickList";
 import { PlaceholderExample } from "./Placeholder";
 import { PlanCardExample } from "./PlanCard";
 import { DayRowExample } from "./DayRow";
+import { MonthPicturesExample } from "./MonthPictures";
+import { PeriodBarExample } from "./PeriodBar";
+import { StatsPanelExample } from "./StatsPanel";
 import { PopoverExample } from "./Popover";
 import { PreviewExample } from "./Preview";
 import { ProjectLineExample } from "./ProjectLine";
@@ -148,6 +151,9 @@ export const EXAMPLES: Record<string, ComponentType> = {
   Placeholder: PlaceholderExample,
   PlanCard: PlanCardExample,
   DayRow: DayRowExample,
+  MonthPictures: MonthPicturesExample,
+  PeriodBar: PeriodBarExample,
+  StatsPanel: StatsPanelExample,
   Popover: PopoverExample,
   Preview: PreviewExample,
   ProjectLine: ProjectLineExample,

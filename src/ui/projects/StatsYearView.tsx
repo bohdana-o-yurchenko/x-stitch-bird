@@ -13,6 +13,8 @@ import { useYearFigures } from "./statsTexts";
 import s from "./stats.module.css";
 import { buttonClass, Card, formatDate, formatNumber, Icon, Swatch } from "../kit";
 
+const newestFirst = (l: Project[]) => [...l].sort((a, b) => (b.finished ?? 0) - (a.finished ?? 0));
+
 /**
  * My stats (SPEC §15.75) for a year, or all of it: headline numbers, crosses a month by project, what's in progress,
  * what was finished, colours and fabrics used; *Поділитися*; *Додати завершений проєкт*.
@@ -63,7 +65,7 @@ export function StatsYearView({ y, year, now, years, used, active, canEdit, rend
       <Card section icon="done" title={counted(t("finished"), y.finished.length)} className={s.section}
         meta={y.fastest ? t.rich("fastest", { b, name: y.fastest.project.name, n: n(Math.round(y.fastest.perDay)) }) : null}
         actions={canEdit ? <Link href="/projects?new=done" className={buttonClass()} data-testid="add-finished"><Icon name="plus" />{t("addFinished")}</Link> : null}>
-        {y.finished.length ? <Tiles>{y.finished.map(renderFinished)}</Tiles> : <p className={s.hint}>{t("noneFinished")}</p>}
+        {y.finished.length ? <Tiles>{newestFirst(y.finished).map(renderFinished)}</Tiles> : <p className={s.hint}>{t("noneFinished")}</p>}
       </Card>
 
       {(y.colours.length > 0 || y.fabrics.length > 0) && (
