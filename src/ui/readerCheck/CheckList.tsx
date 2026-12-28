@@ -5,11 +5,11 @@ import { useTranslations } from "next-intl";
 import { MAX_NOTE, type CheckItem, type CheckSuite, type Mark, type Marks } from "@/core/readerCheck/types";
 import { cx } from "../common/widgets";
 import s from "./check.module.css";
-import { Button, TextArea } from "../kit";
+import { Button, Card, Disclosure, Icon, Tag, TextArea } from "../kit";
 
 /**
- * What's on the test chart, numbered as on it, under headings (SPEC §15.51). The one picked opens: how the file
- * writes it, and the two marks — all good, or issues (with a note of what's wrong).
+ * What's on the test chart, numbered as on it, under headings (SPEC §15.51). The one picked stands over the list:
+ * how the file writes it, and the two marks — all good, or issues (with a note of what's wrong).
  */
 export function CheckList({ suite, marks, selected, onSelect, onMark, lang }: {
   suite: CheckSuite;
@@ -38,52 +38,66 @@ export function CheckList({ suite, marks, selected, onSelect, onMark, lang }: {
     else groups.push({ group: item.group, items: [{ item, n: i + 1 }] });
   });
 
+  const at = suite.items.findIndex((i) => i.id === selected);
+  const item = suite.items[at];
+  const m = item && marks[item.id];
+  const tags = (i: CheckItem) => (
+    <>
+      {!i.area && <Tag className={s.tag}>{t("wholeFile")}</Tag>}
+      {i.absent && <Tag className={s.tag} tone="accent">{t("shouldBeMissing")}</Tag>}
+    </>
+  );
+
   return (
-    <div ref={list} className={s.list} data-testid="check-list">
-      {groups.map(({ group, items }) => (
-        <section key={group} className={s.group}>
-          <h3>{t(`groups.${group}`)}</h3>
-          <ol>
-            {items.map(({ item, n }) => {
-              const m = marks[item.id], on = selected === item.id;
-              return (
-                <li key={item.id} data-id={item.id} className={cx(s.item, on && s.itemOn, m?.v === "ok" && s.itemOk, m?.v === "issue" && s.itemBad)}>
-                  <button type="button" className={s.itemHead} aria-expanded={on} onClick={() => onSelect(on ? null : item.id)} data-testid={`check-item-${n}`}>
-                    <span className={s.num}>{n}</span>
-                    <span className={s.what}>
-                      {item.what[lang]}
-                      {!item.area && <small className={s.tag}>{t("wholeFile")}</small>}
-                      {item.absent && <small className={cx(s.tag, s.tagAbsent)}>{t("shouldBeMissing")}</small>}
-                    </span>
-                    <span className={s.state} aria-label={m ? t(m.v === "ok" ? "ok" : "issue") : t("notYet")}>{m?.v === "ok" ? "✓" : m?.v === "issue" ? "!" : ""}</span>
-                  </button>
-                  {on && (
-                    <div className={s.detail}>
-                      {item.how && !item.absent && <p className={s.how}><span>{t("inFile")}</span> <code>{item.how[lang]}</code></p>}
-                      {item.absent && <p className={s.absent}>{item.how?.[lang] ?? t("shouldBeMissing")}</p>}
-                      <div className={s.marks}>
-                        <Button icon="check" variant="good" pressed={m?.v === "ok"} onClick={() => onMark(item.id, m?.v === "ok" ? null : { v: "ok" })} testId="check-ok">{t("ok")}</Button>
-                        <Button icon="alert" variant="bad" pressed={m?.v === "issue"} onClick={() => onMark(item.id, m?.v === "issue" ? null : { v: "issue" })} testId="check-issue">{t("issue")}</Button>
-                      </div>
-                      {m?.v === "issue" && (
-                        <div className={s.noteRow}>
-                          <Note key={item.id} saved={m.note ?? ""} placeholder={t("notePlaceholder")} onSave={(note) => onMark(item.id, note ? { v: "issue", note } : { v: "issue" })} />
-                          <Button size="sm" onClick={() => {
-                            const at = suite.items.findIndex((i) => i.id === item.id);
-                            const next = [...suite.items.slice(at + 1), ...suite.items.slice(0, at)].find((i) => !marks[i.id]);
-                            onSelect(next?.id ?? null);
-                          }}>{t("next")} →</Button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      ))}
-    </div>
+    <>
+      {item && (
+        <div className={s.picked}>
+          <Card block className={s.card}>
+            <p className={s.pickedHead}><b>{at + 1}</b><span>{item.what[lang]}{tags(item)}</span></p>
+            {item.absent && <p className={s.absent}>{item.how?.[lang] ?? t("shouldBeMissing")}</p>}
+            {item.how && !item.absent && (
+              <Disclosure key={item.id} label={t("details")}>
+                <p className={s.how}>{t("inFile")} <code>{item.how[lang]}</code></p>
+              </Disclosure>
+            )}
+            <div className={s.marks}>
+              <Button tight icon="check" variant="good" pressed={m?.v === "ok"} onClick={() => onMark(item.id, m?.v === "ok" ? null : { v: "ok" })} testId="check-ok">{t("ok")}</Button>
+              <Button tight icon="alert" variant="bad" pressed={m?.v === "issue"} onClick={() => onMark(item.id, m?.v === "issue" ? null : { v: "issue" })} testId="check-issue">{t("issue")}</Button>
+            </div>
+            {m?.v === "issue" && (
+              <>
+                <Note key={item.id} saved={m.note ?? ""} placeholder={t("notePlaceholder")} onSave={(note) => onMark(item.id, note ? { v: "issue", note } : { v: "issue" })} />
+                <Button variant="primary" wide onClick={() => {
+                  const next = [...suite.items.slice(at + 1), ...suite.items.slice(0, at)].find((i) => !marks[i.id]);
+                  onSelect(next?.id ?? null);
+                }}>{t("next")}</Button>
+              </>
+            )}
+          </Card>
+        </div>
+      )}
+      <div ref={list} className={s.list} data-testid="check-list">
+        {groups.map(({ group, items }) => (
+          <section key={group} className={s.group}>
+            <h3>{t(`groups.${group}`)}</h3>
+            <ol>
+              {items.map(({ item, n }) => {
+                const m = marks[item.id], on = selected === item.id;
+                return (
+                  <li key={item.id} data-id={item.id} className={cx(m?.v === "ok" && s.itemOk, m?.v === "issue" && s.itemBad)}>
+                    <button type="button" className={cx(s.item, on && s.itemOn)} aria-current={on || undefined} onClick={() => onSelect(on ? null : item.id)} data-testid={`check-item-${n}`}>
+                      <b className={s.num}>{n}</b>
+                      <span className={s.what}>{item.what[lang]}{tags(item)}</span>
+                      <span className={s.state} aria-label={m ? t(m.v === "ok" ? "ok" : "issue") : t("notYet")}>{m && <Icon name={m.v === "ok" ? "check" : "alert"} size="sm" />}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        ))}
+      </div>
+    </>
   );
 }
 

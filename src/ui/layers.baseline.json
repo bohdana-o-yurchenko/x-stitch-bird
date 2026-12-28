@@ -53,7 +53,7 @@
   "projects/NewProjectDialog.tsx": 1,
   "readerCheck/CheckChart.tsx": 1,
   "readerCheck/CheckList.tsx": 1,
-  "readerCheck/CheckView.tsx": 3,
+  "readerCheck/CheckView.tsx": 1,
   "side/ChecksPanelView.tsx": 1,
   "side/KeyPanelView.tsx": 1,
   "stash/AmountKnob.tsx": 1,

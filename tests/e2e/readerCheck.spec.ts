@@ -8,7 +8,7 @@ test("the check page: a file per tab, the chart and the list pick each other, ma
   await page.goto("/en/check?file=pk");
   await page.evaluate(() => localStorage.removeItem("xbird.readerChecks"));
   await page.reload();
-  await expect(page.getByTestId("check-tab-pk")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("check-tab-pk")).toHaveAttribute("aria-current", "true");
   // signed out, ☰ holds the pages open to everyone
   await page.getByTestId("pages-menu").getByRole("button").click();
   await expect(page.getByRole("menuitem", { name: /^Privacy/ })).toBeVisible();
@@ -23,7 +23,7 @@ test("the check page: a file per tab, the chart and the list pick each other, ma
   }
   // a number on the chart opens its item in the list, and back
   await page.getByTestId("check-area-7").click();
-  await expect(page.getByTestId("check-item-7")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByTestId("check-item-7")).toHaveAttribute("aria-current", "true");
   await page.getByTestId("check-item-12").click();
   await expect(page.getByTestId("check-area-12")).toHaveAttribute("aria-pressed", "true");
   // marked with issues, with a note; "all good" moves on to the next one not marked
@@ -32,12 +32,12 @@ test("the check page: a file per tab, the chart and the list pick each other, ma
   await page.getByTestId("check-app").fill("Pattern Keeper (Android)");
   await page.getByTestId("check-item-1").click();
   await page.getByTestId("check-ok").click();
-  await expect(page.getByTestId("check-item-2")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByTestId("check-item-2")).toHaveAttribute("aria-current", "true");
   // kept in this browser (its local database — written a moment after the tap, B68)
   await expect.poll(async () => Object.keys((await localRecords<{ marks: object }>(page, "check"))[0]?.marks ?? {}).length).toBe(2);
   await page.reload();
   await expect(page.getByTestId("check-app")).toHaveValue("Pattern Keeper (Android)");
-  await expect(page.getByText("2 of 26 checked")).toBeVisible();
+  await expect(page.getByTestId("check-progress")).toContainText("2 of 26");
   // the rest all good: after the last one, the results
   await page.getByTestId("check-item-2").click();
   for (let n = 0; n < 24; n++) await page.getByTestId("check-ok").click();
@@ -45,12 +45,13 @@ test("the check page: a file per tab, the chart and the list pick each other, ma
   await expect(results).toContainText("Pattern Keeper (Android): 25 of 26 fine.");
   // what the one with issues has in common with others: Anchor, and blends — each half failing
   await expect(results).toContainText(/Issues with (Anchor threads|blends): 1 of 2/);
-  await expect(results).toContainText("blend 1 DMC 321 + 1 Anchor 403 — tracked — one strand only");
+  await expect(results).toContainText("blend 1 DMC 321 + 1 Anchor 403 — trackedone strand only");
   await page.getByRole("button", { name: "Close" }).click();
   // cleared: the marks go, the app's name stays
+  await page.getByTestId("check-more").click();
   await page.getByTestId("check-clear").click();
   await page.getByRole("dialog").getByRole("button", { name: "Clear" }).click();
-  await expect(page.getByText("0 of 26 checked")).toBeVisible();
+  await expect(page.getByTestId("check-progress")).toContainText("0 of 26");
   await expect(page.getByTestId("check-app")).toHaveValue("Pattern Keeper (Android)");
 });
 
@@ -99,9 +100,9 @@ test("signed in: the page is a tab of the top bar; the .oxs can be checked in se
   // another app, alongside
   await page.getByTestId("check-new").click();
   await page.getByTestId("check-app").fill("Ruta Stitch");
-  const runs = page.getByRole("list", { name: "Your checks" });
-  await expect(runs.getByRole("listitem").filter({ hasText: "Хрестики" })).toContainText("1/75");
-  await expect(runs.getByRole("listitem").filter({ hasText: "Ruta Stitch" })).toContainText("0/75");
+  const runs = page.getByRole("navigation", { name: "Your checks" });
+  await expect(runs.getByRole("button").filter({ hasText: "Хрестики" })).toContainText("1/75");
+  await expect(runs.getByRole("button").filter({ hasText: "Ruta Stitch" })).toContainText("0/75");
   await expect(page.getByTestId("check-problem")).toHaveCount(0);
 });
 
@@ -116,5 +117,5 @@ test("signed in, the account can't be reached: said so, marks kept on this devic
   // on this device (the account's database here) before the reload
   await expect.poll(async () => Object.keys((await localRecords<{ marks: object }>(page, "check", "xbird-u-u"))[0]?.marks ?? {}).length).toBe(1);
   await page.reload();
-  await expect(page.getByText("1 of 75 checked")).toBeVisible();
+  await expect(page.getByTestId("check-progress")).toContainText("1 of 75");
 });

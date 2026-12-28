@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { summarize, type SummaryLine } from "@/core/readerCheck/summary";
 import type { CheckRun, CheckSuite } from "@/core/readerCheck/types";
 import { Modal, cx } from "../common/widgets";
+import { Icon } from "../kit";
 import s from "./check.module.css";
 
 /**
@@ -34,13 +35,13 @@ export function CheckResults({ suite, run, lang, onClose }: { suite: CheckSuite;
       { label: copied ? t("copied") : t("copy"), onClick: async () => { const ok = await navigator.clipboard?.writeText(text()).then(() => true, () => false); setCopied(!!ok); return false; } },
       { label: tc("gotIt"), primary: true },
     ]}>
-      <div className={s.results} data-testid="check-results-dialog">
+      <div className={s.summary} data-testid="check-results-dialog">
         <p className={cx(s.headline, !sum.issues && s.headlineOk)}>{headline}</p>
-        {sum.left > 0 && <p className={s.hint}>{t("notChecked", { n: sum.left })}</p>}
+        {sum.left > 0 && <p className={s.quiet}>{t("notChecked", { n: sum.left })}</p>}
         {sum.lines.length > 0 && (
           <ul className={s.lines}>
-            {sum.lines.map((l) => <li key={l.tag} className={l.issues === l.of ? s.lineAll : s.linePart}>{line(l)}</li>)}
-            {sum.ok > 0 && <li className={s.lineOk}>{t("rest")}</li>}
+            {sum.lines.map((l) => <li key={l.tag}><span className={s.bad}><Icon name="alert" size="sm" /></span>{line(l)}</li>)}
+            {sum.ok > 0 && <li><span className={s.good}><Icon name="check" size="sm" /></span>{t("rest")}</li>}
           </ul>
         )}
         {bad.length > 0 && (
@@ -49,8 +50,8 @@ export function CheckResults({ suite, run, lang, onClose }: { suite: CheckSuite;
             <ol className={s.badList}>
               {bad.map((b) => (
                 <li key={b.item.id}>
-                  <span className={s.num}>{b.n}</span>
-                  <span>{b.item.what[lang]}{b.note && <em> — {b.note}</em>}</span>
+                  <b>{b.n}</b>
+                  <span>{b.item.what[lang]}{b.note && <em>{b.note}</em>}</span>
                 </li>
               ))}
             </ol>
