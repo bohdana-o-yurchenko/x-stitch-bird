@@ -5,7 +5,6 @@ export const HELP_EN: HelpTexts = {
   title: "Help",
   intro: "How to do things in пташечка: making a design, stitching one, and the app itself. Can’t find it? Search all questions.",
   search: "Search help",
-  noMatch: "Nothing found. Try another word, or write to us: ☰ ▸ Something went wrong?",
   contents: "All help",
   onThisPage: "On this page",
   next: "Next",

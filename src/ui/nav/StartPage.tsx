@@ -11,7 +11,7 @@ import { useSession } from "../account/useSession";
 import { useOpenSignIn } from "../home/PagesShell";
 import { SignInFirst } from "./PageGuard";
 import { useVisitor } from "./useVisitor";
-import { useDevice } from "../kit";
+import { useDevice, Waiting } from "../kit";
 
 /** How long to wait for the account's answer before going by this browser's guess. */
 const PATIENCE = 4000;
@@ -54,6 +54,7 @@ export function StartPage() {
   }, [known, who, mode, router, isPending, openSignIn]);
   // come to sign in, signed out: asked on the page too (the dialog may be closed)
   const asked = useSyncExternalStore(() => () => {}, () => new URLSearchParams(window.location.search).has("sign-in"), () => false);
-  if (!asked || isPending || who.signedIn) return null;
+  // till the account says where to (the spinner comes after a second)
+  if (!asked || isPending || who.signedIn) return <Waiting />;
   return <SignInFirst title={t("title")} body={t(tablet ? "whyProjects" : "why")} onSignIn={openSignIn} />;
 }

@@ -34,7 +34,6 @@ export interface HelpTexts {
   title: string;
   intro: string;
   search: string;
-  noMatch: string;
   contents: string;
   onThisPage: string;
   next: string;

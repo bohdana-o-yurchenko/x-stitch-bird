@@ -1,36 +1,78 @@
+/* The policy: its contents in a panel at the left, the text beside it; each column scrolls on its own. */
 .page {
-  flex: 1 0 auto;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   color: var(--ink);
 }
+.cols {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--space-4) 48px 64px 40px;
+  scrollbar-width: thin;
+}
 .doc {
-  flex: 1 0 auto;
-  width: 100%;
-  box-sizing: border-box;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 28px 20px 20px;
-  line-height: 1.6;
-  font-size: 15px;
+  max-width: 718px;
+  font: var(--type-body);
+  line-height: 1.55;
 }
-.doc h1 {
-  font-family: var(--font-serif), serif;
-  font-size: 30px;
-  margin: 0 0 4px;
-}
-.doc h2 {
-  font-family: var(--font-serif), serif;
-  font-size: 19px;
-  margin: 28px 0 6px;
-}
-.doc p {
-  margin: 0 0 10px;
-}
-.doc > :last-child {
-  margin-bottom: 0;
+.title {
+  margin: 0 0 var(--space-2);
+  font: var(--type-page);
+  letter-spacing: var(--track-page);
 }
 .updated {
+  margin: 0 0 var(--space-4);
   color: var(--muted);
-  font-size: 13px;
+  font: var(--type-caption);
+}
+.intro {
+  margin: 0;
+  padding: var(--space-4) 22px;
+  border-radius: var(--radius-ground);
+  background: var(--sel);
+  font: var(--type-dialog);
+  font-weight: 400;
+  line-height: 1.5;
+}
+.section {
+  scroll-margin-top: 20px;
+  margin-top: 36px;
+}
+.section h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--space-2);
+  font: var(--type-section);
+  letter-spacing: var(--track-section);
+}
+.section h2 svg {
+  flex: none;
+  color: var(--accent);
+}
+.section p {
+  margin: 0 0 var(--space-2);
+}
+/* no contents, the window scrolls as a whole */
+@media (max-width: 919px) {
+  .page {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+  .cols > aside {
+    display: none;
+  }
+  .scroll {
+    overflow: visible;
+    padding: var(--space-4) var(--space-4) 48px;
+  }
 }

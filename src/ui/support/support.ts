@@ -1,3 +1,4 @@
+import { CHANGELOG } from "@/core/release/changelog";
 import { CONTACT_EMAIL } from "../privacy/policy";
 
 /** "Something went wrong?" (SPEC §15.49): where to write, what helps, and the terms the app is used on. */
@@ -56,3 +57,8 @@ export const SUPPORT: Record<"en" | "uk", Support> = {
     subject: (v) => `пташечка ${v}: `,
   },
 };
+
+const VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? CHANGELOG[0]!.version;
+
+/** Writing to us: the address, with the app's version in the subject. */
+export const supportMail = (locale: string) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(SUPPORT[locale === "uk" ? "uk" : "en"].subject(VERSION))}`;

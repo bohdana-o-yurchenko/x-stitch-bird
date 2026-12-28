@@ -27,8 +27,7 @@
   "tips/useTipOfTheDay.ts": 5
  },
  "foreignCss": {
-  "header/HeaderView.tsx": 1,
-  "support/SupportPage.tsx": 1
+  "header/HeaderView.tsx": 1
  },
  "rawButtons": {
   "common/AmountRow.tsx": 1,
