@@ -2894,7 +2894,7 @@
     "bulkAdded": "{days, plural, one {# day added} other {# days added}}",
     "celebrateTitle": "Finished!",
     "celebrateBody": "<b>“{name}”</b> is stitched.",
-    "celebrateCrossesWord": "{n, plural, one {stitch} other {stitches}}",
+    "celebrateCrossesWord": "{n, plural, one {cross} other {crosses}}",
     "celebrateDaysWord": "{n, plural, one {day of stitching} other {days of stitching}}",
     "celebrateSpan": "{from} — {to}",
     "celebrateHoursWord": "{n, plural, one {hour at work} other {hours at work}}",
