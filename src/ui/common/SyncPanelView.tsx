@@ -102,7 +102,7 @@ export function SyncPanelView({ status, down, panel, device, otherDevices, onAsk
       <div className={s.head}>
         <div>
           {form !== "phone" && <h3>{t("title")}<HelpLink to="offline#sync" /></h3>}
-          <p className={s.quiet}>{status.lastSynced ? t("lastSynced", { when: f.date(status.lastSynced, "dateTime") }) : t("neverSynced")}</p>
+          <p className={s.quiet}>{status.lastSynced ? t("lastSynced", { when: f.isToday(status.lastSynced) ? t("todayAt", { time: f.date(status.lastSynced, "time") }) : f.moment(status.lastSynced) }) : t("neverSynced")}</p>
         </div>
         {!status.stopped && <Button size={size} icon={stuck ? "retry" : "sync"} testId="sync-now" busy={status.state === "syncing"} onClick={panel.wake}>{stuck ? tc("tryAgain") : t("syncNow")}</Button>}
       </div>

@@ -9,7 +9,7 @@
 }
 /* The panel (SyncPanelView.tsx): one column, a line between its parts */
 .panel {
-  width: 432px;
+  width: 404px; /* 432 with the pop-up's padding */
   max-width: 100%;
 }
 .panel :is(h4, p, ul),
@@ -88,14 +88,21 @@
   color: var(--danger);
 }
 .problems li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 4px;
   padding: 12px 0;
   border-top: 1px solid var(--l1);
 }
+/* the two ways out have the whole line, the copy sign stands by the words */
 .out {
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  margin-top: 8px;
+  display: contents;
+}
+.out > :last-child {
+  grid-area: 1 / 2;
+}
+.out > .answers {
+  grid-column: 1 / -1;
 }
 .answers {
   flex: 1;
