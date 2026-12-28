@@ -256,7 +256,7 @@ person its path and the address to see the app itself, and stop. What they name 
 | **E3** The key form | P-key-kinds, S8-key-draw, S8-key-more | Own parts: KeyForm, SymbolPick. In the panel, not a dialog. L16. The hardest task: if two rounds fail, the keeper builds it | 3214 | 2026-12-28, 5ab72c3 |
 | **E4** Tips, the guide | S8-tips-web | | 3214 | |
 | **F1** Stats | S4-stats-web, -web-dark, -web-month, -web-parts | Own parts: StatsPanel, PeriodBar, MonthPictures. L11 | 3215 | 2026-12-28, 8fa98c2 |
-| **F2** Sharing a month, a year | S4-share-web-parts | After B3, with its ShareCard. L13 | 3215 | |
+| **F2** Sharing a month, a year | S4-share-web-parts | After B3, with its ShareCard. L13 | 3215 | 2026-12-29, 9df109f |
 | **G1** My designs | P-designs-laptop, S6-designs-web-dark, -web-parts | L4: three in focus | 3216 | 2026-12-28, 8b88af4 |
 | **G2** App check | S6-check-web-dark, -web-marks, -web-parts | The chart and the steps are by hand on purpose; Zoom is the part | 3216 | 2026-12-28, cfec0ce |
 | **H1** New, size, files, picture | S9-new-web, S9-size-web, S9-files-web, S9-picture-web, S9-straighten-web | After E. Own parts: NewPattern, MirrorFrom. L10, L21 | 3217 | |
