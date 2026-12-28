@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKey, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { NoteSign } from "../common/NoteSign";
@@ -26,6 +26,10 @@ interface RowBase {
   on?: boolean;
   onPick?: () => void;
   menu?: MenuItem[];
+  /** A press on the code takes it along ("DMC 310"), said by `title`. */
+  copy?: { press: () => void; title: string };
+  /** For the list that holds the row (which colour it is). */
+  data?: Record<`data-${string}`, string>;
   testId?: string;
 }
 
@@ -35,8 +39,11 @@ const Meter = ({ meter, className }: { meter: RowMeter; className?: string }) =>
 };
 
 /** The code opens its card, for the keyboard; only words when there is none. */
-const Code = ({ code, on, onPick }: Pick<RowBase, "code" | "on" | "onPick">) =>
-  onPick ? <button type="button" className={s.code} aria-current={on || undefined} onClick={onPick}>{code}</button> : <b className={s.code}>{code}</b>;
+const Code = ({ code, on, onPick, copy }: Pick<RowBase, "code" | "on" | "onPick" | "copy">) =>
+  onPick ? <button type="button" className={s.code} aria-current={on || undefined} title={copy?.title} onClick={() => {
+    copy?.press();
+    onPick();
+  }}>{code}{copy && <Icon name="copy" size="sm" />}</button> : <b className={s.code}>{code}</b>;
 
 /** Anywhere on the row opens its card, but on what does something of its own. */
 const rowPick = (onPick?: () => void) => onPick && ((e: React.MouseEvent) => !(e.target as Element).closest("button, input, a, [role=menu]") && onPick());
@@ -44,19 +51,25 @@ const rowPick = (onPick?: () => void) => onPick && ((e: React.MouseEvent) => !(e
 /**
  * A colour or a bead in the stash: its sample, code and name, what the projects need of it, how much there is — the
  * `AmountKnob` — its note and ⋯. On touch a tap on the amount opens `buttons` over the bottom bar, the list stays where it
- * is. `read`: the amount is only said. A `<li>` of a list.
+ * is. `read`: the amount is only said. Without `amount` (a designer's list): no amount and no note's place. A `<li>` of a list.
  */
-export function StockRow({ code, name, hex, round, meter, note, amount, read, buttons, on, onPick, menu, testId = "stock-row" }: RowBase & {
+export function StockRow({ code, name, hex, round, mark, meter, note, amount, onUnread, onAmountKey, read, buttons, on, onPick, menu, copy, data, testId = "stock-row" }: RowBase & {
   round?: boolean;
+  /** Beside the code (one's own colour's dot). */
+  mark?: ReactNode;
   note?: string;
-  amount: Omit<AmountKnobProps, "what" | "hex" | "onUnread" | "onOpen" | "open">;
+  amount?: Omit<AmountKnobProps, "what" | "hex" | "onUnread" | "onOpen" | "open">;
+  /** Something typed couldn't be read (the row says so itself). */
+  onUnread?: () => void;
+  /** Keys on the amount the knob has no use for (Ctrl+Z). */
+  onAmountKey?: (e: ReactKey) => void;
   read?: boolean;
   /** On touch: what changes the amount (`OwnStock`). */
   buttons?: ReactNode;
 }) {
   const t = useTranslations("stash");
   const touch = useDevice() !== "laptop";
-  const words = useAmountWords()(amount.kind, amount.amount);
+  const words = useAmountWords()(amount?.kind ?? "thread", amount?.amount ?? { whole: 0, part: 0 });
   const row = useRef<HTMLLIElement>(null);
   const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState<string | null>(null);
@@ -65,7 +78,7 @@ export function StockRow({ code, name, hex, round, meter, note, amount, read, bu
     const timer = setTimeout(() => setUnread(null), 4000);
     return () => clearTimeout(timer);
   }, [unread]);
-  const opens = touch && !read && !!buttons;
+  const opens = touch && !read && !!amount && !!buttons;
   // the chosen row stays in sight, over the buttons
   const keepSeen = (top: number) => {
     const li = row.current;
@@ -75,17 +88,20 @@ export function StockRow({ code, name, hex, round, meter, note, amount, read, bu
     li.style.scrollMarginBottom = "";
   };
   return (
-    <li ref={row} className={cx(r.row, s.row, touch && s.touch, (on || (open && opens)) && r.on, !!onPick && s.pick, !!meter && s.met)} data-row data-testid={testId} onClick={rowPick(onPick)}>
+    <li ref={row} className={cx(r.row, s.row, touch && s.touch, (on || (open && opens)) && r.on, !!onPick && s.pick, !!meter && s.met)} data-row data-testid={testId} onClick={rowPick(onPick)} {...data}>
       <Swatch size="row" hex={hex} round={round} unknown={!hex} />
       <span className={s.words}>
-        <Code {...{ code, on, onPick }} />
-        {touch && note && <NoteSign text={note} />}
+        {mark ? <span className={s.marked}><Code {...{ code, on, onPick, copy }} />{mark}</span> : <Code {...{ code, on, onPick, copy }} />}
+        {touch && note && <NoteSign text={note} testId="row-note" />}
         <span className={s.name} title={name}>{name}</span>
       </span>
       {unread ? <span className={cx(s.meter, s.unread)} role="alert">{unread}</span> : meter && <Meter meter={meter} className={s.meter} />}
-      {read ? <span className={s.said}><b>{words.big || t("none")}</b>{words.small && <small>{words.small}</small>}</span>
-        : <span className={s.amount}><AmountKnob {...amount} what={code} hex={hex} onUnread={setUnread} onOpen={opens ? () => setOpen(!open) : undefined} open={open} /></span>}
-      {!touch && !read && <span className={s.note}>{note && <NoteSign text={note} />}</span>}
+      {amount && (read ? <span className={s.said}><b>{words.big || t("none")}</b>{words.small && <small>{words.small}</small>}</span>
+        : <span className={s.amount} data-amount onKeyDown={onAmountKey}><AmountKnob {...amount} what={code} hex={hex} onUnread={(x) => {
+          setUnread(x);
+          if (x) onUnread?.();
+        }} onOpen={opens ? () => setOpen(!open) : undefined} open={open} /></span>)}
+      {!touch && !!amount && <span className={s.note}>{note && <NoteSign text={note} testId="row-note" />}</span>}
       {!read && <MoreMenu label={t("moreFor", { colour: code })} of={[code, name].join(" ")} items={menu ?? []} />}
       {open && opens && <AmountSheet label={code} onShown={keepSeen} onClose={() => setOpen(false)}>{buttons}</AmountSheet>}
     </li>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
+import { stashStore } from "@/editor/stash";
+import { useCallback, useMemo } from "react";
 import { libraryColor } from "@/core/catalog/catalog";
 import type { CustomColor } from "@/core/pattern/types";
 import { stashFilters } from "@/core/stash/filters";
@@ -29,6 +30,8 @@ export function useColourStock(kind: "thread" | "bead", mine: readonly CustomCol
     for (const i of stash.items?.values() ?? []) by.set(i.ref, [...(by.get(i.ref) ?? []), i]);
     return by;
   }, [stash.items]);
+  /** The Stash view's rows of a colour: one for each size it has in the stash (Preciosa), else one. */
+  const stashLines = useCallback((i: { entry: { id: string } }) => Math.max(1, stashByRef.get(i.entry.id)?.filter((x) => x.what === kind).length ?? 0), [stashByRef, kind]);
   const wants = useWants();
   const wantsList = useMemo(() => [...(wants.items?.values() ?? [])], [wants.items]);
   const stashSets = useMemo(() => stashFilters(kind, stash.items, plan, wantsList), [kind, stash.items, plan, wantsList]);
@@ -53,5 +56,5 @@ export function useColourStock(kind: "thread" | "bead", mine: readonly CustomCol
   /** A tile's status against the projects. */
   const dot = (id: string) => stockDot(stocks.get(id) ?? noStock(), stashWords(id));
 
-  return { plan, stash, stashShort, stashWords, noteFor, dot, stashByRef, stocks, wants, wantsList, stashSets, buyByRef };
+  return { plan, stash, stashShort, stashWords, noteFor, dot, stashByRef, stashLines, reloadStash: stashStore.reload, stocks, wants, wantsList, stashSets, buyByRef };
 }

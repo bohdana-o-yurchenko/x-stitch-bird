@@ -43,6 +43,23 @@
   text-align: left;
   cursor: inherit;
 }
+/* the copy sign: on the row pointed at, on touch always */
+.code svg {
+  margin-left: 6px;
+  vertical-align: -2px;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.row:hover .code svg,
+.code:focus-visible svg,
+.touch .code svg {
+  opacity: 1;
+}
+.marked {
+  display: flex;
+  align-items: center;
+}
 .name {
   display: -webkit-box;
   -webkit-box-orient: vertical;

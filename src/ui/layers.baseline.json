@@ -67,7 +67,7 @@
   "stash/AmountKnob.tsx": 1,
   "stash/StashControlsView.tsx": 1,
   "stash/StockRow.tsx": 2,
-  "stash/StockRowView.tsx": 2,
+  "stash/StockRowView.tsx": 1,
   "status/StatusBarView.tsx": 2,
   "threads/ColourPanelView.tsx": 1,
   "threads/PresetsView.tsx": 2,

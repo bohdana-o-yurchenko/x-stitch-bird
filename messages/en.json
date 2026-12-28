@@ -2169,6 +2169,8 @@
     "title": "My stash",
     "loading": "Loading…",
     "unreachable": "The stash can’t be reached — try again later.",
+    "unreachableTitle": "The stash can’t be reached",
+    "unreachableHint": "Check your connection. What you have already changed is kept on this device.",
     "notSaved": "Not saved yet — the changes are kept here and sent again once the connection is back",
     "none": "none yet",
     "amount_skein": "{n, plural, one {# skein} other {# skeins}}",

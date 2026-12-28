@@ -18,7 +18,8 @@ test("a colour put on the list from the Stash view is in Ordering, and Ordered m
   await page.getByTestId("thread-search").fill("310");
   const row = page.getByTestId("thread-list").locator("li").first();
   await row.hover();
-  await row.getByRole("button", { name: "More for DMC 310" }).click();
+  // the row's ⋯ is named by the row's code (redesign, board StockRow)
+  await row.getByRole("button", { name: "More for 310" }).click();
   await page.getByRole("menuitem", { name: "Add to shopping list" }).click();
   await page.getByTestId("view-shopping").click();
   // the To buy filter on: ordered, the colour leaves it, and still moves (it used to vanish from both)
@@ -208,6 +209,8 @@ test("a row's ⋯: out of the stash, with Undo; without the Pro plan the amounts
   await context.route("**/api/account/access", (r) => r.fulfill({ json: { plan: "free", admin: false, roles: { design: "use", stitch: "read" } } }));
   await page.reload();
   await expect(page.getByTestId("list-read-only")).toBeVisible();
+  // the search isn't kept through a reload, and the list is drawn in part
+  await page.getByTestId("thread-search").fill("31");
   await expect(rowOf(page, "dmc:310")).toContainText("3 skeins");
   await expect(amountOf(page, "dmc:310")).toHaveCount(0);
   await expect(rowOf(page, "dmc:310").getByRole("button", { name: /^More for/ })).toHaveCount(0);

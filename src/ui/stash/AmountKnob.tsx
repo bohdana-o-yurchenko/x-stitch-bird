@@ -50,6 +50,8 @@ export interface AmountKnobProps {
   /** A tap opens the buttons instead of adding one (touch), and whether they are open. */
   onOpen?: () => void;
   open?: boolean;
+  /** Typed, read and left by Enter (Shift: back): where the keys go then; else back to the button. */
+  onEntered?: (button: HTMLButtonElement, by: 1 | -1) => void;
   /** Typed so that it can't be read: said in the row. */
   onUnread?: (example: string | null) => void;
   /** Held in a state on the parts' page. */
@@ -61,7 +63,7 @@ export interface AmountKnobProps {
  * How much there is, on one button: a press adds one, pressed and slid — up is so many skeins exactly, down the metres of the
  * open one. ↑ ↓ a skein, ← → a metre, a digit or "…" types it, Escape drops what was typed.
  */
-export function AmountKnob({ kind, what, amount, pack, metres, hex, ink = "#fff", onSet, onStep, onOpen, open, onUnread, sample, testId = "amount" }: AmountKnobProps): ReactNode {
+export function AmountKnob({ kind, what, amount, pack, metres, hex, ink = "#fff", onSet, onStep, onOpen, open, onEntered, onUnread, sample, testId = "amount" }: AmountKnobProps): ReactNode {
   const t = useTranslations("stash");
   const locale = useLocale();
   const words = useAmountWords();
@@ -69,7 +71,7 @@ export function AmountKnob({ kind, what, amount, pack, metres, hex, ink = "#fff"
   const button = useRef<HTMLButtonElement>(null), lanes = useRef<Partial<Record<Lane, HTMLDivElement | null>>>({});
   const [held, setHeld] = useState<Held | null>(null);
   const [typed, setTyped] = useState<string | null>(null);
-  const dropped = useRef(false);
+  const dropped = useRef(false), misread = useRef(false);
   const offers = amountLanes(kind, pack);
   /** "…" ends the wholes: any other amount is typed. */
   const cells: Record<Lane, readonly (number | null)[]> = { whole: [...offers.whole, null], part: offers.part };
@@ -126,6 +128,7 @@ export function AmountKnob({ kind, what, amount, pack, metres, hex, ink = "#fff"
     setTyped(null);
     if (dropped.current) return void (dropped.current = false);
     const read = readAmount(text, kind, { metres, pack });
+    misread.current = !read;
     if (!read) return onUnread?.(t(`try_${kind}`));
     if (read.whole !== amount.whole || read.part !== amount.part) onSet(read);
   };
@@ -144,9 +147,14 @@ export function AmountKnob({ kind, what, amount, pack, metres, hex, ink = "#fff"
       onKeyDown={(e) => {
         e.stopPropagation();
         if (e.key !== "Enter" && e.key !== "Escape") return;
-        dropped.current = e.key === "Escape";
+        const entered = e.key === "Enter", by = e.shiftKey ? -1 : 1;
+        dropped.current = !entered;
         e.currentTarget.blur();
-        requestAnimationFrame(() => button.current?.focus());
+        requestAnimationFrame(() => {
+          const b = button.current;
+          b?.focus();
+          if (b && entered && !misread.current) onEntered?.(b, by);
+        });
       }} />
   );
 
