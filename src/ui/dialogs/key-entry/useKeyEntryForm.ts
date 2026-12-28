@@ -118,7 +118,8 @@ export function useKeyEntryForm({ edit, duplicate }: KeyEntryFormProps) {
 
   useEffect(() => {
     const el = root.current;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && el?.contains(document.activeElement) && close();
+    // where the key was pressed, not where the focus is now: Escape that closed a pop-up of the form's stops there
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && el?.contains(e.target as Node) && close();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });

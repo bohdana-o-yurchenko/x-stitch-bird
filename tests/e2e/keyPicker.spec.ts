@@ -145,6 +145,10 @@ test.describe("the editor's pickers", () => {
       await expect(row.locator("[data-sym]")).toHaveCount(3);
       await form.getByTestId("symbol-button").click();
       await expect.poll(async () => (await pop.boundingBox())!.y + (await pop.boundingBox())!.height).toBeLessThanOrEqual((await row.boundingBox())!.y);
+      // Escape closes the pop-up only, not the form under it
+      await page.keyboard.press("Escape");
+      await expect(pop).toHaveCount(0);
+      await form.getByTestId("symbol-button").click();
       if (kind === "thread") await pop.getByRole("tab", { name: "Decorative" }).click();
       await pop.locator(`[data-sym='${sym}']`).click();
       await expect(pop).toHaveCount(0);
