@@ -14,7 +14,7 @@ import s from "./patternPicker.module.css";
  * One of my patterns to pick (New project, Link a pattern): My patterns' cards, a double click picks and goes on. With
  * `onQuery` a search over them, `tools` beside it.
  */
-export function PatternPicker({ lib, items, query, onQuery, picked, onPick, onOpen, coverage, tools, empty, testId }: {
+export function PatternPicker({ lib, items, query, onQuery, picked, onPick, onOpen, coverage, tools, empty, loading, testId }: {
   lib: Library;
   /** What's shown, already searched and sorted. */
   items: readonly PatternSummary[];
@@ -28,6 +28,8 @@ export function PatternPicker({ lib, items, query, onQuery, picked, onPick, onOp
   tools?: ReactNode;
   /** Said when nothing is shown. */
   empty?: ReactNode;
+  /** They are still coming: nothing to search yet (`empty` holds the place). */
+  loading?: boolean;
   testId?: string;
 }) {
   const tc = useTranslations("common");
@@ -35,7 +37,7 @@ export function PatternPicker({ lib, items, query, onQuery, picked, onPick, onOp
     <>
       {onQuery && (
         <div className={s.pickBar}>
-          <SearchField label={tc("searchFor.designs")} className={s.pickSearch} autoFocus value={query ?? ""} onChange={(v) => onQuery(v)} />
+          <SearchField label={tc("searchFor.designs")} className={s.pickSearch} autoFocus disabled={loading} value={query ?? ""} onChange={(v) => onQuery(v)} />
           {tools}
         </div>
       )}
