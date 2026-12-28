@@ -32,10 +32,10 @@ export function AccountRow({ account, onSaved }: { account: AccountAccess; onSav
         {draft.plan !== "free" && (
           <label className={s.until}>
             {t("until")}
-            <DateField size="sm" className={s.date} value={dayOfIso(draft.until)} onChange={(v) => setDraft((d) => ({ ...d, until: endOfDay(v) }))} />
+            <DateField className={s.date} value={dayOfIso(draft.until)} onChange={(v) => setDraft((d) => ({ ...d, until: endOfDay(v) }))} />
           </label>
         )}
-        <TextField size="sm" className={s.note} aria-label={t("note")} placeholder={t("note")} value={draft.note ?? ""} maxLength={NOTE} onChange={(v) => setDraft((d) => ({ ...d, note: v }))} />
+        <TextField className={s.note} aria-label={t("note")} placeholder={t("note")} value={draft.note ?? ""} maxLength={NOTE} onChange={(v) => setDraft((d) => ({ ...d, note: v }))} />
       </div>
       {/* roles (SPEC §15.79): one — that mode only; both — the switch; none — designing (an admin: both) */}
       <span className={s.label}>{account.admin ? t("rolesHintAdmin") : t("roles")}</span>

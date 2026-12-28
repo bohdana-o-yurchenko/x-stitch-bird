@@ -42,11 +42,11 @@ export function StatsView({ range, setRange, from, setFrom, to, setTo, whos, who
           <div className={s.dates}>
             <label>
               {t("from")}
-              <DateField size="sm" className={s.date} value={from} max={to || undefined} onChange={setFrom} testId="stats-from" />
+              <DateField className={s.date} value={from} max={to || undefined} onChange={setFrom} testId="stats-from" />
             </label>
             <label>
               {t("to")}
-              <DateField size="sm" className={s.date} value={to} min={from || undefined} onChange={setTo} testId="stats-to" />
+              <DateField className={s.date} value={to} min={from || undefined} onChange={setTo} testId="stats-to" />
             </label>
           </div>
         )}

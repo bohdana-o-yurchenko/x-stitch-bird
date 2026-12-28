@@ -51,8 +51,8 @@
 .who {
   min-width: 0;
   overflow-wrap: anywhere;
-  font: var(--type-name);
-  letter-spacing: var(--track-name);
+  font: var(--type-body);
+  font-weight: 600;
 }
 .badge {
   margin-left: var(--space-1);
