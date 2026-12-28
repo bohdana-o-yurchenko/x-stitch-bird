@@ -1278,7 +1278,7 @@ export const HELP_EN: HelpTexts = {
               id: "find-project",
               q: "Finding a project",
               a: [
-                "Search by name, manufacturer or design. The chips above the list jump to a status.",
+                "Search by name, manufacturer or design.",
                 "**Group by**: **By status** (the queue), **By manufacturer**, or **By readiness** — **Everything here**, **Missing something** (fewest missing first), **Materials not known yet**.",
               ],
             },
