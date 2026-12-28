@@ -1112,6 +1112,10 @@ test.describe("PickList", () => {
     expect((await sized(row("In a sheet: how close, how much").first()))[1]).toBeGreaterThanOrEqual(64);
     const meters = await row("Inside a dialog: how close, how much").getByRole("img").evaluateAll((all) => new Set(all.map((e) => Math.round(e.getBoundingClientRect().x))).size);
     expect(meters).toBe(1);
+    // the key form's: 48 high too, the names start in one line whatever the code
+    expect((await sized(row("In the key form: codes in a column").first()))[1]).toBe(48);
+    const names = await row("In the key form: codes in a column").locator("b + span").evaluateAll((all) => new Set(all.map((e) => Math.round(e.getBoundingClientRect().x))).size);
+    expect(names).toBe(1);
   });
 });
 

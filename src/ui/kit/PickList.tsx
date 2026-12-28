@@ -39,7 +39,7 @@ export interface PickRow {
  * part by the caller (`useWindowed`): `list` takes its ref and its padding, the rows are of one height
  * then, and it scrolls in itself (`className`: how high).
  */
-export function PickList({ label, rows, chosen, onPick, onOpen, follow, look = "plain", size = "md", search, create, none, list, className, testId }: {
+export function PickList({ label, rows, chosen, onPick, onOpen, follow, look = "plain", size = "md", columns, search, create, none, list, className, testId }: {
   label: string;
   rows: readonly PickRow[];
   chosen?: string | null;
@@ -51,6 +51,8 @@ export function PickList({ label, rows, chosen, onPick, onOpen, follow, look = "
   look?: "menu" | "plain" | "match";
   /** sm: the editor's side panel · lg: touch. */
   size?: "sm" | "md" | "lg";
+  /** The codes in a column of their own, a thin line between the rows: a long catalogue (the key form). */
+  columns?: boolean;
   search?: { label: string; clearLabel: string; value: string; onChange: (v: string) => void; testId?: string };
   create?: { label: string; onPick: () => void };
   /** Said when there are no rows. */
@@ -73,7 +75,7 @@ export function PickList({ label, rows, chosen, onPick, onOpen, follow, look = "
     if (follow) all[to]?.click();
   };
   return (
-    <div className={cx(s[look], size !== "md" && s[size], metered && s.metered, list && s.oneHeight, className)}>
+    <div className={cx(s[look], size !== "md" && s[size], metered && s.metered, columns && s.columns, list && s.oneHeight, className)}>
       {search && (
         <div className={s.search} onKeyDown={(e) => {
           if (e.key !== "ArrowDown") return;
@@ -113,7 +115,7 @@ export function PickList({ label, rows, chosen, onPick, onOpen, follow, look = "
 function PickWords({ code, title, sub, strong }: { code: string; title?: string; sub?: string; strong?: boolean }) {
   return (
     <span className={s.words} title={[code, title].filter(Boolean).join(" ")}>
-      <span><b>{code}</b>{title && ` ${title}`}</span>
+      <span><b>{code}</b>{title && <> <span>{title}</span></>}</span>
       {sub && <small className={cx(strong && s.strong)}>{sub}</small>}
     </span>
   );

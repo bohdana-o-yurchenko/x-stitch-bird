@@ -134,6 +134,31 @@
   min-height: var(--control-md);
   padding: 2px 10px;
 }
+/* codes in a column, a line between the rows */
+.columns .row {
+  min-height: 48px;
+}
+.columns .words > span {
+  display: flex;
+  gap: 12px;
+}
+.columns .words b {
+  flex: none;
+  min-width: 50px;
+}
+.columns .place:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: 0;
+  left: 52px;
+  height: 1px;
+  background: var(--l1);
+}
+.columns .place:has(> :is(.on, :hover))::after,
+.columns .place:has(+ .place > :is(.on, :hover))::after {
+  opacity: 0;
+}
 .metered .level {
   width: 32px;
 }

@@ -12,11 +12,11 @@ const cloth = (code: string, sub: string, hex: string): PickRow => ({ id: code, 
 const FABRICS = [cloth("DMC Aida 14 ct, 712 Cream", "Аїда", "#FFFDF4"), cloth("Zweigart Aida 14 ct, White", "Аїда", "#FBFBF8"), cloth("Zweigart Lugana 25 ct, 101 Antique White", "Рівномірка", "#F3EDDD")];
 
 /** `make`: what is typed can be added. */
-function Live({ rows, start, q = "", look, size, make, label = "Кольори", testId }: { rows: PickRow[]; start?: string; q?: string; look?: "menu" | "plain" | "match"; size?: "lg"; make?: boolean; label?: string; testId?: string }) {
+function Live({ rows, start, q = "", look, size, columns, make, label = "Кольори", testId }: { rows: PickRow[]; start?: string; q?: string; look?: "menu" | "plain" | "match"; size?: "lg" | "sm"; columns?: boolean; make?: boolean; label?: string; testId?: string }) {
   const [at, setAt] = useState(start), [typed, setTyped] = useState(q);
   const menu = look === "menu", shown = menu ? rows.filter((r) => `${r.code} ${r.title ?? ""}`.toLowerCase().includes(typed.toLowerCase())) : rows;
   return (
-    <PickList label={label} look={look} size={size} rows={shown} chosen={at} onPick={setAt} testId={testId} none="Нічого не знайдено"
+    <PickList label={label} look={look} size={size} columns={columns} rows={shown} chosen={at} onPick={setAt} testId={testId} none="Нічого не знайдено"
       search={menu ? { label: "Пошук кольорів", clearLabel: "Очистити", value: typed, onChange: setTyped, testId: testId && `${testId}-search` } : undefined}
       create={make && typed ? { label: `Додати «${typed}»`, onPick: () => {} } : undefined} />
   );
@@ -33,6 +33,7 @@ export function PickListExample() {
       { name: "Inside a dialog: how close, how much", width: 400, draw: <Live rows={CLOSE} start="Anchor 9046" testId="live-close" /> },
       { name: "Inside a dialog: fabrics", width: 400, draw: <Live rows={FABRICS} start="Zweigart Aida 14 ct, White" /> },
       { name: "In a sheet: how close, how much", width: 380, draw: <Live size="lg" rows={CLOSE} start="Anchor 9046" /> },
+      { name: "In the key form: codes in a column", width: 320, draw: <Live size="sm" columns rows={COLOURS} start="310" testId="live-columns" /> },
       { name: "In the material panel: close colours", width: 300, draw: <Live look="match" rows={CLOSE} /> },
     ]} />
   );
