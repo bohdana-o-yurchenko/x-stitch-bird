@@ -3415,9 +3415,13 @@ chart not in the app) is one page, laid out as the project's own:
 - **+ Several days…** (the diary's head): from, to (today), crosses **each day** or **in all** (spread evenly, the odd
   ones first, `daysRun`); days already logged stay as they are, at most 550 days at once. A project not being
   stitched yet is from then on, and its start moves back to the first of the days. One Undo takes all of it back.
-- **Finished**: once finishing has saved (§15.107), a card over the page — the picture, *Готово!*, its crosses, days
-  stitched, from when to when, hours (when logged) — with confetti (drawn by the app, no library; none with reduced
-  motion); *Поділитися…* opens the share card, *Ура!* closes it. The facts under the name say when it was finished.
+- **Finished**: once finishing has saved (§15.107), a dialog over the project — on touch a sheet. The picture the project
+  shows (the kit's photo or the design) is stitched once more in 2.3 s: cut into 28 × 35 squares, the cloth found by its
+  colour, the rest in up to five threads, in the days of the diary (a big day longer; no diary: one even pace), its
+  crosses, days and hours counting with it (`core/projects/stitchOnce`; never the pattern). Then a seal with its tick and
+  a rain of paper (drawn by the app, no library). A press anywhere goes to the end; with reduced motion it is finished at
+  once, with no rain; with no picture there is only the seal. *Поділитися…* opens the share card, *Ура!*, Esc or a press
+  beside it closes. The facts under the name say when it was finished.
 - Statuses: any can be picked for any project (Kitting too, for a kit whose fabric comes from the stash); kit | stash
   is per category on the page and in the New project dialog (§15.90).
 
