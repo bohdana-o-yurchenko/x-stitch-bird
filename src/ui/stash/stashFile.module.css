@@ -2,16 +2,19 @@
 .file {
   margin: 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font: var(--type-note);
   word-break: break-all;
 }
 .found {
-  margin: 6px 0 0;
-  font-size: 15px;
-  font-weight: 600;
+  margin: var(--space-2) 0 0;
+  font: var(--type-name);
+}
+.nothing {
+  margin: var(--space-2) 0 0;
+  font: var(--type-body);
 }
 .skipped {
-  margin-top: 10px;
+  margin-top: var(--space-3);
 }
 .lines {
   margin: 0;
@@ -19,8 +22,13 @@
   list-style: none;
   font: var(--type-note);
 }
+.more {
+  margin: 0;
+  color: var(--muted);
+  font: var(--type-note);
+}
 .modes {
   display: grid;
-  gap: 8px;
-  margin: 14px 0 0;
+  gap: 6px;
+  margin: var(--space-4) 0 0;
 }

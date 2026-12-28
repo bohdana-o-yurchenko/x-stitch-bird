@@ -3,14 +3,13 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { BUILT_IN_PRESET_IDS, MAX_PRESETS, type UsesPreset } from "@/core/presets/presets";
-import { cx } from "../common/widgets";
 import s from "./threads.module.css";
-import { Button, TextField } from "../kit";
+import { Button, Check, MoreMenu, TextField } from "../kit";
 import { NAME } from "@/core/text/limits";
 
 /*
  * Presets for what a pattern uses (SPEC §15.64): the built-in ones (Simple, Everything), Like this pattern (when one is
- * open), then your own — each deleted with ✕, renamed with a double-click — and Save as preset, always in the same
+ * open), then your own — each renamed or deleted from its ⋯ (a double-click renames too) — and Save as preset, always in the same
  * place (greyed while the settings already are a preset).
  */
 
@@ -27,32 +26,33 @@ export function PresetListView({ picked, mine, like, onPick, onRename, onDrop }:
 }) {
   const t = useTranslations("patternUses");
   const [renaming, setRenaming] = useState<string | null>(null);
-  const row = (id: string, name: string, hint: string, own?: UsesPreset) => (
-    <div key={id} className={cx(s.presetRow, picked === id && s.presetOn)}>
-      {renaming === id && own ? (
-        <NameInput initial={own.name} onDone={(name) => {
-          setRenaming(null);
-          if (name) onRename(id, name);
-        }} />
-      ) : (
-        <button type="button" role="radio" aria-checked={picked === id} className={s.presetPick} data-preset={id} onClick={() => onPick(id)}
-          onDoubleClick={own ? () => setRenaming(id) : undefined} title={own ? t("renameHint") : undefined}>
-          <span className={s.presetDot} aria-hidden />
-          <b>{name}</b>
-          <small>{hint}</small>
-        </button>
-      )}
-      {own && renaming !== id && (
-        <button type="button" className={s.presetDrop} aria-label={t("deletePreset", { name })} title={t("deletePreset", { name })} onClick={() => onDrop(id)}>✕</button>
-      )}
-    </div>
-  );
+  const row = (id: string, name: string, hint?: string, own?: UsesPreset) =>
+    renaming === id && own ? (
+      <NameInput key={id} initial={own.name} onDone={(name) => {
+        setRenaming(null);
+        if (name) onRename(id, name);
+      }} />
+    ) : (
+      <div key={id} className={s.presetRow} onDoubleClick={own ? () => setRenaming(id) : undefined}>
+        <Check kind="radio" tile name="preset" checked={picked === id} aria-checked={picked === id} onChange={() => onPick(id)} hint={hint}
+          data-preset={id} title={own ? t("renameHint") : undefined}>
+          {name}
+        </Check>
+        {own && (
+          <MoreMenu label={t("presetMore", { name })} items={[
+            { label: t("rename"), icon: "edit", onClick: () => setRenaming(id) },
+            "-",
+            { label: t("deletePreset", { name }), icon: "trash", danger: true, onClick: () => onDrop(id) },
+          ]} />
+        )}
+      </div>
+    );
   return (
-    <div className={s.presetList} role="radiogroup" aria-label={t("presets")} data-testid="presets">
+    <div className={s.presets} role="radiogroup" aria-label={t("presets")} data-testid="presets">
       {BUILT_IN_PRESET_IDS.map((id) => row(id, t(`preset_${id}`), t(`preset_${id}Hint`)))}
       {like && row("like", t("preset_like"), t("preset_likeHint"))}
-      {mine.length > 0 && <div className={s.presetGroup}>{t("yours")}</div>}
-      {mine.map((p) => row(p.id, p.name, "", p))}
+      {mine.length > 0 && <p className={s.presetGroup}>{t("yours")}</p>}
+      {mine.map((p) => row(p.id, p.name, undefined, p))}
     </div>
   );
 }
@@ -62,7 +62,7 @@ function NameInput({ initial = "", onDone }: { initial?: string; onDone: (name: 
   const t = useTranslations("patternUses");
   const [name, setName] = useState(initial);
   return (
-    <TextField size="sm" className={s.presetName} autoFocus value={name} onChange={setName} placeholder={t("presetName")} aria-label={t("presetName")} maxLength={NAME}
+    <TextField autoFocus value={name} onChange={setName} placeholder={t("presetName")} aria-label={t("presetName")} maxLength={NAME}
       onFocus={(e) => e.currentTarget.select()}
       onKeyDown={(e) => {
         if (e.key === "Enter") {
@@ -96,13 +96,9 @@ export function SavePresetView({ already, full, onSave }: {
           if (name) onSave(name);
         }} />
       ) : (
-        <Button className={s.saveBtn} disabled={already || full} title={already ? t("presetMatches") : full ? t("presetsFull", { max: MAX_PRESETS }) : undefined}
-          onClick={() => {
-            setNaming(true);
-          }}>
-          {t("savePreset")}
-        </Button>
+        <Button icon="plus" disabled={already || full} onClick={() => setNaming(true)}>{t("savePreset")}</Button>
       )}
+      {!naming && (already || full) && <p className={s.hint}>{already ? t("presetMatches") : t("presetsFull", { max: MAX_PRESETS })}</p>}
     </div>
   );
 }

@@ -72,7 +72,7 @@ test.describe("the editor's pickers", () => {
   test("key form: the numbered organizer asks for its first number at once, then offers the next", async ({ page }) => {
     await fileAction(page, "New", "Blank design…");
     const dialog = page.getByRole("dialog");
-    await dialog.getByTestId("uses-threads-mode").locator("[data-mode='organizer']").click();
+    await dialog.getByTestId("uses-threads-mode").selectOption("organizer");
     await dialog.getByRole("button", { name: "Create" }).click();
     const form = await addToKey(page);
     const tf = page.getByTestId("thread-form");
