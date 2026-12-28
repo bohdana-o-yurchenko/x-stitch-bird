@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { cellPoint, editorState, localRecords, openEditor, addToKey, addFloss, count } from "./helpers";
 
 // The key form: every kind of entry, and special stitches from it.
@@ -197,3 +197,62 @@ test("key form: a special stitch, then changed to another", async ({ page }) => 
   await expect(form).toHaveCount(0);
   expect(await lastEntry(page)).toMatchObject({ t: "special", special: "algerianEye" });
 });
+
+// What an entry is saved as doesn't change with the form's look: each kind made in the form, then saved again as it is.
+test("key form: what each kind is saved as", async ({ page }) => {
+  test.slow();
+  await editorState(page, `(ed) => (ed.commands.run("specials.setEnabled", true), 0)`);
+  // the last entry, a blend or a floss + bead told by what it is made of (their ids are random)
+  const saved = () => editorState<Record<string, unknown>>(page, `(ed) => {
+    const e = ed.doc.key.at(-1), made = ed.doc.blends[e.src] ?? ed.doc.combos[e.src];
+    const out = JSON.parse(JSON.stringify(e));
+    if (made) out.src = JSON.parse(JSON.stringify(made));
+    return out;
+  }`);
+  const search = async (form: Locator, code: string) => {
+    await form.getByPlaceholder(/^Search/).fill(code);
+    await form.locator(`[data-id$=':${code}']`).first().click();
+  };
+  const make = async (kind: string | null, fill: (form: Locator) => Promise<void>) => {
+    const form = await addToKey(page);
+    if (kind) await form.locator(`[data-kind='${kind}']`).click();
+    await fill(form);
+    await form.getByRole("button", { name: "Add to key", exact: true }).click();
+    await expect(form).toHaveCount(0);
+    const entry = await saved();
+    // opened and saved as it is: nothing about it changes
+    await editorState(page, `(ed) => (ed.commands.run("key.edit", ed.doc.key.length - 1), 0)`);
+    await form.getByRole("button", { name: "Save changes", exact: true }).click();
+    await expect(form).toHaveCount(0);
+    expect(await saved()).toEqual(entry);
+    return entry;
+  };
+
+  expect(await make(null, (f) => search(f, "666"))).toEqual(SAVED.cross);
+  expect(await make(null, async (f) => {
+    await f.getByRole("button", { name: "Blend" }).or(f.getByRole("radio", { name: "Blend" })).click();
+    await search(f, "321");
+    await search(f, "310");
+  })).toEqual(SAVED.blend);
+  expect(await make("back", (f) => search(f, "666"))).toEqual(SAVED.back);
+  expect(await make("knot", (f) => search(f, "310"))).toEqual(SAVED.knot);
+  expect(await make("bead", (f) => search(f, "02014"))).toEqual(SAVED.bead);
+  expect(await make("combo", async (f) => {
+    await search(f, "321");
+    await search(f, "02013");
+  })).toEqual(SAVED.combo);
+  expect(await make("special", async (f) => {
+    await f.getByTestId("special-picker").locator("[data-special='uprightCross']").click();
+    await search(f, "666");
+  })).toEqual(SAVED.special);
+});
+
+const SAVED = {
+  cross: { t: "thread", src: "dmc:666", sym: "sym:circle-o", n: 2, st: "full" },
+  blend: { t: "thread", src: { parts: [{ id: "dmc:321", n: 1 }, { id: "dmc:310", n: 1 }] }, sym: "sym:square-o", n: null, st: "full" },
+  back: { t: "back", src: "dmc:666", sym: "line:solid", n: 1, ink: "#E6194B" },
+  knot: { t: "knot", src: "dmc:310", sym: "sym:triangle-o", n: 2, wraps: 2 },
+  bead: { t: "bead", src: "bead:02014", sym: "sym:diamond-o" },
+  combo: { t: "combo", src: { thread: "dmc:321", bead: "bead:02013" }, sym: "sym:star-o", n: 2, st: "full" },
+  special: { t: "special", src: "dmc:666", sym: "line:solid", n: 2, ink: "#2E9E44", special: "uprightCross" },
+};
