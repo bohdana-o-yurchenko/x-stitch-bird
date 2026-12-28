@@ -12,8 +12,8 @@ import { useFabricToBuy } from "./useShopControls";
  * A fabric to order: a size (the cut a project needs, else the usual ones), then Ordered — or on the list.
  * `forProject`: the piece becomes that project's.
  */
-export function FabricToBuy({ refId, label, size: first, forProject, canEdit, list = true }: { refId: string; label: string; size?: string; forProject?: string; canEdit: boolean; list?: boolean }) {
+export function FabricToBuy({ refId, label, size: first, forProject, canEdit, list = true, stacked }: { refId: string; label: string; size?: string; forProject?: string; canEdit: boolean; list?: boolean; stacked?: boolean }) {
   const f = useFabricToBuy(refId, label, first, forProject);
   if (!canEdit) return null;
-  return <FabricToBuyView choices={f.choices} size={f.size} onSize={f.setSize} list={list} onList={f.list} onOrder={f.order} />;
+  return <FabricToBuyView stacked={stacked} choices={f.choices} size={f.size} onSize={f.setSize} list={list} onList={f.list} onOrder={f.order} />;
 }

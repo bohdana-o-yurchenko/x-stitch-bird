@@ -5,7 +5,7 @@ import type { FabricStash } from "@/core/stash/stash";
 import { fabricFilters } from "@/core/stash/filters";
 import { fabricStocks, noFabricStock } from "@/core/stash/views";
 import type { FabricWant } from "@/core/stash/wants";
-import { stashOf } from "@/editor/stash";
+import { stashOf, stashStore } from "@/editor/stash";
 import { usePlan } from "../projects/useProjects";
 import { useStashShort } from "../stash/StashSection";
 import { useNotes } from "../stash/useNotes";
@@ -51,5 +51,5 @@ export function useFabricPieces() {
   /** A fabric's note (core/notes): the fabric as a whole, in the stash or not. */
   const noteFor = (id: string) => notes.byRef.get(id) ?? "";
 
-  return { plan, stash, stashShort, stashWords, noteFor, dot, piecesByRef, stocks, projectNames, wants, stashSets, shopBy };
+  return { plan, stash, stashShort, stashWords, noteFor, dot, piecesByRef, stocks, projectNames, wants, stashSets, shopBy, reloadStash: stashStore.reload };
 }

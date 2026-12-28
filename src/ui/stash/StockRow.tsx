@@ -147,6 +147,8 @@ export interface RowPiece {
   id: string;
   size: string;
   kept?: boolean;
+  /** Said when pointed at: what it is set aside for. */
+  title?: string;
 }
 
 /** "+ piece": the usual cuts, and a size of one's own. */
@@ -156,32 +158,38 @@ function AddPiece({ items, size }: { items: MenuItem[]; size?: "lg" }) {
 }
 
 /** A fabric in the stash: its pieces instead of an amount — two of them (one on touch) and how many more, each opens its card — and adding one (`cuts`). */
-export function FabricStockRow({ code, name, hex, meter, pieces, cuts, on, onPick, menu, testId = "stock-row" }: RowBase & { pieces: readonly RowPiece[]; cuts?: MenuItem[] }) {
+export function FabricStockRow({ code, name, hex, mark, note, meter, pieces, cuts, on, onPick, menu, copy, data, testId = "stock-row" }: RowBase & {
+  pieces: readonly RowPiece[];
+  cuts?: MenuItem[];
+  /** Beside the code (one's own fabric's dot). */
+  mark?: ReactNode;
+  note?: string;
+}) {
   const t = useTranslations("stash");
   const touch = useDevice() !== "laptop", size = touch ? "lg" : undefined;
   const shown = pieces.slice(0, touch && pieces.length > 1 ? 1 : 2), more = pieces.slice(shown.length);
   const words = (
     <span className={cx(s.words, s.cloth)}>
-      <Code {...{ code, on, onPick }} />
+      {mark || note ? <span className={s.marked}><Code {...{ code, on, onPick, copy }} />{mark}{note && <NoteSign text={note} testId="row-note" />}</span> : <Code {...{ code, on, onPick, copy }} />}
       <span className={s.name} title={name}>{name}</span>
       {touch && meter && <Meter meter={meter} className={s.under} />}
     </span>
   );
   const buttons = (
     <span className={s.pieces}>
-      {shown.map((p) => <Button key={p.id} size={size} className={s.piece} aria-label={t(p.kept ? "pieceKept" : "pieceOpen", { size: p.size })} onClick={onPick} testId="piece-chip">{p.size}{p.kept && <Icon name="check" size="sm" />}</Button>)}
+      {shown.map((p) => <Button key={p.id} size={size} className={s.piece} title={p.title} aria-label={t(p.kept ? "pieceKept" : "pieceOpen", { size: p.size })} onClick={onPick} testId="piece-chip">{p.size}{p.kept && <Icon name="check" size="sm" />}</Button>)}
       {more.length > 0 && <span className={s.more} title={more.map((p) => p.size).join(", ")} aria-label={t("morePieces", { n: more.length })}>+{more.length}</span>}
       {cuts && <AddPiece items={cuts} size={size} />}
     </span>
   );
-  const sample = <Swatch size="row" cloth hex={hex} unknown={!hex} />, dots = <MoreMenu label={t("moreFor", { colour: code })} of={[code, name].join(" ")} items={menu ?? []} />;
+  const sample = <Swatch size="row" cloth hex={hex} unknown={!hex} />, dots = menu && <MoreMenu label={t("moreFor", { colour: code })} of={[code, name].join(" ")} items={menu} />;
   return touch ? (
-    <li className={cx(r.row, s.fabricTouch, on && r.on, !!onPick && s.pick)} data-row data-testid={testId} onClick={rowPick(onPick)}>
+    <li className={cx(r.row, s.fabricTouch, on && r.on, !!onPick && s.pick)} data-row data-testid={testId} onClick={rowPick(onPick)} {...data}>
       <div className={s.line}>{sample}{words}{dots}</div>
       {buttons}
     </li>
   ) : (
-    <li className={cx(r.row, s.fabric, on && r.on, !!onPick && s.pick)} data-row data-testid={testId} onClick={rowPick(onPick)}>
+    <li className={cx(r.row, s.fabric, on && r.on, !!onPick && s.pick)} data-row data-testid={testId} onClick={rowPick(onPick)} {...data}>
       {sample}{words}{meter && <Meter meter={meter} className={s.meter} />}{buttons}{dots}
     </li>
   );

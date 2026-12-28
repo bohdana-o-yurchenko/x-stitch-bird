@@ -9,8 +9,8 @@ import { useWindowed } from "../hooks/useWindowed";
  * A colour list's behaviour, without its look: the rows in view (`useWindowed` — a whole catalogue is thousands), the
  * arrows moving the pick round the grid, the code clicked copying itself.
  */
-export function useThreadList<I extends Item<unknown>>({ items, view, withControls, lines, picked, onPick, copy }: {
-  items: readonly I[]; view: string; withControls: boolean; picked?: string | null; onPick: (i: I) => void; copy?: (i: I) => string;
+export function useThreadList<I extends Item<unknown>>({ items, view, lines, picked, onPick, copy }: {
+  items: readonly I[]; view: string; picked?: string | null; onPick: (i: I) => void; copy?: (i: I) => string;
   /** Rows of its own an item takes (the Stash view: one per Preciosa size); none: one item, one place. Kept the same between renders. */
   lines?: (i: I) => number;
 }) {
@@ -25,7 +25,7 @@ export function useThreadList<I extends Item<unknown>>({ items, view, withContro
   // what's drawn, one of the same height each: the items, or their rows
   const rows = useMemo(() => items.flatMap((item) => Array.from({ length: lines?.(item) ?? 1 }, (_, line) => ({ item, line }))), [items, lines]);
   const ids = useMemo(() => rows.map((r) => r.item.entry.id), [rows]);
-  const { from, to, cols, padding, reveal } = useWindowed(list, ids, `${view}${withControls}${!!lines}`);
+  const { from, to, cols, padding, reveal } = useWindowed(list, ids, `${view}${!!lines}`);
   // the arrows move the pick round the grid (up and down by a row of the gallery)
   const move = (ev: KeyboardEvent<HTMLUListElement>) => {
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[ev.key];

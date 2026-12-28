@@ -2107,6 +2107,7 @@
   "fabricsPage": {
     "title": "Тканини",
     "add": "+ Тканина",
+    "addWord": "Тканина",
     "search": "Номер, назва, артикул або «dmc 3865»",
     "type": "Тип",
     "allTypes": "Усі типи",
@@ -2309,9 +2310,6 @@
     "unitWord_bead": "шт",
     "unitWord_gram": "г",
     "setAsideFor": "відкладено для {name}",
-    "tooSmall": "замалий для проєкту",
-    "freePiece": "вільний відріз — ✕ прибирає його",
-    "addPiece": "+ відріз",
     "addPieceTitle": "Додати відріз",
     "sec_todo": "Замовити",
     "sec_todo_hint": "Бракує або додано вручну",

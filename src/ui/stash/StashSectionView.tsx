@@ -12,19 +12,18 @@ import { ProjectLine, type LineFact } from "../common/ProjectLine";
 import { InUseRow, usesListClass } from "../common/InUseRow";
 import { cx, ui } from "../common/widgets";
 import s from "./stash.module.css";
-import { Button, Icon, IconButton, TextArea, TextField, Waiting } from "../kit";
-import { Capsule } from "./StashControlsView";
+import { TextArea, Waiting } from "../kit";
+import { OwnStock } from "../common/OwnStock";
 import type { useFabricPieces } from "./useStashSection";
 import type { ProjectPicture } from "../projects/useProjectPicture";
 
 /**
  * "My stash" in a colour's or fabric's panel (SPEC §15.70): the frame; what's in it (`body`, `buy`) comes in.
  */
-export function StashSectionView({ waiting, canEdit, items, failed, onRetry, titled, body, note, buy }: { /** Whether it's theirs isn't known yet: its place is kept, nothing in it answers. */ waiting: boolean; canEdit: boolean; items: unknown; failed: boolean; onRetry: () => void; /** A fabric's: its heading (a colour's amount says it itself). */ titled: boolean; body: ReactNode; /** The colour's or fabric's note. */ note: ReactNode; buy: ReactNode }) {
+export function StashSectionView({ waiting, canEdit, items, failed, onRetry, titled, body, note, buy }: { /** Whether it's theirs isn't known yet: its place is kept, nothing in it answers. */ waiting: boolean; canEdit: boolean; items: unknown; failed: boolean; onRetry: () => void; /** A fabric's (its place while it loads is smaller). */ titled: boolean; body: ReactNode; /** The colour's or fabric's note. */ note: ReactNode; buy: ReactNode }) {
   const t = useTranslations("stash");
   return (
     <section className={s.section} inert={waiting || undefined} data-testid="stash-section">
-      {titled && <h3 className={s.sectionTitle}><Icon name="spool" />{t("title")}</h3>}
       <Async data={items} failed={failed} onRetry={onRetry} errorTitle={t("unreachable")} waiting={<Waiting size="sm" height={titled ? 72 : 128} />}>
         {() => body}
       </Async>
@@ -59,42 +58,21 @@ export function NoteFieldView({ note, ready, canEdit, onSave }: { note: string; 
 
 export function FabricPiecesView({ pieces, canEdit, plan, f, toBuy }: { pieces: FabricStash[]; canEdit: boolean; plan: Plan | null; f: ReturnType<typeof useFabricPieces>; toBuy: ReactNode }) {
   const t = useTranslations("stash");
-  const { nameOf, lacking, own, setOwn, add, ok } = f;
+  const { nameOf, lacking, add, remove } = f;
   return (
     <div className={s.steps}>
-      {pieces.length ? (
-        <ul className={s.pieces}>
-          {pieces.map((p) => (
-            <li key={p.id} data-testid="stash-piece">
-              <span>{t("piece", { w: p.w, h: p.h })}</span>
-              {p.ordered && <span className={s.word}><Icon name="truck" size="sm" />{t("comingWord")}</span>}
-              {plan?.pieces.has(p.id) ? <span className={s.word}>{t("forName", { name: nameOf(plan.pieces.get(p.id)!) ?? "" })}</span> : plan ? <span className={cx(s.word, s.wordWould)}>{t("freeWord")}</span> : null}
-              <IconButton icon="x" label={t("removePiece", { w: p.w, h: p.h })} size="sm" onClick={() => f.remove(p.id)} />
-            </li>
-          ))}
-        </ul>
-      ) : <p className={s.amount}>{t("none")}</p>}
+      <OwnStock amount={pieces.length ? t("badgePieces", { n: pieces.length }) : ""} cuts={canEdit ? FABRIC_CUTS.map(([w, h]) => ({ w, h })) : undefined} onAdd={add}
+        pieces={pieces.map((p) => {
+          const size = t("piece", { w: p.w, h: p.h }), kept = plan?.pieces.get(p.id);
+          return {
+            id: p.id, size,
+            note: [p.ordered ? t("comingWord") : "", kept ? t("forName", { name: nameOf(kept) ?? "" }) : plan ? t("freeWord") : ""].filter(Boolean).join(" · "),
+            ...(kept ? {} : { remove: { label: t("removePiece", { w: p.w, h: p.h }), press: () => remove(p.id) } }),
+          };
+        })} />
       {lacking.length > 0 && <p className={s.lacking} data-testid="stash-lacking">{t("lackingFor", { names: lacking.map((n) => `«${n}»`).join(", ") })}</p>}
-      {canEdit && (
-        <div className={s.row}>
-          <Capsule sign="+" options={FABRIC_CUTS.map(([w, h]) => ({ id: `${w}x${h}`, label: `${w}×${h}`, title: t("addTo", { what: `${w}×${h}`, code: "" }).trim(), onClick: () => add(w, h) }))} />
-          {!own && <Button size="sm" onClick={() => setOwn({ w: "", h: "" })}>{t("ownSize")}</Button>}
-        </div>
-      )}
       {/* a size, then on the list or Ordered — one row, as in the Shopping view */}
       {toBuy}
-      {canEdit && own && (
-        <div className={s.row}>
-          <TextField className={s.cm} inputMode="decimal" aria-label={t("width")} placeholder={t("width")} value={own.w} onChange={(v) => setOwn({ ...own, w: v })} />
-          <span>×</span>
-          <TextField className={s.cm} inputMode="decimal" aria-label={t("height")} placeholder={t("height")} value={own.h} onChange={(v) => setOwn({ ...own, h: v })} />
-          <span>{t("cm")}</span>
-          <Button variant="primary" size="sm" disabled={!ok} onClick={() => {
-            add(Number(own.w), Number(own.h));
-            setOwn(null);
-          }}>{t("add")}</Button>
-        </div>
-      )}
     </div>
   );
 }

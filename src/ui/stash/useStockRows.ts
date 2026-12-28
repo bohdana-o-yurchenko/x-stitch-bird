@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { libraryColor } from "@/core/catalog/catalog";
 import type { ColorEntry } from "@/core/color/colorEntry";
@@ -18,7 +17,6 @@ import type { IconName } from "../kit";
 import { useChange } from "../projects/changes";
 import { useStashStep } from "./useShopActions";
 import { useColourMeter, useFabricMeter } from "./useStockWords";
-import { fits } from "@/core/projects/fabric";
 
 /* A row of the Stash view: its meter, its amount (the knob's words and moves), its ⋯. Layout: StockRow. */
 
@@ -68,17 +66,6 @@ async function setBoth(item: ThreadStash | BeadStash, to: Amount, e: Pick<ColorE
   const of = { what: item.what, ref: item.ref, ...(item.what === "bead" && item.size ? { size: item.size } : {}) };
   const look = { brand: e.brand, ...(e.pack !== undefined ? { pack: e.pack } : {}) };
   return (await stashStore.applyMany(steps.map(([k, by]) => ({ id: item.id, change: "stash.step" as const, args: [of, k, by, look] })))) ? undo : null;
-}
-
-/** A change just made from the row: the badge that flies to the amount. `n` tells one from the next. */
-function useJust() {
-  const [just, setJust] = useState<{ n: number; key: string; text: string } | null>(null);
-  useEffect(() => {
-    if (!just) return;
-    const timer = setTimeout(() => setJust(null), 1200);
-    return () => clearTimeout(timer);
-  }, [just]);
-  return { just, say: (key: string, text: string) => setJust((j) => ({ n: (j?.n ?? 0) + 1, key, text })) };
 }
 
 export function useColourStockRow({ entry, kind, items, stock, want }: { entry: ColorEntry; kind: "thread" | "bead"; items: readonly StashItem[]; stock: Stock; want: Want | undefined }) {
@@ -139,16 +126,6 @@ export function useColourStockRow({ entry, kind, items, stock, want }: { entry: 
   return { label, lines, meter: meter(kind, stock, e), actions };
 }
 
-export interface PieceChip {
-  id: string;
-  label: string;
-  title: string;
-  locked: boolean;
-  small: boolean;
-  fresh: boolean;
-  onRemove?: () => void;
-}
-
 export function useFabricStockRow({ refId, label, pieces, stock, booked, names, wanted }: {
   refId: string; label: string; pieces: readonly FabricStash[]; stock: FabricStock;
   /** Pieces set aside: piece id → project id; `names`: project id → name. */
@@ -157,23 +134,12 @@ export function useFabricStockRow({ refId, label, pieces, stock, booked, names, 
   const t = useTranslations("stash");
   const run = useChange();
   const meter = useFabricMeter();
-  const { just, say } = useJust();
-  const enough = (p: FabricStash) => !stock.needs.length || stock.needs.some((n) => fits(n, p));
-  const remove = (p: FabricStash) => void run(async () => {
-    const undo = snapshot({ stash: [p.id] });
-    return (await stashStore.remove(p.id)) ? undo : null;
-  }, () => t("deletedToast", { what: `${label} (${t("piece", { w: p.w, h: p.h })})` }));
-  const chips = pieces.map((p): PieceChip => {
-    const project = booked?.get(p.id), small = !project && !enough(p);
-    return {
-      id: p.id, label: t("piece", { w: p.w, h: p.h }), locked: !!project, small, fresh: just?.key === p.id,
-      title: project ? t("setAsideFor", { name: names.get(project) ?? "" }) : small ? t("tooSmall") : t("freePiece"),
-      ...(project ? {} : { onRemove: () => remove(p) }),
-    };
+  const chips = pieces.map((p) => {
+    const project = booked?.get(p.id);
+    return { id: p.id, size: t("piece", { w: p.w, h: p.h }), kept: !!project, ...(project ? { title: t("setAsideFor", { name: names.get(project) ?? "" }) } : {}) };
   });
   const add = (w: number, h: number) => {
     const id = newPieceId(refId);
-    say(id, `+${w} × ${h}`);
     void run(async () => {
       const undo = snapshot({ stash: [id] });
       return (await stashStore.put({ id, what: "fabric", ref: refId, w, h })) ? undo : null;
@@ -187,5 +153,12 @@ export function useFabricStockRow({ refId, label, pieces, stock, booked, names, 
       : { label: t("addToList"), icon: "list", onClick: () => void run(() => wantFabric(refId, w, h), () => t("listedToast", { colour: `${label}, ${w} × ${h} ${t("cm")}` })) },
     { label: t("removeAll"), icon: "trash", danger: true, disabled: !pieces.length, onClick: () => void run(() => takeOut(refId), () => t("deletedToast", { what: label })) },
   ];
-  return { chips, cuts: FABRIC_CUTS.map(([cw, ch]) => ({ w: cw, h: ch, label: t("piece", { w: cw, h: ch }) })), add, meter: meter(stock), actions, just };
+  const m = meter(stock);
+  // the bar says it when pointed at, with the projects its pieces are set aside for
+  const said = [m.line1, m.line2, ...new Set(chips.flatMap((c) => c.title ?? []))].filter(Boolean).join(" · ");
+  return {
+    pieces: chips, add, actions,
+    cuts: FABRIC_CUTS.map(([cw, ch]) => ({ label: t("piece", { w: cw, h: ch }), onClick: () => add(cw, ch) })),
+    meter: m.parts ? { label: m.line1, parts: m.parts, hints: { value: said, coming: said, missing: said }, word: m.line2 } : null,
+  };
 }

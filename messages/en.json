@@ -2107,6 +2107,7 @@
   "fabricsPage": {
     "title": "Fabrics",
     "add": "+ Fabric",
+    "addWord": "Fabric",
     "search": "Number, name, article or “dmc 3865”",
     "type": "Type",
     "allTypes": "All types",
@@ -2309,9 +2310,6 @@
     "unitWord_bead": "{n, plural, one {bead} other {beads}}",
     "unitWord_gram": "g",
     "setAsideFor": "set aside for {name}",
-    "tooSmall": "too small for the project",
-    "freePiece": "free piece — ✕ takes it out",
-    "addPiece": "+ piece",
     "addPieceTitle": "Add a piece",
     "sec_todo": "To order",
     "sec_todo_hint": "Short, or put on the list by hand",
