@@ -65,7 +65,7 @@ async function shoot(page: Page, state: string, shade: string) {
   await page.setViewportSize({ width: 1440, height: 900 });
 }
 
-for (const [look, shade] of LOOKS) {
+for (const [shade, look] of LOOKS) {
   test(`in work, ${shade}`, async ({ page }) => {
     await open(page, "share001", look);
     await shoot(page, "story", shade);
