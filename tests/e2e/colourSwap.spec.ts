@@ -18,7 +18,7 @@ async function project(context: BrowserContext) {
 const subs = (server: SyncServer) => (server.items("project").get("project:pick0001") as { subs?: object } | undefined)?.subs ?? null;
 const replace = async (page: Page) => {
   await page.goto("/en/projects/pick0001");
-  await page.getByTestId("row-floss").getByTestId("from").click();
+  await page.getByTestId("project-floss").locator("li[data-row]").getByTestId("from").click();
   await page.getByRole("menuitem", { name: "Replace with another colour…" }).click();
   await expect(page.getByTestId("sub-replaced")).toBeVisible();
 };

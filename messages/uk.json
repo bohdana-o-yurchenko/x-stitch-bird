@@ -2367,6 +2367,8 @@
     "closeAmount": "Закрити"
   },
   "readiness": {
+    "haveOf": "Є {ready} з {total}",
+    "wouldShort": "бракувало б: {n}",
     "readyOf": "Готово {ready} з {total}",
     "allReady": "Усе готово: {n}",
     "good": "можна вишивати",
@@ -2380,6 +2382,11 @@
     "materials": "Готовність матеріалів"
   },
   "projectsPage": {
+    "toBuyTogether": "Разом купити",
+    "onTheWay": "В дорозі",
+    "extraShort": "бракує",
+    "extraComing": "в дорозі",
+    "checkNotGot": "Ще не маю",
     "tabsLabel": "Розділи проєкту",
     "tabProgress": "Прогрес",
     "tabFiles": "Файли",

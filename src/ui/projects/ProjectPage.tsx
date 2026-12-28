@@ -55,7 +55,7 @@ export default function ProjectPage({ id }: { id: string }) {
   const tabs: Tab[] = [...(started ? ["progress" as const] : []), "materials", "diary", ...(p.file || pattern ? ["files" as const] : [])];
   const tab = picked && tabs.includes(picked) ? picked : tabs[0]!;
   const tabName = { progress: "tabProgress", materials: "materials", diary: "diaryTitle", files: "tabFiles" } as const;
-  const help = { progress: "project#log-crosses", materials: null, diary: "project#diary", files: "projects#project-menu" }[tab];
+  const help = { progress: "project#log-crosses", materials: "project#readiness", diary: "project#diary", files: "projects#project-menu" }[tab];
   const choose = (next: Tab) => {
     setLit(null);
     setPicked(next);
@@ -79,11 +79,9 @@ export default function ProjectPage({ id }: { id: string }) {
             isEmpty={(d) => d === "unread"} empty={<Placeholder kind="empty" size="sm" title={t(gone ? "patternGone" : "materialsUnknown")} />}
             waiting={<Waiting height={536} label={t("readingPattern")} />}>
             {(d) => d !== "unread" && (
-              <div className={s.materialsTab}>
-                <MaterialsSection ctx={d}
+                <MaterialsSection ctx={d} end={end}
                   onKitted={arrived ? () => setStatus("gathered") : undefined}
                   onStart={!toGet && open && !started && canEdit && p.status !== "kitting" ? () => setStatus("active") : undefined} />
-              </div>
             )}
           </Async>
         )}

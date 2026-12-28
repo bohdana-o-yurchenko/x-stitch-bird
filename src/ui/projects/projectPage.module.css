@@ -53,6 +53,11 @@
 .out {
   margin-inline: calc(-1 * var(--space-4));
 }
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
 .photoButton {
   width: 100%;
   margin-top: var(--space-3);
@@ -80,11 +85,6 @@
 .whatIfInput {
   width: 84px;
 }
-.materialsTab {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
 /* from 920 the page itself doesn't scroll (SPEC §15.84): the panel and the column beside it each do */
 @media (min-width: 920px) {
   .page.page {
@@ -108,75 +108,40 @@
     padding: 12px 24px 48px;
   }
 }
-.thumb {
-  position: relative;
-  flex: none;
-  width: 72px;
-  height: 72px;
-  border-radius: 10px;
-  border: 1px solid var(--line2);
-  background: var(--panel);
-  overflow: hidden;
-}
-.thumb img {
-  position: absolute;
-  inset: 6%;
-  width: 88%;
-  height: 88%;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-/* a project's files: the one it came from, and one's own pattern made of it, side by side */
+/* a project's files: each a section of its own */
 .files {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-after);
 }
-/* a project's files: as the page's other cards — the picture, the name and its facts; what's done with it in the head */
 .fileRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-4);
 }
-.files .thumb {
-  width: 56px;
-  height: 56px;
+.thumb {
+  flex: none;
+  width: 64px;
+}
+.fileTile {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  border-radius: var(--radius-btn);
+  background: var(--sel);
+  color: var(--accent);
+  font-weight: 600;
+  text-transform: lowercase;
 }
 .fileWhat {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 2px;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
-.fileWhat b {
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* the original file's kind, on a tile where a picture would be */
-.fileTile {
-  display: grid;
-  place-items: center;
-  background: var(--surface2);
+.fileWhat small {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: lowercase;
-}
-.exportSpin {
-  composes: spinner xs from "../kit/spinner.module.css";
-  width: 10px;
-  height: 10px;
-  margin-right: 6px;
-  border-radius: 50%;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-}
-@media (max-width: 720px) {
-  .files {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  font: var(--type-note);
 }

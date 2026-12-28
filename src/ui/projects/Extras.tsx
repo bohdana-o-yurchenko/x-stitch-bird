@@ -3,25 +3,13 @@
 import type { Extra } from "@/core/projects/extras";
 import type { ProjectPlan } from "@/core/projects/plan";
 import type { Project } from "@/core/projects/projects";
-import { useFlash } from "./changes";
-import { AddExtraView, ExtraBuyButtonsView, ExtraRowsView, ExtrasView } from "./ExtrasView";
+import { AddExtraView, ExtraRowsView, ExtrasView } from "./ExtrasView";
 import { useAddExtra } from "./useAddExtra";
-import { extraKey, useExtras } from "./useExtras";
+import { useExtras } from "./useExtras";
 
-/** A project's things to get, as a table. */
-function ExtraRows({ p, extras, canEdit }: { p: Project; extras: readonly Extra[]; canEdit: boolean }) {
+function ExtraRows({ p, extras, canEdit, buying, way }: { p: Project; extras: readonly Extra[]; canEdit: boolean; buying: boolean; way: HTMLElement | null }) {
   const ex = useExtras(p);
-  const flashing = useFlash();
-  return <ExtraRowsView extras={extras} canEdit={canEdit} nameOf={ex.nameOf} flashing={(e) => flashing.has(extraKey(p, e))} onState={(e, state) => void ex.setState(e, state)} onRename={ex.rename} onRemove={(e) => void ex.remove(e)} actions={(e) => <ExtraBuyButtons p={p} extra={e} onGot={() => {}} />} />;
-}
-
-/** *Bought* (got it) and *Ordered* while to get, *Received* while on its way; `onGot` once it's got. */
-export function ExtraBuyButtons({ p, extra: e, onGot }: { p: Project; extra: Extra; onGot: () => void }) {
-  const ex = useExtras(p);
-  const got = async () => {
-    if (await ex.setState(e, "got")) onGot();
-  };
-  return <ExtraBuyButtonsView state={e.state} onGot={() => void got()} onOrder={() => void ex.setState(e, "ordered")} />;
+  return <ExtraRowsView extras={extras} canEdit={canEdit} buying={buying} way={way} nameOf={ex.nameOf} onState={(e, state) => void ex.setState(e, state)} onRename={ex.rename} onRemove={(e) => void ex.remove(e)} />;
 }
 
 function AddRow({ p }: { p: Project }) {
@@ -30,13 +18,14 @@ function AddRow({ p }: { p: Project }) {
 }
 
 /**
- * A project's "To get" card (after its materials): its checklist — a blank of its own is a row of its fabric. `buying`:
+ * A project's "To get" (after its materials): its checklist — a blank of its own is a row of its fabric. `buying`:
  * only what's still to get or on its way, as the materials above it.
  */
-export function Extras({ pp, canEdit, buying }: { pp: ProjectPlan; canEdit: boolean; buying: boolean }) {
+export function Extras({ pp, canEdit, buying, way }: { pp: ProjectPlan; canEdit: boolean; buying: boolean; way: HTMLElement | null }) {
   const p = pp.project;
   const items = pp.extras.filter((e) => e.kind === "item"), shown = buying ? items.filter((e) => e.state !== "got") : items;
   // read only with nothing in it: nothing to show
   if (!canEdit && !items.length) return null;
-  return <ExtrasView empty={!items.length} rows={shown.length > 0 && <ExtraRows p={p} extras={shown} canEdit={canEdit} />} addRow={canEdit ? <AddRow p={p} /> : null} />;
+  return <ExtrasView empty={!items.length} hidden={buying && shown.every((e) => e.state === "ordered")}
+    rows={shown.length > 0 && <ExtraRows p={p} extras={shown} canEdit={canEdit} buying={buying} way={way} />} addRow={canEdit && !buying ? <AddRow p={p} /> : null} />;
 }

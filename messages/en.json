@@ -2367,6 +2367,8 @@
     "closeAmount": "Close"
   },
   "readiness": {
+    "haveOf": "Have {ready} of {total}",
+    "wouldShort": "would be missing: {n}",
     "readyOf": "{ready} of {total} ready",
     "allReady": "All {n} ready",
     "good": "good to stitch",
@@ -2380,6 +2382,11 @@
     "materials": "How ready the materials are"
   },
   "projectsPage": {
+    "toBuyTogether": "To buy in all",
+    "onTheWay": "On the way",
+    "extraShort": "missing",
+    "extraComing": "on its way",
+    "checkNotGot": "Not got yet",
     "tabsLabel": "Parts of the project",
     "tabProgress": "Progress",
     "tabFiles": "Files",

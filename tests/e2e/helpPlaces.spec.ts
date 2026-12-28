@@ -42,14 +42,12 @@ test("floss, beads and fabrics: about the open view", async ({ page, context }) 
 test("a project: by its progress, its diary and its materials", async ({ page, context }) => {
   await account(context, { projects: [floss()] });
   await page.goto("/en/projects/floss001");
-  // the open tab's "?" stands after the tabs; the materials have one of their own, by how ready they are
+  // the open tab's "?" stands after the tabs
   const tabs = page.getByTestId("project-tabs");
-  for (const [tab, to] of [["progress", "project#log-crosses"], ["diary", "project#diary"]] as const) {
+  for (const [tab, to] of [["progress", "project#log-crosses"], ["diary", "project#diary"], ["materials", "project#readiness"]] as const) {
     await page.getByTestId(`tab-${tab}`).click();
     await expect(tabs.locator(`[data-help="${to}"]`)).toBeVisible();
   }
-  await page.getByTestId("tab-materials").click();
-  await expect(page.getByTestId("readiness").locator('[data-help="project#readiness"]')).toBeVisible();
 });
 
 test("dialogs with a question of their own have one; a plain question has none", async ({ page, context }) => {
@@ -60,11 +58,11 @@ test("dialogs with a question of their own have one; a plain question has none",
   await page.keyboard.press("Escape");
   await page.goto("/en/projects/floss001");
   await page.getByTestId("tab-materials").click();
-  await page.getByTestId("row-floss").first().getByTitle(/More for/).click();
+  await page.getByTestId("project-floss").locator("li[data-row]").first().getByTitle(/More for/).click();
   await page.getByTestId("row-replace").click();
   await inDialog(page, "project#replace-colour");
   await page.keyboard.press("Escape");
-  await page.getByTestId("project-fabric-menu").click();
+  await page.getByTestId("project-fabric-table").getByRole("button", { name: /^More for/ }).click();
   await page.getByTestId("project-fabric-pick").click();
   await inDialog(page, "project#project-fabric");
   await page.keyboard.press("Escape");

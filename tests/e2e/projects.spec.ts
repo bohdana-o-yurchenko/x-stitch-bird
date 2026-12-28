@@ -42,7 +42,7 @@ test("a wooden base for this project alone: to get → ordered → got it, liste
   const { server } = await account(context);
   await page.goto(URL);
   await expect(page.getByTestId("project-fabric")).toBeVisible();
-  await page.getByTestId("project-fabric-menu").click();
+  await page.getByTestId("project-fabric-table").getByRole("button", { name: /^More for/ }).click();
   await page.getByTestId("project-base").click();
   const dialog = page.getByTestId("base-dialog");
   await dialog.locator("[data-base=wood]").click();
@@ -67,9 +67,9 @@ test("a wooden base for this project alone: to get → ordered → got it, liste
   await expect(fabric).toContainText("Wood, 16 ct");
   await expect(rows(page)).toHaveCount(0);
   await fabric.getByTestId("order").click();
-  await expect(page.getByTestId("fabric-state")).toHaveText("Ordered");
+  await expect(page.getByTestId("on-the-way")).toContainText("heart blank");
   await expect(fabric.getByRole("checkbox")).toHaveCount(0);
-  await fabric.getByTestId("extra-received").click();
+  await page.getByTestId("on-the-way").getByTestId("received").click();
   // got it: nothing left to buy
   await expect(page.getByTestId("nothing-to-buy")).toBeVisible();
   await page.getByTestId("filter-all").click();
@@ -123,12 +123,15 @@ test("a checklist: add two (Enter), tick one, order the other, change its text, 
   await input.press("Enter");
   await expect(rows(page)).toHaveCount(2);
   await expect(input).toHaveValue("");
-  await rows(page).nth(0).getByTestId("extra-got").click();
-  await expect(rows(page).nth(0)).toHaveAttribute("data-state", "got");
-  // ordered in its row
-  await rows(page).nth(1).getByTestId("order").click();
-  await expect(rows(page).nth(1).getByTestId("extra-ordered-tag")).toBeVisible();
-  await rows(page).nth(1).getByTestId("extra-text").click();
+  await rows(page).nth(0).getByTitle(/More for/).click();
+  await page.getByTestId("extra-got").click();
+  await expect(rows(page).nth(0).getByTestId("extra-state")).toHaveAttribute("data-state", "got");
+  // ordered and renamed by its ⋯
+  await rows(page).nth(1).getByTitle(/More for/).click();
+  await page.getByTestId("extra-order").click();
+  await expect(rows(page).nth(1).getByTestId("extra-state")).toHaveText("on its way");
+  await rows(page).nth(1).getByTitle(/More for/).click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
   await rows(page).nth(1).getByTestId("extra-text-input").fill("charm 12203 ×2");
   await rows(page).nth(1).getByTestId("extra-text-input").press("Enter");
   await expect(rows(page).nth(1)).toContainText("charm 12203 ×2");
@@ -138,12 +141,12 @@ test("a checklist: add two (Enter), tick one, order the other, change its text, 
   await undo(page);
   await expect(rows(page)).toHaveCount(2);
   await expect(rows(page).nth(1)).toContainText("charm 12203 ×2");
-  await expect(rows(page).nth(1)).toHaveAttribute("data-state", "ordered");
+  await expect(rows(page).nth(1).getByTestId("extra-state")).toHaveAttribute("data-state", "ordered");
   await expect.poll(() => (server.items("project").get(ID) as unknown as { checklist?: unknown[] }).checklist?.length).toBe(2);
   await page.reload();
   await expect(rows(page)).toHaveCount(2);
-  await expect(rows(page).nth(0)).toHaveAttribute("data-state", "got");
-  await expect(rows(page).nth(1)).toHaveAttribute("data-state", "ordered");
+  await expect(rows(page).nth(0).getByTestId("extra-state")).toHaveAttribute("data-state", "got");
+  await expect(rows(page).nth(1).getByTestId("extra-state")).toHaveAttribute("data-state", "ordered");
 });
 
 test("a blank and a thing to get have Bought / Ordered — ordered, then received, ticked in place", async ({ page, context }) => {
@@ -151,12 +154,15 @@ test("a blank and a thing to get have Bought / Ordered — ordered, then receive
   await page.goto(URL);
   const item = rows(page);
   await expect(item).toContainText("frame 20 × 25");
+  await page.getByTestId("filter-buy").click();
   await item.getByTestId("bought").click();
-  await expect(item).toHaveAttribute("data-state", "got");
+  await page.getByTestId("filter-all").click();
+  await expect(item.getByTestId("extra-state")).toHaveAttribute("data-state", "got");
+  await page.getByTestId("filter-buy").click();
   const blank = page.getByTestId("project-fabric-table");
   await blank.getByTestId("order").click();
-  await expect(page.getByTestId("fabric-state")).toHaveText("Ordered");
-  await blank.getByTestId("extra-received").click();
+  await blank.getByTestId("received").click();
+  await page.getByTestId("filter-all").click();
   await expect(page.getByTestId("fabric-state")).toHaveText("Bought");
 });
 
@@ -186,7 +192,7 @@ test("Want to stitch: To buy lists the blank and the fabric to find, as Kitting 
   await expect(page.getByTestId("project-extras")).toContainText("frame 20 × 25");
   await expect(page.getByTestId("project-extras")).not.toContainText("heart blank");
   await blank.getByTestId("order").click();
-  await expect(page.getByTestId("fabric-state")).toHaveText("Ordered");
+  await expect(page.getByTestId("on-the-way")).toContainText("heart blank");
 });
 
 test("a kit typed in by hand: another base changes the base line, never the floss — and says so", async ({ page, context }) => {
@@ -198,7 +204,7 @@ test("a kit typed in by hand: another base changes the base line, never the flos
   await page.goto(URL);
   // from the kit nothing is asked of the fabric: Other base is reached from the stash side
   await page.getByTestId("source-fabric-stash").click();
-  await page.getByTestId("project-fabric-menu").click();
+  await page.getByTestId("project-fabric-table").getByRole("button", { name: /^More for/ }).click();
   await page.getByTestId("project-base").click();
   const dialog = page.getByTestId("base-dialog");
   await dialog.locator("[data-base=wood]").click();
@@ -224,8 +230,10 @@ test("two devices tick different items offline: both ticks stay on both", async 
   await expect(rows(b.page)).toHaveCount(2);
   await a.context.setOffline(true);
   await b.context.setOffline(true);
-  await rows(a.page).nth(0).getByTestId("extra-got").click();
-  await rows(b.page).nth(1).getByTestId("extra-got").click();
+  await rows(a.page).nth(0).getByTitle(/More for/).click();
+  await a.page.getByTestId("extra-got").click();
+  await rows(b.page).nth(1).getByTitle(/More for/).click();
+  await b.page.getByTestId("extra-got").click();
   for (const d of [a, b]) {
     await d.context.setOffline(false);
     await d.page.evaluate(() => window.dispatchEvent(new Event("online")));
@@ -233,8 +241,8 @@ test("two devices tick different items offline: both ticks stay on both", async 
   await expect.poll(() => (server.items("project").get(ID) as unknown as { checklist: { done?: boolean }[] }).checklist.map((i) => !!i.done), { timeout: 15_000 }).toEqual([true, true]);
   for (const d of [a, b]) {
     await d.page.reload();
-    await expect(rows(d.page).nth(0)).toHaveAttribute("data-state", "got");
-    await expect(rows(d.page).nth(1)).toHaveAttribute("data-state", "got");
+    await expect(rows(d.page).nth(0).getByTestId("extra-state")).toHaveAttribute("data-state", "got");
+    await expect(rows(d.page).nth(1).getByTestId("extra-state")).toHaveAttribute("data-state", "got");
     await d.context.close();
   }
 });
@@ -313,7 +321,7 @@ test("replacing a colour: its figures, the closest the stash has first, a filter
     stash: [{ id: "stash:anchor:403", what: "thread", ref: "anchor:403", skeins: 0, metres: 4 }],
   });
   await page.goto(URL);
-  await page.getByTestId("row-floss").getByTestId("from").click();
+  await page.getByTestId("project-floss").locator("li[data-row]").getByTestId("from").click();
   await page.getByRole("menuitem", { name: "Replace with another colour…" }).click();
   await expect(page.getByTestId("sub-replaced")).toContainText("needs 12 m · 2 skeins · in my stash 0 m · short 12 m");
   const closest = page.getByTestId("sub-pick");
@@ -338,7 +346,7 @@ test("being stitched: its progress first; the materials and the diary are tabs b
   await page.goto(URL);
   await expect(page.getByTestId("progress-card")).toBeVisible();
   await page.getByTestId("tab-materials").click();
-  await expect(page.getByTestId("row-floss")).toHaveCount(1);
+  await expect(page.getByTestId("project-floss").locator("li[data-row]")).toHaveCount(1);
   await expect(page.getByTestId("progress-card")).toHaveCount(0);
   await page.getByTestId("tab-diary").click();
   await expect(page.getByTestId("diary-event").first()).toBeVisible();
@@ -376,14 +384,18 @@ test("what to get counts with the materials: ordered is on its way, got is ready
   await expect(strip).toContainText("3 of 5 ready");
   await expect(strip).toContainText("1 on its way, 1 short");
   await page.getByTestId("filter-buy").click();
-  await expect(rows(page)).toHaveCount(2);
-  await rows(page).nth(0).getByTestId("bought").click();
+  const way = page.getByTestId("on-the-way").getByTestId("extra-row");
+  await expect(way).toHaveText(/charm/);
   await expect(rows(page)).toHaveCount(1);
-  await rows(page).getByTestId("extra-received").click();
+  await rows(page).getByTestId("bought").click();
+  await expect(rows(page)).toHaveCount(0);
+  await way.getByTestId("received").click();
   await expect(page.getByTestId("nothing-to-buy")).toBeVisible();
+  await page.getByTestId("filter-all").click();
   await expect(strip).toContainText("All 5 ready");
   await undo(page);
-  await expect(rows(page)).toHaveText(/charm/);
+  await page.getByTestId("filter-buy").click();
+  await expect(way).toHaveText(/charm/);
 });
 
 test("kit or stash for all of the floss is said, and Undo brings back a colour's own source", async ({ page, context }) => {

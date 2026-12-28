@@ -155,12 +155,12 @@ test("signed in, a project's materials: All / To buy and the ready colours don't
   await settle(page);
   const strip = page.getByTestId("readiness");
   const at = await strip.boundingBox();
-  await page.getByTestId("ready-floss").click();
-  await expect(page.getByTestId("row-floss")).toHaveCount(2);
+  await page.getByTestId("project-floss").getByRole("button", { name: /ready colour/ }).click();
+  await expect(page.getByTestId("project-floss").locator("li[data-row]")).toHaveCount(2);
   await page.getByTestId("filter-buy").click();
   await expect(page.getByTestId("together")).toBeVisible();
   await page.getByTestId("filter-all").click();
-  await expect(page.getByTestId("ready-floss")).toBeVisible();
+  await expect(page.getByTestId("project-floss").getByRole("button", { name: /ready colour/ })).toBeVisible();
   expect(await strip.boundingBox()).toEqual(at);
   const r = await shifts(page);
   expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
