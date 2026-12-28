@@ -1,6 +1,6 @@
-/* Prices (BACKLOG B56): a head per kind, its rows are AmountRow */
-.head {
-  margin: 16px 0 0;
-  font: var(--type-body);
-  font-weight: 600;
+/* Prices (BACKLOG B56): a ground per kind, its rows are AmountRow */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }

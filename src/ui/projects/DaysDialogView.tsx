@@ -6,7 +6,7 @@ import { Modal, ui } from "../common/widgets";
 import { DateField } from "../common/DateField";
 import s from "./diary.module.css";
 import { projectStyles as shared } from "../common/projectStyles";
-import { Field, formatDate, formatNumber, Notice, Tabs, TextField } from "../kit";
+import { Field, formatDate, formatNumber, Tabs, TextField } from "../kit";
 
 /** Days stitched before, said at once: from, to, the crosses each day or in all; the state and the save come in. */
 export function DaysDialogView({ from, onFrom, to, onTo, crosses, onCrosses, spread, onSpread, amount, span, days, skipped, first, moves, onSave, onClose }: {
@@ -35,7 +35,7 @@ export function DaysDialogView({ from, onFrom, to, onTo, crosses, onCrosses, spr
     <Modal icon="cal" title={t("bulkTitle")} help="project#log-crosses" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("addIt"), primary: true, disabled: !days.length, onClick: onSave }]}>
       <div className={s.form} data-testid="days-dialog">
         <div className={shared.npPair}>
-          <Field label={t("bulkFrom")}><DateField value={from} max={to || today()} onChange={onFrom} testId="days-from" /></Field>
+          <Field label={t("bulkFrom")} error={span > MAX_RUN ? t("bulkTooMany", { n: MAX_RUN }) : null}><DateField value={from} max={to || today()} onChange={onFrom} testId="days-from" /></Field>
           <Field label={t("bulkTo")}><DateField value={to} min={from || undefined} max={today()} onChange={onTo} testId="days-to" /></Field>
         </div>
         <div className={s.bulkCrosses}>
@@ -43,11 +43,11 @@ export function DaysDialogView({ from, onFrom, to, onTo, crosses, onCrosses, spr
           <Tabs label={t("bulkCrosses")} value={spread} onChange={onSpread}
             options={(["each", "total"] as const).map((v) => ({ value: v, label: t(v === "each" ? "bulkEach" : "bulkTotal"), testId: `days-${v}` }))} />
         </div>
-        {span > MAX_RUN ? <Notice size="sm">{t("bulkTooMany", { n: MAX_RUN })}</Notice>
+        {span > MAX_RUN ? null
           : days.length ? (
             <p className={ui.hint} data-testid="days-summary">
-              <b>{t("bulkSummary", { days: days.length, n: formatNumber(days.reduce((a, d) => a + d.stitches, 0), locale) })}</b>
-              {skipped > 0 && <> · {t("bulkSkipped", { n: skipped })}</>}
+              <b>{t("bulkSummary", { days: days.length, n: formatNumber(days.reduce((a, d) => a + d.stitches, 0), locale) })}</b>.
+              {skipped > 0 && <> {t("bulkSkipped", { n: skipped })}</>}
               {moves && <> {t("bulkStarts", { date: longDate(first!) })}</>}
             </p>
           ) : span && amount > 0 ? <p className={ui.hint}>{t("bulkNone")}</p> : null}

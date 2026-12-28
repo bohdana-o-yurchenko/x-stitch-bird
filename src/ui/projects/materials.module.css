@@ -63,6 +63,11 @@
 .baseForm {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+.baseForm > [role="radiogroup"] {
+  align-self: flex-start;
 }
 .baseHint {
   margin: 16px 0 0;
