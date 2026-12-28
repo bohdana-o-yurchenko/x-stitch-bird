@@ -124,3 +124,30 @@ Folder `MAIN/.claude/worktrees/redesign-e`, branch `redesign-e`, port 3214. The 
 - L16 (redesign-decisions.md, 26 Dec, lines 389–402): search first and focused, when the form opens and when another kind or thread is being chosen; a pattern with one brand has only the search, which names the brand, and no + of one's own, but Duplicate stays; the numbered organizer keeps "+ Номер". A symbol pressed in the short row stays in its place and the ring goes to it; one taken from "Усі…" comes first. "Усі…" is one dialog over its row: a press picks and closes.
 - It stands in the side panel, not in a dialog; its look is E2a's: names over groups, `Choice` lines, the main button last.
 - What an entry is saved as doesn't change: first a test of it for each kind (cross, blend, backstitch, knot, bead, bead + floss, special), green on today's form. Spec: `keyForm`, `keyPicker`, `editor`.
+
+---
+
+**Round 5, side by side:** B3a (*logic*), C5 (*page*), E3b (*logic*), I1 or F1 when their briefs are written. **Then:** B3b (*logic*), and F2 once B3a is merged.
+
+## B3a · The picture to share (logic)
+Folder `MAIN/.claude/worktrees/redesign-b`, branch `redesign-b`, port 3211. L13. "Готово!" and the leftovers are B3b's.
+- Boards: `S2-finish-web-parts` (4 pieces: only PJ17, @2-1); of `S2-project-web-dialogs` the last row, PJ17 (@5-1, @5-2); `ShareCard-states`. How it fills: redesign-style.md, "A picture to share fills" (grep).
+- Code: the dialog `src/ui/projects/` `ShareView`, `useShare`, `shareParts.ts`, `shareTexts.ts`, `sharePictures.ts`, `share.module.css`; the drawing `src/render/share/` `project.ts`, `sheet.ts`, `charts.ts`, `types.ts` (a canvas, not React). `month.ts` and `year.ts` draw on the same `sheet.ts`: they are F2's and must come out as they do today.
+- Drawn: a new tick "Картинка", first and on; without it the picture's place goes and the rest moves up. One layout for a project in work and a finished one, no gradient. On the right two grounds, "Розмір" and "Показати"; what there is nothing for is off, with why under it; what doesn't fit says "не вміщається". While it is made: a spinner in a box of the final size.
+- It fills once, 260 ms after opening: the line 640 ms, each dot when the line gets to it, the ground from 60 % on. Another size or tick doesn't play it again. "Зберегти картинку" and "Поділитися" give the whole picture at any moment: a test for that. Reduced motion: whole at once.
+- `shareDrawing.spec` compares pictures: a project's will differ, its pictures are not recorded again (the person's yes comes at the end of the phase); a month's and a year's must stay the same. Tests first: the tick, and what is saved while it fills. Spec: `projects`, `shareDrawing` (the month and the year).
+
+## B3b · "Готово!" and the leftovers (logic)
+Same folder, after B3a. L14: redesign-decisions.md 429–437 and redesign-style.md, the line "**"Готово!"**".
+- Boards: `S4-celebrate-web`, `S2-finish-web-parts` (PL13, PL14); how it moves: the script in `MAIN/docs/redesign-canvas/S4-celebrate-web.dc.html`.
+- Code, `src/ui/projects/`: `Celebration`, `CelebrationView`, `useCelebration`, `confetti.ts`, `LeftoversDialog`, `finishing.module.css`. New pure functions in `src/core/projects/`, unit tests first: any picture → 28 × 35 squares, its cloth by its colour, up to five threads (light first, the rarest last), in the order of the diary's days (a big day a longer breath); no diary: one even pace; no picture: only the seal and the rain.
+- 2.3 s, then the seal, its tick and the rain (about 480 pieces, 8 colours, gone in 8–9 s); a press anywhere goes to the end. It opens over the project. Reduced motion: the finished picture, no rain.
+- Leftovers: `common/AmountRow` with a `Stepper`; nothing over 0: the main button off. Spec: `projects`.
+
+## C5 · Special stitches (page)
+Folder `MAIN/.claude/worktrees/redesign-c`, branch `redesign-c`, port 3212.
+- Boards: `S6-stitches-web` first (the whole page), then of `S6-stitches-web-parts` (9 pieces) the rows 1 and 2. ED29 there (row 3, drawing one's own) is E3b's.
+- Code: `src/ui/stitches/` whole (14 KB). Sibling: `src/ui/threads/MaterialsPage.tsx`. In use already: `ListHead`, `QuickFilters`, `MaterialTile`, `SpecialDiagram`, `Tree`.
+- Drawn: the panel on the right with the big drawing, the name, ⋯ (one's own: change, duplicate, delete with Undo) or "Зробити свій з нього" (a built-in one), "Порядок вишивання" on a ground with "Показати", then "У моїх дизайнах" with their pictures. The filters' ground on the left with the two notes under it.
+- Today "none of mine", "none in my designs" and "being read" are grey lines: through `Async` and `Placeholder`, "Нічого не знайдено" too.
+- Spec: `catalogue`, `materials` (`-g stitch`), `layout`.
