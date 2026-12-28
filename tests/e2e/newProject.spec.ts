@@ -132,3 +132,28 @@ test("saved with another app's progress: being stitched, its days logged", async
   await expect.poll(() => stored(server, "project")).toMatchObject([{ name: "Storks", status: "active", events: [{ day: "2026-10-12", status: "active" }] }]);
   await expect.poll(() => stored(server, "progress").map((d) => d.day).sort(), { timeout: 15_000 }).toEqual(["2026-10-12", "2026-10-21"]);
 });
+
+// Redesign A2: the dialog as the canvas draws it (S1-new-web-parts, PL12).
+test("materials are lines of the dialog, another app's progress under them, the status and the units named", async ({ page, context }) => {
+  await account(context);
+  await page.goto("/en/projects");
+  await page.getByTestId("project-add").first().click();
+  await page.getByTestId("new-without-pattern").click();
+  const about = page.getByTestId("new-project-about");
+  await expect(about.getByText("Status", { exact: true })).toBeVisible();
+  const box = async (testId: string) => (await page.getByTestId(testId).boundingBox())!;
+  // one short line each: the name, what that means, kit | stash
+  for (const c of ["fabric", "floss", "beads"]) {
+    const line = page.getByTestId(`new-card-${c}`);
+    await expect(line.getByText("All from the kit.")).toBeVisible();
+    expect((await box(`new-card-${c}`)).height).toBeLessThan(64);
+  }
+  // the progress button stands under the materials, not under the picture
+  const [picture, later, progress] = [await box("new-project-photo"), await box("new-later"), await box("new-add-progress")];
+  expect(progress.x).toBeGreaterThan(picture.x + picture.width);
+  expect(progress.y).toBeGreaterThan(later.y);
+  await page.getByTestId("new-source-floss-stash").click();
+  await page.getByTestId("manual-floss-input").fill("310 2");
+  await page.getByTestId("manual-floss-input").press("Enter");
+  await expect(about.getByText("Amounts in", { exact: true })).toBeVisible();
+});
