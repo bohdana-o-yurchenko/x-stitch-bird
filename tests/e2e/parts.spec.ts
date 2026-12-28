@@ -1447,7 +1447,7 @@ test.describe("SyncBadge and SyncPanel", () => {
     await expect(rows.first().getByRole("button").nth(1)).toHaveText("Узяти з Android, 13:52");
     await expect(part.locator('[data-state="Offline, changes wait"]').getByTestId("sync-reset")).toBeDisabled();
     await expect(part.locator('[data-state="All is well"]').getByTestId("sync-reset")).toBeEnabled();
-    await expect(part.locator('[data-state="All is well"]').getByTestId("other-devices")).toContainText("iPad, Safariсинхронізовано 3 дні тому, 2 чекають");
+    await expect(part.locator('[data-state="All is well"]').getByTestId("other-devices")).toContainText("iPad, Safariсинхронізовано 3 дні тому, чекають 2");
   });
 });
 
