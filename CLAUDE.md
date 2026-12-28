@@ -138,7 +138,7 @@ and in the ten looks on `/dev/parts` (`next dev`); its code there: `src/ui/parts
 | How ready a project's materials are | `common/ReadinessStrip` |
 | A row of the stash | `StockRow`, `FabricStockRow` (`stash/StockRow`), the amount in it `stash/AmountKnob` |
 | A material page (Floss, Beads, Fabrics) | `common/useMaterialList` (filters, sorting, brands), `common/MaterialPanel` with `common/OwnStock` and `common/UsesList` |
-| Any bar; stock against need | `Meter` (`limit` for what may get full, `split` with a legend, `progress` a download); `StockMeter` |
+| Any bar; stock against need | `Meter` (`limit` for what may get full, `split` with a legend, `wrong` the part that isn’t fine, `progress` a download); `StockMeter` |
 | A project's status | `common/StatusSelect`; only its sign `common/StatusSign`, always beside its word |
 | Today's crosses | `common/LogToday`, opened by `common/LogButton` |
 | A picture, or the place to add one; of a design in a row | `Preview` (`add`); `common/ItemPicture` |
