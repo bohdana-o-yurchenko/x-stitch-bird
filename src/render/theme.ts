@@ -19,7 +19,10 @@ export interface CanvasTheme {
   ambiguous: { corner: number; minZoom: number };
   eraser: { highlight: string; minWidth: number; width: number };
   selection: { ants: [string, string]; dash: number[]; floatingAlpha: number };
-  flash: { durationMs: number };
+  /** The cell one is taken to: its outline stays `durationMs`, a ring closes in on it for `ringMs` (`halo` under the accent). */
+  flash: { durationMs: number; ringMs: number; halo: string };
+  /** The view moved by a button glides this long; wheel and drag never do. */
+  glide: { ms: number };
   export: { chartCell: [number, number]; previewCell: [number, number]; stitchedCell: [number, number]; margin: { chart: number; preview: number }; keyColumnWidth: number; text: string; subText: string };
 }
 
@@ -42,7 +45,8 @@ export const defaultCanvasTheme: CanvasTheme = {
   ambiguous: { corner: 0.28, minZoom: 6 },
   eraser: { highlight: "rgba(181,69,47,.5)", minWidth: 7, width: 0.32 },
   selection: { ants: ["#000", "#fff"], dash: [4, 4], floatingAlpha: 0.8 },
-  flash: { durationMs: 900 },
+  flash: { durationMs: 900, ringMs: 280, halo: "#fff" },
+  glide: { ms: 140 },
   export: { chartCell: [16, 24], previewCell: [4, 12], stitchedCell: [10, 28], margin: { chart: 40, preview: 16 }, keyColumnWidth: 420, text: "#111", subText: "#555" },
 };
 

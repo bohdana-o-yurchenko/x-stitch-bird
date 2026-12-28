@@ -65,9 +65,9 @@ export const COMMANDS: readonly Command[] = [
   { id: "history.redo", run: (ed) => ed.history.redo(), enabled: (ed) => ed.state.canRedo },
   // view
   { id: "view.set", run: (ed, v) => ed.store.setState({ view: v as ChartView }) },
-  { id: "view.zoomIn", run: (ed) => ed.viewport.zoomAt(1.25) },
-  { id: "view.zoomOut", run: (ed) => ed.viewport.zoomAt(0.8) },
-  { id: "view.fit", run: (ed) => ed.viewport.fit() },
+  { id: "view.zoomIn", run: (ed) => ed.viewport.glide(() => ed.viewport.zoomAt(1.25)) },
+  { id: "view.zoomOut", run: (ed) => ed.viewport.glide(() => ed.viewport.zoomAt(0.8)) },
+  { id: "view.fit", run: (ed) => ed.viewport.glide(() => ed.viewport.fit()) },
   { id: "view.goToCell", run: (ed) => ed.openDialog({ type: "goToCell" }) },
   { id: "view.toggleHighlight", run: (ed) => ed.store.setState({ highlight: !ed.state.highlight }) },
   { id: "view.toggleGroup", run: (ed, g) => {
