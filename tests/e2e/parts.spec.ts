@@ -938,6 +938,7 @@ test.describe("Meter", () => {
     await expect(bar(part, "Stock")).toHaveAttribute("aria-valuenow", "62");
     await expect(bar(part, "Stock")).toHaveAccessibleName("Скільки є");
     await expect(bar(part, "A project’s own bar, 12 px")).toHaveAttribute("aria-valuetext", "Готово 3 з 8; В дорозі: 1; Бракує: 4");
+    await expect(bar(part, "Checked: some of it isn’t fine")).toHaveAttribute("aria-valuenow", "27");
     await expect(sample(part, "Storage, over 75 %").locator("[data-level]")).toHaveAttribute("data-level", "high");
     await expect(sample(part, "Storage, full").locator("[data-level]")).toHaveAttribute("data-level", "full");
   });

@@ -30,6 +30,9 @@
 .full {
   --fill-of: var(--danger);
 }
+.checked {
+  --fill-of: var(--success);
+}
 .bar i {
   flex: none;
   display: block;
@@ -39,6 +42,9 @@
 .have,
 .part {
   background: var(--fill-of);
+}
+.wrong {
+  background: var(--danger);
 }
 .was {
   background: color-mix(in srgb, var(--accent) 20%, var(--line2));
