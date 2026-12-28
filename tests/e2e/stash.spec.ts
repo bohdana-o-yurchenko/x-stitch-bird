@@ -233,6 +233,15 @@ test("Preciosa in two sizes: a row each, named with its size; a press adds 5 g",
   await expect.poll(() => [...server.items("stash").values()].map((i) => (i as unknown as { grams: number }).grams).sort((a, b) => a - b)).toEqual([5, 10]);
 });
 
+test("a list of several brands: a row's ⋯ says the brand too", async ({ page, context }) => {
+  await account(context, { stash: [skein("310", 3)] });
+  await page.goto("/en/threads");
+  await page.getByTestId("view-compact").click();
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^All brands\b/ }).click();
+  await page.getByTestId("thread-search").fill("310");
+  await expect(rowOf(page, "dmc:310").getByRole("button", { name: "More for DMC 310" })).toHaveCount(1);
+});
+
 test("designing: the compact list has the same rows, without amounts or stash, and duplicates from ⋯", async ({ page, context }) => {
   await account(context, { mode: "design", stash: [skein("310", 3)] });
   await page.goto("/en/threads");
