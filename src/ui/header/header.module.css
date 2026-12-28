@@ -61,6 +61,7 @@
   background: var(--mid);
   margin: 0 6px;
 }
+/* (these two widths: `data-tight`, for useStacked.ts) */
 [data-place="one"] .sep {
   margin: 0 4px;
 }

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { signedInAccount } from "./account";
 import { cellPoint, dragCells, editorState, fileAction, gridPoint, loadFixture, openAppMenu, openEditor, pretendSignedIn, saveFile, settled, fixtureDataUrl, menuAction, addFloss, fulls, count, stitched } from "./helpers";
 
 test.beforeEach(async ({ page }) => openEditor(page));
@@ -1637,6 +1638,14 @@ test("the toolbar shares the top row when there's room; else it goes under it, o
   // narrower than the tools: the whole window's width
   await page.setViewportSize({ width: 920, height: 800 });
   await expect.poll(() => top(panel)).toBeGreaterThan((await top(toolbar)) + 30);
+});
+
+test("opened at 1440 px, signed in: the toolbar is in the top row at once", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signedInAccount(page.context());
+  await page.reload();
+  await expect(page.locator("header").first()).toHaveAttribute("data-place", "one");
+  expect((await page.getByTestId("toolbar").boundingBox())!.y).toBeLessThan(40);
 });
 
 test("unsure marks: their count opens what clears them all", async ({ page }) => {
