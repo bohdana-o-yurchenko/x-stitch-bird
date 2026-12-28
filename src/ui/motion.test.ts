@@ -9,8 +9,6 @@ import { CALM, DUR, glideFrames } from "./kit/motion";
 import { popCorner } from "./kit/usePopover";
 
 const UI = join(__dirname);
-/** Kept on purpose (docs/archive/b65-audit.md): the finished project's celebration — a one-off, its own bounce. */
-const ALLOWED_KEYFRAMES = new Set(["projects/finishing.module.css:celebrateIn", "projects/finishing.module.css:celebratePop"]);
 
 function filesOf(dir: string, ends: RegExp): string[] {
   return readdirSync(dir).flatMap((n) => {
@@ -26,13 +24,13 @@ describe("motion lives in the kit", () => {
   it("reads the stylesheets", () => expect(files.length).toBeGreaterThan(30));
 
   it("no @keyframes outside src/ui/kit", () => {
-    const found = files.flatMap((f) => [...f.text.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => `${f.name}:${m[1]}`)).filter((k) => !ALLOWED_KEYFRAMES.has(k));
+    const found = files.flatMap((f) => [...f.text.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => `${f.name}:${m[1]}`));
     expect(found).toEqual([]);
   });
 
-  it("no animation outside src/ui/kit but `none` (and the celebration's)", () => {
+  it("no animation outside src/ui/kit but `none`", () => {
     const found = files.flatMap((f) => [...f.text.matchAll(/animation:\s*([^;]+);/g)].map((m) => ({ f: f.name, v: m[1]!.trim() })))
-      .filter(({ f, v }) => v !== "none" && !(f === "projects/finishing.module.css" && /^celebrate/.test(v)))
+      .filter(({ v }) => v !== "none")
       .map(({ f, v }) => `${f}: ${v}`);
     expect(found).toEqual([]);
   });

@@ -74,7 +74,6 @@
   "home/useHomePage.ts": 2,
   "landing/Landing.tsx": 1,
   "landing/art.tsx": 1,
-  "projects/CelebrationView.tsx": 1,
   "projects/useColourPick.ts": 1,
   "projects/useNewProject.ts": 1,
   "projects/useProjectsList.ts": 1,
