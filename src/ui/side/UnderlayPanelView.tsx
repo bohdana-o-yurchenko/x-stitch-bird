@@ -3,9 +3,9 @@
 import { useTranslations } from "next-intl";
 import type { Rect } from "@/core/pattern/types";
 import { ROTATION_MAX, ROTATION_STEP } from "@/core/underlay/underlay";
-import { sideStyles } from "../common/sideStyles";
 import { ConfirmDelete, ui } from "../common/widgets";
 import { Button, Check, Disclosure, Field, IconButton, NumberField, Select, Tabs } from "../kit";
+import { Group } from "./Section";
 import s from "./side.module.css";
 import type { UnderlayPanelVM } from "./useUnderlayPanel";
 
@@ -16,13 +16,10 @@ export function UnderlayPanelView({ title, keys, u, pageBusy, confirm, setConfir
   // none yet: the section is where one is added (SPEC §15.32)
   if (!u)
     return (
-      <div className={s.refPart} data-testid="underlay-panel">
-        <div className={sideStyles.group}>
-          <h4 className={sideStyles.groupTitle}>{title}</h4>
-          <p className={ui.hint} style={{ margin: 0 }}>{t("addHint")}</p>
-          <Button variant="primary" size="sm" style={{ alignSelf: "flex-start" }} onClick={add} testId="underlay-add">{t("add")}</Button>
-        </div>
-      </div>
+      <Group title={title} testId="underlay-panel">
+        <p className={s.note}>{t("addHint")}</p>
+        <Button variant="primary" className={s.selfStart} onClick={add} testId="underlay-add">{t("add")}</Button>
+      </Group>
     );
   const rotation = u.rotation ?? 0;
   const editing = !u.behind;
@@ -32,43 +29,41 @@ export function UnderlayPanelView({ title, keys, u, pageBusy, confirm, setConfir
     </Field>
   );
   return (
-    <div className={s.refPart} data-testid="underlay-panel">
-      <div className={sideStyles.group}>
-        <h4 className={sideStyles.groupTitle}>{title}</h4>
+    <div className={s.stack} data-testid="underlay-panel">
+      <Group title={title}>
         {/* a PDF: its pages, one at a time behind the chart, each where it was placed (SPEC §15.41) */}
         {u.pdf && u.pdf.pages > 1 && (
-          <div className={s.prow} data-testid="underlay-pages">
+          <div className={s.row} data-testid="underlay-pages">
             <IconButton icon="back" size="sm" label={t("prevPage")} disabled={pageBusy || u.pdf.page <= 1} onClick={() => page(u.pdf!.page - 1)} />
-            <Select className={s.prowGrow} label={t("page")} value={u.pdf.page} disabled={pageBusy} onChange={(v) => page(Number(v))} testId="underlay-page">
+            <Select className={s.grow} label={t("page")} value={u.pdf.page} disabled={pageBusy} onChange={(v) => page(Number(v))} testId="underlay-page">
               {Array.from({ length: u.pdf.pages }, (_, i) => <option key={i} value={i + 1}>{t("pageOf", { page: i + 1, pages: u.pdf!.pages })}</option>)}
             </Select>
             <IconButton icon="right" size="sm" label={t("nextPage")} disabled={pageBusy || u.pdf.page >= u.pdf.pages} onClick={() => page(u.pdf!.page + 1)} />
           </div>
         )}
-        {pageBusy && <p className={s.prowNote} style={{ margin: 0 }} role="status">{t("drawingPage")}</p>}
+        {pageBusy && <p className={s.note} role="status">{t("drawingPage")}</p>}
         <Check kind="switch" onChange={(v) => update({ behind: v, visible: true })} checked={u.behind}>
           <b>{t("behind")}</b>
         </Check>
-        <div className={s.prow}>
+        <div className={s.row}>
           <Check kind="switch" onChange={(v) => update({ visible: v })} checked={u.visible}>
             {t("show")}
           </Check>
-          <input type="range" className={s.prowGrow} aria-label={t("opacity")} title={t("opacity")} min={10} max={100} value={Math.round(u.opacity * 100)} style={{ accentColor: "var(--accent)" }} onChange={(e) => update({ opacity: Number(e.target.value) / 100 })} />
+          <input type="range" className={s.grow} aria-label={t("opacity")} title={t("opacity")} min={10} max={100} value={Math.round(u.opacity * 100)} style={{ accentColor: "var(--accent)" }} onChange={(e) => update({ opacity: Number(e.target.value) / 100 })} />
         </div>
         {/* editing: what the pointer does, and how */}
         {editing ? (
           <>
             <Tabs mode="pressed" label={t("editing")} value={u.tool} onChange={(tool) => update({ tool })} options={[{ value: "move", label: t("move") }, { value: "crop", label: t("crop") }]} />
-            <p className={s.prowNote} style={{ margin: 0 }}>{t("editHint", keys)}</p>
+            <p className={s.note}>{t("editHint", keys)}</p>
           </>
         ) : (
-          <p className={s.prowNote} style={{ margin: 0 }}>{t("behindHint")}</p>
+          <p className={s.note}>{t("behindHint")}</p>
         )}
-      </div>
-      <div className={sideStyles.group}>
-        <h4 className={sideStyles.groupTitle}>{t("adjust")}</h4>
-        <div className={s.prow}>
-          <span className={s.prowLabel}>{t("rotation")}</span>
+      </Group>
+      <Group title={t("adjust")}>
+        <div className={s.row}>
+          <span className={s.words}>{t("rotation")}</span>
           <NumberField step={0.1} min={-ROTATION_MAX} max={ROTATION_MAX} value={round(rotation)} label={t("rotation")} testId="underlay-rotation" style={{ maxWidth: 76 }} onChange={(v) => rotate(Number(v))} />
           <IconButton icon="rotl" label={t("rotateLeft")} size="sm" onClick={() => rotate(rotation - ROTATION_STEP)} />
           <IconButton icon="rotr" label={t("rotateRight")} size="sm" onClick={() => rotate(rotation + ROTATION_STEP)} />
@@ -87,14 +82,14 @@ export function UnderlayPanelView({ title, keys, u, pageBusy, confirm, setConfir
             {num("h", t("h"))}
           </div>
         </Disclosure>
-      </div>
-      <div className={sideStyles.group}>
-        <Button variant="primary" size="sm" style={{ alignSelf: "flex-start" }} title={t("matchHint")} testId="match-start" onClick={match}>{t("match")}</Button>
-        <div className={s.buttons}>
+      </Group>
+      <Group>
+        <Button variant="primary" icon="autofill" wide title={t("matchHint")} testId="match-start" onClick={match}>{t("match")}</Button>
+        <div className={s.pair}>
           <Button size="sm" onClick={replace}>{t("replace")}</Button>
           <Button icon="trash" variant="dangerText" size="sm" onClick={() => setConfirm(true)}>{t("remove")}</Button>
         </div>
-      </div>
+      </Group>
       {confirm && (
         <ConfirmDelete title={t("removeTitle")} confirm={t("removeConfirm")} onConfirm={remove} onClose={() => setConfirm(false)}>
           <p className={ui.hint}>{t("removeBody")}</p>

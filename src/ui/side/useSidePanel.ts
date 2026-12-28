@@ -20,16 +20,14 @@ const SECTIONS: { id: string; icon: IconName; title: string; group: "work" | "pa
   { id: "versions", icon: "history", title: "side.versions", group: "pattern", help: "fix#versions" },
 ];
 
-/** What the side panel shows: the key form, or the key with the chosen sections, one unfolded, at its height. */
+/** What the side panel shows: the key form, or the key with the chosen section, at its height. */
 export function useSidePanel() {
   const ed = useEditor();
   const form = useEditorState((st) => st.keyForm);
   const shown = useEditorState((st) => st.panelSections);
-  const open = useEditorState((st) => st.openSection);
   const [height, setHeight] = useState(savedHeight);
   const main = useRef<HTMLDivElement>(null);
-  const sections = SECTIONS.filter((x) => shown.includes(x.id));
-  const unfolded = sections.find((x) => x.id === open) ?? null;
+  const section = SECTIONS.find((x) => shown.includes(x.id)) ?? null;
 
   // the handle: drag up for a taller section, down for a longer key list; double-click puts it back
   const drag = (e: React.PointerEvent) => {
@@ -55,8 +53,7 @@ export function useSidePanel() {
   };
 
   return {
-    all: SECTIONS, form, shown, sections, unfolded, height, main, drag, reset,
-    unfold: (id: string | null) => ed.unfoldSection(id),
+    all: SECTIONS, form, shown, section, height, main, drag, reset,
     toggle: (id: string) => ed.toggleSection(id),
   };
 }

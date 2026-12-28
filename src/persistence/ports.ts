@@ -90,6 +90,8 @@ export interface RefWindowData {
   grid: boolean;
   showSt: boolean;
   marks: string | null;
+  /** ✕ was pressed (L15): not on the screen, listed in the panel. Written only when true. */
+  hidden?: boolean;
   /**
    * A page of a PDF (SPEC §15.41): the PDF (`source`) is the stored picture; `image` is the page shown, drawn from
    * it (this browser only, drawn again where missing). `marks` are the page shown's; the other pages' are kept here.
@@ -125,8 +127,8 @@ export interface ImageRepository {
   /** Only these stay marked kept (the photos the projects use now). */
   keepOnly?(ids: readonly string[]): Promise<void>;
   get(id: string): Promise<Blob | null>;
-  /** Removes pictures nothing refers to any more (keeps very recent ones that may not be saved yet). */
-  collectGarbage(): Promise<void>;
+  /** Removes pictures nothing refers to any more (keeps very recent ones that may not be saved yet, and those `keep` names). */
+  collectGarbage(keep?: unknown): Promise<void>;
 }
 
 export interface ReferenceRepository {

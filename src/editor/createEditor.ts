@@ -220,7 +220,7 @@ export class Editor {
       void this.underlay.switchTo(id, null);
     });
     // pictures no record uses any more (closed windows, replaced underlays, old marks)
-    setTimeout(() => void this.persistence.images.collectGarbage().catch(() => {}), 10_000);
+    setTimeout(() => void this.persistence.images.collectGarbage(this.references.deleted).catch(() => {}), 10_000);
   }
 
   /**

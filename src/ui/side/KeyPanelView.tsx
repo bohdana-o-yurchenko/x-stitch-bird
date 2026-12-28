@@ -4,10 +4,8 @@ import { useTranslations } from "next-intl";
 import type { KeySort } from "@/core/pattern/keyView";
 import { HelpLink } from "../common/HelpLink";
 import { KeyRow } from "../common/KeyRow";
-import { sideStyles } from "../common/sideStyles";
 import { useFormat } from "../common/useFormat";
-import { cx, ui } from "../common/widgets";
-import { Button, IconButton, Select } from "../kit";
+import { Button, Icon, IconButton, Placeholder, Select } from "../kit";
 import { SearchField } from "../common/SearchField";
 import s from "./side.module.css";
 import type { KeyPanelVM } from "./useKeyPanel";
@@ -30,12 +28,12 @@ export function KeyPanelView({ listRef, count, long, query, setQuery, view, sort
   return (
     <>
       <div className={s.keyHead}>
-        <h3>{t("heading")}</h3>
-        <HelpLink to="key#add" className={s.headHelp} />
-        <span className={sideStyles.count}>{count ? t("count", { count }) : ""}</span>
+        <h3 className={s.title}>{t("heading")}</h3>
+        <span className={s.count} title={t("count", { count })}>{count ? f.number(count) : ""}</span>
+        <HelpLink to="key#add" />
         <span className={s.spacer} />
         <IconButton icon="eye" label={t("highlight")} pressed={highlight} testId="highlight-toggle" data-guide="highlight" onClick={toggleHighlight} />
-        <Button variant="primary" size="sm" data-guide="add-key" onClick={add}>{t("add")}</Button>
+        <Button variant="primary" data-guide="add-key" onClick={add}>{t("add")}</Button>
       </div>
       {long && (
         <div className={s.keyTools} data-no-shortcuts data-testid="key-tools">
@@ -49,21 +47,15 @@ export function KeyPanelView({ listRef, count, long, query, setQuery, view, sort
         </div>
       )}
       <div ref={listRef} className={s.keyList} data-shrink data-testid="key-list">
-        {!count && (
-          <div className={s.empty}>
-            <p>{t("empty")}</p>
-            <p className={ui.hint}>{t("emptyHint")}</p>
-            <Button variant="primary" onClick={add}>{t("add")}</Button>
-          </div>
-        )}
-        {count > 0 && !groups.length && <p className={cx(ui.hint, s.noMatch)}>{t("noMatch")}</p>}
+        {!count && <Placeholder size="sm" title={t("empty")} hint={t("emptyHint")}><Button variant="primary" onClick={add}>{t("add")}</Button></Placeholder>}
+        {count > 0 && !groups.length && <Placeholder size="sm" title={t("noMatch")} />}
         {groups.map((g) =>
           g.kind === null ? g.entries.map(row) : (
             <section key={g.kind} data-key-group={g.kind}>
-              <button type="button" className={sideStyles.groupHead} aria-expanded={g.open} onClick={() => toggle(g.kind!)}>
-                <span className={cx(s.chevron, g.open && s.open)} />
-                {t(`groups.${g.kind}`)}
-                <span className={sideStyles.count}>{g.entries.length}</span>
+              <button type="button" className={s.kindHead} aria-expanded={g.open} onClick={() => toggle(g.kind!)}>
+                <Icon name={g.open ? "down" : "right"} size="sm" />
+                <span className={s.words}>{t(`groups.${g.kind}`)}</span>
+                <span>{g.entries.length}</span>
               </button>
               {g.open && g.entries.map(row)}
             </section>

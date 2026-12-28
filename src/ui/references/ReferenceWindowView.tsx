@@ -13,7 +13,7 @@ function Tb({ name, title, on, onClick, guide }: { name: IconName; title: string
 }
 
 /** A floating reference photo with a marker layer, stitch-grid overlay and "already stitched" shading (SPEC §11). */
-export function ReferenceWindowView({ data, ready, failed, retry, pos, z, front, dragHead, dragGrip, update, renaming, startRename, cancelRename, rename, showPage, canvas, body, info, leave, down, move, up, undoMark, fitPhoto, askClear, closeWindow, confirm, confirmed, cancelConfirm }: ReferenceWindowVM) {
+export function ReferenceWindowView({ data, ready, failed, retry, pos, z, front, dragHead, dragGrip, update, renaming, startRename, cancelRename, rename, showPage, canvas, body, info, leave, down, move, up, undoMark, redoMark, hide, fitPhoto, askClear, confirm, confirmed, cancelConfirm }: ReferenceWindowVM) {
   const t = useTranslations();
   return (
     <div className={s.win} style={{ left: pos.x, top: pos.y, width: pos.w, height: data.min ? undefined : pos.h, zIndex: z, opacity: data.op }} onPointerDownCapture={front} data-testid="reference-window" data-guide="ref-window">
@@ -26,7 +26,7 @@ export function ReferenceWindowView({ data, ready, failed, retry, pos, z, front,
         )}
         <input type="range" min={30} max={100} className={s.opacity} title={t("references.opacity")} value={Math.round(data.op * 100)} onChange={(e) => update({ op: Number(e.target.value) / 100 })} />
         <IconButton icon={data.min ? "plus" : "minus"} size="sm" variant="quiet" label={t("references.minimise")} onClick={() => update({ min: !data.min })} />
-        <IconButton icon="x" size="sm" variant="quiet" label={t("references.close")} onClick={closeWindow} />
+        <IconButton icon="x" size="sm" variant="quiet" label={t("references.close")} onClick={hide} />
       </div>
       {!data.min && (
         <>
@@ -48,6 +48,7 @@ export function ReferenceWindowView({ data, ready, failed, retry, pos, z, front,
               {[4, 8, 14, 24, 40].map((n) => <option key={n} value={n}>{`${n}px`}</option>)}
             </Select>
             <Tb name="undo" title={t("references.undo")} onClick={undoMark} />
+            <Tb name="redo" title={t("references.redo")} onClick={redoMark} />
             {/* what is about the whole photo stands apart, on the right */}
             <span className={s.gap} />
             <Tb name="grid" title={t("references.grid")} on={data.grid} onClick={() => update({ grid: !data.grid })} />
@@ -64,13 +65,8 @@ export function ReferenceWindowView({ data, ready, failed, retry, pos, z, front,
         </>
       )}
       {confirm && (
-        <ConfirmDelete
-          title={confirm === "close" ? t("dialogs.closeRefTitle", { name: data.name }) : t("dialogs.clearMarksTitle", { name: data.name })}
-          confirm={confirm === "close" ? t("dialogs.closeWindow") : t("dialogs.clear")}
-          onConfirm={confirmed}
-          onClose={cancelConfirm}
-        >
-          <p className={ui.hint}>{confirm === "close" ? t("dialogs.closeRefBody") : t("dialogs.clearMarksBody", { name: data.name })}</p>
+        <ConfirmDelete title={t("dialogs.clearMarksTitle", { name: data.name })} confirm={t("dialogs.clear")} onConfirm={confirmed} onClose={cancelConfirm}>
+          <p className={ui.hint}>{t("dialogs.clearMarksBody", { name: data.name })}</p>
         </ConfirmDelete>
       )}
     </div>

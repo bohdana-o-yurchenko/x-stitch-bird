@@ -1,18 +1,16 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { HelpLink } from "../common/HelpLink";
-import { cx } from "../common/widgets";
 import { KeyEntryForm } from "../dialogs/key-entry/KeyEntryForm";
+import { Icon, IconButton } from "../kit";
 import { CurrentTool } from "./CurrentTool";
 import { KeyPanel } from "./KeyPanel";
-import { InSidePanel } from "./Section";
-import { Icon } from "../kit";
 import s from "./side.module.css";
 import type { SidePanelVM } from "./useSidePanel";
 
-export function SidePanelView({ all, form, shown, sections, unfolded, height, main, drag, reset, unfold, toggle, panels }: SidePanelVM & { panels: Record<string, ReactNode> }) {
+export function SidePanelView({ all, form, shown, section, height, main, drag, reset, toggle, panels }: SidePanelVM & { panels: Record<string, ReactNode> }) {
   const t = useTranslations();
   return (
     <div className={s.tools}>
@@ -23,53 +21,32 @@ export function SidePanelView({ all, form, shown, sections, unfolded, height, ma
           <>
             <CurrentTool />
             <KeyPanel />
-            {unfolded && <div className={s.sectionHandle} role="separator" aria-orientation="horizontal" title={t("side.resize")} data-testid="section-resizer" onPointerDown={drag} onDoubleClick={reset} />}
-            {sections.length > 0 && (
-              <div className={s.sectionStack}>
-                {sections.map((x) => {
-                  const isOpen = x.id === unfolded?.id;
-                  return (
-                    <div key={x.id} className={s.stackItem}>
-                      <div className={s.stackHeadRow}>
-                        <button type="button" className={cx(s.stackHead, isOpen && s.open)} aria-expanded={isOpen} data-testid={`section-${x.id}`} onClick={() => unfold(isOpen ? null : x.id)}>
-                          <span className={s.chev} aria-hidden />
-                          <span>{t(x.title)}</span>
-                        </button>
-                        <HelpLink to={x.help} className={s.stackHelp} />
-                      </div>
-                      {isOpen && (
-                        <div className={s.stackBody} style={{ height }}>
-                          <InSidePanel.Provider value>{panels[x.id]}</InSidePanel.Provider>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+            {section && (
+              <>
+                <div className={s.sectionHandle} role="separator" aria-orientation="horizontal" title={t("side.resize")} data-testid="section-resizer" onPointerDown={drag} onDoubleClick={reset} />
+                <div className={s.open}>
+                  <div className={s.openHead} data-testid={`section-${section.id}`}>
+                    <Icon name={section.icon} />
+                    <h3 className={s.title}>{t(section.title)}</h3>
+                    <HelpLink to={section.help} />
+                    <span className={s.spacer} />
+                    <IconButton icon="x" size="sm" label={t("common.close")} onClick={() => toggle(section.id)} />
+                  </div>
+                  <div className={s.openBody} style={{ height }}>{panels[section.id]}</div>
+                </div>
+              </>
             )}
           </>
         )}
       </div>
       <nav className={s.rail} aria-label={t("side.tools")}>
-        {all.map((x, n) => [
-          // the two groups: used while stitching · about the pattern
-          n > 0 && all[n - 1]!.group !== x.group && <span key={`${x.id}-sep`} className={s.railSep} aria-hidden />,
-          <button
-            key={x.id}
-            type="button"
-            className={cx(s.railBtn, shown.includes(x.id) && s.on)}
-            title={t(x.title)}
-            aria-label={t(x.title)}
-            aria-pressed={shown.includes(x.id)}
-            disabled={!!form}
-            data-testid={`rail-${x.id}`}
-            data-guide={`side-${x.id}`}
-           
-            onClick={() => toggle(x.id)}
-          >
-            <Icon name={x.icon} />
-          </button>,
-        ])}
+        {all.map((x, n) => (
+          <Fragment key={x.id}>
+            {/* the two groups: used while stitching · about the pattern */}
+            {n > 0 && all[n - 1]!.group !== x.group && <span className={s.railSep} aria-hidden />}
+            <IconButton icon={x.icon} label={t(x.title)} pressed={shown.includes(x.id)} disabled={!!form} testId={`rail-${x.id}`} data-guide={`side-${x.id}`} onClick={() => toggle(x.id)} />
+          </Fragment>
+        ))}
       </nav>
     </div>
   );
