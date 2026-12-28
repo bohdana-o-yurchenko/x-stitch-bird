@@ -8,7 +8,6 @@ import type { Line, ProjectPlan } from "@/core/projects/plan";
 import type { BeadNeed, Category, Needs, Project, Source, ThreadNeed } from "@/core/projects/projects";
 import { SourcePick } from "../common/SourcePick";
 import { Modal, ui } from "../common/widgets";
-import { projectStyles as shared } from "../common/projectStyles";
 import s from "./materials.module.css";
 import { Button, Card, Field, Icon, type IconName, Meter, Notice, NumberField, Placeholder } from "../kit";
 import { ColourRows } from "./ColourRows";
@@ -157,10 +156,10 @@ export function ExtraDialogView({ kind, now, onSave, onClose }: { kind: "floss" 
   const t = useTranslations("projectsPage");
   const [v, setV] = useState(now ? String(now) : "");
   return (
-    <Modal icon="box" title={t("extraTitle")} help="project#kit-or-stash" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(Math.max(0, Number(v.replace(",", ".")) || 0)) }]}>
+    <Modal narrow icon="box" title={t("extraTitle")} help="project#kit-or-stash" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(Math.max(0, Number(v.replace(",", ".")) || 0)) }]}>
       <p className={ui.hint}>{t("extraHint")}</p>
       <Field label={t(kind === "floss" ? "extraMetres" : "extraBeads")}>
-        <NumberField min={0} step={kind === "floss" ? 0.5 : 10} autoFocus value={v} onChange={(v) => setV(v)} />
+        <NumberField unit={t(kind === "floss" ? "unitM" : "unitBeads")} min={0} step={kind === "floss" ? 0.5 : 10} autoFocus value={v} onChange={(v) => setV(v)} />
       </Field>
     </Modal>
   );
@@ -170,10 +169,10 @@ export function EditColoursView({ needs, own, onSave, onClose }: { needs: Needs;
   const t = useTranslations("projectsPage");
   const [n, setN] = useState(needs);
   return (
-    <Modal icon="edit" title={t("editColours")} help="project#replace-colour" wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(n) }]}>
-      <div className={shared.npCards}>
-        <Card title={t("cat_floss")}><ColourRows kind="floss" items={n.threads} own={own} onChange={(threads: ThreadNeed[]) => setN({ ...n, threads })} /></Card>
-        <Card title={t("cat_beads")}><ColourRows kind="beads" items={n.beads} own={own} onChange={(beads: BeadNeed[]) => setN({ ...n, beads })} /></Card>
+    <Modal icon="edit" title={t("editColoursTitle")} help="project#replace-colour" wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(n) }]}>
+      <div>
+        <ColourRows card={{ title: t("cat_floss"), icon: SIGN.floss }} kind="floss" items={n.threads} own={own} onChange={(threads: ThreadNeed[]) => setN({ ...n, threads })} />
+        <ColourRows card={{ title: t("cat_beads"), icon: SIGN.beads }} kind="beads" items={n.beads} own={own} onChange={(beads: BeadNeed[]) => setN({ ...n, beads })} />
       </div>
     </Modal>
   );

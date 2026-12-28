@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { fabricName } from "@/core/fabrics/fabrics";
 import { BASES, LIMITS } from "@/core/calculator/fabric";
 import { NAME } from "@/core/text/limits";
@@ -13,12 +13,15 @@ import { Modal, cx, ui } from "../common/widgets";
 import { CutSelect } from "../common/CutSelect";
 import { ColourTable } from "../common/ColourTable";
 import { GetRow } from "../common/GetRow";
-import { BaseSwitch, CountSelect, NumberSetting } from "../common/base";
+import { BaseSwitch, CountSelect } from "../common/base";
+import { projectStyles as shared } from "../common/projectStyles";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
 import m from "./materials.module.css";
-import { Choice, Field, Select, Tabs, TextField } from "../kit";
+import { Field, Select, Stepper, Tabs, TextField } from "../kit";
 import type { BaseChoice } from "./useFabricLine";
 import type { useFabricCard } from "./useFabricCard";
+
+const tenths = (v: number) => Math.round(v * 100) / 100;
 
 /**
  * Another base for this project alone (B42): a plastic canvas or a wooden blank, its count and thickness — never fabric
@@ -29,6 +32,7 @@ function BaseDialog({ fabric, base: was, count: wasCount, onSave, onClose }: {
   onSave: (b: BaseChoice) => unknown; onClose: () => void;
 }) {
   const t = useTranslations("projectsPage"), tf = useTranslations("fabric");
+  const locale = useLocale();
   // on fabric now: a blank to start with, of its usual thickness
   const onFabric = was === "fabric";
   const [base, setBase] = useState<BaseId>(onFabric ? "plastic" : was);
@@ -37,6 +41,7 @@ function BaseDialog({ fabric, base: was, count: wasCount, onSave, onClose }: {
   const [from, setFrom] = useState<"kit" | "own">(fabric.from === "own" ? "own" : "kit");
   const [label, setLabel] = useState(fabric.label ?? "");
   const blank = base !== "fabric";
+  const thick = thickness ?? BASES[base].thickness;
   const changed = base !== was || count !== wasCount || thickness !== (fabric.thickness ?? null) || (blank && (from !== (fabric.from === "own" ? "own" : "kit") || (from === "own" && label.trim() !== (fabric.label ?? ""))));
   return (
     <Modal icon="cloth" title={t("baseTitle")} help="project#project-fabric" onClose={onClose} testId="base-dialog" buttons={[
@@ -44,19 +49,22 @@ function BaseDialog({ fabric, base: was, count: wasCount, onSave, onClose }: {
       { label: t("useBase"), primary: true, disabled: !changed, onClick: async () => void (await onSave({ base, count, ...(thickness !== null ? { thickness } : {}), from: blank ? from : "kit", ...(blank && from === "own" ? { label } : {}) })) },
     ]}>
       <div className={m.baseForm}>
-        <Choice label={tf("base")} group>
-          <BaseSwitch only={["plastic", "wood"]} value={base} onChange={(b) => {
-            setBase(b);
-            setThickness(null);
-          }} />
-        </Choice>
-        <Choice label={tf("count")}><CountSelect value={count} onChange={setCount} /></Choice>
-        <NumberSetting label={t("baseThicknessMm")} value={thickness ?? BASES[base].thickness} step={0.1} limits={LIMITS.thickness} testId="base-thickness" onChange={setThickness} />
+        <BaseSwitch only={["plastic", "wood"]} value={base} onChange={(b) => {
+          setBase(b);
+          setThickness(null);
+        }} />
+        <div className={shared.npPair}>
+          <Field label={tf("count")}><CountSelect value={count} onChange={setCount} /></Field>
+          <Field group label={t("baseThicknessMm")}>
+            <Stepper value={thick} step={0.1} min={LIMITS.thickness[0]} max={LIMITS.thickness[1]} locale={locale} unit={t("unitMm")} label={t("baseThicknessMm")} fieldTestId="base-thickness" wide
+              labels={{ dec: t("thinner"), inc: t("thicker") }} onStep={(d) => setThickness(tenths(thick + d))} onValue={(v) => setThickness(tenths(v))} />
+          </Field>
+        </div>
         {blank && (
           <>
-            <Choice label={t("baseFrom")} group>
+            <Field group label={t("baseFrom")}>
               <Tabs testId="base-from" value={from} onChange={setFrom} options={[{ value: "kit", label: t("baseKit"), testId: "base-kit" }, { value: "own", label: t("baseOwn"), testId: "base-own" }]} />
-            </Choice>
+            </Field>
             {from === "own" && <Field label={t("baseWhat")}><TextField placeholder={t("baseLabel")} maxLength={NAME} value={label} onChange={setLabel} testId="base-label" /></Field>}
           </>
         )}
@@ -78,7 +86,6 @@ export function FabricCardView({ card, canEdit, buying, way, blank }: {
   blank?: { bought?: () => void; order?: () => void; receive?: () => void };
 }) {
   const t = useTranslations("projectsPage");
-  const tf = useTranslations("fabric");
   const { vm, line, picking, basing, pieceLabel } = card;
   const { p, n, chosen } = line;
   const code = vm.code ?? vm.name;
@@ -116,12 +123,12 @@ export function FabricCardView({ card, canEdit, buying, way, blank }: {
       {picking && <FabricPickDialog help="project#project-fabric" count={n.count} current={n.ref} onClose={card.closePick} onPick={({ fabric, count }) => void line.choose({ ref: fabric.id, name: fabricName(fabric), count })} />}
       {basing && <BaseDialog fabric={p.fabric} base={n.base} count={n.count} onClose={card.closeBase} onSave={line.setBase} />}
       {line.over && (
-        <Modal icon="needle" title={t("overTitle")} help="project#over-two" narrow onClose={line.dismiss} testId="over-dialog" buttons={[
+        <Modal icon="needle" title={t("overTitle")} help="project#over-two" onClose={line.dismiss} testId="over-dialog" buttons={[
           { label: t("cancel") },
           { label: t("overOne"), onClick: () => line.pickOver(false), testId: "over-one" },
           { label: t("overTwo"), primary: true, onClick: () => line.pickOver(true), testId: "over-two" },
         ]}>
-          <p>{pieceLabel(line.over.piece)} — {tf("count")}: {line.over.fabric.count} → {line.over.fabric.count / 2}</p>
+          <p>{pieceLabel(line.over.piece)}: {line.over.fabric.count} → {line.over.fabric.count / 2}</p>
           <p className={ui.hint}>{t("overHint")}</p>
         </Modal>
       )}

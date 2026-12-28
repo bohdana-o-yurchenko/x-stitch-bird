@@ -39,3 +39,20 @@ test("days of a project: typed today, several at once, one deleted and brought b
   await expect(page.getByTestId("history-day")).toHaveCount(4);
   await expect.poll(days).toEqual([50, 50, 50, 120]);
 });
+
+test("a day's crosses added by the handful; a percent over 100 is refused in the dialog", async ({ page, context }) => {
+  const server = new SyncServer();
+  seed(server, "project", [{ id: "project:handful1", name: "Handful", sources: { floss: "kit", beads: "kit" }, fabric: { from: "kit" }, status: "active", stitches: 10000, created: Date.now() - 864e5 }]);
+  await account(context, server);
+  await page.goto("/en/projects/handful1");
+  await page.getByTestId("tab-diary").click();
+  await page.getByTestId("diary-add").click();
+  await page.getByTestId("add-day").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByTestId("log-add-100").click();
+  await dialog.getByTestId("log-add-10").click();
+  await expect(dialog.getByTestId("log-value")).toHaveValue("110");
+  await dialog.getByTestId("log-mode-percent").click();
+  await expect(dialog.getByRole("alert")).toContainText("100 at most");
+  await expect(dialog.getByRole("button", { name: "Save" })).toBeDisabled();
+});

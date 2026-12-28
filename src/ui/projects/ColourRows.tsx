@@ -8,9 +8,10 @@ import type { CustomColor } from "@/core/pattern/types";
 import type { BeadNeed, ThreadNeed } from "@/core/projects/projects";
 import { typedBeads, typedThreads } from "@/core/projects/typed";
 import { AmountRow } from "../common/AmountRow";
+import { ui } from "../common/widgets";
 import { ColourPickDialog } from "./SubDialog";
 import { projectStyles as shared } from "../common/projectStyles";
-import { Button, Choice, Notice, Tabs, TextField } from "../kit";
+import { Button, Card, Choice, type IconName, Notice, Tabs, TextField } from "../kit";
 import { NOTE } from "@/core/text/limits";
 import { colourLabel } from "@/core/labels/colourLabel";
 
@@ -30,13 +31,15 @@ const needOf = (e: ColorEntry, kind: "floss" | "beads"): Need =>
  * picker, nearest first); *+ Add colour…* opens the picker; codes can also be typed in a row ("310 2, 3865 …"). The
  * amount is what's needed, as typed: nothing is added on top.
  */
-export function ColourRows<N extends Need>({ kind, items, own, onChange, named }: {
+export function ColourRows<N extends Need>({ kind, items, own, onChange, named, card }: {
   kind: "floss" | "beads";
   items: N[];
   own: readonly CustomColor[];
   onChange: (next: N[]) => void;
   /** In New project: the units' choice is named, its controls are the dialog's size. */
   named?: boolean;
+  /** A ground of its own, the units on its head's line (Change the colours). */
+  card?: { title: string; icon: IconName };
 }) {
   const t = useTranslations("projectsPage");
   const [unit, setUnit] = useState<Unit>("skeins");
@@ -79,11 +82,12 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange, named }
       options={(["skeins", "metres"] as const).map((u) => ({ value: u, label: t(`amountUnit_${u}`), testId: `manual-unit-${u}` }))} />
   );
 
-  return (
+  const unitLine = floss && items.length > 0 && <><span className={ui.hint}>{t("amountsIn")}</span> {units}</>;
+  const body = (
     <div className={shared.rows} data-testid={`manual-${kind}`}>
       {items.length > 0 && (
         <div>
-          {floss && (named ? <Choice group label={t("amountsIn")}>{units}</Choice> : <div className={shared.rowsUnit}>{units}</div>)}
+          {floss && !card && (named ? <Choice group label={t("amountsIn")}>{units}</Choice> : <div className={shared.rowsUnit}>{units}</div>)}
           <div ref={list}>
             {items.map((n) => (
               <AmountRow key={n.ref} colour={{ ...colourLabel(n), round: !floss }}
@@ -99,12 +103,12 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange, named }
         </div>
       )}
       <div className={shared.rowsAdd}>
-        <Button size={named ? undefined : "sm"} onClick={() => setPicking({})} testId={`add-${kind}`}>{t("addColour")}</Button>
+        <Button icon="plus" onClick={() => setPicking({})} testId={`add-${kind}`}>{t("addColour")}</Button>
         <TextField className={shared.typed} maxLength={NOTE} placeholder={t(floss ? (inSkeins ? "typedFlossSkeins" : "typedFloss") : "typedBeads")} aria-label={t("typeCodes")} value={text}
           onChange={setText} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTyped())} testId={`manual-${kind}-input`} />
-        {text.trim() && <Button size={named ? undefined : "sm"} onClick={addTyped}>{t("addColours")}</Button>}
+        {text.trim() && <Button onClick={addTyped}>{t("addColours")}</Button>}
       </div>
-      {unknown.length > 0 && <Notice size="sm">{t("unknownColours", { list: unknown.join(", ") })}</Notice>}
+      {unknown.length > 0 && <Notice size="sm" alert>{t("unknownColours", { list: unknown.join(", ") })}</Notice>}
 
       {picking && (
         <ColourPickDialog own={own} kind={floss ? "thread" : "bead"} target={picking.swap}
@@ -115,4 +119,5 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange, named }
       )}
     </div>
   );
+  return card ? <Card block icon={card.icon} title={card.title} actions={unitLine || undefined}>{body}</Card> : body;
 }
