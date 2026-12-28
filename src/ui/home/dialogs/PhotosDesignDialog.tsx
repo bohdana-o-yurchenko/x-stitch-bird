@@ -33,9 +33,9 @@ export function PhotosDesignDialog(props: DesignDialogProps) {
                 <Preview className={s.photoThumb} src={x.url} fit="cover" loading={!x.url} />
                 <span className={s.photoName}>
                   <b>{x.kind === "underlay" ? t("photoUnderlay") : x.name || t("photoWindow")}</b>
-                  <span className={ui.hint}>{mb(x.bytes)} MB</span>
+                  <span className={ui.hint}>{t("photoSize", { mb: mb(x.bytes) })}</span>
                 </span>
-                <Button size="sm" onClick={() => void remove([x.key])}>{t("photoRemove")}</Button>
+                <Button icon="trash" onClick={() => void remove([x.key])}>{t("photoRemove")}</Button>
               </li>
             ))}
           </ul>

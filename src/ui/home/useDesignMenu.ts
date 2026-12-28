@@ -59,7 +59,8 @@ export function useDesignMenu({ p, lib, signedIn, onlyHere, isCurrent = false, o
     onChanged();
   };
   const items: MenuItem[] = [
-    ...(isCurrent ? [] : [{ label: t("openIt"), icon: "link" as const, onClick: () => open(p)() }, "-" as const]),
+    { label: t("openIt"), icon: "link", onClick: () => (isCurrent ? router.push(EDITOR) : open(p)()) },
+    "-",
     ...(stitch === "use" ? [{ label: t("startProject"), icon: "hoop" as const, onClick: () => router.push(`/projects?new=${encodeURIComponent(p.id)}`) }, "-" as const] : []),
     { label: t("download"), icon: "download", onClick: () => void download() },
     { label: t("rename"), icon: "edit", onClick: () => setDialog("rename") },

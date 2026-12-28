@@ -153,17 +153,28 @@ test("the order: by name, or in groups by designer", async ({ context }) => {
   await expect(groups.nth(2).getByTestId("home-pattern")).toContainText("Ant");
 });
 
+test("a designer's group folds by its name, and stays folded after a reload", async ({ context }) => {
+  const { page } = await designs(context, file("bird", "Bird", "Zoe"), file("ant", "Ant", "Ann"));
+  await page.getByTestId("home-sort").selectOption("designer");
+  const toggle = page.getByTestId("designer-group-toggle").filter({ hasText: "Zoe" });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await page.reload();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+});
+
 test("Gallery or list, remembered after a reload", async ({ context }) => {
   const { page } = await designs(context, file("owl", "Owl"));
-  await expect(page.getByTestId("home-view-gallery")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("home-view-list")).toHaveAttribute("aria-pressed", "true");
   // a list's row says what the design is in one line; a gallery's tile doesn't
   const facts = page.getByTestId("home-pattern").getByTestId("home-facts");
+  await expect(facts).toContainText("W 10 × H 10");
+  await page.getByTestId("home-view-gallery").click();
   await expect(facts).toHaveCount(0);
-  await page.getByTestId("home-view-list").click();
-  await expect(facts).toContainText("W 10 × H 10");
   await page.reload();
-  await expect(page.getByTestId("home-view-list")).toHaveAttribute("aria-pressed", "true");
-  await expect(facts).toContainText("W 10 × H 10");
+  await expect(page.getByTestId("home-view-gallery")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("home-pattern")).toHaveCount(1);
+  await expect(facts).toHaveCount(0);
 });
 
 test("a design made signed out, then signed in: said to be only in this browser, and moved to the account", async ({ page, context }) => {

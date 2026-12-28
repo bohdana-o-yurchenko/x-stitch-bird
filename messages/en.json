@@ -1278,7 +1278,7 @@
     "continue": "Continue working",
     "continueTo": "Continue “{name}”",
     "continueButton": "Continue",
-    "size": "W {w} × H {h} stitches",
+    "size": "W {w} × H {h}",
     "signIn": "Sign in",
     "onlyHere": "{count, plural, one {# design is} other {# designs are}} only in this browser — move {count, plural, one {it} other {them}} to your account to have {count, plural, one {it} other {them}} everywhere.",
     "move": "Move to my account",
@@ -1288,7 +1288,7 @@
     "sort": "Sort",
     "sortRecent": "Recent",
     "sortName": "Name",
-    "new": "+ New ▾",
+    "new": "New",
     "newBlank": "Blank design",
     "newPicture": "From a photo…",
     "newOxs": "From an .oxs or .xsd file…",
@@ -1357,7 +1357,11 @@
     "listFailed": "Your designs couldn’t be read.",
     "deletedToast": "“{name}” deleted",
     "factCrosses": "{n, plural, one {# stitch} other {# stitches}}",
-    "sizeShort": "{w} × {h}"
+    "sizeShort": "{w} × {h}",
+    "noMatchHint": "Try another search or clear the filters.",
+    "clearFilters": "Clear filters",
+    "editedCard": "Edited {when}",
+    "photoSize": "{mb} MB"
   },
   "threadForm": {
     "brand": "Brand",
