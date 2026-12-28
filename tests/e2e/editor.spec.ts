@@ -377,7 +377,7 @@ test("marks a cell ambiguous with A without touching the chart", async ({ page }
   const c = await cellPoint(page, 3, 3);
   await page.mouse.move(c.x, c.y);
   await page.keyboard.press("a");
-  await expect(page.getByText("⚑ 1 ambiguous")).toBeVisible();
+  await expect(page.getByText("1 ambiguous")).toBeVisible();
   expect(await editorState<number>(page, "(ed) => ed.doc.layers.stitches[3 * 60 + 3]")).toBe(0);
 });
 
@@ -1339,7 +1339,7 @@ test("☰ ▸ Toolbar hides the line, rectangle and fill tools, and remembers it
   await page.keyboard.press("Escape");
   await expect(toolbar.getByRole("button", { name: "Line (L)", exact: true })).toHaveCount(0);
   await expect(toolbar.getByRole("button", { name: "Fill area (F)", exact: true })).toHaveCount(0);
-  await expect(toolbar.getByRole("group", { name: /^Partial stitches/ })).toBeVisible();
+  await expect(toolbar.getByRole("button", { name: /^Partial stitches/ })).toBeVisible();
   // the tools themselves still work from the keyboard
   await page.keyboard.press("l");
   await expect(page.getByTestId("current-tool-name")).toContainText("Line");
@@ -1624,11 +1624,12 @@ test("the selection's buttons stand just above what is selected, cropping last",
 
 test("the toolbar shares the top row when there's room; else it goes under it, over the chart alone or across", async ({ page }) => {
   const toolbar = page.getByTestId("toolbar"), panel = page.locator("aside"), header = page.locator("header").first();
-  const top = async (l: typeof toolbar) => (await l.boundingBox())!.y;
+  // (the toolbar is drawn anew where it moves to)
+  const top = async (l: typeof toolbar) => (await l.boundingBox())?.y ?? -1;
   await page.setViewportSize({ width: 1600, height: 900 });
   await expect.poll(() => top(toolbar)).toBeLessThan(40);
   // the chart's column holds the tools, the side panel doesn't: they stay out of the panel's way
-  await page.setViewportSize({ width: 1240, height: 800 });
+  await page.setViewportSize({ width: 1340, height: 800 });
   await expect.poll(() => top(toolbar)).toBeGreaterThan(50);
   const bar = (await header.boundingBox())!;
   expect(await top(panel)).toBeCloseTo(bar.y + bar.height, 0);

@@ -1,24 +1,71 @@
 .bar {
+  box-sizing: border-box;
   height: 100%;
-  border-top: 1px solid var(--line);
-  background: var(--panel);
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 0 12px;
-  font-size: 12px;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) 0 var(--space-5);
+  /* a short line: it stops before the edges */
+  background: linear-gradient(var(--l1), var(--l1)) top / calc(100% - 32px) 1px no-repeat;
   color: var(--muted);
+  font: var(--type-note);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
 }
 .bar b {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 600;
+}
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-width: 92px;
+  max-width: 40%;
+}
+.entry.full {
+  width: 440px;
+}
+.entry b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.entry canvas {
+  border-radius: var(--radius-sm) !important;
+}
+.entrySub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* nothing chosen: an empty sample */
+.none {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+  background: var(--line2);
+}
+/* the chosen entry while Autofill is on: Autofill doesn't draw with it */
+.idle {
+  opacity: 0.5;
+}
+.divider {
+  flex: none;
+  width: 1px;
+  height: 14px;
+  background: var(--line2);
+}
+.position {
+  flex: none;
+  min-width: 156px;
 }
 .cell {
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
+  color: var(--ink);
 }
 .spacer {
   flex: 1;
@@ -26,47 +73,29 @@
 .hint {
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
-.amb {
-  position: relative;
+.unsure {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--accent);
   font-weight: 600;
 }
-.link {
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  padding: 0 2px;
-}
-.pop {
-  position: fixed;
-  bottom: 34px;
-  background: var(--panel);
-  border: 1px solid var(--line2);
-  border-radius: 8px;
-  padding: 6px;
-  box-shadow: var(--shadow);
-  z-index: 30;
-}
-.entry {
-  display: flex;
+.saved {
+  display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
-  min-width: 0;
   flex: none;
-  max-width: 40%;
-  padding-right: 12px;
-  border-right: 1px solid var(--line);
+  min-width: 96px;
 }
-.entry canvas {
-  border-radius: 4px !important;
-}
-.entrySub {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* the chosen entry while Autofill is on: Autofill doesn't draw with it */
-.idle {
-  opacity: 0.45;
+.problem {
+  color: var(--danger);
+  font-weight: 600;
 }

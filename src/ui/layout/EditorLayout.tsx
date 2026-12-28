@@ -6,7 +6,7 @@ import { cx } from "../common/widgets";
 import s from "./layout.module.css";
 import { local } from "@/core/storageKey";
 
-const SIDE_DEFAULT = 360, SIDE_MIN = 280, SIDE_KEY = "sideWidth";
+const SIDE_DEFAULT = 368, SIDE_MIN = 280, SIDE_KEY = "sideWidth";
 const sideMax = () => Math.max(SIDE_MIN, Math.min(720, window.innerWidth * 0.6));
 const clampSide = (w: number) => Math.round(Math.max(SIDE_MIN, Math.min(sideMax(), w)));
 
@@ -55,7 +55,7 @@ function SideResizer({ onResize }: { onResize: (w: number) => void }) {
 export function EditorLayout(props: { collapsed: boolean; header: ReactNode; stage: ReactNode; side: ReactNode; status: ReactNode; overlays: ReactNode }) {
   const [side, setSide] = useState(readSide);
   return (
-    <div className={cx(s.app, props.collapsed && s.collapsed)} style={{ "--side-w": `${side}px` } as CSSProperties}>
+    <div className={cx(s.app, props.collapsed && s.collapsed)} data-editor style={{ "--side-w": `${side}px` } as CSSProperties}>
       <div className={s.header}>{props.header}</div>
       <main className={s.stage}>{props.stage}</main>
       <aside className={s.side}>{props.side}</aside>

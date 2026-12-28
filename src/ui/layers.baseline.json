@@ -28,7 +28,6 @@
  },
  "foreignCss": {
   "header/HeaderView.tsx": 1,
-  "layout/EditorFrame.tsx": 1,
   "support/SupportPage.tsx": 1
  },
  "rawButtons": {
@@ -59,16 +58,13 @@
   "readerCheck/CheckChart.tsx": 1,
   "readerCheck/CheckList.tsx": 1,
   "readerCheck/CheckView.tsx": 3,
-  "references/ReferenceWindowView.tsx": 3,
   "side/ChecksPanelView.tsx": 2,
   "side/KeyPanelView.tsx": 1,
   "side/SidePanelView.tsx": 2,
-  "stage/StageControlsView.tsx": 3,
   "stash/AmountKnob.tsx": 1,
   "stash/StashControlsView.tsx": 1,
   "stash/StockRow.tsx": 2,
   "stash/StockRowView.tsx": 2,
-  "status/StatusBarView.tsx": 2,
   "threads/ColourPanelView.tsx": 1,
   "threads/PresetsView.tsx": 2,
   "threads/ThreadListView.tsx": 2

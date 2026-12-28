@@ -25,7 +25,7 @@ export function useReferenceWindow(data: RefWindowData) {
   const [confirm, setConfirm] = useState<null | "close" | "clear">(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const { imageRef, marksRef, viewRef, hasMarksRef, saveMarks, keepForStroke, paint, takeBack, clear } = useReferenceMarks(data);
+  const { ready, failed, retry, imageRef, marksRef, viewRef, hasMarksRef, saveMarks, keepForStroke, paint, takeBack, clear } = useReferenceMarks(data);
   const update = (patch: Partial<RefWindowData>) => ed.references.update(data.id, patch);
 
   const fit = () => {
@@ -179,7 +179,7 @@ export function useReferenceWindow(data: RefWindowData) {
   }, [data.min]);
 
   return {
-    data, pos, z, front, dragHead, dragGrip, update, renaming,
+    data, ready, failed, retry, pos, z, front, dragHead, dragGrip, update, renaming,
     startRename: () => setRenaming(true),
     cancelRename: () => setRenaming(false),
     rename: (name: string) => { update({ name }); setRenaming(false); },

@@ -1,5 +1,4 @@
 import { AppBrand } from "../common/AppBrand";
-import appBar from "../common/appBar.module.css";
 import { Waiting } from "../kit";
 import s from "./layout.module.css";
 
@@ -10,14 +9,14 @@ import s from "./layout.module.css";
 export function EditorFrame() {
   return (
     <div className={s.app} aria-busy="true" data-testid="editor-shell">
-      <header className={`${s.header} ${appBar.bar}`}>
+      <header className={s.topBar}>
         <AppBrand under={760} link={false} />
       </header>
       <div className={s.stage}>
         <Waiting className={s.shellChart} />
       </div>
       <aside className={`${s.side} ${s.shellSide}`} />
-      <div className={`${s.status} ${s.shellStatus}`} />
+      <div className={s.status} />
     </div>
   );
 }
