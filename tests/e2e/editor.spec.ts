@@ -1457,7 +1457,7 @@ test("thread brands: chosen for a new pattern, one tab each in the picker, your 
   await fileAction(page, "New", "Blank design…");
   const dialog = page.getByRole("dialog");
   // Simple: DMC; then several brands — DMC and one of one's own
-  await dialog.getByTestId("uses-threads-mode").locator("[data-mode='several']").click();
+  await dialog.getByTestId("uses-threads-mode").selectOption("several");
   const threads = dialog.getByTestId("materials-threads");
   await threads.getByRole("button", { name: "Your own" }).click();
   await dialog.getByPlaceholder("Brand name").fill("Kreinik");

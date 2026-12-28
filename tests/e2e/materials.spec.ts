@@ -304,7 +304,8 @@ for (const mode of ["stitch", "design"] as const) test(`Floss, ${mode}: one's ow
   await page.locator("[data-list-head]").getByTestId(mode === "stitch" ? "stash-file" : "brand-more").click();
   await expect(page.getByRole("menuitem", { name: "Delete Homemade" })).toBeVisible();
   await page.getByRole("menuitem", { name: "Rename Homemade" }).click();
-  await page.getByRole("dialog").getByRole("textbox").fill("Market");
+  await page.getByRole("dialog").getByRole("combobox").fill("Market");
+  await page.keyboard.press("Tab");
   await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("heading", { name: "Market", exact: true })).toBeVisible();
   await expect.poll(() => [...server.items("floss").values()]).toMatchObject([{ brand: "Market" }]);

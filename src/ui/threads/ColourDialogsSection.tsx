@@ -5,8 +5,9 @@ import { useTranslations } from "next-intl";
 import { seriesChoices } from "@/core/catalog/colourInfo";
 import { formSeries } from "@/core/catalog/ownColour";
 import { NAME } from "@/core/text/limits";
-import { Modal, ui } from "../common/widgets";
-import { Field, TextField } from "../kit";
+import { BrandField } from "../common/BrandField";
+import { Modal } from "../common/widgets";
+import { Field } from "../kit";
 import { ThreadDialog } from "./ThreadDialog";
 import type { InventoryList } from "./useInventoryList";
 import type { InventoryEdits } from "./useOwnColourEdits";
@@ -36,20 +37,19 @@ export function ColourDialogsSection({ list, edits }: { list: InventoryList; edi
           onClose={() => setEditing(null)}
         />
       )}
-      {brandAction?.kind === "rename" && <RenameBrand from={brandAction.brand} onClose={() => setBrandAction(null)} onRename={(to) => renameBrand(brandAction.brand, to)} />}
+      {brandAction?.kind === "rename" && <RenameBrand from={brandAction.brand} brands={brandChoices(mine.find((c) => c.brand === brandAction.brand)?.kind ?? "thread")} onClose={() => setBrandAction(null)} onRename={(to) => renameBrand(brandAction.brand, to)} />}
     </>
   );
 }
 
-function RenameBrand({ from, onClose, onRename }: { from: string; onClose: () => void; onRename: (to: string) => Promise<void> }) {
+function RenameBrand({ from, brands, onClose, onRename }: { from: string; brands: readonly string[]; onClose: () => void; onRename: (to: string) => Promise<void> }) {
   const t = useTranslations("threadsPage");
   const [name, setName] = useState(from);
   return (
     <Modal icon="edit" title={t("renameBrand", { brand: from })} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onRename(name) }]}>
-      <Field label={t("brandName")}>
-        <TextField autoFocus maxLength={NAME} value={name} onChange={setName} />
+      <Field label={t("brandName")} hint={t("renameBody")}>
+        <BrandField what="rename" autoFocus maxLength={NAME} value={name} onChange={setName} brands={brands} />
       </Field>
-      <p className={ui.hint}>{t("renameBody")}</p>
     </Modal>
   );
 }

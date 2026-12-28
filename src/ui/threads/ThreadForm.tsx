@@ -5,9 +5,11 @@ import { useTranslations } from "next-intl";
 import { ORGANIZER } from "@/core/catalog/catalog";
 import { checkOwnColour } from "@/core/catalog/ownColour";
 import { BrandField } from "../common/BrandField";
+import { dialogStyles } from "../common/materialsStyles";
+import { cx } from "../common/widgets";
 import { useBrandLabel } from "./brandLabel";
 import s from "./threads.module.css";
-import { Button, Field, Notice, TextField } from "../kit";
+import { Button, Card, Field, Notice, TextField } from "../kit";
 import { CODE, NAME } from "@/core/text/limits";
 
 export interface ThreadFields {
@@ -54,40 +56,43 @@ export function ThreadForm({ kind, brands, seriesOf, initial, saveLabel, onSave,
   };
   return (
     <form
-      className={s.form}
       data-testid="thread-form"
       onSubmit={(e) => {
         e.preventDefault();
         save();
       }}
     >
-      {!organizer && <Field label={t("brand")} group={fixedBrand}>
-        {fixedBrand ? (
-          <span className={s.fixedBrand} data-testid="fixed-brand">{label(f.brand)}</span>
-        ) : (
-          <BrandField value={f.brand} onChange={(brand) => set({ ...f, brand })} brands={choices} autoFocus={!choices.length}
-            placeholder={t(kind === "bead" ? "brandBeadExample" : "brandExample")} />
-        )}
-      </Field>}
-      {!organizer && <Field label={t("series")}>
-        <BrandField what="series" value={f.series} onChange={(series) => set({ ...f, series })} brands={seriesOf(f.brand)} placeholder={t("optional")} testId="thread-series" />
-      </Field>}
-      <div className={s.formRow}>
-        <Field label={t(organizer ? "number" : "code")} style={{ flex: 1 }}>
-          <TextField required autoFocus={choices.length > 0} maxLength={CODE} value={f.code} onChange={(v) => set({ ...f, code: v })} />
-        </Field>
-        <Field label={t("colour")} group className={s.colourField}>
-          <input type="color" aria-label={t("colour")} className={s.colour} value={f.hex} onChange={(e) => set({ ...f, hex: e.target.value.toUpperCase() })} />
-        </Field>
-      </div>
-      {!organizer && <Field label={t("name")}>
-        <TextField placeholder={t("optional")} maxLength={NAME} value={f.name} onChange={(v) => set({ ...f, name: v })} />
-      </Field>}
-      {error && <Notice size="sm" alert>{error}</Notice>}
-      <div className={s.formButtons}>
-        <Button size="sm" onClick={onCancel}>{t("cancel")}</Button>
-        <Button type="submit" variant="primary" size="sm">{saveLabel}</Button>
-      </div>
+      <Card block>
+        {!organizer && <Field label={t("brand")} group={fixedBrand}>
+          {fixedBrand ? (
+            <span className={s.fixedBrand} data-testid="fixed-brand">{label(f.brand)}</span>
+          ) : (
+            <BrandField value={f.brand} onChange={(brand) => set({ ...f, brand })} brands={choices} autoFocus={!choices.length}
+              placeholder={t(kind === "bead" ? "brandBeadExample" : "brandExample")} />
+          )}
+        </Field>}
+        {!organizer && <Field label={t("series")}>
+          <BrandField what="series" value={f.series} onChange={(series) => set({ ...f, series })} brands={seriesOf(f.brand)} placeholder={t("optional")} testId="thread-series" />
+        </Field>}
+        <div className={s.formRow}>
+          <Field label={t(organizer ? "number" : "code")} style={{ flex: 1 }}>
+            <TextField required autoFocus={choices.length > 0} maxLength={CODE} value={f.code} onChange={(v) => set({ ...f, code: v })} />
+          </Field>
+          <Field label={t("colour")} group>
+            <span className={cx(dialogStyles.chip, kind === "bead" && dialogStyles.round)} style={{ background: f.hex }}>
+              <input type="color" aria-label={t("colour")} value={f.hex} onChange={(e) => set({ ...f, hex: e.target.value.toUpperCase() })} />
+            </span>
+          </Field>
+        </div>
+        {!organizer && <Field label={t("name")}>
+          <TextField placeholder={t("optional")} maxLength={NAME} value={f.name} onChange={(v) => set({ ...f, name: v })} />
+        </Field>}
+        {error && <Notice size="sm" alert>{error}</Notice>}
+        <div className={s.formButtons}>
+          <Button size="sm" onClick={onCancel}>{t("cancel")}</Button>
+          <Button type="submit" variant="primary" size="sm">{saveLabel}</Button>
+        </div>
+      </Card>
     </form>
   );
 }

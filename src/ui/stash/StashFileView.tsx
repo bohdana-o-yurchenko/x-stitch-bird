@@ -3,9 +3,9 @@
 import type { RefObject } from "react";
 import { useTranslations } from "next-intl";
 import type { StashKind } from "@/core/stash/transfer";
-import { Modal, ui } from "../common/widgets";
+import { Modal } from "../common/widgets";
 import s from "./stashFile.module.css";
-import { Card, Check, MoreMenu, Notice, type MenuItem } from "../kit";
+import { Card, Check, MoreMenu, type MenuItem } from "../kit";
 import type { StashRead } from "./useStashFile";
 
 /** ⋯ ▸ this page's part or all of the stash as a CSV; ⋯ ▸ Import; ⋯ ▸ take back the sitting's changes. */
@@ -59,11 +59,11 @@ export function ImportDialogView({ read, mode, onMode, kinds, found, onGo, onClo
   return (
     <Modal icon="upload" title={t("importTitle")} help="stash#stash-csv" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t(mode === "add" ? "importAdd" : "importReplace"), primary: true, danger: mode === "replace", disabled: !read.items.length, onClick: onGo }]}>
       <p className={s.file}>{read.name}</p>
-      {read.items.length ? <p className={s.found} data-testid="import-found">{found}</p> : <Notice size="sm">{t("importNothing")}</Notice>}
+      {read.items.length ? <p className={s.found} data-testid="import-found">{found}</p> : <p className={s.nothing}>{t("importNothing")}</p>}
       {read.skipped.length > 0 && (
         <Card block icon="alert" title={t("skippedN", { n: read.skipped.length })} className={s.skipped} testId="import-skipped">
           <ul className={s.lines}>{shown.map((x) => <li key={x.line}>{t(`skipped_${x.why}`, { line: x.line })}</li>)}</ul>
-          {read.skipped.length > shown.length && <p className={ui.hint}>{t("andMore", { n: read.skipped.length - shown.length })}</p>}
+          {read.skipped.length > shown.length && <p className={s.more}>{t("andMore", { n: read.skipped.length - shown.length })}</p>}
         </Card>
       )}
       {read.items.length > 0 && (

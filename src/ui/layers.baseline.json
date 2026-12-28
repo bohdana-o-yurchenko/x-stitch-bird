@@ -60,7 +60,6 @@
   "stash/StockRow.tsx": 2,
   "stash/StockRowView.tsx": 1,
   "threads/ColourPanelView.tsx": 1,
-  "threads/PresetsView.tsx": 2,
   "threads/ThreadListView.tsx": 2
  },
  "disables": {
