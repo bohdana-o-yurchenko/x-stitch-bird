@@ -11,7 +11,7 @@ const ICONS = { autofill: "autofill", pencil: "pencil", eraser: "eraser", line: 
 /** The editor's toolbar as its hook would give it, in one state. */
 function Bar(over: Partial<ToolBarVM>) {
   const vm: ToolBarVM = {
-    keys: { undo: "⌘Z", redo: "⇧⌘Z" } as ToolBarVM["keys"], tool: "pencil", shown: "pencil", brush: 1, special: false, turn: 0, noPartials: false, override: false, mirror: "off", partialKind: "quarter",
+    keys: { undo: "⌘Z", redo: "⇧⌘Z", alt: "⌥", copy: "⌘C" }, tool: "pencil", shown: "pencil", brush: 1, special: false, turn: 0, noPartials: false, override: false, mirror: "off", partialKind: "quarter",
     canUndo: true, canRedo: false, usesBrush: true, hideShapes: false, wait: null, waits: () => false, icon: (id) => ICONS[id as keyof typeof ICONS], shortcut: () => "⇧1",
     select: go, setBrush: go, setPartial: go, turnBy: go, undo: go, redo: go, toggleOverride: go, cycleMirror: go, ...over,
   };

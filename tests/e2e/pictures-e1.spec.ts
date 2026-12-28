@@ -102,7 +102,58 @@ test("S8-status-web: signed out", async ({ page }) => {
   await page.route("**/api/auth/get-session*", (r) => r.fulfill({ json: null }));
   await openEditor(page, "uk");
   await nameIt(page);
-  await shot(page, "S8-status-web.signed-out");
+  for (const theme of both) await shot(page, "S8-status-web.signed-out", theme);
+});
+
+test("P-editor-laptop: the editor still on its way", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // a browser that guesses "stitches only" waits for the session before it starts the editor
+  await page.addInitScript(() => localStorage.setItem("xbird.mode", "stitch"));
+  await page.route("**/api/auth/get-session*", () => {});
+  await page.goto("/uk/editor");
+  await expect(page.getByTestId("editor-shell")).toBeVisible();
+  mkdirSync(DIR, { recursive: true });
+  for (const theme of both) {
+    // the spinner comes only after its second: the fade's end is waited for
+    await page.evaluate(async (v) => {
+      document.documentElement.dataset.theme = v;
+      await Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {})));
+    }, LOOKS[theme]);
+    await page.screenshot({ path: resolve(DIR, `P-editor-laptop.waiting-${theme}-1440.png`) });
+  }
+});
+
+test("P-editor-laptop: a new, empty design", async ({ page }) => {
+  await editor(page);
+  await page.getByRole("button", { name: /^Дизайн ▾$/ }).click();
+  await page.getByRole("menuitem", { name: /^Новий/ }).hover();
+  await page.getByRole("menuitem", { name: /^Порожній дизайн/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Створити" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.mouse.move(2, 500);
+  for (const theme of both) await shot(page, "P-editor-laptop.empty", theme);
+});
+
+for (const width of WIDTHS)
+  test(`P-editor-laptop: a long Ukrainian name at ${width}`, async ({ page }) => {
+    await editor(page, width);
+    const name = page.getByRole("textbox", { name: "Назва дизайну" });
+    await name.fill("Синичка на засніженій горобиновій гілочці біля старого дідусевого вікна");
+    await name.press("Enter");
+    await page.mouse.move(2, 500);
+    await shot(page, "P-editor-laptop.long-name");
+  });
+
+test("S8-status-web: offline", async ({ page }) => {
+  await editor(page);
+  await page.context().setOffline(true);
+  await editorState(page, `(ed) => (ed.store.setState({ saveState: "offline" }), 0)`);
+  await page.keyboard.press("p");
+  const chart = (await page.getByTestId("chart").boundingBox())!;
+  await page.mouse.click(chart.x + chart.width / 2, chart.y + chart.height / 2);
+  await page.mouse.move(2, 500);
+  await expect(page.locator("header").first().getByRole("button", { name: /офлайн|без зв|немає/i })).toBeVisible();
+  for (const theme of both) await shot(page, "S8-status-web.offline", theme);
 });
 
 test("S8-status-web: the account full", async ({ page }) => {
