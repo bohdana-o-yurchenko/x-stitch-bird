@@ -48,7 +48,7 @@ export function SidePanelView({ all, form, shown, section, height, main, drag, r
           <Fragment key={x.id}>
             {/* the two groups: used while stitching · about the pattern */}
             {n > 0 && all[n - 1]!.group !== x.group && <span className={s.railSep} aria-hidden />}
-            <IconButton icon={x.icon} label={t(x.title)} pressed={shown.includes(x.id)} disabled={!!form} testId={`rail-${x.id}`} data-guide={`side-${x.id}`} onClick={() => toggle(x.id)} />
+            <IconButton icon={x.icon} size="sm" label={t(x.title)} pressed={shown.includes(x.id)} disabled={!!form} testId={`rail-${x.id}`} data-guide={`side-${x.id}`} onClick={() => toggle(x.id)} />
           </Fragment>
         ))}
       </nav>
