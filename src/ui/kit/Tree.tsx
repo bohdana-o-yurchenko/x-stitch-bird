@@ -17,7 +17,7 @@ export interface TreeNode {
   /** The one shown now (`aria-current`). */
   current?: boolean;
   onSelect: () => void;
-  /** The ⋯ of the chosen row (rename, delete); rows of such a tree keep its place. */
+  /** Its ⋯ (rename, delete), drawn while it is chosen. Given whether it is chosen or not: every row keeps the place for it, so nothing moves. */
   more?: Pick<Parameters<typeof MoreMenu>[0], "label" | "of" | "items" | "testId">;
   /** One level under it; folded away unless `open`. */
   branches?: readonly TreeNode[];
@@ -80,7 +80,7 @@ export function Tree({ nodes, label, filters, waiting, size = "md", children, cl
   const tree = useRef<HTMLElement>(null);
   useGlide(tree);
   return (
-    <nav ref={tree} className={cx(s.tree, motion.glide, size === "lg" && s.lg, nodes.some((n) => "more" in n && n.more) && s.withMore, className)} aria-label={label} aria-busy={waiting || undefined} data-testid={testId} onKeyDown={arrows}>
+    <nav ref={tree} className={cx(s.tree, motion.glide, size === "lg" && s.lg, nodes.some((n) => !("head" in n) && (n.more || n.branches?.some((b) => b.more))) && s.withMore, className)} aria-label={label} aria-busy={waiting || undefined} data-testid={testId} onKeyDown={arrows}>
       {filters && <div className={s.filters}>{filters}</div>}
       {waiting ? <Waiting height={256} /> : nodes.map((n) => ("head" in n ? <p key={n.key} className={s.head}>{n.head}</p> : <Row key={n.key} node={n} />))}
       {children}

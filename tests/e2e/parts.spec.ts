@@ -1094,6 +1094,30 @@ test.describe("Tree", () => {
     await expect(row("DMC")).toHaveAttribute("aria-expanded", "false");
   });
 
+  test("from a brand to its series and back nothing moves: neither the rows, nor the numbers, also where the chosen one has a ⋯", async ({ page }) => {
+    await openParts(page, { part: "Tree", bare: "1", play: "1" });
+    for (const tree of [page.getByTestId("live-tree"), page.getByTestId("play-Tree").locator("nav")]) {
+      const row = (name: string) => tree.getByRole("button", { name: new RegExp(`^${name}`) });
+      /** Each row's top, where its word begins and where its number ends, from the tree's corner. */
+      const places = () => tree.evaluate((nav) => {
+        const o = nav.getBoundingClientRect();
+        return [...nav.querySelectorAll("button[data-tree-row]")].filter((b) => !b.closest("[inert]")).map((b) => {
+          const word = b.querySelector("span")!.getBoundingClientRect(), n = b.querySelector("small")!.getBoundingClientRect();
+          return [b.textContent, ...[word.top - o.top, word.left - o.left, n.top - o.top, n.right - o.left].map(Math.round)];
+        });
+      });
+      await expect(row("DMC")).toHaveAttribute("aria-current", "true");
+      const before = await places();
+      for (const name of ["Étoile", "Mouliné", "DMC"]) {
+        await row(name).click();
+        await expect(row(name)).toHaveAttribute("aria-current", "true");
+        expect(await places(), name).toEqual(before);
+        await settled(tree);
+        expect(await places(), name).toEqual(before);
+      }
+    }
+  });
+
   test("the ⋯ is on the chosen row only", async ({ page }) => {
     const tree = (await openPart(page, "Tree")).getByTestId("live-tree"), more = tree.getByRole("button", { name: "Ще для «Моя пряжа»" });
     await expect(more).toHaveCount(0);

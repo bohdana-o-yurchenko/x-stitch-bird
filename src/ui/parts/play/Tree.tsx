@@ -27,7 +27,7 @@ export const TreePlay = definePlay({
       ...node(b, [641, 460, 335, 12][i]!),
       disabled: disabledRow && i === 2,
       ...(series && i === 0 ? { open: current === b || SERIES.includes(current), branchesLabel: "Серії", branches: SERIES.map((x, k) => node(x, [500, 35, 36][k]!)) } : {}),
-      more: more && current === b ? { label: `Ще для «${b}»`, of: b, items: [{ label: "Перейменувати", icon: "edit", onClick: () => {} }] } : undefined,
+      more: more ? { label: `Ще для «${b}»`, of: b, items: [{ label: "Перейменувати", icon: "edit", onClick: () => {} }] } : undefined,
     }));
     return <Tree {...v} label={label} nodes={headings ? [{ key: "h", head: "Заводські" }, ...brands.slice(0, 3), { key: "o", head: "Мої" }, brands[3]!] : brands} filters={filters ? <span>фільтри</span> : undefined} />;
   },
