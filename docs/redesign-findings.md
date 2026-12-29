@@ -64,7 +64,7 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 
 | Line | What | Kind | Commit |
 |---|---|---|---|
-| G1 | One frame for the bar and the pages | canvas | approved 29 Dec, one column (S1-projects-web-wide) |
+| G1 | One frame for the bar and the pages | canvas | 484e363; one column (S1-projects-web-wide) |
 | G2 | When a hint shows | code | 7a56825 |
 | G3 | The new motion set | canvas | 60f6b1d, 4dc781f; **approved 30 Dec**. “Hand over” comes with R1 |
 | G4 | Rows that vanish or jump | D, after G3 | 77a4591; a project’s materials, its things to get, colours typed by hand, the side panel’s sections, the key and its form, Print’s charts; a dialog grows with what is in it |
@@ -89,7 +89,7 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 | M8 | Print: the preview says it is being made again | canvas | approved 29 Dec (S9-print-web, PrintPreview) |
 | T1 | The key's row: no double click, no hint | code | 035d84f |
 | T2 | App check: "Перевірити інший застосунок" | code | 1e959b9 |
-| T3 | The editor's bottom bar | canvas | approved 29 Dec (Editor) |
+| T3 | The editor's bottom bar | canvas | e71ae9d |
 | T4 | Straightening: no numbers at the corners | canvas only | drawn 29 Dec (S9-straighten-web) |
 | T5 | "≈ N днів" on projects not being stitched | canvas only | drawn 29 Dec (S1-projects-web, -parts) |
 | T6 | A colour's panel while designing: no stash line | code | df0e9cb |
