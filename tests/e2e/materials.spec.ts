@@ -339,3 +339,26 @@ test("Floss at 1440: the brand is the page's name, the list 40 px from both pane
   expect(Math.round(buy.y - (rows.y + rows.height))).toBe(16);
   expect(Math.round(note.y - (buy.y + buy.height))).toBe(16);
 });
+
+test("a side panel's line runs along its top too, not cut by the page's edge (redesign 4b, G6)", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await account(context, { projects: [floss()] });
+  await page.goto("/en/threads");
+  await openColour(page);
+  const lines = async (panel: ReturnType<Page["locator"]>) => {
+    const b = (await panel.boundingBox())!;
+    const shot = await page.screenshot({ clip: { x: Math.round(b.x + b.width / 2), y: Math.round(b.y), width: 1, height: 9 } });
+    return page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const c = document.createElement("canvas"), g = c.getContext("2d")!, k = img.height / 9;
+      [c.width, c.height] = [img.width, img.height];
+      g.drawImage(img, 0, 0);
+      const at = (y: number) => [...g.getImageData(0, Math.floor(y * k), 1, 1).data].slice(0, 3).join();
+      return at(0) !== at(8);
+    }, `data:image/png;base64,${shot.toString("base64")}`);
+  };
+  expect(await lines(page.locator("aside", { has: page.getByTestId("thread-brands") })), "on the left").toBe(true);
+  expect(await lines(page.locator("main > aside").last()), "on the right").toBe(true);
+});

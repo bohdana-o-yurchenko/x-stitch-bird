@@ -306,8 +306,8 @@
   --shadow-lift: 0 0 0 1px var(--mid), 0 18px 26px -14px var(--sh2); /* a picture under the mouse */
   --shadow-float: 0 0 0 1px var(--soft), 0 2px 4px var(--sh), 0 16px 32px -14px var(--sh2); /* menus, pop-ups, toasts, a row being moved */
   --shadow-dialog: 0 0 0 1px var(--mid), 0 4px 10px var(--sh), 0 28px 60px -18px var(--sh2); /* dialogs, sheets */
-  --shadow-panel: 0 0 0 1px var(--soft), 10px 0 26px -18px var(--sh2); /* the side panel on the left */
-  --shadow-panel-right: 0 0 0 1px var(--soft), -10px 0 26px -18px var(--sh2);
+  --shadow-panel: inset -1px 1px 0 0 var(--soft), 10px 0 26px -18px var(--sh2); /* the side panel on the left */
+  --shadow-panel-right: inset 1px 1px 0 0 var(--soft), -10px 0 26px -18px var(--sh2);
 
   /* the page's one gradient, round the logo: every page but the editor */
   --page-ground: radial-gradient(1080px 300px at 0 0, color-mix(in oklab, var(--p-deep) 100%, transparent) 0%, color-mix(in oklab, var(--p-deep) 95%, transparent) 22%, color-mix(in oklab, var(--p-deep) 78%, transparent) 38%, color-mix(in oklab, var(--p-deep) 52%, transparent) 52%, color-mix(in oklab, var(--p-deep) 27%, transparent) 66%, color-mix(in oklab, var(--p-deep) 10%, transparent) 80%, color-mix(in oklab, var(--p-deep) 2.5%, transparent) 91%, transparent), radial-gradient(680px 1080px at 0 0, color-mix(in oklab, var(--p-deep) 92%, transparent) 0%, color-mix(in oklab, var(--p-deep) 87.4%, transparent) 22%, color-mix(in oklab, var(--p-deep) 71.8%, transparent) 38%, color-mix(in oklab, var(--p-deep) 47.8%, transparent) 52%, color-mix(in oklab, var(--p-deep) 24.8%, transparent) 66%, color-mix(in oklab, var(--p-deep) 9.2%, transparent) 80%, color-mix(in oklab, var(--p-deep) 2.3%, transparent) 91%, transparent), var(--bg);
