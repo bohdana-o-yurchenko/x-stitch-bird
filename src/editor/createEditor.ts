@@ -23,7 +23,7 @@ import { chartFontFamily, usableSymbols } from "@/platform/fontProbe";
 import { chartDuration, chromeColours } from "@/platform/themeColours";
 import { createFromImage, saveToLibrary } from "./actions/importExport";
 import type { StartIntent } from "./startRequest";
-import { demoPattern, emptyPattern, loadPattern, replaceDoc } from "./actions/pattern";
+import { emptyPattern, loadPattern, replaceDoc, startDesign } from "./actions/pattern";
 import { Autosave } from "./autosave";
 import { CommandRegistry } from "./commands/registry";
 import { syncPresets } from "./presetsLibrary";
@@ -225,10 +225,10 @@ export class Editor {
 
   /**
    * The pattern worked on last (the draft) — else the demo, or nothing when something new is being started (from a
-   * PDF, a picture, a file, blank), which starts from nothing, not from the demo's heart.
+   * PDF, a picture, a file, blank), which starts from nothing, not from the start design.
    */
   private showDraft(pattern: Pattern | null, starting: boolean) {
-    loadPattern(this, pattern ?? (starting ? emptyPattern() : demoPattern(this.state.symbols)));
+    loadPattern(this, pattern ?? (starting ? emptyPattern() : startDesign(this)));
     // a restored draft is saved to the library once it's edited; the demo (or the empty start) not even drafted till then
     if (pattern) this.autosave.markSaved();
     else this.autosave.untouched();
@@ -394,7 +394,7 @@ export class Editor {
     await this.persistence.pictures?.settle();
     const gone = await forgetAccountHere(this.persistence);
     if (!gone.includes(this.doc.id)) return;
-    loadPattern(this, demoPattern(this.state.symbols));
+    loadPattern(this, startDesign(this));
     this.autosave.untouched();
   }
 

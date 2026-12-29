@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, type BrowserContext, type Locator, type Page } from "@playwright/test";
+import { ALL_SYMBOLS } from "../../src/core/symbols/symbols";
+import { chickadeePattern } from "../../src/ui/landing/chickadee";
 
 /**
  * The editor as the page exposes it (`window.__xbird`, set in ui/EditorApp.tsx) — typed loosely, for what tests reach
@@ -26,10 +28,41 @@ export const fixture = (name: string) => resolve(process.cwd(), "tests/fixtures"
 export const fixtureText = (name: string) => readFileSync(fixture(name), "utf8");
 export const fixtureDataUrl = (name: string) => `data:image/png;base64,${readFileSync(fixture(name)).toString("base64")}`;
 
-/** Fresh browser storage, editor loaded with the demo pattern (guide and feature tips already seen unless `firstVisit`). */
+/**
+ * The great tit (60 × 60) where the editor would show the start design: the tests' cells, counts and colours are its.
+ * The real start design has a test of its own (startDesign.spec.ts). On every page this tab loads from now on.
+ */
+async function startWithChickadee(page: Page) {
+  const { layers, ...rest } = chickadeePattern(ALL_SYMBOLS);
+  const chart = { stitches: [...layers.stitches], beads: [...layers.beads], segments: layers.segments };
+  await page.addInitScript(([doc, { stitches, beads, segments }]) => {
+    type Doc = { id: string; w: number; h: number; key: ({ src: string } | null)[] };
+    type Store = { setState(s: { doc?: Doc }, ...more: unknown[]): void };
+    const chickadee = (id: string) => structuredClone({
+      ...doc, id, layers: { stitches: Uint16Array.from(stitches), beads: Uint16Array.from(beads), partials: new Map(), segments, knots: [], ambiguous: new Set(), specials: [] },
+    });
+    const isStart = (d?: Doc) => d?.w === 112 && d.h === 126 && d.key.some((e) => e?.src === "combo:eye");
+    let ed: { store: Store } | undefined;
+    // the hook is set before the editor starts up: whatever start design it puts in from then on is the great tit
+    Object.defineProperty(window, "__xbird", {
+      configurable: true,
+      get: () => ed,
+      set: (made: { store: Store }) => {
+        if (made !== ed) {
+          const set = made.store.setState;
+          made.store.setState = (s, ...more) => set(isStart(s?.doc) ? { ...s, doc: chickadee(s.doc!.id) as unknown as Doc } : s, ...more);
+        }
+        ed = made;
+      },
+    });
+  }, [rest, chart] as const);
+}
+
+/** Fresh browser storage, editor loaded with the great tit (guide and feature tips already seen unless `firstVisit`); `startDesign`: with the real start design. */
 const APP_VERSION = (JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8")) as { version: string }).version;
 
-export async function openEditor(page: Page, locale = "en", o: { firstVisit?: boolean } = {}) {
+export async function openEditor(page: Page, locale = "en", o: { firstVisit?: boolean; startDesign?: boolean } = {}) {
+  if (!o.startDesign) await startWithChickadee(page);
   await page.goto(`/${locale}/editor`);
   // started up before storage is cleared: a page still starting would take the clearing for a first visit, open the
   // guide and mark it seen — and the page after the reload wouldn't show it

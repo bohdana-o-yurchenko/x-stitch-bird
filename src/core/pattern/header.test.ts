@@ -16,7 +16,7 @@ import type { Pattern } from "./types";
  */
 
 const FIXTURES: [string, () => Pattern][] = [
-  ["demo", () => demoPattern(ALL_SYMBOLS)],
+  ["demo", () => demoPattern(ALL_SYMBOLS, "Stork")],
   ["1.json", () => parsePattern(fixtureJson("1.json"), ALL_SYMBOLS).pattern],
   ["1.oxs", () => importOxs(fixtureText("1.oxs"), ALL_SYMBOLS).pattern],
   ["xbird-v1", () => parsePattern(fixtureJson("xbird-v1.xbird"), ALL_SYMBOLS).pattern],

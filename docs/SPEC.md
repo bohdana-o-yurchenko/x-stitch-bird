@@ -731,7 +731,7 @@ edit loses nothing.
    and an unused DMC 3865 entry.
 3. Set up canvas observer, fit, select pencil.
 
-*New app — the demo is a chickadee (2026-11-23):* see §15.53. The old app's heart stays in `index.html`.
+*New app — the demo is a great tit (2026-11-23), then a stork (2026-12-29):* see §15.53. The old app's heart stays in `index.html`.
 
 *New app — automatic saving:* the open pattern is written as a draft 0.6 s after each change (as before), and into
 the saved patterns — and the account, signed in — **5 s after editing stops, at least every 30 s** while it goes on
@@ -2489,7 +2489,7 @@ to name. Its colours belong to one project only.
   to the check page, §15.51) — in the bar (short labels on phones: *Editor*, *Test .oxs*), under the heading, and again at
   the end.
 - **Layout** (`src/ui/landing/`): the bar (logo, languages, the two ways in); a big heading, one line on what the app
-  is, the two big buttons, "Nothing to install · No sign-up needed"; the demo pattern in a small copy of the editor.
+  is, the two big buttons, "Nothing to install · No sign-up needed"; the great tit in a small copy of the editor.
   Then nine features, a heading, two lines and a picture each, text and picture swapping sides: nothing to install,
   references, straighten and the edit-image button, Autofill, built-in floss and bead brands and your own, chart
   checks, versions, files in and out, and *Not sure your app reads .oxs? Check it*. Then the buttons again and the
@@ -2504,15 +2504,17 @@ to name. Its colours belong to one project only.
   editor's old links `/uk?open=…`, `/uk?new=1`, `/uk?new=pdf` go on to the editor, keeping the query. The installed app
   starts at `/<locale>/editor` (manifest `start_url` and the *New pattern* shortcut); one installed earlier, still
   opening on `/<locale>`, is sent on by a line of script when it runs standalone.
-- **The demo pattern** (`src/core/pattern/demo.ts`, what a first visit opens) is the picture in the hero, drawn from
-  the pattern itself; the other pictures use its bird. A great tit (синичка, the bird of the app's icon) on a branch,
-  in a frame, 60 × 60, 13 entries — so its key opens grouped, with search (10 entries and more):
-  - the bird in full crosses: DMC 939 cap, B5200 cheek, 798 back (also the frame's ring), 820 wing and tail,
-    972 breast, 3799 beak; its eye is floss + bead (939 + MH 00479), as are the frame's four corners;
-  - the branch is a blend (433 + 801), leaves are half crosses (DMC 989), berries are beads (MH 00968);
-  - the legs are backstitch (DMC 3799); gold beads (MH 02011) ring the frame; a line of **Kreinik 002 Gold**
-    backstitch runs inside it. Kreinik is a thread of the pattern's own (`DEMO_KREINIK`): like an organizer colour it
-    stays in the pattern and never joins a signed-in account's threads (`editor/threads/inventory.ts`).
+- **The start design** (`src/core/pattern/demo.ts`, its chart `stork.ts`; since 2026-12-29) is what a first visit opens:
+  "Лелека" ("Stork" in English), the stork by a lake with a heart on a thread in its beak, 112 × 126, 11 entries. It has
+  every kind of stitch: full crosses (DMC 310, 321, 3846), half crosses (3846, the water's lower rows), a blend (739 +
+  3821, the sun), ¾ and ¼ stitches (the sun's edge) and petite ones (the reeds' tips), backstitch (310 the leaves, 321
+  the thread), French knots (310, the reeds), beads (MH 02097, drops), floss + bead (310 + MH 02014, the eye) and a
+  special stitch (the Rhodes heart, 321). A design begun from an earlier start design stays what it is.
+- **The great tit** (`src/ui/landing/chickadee.ts`), the start design till then, is still the picture in the hero, and
+  the other pictures use its bird; the e2e tests open the editor on it (`openEditor`). A синичка on a branch, in a
+  frame, 60 × 60, 13 entries. Its **Kreinik 002 Gold** (`DEMO_KREINIK`) is a thread of the pattern's own: in the designs
+  begun from it, like an organizer colour, it stays in the pattern and never joins a signed-in account's threads
+  (`editor/threads/inventory.ts`).
 - **Links into the editor** use `EDITOR` (`src/i18n/navigation.ts`): My patterns (Continue, Open, New), Account,
   Does your app read it?, privacy and support's *back*, and signed-out visits to signed-in pages (§15.39).
 

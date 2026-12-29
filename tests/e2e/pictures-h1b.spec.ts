@@ -5,7 +5,7 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { serializePattern } from "../../src/core/formats/json/serialize";
-import { demoPattern } from "../../src/core/pattern/demo";
+import { chickadeePattern } from "../../src/ui/landing/chickadee";
 import { editorState, fixture, openEditor } from "./helpers";
 
 test.skip(!process.env.REDESIGN_PICTURES, "pictures are taken on request");
@@ -42,7 +42,7 @@ const DIALOGS: Record<string, string> = {
   "pattern-keeper": `{ type: "patternKeeper", issues: [{ kind: "half", count: 10 }, { kind: "partial", count: 4 }, { kind: "blend", count: 36 }, { kind: "combo", count: 3 }, { kind: "bead", count: 45 }, { kind: "back", count: 6 }, { kind: "knot", count: 2 }] }`,
   "text-fallback": `{ type: "textFallback", ext: "oxs", text: '<?xml version="1.0" encoding="UTF-8"?>\\n<chart>\\n  <format comments01="Designed to allow interchange…"/>\\n  <properties oxsversion="1.0" chartheight="126" chartwidth="112"/>\\n  <palette>' }`,
   "large-photo": `{ type: "largePhoto", w: 12000, h: 9000, answer: () => {} }`,
-  conflict: `{ type: "liveConflict", theirs: { rev: 2, updatedAt: Date.now() - 1800000, doc: ${JSON.stringify(serializePattern(demoPattern(["●", "■", "▲", "◆", "★", "○", "□", "△", "◇", "☆"])))} }, mineAt: Date.now() }`,
+  conflict: `{ type: "liveConflict", theirs: { rev: 2, updatedAt: Date.now() - 1800000, doc: ${JSON.stringify(serializePattern(chickadeePattern(["●", "■", "▲", "◆", "★", "○", "□", "△", "◇", "☆"])))} }, mineAt: Date.now() }`,
 };
 
 for (const width of [1440, 720])
