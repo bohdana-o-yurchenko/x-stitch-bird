@@ -186,8 +186,8 @@ export function step(item: ThreadStash | BeadStash, s: StashStep, n = 1, e?: Of)
 }
 
 /**
- * An amount set to exactly `n`, as the steps that make it (relative, so another device's change meanwhile still counts)
- * and the entry after them. `whole`: n skeins (packs; grams of beads sold by weight) and nothing loose. `part`: n metres
+ * An amount set to exactly `n`: the steps that make it, and the entry after them (which is what is kept: that number, whatever
+ * another device did meanwhile). `whole`: n skeins (packs; grams of beads sold by weight) and nothing loose. `part`: n metres
  * (beads) beside the wholes there are — never opening one. No steps: it's that already.
  */
 export function exactly(item: ThreadStash | BeadStash, part: "whole" | "part", n: number, e?: Of): { steps: [StashStep, number][]; item: ThreadStash | BeadStash } {

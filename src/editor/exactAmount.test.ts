@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { StashItem } from "@/core/stash/stash";
+import { exactly, type BeadStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
 
 vi.mock("@/persistence", () => ({ account: { signedIn: true }, accountPictureApi: {} }));
 vi.mock("@/persistence/blobs", () => ({ imageId: async () => "img:x" }));
@@ -8,12 +8,18 @@ vi.mock("@/platform/images", () => ({}));
 const { memoryServer } = await import("../../tests/support/memoryAccount");
 const { accountSync } = await import("./sync/account");
 const { stashStore } = await import("./stash");
-const { setExactly } = await import("./orders");
+const { snapshot } = await import("./projects");
 const sync = async () => {
   for (let i = 0; i < 3; i++) await accountSync.get().engine!.sync();
 };
 const id = "stash:dmc:310", dmc = { brand: "DMC" };
 const now = () => stashStore.get().items!.get(id) as Extract<StashItem, { what: "thread" }>;
+
+/** An amount slid to or typed, as the row does it (ui/stash/useStockRows): the entry put whole, and its Undo. */
+async function setExactly(item: ThreadStash | BeadStash, part: "whole" | "part", n: number, e: typeof dmc) {
+  const undo = snapshot({ stash: [item.id] });
+  return (await stashStore.put(exactly(item, part, n, e).item)) ? undo : null;
+}
 
 describe("a colour's stash set to exactly so much (redesign L6)", () => {
   it("skeins alone, then the metres beside them; Undo goes back to what was; on the account as here", async () => {
@@ -42,7 +48,7 @@ describe("a colour's stash set to exactly so much (redesign L6)", () => {
     expect(stashStore.get().items!.has("stash:dmc:321")).toBe(false);
   });
 
-  it("two devices at once: relative as every step — the skein the other one took stays taken", async () => {
+  it("two devices at once: it is that number, whatever the other one did (redesign 4b, B7)", async () => {
     await stashStore.put({ id, what: "thread", ref: "dmc:310", skeins: 3, metres: 0 });
     await sync();
     // the other device takes one of the three; here, not knowing it yet, it's set to five
@@ -51,6 +57,6 @@ describe("a colour's stash set to exactly so much (redesign L6)", () => {
     await setExactly(now(), "whole", 5, dmc);
     expect(now()).toMatchObject({ skeins: 5 });
     await sync();
-    expect([now().skeins, memoryServer.items("stash").get(id)]).toMatchObject([4, { skeins: 4 }]);
+    expect([now().skeins, memoryServer.items("stash").get(id)]).toMatchObject([5, { skeins: 5 }]);
   });
 });

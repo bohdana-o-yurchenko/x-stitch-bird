@@ -103,17 +103,6 @@ export async function getColour(how: "order" | "buy", ref: string, kind: "thread
   );
 }
 
-/**
- * A colour's stash set to exactly `n` skeins (packs, grams), or metres (beads) beside them — `exactly`. Several steps are
- * written together, and go back together. Null: not saved, or it's that already.
- */
-export async function setExactly(item: ThreadStash | BeadStash, part: "whole" | "part", n: number, e: Partial<Pick<ColorEntry, "brand" | "pack">>): Promise<Undo | null> {
-  const { steps } = exactly(item, part, n, e);
-  if (!steps.length) return null;
-  const undo = snapshot({ stash: [item.id] }), of = ofEntry(item), look = { brand: e.brand, ...(e.pack !== undefined ? { pack: e.pack } : {}) };
-  return (await stashStore.applyMany(steps.map(([s, by]) => ({ id: item.id, change: "stash.step", args: [of, s, by, look] })))) ? undo : null;
-}
-
 // ——— the shopping list by hand (BACKLOG B61) ———
 
 /** A colour put on the list (or its amount changed). */

@@ -9,7 +9,7 @@ import { skeinMetres } from "@/core/calculator/skeins";
 import type { Amount, AmountKind } from "@/core/stash/amount";
 import { amountParts, beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, exactly, FABRIC_CUTS, newPieceId, SCRAP_BEADS, stepsFor, canTake, type BeadStash, type FabricStash, type StashItem, type StashStep, type ThreadStash } from "@/core/stash/stash";
 import { WANT_STEP, wantId, wantUnitOf, type Want } from "@/core/stash/wants";
-import { setExactly, takeOut, unwant, wantColour, wantFabric } from "@/editor/orders";
+import { takeOut, unwant, wantColour, wantFabric } from "@/editor/orders";
 import { snapshot } from "@/editor/projects";
 import { stashStore } from "@/editor/stash";
 import { record } from "@/editor/stashSitting";
@@ -49,7 +49,7 @@ export interface ColourLine {
     pack?: number;
     metres?: number;
     ink: string;
-    onSet: (a: Amount, typed?: boolean) => void;
+    onSet: (a: Amount) => void;
     /** A skein (a pack, 5 g); `small`: a metre, a bead, 30 beads. */
     onStep: (by: 1 | -1, small: boolean) => void;
   };
@@ -58,15 +58,6 @@ export interface ColourLine {
 /** Whole skeins (packs, grams) and what is loose beside them (leftovers counted among loose beads). */
 const amountOf = (item: ThreadStash | BeadStash, kind: AmountKind): Amount =>
   item.what === "thread" ? { whole: item.skeins, part: item.metres } : { whole: kind === "gram" ? (item.grams ?? 0) : item.packs, part: item.loose + item.scraps * SCRAP_BEADS };
-
-/** Skeins (packs, grams) and what is loose beside them set together: one write, one Undo. */
-async function setBoth(item: ThreadStash | BeadStash, to: Amount, e: Pick<ColorEntry, "brand" | "pack">) {
-  const first = exactly(item, "whole", to.whole, e), steps = [...first.steps, ...exactly(first.item, "part", to.part, e).steps];
-  const undo = snapshot({ stash: [item.id] });
-  const of = { what: item.what, ref: item.ref, ...(item.what === "bead" && item.size ? { size: item.size } : {}) };
-  const look = { brand: e.brand, ...(e.pack !== undefined ? { pack: e.pack } : {}) };
-  return (await stashStore.applyMany(steps.map(([k, by]) => ({ id: item.id, change: "stash.step" as const, args: [of, k, by, look] })))) ? undo : null;
-}
 
 export function useColourStockRow({ entry, kind, items, stock, want }: { entry: ColorEntry; kind: "thread" | "bead"; items: readonly StashItem[]; stock: Stock; want: Want | undefined }) {
   const t = useTranslations("stash");
@@ -88,7 +79,7 @@ export function useColourStockRow({ entry, kind, items, stock, want }: { entry: 
     };
     const order = stepsFor(item, entry), size = item.what === "bead" && item.size && list.length > 1 ? item.size : "";
     const amount = amountOf(item, knobKind);
-    const onSet = (to: Amount, typed = false) => {
+    const onSet = (to: Amount) => {
       if (to.whole === amount.whole && to.part === amount.part) return;
       // the wholes first (nothing loose), then what is loose beside them; both at once is one change with one Undo
       const parts: ["whole" | "part", number][] = to.whole === amount.whole ? [["part", to.part]] : !to.part ? [["whole", to.whole]] : [["whole", to.whole], ["part", to.part]];
@@ -96,12 +87,12 @@ export function useColourStockRow({ entry, kind, items, stock, want }: { entry: 
       for (const [part, n] of parts) after = exactly(after, part, n, e).item;
       const what = (size && `${size}: `) + inWords(after);
       record(item.id, stored);
-      // typed: that number whatever another device did meanwhile, which is then said as a conflict (B2); slid: as steps, both count
+      // that number, slid to or typed, whatever another device did meanwhile, which is then said as a conflict (B2, 4b B7)
       const put = async () => {
         const undo = snapshot({ stash: [item.id] });
         return (await stashStore.put(after)) ? undo : null;
       };
-      void run(() => (typed ? put() : parts.length === 1 ? setExactly(item, parts[0]![0], parts[0]![1], e) : setBoth(item, to, e)), () => t("exactToast", { colour: label, what }));
+      void run(put, () => t("exactToast", { colour: label, what }));
     };
     const onStep = (by: 1 | -1, small: boolean) => {
       const k: StashStep = knobKind === "thread" ? (small ? "metre" : "skein") : !small ? (weighed ? "grams5" : "pack") : knobKind === "bead" && beadUnit(e) === "piece" ? "piece" : "scrap";

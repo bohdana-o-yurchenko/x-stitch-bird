@@ -285,3 +285,15 @@ test("the stash can't be reached: said with Try again, not as an empty stash", a
   await page.getByTestId("stash-failed").locator("..").getByTestId("retry").click();
   await expect(page.getByTestId("thread-list").getByTestId("row-amount").first()).toBeVisible();
 });
+
+test("an amount slid to is that number, whatever another device did meanwhile (redesign 4b, B7)", async ({ page, context }) => {
+  const server = await stashView(page, context, [skein("310", 3)]);
+  await expect(amountOf(page, "dmc:310")).toContainText("3 skeins");
+  // the other device has just made it 5; here it isn't known yet
+  const rev = [...server.rows.values()].find((r) => r.id === "stash:dmc:310")!.rev;
+  server.push("stash", "stash:dmc:310", skein("310", 5) as never, rev, ["other:1"], "other");
+  await slide(page, "dmc:310", "up", /^4$/);
+  await expect.poll(() => [...server.rows.values()].find((r) => r.id === "stash:dmc:310")!.rev).toBeGreaterThan(rev + 1);
+  expect(inStash(server, "310")).toEqual([4, 0]);
+  await expect(amountOf(page, "dmc:310")).toContainText("4 skeins");
+});
