@@ -140,6 +140,22 @@ test("New ▸ From a PDF chart… says first what it is; this app's PDF comes ba
   await expect(unreadable).toHaveCount(0);
 });
 
+test("a PDF that can't be read offers the two ways on as rows, as a dropped PDF does: behind the chart, a floating window (ED49)", async ({ page }) => {
+  const unreadable = page.getByTestId("pdf-unreadable"), ways = unreadable.getByTestId("unreadable-choices").getByRole("button");
+  await readPdfChart(page, "pages.pdf");
+  await expect(page.getByRole("dialog", { name: "No design could be read" })).toBeVisible();
+  await expect(ways).toHaveText([/^Image behind the chart/, /^Floating photo window/]);
+  await ways.nth(0).click();
+  await expect(unreadable).toHaveCount(0);
+  await expect(page.getByTestId("pdf-pages").getByRole("option")).toHaveCount(3);
+  await expect(page.getByRole("button", { name: "Line up page 1" })).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+  await readPdfChart(page, "pages.pdf");
+  await ways.nth(1).click();
+  await expect(unreadable).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Show page 1" })).toBeVisible();
+});
+
 test("New ▸ From a PDF chart… reads another app's chart: nothing to settle — \"Pattern read\", then the pattern with the PDF behind it, lined up (SPEC §15.47, §15.48)", async ({ page }) => {
   await readPdfChart(page, "other-app-chart.pdf");
   await expect(page.getByTestId("pdf-chart-summary")).toHaveText("Snowy Owl: W 30 × H 20 stitches, 3 colours, 2 backstitch lines.");
