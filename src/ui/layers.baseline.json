@@ -43,7 +43,7 @@
   "dialogs/PdfPageView.tsx": 1,
   "dialogs/PrintView.tsx": 1,
   "dialogs/key-entry/KeyOpts.tsx": 1,
-  "dialogs/pdf-chart/KeyStep.tsx": 2,
+  "dialogs/pdf-chart/KeyStep.tsx": 1,
   "dialogs/pdf-chart/ThreadSearch.tsx": 1,
   "projects/NewProjectDialog.tsx": 1,
   "readerCheck/CheckChart.tsx": 1,

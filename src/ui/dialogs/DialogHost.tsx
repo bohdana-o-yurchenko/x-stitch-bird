@@ -49,7 +49,7 @@ export function DialogHost() {
     case "pdfPage": return <PdfPageDialog source={d.source} pages={d.pages} name={d.name} to={d.to} answer={d.answer} onClose={close} />;
     case "pdfChart": return <PdfChartDialog file={d.file} content={d.content} read={d.read} onClose={close} />;
     case "pdfPatternIntro": return <PdfPatternIntroDialog onClose={close} />;
-    case "pdfUnreadable": return <PdfUnreadableDialog name={d.name} onClose={close} />;
+    case "pdfUnreadable": return <PdfUnreadableDialog file={d.file} onClose={close} />;
     case "fileChoice": return <FileChoiceDialog onClose={close} />;
     case "samePattern": return <SamePatternDialog name={d.name} age={d.age} answer={d.answer} onClose={close} />;
     case "unmatchedColours": return <UnmatchedColoursDialog count={d.count} answer={d.answer} onClose={close} />;

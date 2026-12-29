@@ -1,8 +1,9 @@
 /* A PDF read beside a key being set up (SPEC §15.48). */
 .viewer {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
   min-height: 0;
 }
 .bar {
@@ -14,17 +15,22 @@
   flex: 1;
 }
 .scroller {
-  height: min(60vh, 640px);
+  /* the dotted ground a page lies on (the canvas's .cloth0) */
+  border-radius: var(--radius-ground);
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent) 0.9px, transparent 1.2px) 0 0 / 7px 7px var(--cloth);
+  position: relative;
+  flex: 1;
+  min-height: 0;
   overflow: auto;
-  background: var(--stage);
-  border: 1px solid var(--line2);
-  border-radius: 6px;
+  padding: var(--space-5);
 }
 .sheet {
   position: relative;
+  margin: 0 auto;
   background: #fff;
   display: grid;
   place-items: center;
+  box-shadow: var(--shadow-float);
 }
 .sheet img {
   position: absolute;
@@ -37,7 +43,7 @@
   position: absolute;
   border: 2px solid var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   pointer-events: none;
 }
 

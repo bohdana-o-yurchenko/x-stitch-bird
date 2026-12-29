@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { PkReport } from "@/core/formats/pdf/patternKeeper";
 import { Modal, ui } from "../../common/widgets";
-import { TextArea } from "../../kit";
-import { usePatternKeeperExport, usePickPdfPattern, useTextFallback } from "./useSimpleDialogs";
+import { Choices, TextArea } from "../../kit";
+import { useDropChoice, usePatternKeeperExport, usePickPdfPattern, useTextFallback } from "./useSimpleDialogs";
 
 /* What is said around PDFs and files that couldn't be saved: the two PDF chart notes, the text to copy, Pattern Keeper's. */
 
@@ -37,15 +37,19 @@ export function PdfPatternIntro({ onClose, onPick }: Close & { onPick: () => voi
   );
 }
 
-/** No pattern could be read from the PDF: the way to trace it instead. */
-export function PdfUnreadableDialog({ name, onClose }: Close & { name: string }) {
+/** No pattern could be read from the PDF: the two ways to trace it instead, as rows, as a dropped PDF has them (ED49). */
+export function PdfUnreadableDialog({ file, onClose }: Close & { file: File }) {
   const t = useTranslations("dialogs");
-  const b = (c: ReactNode) => <b>{c}</b>;
+  const { go } = useDropChoice(file, onClose);
   return (
-    <Modal icon="file" title={t("pdfUnreadableTitle")} help="import#pdf-scan" onClose={onClose} buttons={[{ label: t("ok"), primary: true }]}>
+    <Modal icon="file" title={t("pdfUnreadableTitle")} help="import#pdf-scan" onClose={onClose} buttons={[{ label: t("cancel") }]}>
       <div data-testid="pdf-unreadable">
-        <p>{t("pdfUnreadableWhy", { name })}</p>
-        <p>{t.rich("pdfPatternElse", { b })}</p>
+        <p>{t("pdfUnreadableWhy", { name: file.name })}</p>
+        <Choices label={t("pdfUnreadableTitle")} testId="unreadable-choices" items={[
+          { key: "behind", icon: "layers", title: t("putBehind"), hint: t("putBehindHint"), testId: "drop-behind", onClick: go("underlay.open") },
+          { key: "reference", icon: "image", title: t("openAsReference"), hint: t("openAsReferenceHint"), testId: "drop-reference", onClick: go("reference.open") },
+        ]} />
+        <p className={ui.hint}>{t("pdfUnreadableNext")}</p>
       </div>
     </Modal>
   );

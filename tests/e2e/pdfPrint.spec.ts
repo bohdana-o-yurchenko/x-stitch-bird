@@ -135,7 +135,7 @@ test("New ▸ From a PDF chart… says first what it is; this app's PDF comes ba
   await pick(fixture("pages.pdf"));
   const unreadable = page.getByTestId("pdf-unreadable");
   await expect(unreadable).toContainText("“pages.pdf” has no chart this app can read");
-  await expect(unreadable).toContainText("floating window");
+  await expect(unreadable).toContainText("Floating photo window");
   await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
   await expect(unreadable).toHaveCount(0);
 });
@@ -194,7 +194,7 @@ test("a chart with things to settle: the grids (not the size stated), faded cell
   await expect(key.getByTestId("pdf-viewer-page")).toHaveValue("2");
   await expect(key.getByTestId("pdf-viewer-mark")).toBeVisible();
   await expect(key.getByTestId("pdf-viewer-zoom")).toHaveText("200%");
-  await key.getByRole("tab", { name: "Chart" }).click();
+  await key.getByRole("tab", { name: "Design" }).click();
   await expect(key.getByTestId("pdf-chart-preview")).toBeVisible();
   await key.getByRole("tab", { name: "PDF" }).click();
   await expect(key.getByTestId("pdf-chart-row")).toHaveCount(3);
@@ -245,7 +245,7 @@ test("the key: the PDF stays where it's put — another symbol picked, the Chart
   // put elsewhere, then the Chart tab and back: where it was left
   await pageNo.selectOption("0");
   await key.getByRole("button", { name: "Fit width" }).click();
-  await key.getByRole("tab", { name: "Chart" }).click();
+  await key.getByRole("tab", { name: "Design" }).click();
   await expect(key.getByTestId("pdf-chart-preview")).toBeVisible();
   await key.getByRole("tab", { name: "PDF" }).click();
   await expect(pageNo).toHaveValue("0");

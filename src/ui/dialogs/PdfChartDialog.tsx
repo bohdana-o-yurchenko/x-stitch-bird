@@ -6,7 +6,7 @@ import { Modal, ui } from "../common/widgets";
 import { Check } from "../kit";
 import { FadedStep } from "./pdf-chart/FadedStep";
 import { GridsStep } from "./pdf-chart/GridsStep";
-import { KeyStep } from "./pdf-chart/KeyStep";
+import { KeyStep, keyModalClass } from "./pdf-chart/KeyStep";
 import { usePdfChart, type PdfChartProps } from "./pdf-chart/usePdfChart";
 
 /*
@@ -30,7 +30,7 @@ export function PdfChartDialog(props: PdfChartProps) {
       : [...back, { label: t("cancel") }, { label: t("next"), primary: true, disabled: reading || (step === "key" ? !settled : !read.symbols.length), onClick: () => (next(), false as const) }];
 
   return (
-    <Modal wide full={step === "key"} icon={STEP_SIGN[step]} title={t(`title_${step}`)} help={step === "key" ? "import#pdf-key" : "import#pdf-chart"} onClose={onClose} buttons={buttons}>
+    <Modal wide={step === "grids"} max={step === "key"} className={step === "key" ? keyModalClass : undefined} icon={STEP_SIGN[step]} title={t(`title_${step}`)} help={step === "key" ? "import#pdf-key" : "import#pdf-chart"} onClose={onClose} buttons={buttons}>
       <div data-testid={`pdf-chart-${step}`}>
         {step === "grids" && <GridsStep file={file} content={content} read={read} use={use} setUse={setUse} />}
         {step === "faded" && <FadedStep count={fadedCount(read)} fadedEmpty={fadedEmpty} setFadedEmpty={setFadedEmpty} />}
