@@ -87,6 +87,8 @@
   left: 0;
   display: grid;
   grid-auto-rows: 1.2em;
+  /* not a button's middle: the shorter word begins where the name ends too */
+  text-align: left;
   transition: transform var(--dur-base) var(--ease-out);
 }
 .words em {

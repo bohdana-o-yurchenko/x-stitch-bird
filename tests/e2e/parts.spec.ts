@@ -1575,6 +1575,15 @@ test.describe("PageBar", () => {
     expect(page.url()).toBe(url);
     // the name is hidden: the sign alone
     await page.setViewportSize({ width: 1000, height: 900 });
+    // the other word, shorter, begins at the same place and is whole
+    const other = await bar.getByTestId("mode-design").evaluate((e) => {
+      const r = document.createRange();
+      r.selectNodeContents(e);
+      const at = r.getBoundingClientRect(), roll = e.closest("button")!.querySelector("span span")!.getBoundingClientRect();
+      return [Math.round(at.left - roll.left), Math.round(at.right - roll.right)];
+    });
+    expect(other[0]).toBe(0);
+    expect(other[1]).toBeLessThanOrEqual(0);
     await expect(bar.getByTestId("mode-design")).toBeHidden();
     expect(await sized(flip)).toEqual([34, 34]);
   });
