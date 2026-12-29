@@ -23,6 +23,12 @@ test.describe("the editor's pickers", () => {
     await expect(colours(page).first()).toHaveAttribute("data-id", "dmc:B5200");
     const all = await colours(page).count();
     const series = form.getByRole("combobox", { name: "All series" });
+    // Esc closes the list, not the form
+    await series.click();
+    await expect(series).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(series).toHaveAttribute("aria-expanded", "false");
+    await expect(form).toBeVisible();
     let third = "";
     await withOptions(series, async (all) => void (third = (await all.nth(2).textContent())!));
     await choose(series, { label: third });

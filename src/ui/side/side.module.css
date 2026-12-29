@@ -132,7 +132,7 @@
   flex: 1 1 auto;
   min-width: 0;
 }
-.keyTools > :has(> select) {
+.keyTools > :has(> [role="combobox"]) {
   flex: none;
   max-width: 120px;
 }

@@ -34,6 +34,24 @@ test("a menu", async ({ page }) => {
   }, [80, 100, 120, 160, 220, 320], clip, 3);
 });
 
+test("a dropdown: short, long, upwards, one chosen", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 760 });
+  await filmed(page);
+  await openParts(page, { part: "Select" });
+  const box = async (id: string, up = 0) => { const b = (await page.getByTestId(id).boundingBox())!; return { x: Math.max(0, b.x - 20), y: Math.max(0, b.y - 20 - up), width: 360, height: up ? up + 70 : 400 }; };
+  const short = await box("live-select"), long = await box("live-long");
+  await strip(page, "select-in", () => press(page.getByTestId("live-select")), IN, short);
+  await strip(page, "select-chosen", () => press(page.getByRole("option", { name: "Від світлих до темних" })), GONE, short);
+  await strip(page, "select-again", () => press(page.getByTestId("live-select")), IN, short);
+  await strip(page, "select-out", () => page.keyboard.press("Escape"), GONE, short);
+  await strip(page, "select-long-in", () => press(page.getByTestId("live-long")), IN, long);
+  await strip(page, "select-long-out", () => page.keyboard.press("Escape"), GONE, long);
+  await page.setViewportSize({ width: 1100, height: 440 });
+  await page.waitForTimeout(300);
+  const up = await box("live-long", 320);
+  await strip(page, "select-up-in", () => press(page.getByTestId("live-long")), IN, up);
+});
+
 test("the editor's panel", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 700 });
   await filmed(page);

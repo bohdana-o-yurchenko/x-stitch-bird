@@ -49,6 +49,8 @@ test("Bought: the row says it, goes out, the next one moves up; Undo brings it b
   const all = await moved(page);
   expect(all.filter((r) => r.still && r.text.includes("DMC 310")).length).toBeGreaterThan(0);
   expect(wentBy(all, /dmc:321/)).toEqual([Math.round(height)]);
+  // Undo before the lower row has gone up at all has nothing to bring back
+  await settled(rows.first());
   await forget(page);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(rows).toHaveCount(2);
@@ -179,7 +181,7 @@ test("Print: a chart's settings unfold; one moved up goes there over the other",
   const dialog = page.getByRole("dialog", { name: "Print" }), charts = dialog.getByTestId("print-charts");
   await expect(dialog.getByTestId("print-preview")).toBeVisible();
   if ((await charts.getByRole("listitem").count()) < 2) await dialog.getByRole("button", { name: "Add a chart" }).click();
-  const first = charts.getByRole("listitem").first(), head = first.locator("[aria-expanded]");
+  const first = charts.getByRole("listitem").first(), head = first.locator("[aria-expanded]:not([role=combobox])");
   await page.waitForTimeout(600);
   const open = (await head.getAttribute("aria-expanded")) === "true";
   expect(bySteps(await heights(page, "[data-testid=print-charts] > li", () => head.click()))).toBe(true);

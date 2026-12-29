@@ -11,7 +11,7 @@ import { useEditor, useEditorState } from "./hooks/editor";
 import { useTranslate } from "./i18n/labels";
 
 /** Typing in a field, or anywhere in a panel that owns the keyboard (the key entry form): no shortcuts. */
-const inField = (t: EventTarget | null) => t instanceof HTMLElement && (t.matches("input, select, textarea") || t.isContentEditable || !!t.closest("[data-no-shortcuts]"));
+const inField = (t: EventTarget | null) => t instanceof HTMLElement && (t.matches("input, textarea, [role=combobox]") || t.isContentEditable || !!t.closest("[data-no-shortcuts]"));
 
 /** A message with its Undo is up (a deleted reference window): Ctrl / ⌘ + Z is its own, not the chart's too. */
 const undoIsTheMessages = (e: KeyboardEvent) => (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && keyOf(e) === "z"

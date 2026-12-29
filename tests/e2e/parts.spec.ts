@@ -274,7 +274,7 @@ test.describe("TextField", () => {
     const part = await openPart(page, "TextField");
     const select = shown(part, "Select", "Normal");
     const at = (await frame(part, "Select").boundingBox())!;
-    expect(await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.tagName, [at.x + at.width - 14, at.y + at.height / 2])).toBe("SELECT");
+    expect(await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.tagName, [at.x + at.width - 14, at.y + at.height / 2])).toBe("BUTTON");
     await choose(select.getByRole("combobox"), "colour");
     await expectChosen(select.getByRole("combobox"), "colour");
     await shown(part, "Number", "Normal").getByText("ct").click();
@@ -2257,5 +2257,122 @@ test.describe("KeyForm", () => {
     await expect(cross.getByTestId("colour-line")).toHaveCount(2);
     await expect(cross.getByTestId("key-preview")).toContainText("DMC 310 + 321");
     await expect(part.locator('[data-state="Already in the key"]').getByRole("button", { name: "Все одно додати" })).toBeVisible();
+  });
+});
+
+test.describe("Select", () => {
+  const field = (part: Locator) => part.getByTestId("live-select");
+  const list = (page: Page) => page.getByRole("listbox");
+  const active = async (page: Page) => page.locator(`[id="${await field(page.locator("body")).getAttribute("aria-activedescendant")}"]`);
+
+  test("the list is ours: under the field, as wide at least, the chosen one tinted with ✓; a press on it or outside closes", async ({ page }) => {
+    const part = await openPart(page, "Select"), select = field(part);
+    await expect(select).toHaveAccessibleName("Порядок");
+    await select.click();
+    await expect(select).toHaveAttribute("aria-expanded", "true");
+    await settled(list(page));
+    const [f, l] = [(await select.boundingBox())!, (await list(page).boundingBox())!];
+    expect(l.y - (f.y + f.height)).toBeCloseTo(4, 0);
+    expect(l.width).toBeGreaterThanOrEqual(f.width - 1);
+    const chosen = page.getByRole("option", { selected: true });
+    await expect(chosen).toHaveText("За номером");
+    await expect(chosen.locator("svg")).toBeVisible();
+    expect(await chosen.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+    await page.getByRole("option", { name: "За кольором" }).click();
+    await expect(list(page)).toHaveCount(0);
+    await expect(select).toHaveText("За кольором");
+    await expect(select).toBeFocused();
+    await select.click();
+    await page.mouse.click(5, 5);
+    await expect(list(page)).toHaveCount(0);
+    await expect(select).toHaveText("За кольором");
+  });
+
+  test("the keyboard, as the browser's own: closed it changes in place, open it moves and Enter takes, Esc leaves it", async ({ page }) => {
+    const part = await openPart(page, "Select"), select = field(part);
+    await select.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(select).toHaveText("За назвою");
+    await page.keyboard.press("End");
+    await expect(select).toHaveText("Від світлих до темних");
+    await page.keyboard.press("Home");
+    await expect(select).toHaveText("За номером");
+    // the first letters
+    // (Playwright pastes what is not on its own keyboard: the event itself)
+    const letter = (key: string) => select.dispatchEvent("keydown", { key });
+    await letter("з");
+    await letter("а");
+    await page.keyboard.press("Space");
+    await letter("к");
+    await expect(select).toHaveText("За кольором");
+    await expect(list(page)).toHaveCount(0);
+    await page.waitForTimeout(700);
+    await page.keyboard.press("Enter");
+    await expect(list(page)).toBeVisible();
+    await expect(await active(page)).toHaveText("За кольором");
+    await page.keyboard.press("ArrowUp");
+    await expect(await active(page)).toHaveText("За назвою");
+    await expect(select).toHaveText("За кольором");
+    await page.keyboard.press("Escape");
+    await expect(list(page)).toHaveCount(0);
+    await expect(select).toHaveText("За кольором");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Home");
+    await page.keyboard.press("Enter");
+    await expect(select).toHaveText("За номером");
+    await expect(list(page)).toHaveCount(0);
+    // the space bar opens it and takes one, and letting it go does not open it again
+    await page.keyboard.press("Space");
+    await expect(list(page)).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Space");
+    await expect(select).toHaveText("За назвою");
+    await expect(list(page)).toHaveCount(0);
+    // Tab takes it and goes on
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("End");
+    await page.keyboard.press("Tab");
+    await expect(select).toHaveText("Від світлих до темних");
+    await expect(select).not.toBeFocused();
+  });
+
+  test("a long list shows nine and a half rows, opened at the chosen one; one that can't be chosen is passed over", async ({ page }) => {
+    const part = await openPart(page, "Select"), long = part.getByTestId("live-long");
+    await long.scrollIntoViewIfNeeded();
+    await long.click();
+    await settled(list(page));
+    expect((await sized(list(page)))[1]).toBeLessThanOrEqual(330);
+    expect(await list(page).evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+    await expect(page.getByRole("option", { selected: true })).toBeInViewport();
+    await page.keyboard.press("Escape");
+    const off = part.getByTestId("live-off");
+    await off.focus();
+    await page.keyboard.press("End");
+    await expect(off).toHaveText("Залишити найсвітліший колір невишитим");
+    await off.click();
+    await expect(page.getByRole("option", { name: "Прибрати фон" })).toBeDisabled();
+    await page.getByRole("option", { name: "Прибрати фон" }).click({ force: true });
+    await expect(list(page)).toBeVisible();
+  });
+
+  test("the field keeps its width whatever is chosen", async ({ page }) => {
+    const select = field(await openPart(page, "Select"));
+    const width = (await sized(select))[0];
+    await select.press("End");
+    expect((await sized(select))[0]).toBe(width);
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("a sheet with the field's name, rows of 48", async ({ page }) => {
+      const select = field(await openPart(page, "Select"));
+      await select.tap();
+      const sheet = page.getByRole("dialog", { name: "Порядок" });
+      await expect(sheet.getByRole("option", { selected: true })).toHaveText("За номером");
+      expect((await sized(sheet.getByRole("option").first()))[1]).toBe(48);
+      await sheet.getByRole("option", { name: "За назвою" }).tap();
+      await expect(sheet).toHaveCount(0);
+      await expect(select).toHaveText("За назвою");
+    });
   });
 });

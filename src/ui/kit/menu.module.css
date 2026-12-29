@@ -58,9 +58,17 @@
 .item > .tick {
   color: var(--accent);
 }
+/* one of several (a field that opens its choices): the chosen one is tinted and has ✓ */
+.one {
+  background: var(--sel);
+  font-weight: 600;
+}
 .item:hover:not(:disabled),
 .item[aria-expanded="true"] {
   background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.item.one:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 7%, var(--sel));
 }
 .item:active:not(:disabled) {
   background: color-mix(in srgb, var(--ink) 15%, transparent);

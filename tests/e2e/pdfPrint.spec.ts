@@ -262,7 +262,7 @@ test("the key: the PDF stays where it's put — another symbol picked, the Chart
   await key.getByTestId("pdf-chart-row").filter({ hasNotText: "Not read" }).first().getByRole("button").first().click();
   await expect(key.getByPlaceholder("Search colours")).toBeVisible();
   await expect(key.getByTestId("pdf-viewer-mark")).toBeVisible();
-  expect([await pageNo.inputValue(), await zoom.textContent(), await scroll()]).toEqual(["2", "200%", at]);
+  expect([await pageNo.getAttribute("data-value"), await zoom.textContent(), await scroll()]).toEqual(["2", "200%", at]);
   expect(await dialog.boundingBox()).toEqual(box);
   // put elsewhere, then the Chart tab and back: where it was left
   await choose(pageNo, "0");

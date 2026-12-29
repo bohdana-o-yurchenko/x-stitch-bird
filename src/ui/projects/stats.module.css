@@ -54,7 +54,7 @@
   font: var(--type-control);
   font-weight: 700;
 }
-.step > :has(> select) {
+.step > :has(> [role="combobox"]) {
   flex: 1;
 }
 /* the numbers' places while they're read */

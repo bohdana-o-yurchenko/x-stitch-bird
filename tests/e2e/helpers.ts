@@ -231,7 +231,8 @@ export async function withOptions(select: Locator, look: (options: Locator) => P
   const list = select.page().locator(`[id="${await select.getAttribute("aria-controls")}"]`);
   await expect(list).toBeVisible();
   await look(list.getByRole("option"));
-  if (await list.isVisible()) await select.page().keyboard.press("Escape");
+  // (not by the list: one that has closed is seen a moment longer, and Esc would then close what is under it)
+  if (await select.count() && (await select.getAttribute("aria-expanded")) === "true") await select.page().keyboard.press("Escape");
   await expect(list).toHaveCount(0);
 }
 

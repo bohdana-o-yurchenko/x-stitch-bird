@@ -13,14 +13,14 @@ const GAP = 4;
 /**
  * Places a popover (a menu, a list) by its anchor: below it, or above when the anchor is low and there's more room
  * there; from the anchor's left edge, or its right one in the right half. `match`: as wide as the anchor. `host`: the
- * frame it is drawn in, in place of the window.
+ * frame it is drawn in, in place of the window. `need`: how much room there has to be under it.
  */
-export function placeBy(anchor: Element, match = false, host: Element | null = null): PopoverPos {
+export function placeBy(anchor: Element, match = false, host: Element | null = null, need = 320): PopoverPos {
   const a = anchor.getBoundingClientRect(), f = host?.getBoundingClientRect() ?? { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
   const r = { left: a.left - f.left, right: a.right - f.left, top: a.top - f.top, bottom: a.bottom - f.top, width: a.width };
   const below = f.height - r.bottom, above = r.top;
-  const v = below < 320 && above > below ? { bottom: f.height - r.top + GAP, maxHeight: above - GAP - 8 } : { top: r.bottom + GAP, maxHeight: below - GAP - 8 };
-  const h = match || r.left < f.width / 2 ? { left: r.left } : { right: f.width - r.right };
+  const v = below < need + GAP + 8 && above > below ? { bottom: f.height - r.top + GAP, maxHeight: above - GAP - 8 } : { top: r.bottom + GAP, maxHeight: below - GAP - 8 };
+  const h = r.left < f.width / 2 ? { left: r.left } : { right: f.width - r.right };
   return { ...v, ...h, ...(match ? { minWidth: r.width } : {}) };
 }
 
@@ -30,18 +30,18 @@ export function placeBy(anchor: Element, match = false, host: Element | null = n
  * what else counts as inside, e.g. "[role=menu]" for submenus). `hold`: something else keeps it open (the guide) —
  * outside presses don't close it then. `pressedOut`: a press outside closed it, so the focus is where that press was.
  */
-export function usePopover(anchor: RefObject<Element | null>, { open, onClose, onEscape, inside, match, hold }: { open: boolean; onClose: () => void; onEscape?: () => void; inside?: string; match?: boolean; hold?: boolean }) {
+export function usePopover(anchor: RefObject<Element | null>, { open, onClose, onEscape, inside, match, hold, need }: { open: boolean; onClose: () => void; onEscape?: () => void; inside?: string; match?: boolean; hold?: boolean; need?: number }) {
   const [pos, setPos] = useState<PopoverPos | null>(null);
   const pressedOut = useRef(false);
   const host = useFloatHost();
   const place = () => {
-    if (anchor.current) setPos(placeBy(anchor.current, match, host));
+    if (anchor.current) setPos(placeBy(anchor.current, match, host, need));
   };
   useLayer(open && !host, onEscape ?? onClose);
   useEffect(() => {
     if (!open) return;
     pressedOut.current = false;
-    const place = () => anchor.current && setPos(placeBy(anchor.current, match, host));
+    const place = () => anchor.current && setPos(placeBy(anchor.current, match, host, need));
     const outside = (e: PointerEvent) => {
       const t = e.target as Element;
       if (hold || host || anchor.current?.contains(t) || (inside && t.closest?.(inside))) return;
@@ -56,7 +56,7 @@ export function usePopover(anchor: RefObject<Element | null>, { open, onClose, o
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };
-  }, [open, onClose, inside, anchor, hold, match, host]);
+  }, [open, onClose, inside, anchor, hold, match, host, need]);
   // kept after closing: a popover going out stays where it was
   return { pos, place, pressedOut };
 }

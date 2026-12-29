@@ -276,13 +276,15 @@ test("Ordering: the groups fold and stay folded; a row says what lacks and what 
 
 test("the stash can't be reached: said with Try again, not as an empty stash", async ({ page, context }) => {
   await signedInAccount(context);
-  let down = true;
-  await context.route("**/api/sync/pull*", (r) => (down ? r.fulfill({ status: 500, json: {} }) : r.fallback()));
+  // it comes back with the press only: the sync tries by itself too, and would take the button away
+  const pressed = () => page.evaluate(() => "pressed" in window);
+  await context.route("**/api/sync/pull*", async (r) => ((await pressed()) ? r.fallback() : r.fulfill({ status: 500, json: {} })));
   await page.goto("/en/threads");
   await page.getByTestId("view-compact").click();
   await expect(page.getByTestId("stash-failed")).toContainText("The stash can’t be reached");
-  down = false;
-  await page.getByTestId("stash-failed").locator("..").getByTestId("retry").click();
+  const retry = page.getByTestId("stash-failed").locator("..").getByTestId("retry");
+  await page.evaluate(() => addEventListener("click", () => Object.assign(window, { pressed: true }), true));
+  await retry.click();
   await expect(page.getByTestId("thread-list").getByTestId("row-amount").first()).toBeVisible();
 });
 

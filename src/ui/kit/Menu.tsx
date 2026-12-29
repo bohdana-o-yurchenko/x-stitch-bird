@@ -41,7 +41,7 @@ function moveFocus(list: HTMLElement, key: string) {
 }
 
 /** The rows of one list, the same in a menu and in a sheet. `onOver`: the pointer moved over it — not the list under a pointer that rests, as it grows. */
-function Rows({ items, sub, onPick, onOver }: { items: readonly MenuItem[]; /** Which submenu is open. */ sub?: number; onPick: (item: Action, at: number, el: HTMLElement, keys: boolean) => void; onOver?: (at: number | null, el: HTMLElement) => void }) {
+function Rows({ items, sub, one, onPick, onOver }: { items: readonly MenuItem[]; /** One of several: the chosen one is tinted. */ one?: boolean; /** Which submenu is open. */ sub?: number; onPick: (item: Action, at: number, el: HTMLElement, keys: boolean) => void; onOver?: (at: number | null, el: HTMLElement) => void }) {
   return items.map((i, n) =>
     i === "-" ? (
       <hr key={n} className={s.sep} />
@@ -62,7 +62,7 @@ function Rows({ items, sub, onPick, onOver }: { items: readonly MenuItem[]; /** 
         aria-expanded={i.items ? sub === n : undefined}
         disabled={i.disabled}
         data-guide={i.id && `menu:${i.id}`}
-        className={cx(s.item, i.danger && s.danger)}
+        className={cx(s.item, i.danger && s.danger, one && i.checked && s.one)}
         onPointerMove={(e) => onOver?.(i.items ? n : null, e.currentTarget)}
         onClick={(e) => onPick(i, n, e.currentTarget, e.detail === 0)}
       >
@@ -77,7 +77,7 @@ function Rows({ items, sub, onPick, onOver }: { items: readonly MenuItem[]; /** 
 }
 
 /** `reveal`: ids of submenus to open, outermost first (the guide pointing at an option deep in the menu). */
-function MenuList({ items, pos, onDone, opener, onBack, testId, reveal, focus, size, width }: { items: MenuItem[]; pos: PopoverPos; onDone: (refocus: boolean) => void; /** It grows from it, and goes back into it. */ opener: RefObject<Element | null>; onBack?: () => void; testId?: string; reveal?: string[]; /** Where the focus goes as it opens. */ focus?: "first" | "list"; size?: "md" | "lg"; width?: number }) {
+function MenuList({ items, pos, onDone, opener, onBack, testId, reveal, focus, size, width, one }: { items: MenuItem[]; one?: boolean; pos: PopoverPos; onDone: (refocus: boolean) => void; /** It grows from it, and goes back into it. */ opener: RefObject<Element | null>; onBack?: () => void; testId?: string; reveal?: string[]; /** Where the focus goes as it opens. */ focus?: "first" | "list"; size?: "md" | "lg"; width?: number }) {
   const [sub, setSub] = useState<{ index: number; pos: PopoverPos; focus: boolean; line: HTMLElement } | null>(null);
   const [ground, listRef] = useGround("pop", { opener });
   const revealKey = reveal?.join("/");
@@ -115,7 +115,7 @@ function MenuList({ items, pos, onDone, opener, onBack, testId, reveal, focus, s
   return (
     <>
       <div ref={ground} tabIndex={-1} className={cx(s.menu, size === "lg" && s.lg)} role="menu" data-testid={testId} style={{ ...popoverStyle(pos), ...(width && { width, maxWidth: "calc(100vw - 16px)" }) }} onKeyDown={onKeyDown}>
-        <Rows items={items} sub={sub?.index} onOver={(n, el) => n !== (sub?.index ?? null) && (n === null ? setSub(null) : openSub(n, el))} onPick={(i, n, el, keys) => {
+        <Rows items={items} one={one} sub={sub?.index} onOver={(n, el) => n !== (sub?.index ?? null) && (n === null ? setSub(null) : openSub(n, el))} onPick={(i, n, el, keys) => {
           if (i.items) return openSub(n, el, keys);
           onDone(true);
           i.onClick?.();
@@ -143,7 +143,7 @@ function MenuList({ items, pos, onDone, opener, onBack, testId, reveal, focus, s
 }
 
 /** The same list on a phone (and of a row held on touch, SwipeRow): a sheet with the thing's name. A submenu's items stand under its name: nothing opens over a sheet. */
-export function MenuSheet({ title, icon, top, items, onDone, testId }: { title: string; icon?: IconName; top?: ReactNode; items: MenuItem[]; onDone: () => void; testId?: string }) {
+export function MenuSheet({ title, icon, top, items, one, onDone, testId }: { title: string; one?: boolean; icon?: IconName; top?: ReactNode; items: MenuItem[]; onDone: () => void; testId?: string }) {
   const list = useRef<HTMLDivElement>(null);
   const flat = items.flatMap<MenuItem>((i) => (typeof i === "object" && "items" in i && i.items ? [{ heading: i.label, id: i.id ?? i.label }, ...i.items] : [i]));
   return (
@@ -152,7 +152,7 @@ export function MenuSheet({ title, icon, top, items, onDone, testId }: { title: 
       <div ref={list} className={cx(s.sheet, s.lg)} role="menu" aria-label={title} data-testid={testId} onKeyDown={(e) => {
         if ((e.target as Element).matches("button[role^=menuitem]") && moveFocus(list.current!, e.key)) e.preventDefault();
       }}>
-        <Rows items={flat} onPick={(i) => {
+        <Rows items={flat} one={one} onPick={(i) => {
           // closed first, and its place in the history taken off: the item may open a page, a file or a sheet of its own
           flushSync(onDone);
           whenBack(() => i.onClick?.());
@@ -221,7 +221,7 @@ export function Menu({ label, title, items, className, of, top, reveal, testId, 
     if (!row) return;
     const onContext = (e: MouseEvent) => {
       // a field or a link keeps the browser's own menu
-      if ((e.target as Element).closest("input, textarea, select, a, [contenteditable=true]")) return;
+      if ((e.target as Element).closest("input, textarea, [role=combobox], a, [contenteditable=true]")) return;
       e.preventDefault();
       place();
       setManual("pointer");
@@ -250,9 +250,9 @@ export function Menu({ label, title, items, className, of, top, reveal, testId, 
       >
         {label}
       </button>
-      {phone && open && <MenuSheet icon={sign} title={of ?? name ?? title ?? (typeof label === "string" ? label : "")} top={top} items={items} onDone={close} testId={menuTestId} />}
+      {phone && open && <MenuSheet icon={sign} title={of ?? name ?? title ?? (typeof label === "string" ? label : "")} top={top} items={items} one={match} onDone={close} testId={menuTestId} />}
       {open && !phone && pos && createPortal(
-        <MenuList key={revealKey ?? ""} items={items} pos={pos} onDone={done} opener={button} testId={menuTestId} reveal={reveal ?? undefined} focus={manual === "keys" ? "first" : manual ? "list" : undefined} size={device === "tablet" ? "lg" : "md"} width={width} />,
+        <MenuList key={revealKey ?? ""} items={items} pos={pos} onDone={done} opener={button} testId={menuTestId} reveal={reveal ?? undefined} focus={manual === "keys" ? "first" : manual ? "list" : undefined} size={device === "tablet" ? "lg" : "md"} width={width} one={match} />,
         host ?? document.body,
       )}
     </>

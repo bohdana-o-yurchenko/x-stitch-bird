@@ -58,7 +58,7 @@ export function PageToast({ bottom }: { bottom?: number } = {}) {
     const key = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || keyOf(e) !== "z") return;
       const el = e.target as HTMLElement | null;
-      if (el?.closest("input, textarea, select, [contenteditable=true]")) return;
+      if (el?.closest("input, textarea, [role=combobox], [contenteditable=true]")) return;
       e.preventDefault();
       hide(toast.id);
       void toast.undo!();

@@ -18,7 +18,7 @@ export const LEVELS: readonly PartsLevel[] = [
     line: "src/ui/kit: know nothing of the app; texts and data come in as props.",
     groups: [
       group("Actions", "Button IconButton Chip Menu MoreMenu"),
-      group("Input", "TextField Field Stepper Check Choice Choices Calendar PickList Tabs SourceChip"),
+      group("Input", "TextField Select Field Stepper Check Choice Choices Calendar PickList Tabs SourceChip"),
       group("Signs and values", "Icon Logo Bird Tag Swatch Preview Meter StockMeter MatchMeter Spinner"),
       group("Messages", "Notice Placeholder Toast Tooltip"),
       group("Containers", "Card Disclosure Popover Dialog Sheet Tree"),

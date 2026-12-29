@@ -76,7 +76,7 @@ export function scrolled(seen: ScrollSeen, top: number, max: number): ScrollSeen
 }
 
 /** What has a hold or a slide of its own (− and +, an amount), and the fields: the row under them leaves the finger to them. */
-const OWN = "[data-own-touch], input, textarea, select";
+const OWN = "[data-own-touch], input, textarea, [role=combobox]";
 
 /** A short answer in the hand, where the phone can. */
 export const buzz = () => void navigator.vibrate?.(10);

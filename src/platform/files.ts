@@ -52,7 +52,7 @@ export function pastedImage(data: DataTransfer | null, typing: boolean): File | 
 }
 
 /** Focus is where text is typed. */
-export const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.matches("input, select, textarea") || t.isContentEditable);
+export const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.matches("input, textarea, [role=combobox]") || t.isContentEditable);
 
 export async function copyText(text: string): Promise<boolean> {
   try {

@@ -83,6 +83,7 @@ import { SwatchExample } from "./Swatch";
 import { SymbolPickExample } from "./SymbolPick";
 import { SyncBadgeExample } from "./SyncBadge";
 import { SyncPanelExample } from "./SyncPanel";
+import { SelectExample } from "./Select";
 import { TabsExample } from "./Tabs";
 import { TagExample } from "./Tag";
 import { TextFieldExample } from "./TextField";
@@ -183,6 +184,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   SymbolPick: SymbolPickExample,
   SyncBadge: SyncBadgeExample,
   SyncPanel: SyncPanelExample,
+  Select: SelectExample,
   Tabs: TabsExample,
   Tag: TagExample,
   TextField: TextFieldExample,

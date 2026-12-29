@@ -76,7 +76,7 @@ and in the ten looks on `/dev/parts` (`next dev`); its code there: `src/ui/parts
 | A sign alone; a sign | `IconButton` (`label` required: its name and hint; `quiet` ✕ and grips, `filled` ＋ on touch); `Icon` (`kit/icons.ts`: one meaning each) |
 | Something to get: already ordered, it came, bought | `common/OrderButton`; both halves `common/BuyButtons`; how many `Stepper` with `common/useBuyStepper`, a piece `common/CutSelect` |
 | Text, search, number, several lines | `TextField`, `common/SearchField`, `NumberField` (`unit`), `TextArea`: one frame; never a raw `<input>` |
-| Dropdown | `Select` (native) — `options` keep the value's type |
+| Dropdown | `Select` — our own list, never the browser's; `options` (`group`, `disabled`) keep the value's type, `<option>` children give words; on a phone a sheet by itself. In e2e: `choose`, `expectChosen`, `withOptions` (`tests/e2e/helpers.ts`), not `selectOption` |
 | A brand, a maker, a series; another list to pick or create from | `common/BrandField`; `PickField` |
 | A day (date) | `common/DateField` — value `"YYYY-MM-DD"`, `min` / `max`; a month on its own: `Calendar` |
 | An amount | `Stepper` (`onValue`: typed too) |

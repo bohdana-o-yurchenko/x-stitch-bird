@@ -82,6 +82,7 @@ import { SwatchPlay } from "./Swatch";
 import { SymbolPickPlay } from "./SymbolPick";
 import { SyncBadgePlay } from "./SyncBadge";
 import { SyncPanelPlay } from "./SyncPanel";
+import { SelectPlay } from "./Select";
 import { TabsPlay } from "./Tabs";
 import { TagPlay } from "./Tag";
 import { TextFieldPlay } from "./TextField";
@@ -183,6 +184,7 @@ export const PLAYS: Record<string, Play> = {
   SymbolPick: SymbolPickPlay,
   SyncBadge: SyncBadgePlay,
   SyncPanel: SyncPanelPlay,
+  Select: SelectPlay,
   Tabs: TabsPlay,
   Tag: TagPlay,
   TextField: TextFieldPlay,
