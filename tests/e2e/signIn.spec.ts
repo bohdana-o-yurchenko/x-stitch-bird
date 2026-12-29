@@ -334,3 +334,17 @@ test("an account not deleted: said under the email, not in a toast; while it run
   await expect(page.getByTestId("account-delete-email")).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByTestId("page-toast")).toHaveCount(0);
 });
+
+test("too many attempts: said as that, not as a wrong code or address (redesign 4b, M5)", async ({ page }) => {
+  const refused = (r: import("@playwright/test").Route) => r.fulfill({ status: 429, json: { message: "Too many requests. Please try again later." } });
+  await page.route("**/api/auth/email-otp/send-verification-otp", refused);
+  await page.getByTestId("sign-in").click();
+  await page.getByTestId("sign-in-email").fill("me@example.com");
+  await page.getByTestId("sign-in-submit").click();
+  await expect(signInDialog(page).getByRole("alert")).toHaveText("Too many attempts. Wait a few minutes and try again.");
+  await page.route("**/api/auth/email-otp/send-verification-otp", (r) => r.fulfill({ json: { success: true } }));
+  await page.getByTestId("sign-in-submit").click();
+  await page.route("**/api/auth/sign-in/email-otp", refused);
+  await page.getByTestId("sign-in-code").fill("418203");
+  await expect(signInDialog(page).getByRole("alert")).toHaveText("Too many attempts. Wait a few minutes and try again.");
+});

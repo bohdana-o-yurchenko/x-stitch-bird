@@ -25,6 +25,13 @@ export type SignInProps = {
 /** What runs now: a code being sent (first or again), the code being checked, Google. */
 type Running = "send" | "resend" | "code" | "google";
 type Failed = "send" | "code" | "google";
+/** The service answers no more for a while: neither the address nor the code is what's wrong. */
+const TOO_MANY = 429;
+/** The status of a refusal: the service's client throws one that holds it, or gives it back as `error`. */
+const statusOf = (e: unknown): number | undefined => {
+  const at = e as { status?: number; error?: { status?: number } } | null | undefined;
+  return at?.error?.status ?? at?.status;
+};
 
 /** The sign-in's two steps (email or Google, then the code from the email) and what each asks of the service. */
 export function useSignIn({ onClose, onSignedIn, returnTo, why, email: known = "" }: SignInProps) {
@@ -38,6 +45,7 @@ export function useSignIn({ onClose, onSignedIn, returnTo, why, email: known = "
   const [sent, setSent] = useState(false);
   const [running, setRunning] = useState<Running | null>(null);
   const [failed, setFailed] = useState<Failed | null>(null);
+  const [tooMany, setTooMany] = useState(false);
   const [wait, setWait] = useState(0);
   const emailInput = useRef<HTMLInputElement>(null);
   const codeInput = useRef<HTMLInputElement>(null);
@@ -59,9 +67,13 @@ export function useSignIn({ onClose, onSignedIn, returnTo, why, email: known = "
   const attempt = async (what: Running, request: () => Promise<{ error?: unknown }>): Promise<boolean> => {
     setRunning(what);
     setFailed(null);
+    setTooMany(false);
     try {
-      return !(await request()).error;
-    } catch {
+      const { error } = await request();
+      setTooMany(statusOf(error) === TOO_MANY);
+      return !error;
+    } catch (e) {
+      setTooMany(statusOf(e) === TOO_MANY);
       return false;
     } finally {
       setRunning(null);
@@ -112,7 +124,7 @@ export function useSignIn({ onClose, onSignedIn, returnTo, why, email: known = "
     title: sent ? t("checkEmail") : t("title"),
     why: why ?? t(tablet || project ? "whyProjects" : "why"),
     sent, email, setEmail, code, typeCode, codeLength: CODE_LENGTH, running, wait,
-    error: failed && t(`${failed}Failed`),
+    error: failed && t(tooMany ? "tooMany" : `${failed}Failed`),
     failed,
     emailInput, codeInput, sendCode, signIn, google, otherEmail,
   };

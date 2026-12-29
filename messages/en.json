@@ -1260,6 +1260,7 @@
     "signInWithCode": "Sign in",
     "otherEmail": "Use another email",
     "sendFailed": "Couldn’t send the code — check the address and try again.",
+    "tooMany": "Too many attempts. Wait a few minutes and try again.",
     "codeFailed": "That code didn’t work — check it, or ask for a new one.",
     "googleFailed": "Couldn’t sign in with Google.",
     "menu": "Account: {email}",
