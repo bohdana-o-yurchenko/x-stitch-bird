@@ -393,6 +393,7 @@
   --panel-pad: 20px; /* from a side panel's line to its text, and between its parts */
   --focus-gap: 56px; /* between two focus cards */
   --page-margin: 48px;
+  --frame: 2560px; /* the bar and every page, their panels too: a wider window holds all of it in the middle */
   --space-touch: 12px; /* the least gap between two touch targets */
 
   --radius-sm: 6px; /* a checkbox, a colour's sample */

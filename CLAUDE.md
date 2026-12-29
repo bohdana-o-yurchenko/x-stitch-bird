@@ -186,6 +186,7 @@ A page's CSS holds places only: grid, margins, widths. Everything else is a part
 - **No pure white or black, no colour written out, no rule that names a theme.** A colour is a token; floss, beads and fabric are data. The page's gradient (`--page-ground`) is the page frame's.
 - **Type by role**: `font: var(--type-…)` with its `letter-spacing: var(--track-…)` — `number` (one on a page), `page`, `chosen`, `section`, `dialog`, `group`, `name`, `body`, `control`, `note`, `caption`
   (tracks: the first six). Touch sizes come by themselves. Never a `font-size` in px.
+- **The frame**: the bar and every page are as wide as the window, at most `--frame` 2560, then in the middle, panels too: `page.module.css` and the bar do it, a page never writes a `max-width` for itself (lines to read may: 72ch).
 - **Space**: `--space-1` 4 … `--space-5` 24; a section `--section-before` 44, `--section-after` 12; `--page-margin`, `--panel-pad`; between touch targets `--space-touch`.
 - **Corners**: `--radius-sm` 6 a sample · `--radius-btn-sm` 9 · `--radius` 10 fields · `--radius-btn` 11 · `--radius-float` 12 menus, notices · `--radius-ground` 14 grounds, touch controls · `--radius-lg` 16 pictures, dialogs ·
   `--radius-sheet` 20 · `--radius-pill`.

@@ -267,3 +267,39 @@ for (const view of ["compact", "shopping"])
     expect(r.head, r.head.join("\n")).toEqual([]);
     expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
   });
+
+// one frame for the bar and every page (redesign 4b, G1): to the window's edges with its margins, at most 2560 wide, then all of it in the middle
+for (const width of [1920, 3000])
+  test(`at ${width}: the bar and every page stand on the same lines`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "a laptop's pages");
+    test.slow(); // ten pages
+    await page.setViewportSize({ width, height: 1000 });
+    await signedIn(page);
+    const pull = pullPage({ project: projects });
+    await page.route("**/api/sync/pull*", async (r) => r.fulfill({ json: pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)) }));
+    await page.route("**/api/patterns", (r) => r.fulfill({ json: designs }));
+    const left = Math.max(0, (width - 2560) / 2), right = width - left;
+    for (const path of ["/en/projects", "/en/patterns", "/en/stats", "/en/access", "/en/threads", "/en/projects/x1", "/en/projects/stats", "/en/check", "/en/account", "/en/help"]) {
+      await page.goto(path);
+      await settle(page);
+      const at = await page.evaluate(() => {
+        const box = (el: Element | null | undefined) => el?.getBoundingClientRect();
+        const bar = document.querySelector("header")!, main = document.querySelector("main")!, frame = document.querySelector("[data-page-scroller] > *")!;
+        const words = [...bar.querySelectorAll("a, button")].map((el) => box(el)!).filter((b) => b.width);
+        const css = getComputedStyle(main);
+        const panels = [...document.querySelectorAll("[data-page-scroller] aside")].map((el) => box(el)!).filter((b) => b.width);
+        return {
+          logo: Math.min(...words.map((b) => b.left)), last: Math.max(...words.map((b) => b.right)), frame: [box(frame)!.left, box(frame)!.right],
+          // where nothing stands at the side, the page's own margins (what only says something stands in the middle)
+          own: panels.length || main.querySelector("section[data-kind]") ? null : [box(main)!.left + parseFloat(css.paddingLeft), box(main)!.right - parseFloat(css.paddingRight)],
+          panel: panels.length ? Math.min(...panels.map((b) => b.left)) : null,
+        };
+      });
+      const say = `${path} ${JSON.stringify(at)}`;
+      expect(at.frame, say).toEqual([left, right]);
+      expect(Math.abs(at.logo - (left + 48)), say).toBeLessThanOrEqual(8);
+      expect(Math.abs(at.last - (right - 48)), say).toBeLessThanOrEqual(8);
+      if (at.own) expect(at.own, say).toEqual([left + 48, right - 48]);
+      if (at.panel !== null) expect(at.panel, say).toBe(left);
+    }
+  });

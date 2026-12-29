@@ -21,6 +21,13 @@
   display: flex;
   flex-direction: column;
 }
+/* what is in it, its panels too, is as wide as the bar over it */
+.scroller > * {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--frame);
+  margin-inline: auto;
+}
 /* a page in it: at least as high as the window */
 .page {
   flex: 1 0 auto;

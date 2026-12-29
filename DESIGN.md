@@ -352,7 +352,7 @@ thousands and before %.
 
 ## Layout
 
-- **Margins**: 48 on the laptop, 24 on the tablet, 16 on the phone. One frame for the bar and every page: to the window's edges, at most 2560 wide, then all of it in the middle, panels too (chosen 29 Dec; the app still has 1344 without panels). Only the editor has no margins.
+- **Margins**: 48 on the laptop, 24 on the tablet, 16 on the phone. One frame for the bar and every page: to the window's edges, at most 2560 wide, then all of it in the middle, panels too (`--frame`). Only the editor has no margins.
 - **Rhythm**: 4 a label and its field, 8 buttons side by side, 12 an icon and its words, 16 small gaps, 24 inside dialogs. Much air
   before a section and little after its name: 44 and 12.
 - **Side panels** (laptop only): 276 for a list to choose from, 312 to 372 (26 % of the window) for a project and the account, 328 on the right for what is

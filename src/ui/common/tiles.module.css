@@ -1,7 +1,8 @@
 /* The pictures-first tiles and the cards on top of My designs and Projects (Tiles.tsx). No box: the picture is the object. */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(150px, (100% - 96px) / 5), 1fr));
+  /* five in a row; a wide window has more of them, not bigger ones */
+  grid-template-columns: repeat(auto-fill, minmax(clamp(150px, (100% - 96px) / 5, 250px), 1fr));
   gap: 28px 24px;
 }
 .tile {

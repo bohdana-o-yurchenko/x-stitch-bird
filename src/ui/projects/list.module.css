@@ -7,8 +7,6 @@
   flex: 1 0 auto;
   width: 100%;
   box-sizing: border-box;
-  max-width: calc(1344px + 2 * var(--page-margin));
-  margin: 0 auto;
   padding: 28px var(--page-margin) 48px;
 }
 @media (max-width: 919px) {

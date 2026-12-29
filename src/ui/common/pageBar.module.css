@@ -1,4 +1,4 @@
-/* The bar of every page (PageBar.tsx): on the page's own ground, without a line; the pages stand in the middle of the window */
+/* The bar of every page (PageBar.tsx): on the page's own ground, without a line, in one frame with the page (--frame); its pages stand in the middle */
 .bar {
   flex: none;
   position: relative;
@@ -9,7 +9,7 @@
   gap: 32px;
   box-sizing: border-box;
   width: 100%;
-  max-width: calc(1344px + 2 * var(--page-margin));
+  max-width: var(--frame);
   min-height: 56px;
   margin: 0 auto;
   padding: 0 var(--page-margin);

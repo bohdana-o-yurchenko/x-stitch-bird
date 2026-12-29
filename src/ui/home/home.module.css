@@ -22,13 +22,11 @@
   margin-top: var(--space-4);
 }
 
-/* the column of the page, as Projects' (the canvas: 1344 and its margins) */
+/* the column of the page, as Projects' */
 .main {
   flex: 1 0 auto;
   width: 100%;
   box-sizing: border-box;
-  max-width: calc(1344px + 2 * var(--page-margin));
-  margin: 0 auto;
   padding: 28px var(--page-margin) 48px;
 }
 /* much air before the list, under the three */
