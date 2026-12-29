@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, memo, useEffect, useRef } from "react";
 import parts from "../parts.json";
 import { EXAMPLES } from "./examples";
 import { LEVELS, ORDER } from "./groups";
@@ -25,8 +25,11 @@ function Part({ name, play }: { name: string; play: boolean }) {
   );
 }
 
-/** The parts themselves: one, or all of them by level and group and the names of those that aren't here yet. */
-export function PartsBoard({ part, bare, play }: { part: string | null; bare: boolean; play: boolean }) {
+/**
+ * The parts themselves: one, or all of them by level and group and the names of those that aren't here yet. Drawn again
+ * only when asked for something else: not at every part the contents mark while one scrolls.
+ */
+export const PartsBoard = memo(function PartsBoard({ part, bare, play }: { part: string | null; bare: boolean; play: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   usePosedStyles();
   // the states are held from here on: the tests wait for it
@@ -59,4 +62,4 @@ export function PartsBoard({ part, bare, play }: { part: string | null; bare: bo
       ))}
     </div>
   );
-}
+});
