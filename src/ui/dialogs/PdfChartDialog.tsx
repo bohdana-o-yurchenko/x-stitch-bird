@@ -26,8 +26,8 @@ export function PdfChartDialog(props: PdfChartProps) {
   const back = canGoBack ? [{ label: t("back"), onClick: () => (goBack(), false as const) }] : [];
   const buttons =
     step === "done"
-      ? [...back, { label: t("cancel") }, { label: t("open"), primary: true, disabled: reading, onClick: () => (open(), false as const) }]
-      : [...back, { label: t("cancel") }, { label: t("next"), primary: true, disabled: reading || (step === "key" ? !settled : !read.symbols.length), onClick: () => (next(), false as const) }];
+      ? [{ label: t("cancel") }, ...back, { label: t("open"), primary: true, disabled: reading, onClick: () => (open(), false as const) }]
+      : [{ label: t("cancel") }, ...back, { label: t("next"), primary: true, disabled: reading || (step === "key" ? !settled : !read.symbols.length), onClick: () => (next(), false as const) }];
 
   return (
     <Modal wide={step === "grids"} max={step === "key"} className={step === "key" ? keyModalClass : undefined} icon={STEP_SIGN[step]} title={t(`title_${step}`)} help={step === "key" ? "import#pdf-key" : "import#pdf-chart"} onClose={onClose} buttons={buttons}>
