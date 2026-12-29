@@ -141,6 +141,12 @@ export async function uploadProjectPhoto(file: Blob): Promise<{ id: string } | F
 /** No room in the account for it (SPEC §15.35): what it uses, its most, and what this needed. */
 export type Full = { used: number; max: number; size?: number };
 
+/** Whether the account has room for a project's file; null: it has. Asked before the project is made. */
+export async function projectFileFull(file: Blob): Promise<Full | null> {
+  const room = await checkBytes(file.size, (await imageId(new Blob([file], { type: "application/octet-stream" })).catch(() => null)) ?? undefined);
+  return room.ok ? null : { used: room.used, max: room.max, size: file.size };
+}
+
 /** A pattern file kept for a project (SPEC §15.88), as it came. Its id, or why not: no room, or not kept. Offline too (1.3). */
 export async function uploadProjectFile(file: Blob): Promise<{ id: string } | Full | null> {
   const blob = new Blob([file], { type: "application/octet-stream" }), id = await imageId(blob).catch(() => null);

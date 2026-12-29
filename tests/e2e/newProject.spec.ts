@@ -209,3 +209,19 @@ test("designs that can't be read: the picker says so, Try again reads them", asy
   await picker.getByRole("button", { name: "Try again" }).click();
   await expect(picker.getByRole("button", { name: "Bird", exact: true }).first()).toBeVisible();
 });
+
+test("a design file with the account full: said before, and the project is made without the file (redesign 4b, M6)", async ({ page, context }) => {
+  const MB = 1024 * 1024;
+  const server = await account(context);
+  await context.route("**/api/usage", (r) => r.fulfill({ json: { patterns: 1, maxPatterns: 20, photos: 150 * MB, maxPhotos: 150 * MB, references: 150 * MB, projectFiles: 0, plan: "free" } }));
+  await page.goto("/en/projects");
+  await page.getByTestId("project-add").first().click();
+  await choose(page, "new-from-file", fixture("1.oxs"));
+  await expect(page.getByTestId("new-project-about")).toContainText("The file won’t be saved: 150 of 150 MB are used");
+  await create(page);
+  await expect.poll(() => stored(server, "project")).toHaveLength(1);
+  const [p] = stored(server, "project");
+  expect(p!.file).toBeUndefined();
+  expect((p!.needs as { threads: unknown[] }).threads.length).toBeGreaterThan(0);
+  await expect(page.getByTestId("page-toast")).toContainText("Created without the file");
+});

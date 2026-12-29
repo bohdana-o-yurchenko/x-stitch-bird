@@ -2485,6 +2485,8 @@
     "delete": "Delete",
     "deleteMore": "Delete…",
     "cancel": "Cancel",
+    "newNoRoom": "The file won’t be saved: {used} of {max} MB are used, and this one is {size} MB. The project will be created without it.",
+    "newWithoutFile": "Created without the file: {used} of {max} MB are used, and it is {size} MB.",
     "deleteTitle": "Delete “{name}”?",
     "deleteBody": "The project is deleted; its design and your stash stay as they are.",
     "newTitle": "New project",

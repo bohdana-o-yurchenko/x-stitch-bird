@@ -9,7 +9,7 @@ import type { ImportedProgress } from "@/core/projects/progressFiles";
 import { emptyNeeds, isStarted, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
 import { mbUp } from "@/core/text/bytes";
 import type { Library } from "@/editor/library";
-import { uploadProjectFile, uploadProjectPhoto } from "@/editor/projects";
+import { projectFileFull, uploadProjectFile, uploadProjectPhoto, type Full } from "@/editor/projects";
 import type { PatternSummary } from "@/editor/types";
 import { pickFile } from "@/platform/files";
 import { useRoles } from "../account/mode";
@@ -46,21 +46,23 @@ export interface NewProjectProps {
 /** The new project's answers, step by step, and the making of it. */
 export function useNewProject({ lib, patterns, patternsFailed, onRetryPatterns, pattern: given, status: givenStatus, file: givenFile, progress: givenProgress, onCreate }: NewProjectProps) {
   const t = useTranslations("projectsPage");
-  const td = useTranslations("dialogs");
   const [step, setStep] = useState<NewProjectStep>(given || givenProgress ? "about" : "how");
   const [picked, setPicked] = useState<PatternSummary | null>(given ?? null);
   const pick = usePatternPicker(lib, patterns ?? NONE);
   const [reading, setReading] = useState(false);
   // a pattern file (SPEC §15.88): read to count it, kept with the project as it came — not one of one's patterns
   const [attached, setAttached] = useState<{ file: File; read: FileRead; src: string | null } | null>(null);
+  const noRoom = (key: "newNoRoom" | "newWithoutFile", f: Full, size: number) => t(key, { used: mbUp(f.used), max: mbUp(f.max), size: mbUp(f.size ?? size) });
   const attach = async (file: File) => {
     setReading(true);
-    const read = await lib.readFile(file, file.name);
+    const read = await lib.readFile(file, file.name), full = read && (await projectFileFull(file));
     setReading(false);
     if (!read) return showError(t("fileFailed"));
     setPicked(null);
     setAttached({ file, read, src: read.preview ? URL.createObjectURL(read.preview) : null });
     setMaker(read.designer ?? "");
+    // the account is full: said here, before it is made — the project is made without the file, its colours are counted
+    setNotice(full ? noRoom("newNoRoom", full, file.size) : null);
     setStep("about");
   };
   const fromFile = async () => {
@@ -114,23 +116,26 @@ export function useNewProject({ lib, patterns, patternsFailed, onRetryPatterns, 
   const create = async () => {
     const p = projectFrom({ patternId: picked?.id, name, fallbackName: picked?.name || attached?.read.name, sources, status, maker, manual, image, stitches, from, to, imported });
     if (!p.name) return false;
+    let without: string | null = null;
     if (attached) {
-      // the file first: without room for it there's no project from it
+      // the file first; without room for it the project is made all the same, and says so
       setReading(true);
       const kept = await uploadProjectFile(attached.file);
-      if (!kept || !("id" in kept)) {
+      if (!kept) {
         setReading(false);
-        // no room (QW5): the room dialog's words, said in this dialog (not a dialog over a dialog)
-        setNotice(kept ? td("roomSpaceBody", { used: mbUp(kept.used), max: mbUp(kept.max), size: mbUp(kept.size ?? attached.file.size) }) : t("fileNotSaved"));
+        setNotice(t("fileNotSaved"));
         return false;
       }
-      p.file = { id: kept.id, name: attached.file.name, size: attached.file.size, w: attached.read.w, h: attached.read.h };
+      if ("id" in kept) p.file = { id: kept.id, name: attached.file.name, size: attached.file.size, w: attached.read.w, h: attached.read.h };
+      else without = noRoom("newWithoutFile", kept, attached.file.size);
       const picture = attached.read.preview && (await uploadProjectPhoto(attached.read.preview));
       if (picture && "id" in picture) p.image = picture.id;
       setReading(false);
     }
     // without a pattern: what's typed, of what comes from the stash
-    return (await onCreate(p, attached ? attached.read.needs : manual ? typedNeeds(needs, sources, imported?.count) : null, imported?.days)) ? undefined : false;
+    const made = await onCreate(p, attached ? attached.read.needs : manual ? typedNeeds(needs, sources, imported?.count) : null, imported?.days);
+    if (made && without) showError(without);
+    return made ? undefined : false;
   };
 
   const datesOk = datesHold(status, !!imported, from, to);

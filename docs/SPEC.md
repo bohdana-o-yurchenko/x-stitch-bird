@@ -3393,6 +3393,7 @@ The map and the plan: `docs/archive/backlog/navigation.md`.
   account's pictures (no migration), counted in their room, gone with the project. It's read for its crosses and colours.
   The page has it as a card: *Download* (the very file); with the designing role *Open and edit*, which only then makes a
   pattern of one's own (not when the account is full). That pattern has a card beside it: Edit, .oxs, PDF.
+- **The account is full** (*2026-12-29*): said as soon as the file is read; the project is made without the file, its colours still counted from it.
 
 ### 15.89 In focus: starred ones pinned (2026-12-03)
 The top cards are always up to three: the starred ones first, the places left to other projects being stitched, last
