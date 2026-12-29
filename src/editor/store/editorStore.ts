@@ -56,7 +56,7 @@ export type DialogRequest =
   | { type: "pdfPage"; source: string; pages: number; name: string; to: "underlay" | "window"; answer: (page: number | null) => void }
   | { type: "fileChoice" }
   | { type: "pdfPatternIntro" }
-  | { type: "pdfUnreadable"; name: string; file: File }
+  | { type: "pdfUnreadable"; file: File }
   | { type: "pdfChart"; file: File; content: PdfContent; read: ChartRead }
   | { type: "samePattern"; name: string; age: "older" | "newer" | "other"; answer: (choice: SamePatternChoice) => void }
   | { type: "unmatchedColours"; count: number; answer: (choice: UnmatchedChoice) => void }

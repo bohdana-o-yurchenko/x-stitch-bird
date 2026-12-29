@@ -171,18 +171,19 @@ test("a PDF behind the chart whose pages can't be pictured: said in words, a but
   // one Tab stop: the arrows, Home and End go from page to page
   await page.keyboard.press("ArrowRight");
   await expect(pages.getByRole("option", { name: "Page 3" })).toBeFocused();
+  await page.keyboard.press("Space");
   await expect(dialog.getByRole("button", { name: "Line up page 3" })).toBeVisible();
   await page.keyboard.press("Home");
-  await expect(dialog.getByRole("button", { name: "Line up page 1" })).toBeVisible();
+  await expect(pages.getByRole("option", { name: "Page 1" })).toBeFocused();
   await expect(pages.locator('[tabindex="0"]')).toHaveCount(1);
 });
 
 test("New ▸ From a PDF chart… reads another app's chart: nothing to settle — \"Pattern read\", then the pattern with the PDF behind it, lined up (SPEC §15.47, §15.48)", async ({ page }) => {
   await readPdfChart(page, "other-app-chart.pdf");
   await expect(page.getByTestId("pdf-chart-summary")).toHaveText("Snowy Owl: W 30 × H 20 stitches, 3 colours, 2 backstitch lines.");
-  // always kept: said, not asked
-  await expect(page.getByTestId("pdf-chart-keep")).toBeChecked();
-  await expect(page.getByTestId("pdf-chart-keep")).toBeDisabled();
+  // always kept: said, not asked — words, no box to tick (ED48)
+  await expect(page.getByTestId("pdf-chart-keep")).toHaveText("The PDF goes behind the chart, lined up, and into a floating window. To check the design and its key against it, page by page.");
+  await expect(page.getByTestId("pdf-chart-done").getByRole("checkbox")).toHaveCount(0);
   await page.getByRole("button", { name: "Open in the editor" }).click();
   await expect(page.getByText(/^Loaded /)).toBeVisible();
   const doc = await readDoc(page);

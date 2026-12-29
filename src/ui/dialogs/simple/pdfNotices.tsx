@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { PkReport } from "@/core/formats/pdf/patternKeeper";
 import { Modal, ui } from "../../common/widgets";
-import { Choices, TextArea } from "../../kit";
+import { Card, Choices, TextArea } from "../../kit";
 import { useDropChoice, usePatternKeeperExport, usePickPdfPattern, useTextFallback } from "./useSimpleDialogs";
 
 /* What is said around PDFs and files that couldn't be saved: the two PDF chart notes, the text to copy, Pattern Keeper's. */
@@ -30,7 +30,9 @@ export function PdfPatternIntro({ onClose, onPick }: Close & { onPick: () => voi
     <Modal icon="file" title={t("pdfPatternTitle")} help="import#pdf-chart" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("pdfPatternPick"), primary: true, onClick: pick }]}>
       <div data-testid="pdf-pattern-intro">
         <p>{t.rich("pdfPatternWhat", { b })}</p>
-        <p>{t.rich("pdfPatternWhich", { b })}</p>
+        <Card block>
+          <p>{t.rich("pdfPatternWhich", { b })}</p>
+        </Card>
         <p className={ui.hint}>{t.rich("pdfPatternElse", { b })}</p>
       </div>
     </Modal>

@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { fadedCount } from "@/core/formats/pdfChart/steps";
 import { Modal, ui } from "../common/widgets";
-import { Check } from "../kit";
 import { FadedStep } from "./pdf-chart/FadedStep";
 import { GridsStep } from "./pdf-chart/GridsStep";
 import { KeyStep, keyModalClass } from "./pdf-chart/KeyStep";
@@ -37,15 +36,10 @@ export function PdfChartDialog(props: PdfChartProps) {
         {step === "key" && <KeyStep file={file} content={content} read={read} symbols={symbols} setSymbols={setSymbols} lines={lines} setLines={setLines} fadedEmpty={fadedEmpty} />}
         {step === "done" && (
           <>
-            <p data-testid="pdf-chart-summary">{t("done", { name: read.name, w: read.w, h: read.h, colours, lines: read.lines.length })}</p>
+            <p data-testid="pdf-chart-summary">{t.rich("done", { name: read.name, w: read.w, h: read.h, colours, lines: read.lines.length, b: (c) => <b>{c}</b> })}</p>
             {read.issues.partials > 0 && <p className={ui.hint}>{t("partialsLeft", { count: read.issues.partials })}</p>}
-            {/* always: the pattern is checked against its PDF (SPEC §15.48) — shown so it's known, not a choice */}
-            <Check onChange={() => {}} checked disabled readOnly testId="pdf-chart-keep">
-              <span>
-                {t("keepReference")}
-                <small className={ui.hint}>{t("keepReferenceHint")}</small>
-              </span>
-            </Check>
+            {/* always: the pattern is checked against its PDF (SPEC §15.48) — said, not a choice */}
+            <p className={ui.hint} data-testid="pdf-chart-keep">{t("keepReference")}. {t("keepReferenceHint")}</p>
           </>
         )}
       </div>

@@ -13,6 +13,7 @@ const OUT = resolve(process.cwd().replace(/\/\.claude\/worktrees\/[^/]+$/, ""), 
 const open = async (page: Page, name: string, scheme: "light" | "dark" = "light") => {
   await page.setViewportSize({ width: 1440, height: 937 });
   await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+  if (scheme === "dark") await page.context().addInitScript(() => localStorage.setItem("xbird.look", "550-dark"));
   await openEditor(page, "uk");
   await page.evaluate(async (data) => {
     const blob = await (await fetch(data)).blob();
@@ -64,4 +65,23 @@ test("couldn't be read, and which page", async ({ page }) => {
   await page.getByTestId("drop-behind").click();
   await expect(page.getByTestId("pdf-pages").locator("img")).toHaveCount(3);
   await shot(page, "page-pick");
+});
+
+test("the intro, and pages that can't be pictured", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 937 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openEditor(page, "uk");
+  await page.evaluate(() => (window.__xbird!.commands.run as (c: string) => Promise<unknown>)("file.newFromPdf"));
+  await expect(page.getByTestId("pdf-pattern-intro")).toBeVisible();
+  await shot(page, "intro");
+  await page.getByRole("dialog").getByRole("button", { name: "Скасувати" }).click();
+  await page.evaluate(() => void (HTMLCanvasElement.prototype.toBlob = (done) => done(null)));
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByTestId("rail-references").click();
+  await page.getByTestId("underlay-add").click();
+  await (await chooser).setFiles(fixture("pages.pdf"));
+  await expect(page.getByTestId("pdf-pages").getByRole("option", { name: "Сторінка 3" })).toBeVisible();
+  await page.getByRole("option", { name: "Сторінка 2" }).click();
+  await page.mouse.move(0, 0);
+  await shot(page, "page-buttons");
 });
