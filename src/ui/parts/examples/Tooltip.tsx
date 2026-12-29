@@ -14,6 +14,7 @@ export function TooltipExample() {
           <IconButton icon="pencil" label="Малювати (P)" /> <IconButton icon="undo" label="Повернути (⌘Z)" disabled /> <Button title="Усі запаси одним файлом">Експорт</Button>
         </>
       ) },
+      { name: "Among the editor’s signs it comes sooner", draw: <span data-hints="quick"><IconButton icon="eraser" label="Гумка (E)" /></span> },
     ]} />
   );
 }

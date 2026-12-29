@@ -564,11 +564,13 @@ test.describe("Icon", () => {
 const focused = (page: Page) => page.evaluate(() => document.activeElement?.textContent ?? "");
 
 test.describe("Tooltip", () => {
-  test("comes in a tenth of a second over a control, a greyed one too, its key apart; the name keeps the key", async ({ page }) => {
+  test("comes in half a second over a control, a greyed one too, its key apart; the name keeps the key", async ({ page }) => {
     const part = await openPart(page, "Tooltip");
     const tip = page.getByTestId("tooltip"), pencil = part.getByRole("button", { name: "Малювати (P)" });
     await pencil.hover();
-    await expect(tip).toBeVisible({ timeout: 600 });
+    await page.waitForTimeout(250);
+    await expect(tip).toHaveCount(0);
+    await expect(tip).toBeVisible({ timeout: 900 });
     expect(await tip.evaluate((el) => [el.firstChild!.textContent, el.querySelector("kbd")!.textContent])).toEqual(["Малювати", "P"]);
     const under = (await pencil.boundingBox())!, at = (await tip.boundingBox())!;
     expect(Math.round(at.y - under.y - under.height)).toBe(6);
@@ -590,6 +592,27 @@ test.describe("Tooltip", () => {
     await page.keyboard.press("Shift+Tab");
     await expect(part.getByRole("button", { name: "Малювати (P)" })).toBeFocused();
     await expect(tip).toContainText("Малювати");
+  test("passed over one after another, none comes; among the editor's signs it comes sooner (redesign 4b, G2)", async ({ page }) => {
+    const part = await openPart(page, "Tooltip"), tip = page.getByTestId("tooltip");
+    /** How long after the pointer comes, by the page's own clock. */
+    const after = (name: string) => part.getByRole("button", { name }).evaluate((el) => new Promise<number>((done) => {
+      const from = performance.now(), seen = new MutationObserver(() => {
+        if (!document.querySelector('[data-testid="tooltip"]')) return;
+        seen.disconnect();
+        done(performance.now() - from);
+      });
+      seen.observe(document.body, { childList: true, subtree: true });
+      el.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }));
+    }));
+    const page500 = await after("Експорт");
+    expect(page500).toBeGreaterThanOrEqual(480);
+    await page.keyboard.press("Escape");
+    await expect(tip).toHaveCount(0);
+    const editor150 = await after("Гумка (E)");
+    expect(editor150).toBeGreaterThanOrEqual(140);
+    expect(editor150).toBeLessThan(480);
+  });
+
     await page.keyboard.press("Escape");
     await expect(tip).toHaveCount(0);
   });

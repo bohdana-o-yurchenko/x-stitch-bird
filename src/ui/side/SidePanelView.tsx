@@ -13,7 +13,7 @@ import type { SidePanelVM } from "./useSidePanel";
 export function SidePanelView({ all, form, shown, section, height, main, drag, reset, toggle, panels }: SidePanelVM & { panels: Record<string, ReactNode> }) {
   const t = useTranslations();
   return (
-    <div className={s.tools}>
+    <div className={s.tools} data-hints="quick">
       <div ref={main} className={s.toolMain}>
         {form ? (
           <KeyEntryForm key={form.seq} edit={form.edit} duplicate={form.duplicate} />
