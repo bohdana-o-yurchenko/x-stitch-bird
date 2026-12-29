@@ -6,6 +6,7 @@ import type { PkIssueKind, PkReport } from "@/core/formats/pdf/patternKeeper";
 import type { PaletteSlot } from "@/core/pattern/palette";
 import { defaultCanvasTheme } from "@/render/theme";
 import { KeyIconView } from "../../common/KeyIcon";
+import { QUARTER } from "../../common/sampleParts";
 import { Modal, ui } from "../../common/widgets";
 import { Card, Choices, TextArea } from "../../kit";
 import s from "./fileQuestions.module.css";
@@ -20,7 +21,7 @@ const FLOSS = { hex: "#48688c", ink: "#ffffff", sym: "", n: 2, st: "full", t: "t
 const BEAD = { hex: "#ad8b3a", ink: "#ffffff", shape: {} };
 const SAMPLES: Record<PkIssueKind, PaletteSlot> = {
   half: { ...FLOSS, hex: "#8ca57a", st: "half" },
-  partial: { ...FLOSS, st: "halfb" },
+  partial: FLOSS,
   blend: { ...FLOSS, hex: "#70401f" },
   combo: { ...FLOSS, t: "combo", bead: BEAD },
   bead: { ...FLOSS, hex: BEAD.hex, t: "bead", bead: BEAD },
@@ -97,7 +98,7 @@ export function PatternKeeperDialog({ issues, onClose }: Close & { issues: PkRep
         <ul className={s.left} data-testid="pk-issues">
           {issues.map((i) => (
             <li key={i.kind}>
-              <KeyIconView slot={SAMPLES[i.kind]} size={24} view="color" theme={defaultCanvasTheme} fabric={fabric} />
+              <KeyIconView slot={SAMPLES[i.kind]} part={i.kind === "partial" ? QUARTER : undefined} size={24} view="color" theme={defaultCanvasTheme} fabric={fabric} />
               {t(`pkIssue.${i.kind}`, { count: i.count })}
             </li>
           ))}

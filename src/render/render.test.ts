@@ -9,7 +9,7 @@ import { addEntry } from "@/core/pattern/keyEntries";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import { drawCells, drawGrid, drawLines, drawUnderlay, fullFrame, viewStyle } from "./chart";
 import { drawKeyIcon, drawLineStyleSample } from "./keyIcon";
-import { backstitchColour, drawBackstitch, drawStitchCell, drawSymbol, strandFactor } from "./primitives/cells";
+import { backstitchColour, drawBackstitch, drawPartial, drawStitchCell, drawSymbol, strandFactor } from "./primitives/cells";
 import { strokeLineStyle } from "./primitives/lineStyles";
 import { drawShape } from "./primitives/symbolArt";
 import { defaultCanvasTheme as theme } from "./theme";
@@ -37,6 +37,14 @@ describe("key icons", () => {
 
   it("are white in Symbols view whatever the fabric", () => {
     expect(tile(slot({ hex: "#FFFFFF" }), "symbols", "#000000")).toBe("#fff");
+  });
+
+  it("draw a part of a cross as the chart does, its corner of the cell, not a half stitch (redesign 4b, M7)", () => {
+    const c = fakeCanvas(), chart = fakeCanvas();
+    drawKeyIcon(c.g, slot({ sym: "" }), 30, "color", theme, FABRIC, undefined, { kind: "quarter", corner: 2, k: 0 });
+    drawPartial(chart.g, 0, 0, 30, { kind: "quarter", corner: 2, k: 0 }, slot({ sym: "" }), viewStyle("color", theme));
+    expect(c.calls("lineTo")).toEqual(chart.calls("lineTo"));
+    expect(c.calls("lineTo").length).toBeGreaterThan(0);
   });
 
   it("draw a bead as a bead and a backstitch entry as a diagonal line", () => {

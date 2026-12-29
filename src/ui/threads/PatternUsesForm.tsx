@@ -7,6 +7,7 @@ import type { PatternUses } from "@/core/presets/presets";
 import { NO_LOCKS, type UsesLocks } from "@/core/pattern/uses";
 import { InlineName } from "../common/InlineName";
 import { KeyIconView } from "../common/KeyIcon";
+import { QUARTER } from "../common/sampleParts";
 import { defaultCanvasTheme } from "@/render/theme";
 import type { PaletteSlot } from "@/core/pattern/palette";
 import { useBrandLabel } from "./brandLabel";
@@ -20,7 +21,7 @@ const STAR = { id: "sample", name: "", w: 2, h: 2, lines: [{ x1: 0, y1: 1, x2: 2
 const SAMPLES: Record<"back" | "knots" | "partials" | "specials", PaletteSlot> = {
   back: { ...FLOSS, t: "back" },
   knots: { ...FLOSS, t: "knot" },
-  partials: { ...FLOSS, t: "thread", st: "half" },
+  partials: { ...FLOSS, t: "thread" },
   specials: { ...FLOSS, t: "special", special: STAR },
 };
 
@@ -52,7 +53,7 @@ export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoic
   const setM = (patch: Partial<Materials>) => onChange({ ...value, materials: { ...m, ...patch } });
   const kind = (id: keyof typeof SAMPLES) => (
     <Check kind="switch" onChange={(on) => set({ [id]: on })} checked={value[id]} disabled={locks[id] && value[id]} aria-label={t(id)} labelTestId={`uses-${id}`}
-      title={locks[id] && value[id] ? t(`${id}Used`) : undefined} picture={<KeyIconView slot={SAMPLES[id]} size={22} view="color" theme={defaultCanvasTheme} fabric={value.fabric.colour} />} hint={locks[id] && value[id] ? t(`${id}Used`) : t(`${id}Short`)}>
+      title={locks[id] && value[id] ? t(`${id}Used`) : undefined} picture={<KeyIconView slot={SAMPLES[id]} part={id === "partials" ? QUARTER : undefined} size={22} view="color" theme={defaultCanvasTheme} fabric={value.fabric.colour} />} hint={locks[id] && value[id] ? t(`${id}Used`) : t(`${id}Short`)}>
       {t(id)}
     </Check>
   );
