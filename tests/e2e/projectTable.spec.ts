@@ -1,5 +1,8 @@
+import { deflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
-import { account, AIDA, floss } from "./demoAccount";
+import { serializePattern } from "../../src/core/formats/json/serialize";
+import { createPattern } from "../../src/core/pattern/createPattern";
+import { account, AIDA, floss, project } from "./demoAccount";
 
 // A project's materials table: what's bought and ordered from it.
 
@@ -55,4 +58,43 @@ test("a row's tint goes past the words at both sides, not cut by the fold it sta
     const b = el.getBoundingClientRect(), y = b.top + b.height / 2;
     return [b.left + 2, b.right - 2].map((x) => el.contains(document.elementFromPoint(x, y)));
   })).toEqual([true, true]);
+});
+
+/** A plain PNG, `n` × `n`: what the account keeps of a design drawn one pixel for a cross. */
+function squarePng(n: number) {
+  const crc = (b: Buffer) => {
+    let c = ~0;
+    for (const x of b) {
+      c ^= x;
+      for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1;
+    }
+    return ~c >>> 0;
+  };
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type), data]), out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(crc(body), body.length + 4);
+    return out;
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(n, 0);
+  head.writeUInt32BE(n, 4);
+  head.set([8, 2], 8);
+  return Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", head), chunk("IDAT", deflateSync(Buffer.alloc((n * 3 + 1) * n, 120))), chunk("IEND", Buffer.alloc(0))]);
+}
+
+test("a square design's small picture fills its place on the project's page (redesign 4b, B4)", async ({ page, context }) => {
+  const { server } = await account(context, { projects: [project("sq000001", { name: "Square", patternId: "square" })] });
+  server.savePattern({ ...serializePattern(createPattern(125, 125, "Square")), id: "square", name: "Square" });
+  server.previews.add("square");
+  await context.route(/\/api\/patterns\/square\/preview/, (r) => r.fulfill({ contentType: "image/png", body: squarePng(125) }));
+  await page.goto("/en/projects/sq000001");
+  const place = page.getByTestId("project-picture"), picture = place.locator("img");
+  await expect(picture).toBeVisible();
+  await expect.poll(() => picture.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(125);
+  const [frame, box] = [(await place.boundingBox())!, (await picture.boundingBox())!];
+  expect(frame.width).toBeGreaterThan(250);
+  expect(Math.round(box.width)).toBe(Math.round(frame.width));
+  expect(Math.round(box.height)).toBe(Math.round(frame.height));
 });

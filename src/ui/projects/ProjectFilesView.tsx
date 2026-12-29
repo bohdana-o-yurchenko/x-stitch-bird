@@ -41,7 +41,7 @@ export function OwnPatternView({ pattern, src, details, designer, busy, onSave }
   return (
     <FileCard testId="project-own-pattern" icon="grid" title={t("ownPattern")} name={pattern.name}
       facts={`${th("size", { w: pattern.w, h: pattern.h })}${details?.stitches ? ` · ${t("crossesCount", { n: details.stitches })}` : ""}${pattern.designer ? ` · ${pattern.designer}` : ""}`}
-      sign={<span className={s.thumb}><Preview src={src ?? undefined} ratio="1" fit="contain" pixelated /></span>}
+      sign={<span className={s.thumb}><Preview src={src ?? undefined} ratio="1" fit="contain" grow pixelated /></span>}
       actions={<>
         {designer && <Link href={{ pathname: EDITOR, query: { open: pattern.id } }} className={buttonClass()} data-testid="project-open-pattern"><Icon name="edit" size="sm" />{t("editPattern")}</Link>}
         {/* the editor's Export, item for item */}

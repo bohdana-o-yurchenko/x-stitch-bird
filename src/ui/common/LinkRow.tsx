@@ -31,7 +31,7 @@ export function LinkRow({ icon, title, sub, bad, href, onClick, testId, classNam
 export function PictureRow({ src, title, action, testId, className }: Words & { src: string | null; action: ReactNode }) {
   return (
     <div className={cx(s.row, s.pictured, className)} data-testid={testId}>
-      <Preview src={src} ratio="1 / 1" className={s.picture} />
+      <Preview src={src} ratio="1 / 1" grow className={s.picture} />
       <span className={s.words}>{title}</span>
       {action}
     </div>

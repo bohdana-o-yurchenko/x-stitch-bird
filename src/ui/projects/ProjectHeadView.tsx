@@ -43,7 +43,7 @@ export function ProjectHeadView({ p, picture, canEdit, place, patternNote, info,
       <SidePanel label={p.name} stack>
         <PanelPart>
           <div className={s.picture}>
-            <Preview src={picture.src} ratio="1" fit="contain" pixelated={!picture.photo} testId="project-picture"
+            <Preview src={picture.src} ratio="1" fit="contain" grow pixelated={!picture.photo} testId="project-picture"
               add={!picture.src && !p.patternId && canEdit ? { label: t("addPhoto"), title: t("pastePhotoHint"), onClick: onPhoto } : undefined} />
           </div>
         </PanelPart>

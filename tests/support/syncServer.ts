@@ -21,6 +21,8 @@ export class SyncServer {
   seq = 0;
   /** A server from before the time of a change was sent (redesign L9): its answers have none. */
   noTimes = false;
+  /** Patterns whose small picture the account has (a spec answers its route itself). */
+  previews = new Set<string>();
   /** The changes the server applied, by id (the fuzz test's "reflected"). */
   applied = new Set<string>();
 
@@ -42,7 +44,7 @@ export class SyncServer {
   }
 
   private summaryOf(p: { id: string; doc: PatternDoc; updatedAt: number }) {
-    return { id: p.id, name: p.doc.name, w: p.doc.w, h: p.doc.h, updatedAt: p.updatedAt, hasPreview: false };
+    return { id: p.id, name: p.doc.name, w: p.doc.w, h: p.doc.h, updatedAt: p.updatedAt, hasPreview: this.previews.has(p.id) };
   }
 
   listPatterns() {
