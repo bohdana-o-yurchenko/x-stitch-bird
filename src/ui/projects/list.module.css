@@ -77,6 +77,10 @@
   z-index: 2;
   transform: translateY(var(--dy, 0px));
 }
+/* all of what is tinted takes what is dragged */
+.queue[data-names] .name::before {
+  pointer-events: auto;
+}
 .queue[data-names="in"] .name {
   transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
 }

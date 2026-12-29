@@ -176,3 +176,29 @@ test("a row says what is on its way, the day it was finished, and that no manufa
   await heading(page, /^Finished/).click();
   await expect(page.getByTestId("group-done")).toContainText(/2 November 2026|November 2, 2026/);
 });
+
+test("dragging: every status' name and the line under it take what is dragged, none lies over another (redesign 4b, B2)", async ({ page, context }) => {
+  // enough of them for the names to come to the window's edges
+  const some = (n: number, status: string) => Array.from({ length: n }, (_, i) => project(`${status.slice(0, 4)}${String(i).padStart(4, "0")}`, { name: `${status} ${i}`, status }));
+  await account(context, { projects: [...some(4, "active"), ...some(9, "planned"), ...some(6, "wish")] });
+  await page.goto("/en/projects");
+  await expect(row(page, "active 1")).toBeVisible();
+  const from = (await row(page, "active 1").boundingBox())!;
+  await page.mouse.move(from.x + 20, from.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 40, from.y + 30, { steps: 4 });
+  await expect(page.getByTestId("queue")).toHaveAttribute("data-names", "hold");
+  const heads = await page.getByTestId("queue").locator("[data-group]").evaluateAll((groups) => groups.map((g) => {
+    const head = g.querySelector("h2")!.parentElement!, words = [...head.children].filter((e) => e.textContent).map((e) => e.getBoundingClientRect()), b = head.getBoundingClientRect();
+    return { status: (g as HTMLElement).dataset.testid!, top: b.top, bottom: b.bottom, lines: words.map((w) => ({ x: w.left + Math.min(40, w.width / 2), y: w.top + w.height / 2 })) };
+  }));
+  heads.forEach((h, i) => i && expect(h.top, `${h.status} under ${heads[i - 1]!.status}`).toBeGreaterThanOrEqual(heads[i - 1]!.bottom));
+  const lit = () => page.getByTestId("queue").locator("[data-group]").evaluateAll((groups) => groups.filter((g) => getComputedStyle(g.querySelector("h2")!.parentElement!, "::before").opacity > "0.9").map((g) => (g as HTMLElement).dataset.testid));
+  for (const h of heads) for (const at of h.lines) {
+    await page.mouse.move(at.x - 3, at.y);
+    await page.mouse.move(at.x, at.y);
+    // its own status isn't a new place
+    await expect.poll(lit, { message: `${h.status} at ${Math.round(at.y)}` }).toEqual(h.status === "group-active" ? [] : [h.status]);
+  }
+  await page.mouse.up();
+});
