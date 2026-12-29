@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ROLE_IDS, type Level, type RoleId } from "../access/access";
-import { afterSignIn, backTo, canOpen, homeOf, inApp, menu, opens, PAGE_IDS, PAGES, pageAt, parentOf, SERVER_PAGES, signInWay, startOf, staysAfterSignIn, type Place, type Visitor } from "./pages";
+import { afterSignIn, backTo, canOpen, homeOf, inApp, menu, opens, PAGE_IDS, PAGES, pageAt, parentOf, SERVER_PAGES, signInWay, START_PROJECT, startsProject, startOf, staysAfterSignIn, type Place, type Visitor } from "./pages";
 
 const LEVELS: Level[] = ["use", "read", "none"];
 /** Every mix of levels of every role: a new role joins by itself. */
@@ -52,6 +52,12 @@ describe("the list of pages (docs/archive/backlog/navigation.md)", () => {
     expect([signInWay("/access")?.back, signInWay("/stitches")?.back, signInWay("/editor")?.back]).toEqual([true, true, true]);
     expect([signInWay("/threads"), signInWay("/check"), signInWay("/account"), signInWay("/start", "?sign-in=1&back=%2Fprojects")]).toEqual([null, null, null, null]);
     expect([signInWay("/help/draw"), signInWay("/nothing")]).toEqual([{ to: "/start?sign-in=1", back: false }, { to: "/start?sign-in=1", back: false }]);
+  });
+
+  it("“Start a project” on the landing: Projects for who may open it, home for who may not", () => {
+    expect(pageAt(START_PROJECT.split("?")[0]!)).toBe("start");
+    expect(["?sign-in=1&for=project", "?sign-in=1", "?for=design", ""].map(startsProject)).toEqual([true, false, false, false]);
+    expect(startsProject(START_PROJECT.slice(START_PROJECT.indexOf("?")))).toBe(true);
   });
 
   it("the page to come back to is one of the app's own: no other site, no page that isn't there", () => {

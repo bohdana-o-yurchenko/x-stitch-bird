@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { startsProject } from "@/core/nav/pages";
 import { useDevice } from "../kit";
 import { authClient } from "./authClient";
 import { signInReturn } from "./signInReturn";
@@ -30,6 +31,8 @@ export function useSignIn({ onClose, onSignedIn, returnTo, why, email: known = "
   const t = useTranslations("account");
   // a tablet has no designs: there the reason speaks of projects (canvas S5-signin-web-parts)
   const tablet = useDevice() === "tablet";
+  // …and so it does for who comes from "Start a project" on the landing (the dialog opens only in the browser)
+  const project = typeof window !== "undefined" && startsProject(window.location.search);
   const [email, setEmail] = useState(known);
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
@@ -107,7 +110,7 @@ export function useSignIn({ onClose, onSignedIn, returnTo, why, email: known = "
 
   return {
     title: sent ? t("checkEmail") : t("title"),
-    why: why ?? t(tablet ? "whyProjects" : "why"),
+    why: why ?? t(tablet || project ? "whyProjects" : "why"),
     sent, email, setEmail, code, typeCode, codeLength: CODE_LENGTH, running, wait,
     error: failed && t(`${failed}Failed`),
     failed,

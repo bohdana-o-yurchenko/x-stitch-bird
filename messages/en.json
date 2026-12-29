@@ -1401,8 +1401,7 @@
     "createSeries": "Add series “{name}”",
     "createLine": "Add fabric “{name}”",
     "renameTo": "Rename to “{name}”",
-    "series": "Series",
-    "seriesExample": "e.g. Étoile, Glass Seed"
+    "series": "Series"
   },
   "threadsPage": {
     "title": "Floss",
@@ -1753,85 +1752,66 @@
   },
   "landing": {
     "metaTitle": "пташечка — cross stitch & bead design editor in your browser",
-    "title": "Cross stitch & bead design editor",
-    "lead": "Copy a paper chart or draw your own — right in the browser. Files for your favourite embroidery app and Pattern Keeper.",
+    "title": "From paper <br></br>to fabric",
+    "lead": "Copy a paper chart or draw your own, then make it a project: what’s in the stash, what’s missing and how much is stitched.",
     "open": "Open the editor",
-    "note": "Nothing to install · No sign-up needed",
-    "features": "What it does",
-    "install": {
-      "title": "Nothing to install",
-      "text": "Opens in the browser on any computer. Your work saves itself as you go — and with a free account, it’s on every device."
-    },
-    "refs": {
-      "title": "Any picture as a reference",
-      "text": "JPG, PNG or a PDF of many pages: put it behind the stitches and trace, or keep it in a window of its own — with a marker for what’s done."
-    },
-    "straighten": {
+    "openNote": "no sign-up",
+    "start": "Start a project",
+    "startNote": "with a free account",
+    "onLaptop": "The editor is on the laptop",
+    "knob": "How much is still on paper",
+    "photo": {
       "title": "Crooked photo? Not a problem",
-      "text": "Drag four corners and the photo lies flat. One button lets you nudge it right under the stitches, wherever it drifts."
+      "text": "Drag four corners and the photo lies flat; one button nudges it right under the stitches. JPG, PNG or a PDF of many pages: behind the chart or in a window of its own, with a marker for what’s done."
     },
     "autofill": {
       "title": "Autofill reads the chart",
       "text": "Stitch a few cells of each symbol, and Autofill fills the rest of the block from the scan. You look it over and accept."
     },
-    "palettes": {
-      "title": "Every floss and bead",
-      "text": "DMC, Anchor, Madeira, Dimensions, Avrora and CXC floss, Mill Hill and Preciosa beads — built in. Add your own threads and beads, blends, floss + bead."
-    },
-    "checks": {
-      "title": "Checks before you stitch",
-      "text": "Finds empty cells, lone stitches and slips in symmetry — and takes you to each one."
-    },
-    "versions": {
-      "title": "Versions",
-      "text": "The editor keeps earlier versions as you work. Made a mess? Bring one back in a click."
+    "editor": {
+      "title": "The editor, right in the browser",
+      "text": "Nothing to install, your work saves itself, and with a free account it’s on every device. Checks take you to empty cells, lone stitches and slips in symmetry. An earlier version comes back in a click.",
+      "touch": "On a laptop there’s nothing to install, and your work saves itself. Checks take you to empty cells, lone stitches and slips in symmetry. An earlier version comes back in a click."
     },
     "files": {
-      "title": "The files you need",
-      "text": "Opens PDF charts, .oxs files and Pattern Maker .xsd files (import only — .xsd isn’t exported). Exports .oxs for your favourite embroidery app, a PDF for Pattern Keeper, and a chart to print."
+      "title": "The files you already have",
+      "text": "Opens PDF charts, .oxs and .xsd, saves .oxs and PDF. A project can start straight from an .oxs or .xsd: its colours and crosses are counted for you. Not sure your app reads .oxs? <check>Try the test files</check>",
+      "touch": "A project can start straight from an .oxs or .xsd: its colours and crosses are counted for you. PDF charts open in the editor on a laptop. That’s also where you check whether your app reads .oxs."
     },
-    "check": {
-      "title": "Not sure your app reads .oxs? Check it",
-      "text": "Test files with every kind of stitch, bead and line, each one numbered. Open a file in your app, go through the numbers, mark what works — and know before you share a design."
+    "stock": {
+      "title": "What’s there, what to buy",
+      "text": "Floss, beads and fabric in one stash, and a project works out what’s missing. DMC, Anchor, Madeira, Dimensions, Avrora, CXC, Mill Hill and Preciosa are built in. Add your own floss and beads, blends, floss + bead."
+    },
+    "stitching": {
+      "title": "Cross by cross",
+      "text": "Add what you stitched today and see how much is left and roughly when it will be done. Earlier progress can come from a Pattern Keeper file. Days and dates stay in the project’s diary."
+    },
+    "month": {
+      "title": "A month in crosses",
+      "text": "Each day shows a picture of what was stitched. The pace and the best day are worked out for you; save a month or a year as a picture and share it."
     },
     "again": "Ready to stitch?",
-    "support": "Something went wrong?",
-    "mock": {
-      "saved": "Saved · just now",
-      "everywhere": "This browser and your account",
-      "key": "Key",
-      "page": "Page 1 of 3",
-      "edit": "Edit image",
-      "accept": "Accept",
-      "decline": "Decline",
-      "found": "Autofill: 46 cells",
-      "own": "My floss",
-      "blend": "Blend",
-      "bead": "Bead",
-      "checks": "Chart checks",
-      "holes": "Empty cells",
-      "lone": "Lone stitches",
-      "symmetry": "Near symmetry",
-      "versions": "Versions",
-      "restore": "Bring back",
-      "autosave": "autosave",
-      "beforeImport": "before import",
-      "print": "Chart to print",
-      "work": "Work file",
-      "flossBead": "Floss + bead",
-      "yourApp": "Your embroidery app",
-      "checkFile": "Test file · .oxs",
-      "checkProgress": "3 of 4 checked",
-      "checkFull": "Full crosses",
-      "checkCombo": "Floss + bead",
-      "checkBeads": "Beads between crosses",
-      "checkBack": "Backstitch",
-      "ok": "All good",
-      "issue": "Issues"
+    "picture": {
+      "crosses": "The crosses that make the storks come together into every picture of the page",
+      "editor": "The editor: the stork’s design, the tools and the key",
+      "month": "{month}: what was stitched each day, and how many crosses",
+      "app": "your embroidery app",
+      "keeper": "Pattern Keeper and a chart to print",
+      "maker": "Pattern Maker, open only",
+      "have": "there",
+      "ordered": "ordered",
+      "buy": "to buy",
+      "skeins": "{n, plural, one {# skein} other {# skeins}}",
+      "of": "of {count}",
+      "today": "today",
+      "total": "{count} {n, plural, one {cross} other {crosses}}",
+      "add": "+ Add",
+      "totals": "Totals",
+      "size": "{w} × {h} crosses, {n, plural, one {# colour} other {# colours}}"
     },
-    "openCheck": "Test .oxs in your app",
     "help": "Help",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "support": "Something went wrong?"
   },
   "statsPage": {
     "title": "Feature usage",
@@ -3149,7 +3129,13 @@
     "problems": "Problems",
     "problemLine": "{what}: {why}",
     "named": "“{name}”",
-    "thing": { "project": "Project {what}", "pattern": "Design {what}", "special": "Stitch {what}", "preset": "Preset {what}", "fabric": "Fabric {what}" },
+    "thing": {
+      "project": "Project {what}",
+      "pattern": "Design {what}",
+      "special": "Stitch {what}",
+      "preset": "Preset {what}",
+      "fabric": "Fabric {what}"
+    },
     "details": "Details",
     "report": "Copy the details",
     "discard": "Discard my change…",

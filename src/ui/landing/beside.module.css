@@ -1,0 +1,267 @@
+/* What stands round the landing's crosses (beside.tsx): places on a screen of 1440 × 900, from the point its picture
+   grows from. One column (`data-one`): the picture is smaller, its words are not (--ik undoes the scale). */
+.muted {
+  color: var(--muted);
+}
+
+/* the files' names */
+.caption {
+  position: absolute;
+  width: 176px;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+  text-wrap: balance;
+  transform: translateY(-100%);
+}
+.app {
+  top: -216px;
+  left: 236px;
+}
+.keeper {
+  top: 68px;
+  left: 167px;
+}
+.maker {
+  top: 376px;
+  left: 228px;
+}
+
+/* the stork's four threads */
+.floss {
+  position: absolute;
+  top: 270px;
+  left: calc(-404px + var(--n) * var(--pit, 209px));
+  display: grid;
+  gap: 3px;
+  width: 176px;
+  font-size: 16px;
+}
+.floss b {
+  font-size: 19px;
+  letter-spacing: -0.012em;
+}
+.state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.buy .state {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* the project's own line */
+.project {
+  position: absolute;
+  top: 338px;
+  left: -308px;
+  width: 616px;
+  font-size: 16px;
+}
+.numbers {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+.done {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+.today {
+  margin-left: var(--space-2);
+  color: var(--accent);
+  font-weight: 600;
+}
+.share {
+  color: var(--accent);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.share small {
+  font-size: 20px;
+}
+.bar {
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--line2);
+}
+.bar i {
+  background: var(--accent);
+}
+.bar .was {
+  opacity: 0.55;
+}
+
+/* the month */
+.month {
+  position: absolute;
+  top: -317px;
+  left: -404px;
+  width: 784px;
+}
+.monthHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+  margin-bottom: 14px;
+}
+.monthHead b {
+  font: var(--type-section);
+  letter-spacing: var(--track-section);
+}
+.monthHead b::first-letter {
+  text-transform: uppercase;
+}
+.days {
+  display: grid;
+  grid-template-rows: 20px repeat(5, 130px);
+  grid-template-columns: repeat(7, 76px);
+  gap: 0 42px;
+}
+.days > i {
+  color: var(--muted);
+  font: var(--type-note);
+}
+.day {
+  height: 130px;
+  white-space: nowrap;
+}
+.date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  margin-bottom: 4px;
+  font: var(--type-note);
+}
+.date svg {
+  color: var(--accent);
+}
+.empty .date {
+  color: var(--muted);
+}
+.now .date > span {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.picture {
+  display: block;
+  width: 76px;
+  height: 76px;
+  border-radius: var(--radius-float);
+  background: var(--fill);
+  box-shadow: var(--shadow-card);
+}
+.day b {
+  display: block;
+  margin-top: 5px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+/* ——— one column ——— */
+[data-one] .caption {
+  width: calc(var(--cw) * var(--ik));
+  font-size: calc(var(--cf) * var(--ik));
+}
+[data-one] .floss {
+  width: auto;
+  font-size: calc(var(--cf) * var(--ik));
+  white-space: nowrap;
+}
+[data-one] .floss b {
+  font-size: calc((var(--cf) + 1px) * var(--ik));
+}
+[data-one] .floss > .muted {
+  font-size: calc((var(--cf) - 1px) * var(--ik));
+}
+[data-one] .state {
+  gap: calc(4px * var(--ik));
+}
+[data-one] .state svg {
+  width: calc(var(--cf) * var(--ik));
+  height: calc(var(--cf) * var(--ik));
+}
+[data-one] .project {
+  left: calc(var(--lw) * var(--ik) / -2);
+  width: calc(var(--lw) * var(--ik));
+  font-size: calc((var(--cf) + 1px) * var(--ik));
+  white-space: nowrap;
+}
+[data-one] .numbers {
+  margin-bottom: calc(6px * var(--ik));
+}
+[data-one] .done {
+  font-size: calc((var(--cf) + 7px) * var(--ik));
+}
+[data-one] .share {
+  font-size: calc((var(--cf) + 17px) * var(--ik));
+}
+[data-one] .share small {
+  font-size: calc((var(--cf) + 2px) * var(--ik));
+}
+[data-one] .bar {
+  height: calc(8px * var(--ik));
+  border-radius: calc(4px * var(--ik));
+}
+[data-one] .month {
+  top: 0;
+  left: 0;
+  width: var(--mw);
+}
+[data-one] .monthHead {
+  height: 30px;
+  margin-bottom: 4px;
+}
+[data-one] .days {
+  grid-template-rows: calc(var(--mh) - 34px) repeat(4, var(--mr)) 20px;
+  grid-template-columns: repeat(7, var(--mc));
+  gap: 0;
+}
+[data-one] .day {
+  height: auto;
+}
+[data-one] .date {
+  gap: 3px;
+  height: 18px;
+  margin-bottom: 2px;
+  font-size: 12px;
+}
+[data-one] .now .date > span {
+  min-width: 22px;
+  height: 18px;
+  border-radius: 9px;
+}
+[data-one] .picture {
+  width: var(--mt);
+  height: var(--mt);
+  border-radius: calc(var(--mt) * 0.17);
+}
+[data-one] .days > i {
+  font-size: 12px;
+}
+/* no room for the counts under the days */
+[data-nonum] .day b {
+  display: none;
+}
+@media (max-width: 419px) {
+  .state svg {
+    display: none;
+  }
+}

@@ -161,6 +161,11 @@ export function afterSignIn(address: string | null, who: Visitor, role?: RoleId)
   return back && opens(pageAt(back.split(/[?#]/)[0]!)!, who) ? back : hrefOf(homeOf(who, role));
 }
 
+/** "Start a project" on the landing: signing in, asked in the words of a project, then Projects (or home, without that role). */
+export const START_PROJECT = "/start?sign-in=1&for=project";
+/** Whether an address's question is that one. */
+export const startsProject = (search: string): boolean => new URLSearchParams(search).get("for") === "project";
+
 /** The one role a page is for (pages of several, or of none, are in every role's tabs). */
 export const onlyRole = (id: PageId): RoleId | null => (PAGES[id].needs.roles?.length === 1 ? PAGES[id].needs.roles![0]! : null);
 

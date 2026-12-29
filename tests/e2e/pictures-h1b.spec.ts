@@ -5,7 +5,7 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { serializePattern } from "../../src/core/formats/json/serialize";
-import { chickadeePattern } from "../../src/ui/landing/chickadee";
+import { chickadeePattern } from "../support/chickadee";
 import { editorState, fixture, openEditor } from "./helpers";
 
 test.skip(!process.env.REDESIGN_PICTURES, "pictures are taken on request");

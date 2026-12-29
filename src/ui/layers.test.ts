@@ -10,7 +10,7 @@ const BASELINE = join(UI, "layers.baseline.json");
 /** A file longer than this is listed; a new one may not be. */
 const LONG = 250;
 /** Text, drawings and a worker's script: not code to split. */
-const TEXT = /^(help\/content\.|landing\/art\.|install\/serviceWorker\.)/;
+const TEXT = /^(help\/content\.|install\/serviceWorker\.)/;
 
 type Counts = Record<string, Record<string, number>>;
 

@@ -1,0 +1,123 @@
+/* The editor's window on the landing: 1250 × 850, drawn at .8; its chart is the crosses' (scene 3), from 145, 105. */
+.window {
+  position: absolute;
+  top: -340px;
+  left: -500px;
+  width: 1250px;
+  height: 850px;
+  border-radius: var(--radius-sheet);
+  background: var(--bg);
+  box-shadow: var(--shadow-dialog);
+  transform: scale(0.8);
+  transform-origin: 0 0;
+}
+.inside {
+  height: 100%;
+}
+.head {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 16px 0 22px;
+}
+.name {
+  font: var(--type-group);
+  letter-spacing: var(--track-group);
+}
+.space {
+  flex: 1;
+}
+.sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--mid);
+}
+.me {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: var(--space-2);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: var(--type-note);
+  font-weight: 600;
+}
+.side {
+  position: absolute;
+  top: 64px;
+  right: 0;
+  bottom: 0;
+  width: 340px;
+  border-radius: var(--radius-lg) 0 var(--radius-sheet) 0;
+  overflow: hidden;
+  background: var(--panel);
+  box-shadow: -1px 0 0 var(--l1), 0 -1px 0 var(--l1);
+}
+.keyHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-2);
+}
+.keyHead > b,
+.group > b {
+  font: var(--type-group);
+  letter-spacing: var(--track-group);
+}
+.quiet {
+  color: var(--muted);
+  font: var(--type-note);
+}
+.key {
+  padding: 0 var(--space-2);
+}
+.group {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-3) var(--space-4) 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--l1);
+}
+.full b {
+  font: var(--type-chosen);
+  letter-spacing: var(--track-chosen);
+}
+.buy > div {
+  display: grid;
+  grid-template-columns: 1fr 62px 56px 70px;
+  align-items: center;
+  height: 36px;
+  border-bottom: 1px solid var(--l1);
+  color: var(--muted);
+  text-align: right;
+}
+.buy > div:first-child {
+  font: var(--type-note);
+}
+.buy > div:last-child {
+  border: 0;
+}
+.buy b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.buy b:first-child {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.status {
+  position: absolute;
+  right: 356px;
+  bottom: 0;
+  left: 22px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  color: var(--muted);
+  font: var(--type-note);
+}

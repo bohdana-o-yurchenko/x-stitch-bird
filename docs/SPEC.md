@@ -2485,20 +2485,28 @@ to name. Its colours belong to one project only.
 
 ### 15.53 Landing page (2026-11-23)
 `/uk` and `/en` are a **landing page** for newcomers; the **editor moved to `/uk/editor`, `/en/editor`**.
-- **Two ways in**, at the top and the same size: **Open the editor** (filled) and **Test .oxs in your app** (outlined,
-  to the check page, §15.51) — in the bar (short labels on phones: *Editor*, *Test .oxs*), under the heading, and again at
-  the end.
-- **Layout** (`src/ui/landing/`): the bar (logo, languages, the two ways in); a big heading, one line on what the app
-  is, the two big buttons, "Nothing to install · No sign-up needed"; the great tit in a small copy of the editor.
-  Then nine features, a heading, two lines and a picture each, text and picture swapping sides: nothing to install,
-  references, straighten and the edit-image button, Autofill, built-in floss and bead brands and your own, chart
-  checks, versions, files in and out, and *Not sure your app reads .oxs? Check it*. Then the buttons again and the
-  footer (free software, source, support, privacy).
-- **No reader app is named** but Pattern Keeper: the others are "your favourite embroidery app".
+- *Redesigned 2026-12-29* (the canvas's `S7-landing-web`): it speaks to **designers and stitchers**. The headline is *From
+  paper to fabric*; always in the light default look, whatever theme is chosen.
+- **Two ways in**, at the top and at the end: **Open the editor** (no sign-up) and **Start a project**
+  (`/start?sign-in=1&for=project`: the sign-in in the words of a project, then Projects, or home for who lacks that role). A
+  phone, and a tablet once its screens are released, has only *Start a project*, with "The editor is on the laptop", and other
+  words in parts 3 and 4. **The stitcher role isn't given by itself yet**: until who gets it is decided, a new account
+  coming this way ends on My designs, so the page isn't to be released before that (redesign-build-plan.md, B5 and L20).
+- **Seven parts** on one red thread: a crooked photo, Autofill, the editor, files (with the link to the check of one's app,
+  §15.51), the stash and what to buy, crosses a day, a month in pictures. Then the two ways again and the footer.
+- **One stork's crosses build every picture** (2,975 in four colours; all counts on the page are the design's own): held in place
+  while the texts pass, they fly to the next picture as the page is scrolled, and only then. The thread sews itself as far as
+  one has scrolled. The paper on the first screen is pulled back by the red button, by hand or with ← →; the page
+  opens with that once, about 2 s. Less motion asked for: every part has its finished picture, nothing moves.
+- **Every width**: the first screen always fits the window, headline to buttons; wider than the page, paper and lake go to the
+  edges; under 1000 px and on an upright tablet one column, the picture held at the top; a phone on its side has the text
+  beside a still picture.
+- **No reader app is named** but Pattern Keeper: the others are "your embroidery app".
 - **The logo** leads here when signed out — in the editor and on the check page (before, it led nowhere signed out,
   §15.39); signed in it leads to My patterns, as before.
-- **Pictures** are drawn, not screenshots (`art.tsx`): copies of the editor's parts in SVG and HTML, in the visitor's
-  theme and language. Floss colours are fixed DMC colours, as in the editor.
+- **Code** (`src/ui/landing/`): the words are the server's (`Landing.tsx`, `beside.tsx`); `firstScreen.ts` sizes the first screen
+  before the first paint; `scene/` draws (`flock` the crosses, `scenes` where they stand, `flight` between two, `painter`,
+  `thread`, `layout`, `page`); the editor's window is made of the editor's own parts, loaded apart (`EditorParts.tsx`).
 - **Static**: the page uses no account and no storage. Texts are in `landing` in the messages.
 - **Who skips it** (`src/proxy.ts`): a request with the sign-in session cookie (only its presence is checked), and the
   editor's old links `/uk?open=…`, `/uk?new=1`, `/uk?new=pdf` go on to the editor, keeping the query. The installed app
@@ -2510,9 +2518,8 @@ to name. Its colours belong to one project only.
   3821, the sun), ¾ and ¼ stitches (the sun's edge) and petite ones (the reeds' tips), backstitch (310 the leaves, 321
   the thread), French knots (310, the reeds), beads (MH 02097, drops), floss + bead (310 + MH 02014, the eye) and a
   special stitch (the Rhodes heart, 321). A design begun from an earlier start design stays what it is.
-- **The great tit** (`src/ui/landing/chickadee.ts`), the start design till then, is still the picture in the hero, and
-  the other pictures use its bird; the e2e tests open the editor on it (`openEditor`). A синичка on a branch, in a
-  frame, 60 × 60, 13 entries. Its **Kreinik 002 Gold** (`DEMO_KREINIK`) is a thread of the pattern's own: in the designs
+- **The great tit** (`tests/support/chickadee.ts`), the start design till then, is what the e2e tests open the editor on
+  (`openEditor`). A синичка on a branch, in a frame, 60 × 60, 13 entries. Its **Kreinik 002 Gold** (`DEMO_KREINIK`) is a thread of the pattern's own: in the designs
   begun from it, like an organizer colour, it stays in the pattern and never joins a signed-in account's threads
   (`editor/threads/inventory.ts`).
 - **Links into the editor** use `EDITOR` (`src/i18n/navigation.ts`): My patterns (Continue, Open, New), Account,

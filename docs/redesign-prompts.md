@@ -263,7 +263,7 @@ person its path and the address to see the app itself, and stop. What they name 
 | **H2** PDF and print | S9-pdf-web, S9-pdf-chart-web, S9-print-web | The yellow fold rows are by hand on purpose. What is printed doesn't change | 3217 | 2026-12-29, f1160b9, 0ea318e |
 | **I1** Help, support, privacy | S7-help-web, -web-page, -web-parts, S7-support-web, S7-privacy-web | Every help address still opens | 3218 | 2026-12-29, ce6424f |
 | **I2** Admin | S7-usage-web, S7-access-web, S7-admin-web-parts | `Table` stays here | 3218 | 2026-12-29, b0422de |
-| **I3** Landing | S7-landing-web | The very last: it shows the finished editor. Always light. L20: not live before B5 is answered | 3218 | |
+| **I3** Landing | S7-landing-web | The very last: it shows the finished editor. Always light. L20: not live before B5 is answered | 3218 | 2026-12-29, b055532 |
 
 ---
 

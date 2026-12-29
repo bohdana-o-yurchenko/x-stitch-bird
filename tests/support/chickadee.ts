@@ -5,8 +5,8 @@ import { addEntry } from "@/core/pattern/keyEntries";
 import type { KeyIndex, Pattern } from "@/core/pattern/types";
 
 /*
- * The great tit: the start design till the stork (core/pattern/demo.ts), still the landing's pictures. The e2e tests
- * open the editor on it too (tests/e2e/helpers.ts), so that their cells and counts stay.
+ * The great tit: the start design till the stork (core/pattern/demo.ts). The e2e tests open the editor on it
+ * (tests/e2e/helpers.ts), so that their cells and counts stay.
  */
 
 /** The bird, facing left as on the icon. K cap, W cheek, B back, D wing and tail, Y breast, G beak, E eye. */
