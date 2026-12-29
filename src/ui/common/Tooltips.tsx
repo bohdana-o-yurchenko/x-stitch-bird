@@ -8,8 +8,8 @@ import { hintPlace } from "./hintPlace";
 import s from "./tooltips.module.css";
 
 /** How long the pointer rests before a hint comes: not while it only passes. Among the editor's signs (inside
- * `data-hints="quick"`: its bar, its side panel) a hint is how one learns them, so it comes sooner. */
-const DELAY_MS = 500, QUICK_MS = 150;
+ * `data-hints="quick"`: its bar, its side panel) a hint is how one learns them, so it comes a little sooner; at 150 they distracted. */
+const DELAY_MS = 500, QUICK_MS = 350;
 
 type Point = { x: number; y: number };
 type Tip = { text: string; anchor: DOMRect; pointer: Point | null };

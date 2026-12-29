@@ -608,9 +608,9 @@ test.describe("Tooltip", () => {
     expect(page500).toBeGreaterThanOrEqual(480);
     await page.keyboard.press("Escape");
     await expect(tip).toHaveCount(0);
-    const editor150 = await after("Гумка (E)");
-    expect(editor150).toBeGreaterThanOrEqual(140);
-    expect(editor150).toBeLessThan(480);
+    const editor350 = await after("Гумка (E)");
+    expect(editor350).toBeGreaterThanOrEqual(330);
+    expect(editor350).toBeLessThan(480);
   });
 
   test("comes with the keyboard, not after a press; Escape hides it", async ({ page }) => {

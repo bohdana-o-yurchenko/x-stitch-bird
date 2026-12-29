@@ -456,7 +456,7 @@ Soft shapes that recede, and one that doesn't.
 - **Dialog:** 400, 520, 640, 820 or 960 wide, padding 20 24 22, buttons on the right. ✕ is missing only when an answer is needed.
 - **Sheet:** the dialog and the menu on touch: a handle, corners 20 on top, buttons share the width.
 - **Toast:** ink with the page's colour, 44 high, 6 seconds, with "Повернути" when it can be undone and ✕ at its right end, always. A failure is red and stays until closed.
-- **Hint:** ink, 13 px, half a second after pointing (0.15 s among the editor’s signs: its bar and side panel, inside `data-hints="quick"`; at once by the keyboard), always inside the window, the key on its own ground. Never on touch.
+- **Hint:** ink, 13 px, half a second after pointing (0.35 s among the editor’s signs: its bar and side panel, inside `data-hints="quick"`; at once by the keyboard), always inside the window, the key on its own ground. Never on touch.
 - **Notice:** something true while it is so: a soft ground of 56 with an amber sign; in a panel or a dialog only the sign and the words.
 
 ### Bars
