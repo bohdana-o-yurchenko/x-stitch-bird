@@ -1789,7 +1789,7 @@ like highlighting: not saved, not in exports or undo; works together with highli
   of the old version still open saves `terracotta` over any value it doesn't know, so the choice has a key of its own.
 - Only the interface is themed: panels, menus, buttons, the stage around the fabric, the rulers and the marks. The chart
   itself — fabric colour, floss and bead colours, symbols, grid — stays exactly the same, so what you see is what you
-  stitch. Its letters and signs keep their own font (DM Sans, `--font-chart`), as in the PDF; the interface is in Fixel.
+  stitch; only a transparent cloth (§15.69) takes the look's tone. Its letters and signs keep their own font (DM Sans, `--font-chart`), as in the PDF; the interface is in Fixel.
 - Exported PNGs don't depend on the theme.
 
 ### 15.19 Intended fabric: name, type, count — the base and count are built (§15.67); real fabrics: BACKLOG
@@ -2992,6 +2992,15 @@ Design: `docs/archive/backlog/fabrics-stash-projects.md` (B). Code: `core/fabric
   no "Aida" in the names: "14 ct", "28 ct over 1"); switching the base keeps the count. 7 and 10 ct are no longer
   offered (a pattern or file with them keeps its count). Fabric has its own icon (a piece of cloth with a cross); the
   Generic / From the catalogue switch is a tray (`look="pill"`).
+- **A transparent cloth (2026-12-30, redesign G8)**: a new design has no real fabric, so its cloth has no colour of its own:
+  on the screen it takes the look's tone (`--chart-cloth`, one per look, light in the dark ones too). Optional field
+  **`clearCloth`** in `.xbird`, the account's copy and `xbird_fabric` of `.oxs`, only ever `true`; `fabric` beside it holds
+  `#F7F4EC`, which older apps show. No format, schema or migration for it. Turned on by what begins a design (New with any
+  preset or like this one, the start design, a photo, a PDF chart, another app's file that says no cloth colour), never by
+  `createPattern`: a file without the field keeps its colour in every look. It counts only while there is no `fabricRef`
+  and `fabric` is that cream (`isClear`, `core/pattern/cloth`): an app that doesn't know it may have given another. Set in
+  the side panel ▸ Fabric ▸ Generic, *Transparent* by *Colour*; a colour by hand or a real fabric turns it off. Shown in the
+  editor's chart and the key's icons; PDF, PNG, `.oxs`, shared and saved pictures are cream: they can't depend on a look.
 
 ### 15.70 My stash (2026-12-01)
 Design: `docs/archive/backlog/fabrics-stash-projects.md` (C). Code: `core/stash`, `editor/stash.ts`, `ui/stash`. The

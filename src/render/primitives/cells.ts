@@ -15,6 +15,8 @@ export interface CellStyle {
   theme: CanvasTheme;
   showColour: boolean;
   showSymbol: boolean;
+  /** On the screen: what a cloth without a colour of its own is drawn in (`--chart-cloth`). Files and pictures have none: it is cream there. */
+  cloth?: string;
   /** Crosses drawn as embroidered thread (the stitched preview), not as flat colour. */
   stitched?: boolean;
   /** Symbol-only views: the ink of each entry's symbol where it isn't the theme's dark ink (the printed chart's red, green, blue). */

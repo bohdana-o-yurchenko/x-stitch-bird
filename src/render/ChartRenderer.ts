@@ -1,3 +1,4 @@
+import { clothColour } from "@/core/pattern/cloth";
 import type { ChartGroup } from "@/core/pattern/groups";
 import { rulerLabels } from "@/core/grid/numbering";
 import type { Palette } from "@/core/pattern/palette";
@@ -27,6 +28,8 @@ export interface ChartScene {
   pattern: Pattern;
   palette: Palette;
   view: ChartView;
+  /** The look's tone for a cloth without a colour of its own. */
+  cloth?: string;
   viewport: Viewport;
   mirror: MirrorMode;
   /** Hover square: cell and brush size; null hides it. */
@@ -169,7 +172,7 @@ export class ChartRenderer {
   private contentKey(s: ChartScene): ContentKey {
     const u = s.underlay && !s.underlay.editing ? s.underlay : null;
     return {
-      pattern: s.pattern, w: s.pattern.w, h: s.pattern.h, fabric: s.pattern.fabric, palette: s.palette, view: s.view,
+      pattern: s.pattern, w: s.pattern.w, h: s.pattern.h, fabric: clothColour(s.pattern, s.cloth), palette: s.palette, view: s.view,
       zoom: s.viewport.zoom, offX: s.viewport.offX, offY: s.viewport.offY,
       hidden: (s.hidden ?? []).join(), highlight: s.highlight && s.palette[s.highlight] ? s.highlight : null,
       underlay: u ? JSON.stringify([u.crop, u.rect, u.opacity, u.rotation]) : "", image: u?.image ?? null,
@@ -244,7 +247,7 @@ export class ChartRenderer {
   /** The stitched chart within frame `f`: fabric, image behind, cells, grid, lines (highlighting fades the rest). */
   private drawContent(g: CanvasRenderingContext2D, s: ChartScene, f: ChartFrame) {
     const t = this.theme, p = s.pattern;
-    const style = this.style(s);
+    const style = { ...this.style(s), cloth: s.cloth };
     const behind = s.underlay && !s.underlay.editing ? s.underlay : undefined;
     const hl = s.highlight && s.palette[s.highlight] ? s.highlight : null;
     // highlighting: everything else is drawn faded, then the highlighted entry on top at full strength

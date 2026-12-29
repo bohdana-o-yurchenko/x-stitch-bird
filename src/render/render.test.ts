@@ -4,6 +4,7 @@ import { LINE_STYLES } from "@/core/symbols/lineStyles";
 import { SHAPES, shapeSymbol } from "@/core/symbols/shapes";
 import { fakeCanvas, FakePath2D } from "../../tests/support/fakeCanvas";
 import { buildPalette } from "@/core/pattern/palette";
+import { startClear } from "@/core/pattern/cloth";
 import { createPattern } from "@/core/pattern/createPattern";
 import { addEntry } from "@/core/pattern/keyEntries";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
@@ -268,4 +269,21 @@ describe("the chart", () => {
     expect(straight.calls("rotate")).toEqual([]);
     expect(straight.calls("clip")).toEqual([]);
   });
+});
+
+describe("a cloth without a colour of its own (findings G8)", () => {
+  const first = (p: ReturnType<typeof createPattern>, style: object) => {
+    const c = fakeCanvas();
+    drawCells(c.g, p, [], fullFrame(p, 10, 0, 0), { ...viewStyle("both", theme), ...style });
+    return c.values("fillStyle")[0];
+  };
+  it("takes the tone of the look on the screen; a colour of its own, a real fabric and the Symbols view don't", () => {
+    const clear = startClear(createPattern(5, 5));
+    expect(first(clear, { cloth: "#d8e4f9" })).toBe("#d8e4f9");
+    expect(first(createPattern(5, 5), { cloth: "#d8e4f9" })).toBe(FABRIC);
+    expect(first({ ...clear, fabric: "#112233" }, { cloth: "#d8e4f9" })).toBe("#112233");
+    expect(first({ ...clear, fabricRef: { id: "x", name: "X" } }, { cloth: "#d8e4f9" })).toBe(FABRIC);
+    expect(first(clear, { cloth: "#d8e4f9", ...viewStyle("symbols", theme) })).toBe("#FFFFFF");
+  });
+  it("is cream in what is saved or shared: no look is known there", () => expect(first(startClear(createPattern(5, 5)), {})).toBe(FABRIC));
 });

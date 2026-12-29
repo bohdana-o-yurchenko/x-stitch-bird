@@ -1,14 +1,15 @@
 import { cleanSetting, isBaseId } from "../../calculator/fabric";
 import { cleanFabricRef } from "../../fabrics/ref";
+import { isClear } from "../../pattern/cloth";
 import type { Pattern } from "../../pattern/types";
 
 /*
  * What a pattern is stitched on, in this app's own .oxs attribute `xbird_fabric` (SPEC §15.69): OXS itself keeps only a
  * whole count (`stitchesperinch`) and the cloth's colour, so the exact count (12.5 for 25 ct over two), the base, its
- * thickness, the margins and the real fabric from the catalogue ride along here — other apps ignore it.
+ * thickness, the margins, the real fabric from the catalogue and a transparent cloth ride along here — other apps ignore it.
  */
 
-type FabricAttr = Partial<Pick<Pattern, "count" | "base" | "thickness" | "margin" | "fabricRef">>;
+type FabricAttr = Partial<Pick<Pattern, "count" | "base" | "thickness" | "margin" | "fabricRef" | "clearCloth">>;
 
 /** The attribute's JSON for `p`. */
 export function fabricAttr(p: Pattern): string {
@@ -17,6 +18,7 @@ export function fabricAttr(p: Pattern): string {
   if (p.thickness !== undefined) out.thickness = p.thickness;
   if (p.margin !== undefined) out.margin = p.margin;
   if (p.fabricRef) out.fabricRef = { id: p.fabricRef.id, name: p.fabricRef.name };
+  if (isClear(p)) out.clearCloth = true;
   return JSON.stringify(out);
 }
 
@@ -38,4 +40,5 @@ export function readFabricAttr(text: string | undefined, p: Pattern) {
   // a real fabric is fabric (never a blank)
   const ref = p.base ? undefined : cleanFabricRef(v.fabricRef);
   if (ref) p.fabricRef = ref;
+  if (v.clearCloth === true) p.clearCloth = true;
 }

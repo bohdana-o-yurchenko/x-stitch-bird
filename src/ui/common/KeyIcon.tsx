@@ -1,12 +1,14 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import { clothColour } from "@/core/pattern/cloth";
 import type { PaletteSlot } from "@/core/pattern/palette";
 import type { PartialStitch } from "@/core/pattern/types";
 import type { ChartView } from "@/render/chart";
 import { drawKeyIcon } from "@/render/keyIcon";
 import type { CanvasTheme } from "@/render/theme";
 import { useEditor, useEditorState } from "../hooks/editor";
+import { useChartCloth } from "../hooks/useChartCloth";
 import s from "./keyIcon.module.css";
 
 /** The one sample of a key entry, whatever its kind: a stitch, a line, a knot, a bead, a special stitch, on the design's fabric (SPEC §7.1). */
@@ -28,6 +30,7 @@ export function KeyIconView({ slot, part, size = 30, view, theme, fabric }: { sl
 export function KeyIcon({ slot, size, view }: { slot: PaletteSlot; size?: number; view?: ChartView }) {
   const ed = useEditor();
   const current = useEditorState((st) => st.view);
-  const fabric = useEditorState((st) => st.doc.fabric);
+  const tone = useChartCloth();
+  const fabric = useEditorState((st) => clothColour(st.doc, tone));
   return <KeyIconView slot={slot} size={size} view={view ?? current} theme={ed.theme} fabric={fabric} />;
 }

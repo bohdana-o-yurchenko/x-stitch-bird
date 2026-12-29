@@ -23,3 +23,39 @@ for (const [locale, name, designName] of [["uk", "Лелека", "Назва д�
       return editorState(page, "(ed) => [ed.doc.id, ed.doc.name, ed.doc.layers.knots.length, ed.doc.layers.specials.length]");
     }).toEqual([again, "Mine", 122, 1]);
   });
+
+test("Fabric: a new design's cloth is transparent and follows the look; its own colour is chosen with the tick off (findings G8)", async ({ page }) => {
+  await openEditor(page, "en", { startDesign: true });
+  await page.getByTestId("rail-fabric").click();
+  const panel = page.locator("[data-section=fabric]"), tick = panel.getByTestId("fabric-clear"), colour = panel.getByLabel("Colour", { exact: true }).and(page.locator("input"));
+  const doc = () => editorState<[boolean, string]>(page, "(ed) => [!!ed.doc.clearCloth, ed.doc.fabric]");
+  await expect(tick).toBeChecked();
+  await expect(colour).toBeDisabled();
+  await expect(colour).toHaveValue("#e0eac9");
+  expect(await doc()).toEqual([true, "#F7F4EC"]);
+  // the look's tone on the chart, and in another look another one
+  const cloth = () => page.locator("canvas").first().evaluate((c: HTMLCanvasElement) => {
+    const g = c.getContext("2d")!, all = g.getImageData(0, 0, c.width, c.height).data, seen = new Map<string, number>();
+    for (let i = 0; i < all.length; i += 4 * 97) { const k = "#" + [0, 1, 2].map((j) => all[i + j]!.toString(16).padStart(2, "0")).join(""); seen.set(k, (seen.get(k) ?? 0) + 1); }
+    return [...seen].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k);
+  });
+  await expect.poll(cloth).toContain("#e0eac9");
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "550-dark"));
+  await expect(colour).not.toHaveValue("#e0eac9");
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "937-light"));
+  // its own: cream, then any; nothing of the row moves
+  const place = await colour.boundingBox();
+  await tick.uncheck();
+  await expect(colour).toBeEnabled();
+  await expect(colour).toHaveValue("#f7f4ec");
+  await expect.poll(cloth).toContain("#f7f4ec");
+  expect(await colour.boundingBox()).toEqual(place);
+  await colour.fill("#efe6d2");
+  await expect.poll(cloth).toContain("#efe6d2");
+  await tick.check();
+  expect(await doc()).toEqual([true, "#F7F4EC"]);
+  // kept with the design
+  await page.waitForTimeout(1500);
+  await page.reload();
+  await expect.poll(() => doc().catch(() => null)).toEqual([true, "#F7F4EC"]);
+});

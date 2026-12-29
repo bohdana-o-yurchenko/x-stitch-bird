@@ -1685,6 +1685,8 @@ test("Fabric: either a generic base or a real fabric from the catalogue — neve
   const panel = page.locator("[data-section=fabric]");
   // generic to start with: base, count, thickness, colour
   await expect(panel.getByTestId("fabric-generic")).toHaveAttribute("aria-checked", "true");
+  // a design made before has its cream cloth
+  await expect(panel.getByTestId("fabric-clear")).not.toBeChecked();
   await expect(panel.getByTestId("base")).toBeVisible();
   await expect(panel.getByTestId("fabric-sizes")).toHaveCount(0);
   // the catalogue: its fabric picked first

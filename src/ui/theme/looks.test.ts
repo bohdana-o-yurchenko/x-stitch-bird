@@ -3,6 +3,9 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { deltaE2000, hexToRgb, rgbToHex, rgbToLab } from "@/core/color/colorMath";
+import { DEFAULT_FABRIC } from "@/core/pattern/createPattern";
+import { defaultCanvasTheme } from "@/render/theme";
 import { DEFAULT_GROUND, DEFAULT_LOOK, LOOKS, lookShade, type Look } from "@/core/looks";
 
 const SRC = join(__dirname, "../..");
@@ -102,6 +105,22 @@ describe.each(LOOKS)("the look %s", (look) => {
 
   it("never uses pure white or black for its grounds and words", () => {
     for (const n of [...GROUNDS, ...WORDS]) expect(["255,255,255", "0,0,0"], n).not.toContain(solid(n).slice(0, 3).map(Math.round).join());
+  });
+
+  it("has a cloth on which black and white floss, the symbols and the grid are told apart (findings G8)", () => {
+    const cloth = tokensOf(look)["--chart-cloth"]!, lab = (hex: string) => rgbToLab(hexToRgb(hex)), far = (hex: string, from = cloth) => deltaE2000(lab(hex), lab(from));
+    /** How far a line of the grid is from a cloth it lies on. */
+    const line = (rgba: string, on = cloth) => {
+      const [r, g, b, a] = rgba.match(/[\d.]+/g)!.map(Number) as Rgba, under = hexToRgb(on);
+      return far(rgbToHex([r, g, b].map((v, i) => v * a + under[i]! * (1 - a))), on);
+    };
+    const { major, minor } = defaultCanvasTheme.grid;
+    expect(far("#ffffff"), "B5200").toBeGreaterThan(7);
+    expect(far("#000000"), "310").toBeGreaterThan(70);
+    expect(far(defaultCanvasTheme.symbols.darkInk), "a symbol").toBeGreaterThan(60);
+    // as good as on the cream they have always been on
+    expect(line(major) / line(major, DEFAULT_FABRIC), "the bold lines").toBeGreaterThan(0.8);
+    expect(line(minor) / line(minor, DEFAULT_FABRIC), "the thin lines").toBeGreaterThan(0.8);
   });
 
   it("says whether it is light or dark", () => {

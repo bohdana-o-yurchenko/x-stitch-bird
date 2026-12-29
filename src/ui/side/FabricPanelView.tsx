@@ -4,12 +4,12 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { LIMITS } from "@/core/calculator/fabric";
 import { BaseSwitch, CountSelect, NumberSetting, useCountLabel } from "../common/base";
-import { Button, Choice, Tabs } from "../kit";
+import { Button, Check, Choice, Tabs } from "../kit";
 import { Group, Section } from "./Section";
 import s from "./side.module.css";
 import type { FabricMode, FabricPanelVM } from "./useFabricPanel";
 
-export function FabricPanelView({ set, real, mode, choose, count, colour, setBase, setCount, setThickness, setColour, pick, picker }: Omit<FabricPanelVM, "picking"> & { picker: ReactNode }) {
+export function FabricPanelView({ set, real, mode, choose, count, colour, clear, setClear, setBase, setCount, setThickness, setColour, pick, picker }: Omit<FabricPanelVM, "picking"> & { picker: ReactNode }) {
   const t = useTranslations("fabric");
   const tf = useTranslations("fabricsPage");
   const countLabel = useCountLabel();
@@ -35,7 +35,7 @@ export function FabricPanelView({ set, real, mode, choose, count, colour, setBas
             <Choice label={t("count")}><CountSelect value={count} onChange={setCount} /></Choice>
             <NumberSetting label={t("thickness")} unit={t("mm")} value={set.thickness} step={0.1} limits={LIMITS.thickness} testId="thickness"
               onChange={setThickness} />
-            <Choice label={t("colour")} group><span><input type="color" aria-label={t("colour")} className={s.colourSwatch} value={colour} onChange={(e) => setColour(e.target.value)} /></span></Choice>
+            <Choice label={t("colour")} group><div className={s.clothColour}><Check checked={clear} onChange={setClear} testId="fabric-clear">{t("clear")}</Check><input type="color" disabled={clear} aria-label={t("colour")} className={s.colourSwatch} value={colour} onChange={(e) => setColour(e.target.value)} /></div></Choice>
           </>
         )}
       </Group>

@@ -1,6 +1,7 @@
 import { LAYERS } from "@/core/layers/registry";
 import { pointGroup, stitchGroup } from "@/core/pattern/groups";
 import { shade } from "@/core/color/colorMath";
+import { clothColour } from "@/core/pattern/cloth";
 import { isMajorLine, majorOffset } from "@/core/grid/numbering";
 import type { Palette } from "@/core/pattern/palette";
 import type { Pattern, Rect } from "@/core/pattern/types";
@@ -68,9 +69,9 @@ export function drawCells(g: Ctx, p: Pattern, palette: Palette, f: ChartFrame, s
   // a hidden kind is drawn as if it weren't there: crosses show their symbols with the beads hidden
   const beads = hidden?.has("beads") ? NO_CELLS : p.layers.beads;
   if (withFabric) {
-    g.fillStyle = style.showColour ? p.fabric : "#FFFFFF";
+    g.fillStyle = style.showColour ? clothColour(p, style.cloth) : "#FFFFFF";
     g.fillRect(ox, oy, p.w * z, p.h * z);
-    if (style.stitched) fabricHoles(g, p, f);
+    if (style.stitched) fabricHoles(g, p, f, style.cloth);
   }
   if (underlay) drawUnderlay(g, p, underlay, f, true);
   const shown = palette.map((s) => !!s && !hidden?.has(stitchGroup(s)));
@@ -106,9 +107,9 @@ export function drawCells(g: Ctx, p: Pattern, palette: Palette, f: ChartFrame, s
 }
 
 /** The stitched preview's fabric: a faint hole at every cell corner, as in Aida. */
-function fabricHoles(g: Ctx, p: Pattern, f: ChartFrame) {
+function fabricHoles(g: Ctx, p: Pattern, f: ChartFrame, cloth?: string) {
   const { z, ox, oy } = f, r = Math.max(0.6, z * 0.07);
-  g.fillStyle = shade(p.fabric, -0.22);
+  g.fillStyle = shade(clothColour(p, cloth), -0.22);
   g.beginPath();
   for (let y = f.y0; y <= f.y1; y++)
     for (let x = f.x0; x <= f.x1; x++) {

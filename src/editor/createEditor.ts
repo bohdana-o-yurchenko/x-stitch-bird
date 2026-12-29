@@ -155,7 +155,7 @@ export class Editor {
     return Promise.race([this.accountReady, new Promise<void>((done) => setTimeout(done, 8_000))]);
   }
 
-  /** The canvas around the fabric follows the interface theme (CSS tokens); the chart itself never changes. */
+  /** The canvas around the fabric follows the interface theme (CSS tokens); of the chart only a transparent cloth does. */
   refreshChrome() {
     this.theme = withChrome(this.theme);
     this.store.setState({});

@@ -1,5 +1,6 @@
 import { libraryColor } from "../../catalog/catalog";
 import { ORGANIZER } from "../../pattern/brands";
+import { startClear } from "../../pattern/cloth";
 import { createPattern, MAX_SIZE, shortId } from "../../pattern/createPattern";
 import { addEntry } from "../../pattern/keyEntries";
 import type { KeyIndex, Pattern, Rect } from "../../pattern/types";
@@ -351,7 +352,7 @@ export const chartComplete = (r: ChartRead) => r.symbols.every((s) => s.thread) 
  * are left empty when `fadedEmpty`. Symbols or lines without a thread are left out.
  */
 export function chartToPattern(r: ChartRead, symbols: readonly string[], o: { fadedEmpty?: boolean; strands?: number } = {}): Pattern {
-  const p = createPattern(r.w, r.h, "Imported pattern");
+  const p = startClear(createPattern(r.w, r.h, "Imported pattern"));
   nameImported(p, r.name);
   if (r.count) p.count = r.count;
   const strands = o.strands ?? p.strands;

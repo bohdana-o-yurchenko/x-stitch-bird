@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { calcSettings } from "@/core/calculator/fabric";
 import { fabricName } from "@/core/fabrics/fabrics";
+import { clothColour, isClear } from "@/core/pattern/cloth";
 import { perInch } from "@/core/pattern/createPattern";
 import type { BaseId } from "@/core/pattern/types";
 import type { PickedFabric } from "../fabrics/useFabricPick";
 import { useCommand, useEditorState } from "../hooks/editor";
+import { useChartCloth } from "../hooks/useChartCloth";
 
 export type FabricMode = "generic" | "catalogue";
 
@@ -16,6 +18,7 @@ export function useFabricPanel() {
   const [picking, setPicking] = useState(false);
   useEditorState((st) => st.docRevision);
   const p = useEditorState((st) => st.doc);
+  const tone = useChartCloth();
   const set = calcSettings(p);
   const ref = p.fabricRef;
   const mode: FabricMode = ref ? "catalogue" : "generic";
@@ -26,11 +29,12 @@ export function useFabricPanel() {
     else setPicking(true);
   };
   return {
-    set, real: ref, mode, choose, count: p.count, colour: p.fabric,
+    set, real: ref, mode, choose, count: p.count, colour: clothColour(p, tone), clear: isClear(p),
     setBase: (base: BaseId) => run("pattern.setFabric", { base }),
     setCount: (count: number) => run("pattern.setFabric", { count }),
     setThickness: (thickness: number | null) => run("pattern.setFabric", { thickness }),
     setColour: (fabric: string) => run("pattern.setFabric", { fabric }),
+    setClear: (clearCloth: boolean) => run("pattern.setFabric", { clearCloth }),
     pick: () => setPicking(true),
     /** The fabric picker while it's open. */
     picking: picking ? {

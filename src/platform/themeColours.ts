@@ -22,7 +22,13 @@ export function chartDuration(): number {
 }
 
 /** The cloth of a chart that has no colour of its own, in the look there is now (`--chart-cloth`). */
-export const chartCloth = (): string => getComputedStyle(document.documentElement).getPropertyValue("--chart-cloth").trim();
+export function chartCloth(): string {
+  const look = document.documentElement.getAttribute("data-theme");
+  // asked for with every frame of the chart and by every sign of the key
+  if (!cloth?.tone || cloth.look !== look) cloth = { look, tone: getComputedStyle(document.documentElement).getPropertyValue("--chart-cloth").trim() };
+  return cloth.tone;
+}
+let cloth: { look: string | null; tone: string } | null = null;
 
 /** Told when the look changes (`data-theme` on <html>). */
 export function watchLook(changed: () => void): () => void {

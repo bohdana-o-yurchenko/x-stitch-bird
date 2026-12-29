@@ -1,5 +1,6 @@
 import { DMC_BY_CODE, DMC, DMC_LINES, libraryColor, PRECIOSA } from "../../catalog/catalog";
 import { applyMaterials, ORGANIZER, type Materials } from "../../pattern/brands";
+import { startClear } from "../../pattern/cloth";
 import { createPattern, importedCount, MAX_SIZE, shortId } from "../../pattern/createPattern";
 import { keyFor } from "../../pattern/keyEntries";
 import type { Corner, CustomColor, KeyEntry, KeyIndex, Pattern, SpecialStitch, StitchTypeId } from "../../pattern/types";
@@ -158,10 +159,15 @@ export function importOxs(text: string, symbols: readonly string[], opts: OxsImp
   const objects = pick("object", "ornaments_inc_knots_and_beads");
   const beadIndexes = new Set(objects.filter((o) => /^bead/i.test(o.attrs.objecttype ?? "")).map((o) => o.attrs.palindex));
   const items = new Map<string, ItemRecord>();
+  /** The file says the cloth's colour: it is that; one that says none is transparent. */
+  let cloth = false;
   for (const it of pick("palette_item", "palette")) {
     const { index = "", number = "", name = "", color = "" } = it.attrs;
     if (index === "0" || number.toLowerCase() === "cloth") {
-      if (/^[0-9a-f]{6}$/i.test(color)) p.fabric = "#" + color;
+      if (/^[0-9a-f]{6}$/i.test(color)) {
+        p.fabric = "#" + color;
+        cloth = true;
+      }
       continue;
     }
     const strands = clamp(Number(it.attrs.strands), 1, 6, 2), bs = clamp(Number(it.attrs.bsstrands), 1, 6, 1);
@@ -194,6 +200,7 @@ export function importOxs(text: string, symbols: readonly string[], opts: OxsImp
     if (beadIndexes.has(index)) rec.bead = resolveCode(number, name, color, true, p.customs, project);
     items.set(index, rec);
   }
+  if (!cloth || p.clearCloth) startClear(p);
 
   // this app's own file: the key as it was, in its order (`i`, its place; older files: the items' order) — before the
   // chart puts anything in it

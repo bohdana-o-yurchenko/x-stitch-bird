@@ -155,6 +155,7 @@
     "ct28o2": "28 ct over 2",
     "ct32o2": "32 ct over 2",
     "colour": "Colour",
+    "clear": "Transparent",
     "gridSize": "Grid size",
     "resize": "Resize…",
     "grid": "Grid W <b>{w}</b> × H <b>{h}</b>",

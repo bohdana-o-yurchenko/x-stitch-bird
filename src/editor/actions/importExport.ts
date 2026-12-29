@@ -17,6 +17,7 @@ import { importXsd } from "@/core/formats/xsd/importXsd";
 import type { QuantizeResult } from "@/core/imageToPattern/quantize";
 import { formatLabel, keyLabelData } from "@/core/labels/keyLabel";
 import { addEntry } from "@/core/pattern/keyEntries";
+import { startClear } from "@/core/pattern/cloth";
 import { createPattern, newPatternId } from "@/core/pattern/createPattern";
 import { type Palette, type PaletteSlot } from "@/core/pattern/palette";
 import { SYMBOL_FONT } from "@/core/symbols/symbolFont";
@@ -312,7 +313,7 @@ export function handleDrop(ed: Editor, files: File[]) {
 /** Image → pattern result becomes a new pattern: one full-cross entry per colour (SPEC §12.3). */
 export function createFromImage(ed: Editor, r: QuantizeResult, image: HTMLImageElement, keepReference: boolean) {
   const old = ed.doc, strands = old.strands || 2;
-  const p = createPattern(r.w, r.h, "Image pattern");
+  const p = startClear(createPattern(r.w, r.h, "Image pattern"));
   p.count = 14;
   p.strands = strands;
   p.blends = { ...old.blends };

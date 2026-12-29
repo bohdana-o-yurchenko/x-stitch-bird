@@ -123,7 +123,7 @@ export const COMMANDS: readonly Command[] = [
   { id: "pattern.rename", run: (ed, name) => setPatternSettings(ed, { name: name as string }) },
   { id: "pattern.setBrands", run: (ed, brands) => setPatternSettings(ed, { brands: brands as string[] }) },
   { id: "pattern.setMaterials", run: (ed, m) => setPatternSettings(ed, { materials: m as Materials }) },
-  { id: "pattern.setFabric", run: (ed, o) => setPatternSettings(ed, o as { count?: number; fabric?: string; fabricRef?: FabricRef | null } & CalcPatch) },
+  { id: "pattern.setFabric", run: (ed, o) => setPatternSettings(ed, o as { count?: number; fabric?: string; fabricRef?: FabricRef | null; clearCloth?: boolean } & CalcPatch) },
   // the shopping list's ease and tails (SPEC §15.67)
   { id: "pattern.setAllowances", run: (ed, o) => setPatternSettings(ed, o as Pick<CalcPatch, "ease" | "tails">) },
   { id: "pattern.requestResize", run: (ed) => ed.openDialog({ type: "resize" }) },

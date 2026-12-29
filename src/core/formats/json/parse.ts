@@ -3,6 +3,7 @@ import { cleanSamples } from "../../matching/match";
 import { LAYERS } from "../../layers/registry";
 import { cleanEntry, fixEntrySymbols, keepEntryFields } from "../../pattern/keyEntries";
 import { cleanMeta } from "../../pattern/meta";
+import { startClear } from "../../pattern/cloth";
 import { createPattern, DEFAULT_FABRIC, DEFAULT_GRID, MAX_SIZE } from "../../pattern/createPattern";
 import type { CustomColor, GridNumbering, KeyEntry, Pattern, SpecialDef } from "../../pattern/types";
 import { upgradeSymbol } from "../../symbols/symbols";
@@ -97,6 +98,8 @@ export function parsePattern(raw: unknown, symbols: readonly string[]): { patter
   if (isBaseId(d.base) && d.base !== "fabric") p.base = d.base;
   const ref = cleanFabricRef(d.fabricRef);
   if (ref) p.fabricRef = ref;
+  // given a colour by an app that doesn't know the field: it no longer holds
+  if (d.clearCloth === true) startClear(p);
   for (const f of SETTING_IDS) {
     const v = cleanSetting(f, d[f]);
     if (v !== undefined) p[f] = v;
