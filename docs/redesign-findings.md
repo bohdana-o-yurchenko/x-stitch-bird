@@ -86,7 +86,7 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 | M5 | "Too many attempts" at sign-in | code + canvas only | c38ac79; the board drawn 29 Dec |
 | M6 | New project from a file, the account is full | code | b939e31 |
 | M7 | Pattern Keeper: quarter stitches' sign | code | de30ef7 |
-| M8 | Print: the preview says it is being made again | canvas | approved 29 Dec (S9-print-web, PrintPreview) |
+| M8 | Print: the preview says it is being made again | canvas | 6323109 |
 | T1 | The key's row: no double click, no hint | code | 035d84f |
 | T2 | App check: "Перевірити інший застосунок" | code | 1e959b9 |
 | T3 | The editor's bottom bar | canvas | e71ae9d |
@@ -96,8 +96,8 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 | T7 | Gallery by status: no maker | code | df0e9cb |
 | T8 | Drawing a symbol: no star tip | code | 035d84f |
 | T9 | Privacy policy: the first words, the date | code | 035d84f |
-| R1 | App check: the card in its row | canvas | approved 29 Dec (S6-check-web-marks, CheckList; its motion is “Hand over” on F-motion) |
-| R2 | Brands with their series | canvas | approved 29 Dec (P-key-kinds, BrandMenu-states) |
+| R1 | App check: the card in its row | canvas | 9b352aa, with “Hand over”; the guide has no list to go through, so nothing there |
+| R2 | Brands with their series | canvas | 0d31c0a |
 
 **Stopped here on 2026-12-29, as the person asked: B is built, tested and committed; C is drawn and approved, on the canvas since version `1798540942-84c8`.** The motion raised and looked at the same day (canvas version `1798543117-00e3`). Next: D, a new session: 4b.3, the lines without a commit.
 - Checked at the end of B: `pnpm check`; laptop e2e with offline 586 passed (without the pictures: `parts`, `looks`, `shareDrawing`); phone and tablet 100 passed, 2 failed: the account page's shift
