@@ -195,6 +195,8 @@ test("an .oxs with a colour no brand has: given up, then kept in the numbered or
   await expect(dialog).toHaveCount(0);
   expect(await size(page)).not.toBe("10×8");
   await open();
+  // the two ways are rows, each saying what it means; the foot has only Cancel
+  await expect(dialog.getByTestId("unmatched-choices").getByRole("button")).toHaveText([/Numbered organizer.*stay in this design/, /My own threads.*Shared with/]);
   await dialog.getByRole("button", { name: "Numbered organizer" }).click();
   await expect(dialog).toHaveCount(0);
   await expect.poll(() => size(page)).toBe("10×8");
@@ -234,6 +236,17 @@ test("image import: size, colours and background say what will be made, then it 
   await dialog.getByLabel("Max colours").fill("4");
   await expect(dialog.getByText(/^W 20 × H 10 stitches · \d colours/)).toBeVisible();
   await expect(dialog.locator("canvas")).toHaveAttribute("width", "20");
+  // while the picture is counted anew, nothing can be made of the old count; its place keeps its size
+  const create = dialog.getByRole("button", { name: "Create design" }), place = dialog.getByTestId("image-preview");
+  await expect(create).toBeEnabled();
+  const box = (await place.boundingBox())!;
+  await create.evaluate((b: HTMLButtonElement) => new MutationObserver(() => { if (b.disabled) document.body.dataset.wasOff = "1"; }).observe(b, { attributes: true }));
+  await dialog.getByLabel("Width (stitches)").fill("24");
+  await expect(dialog.getByText(/^W 24 × H 12 stitches/)).toBeVisible();
+  await expect(create).toBeEnabled();
+  expect(await page.evaluate(() => document.body.dataset.wasOff)).toBe("1");
+  expect(await place.boundingBox()).toEqual(box);
+  await dialog.getByLabel("Width (stitches)").fill("20");
   await dialog.getByLabel("Background").selectOption("s");
   await dialog.locator("label").filter({ hasText: /^Use/ }).locator("select").selectOption("b");
   await dialog.getByRole("checkbox", { name: /reference window/ }).uncheck();

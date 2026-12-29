@@ -35,6 +35,19 @@ test("signed out, replacing a pattern with work in it asks first: download it, s
   await expect(page.getByRole("menuitem", { name: /^Open…/ })).toHaveCount(0);
 });
 
+test("signed out, the ways to go on are rows, and replacing without saving is the last, red one", async ({ page }) => {
+  await page.keyboard.press("l");
+  await dragCells(page, [1, 1], [4, 1]);
+  await fileAction(page, "New", "Blank design…");
+  await page.getByRole("dialog").getByLabel("Name").fill("Second");
+  await page.getByRole("dialog").getByRole("button", { name: "Create" }).click();
+  const ask = page.getByTestId("keep-pattern"), rows = ask.getByRole("button");
+  await expect(rows).toHaveText([/Download it, then continue/, /Sign in to keep it/, /Replace without saving.*gone from this browser/]);
+  await rows.last().click();
+  await expect(ask).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Design name" })).toHaveValue("Second");
+});
+
 test("signed in, a file opened from the computer is kept, even when another pattern is opened straight after", async ({ page }) => {
   // signed in (this browser's copies are what's checked)
   await pretendSignedIn(page);

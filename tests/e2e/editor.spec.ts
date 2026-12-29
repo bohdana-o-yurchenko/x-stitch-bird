@@ -260,7 +260,7 @@ test("the key form leaves the chart free: no modal, typed numbers fill the floss
   await expect(page.locator("[data-entry]").filter({ hasText: "3865" })).toHaveCount(1);
 });
 
-test("deleting a key entry always asks and names it, used on the chart or not", async ({ page }) => {
+test("deleting a key entry asks when it is on the chart; one that isn’t goes at once, with Undo", async ({ page }) => {
   // an entry not on the chart yet
   await page.getByRole("button", { name: "+ Add to key" }).first().click();
   await page.getByRole("searchbox", { name: "Search DMC colours" }).fill("666");
@@ -269,11 +269,21 @@ test("deleting a key entry always asks and names it, used on the chart or not", 
   const unused = page.locator("[data-entry]").filter({ hasText: "DMC 666" });
   await unused.hover();
   await unused.getByRole("button", { name: "Delete entry" }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("Delete DMC 666 from the key?");
-  await expect(dialog).toContainText("isn’t used on the chart");
-  await dialog.getByRole("button", { name: "Cancel" }).click();
+  // not on the chart: nothing to ask — it goes at once, and the message brings it back
+  const dialog = page.getByRole("dialog"), toast = page.getByTestId("page-toast");
+  await expect(toast).toContainText("DMC 666 removed from the key");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator("[data-entry]")).toHaveCount(13);
+  await toast.getByRole("button", { name: "Undo" }).click();
   await expect(page.locator("[data-entry]")).toHaveCount(14);
+  // Ctrl+Z while the message is up is its own: one step back, not the chart's too
+  await unused.hover();
+  await unused.getByRole("button", { name: "Delete entry" }).click();
+  await expect(toast).toContainText("DMC 666 removed from the key");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(toast).toHaveCount(0);
+  await expect(page.locator("[data-entry]")).toHaveCount(14);
+  await expect(unused).toHaveCount(1);
   const used = page.locator("[data-entry]").filter({ hasText: "DMC 798" });
   await used.hover();
   await used.getByRole("button", { name: "Delete entry" }).click();
@@ -412,8 +422,14 @@ test("✕ hides a reference window and the panel shows it again; ⋯ deletes it 
   await expect.poll(marks).not.toBe(drawn);
   await win.getByRole("button", { name: "Redo the mark" }).click();
   await expect.poll(marks).toBe(drawn);
+  // cleared at once, without a question: the message brings the marks back, and so does the window's undo
   await win.getByRole("button", { name: "Clear all marks" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Clear", exact: true }).click();
+  await expect.poll(marks).toBeNull();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const cleared = page.getByTestId("page-toast").filter({ hasText: "Marks on “underlay.png” cleared" });
+  await cleared.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(marks).toBe(drawn);
+  await win.getByRole("button", { name: "Clear all marks" }).click();
   await expect.poll(marks).toBeNull();
   await win.getByRole("button", { name: "Undo last mark" }).click();
   await expect.poll(marks).toBe(drawn);
