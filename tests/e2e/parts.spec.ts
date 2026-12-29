@@ -484,6 +484,15 @@ test.describe("Tabs", () => {
     await expect(group(part, "Disabled, until the list comes").getByRole("radio").first()).toBeDisabled();
   });
 
+  test("in a block of settings a switch has no line and the page's colour, by itself (redesign 4b, M1)", async ({ page }) => {
+    const look = (l: Locator) => l.evaluate((e) => [getComputedStyle(e).boxShadow.includes("inset"), getComputedStyle(e).backgroundColor]);
+    const part = await openPart(page, "Tabs");
+    const asked = await look(group(part, "On soft ground").getByRole("radiogroup"));
+    expect(asked[0]).toBe(false);
+    expect(await look(group(part, "In a block of settings").getByRole("radiogroup"))).toEqual(asked);
+    expect((await look(group(part, "Views").getByRole("radiogroup")))[0]).toBe(true);
+  });
+
   test("the tabs of a page are tabs; links say where one is", async ({ page }) => {
     const part = await openPart(page, "Tabs");
     const pages = group(part, "Tabs of a page").getByRole("tablist");

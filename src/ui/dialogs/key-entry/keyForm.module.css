@@ -225,10 +225,7 @@
   align-self: flex-start;
 }
 
-/* the settings: one ground, each a line with its name on the left */
-.settings {
-  --field: var(--bg);
-}
+/* the settings: one ground (Card block), each a line with its name on the left */
 .set {
   justify-content: flex-start;
   gap: var(--space-2);

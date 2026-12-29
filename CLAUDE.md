@@ -182,7 +182,7 @@ A page's CSS holds places only: grid, margins, widths. Everything else is a part
 
 - **Colour**: ground `--bg`, what floats `--float`, a side panel `--panel`; a soft ground `--fill`, a field `--field`, a soft button `--surface2`; chosen `--sel` (quiet words on it `--muted-on-sel`), under the pointer
   `--hover`; words `--ink`, `--muted`; `--accent` with `--on-accent`; `--danger`, `--success`, `--warn` (only a notice's sign and a bar that gets full); lines `--l1` between rows, `--mid` an outline, `--line2` the empty part of a bar, `--outline` an empty box.
-  On a soft ground a field is `--bg` and a button a tone darker: `Card block` and `Notice` do it themselves; a ground of one's own sets `--field: var(--bg); --on-ground: var(--on-soft); --red-ink: 8%`.
+  On a soft ground a field is `--bg` and a button a tone darker: `Card block` and `Notice` do it themselves; a ground of one's own takes `composes: onSoft from "../kit/ground.module.css"` (fields, buttons, switches, red words).
 - **No pure white or black, no colour written out, no rule that names a theme.** A colour is a token; floss, beads and fabric are data. The page's gradient (`--page-ground`) is the page frame's.
 - **Type by role**: `font: var(--type-…)` with its `letter-spacing: var(--track-…)` — `number` (one on a page), `page`, `chosen`, `section`, `dialog`, `group`, `name`, `body`, `control`, `note`, `caption`
   (tracks: the first six). Touch sizes come by themselves. Never a `font-size` in px.

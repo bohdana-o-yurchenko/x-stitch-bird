@@ -55,12 +55,13 @@
 
 .choice {
   --r: var(--radius-btn);
-  --in: 3px;
+  --in: var(--switch-in, 3px);
   flex-wrap: wrap;
   width: fit-content;
   max-width: 100%;
   border-radius: var(--r);
-  box-shadow: inset 0 0 0 1px var(--mid);
+  background: var(--switch, none);
+  box-shadow: var(--switch-line, inset 0 0 0 1px var(--mid));
 }
 .choice.sm {
   --h: var(--control-sm);
@@ -69,7 +70,7 @@
 .choice.lg {
   --h: var(--control-lg);
   --r: var(--radius-ground);
-  --in: 4px;
+  --in: var(--switch-in, 4px);
 }
 .choice :is(button, a) {
   border-radius: 9px;

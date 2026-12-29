@@ -1,0 +1,10 @@
+/* A soft ground: what stands on it takes another look by itself. A field and a switch are of the page's colour, a switch
+   without its line; a button is a tone darker, red words take a little ink. `composes: onSoft from "../kit/ground.module.css"` */
+.onSoft {
+  --field: var(--bg);
+  --on-ground: var(--on-soft);
+  --red-ink: 8%;
+  --switch: var(--bg);
+  --switch-line: 0 0 #0000;
+  --switch-in: 0px;
+}

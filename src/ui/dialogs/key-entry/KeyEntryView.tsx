@@ -132,7 +132,7 @@ export function KeyEntryView({
 
         {picker}
 
-        <Card block className={s.settings}>
+        <Card block>
           {hasStitch && (
             <Arrive way={way}>
               <Choice group head label={t("stitch")} className={s.set}>
