@@ -31,5 +31,6 @@ export const PageBarPlay = definePlay({
     signIn: flag(),
     width: width(1000),
   },
-  draw: ({ current, ...v }) => <Bar {...v} current={Number(current)} />,
+  // the bar lays itself out by the window: in a narrow box it scrolls rather than overlaps
+  draw: ({ current, ...v }) => <div style={{ minWidth: 960 }}><Bar {...v} current={Number(current)} /></div>,
 });

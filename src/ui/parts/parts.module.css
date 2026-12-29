@@ -112,6 +112,9 @@
   .contents {
     display: none;
   }
+  .play {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .title {
   margin: 0;
