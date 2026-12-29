@@ -9,6 +9,7 @@ import { defaultCanvasTheme } from "@/render/theme";
 import { cx } from "../common/widgets";
 import s from "./check.module.css";
 import { Zoom } from "../common/Zoom";
+import { useChartCloth } from "../hooks/useChartCloth";
 
 /** Pixels per cell the chart is drawn at; shown scaled. */
 const CELL = 18;
@@ -16,7 +17,8 @@ const ZOOMS = [0.5, 0.75, 1, 1.5, 2, 3];
 
 /**
  * The test chart as this app shows it — to look at, not to edit (SPEC §15.51). Each sample's box (its number and
- * its stitches) can be picked; the one picked is ringed and brought into view, marked ones tinted.
+ * its stitches) can be picked; the one picked is ringed and brought into view, marked ones tinted. Its cloth is the
+ * look's; in the files it is the test design's own.
  */
 export function CheckChart({ suite, marks, selected, onSelect, lang }: { suite: CheckSuite; marks: Marks; selected: string | null; onSelect: (id: string) => void; lang: "uk" | "en" }) {
   const t = useTranslations("readerCheck");
@@ -27,16 +29,17 @@ export function CheckChart({ suite, marks, selected, onSelect, lang }: { suite: 
   const [fit, setFit] = useState(1);
   const p = suite.pattern, W = p.w * CELL, H = p.h * CELL;
   const k = zoom ?? fit;
+  const fabric = useChartCloth();
 
   useEffect(() => {
     const c = canvas.current;
     if (!c) return;
     // sharp on high-density screens
-    const img = renderChartImage(p, buildPalette(p), "both", defaultCanvasTheme, { heading: "", key: [] }, Math.round(CELL * Math.min(2, window.devicePixelRatio || 1)));
+    const img = renderChartImage(fabric ? { ...p, fabric } : p, buildPalette(p), "both", defaultCanvasTheme, { heading: "", key: [] }, Math.round(CELL * Math.min(2, window.devicePixelRatio || 1)));
     c.width = img.width;
     c.height = img.height;
     c.getContext("2d")!.drawImage(img, 0, 0);
-  }, [p]);
+  }, [p, fabric]);
 
   useLayoutEffect(() => {
     const el = box.current!;

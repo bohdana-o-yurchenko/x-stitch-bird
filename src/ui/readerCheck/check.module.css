@@ -31,8 +31,9 @@
   font: var(--type-note);
   color: var(--muted);
 }
+/* as wide as the rows' tint over it */
 .another {
-  margin-top: var(--space-3);
+  margin: var(--space-3) -12px 0;
 }
 .linkBtn {
   border: 0;

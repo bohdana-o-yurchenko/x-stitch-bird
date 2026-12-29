@@ -20,3 +20,13 @@ export function chartDuration(): number {
   const time = getComputedStyle(document.documentElement).getPropertyValue("--dur-chart").trim();
   return parseFloat(time) * (time.endsWith("ms") ? 1 : 1000) || 140;
 }
+
+/** The cloth of a chart that has no colour of its own, in the look there is now (`--chart-cloth`). */
+export const chartCloth = (): string => getComputedStyle(document.documentElement).getPropertyValue("--chart-cloth").trim();
+
+/** Told when the look changes (`data-theme` on <html>). */
+export function watchLook(changed: () => void): () => void {
+  const seen = new MutationObserver(changed);
+  seen.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => seen.disconnect();
+}

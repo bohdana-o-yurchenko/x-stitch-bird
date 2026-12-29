@@ -119,3 +119,30 @@ test("signed in, the account can't be reached: said so, marks kept on this devic
   await page.reload();
   await expect(page.getByTestId("check-progress")).toContainText("1 of 75");
 });
+
+test("the chart's cloth is the look's, another one when the look changes; “Check another app” is as wide as the rows (redesign 4b, M3, T2)", async ({ page, context }) => {
+  await signedInAccount(context);
+  await page.goto("/en/check");
+  /** The chart's cloth: what most of its first cells are, and the token. */
+  const cloth = () => page.getByTestId("check-chart").locator("canvas").evaluate((c: HTMLCanvasElement) => {
+    const d = c.getContext("2d")!.getImageData(0, 0, 60, 60).data, n: Record<string, number> = {};
+    for (let i = 0; i < d.length; i += 4) {
+      const hex = `#${[d[i]!, d[i + 1]!, d[i + 2]!].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+      n[hex] = (n[hex] ?? 0) + 1;
+    }
+    return [Object.entries(n).sort((a, b) => b[1] - a[1])[0]![0], getComputedStyle(document.documentElement).getPropertyValue("--chart-cloth").trim()];
+  });
+  const light = await cloth();
+  expect(light[0]).toBe("#e0eac9");
+  expect(light[0]).toBe(light[1]);
+  await page.evaluate(() => (document.documentElement.dataset.theme = "550-dark"));
+  await expect.poll(async () => (await cloth())[0]).toBe("#cfc7e3");
+  // one check saved: another can be begun
+  await page.getByTestId("check-app").fill("Ruta Stitch");
+  await page.getByTestId("check-item-1").click();
+  await page.getByTestId("check-ok").click();
+  const another = page.getByTestId("check-new"), run = page.getByRole("button", { name: /^Ruta Stitch/ }).first();
+  await expect(another).toBeVisible();
+  const [a, r] = [(await another.boundingBox())!, (await run.locator("xpath=ancestor-or-self::*[contains(@class,'item') or contains(@class,'row')][1]").boundingBox())!];
+  expect([Math.round(a.x), Math.round(a.width)]).toEqual([Math.round(r.x), Math.round(r.width)]);
+});

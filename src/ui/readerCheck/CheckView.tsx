@@ -63,7 +63,7 @@ export function CheckView({
                   <Tree label={t("checks")} nodes={runs} />
                 </>
               )}
-              {store?.many && saved && <Button size="sm" wide className={s.another} onClick={startNew} testId="check-new">{t("newCheck")}</Button>}
+              {store?.many && saved && <div className={s.another}><Button size="sm" wide onClick={startNew} testId="check-new">{t("newCheck")}</Button></div>}
               {!signedIn && kind === "oxs" && !isPending && <p className={s.hint}>{t.rich("oneOnly", { a: (c) => <button type="button" className={s.linkBtn} onClick={openSignIn}>{c}</button> })}</p>}
             </PanelPart>
           )}
