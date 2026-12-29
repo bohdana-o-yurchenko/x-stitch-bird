@@ -2924,7 +2924,9 @@ Design and its reasoning: `docs/archive/backlog/totals-calculator.md`. Code: `co
 ### 15.68 Who may use what: plans and roles (2026-12-01; roles only since 2026-12-02)
 Design: `docs/archive/backlog/fabrics-stash-projects.md` (A). Code: `core/access` (the rules), `server/access.ts` + `gate.ts`.
 - **Roles** (§15.79), one line each in `ROLES` (`core/access/access.ts`): `design`, `stitch`, each with what it gives without Pro (`free`).
-  Given by hand on the admin page. `rolesOf(who)`: the ones given; none given — designing; an admin with none given —
+  *Since 2026-12-29* everyone has both: an account nothing was ever said about stitching for is given it as a row the
+  first time it is seen (`whoIs`), accounts from before too. An admin gives and takes them on the Access page; stitching
+  taken away stays as an ended row (until 1970), so it isn't given back. `rolesOf(who)`: the ones given; none given — designing; an admin with none given —
   both (an admin given some has just those, as anyone — so an admin can try one role on themselves).
 - **The features that were** (*My stash*, *Projects*, given by hand before the roles) are gone: the stash, projects
   and their progress are the **stitching** role's. A grant of anything that is no role is ignored (and dropped the next
@@ -3213,8 +3215,8 @@ Two people use the app: one designs patterns, one stitches them. The switch is p
 bar: **пташечка-дизайнерка** / **пташечка-вишивальниця** (EN *пташечка designer / stitcher*) — the role in the logo's
 font and the accent colour, ⇅ beside it; a click rolls the word over to the other, the page and the tabs fading out
 and back in around the change (nothing jumps; the tabs always in the middle of the bar on a wide screen) (kept in this browser; drawn right from the first paint — `<html data-mode>` / `data-modes`, like
-the account's guess). Who has which is the account's **roles**, given on the admin Access page (*Ролі: Дизайн,
-Вишивка* — grants `design`, `stitch`): one role — only its tabs, no switch; both (and an admin given none) — the
+the account's guess). Who has which is the account's **roles** (grants `design`, `stitch`): everyone has both
+(§15.68), an admin can take one away on the Access page (*Ролі: Дизайн, Вишивка*): one role — only its tabs, no switch; both (and an admin given none) — the
 switch; none — design, as the app always was. The stitching role is also checked by the server: the stash, projects
 and their progress are its (§15.68). A page of the other role reached by a link says whose it is (§15.85).
 - **Дизайн**: tabs *Схеми · Муліне · Бісер · Тканини · Стібки · Перевірка застосунку*; the logo leads to My patterns.
