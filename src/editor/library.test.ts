@@ -78,6 +78,6 @@ describe("the patterns page's library (SPEC §15.26)", () => {
     ed.persistence.patterns.trimCache = async () => [open];
     await ed.prepareSignOut();
     expect(ed.doc.id).not.toBe(open);
-    expect(ed.doc.w).toBe(60);
+    expect([ed.doc.w, ed.doc.h]).toEqual([112, 126]);
   });
 });

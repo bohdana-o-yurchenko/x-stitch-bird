@@ -2,7 +2,7 @@ import { parsePattern } from "@/core/formats/json/parse";
 import { serializePattern, type PatternFile } from "@/core/formats/json/serialize";
 import type { Pattern } from "@/core/pattern/types";
 import { accountPatternApi, accountRevs, liveApi, localPatterns, patternEvents, type AccountCopy, type PatternEvent, type SaveOptions } from "@/persistence";
-import { demoPattern, loadPattern } from "../actions/pattern";
+import { loadPattern, startDesign } from "../actions/pattern";
 import type { Editor } from "../createEditor";
 
 /**
@@ -112,7 +112,7 @@ export class LiveSync {
     if (!away) return;
     // deleted elsewhere with changes here still on their way: they win, saving brings it back (D2)
     if (e.type === "gone" && (this.changedHere || ed.autosave.pending)) return ed.autosave.saveNow();
-    loadPattern(ed, demoPattern(ed.state.symbols));
+    loadPattern(ed, startDesign(ed));
     ed.autosave.untouched();
     if (e.type === "gone") ed.toast("toasts.patternGone", { name: e.name });
   }

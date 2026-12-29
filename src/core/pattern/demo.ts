@@ -1,96 +1,64 @@
+import { BUILT_IN_SPECIALS } from "../specials/builtIn";
 import { applyMaterials, NEW_MATERIALS } from "./brands";
 import { createPattern } from "./createPattern";
 import { addEntry } from "./keyEntries";
-import type { CustomColor, KeyIndex, Pattern } from "./types";
+import { REED_LEAVES, REED_TIPS, STORK, STORK_W, SUN_QUARTERS, SUN_THREE_QUARTERS } from "./stork";
+import type { Corner, CustomColor, KeyIndex, PartialKindId, Pattern } from "./types";
 
 /*
- * The demo pattern (SPEC §15.53): what a first visit opens, and the picture on the landing page. A great tit — the
- * синичка of the app's icon (src/app/icon.svg) — on a branch, in a frame. It shows every kind of entry: full crosses,
- * a blend, half crosses, floss + bead, beads, backstitch, and a thread of one's own (Kreinik).
+ * The start design (SPEC §15.53): what a first visit opens. The landing's stork by a lake, with a heart on a thread in
+ * its beak. It has every kind of stitch the app knows: full and half crosses, a blend, ¾, ¼ and petite stitches,
+ * backstitch, French knots, beads, floss + bead, and a special stitch.
  */
 
-/** The bird, facing left as on the icon. K cap, W cheek, B back, D wing and tail, Y breast, G beak, E eye. */
-export const CHICKADEE: readonly string[] = [
-  ".....KKKKK..............",
-  "...KKKKKKKKK............",
-  "..KKKKKKKKKKK...........",
-  ".KKKEKKKKKKKBB..........",
-  "GGKKKKKKKKKKBBB.........",
-  ".KKWWWWWWKKBBBBB........",
-  ".KWWWWWWWWKBBBBBB.......",
-  "..KWWWWWWKKBBBDDDB......",
-  "..KKKKKKKKYBBDDDDDB.....",
-  "...YYYKKYYYYBDDDDDDB....",
-  "...YYYYKYYYYYBDDDDDDD...",
-  "....YYYKYYYYYBDDDDDDDD..",
-  ".....YYKYYYYYBBDDDDDDDD.",
-  "......YYKYYYYBBDD..DDDDD",
-  ".......YYYYYYBB......DDD",
-  ".........YYYB...........",
-];
-
-/** Where the bird's legs stand, in its own columns. */
-export const CHICKADEE_LEGS = [9, 12] as const;
-
-/** DMC floss of each letter (E: the eye, floss + a white bead). */
-export const CHICKADEE_DMC: Readonly<Record<string, string>> = { K: "939", W: "B5200", B: "798", D: "820", Y: "972", G: "3799", E: "939" };
-
-/** Kreinik Blending Filament 002 Gold: a thread of the pattern's own. Kept in the pattern, never in an account. */
+/**
+ * Kreinik Blending Filament 002 Gold: a thread of the start design before this one (the great tit), kept in the
+ * designs begun from it and never in an account.
+ */
 export const DEMO_KREINIK: CustomColor = { id: "custom:demo-kreinik-002", kind: "thread", brand: "Kreinik", code: "002", name: "Gold", hex: "#c9a44c" };
 
-const W = 60;
-/** The bird's top-left cell. */
-const BIRD_X = 18, BIRD_Y = 20;
-/** The branch's row, under the bird's feet. */
-const BRANCH_Y = BIRD_Y + CHICKADEE.length + 1;
-/** The frame: crosses on this ring, the gold line inside it, beads outside it. */
-const RING = 6;
+/** The lines’ colours on the Symbols view: two red ones in the key, told apart there. */
+const RED_INK = "#E6194B", ORANGE_INK = "#F07800";
 
-export function demoPattern(symbols: readonly string[]): Pattern {
-  const p = createPattern(W, W, "Untitled pattern");
+/** `name`: the design's name in the person's language. */
+export function demoPattern(symbols: readonly string[], name: string): Pattern {
+  const p = createPattern(STORK_W, STORK.length, name);
   // every thread and bead brand, as a new pattern (SPEC §15.39)
   applyMaterials(p, NEW_MATERIALS);
-  p.customs[DEMO_KREINIK.id] = { ...DEMO_KREINIK };
-  p.blends["blend:demo"] = { parts: [{ id: "dmc:433", n: 1 }, { id: "dmc:801", n: 1 }] };
-  p.combos["combo:demo"] = { thread: "dmc:939", bead: "bead:00479" };
+  p.specialsOn = BUILT_IN_SPECIALS.map((d) => d.id);
+  p.blends["blend:sun"] = { parts: [{ id: "dmc:739", n: 1 }, { id: "dmc:3821", n: 1 }] };
+  p.combos["combo:eye"] = { thread: "dmc:310", bead: "bead:02014" };
   const add = (e: Parameters<typeof addEntry>[1]) => addEntry(p, e, symbols);
-  const floss = (code: string) => add({ t: "thread", src: `dmc:${code}`, n: 2, st: "full" });
-  const byLetter: Record<string, KeyIndex> = {};
-  for (const l of ["B", "D", "K", "W", "Y", "G"]) byLetter[l] = floss(CHICKADEE_DMC[l]!);
-  const branch = add({ t: "thread", src: "blend:demo", n: null, st: "full" });
-  const leaf = add({ t: "thread", src: "dmc:989", n: 1, st: "half" });
-  byLetter.E = add({ t: "combo", src: "combo:demo", n: 2, st: "full" });
-  const gold = add({ t: "bead", src: "bead:02011" });
-  const berry = add({ t: "bead", src: "bead:00968" });
-  const legs = add({ t: "back", src: "dmc:3799", n: 1 });
-  const kreinik = add({ t: "back", src: DEMO_KREINIK.id, n: 1 });
 
-  const S = p.layers.stitches, B = p.layers.beads;
-  const at = (x: number, y: number) => y * W + x;
-  CHICKADEE.forEach((row, y) => [...row].forEach((ch, x) => byLetter[ch] && (S[at(BIRD_X + x, BIRD_Y + y)] = byLetter[ch]!)));
+  const black = add({ t: "thread", src: "dmc:310", n: 2, st: "full", sym: "sym:square" });
+  const red = add({ t: "thread", src: "dmc:321", n: 2, st: "full", sym: "sym:heart" });
+  const water = add({ t: "thread", src: "dmc:3846", n: 2, st: "full", sym: "sym:circle" });
+  const sun = add({ t: "thread", src: "blend:sun", n: null, st: "full", sym: "sym:star" });
+  const shallow = add({ t: "thread", src: "dmc:3846", n: 2, st: "half", sym: "sym:triangle" });
+  const leaf = add({ t: "back", src: "dmc:310", n: 1, sym: "line:solid" });
+  const thread = add({ t: "back", src: "dmc:321", n: 1, sym: "line:solid", ink: ORANGE_INK });
+  const reed = add({ t: "knot", src: "dmc:310", n: 2, wraps: 2, sym: "sym:circle-dot" });
+  const eye = add({ t: "combo", src: "combo:eye", n: 2, st: "full", sym: "sym:diamond" });
+  const drop = add({ t: "bead", src: "bead:02097", sym: "sym:hexagon" });
+  const heart = add({ t: "special", src: "dmc:321", n: 2, sym: "line:solid", ink: RED_INK, special: "rhodesHeartLarge" });
 
-  // the branch, its leaves (half crosses) and berries (beads)
-  for (let x = 12; x < 48; x++) S[at(x, BRANCH_Y)] = branch;
-  for (const [x, dy] of [[14, -1], [15, -1], [16, 1], [24, 1], [25, 1], [35, 1], [42, -1], [43, -1], [44, 1], [45, 1]] as const) S[at(x, BRANCH_Y + dy)] = leaf;
-  for (const [x, y] of [[13, BRANCH_Y + 1], [20, BRANCH_Y + 2], [30, BRANCH_Y + 1], [38, BRANCH_Y + 2], [46, BRANCH_Y - 1]] as const) B[at(x, y)] = berry;
-  // the legs: from the breast down to the branch
-  for (const lx of CHICKADEE_LEGS) p.layers.segments.push({ x1: BIRD_X + lx + 0.5, y1: BIRD_Y + CHICKADEE.length, x2: BIRD_X + lx + 0.5, y2: BRANCH_Y, k: legs });
-
-  // the frame: a ring of crosses, gold beads around it, a Kreinik line inside, a flower in each corner
-  const far = W - 1 - RING;
-  for (let i = RING; i <= far; i++) for (const [x, y] of [[i, RING], [i, far], [RING, i], [far, i]] as const) S[at(x, y)] = byLetter.B!;
-  for (let i = RING + 1; i <= far; i += 5)
-    for (const [x, y] of [[i, RING - 2], [i, far + 2], [RING - 2, i], [far + 2, i]] as const) B[at(x, y)] = gold;
-  for (const [cx, cy] of [[RING, RING], [far, RING], [RING, far], [far, far]] as const) {
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) S[at(cx + dx, cy + dy)] = byLetter.Y!;
-    S[at(cx, cy)] = byLetter.E;
-  }
-  const lo = RING + 3, hi = W - RING - 3;
-  p.layers.segments.push(
-    { x1: lo, y1: lo, x2: hi, y2: lo, k: kreinik },
-    { x1: hi, y1: lo, x2: hi, y2: hi, k: kreinik },
-    { x1: hi, y1: hi, x2: lo, y2: hi, k: kreinik },
-    { x1: lo, y1: hi, x2: lo, y2: lo, k: kreinik },
-  );
+  const { stitches, beads, knots, partials, segments, specials } = p.layers;
+  const crosses: Record<string, KeyIndex> = { S: sun, K: black, R: red, e: eye, C: water, h: shallow };
+  STORK.forEach((row, y) => [...row].forEach((c, x) => {
+    if (crosses[c]) stitches[y * p.w + x] = crosses[c];
+    else if (c === "b") beads[y * p.w + x] = drop;
+    else if (c === "n") knots.push({ x: x + 0.5, y: y + 0.5, k: reed });
+  }));
+  const part = (kind: PartialKindId, k: KeyIndex) => ([x, y, corner]: readonly [number, number, Corner]) => {
+    const at = y * p.w + x;
+    partials.set(at, [...(partials.get(at) ?? []), { kind, corner, k }]);
+  };
+  SUN_THREE_QUARTERS.forEach(part("threeQuarter", sun));
+  SUN_QUARTERS.forEach(part("quarter", sun));
+  REED_TIPS.forEach(part("petite", black));
+  for (const line of REED_LEAVES) line.slice(1).forEach(([x2, y2], i) => segments.push({ x1: line[i]![0], y1: line[i]![1], x2, y2, k: leaf }));
+  // the heart hangs on a thread from the tip of the beak
+  segments.push({ x1: 103.5, y1: 16, x2: 103.5, y2: 21.5, k: thread });
+  specials.push({ x: 101, y: 21, w: 5, h: 5, def: "rhodesHeartLarge", k: heart });
   return p;
 }

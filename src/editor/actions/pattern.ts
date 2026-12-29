@@ -1,5 +1,6 @@
 import { applyMaterials, NEW_MATERIALS, type Materials } from "@/core/pattern/brands";
 import { clampSize, createPattern } from "@/core/pattern/createPattern";
+import { demoPattern } from "@/core/pattern/demo";
 import { cleanMeta } from "@/core/pattern/meta";
 import { invalidateColors } from "@/core/pattern/resolve";
 import type { BaseId, FabricRef, GridNumbering, Pattern, PatternMeta, Point, Size } from "@/core/pattern/types";
@@ -178,5 +179,5 @@ export function emptyPattern(): Pattern {
   return p;
 }
 
-/** The demo pattern lives in core: the landing page draws it too (SPEC §15.53). */
-export { demoPattern } from "@/core/pattern/demo";
+/** The start design, named in the person's language (SPEC §15.53). */
+export const startDesign = (ed: Editor): Pattern => demoPattern(ed.state.symbols, ed.t("app.startDesign"));

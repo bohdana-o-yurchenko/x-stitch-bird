@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { DMC_BY_CODE, libraryColor } from "@/core/catalog/catalog";
-import { CHICKADEE, CHICKADEE_DMC, CHICKADEE_LEGS, DEMO_KREINIK, demoPattern } from "@/core/pattern/demo";
+import { DEMO_KREINIK } from "@/core/pattern/demo";
 import { resolveColor } from "@/core/pattern/resolve";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
+import { CHICKADEE, CHICKADEE_DMC, CHICKADEE_LEGS, chickadeePattern } from "./chickadee";
 import s from "./landing.module.css";
 
 /*
@@ -19,7 +20,7 @@ const dmc = (code: string): Floss => {
 };
 const hexOf = (id: string) => libraryColor(id)!.hex;
 
-/** The demo's chickadee (core/pattern/demo.ts), letter by letter; `w` the branch (a blend of 433 and 801), `l` leaves. */
+/** The chickadee (chickadee.ts), letter by letter; `w` the branch (a blend of 433 and 801), `l` leaves. */
 const FLOSS: Record<string, Floss> = {
   K: { ...dmc(CHICKADEE_DMC.K!), symbol: "■" },
   W: { ...dmc(CHICKADEE_DMC.W!), symbol: "○" },
@@ -366,11 +367,11 @@ export function FilesArt({ yourApp, print, work }: { yourApp: string; print: str
 }
 
 /**
- * The demo pattern itself (core/pattern/demo.ts), as the editor's colour view shows it: crosses, half crosses as a
+ * The chickadee's design (chickadee.ts), as the editor's colour view shows it: crosses, half crosses as a
  * stroke, floss + bead as its floss with the bead on top, beads, backstitch.
  */
 function PatternArt({ className }: { className?: string }) {
-  const p = demoPattern(ALL_SYMBOLS), c = 10;
+  const p = chickadeePattern(ALL_SYMBOLS), c = 10;
   const colour = (k: number) => resolveColor(p, p.key[k]?.src);
   /** Stitches under the grid; beads and backstitch over it. */
   const under: ReactNode[] = [], over: ReactNode[] = [];

@@ -4,6 +4,7 @@
     "description": "Turn a paper cross stitch chart into a digital one — Autofill reads the symbols off a photo, block by block. Key, chart, totals, PDF, Pattern Keeper and OXS files.",
     "brand": "пташечка",
     "language": "Language",
+    "startDesign": "Stork",
     "chart": "Cross stitch chart",
     "resizePanel": "Drag to resize · double-click for the default width",
     "url": "https://www.x-stitch-bird.app/en",
