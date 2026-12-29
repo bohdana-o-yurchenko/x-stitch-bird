@@ -37,5 +37,9 @@ export function ChartPreview({ read, colours, lineColours, picked, fadedEmpty }:
       g.stroke();
     }
   }, [read, colours, lineColours, picked, fadedEmpty]);
-  return <canvas ref={canvas} className={s.preview} data-testid="pdf-chart-preview" />;
+  return (
+    <div className={s.chartStage}>
+      <canvas ref={canvas} className={s.preview} data-testid="pdf-chart-preview" />
+    </div>
+  );
 }

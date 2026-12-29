@@ -73,10 +73,12 @@ export function PdfViewer({ file, sizes, start, focus, row, kept, onLeave }: {
     opening.current = null;
     // (not `return el.scrollTo(…)`: browsers now return a promise from it, which React takes for a clean-up)
     if ("kept" in o) return void el.scrollTo({ left: o.kept.left, top: o.kept.top });
-    const m = markOf(o.focus, o.row, size), k = el.clientWidth * zoom / size.w;
+    // measured on the page itself: the scroller pads around it
+    const sheet = el.firstElementChild as HTMLElement;
+    const m = markOf(o.focus, o.row, size), k = sheet.clientWidth / size.w;
     // a key row from its start, with what's left of it in view (its symbol, a line's sample); a place in the chart, centred
     const left = o.row ? m.x * k - el.clientWidth * 0.25 : (o.focus.x + o.focus.w / 2) * k - el.clientWidth / 2;
-    el.scrollTo({ left, top: (m.y + m.h / 2) * k - el.clientHeight / 2 });
+    el.scrollTo({ left: left + sheet.offsetLeft, top: sheet.offsetTop + (m.y + m.h / 2) * k - el.clientHeight / 2 });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as it opens
   }, []);
   // where it is, handed over when it closes: for when it's shown again

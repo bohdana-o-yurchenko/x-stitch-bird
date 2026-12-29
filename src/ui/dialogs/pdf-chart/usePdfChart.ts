@@ -119,5 +119,5 @@ export function useKeyStep({ file, content, read, symbols, setSymbols, lines, se
     setLines({ ...lines, [i]: c });
     setOpen(null);
   };
-  return { taken, open, samples, settled, othersOf, picked, known, view, setView, focus, focusRow: !!openSymbol?.keyText || !!openLine?.listed, keyPage, place, setPlace, list, toggle, setSymbol, setLine };
+  return { taken, open, samples, settled, allSet: allSettled({ read, symbols, lines }), othersOf, picked, known, view, setView, focus, focusRow: !!openSymbol?.keyText || !!openLine?.listed, keyPage, place, setPlace, list, toggle, setSymbol, setLine };
 }

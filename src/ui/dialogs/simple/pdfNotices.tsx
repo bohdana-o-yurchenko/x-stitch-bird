@@ -7,9 +7,9 @@ import type { PaletteSlot } from "@/core/pattern/palette";
 import { defaultCanvasTheme } from "@/render/theme";
 import { KeyIconView } from "../../common/KeyIcon";
 import { Modal, ui } from "../../common/widgets";
-import { Card, TextArea } from "../../kit";
+import { Card, Choices, TextArea } from "../../kit";
 import s from "./fileQuestions.module.css";
-import { useFabricColour, usePatternKeeperExport, usePickPdfPattern, useTextFallback } from "./useSimpleDialogs";
+import { useDropChoice, useFabricColour, usePatternKeeperExport, usePickPdfPattern, useTextFallback } from "./useSimpleDialogs";
 
 /* What is said around PDFs and files that couldn't be saved: the two PDF chart notes, the text to copy, Pattern Keeper's. */
 
@@ -47,22 +47,28 @@ export function PdfPatternIntro({ onClose, onPick }: Close & { onPick: () => voi
     <Modal icon="file" title={t("pdfPatternTitle")} help="import#pdf-chart" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("pdfPatternPick"), primary: true, onClick: pick }]}>
       <div data-testid="pdf-pattern-intro">
         <p>{t.rich("pdfPatternWhat", { b })}</p>
-        <p>{t.rich("pdfPatternWhich", { b })}</p>
+        <Card block>
+          <p>{t.rich("pdfPatternWhich", { b })}</p>
+        </Card>
         <p className={ui.hint}>{t.rich("pdfPatternElse", { b })}</p>
       </div>
     </Modal>
   );
 }
 
-/** No pattern could be read from the PDF: the way to trace it instead. */
-export function PdfUnreadableDialog({ name, onClose }: Close & { name: string }) {
+/** No pattern could be read from the PDF: the two ways to trace it instead, as rows, as a dropped PDF has them (ED49). */
+export function PdfUnreadableDialog({ file, onClose }: Close & { file: File }) {
   const t = useTranslations("dialogs");
-  const b = (c: ReactNode) => <b>{c}</b>;
+  const { go } = useDropChoice(file, onClose);
   return (
-    <Modal icon="file" title={t("pdfUnreadableTitle")} help="import#pdf-scan" onClose={onClose} buttons={[{ label: t("ok"), primary: true }]}>
+    <Modal icon="file" title={t("pdfUnreadableTitle")} help="import#pdf-scan" onClose={onClose} buttons={[{ label: t("cancel") }]}>
       <div data-testid="pdf-unreadable">
-        <p>{t("pdfUnreadableWhy", { name })}</p>
-        <p>{t.rich("pdfPatternElse", { b })}</p>
+        <p>{t("pdfUnreadableWhy", { name: file.name })}</p>
+        <Choices label={t("pdfUnreadableTitle")} testId="unreadable-choices" items={[
+          { key: "behind", icon: "layers", title: t("putBehind"), hint: t("putBehindHint"), testId: "drop-behind", onClick: go("underlay.open") },
+          { key: "reference", icon: "image", title: t("openAsReference"), hint: t("openAsReferenceHint"), testId: "drop-reference", onClick: go("reference.open") },
+        ]} />
+        <p className={ui.hint}>{t("pdfUnreadableNext")}</p>
       </div>
     </Modal>
   );

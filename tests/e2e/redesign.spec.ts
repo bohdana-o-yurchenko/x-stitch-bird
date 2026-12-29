@@ -207,7 +207,7 @@ const LAPTOP: Record<string, Take> = {
   "dialog-text-fallback": async (p) => { await editor(p); await dialog(p, `{ type: "textFallback", ext: "oxs", text: "<chart />" }`); },
   "dialog-room": async (p) => { await editor(p); await dialog(p, `{ type: "room", check: { ok: false, reason: "space", used: 157286400, max: 157286400, size: 4194304 }, local: false }`); },
   "dialog-pdf-intro": async (p) => { await editor(p); await dialog(p, `{ type: "pdfPatternIntro" }`); },
-  "dialog-pdf-unreadable": async (p) => { await editor(p); await dialog(p, `{ type: "pdfUnreadable", name: "pages.pdf" }`); },
+  "dialog-pdf-unreadable": async (p) => { await editor(p); await dialog(p, `{ type: "pdfUnreadable", file: new File([], "pages.pdf") }`); },
   "dialog-file-choice": async (p) => { await editor(p); await dialog(p, `{ type: "fileChoice" }`); },
   "dialog-same-pattern": async (p) => { await editor(p); await dialog(p, `{ type: "samePattern", name: "Great tit", age: "older", answer: () => {} }`); },
   "dialog-unmatched": async (p) => { await editor(p); await dialog(p, `{ type: "unmatchedColours", count: 3, answer: () => {} }`); },

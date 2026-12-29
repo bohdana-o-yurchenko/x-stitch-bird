@@ -135,17 +135,55 @@ test("New ▸ From a PDF chart… says first what it is; this app's PDF comes ba
   await pick(fixture("pages.pdf"));
   const unreadable = page.getByTestId("pdf-unreadable");
   await expect(unreadable).toContainText("“pages.pdf” has no chart this app can read");
-  await expect(unreadable).toContainText("floating window");
+  await expect(unreadable).toContainText("Floating photo window");
   await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
   await expect(unreadable).toHaveCount(0);
+});
+
+test("a PDF that can't be read offers the two ways on as rows, as a dropped PDF does: behind the chart, a floating window (ED49)", async ({ page }) => {
+  const unreadable = page.getByTestId("pdf-unreadable"), ways = unreadable.getByTestId("unreadable-choices").getByRole("button");
+  await readPdfChart(page, "pages.pdf");
+  await expect(page.getByRole("dialog", { name: "No design could be read" })).toBeVisible();
+  await expect(ways).toHaveText([/^Image behind the chart/, /^Floating photo window/]);
+  await ways.nth(0).click();
+  await expect(unreadable).toHaveCount(0);
+  await expect(page.getByTestId("pdf-pages").getByRole("option")).toHaveCount(3);
+  await expect(page.getByRole("button", { name: "Line up page 1" })).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+  await readPdfChart(page, "pages.pdf");
+  await ways.nth(1).click();
+  await expect(unreadable).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Show page 1" })).toBeVisible();
+});
+
+test("a PDF behind the chart whose pages can't be pictured: said in words, a button to each page, the picked one pressed (ED47)", async ({ page }) => {
+  await page.evaluate(() => void (HTMLCanvasElement.prototype.toBlob = (done) => done(null)));
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByTestId("rail-references").click();
+  await page.getByTestId("underlay-add").click();
+  await (await chooser).setFiles("tests/fixtures/pages.pdf");
+  const dialog = page.getByRole("dialog"), pages = page.getByTestId("pdf-pages");
+  await expect(dialog).toContainText("The previews can’t be shown");
+  await expect(pages.getByRole("option")).toHaveText(["Page 1", "Page 2", "Page 3"]);
+  await pages.getByRole("option", { name: "Page 2" }).click();
+  await expect(pages.getByRole("option", { name: "Page 2" })).toHaveAttribute("aria-selected", "true");
+  await expect(dialog.getByRole("button", { name: "Line up page 2" })).toBeVisible();
+  // one Tab stop: the arrows, Home and End go from page to page
+  await page.keyboard.press("ArrowRight");
+  await expect(pages.getByRole("option", { name: "Page 3" })).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(dialog.getByRole("button", { name: "Line up page 3" })).toBeVisible();
+  await page.keyboard.press("Home");
+  await expect(pages.getByRole("option", { name: "Page 1" })).toBeFocused();
+  await expect(pages.locator('[tabindex="0"]')).toHaveCount(1);
 });
 
 test("New ▸ From a PDF chart… reads another app's chart: nothing to settle — \"Pattern read\", then the pattern with the PDF behind it, lined up (SPEC §15.47, §15.48)", async ({ page }) => {
   await readPdfChart(page, "other-app-chart.pdf");
   await expect(page.getByTestId("pdf-chart-summary")).toHaveText("Snowy Owl: W 30 × H 20 stitches, 3 colours, 2 backstitch lines.");
-  // always kept: said, not asked
-  await expect(page.getByTestId("pdf-chart-keep")).toBeChecked();
-  await expect(page.getByTestId("pdf-chart-keep")).toBeDisabled();
+  // always kept: said, not asked — words, no box to tick (ED48)
+  await expect(page.getByTestId("pdf-chart-keep")).toHaveText("The PDF goes behind the chart, lined up, and into a floating window. To check the design and its key against it, page by page.");
+  await expect(page.getByTestId("pdf-chart-done").getByRole("checkbox")).toHaveCount(0);
   await page.getByRole("button", { name: "Open in the editor" }).click();
   await expect(page.getByText(/^Loaded /)).toBeVisible();
   const doc = await readDoc(page);
@@ -178,7 +216,7 @@ test("a chart with things to settle: the grids (not the size stated), faded cell
   await expect(key.getByTestId("pdf-viewer-page")).toHaveValue("2");
   await expect(key.getByTestId("pdf-viewer-mark")).toBeVisible();
   await expect(key.getByTestId("pdf-viewer-zoom")).toHaveText("200%");
-  await key.getByRole("tab", { name: "Chart" }).click();
+  await key.getByRole("tab", { name: "Design" }).click();
   await expect(key.getByTestId("pdf-chart-preview")).toBeVisible();
   await key.getByRole("tab", { name: "PDF" }).click();
   await expect(key.getByTestId("pdf-chart-row")).toHaveCount(3);
@@ -229,7 +267,7 @@ test("the key: the PDF stays where it's put — another symbol picked, the Chart
   // put elsewhere, then the Chart tab and back: where it was left
   await pageNo.selectOption("0");
   await key.getByRole("button", { name: "Fit width" }).click();
-  await key.getByRole("tab", { name: "Chart" }).click();
+  await key.getByRole("tab", { name: "Design" }).click();
   await expect(key.getByTestId("pdf-chart-preview")).toBeVisible();
   await key.getByRole("tab", { name: "PDF" }).click();
   await expect(pageNo).toHaveValue("0");

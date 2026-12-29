@@ -269,13 +269,13 @@ export async function loadPdfPattern(ed: Editor, file: File) {
     if (!doc) {
       ed.toast("toasts.readingPdf");
       const content = await pdfContent(file), read = await ed.jobs.run("readChart", { content });
-      return ed.openDialog(read.symbols.length ? { type: "pdfChart", file, content, read } : { type: "pdfUnreadable", name: file.name });
+      return ed.openDialog(read.symbols.length ? { type: "pdfChart", file, content, read } : { type: "pdfUnreadable", file });
     }
     pattern = parsePattern(doc, ed.state.symbols).pattern;
   } catch (e) {
     console.error(e);
     if (e instanceof NewerFileError) return ed.toast("toasts.newerFile");
-    return ed.openDialog({ type: "pdfUnreadable", name: file.name });
+    return ed.openDialog({ type: "pdfUnreadable", file });
   }
   // like an .oxs: always a pattern of its own
   pattern.id = newPatternId();
