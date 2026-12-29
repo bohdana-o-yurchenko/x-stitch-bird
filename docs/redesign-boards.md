@@ -1,6 +1,6 @@
 # Redesign — the boards of the canvas
 
-Made by `node scripts/redesign-boards.mjs`; don't edit by hand. Canvas: [Пташечка — redesign, impeccable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe), 344 boards (without "Open choices").
+Made by `node scripts/redesign-boards.mjs`; don't edit by hand. Canvas: [Пташечка — redesign, impeccable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe), 346 boards (without "Open choices").
 
 All of a board is under its name, in the main folder `/Users/bohdanayurchenko/WebstormProjects/bohdana-stitch/` (not in git, so not in a worktree):
 
@@ -24,7 +24,7 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [F-space](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-space) | Space, radii, heights, icons | 1180 × 756 |  | 3.1 |
 | [F-press](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-press) | What can be pressed | 1180 × 712 |  | 3.1 |
 | [F-icons](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-icons) | One action, one icon | 1180 × 1469 |  | 3.4a |
-| [F-motion](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-motion) | Motion · every one of them, live | 1400 × 5800 | 5 | 3.2 |
+| [F-motion](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-motion) | Motion · every one of them, live | 1400 × 7080 | 5 | 3.2 |
 | [F-shadow](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-shadow) | Shadows: two | 1180 × 228 |  | 3.1 |
 | [F-themes](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-themes) | Five colours, light and dark | 2516 × 1142 | 2 | 3.1 |
 | [F-theme-937](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-theme-937) | 937: green, light and dark | 1400 × 1316 |  | 3.1 |
@@ -91,6 +91,7 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [Spinner-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Spinner-states) | Spinner, every state | 920 × 123 |  | 3.4a |
 | [Check](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Check) | Check | 106 × 40 |  | 3.4b |
 | [Check-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Check-states) | Check, every state | 2064 × 500 | 2 | 3.4b |
+| [Roll](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Roll) | Roll, a number that changes | 80 × 40 |  |  |
 | [Icon](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Icon) | Icon | 40 × 40 |  | 3.4a |
 | [Icon-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Icon-states) | Icon, every state | 1520 × 332 |  | 3.4a |
 | [SyncPanel](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-SyncPanel) | SyncPanel | 432 × 437 |  | 3.7a |
@@ -182,7 +183,7 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [CheckList](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-CheckList) | CheckList | 372 × 1158 |  |  |
 | [Tree](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Tree) | Tree | 208 × 280 |  | 3.5b |
 | [Tree-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Tree-states) | Tree, every state | 1900 × 1511 | 2 | 3.5b |
-| [Select](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Select) | Select | 180 × 34 |  |  |
+| [Select](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Select) | Select | 180 × 40 |  |  |
 | [Select-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Select-states) | Select, every state | 2256 × 1040 | 2 |  |
 | [PrintPreview](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-PrintPreview) | PrintPreview | 656 × 634 |  |  |
 | [ListRow](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-ListRow) | ListRow | 640 × 76 |  | 3.7b |
@@ -448,3 +449,11 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [Brand-storks](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Brand-storks) | The storks of the empty and error pages | 2080 × 680 | 2 |  |
 | [Idea-stork-stories](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Idea-stork-stories) | To choose · The storks of the empty and error pages: new poses, new stories | 2080 × 4624 | 8 |  |
 | [Brand-start-pattern](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Brand-start-pattern) | The start pattern: “Лелека”, with every kind of stitch | 1500 × 1200 |  |  |
+
+## Storks, the suite
+
+[The page on the canvas](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#page-3f2a63797740)
+
+| Board | What it shows | Size | Pieces | Built in |
+|---|---|---|---|---|
+| [Idea-stork-suite](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Idea-stork-suite) | To choose · The suite: ten storks, large and small | 2080 × 3990 | 6 |  |

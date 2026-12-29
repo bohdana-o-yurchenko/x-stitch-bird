@@ -66,7 +66,7 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 |---|---|---|---|
 | G1 | One frame for the bar and the pages | canvas | approved 29 Dec, one column (S1-projects-web-wide) |
 | G2 | When a hint shows | code | 7a56825 |
-| G3 | The new motion set | canvas | approved 29 Dec, livelier (F-motion); dialogs from their button: to be looked at |
+| G3 | The new motion set | canvas | approved 29 Dec (F-motion): livelier, dialogs from their button, all the rest raised to them (top bar, “Hand over”, rows, tabs, numbers, the panel back into its edge) |
 | G4 | Rows that vanish or jump | D, after G3 | — |
 | G5 | Our own dropdown | canvas | approved 29 Dec (Select-states) |
 | G6 | The side panel's top edge | code | af07205 |
@@ -96,10 +96,10 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 | T7 | Gallery by status: no maker | code | df0e9cb |
 | T8 | Drawing a symbol: no star tip | code | 035d84f |
 | T9 | Privacy policy: the first words, the date | code | 035d84f |
-| R1 | App check: the card in its row | canvas | approved 29 Dec but for a jump, fixed the same day: to be looked at (S6-check-web-marks, CheckList) |
+| R1 | App check: the card in its row | canvas | approved 29 Dec (S6-check-web-marks, CheckList; its motion is “Hand over” on F-motion) |
 | R2 | Brands with their series | canvas | approved 29 Dec (P-key-kinds, BrandMenu-states) |
 
-**Stopped here on 2026-12-29, as the person asked: B is built, tested and committed; C is drawn and approved, on the canvas since version `1798540942-84c8`.** Next: the person looks at the two things redrawn after that (dialogs from their button; R1 from one mark to the next), then D, a new session: 4b.3.
+**Stopped here on 2026-12-29, as the person asked: B is built, tested and committed; C is drawn and approved, on the canvas since version `1798540942-84c8`.** The motion raised and looked at the same day (canvas version `1798543117-00e3`). Next: D, a new session: 4b.3, the lines without a commit.
 - Checked at the end of B: `pnpm check`; laptop e2e with offline 586 passed (without the pictures: `parts`, `looks`, `shareDrawing`); phone and tablet 100 passed, 2 failed: the account page's shift
   (0.017, 0.029), the same on the code from before B (phase 5, M5).
 - The saved pictures of `parts.spec.ts` are older than the code for some parts (Meter, Figures, PickList…): record them after the person's look, with the others.

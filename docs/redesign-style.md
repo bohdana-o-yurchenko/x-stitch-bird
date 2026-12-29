@@ -321,26 +321,35 @@ Names in a row 16, text 15, small controls 14, second lines 13, heads of columns
 ### 1.7 Motion (drawn 25 Dec for the editor, longer and on every page since 26 Dec)
 
 **29 Dec (G3): stronger, chosen: the livelier of two strengths** ⇒ replaces 120 / 200 / 320 with "no bounce". What `globals.css` and `kit/motion.ts` get besides the times below: `--ease-out` .3 .8 .3 1 · `--ease-snap` .32 1.36 .6 1
-(rows, small signs) · the press springs back with .3 2.4 .5 1 · pop from .84 · rise from 36 px · slide from 64 px · a small sign from .5 · rows 30 ms apart, 200 ms in all at most.
+(rows, small signs) · the press springs back with .3 2.4 .5 1 · pop from .86 × .46 · rise from 36 px · slide from 64 px · a small sign from .5 · rows 30 ms apart, 200 ms in all at most.
+
+**29 Dec, later: all of it at the level of the dialog** (asked; drawn on `F-motion`, to be looked at). Three rules for the whole set:
+- **One order for all that opens**: the ground first, out of what was pressed; then what is in it, one after another (14 px, from the side the ground came from; 30 ms apart, 180 ms in all, in a menu 90). The ground is opaque after a third of the way.
+  Closed: what is in it goes first, then the ground, back to what opened it, which gives a little.
+- **Too far and back is for what is small**: a press, a sign, a knob, a row (4 %, never more than 4 px). A ground never: a dialog, a menu, a panel, a tint.
+- **Never two texts on each other, never an empty place**: what passes goes over, on its own ground; what gives way goes on in the same direction.
 
 One set for the whole system, live on the canvas: Foundations, board `F-motion`. Names as in the app's `src/ui/kit/motion.module.css`.
 A new screen takes from it, never makes its own.
 
 | Motion | What it does | In / out | Editor | Elsewhere | In the app |
 |---|---|---|---|---|---|
-| Pop | grows from .84 at the corner of its button | base / out | every menu | menus, lists of choices, panels by a button | `popIn`, `popOut`; new: the corner |
+| Pop | the ground out of the corner of its button, then its lines from the button's side, their signs grow in; each can be pressed at once | base / out | every menu | menus, lists of choices, panels by a button | `popIn`, `popOut`; new: the corner, the lines |
 | Open | a dialog comes out of the button that opens it as an empty sheet, on a slight curve (sideways first, up or down after it), and unpacks: head, content, buttons 30 ms apart from 14 px below, its sign grows in; the page behind dims. Closed: its content goes first, it flies the same curve back, the button gives as it takes it. The button is gone: it just leaves. No overshoot (drawn 29 Dec, to be looked at) | slow / 260 ms | every dialog a button opens | the same | new: the press gives `Modal` its place |
-| Rise | up by 36 px, no overshoot | slow / out | a toast; a dialog a key opened, or one in another's place | the same | `riseIn`, `riseOut` |
-| Fade | in the same place | base / out | a section's content, ✓ saved, a warning | after a skeleton, a tab's content | `fadeIn`, `fadeOut` |
-| Slide | 64 px: deeper from the right, back from the left | slow / – | key ↔ its form, special stitches, own thread, steps of a PDF | steps of a dialog | `slideIn`, `slideBack` |
-| Side | a panel from its edge; what is beside it moves with it | slow / base | the side panel (K) | panels that open over a page | new |
-| Sheet | from the bottom edge | slow / base | menus on a phone | every sheet | `Sheet` |
-| Unfold | grid rows, the only height that changes | slow / base | sections, print's options | every fold | `Disclosure` |
-| Glide, the chosen one | the tint moves to the one pressed, under the words | base | brush size, view, a near colour in the key, tabs | every switch and tabs | new |
+| Rise | up by 36 px, then its words and its button; no overshoot | slow / out | a toast; a dialog a key opened, or one in another's place | the same | `riseIn`, `riseOut` |
+| Fade | in the same place, from 6 px below | base / out | ✓ saved, a warning | what has loaded | `fadeIn`, `fadeOut` |
+| Slide | 64 px: deeper from the right, back from the left, its lines after its head; the step before goes on the other way by half of it. What a tab holds: from the side of the tab pressed | slow / – | key ↔ its form, special stitches, own thread, steps of a PDF | steps of a dialog, the tabs of a page | `slideIn`, `slideBack`; new: the old one goes too |
+| Side | a panel out of its edge, its sections a little after it; closed, back into the same edge all the way, never a fade in the middle: its sections first, the ground after them; what is beside it moves with it | slow / base | the side panel (K) | panels that open over a page | new |
+| Sheet | from the bottom edge, then its lines; back down into it the same way | slow / base | menus on a phone | every sheet | `Sheet` |
+| Unfold | grid rows, the only height that changes; its lines come from under the head, closing they are gone first; the arrow springs | slow / base | sections, print's options | every fold | `Disclosure` |
+| Hand over | one folds, the next unfolds where it stands, same time and curve; ✓ is drawn in the row, the sum rolls; the page scrolls so that the same button is under the pointer | slow | the guide's steps | the check of a reader app, what is ticked off one by one | new |
+| Glide, the chosen one | the tint is pulled to the one pressed like a thread: its front end is there at 72 % of the time, the other end follows; pressed halfway, it goes on from where it is | slow | brush size, view, a near colour in the key, tabs | **the pages in the top bar** (its line), every switch and tabs | new |
+| Roll | a number: only the digits that change go, each on its own reel, the last one first; up for more, down for less | slow × 1.3 | the count of a colour | crosses, percent, the count of a group | new |
+| ✓ | drawn from its short end to the long one (`stroke-dashoffset`) | slow × .8 | ✓ saved | a tick box, a row bought, a day noted | new |
 | Press | the button gives by 5 % and springs back | press | every button | every button | new |
-| Glide, rows | rows go to their new places one after another, 4 % too far and back; a new one fades in, a deleted one out | slow | order, groups, delete, undo | projects, floss, queue, basket | `smoothly()`, `useLeavingList` |
-| Flash | one soft tint, then back | slow, twice | a colour added or edited | a row saved | `flash` |
-| Nudge | shake by 5 px, only when the mistake is new; the reason is written | 2 × base | a wrong cell, size, brand | every field | `nudge` (today 8 px, 450 ms) |
+| Glide, rows | rows go to their new places one after another, 4 % too far and back; the one that passes others goes first, over them, on a ground with a shadow; a new one from the left, a deleted one out to the right, the rest close up when it is nearly gone | slow | order, groups, delete, undo | projects, floss, queue, basket | `smoothly()`, `useLeavingList` |
+| Flash | a soft tint runs along the row from its sample, stays a moment, goes | 2 × slow | a colour added or edited | a row saved | `flash` |
+| Nudge | swings by 7 px and dies down, only when the mistake is new; the reason is written | 2 × base | a wrong cell, size, brand | every field | `nudge` (today 8 px, 450 ms) |
 | Ring | closes in on the cell one is taken to | 2 × chart | next mark, go to a cell | – | new, on the canvas |
 | Wait, pulse, done | as today | – | PDF, saving; the guide | everywhere | `Button busy`, `pulse`, `done` |
 
@@ -349,8 +358,8 @@ A new screen takes from it, never makes its own.
 | on the chart | 0 | everything drawn, erased or changed |
 | fast | 120 ms | the state of a control: ground, line, words; a hint |
 | press | 150 ms | a button gives and springs back |
-| base | 230 ms | pop, fade, the chosen tint, ✓; a panel, a sheet, a fold that closes |
-| slow | 380 ms | rise, slide, side, sheet, unfold, rows, a ground that grows |
+| base | 230 ms | pop, fade, a switch; a panel, a sheet, a fold that closes |
+| slow | 380 ms | rise, slide, side, sheet, unfold, rows, a ground that grows, the chosen tint, a number, ✓ |
 | out | 150 ms | menus, dialogs, toasts, rows that leave |
 | chart | 140 ms | only the view: zoom and fit by a button |
 
@@ -366,14 +375,15 @@ One tempo on every page, the editor too; the app still has the old numbers (`glo
 | A row changes its place, or its neighbour goes | every row glides to where it is now | slow | `smoothly()`, `useLeavingList`; rows keyed by id, never by index |
 | A ground has more or less in it | it grows or shrinks, what is below moves with it | slow | new; `Disclosure` for what unfolds |
 | A word, a number, a sign becomes another | the new one fades in, in the same place; a small sign from .5 | base | new: `fadeIn` on a changed `key` |
+| Another page is pressed in the top bar | the line is pulled to it at the press, never waits for the page; the page itself is there at once. ⇅ to the other role: the line goes along, the pages find their places, new ones come when there is room | slow | new, `home/PagesBar` |
 | Another month, a step further or back | slide, 64 px: later from the right, earlier from the left; the names of the days stay | slow | `slideIn`, `slideBack` |
-| Another of several is chosen | the tint and its ring go to it and take its size, under the signs; what one chooses from stays where it is | base | new |
+| Another of several is chosen | the tint and its ring are pulled to it and take its size, under the signs; what one chooses from stays where it is | slow | new |
 | Another kind, with its own fields | what both have stays still; the rest slides in from the side of the one pressed | slow | `slideIn`, `slideBack` on the changed rows |
 | A control is pointed at, chosen, off, wrong | its ground, line and words fade; pressed is at once | fast | the part's own CSS |
 | A switch, ✓, a radio | the knob slides, the sign grows | base | the part's own CSS |
 | A bar has more or less | it goes to its new length | slow | `Progress`, `StockMeter` |
 | "Куплено", "Прийшло", "Уже замовлено" | the row says it, then goes to its group (folded: to its line, whose count goes up); not in the list any more: it goes out; the rest close up. Undo: the same way back | base, slow | new (G4) |
-| Crosses are added | the new number comes from below, the line is drawn on | slow | new |
+| Crosses are added | the number rolls on, the line grows | slow | new |
 | A project is finished | its picture is stitched once more, the seal comes, a rain of paper; a press anywhere goes to the end | 2.3 s | new; `confetti.ts` becomes the rain |
 | A project is packed | its materials go into the box on the button (nine at most), the box goes to the status; on a phone it closes in the button | 1.1 s | new |
 | A picture to share opens | it fills once, in the order it was stitched; what is saved is always whole | 0.9 s | new: the canvas of `render/share` drawn by time |
