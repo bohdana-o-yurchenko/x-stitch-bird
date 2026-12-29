@@ -257,7 +257,7 @@
 .after {
   animation-delay: calc(var(--dur-out) * 0.6);
 }
-/* a spinner in a kept place: a wait shorter than a second shows nothing */
+/* a spinner in a kept place: a wait shorter than a second (`--late`) shows nothing */
 .late {
-  animation-delay: 1s;
+  animation-delay: var(--late, 1s);
 }

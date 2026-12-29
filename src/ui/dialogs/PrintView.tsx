@@ -5,7 +5,7 @@ import { chartTitle } from "@/core/formats/pdf/chartPdf";
 import { CELL_SIZES, CROSSES, LINES, MAX_CHARTS, OVERLAPS, PRESET_IDS, stitchesAcross, type CellSize } from "@/core/formats/pdf/printOptions";
 import { Async } from "../common/Async";
 import { Modal, cx } from "../common/widgets";
-import { Button, Card, Check, Choice, IconButton, Meter, Moving, Placeholder, Room, Select, Tabs, Waiting } from "../kit";
+import { Button, Card, Check, Choice, IconButton, Meter, Moving, motion, Placeholder, Room, Select, Spinner, Tabs, Waiting } from "../kit";
 import s from "./print.module.css";
 import type { PrintVM } from "./usePrint";
 
@@ -23,7 +23,7 @@ const sign = (ground: string, mark: string | null) => (
 const crossSign = (v: keyof typeof CROSS_SIGN) => <span style={{ color: CROSS_SIGN[v][1] }} className={s.diamond}>{sign(CROSS_SIGN[v][0], "M7 3.5L10.5 7 7 10.5 3.5 7z")}</span>;
 const lineSign = (v: keyof typeof LINE_SIGN) => <span style={{ color: LINE_SIGN[v] ?? undefined }} className={s.stroke}>{sign(PAPER, LINE_SIGN[v] && "M3.5 10.5l7-7")}</span>;
 
-export function PrintView({ w, o, ids, sets, set, setChart, instructions, lined, open, toggle, preset, pickPreset, addChart, duplicate, move, remove, ok, plan, page, total, go, image, busy, failed, building, download, cancel, close }: PrintVM) {
+export function PrintView({ w, o, ids, sets, set, setChart, instructions, lined, open, toggle, preset, pickPreset, addChart, duplicate, move, remove, ok, plan, page, total, recount, go, image, stale, failed, again, building, download, cancel, close }: PrintVM) {
   const t = useTranslations("print");
   const tAll = useTranslations();
   const cellLabel = (c: CellSize) => `${t(`cellSize.${String(c).replace(".", "_")}`)} — ${t("across", { n: Math.min(w, stitchesAcross(o, c)) })}`;
@@ -126,23 +126,24 @@ export function PrintView({ w, o, ids, sets, set, setChart, instructions, lined,
 
         <div className={s.preview}>
           <div className={s.bar}>
-            <strong className={s.count} data-testid="print-pages">{total ? t("pages", { n: total }) : " "}</strong>
+            <strong className={cx(s.count, recount && s.unsure)} data-testid="print-pages">{total ? t("pages", { n: total }) : " "}</strong>
             <div className={s.nav}>
               <IconButton icon="back" variant="quiet" size="sm" label={t("prev")} disabled={page <= 1} onClick={() => go(-1)} />
-              <span className={s.pageOf}>{total ? t("pageOf", { n: page, total }) : ""}</span>
+              <span className={cx(s.pageOf, recount && s.unsure)}>{total ? t("pageOf", { n: page, total }) : ""}</span>
               <IconButton icon="right" variant="quiet" size="sm" label={t("next")} disabled={page >= total} onClick={() => go(1)} />
             </div>
           </div>
-          <div className={s.sheet}>
+          <div className={s.sheet} aria-busy={stale || undefined}>
             {ok ? (
-              // "Try again": the settings set anew, so the pages are planned and drawn once more
-              <Async data={failed ? null : image} failed={failed} onRetry={() => set({})} errorTitle={t("failed")} className={s.previewBox}
+              <Async data={failed ? null : image} failed={failed} onRetry={again} errorTitle={t("failed")} className={s.previewBox}
                 waiting={<Waiting height="100%" label={t("making")} />}>
                 {/* a page drawn here as a blob URL: nothing for next/image to do */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {(src) => <img src={src} alt={t("pageOf", { n: page, total })} className={cx(busy && s.stale)} data-testid="print-preview" />}
+                {(src) => <img src={src} alt={t("pageOf", { n: page, total })} className={cx(stale && s.stale)} data-testid="print-preview" />}
               </Async>
             ) : <Placeholder size="sm" title={t("nothing")} />}
+            {/* longer than a moment: the wheel over the old page */}
+            {ok && stale && !building && <span className={cx(s.again, motion.fadeIn, motion.late)} data-testid="print-again"><Spinner label={t("making")} /></span>}
             {building && (
               <div className={s.building} role="status" data-testid="print-building">
                 <div className={s.buildingCard}>

@@ -345,6 +345,73 @@ test("a PDF behind the chart: its pages one at a time, each where it was placed;
   await expect(page.getByTestId("reference-window").getByTestId("ref-pages")).toBeVisible();
 });
 
+test("Print: the preview says it is made again: the old page stays, paler at once, a wheel over it when it takes long (redesign 4b, M8)", async ({ page }) => {
+  // a slow page: the drawn picture comes `slow` ms later; `broken`: never
+  await page.addInitScript(() => {
+    const w = window as never as { slow: number; broken: boolean }, real = HTMLCanvasElement.prototype.toBlob;
+    w.slow = 0;
+    HTMLCanvasElement.prototype.toBlob = function (done, ...rest) {
+      real.call(this, (b) => void setTimeout(() => done(w.broken ? null : b), w.slow), ...rest);
+    };
+  });
+  await openEditor(page);
+  await exportAction(page, "PDF chart to print");
+  const dialog = page.getByRole("dialog", { name: "Print" }), preview = dialog.getByTestId("print-preview"), wheel = dialog.getByTestId("print-again"), count = dialog.getByTestId("print-pages");
+  const pages = dialog.getByText(/^page \d+ of \d+$/), pale = (l: typeof preview) => l.evaluate((el) => Number(getComputedStyle(el).opacity));
+  await expect(preview).toBeVisible();
+  await expect.poll(() => pale(preview)).toBe(1);
+  const how = (slow: number, broken = false) => page.evaluate(([ms, no]) => Object.assign(window, { slow: ms, broken: no }), [slow, broken] as const);
+  await how(1500);
+  const src = await preview.getAttribute("src"), place = await preview.boundingBox();
+  // a setting: the page and the count are paler from the press on
+  await dialog.getByRole("button", { name: "US Letter" }).click();
+  await expect.poll(() => pale(preview), { timeout: 250, intervals: [20] }).toBeLessThan(0.45);
+  expect(await pale(count)).toBeLessThan(0.6);
+  expect(await pale(wheel)).toBe(0);
+  await expect.poll(() => pale(wheel)).toBe(1);
+  // counted already, not drawn yet
+  await expect.poll(() => pale(count)).toBe(1);
+  expect(await preview.getAttribute("src")).toBe(src);
+  expect(await preview.boundingBox()).toEqual(place);
+  await expect(wheel).toHaveCount(0);
+  expect(await preview.getAttribute("src")).not.toBe(src);
+  await expect.poll(() => pale(preview)).toBe(1);
+  // another page: its number at once, only the page is paler
+  await dialog.getByRole("button", { name: "Next page" }).click();
+  await expect(pages).toHaveText(/^page 2 of/);
+  await expect.poll(() => pale(preview), { timeout: 250, intervals: [20] }).toBeLessThan(0.45);
+  expect(await pale(count)).toBe(1);
+  await expect.poll(() => pale(wheel)).toBe(1);
+  await expect(wheel).toHaveCount(0);
+  // the one chosen already: nothing is made again
+  await dialog.getByRole("button", { name: "US Letter" }).click();
+  expect(await wheel.count()).toBe(0);
+  // quick: no wheel is ever seen
+  await how(0);
+  await page.evaluate(() => {
+    const w = window as never as { most: number };
+    w.most = 0;
+    const look = () => {
+      const el = document.querySelector("[data-testid=print-again]");
+      if (el) w.most = Math.max(w.most, Number(getComputedStyle(el).opacity));
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await dialog.getByRole("button", { name: "Previous page" }).click();
+  await expect(wheel).toHaveCount(0);
+  expect(await page.evaluate(() => (window as never as { most: number }).most)).toBe(0);
+  // it can't be drawn: said, and tried again from there
+  await how(0, true);
+  await dialog.getByRole("button", { name: "Next page" }).click();
+  await expect(dialog.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expect(preview).toHaveCount(0);
+  await how(0);
+  await dialog.getByRole("button", { name: "Try again" }).click();
+  await expect(preview).toBeVisible();
+  await expect.poll(() => pale(preview)).toBe(1);
+});
+
 test("Print: a preset, a chart added and removed, paged through, downloaded with the pages counted", async ({ page }) => {
   await exportAction(page, "PDF chart to print");
   const dialog = page.getByRole("dialog", { name: "Print" }), list = dialog.getByTestId("print-charts").getByRole("listitem");

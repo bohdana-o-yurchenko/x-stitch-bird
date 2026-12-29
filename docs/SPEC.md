@@ -1395,6 +1395,8 @@ right. The file is **planned** after each change (a moment after the last one): 
 nothing drawn — a 1000 × 1000 chart plans in about a third of a second. Only the page looked at is **made**, as a
 PDF of its own, and drawn by pdf.js, so the preview is what prints. ‹ › and "page 3 of 14" step through it; the
 page count is big. Opening a chart in the list turns the preview to its first page.
+*Since 2026-12-30:* while the preview is made again the old page stays in its place, paler from the change on, a wheel over it after 0.5 s; after a
+setting the count of pages is paler too, till it is known.
 
 **Presets** on top fill everything below (changing anything by hand leaves no preset highlighted — nothing is added
 or moves; paper and orientation are kept):

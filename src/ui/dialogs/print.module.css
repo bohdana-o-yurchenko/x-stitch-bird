@@ -144,10 +144,31 @@
   height: calc(100% - 2 * var(--space-4));
   object-fit: contain;
   filter: drop-shadow(0 2px 8px var(--backdrop));
-  transition: opacity var(--dur-fast);
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
-.stale {
-  opacity: 0.55;
+/* the preview made again: the old page, and what it said of the number of pages, till the new ones are known */
+.sheet .stale {
+  opacity: 0.4;
+}
+.count,
+.pageOf {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.unsure {
+  opacity: 0.45;
+}
+.again {
+  --late: 0.5s;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--float);
+  box-shadow: var(--shadow-float);
 }
 .building {
   position: absolute;
