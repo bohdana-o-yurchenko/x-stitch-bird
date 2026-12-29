@@ -322,10 +322,10 @@ Tests first, in mobile.spec: moving by the four places instead of the drawer. la
 | Task | Boards | Port |
 |---|---|---|
 | **M1** Projects, New project | S1-projects-phone-parts, -phone-long, S1-projects-tablet, S1-new-phone-parts | 3221 |
-| **M2** A project | S2-project-phone-parts, -phone-long, -phone-diary, -phone-dark, -phone-sheets, S2-project-tablet, S2-finish-phone; own part: ProjectHead | 3222 |
+| **M2** A project | S2-project-phone-parts, -phone-long, -phone-diary, -phone-dark, -phone-sheets, S2-project-tablet, S2-finish-phone; own part: ProjectHead. Note (4b): on a tablet the toast after finishing covers the buttons of "Готово!" | 3222 |
 | **M3** Stash | S3-floss-phone, -phone-dark, S3-floss-tablet, S3-stash-phone-parts, -phone-sheets | 3223 |
 | **M4** Stats | S4-stats-phone-all, -phone-parts, -phone-dark, S4-stats-tablet | 3224 |
-| **M5** Я, sync, received files, texts | S5-me-phone-all, -phone-parts, -phone-dark, S5-me-tablet, S5-sync-phone, S7-texts-phone-parts | 3221, after M1 |
+| **M5** Я, sync, received files, texts | S5-me-phone-all, -phone-parts, -phone-dark, S5-me-tablet, S5-sync-phone, S7-texts-phone-parts. Note (4b): the account page still shifts a little while it loads (0.017) | 3221, after M1 |
 
 **5.3 Gestures**
 ```text

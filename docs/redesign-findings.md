@@ -65,38 +65,45 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 | Line | What | Kind | Commit |
 |---|---|---|---|
 | G1 | One frame for the bar and the pages | canvas | — |
-| G2 | When a hint shows | code | — |
+| G2 | When a hint shows | code | 7a56825 |
 | G3 | The new motion set | canvas | — |
 | G4 | Rows that vanish or jump | D, after G3 | — |
 | G5 | Our own dropdown | canvas | — |
-| G6 | The side panel's top edge | code | — |
-| G7 | "+ ‹thing›" on every add button | code + canvas only | — |
+| G6 | The side panel's top edge | code | af07205 |
+| G7 | "+ ‹thing›" on every add button | code + canvas only | f935e54; the canvas’s words with C |
 | G8 | The transparent cloth and its tick | canvas | — |
-| B1 | A hint out of the window | code | — |
-| B2 | Dragging: the wrong status lights up | code | — |
-| B3 | The tint under a row is cut | code | — |
-| B4 | A square design is small in its square | code | — |
-| B5 | ⇅ with its word | code | — |
-| B6 | Everyone gets the stitcher role | code, a rule | — |
-| B7 | A stash amount slid to a number = typed | code, a rule | — |
-| M1 | Switches on a soft ground | code | — |
-| M2 | "Готую PDF…" can be seen | code | — |
-| M3 | App check: the cloth follows the theme | code (the token: G8) | — |
-| M4 | A stitch's "Дублювати" sign | code | — |
-| M5 | "Too many attempts" at sign-in | code + canvas only | — |
-| M6 | New project from a file, the account is full | code | — |
-| M7 | Pattern Keeper: quarter stitches' sign | code | — |
-| T1 | The key's row: no double click, no hint | code | — |
-| T2 | App check: "Перевірити інший застосунок" | code | — |
+| B1 | A hint out of the window | code | 7a56825 |
+| B2 | Dragging: the wrong status lights up | code | 2ab772f |
+| B3 | The tint under a row is cut | code | c2f0282 |
+| B4 | A square design is small in its square | code | 3946c61, 023c10c |
+| B5 | ⇅ with its word | code | 82e8525, 802889d |
+| B6 | Everyone gets the stitcher role | code, a rule | 355b250 |
+| B7 | A stash amount slid to a number = typed | code, a rule | 57e499f |
+| M1 | Switches on a soft ground | code | 757691f |
+| M2 | "Готую PDF…" can be seen | code | 9bf1eb3 |
+| M3 | App check: the cloth follows the theme (`--chart-cloth`) | code (G8 uses the same token) | 1e959b9 |
+| M4 | A stitch's "Дублювати" sign | code | df0e9cb |
+| M5 | "Too many attempts" at sign-in | code + canvas only | c38ac79; the board with C |
+| M6 | New project from a file, the account is full | code | b939e31 |
+| M7 | Pattern Keeper: quarter stitches' sign | code | de30ef7 |
+| T1 | The key's row: no double click, no hint | code | 035d84f |
+| T2 | App check: "Перевірити інший застосунок" | code | 1e959b9 |
 | T3 | The editor's bottom bar | canvas | — |
 | T4 | Straightening: no numbers at the corners | canvas only | — |
 | T5 | "≈ N днів" on projects not being stitched | canvas only | — |
-| T6 | A colour's panel while designing: no stash line | code | — |
-| T7 | Gallery by status: no maker | code | — |
-| T8 | Drawing a symbol: no star tip | code | — |
-| T9 | Privacy policy: the first words, the date | code | — |
+| T6 | A colour's panel while designing: no stash line | code | df0e9cb |
+| T7 | Gallery by status: no maker | code | df0e9cb |
+| T8 | Drawing a symbol: no star tip | code | 035d84f |
+| T9 | Privacy policy: the first words, the date | code | 035d84f |
 | R1 | App check: the card in its row | canvas | — |
 | R2 | Brands with their series | canvas | — |
+
+**Stopped here on 2026-12-29, as the person asked: B is built, tested and committed; C (drawing) has not begun.** Next: C, then D after the yes.
+- Checked at the end of B: `pnpm check`; laptop e2e with offline 586 passed (without the pictures: `parts`, `looks`, `shareDrawing`); phone and tablet 100 passed, 2 failed: the account page's shift
+  (0.017, 0.029), the same on the code from before B (phase 5, M5).
+- The saved pictures of `parts.spec.ts` are older than the code for some parts (Meter, Figures, PickList…): record them after the person's look, with the others.
+- To say with C: B6 gives stitching to every account that exists, on its next visit. T6 took away with the stash's line the note of one's own that stood in it (while designing only).
+- Pictures before and after: `docs/redesign-pictures/phase4b/before`, `after` (`pictures-4b.spec.ts`).
 
 ### Global
 
@@ -238,7 +245,7 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 
 **M2. Print: "Готую PDF…"** · code · `M2-print-making.png`
 - It is built and matches the board, but on an 18-page chart it was there for **0.2 s**, so it can't be seen; its bar is slower than the pages (12 of 18 said, a sixth filled).
-- Fix: once shown, it stays at least about 0.6 s and ends full, then the dialog closes; or, when the file is quick, the button only spins. Suggest the first. "Зупинити" is quiet on the board (words, no ground).
+- Fix: once shown, it stays at least about 0.6 s and ends full, then the dialog closes; or, when the file is quick, the button only spins. Suggest the first. "Зупинити" is a soft button on the board, as in the app: nothing to change (looked again, 4b.2).
 
 **M3. App check: the chart's cloth follows the theme** · code · `R1-check-*.png`
 - On the board it is a tone of the theme, in the app beige in every theme: `CheckChart.tsx` draws with `defaultCanvasTheme` and the test design's own fabric. Asked on 25 Dec, drawn, never built. Only on screen: the files stay as they are.
@@ -329,4 +336,4 @@ All were answered on the canvas then. Compared with the code now:
 
 ### Notes for phase 5 (seen only on the phone's or the tablet's pages)
 
-- M2: on a tablet the toast after finishing covers the buttons of "Готово!". M5: the account page still shifts a little while it loads (0.017). Both from questions.md.
+- M2: on a tablet the toast after finishing covers the buttons of "Готово!". M5: the account page still shifts a little while it loads (0.017). Both from questions.md; written beside those tasks in redesign-prompts.md, phase 5.
