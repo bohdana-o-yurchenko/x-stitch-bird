@@ -4,7 +4,7 @@
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { test, type Page } from "@playwright/test";
-import { editorState, openEditor } from "./helpers";
+import { editorState, openBrands, openEditor } from "./helpers";
 import { MAIN, rich, type Look } from "./richAccount";
 
 test.skip(!process.env.REDESIGN_PICTURES, "pictures are taken on request");
@@ -94,3 +94,71 @@ for (const look of LOOKS)
     await form.getByRole("button", { name: "Усі…" }).first().click();
     await shot(page, `old-symbols${dark}`);
   });
+
+// ——— the last part (30 Dec): the check's card, the brands with their series, the preview made again, a dropdown, the cloth ———
+for (const look of LOOKS) {
+  const dark = look === "550-dark" ? "-dark" : "";
+  test(`the app check ${look}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/uk/check?file=oxs");
+    await theme(page, look);
+    await page.getByTestId("check-item-3").click();
+    for (const n of [4, 5, 6]) {
+      await page.getByTestId("check-ok").click();
+      await page.locator(`[data-testid="check-item-${n}"][aria-expanded="true"]`).waitFor();
+    }
+    await shot(page, `R1-picked${dark}`);
+    await page.getByTestId("check-issue").click();
+    await shot(page, `R1-issue${dark}`);
+    if (dark) return;
+    await page.setViewportSize({ width: 720, height: 1000 });
+    await page.getByTestId("check-ok").scrollIntoViewIfNeeded();
+    await shot(page, "R1-720");
+  });
+  test(`the key form's brands ${look}`, async ({ page }) => {
+    await editor(page);
+    await theme(page, look);
+    await editorState(page, `(ed) => (ed.commands.run("key.add"), 0)`);
+    await openBrands(page);
+    await shot(page, `R2-brands${dark}`);
+    await page.locator("[data-series='Étoile']").click();
+    await shot(page, `R2-series${dark}`);
+    await page.locator("[data-kind='bead']").click();
+    await openBrands(page);
+    await page.locator("[data-brand='Preciosa']").click();
+    await shot(page, `R2-finishes${dark}`);
+    if (dark) return;
+    await page.keyboard.press("Escape");
+    await editorState(page, `(ed) => (ed.commands.run("pattern.setMaterials", { brands: ["DMC"], onlyBrand: true, beadBrands: ["Mill Hill"], onlyBeadBrand: true, noBeads: false }), 0)`);
+    await page.locator("[data-kind='thread']").click();
+    await openBrands(page);
+    await shot(page, "R2-one-brand");
+  });
+  test(`Print's preview made again ${look}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const real = HTMLCanvasElement.prototype.toBlob;
+      HTMLCanvasElement.prototype.toBlob = function (done, ...rest) {
+        real.call(this, (b) => void setTimeout(() => done(b), (window as never as { slow?: number }).slow ?? 0), ...rest);
+      };
+    });
+    await editor(page);
+    await theme(page, look);
+    await dialog(page, `{ type: "print" }`);
+    await page.getByTestId("print-preview").waitFor();
+    await page.evaluate(() => Object.assign(window, { slow: 6000 }));
+    await page.getByRole("button", { name: "US Letter" }).click();
+    await page.waitForTimeout(170);
+    await page.screenshot({ path: resolve(OUT, `M8-at-once${dark}.png`) });
+    await shot(page, `M8-longer${dark}`);
+  });
+  test(`a dropdown, and a new design's cloth ${look}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openEditor(page, "uk", { startDesign: true });
+    await theme(page, look);
+    await page.getByTestId("rail-fabric").click();
+    await shot(page, `G8-new${dark}`);
+    await dialog(page, `{ type: "newPattern" }`);
+    await page.getByRole("dialog").getByTestId("uses-threads-mode").click();
+    await shot(page, `G5-open${dark}`);
+  });
+}
