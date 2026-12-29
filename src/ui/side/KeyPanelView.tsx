@@ -16,7 +16,7 @@ export function KeyPanelView({ listRef, count, long, query, setQuery, view, sort
   const tc = useTranslations("common");
   const row = ({ i, slot, title, sub, n, parts, unit, nth, on, idle }: KeyPanelVM["groups"][number]["entries"][number]) => (
     <KeyRow
-      key={i} slot={slot} on={on} idle={idle} entry={i} hint={idle ? t("notUsedByAutofill") : t("rowTitle")} onPick={() => select(i)} onOpen={() => edit(i)}
+      key={i} slot={slot} on={on} idle={idle} entry={i} hint={idle ? t("notUsedByAutofill") : undefined} onPick={() => select(i)}
       title={title} sub={sub} nth={nth + 1} count={n || parts ? f.number(n) : "—"} unit={t(`unit.${unit}`, { count: n })} parts={parts > 0 ? t("partials", { count: parts }) : undefined}
       actions={<>
         <IconButton icon="duplicate" size="sm" label={t("duplicate")} onClick={() => duplicate(i)} />

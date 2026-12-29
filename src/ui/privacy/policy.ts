@@ -2,7 +2,7 @@ import { formatDate } from "../kit";
 
 /** The privacy policy's text (SPEC §15.23): one entry per language, the same sections in the same order. */
 export const CONTACT_EMAIL = "ptashechka.app@gmail.com";
-const POLICY_UPDATED = "2026-11-24";
+const POLICY_UPDATED = "2026-12-29";
 const updated = (locale: string) => formatDate(POLICY_UPDATED, "dayLong", locale);
 
 type Section = { title: string; body: string[] };
@@ -18,7 +18,7 @@ export const POLICY: Record<"en" | "uk", Policy> = {
     title: "Privacy policy",
     updated: `Last updated: ${updated("en")}`,
     intro:
-      "пташечка (https://www.x-stitch-bird.app) is a free editor for cross stitch and bead designs. This page explains what data the app collects, why, where it is kept, and how you can have it deleted.",
+      "пташечка (https://www.x-stitch-bird.app) is a free app for embroidery with cross stitch and beads: an editor of designs, your projects, your stash and a diary. This page explains what data the app collects, why, where it is kept, and how you can have it deleted.",
     sections: [
       {
         title: "Without an account",
@@ -97,7 +97,7 @@ export const POLICY: Record<"en" | "uk", Policy> = {
     title: "Політика конфіденційності",
     updated: `Оновлено: ${updated("uk")}`,
     intro:
-      "пташечка (https://www.x-stitch-bird.app) — безкоштовний редактор дизайнів для вишивки хрестиком і бісером. Тут пояснено, які дані збирає застосунок, навіщо, де вони зберігаються і як їх видалити.",
+      "пташечка (https://www.x-stitch-bird.app) — безкоштовний застосунок для вишивки хрестиком і бісером: редактор дизайнів, ваші проєкти, запаси й щоденник. Тут пояснено, які дані збирає застосунок, навіщо, де вони зберігаються і як їх видалити.",
     sections: [
       {
         title: "Без облікового запису",

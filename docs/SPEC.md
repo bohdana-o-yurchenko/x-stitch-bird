@@ -561,7 +561,7 @@ One row per non-null `P.pal` entry in index order:
 - Title (with shortcut badge `1`…`9` for the first nine rows) and subtitle (§3.4).
 - Usage count (`—` if 0) with unit `stitch`/`stitches`, `beads`, or `lines` (backstitch segments).
 - Edit ✎ and delete ✕ buttons; *new app:* also **Duplicate** ⧉ (opens the form with a copy of the entry).
-- Click → set active; double-click / ✎ → edit dialog. Active row is highlighted.
+- Click → set active; ✎ → edit form (no double click, no hint, redesign 4b). Active row is highlighted.
 - Empty state: "Your key is empty." + explanation + **+ Add** button.
 
 **Delete entry**: if used, confirm modal "Delete <title>?" — "It’s used N times on the chart. Deleting the

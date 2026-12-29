@@ -946,8 +946,23 @@ test("key form icons stay visible: white floss on a contrasting tile, line style
   expect(drawn).toBeGreaterThan(200);
 });
 
+/** The pencil of a row of the key, there while it is pointed at. */
+async function editEntry(page: Page) {
+  const row = page.locator("[data-entry]").first();
+  await row.hover();
+  await row.getByRole("button", { name: "Edit entry" }).click();
+}
+
+test("a row of the key has no hint over the next one, and a double click only chooses it (redesign 4b, T1)", async ({ page }) => {
+  const row = page.locator("[data-entry]").nth(1);
+  await expect(row.locator("button").first()).not.toHaveAttribute("title", /./);
+  await row.locator("button").first().dblclick();
+  await expect(row.locator("button").first()).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("key-form")).toHaveCount(0);
+});
+
 test("the key form picks a symbol from the quick row or from All…, by group", async ({ page }) => {
-  await page.locator("[data-entry]").first().dblclick();
+  await editEntry(page);
   const form = page.getByTestId("key-form");
   // pressed in the short row, it stays in its place; one taken from All… comes first
   const second = form.getByTestId("symbol-quick").locator("button").nth(1), sym = (await second.getAttribute("data-sym"))!;
@@ -1032,7 +1047,7 @@ test("a long key can be searched, sorted and grouped by type; a short one stays 
 
 test("a symbol can be drawn by hand from a few shapes, is kept in the file, and can't get too complex", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.locator("[data-entry]").first().dblclick();
+  await editEntry(page);
   await page.getByTestId("symbol-draw").click();
   const drawer = page.getByTestId("symbol-drawer"), use = drawer.getByRole("button", { name: "Use this symbol" });
   await expect(use).toBeDisabled();
@@ -1080,10 +1095,9 @@ test("a symbol can be drawn by hand from a few shapes, is kept in the file, and 
 
 test("a cut-out removes what is under it: filled circle, then a star cut out of it; examples teach it", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.locator("[data-entry]").first().dblclick();
+  await editEntry(page);
   await page.getByTestId("symbol-draw").click();
   const drawer = page.getByTestId("symbol-drawer");
-  await expect(page.getByTestId("draw-tip")).toContainText("draw a Filled circle, then switch to Cut out");
   await settled(drawer); // it rises for 0.3 s: measured where it stays
   const box = (await page.getByTestId("draw-area").boundingBox())!;
   const drag = async (a: [number, number], b: [number, number]) => {
@@ -1111,7 +1125,7 @@ test("a cut-out removes what is under it: filled circle, then a star cut out of 
   await page.getByRole("button", { name: "Save changes" }).click();
   expect(await editorState<string>(page, "(ed) => ed.doc.key[1].sym")).toBe("draw:O00cc;!P22aa");
   // an example loads a ready drawing to look at and change
-  await page.locator("[data-entry]").first().dblclick();
+  await editEntry(page);
   await page.getByTestId("symbol-draw").click();
   await page.locator("[data-example=squareHole]").click();
   await expect(page.getByTestId("draw-count")).toHaveText("2 of 8 shapes");

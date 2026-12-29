@@ -146,7 +146,6 @@ export function SymbolDrawer({ initial, onUse, onClose }: { initial: string; onU
               </div>
             </div>
           </div>
-          <p className={s.drawTip} data-testid="draw-tip">{t("drawTip")}</p>
     </Modal>
   );
 }
