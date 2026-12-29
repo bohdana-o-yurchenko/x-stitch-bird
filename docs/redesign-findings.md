@@ -55,8 +55,48 @@ The other global ones (hints, page width, dropdowns, "Куплено", the list 
 ## 3. The whole list, sorted (step 4b.1)
 
 **Begun 2026-12-29**: the person's five global points and their 20 canvas comments of 29 Dec, each checked in the code and, unless it says otherwise, seen in the app (`next dev`, commit d05993a).
-**Not sorted in yet**: part 2. Pictures: `docs/redesign-pictures/phase4b/` (not in git), named by the line's number.
+**Finished 2026-12-29** (4b.1): part 2, B5 / L20 and the canvas's older threads are sorted in; what was marked "not seen" was looked at in the app. Pictures: `docs/redesign-pictures/phase4b/` (not in git), named by the line's number.
 Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once (4b.3) · **canvas only** = the app is right, the board isn't.
+
+### State (where a new session goes on)
+
+`—` not begun · a commit = built · **canvas** = waits for the person's yes to the board · **D** = built after that yes.
+
+| Line | What | Kind | Commit |
+|---|---|---|---|
+| G1 | One frame for the bar and the pages | canvas | — |
+| G2 | When a hint shows | code | — |
+| G3 | The new motion set | canvas | — |
+| G4 | Rows that vanish or jump | D, after G3 | — |
+| G5 | Our own dropdown | canvas | — |
+| G6 | The side panel's top edge | code | — |
+| G7 | "+ ‹thing›" on every add button | code + canvas only | — |
+| G8 | The transparent cloth and its tick | canvas | — |
+| B1 | A hint out of the window | code | — |
+| B2 | Dragging: the wrong status lights up | code | — |
+| B3 | The tint under a row is cut | code | — |
+| B4 | A square design is small in its square | code | — |
+| B5 | ⇅ with its word | code | — |
+| B6 | Everyone gets the stitcher role | code, a rule | — |
+| B7 | A stash amount slid to a number = typed | code, a rule | — |
+| M1 | Switches on a soft ground | code | — |
+| M2 | "Готую PDF…" can be seen | code | — |
+| M3 | App check: the cloth follows the theme | code (the token: G8) | — |
+| M4 | A stitch's "Дублювати" sign | code | — |
+| M5 | "Too many attempts" at sign-in | code + canvas only | — |
+| M6 | New project from a file, the account is full | code | — |
+| M7 | Pattern Keeper: quarter stitches' sign | code | — |
+| T1 | The key's row: no double click, no hint | code | — |
+| T2 | App check: "Перевірити інший застосунок" | code | — |
+| T3 | The editor's bottom bar | canvas | — |
+| T4 | Straightening: no numbers at the corners | canvas only | — |
+| T5 | "≈ N днів" on projects not being stitched | canvas only | — |
+| T6 | A colour's panel while designing: no stash line | code | — |
+| T7 | Gallery by status: no maker | code | — |
+| T8 | Drawing a symbol: no star tip | code | — |
+| T9 | Privacy policy: the first words, the date | code | — |
+| R1 | App check: the card in its row | canvas | — |
+| R2 | Brands with their series | canvas | — |
 
 ### Global
 
@@ -179,6 +219,17 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 - Cause: "вишивальниця" is inside the link to the main page and hidden from screen readers; the switch is a separate `IconButton` beside it. So a press on the word leads home.
 - Fix: one button = the word + ⇅, with one hover and one name ("Перейти в режим…"); the link home is the stork + "пташечка-". Mind: the word's width changes while it rolls; under 1040 px the name hides and only ⇅ is left.
 
+**B6. Everyone gets the stitcher role** · code · **a rule** · answered (part 2, № 1; B5, L20)
+- Now: `whoIs` (`server/access.ts`) gives an account without a role designing, "never stitching"; so "Почати проєкт" on the landing leads a new person to a page that isn't theirs.
+- Fix: the first time an account is seen without a word about stitching, it is given it, as a row, the way designing is. No migration: the row is written at sign-in, one account at a time.
+- Accounts that exist: the same, the next time they are open. They keep designing and get ⇅ beside the name; they stay where they were (designing) until they press it. Stitching taken away by an admin **from now on** stays taken:
+  it is written down as ended, where the row was deleted before. Taken away before this: can't be told from "never had", so it is given.
+- Tests: `access.sql.test.ts` (red first).
+
+**B7. A stash amount slid to a number loses to nobody** · code · **a rule** · answered (part 2, № 6)
+- Now: slid = steps, so two devices add up (3 and 5 can become 7); typed = that number, and a conflict is said. Fix: slid the same as typed (`useStockRows.ts`, `onSet`). Pressing for one more stays a step.
+- Same cause elsewhere: none, the knob is the only control that slides.
+
 ### Missing
 
 **M1. Print: the switches** · code · `M1-print-switches.png` · the same as part 2, № 30
@@ -195,6 +246,18 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 
 **M4. A stitch's "Дублювати" has the copy sign** · code · tiny
 - `StitchCard.tsx:40` still has `icon: "copy"`; floss, beads and fabrics have `duplicate`. Left from the open thread of 26 Dec.
+
+**M5. "Too many attempts" at sign-in** · code · canvas only · answered (part 2, № 2)
+- Now every failure of a code is "Код не підійшов", also when the service refuses to try any more (429): asking for another code doesn't help then. Words: "Забагато спроб. Зачекайте кілька хвилин і спробуйте ще раз." /
+  "Too many attempts. Wait a few minutes and try again." In the same place as the other errors, for sending, the code and Google. Added to `S5-signin-web-parts`.
+
+**M6. New project from a file, the account is full** · code · answered (part 2, № 5)
+- Now nothing is created and the dialog says why. As drawn (`S1-new-web-parts`): the project is created without the file, with its colours counted from it, and a notice says the file isn't there and why.
+
+**M7. Pattern Keeper: quarter stitches have a half stitch's sign** · code · part 2, № 29 · **not a bug of the file**
+- The file is right: quarter, three-quarter and petite stitches aren't in it at all, only counted on its last page (`patternKeeper.ts`, tests there). Only the dialog's little picture is wrong: `pdfNotices.tsx` draws `halfb`.
+- The same cause: the switch "Частинки хрестика" in New design and in "Що є в цьому дизайні" draws a half stitch too. Fix both with the chart's own drawing of a quarter stitch.
+- Part 2, № 11 (the switches show the key's drawings) is **built**, by H1a, in both places: seen.
 
 ### Tiny
 
@@ -213,6 +276,14 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 
 **T5. "≈ N днів" on projects that aren't being stitched** · canvas only
 - The app shows it already: planned, paused and wished-for (seen: "≈ 8 днів"), whenever the number of crosses is known. `S1-projects-web` and its parts show it only while stitching: add it. Agrees with part 2, № 3 ("stays").
+
+**T6. A colour's panel while designing: no "У запасах: …"** · code · answered (part 2, № 3) · beads and fabrics have the same line: seen, dropped there too.
+
+**T7. Projects, gallery by status: no maker under a tile** · code · answered (part 2, № 3). `ProjectCardView.tsx`. By maker and by readiness as before.
+
+**T8. Drawing a symbol: the tip about a star cut out of a circle goes** · code · answered (part 2, № 16). The examples show it.
+
+**T9. Privacy policy: the first words as drawn, a new date** · code · answered (part 2, № 21). Both languages.
 
 ### To redesign
 
@@ -252,4 +323,10 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 All were answered on the canvas then. Compared with the code now:
 - Built: the row of statuses is gone and names come to the edge (its bug: B2); the designer's panel for beads and fabrics; the editor's zoom in the app check; one padding for all side panels; the key form slides when its kind changes.
 - Not all built: copy and duplicate have two signs (M4).
-- **Not compared yet**: the app check has too much on it (goes with R1); the ground of "Порядок вишивання" in a stitch's panel; the colour of notices; the pop-up with all the symbols; the "broken rows" of Designs.
+- Compared on 2026-12-29, all built: the ground of "Порядок вишивання" is as wide as the drawing over it and the words stand on one edge; notices stand on the theme's own soft ground with amber only in the sign, and without a
+  ground in dialogs and panels; the pop-up with all the symbols opens from the form, its signs have no ground, only the chosen one is tinted; the rows of Designs are as on the board (the "broken" ones were the canvas's own loading bars).
+  "Too much" in the app check: drawn in three columns and built; what is left of it is R1.
+
+### Notes for phase 5 (seen only on the phone's or the tablet's pages)
+
+- M2: on a tablet the toast after finishing covers the buttons of "Готово!". M5: the account page still shifts a little while it loads (0.017). Both from questions.md.
