@@ -68,10 +68,10 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 | G2 | When a hint shows | code | 7a56825 |
 | G3 | The new motion set | canvas | 60f6b1d, 4dc781f; **approved 30 Dec**. “Hand over” comes with R1 |
 | G4 | Rows that vanish or jump | D, after G3 | 77a4591; a project’s materials, its things to get, colours typed by hand, the side panel’s sections, the key and its form, Print’s charts; a dialog grows with what is in it |
-| G5 | Our own dropdown | canvas | approved 29 Dec (Select-states) |
+| G5 | Our own dropdown | canvas | 49398cc |
 | G6 | The side panel's top edge | code | af07205 |
 | G7 | "+ ‹thing›" on every add button | code + canvas only | f935e54; the canvas’s words drawn 29 Dec |
-| G8 | The transparent cloth and its tick | canvas | approved 29 Dec (S8-side-material) |
+| G8 | The transparent cloth and its tick | canvas | 19afe03 |
 | B1 | A hint out of the window | code | 7a56825 |
 | B2 | Dragging: the wrong status lights up | code | 2ab772f |
 | B3 | The tint under a row is cut | code | c2f0282 |
