@@ -12,7 +12,7 @@ test.skip(!process.env.REDESIGN_PICTURES, "pictures are taken by hand");
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop", "laptop pictures"));
 
 // run from a worktree (.claude/worktrees/<name>) or from the main folder
-const MAIN = [resolve(process.cwd(), "../../.."), process.cwd()].find((d) => existsSync(resolve(d, "docs/redesign-canvas")))!;
+const MAIN = [resolve(process.cwd(), "../../.."), process.cwd()].find((d) => existsSync(resolve(d, "docs/redesign-canvas"))) ?? process.cwd();
 const OUT = resolve(MAIN, "docs/redesign-pictures/phase4/A2");
 mkdirSync(OUT, { recursive: true });
 

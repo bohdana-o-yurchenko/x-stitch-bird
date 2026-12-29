@@ -11,7 +11,7 @@ import { SyncServer } from "../support/syncServer";
 test.skip(!process.env.REDESIGN_PICTURES, "pictures are taken by hand");
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop", "laptop pictures"));
 
-const MAIN = [resolve(process.cwd(), "../../.."), process.cwd()].find((d) => existsSync(resolve(d, "docs/redesign-canvas")))!;
+const MAIN = [resolve(process.cwd(), "../../.."), process.cwd()].find((d) => existsSync(resolve(d, "docs/redesign-canvas"))) ?? process.cwd();
 const OUT = resolve(MAIN, "docs/redesign-pictures/phase4/C2");
 
 const thread = (code: string, skeins: number, metres = 0, more: Record<string, unknown> = {}): Rec => ({ id: `stash:dmc:${code}`, what: "thread", ref: `dmc:${code}`, skeins, metres, ...more });
