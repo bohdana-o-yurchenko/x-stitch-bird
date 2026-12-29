@@ -1,3 +1,4 @@
+import { AccountPanelPlay } from "./AccountPanel";
 import { AmountRowPlay } from "./AmountRow";
 import { AppBrandPlay } from "./AppBrand";
 import { AppMenuPlay } from "./AppMenu";
@@ -14,6 +15,7 @@ import { ChoicePlay } from "./Choice";
 import { ChoicesPlay } from "./Choices";
 import { ColourCellPlay } from "./ColourCell";
 import { ColourTablePlay } from "./ColourTable";
+import { DayRowPlay } from "./DayRow";
 import { DeviceRowPlay } from "./DeviceRow";
 import { DialogPlay } from "./Dialog";
 import { DisclosurePlay } from "./Disclosure";
@@ -43,32 +45,41 @@ import { MaterialPanelPlay } from "./MaterialPanel";
 import { MaterialTilePlay } from "./MaterialTile";
 import { MenuPlay } from "./Menu";
 import { MeterPlay } from "./Meter";
+import { MirrorFromPlay } from "./MirrorFrom";
+import { MonthPicturesPlay } from "./MonthPictures";
 import { MoreMenuPlay } from "./MoreMenu";
+import { NewPatternPlay } from "./NewPattern";
 import { NoteSignPlay } from "./NoteSign";
 import { NoticePlay } from "./Notice";
+import { NowToolPlay } from "./NowTool";
 import { OrderButtonPlay } from "./OrderButton";
 import { OwnStockPlay } from "./OwnStock";
 import { PageBarPlay } from "./PageBar";
+import { PeriodBarPlay } from "./PeriodBar";
 import { PickListPlay } from "./PickList";
 import { PlaceholderPlay } from "./Placeholder";
+import { PlanCardPlay } from "./PlanCard";
 import { PopoverPlay } from "./Popover";
 import { PreviewPlay } from "./Preview";
 import { ProjectLinePlay } from "./ProjectLine";
 import { QuickFiltersPlay } from "./QuickFilters";
 import { ReadinessStripPlay } from "./ReadinessStrip";
 import { SheetPlay } from "./Sheet";
+import { ShortcutsPlay } from "./Shortcuts";
 import { SidePanelPlay } from "./SidePanel";
 import { SourceChipPlay } from "./SourceChip";
 import { SourcePickPlay } from "./SourcePick";
 import { SpecialDiagramPlay } from "./SpecialDiagram";
 import { SpinnerPlay } from "./Spinner";
 import { StateCellPlay } from "./StateCell";
+import { StatsPanelPlay } from "./StatsPanel";
 import { StatusSelectPlay } from "./StatusSelect";
 import { StatusSignPlay } from "./StatusSign";
 import { StepperPlay } from "./Stepper";
 import { StockMeterPlay } from "./StockMeter";
 import { StockRowPlay } from "./StockRow";
 import { SwatchPlay } from "./Swatch";
+import { SymbolPickPlay } from "./SymbolPick";
 import { SyncBadgePlay } from "./SyncBadge";
 import { SyncPanelPlay } from "./SyncPanel";
 import { TabsPlay } from "./Tabs";
@@ -77,6 +88,7 @@ import { TextFieldPlay } from "./TextField";
 import { ThemePickPlay } from "./ThemePick";
 import { TilePlay } from "./Tile";
 import { ToastPlay } from "./Toast";
+import { ToolBarPlay } from "./ToolBar";
 import { TooltipPlay } from "./Tooltip";
 import { TopBarPlay } from "./TopBar";
 import { TopCardPlay } from "./TopCard";
@@ -87,6 +99,7 @@ import type { Play } from "./play";
 
 /** The playground of each part on /dev/parts, by its name. */
 export const PLAYS: Record<string, Play> = {
+  AccountPanel: AccountPanelPlay,
   AmountRow: AmountRowPlay,
   AppBrand: AppBrandPlay,
   AppMenu: AppMenuPlay,
@@ -103,6 +116,7 @@ export const PLAYS: Record<string, Play> = {
   Choices: ChoicesPlay,
   ColourCell: ColourCellPlay,
   ColourTable: ColourTablePlay,
+  DayRow: DayRowPlay,
   DeviceRow: DeviceRowPlay,
   Dialog: DialogPlay,
   Disclosure: DisclosurePlay,
@@ -132,32 +146,41 @@ export const PLAYS: Record<string, Play> = {
   MaterialTile: MaterialTilePlay,
   Menu: MenuPlay,
   Meter: MeterPlay,
+  MirrorFrom: MirrorFromPlay,
+  MonthPictures: MonthPicturesPlay,
   MoreMenu: MoreMenuPlay,
+  NewPattern: NewPatternPlay,
   NoteSign: NoteSignPlay,
   Notice: NoticePlay,
+  NowTool: NowToolPlay,
   OrderButton: OrderButtonPlay,
   OwnStock: OwnStockPlay,
   PageBar: PageBarPlay,
+  PeriodBar: PeriodBarPlay,
   PickList: PickListPlay,
   Placeholder: PlaceholderPlay,
+  PlanCard: PlanCardPlay,
   Popover: PopoverPlay,
   Preview: PreviewPlay,
   ProjectLine: ProjectLinePlay,
   QuickFilters: QuickFiltersPlay,
   ReadinessStrip: ReadinessStripPlay,
   Sheet: SheetPlay,
+  Shortcuts: ShortcutsPlay,
   SidePanel: SidePanelPlay,
   SourceChip: SourceChipPlay,
   SourcePick: SourcePickPlay,
   SpecialDiagram: SpecialDiagramPlay,
   Spinner: SpinnerPlay,
   StateCell: StateCellPlay,
+  StatsPanel: StatsPanelPlay,
   StatusSelect: StatusSelectPlay,
   StatusSign: StatusSignPlay,
   Stepper: StepperPlay,
   StockMeter: StockMeterPlay,
   StockRow: StockRowPlay,
   Swatch: SwatchPlay,
+  SymbolPick: SymbolPickPlay,
   SyncBadge: SyncBadgePlay,
   SyncPanel: SyncPanelPlay,
   Tabs: TabsPlay,
@@ -166,6 +189,7 @@ export const PLAYS: Record<string, Play> = {
   ThemePick: ThemePickPlay,
   Tile: TilePlay,
   Toast: ToastPlay,
+  ToolBar: ToolBarPlay,
   Tooltip: TooltipPlay,
   TopBar: TopBarPlay,
   TopCard: TopCardPlay,

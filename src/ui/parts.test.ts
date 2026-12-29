@@ -9,6 +9,7 @@ import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import parts from "./parts.json";
 import { EXAMPLES } from "./parts/examples";
 import { ORDER } from "./parts/groups";
+import { PLAYS } from "./parts/play";
 import { posed } from "./parts/poses";
 
 // a part that leads somewhere has the app's link, which asks for Next's router: not here
@@ -39,6 +40,10 @@ describe("every part of the canvas has its place", () => {
 
   it("each part shown is in exactly one group, and the groups name nothing else", () => {
     expect([...ORDER].sort()).toEqual(Object.keys(EXAMPLES).sort());
+  });
+
+  it("each part shown has a playground", () => {
+    expect(Object.keys(PLAYS).sort()).toEqual(Object.keys(EXAMPLES).sort());
   });
 
   it("one file for each part shown: parts.spec takes its pictures by these names", () => {
