@@ -8,6 +8,10 @@
 .part:not(:first-child) {
   margin-top: calc(var(--section-before) - var(--space-4));
 }
+/* on its way: there with its first row (it comes from the tables, by a portal) */
+.way:not(:has(li:not([data-still]))) {
+  display: none;
+}
 /* under a row's words: how much, which cut */
 .answer {
   display: block;

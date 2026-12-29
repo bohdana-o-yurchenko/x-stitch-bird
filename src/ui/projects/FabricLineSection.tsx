@@ -20,10 +20,6 @@ export function FabricLineSection(props: {
   const card = useFabricCard(props);
   const base = props.pp.extras.find((e) => e.kind === "base");
   const ex = useExtras(props.pp.project);
-  const blank = base && props.canEdit && base.state !== "got" ? {
-    bought: base.state === "get" ? () => void ex.setState(base, "got") : undefined,
-    order: base.state === "get" ? () => void ex.setState(base, "ordered") : undefined,
-    receive: base.state === "ordered" ? () => void ex.setState(base, "got") : undefined,
-  } : undefined;
+  const blank = base && props.canEdit && base.state !== "got" ? ex.buttons(base) : undefined;
   return <FabricCardView card={card} canEdit={props.canEdit} buying={props.buying} way={props.way} blank={blank} />;
 }

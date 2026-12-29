@@ -34,6 +34,9 @@ export function useKeyPanel() {
   const autofill = useEditorState((st) => st.tool === "autofill");
   const active = useEditorState((st) => st.activeEntry);
   const highlight = useEditorState((st) => st.highlight);
+  const doc = useEditorState((st) => st.doc);
+  const [design, setDesign] = useState({ doc, n: 0 });
+  if (design.doc !== doc) setDesign({ doc, n: design.n + 1 });
   const label = useEntryLabel();
   const { usage } = useUsage();
   const [query, setQuery] = useState("");
@@ -62,7 +65,10 @@ export function useKeyPanel() {
     };
   };
   return {
-    listRef, count: all.length, long, query, setQuery, view, sorts: SORTS, change, highlight,
+    listRef, count: all.length,
+    /** Which entries there are, and what is looked at: only one more or one less moves the rows, never the order as one stitches. */
+    entries: all.join(), shownAs: `${design.n} ${query} ${view.sort} ${view.grouped} ${long}`,
+    long, query, setQuery, view, sorts: SORTS, change, highlight,
     groups: groups.map((g) => ({ kind: g.kind, open: g.kind === null || !closed.has(g.kind), entries: g.entries.map(row) })),
     toggle,
     select: (i: KeyIndex) => run("key.select", i),

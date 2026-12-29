@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Button, cx, Disclosure, MoreMenu, Spinner, Swatch, useDevice, type MenuItem } from "../kit";
+import { Button, cx, Disclosure, MoreMenu, Roll, Spinner, Swatch, useDevice, type MenuItem } from "../kit";
 import { ColourWords } from "./ColourCell";
 import r from "./materialRow.module.css";
 import { StateCell, type StateKind } from "./StateCell";
@@ -39,7 +39,7 @@ export interface ColourTableRow {
 /**
  * What a project needs, a row each: its sample and code, how much, where it comes from, what state it is in, ⋯ on the row
  * under the pointer. On touch the state goes under it and where it comes from is in ⋯. `read`: nothing in it changes.
- * `more`: the ones that are ready, folded.
+ * `more`: the ones that are ready, folded. Inside a `Moving` its rows go to their places.
  */
 export function ColourTable({ label, rows, read, more, testId }: { label: string; rows: readonly ColourTableRow[]; read?: boolean; more?: { label: string; rows: readonly ColourTableRow[] }; testId?: string }) {
   const touch = useDevice() !== "laptop", Row = touch ? TouchRow : LaptopRow;
@@ -47,9 +47,15 @@ export function ColourTable({ label, rows, read, more, testId }: { label: string
   return (
     <div data-testid={testId}>
       {list(rows, label)}
-      {!!more?.rows.length && <div className={s.more}><Disclosure label={more.label} size={touch ? "lg" : undefined}>{list(more.rows, more.label)}</Disclosure></div>}
+      {!!more?.rows.length && <div className={s.more} data-move={`${label} ready`}><Disclosure label={<Counted text={more.label} />} size={touch ? "lg" : undefined}>{list(more.rows, more.label)}</Disclosure></div>}
     </div>
   );
+}
+
+/** "8 ready colours": its number rolls. */
+function Counted({ text }: { text: string }) {
+  const [, before = "", n, after = ""] = /^(\D*)(\d+)(.*)$/.exec(text) ?? [];
+  return n ? <>{before}<Roll text={n} />{after}</> : text;
 }
 
 const sample = (x: ColourTableRow) => <Swatch size="row" hex={x.hex} round={x.round} cloth={x.cloth} unknown={!x.hex && !x.cloth} />;
@@ -77,7 +83,7 @@ function More({ row }: { row: ColourTableRow }) {
 
 function LaptopRow({ row, read }: { row: ColourTableRow; read?: boolean }) {
   return (
-    <li className={cx(r.row, s.row, row.on && r.on)} data-row>
+    <li className={cx(r.row, s.row, row.on && r.on)} data-row data-move={`needs ${row.id}`}>
       {sample(row)}
       <Words row={row} name={row.title} />
       <span className={r.amount}><b>{row.need}</b>{row.under && <small>{row.under}</small>}</span>
@@ -100,7 +106,7 @@ function TouchRow({ row, read }: { row: ColourTableRow; read?: boolean }) {
   const wide = useDevice() === "tablet" && row.cloth, asks = !read && row.act;
   const states = row.wait ? <span className={s.wait} role="status"><Spinner size="sm" />{row.wait}</span> : <States row={row} />;
   return (
-    <li className={cx(r.row, s.stacked, row.on && r.on)} data-row>
+    <li className={cx(r.row, s.stacked, row.on && r.on)} data-row data-move={`needs ${row.id}`}>
       <div className={s.line}>
         {sample(row)}
         <Words row={row} name={row.cloth ? [row.title, t("needsLow", { a: row.need })].filter(Boolean).join(", ") : row.title} />

@@ -4,7 +4,8 @@
 import { resolve } from "node:path";
 import { test, type Locator, type Page } from "@playwright/test";
 import { film, filmed } from "./film";
-import { openEditor } from "./helpers";
+import { account, floss } from "./demoAccount";
+import { exportAction, openEditor } from "./helpers";
 import { openParts, TOUCH } from "./parts";
 import { MAIN, rich } from "./richAccount";
 
@@ -148,4 +149,72 @@ test.describe("touch", () => {
     await strip(page, "sheet-in", () => press(open), IN, clip);
     await strip(page, "sheet-out", () => page.keyboard.press("Escape"), GONE, clip);
   });
+});
+
+test("materials: bought, ordered, from the kit", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await filmed(page);
+  const threads = [["310", "Black", "#000000", 20], ["321", "Red", "#C72B3B", 12], ["972", "Deep canary", "#FFB515", 9], ["798", "Delft blue", "#466A8E", 30]].map(([code, name, hex, metres]) => ({ ref: `dmc:${code}`, brand: "DMC", code, name, hex, metres }));
+  await account(context, { projects: [floss({ sources: { floss: "stash", beads: "kit" }, overrides: { "dmc:972": "kit" }, needs: { threads, beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true }, checklist: [{ id: "chk:aaaaaaaa", text: "п’яльця" }] })] });
+  await page.goto("/uk/projects/floss001");
+  await page.getByRole("tab").nth(1).click();
+  const table = page.getByTestId("project-floss"), clip = { x: 330, y: 200, width: 950, height: 800 };
+  await table.waitFor();
+  await page.waitForTimeout(500);
+  await table.locator("li").filter({ hasText: "310" }).getByTestId("from").click();
+  await page.waitForTimeout(500);
+  await strip(page, "kit-to-ready", async () => {
+    await press(page.getByTestId("from-kit"));
+    await page.waitForTimeout(250);
+  }, IN, clip);
+  await page.waitForTimeout(500);
+  await page.getByTestId("filter-buy").click();
+  await page.waitForTimeout(700);
+  const row = page.getByTestId("row-floss").filter({ hasText: "321" });
+  /** The row says it for 280 ms of real time, then goes. */
+  const said = async (testId: string) => {
+    await press(row.getByTestId(testId));
+    await page.evaluate(() => window.__film.at(200));
+    await page.waitForTimeout(600);
+  };
+  await strip(page, "order", () => said("order"), [200, 240, 280, 320, 380, 440, 520, 700], clip);
+  await page.waitForTimeout(300);
+  await strip(page, "received", () => said("received"), [200, 240, 280, 320, 380, 440, 520, 700], clip);
+  await page.waitForTimeout(300);
+  await strip(page, "undo", async () => {
+    await press(page.getByTestId("page-toast").last().getByRole("button").first());
+    await page.waitForTimeout(400);
+  }, IN, clip);
+});
+
+test("the editor's panel: a section, the key's form, a colour taken out", async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await filmed(page);
+  await openEditor(page, "uk");
+  const clip = { x: 840, y: 60, width: 360, height: 840 }, rail = (id: string) => page.getByTestId(`rail-${id}`);
+  await strip(page, "section-out", () => press(rail("totals")), GONE, clip, 8);
+  await strip(page, "section-in", () => press(rail("grid")), IN, clip, 8);
+  await strip(page, "section-another", () => press(rail("fabric")), IN, clip, 8);
+  await strip(page, "form-in", () => press(page.locator("[data-guide=add-key]")), IN, clip, 8);
+  await strip(page, "form-out", () => press(page.getByTestId("key-form").getByRole("button").nth(0)), IN, clip, 8);
+  await page.waitForTimeout(500);
+  await page.locator("[data-entry='2']").hover();
+  await page.locator("[data-entry='2']").getByRole("button").last().click();
+  await page.waitForTimeout(500);
+  await strip(page, "key-out", () => press(page.getByRole("dialog").getByRole("button").last()), IN, clip, 8);
+});
+
+test("Print: a chart's settings, a chart moved", async ({ page }) => {
+  await page.setViewportSize({ width: 1300, height: 900 });
+  await filmed(page);
+  await openEditor(page);
+  await exportAction(page, "PDF chart to print");
+  const charts = page.getByTestId("print-charts");
+  await page.getByTestId("print-preview").waitFor();
+  if ((await charts.getByRole("listitem").count()) < 2) await page.getByRole("button", { name: "Add a chart" }).click();
+  await page.waitForTimeout(900);
+  const first = charts.getByRole("listitem").first(), clip = { x: 0, y: 0, width: 620, height: 900 };
+  await strip(page, "print-open", () => press(first.locator("[aria-expanded]")), IN, clip);
+  await page.waitForTimeout(400);
+  await strip(page, "print-move", () => press(first.getByRole("button", { name: "Move down" })), IN, clip);
 });

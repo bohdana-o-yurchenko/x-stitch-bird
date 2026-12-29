@@ -118,7 +118,7 @@ export function useColourOrdering(kind: "thread" | "bead", items: readonly Order
         if (n > 0) void orders.wantColour(r.ref, kind, unit, n, () => t("listedToast", { colour: label }));
         else if (r.listed) void orders.unwant(`want:${r.ref}`, () => t("unlistedToast", { colour: label }));
       } }), ...(unit === "grams" ? {} : { unit: undefined }) },
-      buttons: { order: button(`todo:${r.ref}`, () => orders.getColour("order", r.ref, kind, { [unit]: r.n }, () => tp("orderedToast", { what: say.shop(unit, r.n), colour: label })), true) },
+      buttons: { order: button(`todo:${r.ref}`, () => orders.getColour("order", r.ref, kind, { [unit]: r.n }, () => tp("orderedToast", { what: say.shop(unit, r.n), colour: label }))) },
       menu: r.byHand ? [{ label: t("removeFromList"), icon: "unlist", onClick: () => void orders.unwant(`want:${r.ref}`, () => t("unlistedToast", { colour: label })) }] : [],
     };
   });
@@ -176,7 +176,7 @@ export function useFabricOrdering(items: readonly OrderItem[], stocks: ReadonlyM
       line1: r.want ? t("onListLine") : t("missingOne", { a: pieces(s.lacking.length) }),
       line2: r.want ? t("byHand") : [words(t("needsLow", { a: t("piece", { w: Math.ceil(first!.w), h: Math.ceil(first!.h) }) }), forWhom(s.lacking.map((l) => l.name))), s.smallComing ? t("smallWay") : ""].filter(Boolean).join(", "),
       size: { ...size, onChange: (v) => setSizes((all) => ({ ...all, [r.key]: v })) },
-      buttons: { order: button(r.key, () => orders.getFabric("order", r.want ? null : first!.project, r.ref, w, h, () => tp("orderedToast", { what, colour: label }), r.want?.id), true) },
+      buttons: { order: button(r.key, () => orders.getFabric("order", r.want ? null : first!.project, r.ref, w, h, () => tp("orderedToast", { what, colour: label }), r.want?.id)) },
       menu: r.want ? [{ label: t("removeFromList"), icon: "unlist", onClick: () => void orders.unwant(r.want!.id, () => t("unlistedToast", { colour: label })) }] : [],
     };
   });

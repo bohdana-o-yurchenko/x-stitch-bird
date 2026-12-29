@@ -23,7 +23,7 @@ export function ColourTableView({ kind, vm, buying, canEdit, places }: { kind: "
   const t = useTranslations("projectsPage");
   if (buying) {
     const get = (r: MaterialRow) => (
-      <GetRow key={r.key} testId={`row-${kind}`} state={r.receive ? "way" : "get"} read={!canEdit}
+      <GetRow key={r.key} moveAs={`needs ${r.key}`} testId={`row-${kind}`} state={r.receive ? "way" : "get"} read={!canEdit}
         thing={{
           hex: r.hex, round: r.round, code: r.label, title: r.name ?? "",
           note: <>

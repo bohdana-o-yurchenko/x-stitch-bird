@@ -12,7 +12,7 @@ import { HelpLink } from "../../common/HelpLink";
 import { useSpecialName } from "../../common/specialName";
 import { useTranslate } from "../../i18n/labels";
 import { Swatch } from "../../common/widgets";
-import { Button, Card, Choice, IconButton, Notice, Stepper, Tabs, cx, motion } from "../../kit";
+import { Button, Card, Choice, IconButton, Notice, Step, Stepper, Tabs, cx, motion } from "../../kit";
 import { KeyOpts, type KeyOpt } from "./KeyOpts";
 import { LineInkPicker } from "./LineInkPicker";
 import { SymbolPicker } from "./SymbolPicker";
@@ -36,7 +36,7 @@ function Arrive({ way, children }: { way: KeyEntryFormVM["way"]; children: React
 
 /** The key form as it looks: the kind, the colour lines with one list under them, the stitch, the symbol, the preview. */
 export function KeyEntryView({
-  root, d, update, close, commit, canSave, editing, kinds, setType, whyNot, way, specialsHere, special, picking, slid, openPicker, lines, at, setLine,
+  root, d, update, close, commit, canSave, editing, kinds, setType, whyNot, way, specialsHere, special, picking, openPicker, lines, at, setLine,
   setStrands, removeLine, setMode, canAddFloss, addFloss, stitchChoices, symbols, used, pickSymbol, setInk, colour, slot, label, repeats,
   picker, specialPicker,
 }: Omit<KeyEntryFormVM, "pick" | "pickSpecial" | "sizeFixed"> & {
@@ -81,13 +81,14 @@ export function KeyEntryView({
         <IconButton icon="x" variant="quiet" label={tr("dialogs.close")} onClick={close} />
       </div>
 
+      <Step fill by={picking ? "special" : "form"} way={picking ? 1 : -1}>
       {picking ? (
-        <div className={cx(s.body, motion.slideIn)}>
+        <div className={s.body}>
           {specialPicker}
         </div>
       ) : (
       <>
-      <div className={cx(s.body, slid && motion.slideBack)}>
+      <div className={s.body}>
         {/* one kind only (cross stitch): no selector at all */}
         {kindOptions.length > 1 && (
           <KeyOpts label={t("type")} testId="entry-type" className={s.kinds} value={d.t} onPick={(id) => (id === "special" ? openPicker() : setType(id))} options={kindOptions} />
@@ -182,6 +183,7 @@ export function KeyEntryView({
       </div>
       </>
       )}
+      </Step>
     </div>
   );
 }

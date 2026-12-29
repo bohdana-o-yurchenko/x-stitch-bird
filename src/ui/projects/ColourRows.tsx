@@ -11,7 +11,7 @@ import { AmountRow } from "../common/AmountRow";
 import { ui } from "../common/widgets";
 import { ColourPickDialog } from "./SubDialog";
 import { projectStyles as shared } from "../common/projectStyles";
-import { Button, Card, Choice, type IconName, Notice, Tabs, TextField } from "../kit";
+import { Button, Card, Choice, type IconName, Moving, Notice, Tabs, TextField } from "../kit";
 import { NOTE } from "@/core/text/limits";
 import { colourLabel } from "@/core/labels/colourLabel";
 
@@ -89,8 +89,9 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange, named, 
         <div>
           {floss && !card && (named ? <Choice group label={t("amountsIn")}>{units}</Choice> : <div className={shared.rowsUnit}>{units}</div>)}
           <div ref={list}>
+            <Moving by={items.map((n) => n.ref).join()}>
             {items.map((n) => (
-              <AmountRow key={n.ref} colour={{ ...colourLabel(n), round: !floss }}
+              <AmountRow key={n.ref} moveAs={n.ref} colour={{ ...colourLabel(n), round: !floss }}
                 onColour={{ label: t("swapColour", { colour: `${n.brand} ${n.code}` }), press: () => setPicking({ swap: n }) }}
                 field={{
                   min: 0, step: floss ? 0.5 : 10, value: shown(n) || "", placeholder: "—", unit: t(inSkeins ? "unitSkeins" : floss ? "unitM" : "unitBeads"),
@@ -99,6 +100,7 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange, named, 
                 }}
                 onRemove={{ label: t("removeColour", { code: n.code }), press: () => onChange(items.filter((x) => x.ref !== n.ref)) }} />
             ))}
+            </Moving>
           </div>
         </div>
       )}

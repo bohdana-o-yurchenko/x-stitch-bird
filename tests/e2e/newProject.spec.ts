@@ -2,7 +2,7 @@ import { gzipSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
 import { signedInAccount } from "./account";
 import { account as withBird } from "./demoAccount";
-import { fixture, fixtureDataUrl, listRows } from "./helpers";
+import { fixture, fixtureDataUrl, listRows, settled } from "./helpers";
 import { account, stored, lastMonth, pick } from "./byHand";
 
 // New project: typed by hand (SPEC §15.71, §15.91), with its colours.
@@ -141,6 +141,7 @@ test("materials are lines of the dialog, another app's progress under them, the 
   await page.getByTestId("new-without-pattern").click();
   const about = page.getByTestId("new-project-about");
   await expect(about.getByText("Status", { exact: true })).toBeVisible();
+  await settled(page.getByRole("dialog"));
   const box = async (testId: string) => (await page.getByTestId(testId).boundingBox())!;
   // one short line each: the name, what that means, kit | stash
   for (const c of ["fabric", "floss", "beads"]) {

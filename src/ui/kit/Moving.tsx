@@ -78,7 +78,7 @@ export function moveFrom(was: Look, root: HTMLElement, only?: "stay" | "words") 
   }
   const gone = only === "stay" ? [] : [...was].filter(([k, w]) => !now.has(k) && seen(w.box));
   const fresh = [...now].filter(([k, n]) => !was.has(k) && seen(n.box));
-  for (const [, w] of gone) leave(w, only === "words");
+  for (const [, w] of gone) leave(w, root, only === "words");
   const kept = keepOrder([...was.keys()], [...now.keys()]), after = gone.length && only !== "words" ? DUR.out * 0.5 : 0;
   // what stands in one line (a group's name and its first row) goes as one
   let turn = -1, line = NaN;
@@ -93,7 +93,7 @@ export function moveFrom(was: Look, root: HTMLElement, only?: "stay" | "words") 
     const closed = lineOf(n.el);
     if (closed) {
       // its group is folded: it goes to the line, whose number goes up
-      if (!lineOf(w.el) && seen(w.box)) toLine(n.el, w, closed);
+      if (!lineOf(w.el) && seen(w.box)) toLine(n.el, w, n.box);
       continue;
     }
     const dx = w.box.left - n.box.left, dy = w.box.top - n.box.top;
@@ -130,10 +130,12 @@ export function moveFrom(was: Look, root: HTMLElement, only?: "stay" | "words") 
 }
 
 /** A row that is no longer there. */
-function leave({ el, box, place }: Seen, words: boolean) {
+function leave({ el, box, place }: Seen, root: HTMLElement, words: boolean) {
   // only hidden (the bar's pages of the other role): a copy of it
   const own = el.isConnected ? (el.cloneNode(true) as HTMLElement) : el;
-  if (el.isConnected) own.style.setProperty("display", "block", "important");
+  if (el.isConnected && getComputedStyle(el).display === "none") own.style.setProperty("display", "block", "important");
+  // its whole group is gone with it: the picture stands in the list
+  if (place && !(place.parent.isConnected && place.parent.getClientRects().length)) place = { ...place, parent: root, next: null };
   if (!place || el.tagName === "TR" || !still(own, place, box)) return;
   const end = () => own.remove();
   // the line has gone on from it
@@ -142,12 +144,13 @@ function leave({ el, box, place }: Seen, words: boolean) {
   play(own, [{}, { opacity: 0, ...(!words && { transform: `translateX(${2 * WAY.part}px)` }) }], words ? DUR.out * 0.35 : DUR.out, { easing: "cubic-bezier(0.2, 0.6, 0.4, 1)", fill: "forwards" }).finished.then(end, end);
 }
 
-/** A row whose new place is in a folded group: a picture of it goes to the group's line. */
-function toLine(now: HTMLElement, was: Seen, line: HTMLElement) {
+/** A row whose new place is in a folded group: a picture of it goes to the group's line (`line`: where that comes to stand). */
+function toLine(now: HTMLElement, was: Seen, line: DOMRect) {
   const picture = was.el.isConnected ? (now.cloneNode(true) as HTMLElement) : was.el, place = was.place;
   if (!place || picture.tagName === "TR" || !still(picture, place, was.box)) return;
-  const to = line.getBoundingClientRect(), y = to.top + to.height / 2 - (was.box.top + was.box.height / 2), end = () => picture.remove();
-  play(picture, [{ ...LIFTED, position: "absolute", boxShadow: "var(--shadow-float)" }, { ...LIFTED, position: "absolute", opacity: 1, offset: 0.6 }, { ...LIFTED, position: "absolute", opacity: 0, transform: `translateY(${y}px) scale(0.96, 0.4)` }], DUR.slow, { easing: EASE["in-out"], fill: "forwards" }).finished.then(end, end);
+  // to its upper edge: its words are not under the picture's
+  const y = line.top - (was.box.top + was.box.height / 2), end = () => picture.remove();
+  play(picture, [{ ...LIFTED, position: "absolute", boxShadow: "var(--shadow-float)" }, { ...LIFTED, position: "absolute", opacity: 1, offset: 0.8 }, { ...LIFTED, position: "absolute", opacity: 0, transform: `translateY(${y}px) scale(0.96, 0.4)` }], DUR.slow, { easing: EASE["in-out"], fill: "forwards" }).finished.then(end, end);
 }
 
 /**

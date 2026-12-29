@@ -10,9 +10,9 @@ import s from "./step.module.css";
 /**
  * What stands here is one of several: the steps of a dialog, what a tab holds, a month. Another one (`by`) comes from the right
  * where it is later or deeper (`way` 1), from the left where it is earlier or back (-1), its lines after its head; the one before goes
- * on the other way, so the place is never empty. `way` 0: it fades in there. `className`: its layout.
+ * on the other way, so the place is never empty; a higher or lower one, and the place goes to its height. `way` 0: it fades in there. `className`: its layout.
  */
-export class Step extends Component<{ by: string | number; way: 1 | 0 | -1; className?: string; children: ReactNode }> {
+export class Step extends Component<{ by: string | number; way: 1 | 0 | -1; className?: string; /** It takes the whole height of its place. */ fill?: boolean; children: ReactNode }> {
   box = createRef<HTMLDivElement>();
 
   getSnapshotBeforeUpdate(prev: Step["props"]): { el: HTMLElement; box: DOMRect; place: Place } | null {
@@ -26,6 +26,9 @@ export class Step extends Component<{ by: string | number; way: 1 | 0 | -1; clas
     if (calm()) return void play(now, [{ opacity: 0 }, {}], CALM.in, { easing: "linear" });
     // what comes from the side makes no scroll bar
     if (now.parentElement) play(now.parentElement, [{ overflowX: "clip" }, { overflowX: "clip" }], DUR.slow + DUR.out, { fill: "none" });
+    // (what fills a given height has it already)
+    const place = now.parentElement!, to = place.getBoundingClientRect().height;
+    if (Math.abs(to - was.box.height) > 1.5) play(place, [{ height: `${was.box.height}px`, minHeight: "0px", overflowY: "clip" }, { height: `${to}px`, minHeight: "0px", overflowY: "clip" }], DUR.slow);
     const waits = DUR.out * (way ? 0.3 : 0.6);
     if (still(was.el, { ...was.place, next: now }, was.box)) {
       const end = () => was.el.remove();
@@ -37,6 +40,6 @@ export class Step extends Component<{ by: string | number; way: 1 | 0 | -1; clas
 
   render() {
     const { by, className, children } = this.props;
-    return <div className={s.step}><div key={by} ref={this.box} className={cx(className)}>{children}</div></div>;
+    return <div className={cx(s.step, this.props.fill && s.fill)}><div key={by} ref={this.box} className={cx(className)}>{children}</div></div>;
   }
 }

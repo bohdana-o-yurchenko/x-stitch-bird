@@ -1,35 +1,34 @@
 "use client";
 
 import { useState } from "react";
-import { calm, DUR } from "../kit";
+import { calm } from "../kit";
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, calm() ? 0 : ms));
+/** How long the row says what was pressed before it goes, ms: ✓ is drawn by then. */
+const SAID_MS = 280;
+const said = () => new Promise((r) => setTimeout(r, calm() ? 0 : SAID_MS));
 
 export interface RowButton {
-  busy: boolean;
-  /** ✓ shown, the row about to move. */
+  /** Pressed: the row says so ("✓ Bought"), and is about to go. */
   done: boolean;
   press: () => void;
 }
 
 /**
- * The rows' buttons, frame by frame (tables redesign, O1–O3): busy, then ✓ (`confirm`), then the change — which moves
- * the row. Reduce motion: at once.
+ * The buttons of rows that go when they are pressed (Bought, Already ordered, Received): the row answers at the press, in its place, then the
+ * change is made — which moves it. Not saved: the button is back. Reduce motion: at once.
  */
 export function useConfirmFirst() {
-  const [phases, setPhases] = useState<Record<string, "busy" | "done" | undefined>>({});
-  return (key: string, act: () => Promise<unknown>, confirm = false): RowButton => {
-    const set = (p: "busy" | "done" | undefined) => setPhases((all) => ({ ...all, [key]: p }));
+  const [pressed, setPressed] = useState<Record<string, true | undefined>>({});
+  return (key: string, act: () => unknown): RowButton => {
     const run = async () => {
-      set("busy");
-      await wait(DUR.fast);
-      if (confirm) {
-        set("done");
-        await wait(DUR.fast * 2);
+      setPressed((all) => ({ ...all, [key]: true }));
+      await said();
+      try {
+        await act();
+      } finally {
+        setPressed((all) => ({ ...all, [key]: undefined }));
       }
-      await act();
-      set(undefined);
     };
-    return { busy: phases[key] === "busy", done: phases[key] === "done", press: () => void (phases[key] || run()) };
+    return { done: !!pressed[key], press: () => void (pressed[key] || run()) };
   };
 }

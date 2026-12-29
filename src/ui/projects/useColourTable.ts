@@ -194,8 +194,8 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
         onChange: (v) => void orders.change(ref, thread, orderedUnit, v, () => (v ? t("orderedToast", { what: shop(orderedUnit, v), colour: label }) : t("cancelledToast", { colour: label })), { id: project.id, want: l.want }),
       }) : undefined,
       receive: acts && coming && stock?.orderIds.length ? button(`receive:${n.ref}`, () => orders.receive(stock.orderIds, () => t("receivedToast", { colour: label }))) : undefined,
-      bought: acts && !coming && l.short > 0 ? button(`buy:${n.ref}`, get("buy"), true) : undefined,
-      order: acts && !coming && l.short > 0 ? button(`order:${n.ref}`, get("order"), true) : undefined,
+      bought: acts && !coming && l.short > 0 ? button(`buy:${n.ref}`, get("buy")) : undefined,
+      order: acts && !coming && l.short > 0 ? button(`order:${n.ref}`, get("order")) : undefined,
       menu,
     };
   };

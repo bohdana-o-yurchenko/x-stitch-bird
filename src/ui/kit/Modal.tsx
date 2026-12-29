@@ -12,6 +12,7 @@ import { useFloatHost } from "./host";
 import { Icon, type IconName } from "./Icon";
 import { IconButton } from "./IconButton";
 import { useLayer } from "./layers";
+import { useGrowing } from "./motion";
 import { useBackClose } from "./overlays";
 import { useKitTexts } from "./texts";
 import s from "./modal.module.css";
@@ -114,6 +115,8 @@ export function Modal({ title, icon, tone, narrow, mid, wide, max, full, sheet: 
   }, [before]);
   /** It closes by its owner, at once (a next dialog may open in its place); what is seen leaving is a still picture of it. */
   const ground = useDialogGround(box, sheet);
+  const body = useRef<HTMLDivElement>(null);
+  useGrowing(box, body);
   const close = onClose;
   const shut = still || locked || pending !== null;
   // Android back closes it (a sheet only: a laptop's dialog has no back)
@@ -201,7 +204,7 @@ export function Modal({ title, icon, tone, narrow, mid, wide, max, full, sheet: 
           </header>
         )}
         {/* the box scrolls, not the fieldset: one doesn't cut off what is in it */}
-        <div className={s.body}>
+        <div ref={body} className={s.body}>
           <fieldset className={s.all} disabled={pending !== null}>{children}</fieldset>
         </div>
         {foot ?? ((answers.length > 0 || note) && (

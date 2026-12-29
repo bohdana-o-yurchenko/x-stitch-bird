@@ -13,6 +13,7 @@ import { Modal, cx, ui } from "../common/widgets";
 import { CutSelect } from "../common/CutSelect";
 import { ColourTable } from "../common/ColourTable";
 import { GetRow } from "../common/GetRow";
+import type { BuyAction } from "../common/OrderButton";
 import { BaseSwitch, CountSelect } from "../common/base";
 import { projectStyles as shared } from "../common/projectStyles";
 import { FabricPickDialog } from "../fabrics/FabricPickDialog";
@@ -83,7 +84,7 @@ export function FabricCardView({ card, canEdit, buying, way, blank }: {
   canEdit: boolean;
   buying: boolean;
   way: HTMLElement | null;
-  blank?: { bought?: () => void; order?: () => void; receive?: () => void };
+  blank?: { bought?: BuyAction; order?: BuyAction; receive?: BuyAction };
 }) {
   const t = useTranslations("projectsPage");
   const { vm, line, picking, basing, pieceLabel } = card;
@@ -102,7 +103,7 @@ export function FabricCardView({ card, canEdit, buying, way, blank }: {
   );
   const receive = vm.receive ?? blank?.receive;
   const get = (
-    <GetRow state={receive ? "way" : "get"} read={!canEdit} testId="project-fabric-table"
+    <GetRow moveAs="needs fabric" state={receive ? "way" : "get"} read={!canEdit} testId="project-fabric-table"
       thing={{ hex: vm.hex, cloth: true, code, copy: !!vm.code, title: vm.detail, note: <>{note}{cut && <span className={m.answer}>{cut}</span>}</> }}
       need={vm.size} onBought={vm.bought ?? blank?.bought} onOrdered={vm.order ?? blank?.order} onReceived={receive} />
   );

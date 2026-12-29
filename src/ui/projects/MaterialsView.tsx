@@ -9,7 +9,7 @@ import type { BeadNeed, Category, Needs, Project, Source, ThreadNeed } from "@/c
 import { SourcePick } from "../common/SourcePick";
 import { Modal, ui } from "../common/widgets";
 import s from "./materials.module.css";
-import { Button, Card, Field, Icon, type IconName, Meter, Notice, NumberField, Placeholder } from "../kit";
+import { Button, Card, cx, Field, Icon, type IconName, Meter, motion, Moving, Notice, NumberField, Placeholder } from "../kit";
 import { ColourRows } from "./ColourRows";
 import { Group } from "../common/Group";
 import { ReadinessBar, ReadinessPick } from "../common/ReadinessStrip";
@@ -71,7 +71,8 @@ export function MaterialsView({ pp, canEdit, m, end, fabricLine, renderTable, re
   const places = { way, sum };
   const kitFabric = !!pp.fabric && manual && pp.fabric.source === "kit" && !pp.fabric.need.w && !isChanged(p);
   return (
-    <div className={s.materials}>
+    // what is bought, ordered, taken from elsewhere goes to its place, from one group to another; another view is simply there
+    <Moving className={s.materials} by={m.places} view={m.filter}>
       {m.strip && end && createPortal(<ReadinessPick r={r} filter={m.filter} onFilter={m.setFilter} />, end)}
       {m.strip && !buying && (
         <div data-testid="readiness">
@@ -83,17 +84,17 @@ export function MaterialsView({ pp, canEdit, m, end, fabricLine, renderTable, re
         </div>
       )}
       {m.strip && !buying && (onKitted || onStart) && (
-        <div className={s.next}>
+        <div className={s.next} data-move="next step">
           {onKitted ? <><Button variant="primary" icon="packed" onClick={onKitted} testId="mark-kitted">{t("markKitted")}</Button><span className={ui.hint}>{t("kittedHint")}</span></>
             : <Button variant="primary" icon="needle" onClick={onStart} testId="start-stitching">{t("startStitching")}</Button>}
         </div>
       )}
       {buying && p.status === "wish" && <Notice size="sm" testId="wish-note">{t("wishBuyHint")}</Notice>}
-      {m.nothing && <Placeholder art="sleep" testId="nothing-to-buy" title={t("allSetAllTitle")} hint={t("allSetHint")} />}
+      {m.nothing && <Placeholder art="sleep" className={cx(motion.fadeIn, motion.after)} testId="nothing-to-buy" title={t("allSetAllTitle")} hint={t("allSetHint")} />}
       {pp.fabric && (!buying || has.fabric) && (
         <div className={s.part}>
           <Group title={t("cat_fabric")} icon={SIGN.fabric} testId="project-fabric" tools={buying ? undefined : <SourceSwitch pp={pp} c="fabric" canEdit={canEdit} onSource={onSource} />}>
-            {kitFabric ? <p className={ui.hint}>{t("allFromKit")}</p> : fabricLine(places)}
+            {kitFabric ? <p className={ui.hint} data-move="hint fabric">{t("allFromKit")}</p> : fabricLine(places)}
           </Group>
         </div>
       )}
@@ -112,31 +113,31 @@ export function MaterialsView({ pp, canEdit, m, end, fabricLine, renderTable, re
                 <SourceSwitch pp={pp} c={c} canEdit={canEdit} onSource={onSource} />
               </>}>
               {lines.length > 0 ? renderTable(c, lines, places)
-                : <p className={ui.hint}>{allKit ? t("allFromKit") : t("noColoursYet")}</p>}
+                : <p className={ui.hint} data-move={`hint ${c}`}>{allKit ? t("allFromKit") : t("noColoursYet")}</p>}
             </Group>
           </div>
         );
       })}
       {renderExtras(places)}
       {buying && (
-        <div className={s.part} hidden={!coming}>
+        <div className={cx(s.part, s.way)}>
           <Group title={t("onTheWay")} icon="truck" count={coming} testId="on-the-way">
             <ul className={s.list} ref={onWay} />
           </Group>
         </div>
       )}
       {tools && (
-        <Card block>
+        <div data-move="total"><Card block>
           <div className={s.total}>
             <Icon name="cart" size="sm" />
             <b>{t("toBuyTogether")}</b>
             <span className={s.sums} ref={setSum} />
             <span className={s.buttons}>{tools}</span>
           </div>
-        </Card>
+        </Card></div>
       )}
       {dialogs}
-    </div>
+    </Moving>
   );
 }
 

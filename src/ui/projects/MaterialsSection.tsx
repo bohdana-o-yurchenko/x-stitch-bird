@@ -27,7 +27,7 @@ export function MaterialsSection({ ctx, end, onStart, onKitted }: {
   onKitted?: () => void;
 }) {
   const { lib, pp, all, stash, canEdit, onNotice, patternCount } = ctx;
-  const m = useMaterials(lib, pp);
+  const m = useMaterials(lib, pp, stash);
   const p = pp.project;
   return <MaterialsView pp={pp} canEdit={canEdit} m={m} end={end} onStart={onStart} onKitted={onKitted}
     fabricLine={(places) => <FabricLineSection lib={lib} pp={pp} all={all} stash={stash} canEdit={canEdit} mode={m.mode} onNotice={onNotice} patternCount={patternCount} buying={m.buying} way={places.way} />}

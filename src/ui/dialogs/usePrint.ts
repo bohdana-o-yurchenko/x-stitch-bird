@@ -25,28 +25,39 @@ export function usePrint(onClose: () => void) {
   const instructions = !!doc.meta.instructions?.trim(), lined = useMemo(() => hasLines(doc), [doc]);
   const [o, setO] = useState<PrintOptions>(loadPrintOptions);
   const [open, setOpen] = useState<number>(0);
+  /** A name for each chart, while the dialog is open: a moved one is the same one. */
+  const [ids, setIds] = useState(() => o.charts.map((_, i) => i));
+  /** How many times a set was picked: its charts are simply there. */
+  const [sets, setSets] = useState(0);
   const preset = presetOf(o), ok = hasContent(o, instructions);
   const set = (patch: Partial<PrintOptions>) => setO((cur) => ({ ...cur, ...patch }));
   const setChart = (i: number, patch: Partial<ChartSpec>) => setO((cur) => ({ ...cur, charts: cur.charts.map((c, j) => (j === i ? { ...c, ...patch } : c)) }));
-  const charts = (f: (list: ChartSpec[]) => ChartSpec[]) => setO((cur) => ({ ...cur, charts: f([...cur.charts]) }));
+  /** `f` for the charts, `g` the same for their names. */
+  const charts = (f: (list: ChartSpec[]) => ChartSpec[], g: (names: number[], fresh: number) => number[]) => {
+    setO((cur) => ({ ...cur, charts: f([...cur.charts]) }));
+    setIds((names) => g([...names], Math.max(-1, ...names) + 1));
+  };
   const pickPreset = (id: PresetId) => {
-    setO(applyPreset(o, id));
+    const next = applyPreset(o, id);
+    setO(next);
+    setIds(next.charts.map((_, i) => i));
+    setSets((n) => n + 1);
     setOpen(0);
   };
   const addChart = () => {
-    charts((list) => [...list, chart("contrast", lined ? "contrast" : "hidden")]);
+    charts((list) => [...list, chart("contrast", lined ? "contrast" : "hidden")], (names, fresh) => [...names, fresh]);
     setOpen(o.charts.length);
   };
   const duplicate = (i: number) => {
-    charts((list) => (list.splice(i + 1, 0, { ...list[i]! }), list));
+    charts((list) => (list.splice(i + 1, 0, { ...list[i]! }), list), (names, fresh) => names.toSpliced(i + 1, 0, fresh));
     setOpen(i + 1);
   };
   const move = (i: number, d: number) => {
-    charts((list) => moveChart(list, i, d));
+    charts((list) => moveChart(list, i, d), (names) => moveChart(names, i, d));
     setOpen(i + d);
   };
   const remove = (i: number) => {
-    charts((list) => list.filter((_, j) => j !== i));
+    charts((list) => list.filter((_, j) => j !== i), (names) => names.filter((_, j) => j !== i));
     setOpen(-1);
   };
 
@@ -132,7 +143,7 @@ export function usePrint(onClose: () => void) {
   };
 
   const go = (d: number) => setPage((p) => Math.min(Math.max(1, p + d), total || 1));
-  return { w: doc.w, o, set, setChart, instructions, lined, open, toggle, preset, pickPreset, addChart, duplicate, move, remove, ok, plan, page, total, go, image, busy, failed, building, download, cancel, close };
+  return { w: doc.w, o, ids, sets, set, setChart, instructions, lined, open, toggle, preset, pickPreset, addChart, duplicate, move, remove, ok, plan, page, total, go, image, busy, failed, building, download, cancel, close };
 }
 
 export type PrintVM = ReturnType<typeof usePrint>;

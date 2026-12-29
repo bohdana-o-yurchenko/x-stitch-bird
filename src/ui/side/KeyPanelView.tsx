@@ -5,18 +5,18 @@ import type { KeySort } from "@/core/pattern/keyView";
 import { HelpLink } from "../common/HelpLink";
 import { KeyRow } from "../common/KeyRow";
 import { useFormat } from "../common/useFormat";
-import { Button, Icon, IconButton, Placeholder, Select } from "../kit";
+import { Button, Icon, IconButton, Moving, Placeholder, Room, Select } from "../kit";
 import { SearchField } from "../common/SearchField";
 import s from "./side.module.css";
 import type { KeyPanelVM } from "./useKeyPanel";
 
-export function KeyPanelView({ listRef, count, long, query, setQuery, view, sorts, change, highlight, groups, toggle, select, edit, duplicate, requestDelete, add, toggleHighlight }: KeyPanelVM) {
+export function KeyPanelView({ listRef, entries, shownAs, count, long, query, setQuery, view, sorts, change, highlight, groups, toggle, select, edit, duplicate, requestDelete, add, toggleHighlight }: KeyPanelVM) {
   const f = useFormat();
   const t = useTranslations("key");
   const tc = useTranslations("common");
   const row = ({ i, slot, title, sub, n, parts, unit, nth, on, idle }: KeyPanelVM["groups"][number]["entries"][number]) => (
     <KeyRow
-      key={i} slot={slot} on={on} idle={idle} entry={i} hint={idle ? t("notUsedByAutofill") : undefined} onPick={() => select(i)}
+      key={i} slot={slot} on={on} idle={idle} entry={i} moveAs={`key ${i}`} hint={idle ? t("notUsedByAutofill") : undefined} onPick={() => select(i)}
       title={title} sub={sub} nth={nth + 1} count={n || parts ? f.number(n) : "—"} unit={t(`unit.${unit}`, { count: n })} parts={parts > 0 ? t("partials", { count: parts }) : undefined}
       actions={<>
         <IconButton icon="duplicate" size="sm" label={t("duplicate")} onClick={() => duplicate(i)} />
@@ -49,18 +49,20 @@ export function KeyPanelView({ listRef, count, long, query, setQuery, view, sort
       <div ref={listRef} className={s.keyList} data-shrink data-testid="key-list">
         {!count && <Placeholder size="sm" title={t("empty")} hint={t("emptyHint")}><Button variant="primary" onClick={add}>{t("add")}</Button></Placeholder>}
         {count > 0 && !groups.length && <Placeholder size="sm" title={t("noMatch")} />}
+        <Moving by={entries} view={shownAs}>
         {groups.map((g) =>
           g.kind === null ? g.entries.map(row) : (
             <section key={g.kind} data-key-group={g.kind}>
-              <button type="button" className={s.kindHead} aria-expanded={g.open} onClick={() => toggle(g.kind!)}>
+              <button type="button" data-move={`kind ${g.kind}`} className={s.kindHead} aria-expanded={g.open} onClick={() => toggle(g.kind!)}>
                 <Icon name={g.open ? "down" : "right"} size="sm" />
                 <span className={s.words}>{t(`groups.${g.kind}`)}</span>
                 <span>{g.entries.length}</span>
               </button>
-              {g.open && g.entries.map(row)}
+              <Room open={g.open}><div>{g.entries.map(row)}</div></Room>
             </section>
           ),
         )}
+        </Moving>
       </div>
     </>
   );

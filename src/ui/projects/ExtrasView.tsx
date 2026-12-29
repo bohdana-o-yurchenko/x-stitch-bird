@@ -8,6 +8,7 @@ import { NOTE } from "@/core/text/limits";
 import { ui } from "../common/widgets";
 import { GetRow } from "../common/GetRow";
 import { Group } from "../common/Group";
+import type { BuyAction } from "../common/OrderButton";
 import { Button, type MenuItem, TextField } from "../kit";
 import s from "./materials.module.css";
 
@@ -15,7 +16,7 @@ import s from "./materials.module.css";
  * A project's things to get (premobile §2), rows like its materials: what state each is in, the rest in ⋯ (its text is
  * typed where it stands). `buying`: with the answers, what's on its way in the group of its own (`way`).
  */
-export function ExtraRowsView({ extras, canEdit, buying, way, nameOf, onState, onRename, onRemove }: {
+export function ExtraRowsView({ extras, canEdit, buying, way, nameOf, onState, buttons, onRename, onRemove }: {
   extras: readonly Extra[];
   canEdit: boolean;
   buying: boolean;
@@ -23,6 +24,8 @@ export function ExtraRowsView({ extras, canEdit, buying, way, nameOf, onState, o
   /** What a row says. */
   nameOf: (e: Extra) => string;
   onState: (e: Extra, state: Extra["state"]) => void;
+  /** In To buy. */
+  buttons: (e: Extra) => { bought?: BuyAction; order?: BuyAction; receive?: BuyAction };
   onRename: (e: Extra, text: string) => Promise<unknown>;
   onRemove: (e: Extra) => void;
 }) {
@@ -58,11 +61,12 @@ export function ExtraRowsView({ extras, canEdit, buying, way, nameOf, onState, o
         </li>
       );
     }
+    const { bought, order, receive } = buttons(e);
     return (
-      <GetRow key={e.id} testId="extra-row" view={buying ? "buy" : "all"} read={!canEdit} thing={{ title: nameOf(e) }} menu={items}
+      <GetRow key={e.id} moveAs={`extra ${e.id}`} testId="extra-row" view={buying ? "buy" : "all"} read={!canEdit} thing={{ title: nameOf(e) }} menu={items}
         state={e.state === "got" ? "got" : e.state === "ordered" ? "way" : "get"}
         kind={e.state === "got" ? "ok" : e.state === "ordered" ? "way" : "miss"} word={state}
-        onBought={() => onState(e, "got")} onOrdered={() => onState(e, "ordered")} onReceived={() => onState(e, "got")} />
+        onBought={bought} onOrdered={order} onReceived={receive} />
     );
   };
   const onWay = buying ? extras.filter((e) => e.state === "ordered") : [];
@@ -78,7 +82,7 @@ export function ExtraRowsView({ extras, canEdit, buying, way, nameOf, onState, o
 export function AddExtraView({ text, busy, onText, onAdd }: { text: string; busy: boolean; onText: (v: string) => void; onAdd: () => void }) {
   const t = useTranslations("projectsPage");
   return (
-    <form className={s.add} onSubmit={(e) => {
+    <form className={s.add} data-move="add extra" onSubmit={(e) => {
       e.preventDefault();
       onAdd();
     }}>
@@ -94,7 +98,7 @@ export function ExtrasView({ empty, hidden, rows, addRow }: { empty: boolean; hi
   return (
     <div className={s.part} hidden={hidden}>
       <Group title={t("toGetTitle")} icon="list" testId="project-extras">
-        {!empty ? rows : <p className={ui.hint} data-testid="extras-empty">{t("checkEmpty")}</p>}
+        {!empty ? rows : <p className={ui.hint} data-testid="extras-empty" data-move="hint extras">{t("checkEmpty")}</p>}
         {addRow}
       </Group>
     </div>

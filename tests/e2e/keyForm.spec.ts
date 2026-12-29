@@ -213,7 +213,7 @@ test("key form: what each kind is saved as", async ({ page }) => {
     return out;
   }`);
   const search = async (form: Locator, code: string) => {
-    await form.getByPlaceholder(/^Search/).fill(code);
+    await form.getByRole("searchbox", { name: /^Search/ }).fill(code);
     await form.locator(`[data-id$=':${code}']`).first().click();
   };
   const make = async (kind: string | null, fill: (form: Locator) => Promise<void>) => {

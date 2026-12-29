@@ -10,13 +10,13 @@ import { Button, Card, Field, Icon, motion, Moving, NumberField, Placeholder, St
 import type { OrderingVM, OrderRowVM } from "./useOrdering";
 import s from "./ordering.module.css";
 
-/** `slideAs`: the colour when this is its one row, so a row ordered moves to On its way. */
-function Row({ row, canEdit, slideAs }: { row: OrderRowVM; canEdit: boolean; slideAs: string }) {
+/** `moveAs`: the colour when this is its one row, so a row ordered moves to On its way. */
+function Row({ row, canEdit, moveAs }: { row: OrderRowVM; canEdit: boolean; moveAs: string }) {
   const touch = useDevice() !== "laptop";
   const { item, stepper, size } = row;
   const { order, receive } = row.buttons;
   return (
-    <GetRow view="order" testId="order-row" dataRef={item.id} slideAs={slideAs} read={!canEdit} state={row.section === "way" ? "way" : "get"}
+    <GetRow view="order" testId="order-row" dataRef={item.id} moveAs={moveAs} read={!canEdit} state={row.section === "way" ? "way" : "get"}
       thing={{ hex: item.hex ?? undefined, round: item.round, cloth: item.cloth, code: item.label, title: item.name, mark: item.note }}
       kind={row.dot} word={row.line1} wordNote={row.line2}
       amount={stepper ? <Stepper size={touch ? "lg" : "md"} {...stepper} /> : size && <CutSelect size={touch ? "lg" : "md"} value={size.value} choices={size.choices} onChange={size.onChange} testId="piece-size" />}
@@ -42,7 +42,7 @@ export function OrderingView({ vm, canEdit, closed }: {
       <Group title={t(`sec_${id}`)} count={count} icon={id === "todo" ? "cart" : "truck"} hint={t(`sec_${id}_hint`)} testId={`order-${id}`}
         open={!closed.isClosed(id)} onToggle={(open) => closed.setClosed(id, !open)}>
         <ul className={rowStyles.list}>
-          {rows.map((r) => <Row key={r.key} row={r} canEdit={canEdit} slideAs={`order-${perColour.get(r.item.id)! > 1 ? r.key : r.item.id}`} />)}
+          {rows.map((r) => <Row key={r.key} row={r} canEdit={canEdit} moveAs={`order-${perColour.get(r.item.id)! > 1 ? r.key : r.item.id}`} />)}
         </ul>
       </Group>
     );

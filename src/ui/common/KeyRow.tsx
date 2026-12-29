@@ -17,7 +17,7 @@ function codeParts(title: string): [string, string] {
  * there is. A button to choose it (twice: `onOpen`); `actions` take the place of the count while the row is pointed at or
  * reached by the keyboard. `optionId`: a line of a listbox that has the keyboard itself.
  */
-export function KeyRow({ slot, icon, title, sub, on, idle, count, unit, parts, nth, hint, actions, optionId, onPick, onOpen, entry }: {
+export function KeyRow({ slot, icon, title, sub, on, idle, count, unit, parts, nth, hint, actions, optionId, onPick, onOpen, entry, moveAs }: {
   slot?: PaletteSlot;
   /** Its sample where no design is open (the parts page); else `slot`'s. */
   icon?: ReactNode;
@@ -41,6 +41,8 @@ export function KeyRow({ slot, icon, title, sub, on, idle, count, unit, parts, n
   onOpen?: () => void;
   /** Its place in the key, as `data-entry`. */
   entry?: number;
+  /** In a list whose rows go to their places (`Moving`): its name there. */
+  moveAs?: string;
 }) {
   const [brand, number] = codeParts(title), [name, ...rest] = sub.split(" · ");
   const key = nth && nth < 10 ? String(nth) : undefined;
@@ -61,7 +63,7 @@ export function KeyRow({ slot, icon, title, sub, on, idle, count, unit, parts, n
   const look = cx(s.row, on && s.on, idle && s.idle, !!actions && s.has);
   if (optionId) return <div id={optionId} role="option" aria-selected={on} className={cx(look, s.main)} title={hint} onClick={onPick} onDoubleClick={onOpen} data-entry={entry}>{inside}</div>;
   return (
-    <div className={look} data-entry={entry}>
+    <div className={look} data-entry={entry} data-move={moveAs}>
       <button type="button" className={s.main} aria-pressed={on} aria-keyshortcuts={key} title={hint} onClick={onPick} onDoubleClick={onOpen}>{inside}</button>
       {actions && <span className={s.actions} data-testid="key-entry-actions">{actions}</span>}
     </div>

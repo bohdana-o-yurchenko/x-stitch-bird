@@ -2896,6 +2896,7 @@
     "pdfLastSettings": "З налаштуваннями друку, як минулого разу",
     "bought": "Уже куплено",
     "boughtState": "Куплено",
+    "receivedState": "Отримано",
     "boughtTitle": "Купили в магазині: одразу в запаси",
     "orderedTitle": "Замовили онлайн: в дорозі, доки не прийде",
     "boughtToast": "Куплено {what} {colour} — у запасах",

@@ -31,7 +31,7 @@ export interface GetThing {
  * all — the project's other things: only what state each is in, and ⋯ · order — the shopping list: how many (`amount`: a
  * `Stepper`, a `CutSelect`), and what is done next. `read`: nothing in it changes. A `<li>` of a list.
  */
-export function GetRow({ view = "buy", thing, state = "get", need, under, kind, word, wordNote, amount, onOrdered, onBought, onReceived, menu, read, dataRef, slideAs, testId }: {
+export function GetRow({ view = "buy", thing, state = "get", need, under, kind, word, wordNote, amount, onOrdered, onBought, onReceived, menu, read, dataRef, moveAs, testId }: {
   view?: "buy" | "all" | "order";
   thing: GetThing;
   state?: "get" | "way" | "got";
@@ -51,7 +51,7 @@ export function GetRow({ view = "buy", thing, state = "get", need, under, kind, 
   /** Which thing it is (`data-ref`). */
   dataRef?: string;
   /** In a list that slides (`Moving`): what it is known by while it moves, one on the page. */
-  slideAs?: string;
+  moveAs?: string;
   testId?: string;
 }) {
   const t = useTranslations("projectsPage");
@@ -68,29 +68,36 @@ export function GetRow({ view = "buy", thing, state = "get", need, under, kind, 
   const next = !read && (state === "way" ? onReceived && <OrderButton step="got" what={what} size={size} wide={touch && view === "order"} onPress={onReceived} />
     : state === "get" && view === "order" && onOrdered && <OrderButton what={what} size={size} wide={touch} onPress={onOrdered} />);
   const both = !read && state === "get" && onOrdered && onBought && <BuyButtons what={what} size={size} wide={touch} under={touch} onOrdered={onOrdered} onBought={onBought} />;
+  // pressed: the row says it where the buttons were, then goes
+  const isDone = (a?: BuyAction) => !!a && typeof a !== "function" && !!a.done;
+  const answer = (isDone(onBought) || isDone(onReceived) || isDone(onOrdered)) && (
+    <span className={cx(s.answer, touch && s.lg)} role="status">
+      {isDone(onOrdered) ? <StateCell just kind="way">{t("checkOrdered")}</StateCell> : <StateCell just kind="ok">{t(isDone(onBought) ? "boughtState" : "receivedState")}</StateCell>}
+    </span>
+  );
   const got = state === "got" && <StateCell kind="ok">{t("boughtState")}</StateCell>;
   const look = cx(r.row, s[view], touch && s.touch, view === "buy" && state === "got" && s.got);
-  const own = { className: look, "data-row": true, "data-ref": dataRef, "data-testid": testId, "data-move": slideAs };
+  const own = { className: look, "data-row": true, "data-ref": dataRef, "data-testid": testId, "data-move": moveAs };
 
   if (view === "all") return touch
     ? <li {...own}>{sample}<span className={s.grow}><b>{thing.title}</b><span className={s.under}>{said}</span></span>{more}</li>
     : <li {...own}>{sample}<b className={s.name}>{thing.title}</b><span>{said}</span><span className={s.end}>{more}</span></li>;
   if (view === "order") return touch
-    ? <li {...own}><div className={s.line}>{sample}<span className={s.grow}>{words()}</span>{more}</div><div className={s.said}>{said}</div><div className={s.next}>{!read && state === "get" && amount && <span>{amount}</span>}{next}</div></li>
-    : <li {...own} data-cloth={thing.cloth || undefined}>{sample}{words()}<span>{said}</span><span className={s.many}>{!read && state === "get" && amount}</span><span className={s.end}>{next}</span>{more}</li>;
+    ? <li {...own}><div className={s.line}>{sample}<span className={s.grow}>{words()}</span>{more}</div><div className={s.said}>{said}</div><div className={s.next}>{answer || <>{!read && state === "get" && amount && <span>{amount}</span>}{next}</>}</div></li>
+    : <li {...own} data-cloth={thing.cloth || undefined}>{sample}{words()}<span>{said}</span><span className={s.many}>{!read && state === "get" && amount}</span><span className={s.end}>{answer || next}</span>{more}</li>;
   return touch
     ? (
       <li {...own}>
         {sample}
         <span className={s.grow}>{words((need || under) && <span className={s.need}>{need && <b>{need}</b>} {under}</span>)}</span>
-        {next}{got}
-        {both && <div className={s.whole}>{both}</div>}
+        {state === "way" ? answer || next : next}{got}
+        {both && <div className={s.whole}>{answer || both}</div>}
       </li>
     ) : (
       <li {...own}>
         <span className={s.line}>{sample}{words()}</span>
         <span className={r.amount}>{need && <b>{need}</b>}{under && <small>{under}</small>}</span>
-        <span className={s.end}>{both}{next}{got}</span>
+        <span className={s.end}>{answer || <>{both}{next}{got}</>}</span>
       </li>
     );
 }

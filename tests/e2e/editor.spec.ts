@@ -1337,6 +1337,7 @@ test("the key list keeps its place across the key form, and shows a new entry wh
   });
   // the key gets the panel's height (the edited row then stays fully in view where the test puts it)
   await page.getByTestId("rail-totals").click();
+  await settled(page.getByTestId("key-list").locator("xpath=ancestor::aside"));
   const list = page.getByTestId("key-list");
   const scroll = () => list.evaluate((el) => ({ top: el.scrollTop }));
   // in the middle: editing an entry brings the list back to the same place

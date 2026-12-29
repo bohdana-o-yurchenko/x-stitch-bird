@@ -2896,6 +2896,7 @@
     "pdfLastSettings": "With the print settings used last time",
     "bought": "Already bought",
     "boughtState": "Bought",
+    "receivedState": "Received",
     "boughtTitle": "Got it in a shop: straight into the stash",
     "orderedTitle": "Ordered online: on its way until it comes",
     "boughtToast": "Bought {what} of {colour} — in the stash",

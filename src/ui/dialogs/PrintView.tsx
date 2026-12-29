@@ -5,7 +5,7 @@ import { chartTitle } from "@/core/formats/pdf/chartPdf";
 import { CELL_SIZES, CROSSES, LINES, MAX_CHARTS, OVERLAPS, PRESET_IDS, stitchesAcross, type CellSize } from "@/core/formats/pdf/printOptions";
 import { Async } from "../common/Async";
 import { Modal, cx } from "../common/widgets";
-import { Button, Card, Check, Choice, IconButton, Meter, Placeholder, Select, Tabs, Waiting } from "../kit";
+import { Button, Card, Check, Choice, IconButton, Meter, Moving, Placeholder, Room, Select, Tabs, Waiting } from "../kit";
 import s from "./print.module.css";
 import type { PrintVM } from "./usePrint";
 
@@ -23,7 +23,7 @@ const sign = (ground: string, mark: string | null) => (
 const crossSign = (v: keyof typeof CROSS_SIGN) => <span style={{ color: CROSS_SIGN[v][1] }} className={s.diamond}>{sign(CROSS_SIGN[v][0], "M7 3.5L10.5 7 7 10.5 3.5 7z")}</span>;
 const lineSign = (v: keyof typeof LINE_SIGN) => <span style={{ color: LINE_SIGN[v] ?? undefined }} className={s.stroke}>{sign(PAPER, LINE_SIGN[v] && "M3.5 10.5l7-7")}</span>;
 
-export function PrintView({ w, o, set, setChart, instructions, lined, open, toggle, preset, pickPreset, addChart, duplicate, move, remove, ok, plan, page, total, go, image, busy, failed, building, download, cancel, close }: PrintVM) {
+export function PrintView({ w, o, ids, sets, set, setChart, instructions, lined, open, toggle, preset, pickPreset, addChart, duplicate, move, remove, ok, plan, page, total, go, image, busy, failed, building, download, cancel, close }: PrintVM) {
   const t = useTranslations("print");
   const tAll = useTranslations();
   const cellLabel = (c: CellSize) => `${t(`cellSize.${String(c).replace(".", "_")}`)} — ${t("across", { n: Math.min(w, stitchesAcross(o, c)) })}`;
@@ -56,11 +56,11 @@ export function PrintView({ w, o, set, setChart, instructions, lined, open, togg
           </Card>
 
           <Card title={t("charts")} icon="grid" actions={<Button size="sm" icon="plus" disabled={o.charts.length >= MAX_CHARTS} onClick={addChart}>{t("addChart")}</Button>}>
-            <ol className={s.charts} data-testid="print-charts">
+            <Moving by={ids.join()} view={String(sets)}><ol className={s.charts} data-testid="print-charts">
               {o.charts.map((c, i) => {
                 const isOpen = open === i, pages = plan?.charts[i];
                 return (
-                  <li key={i}>
+                  <li key={ids[i]} data-move={`chart ${ids[i]}`}>
                     <Card block>
                       <div className={s.chartHead}>
                         <button type="button" className={s.chartTitle} aria-expanded={isOpen} onClick={() => toggle(i)}>
@@ -77,7 +77,7 @@ export function PrintView({ w, o, set, setChart, instructions, lined, open, togg
                           <IconButton icon="trash" variant="quiet" size="sm" label={t("remove")} onClick={() => remove(i)} />
                         </span>
                       </div>
-                      {isOpen && (
+                      <Room open={isOpen}>
                         <div className={s.chartBody}>
                           <Choice label={t("crossesLabel")} group>
                             <Tabs size="sm" mode="pressed" className={s.options} value={c.crosses} onChange={(crosses) => setChart(i, { crosses })}
@@ -101,12 +101,12 @@ export function PrintView({ w, o, set, setChart, instructions, lined, open, togg
                           <Check onChange={(v) => setChart(i, { pageKey: v })} checked={c.pageKey}>{t("pageKey")}</Check>
                           <Check onChange={(v) => setChart(i, { key: v })} checked={c.key}>{t("chartKey")}</Check>
                         </div>
-                      )}
+                      </Room>
                     </Card>
                   </li>
                 );
               })}
-            </ol>
+            </ol></Moving>
           </Card>
 
           <Card block title={t("also")} icon="layers">

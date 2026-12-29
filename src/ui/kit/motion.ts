@@ -1,7 +1,8 @@
 "use client";
 
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import s from "./motion.module.css";
+import { typing } from "./press";
 
 /*
  * The motion set in a script (DESIGN.md, Motion): its times and curves, and the small helpers the others stand on.
@@ -65,6 +66,16 @@ export function threadFrames(from: Box, to: Box, tint: { width: number; height: 
   });
 }
 
+/** Whether it has become another since it was first shown (then the new one comes: `motion.signIn`, `draw`); a page opens with it as it is. */
+export function useBecame(value: unknown): boolean {
+  const [was, setWas] = useState(value), [became, setBecame] = useState(false);
+  if (was !== value) {
+    setWas(value);
+    setBecame(true);
+  }
+  return became;
+}
+
 const CHOSEN = '[aria-checked="true"], [aria-selected="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"])';
 
 /**
@@ -117,31 +128,37 @@ export function useGlide(group: RefObject<HTMLElement | null>, { chosen = CHOSEN
   });
 }
 
+/** Something in it takes its height by itself just now: a fold, a `Step`, a `Room`. */
+const unfolding = (el: Element) => el.getAnimations({ subtree: true }).some((a) => underWay(a) && ((a as CSSTransition).transitionProperty === "grid-template-rows" || (a.effect as KeyframeEffect).getKeyframes().some((k) => "height" in k)));
+
 /**
- * A ground (a card, a panel) that has more or less in it goes to its new height, and what is below moves with it. For
- * the component that draws the ground: its content changes when it does. What unfolds is `motion.unfold`: never both at once.
+ * A ground (a dialog) that has more or less in it goes to its new height, and what is below moves with it; `scrolls`: the part of
+ * it that would show a scroll bar on the way. At once: while something is typed, when the window changes, and where a fold, a
+ * `Step` or a `Room` in it does it already.
  */
-export function useGrowing(ground: RefObject<HTMLElement | null>) {
-  const last = useRef<number | null>(null);
-  const going = useRef<Animation | null>(null);
-  useLayoutEffect(() => {
+export function useGrowing(ground: RefObject<HTMLElement | null>, scrolls?: RefObject<HTMLElement | null>) {
+  useEffect(() => {
     const el = ground.current;
-    if (!el) {
-      last.current = null;
-      return;
-    }
-    const run = underWay(going.current) ? going.current : null;
-    const from = run ? el.getBoundingClientRect().height : last.current;
-    const at = run?.currentTime ?? null;
-    run?.cancel(); // its own height is what it goes to
-    const to = el.getBoundingClientRect().height;
-    if (run && to === last.current) {
-      run.play();
-      run.currentTime = at;
-      return;
-    }
-    last.current = to;
-    if (from === null || calm() || Math.abs(from - to) < 1.5) return;
-    going.current = play(el, [{ height: px(from), overflow: "clip" }, { height: px(to), overflow: "clip" }], DUR.slow);
-  });
+    if (!el) return;
+    const look = () => ({ height: el.offsetHeight, width: el.offsetWidth, view: `${window.innerHeight} ${window.visualViewport?.height}` });
+    let last = look(), going: Animation | null = null;
+    // what was last seen; a change of what is in it is known before that is painted
+    const size = new ResizeObserver(() => {
+      last = look();
+    });
+    const inside = new MutationObserver(() => {
+      if (underWay(going)) going!.cancel();
+      const now = look(), was = last;
+      if (calm() || typing() || was.width !== now.width || was.view !== now.view || Math.abs(was.height - now.height) < 1.5 || unfolding(el)) return;
+      going = play(el, [{ height: px(was.height) }, { height: px(now.height) }], DUR.slow);
+      const part = scrolls?.current;
+      if (part && part.scrollHeight - part.clientHeight <= Math.max(0, now.height - was.height) + 1) play(part, [{ overflow: "hidden" }, { overflow: "hidden" }], DUR.slow);
+    });
+    size.observe(el);
+    inside.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
+    return () => {
+      size.disconnect();
+      inside.disconnect();
+    };
+  }, [ground, scrolls]);
 }

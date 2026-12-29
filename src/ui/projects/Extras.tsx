@@ -9,7 +9,7 @@ import { useExtras } from "./useExtras";
 
 function ExtraRows({ p, extras, canEdit, buying, way }: { p: Project; extras: readonly Extra[]; canEdit: boolean; buying: boolean; way: HTMLElement | null }) {
   const ex = useExtras(p);
-  return <ExtraRowsView extras={extras} canEdit={canEdit} buying={buying} way={way} nameOf={ex.nameOf} onState={(e, state) => void ex.setState(e, state)} onRename={ex.rename} onRemove={(e) => void ex.remove(e)} />;
+  return <ExtraRowsView extras={extras} canEdit={canEdit} buying={buying} way={way} nameOf={ex.nameOf} onState={(e, state) => void ex.setState(e, state)} buttons={ex.buttons} onRename={ex.rename} onRemove={(e) => void ex.remove(e)} />;
 }
 
 function AddRow({ p }: { p: Project }) {

@@ -48,6 +48,15 @@
   display: flex;
   justify-content: flex-end;
 }
+/* what was pressed, in the buttons' place and as high */
+.answer {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-md);
+}
+.answer.lg {
+  min-height: var(--control-lg);
+}
 .grow {
   flex: 1;
   min-width: 0;

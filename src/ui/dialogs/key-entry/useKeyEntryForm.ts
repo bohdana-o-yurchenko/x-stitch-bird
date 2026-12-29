@@ -35,9 +35,8 @@ export function useKeyEntryForm({ edit, duplicate }: KeyEntryFormProps) {
   useEditorState((st) => st.keyRevision);
   const [d, setD] = useState<KeyDraft>(() => duplicate !== undefined ? draftForDuplicate(ed.doc, ed.state.symbols, duplicate) : draftFor(ed.doc, ed.state.symbols, edit));
   const [line, setLine] = useState(0);
-  // which special stitch: the picker slid in over the form (SPEC §15.65); "back" — just slid out of it
+  // which special stitch: the picker, a step deeper than the form (SPEC §15.65)
   const [picking, setPicking] = useState(false);
-  const [slid, setSlid] = useState(false);
   // another kind: what it has and the last one hadn't comes from the side the ring went to
   const [way, setWay] = useState<"" | "slideIn" | "slideBack">("");
   const root = useRef<HTMLDivElement>(null);
@@ -73,14 +72,8 @@ export function useKeyEntryForm({ edit, duplicate }: KeyEntryFormProps) {
     const refused = kindRefusal(ed.doc, d, t2, edited, special);
     return refused ? tr(SWAP_REFUSED[refused]) : null;
   };
-  const openPicker = () => {
-    setSlid(false);
-    setPicking(true);
-  };
-  const closePicker = () => {
-    setPicking(false);
-    setSlid(true);
-  };
+  const openPicker = () => setPicking(true);
+  const closePicker = () => setPicking(false);
   // a special stitch picked: one from your library comes into the pattern first
   const pickSpecial = (id: string) => {
     if (!specialDef(ed.doc, id)) setSpecialOn(ed, id, true);
@@ -137,7 +130,7 @@ export function useKeyEntryForm({ edit, duplicate }: KeyEntryFormProps) {
     sizeFixed: usedOnChart && before?.special ? (({ w, h }) => ({ w, h }))(specialDef(ed.doc, before.special) ?? { w: 1, h: 1 }) : null,
     /** The special stitch chosen. */
     special: d.t === "special" ? specialDef(ed.doc, d.special) : undefined,
-    picking, slid, openPicker, closePicker, pickSpecial,
+    picking, openPicker, closePicker, pickSpecial,
     lines: lines.map((l) => ({ ...l, entry: l.id ? resolveColor(ed.doc, l.id) : undefined })),
     at, setLine, pick,
     setStrands: (i: number, n: number) => update(lineStrandsPatch(d, lines[i]!, n)),
