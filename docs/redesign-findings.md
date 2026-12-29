@@ -64,14 +64,14 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 
 | Line | What | Kind | Commit |
 |---|---|---|---|
-| G1 | One frame for the bar and the pages | canvas | — |
+| G1 | One frame for the bar and the pages | canvas | drawn 29 Dec (S1-projects-web-wide, -wide-two), waits for the yes |
 | G2 | When a hint shows | code | 7a56825 |
-| G3 | The new motion set | canvas | — |
+| G3 | The new motion set | canvas | drawn 29 Dec (F-motion), waits for the yes |
 | G4 | Rows that vanish or jump | D, after G3 | — |
-| G5 | Our own dropdown | canvas | — |
+| G5 | Our own dropdown | canvas | drawn 29 Dec (Select-states), waits for the yes |
 | G6 | The side panel's top edge | code | af07205 |
-| G7 | "+ ‹thing›" on every add button | code + canvas only | f935e54; the canvas’s words with C |
-| G8 | The transparent cloth and its tick | canvas | — |
+| G7 | "+ ‹thing›" on every add button | code + canvas only | f935e54; the canvas’s words drawn 29 Dec |
+| G8 | The transparent cloth and its tick | canvas | drawn 29 Dec (S8-side-material), waits for the yes |
 | B1 | A hint out of the window | code | 7a56825 |
 | B2 | Dragging: the wrong status lights up | code | 2ab772f |
 | B3 | The tint under a row is cut | code | c2f0282 |
@@ -83,23 +83,23 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 | M2 | "Готую PDF…" can be seen | code | 9bf1eb3 |
 | M3 | App check: the cloth follows the theme (`--chart-cloth`) | code (G8 uses the same token) | 1e959b9 |
 | M4 | A stitch's "Дублювати" sign | code | df0e9cb |
-| M5 | "Too many attempts" at sign-in | code + canvas only | c38ac79; the board with C |
+| M5 | "Too many attempts" at sign-in | code + canvas only | c38ac79; the board drawn 29 Dec |
 | M6 | New project from a file, the account is full | code | b939e31 |
 | M7 | Pattern Keeper: quarter stitches' sign | code | de30ef7 |
-| M8 | Print: the preview says it is being made again | canvas | — |
+| M8 | Print: the preview says it is being made again | canvas | drawn 29 Dec (S9-print-web, PrintPreview), waits for the yes |
 | T1 | The key's row: no double click, no hint | code | 035d84f |
 | T2 | App check: "Перевірити інший застосунок" | code | 1e959b9 |
-| T3 | The editor's bottom bar | canvas | — |
-| T4 | Straightening: no numbers at the corners | canvas only | — |
-| T5 | "≈ N днів" on projects not being stitched | canvas only | — |
+| T3 | The editor's bottom bar | canvas | drawn 29 Dec (Editor), waits for the yes |
+| T4 | Straightening: no numbers at the corners | canvas only | drawn 29 Dec (S9-straighten-web) |
+| T5 | "≈ N днів" on projects not being stitched | canvas only | drawn 29 Dec (S1-projects-web, -parts) |
 | T6 | A colour's panel while designing: no stash line | code | df0e9cb |
 | T7 | Gallery by status: no maker | code | df0e9cb |
 | T8 | Drawing a symbol: no star tip | code | 035d84f |
 | T9 | Privacy policy: the first words, the date | code | 035d84f |
-| R1 | App check: the card in its row | canvas | — |
-| R2 | Brands with their series | canvas | — |
+| R1 | App check: the card in its row | canvas | drawn 29 Dec (S6-check-web-marks, CheckList), waits for the yes |
+| R2 | Brands with their series | canvas | drawn 29 Dec (P-key-kinds, BrandMenu-states), waits for the yes |
 
-**Stopped here on 2026-12-29, as the person asked: B is built, tested and committed; C (drawing) has not begun.** Next: C, then D after the yes.
+**Stopped here on 2026-12-29, as the person asked: B is built, tested and committed; C (drawing) is drawn, on the canvas since version `1798539720-9fd6`.** Next: the person's yes to the boards and two choices (G1: one or two columns of projects at 1920; G3: calmer or livelier), then D.
 - Checked at the end of B: `pnpm check`; laptop e2e with offline 586 passed (without the pictures: `parts`, `looks`, `shareDrawing`); phone and tablet 100 passed, 2 failed: the account page's shift
   (0.017, 0.029), the same on the code from before B (phase 5, M5).
 - The saved pictures of `parts.spec.ts` are older than the code for some parts (Meter, Figures, PickList…): record them after the person's look, with the others.

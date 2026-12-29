@@ -44,8 +44,8 @@ for every page, panel, dialog and theme.
 8. **Rounded corners stay**, as in section 2.
 9. **A font with character: Fixel** (chosen 25 Dec instead of Onest: made in Ukraine, its Ukrainian letters have a shape of their own), with
    numbers of equal width. The name пташечка stays in Nunito. How it is prepared: 1.5. **Size and space lead, not colour**: 1.6.
-10. **Motion you don't notice.** Things glide to their new place, leave faster than they arrive, and never delay drawing,
-    typing or shortcuts. No effect that draws attention to itself. Reduced motion is respected. The set: 1.7.
+10. **Motion that is seen: visible, snappy, fun** (asked 29 Dec ⇒ replaces "motion you don't notice"). A thread pulled tight: at once, then it settles. Things leave faster than they arrive and never delay drawing,
+    typing or shortcuts. Nothing added for fun: what moves is already there. Hover never moves the thing pointed at or its neighbours. Reduced motion is respected. The set: 1.7.
 11. **Readable.** Text at least 4.5:1 in every theme, also on hover and press (red words darken with their button: 15 % and 45 % ink). Touch targets stay 48 px.
 12. **One view, one job.** Many buttons that look the same mean the view does too much: split it. "Усі" is for choosing, "Купити" only
     for buying.
@@ -320,20 +320,34 @@ Names in a row 16, text 15, small controls 14, second lines 13, heads of columns
 
 ### 1.7 Motion (drawn 25 Dec for the editor, longer and on every page since 26 Dec)
 
+**29 Dec (G3): stronger, drawn 29 Dec, waits for the yes.** `F-motion` shows old, calmer and livelier beside each other; the pick is livelier, and the whole canvas moves with it. The tables below have the pick; the strength is only variables
+(`[data-mv=…]` in the canvas's `kit.css`), so another choice changes numbers, not parts:
+
+| | Old | Calmer | Livelier (pick) |
+|---|---|---|---|
+| press: gives, springs back | by 1.5 % | 120 ms, 2.5 % | 150 ms, 5 % |
+| base / slow / out | 200 / 320 / 160 | 190 / 300 / 140 | 230 / 380 / 150 |
+| pop from / rise from / slide from | .96 / 12 px / 32 px | .92 / 20 / 44 | .84 / 36 / 64 |
+| a small sign from | .8 | .7 | .5 |
+| rows: too far and back; one after another | – ; together | 2 %; 20 ms | 4 %; 30 ms (200 ms in all at most) |
+| ease-out | .2 .8 .2 1 | .2 .9 .25 1 | .3 .8 .3 1 |
+| ease-snap (rows, signs) | = ease-out | .25 1.25 .5 1 | .32 1.36 .6 1 |
+
 One set for the whole system, live on the canvas: Foundations, board `F-motion`. Names as in the app's `src/ui/kit/motion.module.css`.
 A new screen takes from it, never makes its own.
 
 | Motion | What it does | In / out | Editor | Elsewhere | In the app |
 |---|---|---|---|---|---|
-| Pop | grows from .96 at the corner of its button | base / out | every menu | menus, lists of choices, panels by a button | `popIn`, `popOut`; new: the corner |
-| Rise | up by 12 px; the page behind dims | slow / out | every dialog, toast | every dialog, toast | `riseIn`, `riseOut` |
+| Pop | grows from .84 at the corner of its button | base / out | every menu | menus, lists of choices, panels by a button | `popIn`, `popOut`; new: the corner |
+| Rise | up by 36 px, no overshoot; the page behind dims | slow / out | every dialog, toast | every dialog, toast | `riseIn`, `riseOut` |
 | Fade | in the same place | base / out | a section's content, ✓ saved, a warning | after a skeleton, a tab's content | `fadeIn`, `fadeOut` |
-| Slide | 32 px: deeper from the right, back from the left | slow / – | key ↔ its form, special stitches, own thread, steps of a PDF | steps of a dialog | `slideIn`, `slideBack` |
+| Slide | 64 px: deeper from the right, back from the left | slow / – | key ↔ its form, special stitches, own thread, steps of a PDF | steps of a dialog | `slideIn`, `slideBack` |
 | Side | a panel from its edge; what is beside it moves with it | slow / base | the side panel (K) | panels that open over a page | new |
 | Sheet | from the bottom edge | slow / base | menus on a phone | every sheet | `Sheet` |
 | Unfold | grid rows, the only height that changes | slow / base | sections, print's options | every fold | `Disclosure` |
 | Glide, the chosen one | the tint moves to the one pressed, under the words | base | brush size, view, a near colour in the key, tabs | every switch and tabs | new |
-| Glide, rows | rows go to their new places, a new one fades in, a deleted one out | slow | order, groups, delete, undo | projects, floss, queue, basket | `smoothly()`, `useLeavingList` |
+| Press | the button gives by 5 % and springs back | press | every button | every button | new |
+| Glide, rows | rows go to their new places one after another, 4 % too far and back; a new one fades in, a deleted one out | slow | order, groups, delete, undo | projects, floss, queue, basket | `smoothly()`, `useLeavingList` |
 | Flash | one soft tint, then back | slow, twice | a colour added or edited | a row saved | `flash` |
 | Nudge | shake by 5 px, only when the mistake is new; the reason is written | 2 × base | a wrong cell, size, brand | every field | `nudge` (today 8 px, 450 ms) |
 | Ring | closes in on the cell one is taken to | 2 × chart | next mark, go to a cell | – | new, on the canvas |
@@ -343,12 +357,13 @@ A new screen takes from it, never makes its own.
 |---|---|---|
 | on the chart | 0 | everything drawn, erased or changed |
 | fast | 120 ms | the state of a control: ground, line, words; a hint |
-| base | 200 ms | pop, fade, the chosen tint, ✓; a panel, a sheet, a fold that closes |
-| slow | 320 ms | rise, slide, side, sheet, unfold, rows, a ground that grows |
-| out | 160 ms | menus, dialogs, toasts, rows that leave |
+| press | 150 ms | a button gives and springs back |
+| base | 230 ms | pop, fade, the chosen tint, ✓; a panel, a sheet, a fold that closes |
+| slow | 380 ms | rise, slide, side, sheet, unfold, rows, a ground that grows |
+| out | 150 ms | menus, dialogs, toasts, rows that leave |
 | chart | 140 ms | only the view: zoom and fit by a button |
 
-One tempo on every page, the editor too; fast, base and slow are the app's own (`globals.css`). Tried and dropped: a shorter one in the editor (90–160).
+One tempo on every page, the editor too; the app still has the old numbers (`globals.css`, and `kit/motion.ts`: `DUR`, `EASE_OUT`). Tried and dropped: a shorter one in the editor (90–160).
 
 **Nothing just appears** (asked). Every change in every part is one of these; a new part takes its line, never makes its own.
 
@@ -359,13 +374,15 @@ One tempo on every page, the editor too; fast, base and slow are the app's own (
 | One thing takes the place of another | the old one leaves first; the new one starts at .6 of its time: never two texts on each other | out, base | new: a delay on `fadeIn` |
 | A row changes its place, or its neighbour goes | every row glides to where it is now | slow | `smoothly()`, `useLeavingList`; rows keyed by id, never by index |
 | A ground has more or less in it | it grows or shrinks, what is below moves with it | slow | new; `Disclosure` for what unfolds |
-| A word, a number, a sign becomes another | the new one fades in, in the same place; a small sign from .8 | base | new: `fadeIn` on a changed `key` |
-| Another month, a step further or back | slide, 32 px: later from the right, earlier from the left; the names of the days stay | slow | `slideIn`, `slideBack` |
+| A word, a number, a sign becomes another | the new one fades in, in the same place; a small sign from .5 | base | new: `fadeIn` on a changed `key` |
+| Another month, a step further or back | slide, 64 px: later from the right, earlier from the left; the names of the days stay | slow | `slideIn`, `slideBack` |
 | Another of several is chosen | the tint and its ring go to it and take its size, under the signs; what one chooses from stays where it is | base | new |
 | Another kind, with its own fields | what both have stays still; the rest slides in from the side of the one pressed | slow | `slideIn`, `slideBack` on the changed rows |
 | A control is pointed at, chosen, off, wrong | its ground, line and words fade; pressed is at once | fast | the part's own CSS |
 | A switch, ✓, a radio | the knob slides, the sign grows | base | the part's own CSS |
 | A bar has more or less | it goes to its new length | slow | `Progress`, `StockMeter` |
+| "Куплено", "Прийшло", "Уже замовлено" | the row says it, then goes to its group (folded: to its line, whose count goes up); not in the list any more: it goes out; the rest close up. Undo: the same way back | base, slow | new (G4) |
+| Crosses are added | the new number comes from below, the line is drawn on | slow | new |
 | A project is finished | its picture is stitched once more, the seal comes, a rain of paper; a press anywhere goes to the end | 2.3 s | new; `confetti.ts` becomes the rain |
 | A project is packed | its materials go into the box on the button (nine at most), the box goes to the status; on a phone it closes in the button | 1.1 s | new |
 | A picture to share opens | it fills once, in the order it was stitched; what is saved is always whole | 0.9 s | new: the canvas of `render/share` drawn by time |
@@ -381,7 +398,7 @@ On the canvas all this is one file, `motion.js`: it compares the page before and
 - **Only the view glides, and only when a button moved it**: zoom, fit, the room a panel leaves (in the panel's time). It is drawn on the canvas, not stretched. A press on the chart ends it at
   once, and the stitch goes where the pointer is.
 - **What closes is gone at the press**: it can't be pressed and covers nothing; only its picture fades. Anything can be pressed again halfway.
-- Only `transform` and `opacity`; two sizes change, what unfolds and a ground around it. Ease-out in, ease-in-out out. No bounce. **At rest nothing has a transform**: a menu inside would open in the wrong place.
+- Only `transform` and `opacity`; two sizes change, what unfolds and a ground around it. Ease-out in, ease-in-out out; a small overshoot only for what is pressed, rows and small signs, never for dialogs, panels or the chart. **At rest nothing has a transform**: a menu inside would open in the wrong place.
 - A far row isn't travelled to: the tint and the rows that were out of view just fade.
 - **Reduced motion**: only fades, 80 ms in, 60 out; no travel, unfolding or shaking. The words, the red field and the row in view stay.
 

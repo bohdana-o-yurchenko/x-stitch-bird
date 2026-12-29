@@ -445,6 +445,15 @@ The boards `Idea-*`, `Stash-*`, `S8-onebar-web` and `S8-key-dup-ideas` named bel
     - **The start pattern** is the landing's own chart (112 × 126, DMC 310, 321, 3846, 739) with every kind of stitch in it ⇒ replaces the brighter one with a sun, flowers and a frog ("a mess"). `Idea-start-pattern`; chosen 26 Dec, named "Лелека", on the main screens (Editor, designs, printing, versions, files). The tit stays where only a part of its chart shows and as the picture of "Волове очко".
     - The app's icon and favicon are this logo too (26 Dec). Nothing of this is in the app's code yet.
 
+- **29 Dec, phase C: drawn, waits for the person's yes** (the letters: `redesign-findings.md`, part 3). Nothing of it is built.
+  - **G1** One frame for the bar and every page, up to 2560. Projects in a wide window: one column of rows (pick) or two. `S1-projects-web-wide`, `-wide-two`, `S3-floss-web-wide`, `S2-project-web-wide`, on Foundations.
+  - **G3** Motion that is seen ⇒ replaces "motion you don't notice" and "no bounce". Calmer or livelier (pick). `F-motion`, part `MotionCase`.
+  - **G5** A dropdown of our own: the list from the field, the chosen one tinted with ✓, a sheet on touch ⇒ replaces the native one. `Select`, `Select-states`.
+  - **G7** "+ Проєкт", "+ Дизайн" on the buttons; a dialog's title stays "Новий проєкт". **G8** The cloth of a new design is transparent: the theme's tone; a colour of its own once "Прозора" is off. `S8-side-material`.
+  - **M8** Print's preview made again: the old page stays, paler at once, the wheel after 0.5 s. `PrintPreview`, `S9-print-web`.
+  - **R1** A mark of the app check unfolds in its row, the next one's buttons come under the pointer ⇒ replaces the card above the list. `CheckList`. **R2** Brand and series are one button beside the search. `BrandMenu`, `P-key-kinds`.
+  - **T3** The editor's bottom bar is 37 px high instead of 47. **T4** No numbers at the corners. **T5** ≈ days for paused, planned, kitted and wished projects too. **M5** Too many attempts at sign-in has its own words.
+
 ## Project rules already in force (S105)
 
 - Phone = shortest side < 600 px; tablet = touch, both sides ≥ 600; laptop = the rest.

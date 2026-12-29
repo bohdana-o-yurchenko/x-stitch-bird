@@ -4,7 +4,7 @@ Written 2026-12-26 on `redesign` at `5bc7ac2`. Step 7 of [redesign-plan.md](rede
 the app. What things look like: the canvas, the source of truth; in words [DESIGN.md](../DESIGN.md), then [redesign-style.md](redesign-style.md) §1. Why: [redesign-decisions.md](redesign-decisions.md).
 Which board belongs to which screen: [redesign-inventory.md](redesign-inventory.md), last two columns.
 
-**Canvas:** [Пташечка — redesign, impeccable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe). Saved as version `1798298800-1389`, 329 boards without "Open choices"; the map: [redesign-boards.md](redesign-boards.md).
+**Canvas:** [Пташечка — redesign, impeccable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe). Saved as version `1798539720-9fd6` (29 Dec, phase C), 344 boards without "Open choices"; the map: [redesign-boards.md](redesign-boards.md).
 
 **The prompt, model and effort of every step:** [redesign-prompts.md](redesign-prompts.md).
 

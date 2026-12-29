@@ -241,7 +241,7 @@ the page is one soft gradient in the theme's own tint, deepest round the logo an
 
 Size and space lead, not colour. A page has one number of 44, one strong tint and one filled button in a place; everything else is
 quiet. The density is "compact, with air": small text, controls and rows, and the space saved goes round the sections. Warmth comes
-from Fixel's Ukrainian letters and the white and black stork, from soft corners, and from motion that is felt rather than noticed.
+from Fixel's Ukrainian letters and the white and black stork, from soft corners, and from motion that is seen: quick, like a thread pulled tight.
 
 Tried and refused, so never a way back: hairlines everywhere, high contrast between areas, relief and shine, white cards under rows,
 frames round lists, coloured status tags, gradients of several colours, a hoop drawing, loose crosses as decoration, small crisp
@@ -352,7 +352,7 @@ thousands and before %.
 
 ## Layout
 
-- **Margins**: 48 on the laptop, 24 on the tablet, 16 on the phone. A page without panels is at most 1344 wide, in the middle. Only the editor has no margins.
+- **Margins**: 48 on the laptop, 24 on the tablet, 16 on the phone. One frame for the bar and every page: to the window's edges, at most 2560 wide, then all of it in the middle, panels too (drawn 29 Dec, waits for the yes; the app: 1344 without panels). Only the editor has no margins.
 - **Rhythm**: 4 a label and its field, 8 buttons side by side, 12 an icon and its words, 16 small gaps, 24 inside dialogs. Much air
   before a section and little after its name: 44 and 12.
 - **Side panels** (laptop only): 276 for a list to choose from, 312 to 372 (26 % of the window) for a project and the account, 328 on the right for what is
@@ -490,12 +490,15 @@ Things say where they came from, leave faster than they arrive, and never make t
 |---|---|---|
 | on the chart | 0 | everything drawn, erased or changed |
 | fast | 120 ms | the state of a control, a hint |
-| base | 200 ms | menus, a fade, the chosen tint gliding, a panel or sheet that closes |
-| slow | 320 ms | dialogs, toasts, panels, sheets, folds, rows finding their place |
-| out | 160 ms | menus, dialogs, toasts and rows that leave |
+| press | 150 ms | a button gives by 5 % and springs back |
+| base | 230 ms | menus, a fade, the chosen tint gliding, a panel or sheet that closes |
+| slow | 380 ms | dialogs, toasts, panels, sheets, folds, rows finding their place |
+| out | 150 ms | menus, dialogs, toasts and rows that leave |
 | chart | 140 ms | zoom and fit by a button |
 
-Ease-out in, ease-in-out out, no bounce. Only `transform` and `opacity`; two heights change, a fold and a ground round it. Nothing just appears, and nothing performs when a page opens. With reduced motion only
+The numbers are the livelier strength of 29 Dec, drawn on `F-motion` beside a calmer one; it waits for the yes, the app still has 200 / 320 / 160.
+
+Ease-out in, ease-in-out out. Rows go one after another, 30 ms apart, 4 % too far and back; dialogs, panels and the chart never overshoot. Hover never moves the thing pointed at. Only `transform` and `opacity`; two heights change, a fold and a ground round it. Nothing just appears, and nothing performs when a page opens. With reduced motion only
 fades stay, 80 ms in and 60 out.
 
 **Three moments** are longer. They answer something the person did, made only of what is on the screen; nobody waits for them, a button works from the first moment.
