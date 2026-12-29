@@ -169,7 +169,7 @@ Lint (`eslint.config.mjs`) rejects raw `<select>`, `<table>`, `<details>`, `<dat
 Don't `eslint-disable` it: extend the kit part. Raw `<button>`s outside the kit are counted (`rawButtons` in `layers.baseline.json`): only fewer.
 
 **Extending a part.** Missing a variant? Is it on the canvas? Then add it to the part (a prop, a look), with its state in `src/ui/parts/examples/` and its test in `parts.spec.ts` — never a copy
-with its own CSS. In a lane of the redesign: don't, ask the parts keeper. API conventions: `size?: "sm" | "md" | "lg"` (sm 30: dense places, laptop only; md 34; lg 48: phones and tablets), controlled `value` +
+with its own CSS. A new part also gets its place in `src/ui/parts/groups.ts` and a playground in `src/ui/parts/play/`; a new prop gets a knob there. In a lane of the redesign: don't, ask the parts keeper. API conventions: `size?: "sm" | "md" | "lg"` (sm 30: dense places, laptop only; md 34; lg 48: phones and tablets), controlled `value` +
 `onChange(value)` (the value, not the event), `label` → name / `aria-label`, `testId` → `data-testid`, `disabled`, `error`; `className` for layout only (margin, width, grid place) — never colour, border or radius.
 A part that changes its shape on touch asks `useDevice()` itself.
 

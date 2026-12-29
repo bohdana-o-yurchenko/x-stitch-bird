@@ -74,6 +74,50 @@ test.describe("the page of parts", () => {
   });
 });
 
+test.describe("contents and playgrounds", () => {
+  const atTop = (el: Locator) => expect.poll(() => el.evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBeLessThan(120);
+
+  test("a contents link brings its part into view and marks it", async ({ page }) => {
+    await openParts(page);
+    await expect(page.getByTestId("parts")).toHaveAttribute("data-ready", "");
+    const link = page.getByTestId("parts-contents").getByRole("link", { name: "Meter", exact: true });
+    await link.click();
+    await expect(page.getByTestId("part-Meter")).toBeInViewport();
+    await atTop(page.getByTestId("part-Meter"));
+    await expect(link).toHaveAttribute("aria-current", "true");
+  });
+
+  test("from one part alone it goes back to all, and on touch it scrolls the frame", async ({ page }) => {
+    await openParts(page, { part: "Button", touch: "1" });
+    await page.getByTestId("parts-contents").getByRole("link", { name: "Meter", exact: true }).click();
+    await expect(page.getByTestId("parts-one")).toHaveValue("");
+    const phone = page.frameLocator('[data-testid="parts-touch"]');
+    await expect(phone.getByTestId("part-Meter")).toBeInViewport();
+    await atTop(phone.getByTestId("part-Meter"));
+    await expect(phone.getByTestId("play-Meter")).toBeAttached();
+  });
+
+  test("a knob changes the real part, and the real part its knob", async ({ page }) => {
+    await openParts(page);
+    const button = page.getByTestId("play-Button");
+    await button.getByTestId("knob-label").getByRole("textbox").fill("Нова назва");
+    await button.getByTestId("knob-disabled").getByText("disabled").click();
+    await expect(button.getByRole("button", { name: "Нова назва" })).toBeDisabled();
+    const stepper = page.getByTestId("play-Stepper");
+    await stepper.getByRole("button", { name: "Більше" }).click();
+    await expect(stepper.getByTestId("knob-value").getByRole("textbox")).toHaveValue("2.5");
+  });
+
+  test("bare has no contents and no playground; play=1 brings the playground", async ({ page }) => {
+    await openPart(page, "Button");
+    await expect(page.getByTestId("parts-contents")).toHaveCount(0);
+    await expect(page.getByTestId("play-Button")).toHaveCount(0);
+    await openParts(page, { part: "Button", bare: "1", play: "1" });
+    await expect(page.getByTestId("play-Button")).toBeVisible();
+    await expect(page.getByTestId("parts-contents")).toHaveCount(0);
+  });
+});
+
 /** Its width and height, whole pixels. */
 const sized = async (el: Locator) => el.evaluate((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
 
