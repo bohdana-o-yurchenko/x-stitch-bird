@@ -86,6 +86,7 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 | M5 | "Too many attempts" at sign-in | code + canvas only | c38ac79; the board with C |
 | M6 | New project from a file, the account is full | code | b939e31 |
 | M7 | Pattern Keeper: quarter stitches' sign | code | de30ef7 |
+| M8 | Print: the preview says it is being made again | canvas | — |
 | T1 | The key's row: no double click, no hint | code | 035d84f |
 | T2 | App check: "Перевірити інший застосунок" | code | 1e959b9 |
 | T3 | The editor's bottom bar | canvas | — |
@@ -125,7 +126,7 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 
 **G2. When a hint shows** · code · answered (1)
 - Now: one number for everything, `DELAY_MS = 100` in `common/Tooltips.tsx`. Too fast on pages: crossing a list opens hint after hint.
-- Fix: two times, both in that one file: **500 ms** for the whole app, **150 ms** in the editor's top toolbar, its side panel and the bottom bar of signs. Not a prop on every button: each of the three marks
+- Fix: two times, both in that one file: **500 ms** for the whole app, **350 ms** (150 at first: too quick, distracting, said on 29 Dec) in the editor's top toolbar, its side panel and the bottom bar of signs. Not a prop on every button: each of the three marks
   itself once (e.g. `data-hints="quick"`) and `Tooltips` looks for it with `closest`. By keyboard: at once, as now.
 - Touches: `editor.spec.ts:547` ("tooltips appear quickly"), `parts.spec.ts` 569–603 and 992, DESIGN.md (the step "fast… a hint").
 
@@ -266,6 +267,14 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 - The same cause: the switch "Частинки хрестика" in New design and in "Що є в цьому дизайні" draws a half stitch too. Fix both with the chart's own drawing of a quarter stitch.
 - Part 2, № 11 (the switches show the key's drawings) is **built**, by H1a, in both places: seen.
 
+**M8. Print: the preview says it is being made again** · canvas (C), then code (D) · asked on 29 Dec, after B
+- Now: after a setting is changed nothing says that the preview is being made again. The old page stays, only paler (`.stale`, 55 %), and that begins 0.3 s later, when the pages are planned (`WAIT`, `usePrint.ts`);
+  till then the old page and the old "18 сторінок" look like the answer. The spinner (`Waiting`) is there only for the first page: later ones have `image`, so `Async` never waits.
+- To draw: the preview while it is made again, after a setting and after ‹ ›: quick (no flash), slow (a big chart), failed; the count of pages meanwhile. Laptop and touch, 937 light and 550 dark.
+- Suggest: the old page stays in its place, paler from the moment of the change, with the kit's `Spinner` over it once it takes longer than a moment; the count is paler too. Nothing moves, no new element. Not the
+  "Готую PDF…" card: that one is for the file.
+- Test: a slow page: the sign comes, the old page keeps its place and size, and both go when the new one is in; a quick one shows no sign.
+
 ### Tiny
 
 **T1. The key's row: no double click, no hint** · code · `T1-key-hint.png`
@@ -317,7 +326,7 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 
 | № | Answer | Line |
 |---|---|---|
-| 1 | Hints: 500 ms everywhere; 150 ms in the editor's top toolbar, side panel and bottom bar | G2 |
+| 1 | Hints: 500 ms everywhere; 350 ms in the editor's top toolbar, side panel and bottom bar (150 was tried: distracting) | G2 |
 | 2 | A small overshoot for what is pressed and for rows; never for dialogs or on the chart | G3 |
 | 3 | Our own dropdown on a phone and a tablet too | G5 |
 | 4 | Every new design starts "transparent": the cloth follows the theme. A new optional field, a tick in the side panel's "Тканина", nothing in New design's dialog. Designs made before keep their colour; so do a colour set by hand and a real fabric | G8 |
